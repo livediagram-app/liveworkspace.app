@@ -78,9 +78,7 @@ media service; `?v=` only keys the browser's cache.
   trace, a dot runs down each connector, and the sketch fades to start over. Each card starts at a point in the
   loop derived from its design id, so a loading grid ripples rather than pulsing in step. Under reduced motion it
   is the finished sketch, still.
-- Loader to picture is a **crossfade**, never a cut: the image stays hidden until the browser has decoded it, then
-  fades and settles in (`duration-long`) while the loader fades out, and the box eases into the design's background
-  colour. A picture already cached when the thumbnail mounts paints at once, with no loader. The box never changes
+- Loader to picture is a **crossfade**, never a cut: the image stays hidden until the browser has decoded it, then fades in (`duration-long`, on opacity alone) while the loader fades out beneath it; the picture's own box wears the design's background colour, so the letterbox fades in with it. The fade is the Explorer's shared `PreviewFade` (`@liveworkspace/explorer/preview-fade`): CSS, with no timer and no render per thumbnail, and under reduced motion the picture simply replaces the loader. A picture already cached when the thumbnail mounts paints at once, with no loader. The box never changes
   size.
 - **An empty design is never asked for.** Every design list carries `empty` per design: true when its first tab
   has nothing to draw (no element: `drawnCount` in `@livedesign/design`), or it has no tab. Such a row shows the

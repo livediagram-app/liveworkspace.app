@@ -62,9 +62,7 @@ the service) and wraps the bytes in a blob URL; `v` is only the browser's cache 
   loading grid ripples rather than pulsing in step. Under reduced motion
   it is the finished sketch, still.
 - Loader to snapshot is a **crossfade**, never a cut: the image stays
-  hidden until the browser has decoded it, then fades and settles in
-  (`duration-long`) while the loader fades out, and the box eases into the
-  project's background colour. A snapshot already cached when the
+  hidden until the browser has decoded it, then fades in (`duration-long`, on opacity alone) while the loader fades out beneath it; the picture's own box wears the project's background colour, so the letterbox fades in with it. The fade is the Explorer's shared `PreviewFade` (`@liveworkspace/explorer/preview-fade`): CSS, with no timer and no render per thumbnail, and under reduced motion the picture simply replaces the loader. A snapshot already cached when the
   thumbnail mounts paints at once, with no loader. The box never changes
   size.
 - **An empty project is never asked for.** Every project list carries

@@ -305,6 +305,10 @@ Locally it runs with media (`corepack pnpm dev:media`, port 8792, in `dev:worksp
   own pictures. It never holds more than 1,000; past that a card asks once and stays empty rather than ask again.
 - **A picture arriving redraws its own cards only**, never the rest of the grid, so a grid of N cards filling in costs
   N redraws, not N for every picture.
+- **A picture arriving fades in, without a render.** Its box shows a soft pulsing skeleton while the picture is on
+  its way, and the picture fades in over it once decoded (one-explorer.md "Previews fade in, never pop"), a CSS
+  cross-fade the `<img>`'s own load starts, so no timer runs and nothing redraws; one the page already holds when its
+  box mounts shows at once.
 - **A preview on the hit path** is one index read (a service binding, one D1 lookup by id) and one R2 read. The old
   path also woke the item's Durable Object to learn its last save, and minted and signed a grant.
 - **A miss** is one call to the app's door: one Durable Object call, one render, as before.

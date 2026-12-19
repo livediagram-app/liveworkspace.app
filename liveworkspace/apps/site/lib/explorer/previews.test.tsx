@@ -142,6 +142,34 @@ describe('previews on liveworkspace.app', () => {
     view.unmount();
   });
 
+  // Work Tracker 1974: a picture fades in over the skeleton once decoded, never popping in; one the page already
+  // holds when its box mounts (scrolling back) shows at once.
+  it('shows a skeleton until the picture has loaded, fades it in, and shows a held one at once', async () => {
+    const fetch = vi.fn(async () => new Response('<svg/>', { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    const skeletons = (host: HTMLElement) =>
+      host.querySelectorAll('[data-preview-skeleton]').length;
+    const first = mountPreviews([item({ id: 'fade' })]);
+    expect(skeletons(first.host)).toBe(1);
+    await until(() => first.images() === 1);
+    const img = first.host.querySelector('img')!;
+    // Fetched, not yet loaded: invisible over the skeleton.
+    expect(img.hasAttribute('data-preview-shown')).toBe(false);
+    expect(skeletons(first.host)).toBe(1);
+    act(() => {
+      img.dispatchEvent(new Event('load'));
+    });
+    expect(img.hasAttribute('data-preview-shown')).toBe(true);
+    expect(img.hasAttribute('data-preview-instant')).toBe(false);
+    first.unmount();
+    const again = mountPreviews([item({ id: 'fade' })]);
+    const held = again.host.querySelector('img')!;
+    expect(held.hasAttribute('data-preview-instant')).toBe(true);
+    expect(skeletons(again.host)).toBe(0);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    again.unmount();
+  });
+
   it('draws the item icon, never a broken image, when the picture fails to decode, and remembers it', async () => {
     const fetch = vi.fn(async () => new Response('<svg><g></svg>', { status: 200 }));
     vi.stubGlobal('fetch', fetch);

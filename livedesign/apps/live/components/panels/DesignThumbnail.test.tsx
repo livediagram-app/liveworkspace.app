@@ -84,26 +84,23 @@ describe('DesignThumbnail', () => {
     expect(container.textContent).not.toBe('');
   });
 
-  it('crossfades from the loader once the snapshot has decoded, then drops the loader', async () => {
-    vi.useFakeTimers();
-    try {
-      render(thumb(1));
-      expect(loader()).not.toBeNull();
-      await act(async () => pending[0]!({ url: 'blob:one', backgroundColor: null }));
-      // Fetched but not yet decoded: the picture waits, invisible, behind
-      // the loader, so there is never a blank frame between the two.
-      expect(img()?.className).toContain('opacity-0');
-      expect(loader()).not.toBeNull();
-      fireEvent.load(img()!);
-      expect(img()?.className).toContain('opacity-100');
-      expect(loader()).not.toBeNull();
-      act(() => {
-        vi.advanceTimersByTime(250);
-      });
-      expect(loader()).toBeNull();
-    } finally {
-      vi.useRealTimers();
-    }
+  it('crossfades from the loader once the snapshot has decoded, in CSS with no timer', async () => {
+    const timers = vi.spyOn(globalThis, 'setTimeout');
+    render(thumb(1));
+    expect(loader()).not.toBeNull();
+    await act(async () => pending[0]!({ url: 'blob:one', backgroundColor: '#ffffff' }));
+    // Fetched but not yet decoded: the picture waits, invisible, over the
+    // loader, so there is never a blank frame between the two.
+    expect(img()?.hasAttribute('data-preview-shown')).toBe(false);
+    expect(loader()).not.toBeNull();
+    fireEvent.load(img()!);
+    // Decoded: it fades in (no instant swap) while the loader fades out beneath it, with its own background.
+    expect(img()?.hasAttribute('data-preview-shown')).toBe(true);
+    expect(img()?.hasAttribute('data-preview-instant')).toBe(false);
+    expect(loader()).not.toBeNull();
+    expect(img()?.style.backgroundColor).toBe('rgb(255, 255, 255)');
+    expect(timers).not.toHaveBeenCalled();
+    timers.mockRestore();
   });
 
   it('shows the still placeholder, not the loader, for a design with no snapshot', async () => {
@@ -120,7 +117,7 @@ describe('DesignThumbnail', () => {
     render(thumb(1));
     expect(img()?.getAttribute('src')).toBe('blob:one');
     // No crossfade from a loader that was never needed.
-    expect(img()?.className).toContain('opacity-100');
+    expect(img()?.hasAttribute('data-preview-instant')).toBe(true);
     expect(loader()).toBeNull();
     expect(pending).toHaveLength(1);
   });
