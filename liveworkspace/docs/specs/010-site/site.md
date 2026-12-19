@@ -171,7 +171,11 @@ moves between them, and the one account that joins them.
    here after) and **Explore the apps**; signed in, the same two places show **Open Explorer** (primary, `/explorer`) and
    **Our Apps** (secondary, `#apps`) instead, in boxes of the same size and position (a fixed width from `sm`, full
    width on a phone), so nothing moves when the session resolves. Under them, one row: three ticked promises
-   (Open source, No sign-up needed (Free to start, signed in), No trackers or ads) and, on the same row, **the
+   (Open source, No trackers or ads, No sign-up needed (Free to start, signed in); the last holds both wordings, each
+   with its tick, in one grid cell, the other unseen, so it keeps the wider one's room in every state and the row never
+   rewraps or slides when the session resolves; last, its spare room falls at the row's end, and its words sit against
+   their tick, centred on a phone (`components/landing/HeroPromises.tsx`; the swap pulled the tour link up a line and
+   the hero's text with it, a CLS of 0.066 signed in, Work Tracker 1964) and, on the same row, **the
    tour** ([tours](../006-media/tours.md)): a quiet link with a play disc, "See it in five minutes", that leads down
    to the **tour band**, the first thing after the hero (`components/landing/TourBand.tsx`, the shared
    `TourTrigger` and `TourPoster`): in the page's theme (Work Tracker 1688), switching with it: in light a slate-50
@@ -285,7 +289,9 @@ moves between them, and the one account that joins them.
    app** (`#apps`). Signed in, nothing on the page asks the person to sign up: it says "You're signed in to every
    app. Pick up where you left off." over **Open Explorer** (`/explorer`) and **Pick an app**. Until the page knows
    (`useSession`), it shows the signed-out words, right for most visitors; the two states have the same lines and
-   buttons, so the swap moves nothing (`components/landing/AccountActions.tsx`). The banner is a card with a surface
+   buttons, and both lines share one grid cell, the other unseen, so the line keeps the taller one's room on any width
+   and the swap moves nothing, even for someone already scrolled there (`components/landing/AccountActions.tsx`, Work
+   Tracker 1964). The banner is a card with a surface
    of its own in both modes (slate-950 on the light page; slate-900 with a white hairline on the dark one, whose page
    is slate-950), and its two glows (sky toward the lower left, violet toward the upper right) are gradients that
    each reach transparent at their own box's nearest side within the card, so neither shows a cut edge. The
