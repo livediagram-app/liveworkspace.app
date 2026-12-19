@@ -3,7 +3,7 @@
 // Find & Replace's body inside Tools (docs/specs/007-editor/find-and-replace.md "The list", "Replace", "States",
 // "Keyboard and screen reader"; blueprint "Presentation and UX", "Accessibility"): the Find and Replace fields, Match
 // case, Whole word and This tab / All tabs, the summary with Previous and Next, the matches grouped by tab, and
-// Replace and Replace All. Props only: FindReplacePanel binds it to the editor, so every state is tested here alone.
+// Replace and Replace All (none of the replacing when find-only). Props only: FindReplacePanel binds it to the editor, so every state is tested here alone.
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import {
   lucideChevronDown,
@@ -52,6 +52,8 @@ export type FindReplaceViewProps = {
   scope: FindScope;
   // A one-tab link: no This tab / All tabs choice.
   tabScoped: boolean;
+  // Someone who cannot edit: no Replace field, no Replace or Replace All, no Alt+Enter.
+  findOnly: boolean;
   onQuery: (q: string) => void;
   onReplacement: (r: string) => void;
   onMatchCase: (on: boolean) => void;
@@ -271,6 +273,7 @@ export function FindReplaceView(props: FindReplaceViewProps) {
     wholeWord,
     scope,
     tabScoped,
+    findOnly,
     loading,
     hasText,
     matches,
@@ -296,8 +299,9 @@ export function FindReplaceView(props: FindReplaceViewProps) {
   const fieldKeys = (inReplace: boolean) => (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter' || isComposingKey(e)) return;
     e.preventDefault();
-    if (e.altKey) props.onReplaceAll();
-    else if (inReplace) props.onReplace();
+    if (e.altKey) {
+      if (!findOnly) props.onReplaceAll();
+    } else if (inReplace) props.onReplace();
     else if (e.shiftKey) props.onPrevious();
     else props.onNext();
   };
@@ -315,15 +319,17 @@ export function FindReplaceView(props: FindReplaceViewProps) {
           onKeyDown={fieldKeys(false)}
           inputRef={field}
         />
-        <Field
-          id={replaceId}
-          label="Replace with"
-          icon={<ReplaceIcon size={16} />}
-          value={replacement}
-          placeholder="Replace with"
-          onChange={props.onReplacement}
-          onKeyDown={fieldKeys(true)}
-        />
+        {findOnly ? null : (
+          <Field
+            id={replaceId}
+            label="Replace with"
+            icon={<ReplaceIcon size={16} />}
+            value={replacement}
+            placeholder="Replace with"
+            onChange={props.onReplacement}
+            onKeyDown={fieldKeys(true)}
+          />
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <OptionChip label="Match case" on={matchCase} onPress={() => props.onMatchCase(!matchCase)}>
@@ -431,32 +437,35 @@ export function FindReplaceView(props: FindReplaceViewProps) {
           })}
           {count > FIND_REPLACE_ROWS_MAX ? (
             <p className="px-1 pb-1 text-xs text-slate-500 dark:text-slate-400">
-              Showing the first {FIND_REPLACE_ROWS_MAX}. Replace All changes every match.
+              Showing the first {FIND_REPLACE_ROWS_MAX}.
+              {findOnly ? '' : ' Replace All changes every match.'}
             </p>
           ) : null}
         </div>
       ) : null}
 
-      <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={count === 0}
-          onClick={props.onReplace}
-          className="pointer-coarse:h-11"
-        >
-          Replace
-        </Button>
-        <Button
-          variant="primary"
-          size="sm"
-          disabled={!replaceable}
-          onClick={props.onReplaceAll}
-          className="pointer-coarse:h-11"
-        >
-          Replace All
-        </Button>
-      </div>
+      {findOnly ? null : (
+        <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={count === 0}
+            onClick={props.onReplace}
+            className="pointer-coarse:h-11"
+          >
+            Replace
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={!replaceable}
+            onClick={props.onReplaceAll}
+            className="pointer-coarse:h-11"
+          >
+            Replace All
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

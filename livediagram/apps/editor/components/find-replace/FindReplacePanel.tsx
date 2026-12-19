@@ -41,7 +41,13 @@ function refit(el: Element, tab: Tab): Element {
 
 const nameOfTab = (tab: Tab | undefined) => tab?.name?.trim() || 'Untitled tab';
 
-export function FindReplacePanel({ sheet }: Pick<ToolViewContext, 'sheet'>) {
+export function FindReplacePanel({
+  sheet,
+  findOnly,
+}: Pick<ToolViewContext, 'sheet'> & {
+  // Someone who cannot edit (a Participant, a Viewer, the Community): finding and going to matches, never replacing.
+  findOnly: boolean;
+}) {
   const {
     tabs,
     activeTab,
@@ -180,6 +186,8 @@ export function FindReplacePanel({ sheet }: Pick<ToolViewContext, 'sheet'>) {
   }, [sheet]);
 
   const replace = () => {
+    // The guard under the view: whatever is drawn, find-only never writes.
+    if (findOnly) return;
     if (current === null) {
       step(1);
       return;
@@ -230,7 +238,7 @@ export function FindReplacePanel({ sheet }: Pick<ToolViewContext, 'sheet'>) {
     tell(outcome);
   }, [landed]);
   const replaceAll = () => {
-    if (matches.length === 0) return;
+    if (findOnly || matches.length === 0) return;
     const q = query;
     const all = scope === 'all';
     commitTabs((ts) => {
@@ -267,6 +275,7 @@ export function FindReplacePanel({ sheet }: Pick<ToolViewContext, 'sheet'>) {
         wholeWord={wholeWord}
         scope={scope}
         tabScoped={tabScoped}
+        findOnly={findOnly}
         onQuery={(q) => setFindReplace({ query: q })}
         onReplacement={(r) => setFindReplace({ replacement: r })}
         onMatchCase={(on) => setFindReplace({ matchCase: on })}

@@ -115,11 +115,17 @@ function Harness({
 
 function mount(
   start: Tab[],
-  opts: { loaded?: string[]; scoped?: boolean; sheet?: boolean; shown?: Tab } = {},
+  opts: {
+    loaded?: string[];
+    scoped?: boolean;
+    sheet?: boolean;
+    shown?: Tab;
+    findOnly?: boolean;
+  } = {},
 ) {
   return render(
     <Harness start={start} loaded={opts.loaded} scoped={opts.scoped} shown={opts.shown}>
-      <FindReplacePanel sheet={opts.sheet ?? false} />
+      <FindReplacePanel sheet={opts.sheet ?? false} findOnly={opts.findOnly ?? false} />
     </Harness>,
   );
 }
@@ -388,6 +394,22 @@ describe('FindReplacePanel: a match gone under it', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next match' }));
     expect(latest.selectedId).toBeNull();
     expect(fitToBounds).not.toHaveBeenCalled();
+  });
+});
+
+describe('FindReplacePanel: find-only', () => {
+  it('finds and goes to a match, and never writes, whatever reaches it', async () => {
+    setFindReplace({ query: 'pay', replacement: 'bill', scope: 'all' });
+    mount(DIAGRAM(), { findOnly: true });
+    fireEvent.click(await screen.findByRole('button', { name: /Square on People/ }));
+    expect(latest.selectedId).toBe('c');
+    expect(screen.queryByRole('button', { name: 'Replace' })).toBeNull();
+    // Enter in Find steps; Alt+Enter, the view's only way to Replace All, is refused under it too.
+    const find = screen.getByRole('textbox', { name: 'Find' });
+    fireEvent.keyDown(find, { key: 'Enter', altKey: true });
+    fireEvent.keyDown(find, { key: 'Enter' });
+    expect(commits).toBe(0);
+    expect(label('t1', 'a')).toBe('Payment API');
   });
 });
 

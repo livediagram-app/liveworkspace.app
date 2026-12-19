@@ -290,10 +290,13 @@ export function EditorView() {
     signedIn: !!accountUserId,
     sync: isOffline ? ctx.syncToCloud : null,
   });
-  // Find & Replace (docs/specs/007-editor/find-and-replace.md "Share roles"): Tools row and Alt+Shift+F, Editors alone.
+  // Find & Replace (docs/specs/007-editor/find-and-replace.md "Share roles"): Tools row, Cmd/Ctrl+F and Alt+Shift+F for
+  // all in the app's chrome; Replace an Editor's, find-only for the rest.
   useFindReplaceTool({
-    offered: appChrome && sessionCommunity === null && ctx.can.level === 'edit' && !isReadOnly,
-    shortcuts: ctx.shortcutsEnabled && ctx.slideDeck.presentingAt === null,
+    offered: appChrome,
+    canReplace: sessionCommunity === null && ctx.can.level === 'edit' && !isReadOnly,
+    shortcuts: ctx.shortcutsEnabled,
+    presenting: ctx.slideDeck.presentingAt !== null,
   });
   // Diagram Check (docs/specs/008-canvas/diagram-check.md "Share roles"): an Editor of the whole canvas, Diagram mode.
   useDiagramCheckTool({

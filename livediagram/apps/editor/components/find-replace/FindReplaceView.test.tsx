@@ -31,6 +31,7 @@ function props(over: Partial<FindReplaceViewProps> = {}): FindReplaceViewProps {
     wholeWord: false,
     scope: 'all',
     tabScoped: false,
+    findOnly: false,
     onQuery: vi.fn(),
     onReplacement: vi.fn(),
     onMatchCase: vi.fn(),
@@ -134,6 +135,55 @@ describe('FindReplaceView: matches', () => {
     expect(screen.getByText('From a Sheet')).toBeTruthy();
     // Nothing replaceable: Replace All rests.
     expect(screen.getByRole('button', { name: 'Replace All' }).hasAttribute('disabled')).toBe(true);
+  });
+});
+
+describe('FindReplaceView: find-only (a Participant, a Viewer, the Community)', () => {
+  it('offers finding and the list, never the Replace field, Replace or Replace All', async () => {
+    const p = props({ findOnly: true });
+    render(<FindReplaceView {...p} />);
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Find' }));
+    expect(screen.queryByRole('textbox', { name: 'Replace with' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Replace' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Replace All' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Match case' })).toBeTruthy();
+    expect(screen.getByRole('radiogroup', { name: 'Where to look' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Square on People/ }));
+    expect(p.onGoTo).toHaveBeenCalledWith(2);
+    expect(await axeViolations({ disable: ['region'] })).toEqual([]);
+  });
+
+  it('steps with Enter, and Alt+Enter replaces nothing', () => {
+    const p = props({ findOnly: true });
+    render(<FindReplaceView {...p} />);
+    const find = screen.getByRole('textbox', { name: 'Find' });
+    fireEvent.keyDown(find, { key: 'Enter', altKey: true });
+    expect(p.onReplaceAll).not.toHaveBeenCalled();
+    fireEvent.keyDown(find, { key: 'Enter' });
+    fireEvent.keyDown(find, { key: 'Enter', shiftKey: true });
+    expect(p.onNext).toHaveBeenCalledTimes(1);
+    expect(p.onPrevious).toHaveBeenCalledTimes(1);
+  });
+
+  it('says only how many rows it draws of a long list', () => {
+    const many = Array.from({ length: 4 }, (_, t) =>
+      tab(
+        `t${t}`,
+        Array.from({ length: 100 }, (_, i) => shape(`${t}-${i}`, 'pay')),
+      ),
+    );
+    const matches = findReplaceMatches(many, 'pay', DEFAULT_FIND_OPTIONS).matches;
+    render(
+      <FindReplaceView
+        {...props({
+          findOnly: true,
+          matches,
+          groups: groupByTab(matches, (id) => id),
+          summary: '400 matches',
+        })}
+      />,
+    );
+    expect(screen.getByText('Showing the first 300.')).toBeTruthy();
   });
 });
 
