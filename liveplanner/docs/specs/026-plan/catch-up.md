@@ -50,6 +50,8 @@ review, to decide whether to keep it.
   ago".
 - **Mark All Seen** (a quiet button at the summary line's end, on Last Visit only, shown while there is anything to
   see) moves the last visit to now: the range empties, the badge goes, and a polite live region says "All caught up".
+  The device's now may run a little ahead of the server's; a range starting after the server's now reads as empty,
+  never as an error.
 
 ## The summary line
 

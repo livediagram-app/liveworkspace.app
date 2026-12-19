@@ -31,7 +31,8 @@ Derived from [catch-up.md](../catch-up.md).
 ## C2. The read (`apps/api/src/db/catch-up-history.ts`, `apps/api/src/routes/catch-up-route.ts`)
 
 - `GET /projects/:id/catch-up?since=<ms>`: `itemCaller(ctx, id, 'read')` (a Community link refused as every item read
-  that does not opt in); `since` digits, not before `now - CATCH_UP_DAYS_MAX days` (else 400 `catch_up_range`).
+  that does not opt in); `since` digits, not before `now - CATCH_UP_DAYS_MAX days` (else 400 `catch_up_range`). A
+  `since` past the server's now (Mark All Seen's, from a device clock a little ahead) reads from now: nothing yet.
 - `readHistorySince(env, projectId, since, limit)`: `SELECT item_id, at, by, tag, changes FROM item_history WHERE
 plan_id = ? AND at >= ? ORDER BY id DESC LIMIT ?` with `limit = CATCH_UP_ENTRIES_MAX + 1`; rows read by
   `readStoredHistory`.

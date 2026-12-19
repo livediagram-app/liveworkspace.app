@@ -181,7 +181,7 @@ describe('the read', () => {
   });
 
   it('refuses a since that is not a time in the last 30 days', async () => {
-    for (const since of ['', 'abc', '-5', '1e3', String(NOW + 1), String(NOW - 31 * DAY_MS)]) {
+    for (const since of ['', 'abc', '-5', '1e3', String(NOW - 31 * DAY_MS)]) {
       const res = await read(encodeURIComponent(since));
       expect([since, res.status, res.body.error]).toEqual([since, 400, 'catch_up_range']);
     }
@@ -192,6 +192,14 @@ describe('the read', () => {
     expect(catchUpSinceOf(null, NOW)).toBeNull();
     expect(catchUpSinceOf('1'.repeat(16), NOW)).toBeNull();
     expect(catchUpSinceOf(String(NOW), NOW)).toBe(NOW);
+  });
+
+  it('reads a since past now (Mark All Seen on a device clock ahead of the server) as now, never a refusal', async () => {
+    expect(catchUpSinceOf(String(NOW + 5_000), NOW)).toBe(NOW);
+    const res = await read(NOW + 5_000);
+    expect(res.status).toBe(200);
+    expect(res.body.since).toBe(NOW);
+    expect(res.body.entries).toEqual([]);
   });
 });
 

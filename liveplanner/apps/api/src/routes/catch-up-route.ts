@@ -20,15 +20,16 @@ import { catchUpSummary } from './catch-up-summary-route';
 
 const refused = (error: string, status = 400) => json({ error }, { status });
 
-// `since`, ms digits, within the last CATCH_UP_DAYS_MAX days and not past now; null otherwise. Read by checking each
-// character, never a regex.
+// `since`, ms digits, within the last CATCH_UP_DAYS_MAX days; null otherwise. One past now is read as now: Mark All
+// Seen's `since` is the device's clock, which may run a little ahead of the server's, and nothing is newer than now.
+// Read by checking each character, never a regex.
 export function catchUpSinceOf(raw: string | null, now: number): number | null {
   if (raw === null || raw.length === 0 || raw.length > 15) return null;
   if (![...raw].every((c) => c >= '0' && c <= '9')) return null;
   const since = Number(raw);
   // A minute's grace for a clock a little behind the server's.
-  if (since < now - CATCH_UP_DAYS_MAX * DAY_MS - 60_000 || since > now) return null;
-  return since;
+  if (since < now - CATCH_UP_DAYS_MAX * DAY_MS - 60_000) return null;
+  return Math.min(since, now);
 }
 
 async function readCatchUp(ctx: PlanRouteContext, projectId: string): Promise<Response> {
