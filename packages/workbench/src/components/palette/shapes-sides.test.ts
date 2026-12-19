@@ -13,7 +13,7 @@ import {
   shownShapesSide,
 } from './shapes-sides';
 
-// docs/specs/008-canvas/canvas-and-palette.md "Shapes category" (Work Trackers 1918 and 1965): the Shapes gallery's
+// docs/specs/008-canvas/canvas-and-palette.md "Shapes category" (Work Trackers 1918, 1965 and 1970): the Shapes gallery's
 // sides, which tiles each shows, and the side remembered on this device.
 
 afterEach(() => {
@@ -51,7 +51,6 @@ describe('the sides', () => {
       'bpmn',
       'uml',
       'erd',
-      'network',
       'architecture',
       'wireframe',
       'other',
@@ -61,8 +60,7 @@ describe('the sides', () => {
       'Flowchart',
       'BPMN',
       'UML',
-      'Entity Relationship',
-      'Network',
+      'Entities',
       'Architecture',
       'Wireframe',
       'Other',
@@ -91,13 +89,12 @@ describe('the sides', () => {
       'shapes:trapezoid',
     ]);
     expect(on('bpmn')).toEqual(BPMN);
-    // The cloud is Network's first, and Architecture's and Other's too.
-    expect(on('network')).toEqual(['shapes:cloud']);
+    // The cloud is Architecture's first, and Other's too.
+    expect(on('architecture')).toEqual(['shapes:cloud']);
     expect(on('other')).toEqual(['shapes:star', 'shapes:speech-bubble']);
-    for (const side of ['network', 'architecture', 'other'] as const)
+    for (const side of ['architecture', 'other'] as const)
       expect(shapesSideHolds(side, 'shapes:cloud'), side).toBe(true);
-    for (const side of ['flowchart', 'network'] as const)
-      expect(shapesSideHolds(side, 'shapes:cylinder'), side).toBe(true);
+    expect(shapesSideHolds('flowchart', 'shapes:cylinder')).toBe(true);
     // No side lists a tile twice.
     for (const side of SHAPES_SIDE_DEFS) {
       const listed = side.tiles ?? [];
@@ -146,24 +143,14 @@ describe('a palette’s tiles by side', () => {
   });
 
   it('shares one tile between its sides, the same object in each', () => {
-    const tiles = [...SHAPES, 'network:router', 'arch:queue', 'network:server'].map((id) =>
-      tile(id),
-    );
+    const tiles = [...SHAPES, 'arch:queue', 'arch:server'].map((id) => tile(id));
     const groups = shapesBySide(tiles);
-    expect(groups.map((g) => g.side)).toEqual([
-      'basic',
-      'flowchart',
-      'network',
-      'architecture',
-      'other',
-    ]);
+    expect(groups.map((g) => g.side)).toEqual(['basic', 'flowchart', 'architecture', 'other']);
     const of = (side: string, id: string) =>
       groups.find((g) => g.side === side)!.tiles.find((t) => t.id === id);
     const cloud = tiles.find((t) => t.id === 'shapes:cloud');
-    expect(of('network', 'shapes:cloud')).toBe(cloud);
     expect(of('architecture', 'shapes:cloud')).toBe(cloud);
     expect(of('other', 'shapes:cloud')).toBe(cloud);
-    expect(of('architecture', 'network:server')).toBe(of('network', 'network:server'));
     // A divider dropped once, so even a tile that carried one is one object on each side.
     const divided = shapesBySide([tile('shapes:diamond', true)]);
     expect(divided[0]!.tiles[0]).toBe(divided[1]!.tiles[0]);
@@ -206,5 +193,20 @@ describe('the side remembered on this device', () => {
     vi.resetModules();
     const fresh = await import('./shapes-sides');
     expect(fresh.readShapesSide()).toBe('basic');
+  });
+
+  it('opens on Basic for the Network group it no longer has, and on Entities for Entity Relationship (Work Tracker 1970)', async () => {
+    localStorage.setItem(SHAPES_SIDE_KEY, 'network');
+    vi.resetModules();
+    let fresh = await import('./shapes-sides');
+    expect(fresh.SHAPES_SIDES).not.toContain('network');
+    expect(fresh.readShapesSide()).toBe('basic');
+    // A network tile left in some palette's list is no longer a group's: it falls to Other.
+    expect(fresh.shapesSideOf('network:router')).toBe('other');
+    localStorage.setItem(SHAPES_SIDE_KEY, 'erd');
+    vi.resetModules();
+    fresh = await import('./shapes-sides');
+    expect(fresh.readShapesSide()).toBe('erd');
+    expect(fresh.SHAPES_SIDE_DEFS.find((s) => s.value === 'erd')?.label).toBe('Entities');
   });
 });
