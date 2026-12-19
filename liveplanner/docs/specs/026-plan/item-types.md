@@ -599,7 +599,10 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     two lines; a longer title ends in an ellipsis at the second (its full number and title in a tooltip), and a long
     unbroken word breaks rather than overflow. Each option's
     accessible name is its full number and title. The arrows move, Enter picks, Escape closes the list (not the card), and a press outside
-    closes it. Its accessible name is the field's ("Parent", "Owner").
+    closes it. Its accessible name is the field's ("Parent", "Owner"). For someone who can't edit the card (a
+    Viewer, a card someone else is editing) the control is disabled and reads its value with no chevron, as the
+    Assignee and the Choice fields do: nothing there opens. The open arrow stays, since opening the linked card is
+    reading.
   - **On the linked card**: for every Card field whose card types include the card's type (Parent included: a Project's
     "Linked as Parent" lists the cards under it), a **Linked as {Field}** section ("Linked as Owner") listing the cards
     pointing here (glyph, number, title, Archived, status, assignee; pressed, each opens), its count, an empty
