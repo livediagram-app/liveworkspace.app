@@ -240,7 +240,7 @@ FM15. A running tool shows until it ends (Work Tracker 1966). `running-tools.ts`
   notifies nobody. `useRunningToolIds()` reads the union, in publish order, de-duplicated; its snapshot changes only
   when the set does (`useSyncExternalStore`). `__resetRunningTools()` is the test seam.
 - `timerLeavesAt(timer)`: when a timer's running entry leaves, from the shared timer shape (`{ mode, running,
-  anchorAt?, frozenMs?, durationMs? }`, livediagram's and liveplanner's `TabTimer` alike): `null` (no end in sight)
+anchorAt?, frozenMs?, durationMs? }`, livediagram's and liveplanner's `TabTimer` alike): `null` (no end in sight)
   for a stopwatch and a countdown paused with time left; `anchorAt + TIME_UP_HOLD_MS` for a running countdown; `0` (gone
   already) for a countdown paused at zero. `TIME_UP_HOLD_MS` is 10 000 (the 0:00 pulse seen, then gone; safe 0 to
   60 000).
