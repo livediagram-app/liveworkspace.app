@@ -93,7 +93,9 @@ each editor's `components/dialogs/ElementRowsDialogs.tsx` hands it the editor's 
 own row editors, colour picker and Text Size control, bound once at module scope. The element Resources dialog
 (`components/dialogs/ElementResourcesDialog`) is the same: each editor's `components/dialogs/ElementResourcesDialog.tsx`
 hands it the element the menu's row took, its `quickBarItems`, and where its links go (its app, its own file kind,
-its tabs and its link setter); livedocuments, whose elements take no links, hands no link places. The text style glyphs (the
+its tabs and its link setter); livedocuments, whose elements take no links, hands no link places. It also hands the
+element's picture (`lib/element-picture`'s `ElementPicture`: the element drawn by the editor's own `svgBoxed`, as
+its canvas shows it, framed by `framePicture`), which the dialog's preview draws in place of its stand-in card. The text style glyphs (the
 four styles and Scale, `components/palette/text-style-icons`) are one copy too; each editor's
 `components/palette/palette-icons.tsx` re-exports them. So is the Text Size control
 (`components/palette/TextSizeControl`): the model's 6 to 48 px slider, or a product's own range (livedocuments' and

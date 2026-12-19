@@ -27,7 +27,11 @@ the foot of the menu. Those categories are gone: the quick bar is their one plac
 
 **Everything in Resources happens inside its dialog** (owner, 2026-11-23). The list opens with a picture of the element
 wearing the badges its resources give it on the canvas, over the options as one grouped list (owner,
-2026-11-24). **Assign an Action** opens as a screen of the dialog under a back
+2026-11-24). The picture is the element itself, drawn by the same renderer as the canvas's previews (the Layers
+rows, the minimap), as this viewer's canvas shows it: its kind and shape, fill, border, text, icon or picture, in its
+theme's colours for this appearance, on the tab's own canvas colour (owner, 2026-12-19: never a stand-in shape). It
+is drawn once when the dialog opens and again only when that element changes; until a picture is drawn, or if it
+cannot be, the stand-in card with the element's name shows instead. **Assign an Action** opens as a screen of the dialog under a back
 bar (its own dialog draws in the slot the screen holds, never over it). **Link** offers a web address, a tab, then a
 file of each product, this app's first, each named by the product's logo and wordmark over what it calls a file
 (livediagram Canvas, liveplanner Plan, livedesign Design and the rest); a product's
