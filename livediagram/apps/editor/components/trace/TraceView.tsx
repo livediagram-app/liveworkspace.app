@@ -42,6 +42,9 @@ export const NO_ARROWS_TITLE = 'Nothing to trace yet';
 export const NO_ARROWS_HINT = 'Draw an arrow from one box to another, then pick a box to trace.';
 export const PICK_HINT =
   'Press a box on the canvas. Shift-click a second box for the routes between them.';
+/** A phone's line: its drawer covers the canvas and it has no Shift, so the pickers do both. */
+export const PICK_HINT_SHEET =
+  'Choose a box below. Route to then picks a second, for the routes between them.';
 
 const DIRECTIONS = [
   { id: 'upstream', label: 'Upstream' },
@@ -85,6 +88,8 @@ export type TraceViewProps = {
   onClear: () => void;
   /** On a phone: steps Tools aside to see the canvas. */
   onPeek: (() => void) | null;
+  /** In a phone's drawer, over the canvas: the pick line names the pickers, not Shift-click. */
+  sheet?: boolean;
 };
 
 // Up and Down between the buttons of a list, Home and End to the first and last.
@@ -321,7 +326,9 @@ export function TraceView(props: TraceViewProps) {
       <div className="flex flex-col gap-3 px-3 pb-4 pt-1">
         <div className="flex flex-col gap-1 px-1" role="status" aria-live="polite">
           <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{PICK_TITLE}</p>
-          <p className="text-[13px] leading-snug text-slate-600 dark:text-slate-400">{PICK_HINT}</p>
+          <p className="text-[13px] leading-snug text-slate-600 dark:text-slate-400">
+            {props.sheet ? PICK_HINT_SHEET : PICK_HINT}
+          </p>
         </div>
         <div className="px-1">{pickers}</div>
       </div>

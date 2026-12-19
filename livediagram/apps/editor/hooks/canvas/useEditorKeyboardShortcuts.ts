@@ -284,7 +284,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         live.canvasTool !== 'magnifier' &&
         // A whiteboard eraser in hand is put down first (the narrow listener).
         !(live.whiteboard !== null && live.canvasTool === 'eraser') &&
-        (selectedId !== null || multiSelectedIds.size > 0)
+        (selectedId !== null || multiSelectedIds.size > 0 || live.connectArmed === true)
       ) {
         e.preventDefault();
         live.onDeselect();

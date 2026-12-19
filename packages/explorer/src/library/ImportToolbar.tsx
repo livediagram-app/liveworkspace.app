@@ -42,9 +42,8 @@ export function ImportToolbar({
         Import from
       </span>
       {sources.map((source) => (
-        <Tooltip label={source.name}>
+        <Tooltip key={source.id} label={source.name}>
           <button
-            key={source.id}
             type="button"
             aria-label={`Import from ${source.name}`}
             onClick={() => run(source)}
