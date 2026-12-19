@@ -46,6 +46,7 @@ import {
 } from '@/lib/element-telemetry';
 import { makeCommitFreehand } from '@/hooks/canvas/commit-freehand';
 import { freshStarterIds, structureStarter } from '@/lib/structure-starters';
+import { markStarterLanded } from '@/lib/starter-landing';
 
 type ShapeDrawingDeps = {
   editsBlocked: boolean;
@@ -209,7 +210,9 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
         buildDrawnComponent(intent.kind, startX, startY, endX, endY, getTheme(activeTab.theme)),
       );
       // A Flowchart lands as its starter (structure-starters): the chart its card shows, in one commit.
-      const starter = structureStarter(intent, placed, activeTab, freshStarterIds);
+      const starter = markStarterLanded(
+        structureStarter(intent, placed, activeTab, freshStarterIds),
+      );
       commit((els) => [...els, ...(starter ?? [placed])]);
       setSelectedId(placed.id);
       if (starter) openPlaced(placed.id);
@@ -239,7 +242,7 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     // behind its contents regardless of array position (docs/specs/008-canvas/canvas-and-palette.md).
     // A Mind Node or an Org Chart lands as its starter (structure-starters): the map its card shows, grown from this
     // first node, in ONE commit (one undo step, one change to everyone in the document).
-    const starter = structureStarter(intent, sized, activeTab, freshStarterIds);
+    const starter = markStarterLanded(structureStarter(intent, sized, activeTab, freshStarterIds));
     commit((els) => [...els, ...(starter ?? [sized])]);
     setSelectedId(sized.id);
     // A freshly added text box or sticky drops straight into typing mode
