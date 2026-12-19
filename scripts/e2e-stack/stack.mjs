@@ -44,8 +44,8 @@ const MERGE_KEY = 'e2e-merge-key';
  * - `placeholders`: the canvas routes whose every path shares one placeholder page (the first is the product's own
  *   canvas, which a trailing slash never redirects off), and `workspaceFrame` ({ isPath, page }) where the editor
  *   serves its workspace frames;
- * - `workspace`: the paths liveworkspace's site answers on this origin (the Explorer, the Community), `appMeta` to name
- *   the app on its pages; absent where the product shows none;
+ * - `workspace`: the paths liveworkspace's site answers on this origin (the Explorer, the Community), and `appMeta`
+ *   to name another app than `product` on its pages; absent where the product shows none;
  * - `media` ({ port, inspectorPort, app }) where the stack runs liveworkspace's media service;
  * - `accountsWorker` ({ port, inspectorPort }) where the product's api reaches accounts over its ACCOUNTS binding
  *   (the AI key door): the stack runs ./accounts-worker under the accounts Worker's name in its own registry;
@@ -167,6 +167,8 @@ export function runE2EStack(settings) {
   // build assets under /_liveworkspace. Served from the site's static export when it is built; otherwise a logged
   // 404, so only the specs that open those pages need the build.
   const workspacePaths = settings.workspace?.paths ?? [];
+  // The app every Explorer page names (serveWorkspacePage): the product's own unless the settings name another.
+  const workspaceApp = settings.workspace?.appMeta ?? product;
   const isWorkspacePath = (pathname) =>
     workspacePaths.length > 0 &&
     (workspacePaths.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
@@ -182,8 +184,7 @@ export function runE2EStack(settings) {
     // The export's own layout: each Explorer view a page of its own, its assets under out/_liveworkspace.
     const p = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
     const file = resolveIn(WORKSPACE_SITE_DIR, p);
-    if (file && settings.workspace.appMeta && path.extname(file) === '.html')
-      return serveWorkspacePage(req, res, file, pathname);
+    if (file && path.extname(file) === '.html') return serveWorkspacePage(req, res, file, pathname);
     if (file) return serveFile(req, res, file, pathname);
     serveNotFound(req, res, pathname, path.join(WORKSPACE_SITE_DIR, '404.html'));
   }
@@ -192,7 +193,7 @@ export function runE2EStack(settings) {
   // on each app's address"): locally the page otherwise reads the app from the port's block, and this stack runs on
   // whatever ports it is given (an agent's block, a CI runner's), so it says the app outright.
   function serveWorkspacePage(req, res, filePath, pathname) {
-    const meta = `<meta name="liveworkspace-app" content="${settings.workspace.appMeta}">`;
+    const meta = `<meta name="liveworkspace-app" content="${workspaceApp}">`;
     const html = readFileSync(filePath, 'utf8').replace(/<head>/i, `<head>${meta}`);
     const { size, mtimeMs } = statSync(filePath);
     const etag = `W/"${size}-${Math.floor(mtimeMs)}-app"`;
