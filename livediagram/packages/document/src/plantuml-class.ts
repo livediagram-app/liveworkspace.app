@@ -172,6 +172,10 @@ const NOTE_WORDS = new Set(['note', 'hnote', 'rnote']);
 export function readElementNote(
   lines: readonly string[],
   i: number,
+  // How the target after `of` is named: a bare or quoted name here; a component diagram's reader also takes its short
+  // forms (`[Web App]`, `(Use case)`, `:Actor:`).
+  readTarget: (head: string, at: number) => string | null = (head, at) =>
+    readName(head, at)?.name ?? null,
 ): { target: string | null; text: string; next: number } | null {
   const line = lines[i]!;
   const word = firstWord(line);
@@ -192,8 +196,7 @@ export function readElementNote(
   const lower = head.toLowerCase();
   const of = lower.indexOf(' of ');
   if (of === -1 || lower.startsWith('on link')) return { target: null, text, next };
-  const target = readName(head, of + 4);
-  return { target: target ? target.name : null, text, next };
+  return { target: readTarget(head, of + 4), text, next };
 }
 
 /** A PlantUML class diagram's statements read into a graph. */
@@ -276,10 +279,10 @@ export function readPlantUmlClass(lines: readonly string[]): PlantUmlClassRead {
     }
     const relation = readRelation(line);
     if (relation) {
-      if (relation.edge.from === '') continue;
+      // A `[hidden]` link draws no line, but both its classes are still drawn, as PlantUML draws them.
       touch(relation.a);
       touch(relation.b);
-      g.edges.push(relation.edge);
+      if (relation.edge.from !== '') g.edges.push(relation.edge);
       continue;
     }
     // `Name : member`, a member written outside its class's body.
