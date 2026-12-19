@@ -121,6 +121,17 @@ describe('/drive/connected', () => {
     });
   });
 
+  it('names a team’s refusals: another admin got there first, or not an admin', () => {
+    const fail = (error: string) =>
+      connectedView({ ok: false, status: 409, error } as never, EXPLORER);
+    expect(fail('team_already_connected')).toEqual({
+      kind: 'failed',
+      reason: 'team_taken',
+      returnTo: EXPLORER,
+    });
+    expect(fail('not_team_admin')).toMatchObject({ reason: 'not_admin' });
+  });
+
   it('says why a connection failed, with the way back', () => {
     expect(
       connectedView(

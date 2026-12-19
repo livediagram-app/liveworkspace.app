@@ -306,3 +306,42 @@ describe('DriveConnectedPage, Switch Google Account? from the page', () => {
     expect(replace).toHaveBeenCalledWith(SETTINGS);
   });
 });
+
+// A team's connect (drive.md "A team's mirror"): back to the team's page, its Google Drive card; a second admin's
+// connect, or one by someone no longer an admin, says why there.
+describe('DriveConnectedPage, a team’s connect', () => {
+  const TEAM_PAGE = `${ORIGIN}/explorer/team?id=t1&tab=people&at=drive`;
+
+  it('goes back to the team with connected, the last step naming the team', async () => {
+    answer({ ok: true, data: { outcome: 'connected', returnTo: TEAM_PAGE } } as never);
+    await openWith('?code=c-team&state=s-team', TEAM_PAGE);
+    expect(replace).toHaveBeenCalledWith(withDriveOutcome(TEAM_PAGE, 'connected'));
+    expect(document.body.textContent).toContain('Taking you back to the team');
+    expect(document.body.textContent).toContain('Going back to the team');
+  });
+
+  it('says another admin connected it first, with the way back to the team', async () => {
+    answer({ ok: false, status: 409, error: 'team_already_connected' });
+    await openWith('?code=c-team-taken&state=s-team-taken', TEAM_PAGE);
+    expect(replace).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain(
+      'Another admin connected Google Drive for this team first',
+    );
+    const back = [...document.querySelectorAll('a')].find((a) =>
+      a.textContent?.includes('Back to the team'),
+    );
+    expect(back?.getAttribute('href')).toBe(TEAM_PAGE);
+  });
+
+  it('says only admins can, and words other failures for the team’s page', async () => {
+    answer({ ok: false, status: 403, error: 'not_team_admin' });
+    await openWith('?code=c-team-admin&state=s-team-admin', TEAM_PAGE);
+    expect(document.body.textContent).toContain('Only the team’s admins can connect Google Drive');
+  });
+
+  it('names the team’s page in a plain failure', async () => {
+    answer({ ok: true, data: { outcome: 'no_refresh_token', returnTo: TEAM_PAGE } } as never);
+    await openWith('?code=c-team-token&state=s-team-token', TEAM_PAGE);
+    expect(document.body.textContent).toContain('Connect again from the team’s page');
+  });
+});

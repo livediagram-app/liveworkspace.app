@@ -3,7 +3,9 @@ import {
   createDriveClient,
   driveConnectUrl,
   driveTeamConsentOf,
+  isTeamDriveReturn,
   parseDriveOpenState,
+  teamDriveReturn,
   withCloudSyncOpen,
 } from './client';
 
@@ -179,5 +181,16 @@ describe('a team’s mirror', () => {
     expect(driveTeamConsentOf('?return=x')).toBeNull();
     expect(driveTeamConsentOf('?team=t&folder=%20')).toBeNull();
     expect(driveTeamConsentOf('?folder=A')).toBeNull();
+  });
+});
+
+describe('a team’s way back', () => {
+  it('names People and the card, dropping an earlier outcome, and knows it again', () => {
+    const back = teamDriveReturn('https://lw.test/explorer/team?id=t1&drive=cancelled#x');
+    expect(back).toBe('https://lw.test/explorer/team?id=t1&tab=people&at=drive#x');
+    expect(isTeamDriveReturn(back)).toBe(true);
+    expect(isTeamDriveReturn('https://lw.test/explorer/team?id=t1&tab=people&at=m1')).toBe(false);
+    expect(isTeamDriveReturn('https://lw.test/explorer?settings=profile')).toBe(false);
+    expect(isTeamDriveReturn('not a url')).toBe(false);
   });
 });

@@ -195,6 +195,27 @@ export function driveConnectUrl(
   return `${base}&${DRIVE_TEAM_PARAM}=${encodeURIComponent(team.teamId)}&${DRIVE_FOLDER_PARAM}=${encodeURIComponent(team.folderName)}`;
 }
 
+/** Where a team's Connect comes back to: the team's page on People with its Google Drive card named (`at=drive`),
+ *  any earlier outcome taken away. */
+export const DRIVE_TEAM_AT = 'drive';
+export function teamDriveReturn(href: string): string {
+  const url = new URL(href);
+  url.searchParams.delete(DRIVE_OUTCOME_PARAM);
+  url.searchParams.set('tab', 'people');
+  url.searchParams.set('at', DRIVE_TEAM_AT);
+  return url.toString();
+}
+
+/** Whether a return page is a team's Google Drive card (teamDriveReturn). */
+export function isTeamDriveReturn(href: string): boolean {
+  try {
+    const url = new URL(href);
+    return url.searchParams.get('tab') === 'people' && url.searchParams.get('at') === DRIVE_TEAM_AT;
+  } catch {
+    return false;
+  }
+}
+
 /** The team a /drive/connect address names, or null for a person's own Connect (or a team without a folder name). */
 export function driveTeamConsentOf(search: string): DriveTeamConsent | null {
   const query = new URLSearchParams(search);

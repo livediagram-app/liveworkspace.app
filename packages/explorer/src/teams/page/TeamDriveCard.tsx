@@ -1,0 +1,430 @@
+'use client';
+
+// A team's Google Drive card, on its page's People tab for its admins (liveworkspace/docs/specs/005-drive/drive.md
+// "The team's card"): one connection for the whole team. Not connected, it offers the folder's name and Connect; set
+// up, every admin sees who connected it, the folder, and its sync, with Rename Folder and Disconnect; paused, why,
+// with Reconnect for the admin who connected it. Its own chunk: only an admin's People tab draws it (LazyTeamDriveCard).
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
+import { Button, ConfirmDialog, lucideGlyph, TextInput } from '@liveworkspace/ui';
+import {
+  driveTeamFolderName,
+  DRIVE_TEAM_FOLDER_NAME_MAX,
+  readTeamFolderName,
+} from '@liveworkspace/drive';
+import {
+  driveConnectUrl,
+  driveOutcomeOf,
+  DRIVE_OUTCOME_PARAM,
+  teamDriveReturn,
+} from '@liveworkspace/drive/client';
+import { DriveCloud } from '../../drive/DriveMarkView';
+import type { ExplorerDriveHost, TeamDriveClient } from '../../drive/useDriveMarks';
+import {
+  canReconnect,
+  connectedByText,
+  teamDriveBusy,
+  teamDriveCopy,
+  teamDriveError,
+  teamDriveStatusOptions,
+  TEAM_DRIVE_INTRO,
+  TEAM_DRIVE_SINCE_STEPS_MS,
+  type TeamDriveRow,
+  type TeamDriveStatus,
+} from '../../drive/team-drive-copy';
+
+// How often the card reads again while a pass or a first copy runs, and how many reads it waits for a connection just
+// made to show (the Cloud Sync row's DRIVE_ROW_REFRESH_MS and DRIVE_ROW_ARRIVAL_READS).
+const REFRESH_MS = 5_000;
+const ARRIVAL_READS = 6;
+const SINCE_TICK_MS = 30_000;
+
+const WarningGlyph = lucideGlyph(lucideTriangleAlert, 12);
+
+const SIDE_CARD =
+  'flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800';
+const CARD_TITLE = 'm-0 text-[15px] font-semibold text-slate-900 dark:text-slate-100';
+const CARD_TEXT = 'm-0 text-[13px] leading-normal text-slate-600 dark:text-slate-300';
+const LABEL = 'text-[13px] font-medium text-slate-700 dark:text-slate-200';
+
+// The status at the top right, as wide as the widest of its phase (nothing moves within a phase).
+function Status({ options, current }: { options: TeamDriveStatus[]; current: TeamDriveStatus }) {
+  const all = options.some((o) => o.text === current.text) ? options : [...options, current];
+  return (
+    <span data-team-drive-status aria-live="polite" className="grid shrink-0 text-xs tabular-nums">
+      {all.map((option) => {
+        const shown = option.text === current.text;
+        return (
+          <span
+            key={option.text}
+            aria-hidden={shown ? undefined : true}
+            className={`inline-flex items-center gap-1 justify-self-end whitespace-nowrap [grid-area:1/1] ${
+              option.warn
+                ? 'text-amber-700 dark:text-amber-300'
+                : 'text-slate-500 dark:text-slate-400'
+            } ${shown ? '' : 'invisible'}`}
+          >
+            {option.warn ? <WarningGlyph /> : null}
+            {option.text}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+function useSinceNow(lastSyncedAt: number | null): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (lastSyncedAt === null) return;
+    const tick = window.setInterval(() => setNow(Date.now()), SINCE_TICK_MS);
+    const steps = TEAM_DRIVE_SINCE_STEPS_MS.map((step) => {
+      const wait = lastSyncedAt + step - Date.now();
+      return wait > 0 ? window.setTimeout(() => setNow(Date.now()), wait) : null;
+    });
+    return () => {
+      window.clearInterval(tick);
+      steps.forEach((t) => (t === null ? undefined : window.clearTimeout(t)));
+    };
+  }, [lastSyncedAt]);
+  return now;
+}
+
+// Back from /drive/connected: what it said, read once and taken out of the address so a reload doesn't say it again.
+function useReturnOutcome() {
+  const [outcome] = useState(() =>
+    typeof window === 'undefined' ? null : driveOutcomeOf(window.location.search),
+  );
+  useEffect(() => {
+    if (!outcome) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete(DRIVE_OUTCOME_PARAM);
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, [outcome]);
+  return outcome;
+}
+
+export function TeamDriveCard({
+  teamId,
+  teamName,
+  host,
+}: {
+  teamId: string;
+  teamName: string;
+  host: ExplorerDriveHost & { team: TeamDriveClient };
+}) {
+  const client = host.team;
+  const outcome = useReturnOutcome();
+  const [row, setRow] = useState<TeamDriveRow>({ kind: 'checking' });
+  const [reads, setReads] = useState(0);
+  const [connecting, setConnecting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [folder, setFolder] = useState(() => driveTeamFolderName(teamName));
+  const [newName, setNewName] = useState('');
+  const folderId = useId();
+  const renameId = useId();
+  const hintId = useId();
+  const renameField = useRef<HTMLInputElement>(null);
+
+  // Only the newest read lands: an older one answering late would undo a newer answer (a Disconnect's, say).
+  const turn = useRef(0);
+  useEffect(
+    () => () => {
+      turn.current += 1;
+    },
+    [],
+  );
+  const read = useCallback(
+    async (check = false) => {
+      const mine = ++turn.current;
+      const result = check ? await client.checkTeam(teamId) : await client.teamConnection(teamId);
+      if (mine !== turn.current) return;
+      setReads((n) => n + 1);
+      setRow((previous) => {
+        if (result.ok)
+          return result.data.connected
+            ? { kind: 'connected', connection: result.data }
+            : { kind: 'not_connected' };
+        if (result.error === 'drive_not_configured') return { kind: 'off' };
+        // Check now refused (not connected, or another admin disconnected it meanwhile): the plain read says.
+        if (result.error === 'not_connected') return { kind: 'not_connected' };
+        if (previous.kind === 'connected') return { ...previous, unreachable: true };
+        return { kind: 'unreachable' };
+      });
+    },
+    [client, teamId],
+  );
+
+  // Opening the card: a pass now when connected (the service skips it within 30 s of the last), else the plain read.
+  useEffect(() => {
+    void read(true);
+  }, [read]);
+
+  const connect = {
+    connecting,
+    returned: outcome === 'connected',
+    cancelled: outcome === 'cancelled',
+    error,
+  };
+  const keepReading =
+    teamDriveBusy(row, connect) && (row.kind === 'connected' || reads < ARRIVAL_READS);
+  useEffect(() => {
+    if (!keepReading) return;
+    const timer = window.setTimeout(() => void read(), REFRESH_MS);
+    return () => window.clearTimeout(timer);
+  }, [keepReading, read, reads]);
+
+  const connection = row.kind === 'connected' ? row.connection : null;
+  const now = useSinceNow(connection?.lastSyncedAt ?? null);
+  if (row.kind === 'off') return null;
+  const copy = teamDriveCopy(row, connect, now);
+  const { phase, status, problem } = copy;
+  const folderName = readTeamFolderName(folder);
+
+  // Leaving for Google, from this page's People tab with the card named, so every way back lands on it.
+  const startConnect = (name: string) => {
+    if (connecting) return;
+    setConnecting(true);
+    setError(null);
+    const back = teamDriveReturn(window.location.href);
+    window.location.assign(
+      driveConnectUrl(host.workspaceOrigin, back, { teamId, folderName: name }),
+    );
+  };
+
+  const disconnect = async () => {
+    setConfirming(false);
+    setBusy(true);
+    setError(null);
+    turn.current += 1;
+    const result = await client.disconnectTeam(teamId);
+    turn.current += 1;
+    setBusy(false);
+    if (result.ok || result.error === 'not_connected') setRow({ kind: 'not_connected' });
+    else setError(teamDriveError(result.error));
+  };
+
+  const rename = async () => {
+    const name = readTeamFolderName(newName);
+    if (!name) return;
+    setBusy(true);
+    setError(null);
+    turn.current += 1;
+    const result = await client.renameTeamFolder(teamId, name);
+    setBusy(false);
+    if (result.ok) {
+      setRenaming(false);
+      setRow(
+        result.data.connected
+          ? { kind: 'connected', connection: result.data }
+          : { kind: 'not_connected' },
+      );
+    } else setError(teamDriveError(result.error));
+  };
+
+  return (
+    <section
+      aria-labelledby="team-drive"
+      className={SIDE_CARD}
+      data-team-drive={phase}
+      // The ⋯ menu's Google Drive Sync rings the card (ring-arrived.ts): it may scroll to it.
+      tabIndex={-1}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="team-drive" className={`${CARD_TITLE} inline-flex items-center gap-2`}>
+          <span aria-hidden className="text-slate-500 dark:text-slate-400">
+            <DriveCloud state="synced" size={16} />
+          </span>
+          Google Drive
+        </h2>
+        <Status options={teamDriveStatusOptions(phase)} current={status} />
+      </div>
+
+      {phase === 'not-connected' ? (
+        <>
+          <p className={CARD_TEXT}>{TEAM_DRIVE_INTRO}</p>
+          <form
+            className="flex flex-col gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (folderName) startConnect(folderName);
+            }}
+          >
+            <label htmlFor={folderId} className={LABEL}>
+              Folder name
+            </label>
+            <TextInput
+              id={folderId}
+              value={folder}
+              maxLength={DRIVE_TEAM_FOLDER_NAME_MAX}
+              autoComplete="off"
+              invalid={folderName === null}
+              hintId={hintId}
+              disabled={connecting || row.kind === 'checking'}
+              onChange={(e) => setFolder(e.target.value)}
+            />
+            <p id={hintId} className="m-0 text-xs text-slate-500 dark:text-slate-400">
+              {folderName === null
+                ? 'Give the folder a name.'
+                : 'Made in your Google Drive. You can move it anywhere there afterwards.'}
+            </p>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              busy={connecting || (connect.returned && row.kind !== 'unreachable')}
+              disabled={folderName === null || row.kind === 'checking'}
+              className="self-start max-sm:w-full max-sm:self-stretch"
+            >
+              Connect Google Drive
+            </Button>
+          </form>
+        </>
+      ) : connection ? (
+        <>
+          <dl className="m-0 flex flex-col gap-1.5">
+            <div>
+              <dt className="sr-only">Connected by</dt>
+              <dd className={`${CARD_TEXT} font-medium text-slate-800 dark:text-slate-100`}>
+                {connectedByText(connection)}
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="sr-only">Folder</dt>
+              <dd className={`${CARD_TEXT} min-w-0`}>
+                {connection.rootFolderUrl && connection.rootFolderName ? (
+                  <a
+                    href={connection.rootFolderUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="relative touch-target-y break-words font-medium text-slate-800 underline underline-offset-2 dark:text-slate-100"
+                  >
+                    “{connection.rootFolderName}”
+                    <span className="sr-only"> in Google Drive (opens in a new tab)</span>
+                  </a>
+                ) : (
+                  <span>“{connection.rootFolderName ?? folder}”</span>
+                )}{' '}
+                in Google Drive
+              </dd>
+            </div>
+          </dl>
+          {renaming ? (
+            <form
+              className="flex flex-col gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void rename();
+              }}
+            >
+              <label htmlFor={renameId} className={LABEL}>
+                New folder name
+              </label>
+              <TextInput
+                ref={renameField}
+                id={renameId}
+                value={newName}
+                maxLength={DRIVE_TEAM_FOLDER_NAME_MAX}
+                autoComplete="off"
+                invalid={readTeamFolderName(newName) === null}
+                onChange={(e) => setNewName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setRenaming(false);
+                }}
+              />
+              <div className="flex gap-2 max-sm:flex-col">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  busy={busy}
+                  disabled={readTeamFolderName(newName) === null}
+                >
+                  Save
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => setRenaming(false)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <div className="flex flex-wrap gap-2 max-sm:flex-col">
+              {phase === 'paused' && canReconnect(connection) ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  busy={connecting}
+                  onClick={() =>
+                    startConnect(connection.rootFolderName ?? driveTeamFolderName(teamName))
+                  }
+                >
+                  Reconnect
+                </Button>
+              ) : null}
+              {phase === 'connected' ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => {
+                    setNewName(connection.rootFolderName ?? '');
+                    setError(null);
+                    setRenaming(true);
+                    requestAnimationFrame(() => renameField.current?.select());
+                  }}
+                >
+                  Rename Folder
+                </Button>
+              ) : null}
+              <Button
+                // Reversible, and the Drive files stay: a neutral action, with a neutral confirmation.
+                variant="secondary"
+                size="sm"
+                busy={busy && !renaming}
+                onClick={() => setConfirming(true)}
+              >
+                Disconnect
+              </Button>
+            </div>
+          )}
+        </>
+      ) : null}
+
+      {problem ? (
+        <p
+          data-team-drive-problem
+          role={problem.failed ? 'alert' : 'status'}
+          className={`m-0 border-t border-slate-100 pt-2 text-xs leading-normal dark:border-slate-700 ${
+            problem.failed
+              ? 'text-rose-700 dark:text-rose-300'
+              : 'text-amber-800 dark:text-amber-200'
+          }`}
+        >
+          {problem.text}
+        </p>
+      ) : null}
+
+      <ConfirmDialog
+        open={confirming}
+        title={`Disconnect Google Drive for ${teamName}?`}
+        message="The team’s work stops syncing. The folder and files already in Google Drive stay where they are, and any admin can connect again."
+        confirmLabel="Disconnect"
+        onConfirm={() => void disconnect()}
+        onCancel={() => setConfirming(false)}
+      />
+    </section>
+  );
+}
