@@ -42,26 +42,57 @@ describe('the Configure hero arts', () => {
     },
   );
 
-  // The corner piece sits under the header's buttons (dialog-hero-header.md "A corner piece", at most 96 x 30): drawn
-  // from y 8 of its 30px box down, so even at the top of its 7px bob it stays clear of the close and Help above it.
-  const CLEAR_TOP = 8;
+  // The corner piece sits under the header's buttons (dialog-hero-header.md "A corner piece", at most 96 x 30) and keeps
+  // 12px or more below them even at the top of its bob. The header is 100px with its 44px close well centred, so the
+  // buttons end 72px down; the 30px box starts 70px down; the bob rises 7px (empty-float).
+  const BUTTONS_END = (100 + 44) / 2;
+  const BOX_TOP = 100 - 30;
+  const GAP = 12;
+  const BOB = 7;
+  const CLEAR_TOP = BUTTONS_END + GAP - BOX_TOP; // 14: the still parts
+  const CLEAR_LIFTED = CLEAR_TOP + BOB; // 21: the bobbing part
+  // Where a shape's top lands, after any rotate(a cx cy) on the groups around it.
+  function topOf(el: Element): number {
+    let points: [number, number][];
+    if (el.tagName === 'rect') {
+      const [x, y, w, h] = ['x', 'y', 'width', 'height'].map((k) => Number(el.getAttribute(k)));
+      points = [
+        [x!, y!],
+        [x! + w!, y!],
+        [x!, y! + h!],
+        [x! + w!, y! + h!],
+      ];
+    } else if (el.tagName === 'circle') {
+      const [cx, cy, r] = ['cx', 'cy', 'r'].map((k) => Number(el.getAttribute(k)));
+      points = [[cx!, cy! - r!]];
+    } else {
+      points = ['1', '2'].map(
+        (i) =>
+          [Number(el.getAttribute(`x${i}`)), Number(el.getAttribute(`y${i}`))] as [number, number],
+      );
+    }
+    for (let g = el.parentElement; g && g.tagName !== 'svg'; g = g.parentElement) {
+      const m = /rotate\(([-\d.]+) ([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform') ?? '');
+      if (!m) continue;
+      const [a, cx, cy] = [Number(m[1]) * (Math.PI / 180), Number(m[2]), Number(m[3])];
+      points = points.map(([x, y]) => [
+        cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a),
+        cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a),
+      ]);
+    }
+    return Math.min(...points.map(([, y]) => y));
+  }
   it.each([...ARTS, ['board-configure', boardConfigureHeroArt] as const])(
-    '%s: the corner piece stays low and narrow, clear of the header buttons',
+    '%s: the corner piece stays low and narrow, 12px clear of the header buttons at the top of its bob',
     (_name, art) => {
       const { container } = render(<HeroBand art={art} />);
       const piece = container.querySelector('[data-dialog-hero-art] > svg') as SVGElement;
       expect(Number(piece.getAttribute('width'))).toBeLessThanOrEqual(96);
-      for (const rect of piece.querySelectorAll('rect')) {
-        expect(Number(rect.getAttribute('y'))).toBeGreaterThanOrEqual(CLEAR_TOP);
-      }
-      for (const dot of piece.querySelectorAll('circle')) {
-        const top = Number(dot.getAttribute('cy')) - Number(dot.getAttribute('r'));
-        expect(top).toBeGreaterThanOrEqual(CLEAR_TOP);
-      }
-      for (const line of piece.querySelectorAll('line')) {
-        expect(
-          Math.min(Number(line.getAttribute('y1')), Number(line.getAttribute('y2'))),
-        ).toBeGreaterThanOrEqual(CLEAR_TOP);
+      const shapes = [...piece.querySelectorAll('rect, circle, line')];
+      expect(shapes.length).toBeGreaterThan(0);
+      for (const shape of shapes) {
+        const lifted = !!shape.closest('[class*="animate-"]');
+        expect(topOf(shape)).toBeGreaterThanOrEqual((lifted ? CLEAR_LIFTED : CLEAR_TOP) - 0.01);
       }
     },
   );
