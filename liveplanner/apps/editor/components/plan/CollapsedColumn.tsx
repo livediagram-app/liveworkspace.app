@@ -4,7 +4,7 @@
 // Its head (in the board's head row) is the column's colour bar over an Expand Column chevron; each of its cells (one,
 // or one per open swimlane) shows the column's name written top to bottom (once, with swimlanes), the whole cell a button
 // that expands it. A cell is a drop target like an open column's (`data-plan-status`, `data-plan-lane`), lit while a
-// card is held over it. The collapse chevron an open column's head shows is CollapseColumnButton, here too.
+// card is held over it. The collapse chevron an open column's head shows to someone with no cog is CollapseColumnButton, here too.
 import type { PlanColumn } from '@liveplanner/items';
 import { Tooltip } from '@liveplanner/ui';
 import { plural } from '@liveplanner/project';
@@ -66,8 +66,8 @@ export const COLUMN_TOGGLE_ATTR = 'data-column-toggle';
 const CHEVRON =
   'touch-target relative flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition hover:bg-black/5 motion-reduce:transition-none dark:hover:bg-white/10';
 
-// Collapse Column on an open column's head: always shown, so it is found without hovering and the head keeps no gap;
-// at rest it sits a little quieter than the cog beside it, and rises to full strength on hover and focus.
+// Collapse Column on an open column's head, for someone with no cog (an editor's is in the cog's toolbar): always shown,
+// so it is found without hovering and the head keeps no gap; a little quieter at rest, full strength on hover and focus.
 export function CollapseColumnButton({
   column,
   palette,

@@ -393,13 +393,20 @@ Where each is set, so a setting lives with what it changes, never in one central
   over what is behind it, so a card scrolling under a stuck head never shows through it, in any theme or finish,
   light or dark. A slot board's heads already rest flush and are solid.
 - **Column heads**: a column's head reads count first: its count badge (the count, or "3 / 4" against a WIP limit,
-  amber when over), then its name, then Collapse Column and its cog at the right.
+  amber when over), then its name, then its cog at the right (for someone who may edit; for anyone else, Collapse
+  Column in its place).
 - **Column hover**: the column under the pointer says so, barely: its head and cells (a collapsed column's strip
   too) shift 1.5% toward the board's ink, easing in and out over 250 ms (at once with reduced motion). Nothing else
   changes and nothing moves. Under the Sketch finish, whose drawing is a still copy, the same wash is laid over the
   drawing. Not on a touch screen, nor on a slot board.
-- **Collapse Column**: a column's head offers **Collapse Column** (two arrows closing on a column's edge, at its right, a chevron named for screen readers with no tooltip, always shown,
-  a little quieter at rest and full strength on hover and focus), and for someone who may edit, its cog's toolbar too. Collapsed, the
+- **Collapse Column**: for someone who may edit, **Collapse Column** lives in the column's settings only: its cog's
+  toolbar (Owner, 2026-12-18: a collapse button on every head, beside the cog, doubled the menu and added noise to
+  every column). Pressed, the settings close, the column collapses and focus moves to its strip's Expand Column;
+  expanded again, focus returns to the cog. Someone with no cog (a Participant or a Viewer) gets the one button in
+  the cog's place on the head instead: **Collapse Column** (two arrows closing on a column's edge, a chevron named
+  for screen readers with no tooltip, always shown, a little quieter at rest and full strength on hover and focus),
+  so collapsing, which is each person's own view, stays theirs too. Either way a head carries one button at its
+  right, never two. Collapsed, the
   column is a thin strip (`COLLAPSED_COLUMN_PX`) in its place: its colour bar and an **Expand Column** button (the arrows opening out from the edge) at the
   top, then its name written top to bottom (no count badge; the count is in its accessible name), the whole strip
   pressable to expand it. On a board with swimlanes, each open swimlane's part of the strip is shaped as that row's
@@ -916,7 +923,7 @@ dragged, on a desktop (a mouse, pen or trackpad).
   while nobody moves them.
 - **Where it starts**: pressing a column's head (its colour bar, count or name, anywhere but its buttons) and moving
   4 px (`COLUMN_DRAG_START_PX`) picks the column up; a press that moves less is still a press, so the head's
-  buttons (Collapse Column, the cog) and a phone's tap keep working exactly as before. On hover the head shows the
+  buttons (the cog, or a Viewer's Collapse Column) and a phone's tap keep working exactly as before. On hover the head shows the
   open hand (`grab`); while carried, the closed hand (`grabbing`) shows wherever the pointer goes. A collapsed
   column's strip is not picked up (a press on it expands it), but it moves aside like any column.
 - **While carried**: the whole column, its head and every swimlane's cell, lifts (a soft shadow, raised 2 px and
