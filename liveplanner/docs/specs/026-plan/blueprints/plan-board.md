@@ -110,10 +110,12 @@ lib/setup-dialog-store.ts  (app lib) which setup dialog is open (`openSetup(key,
                          `useSetupOpen`), the placed-here marks (`markPlacedHere` from useFocusNewPlanElement and a
                          slot's new board; `usePlacedHere`), and drafts (bounded, SETUP_DRAFTS_MAX 20); never on
                          PlanContext and never synced
-PlanColumnHeader.tsx     a column's head: colour bar, name, count, Collapse Column (`onCollapse`, absent on a phone and
-                         in a slot), and the cog (PlanColumnPopover, whose toolbar has Collapse Column too, a
-                         PanelLeftClose glyph after Move Left/Right; pressing it closes the popover, then collapses)
-CollapsedColumn.tsx      Collapse Column (spec "Collapse Column"): `CollapseColumnButton` (ChevronLeft, no tooltip,
+PlanColumnHeader.tsx     a column's head: colour bar, name, count, and one button at the right: for `canEdit` the cog
+                         (PlanColumnPopover, whose toolbar holds Collapse Column, a PanelLeftClose glyph after Move
+                         Left/Right; pressing it closes the popover, then collapses; the cog carries
+                         `data-column-toggle` so focus returns to it on expanding), else, given `onCollapse` (absent
+                         on a phone and in a slot), CollapseColumnButton in the cog's place
+CollapsedColumn.tsx      Collapse Column (spec "Collapse Column"): `CollapseColumnButton` (a head's button for someone with no cog only; no tooltip,
                          aria-label "Collapse Column, {Name}", aria-expanded, always shown at
                          `opacity-70`, full on group hover or focus-visible); `CollapsedColumnHead` (sticky like a head:
                          colour bar over an "Expand Column" ChevronRight); `CollapsedColumnCell` (min-h-16, carrying
