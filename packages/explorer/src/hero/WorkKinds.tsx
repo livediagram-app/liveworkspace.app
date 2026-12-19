@@ -31,7 +31,7 @@ const WORK_KINDS_COPY = {
   /** The heading row's note when other apps fill the set (Work Tracker 1831). */
   extras: (n: number) => `+${n} from other apps`,
   kits: 'Start a Project',
-  kitsLine: 'A file in every app, connected',
+  kitsLine: 'Connected files across many apps',
 } as const;
 
 const ChevronGlyph = lucideGlyph(lucideChevronRight, 16);

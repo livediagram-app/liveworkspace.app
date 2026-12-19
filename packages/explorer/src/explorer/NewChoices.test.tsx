@@ -95,7 +95,7 @@ describe('the New menu’s rows', () => {
     expect(rowsOf(menu)).toEqual([
       ['New Plan', 'Boards, sheets and forms'],
       ['New Folder', 'Keep files together'],
-      ['New Project', 'A file in every app, connected'],
+      ['New Project', 'Connected files across many apps'],
     ]);
     // A 280 px card, never the old two-across tiles.
     expect(menu.className).toContain('w-70');
@@ -120,7 +120,7 @@ describe('the New menu’s rows', () => {
     expect(rowsOf(await openCreate())).toEqual([
       ['New Plan', 'Boards, sheets and forms'],
       ['New Subfolder', 'Inside this folder'],
-      ['New Project', 'A file in every app, connected'],
+      ['New Project', 'Connected files across many apps'],
     ]);
     fireEvent.click(screen.getByRole('menuitem', { name: 'New Plan' }));
     expect(first.onCreate).toHaveBeenCalledWith({ folderId: 'f9', teamId: null });
@@ -136,7 +136,7 @@ describe('the New menu’s rows', () => {
     expect(rowsOf(menu)).toEqual([
       ['New Plan', 'Shared with everyone in the team'],
       ['New Folder', 'A folder the whole team sees'],
-      ['New Project', 'A file in every app, connected'],
+      ['New Project', 'Connected files across many apps'],
     ]);
   });
 
@@ -160,7 +160,7 @@ describe('the New menu’s rows', () => {
       ['Start a Meeting', 'A video call grid, no Space to build'],
       ['New Knowledgebase', 'Pages your team can search'],
       ['New Folder', 'Keep files together'],
-      ['New Project', 'A file in every app, connected'],
+      ['New Project', 'Connected files across many apps'],
     ]);
     // Nothing truncates: not a long name, nor a line.
     expect(menu.querySelector('.truncate')).toBeNull();
@@ -195,7 +195,7 @@ describe('the New menu’s rows', () => {
     expect(rowsOf(menu)).toEqual([
       ['New Plan', 'Boards, sheets and forms'],
       ['New Subfolder', 'Inside this folder'],
-      ['New Project', 'A file in every app, connected'],
+      ['New Project', 'Connected files across many apps'],
     ]);
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'New Subfolder' }));
     await waitFor(() =>
@@ -220,7 +220,7 @@ describe('the New menu’s rows', () => {
     expect(rowsOf(menu)).toEqual([
       ['New Canvas', 'Diagrams, flows and whiteboards'],
       ['New Plan', 'Boards, sheets and forms'],
-      ['New Project', 'A file in every app, connected'],
+      ['New Project', 'Connected files across many apps'],
     ]);
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'New Canvas' }));
     expect(onCreate).toHaveBeenLastCalledWith({ folderId: null, teamId: null }, 'livediagram');
@@ -331,7 +331,7 @@ describe('an empty state’s New (Work Tracker 1784)', () => {
       ['Start a Meeting', 'A video call grid, no Space to build'],
       ['New Knowledgebase', 'Pages your team can search'],
       ['New Folder', 'Keep files together'],
-      ['New Project', 'A file in every app, connected'],
+      ['New Project', 'Connected files across many apps'],
     ]);
     expect(rowsOf(await openCreate())).toEqual(fromEmpty);
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
@@ -349,7 +349,7 @@ describe('an empty state’s New (Work Tracker 1784)', () => {
     expect(fromEmpty).toEqual([
       ['New Plan', 'Boards, sheets and forms'],
       ['New Folder', 'Keep files together'],
-      ['New Project', 'A file in every app, connected'],
+      ['New Project', 'Connected files across many apps'],
     ]);
     expect(rowsOf(await openCreate())).toEqual(fromEmpty);
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
@@ -365,7 +365,7 @@ describe('an empty state’s New (Work Tracker 1784)', () => {
     const fromEmpty = await rowsOfEmptyNew();
     expect(fromEmpty).toEqual([
       ['New Plan', 'Saved to My Work'],
-      ['New Project', 'A file in every app, connected'],
+      ['New Project', 'Connected files across many apps'],
     ]);
     expect(rowsOf(await openCreate())).toEqual(fromEmpty);
   });
