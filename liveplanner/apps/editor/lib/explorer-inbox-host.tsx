@@ -20,9 +20,12 @@ import {
 import type {
   InboxActions,
   InboxHost,
+  InboxItemView,
   InboxLocalRows,
   InboxTelemetry,
 } from '@liveworkspace/explorer';
+import { lazy, Suspense } from 'react';
+import { appCardItemView } from '@liveworkspace/workbench/components/inbox-card/app-card-item-view';
 import { createInboxActions, type InboxApi } from '@liveworkspace/explorer/inbox-actions';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
 import { explorerCrossAppApi } from '@liveworkspace/workbench/lib/explorer-cross-app';
@@ -154,6 +157,31 @@ export function localInboxRows(local: OfflineActivity, me: string): InboxLocalRo
   };
 }
 
+// The in-place card for the open plan, from its own chunk (./explorer-inbox-host-card.tsx).
+const PlannerInboxCard = lazy(() => import('./explorer-inbox-host-card'));
+
+/** A Plan card's row drawn whole (inbox-reading.md "How the card gets here"): on the plan the editor has open, the
+ *  editor's own card in place; on any other, liveplanner's card page framed. None for a guest or in a workspace
+ *  frame (`appCardItemView`), where the pane keeps its picture. */
+function plannerCardView(ownerId: string | null): InboxItemView | undefined {
+  const framed = appCardItemView(ownerId, 'liveplanner');
+  if (!framed) return undefined;
+  return (target, focus, on) => {
+    const frame = framed(target, focus, on);
+    if (frame === null || !target.cardId) return null;
+    return (
+      <Suspense fallback={null}>
+        <PlannerInboxCard
+          target={{ ...target, cardId: target.cardId }}
+          focus={focus}
+          on={on}
+          framed={frame}
+        />
+      </Suspense>
+    );
+  };
+}
+
 /** The Explorer's Inbox for this person: their Offline plans' rows, card glyphs, help and telemetry. */
 export function explorerInboxHost(ownerId: string | null): InboxHost {
   return {
@@ -170,6 +198,7 @@ export function explorerInboxHost(ownerId: string | null): InboxHost {
     ),
     actionsHelpHref: helpArticleHref('assignedActions'),
     onTelemetry: trackInbox,
+    itemView: plannerCardView(ownerId),
   };
 }
 

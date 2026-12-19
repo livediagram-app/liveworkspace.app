@@ -5,11 +5,13 @@
 // of the app's items kept only in this browser, from the snapshot the app keeps in this origin's localStorage
 // (`localInboxHost`); liveworkspace.app, on its own origin, can't read it, so there they stay in the app's Explorer.
 
-import type { InboxActions, InboxHost } from '@liveworkspace/explorer';
+import type { InboxActions, InboxHost, InboxItemView } from '@liveworkspace/explorer';
 import { createInboxActions } from '@liveworkspace/explorer/inbox-actions';
 import { inboxSnapshotRows, subscribeInboxSnapshot } from '@liveworkspace/explorer/this-browser';
 import { isAppName, siteOfApp, type AppName } from '@liveworkspace/sites';
-import { appOrigin } from './page-app';
+import { appOrigin, pageApp } from './page-app';
+import { cardItemView } from '@liveworkspace/workbench/components/inbox-card/card-item-view';
+import { requestCardTicket } from '@liveworkspace/workbench/components/inbox-card/card-ticket';
 import { workspaceToken } from './token';
 import {
   createWorkspaceTokenSource,
@@ -38,17 +40,35 @@ export const inboxHost: InboxHost = {
   actionsHelpHref: `${siteOfApp('liveplanner').url}/help/plan/cards/`,
 };
 
+/** A Plan card's row drawn whole in the reading pane (inbox-reading.md "How the card gets here"): liveplanner's card
+ *  page framed with a card ticket, asked with this page's token. On liveworkspace.app of accounts on this origin; on an
+ *  app's address through its router (`/api/workbench/embed-tickets`, forwarded to the same route). */
+export const cardInboxView: InboxItemView = cardItemView({
+  origin: () => appOrigin('liveplanner'),
+  hostName: 'liveworkspace',
+  request: (planId, cardId) =>
+    requestCardTicket({
+      url: pageApp() ? '/api/workbench/embed-tickets' : '/api/account/workbench/embed-tickets',
+      bearer: workspaceToken,
+      planId,
+      cardId,
+    }),
+});
+
 /** The Inbox on the page served at `app`'s address: `base`, with the app's Offline rows for this reader (only
  *  when the app's snapshot names them) read again as the app rewrites it. Each row opens like any of the app's items,
- *  on this origin (host.ts `itemHref`). Without an app (liveworkspace.app), `base` as it is. */
+ *  on this origin (host.ts `itemHref`). Without an app (liveworkspace.app), `base` as it is. An account's Plan card
+ *  rows are drawn whole (`cardInboxView`); a guest, who has no account to ask a card ticket with, keeps the picture. */
 export function localInboxHost(
   base: InboxHost,
   app: AppName | null,
   viewerId: string | null,
 ): InboxHost {
-  if (!app) return base;
+  const account = Boolean(viewerId && !viewerId.startsWith('guest_'));
+  const withCard = account ? { ...base, itemView: cardInboxView } : base;
+  if (!app) return withCard;
   return {
-    ...base,
+    ...withCard,
     localRows: () => Promise.resolve(inboxSnapshotRows(app, viewerId)),
     subscribeLocal: (onChange) => subscribeInboxSnapshot(app, onChange),
   };
