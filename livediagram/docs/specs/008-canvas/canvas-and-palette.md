@@ -398,7 +398,7 @@ There are three ways to create an arrow:
    - Release on **another element's anchor** (within snap distance, ~24 px) → that endpoint becomes pinned. Release **over another shape's body**, away from its anchors → pinned too, to the anchor facing the arrow's other end ("Dropped on a shape" below). Release on **empty canvas** → that endpoint stays free.
    - Releasing without any drag movement creates a tiny "stub" arrow at that anchor.
 2. **The palette "Add Arrow" button** with nothing selected: drops / draws (draw-to-size) a connector with free endpoints and **a pointer at its end** (`arrowEnds: 'to'`; the **Line** tile draws the same with none); drag the endpoints onto shapes afterwards to pin them.
-3. **Click-to-connect**: with a shape **selected**, pick the palette **Add Arrow** tool (or press `A`) to arm a connect gesture (a hint banner appears) then **click another shape** and a pinned connector is drawn between the two, anchored on the facing sides (`bestAnchorTowards`) and inheriting the source's stroke. Clicking empty canvas (or the banner) cancels.
+3. **Click-to-connect**: with a shape **selected**, pick the palette **Add Arrow** tool (or press `A`) to arm a connect gesture (a hint banner appears) then **click another shape** and a pinned connector is drawn between the two, anchored on the facing sides (`bestAnchorTowards`) and inheriting the source's stroke. Clicking empty canvas, pressing Escape, or clicking the banner cancels.
 
 Snapping during the drag considers every anchor each shape offers (sixteen on a box), so an arrow drag from a midpoint can still snap to and pin at a corner or a quarter point ([Arrow anchors and auto-rebind](arrow-anchors.md)).
 
