@@ -25,7 +25,6 @@ import type { ContentSummary } from '@liveworkspace/index-app';
 import type { IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
 import {
   drainRoomOutbox,
-  elementsOfTabData,
   forgetRoomImageRefs,
   readRoomContentSummary,
   roomItemSummary,
@@ -81,11 +80,13 @@ export { DRAIN_TABS } from '@liveworkspace/index-app';
 // A tab's Inbox rows, a margin note's thread and action titled by the words it is on rather than "Untitled"
 // (docs/specs/007-editor/article-pages.md "Its name"). The writing is parsed only when a row is a note's.
 export function tabCollabRows(data: string | undefined): CollabIndexRows {
-  if (data === undefined) return collabIndexRowsFromElements([]);
-  const elements = elementsOfTabData<Element>(data);
-  return withNoteRowQuotes(collabIndexRowsFromElements(elements), elements, () =>
-    articlesOf(parsedTabBody(data)),
-  );
+  // One parse of the tab's body serves its elements and, only when a row is a note's, its writing.
+  const body = data === undefined ? undefined : parsedTabBody(data);
+  const elements: Element[] =
+    body && Array.isArray((body as { elements?: unknown }).elements)
+      ? (body as { elements: Element[] }).elements
+      : [];
+  return withNoteRowQuotes(collabIndexRowsFromElements(elements), elements, () => articlesOf(body));
 }
 
 const parsedTabBody = (data: string): object | undefined => {
