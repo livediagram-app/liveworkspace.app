@@ -76,7 +76,8 @@ There is one Tab stop: focus lives on one item at a time and the arrow keys move
   exception: hover is not asking for the keyboard, so focus stays where it was.
 - **Focus moving elsewhere closes it.** A click or Tab that takes focus outside the menu (and its
   submenus) closes it; a press that moves focus nowhere (Safari does not focus a pressed button)
-  leaves it open.
+  leaves it open. A press on the menu's own trigger is the trigger's: a second click on a menu
+  button closes the menu, and never closes and reopens it.
 - **Focus comes back.** When a menu closes while it holds focus (Escape, choosing a verb) focus
   returns to where it was when the menu opened: the trigger that opened it, the tree row Shift+F10
   was pressed on, the element that was right-clicked. If that place is gone, or was nowhere, it
