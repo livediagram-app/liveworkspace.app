@@ -44,6 +44,13 @@ length), so one build of the site serves production and staging. Both ask for an
 address that has no name yet is asked for one after the code, before going back to the app.
 The card's line under the heading reads "One free account that works for every app in liveworkspace."
 
+**The terms** (Work Tracker 1953). Under the email step's button both pages say "By continuing you agree to the Terms of
+Use and Privacy Policy.", each name a link to liveworkspace.app's `/terms` and `/privacy` (staging's from a staging
+address) that opens in a new tab, so the form, and the signed request its address carries, stay where they are.
+`/sign-in` says it as well as `/sign-up`: Continue with Google makes an account for an address that has none, from
+either page. It is `TermsConsent` (`@liveworkspace/subscription-ui/terms-consent`), the same line every checkout shows
+([subscription.md "The terms before payment"](../019-subscription/subscription.md#what-people-see)).
+
 The code step keeps the keyboard in the code: focus is on the first box when the step opens, after a wrong code,
 and after **Resend code** (sent or refused), so the new code can be typed at once; a sent Resend also empties the
 boxes and says "We sent you a new code." A sign-in or registration opened at `/sign-in` or `/sign-up` itself, with

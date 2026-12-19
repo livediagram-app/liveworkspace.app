@@ -457,6 +457,9 @@ page showed.
 - A team's checkout is for its joined members now, never fewer than 3.
 - Coming back from a paid checkout lands on the page it left with `?subscribed=1`; a cancelled one lands on the page
   without it.
+- Stripe Checkout carries no words of ours by its button: Managed Payments refuses `custom_text[submit][message]`.
+  So the Terms of Use and Privacy Policy are said on our page, by the button that opens it ("What people see", The
+  terms before payment).
 
 **The portal** lets a subscriber cancel (at the period's end), resume, change their card and read their invoices.
 It never changes the plan or a team's seats: seats follow the team's joined members.
@@ -701,6 +704,14 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   - It is shown in Settings only, not in the Inbox or by email. The Inbox lists rows of items (threads, actions,
     forms, access requests), and a request is about a team, not an item; email would need the subscription service
     to send mail, which it cannot. Either can come later on the same record.
+- **The terms before payment** (Work Tracker 1953): every button that starts a checkout has "By continuing you agree to
+  the Terms of Use and Privacy Policy." by it, each name a link to liveworkspace.app's `/terms` and `/privacy`
+  (staging's from a staging address) that opens in a new tab, so the dialog or page stays as it was. It is the line
+  sign-up shows ([sign-in.md](../003-accounts/sign-in.md#the-sign-in-and-registration-pages)), one component,
+  `TermsConsent`. It stands in the upgrade dialog's footer while its button goes to the checkout; under the pricing
+  page's tier cards; in Choose a Team while its button goes to the checkout; under the welcome's Get Pro; on an
+  organisation's Billing tab before it subscribes; and on the mock checkout, over Pay and Subscribe. Manage Billing,
+  Ask an Admin and sign in do not show it: none of them is a payment, and signing up says it itself.
 - **The mock checkout and billing pages** name a person's own subscription by the name accounts shows for them ("For
   Ada Byron, your personal library"), and by their email when they have set none or accounts cannot say.
 - **The mock billing page's status line** says the one thing an action did, in the tone of where it left the

@@ -414,6 +414,10 @@ The privacy policy's Security section and the terms' Acceptable use send a vulne
 form (`SECURITY_ADVISORY_URL`), never the contact form
 ([Vulnerability disclosure](../001-platform-scope/vulnerability-disclosure.md)).
 
+Sign-up and every checkout link to both pages before anything is agreed (Work Tracker 1953): "By continuing you agree
+to the Terms of Use and Privacy Policy." ([sign-in.md](../003-accounts/sign-in.md#the-sign-in-and-registration-pages),
+[subscription.md "The terms before payment"](../019-subscription/subscription.md#what-people-see)).
+
 The privacy policy's Cookies and local storage section names the cookie choice and carries the same **Cookie
 settings** button as the footer (Work Tracker 1946).
 
