@@ -34,7 +34,7 @@ describe('the Diagrams previews', () => {
     // The builders' own default content, so the card shows the real rows and labels.
     expect(diagramPreviewSvg(tile('concepts:pyramid').action, {}, 'light')).toContain('Vision');
     expect(diagramPreviewSvg(tile('concepts:funnel').action, {}, 'light')).toContain('Visited');
-    expect(diagramPreviewSvg(tile('tools:org-chart').action, {}, 'light')).toContain('Ana Kim');
+    expect(diagramPreviewSvg(tile('tools:org-chart').action, {}, 'light')).toContain('Manager');
     expect(diagramPreviewSvg(tile('tools:flowchart').action, {}, 'light')).toContain('Start');
   });
 

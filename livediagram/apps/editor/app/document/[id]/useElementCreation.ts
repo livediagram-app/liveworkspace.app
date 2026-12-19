@@ -27,6 +27,7 @@ import { takeInsertionSlot } from '@/lib/insertion-preview';
 import type { InsertionSlot } from '@/lib/insert-between';
 import { getTechIcon, isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { buildDrawnBoxed, iconDropAsShape } from '@/lib/draw-commit';
+import { freshStarterIds, structureStarter } from '@/lib/structure-starters';
 import { readIconDropMode } from '@liveworkspace/workbench/components/palette/icon-drop-mode';
 import { getSticker, stickerDropSize } from '@liveworkspace/workbench/lib/stickers';
 import { track, titleCaseType } from '@/lib/telemetry';
@@ -65,6 +66,7 @@ export function useElementCreation(opts: {
       edit?: boolean;
       insertion?: InsertionSlot | null;
       style?: <E extends BoxedElement>(el: E) => E;
+      grow?: (el: BoxedElement) => Element[] | null;
     },
   ) => void;
   beginDraw: (intent: PendingDraw) => void;
@@ -422,6 +424,8 @@ export function useElementCreation(opts: {
             styled.type === 'shape' ? withVariantColours(styled, art?.choice) : styled
           ) as typeof el;
         },
+        // A Mind Node or an Org Chart lands as its starter: the map its card shows, in the same one change.
+        grow: (el) => structureStarter({ type: 'shape', kind }, el, activeTab, freshStarterIds),
       },
     );
     // A tech-icon id maps to its own telemetry type (see addTechIcon);

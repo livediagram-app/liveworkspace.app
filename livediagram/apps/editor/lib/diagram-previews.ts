@@ -8,7 +8,7 @@ import {
   type Tab,
 } from '@livediagram/document';
 import { buildDrawnBoxed, buildDrawnComponent } from '@/lib/draw-commit';
-import { grownPreviewSample } from '@/lib/diagram-preview-samples';
+import { grownPreviewSample } from '@/lib/structure-starters';
 import { getTheme, resolveTabBackdrop, themeViewMap } from '@/lib/themes';
 import type { PaletteTileDef } from '@/components/palette/tile-defs/types';
 
@@ -24,8 +24,8 @@ type PaletteTileAction = PaletteTileDef['action'];
 // and canvas, each colour the scheme painted redrawn in this viewer's appearance, on the backdrop the canvas paints.
 // The person's remembered style (style memory) is left out: it is theirs, not the tile's.
 //
-// A tile that places the first node of a structure (Mind Node, Org Chart, Flowchart) shows a few nodes grown from it
-// by the editor's own growth (diagram-preview-samples, Work Tracker 1958), so its card is not one lone box.
+// A tile that places the first node of a structure (Mind Node, Org Chart, Flowchart) shows its starter: the nodes
+// grown from it by the editor's own growth that adding it drops (structure-starters, Work Tracker 1958 and 1978).
 //
 // Cached by tile and look, so reopening the category, or turning back to a group, draws nothing again.
 
@@ -80,7 +80,7 @@ export function placedPreviewElements(action: PaletteTileAction, look: PreviewLo
   return [placed.type === 'shape' ? withVariantColours(placed, action.variant) : placed];
 }
 
-/** What the card draws: what a tap places, grown into a small sample when that is the first node of a structure. */
+/** What the card draws: what a tap places, grown into its starter when that is the first node of a structure. */
 export function previewElements(action: PaletteTileAction, look: PreviewLook): Element[] {
   const placed = placedPreviewElements(action, look);
   return grownPreviewSample(action, placed, previewTab(look, [])) ?? placed;
