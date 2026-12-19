@@ -89,8 +89,11 @@ export type RowHandlers = {
   onShow: (finding: CheckFinding) => void;
   onFix: (finding: CheckFinding) => void;
   onDescribe: (finding: CheckFinding) => void;
-  /** Why Fix is disabled ("This tab is locked."), or null. */
+  /** Why every Fix is disabled ("This tab is locked."), or null. */
   blocked: string | null;
+  /** The tab's locked elements, each one's own lock or its layer's: a fix or description that would change one is
+   *  held. */
+  locked: ReadonlySet<string>;
   /** The key of the finding whose elements the canvas shows, or null. */
   shown: string | null;
   /** The key of the finding or group being fixed, or null. */
@@ -98,6 +101,21 @@ export type RowHandlers = {
   /** The field a description opens, while it is open. */
   formFor: (finding: CheckFinding) => ReactNode;
 };
+
+export const ELEMENT_LOCKED_NOTICE = 'This element is locked.';
+
+/** Why a finding's Fix or Describe is disabled (docs/specs/008-canvas/diagram-check.md "Fixes"): the tab's lock, or
+ *  the lock on the element it would change. Null when it may run. */
+export function fixBlocked(finding: CheckFinding, handlers: RowHandlers): string | null {
+  if (handlers.blocked !== null) return handlers.blocked;
+  const id =
+    finding.fix?.kind === 'edit'
+      ? finding.fix.elementId
+      : finding.alt?.target === 'image'
+        ? finding.alt.elementId
+        : null;
+  return id !== null && handlers.locked.has(id) ? ELEMENT_LOCKED_NOTICE : null;
+}
 
 const ROW_TEXT =
   'min-w-0 rounded-sm text-left text-[13px] leading-snug text-slate-800 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-100 dark:hover:text-brand-200';
@@ -113,7 +131,8 @@ function FixButton({
   compact?: boolean;
 }) {
   const words = fixWords(finding);
-  const { blocked, busy } = handlers;
+  const { busy } = handlers;
+  const blocked = fixBlocked(finding, handlers);
   if (words) {
     const fixing = busy === finding.key;
     return (
@@ -218,6 +237,13 @@ export function CheckGroupRow({
   const shown = all ? group.findings : group.findings.slice(0, CHECK_GROUP_SHOWN);
   const rest = group.findings.length - shown.length;
   const fixingAll = handlers.busy === group.key;
+  // Fix All runs the group's fixes that may run, so it is held only when none may: the tab locked, or every one's
+  // element locked.
+  const allBlocked = group.findings.every(
+    (f) => f.fix?.kind !== 'edit' || fixBlocked(f, handlers) !== null,
+  )
+    ? (handlers.blocked ?? ELEMENT_LOCKED_NOTICE)
+    : null;
   return (
     <li data-check-group={group.kind} className="flex flex-col rounded-lg">
       <div className="flex items-start gap-2.5 rounded-lg px-2 py-2 hover:bg-slate-50 dark:hover:bg-white/[0.04]">
@@ -250,8 +276,8 @@ export function CheckGroupRow({
             size="xs"
             className="mt-px shrink-0 whitespace-nowrap"
             aria-label={fixAllName(group)}
-            title={handlers.blocked ?? undefined}
-            disabled={handlers.blocked !== null || handlers.busy !== null}
+            title={allBlocked ?? undefined}
+            disabled={allBlocked !== null || handlers.busy !== null}
             onClick={() => onFixAll(group)}
           >
             {fixingAll ? 'Fixing…' : 'Fix All'}

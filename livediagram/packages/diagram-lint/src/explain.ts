@@ -34,9 +34,11 @@ export const CHECK_FIX_LABELS: Readonly<Record<CheckFixAction, string>> = {
   UseTheme: 'Use Theme',
 };
 
-/** A finding's one-press fix: an edit operation line run on the tab, or Tidy Up for a tangle. */
+/** A finding's one-press fix: an edit operation line run on the tab, or Tidy Up for a tangle. `elementId` is the
+ *  element the line changes, so the view can hold the fix while that element is locked. */
 export type CheckFix =
-  { kind: 'edit'; action: CheckFixAction; line: string; subject: string } | { kind: 'tidy' };
+  | { kind: 'edit'; action: CheckFixAction; line: string; subject: string; elementId: string }
+  | { kind: 'tidy' };
 
 /** What kind of finding it is: the lint's code, or one of the alt-text checks. Findings of one kind make one group in
  *  the view (docs/specs/008-canvas/diagram-check.md "What it shows"). */
@@ -179,7 +181,13 @@ export function fixOf(finding: Pick<LintFinding, 'code' | 'fix'>, r: Resolve): C
   const id = selectorId(selector, r);
   if (!id) return null;
   const subject = nameOf(r.byId.get(id), r.byId);
-  const edit = (action: CheckFixAction): CheckFix => ({ kind: 'edit', action, line, subject });
+  const edit = (action: CheckFixAction): CheckFix => ({
+    kind: 'edit',
+    action,
+    line,
+    subject,
+    elementId: id,
+  });
   const field = rest[0] ?? '';
   if (verb === 'set') {
     if (rest.length === 1 && field.startsWith('line=')) return edit('Reroute');
