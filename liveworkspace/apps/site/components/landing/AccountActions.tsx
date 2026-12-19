@@ -37,16 +37,31 @@ export const CLOSING_PRIMARY =
 export const CLOSING_SECONDARY =
   'relative touch-target-y inline-flex min-h-12 items-center rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
+export const CLOSING_SIGNED_OUT = 'Or start your work as a guest without signing in at all.';
+export const CLOSING_SIGNED_IN = 'You’re signed in to every app. Pick up where you left off.';
+
 /** The closing banner's line and buttons, under its heading. */
 export function ClosingActions() {
   const session = useSession();
   const inside = signedIn(session.state);
   return (
     <div data-closing-actions={inside ? 'signed-in' : 'signed-out'}>
-      <p className="mx-auto mt-4 max-w-xl text-lg text-slate-300">
-        {inside
-          ? 'You’re signed in to every app. Pick up where you left off.'
-          : 'Or start your work as a guest without signing in at all.'}
+      {/* Both lines in one grid cell, the other unseen and unheard, so the line keeps the taller one's room and the
+          buttons under it never move when the session resolves, even for someone already scrolled here
+          (Work Tracker 1964). */}
+      <p data-closing-line="" className="mx-auto mt-4 grid max-w-xl text-lg text-slate-300">
+        {[CLOSING_SIGNED_OUT, CLOSING_SIGNED_IN].map((line) => {
+          const shown = line === (inside ? CLOSING_SIGNED_IN : CLOSING_SIGNED_OUT);
+          return (
+            <span
+              key={line}
+              aria-hidden={shown ? undefined : true}
+              className={shown ? 'col-start-1 row-start-1' : 'invisible col-start-1 row-start-1'}
+            >
+              {line}
+            </span>
+          );
+        })}
       </p>
       <div className="mt-9 flex flex-wrap justify-center gap-3">
         <a href={inside ? EXPLORER_HREF : SIGN_UP_HREF} className={CLOSING_PRIMARY}>

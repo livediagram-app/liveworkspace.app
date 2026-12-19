@@ -289,7 +289,9 @@ moves between them, and the one account that joins them.
    app** (`#apps`). Signed in, nothing on the page asks the person to sign up: it says "You're signed in to every
    app. Pick up where you left off." over **Open Explorer** (`/explorer`) and **Pick an app**. Until the page knows
    (`useSession`), it shows the signed-out words, right for most visitors; the two states have the same lines and
-   buttons, so the swap moves nothing (`components/landing/AccountActions.tsx`). The banner is a card with a surface
+   buttons, and both lines share one grid cell, the other unseen, so the line keeps the taller one's room on any width
+   and the swap moves nothing, even for someone already scrolled there (`components/landing/AccountActions.tsx`, Work
+   Tracker 1964). The banner is a card with a surface
    of its own in both modes (slate-950 on the light page; slate-900 with a white hairline on the dark one, whose page
    is slate-950), and its two glows (sky toward the lower left, violet toward the upper right) are gradients that
    each reach transparent at their own box's nearest side within the card, so neither shows a cut edge. The

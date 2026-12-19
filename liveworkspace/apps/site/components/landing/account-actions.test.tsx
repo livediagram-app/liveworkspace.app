@@ -9,7 +9,8 @@ import type { Session } from '@/lib/session';
 let session: Session = { state: 'checking' };
 vi.mock('@/lib/session', () => ({ useSession: () => session }));
 
-const { AccountTileLink, ClosingActions } = await import('./AccountActions');
+const { AccountTileLink, CLOSING_SIGNED_IN, CLOSING_SIGNED_OUT, ClosingActions } =
+  await import('./AccountActions');
 
 afterEach(cleanup);
 
@@ -24,7 +25,10 @@ function page() {
     a.textContent?.replace('→', '').trim(),
     a.getAttribute('href'),
   ]);
-  return { text: container.textContent ?? '', links, container };
+  // What a reader sees and hears: the closing line's unseen twin (kept for its room) is no part of it.
+  const seen = container.cloneNode(true) as HTMLElement;
+  for (const hidden of seen.querySelectorAll('[aria-hidden]')) hidden.remove();
+  return { text: seen.textContent ?? '', links, container };
 }
 
 describe('the front door’s account asks', () => {
@@ -64,5 +68,36 @@ describe('the front door’s account asks', () => {
     cleanup();
     session = { state: 'in', name: 'Ada', fullName: null, colour: null, picture: null };
     expect(shape(page().container)).toBe(outShape);
+  });
+
+  // Work Tracker 1964: the two closing lines differ in length, so on a phone one could wrap to more lines than the
+  // other and the buttons under it moved for someone already scrolled there. Both now share one grid cell.
+  const cases: [string, Session, string][] = [
+    ['checking', { state: 'checking' }, CLOSING_SIGNED_OUT],
+    ['signed out', { state: 'out' }, CLOSING_SIGNED_OUT],
+    [
+      'signed in',
+      { state: 'in', name: 'Ada', fullName: null, colour: null, picture: null },
+      CLOSING_SIGNED_IN,
+    ],
+  ];
+  it.each(cases)('while %s, holds both closing lines in one cell', (_, s, shown) => {
+    session = s;
+    const { container } = page();
+    const line = container.querySelector('[data-closing-line]');
+    expect(line?.className).toMatch(/\bgrid\b/);
+    expect(
+      [...(line?.children ?? [])].map((el) => ({
+        text: el.textContent,
+        cell: el.classList.contains('col-start-1') && el.classList.contains('row-start-1'),
+        unseen: el.classList.contains('invisible') && el.getAttribute('aria-hidden') === 'true',
+      })),
+    ).toEqual(
+      [CLOSING_SIGNED_OUT, CLOSING_SIGNED_IN].map((text) => ({
+        text,
+        cell: true,
+        unseen: text !== shown,
+      })),
+    );
   });
 });
