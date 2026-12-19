@@ -79,7 +79,7 @@ Each class is a record (the Entity element, as an ER import's tables are), its m
 - `extends` and `implements` on the declaration draw the inheritance arrows.
 - Relations, the decorated end becoming the arrow's end: `<|--` and `..|>` a hollow triangle (dashed for `..`), `*--`
   a filled diamond, `o--` a hollow diamond, `-->` and `..>` an arrow, `--` and `..` a plain line. Direction words
-  (`-up->`) and `[…]` styles are dropped; `[hidden]` links are dropped. Quoted multiplicities join the label:
+  (`-up->`) and `[…]` styles are dropped; a `[hidden]` link's line is dropped, its classes kept. Quoted multiplicities join the label:
   `places (1 to *)`. A `>` or `<` reading hint at the end of a label is dropped.
 - `package` and `namespace` blocks are frames, nested up to three deep, deeper ones folded into the third as a Mermaid
   subgraph is.
@@ -97,14 +97,15 @@ A graph laid out as a Mermaid flowchart is.
 - A keyword followed by `{` is a frame round what it holds (`package`, `node`, `folder`, `frame`, `cloud`,
   `rectangle`, `database`, `component`, `state`, …); `together { }` groups without a frame.
 - Arrows with any run of `-`, `.` or `=`, heads `>` or `<` at either end, `..` dashed, `[dashed]` dashed, `[bold]`
-  thick, `[hidden]` dropped, direction words and colours dropped; `: text` the label.
+  thick, `[hidden]` drawn as no line (its ends kept, as PlantUML draws them), direction words and colours dropped; `: text` the label.
 - State: `[*]` is the start circle where a line leaves it and the end where one arrives, one pair per composite
   state; `state "Long name" as S`, `S : description` (a second line under the name), `<<choice>>` a diamond,
   `<<fork>>` and `<<join>>` a bar.
 - Legacy activity: `(*)` is the start where a line leaves it and the end where one arrives, `"Quoted activity"` a box,
   `-->[label]` the line's label, `===B1===` a bar, `as` an alias.
 - `left to right direction` lays it out to the right.
-- Notes on an element become that element's note; floating notes and notes on links are reported.
+- Notes on an element become that element's note, the element named as it is anywhere (`note right of [Web App]`,
+  `(Browse)`, `:User:`); floating notes and notes on links are reported.
 
 ### Activity
 
