@@ -429,7 +429,8 @@ describe('Choose a tab', () => {
       await screen.findByText('Roadmap');
       fireEvent.click(screen.getByRole('button', { name: 'Choose a tab of Roadmap' }));
       await screen.findByRole('button', { name: 'Timeline' });
-      expect(scrolled.length).toBeGreaterThanOrEqual(2);
+      // The scroll is an effect on the tabs' state: it can land just after the tabs show, on a slow runner.
+      await waitFor(() => expect(scrolled.length).toBeGreaterThanOrEqual(2));
       expect(scrolled.every((o) => o.block === 'nearest')).toBe(true);
     } finally {
       Element.prototype.scrollIntoView = was;
