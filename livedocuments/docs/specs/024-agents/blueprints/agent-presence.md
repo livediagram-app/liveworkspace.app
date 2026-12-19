@@ -534,6 +534,7 @@ Room and route tests run on the in-memory storage and SQLite fakes with a fixed 
 | `AGENT_PRESENCE_FOCUS_MAX`       | 20     | Spec                                                                  | 1 to 50         |
 | `AGENT_PRESENCE_ROOM_MAX`        | 32     | Keeps `agents` under 96 KiB of a 256 KiB frame (PR12)                 | 8 to 64         |
 | `COMMENT_TEXT_MAX`               | 2000   | The add route's existing literal, now named                           | 500 to 5000     |
+| `COMMENT_MAX_TEXT`               | 5000   | The edit route's cap: the room's bound on a comment, shared           | 5000 only       |
 
 No new environment variable or binding, and no stored column.
 
