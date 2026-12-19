@@ -27,6 +27,8 @@ vi.mock('./diagram-check-store', () => ({
 import {
   CHANGED_NOTICE,
   DiagramCheckTool,
+  fixToastWords,
+  problemsLine,
   summaryOf,
   type DiagramCheckActions,
 } from './DiagramCheckTool';
@@ -60,6 +62,8 @@ const tab: Tab = {
 
 const finding = (over: Partial<CheckFinding>): CheckFinding => ({
   key: 'k',
+  kind: 'box-overlap',
+  subject: 'Orders',
   severity: 'warning',
   text: 'Orders overlaps Payments.',
   elementIds: ['a', 'b'],
@@ -69,24 +73,28 @@ const finding = (over: Partial<CheckFinding>): CheckFinding => ({
 
 const reroute = finding({
   key: 'reroute',
+  kind: 'arrow-behind-box',
   text: 'The arrow from Orders to Bus passes behind Payments.',
   elementIds: ['a'],
   fix: { kind: 'edit', action: 'Reroute', line: 'set a line=angled', subject: 'Orders' },
 });
 const tangle = finding({
   key: 'tangle',
+  kind: 'edge-crossings',
   text: 'Arrows cross each other 7 times, which makes this tab hard to follow.',
   elementIds: ['a', 'b'],
   fix: { kind: 'tidy' },
 });
 const picture = finding({
   key: 'image-alt:p',
+  kind: 'image-alt',
   text: 'A picture has no alt text.',
   elementIds: ['p'],
   alt: { target: 'image', elementId: 'p', current: '' },
 });
 const describeTab = finding({
   key: 'tab-description',
+  kind: 'tab-description',
   severity: 'info',
   text: 'This tab has no description for people using a screen reader.',
   elementIds: [],
@@ -94,6 +102,7 @@ const describeTab = finding({
 });
 const isolated = finding({
   key: 'isolated',
+  kind: 'node-isolated',
   severity: 'info',
   text: 'Orders has no arrows to or from it.',
   advice: 'Connect it, or remove it if it is not part of the diagram.',
@@ -113,6 +122,11 @@ function actionsOf(over: Partial<DiagramCheckActions> = {}): DiagramCheckActions
     select: vi.fn(),
     reveal: vi.fn(),
     applyFix: vi.fn(async (t: Tab) => t.elements.map((el) => ({ ...el, id: `${el.id}!` }))),
+    applyFixes: vi.fn(async (t: Tab, lines: readonly string[]) => ({
+      elements: t.elements.slice(0, 1),
+      applied: lines.length,
+    })),
+    fixed: vi.fn(),
     writeWithAi: null,
     ...over,
   };
@@ -153,34 +167,72 @@ describe('DiagramCheckTool', () => {
     expect(screen.getByText('Checking this tab')).toBeTruthy();
   });
 
-  it('shows Looks good with a tick on a clean tab, and its suggestions folded', async () => {
+  it('shows Looks good on a clean tab, its suggestions a tile and a link away', async () => {
     checkOf([], [isolated]);
     render(<DiagramCheckTool actions={actionsOf()} />);
     expect(screen.getByText('Looks good')).toBeTruthy();
-    expect(screen.getByText('Nothing on this tab needs fixing. 1 suggestion below.')).toBeTruthy();
-    expect(screen.queryByRole('list', { name: 'Problems' })).toBeNull();
-    const toggle = screen.getByRole('button', { name: 'Suggestions (1)' });
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByText('Nothing on this tab needs fixing.')).toBeTruthy();
+    const problems = screen.getByRole('tab', { name: /^Problems/ });
+    expect(problems.getAttribute('aria-selected')).toBe('true');
+    expect(problems.textContent).toBe('Problems0all clear');
     expect(screen.queryByText('Orders has no arrows to or from it.')).toBeNull();
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Review 1 suggestion' }));
     expect(
       await screen.findByText('Connect it, or remove it if it is not part of the diagram.'),
     ).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /^Suggestions/ }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(
+      'diagram-check-tab-suggestions',
+    );
   });
 
-  it('shows Looks good with no suggestions line on a clean tab with none', () => {
+  it('shows Looks good with no link on a clean tab with no suggestions', async () => {
     checkOf([]);
     render(<DiagramCheckTool actions={actionsOf()} />);
     expect(screen.getByText('Nothing on this tab needs fixing.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Suggestions/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Review/ })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: /^Suggestions/ }));
+    expect(await screen.findByText('Nothing to suggest')).toBeTruthy();
+  });
+
+  it('reads All fixed once the problems it showed are gone and nothing is left', () => {
+    checkOf([reroute]);
+    const view = render(<DiagramCheckTool actions={actionsOf()} />);
+    checkOf([]);
+    view.rerender(<DiagramCheckTool actions={actionsOf()} />);
+    expect(screen.getByText('All fixed')).toBeTruthy();
+  });
+
+  it('moves between the tiles with the arrow keys, Home and End', () => {
+    checkOf([reroute], [isolated]);
+    render(<DiagramCheckTool actions={actionsOf()} />);
+    const problems = screen.getByRole('tab', { name: /^Problems/ });
+    const suggestions = screen.getByRole('tab', { name: /^Suggestions/ });
+    expect(problems.textContent).toBe('Problems11 warning');
+    expect(problems.tabIndex).toBe(0);
+    expect(suggestions.tabIndex).toBe(-1);
+    problems.focus();
+    fireEvent.keyDown(problems, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(suggestions);
+    expect(suggestions.getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(suggestions, { key: 'Home' });
+    expect(document.activeElement).toBe(problems);
+    fireEvent.keyDown(problems, { key: 'End' });
+    expect(document.activeElement).toBe(suggestions);
+    fireEvent.keyDown(suggestions, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(problems);
+    fireEvent.keyDown(problems, { key: 'x' });
+    expect(document.activeElement).toBe(problems);
   });
 
   it('says there is nothing to check on an empty tab', () => {
     checkOf([], [], true);
     render(<DiagramCheckTool actions={actionsOf()} />);
-    expect(screen.getByText('Nothing to check yet.')).toBeTruthy();
+    expect(screen.getByText('Nothing to check yet')).toBeTruthy();
     expect(screen.queryByText('Looks good')).toBeNull();
+    expect(screen.queryByRole('tablist')).toBeNull();
   });
 
   it('lists the problems under a spoken summary, each row named by its severity and sentence', () => {
@@ -196,6 +248,7 @@ describe('DiagramCheckTool', () => {
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Reroute Orders' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open Tidy Up' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /^Problems/ }).textContent).toBe('Problems22 warnings');
   });
 
   it('selects what a row names and brings it into view', () => {
@@ -231,6 +284,7 @@ describe('DiagramCheckTool', () => {
     ) => Element[];
     expect(map([])[0]!.id).toBe('a!');
     expect(tracked).toContain('UI·Used·DiagramCheckFix.Reroute');
+    expect(actions.fixed).toHaveBeenCalledWith('Rerouted Orders.');
     expect(store.recheck).toHaveBeenCalled();
   });
 
@@ -266,7 +320,11 @@ describe('DiagramCheckTool', () => {
   });
 
   it('moves between rows with the arrows, Home and End', () => {
-    checkOf([reroute, tangle, finding({ key: 'third', text: 'Third one.' })]);
+    checkOf([
+      reroute,
+      tangle,
+      finding({ key: 'third', kind: 'label-overflow', text: 'Third one.' }),
+    ]);
     render(<DiagramCheckTool actions={actionsOf()} />);
     const list = screen.getByRole('list', { name: 'Problems' });
     const rows = list.querySelectorAll<HTMLElement>('[data-check-row]');
@@ -330,7 +388,7 @@ describe('DiagramCheckTool', () => {
     checkOf([], [describeTab]);
     const actions = actionsOf();
     render(<DiagramCheckTool actions={actions} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Suggestions (1)' }));
+    fireEvent.click(screen.getByRole('tab', { name: /^Suggestions/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Describe this tab' }));
     const field = await screen.findByLabelText('Describe this tab');
     fireEvent.change(field, { target: { value: 'How an order is paid for.' } });
@@ -374,7 +432,7 @@ describe('DiagramCheckTool', () => {
     checkOf([], [describeTab]);
     const writeWithAi = vi.fn(async () => 'An order flow.');
     render(<DiagramCheckTool actions={actionsOf({ writeWithAi })} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Suggestions (1)' }));
+    fireEvent.click(screen.getByRole('tab', { name: /^Suggestions/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Describe this tab' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Write with AI' }));
     expect(writeWithAi).toHaveBeenCalledWith({ kind: 'tab' });
@@ -402,5 +460,148 @@ describe('DiagramCheckTool', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Describe this picture' }));
     await screen.findByLabelText('Describe this picture');
     expect(screen.queryByRole('button', { name: 'Write with AI' })).toBeNull();
+  });
+
+  it('folds findings of one kind into a group, Fix All running them in one commit', async () => {
+    const colour = (n: number) =>
+      finding({
+        key: `colour:${n}`,
+        kind: 'colour-on-themed',
+        severity: 'info',
+        text: `Box ${n} uses its own fill rather than the theme's.`,
+        subject: `Box ${n}`,
+        elementIds: ['a'],
+        fix: { kind: 'edit', action: 'UseTheme', line: `set b${n} fill=`, subject: `"Box ${n}"` },
+      });
+    const many = Array.from({ length: 10 }, (_, n) => colour(n));
+    checkOf([], [isolated, ...many]);
+    const actions = actionsOf();
+    render(<DiagramCheckTool actions={actions} />);
+    fireEvent.click(screen.getByRole('tab', { name: /^Suggestions/ }));
+    const group = await screen.findByRole('button', {
+      name: 'Own colours, not the theme\u2019s, 10 suggestions',
+    });
+    // The bigger group first.
+    const list = screen.getByRole('list', { name: 'Suggestions' });
+    expect(list.firstElementChild!.getAttribute('data-check-group')).toBe('colour-on-themed');
+    expect(group.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText('Box 0')).toBeNull();
+    fireEvent.click(group);
+    const first = await screen.findByRole('button', { name: /^Suggestion: Box 0 uses/ });
+    expect(first.textContent).toBe('Box 0');
+    expect(screen.queryByText('Box 9')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show 2 more' }));
+    expect(await screen.findByText('Box 9')).toBeTruthy();
+    // A row pressed is marked as the one the canvas shows.
+    fireEvent.click(screen.getByRole('button', { name: /^Suggestion: Box 3 uses/ }));
+    expect(
+      screen.getByRole('button', { name: /^Suggestion: Box 3 uses/ }).getAttribute('aria-current'),
+    ).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Use Theme on all 10' }));
+    await waitFor(() => expect(actions.commitElements).toHaveBeenCalledTimes(1));
+    expect(actions.applyFixes).toHaveBeenCalledWith(
+      tab,
+      many.map((f) => (f.fix?.kind === 'edit' ? f.fix.line : '')),
+    );
+    expect(actions.fixed).toHaveBeenCalledWith('Used the theme on 10 elements.');
+    expect(tracked.filter((t) => t === 'UI·Used·DiagramCheckFix.UseTheme')).toHaveLength(1);
+    fireEvent.click(group);
+    await waitFor(() => expect(screen.queryByText('Box 9')).toBeNull());
+  });
+
+  it('says Fix All no longer applies when none of its fixes does', async () => {
+    const two = [0, 1].map((n) =>
+      finding({
+        key: `r${n}`,
+        kind: 'arrow-behind-box',
+        subject: `Arrow ${n}`,
+        fix: { kind: 'edit', action: 'Reroute', line: `set x${n} line=angled`, subject: `x${n}` },
+      }),
+    );
+    checkOf(two);
+    const actions = actionsOf({ applyFixes: vi.fn(async () => null) });
+    render(<DiagramCheckTool actions={actions} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Reroute on all 2' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(CHANGED_NOTICE);
+    expect(actions.commitElements).not.toHaveBeenCalled();
+  });
+
+  it('holds Fix All on a locked tab', () => {
+    const two = [0, 1].map((n) =>
+      finding({
+        key: `r${n}`,
+        kind: 'arrow-behind-box',
+        fix: { kind: 'edit', action: 'Reroute', line: `set x${n} line=angled`, subject: `x${n}` },
+      }),
+    );
+    checkOf(two);
+    render(<DiagramCheckTool actions={actionsOf({ blocked: 'This tab is locked.' })} />);
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Reroute on all 2' }).disabled,
+    ).toBe(true);
+  });
+
+  it('offers no Fix All for a group whose findings have no one-press fix', () => {
+    checkOf([
+      finding({ key: 'i1', kind: 'node-isolated', subject: 'A' }),
+      finding({ key: 'i2', kind: 'node-isolated', subject: 'B' }),
+    ]);
+    render(<DiagramCheckTool actions={actionsOf()} />);
+    expect(screen.getByRole('button', { name: 'Boxes with no arrows, 2 problems' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Fix all/ })).toBeNull();
+  });
+});
+
+describe('fixToastWords', () => {
+  it('names what one fix changed, in curly quotes', () => {
+    expect(fixToastWords({ action: 'Reroute', subject: 'the arrow from "A" to "B"' })).toBe(
+      'Rerouted the arrow from \u201cA\u201d to \u201cB\u201d.',
+    );
+    for (const action of [
+      'Move',
+      'MoveLabel',
+      'MoveName',
+      'Widen',
+      'MakeTaller',
+      'SmallerText',
+      'MoveApart',
+      'MoveInside',
+      'Delete',
+      'UseTheme',
+    ] as const)
+      expect(fixToastWords({ action, subject: 'x' })).toMatch(/x.*\.$/);
+  });
+
+  it('counts what Fix All changed, by its one action, else as problems', () => {
+    expect(fixToastWords({ actions: ['UseTheme'], applied: 1 })).toBe(
+      'Used the theme on 1 element.',
+    );
+    expect(fixToastWords({ actions: ['MoveApart', 'Move'], applied: 3 })).toBe('Fixed 3 problems.');
+    for (const action of [
+      'Reroute',
+      'Move',
+      'MoveLabel',
+      'MoveName',
+      'Widen',
+      'MakeTaller',
+      'SmallerText',
+      'MoveApart',
+      'MoveInside',
+      'Delete',
+    ] as const)
+      expect(fixToastWords({ actions: [action], applied: 2 })).toMatch(/2 .*\.$/);
+  });
+});
+
+describe('problemsLine', () => {
+  it('counts errors and warnings', () => {
+    expect(problemsLine([])).toBe('all clear');
+    expect(
+      problemsLine([
+        finding({ severity: 'error' }),
+        finding({ severity: 'warning' }),
+        finding({ severity: 'warning' }),
+      ]),
+    ).toBe('1 error, 2 warnings');
   });
 });

@@ -57,6 +57,8 @@ const offline = vi.hoisted(() => ({ value: false }));
 vi.mock('@/hooks/persistence/useIsOfflineDocument', () => ({
   useIsOfflineDocument: () => offline.value,
 }));
+const toasts = vi.hoisted(() => ({ success: vi.fn() }));
+vi.mock('@liveworkspace/workbench/hooks/ui/useToast', () => ({ useToast: () => toasts }));
 const view = vi.hoisted(() => ({ actions: null as unknown }));
 vi.mock('./DiagramCheckTool', () => ({
   DiagramCheckTool: ({ actions }: { actions: unknown }) => {
@@ -148,6 +150,7 @@ function editor(over: Record<string, unknown> = {}) {
     accountUserId: 'user_1',
     sessionShareCode: null,
     imageContext: { ownerId: 'owner_1' },
+    undo: vi.fn(),
     ...over,
   };
 }
@@ -194,7 +197,11 @@ describe('DiagramCheckPanel', () => {
   it('on a phone, peeks: Tools steps aside, a bar holds the finding, Show List and Escape bring the list back', () => {
     const e = editor();
     ctx.value = e;
-    const finding = { key: 'p0', text: '"Cart" overlaps "Checkout".' } as CheckFinding;
+    const finding = {
+      key: 'p0',
+      severity: 'error',
+      text: '"Cart" overlaps "Checkout".',
+    } as CheckFinding;
     store.value = { tabId: 't1', check: { empty: false, problems: [finding], suggestions: [] } };
     render(<DiagramCheckPanel sheet />);
     act(() => actions().reveal({ x: 1, y: 2, w: 3, h: 4 }, finding));
@@ -229,6 +236,35 @@ describe('DiagramCheckPanel', () => {
     const sq = { id: 'a', type: 'shape', shape: 'square', x: 0, y: 0, width: 10, height: 10 };
     const out = await actions().applyFix({ ...tab, elements: [sq as Element] }, 'move a by=5,0');
     expect(out?.[0]).toMatchObject({ x: 5 });
+  });
+
+  it('runs Fix All through the edit engine, skipping a line that no longer applies', async () => {
+    ctx.value = editor();
+    render(<DiagramCheckPanel />);
+    const sq = { id: 'a', type: 'shape', shape: 'square', x: 0, y: 0, width: 10, height: 10 };
+    const out = await actions().applyFixes({ ...tab, elements: [sq as Element] }, [
+      'move a by=5,0',
+      'move zz by=1,0',
+      'move a by=5,0',
+    ]);
+    expect(out?.applied).toBe(2);
+    expect(out?.elements[0]).toMatchObject({ x: 10 });
+    expect(await actions().applyFixes(tab, ['move zz by=1,0'])).toBeNull();
+  });
+
+  it("says what a fix did on the shared toast, its Undo the editor's own", () => {
+    const e = editor();
+    ctx.value = e;
+    render(<DiagramCheckPanel />);
+    actions().fixed('Used the theme on 19 elements.');
+    const [message, options] = toasts.success.mock.calls.at(-1)! as [
+      string,
+      { action: { label: string; onSelect: () => void } },
+    ];
+    expect(message).toBe('Used the theme on 19 elements.');
+    expect(options.action.label).toBe('Undo');
+    options.action.onSelect();
+    expect(e.undo).toHaveBeenCalled();
   });
 
   it('offers Write with AI only with AI on, signed in, online', () => {

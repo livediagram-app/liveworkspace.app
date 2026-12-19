@@ -6,11 +6,12 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useEditorAiScope } from '@liveworkspace/workbench/components/ai/ai-source-scope';
+import { useToast } from '@liveworkspace/workbench/hooks/ui/useToast';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import { writeAltText } from './alt-text-client';
 import { CheckPeekBar, PEEK_ROOM_PX } from './CheckPeekBar';
-import { applyFixLine } from './diagram-check-engine';
+import { applyFixLine, applyFixLines } from './diagram-check-engine';
 import { setDiagramCheckPeek, useDiagramCheck, useDiagramCheckPeek } from './diagram-check-store';
 import { DiagramCheckTool, type DiagramCheckActions } from './DiagramCheckTool';
 
@@ -46,6 +47,7 @@ export function DiagramCheckPanel({ sheet = false }: { sheet?: boolean }) {
   const aiEnabled = useAiEnabled();
   const aiScope = useEditorAiScope();
   const isOffline = useIsOfflineDocument(ctx.documentId);
+  const toast = useToast();
   const {
     activeTab,
     activeTabLocked,
@@ -58,6 +60,7 @@ export function DiagramCheckPanel({ sheet = false }: { sheet?: boolean }) {
     accountUserId,
     sessionShareCode,
     imageContext,
+    undo,
   } = ctx;
   const ownerId = imageContext?.ownerId ?? null;
   const canWrite = aiEnabled && !!accountUserId && !isOffline && !!documentId && !!ownerId;
@@ -83,6 +86,9 @@ export function DiagramCheckPanel({ sheet = false }: { sheet?: boolean }) {
         scrollIntoView(x, y, w, h, { center: true, avoid: sheet ? peekBand() : toolsPanelBand() });
       },
       applyFix: async (tab, line) => applyFixLine(tab, line),
+      applyFixes: async (tab, lines) => applyFixLines(tab, lines),
+      // The shared toast says what the fix did; its Undo is the editor's own undo of that one step.
+      fixed: (message) => toast.success(message, { action: { label: 'Undo', onSelect: undo } }),
       writeWithAi:
         canWrite && documentId && ownerId
           ? (target) =>
@@ -106,6 +112,8 @@ export function DiagramCheckPanel({ sheet = false }: { sheet?: boolean }) {
       setSelectedId,
       setMultiSelectedIds,
       scrollIntoView,
+      toast,
+      undo,
       sheet,
       canWrite,
       documentId,
