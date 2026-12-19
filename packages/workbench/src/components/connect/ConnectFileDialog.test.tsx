@@ -264,7 +264,15 @@ describe('the gallery', () => {
       [...BESIDE_KIND_IDS].sort(),
     );
     expect(tiles[0]!.getAttribute('data-wizard-kind')).toBe('slide-deck');
-    for (const name of ['Article', 'Infographic', 'Diagram', 'Plan', 'Design', 'Knowledgebase'])
+    for (const name of [
+      'Article',
+      'Infographic',
+      'Diagram',
+      'Plan',
+      'Design',
+      'Knowledgebase',
+      'Site',
+    ])
       expect(await kindTile(name)).toBeTruthy();
     expect(screen.getByText('Made where this file is, and connected as a tab here.')).toBeTruthy();
   });
@@ -279,10 +287,10 @@ describe('the gallery', () => {
     fireEvent.keyDown(article, { key: 'ArrowUp' });
     expect(document.activeElement).toBe(deck);
     fireEvent.keyDown(deck, { key: 'ArrowLeft' });
-    const last = await kindTile('Knowledgebase');
+    const last = await kindTile('Site');
     expect(document.activeElement).toBe(last);
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(await screen.findByRole('dialog', { name: 'New Knowledgebase' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'New Site' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(await screen.findByRole('dialog', { name: 'Create Something New' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));

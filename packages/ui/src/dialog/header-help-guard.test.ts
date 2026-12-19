@@ -21,6 +21,7 @@ const SCANNED = [
     'livedesign',
     'livehuddle',
     'liveknowledge',
+    'livesite',
   ].map((p) => `${p}/apps`),
 ];
 const SKIP_DIR = new Set([

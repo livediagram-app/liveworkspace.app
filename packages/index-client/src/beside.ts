@@ -49,6 +49,7 @@ export const BESIDE_KIND_IDS = [
   'plan',
   'design',
   'knowledgebase',
+  'site',
 ] as const;
 export type BesideKindId = (typeof BESIDE_KIND_IDS)[number];
 
@@ -168,10 +169,19 @@ export const BESIDE_KINDS: Readonly<Record<BesideKindId, BesideKind>> = {
       { id: 'research-report', title: 'Research Report' },
     ],
   },
+  site: {
+    id: 'site',
+    app: 'livesite',
+    label: 'Site',
+    noun: 'Site',
+    hint: 'Publish it as a website',
+    templates: [{ id: 'blank-wireframe-browser', title: 'Blank' }],
+  },
 };
 
 /** The kind most likely wanted beside a host of each app, shown first in the gallery: a plan most often becomes a deck,
- *  a diagram and a document a plan, a design a deck, a knowledgebase a diagram. livehuddle has no Connect File. */
+ *  a diagram and a document a plan, a design a deck, a knowledgebase a diagram, a site an article (its next post).
+ *  livehuddle has no Connect File. */
 export const BESIDE_SUGGESTED: Readonly<Record<App, BesideKindId>> = {
   liveplanner: 'slide-deck',
   livediagram: 'plan',
@@ -179,6 +189,7 @@ export const BESIDE_SUGGESTED: Readonly<Record<App, BesideKindId>> = {
   livedesign: 'slide-deck',
   liveknowledge: 'diagram',
   livehuddle: 'plan',
+  livesite: 'article',
 };
 
 export const isBesideKindId = (value: unknown): value is BesideKindId =>

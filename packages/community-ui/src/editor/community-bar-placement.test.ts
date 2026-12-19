@@ -13,6 +13,7 @@ const EDITOR_VIEWS = [
   'livehuddle/apps/editor/app/document/[id]/EditorView.tsx',
   'liveknowledge/apps/editor/app/document/[id]/EditorView.tsx',
   'liveplanner/apps/editor/app/project/[id]/EditorView.tsx',
+  'livesite/apps/live/app/design/[id]/EditorView.tsx',
 ];
 
 // The repo root: the nearest folder up from where the suite runs that holds the pnpm workspace.

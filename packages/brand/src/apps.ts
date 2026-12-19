@@ -4,7 +4,13 @@ import type { PrismPalette, PrismScheme } from './prism';
 // (every product's docs/specs/004-interface-design/brand-mark.md). The class strings are literal so
 // Tailwind finds them when an app sources this package.
 export type BrandApp =
-  'livediagram' | 'liveplanner' | 'livedocuments' | 'livedesign' | 'livehuddle' | 'liveknowledge';
+  | 'livediagram'
+  | 'liveplanner'
+  | 'livedocuments'
+  | 'livedesign'
+  | 'livehuddle'
+  | 'liveknowledge'
+  | 'livesite';
 
 export type BrandIdentity = {
   // The wordmark after "live".
@@ -277,6 +283,49 @@ export const BRAND_APPS: Record<BrandApp, BrandIdentity> = {
       800: '#365314',
       900: '#2b4310',
       950: '#1a2e05',
+    },
+  },
+  // Cyan (livesite/docs/specs/016-platform/platform-registration.md "Brand"): its editor and sites paint with it
+  // through @livesite/tailwind-config.
+  livesite: {
+    word: 'site',
+    // Cyan into teal-blue.
+    palettes: {
+      light: {
+        light: '#22d3ee',
+        vivid: '#0891b2',
+        primary: '#0e7490',
+        deep: '#155e75',
+        dark: '#083344',
+        highlight: '#cffafe',
+      },
+      dark: {
+        light: '#22d3ee',
+        vivid: '#06b6d4',
+        primary: '#0891b2',
+        deep: '#155e75',
+        dark: '#0f172a',
+        highlight: '#a5f3fc',
+      },
+    },
+    lockup: {
+      light: { accent: '#0e7490', ink: INK.light },
+      dark: { accent: '#22d3ee', ink: INK.dark },
+    },
+    liveClass: 'text-brand-700 dark:text-cyan-400',
+    shineClass: 'dark:[--ldm-shine:#67e8f9]',
+    ramp: {
+      50: '#ecfeff',
+      100: '#cffafe',
+      200: '#a5f3fc',
+      300: '#67e8f9',
+      400: '#22d3ee',
+      500: '#06b6d4',
+      600: '#0e7490',
+      700: '#155e75',
+      800: '#164e63',
+      900: '#0f4054',
+      950: '#083344',
     },
   },
 };

@@ -6,7 +6,7 @@
 import type { App } from '@liveworkspace/index-client';
 
 export type HeroBackdropKind =
-  'dots' | 'lanes' | 'blueprint' | 'typesetter' | 'shapes' | 'huddle' | 'tree';
+  'dots' | 'lanes' | 'blueprint' | 'typesetter' | 'shapes' | 'huddle' | 'tree' | 'columns';
 
 /** Which backdrop is each app's own. */
 export const APP_BACKDROP: Record<App, HeroBackdropKind> = {
@@ -16,6 +16,7 @@ export const APP_BACKDROP: Record<App, HeroBackdropKind> = {
   livedesign: 'shapes',
   livehuddle: 'huddle',
   liveknowledge: 'tree',
+  livesite: 'columns',
 };
 
 /** The heading's face on Home's hero: the Typesetter sets it in the system's serif, the others in the page's own. */
@@ -42,5 +43,8 @@ export const BASELINE_PX = 8;
 export const DOTS_PX = 22;
 /** Huddle: the gap between the voice rings that spread from where the room speaks. */
 export const HUDDLE_RING_PX = 28;
+/** Columns: a site's layout grid, a column and the gutter after it. */
+export const COLUMN_PX = 72;
+export const GUTTER_PX = 24;
 /** Board lanes, named at the hero's foot. */
 export const LANE_NAMES = ['To do · 4', 'Doing · 2/3', 'Review · 1', 'Done · 12'] as const;

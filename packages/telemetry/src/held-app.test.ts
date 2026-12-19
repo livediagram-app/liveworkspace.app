@@ -25,10 +25,13 @@ describe('held apps', () => {
       'livedesign.app',
       'livehuddle.app',
       'liveknowledge.app',
+      'livesite.app',
     ]);
     expect(TELEMETRY_SENDERS).toContain('livehuddle.app');
     expect(TELEMETRY_APP_ORIGINS['liveknowledge.app']).toContain('https://www.liveknowledge.app');
     expect(telemetryAppOfOrigin('https://staging.liveknowledge.app')).toBe('liveknowledge.app');
+    expect(TELEMETRY_APP_ORIGINS['livesite.app']).toContain('https://www.livesite.app');
+    expect(telemetryAppOfOrigin('https://staging.livesite.app')).toBe('livesite.app');
   });
 
   it('livehuddle is accepted as a sender, by its site and its origins', () => {

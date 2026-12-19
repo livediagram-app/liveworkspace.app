@@ -26,6 +26,7 @@ export const ROW_APPS = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
+  'livesite',
 ] as const;
 /** An app a row applies to: each one's logo is drawn beside the row (owner, 2026-11-22: never liveworkspace's). */
 export type RowApp = (typeof ROW_APPS)[number];

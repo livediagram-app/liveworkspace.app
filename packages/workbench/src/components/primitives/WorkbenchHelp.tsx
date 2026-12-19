@@ -10,6 +10,19 @@ import type { ReactNode } from 'react';
 import { HeaderHelpLink } from '@liveworkspace/ui';
 import { appOfAnyOrigin, appOfSite, type AppName } from '@liveworkspace/sites';
 
+/** An app with help of its own. livesite is not a help scope yet: its help is livedesign's articles under its name
+ *  (its interim slice, @liveworkspace/help-registry/slice/livesite), so it reads livedesign's (HELP_OF). */
+export type HelpApp = Exclude<AppName, 'livesite'>;
+const HELP_OF: Readonly<Record<AppName, HelpApp>> = {
+  livediagram: 'livediagram',
+  liveplanner: 'liveplanner',
+  livedocuments: 'livedocuments',
+  livedesign: 'livedesign',
+  livehuddle: 'livehuddle',
+  liveknowledge: 'liveknowledge',
+  livesite: 'livedesign',
+};
+
 export type WorkbenchHelpArticle = {
   /** The article's path under `/help`, and a heading's anchor on it where one fits. */
   path: string;
@@ -18,10 +31,10 @@ export type WorkbenchHelpArticle = {
   title: string;
   description: string;
   /** The apps whose help holds the article. */
-  apps: readonly AppName[];
+  apps: readonly HelpApp[];
 };
 
-const ALL_APPS: readonly AppName[] = [
+const ALL_APPS: readonly HelpApp[] = [
   'livediagram',
   'liveplanner',
   'livedocuments',
@@ -37,7 +50,7 @@ const SEND_TO: WorkbenchHelpArticle = {
   apps: ['livediagram', 'livedocuments', 'livedesign', 'liveknowledge'],
 };
 
-const CANVAS_APPS: readonly AppName[] = ['livediagram', 'livedocuments', 'livedesign'];
+const CANVAS_APPS: readonly HelpApp[] = ['livediagram', 'livedocuments', 'livedesign'];
 
 const DATA_ELEMENTS: WorkbenchHelpArticle = {
   path: 'palette/tools/data-elements',
@@ -301,7 +314,8 @@ export function workbenchHelpArticle(
 ): WorkbenchHelpArticle | null {
   const list: readonly WorkbenchHelpArticle[] = WORKBENCH_HELP[topic];
   if (!app) return list[0] ?? null;
-  return list.find((a) => a.apps.includes(app)) ?? null;
+  const help = HELP_OF[app];
+  return list.find((a) => a.apps.includes(help)) ?? null;
 }
 
 /** The address of an article in the app's own help. */

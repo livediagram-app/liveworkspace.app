@@ -3,7 +3,13 @@
 // tiled floor and sticky notes, the dot grid elsewhere. Read at call time so a test can switch it.
 
 export type ArtApp =
-  'livediagram' | 'livedesign' | 'livedocuments' | 'liveplanner' | 'livehuddle' | 'liveknowledge';
+  | 'livediagram'
+  | 'livedesign'
+  | 'livedocuments'
+  | 'liveplanner'
+  | 'livehuddle'
+  | 'liveknowledge'
+  | 'livesite';
 
 const APPS: readonly string[] = [
   'livediagram',
@@ -12,6 +18,7 @@ const APPS: readonly string[] = [
   'liveplanner',
   'livehuddle',
   'liveknowledge',
+  'livesite',
 ];
 
 /** The app the help is built for, or undefined under All Apps (and in a test that sets none). */

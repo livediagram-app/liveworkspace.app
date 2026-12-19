@@ -398,6 +398,40 @@ export const COMMUNITY_APP_CATEGORIES = {
     },
     OTHER,
   ],
+  // A website builder (livesite/docs/specs/016-platform/platform-registration.md "Community").
+  'livesite.app': [
+    {
+      id: 'blog',
+      label: 'Blogs',
+      blurb: 'Journals, newsletters and news.',
+      type: 'Blogs',
+    },
+    {
+      id: 'business',
+      label: 'Business',
+      blurb: 'Shops, studios, cafés and services.',
+      type: 'Business',
+    },
+    {
+      id: 'events',
+      label: 'Events',
+      blurb: 'Launches, conferences, weddings and gigs.',
+      type: 'Events',
+    },
+    {
+      id: 'landing',
+      label: 'Landing Pages',
+      blurb: 'One page that sells one thing.',
+      type: 'LandingPages',
+    },
+    {
+      id: 'portfolio',
+      label: 'Portfolios',
+      blurb: 'Work, case studies and about pages.',
+      type: 'Portfolios',
+    },
+    OTHER,
+  ],
 } as const satisfies Record<CommunityApp, readonly CommunityCategoryDef[]>;
 
 type AppCategories = typeof COMMUNITY_APP_CATEGORIES;
@@ -406,7 +440,9 @@ type AppCategories = typeof COMMUNITY_APP_CATEGORIES;
 // five lists: the products' OpenAPI schemas are generated from these types, and the generator can't read an indexed
 // access over a union of tuples. categories.test.ts checks the two agree.
 export type CommunityCategory =
+  | 'blog'
   | 'branding'
+  | 'business'
   | 'campus'
   | 'careers'
   | 'decisions'
@@ -422,6 +458,7 @@ export type CommunityCategory =
   | 'home'
   | 'homes'
   | 'ideas'
+  | 'landing'
   | 'learning'
   | 'marketing'
   | 'media'
@@ -436,6 +473,7 @@ export type CommunityCategory =
   | 'pitches'
   | 'planning'
   | 'plans'
+  | 'portfolio'
   | 'printing'
   | 'processes'
   | 'product'

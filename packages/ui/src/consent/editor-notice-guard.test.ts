@@ -14,6 +14,7 @@ const EDITORS = [
   'livedesign/apps/live',
   'livehuddle/apps/editor',
   'liveknowledge/apps/editor',
+  'livesite/apps/live',
 ];
 const read = (path: string) => readFileSync(`${repo}${path}`, 'utf8');
 

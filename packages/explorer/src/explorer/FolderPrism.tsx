@@ -45,7 +45,7 @@ export const PRISM_MIX = {
 /** The light's layer at rest, hovered and under a drag: 22% (30% dark) of each colour at rest. */
 export const PRISM_GLOW_OPACITY = { rest: 0.625, hover: 0.8125, drop: 1 } as const;
 
-// One corner (then a side's middle) per app: the leading app's light comes from the top right, behind the tab's end.
+// One corner (then a side's middle, the left's last) per app: the leading app's light comes from the top right, behind the tab's end.
 const MESH_AT: readonly (readonly [number, number])[] = [
   [100, 0],
   [0, 0],
@@ -53,6 +53,7 @@ const MESH_AT: readonly (readonly [number, number])[] = [
   [0, 100],
   [50, 0],
   [50, 100],
+  [0, 50],
 ];
 
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

@@ -62,6 +62,7 @@ export const PUSH_DEVICE_APPS = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
+  'livesite',
 ] as const;
 export type PushDeviceApp = (typeof PUSH_DEVICE_APPS)[number];
 

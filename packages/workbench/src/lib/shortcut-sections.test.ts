@@ -66,6 +66,7 @@ describe("every editor's Keyboard list", () => {
       'livehuddle',
       'liveknowledge',
       'liveplanner',
+      'livesite',
     ]);
   });
 

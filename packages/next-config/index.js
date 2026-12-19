@@ -52,6 +52,7 @@ export const DEV_ORIGINS = [
   'livedesign.app',
   'livehuddle.app',
   'liveknowledge.app',
+  'livesite.app',
   'liveworkspace.app',
 ]
   .flatMap((host) => [host, `*.${host}`])

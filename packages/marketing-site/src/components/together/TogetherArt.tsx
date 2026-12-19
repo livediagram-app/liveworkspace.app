@@ -88,11 +88,16 @@ const TONE: Record<string, { label: string; border: string; wash: string }> = {
     border: 'border-lime-600 dark:border-lime-400',
     wash: 'bg-lime-50 dark:bg-lime-950/40',
   },
+  'livesite.app': {
+    label: 'text-cyan-800 dark:text-cyan-300',
+    border: 'border-cyan-600 dark:border-cyan-400',
+    wash: 'bg-cyan-50 dark:bg-cyan-950/40',
+  },
 };
 const toneOf = (app: SiteId) => TONE[app] ?? TONE['livediagram.app']!;
 
 // A glimpse of an app's own work, small enough to sit inside another drawing: shapes and a connector, a board's
-// columns, a document's lines, a design's frame, a knowledgebase page beside its tree.
+// columns, a document's lines, a design's frame, a knowledgebase page beside its tree, a site's page in a browser.
 function Glimpse({ app }: { app: SiteId }) {
   const line = 'h-1.5 rounded bg-slate-200 dark:bg-slate-700';
   switch (app) {
@@ -142,6 +147,23 @@ function Glimpse({ app }: { app: SiteId }) {
           </span>
         </span>
       );
+    case 'livesite.app':
+      return (
+        <span className="flex w-24 flex-col overflow-hidden rounded-sm ring-1 ring-cyan-300 dark:ring-cyan-700">
+          <span className="flex h-2 items-center gap-0.5 bg-cyan-100 px-1 dark:bg-cyan-950">
+            <span className="size-0.5 rounded-full bg-cyan-500" />
+            <span className="size-0.5 rounded-full bg-cyan-400" />
+          </span>
+          <span className="flex flex-col gap-1 bg-white p-1.5 dark:bg-slate-900">
+            <span className="h-3 rounded-sm bg-cyan-500 dark:bg-cyan-600" />
+            <span className="flex gap-1">
+              <span className="h-2.5 flex-1 rounded-sm bg-slate-200 dark:bg-slate-700" />
+              <span className="h-2.5 flex-1 rounded-sm bg-slate-200 dark:bg-slate-700" />
+              <span className="h-2.5 flex-1 rounded-sm bg-slate-200 dark:bg-slate-700" />
+            </span>
+          </span>
+        </span>
+      );
     default:
       return (
         <span className="flex items-center gap-1.5">
@@ -160,6 +182,7 @@ const PLAN_SOURCE: Record<string, string> = {
   'livedesign.app': 'Comment',
   'livehuddle.app': 'Meeting action',
   'liveknowledge.app': 'Highlighted text',
+  'livesite.app': 'Comment',
 };
 
 function StatusPill() {

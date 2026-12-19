@@ -8,7 +8,8 @@ export type SiteId =
   | 'livedocuments.app'
   | 'livedesign.app'
   | 'livehuddle.app'
-  | 'liveknowledge.app';
+  | 'liveknowledge.app'
+  | 'livesite.app';
 
 export type Site = {
   id: SiteId;
@@ -37,6 +38,7 @@ export const LOCAL_PORTS: Record<SiteId, number> = {
   'livedesign.app': 3400,
   'livehuddle.app': 3500,
   'liveknowledge.app': 3600,
+  'livesite.app': 3700,
 };
 
 // Declared here rather than through @types/node: the apps that compile this source don't all load
@@ -169,6 +171,15 @@ export const APP_SITES: readonly Site[] = [
     deep: '#3f6212',
     light: '#a3e635',
   },
+  {
+    id: 'livesite.app',
+    name: 'livesite',
+    url: siteUrl('livesite.app', 'https://www.livesite.app'),
+    pitch: 'Build and publish websites from your work',
+    accent: '#06b6d4',
+    deep: '#155e75',
+    light: '#22d3ee',
+  },
 ];
 
 // Apps registered with every platform service but not launched (liveworkspace/docs/specs/002-architecture/
@@ -188,7 +199,13 @@ export const SITES: readonly Site[] = [PLATFORM_SITE, ...APP_SITES];
 // offline view is. Keyed by the app's name as the index knows it (`@liveworkspace/index-client` APPS).
 
 export type AppName =
-  'livediagram' | 'liveplanner' | 'livedocuments' | 'livedesign' | 'livehuddle' | 'liveknowledge';
+  | 'livediagram'
+  | 'liveplanner'
+  | 'livedocuments'
+  | 'livedesign'
+  | 'livehuddle'
+  | 'liveknowledge'
+  | 'livesite';
 
 export type AppItems = {
   // The site, for its name, address and colours.
@@ -431,6 +448,28 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     imports: [],
     importPath: null,
     share: shareOf(itemTabsPath('documents'), 'liveknowledge tab', itemCommunityPath('documents')),
+  },
+  // Forked from livedesign, so its addresses are livedesign's; a person reads "Site", and what is inside one is a page,
+  // one per route (livesite/docs/specs/016-platform/platform-registration.md).
+  livesite: {
+    site: 'livesite.app',
+    noun: 'Site',
+    nouns: 'Sites',
+    apiNoun: 'design',
+    itemPath: '/design/',
+    newPath: '/new',
+    offlinePath: '/explorer/offline',
+    offlineConversions: true,
+    offlineNew: true,
+    offlineStore: { db: 'livesite-offline', store: 'designs' },
+    sharePath: '/design/shared?s=',
+    imagesPath: '/api/images',
+    shapeLibrariesPath: null,
+    walkthroughsPath: '/api/walkthroughs',
+    libraryPath: '/api/library',
+    imports: [],
+    importPath: null,
+    share: shareOf(itemTabsPath('designs'), 'livesite tab', itemCommunityPath('designs')),
   },
 };
 

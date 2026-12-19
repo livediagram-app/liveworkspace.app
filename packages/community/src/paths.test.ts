@@ -17,6 +17,7 @@ describe('community paths', () => {
   it("opens a post's document, or a copy of it, on its own app", () => {
     expect(communityViewerPath('livediagram.app', 'a b')).toBe('/document/shared?s=a%20b');
     expect(communityViewerPath('livedesign.app', 'C1', true)).toBe('/design/shared?s=C1&copy=1');
+    expect(communityViewerPath('livesite.app', 'S1')).toBe('/design/shared?s=S1');
     expect(communityViewerPath('liveplanner.app', 'P1', true)).toBe('/project/shared?s=P1&copy=1');
   });
 
