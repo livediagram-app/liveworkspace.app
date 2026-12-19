@@ -6,7 +6,7 @@
 // with Reconnect for the admin who connected it. Its own chunk: only an admin's People tab draws it (LazyTeamDriveCard).
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
-import { Button, ConfirmDialog, lucideGlyph, TextInput } from '@liveworkspace/ui';
+import { Button, ConfirmDialog, isComposingKey, lucideGlyph, TextInput } from '@liveworkspace/ui';
 import {
   driveTeamFolderName,
   DRIVE_TEAM_FOLDER_NAME_MAX,
@@ -348,7 +348,7 @@ export function TeamDriveCard({
                 invalid={readTeamFolderName(newName) === null}
                 onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Escape') setRenaming(false);
+                  if (e.key === 'Escape' && !isComposingKey(e)) setRenaming(false);
                 }}
               />
               <div className="flex gap-2 max-sm:flex-col">
