@@ -311,6 +311,8 @@ export function useEditorCreation({
     addBoxed,
     addBoxedAt,
     beginDraw,
+    pendingDraw,
+    cancelDraw: cancelDrawShape,
     styleNewElement: styleMemory.styleNewElement,
   });
 

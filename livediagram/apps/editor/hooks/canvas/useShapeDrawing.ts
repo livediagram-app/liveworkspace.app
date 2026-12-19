@@ -38,6 +38,7 @@ import {
 import { boardShape, whiteboardPenIntent } from '@/lib/whiteboard-tool';
 import { loadWhiteboardPrefs, type WhiteboardPenId } from '@/lib/whiteboard-prefs';
 import { buildDressedDrawnArrow, buildDrawnBoxed, buildDrawnComponent } from '@/lib/draw-commit';
+import { connectTapArrow } from '@/lib/connect-arrow';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import {
   componentTelemetryType,
@@ -167,6 +168,24 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     const dress = <T extends Element>(el: T): T =>
       styleNewElement(whiteboard ? boardShape(el) : el);
     if (intent.type === 'arrow') {
+      const board = {
+        elements: activeTab.elements,
+        layers: activeTab.layers,
+        theme: getTheme(activeTab.theme),
+      };
+      // Click-to-connect (connect-arrow): an armed source and a tap joins the shape tapped, or puts the tool
+      // down on empty canvas. A drag draws as usual.
+      const tapped = connectTapArrow(intent, { x: startX, y: startY }, { x: endX, y: endY }, board);
+      if (tapped !== undefined) {
+        if (tapped) {
+          const joined = styleNewElement(tapped);
+          commit((els) => [...els, joined]);
+          setSelectedId(joined.id);
+          track('Element', 'Added', joined.arrowEnds === 'none' ? 'Line' : 'Arrow');
+        }
+        setPendingDraw(null);
+        return;
+      }
       // Built exactly as the canvas previews it while the drag is in flight.
       const arrow = buildDressedDrawnArrow(
         intent,
@@ -174,12 +193,7 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
         startY,
         endX,
         endY,
-        {
-          elements: activeTab.elements,
-          layers: activeTab.layers,
-          theme: getTheme(activeTab.theme),
-          whiteboard,
-        },
+        { ...board, whiteboard },
         styleNewElement,
       );
       commit((els) => [...els, arrow]);

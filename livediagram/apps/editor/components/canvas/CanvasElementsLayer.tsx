@@ -18,7 +18,6 @@ import {
   layerOpacityOf,
   createElementGridTracker,
   type ArrowElement,
-  type ElementIndex,
   stackedElementIds,
   keyLegendIds,
 } from '@livediagram/document';
@@ -41,9 +40,6 @@ import { ZoomedLaserOverlay } from '@/components/canvas/view-readers';
 import { useInsertShift } from '@/hooks/canvas/useInsertShift';
 import { IsometricDepthLayer } from '@/components/canvas/IsometricDepthLayer';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
-
-// What a drawn arrow resolves its ends against on a board with no arrows yet.
-const EMPTY_ELEMENT_INDEX: ElementIndex = new Map();
 
 // Canvas-computed values threaded into the element layer alongside the
 // raw props.
@@ -359,7 +355,8 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
               drawDrag.currentX,
               drawDrag.currentY,
             )}
-            elementIndex={elementIndex ?? EMPTY_ELEMENT_INDEX}
+            elementIndex={elementIndex}
+            elements={elements}
             occluders={drawnElements}
             draftLayout={arrowLabels.draftLayout}
             fontFamily={tabFontStack}

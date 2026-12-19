@@ -55,4 +55,21 @@ describe('drawnArrowAsShown', () => {
     });
     expect(shown.id).toBe('drawn-arrow-preview');
   });
+
+  // The layer's preview and the chrome's drop zones (Work Tracker 1983) ask in the same render: one build.
+  it('hands the same build back for the same drag point, a new one when the point moves', () => {
+    const board = {
+      elements: [],
+      theme,
+      whiteboard: false,
+      styleNewElement: dress,
+      surface: 'light' as const,
+    };
+    const intent = { type: 'arrow' } as const;
+    const first = drawnArrowAsShown(intent, 0, 0, 200, 50, board);
+    expect(drawnArrowAsShown(intent, 0, 0, 200, 50, board)).toBe(first);
+    const moved = drawnArrowAsShown(intent, 0, 0, 210, 50, board);
+    expect(moved).not.toBe(first);
+    expect(moved.to).toEqual({ kind: 'free', x: 210, y: 50 });
+  });
 });

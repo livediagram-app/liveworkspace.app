@@ -31,6 +31,10 @@ export function drawnArrowAsShown(
     surface: CanvasSurface;
   },
 ): ArrowElement {
+  // The layer's preview and the chrome's drop zones ask for the same arrow in one render: the second is the
+  // first's build, so a move resolves the ends once.
+  const key = [intent, startX, startY, endX, endY, ...Object.values(board)];
+  if (lastBuild && sameKey(lastBuild.key, key)) return lastBuild.arrow;
   const landed = buildDressedDrawnArrow(
     intent,
     startX,
@@ -40,5 +44,12 @@ export function drawnArrowAsShown(
     board,
     board.styleNewElement,
   );
-  return { ...resolveStockColours(landed, board.surface), id: DRAWN_ARROW_PREVIEW_ID };
+  const arrow = { ...resolveStockColours(landed, board.surface), id: DRAWN_ARROW_PREVIEW_ID };
+  lastBuild = { key, arrow };
+  return arrow;
 }
+
+// The last arrow built and what it was built from (one entry: one drag at a time).
+let lastBuild: { key: unknown[]; arrow: ArrowElement } | null = null;
+const sameKey = (a: unknown[], b: unknown[]) =>
+  a.length === b.length && a.every((v, i) => Object.is(v, b[i]));

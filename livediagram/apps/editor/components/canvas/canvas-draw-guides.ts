@@ -10,6 +10,11 @@ import { ARROW_SNAP_REVEAL_PX, ARROW_SNAP_THRESHOLD_PX } from '@/lib/canvas';
 import { isFreePenIntent, type PendingDraw } from '@/lib/draw-mode';
 import { drawnDragBox } from '@/lib/draw-commit';
 import type { SnapTarget } from '@/components/canvas/Canvas.types';
+import {
+  arrowDropZone,
+  shapeHighlight,
+  type ArrowDropHighlight,
+} from '@liveworkspace/workbench/lib/arrow-drop-zone';
 
 type Point = { x: number; y: number };
 type DrawRect = { startX: number; startY: number; currentX: number; currentY: number };
@@ -17,6 +22,10 @@ type DrawRect = { startX: number; startY: number; currentX: number; currentY: nu
 // Nothing to exclude when guiding a draw-to-size box: the element doesn't
 // exist yet, so every neighbour is a candidate.
 const NO_GUIDE_EXCLUDE: Set<string> = new Set();
+const NO_ZONES: { targets: SnapTarget[]; highlights: ArrowDropHighlight[] } = {
+  targets: [],
+  highlights: [],
+};
 
 // Axis-aligned bounding box of a point list, single pass (a freehand
 // stroke can hold thousands of samples, so avoid Math.min(...spread)).
@@ -47,6 +56,36 @@ interface DrawGuideInputs {
   // Draw mode: a whiteboard pen draws freely, with no guides. Elsewhere a marker guides like the
   // pencil. Absent counts as a whiteboard.
   whiteboard?: boolean;
+  // The arrow the draw would land if released now (drawn-arrow-preview), while one is drawn: its ends
+  // say which shapes it attaches to, for the drop zones.
+  drawnArrow?: ArrowElement | null;
+}
+
+// The drop zones of an arrow being drawn (docs/specs/008-canvas/canvas-and-palette.md "Drop zones while
+// drawing"): the shapes it attaches to outlined and the connection points near its moving end, the one it
+// takes filled; before the press, click-to-connect's armed source outlined. A whiteboard's line is ink
+// and attaches to no shape, so it shows none.
+function drawnArrowZones(
+  drawDrag: DrawRect | null,
+  pendingDraw: Extract<PendingDraw, { type: 'arrow' }>,
+  drawnArrow: ArrowElement | null,
+  elements: Element[],
+): { targets: SnapTarget[]; highlights: ArrowDropHighlight[] } {
+  if (!drawDrag) {
+    const source = shapeHighlight(pendingDraw.connectFrom ?? null, elements);
+    return { targets: [], highlights: source ? [source] : [] };
+  }
+  if (!drawnArrow) return { targets: [], highlights: [] };
+  const fromId = drawnArrow.from.kind === 'pinned' ? drawnArrow.from.elementId : null;
+  const zone = arrowDropZone(
+    { x: drawDrag.currentX, y: drawDrag.currentY },
+    drawnArrow.to,
+    elements,
+    fromId,
+  );
+  const from = shapeHighlight(fromId, elements);
+  const highlights = [from, zone.highlight].filter((h): h is ArrowDropHighlight => h !== null);
+  return { targets: zone.targets, highlights };
 }
 
 // Merge the active gesture's guides/snap-targets with the ones a draw-to-size
@@ -63,7 +102,12 @@ export function computeDrawGuides({
   snapGuides,
   snapTargets,
   whiteboard = true,
-}: DrawGuideInputs): { alignGuides: AlignmentGuide[]; allSnapTargets: SnapTarget[] } {
+  drawnArrow = null,
+}: DrawGuideInputs): {
+  alignGuides: AlignmentGuide[];
+  allSnapTargets: SnapTarget[];
+  dropHighlights: ArrowDropHighlight[];
+} {
   // Alignment guides for the in-progress draw-to-size box, so the user
   // sees which neighbour edges / centres it latched onto — the same faint
   // lines a move / resize shows. Box intents only (arrows are a line,
@@ -132,10 +176,42 @@ export function computeDrawGuides({
       active: snapped && Math.abs(sp.t - hit.t) < 1e-6,
     }));
   })();
+  const zones =
+    pendingDraw?.type === 'arrow' && !whiteboard
+      ? drawnArrowZones(drawDrag, pendingDraw, drawnArrow, elements)
+      : NO_ZONES;
   // The reposition-drag targets and the draw-time targets never coexist (one
   // gesture at a time), so a simple concat drives the single dot overlay.
   const allSnapTargets =
-    drawArrowSnaps.length > 0 ? [...snapTargets, ...drawArrowSnaps] : snapTargets;
+    drawArrowSnaps.length > 0 || zones.targets.length > 0
+      ? [...snapTargets, ...zones.targets, ...drawArrowSnaps]
+      : snapTargets;
 
-  return { alignGuides, allSnapTargets };
+  return { alignGuides, allSnapTargets, dropHighlights: zones.highlights };
+}
+
+// The arrow a draw in flight would land if released now, or null when no arrow is being drawn: what the
+// canvas layer previews (DrawnArrowPreview), built by the same host callback, which keeps its last build so
+// the two ask once a move.
+export function drawnArrowNow(
+  drawDrag: DrawRect | null,
+  pendingDraw: PendingDraw | null,
+  preview:
+    | ((
+        intent: Extract<PendingDraw, { type: 'arrow' }>,
+        startX: number,
+        startY: number,
+        endX: number,
+        endY: number,
+      ) => ArrowElement)
+    | undefined,
+): ArrowElement | null {
+  if (!drawDrag || pendingDraw?.type !== 'arrow' || !preview) return null;
+  return preview(
+    pendingDraw,
+    drawDrag.startX,
+    drawDrag.startY,
+    drawDrag.currentX,
+    drawDrag.currentY,
+  );
 }
