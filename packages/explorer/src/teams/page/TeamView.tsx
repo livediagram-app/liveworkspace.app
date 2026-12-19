@@ -43,6 +43,7 @@ import { DEFAULT_TEAM_TAB, teamFilesView, viewLens, withLens } from '../../views
 
 import { FOCUS_RING, MUTED, READABLE } from '../../ui/classes';
 import {
+  CloudIcon,
   HelpMarkIcon,
   ImageIcon,
   LinkIcon,
@@ -71,6 +72,7 @@ import {
   type PeopleFilter,
 } from './people';
 import { InviteLinkCard, LeaveTeam, RolesCard } from './TeamSideCards';
+import { useDriveHost } from '../../drive/drive-context';
 import { TeamBrandTab } from './TeamBrandTab';
 import { SpaceBadge } from '../SpaceBadge';
 import { useTeams } from '../context';
@@ -81,6 +83,11 @@ import { useExplorer } from '../../explorer/context';
 // The Courses tab's code, loaded only when it opens (one-explorer.md "A space's Courses tab").
 const SpaceCoursesTab = lazy(() =>
   import('../../explorer/courses/SpaceCoursesTab').then((m) => ({ default: m.SpaceCoursesTab })),
+);
+// A team's Google Drive card, loaded only on an admin's People tab where the host offers it (drive.md "The team's
+// card").
+const TeamDriveCard = lazy(() =>
+  import('./TeamDriveCard').then((m) => ({ default: m.TeamDriveCard })),
 );
 
 export function TeamView({
@@ -176,6 +183,7 @@ export function TeamView({
         onPeople={() => {
           go('people');
         }}
+        onDrive={() => navigate({ kind: 'team', id: teamId, tab: 'people', at: 'drive' })}
         onOpen={openSpace}
         helpHref={helpHref}
       />
@@ -299,12 +307,15 @@ function TeamHeader({
   actions,
   onInvite,
   onPeople,
+  onDrive,
   onOpen,
   helpHref,
 }: {
   details: TeamDetails;
   actions: TeamActions;
   onInvite: () => void;
+  /** Opens People at the team's Google Drive card (its admins, where the host offers it). */
+  onDrive: () => void;
   /** Opens the People tab: the members' discs lead there, as the tab does. */
   onPeople: () => void;
   /** Opens the team: inside one of its folders, from the badge and the name; null on the team's own page. */
@@ -321,6 +332,7 @@ function TeamHeader({
   const joined = details.members.filter((m) => m.status === 'joined');
   // Its organisation, or a request waiting for one (organisations.md "Changing a team's organisation").
   const { host: teamsHost } = useTeams();
+  const drive = useDriveHost();
   const pending = team.pendingOrganisation ?? null;
   const line = [team.organisation, ...teamFacts(details)].filter(Boolean);
   const copyLink = () => {
@@ -350,6 +362,9 @@ function TeamHeader({
               ]
             : []),
           { label: 'Invite Link', icon: <LinkIcon />, run: actions.askLink },
+          ...(drive?.team
+            ? [{ label: 'Google Drive Sync', icon: <CloudIcon />, run: onDrive }]
+            : []),
           ...(teamsHost?.changeOrganisation
             ? [
                 {
@@ -551,6 +566,7 @@ function PeopleTab({
     [details, filter, query],
   );
   const nothing = joined.length === 0 && waiting.length === 0;
+  const drive = useDriveHost();
   return (
     <div className={`grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] ${READABLE}`}>
       <div className="flex min-w-0 flex-col gap-4">
@@ -610,6 +626,15 @@ function PeopleTab({
       <aside className="flex min-w-0 flex-col gap-4" aria-label="About the team">
         {actions.admin ? (
           <InviteLinkCard link={details.inviteLink ?? null} actions={actions} />
+        ) : null}
+        {actions.admin && drive?.team ? (
+          <Suspense fallback={null}>
+            <TeamDriveCard
+              teamId={details.team.id}
+              teamName={details.team.name}
+              host={{ ...drive, team: drive.team }}
+            />
+          </Suspense>
         ) : null}
         <TeamPlan teamId={details.team.id} look="card" />
         <RolesCard helpHref={helpHref} />

@@ -120,6 +120,7 @@ export const ORDER: readonly string[] = [
   'canvas/themes',
   'canvas/templates',
   'pages/working-with-pages',
+  'pages/bulk-create',
   'pages/logo-pages',
   'pages/logo-pages/pen-and-points',
   'pages/wireframe-pages',

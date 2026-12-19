@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { pagesOf, layOutPages, newWireframePage, type Element, type Tab } from '@livedesign/design';
+import {
+  pagesOf,
+  layOutPages,
+  MAX_PAGES,
+  newWireframePage,
+  type Element,
+  type Tab,
+} from '@livedesign/design';
 import { pageEdits } from './page-edits';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -536,12 +543,15 @@ describe('Fit to Content page edits', () => {
 
   it('says so at the page limit rather than splitting into one page', () => {
     const tab = fitTab([box('a', -1200), box('b', 1200)]);
-    const rest = Array.from({ length: 99 }, (_, i) => ({ id: `p${i}`, orientation: 'portrait' }));
+    const rest = Array.from({ length: MAX_PAGES - 1 }, (_, i) => ({
+      id: `p${i}`,
+      orientation: 'portrait',
+    }));
     const h = harness({ ...tab, pages: [...tab.pages!, ...rest] } as unknown as Tab);
     h.edits().splitPage('f');
     expect(h.commitTabs).not.toHaveBeenCalled();
     expect(h.toastInfo).toHaveBeenCalledWith(
-      'A tab holds at most 100 pages: delete one to split this page.',
+      `A tab holds at most ${MAX_PAGES} pages: delete one to split this page.`,
     );
   });
 

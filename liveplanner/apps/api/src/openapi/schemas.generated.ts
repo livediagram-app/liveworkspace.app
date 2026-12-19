@@ -4356,6 +4356,177 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "CatchUpCounts": {
+    "additionalProperties": false,
+    "properties": {
+      "back": {
+        "type": "number"
+      },
+      "comments": {
+        "type": "number"
+      },
+      "finished": {
+        "type": "number"
+      },
+      "new": {
+        "type": "number"
+      },
+      "overdue": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "finished",
+      "new",
+      "back",
+      "overdue",
+      "comments"
+    ],
+    "type": "object"
+  },
+  "CatchUpEntry": {
+    "additionalProperties": false,
+    "description": "One history entry as the read answers it: the card, when, by whom (name and colour, never an id), its changes.",
+    "properties": {
+      "at": {
+        "type": "number"
+      },
+      "by": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "color"
+        ],
+        "type": "object"
+      },
+      "changes": {
+        "items": {
+          "$ref": "#/components/schemas/ItemHistoryChange"
+        },
+        "type": "array"
+      },
+      "itemId": {
+        "type": "string"
+      },
+      "tag": {
+        "$ref": "#/components/schemas/ItemHistoryTag"
+      }
+    },
+    "required": [
+      "itemId",
+      "at",
+      "by",
+      "changes"
+    ],
+    "type": "object"
+  },
+  "CatchUpGroupId": {
+    "enum": [
+      "finished",
+      "new",
+      "back",
+      "overdue",
+      "discussed",
+      "other"
+    ],
+    "type": "string"
+  },
+  "CatchUpResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "entries": {
+        "description": "Every kept entry since then by someone other than the reader, newest first, each author by name and colour.",
+        "items": {
+          "$ref": "#/components/schemas/CatchUpEntry"
+        },
+        "type": "array"
+      },
+      "since": {
+        "description": "The range's start, as asked (ms).",
+        "type": "number"
+      },
+      "truncated": {
+        "description": "More entries were kept than one read answers: the oldest of the range are left out.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "since",
+      "entries",
+      "truncated"
+    ],
+    "type": "object"
+  },
+  "CatchUpSummaryRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "ai": {
+        "const": "built-in",
+        "description": "The person picked built-in AI, though a key applies.",
+        "type": "string"
+      },
+      "cards": {
+        "description": "Up to CATCH_UP_SUMMARY_CARDS_MAX cards and the group each is in: the api reads their numbers and titles.",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "group": {
+              "$ref": "#/components/schemas/CatchUpGroupId"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "group"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "counts": {
+        "$ref": "#/components/schemas/CatchUpCounts"
+      },
+      "teamId": {
+        "description": "The plan's team, whose key applies (Ask's rule); absent for a person's own plan.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "counts",
+      "cards"
+    ],
+    "type": "object"
+  },
+  "CatchUpSummaryResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "summary",
+      "provider",
+      "model"
+    ],
+    "type": "object"
+  },
   "CellChange": {
     "additionalProperties": false,
     "properties": {
@@ -7050,6 +7221,45 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "FontSize": {
     "type": "number"
+  },
+  "ForecastQuestion": {
+    "enum": [
+      "when",
+      "how-many"
+    ],
+    "type": "string"
+  },
+  "ForecastScopeKind": {
+    "enum": [
+      "board",
+      "filter",
+      "project"
+    ],
+    "type": "string"
+  },
+  "ForecastSettings": {
+    "additionalProperties": false,
+    "properties": {
+      "board": {
+        "type": "string"
+      },
+      "by": {
+        "type": "string"
+      },
+      "project": {
+        "type": "string"
+      },
+      "question": {
+        "$ref": "#/components/schemas/ForecastQuestion"
+      },
+      "scope": {
+        "$ref": "#/components/schemas/ForecastScopeKind"
+      }
+    },
+    "required": [
+      "scope"
+    ],
+    "type": "object"
   },
   "FormCanvas": {
     "additionalProperties": false,
@@ -11975,6 +12185,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "array"
       },
+      "forecast": {
+        "$ref": "#/components/schemas/ForecastSettings"
+      },
       "measure": {
         "type": "string"
       },
@@ -12040,7 +12253,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "search",
       "cycle-time",
       "throughput",
-      "cumulative-flow"
+      "cumulative-flow",
+      "forecast"
     ],
     "type": "string"
   },

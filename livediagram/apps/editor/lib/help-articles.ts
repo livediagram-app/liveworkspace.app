@@ -18,6 +18,8 @@ import { COMMUNITY_HELP } from '@livediagram/help-registry/community';
 import { helpPathTelemetryId } from '@livediagram/help-registry/telemetry';
 
 export const HELP_ARTICLES = {
+  // Tools > Find > Find & Replace (components/find-replace).
+  findAndReplace: 'canvas/find-and-replace',
   // Sharing
   sharing: 'collaboration/sharing',
   shareLinkExpiry: 'collaboration/sharing/share-link-expiry',
@@ -56,6 +58,8 @@ export const HELP_ARTICLES = {
   connectAiTool: 'account-and-data/connect-ai-mcp',
   // Tabs / import-export
   exportingDiagrams: 'account-and-data/exporting-diagrams',
+  // Tools > Organise > Diagram Check (components/diagram-check).
+  diagramCheck: 'canvas/diagram-check',
   apiTokens: 'account-and-data/api-tokens',
   trash: 'account-and-data/trash',
   importTabs: 'tabs/import-tabs',
@@ -134,6 +138,8 @@ export const HELP_ARTICLES = {
   makePlanCards: 'collaboration/make-plan-cards',
   compareVersions: 'collaboration/compare-versions',
   images: 'palette/tools/images',
+  // Tools > Organise > Trace (components/trace).
+  trace: 'canvas/trace',
 } as const;
 
 export type HelpArticleKey = keyof typeof HELP_ARTICLES;
@@ -145,6 +151,10 @@ export type HelpArticleKey = keyof typeof HELP_ARTICLES;
 // the same article say the same thing, and a `?` never falls back to a bare
 // "Learn More" that tells the reader nothing about where it goes.
 export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description: string }> = {
+  findAndReplace: {
+    title: 'Learn about Find & Replace',
+    description: 'Find text on one tab or every tab, and replace one match or all of them.',
+  },
   eventStormingBoards: {
     title: 'Learn about event-storming boards',
     description: 'Lanes, next-note buttons, and importing a photo of the wall.',
@@ -228,6 +238,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   connectAiTool: {
     title: 'Learn about connecting AI tools',
     description: 'Drive your canvases from Claude, Cursor, and other AI tools over MCP.',
+  },
+  diagramCheck: {
+    title: 'Learn about Diagram Check',
+    description: 'What each problem means, and what its Fix does.',
   },
   exportingDiagrams: {
     title: 'Learn about exporting',
@@ -490,6 +504,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   images: {
     title: 'Learn about images',
     description: 'Uploading, searching for and reusing pictures on a canvas.',
+  },
+  trace: {
+    title: 'Learn about Trace',
+    description: 'See what a box depends on and affects, and the routes between two boxes.',
   },
 };
 

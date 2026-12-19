@@ -83,7 +83,7 @@ export const categories: Category[] = [
     title: 'Plan',
     description:
       'Run the work: boards of cards, sheets with real formulas, forms that fill a board, and dashboards drawn from it all.',
-    articleCount: 22,
+    articleCount: 23,
     kind: 'feature',
     groups: ['Getting Going', 'Boards and Cards', 'Sessions', 'Sheets', 'Forms and Dashboards'],
   },
@@ -378,6 +378,18 @@ export const articles: Article[] = [
     apps: ['liveplanner'],
   },
   {
+    slug: 'catch-up',
+    title: 'Catch Up on a Plan',
+    description:
+      'What other people changed on a plan since you last looked, grouped: finished, new, moved back, overdue, discussed.',
+    keywords:
+      'catch up catchup what changed changes since last visit away holiday vacation back from leave summary digest recap news what happened updates finished new moved back blocked overdue discussed comments mark all seen badge count tools collaborate ai summary summarise summarize',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Boards and Cards',
+    apps: ['liveplanner'],
+  },
+  {
     slug: 'card-activity',
     title: 'Card Activity',
     description:
@@ -638,6 +650,18 @@ export const articles: Article[] = [
     category: 'Plan',
     categorySlug: 'plan',
     group: 'Sheets',
+    apps: ['liveplanner'],
+  },
+  {
+    slug: 'forecast',
+    title: 'Forecast When Work Will Be Done',
+    description:
+      'When the open cards will likely be done, from how many your plan finishes each week.',
+    keywords:
+      'forecast forecasting predict prediction estimate when done finish date delivery date monte carlo simulation likelihood probability chance confidence 85% 50% throughput weekly throughput how many cards by a date deadline project children filter history window 30 90 180 days dashboard widget add to dashboard tools organise organize',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Forms and Dashboards',
     apps: ['liveplanner'],
   },
   {

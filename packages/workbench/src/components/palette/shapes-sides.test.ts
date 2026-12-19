@@ -8,12 +8,13 @@ import {
   SHAPES_SIDES,
   shapesBySide,
   shapesOnSide,
+  shapesSideHolds,
   shapesSideOf,
   shownShapesSide,
 } from './shapes-sides';
 
-// docs/specs/008-canvas/canvas-and-palette.md "Shapes category" (Work Tracker 1918): the Shapes gallery's sides, which
-// tile is on which, and the side remembered on this device.
+// docs/specs/008-canvas/canvas-and-palette.md "Shapes category" (Work Trackers 1918 and 1965): the Shapes gallery's
+// sides, which tiles each shows, and the side remembered on this device.
 
 afterEach(() => {
   setShapesSide('basic');
@@ -43,14 +44,37 @@ const tile = (id: string, dividerAfter = false) => ({
 });
 
 describe('the sides', () => {
-  it('are Basic, Flowchart, BPMN and Other, in that order', () => {
-    expect(SHAPES_SIDES).toEqual(['basic', 'flowchart', 'bpmn', 'other']);
-    expect(SHAPES_SIDE_DEFS.map((s) => s.label)).toEqual(['Basic', 'Flowchart', 'BPMN', 'Other']);
-    // Each says what it holds in the switch's hover card.
-    for (const side of SHAPES_SIDE_DEFS) expect(side.description.length).toBeGreaterThan(10);
+  it('are the common notations, Basic first and Other last (Work Tracker 1965)', () => {
+    expect(SHAPES_SIDES).toEqual([
+      'basic',
+      'flowchart',
+      'bpmn',
+      'uml',
+      'erd',
+      'network',
+      'architecture',
+      'wireframe',
+      'other',
+    ]);
+    expect(SHAPES_SIDE_DEFS.map((s) => s.label)).toEqual([
+      'Basic',
+      'Flowchart',
+      'BPMN',
+      'UML',
+      'Entity Relationship',
+      'Network',
+      'Architecture',
+      'Wireframe',
+      'Other',
+    ]);
+    // Each says what it holds in the switch's hover card, and names a glyph it holds.
+    for (const side of SHAPES_SIDE_DEFS) {
+      expect(side.description.length).toBeGreaterThan(10);
+      expect(shapesSideHolds(side.value, side.glyph), side.value).toBe(true);
+    }
   });
 
-  it('put every shape on exactly one side, the split the PR lists', () => {
+  it('put each shape on its first side, the rest of its sides sharing it', () => {
     const on = (side: string) => [...SHAPES, ...BPMN].filter((id) => shapesSideOf(id) === side);
     expect(on('basic')).toEqual([
       'shapes:square',
@@ -67,10 +91,19 @@ describe('the sides', () => {
       'shapes:trapezoid',
     ]);
     expect(on('bpmn')).toEqual(BPMN);
-    expect(on('other')).toEqual(['shapes:cloud', 'shapes:star', 'shapes:speech-bubble']);
-    // Each listed id is claimed once: no set names a tile another set names.
-    const listed = SHAPES_SIDE_DEFS.flatMap((s) => s.tiles ?? []);
-    expect(new Set(listed).size).toBe(listed.length);
+    // The cloud is Network's first, and Architecture's and Other's too.
+    expect(on('network')).toEqual(['shapes:cloud']);
+    expect(on('other')).toEqual(['shapes:star', 'shapes:speech-bubble']);
+    for (const side of ['network', 'architecture', 'other'] as const)
+      expect(shapesSideHolds(side, 'shapes:cloud'), side).toBe(true);
+    for (const side of ['flowchart', 'network'] as const)
+      expect(shapesSideHolds(side, 'shapes:cylinder'), side).toBe(true);
+    // No side lists a tile twice.
+    for (const side of SHAPES_SIDE_DEFS) {
+      const listed = side.tiles ?? [];
+      expect(new Set(listed).size, side.value).toBe(listed.length);
+    }
+    expect(shapesSideHolds('basic', 'shapes:star')).toBe(false);
   });
 
   it('keep a hand-drawn outline or connector with the basics, and lose no tile they do not name', () => {
@@ -79,19 +112,27 @@ describe('the sides', () => {
     expect(shapesSideOf('tools:polygon')).toBe('basic');
     // A tile no set claims (a new shape) lands on Other rather than vanishing.
     expect(shapesSideOf('shapes:heart')).toBe('other');
+    expect(shapesSideHolds('other', 'shapes:heart')).toBe(true);
+    expect(shapesSideHolds('basic', 'shapes:heart')).toBe(false);
+    // A notation's own tiles by prefix, even one it does not list.
+    expect(shapesSideOf('uml:anything')).toBe('uml');
   });
 });
 
 describe('a palette’s tiles by side', () => {
-  it('groups them in the switch’s order, each side in its own order, leaving out a side with none', () => {
+  it('groups them in the rail’s order, each side in its own order, leaving out a side with none', () => {
     const groups = shapesBySide([...SHAPES, ...BPMN].map((id) => tile(id)));
     expect(groups.map((g) => g.side)).toEqual(['basic', 'flowchart', 'bpmn', 'other']);
     expect(groups[1]!.tiles.map((t) => t.id)).toEqual([
       'shapes:stadium',
+      'shapes:square',
+      'shapes:diamond',
       'shapes:parallelogram',
       'shapes:document',
       'shapes:cylinder',
       'shapes:trapezoid',
+      'shapes:hexagon',
+      'shapes:circle',
     ]);
     // BPMN's are by prefix, so they keep the order they were given.
     expect(groups[2]!.tiles.map((t) => t.id)).toEqual(BPMN);
@@ -102,6 +143,30 @@ describe('a palette’s tiles by side', () => {
       'other',
     ]);
     expect(shapesBySide([])).toEqual([]);
+  });
+
+  it('shares one tile between its sides, the same object in each', () => {
+    const tiles = [...SHAPES, 'network:router', 'arch:queue', 'network:server'].map((id) =>
+      tile(id),
+    );
+    const groups = shapesBySide(tiles);
+    expect(groups.map((g) => g.side)).toEqual([
+      'basic',
+      'flowchart',
+      'network',
+      'architecture',
+      'other',
+    ]);
+    const of = (side: string, id: string) =>
+      groups.find((g) => g.side === side)!.tiles.find((t) => t.id === id);
+    const cloud = tiles.find((t) => t.id === 'shapes:cloud');
+    expect(of('network', 'shapes:cloud')).toBe(cloud);
+    expect(of('architecture', 'shapes:cloud')).toBe(cloud);
+    expect(of('other', 'shapes:cloud')).toBe(cloud);
+    expect(of('architecture', 'network:server')).toBe(of('network', 'network:server'));
+    // A divider dropped once, so even a tile that carried one is one object on each side.
+    const divided = shapesBySide([tile('shapes:diamond', true)]);
+    expect(divided[0]!.tiles[0]).toBe(divided[1]!.tiles[0]);
   });
 
   it('drops the old flat list’s group dividers, which these sides replace', () => {

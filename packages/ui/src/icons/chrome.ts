@@ -6,6 +6,7 @@ export {
   TrashIcon,
   DuplicateIcon,
   SplitPagesIcon,
+  BulkCreateIcon,
   CopyIcon,
   PencilIcon,
   RefreshIcon,

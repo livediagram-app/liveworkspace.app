@@ -33,6 +33,7 @@ export type PaletteTileSection =
   | 'event-storming'
   // The BPMN notation (docs/specs/009-elements/bpmn.md): a group at the end of Diagram's Shapes, not a category.
   | 'bpmn'
+  | 'notations'
   | 'tools'
   | 'data'
   // 'collaborate' is GONE (docs/specs/010-palette/palette-top-level-categories.md). The collaboration family (docs/specs/012-collaboration/estimate-card.md to
@@ -88,7 +89,7 @@ type PaletteTileAction =
   | {
       type: 'arrow';
       ends?: import('@livediagram/document').ArrowEnds;
-      flow?: import('@livediagram/document').BpmnFlow;
+      flow?: import('@livediagram/document').ConnectorFlow;
     }
   // `fill` rides the sticky action for the Event Storming tiles (docs/specs/021-event-storming/event-storming.md):
   // eight semantic colours over the one sticky type, one tile per note kind.

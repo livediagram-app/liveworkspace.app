@@ -189,6 +189,12 @@ export function receiveRoomOp(
     // ops came first and are in the baseline, so the baseline's tab is what it stored unless something else differs.
     // A tab not loaded here has no baseline to prove.
     if (!loadedTabIdsRef.current.has(op.tabId)) return;
+    // A save too large to relay (livedesign's delta-saves.md "A save too large to relay"): its ops never came, so the
+    // tab is read again in place, what was edited here and not saved yet going back on top.
+    if (op.refetch === true) {
+      void opts.resyncFromServer({ tabIds: [op.tabId] });
+      return;
+    }
     const tab = saveBaseline.tabs.current.find((t) => t.id === op.tabId);
     if (tab) receiveTabSaved?.(tab, op.rev, op.digest);
   } else if (op.kind === 'changeset') {

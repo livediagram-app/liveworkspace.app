@@ -74,6 +74,7 @@ import { kindCounts } from '@liveworkspace/workbench/components/panels/collabora
 import { panelEnabled } from '@/lib/user-preferences';
 import { loadModelChrome, loadModelViewStrip, loadPhotoChrome } from '@/lib/editor-deferred-code';
 import { ModelAiToolsPublisher } from '@/components/model/model-ai/model-ai-tools-item';
+import { BulkCreateToolsPublisher } from '@/components/bulk-create/bulk-create-tools-item';
 import { usePhotoStripTools } from './usePhotoStripTools';
 import { useModelStripTools } from './useModelStripTools';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
@@ -599,6 +600,9 @@ export function CanvasChrome(props: CanvasChromeProps) {
         {!zenMode && modelTab ? (
           <ModelAiToolsPublisher model={props.pagesMode?.model} onUndo={onUndo} />
         ) : null}
+        {/* Bulk Create (docs/specs/007-editor/bulk-create.md "In Tools"): in Tools > Automate on a pages tab an Editor
+                may change; the row decides the rest. */}
+        {!zenMode && props.pagesMode && !modelTab ? <BulkCreateToolsPublisher /> : null}
         {/* The Theme & Canvas brush (docs/specs/011-theme/canvas-and-theme-dialog.md, its one entry point;
                 read-only sessions pass no handler): see ThemeStrip. */}
         {/* A model tab's 3D view covers the canvas, so its theme and background have nothing to show on. */}

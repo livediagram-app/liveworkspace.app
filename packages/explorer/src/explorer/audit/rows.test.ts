@@ -155,6 +155,21 @@ describe('auditSentence', () => {
     expect(says('webhook_removed', { title: 'Alerts' })).toBe(
       'Ann Lee removed the connection Alerts',
     );
+    // A team's Google Drive mirror (drive.md "A team's mirror"): the folder's name, from the detail or the title.
+    const folder = {
+      title: 'Design (liveworkspace)',
+      detail: { folder: 'Design (liveworkspace)' },
+    };
+    expect(says('drive_connected', folder)).toMatch(
+      /^Ann Lee connected Google Drive .*Design \(liveworkspace\)/,
+    );
+    expect(says('drive_disconnected', folder)).toMatch(
+      /^Ann Lee disconnected Google Drive .*Design \(liveworkspace\)/,
+    );
+    expect(
+      says('drive_folder_changed', { title: 'New', detail: { folder: 'New', from: 'Old' } }),
+    ).toMatch(/^Ann Lee renamed the team’s Drive folder to .*New/);
+    expect(says('drive_connected', { title: 'Only title', detail: null })).toContain('Only title');
   });
 
   it('has a line for every kind the log keeps', () => {
@@ -195,6 +210,8 @@ describe('auditDetail', () => {
     expect(auditDetail(ev('webhook_removed', { detail: { kind: 'json' } }))).toBe('Signed JSON');
     expect(auditDetail(ev('webhook_removed', { detail: { kind: 'odd' } }))).toBeNull();
     expect(auditDetail(ev('trashed'))).toBeNull();
+    expect(auditDetail(ev('drive_connected'))).toBe('Google Drive');
+    expect(auditDetail(ev('drive_folder_changed', { detail: { from: 'Old' } }))).toContain('Old');
   });
 });
 

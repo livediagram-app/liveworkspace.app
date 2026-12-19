@@ -1,6 +1,7 @@
 // The routes no browser calls (liveworkspace/docs/specs/005-drive/drive.md "The service"):
 //   POST   /api/drive/push        Google's change notifications: the channel token names the person
-//   POST   /app/changes           the index's change signal, `{ personId, at, itemIds?, full? }`, with DRIVE_KEY_INDEX
+//   POST   /app/changes           the index's change signal, `{ personId | teamId, at, itemIds?, full? }`, with
+//                                  DRIVE_KEY_INDEX (a team's goes to the team's object, drive.md "A team's mirror")
 //   DELETE /app/people/<id>       accounts' account deletion, with DRIVE_KEY_ACCOUNTS
 // The /app routes are reached over service bindings only; the zone and the routers forward /api/drive alone.
 
@@ -13,6 +14,8 @@ import { driveLog, driveWarn, errorKind } from './log';
 import type { SignalChange } from './mirror/mirror';
 import { DRIVE_PICTURE_RECHECKS_MAX } from './mirror/picture';
 import type { RouteDeps } from './routes';
+import { teamKey } from './mirror/team';
+import { isTeamId } from './team-routes';
 
 const isPersonId = (value: unknown): value is string =>
   typeof value === 'string' && isDriveId(value) && !value.startsWith('guest_');
@@ -66,8 +69,14 @@ export async function handleApp(
     if (!driveConfigured(env)) return fail('drive_not_configured');
     if (!(await carriesKey(request, env, 'DRIVE_KEY_INDEX'))) return fail('unauthorised');
     const body = await readObject(request);
-    if (!body || !isPersonId(body.personId)) return fail('invalid_request');
-    await deps.mirrors(body.personId).signal(body.personId, signalChange(body));
+    if (!body) return fail('invalid_request');
+    const key = isPersonId(body.personId)
+      ? body.personId
+      : isTeamId(body.teamId)
+        ? teamKey(body.teamId)
+        : null;
+    if (!key) return fail('invalid_request');
+    await deps.mirrors(key).signal(key, signalChange(body));
     return noContent();
   }
   if (segments[1] === 'people' && segments.length === 3 && request.method === 'DELETE') {

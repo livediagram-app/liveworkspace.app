@@ -1491,6 +1491,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     ]
   },
+  "BulkFields": {
+    "additionalProperties": {
+      "type": "string"
+    },
+    "description": "Element id to column name.",
+    "type": "object"
+  },
   "CapabilitiesResponse": {
     "additionalProperties": false,
     "properties": {
@@ -6162,6 +6169,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "properties": {
       "background": {
         "$ref": "#/components/schemas/PageBackground"
+      },
+      "bulkFields": {
+        "$ref": "#/components/schemas/BulkFields"
       },
       "device": {
         "$ref": "#/components/schemas/WireframeDeviceId"

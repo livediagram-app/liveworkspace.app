@@ -39,4 +39,30 @@ describe('announceTabSave', () => {
     ).resolves.toBeUndefined();
     expect(send).not.toHaveBeenCalled();
   });
+
+  it('with refetch, sends it with the held digest, or the zero digest when none is held', async () => {
+    const send = vi.fn();
+    await announceTabSave(
+      't1',
+      7,
+      () => ({ send }),
+      async () => DIGEST,
+      true,
+    );
+    await announceTabSave(
+      't1',
+      8,
+      () => ({ send }),
+      async () => null,
+      true,
+    );
+    expect(send).toHaveBeenNthCalledWith(1, {
+      kind: 'op',
+      op: { kind: 'tab-saved', tabId: 't1', rev: 7, digest: DIGEST, refetch: true },
+    });
+    expect(send).toHaveBeenNthCalledWith(2, {
+      kind: 'op',
+      op: { kind: 'tab-saved', tabId: 't1', rev: 8, digest: '0'.repeat(64), refetch: true },
+    });
+  });
 });

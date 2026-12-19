@@ -96,6 +96,9 @@ type Tab = {
   // residue; absent = not bound. The source's path lives in the repository, never here.
   source?: { format: SourceFormat; compatibility: 'relaxed' | 'strict' };
   elements: Element[];
+  // The tab's alt text (docs/specs/008-canvas/diagram-check.md "Alt text"): one line, at most TAB_DESCRIPTION_MAX
+  // (250) characters, cleaned as an image's alt text is; the canvas region's accessible description. Absent = none.
+  description?: string;
   // …plus theme, backgroundColor/Pattern/Opacity, patternColor, locked
 };
 

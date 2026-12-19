@@ -29,6 +29,7 @@ import { BudgetSpent } from './meter';
 import { runOutbound } from './outbound';
 import { PassState } from './pass-state';
 import type { Connection, StoredRow } from './store';
+import { ensureTeamRoot, readBackTeam, teamGate } from './team';
 import { NeedsReconnect } from './tokens';
 
 type PassOutcome =
@@ -138,15 +139,21 @@ export async function runPass(rt: Runtime): Promise<PassOutcome> {
   const pictureBefore = store.pictureReadMark();
   let state: PassState | null = null;
   try {
+    // A team's mirror first checks the admin who connected it still runs the team (team.ts).
+    if (rt.team && (await teamGate(rt)) === 'paused') return { kind: 'stopped' };
     await rt.tokens.get();
-    const root = await ensureRoot(rt, connection);
-    await maintainChannel(rt);
+    const root = rt.team ? await ensureTeamRoot(rt, connection) : await ensureRoot(rt, connection);
+    // A team's mirror reads nothing back from Drive (drive.md "One way"): no channel, no change feed.
+    if (!rt.team) await maintainChannel(rt);
     const { index } = rt;
     // What changed since the last pass, or the whole picture on Check now, for a fresh root, or when due (picture.ts).
     let picture = await index.picture({ full: flush || root.fresh });
     state = PassState.build(rt, index, root.rootId, picture);
     let adopted = root.fresh ? await adoptExisting(state) : 0;
-    const read = await inbound(state);
+    // A team's mirror reads Drive's side only to put it back (team.ts readBackTeam): nothing reaches liveworkspace.
+    const read = rt.team
+      ? { applied: 0, complete: true, backed: await readBackTeam(state) }
+      : await inbound(state);
     if (read === 'root-gone') {
       store.updateConnection({ syncing: false, progress: null });
       return { kind: 'done', more: true, nextDueAt: null };

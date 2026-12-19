@@ -254,3 +254,40 @@ export const slideDeckArt = (
     <path d="M28 56 l10 8 -10 8 z" className={BRAND} />
   </Art>
 );
+
+/** Bulk Create: a list's rows run along a dashed path into a fan of pages, each the same card with its own name. */
+export const bulkCreateArt = (
+  <Art label="A list of rows becoming one page each">
+    <rect x="16" y="22" width="84" height="76" rx="9" className={CARD} strokeWidth={1.5} />
+    <rect x="16" y="22" width="84" height="16" rx="9" className={SOFT} />
+    {[46, 60, 74, 88].map((y, i) => (
+      <g key={y}>
+        <rect x="24" y={y} width="26" height="5" rx="2.5" className={i === 0 ? BRAND : LINE} />
+        <rect x="58" y={y} width="34" height="5" rx="2.5" className={LINE} />
+      </g>
+    ))}
+    <path
+      d="M104 60 C 124 60, 128 60, 146 60"
+      className={STROKE_BRAND}
+      strokeWidth={2}
+      strokeDasharray="4 5"
+      strokeLinecap="round"
+    />
+    {[0, 1, 2].map((i) => (
+      <g key={i} className={i === 2 ? FLOAT : undefined} style={i === 2 ? FLOAT_STYLE : undefined}>
+        <rect
+          x={156 + i * 26}
+          y={18 + i * 6}
+          width="58"
+          height="80"
+          rx="7"
+          className={`${CARD} ${i < 2 ? 'opacity-80' : ''}`}
+          strokeWidth={1.5}
+        />
+        <circle cx={185 + i * 26} cy={44 + i * 6} r="10" className={SOFT} />
+        <rect x={168 + i * 26} y={62 + i * 6} width="34" height="6" rx="3" className={BRAND} />
+        <rect x={172 + i * 26} y={74 + i * 6} width="26" height="4" rx="2" className={LINE} />
+      </g>
+    ))}
+  </Art>
+);

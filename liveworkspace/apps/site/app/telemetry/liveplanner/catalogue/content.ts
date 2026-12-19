@@ -874,6 +874,24 @@ export const PLAN_CARD_ACTIVITY = chart(
   { types: ['ActivityOn'], rising: 'neutral' },
 );
 
+// Catch Up (docs/specs/026-plan/catch-up.md "Telemetry", in the liveplanner folder): Mark All Seen pressed, and an AI
+// summary of a range asked for. Never the plan, its cards or the summary.
+export const PLAN_CATCH_UP_SEEN = chart(
+  'Plan',
+  'Used',
+  'Catch Up Marked Seen',
+  'Mark All Seen pressed in Catch Up: the last visit moved to now, so the changes others made are cleared.',
+  { types: ['CatchUpSeen'], rising: 'neutral' },
+);
+
+export const PLAN_CATCH_UP_SUMMARIES = chart(
+  'Plan',
+  'Ran',
+  'Catch Up AI Summaries',
+  'Summarise with AI pressed in Catch Up: two sentences on what others changed in the range.',
+  { types: ['CatchUpSummary'] },
+);
+
 export const PLAN_CARD_REPEATS = chart(
   'Plan',
   'Toggled',
@@ -1231,6 +1249,16 @@ export const PLAN_ROADMAPS_UNPUBLISHED = chart(
   'Roadmaps Unpublished',
   'Unpublish confirmed: the roadmap link stopped answering at once.',
   { types: ['Roadmap'], rising: 'neutral' },
+);
+
+// Forecast (docs/specs/026-plan/forecast.md "Telemetry", in the liveplanner folder): a Forecast widget added to a
+// Dashboard tab from the tool. Never the plan, its scope or the answer.
+export const PLAN_FORECAST_WIDGETS = chart(
+  'Plan',
+  'Created',
+  'Forecast Widgets Added',
+  'Add to Dashboard pressed in Forecast: a Forecast kept on a Dashboard tab, worked out again as the cards move.',
+  { types: ['ForecastWidget'] },
 );
 
 // Ideas visitors suggested on a public roadmap page (the api's own count). Never the idea, the roadmap or the visitor.
@@ -1787,6 +1815,8 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_FOCUSED,
   PLAN_FILL_TAB,
   PLAN_CARD_ACTIVITY,
+  PLAN_CATCH_UP_SEEN,
+  PLAN_CATCH_UP_SUMMARIES,
   PLAN_CARD_REPEATS,
   PLAN_AUTOMATION_RULES,
   PLAN_AUTOMATIONS_TOGGLED,
@@ -1821,6 +1851,7 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_CALENDAR_FEEDS_HANDED_ON,
   PLAN_CALENDAR_FEEDS_TURNED_OFF,
   PLAN_ROADMAPS_PUBLISHED,
+  PLAN_FORECAST_WIDGETS,
   PLAN_ROADMAPS_CHANGED,
   PLAN_ROADMAPS_COPIED,
   PLAN_ROADMAPS_UNPUBLISHED,

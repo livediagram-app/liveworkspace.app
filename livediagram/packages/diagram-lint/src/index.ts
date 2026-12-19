@@ -14,3 +14,12 @@ export { compareGraphLayouts, formatCompareTable, parseCompareDimensions } from 
 export { consoleLintLogger, type LintLogger } from '@liveworkspace/diagram-lint/log';
 export type { LintSource } from './context';
 export * from './constants';
+export { checkTab, isFileNameAlt, problemCount, type DiagramCheck } from './check';
+export {
+  CHECK_FIX_LABELS,
+  CHECK_NAME_MAX,
+  explainFindings,
+  type CheckFinding,
+  type CheckFix,
+  type CheckFixAction,
+} from './explain';

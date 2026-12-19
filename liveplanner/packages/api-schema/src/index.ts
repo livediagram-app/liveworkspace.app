@@ -327,6 +327,7 @@ export * from './focus-here';
 export * from './changesets';
 export * from './items';
 export * from './flow';
+export * from './catch-up';
 // Tier limits (docs/specs/026-plan/automations.md "Tiers").
 export * from './tiers';
 export * from './automations';

@@ -25,11 +25,15 @@ describe('tabSavedIsWellFormed', () => {
   it('takes a tab id, a whole revision and a digest, and nothing else', () => {
     const op = { kind: 'tab-saved', tabId: 't1', rev: 4, digest: DIGEST };
     expect(tabSavedIsWellFormed(op)).toBe(true);
+    // A save too large to relay asks every peer to read the tab again (livedesign delta-saves.md).
+    expect(tabSavedIsWellFormed({ ...op, refetch: true })).toBe(true);
     for (const bad of [
       { ...op, tabId: 1 },
       { ...op, rev: -1 },
       { ...op, rev: 1.5 },
       { ...op, digest: 7 },
+      { ...op, refetch: false },
+      { ...op, refetch: 'yes' },
       { ...op, digest: 'A'.repeat(64) },
     ]) {
       expect(tabSavedIsWellFormed(bad)).toBe(false);

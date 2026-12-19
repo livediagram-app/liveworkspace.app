@@ -164,15 +164,32 @@ export function planTabDeltaSync<E extends { id: string }>(
  *  revision it wrote and the digest of the elements now stored, after the save's element ops. A peer whose save
  *  baseline hashes to `digest` holds it as its base copy at `rev`. Changes no content; every product's room relays
  *  it as a mutation op, for its order. */
-export type TabSavedOp = { kind: 'tab-saved'; tabId: string; rev: number; digest: string };
+// `refetch` (livedesign/docs/specs/006-design/delta-saves.md "A save too large to relay"): the save's ops were too
+// large for the room to relay, so every peer reads the tab again rather than wait for ops that never come.
+export type TabSavedOp = {
+  kind: 'tab-saved';
+  tabId: string;
+  rev: number;
+  digest: string;
+  refetch?: true;
+};
 
-/** Whether a received `tab-saved` op's fields are well formed: a tab id, a whole revision and a digest. */
+/** The digest a `tab-saved` carries when the sender holds no copy to hash: matches no stored tab, so no peer adopts. */
+export const ZERO_DIGEST = '0'.repeat(64);
+
+/** The largest op frame an editor sends: the room's frame cap (api-kit ROOM_FRAME_MAX_CHARS, 256 K) less room for the
+ *  envelope the room wraps a relayed op in. A larger op is dropped by the room unread, so it is never sent. */
+export const ROOM_RELAY_MAX_CHARS = 255 * 1024;
+
+/** Whether a received `tab-saved` op's fields are well formed: a tab id, a whole revision, a digest and `refetch`
+ *  absent or true. */
 export function tabSavedIsWellFormed(op: Record<string, unknown>): boolean {
   return (
     typeof op.tabId === 'string' &&
     isWhole(op.rev) &&
     typeof op.digest === 'string' &&
-    DIGEST.test(op.digest)
+    DIGEST.test(op.digest) &&
+    (op.refetch === undefined || op.refetch === true)
   );
 }
 
