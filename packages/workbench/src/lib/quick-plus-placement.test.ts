@@ -99,12 +99,14 @@ describe('placeQuickPluses', () => {
     expect(below.reach).toBeLessThan(QUICK_PLUS_REACH);
   });
 
-  it('sits on the edge, then just inside it, when the neighbour is closer still', () => {
+  it('sits on the edge, then just inside it, slid off its grip, when the neighbour is closer still', () => {
     const manager = box('m', 0, 0, 160, 60);
     const onEdge = place(manager, [manager, box('r', -20, 80, 200, 60)], 1).find(
       (s) => s.placement === 'below',
     )!;
     expect(onEdge.reach).toBe(0);
+    // Slid off the middle, where the edge's resize grip sits.
+    expect(onEdge.x).not.toBe(80);
     const inside = place(manager, [manager, box('r', -20, 64, 200, 60)], 1).find(
       (s) => s.placement === 'below',
     )!;
@@ -119,6 +121,15 @@ describe('placeQuickPluses', () => {
     expect(below.reach).toBe(QUICK_PLUS_REACH);
     expect(below.x).not.toBe(80);
     expect(overlaps(plusRect(below, 1), rectOf(post))).toBe(false);
+  });
+
+  it('tucks onto the middle of an edge too short to slide along', () => {
+    const zoom = 0.6;
+    const manager = box('m', 0, 0, 160, 60);
+    const below = place(manager, [manager, box('r', 10, 100, 140, 60)], zoom).find(
+      (s) => s.placement === 'below',
+    )!;
+    expect(below).toMatchObject({ x: 80, y: 60, reach: 0 });
   });
 
   it('keeps a side whose every spot is covered at its usual one', () => {

@@ -9,8 +9,9 @@ import type { QuickConnectDirection } from './quick-connect';
 // Where each quick-connect "+" sits around the selected element (docs/specs/008-canvas/canvas-and-palette.md
 // "Quick add + connect"). A plus floats a fixed distance beyond the middle of its edge; on a tight layout (an org
 // chart's reports close under their manager, a mind map's children on a phone) that spot lands on the neighbour
-// below, over its label. So each plus takes the first spot that keeps clear of every neighbour: its usual one, then
-// closer in, then slid along its edge, and at last on the element's own edge or just inside it. It never moves
+// below, over its label. So each plus takes the first spot that keeps clear of every neighbour: its usual one or
+// slid along its edge, then the same just clear of the edge, and at last slid along the element's own edge or just
+// inside it (off the edge's middle, which holds the edge's resize grip, unless the edge is too short to slide). It never moves
 // further out, so it can't be pushed off the screen at the canvas edge. Worked out when the selection, the board or
 // the zoom changes, never per pointer move.
 
@@ -19,9 +20,12 @@ export const QUICK_PLUS_REACH = FLOATING_CONTROL_GAP + FLOATING_CONTROL_SIZE / 2
 // Screen px kept clear between a plus and a neighbour.
 const CLEARANCE = 4;
 const HALF = FLOATING_CONTROL_SIZE / 2;
-// The reaches tried, in screen px from the edge, nearest the usual first: the usual spot, just clear of the edge,
-// astride it, then just inside the element (which is selected, so a plus over it covers nothing of anyone else's).
-const REACHES = [QUICK_PLUS_REACH, HALF + 2, 0, -(HALF + 2)] as const;
+// The reaches tried, in screen px from the edge, nearest the usual first: the usual spot, then just clear of the
+// edge's resize grip (which stands 4px proud of the edge), each slid along the edge where it must.
+const OUTSIDE = [QUICK_PLUS_REACH, HALF + 4] as const;
+// Then astride the edge, then just inside the element (which is selected, so a plus over it covers nothing of anyone
+// else's), slid off the edge's middle first, where the edge's resize grip sits.
+const TUCKED = [0, -(HALF + 2)] as const;
 // One slide step along the edge, in screen px: a plus width and its clearance.
 const SLIDE_STEP = FLOATING_CONTROL_SIZE + CLEARANCE;
 
@@ -95,9 +99,9 @@ export function quickPlusObstacles(
 }
 
 // The slide offsets (screen px) along an edge `edge` screen px long: none first, then a step each way, further each
-// time, while the plus still sits within the edge.
+// time, while the plus stays half a plus clear of the corner (and its resize grip).
 function slides(edge: number): number[] {
-  const room = edge / 2 - HALF;
+  const room = edge / 2 - FLOATING_CONTROL_SIZE;
   const out = [0];
   for (let d = SLIDE_STEP; d <= room; d += SLIDE_STEP) out.push(d, -d);
   return out;
@@ -119,18 +123,22 @@ export function placeQuickPluses<P extends QuickConnectDirection>(
     const across = { x: out.y === 0 ? 0 : 1, y: out.x === 0 ? 0 : 1 };
     const edge = (across.x ? bounds.width : bounds.height) * zoom;
     const steps = slides(edge);
+    const slid = steps.slice(1);
+    const tries: [reach: number, slide: number][] = [
+      ...OUTSIDE.flatMap((reach) => steps.map((slide): [number, number] => [reach, slide])),
+      ...TUCKED.flatMap((reach) => slid.map((slide): [number, number] => [reach, slide])),
+      ...TUCKED.map((reach): [number, number] => [reach, 0]),
+    ];
     let spot: QuickPlusSpot<P> = { ...side, reach: QUICK_PLUS_REACH };
-    search: for (const reach of REACHES) {
-      for (const slide of steps) {
-        const ax = side.x + (across.x * slide) / zoom;
-        const ay = side.y + (across.y * slide) / zoom;
-        const cx = ax + (out.x * reach) / zoom;
-        const cy = ay + (out.y * reach) / zoom;
-        const box = { x: cx - r, y: cy - r, width: r * 2, height: r * 2 };
-        if (taken.some((o) => overlaps(box, o))) continue;
-        spot = { ...side, x: ax, y: ay, reach };
-        break search;
-      }
+    for (const [reach, slide] of tries) {
+      const ax = side.x + (across.x * slide) / zoom;
+      const ay = side.y + (across.y * slide) / zoom;
+      const cx = ax + (out.x * reach) / zoom;
+      const cy = ay + (out.y * reach) / zoom;
+      const box = { x: cx - r, y: cy - r, width: r * 2, height: r * 2 };
+      if (taken.some((o) => overlaps(box, o))) continue;
+      spot = { ...side, x: ax, y: ay, reach };
+      break;
     }
     const cx = spot.x + (out.x * spot.reach) / zoom;
     const cy = spot.y + (out.y * spot.reach) / zoom;
