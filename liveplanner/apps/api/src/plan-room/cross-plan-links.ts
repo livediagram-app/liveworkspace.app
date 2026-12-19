@@ -84,7 +84,7 @@ export class CrossPlanLinks {
       this.pending.set(id, null);
       any = true;
     }
-    if (any) this.timer ??= setTimeout(() => void this.flush(), this.settleMs);
+    if (any && this.timer === null) this.timer = setTimeout(() => void this.flush(), this.settleMs);
   }
 
   // Diff the gathered cards against what was recorded, record them, and tell each linked plan once.

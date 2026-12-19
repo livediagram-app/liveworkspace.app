@@ -59,7 +59,7 @@
     "@liveworkspace/ui": "workspace:*",
     "@liveworkspace/vector-export": "workspace:*",
     "@liveworkspace/workbench": "workspace:*",
-    "next": "^16.5.1",
+    "next": "^16.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "0.187.0"
@@ -82,7 +82,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",
-    "oxlint": "^1.97.0",
+    "oxlint": "^1.98.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

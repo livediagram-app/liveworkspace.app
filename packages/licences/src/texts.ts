@@ -51,11 +51,11 @@ export const TEXT_SOURCES: readonly TextSource[] = [
   },
   {
     // brotli.js ships no licence file: its readme's MIT, then its decoder's Google header and Apache 2.0.
-    // 2.1.0 has no tag; this commit's readme.md and dec/ match the npm package byte for byte.
-    file: 'brotli-2.1.0-LICENSE.txt',
+    // 2.2.0 has no tag; its version commit's readme.md and dec/decode.js match the npm package byte for byte.
+    file: 'brotli-2.2.0-LICENSE.txt',
     sources: [
-      'https://raw.githubusercontent.com/foliojs/brotli.js/4011e59a5c35bb602f3e97f114727aa662f795f7/readme.md',
-      'https://raw.githubusercontent.com/foliojs/brotli.js/4011e59a5c35bb602f3e97f114727aa662f795f7/dec/decode.js',
+      'https://raw.githubusercontent.com/foliojs/brotli.js/b382e31f2aec134a22003303c1e8aaa8bfe9ea43/readme.md',
+      'https://raw.githubusercontent.com/foliojs/brotli.js/b382e31f2aec134a22003303c1e8aaa8bfe9ea43/dec/decode.js',
       'https://www.apache.org/licenses/LICENSE-2.0.txt',
     ],
     sha256: '1188bf6a4e3fd54b83815a569eac3ccd23e67db31558933671d4c49c316ab32b',

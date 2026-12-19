@@ -1201,7 +1201,7 @@
     "test:coverage": "vitest run --coverage && vitest-budgets"
   },
   "peerDependencies": {
-    "next": "^16.5.1",
+    "next": "^16.5.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
@@ -1233,7 +1233,7 @@
     "onnxruntime-web": "1.31.1",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.44.2"
+    "prosemirror-view": "^1.44.4"
   },
   "devDependencies": {
     "@liveworkspace/oxlint-config": "workspace:*",
@@ -1245,8 +1245,8 @@
     "@types/react-dom": "^19.3.0",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",
-    "next": "^16.5.1",
-    "oxlint": "^1.97.0",
+    "next": "^16.5.2",
+    "oxlint": "^1.98.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",

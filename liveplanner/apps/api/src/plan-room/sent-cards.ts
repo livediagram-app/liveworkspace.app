@@ -85,7 +85,7 @@ export class SentCards {
         any = true;
       }
     }
-    if (any) this.timer ??= setTimeout(() => void this.flush(), this.settleMs);
+    if (any && this.timer === null) this.timer = setTimeout(() => void this.flush(), this.settleMs);
   }
 
   // Tell the index about the gathered cards, once; a removed one is forgotten here too.
