@@ -87,6 +87,18 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
     tagline: 'Keep what the team knows.',
     action: 'Start a Knowledgebase',
   },
+  'livesite.app': {
+    summary:
+      'A real-time website builder that publishes from what your team already makes: pages from your wireframes, a blog from your articles, help from your knowledgebase and forms from your plans, live at your own address.',
+    highlights: [
+      'Pages built together, at every breakpoint',
+      'Content from your other apps',
+      'Published fast at your own address',
+    ],
+    deep: '#155e75',
+    tagline: 'Put it on the web.',
+    action: 'Start a Site',
+  },
 };
 
 export type ListedApp = Site & AppCopy;

@@ -54,10 +54,14 @@ export type CommunitySiteLinks = {
 };
 
 const shareQuery = (shareCode: string) => `s=${encodeURIComponent(shareCode)}`;
-// livedesign's documents are designs and liveplanner's are projects; every other app's are documents (the editor's own
-// address, as `communityViewerPath` names the viewer's).
+// livedesign's and livesite's documents are designs (livesite keeps the route it forked) and liveplanner's are
+// projects; every other app's are documents (the editor's own address, as `communityViewerPath` names the viewer's).
 const kindOf = (app: CommunityApp) =>
-  app === 'livedesign.app' ? 'design' : app === 'liveplanner.app' ? 'project' : 'document';
+  app === 'livedesign.app' || app === 'livesite.app'
+    ? 'design'
+    : app === 'liveplanner.app'
+      ? 'project'
+      : 'document';
 
 /** The links for a page on `pageApp`'s address (null: liveworkspace.app's), with `originOf` naming another app's
  *  origin (@/lib/explorer/page-app appOrigin). */

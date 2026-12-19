@@ -29,7 +29,7 @@ function namesEvery(text: string | null | undefined, form: (name: string) => str
 }
 
 describe('lists of the apps', () => {
-  it('covers six apps today', () => {
+  it('covers seven apps today', () => {
     expect(NAMES).toEqual([
       'livediagram',
       'liveplanner',
@@ -37,6 +37,7 @@ describe('lists of the apps', () => {
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ]);
   });
 

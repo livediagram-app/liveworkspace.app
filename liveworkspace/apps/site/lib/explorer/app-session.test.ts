@@ -39,7 +39,7 @@ const refresh = Object.fromEntries(
 );
 
 describe('every product has its own auth cookies', () => {
-  it('covers all six products', () => {
+  it('covers all seven products', () => {
     expect(Object.keys(hints).sort()).toEqual(
       [
         'livedesign',
@@ -48,6 +48,7 @@ describe('every product has its own auth cookies', () => {
         'livehuddle',
         'liveknowledge',
         'liveplanner',
+        'livesite',
       ].sort(),
     );
   });

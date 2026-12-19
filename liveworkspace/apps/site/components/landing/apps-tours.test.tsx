@@ -6,25 +6,39 @@ import { PLATFORM_SITE } from '@liveworkspace/sites';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { listedApps } from '@/lib/apps';
-import { Apps } from './Apps';
+import { Apps, SCENES } from './Apps';
 import type { AppTourSite } from './AppTour';
 
 // liveworkspace/docs/specs/010-site/site.md "The front door" item 2 and docs/specs/006-media/tours.md "On
 // liveworkspace.app's apps": each app's section shows its tour, playable with sound, and says in the page what it shows.
 const html = renderToStaticMarkup(<Apps />);
-const SITES = listedApps().map((a) => a.name as AppTourSite);
+const LISTED = listedApps().map((a) => a.name);
+// The apps with a tour; one whose tour is not cut yet shows a scene in its place (SCENES).
+const SITES = LISTED.filter((name): name is AppTourSite => name in TOURS);
+const WAITING = LISTED.filter((name) => !(name in TOURS));
 
 /** The part of the page that is one app's section. */
-function section(site: AppTourSite): string {
+function section(site: string): string {
   const start = html.indexOf(`id="${site}"`);
-  const next = SITES[SITES.indexOf(site) + 1];
+  const next = LISTED[LISTED.indexOf(site) + 1];
   return html.slice(start, next ? html.indexOf(`id="${next}"`) : undefined);
 }
 
 describe('the apps’ tours on the front door', () => {
-  it('has a tour for every listed app', () => {
+  it('has a tour for every listed app, or a scene in its place until it is cut', () => {
+    expect(LISTED).toHaveLength(7);
     expect(SITES).toHaveLength(6);
-    for (const site of SITES) expect(TOURS[site], site).toBeDefined();
+    expect(WAITING).toEqual(['livesite']);
+    for (const site of WAITING) expect(SCENES[site], site).toBeDefined();
+  });
+
+  it.each(WAITING)('%s: its scene, one named picture, where the tour would be', (site) => {
+    const part = section(site);
+    expect(part).toMatch(
+      /<figure class="[^"]*lg:row-start-1[^"]*"><div role="img" aria-label="[^"]+"/,
+    );
+    expect(part).not.toContain('<video');
+    expect(part).not.toContain('aria-haspopup="dialog"');
   });
 
   it.each(SITES)(

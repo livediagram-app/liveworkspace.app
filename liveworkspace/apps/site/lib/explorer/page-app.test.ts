@@ -57,7 +57,8 @@ describe('where the page is', () => {
     // liveworkspace's own block, and ports in no block, are liveworkspace.app's page.
     expect(appOfPageHost('localhost:3000')).toBeNull();
     expect(appOfPageHost('localhost:3602')).toBe('liveknowledge');
-    expect(appOfPageHost('localhost:3750')).toBeNull();
+    expect(appOfPageHost('localhost:3702')).toBe('livesite');
+    expect(appOfPageHost('localhost:3850')).toBeNull();
     expect(appOfPageHost('example.com:3102')).toBeNull();
     // Return addresses are vetted by appOfHost, which knows each router's port alone.
     expect(appOfHost('localhost:3102')).toBeNull();
@@ -69,7 +70,7 @@ describe('where the page is', () => {
     meta.content = 'livehuddle';
     document.head.appendChild(meta);
     try {
-      expect(appOfPageHost('localhost:3720')).toBe('livehuddle');
+      expect(appOfPageHost('localhost:3820')).toBe('livehuddle');
       expect(appOfPageHost('127.0.0.1:3102')).toBe('livehuddle');
       // A live host decides alone.
       expect(appOfPageHost('livediagram.app')).toBe('livediagram');
@@ -101,6 +102,7 @@ describe('where the page is', () => {
         'livedesign',
         'livehuddle',
         'liveknowledge',
+        'livesite',
       ]),
     );
   });

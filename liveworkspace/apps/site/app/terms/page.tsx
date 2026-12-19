@@ -14,12 +14,12 @@ import { proOn } from '@liveworkspace/subscription-ui/flag';
 export const metadata: Metadata = {
   title: 'Terms of Use · liveworkspace',
   description:
-    'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge): what you agree to, and what the free service promises.',
+    'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesite): what you agree to, and what the free service promises.',
   alternates: { canonical: '/terms' },
   openGraph: {
     title: 'Terms of Use · liveworkspace',
     description:
-      'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge): what you agree to, and what the free service promises.',
+      'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesite): what you agree to, and what the free service promises.',
     url: '/terms',
     siteName: 'liveworkspace',
     type: 'website',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: 'Terms of Use · liveworkspace',
     description:
-      'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge): what you agree to, and what the free service promises.',
+      'The terms for liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesite): what you agree to, and what the free service promises.',
   },
 };
 
@@ -252,6 +252,22 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
+    id: 'published-sites',
+    title: 'Published sites',
+    body: (
+      <>
+        <p>
+          In livesite, a site you publish is public web content: anyone can visit it at its address,
+          and search engines can index it. You are responsible for what it says and shows, as for
+          anything else you make, and the acceptable use rules below apply to it. If you find a
+          published site that breaks them, report it through our{' '}
+          <a href={CONTACT_URL}>contact form</a>. We may take down a site that breaks them, and
+          suspend its owner&rsquo;s access to publishing.
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'acceptable-use',
     title: 'Acceptable use',
     body: (
@@ -368,9 +384,10 @@ const SECTIONS: LegalSection[] = [
     title: 'The software',
     body: (
       <p>
-        The apps&rsquo; source code (livediagram, liveplanner, livedocuments, livedesign, livehuddle
-        and liveknowledge) is public and MIT-licensed, and that licence governs the code itself.
-        These terms cover your use of the hosted apps on their .app addresses and liveworkspace.app.
+        The apps&rsquo; source code (livediagram, liveplanner, livedocuments, livedesign,
+        livehuddle, liveknowledge and livesite) is public and MIT-licensed, and that licence governs
+        the code itself. These terms cover your use of the hosted apps on their .app addresses and
+        liveworkspace.app.
       </p>
     ),
   },
@@ -389,12 +406,13 @@ export default function Terms() {
           These terms cover your use of <strong>liveworkspace.app</strong>, including your
           liveworkspace account, and the hosted apps <strong>livediagram.app</strong>,{' '}
           <strong>liveplanner.app</strong>, <strong>livedocuments.app</strong>,{' '}
-          <strong>livedesign.app</strong>, <strong>livehuddle.app</strong> and{' '}
-          <strong>liveknowledge.app</strong> (together, the &ldquo;Service&rdquo;), operated by the
-          liveworkspace team (&ldquo;we&rdquo;, &ldquo;us&rdquo;). By using the Service you agree to
-          them. If you do not agree, please do not use it. They are the same for every app, and work
-          alongside our <a href="/privacy">Privacy Policy</a>, which explains what the Service does
-          with your data.
+          <strong>livedesign.app</strong>, <strong>livehuddle.app</strong>,{' '}
+          <strong>liveknowledge.app</strong> and <strong>livesite.app</strong> (together, the
+          &ldquo;Service&rdquo;), operated by the liveworkspace team (&ldquo;we&rdquo;,
+          &ldquo;us&rdquo;). By using the Service you agree to them. If you do not agree, please do
+          not use it. They are the same for every app, and work alongside our{' '}
+          <a href="/privacy">Privacy Policy</a>, which explains what the Service does with your
+          data.
         </p>
       }
     />

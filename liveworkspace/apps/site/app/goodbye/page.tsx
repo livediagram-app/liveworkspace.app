@@ -16,8 +16,12 @@ export const metadata: Metadata = {
   openGraph: null,
 };
 
-// The six apps, in a gentle arc: everything that went, and everything still here to come back to.
-const ARC = [10, 3, 0, 0, 3, 10];
+// Every listed app, in a gentle arc: everything that went, and everything still here to come back to. The ends sit
+// 10px down and the middle on the line, whatever the count.
+const arcOffset = (i: number, count: number) => {
+  const half = (count - 1) / 2;
+  return half > 0 ? Math.round(10 * ((i - half) / half) ** 2) : 0;
+};
 
 const SECTION_TITLE = 'text-sm font-semibold text-slate-900 dark:text-slate-100';
 const SECTION_TEXT = 'mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400';
@@ -32,7 +36,7 @@ export default function GoodbyePage() {
             <span
               key={app.id}
               className="flex size-9 items-center justify-center rounded-xl bg-slate-50 ring-1 ring-slate-200 dark:bg-slate-900/60 dark:ring-slate-700"
-              style={{ marginTop: `${ARC[i % ARC.length]}px` }}
+              style={{ marginTop: `${arcOffset(i, apps.length)}px` }}
             >
               <AppMark app={app} className="size-5" />
             </span>

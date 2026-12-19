@@ -6,47 +6,55 @@ import { AppMark } from './AppLogo';
 import { Cursor } from './Cursor';
 
 // The hero's orbit (liveworkspace/docs/specs/010-site/site.md "The front door"): the platform's prism at the centre
-// and the apps' prisms on one ring round it at the points of a hexagon, each joined to it by a dashed line in the
-// app's accent with a current running along it, read clockwise from the top in the order work moves through them.
+// and the apps' prisms on one ring round it at the points of a regular polygon (a heptagon for seven apps), each joined
+// to it by a dashed line in the app's accent with a current running along it, read clockwise from the top in the order
+// work moves through them.
 // Laid out on a 600 × 600 grid that the lines and the tiles share, so it scales as one, from a phone to a desktop.
 // Each app is a link to its site; the lines, the glows and the two cursors are decoration.
 
 type Point = { x: number; y: number };
 
 const HUB: Point = { x: 300, y: 300 };
+// The ring the apps sit on.
+const RING = 240;
 
-// Where each app sits on the ring (radius 240, clockwise from the top in the shared order), what it makes (shown on
-// hover or focus), and the soft wash of its colour behind its tile.
-const PLACES: Partial<Record<SiteId, { at: Point; makes: string; glow: string }>> = {
+/** The `i`th of `n` points spaced evenly round the ring, clockwise from the top, to a tenth of a grid unit. */
+export function ringPoint(i: number, n: number): Point {
+  const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
+  const tenth = (v: number) => Math.round(v * 10) / 10;
+  return { x: tenth(HUB.x + RING * Math.cos(angle)), y: tenth(HUB.y + RING * Math.sin(angle)) };
+}
+
+// What each app makes (shown on hover or focus), and the soft wash of its colour behind its tile. Where it sits is
+// its place in the shared order (ringPoint), so a new app takes its point and the rest move round to make room.
+const PLACES: Partial<Record<SiteId, { makes: string; glow: string }>> = {
   'livediagram.app': {
-    at: { x: 300, y: 60 },
     makes: 'Diagrams · whiteboards · mind maps',
     glow: 'from-sky-400/20 dark:from-sky-500/16',
   },
   'liveplanner.app': {
-    at: { x: 508, y: 180 },
     makes: 'Boards · sheets · forms',
     glow: 'from-violet-400/20 dark:from-violet-500/16',
   },
   'livedocuments.app': {
-    at: { x: 508, y: 420 },
     makes: 'Articles · slides · infographics',
     glow: 'from-amber-400/20 dark:from-amber-500/12',
   },
   'livedesign.app': {
-    at: { x: 300, y: 540 },
     makes: 'Logos · wireframes · photos · 3D',
     glow: 'from-rose-400/20 dark:from-rose-500/12',
   },
   'livehuddle.app': {
-    at: { x: 92, y: 420 },
     makes: 'Spaces · rooms · calls',
     glow: 'from-emerald-400/20 dark:from-emerald-500/16',
   },
   'liveknowledge.app': {
-    at: { x: 92, y: 180 },
     makes: 'Knowledgebases · pages · answers',
     glow: 'from-lime-400/20 dark:from-lime-500/16',
+  },
+  'livesite.app': {
+    makes: 'Sites · pages · publishing',
+    glow: 'from-cyan-400/20 dark:from-cyan-500/16',
   },
 };
 
@@ -70,10 +78,14 @@ const TIP =
 const GLOW = 'pointer-events-none absolute size-[46%] bg-radial-[closest-side] to-transparent';
 
 export function HubArt() {
-  const apps = listedApps().flatMap((app) => {
+  const placed = listedApps().flatMap((app) => {
     const place = PLACES[app.id];
     return place ? [{ app, place }] : [];
   });
+  const apps = placed.map(({ app, place }, i) => ({
+    app,
+    place: { ...place, at: ringPoint(i, placed.length) },
+  }));
   return (
     <nav
       aria-label="The apps"
@@ -96,9 +108,9 @@ export function HubArt() {
         fill="none"
       >
         <circle
-          cx="300"
-          cy="300"
-          r="240"
+          cx={HUB.x}
+          cy={HUB.y}
+          r={RING}
           strokeWidth="1.5"
           className="stroke-slate-200 dark:stroke-slate-800"
         />

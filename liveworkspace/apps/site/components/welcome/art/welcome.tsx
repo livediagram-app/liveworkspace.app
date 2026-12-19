@@ -15,14 +15,21 @@ import {
 } from '../stage-parts';
 import { type ArtState, W, H, CX, CY, PW, PH, PCX, SLATE, Frame, AppLabel } from './frame';
 
-const WELCOME_SPOTS: readonly [number, number][] = [
-  [90, 300],
-  [255, 345],
-  [405, 368],
-  [595, 368],
-  [745, 345],
-  [910, 300],
-];
+/** `n` spots spread evenly from `left` to `right` on an arc that sags from `ends` at either side to `middle` between. */
+function arc(
+  n: number,
+  left: number,
+  right: number,
+  ends: number,
+  middle: number,
+): [number, number][] {
+  return Array.from({ length: n }, (_, k) => {
+    const t = n === 1 ? 0.5 : k / (n - 1);
+    return [left + (right - left) * t, ends + (middle - ends) * (1 - (2 * t - 1) ** 2)];
+  });
+}
+
+const WELCOME_SPOTS = arc(WELCOME_APPS.length, 90, 910, 300, 368);
 
 export function WelcomeArt() {
   const beams: BeamSpec[] = WELCOME_APPS.map((app, i) => ({
@@ -59,15 +66,8 @@ export function WelcomeArt() {
 }
 
 export function WelcomePhone() {
-  // An arc of the six under the prism, no words: the heading names them.
-  const spots: [number, number][] = [
-    [40, 176],
-    [98, 204],
-    [146, 218],
-    [204, 218],
-    [252, 204],
-    [310, 176],
-  ];
+  // An arc of the apps under the prism, no words: the heading names them.
+  const spots = arc(WELCOME_APPS.length, 40, 310, 176, 218);
   const beams: BeamSpec[] = WELCOME_APPS.map((app, i) => ({
     x0: PCX,
     y0: 104,
@@ -102,7 +102,7 @@ export function FinishArt({ me, phone }: { me: ArtState; phone: boolean }) {
   const ry = phone ? 92 : 150;
   const size = phone ? 40 : 60;
   const spots = WELCOME_APPS.map((_, k) => {
-    const angle = ((-90 + k * 60) * Math.PI) / 180;
+    const angle = ((-90 + (k * 360) / WELCOME_APPS.length) * Math.PI) / 180;
     return [cx + rx * Math.cos(angle), cy + 20 + ry * Math.sin(angle)] as const;
   });
   const beams: BeamSpec[] = WELCOME_APPS.map((app, i) => ({

@@ -9049,7 +9049,7 @@ importers:
         specifier: workspace:*
         version: link:../../../liveplanner/packages/ui
       '@livesite/api-schema':
-        specifier: workspace:^
+        specifier: workspace:*
         version: link:../../../livesite/packages/api-schema
       '@liveworkspace/account-menu':
         specifier: workspace:*
@@ -9200,10 +9200,10 @@ importers:
         specifier: workspace:*
         version: link:../../../liveplanner/packages/templates
       '@livesite/agent-verbs':
-        specifier: workspace:^
+        specifier: workspace:*
         version: link:../../../livesite/packages/agent-verbs
       '@livesite/templates':
-        specifier: workspace:^
+        specifier: workspace:*
         version: link:../../../livesite/packages/templates
       '@liveworkspace/next-config':
         specifier: workspace:*

@@ -54,6 +54,10 @@ const LiveknowledgeBody = dynamic(() => import('./liveknowledge/Body').then((m) 
   ssr: false,
   loading: appSkeleton,
 });
+const LivesiteBody = dynamic(() => import('./livesite/Body').then((m) => m.Body), {
+  ssr: false,
+  loading: appSkeleton,
+});
 
 type Loaded = TelemetrySummary | TelemetryDisabled;
 
@@ -171,6 +175,8 @@ export default function TelemetryDashboard() {
             <LivehuddleBody summary={loaded} active={period} onSelect={setPeriod} />
           ) : app === 'liveknowledge.app' ? (
             <LiveknowledgeBody summary={loaded} active={period} onSelect={setPeriod} />
+          ) : app === 'livesite.app' ? (
+            <LivesiteBody summary={loaded} active={period} onSelect={setPeriod} />
           ) : (
             <AllApps summary={loaded} onPickApp={pick} active={period} onSelect={setPeriod} />
           )}

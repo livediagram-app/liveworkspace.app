@@ -190,6 +190,7 @@ const EXPLORER_ITEMS: Partial<Record<SiteId, { name: string; kind: string }>> = 
   'livedesign.app': { name: 'Launch logo', kind: 'Design' },
   'livehuddle.app': { name: 'Launch party', kind: 'Space' },
   'liveknowledge.app': { name: 'Launch handbook', kind: 'Knowledgebase' },
+  'livesite.app': { name: 'Launch site', kind: 'Site' },
 };
 
 function ExplorerArt() {
