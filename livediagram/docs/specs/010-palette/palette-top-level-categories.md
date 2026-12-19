@@ -113,7 +113,8 @@ Two categories are galleries with sides rather than lists of tiles (Work Tracker
 Brands, Stickers) and **Shapes**, whose groups are the common diagramming notations (below). Shapes lists its groups
 down a left rail, each with its glyph, name and count, on the rail shell the Icons and Diagrams galleries share (Work
 Tracker 1956: never a segmented control or a row of badges across the top), with a footer naming the shape under the
-pointer; Icons picks its side from a Browse dropdown beside its search. Each opens on the side last used on this
+pointer; Icons picks its side from a side picker across its top, above its search (the start panel's mode switch
+control; Work Tracker 1980). Each opens on the side last used on this
 device, and searches every side at once, its results in labelled groups in the rail's order
 ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category" and "Icons category"). A Shapes tile
 keeps its id in every group it shows in, so a layout, Popular or a preset that names it still finds it.

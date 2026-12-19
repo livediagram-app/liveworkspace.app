@@ -18,7 +18,8 @@ import {
 import { ICON_DROP_MODE_KEY, readIconDropMode, setIconDropMode } from './icon-drop-mode';
 
 // docs/specs/008-canvas/canvas-and-palette.md "Icons category": every mark in one category (Work Tracker 1910), a
-// switch beside its search picking which of the four catalogues it browses, and one search over all four in four
+// side picker across its top (the start panel's mode switch, Work Tracker 1980) picking which of the four catalogues it
+// browses, and one search over all four in four
 // labelled groups, in the switch's order.
 
 const icon = (id: string): IconDef => ({ id, label: id, keywords: '', prims: [] });
@@ -178,25 +179,31 @@ afterEach(() => {
   brands.asked = [];
 });
 
-// The Browse dropdown left of the search (Thomas, 2026-12-18), and picking a side from it.
-const browseButton = () => screen.getByRole('button', { name: /^Browse/ });
+// The side picker across the top (Work Tracker 1980), and picking a side from its menu.
+const browseButton = () => screen.getByRole('button', { name: /^Browse: / });
+const row = (side: string) => screen.getByRole('menuitemradio', { name: new RegExp(`^${side}`) });
 const pick = (side: string) => {
   fireEvent.click(browseButton());
-  fireEvent.click(screen.getByRole('option', { name: new RegExp(side) }));
+  fireEvent.click(row(side));
 };
 
 describe('the Icons category', () => {
-  it('opens on Icons, with a Browse dropdown offering Icons, Tech, Brands and Stickers, remembering the side', () => {
+  it('opens on Icons, with a side picker offering Icons, Tech, Brands and Stickers, remembering the side', () => {
     const { root } = show();
-    expect(browseButton().textContent).toContain('Icons');
+    expect(browseButton().textContent).toBe('Icons');
+    expect(browseButton().getAttribute('aria-label')).toBe('Browse: Icons');
     fireEvent.click(browseButton());
-    expect(screen.getAllByRole('option').map((o) => o.textContent?.trim())).toEqual([
-      'Icons',
-      'Tech',
-      'Brands',
-      'Stickers',
-    ]);
-    fireEvent.click(screen.getByRole('option', { name: /Icons/ }));
+    expect(screen.getByRole('menu', { name: 'Icons side' })).toBeTruthy();
+    expect(
+      screen.getAllByRole('menuitemradio').map((o) => o.getAttribute('data-switch-row')),
+    ).toEqual(['icons', 'tech', 'brands', 'stickers']);
+    // Each row says what its side holds, read as its description.
+    const tech = row('Tech');
+    expect(document.getElementById(tech.getAttribute('aria-describedby')!)?.textContent).toBe(
+      'Cloud and infrastructure marks',
+    );
+    expect(row('Icons').getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(row('Icons'));
     expect(root().dataset.root).toBe('Icons');
     expect(root().dataset.things).toBe('icons');
     expect(screen.getByText('gear')).toBeTruthy();
@@ -207,6 +214,33 @@ describe('the Icons category', () => {
     expect(root().dataset.telemetry).toBe('StickerGroup');
     expect(screen.getByText('thumbs')).toBeTruthy();
     expect(window.localStorage.getItem(ICONS_SIDE_KEY)).toBe('stickers');
+    expect(browseButton().getAttribute('aria-label')).toBe('Browse: Stickers');
+  });
+
+  it('turns the side from the keyboard: Down Arrow opens it, the arrows move, Enter picks (Work Tracker 1980)', async () => {
+    const { root } = show();
+    fireEvent.keyDown(browseButton(), { key: 'ArrowDown' });
+    const menu = await screen.findByRole('menu', { name: 'Icons side' });
+    expect(document.activeElement).toBe(row('Icons'));
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(row('Brands'));
+    fireEvent.keyDown(menu, { key: 'Enter' });
+    expect(root().dataset.root).toBe('Brands');
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(browseButton());
+  });
+
+  it('spans its row above the search, its menu portalled at its width (Work Tracker 1980)', () => {
+    show();
+    const chip = browseButton();
+    expect(chip.closest('[data-icons-side-switch]')?.className).toContain('w-full');
+    expect(chip.className).toContain('w-full');
+    expect(chip.className).toContain('rounded-xl');
+    fireEvent.click(chip);
+    const menu = document.querySelector<HTMLElement>('[data-switch-menu]')!;
+    expect(menu.className).toContain('fixed');
+    expect(chip.closest('[data-icons-side-switch]')?.contains(menu)).toBe(false);
   });
 
   it('browses the Tech and Brands marks on their own sides, under their own names', () => {

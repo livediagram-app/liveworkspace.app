@@ -3,7 +3,7 @@
 // paletteRank over each icon's label and keywords, ties in catalogue order, line art first. Imports the catalogue
 // data, so it is its own subpath, as `resolve` is.
 
-import { BRAND_GROUPS, TECH_SUPERSEDED_BY_BRAND } from './brand-icon-ids';
+import { BRAND_GROUPS, TECH_SUPERSEDED_BY_BRAND, brandGroupWords } from './brand-icon-ids';
 import { BRAND_ICON_CATALOG } from './brand-icon-catalog';
 import type { BrandGroup } from './types';
 import { ICON_CATALOG_1 } from './icon-catalog-1';
@@ -18,8 +18,9 @@ export const ICON_QUERY_MAX = 60;
 type IconSet = 'line' | 'technology' | 'brand';
 type IconHit = { id: string; label: string; set: IconSet };
 
-const GROUP_LABEL = Object.fromEntries(
-  BRAND_GROUPS.map((g) => [g.id, g.label.toLowerCase()]),
+// A group's name and the words it was once named by ("knowledge", "meetings"), built once.
+const GROUP_WORDS = Object.fromEntries(
+  BRAND_GROUPS.map((g) => [g.id, brandGroupWords(g.id)]),
 ) as Record<BrandGroup, string>;
 
 // An icon is found by its id's words and, for a Technology icon, its provider too ("aws lambda" finds aws-lambda,
@@ -40,11 +41,11 @@ const CATALOGUE: readonly (IconHit & { keywords: string })[] = [
     keywords: `${i.keywords} ${i.provider ?? ''} ${idWords(i.id)}`,
     set: 'technology' as const,
   })),
-  // A Brands mark is found by its name, its aliases ("JIRA", "G Suite"), what it is for and its group's name.
+  // A Brands mark is found by its name, its aliases ("JIRA", "G Suite"), what it is for and its group's words.
   ...BRAND_ICON_CATALOG.map((i) => ({
     id: i.id,
     label: i.label,
-    keywords: `${i.aliases} ${i.keywords} ${GROUP_LABEL[i.group]} ${idWords(i.id)} brand`,
+    keywords: `${i.aliases} ${i.keywords} ${GROUP_WORDS[i.group]} ${idWords(i.id)} brand`,
     set: 'brand' as const,
   })),
 ];

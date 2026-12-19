@@ -25,15 +25,16 @@ export const tile = (label: string): CursorTarget => ({
   selector: `[data-tour-id="palette-category-menu"] [aria-label="${label}"]`,
 });
 
-/** The Icons category's Browse dropdown (IconsCategoryTab.tsx, a PaletteDropdown named Browse, left of its search),
- *  whose list picks Icons, Tech, Brands or Stickers. */
+/** The Icons category's side picker (IconsCategoryTab.tsx, the shared switch chip across the top of the category, above
+ *  its search), whose menu picks Icons, Tech, Brands or Stickers. */
 export const ICONS_SIDE_SELECTOR =
-  '[data-tour-id="palette-category-menu"] button[aria-haspopup="listbox"][aria-label="Browse"]';
+  '[data-tour-id="palette-category-menu"] [data-icons-side-switch] button[aria-haspopup="menu"]';
 
-/** That dropdown's list, drawn in a portal while it is open (PaletteDropdown.tsx). */
-export const ICONS_SIDE_OPTION_SELECTOR = '[role="listbox"][aria-label="Browse"] [role="option"]';
+/** A side's row in that picker's menu, drawn in a portal while it is open (workbench's SwitchMenu.tsx). */
+export const iconsSideOptionSelector = (side: 'icons' | 'stickers'): string =>
+  `[data-switch-menu] [data-switch-row="${side}"]`;
 
-/** Where the cursor presses to turn the side: the Browse dropdown, which shows the side it is on. The side itself is
+/** Where the cursor presses to turn the side: the side picker, which shows the side it is on. The side itself is
  *  picked by the replay's `icons-stickers` state (replay-dom.ts). */
 export const iconsSide = (_label: 'Icons' | 'Stickers'): CursorTarget => ({
   kind: 'find',

@@ -225,7 +225,7 @@ top that cuts across every group ("Results for “…”"). Nothing to drill int
 height, so switching group never moves the flyout. Each reopens on the group it was left on, for the page load
 (`BrowseMemory`); a query is not kept.
 
-**Icons holds every mark** (owner, 2026-11-15 for the stickers; Work Tracker 1910, 2026-12-18 for Tech and Brands): one category, an **Browse** dropdown (Icons, Tech, Brands, Stickers) left of its search box picking which catalogue the panes browse (remembered in this browser), and one search over all four whose results come in four labelled groups, Icons, Tech, Brands, Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). Every mode and page kind offers all four sides; there is no Tech, Technology or Brands category.
+**Icons holds every mark** (owner, 2026-11-15 for the stickers; Work Tracker 1910, 2026-12-18 for Tech and Brands): one category, a side picker (Icons, Tech, Brands, Stickers) across the top of the category, above its search and groups, the full width of the panel, the start panel's mode switch control (the shared `SwitchMenuChip`; Work Tracker 1980), picking which catalogue the panes browse (remembered in this browser), the search the full width on its own row below it, and one search over all four whose results come in four labelled groups, Icons, Tech, Brands, Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). Every mode and page kind offers all four sides; there is no Tech, Technology or Brands category.
 
 ## Search: every element type
 

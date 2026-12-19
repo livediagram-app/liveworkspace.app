@@ -13,8 +13,10 @@ import {
   WHITE_INK,
 } from './brand-icon-catalog';
 import {
+  BRAND_GROUP_LABEL_MAX,
   BRAND_GROUPS,
   BRAND_ICON_IDS,
+  brandGroupWords,
   isBrandIconId,
   TECH_SUPERSEDED_BY_BRAND,
 } from './brand-icon-ids';
@@ -44,6 +46,29 @@ describe('the Brands catalogue', () => {
       expect(b.color, b.id).toMatch(/^#[0-9A-F]{6}$/);
       expect(groups.has(b.group), b.id).toBe(true);
     }
+  });
+
+  it('names every group in one short word that fits one line of a tile (Work Tracker 1979)', () => {
+    expect(BRAND_GROUPS.map((g) => g.label)).toEqual([
+      'Work',
+      'Docs',
+      'Chat',
+      'Code',
+      'Design',
+      'CRM',
+      'Storage',
+      'Payments',
+      'Automation',
+      'Monitoring',
+    ]);
+    for (const g of BRAND_GROUPS) {
+      expect(g.label, g.id).not.toMatch(/\s/);
+      expect(g.label.length, g.id).toBeLessThanOrEqual(BRAND_GROUP_LABEL_MAX);
+      // A group is still searched by its name, whatever else it is searched by.
+      expect(brandGroupWords(g.id).split(' '), g.id).toContain(g.label.toLowerCase());
+    }
+    expect(brandGroupWords('docs')).toContain('knowledge');
+    expect(brandGroupWords('commerce')).toContain('commerce');
   });
 
   it('fills every group', () => {

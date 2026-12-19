@@ -19,7 +19,7 @@ draws it, but no picker or search offers it.
 ## In the palette: the Icons category's Tech side
 
 Every page kind's Icons category offers the marks as its **Tech side** (Work Tracker 1910; before it no livedesign
-palette had a Technology category), through the category's Browse dropdown (Icons, Tech, Brands, Stickers) ([Canvas and
+palette had a Technology category), through the category's side picker (Icons, Tech, Brands, Stickers) ([Canvas and
 palette](../008-canvas/canvas-and-palette.md) "Icons category"), and both Searches find them where the palette offers
 Icons. A tile adds a standalone mark, as a Brands tile does (`TECH_ICON_DND_MIME` when dragged). The catalogue, its
 renderer and its grid live in the shared packages

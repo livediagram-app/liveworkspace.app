@@ -124,7 +124,7 @@ adding `TechIconDef` entries.
 ## Palette: the Icons category's Tech side
 
 The Icons category's **Tech side** (Work Tracker 1910; a category of its own, alongside Icons, before it), offered in
-every mode through the category's Browse dropdown (Icons, Tech, Brands, Stickers) ([Canvas and
+every mode through the category's side picker (Icons, Tech, Brands, Stickers) ([Canvas and
 palette](../008-canvas/canvas-and-palette.md) "Icons category"); the id `technology` (an old link, a tour, Popular's
 AWS opener) opens Icons on this side. It mirrors the Icons side: a search box over a grid of
 **provider** category tiles you drill into (AWS / Azure / Cloudflare / Firebase
