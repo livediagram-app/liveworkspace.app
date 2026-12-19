@@ -88,6 +88,7 @@ function Field({
   onChange,
   onKeyDown,
   inputRef,
+  initialFocus,
 }: {
   id: string;
   label: string;
@@ -97,6 +98,8 @@ function Field({
   onChange: (v: string) => void;
   onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void;
   inputRef?: React.Ref<HTMLInputElement>;
+  // Tools opened out of sight puts the caret here as it shows (useToolReveal).
+  initialFocus?: boolean;
 }) {
   return (
     <div className="relative">
@@ -113,6 +116,7 @@ function Field({
         ref={inputRef}
         id={id}
         compact
+        {...(initialFocus ? { 'data-tool-initial-focus': '' } : {})}
         value={value}
         placeholder={placeholder}
         spellCheck={false}
@@ -318,6 +322,7 @@ export function FindReplaceView(props: FindReplaceViewProps) {
           onChange={props.onQuery}
           onKeyDown={fieldKeys(false)}
           inputRef={field}
+          initialFocus
         />
         {findOnly ? null : (
           <Field
