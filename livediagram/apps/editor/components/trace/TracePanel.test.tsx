@@ -99,6 +99,10 @@ describe('TracePanel', () => {
     const css = fadeCss();
     for (const id of ['api', 'web', 'pay', 'a1', 'a2']) expect(css).toContain(`"${id}"`);
     expect(css).not.toContain('"lone"');
+    // Rings in the panel's colours: the traced box sky, what it depends on violet, what it affects teal.
+    expect(css).toContain('[data-element-id="api"]) { outline: 3px solid #0ea5e9');
+    expect(css).toContain('[data-element-id="web"]) { outline: 2.5px solid #8b5cf6');
+    expect(css).toContain('[data-element-id="pay"]) { outline: 2.5px solid #14b8a6');
     // Escape and the band's back end the trace first.
     const step = nest.mock.calls.at(-1)![0]!;
     act(() => step.back());
@@ -124,6 +128,9 @@ describe('TracePanel', () => {
     expect(tracked).toContain('UI·Used·TraceRoutes');
     const css = fadeCss();
     for (const id of ['web', 'api', 'pay', 'a1', 'a2']) expect(css).toContain(`"${id}"`);
+    // The two ends sky, the hop between violet.
+    expect(css).toContain(':is([data-element-id="web"],[data-element-id="pay"]) { outline: 3px');
+    expect(css).toContain(':is([data-element-id="api"]) { outline: 2.5px solid #8b5cf6');
     expect(
       within(screen.getByRole('listbox')).getByRole('option').getAttribute('aria-selected'),
     ).toBe('true');
@@ -139,17 +146,17 @@ describe('TracePanel', () => {
     expect(css).not.toContain('"api"');
   });
 
-  it('picks with the pickers, and Clear ends the trace while the box stays selected', () => {
+  it('picks with the pickers, and Stop Tracing ends the trace while the box stays selected', () => {
     store.setSelectedId('api');
     mount();
-    fireEvent.change(screen.getByLabelText('Box'), { target: { value: 'pay' } });
+    fireEvent.change(screen.getByLabelText('Traced box'), { target: { value: 'pay' } });
     expect(status()).toBe('"Payments" depends on 2 boxes and affects nothing');
     fireEvent.change(screen.getByLabelText('Route to'), { target: { value: 'web' } });
     expect(status()).toBe('Nothing runs from "Payments" to "Web". 1 route runs back.');
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Stop Tracing/ }));
     expect(screen.getByText('Pick a box to trace')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Box'), { target: { value: 'api' } });
-    fireEvent.change(screen.getByLabelText('Box'), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('Traced box'), { target: { value: '' } });
     expect(screen.getByText('Pick a box to trace')).toBeTruthy();
   });
 
@@ -157,7 +164,7 @@ describe('TracePanel', () => {
     store.setSelectedId('lone');
     mount();
     expect(status()).toBe('"Lonely" has no arrows to other boxes');
-    expect(screen.getByLabelText<HTMLSelectElement>('Box').value).toBe('lone');
+    expect(screen.getByLabelText<HTMLSelectElement>('Traced box').value).toBe('lone');
   });
 
   it('switches direction and depth', () => {
@@ -165,8 +172,13 @@ describe('TracePanel', () => {
     mount();
     fireEvent.click(screen.getByRole('radio', { name: '1 step' }));
     expect(status()).toBe('"Web" depends on nothing and affects 1');
-    fireEvent.click(screen.getByRole('radio', { name: 'Upstream' }));
+    // The tiles count both sides at this depth, whichever is shown.
+    expect(screen.getByRole('button', { name: 'Affects, 1 box' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Affects/ }));
     expect(status()).toBe('"Web" depends on nothing');
+    expect(
+      screen.getByRole('button', { name: 'Affects, 1 box' }).getAttribute('aria-pressed'),
+    ).toBe('false');
   });
 
   it('brings a row’s box into view without changing the selection', () => {
@@ -220,13 +232,24 @@ describe('TracePanel', () => {
     store.setSelectedId('web');
     mount(true);
     fireEvent.click(screen.getByRole('button', { name: 'API, 1 step, show on canvas' }));
-    expect(screen.getByRole('region', { name: 'Trace' })).toBeTruthy();
+    const peek = screen.getByRole('region', { name: 'Trace' });
+    expect(peek.textContent).toContain('Tracing \u201cWeb\u201d');
+    expect(peek.textContent).toContain('Affects 2');
     fireEvent.click(screen.getByRole('button', { name: 'Show List' }));
     expect(screen.queryByRole('region', { name: 'Trace' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Show on Canvas' }));
     expect(screen.getByRole('region', { name: 'Trace' })).toBeTruthy();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('region', { name: 'Trace' })).toBeNull();
+  });
+
+  it('peeks at routes with the summary line in the bar', () => {
+    mount(true);
+    act(() => store.setSelection({ selectedId: null, multiSelectedIds: new Set(['web', 'pay']) }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show on Canvas' }));
+    const peek = screen.getByRole('region', { name: 'Trace' });
+    expect(within(peek).getByRole('status').textContent).toBe('1 route from "Web" to "Payments"');
+    expect(peek.textContent).not.toContain('Tracing');
   });
 
   it('ends a peek on a wide window', () => {

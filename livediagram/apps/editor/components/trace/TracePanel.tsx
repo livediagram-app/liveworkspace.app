@@ -24,6 +24,7 @@ import {
   traceFadeCss,
   useTracePeek,
   type TracePick,
+  type TraceRings,
 } from './trace-state';
 import { routeCopyText, traceCopyText, traceName } from './trace-words';
 import { summaryFor, TraceView } from './TraceView';
@@ -89,9 +90,23 @@ export function TracePanel({ sheet, nest }: TracePanelProps) {
     if (target) track('UI', 'Used', 'TraceRoutes');
   }, [root, target]);
 
+  // Both sides at this depth, for the tiles' counts; the trace shown is its side alone when only one is.
+  const both = useMemo(
+    () => (root ? traceFrom(graph, root, 'both', depth) : null),
+    [graph, root, depth],
+  );
   const trace = useMemo(
-    () => (root ? traceFrom(graph, root, direction, depth) : null),
-    [graph, root, direction, depth],
+    () =>
+      root && both
+        ? direction === 'both'
+          ? both
+          : traceFrom(graph, root, direction, depth)
+        : null,
+    [graph, root, direction, depth, both],
+  );
+  const counts = useMemo(
+    () => (both ? { upstream: both.upstream.length, downstream: both.downstream.length } : null),
+    [both],
   );
   const routes = useMemo(
     () => (root && target ? traceRoutes(graph, root, target) : null),
@@ -105,7 +120,22 @@ export function TracePanel({ sheet, nest }: TracePanelProps) {
     if (target) return new Set(route ? [...route.boxIds, ...route.arrowIds] : [root, target]);
     return new Set([...trace.boxIds, ...trace.arrowIds]);
   }, [root, target, trace, route]);
-  const fade = useMemo(() => traceFadeCss(kept), [kept]);
+  // The rings in the panel's colours (trace.md "On the canvas").
+  const rings = useMemo<TraceRings | null>(() => {
+    if (!root || !trace) return null;
+    if (target)
+      return {
+        ends: [root, target],
+        dependsOn: route ? route.boxIds.slice(1, -1) : [],
+        affects: [],
+      };
+    return {
+      ends: [root],
+      dependsOn: trace.upstream.map((h) => h.id),
+      affects: trace.downstream.map((h) => h.id),
+    };
+  }, [root, target, trace, route]);
+  const fade = useMemo(() => traceFadeCss(kept, rings ?? undefined), [kept, rings]);
 
   // Every box an arrow joins, A to Z, and the traced box though it has none.
   const boxes = useMemo(() => {
@@ -171,6 +201,7 @@ export function TracePanel({ sheet, nest }: TracePanelProps) {
         onDirection={setDirection}
         onDepth={setDepth}
         trace={trace}
+        counts={counts}
         routes={routes}
         routeIndex={route ? routes!.routes.indexOf(route) : 0}
         onRoute={chooseRoute}
@@ -182,7 +213,14 @@ export function TracePanel({ sheet, nest }: TracePanelProps) {
         onPeek={sheet && traced ? () => setTracePeek(true) : null}
         sheet={sheet}
       />
-      {sheet && peeking ? <TracePeekBar summary={summary} onBack={back} /> : null}
+      {sheet && peeking ? (
+        <TracePeekBar
+          summary={summary}
+          name={root && !target ? nameOf(root) : null}
+          counts={target ? null : counts}
+          onBack={back}
+        />
+      ) : null}
     </>
   );
 }
