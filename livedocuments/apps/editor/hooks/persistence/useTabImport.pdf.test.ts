@@ -30,6 +30,7 @@ const imported: Tab = { id: 'new', name: 'Deck', elements: [], pages: [newSlideP
 function setup(tab: Partial<Tab>, documentId: string | null = 'doc') {
   const tabs: Tab[] = [{ id: 't1', name: 'Brief', elements: [], ...tab }];
   const commitTabs = vi.fn();
+  const onSlidesImported = vi.fn();
   const { result } = renderHook(() =>
     useTabImport({
       tabs,
@@ -42,13 +43,14 @@ function setup(tab: Partial<Tab>, documentId: string | null = 'doc') {
       requestFit: vi.fn(),
       ownerId: 'owner',
       documentId,
+      onSlidesImported,
     }),
   );
   const run = (options = {}) =>
     act(() =>
       result.current.importFileIntoActiveTab('pdf', new File(['%PDF-'], 'b.pdf'), vi.fn(), options),
     );
-  return { run, commitTabs };
+  return { run, commitTabs, onSlidesImported };
 }
 
 describe('importFileIntoActiveTab, PDF', () => {
@@ -59,7 +61,7 @@ describe('importFileIntoActiveTab, PDF', () => {
       summary: '3 pages imported as pictures.',
       failures: [],
     });
-    const { run, commitTabs } = setup({});
+    const { run, commitTabs, onSlidesImported } = setup({});
     expect(await run({ pdfKind: 'slide' })).toEqual({
       status: 'done',
       summary: '3 pages imported as pictures.',
@@ -78,7 +80,23 @@ describe('importFileIntoActiveTab, PDF', () => {
       offline: false,
     });
     expect(commitTabs).toHaveBeenCalledOnce();
+    // No slide notes came back (an article, or pages with no text): the Slide Deck is not touched.
+    expect(onSlidesImported).not.toHaveBeenCalled();
     expect(track).toHaveBeenCalledWith('Tab', 'Imported', 'PDF');
+  });
+
+  it('hands each slide’s notes, its page’s whole text, to the Slide Deck', async () => {
+    const slides = [{ pageId: 'p1', notes: 'Q3 review\nRevenue grew' }];
+    importPdfFile.mockResolvedValue({
+      ok: true,
+      tab: imported,
+      slides,
+      summary: 's',
+      failures: [],
+    });
+    const { run, onSlidesImported } = setup({});
+    await run();
+    expect(onSlidesImported).toHaveBeenCalledWith('t1', slides);
   });
 
   it('keeps a slide deck’s kind, matches the PDF by default, embeds offline, and passes the report on', async () => {

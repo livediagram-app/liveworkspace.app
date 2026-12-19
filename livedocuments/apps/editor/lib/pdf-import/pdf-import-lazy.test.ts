@@ -14,7 +14,13 @@ const staticImports = (src: string) =>
 // Every source file of the app, tests and declarations aside.
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    if (['node_modules', '.next', 'out', 'e2e', 'coverage'].includes(entry.name)) return [];
+    // Build output (.next, .next-dev, out) and other hidden folders are not source.
+    if (
+      entry.name.startsWith('.') ||
+      ['node_modules', 'out', 'e2e', 'coverage'].includes(entry.name)
+    ) {
+      return [];
+    }
     const full = join(dir, entry.name);
     if (entry.isDirectory()) return sources(full);
     return /\.tsx?$/.test(entry.name) && !/\.(test|spec)\.tsx?$|\.d\.ts$/.test(entry.name)

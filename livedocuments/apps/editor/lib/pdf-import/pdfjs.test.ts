@@ -4,7 +4,7 @@
 // faked, its wiring real: the workers it is handed and ends, a password or a broken file named, a page drawn on
 // white at the asked size and its text read.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { openPdf } from './pdfjs';
+import { openPdf, PDF_WASM_FILES, PdfBinaryData } from './pdfjs';
 import { PdfImportError } from './errors';
 
 type Listener = () => void;
@@ -81,6 +81,39 @@ function workers(parser: FakeWorker | null, renderer: FakeWorker | null) {
 
 afterEach(() => vi.restoreAllMocks());
 
+describe('PdfBinaryData', () => {
+  it('serves JBIG2 and OpenJPEG from the bundled pdfjs-dist assets', () => {
+    expect(Object.keys(PDF_WASM_FILES).sort()).toEqual(['jbig2.wasm', 'openjpeg.wasm']);
+    for (const [name, url] of Object.entries(PDF_WASM_FILES)) {
+      expect(url().pathname.endsWith(`/pdfjs-dist/wasm/${name}`)).toBe(true);
+    }
+  });
+
+  it('fetches a decoder’s bytes', async () => {
+    const fetched = vi.fn(async (_url: URL) => new Response(new Uint8Array([0, 97, 115, 109])));
+    vi.stubGlobal('fetch', fetched);
+    const bytes = await new PdfBinaryData().fetch({ kind: 'wasmUrl', filename: 'jbig2.wasm' });
+    expect([...bytes]).toEqual([0, 97, 115, 109]);
+    expect(String(fetched.mock.calls[0]![0])).toMatch(/pdfjs-dist\/wasm\/jbig2\.wasm$/);
+    vi.unstubAllGlobals();
+  });
+
+  it('refuses a file it does not ship, and a decoder that fails to load', async () => {
+    const data = new PdfBinaryData();
+    await expect(data.fetch({ kind: 'cMapUrl', filename: 'jbig2.wasm' })).rejects.toThrow(
+      'ships no cMapUrl',
+    );
+    await expect(data.fetch({ kind: 'wasmUrl', filename: 'qcms_bg.wasm' })).rejects.toThrow(
+      'ships no wasmUrl',
+    );
+    vi.stubGlobal('fetch', async () => new Response('gone', { status: 404 }));
+    await expect(data.fetch({ kind: 'wasmUrl', filename: 'openjpeg.wasm' })).rejects.toThrow(
+      'openjpeg.wasm: 404',
+    );
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('openPdf', () => {
   it('reads the file in its worker, draws in the renderer worker, and ends both', async () => {
     const fake = fakePdfjs(async () => {});
@@ -93,6 +126,12 @@ describe('openPdf', () => {
     expect(fake.pdfjs.GlobalWorkerOptions.rendererPorts).toEqual([renderer]);
     const params = fake.getDocument.mock.calls[0]![0];
     expect(params).toMatchObject({ useSystemFonts: true, enableXfa: false, stopAtErrors: false });
+    // The image decoders come from the page, through PdfBinaryData (D83).
+    expect(params).toMatchObject({
+      useWasm: true,
+      useWorkerFetch: false,
+      BinaryDataFactory: PdfBinaryData,
+    });
     // A copy: PDF.js may take the buffer it is given.
     expect(params.data).toEqual(bytes);
     expect(params.data).not.toBe(bytes);

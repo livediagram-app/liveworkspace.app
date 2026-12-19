@@ -110,6 +110,10 @@ describe('importPdfFile', () => {
     expect(pagesOf(result.tab).map(pageKindOf)).toEqual(['slide', 'slide', 'slide']);
     const imgs = result.tab.elements as ImageElement[];
     expect(imgs.map((i) => i.alt)).toEqual(['Q3 review Revenue', undefined, undefined]);
+    // Each slide's speaker notes are its page's whole text, its lines kept; a page with none has no notes.
+    expect(result.slides).toEqual([
+      { pageId: pagesOf(result.tab)[0]!.id, notes: 'Q3 review\nRevenue' },
+    ]);
     expect(result.summary).toBe('3 pages imported as pictures.');
     expect(result.failures).toEqual([]);
     expect(stages[0]).toEqual({ stage: 'reading' });
@@ -130,6 +134,26 @@ describe('importPdfFile', () => {
     expect(await run({ kind: 'slide' })).toEqual(['slide', 'slide']);
     // A slide deck keeps its kind, whatever the switch.
     expect(await run({ kind: 'article', fixedKind: 'slide' })).toEqual(['slide', 'slide']);
+  });
+
+  it('gives an article no speaker notes, and shares the notes budget across a long deck', async () => {
+    const article = await importPdfFile(
+      pdfFile(),
+      deps(fakeSource([{ ...A4, text: 'Words' }]).source, fakeSession().session),
+    );
+    if (!article.ok) throw new Error(article.failure);
+    expect(article.slides).toBeUndefined();
+
+    const long = Array.from({ length: 600 }, (_, i) => `w${i}`).join(' ');
+    const pages = Array.from({ length: 40 }, () => ({ ...WIDE, text: long }));
+    const deck = await importPdfFile(pdfFile(), {
+      ...deps(fakeSource(pages).source, fakeSession().session),
+      offline: true,
+    });
+    if (!deck.ok) throw new Error(deck.failure);
+    expect(deck.slides).toHaveLength(40);
+    for (const { notes } of deck.slides!) expect(notes.length).toBeLessThanOrEqual(1600);
+    expect(deck.slides![0]!.notes.endsWith('…')).toBe(true);
   });
 
   it('draws one page at a time and stores at most three at once', async () => {
