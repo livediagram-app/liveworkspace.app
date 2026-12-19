@@ -181,7 +181,6 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
       ) : null}
       <span className="flex-1" />
       {canComment && !starting && threads.length > 0 ? newThread : null}
-      {markedId ? <InboxTag>From your Inbox</InboxTag> : null}
     </>
   );
 
@@ -189,6 +188,12 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
     <div data-card-threads="" className="flex flex-col gap-2">
       {heading === undefined && (threads.length > 0 || starting) ? (
         <div className="flex min-h-7 items-center gap-2">{actions}</div>
+      ) : null}
+      {/* The Inbox's mark: a line of its own under the heading, so it fits beside nothing at any width. */}
+      {markedId ? (
+        <p data-inbox-thread-tag="" className="flex min-w-0">
+          <InboxTag>From your Inbox</InboxTag>
+        </p>
       ) : null}
       {starting ? (
         <ThreadStarter

@@ -58,7 +58,7 @@ export function InboxTag({ children }: { children: ReactNode }) {
   return (
     <span
       data-inbox-tag=""
-      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold leading-4 text-amber-800 ring-1 ring-inset ring-amber-600 dark:bg-amber-400/10 dark:text-amber-200 dark:ring-amber-400"
+      className="inline-flex min-w-0 max-w-full shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold leading-4 text-amber-800 ring-1 ring-inset ring-amber-600 dark:bg-amber-400/10 dark:text-amber-200 dark:ring-amber-400"
     >
       <BellGlyph aria-hidden />
       <span className="text-optical-line min-w-0">{children}</span>
