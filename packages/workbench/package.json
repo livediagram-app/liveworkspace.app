@@ -774,6 +774,7 @@
     "./lib/tap-click": "./src/lib/tap-click.ts",
     "./lib/primary-selection-paste": "./src/lib/primary-selection-paste.ts",
     "./lib/quick-connect": "./src/lib/quick-connect.ts",
+    "./lib/quick-plus-placement": "./src/lib/quick-plus-placement.ts",
     "./lib/quick-ring-menu-rect": "./src/lib/quick-ring-menu-rect.ts",
     "./lib/random": "./src/lib/random.ts",
     "./lib/read-only-element-menu": "./src/lib/read-only-element-menu.ts",
