@@ -294,3 +294,60 @@ describe('a save holding its elements', () => {
     expect(writes.held.size).toBe(0);
   });
 });
+
+// docs/specs/006-project/delta-saves.md "A save asking for a refetch": an op over the room's frame is never sent (the
+// room drops it unread), and the save's tab-saved asks every peer to read the tab again.
+describe('a save too large to relay', () => {
+  const big = {
+    id: 't1',
+    name: 'Tab',
+    elements: Array.from({ length: 2000 }, (_, i) => ({
+      id: `e${i}`,
+      type: 'shape',
+      shape: 'square',
+      x: i,
+      y: i,
+      width: 200,
+      height: 40,
+      label: `A long enough line of words for row ${i} of the imported tab`,
+    })),
+  } as unknown as Tab;
+
+  it('keeps the oversize op out, and announces refetch with the zero digest when none is held', async () => {
+    const sent: RoomOp[] = [];
+    const room: SaveRoom = {
+      send: (msg: RoomOutgoing) => {
+        if (msg.kind === 'op') sent.push(msg.op);
+      },
+      sequence: async (op) => {
+        sent.push(op);
+        return true;
+      },
+    };
+    const prepared = prepareTabSave(board(), big);
+    expect(prepared.refetch).toBe(true);
+    await saveTabAndRelay(
+      board(),
+      big,
+      () => room,
+      async () => 5,
+      prepared,
+      async () => null,
+    );
+    expect(sent).toEqual([
+      { kind: 'tab-saved', tabId: 't1', rev: 5, digest: '0'.repeat(64), refetch: true },
+    ]);
+  });
+
+  it('keeps every op of an ordinary save', () => {
+    const prepared = prepareTabSave(board(), {
+      ...board(),
+      elements: [
+        ...board().elements,
+        { id: 'note', type: 'sticky', x: 0, y: 0, width: 10, height: 10, label: 'n' },
+      ],
+    } as unknown as Tab);
+    expect(prepared.refetch).toBe(false);
+    expect(prepared.ops.length).toBeGreaterThan(0);
+  });
+});

@@ -103,6 +103,21 @@ describe('cookieDomainOf', () => {
   });
 });
 
+describe('hasAnalyticsConsent', () => {
+  it('holds after Accept, and not while the person has events off, whatever was accepted before', () => {
+    stubPage({ cookies: ['lw_consent=1'], state: 'granted' });
+    expect(hasAnalyticsConsent()).toBe(true);
+    // The boot script marked the page off (the browser's signal, the app's preferences): the earlier Accept keeps
+    // nothing (telemetry.md "Consent first").
+    stubPage({ cookies: ['lw_consent=1'], state: 'off' });
+    expect(hasAnalyticsConsent()).toBe(false);
+    // The signed-in account's setting read after the page loaded turns it off too.
+    stubPage({ cookies: ['lw_consent=1'], state: 'granted' });
+    consentOff();
+    expect(hasAnalyticsConsent()).toBe(false);
+  });
+});
+
 describe('chooseConsent', () => {
   it('Accept remembers the choice for a year and writes the first touch the boot script holds', () => {
     const page = stubPage({ state: 'ask' });
