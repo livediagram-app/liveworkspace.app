@@ -51,12 +51,15 @@ afterEach(() => {
 const menuButton = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]');
 
 describe('AccountControl', () => {
-  it('holds the place unseen while checking, then is the Guest button for a visitor', () => {
+  it('shows the skeleton while checking, one busy status and no button, then the Guest button for a visitor', () => {
     act(() => root.render(<AccountControl />));
-    expect(host.querySelector('.invisible[aria-hidden]')).not.toBeNull();
+    const skeleton = host.querySelector('[role="status"][data-account-skeleton]');
+    expect(skeleton?.getAttribute('aria-busy')).toBe('true');
+    expect(skeleton?.getAttribute('aria-label')).toBe('Loading account');
+    expect(menuButton()).toBeNull();
     state.session = { state: 'out' };
     act(() => root.render(<AccountControl />));
-    expect(host.querySelector('.invisible')).toBeNull();
+    expect(host.querySelector('[data-account-skeleton]')).toBeNull();
     expect(menuButton()?.textContent).toContain('Guest');
     expect(state.wraps).toBe(0);
   });
@@ -66,7 +69,7 @@ describe('AccountControl', () => {
     await act(async () => root.render(<AccountControl />));
     const wrap = host.querySelector('[data-subscription="in"]');
     expect(wrap?.querySelector('button[aria-haspopup="menu"]')?.textContent).toContain('Ada');
-    expect(host.querySelector('.invisible')).toBeNull();
+    expect(host.querySelector('[data-account-skeleton]')).toBeNull();
   });
 
   it('draws the menu at once, with no provider, where Pro is off', () => {

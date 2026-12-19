@@ -410,8 +410,9 @@ export const DATA_SECTIONS: LegalSection[] = [
           A link from one of our sites to another carries it along. If you then create an account,
           the app&rsquo;s server counts the sign-up under one fixed channel label, such as
           &ldquo;Search&rdquo; or &ldquo;Share&rdquo;, and nothing else from the cookie is stored or
-          sent anywhere. It is kept only where the events above may be: not when you have turned
-          them off, and not when your browser sends Global Privacy Control or Do Not Track.
+          sent anywhere. It is kept only if you accept it in the cookie choice at the top of the
+          page, and only where the events above may be: not when you have turned them off, and not
+          when your browser sends Global Privacy Control or Do Not Track.
         </p>
       </>
     ),

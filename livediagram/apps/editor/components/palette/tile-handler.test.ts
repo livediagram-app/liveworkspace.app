@@ -78,3 +78,17 @@ describe('a shape tile pressed', () => {
     );
   });
 });
+
+describe('a tile press told to Quick Pick', () => {
+  it('names the tile before it places, but not a put-down or an opener', () => {
+    const noteTile = vi.fn();
+    const a = { ...actions(), noteTile } as PaletteTileActions;
+    tileHandler(square, a, null)();
+    expect(noteTile).toHaveBeenCalledWith(square);
+    tileHandler(square, a, { type: 'shape', kind: 'square' } as never)();
+    expect(noteTile).toHaveBeenCalledTimes(1);
+    const opener = { id: 'o', label: 'AWS', action: { type: 'open', category: 'icons' } } as never;
+    tileHandler(opener, a, null);
+    expect(noteTile).toHaveBeenCalledTimes(1);
+  });
+});

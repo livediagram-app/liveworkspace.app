@@ -512,11 +512,35 @@ export const SEARCH_RESULTS_PICKED = chart(
   'A command, element or help result chosen.',
 );
 
+// Find & Replace in the footer's Tools (livediagram docs/specs/007-editor/find-and-replace.md "Telemetry"): opened, one
+// match replaced, and a Replace All that changed something. Never the words, a count or an id.
+export const FIND_REPLACE_OPENED = chart(
+  'UI',
+  'Opened',
+  'Find & Replace Opened',
+  'Find & Replace opened in Tools, or with Alt+Shift+F.',
+  { types: ['FindReplace'] },
+);
+
+export const FIND_REPLACE_USED = chart(
+  'UI',
+  'Used',
+  'Find & Replace Used',
+  'One match replaced, or every match with Replace All.',
+  { types: ['FindReplace', 'FindReplaceAll'] },
+);
+
 export const EDITOR_SEARCH: MetricStack = {
   stack: true,
   title: 'Editor Search',
-  blurb: 'The search panel: opened, searched, and a result picked.',
-  members: [SEARCH_OPENED, SEARCH_QUERIES, SEARCH_RESULTS_PICKED],
+  blurb: 'The search panel (opened, searched, a result picked) and Find & Replace.',
+  members: [
+    SEARCH_OPENED,
+    SEARCH_QUERIES,
+    SEARCH_RESULTS_PICKED,
+    FIND_REPLACE_OPENED,
+    FIND_REPLACE_USED,
+  ],
   headline: SEARCH_OPENED,
 };
 
@@ -553,11 +577,21 @@ export const TOOLBAR_CATEGORY = chart(
   { types: ['ToolbarCategory'] },
 );
 
+// Quick Pick (livediagram docs/specs/007-editor/toolbar-layout.md "Quick Pick", Work Tracker 1923).
+export const QUICK_PICK_USED = chart(
+  'UI',
+  'Used',
+  'Quick Pick',
+  'A tile pressed in Quick Pick, the five elements used last at the start of the category bar.',
+  { types: ['QuickPick'] },
+);
+
 export const PALETTE_USE: MetricStack = {
   stack: true,
   title: 'Palette Use',
-  blurb: 'How the palette gets used beyond adding elements: searches, groups, and the toolbar.',
-  members: [PALETTE_SEARCHES, PALETTE_GROUPS_OPENED, TOOLBAR_CATEGORY],
+  blurb:
+    'How the palette gets used beyond adding elements: searches, groups, the toolbar and Quick Pick.',
+  members: [PALETTE_SEARCHES, PALETTE_GROUPS_OPENED, TOOLBAR_CATEGORY, QUICK_PICK_USED],
   seeAlso: { tab: 'palette', label: 'See Each Element on the Palette Tab' },
 };
 
@@ -909,6 +943,8 @@ OPENED_HOMES.push((t) => t !== null && DIAGRAMS_AND_PLANS_OPENED.has(t));
 // Suggestions have a stack each (_shared/suggestion-metrics.ts).
 OPENED_HOMES.push(isSuggestionType);
 OPENED_HOMES.push((t) => t === 'ItemCall' || t === 'Meetings' || t === 'MeetingSummary');
+// Find & Replace sits with Editor Search (FIND_REPLACE_OPENED).
+OPENED_HOMES.push((t) => t === 'FindReplace');
 
 export const OTHER_OPENED = chart(
   'UI',

@@ -1,4 +1,10 @@
-import { ICON_SHAPE_DROP_PX, layerSnapTargets, withIconMode } from '@livediagram/document';
+import {
+  ICON_SHAPE_DROP_PX,
+  layerSnapTargets,
+  NOTATION_VARIANTS,
+  rederiveColorPresetForTheme,
+  withIconMode,
+} from '@livediagram/document';
 import {
   defaultSessionConfig,
   eventStormingNote,
@@ -24,7 +30,7 @@ import {
   createTable,
   createText,
   createVideo,
-  BPMN_FLOW_LOOKS,
+  CONNECTOR_LOOKS,
   defaultIconAnimation,
   bodyDropAnchor,
   endpointPosition,
@@ -37,7 +43,7 @@ import {
   type Endpoint,
   type Tab,
 } from '@livediagram/document';
-import { deriveNewBoxedColours } from '@/lib/themes';
+import { deriveNewBoxedColours, getTheme } from '@/lib/themes';
 import type { Layer, ThemeDefinition } from '@livediagram/document';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { getSticker, stickerDropSize } from '@liveworkspace/workbench/lib/stickers';
@@ -233,7 +239,7 @@ export function buildDressedDrawnArrow(
   });
   const styled = styleNewElement(board.whiteboard ? boardShape(drawn) : drawn);
   // A BPMN line look wins over the tool's remembered style: the tile promised it (docs/specs/009-elements/bpmn.md).
-  return intent.flow ? { ...styled, ...BPMN_FLOW_LOOKS[intent.flow] } : styled;
+  return intent.flow ? { ...styled, ...CONNECTOR_LOOKS[intent.flow] } : styled;
 }
 
 // Component branch (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/web-components-and-no-groups.md): build the component at the theme's
@@ -327,7 +333,13 @@ export function buildDrawnBoxed(
                   // here rather than leaving a bare embed to re-point.
                   createVideo(startX, startY, intent.provider)
                 : createImage(startX, startY);
-  const tapSize = inheritedSizeFor(base, inheritFrom);
+  // A UML or ER tile's variant (notation-variants.ts, Work Tracker 1965) is drawn at the size the notation draws it (a
+  // 28px dot, a 160 x 72 use case), never the selection's, and an ellipse stays one.
+  const notationSized =
+    intent.type === 'shape' && !!intent.variant && Object.hasOwn(NOTATION_VARIANTS, intent.variant);
+  const tapSize = notationSized
+    ? { width: base.width, height: base.height }
+    : inheritedSizeFor(base, inheritFrom);
   // A fixed-size kind (docs/specs/009-elements/mode-button.md) ignores the drag entirely: dragging one out
   // still places it, at the one size it is meant to be.
   const fixedSize = (base.type === 'shape' && isFixedSizeShape(base.shape)) || esBoardSticky;
@@ -362,7 +374,7 @@ export function buildDrawnBoxed(
     base.type === 'text' && drawMode
       ? placedTextBox({ ...base, ...textSize }, isTap, { x: startX, y: startY }, dragBox)
       : {};
-  return {
+  const placed = {
     ...base,
     ...colours,
     x,
@@ -453,6 +465,11 @@ export function buildDrawnBoxed(
       ? { stickerId: intent.stickerId }
       : {}),
   } as typeof base;
+  // A variant drawn in a preset look (the UML dot and bar in Solid, notation-variants.ts) takes the tab's colours for
+  // it, as an imported state machine's do.
+  return placed.type === 'shape' && placed.colorPreset
+    ? rederiveColorPresetForTheme(placed, getTheme(activeTab.theme))
+    : placed;
 }
 
 // The ONE way a workshop note is minted (docs/specs/021-event-storming/event-storming.md), for every entry point that

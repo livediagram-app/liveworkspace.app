@@ -4,7 +4,7 @@
 
 import { Scene } from '@liveworkspace/help-site/art/primitives';
 import { stripSlot, TopRow, topRowStripX } from './editor-chrome';
-import { Flyout, FlyoutSideSearch, FlyoutTile } from './palette-flyout';
+import { Flyout, FlyoutRail, FlyoutTile } from './palette-flyout';
 
 /** A shape tile's outline, about 18 units across, centred on the origin. */
 export function ShapeOutline({
@@ -61,12 +61,13 @@ export function ShapeOutline({
   }
 }
 
-/** A category open: resting on Shapes hangs its gallery under it, the side switch beside its search and the Basic
- *  shapes under them. */
+/** A category open: resting on Shapes hangs its gallery under it: the search across the top, its sides down the
+ *  rail with their counts, and the Basic shapes beside them. */
 export function ToolbarCategoryFlyout() {
   const W = 470;
   const cx = stripSlot(topRowStripX(W), 'shapes');
-  const fw = 226;
+  const fw = 258;
+  const railW = 62;
   const fx = Math.round(cx - fw / 2);
   const basics = [
     ['rectangle', 'Square'],
@@ -79,9 +80,26 @@ export function ToolbarCategoryFlyout() {
     <Scene w={W} h={190}>
       <TopRow w={W} open="shapes" />
       <Flyout x={fx} y={40} w={fw} h={140} item="shapes" blurb="Boxes, circles and outlines">
-        <FlyoutSideSearch x={fx + 10} y={82} w={fw - 20} sides={['Basic', 'Flowchart', 'Other']} />
+        <FlyoutRail
+          x={fx + 10}
+          y={82}
+          w={fw - 20}
+          railW={railW}
+          sides={[
+            { name: 'Basic', count: 5 },
+            { name: 'Flowchart', count: 5 },
+            { name: 'Other', count: 3 },
+          ]}
+        />
         {basics.map(([kind, name], i) => (
-          <FlyoutTile key={kind} x={fx + 11 + i * 41.5} y={108} w={37} name={name} hover={i === 1}>
+          <FlyoutTile
+            key={kind}
+            x={fx + 10 + railW + 6 + i * 34}
+            y={108}
+            w={30}
+            name={name}
+            hover={i === 1}
+          >
             <ShapeOutline kind={kind} />
           </FlyoutTile>
         ))}

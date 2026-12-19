@@ -159,7 +159,11 @@ Declared on the shared component rather than left to each panel's own
 `headerActions`, so the affordance sits in the SAME place on every panel: a
 help button that moves around teaches people not to look for it. It renders in
 both the panel header and the popover band, and stops the pointer so
-pressing it opens the article rather than starting a panel drag.
+pressing it opens the article rather than starting a panel drag. In both it is
+the compact `?` (close-button.md "Help and the close, one well", a compact
+panel header), the 20 px size and ghost look of the reset and minimise beside
+it, never the modal's 44 px pill; as a drawer on a phone, or under a hero, the
+panel keeps the pill.
 
 Wired: Palette, Explorer, Activity, Collaborate, Poll, and
 the Format tool panel (the Avatar Panel's went when it became the avatar palette, the Eraser's with the Eraser, the Highlighter's when it became a Draw tile, and the Laser's,

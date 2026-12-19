@@ -17,6 +17,7 @@ import { C4_TILES, INFRASTRUCTURE_TILE } from './tile-defs/c4-tiles';
 import { DEVICE_TILES } from './tile-defs/device-tiles';
 import { EVENT_STORMING_TILES } from './tile-defs/event-storming-tiles';
 import { BPMN_TILES } from './tile-defs/bpmn-tiles';
+import { NOTATION_TILES } from './tile-defs/notation-tiles';
 
 export { TILE_GLYPH_PX, TOOL_GROUPS } from './tile-defs/types';
 export type { PaletteTileDef, PaletteTileSection, ToolGroupId } from './tile-defs/types';
@@ -44,6 +45,7 @@ export const PALETTE_TILES: PaletteTileDef[] = [
   ...DEVICE_TILES,
   ...EVENT_STORMING_TILES,
   ...BPMN_TILES,
+  ...NOTATION_TILES,
 ];
 
 export function tilesInSection(section: PaletteTileSection): PaletteTileDef[] {

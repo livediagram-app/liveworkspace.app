@@ -296,8 +296,9 @@ alone.
 
 ## What it costs
 
-- **Nothing on load.** The Tools icon is a small module of its own; the tool, the conversation and the popovers load
-  when the icon is first opened. The account's AI keys are read once then, as for every source line.
+- **Nothing on load.** The Tools icon is a small module of its own; the tool, the conversation and the popovers are
+  never in the first load's code. They are fetched once the page is idle while the row is offered, and drawn as a lazy
+  panel, so a first open draws the tool at its own size (footer-tools-menu.md "Opens at its final size"). The account's AI keys are read once then, as for every source line.
 - **A question** loads the item's other tabs once (as opening Search does), walks its elements once, and sends at
   most 24,000 characters of passages. On the server: one accounts call for the key (unless built-in AI was chosen),
   one count on built-in AI, and one streamed model call. With Pro on, a built-in question adds the item's grant (the

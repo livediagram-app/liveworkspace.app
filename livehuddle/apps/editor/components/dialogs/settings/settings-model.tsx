@@ -10,6 +10,7 @@ import {
   type SettingsRow,
   type SettingsTrack,
 } from '@liveworkspace/settings-ui';
+import { CookieChoiceRow } from '@liveworkspace/settings-ui';
 import { isAllSettingRow } from '@liveworkspace/settings';
 import type { TelemetryCategory } from '@livehuddle/api-schema';
 import type { AppearanceSetting } from '@livehuddle/ui';
@@ -77,6 +78,8 @@ export function settingsModel(
         return { ...row, kind: 'custom', render: () => <ShortcutsRow row={row} /> };
       case 'hideCursors':
         return { ...row, kind: 'custom', render: () => <HideCursorsRow row={row} /> };
+      case 'cookieChoice':
+        return { ...row, kind: 'custom', render: () => <CookieChoiceRow row={row} /> };
       case 'tokens':
         return { ...row, kind: 'custom', render: () => <SettingsTokensRow row={row} /> };
       case 'identity':

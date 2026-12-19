@@ -17,7 +17,8 @@ import { useContainerDropTarget } from '@/lib/container-drop-preview';
 
 // How a container shape shows what it holds (docs/specs/009-elements/container-shapes.md "How it looks", design 1A
 // Quiet Outline): nothing at rest; selected, a faint dashed ring round each element it holds; and while a drag drops
-// into one, its own outline lit in the selection blue with a soft halo. Drawn in the world layer, in canvas
+// into any container (a frame, lane, boundary or stack as well), its own outline lit in the selection blue with a soft
+// halo. Drawn in the world layer, in canvas
 // coordinates, never touching the document.
 
 // The ring: this far outside the held element's box and this rounded, in screen px; the line's alpha in percent.
@@ -74,9 +75,10 @@ function HeldRings({ elements, blue }: { elements: readonly Element[]; blue: str
   );
 }
 
-// The container shape a drag is dropping into: its element view carries `data-container-drop`, which globals.css
-// turns into a blue outline and halo that follow the shape's own silhouette (a drop-shadow follows its alpha). An
-// attribute rather than a render, so lighting a shape re-renders no element.
+// The container a drag is dropping into, of any kind: a frame, lane, boundary, stack or container shape
+// (docs/specs/008-canvas/drag-preview.md "Dropping into a container"). Its element view carries `data-container-drop`, which
+// globals.css turns into a blue outline and halo that follow its own silhouette (a drop-shadow follows its alpha). An
+// attribute rather than a render, so lighting a container re-renders no element.
 function DropHalo({ blue }: { blue: string }) {
   const target = useContainerDropTarget();
   useEffect(() => {

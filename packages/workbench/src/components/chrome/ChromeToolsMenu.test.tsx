@@ -595,3 +595,50 @@ describe('a level inside a tool', () => {
     await waitFor(() => expect(popover()!.getAttribute('aria-label')).toBe('Tools'));
   });
 });
+
+// footer-tools-menu.md "Opens at its final size" (Work Tracker 1959): opened straight at a tool whose body is still
+// arriving (a pinned Layers' first open), Tools stays out of sight until the body draws, so it never shows the skeleton's
+// height and then shrinks to the tool's.
+describe('opening straight at a tool', () => {
+  function Lazy({ ready }: { ready: boolean }) {
+    return ready ? (
+      <p>Layers body</p>
+    ) : (
+      <div role="status" aria-busy="true" aria-label="Loading Layers" />
+    );
+  }
+  const layers = (ready: boolean): ChromeToolsItem => ({
+    id: 'layers',
+    group: 'canvas',
+    label: 'Layers',
+    description: 'Layers line.',
+    icon: glyph,
+    onSelect: () => {},
+    view: () => <Lazy ready={ready} />,
+  });
+
+  it('holds Tools out of sight while the tool’s skeleton shows, then shows it at the tool with focus in', async () => {
+    const { rerender } = render(<ChromeToolsMenu app="livediagram" items={[layers(false)]} />);
+    await act(async () => requestToolsView('layers'));
+    await waitFor(() => expect(popover()).not.toBeNull());
+    expect(popover()!.hasAttribute('data-stepped-aside')).toBe(true);
+    rerender(<ChromeToolsMenu app="livediagram" items={[layers(true)]} />);
+    await waitFor(() => expect(popover()!.hasAttribute('data-stepped-aside')).toBe(false));
+    expect(screen.getByText('Layers body')).toBeTruthy();
+    expect(document.activeElement).toBe(headerBack());
+  });
+
+  it('shows a tool whose body is already in from its first frame', async () => {
+    render(<ChromeToolsMenu app="livediagram" items={[layers(true)]} />);
+    await act(async () => requestToolsView('layers'));
+    await waitFor(() => expect(popover()).not.toBeNull());
+    expect(popover()!.hasAttribute('data-stepped-aside')).toBe(false);
+    expect(screen.getByText('Layers body')).toBeTruthy();
+  });
+
+  it('never holds the list', () => {
+    render(<ChromeToolsMenu app="livediagram" items={[layers(false)]} />);
+    fireEvent.click(tools());
+    expect(popover()!.hasAttribute('data-stepped-aside')).toBe(false);
+  });
+});

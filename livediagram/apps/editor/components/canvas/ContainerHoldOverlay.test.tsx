@@ -81,4 +81,23 @@ describe('the drop halo', () => {
     expect(node.hasAttribute('data-container-drop')).toBe(false);
     node.remove();
   });
+
+  it('moves from a frame to a boundary inside it as the drag goes deeper', () => {
+    const frame = document.createElement('div');
+    frame.setAttribute('data-element-id', 'frame');
+    const boundary = document.createElement('div');
+    boundary.setAttribute('data-element-id', 'boundary');
+    document.body.append(frame, boundary);
+    render(<ContainerHoldOverlay elements={[]} />);
+    act(() => setContainerDropTarget('frame'));
+    expect(frame.hasAttribute('data-container-drop')).toBe(true);
+    act(() => setContainerDropTarget('boundary'));
+    expect(frame.hasAttribute('data-container-drop')).toBe(false);
+    expect(frame.style.getPropertyValue('--container-drop')).toBe('');
+    expect(boundary.hasAttribute('data-container-drop')).toBe(true);
+    act(() => setContainerDropTarget(null));
+    expect(boundary.hasAttribute('data-container-drop')).toBe(false);
+    frame.remove();
+    boundary.remove();
+  });
 });

@@ -1,4 +1,5 @@
 import { TERMS_LABEL } from '@liveworkspace/sites';
+import { CookieSettingsButton } from '@liveworkspace/ui/consent';
 import { SECURITY_POLICY_URL } from '@liveworkspace/sites/security';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { listedApps } from '@/lib/apps';
@@ -94,6 +95,8 @@ export function Footer({ base = '' }: { base?: string }) {
           <a href={`${base}/licences`} className={linkClass}>
             Licences
           </a>
+          {/* The cookie choice again (liveworkspace/docs/specs/008-telemetry/telemetry.md "Changing it"). */}
+          <CookieSettingsButton className={`${linkClass} cursor-pointer text-left`} />
         </FooterColumn>
       </div>
     </footer>

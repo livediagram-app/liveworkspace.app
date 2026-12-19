@@ -124,7 +124,7 @@ export const WELCOME_DIALOG_CLOSED = chart(
 );
 
 // The Learn tours (docs/specs/007-editor/knowledge-tours.md "Telemetry"): six tours of liveknowledge itself, picked
-// from the Learn list in the footer. One stack for them all: offered, the list opened, started (and started per
+// from Learn in the footer. One stack for them all: offered, the list opened, started (and started per
 // tour), steps, how they end. The element tours and the Pages tour are retired (element-tours.md, pages-tour.md).
 const KNOWLEDGE_TOURS = [
   { token: 'FirstPage', title: 'Your First Page' },
@@ -141,7 +141,7 @@ export const KNOWLEDGE_TOURS_STARTED = chart(
   'UI',
   'Started',
   'Learn Tours Started',
-  'A tour picked from the Learn list, or rerun from Settings.',
+  'A tour picked in Learn, or rerun from Settings.',
   { types: knowledgeTourTokens() },
 );
 
@@ -179,7 +179,7 @@ export const KNOWLEDGE_TOURS_STACK: MetricStack = {
   stack: true,
   title: 'Learn Tours',
   blurb:
-    'The six tours of liveknowledge, from the Learn list in the footer: offered, opened, started, stepped through, finished or skipped.',
+    'The six tours of liveknowledge, from Learn in the footer: offered, opened, started, stepped through, finished or skipped.',
   members: [
     KNOWLEDGE_TOURS_OFFERED,
     KNOWLEDGE_TOURS_LISTED,

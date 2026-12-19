@@ -4,10 +4,10 @@ import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { createListeners } from '../../lib/listeners';
 
 // The tours on offer on this page (docs/specs/007-editor/editor-tour.md "Where it appears"): each tour host publishes
-// its tour here while the person could take it (in its mode, its kind selected, its tool in hand) and has not taken it
-// yet, and the footer's Start Tour button (TourOfferButton) offers the most relevant one. A taken tour (`seen`) is
-// never published: it comes back when its Settings › Getting Started switch is turned on again, which clears the record the host
-// reads. Nothing here starts a tour: only the button does.
+// its tour here while the person could take it (in its mode, its kind selected, its tool in hand), and the footer's
+// Learn button (TourOfferButton) is named for the most relevant one not yet taken. A taken tour (`seen`) stays here
+// marked `taken`, so Learn lists it as done, but never names the button: it does again when its Settings › Getting
+// Started switch is turned on, which clears the record the host reads. Nothing here starts a tour: Learn does.
 // A module store, like the modal guard: one editor per page.
 
 /** How specific a tour's moment is: the most specific on offer wins the button. */
@@ -53,9 +53,11 @@ export type TourOffer = {
   start: () => void;
   /** The first time this offer is on the button in a page load: the host's own literal telemetry. */
   onShown?: () => void;
-  /** The host opens its own Learn popover of lessons (livediagram's Watch It Built, liveplanner's tracks): when
-   *  it is the only offer, a press goes straight to it, and a second press closes it. */
+  /** The host publishes its own lessons to Learn (useLearnLessons: livediagram's Watch It Built, liveplanner's
+   *  tracks), so Learn lists those and not this offer; its `start` opens Learn. */
   ownPanel?: boolean;
+  /** Taken (the host's `seen`): never names the button; Learn lists it as done. */
+  taken?: boolean;
   /** Its glyph on the Learn row's plate (a play mark when absent). */
   icon?: ReactNode;
   /** How long it is ("6 steps"), worked out only as Learn opens, so offering it costs nothing; may load. */
@@ -69,10 +71,11 @@ let top: TourOffer | null = null;
 let all: readonly TourOffer[] = [];
 const listeners = createListeners();
 
-// The most specific offer; between equals, the latest published.
+// The most specific offer not yet taken; between equals, the latest published.
 function pick(): TourOffer | null {
   let best: (TourOffer & { order: number }) | null = null;
   for (const offer of offers.values()) {
+    if (offer.taken) continue;
     if (!best || offer.rank > best.rank || (offer.rank === best.rank && offer.order > best.order))
       best = offer;
   }
@@ -84,12 +87,12 @@ export function publishTourOffer(id: string, offer: TourOffer | null): void {
   if (offer) offers.set(id, { ...offer, order: ++order });
   else if (!offers.delete(id)) return;
   top = pick();
-  // Every offer, most specific first and, between equals, the latest: the Learn popover's rows.
+  // Every offer, taken ones too, most specific first and, between equals, the latest: Learn's lessons.
   all = [...offers.values()].sort((a, b) => b.rank - a.rank || b.order - a.order);
   listeners.notify();
 }
 
-/** The offer on the button now, or null for none. */
+/** The offer naming the button now, or null for none (every one taken, or none on offer). */
 export function tourOffer(): TourOffer | null {
   return top;
 }
@@ -106,10 +109,11 @@ export function useTourOffers(): readonly TourOffer[] {
 const EMPTY: readonly TourOffer[] = [];
 
 /**
- * Offers a host's tour on the footer button while `offer` is non-null and not `seen`, and takes it back when null,
- * seen, or on unmount. `seen` is the host's taken record, the same one its Settings › Getting Started switch reads (on means not
- * seen), so a finished or skipped tour leaves the button and its switch brings it back. Republished only when its name
- * or rank changes; `start` and `onShown` are read when called, so a host may pass fresh closures every render.
+ * Offers a host's tour while `offer` is non-null, and takes it back when null or on unmount. `seen` is the host's taken
+ * record, the same one its Settings › Getting Started switch reads (on means not seen): a seen tour stays on offer
+ * marked taken, so Learn lists it as done, but no longer names the button, and its switch brings it back. Republished
+ * only when its words, rank or taken state change; `start` and `onShown` are read when called, so a host may pass fresh
+ * closures every render.
  */
 export function useOfferTour(
   id: string,
@@ -120,7 +124,7 @@ export function useOfferTour(
     rank: number;
     start: () => void;
     onShown?: () => void;
-    /** The tour is taken (started, finished or skipped): withheld from the button until it is offered again. */
+    /** The tour is taken (started, finished or skipped): it no longer names the button, and Learn shows it done. */
     seen?: boolean;
     ownPanel?: boolean;
     icon?: ReactNode;
@@ -131,7 +135,8 @@ export function useOfferTour(
   useEffect(() => {
     latest.current = offer;
   });
-  const name = offer && !offer.seen ? offer.name : null;
+  const name = offer ? offer.name : null;
+  const taken = offer?.seen === true;
   const rank = offer?.rank ?? 0;
   const label = offer?.label;
   const description = offer?.description;
@@ -147,6 +152,7 @@ export function useOfferTour(
       ...(label ? { label } : {}),
       ...(description ? { description } : {}),
       ...(ownPanel ? { ownPanel } : {}),
+      ...(taken ? { taken } : {}),
       rank,
       start: () => latest.current?.start(),
       onShown: () => latest.current?.onShown?.(),
@@ -156,7 +162,7 @@ export function useOfferTour(
       },
       length: () => latest.current?.length?.(),
     });
-  }, [id, name, label, description, rank, ownPanel]);
+  }, [id, name, label, description, rank, ownPanel, taken]);
   useEffect(() => () => publishTourOffer(id, null), [id]);
 }
 

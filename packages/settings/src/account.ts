@@ -221,6 +221,17 @@ export const EXTENSION_CATEGORY = {
     'browser extension chrome brave edge chromium add-on addon plugin install web store toolbar side panel command bar capture clip screenshot new tab live links',
 } as const;
 
+// Settings › Privacy › Cookie Choice (liveworkspace/docs/specs/008-telemetry/telemetry.md "Changing it", Work Tracker
+// 1946): this address's cookie choice, Accept and Decline in place. One row's words for every app's Settings (each
+// editor's catalogue and the shared account categories); kept in this browser for this site, not in the account.
+export const COOKIE_CHOICE_ROW_TEXT = {
+  key: 'cookieChoice',
+  label: 'Cookie Choice',
+  description:
+    'Whether this site keeps one cookie saying which link first brought you here, and a note of the last day you visited. Kept in this browser, for this site.',
+  keywords: 'cookie cookies consent banner pecr gdpr tracking first touch privacy',
+} as const;
+
 export const DATA_EXPORT_CATEGORY = {
   label: 'Your Data',
   description:

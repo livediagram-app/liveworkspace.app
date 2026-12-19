@@ -109,7 +109,7 @@ const expandButtons = (name: string) =>
 describe('Collapse Column', () => {
   it('lets a Viewer collapse a column to a strip and expand it, remembered on this browser', () => {
     const first = draw(plan(VIEWER));
-    // No cogs for a Viewer, but the chevron.
+    // No cogs for a Viewer: Collapse Column is on the head in the cog's place.
     expect(document.querySelector('[data-column-cog]')).toBeNull();
     fireEvent.click(collapseButton('In Progress')!);
     // The strip: its head's chevron and its cell, the count and name; the column's cards not drawn.
@@ -136,16 +136,25 @@ describe('Collapse Column', () => {
     expect(localStorage.getItem(boardCollapsedKey('b1'))).toBeNull();
   });
 
-  it("offers Collapse Column in an Editor's cog, which closes as the column collapses", () => {
+  it("offers Collapse Column in an Editor's cog only, which closes as the column collapses", () => {
     draw();
+    // No collapse button on an Editor's heads: the cog is each head's one button.
+    for (const name of ['To Do', 'In Progress', 'Review', 'Done']) {
+      expect(collapseButton(name)).toBeNull();
+    }
     fireEvent.click(screen.getByRole('button', { name: 'Review column settings' }));
     fireEvent.click(screen.getByRole('button', { name: 'Collapse Column' }));
     expect(screen.queryByRole('dialog', { name: 'Review column' })).toBeNull();
     expect(expandButtons('Review')).toHaveLength(2);
     expect(screen.queryByText('Card 3')).toBeNull();
-    // The strip's head chevron expands it too.
+    expect(stored().columns).toEqual(['review']);
+    // Focus follows to the strip's chevron.
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Expand Column, Review');
+    // The strip's head chevron expands it too, and focus comes back to the cog.
     fireEvent.click(screen.getByRole('button', { name: 'Expand Column, Review' }));
     expect(screen.getByText('Card 3')).toBeTruthy();
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Review column settings');
+    expect(collapseButton('Review')).toBeNull();
   });
 
   it('takes a drop on a strip: its cell is a drop target at the end of the column', () => {

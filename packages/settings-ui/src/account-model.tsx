@@ -16,6 +16,7 @@ import {
   ACCESSIBILITY_ROWS,
   CALL_SPACE_KEY,
   CALLS_CATEGORY,
+  COOKIE_CHOICE_ROW_TEXT,
   IN_APP_ROWS,
   NOTIFICATION_ROWS,
   PRIVACY_ROWS,
@@ -38,6 +39,7 @@ import { cloudSyncRows, type CloudSync } from './cloud-sync/cloud-sync-host';
 import type { PhoneHost } from './push/phone-host';
 import { PHONE_SECTION, phoneRows } from './push/phone-rows';
 import type { SettingsCategory, SettingsRow } from './model';
+import { CookieChoiceRow } from './CookieChoiceRow';
 
 export interface AccountSection {
   // The `all` scope as it stands, and how to change one of its keys (null deletes it).
@@ -115,6 +117,14 @@ const toggleRow =
     value: readAccountToggle(all, row),
     onChange: (next) => set(row.key, next),
   });
+
+// Cookie Choice (liveworkspace/docs/specs/008-telemetry/telemetry.md "Changing it", Work Tracker 1946), the same row as
+// every editor's Settings › Privacy (CookieChoiceRow).
+const COOKIE_CHOICE_ROW: SettingsRow = {
+  kind: 'custom',
+  ...COOKIE_CHOICE_ROW_TEXT,
+  render: () => <CookieChoiceRow row={COOKIE_CHOICE_ROW_TEXT} />,
+};
 
 const AI_KEYWORDS =
   'ai key api anthropic claude openai gpt chatgpt model provider built-in own key team billing';
@@ -209,7 +219,7 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
       id: 'privacy',
       label: 'Privacy',
       icon: accountCategoryTile('privacy'),
-      rows: toggle(PRIVACY_ROWS),
+      rows: [...toggle(PRIVACY_ROWS), COOKIE_CHOICE_ROW],
     },
     {
       id: 'accessibility',

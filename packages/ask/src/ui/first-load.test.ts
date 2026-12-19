@@ -50,8 +50,10 @@ describe("an editor's first load and Ask AI", () => {
       '@liveworkspace/settings-ui/ai-enabled',
       '@liveworkspace/sites',
       '@liveworkspace/ui',
+      '@liveworkspace/ui/lazy-panel',
       '@liveworkspace/ui/tool-explainer',
       '@liveworkspace/workbench/components/chrome/tools-door',
+      '@liveworkspace/workbench/lib/idle-prefetch',
       'react',
     ]);
   });
@@ -68,9 +70,11 @@ describe("an editor's first load and Ask AI", () => {
     expect(packages).toEqual(['react']);
   });
 
+  // A lazy panel prefetched once the page is idle (footer-tools-menu.md "Opens at its final size"): still a dynamic
+  // import, so the first load carries none of it.
   it('reaches the tool only through a dynamic import', () => {
     const row = readFileSync(join(UI, 'ask-tools-item.tsx'), 'utf8');
-    expect(row).toContain("lazy(() => import('./AskTool')");
+    expect(row).toContain("lazyPanel('AskTool', () => import('./AskTool')");
   });
 
   it.each([

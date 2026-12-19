@@ -67,6 +67,7 @@ function Bar({
         labels={labels}
         divider={<hr data-testid="divider" />}
         shown={shown}
+        leading={<span data-testid="lead">Quick Pick</span>}
         trailing={<span>Library</span>}
         {...(tourAnchors === undefined ? {} : { tourAnchors })}
         {...(scrollable === undefined ? {} : { scrollable })}
@@ -307,10 +308,13 @@ describe('More', () => {
 });
 
 describe('the buttons', () => {
-  it('draws a divider between bands, names, tour anchors and the trailing part', () => {
+  it('draws a divider between bands, names, tour anchors and the leading and trailing parts', () => {
     render(<Bar />);
     expect(screen.getAllByTestId('divider')).toHaveLength(1);
     expect(screen.getByText('Library')).toBeTruthy();
+    // The leading part (livediagram's Quick Pick) comes first in the bar's row, before the first category.
+    const row = screen.getByRole('toolbar');
+    expect(row.firstElementChild).toBe(screen.getByTestId('lead'));
     expect(button('Shapes').getAttribute('data-tour-id')).toBe('palette-category');
     expect(button('Lines').getAttribute('data-tour-id')).toBe('bar-lines');
     expect(screen.getByRole('toolbar', { name: 'Palette categories' })).toBeTruthy();

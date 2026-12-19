@@ -126,6 +126,17 @@ Undo and Redo stay in the bottom-right corner.
 
 Only one of the strip's menus is open at a time: opening one closes whichever other was open, and a click anywhere outside closes it.<ForApps app="livediagram,livedesign,livehuddle"> The menus are <Per livediagram="the selection mode, a category, the Library and Search" livedesign="the selection mode, a category, More, the Library and Search" livehuddle="a category, More and Search" all="a category and Search, with the selection mode, More and the Library where the strip has them" />.</ForApps>
 
+<AppNote app="livediagram">
+
+**Quick Pick.** In Diagram and Workshop mode, **Quick Pick** sits straight after the selection mode, before the first category: five of the elements you used last, newest first, each a tile with its keyboard shortcut in its corner. Click one, then click the canvas to drop it or drag to draw it, or drag it straight onto the canvas, exactly as from its own category; its shortcut works the same too.
+
+- **What it holds.** Using an element from any category, from Search or by its key puts it first once it lands on the canvas. When all five are taken, the one you used longest ago gives way. Using one already there just moves it to the front, so nothing is ever listed twice.
+- **Before you have used anything** it holds **Square**, **Circle**, **Diamond**, **Arrow** and the **Shape Pen**. Workshop mode has no Shape Pen, so it holds a **Sticky Note** in its place.
+- **Each mode keeps its own**, so only elements that mode's palette offers appear. They are kept in this browser, so they come back after a reload and in a new diagram.
+- **It never changes size.** Its five tiles keep their places, and a change fades in place rather than sliding, so nothing moves under your pointer. On a window too narrow for every name (about 1280 pixels wide or less), the categories show their icons alone to make room. On a phone all five sit in the row beside the selection mode, and the categories are one swipe along.
+
+</AppNote>
+
 ## The categories
 
 Each category on the strip opens a panel of its elements under its name:
@@ -156,10 +167,10 @@ Each category on the strip opens a panel of its elements under its name:
     }
   />
   groups down the left, with the open group's entries on the right and a search box across the top
-  that looks through every group. **Shapes** is a gallery the same way: a **Basic | Flowchart |
-  <Per livediagram="BPMN | " all="" />
-  Other** switch beside its search box picks the set of shapes it shows, shown as pictures, and it
-  reopens on the set you used last.
+  that looks through every group. **Shapes** is a gallery the same way: its sets, **Basic**,
+  **Flowchart**, <Per livediagram="**BPMN**, " all="" />and **Other**, run down the left with how
+  many shapes each holds, the set's shapes show as pictures beside them, the strip at the bottom
+  names the shape under your pointer and its key, and it reopens on the set you used last.
   <ForApps app="livediagram"> BPMN is in Diagram mode only.</ForApps> The **Browse** dropdown left
   of
   <Per livediagram="Icons'" all="the" /> search box turns it to the full-colour technology marks,
@@ -175,7 +186,7 @@ Each category on the strip opens a panel of its elements under its name:
 
 The names on the strip say what is inside, and the editor modes offer different categories: **Text** holds the words (Text, notes and comments) and **Draw** the pens and lines (Freehand, Shape Pen, Highlighter, Polygon, Arrow and Line), and in Workshop mode **Ask** puts a question to the room while **Session** holds the timers, reveals, records, reactions, selection-mode buttons and the links that take people somewhere. On a window too narrow for the names, the strip shows the categories' icons alone.
 
-<Figure caption="Rest on Shapes and its panel opens under it: a switch beside its search picks the set of shapes, Basic first.">
+<Figure caption="Rest on Shapes and its panel opens under it: its sets of shapes run down the left, Basic first, with its shapes beside them.">
   <DiagramToolbarCategoryFlyout />
 </Figure>
 

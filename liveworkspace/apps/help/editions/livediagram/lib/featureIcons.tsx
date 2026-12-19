@@ -1389,6 +1389,18 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M16.8 14.8h4.4" />
     </Glyph>
   ),
+  // Canvas category: Find & Replace, as the tool's own icon (two lines swapped by a curved arrow).
+  'find-and-replace': (
+    <Glyph>
+      <path d="M14 4a1 1 0 0 1 1-1" />
+      <path d="M15 10a1 1 0 0 1-1-1" />
+      <path d="M21 4a1 1 0 0 0-1-1" />
+      <path d="M21 9a1 1 0 0 1-1 1" />
+      <path d="m3 7 3 3 3-3" />
+      <path d="M6 10V5a2 2 0 0 1 2-2h2" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+    </Glyph>
+  ),
   // Canvas category: Undo / Redo.
   undo: (
     <Glyph>

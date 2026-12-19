@@ -567,3 +567,35 @@ describe('dropping an icon as a Shape', () => {
     expect(iconDropAsShape(el, { kind: 'square', iconMode: 'shape' })).toBe(el);
   });
 });
+
+// docs/specs/010-palette/palette-top-level-categories.md "The Shapes gallery's groups" (Work Tracker 1965): a UML or ER
+// tile lands at the notation's own size, whatever is selected, an ellipse stays one, and the solid dot is filled.
+describe('buildDrawnBoxed for a notation tile', () => {
+  const donor = { ...createShape('square', 0, 0), width: 300, height: 150 };
+  it('keeps the notation’s size on a tap, even with a shape selected', () => {
+    const useCase = buildDrawnBoxed(
+      { type: 'shape', kind: 'circle', variant: 'uml-use-case' },
+      400,
+      300,
+      400,
+      300,
+      donor,
+      tab(),
+    );
+    expect([useCase.width, useCase.height]).toEqual([160, 72]);
+    expect(useCase.x).toBe(320);
+    const dot = buildDrawnBoxed(
+      { type: 'shape', kind: 'circle', variant: 'uml-initial' },
+      0,
+      0,
+      0,
+      0,
+      donor,
+      tab(),
+    );
+    expect([dot.width, dot.height]).toEqual([28, 28]);
+    // The Solid preset's look, not the bare factory's.
+    expect(dot.type === 'shape' && dot.colorPreset).toBe('solid');
+    expect(dot.fillColor).toBeTruthy();
+  });
+});

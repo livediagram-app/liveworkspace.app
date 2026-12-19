@@ -46,7 +46,8 @@ export function WatchItBuiltPlayer({
   card: TopicCard;
   // Whether the mode has another topic: More Topics shows once this one has played.
   hasMore: boolean;
-  onEnded: (how: ReplayEnd) => void;
+  // How it ended, and how much of it played (ms), so a skip shows how far it got in Learn.
+  onEnded: (how: ReplayEnd, watchedMs: number) => void;
 }) {
   const ctx = useEditorContext();
   const menuOpen = !!useReplayState().menu;
@@ -135,15 +136,19 @@ export function WatchItBuiltPlayer({
     resumeTelemetry();
   };
   const teardownRef = useLatest(teardown);
+  const playedRef = useLatest(clock);
   const end = useCallback(
     (how: ReplayEnd) => {
       teardownRef.current();
       track('UI', 'Ended', how === 'skipped' ? 'TourSkipped' : 'TourCompleted');
+      const at = playedRef.current;
+      const watchedMs =
+        chapters.slice(0, at.index).reduce((sum, c) => sum + c.ms, 0) + Math.max(0, at.ms);
       setCursor(null);
       setClock(STOPPED);
-      onEnded(how);
+      onEnded(how, watchedMs);
     },
-    [onEnded, teardownRef],
+    [onEnded, teardownRef, playedRef, chapters],
   );
   const endRef = useLatest(end);
 

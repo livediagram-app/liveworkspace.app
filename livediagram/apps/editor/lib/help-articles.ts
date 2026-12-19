@@ -18,6 +18,8 @@ import { COMMUNITY_HELP } from '@livediagram/help-registry/community';
 import { helpPathTelemetryId } from '@livediagram/help-registry/telemetry';
 
 export const HELP_ARTICLES = {
+  // Tools > Find > Find & Replace (components/find-replace).
+  findAndReplace: 'canvas/find-and-replace',
   // Sharing
   sharing: 'collaboration/sharing',
   shareLinkExpiry: 'collaboration/sharing/share-link-expiry',
@@ -145,6 +147,10 @@ export type HelpArticleKey = keyof typeof HELP_ARTICLES;
 // the same article say the same thing, and a `?` never falls back to a bare
 // "Learn More" that tells the reader nothing about where it goes.
 export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description: string }> = {
+  findAndReplace: {
+    title: 'Learn about Find & Replace',
+    description: 'Find text on one tab or every tab, and replace one match or all of them.',
+  },
   eventStormingBoards: {
     title: 'Learn about event-storming boards',
     description: 'Lanes, next-note buttons, and importing a photo of the wall.',
