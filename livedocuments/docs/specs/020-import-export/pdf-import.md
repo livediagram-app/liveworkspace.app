@@ -44,6 +44,9 @@ What the pages become follows the tab:
   **Classic slide**). Article pages take the first PDF page's orientation and the paper size nearest its shape (A4
   or US Letter, A4 when equally near); every page of an article shares one size
   ([Article pages](../007-editor/article-pages.md)).
+- **Scans and JPEG 2000 pictures draw.** PDF.js's decoders for JBIG2 (black-and-white scans) and JPEG 2000 pictures
+  come with the import, fetched only when a page holds such a picture. Colour profiles (ICC) use PDF.js's own
+  conversion, close to the profile's colours.
 - **Drawn in the browser** at **twice** the page's size on screen (a PDF point is 96/72 px), for sharpness, but never
   larger than **2048 px** on its longest side, the [import image pipeline](import-image-pipeline.md)'s own longest
   side, so a page's picture is never drawn larger than the pipeline would keep and stays well under its 10 MB per
@@ -53,9 +56,16 @@ What the pages become follows the tab:
   uploaded to the importer's gallery, or embedded in an Offline Mode document under its 8 MB budget. A picture the
   pipeline cannot store stays an **empty image placeholder** filling its page, and the report names why.
 - **Its words become its description.** The page's text, as the PDF reader extracts it, becomes the picture's alt
-  text ([Image element + per-owner gallery](../009-elements/images.md)), so a screen reader and Ask AI read it. It is
-  cleaned as any alt text is (one line, at most 250 characters); a longer page's text is cut at the last whole word
-  that fits and ends in "…". A page with no text (a scan) has no description.
+  text ([Image element + per-owner gallery](../009-elements/images.md)), so a screen reader and Ask AI read it
+  ([Ask AI](../013-workspace/ask-ai.md) "What is read"). It is cleaned as any alt text is (one line, at most 250
+  characters); a longer page's text is cut at the last whole word that fits and ends in "…". A page with no text (a
+  scan) has no description.
+- **A slide keeps the whole text in its notes.** On a slide page, the page's text, its lines kept, also becomes the
+  slide's speaker notes ([Speaker note cards](../012-collaboration/speaker-note-cards.md), one card, as a
+  PowerPoint's notes come in), so the presenter has every word the picture holds. A page's notes take at most
+  **2,000** characters, and one import at most **64,000** across its pages, shared evenly past 32 pages (640 a page
+  at 100), so the deck still saves within its size; a longer page is cut at a whole word with "…". An article page has
+  no notes of its own, so an article keeps the description only.
 - **The article's writing** is one empty paragraph: the pictures are loose elements on their pages, in front of it,
   so every page stays (an article page with something on it is never removed).
 
@@ -124,5 +134,4 @@ Import is an Editor's, as every import is ([Word and PowerPoint import](office-i
 - Asking for a PDF's password.
 - PDF forms, annotations, links and attachments.
 - Choosing which pages to import (import the whole file; delete pages after).
-- Decoding JBIG2 and JPEG 2000 pictures inside a PDF, and its colour profiles: PDF.js decodes those with
-  WebAssembly modules not shipped yet, so such a picture draws blank (most scans use JPEG, which draws).
+- Exact ICC colour profiles (PDF.js's profile module is not shipped; its own conversion is close).

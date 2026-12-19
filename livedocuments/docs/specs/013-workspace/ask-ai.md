@@ -9,7 +9,8 @@ allowance and the route. This spec says only what is livedocuments's own.
 
 ## What is read
 
-Every tab's elements that hold words, the ones the Search panel reads: an element's label and a table's cells. Asking loads the tabs not yet opened, as opening Search does.
+Every tab's elements that hold words, the ones the Search panel reads: an element's label and a table's cells, and a
+picture's description (its alt text, an imported PDF page's words among them). Asking loads the tabs not yet opened, as opening Search does.
 
 ## A source opens
 

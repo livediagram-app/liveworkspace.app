@@ -66,7 +66,7 @@ handed (the real one by default), so every other module runs in Node under Vites
 5. Page 1's size decides the page kind: `pdfTabKind(choice, fixed, first)`: a fixed kind wins; else `slide` or
    `article` as chosen; else `auto`: `widthPt > heightPt` → `slide`, otherwise `article` (square is portrait, D78).
 6. The session is made (`deps.createSession()`); stage `pages` `{ done: 0, total }`.
-7. For each page in order: `page.text()` → `pageAltText`; `pdfRenderSize(widthPt, heightPt)` → `page.render(w, h)`
+7. For each page in order: `page.text()` is kept, and `pageAltText` of it is the alt; `pdfRenderSize(widthPt, heightPt)` → `page.render(w, h)`
    → a blob; `page.release()`; the blob is handed to `session.store({ kind: 'blob', blob, name: 'page-n.webp' },
 { width: w, height: h })` without awaiting; when three stores are in flight drawing waits for one. Each store's
    settling bumps `done`. Between pages the loop yields a macrotask (`setTimeout(0)`), so input is handled.
@@ -74,7 +74,9 @@ handed (the real one by default), so every other module runs in Node under Vites
 8. A page that would not open has no size: it takes the first opened page's, which also decides the kind (D81).
    `buildPdfTab(pictures, kind, tabName)`; its saved size over `MAX_TAB_BYTES` (cloud only) → `too-large-for-tab`.
 9. Always: `source.destroy()` (terminates the workers) in a `finally`.
-10. `{ ok: true, tab, summary: pdfImportSummary(n), failures: pdfImportReport(outcomes) }`.
+10. On a slide tab, each page with text gives `{ pageId, notes: pageNotesText(text, pdfNotesRoom(n)) }` (D82).
+11. `{ ok: true, tab, slides?, summary: pdfImportSummary(n), failures: pdfImportReport(outcomes) }`. `useTabImport`
+    hands `slides` to the Slide Deck (`onSlidesImported`, as a PowerPoint's notes), in the same import.
 
 `buildPdfTab`:
 
@@ -98,13 +100,22 @@ nearer wins, A4 on a tie. `slideSizeForPdf`: 16:9 against 4:3 by the same ratio,
 last space before `IMAGE_ALT_MAX - 1` characters (or at that length when no space) and `…` added; then
 `cleanImageAlt`. Empty → no `alt`.
 
+`pageNotesText(text, max)`: lines kept, white space within a line to one space, empty lines dropped, joined by line
+breaks; past `max`, cut at the last white space and `…` added. `pdfNotesRoom(n) = min(PDF_NOTES_PAGE_MAX,
+floor(PDF_NOTES_BUDGET / n))` (2,000 and 64,000, D82).
+
 ### pdfjs.ts
 
 - Loads the legacy build of PDF.js (D80) by dynamic import, once.
 - Per document: `workerPort = new Worker(new URL('./pdf.worker.ts', import.meta.url), { type: 'module' })`; where
   `OffscreenCanvas` exists, `rendererPorts = [new Worker(new URL('./pdf-renderer.worker.ts', …))]`, else `[]` (PDF.js
   then draws on the page). Both are terminated by `destroy()`.
-- `getDocument({ data: bytes, useSystemFonts: true, stopAtErrors: false, enableXfa: false })`; no password callback.
+- `getDocument({ data: bytes, useSystemFonts: true, useWasm: true, useWorkerFetch: false, BinaryDataFactory:
+PdfBinaryData, stopAtErrors: false, enableXfa: false })`; no password callback.
+- `PdfBinaryData` (D83): PDF.js's worker asks the page for a decoder's bytes; `fetch({ kind: 'wasmUrl', filename })`
+  answers `jbig2.wasm` and `openjpeg.wasm` from `PDF_WASM_FILES`, each a `new URL('pdfjs-dist/wasm/…',
+import.meta.url)` the bundler emits as its own hashed asset; anything else (CMaps, standard fonts, `qcms_bg.wasm`)
+  is refused and PDF.js goes on without it.
   A rejection named `PasswordException` → `password`; `InvalidPDFException` → `not-a-pdf`.
 - `page(n)`: `getPage(n)`, its viewport at scale 1 (rotation applied) is `widthPt` x `heightPt`. `text()` joins
   `getTextContent()` items' `str`, a space between items and a line break for `hasEOL`. `render(w, h)`: a
@@ -124,7 +135,7 @@ type PdfImportDeps = {
   open?: (bytes: Uint8Array) => Promise<PdfSource>;
 };
 type PdfImportResult =
-  | { ok: true; tab: Tab; summary: string; failures: ReportLine[] }
+  | { ok: true; tab: Tab; slides?: PdfSlideNotes[]; summary: string; failures: ReportLine[] }
   | { ok: false; failure: PdfImportFailure; count?: number };
 ```
 
