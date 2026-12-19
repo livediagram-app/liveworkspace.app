@@ -15,7 +15,8 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn(), titleCaseType: (s: string) =
 async function pick(kind: TemplateKind, start: Tab, live: Tab = start) {
   let tabs: Tab[] = [live];
   const nameDocument = vi.fn();
-  const seatTemplateSlides = vi.fn<(tabId: string, slides: readonly Slide[]) => void>();
+  const seatTemplateSlides =
+    vi.fn<(tabId: string, slides: readonly Slide[], landed: readonly string[]) => void>();
   const { result, rerender } = renderHook(
     ({ shown }: { shown: Tab[] }) =>
       useTemplateFlow({
@@ -57,8 +58,10 @@ describe('chooseTemplate and the deck', () => {
   it("seats a presented template's slides, on its tab, naming what landed", async () => {
     const { seatTemplateSlides, tab } = await pick('business-model-canvas', empty);
     expect(seatTemplateSlides).toHaveBeenCalledTimes(1);
-    const [tabId, slides] = seatTemplateSlides.mock.calls[0]!;
+    const [tabId, slides, landed] = seatTemplateSlides.mock.calls[0]!;
     expect(tabId).toBe('t2');
+    // What landed, so Undo of the land takes the slides with it.
+    expect(landed).toEqual(tab.elements.map((e) => e.id));
     expect(slides.map((s) => s.name)).toEqual(
       TEMPLATE_SLIDES['business-model-canvas']!.map((s) => s.name),
     );
@@ -82,8 +85,12 @@ describe('chooseTemplate and the deck', () => {
   );
 
   it('seats no slides for a template nobody presents, clearing what the tab still named', async () => {
-    const { seatTemplateSlides } = await pick('swot', empty);
-    expect(seatTemplateSlides).toHaveBeenCalledWith('t2', []);
+    const { seatTemplateSlides, tab } = await pick('swot', empty);
+    expect(seatTemplateSlides).toHaveBeenCalledWith(
+      't2',
+      [],
+      tab.elements.map((e) => e.id),
+    );
   });
 
   it('adds nothing when the tab already has work on it', async () => {

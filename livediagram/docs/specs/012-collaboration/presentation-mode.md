@@ -108,10 +108,18 @@ hand with the template (`template-slides-data.ts` in `@livediagram/templates`), 
   whose elements were all deleted. Before Work Tracker 1962 those stayed, and the next template's deck ran after them
   as blank screens (pick the Gantt chart, undo it, pick the Flowchart: four blank slides before the flowchart's own).
   So the editor's land drops every slide on that tab before it appends the template's own (`seatTemplateSlides`),
-  whether the template seeds a deck or not; slides on other tabs keep their places. The deck still has no undo of its
-  own: undoing the template leaves its slides, which frame nothing until the tab takes a template again or they are
-  deleted, as any slide whose elements have gone. A document saved with such slides keeps them; picking a template on
-  that empty tab clears them, and the Slide Deck page deletes them as before.
+  whether the template seeds a deck or not; slides on other tabs keep their places. A document saved with such slides
+  (made before this) keeps them; picking a template on that empty tab clears them, and the Slide Deck page deletes
+  them as before.
+- **A template's slides follow its land** (Work Tracker 1962, coordinator's decision, 2026-12-19). The slides a
+  template seeds belong to the land that made them: **Undo** of the land takes them out of the deck, so pick the Gantt
+  chart, Undo, and Present offers none of them, and **Redo** puts them back at the places they had. Only the land's
+  own slides that show nothing once its elements are gone move: a seeded slide someone has since filled with their
+  own work stays, and slides made by hand stay outside the canvas history, as the deck always has. The editor keeps
+  each tab's last land for the session (`followTemplateLand`, `apps/editor/lib/template-land-slides.ts`) and follows
+  it as the tabs change, saving the deck each time it moves; a later template on that tab replaces the land it
+  follows. A deck reloaded from the server holds no land, so an undo across a reload, which the history does not
+  offer, never arises.
 - **The others seed nothing.** Workshop boards are run, not presented, and a diagram is read whole; neither touches
   the deck.
 

@@ -99,8 +99,20 @@ export function withAppendedSlides(
 // packages/document/src/slide-deck.ts: a template's slides seated on the tab it landed on, after dropping every slide
 // that tab already held (an empty tab's slides frame nothing, Work Tracker 1962)
 export function seatTemplateSlides(deck: Deck, tabId: string, added: readonly Slide[]): Deck;
-// apps/editor: useSlideDeck(...).seatTemplateSlides(tabId, slides), called by useTemplateFlow on every land (no slides:
-// it only clears); lib/new-document-content.ts newDocumentPresentation(kind, tab)
+// apps/editor: useSlideDeck(...).seatTemplateSlides(tabId, slides, landedIds), called by useTemplateFlow on every land
+// (no slides: it only clears); lib/new-document-content.ts newDocumentPresentation(kind, tab)
+// apps/editor/lib/template-land-slides.ts: a land's slides follow its undo and redo (spec "A template's slides follow
+// its land"); useSlideDeck keeps each tab's last land and runs this on every change of the tabs
+export function newTemplateLand(
+  tabId: string,
+  landed: readonly string[],
+  slides: readonly Slide[],
+): TemplateLand;
+export function followTemplateLand(
+  deck: Deck,
+  land: TemplateLand,
+  tab: Tab | undefined,
+): { deck: Deck; land: TemplateLand };
 // apps/mcp/src/template-deck.ts
 export function appendTemplateDeck(env, token, documentId, kind, tab): Promise<string | null>; // the note
 ```
@@ -157,6 +169,8 @@ the elements whose centre lies in the region and that are no bigger than it; arr
 | A template slide's anchor is gone from the tab              | That slide is left out; the others seed                                  |
 | A template lands on a tab with work on it                   | Nothing lands, so no slides are appended                                 |
 | A template lands on an empty tab some slides still name     | `seatTemplateSlides` drops them first, then adds the template's own      |
+| A template land is undone                                   | Its slides that now show nothing are parked out of the deck, and saved   |
+| That land is redone                                         | The parked slides return to their places; one already back is skipped    |
 | `add_tab` cannot read or write the deck                     | The tab stays made; the result's note says the slides were not added     |
 | An appended slide the deck already holds                    | Skipped by id, on the api and in every editor; nothing added twice       |
 | `appendSlides` with `presentation`, or not slides           | 400 `invalid appendSlides`, nothing written                              |
