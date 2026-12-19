@@ -27,11 +27,10 @@ export function AccountTileLink() {
   );
 }
 
-/** The hero's second promise: "No sign-up needed" says nothing to someone signed in, so they read that it's free. */
-export function SignUpPromise() {
-  const session = useSession();
-  return <>{signedIn(session.state) ? 'Free to start' : 'No sign-up needed'}</>;
-}
+/** The hero's last promise (HeroPromises): "No sign-up needed" says nothing to someone signed in, so they read that
+ *  it's free. */
+export const SIGNED_OUT_PROMISE = 'No sign-up needed';
+export const SIGNED_IN_PROMISE = 'Free to start';
 
 export const CLOSING_PRIMARY =
   'relative touch-target-y inline-flex min-h-12 items-center rounded-full forced-edge bg-white px-6 text-sm font-semibold text-slate-900 shadow-lg transition hover:-translate-y-px hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';

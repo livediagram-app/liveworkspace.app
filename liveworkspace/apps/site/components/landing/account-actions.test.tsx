@@ -9,16 +9,13 @@ import type { Session } from '@/lib/session';
 let session: Session = { state: 'checking' };
 vi.mock('@/lib/session', () => ({ useSession: () => session }));
 
-const { AccountTileLink, ClosingActions, SignUpPromise } = await import('./AccountActions');
+const { AccountTileLink, ClosingActions } = await import('./AccountActions');
 
 afterEach(cleanup);
 
 function page() {
   const { container } = render(
     <>
-      <span data-promise="">
-        <SignUpPromise />
-      </span>
       <AccountTileLink />
       <ClosingActions />
     </>,
@@ -40,7 +37,6 @@ describe('the front door’s account asks', () => {
         ['Create Your Free Account', '/sign-up?return=%2F'],
         ['Pick an App', '#apps'],
       ]);
-      expect(text).toContain('No sign-up needed');
       expect(text).toContain('Or start your work as a guest without signing in at all.');
     });
   }

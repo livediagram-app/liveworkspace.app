@@ -171,7 +171,11 @@ moves between them, and the one account that joins them.
    here after) and **Explore the apps**; signed in, the same two places show **Open Explorer** (primary, `/explorer`) and
    **Our Apps** (secondary, `#apps`) instead, in boxes of the same size and position (a fixed width from `sm`, full
    width on a phone), so nothing moves when the session resolves. Under them, one row: three ticked promises
-   (Open source, No sign-up needed (Free to start, signed in), No trackers or ads) and, on the same row, **the
+   (Open source, No trackers or ads, No sign-up needed (Free to start, signed in); the last holds both wordings, each
+   with its tick, in one grid cell, the other unseen, so it keeps the wider one's room in every state and the row never
+   rewraps or slides when the session resolves; last, its spare room falls at the row's end, and its words sit against
+   their tick, centred on a phone (`components/landing/HeroPromises.tsx`; the swap pulled the tour link up a line and
+   the hero's text with it, a CLS of 0.066 signed in, Work Tracker 1964) and, on the same row, **the
    tour** ([tours](../006-media/tours.md)): a quiet link with a play disc, "See it in five minutes", that leads down
    to the **tour band**, the first thing after the hero (`components/landing/TourBand.tsx`, the shared
    `TourTrigger` and `TourPoster`): in the page's theme (Work Tracker 1688), switching with it: in light a slate-50
