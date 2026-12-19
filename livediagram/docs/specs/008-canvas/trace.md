@@ -53,11 +53,12 @@ between the two is listed, shortest first.
 
 ## Direction and depth
 
-- **Direction**: **Upstream**, **Downstream** or **Both** (a three-way segmented control, Both first chosen). Both is
-  upstream and downstream together, each followed on its own: a box's siblings (another box its parent feeds) are not
-  part of its trace.
-- **Depth**: **1 step**, **2 steps** or **All** (All first chosen). A step is one arrow. All follows every arrow until
-  nothing new is reached.
+- **Direction** is said in the words people use: **Depends on** (upstream) and **Affects** (downstream), never
+  "upstream" or "downstream" on screen. It is chosen with the two tiles either side of the traced box (The view,
+  below): both pressed is Both (first chosen), one pressed shows only that side. Both is the two together, each followed
+  on its own: a box's siblings (another box its parent feeds) are not part of its trace.
+- **Depth**: **1 step**, **2 steps** or **All** (a segmented control, All first chosen). A step is one arrow. All
+  follows every arrow until nothing new is reached.
 - **Cycles never loop**: each box is reached once, at its fewest steps. An arrow that closes a cycle back into the
   traced set is still drawn at full strength, so the loop is visible.
 - Direction and depth are kept while the tool is open, for every box picked; they start again at Both and All the next
@@ -67,6 +68,11 @@ between the two is listed, shortest first.
 
 - The traced box, every box reached and every arrow followed stay as they are; **everything else on the tab fades** to
   `TRACE_FADE_OPACITY` (0.15), at once: an ease would replace the transitions some elements already carry.
+- **The panel's colours ring the boxes** (Work Tracker 1975: the canvas and the panel use the same colours and words for
+  each direction): the traced box wears a sky ring (the brand's, as a selection does), each box it depends on a violet
+  ring, each box it affects a teal ring, each an outline just outside the box, so its own fill and border are never
+  changed. A box on both sides (a cycle) wears the violet ring. With routes showing, the chosen route's boxes wear the
+  sky ring of the two ends and the violet of the hops between. The rings are drawn in the same stylesheet as the fade.
 - The fade is a style the editor adds to its own page while the tool is open, keyed by element id: it never touches a
   stored style, never reaches an export, a snapshot, a thumbnail or the Map, and nobody else on the tab sees it.
 - Changing the tab (an edit by anyone) traces again from the tab as it is; a traced box that is deleted ends the trace,
@@ -74,20 +80,41 @@ between the two is listed, shortest first.
 
 ## The view
 
+Redesigned (Work Tracker 1975; Thomas, 2026-12-19: "Trace Tool UI needs improving its basic and rubbish and hard to
+understand"), in one visual language with [Diagram Check](diagram-check.md) (Work Tracker 1976). The design and the
+directions weighed are on the Design canvas linked from the PR (Option A, Flow Header).
+
 From top to bottom, under Tools' band (its title **Trace**, its line the tool's line):
 
-1. **The pickers**: **Box** (the traced box) and **Route to** (none, or the second box).
-2. **Direction** and **Depth**, each a segmented control, hidden while routes show.
-3. **The summary line**, naming the box by its label in quotes:
-   - Downstream: `"Payments" affects 7 boxes`; none: `Nothing depends on "Payments"`.
-   - Upstream: `"Payments" depends on 3 boxes`; none: `"Payments" depends on nothing`.
+1. **The flow card**, a soft card that reads the way the arrows run: on the left the **Depends on** tile, in the
+   middle the traced box, on the right the **Affects** tile, small arrows between them.
+   - Each tile holds its word in small caps, its count in large figures and "box" or "boxes" under it, in its colour:
+     violet for Depends on, teal for Affects, the colours the canvas rings use. A pressed tile is filled with its
+     colour's tint and ringed; an unpressed one is a dashed outline. Pressing a tile toggles it; the last pressed tile
+     stays pressed (one side is always shown). They are toggle buttons (`aria-pressed`).
+   - The traced box is the **Box** picker itself: a native select drawn as a chip with the sky ring, listing every box
+     joined by an arrow, by label, A to Z (and the traced box though it has none), with "Traced box" under it.
+   - A box no arrow touches: both tiles read 0 and "nothing" and are disabled, and the list is replaced by the shared
+     compact empty state, **No arrows to or from "Audit Log"**: "Draw an arrow to or from it, or press another box."
+2. **Depth**, a segmented control: 1 step, 2 steps, All.
+3. **Route to**, a native select under it ("None", or the second box), for the routes between two boxes.
+4. **The summary line**, naming the box by its label in quotes:
+   - Affects only: `"Payments" affects 7 boxes`; none: `Nothing depends on "Payments"`.
+   - Depends on only: `"Payments" depends on 3 boxes`; none: `"Payments" depends on nothing`.
    - Both: `"Payments" depends on 3 boxes and affects 7` (either side may read "nothing"); none:
      `"Payments" has no arrows to other boxes`.
-4. **The list** of traced boxes, in steps order (fewest first), then by label: each row its label and its step count
-   ("1 step", "2 steps"). With Both, two groups, **Depends On** and **Affects**, each with its count; a box in both (a
-   cycle) is in both. Pressing a row brings that box into view, centred, at the zoom the canvas is at; it does not
-   change the selection, so the trace stays.
-5. **Copy as List** and **Clear**. Clear ends the trace (back to Pick a box to trace) and keeps the tool open.
+5. **The lists**: **Depends On** then **Affects**, each a small-caps heading in its colour with its count, each row a
+   small square in that colour holding the row's step count ("1", "2"), its label, and "1 step" / "2 steps" on the
+   right, in steps order (fewest first), then by label. A box in both (a cycle) is in both. Past `TRACE_GROUP_SHOWN`
+   (8) rows a group ends with **Show N more**, which shows the rest. Pressing a row brings that box into view, centred,
+   at the zoom the canvas is at; it does not change the selection, so the trace stays.
+6. **Copy as List** and **Stop Tracing** at the foot, Stop Tracing showing its key, Esc, on a wide screen. Stop
+   Tracing ends the trace (back to Pick a box to trace) and keeps the tool open.
+
+**Nothing traced**: in place of the flow card, a dashed card with the route glyph, **Pick a box to trace**, its line
+("Press a box on the canvas. Shift-click a second box for the routes between them.") and the **Box** picker; under it a
+two-line key of the colours: "**Depends on**: the boxes whose arrows run into it, and theirs." and "**Affects**: the
+boxes its arrows run to, and theirs.", so someone new reads the words and colours before the first trace.
 
 Copy as List is disabled while nothing but the box itself is traced. A box with no label is named by its kind
 ("Square (no label)"). A long label is cut to `TRACE_NAME_MAX` (40) characters with an
@@ -101,7 +128,10 @@ ellipsis in the list; the copied list carries it whole.
 - When nothing runs from the first to the second but something runs back, the routes listed are the ones from the
   second to the first, and the summary says so: `Nothing runs from "Web" to "Payments". 2 routes run back.`
 - With none either way: `No route between "Web" and "Payments"`, the two boxes kept and the rest faded.
-- **The first route is chosen**; pressing another chooses it. The chosen route's boxes and arrows stay at full
+- With a second box the flow card reads the two ends, the traced box on the left and the second on the right, an
+  arrow between, and Depth and the tiles step aside (a route has no direction or depth to choose).
+- **The first route is chosen**; pressing another chooses it. Each route row reads its boxes as small chips joined by
+  "›", a round mark on its left showing which is chosen. The chosen route's boxes and arrows stay at full
   strength and the rest fades. The rows are a `listbox` of options.
 - **Capped**: at most `TRACE_MAX_ROUTES` (20) routes are listed, and the search stops after `TRACE_ROUTE_BUDGET`
   (20,000) steps, so a dense tab never stalls. When either cap is reached the list ends with "Showing the first 20
@@ -126,7 +156,7 @@ clipboard the button reads **Copy Failed** for two seconds.
 ## Local only
 
 Nothing is saved or synced: the trace, its direction and depth, and its fade live in the browser tab while the tool is
-open. **Closing the tool or pressing Escape clears the highlight**: while a box is traced, the trace is a level of
+open. **Closing the tool, Stop Tracing or pressing Escape clears the highlight**: while a box is traced, the trace is a level of
 its own in Tools (footer-tools-menu.md "A level inside a tool"), so Escape, or the band's back button ("Back to
 Trace"), ends the trace first (back to Pick a box to trace); Escape again leaves for Tools' list, and again closes
 Tools, as it always does. Leaving Trace by any way clears it. Others never see your trace.
@@ -135,7 +165,8 @@ Tools, as it always does. Leaving Trace by any way clears it. Others never see y
 
 Tools is a drawer over the canvas, so the canvas's fade would sit behind it. Pressing a row, or **Show on Canvas**
 under the summary, steps Tools aside (footer-tools-menu.md "Stepping aside") to a **peek**: a bar at the foot with the
-summary line and **Show List**, the canvas whole above it. Tapping another box while peeking traces it, the bar's line
+line **Tracing "Payments"** with the two counts as chips in their colours ("Depends on 3", "Affects 7"), and **Show
+List**, the canvas whole above it. Tapping another box while peeking traces it, the bar's line
 following. Show List (or Escape) brings the view back. Routes are picked with **Route to**, as a phone has no Shift.
 With nothing traced, the line under Pick a box to trace says so, since the drawer covers the canvas: "Choose a box
 below. Route to then picks a second, for the routes between them."
@@ -148,8 +179,10 @@ below. Route to then picks a second, for the routes between them."
 
 ## Keyboard and screen readers
 
-- Tab moves through the pickers, the two segmented controls (each a `radiogroup`: Left and Right move the choice,
-  Home and End to the first and last, one tab stop each), the rows, Copy as List and Clear.
+- Tab moves through the Depends on tile, the Box picker, the Affects tile (each tile a toggle button named
+  "Depends on, 3 boxes" / "Affects, 7 boxes", with `aria-pressed`), Depth (a `radiogroup`: Left and Right move the
+  choice, Home and End to the first and last, one tab stop), Route to, the rows and Show N more, Copy as List and
+  Stop Tracing.
 - The list is a `list` of buttons, each named "<label>, <n> steps, show on canvas". Up and Down move between rows,
   Home and End to the first and last.
 - The routes are a `listbox`: Up and Down choose the route (and the canvas follows), Home and End the first and last.

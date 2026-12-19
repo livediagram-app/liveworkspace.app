@@ -9,15 +9,16 @@ Scope, by file:
 | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `packages/diagram-lint/src/explain.ts`                                        | `explainFindings`, `nameOf`, `fixOf`: each lint finding in plain words, with its one-press fix |
 | `packages/diagram-lint/src/check.ts`                                          | `checkTab`, `problemCount`, `isFileNameAlt`: the lint plus the alt-text checks, sorted         |
+| `packages/diagram-lint/src/finding-groups.ts`                                 | `groupFindings`, `canFixAll`, `CHECK_KIND_TITLES`, `CHECK_GROUP_SHOWN`: findings by kind       |
 | `packages/document/src/tab-description.ts`                                    | `TAB_DESCRIPTION_MAX`, `cleanTabDescription`, `withTabDescription`                             |
 | `packages/api-schema/src/ai-alt-text.ts`                                      | The Write with AI wire: request, response, refusal codes, fixed words, `altTextOf`             |
 | `apps/api/src/routes/ai-alt-text.ts`                                          | `POST /api/documents/:id/tabs/:tabId/ai-alt-text`, on Ask's rules                              |
 | `apps/editor/components/diagram-check/useDiagramCheckTool.tsx`                | The Tools row, its count, its lazy view; mounts the runner                                     |
 | `apps/editor/components/diagram-check/diagram-check-store.ts`                 | The latest check, the settle-and-idle runner, `recheckNow`                                     |
-| `apps/editor/components/diagram-check/diagram-check-engine.ts`                | The lazy chunk: `checkTab` and `applyFixLine` (the edit engine)                                |
+| `apps/editor/components/diagram-check/diagram-check-engine.ts`                | The lazy chunk: `checkTab`, `applyFixLine` and `applyFixLines` (the edit engine)               |
 | `apps/editor/components/diagram-check/DiagramCheckPanel.tsx`                  | Binds the view to the editor context                                                           |
-| `apps/editor/components/diagram-check/DiagramCheckTool.tsx`                   | The view: summary, Looks good, rows, Suggestions, fixes, saves                                 |
-| `apps/editor/components/diagram-check/CheckFindingRow.tsx`, `AltTextForm.tsx` | One row; the description field                                                                 |
+| `apps/editor/components/diagram-check/DiagramCheckTool.tsx`                   | The view: tiles, Looks good, groups, fixes, Fix All, saves; `fixToastWords`                    |
+| `apps/editor/components/diagram-check/CheckFindingRow.tsx`, `AltTextForm.tsx` | `SeverityMark`, one row, one group; the description field                                      |
 | `apps/editor/components/diagram-check/CheckPeekBar.tsx`                       | A phone's peek: the finding and Show List                                                      |
 | `apps/editor/lib/view-band.ts`                                                | `bandBeside`: the strip of the canvas a panel leaves free                                      |
 | `../packages/workbench/src/components/chrome/ChromeToolsMenu.tsx`             | `hug`: a tool only its body's height in a phone's drawer                                       |
@@ -28,14 +29,17 @@ Scope, by file:
 
 ## Domain and naming
 
-| Term       | Identifier                                                                  | Meaning                                     |
-| ---------- | --------------------------------------------------------------------------- | ------------------------------------------- |
-| Check      | `DiagramCheck = { empty, problems, suggestions }`                           | One look at a tab                           |
-| Finding    | `CheckFinding = { key, severity, text, advice?, elementIds, fix, alt? }`    | One row                                     |
-| Problem    | a finding of severity `error` or `warning`                                  | Counted on the icon                         |
-| Suggestion | a finding of severity `info`                                                | Folded; never counted                       |
-| Fix        | `CheckFix`: `{ kind: 'edit', action, line, subject }` or `{ kind: 'tidy' }` | An edit-operation line, or Tidy Up          |
-| Tool id    | `DIAGRAM_CHECK_TOOL_ID = 'diagram-check'`                                   | Its Tools item, group `'canvas'` (Organise) |
+| Term       | Identifier                                                                              | Meaning                                     |
+| ---------- | --------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Check      | `DiagramCheck = { empty, problems, suggestions }`                                       | One look at a tab                           |
+| Finding    | `CheckFinding = { key, kind, severity, text, subject, advice?, elementIds, fix, alt? }` | One row                                     |
+| Kind       | `CheckKind`: a `LintCode`, `'image-alt'` or `'tab-description'`                         | What a group gathers                        |
+| Subject    | `CheckFinding.subject`                                                                  | What a row names inside its group           |
+| Group      | `CheckGroup = { key, kind, title, severity, findings, lines, actions }`                 | The findings of one kind on one tile        |
+| Problem    | a finding of severity `error` or `warning`                                              | Counted on the icon                         |
+| Suggestion | a finding of severity `info`                                                            | On its own tile; never counted              |
+| Fix        | `CheckFix`: `{ kind: 'edit', action, line, subject }` or `{ kind: 'tidy' }`             | An edit-operation line, or Tidy Up          |
+| Tool id    | `DIAGRAM_CHECK_TOOL_ID = 'diagram-check'`                                               | Its Tools item, group `'canvas'` (Organise) |
 
 ## Behaviour and state
 
@@ -54,6 +58,17 @@ Scope, by file:
 - **Fix** (`edit`): `applyFixLine(tab, line)` parses and applies on the tab as it is now; `null` (parse failure, an
   element gone, a lock) shows `CHANGED_NOTICE` and re-checks; otherwise `commitElements(() => next)` is the one undo
   step, and `UI·Used·DiagramCheckFix.<Action>` is tracked.
+- **Fix** feedback: after a commit `fixed(fixToastWords(...))` shows the shared toast with Undo (the editor's `undo`).
+  A row's button reads "Fixing…" while its fix runs; every fix waits while one runs (`busy`).
+- **Fix All**: `groupFindings` gathers each one-press edit's `line` in the group's order; `applyFixLines(tab, lines)`
+  applies them one by one on the tab each leaves, skipping a line that no longer parses or applies, and returns
+  `{ elements, applied }`, or `null` when none applied (then `CHANGED_NOTICE` and a re-check). One `commitElements` is
+  the one undo step; `UI·Used·DiagramCheckFix.<Action>` is tracked once per distinct action in `group.actions`.
+- **Groups**: `groupFindings` keys by `kind`, ranks error, warning, info (a group's worst), then size, then first
+  appearance. A group of one renders as a plain row; two or more as a group row (`canFixAll` when two or more lines),
+  closed until pressed, showing `CHECK_GROUP_SHOWN` rows and "Show N more".
+- **View state**: `tab` (`'problems'`), `openGroups`, `describing`, `notice`, `shown` (the key last pressed),
+  `busy`, `sawProblems` (true once a check with problems showed, so an empty list reads All fixed).
 - **Fix** (`tidy`): `requestToolsView('tidy-up')`, which swaps Tools to Tidy Up.
 - **fixOf** whitelist: `set X line=…` Reroute, `labelOffset=` Move Label, `textAlignY=bottom` Move Name, `width=` Widen,
   `height=` Make Taller, `text=sm` Smaller Text, `fill=`/`stroke=` alone Use Theme; `move X by=` Move, `right-of:`/
@@ -72,7 +87,8 @@ Scope, by file:
 
 - `useDiagramCheckTool({ offered, tab })`: publishes one `ChromeToolsItem` with `count: { value, one: 'drawing
 problem', many: 'drawing problems', tone: 'amber' }`, `keepOpen`, `help` → `diagramCheck`.
-- `DiagramCheckActions`: `{ tab, blocked, commitElements, setTabDescription, select, reveal, applyFix, writeWithAi }`;
+- `DiagramCheckActions`: `{ tab, blocked, commitElements, setTabDescription, select, reveal, applyFix, applyFixes,
+fixed, writeWithAi }`;
   the view takes nothing else from the editor, so it is tested with plain functions.
 - `writeAltText(who, { kind: 'tab' } | { kind: 'image', imageId })` → the words, or throws an `AiRefusal` with the
   api's fixed words, or an `Error`.
@@ -115,16 +131,25 @@ problem', many: 'drawing problems', tone: 'amber' }`, `keepOpen`, `help` → `di
 
 ## Presentation and UX
 
-- Summary: a semibold line ("2 problems, 3 suggestions"); clean: an emerald card with a round tick, "Looks good" and
-  "Nothing on this tab needs fixing."; empty: the same card without the tick, "Nothing to check yet."
-- Rows: an 8 px dot (red error, amber warning, slate suggestion), the sentence as a text button, any advice in small
-  slate text, and the Fix (secondary, `xs`) on the right; Tidy Up carries the Tidy Up glyph.
-- Suggestions: a chevron toggle "Suggestions (N)", folded by default (D137).
+- Tiles: two equal tiles, Problems and Suggestions, each a big count over a line ("1 error, 2 warnings", "all clear",
+  "to tidy"); the chosen one on the brand tint (D137). Problems is red with an error, amber with warnings.
+- Marks: `SeverityMark`, a 20 px tinted `IconSlot` holding a lucide circle alert (red), triangle alert (amber) or
+  light bulb (sky); the phone's peek shows the same mark.
+- Rows: the mark, the sentence as a text button (two lines at most), any advice in small slate text, and the Fix
+  (secondary, `xs`) on the right; Tidy Up carries the Tidy Up glyph. The row last pressed sits on the brand tint.
+- Groups: the mark, the title, "N suggestions" with an inline chevron, and Fix All on the right; open, the rows are
+  indented under it, each naming its subject with its own Fix.
+- Empty list: `IconSlot` round emerald tick, "Looks good" / "All fixed" / "Nothing to suggest", and on Problems a
+  "Review N suggestions" link; an empty tab is `CompactEmptyState` "Nothing to check yet".
+- One scroll area: the list scrolls inside Tools' own scroller; the view sets no height or overflow of its own.
 
 ## Accessibility
 
-- The summary and Looks good are a polite `status`. Rows are `li` in a `ul` named Problems or Suggestions; a row's
-  text button is named "Problem: …" or "Suggestion: …"; a Fix button "<Action> <subject>"; Tidy Up "Open Tidy Up".
+- The summary (hidden, read aloud) and Looks good are a polite `status`. The tiles are a `tablist` of `tab`s
+  (`aria-selected`, roving `tabIndex`, Left, Right, Home and End), the list a `tabpanel` labelled by its tile.
+  Rows are `li` in a `ul` named Problems or Suggestions; a row's text button is named "Problem: …" or
+  "Suggestion: …"; a Fix button "<Action> <subject>"; Tidy Up "Open Tidy Up". A group's title button carries
+  `aria-expanded` and is named "<title>, N problems"; Fix All "<Action> on all N". The pressed row has `aria-current`.
 - Up and Down move between rows' text buttons, Home and End to the ends; arrow keys on a Fix button are left alone.
 - The description field takes focus when opened; Escape closes it (not Tools), except while an input method composes.
 
@@ -139,7 +164,8 @@ problem', many: 'drawing problems', tone: 'amber' }`, `keepOpen`, `help` → `di
 
 ## Testing
 
-- `explain.test.ts`: every lint code's words and fix; `check.test.ts`: sorting, pictures, the tab suggestion.
+- `explain.test.ts`: every lint code's words, fix, kind and subject; `check.test.ts`: sorting, pictures, the tab
+  suggestion; `finding-groups.test.ts`: grouping, ranking, Fix All's lines, titles, a 5,000-finding budget.
 - `performance.test.ts`: the check's CPU budget on a 600-element tab.
 - Editor: the view (states, rows, fixes, Tidy Up, keyboard, describe, AI), the runner (settle, idle, recheck), the
   Tools row and its count, the panel's actions, the engine on a real overlap, `setTabDescription`.
@@ -154,6 +180,7 @@ problem', many: 'drawing problems', tone: 'amber' }`, `keepOpen`, `help` → `di
 | `CHECK_BUDGET_CPU_MS`   | 70    | `performance.test.ts`           |
 | `PEEK_ROOM_PX`          | 168   | `CheckPeekBar.tsx`              |
 | `CHECK_NAME_MAX`        | 32    | `explain.ts`                    |
+| `CHECK_GROUP_SHOWN`     | 8     | `finding-groups.ts`             |
 | `TAB_DESCRIPTION_MAX`   | 250   | `tab-description.ts`            |
 | `ALT_PICTURE_MAX_EDGE`  | 768   | `api-schema/src/ai-alt-text.ts` |
 | `AI_ALT_TEXT_MAX`       | 250   | `api-schema/src/ai-alt-text.ts` |
