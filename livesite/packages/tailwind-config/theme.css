@@ -1,0 +1,88 @@
+/* livesite's palette (docs/specs/016-platform/platform-registration.md "Brand"): the shared theme, then its brand
+ * ramps in cyan in place of the platform's sky, in every block the shared theme paints one in. Everything
+ * else (motion tokens, utilities, the focus ring, scrollbars, forced colours, the slate surfaces) is the shared
+ * theme's; @liveworkspace/tailwind-config's theme-budget.test.ts keeps these blocks complete and equal where
+ * they must be. */
+@import '@liveworkspace/tailwind-config/theme.css';
+
+/* Light: the brand ramp every light surface paints with. */
+@theme {
+  /* livesite cyan. Tailwind's cyan to brand-500, then a step deeper, as cyan runs much lighter than sky at the
+   * same step (white on cyan-600 is 3.7:1): brand-600, the focus ring and the fill under white text, is cyan-700 and
+   * holds white at 5.4:1 (4.9:1 on slate-100, 4.8:1 on brand-100), and brand-700, all light brand ink, is cyan-800
+   * and holds white at 7.3:1. brand-800 is cyan-900, and brand-900 sits between it and cyan-950. */
+  --color-brand-50: #ecfeff;
+  --color-brand-100: #cffafe;
+  --color-brand-200: #a5f3fc;
+  --color-brand-300: #67e8f9;
+  --color-brand-400: #22d3ee;
+  --color-brand-500: #06b6d4;
+  --color-brand-600: #0e7490;
+  --color-brand-700: #155e75;
+  --color-brand-800: #164e63;
+  --color-brand-900: #0f4054;
+  --color-brand-950: #083344;
+}
+
+/* Dark, Steel: the accent at Steel's saturation and luminance, so every Steel contrast holds (white on brand-600
+ * 6.0:1, brand-400 on slate-900 8.0:1). Cyan at Steel's HSL lightness would be far brighter than blue. */
+.dark {
+  --color-brand-50: #e7f5f8;
+  --color-brand-100: #cceaf0;
+  --color-brand-200: #a0d7e1;
+  --color-brand-300: #72c2d1;
+  --color-brand-400: #57bed0;
+  --color-brand-500: #3d8f9d;
+  --color-brand-600: #2d6c77;
+  --color-brand-700: #245a64;
+  --color-brand-800: #1d4951;
+  --color-brand-900: #16393f;
+  --color-brand-950: #10272c;
+}
+
+/* The app's chrome keeps the light ramp whatever a tab's style (equal to @theme). */
+[data-app-chrome] {
+  --color-brand-50: #ecfeff;
+  --color-brand-100: #cffafe;
+  --color-brand-200: #a5f3fc;
+  --color-brand-300: #67e8f9;
+  --color-brand-400: #22d3ee;
+  --color-brand-500: #06b6d4;
+  --color-brand-600: #0e7490;
+  --color-brand-700: #155e75;
+  --color-brand-800: #164e63;
+  --color-brand-900: #0f4054;
+  --color-brand-950: #083344;
+}
+
+/* And the dark one (equal to .dark). */
+.dark [data-app-chrome] {
+  --color-brand-50: #e7f5f8;
+  --color-brand-100: #cceaf0;
+  --color-brand-200: #a0d7e1;
+  --color-brand-300: #72c2d1;
+  --color-brand-400: #57bed0;
+  --color-brand-500: #3d8f9d;
+  --color-brand-600: #2d6c77;
+  --color-brand-700: #245a64;
+  --color-brand-800: #1d4951;
+  --color-brand-900: #16393f;
+  --color-brand-950: #10272c;
+}
+
+/* Explorer: Midnight, the marketing site's night section in this accent: light mode's cyan ramp as it is: its
+ * brand-600 is already a step deeper than Tailwind's (white on it 5.4:1, and 3.7:1 on Midnight's slate-950 track,
+ * where a step deeper again would fall to 2.7:1). */
+.dark[data-palette='midnight'] {
+  --color-brand-50: #ecfeff;
+  --color-brand-100: #cffafe;
+  --color-brand-200: #a5f3fc;
+  --color-brand-300: #67e8f9;
+  --color-brand-400: #22d3ee;
+  --color-brand-500: #06b6d4;
+  --color-brand-600: #0e7490;
+  --color-brand-700: #155e75;
+  --color-brand-800: #164e63;
+  --color-brand-900: #0f4054;
+  --color-brand-950: #083344;
+}

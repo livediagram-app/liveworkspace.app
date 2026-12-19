@@ -1,0 +1,181 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { Tab } from '@livesite/design';
+import type { RoomOp, RoomOutgoing } from '@livesite/api-schema';
+import type { PresenceCoalescer } from '@liveworkspace/workbench/lib/presence-coalescer';
+import { receiveRoomOp } from './room-op-receive';
+import { roomOpIsWellFormed } from './room-op-shape';
+import { createRemoteOpJournal } from './save-baseline';
+import { prepareTabSave, saveTabAndRelay, type SaveRoom } from './tab-save-flow';
+import type { RoomConnectionOptions } from './useRoomConnection.types';
+
+// The `tab-saved` announcement (docs/specs/006-design/delta-saves.md "A peer's save moves the base copy"): sent after
+// a landed save's element ops, checked for its shape when received, and handed on with the tab as the autosave's
+// baseline holds it, for a loaded tab only.
+
+const DIGEST = 'c'.repeat(64);
+const stored = { id: 't1', name: 'Board', elements: [] } as unknown as Tab;
+const saved: RoomOp = { kind: 'tab-saved', tabId: 't1', rev: 4, digest: DIGEST };
+
+describe('sending tab-saved', () => {
+  const roomLog = () => {
+    const sent: RoomOp[] = [];
+    const room: SaveRoom = {
+      send: (msg: RoomOutgoing) => {
+        if (msg.kind === 'op') sent.push(msg.op);
+      },
+      sequence: async (op) => {
+        sent.push(op);
+        return true;
+      },
+    };
+    return { sent, room };
+  };
+
+  it('announces the revision and digest once the save lands, last', async () => {
+    const { sent, room } = roomLog();
+    const digestOf = vi.fn(async () => DIGEST);
+    await expect(
+      saveTabAndRelay(
+        stored,
+        stored,
+        () => room,
+        async () => 4,
+        undefined,
+        digestOf,
+      ),
+    ).resolves.toBe(4);
+    expect(digestOf).toHaveBeenCalledWith('t1', 4);
+    expect(sent.at(-1)).toEqual(saved);
+  });
+
+  it('announces nothing for a save that wrote no revision, or without a digest door', async () => {
+    const { sent, room } = roomLog();
+    await saveTabAndRelay(
+      stored,
+      stored,
+      () => room,
+      async () => null,
+      undefined,
+      async () => DIGEST,
+    );
+    await saveTabAndRelay(
+      stored,
+      stored,
+      () => room,
+      async () => 4,
+    );
+    expect(sent.filter((op) => op.kind === 'tab-saved')).toEqual([]);
+  });
+});
+
+describe('a received tab-saved', () => {
+  function receive(loaded: string[], receiveTabSaved?: RoomConnectionOptions['receiveTabSaved']) {
+    const opts = {
+      markSeen: vi.fn(),
+      loadedTabIdsRef: { current: new Set(loaded) },
+      saveBaseline: {
+        tabs: { current: [stored] },
+        name: { current: 'Board' },
+        journal: { current: createRemoteOpJournal() },
+      },
+      receiveTabSaved,
+    } as unknown as RoomConnectionOptions;
+    receiveRoomOp('peer', saved, {} as PresenceCoalescer, opts, { current: new Map() });
+    return opts;
+  }
+
+  it('is well formed only with a tab id, a whole revision and a digest', () => {
+    expect(roomOpIsWellFormed(saved)).toBe(true);
+    expect(roomOpIsWellFormed({ ...saved, rev: -1 })).toBe(false);
+    expect(roomOpIsWellFormed({ ...saved, digest: 'Z'.repeat(64) })).toBe(false);
+  });
+
+  it('hands on the baseline tab, the revision and the digest, moving no journal', () => {
+    const onSaved = vi.fn();
+    const opts = receive(['t1'], onSaved);
+    expect(onSaved).toHaveBeenCalledWith(stored, 4, DIGEST);
+    expect(opts.saveBaseline.journal.current.next).toBe(0);
+  });
+
+  it('ignores a tab not loaded here, and does nothing without a handler', () => {
+    const onSaved = vi.fn();
+    receive([], onSaved);
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(() => receive(['t1'])).not.toThrow();
+  });
+});
+
+// A save too large to relay (docs/specs/006-design/delta-saves.md "A save too large to relay"): its ops are never sent,
+// its tab-saved carries refetch, and every session with the tab loaded reads it again, whatever its role.
+describe('a save too large to relay', () => {
+  const big = {
+    id: 't1',
+    name: 'Board',
+    elements: Array.from({ length: 2000 }, (_, i) => ({
+      id: `e${i}`,
+      type: 'text',
+      x: i,
+      y: i,
+      width: 200,
+      height: 40,
+      label: `A long enough line of words for row ${i} of the bulk run`,
+    })),
+  } as unknown as Tab;
+
+  it('keeps the oversize op out, and announces refetch with the zero digest when none is held', async () => {
+    const sent: RoomOp[] = [];
+    const room: SaveRoom = {
+      send: (msg: RoomOutgoing) => {
+        if (msg.kind === 'op') sent.push(msg.op);
+      },
+      sequence: async (op) => {
+        sent.push(op);
+        return true;
+      },
+    };
+    const prepared = prepareTabSave(stored, big);
+    expect(prepared.refetch).toBe(true);
+    await saveTabAndRelay(
+      stored,
+      big,
+      () => room,
+      async () => 5,
+      prepared,
+      async () => null,
+    );
+    expect(sent).toEqual([
+      { kind: 'tab-saved', tabId: 't1', rev: 5, digest: '0'.repeat(64), refetch: true },
+    ]);
+  });
+
+  it('keeps every op of an ordinary save', () => {
+    const small = { ...stored, elements: big.elements.slice(0, 3) };
+    const prepared = prepareTabSave(stored, small);
+    expect(prepared.refetch).toBe(false);
+    expect(prepared.ops.length).toBeGreaterThan(0);
+  });
+
+  it('reads the tab again on receipt, for a loaded tab only, without adopting the save', () => {
+    const resyncFromServer = vi.fn(async () => {});
+    const onSaved = vi.fn();
+    const opts = (loaded: string[]) =>
+      ({
+        markSeen: vi.fn(),
+        loadedTabIdsRef: { current: new Set(loaded) },
+        saveBaseline: {
+          tabs: { current: [stored] },
+          name: { current: 'Board' },
+          journal: { current: createRemoteOpJournal() },
+        },
+        receiveTabSaved: onSaved,
+        resyncFromServer,
+      }) as unknown as RoomConnectionOptions;
+    const op: RoomOp = { ...saved, refetch: true };
+    expect(roomOpIsWellFormed(op)).toBe(true);
+    receiveRoomOp('peer', op, {} as PresenceCoalescer, opts(['t1']), { current: new Map() });
+    receiveRoomOp('peer', op, {} as PresenceCoalescer, opts([]), { current: new Map() });
+    expect(resyncFromServer).toHaveBeenCalledTimes(1);
+    expect(resyncFromServer).toHaveBeenCalledWith({ tabIds: ['t1'] });
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+});

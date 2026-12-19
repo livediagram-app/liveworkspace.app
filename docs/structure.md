@@ -110,9 +110,13 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ apps/                    livediagram's set without mcp and cli: editor, api, marketing, router
 │  ├─ packages/                @livehuddle/*, with avatar of its own (Avatar mode, the walk, the furniture and its turning, the wire shapes)
 │  └─ docs/specs               its specs, folded back to the code (build plan step 9)
-└─ liveknowledge/              forked from livedocuments in-tree (a team knowledgebase, for people and for AI)
-   ├─ apps/                    the same set as livedocuments': editor, api, mcp, cli, marketing, router
-   ├─ packages/                @liveknowledge/*
+├─ liveknowledge/              forked from livedocuments in-tree (a team knowledgebase, for people and for AI)
+│  ├─ apps/                    the same set as livedocuments': editor, api, mcp, cli, marketing, router
+│  ├─ packages/                @liveknowledge/*
+│  └─ docs/specs               its specs (005-project-roadmap/build-plan.md has the steps)
+└─ livesite/                   forked from livedesign in-tree (a website builder: sites built from wireframe pages, published)
+   ├─ apps/                    the same set as livedesign's: live (its editor), api, mcp (a package), cli, marketing, router
+   ├─ packages/                @livesite/*, wireframe pages only (no photo-engine or model-engine)
    └─ docs/specs               its specs (005-project-roadmap/build-plan.md has the steps)
 ```
 
@@ -123,6 +127,11 @@ then its Workers deploy, the platform's lists name it, and CI runs its suites li
 Workshop mode is in both products: a fix to a shared Workshop feature lands in both in the same PR or moves to
 `packages/` first (both AGENTS.md list the features), and CI's drift report (docs/ci.md "Drift report") counts
 the files the two copies share, change and hold alone.
+
+livesite was forked from livedesign at monorepo `main` `528fc4101d` on 2026-12-19 (livesite/.forked-from), with every
+name renamed and its ports moved to the 37xx block, and cut down to wireframe pages: a site is a set of routes, each a
+wireframe page drawn at Desktop, Tablet and Phone (livesite/docs/specs/005-project-roadmap/build-plan.md). Logo, photo
+and 3D model pages stay in livedesign (livesite/docs/specs/002-project-scope/not-in-livesite.md).
 
 livedocuments (first called livepages) was forked from livediagram `main` at `82e6ed79a` on 2026-10-22
 and cut down to Pages mode (livedocuments/plans/0001-livedocuments-fork.md); Phase 8 took Pages out of livediagram.

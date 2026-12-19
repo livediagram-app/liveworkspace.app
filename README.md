@@ -1,7 +1,7 @@
 # liveworkspace
 
-The monorepo for the liveworkspace platform and its six products, livediagram, liveplanner, livedocuments,
-livedesign, livehuddle and liveknowledge, plus what they share.
+The monorepo for the liveworkspace platform and its seven products, livediagram, liveplanner, livedocuments,
+livedesign, livehuddle, liveknowledge and livesite, plus what they share.
 
 ![livediagram tab](https://www.livediagram.app/api/share/C2K8DCA6Z9CVLS/image.svg)
 
@@ -24,6 +24,7 @@ corepack pnpm dev:documents      # livedocuments' apps, on the 33xx ports
 corepack pnpm dev:design         # livedesign's apps, on the 34xx ports
 corepack pnpm dev:huddle         # livehuddle's apps, on the 35xx ports
 corepack pnpm dev:knowledge      # liveknowledge's apps, on the 36xx ports
+corepack pnpm dev:livesite       # livesite's apps, on the 37xx ports
 corepack pnpm dev:workspace      # liveworkspace.app on :3000, with the help centre and its eight services behind it (one process)
 corepack pnpm dev:site           # liveworkspace.app's pages alone on :3000
 corepack pnpm dev:help           # the one help centre on :3020 (HELP_SCOPE=liveplanner for that app's help)

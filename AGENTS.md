@@ -2,7 +2,8 @@
 
 The liveworkspace monorepo. Read README.md and docs/structure.md first.
 
-- Each product folder (`livediagram/`, `liveplanner/`, `livedocuments/`, `livedesign/`, `livehuddle/`, `liveknowledge/`) and
+- Each product folder (`livediagram/`, `liveplanner/`, `livedocuments/`, `livedesign/`, `livehuddle/`, `liveknowledge/`,
+  `livesite/`) and
   `liveworkspace/` has its own AGENTS.md with its rules. They apply, but read their `apps/…` and `packages/…` paths as relative
   to the product folder.
 - One pnpm workspace and lockfile at the root. Add dependencies with
@@ -34,10 +35,12 @@ The liveworkspace monorepo. Read README.md and docs/structure.md first.
   | livehuddle                    | 3500 onward |
   | liveknowledge                 | 3600 onward |
 
-  Each product's router (or the liveworkspace site) takes the first port of its block, and its
-  other apps the next ones. The one help centre (`liveworkspace/apps/help`) serves every product's
-  `/help` from 3020, in liveworkspace's block (`HELP_SCOPE=<app>` picks whose help it shows). If a port is taken, find what holds it rather than shifting into
-  another product's block.
+| livesite | 3700 onward |
+
+Each product's router (or the liveworkspace site) takes the first port of its block, and its
+other apps the next ones. The one help centre (`liveworkspace/apps/help`) serves every product's
+`/help` from 3020, in liveworkspace's block (`HELP_SCOPE=<app>` picks whose help it shows). If a port is taken, find what holds it rather than shifting into
+another product's block.
 
 - This monorepo is the one home of every product: their work, CI and deploys happen here. The product
   folders came in with `git subtree add` and keep their history; they have no `.github/` folders of their own.
