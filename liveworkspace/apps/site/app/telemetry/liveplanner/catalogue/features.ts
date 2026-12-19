@@ -644,12 +644,28 @@ export const ROADMAP_OPENED = opened(
   (t) => t === 'Roadmap',
 );
 
+// Catch Up (docs/specs/026-plan/catch-up.md "Telemetry", in the liveplanner folder): the tool opened in Tools. Never
+// the plan or its cards.
+export const CATCH_UP_OPENED = opened(
+  'Catch Up Opened',
+  'Catch Up opened in Tools, to see what other people changed on the plan since the last visit.',
+  (t) => t === 'CatchUp',
+);
+
 // Email to Board (docs/specs/026-plan/email-to-board.md "Telemetry", in the liveplanner folder): its dialog opened from
 // the tab menu.
 export const EMAIL_INTAKE_OPENED = opened(
   'Email to Board Opened',
   "Email to Board opened from the tab menu, to turn a board's address on, copy it, change who can send, replace it or turn it off.",
   (t) => t === 'EmailIntake',
+);
+
+// Forecast (docs/specs/026-plan/forecast.md "Telemetry", in the liveplanner folder): the tool opened in Tools. Never
+// the plan, its scope or the answer.
+export const FORECAST_OPENED = opened(
+  'Forecast Opened',
+  'Forecast opened in Tools, to see when a board, a filter or a card’s children will likely be done from the plan’s weekly throughput.',
+  (t) => t === 'Forecast',
 );
 
 // Describe a Plan (docs/specs/026-plan/describe-a-plan.md "Telemetry", in the liveplanner folder): its dialog opened from
@@ -699,9 +715,11 @@ export const PANELS_OPENED: MetricStack = {
     AUTOMATION_TEMPLATES_OPENED,
     AUTOMATION_DESCRIBE_OPENED,
     CALENDAR_FEED_OPENED,
+    CATCH_UP_OPENED,
     MY_WORK_CALENDAR_FEED_OPENED,
     ROADMAP_OPENED,
     EMAIL_INTAKE_OPENED,
+    FORECAST_OPENED,
     PLAN_DESCRIBE_OPENED,
     OTHER_OPENED,
   ],

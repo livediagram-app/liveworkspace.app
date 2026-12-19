@@ -10,11 +10,12 @@ import { SHAPES_SIDE_DEFS, setShapesSide, shapesBySide, useShapesSide } from './
 
 // The palette's Shapes category as a gallery (docs/specs/008-canvas/canvas-and-palette.md "Shapes category", Work
 // Trackers 1918 and 1956): the Icons and Diagrams galleries' shape, on their shared rail shell (PreviewGalleryTab over
-// PaletteCategoryRail). Its sides (Basic, Flowchart, BPMN, Other, shapes-sides) run down the left rail, each its
-// glyph, name and count (a swiping row of chips on a phone); the open side's shapes are the editor's picture tiles on
-// the right; one search above looks through every side, the rail counting each side's hits; and a footer names the
-// shape under the pointer and its key. Never a segmented control or a row of badges across the top (Thomas,
-// 2026-12-18). A side with no shape on this palette (BPMN outside livediagram) is not offered.
+// PaletteCategoryRail). Its sides, the common notations (Basic, Flowchart, BPMN, UML, Entity Relationship and on to
+// Other, shapes-sides, Work Tracker 1965), run down the left rail, each its glyph, name and count (a swiping row of
+// chips on a phone); the open side's shapes are the editor's picture tiles on the right, a shape two notations use on
+// both; one search above looks through every side, the rail counting each side's hits; and a footer names the shape
+// under the pointer and its key. Never a segmented control or a row of badges across the top (Thomas, 2026-12-18). A
+// side with no shape of its own on this palette (the notations outside livediagram's Diagram mode) is not offered.
 
 /** A tile as the gallery reads it: its id (which side it is on), its words (what a search and the footer read), and
  *  its glyph and key where it has them (the rail's glyph, the footer's key). */

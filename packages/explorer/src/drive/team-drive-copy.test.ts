@@ -1,0 +1,145 @@
+// A team's Google Drive card's words (liveworkspace/docs/specs/005-drive/drive.md "The team's card"): every phase's
+// status and problem line, who connected it, why it paused, when it reads again, and a refusal's words.
+import { describe, expect, it } from 'vitest';
+import {
+  canReconnect,
+  connectedByText,
+  pausedText,
+  teamDriveBusy,
+  teamDriveCopy,
+  teamDriveError,
+  teamDriveSince,
+  teamDriveStatusOptions,
+  TEAM_DRIVE_CANCELLED,
+  TEAM_DRIVE_FAILED,
+  TEAM_DRIVE_NOT_ADMIN,
+  TEAM_DRIVE_OFFLINE,
+  TEAM_DRIVE_TAKEN,
+  type TeamDriveConnection,
+  type TeamDriveRow,
+} from './team-drive-copy';
+
+const NOW = 1_800_000_000_000;
+const C: TeamDriveConnection = {
+  connected: true,
+  status: 'ok',
+  reason: null,
+  connectedBy: { id: 'u', name: 'Ann', you: false },
+  rootFolderName: 'F',
+  rootFolderUrl: 'https://drive.google.com/drive/folders/x',
+  connectedAt: 1,
+  lastSyncedAt: NOW - 5_000,
+  syncing: false,
+  progress: null,
+  items: 1,
+};
+const idle = { connecting: false, returned: false, cancelled: false, error: null };
+const row = (over: Partial<TeamDriveConnection> = {}, unreachable = false): TeamDriveRow => ({
+  kind: 'connected',
+  connection: { ...C, ...over },
+  unreachable,
+});
+const text = (r: TeamDriveRow, connect = idle) => {
+  const copy = teamDriveCopy(r, connect, NOW);
+  return [copy.phase, copy.status.text, copy.problem?.text ?? null];
+};
+
+describe('teamDriveCopy', () => {
+  it('words not connected, checking, connecting, offline, cancelled and a refusal', () => {
+    expect(text({ kind: 'not_connected' })).toEqual(['not-connected', 'Not connected', null]);
+    expect(text({ kind: 'checking' })).toEqual(['not-connected', 'Checking…', null]);
+    expect(text({ kind: 'checking' }, { ...idle, returned: true })[1]).toBe('Connecting…');
+    expect(text({ kind: 'not_connected' }, { ...idle, returned: true })[1]).toBe('Connecting…');
+    expect(text({ kind: 'not_connected' }, { ...idle, connecting: true })[1]).toBe('Connecting…');
+    expect(text({ kind: 'unreachable' })).toEqual(['not-connected', 'Offline', TEAM_DRIVE_OFFLINE]);
+    expect(text({ kind: 'not_connected' }, { ...idle, cancelled: true })[2]).toBe(
+      TEAM_DRIVE_CANCELLED,
+    );
+    expect(
+      text({ kind: 'not_connected' }, { ...idle, cancelled: true, connecting: true })[2],
+    ).toBeNull();
+    const refused = teamDriveCopy({ kind: 'not_connected' }, { ...idle, error: 'No' }, NOW);
+    expect(refused.problem).toEqual({ text: 'No', failed: true });
+  });
+
+  it('words a connection’s sync: just now, under a minute, later, copying, syncing, not yet, offline', () => {
+    expect(text(row())).toEqual(['connected', 'Last synced just now', null]);
+    expect(text(row({ lastSyncedAt: NOW - 30_000 }))[1]).toBe('Last synced < 1 min ago');
+    expect(text(row({ lastSyncedAt: NOW - 120_000 }))[1]).toBe('Last synced 2 min ago');
+    expect(text(row({ progress: { done: 3, total: 12 } }))[1]).toBe('Copying 3 of 12…');
+    expect(text(row({ syncing: true }))[1]).toBe('Syncing…');
+    expect(text(row({ lastSyncedAt: null }))[1]).toBe('Not synced yet');
+    expect(text(row({ status: 'error' }))).toEqual(['connected', 'Offline', TEAM_DRIVE_OFFLINE]);
+    expect(text(row({}, true))[1]).toBe('Offline');
+    expect(teamDriveCopy(row(), { ...idle, error: 'E' }, NOW).problem).toEqual({
+      text: 'E',
+      failed: true,
+    });
+  });
+
+  it('words a pause, and Connecting… while its admin reconnects', () => {
+    const paused = row({ status: 'needs_reconnect', reason: 'revoked' });
+    expect(text(paused)[0]).toBe('paused');
+    expect(text(paused)[1]).toBe('Paused');
+    expect(text(paused, { ...idle, connecting: true })[1]).toBe('Connecting…');
+    expect(teamDriveCopy(paused, { ...idle, error: 'E' }, NOW).problem?.failed).toBe(true);
+  });
+});
+
+describe('who and why', () => {
+  it('names who connected it, isolated, or you', () => {
+    expect(connectedByText(C)).toBe('Connected by \u2068Ann\u2069');
+    expect(connectedByText({ ...C, connectedBy: { id: 'u', name: '', you: false } })).toBe(
+      'Connected by \u2068another admin\u2069',
+    );
+    expect(connectedByText({ ...C, connectedBy: { id: 'u', name: 'Me', you: true } })).toBe(
+      'Connected by you',
+    );
+  });
+
+  it('says why it paused, and who may reconnect', () => {
+    const left = { ...C, status: 'needs_reconnect' as const, reason: 'admin_left' as const };
+    expect(pausedText(left)).toContain('\u2068Ann\u2069 is no longer an admin');
+    expect(pausedText({ ...left, connectedBy: { id: 'u', name: 'Me', you: true } })).toBe(
+      'Syncing is paused. You’re no longer an admin of this team.',
+    );
+    const revoked = { ...left, reason: 'revoked' as const };
+    expect(pausedText(revoked)).toContain('needs reconnecting by \u2068Ann\u2069');
+    expect(pausedText({ ...revoked, connectedBy: { id: 'u', name: '', you: false } })).toContain(
+      '\u2068the admin who connected it\u2069',
+    );
+    expect(canReconnect(revoked)).toBe(false);
+    expect(canReconnect({ ...revoked, connectedBy: { id: 'u', name: 'Me', you: true } })).toBe(
+      true,
+    );
+    expect(canReconnect({ ...left, connectedBy: { id: 'u', name: 'Me', you: true } })).toBe(false);
+  });
+});
+
+describe('when it reads again, and its widths', () => {
+  it('reads while a connect just made hasn’t shown, or a pass or first copy runs; never while paused', () => {
+    expect(teamDriveBusy({ kind: 'not_connected' }, { ...idle, returned: true })).toBe(true);
+    expect(teamDriveBusy({ kind: 'not_connected' }, idle)).toBe(false);
+    expect(teamDriveBusy({ kind: 'checking' }, { ...idle, returned: true })).toBe(false);
+    expect(teamDriveBusy(row(), idle)).toBe(false);
+    expect(teamDriveBusy(row({ syncing: true }), idle)).toBe(true);
+    expect(teamDriveBusy(row({ progress: { done: 1, total: 2 } }), idle)).toBe(true);
+    expect(teamDriveBusy(row({ lastSyncedAt: null }), idle)).toBe(true);
+    expect(teamDriveBusy(row({ status: 'needs_reconnect', lastSyncedAt: null }), idle)).toBe(false);
+  });
+
+  it('lists every status a phase shows', () => {
+    expect(teamDriveStatusOptions('not-connected').map((s) => s.text)).toContain('Checking…');
+    expect(teamDriveStatusOptions('paused').map((s) => s.text)).toEqual(['Paused', 'Connecting…']);
+    expect(teamDriveStatusOptions('connected').length).toBeGreaterThan(4);
+    expect(teamDriveSince(NOW - 3 * 3_600_000, NOW)).toBe('3 hours ago');
+  });
+
+  it('words each refusal', () => {
+    expect(teamDriveError('team_already_connected')).toBe(TEAM_DRIVE_TAKEN);
+    expect(teamDriveError('not_team_admin')).toBe(TEAM_DRIVE_NOT_ADMIN);
+    for (const e of ['offline', 'google_failed', 'team_unavailable'] as const)
+      expect(teamDriveError(e)).toBe(TEAM_DRIVE_OFFLINE);
+    expect(teamDriveError('failed')).toBe(TEAM_DRIVE_FAILED);
+  });
+});

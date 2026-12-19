@@ -20,6 +20,7 @@ import {
   type DashboardLayout,
   type Element,
   type PlanTabKind,
+  type PlanViewRef,
   type Tab,
 } from '@liveplanner/project';
 import type { PlanVisualisation } from '@liveplanner/items';
@@ -37,6 +38,7 @@ import {
 } from './slot-elements';
 import { tabNameFromPlan, viewsTitled } from '@/lib/tab-named-plan';
 import type { DashboardItem, DashboardZone } from './dashboard-drop';
+import { dashboardViewElementOf, newViewDashboard, withViewRow } from './dashboard-add-view';
 import type { SuggestedDashboard } from '@/lib/suggested-dashboards';
 import { markPlacedHere } from '@/lib/setup-dialog-store';
 import { askEmbedFile } from '@/lib/embed-open-store';
@@ -82,6 +84,10 @@ export type PlanTabActions = {
   // A made tab placed straight after the open one, in its look, with nothing to fetch (the Plan tour's kept practice
   // sheet, docs/specs/026-plan/plan-tour.md "Sheets: Five Small Wins"). Its id.
   addTabAfter: (tab: Tab) => string;
+  // A plan view with its own settings (a Forecast) in a new full-width row at the foot of Dashboard tab `tabId`, or on
+  // a new Dashboard tab named `name` after the open one when `tabId` is null (docs/specs/026-plan/forecast.md "Add to
+  // Dashboard"). One step; the tab it went to, or null when that tab takes no row (locked, full).
+  addViewToDashboard: (planView: PlanViewRef, tabId: string | null, name: string) => string | null;
 };
 
 // The dashboard of `tab`, read safely; a new one when it has none.
@@ -483,6 +489,27 @@ export function usePlanTabActions({
     [commitAnyTabs, activeId, tabHooks],
   );
 
+  const addViewToDashboard = useCallback<PlanTabActions['addViewToDashboard']>(
+    (planView, tabId, name) => {
+      // Made once, outside the update (React may run an updater twice); decided from the tabs as they are now.
+      const el = dashboardViewElementOf(planView);
+      const target = tabId ? readTabs?.().find((t) => t.id === tabId) : undefined;
+      if (tabId && (!target || !withViewRow(target, el, newId))) return null;
+      const made = tabId ? null : newViewDashboard(name, el, newId);
+      commitAnyTabs((ts) => {
+        if (made) {
+          const here = ts.find((t) => t.id === activeId);
+          return insertTabsAfter(ts, activeId, [here ? withLookOf(made, here) : made]);
+        }
+        return ts.map((t) => (t.id === tabId ? (withViewRow(t, el, newId) ?? t) : t));
+      });
+      if (made) tabHooks.current.markTabLoaded?.(made.id);
+      track('Plan', 'Created', 'ForecastWidget');
+      return made ? made.id : tabId;
+    },
+    [commitAnyTabs, activeId, tabHooks, readTabs],
+  );
+
   return useMemo(
     () => ({
       startElementTab,
@@ -496,6 +523,7 @@ export function usePlanTabActions({
       removeSlot,
       duplicateSlot,
       addTabAfter,
+      addViewToDashboard,
     }),
     [
       startElementTab,
@@ -509,6 +537,7 @@ export function usePlanTabActions({
       removeSlot,
       duplicateSlot,
       addTabAfter,
+      addViewToDashboard,
     ],
   );
 }

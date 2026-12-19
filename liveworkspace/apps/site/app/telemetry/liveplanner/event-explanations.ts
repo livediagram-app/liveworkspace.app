@@ -1015,6 +1015,12 @@ export const EXACT: Readonly<Record<string, string>> = {
     'A facilitator committed a card into the sprint in a Sprint Planning session, moving it on to its next stage.',
   'Plan|Used|SessionAccepted':
     'A facilitator accepted a bug in a Bug Triage session, moving it on to its accept stage.',
+  'UI|Opened|CatchUp':
+    'Someone opened Catch Up in Tools, to see what other people changed on a plan since their last visit.',
+  'Plan|Used|CatchUpSeen':
+    'Someone pressed Mark All Seen in Catch Up, moving their last visit on the plan to now.',
+  'Plan|Ran|CatchUpSummary':
+    'Someone asked AI for a two-sentence summary of what others changed on a plan, in Catch Up.',
   'Plan|Used|SessionClosed':
     'A facilitator closed a bug with a reason in a Bug Triage session, moving it to its close stage.',
   'Plan|Used|SessionReviewed':
@@ -1030,6 +1036,10 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Plan|Used|SessionStageAdded':
     "A facilitator added a stage to a session's set-up from the empty queue, such as Add Backlog.",
   'Plan|Changed|SessionSetup': "Someone changed a Session tab's set-up from Session Settings.",
+  'Plan|Created|ForecastWidget':
+    'Someone added a Forecast to a Dashboard tab from the Forecast tool, kept there and worked out again as cards move.',
+  'UI|Opened|Forecast':
+    'Someone opened Forecast in Tools, to see when cards will likely be done from the plan’s real weekly throughput.',
   'Plan|Created|SuggestedDashboard':
     'Someone started a dashboard Start Planning suggested for their cards, under For You.',
   'Plan|Changed|DashboardRow': 'Someone added, removed or resized a row on a Dashboard tab.',

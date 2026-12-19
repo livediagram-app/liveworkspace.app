@@ -71,7 +71,7 @@ function Loaded({ data, organisation }: { data: SpaceCourses; organisation: bool
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
     const el = root.current;
-    if (!el) return;
+    if (!el || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(([entry]) =>
       setNarrow((entry?.contentRect.width ?? 0) < NARROW_PX),
     );

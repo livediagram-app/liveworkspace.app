@@ -69,7 +69,7 @@ export type CanvasAddProps = {
   // `ends`: the Arrow tool's pointer at its end by default, `'none'` for the Line tool.
   onAddArrow: (
     ends?: import('@livediagram/document').ArrowEnds,
-    flow?: import('@livediagram/document').BpmnFlow,
+    flow?: import('@livediagram/document').ConnectorFlow,
   ) => void;
   // The arrow whose shape a handle drag is changing (a bend, curve, elbow or endpoint): its
   // selection frame stands down until the drag ends (docs/specs/008-canvas/arrow-bending.md).

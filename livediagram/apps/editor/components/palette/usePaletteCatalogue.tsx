@@ -145,7 +145,7 @@ export function usePaletteCatalogue({
   // palette so the canvas is clear to draw on.
   const addArrow = (
     ends?: import('@livediagram/document').ArrowEnds,
-    flow?: import('@livediagram/document').BpmnFlow,
+    flow?: import('@livediagram/document').ConnectorFlow,
   ) => armed(() => onAddArrow(ends, flow))();
   const beginFreehand = armed(onBeginFreehand);
   const beginHighlighter = armed(onBeginHighlighter);

@@ -79,7 +79,8 @@ export function useDragPreviewBroadcast(deps: {
     };
     const onChange = () => {
       const overlay = localPreview();
-      if (!overlay || overlay.tabId !== activeId) {
+      // A quiet preview is this screen's own (Bulk Create's Preview): nothing goes to the room.
+      if (!overlay || overlay.tabId !== activeId || overlay.quiet) {
         if (timer) clearTimeout(timer);
         timer = null;
         stopHold();

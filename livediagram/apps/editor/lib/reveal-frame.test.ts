@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { boxOnScreen } from '@liveworkspace/workbench/lib/fit-clear-of-panel';
 import { computeFitToScreen } from '@liveworkspace/workbench/lib/viewport';
-import { aiDrawPanelBox, revealFrame } from './reveal-frame';
+import { aiDrawPanelBox, revealFrame, toolPanelBox } from './reveal-frame';
 
 // A wide drawing, as the Microservices create draws (52 elements, five frames side by side).
 const WIDE = { x: 0, y: 0, width: 2000, height: 900 };
@@ -103,5 +103,33 @@ describe('aiDrawPanelBox', () => {
     canvas.getBoundingClientRect = () => rectOf(0, 0, 1440, 820);
     document.body.append(canvas);
     expect(aiDrawPanelBox(canvas)).toBeNull();
+  });
+});
+
+describe('toolPanelBox', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it("measures Tools' popover holding Find & Replace, and is null with it closed", () => {
+    const canvas = document.createElement('main');
+    canvas.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 1440, height: 900, right: 1440, bottom: 900 }) as DOMRect;
+    document.body.append(canvas);
+    expect(toolPanelBox(canvas, '[data-find-replace]')).toBeNull();
+    const popover = document.createElement('div');
+    popover.setAttribute('data-anchored-popover', '');
+    popover.getBoundingClientRect = () =>
+      ({ left: 1190, top: 270, width: 620, height: 940, right: 1810, bottom: 1210 }) as DOMRect;
+    const view = document.createElement('div');
+    view.setAttribute('data-find-replace', '');
+    popover.append(view);
+    document.body.append(popover);
+    expect(toolPanelBox(canvas, '[data-find-replace]')).toEqual({
+      left: 1190,
+      right: 1810,
+      top: 270,
+      bottom: 1210,
+    });
   });
 });

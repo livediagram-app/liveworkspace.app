@@ -27,6 +27,9 @@ liveplanner keeps no per-tab activity log: nothing records each undoable commit 
   changed it), read in its panel, kept in the plan's Durable Object and bounded per card. It is not a tab or plan log,
   covers cards alone (never canvas elements, tabs or sheets), and offers no Revert. (The owner's decision,
   2026-10-30.)
+- **Catch Up reads it, it keeps nothing**: [Catch Up](../026-plan/catch-up.md) summarises the cards others changed since
+  the reader's last visit from those same card histories, grouped by card, with no per-entry list and no Revert.
+  (Thomas, 2026-12-18, Work Tracker 1932.)
 - **Snapshots are not a log**: [Snapshots](../013-workspace/snapshots.md) are manual save points of the whole plan,
   the latest five kept, with a Revert of the whole plan to one of them. Nothing records edits one by one and there is
   still no per-entry Revert. (The owner's direction, 2026-11-15, Work Tracker 948.)

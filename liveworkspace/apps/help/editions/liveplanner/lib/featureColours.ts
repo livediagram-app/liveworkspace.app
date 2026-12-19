@@ -23,6 +23,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'select-cards': '#4338ca',
   'merge-cards': '#0f766e',
   'card-activity': '#be185d',
+  'catch-up': '#0369a1',
   'bring-everyone-here': '#c2410c',
   'session-tabs': '#6d28d9',
   'set-up-a-session': '#475569',
@@ -113,6 +114,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'dark-mode': '#475569',
   'title-bar': '#6366f1',
   visualisations: '#6366f1',
+  forecast: '#0d9488',
 };
 
 /** Top-level feature category → accent hue, the fallback for a landing with no

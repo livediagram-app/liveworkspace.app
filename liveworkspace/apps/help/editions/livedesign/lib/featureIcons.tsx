@@ -224,6 +224,17 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M9 17.5v-4M12 17.5v-6.5M15 17.5v-2.5" />
     </Glyph>
   ),
+  // A small table of rows beside a fan of pages: one page stamped out for each row.
+  'bulk-create': (
+    <Glyph>
+      <rect x="2.5" y="4" width="8" height="12" rx="1" />
+      <path d="M2.5 7.5h8M2.5 10.5h8M2.5 13.5h8" />
+      <rect x="15" y="3" width="6.5" height="9" rx="1" />
+      <rect x="13" y="6" width="6.5" height="9" rx="1" />
+      <rect x="11" y="9" width="6.5" height="12" rx="1" />
+      <path d="M12.75 13h3M12.75 16h2" />
+    </Glyph>
+  ),
   // A square artboard with a keyline circle and its centre lines: a logo built on its guides.
   'logo-pages': (
     <Glyph>

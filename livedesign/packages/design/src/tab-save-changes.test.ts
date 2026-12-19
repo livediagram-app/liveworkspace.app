@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Page } from './page';
+import { MAX_PAGES, type Page } from './page';
 import type { Tab } from './index';
 import {
   mergeSaveOverStored,
@@ -152,17 +152,19 @@ describe('two Editors at a page cap', () => {
       save(base, hugo).changes,
     );
 
-  it('keeps 100 pages: the first add to land, and the rest of the later save', () => {
-    const pages = Array.from({ length: 99 }, (_, i) => logo(`p${String(i).padStart(3, '0')}`));
+  it('keeps MAX_PAGES pages: the first add to land, and the rest of the later save', () => {
+    const pages = Array.from({ length: MAX_PAGES - 1 }, (_, i) =>
+      logo(`p${String(i).padStart(3, '0')}`),
+    );
     const base = tab(pages);
     const gwen = tab([...pages, logo('pA')]);
     const hugo = tab([logo('p000', 'Cover'), ...pages.slice(1), logo('pB')]);
     const stored = race(base, gwen, hugo);
-    expect(stored.pages).toHaveLength(100);
+    expect(stored.pages).toHaveLength(MAX_PAGES);
     expect(ids(stored.pages)).toContain('pA');
     expect(ids(stored.pages)).not.toContain('pB');
     expect(stored.pages![0]).toEqual(logo('p000', 'Cover'));
-    expect(withPeerPageSteps(gwen, pageStepsOf(base, hugo), hugo.pages)).toHaveLength(100);
+    expect(withPeerPageSteps(gwen, pageStepsOf(base, hugo), hugo.pages)).toHaveLength(MAX_PAGES);
   });
 
   it('keeps 10 photo pages, and a design page the same save added', () => {

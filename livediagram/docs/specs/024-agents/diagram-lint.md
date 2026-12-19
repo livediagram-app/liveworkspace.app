@@ -78,6 +78,8 @@ I group-split-edges  core: 12 of 13 arrows cross its border  fix: group by owner
   and cost a layout and lint each. The MCP runs it on `tidy: true`
   ([MCP server](../015-api/mcp-server.md#43-create_document)), and a crossing warning still standing on any write
   names the next call: the finding's fix as `update_document` edits, or a tidy.
+- The editor runs it in the browser for people: [Diagram Check](../008-canvas/diagram-check.md), a tool in the footer's
+  Tools, says each finding in plain words (`explainFindings`, in this package) and runs the fixes that are mechanical.
 - The MCP appends the summary line to the result of every tool that writes a tab's elements: `create_document`,
   `add_tab` and `update_document`. An `update_document` whose edit changed nothing records no changeset and so has
   no changeset lint: it reads the tab's lint view instead, so the answer still lists what is wrong with the tab.

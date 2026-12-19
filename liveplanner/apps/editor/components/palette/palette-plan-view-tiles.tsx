@@ -62,6 +62,11 @@ export const VISUALISATION_INFO: Record<
     caption: 'Cumulative Flow',
     description: 'How many cards stood in each status each day: where work piles up.',
   },
+  // Made only by the Forecast tool's Add to Dashboard, never a palette tile; named for the slot's own menus.
+  forecast: {
+    caption: 'Forecast',
+    description: 'When the open cards will likely be done, from the plan’s weekly throughput.',
+  },
 };
 
 // What each metric reads out, over every live card in the project.

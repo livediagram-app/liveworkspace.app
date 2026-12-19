@@ -85,7 +85,10 @@ export async function handleFolders(ctx: PersonContext): Promise<Response> {
 
   if (segments.length === 1) {
     if (method === 'GET') {
-      const scopes = await teamFilter(env, person, url.searchParams.get('team'));
+      // A team's Drive mirror reads that team's tree alone, whatever the query names.
+      const scopes = person.driveTeam
+        ? [teamScope(person.driveTeam)]
+        : await teamFilter(env, person, url.searchParams.get('team'));
       if (scopes instanceof Response) return scopes;
       const limit = parseLimit(url.searchParams.get('limit'), 200);
       const cursor = decodeCursor(url.searchParams.get('cursor'));

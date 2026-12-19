@@ -119,6 +119,8 @@ export * from '@liveworkspace/element-model/concept-ramp';
 export * from './shape-variants';
 export * from './c4-look';
 export * from './bpmn';
+export * from './connector-looks';
+export * from './notation-variants';
 export * from '@liveworkspace/model-core/title-caption';
 export * from './editor-mode';
 export * from './tab-stats';
@@ -383,6 +385,7 @@ export * from './tab-as-seen';
 // (docs/specs/011-theme/canvas-and-theme-dialog.md "Agents").
 export * from './tab-theme-apply';
 export * from './tab-style-transforms';
+export * from './tab-description';
 export * from '@liveworkspace/element-model/theme-presets';
 // When to use each theme, finish and typeface, and whole looks by kind of diagram (docs/specs/011-theme/style-guide.md).
 export * from './style-guide';

@@ -17,9 +17,10 @@ export type WaitAt = { at: number; status: 'run' | 'slow' | 'fail' | 'done' };
 
 export type StepState = 'done' | 'now' | 'slow' | 'fail' | 'next' | 'leaving';
 
-/** Connecting, one set across /drive/connect and /drive/connected. Its last step names the page it goes back to. */
-export function connectSteps(toWelcome: boolean): readonly DriveStep[] {
-  const back = toWelcome ? 'the welcome' : 'Cloud Sync';
+/** Connecting, one set across /drive/connect and /drive/connected. Its last step names the page it goes back to: the
+ *  welcome, a team's page (its Google Drive card), or Cloud Sync. */
+export function connectSteps(toWelcome: boolean, toTeam = false): readonly DriveStep[] {
+  const back = toWelcome ? 'the welcome' : toTeam ? 'the team' : 'Cloud Sync';
   return [
     { key: 'link', name: 'Get a secure link to Google' },
     { key: 'google', name: 'Choose your account and allow access' },

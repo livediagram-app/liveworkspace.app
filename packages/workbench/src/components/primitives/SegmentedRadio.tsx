@@ -1,7 +1,9 @@
 'use client';
 
 // A row of equal segments, one chosen, its highlight sliding between them (SegmentSlider): a
-// radiogroup of short choices (a guide strength, a number of copies).
+// radiogroup of short choices (a guide strength, a number of copies). The arrow keys move the choice, as a radio
+// group's do (Left and Up back, Right and Down on, wrapping; Home and End to the ends), focus following it.
+import type { KeyboardEvent } from 'react';
 import { ACTIVE_SEGMENT, SEGMENT_REST, SEGMENT_TRACK } from '@liveworkspace/ui';
 import { SegmentSlider } from './SegmentSlider';
 
@@ -22,12 +24,33 @@ export function SegmentedRadio<T extends string | number>({
   // `lg`: a phone filter row's 40px control, matching the search and select beside it.
   size?: 'md' | 'lg';
 }) {
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const at = options.findIndex((o) => o.id === value);
+    const last = options.length - 1;
+    const step: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowUp: -1,
+      ArrowRight: 1,
+      ArrowDown: 1,
+    };
+    let next: number;
+    if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = last;
+    else if (e.key in step)
+      next = at < 0 ? 0 : (at + step[e.key]! + options.length) % options.length;
+    else return;
+    e.preventDefault();
+    const radios = e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]');
+    radios[next]?.focus();
+    if (next !== at) onChange(options[next]!.id);
+  };
   return (
     <div
       role="radiogroup"
       aria-label={label}
       className={`relative grid rounded-lg p-0.5 ${size === 'lg' ? 'h-10' : ''} ${SEGMENT_TRACK} ${className}`}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+      onKeyDown={onKeyDown}
     >
       <SegmentSlider
         count={options.length}

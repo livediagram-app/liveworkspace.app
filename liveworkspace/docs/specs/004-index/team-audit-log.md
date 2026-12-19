@@ -39,6 +39,9 @@ History and the app's (liveplanner's no-activity-log rule for content stands). A
 | `setting_changed`            | A setting of a team document is changed by a person or their agent (`setting`, `to`, `from`, `agent`, `via`)                                                                                                                                                                                   | the app   |
 | `webhook_added`              | Someone adds a connection to a team document (`kind`, `host`); the stored type keeps its name                                                                                                                                                                                                  | the index |
 | `webhook_removed`            | Someone deletes a connection from a team document (`kind`, `host`)                                                                                                                                                                                                                             | the index |
+| `drive_connected`            | An admin connects the team's Google Drive mirror (`folder`; [drive.md](../005-drive/drive.md#a-teams-mirror))                                                                                                                                                                                  | the index |
+| `drive_disconnected`         | An admin disconnects it, whoever connected it (`folder`)                                                                                                                                                                                                                                       | the index |
+| `drive_folder_changed`       | An admin renames the team's Drive folder (`from`, `folder`)                                                                                                                                                                                                                                    | the index |
 
 Left out, as decided on the card: API tokens and OAuth apps belong to an account, not a team, and the index
 keeps no event of them (team-scoped tokens are a separate idea). Also left out: `team_deleted` (the team is gone,
@@ -58,7 +61,8 @@ typed and never who holds it. A row of a document that is later deleted keeps it
 - In the same D1 batch as the change and its event, so a change is never logged without happening, nor
   happens without being logged. A row is copied from the event the batch writes (its id, kind, app, actor,
   title, detail and time), so the two never disagree; connections and Delete Forever, which have no event, write
-  theirs beside the connection's or the item's own statements.
+  theirs beside the connection's or the item's own statements, and the Drive mirror's three beside the team's Drive
+  flag (`drive_teams`).
 - A document event is logged for the team the document is in. A `moved` is logged for the team it left and the team it
   went to (both, when it moves between teams), and not at all when no team is involved.
 - A team event from accounts (`POST /internal/events`) is logged for the team its detail names (`teamId`).

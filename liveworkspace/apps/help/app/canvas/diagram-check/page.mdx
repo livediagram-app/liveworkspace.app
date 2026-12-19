@@ -1,0 +1,75 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Diagram Check',
+  description:
+    'Diagram Check finds drawing problems on a tab, such as overlapping boxes, arrows behind boxes and labels that do not fit, and fixes most of them in one press.',
+  path: '/help/canvas/diagram-check/',
+});
+
+<ArticleLayout
+  path="canvas/diagram-check"
+  title="Diagram Check"
+  description="Find the drawing problems on a tab, and fix most of them in one press."
+  categoryTitle="Canvas"
+  categorySlug="canvas"
+>
+
+**Diagram Check** looks over the tab on show for the things that make a diagram hard to read: boxes on top of each other, arrows that run behind a box, labels that do not fit, lines that cross over and over, and pictures a screen reader cannot describe. Each one is said in plain words, naming the boxes by their labels, and most come with a button that fixes it.
+
+## Open It
+
+Open **Tools** in the footer and press **Diagram Check**, under **Organise**. It is there for an Editor of the canvas in Diagram mode. The number on its icon is how many problems the tab has; with none, there is no number.
+
+Diagram Check stays open beside the canvas while you work, and looks again each time you stop for a moment. It never slows typing or dragging: it waits until the tab is still.
+
+## What It Shows
+
+- **Looks good**, with a tick, when nothing on the tab needs fixing.
+- Otherwise a line such as "2 problems, 3 suggestions", then the **problems**, one to a row, each naming boxes by their labels in quotes: The arrow from "Orders" to "Event Bus" passes behind "Payments". A red dot is something clearly wrong, such as two boxes overlapping; an amber dot is something that is likely to confuse a reader.
+- **Suggestions**, folded under the problems: things worth a look that may be on purpose, such as a box with no arrows or an arrow that points back up the flow. Press **Suggestions** to open them. They never count on the icon.
+
+Press a row's words to select what it names and bring it into view beside the panel. On a phone the panel steps down to a small bar at the foot of the screen so you can see it; press **Show List** to bring the list back.
+
+## Fix It
+
+A row with a fix has a button on its right. Each fix is one step: **Undo** (`Ctrl`/`Cmd` + `Z`) takes it back, and everyone else on the canvas sees it as they see any edit.
+
+| Button           | What it does                                                                     |
+| ---------------- | -------------------------------------------------------------------------------- |
+| **Reroute**      | Gives the arrow another line style, so it goes around the box.                   |
+| **Move**         | Moves a box or a text box clear of what it covers.                               |
+| **Move Apart**   | Moves the second of two overlapping boxes beside the first.                      |
+| **Move Inside**  | Moves a box back inside the group it sticks out of.                              |
+| **Move Label**   | Moves an arrow's label to a clear spot along it.                                 |
+| **Move Name**    | Moves a shape's name below its figure.                                           |
+| **Widen**        | Makes a box wide enough for its label.                                           |
+| **Make Taller**  | Makes a box tall enough for its text.                                            |
+| **Smaller Text** | Sets a box's text a size smaller so it fits.                                     |
+| **Use Theme**    | Takes off a box's own colours so it follows the tab's theme.                     |
+| **Delete**       | Removes an arrow whose end has been deleted.                                     |
+| **Tidy Up**      | Opens [Tidy Up](/help/tools/layout-cleanup/) for a tab whose arrows cross a lot. |
+
+A problem with no button (two boxes with the same label, say) says what to do in a line under it. If someone else changes the tab before you press a fix, Diagram Check says the problem has changed and looks again.
+
+On a locked tab the fix buttons wait, saying "This tab is locked."
+
+## Alt Text
+
+Diagram Check also finds what a screen reader cannot read:
+
+- **A picture with no alt text**, or whose alt text is only its file name, is a problem.
+- **A tab with no description** is a suggestion. A tab's description is read out when someone using a screen reader moves to the canvas.
+
+Press **Describe** on the row and type a sentence, then **Save**. Or press **Write with AI** and AI writes one from the picture (or from what is on the tab) for you to read, change and save. Nothing is written until you save. Write with AI costs one credit, is hidden when you have [No AI](/help/account-and-data/ai-keys/) on, and needs you to be signed in and the canvas to be in the cloud.
+
+## Keyboard
+
+Press `Tab` to move through the rows and their buttons, and the up and down arrows to move between rows (`Home` and `End` go to the first and last). A screen reader reads the summary line when it changes, each row as "Problem:" or "Suggestion:" and its sentence, and each fix button with what it acts on, such as Reroute the arrow from "Orders" to "Event Bus".
+
+## Who Can Use It
+
+Diagram Check is for Editors of the canvas. Participants, Viewers and Community visitors don't see it.
+
+</ArticleLayout>

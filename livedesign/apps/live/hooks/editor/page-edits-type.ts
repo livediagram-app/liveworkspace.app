@@ -8,6 +8,7 @@ import type { SharedPageEdits } from '@liveworkspace/workbench/hooks/editor/page
 import type { PageLayoutId } from '@livedesign/templates';
 import type { LayoutPreviewAsk } from '@liveworkspace/workbench/lib/layout-preview-settle';
 import { type BackgroundCopyEdits } from './pages-background-copy-edits';
+import type { BulkCreateEdits } from './bulk-create-edits';
 
 export type PageEdits = SharedPageEdits<Page> &
   BackgroundCopyEdits & {
@@ -45,4 +46,6 @@ export type PageEdits = SharedPageEdits<Page> &
     previewLayout: (pageId: string, layout: PageLayoutId | null, how?: LayoutPreviewAsk) => void;
     // Blank chosen on the page's Start From a Layout card: the card is not offered there again.
     startBlank: (pageId: string) => void;
+    // Bulk Create's fields and run (docs/specs/007-editor/bulk-create.md).
+    bulk?: BulkCreateEdits;
   };

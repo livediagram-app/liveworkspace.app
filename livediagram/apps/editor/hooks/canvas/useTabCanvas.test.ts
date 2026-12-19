@@ -183,3 +183,25 @@ describe('useTabCanvas tidiers', () => {
     expect(notify).not.toHaveBeenCalled();
   });
 });
+
+// The tab's description, its alt text (docs/specs/008-canvas/diagram-check.md "Alt text").
+describe('useTabCanvas setTabDescription', () => {
+  it('sets the active tab’s description, cleaned, as one step, and tracks it', () => {
+    track.mockClear();
+    const h = setup([]);
+    h.api.setTabDescription('  How an   order is paid for. ');
+    expect(h.commitTabs).toHaveBeenCalledTimes(1);
+    expect(h.tabs()[0]!.description).toBe('How an order is paid for.');
+    expect(h.tabs()[1]!.description).toBeUndefined();
+    expect(track).toHaveBeenCalledWith('UI', 'Used', 'DiagramCheckAltText');
+  });
+
+  it('commits nothing when unchanged, or when edits are blocked', () => {
+    const h = setup([]);
+    h.api.setTabDescription('   ');
+    expect(h.commitTabs).not.toHaveBeenCalled();
+    const blocked = setup([], true);
+    blocked.api.setTabDescription('Words');
+    expect(blocked.commitTabs).not.toHaveBeenCalled();
+  });
+});

@@ -1469,6 +1469,9 @@ importers:
       '@livediagram/board-scene':
         specifier: workspace:*
         version: link:../../packages/board-scene
+      '@livediagram/diagram-lint':
+        specifier: workspace:*
+        version: link:../../packages/diagram-lint
       '@livediagram/document':
         specifier: workspace:*
         version: link:../../packages/document
@@ -1478,6 +1481,9 @@ importers:
       '@livediagram/drawio-import':
         specifier: workspace:*
         version: link:../../packages/drawio-import
+      '@livediagram/edit-operations':
+        specifier: workspace:*
+        version: link:../../packages/edit-operations
       '@livediagram/help-registry':
         specifier: workspace:*
         version: link:../../packages/help-registry

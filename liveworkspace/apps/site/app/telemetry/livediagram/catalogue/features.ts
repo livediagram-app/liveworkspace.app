@@ -512,11 +512,35 @@ export const SEARCH_RESULTS_PICKED = chart(
   'A command, element or help result chosen.',
 );
 
+// Find & Replace in the footer's Tools (livediagram docs/specs/007-editor/find-and-replace.md "Telemetry"): opened, one
+// match replaced, and a Replace All that changed something. Never the words, a count or an id.
+export const FIND_REPLACE_OPENED = chart(
+  'UI',
+  'Opened',
+  'Find & Replace Opened',
+  'Find & Replace opened in Tools, or with Alt+Shift+F.',
+  { types: ['FindReplace'] },
+);
+
+export const FIND_REPLACE_USED = chart(
+  'UI',
+  'Used',
+  'Find & Replace Used',
+  'One match replaced, or every match with Replace All.',
+  { types: ['FindReplace', 'FindReplaceAll'] },
+);
+
 export const EDITOR_SEARCH: MetricStack = {
   stack: true,
   title: 'Editor Search',
-  blurb: 'The search panel: opened, searched, and a result picked.',
-  members: [SEARCH_OPENED, SEARCH_QUERIES, SEARCH_RESULTS_PICKED],
+  blurb: 'The search panel (opened, searched, a result picked) and Find & Replace.',
+  members: [
+    SEARCH_OPENED,
+    SEARCH_QUERIES,
+    SEARCH_RESULTS_PICKED,
+    FIND_REPLACE_OPENED,
+    FIND_REPLACE_USED,
+  ],
   headline: SEARCH_OPENED,
 };
 
@@ -767,6 +791,39 @@ export const AI_DRAW_REFUSED = chart(
   { types: ['AiDrawUnclean'] },
 );
 
+// Diagram Check in the footer's Tools (livediagram docs/specs/008-canvas/diagram-check.md "Telemetry"): the tool
+// opened, each fix by its action, descriptions saved, and from the api each Write with AI ask. Never a label, a
+// finding's words or a description.
+export const DIAGRAM_CHECK_OPENED = opened(
+  'Diagram Check Opened',
+  'Diagram Check opened in Tools, to see the drawing problems on the tab.',
+  (t) => t === 'DiagramCheck',
+);
+
+export const DIAGRAM_CHECK_FIXES = chart(
+  'UI',
+  'Used',
+  'Diagram Check Fixes',
+  'A Diagram Check fix pressed, by what it does: reroute an arrow, move or widen a box, move a label, or open Tidy Up.',
+  { typeIn: (t) => t !== null && t.startsWith('DiagramCheckFix.') },
+);
+
+export const DIAGRAM_CHECK_DESCRIPTIONS = chart(
+  'UI',
+  'Used',
+  'Diagram Check Descriptions Saved',
+  'A description of a picture or of the tab saved from Diagram Check.',
+  { types: ['DiagramCheckAltText'] },
+);
+
+export const DIAGRAM_CHECK_AI_ASKS = chart(
+  'UI',
+  'Ran',
+  'Diagram Check Write with AI',
+  'One ask of the model for a description in Diagram Check, counted by the api.',
+  { types: ['DiagramCheckAltTextAi'] },
+);
+
 // Compare Versions (livediagram docs/specs/013-workspace/compare-versions.md "Telemetry"): a view opened, from History,
 // a snapshot or Search, and a change reverted from it. Never which points, which tab or what changed.
 export const COMPARE_VERSIONS_OPENED = opened(
@@ -781,6 +838,30 @@ export const COMPARE_VERSIONS_REVERTED = chart(
   'Changes Reverted from Compare Versions',
   'An agent’s change reverted with Revert This Change in Compare Versions.',
   { types: ['CompareVersions'] },
+);
+
+// Trace in the footer's Tools (livediagram docs/specs/008-canvas/trace.md "Telemetry"): the tool opened, the routes
+// between two boxes asked for, and a trace copied as a list. Never a label, an id or a count.
+export const TRACE_OPENED = opened(
+  'Trace Opened',
+  'Trace opened in Tools, to see what a box depends on and affects.',
+  (t) => t === 'Trace',
+);
+
+export const TRACE_ROUTES = chart(
+  'UI',
+  'Used',
+  'Trace Routes Asked For',
+  'A second box picked in Trace, to list the routes between the two.',
+  { types: ['TraceRoutes'] },
+);
+
+export const TRACE_COPIES = chart(
+  'UI',
+  'Used',
+  'Trace Copied as List',
+  'A trace or a route put on the clipboard with Copy as List.',
+  { types: ['TraceCopy'] },
 );
 
 export const SETTINGS_CATEGORIES_VISITED = opened(
@@ -919,6 +1000,8 @@ OPENED_HOMES.push((t) => t !== null && DIAGRAMS_AND_PLANS_OPENED.has(t));
 // Suggestions have a stack each (_shared/suggestion-metrics.ts).
 OPENED_HOMES.push(isSuggestionType);
 OPENED_HOMES.push((t) => t === 'ItemCall' || t === 'Meetings' || t === 'MeetingSummary');
+// Find & Replace sits with Editor Search (FIND_REPLACE_OPENED).
+OPENED_HOMES.push((t) => t === 'FindReplace');
 
 export const OTHER_OPENED = chart(
   'UI',
@@ -947,8 +1030,15 @@ export const PANELS_OPENED: MetricStack = {
     AI_DRAW_UNDONE,
     AI_DRAW_ASKS,
     AI_DRAW_REFUSED,
+    DIAGRAM_CHECK_OPENED,
+    DIAGRAM_CHECK_FIXES,
+    DIAGRAM_CHECK_DESCRIPTIONS,
+    DIAGRAM_CHECK_AI_ASKS,
     COMPARE_VERSIONS_OPENED,
     COMPARE_VERSIONS_REVERTED,
+    TRACE_OPENED,
+    TRACE_ROUTES,
+    TRACE_COPIES,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
     PICKERS_OPENED,

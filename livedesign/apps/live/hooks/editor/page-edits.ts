@@ -55,6 +55,7 @@ import { clearLocalPreview, localPreview, setLocalPreview } from '@/lib/drag-pre
 import { track } from '@/lib/telemetry';
 import { startClosedKey } from '@/components/start/start-closed-key';
 import { backgroundCopyEdits } from './pages-background-copy-edits';
+import { bulkCreateEdits } from './bulk-create-edits';
 import { pageLayoutEdits } from './page-layout-place';
 import type { PageEdits } from './page-edits-type';
 
@@ -344,5 +345,6 @@ export function pageEdits({
     applyLayout,
     previewLayout,
     startBlank,
+    bulk: bulkCreateEdits({ tabId, tab, commitTab, onGoTo, mayEdit }),
   };
 }

@@ -350,6 +350,8 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (!DRIVE_ROUTES.has(segments[0] ?? '') || (segments[0] === 'items' && share)) {
       return notFound();
     }
+    // A team's mirror only reads: nothing it does in Drive comes back (drive.md "One way").
+    if (caller.person.driveTeam && request.method !== 'GET') return notFound();
   }
   // A guest's delegate asks for one item's grant, and nothing else (a live embed's ticket and session).
   if (caller.person?.grantOnly && !isGrantRoute(request.method, segments)) return notFound();

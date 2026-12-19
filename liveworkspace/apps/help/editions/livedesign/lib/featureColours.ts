@@ -25,6 +25,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   templates: '#14b8a6',
   'pages-tour': '#be123c',
   'working-with-pages': '#e11d48',
+  'bulk-create': '#2563eb',
   'logo-pages': '#0891b2',
   'wireframe-pages': '#7c3aed',
   inspect: '#dc2626',
