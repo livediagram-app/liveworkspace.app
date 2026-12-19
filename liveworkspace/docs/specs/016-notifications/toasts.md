@@ -196,6 +196,11 @@ A toast is easy to miss. Every one is also written to a list the person can open
   stands 4px from the next from `sm` up (each button's own margin, the cluster taking no gap from the bar), and with
   labels on the bell and the switch take the labelled buttons' padding, so the space after Settings is the space
   between every other pair.
+- **Nothing hidden takes a slot** (Work Tracker 1990): a control a bar hides at some width (Send Feedback, the bell
+  and the switch on a phone; GitHub below `sm`) is hidden as a whole, every wrapper it stands in (a hover card's)
+  with it, so no empty slot and no extra gap is left after Settings. On a phone the last control stands as far from
+  the bar's right edge as the first tab does from its left. `emptyBarSlots` (`@liveworkspace/workbench/components/
+chrome/bar-gaps`) checks every editor's cluster, the Explorer's bottom bar and the corner card in tests.
 - **Not on a phone's editor tab bar** (Work Tracker 1508): there the bar's width goes to the tabs, so the bell and the
   light / dark switch beside it are hidden (`phone:hidden` on the pair). A phone keeps its toasts; they fade where they
   are as they leave (below), the theme is in Settings › Appearance, and the Inbox is the Explorer's. The Explorer's

@@ -11,6 +11,7 @@ import {
   resetTourOffersForTests,
 } from '@liveworkspace/workbench/components/tour/tour-offer';
 import { resetTourOfferButtonForTests } from '@liveworkspace/workbench/components/tour/TourOfferButton';
+import { emptyBarSlots } from '@liveworkspace/workbench/components/chrome/bar-gaps';
 import { ChromeControls } from './ChromeControls';
 
 afterEach(() => {
@@ -62,5 +63,20 @@ describe('ChromeControls on a phone', () => {
     render(<Bar />);
     const bell = screen.getByRole('button', { name: /^Notifications/ });
     expect(bell.closest('[class~="phone:hidden"]')).not.toBeNull();
+  });
+});
+
+describe('ChromeControls leaves no empty slot (Work Tracker 1990)', () => {
+  it('takes no slot in the bar for a control hidden or empty, on a phone or wider', () => {
+    render(
+      <div data-testid="gap-bar">
+        <ChromeControls onOpenSearch={() => {}} onOpenSettings={() => {}} labelled />
+      </div>,
+    );
+    act(() => publishTourOffer('draw', { id: 'draw', name: 'Draw', rank: 1, start: () => {} }));
+    const bar = screen.getByTestId('gap-bar');
+    // The cluster's own children, as each bar lays them out (its wrapper is `contents` on a phone).
+    expect(emptyBarSlots(bar, 'phone').map((el) => el.outerHTML)).toEqual([]);
+    expect(emptyBarSlots(bar, 'wide').map((el) => el.outerHTML)).toEqual([]);
   });
 });

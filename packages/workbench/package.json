@@ -10,6 +10,7 @@
     "./styles/image-backing.css": "./src/styles/image-backing.css",
     "./styles/corner-actions.css": "./src/styles/corner-actions.css",
     "./components/chrome/EditorCornerActions": "./src/components/chrome/EditorCornerActions.tsx",
+    "./components/chrome/bar-gaps": "./src/components/chrome/bar-gaps.ts",
     "./components/chrome/phone-apps/ExplorerMenuButtons": "./src/components/chrome/phone-apps/ExplorerMenuButtons.tsx",
     "./components/chrome/phone-apps/AppsDrawer": "./src/components/chrome/phone-apps/AppsDrawer.tsx",
     "./components/chrome/phone-apps/phone-apps-store": "./src/components/chrome/phone-apps/phone-apps-store.ts",

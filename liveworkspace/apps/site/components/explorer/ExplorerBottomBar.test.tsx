@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TOAST_BELL_ATTR, TOAST_FLOOR_SELECTOR } from '@liveworkspace/ui/toast';
+import { emptyBarSlots } from '@liveworkspace/workbench/components/chrome/bar-gaps';
 import { ExplorerBottomBar } from './ExplorerBottomBar';
 
 // The Explorer's bottom bar holds the notification bell to the right of Settings, and the toast stack stands on it
@@ -84,5 +85,22 @@ describe('ExplorerBottomBar', () => {
     expect(icon.nextElementSibling ?? icon.parentElement?.nextElementSibling).toBe(
       settings.closest('[data-explorer-bottom-bar] > *'),
     );
+  });
+});
+
+// Work Tracker 1990: nothing hidden or empty stands in the bar's row, so no gap opens after Settings or the bell.
+describe('ExplorerBottomBar leaves no empty slot', () => {
+  it('takes no slot for a control hidden or empty, on a phone or wider', () => {
+    const { container } = render(
+      <ExplorerBottomBar
+        appName="liveplanner"
+        onOpenSearch={vi.fn()}
+        onPrepareSearch={vi.fn()}
+        settingsHref="/settings"
+      />,
+    );
+    const bar = container.querySelector('[data-explorer-bottom-bar]')!;
+    expect(emptyBarSlots(bar, 'phone').map((el) => el.outerHTML)).toEqual([]);
+    expect(emptyBarSlots(bar, 'wide').map((el) => el.outerHTML)).toEqual([]);
   });
 });

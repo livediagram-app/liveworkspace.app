@@ -1,9 +1,8 @@
 /* Experiment (no header bar): the account control, a full-height header action, redrawn as a button in the top-right
  * corner card (EditorCornerActions.tsx), its glyph beside its name. Unlayered, so it outranks the
- * header action's utilities. Every part of it (`data-account-control`: Sign In, the account's button, the loading
- * skeleton and the unseen sizer that keeps its one size, AuthControls' AccountReserve) is redrawn alike, so the
- * control is the same size in every state (liveworkspace/docs/specs/010-site/site.md "The account control while it
- * loads"). */
+ * header action's utilities. Every part of it (`data-account-control`: Sign In, the account's button and the loading
+ * skeleton) is redrawn alike, each as wide as what it shows, so it stands at the card's own gap from Share (Work
+ * Tracker 1990; liveworkspace/docs/specs/010-site/site.md "The account control while it loads"). */
 [data-corner-actions] > a,
 [data-corner-actions] > div > button[aria-haspopup],
 [data-corner-actions] [data-account-control] {
@@ -17,8 +16,7 @@
   font-size: 0.75rem;
   line-height: 1rem;
 }
-[data-corner-actions] > div,
-[data-corner-actions] [data-account-reserve] div {
+[data-corner-actions] > div {
   height: auto;
 }
 [data-corner-actions] > a:hover,

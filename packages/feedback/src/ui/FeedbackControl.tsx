@@ -16,11 +16,16 @@ export function FeedbackControl({ app, className }: { app: FeedbackApp; classNam
   const email = isSignedIn ? (user?.email ?? null) : null;
   const sender = useMemo(() => ({ email, getToken: () => getToken() }), [email, getToken]);
   return (
-    <FeedbackButton
-      app={app}
-      sender={sender}
-      className={`${className} ${CHROME_PHONE_HIDDEN}`}
-      register={registerPhoneFeedback}
-    />
+    // Hidden on a phone as a whole, the hover card's own wrapper with it: a hidden button inside a wrapper still in the
+    // bar's row left an empty slot, and the row's gap, after Settings (Work Tracker 1990). `contents` elsewhere, so the
+    // button stands in the cluster as before.
+    <span className={`contents ${CHROME_PHONE_HIDDEN}`}>
+      <FeedbackButton
+        app={app}
+        sender={sender}
+        className={className}
+        register={registerPhoneFeedback}
+      />
+    </span>
   );
 }
