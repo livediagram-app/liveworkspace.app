@@ -33,6 +33,7 @@
     "./components/inbox-card/card-ticket": "./src/components/inbox-card/card-ticket.ts",
     "./components/inbox-card/card-item-view": "./src/components/inbox-card/card-item-view.tsx",
     "./components/inbox-card/app-card-item-view": "./src/components/inbox-card/app-card-item-view.ts",
+    "./components/inbox-card/useInboxCardFrame": "./src/components/inbox-card/useInboxCardFrame.ts",
     "./components/canvas/ImageCropBar": "./src/components/canvas/ImageCropBar.tsx",
     "./components/canvas/ImageCropOverlay": "./src/components/canvas/ImageCropOverlay.tsx",
     "./hooks/canvas/useBlurredPageImage": "./src/hooks/canvas/useBlurredPageImage.ts",
