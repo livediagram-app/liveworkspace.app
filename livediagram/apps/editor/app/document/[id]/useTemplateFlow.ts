@@ -54,9 +54,10 @@ export function useTemplateFlow(opts: {
   // Puts down whatever tool is in hand, for Select (docs/specs/023-draw-mode/draw-mode.md "Opening tool"): a
   // template's content makes the tab one with content, and such a tab opens on Select.
   putToolDown: () => void;
-  // Puts a presented template's slides on after the deck's own (docs/specs/012-collaboration/presentation-mode.md
-  // "Decks a template seeds").
-  appendSlides: (slides: readonly Slide[]) => void;
+  // Seats a template's slides on the tab it landed on: the slides that empty tab still named go, and a presented
+  // template's own go on after the deck's others (docs/specs/012-collaboration/presentation-mode.md "Decks a template
+  // seeds").
+  seatTemplateSlides: (tabId: string, slides: readonly Slide[]) => void;
   // A tab a template adds has no server row to fetch yet (useEditorState's markTabLoaded).
 }) {
   const {
@@ -74,7 +75,7 @@ export function useTemplateFlow(opts: {
     setIdentityPromptOpen,
     requestFit,
     putToolDown,
-    appendSlides,
+    seatTemplateSlides,
   } = opts;
   // The tabs as the editor holds them when a pick's builders have loaded (chooseTemplate).
   const tabsNow = useLatest(tabs);
@@ -156,11 +157,12 @@ export function useTemplateFlow(opts: {
       const named = untitledNameForTemplate(kind);
       if (named !== documentName) nameDocument(named);
     }
-    // A presented template runs as slides in its talk order, after whatever the deck already shows
-    // (docs/specs/012-collaboration/presentation-mode.md "Decks a template seeds").
+    // A presented template runs as slides in its talk order, after whatever the deck already shows on other tabs; the
+    // slides this empty tab still named (an undone template's) framed nothing and go, whatever the template
+    // (docs/specs/012-collaboration/presentation-mode.md "A template replaces the slides its empty tab still names").
     if (activeTab) {
       const slides = templateSlides(kind, { ...activeTab, elements }, () => crypto.randomUUID());
-      if (slides.length > 0) appendSlides(slides);
+      seatTemplateSlides(activeTab.id, slides);
     }
     // The scaffold replaced the tab's content, so frame it. Blank leaves the view where it is.
     // It also turns the tab into one with content, which opens on the tool a mode starts with (Select, or Hand on a

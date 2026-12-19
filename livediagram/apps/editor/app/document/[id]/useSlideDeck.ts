@@ -26,6 +26,7 @@ import {
   EMPTY_DECK,
   firstDeck,
   mergeSlides,
+  seatTemplateSlides as seatTemplateDeckSlides,
   parseSlides,
   parseStoredPresentation,
   presentableSlides,
@@ -421,15 +422,18 @@ export function useSlideDeck({
   );
 
   /**
-   * Slides made elsewhere, after the deck's own: a presented template's, in talk order
-   * (docs/specs/012-collaboration/presentation-mode.md "Decks a template seeds").
+   * A template landed on the tab `tabId`: the slides that empty tab still named (which framed nothing) go, and the
+   * template's own, if it is presented, go on after the deck's others, in talk order
+   * (docs/specs/012-collaboration/presentation-mode.md "Decks a template seeds"). Nothing to drop or add saves nothing.
    */
-  const appendSlides = useCallback(
-    (added: readonly Slide[]) => {
-      if (isReadOnly || added.length === 0) return;
-      commitDeck((prev) => ({ slides: [...prev.slides, ...added] }));
+  const seatTemplateSlides = useCallback(
+    (tabId: string, added: readonly Slide[]) => {
+      if (isReadOnly) return;
+      const before = deckRef.current;
+      if (seatTemplateDeckSlides(before, tabId, added) === before) return;
+      commitDeck((prev) => seatTemplateDeckSlides(prev, tabId, added));
     },
-    [commitDeck, isReadOnly],
+    [commitDeck, deckRef, isReadOnly],
   );
 
   /** Move a slide to another position in the deck. Order is the deck's own. */
@@ -531,7 +535,7 @@ export function useSlideDeck({
     deleteSlide,
     toggleSlideHidden,
     duplicateSlide,
-    appendSlides,
+    seatTemplateSlides,
     reorderSlides,
     presentingAt,
     setPresentingAt,
