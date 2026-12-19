@@ -27,6 +27,8 @@ import { opensForTyping, type PendingDraw } from '@/lib/draw-mode';
 import { whiteboardPenIntent } from '@/lib/whiteboard-tool';
 import { loadWhiteboardPrefs, type WhiteboardPenId } from '@/lib/whiteboard-prefs';
 import { buildDressedDrawnArrow, buildDrawnBoxed, buildDrawnComponent } from '@/lib/draw-commit';
+import type { LaidOutPage } from '@livedesign/design';
+import { connectTapArrow } from '@/lib/connect-arrow';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import { componentTelemetryType, shapeTelemetryToken } from '@/lib/element-telemetry';
 import { makeCommitFreehand } from '@/hooks/canvas/commit-freehand';
@@ -53,6 +55,9 @@ type ShapeDrawingDeps = {
   // Style memory (docs/specs/008-canvas/quick-style-panel.md): dresses every user-drawn shape and arrow in
   // the remembered style of its kind. Identity for anything memory does not know.
   styleNewElement: <T extends Element>(el: T) => T;
+  // Pages mode's laid-out pages, null outside it: a drawn arrow's end never joins another page
+  // (docs/specs/007-editor/pages-mode.md "Arrows stay on one page").
+  pages?: readonly LaidOutPage[] | null;
 };
 
 export function useShapeDrawing(deps: ShapeDrawingDeps) {
@@ -68,6 +73,7 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     setEditingId,
     zoomRef,
     styleNewElement,
+    pages,
   } = deps;
 
   // Pending draw-to-size intent. Picking a palette element stashes it here;
@@ -134,6 +140,25 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     // wholesale would revert anything that landed mid-drag. New
     // elements default to the FRONT of z-order (see addBoxedAt).
     if (intent.type === 'arrow') {
+      const board = {
+        elements: activeTab.elements,
+        layers: activeTab.layers,
+        theme: getTheme(activeTab.theme),
+        pages: pages ?? null,
+      };
+      // Click-to-connect (connect-arrow): an armed source and a tap joins the shape tapped, or puts the tool
+      // down on empty canvas. A drag draws as usual.
+      const tapped = connectTapArrow(intent, { x: startX, y: startY }, { x: endX, y: endY }, board);
+      if (tapped !== undefined) {
+        if (tapped) {
+          const joined = styleNewElement(tapped);
+          commit((els) => [...els, joined]);
+          setSelectedId(joined.id);
+          track('Element', 'Added', joined.arrowEnds === 'none' ? 'Line' : 'Arrow');
+        }
+        setPendingDraw(null);
+        return;
+      }
       // Built exactly as the canvas previews it while the drag is in flight.
       const arrow = buildDressedDrawnArrow(
         intent,
@@ -141,11 +166,7 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
         startY,
         endX,
         endY,
-        {
-          elements: activeTab.elements,
-          layers: activeTab.layers,
-          theme: getTheme(activeTab.theme),
-        },
+        board,
         styleNewElement,
       );
       commit((els) => [...els, arrow]);

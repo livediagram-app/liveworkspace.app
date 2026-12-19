@@ -16,7 +16,6 @@ import {
   layerOpacityOf,
   createElementGridTracker,
   type ArrowElement,
-  type ElementIndex,
   stackedElementIds,
 } from '@livedocuments/document';
 import type { PointerEvent as ReactPointerEvent } from 'react';
@@ -40,9 +39,6 @@ import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { PageClip } from '@/components/canvas/PageClip';
 import { shownPagesOf } from '@/lib/flashcard-stack';
 import { GifOmit } from './GifOmit';
-
-// What a drawn arrow resolves its ends against on a board with no arrows yet.
-const EMPTY_ELEMENT_INDEX: ElementIndex = new Map();
 
 // Canvas-computed values threaded into the element layer alongside the
 // raw props.
@@ -370,7 +366,8 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
                 drawDrag.currentX,
                 drawDrag.currentY,
               )}
-              elementIndex={elementIndex ?? EMPTY_ELEMENT_INDEX}
+              elementIndex={elementIndex}
+              elements={elements}
               occluders={drawnElements}
               draftLayout={arrowLabels.draftLayout}
               fontFamily={tabFontStack}

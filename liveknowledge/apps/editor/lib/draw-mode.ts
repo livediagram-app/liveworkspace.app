@@ -46,7 +46,10 @@ export type PendingDraw =
   | { type: 'video'; provider?: EmbedProvider }
   // `ends` rides the arrow intent for the Line tile (docs/specs/008-canvas/canvas-and-palette.md
   // "Arrows and lines"), which differs from the Arrow only in its heads.
-  | { type: 'arrow'; ends?: ArrowEnds }
+  // `connectFrom`: the shape selected when the tool was picked (click-to-connect,
+  // docs/specs/008-canvas/canvas-and-palette.md "Adding an arrow"): a tap on another shape joins the two, a
+  // drag draws as usual.
+  | { type: 'arrow'; ends?: ArrowEnds; connectFrom?: string }
   // Polygon tool (docs/specs/008-canvas/polygon-tool.md): click-to-place vertices rather than a
   // drag gesture. The canvas accumulates clicked points; closing on
   // the start vertex or double-click / Enter commits a

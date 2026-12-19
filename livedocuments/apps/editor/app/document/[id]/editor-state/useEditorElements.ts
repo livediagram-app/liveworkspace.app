@@ -184,6 +184,7 @@ export function useEditorElements({
       setMultiSelectedIds,
       setEditingId,
       styleNewElement: styleMemory.styleNewElement,
+      pages: pagesMode.pages,
     });
   useEffect(() => {
     putToolDownRef.current = () => {
@@ -230,6 +231,8 @@ export function useEditorElements({
     setEditingId,
     addBoxedAt,
     beginDraw,
+    pendingDraw,
+    cancelDraw: cancelDrawShape,
     styleNewElement: styleMemory.styleNewElement,
     pages: pagesMode.pages,
   });

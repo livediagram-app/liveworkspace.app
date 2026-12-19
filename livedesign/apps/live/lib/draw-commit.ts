@@ -1,6 +1,11 @@
 import { layerSnapTargets } from '@livedesign/design';
 import { isFixedSizeShape } from '@livedesign/design';
-import { ARROW_SNAP_THRESHOLD_PX, inheritedSizeFor } from '@/lib/canvas';
+import { inheritedSizeFor } from '@/lib/canvas';
+import {
+  drawnArrowEnds,
+  pageJoins,
+  type DrawnArrowEndOptions,
+} from '@liveworkspace/workbench/lib/drawn-arrow-ends';
 import {
   createComponent,
   createImage,
@@ -13,12 +18,11 @@ import {
   createVideo,
   DEFAULT_TEXT_PRESET,
   defaultIconAnimation,
-  snapToArrowPoint,
   type ArrowElement,
   type ArrowEnds,
   type ComponentKind,
   type Element,
-  type Endpoint,
+  type LaidOutPage,
   type Tab,
   type TextElement,
   type TextPresetId,
@@ -48,7 +52,7 @@ export const NEW_ARROW_THEME_STROKE_FALLBACK = '#0ea5e9';
 // same threshold so the two gestures can't disagree.
 const TAP_TRAVEL_PX = 16;
 
-const isDrawTap = (startX: number, startY: number, endX: number, endY: number): boolean =>
+export const isDrawTap = (startX: number, startY: number, endX: number, endY: number): boolean =>
   Math.abs(endX - startX) < TAP_TRAVEL_PX && Math.abs(endY - startY) < TAP_TRAVEL_PX;
 
 // Largest box of the given aspect (width / height) that fits inside w x h.
@@ -106,23 +110,30 @@ export function buildDrawnArrow(
   endY: number,
   elements: Element[],
   theme: ThemeDefinition,
-  // The Line / Arrow tiles' heads.
-  opts: { ends?: ArrowEnds } = {},
+  // The Line / Arrow tiles' heads, and the page rule a drawn end keeps (pageJoins).
+  opts: { ends?: ArrowEnds; joins?: DrawnArrowEndOptions['joins'] } = {},
 ): ArrowElement {
   const isClick = isDrawTap(startX, startY, endX, endY);
   const arrowStartX = isClick ? startX - 80 : startX;
   const arrowEndX = isClick ? startX + 80 : endX;
   const arrowEndY = isClick ? startY : endY;
-  const snapDrawn = (x: number, y: number): Endpoint => {
-    if (isClick) return { kind: 'free', x, y };
-    const hit = snapToArrowPoint({ x, y }, elements, ARROW_SNAP_THRESHOLD_PX, '');
-    return hit ? { kind: 'on-arrow', arrowId: hit.arrowId, t: hit.t } : { kind: 'free', x, y };
-  };
+  // The ends land where they were drawn (drawn-arrow-ends, shared with every editor): a stray click's
+  // placeholder free, a drag's ends pinned to the shapes, arrows or anchors they were drawn onto, so a press
+  // on one shape dragged to another connects both (Work Tracker 1983).
+  const { from, to } = isClick
+    ? {
+        from: { kind: 'free' as const, x: arrowStartX, y: startY },
+        to: { kind: 'free' as const, x: arrowEndX, y: arrowEndY },
+      }
+    : drawnArrowEnds({ x: arrowStartX, y: startY }, { x: arrowEndX, y: arrowEndY }, elements, {
+        pinToShapes: true,
+        ...(opts.joins ? { joins: opts.joins } : {}),
+      });
   return {
     id: crypto.randomUUID(),
     type: 'arrow',
-    from: snapDrawn(arrowStartX, startY),
-    to: snapDrawn(arrowEndX, arrowEndY),
+    from,
+    to,
     arrowEnds: opts.ends ?? 'none',
     strokeColor: theme.elementStroke ?? NEW_ARROW_THEME_STROKE_FALLBACK,
   };
@@ -137,13 +148,20 @@ export function buildDressedDrawnArrow(
   startY: number,
   endX: number,
   endY: number,
-  board: { elements: Element[]; layers?: Layer[]; theme: ThemeDefinition },
+  board: {
+    elements: Element[];
+    layers?: Layer[];
+    theme: ThemeDefinition;
+    // Pages mode's laid-out pages: a drawn end never joins another page (pageJoins). Absent outside Pages.
+    pages?: readonly LaidOutPage[] | null;
+  },
   styleNewElement: <T extends Element>(el: T) => T,
 ): ArrowElement {
   // Its ends pin only to what can be seen: never onto a hidden layer, a locked one included.
   const targets = layerSnapTargets(board.elements, board.layers);
   const drawn = buildDrawnArrow(startX, startY, endX, endY, targets, board.theme, {
     ends: intent.ends,
+    joins: pageJoins(board.pages, targets),
   });
   return styleNewElement(drawn);
 }

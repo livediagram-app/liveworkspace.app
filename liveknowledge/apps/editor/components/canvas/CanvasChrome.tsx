@@ -158,7 +158,7 @@ function CanvasChromeView(props: CanvasChromeProps) {
   const { snapGuides, distGuides, snapTargets } = useSnapGuides(snapGuideStore);
   // A tick as a move catches an alignment guide (Android; @liveworkspace/workbench/lib/haptics).
   useSnapHaptic(snapGuides.length > 0);
-  const { alignGuides, allSnapTargets } = computeDrawGuides({
+  const { alignGuides, allSnapTargets, dropHighlights } = computeDrawGuides({
     drawDrag,
     pendingDraw,
     // What a drawn element lines up with: never a hidden layer.
@@ -166,6 +166,8 @@ function CanvasChromeView(props: CanvasChromeProps) {
     drawHover,
     snapGuides,
     snapTargets,
+    // The arrow being drawn as its release would land it, for its drop zones (the layer previews the same one).
+    drawnArrow: props.drawnArrow ?? null,
   });
 
   // The palette strip: an editor's (not read-only), on every mode. A Participant adds nothing, so it has none
@@ -343,6 +345,7 @@ function CanvasChromeView(props: CanvasChromeProps) {
         allSnapTargets={allSnapTargets}
         distGuides={paletteDrag.distGuides.length > 0 ? paletteDrag.distGuides : distGuides}
         drawHover={drawHover}
+        dropHighlights={dropHighlights}
         marquee={marquee}
         tabThemeId={tabThemeId}
         wrapperRef={wrapperRef}

@@ -13,17 +13,24 @@ import {
 import { getTheme, type ThemeId } from '@/lib/themes';
 import type { SnapTarget } from '@/components/canvas/Canvas.types';
 import { useCanvasClientOrigin } from '@liveworkspace/workbench/hooks/canvas/useCanvasClientOrigin';
+import { ArrowDropHighlight } from '@liveworkspace/workbench/components/canvas/ArrowDropHighlight';
+import type { ArrowDropHighlight as ArrowDropHighlightBox } from '@liveworkspace/workbench/lib/arrow-drop-zone';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { selectionBoxColors } from '@/lib/selection-box';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 
 type Marquee = ReadableStore<MarqueeState | null>;
 
+const NO_HIGHLIGHTS: readonly ArrowDropHighlightBox[] = [];
+
 type CanvasGuideOverlayProps = {
   alignGuides: AlignmentGuide[];
   allSnapTargets: SnapTarget[];
   distGuides: DistributionGuide[];
   drawHover: { x: number; y: number } | null;
+  // The shapes an arrow being drawn attaches to (docs/specs/008-canvas/canvas-and-palette.md "Drop zones
+  // while drawing"), outlined; empty otherwise.
+  dropHighlights?: readonly ArrowDropHighlightBox[];
   marquee: Marquee;
   // The active tab's theme id, so the guides / marquee tint to the tab's
   // accent (same derivation the rest of the chrome uses).
@@ -43,6 +50,7 @@ export function CanvasGuideOverlay({
   allSnapTargets,
   distGuides,
   drawHover,
+  dropHighlights = NO_HIGHLIGHTS,
   marquee,
   tabThemeId,
   wrapperRef,
@@ -56,7 +64,11 @@ export function CanvasGuideOverlay({
   // already in client coords).
   const origin = useCanvasClientOrigin(
     wrapperRef,
-    alignGuides.length > 0 || allSnapTargets.length > 0 || !!drawHover || distGuides.length > 0,
+    alignGuides.length > 0 ||
+      allSnapTargets.length > 0 ||
+      !!drawHover ||
+      distGuides.length > 0 ||
+      dropHighlights.length > 0,
     viewKey,
   );
   return (
@@ -106,6 +118,13 @@ export function CanvasGuideOverlay({
               </svg>
             );
           })()
+        : null}
+
+      {/* The shapes a drawn arrow attaches to, outlined under their connection points. */}
+      {origin
+        ? dropHighlights.map((box, i) => (
+            <ArrowDropHighlight key={i} box={box} origin={origin} zoom={viewportZoom} />
+          ))
         : null}
 
       {/* Arrow-endpoint snap targets. While dragging an arrow's endpoint,

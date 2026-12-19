@@ -335,6 +335,7 @@ export function EditorCanvasHost() {
                     theme: activeTheme,
                     styleNewElement,
                     surface,
+                    pages: pagesMode?.pages ?? null,
                   })
                 }
                 layerInertIds={layerInertIds}
