@@ -396,6 +396,28 @@ describe('AccountMenu signed in', () => {
     expect(screen.getByRole('status').textContent).toBe('');
   });
 
+  // busy-buttons.md: a disabled item dropped the keyboard to the page, out of the open menu.
+  it('keeps the keyboard on Sign Out while it signs out, and ignores a second press', async () => {
+    let finish: (left: boolean) => void = () => {};
+    const onSignOut = vi.fn(() => new Promise<boolean>((resolve) => (finish = resolve)));
+    render(<AccountMenu name="Ada" onSignOut={onSignOut} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ada, account menu' }));
+    const item = screen.getByRole('menuitem', { name: /Sign Out/ });
+    item.focus();
+    await act(async () => {
+      fireEvent.click(item);
+    });
+    expect(item.textContent).toContain('Signing Out…');
+    expect(item.hasAttribute('disabled')).toBe(false);
+    expect(item.getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(item);
+    fireEvent.click(item);
+    expect(onSignOut).toHaveBeenCalledOnce();
+    await act(async () => finish(false));
+    expect(item.getAttribute('aria-disabled')).toBeNull();
+    expect(document.activeElement).toBe(item);
+  });
+
   it('names the open menu "Account", not after its trigger', () => {
     render(<AccountMenu {...signedIn} />);
     fireEvent.click(screen.getByRole('button', { name: 'Ada, account menu' }));
