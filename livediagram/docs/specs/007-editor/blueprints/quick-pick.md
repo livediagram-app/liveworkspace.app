@@ -1,6 +1,7 @@
 # Quick Pick
 
-Derived from [Toolbar layout](../toolbar-layout.md) "Quick Pick" (Work Tracker 1923). The spec decides what Quick Pick
+Derived from [Toolbar layout](../toolbar-layout.md) "Quick Pick" (Work Tracker 1923; Remove From Quick Pick, Work
+Tracker 1986). The spec decides what Quick Pick
 is; this records how it is built.
 
 ## Domain and naming
@@ -12,14 +13,20 @@ is; this records how it is built.
 - **Starters**: a mode's fallback ids (`QUICK_PICK_STARTERS`), shown after the recents to fill the five.
 - **Offered**: the tiles the mode's palette offers that Quick Pick may hold (`quickPickable`).
 - **Hand**: the tile being used but not yet landed (`useQuickPickHand`).
-- **Use**: a tile in hand whose element lands; the only thing that changes the recents.
+- **Use**: a tile in hand whose element lands; it puts the tile first in the recents and clears it from the removed.
+- **Removed**: the tile ids this person took out of a mode's Quick Pick (`readRemovedPicks(mode)`), kept out of the
+  slots until used again. **Remove From Quick Pick** is the one verb that adds to it.
 
 ## Behaviour and state
 
 - `QuickPickMode = 'diagram' | 'workshop'`; `isQuickPickMode` guards the editor mode. Quick Pick shows only where
   `ToolbarPalette`'s `categoryBar` is true (a bar mode, not an event-storming board, not a Participant).
-- Picks: `quickPickIds(recents, starters, offered)` walks recents then starters, keeps ids in `offered`, skips
-  duplicates, stops at `QUICK_PICK_SLOTS` (5). Ids map back to their tiles in the offered list.
+- Picks: `quickPickIds(recents, starters, offered, removed)` walks recents, then starters, then the rest of `offered`
+  in its order (only reached once a removal leaves the first two short), keeps ids in `offered` and not in `removed`,
+  skips duplicates, stops at `QUICK_PICK_SLOTS` (5). Ids map back to their tiles in the offered list.
+- Removal: `forgetPick(recents, id)` drops `id` from the recents; `removePick(mode, id)` writes the recents without it
+  and adds it to the removed (newest first, capped at `QUICK_PICK_REMOVED_MAX`, 50), then tells every subscriber.
+  `notePick(mode, id)` takes `id` out of the removed as it puts it first, so a use brings it straight back.
 - Recording: `rememberPick(list, id)` puts `id` first, removes its earlier place, and caps at 5 (so the one used
   longest ago drops only when a new id arrives into a full list). `notePick(mode, id)` is a no-op when `id` is already
   first.
@@ -36,9 +43,14 @@ is; this records how it is built.
 
 ## Interfaces and contracts
 
-- `lib/quick-pick.ts`: `QUICK_PICK_SLOTS`, `QUICK_PICK_STARTERS`, `isQuickPickMode`, `rememberPick`, `quickPickIds`,
-  `quickPickKey`, `readQuickPicks`, `notePick`, `resetQuickPicks` (tests), `useQuickPicks(mode)`
-  (`useSyncExternalStore`).
+- `lib/quick-pick.ts`: `QUICK_PICK_SLOTS`, `QUICK_PICK_REMOVED_MAX`, `QUICK_PICK_STARTERS`, `isQuickPickMode`,
+  `rememberPick`, `forgetPick`, `quickPickIds`, `quickPickKey`, `quickPickRemovedKey`, `readQuickPicks`,
+  `readRemovedPicks`, `notePick`, `removePick`, `resetQuickPicks` (tests), `useQuickPicks(mode)` and
+  `useRemovedPicks(mode)` (`useSyncExternalStore`).
+- `components/palette/QuickPickMenu.tsx`: `QuickPickMenu({ at, name, onRemove, onClose })`, the workbench
+  `ContextMenu` (a bottom sheet on a phone) labelled "Quick Pick menu", a `MenuHeader` with the pick's name and one
+  plain `MenuActionRow`, **Remove From Quick Pick**.
+- `QuickPick` takes `onRemove(def)`; `useQuickPick` returns `{ picks, remove }`.
 - `components/palette/quick-pick-use.ts`: `quickPickable(categories, hasImage)`, `tileForPending(tiles, pending)`,
   `tileForDrag(tiles, dataTransfer)`; a `dataTransfer` without `getData` carries no tile.
 - `components/palette/palette-tile-drag.ts`: `tileDragPayload(action)` names the `{mime, value}` a tile's drag carries
@@ -50,7 +62,7 @@ is; this records how it is built.
 ## Data and persistence
 
 - `localStorage` keys `palette:quick-pick:diagram` and `palette:quick-pick:workshop`, each a JSON array of at most 5
-  tile id strings. Classification: per-browser UI preference, not personal data beyond which palette tiles were used;
+  tile id strings, and beside each `palette:quick-pick:<mode>:removed`, a JSON array of at most 50 removed tile ids. Classification: per-browser UI preference, not personal data beyond which palette tiles were used;
   never in the document, never sent anywhere.
 - Read once per mode into a module cache; a `storage` event for the key re-reads it (another tab). No migration: an
   unknown or retired id is simply not offered and is skipped.
@@ -61,6 +73,10 @@ is; this records how it is built.
   the string members; a refused write keeps the use in the page's cache. No toast: the starters are a complete state.
 - An id the mode does not offer (another mode's tile, a removed tile, BPMN in Workshop): skipped, the next fills in.
 - A mode offering fewer than 5 of everything: fewer slots.
+- Every recent and starter removed: the slots fill from the rest of the offered tiles in palette order, so the bar
+  keeps its width. A removed starter stays out until used; a removed id the palette no longer offers is inert.
+- Removing the pick that is armed leaves it armed: the tool in hand is not taken away, and its landing counts as a use
+  (it comes back first).
 - A collaborator's element landing while a tile is armed counts as a use (accepted: the armed tile is the person's
   intent and the next press of theirs lands its own).
 - An element placed by a gesture with no tile (paste, duplicate, AI): nothing in hand, nothing recorded.
@@ -99,12 +115,18 @@ is; this records how it is built.
 
 - `track('UI', 'Used', 'QuickPick')` on a press inside Quick Pick (capture phase). The site explains it
   (`UI|Used|QuickPick`) and charts it in Palette Use.
+- `track('UI', 'Removed', 'QuickPick')` when Remove From Quick Pick is chosen; explained and charted beside it.
 
 ## Testing
 
 - `lib/quick-pick.test.ts`: starters, recents ahead, no duplicates, 5 cap, least recent dropped, already-present moves
   without dropping, offered filter, per-mode keys, reload, garbled and refused storage, subscribers and storage events.
 - `components/palette/quick-pick-use.test.ts`: offered tiles, armed and dragged tiles found.
+- `lib/quick-pick.test.ts` (removal): removed recents and starters leave the slots, the offered fill, the removed
+  persist across a reload, a use brings one back first, the cap.
+- `components/palette/QuickPick.remove.test.tsx`: right-click opens the menu named for the pick, Remove takes it out at
+  once, the long press opens the same menu and its lift presses nothing, Shift+F10 opens it, a right-click elsewhere on
+  the strip opens nothing, a use brings it back.
 - `components/palette/QuickPick.test.tsx`: placement after the selection mode and before the first category, keys,
   both modes' starters, no Quick Pick without a bar, press and drag place as the tile, use counted on landing not on
   press, put-down counts nothing, key-armed use, refresh without drop, cap and order, drag landing and drag let go,
@@ -113,5 +135,6 @@ is; this records how it is built.
 
 ## Constants and configuration
 
-- `QUICK_PICK_SLOTS = 5` (owner: "up to 5"); `SETTLE_MS = 100` (outlasts one render, short against any human
+- `QUICK_PICK_SLOTS = 5` (owner: "up to 5"); `QUICK_PICK_REMOVED_MAX = 50` (bounds the key; more than every tile a
+  mode offers in its first categories, safe 20 to 500); `SETTLE_MS = 100` (outlasts one render, short against any human
   gesture; safe 50 to 500); fade 150ms is the shared `animate-fade-in` micro motion.

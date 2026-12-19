@@ -305,7 +305,7 @@ sits apart from what it is laid out in ([Toolbar layout](toolbar-layout.md#the-c
 closes with the Comment panel and Action card as their own Comments group (the **Callout** left Text for the
 Card's presets on 2026-11-19, owner). Workshop's **Text** holds Text, Sticky note and Pointer note, then Table and Checklist (no Page or Annotation), its
 **Draw** leaves out **Shape Pen** and **Polygon**: a session needs none of them, and it shares Diagram's **Containers**. Workshop offers the Collaborate elements as
-six categories, **Ask**, **Tools**, **Record**, **React**, **Selection Mode** and **Navigate**
+six categories, **Polls & Votes**, **Tools**, **Record**, **React**, **Selection Mode** and **Navigate**
 ("Collaborate's six" below), and offers **Data**: every chart and meter, since a session reads results
 and sets targets.
 
@@ -339,7 +339,7 @@ and sets targets.
   that category. An opener places nothing and is not a search result.
   - **Diagram**: Square, Circle, Diamond, Text, Arrow, Frame, Mind node, Flowchart node, Sankey, Table, the
     **AWS** opener (Technology's AWS marks), Entity.
-  - **Workshop**: Square, Sticky note, Text, Frame, Arrow, then, behind a divider, the session kit as four openers: **Ask**, **Tools**,
+  - **Workshop**: Square, Sticky note, Text, Frame, Arrow, then, behind a divider, the session kit as four openers: **Polls & Votes**, **Tools**,
     **Record**, **React** (each its Collaborate category)
     ([Workshop mode](../012-collaboration/workshop-mode.md#the-palette)).
 - Elements already on the canvas are untouched: narrowing the palette only

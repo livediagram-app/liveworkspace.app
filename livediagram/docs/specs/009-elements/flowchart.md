@@ -6,7 +6,7 @@ A **Flowchart**: a chart of **steps** joined by connectors, grown one step at a 
 again after every change**, so it is always clean and tidy and nobody ever drags a box into line.
 
 It starts from the palette (Build → **Flowchart**) as its **starter**: a **Start** step, a **Decision** after it, and
-**Step 1** and **Step 2** on the decision's Yes and No exits, laid out, the Start selected with its label open
+**Step 1** and **Step 2** on the decision's Yes and No exits, laid out, the whole starter selected with no label open
 ([Palette categories](../010-palette/palette-top-level-categories.md) "A structure shows itself grown, and drops what
 its card shows"). From a selected step:
 

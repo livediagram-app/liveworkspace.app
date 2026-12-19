@@ -24,6 +24,8 @@ sketching.
 | **facilitator**   | The person holding the baton ([Facilitator](facilitator.md)); unrelated to who is in the mode | anyone in Workshop mode                                      |
 | **session tools** | Timer, Vote and Poll ([Session tools](session-tools.md))                                      | the Collaborate elements as a whole                          |
 | **Collaborate**   | The session elements as a whole (`toolGroup: 'behaviour'`), offered as six categories         | the mode, or comments and presence in general                |
+| **Facilitate**    | The category bar's one category for the Collaborate elements, its six groups inside           | the mode ("Facilitate" was the mode's old name), Session     |
+| **Polls & Votes** | Facilitate's first group (`collab-ask`): everything that puts a question to the room          | Ask (its old name)                                           |
 
 - The interface says **Workshop**; specs and code say **Workshop mode** or `'workshop'`.
 - "Workshop" names the activity everyone on the tab shares, as Diagram and Draw do. It is not the
@@ -48,7 +50,7 @@ sketching.
 
 ## What Diagram gives up
 
-- **The Collaborate elements** (every Ask, Tools, Record, React, Selection Mode and Navigate
+- **The Collaborate elements** (every Polls & Votes, Tools, Record, React, Selection Mode and Navigate
   tile) leave Diagram's palette. The stickers stay: since Work Tracker 1910 the Icons category offers its Stickers side in every mode.
 - **The Session strip** leaves Diagram entirely (below).
 - **Diagram keeps two Collaborate tiles in Write:** the **Comment panel** and the **Action card**
@@ -84,16 +86,16 @@ mode as today:
 Workshop's layout, in order (no Diagrams: concept graphics lay out an idea for a diagram, which a session does not
 stop to draw):
 
-| Band        | Categories                                          |
-| ----------- | --------------------------------------------------- |
-| _(none)_    | Popular                                             |
-| Common      | Shapes, My shapes (with a saved item), Text, Draw   |
-| Structure   | Containers                                          |
-| Collaborate | Ask, Tools, Record, React, Selection Mode, Navigate |
-| Decorate    | Icons (with the stickers), Media                    |
-| Dynamic     | Data                                                |
+| Band        | Categories                                                    |
+| ----------- | ------------------------------------------------------------- |
+| _(none)_    | Popular                                                       |
+| Common      | Shapes, My shapes (with a saved item), Text, Draw             |
+| Structure   | Containers                                                    |
+| Collaborate | Polls & Votes, Tools, Record, React, Selection Mode, Navigate |
+| Decorate    | Icons (with the stickers), Media                              |
+| Dynamic     | Data                                                          |
 
-- **Popular** (the landing category), fixed: Square, Sticky note, Text, Frame, Arrow, Image, then behind a divider **Ask**,
+- **Popular** (the landing category), fixed: Square, Sticky note, Text, Frame, Arrow, Image, then behind a divider **Polls & Votes**,
   **Tools**, **Record** and **React** as openers ([Editor modes](../007-editor/editor-modes.md) "Popular"): each draws its category's glyph
   with a chevron and opens that category's tiles in a popover under it, on a desktop and a phone.
 - **Text and Draw hold what a session uses, not what a diagram or a page does.** Text is Text, Sticky note and
@@ -109,16 +111,17 @@ stop to draw):
   [Collaborate](../010-palette/palette-top-level-categories.md#collaborate-one-category-fully-grouped)
   is its own category in a **Collaborate** band (the heading names the elements, where Dynamic
   named a mechanism), in the same room-first order, each a list of rows:
-  - **Ask**: Dot vote, Poll, Quiz, the estimate scales, Temperature check, Idea box, Q&A board.
+  - **Polls & Votes**: Dot vote, Poll, Quiz, the estimate scales, Temperature check, Idea box, Q&A board.
   - **Tools**: Timer, Stopwatch, Reveal zone, Done check, Picker.
   - **Record**: Comment panel, Action card, Agenda, Decision record, Roll call.
   - **React**: the five reaction pads.
   - **Selection Mode**: one button per selection mode.
   - **Navigate**: Bring focus, Link card.
 - **On the strip, the category bar** ([Toolbar layout](../007-editor/toolbar-layout.md#the-category-bar)) shows the
-  layout as **Shapes, Text, Draw · Containers · Ask, Session · Icons, Media · Data** (Icons holding Tech, Brands and the stickers as its other sides): no Popular; and Tools, Record, React, Selection Mode
-  and Navigate gathered into **Session**, browsed in two panes (the groups down the side, a search across all of
-  them). **Ask** keeps its own button: putting a question to the room is the session's main act.
+  layout as **Shapes, Text, Draw · Containers · Facilitate · Icons, Media · Data** (Icons holding Tech, Brands and the stickers as its other sides): no Popular; and all six Collaborate categories gathered into
+  **Facilitate**, everything a facilitator reaches for while running the room, browsed in two panes (the groups
+  down the side, a search across all of them), **Polls & Votes** first: putting a question to the room is the main
+  act (Work Tracker 1987; Ask had its own button beside a Session category until then).
 
   In Workshop every one of them is a tile you reach for mid-session, so a parent category was a
   click in front of each, with a group browser one level down. Six categories put every group one
