@@ -92,7 +92,7 @@ export function useTypeStatusJoins(opts: {
   // Someone who may change card types, with the project's types read.
   enabled: boolean;
   catalogue: ItemTypeCatalogue | null;
-  quietChange: (remake: Remake) => void;
+  quietChange: (remake: Remake) => Promise<unknown> | void;
 }): void {
   const { tabs, loadedTabIds, enabled, catalogue } = opts;
   const latest = useLatest(opts);
@@ -115,7 +115,7 @@ export function useTypeStatusJoins(opts: {
       ? planStatusOrder(tabs.flatMap((t) => boardSetupsIn(t.elements)))
       : undefined;
     debugLog('[item-types] statuses.joined', { types: joins.size, legacy });
-    latest.current.quietChange((stored) =>
+    void latest.current.quietChange((stored) =>
       withTypeStatuses(stored, { joins, ...(planStatuses ? { planStatuses } : {}) }),
     );
     // oxlint-disable-next-line react/exhaustive-deps -- the catalogue is read through typeKey and the legacy check; a change to a type's statuses alone never joins

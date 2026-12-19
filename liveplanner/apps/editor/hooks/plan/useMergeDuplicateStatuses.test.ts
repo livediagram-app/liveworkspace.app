@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Tab } from '@liveplanner/project';
 import {
@@ -111,5 +111,46 @@ describe('useMergeDuplicateStatuses', () => {
     expect(quietTypes).toHaveBeenCalledOnce();
     const next = quietTypes.mock.calls[0]![0](catalogue)!;
     expect(next.types[0]!.statuses).toEqual(['todo']);
+  });
+
+  // A board placed before one whose cards' type names only its own To Do (a Kanban picked on the first tab beside an
+  // imported Trello board): the type takes the kept state, saved first, then the cards move, never refused.
+  it('saves the card type before it moves the cards', async () => {
+    const tickTabs = vi.fn<Parameters<typeof useMergeDuplicateStatuses>[0]['tickTabs']>();
+    const writeQuiet = vi.fn(async () => true);
+    let saved!: () => void;
+    const quietTypes = vi.fn<
+      NonNullable<Parameters<typeof useMergeDuplicateStatuses>[0]['quietTypes']>
+    >(
+      () =>
+        new Promise<boolean>((resolve) => {
+          saved = () => resolve(true);
+        }),
+    );
+    const catalogue = {
+      version: 1,
+      types: [{ ...presetTaskType(), statuses: ['todo~ab12'] }],
+    } as unknown as ItemTypeCatalogue;
+    renderHook(() =>
+      useMergeDuplicateStatuses({
+        tabs,
+        items,
+        enabled: true,
+        itemsReady: true,
+        tickTabs,
+        writeQuiet,
+        catalogue,
+        quietTypes,
+      }),
+    );
+    expect(quietTypes).toHaveBeenCalledOnce();
+    expect(quietTypes.mock.calls[0]![0](catalogue)!.types[0]!.statuses).toEqual(['todo']);
+    expect(writeQuiet).not.toHaveBeenCalled();
+    await act(async () => saved());
+    expect(writeQuiet).toHaveBeenCalledOnce();
+    expect(writeQuiet).toHaveBeenCalledWith({
+      kind: 'patches',
+      patches: [{ id: 'c1', patch: { set: { status: 'todo' } } }],
+    });
   });
 });

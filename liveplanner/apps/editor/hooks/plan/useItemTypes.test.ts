@@ -205,7 +205,9 @@ describe('useItemTypes.quietChange', () => {
     );
     answering();
     const { hook, steps } = render({ itemTypes: cat('task'), itemTypesRev: 3 });
-    act(() => hook.result.current.slice.quietChange(addTo('task')));
+    act(() => {
+      void hook.result.current.slice.quietChange(addTo('task'));
+    });
     expect(hook.result.current.slice.catalogue?.types[0]!.statuses).toEqual(['qa']);
     await waitFor(() => expect(hook.result.current.stored.itemTypesRev).toBe(5));
     expect(sent(1)).toEqual({ ids: ['task', 'spike'], rev: 4 });
@@ -219,13 +221,15 @@ describe('useItemTypes.quietChange', () => {
       new ItemTypesStaleError({ itemTypes: done, itemTypesRev: 4 }),
     );
     const { hook } = render({ itemTypes: cat('task'), itemTypesRev: 3 });
-    act(() => hook.result.current.slice.quietChange(() => null));
+    act(() => {
+      void hook.result.current.slice.quietChange(() => null);
+    });
     expect(api.saveItemTypes).not.toHaveBeenCalled();
-    act(() =>
-      hook.result.current.slice.quietChange((c) =>
+    act(() => {
+      void hook.result.current.slice.quietChange((c) =>
         c?.types[0]!.statuses ? null : addTo('task')(c),
-      ),
-    );
+      );
+    });
     await waitFor(() => expect(hook.result.current.stored.itemTypesRev).toBe(4));
     expect(api.saveItemTypes).toHaveBeenCalledTimes(1);
   });
@@ -233,7 +237,9 @@ describe('useItemTypes.quietChange', () => {
   it('fails without a toast', async () => {
     api.saveItemTypes.mockRejectedValueOnce(new Error('item-types failed: 400'));
     const { hook, onError } = render({ itemTypes: cat('task'), itemTypesRev: 1 });
-    act(() => hook.result.current.slice.quietChange(addTo('task')));
+    act(() => {
+      void hook.result.current.slice.quietChange(addTo('task'));
+    });
     await waitFor(() =>
       expect(hook.result.current.slice.catalogue?.types[0]!.statuses).toBeUndefined(),
     );
