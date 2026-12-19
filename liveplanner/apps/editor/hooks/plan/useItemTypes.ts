@@ -58,7 +58,10 @@ export type ItemTypesSlice = {
   // A change that follows another (docs/specs/026-plan/item-types.md "The statuses a type uses": statuses joining
   // types): `remake` is made to the catalogue as stored at each send, so it is made again over anyone's later change.
   // No undo step, and no toast when it fails; nothing is sent when it changes nothing (remake answers null).
-  quietChange: (remake: (stored: ItemTypeCatalogue | null) => ItemTypeCatalogue | null) => void;
+  // True once stored (or when it changes nothing), false when refused.
+  quietChange: (
+    remake: (stored: ItemTypeCatalogue | null) => ItemTypeCatalogue | null,
+  ) => Promise<boolean>;
   receive: (op: ItemTypesRoomOp) => void;
 };
 
@@ -260,7 +263,7 @@ export function useItemTypes(opts: {
     (remake: Remake) => {
       const before = applied(storedRef.current.value.itemTypes, pendingRef.current);
       const after = remake(before);
-      if (after) void make({ before, after }, remake);
+      return after ? make({ before, after }, remake) : Promise.resolve(true);
     },
     [make],
   );
