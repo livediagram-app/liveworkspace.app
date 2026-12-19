@@ -103,6 +103,7 @@ export const ORDER: readonly string[] = [
   'plan/sheet-functions',
   'plan/diagram-links',
   'plan/visualisations',
+  'plan/forecast',
   'tabs/using-tabs',
   'tabs/tab-folders',
   'tabs/connected-files',
