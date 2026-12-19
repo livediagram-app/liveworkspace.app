@@ -47,15 +47,15 @@ export function notePassages(
   const lengths = read
     .map((entry, at) => ({ at, size: Math.min(entry.text.length, ASK_MAX_ONE_PASSAGE_CHARS) }))
     .sort((a, b) => a.size - b.size || a.at - b.at);
-  const allowed = new Map<number, number>();
+  const allowed = read.map(() => 0);
   lengths.forEach(({ at, size }, k) => {
     const take = Math.min(size, Math.floor(left / (lengths.length - k)));
-    allowed.set(at, take);
+    allowed[at] = take;
     left -= take;
   });
   const out: AskPassage[] = [];
   read.forEach(({ note, text }, at) => {
-    const cut = text.slice(0, allowed.get(at) ?? 0).trimEnd();
+    const cut = text.slice(0, allowed[at]).trimEnd();
     if (cut === '') return;
     out.push({
       id: `${note.tabId}:notes:${note.id}`,
