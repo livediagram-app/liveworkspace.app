@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { announceTabSave } from './tab-saved';
+import { ROOM_RELAY_MAX_CHARS } from '@liveworkspace/api-schema/tab-delta';
+import { announceTabSave, opsWithinRelay } from './tab-saved';
 
 // A landed save announced to the room (each product's docs/specs/006-*/delta-saves.md "A peer's save moves the base
 // copy"): the op when a copy is held, and nothing, never a throw, otherwise.
@@ -64,5 +65,20 @@ describe('announceTabSave', () => {
       kind: 'op',
       op: { kind: 'tab-saved', tabId: 't1', rev: 8, digest: '0'.repeat(64), refetch: true },
     });
+  });
+});
+
+// An op over the room's frame is kept out (the room would drop it unread) and the save asks for a refetch.
+describe('opsWithinRelay', () => {
+  it('keeps every op, and the same list, when all fit', () => {
+    const ops = [{ kind: 'el' }, { kind: 'tab' }];
+    expect(opsWithinRelay(ops)).toEqual({ ops, refetch: false });
+    expect(opsWithinRelay(ops).ops).toBe(ops);
+  });
+
+  it('drops an op over the relay cap and asks for a refetch', () => {
+    const small = { kind: 'el', text: 'a' };
+    const big = { kind: 'tab', text: 'x'.repeat(ROOM_RELAY_MAX_CHARS) };
+    expect(opsWithinRelay([small, big])).toEqual({ ops: [small], refetch: true });
   });
 });

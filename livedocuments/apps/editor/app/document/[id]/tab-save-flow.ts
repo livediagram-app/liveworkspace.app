@@ -5,7 +5,7 @@ import {
   type RoomOp,
   type RoomOutgoing,
 } from '@livedocuments/api-schema';
-import { announceTabSave } from '@liveworkspace/workbench/lib/api/tab-saved';
+import { announceTabSave, opsWithinRelay } from '@liveworkspace/workbench/lib/api/tab-saved';
 import { tabBroadcastOps } from './tab-broadcast-ops';
 import { holdOwnRoomWrites, type OwnElementWrites } from './own-element-writes';
 
@@ -36,10 +36,15 @@ export type SaveRoom = {
 // (docs/specs/012-collaboration/collab-race-hardening.md "A save is merged with the stored tab"). `previous` is the
 // tab as this editor's last save of it took it, which may still be in flight: what it held and this one lacks is
 // removed too, so a page added and deleted across two quick saves does not come back.
+//
+// An op too large for the room's frame (a whole-tab op after a large import, a long article's writing sent whole;
+// docs/specs/006-document/delta-saves.md "A save asking for a refetch") is never sent: the room would drop it unread.
+// The save is marked `refetch` instead, and its `tab-saved` asks every peer to read the tab again.
 type PreparedTabSave = {
   ops: RoomOp[];
   release: (() => void) | null;
   changes: string | null;
+  refetch?: boolean;
 };
 
 export function prepareTabSave(
@@ -48,10 +53,10 @@ export function prepareTabSave(
   writes?: OwnElementWrites,
   previous?: Tab,
 ): PreparedTabSave {
-  const ops = tabBroadcastOps(before, tab, previous);
+  const { ops, refetch } = opsWithinRelay(tabBroadcastOps(before, tab, previous));
   const changes = tabSaveChangesHeader(before, tab, previous);
-  if (!writes) return { ops, release: null, changes };
-  return { ops, release: holdOwnRoomWrites(writes, ops), changes };
+  if (!writes) return { ops, release: null, changes, refetch };
+  return { ops, release: holdOwnRoomWrites(writes, ops), changes, refetch };
 }
 
 export async function saveTabAndRelay<R>(
@@ -87,7 +92,9 @@ export async function saveTabAndRelay<R>(
   relay(rest, room(), release);
   // A save that wrote a revision announces it (`tab-saved`, docs/specs/006-document/delta-saves.md "A peer's save moves
   // the base copy"): after its element ops on the same socket, and before the save settles.
-  if (digestOf && typeof saved === 'number') await announceTabSave(tab.id, saved, room, digestOf);
+  // A save whose ops were too large to relay asks every peer to read the tab again.
+  if (digestOf && typeof saved === 'number')
+    await announceTabSave(tab.id, saved, room, digestOf, prepared.refetch === true);
   return saved;
 }
 
