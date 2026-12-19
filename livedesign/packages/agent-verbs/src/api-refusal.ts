@@ -5,3 +5,4 @@ import { AGENT_PRODUCT } from './agent-product';
 
 export const apiRefusalOf = createApiRefusal(AGENT_PRODUCT);
 export const deleteRefusal = createDeleteRefusal(AGENT_PRODUCT);
+export { namedDeleteRefusal } from '@liveworkspace/agent-verbs/api-refusal';
