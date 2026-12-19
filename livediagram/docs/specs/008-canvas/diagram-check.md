@@ -118,10 +118,12 @@ offers a **Fix** button only where that operation is mechanical and safe to run 
   as any edit does. The operation runs on the tab as it is at the press, through the agents' own engine
   (`applyEditOperations`); if it no longer applies (someone moved or deleted what it names), nothing changes and a
   notice says "That problem has changed. Diagram Check has looked again." A locked tab or a locked element offers no
-  Fix: the button is disabled with its reason ("This tab is locked.").
+  Fix: the button is disabled with its reason ("This tab is locked.", or "This element is locked." when the element
+  the fix changes is locked, by its own lock or its layer's). A picture that is locked offers no Describe the same way.
 - **Fix All** runs every one-press fix of the group, in the list's order, on the tab as it is at the press, each on
   the tab the one before left: **one undo step** for the lot. A fix that no longer applies by its turn (an earlier
-  one in the same press moved what it names) is skipped; if none applies, the changed notice shows.
+  one in the same press moved what it names) is skipped; if none applies, the changed notice shows. A fix on a locked
+  element is left out of Fix All, and Fix All is disabled when every one of its fixes is on a locked element.
 - **Feedback**: each fix, and Fix All, says what it did on the shared toast at the foot, with **Undo**: "Used the
   theme on 19 elements.", "Rerouted the arrow from "Orders" to "Bus"." (`fixToastWords`). Undo there is the editor's
   own undo of that one step. While a fix runs its button reads "Fixing…" and is disabled.

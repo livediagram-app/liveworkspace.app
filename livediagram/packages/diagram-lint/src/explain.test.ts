@@ -183,6 +183,8 @@ describe('explainFindings: every code in plain words', () => {
       action: 'MoveApart',
       line: 'move pay right-of:orders',
       subject: '"Payments"',
+      // The element the line changes, so the view can hold the fix while it is locked.
+      elementId: 'pay',
     });
   });
 
@@ -201,13 +203,19 @@ describe('explainFindings: every code in plain words', () => {
       kind: 'edit',
       action: 'Reroute',
       subject: 'the arrow from "Orders" to "Event Bus"',
+      elementId: 'ob',
     });
     expect(out.advice).toBeUndefined();
   });
 
   it('arrow-behind-box with no clear style moves the box instead', () => {
     const out = one({ ...EVERY['arrow-behind-box'], fix: 'move pay by=0,120' });
-    expect(out.fix).toMatchObject({ kind: 'edit', action: 'Move', subject: '"Payments"' });
+    expect(out.fix).toMatchObject({
+      kind: 'edit',
+      action: 'Move',
+      subject: '"Payments"',
+      elementId: 'pay',
+    });
   });
 
   it('edge-crossings counts the crossings and offers Tidy Up', () => {
