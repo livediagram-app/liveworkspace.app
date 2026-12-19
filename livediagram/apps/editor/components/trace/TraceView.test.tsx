@@ -12,6 +12,7 @@ import {
   NO_ARROWS_HINT,
   NO_ARROWS_TITLE,
   PICK_HINT,
+  PICK_HINT_SHEET,
   PICK_TITLE,
   summaryFor,
   TraceView,
@@ -79,6 +80,12 @@ describe('TraceView', () => {
     expect(screen.queryByLabelText('Route to')).toBeNull();
     fireEvent.change(screen.getByLabelText('Box'), { target: { value: 'api' } });
     expect(p.onPickRoot).toHaveBeenCalledWith('api');
+  });
+
+  it("on a phone's drawer names the pickers, never Shift-click", () => {
+    view({ root: null, trace: null, sheet: true });
+    expect(screen.getByText(PICK_HINT_SHEET)).toBeTruthy();
+    expect(screen.queryByText(PICK_HINT)).toBeNull();
   });
 
   it('says so on a tab whose boxes no arrow joins', () => {

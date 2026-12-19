@@ -180,6 +180,7 @@ export function TracePanel({ sheet, nest }: TracePanelProps) {
         onCopy={copy}
         onClear={clear}
         onPeek={sheet && traced ? () => setTracePeek(true) : null}
+        sheet={sheet}
       />
       {sheet && peeking ? <TracePeekBar summary={summary} onBack={back} /> : null}
     </>
