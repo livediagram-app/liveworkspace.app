@@ -1,6 +1,7 @@
 # livesite
 
-Monorepo for the livesite product: a collaborative editor for logos, wireframes, photos and 3D models, made as pages.
+Monorepo for the livesite product: a real-time website builder that publishes from what a team already makes. A
+site's pages are wireframe pages, one per route, laid out at Desktop, Tablet and Phone side by side.
 Multiple apps share code through internal packages.
 
 ## Before you start
@@ -180,20 +181,23 @@ Treat them as part of the change, not an afterthought:
 
 ## Help centre articles must stay registered
 
-Whenever you add, remove or rename a help article, follow [`docs/instructions/register-a-help-article.md`](docs/instructions/register-a-help-article.md) in the same change; an unregistered article is a bug. livesite's help is the one help centre's livesite scope (`liveworkspace/apps/help`, [Help centre](../liveworkspace/docs/specs/017-help/help-centre.md)).
+Whenever you add, remove or rename a help article, follow [`docs/instructions/register-a-help-article.md`](docs/instructions/register-a-help-article.md) in the same change; an unregistered article is a bug. livesite is not a help scope yet: its editor, CLI and MCP read an interim slice of livedesign's articles
+(`packages/help-registry/src/slice/livesite.ts` in the monorepo; [Platform registration](docs/specs/016-platform/platform-registration.md)
+"Help centre"). Its own scope in the one help centre (`liveworkspace/apps/help`) comes with the marketing and help step.
 
 ## Domain language
 
 See [Domain language](docs/specs/003-system-architecture/domain-language.md).
 
 - **Mode** is how a tab is worked on. livesite has one, **Pages**; a mode stored by livediagram (Diagram, Draw, Workshop, Plan) reads as Pages. Never a type of design or tab.
-- **Design** is what a person makes, never a "document": in file names, identifiers, routes, tables, copy and specs
-  (`packages/design/src/design-naming.test.ts` enforces it). The DOM's `document` and the flowchart shape `document`
-  keep their names.
-- **Page kind** is what a page is: logo, wireframe or photo (`PageKind`). Every page of a tab is of one kind, its first page's. livesite
-  has no slide, article or infographic pages, and no slide deck or presenting (removed 25 October 2026,
-  [Presentation mode](docs/specs/012-collaboration/presentation-mode.md)).
-- **Template** is what a design was made from: a Logos, Photos or Wireframes template or a page layout, never a kind.
+- **Site** is what a person makes, never a "document" (`packages/design/src/design-naming.test.ts` enforces that) and,
+  in copy, never a "design". In code the site is still the fork's design model (`packages/design`, `/design/<id>`,
+  `apiNoun: 'design'`). The DOM's `document` keeps its name.
+- **Page** is one route of a site (`/`, `/menu`, `/journal/*`), a wireframe page; **breakpoint**, **section**,
+  **component**, **Theme**, **connected content** and **Publish** are defined in the domain language. livesite has
+  only wireframe pages: no logo, photo or 3D model pages ([Not in livesite](docs/specs/002-project-scope/not-in-livesite.md)),
+  and no slide deck or presenting.
+- **Template** is what a site was made from, never a kind.
 - **Offline** names a design saved only in this browser, its place, pill and badge alike; never "Local Only" or "Local Browser".
 
 ## Repo layout
@@ -201,19 +205,17 @@ See [Domain language](docs/specs/003-system-architecture/domain-language.md).
 ```
 apps/
   marketing/    # static marketing site (Next.js, /)
-  live/         # the Pages editor app (Next.js, clean routes)
+  live/         # the site editor app (Next.js, clean routes)
   api/          # Cloudflare Worker REST + WebSocket API (Durable Objects + R2, no database of its own, /api)
   mcp/          # MCP package (tools for AI tools); liveworkspace/apps/mcp runs it in process, no Worker of its own
   router/       # Cloudflare Worker stitching the apps under one hostname
   cli/          # the livesite command line for agents and scripts (Node, one esbuild bundle)
 packages/
   ui/             # this product's own UI (Brand, SiteHeader, Select, chrome icons), re-exporting @liveworkspace/ui
-  design/       # design data model (Tab, Element types + element helpers) over @liveworkspace/model-core
+  design/       # the site's data model (Tab, Element types + element helpers) over @liveworkspace/model-core
   templates/      # template catalogue + pure element builders (editor template starts + MCP)
   template-previews/ # per-template preview SVGs (editor template starts + marketing template gallery)
   help-registry/  # livesite's slice of the one help catalogue (@liveworkspace/help-registry), for the editor's search, CLI and MCP
-  photo-engine/   # photo pages: the layer model + the pixel engine (composite, adjustments, filters, selections, paint, PSD) (pure)
-  model-engine/   # 3D model pages: the model, its edits, the manifold build, 3MF/STL export and the 2D sketch (pure + wasm)
   design-views/ # read-only text views of a tab (outline, pages, layout, ...) for agents and scripts
   api-schema/     # this product's wire-format DTOs the api worker emits + the live editor consumes, over @liveworkspace/api-schema
   agent-verbs/    # the verbs the CLI routes to: schemas, handlers, compact text, addressing, guides
@@ -221,7 +223,7 @@ packages/
   page-lint/      # checks a tab's text fits where it is drawn, with a fix each
   telemetry-client/ # this product's telemetry facts (app, preferences key, tokens) bound to @liveworkspace/telemetry-client
   licences/     # this product's licence tables (apps, overrides, embedded works) for @liveworkspace/licences' generator
-  tailwind-config/ # this product's brand ramps (rose) over @liveworkspace/tailwind-config's theme
+  tailwind-config/ # this product's brand ramps (cyan) over @liveworkspace/tailwind-config's theme
   # Shared with every product, in the monorepo's packages/ as @liveworkspace/*: api-client, api-kit, mcp-kit, cli-kit,
   # telemetry-client, render-png, source-ast, style-guards, ui (the design system), model-core, api-schema (the wire shapes and validators every product shares), page-background, help-registry, help-site (the help centre's pages and components), tailwind-config, icons, licences, template-previews (the previews' motion kit, story parts, fan and checks), marketing-site (the marketing pages every product shares), and the oxlint, prettier, vitest, next configs
 docs/           # developer docs, indexed in docs/README.md
@@ -234,8 +236,8 @@ Workspaces are managed with **pnpm** (`pnpm-workspace.yaml`). Tasks are orchestr
 
 ## What's built, what's still ahead
 
-- Built: see [Build phase](docs/specs/005-project-roadmap/prototype-scope.md#where-we-are-now).
-- Still ahead: see [Next and Later](docs/specs/005-project-roadmap/prototype-scope.md#next).
+- The build, step by step: see [Build plan](docs/specs/005-project-roadmap/build-plan.md).
+- What the fork brought: see [Build phase](docs/specs/005-project-roadmap/prototype-scope.md#where-we-are-now).
 
 ## Open source
 

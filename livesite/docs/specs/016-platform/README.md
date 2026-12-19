@@ -2,6 +2,7 @@
 
 Follow the references below only as needed; never upfront.
 
+- ./platform-registration.md - when touching how livesite is registered with the platform: every list it is in, its migrations, port block, CI hold, deploys and the owner-only steps
 - ./router-app.md - when working on Router app: Path-based routing across apps (`/` → marketing; `/design`, `/explorer`, `/new`, ... → editor)
 - ./deployment.md - when working on Deployment: GitHub Actions → Cloudflare Workers pipeline for all seven workers
 - ./staging-environment.md - when working on Staging environment: A second complete copy of the platform at staging.livesite.app, deployed automatically on every green CI run on `main` while production stays manual. Its own R2 buckets, KV and Durable Objects, against staging.liveworkspace.app's services, so a change (a new Durable Object migration tag included) runs on real infrastructure one deploy before it reaches people's designs. Wrangler `[env.staging]` blocks (bindings are NOT inherited, so each restates its app in full), noindex set once at the router rather than threaded through five static builds, and one reusable workflow body both environments call so the two deploys cannot drift

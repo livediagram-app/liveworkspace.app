@@ -3,6 +3,7 @@
 Follow the references below only as needed; never upfront.
 
 - ./design-principles.md - before designing any screen: the principles every interface decision answers to
+- ./site-editor.md - when working on the site editor's layout: pages as routes at three breakpoints, the panels, Theme Studio, the Section Library, Connect Content, Publish, and the editor on desktop, tablet and phone
 - ./appearance.md - when touching light / dark / system: one origin-wide setting, the no-flash boot script, the header toggle
 - ./color-scheme.md - when working on Theme: Brand color and visual design tokens
 - ./brand-mark.md - when touching the logo, the wordmark, favicons or any brand icon: the Living Prism, its two drawings, light and dark, and the theme tint

@@ -2,6 +2,8 @@
 
 Follow the references below only as needed; never upfront.
 
+- ./scope.md - when deciding what livesite is for: sites, pages, look, connected content, publishing, what is out and the risks
+- ./not-in-livesite.md - when wondering whether a livedesign feature belongs in livesite: what the fork cut and what it kept, and why
 - ./open-source-and-business-model.md - when working on Open source + distribution: MIT license, the hosted product. Pro is the platform's, off by default.
 - ./secrets-policy.md - when working on Secrets policy: No secrets in source; the repo is public
 - ./vulnerability-disclosure.md - when working on security reporting: the vulnerability disclosure policy, security.txt, SECURITY.md

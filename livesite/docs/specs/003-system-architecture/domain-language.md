@@ -1,12 +1,33 @@
 # Domain language
 
-## Design
+## Site
 
-What a person makes is a **design** ([Design](../006-design/design.md)), never a "document": in a file name, an
-identifier, a route, a table, copy or a spec (`packages/design/src/design-naming.test.ts` holds the line). The
-DOM's `document` and the flowchart shape `document` keep their names. So do the platform's shared names, which say document for
-every app's item (an OpenAPI document, `@liveworkspace/api-schema/document-*`, re-exported here under the design
-noun), and the old livediagram.app documents the migration brings over.
+What a person makes in livesite is a **Site** (plural Sites): one website. It is never a "document" in copy, a spec or
+the Explorer, and never a "design" in copy either: in the code a site is still the fork's design model
+(`packages/design`, the `/design/<id>` route, `apiNoun: 'design'` in `@liveworkspace/sites`, the Drive kind
+`livesite.design`), kept so the editor, the api and the room stay one with livedesign's; the words a person reads say
+Site. `packages/design/src/design-naming.test.ts` holds the line on "document". The DOM's `document` and the
+platform's shared names (an OpenAPI document, `@liveworkspace/api-schema/document-*`) keep theirs.
+
+| Term                  | Means                                                                                                    | Never called                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| **Site**              | The item: one website, its pages, its theme and its addresses                                            | document, project, design (in copy)  |
+| **page**              | One **route** of a site (`/`, `/menu`, `/journal/*`): a wireframe page on the canvas                     | screen (in copy), slide, tab         |
+| **route**             | A page's path on the published site; `*` marks a page made once per connected item (`/journal/*`)        | URL, slug (a slug is one part)       |
+| **section**           | One horizontal band of a page, of a kind from the Section Library (Hero, Work, Text, Gallery, Team, ...) | block, row, module                   |
+| **component**         | A reusable part placed on many pages and changed in one place (a header, a footer, a card)               | symbol, widget, partial              |
+| **breakpoint**        | One of the three widths a page is laid out at: Desktop 1280, Tablet 834, Phone 390                       | device, viewport, screen size        |
+| **override**          | A style set at a smaller breakpoint than the one it cascades from, marked with a dot                     | variant, responsive style            |
+| **Theme**             | The site's type pairing, contrast scale, palette, shape and motion, edited in Theme Studio               | skin, template, style kit            |
+| **connected content** | A section or route filled from another app's item (an article, a knowledgebase page, a form, a design)   | embed (an embed is an element), feed |
+| **Started From**      | The livedesign wireframe a site was made from, kept as a link                                            | source, parent, origin               |
+| **Publish**           | Building the site into static files and serving them at its addresses                                    | deploy, export, go live              |
+| **address**           | Where a published site is served: its free `<name>.livesite.app` or a custom domain (Pro)                | URL, host, endpoint (in copy)        |
+
+- A site's tabs remain the editor's tabs; the Pages panel lists a site's pages by route, and each page is a tab's
+  wireframe page laid out at the three breakpoints.
+- "Publish" is the verb in copy; the code may say `publish` and `build`. "Deploy" is the platform's word for its own
+  Workers, never a site's.
 
 ## Mode, kind and template
 
@@ -33,9 +54,9 @@ interchangeable. These are design decisions, taken before any feature that uses 
 
 - A **tab kind** is what a tab is. livesite has one kind, the general tab (`'diagram'` in code, kept for stored
   tabs); a kind this build does not have, such as a livediagram Board tab, reads as a general tab (`tabKindOf`).
-- What a **page** is (a logo, a wireframe or a photo) is the page's kind (`PageKind`), not the tab's
-  ([Pages mode](../007-editor/pages-mode.md)). Every page of a tab is of one page kind, its first page's
-  (`tabPageKind`), so a logo tab holds only logo pages; a tab whose first page is still blank has no kind yet.
+- What a **page** is is the page's kind (`PageKind`), not the tab's ([Pages mode](../007-editor/pages-mode.md)).
+  livesite has one page kind, the wireframe: a stored logo, photo or model page from livedesign reads as a page whose
+  kind is not chosen yet ([Not in livesite](../002-project-scope/not-in-livesite.md)).
 - livesite has no **slide** pages, article or infographic pages, and no slide deck: a stored page of a kind it
   does not have reads as a page whose kind is not chosen yet, and nothing presents
   ([Presentation mode](../012-collaboration/presentation-mode.md)).
@@ -47,8 +68,8 @@ interchangeable. These are design decisions, taken before any feature that uses 
 
 - A **template** is what a design was made from. It shapes the starting pages of a tab and then has no further
   hold on it.
-- A template is never a kind or a type: a logo design is a general tab made from a Logos template, whose pages
-  are logo pages.
+- A template is never a kind or a type: a portfolio site is a general tab made from a Portfolios template, whose
+  pages are wireframe pages.
 
 ### Using the three together
 
@@ -142,21 +163,6 @@ Explorer panel), and the editor's badge on such a design (the pill at the top of
 copy). The Explorer first called the place "This Browser", then "Browser Storage" (the owner's rename of 2026-11-10,
 for clarity); "Browser Storage" renamed to "Offline" by the owner on 2026-11-19, the day the editor's badge went
 from "This Browser" to "Offline" too. A design is **kept Offline**, never "Local Only" or "Local Browser". "Offline Mode" stays the name of the feature, and code may say `offline` and `thisBrowser`.
-
-## Photo pages
-
-A **photo page** is a page of kind `photo`, never a mode, a tab kind or a template ([Photo pages](../031-photo/photo-pages.md)
-"Domain language" holds the full table). Its words, kept apart from the canvas's:
-
-- A **photo** is a photo page's picture: its pixel size and its layer stack. A **picture** is a file brought in (opened,
-  dropped, pasted); an **image** is the canvas's image element. **Edit as Photo** turns an image into a photo page.
-- A **layer** of a photo is one entry of its stack (pixel, adjustment, fill, text or group). The canvas's own
-  [layers](../006-design/layers.md) are its element layers; where both could be meant, say **photo layer**.
-- A **selection** on a photo is a soft mask of its pixels, each person's own; selecting elements on the canvas stays a
-  **selection of elements**.
-- **Composite** is the layers drawn together; it is never called "flattened" except by **Flatten Image**, which makes
-  it the one layer.
-- In code the editor's side is `photo-editor` and the pure engine `photo-engine`.
 
 ## Names in a sentence
 

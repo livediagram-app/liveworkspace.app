@@ -1,130 +1,112 @@
 # Purpose
 
-livesite is a web app where teams make **designs of pages together, in real time**: logos, wireframes and
-photos.
+livesite is a web app where teams **build websites together, in real time, and publish them from what they already
+make**: pages drawn from their livedesign wireframes, a blog fed by their livedocuments articles, help fed by their
+liveknowledge knowledgebase, and forms whose answers land in a liveplanner sheet.
 
-This is the root of the spec tree: every other spec is a decision taken inside
-the boundaries set here. That only works if it stays true, so it carries a
-[record of the boundaries that have moved](#boundaries-that-have-moved) rather
-than quietly describing a product that no longer exists.
+This is the root of the spec tree: every other spec is a decision taken inside the boundaries set here. That only
+works if it stays true, so it carries a [record of the boundaries that have moved](#boundaries-that-have-moved)
+rather than quietly describing a product that no longer exists.
+
+## Why it exists
+
+Publishing stops at the edge of the liveworkspace ecosystem today. A team designs its site's screens in livedesign,
+writes its news and its launch posts in livedocuments, keeps its help in liveknowledge and collects sign-ups with a
+liveplanner form, and then, to put any of it on the open web, copies it all into another tool: a site builder that
+knows nothing of the work, holds a second copy of every word and drifts from the first the day after launch.
+
+livesite closes that gap. A site is made from the team's own work and stays connected to it: change the article and
+the post on the site changes; verify a page in the knowledgebase and the help on the site says so; a new answer to the
+form lands in the sheet it always did. The site is the last step of work the team already does, not a second home
+for it.
 
 ## What it is
 
-A multiplayer page editor in the browser. A design holds tabs, and every tab is a run of pages on a
-surround ([Pages mode](../007-editor/pages-mode.md)): a logo artboard, a wireframe of a screen, or a photo to
-edit in layers ([Photo pages](../031-photo/photo-pages.md)). Anyone with access to a design can join,
-see other collaborators' cursors and edits live, and contribute simultaneously.
+A multiplayer site builder in the browser. A **Site** holds its **pages**, one per **route** (`/`, `/menu`,
+`/journal/*`). Each page is a wireframe page on the canvas, shown side by side at three **breakpoints** (Desktop 1280,
+Tablet 834, Phone 390), built from **sections** and the components a team already keeps, and edited in place
+([Domain language](../003-system-architecture/domain-language.md),
+[Site editor](../004-interface-design/site-editor.md)). A **Theme** gives the whole site its type, colour, shape and
+motion. **Connected content** fills sections from the other apps. **Publish** puts the site on the open web at a free
+`<name>.livesite.app` address, or, as a Pro feature, at the team's own domain with automatic HTTPS.
 
-The page is the product. Everything else exists because a team making a design together usually ends by
-sending it: a way to export the pages as PDF, PNG, SVG, a Logo Kit or
-a photo's own files.
+What gets published is a fast, plain website: indexable, with green Core Web Vitals, and no editor code in it.
 
-livesite is a fork of livediagram cut down to Pages, and then to three page kinds. The diagram, whiteboard,
-workshop and planning modes stay in livediagram; articles, slide decks and infographics stay in livedocuments.
-Nothing here assumes them.
+livesite is a fork of livedesign cut down to wireframe pages ([Not in livesite](../002-project-scope/not-in-livesite.md)).
+Logos, photo editing and 3D models stay in livedesign; a site can still use what a team made there.
 
 ## Target users
 
-Teams who need to design and show their work together:
+Teams who need a real website and already make its parts together:
 
-- Founders, marketers and designers making a logo and the kit of files that goes with it.
-- Product teams sketching the screens of an app or a site as wireframes, and walking through them.
-- Anyone touching up a photo, a banner or a social image in layers, without a desktop image editor.
+- Small businesses, studios, cafés and shops that want a site that looks like nobody else's, without a developer.
+- Product and marketing teams launching a product, an event or a campaign page, from the wireframes and copy they
+  already wrote.
+- Teams publishing help, docs and news alongside their product, kept true by the knowledgebase and the articles they
+  already keep.
+- Freelancers and agencies building a portfolio, or many small sites for clients.
 
-The unit of value is the **team**. The entry point is one person: the editor
-works fully without signing in, and a guest gets persistence, share links and
-real-time collaboration ([Auth + guest access](../014-identity/auth-and-guest-access.md)). That is not a
-contradiction, it is the funnel. Somebody tries it alone, and the product earns
-the second person. What it must not become is a tool where the second person
-never arrives.
+The unit of value is the **team**. The entry point is one person: the editor works fully without signing in, and a
+guest can build a site and share it ([Auth + guest access](../014-identity/auth-and-guest-access.md)). Publishing at
+a lasting address asks for an account, because a published site needs an owner who can be reached about it.
 
 ## Core capabilities
 
-- **Real-time multiplayer editing** ([Live app](../007-editor/live-app.md),
-  [Realtime conflict resolution](../012-collaboration/realtime-conflict-resolution.md)): live cursors, selection
-  awareness, per-element merge so concurrent edits don't clobber, and an ordered
-  room with reconnect catch-up, plus Follow Me ([Follow-me viewport](../012-collaboration/follow-me-viewport.md)).
-- **Pages** ([Pages mode](../007-editor/pages-mode.md)): page sizes, backgrounds, layouts and page snapping;
-  [logo artboards](../007-editor/logo-pages.md), [wireframes](../007-editor/wireframe-pages.md) and
-  [photos](../031-photo/photo-pages.md), a layered pixel editor with adjustments and filters. On a page:
-  text, shapes, images, charts, concept graphics, tables, code blocks, checklists, stickers, icons and embeds, plus
-  web components that lay themselves out
-  ([Web components are elements; groups are gone](../009-elements/web-components-and-no-groups.md)).
-- **Structure**: tabs, tab folders, per-tab layers ([Layers](../006-design/layers.md)),
-  themes and the templates (Logos, Photos, Wireframes).
-- **Pointing** ([Laser](../008-canvas/laser-panel.md), [Spotlight](../008-canvas/spotlight-panel.md)): the laser and
-  the spotlight, for showing the pages while you share your screen.
-- **Getting work in and out**: import/export as JSON; PDF, PNG and SVG export of the pages, the Logo Kit of a logo
-  page, and a photo page as PNG, JPEG, WebP or PSD ([Export fidelity](../020-import-export/export-fidelity.md));
-  read-only embeds.
-- **Comments** on elements, with mentions ([Comment mentions](../012-collaboration/comment-mentions.md)).
-- **Teams** ([Teams](../013-workspace/teams.md), [Team shared designs](../013-workspace/team-shared-designs.md)): a
-  named group with Admin/Member roles and a shared library of designs and
-  folders. A design lives in exactly one place: someone's personal tree, or one
-  team's library. Personal is the default; a team is opt-in.
-- **Persistence and history**: every change is saved; undo and redo step
-  back and forth through your own recent edits, and the
-  [History](../013-workspace/history.md) records what happened to each design.
-- **Machine access**: a public REST API with signed-in tokens
-  ([Public API and API tokens](../015-api/public-api-and-tokens.md)), an MCP server so AI tools can
-  read and write designs ([MCP server](../015-api/mcp-server.md)) and a CLI ([CLI](../015-api/cli.md)).
+- **Real-time multiplayer editing** with live cursors, per-element merge and Follow Me, as in every liveworkspace app.
+- **Pages as routes, at every breakpoint**: a site's pages on the canvas at Desktop, Tablet and Phone side by side.
+  A style set at a larger breakpoint cascades down to the smaller ones, and an override at a smaller one is marked
+  where it is set.
+- **Sections and components**: a Section Library (Hero, Work, Text, Gallery, Team, Pricing, and the connected kinds:
+  Articles, Docs, Forms, Designs), each previewed in the site's own theme, and the team's own components.
+- **Theme Studio**: presets, type pairings, a contrast scale, a palette with locks, colours from a photo and a
+  contrast check, shape (Square, Soft, Round), motion (Calm, Lively, Snappy), and Shuffle and Remix for a fresh take.
+  A site is meant to look like its owner's, not like a template.
+- **Connected content**: livedocuments articles as a blog or news section that updates when the article does;
+  liveknowledge pages as help or docs; liveplanner forms whose answers land in a sheet; livedesign designs as pages
+  and images.
+- **Publishing**: progress, the site's addresses (with a clear DNS error state for a custom domain) and speed checks
+  before and after.
+- **Every platform feature**: the one account, the Explorer, export, telemetry, the status page, the MCP server and
+  the CLI, as every liveworkspace app ships them.
 
 ## What it is _not_
 
-- **Not a diagramming tool or a whiteboard.** Shapes and arrows exist because a page uses them, but there are no
-  mind maps, flowcharts or sticky-note sessions; that is livediagram. The markers and the Pen are there to draw a
-  logo.
-- **Not a word processor or a deck builder.** No articles, slide pages or infographics; that is livedocuments.
-- **Not a project planner.** No boards, cards, spreadsheets or forms.
-- **Not a facilitation tool.** No Q&A, polls or quizzes.
-- **Not a desktop app.** The web, with collaboration, is the product. Offline
-  Mode is a per-design choice, not the default posture (see below).
-- **No paid features.** No tier, no billing, no feature flags gating a
-  feature; Pro, where it is on, only raises limits ([Open source + distribution](../002-project-scope/open-source-and-business-model.md)).
+- **Not a design tool for everything.** No logos, photo editing or 3D models; that is livedesign. A site can show
+  what was made there.
+- **Not a word processor or a knowledgebase.** Articles are written in livedocuments and help in liveknowledge; a
+  site shows them, connected, and never holds a second copy to edit.
+- **Not a spreadsheet or a form builder.** Forms are liveplanner's; a site embeds them and their answers stay in
+  liveplanner.
+- **Not a web host for anything.** It publishes the sites built in it, not arbitrary files, servers or code.
+- **Not a page-speed compromise.** Nothing ships to a visitor that the page does not need; the editor never does.
 
 ## Boundaries that have moved
 
-A boundary nobody maintains is not a boundary. When one moves, it gets recorded
-here in the same change, with the spec that moved it.
+A boundary nobody maintains is not a boundary. When one moves, it gets recorded here in the same change, with the
+spec that moved it.
 
-- **"Not an offline-first desktop app"**: narrowed by
-  [Offline Mode](../006-design/offline-mode.md). Still not a desktop app, and cloud is still the
-  default, but a design can be kept only in this browser's IndexedDB and
-  converted back and forth. Offline is a supported mode, not merely an
-  unsupported state.
-- **Pages only**: livesite began as livediagram with every mode, and was cut down to Pages. A feature that serves
-  only a diagram, a whiteboard, a workshop or a plan does not belong here.
-- **Logos, wireframes and photos only**: the Pages it kept were cut down to three page kinds. Articles (and
-  Markdown in and out), slide pages, infographics and the animated GIF export went with livedocuments, and presenting
-  pages as a slide deck was retired ([Presentation mode](../012-collaboration/presentation-mode.md)). Photo pages came
-  in from livediagram's photo editor ([Photo pages](../031-photo/photo-pages.md)).
-- **Clickable prototypes**: narrowed by [Wireframe pages](../007-editor/wireframe-pages.md) "Clickable prototypes"
-  (Work Tracker 136). Presenting stays retired, and livesite still has no slide deck or Present button, but a
-  wireframe tab's screens can be linked and played one at a time in **Prototype mode**, and shared as a link that
-  opens into it, so a team can walk through the screens it sketched. It plays only a tab's own screens, and the
-  share link is an ordinary one with a flag the editor reads.
+- **Wireframe pages only**: livesite began as livedesign, with logo, wireframe, photo and 3D model pages, and was cut
+  down to wireframe pages, each a route of a site
+  ([Not in livesite](../002-project-scope/not-in-livesite.md), build plan step 3).
 
 ## Why it matters
 
-A logo, the wireframes of the product it names and the pictures that sell it usually live in three tools that
-do not talk to each other, and rarely in one the whole team can open. livesite exists to be the **fast, focused,
-multiplayer-from-the-start** place where a team designs them together and shows them.
+A website is where a team's work meets everyone else. livesite exists to make that step **fast, connected and
+unmistakably the team's own**: built together, from the work they already do, and published without a copy that
+drifts.
 
-"Focused" is the load-bearing word. The honest check on any new feature is not "is this good?" but "does a team
-making pages together need this?".
+"Connected" is the load-bearing word. The honest check on any new feature is not "is this good?" but "does it help a
+team publish what it already makes, and keep it true?".
 
 ## How it ships
 
-livesite is **open source** (MIT) and also runs as a **hosted product**, free
-for everyone, every feature on the free plan. The whole codebase is publicly viewable. See
-[Open source + distribution](../002-project-scope/open-source-and-business-model.md).
+livesite is **open source** (MIT) and also runs as a **hosted product**, free for everyone. Pro, the platform's
+subscription, raises limits and adds custom domains; with Pro off nothing Pro is shown
+([Open source + distribution](../002-project-scope/open-source-and-business-model.md)).
 
-The editor is **always available without signing in**: a visitor can make a
-real design before being asked to create an account. Signing in (a liveworkspace account) unlocks sync,
-teams and per-account history on top of that. See
-[Auth + guest access](../014-identity/auth-and-guest-access.md).
+The editor is **always available without signing in**: a visitor can build a real site before being asked to create
+an account. Signing in (a liveworkspace account) unlocks sync, teams, publishing at a lasting address and
+per-account history.
 
 Usage is measured, anonymously and first-party, and published at `/telemetry`
-([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)). That dashboard is how a claim on this page gets
-checked: "the unit of value is the team" is a statement the Collaboration tab
-can agree or disagree with.
+([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)).

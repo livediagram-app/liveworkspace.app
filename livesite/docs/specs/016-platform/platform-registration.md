@@ -1,0 +1,200 @@
+# Platform registration
+
+Status: **registered, held** (Work Tracker 1710, branch `feat/livesite`): every platform list names livesite, and its
+CI group is held, so its suites run on its own changes and none of its Workers deploy until the owner's steps below
+are done.
+
+What makes livesite a liveworkspace app: one account, the One Explorer, media, telemetry, the site switcher, the
+Community, the Drive mirror, Download Your Data, status checks, CI, and its own domain. livesite reuses every platform
+capability. Its item is a **Site** (plural **Sites**); what is inside one is its **pages**, one per route
+([Domain language](../003-system-architecture/domain-language.md)). Its API keeps the fork's `design`
+(`apiNoun: 'design'`, `/api/designs/…`, the editor at `/design/<id>`), so the editor, api and room stay one with
+livedesign's.
+
+Publishing (the free `<name>.livesite.app` addresses and, for Pro, custom domains through Cloudflare for SaaS) is new
+infrastructure of livesite's own. It is not part of this registration: its spec comes with the publishing step of the
+[build plan](../005-project-roadmap/build-plan.md).
+
+livesite was registered **listed, held**: every list a person sees names it from the start (the site switcher,
+liveworkspace.app's front door, the Explorer, the Settings panel, the status page, the sign-in email), as
+liveknowledge's registration did, and its CI group is `held: true` until the owner lifts it.
+
+**Specs first.** Registering an app changes platform code under `packages/` and `liveworkspace/`, which is a platform
+change: it updated [liveworkspace/docs/specs](../../../../liveworkspace/docs/specs/README.md) first, then the code
+(root AGENTS.md).
+
+## The platform specs that changed
+
+| Platform spec                                                                              | What changed                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Platform](../../../../liveworkspace/docs/specs/001-platform-scope/platform.md)            | livesite joins the list of apps, seven now                                                                                                                                                  |
+| [Architecture](../../../../liveworkspace/docs/specs/002-architecture/architecture.md)      | The seventh app's port block; [Integrating an app](../../../../liveworkspace/docs/specs/002-architecture/integrating-an-app.md) says how                                                    |
+| [Sign-in](../../../../liveworkspace/docs/specs/003-accounts/sign-in.md#registering-an-app) | Its local client; its API in `RESOURCES`; the "one account signs you in to ..." line names it                                                                                               |
+| [Index](../../../../liveworkspace/docs/specs/004-index/one-explorer.md)                    | `livesite` in the index's apps, its kind `site`, its hero kinds and its **Columns** backdrop; the third [items rebuild](../../../../liveworkspace/docs/specs/004-index/blueprints/items.md) |
+| [Media](../../../../liveworkspace/docs/specs/006-media/media.md)                           | livesite among the apps that upload images                                                                                                                                                  |
+| [Telemetry](../../../../liveworkspace/docs/specs/008-telemetry/telemetry.md#adding-an-app) | Its vocabulary, key and dashboard, started from livedesign's                                                                                                                                |
+| [Status](../../../../liveworkspace/docs/specs/009-status/status.md)                        | Its group, last on the page                                                                                                                                                                 |
+| [Site switcher](../../../../liveworkspace/docs/specs/010-site/site-switcher.md)            | One row: its name, URL, pitch and colours; [the site](../../../../liveworkspace/docs/specs/010-site/site.md) gains its front-door section                                                   |
+| [Community](../../../../liveworkspace/docs/specs/007-community/community.md#adding-an-app) | `livesite.app` in `COMMUNITY_APPS` with its categories (below)                                                                                                                              |
+| [Drive](../../../../liveworkspace/docs/specs/005-drive/drive.md)                           | A Site as a `.livesite` file (`application/vnd.livesite+json`, its `livesite.design` envelope)                                                                                              |
+| [Data export](../../../../liveworkspace/docs/specs/003-accounts/data-export.md)            | A `livesite/` folder in the zip                                                                                                                                                             |
+| [Help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)                | Not a scope yet: an interim slice (below)                                                                                                                                                   |
+
+## Registration, by service
+
+1. **Sites.** `packages/sites/src/index.ts`: `SiteId`, `LOCAL_PORTS` (`'livesite.app': 3700`), an `APP_SITES` row
+   (pitch "Build and publish websites from your work", accent `#06b6d4`, deep `#155e75`, light `#22d3ee`), `AppName`
+   and its `AppItems` (noun **Site**, `apiNoun: 'design'`, the item at `/design/`, Offline in `livesite-offline`).
+   `workspace-proxy.ts`: `APP_BARE_HOSTS`. `src/livesite-app.test.ts` holds the row.
+2. **Brand.** `packages/brand/src/apps.ts` (`BrandApp`, word `site`) and this product's
+   `packages/tailwind-config/theme.css` (see [Brand](#brand)); the logos and icons in `marketing/media` and the apps'
+   `icon.svg` come from the brand generator (`corepack pnpm --filter @livesite/live icons:brand`).
+3. **Accounts.** `liveworkspace/apps/accounts/src/resources.ts` (production and staging API resources), `clients.ts`,
+   `email.ts` (the sign-in email's list of apps), `data-export/email.ts`, `telemetry.ts` and `env.ts`
+   (`TELEMETRY_KEY_LIVESITE`), `ai-keys/internal.ts` (an AI key reader), `scripts/local-clients.ts`
+   (`local-livesite`, port 3700) and `scripts/map-clients.ts`. A D1 migration, `migrations/0033_livesite.sql`,
+   rebuilds the four tables whose CHECK names the apps (`oauth_client_app`, `account_app`, `email_lifecycle`,
+   `push_device`), exactly as `0024_liveknowledge.sql` did (`src/livesite-migration.test.ts`).
+4. **Index.** `packages/index-client/src/constants.ts` (`APPS`, `KINDS` with `site`, every link level, Editor the
+   default) and `beside.ts` (the `site` kind, suggested beside an article), the index Worker's `env.ts`,
+   `wrangler.toml` (its origins, its API in `INDEX_AUDIENCES`) and `.dev.vars.example`. A D1 migration,
+   `migrations/0045_items_livesite.sql`, rebuilds `items` and the 32 tables that reference it today (made from the
+   schema every earlier migration leaves, with `pins`' trigger made again), so `items.app` takes `livesite` and
+   `items.kind` takes `site`. `scripts/items-rebuild-check.ts` names it `LATEST_REBUILD_MIGRATION`, the rehearsal CLI
+   runs it, and `src/livesite-migration.test.ts` proves it keeps every row, column, foreign key, CHECK, index and
+   cascade. **Rehearse it on a copy of production before it deploys** (owner only, below).
+5. **Media.** `packages/media/src/apps.ts`, and the media Worker's `env.ts`, `wrangler.toml` and `.dev.vars.example`.
+6. **Telemetry.** `packages/telemetry/src/apps.ts` (`TELEMETRY_APPS`, `TELEMETRY_APP_ORIGINS`), the telemetry
+   Worker's vocabulary (`@livesite/api-schema`) and env, and its dashboard under the site's `/telemetry`
+   (`liveworkspace/apps/site/app/telemetry/livesite/`, started from livedesign's).
+7. **Settings.** `packages/settings/src/device.ts` (`keysFor('livesite')`), `push.ts`, its catalogue
+   (`packages/settings/src/catalogues/livesite.ts`, livedesign's until the editor's settings-site-catalogue test
+   writes it again with `UPDATE_SITE_CATALOGUE=1`) and the Settings panel's lists in `packages/settings-ui`.
+8. **Status.** `liveworkspace/packages/status`: its group's checks, from `APP_SITES` (the MCP row is the one MCP's).
+9. **Drive.** `packages/drive/src/formats.ts` (`APP_FILE_FORMATS.livesite`), and the drive Worker's env
+   (`DRIVE_KEY_LIVESITE`, `APP_ORIGIN_LIVESITE`) and `wrangler.toml`.
+10. **Community.** `packages/community/src` (`COMMUNITY_APPS`, `COMMUNITY_APP_CATEGORIES['livesite.app']`), the
+    Community Worker's env (`COMMUNITY_KEY_LIVESITE`), and the Share dialog's words in `packages/community-ui` (site,
+    sites, the home page as the cover).
+11. **Data export.** The export Worker's env (`DATA_EXPORT_KEY_LIVESITE`, `APP_ORIGIN_LIVESITE`) and `files.ts` (its
+    folder, its extension, the README's lists).
+12. **The Explorer and the editors' shared chrome.** `packages/explorer` (the kind's words, the hero's four kinds:
+    Website, Landing Page, Portfolio and Blog, the **Columns** backdrop, All Apps' seven tiles three over three with
+    the seventh centred), `packages/ui` (the work art's landing page, portfolio and blog pictures),
+    `packages/workbench` (the start header's columns band and title mark, Connect File's fan and its Site tile, the
+    Sync and Sign In screens' AI line, the Delete Account dialog's list, workbench help read from livedesign's
+    articles until livesite is a help scope), `liveworkspace/packages/help-site` (the art's app and sample names).
+13. **liveworkspace.app.** `liveworkspace/apps/site`: the front door (its section and window, its place round the
+    hub, its Explorer card), the privacy policy and terms (a published site is its owner's public content, and can be
+    reported and taken down), the manifest and description, the Explorer's and the Community's colours, its appearance
+    key, its welcome and its telemetry dashboard.
+14. **Also.** `packages/api-schema` (`TabConnectionApp`), `packages/mcp-kit` (the reserved client names),
+    `packages/next-config` (`DEV_ORIGINS`), `packages/subscription` and the subscription Worker
+    (`SUBSCRIPTION_KEY_LIVESITE`; Pro will carry custom domains), `packages/feedback` (`FEEDBACK_APPS`),
+    `packages/automations` (its word in steps across apps), `packages/workbench/media-models.json` (the editor has
+    Remove Background), `liveworkspace/apps/index` (its item word on an automation's refused send), and each product's
+    generated OpenAPI schema (the new app and Community category ids).
+
+Not registered yet, on purpose: the **one MCP** (`liveworkspace/apps/mcp`) and the **one CLI**
+(`liveworkspace/apps/cli`) fold in an app's packages through a service binding to its api Worker, and a binding to a
+Worker that does not exist yet would stop the one MCP deploying. Both join when the hold lifts (Launch, below).
+
+### Brand
+
+Prism cyan into teal blue. The ramp is Tailwind's cyan with the 600 one step deeper, so white text passes on it:
+
+| Step | Hex       |     | Step | Hex       |
+| ---- | --------- | --- | ---- | --------- |
+| 50   | `#ecfeff` |     | 500  | `#06b6d4` |
+| 100  | `#cffafe` |     | 600  | `#0e7490` |
+| 200  | `#a5f3fc` |     | 700  | `#155e75` |
+| 300  | `#67e8f9` |     | 800  | `#164e63` |
+| 400  | `#22d3ee` |     | 900  | `#0f4054` |
+|      |           |     | 950  | `#083344` |
+
+White on brand-600 is 5.4:1 (4.9:1 on slate-100, 4.8:1 on brand-100) and on brand-700 7.3:1, measured. The lockup's
+accent is `#0e7490` on light and `#22d3ee` on dark. The dark (Steel) ramp holds the accent at Steel's saturation and
+luminance (white on its 600 6.0:1, its 400 on slate-900 8.0:1); Midnight is the light ramp.
+`packages/brand/src/apps.test.ts` keeps `BRAND_APPS.livesite.ramp` and this product's theme equal.
+
+### Community
+
+Categories, in the shape every app's take (`id`: Label), then Something Else: `blog`: Blogs, `business`: Business,
+`events`: Events, `landing`: Landing Pages, `portfolio`: Portfolios. The Community files a post under the app's Start
+With template categories, so livesite's `packages/templates/src/template-categories.ts` holds these five, and each
+product's generated OpenAPI schema gained the new ids (`blog`, `business`, `landing`, `portfolio`).
+
+### Help centre
+
+livesite is **not a help scope yet**. Its editor, CLI and MCP read an interim slice
+(`packages/help-registry/src/slice/livesite.ts`): livedesign's articles under livesite's name, without the ones about
+logo, photo and model pages, the Pen and Make Sizes, and with a design as the item read as a site. Its own scope comes
+with the marketing and help step of the build plan.
+
+## Port block 3700 to 3799
+
+In the root AGENTS.md table (`livesite | 3700 onward`). As in every product, the router takes the first port,
+**3700**, and the other Next.js apps the next ones (marketing 3701, the editor 3702).
+
+Wrangler's own ports sit outside the 37xx block, one range per product: livesite takes **9387** for the api, and
+inspector ports **9831** onward. The MCP has no port of its own: liveworkspace's one MCP will serve it (3013).
+
+## CI
+
+- **A group** in `.github/scripts/ci-plan.mjs`: `livesite`, folder `livesite/`, editor `@livesite/live` (sharded),
+  **`held: true`**: its suites run only on its own changes and none of its Workers deploy.
+- **The lists**: `ci-run-all.mjs`, `coverage-report.mjs`, `coverage-floors.json` (livedesign's floors, the fork's own
+  at the fork), `cpu-budget-guard.mjs`, `duplicate-guard.mjs` with its baseline (the fork's byte-identical copies of
+  livedesign, the one time that list grows), `file-size-baseline.txt` (the fork's copies of files already listed),
+  `service-keys-manifest.mjs`, `deploy-group.test.mjs`, `e2e.yml` and `e2e-product.yml`, the pre-commit hook's
+  products, `turbo.json` (the global dependencies, the site's and the marketing build's inputs, the naming guard) and
+  docs/ci.md's table.
+
+## Deploys
+
+Through CI only, never by hand (docs/ci.md "Deploys"), to the liveworkspace Cloudflare account every `wrangler.toml`
+pins, once the hold lifts:
+
+- First tier: `livesite-api` (Durable Objects and their migrations).
+- Second tier: `livesite-live`, `livesite-marketing`.
+- Third tier: `livesite-router`.
+
+Staging is `staging.livesite.app`; production is `www.livesite.app`, with the bare domain redirecting to `www.` as
+every product's does. Published sites are served from `<name>.livesite.app`, which the publishing step adds.
+
+The platform's own Workers deploy with the registration, hold or no hold: accounts and the index apply
+`0033_livesite.sql` and `0045_items_livesite.sql` then.
+
+## DNS, domain, secrets and billing (owner only)
+
+None of these can be done by an agent.
+
+- **Rehearse the index rebuild** before the registration deploys:
+  `wrangler d1 export liveworkspace-index --remote --output prod.sql` (it only reads), then
+  `node scripts/items-rebuild-counts.ts rehearse prod.sql` in `liveworkspace/apps/index`. It prints the time the
+  rebuild takes on the real data; one that runs far past 30 seconds is the sign to split it first.
+- **Domain:** `livesite.app` as a zone on the liveworkspace account (`851be7d244b76a6557bcbe6c4ded80f5`), so the
+  router's custom domains (`livesite.app`, `www.livesite.app`, `staging.livesite.app`) and the one MCP's
+  (`mcp.livesite.app`) can attach, and so the publishing step can serve `*.livesite.app`.
+- **Accounts client:** run `register-client.ts` per environment and set `ACCOUNTS_CLIENT_SECRET` on the api Worker.
+- **Service keys:** one value each, set on the service (`INDEX_KEY_LIVESITE`, `MEDIA_KEY_LIVESITE`,
+  `TELEMETRY_KEY_LIVESITE` on the telemetry Worker and on accounts, `DRIVE_KEY_LIVESITE`, `COMMUNITY_KEY_LIVESITE`,
+  `DATA_EXPORT_KEY_LIVESITE`, `SUBSCRIPTION_KEY_LIVESITE`) and on livesite's api under the name it reads
+  (`INDEX_KEY`, `MEDIA_KEY`, `TELEMETRY_KEY`, `DRIVE_KEY`, `COMMUNITY_KEY`, `DATA_EXPORT_KEY`, `SUBSCRIPTION_KEY`),
+  production and staging.
+- **Email sending** for `livesite.app`: the domain onboarded on the account's Email Service, so the api Worker's
+  `EMAIL` binding delivers.
+- **Google:** `application/vnd.livesite+json` (`.livesite`) added to the Google Cloud project's Drive UI MIME types,
+  and the new domain among the Google sign-in origins.
+- **Any third-party keys** the fork carries over (Turnstile), added for the new domain.
+- **Cloudflare for SaaS**, later: custom hostnames for Pro sites' own domains, with automatic HTTPS. New
+  infrastructure, specified with the publishing step.
+- **The hold**: lifted by setting `held: false` (or removing it) in `ci-plan.mjs`, once the domain and client exist.
+- **Billing:** Durable Object requests and duration, KV and R2 for a seventh product on the account's Workers paid
+  plan, and the published sites' traffic.
+
+## Launch
+
+When the hold lifts, in one change: the one MCP folds in `@livesite/mcp` (`liveworkspace/apps/mcp`: `apps.ts`,
+`app-workers.ts`, the `LIVESITE_API` binding and `LIVESITE_BASE_URL`, and the `mcp.livesite.app` custom domain), the
+one CLI folds in `@livesite/cli`, and livesite becomes a help scope with its own articles.
