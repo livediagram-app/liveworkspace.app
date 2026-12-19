@@ -147,10 +147,17 @@ to the room, and a peer moves its base copy forward when it can prove it holds w
 
 ## A save asking for a refetch
 
-A `tab-saved` may carry `refetch: true` (the shared `TabSavedOp` in `@liveworkspace/api-schema/tab-delta`): the sender's
-save was too large for the room to relay its ops (livedesign's delta-saves.md "A save too large to relay"), so its
-digest proves nothing. A session with that tab loaded, whatever its role, reads the tab again in place, as a resync
-does, keeping what was edited here and not saved yet; it never adopts such a save as its base copy.
+The room drops a frame over `ROOM_FRAME_MAX_CHARS` (256 K characters) unread, so an op larger than that (a whole-tab op
+after a large import or paste, a big diagram brought in at once) would never reach the other sessions, who kept the tab
+as it was until they reloaded. The editor never sends such an op (`ROOM_RELAY_MAX_CHARS`, the shared
+`@liveworkspace/api-schema/tab-delta`; `opsWithinRelay` in `@liveworkspace/workbench/lib/api/tab-saved`): the save's
+`tab-saved` carries `refetch: true` instead, with the zero digest when it holds no copy to hash, as livedesign's does
+(its delta-saves.md "A save too large to relay").
+
+A `tab-saved` carrying `refetch: true` says the sender's save was too large for the room to relay its ops (livedesign's
+delta-saves.md "A save too large to relay"), so its digest proves nothing. A session with that tab loaded, whatever its
+role, reads the tab again in place, as a resync does, keeping what was edited here and not saved yet; it never adopts
+such a save as its base copy.
 
 ## Drafts of unsaved changes
 
