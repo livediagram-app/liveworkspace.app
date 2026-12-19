@@ -203,14 +203,15 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
           },
         ]
       : []),
-    // Work Tracker 1933: shared documents record no readers until Pro is back. Left out where the tier still has it.
+    // Work Tracker 1933, 1971: every plan shows the last 7 days; what was recorded on the paid tier keeps to its 180
+    // days, hidden past 7 until it is back. Left out where the tier still has the longer history.
     ...(summary.limits.readerInsights === false
       ? [
           {
             key: 'reader-insights',
             name: 'Reader Insights',
-            what: `Shared documents record no readers until ${back}. What was recorded is kept.`,
-            state: 'Paused' as const,
+            what: `Shared documents show readers from the last 7 days. Readers recorded on ${TIER_NAMES[had]} are kept for 180 days and show again when ${back}.`,
+            state: 'Lower Limit' as const,
             waiting: false,
           },
         ]

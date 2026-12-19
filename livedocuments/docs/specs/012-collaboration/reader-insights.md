@@ -6,11 +6,17 @@
 The owner of a shared deck or article can see whether it was read and where readers stopped: how many times it was
 opened, by how many people, how far they got and how long they spent on each slide or page. It is a tool in the
 footer's Tools, in **Collaborate** ([footer-tools-menu.md](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md)),
-and it is Pro's ([Subscription](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) "Pro's features").
+and every plan has it for the last 7 days; its longer history, 30 Days and All Time, is Pro's
+([Subscription](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) "Tiers and limits"; "Tiers"
+below).
 
 Thomas, 2026-12-18 (Work Tracker 1933): DocSend and Pitch sell exactly this to sales and fundraising teams, and
 livedocuments could not tell an owner whether a shared document was read. Logged for his review once built, to keep or
 drop.
+
+Thomas, 2026-12-19 (Work Tracker 1971): "Maybe reader insights is free for 7 days but longer requires pro", and asked
+whether Free should keep only 7 days of data: "Yes". So every plan sees the last 7 days, and Free keeps nothing older
+than its owner can see.
 
 ## Domain language
 
@@ -25,7 +31,8 @@ drop.
 | **reached the end** | An open counted the last page of a tab it read.                                                                                          |
 | **named reader**    | A signed-in person the document is shared with (their team, or a pass they opened signed in), without GPC or DNT. Only they are named.   |
 | **private reader**  | A reader whose browser sends Global Privacy Control (`Sec-GPC: 1`, `navigator.globalPrivacyControl`) or Do Not Track (`DNT: 1`).         |
-| **recording**       | Reader Insights' switch is on for the document and its owner's tier includes it: opens are being kept.                                   |
+| **recording**       | Reader Insights' switch is on for the document: opens are being kept, on every plan.                                                     |
+| **longer history**  | The 30 Days and All Time ranges and 180 days of keeping: Pro's (`readerInsights` in the limits). Every plan has the last 7 days.         |
 
 "Page" covers a slide, an article page, an infographic page and a flashcard alike: the panel says **Slide** on a tab of
 slides and **Page** otherwise (the page kind, [Domain language](../003-system-architecture/domain-language.md)).
@@ -82,11 +89,11 @@ third party, a pixel or a cookie, and never across sites.
 
 ## The switch
 
-- **On by default.** Every document records while its owner's tier includes Reader Insights, until someone turns it
-  off. Readers are told by their line.
+- **On by default.** Every document records, on every plan, until someone turns it off. Readers are told by their
+  line.
 - **In the tool.** The panel's foot holds the switch, **Record Readers**, for the owner and Editors. Turning it off
   stops recording at once: the api reads the switch on every write and keeps nothing more. What was recorded stays
-  (to its 180 days) and the panel still shows it, with a line saying recording is off. Readers already reading keep
+  (to its expiry, "Keeping") and the panel still shows it, with a line saying recording is off. Readers already reading keep
   their line until they leave; their writes are dropped.
 
 ## The tool
@@ -94,11 +101,21 @@ third party, a pixel or a cookie, and never across sites.
 **Reader Insights**, in Tools' **Collaborate** category after Walkthroughs, its glyph an eye in a viewfinder (`lucideScanEye`), its short name under the icon **Readers**, and its `?` this help article. Offered to the
 owner and Editors of a document in the cloud (a grant at Editor, not confined to one tab), never to a Participant, a
 Viewer, a link visitor at view or participate, a Community visitor, an embed or a workbench frame. Signed out (a
-guest owner) it is still offered: a guest's document is Free with Pro on, and everyone's with Pro off. It opens inside
-Tools at Tools' width.
+guest owner) it is still offered: a guest's document is Free with Pro on, and everyone's is Pro's with Pro off. It
+opens inside Tools at Tools' width, on every plan, with no Pro mark on its icon.
 
-- **Range.** A segmented control under the band: **7 Days**, **30 Days**, **All Time** (180 days, all there is). 30
-  Days is chosen first. Changing it reads again.
+- **Range.** A segmented control under the band: **7 Days**, **30 Days**, **All Time** (180 days, all there is). It
+  opens on 30 Days where the owner's plan has the longer history and on 7 Days where it doesn't: the first read asks
+  for no range and the api answers with the one it chose. Changing it reads again.
+- **The longer history on Free** (Pro on, the owner's plan without it): 30 Days and All Time stay in the control,
+  each with the small round Pro mark after its name, and choosing one never switches the range or reads older opens.
+  Instead it opens the upgrade prompt, the subscription's usual way: the upgrade dialog on Reader Insights for someone
+  who may upgrade the owner, Ask an Admin for a team's member, and for anyone else (an Editor who cannot act on the
+  owner's plan) the note below comes into view. The arrow keys move between the ranges the plan has and pass over the
+  locked two; a click, Enter or Space on one opens the prompt. Under the numbers, the shared Pro note (`box`) says
+  "Free shows readers from the last 7 days. Pro shows 30 days and all time, and keeps them for 180 days.", with See
+  Pro or Ask an Admin, and for someone who cannot act on the owner's plan "Readers from the last 7 days are shown for
+  this document." (no plan named).
 - **Totals.** Three tiles in a row: **Opens**, **People**, **Reached the End** (a percentage of the range's opens),
   with one sentence above them for a screen reader and for the copy: "23 opens, 14 people, 61% reached the end".
 - **Pages.** One row a page of the open tab, in the tab's order, numbered ("Slide 3" or "Page 3"): a bar of its reach
@@ -111,7 +128,7 @@ Tools at Tools' width.
   ("2 days ago"), how far they got on the open tab ("Slide 7 of 12", or "Finished" for the last) and their time over
   the range. Opens from anonymous and private readers are summed in one quiet line under them: "Plus 9 opens not
   named: guests, and readers who asked not to be tracked." At most 100 people are listed, most recent first.
-- **Empty.** No opens kept at all (none in 180 days, whatever the range; the read's `kept`): the explainer (art: a deck with a reach curve and an eye), title **No Readers Yet**,
+- **Empty.** No opens kept at all (none the plan can see, whatever the range; the read's `kept`): the explainer (art: a deck with a reach curve and an eye), title **No Readers Yet**,
   "Share this document and see who opened it and how far they read.", steps: "Share it with a pass from Share.",
   "Readers see a line saying you can see they opened it.", "Come back here to see who read how far." On a range with
   none but older opens: the tiles at 0 over "No opens in the last 7 days." (or 30). Nobody named among the range's
@@ -120,13 +137,9 @@ Tools at Tools' width.
 - **Failed.** "Reader Insights couldn't load." with **Try Again**, never the empty state.
 - **Off.** The switch off: the tiles and rows still show what was kept, and a line over them: "Recording is off.
   Readers are not being counted."
-- **Not on the owner's tier** (Pro on, the owner on Free): no range and no switch; the explainer titled **See Who
-  Read It** ("Who opened this document, how far they read, and where they stopped."), then the shared Pro note ("Reader Insights
-  is part of Pro. See who opened this document and how far they read."), with See Pro for someone who may upgrade the
-  owner, Ask an Admin for a team's member, and for an Editor who cannot act on the owner's tier "Reader Insights isn't
-  available for this document." (no tier named); nothing is recorded meanwhile and no reader sees the line. The icon wears the
-  round Pro mark while the person's own subscription read says the owner's tier lacks it, as Subscribe to Calendar's
-  does; its line ends "Part of Pro.".
+- **Free** (Pro on, the owner's plan without the longer history): everything above for the last 7 days, the totals,
+  each page's reach and time and the people, the switch at the foot, and the locked ranges and the Pro note as in
+  "The longer history on Free".
 
 ## Share roles
 
@@ -145,16 +158,37 @@ icon is drawn.
 
 ## Tiers
 
-With Pro off nothing here is Pro's: every document records and every owner and Editor has the tool. With Pro on,
-Reader Insights is the subscription's `readerInsights`, a yes or no: Free has none, Pro and Pro for Teams have it. It
-follows the document's owner (the team's tier for a team's document), decided on the server from the entitlement,
-never the browser. While the owner's tier lacks it, nothing is recorded and the panel offers the upgrade; what was
-recorded earlier is kept and shows again with Pro.
+With Pro off nothing here is Pro's: every document records, keeps its opens 180 days and reads every range. With Pro
+on, every plan records and reads the last 7 days, and the longer history is the subscription's `readerInsights`, a yes
+or no: Free has none, Pro and Pro for Teams have it.
+
+| Plan                  | Ranges                    | An open recorded now is kept |
+| --------------------- | ------------------------- | ---------------------------- |
+| Free                  | 7 Days                    | 7 days                       |
+| Pro, Pro for Teams    | 7 Days, 30 Days, All Time | 180 days                     |
+| Pro off (self-hosted) | 7 Days, 30 Days, All Time | 180 days                     |
+
+- **The owner's plan decides**, for the owner and every Editor alike (the team's plan for a team's document): what a
+  document records, how long it keeps it and which ranges it reads. It is decided on the server from the owner's
+  entitlement, never the browser, and an Editor sees exactly the ranges the owner does. A grant that names no owner
+  is read as Free, so nothing past 7 days is shown or kept on a guess.
+- **The api enforces the ranges.** A read of 30 Days or All Time for a document whose owner's plan lacks the longer
+  history is refused (403, `range_needs_pro`), never answered with fewer or older opens, so a range that only lived in
+  the panel could not leak them. A read that names no range gets 30 Days where the plan has it and 7 Days where it
+  doesn't.
+- **Upgrading** starts the longer history from then on: opens recorded after it are kept 180 days. There is nothing
+  older to reveal: an open recorded on Free is never shown past its 7 days, even before the upkeep deletes it.
+- **Downgrading deletes nothing** (Subscription, "An owner over a new limit keeps what they have"): opens recorded on
+  Pro keep to their 180 days but are hidden past the last 7 days, and show again if the owner has Pro again before
+  they expire. Opens recorded after the downgrade follow Free's 7 days.
 
 ## Keeping
 
-- **180 days.** An open is kept for 180 days from when it was opened (`READER_VIEWS_KEEP_DAYS`), then deleted with its
-  pages by the document's daily upkeep. Reads never show an older one, even before the upkeep runs.
+- **By the plan it was recorded on.** An open recorded while the owner's plan has the longer history is kept for 180
+  days from when it was opened (`READER_VIEWS_KEEP_DAYS`); one recorded on Free for 7 days (`READER_FREE_DAYS`). Each
+  open remembers which (its `pro` mark, set when it is first written and never changed), so a plan change never
+  shortens or lengthens what was already kept. The document's daily upkeep deletes each past its expiry, with its
+  pages. Reads never show an open past its expiry, even before the upkeep runs.
 - **With the document.** Every open lives in the document's own storage, so deleting the document for good (out of
   the Trash) deletes them with it. A document in the Trash records nothing.
 - **Bounded.** At most 500 pages an open (`READER_VIEW_PAGES_MAX`), ids up to 64 characters, and at most 20,000 opens a
@@ -165,7 +199,7 @@ recorded earlier is kept and shows again with Pro.
 The privacy policy's livedocuments section says all of this in plain words
 (`liveworkspace/apps/site/app/privacy/app-sections.tsx`, "Reader Insights"): first party only, no third parties, no
 cross-site tracking, named only for signed-in people the document is shared with, GPC and DNT honoured, readers told,
-180 days, deleted with the document, and a switch. So "No ads or trackers" stays true.
+kept 7 days on Free and 180 days on Pro, deleted with the document, and a switch. So "No ads or trackers" stays true.
 
 ## Telemetry
 

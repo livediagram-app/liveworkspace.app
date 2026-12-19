@@ -15,6 +15,7 @@ import { nodeItemSql, nodeTransaction } from '@liveworkspace/index-app/testing';
 import type { Env } from '../types';
 import { DRAIN_TABS } from './document-outbox';
 import {
+  READER_FREE_MS,
   READER_VIEWS_KEEP_MS,
   VERSION_AUTO_MAX_AGE_MS,
   VERSION_IDLE_MS,
@@ -585,20 +586,20 @@ describe("a document's content lives in its own Durable Object", () => {
     expect(count(document.db, 'agent_changesets')).toBe(0);
   });
 
-  // Reader Insights (docs/specs/012-collaboration/reader-insights.md "Keeping"; blueprint RI4): an open past its 180
-  // days goes with its pages at the daily upkeep; one inside them stays.
-  it('lets Reader Insights opens past 180 days go at its daily upkeep, with their pages', async () => {
+  // Reader Insights (docs/specs/012-collaboration/reader-insights.md "Keeping"; blueprint RI4): an open past its expiry
+  // (180 days, or 7 for one recorded on Free) goes with its pages at the daily upkeep; one inside it stays.
+  it('lets Reader Insights opens past their expiry go at its daily upkeep (180 days, 7 on Free), with their pages', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const w = world();
     await createDocument(w, 'A');
     const document = w.documents.get('A')!;
-    const open = (id: string, openedAt: number) => {
+    const open = (id: string, openedAt: number, pro = 1) => {
       document.db
         .prepare(
-          `INSERT INTO reader_views (id, kind, opened_at, seen_at, ended) VALUES (?, 'anonymous', ?, ?, 0)`,
+          `INSERT INTO reader_views (id, kind, opened_at, seen_at, ended, pro) VALUES (?, 'anonymous', ?, ?, 0, ?)`,
         )
-        .run(id, openedAt, openedAt);
+        .run(id, openedAt, openedAt, pro);
       document.db
         .prepare(
           `INSERT INTO reader_view_pages (view_id, tab_id, page_id, ms) VALUES (?, 't1', 'p1', 5000)`,
@@ -608,12 +609,18 @@ describe("a document's content lives in its own Durable Object", () => {
     const upkeepAt = Date.now() + MAINTENANCE_EVERY_MS + 1;
     open('rv_old', upkeepAt - READER_VIEWS_KEEP_MS - 1);
     open('rv_new', upkeepAt - READER_VIEWS_KEEP_MS + 60_000);
+    // Work Tracker 1971: one recorded on Free goes after its 7 days; one inside them stays.
+    open('rv_free_old', upkeepAt - READER_FREE_MS - 1, 0);
+    open('rv_free_new', upkeepAt - READER_FREE_MS + 60_000, 0);
     vi.setSystemTime(upkeepAt);
     await document.room.alarm();
-    expect(document.db.prepare('SELECT id FROM reader_views').all()).toEqual([{ id: 'rv_new' }]);
-    expect(document.db.prepare('SELECT view_id FROM reader_view_pages').all()).toEqual([
-      { view_id: 'rv_new' },
+    expect(document.db.prepare('SELECT id FROM reader_views ORDER BY id').all()).toEqual([
+      { id: 'rv_free_new' },
+      { id: 'rv_new' },
     ]);
+    expect(
+      document.db.prepare('SELECT view_id FROM reader_view_pages ORDER BY view_id').all(),
+    ).toEqual([{ view_id: 'rv_free_new' }, { view_id: 'rv_new' }]);
   });
 });
 

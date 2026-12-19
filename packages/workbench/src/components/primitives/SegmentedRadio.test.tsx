@@ -72,4 +72,63 @@ describe('SegmentedRadio', () => {
     fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowRight' });
     expect(onChange).toHaveBeenCalledWith('a');
   });
+
+  it('never chooses a locked option: the arrows pass over it and a press calls onLocked', () => {
+    const onChange = vi.fn();
+    const onLocked = vi.fn();
+    const locked = [
+      { id: 'a', label: 'Alpha' },
+      { id: 'b', label: 'Beta', locked: true, aside: <span data-mark="">Pro</span> },
+      { id: 'c', label: 'Gamma', locked: true },
+    ] as const;
+    render(
+      <SegmentedRadio
+        label="Letter"
+        options={locked}
+        value="a"
+        onChange={onChange}
+        onLocked={onLocked}
+      />,
+    );
+    const group = screen.getByRole('radiogroup', { name: 'Letter' });
+    for (const key of ['ArrowRight', 'ArrowLeft', 'End', 'Home']) fireEvent.keyDown(group, { key });
+    expect(onChange).not.toHaveBeenCalled();
+    const beta = screen.getByRole('radio', { name: 'BetaPro' });
+    expect(beta.getAttribute('data-locked')).toBe('true');
+    expect(beta.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(beta);
+    expect(onLocked).toHaveBeenCalledWith('b');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('moves among the open options only, and does nothing when every option is locked', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <SegmentedRadio
+        label="Letter"
+        options={[
+          { id: 'a', label: 'Alpha' },
+          { id: 'b', label: 'Beta', locked: true },
+          { id: 'c', label: 'Gamma' },
+        ]}
+        value="a"
+        onChange={onChange}
+      />,
+    );
+    fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowRight' });
+    expect(onChange).toHaveBeenLastCalledWith('c');
+    // A press on a locked option with no onLocked does nothing.
+    fireEvent.click(screen.getByRole('radio', { name: 'Beta' }));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    rerender(
+      <SegmentedRadio
+        label="Letter"
+        options={[{ id: 'b', label: 'Beta', locked: true }]}
+        value="a"
+        onChange={onChange}
+      />,
+    );
+    fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowRight' });
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
 });

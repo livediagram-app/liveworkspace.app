@@ -63,10 +63,17 @@ describe('lapsedChanges', () => {
     expect(what(lapsedChanges(summary(GARDEN, 'team'), 'team'), 'drive')).toBeUndefined();
   });
 
-  // Work Tracker 1933.
-  it('says Reader Insights is paused, what was recorded kept, while the tier has none', () => {
-    expect(what(lapsedChanges(summary(ME, 'free'), 'pro'), 'reader-insights')).toBe(
-      'Shared documents record no readers until Pro is back. What was recorded is kept.',
+  // Work Tracker 1933, 1971: Free has the last 7 days, so it is a lower limit, not a pause.
+  it('says Reader Insights shows the last 7 days, what was recorded on Pro kept, while the tier lacks the longer history', () => {
+    const change = lapsedChanges(summary(ME, 'free'), 'pro').find(
+      (c) => c.key === 'reader-insights',
+    );
+    expect(change?.what).toBe(
+      'Shared documents show readers from the last 7 days. Readers recorded on Pro are kept for 180 days and show again when Pro is back.',
+    );
+    expect(change?.state).toBe('Lower Limit');
+    expect(what(lapsedChanges(summary(GARDEN, 'free'), 'team'), 'reader-insights')).toBe(
+      'Shared documents show readers from the last 7 days. Readers recorded on Pro for Teams are kept for 180 days and show again when Pro for Teams is back.',
     );
     expect(what(lapsedChanges(summary(ME, 'pro'), 'pro'), 'reader-insights')).toBeUndefined();
   });

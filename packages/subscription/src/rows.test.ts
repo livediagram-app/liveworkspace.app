@@ -92,8 +92,10 @@ describe('the comparison', () => {
     expect(cell('teamDriveSync', 'free')).toBe('Not included');
     expect(cell('teamDriveSync', 'pro')).toBe('Not included');
     expect(cell('teamDriveSync', 'team')).toBe('Included');
-    expect(cell('readerInsights', 'free')).toBe('Not included');
-    expect(cell('readerInsights', 'pro')).toBe('Included');
+    // Work Tracker 1971: every tier has the last 7 days, Pro the longer history.
+    expect(cell('readerInsights', 'free')).toBe('Last 7 days');
+    expect(cell('readerInsights', 'pro')).toBe('180 days');
+    expect(cell('readerInsights', 'team')).toBe('180 days');
   });
 
   it('words a limit a tier does not include, should one come back', () => {

@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
+  READER_FREE_MS,
   READER_PAGE_CAP_MS,
   READER_VIEWS_KEEP_MS,
   READER_VIEWS_MAX,
   readerRangeMs,
 } from '@livedocuments/api-schema';
+import { nodeItemSql } from '@liveworkspace/index-app/testing';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
+import { addReaderViewsPro } from './reader-schema';
 import {
+  countReaderOpens,
   deleteOldReaderViews,
   readReaderNumbers,
   readerKeyOf,
-  readerSince,
+  readerWindow,
   readerSwitchOn,
   recordReaderOpen,
   setReaderSwitch,
@@ -18,7 +22,7 @@ import {
 } from './reader-store';
 
 // Reader Insights' store on real SQLite (docs/specs/012-collaboration/reader-insights.md; blueprint RI1 to RI4): what
-// each kind of reader keeps, cumulative writes, the caps, the 180 days, and the panel's numbers.
+// each kind of reader keeps, cumulative writes, the caps, keeping by plan (180 days, 7 on Free), and the panel's numbers.
 
 const NOW = Date.UTC(2026, 11, 19);
 const DAY = 24 * 60 * 60 * 1000;
@@ -30,6 +34,7 @@ const open = (over: Partial<ReaderOpenWrite> = {}): ReaderOpenWrite => ({
   readerKey: 'k1',
   pages: [],
   ended: false,
+  longer: true,
   ...over,
 });
 
@@ -129,7 +134,7 @@ describe('recordReaderOpen (RI2, RI3)', () => {
 });
 
 describe('deleteOldReaderViews (RI4)', () => {
-  it('takes opens made before the cutoff, pages and all, and keeps the rest', async () => {
+  it('takes opens past 180 days, pages and all, and keeps the rest', async () => {
     const db = sqliteD1();
     const page = [{ tab: 't1', page: 'p1', ms: 3000 }];
     await recordReaderOpen(
@@ -138,11 +143,80 @@ describe('deleteOldReaderViews (RI4)', () => {
       NOW - READER_VIEWS_KEEP_MS - 1,
     );
     await recordReaderOpen(db.env, open({ view: 'rv_bbbbbbbbbbbbbbbb', pages: page }), NOW - DAY);
-    expect(await deleteOldReaderViews(db.env, NOW - READER_VIEWS_KEEP_MS)).toBe(1);
+    expect(await deleteOldReaderViews(db.env, NOW)).toBe(1);
     expect(rows(db, 'SELECT id FROM reader_views')).toEqual([{ id: 'rv_bbbbbbbbbbbbbbbb' }]);
     expect(rows(db, 'SELECT view_id FROM reader_view_pages')).toEqual([
       { view_id: 'rv_bbbbbbbbbbbbbbbb' },
     ]);
+  });
+
+  // Work Tracker 1971.
+  it('takes an open recorded on Free after its 7 days, and never one recorded on Pro before its 180', async () => {
+    const db = sqliteD1();
+    const page = [{ tab: 't1', page: 'p1', ms: 3000 }];
+    const at = (view: string, longer: boolean, openedAt: number) =>
+      recordReaderOpen(db.env, open({ view, longer, pages: page }), openedAt);
+    await at('rv_free_old', false, NOW - READER_FREE_MS - 1);
+    await at('rv_free_new', false, NOW - READER_FREE_MS + 1);
+    await at('rv_pro_mid', true, NOW - 30 * DAY);
+    await at('rv_pro_edge', true, NOW - READER_VIEWS_KEEP_MS + 1);
+    expect(await deleteOldReaderViews(db.env, NOW)).toBe(1);
+    expect(rows(db, 'SELECT id FROM reader_views ORDER BY id')).toEqual([
+      { id: 'rv_free_new' },
+      { id: 'rv_pro_edge' },
+      { id: 'rv_pro_mid' },
+    ]);
+    expect(rows(db, "SELECT 1 FROM reader_view_pages WHERE view_id = 'rv_free_old'")).toEqual([]);
+  });
+});
+
+// Work Tracker 1971: each open keeps the plan it was recorded on, and a read never shows one past its expiry.
+describe('by plan (RI4)', () => {
+  it('marks an open by its first write’s plan, never changed by a later one', async () => {
+    const db = sqliteD1();
+    await recordReaderOpen(db.env, open({ view: 'rv_f', longer: false }), NOW);
+    await recordReaderOpen(db.env, open({ view: 'rv_f', longer: true }), NOW + 30_000);
+    await recordReaderOpen(db.env, open({ view: 'rv_p', longer: true }), NOW);
+    await recordReaderOpen(db.env, open({ view: 'rv_p', longer: false }), NOW + 30_000);
+    expect(rows(db, 'SELECT id, pro FROM reader_views ORDER BY id')).toEqual([
+      { id: 'rv_f', pro: 0 },
+      { id: 'rv_p', pro: 1 },
+    ]);
+  });
+
+  it('never reads an open recorded on Free past its 7 days, even for All Time before the upkeep', async () => {
+    const db = sqliteD1();
+    await recordReaderOpen(db.env, open({ view: 'rv_f_old', longer: false }), NOW - 8 * DAY);
+    await recordReaderOpen(db.env, open({ view: 'rv_f_new', longer: false }), NOW - 2 * DAY);
+    await recordReaderOpen(db.env, open({ view: 'rv_p_old', longer: true }), NOW - 20 * DAY);
+    await recordReaderOpen(db.env, open({ view: 'rv_p_new', longer: true }), NOW - DAY);
+    const all = readerWindow(NOW, readerRangeMs('all'));
+    const week = readerWindow(NOW, readerRangeMs('7d'));
+    expect((await readReaderNumbers(db.env, all, null)).totals.opens).toBe(3);
+    expect(await countReaderOpens(db.env, all)).toBe(3);
+    // The last 7 days: one from each plan; the Pro one from 20 days ago is kept but not in it.
+    expect((await readReaderNumbers(db.env, week, null)).totals.opens).toBe(2);
+    expect(await countReaderOpens(db.env, week)).toBe(2);
+  });
+
+  it('gives every open kept before the column a Pro mark, and adds the column once', () => {
+    const db = sqliteD1();
+    db.sql.exec('DROP TABLE reader_view_pages');
+    db.sql.exec('DROP TABLE reader_views');
+    db.sql.exec(
+      `CREATE TABLE reader_views (id TEXT PRIMARY KEY, kind TEXT NOT NULL, person TEXT NULL, reader_key TEXT NULL,
+        opened_at INTEGER NOT NULL, seen_at INTEGER NOT NULL, ended INTEGER NOT NULL DEFAULT 0)`,
+    );
+    db.sql
+      .prepare(
+        "INSERT INTO reader_views (id, kind, opened_at, seen_at) VALUES ('rv_was', 'private', 1, 1)",
+      )
+      .run();
+    const item = nodeItemSql(db.sql);
+    const run = (q: string) => item.exec(q);
+    addReaderViewsPro(run);
+    addReaderViewsPro(run);
+    expect(rows(db, 'SELECT id, pro FROM reader_views')).toEqual([{ id: 'rv_was', pro: 1 }]);
   });
 });
 
@@ -198,7 +272,7 @@ describe('readReaderNumbers', () => {
 
   it('sums opens, people and ends over the range, and each page of the tab', async () => {
     const db = await seeded();
-    const n = await readReaderNumbers(db.env, readerSince(NOW, readerRangeMs('30d')), 't1');
+    const n = await readReaderNumbers(db.env, readerWindow(NOW, readerRangeMs('30d')), 't1');
     // Ada, the guest, the link visitor, the private reader and the other tab's reader.
     expect(n.totals).toEqual({ opens: 6, people: 5, ended: 2 });
     expect(n.others).toBe(4);
@@ -221,18 +295,21 @@ describe('readReaderNumbers', () => {
 
   it('reads all that is kept for All Time, and a week for 7 Days', async () => {
     const db = await seeded();
-    const all = await readReaderNumbers(db.env, readerSince(NOW, readerRangeMs('all')), null);
+    const all = await readReaderNumbers(db.env, readerWindow(NOW, readerRangeMs('all')), null);
     expect(all.totals.opens).toBe(7);
     expect(all.pages).toEqual([]);
-    const week = await readReaderNumbers(db.env, readerSince(NOW, readerRangeMs('7d')), 't1');
+    const week = await readReaderNumbers(db.env, readerWindow(NOW, readerRangeMs('7d')), 't1');
     expect(week.totals.opens).toBe(6);
-    // Never older than 180 days, whatever the range asks.
-    expect(readerSince(NOW, 10 * READER_VIEWS_KEEP_MS)).toBe(NOW - READER_VIEWS_KEEP_MS);
+    // Never older than 180 days, whatever the range asks; Free's opens never past their 7.
+    expect(readerWindow(NOW, 10 * READER_VIEWS_KEEP_MS)).toEqual({
+      since: NOW - READER_VIEWS_KEEP_MS,
+      freeSince: NOW - READER_FREE_MS,
+    });
   });
 
   it('answers zeros for a document nobody has opened', async () => {
     const db = sqliteD1();
-    expect(await readReaderNumbers(db.env, 0, 't1')).toEqual({
+    expect(await readReaderNumbers(db.env, { since: 0, freeSince: 0 }, 't1')).toEqual({
       totals: { opens: 0, people: 0, ended: 0 },
       others: 0,
       pages: [],

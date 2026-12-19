@@ -384,7 +384,7 @@ describe('Settings › Subscription, your tier', () => {
       'Team Google Drive SyncNothing more is copied to the team’s Google Drive folder until Pro for Teams is back. The connection, the folder and every file in it stay.Paused',
     );
     expect(change('reader-insights')).toBe(
-      'Reader InsightsShared documents record no readers until Pro for Teams is back. What was recorded is kept.Paused',
+      'Reader InsightsShared documents show readers from the last 7 days. Readers recorded on Pro for Teams are kept for 180 days and show again when Pro for Teams is back.Lower Limit',
     );
     fireEvent.click(within(card).getByRole('button', { name: 'Go Pro Again: Garden' }));
     expect(screen.getByRole('dialog')).toBeTruthy();

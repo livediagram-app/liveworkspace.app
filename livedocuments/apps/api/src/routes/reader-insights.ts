@@ -1,7 +1,8 @@
 // Reader Insights over REST (docs/specs/012-collaboration/reader-insights.md; blueprint RI5 to RI12):
 //   GET  /api/documents/<id>/reader-views      whether this caller's views are being kept (any grant)
 //   POST /api/documents/<id>/reader-views      one open's numbers so far (any grant; kept or dropped, 204 either way)
-//   GET  /api/documents/<id>/reader-insights   the panel's numbers (an Editor at the document only)
+//   GET  /api/documents/<id>/reader-insights   the panel's numbers (an Editor at the document only; past the last 7
+//                                              days only where the owner's plan has the longer history)
 //   PUT  /api/documents/<id>/reader-insights   the switch (an Editor at the document only)
 // The server is the rule: who is counted, who is named and who may read is decided here from the grant, never from
 // the browser's word, and a reader is never told why a write was dropped.
@@ -9,9 +10,12 @@
 import {
   isReaderRange,
   parseReaderViewWrite,
+  readerDefaultRange,
+  readerRangeAllowed,
   readerRangeMs,
   type ReaderInsightsResponse,
   type ReaderRange,
+  type ReaderRangeRefusal,
 } from '@livedocuments/api-schema';
 import { limitsFor, subscriptionClientOf } from '@liveworkspace/subscription';
 import { getDocumentMeta } from '../db/documents';
@@ -20,7 +24,7 @@ import {
   countReaderOpens,
   readReaderNumbers,
   readerKeyOf,
-  readerSince,
+  readerWindow,
   readerSwitchOn,
   recordReaderOpen,
   setReaderSwitch,
@@ -59,18 +63,18 @@ function insightsAllowed(ctx: DocumentRouteContext, document: Meta): boolean {
   return !!grant && grant.role === 'edit' && grant.tabScope === null;
 }
 
-// Whether the owner's tier includes Reader Insights (RI11): always with Pro off; a guest's document is Free; an owner
-// the grant does not name is not refused on a guess.
-async function tierIncludes(
+// Whether the document owner's plan has the longer history (RI11; Work Tracker 1971), the same for the owner and every
+// Editor: always with Pro off; a guest's document is Free; and an owner the grant does not name is Free too, so nothing
+// past the last 7 days is shown or kept on a guess.
+export async function ownerPlan(
   ctx: DocumentRouteContext,
-): Promise<{ included: boolean; owner?: string }> {
+): Promise<{ longer: boolean; owner?: string }> {
   const client = subscriptionClientOf(ctx.env, 'livedocuments.app');
-  if (!client.enabled) return { included: true };
+  if (!client.enabled) return { longer: true };
   const owner = documentOwnerScope(ctx);
-  if (owner === undefined) return { included: true };
-  if (owner === null) return { included: limitsFor('free').readerInsights };
+  if (!owner) return { longer: limitsFor('free').readerInsights };
   const entitlement = await client.entitlement(owner);
-  return { included: (entitlement?.limits ?? limitsFor('free')).readerInsights, owner };
+  return { longer: (entitlement?.limits ?? limitsFor('free')).readerInsights, owner };
 }
 
 // RI12: private on the browser's signal (sent or in the request), named for a signed-in account (through the team or
@@ -82,10 +86,10 @@ export function readerKindOf(ctx: DocumentRouteContext, sentPrivate: boolean): R
   return ctx.accountUserId ? 'named' : 'anonymous';
 }
 
+// Every plan records (Work Tracker 1971): the owner's plan decides only how long an open is kept.
 async function recording(ctx: DocumentRouteContext, document: Meta): Promise<boolean> {
   if (!readerCounted(ctx, document)) return false;
-  if (!(await readerSwitchOn(ctx.env))) return false;
-  return (await tierIncludes(ctx)).included;
+  return readerSwitchOn(ctx.env);
 }
 
 /** Null when the path is not a Reader Insights route. */
@@ -109,9 +113,22 @@ export async function handleReaderInsightsRoutes(
     console.info('[reader-insights] switched', { on: body.on });
     return json({ on: body.on });
   }
-  const range = ctx.url.searchParams.get('range') ?? '30d';
-  if (!isReaderRange(range)) return badRequest('range must be 7d, 30d or all');
-  return json(await readInsights(ctx, range, ctx.url.searchParams.get('tab')));
+  const asked = ctx.url.searchParams.get('range');
+  if (asked !== null && !isReaderRange(asked)) return badRequest('range must be 7d, 30d or all');
+  const plan = await ownerPlan(ctx);
+  const range = asked ?? readerDefaultRange(plan.longer);
+  // The server is the rule: a range past the last 7 days is refused on a plan without the longer history, never
+  // answered with fewer or older opens.
+  if (!readerRangeAllowed(range, plan.longer)) {
+    console.info('[reader-insights] range refused', { range });
+    const refusal: ReaderRangeRefusal = {
+      error: 'range_needs_pro',
+      message: 'Readers from the last 7 days are on every plan. 30 days and all time need Pro.',
+      limit: 'readerInsights',
+    };
+    return json(refusal, { status: 403 });
+  }
+  return json(await readInsights(ctx, range, plan, ctx.url.searchParams.get('tab')));
 }
 
 async function recordView(ctx: DocumentRouteContext, document: Meta): Promise<Response> {
@@ -119,7 +136,7 @@ async function recordView(ctx: DocumentRouteContext, document: Meta): Promise<Re
   if (!write) return badRequest('invalid reader view');
   if (!readerCounted(ctx, document)) return dropped('not-counted');
   if (!(await readerSwitchOn(ctx.env))) return dropped('off');
-  if (!(await tierIncludes(ctx)).included) return dropped('tier');
+  const { longer } = await ownerPlan(ctx);
   const kind = readerKindOf(ctx, write.private === true);
   const subject = ctx.resolveOwner();
   await recordReaderOpen(
@@ -131,13 +148,14 @@ async function recordView(ctx: DocumentRouteContext, document: Meta): Promise<Re
       readerKey: kind === 'anonymous' && subject ? await readerKeyOf(document.id, subject) : null,
       pages: kind === 'private' ? [] : write.pages,
       ended: write.ended,
+      longer,
     },
     Date.now(),
   );
   return noContent();
 }
 
-function dropped(reason: 'not-counted' | 'off' | 'tier'): Response {
+function dropped(reason: 'not-counted' | 'off'): Response {
   console.info('[reader-insights] write dropped', { reason });
   return noContent();
 }
@@ -145,30 +163,23 @@ function dropped(reason: 'not-counted' | 'off' | 'tier'): Response {
 async function readInsights(
   ctx: DocumentRouteContext,
   range: ReaderRange,
+  plan: { longer: boolean; owner?: string },
   tab: string | null,
 ): Promise<ReaderInsightsResponse> {
-  const [on, tier] = await Promise.all([readerSwitchOn(ctx.env), tierIncludes(ctx)]);
-  const base = { on, included: tier.included, ...(tier.owner ? { owner: tier.owner } : {}), range };
-  if (!tier.included) {
-    return {
-      ...base,
-      totals: { opens: 0, people: 0, ended: 0 },
-      pages: [],
-      tabOpens: 0,
-      readers: [],
-      others: 0,
-      kept: 0,
-    };
-  }
+  const on = await readerSwitchOn(ctx.env);
+  const base = { on, longer: plan.longer, ...(plan.owner ? { owner: plan.owner } : {}), range };
+  const now = Date.now();
   const numbers = await readReaderNumbers(
     ctx.env,
-    readerSince(Date.now(), readerRangeMs(range)),
+    readerWindow(now, readerRangeMs(range)),
     tab && tab.length <= 64 ? tab : null,
   );
+  // Every open the plan can see, whatever the range: all that is kept with the longer history, else the last 7 days.
+  const widest = plan.longer ? 'all' : '7d';
   const kept =
-    range === 'all'
+    range === widest
       ? numbers.totals.opens
-      : await countReaderOpens(ctx.env, readerSince(Date.now(), readerRangeMs('all')));
+      : await countReaderOpens(ctx.env, readerWindow(now, readerRangeMs(widest)));
   const people = await getParticipants(
     ctx.env,
     numbers.people.map((p) => p.person),
@@ -176,7 +187,11 @@ async function readInsights(
   const pictures = await Promise.all(
     numbers.people.map((p) => participantPicture(ctx.env, p.person)),
   );
-  console.info('[reader-insights] read', { range, opens: numbers.totals.opens });
+  console.info('[reader-insights] read', {
+    range,
+    opens: numbers.totals.opens,
+    longer: plan.longer,
+  });
   return {
     ...base,
     totals: numbers.totals,

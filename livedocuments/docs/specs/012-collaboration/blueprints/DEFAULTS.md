@@ -19,6 +19,6 @@ One row per default applied where a spec is silent or qualitative.
 | RI1 | reader-insights    | Where the page on screen is, read where                  | The page under the canvas middle after 250 ms of rest, or the presented page slide's page          |
 | RI2 | reader-insights    | How often an open is written                             | At the first count, then at most every 30 s while changed, and once with `keepalive` on hide       |
 | RI3 | reader-insights    | How anonymous people are told apart                      | SHA-256 of document id and subject; none for a link visitor with no identity or a private reader   |
-| RI4 | reader-insights    | Which range opens first                                  | 30 Days                                                                                            |
+| RI4 | reader-insights    | Which range opens first                                  | 30 Days where the owner's plan has the longer history, else 7 Days (Work Tracker 1971)             |
 | RI5 | reader-insights    | How big one document's store may grow                    | 20,000 opens in 180 days (`READER_VIEWS_MAX`), the oldest going first                              |
 | RI6 | reader-insights    | Whether turning the switch off deletes what was kept     | No: kept to its 180 days and still shown                                                           |

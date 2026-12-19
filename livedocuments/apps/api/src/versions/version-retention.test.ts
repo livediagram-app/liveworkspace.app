@@ -129,9 +129,12 @@ describe('the retention row', () => {
     // The room as it stood before step 24: no row, and the trigger with its numbers written in.
     db.sql.exec('DROP TABLE version_retention');
     db.sql.exec('UPDATE _document_schema SET version = 23');
+    // A read answers its own rows (the version, a later step's PRAGMA); anything else runs.
     migrateDocumentSchema((query) => {
+      if (query.startsWith('SELECT') || query.startsWith('PRAGMA'))
+        return { toArray: () => db.sql.prepare(query).all() };
       db.sql.exec(query);
-      return { toArray: () => db.sql.prepare('SELECT version FROM _document_schema').all() };
+      return { toArray: () => [] };
     });
     expect(db.sql.prepare('SELECT version FROM _document_schema').get()).toEqual({
       version: DOCUMENT_SCHEMA_VERSION,

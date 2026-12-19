@@ -685,7 +685,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Reader Insights',
     summary:
-      "Whether this caller's views of the document are being recorded now: a reader below Editor, the document's Reader Insights on and in its owner's tier. Anyone who can open the document may ask.",
+      "Whether this caller's views of the document are being recorded now: a reader below Editor and the document's Reader Insights on, on every plan. Anyone who can open the document may ask.",
     auth: 'guest-or-clerk',
     tokenUsable: false,
     responseSchema: 'ReaderViewStatus',
@@ -709,7 +709,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Reader Insights',
     summary:
-      'Who opened the document and how far they read, over `range` (7d, 30d or all, the last 180 days), with the pages of `tab`. The owner and Editors only.',
+      "Who opened the document and how far they read, over `range` (7d, 30d or all, the last 180 days), with the pages of `tab`. The owner and Editors only. Every plan reads 7d; 30d and all need the owner's plan to have the longer history (`longer`), else 403 range_needs_pro. Without `range`, 30d with it and 7d without, answered in `range`.",
     auth: 'guest-or-clerk',
     tokenUsable: false,
     responseSchema: 'ReaderInsightsResponse',

@@ -13,12 +13,13 @@ export type ReaderInsightsLoad =
 export function useReaderInsights(
   who: ReaderWho,
   documentId: string,
-  range: ReaderRange,
+  /** Null: the plan's first range, which the answer names. */
+  range: ReaderRange | null,
   tabId: string | null,
 ) {
   const toast = useToast();
   const [attempt, setAttempt] = useState(0);
-  const key = `${documentId}\u0000${range}\u0000${tabId ?? ''}\u0000${attempt}`;
+  const key = `${documentId}\u0000${range ?? ''}\u0000${tabId ?? ''}\u0000${attempt}`;
   // The last answer and the read it answered. A new range or tab keeps the last numbers up while it reads; a retry
   // after a failure shows the skeleton.
   const [result, setResult] = useState<{ key: string; load: ReaderInsightsLoad } | null>(null);

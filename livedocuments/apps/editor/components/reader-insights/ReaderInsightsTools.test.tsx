@@ -55,11 +55,7 @@ vi.mock('@/hooks/canvas/useCurrentPageFollow', () => ({
 }));
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
-import {
-  insightsIncludedIn,
-  ReaderInsightsTools,
-  readerInsightsOffered,
-} from './ReaderInsightsTools';
+import { ReaderInsightsTools, readerInsightsOffered } from './ReaderInsightsTools';
 import { ReaderLine } from './ReaderLine';
 import { useReaderInsightsRecorder } from './useReaderInsightsRecorder';
 import { READER_PAGE_MIN_MS } from '@livedocuments/api-schema';
@@ -150,19 +146,6 @@ describe('the Reader Insights tool', () => {
         offline: false,
       }),
     ).toBe(false);
-  });
-
-  it('reads the owner’s tier from the person’s own subscription summary', () => {
-    const me = {
-      personal: { owner: 'p:u1', limits: { readerInsights: false } },
-      teams: [{ owner: 't:team1', limits: { readerInsights: true } }],
-    };
-    const load = { status: 'ready', me } as unknown as Parameters<typeof insightsIncludedIn>[0];
-    expect(insightsIncludedIn(load, 'p:u1')).toBe(false);
-    expect(insightsIncludedIn(load, 't:team1')).toBe(true);
-    expect(insightsIncludedIn(load, 'p:other')).toBeNull();
-    expect(insightsIncludedIn(load, null)).toBeNull();
-    expect(insightsIncludedIn({ status: 'off' }, 'p:u1')).toBeNull();
   });
 });
 
