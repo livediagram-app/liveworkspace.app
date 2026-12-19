@@ -92,6 +92,8 @@ describe('the comparison', () => {
     expect(cell('teamDriveSync', 'free')).toBe('Not included');
     expect(cell('teamDriveSync', 'pro')).toBe('Not included');
     expect(cell('teamDriveSync', 'team')).toBe('Included');
+    expect(cell('readerInsights', 'free')).toBe('Not included');
+    expect(cell('readerInsights', 'pro')).toBe('Included');
   });
 
   it('words a limit a tier does not include, should one come back', () => {

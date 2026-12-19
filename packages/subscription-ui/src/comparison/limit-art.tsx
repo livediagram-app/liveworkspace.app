@@ -8,6 +8,7 @@ import type { LimitKey } from '@liveworkspace/subscription';
 import {
   calendarFeedArt,
   emailToBoardArt,
+  readerInsightsArt,
   walkthroughsArt,
 } from '@liveworkspace/ui/tool-explainer-art';
 import type { ReactNode } from 'react';
@@ -585,6 +586,7 @@ const LIMIT_ART: Record<LimitKey, ReactNode> = {
   publicKnowledgebases: publicKnowledgebasesArt,
   calendarFeeds: calendarFeedArt,
   teamDriveSync: teamDriveSyncArt,
+  readerInsights: readerInsightsArt,
   aiCreditsPerMonth: aiCreditsArt,
   ownAiKey: ownAiKeyArt,
   imageStorageBytes: imageStorageArt,

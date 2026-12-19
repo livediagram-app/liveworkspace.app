@@ -314,6 +314,7 @@ export * from './page-views';
 export * from './room-messages';
 export * from './changesets';
 export * from './versions';
+export * from './reader-insights';
 export * from './telemetry-schema';
 export * from '@liveworkspace/api-schema/timing-telemetry';
 export * from '@liveworkspace/api-schema/server-emitted-events';

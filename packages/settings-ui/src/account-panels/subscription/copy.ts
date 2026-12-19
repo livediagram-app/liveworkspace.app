@@ -198,5 +198,17 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
           },
         ]
       : []),
+    // Work Tracker 1933: shared documents record no readers until Pro is back. Left out where the tier still has it.
+    ...(summary.limits.readerInsights === false
+      ? [
+          {
+            key: 'reader-insights',
+            name: 'Reader Insights',
+            what: 'Shared documents record no readers until Pro is back. What was recorded is kept.',
+            state: 'Paused' as const,
+            waiting: false,
+          },
+        ]
+      : []),
   ];
 }

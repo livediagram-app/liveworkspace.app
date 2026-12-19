@@ -44,6 +44,9 @@ export type Limits = {
    *  for Teams only (Thomas, 2026-12-19, Work Tracker 1973): a person's Pro never reaches a team's work, and a person's
    *  own Cloud Sync is free on every tier. On Free a team can't connect, and a mirror made before pauses. */
   teamDriveSync: boolean;
+  /** Whether livedocuments records who opened the owner's shared documents and how far they read (Reader Insights).
+   *  Pro only (Thomas, 2026-12-18, Work Tracker 1933): on Free nothing is recorded, and what was is kept. */
+  readerInsights: boolean;
   /** One credit is one AI operation, per owner, per month. */
   aiCreditsPerMonth: number;
   imageStorageBytes: number;
@@ -79,6 +82,7 @@ const FREE: Limits = {
   publicKnowledgebases: 0,
   calendarFeeds: false,
   teamDriveSync: false,
+  readerInsights: false,
   aiCreditsPerMonth: 50,
   imageStorageBytes: 500 * MB,
   imageMaxBytes: IMAGE_MAX_BYTES,
@@ -101,6 +105,7 @@ const PRO: Limits = {
   calendarFeeds: true,
   // A person's Pro is for their own library: a team's mirror needs the team on Pro for Teams.
   teamDriveSync: false,
+  readerInsights: true,
   aiCreditsPerMonth: 500,
   imageStorageBytes: 25 * GB,
   imageMaxBytes: IMAGE_MAX_BYTES,

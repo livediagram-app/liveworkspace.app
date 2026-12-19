@@ -14,7 +14,11 @@ import { MAX_TAB_HOLDERS } from '@liveworkspace/index-app';
 import { nodeItemSql, nodeTransaction } from '@liveworkspace/index-app/testing';
 import type { Env } from '../types';
 import { DRAIN_TABS } from './document-outbox';
-import { VERSION_AUTO_MAX_AGE_MS, VERSION_IDLE_MS } from '@livedocuments/api-schema';
+import {
+  READER_VIEWS_KEEP_MS,
+  VERSION_AUTO_MAX_AGE_MS,
+  VERSION_IDLE_MS,
+} from '@livedocuments/api-schema';
 import { MAINTENANCE_EVERY_MS, DocumentRoom } from './document-room';
 
 // Each document's content in its own SQLite-backed Durable Object (docs/specs/015-api/api.md "Storage"), end to end:
@@ -580,6 +584,37 @@ describe("a document's content lives in its own Durable Object", () => {
     await document.room.alarm();
     expect(count(document.db, 'agent_changesets')).toBe(0);
   });
+
+  // Reader Insights (docs/specs/012-collaboration/reader-insights.md "Keeping"; blueprint RI4): an open past its 180
+  // days goes with its pages at the daily upkeep; one inside them stays.
+  it('lets Reader Insights opens past 180 days go at its daily upkeep, with their pages', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const w = world();
+    await createDocument(w, 'A');
+    const document = w.documents.get('A')!;
+    const open = (id: string, openedAt: number) => {
+      document.db
+        .prepare(
+          `INSERT INTO reader_views (id, kind, opened_at, seen_at, ended) VALUES (?, 'anonymous', ?, ?, 0)`,
+        )
+        .run(id, openedAt, openedAt);
+      document.db
+        .prepare(
+          `INSERT INTO reader_view_pages (view_id, tab_id, page_id, ms) VALUES (?, 't1', 'p1', 5000)`,
+        )
+        .run(id);
+    };
+    const upkeepAt = Date.now() + MAINTENANCE_EVERY_MS + 1;
+    open('rv_old', upkeepAt - READER_VIEWS_KEEP_MS - 1);
+    open('rv_new', upkeepAt - READER_VIEWS_KEEP_MS + 60_000);
+    vi.setSystemTime(upkeepAt);
+    await document.room.alarm();
+    expect(document.db.prepare('SELECT id FROM reader_views').all()).toEqual([{ id: 'rv_new' }]);
+    expect(document.db.prepare('SELECT view_id FROM reader_view_pages').all()).toEqual([
+      { view_id: 'rv_new' },
+    ]);
+  });
 });
 
 describe("the document's owner and team, from the index's grant", () => {
@@ -752,6 +787,12 @@ describe('/api/internal/items (docs/specs/015-api/api.md "Internal")', () => {
     const w = world({ INDEX_KEY: 'index-key' });
     await createDocument(w, 'A');
     const document = w.documents.get('A')!;
+    // Its Reader Insights opens among them (reader-insights.md "Keeping": they go with the document).
+    document.db
+      .prepare(
+        "INSERT INTO reader_views (id, kind, person, opened_at, seen_at, ended) VALUES ('rv_a', 'named', 'user_r', 1, 1, 1)",
+      )
+      .run();
     const res = await w.send('DELETE', '/api/internal/items/A', undefined, auth);
     expect(res.status).toBe(200);
     expect(

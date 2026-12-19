@@ -123,28 +123,27 @@ keeps its id in every group it shows in, so a layout, Popular or a preset that n
 Thomas (2026-12-18, Work Tracker 1965): "Make sure that we have categories in shapes for all the common diagramming
 styles like BPMN, Flowcharts, UML etc and others you see are valuable, you can duplicate shapes across these
 categories if they are used by them also". So each group is a notation, and a shape a notation uses shows in its group
-even when another group already has it: a cylinder is the Flowchart's database and Network's database, a cloud is
-Network's and Architecture's as well as Other's. A shape in several groups is **one tile**, the same definition and
+even when another group already has it: a square and a diamond are Basic's and the Flowchart's process and decision, a
+cloud is Architecture's as well as Other's. A shape in several groups is **one tile**, the same definition and
 id in each (`SHAPES_SIDE_DEFS` lists it by id), so it places, drags, tints and searches the same wherever it is
 picked. A search lists each shape once, under the first group in the rail that holds it.
 
 In the rail's order (Diagram mode; the counts are Diagram's):
 
-| Group                   | What it holds                                                                                                                                                                                                                | Count |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **Basic**               | Square, Circle, Diamond, Triangle, Hexagon                                                                                                                                                                                   | 5     |
-| **Flowchart**           | Stadium (start and end), Square (process), Diamond (decision), Parallelogram (input and output), Document, Cylinder (database), Trapezoid (manual step), Hexagon (preparation), Circle (connector)                           | 9     |
-| **BPMN**                | Every BPMN tile: the three events, Task, User Task, Sub-Process, the three gateways, Data Object, Data Store, Pool, Message Flow, Association ([BPMN](../009-elements/bpmn.md))                                              | 14    |
-| **UML**                 | Class, Actor, Use Case, System (the Boundary), State, Initial, Final, Decision, Fork / Join, Sequence (the Sequence diagram), and the connectors Association, Inheritance, Realization, Dependency, Aggregation, Composition | 16    |
-| **Entity Relationship** | Entity, Attribute, Relationship, and the connectors One to One, One to Many, Many to Many, Zero or Many                                                                                                                      | 7     |
-| **Network**             | Router, Switch, Firewall, Server, Desktop, Laptop, Phone, Wireless, Internet, Cloud, Cylinder (database), Storage                                                                                                            | 12    |
-| **Architecture**        | The C4 Person, Software System, Container, Component, External System and Database, then Server, Load Balancer, Queue, Web App, Phone, Internet, Cloud and the Boundary                                                      | 14    |
-| **Wireframe**           | The device frames: Browser, Monitor, Laptop, Phone, Tablet, Foldable, Smartwatch                                                                                                                                             | 7     |
-| **Other**               | Star, Cloud, Speech Bubble, and any Shapes tile no group claims                                                                                                                                                              | 3     |
+| Group            | What it holds                                                                                                                                                                                                                | Count |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **Basic**        | Square, Circle, Diamond, Triangle, Hexagon                                                                                                                                                                                   | 5     |
+| **Flowchart**    | Stadium (start and end), Square (process), Diamond (decision), Parallelogram (input and output), Document, Cylinder (database), Trapezoid (manual step), Hexagon (preparation), Circle (connector)                           | 9     |
+| **BPMN**         | Every BPMN tile: the three events, Task, User Task, Sub-Process, the three gateways, Data Object, Data Store, Pool, Message Flow, Association ([BPMN](../009-elements/bpmn.md))                                              | 14    |
+| **UML**          | Class, Actor, Use Case, System (the Boundary), State, Initial, Final, Decision, Fork / Join, Sequence (the Sequence diagram), and the connectors Association, Inheritance, Realization, Dependency, Aggregation, Composition | 16    |
+| **Entities**     | Entity, Attribute, Relationship, and the connectors One to One, One to Many, Many to Many, Zero or Many                                                                                                                      | 7     |
+| **Architecture** | The C4 Person, Software System, Container, Component, External System and Database, then Server, Load Balancer, Queue, Web App, Phone, Internet, Cloud and the Boundary                                                      | 14    |
+| **Wireframe**    | The device frames: Browser, Monitor, Laptop, Phone, Tablet, Foldable, Smartwatch                                                                                                                                             | 7     |
+| **Other**        | Star, Cloud, Speech Bubble, and any Shapes tile no group claims                                                                                                                                                              | 3     |
 
-- **Notation groups need their own shapes.** UML, Entity Relationship, Network, Architecture, BPMN and Wireframe are
+- **Notation groups need their own shapes.** UML, Entities, Architecture, BPMN and Wireframe are
   offered only on a palette whose Shapes holds at least one of their own tiles (by id prefix: `uml:`, `erd:`,
-  `network:`, `arch:`, `bpmn:`, `devices:`), so a palette that borrows only their shared shapes (livedocuments,
+  `arch:`, `bpmn:`, `devices:`), so a palette that borrows only their shared shapes (livedocuments,
   liveknowledge, livedesign, Workshop) never shows a group of borrowed basics. Basic, Flowchart and Other show
   wherever they hold a shape. livehuddle has no Shapes gallery and is left out.
 - **New shapes are variants or icons, not new kinds.** Every new tile places an element kind the canvas, the export,
@@ -158,10 +157,11 @@ In the rail's order (Diagram mode; the counts are Diagram's):
     Decision: a 48px Diamond with no words. Fork / Join: a solid 120 by 8 bar. The sizes and the solid look are the
     ones Mermaid and PlantUML imports draw (graph authoring's `DOT_SIZE`, `FINAL_STATE_SIZE`, `BAR_THICKNESS`).
   - Relationship: a Diamond 140 by 80, its aspect unlocked.
-  - Network and Architecture nodes: line-art icons from the one icon catalogue, placed as icon elements (glyph above
-    an optional caption, 16 anchors like any box), drawn in its 24-unit house style. Laptop, Switch, Firewall, Load
-    Balancer and Queue are new catalogue icons (`laptop`, `network-switch`, `firewall`, `load-balancer`,
-    `message-queue`), so the Icons gallery's Computing group gains them too.
+  - Architecture's nodes (Server, Load Balancer, Queue, Web App, Phone, Internet): line-art icons from the one icon
+    catalogue, placed as icon elements (glyph above an optional caption, 16 anchors like any box), drawn in its
+    24-unit house style. Laptop, Switch, Firewall, Load Balancer and Queue are catalogue icons added for Work Tracker
+    1965 (`laptop`, `network-switch`, `firewall`, `load-balancer`, `message-queue`), in the Icons gallery's Computing
+    group.
   - Connectors: arrow tiles that arm the arrow in a notation's look (`CONNECTOR_LOOKS`), as BPMN's Message Flow
     does: Association a plain line; Inheritance a hollow triangle; Realization the same, dashed; Dependency dashed
     with an open head; Aggregation and Composition a hollow or filled diamond at the start (draw from the whole to the
@@ -169,8 +169,19 @@ In the rail's order (Diagram mode; the counts are Diagram's):
     `one`/`many`, Many to Many `many`/`many`, Zero or Many `one`/`zero-or-many`). The heads are the canvas's own
     (`ArrowheadShape`), so nothing new is drawn.
 - **Glyphs.** Each group's rail glyph is one of its tiles: Basic's Square, Flowchart's Document, BPMN's Exclusive
-  Gateway, UML's Class, Entity Relationship's Entity, Network's Router, Architecture's Server, Wireframe's Browser,
+  Gateway, UML's Class, Entities' Entity, Architecture's Server, Wireframe's Browser,
   Other's Star.
+- **Network devices are the Icons gallery's**, not a Shapes group (Thomas, 2026-12-19, Work Tracker 1970: "Remove
+  Network category from shapes, its covered by icons"). Router, Switch, Firewall, Server, Desktop, Laptop, Phone,
+  Wireless, Internet and Storage are icons in the Icons gallery's Computing group, found there by the same words. A
+  diagram that already holds one placed from the old Network group keeps it: those tiles placed ordinary icon
+  elements (`iconId` `router`, `network-switch`, `firewall`, `server`, `monitor`, `laptop`, `smartphone`, `wifi`,
+  `globe`, `hard-drive`), whose icons stay in the catalogue, so they draw, edit and export as before. A remembered
+  Shapes group of `network` names no group now, so Shapes opens on Basic. Architecture keeps its Server, Phone and
+  Internet as its own tiles (`arch:server`, `arch:phone`, `arch:internet`).
+- **Entities** is the Entity Relationship group's name (Thomas, 2026-12-19, Work Tracker 1970: "Entity Relationships
+  -> Entities"), in the rail, a search's groups and help. Its side is still `erd`, so a remembered Entity
+  Relationship group opens Entities.
 - **Notations left out**, judged against this list: **Org Chart** and **Mind Map** are grown, not assembled from
   shapes: their builders are the Diagrams gallery's Structures, and a Shapes group would hold one tile. **Venn** is a
   picture of overlap, not a vocabulary of shapes: a Concept graphic in the Diagrams gallery is its home. **Electrical**

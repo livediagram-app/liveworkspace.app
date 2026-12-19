@@ -16,6 +16,7 @@ import {
 } from '@livedocuments/document';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import { useCurrentPageFollow } from '@/hooks/canvas/useCurrentPageFollow';
+import { ReaderInsightsRecorder } from '@/components/reader-insights/ReaderInsightsRecorder';
 import { usePageImageSources } from './page-image-access';
 import { PagePanel, type PagePanelTab } from './PagePanel';
 import { articleTitlesOf, shownPageName } from '@/lib/article-page-name';
@@ -185,6 +186,8 @@ export function CanvasPages({
   const row = view.rowPages ?? pages;
   return (
     <>
+      {/* A reader's pages for Reader Insights (docs/specs/012-collaboration/reader-insights.md "What is recorded"). */}
+      <ReaderInsightsRecorder pages={view.rowPages ?? pages} />
       {stack && pages[0] ? (
         <FlashcardStackSheets
           card={pages[0]}

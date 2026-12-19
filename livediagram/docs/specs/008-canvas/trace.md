@@ -137,6 +137,8 @@ Tools is a drawer over the canvas, so the canvas's fade would sit behind it. Pre
 under the summary, steps Tools aside (footer-tools-menu.md "Stepping aside") to a **peek**: a bar at the foot with the
 summary line and **Show List**, the canvas whole above it. Tapping another box while peeking traces it, the bar's line
 following. Show List (or Escape) brings the view back. Routes are picked with **Route to**, as a phone has no Shift.
+With nothing traced, the line under Pick a box to trace says so, since the drawer covers the canvas: "Choose a box
+below. Route to then picks a second, for the routes between them."
 
 ## Share roles
 

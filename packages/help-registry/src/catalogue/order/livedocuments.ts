@@ -168,6 +168,7 @@ export const ORDER: readonly string[] = [
   'collaboration/sharing',
   'collaboration/snapshots',
   'collaboration/walkthroughs',
+  'collaboration/reader-insights',
   'tools/zen-mode',
   'tools/dark-mode',
   'tools/find-and-replace',

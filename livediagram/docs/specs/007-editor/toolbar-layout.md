@@ -171,7 +171,7 @@ scrolling when long:
   `Mobile`; `Pictures`, `Embeds`, `People`; ...). A category shows its groups only when every one is named, else one
   block, so a layout whose dividers fall elsewhere never shows half its groups headed and half bare.
 - **Shapes is a gallery** (Work Trackers 1918, 1956): its flyout is the Shapes category's own browse at the Icons
-  gallery's width (37.5rem), its sides (Basic, Flowchart, BPMN, UML, Entity Relationship, Network, Architecture, Wireframe, Other) down a left rail with glyph, name and count, the
+  gallery's width (37.5rem), its sides (Basic, Flowchart, BPMN, UML, Entities, Architecture, Wireframe, Other) down a left rail with glyph, name and count, the
   open side's shapes beside it, its search above and a footer naming the pointed-at shape
   ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category"). It replaced the optional groups the
   flyout once had (Shapes' Flowchart and More Shapes, and Diagram's BPMN, each a header row closed until opened, from

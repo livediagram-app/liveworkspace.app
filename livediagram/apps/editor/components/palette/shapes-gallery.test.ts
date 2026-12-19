@@ -37,7 +37,6 @@ describe('the Shapes gallery’s sides', () => {
       'bpmn',
       'uml',
       'erd',
-      'network',
       'architecture',
       'wireframe',
       'other',
@@ -56,17 +55,26 @@ describe('the Shapes gallery’s sides', () => {
       bpmn: 14,
       uml: 16,
       erd: 7,
-      network: 12,
       architecture: 14,
       wireframe: 7,
       other: 3,
     });
     // A shape a notation uses is in its group too, from the one tile.
     expect(groups.flowchart).toEqual(expect.arrayContaining(['shapes:square', 'shapes:diamond']));
-    expect(groups.network).toEqual(expect.arrayContaining(['shapes:cylinder', 'shapes:cloud']));
     expect(groups.architecture).toEqual(
-      expect.arrayContaining(['diagrams:c4-person', 'network:server', 'tools:boundary']),
+      expect.arrayContaining([
+        'diagrams:c4-person',
+        'arch:server',
+        'shapes:cloud',
+        'tools:boundary',
+      ]),
     );
+    // No Network group (Work Tracker 1970): network devices are the Icons gallery's, so no Shapes tile places one.
+    expect(groups.network).toBeUndefined();
+    const all = Object.values(groups).flat();
+    expect(all.some((id) => id.startsWith('network:'))).toBe(false);
+    for (const caption of ['Router', 'Switch', 'Firewall', 'Wireless', 'Storage', 'Desktop'])
+      expect(all.map((id) => tileDisplayName(tileById(id)!))).not.toContain(caption);
     expect(groups.uml).toEqual(expect.arrayContaining(['tools:sequence', 'tools:boundary']));
     expect(groups.erd![0]).toBe('tools:entity');
     // Every tile in a group is a real catalogue tile, its glyph and name set.

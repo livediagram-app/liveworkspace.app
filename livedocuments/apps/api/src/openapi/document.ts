@@ -182,6 +182,11 @@ const TAGS = [
     description:
       "A tab's earlier versions: list and open them, name one, restore one as a changeset, or copy one to a new tab.",
   },
+  {
+    name: 'Reader Insights',
+    description:
+      'Who opened a shared document and how far they read: what a reader records of an open, and what the owner and Editors read back.',
+  },
   { name: 'Sharing', description: 'Share links, passwords, and the documents shared with you.' },
   {
     name: 'Automations',

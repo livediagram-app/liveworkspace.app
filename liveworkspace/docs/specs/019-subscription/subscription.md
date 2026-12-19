@@ -6,8 +6,8 @@ Status: being built, local only (owner's direction, 2026-11-20). Billing is the 
 
 liveworkspace's hosted service has three tiers: **Free**, **Pro** (one person) and **Pro for Teams** (one team). A
 tier sets limits on a handful of features across the apps. Almost everything works on Free, with smaller limits; a few
-features are Pro's alone (Publish to the Web, Public Roadmaps and Subscribe to Calendar: "Pro's features" below), and
-one is Pro for Teams' alone (Team Google Drive Sync).
+features are Pro's alone (Publish to the Web, Public Roadmaps, Subscribe to Calendar and Reader Insights: "Pro's
+features" below), and one is Pro for Teams' alone (Team Google Drive Sync).
 Every limit is the account's (a person's or a team's), over everything it owns in every app: none is per item
 (owner, 2026-11-22).
 
@@ -117,6 +117,7 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
 | Public Roadmaps                    | not counted        | not included | none         | none                   |
 | Public Knowledgebases              | not counted        | not included | none         | none                   |
 | Subscribe to Calendar              | included           | not included | included     | included               |
+| Reader Insights                    | included           | not included | included     | included               |
 | Team Google Drive Sync             | included           | not included | not included | included               |
 | AI Credits, a month                | not counted        | 50           | 500          | 500 a member, pooled   |
 | Image Storage                      | 1 GiB              | 500 MB       | 25 GB        | 25 GB a member, pooled |
@@ -168,6 +169,13 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   feed, its link and its options are kept, and it answers in full again as soon as the owner has Pro. A guest's plan
   has Free's none. The comparison reads "Not included" for Free and "Included" for Pro
   ([calendar-feed.md](../../../../liveplanner/docs/specs/026-plan/calendar-feed.md) "Tiers").
+- **Reader Insights is Pro's** (Thomas, 2026-12-18, Work Tracker 1933): livedocuments' Reader Insights, who opened a
+  shared document and how far they read, is `readerInsights` in the limits, a yes or no as `calendarFeeds` is: Free
+  has none, Pro and Pro for Teams have it. It follows the document's owner (the team's tier for a team's document),
+  decided on the server from the entitlement. While the owner's tier lacks it nothing is recorded and the tool offers
+  the upgrade; what was recorded before is kept and shows again with Pro. The comparison reads "Not included" for
+  Free and "Included" for Pro ([reader-insights.md](../../../../livedocuments/docs/specs/012-collaboration/reader-insights.md)
+  "Tiers").
 - **Team Google Drive Sync is Pro for Teams'** (Thomas, 2026-12-19, Work Tracker 1973: "Team Google sync. Should be
   a pro for teams feature"): a team's one Google Drive mirror ([drive.md](../005-drive/drive.md#pro-for-teams)) is
   `teamDriveSync` in the limits, a yes or no as Subscribe to Calendar is: only Pro for Teams has it (a team its
@@ -177,8 +185,8 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   is written to Drive, nothing in the folder is deleted or binned, the connection and folder are kept, and it catches
   up as soon as the team has Pro for Teams again. A person's own Cloud Sync is free on every tier and never gated.
 - **Pro's features**, the ones Free has none of: Public Roadmaps, Public Knowledgebases (Publish to the Web),
-  Subscribe to Calendar and, for a team, Team Google Drive Sync. Everything else works on every tier, with the limits
-  above.
+  Subscribe to Calendar, Reader Insights and, for a team, Team Google Drive Sync. Everything else works on every tier,
+  with the limits above.
 - **With Pro on, AI credits are the limit people meet** (Work Tracker 1588): a built-in AI operation that spends
   credits meets its month's credits first, never a fixed daily cap. Its daily caps become abuse ceilings, set so a
   Pro month of credits can be spent ("Credits first, ceilings behind" below). The hourly caps, and the caps that
@@ -640,7 +648,7 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   card each, with its own drawing, for working together live (cursors, comments, share roles), every template, import
   and export, Offline, Google Drive (a person's own Cloud Sync and Open with), and AI assistants and scripts (the MCP
   server and CLI). Examples, never the whole list, and never a Pro-only feature: Publish to the Web, Subscribe to
-  Calendar and Team Google Drive Sync are Pro's, so they are not among them.
+  Calendar, Reader Insights and Team Google Drive Sync are Pro's, so they are not among them.
   Its cards name the paid tiers Pro (for Individuals) and Pro (for Teams), so the difference reads in the heading;
   everywhere else they are Pro and Pro for Teams. The page sells limits, not webhooks: an app's own webhooks are
   retired in favour of automations, whose Send to Webhook, Slack and Teams steps spend Automation Runs.
@@ -666,7 +674,8 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   their tier says Pro has ended and nothing was deleted, and lists what works differently now with where each
   stands: Automation Runs (Lower Limit), Automation Rules (Lower Limit, down from unlimited), Image Storage (Uploads Paused when over Free's storage,
   otherwise Lower Limit), Version History and Snapshots (Lower Limit) and Subscribe to Calendar (Paused: calendar
-  links show no cards until Pro is back, nothing deleted; Work Tracker 1666) and, for a team, Team Google Drive Sync
+  links show no cards until Pro is back, nothing deleted; Work Tracker 1666), Reader Insights (Paused: nothing is
+  recorded until Pro is back, what was recorded is kept; Work Tracker 1933) and, for a team, Team Google Drive Sync
   (Paused: nothing more is copied to the team's Drive folder until Pro for Teams is back, nothing in it deleted; Work
   Tracker 1973). Go Pro Again opens the upgrade dialog;
   Dismiss ends it for good. The service says it: the summary of an owner whose paid tier ended in the last 30 days

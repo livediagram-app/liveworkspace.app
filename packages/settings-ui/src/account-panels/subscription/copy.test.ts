@@ -62,4 +62,12 @@ describe('lapsedChanges', () => {
     expect(what(lapsedChanges(summary(ME, 'free'), 'pro'), 'drive')).toBeUndefined();
     expect(what(lapsedChanges(summary(GARDEN, 'team'), 'team'), 'drive')).toBeUndefined();
   });
+
+  // Work Tracker 1933.
+  it('says Reader Insights is paused, what was recorded kept, while the tier has none', () => {
+    expect(what(lapsedChanges(summary(ME, 'free'), 'pro'), 'reader-insights')).toBe(
+      'Shared documents record no readers until Pro is back. What was recorded is kept.',
+    );
+    expect(what(lapsedChanges(summary(ME, 'pro'), 'pro'), 'reader-insights')).toBeUndefined();
+  });
 });

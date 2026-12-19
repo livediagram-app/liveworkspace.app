@@ -190,7 +190,7 @@ Vote's dots), `active?` (its own panel open: pressed in the bar) and `keepInZen?
   `rank: 1`, `keepOpen`, `pinnedByDefault` (it was the model tab's Ask AI button), published by `ModelAiToolsPublisher`
   on a model tab; its `view` is `ModelAiToolView`.
 - livediagram's Find & Replace (Work Tracker 1930): `useFindReplaceTool.tsx`, id `find-replace`, `group: 'find'`,
-  `rank: -1`, `keepOpen`, published through the tools door for an Editor; livediagram's Search row takes `rank: -2`, so
+  `rank: -1`, `keepOpen`, published through the tools door for everyone in the app's chrome (find-only unless an Editor); livediagram's Search row takes `rank: -2`, so
   the Find category reads Search, Find & Replace, Ask AI (rank 0), Edit with AI (rank 1) whatever order the rows were
   published in.
 - Tests: `tool-pins.test.ts` (reading, order, defaults, modes, caps), `PinnedToolsStrip.test.tsx` (the chip and line,

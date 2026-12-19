@@ -148,6 +148,18 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     unit: 'included',
   },
   {
+    key: 'readerInsights',
+    label: 'Reader Insights',
+    group: 'Publishing',
+    apps: ['livedocuments'],
+    info: [
+      'Who opened a document you shared, and how far they read.',
+      'How many reached each slide or page, and the time spent on it.',
+      'Named only for people you shared it with by name.',
+    ],
+    unit: 'included',
+  },
+  {
     key: 'aiCreditsPerMonth',
     label: 'AI Credits',
     group: 'AI',

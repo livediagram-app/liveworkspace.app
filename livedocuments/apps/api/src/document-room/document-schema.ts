@@ -28,6 +28,7 @@ import {
 import { NAMED_STORE_STEP } from '@liveworkspace/snapshots/named-store-schema';
 import { VERSION_RETENTION_SCHEMA } from '../versions/version-retention-schema';
 import { VERSION_SCHEMA } from '../versions/version-schema';
+import { READER_INSIGHTS_SCHEMA } from '../reader-insights/reader-schema';
 import { versionImagesSchema } from '@liveworkspace/api-kit/version-image-refs';
 import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
 import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
@@ -380,6 +381,10 @@ const V26 =
     { table: 'document', key: 'id' },
   );
 
+// Step 27: Reader Insights' opens, their pages and the switch (docs/specs/012-collaboration/reader-insights.md;
+// reader-insights/reader-schema.ts). New tables only, starting empty. Its own step, appended.
+const V27 = READER_INSIGHTS_SCHEMA;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -399,6 +404,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V24,
   V25,
   V26,
+  V27,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

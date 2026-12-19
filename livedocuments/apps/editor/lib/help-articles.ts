@@ -108,6 +108,8 @@ export const HELP_ARTICLES = {
   guestIdentity: 'account-and-data/guest-identity',
   // The Version History panel's Help.
   versionHistory: 'tabs/version-history',
+  // Reader Insights' Help (docs/specs/012-collaboration/reader-insights.md).
+  readerInsights: 'collaboration/reader-insights',
   guestVsAccount: 'getting-started/guest-vs-account',
   // Load recovery (docs/specs/007-editor/load-recovery.md).
   documentNotLoading: 'troubleshooting/document-not-loading',
@@ -137,6 +139,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   versionHistory: {
     title: 'Learn about Version History',
     description: 'See earlier versions of a tab, compare them and restore one.',
+  },
+  readerInsights: {
+    title: 'Learn about Reader Insights',
+    description: 'See who opened a shared document and how far they read.',
   },
   pagesTour: {
     title: 'Learn about the Pages Tour',

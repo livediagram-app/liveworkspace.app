@@ -66,10 +66,19 @@ cutEnd }` with line breaks as spaces and cuts at a word within 8 characters of t
   identity) when nothing changed, and untouched tabs and elements keep their identity.
 - `components/find-replace/find-replace-words.ts`: `matchesSummary`, `replacedSummary`, `rowName`, `emptyLine`.
 - `components/find-replace/find-replace-shortcut.ts`: `isFindReplaceChord(e)`: `altKey && shiftKey && code === 'KeyF'`,
-  no Meta, no Ctrl, not AltGraph.
-- `components/find-replace/useFindReplaceTool.tsx`: `useFindReplaceTool({ offered, tabScoped })` publishes the row and
-  listens for the chord in the capture phase (so the canvas's own key handler, which skips a key already claimed,
-  never types the composed character into a selected label).
+  no Meta, no Ctrl, not AltGraph; `isFindKey(e, apple)` (Work Tracker 1969): no Alt, no Shift, Meta without Ctrl when
+  `apple`, Ctrl without Meta otherwise, and `key` is `f` or `F`, or `code === 'KeyF'` when `key` is no Latin letter.
+  `apple` is `isApplePlatform()` from `@liveworkspace/workbench/lib/key-label` (the one Mac test the key labels use).
+- `components/find-replace/useFindReplaceTool.tsx`: `useFindReplaceTool({ offered, canReplace, shortcuts, presenting })`
+  publishes the row (find-only when `canReplace` is false: the line "Find text on this tab or every tab.", the panel
+  given `findOnly`) and listens in the capture phase (so the canvas's own key handler, which skips a key already
+  claimed, never types the composed character into a selected label). Cmd/Ctrl+F: whenever `offered`, from any
+  target, always `preventDefault`; opens when not `presenting` and no modal is open. Alt+Shift+F: only
+  with `shortcuts` (Keyboard Shortcuts on) and not `presenting`, never from another text field, a menu or a dialog.
+  Opening sets `focusAsk + 1`, ends a peek, and calls `openToolFromTools('find-replace')`.
+- `FindReplacePanel({ sheet, findOnly })`: with `findOnly`, `replace` and `replaceAll` return at once (the guard
+  under the view), and `FindReplaceView` gets `findOnly`, which drops the Replace field, the Replace and Replace All
+  buttons and Alt+Enter, and cuts the line under a cut list to "Showing the first 300."
 - `components/find-replace/FindReplacePanel.tsx` (editor-bound) and `FindReplaceView.tsx` (props only, tested alone),
   `FindReplacePeekBar.tsx`.
 - Rejections: a query longer than `FIND_QUERY_MAX` is cut by the field's `maxLength`; an empty query yields no matches;
@@ -100,7 +109,7 @@ cutEnd }` with line breaks as spaces and cuts at a word within 8 characters of t
 
 ## Security and trust
 
-- Only an Editor sees the tool; the room and api already refuse an element write a session may not make, so the
+- Only an Editor can replace (find-only for the rest, and the panel refuses a replace without `canReplace`); the room and api already refuse an element write a session may not make, so the
   gate in the editor is a convenience and never the only guard.
 - The query never reaches a `RegExp` (CodeQL ReDoS): `findInText` is a plain scanner. Context snippets render as text,
   never HTML.
@@ -143,17 +152,17 @@ cutEnd }` with line breaks as spaces and cuts at a word within 8 characters of t
 
 ## Testing
 
-| Spec rule                                                          | Test                                                    |
-| ------------------------------------------------------------------ | ------------------------------------------------------- |
-| Each element kind's fields are found; never comments, alt, names   | `find-replace-targets.test.ts`                          |
-| Match case, Whole word, This tab / All tabs, cap, order            | `find-replace-search.test.ts`                           |
-| Replace keeps formatting, spans runs, held passed over, one result | `find-replace-apply.test.ts`, `replace-text.test.ts`    |
-| Summary and row words                                              | `find-replace-words.test.ts`                            |
-| The chord, never with Cmd/Ctrl/AltGraph                            | `find-replace-shortcut.test.ts`                         |
-| Editors only; Participant, Viewer, Community, embed see nothing    | `useFindReplaceTool.test.tsx`                           |
-| States, keyboard, list, Replace and Replace All, one commit        | `FindReplaceView.test.tsx`, `FindReplacePanel.test.tsx` |
-| 10 tabs of 1,000 elements                                          | `find-replace-performance.test.ts`                      |
-| Listed in Settings > Keyboard                                      | `shortcut-sections.test.ts`                             |
+| Spec rule                                                          | Test                                                      |
+| ------------------------------------------------------------------ | --------------------------------------------------------- |
+| Each element kind's fields are found; never comments, alt, names   | `find-replace-targets.test.ts`                            |
+| Match case, Whole word, This tab / All tabs, cap, order            | `find-replace-search.test.ts`                             |
+| Replace keeps formatting, spans runs, held passed over, one result | `find-replace-apply.test.ts`, `replace-text.test.ts`      |
+| Summary and row words                                              | `find-replace-words.test.ts`                              |
+| The chords: Alt+Shift+F, Cmd+F on a Mac, Ctrl+F elsewhere          | `find-replace-shortcut.test.ts`                           |
+| Cmd/Ctrl+F on the canvas, in a text field, per role; find-only     | `useFindReplaceTool.test.tsx`, `FindReplaceView.test.tsx` |
+| States, keyboard, list, Replace and Replace All, one commit        | `FindReplaceView.test.tsx`, `FindReplacePanel.test.tsx`   |
+| 10 tabs of 1,000 elements                                          | `find-replace-performance.test.ts`                        |
+| Listed in Settings > Keyboard                                      | `shortcut-sections.test.ts`                               |
 
 ## Constants and configuration
 

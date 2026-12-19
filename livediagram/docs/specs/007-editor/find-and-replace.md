@@ -17,32 +17,50 @@ which this is not (Thomas accepted the difference by logging the card).
   Tools, at Tools' width, with the Tools band (back, Help, close) over it, and is pinnable like every tool.
 - **It stays open beside the canvas** (`keepOpen`): pressing a match selects on the canvas behind it, so a press
   outside never closes it; its close button and Escape do.
-- **The keyboard shortcut is Alt+Shift+F** (⌥⇧F on a Mac). It opens Tools at Find & Replace with the Find field
-  focused and its text selected; pressed again while it is open, it focuses the Find field. It is listed in Settings >
-  Keyboard, in the Edit section. It is matched on the key's position (`KeyF`), so it is the same key on every layout.
-  - Why this key: Cmd/Ctrl+F is the browser's own find, which stays the browser's. Cmd/Ctrl+Shift+F toggles the
-    toolbar in a Mac browser's full screen; Cmd/Ctrl+Shift+H opens the home page in Chrome on a Mac and History in
-    Firefox; Cmd+Option+F jumps to the address bar in Chrome on a Mac; Ctrl+H is History; Alt+F opens the browser's
-    menu on Windows. Alt+Shift+F is bound by no browser and no OS, and it sits with the editor's own Alt chords (Align
-    and Distribute's ⌥A, ⌥⇧H, ...) without taking one of them. A plain letter (the editor's tool keys) would type into
-    a selected label instead.
-  - Like every editor shortcut it waits while a text field, a menu or a dialog has the keyboard, and it does nothing
-    for someone who is not offered the tool or has Keyboard Shortcuts off.
+- **Cmd+F on a Mac, Ctrl+F elsewhere, opens it** (Work Tracker 1969, Thomas 2026-12-19: "ctrl F on livediagram
+  should open the find replace tool", "not browser find"). It opens Tools at Find & Replace with the Find field
+  focused and its text selected; pressed again while it is open, it focuses the Find field. The browser's own find
+  cannot see text drawn on the canvas, so the key people know for finding is the editor's here: it is claimed
+  (`preventDefault`) and the browser's find never opens from it in the editor.
+  - It works **anywhere in the editor**, a text field included: while editing a label, in a comment, in the Find field
+    itself. No editor text field has a find of its own, so no field loses anything to it.
+  - It is matched on the letter the key types (`f`, either case), or on the key's place (`KeyF`) when the layout
+    types no Latin letter there (Cyrillic, Greek), the way a browser matches its own find. Never with Shift or Alt
+    (Cmd/Ctrl+Shift+F toggles a Mac browser's full-screen toolbar; Ctrl+Alt is AltGr).
+  - **On a Mac it is Cmd alone**: Ctrl+F there moves the caret one letter forward in a text field (the system's
+    Emacs keys), and stays so. Elsewhere it is Ctrl alone (the Windows key with F is the system's).
+  - While a dialog has the keyboard, or a deck presents (no footer, so no Tools), it is still claimed, so the
+    browser's find stays shut, but nothing opens: the dialog or the deck stays in front.
+  - It holds with Keyboard Shortcuts off too: it stands in for the browser's own find, which the switch would
+    otherwise hand back, and Thomas's answer is "always". Alt+Shift+F, an editor key, follows the switch.
+  - In an embed there is no footer and so no Tools: the key stays the host page's browser's.
+- **Alt+Shift+F** (⌥⇧F on a Mac) opens it too, the same way. It is matched on the key's position (`KeyF`), so it is
+  the same key on every layout. Unlike Cmd/Ctrl+F it waits while a text field (but Find & Replace's own), a menu or a
+  dialog has the keyboard, since a Mac's ⌥⇧F types a character, and it does nothing with Keyboard Shortcuts off or
+  while a deck presents.
+- Both are listed in Settings > Keyboard, in the Edit section, as one row: "⌘ F, Find & Replace (or ⌥⇧F)".
 
 ## Share roles
 
-| Who                                   | Sees it | May                                                                                |
-| ------------------------------------- | ------- | ---------------------------------------------------------------------------------- |
-| **Editor** of the whole diagram       | Yes     | Find on This tab or All tabs; Replace and Replace All                              |
-| **Editor** through a one-tab link     | Yes     | The same on the one tab it has; the This tab / All tabs choice is not shown        |
-| **Participant**                       | No      | Nothing (a Participant writes on elements one at a time, never across the diagram) |
-| **Viewer**                            | No      | Nothing                                                                            |
-| **Community** visitor (a listed post) | No      | Nothing                                                                            |
-| An **embed** (no footer, so no Tools) | No      | Nothing                                                                            |
+| Who                                   | Sees it        | May                                                                                                           |
+| ------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Editor** of the whole diagram       | Yes            | Find on This tab or All tabs; Replace and Replace All                                                         |
+| **Editor** through a one-tab link     | Yes            | The same on the one tab it has; the This tab / All tabs choice is not shown                                   |
+| **Participant**                       | Yes, find-only | Find and go to matches; no Replace (a Participant writes on elements one at a time, never across the diagram) |
+| **Viewer**                            | Yes, find-only | Find and go to matches; no Replace                                                                            |
+| **Community** visitor (a listed post) | Yes, find-only | Find and go to matches; no Replace                                                                            |
+| An **embed** (no footer, so no Tools) | No             | Nothing; Cmd/Ctrl+F stays the browser's                                                                       |
 
-The gate is the session's `can.level === 'edit'`, never `isReadOnly` alone ([Gate a feature by share
-role](../../instructions/gate-a-feature-by-share-role.md)). The shortcut follows the same gate. A Participant's Never
-list in [Share roles](../013-workspace/share-roles.md) names it.
+**Find-only** (Work Tracker 1969: "find-only for those who cannot edit") is the same tool, row and keys with the
+replacing taken out: no Replace field, no Replace or Replace All buttons, Alt+Enter does nothing, and the line under a
+cut list reads "Showing the first 300." Its Tools line reads "Find text on this tab or every tab." Held matches keep
+their lock and its word, which say the element is locked. Everything else (the options, the scope, the list, going to
+a match, the phone's peek) is as an Editor has it.
+
+The tool is offered wherever the app's chrome is (`appChrome`); Replace is the session's `can.level === 'edit'` and
+not read-only, never `isReadOnly` alone ([Gate a feature by share role](../../instructions/gate-a-feature-by-share-role.md)).
+The panel refuses a replace without it, whatever the view shows. A Participant's Never list in
+[Share roles](../013-workspace/share-roles.md) names replacing.
 
 ## What it searches
 

@@ -518,7 +518,7 @@ export const FIND_REPLACE_OPENED = chart(
   'UI',
   'Opened',
   'Find & Replace Opened',
-  'Find & Replace opened in Tools, or with Alt+Shift+F.',
+  'Find & Replace opened in Tools, or with Cmd/Ctrl+F or Alt+Shift+F.',
   { types: ['FindReplace'] },
 );
 

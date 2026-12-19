@@ -5,15 +5,16 @@ import { Glyph } from '@livediagram/ui';
 import { TILE_GLYPH_PX, type PaletteTileDef } from './types';
 
 // The Shapes gallery's notation tiles (docs/specs/010-palette/palette-top-level-categories.md "The Shapes gallery's
-// groups", Work Tracker 1965): UML, Entity Relationship, Network and Architecture's own shapes. Each places a kind the
+// groups", Work Trackers 1965 and 1970): UML, Entities and Architecture's own shapes. Each places a kind the
 // canvas already draws, exports and anchors: a shape variant (packages/document notation-variants.ts), an icon from
 // the one catalogue, or the arrow armed in a notation's look (connector-looks.ts). The shapes a notation shares with
 // another group (a cylinder, a cloud, the C4 tiles, the Entity) are those groups' own tiles, listed by id in
-// shapes-sides.ts, never copied here. Their descriptions carry what people search for them by.
+// shapes-sides.ts, never copied here. Their descriptions carry what people search for them by. Network devices are the
+// Icons gallery's (Work Tracker 1970): the Network group's tiles are gone, and the icons they placed stay in the
+// catalogue, so a diagram holding one still draws it.
 
 const UML = 'UML.';
 const ER = 'Entity relationship diagram, ERD, data model, crow’s foot.';
-const NETWORK = 'Network diagram, infrastructure.';
 const ARCHITECTURE = 'Software architecture, cloud, system design.';
 
 const glyph = (children: ReactNode) => (
@@ -265,68 +266,13 @@ export const NOTATION_TILES: PaletteTileDef[] = [
       <circle cx="13.5" cy="12" r="2" />
     </>,
   ),
-  // --- Network -----------------------------------------------------------------------------------------------------
+  // --- Architecture ------------------------------------------------------------------------------------------------
   icon(
-    'network:router',
-    'Router',
-    'router',
-    `Router. Joins networks and routes traffic between them. Gateway, modem. ${NETWORK}`,
-  ),
-  icon(
-    'network:switch',
-    'Switch',
-    'network-switch',
-    `Network switch. Connects the devices on one network. LAN, hub, ethernet. ${NETWORK}`,
-  ),
-  icon(
-    'network:firewall',
-    'Firewall',
-    'firewall',
-    `Firewall. Guards the edge of a network. Security, WAF. ${NETWORK}`,
-  ),
-  icon(
-    'network:server',
+    'arch:server',
     'Server',
     'server',
-    `Server. A host running services. Rack, machine, VM, backend. ${NETWORK} ${ARCHITECTURE}`,
+    `Server. A host running services. Rack, machine, VM, backend. ${ARCHITECTURE}`,
   ),
-  icon(
-    'network:desktop',
-    'Desktop',
-    'monitor',
-    `Desktop computer. A workstation on the network. PC, client, monitor. ${NETWORK}`,
-  ),
-  icon(
-    'network:laptop',
-    'Laptop',
-    'laptop',
-    `Laptop. A portable client on the network. Notebook, client. ${NETWORK}`,
-  ),
-  icon(
-    'network:phone',
-    'Phone',
-    'smartphone',
-    `Phone. A mobile device or app. Smartphone, mobile client. ${NETWORK} ${ARCHITECTURE}`,
-  ),
-  icon(
-    'network:wireless',
-    'Wireless',
-    'wifi',
-    `Wireless access point. Wi-Fi, WLAN, access point. ${NETWORK}`,
-  ),
-  icon(
-    'network:internet',
-    'Internet',
-    'globe',
-    `The internet. The public network beyond your own. Web, WAN, external. ${NETWORK} ${ARCHITECTURE}`,
-  ),
-  icon(
-    'network:storage',
-    'Storage',
-    'hard-drive',
-    `Storage. A disk, volume or NAS. Drive, SAN, backup. ${NETWORK}`,
-  ),
-  // --- Architecture ------------------------------------------------------------------------------------------------
   icon(
     'arch:load-balancer',
     'Load Balancer',
@@ -344,5 +290,17 @@ export const NOTATION_TILES: PaletteTileDef[] = [
     'Web App',
     'browser',
     `Web app. A site or single-page app in the browser. Frontend, client. ${ARCHITECTURE}`,
+  ),
+  icon(
+    'arch:phone',
+    'Phone',
+    'smartphone',
+    `Phone. A mobile device or app. Smartphone, mobile client. ${ARCHITECTURE}`,
+  ),
+  icon(
+    'arch:internet',
+    'Internet',
+    'globe',
+    `The internet. The public network beyond your own. Web, WAN, external. ${ARCHITECTURE}`,
   ),
 ];
