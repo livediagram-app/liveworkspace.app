@@ -94,6 +94,9 @@ export function useElementHelpers(opts: {
       style?: <E extends BoxedElement>(el: E) => E;
       // false: added without selecting it on the canvas (a chart that sits in a Sheet, selected there instead).
       select?: boolean;
+      // A structure's starter (lib/structure-starters): the whole map grown from the placed first node, which lands
+      // in its place in the same one change; null to land the element alone.
+      grow?: (el: BoxedElement) => Element[] | null;
     },
   ) => {
     placeBoxed(
@@ -104,6 +107,7 @@ export function useElementHelpers(opts: {
       opts?.insertion ?? null,
       opts?.style,
       opts?.select !== false,
+      opts?.grow,
     );
   };
 
@@ -115,6 +119,7 @@ export function useElementHelpers(opts: {
     insertion: InsertionSlot | null = null,
     style: <E extends BoxedElement>(el: E) => E = (el) => el,
     select = true,
+    grow?: (el: BoxedElement) => Element[] | null,
   ) => {
     if (editsBlocked) return;
     const base = make(0, 0);
@@ -156,7 +161,8 @@ export function useElementHelpers(opts: {
     // and immediately work with it matches every other editor; the
     // Layer accordion's "Send to back" covers the rarer reverse case.
     const before = activeTab.elements;
-    const after = insertion ? insertElementAt(before, insertion, el) : [...before, el];
+    const added = grow?.(el) ?? [el];
+    const after = insertion ? insertElementAt(before, insertion, el) : [...before, ...added];
     // Insert between (docs/specs/021-event-storming/event-storming.md): the ripple runs against whatever the tab
     // holds NOW, not the snapshot the drag started with, so a peer's mid-drag
     // move isn't reverted by the drop that follows it. One commitTabs = one

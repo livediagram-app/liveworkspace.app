@@ -171,6 +171,15 @@ describe('share roles in the editor: what a Participant changes (share-roles.md)
         expect(types).toContain('image');
       }
     });
+    // A whole starter (a mind map, an org chart, a flowchart: Work Tracker 1978) is an Editor's to drop; a
+    // Participant grows a map from a selected node instead.
+    it("a Participant's palette offers no structure starter", () => {
+      for (const mode of ['diagram', 'draw', 'workshop'] as const) {
+        const ids = participantTiles(mode, false).map((t) => t.id);
+        for (const id of ['tools:mind-node', 'tools:org-chart', 'tools:flowchart'])
+          expect(ids).not.toContain(id);
+      }
+    });
   });
 
   // Row 3: write on any element: its text, a table's cells; never a Behaviour's words.

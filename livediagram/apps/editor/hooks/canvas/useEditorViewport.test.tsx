@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createShape, type Element, type Tab } from '@livediagram/document';
 import { createSelectionStore } from '@liveworkspace/workbench/lib/selection-store';
 import { PHONE_TEMPLATE_MIN_ZOOM } from '@/lib/tab-opening-view';
+import { markStarterLanded, takeLandedStarter } from '@/lib/starter-landing';
 import { useEditorViewport } from './useEditorViewport';
 
 // On a phone, an element just added (and selected by the add) scrolls into view. The selection is read
@@ -63,6 +64,75 @@ describe('useEditorViewport scrolling a new element into view', () => {
       vi.advanceTimersByTime(800);
     });
     expect(view.result.current.viewport.get().offset).toEqual(before);
+  });
+});
+
+// A structure's starter (Work Tracker 1978): once it lands, the whole of it is brought into view, on any screen,
+// panning, and zooming out only when it cannot fit.
+describe('useEditorViewport bringing a landed starter into view', () => {
+  // Where a canvas box is on screen in the 400 x 800 test canvas, at the view's zoom and offset.
+  const onScreen = (
+    view: ReturnType<typeof setup>['view'],
+    b: { x: number; y: number; width: number; height: number },
+  ) => {
+    const { zoom: z, offset } = view.result.current.viewport.get();
+    const sx = (x: number) => z * (x + offset.x) + 200 * (1 - z);
+    const sy = (y: number) => z * (y + offset.y) + 400 * (1 - z);
+    return { left: sx(b.x), right: sx(b.x + b.width), top: sy(b.y), bottom: sy(b.y + b.height) };
+  };
+  const land = (
+    view: ReturnType<typeof setup>['view'],
+    selection: ReturnType<typeof setup>['selection'],
+    els: Element[],
+    kept: Element[],
+  ) => {
+    markStarterLanded(els);
+    act(() => {
+      selection.setSelectedId(els[0]!.id);
+      view.rerender({ tab: tabOf([...kept, ...els]) });
+    });
+    act(() => {
+      vi.advanceTimersByTime(800);
+    });
+  };
+
+  it('pans a phone so every node of a starter wider than the screen shows, zooming out to fit it', () => {
+    const { selection, near, view } = setup();
+    // An org chart's row of reports: 3 x 220 wide, wider than the 400px phone at any zoom near 1.
+    const root = { ...createShape('mind-node', 120, 100), width: 220, height: 64 };
+    const reports = [0, 1, 2].map((i) => ({
+      ...createShape('mind-node', -120 + i * 260, 260),
+      width: 220,
+      height: 64,
+    }));
+    land(view, selection, [root, ...reports], [near]);
+    for (const node of [root, ...reports]) {
+      const at = onScreen(view, node);
+      expect(at.left, node.id).toBeGreaterThanOrEqual(0);
+      expect(at.right, node.id).toBeLessThanOrEqual(400);
+      expect(at.top, node.id).toBeGreaterThanOrEqual(0);
+      expect(at.bottom, node.id).toBeLessThanOrEqual(800);
+    }
+  });
+
+  it('brings a starter into view on a wide screen too, where a lone new element is left alone', () => {
+    const { selection, near, view } = setup();
+    window.innerWidth = 1440;
+    const before = view.result.current.viewport.get().offset;
+    const root = createShape('mind-node', 100, 100);
+    const child = createShape('mind-node', 900, 100);
+    land(view, selection, [root, child], [near]);
+    expect(view.result.current.viewport.get().offset).not.toEqual(before);
+    expect(onScreen(view, child).right).toBeLessThanOrEqual(400);
+  });
+
+  it('reads the mark once, and only for the starter it names', () => {
+    markStarterLanded([{ id: 'root' }, { id: 'child' }]);
+    expect(takeLandedStarter('other')).toBeNull();
+    expect([...takeLandedStarter('root')!]).toEqual(['root', 'child']);
+    expect(takeLandedStarter('root')).toBeNull();
+    expect(markStarterLanded(null)).toBeNull();
+    expect(takeLandedStarter('root')).toBeNull();
   });
 });
 

@@ -149,6 +149,12 @@ Positions are rounded to whole pixels (memory: fit lands on whole pixels).
   if no exit's label equals `Yes` (trimmed, case-insensitive), else `'No'` if none equals `No`, else
   `undefined`.
 
+### The palette's starter
+
+The Flowchart tile drops `FLOWCHART_STARTER` (Start, Decision, Step 1 on Yes, Step 2 on No), grown by
+`growFlowchartStarter` with `planFlowchartStep` and the editor's dressing: see the mind node blueprint, "The palette's
+starter", which covers all three structures.
+
 ### Other changes
 
 - `retypeFlowchartStep(elements, stepId, type)`: the step with the type's kind and size, centred on

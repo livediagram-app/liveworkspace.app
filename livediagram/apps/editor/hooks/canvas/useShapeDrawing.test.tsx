@@ -210,3 +210,67 @@ describe('arming a draw over a press tool', () => {
     expect(setCanvasTool).not.toHaveBeenCalled();
   });
 });
+
+// docs/specs/010-palette/palette-top-level-categories.md "A structure drops what its card shows" (Work Tracker 1978):
+// a Mind Node, an Org Chart or a Flowchart lands as its whole starter in ONE commit (one undo step, one change to
+// everyone in the document), its first node selected and open for typing.
+describe('placing a structure', () => {
+  const place = (intent: Parameters<ReturnType<typeof useShapeDrawing>['commitDraw']>[0]) => {
+    const commit = vi.fn<Commit>();
+    const { result, rerender } = setup(commit);
+    act(() => result.current.drawing.commitDraw(intent, 500, 300, 500, 300));
+    rerender({ tool: 'select' });
+    expect(commit).toHaveBeenCalledTimes(1);
+    const existing = {
+      id: 'kept',
+      type: 'shape',
+      shape: 'square',
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 10,
+    } as const;
+    const [kept, ...added] = commit.mock.calls[0]![0]([existing]);
+    expect(kept).toBe(existing);
+    return { added, result };
+  };
+  const count = (els: { type: string }[], type: string) =>
+    els.filter((e) => e.type === type).length;
+
+  it.each([
+    ['a mind map', { type: 'shape', kind: 'mind-node' } as const, 'Main idea'],
+    [
+      'an org chart',
+      { type: 'shape', kind: 'mind-node', variant: 'org-chart' } as const,
+      'Manager',
+    ],
+  ])('lands %s: its root, nodes and links together', (_name, intent, rootLabel) => {
+    const { added, result } = place(intent);
+    const root = added[0]!;
+    expect(root).toMatchObject({ type: 'shape', shape: 'mind-node', label: rootLabel });
+    expect(count(added, 'shape')).toBeGreaterThanOrEqual(4);
+    expect(count(added, 'arrow')).toBe(count(added, 'shape') - 1);
+    expect(result.current.selectedId).toBe(root.id);
+    expect(result.current.editingId).toBe(root.id);
+    expect(result.current.drawing.pendingDraw).toBeNull();
+  });
+
+  it('lands a flowchart as Start, a decision and its two exits, Start selected and open', () => {
+    const { added, result } = place({ type: 'component', kind: 'flowchart' });
+    expect(added.filter((e) => e.type === 'shape').map((e) => e.label)).toEqual([
+      'Start',
+      'Decision',
+      'Step 1',
+      'Step 2',
+    ]);
+    expect(count(added, 'arrow')).toBe(3);
+    expect(result.current.selectedId).toBe(added[0]!.id);
+    expect(result.current.editingId).toBe(added[0]!.id);
+  });
+
+  it('still lands one element, not open, for a component that is no structure', () => {
+    const { added, result } = place({ type: 'component', kind: 'process' });
+    expect(added).toHaveLength(1);
+    expect(result.current.editingId).not.toBe(added[0]!.id);
+  });
+});

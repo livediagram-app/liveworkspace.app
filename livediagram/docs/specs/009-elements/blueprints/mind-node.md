@@ -339,6 +339,20 @@ nothing. Otherwise one commit, `[mind-outline] saved root=`,
 A drag of a mind node carries its whole subtree: the drag set is
 `withMindSubtrees(elements, containerContents(elements, ids))`. A resize touches one node.
 
+### The palette's starter (`@liveworkspace/element-model/structure-starter`, Work Tracker 1978)
+
+- `MIND_MAP_STARTER`, `ORG_CHART_STARTER` and `FLOWCHART_STARTER` hold each structure's words: the root's, then each
+  child's or step's (a flowchart step also its type and the step it follows, by index).
+- `growMindStarter(root, starter, growth, mint)` and `growFlowchartStarter(start, starter, growth, mint)` word the
+  placed first node, then grow each child or step from it with the product's own planner and dressing (`growth`),
+  against the starter's own elements only, so nothing already on the tab moves. `mint` names each new node and link:
+  fixed ids for a Diagrams card's picture, `crypto.randomUUID()` for a drop. The result is moved so its first node sits
+  where it was placed (connectors are pinned and follow), first node first.
+- The editor binds them in `apps/editor/lib/structure-starters.ts` (`structureStarter(source, placed, tab, mint)`, null
+  for a tile that is no structure). The card (`grownPreviewSample`), the tap or Enter (`useShapeDrawing.commitDraw`)
+  and the drag (`dropPaletteItem` → `addBoxedAt`'s `grow`) all call it, and each lands the result in ONE commit, the
+  first node selected and open for typing.
+
 ### Delete
 
 `deleteSelected` and `deleteMultiSelected` (`useElementSelectionActions`) widen the target set with

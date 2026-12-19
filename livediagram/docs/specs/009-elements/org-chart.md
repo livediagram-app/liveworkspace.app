@@ -33,8 +33,10 @@ missing the look.
 
 ## Placing one
 
-The palette's **Org Chart** tile (Build, after Mind Node) drops a person root in the Downward flow, "Ana Kim" / "Head
-of Engineering". Tab from it adds the first report.
+The palette's **Org Chart** tile (Build, after Mind Node) drops its starter: a person root in the Downward flow,
+"Manager" / "Role", over three reports ("Report 1" to "Report 3", each "Role"), the root selected with its name open
+([Palette categories](../010-palette/palette-top-level-categories.md) "A structure shows itself grown, and drops what
+its card shows"). Tab from any person adds a report, Enter a peer.
 
 ## Animation
 

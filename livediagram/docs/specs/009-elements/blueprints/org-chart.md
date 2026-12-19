@@ -32,7 +32,9 @@ Derived from [The org chart](../org-chart.md). Defaults in [DEFAULTS.md](DEFAULT
   Professional finish's bracket (one point on the parent's face, a shared trunk halfway to the nearest child) in every
   finish.
 - The `org-chart` variant: a mind node with `mindLook: 'person'`, `mindFlow: 'downward'`, 220 × 64, label "Ana Kim",
-  `pageSubtitle` "Head of Engineering", text left-aligned.
+  `pageSubtitle` "Head of Engineering", text left-aligned. The palette's tile words it with `ORG_CHART_STARTER`
+  (Manager / Role) and grows its three reports (Report 1 to Report 3, each Role): see the mind node blueprint, "The
+  palette's starter".
 
 ### Invariants
 

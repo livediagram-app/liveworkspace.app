@@ -45,6 +45,8 @@ import {
   shapeTelemetryToken,
 } from '@/lib/element-telemetry';
 import { makeCommitFreehand } from '@/hooks/canvas/commit-freehand';
+import { freshStarterIds, structureStarter } from '@/lib/structure-starters';
+import { markStarterLanded } from '@/lib/starter-landing';
 
 type ShapeDrawingDeps = {
   editsBlocked: boolean;
@@ -207,8 +209,13 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
       const placed = styleNewElement(
         buildDrawnComponent(intent.kind, startX, startY, endX, endY, getTheme(activeTab.theme)),
       );
-      commit((els) => [...els, placed]);
+      // A Flowchart lands as its starter (structure-starters): the chart its card shows, in one commit.
+      const starter = markStarterLanded(
+        structureStarter(intent, placed, activeTab, freshStarterIds),
+      );
+      commit((els) => [...els, ...(starter ?? [placed])]);
       setSelectedId(placed.id);
+      if (starter) openPlaced(placed.id);
       setPendingDraw(null);
       track('Element', 'Added', componentTelemetryType(intent.kind));
       return;
@@ -233,18 +240,19 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     // Frames don't need special-casing here: the canvas + exporters
     // route through `framesFirst`, which keeps every frame painted
     // behind its contents regardless of array position (docs/specs/008-canvas/canvas-and-palette.md).
-    commit((els) => [...els, sized]);
+    // A Mind Node or an Org Chart lands as its starter (structure-starters): the map its card shows, grown from this
+    // first node, in ONE commit (one undo step, one change to everyone in the document).
+    const starter = markStarterLanded(structureStarter(intent, sized, activeTab, freshStarterIds));
+    commit((els) => [...els, ...(starter ?? [sized])]);
     setSelectedId(sized.id);
     // A freshly added text box or sticky drops straight into typing mode
     // (matches the double-click-to-add-text path in useElementCreation):
     // either is only useful once you type into it, so save the user the
-    // extra click. Escape before anything is typed leaves the selection, as
+    // extra click. A starter's root opens too, its placeholder selected, so the first key names the map.
+    // Escape before anything is typed leaves the selection, as
     // after a palette drop (lib/placed-edit). Other element kinds stay
     // selected-but-not-editing so their format popover is the next interaction.
-    if (opensForTyping(intent)) {
-      setEditingId(sized.id);
-      markPlacedEdit(sized.id);
-    }
+    if (opensForTyping(intent) || starter) openPlaced(sized.id);
     setPendingDraw(null);
     const label =
       intent.type === 'shape'
@@ -285,6 +293,12 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     // placeholder's Select Image button (or a double-click) opens it when the person is ready
     // (docs/specs/009-elements/images.md "Placeholder rendering").
   };
+
+  // The label editor a placement opens (lib/placed-edit: Escape before typing leaves the selection too).
+  function openPlaced(id: string) {
+    setEditingId(id);
+    markPlacedEdit(id);
+  }
 
   const cancelDrawShape = () => setPendingDraw(null);
 

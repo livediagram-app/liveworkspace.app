@@ -1,9 +1,17 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { createArrow, type Element, type StickyElement, type Tab } from '@livediagram/document';
+import {
+  createArrow,
+  createShape,
+  type Element,
+  type ShapeElement,
+  type StickyElement,
+  type Tab,
+} from '@livediagram/document';
 import { DEFAULT_FORMAT_CONFIG, type FormatMode } from '@liveworkspace/workbench/lib/format-config';
 import type { InsertionSlot } from '@/lib/insert-between';
+import { freshStarterIds, structureStarter } from '@/lib/structure-starters';
 import { useElementHelpers } from './useElementHelpers';
 
 const telemetry = vi.hoisted(() => ({ track: vi.fn() }));
@@ -223,5 +231,63 @@ describe('applyFormatFromSource', () => {
     const { paint, commit } = paintHarness('keep', 'a', { element: 'a' });
     paint('b');
     expect(commit).toHaveBeenCalledTimes(1);
+  });
+});
+
+// A structure dragged from the palette (Work Tracker 1978): the starter grown from the dropped first node lands with
+// it as ONE change, centred where it was dropped, its first node selected and open for typing.
+describe('addBoxedAt with a starter', () => {
+  function dropHarness() {
+    const commitTabs = vi.fn();
+    const setSelectedId = vi.fn();
+    const setEditingId = vi.fn();
+    const tab: Tab = { id: 't1', name: 'Tab 1', elements: ROW };
+    const { result } = renderHook(() =>
+      useElementHelpers({
+        readSelection: () => ({ selectedId: null, multiSelectedIds: new Set<string>() }),
+        activeId: 't1',
+        activeTab: tab,
+        editsBlocked: false,
+        formatSourceId: null,
+        formatConfig: DEFAULT_FORMAT_CONFIG,
+        getViewportCenter: () => ({ x: 0, y: 0 }),
+        commit: vi.fn(),
+        commitTabs,
+        setSelectedId,
+        setEditingId,
+        setFormatSourceId: vi.fn(),
+      }),
+    );
+    return { helpers: result.current, commitTabs, setSelectedId, setEditingId };
+  }
+  const tabOf = (): Tab => ({ id: 't1', name: 'Tab 1', elements: ROW });
+  const elementsOf = (commitTabs: ReturnType<typeof vi.fn>) => {
+    const updater = commitTabs.mock.calls[0]![0] as (tabs: Tab[]) => Tab[];
+    return updater([{ id: 't1', name: 'Tab 1', elements: ROW }])[0]!.elements;
+  };
+
+  it('lands the grown starter after what was there, in one commit, its root selected and open', () => {
+    const { helpers, commitTabs, setSelectedId, setEditingId } = dropHarness();
+    helpers.addBoxedAt(600, 400, (x, y) => createShape('mind-node', x, y), {
+      edit: true,
+      grow: (el) =>
+        structureStarter({ type: 'shape', kind: 'mind-node' }, el, tabOf(), freshStarterIds),
+    });
+    expect(commitTabs).toHaveBeenCalledTimes(1);
+    const elements = elementsOf(commitTabs);
+    expect(elements.slice(0, 3)).toEqual(ROW);
+    const [root, ...grown] = elements.slice(3);
+    expect(root).toMatchObject({ shape: 'mind-node', label: 'Main idea' });
+    const box = root as ShapeElement;
+    expect([box.x + box.width / 2, box.y + box.height / 2]).toEqual([600, 400]);
+    expect(grown.filter((e) => e.type === 'shape')).toHaveLength(4);
+    expect(setSelectedId).toHaveBeenCalledWith(root!.id);
+    expect(setEditingId).toHaveBeenCalledWith(root!.id);
+  });
+
+  it('lands the element alone when the grow finds no structure', () => {
+    const { helpers, commitTabs } = dropHarness();
+    helpers.addBoxedAt(0, 0, (x, y) => createShape('square', x, y), { grow: () => null });
+    expect(elementsOf(commitTabs)).toHaveLength(ROW.length + 1);
   });
 });

@@ -3,6 +3,7 @@ import { isFlowchartStep, isMindNode, type Element } from '@livediagram/document
 import { useMindGrow } from '@/components/canvas/MindGrowContext';
 import { insertTextAtCaret } from '@liveworkspace/workbench/components/label-editor/rich-text-dom';
 import { claimMindHandoff } from '@/lib/mind-handoff';
+import { leaveByEscape } from '@/lib/placed-edit';
 
 // The mind node's keys inside its label editor (docs/specs/009-elements/mind-node.md "Keyboard").
 //
@@ -45,7 +46,9 @@ export function useMindLabelKeys(opts: {
       handleCancel();
       return;
     }
-    commitNow();
+    // Committed as Escape, so Escape out of the editor a placement opened leaves the selection too (lib/placed-edit):
+    // a structure's starter opens its root on a placeholder (Work Tracker 1978).
+    leaveByEscape(commitNow);
   };
 
   // Runs after the session's own mount effect (declared after it in the host),
