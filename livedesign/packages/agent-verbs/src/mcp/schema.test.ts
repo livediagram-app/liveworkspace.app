@@ -15,6 +15,7 @@ import {
 } from './schema';
 import { resolveTemplate } from '@livedesign/templates';
 import { changeComponentsShape } from './components-schema';
+import { findDesignsOutput } from './output-schema';
 
 describe('elementSchemaDoc', () => {
   it('lists element types, the pinned-arrow convention, and the no-colour rule', () => {
@@ -222,5 +223,25 @@ describe('style_design', () => {
     const bad = s.safeParse({ designId: 'd', font: 'comic' });
     expect(bad.success).toBe(false);
     expect(JSON.stringify(bad.error?.issues)).toContain('Unknown font. One of:');
+  });
+});
+
+// docs/specs/024-agents/agent-changesets.md "The MCP server": the base's fingerprints come from the tool's own read at
+// call time, so a person's change since read_design is overwritten on the fields the ops set. The description the
+// model reads must say so, never promise a conflict that is not raised.
+describe('update_design rev', () => {
+  it('says what a stale rev does, without promising a conflict', () => {
+    const text = updateDesignShape.rev.description ?? '';
+    expect(text).not.toMatch(/conflict/i);
+    expect(text).toMatch(/kept on every field the ops do not set/);
+  });
+});
+
+// find_designs answers one page of at most `limit`, so its count is the page's, never every match.
+describe('find_designs count', () => {
+  it('says it counts the page, not every match', () => {
+    const text = findDesignsOutput.count.description ?? '';
+    expect(text).not.toBe('How many designs matched.');
+    expect(text).toMatch(/at most the limit/);
   });
 });
