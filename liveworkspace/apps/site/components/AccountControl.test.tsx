@@ -69,7 +69,7 @@ describe('AccountControl', () => {
     await act(async () => root.render(<AccountControl />));
     const wrap = host.querySelector('[data-subscription="in"]');
     expect(wrap?.querySelector('button[aria-haspopup="menu"]')?.textContent).toContain('Ada');
-    expect(host.querySelector('.invisible')).toBeNull();
+    expect(host.querySelector('[data-account-skeleton]')).toBeNull();
   });
 
   it('draws the menu at once, with no provider, where Pro is off', () => {
