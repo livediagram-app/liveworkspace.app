@@ -111,7 +111,7 @@ describe('export --all', () => {
       'backup/shop-aaaa0001.livesite.json',
       'backup/shop-bbbb0002.livesite.json',
       'backup/notes.livesite.json',
-      '3 designs · 3 files',
+      '3 sites · 3 files',
     ]);
     const envelope = JSON.parse(
       io.fileMap.get('backup/shop-aaaa0001.livesite.json')!.data,
@@ -130,7 +130,7 @@ describe('export --all', () => {
     expect(out.trim().split('\n')).toEqual([
       'out/shop/flow-flow-0001.svg',
       'out/shop/flow-flow-0002.svg',
-      '1 design · 2 files',
+      '1 site · 2 files',
     ]);
   });
 
@@ -161,7 +161,7 @@ describe('export --all', () => {
       }),
     );
     expect(code).toBe(4);
-    expect(out).toContain('3 designs · 3 files');
+    expect(out).toContain('3 sites · 3 files');
     expect(err).toContain('"Locked":');
   });
 

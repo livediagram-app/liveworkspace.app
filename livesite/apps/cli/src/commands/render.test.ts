@@ -112,7 +112,7 @@ describe('export --format png', () => {
     expect(out.trim().split('\n')).toEqual([
       'b/shop/main.png',
       'b/shop/main.svg',
-      '1 design · 2 files',
+      '1 site · 2 files',
     ]);
     expect([...io.byteMap.get('b/shop/main.png')!.slice(0, 4)]).toEqual(PNG);
   });
