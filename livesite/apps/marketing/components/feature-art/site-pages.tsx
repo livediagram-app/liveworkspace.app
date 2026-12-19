@@ -1,5 +1,5 @@
-// The Logos section's other card art: the logo layouts a page starts from, and wireframe pages.
-// Same vocabulary as ./logo and ./pages (page-kit's paper, the fa-e-* loops in
+// The Site Pages section's card art: pages in their device frames, and Inspect.
+// Same vocabulary as ./pages (page-kit's paper, the fa-e-* loops in
 // app/feature-art/pages.css); under reduced motion each shows its finished frame.
 
 import type { CSSProperties } from 'react';
@@ -12,108 +12,9 @@ import {
   Lines,
   Page,
   SKY,
-  VIOLET,
-  AMBER,
   EMERALD,
   ROSE,
 } from '@liveworkspace/marketing-site/components/feature-art/page-kit';
-
-// Four small artboards, each a different kind of logo layout: an emblem, a monogram, a lockup and a
-// wordmark, landing in turn as the layout picker deals them.
-const BOARDS = [
-  { x: 22, label: 'Emblem' },
-  { x: 92, label: 'Monogram' },
-  { x: 162, label: 'Lockup' },
-  { x: 232, label: 'Wordmark' },
-] as const;
-const SIZE = 50;
-const TOP = 18;
-
-/** Logo layouts: four ready-made marks on square artboards, the picked one ringed. */
-export function LogoLayoutsArt() {
-  return (
-    <Frame canvas>
-      <svg viewBox="0 0 300 96" className="absolute inset-0 h-full w-full">
-        {BOARDS.map(({ x, label }, i) => {
-          const cx = x + SIZE / 2;
-          const cy = TOP + SIZE / 2;
-          return (
-            <g key={label} className="fa-e-pop" style={at(0.2 + i * 0.35)}>
-              <Page x={x} y={TOP} w={SIZE} h={SIZE}>
-                {i === 0 ? (
-                  <>
-                    <circle cx={cx} cy={cy - 3} r="13" fill="none" stroke={SKY} strokeWidth="3" />
-                    <path d={`M${cx - 7} ${cy + 1}l7-10 7 10z`} fill={VIOLET} />
-                  </>
-                ) : null}
-                {i === 1 ? (
-                  <>
-                    <rect x={cx - 13} y={cy - 16} width="26" height="26" rx="7" fill={VIOLET} />
-                    <text
-                      x={cx}
-                      y={cy + 2.5}
-                      textAnchor="middle"
-                      fontSize="14"
-                      fontWeight="800"
-                      fill="#ffffff"
-                    >
-                      A
-                    </text>
-                  </>
-                ) : null}
-                {i === 2 ? (
-                  <>
-                    <circle cx={x + 13} cy={cy - 3} r="6" fill={AMBER} />
-                    <rect x={x + 22} y={cy - 7} width="20" height="3.6" rx="1.8" fill={SKY} />
-                    <rect x={x + 22} y={cy - 1} width="14" height="2.4" rx="1.2" fill="#94a3b8" />
-                  </>
-                ) : null}
-                {i === 3 ? (
-                  <text
-                    className={INK}
-                    x={cx}
-                    y={cy + 1}
-                    textAnchor="middle"
-                    fontSize="9"
-                    fontWeight="800"
-                    letterSpacing="0.8"
-                    fill="#1e293b"
-                  >
-                    north
-                  </text>
-                ) : null}
-              </Page>
-              <text
-                x={cx}
-                y={TOP + SIZE + 9}
-                textAnchor="middle"
-                fontSize="4.6"
-                fontWeight="600"
-                className={INK_SOFT}
-                fill="#64748b"
-              >
-                {label}
-              </text>
-            </g>
-          );
-        })}
-        {/* The picked layout, ringed as the picker rings its choice. */}
-        <rect
-          className="fa-e-in"
-          style={at(1.9)}
-          x={BOARDS[1].x - 3}
-          y={TOP - 3}
-          width={SIZE + 6}
-          height={SIZE + 6}
-          rx="4"
-          fill="none"
-          stroke={SKY}
-          strokeWidth="1.2"
-        />
-      </svg>
-    </Frame>
-  );
-}
 
 // A wireframe block: the grey fill a wireframe draws a placeholder in.
 const BLOCK = 'fill-slate-200 dark:fill-slate-600';

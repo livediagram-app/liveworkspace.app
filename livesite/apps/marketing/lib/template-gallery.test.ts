@@ -35,27 +35,29 @@ describe('filterGallery', () => {
   });
 
   it('matches the title, case-insensitively', () => {
-    expect(filterGallery(all, 'LOGO DESIGN').map((t) => t.kind)).toEqual(['logo-design']);
+    expect(filterGallery(all, 'ONLINE STORE').map((t) => t.kind)).toEqual([
+      'wireframe-online-store',
+    ]);
   });
 
   it('matches the description and the category name', () => {
     expect(filterGallery(all, 'landing page').map((t) => t.kind)).toContain('wireframe-website');
-    expect(filterGallery(all, 'productivity').map((t) => t.kind)).toContain('wireframe-dashboard');
+    expect(filterGallery(all, 'portfolios').map((t) => t.kind)).toContain('wireframe-portfolio');
   });
 
   it('needs every word to hit somewhere', () => {
-    const kinds = filterGallery(all, 'watch wireframe').map((t) => t.kind);
-    expect(kinds).toContain('wireframe-watch-app');
-    expect(kinds).not.toContain('wireframe-website');
-    expect(filterGallery(all, 'logo zebra')).toEqual([]);
+    const kinds = filterGallery(all, 'event site').map((t) => t.kind);
+    expect(kinds).toContain('wireframe-event-site');
+    expect(kinds).not.toContain('wireframe-blog');
+    expect(filterGallery(all, 'blog zebra')).toEqual([]);
   });
 });
 
 describe('groupGallery', () => {
   it('keeps catalogue category order and drops emptied categories', () => {
-    const groups = groupGallery(filterGallery(galleryTemplates(), 'logo design'));
-    expect(groups.map((g) => g.label)).toEqual(['Branding']);
-    expect(groups[0]?.templates.map((t) => t.kind)).toEqual(['logo-design']);
+    const groups = groupGallery(filterGallery(galleryTemplates(), 'online store'));
+    expect(groups.map((g) => g.label)).toEqual(['Business']);
+    expect(groups[0]?.templates.map((t) => t.kind)).toEqual(['wireframe-online-store']);
   });
 
   it('runs the categories alphabetically by name, Blank Slate first', () => {
@@ -69,18 +71,14 @@ describe('groupGallery', () => {
     const browse = groupGallery(galleryTemplates());
     const holding = (kind: string) =>
       browse.filter((g) => g.templates.some((t) => t.kind === kind)).map((g) => g.id);
-    expect(holding('logo-design')).toEqual(['branding']);
-    expect(holding('wireframe-website')).toEqual(['websites']);
+    expect(holding('wireframe-company-site')).toEqual(['business']);
     // A cross-listed template shows on each of its categories.
-    expect(holding('wireframe-online-store')).toEqual(['shopping', 'websites']);
+    expect(holding('wireframe-website')).toEqual(['business', 'landing']);
   });
 
   it('finds a template by its search words, as the editor does', () => {
-    expect(filterGallery(galleryTemplates(), 'branding').map((t) => t.kind)).toContain(
-      'logo-design',
-    );
     expect(filterGallery(galleryTemplates(), 'saas').map((t) => t.kind)).toContain(
-      'wireframe-dashboard',
+      'wireframe-website',
     );
   });
 });
@@ -92,9 +90,9 @@ describe('the shelves, as the template step lays them out', () => {
     const shelves = galleryShelves();
     expect(shelves[0]?.id).toBe('popular');
     expect(shelves[0]?.templates.map((t) => t.kind)).toEqual([
-      'blank-logo',
+      'blank-wireframe-browser',
+      'blank-wireframe-tablet',
       'blank-wireframe-phone',
-      'blank-model',
     ]);
     for (const t of popularTemplates()) expect(isBlankTemplate(t.kind), t.kind).toBe(true);
     expect(shelves.slice(1).map((s) => s.id)).toEqual(

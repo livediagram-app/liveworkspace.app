@@ -26,7 +26,7 @@ import { TEMPLATE_COPY } from './template-copy';
 // own copy (lib/template-copy.ts). The pages themselves are @liveworkspace/marketing-site's; this feeds them.
 
 export const PRODUCT = 'livesite';
-export const NOUN = 'design';
+export const NOUN = 'site';
 
 export const TEMPLATE_PAGES: readonly TemplatePage[] = templatePages(
   galleryTemplates(),
@@ -43,12 +43,12 @@ export const TEMPLATE_PAGES: readonly TemplatePage[] = templatePages(
 /** The gallery's own preview, for a page's hero, its preview.svg and its social card (every page is a real kind). */
 export const TemplatePagePreview = TemplatePreview as ComponentType<{ kind: string }>;
 
-/** The theme colours the previews use (the 3D models' ground, a highlight), written into the preview.svg files and
+/** The theme colours the previews use (a page's ground, a highlight), written into the preview.svg files and
  * social cards, which have no stylesheet: the light brand ramp of packages/tailwind-config/theme.css, held to it by test. */
 export const PREVIEW_COLOURS: PreviewColours = {
-  'color-brand-50': '#fff1f2',
-  'color-brand-300': '#fda4af',
-  'color-brand-500': '#f43f5e',
+  'color-brand-50': '#ecfeff',
+  'color-brand-300': '#67e8f9',
+  'color-brand-500': '#06b6d4',
 };
 
 export const TEMPLATE_GROUPS = templateGroups(TEMPLATE_PAGES);

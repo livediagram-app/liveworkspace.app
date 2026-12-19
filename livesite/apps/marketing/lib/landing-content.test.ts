@@ -22,13 +22,8 @@ describe('LANDING_SECTION_IDS', () => {
 
 describe('LANDING_SECTIONS', () => {
   // One beat per core feature of the app (docs/specs/019-marketing/marketing-site.md "Story beats").
-  it('tells the story in logos and wireframes, photos, 3D models, then working together, in order', () => {
-    expect(LANDING_SECTION_IDS).toEqual(['logos', 'photos', 'models', 'collaboration']);
-  });
-
-  it('plays a different hero scene beside each beat', () => {
-    const scenes = LANDING_SECTIONS.map((s) => s.scene);
-    expect(new Set(scenes).size).toBe(scenes.length);
+  it('tells the story in site pages, then working together, in order', () => {
+    expect(LANDING_SECTION_IDS).toEqual(['pages', 'collaboration']);
   });
 
   it('resolves every highlight to one of its own cards', () => {

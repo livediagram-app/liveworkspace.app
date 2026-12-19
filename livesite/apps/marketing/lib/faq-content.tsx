@@ -22,11 +22,9 @@ import type { FaqCategory } from '@liveworkspace/marketing-site/lib/faq';
 const ICON = 18;
 // Written out rather than read from @livesite/templates: this module ships in the FAQ's client bundle, and the
 // catalogue is ~15 KB for one number. faq-content.test.tsx pins it to TEMPLATES.length.
-export const TEMPLATE_COUNT = 45;
+export const TEMPLATE_COUNT = 12;
 // The template categories, pinned to TEMPLATE_CATEGORIES.length by faq-content.test.tsx the same way.
-export const TEMPLATE_CATEGORY_COUNT = 11;
-// The logo layouts, pinned the same way.
-export const LOGO_LAYOUT_COUNT = 25;
+export const TEMPLATE_CATEGORY_COUNT = 5;
 
 export const FAQ_CATEGORIES: FaqCategory[] = [
   {
@@ -37,7 +35,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'What is livesite?',
-        a: 'A free, real-time editor for designing on pages: logos on a square artboard, wireframes framed by their device, photos edited in layers and 3D models to print, exported as PDF, PNG, SVG or, for a model, a 3MF. Every design is a stack of tabs, each holding its pages, and your team can work on any of them with you live.',
+        a: 'A free, real-time website builder: every page of a site laid out on one canvas, each framed by the browser, tablet or phone it is for, exported as PDF, PNG or SVG. Every site is a stack of tabs, each holding its pages, and your team can work on any of them with you live.',
       },
       {
         q: 'Do I need an account to use livesite?',
@@ -45,17 +43,17 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           <>
             No. Open the editor and start straight away, with no sign-up. Your work saves in your
             browser as you go, and pressing Share puts it online for others to join. Signing in
-            (also free, with a liveworkspace account and an emailed code) keeps your designs with
-            you across devices and unlocks teams, API tokens and the AI connection. See{' '}
+            (also free, with a liveworkspace account and an emailed code) keeps your sites with you
+            across devices and unlocks teams, API tokens and the AI connection. See{' '}
             <a href="/help/getting-started/guest-vs-account/">guest vs account</a>.
           </>
         ),
         aText:
-          'No. Open the editor and start straight away, with no sign-up. Your work saves in your browser as you go, and pressing Share puts it online for others to join. Signing in (also free, with a liveworkspace account and an emailed code) keeps your designs with you across devices and unlocks teams, API tokens and the AI connection. See guest vs account.',
+          'No. Open the editor and start straight away, with no sign-up. Your work saves in your browser as you go, and pressing Share puts it online for others to join. Signing in (also free, with a liveworkspace account and an emailed code) keeps your sites with you across devices and unlocks teams, API tokens and the AI connection. See guest vs account.',
       },
       {
-        q: 'How do I start my first design?',
-        a: `Press Start and choose what you are making: a logo, a wireframe, a photo or a 3D model. Begin from a blank page or one of ${TEMPLATE_COUNT} templates, and a short tour offers to show you round.`,
+        q: 'How do I start my first site?',
+        a: `Press Start and choose what you are making: a landing page, a portfolio, a blog, a business site or an event. Begin from a blank page or one of ${TEMPLATE_COUNT} templates, and a short tour offers to show you round.`,
       },
       {
         q: 'Does it work on my phone or tablet?',
@@ -138,88 +136,49 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   {
     id: 'creating',
     title: 'Creating',
-    blurb: 'Logos, wireframes, photos, 3D models and showing them off.',
+    blurb: 'Site pages, their parts and showing them off.',
     icon: lucideGlyph(lucideShapes, ICON),
     items: [
       {
         q: 'What can I make with it?',
-        a: 'Logos, wordmarks and brand marks, and wireframes for phone, tablet, watch and web apps and websites, each framed by its device, photos edited in layers, and 3D models to print, from name tags to boxes and wall hooks. Pages hold shapes, text, pictures, icons, tables and charts, and every page exports as a PDF, PNG or SVG.',
+        a: 'Websites: landing pages, portfolios, blogs, business sites and event sites, each page framed by the browser, laptop, tablet or phone it is for. Pages hold shapes, text, pictures, icons, tables and charts, and every page exports as a PDF, PNG or SVG.',
       },
       {
         q: 'How many templates and themes are there?',
-        a: `${TEMPLATE_COUNT} starter templates across ${TEMPLATE_CATEGORY_COUNT} categories, grouped by what you are making (branding, shopping, social, travel, work, websites, 3D printing and more), and twenty-four themes that recolour every page in one click, including dark and multi-colour schemes. On top of the templates, a logo page starts from one of ${LOGO_LAYOUT_COUNT} logo layouts. You can also build and save a colour scheme of your own.`,
+        a: `${TEMPLATE_COUNT} starter templates across ${TEMPLATE_CATEGORY_COUNT} categories, grouped by what you are making (landing pages, portfolios, blogs, business and events), and twenty-four themes that recolour every page in one click, including dark and multi-colour schemes. You can also build and save a colour scheme of your own.`,
       },
       {
-        q: 'Can I walk people through a design?',
+        q: 'Can I walk people through a site?',
         a: (
           <>
-            Yes. Share your screen, or the design itself, and point with the laser: a glowing trail
-            everyone in the design can see. Spotlight dims the page round your cursor so one thing
+            Yes. Share your screen, or the site itself, and point with the laser: a glowing trail
+            everyone in the site can see. Spotlight dims the page round your cursor so one thing
             stands out, Zen mode hides the toolbars and panels, and a teammate can follow your view
             as you move. See <a href="/help/selection-modes/laser/">the laser</a>.
           </>
         ),
         aText:
-          'Yes. Share your screen, or the design itself, and point with the laser: a glowing trail everyone in the design can see. Spotlight dims the page round your cursor so one thing stands out, Zen mode hides the toolbars and panels, and a teammate can follow your view as you move. See the laser.',
+          'Yes. Share your screen, or the site itself, and point with the laser: a glowing trail everyone in the site can see. Spotlight dims the page round your cursor so one thing stands out, Zen mode hides the toolbars and panels, and a teammate can follow your view as you move. See the laser.',
       },
       {
-        q: 'Can I design a logo?',
+        q: 'Can I lay out every page of a site?',
         a: (
           <>
-            Yes. A logo page is a square artboard with {LOGO_LAYOUT_COUNT} logo layouts,
-            construction guides, mirror drawing and wordmark type, and it exports a logo kit. Any
-            page exports print-ready as PDF, PNG or SVG. See{' '}
-            <a href="/help/pages/logo-pages/">logo pages</a>.
-          </>
-        ),
-        aText: `Yes. A logo page is a square artboard with ${LOGO_LAYOUT_COUNT} logo layouts, construction guides, mirror drawing and wordmark type, and it exports a logo kit. Any page exports print-ready as PDF, PNG or SVG. See logo pages.`,
-      },
-      {
-        q: 'Can I wireframe an app or a website?',
-        a: (
-          <>
-            Yes. A wireframe page draws a phone, a tablet, a browser, a laptop or a watch round the
-            screen you are planning, and starts from a ready-made screen. Five templates lay out
-            whole flows, from a mobile app to a web dashboard. Link the screens and press Prototype
-            to click through them, or share the walk-through as a link. When it is agreed,{' '}
+            Yes. Each page draws a browser, a laptop, a tablet or a phone round the layout you are
+            planning, and starts from a ready-made layout. Whole-site templates lay out every page,
+            from a product site to a blog. Link the pages and press Prototype to click through them,
+            or share the walk-through as a link. When it is agreed,{' '}
             <a href="/help/pages/wireframe-pages/inspect/">Inspect</a> shows whoever builds it every
             size, gap, colour and font, ready to copy as CSS. See{' '}
-            <a href="/help/pages/wireframe-pages/">wireframe pages</a>.
+            <a href="/help/pages/wireframe-pages/">site pages</a>.
           </>
         ),
         aText:
-          'Yes. A wireframe page draws a phone, a tablet, a browser, a laptop or a watch round the screen you are planning, and starts from a ready-made screen. Five templates lay out whole flows, from a mobile app to a web dashboard. Link the screens and press Prototype to click through them, or share the walk-through as a link. When it is agreed, Inspect shows whoever builds it every size, gap, colour and font, ready to copy as CSS. See wireframe pages.',
+          'Yes. Each page draws a browser, a laptop, a tablet or a phone round the layout you are planning, and starts from a ready-made layout. Whole-site templates lay out every page, from a product site to a blog. Link the pages and press Prototype to click through them, or share the walk-through as a link. When it is agreed, Inspect shows whoever builds it every size, gap, colour and font, ready to copy as CSS. See site pages.',
       },
       {
-        q: 'Can I edit photos?',
-        a: (
-          <>
-            Yes. A photo page edits a picture in layers, with masks, blend modes, adjustments, 44
-            filters and tools to select, paint and retouch. Open a PSD with its layers, and export
-            PNG, JPEG, WebP or a layered PSD. See <a href="/help/pages/photo-pages/">photo pages</a>
-            .
-          </>
-        ),
-        aText:
-          'Yes. A photo page edits a picture in layers, with masks, blend modes, adjustments, 44 filters and tools to select, paint and retouch. Open a PSD with its layers, and export PNG, JPEG, WebP or a layered PSD. See photo pages.',
-      },
-      {
-        q: 'Can I design things to 3D print?',
-        a: (
-          <>
-            Yes. A 3D model page puts your printer’s build plate on the page, a Bambu Lab or a Prusa
-            MK4, and you build from shapes, text, icons, fixings and ready-made objects, with holes
-            for screws, nuts and magnets. It estimates the print time and each colour’s filament and
-            cost, and exports a 3MF in its colours for your slicer, or an STL. See{' '}
-            <a href="/help/pages/model-pages/">3D model pages</a>.
-          </>
-        ),
-        aText:
-          'Yes. A 3D model page puts your printer’s build plate on the page, a Bambu Lab or a Prusa MK4, and you build from shapes, text, icons, fixings and ready-made objects, with holes for screws, nuts and magnets. It estimates the print time and each colour’s filament and cost, and exports a 3MF in its colours for your slicer, or an STL. See 3D model pages.',
-      },
-      {
-        q: 'Can I organise a big design?',
-        a: 'Yes. A design holds as many tabs as you need, which you can group into folders, and a Contents sidebar lists every page with a picture of it. Your designs live in nested folders in the Explorer, shown as a list, as cards or as a sortable Details table, with search and filters to find them again. Drag a design onto a folder to file it.',
+        q: 'Can I organise a big site?',
+        a: 'Yes. A site holds as many tabs as you need, which you can group into folders, and a Contents sidebar lists every page with a picture of it. Your sites live in nested folders in the Explorer, shown as a list, as cards or as a sortable Details table, with search and filters to find them again. Drag a site onto a folder to file it.',
       },
       {
         q: 'Can I add pictures?',
@@ -253,7 +212,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'What if I delete something by accident?',
-        a: 'Deleted designs wait in the Trash for 7 days on Free or 30 on Pro before they are removed for good, so you can restore them from the Trash in the Explorer. Team designs go to their team’s Trash.',
+        a: 'Deleted sites wait in the Trash for 7 days on Free or 30 on Pro before they are removed for good, so you can restore them from the Trash in the Explorer. Team sites go to their team’s Trash.',
       },
     ],
   },
@@ -265,7 +224,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'Can I work with my team in real time?',
-        a: 'Yes, that is the point. Share a link and teammates join the same design in real time, with live cursors, selection rings, presence on each tab, comments and a laser pointer. If you have not signed in, a new design starts in your browser, and the first Share syncs it in one step.',
+        a: 'Yes, that is the point. Share a link and teammates join the same site in real time, with live cursors, selection rings, presence on each tab, comments and a laser pointer. If you have not signed in, a new site starts in your browser, and the first Share syncs it in one step.',
       },
       {
         q: 'What happens if two people edit the same thing at once?',
@@ -273,10 +232,10 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Can I leave comments and assign follow-ups?',
-        a: 'Yes. Comment on anything on a page, reply in threads or react with an emoji, then resolve them when they are done. You can also attach an action and assign it to a teammate, so the follow-ups stay with the design instead of getting lost.',
+        a: 'Yes. Comment on anything on a page, reply in threads or react with an emoji, then resolve them when they are done. You can also attach an action and assign it to a teammate, so the follow-ups stay with the site instead of getting lost.',
       },
       {
-        q: 'Can I set up a team with shared designs?',
+        q: 'Can I set up a team with shared sites?',
         a: 'Yes, once you sign in. Create a team from the Explorer, invite people by email or a join link, and everyone gets a shared library of designs. Teams have Admin and Member roles: admins manage people and roles from the team’s page, with an Audit Log of what changed, and everyone else just gets to work.',
       },
       {
@@ -308,41 +267,41 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             Yes. Connect a plan, a canvas, a Space or a file from livedocuments as a tab of the
-            design, or embed one live on a page. Send a review comment or a sticky to a liveplanner
-            plan as a card, and press Call to start a livehuddle video call about the design. See{' '}
+            site, or embed one live on a page. Send a review comment or a sticky to a liveplanner
+            plan as a card, and press Call to start a livehuddle video call about the site. See{' '}
             <a href="/help/tabs/connected-files/">connected files</a>,{' '}
             <a href="/help/collaboration/send-to-plan/">Send to Plan</a> and{' '}
             <a href="/help/collaboration/start-a-call/">Start a Call Here</a>.
           </>
         ),
         aText:
-          'Yes. Connect a plan, a canvas, a Space or a file from livedocuments as a tab of the design, or embed one live on a page. Send a review comment or a sticky to a liveplanner plan as a card, and press Call to start a livehuddle video call about the design. See connected files, Send to Plan and Start a Call Here.',
+          'Yes. Connect a plan, a canvas, a Space or a file from livedocuments as a tab of the site, or embed one live on a page. Send a review comment or a sticky to a liveplanner plan as a card, and press Call to start a livehuddle video call about the site. See connected files, Send to Plan and Start a Call Here.',
       },
       {
         q: 'Can routine steps happen on their own?',
         a: (
           <>
-            Yes. Automations give a design rules that run on our servers, even with nobody in it:
-            post feedback to Slack or Microsoft Teams, take a snapshot every Friday, or make a card
-            in a liveplanner plan when something happens. Start from a ready-made rule or describe
-            one in your own words. See <a href="/help/tools/automations/">automations</a>.
+            Yes. Automations give a site rules that run on our servers, even with nobody in it: post
+            feedback to Slack or Microsoft Teams, take a snapshot every Friday, or make a card in a
+            liveplanner plan when something happens. Start from a ready-made rule or describe one in
+            your own words. See <a href="/help/tools/automations/">automations</a>.
           </>
         ),
         aText:
-          'Yes. Automations give a design rules that run on our servers, even with nobody in it: post feedback to Slack or Microsoft Teams, take a snapshot every Friday, or make a card in a liveplanner plan when something happens. Start from a ready-made rule or describe one in your own words. See automations.',
+          'Yes. Automations give a site rules that run on our servers, even with nobody in it: post feedback to Slack or Microsoft Teams, take a snapshot every Friday, or make a card in a liveplanner plan when something happens. Start from a ready-made rule or describe one in your own words. See automations.',
       },
       {
         q: 'How do I keep up with what changed?',
         a: (
           <>
-            Your Inbox gathers the actions and comment threads waiting on you across every design,
+            Your Inbox gathers the actions and comment threads waiting on you across every site,
             Home lists what was shared with you recently, and History in Tools says who changed it
             and when. Once you sign in, emails and notifications on your phone can tell you too, and
             you choose which in Settings. See <a href="/help/explorer/activity/">the Inbox</a>.
           </>
         ),
         aText:
-          'Your Inbox gathers the actions and comment threads waiting on you across every design, Home lists what was shared with you recently, and History in Tools says who changed it and when. Once you sign in, emails and notifications on your phone can tell you too, and you choose which in Settings. See the Inbox.',
+          'Your Inbox gathers the actions and comment threads waiting on you across every site, Home lists what was shared with you recently, and History in Tools says who changed it and when. Once you sign in, emails and notifications on your phone can tell you too, and you choose which in Settings. See the Inbox.',
       },
     ],
   },
@@ -354,39 +313,39 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'How do share links work?',
-        a: 'From a design you own, issue a pass with a role: Editor (designs with you), Participant (adds stickies, text and pictures but cannot reshape the pages) or Viewer (watches only). Anyone with the link can join in that role. Give a pass an expiry of a week, a month or six months so it stops working on its own, or revoke it at any time and it stops working immediately.',
+        a: 'From a site you own, issue a pass with a role: Editor (edits with you), Participant (adds stickies, text and pictures but cannot reshape the pages) or Viewer (watches only). Anyone with the link can join in that role. Give a pass an expiry of a week, a month or six months so it stops working on its own, or revoke it at any time and it stops working immediately.',
       },
       {
-        q: 'Can I password-protect a design?',
-        a: 'Yes. Add a password in the Share dialog and every link to that design asks for it before opening.',
+        q: 'Can I password-protect a site?',
+        a: 'Yes. Add a password in the Share dialog and every link to that site asks for it before opening.',
       },
       {
         q: 'Can I share just one tab?',
         a: (
           <>
-            Yes. When a design has more than one tab, the Share dialog lets a link open a single
-            tab, in any role, and the rest of the design stays private. See{' '}
+            Yes. When a site has more than one tab, the Share dialog lets a link open a single tab,
+            in any role, and the rest of the site stays private. See{' '}
             <a href="/help/collaboration/sharing/one-tab/">sharing one tab</a>.
           </>
         ),
         aText:
-          'Yes. When a design has more than one tab, the Share dialog lets a link open a single tab, in any role, and the rest of the design stays private. See sharing one tab.',
+          'Yes. When a site has more than one tab, the Share dialog lets a link open a single tab, in any role, and the rest of the site stays private. See sharing one tab.',
       },
       {
-        q: 'Can I embed a design in my docs or wiki?',
-        a: 'Yes. Any share link can be embedded as a live-updating iframe: an Editor pass embeds an editable design, and a Viewer or Participant pass a read-only one. Copy the snippet from the Share dialog and paste it into Notion, Confluence, a wiki or any page that allows iframes; it always shows the current state of the pages.',
+        q: 'Can I embed a site in my docs or wiki?',
+        a: 'Yes. Any share link can be embedded as a live-updating iframe: an Editor pass embeds an editable site, and a Viewer or Participant pass a read-only one. Copy the snippet from the Share dialog and paste it into Notion, Confluence, a wiki or any page that allows iframes; it always shows the current state of the pages.',
       },
       {
         q: 'Can I show a page where iframes are blocked, like a README?',
         a: (
           <>
-            Yes. A live image is a plain image URL that follows your design, redrawn after each
-            save, so a GitHub README or a doc always shows the current version. See{' '}
+            Yes. A live image is a plain image URL that follows your site, redrawn after each save,
+            so a GitHub README or a doc always shows the current version. See{' '}
             <a href="/help/collaboration/sharing/live-image/">live images</a>.
           </>
         ),
         aText:
-          'Yes. A live image is a plain image URL that follows your design, redrawn after each save, so a GitHub README or a doc always shows the current version. See live images.',
+          'Yes. A live image is a plain image URL that follows your site, redrawn after each save, so a GitHub README or a doc always shows the current version. See live images.',
       },
     ],
   },
@@ -402,28 +361,28 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           <>
             Yes. Connect a compatible AI tool to liveworkspace&apos;s MCP server at
             mcp.liveworkspace.app, one connection for every liveworkspace app. After a one-time
-            authorisation, it can find, read, create and edit the designs in your account, including
-            designing logos and wireframing screens. Its changes appear live for anyone on the tab,
-            outlined so you can see them and undo them. <a href="/ai">Build with AI</a> walks you
-            through connecting Claude, ChatGPT, Cursor and more.
+            authorisation, it can find, read, create and edit the sites in your account, including
+            laying out their pages. Its changes appear live for anyone on the tab, outlined so you
+            can see them and undo them. <a href="/ai">Build with AI</a> walks you through connecting
+            Claude, ChatGPT, Cursor and more.
           </>
         ),
         aText:
-          "Yes. Connect a compatible AI tool to liveworkspace's MCP server at mcp.liveworkspace.app, one connection for every liveworkspace app. After a one-time authorisation, it can find, read, create and edit the designs in your account, including designing logos and wireframing screens. Its changes appear live for anyone on the tab, outlined so you can see them and undo them. Build with AI walks you through connecting Claude, ChatGPT, Cursor and more.",
+          "Yes. Connect a compatible AI tool to liveworkspace's MCP server at mcp.liveworkspace.app, one connection for every liveworkspace app. After a one-time authorisation, it can find, read, create and edit the sites in your account, including laying out their pages. Its changes appear live for anyone on the tab, outlined so you can see them and undo them. Build with AI walks you through connecting Claude, ChatGPT, Cursor and more.",
       },
       {
-        q: 'Can AI answer questions about my design?',
+        q: 'Can AI answer questions about my site?',
         a: (
           <>
             Yes. Once you sign in, open Ask AI in Tools and ask in plain words, such as what the
-            sign-up flow asks for. It answers from the words on the design’s pages and names where
+            sign-up flow asks for. It answers from the words on the site’s pages and names where
             each answer came from, one press away. It runs on built-in AI within{' '}
             {AI_CREDITS_ALLOWANCE}, or on your own AI key. See{' '}
             <a href="/help/privacy-and-security/data-privacy/#ai-features">AI features</a>.
           </>
         ),
         aText:
-          'Yes. Once you sign in, open Ask AI in Tools and ask in plain words, such as what the sign-up flow asks for. It answers from the words on the design’s pages and names where each answer came from, one press away. It runs on built-in AI within ' +
+          'Yes. Once you sign in, open Ask AI in Tools and ask in plain words, such as what the sign-up flow asks for. It answers from the words on the site’s pages and names where each answer came from, one press away. It runs on built-in AI within ' +
           AI_CREDITS_ALLOWANCE +
           ', or on your own AI key. See AI features.',
       },
@@ -432,16 +391,16 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             Yes. Once you sign in, create an API token and call the REST API to read and manage your
-            designs from scripts, CI or anything that can send a header. See the{' '}
+            sites from scripts, CI or anything that can send a header. See the{' '}
             <a href="/help/developers/api-overview/">API overview</a>.
           </>
         ),
         aText:
-          'Yes. Once you sign in, create an API token and call the REST API to read and manage your designs from scripts, CI or anything that can send a header. See the API overview.',
+          'Yes. Once you sign in, create an API token and call the REST API to read and manage your sites from scripts, CI or anything that can send a header. See the API overview.',
       },
       {
         q: 'Is there a command-line tool?',
-        a: 'Yes. Install it from npm as liveworkspace, which gives you the livesite command (or run it with npx). It signs in through your browser and can read, edit, create, share and export designs from your terminal, which makes it handy for scripts and coding agents.',
+        a: 'Yes. Install it from npm as liveworkspace, which gives you the livesite command (or run it with npx). It signs in through your browser and can read, edit, create, share and export sites from your terminal, which makes it handy for scripts and coding agents.',
       },
     ],
   },
@@ -453,7 +412,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'Can I export my work?',
-        a: 'Yes. Export pages as PNG, SVG or one print-ready PDF, a logo page as a logo kit, a photo as PNG, JPEG, WebP or a layered PSD, and any tab as a portable JSON file to import back with full fidelity. Hidden layers stay out of image exports unless you switch them on.',
+        a: 'Yes. Export pages as PNG, SVG or one print-ready PDF, and any tab as a portable JSON file to import back with full fidelity. Hidden layers stay out of image exports unless you switch them on.',
       },
     ],
   },
@@ -467,7 +426,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: 'Where is my data stored, and do you track me?',
         a: (
           <>
-            Designs saved to your account are stored in our database on Cloudflare, and designs kept
+            Sites saved to your account are stored in our database on Cloudflare, and sites kept
             Offline stay in your browser. There are no tracking pixels, no advertising and no
             third-party analytics. We do record anonymous, first-party usage (which features get
             used, never your content or name) and show it openly on our{' '}
@@ -476,49 +435,49 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           </>
         ),
         aText:
-          'Designs saved to your account are stored in our database on Cloudflare, and designs kept Offline stay in your browser. There are no tracking pixels, no advertising and no third-party analytics. We do record anonymous, first-party usage (which features get used, never your content or name) and show it openly on our telemetry page. See the privacy policy for the details.',
+          'Sites saved to your account are stored in our database on Cloudflare, and sites kept Offline stay in your browser. There are no tracking pixels, no advertising and no third-party analytics. We do record anonymous, first-party usage (which features get used, never your content or name) and show it openly on our telemetry page. See the privacy policy for the details.',
       },
       {
-        q: 'Can I keep a design off your servers entirely?',
+        q: 'Can I keep a site off your servers entirely?',
         a: (
           <>
-            Yes. Offline Mode saves a design only in your browser, never on our servers. Until you
-            sign in, new designs start that way; after, you can choose it when you create one.
-            Either way you can switch later. See{' '}
+            Yes. Offline Mode saves a site only in your browser, never on our servers. Until you
+            sign in, new sites start that way; after, you can choose it when you create one. Either
+            way you can switch later. See{' '}
             <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
           </>
         ),
         aText:
-          'Yes. Offline Mode saves a design only in your browser, never on our servers. Until you sign in, new designs start that way; after, you can choose it when you create one. Either way you can switch later. See Offline Mode.',
+          'Yes. Offline Mode saves a site only in your browser, never on our servers. Until you sign in, new sites start that way; after, you can choose it when you create one. Either way you can switch later. See Offline Mode.',
       },
       {
-        q: 'What happens to my designs if I clear my browser data?',
+        q: 'What happens to my sites if I clear my browser data?',
         a: (
           <>
-            A design kept only in your browser goes with it, so share it or sign in first. Share
-            syncs a design online in one step, and once you are signed in Sync Design moves it into
-            your account. Designs saved to your account are never touched. See{' '}
+            A site kept only in your browser goes with it, so share it or sign in first. Share syncs
+            a site online in one step, and once you are signed in Sync Site moves it into your
+            account. Sites saved to your account are never touched. See{' '}
             <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
           </>
         ),
         aText:
-          'A design kept only in your browser goes with it, so share it or sign in first. Share syncs a design online in one step, and once you are signed in Sync Design moves it into your account. Designs saved to your account are never touched. See Offline Mode.',
+          'A site kept only in your browser goes with it, so share it or sign in first. Share syncs a site online in one step, and once you are signed in Sync Site moves it into your account. Sites saved to your account are never touched. See Offline Mode.',
       },
       {
         q: 'Is my work saved automatically?',
-        a: 'Yes. Every change saves on its own, with a status that shows saving, saved or a problem. Close the tab and reload, and your design comes back exactly as you left it.',
+        a: 'Yes. Every change saves on its own, with a status that shows saving, saved or a problem. Close the tab and reload, and your site comes back exactly as you left it.',
       },
       {
         q: 'How do I delete my data or account?',
         a: (
           <>
-            Delete any design you own at any time, and delete your account and everything in it
+            Delete any site you own at any time, and delete your account and everything in it
             yourself from your account settings. See{' '}
             <a href="/help/account-and-data/deleting-your-data/">deleting your data</a>.
           </>
         ),
         aText:
-          'Delete any design you own at any time, and delete your account and everything in it yourself from your account settings. See deleting your data.',
+          'Delete any site you own at any time, and delete your account and everything in it yourself from your account settings. See deleting your data.',
       },
     ],
   },
@@ -529,17 +488,17 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     icon: lucideGlyph(lucideMessagesSquare, ICON),
     items: [
       {
-        q: 'A design will not load. What can I do?',
+        q: 'A site will not load. What can I do?',
         a: (
           <>
             Try reloading first. If it still will not open, the editor offers to repair this
-            browser’s saved state without touching your designs. The{' '}
+            browser’s saved state without touching your sites. The{' '}
             <a href="/help/troubleshooting/design-not-loading/">troubleshooting guide</a> walks
             through every step.
           </>
         ),
         aText:
-          'Try reloading first. If it still will not open, the editor offers to repair this browser’s saved state without touching your designs. The troubleshooting guide walks through every step.',
+          'Try reloading first. If it still will not open, the editor offers to repair this browser’s saved state without touching your sites. The troubleshooting guide walks through every step.',
       },
       {
         q: 'Is livesite up right now?',

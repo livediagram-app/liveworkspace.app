@@ -4,16 +4,11 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { THEMES } from '@livesite/design';
-import { LOGO_LAYOUTS, TEMPLATE_CATEGORIES, TEMPLATES } from '@livesite/templates';
+import { TEMPLATE_CATEGORIES, TEMPLATES } from '@livesite/templates';
 
 import { LANDING_SECTIONS } from './landing-content';
 import { faqAnswerText, filterFaq } from '@liveworkspace/marketing-site/lib/faq';
-import {
-  FAQ_CATEGORIES,
-  LOGO_LAYOUT_COUNT,
-  TEMPLATE_CATEGORY_COUNT,
-  TEMPLATE_COUNT,
-} from './faq-content';
+import { FAQ_CATEGORIES, TEMPLATE_CATEGORY_COUNT, TEMPLATE_COUNT } from './faq-content';
 
 const items = FAQ_CATEGORIES.flatMap((c) => c.items);
 
@@ -73,26 +68,13 @@ describe('theme counts in marketing copy', () => {
 });
 
 // Layout counts are written out too, as digits or a word; each must match Pages mode's catalogue.
-describe('layout counts in marketing copy', () => {
-  it('matches the logo catalogue in the FAQ', () => {
-    expect(LOGO_LAYOUT_COUNT).toBe(LOGO_LAYOUTS.length);
-  });
-
-  it('matches the logo catalogue on the landing page', () => {
-    // Written as words in the cards; a catalogue change fails here until the copy follows it.
-    const WORD: Record<number, string> = { 25: 'twenty-five' };
-    const copy = JSON.stringify(LANDING_SECTIONS.map((s) => s.items.map((i) => i.description)));
-    expect(copy).toContain(`${WORD[LOGO_LAYOUTS.length]} logo layouts`);
-  });
-});
-
 describe('filterFaq', () => {
   it('returns the list untouched for an empty query', () => {
     expect(filterFaq(FAQ_CATEGORIES, '   ')).toBe(FAQ_CATEGORIES);
   });
 
   it('needs every word, in any case, across question, answer and category', () => {
-    const hits = filterFaq(FAQ_CATEGORIES, 'LOGO kit export').flatMap((c) =>
+    const hits = filterFaq(FAQ_CATEGORIES, 'PDF tab export').flatMap((c) =>
       c.items.map((i) => i.q),
     );
     expect(hits).toContain('Can I export my work?');

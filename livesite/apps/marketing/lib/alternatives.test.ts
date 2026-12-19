@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { COMPARED_TOOLS, comparisonProblems } from '@liveworkspace/comparisons';
 import { THEMES } from '@livesite/design';
-import { LOGO_LAYOUTS, TEMPLATES } from '@livesite/templates';
+import { TEMPLATES } from '@livesite/templates';
 
 import { COMPARISONS } from './alternatives';
 
@@ -37,12 +37,6 @@ describe('counts on the comparisons', () => {
       'twenty-five': 25,
     });
     for (const n of counts) expect(n).toBe(offered);
-  });
-
-  it('match the logo layouts', () => {
-    const counts = counted(/(\d+) logo layouts/g);
-    expect(counts.length).toBeGreaterThan(0);
-    for (const n of counts) expect(n).toBe(LOGO_LAYOUTS.length);
   });
 });
 

@@ -18,27 +18,12 @@ const glyph =
   );
 
 export const CATEGORY_ICONS: Record<string, Icon> = {
-  // Logos and wireframes: a square artboard with a mark on its keyline circle.
-  logos: glyph(
-    <>
-      <rect x="1.5" y="1.5" width="13" height="13" rx="1.5" />
-      <circle cx="8" cy="8" r="3.5" />
-      <path d="M8 4.5v7" />
-    </>,
-  ),
-  // Photo editing: a picture, a sun over a hill.
-  photos: glyph(
+  // Site pages: a browser window, its address bar over a page.
+  pages: glyph(
     <>
       <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
-      <circle cx="10.5" cy="6" r="1.5" />
-      <path d="M1.5 11.5l4-4 3.5 3.5 2-2 3.5 3.5" />
-    </>,
-  ),
-  // 3D models: a block seen from above and to the side, as the 3D tools draw a box.
-  models: glyph(
-    <>
-      <path d="M8 1.75 13.75 5v6L8 14.25 2.25 11V5Z" />
-      <path d="M2.25 5 8 8.25 13.75 5M8 8.25v6" />
+      <path d="M1.5 5.5h13" />
+      <path d="M4.5 8.5h7M4.5 11h4" />
     </>,
   ),
   // Collaboration: two people.

@@ -1,6 +1,5 @@
-/* The scenes' shared build (components/hero-logo-board.tsx, hero-photo-board.tsx,
-   hero-together-board.tsx; docs/specs/019-marketing/marketing-site.md "Story
-   beats"). Every mark plays once at its own delay (--d): the window's group is remounted each time it
+/* The scene's build (components/hero-together-board.tsx; docs/specs/019-marketing/marketing-site.md
+   "Story beats"). Every mark plays once at its own delay (--d): the window's group is remounted each time it
    plays, and its veil (hero-fade) covers the last second, so nothing has to clear on a loop. Settled
    (.hero-static) and under reduced motion every mark shows its finished frame. */
 

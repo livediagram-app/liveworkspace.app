@@ -19,7 +19,6 @@ import {
   ToolbarMenuButton,
   ToolbarStrip,
 } from './hero-editor-chrome';
-import type { BarCategory } from './hero-pages-bar';
 
 // Every window's diagram is drawn in this box on a wide screen.
 const LANDSCAPE_VIEWBOX = '0 -60 600 400';
@@ -53,7 +52,6 @@ export function EditorWindow({
   veil,
   shared,
   overlay,
-  bar,
   canvasClassName = 'h-[460px] sm:h-[360px]',
 }: {
   // What the window shows, in a line: its text alternative (BrowserWindow).
@@ -71,8 +69,6 @@ export function EditorWindow({
   shared: boolean;
   // Drawn over the canvas, above the diagram (the Build yours button).
   overlay?: ReactNode;
-  // The palette strip's categories, when the page is not Pages' (a model page's 3D tools).
-  bar?: readonly (readonly BarCategory[])[];
   // The canvas's size: the hero's fixed heights, or an aspect ratio where the window's width
   // varies with its column (a landing beat), so the scene keeps its proportions.
   canvasClassName?: string;
@@ -149,13 +145,10 @@ export function EditorWindow({
           {/* The Toolbar panel layout (docs/specs/007-editor/toolbar-layout.md): the Palette is a
               strip at the top centre and a menu button stands where the Explorer would float. */}
           <ToolbarMenuButton tab={tabs.find((t) => t.active)?.name ?? tabs[0]!.name} />
-          <ToolbarStrip bar={bar} />
+          <ToolbarStrip />
 
           {/* The canvas cluster (static chrome), drawn from the editor's own glyphs. */}
-          <CanvasCluster
-            kind={bar ? 'model' : 'pages'}
-            className="absolute bottom-2 right-2 z-10 hidden sm:flex"
-          />
+          <CanvasCluster className="absolute bottom-2 right-2 z-10 hidden sm:flex" />
 
           {/* The diagram centres in the canvas below the strip, with clear space under it (more on a
               phone, whose portrait layouts run nearer the top), so nothing crowds the toolbar. */}

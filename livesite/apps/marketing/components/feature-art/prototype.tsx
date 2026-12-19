@@ -1,6 +1,6 @@
-// The Logos section's clickable prototype card (docs/specs/007-editor/wireframe-pages.md "Clickable prototypes"):
+// The Site Pages section's clickable prototype card (docs/specs/007-editor/wireframe-pages.md "Clickable prototypes"):
 // Prototype mode's bar over a phone screen, a press on the linked button, and the next screen sliding in. Same
-// vocabulary as ./logo-more (page-kit's colours, the fa-e-* loops in app/feature-art/pages.css); under reduced motion
+// vocabulary as ./site-pages (page-kit's colours, the fa-e-* loops in app/feature-art/pages.css); under reduced motion
 // it shows its finished frame.
 
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';

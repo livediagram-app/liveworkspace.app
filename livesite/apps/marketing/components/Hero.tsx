@@ -48,14 +48,14 @@ export function Hero() {
             data-hero-anchor="title"
             className="mx-auto mt-7 max-w-4xl text-balance sm:mt-8 text-[clamp(2.5rem,7vw,5rem)] font-semibold xl:text-[4.25rem] 2xl:text-[4.75rem] leading-[1.02] tracking-tight"
           >
-            What are you designing today?
+            What are you building today?
           </h1>
           <p
             data-hero-anchor="lead"
             className="mx-auto mt-6 sm:mt-7 max-w-2xl text-pretty xl:max-w-[35rem] 2xl:max-w-[40rem] text-lg leading-relaxed text-(--hero-muted) sm:text-xl"
           >
-            Pick a starting point and make it on pages. Design a logo, wireframe an app, edit a
-            photo in layers or model a part to 3D print, then share one link and finish it together.
+            Pick a starting point and lay out every page of your site, at desktop, tablet and phone
+            sizes, then share one link and finish it together.
           </p>
           <HeroSearch />
         </div>

@@ -1,6 +1,6 @@
 // The Logos section's wireframe and picture cards beyond the first screens (docs/specs/009-elements/components.md,
 // docs/specs/009-elements/picture-crop-and-mask.md): a component's main redrawing its instances on every screen, and a
-// picture cropped, masked and turned grey. Same vocabulary as ./logo-more and ./prototype (page-kit's colours, the
+// picture cropped, masked and turned grey. Same vocabulary as ./site-pages and ./prototype (page-kit's colours, the
 // fa-e-* loops in app/feature-art/pages.css); under reduced motion each shows its finished frame.
 
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';

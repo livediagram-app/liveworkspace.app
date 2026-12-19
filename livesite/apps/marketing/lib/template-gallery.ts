@@ -54,15 +54,10 @@ export function galleryTemplates(): GalleryTemplate[] {
 }
 
 // Blanks the row already shows by another name, left off rather than shown twice.
-const SHOWN_AS_ANOTHER_BLANK: readonly string[] = [
-  // One blank wireframe stands for all five (docs/specs/007-editor/wireframe-pages.md "Templates").
-  'blank-wireframe-tablet',
-  'blank-wireframe-browser',
-  'blank-wireframe-laptop',
-  'blank-wireframe-watch',
-];
+// The laptop blank: a site's three breakpoints are Desktop, Tablet and Phone, and the desktop page stands for it.
+const SHOWN_AS_ANOTHER_BLANK: readonly string[] = ['blank-wireframe-laptop'];
 
-// Blank Slate's blanks: a blank of each page kind (the empty page that asks what it is for is the × instead).
+// Blank Slate's blanks: a blank page at each breakpoint (the empty page that asks what it is for is the × instead).
 const BLANK_SLATE_KINDS = EXTRA_BLANK_TEMPLATES.filter((k) => !SHOWN_AS_ANOTHER_BLANK.includes(k));
 
 // Blank Slate: every blank and nothing else, in its fixed order.

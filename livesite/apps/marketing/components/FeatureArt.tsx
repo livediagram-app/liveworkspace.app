@@ -20,16 +20,10 @@ export * from './feature-art/versatility-more';
 export * from './feature-art/pages';
 export * from './feature-art/pages-export';
 export * from './feature-art/pages-more';
-// Logo and wireframe pages.
-export * from './feature-art/logo';
-export * from './feature-art/logo-more';
+// Site pages in their device frames.
+export * from './feature-art/site-pages';
 export * from './feature-art/prototype';
 export * from './feature-art/wireframe-more';
-// Photo pages (docs/specs/031-photo/photo-pages.md).
-export * from './feature-art/photo';
-export * from './feature-art/photo-sizes';
-// 3D model pages (docs/specs/032-model/model-pages.md).
-export * from './feature-art/model';
 // Keeping and handing over the work, and what travels between apps.
 export * from './feature-art/history';
 export * from './feature-art/library';

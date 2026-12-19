@@ -20,25 +20,16 @@ import { heroSceneData, type HeroSceneKey } from './hero-scene-data';
 // whole set put every board in its JavaScript. The board is drawn only once the window plays
 // (below), and its code is fetched as the window mounts, well before that.
 const BOARD_LOADERS: Record<HeroSceneKey, () => Promise<ComponentType>> = {
-  logo: () => import('./hero-logo-board').then((m) => m.LogoBoard),
-  photo: () => import('./hero-photo-board').then((m) => m.PhotoBoard),
-  model: () => import('./hero-model-board').then((m) => m.ModelBoard),
   together: () => import('./hero-together-board').then((m) => m.TogetherBoard),
 };
 const BOARDS: Record<HeroSceneKey, ComponentType> = {
-  logo: dynamic(BOARD_LOADERS.logo, { ssr: false }),
-  photo: dynamic(BOARD_LOADERS.photo, { ssr: false }),
-  model: dynamic(BOARD_LOADERS.model, { ssr: false }),
   together: dynamic(BOARD_LOADERS.together, { ssr: false }),
 };
 
 // What each scene's window shows, in a line: the window's text alternative (Work Tracker 1689). The window is one
 // picture to assistive tech and AI tools (BrowserWindow), so this is all they read of it.
 const SCENE_LABELS: Record<HeroSceneKey, string> = {
-  logo: "The Bloom brand's logo being designed in livesite",
-  photo: 'A photo being edited for the Bloom brand in livesite',
-  model: 'A 3D model for the Bloom brand in livesite',
-  together: 'A Spring launch design in livesite, several people editing it live',
+  together: 'A Spring launch site in livesite, several people editing it live',
 };
 
 // The hero's build cycle (HeroIllustration.tsx CYCLE_MS): the scene's keyframes and its closing
@@ -113,7 +104,6 @@ export function FeatureScene({ scene: key }: { scene: HeroSceneKey }) {
         tabs={scene.tabs}
         shared={scene.shared}
         viewBox={scene.landscapeViewBox}
-        bar={scene.bar}
         playing={playing}
         veil={veil}
         design={drawn ? <Board /> : null}

@@ -11,37 +11,16 @@ import { toGallery, type GalleryTemplate } from '@/lib/template-gallery';
 export const SECTION_TEMPLATES_MAX = 9;
 
 export const SECTION_TEMPLATE_KINDS: Readonly<Record<string, readonly TemplateKind[]>> = {
-  logos: [
-    'logo-design',
-    'logo-lockups',
-    'logo-wordmarks',
-    'logo-emblems',
-    'logo-marks',
-    'wireframe-mobile-app',
+  pages: [
     'wireframe-website',
-    'wireframe-dashboard',
-    'wireframe-app-onboarding',
+    'wireframe-portfolio',
+    'wireframe-blog',
+    'wireframe-company-site',
+    'wireframe-online-store',
+    'wireframe-event-site',
+    'wireframe-launch-site',
   ],
-  photos: ['photo-edit'],
-  models: [
-    'blank-model',
-    'model-keyring',
-    'model-door-sign',
-    'model-phone-stand',
-    'model-wall-hook',
-    'model-cable-tidy',
-    'model-pen-pot',
-    'model-coaster',
-    'model-plant-label',
-  ],
-  collaboration: [
-    'wireframe-website',
-    'wireframe-mobile-app',
-    'wireframe-project-tool',
-    'wireframe-social-app',
-    'logo-design',
-    'photo-edit',
-  ],
+  collaboration: ['wireframe-website', 'wireframe-launch-site', 'wireframe-company-site'],
 };
 
 const BY_KIND = new Map(TEMPLATES.map((t) => [t.kind, t]));

@@ -42,11 +42,11 @@ export function heroSearch(query: string, limit = HERO_SEARCH_LIMIT): HeroMatch[
 // HTML (no script) shows this opening hand, left to right: all five from a laptop's width up, the middle
 // three on a phone.
 export const HERO_FAN_OPENING: readonly TemplateKind[] = [
-  'wireframe-tablet-app',
-  'wireframe-mobile-app',
-  'logo-design',
+  'wireframe-event-site',
+  'wireframe-portfolio',
   'wireframe-website',
-  'wireframe-watch-app',
+  'wireframe-blog',
+  'wireframe-online-store',
 ];
 
 // How many cards the fan holds at once: fewer than the pool, so there is always another template to deal in.
@@ -94,11 +94,11 @@ export function heroTemplate(kind: TemplateKind): HeroMatch {
 // Five: the wall's sixth place holds the tour (liveworkspace/docs/specs/006-media/tours.md).
 export const HERO_BOARD_SLOTS = 5;
 export const HERO_BOARD_OPENING: readonly TemplateKind[] = [
-  'logo-design',
-  'wireframe-mobile-app',
-  'photo-edit',
-  'wireframe-tablet-app',
-  'wireframe-dashboard',
+  'wireframe-portfolio',
+  'wireframe-launch-site',
+  'wireframe-blog',
+  'wireframe-company-site',
+  'wireframe-event-site',
 ];
 
 // This visit's five: the first HERO_BOARD_SLOTS of a shuffled pool (fewer if the pool is smaller).
