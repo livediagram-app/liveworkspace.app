@@ -1,18 +1,21 @@
-// The Google Drive mirror's side of the index (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The index"): the per-person
-// `drive_mirrored` flag (`/app/people/:id/drive`), and the change signal that tells the service a flagged person's
-// own items or folders changed. Its key, and acting for a person with it, are auth.ts's.
+// The Google Drive mirror's side of the index (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The index", "A
+// team's mirror"): the per-person `drive_mirrored` flag (`/app/people/:id/drive`), a team's flag with its audit rows
+// (`/app/teams/:id/drive`), and the change signal that tells the service a flagged person's own items or folders, or a
+// flagged team's, changed. Its key, and acting for a person or a team with it, are auth.ts's.
 //
-// A request collects the people whose personal items or folders it changed (touchItem), with the items it moved or
-// deleted for good while live, and once it has answered, one indexed read finds which of them are flagged and each
-// is signalled once. Without the DRIVE binding nothing is read or sent, so a deployment with no one connected pays
-// nothing.
+// A request collects the people whose personal items or folders it changed, and the teams whose items or folders it
+// changed (touchItem), with the items it moved or deleted for good while live, and once it has answered, one indexed
+// read each finds which of them are flagged and each is signalled once. Without the DRIVE binding nothing is read or
+// sent, so a deployment with no one connected pays nothing.
 
+import { accountsAdminTeams, type AdminTeams } from './accounts-access';
 import { eachLimited } from './app-calls';
 import { isDriveCaller } from './auth';
 import { isId } from './codec';
 import { APP_CALL_CONCURRENCY } from './config';
 import type { Env } from './env';
-import { badRequest, forbidden, json, noContent, notFound, unauthorized } from './http';
+import { badRequest, forbidden, json, noContent, notFound, readObject, unauthorized } from './http';
+import { driveAuditStatement } from './team-audit';
 
 // The service's change route, reached through the DRIVE binding (the host is never looked up).
 const CHANGES_URL = 'https://drive/app/changes';
@@ -21,37 +24,43 @@ const CHANGES_URL = 'https://drive/app/changes';
 // ten on their own in a pass, so a whole read is what it would do anyway).
 export const DRIVE_SIGNAL_ITEMS_MAX = 100;
 
-// The people a request changed the personal items or folders of, each signalled at most once, with the ids of the
-// items it moved or deleted for good while live: those leave updatedAt alone, so the mirror's read of what changed
-// can't see them, and it reads each on its own (liveworkspace/docs/specs/005-drive/drive.md "Cadence").
+// The people a request changed the personal items or folders of, and the teams it changed the items or folders of
+// (keyed `team:<id>`; an account id never holds a `:`), each signalled at most once, with the ids of the items it
+// moved or deleted for good while live: those leave updatedAt alone, so the mirror's read of what changed can't see
+// them, and it reads each on its own (liveworkspace/docs/specs/005-drive/drive.md "Cadence").
 export type DriveTouched = Map<string, Set<string>>;
 
-// An item or folder row before or after a change: only a personal one is mirrored, and it is its owner's. `moved`
-// names the item when the change leaves its updatedAt alone (a move, a delete for good of a live item).
+const TEAM_KEY = 'team:';
+export const teamDriveKey = (teamId: string) => `${TEAM_KEY}${teamId}`;
+
+// An item or folder row before or after a change: a personal one is its owner's mirror's, a team's the team's.
+// `moved` names the item when the change leaves its updatedAt alone (a move, a delete for good of a live item).
 export function touchItem(
   touched: DriveTouched,
   row: { owner_id: string; team_id: string | null },
   moved?: string,
 ): void {
-  if (row.team_id !== null) return;
-  let ids = touched.get(row.owner_id);
+  const key = row.team_id === null ? row.owner_id : teamDriveKey(row.team_id);
+  let ids = touched.get(key);
   if (!ids) {
     ids = new Set();
-    touched.set(row.owner_id, ids);
+    touched.set(key, ids);
   }
   if (moved !== undefined) ids.add(moved);
 }
 
-// The signal's body: the moved ids when there are any, a whole read when asked or past DRIVE_SIGNAL_ITEMS_MAX.
+// The signal's body: whose (a person's or a team's), the moved ids when there are any, a whole read when asked or
+// past DRIVE_SIGNAL_ITEMS_MAX.
 function signalBody(
-  personId: string,
+  key: string,
   at: number,
   moved: ReadonlySet<string> | undefined,
   full: boolean,
 ): Record<string, unknown> {
+  const who = key.startsWith(TEAM_KEY) ? { teamId: key.slice(TEAM_KEY.length) } : { personId: key };
   const itemIds = [...(moved ?? [])];
-  if (full || itemIds.length > DRIVE_SIGNAL_ITEMS_MAX) return { personId, at, full: true };
-  return itemIds.length > 0 ? { personId, at, itemIds } : { personId, at };
+  if (full || itemIds.length > DRIVE_SIGNAL_ITEMS_MAX) return { ...who, at, full: true };
+  return itemIds.length > 0 ? { ...who, at, itemIds } : { ...who, at };
 }
 
 // Tells the service, for each flagged person among `people`, that their mirror has something to catch up on: with
@@ -69,24 +78,41 @@ export async function sendDriveSignals(
   const touched: DriveTouched =
     people instanceof Map ? people : new Map([...people].map((id) => [id, new Set<string>()]));
   // A guest is never flagged.
-  const ids = [...touched.keys()].filter((id) => !id.startsWith('guest_'));
-  if (ids.length === 0) return;
+  const keys = [...touched.keys()];
+  const persons = keys.filter((id) => !id.startsWith('guest_') && !id.startsWith(TEAM_KEY));
+  const teams = keys.flatMap((k) => (k.startsWith(TEAM_KEY) ? [k.slice(TEAM_KEY.length)] : []));
+  if (persons.length === 0 && teams.length === 0) return;
   try {
-    const { results } = await env.INDEX_DB.prepare(
-      'SELECT person_id FROM drive_people WHERE person_id IN (SELECT value FROM json_each(?))',
-    )
-      .bind(JSON.stringify(ids))
-      .all<{ person_id: string }>();
-    if (results.length === 0) return;
+    const db = env.INDEX_DB;
+    const [flaggedPeople, flaggedTeams] = await Promise.all([
+      persons.length === 0
+        ? []
+        : db
+            .prepare(
+              'SELECT person_id FROM drive_people WHERE person_id IN (SELECT value FROM json_each(?))',
+            )
+            .bind(JSON.stringify(persons))
+            .all<{ person_id: string }>()
+            .then((r) => r.results.map((row) => row.person_id)),
+      teams.length === 0
+        ? []
+        : db
+            .prepare(
+              'SELECT team_id FROM drive_teams WHERE team_id IN (SELECT value FROM json_each(?))',
+            )
+            .bind(JSON.stringify(teams))
+            .all<{ team_id: string }>()
+            .then((r) => r.results.map((row) => teamDriveKey(row.team_id))),
+    ]);
+    const flagged = [...flaggedPeople, ...flaggedTeams];
+    if (flagged.length === 0) return;
     const key = env.DRIVE_KEY_INDEX?.trim() ?? '';
-    await eachLimited(results, APP_CALL_CONCURRENCY, async ({ person_id: personId }) => {
+    await eachLimited(flagged, APP_CALL_CONCURRENCY, async (who) => {
       try {
         const res = await drive.fetch(CHANGES_URL, {
           method: 'POST',
           headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-          body: JSON.stringify(
-            signalBody(personId, at, touched.get(personId), options.full === true),
-          ),
+          body: JSON.stringify(signalBody(who, at, touched.get(who), options.full === true)),
         });
         if (!res.ok) console.warn('index: drive-signal failed', { status: res.status });
       } catch (err) {
@@ -129,4 +155,77 @@ export async function handleDriveFlag(
     return json({ mirrored: row !== null });
   }
   return notFound();
+}
+
+// The most a team's Drive folder name may be (drive.md "The folder").
+export const DRIVE_FOLDER_NAME_MAX = 100;
+
+const readFolderName = (value: unknown): string | null => {
+  if (typeof value !== 'string') return null;
+  const name = value.trim();
+  return name.length > 0 && name.length <= DRIVE_FOLDER_NAME_MAX ? name : null;
+};
+
+/** /app/teams/:id/drive with the service's key (drive.md "A team's mirror", "The index's side"): `GET ?person=`
+ *  answers whether the team is mirrored and whether that person runs it now (accounts' answer, null when it can't
+ *  say); `PUT`, `PATCH` and `DELETE` set the flag, note a renamed folder, or clear it, each with its audit row in one
+ *  batch. */
+export async function handleTeamDriveFlag(
+  request: Request,
+  env: Env,
+  teamId: string,
+  adminTeams: AdminTeams = accountsAdminTeams(env),
+): Promise<Response> {
+  if (!(await isDriveCaller(request, env))) return unauthorized();
+  if (!isId(teamId) || teamId.includes(':')) return badRequest();
+  const db = env.INDEX_DB;
+  if (request.method === 'GET') {
+    const person = new URL(request.url).searchParams.get('person') ?? '';
+    if (!isId(person) || person.includes(':') || person.startsWith('guest_')) return badRequest();
+    const [row, runs] = await Promise.all([
+      db
+        .prepare('SELECT 1 AS found FROM drive_teams WHERE team_id = ?')
+        .bind(teamId)
+        .first<{ found: number }>(),
+      adminTeams(person),
+    ]);
+    return json({ mirrored: row !== null, admin: runs ? runs.has(teamId) : null });
+  }
+  if (request.method !== 'PUT' && request.method !== 'PATCH' && request.method !== 'DELETE')
+    return notFound();
+  const body = await readObject(request);
+  const actorId = body?.actorId;
+  const folder = readFolderName(body?.folderName);
+  if (typeof actorId !== 'string' || !isId(actorId) || actorId.includes(':') || !folder)
+    return badRequest();
+  const at = Date.now();
+  if (request.method === 'PATCH') {
+    const from = readFolderName(body?.from);
+    if (!from) return badRequest();
+    await driveAuditStatement(db, {
+      type: 'drive_folder_changed',
+      teamId,
+      actorId,
+      folder,
+      from,
+      at,
+    }).run();
+    return noContent();
+  }
+  const connected = request.method === 'PUT';
+  await db.batch([
+    connected
+      ? db
+          .prepare('INSERT INTO drive_teams (team_id, since) VALUES (?, ?) ON CONFLICT DO NOTHING')
+          .bind(teamId, at)
+      : db.prepare('DELETE FROM drive_teams WHERE team_id = ?').bind(teamId),
+    driveAuditStatement(db, {
+      type: connected ? 'drive_connected' : 'drive_disconnected',
+      teamId,
+      actorId,
+      folder,
+      at,
+    }),
+  ]);
+  return noContent();
 }

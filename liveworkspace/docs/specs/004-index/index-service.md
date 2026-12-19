@@ -87,7 +87,7 @@ apps/index/src/webhooks/      connections (once webhooks): the routes, the outbo
     `drive.test.ts`);
   - setting the person's `drive_mirrored` flag (`drive_people`): `PUT` / `DELETE /app/people/:id/drive` (`204`),
     `GET` → `{ mirrored }`. Purging a person clears it;
-  - a team's mirror ([drive.md "A team's mirror"](../005-drive/drive.md#a-teams-mirror)): with `X-Index-Team` beside
+  - a team's mirror ([drive.md "A team's mirror"](../005-drive/drive.md#a-teams-mirror)): with `X-Index-Drive-Team` beside
     the two headers above, reading (`GET` only) that team's items, folders and Trash, each list narrowed to the
     team's scope; and the team's flag (`drive_teams`) with its audit row in one batch, `PUT` / `PATCH` / `DELETE
 /app/teams/:id/drive` (`204`), `GET ?person=<id>` → `{ mirrored, admin }` (accounts' answer now, `admin` null

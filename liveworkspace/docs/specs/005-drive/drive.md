@@ -631,7 +631,7 @@ a code can only connect the team it was asked for.
   `DELETE` `{ actorId, folderName }`, with the service's key: the `drive_teams` row set or cleared and the audit row
   written in one batch (`204`). `GET /app/teams/:id/drive?person=<id>` answers `{ mirrored, admin }`, `admin` being
   whether that person runs the team now (accounts' answer), or null when accounts can't say.
-- **Acting for the team.** With `X-Index-App: drive`, `X-Index-Person: <connecting admin>` and `X-Index-Team:
+- **Acting for the team.** With `X-Index-App: drive`, `X-Index-Person: <connecting admin>` and `X-Index-Drive-Team:
 <team id>`, the index lets the service read that team's items, folders and Trash (`GET` only: any other method
   answers `404`), every list narrowed to the team's scope and an item of anyone else's answering `404`. The service
   checks the admin is still one before each pass, so the index trusts the key as it does for a person's mirror.
@@ -764,7 +764,7 @@ The service reaches the index through its `INDEX` service binding.
   The index takes this as the person (`delegatedPersonOf`), with two differences from an app's delegate: lists are
   not forced to one app (an `app` filter, if given, still applies), and only the person's **personal** items are
   reachable, never a team's or one shared with them, by read or write (a team item answers `404`). Folders are the
-  person's own tree, as for any caller. `X-Index-Teams` is ignored for this key. A guest id is refused (`403`).
+  person's own tree, as for any caller. `X-Index-Teams` is ignored for this key; `X-Index-Drive-Team` makes it a team's mirror ([A team's mirror](#a-teams-mirror)). A guest id is refused (`403`).
 - **The flag.** `PUT /app/people/:id/drive` and `DELETE /app/people/:id/drive` (same key) set and clear the person's
   `drive_mirrored` flag (`204`); `GET` answers `{ mirrored }`. Purging a person clears it.
 - **The change signal.** After any write that changes a flagged person's personal item or folder, the index calls
