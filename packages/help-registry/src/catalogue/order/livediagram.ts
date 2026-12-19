@@ -149,6 +149,7 @@ export const ORDER: readonly string[] = [
   'canvas/draw-mode/draw-tour',
   'canvas/workshop-mode/workshop-tour',
   'canvas/event-storming-boards',
+  'canvas/trace',
   'tabs/using-tabs',
   'tabs/tab-folders',
   'tabs/linking-tabs',

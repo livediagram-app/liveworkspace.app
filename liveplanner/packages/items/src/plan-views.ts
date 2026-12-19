@@ -24,6 +24,7 @@ import { ITEM_TYPES, LEGACY_PARENT_GROUPING, type ItemTypeDef } from './item-typ
 import { isCardSearchFilters } from './card-search';
 import { isPlanViewStatuses } from './plan-view-statuses';
 import { FLOW_RANGE_DEFAULT, isFlowRange, type FlowRange } from './flow-metrics';
+import { isForecastSettings } from './forecast';
 import {
   BUILT_IN_DATES,
   isViewFieldId,
@@ -60,6 +61,7 @@ export const PLAN_VISUALISATIONS = [
   'cycle-time',
   'throughput',
   'cumulative-flow',
+  'forecast',
 ] as const;
 export type PlanVisualisation = (typeof PLAN_VISUALISATIONS)[number];
 
@@ -137,6 +139,12 @@ export function isPlanViewSettings(value: unknown): boolean {
   if (v['statuses'] !== undefined && !isPlanViewStatuses(v['statuses'])) return false;
   // A flow chart's range ("Flow charts"): one of FLOW_RANGES (30, the default, is accepted and never written).
   if (v['rangeDays'] !== undefined && !isFlowRange(v['rangeDays'])) return false;
+  // A Forecast's scope and question ("Forecast"), only on a Forecast.
+  if (
+    v['forecast'] !== undefined &&
+    (v['view'] !== 'forecast' || !isForecastSettings(v['forecast']))
+  )
+    return false;
   const w = v['namesWidth'];
   if (
     w !== undefined &&
@@ -272,8 +280,9 @@ export function planViewSize(view: unknown): { width: number; height: number } {
 
 // The visualisations the palette offers. Status Breakdown is retired: one already placed still draws, but no new
 // one is made (docs/specs/026-plan/plan-views.md "Visualisations").
+// Forecast is made only by the Forecast tool's Add to Dashboard, which picks its scope ("Forecast").
 export const PLAN_PALETTE_VISUALISATIONS: readonly PlanVisualisation[] = PLAN_VISUALISATIONS.filter(
-  (v) => v !== 'status-mix',
+  (v) => v !== 'status-mix' && v !== 'forecast',
 );
 
 // A view's name, as its palette tile and header say it.
@@ -288,6 +297,7 @@ export const PLAN_VISUALISATION_LABELS: Readonly<Record<PlanVisualisation, strin
   'cycle-time': 'Cycle Time',
   throughput: 'Throughput',
   'cumulative-flow': 'Cumulative Flow',
+  forecast: 'Forecast',
 };
 
 // The flow charts (docs/specs/026-plan/plan-views.md "Flow charts"): they read the plan's history over a range, not

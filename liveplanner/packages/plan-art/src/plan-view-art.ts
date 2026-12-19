@@ -14,6 +14,7 @@ import {
   PRIORITY_LABELS,
   STATUS_PHASES,
   flowRangeOf,
+  forecastWindowOf,
   STATUS_PHASE_LABELS,
   breakdownGroupingOf,
   breakdownTitle,
@@ -117,6 +118,8 @@ export function planViewArt(el: ShapeElement, data: PlanArtData, surface: Canvas
     case 'throughput':
     case 'cumulative-flow':
       return inPlanFont(flowArt(input, view));
+    case 'forecast':
+      return inPlanFont(forecastArt(input));
     default:
       return inPlanFont(statusMixArt(input));
   }
@@ -128,6 +131,14 @@ function flowArt({ rect, p, settings, title }: ViewArtInput, view: FlowView): st
   const name = `${titled(PLAN_VISUALISATION_LABELS[view], title)} · Last ${flowRangeOf(settings)} Days`;
   const frame = viewFrame(rect, p, name);
   return frame.markup + emptyBody(frame.body, p, 'Open the plan to see the flow.');
+}
+
+// A Forecast (docs/specs/026-plan/plan-views.md "Forecast", "Images"): like a flow chart, its frame named with its
+// history window, and a line saying where the forecast is.
+function forecastArt({ rect, p, settings, title }: ViewArtInput): string {
+  const name = `${titled(PLAN_VISUALISATION_LABELS.forecast, title)} · Last ${forecastWindowOf(settings)} Days`;
+  const frame = viewFrame(rect, p, name);
+  return frame.markup + emptyBody(frame.body, p, 'Open the plan to see the forecast.');
 }
 
 // The phase key, top right of a body (PhaseLegend).

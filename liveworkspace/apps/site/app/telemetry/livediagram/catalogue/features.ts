@@ -807,6 +807,30 @@ export const COMPARE_VERSIONS_REVERTED = chart(
   { types: ['CompareVersions'] },
 );
 
+// Trace in the footer's Tools (livediagram docs/specs/008-canvas/trace.md "Telemetry"): the tool opened, the routes
+// between two boxes asked for, and a trace copied as a list. Never a label, an id or a count.
+export const TRACE_OPENED = opened(
+  'Trace Opened',
+  'Trace opened in Tools, to see what a box depends on and affects.',
+  (t) => t === 'Trace',
+);
+
+export const TRACE_ROUTES = chart(
+  'UI',
+  'Used',
+  'Trace Routes Asked For',
+  'A second box picked in Trace, to list the routes between the two.',
+  { types: ['TraceRoutes'] },
+);
+
+export const TRACE_COPIES = chart(
+  'UI',
+  'Used',
+  'Trace Copied as List',
+  'A trace or a route put on the clipboard with Copy as List.',
+  { types: ['TraceCopy'] },
+);
+
 export const SETTINGS_CATEGORIES_VISITED = opened(
   'Settings Categories Visited',
   'A category picked inside the open Settings dialog: Appearance, Editor, Account and the rest.',
@@ -975,6 +999,9 @@ export const PANELS_OPENED: MetricStack = {
     AI_DRAW_REFUSED,
     COMPARE_VERSIONS_OPENED,
     COMPARE_VERSIONS_REVERTED,
+    TRACE_OPENED,
+    TRACE_ROUTES,
+    TRACE_COPIES,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
     PICKERS_OPENED,
