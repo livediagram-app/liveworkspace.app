@@ -799,7 +799,9 @@ The popover is portal-rendered (it escapes the canvas transform), anchored to th
 
 ### Inside the popover
 
-- Header: "Comments (n)" + a **Resolve / Resolved** toggle + close button.
+- Header: "Comments (n)" + a **Resolve / Resolved** toggle + close button. The popover is wide enough for the whole
+  row in its widest state (Send to Plan, **Resolved** with **Reopen**, close), and should it still run short the title
+  truncates first, so close is never cut off at the popover's edge.
 - Scrolling list of comments (oldest first). Each row shows the author's circular initial badge (in their colour), their name, a relative timestamp ("3m ago"), and the text. Hovering a row reveals a delete button (disabled when the thread is resolved).
 - Under each comment's text, its **reactions** (👍 👎 😄 🎉 ❤️ 👀): a chip per emoji with its count, yours highlighted, toggled by a press, with an **Add Reaction** button in the row's actions that opens the six in place ([Comment Reactions](../012-collaboration/comment-reactions.md)).
 - Reply box at the bottom with a textarea + Comment button. **Cmd/Ctrl + Enter** submits.
