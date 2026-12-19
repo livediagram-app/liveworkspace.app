@@ -318,9 +318,12 @@ describe('SubscriptionProvider', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { rerender } = render(page(0));
     await screen.findByText('You’re on Pro');
-    // The notice starts its clock in an effect, which a slow machine can run after the text is found: let it
-    // start before counting the seconds.
-    await act(async () => {});
+    // The notice starts its clock in an effect. The read answered outside act, so React runs that effect from its own
+    // scheduler, on the faked timers: run what is due now, so the clock starts before the seconds are counted (on a
+    // slow machine it otherwise started inside the first second, and the notice stayed past the last one).
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
     // It rendered every second: each render used to start the clock again, and it never left.
     for (let second = 1; second < SUBSCRIBED_NOTICE_MS / 1000; second += 1) {
       act(() => void vi.advanceTimersByTime(1000));
