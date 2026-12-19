@@ -80,6 +80,11 @@ export async function teamConnection({ request, deps, person }: TeamCtx): Promis
     return noContent();
   }
   if (request.method === 'PATCH') {
+    // A rename writes to Drive: it waits for Pro for Teams, as every other write does.
+    if (admin.included === false) {
+      logTeam('team-rename', 'team_needs_pro', person);
+      return fail('team_needs_pro');
+    }
     const outcome = await mirror.renameTeamFolder(key, person, folderName!);
     logTeam('team-rename', outcome, person);
     if (outcome !== 'ok') return fail(outcome);

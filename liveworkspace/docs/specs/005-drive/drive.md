@@ -530,10 +530,12 @@ paid by the team or by its organisation. A member's own Pro never reaches it.
 - **The server decides, from the team's tier now.** The index answers it beside whether the admin runs the team
   (`GET /app/teams/:id/drive?person=` → `included`), from the team's entitlement on the subscription client's minute
   cache: `true` with Pro off (every team keeps the mirror, as before Pro), `false` on Free, `null` while the
-  subscription service can't say and nothing is remembered. No browser sends a tier, and nothing is stored about it:
-  the pause below is read from the tier each time.
-- **Connecting needs it.** `POST /api/drive/state` and `POST /api/drive/connect` for a team on Free are refused
-  `403 team_needs_pro` before anyone leaves for Google; while the tier can't be learnt, `503 team_unavailable`.
+  subscription service can't say and nothing is remembered. No browser sends a tier, and no D1 row holds it: the
+  pause below is read from the tier each time, and the team's object only notes that it paused
+  (`paused_reason: plan`) so the first pass back reads the whole picture.
+- **Connecting needs it.** A consent `state`, a connect and a rename of the folder (which writes to Drive) for a
+  team on Free are refused `403 team_needs_pro`, before anyone leaves for Google; while the tier can't be learnt, a
+  connect is `503 team_unavailable`.
 - **A team that drops to Free is paused, never undone.** Each pass asks first (the same call as the admin check). On
   Free the pass stops before it reads a token, the picture or Drive: nothing more is written, and nothing in the
   folder is deleted, binned or moved. The connection, its sealed token, its rows and the folder are all kept, and the

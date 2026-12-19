@@ -274,8 +274,8 @@ person id as additional data. The consent `state` and the channel token are HMAC
   unwritten; the folder's name is put back), so `planOutbound` writes liveworkspace's state back over it.
   `adoptExisting` keeps only files tagged `lwTeam = <teamId>` (a person's keeps only files with no `lwTeam`).
 - **Tags.** `PassState.extraProperties` adds `lwTeam` to every file and folder a team's pass makes.
-- **Pro for Teams at the routes.** `teamState` and `teamConnect` refuse `team_needs_pro` when `teamAccess` answers
-  `included: false`, and `team_unavailable` when null. `teamConnection` and `teamCheck` pass `included` to
+- **Pro for Teams at the routes.** `teamState`, `teamConnect` and `teamConnection`'s `PATCH` (a rename) refuse
+  `team_needs_pro` when `teamAccess` answers `included: false`; a connect is `team_unavailable` when it is null. `teamConnection` and `teamCheck` pass `included` to
   `teamSummary`, whose `teamAnswer` adds it and answers `reason: 'plan'` for a connected mirror on Free (its status
   as it was), or for one still marked `plan` while the tier can't be learnt. A Check now on Free answers the summary
   and runs no pass.

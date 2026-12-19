@@ -719,6 +719,15 @@ describe('a team’s routes', () => {
     expect(
       await (await call(`/api/drive/team-connection?team=${TEAM}`, { bearer })).json(),
     ).toMatchObject({ connected: true, included: false, status: 'ok', reason: 'plan' });
+    // Renaming the folder writes to Drive, so it waits for the upgrade too.
+    const rename = await call('/api/drive/team-connection', {
+      method: 'PATCH',
+      bearer,
+      body: { teamId: TEAM, folderName: 'Renamed' },
+    });
+    expect(rename.status).toBe(403);
+    expect(await rename.json()).toEqual({ error: 'team_needs_pro' });
+    expect(h.store.connection()!.rootName).toBe('Acme');
     // Check now on Free: the pass stops at its gate, and Drive is left alone.
     const googleBefore = h.google.requests.length;
     h.clock.advance(60_000);
