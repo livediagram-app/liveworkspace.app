@@ -23,6 +23,7 @@ import { announceToastFloorChange } from '@liveworkspace/ui/toast';
 import { voiceInputListening } from '@liveworkspace/ui/voice-input';
 import { VIEWPORT_EDGE_MARGIN as EDGE } from '../../lib/clamp-to-viewport';
 import { usePopoverLayer } from './popover-stack';
+import { focusControl } from './anchor-focus';
 
 const GAP = 6; // space between the anchor and the panel (a pointer's arrow, half of it showing, fills it)
 const ARROW = 12; // a pointer arrow's square, before its quarter turn
@@ -177,7 +178,7 @@ export function AnchoredPopover({
   const side = useRef<AnchoredSide | undefined>(undefined);
   const close = () => {
     onClose();
-    anchor.focus({ preventScroll });
+    focusControl(anchor, preventScroll);
   };
   const closeRef = useRef(close);
   const escapeRef = useRef(onEscape);

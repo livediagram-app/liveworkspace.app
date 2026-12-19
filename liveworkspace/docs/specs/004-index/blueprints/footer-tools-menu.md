@@ -171,8 +171,11 @@ Vote's dots), `active?` (its own panel open: pressed in the bar) and `keepInZen?
   `ToolPinLine` above the grid while pins are offered, and says "<tool> pinned/unpinned" in its live region. It
   publishes `setToolsOpenState({ id, from, close })` while a tool is open, so the bar knows a pinned button's tool is open
   from it.
-- `requestToolsView(id, now, from?)`: `from` is the pinned button. Tools hangs from it (`hungFrom`, while connected),
-  and focus goes back to it on close. `TOOLS_HOME` (`''`) asks for the list (Choose Pinned Tools…).
+- `requestToolsView(id, now, from?)`: `from` is the pinned button. Tools hangs from its place in the bar
+  (`hangingPlace(from)`: the segment's `[data-pinned-tool]` wrapper, which outlives the button a tool redraws as its
+  state changes, such as the Timer's clock as it starts; Work Tracker 1988) while connected, and focus goes back to the
+  control inside it on close (`focusControl`, `primitives/anchor-focus.ts`, which `AnchoredPopover` and
+  `PopoverOrSheet` use too, so any anchor may be a wrapper). `TOOLS_HOME` (`''`) asks for the list (Choose Pinned Tools…).
 - `PinnedToolsStrip` reads the offered tools (Tools' published list, plus the Tools door's items, which stay mounted
   in Zen when the footer is not), `useToolPins` and the mode (`usePublishToolsMode`, livediagram's
   `editorMode`; `all` elsewhere), keeps the pinned ids Tools offers (`pinnedToolsShown`; Zen keeps `keepInZen`), and
