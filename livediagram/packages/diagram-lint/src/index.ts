@@ -22,4 +22,12 @@ export {
   type CheckFinding,
   type CheckFix,
   type CheckFixAction,
+  type CheckKind,
 } from './explain';
+export {
+  canFixAll,
+  CHECK_GROUP_SHOWN,
+  CHECK_KIND_TITLES,
+  groupFindings,
+  type CheckGroup,
+} from './finding-groups';

@@ -45,10 +45,12 @@ function pictureFindings(visible: readonly Element[]): CheckFinding[] {
     if (alt && !isFileNameAlt(alt)) continue;
     out.push({
       key: `image-alt:${el.id}`,
+      kind: 'image-alt',
       severity: 'warning',
       text: alt
         ? `A picture is described only by its file name, "${alt}".`
         : 'A picture has no alt text.',
+      subject: alt ? `A picture described as "${alt}"` : 'A picture with no alt text',
       elementIds: [el.id],
       fix: null,
       alt: { target: 'image', elementId: el.id, current: alt },
@@ -75,8 +77,10 @@ export function checkTab(
   if (!(tab.description ?? '').trim())
     suggestions.push({
       key: 'tab-description',
+      kind: 'tab-description',
       severity: 'info',
       text: 'This tab has no description for people using a screen reader.',
+      subject: 'This tab',
       elementIds: [],
       fix: null,
       alt: { target: 'tab' },

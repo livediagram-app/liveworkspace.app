@@ -35,6 +35,7 @@ describe('checkTab', () => {
     expect(check.problems).toEqual([]);
     expect(check.suggestions.map((s) => s.key)).toEqual(['tab-description']);
     expect(check.suggestions[0]!.alt).toEqual({ target: 'tab' });
+    expect(check.suggestions[0]).toMatchObject({ kind: 'tab-description', subject: 'This tab' });
     expect(
       checkTab({ elements: clean, description: '"Orders" go to billing' }).suggestions,
     ).toEqual([]);
@@ -64,6 +65,10 @@ describe('checkTab', () => {
     expect(alts[0]!.text).toBe('A picture has no alt text.');
     expect(alts[1]!.text).toBe('A picture is described only by its file name, "IMG_2041.JPG".');
     expect(alts[1]!.alt).toEqual({ target: 'image', elementId: 'p2', current: 'IMG_2041.JPG' });
+    expect(alts.map((p) => [p.kind, p.subject])).toEqual([
+      ['image-alt', 'A picture with no alt text'],
+      ['image-alt', 'A picture described as "IMG_2041.JPG"'],
+    ]);
   });
 
   it('leaves an empty picture placeholder and hidden layers alone', () => {

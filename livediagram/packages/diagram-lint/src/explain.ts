@@ -2,7 +2,7 @@
 // it shows", "Fixes"): one sentence a finding naming elements by their labels, never a code or a ref; the ids it is
 // about, for selecting them; and the fix a person can run with one press, where the finding's own fix is mechanical.
 
-import type { LintFinding, LintSeverity } from '@livediagram/api-schema';
+import type { LintCode, LintFinding, LintSeverity } from '@livediagram/api-schema';
 import { computeRefs, type Element, type Endpoint, type Tab } from '@livediagram/document';
 
 /** What a Fix button does, for its label and its telemetry type. */
@@ -38,12 +38,19 @@ export const CHECK_FIX_LABELS: Readonly<Record<CheckFixAction, string>> = {
 export type CheckFix =
   { kind: 'edit'; action: CheckFixAction; line: string; subject: string } | { kind: 'tidy' };
 
+/** What kind of finding it is: the lint's code, or one of the alt-text checks. Findings of one kind make one group in
+ *  the view (docs/specs/008-canvas/diagram-check.md "What it shows"). */
+export type CheckKind = LintCode | 'image-alt' | 'tab-description';
+
 export type CheckFinding = {
   /** Stable for the same finding across checks of the same tab: its code and the elements it names. */
   key: string;
+  kind: CheckKind;
   severity: LintSeverity;
   /** One sentence, in people's words. */
   text: string;
+  /** The element it is about, as a group's row names it: "An unnamed square", "The arrow from "A" to "B"". */
+  subject: string;
   /** What to do by hand, where no button does it ("Shorten its label to 12 characters or fewer."). */
   advice?: string;
   /** The elements it is about, for selecting them and bringing them into view. */
@@ -118,7 +125,10 @@ function listOf(names: readonly string[]): string {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
-const sentence = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}.`;
+/** Words with their first letter a capital: a name opening a row ("An unnamed square"). */
+export const capitalised = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+
+const sentence = (words: string) => `${capitalised(words)}.`;
 
 // Whole numbers in a message, in order (a short scan, no pattern that can backtrack).
 function numbersIn(text: string): number[] {
@@ -344,6 +354,8 @@ function labelOverflowWords(
   return { text: sentence(`The ${what} on ${A} is cut short`) };
 }
 
+const first = (f: LintFinding) => f.refs[0];
+
 /** Each lint finding in people's words, in the lint's order. */
 export function explainFindings(
   tab: Pick<Tab, 'elements'>,
@@ -362,8 +374,14 @@ export function explainFindings(
     const fix = fixOf(f, r) ?? (f.code === 'edge-crossings' ? ({ kind: 'tidy' } as const) : null);
     return {
       key: `${f.code}:${f.refs.join(',')}`,
+      kind: f.code,
       severity: f.severity,
       text: words.text,
+      // The fix's own subject where it has one (the element it changes), else the first element named; a finding of
+      // the whole drawing (an extreme shape) by its sentence.
+      subject: capitalised(
+        fix?.kind === 'edit' ? fix.subject : f.refs.length ? r.name(first(f)) : words.text,
+      ),
       ...(words.advice && !fix ? { advice: words.advice } : {}),
       elementIds: [...new Set(elementIds)],
       fix,
