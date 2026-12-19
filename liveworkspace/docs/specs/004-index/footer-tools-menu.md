@@ -329,9 +329,10 @@ between tools, never in a modal of its own on top of the editor.
   tool asked open from elsewhere) never shows a skeleton and then snaps to the tool's own height. It opens out of sight
   while the tool's body is still drawing (a skeleton under the band, or an editor-drawn view's slot still empty), at
   most 600 ms, then shows at once at the tool's size, focus on the band's back button; past the wait (a slow network)
-  the skeleton shows as before. The tools an editor draws itself (livediagram's Layers, Tidy, Timer, Vote and Poll;
-  liveplanner's Timer and Vote) have their code fetched once the editor is idle and are drawn as lazy panels
-  (`@liveworkspace/ui/lazy-panel`), so with their code in they draw in their first commit and nothing waits. Tools'
+  the skeleton shows as before. Every tool whose view loads on demand (livediagram's Layers, Tidy, Timer, Vote, Poll,
+  Slide Deck and Draw with AI; liveplanner's Timer, Vote and Edit with AI; livedesign's Edit with AI; Ask AI in every
+  app that offers it) has its code fetched once the page is idle while it is offered, and is drawn as a lazy panel
+  (`@liveworkspace/ui/lazy-panel`), so with its code in it draws in its first commit and nothing waits. Tools'
   height box measures before its first paint and draws each change in the frame it is measured in, so a body that
   fills in after the view mounts never paints a frame at the old height. Measured on the PR: before, a pinned Layers'
   first open drew the skeleton's 583 px and shrank to 343 px about half a second later; after, 343 px from its first

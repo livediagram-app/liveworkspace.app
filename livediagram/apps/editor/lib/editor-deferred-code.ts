@@ -38,6 +38,12 @@ export const TidyUpPopover = lazyPanel(
   () => import('@/components/canvas/TidyUpPopover').then((m) => m.TidyUpPopover),
   { onFail: 'throw', fallback: toolLoading('Loading Tidy') },
 );
+// Slide Deck's tool view (useCanvasToolPanels), its skeleton while its code arrives (owner, 2026-11-17: never a blank).
+export const SlideDeckPanel = lazyPanel(
+  'SlideDeckPanel',
+  () => import('@/components/canvas/tool-panels').then((m) => m.SlideDeckPanel),
+  { onFail: 'throw', fallback: toolLoading('Loading Slide Deck') },
+);
 export const SessionPopover = lazyPanel(
   'SessionPopover',
   () => import('@/components/canvas/SessionPopover').then((m) => m.SessionPopover),
@@ -76,6 +82,7 @@ export const EDITOR_SURFACE_CODE = [
   LayersPanel.preload,
   TidyUpPopover.preload,
   SessionPopover.preload,
+  SlideDeckPanel.preload,
   QuickStylePanel.preload,
   loadPresentationOverlay,
   loadToolPanels,

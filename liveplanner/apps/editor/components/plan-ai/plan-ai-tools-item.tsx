@@ -4,7 +4,9 @@
 // Find right after Ask AI, on a Board, Sheet, Form or Dashboard tab. It opens inside Tools, which stays open beside the
 // canvas while AI works on it, and can be pinned to the bottom-right bar as any tool can. This module is the row
 // alone: the thread, the composer and the AI client load when it is first opened.
-import { lazy, Suspense, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { prefetchWhenIdle } from '@liveworkspace/workbench/lib/idle-prefetch';
 import { EditWithAiIcon } from '@liveworkspace/ui';
 import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
@@ -18,8 +20,18 @@ import { planAiRoleOf } from './plan-ai-role';
 
 export const PLAN_AI_TOOL_ID = 'edit-with-ai';
 
-const PlanAiToolView = lazy(() =>
-  import('./PlanAiPanel').then((m) => ({ default: m.PlanAiToolView })),
+// A prefetched lazy panel (@liveworkspace/ui/lazy-panel): its code is fetched once the page is idle while the row is
+// offered, so opening it (from Tools or its pinned button) draws the tool in its first commit at its own size, never
+// its skeleton first (Work Tracker 1959). Opened before its code is in, the skeleton holds its place.
+const PlanAiToolView = lazyPanel(
+  'PlanAiToolView',
+  () => import('./PlanAiPanel').then((m) => m.PlanAiToolView),
+  {
+    onFail: 'throw',
+    fallback: function Loading() {
+      return <ToolSkeleton label="Loading Edit with AI" />;
+    },
+  },
 );
 
 /** The row for the open tab, or null where Edit with AI is not offered: No AI on (ai-keys.md "No AI"), or a tab that
@@ -38,6 +50,10 @@ export function usePlanAiToolsItem({
 }): ChromeToolsItem | null {
   const kind = tabKind && isPlanAiKind(tabKind) ? tabKind : null;
   const viewer = role === 'view';
+  useEffect(
+    () => (aiEnabled && !!kind ? prefetchWhenIdle([PlanAiToolView.preload]) : undefined),
+    [aiEnabled, kind],
+  );
   return useMemo<ChromeToolsItem | null>(() => {
     if (!aiEnabled || !kind) return null;
     return {
@@ -54,11 +70,7 @@ export function usePlanAiToolsItem({
       // Used alongside the canvas: a press on it leaves Tools open while AI's changes land.
       keepOpen: true,
       ...(signedIn ? {} : { badges: ['Sign In'] }),
-      view: () => (
-        <Suspense fallback={<ToolSkeleton label="Loading Edit with AI" />}>
-          <PlanAiToolView />
-        </Suspense>
-      ),
+      view: () => <PlanAiToolView />,
     };
   }, [aiEnabled, kind, viewer, signedIn]);
 }
