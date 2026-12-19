@@ -24,7 +24,9 @@ which is gone ([Coming from livediagram's mirror](#coming-from-livediagrams-mirr
 - **Their own work, in every app.** Everything the person owns outside a team, in livediagram, liveplanner,
   livedocuments, livedesign, livehuddle and liveknowledge: the index's personal items and the person's whole folder tree, which
   already holds items from any app. Team items, items shared with them (at any level: Editor, Participant or Viewer),
-  and anything only in a browser (Offline, Offline Mode) are not mirrored.
+  and anything only in a browser (Offline, Offline Mode) are not mirrored. A team's work has a mirror of its own
+  ([A team's mirror](#a-teams-mirror)), which a team admin sets up once for the whole team; a person's own Cloud Sync
+  never mirrors a team's items, whoever connected the team's.
 - **A held app is mirrored too.** An app registered before its launch
   ([Integrating an app](../002-architecture/integrating-an-app.md#registered-before-launch)) is one of the mirrored
   apps from the start: its items are written and its file opens like any other app's, and nothing liveworkspace.app
@@ -111,7 +113,7 @@ The origins are `https://www.liveworkspace.app`, `https://liveworkspace.app` (fo
 | Item moved to the Trash          | File moved to Drive's bin                                                                  |
 | Item restored from the Trash     | File restored from the bin (re-created if it is gone)                                      |
 | Item purged                      | File stays in Drive's bin, which empties it after 30 days (see below)                      |
-| Item moved into a team           | File moved to Drive's bin (the item left their own work)                                   |
+| Item moved into a team           | File moved to Drive's bin (it left their own work; a team's mirror writes its own)         |
 | Item moved out of a team         | File created (or restored)                                                                 |
 | Folder created / renamed / moved | Folder created / renamed / moved                                                           |
 | Folder deleted                   | Its contents move to the parent (as the index does), then the empty folder goes to the bin |
@@ -490,6 +492,154 @@ picture across its top, a heading, one status line and a checklist of the real s
   channel, and leaves every Drive file in place.
 - **Account deletion** does the same (accounts calls `DELETE /app/people/<id>` on the service).
 
+## A team's mirror
+
+A team's admin can keep a copy of the team's work in Google Drive (Work Tracker 1781; Thomas, 2026-12-18: "a team
+admin to be able to configure Google Sync so that the files in that team get synchronized to a specific folder that
+that team admin sets up. And if another team admin tries to set it up, they should see that it's already set up.
+There should only be one connection for a team, not one per person."). It is the personal mirror's engine pointed at
+a team's items and folders, with these differences.
+
+### Who and what
+
+- **One connection per team, never one per person.** A team has at most one: one `DriveMirror` object per team
+  (`idFromName('team:<teamId>')`; an account id never holds a `:`), holding one connection row. A second connect by
+  another admin is refused (`409 team_already_connected`), checked twice: when the consent `state` is asked for, so
+  the second admin never leaves for Google, and again in the team's object when the code comes back, so two admins
+  connecting at once can't both win. The object claims the connection for one admin before it awaits Google (a
+  claim in its memory, held for the connect's length, at most `DRIVE_STATE_TTL_MS`), and a connection row, once
+  written, is the claim. Only one claim can be taken: the second connect is refused without a call to Google.
+- **Admins only.** The team's admins, and its organisation's admins acting as its admins
+  ([accounts.md](../003-accounts/accounts.md)), set it up, see it, rename its folder and disconnect it. Who runs the
+  team is accounts' answer now, asked through the index (`GET /app/teams/:id/drive?person=`), never a token's claim,
+  which can be 15 minutes old. A member is refused (`403 not_team_admin`) and is shown nothing; a guest, an API
+  token or no token is `401 unauthorised`, as everywhere in the service. When accounts can't say, the route answers
+  `503 team_unavailable` and changes nothing.
+- **What it mirrors:** every live item of the team, in every app, and the team's whole folder tree, into the
+  folder the admin set up. The team's Trash is mirrored as Drive's bin, as a person's is. Nothing outside the team:
+  a member's own work, and items shared with the team's people, stay out.
+- **Free,** as Cloud Sync is: no plan gates it. A deployment without Google has no team setting either.
+
+### The folder
+
+- **Chosen by the admin, made by the service.** Connect asks for the folder's name (it starts as "<team name>
+  (liveworkspace)", at most 100 characters), and the service makes that folder in the connecting admin's My Drive
+  when the first pass runs, tagged `lwTeamRoot = <team id>` and `lwOrigin = <origin>` (never `lwRoot`, so a personal
+  mirror never takes it for its own root). Under `drive.file` the service can see only folders it made, and
+  Google's Picker, the one way to choose an existing folder, can't load under the site's CSP
+  ([The UI](#the-ui)); so "picking" a place is moving the folder: it may be moved or renamed anywhere in that Drive
+  and is tracked by id, as a person's root is.
+- **Reconnecting finds it again:** a connect that has no folder yet first looks for one tagged for this team and
+  this origin that the admin owns, and adopts the files in it (each tagged `lwTeam = <team id>`), so a reconnect
+  never makes a second copy.
+- **Rename Folder** on the team's card renames the folder in Drive at once (`PATCH /api/drive/team-connection`
+  `{ teamId, folderName }`), and the team's audit log records it.
+- **The folder deleted or binned in Drive:** each team pass first reads the folder (one call); gone or in the bin,
+  the rows are forgotten and the next pass makes a fresh folder with the same name.
+- Every file and folder the team's mirror writes carries `lwTeam = <team id>` beside the usual properties. A
+  person's mirror never adopts a file so tagged, and a team's adopts only its own team's.
+
+### One way
+
+The team's mirror only writes to Drive: names, folders, the bin and content all go from liveworkspace to Drive, and
+nothing in Drive is read back. Personal sync takes names, folders and the bin both ways because each item there has
+one owner acting on their own work; a team's items have many people and per-item roles, and acting on a Drive-side
+change with the one connecting admin's authority would step around them. So the team's mirror opens no push channel
+and reads no change feed: a rename, move or bin made in Drive stays until the item next changes in liveworkspace,
+whose next write puts liveworkspace's state back, and a file deleted in Drive is made again at its next write. Its
+passes come from the index's change signal (below) and the fallback check (30 minutes).
+
+### When the connecting admin leaves or revokes access
+
+The connection hangs on one admin's Google grant, so it stops when that admin can no longer act for the team:
+
+- **No longer an admin** (they left the team, were removed, were made a member, or closed their account): each
+  pass first asks the index whether the connecting admin still runs the team. If not, the mirror **pauses**
+  (`needs_reconnect`, `reason: admin_left`), syncs nothing more, and runs no alarm until it is reconnected or
+  disconnected. Nothing in Drive is deleted or moved: the folder and its files stay where they are, in that person's
+  Drive. When accounts can't say, the pass fails as any failed pass does (`error`) and tries again.
+- **Google access revoked or expired** (`invalid_grant`): the mirror pauses as a person's does (`needs_reconnect`,
+  `reason: revoked`). The connecting admin sees **Reconnect**, which keeps the folder and the mirror; any other admin
+  sees who must reconnect, and **Disconnect**.
+- **Paused, every admin sees why**, with the warning glyph: "Syncing is paused. <name> is no longer an admin of this
+  team. Disconnect, then connect your own Google Drive to carry on." or "Syncing is paused. Google Drive needs
+  reconnecting by <name>." Files already in Drive stay.
+- **Any admin may disconnect** it, whoever connected it, and then connect their own. Disconnecting forgets the
+  sealed token and every row, clears the team's flag in the index, and leaves the Drive folder and files in place.
+  It does not revoke the grant at Google: the same Google account may also carry the admin's own Cloud Sync, and a
+  revoke ends every grant of the client for that account. The token is gone from liveworkspace, so nothing can use
+  it; the admin can remove liveworkspace in their Google Account's third-party access if they wish.
+- **Reconnecting** is for the connecting admin only (another admin disconnects first). The same Google account keeps
+  the folder and the mirror; another Google account starts a fresh folder in that account's Drive (the old one
+  stays where it is), with no Switch dialog: a team's mirror has no own-account history to protect.
+- The team deleted: no one can reach its page, so no one sees the mirror; its next pass finds no admin and pauses.
+
+### The team's card
+
+On a team's page, People tab, a **Google Drive** side card for the team's admins only, under Invite Link (members
+and anyone outside see nothing: no card, no menu row). The header's ⋯ menu has **Google Drive Sync** (admins), which
+opens People with the card ringed. The card reads `GET /api/drive/team-connection?team=<id>` when People opens; a
+deployment without Drive (`503 drive_not_configured`) draws no card at all.
+
+- **Not connected:** "Mirror this team's files and folders into one Google Drive folder. One admin connects it for
+  the whole team; members don't need Google." A **Folder name** field (prefilled "<team> (liveworkspace)") and
+  **Connect Google Drive**. Pressing it goes to `/drive/connect?return=<this page>&team=<id>&folder=<name>`, the
+  same wait screens as Cloud Sync's, whose last step reads **Back to the team**.
+- **Connecting:** back from Google (`?drive=connected`), "Connecting…" until the connection shows, read every 5 s
+  while the card is open (`DRIVE_ROW_REFRESH_MS`); a cancel at Google says "Connection cancelled. Connect whenever
+  you're ready." calmly. A connect refused because another admin got there first says "Another admin connected
+  Google Drive first." over their connection.
+- **Already set up** (what any admin sees, the connecting one included): "Connected by <name>" ("by you" for them),
+  the folder's quoted name as a link to it in Google Drive (new tab), and the sync status in the Cloud Sync row's
+  words (Not synced yet, Syncing…, Copying 3 of 12…, Last synced 2 min ago), then **Rename Folder** and the neutral
+  **Disconnect**. Disconnect asks first: "Disconnect Google Drive for <team>?", "The team's work stops syncing. The
+  folder and files already in Google Drive stay where they are, and any admin can connect again.", **Disconnect** /
+  **Cancel**.
+- **Error:** a pass that failed reads "Can't reach Google Drive. Trying again automatically." with the warning glyph,
+  the connection kept.
+- **Paused:** the words above, with **Reconnect** for the connecting admin (revoked) and **Disconnect** for every
+  admin.
+- **Nothing moves within a phase** (the Cloud Sync row's rule): the card reserves its status line and buttons per
+  phase (not connected, connected, paused); a problem line appears below and moves nothing above it. Light and dark,
+  44 px touch targets, the field and buttons full width on a phone.
+
+### Audit
+
+The team's audit log ([team-audit-log.md](../004-index/team-audit-log.md)) records, in the batch that changes the
+team's flag: `drive_connected` (the folder's name), `drive_disconnected` (who, and the folder's name), and
+`drive_folder_changed` (from and to). A pause is no person's act and is not logged.
+
+### The service's routes for a team
+
+| Route                                                      | For                                                                   |
+| ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| `GET /api/drive/team-connection?team=<id>`                 | the team's connection: `DriveTeamConnectionAnswer` (admins)           |
+| `PATCH /api/drive/team-connection`                         | `{ teamId, folderName }`: rename the folder (admins)                  |
+| `DELETE /api/drive/team-connection?team=<id>`              | disconnect (admins, whoever connected it)                             |
+| `POST /api/drive/state` `{ returnTo, teamId, folderName }` | a consent `state` for the team (admins; `409 team_already_connected`) |
+| `POST /api/drive/connect`                                  | as above; a state naming a team connects the team's object            |
+| `POST /api/drive/check` `{ teamId }`                       | a pass now for the team (admins), at most every 30 s                  |
+
+`DriveTeamConnectionAnswer` is `{ connected: false }` or `{ connected: true, status, reason, connectedBy: { id,
+name, you }, rootFolderName, rootFolderUrl, connectedAt, lastSyncedAt, syncing, progress, items }`, `reason` being
+`admin_left`, `revoked` or null. The consent `state` carries the team and the folder name, signed with the rest, so
+a code can only connect the team it was asked for.
+
+### The index's side
+
+- **The team's flag.** `PUT /app/teams/:id/drive` `{ actorId, folderName }`, `PATCH` the same with `from`, and
+  `DELETE` `{ actorId, folderName }`, with the service's key: the `drive_teams` row set or cleared and the audit row
+  written in one batch (`204`). `GET /app/teams/:id/drive?person=<id>` answers `{ mirrored, admin }`, `admin` being
+  whether that person runs the team now (accounts' answer), or null when accounts can't say.
+- **Acting for the team.** With `X-Index-App: drive`, `X-Index-Person: <connecting admin>` and `X-Index-Team:
+<team id>`, the index lets the service read that team's items, folders and Trash (`GET` only: any other method
+  answers `404`), every list narrowed to the team's scope and an item of anyone else's answering `404`. The service
+  checks the admin is still one before each pass, so the index trusts the key as it does for a person's mirror.
+- **The change signal** goes to a flagged team as it does to a flagged person: after any request that changed a
+  team's item or folder (made, saved, renamed, moved, trashed, restored, purged, moved into or out of the team), one
+  `POST /app/changes` `{ teamId, at, itemIds?, full? }` per team per request. One primary-key read of `drive_teams`
+  picks out the flagged ones.
+
 ## The UI
 
 What the browser draws, beyond what the sections above pin (`@liveworkspace/settings-ui` `cloud-sync/`,
@@ -559,12 +709,15 @@ exactly as the index does, the keys fetched through its `ACCOUNTS` service bindi
 | `POST /app/changes`                         | the index's change signal (`DRIVE_KEY_INDEX`)                               |
 | `DELETE /app/people/<id>`                   | accounts' account deletion (`DRIVE_KEY_ACCOUNTS`)                           |
 
-**State.** One SQLite Durable Object per connected person (`DriveMirror`, by account id), holding
+**State.** One SQLite Durable Object per connected person (`DriveMirror`, by account id), and one per connected
+team (by `team:<teamId>`, [A team's mirror](#a-teams-mirror)), holding
 `drive_connection` (one row: sealed refresh token, root id, page token, status, Google account id, pending switch,
 push channel id and expiry, back-off) and `drive_items` (`kind` `item` | `folder`, `app` for an item, the
 liveworkspace id, the Drive file id, the last written name / parent / trashed / md5 / head revision, the `updatedAt`
-last uploaded, the liveworkspace name it mirrors, the notice). Its alarm runs passes. A D1-free service: the index's
-`drive_mirrored` flag (below) is the only cross-person record.
+last uploaded, the liveworkspace name it mirrors, the notice), and for a team `drive_team` (one row: the team, who
+connected it and their name then, the folder's chosen name, why it paused). Its alarm runs passes. A D1-free
+service: the index's `drive_mirrored` flag (below) and its team flag (`drive_teams`) are the only cross-person
+records.
 
 **As built** (where the service settles what the above leaves open):
 

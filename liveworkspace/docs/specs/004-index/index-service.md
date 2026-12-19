@@ -86,8 +86,12 @@ apps/index/src/webhooks/      connections (once webhooks): the routes, the outbo
     and `X-Share-Code` are ignored; a guest id answers `403`, a wrong key `401` (`auth.ts`, `access.ts`,
     `drive.test.ts`);
   - setting the person's `drive_mirrored` flag (`drive_people`): `PUT` / `DELETE /app/people/:id/drive` (`204`),
-    `GET` → `{ mirrored }`. Only its key opens these, and its key opens no other `/app` route. Purging a person
-    clears it.
+    `GET` → `{ mirrored }`. Purging a person clears it;
+  - a team's mirror ([drive.md "A team's mirror"](../005-drive/drive.md#a-teams-mirror)): with `X-Index-Team` beside
+    the two headers above, reading (`GET` only) that team's items, folders and Trash, each list narrowed to the
+    team's scope; and the team's flag (`drive_teams`) with its audit row in one batch, `PUT` / `PATCH` / `DELETE
+/app/teams/:id/drive` (`204`), `GET ?person=<id>` → `{ mirrored, admin }` (accounts' answer now, `admin` null
+    when it can't say). Only its key opens these, and its key opens no other `/app` route.
 
   The index calls it back: after any request that changed a flagged person's personal item or folder (made,
   renamed, moved between folders or into or out of a team, trashed, restored, copied, purged, the Trash emptied,
@@ -96,8 +100,9 @@ apps/index/src/webhooks/      connections (once webhooks): the routes, the outbo
   `{ personId, at, itemIds?, full? }` with `DRIVE_KEY_INDEX` through its `DRIVE` service binding, once per person
   per request, after the response (`waitUntil`). `itemIds` names the items the request moved (between folders, into
   or out of a team, into Archived) or deleted for good while live, which leave `updatedAt` alone; `full` asks for a
-  whole read (a guest's work merged in, or more than 100 ids). The request collects the people it touched; one read of `drive_people` by
-  primary key picks the flagged ones. A failed call is logged (`index: drive-signal failed`) and dropped. Without
+  whole read (a guest's work merged in, or more than 100 ids). A team's item or folder signals its team instead,
+  `{ teamId, at, itemIds?, full? }`. The request collects the people and teams it touched; one read of `drive_people`
+  and one of `drive_teams` by primary key pick the flagged ones. A failed call is logged (`index: drive-signal failed`) and dropped. Without
   the binding nothing is read or sent.
 
 - **The media service** ([media.md](../006-media/media.md#team-galleries)), with `INDEX_KEY_MEDIA`, on `POST
