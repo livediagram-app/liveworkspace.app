@@ -77,7 +77,7 @@ export function ExportMenu() {
  *  format cards. */
 export function ImportWarning() {
   const W = 420;
-  const H = 210;
+  const H = 252;
   const dx = 20;
   const dy = 10;
   const cards: [string, string][] = [
@@ -85,10 +85,11 @@ export function ImportWarning() {
     ['Markdown', 'md'],
     ['Word', 'docx'],
     ['PowerPoint', 'pptx'],
+    ['PDF', 'pdf'],
   ];
   return (
     <Scene w={W} h={H}>
-      <Dialog x={dx} y={dy} w={380} h={190} title="Import to Tab" sceneW={W} sceneH={H}>
+      <Dialog x={dx} y={dy} w={380} h={232} title="Import to Tab" sceneW={W} sceneH={H}>
         {/* The amber warning banner */}
         <rect
           x={dx + 16}

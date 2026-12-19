@@ -21,8 +21,10 @@ import { officeImportReport, type ReportLine } from './report';
 import { storePictures, type PictureOutcome } from './store-images';
 import type { OfficePicture } from './docx';
 import type { SkipTally } from '@liveworkspace/office-files/tally';
+import { tabBytes } from '../tab-bytes';
 
 export { officeErrorMessage } from './errors';
+export { tabBytes } from '../tab-bytes';
 
 export type OfficeImportStage =
   { stage: 'reading' } | { stage: 'images'; done: number; total: number };
@@ -39,12 +41,6 @@ type OfficeImportDeps = {
 type OfficeImportResult =
   | { ok: true; tab: Tab; slides?: ImportedSlideDetail[]; failures: ReportLine[] }
   | { ok: false; failure: OfficeImportFailure; count?: number };
-
-/** A tab's saved size, as the api counts it near enough: its content as UTF-8 JSON. */
-export function tabBytes(tab: Pick<Tab, 'elements' | 'pages' | 'articles'>): number {
-  const json = JSON.stringify({ elements: tab.elements, pages: tab.pages, articles: tab.articles });
-  return new TextEncoder().encode(json).byteLength;
-}
 
 async function readAndBuild(
   pkg: OfficePackage,

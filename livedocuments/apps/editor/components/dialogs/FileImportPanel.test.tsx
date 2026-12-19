@@ -27,6 +27,18 @@ describe('stageLine', () => {
     );
     expect(stageLine('word', { stage: 'images', done: 0, total: 0 })).toBe('Reading the document…');
   });
+
+  // docs/specs/020-import-export/pdf-import.md "Performance".
+  it('reads a PDF, then counts its pages', () => {
+    expect(stageLine('pdf', { stage: 'reading' })).toBe('Reading the PDF…');
+    expect(stageLine('pdf', { stage: 'pages', done: 2, total: 40 })).toBe(
+      'Making pictures (3 of 40)…',
+    );
+    expect(stageLine('pdf', { stage: 'pages', done: 40, total: 40 })).toBe(
+      'Making pictures (40 of 40)…',
+    );
+    expect(stageLine('pdf', { stage: 'pages', done: 0, total: 0 })).toBe('Reading the PDF…');
+  });
 });
 
 describe('FileImportPanel', () => {
@@ -47,7 +59,7 @@ describe('FileImportPanel', () => {
     );
     const file = docx();
     drop(file);
-    expect(onImportFile).toHaveBeenCalledWith(file, expect.any(Function));
+    expect(onImportFile).toHaveBeenCalledWith(file, expect.any(Function), {});
     expect(screen.getByText('Reading the document…')).toBeTruthy();
     expect(screen.getByText('This can take a moment for a large file.')).toBeTruthy();
     // Busy, not disabled: a keyboard press keeps focus on it (busy-buttons.md).
@@ -130,6 +142,61 @@ describe('FileImportPanel', () => {
     expect(onImportFile).not.toHaveBeenCalled();
     const file = new File(['x'], 'deck.pptx');
     fireEvent.change(input, { target: { files: [file] } });
-    await waitFor(() => expect(onImportFile).toHaveBeenCalledWith(file, expect.any(Function)));
+    await waitFor(() => expect(onImportFile).toHaveBeenCalledWith(file, expect.any(Function), {}));
+  });
+
+  // docs/specs/020-import-export/pdf-import.md "How it's triggered", "Slides or an article".
+  it('shows the PDF copy, and the Pages Become switch only where the tab chooses', async () => {
+    let finish!: (o: ImportOutcome) => void;
+    const onImportFile = vi.fn(
+      () =>
+        new Promise<ImportOutcome>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const { unmount } = render(
+      <FileImportPanel format="pdf" onImportFile={onImportFile} onDone={vi.fn()} />,
+    );
+    expect(screen.getByText('Drop a PDF here')).toBeTruthy();
+    expect(screen.getByText('Choose a PDF')).toBeTruthy();
+    expect(
+      screen.getByText("Each page becomes a picture; its words become the picture's description."),
+    ).toBeTruthy();
+    expect(screen.queryByTestId('pdf-kind-switch')).toBeNull();
+    expect(screen.getByTestId('file-import-input').getAttribute('accept')).toBe(
+      '.pdf,application/pdf',
+    );
+    unmount();
+
+    render(
+      <FileImportPanel format="pdf" choosesPdfKind onImportFile={onImportFile} onDone={vi.fn()} />,
+    );
+    const group = screen.getByRole('radiogroup', { name: 'Pages become' });
+    expect(screen.getByRole('radio', { name: 'Match the PDF' }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    expect(
+      screen.getByText('Landscape pages make slides, portrait pages an article.'),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: 'Article' }));
+    const file = new File(['%PDF-'], 'report.pdf');
+    drop(file);
+    expect(onImportFile).toHaveBeenLastCalledWith(file, expect.any(Function), {
+      pdfKind: 'article',
+    });
+    // The switch holds still while the import runs.
+    expect(group.closest('fieldset')!.disabled).toBe(true);
+    await act(async () => finish({ status: 'error', error: 'This PDF is password protected.' }));
+    expect(group.closest('fieldset')!.disabled).toBe(false);
+  });
+
+  it('never sends a kind for Word or PowerPoint', () => {
+    const onImportFile = vi.fn(async (): Promise<ImportOutcome> => ({ status: 'cancelled' }));
+    render(
+      <FileImportPanel format="word" choosesPdfKind onImportFile={onImportFile} onDone={vi.fn()} />,
+    );
+    expect(screen.queryByTestId('pdf-kind-switch')).toBeNull();
+    drop(docx());
+    expect(onImportFile).toHaveBeenCalledWith(expect.any(File), expect.any(Function), {});
   });
 });

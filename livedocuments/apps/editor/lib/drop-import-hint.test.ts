@@ -12,6 +12,9 @@ describe('dropImportHint', () => {
       'To bring in a Word document, use Import in the tab menu.',
     );
     expect(dropImportHint({ name: 'pitch.pptx' })).toContain('a PowerPoint deck');
+    expect(dropImportHint({ name: 'Brief.PDF' })).toBe(
+      'To bring in a PDF, use Import in the tab menu.',
+    );
   });
 
   it("names the tabs that take a file this tab's Import does not", () => {
@@ -28,6 +31,9 @@ describe('dropImportHint', () => {
       'To bring in a PowerPoint deck, use Import in the tab menu.',
     );
     expect(dropImportHint({ name: 'tab.json' }, ['json'])).toContain('use Import');
+    expect(dropImportHint({ name: 'brief.pdf' }, ['json'])).toBe(
+      'A PDF imports into an article, a slide deck or an empty tab.',
+    );
   });
 
   it('says nothing for any other file', () => {

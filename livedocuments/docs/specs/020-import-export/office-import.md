@@ -204,7 +204,8 @@ panel; `useTabImport` runs it. See the [blueprint](blueprints/office-import.md).
 
 ## Non-goals
 
-- The older binary formats (`.doc`, `.ppt`), OpenDocument (`.odt`, `.odp`), PDF and Excel.
+- The older binary formats (`.doc`, `.ppt`), OpenDocument (`.odt`, `.odp`) and Excel. A PDF comes in as one
+  picture per page instead: [PDF import](pdf-import.md).
 - Importing from Google Drive directly (a sign-in and a picker for what a download already does).
 - Keeping a document's or deck's colours, fonts, backgrounds, animations and transitions.
 - Charts as charts, and a deck's tables as tables.

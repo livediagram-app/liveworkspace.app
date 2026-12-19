@@ -8,7 +8,7 @@ import dynamic from 'next/dynamic';
 import { useEditorChrome, useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import { tabAsSeen } from '@/lib/export-as-seen';
-import { importFormatsFor } from '@/lib/import-formats';
+import { importFormatsFor, pdfKindFor } from '@/lib/import-formats';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { apiTeamMembers } from '@/lib/api-client';
 import { shareUrl } from '@/lib/explorer-host';
@@ -145,6 +145,7 @@ function OpenEditorTabDialogs() {
           // Each format only on a tab of its kind, or an empty one (docs/specs/020-import-export/markdown-import.md
           // "Where it is offered").
           formats={importFormatsFor(activeTab)}
+          choosesPdfKind={pdfKindFor(activeTab) === 'choose'}
           onClose={() => setImportOpen(false)}
         />
       ) : null}
