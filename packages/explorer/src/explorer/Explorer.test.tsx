@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentType } from 'react';
-import type { Item } from '@liveworkspace/index-client';
+import { IndexError, type Item } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import type { ExplorerView } from '../views';
 import { Explorer, type ExplorerProps } from './Explorer';
+import { noteTrashCount, trashCountOf } from '../data/trash-count';
 
 const itemHref: ExplorerProps['itemHref'] = (item, at) =>
   `https://${item.app}.app/open/${item.id}${at?.tabId ? `?tab=${at.tabId}&el=${at.elementId}` : ''}`;
@@ -605,6 +606,27 @@ describe('<Explorer>', () => {
     await waitFor(() => expect(index.count('deleteItem')).toBe(1));
   });
 
+  it('keeps the Trash counts partial when the next page fails, with Try Again in place of Show more', async () => {
+    const index = createFakeIndex({
+      items: Array.from({ length: 210 }, (_, i) =>
+        makeItem(i + 1, { trashedAt: Date.now(), trashReason: 'deleted' }),
+      ),
+    });
+    renderExplorer(index, { kind: 'trash' });
+    const more = await screen.findByRole('button', { name: 'Show more' });
+    index.fail.set('listTrash', new IndexError(500, 'unknown'));
+    fireEvent.click(more);
+    await screen.findByText('Couldn’t load the rest of this list.');
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
+    const shown = document.querySelectorAll('[data-trash-row]').length;
+    expect(document.querySelector('[data-trash-intro]')!.textContent).toContain(`${shown}+ `);
+    expect(
+      within(document.querySelector<HTMLElement>('[data-trash-group="mine"]')!).queryByText(
+        String(shown),
+      ),
+    ).toBeNull();
+  });
+
   it('empties one space’s Trash of every app’s items, the team’s too', async () => {
     const at = Date.now();
     const index = createFakeIndex({
@@ -690,9 +712,13 @@ describe('<Explorer>', () => {
     const trashed = { id: item.id, title: 'Roadmap' };
     const { rerender } = renderExplorer(index, { kind: 'all' }, { trashedOnArrival: trashed });
     const listsBefore = index.count('listItems');
+    // The Trash tab's count was read after the editor's delete, so it holds the item.
+    noteTrashCount(index.client, '', 1);
     fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(index.count('restoreItem')).toBe(1));
-    await screen.findByText('Restored “\u2068Roadmap\u2069”.');
+    await screen.findByText('“\u2068Roadmap\u2069” restored.');
+    // Out of the Trash, so its tab goes, as after the Explorer's own Restore.
+    expect(trashCountOf(index.client, '')).toBe(0);
     await waitFor(() => expect(index.count('listItems')).toBeGreaterThan(listsBefore));
     rerender(
       <Explorer

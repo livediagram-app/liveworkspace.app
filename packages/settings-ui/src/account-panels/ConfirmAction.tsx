@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
+import { Button } from '@liveworkspace/ui';
 import { BUTTON } from './account-ui';
 
 // A destructive button that asks first, in place: Revoke becomes Revoke now and Keep (TokensPanel), Delete becomes
@@ -17,6 +18,18 @@ export function ConfirmAction({
   onConfirm: () => void | Promise<void>;
 }) {
   const [confirming, setConfirming] = useState(false);
+  // The confirmed step on its way: a second press sends nothing more (a second DELETE would answer "not there" and
+  // say so under a removal that worked). Busy keeps the keyboard on the button (busy-buttons.md).
+  const [pending, setPending] = useState(false);
+  const confirm = async () => {
+    if (pending) return;
+    setPending(true);
+    try {
+      await onConfirm();
+    } finally {
+      setPending(false);
+    }
+  };
   const firstRef = useRef<HTMLButtonElement>(null);
   const keepRef = useRef<HTMLButtonElement>(null);
   const asked = useRef(false);
@@ -32,9 +45,14 @@ export function ConfirmAction({
 
   return confirming ? (
     <span className="flex gap-1">
-      <button type="button" className={BUTTON.danger} onClick={() => void onConfirm()}>
+      <Button
+        variant="none"
+        className={BUTTON.danger}
+        busy={pending}
+        onClick={() => void confirm()}
+      >
         {confirmLabel}
-      </button>
+      </Button>
       <button ref={keepRef} type="button" className={BUTTON.secondary} onClick={() => ask(false)}>
         Keep
       </button>

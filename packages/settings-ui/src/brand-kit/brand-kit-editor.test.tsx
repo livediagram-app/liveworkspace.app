@@ -82,6 +82,29 @@ describe('a person’s own kit', () => {
     expect((await screen.findByRole('status')).textContent).toBe('Saved');
   });
 
+  it('saves once on a double press, and keeps an edit made while the save is on its way', async () => {
+    let answer: () => void = () => {};
+    const slow: BrandKitSource = {
+      read: ownKit.read,
+      save: (kit) =>
+        new Promise((resolve) => {
+          answer = () => resolve(ownKit.save(kit));
+        }),
+    };
+    render(<BrandKitView source={slow} team={null} />);
+    const name = await screen.findByRole('textbox', { name: 'Name' });
+    fireEvent.change(name, { target: { value: 'First' } });
+    const saveKit = screen.getByRole('button', { name: 'Save Kit' });
+    fireEvent.click(saveKit);
+    fireEvent.click(screen.getByRole('button', { name: 'Saving…' }));
+    fireEvent.change(name, { target: { value: 'Second' } });
+    await act(async () => answer());
+
+    expect(saves.map((kit) => kit?.name)).toEqual(['First']);
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Name' }).value).toBe('Second');
+    expect(screen.getByRole('status').textContent).toBe('Unsaved changes');
+  });
+
   it('removes a kit made empty again, and discards a draft', async () => {
     stored = { kit: { ...KIT, startBranded: false }, canEdit: true };
     render(<BrandKitView source={ownKit} team={null} />);
