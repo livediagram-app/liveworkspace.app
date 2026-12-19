@@ -5,7 +5,7 @@ import {
   type BoxedElement,
   type ElementAction,
 } from '@livedocuments/document';
-import { actionRowsFromElements } from './CollaboratePanel';
+import { actionRowsFromElements, commentRowsFromElements } from './CollaboratePanel';
 import { rowsFor } from '@liveworkspace/workbench/components/panels/collaborate/collaborate-model';
 
 // Every action on the tab is a row (docs/specs/012-collaboration/assigned-actions.md §5), read through
@@ -51,5 +51,24 @@ describe('actionRowsFromElements', () => {
     expect(openNames([done])).toEqual([]);
     expect(rowsFor('resolved', 'all', [], actionRowsFromElements([done], null)).length).toBe(1);
     expect(openNames([box('one', { ...a, status: 'open' })])).toEqual(['First']);
+  });
+});
+
+describe('a margin note’s row (docs/specs/007-editor/article-pages.md "Its name")', () => {
+  const note = (id: string, extra: Record<string, unknown>): BoxedElement =>
+    ({ id, type: 'article-note', x: 0, y: 0, width: 32, height: 32, ...extra }) as BoxedElement;
+
+  it('is named by the words it is on, never Untitled', () => {
+    const thread = {
+      resolved: false,
+      comments: [
+        { id: 'c', text: 'Confirmed?', authorName: 'Olive', authorColor: '#f59e0b', createdAt: 1 },
+      ],
+    };
+    const quotes = new Map([['n1', 'quarter']]);
+    const [comment] = commentRowsFromElements([note('n1', { commentThread: thread })], quotes);
+    expect(comment!.label).toBe('“quarter”');
+    const [action] = actionRowsFromElements([note('n1', { action: mk('Check') })], null, quotes);
+    expect(action!.label).toBe('“quarter”');
   });
 });
