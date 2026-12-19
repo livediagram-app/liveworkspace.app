@@ -200,6 +200,20 @@ describe('the card’s states', () => {
       expect(screen.queryByRole('button', { name: 'Rename Folder' })).toBeNull();
     });
 
+    it('offers the upgrade once a mirror paused for another reason on a team off Pro for Teams is disconnected', async () => {
+      // needs_reconnect wins over the plan's pause (drive.md "Two reasons at once"), so `reason` is revoked.
+      const client = teamClient(
+        ok({ ...CONNECTED, included: false, status: 'needs_reconnect', reason: 'revoked' }),
+      );
+      card(client);
+      fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+      fireEvent.click(
+        within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' }),
+      );
+      expect(await screen.findByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Connect Google Drive' })).toBeNull();
+    });
+
     it('offers the upgrade, not Connect, once a paused mirror is disconnected', async () => {
       const client = teamClient(ok({ ...CONNECTED, included: false, reason: 'plan' }));
       card(client);

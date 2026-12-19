@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MyTeams, TeamDetails, TeamsHost } from '../data/teams';
 import { teamChanges } from '../data/teamChanges';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
@@ -217,6 +217,12 @@ describe('New Team’s Organisation field', () => {
 });
 
 describe('a team’s organisation', () => {
+  // Change Organisation's dialog is a lazy chunk (useTeamActions): fetched cold by the first test that opens it, it took
+  // longer than the one second a find waits on a busy runner. Fetched here once, opening it only resolves.
+  beforeAll(async () => {
+    await import('../organisations/ChangeOrganisationDialog');
+  });
+
   it('shows a request waiting on the team’s page', async () => {
     page(
       { kind: 'team', id: 't1' },
