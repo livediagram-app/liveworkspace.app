@@ -28,4 +28,16 @@ describe('the Files count kept for the page', () => {
     moveFilesCount({}, { teamId: 't1', folderId: null }, 1);
     expect(filesCountOf(two, { team: 't1' }, null)).toBe(5);
   });
+
+  it('keeps that a root has no count to show, and moves nothing for it', () => {
+    const one = {};
+    expect(filesCountOf(one, { team: 't1' }, 'none')).toBe('none');
+    expect(filesCountOf(one, { team: 't1' }, null)).toBe('none');
+    const undo = moveFilesCount(one, { teamId: 't1', folderId: null }, 1);
+    expect(filesCountOf(one, { team: 't1' }, undefined)).toBe('none');
+    undo();
+    expect(filesCountOf(one, { team: 't1' }, null)).toBe('none');
+    // A count read later, below the cap, takes its place.
+    expect(filesCountOf(one, { team: 't1' }, 7)).toBe(7);
+  });
 });

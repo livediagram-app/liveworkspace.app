@@ -9,7 +9,7 @@
 import type { ReactNode } from 'react';
 import type { TrashSpace } from '../../drag/drag';
 import { MUTED } from '../../ui/classes';
-import { inFolderView, isMyWork, type SpaceTab } from './space';
+import { inFolderView, isMyWork, type FilesCountNote, type SpaceTab } from './space';
 import { useExplorer } from '../context';
 import { OpenSpaceMark, SpaceTitle } from './SpaceTitle';
 import { SpaceTabs } from './SpaceTabs';
@@ -41,7 +41,7 @@ export function SpaceHead({
 }: {
   space: TrashSpace;
   tab: SpaceTab;
-  filesCount: number | null;
+  filesCount: FilesCountNote;
   title: string;
   titleAfter?: ReactNode;
   line?: string;
@@ -92,8 +92,7 @@ export function SpaceHead({
         label={title}
         tabs={tabs}
         current={tab}
-        // Offline counts only what its own list says: no room kept for a count that may never come.
-        counts={'offline' in space && files === null ? {} : { files }}
+        counts={{ files }}
         onTab={(next) => {
           if (next !== tab || inFolder) go(next);
         }}

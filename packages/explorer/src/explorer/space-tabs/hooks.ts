@@ -13,6 +13,7 @@ import { useExplorer } from '../context';
 import { useTeams } from '../../teams/context';
 import { readDashForTabs, useDashSettled } from '../space-dash/dash-cache';
 import { useHostExtras } from '../host';
+import { useThisBrowserFolders } from '../this-browser-store';
 import {
   assetKindsOf,
   assetsViewOf,
@@ -23,6 +24,7 @@ import {
   teamOfSpace,
   trashViewOf,
   type AssetKind,
+  type FilesCountNote,
   type SpaceTab,
 } from './space';
 
@@ -75,28 +77,44 @@ export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
   };
 }
 
-/** The Files tab's count on a space's page (one-explorer.md "A space's tabs"): the one its list just read or last read
- *  on this page (`shown`), else, on another tab (the Dashboard once its own answer has landed, or Trash, Assets or
- *  Usage opened straight from its address), the space's root read once to count it, so the tabs read the same however
- *  the page was reached and the count never leaves an empty room after Files. Null while unknown,
- *  or for a root past the index's count cap (the Files list shows no count then either). Offline counts nothing here. */
+/** The Files tab's count on a space's page (one-explorer.md "A space's tabs", Work Tracker 1991), as the tab draws it:
+ *  a number (the badge), null while a read that will count it is out (the badge's room kept, unseen, so the count
+ *  lands without moving the tabs), or undefined when there is none to show (no badge and no room: a root past the
+ *  index's count cap, a read that failed). `note` is what the page knows (space.ts FilesCountNote): a count the list
+ *  just read or one kept for the page, 'none', null while the open Files list reads the root, or nothing, when the
+ *  space's root is read once here to count it (another tab, a folder, a filter set on Files), so the tabs read the same
+ *  however the page was reached. The Dashboard asks once its own read has settled, so it reads first. Offline counts
+ *  its root from this browser's own list, with no read. */
 export function useFilesCount(
   space: TrashSpace,
   tab: SpaceTab,
-  shown: number | null,
-): number | null {
-  const { client, folders, epoch } = useExplorer();
-  const team = 'offline' in space ? undefined : (space.team ?? null);
+  note: FilesCountNote,
+): number | null | undefined {
+  const { client, folders, epoch, app } = useExplorer();
+  const offline = 'offline' in space;
+  const team = offline ? undefined : (space.team ?? null);
   const key = `${team ?? ''}:${epoch}`;
-  // On Files the list itself counts: no second read. The Dashboard asks once its own read has settled, so the first
-  // thing a space shows reads first.
+  // The Dashboard asks once its own read has settled, so the first thing a space shows reads first.
   const dashSettled = useDashSettled(client, team === undefined ? null : (team ?? ''));
-  const ask =
-    shown === null && tab !== 'files' && (tab !== 'dashboard' || dashSettled) && team !== undefined;
+  const ask = note === undefined && (tab !== 'dashboard' || dashSettled) && !offline;
 
-  const [read, setRead] = useState<{ key: string; items: number } | null>(null);
+  // Offline's root, as its own list shows it: the live items and the folders there.
+  const { thisBrowser } = useHostExtras();
+  const localFolders = useThisBrowserFolders(offline && thisBrowser ? app : null);
+  const local = useMemo(() => {
+    if (!offline || !thisBrowser) return undefined;
+    let n = 0;
+    for (const i of thisBrowser.items) {
+      if (i.trashedAt === null && !i.archivedAt && (i.folderId ?? null) === null) n += 1;
+    }
+    for (const f of localFolders) if (f.parentId === null) n += 1;
+    return n;
+  }, [offline, thisBrowser, localFolders]);
+
+  const [read, setRead] = useState<{ key: string; items: number | 'none' | 'failed' } | null>(null);
   useEffect(() => {
     if (!ask) return;
+    // A space's Files root always has a list; the guard is for the type.
     const list = viewList(client, filesViewOf({ team: team ?? null }));
     if (!list) return;
     const controller = new AbortController();
@@ -106,16 +124,28 @@ export function useFilesCount(
         // A root longer than one page: the index's count of it whole (Work Tracker 1899), none past its cap.
         if (nextCursor === null) setRead({ key, items: items.filter(list.belongs).length });
         else if (counts && !counts.more) setRead({ key, items: counts.total });
+        else setRead({ key, items: 'none' });
       })
       .catch(() => {
-        // A count is a nicety: the tab goes without one.
+        // A count is a nicety: the tab goes without one, and without its room. Not kept: the next page asks again.
+        if (!controller.signal.aborted) setRead({ key, items: 'failed' });
       });
     return () => controller.abort();
     // oxlint-disable-next-line react/exhaustive-deps -- `key` stands for `team` and `epoch`
   }, [ask, client, key]);
-  if (shown !== null) return shown;
-  if (!ask || read?.key !== key || folders.loading) return null;
-  return filesCountOf(client, space, read.items + folders.childrenOf(null, team ?? null).length);
+  if (offline) return local;
+  if (typeof note === 'number') return note;
+  if (note === 'none') return undefined;
+  if (!ask || read?.key !== key) return null;
+  if (read.items === 'failed') return undefined;
+  if (read.items === 'none') {
+    filesCountOf(client, space, 'none');
+    return undefined;
+  }
+  if (folders.loading) return null;
+  const count = read.items + folders.childrenOf(null, team ?? null).length;
+  filesCountOf(client, space, count);
+  return count;
 }
 
 /** How many a space's Trash holds, for its Trash tab, which shows only while it holds something (one-explorer.md "A

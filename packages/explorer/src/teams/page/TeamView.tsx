@@ -33,6 +33,7 @@ import {
   inFolderView,
   spaceTabIdOf,
   type AssetKind,
+  type FilesCountNote,
   type SpaceTab,
 } from '../../explorer/space-tabs/space';
 import { HoverCard, PictureDisc } from '@liveworkspace/ui';
@@ -108,7 +109,7 @@ export function TeamView({
   tab: SpaceTab;
 
   onGone: () => void;
-  filesCount: number | null;
+  filesCount: FilesCountNote;
   /** The open tab when it is the caller's: Files, Assets or Trash. */
   content: ReactNode;
   audit: ReactNode;

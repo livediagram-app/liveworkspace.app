@@ -12,7 +12,7 @@ import { initialsOf, useTeamDetails } from '../teams/team-details';
 import { SpaceShell } from './space-tabs/SpaceShell';
 import { useTeams } from '../teams/context';
 import { DEFAULT_TEAM_TAB, SIDEBAR_LABELS } from '../views';
-import { assetKindOfView, type SpaceTab } from './space-tabs/space';
+import { assetKindOfView, type FilesCountNote, type SpaceTab } from './space-tabs/space';
 import { useExplorer } from './context';
 import { NotFoundCard } from './NotFoundCard';
 import { SECTIONS_BAR_ATTR } from './PhoneSections';
@@ -39,13 +39,13 @@ export { teamHeadline } from '../teams/team-details';
 export function TeamPage({
   teamId,
   tab = DEFAULT_TEAM_TAB,
-  filesCount = null,
+  filesCount,
   children,
 }: {
   teamId: string;
   tab?: SpaceTab;
-  /** How many items and folders the Files tab lists, for its tab, when the list is loaded whole. */
-  filesCount?: number | null;
+  /** What the page knows of the Files tab's count (space.ts FilesCountNote). */
+  filesCount?: FilesCountNote;
   /** The open tab when it is the caller's: the Dashboard, Files (the team's list with its toolbar), Assets or Trash. */
   children: ReactNode;
 }) {
