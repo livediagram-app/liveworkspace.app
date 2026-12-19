@@ -402,7 +402,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | Var `ENVIRONMENT`                 | `production`                                                                                                                 |
 | Var `BASE_URL`                    | `https://www.liveworkspace.app`                                                                                              |
 | Var `INDEX_URL`                   | `https://www.liveworkspace.app/api/index`                                                                                    |
-| Var `EMAIL_FROM`                  | `sign-in@liveplanner.app`                                                                                                    |
+| Var `EMAIL_FROM`                  | `sign-in@liveworkspace.app`                                                                                                  |
 | Var `TURNSTILE_SITE_KEY`          | `0x4AAAAAAFlfZFYIdJsaQor8`                                                                                                   |
 | Var `TELEMETRY_URL`               | `https://www.liveworkspace.app/api/telemetry`                                                                                |
 | Var `SIGN_IN_ON_APP_ORIGINS`      | `true`                                                                                                                       |
@@ -433,7 +433,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | Var `ENVIRONMENT`                 | `staging`                                                           |
 | Var `BASE_URL`                    | `https://staging.liveworkspace.app`                                 |
 | Var `INDEX_URL`                   | `https://staging.liveworkspace.app/api/index`                       |
-| Var `EMAIL_FROM`                  | `sign-in@liveplanner.app`                                           |
+| Var `EMAIL_FROM`                  | `sign-in@liveworkspace.app`                                         |
 | Var `TURNSTILE_SITE_KEY`          | `0x4AAAAAAFlfZFYIdJsaQor8`                                          |
 | Var `TELEMETRY_URL`               | `https://staging.liveworkspace.app/api/telemetry`                   |
 | Var `SIGN_IN_ON_APP_ORIGINS`      | `true`                                                              |

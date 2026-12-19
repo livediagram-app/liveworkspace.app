@@ -33,17 +33,17 @@ no third-party provider and no API key: a Worker sends through its `send_email` 
 ## Senders
 
 A sender's domain must be onboarded to Email Service on the liveworkspace account. Each app sends from its own
-domain where that domain is onboarded; accounts and livediagram send from liveplanner.app's, since
+domain where that domain is onboarded; accounts sends from liveworkspace.app and livediagram from liveplanner.app's, since
 livediagram.app's zone is on the historical account, which the migration moves (docs/migration.md at the
 repository root, step 7):
 
-| Worker             | `EMAIL_FROM`                                                |
-| ------------------ | ----------------------------------------------------------- |
-| accounts           | `sign-in@liveplanner.app` (named liveworkspace by accounts) |
-| livediagram's api  | `livediagram <hello@liveplanner.app>`                       |
-| liveplanner's api  | `liveplanner <hello@liveplanner.app>`                       |
-| livedocuments' api | `livedocuments <hello@livedocuments.app>`                   |
-| livedesign's api   | `livedesign <hello@livedesign.app>`                         |
+| Worker             | `EMAIL_FROM`                                                  |
+| ------------------ | ------------------------------------------------------------- |
+| accounts           | `sign-in@liveworkspace.app` (named liveworkspace by accounts) |
+| livediagram's api  | `livediagram <hello@liveplanner.app>`                         |
+| liveplanner's api  | `liveplanner <hello@liveplanner.app>`                         |
+| livedocuments' api | `livedocuments <hello@livedocuments.app>`                     |
+| livedesign's api   | `livedesign <hello@livedesign.app>`                           |
 
 To move a sender to its own domain, onboard the domain to Email Service, change `EMAIL_FROM` in that Worker's
 `wrangler.toml` (production and staging), and let CI's deploy ship it.
