@@ -44,15 +44,17 @@ export const SHAPES_SIDE_DEFS: readonly ShapesSideDef[] = [
     value: 'basic',
     label: 'Basic',
     glyph: 'shapes:square',
-    description: 'The everyday shapes: square, circle, diamond, triangle and hexagon.',
+    description:
+      'The everyday shapes, square, circle, diamond, triangle and hexagon, and the arrow and line that join them.',
     tiles: [
       'shapes:square',
       'shapes:circle',
       'shapes:diamond',
       'shapes:triangle',
       'shapes:hexagon',
-      // Where a palette keeps its hand-drawn outlines and connectors in Shapes (livedocuments' slides and pages),
-      // they sit with the basics, so the arrow is still one press from the shapes it joins.
+      // The Arrow and the Line are Basic's in every palette that offers them (Work Tracker 1977, Thomas 2026-12-19: "In
+      // fact move Arrow and Line to Basic Shapes from Draw"), so the arrow is one press from the shapes it joins. Where a
+      // palette keeps its hand-drawn Polygon in Shapes too (livedocuments' slides and pages), it comes before them.
       'tools:polygon',
       'tools:arrow',
       'tools:line',
