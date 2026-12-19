@@ -8,6 +8,7 @@ import type {
   PointerEvent,
   ReactNode,
 } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { ChevronRightIcon } from '@liveworkspace/ui';
 import { useTabFinish } from '../canvas/CanvasFinishContext';
 import { useCoarsePointer } from '../../hooks/ui/useCoarsePointer';
@@ -263,9 +264,37 @@ export function pictureTileClass({
 
 /** A picture tile's name, under its picture: up to two centred lines and clamped there, never an ellipsis for a name
  *  that fits in two ("Sub-Process", "Message Flow"). It always keeps two lines' room, so every tile in a row is as tall
- *  and their pictures line up; a single long word hyphenates (or breaks) rather than running out of the tile. */
+ *  and their pictures line up. It breaks only between words, never inside one ("Intermediate" once broke as
+ *  "Intermediat / e", Work Tracker 1956); a single word wider than the tile is set smaller to fit (PictureTileName). */
 export const PICTURE_NAME_CLASS =
-  'line-clamp-2 min-h-[2.5em] w-full break-words text-center text-[11px] leading-tight hyphens-auto';
+  'line-clamp-2 min-h-[2.5em] w-full break-normal text-center text-[11px] leading-tight hyphens-manual';
+
+// A picture tile's name's own size (PICTURE_NAME_CLASS's text-[11px]).
+const PICTURE_NAME_PX = 11;
+// The smallest a picture tile's name is set to fit its longest word: 9px, still above the 9px floor for small text.
+const PICTURE_NAME_MIN_PX = 9;
+
+/** A picture tile's name (PICTURE_NAME_CLASS) that fits its longest word: a word wider than the tile steps the name's
+ *  size down by half pixels until it fits, to 9px at least, so a name never breaks inside a word. */
+export function PictureTileName({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    // Mounted with its span: the ref is set before a layout effect runs.
+    const el = ref.current as HTMLSpanElement;
+    el.style.fontSize = '';
+    let px = PICTURE_NAME_PX;
+    // A word too wide for the tile overflows it sideways (no breaking inside words).
+    while (el.scrollWidth > el.clientWidth + 0.5 && px > PICTURE_NAME_MIN_PX) {
+      px -= 0.5;
+      el.style.fontSize = `${px}px`;
+    }
+  }, [children]);
+  return (
+    <span ref={ref} className={PICTURE_NAME_CLASS}>
+      {children}
+    </span>
+  );
+}
 
 /** A picture tile's key cap, in its top-right corner (none on a touch screen, which has no keys to press). */
 export function PictureTileKey({ shortcut }: { shortcut: string }) {
@@ -305,7 +334,7 @@ export function PictureTile({
   return (
     <button type="button" {...button} className={pictureTileClass({ active, disabled, height })}>
       {picture}
-      <span className={PICTURE_NAME_CLASS}>{name}</span>
+      <PictureTileName>{name}</PictureTileName>
       {shortcut && !disabled ? <PictureTileKey shortcut={shortcut} /> : null}
       {side ? (
         <ChevronRightIcon className="pointer-events-none absolute right-1 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" />

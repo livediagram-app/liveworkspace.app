@@ -77,14 +77,15 @@ This is the one part of the feature that is not free. Tab bodies live in their o
 ### Decks a template seeds
 
 A template people present (the Roadmap, the Business Model Canvas, the Incident Postmortem, the Gantt chart, the OKR
-tree, the funnel, the Venn diagram, the strategy pyramid, the comparison table and both milestone timelines) arrives
+tree, the funnel, the Venn diagram, the strategy pyramid, the comparison table, both milestone timelines and the
+Flowchart) arrives
 with its slides, so **Present** runs it straight away in the order its talk track tells it. Each is a deck written by
 hand with the template (`template-slides-data.ts` in `@livediagram/templates`), never one guessed from the canvas:
 
 - **An overview, then each part.** The first slide shows the whole board; then one slide per part in talk order (the
   canvas's nine blocks in their numbered order, a roadmap's goal then Now, Next and Later, a postmortem's summary,
-  timeline, five whys, lessons and actions). Every slide is named and carries the talk track's line for it as its
-  presenter notes.
+  timeline, five whys, lessons and actions, a flowchart's payment steps, then fulfilment, then its key). Every slide
+  is named and carries the talk track's line for it as its presenter notes.
 - **Found by label, held as ordinary slides.** A slide names its part by the labels on it (a heading, a card's title);
   `templateSlides` finds them on the tab the template built, takes in the panel each sits in and whatever lies within,
   and writes plain element ids with fresh slide ids. A connector pinned at both ends is left to come along by itself
@@ -98,10 +99,27 @@ hand with the template (`template-slides-data.ts` in `@livediagram/templates`), 
   kit's part, [kits](../../../../liveworkspace/docs/specs/004-index/kits.md) "The apps' door") is created with the deck
   (`newDocumentPresentation`, the create's `presentation`, the door's file's `presentation`). A presented template picked on an empty tab of a document that already exists, in the
   editor or through the MCP's `add_tab`, **appends** its slides after the deck's own, so slides someone already made
-  keep their places. The editor appends through the deck's own save (`appendSlides`); `add_tab` asks the api to append them
-  (`PUT /documents/:id` with `appendSlides`), which adds them after the stored deck's own and tells the room, so
-  everyone with the document open gets them at once and their next deck edit keeps them (see
-  [Slides an agent appends](#slides-an-agent-appends)).
+  keep their places. The editor appends through the deck's own save (`seatTemplateSlides`); `add_tab` asks the api to
+  append them (`PUT /documents/:id` with `appendSlides`), which adds them after the stored deck's own and tells the
+  room, so everyone with the document open gets them at once and their next deck edit keeps them (see
+  [Slides an agent appends](#slides-an-agent-appends)). `add_tab` makes a new tab, which no slide names yet.
+- **A template replaces the slides its empty tab still names** (Work Tracker 1962). A template lands only on an empty
+  tab, so a slide already on that tab shows nothing: one an earlier template seeded there before it was undone, or one
+  whose elements were all deleted. Before Work Tracker 1962 those stayed, and the next template's deck ran after them
+  as blank screens (pick the Gantt chart, undo it, pick the Flowchart: four blank slides before the flowchart's own).
+  So the editor's land drops every slide on that tab before it appends the template's own (`seatTemplateSlides`),
+  whether the template seeds a deck or not; slides on other tabs keep their places. A document saved with such slides
+  (made before this) keeps them; picking a template on that empty tab clears them, and the Slide Deck page deletes
+  them as before.
+- **A template's slides follow its land** (Work Tracker 1962, coordinator's decision, 2026-12-19). The slides a
+  template seeds belong to the land that made them: **Undo** of the land takes them out of the deck, so pick the Gantt
+  chart, Undo, and Present offers none of them, and **Redo** puts them back at the places they had. Only the land's
+  own slides that show nothing once its elements are gone move: a seeded slide someone has since filled with their
+  own work stays, and slides made by hand stay outside the canvas history, as the deck always has. The editor keeps
+  each tab's last land for the session (`followTemplateLand`, `apps/editor/lib/template-land-slides.ts`) and follows
+  it as the tabs change, saving the deck each time it moves; a later template on that tab replaces the land it
+  follows. A deck reloaded from the server holds no land, so an undo across a reload, which the history does not
+  offer, never arises.
 - **The others seed nothing.** Workshop boards are run, not presented, and a diagram is read whole; neither touches
   the deck.
 

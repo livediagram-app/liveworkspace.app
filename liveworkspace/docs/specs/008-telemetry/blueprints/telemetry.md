@@ -31,6 +31,9 @@ Scope, by file:
 | `packages/attribution/src/first-touch.ts`                       | `FIRST_TOUCH_COOKIE`, `FIRST_TOUCH_CARRY_PARAM`, `FIRST_TOUCH_MAX_AGE_SECONDS`, `FirstTouch`, `parseFirstTouch`, `firstTouchFromCookies`        |
 | `packages/attribution/src/channels.ts`                          | `SIGNUP_CHANNELS`, `SignupChannel`, `signupChannelOf`, `signupChannelFromCookies`: the closed channel list and its rules                        |
 | `packages/attribution/src/boot-script.ts`                       | `firstTouchBootScript({ preferencesKey, enabled })`: the inline capture and the cross-site carry                                                |
+| `packages/attribution/src/consent-keys.ts`                      | `CONSENT_COOKIE`, the `<html>` attributes, `ConsentState`, `cookieDomainOf`: names only, no browser code (the server entry and boot script)     |
+| `packages/attribution/src/consent.ts`                           | `@liveworkspace/attribution/consent`: `readConsent`, `hasAnalyticsConsent`, `chooseConsent`, `forgetAnalytics`, `reopenConsent` (browser only)  |
+| `packages/ui/src/consent/*`                                     | `ConsentNotice`, `CookieSettingsButton` (`@liveworkspace/ui/consent`): the corner notice, and the footer's way back                             |
 | `packages/telemetry/src/error-tokens.ts`                        | `pascalToken`, `errorTypeToken`, `errorNameToken`, `errorPageToken`, `createApiRouteLabel`: error events' `type` tokens                         |
 | `packages/telemetry-client/src/*`                               | The browser side every app binds: opt-out, errors, timings, daily return, page hide                                                             |
 | `packages/api-schema/src/timing-telemetry.ts`                   | The timing vocabulary (scales, Web Vitals, buckets, `timingType`, `isTimingType`) for the apps whose load metric is `DocumentLoad`              |
@@ -170,20 +173,28 @@ ON CONFLICT (app, day, category, action, type) DO UPDATE SET count = count + exc
 and the site's layout, before the silent sign-in script. One `try` around everything; it never throws.
 
 1. Returns at once, keeping nothing, when `enabled` is false (the build's `NEXT_PUBLIC_TELEMETRY_ENABLED` is not
-   `'true'`), `window.top !== window.self`, `navigator.webdriver`, the user agent matches the silent sign-in's bot
-   pattern, `navigator.globalPrivacyControl === true`, `navigator.doNotTrack === '1'`, or the JSON under
-   `preferencesKey` in `localStorage` has `telemetryEnabled === false` (an unreadable blob reads as on, as
-   `telemetryOptInFromRaw` does).
-2. A `lw_ft` in the address: when no `lw_first_touch` cookie exists, its value (already encoded) is checked
-   (at most 600 characters, parses to at least one known field) and written as the cookie; either way `lw_ft` is
+   `'true'`), `window.top !== window.self`, `navigator.webdriver` or the user agent matches the silent sign-in's bot
+   pattern. When `navigator.globalPrivacyControl === true`, `navigator.doNotTrack === '1'`, or the JSON under any of
+   `preferencesKey` (one key or a list) in `localStorage` has `telemetryEnabled === false` (an unreadable blob reads
+   as on, as `telemetryOptInFromRaw` does), it sets `data-lw-consent="off"` on `<html>`, deletes a `lw_first_touch`
+   cookie already there, and returns.
+2. On a path matching `quietPaths` (the editors' `/embed/…`), sets `data-lw-consent-quiet`: the notice stays hidden
+   there whatever the choice. Reads the choice (`lw_consent`: `1` granted, `0` denied, else none) and sets `data-lw-consent` to `granted`,
+   `denied` or `ask`. Without a granted choice, a `lw_first_touch` cookie already there is deleted (its value held
+   in memory when there is no choice yet, dropped when declined).
+3. A `lw_ft` in the address: when no first touch is held, its value (already encoded) is checked
+   (at most 600 characters, parses to at least one known field) and held; either way `lw_ft` is
    taken out of the address with `history.replaceState(null, '', <address without it>)` (null, so Next copies its own state across).
-3. Else, when no cookie exists, the first touch is read from `location` and `document.referrer` (the referrer's
+4. Else, when none is held, the first touch is read from `location` and `document.referrer` (the referrer's
    host only when it differs from `location.host`), each value cleaned (`clean`: lower case, `[^a-z0-9._-]` to `-`,
-   at most 64 characters), the landing from the path (`landingOf`), and written as the cookie: the fields as
+   at most 64 characters), the landing from the path (`landingOf`), and held in the cookie's form: the fields as
    `s`, `m`, `c`, `r`, `h`, `k` in a query string, empty ones left out, the whole `encodeURIComponent`d;
    a landing with nothing to say as `d=1`; `path=/; max-age=7776000; samesite=lax`, `; secure` on https, `; domain=<host without www.>` when the host
    has a dot and is not an IP address.
-4. A capture-phase `click` listener on `document`: the nearest `a[href]` of the target, when the cookie exists,
+5. What is held is written as the cookie (never over one already there) at once when the choice is granted, else
+   kept for `window.__lwFirstTouch()`, which `chooseConsent('granted')` calls (and which checks the opt-out again
+   first). Declined, it is dropped.
+6. A capture-phase `click` listener on `document`: the nearest `a[href]` of the target, when the cookie exists,
    whose URL is `http(s)`, on a different host, and that host is one of `@liveworkspace/sites`' ids or a
    subdomain of one (`localhost` / `127.0.0.1` to `localhost` / `127.0.0.1` in development), and has no `lw_ft`,
    `utm_source` or `ref` yet, gets `lw_ft=<the cookie's value>` set on its `href` before the browser follows it.

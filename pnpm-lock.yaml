@@ -10483,6 +10483,9 @@ importers:
 
   packages/telemetry-client:
     dependencies:
+      '@liveworkspace/attribution':
+        specifier: workspace:*
+        version: link:../attribution
       '@liveworkspace/telemetry':
         specifier: workspace:*
         version: link:../telemetry
@@ -10566,6 +10569,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@liveworkspace/attribution':
+        specifier: workspace:*
+        version: link:../attribution
       '@liveworkspace/brand':
         specifier: workspace:*
         version: link:../brand

@@ -5,3 +5,4 @@
 export * from './first-touch';
 export * from './channels';
 export * from './boot-script';
+export * from './consent-keys';

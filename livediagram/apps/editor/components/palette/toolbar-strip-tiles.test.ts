@@ -79,10 +79,14 @@ describe('stripTilesFor', () => {
     ]);
     expect(ids('flowchart')).toEqual([
       'shapes:stadium',
+      'shapes:square',
+      'shapes:diamond',
       'shapes:parallelogram',
       'shapes:document',
       'shapes:cylinder',
       'shapes:trapezoid',
+      'shapes:hexagon',
+      'shapes:circle',
     ]);
     // BPMN is Diagram mode's alone: its layout hands Shapes the BPMN tiles; without them the strip shows Basic.
     const diagramShapes = paletteCategoriesFor('diagram').find((c) => c.id === 'shapes')!.tiles!;

@@ -7,24 +7,56 @@ export const APP_SECTIONS: LegalSection[] = [
     id: 'livediagram-sticky-notes',
     title: 'Reading sticky notes from a photo',
     body: (
-      <p>
-        When you import a photo of sticky notes, the notes are found in your browser, and crops of
-        them are sent through our API to <strong>Google</strong> (Gemini) to read the handwriting.
-        We do not store the crops.
-      </p>
+      <>
+        <p>
+          When you import a photo of sticky notes, signed in or not, the notes are found in your
+          browser, and crops of them are sent through our API to <strong>Google</strong> (Gemini) to
+          read the handwriting, or, if you are signed in with your own AI key, to that key&rsquo;s
+          provider. We do not store the crops. If you choose to read them on your device instead,
+          nothing is sent: your browser downloads the reading model once from{' '}
+          <strong>Hugging Face</strong>, which sees your IP address.
+        </p>
+        <p>
+          livediagram&rsquo;s other AI features (Draw with AI, and the summary for Send to Knowledge
+          Base) are under <a href="#ai-features">AI features</a>.
+        </p>
+      </>
     ),
   },
   {
     app: 'liveplanner.app',
-    id: 'liveplanner-everything-above',
-    title: 'Nothing beyond the above',
+    id: 'liveplanner-connections',
+    title: 'GitHub, Email to Board and calendars',
     body: (
-      <p>
-        liveplanner&rsquo;s boards, sheets, dashboards and forms are stored as described under{' '}
-        <a href="#what-the-apps-store">What the apps store</a>, and what its AI features (Describe a
-        Plan and the card AI steps) send is under <a href="#ai-features">AI features</a>. It handles
-        your data in no way of its own.
-      </p>
+      <>
+        <p>
+          liveplanner&rsquo;s boards, sheets, dashboards and forms are stored as described under{' '}
+          <a href="#what-the-apps-store">What the apps store</a>, and what its AI features send is
+          under <a href="#ai-features">AI features</a>. Beyond those:
+        </p>
+        <ul>
+          <li>
+            <strong>GitHub.</strong> If a plan&rsquo;s editor connects it to liveplanner&rsquo;s
+            GitHub App, we keep the installation, the GitHub account it belongs to, who connected it
+            and when, and the repositories chosen. GitHub then tells us about pull requests in those
+            repositories, and for each we keep its address, title, state, latest commit and the
+            cards it names, so cards can show it and automations can act on it. Disconnecting ends
+            it.
+          </li>
+          <li>
+            <strong>Email to Board.</strong> A board can have its own secret address. Mail sent to
+            it is received by Cloudflare, checked, and turned into a card: its subject, message,
+            pictures and the sender&rsquo;s address go on the card. We also count, for an hour, how
+            much each sender has sent, to stop floods.
+          </li>
+          <li>
+            <strong>Calendar feeds.</strong> A plan, or your own work, can be subscribed to from a
+            calendar app through a secret link, which shows the cards&rsquo; titles and dates to
+            whatever calendar holds the link. We keep only a one-way hash of the link, and Reset
+            Link stops the old one.
+          </li>
+        </ul>
+      </>
     ),
   },
   {
@@ -34,8 +66,9 @@ export const APP_SECTIONS: LegalSection[] = [
     body: (
       <p>
         livedocuments&rsquo; articles, slides and infographics are stored as described under{' '}
-        <a href="#what-the-apps-store">What the apps store</a>. It handles your data in no way of
-        its own.
+        <a href="#what-the-apps-store">What the apps store</a>, and what its AI actions and Describe
+        a Page and Describe a Document send is under <a href="#ai-features">AI features</a>. It
+        handles your data in no way of its own.
       </p>
     ),
   },
@@ -59,10 +92,11 @@ export const APP_SECTIONS: LegalSection[] = [
       <p>
         liveknowledge&rsquo;s knowledgebases and their pages are stored as described under{' '}
         <a href="#what-the-apps-store">What the apps store</a>, and each knowledgebase&rsquo;s
-        search index is kept in its own storage beside its pages. What Ask and its other AI features
-        send, and a knowledgebase&rsquo;s own AI key, are under{' '}
+        search index is kept in its own storage beside its pages. What Ask, its other AI features
+        and a course&rsquo;s marking send, and a knowledgebase&rsquo;s own AI key, are under{' '}
         <a href="#ai-features">AI features</a>. An agent connected through its MCP server sees only
-        what the person or token it acts for can open.
+        what the person or token it acts for can open. A knowledgebase published as a public site
+        can be read by anyone, and its pages load fonts from Google Fonts.
       </p>
     ),
   },
@@ -80,12 +114,12 @@ export const APP_SECTIONS: LegalSection[] = [
         </p>
         <ul>
           <li>
-            <strong>Only when you choose.</strong> Your microphone opens only after you press{' '}
-            <strong>Join Audio</strong>, your camera only when you turn it on, and your screen only
-            when you pick what to share, each after your browser asks your permission. Your
-            microphone closes on its own when nobody else has been on your tab for 15 seconds.
-            Screen sharing sends no sound. A camera or screen you turn on outside a call is a
-            preview only you see, and nothing is sent.
+            <strong>Only when you choose.</strong> You start muted, and your microphone opens only
+            when you first press <strong>Unmute</strong>, your camera only when you turn it on, and
+            your screen only when you pick what to share, each after your browser asks your
+            permission. While you are muted, your microphone closes on its own when nobody else has
+            been on your tab for 15 seconds. Screen sharing sends no sound. A camera or screen you
+            turn on outside a call is a preview only you see, and nothing is sent.
           </li>
           <li>
             <strong>Relayed, never recorded.</strong> Your voice, camera and screen travel from your

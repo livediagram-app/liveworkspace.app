@@ -2,7 +2,6 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import {
   ToolViewPortal,
   useToolView,
@@ -10,6 +9,7 @@ import {
 import { trackDockPanelOpened } from '@/hooks/canvas/useDockPopovers';
 import { useStableCallbacks } from '@liveworkspace/workbench/hooks/ui/useStableCallbacks';
 import { participantKey } from '@/lib/identity';
+import { SessionPopover } from '@/lib/editor-deferred-code';
 import type { useCornerDocking } from '@/hooks/ui/useCornerDocking';
 import type { PanelId } from '@/lib/panel-layout';
 import { ItemToolsHost } from '@/components/panels/ItemToolsHost';
@@ -40,13 +40,6 @@ const CollaboratePanel = dynamic(
   () => import('@/components/panels/CollaboratePanel').then((m) => m.CollaboratePanel),
   { ssr: false },
 );
-
-// Lazy for the same reason: the session tools' views (docs/specs/012-collaboration/session-tools.md
-// "The Session strip") load the first time Tools opens at Timer or Vote.
-const SessionPopover = dynamic(() => import('./SessionPopover').then((m) => m.SessionPopover), {
-  ssr: false,
-  loading: () => <ToolSkeleton label="Loading" />,
-});
 
 // Lazy for the same reason: the Actions panel (docs/specs/012-collaboration/assigned-actions.md) only mounts when
 // the active tab has at least one element with an OPEN assigned action.

@@ -69,6 +69,10 @@ import { SessionBrowse } from './session-category';
 import { barCategoriesFor } from './bar-categories';
 import { CategoryBarButtons, CategoryBarFlyout, useCategoryBar } from './CategoryBar';
 import { usePaletteKindMotion } from '@liveworkspace/workbench/components/palette/usePaletteKindMotion';
+import { isQuickPickMode } from '@/lib/quick-pick';
+import { QuickPick } from './QuickPick';
+import { quickPickable } from './quick-pick-use';
+import { useQuickPick, useQuickPickHand } from './useQuickPick';
 
 // The Toolbar layout's Palette (docs/specs/007-editor/toolbar-layout.md): one horizontal strip pinned to the
 // top centre of the canvas, the way Excalidraw's tool bar works. Selection
@@ -141,6 +145,8 @@ export function ToolbarPalette(props: Props) {
     return () => setPalettePopoverOpen(false);
   }, [popoverOpen]);
   const setMoreOpen = more.setOpen;
+  // Quick Pick's hand: told of every tile pressed or dragged, before its catalogue is built (useQuickPick).
+  const quickHand = useQuickPickHand();
   const {
     tabs: catalogueTabs,
     tileActions,
@@ -156,6 +162,7 @@ export function ToolbarPalette(props: Props) {
       library.setOpen(false);
       bar.popover.setOpen(false);
     },
+    onTileChosen: quickHand.noteTile,
   });
   // The Library leaves the categories for its own button beside Search.
   const libraryTab = catalogueTabs.find((t) => t.id === 'my-shapes');
@@ -204,6 +211,18 @@ export function ToolbarPalette(props: Props) {
       )),
     [tabs, tileActions, pendingDraw],
   );
+  // Quick Pick (docs/specs/007-editor/toolbar-layout.md "Quick Pick"): five of the mode's tiles straight after the
+  // selection mode, on the category bar only.
+  const quickTiles = useMemo(
+    () => quickPickable(tabs, tileActions.hasImage),
+    [tabs, tileActions.hasImage],
+  );
+  const picks = useQuickPick(quickHand, {
+    mode: categoryBar && isQuickPickMode(editorMode) ? editorMode : null,
+    tiles: quickTiles,
+    pendingDraw,
+    elementCount: props.tabElements?.length ?? 0,
+  });
   // A category this mode does not offer (one picked in another mode) shows the mode's landing.
   const category =
     tabs.find((t) => t.id === categoryId) ?? tabs.find((t) => t.id === defaultId) ?? tabs[0];
@@ -388,6 +407,9 @@ export function ToolbarPalette(props: Props) {
         popoverOpen ? 'z-[var(--z-popover)]' : 'z-[var(--z-toolbar)]'
       } flex-col [&>*]:pointer-events-auto ${hidden ? 'hidden' : 'flex'}`}
       onPointerDown={(e) => e.stopPropagation()}
+      // A tile dragged from the strip or a flyout: Quick Pick counts it once it lands.
+      onDragStart={quickHand.noteDrag}
+      onDragEnd={quickHand.endDrag}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -454,6 +476,13 @@ export function ToolbarPalette(props: Props) {
                           labels={fittedLabels || swipe}
                           shown={swipe ? null : barShown}
                           scrollable={swipe}
+                          leading={
+                            <QuickPick
+                              picks={picks}
+                              actions={tileActions}
+                              pendingDraw={pendingDraw ?? null}
+                            />
+                          }
                           trailing={libraryInBar ? libraryButton : null}
                         />
                       ) : (

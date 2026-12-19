@@ -30,6 +30,7 @@ describe('templateSlides', () => {
         'comparison-table',
         'milestone-timeline',
         'milestone-timeline-vertical',
+        'flowchart',
       ]),
     );
   });

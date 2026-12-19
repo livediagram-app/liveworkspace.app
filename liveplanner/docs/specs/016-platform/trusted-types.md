@@ -136,6 +136,7 @@ sanitised before any sink shows it.
 | Our web workers                                  | Their script URLs under `/_next/`                                                 | `default`                                        |
 | Nothing today (Clerk's session timers did)       | A `Worker` from the page's own `blob:` URL; the rule is kept                      | `default`, for the Worker constructor sink alone |
 | The push-only service worker                     | `/push-worker.js` on the page's own origin, to `navigator.serviceWorker.register` | `default`, for that sink and path alone          |
+| Zod (Edit with AI's change schemas)              | Nothing: it runs jitless, so it never probes `new Function('')` for its fast path | No policy; a probe would be refused and reported |
 
 Sign-in loads no third-party script: it is a full-page hand-off to the liveworkspace accounts site, so no third-party
 origin is allowed. When the editor signed in through Clerk, its script origin and Cloudflare Turnstile's (for sign-up

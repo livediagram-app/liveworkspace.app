@@ -4,7 +4,7 @@ A hands-on tour of [Plan mode](plan-mode.md), one per kind of plan work, started
 Tour**, **Start Sheets Tour** or **Start Dashboards Tour** button. Each track teaches by doing, on real controls, in
 a way that suits what the surface is for:
 
-- **Boards** have three tracks, picked on the [start panel](#starting-a-tour):
+- **Boards** have three tracks, each a lesson in [Learn](#starting-a-tour):
   - **Using a Board**, a **Practice Sprint**: three practice cards are dealt onto the person's own board, and they add
     one, then drag them through it to Done.
   - **Card Types**: make a card type, give it a field, and add a card of it to the board.
@@ -36,8 +36,8 @@ The footer button, the synced taken record, Settings › Getting Started and one
 
 - **The footer's Learn button.** The one way in is the button in the editor's bottom bar, immediately left of
   Settings ([Editor tours](../007-editor/editor-tour.md) "Where it appears"). It never starts, prompts or offers
-  itself on its own: there is no banner. A press opens the [start panel](#starting-a-tour); nothing runs until a
-  track is picked there.
+  itself on its own: there is no banner. A press opens [Learn](#starting-a-tour); nothing runs until a track is
+  picked there.
 - **Only while there is plan work to show.** The tour is on offer while a person may edit a tab **with a board or
   a Sheet on it**: a Board tab, a Sheet tab, or a Plan tab holding a board or Sheet. An empty Plan tab (which shows
   Start Planning) and a Dashboard tab have nothing to show, so the button names another tour or is not drawn. The
@@ -45,15 +45,16 @@ The footer button, the synced taken record, Settings › Getting Started and one
 - **One kind on the button.** The button names one kind, **Start Boards Tour** or **Start Sheets Tour**: of the
   ones with work on the tab, the first not yet taken, Boards between equals. Boards is taken once all three of its
   tracks are. Once every kind with work on the tab is taken, the Plan tour is off the button (it names another tour,
-  or is not drawn). A press opens the start panel for the board or Sheet on screen (the [tour subject](#tour-subject)).
+  or is not drawn). A press opens Learn, where a picked track runs on the board or Sheet on screen (the
+  [tour subject](#tour-subject)).
 - **On the person's own board, or a practice sheet.** The Boards track runs on the board on screen (the
   [tour subject](#tour-subject)); the Sheets track opens its own practice sheet beside the person's, so a Sheet on the
   tab is what offers it, never what it changes. Neither places a board or Sheet on the tab unless the person keeps
   the practice work.
 - **Taken, on every device**, through the synced `planTourTracks` user preference
   ([User preferences](../007-editor/user-preferences.md)): however a run ends (completed or skipped mid-way), the
-  track it ran is taken, and it is written as the track starts too (picked on the start panel), so a reload mid-tour
-  leaves it taken. **Not Now** on the start panel takes nothing. The tracks are `boards` (Using a Board),
+  track it ran is taken, and it is written as the track starts too (picked in Learn), so a reload mid-tour
+  leaves it taken. Closing Learn takes nothing. The tracks are `boards` (Using a Board),
   `card-types`, `board-setup`, `sheets` and `dashboards`. That
   record picks which track the button names, takes a taken track off the button, and feeds Settings' rows: turning
   a track's row back on puts it back on the button. Until 1 November 2026 it never hid the button (Work Tracker
@@ -64,7 +65,7 @@ The footer button, the synced taken record, Settings › Getting Started and one
 - **Replayable from Settings**: in Settings' **Getting Started** category, **Plan Tours** switches every track at once, and
   one switch per track sits nested beneath it: **Boards Tour** (Using a Board), **Card Types Tour**, **Board Setup
   Tour**, **Sheets Tour** and **Dashboards Tour** (never "Plan Tour"). On means that track is not yet taken; a track's switch off marks that track alone, on forgets it
-  alone. Turning one on from off and closing Settings opens the start panel straight away when the tour is on offer
+  alone. Turning one on from off and closing Settings opens Learn straight away when the tour is on offer
   (the open tab has a board or Sheet on it); otherwise it does nothing, and the button is there once it is. Nothing is placed
   to give it something to show: an empty Plan tab already offers Start Planning, which makes a board or Sheet, and
   the switch's description says the tour needs one.
@@ -72,20 +73,27 @@ The footer button, the synced taken record, Settings › Getting Started and one
 
 ## Starting a tour
 
-A press on Start Tour (or a Settings rerun) opens the **start panel** in the mission strip's place, so the person
-sees what is about to happen before anything is dealt, opened or drawn:
+A press on the Learn button (or a Settings rerun) opens **Learn**, the one curriculum every app shares
+([Learn](../../../../liveworkspace/docs/specs/011-workbench/learn.md)), so the person sees what each track is before
+anything is dealt, opened or drawn. Each track is a lesson of kind tour, with its name, one line on what it teaches,
+its length in missions, its icon and a **Done** tick once taken. Any lesson runs its track, a taken one again too.
 
-- **Boards**: "What would you like to learn?" and one line ("Each track is a few quick missions on this board. Come
-  back for the others any time."), then the three tracks as rows, each with its name, one line on what it teaches,
-  and a **Done** tick once taken. Any row runs its track, a taken one again too.
-  - **Using a Board**: "Add, move, open, date and ship cards, on practice cards that never reach your plan."
-  - **Card Types**: "Make a kind of card, give it a field, and use it on this board."
-  - **Board Setup**: "Rename a column, set a WIP limit and add a header widget."
-- **Sheets**: "Five Small Wins", a line on the practice sheet ("Nothing is saved unless you keep it."), "5 quick
-  missions" and **Open the Practice Sheet**.
-- **Dashboards**: "Layout View", a line on the grid and the changes (made on the real dashboard, which Undo takes
-  back), and **Show the Grid**. Show Me in Dashboard Settings is already a choice, so it goes straight in.
-- **Not Now** (where End sits on the strip) closes the panel; the tour stays on offer and nothing is recorded.
+| Lesson                       | Line                                                                                   | Length     |
+| ---------------------------- | -------------------------------------------------------------------------------------- | ---------- |
+| **Using a Board** (`boards`) | Add, move, open, date and ship cards, on practice cards that never reach your plan.    | 5 missions |
+| **Card Types**               | Make a kind of card, give it a field, and use it on this board.                        | 3 missions |
+| **Board Setup**              | Rename a column, set a WIP limit and add a header widget.                              | 3 missions |
+| **Five Small Wins** (Sheets) | A practice budget in a sheet of its own: type, add up, fill down, format and chart it. | 5 missions |
+| **Layout View** (Dashboards) | See how this dashboard is built, then make a few quick changes Undo takes back.        | 4 missions |
+
+- **What the tab has decides what can start.** A board's three tracks need a board on the open tab and Five Small
+  Wins a Sheet; a track with nothing to run on is listed but cannot start, and says why ("Needs a board on this tab",
+  "Needs a Sheet on this tab"). Layout View is listed only while a dashboard is open.
+- **A pick runs it straight away**: Learn closes and the track's first mission shows (or, for Five Small Wins, the
+  practice sheet opens). There is no second start panel: the lesson card already says what is about to happen.
+  Show Me in Dashboard Settings is already a choice, so it goes straight in too.
+- **Closing Learn** (its close button or Escape) starts nothing; the tour stays on offer and nothing is recorded.
+- Learn's levels are not graded yet, so every track reads as Beginner until the curriculum is graded.
 
 ## The Dashboards tour
 
@@ -329,7 +337,7 @@ The editor tours' funnel, with its own tokens, so the tours chart apart:
 
 - **Offer**: `UI` · `Opened` · `PlanTourOffer` the first time the Learn button shows the Boards or Sheets track
   in a page load; `UI` · `Opened` · `DashboardTourOffer` for the Dashboards track.
-- **Start panel**: `UI` · `Opened` · `PlanTourStart` on a press of the button (or a Settings rerun) on a board or
+- **Learn opened**: `UI` · `Opened` · `PlanTourStart` on a press of the button (or a Settings rerun) on a board or
   Sheet; `UI` · `Opened` · `DashboardTourStart` on a dashboard.
 - **Start**: `UI` · `Started` · `PlanTour` when Using a Board or Five Small Wins is picked; `PlanTourCardTypes` and
   `PlanTourBoardSetup` for the other board tracks; `UI` · `Started` · `DashboardTour` for Layout View, from Show the

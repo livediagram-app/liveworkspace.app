@@ -8,8 +8,14 @@
 // (`Participant·Created`) or a sign-up, not a return. The key is per app, so a browser new to this app is
 // new here even when it has used another one.
 //
+// The stamp is kept only once the person has accepted the site's cookie choice (liveworkspace/docs/specs/008-telemetry/
+// telemetry.md "Consent first", Work Tracker 1946): until then, or after Decline, nothing is read or written and
+// nothing is reported.
+//
 // The caller sends the event itself, with literal category and action, so each dashboard's emitter scan
 // reads the call where it is. No identifier ever leaves the browser: the dedup is entirely local.
+
+import { hasAnalyticsConsent } from '@liveworkspace/attribution/consent';
 
 /** `YYYY-MM-DD` of `at` in UTC, matching the dashboard's `date(ts/1000,'unixepoch')` day buckets. */
 const utcDay = (at: number) => new Date(at).toISOString().slice(0, 10);
@@ -33,8 +39,11 @@ export function createDailyReturn(opts: {
   storageKey: string;
   report: (authenticated: boolean) => void;
   now?: () => number;
+  // Whether the stamp may be kept (the cookie choice is Accept); for tests.
+  consented?: () => boolean;
 }): (authenticated: boolean) => void {
   return (authenticated) => {
+    if (!(opts.consented ?? hasAnalyticsConsent)()) return;
     const store = storage();
     if (!store) return;
     const today = utcDay((opts.now ?? Date.now)());

@@ -119,8 +119,9 @@ scrolling when long:
   `Charts`, `Meters`; `Desktop`, `Mobile`; `Pictures`, `Embeds`, `People`; ...). A category shows its groups only when every one is named, else one
   block, so a layout whose dividers fall elsewhere never shows half its groups headed and half bare.
 - **Pictures or cards**, by the palette's own rule ([Rows, not tiles](../010-palette/palette-top-level-categories.md#rows-not-tiles-for-most-categories)):
-  Shapes as its gallery ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category": a side switch
-  beside its search, the side's shapes as 72 px picture tiles with their keys in caps, in a pane that hugs them, a grid's width); Popular as a grid of 72 px picture tiles with
+  Shapes as its gallery ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category": its sides
+  down a left rail with glyph, name and count, the side's shapes as 72 px picture tiles with their keys in caps beside it,
+  a footer naming the pointed-at shape, at the Icons gallery's width); Popular as a grid of 72 px picture tiles with
   their names under them; every other category as cards,
   the glyph on a plate beside the name and its one-line blurb, two to a row (one, in a narrower flyout, for a
   category of three tiles or fewer, such as Media). A shortcut shows as a key cap beside the name.

@@ -26,5 +26,7 @@ Follow the references below only as needed; never upfront.
   each editor's binding, `originalImageId`, the bar and the tile, constants and tests
 - ./align-and-distribute.md - when implementing Align and Distribute: the shared modules in workbench and
   element-model, each editor's binding, and tests
+- ./learn.md - when implementing Learn: the store, the progress record, the model, the modal, the host, each
+  app's wiring, and tests
 - ./DEFAULTS.md - when you need a default the workbench specs leave open
 - ./COMPLETENESS.md - when checking which completeness categories the workbench blueprint covers

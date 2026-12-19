@@ -51,7 +51,9 @@ changes answered and dropped; never the instruction, the tab or the reply.
 - `plan-ai-tools-item.tsx` (`usePlanAiToolsItem`): the Tools row, id `edit-with-ai` (`PLAN_AI_TOOL_ID`), group
   `find`, `rank: 1` (after Ask AI), the sparkle, label **Edit with AI** (a Viewer's **Ask AI About This Tab**), line
   "Ask for changes to this {noun}." ("Ask about this {noun}." for a Viewer), `keepOpen` (the canvas is worked on beside
-  it), and a `view` that lazy-loads `PlanAiToolView`. Published through the Tools door (`usePublishToolsItems('plan-ai',
+  it), and a `view` that lazy-loads `PlanAiToolView`. The schemas it checks a change with (`@liveplanner/agent-verbs/assist`) run Zod
+  jitless (`zod-jitless.ts`, the entry's first import), so loading them makes no `new Function` the page's Trusted
+  Types header would refuse (docs/specs/016-platform/trusted-types.md "Third parties"). Published through the Tools door (`usePublishToolsItems('plan-ai',
 ...)`) by `CanvasChrome` while AI is on (`useAiEnabled`), the tab has a Plan kind (`usePlanTabKind`) other than a
   Session tab, and the editor is not an embed. No `PlanAiButton`, no `ai` among the corner tools, no `plan-ai`
   dock panel.

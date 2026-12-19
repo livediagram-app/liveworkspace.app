@@ -1,13 +1,11 @@
-import { lucideGlyph } from '@livediagram/ui';
-import { lucideCheck } from '@liveworkspace/icons/lucide';
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-import { ClosingActions, SignUpPromise } from '@/components/landing/AccountActions';
+import { ClosingActions } from '@/components/landing/AccountActions';
 import { ClosingBanner } from '@/components/landing/ClosingBanner';
 import { Apps } from '@/components/landing/Apps';
 import { HeroActions } from '@/components/landing/HeroActions';
+import { HeroPromises } from '@/components/landing/HeroPromises';
 import { HubArt } from '@/components/landing/HubArt';
 import { IntroTelemetry } from '@/components/landing/IntroTelemetry';
 import { TourBand, TourLink } from '@/components/landing/TourBand';
@@ -16,19 +14,10 @@ import { Together } from '@liveworkspace/marketing-site/components/together/Toge
 import { listedApps } from '@/lib/apps';
 import './landing-motion.css';
 
-const CheckIcon = lucideGlyph(lucideCheck, 14);
-
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 // The hero's count of the apps, in words.
 const COUNT_WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-
-// Every app is open source (each product's LICENSE). The second one changes for someone signed in (SignUpPromise).
-const PROMISES: { key: string; text: ReactNode }[] = [
-  { key: 'open-source', text: 'Open source' },
-  { key: 'no-sign-up', text: <SignUpPromise /> },
-  { key: 'no-trackers', text: 'No trackers or ads' },
-];
 
 // liveworkspace.app's front door (liveworkspace/docs/specs/010-site/site.md "The front door"): what liveworkspace
 // is, the apps in it and how they join up, and the one account that ties them together.
@@ -61,16 +50,7 @@ export default function Home() {
               <HeroActions />
               {/* The promises and the tour share one row. */}
               <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 sm:mt-8 sm:justify-start">
-                <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm sm:gap-x-6 text-slate-500 dark:text-slate-400">
-                  {PROMISES.map((p) => (
-                    <li key={p.key} className="flex items-center gap-1.5">
-                      <span className="text-emerald-600 dark:text-emerald-400">
-                        <CheckIcon />
-                      </span>
-                      {p.text}
-                    </li>
-                  ))}
-                </ul>
+                <HeroPromises />
                 <TourLink />
               </div>
             </div>

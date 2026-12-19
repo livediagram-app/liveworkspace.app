@@ -20,7 +20,6 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  CountBadge,
   HeaderCloseWell,
   closeDialogSlot,
   openDialogSlot,
@@ -44,12 +43,22 @@ import { AnimatedHeightBox } from '../primitives/AnimatedHeightBox';
 import { useLatest } from '../../hooks/ui/useLatest';
 import { useIsMobileViewport } from '../../hooks/ui/useIsMobileViewport';
 import { TOOLS_SWAP_UPDATE, useToolsCrossFade } from './useToolsCrossFade';
+import { useToolReveal } from './useToolReveal';
 import { setToolsOpenState, usePublishOfferedTools } from './tools-bar-store';
 import { useToolPins } from './pinned-tools-host';
 import { ToolPinButton, ToolPinLine } from './ToolPin';
 import { toolName } from './tool-pins';
 import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
 import { GateDoor, openSignInGate } from '../gate/gate-door';
+import { ToolCountBadge, toolCountText, type ToolCount } from './tool-count';
+
+export {
+  TOOL_COUNT_MAX,
+  ToolCountBadge,
+  toolCountLabel,
+  toolCountText,
+  type ToolCount,
+} from './tool-count';
 
 /** The groups a tool names (its `group`), in the order they show. Tools differ by app and mode, so each tool says
  *  where it belongs; the popover sorts them into TOOL_CATEGORIES. */
@@ -159,55 +168,6 @@ export type ChromeToolsItem = {
 
 /** What a tool's own pinned button is handed: a hairline before it after the first, and the press, with the button. */
 export type PinnedButtonProps = { divided: boolean; onPress: (button: HTMLElement) => void };
-
-/** A tool's count (footer-tools-menu.md "Marks on an icon"; Work Tracker 1675): the figure, what one and many of
- *  them are called for its spoken label ("1 rule", "12 rules"), the most its read returns (Meetings' 20, shown "20+"),
- *  and amber for one with a fault in it (a paused rule). */
-export type ToolCount = {
-  value: number;
-  one: string;
-  many: string;
-  cap?: number;
-  tone?: 'brand' | 'amber';
-};
-
-/** Past this a count reads "99+", as a phone's badge does. */
-export const TOOL_COUNT_MAX = 99;
-
-/** What the badge shows: null at 0 (no badge), "<cap>+" at its read's cap, "99+" past 99, else the figure. */
-export function toolCountText({ value, cap }: Pick<ToolCount, 'value' | 'cap'>): string | null {
-  if (!(value > 0)) return null;
-  if (cap !== undefined && value >= cap && cap <= TOOL_COUNT_MAX) return `${cap}+`;
-  if (value > TOOL_COUNT_MAX) return `${TOOL_COUNT_MAX}+`;
-  return String(value);
-}
-
-/** What the badge says: "12 rules", "1 meeting", "20+ meetings"; empty at 0. */
-export function toolCountLabel(count: ToolCount): string {
-  const text = toolCountText(count);
-  if (text === null) return '';
-  return `${text} ${text === '1' ? count.one : count.many}`;
-}
-
-/** The one count badge every tool's icon wears (footer-tools-menu.md "Marks on an icon"): a brand pill (amber for a
- *  fault), its figure capped, its label spoken. Nothing at 0. */
-export function ToolCountBadge({ count, id }: { count: ToolCount; id?: string }) {
-  const text = toolCountText(count);
-  if (text === null) return null;
-  return (
-    <span
-      id={id}
-      role="img"
-      aria-label={toolCountLabel(count)}
-      data-tools-count=""
-      className="flex"
-    >
-      <CountBadge size="md" tone={count.tone ?? 'brand'}>
-        {text}
-      </CountBadge>
-    </span>
-  );
-}
 
 // Wide enough for the header's line to sit clear of its art, which stands 108px in from the right edge. The list and
 // every tool inside it share it.
@@ -369,6 +329,18 @@ export function ChromeToolsMenu({
     const band = node.querySelector<HTMLElement>('[data-dialog-hero]')?.offsetHeight ?? 0;
     setBodyMax(Number.isFinite(ceiling) ? Math.max(0, Math.round(ceiling - band)) : null);
   }, []);
+  // The popover's body, which a tool opened straight from its pinned button is held out of sight in until it has
+  // drawn (useToolReveal, Work Tracker 1959), and the list is measured from.
+  const [popoverNode, setPopoverNode] = useState<HTMLDivElement | null>(null);
+  const popoverRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setPopoverNode(node);
+      if (!view) measureList(node);
+    },
+    [view, measureList],
+  );
+  const viewKey = view ? `${view.id}:${view.slot ?? 'view'}` : null;
+  const held = useToolReveal(open, viewKey, popoverNode);
   // The corner close, and a tool closing Tools (a walkthrough starting): focus back on the button.
   // Where focus goes back to as Tools closes: the pinned button it hung from, else its own.
   const home = hungFrom?.isConnected ? hungFrom : anchor;
@@ -672,7 +644,8 @@ export function ChromeToolsMenu({
           name={active ? `Tools, ${active.label}` : 'Tools'}
           width={width}
           onClose={closeAll}
-          hidden={!!view && !!active?.stepAside}
+          // Out of sight while a tool steps aside, and while one opened straight at is still drawing (useToolReveal).
+          hidden={(!!view && !!active?.stepAside) || held}
           levels={
             view
               ? {
@@ -689,7 +662,7 @@ export function ChromeToolsMenu({
           {(sheet) => (
             <ViewTransition default="none" update={TOOLS_SWAP_UPDATE}>
               <div
-                ref={view ? undefined : measureList}
+                ref={popoverRef}
                 data-tools-popover=""
                 // The list is its icons' height (Thomas, 2026-12-09), and each tool the height its body needs (2026-12-18).
                 // A phone's drawer keeps its own floor and its 85% cap.

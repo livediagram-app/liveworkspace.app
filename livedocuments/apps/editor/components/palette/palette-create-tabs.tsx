@@ -28,8 +28,8 @@ type TabProps = {
   tiles: PaletteTileDef[];
 };
 
-// Shapes as a gallery (docs/specs/008-canvas/canvas-and-palette.md "Shapes category"): a side switch beside its
-// search, the side's shapes in a grid as wide as its host, and one search over every side.
+// Shapes as a gallery (docs/specs/008-canvas/canvas-and-palette.md "Shapes category"): its sides down a rail, the
+// side's shapes in a grid as wide as the pane, one search over every side, and a footer naming the pointed-at shape.
 export function PaletteShapesTab({ pendingDraw, actions, tiles }: TabProps) {
   return (
     <ShapesCategoryTab

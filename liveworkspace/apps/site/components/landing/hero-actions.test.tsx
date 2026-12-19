@@ -51,4 +51,15 @@ describe('the hero actions', () => {
     expect(out[0]).not.toContain('sm:w-auto');
     expect(out[1]).toContain('sm:w-44');
   });
+
+  // Work Tracker 1964: while the session loads, the buttons already hold the boxes the signed-in pair takes.
+  it('holds the signed-in boxes while it checks', () => {
+    session = { state: 'checking' };
+    const checking = buttons().map((b) => b.cls);
+    cleanup();
+    session = { state: 'in', name: 'Ada', fullName: null, colour: null, picture: null };
+    expect(buttons().map((b) => b.cls)).toEqual(checking);
+    expect(checking[0]).toContain('sm:w-60');
+    expect(checking[1]).toContain('sm:w-44');
+  });
 });

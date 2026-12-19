@@ -61,9 +61,13 @@ export function revealFrame(
 /** The open Draw with AI panel's box relative to `canvas` (Tools' popover, or the phone's sheet, that holds the
  *  tool), or null while it is closed. */
 export function aiDrawPanelBox(canvas: HTMLElement): ScreenBox | null {
-  const panel = document
-    .querySelector(AI_DRAW_TOOL_SELECTOR)
-    ?.closest<HTMLElement>(HOLDER_SELECTOR);
+  return toolPanelBox(canvas, AI_DRAW_TOOL_SELECTOR);
+}
+
+/** The box, relative to `canvas`, of the panel holding the tool that renders `toolSelector` (Tools' popover, the
+ *  phone's sheet, or a floating panel), or null while it is closed. Find & Replace frames a match clear of its own. */
+export function toolPanelBox(canvas: HTMLElement, toolSelector: string): ScreenBox | null {
+  const panel = document.querySelector(toolSelector)?.closest<HTMLElement>(HOLDER_SELECTOR);
   const box = panel?.getBoundingClientRect();
   if (!box || box.width === 0 || box.height === 0) return null;
   const at = canvas.getBoundingClientRect();

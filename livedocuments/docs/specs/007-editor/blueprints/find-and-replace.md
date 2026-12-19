@@ -131,7 +131,8 @@ are.` when any held (`1 match ... was left as it is.`).
 - `findMatches(targets, query, opts): { matches: FindMatch[]; capped: boolean }`.
 - `replaceInTab(tab, targets, matches, by, refit?): { tab: Tab; count: number; held: number }`.
 - `replaceInRuns<R extends { text: string }>(runs: readonly R[], ranges: readonly [number, number][], by: string): R[]`
-  (ranges sorted, non-overlapping, inside the text; the caller normalises).
+  (ranges sorted, non-overlapping, inside the text; the caller normalises), with `replaceInString`, shared with
+  livediagram's Find & Replace from `@liveworkspace/workbench/lib/find/replace-text` and re-exported here.
 
 ## Errors and edge cases
 

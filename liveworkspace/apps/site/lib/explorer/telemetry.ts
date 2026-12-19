@@ -45,6 +45,8 @@ import type { SettingTelemetryEvent } from '@liveworkspace/settings/catalogue';
 import { DEVICE_PREFERENCES } from '@liveworkspace/settings/device';
 import { APP_ITEMS, isAppName, type AppName } from '@liveworkspace/sites';
 import { pageApp, workspaceOrigin } from './page-app';
+import { consentOff } from '@liveworkspace/attribution/consent';
+import { rememberAccountTelemetry } from '../consent';
 
 // Next inlines `process.env.NEXT_PUBLIC_*` at build time. On in a production build unless turned off; in
 // development only when asked for (the telemetry Worker may not be running).
@@ -182,6 +184,8 @@ const guestConsent = (): Consent => (browserOptsOut() || guestOptsOut() ? 'no' :
  *  null, which follows their choice in the app's storage on its address, and the browser. Events that waited for it
  *  are sent or dropped. */
 export function setExplorerConsent(telemetryEnabled: boolean | null) {
+  // A signed-in account's setting, kept for the first-touch boot script (lib/consent.ts).
+  if (telemetryEnabled !== null) rememberAccountTelemetry(telemetryEnabled);
   guest = telemetryEnabled === null;
   if (guest) listenForGuestChoice();
   consent = guest ? guestConsent() : telemetryEnabled ? 'yes' : 'no';
@@ -190,6 +194,8 @@ export function setExplorerConsent(telemetryEnabled: boolean | null) {
 
 /** A guest turned telemetry on or off in the app's Settings here: their choice, and still the browser's. */
 export function setGuestTelemetryChoice(enabled: boolean) {
+  // Off: the first touch and the last-active-day stamp go too (telemetry.md "Consent first").
+  if (!enabled) consentOff();
   guest = true;
   listenForGuestChoice();
   consent = enabled && !browserOptsOut() ? 'yes' : 'no';

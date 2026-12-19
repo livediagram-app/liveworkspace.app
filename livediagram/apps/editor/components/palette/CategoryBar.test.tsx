@@ -271,26 +271,61 @@ describe('the keyboard', () => {
     expect(document.activeElement).toBe(items().at(-1));
   });
 
-  // docs/specs/008-canvas/canvas-and-palette.md "Shapes category" (Work Tracker 1918).
+  // docs/specs/008-canvas/canvas-and-palette.md "Shapes category" (Work Trackers 1918, 1956): its sides down a rail.
   it('opens Shapes as its gallery on Basic, turns to BPMN, and reopens there after a remount', () => {
+    const rail = () => within(flyout()!).getByRole('navigation', { name: 'shapes groups' });
     const sides = () =>
-      [...within(flyout()!).getByRole('group', { name: 'Browse' }).querySelectorAll('button')].map(
-        (b) => `${b.textContent}${b.getAttribute('aria-pressed') === 'true' ? '*' : ''}`,
+      [...rail().querySelectorAll('button')].map(
+        (b) =>
+          `${(b.textContent ?? '').replace(/\d+$/, '')}${b.getAttribute('aria-current') === 'true' ? '*' : ''}`,
       );
     show();
     fireEvent.click(button('Shapes'), { detail: 1 });
-    expect(sides()).toEqual(['Basic*', 'Flowchart', 'BPMN', 'Other']);
+    // Every notation in Diagram (Work Tracker 1965).
+    expect(sides()).toEqual([
+      'Basic*',
+      'Flowchart',
+      'BPMN',
+      'UML',
+      'Entity Relationship',
+      'Network',
+      'Architecture',
+      'Wireframe',
+      'Other',
+    ]);
+    // No switch across the top.
+    expect(within(flyout()!).queryByRole('group', { name: 'Browse' })).toBeNull();
     expect(within(flyout()!).getByRole('button', { name: 'Add Square' })).toBeTruthy();
     expect(within(flyout()!).queryByRole('button', { name: /Task$/ })).toBeNull();
-    fireEvent.click(within(flyout()!).getByRole('button', { name: /^BPMN/ }));
-    expect(sides()).toEqual(['Basic', 'Flowchart', 'BPMN*', 'Other']);
+    fireEvent.click(within(rail()).getByRole('button', { name: /^BPMN/ }));
+    expect(sides()).toEqual([
+      'Basic',
+      'Flowchart',
+      'BPMN*',
+      'UML',
+      'Entity Relationship',
+      'Network',
+      'Architecture',
+      'Wireframe',
+      'Other',
+    ]);
     expect(within(flyout()!).queryByRole('button', { name: 'Add Square' })).toBeNull();
     expect(flyout()!.querySelector('[aria-label*="Task"]')).not.toBeNull();
 
     cleanup();
     show();
     fireEvent.click(button('Shapes'), { detail: 1 });
-    expect(sides()).toEqual(['Basic', 'Flowchart', 'BPMN*', 'Other']);
+    expect(sides()).toEqual([
+      'Basic',
+      'Flowchart',
+      'BPMN*',
+      'UML',
+      'Entity Relationship',
+      'Network',
+      'Architecture',
+      'Wireframe',
+      'Other',
+    ]);
     // Workshop has no BPMN tiles: its Shapes offers three sides, and opens on Basic.
     cleanup();
     show('workshop');
@@ -305,7 +340,8 @@ describe('the keyboard', () => {
       target: { value: 'start' },
     });
     const groups = [...flyout()!.querySelectorAll<HTMLElement>('[data-result-group]')];
-    expect(groups.map((g) => g.dataset.resultGroup)).toEqual(['flowchart', 'bpmn']);
+    // The UML Initial node is where an activity starts, too.
+    expect(groups.map((g) => g.dataset.resultGroup)).toEqual(['flowchart', 'bpmn', 'uml']);
   });
 
   it('still turns the Shapes side when storage is blocked', () => {
@@ -317,11 +353,12 @@ describe('the keyboard', () => {
     });
     show();
     fireEvent.click(button('Shapes'), { detail: 1 });
-    fireEvent.click(within(flyout()!).getByRole('button', { name: /^Other/ }));
+    const rail = () => within(flyout()!).getByRole('navigation', { name: 'shapes groups' });
+    fireEvent.click(within(rail()).getByRole('button', { name: /^Other/ }));
     expect(
-      within(flyout()!)
+      within(rail())
         .getByRole('button', { name: /^Other/ })
-        .getAttribute('aria-pressed'),
+        .getAttribute('aria-current'),
     ).toBe('true');
     expect(within(flyout()!).getByRole('button', { name: 'Add Star' })).toBeTruthy();
   });

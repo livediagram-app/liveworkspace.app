@@ -4,7 +4,9 @@
 // Model AI, under Find right after Ask AI, named as liveplanner's is. It opens inside Tools, which stays open beside the
 // model while AI works on it, and starts pinned to the bottom-right bar, where the model tab's Ask AI button was. This
 // module is the row alone: the thread, the composer and the AI client load when it is first opened.
-import { lazy, Suspense, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { prefetchWhenIdle } from '@liveworkspace/workbench/lib/idle-prefetch';
 import { EditWithAiIcon } from '@liveworkspace/ui';
 import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
@@ -20,8 +22,18 @@ import { modelAiRoleOf } from './model-ai-role';
 /** The same id as liveplanner's Edit with AI, so the one tool reads as one across the apps. */
 export const MODEL_AI_TOOL_ID = 'edit-with-ai';
 
-const ModelAiToolView = lazy(() =>
-  import('./ModelAiPanel').then((m) => ({ default: m.ModelAiToolView })),
+// A prefetched lazy panel (@liveworkspace/ui/lazy-panel): its code is fetched once the page is idle while the row is
+// offered, so opening it (from Tools or its pinned button) draws the tool in its first commit at its own size, never
+// its skeleton first (Work Tracker 1959). Opened before its code is in, the skeleton holds its place.
+const ModelAiToolView = lazyPanel(
+  'ModelAiToolView',
+  () => import('./ModelAiPanel').then((m) => m.ModelAiToolView),
+  {
+    onFail: 'throw',
+    fallback: function Loading() {
+      return <ToolSkeleton label="Loading Edit with AI" />;
+    },
+  },
 );
 
 /** The row on a model tab, or null where Edit with AI is not offered: No AI on (ai-keys.md "No AI"), or any other kind
@@ -39,6 +51,10 @@ export function useModelAiToolsItem({
   signedIn: boolean;
 }): ChromeToolsItem | null {
   const asks = role !== 'edit';
+  useEffect(
+    () => (aiEnabled && modelTab ? prefetchWhenIdle([ModelAiToolView.preload]) : undefined),
+    [aiEnabled, modelTab],
+  );
   return useMemo<ChromeToolsItem | null>(() => {
     if (!aiEnabled || !modelTab) return null;
     return {
@@ -58,11 +74,7 @@ export function useModelAiToolsItem({
       pinnedByDefault: true,
       cornerOrder: CORNER_ORDER.ai,
       ...(signedIn ? {} : { badges: ['Sign In'] }),
-      view: () => (
-        <Suspense fallback={<ToolSkeleton label="Loading Edit with AI" />}>
-          <ModelAiToolView />
-        </Suspense>
-      ),
+      view: () => <ModelAiToolView />,
     };
   }, [aiEnabled, modelTab, asks, signedIn]);
 }

@@ -89,6 +89,43 @@ under the pointer as a category is switched.
   buttons over its edges (owner, 2026-11-16: "go back to how it used to let the user scroll as normal").
 - **The open category** is pressed (the brand tint) with a short brand bar under it.
 
+### Quick Pick
+
+**Quick Pick** (Work Tracker 1923; owner, 2026-12-18: "add like a quick pick section to the left of the first category
+in the palette after the selection mode ... show up to 5 of the elements that I've most recently used there", design
+picked 2026-12-18: "Option 3", Keyed Tiles) sits on the bar straight after the selection mode and before the first
+category, in Diagram and Workshop (the modes with a bar), never on an event-storming board or for a Participant.
+
+- **Five fixed slots**, the strip tile's own look (36px square; the glyph in the tab theme's tint, its hover, armed and
+  focus states), each with its **key in the corner** (R, O, D, A, 6), tucked against the glyph's lower right inside the
+  tile so it reads as part of it. On a phone each pick is 32px wide (the top row's card grows its other items to 44px;
+  the picks keep 32px, 44px tall to tap), so the selection mode and all five fit at rest, as the design draws them.
+  The keys are not drawn on a touch screen ([Touch targets](../004-interface-design/touch-targets.md) "Keyboard
+  hints": a letter there teaches a key with no keyboard to press it), as for every strip tile. A hairline divider parts them from the categories. Only a mode that offers fewer
+  than five tiles shows fewer slots, so the bar never changes width as the picks change.
+- **What it holds**: the elements this person used last in this mode, newest first, then the mode's **starters** in
+  their order to fill the five, never one twice. Diagram's starters are Square, Circle, Diamond, Arrow and Shape Pen;
+  Workshop has no Shape Pen, so Sticky Note takes its slot. A starter the mode's palette does not offer is skipped.
+- **Using an element** counts when it lands on the canvas: placed after a press (from any category, a gallery,
+  Search, Quick Pick itself or its key) or dragged onto the canvas from the strip or a flyout. It then goes first;
+  when all five are recent, the one used longest ago drops off; one already there just moves to the front, and
+  nothing else drops. A press put down again (Escape, the tile pressed twice) or a drag let go off the canvas counts
+  for nothing. Only the mode's palette tiles count (its categories' tiles, the Library's and the Icons catalogues'
+  marks aside): Quick Pick holds what this mode's palette offers.
+- **Per mode and per person, in this browser** (`palette:quick-pick:diagram`, `palette:quick-pick:workshop`, read and
+  written inside try/catch: a refused or cleared storage only means it shows the starters), so it survives a reload
+  and a new diagram, and never lives in the document.
+- **A change fades in place**: each slot whose occupant changes fades the new one in over 150ms (`animate-fade-in`, micro), and
+  nothing slides, so no pick is ever somewhere new under the pointer; with reduced motion the new order is simply
+  there. The pick updates as the element lands, so the pointer is on the canvas, not the strip.
+- **Each pick is its tile**: a press arms it, a drag carries it onto the canvas, its hover card names it with its key
+  and what it does, it is pressed while armed, and its screen reader name is the tile's, exactly as in its own
+  category. The arrow keys walk the picks, Right from the last one moving on to the first category.
+- **Fit**: five picks take about 195px. The bar keeps its own rule (names fit or go, measured with the picks in): at
+  1440px and wider Diagram's categories keep their names; at 1280px and narrower they show their glyphs alone, and
+  where even the glyphs do not fit the strip moves aside or folds as before. On a phone the picks lead the swiping bar, at the strip tile's phone width; the
+  categories are one swipe on.
+
 ### Opening a flyout
 
 - **A mouse resting on a button for 120 ms opens it**; sweeping across the bar on the way to the canvas opens
@@ -133,11 +170,13 @@ scrolling when long:
   dividers fall ("The strip's order and dividers"), named by the tile that starts each (`Pens`, `Outlines`, `Connectors`; `Structures`, `Grouping`, `Parts`; `Charts`, `Meters`; `Desktop`,
   `Mobile`; `Pictures`, `Embeds`, `People`; ...). A category shows its groups only when every one is named, else one
   block, so a layout whose dividers fall elsewhere never shows half its groups headed and half bare.
-- **Shapes is a gallery** (Work Tracker 1918): its flyout is the Shapes category's own browse, a side switch (Basic,
-  Flowchart, BPMN, Other) beside its search and the side's shapes under them, a grid's width
+- **Shapes is a gallery** (Work Trackers 1918, 1956): its flyout is the Shapes category's own browse at the Icons
+  gallery's width (37.5rem), its sides (Basic, Flowchart, BPMN, UML, Entity Relationship, Network, Architecture, Wireframe, Other) down a left rail with glyph, name and count, the
+  open side's shapes beside it, its search above and a footer naming the pointed-at shape
   ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category"). It replaced the optional groups the
   flyout once had (Shapes' Flowchart and More Shapes, and Diagram's BPMN, each a header row closed until opened, from
-  2026-11-18): each is a side now, and the switch remembers the last one used.
+  2026-11-18), and then the switch of sides across its top (PR 2837): each is a side on the rail now, which remembers
+  the last one used.
 - **Diagrams is a gallery of previews** (Work Tracker 1922): its flyout is the two panes at 45rem, Structures,
   Layers, Process and Relationships down the rail, the open group's diagrams as cards two across, each a picture of
   exactly what it places drawn by the builder that places it, in the tab's look
@@ -323,7 +362,7 @@ every add.
 
 **Fixed dividers** split a category into its groups of related tiles (a tile's `dividerAfter`):
 
-- **Shapes**: none. Its gallery splits it into sides instead (Basic, Flowchart, BPMN, Other; [Canvas and
+- **Shapes**: none. Its gallery splits it into sides instead (Basic, Flowchart, BPMN, UML and the other notations, Other; [Canvas and
   palette](../008-canvas/canvas-and-palette.md), "Shapes category"), and the strip shows the side the gallery shows.
 - **Text**: Page, Text | Note, Annotation; Diagram's adds Pointer note to the notes (the Callout is a Card preset
   since 2026-11-19, owner), then Comment,
