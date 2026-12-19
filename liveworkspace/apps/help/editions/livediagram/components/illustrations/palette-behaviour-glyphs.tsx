@@ -64,7 +64,7 @@ function Lucide({ children }: { children: ReactNode }) {
     </g>
   );
 }
-/** A question mark in a bubble, the Ask group glyph. */
+/** A question mark in a bubble, the Polls & Votes group glyph. */
 export function AskGlyph() {
   return (
     <Lucide>

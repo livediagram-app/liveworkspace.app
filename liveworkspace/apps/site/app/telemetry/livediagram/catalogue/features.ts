@@ -586,12 +586,27 @@ export const QUICK_PICK_USED = chart(
   { types: ['QuickPick'] },
 );
 
+// Remove From Quick Pick (livediagram docs/specs/007-editor/toolbar-layout.md "Quick Pick", Work Tracker 1986).
+export const QUICK_PICK_REMOVED = chart(
+  'UI',
+  'Removed',
+  'Quick Pick Removals',
+  'A pick taken out of Quick Pick from its right-click or long-press menu, until it is used again.',
+  { types: ['QuickPick'] },
+);
+
 export const PALETTE_USE: MetricStack = {
   stack: true,
   title: 'Palette Use',
   blurb:
     'How the palette gets used beyond adding elements: searches, groups, the toolbar and Quick Pick.',
-  members: [PALETTE_SEARCHES, PALETTE_GROUPS_OPENED, TOOLBAR_CATEGORY, QUICK_PICK_USED],
+  members: [
+    PALETTE_SEARCHES,
+    PALETTE_GROUPS_OPENED,
+    TOOLBAR_CATEGORY,
+    QUICK_PICK_USED,
+    QUICK_PICK_REMOVED,
+  ],
   seeAlso: { tab: 'palette', label: 'See Each Element on the Palette Tab' },
 };
 

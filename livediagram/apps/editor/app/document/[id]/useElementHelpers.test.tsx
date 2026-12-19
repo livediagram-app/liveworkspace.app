@@ -54,6 +54,7 @@ function harness(elements: Element[] = ROW) {
       commit: vi.fn(),
       commitTabs,
       setSelectedId: vi.fn(),
+      setMultiSelectedIds: vi.fn(),
       setEditingId: vi.fn(),
       setFormatSourceId: vi.fn(),
     }),
@@ -121,6 +122,7 @@ describe('addBoxedAt with an insertion slot (docs/specs/021-event-storming/event
         commit: vi.fn(),
         commitTabs,
         setSelectedId: vi.fn(),
+        setMultiSelectedIds: vi.fn(),
         setEditingId: vi.fn(),
         setFormatSourceId: vi.fn(),
       }),
@@ -160,6 +162,7 @@ describe('applyFormatFromSource', () => {
         commit,
         commitTabs: vi.fn(),
         setSelectedId: vi.fn(),
+        setMultiSelectedIds: vi.fn(),
         setEditingId: vi.fn(),
         setFormatSourceId,
       }),
@@ -235,11 +238,12 @@ describe('applyFormatFromSource', () => {
 });
 
 // A structure dragged from the palette (Work Tracker 1978): the starter grown from the dropped first node lands with
-// it as ONE change, centred where it was dropped, its first node selected and open for typing.
+// it as ONE change, centred where it was dropped, selected whole with no label open (Work Tracker 1984).
 describe('addBoxedAt with a starter', () => {
   function dropHarness() {
     const commitTabs = vi.fn();
     const setSelectedId = vi.fn();
+    const setMultiSelectedIds = vi.fn();
     const setEditingId = vi.fn();
     const tab: Tab = { id: 't1', name: 'Tab 1', elements: ROW };
     const { result } = renderHook(() =>
@@ -254,11 +258,18 @@ describe('addBoxedAt with a starter', () => {
         commit: vi.fn(),
         commitTabs,
         setSelectedId,
+        setMultiSelectedIds,
         setEditingId,
         setFormatSourceId: vi.fn(),
       }),
     );
-    return { helpers: result.current, commitTabs, setSelectedId, setEditingId };
+    return {
+      helpers: result.current,
+      commitTabs,
+      setSelectedId,
+      setMultiSelectedIds,
+      setEditingId,
+    };
   }
   const tabOf = (): Tab => ({ id: 't1', name: 'Tab 1', elements: ROW });
   const elementsOf = (commitTabs: ReturnType<typeof vi.fn>) => {
@@ -266,8 +277,8 @@ describe('addBoxedAt with a starter', () => {
     return updater([{ id: 't1', name: 'Tab 1', elements: ROW }])[0]!.elements;
   };
 
-  it('lands the grown starter after what was there, in one commit, its root selected and open', () => {
-    const { helpers, commitTabs, setSelectedId, setEditingId } = dropHarness();
+  it('lands the grown starter after what was there, in one commit, every element selected and no label open', () => {
+    const { helpers, commitTabs, setSelectedId, setMultiSelectedIds, setEditingId } = dropHarness();
     helpers.addBoxedAt(600, 400, (x, y) => createShape('mind-node', x, y), {
       edit: true,
       grow: (el) =>
@@ -281,8 +292,34 @@ describe('addBoxedAt with a starter', () => {
     const box = root as ShapeElement;
     expect([box.x + box.width / 2, box.y + box.height / 2]).toEqual([600, 400]);
     expect(grown.filter((e) => e.type === 'shape')).toHaveLength(4);
-    expect(setSelectedId).toHaveBeenCalledWith(root!.id);
-    expect(setEditingId).toHaveBeenCalledWith(root!.id);
+    expect(setSelectedId).toHaveBeenCalledWith(null);
+    expect(setMultiSelectedIds).toHaveBeenCalledWith(new Set(elements.slice(3).map((e) => e.id)));
+    expect(setEditingId).not.toHaveBeenCalled();
+  });
+
+  it('selects nothing when the drop asks not to', () => {
+    const { helpers, setSelectedId, setMultiSelectedIds, setEditingId } = dropHarness();
+    helpers.addBoxedAt(0, 0, (x, y) => createShape('mind-node', x, y), {
+      edit: true,
+      select: false,
+      grow: (el) =>
+        structureStarter({ type: 'shape', kind: 'mind-node' }, el, tabOf(), freshStarterIds),
+    });
+    expect(setSelectedId).not.toHaveBeenCalled();
+    expect(setMultiSelectedIds).not.toHaveBeenCalled();
+    expect(setEditingId).not.toHaveBeenCalled();
+  });
+
+  it('keeps a single shape drop selected and open for typing', () => {
+    const { helpers, setSelectedId, setMultiSelectedIds, setEditingId } = dropHarness();
+    helpers.addBoxedAt(0, 0, (x, y) => createShape('square', x, y), {
+      edit: true,
+      grow: () => null,
+    });
+    expect(setSelectedId).toHaveBeenCalledWith(expect.any(String));
+    const id = setSelectedId.mock.calls[0]![0] as string;
+    expect(setEditingId).toHaveBeenCalledWith(id);
+    expect(setMultiSelectedIds).not.toHaveBeenCalled();
   });
 
   it('lands the element alone when the grow finds no structure', () => {

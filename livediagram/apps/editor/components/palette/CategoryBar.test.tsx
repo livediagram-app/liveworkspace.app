@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The category bar and its flyouts (docs/specs/007-editor/toolbar-layout.md "The category bar"): hover intent, the
-// keyboard, a tile's side panel, the guards that keep a flyout open mid-drag or mid-search, and Session's two-pane
+// keyboard, a tile's side panel, the guards that keep a flyout open mid-drag or mid-search, and Facilitate's two-pane
 // browse with its memory.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -179,7 +179,7 @@ describe('hover intent', () => {
 
   it('stays open while its search holds a query', () => {
     show('workshop');
-    fireEvent.pointerEnter(button('Session'), mouse);
+    fireEvent.pointerEnter(button('Facilitate'), mouse);
     wait(HOVER_OPEN_MS);
     const field = within(flyout()!).getByRole<HTMLInputElement>('textbox');
     field.focus();
@@ -417,13 +417,14 @@ describe('a tile’s side panel', () => {
   });
 });
 
-describe('Session’s browse', () => {
-  it('lists its groups down a rail with their counts as badges, and opens on the first', () => {
+describe('Facilitate’s browse', () => {
+  it('lists its groups down a rail with their counts as badges, and opens on the first, Polls & Votes', () => {
     show('workshop');
-    fireEvent.click(button('Session'), { detail: 1 });
+    fireEvent.click(button('Facilitate'), { detail: 1 });
     const rail = within(flyout()!).getByRole('navigation');
     const groups = within(rail).getAllByRole('button');
     expect(groups.map((g) => g.textContent?.replace(/\d+$/, ''))).toEqual([
+      'Polls & Votes',
       'Tools',
       'Record',
       'React',
@@ -431,23 +432,27 @@ describe('Session’s browse', () => {
       'Navigate',
     ]);
     expect(groups[0]!.getAttribute('aria-current')).toBe('true');
-    expect(within(flyout()!).getByRole('button', { name: /Timer/ })).toBeTruthy();
+    expect(within(flyout()!).getAllByRole('button', { name: /Dot Vote/ })[0]).toBeTruthy();
   });
 
   it('switches group from the rail, finds across every group, and remembers the group it was left on', () => {
     show('workshop');
-    fireEvent.click(button('Session'), { detail: 1 });
+    fireEvent.click(button('Facilitate'), { detail: 1 });
     const rail = () => within(flyout()!).getByRole('navigation');
     fireEvent.click(within(rail()).getByRole('button', { name: /^React/ }));
     expect(within(flyout()!).getAllByRole('button', { name: /Confetti/ })[0]).toBeTruthy();
     fireEvent.change(within(flyout()!).getByRole('textbox'), { target: { value: 'focus' } });
     expect(within(flyout()!).getByText(/Results for/)).toBeTruthy();
     expect(within(flyout()!).getAllByRole('button', { name: /Bring Focus/ })[0]).toBeTruthy();
-    // Back to the canvas and in again: React, not Tools.
+    // Its search finds the Polls & Votes tiles as well as the other groups'.
+    fireEvent.change(within(flyout()!).getByRole('textbox'), { target: { value: 'poll' } });
+    expect(within(flyout()!).getAllByRole('button', { name: /Poll/ })[0]).toBeTruthy();
+    fireEvent.change(within(flyout()!).getByRole('textbox'), { target: { value: '' } });
+    // Back to the canvas and in again: React, not Polls & Votes.
     act(() => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     });
-    fireEvent.click(button('Session'), { detail: 1 });
+    fireEvent.click(button('Facilitate'), { detail: 1 });
     expect(
       within(rail())
         .getByRole('button', { name: /^React/ })

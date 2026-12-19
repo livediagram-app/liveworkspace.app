@@ -23,10 +23,11 @@ name "Facilitate", which survives only where something stored is read: `LEGACY_E
 `/help/canvas/facilitate-mode/` redirects. The facilitator (the baton) is a different thing and
 keeps its name. The Collaborate elements keep `toolGroup: 'behaviour'` and their `tileGroup`s
 (the Tools category's is `'tools'`); their six categories are
-`collab-ask` "Ask", `collab-tools` "Tools", `collab-record` "Record", `collab-react` "React",
+`collab-ask` "Polls & Votes", `collab-tools` "Tools", `collab-record` "Record", `collab-react` "React",
 `collab-mode` "Selection Mode" and `collab-navigate` "Navigate" (`COLLABORATE_CATEGORY_GROUPS` in
-`palette-tile-defs.tsx` maps each to its `tileGroup`). Five of them (all but Ask) sit behind the bar's Session
-category (`session-category.tsx`), a `PaletteCategoryBrowser` whose opens and searches send the `BehaviourGroup` /
+`palette-tile-defs.tsx` maps each to its `tileGroup`). All six sit behind the bar's Facilitate
+category (`facilitate-category.tsx`, id `facilitate`, `collab-ask` first), a `PaletteCategoryBrowser` (root
+"Facilitate") whose opens and searches send the `BehaviourGroup` /
 `BehaviourSearch` telemetry types.
 
 ## Constants and configuration

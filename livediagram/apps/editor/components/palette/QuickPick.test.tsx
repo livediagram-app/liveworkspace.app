@@ -295,3 +295,124 @@ describe('Quick Pick', () => {
     fireEvent.keyDown(pick('Add Square'), { key: 'Enter' });
   });
 });
+
+// Remove From Quick Pick (docs/specs/007-editor/toolbar-layout.md "Quick Pick", Work Tracker 1986): a pick's menu takes
+// it out of the history and the slots at once, the bar keeps five, and a use brings it back first.
+describe('Remove From Quick Pick', () => {
+  const slot = (id: string) =>
+    quickPick()!.querySelector<HTMLElement>(`[data-quick-pick-tile="${id}"]`)!;
+  const menu = () => screen.queryByRole('dialog', { name: 'Quick Pick menu' });
+  const removeRow = () => within(menu()!).getByRole('button', { name: 'Remove From Quick Pick' });
+
+  it('opens a menu named for the pick on a right-click, and removes it at once', () => {
+    show();
+    fireEvent.contextMenu(pick('Add Square'), { clientX: 40, clientY: 20 });
+    expect(menu()).not.toBeNull();
+    expect(within(menu()!).getByText('Square')).toBeTruthy();
+    fireEvent.click(removeRow());
+    expect(menu()).toBeNull();
+    // Out of the slots at once; the bar keeps five, the next from the palette filling the last.
+    expect(picks()).not.toContain('shapes:square');
+    expect(picks()).toHaveLength(5);
+    expect(picks().slice(0, 4)).toEqual([
+      'shapes:circle',
+      'shapes:diamond',
+      'tools:arrow',
+      'tools:shape-pen',
+    ]);
+    expect(
+      JSON.parse(localStorage.getItem('palette:quick-pick:diagram:removed')!) as string[],
+    ).toEqual(['shapes:square']);
+  });
+
+  it('takes a recent out of the history too, and keeps it out after a reload', () => {
+    localStorage.setItem(quickPickKey('diagram'), JSON.stringify(['tools:text']));
+    show();
+    expect(picks()[0]).toBe('tools:text');
+    fireEvent.contextMenu(slot('tools:text'));
+    fireEvent.click(removeRow());
+    expect(JSON.parse(localStorage.getItem(quickPickKey('diagram'))!)).toEqual([]);
+    cleanup();
+    resetQuickPicks();
+    show();
+    expect(picks()).not.toContain('tools:text');
+  });
+
+  it('brings a removed pick back, first, once it is used again', () => {
+    const { update } = show();
+    fireEvent.contextMenu(pick('Add Square'));
+    fireEvent.click(removeRow());
+    expect(picks()).not.toContain('shapes:square');
+    update({ pendingDraw: { type: 'shape', kind: 'square', name: 'Square' } });
+    update({ pendingDraw: null, count: 1 });
+    expect(picks()[0]).toBe('shapes:square');
+    expect(localStorage.getItem('palette:quick-pick:diagram:removed')).toBe('[]');
+  });
+
+  it('opens the same menu on a long press, whose lift presses nothing', () => {
+    const { h } = show();
+    fireEvent.pointerDown(slot('shapes:circle'), {
+      pointerType: 'touch',
+      clientX: 60,
+      clientY: 20,
+    });
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(menu()).not.toBeNull();
+    fireEvent.pointerUp(window);
+    fireEvent.click(pick('Add Circle'));
+    expect(h.onAddShape).not.toHaveBeenCalled();
+    fireEvent.click(removeRow());
+    expect(picks()).not.toContain('shapes:circle');
+  });
+
+  it('opens it from the keyboard with Shift+F10 or the Menu key', () => {
+    show();
+    fireEvent.keyDown(pick('Add Diamond'), { key: 'F10', shiftKey: true });
+    expect(menu()).not.toBeNull();
+    fireEvent.keyDown(menu()!, { key: 'Escape' });
+    expect(menu()).toBeNull();
+    fireEvent.keyDown(pick('Add Diamond'), { key: 'ContextMenu' });
+    expect(menu()).not.toBeNull();
+  });
+
+  // The pick's hover card never hangs over its menu (coordinator review of #2896: on a phone the card stayed open above
+  // the sheet).
+  const card = () =>
+    screen.queryAllByRole('tooltip').find((t) => t.textContent?.includes('Add Square'));
+
+  it('shuts the hover card when the right-click menu opens', () => {
+    // Clear of an earlier test's touch, which a mouse hover would read as its echo.
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
+    show();
+    fireEvent.pointerEnter(pick('Add Square'), { pointerType: 'mouse' });
+    settle();
+    expect(card()).toBeTruthy();
+    fireEvent.contextMenu(pick('Add Square'), { clientX: 40, clientY: 20 });
+    expect(menu()).not.toBeNull();
+    expect(card()).toBeUndefined();
+  });
+
+  it('never shows the hover card from a touch long press, which opens the menu instead', () => {
+    show();
+    fireEvent.pointerDown(pick('Add Square'), { pointerType: 'touch', clientX: 40, clientY: 20 });
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(menu()).not.toBeNull();
+    expect(card()).toBeUndefined();
+    fireEvent.pointerUp(pick('Add Square'), { pointerType: 'touch' });
+    // The menu closes, and the card the hold armed does not come back over the pick.
+    fireEvent.keyDown(menu()!, { key: 'Escape' });
+    expect(menu()).toBeNull();
+    settle();
+    expect(card()).toBeUndefined();
+  });
+
+  it('opens nothing for a right-click elsewhere on the strip', () => {
+    show();
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Shapes' }));
+    expect(menu()).toBeNull();
+  });
+});

@@ -9,7 +9,6 @@
 import type { EditorMode } from '@livediagram/document';
 import { MODE_GLYPHS } from '@liveworkspace/icons/mode-glyphs';
 import {
-  AskGroupIcon,
   BehaviourTabIcon,
   BuildTabIcon,
   ConceptsTabIcon,
@@ -120,8 +119,8 @@ export const MODE_BAR: Partial<Record<HeroMode, readonly (readonly BarCategory[]
     ],
     [{ key: 'containers', label: 'Containers', Icon: BuildTabIcon }],
     [
-      { key: 'ask', label: 'Ask', Icon: AskGroupIcon },
-      { key: 'session', label: 'Session', Icon: BehaviourTabIcon },
+      // Polls & Votes is Facilitate's first group (Work Tracker 1987), not a bar button of its own.
+      { key: 'facilitate', label: 'Facilitate', Icon: BehaviourTabIcon },
     ],
     [{ key: 'icons', label: 'Icons', Icon: IconsTabIcon }],
     [{ key: 'data', label: 'Data', Icon: DataTabIcon }],

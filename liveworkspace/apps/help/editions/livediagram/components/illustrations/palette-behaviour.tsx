@@ -39,11 +39,12 @@ export { ReactionPads, RevealZone, PickerCard } from './palette-behaviour-reacti
 
 // --- Scenes ----------------------------------------------------------------
 
-/** The Collaborate elements on Workshop's palette strip: **Ask** on its own, then **Session**, open, with its five
- *  groups down the side, room-first, and the open group's elements beside them. `lit` picks out what an article is
- *  about (Ask, and any of Session's groups; the first lit group is the one shown open). */
+/** The Collaborate elements on Workshop's palette strip: **Facilitate**, open, with its six groups down the side,
+ *  Polls & Votes first, and the open group's elements beside them (Work Tracker 1987). `lit` picks out what an article
+ *  is about (any of Facilitate's groups; the first lit group is the one shown open). */
 export function CollaborateCategories({ lit = [] }: { lit?: readonly string[] }) {
   const groups: { label: string; icon: ReactNode }[] = [
+    { label: 'Polls & Votes', icon: <AskGlyph /> },
     { label: 'Tools', icon: <WorkshopGlyph /> },
     { label: 'Record', icon: <RecordGlyph /> },
     { label: 'React', icon: <SmileGlyph /> },
@@ -51,48 +52,32 @@ export function CollaborateCategories({ lit = [] }: { lit?: readonly string[] })
     { label: 'Navigate', icon: <DoorGlyph /> },
   ];
   const open = groups.find((g) => lit.includes(g.label)) ?? groups[0]!;
-  const askLit = lit.includes('Ask');
   return (
     <Scene w={420} h={236} bg="plain">
-      {/* The end of the strip: Ask, then Session, open. */}
+      {/* The end of the strip: Facilitate, open. */}
       <rect
-        x={196}
+        x={236}
         y={10}
-        width={168}
+        width={128}
         height={32}
         rx={9}
         className="fill-white stroke-slate-200"
         strokeWidth={0.75}
       />
-      <rect
-        x={202}
-        y={14}
-        width={58}
-        height={24}
-        rx={6}
-        className={askLit ? 'fill-brand-50 stroke-brand-300' : 'fill-white stroke-transparent'}
-        strokeWidth={1}
-      />
-      <Chip x={216} y={26} r={8}>
-        <AskGlyph />
-      </Chip>
-      <Label x={228} y={30} size={10} weight={600} tone={askLit ? 'accent' : 'body'}>
-        Ask
-      </Label>
-      <rect x={266} y={14} width={92} height={24} rx={6} className="fill-brand-100" />
-      <Chip x={280} y={26} r={8}>
+      <rect x={242} y={14} width={116} height={24} rx={6} className="fill-brand-100" />
+      <Chip x={258} y={26} r={8}>
         <WorkshopGlyph />
       </Chip>
-      <Label x={292} y={30} size={10} weight={700} className="fill-brand-700">
-        Session
+      <Label x={270} y={30} size={10} weight={700} className="fill-brand-700">
+        Facilitate
       </Label>
-      <rect x={272} y={37} width={80} height={2} rx={1} className="fill-brand-500" />
-      {/* Session's flyout: its groups down the side, the open one's elements beside them. */}
-      <Panel x={56} y={50} w={308} h={176}>
-        <rect x={57} y={51} width={112} height={174} rx={9} className="fill-slate-50" />
-        <path d="M169 52 V225" className="stroke-slate-200" strokeWidth={1} />
+      <rect x={248} y={37} width={104} height={2} rx={1} className="fill-brand-500" />
+      {/* Facilitate's flyout: its groups down the side, the open one's elements beside them. */}
+      <Panel x={56} y={50} w={308} h={180}>
+        <rect x={57} y={51} width={112} height={178} rx={9} className="fill-slate-50" />
+        <path d="M169 52 V229" className="stroke-slate-200" strokeWidth={1} />
         {groups.map((g, i) => {
-          const gy = 60 + i * 32;
+          const gy = 58 + i * 28;
           const on = g === open;
           const named = lit.includes(g.label);
           return (
@@ -102,18 +87,18 @@ export function CollaborateCategories({ lit = [] }: { lit?: readonly string[] })
                   x={62}
                   y={gy}
                   width={102}
-                  height={26}
+                  height={24}
                   rx={7}
                   className="fill-white stroke-slate-200"
                   strokeWidth={1}
                 />
               ) : null}
-              <Chip x={76} y={gy + 13} r={8}>
+              <Chip x={76} y={gy + 12} r={8}>
                 {g.icon}
               </Chip>
               <Label
                 x={88}
-                y={gy + 17}
+                y={gy + 16}
                 size={9.5}
                 weight={on || named ? 700 : 500}
                 tone={on || named ? 'accent' : 'body'}

@@ -27,7 +27,7 @@ import { KEYBOARD_MARGIN_PX } from '@liveworkspace/workbench/hooks/canvas/useKey
 import { glideViewport, type ViewPose } from '@liveworkspace/workbench/lib/viewport-glide';
 import { onMapShown, type ScreenBox } from '@liveworkspace/workbench/lib/fit-clear-of-panel';
 import { revealFrame } from '@/lib/reveal-frame';
-import { takeLandedStarter } from '@/lib/starter-landing';
+import { landedStarterRoot, takeLandedStarter } from '@/lib/starter-landing';
 import { tabFitView } from '@/lib/tab-fit-view';
 import { tabOpeningView, templateOpeningView } from '@/lib/tab-opening-view';
 import {
@@ -286,7 +286,10 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
       offFirstRunRef.current = false;
       return;
     }
-    const sel = deps.readSelection().selectedId;
+    // A landed starter is selected whole (Work Tracker 1984): its first node stands for it in the multi-selection.
+    const { selectedId, multiSelectedIds } = deps.readSelection();
+    const root = landedStarterRoot();
+    const sel = selectedId ?? (root && multiSelectedIds.has(root) ? root : null);
     if (!sel || prev.has(sel) || !ids.has(sel)) return;
     // A structure's starter (lib/starter-landing, Work Tracker 1978): the whole of it, on every screen, so no report
     // or branch lands clipped at the edge.

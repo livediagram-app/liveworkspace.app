@@ -24,6 +24,7 @@ import { track } from '@/lib/telemetry';
 import { patchTab } from './editor-page-helpers';
 import { selectionIds, type Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { markPlacedEdit } from '@/lib/placed-edit';
+import { starterSelection } from '@/lib/starter-landing';
 
 type SetState<T> = Dispatch<SetStateAction<T>>;
 
@@ -50,6 +51,8 @@ export function useElementHelpers(opts: {
   commit: (updater: (els: Element[]) => Element[]) => void;
   commitTabs: (updater: (tabs: Tab[]) => Tab[]) => void;
   setSelectedId: SetState<string | null>;
+  // A structure's starter lands selected whole (Work Tracker 1984).
+  setMultiSelectedIds: (ids: Set<string>) => void;
   setEditingId: SetState<string | null>;
   setFormatSourceId: SetState<string | null>;
 }) {
@@ -65,6 +68,7 @@ export function useElementHelpers(opts: {
     commit,
     commitTabs,
     setSelectedId,
+    setMultiSelectedIds,
     setEditingId,
     setFormatSourceId,
   } = opts;
@@ -161,7 +165,8 @@ export function useElementHelpers(opts: {
     // and immediately work with it matches every other editor; the
     // Layer accordion's "Send to back" covers the rarer reverse case.
     const before = activeTab.elements;
-    const added = grow?.(el) ?? [el];
+    const grown = grow?.(el) ?? null;
+    const added = grown ?? [el];
     const after = insertion ? insertElementAt(before, insertion, el) : [...before, ...added];
     // Insert between (docs/specs/021-event-storming/event-storming.md): the ripple runs against whatever the tab
     // holds NOW, not the snapshot the drag started with, so a peer's mid-drag
@@ -176,6 +181,16 @@ export function useElementHelpers(opts: {
           )
         : patchTab(ts, activeId, { elements: after, templateChosen: true }),
     );
+    // A structure's starter lands whole and selected, with no label open (Work Tracker 1984): a whole diagram is
+    // placed to be moved or styled first; a double-click names a node.
+    if (grown) {
+      if (select) {
+        const landed = starterSelection(grown);
+        setSelectedId(landed.selectedId);
+        setMultiSelectedIds(landed.multiSelectedIds);
+      }
+      return;
+    }
     if (select) setSelectedId(el.id);
     // Only kinds that take typed text: a sticker or a session button renders
     // its own face from its setting, so a caret there edits nothing.

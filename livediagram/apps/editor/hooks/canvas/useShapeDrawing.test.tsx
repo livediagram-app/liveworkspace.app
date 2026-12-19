@@ -213,7 +213,8 @@ describe('arming a draw over a press tool', () => {
 
 // docs/specs/010-palette/palette-top-level-categories.md "A structure drops what its card shows" (Work Tracker 1978):
 // a Mind Node, an Org Chart or a Flowchart lands as its whole starter in ONE commit (one undo step, one change to
-// everyone in the document), its first node selected and open for typing.
+// everyone in the document), selected whole, every node and connector in one multi-selection, with no label open
+// (Work Tracker 1984).
 describe('placing a structure', () => {
   const place = (intent: Parameters<ReturnType<typeof useShapeDrawing>['commitDraw']>[0]) => {
     const commit = vi.fn<Commit>();
@@ -250,12 +251,13 @@ describe('placing a structure', () => {
     expect(root).toMatchObject({ type: 'shape', shape: 'mind-node', label: rootLabel });
     expect(count(added, 'shape')).toBeGreaterThanOrEqual(4);
     expect(count(added, 'arrow')).toBe(count(added, 'shape') - 1);
-    expect(result.current.selectedId).toBe(root.id);
-    expect(result.current.editingId).toBe(root.id);
+    expect(result.current.selectedId).toBeNull();
+    expect([...result.current.multi]).toEqual(added.map((e) => e.id));
+    expect(added.map((e) => e.id)).not.toContain(result.current.editingId);
     expect(result.current.drawing.pendingDraw).toBeNull();
   });
 
-  it('lands a flowchart as Start, a decision and its two exits, Start selected and open', () => {
+  it('lands a flowchart as Start, a decision and its two exits, all of it selected and none open', () => {
     const { added, result } = place({ type: 'component', kind: 'flowchart' });
     expect(added.filter((e) => e.type === 'shape').map((e) => e.label)).toEqual([
       'Start',
@@ -264,13 +266,28 @@ describe('placing a structure', () => {
       'Step 2',
     ]);
     expect(count(added, 'arrow')).toBe(3);
-    expect(result.current.selectedId).toBe(added[0]!.id);
-    expect(result.current.editingId).toBe(added[0]!.id);
+    expect(result.current.selectedId).toBeNull();
+    expect([...result.current.multi]).toEqual(added.map((e) => e.id));
+    expect(added.map((e) => e.id)).not.toContain(result.current.editingId);
   });
 
   it('still lands one element, not open, for a component that is no structure', () => {
     const { added, result } = place({ type: 'component', kind: 'process' });
     expect(added).toHaveLength(1);
+    expect(result.current.selectedId).toBe(added[0]!.id);
     expect(result.current.editingId).not.toBe(added[0]!.id);
+  });
+
+  // Single elements keep their rule (Work Tracker 1984): a sticky or a text box still opens for typing, a shape is
+  // selected alone.
+  it.each([
+    ['a sticky', { type: 'sticky' } as const, true],
+    ['a text box', { type: 'text' } as const, true],
+    ['a square', { type: 'shape', kind: 'square' } as const, false],
+  ])('places %s alone, selected, open only if it takes typing', (_name, intent, opens) => {
+    const { added, result } = place(intent);
+    expect(added).toHaveLength(1);
+    expect(result.current.selectedId).toBe(added[0]!.id);
+    expect(result.current.editingId === added[0]!.id).toBe(opens);
   });
 });

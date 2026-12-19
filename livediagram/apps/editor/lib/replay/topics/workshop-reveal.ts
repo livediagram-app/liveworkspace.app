@@ -11,7 +11,7 @@ import {
   type TileMemory,
 } from './workshop-shared';
 
-// Reactions and Reveals (docs/specs/007-editor/watch-it-built.md "The curriculum", Workshop): Session's React group
+// Reactions and Reveals (docs/specs/007-editor/watch-it-built.md "The curriculum", Workshop): Facilitate's React group
 // gives a Confetti pad; its Tools group a Reveal Zone, drawn over two answers so they hide under its cover.
 
 // The ids are read by the telemetry dashboard (computed-emitters.ts TOUR_STEP_SOURCE) as `TourStep<Id>`.
@@ -21,8 +21,8 @@ export const CHAPTERS: readonly Chapter[] = [
     name: 'Reactions',
     shortName: 'React',
     ms: 6500,
-    say: 'Open Session, then React, and drop a pad that throws confetti for everyone.',
-    sayTouch: 'Tap Session, then React, and drag out a pad that throws confetti for everyone.',
+    say: 'Open Facilitate, then React, and drop a pad that throws confetti for everyone.',
+    sayTouch: 'Tap Facilitate, then React, and drag out a pad that throws confetti for everyone.',
   },
   {
     id: 'reveal-cover',
@@ -43,8 +43,9 @@ export const DEMO_IDS = {
 // The tiles, by their buttons' labels (palette-tile-defs.tsx tools:reaction-confetti, tools:reveal).
 const TILES = { pad: 'Add Confetti Pad', cover: 'Add Reveal Zone' } as const;
 
-// Session's rail (session-category.tsx SESSION_GROUP_IDS): Tools first, React third.
-const SESSION = 'session tools';
+// Facilitate's rail (facilitate-category.tsx FACILITATE_GROUP_IDS): Polls & Votes first, Tools second, React fourth.
+// Its rail is named for what it holds (FACILITATE_THINGS): "facilitation tools groups".
+const FACILITATE = 'facilitation tools';
 
 export const REACT = { open: 900, group: 1700, carry: [2500, 4000] } as const;
 // The Reveal Zone's tile arms a draw (useElementCreation.ts addShape); the zone is then dragged out on the canvas.
@@ -109,8 +110,8 @@ export const reveal: Topic<RevealLayout> = {
     if (i === 0) {
       const c = carryAt(pad, tiles[TILES.pad], ms, REACT.carry);
       const open: string[] = [];
-      if (ms >= REACT.open && ms < REACT.carry[0] + 200) open.push('bar-session');
-      if (ms >= REACT.group && ms < REACT.carry[0] + 200) open.push('session-react');
+      if (ms >= REACT.open && ms < REACT.carry[0] + 200) open.push('bar-facilitate');
+      if (ms >= REACT.group && ms < REACT.carry[0] + 200) open.push('facilitate-react');
       return frameOf([...answers, ...(c.el ? [c.el] : [])], { open, hold: c.hold });
     }
     const els: Element[] = [pad, ...answers];
@@ -124,8 +125,8 @@ export const reveal: Topic<RevealLayout> = {
       if (ms < COVER.drag[1]) hold = { x: cover.x + width, y: cover.y + height };
     }
     const open: string[] = [];
-    if (ms >= COVER.open && ms < COVER.pick + 200) open.push('bar-session');
-    if (ms >= COVER.group && ms < COVER.pick + 200) open.push('session-tools');
+    if (ms >= COVER.open && ms < COVER.pick + 200) open.push('bar-facilitate');
+    if (ms >= COVER.group && ms < COVER.pick + 200) open.push('facilitate-tools');
     return frameOf(els, { open, hold });
   },
 
@@ -133,15 +134,15 @@ export const reveal: Topic<RevealLayout> = {
     const i = Math.max(0, Math.min(index, CHAPTERS.length - 1));
     if (i === 0)
       return [
-        { at: REACT.open, to: bar('bar-session'), press: true },
-        { at: REACT.group, to: railRow(SESSION, 3), press: true },
+        { at: REACT.open, to: bar('bar-facilitate'), press: true },
+        { at: REACT.group, to: railRow(FACILITATE, 4), press: true },
         { at: REACT.carry[0], to: tile(TILES.pad), press: true },
         { at: REACT.carry[1], to: { kind: 'element', id: DEMO_IDS.pad } },
       ];
     const { cover } = layout;
     const plan: Waypoint[] = [
-      { at: COVER.open, to: bar('bar-session'), press: true },
-      { at: COVER.group, to: railRow(SESSION, 1), press: true },
+      { at: COVER.open, to: bar('bar-facilitate'), press: true },
+      { at: COVER.group, to: railRow(FACILITATE, 2), press: true },
       { at: COVER.pick, to: tile(TILES.cover), press: true },
       { at: COVER.drag[0], to: { kind: 'canvas', x: cover.x, y: cover.y }, press: true },
       {

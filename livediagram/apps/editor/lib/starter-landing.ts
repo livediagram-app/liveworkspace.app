@@ -22,3 +22,20 @@ export function takeLandedStarter(rootId: string): ReadonlySet<string> | null {
   landed = null;
   return ids;
 }
+
+/** The first node of the starter still waiting to be brought into view, if any; the mark stays. The view reads it to
+ *  know which of a new multi-selection is the starter's (a landed starter is selected whole, Work Tracker 1984). */
+export function landedStarterRoot(): string | null {
+  return landed?.root ?? null;
+}
+
+/** The selection a landed starter takes (docs/specs/010-palette/palette-top-level-categories.md "A structure shows
+ *  itself grown, and drops what its card shows", Work Tracker 1984): every node and connector in one multi-selection,
+ *  so it moves, styles and deletes as one; a single element is selected as itself. Nothing opens for typing. */
+export function starterSelection(starter: readonly { id: string }[]): {
+  selectedId: string | null;
+  multiSelectedIds: Set<string>;
+} {
+  if (starter.length === 1) return { selectedId: starter[0]!.id, multiSelectedIds: new Set() };
+  return { selectedId: null, multiSelectedIds: new Set(starter.map((el) => el.id)) };
+}

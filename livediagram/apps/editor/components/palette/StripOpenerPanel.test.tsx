@@ -18,7 +18,7 @@ const actions = () =>
 const panel = (a: PaletteTileActions) =>
   render(
     <StripOpenerPanel
-      label="Ask"
+      label="Polls & Votes"
       description="Ask the room."
       tiles={tilesForCategory('collab-ask')}
       actions={a}
@@ -29,7 +29,7 @@ const panel = (a: PaletteTileActions) =>
 describe('StripOpenerPanel', () => {
   it('names the category and lists its tiles as cards', () => {
     panel(actions());
-    expect(screen.getByRole('heading', { name: 'Ask' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Polls & Votes' })).toBeTruthy();
     expect(screen.getAllByRole('button')).toHaveLength(tilesForCategory('collab-ask').length);
   });
 
