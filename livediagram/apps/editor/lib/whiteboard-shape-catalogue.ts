@@ -44,8 +44,9 @@ export type WhiteboardShapeEntry = {
 
 // The palette categories that are not shapes on a whiteboard (the spec's "not components"): Components, and the
 // Diagrams category's own tiles, the C4 model's elements, whose colours a board's plain ink would erase, and the BPMN
-// notation (Diagram mode's alone, docs/specs/009-elements/bpmn.md "The palette").
-const EXCLUDED_CATEGORIES = new Set(['components', 'diagrams', 'bpmn']);
+// notation (Diagram mode's alone, docs/specs/009-elements/bpmn.md "The palette"), and the Shapes gallery's other
+// notation tiles, UML and Entity Relationship (Diagram's alone too, docs/specs/023-draw-mode/draw-mode.md "Shapes").
+const EXCLUDED_CATEGORIES = new Set(['components', 'diagrams', 'bpmn', 'notations']);
 
 // The palette tile behind each flyout shape that has one; Line and Arrow have none.
 const DOCK_TILE_KIND: Partial<Record<WhiteboardShapeId, ShapeKind>> = {

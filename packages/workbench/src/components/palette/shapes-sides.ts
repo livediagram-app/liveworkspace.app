@@ -3,24 +3,46 @@
 import type { SegmentedOption } from '@liveworkspace/ui';
 import { createPaletteSides } from './palette-sides';
 
-// The Shapes category's sides (docs/specs/008-canvas/canvas-and-palette.md "Shapes category", Work Trackers 1918 and
-// 1956): the shape sets its gallery's rail lists, in the rail's order, which is also the order of a search's groups. Every
-// editor's Shapes tiles are split by these, by tile id, so a tile's id (and with it every layout, Popular pick and
-// preset that names it) never changes when it moves side.
+// The Shapes category's sides (docs/specs/008-canvas/canvas-and-palette.md "Shapes category", Work Trackers 1918, 1956
+// and 1965): the common diagramming notations its gallery's rail lists, in the rail's order, which is also the order of
+// a search's groups. Every editor's Shapes tiles are split by these, by tile id, so a tile's id (and with it every
+// layout, Popular pick and preset that names it) never changes when it moves side.
 //
-// Adding a shape set is one entry here, before Other: its name, its line, its rail glyph's tile, and the tiles it holds
-// (by id, or every id with a prefix, as BPMN's). Other is last and holds whatever no set before it claims, so a new tile is never lost.
+// A notation shows every shape it uses, so a tile may be on several sides (a cylinder is the Flowchart's database and
+// Network's): it is the same tile on each, listed by id. Adding a notation is one entry here, before Other: its name,
+// its line, its rail glyph's tile, the tiles it shows in order, and the id prefix of its own tiles. A side with a
+// prefix is offered only where a palette has one of its own tiles, so a palette that has only the basics it borrows
+// never shows it. Other is last and holds whatever no side claims, so a new tile is never lost.
 
-export type ShapesSide = 'basic' | 'flowchart' | 'bpmn' | 'other';
+export type ShapesSide =
+  | 'basic'
+  | 'flowchart'
+  | 'bpmn'
+  | 'uml'
+  | 'erd'
+  | 'network'
+  | 'architecture'
+  | 'wireframe'
+  | 'other';
 
 type ShapesSideDef = SegmentedOption<ShapesSide> & {
-  // The tiles it holds, by id, in the order it shows them.
+  // The tiles it shows, by id, in this order: its own and the ones it shares with another side.
   tiles?: readonly string[];
-  // Every tile whose id starts with this (a notation's own tiles).
+  // Its own tiles: every id starting with this. A side with a prefix is offered only beside one of them.
   prefix?: string;
   // The tile whose glyph stands for the side on the rail (its first tile where a palette lacks it).
   glyph: string;
 };
+
+// The connectors' ids, the ones a notation draws its relationships with.
+const UML_CONNECTORS = [
+  'uml:association',
+  'uml:inheritance',
+  'uml:realization',
+  'uml:dependency',
+  'uml:aggregation',
+  'uml:composition',
+];
 
 export const SHAPES_SIDE_DEFS: readonly ShapesSideDef[] = [
   {
@@ -45,13 +67,18 @@ export const SHAPES_SIDE_DEFS: readonly ShapesSideDef[] = [
     value: 'flowchart',
     label: 'Flowchart',
     glyph: 'shapes:document',
-    description: 'Start and end, input and output, document, database and manual step.',
+    description:
+      'Start and end, process, decision, input and output, document, database, manual step, preparation and connector.',
     tiles: [
       'shapes:stadium',
+      'shapes:square',
+      'shapes:diamond',
       'shapes:parallelogram',
       'shapes:document',
       'shapes:cylinder',
       'shapes:trapezoid',
+      'shapes:hexagon',
+      'shapes:circle',
     ],
   },
   {
@@ -60,6 +87,96 @@ export const SHAPES_SIDE_DEFS: readonly ShapesSideDef[] = [
     glyph: 'bpmn:exclusive-gateway',
     description: 'Business process notation: events, tasks, gateways, data and pools.',
     prefix: 'bpmn:',
+  },
+  {
+    value: 'uml',
+    label: 'UML',
+    glyph: 'uml:class',
+    description:
+      'Class, use case, activity and state diagrams: classes, actors, use cases, states, nodes and their connectors.',
+    prefix: 'uml:',
+    tiles: [
+      'uml:class',
+      'uml:actor',
+      'uml:use-case',
+      'tools:boundary',
+      'uml:state',
+      'uml:initial',
+      'uml:final',
+      'uml:decision',
+      'uml:fork',
+      'tools:sequence',
+      ...UML_CONNECTORS,
+    ],
+  },
+  {
+    value: 'erd',
+    label: 'Entity Relationship',
+    glyph: 'tools:entity',
+    description: 'Entities, attributes, relationships and their cardinality.',
+    prefix: 'erd:',
+    tiles: [
+      'tools:entity',
+      'erd:attribute',
+      'erd:relationship',
+      'erd:one-to-one',
+      'erd:one-to-many',
+      'erd:many-to-many',
+      'erd:zero-or-many',
+    ],
+  },
+  {
+    value: 'network',
+    label: 'Network',
+    glyph: 'network:router',
+    description: 'Routers, switches, firewalls, servers, devices, the internet and the cloud.',
+    prefix: 'network:',
+    tiles: [
+      'network:router',
+      'network:switch',
+      'network:firewall',
+      'network:server',
+      'network:desktop',
+      'network:laptop',
+      'network:phone',
+      'network:wireless',
+      'network:internet',
+      'shapes:cloud',
+      'shapes:cylinder',
+      'network:storage',
+    ],
+  },
+  {
+    value: 'architecture',
+    label: 'Architecture',
+    glyph: 'network:server',
+    description:
+      'Software and cloud architecture: the C4 elements, servers, queues, load balancers and boundaries.',
+    prefix: 'arch:',
+    tiles: [
+      'diagrams:c4-person',
+      'diagrams:c4-system',
+      'diagrams:c4-container',
+      'diagrams:c4-component',
+      'diagrams:c4-external',
+      'diagrams:c4-database',
+      'network:server',
+      'arch:load-balancer',
+      'arch:queue',
+      'arch:web-app',
+      'network:phone',
+      'network:internet',
+      'shapes:cloud',
+      'tools:boundary',
+    ],
+  },
+  {
+    value: 'wireframe',
+    label: 'Wireframe',
+    glyph: 'devices:browser',
+    description:
+      'Device frames for screens and mock-ups: browser, monitor, laptop, phone, tablet and watch.',
+    prefix: 'devices:',
   },
   {
     value: 'other',
@@ -76,26 +193,38 @@ export const SHAPES_SIDES: readonly ShapesSide[] = SHAPES_SIDE_DEFS.map((s) => s
 const holds = (side: ShapesSideDef, id: string) =>
   !!side.tiles?.includes(id) || (!!side.prefix && id.startsWith(side.prefix));
 
-/** The side a tile is on: the first set that claims it, else Other. */
+const claimed = (id: string) => SHAPES_SIDE_DEFS.some((s) => holds(s, id));
+
+/** Whether a side holds a tile: it lists it or owns its prefix; Other also takes every tile no side claims. */
+export function shapesSideHolds(side: ShapesSide, tileId: string): boolean {
+  const def = SHAPES_SIDE_DEFS.find((s) => s.value === side);
+  if (!def) return false;
+  return holds(def, tileId) || (side === 'other' && !claimed(tileId));
+}
+
+/** The first side, in the rail's order, a tile is on; Other for a tile no side claims. */
 export function shapesSideOf(tileId: string): ShapesSide {
   return SHAPES_SIDE_DEFS.find((s) => holds(s, tileId))?.value ?? 'other';
 }
 
 /** A palette's Shapes tiles by side, in the rail's order, each side's in its own order (its listed ids first, as
- *  listed, then the rest as given); a side with no tile on this palette is left out. */
+ *  listed, then the rest as given). A tile a notation shares shows on each of its sides as the same object. A side
+ *  with no tile on this palette is left out, and so is a notation with none of its own (its prefix's) here. */
 export function shapesBySide<T extends { id: string }>(
   tiles: readonly T[],
 ): { side: ShapesSide; tiles: T[] }[] {
+  const bare = tiles.map(undivided);
   return SHAPES_SIDE_DEFS.flatMap((def) => {
-    const own = tiles.filter((t) => shapesSideOf(t.id) === def.value);
+    const own = bare.filter((t) => shapesSideHolds(def.value, t.id));
     if (own.length === 0) return [];
+    if (def.prefix && !own.some((t) => t.id.startsWith(def.prefix!))) return [];
     const at = (t: T) => {
       const i = def.tiles?.indexOf(t.id) ?? -1;
       return i < 0 ? Number.MAX_SAFE_INTEGER : i;
     };
     // A stable sort, so the unlisted keep their given order. A layout's group dividers (`dividerAfter`) split the
     // old flat list into these same sets, so a side drops them.
-    return [{ side: def.value, tiles: [...own].sort((a, b) => at(a) - at(b)).map(undivided) }];
+    return [{ side: def.value, tiles: [...own].sort((a, b) => at(a) - at(b)) }];
   });
 }
 

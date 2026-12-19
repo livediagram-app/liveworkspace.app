@@ -103,7 +103,7 @@ export type PaletteProps = {
   // `ends`: the Arrow tool's pointer at its end by default, `'none'` for the Line tool.
   onAddArrow: (
     ends?: import('@livediagram/document').ArrowEnds,
-    flow?: import('@livediagram/document').BpmnFlow,
+    flow?: import('@livediagram/document').ConnectorFlow,
   ) => void;
   // Pencil tool: enters one-shot freehand draw mode. Unlike the
   // other add-element callbacks, this never drops at the viewport
