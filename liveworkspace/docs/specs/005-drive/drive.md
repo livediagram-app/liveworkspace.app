@@ -22,7 +22,7 @@ which is gone ([Coming from livediagram's mirror](#coming-from-livediagrams-mirr
   account access token; a guest token is refused (`401 sign_in_required`), and so is an API token, since a token
   that could mint Google access would outlive the person's attention to it.
 - **Their own work, in every app.** Everything the person owns outside a team, in livediagram, liveplanner,
-  livedocuments, livedesign, livehuddle and liveknowledge: the index's personal items and the person's whole folder tree, which
+  livedocuments, livedesign, livehuddle, liveknowledge and livesite: the index's personal items and the person's whole folder tree, which
   already holds items from any app. Team items, items shared with them (at any level: Editor, Participant or Viewer),
   and anything only in a browser (Offline, Offline Mode) are not mirrored. A team's work has a mirror of its own
   ([A team's mirror](#a-teams-mirror)), which a team admin sets up once for the whole team; a person's own Cloud Sync
@@ -30,7 +30,8 @@ which is gone ([Coming from livediagram's mirror](#coming-from-livediagrams-mirr
 - **A held app is mirrored too.** An app registered before its launch
   ([Integrating an app](../002-architecture/integrating-an-app.md#registered-before-launch)) is one of the mirrored
   apps from the start: its items are written and its file opens like any other app's, and nothing liveworkspace.app
-  shows names it until it launches. livehuddle was mirrored this way, and its Spaces are since its launch.
+  shows names it until it launches. livehuddle was mirrored this way, and its Spaces are since its launch. livesite's Sites
+  are mirrored from its registration (`DRIVE_KEY_LIVESITE`, `APP_ORIGIN_LIVESITE`), once the owner sets its key.
 - **Everyone, free.** A deployment without a Google client (below) has no Cloud Sync section: absent, not broken.
 
 ## Principles
@@ -76,6 +77,7 @@ The origins are `https://www.liveworkspace.app`, `https://liveworkspace.app` (fo
 | livedesign    | `.livedesign`    | `application/vnd.livedesign+json`    | `livedesign.design` (`design-envelope.ts`)        |
 | livehuddle    | `.livehuddle`    | `application/vnd.livehuddle+json`    | `livehuddle.document` (`document-envelope.ts`)    |
 | liveknowledge | `.liveknowledge` | `application/vnd.liveknowledge+json` | `liveknowledge.document` (`document-envelope.ts`) |
+| livesite      | `.livesite`      | `application/vnd.livesite+json`      | `livesite.design` (`design-envelope.ts`)          |
 
 - **Name:** the item's name plus its extension. A name Drive would alter is stored as Drive holds it, and the next
   inbound rename is compared against that stored form.

@@ -105,7 +105,7 @@ Community is switched on), JSON, with the person's access token when signed in.
   **429** past either.
 - **The body**: at most 2.2 MB (**413** past it). A feeling (one of the five) or text (at most 2,000 characters after
   trim) or both; otherwise **400** `invalid_feedback` naming the part. An email, when sent, is at most 254 characters
-  and looks like one. The app is one of the seven (liveworkspace and the six products); outside development the
+  and looks like one. The app is one of the eight (liveworkspace and the seven products); outside development the
   page's origin names it, never the body. The screenshot is PNG or WebP, at most 1.5 MB, its bytes the type it says
   with dimensions in its header.
 - **The screenshot** is stored through the media service before anything is forwarded, with Community's own service

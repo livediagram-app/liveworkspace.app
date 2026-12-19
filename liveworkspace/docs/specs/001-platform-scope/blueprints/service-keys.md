@@ -78,7 +78,7 @@ and exits 1.
   `serviceKeysHandler(worker)` as its default and wraps each Durable Object class with `serviceKeysObject`, so the
   handlers and the objects get `withServiceKeys(env)`: with `SERVICE_KEYS_SEND_NEXT` other than `true` it is `env`
   itself; with it, a proxy that answers `NAME` with `NAME_NEXT` and `NAME_NEXT` with `NAME` wherever `NAME_NEXT` is
-  set. Those Workers: the six apps' apis, accounts, community, export, index, media and subscription.
+  set. Those Workers: the seven apps' apis, accounts, community, export, index, media and subscription.
 - `openRoomTicket` (`packages/index-app/src/room-ticket.ts`) unseals under `INDEX_KEY`, then `INDEX_KEY_NEXT`.
 
 ## Deploy

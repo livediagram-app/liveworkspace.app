@@ -49,12 +49,12 @@ infinite`, scale 0.9 to 1.35 and opacity 1 to 0. Ambient (infinite), so the moti
 
 ## The hosts
 
-| Field                                                                                                                 | File                                                                                  | Where the mic sits                                             |
-| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Ask (livediagram, livedesign, livedocuments, livehuddle, liveplanner Tools; liveknowledge Ask; liveplanner AI button) | `packages/ask/src/ui/AskComposer.tsx`                                                 | lower row, after New Chat, before Send; the note under the row |
-| Describe a Rule, Describe a Plan, Describe a Form, Describe a Page                                                    | `packages/automations-ui/src/DescribePrompt.tsx`                                      | under the box, before the count; the note under it             |
-| Describe the Structure                                                                                                | `liveknowledge/apps/editor/components/describe-structure/DescribeStructureDialog.tsx` | the hint row's right, before the count                         |
-| Describe to Set Up, Describe to Add Pages                                                                             | `liveknowledge/apps/editor/components/setup/DescribeStep.tsx`                         | the hint row's right, before the count                         |
+| Field                                                                                                                           | File                                                                                  | Where the mic sits                                             |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Ask (livediagram, livedesign, livedocuments, livehuddle, liveplanner, livesite Tools; liveknowledge Ask; liveplanner AI button) | `packages/ask/src/ui/AskComposer.tsx`                                                 | lower row, after New Chat, before Send; the note under the row |
+| Describe a Rule, Describe a Plan, Describe a Form, Describe a Page                                                              | `packages/automations-ui/src/DescribePrompt.tsx`                                      | under the box, before the count; the note under it             |
+| Describe the Structure                                                                                                          | `liveknowledge/apps/editor/components/describe-structure/DescribeStructureDialog.tsx` | the hint row's right, before the count                         |
+| Describe to Set Up, Describe to Add Pages                                                                                       | `liveknowledge/apps/editor/components/setup/DescribeStep.tsx`                         | the hint row's right, before the count                         |
 
 Each host passes its field ref, its limit where it has one, and its busy flag (`streaming`, `busy`) as `disabled`, and
 swaps its placeholder through `voice.placeholder`. A count with `aria-live="polite"` turns `off` while listening, so a

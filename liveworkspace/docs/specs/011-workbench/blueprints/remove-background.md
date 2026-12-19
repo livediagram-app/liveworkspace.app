@@ -2,15 +2,15 @@
 
 Derived from [Remove Background](../remove-background.md). The spec decides; this file only adds engineering
 precision. Paths are from the monorepo root; `<editor>` is each editor app (`livediagram/apps/editor`,
-`livedocuments/apps/editor`, `livedesign/apps/live`, `livehuddle/apps/editor`, `liveknowledge/apps/editor`) and
-`<product>/packages/<model>` its document model (`@livedesign/design` for livedesign, `@<product>/document` for the
+`livedocuments/apps/editor`, `livedesign/apps/live`, `livehuddle/apps/editor`, `liveknowledge/apps/editor`, `livesite/apps/live`) and
+`<product>/packages/<model>` its document model (`@livedesign/design` for livedesign and `@livesite/design` for livesite, `@<product>/document` for the
 rest).
 
 ## Scope, by file
 
 | File                                                                                                     | Role                                                                                                                                                  |
 | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<product>/packages/<model>/src/element-types.ts`                                                        | `originalImageId?: string` on `ImageElement`, in each of livediagram, livedocuments, livedesign, livehuddle and liveknowledge                         |
+| `<product>/packages/<model>/src/element-types.ts`                                                        | `originalImageId?: string` on `ImageElement`, in each of livediagram, livedocuments, livedesign, livehuddle, liveknowledge and livesite               |
 | `<product>/packages/<model>/src/element-fields.ts`                                                       | `originalImageId` on the image's field list                                                                                                           |
 | `<product>/packages/<model>/src/validate.ts`                                                             | `IMAGE_FIELD_CHECKS` row (or the image check): a non-empty string                                                                                     |
 | `<product>/packages/<model>/src/element-images.ts`                                                       | `elementOriginalImageId`, `elementsHeldImageIds` (placed and original), `withMappedImageId` maps the original too                                     |

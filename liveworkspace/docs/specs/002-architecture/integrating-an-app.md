@@ -280,6 +280,17 @@ front-door window and its Explorer hero pictures in the same change. What waits 
 keys and KV namespaces), so its CI group is `held: true` until they exist and none of its Workers deploy. It is not a
 help scope yet ([help-centre.md](../017-help/help-centre.md#liveknowledge)).
 
+**livesite** (`livesite.app`, port block 3700, its item a **Site**, its index kind `site`) was registered the same way,
+listed but held, by [livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md):
+its row went straight into `APP_SITES`, `TELEMETRY_APPS` and every other list, with its telemetry dashboard and its
+Explorer hero pictures in the same change. It was forked from livedesign, so its code keeps livedesign's apiNoun
+(`design`) and editor route (`/design/<id>`). Its API resource (`https://livesite.app/api`) is in every
+`INDEX_AUDIENCES`, and the index, media, Drive, Community and export services name its keys (`INDEX_KEY_LIVESITE`,
+`MEDIA_KEY_LIVESITE`, `DRIVE_KEY_LIVESITE`, `COMMUNITY_KEY_LIVESITE`, `DATA_EXPORT_KEY_LIVESITE`, with
+`TELEMETRY_KEY_LIVESITE` on telemetry) and its `APP_ORIGIN_LIVESITE`. What waits is the owner's (its domain, accounts client, service keys,
+KV namespaces and R2), so its CI group is `held: true` until they exist: its suites run only on changes to `livesite/`
+and none of its Workers deploy. It is not a help scope yet ([help-centre.md](../017-help/help-centre.md#livesite)).
+
 No app is held today. **livehuddle** (`livehuddle.app`, port block 3500, its item a **Space**, its index kind
 `space`) was registered this way, by
 [livehuddle's platform registration](../../../../livehuddle/docs/specs/016-platform/platform-registration.md), and

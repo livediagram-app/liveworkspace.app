@@ -26,7 +26,8 @@ Scope, by file:
 | `liveworkspace/apps/index/src/notices.ts`                          | `tellApp`, the first-visit check, `GET /app/people/:id/count`                                                                                                                                                   |
 | `packages/index-client/src/client.ts`                              | `listItems`, `createItem`, `getItem`, `updateItem`, `copyItem`, `recordOpen`, `grant`, folder and Hide from Recent calls, `listPins`, `pinItem`, `unpinItem`, `orderPins`, `saveHomeLayout`, `resetHomeLayout`  |
 | `liveworkspace/apps/index/migrations/0009_items_livehuddle.sql`    | The items rebuild that let in livehuddle's Spaces ([Rebuilding items](#rebuilding-items))                                                                                                                       |
-| `liveworkspace/apps/index/migrations/0026_items_liveknowledge.sql` | The second rebuild, which let in liveknowledge's Knowledgebases; `LATEST_REBUILD_MIGRATION`, the one the rehearsal runs                                                                                         |
+| `liveworkspace/apps/index/migrations/0026_items_liveknowledge.sql` | The second rebuild, which let in liveknowledge's Knowledgebases                                                                                                                                                 |
+| `liveworkspace/apps/index/migrations/0045_items_livesite.sql`      | The third rebuild, which let in livesite's Sites; `LATEST_REBUILD_MIGRATION`, the one the rehearsal runs                                                                                                        |
 | `liveworkspace/apps/index/scripts/items-rebuild-check.ts`          | `snapshot`, `compare`, `foreignKeyProblems`, `itemsDescendants`: what a rebuild must leave unchanged                                                                                                            |
 | `liveworkspace/apps/index/scripts/items-rebuild-counts.ts`         | The rehearsal CLI: `rehearse <export.sql>`, `snapshot`, `compare`                                                                                                                                               |
 
@@ -211,7 +212,8 @@ account purge deletes both (`byPerson`).
 | `home_layouts` | `person_id`                 | none                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | layout routes, merge, purge                                         | `dash`                             |
 | `use_days`     | `(person_id, item_id, day)` | `use_days_person_day (person_id, day)`; `use_days_item`                                                                                                                                                                                                                                                                                                                                                                                                                | open (`opens + 1`), `edited` reports (the day only), merge (summed) | Most Used                          |
 
-`items` columns: `id`, `app` (CHECK the six apps), `kind` (CHECK the six kinds, `space` livehuddle's and `knowledgebase` liveknowledge's), `owner_id`,
+`items` columns: `id`, `app` (CHECK the seven apps), `kind` (CHECK the seven kinds, `space` livehuddle's, `knowledgebase`
+liveknowledge's and `site` livesite's), `owner_id`,
 `team_id`, `scope`, `folder_id` (`ON DELETE SET NULL`), `title`, `source` (CHECK), `intent`, `summary` (JSON ≤ 2 KB,
 default `'{}'`), `created_at`, `updated_at`, `trashed_at`, `trash_reason` (CHECK `deleted`/`empty`), `empty_swept_for`.
 Foreign keys from `opens`, `use_days` and `pins` cascade. The `favourites` table, unread since Favourites were removed
@@ -222,7 +224,8 @@ Foreign keys from `opens`, `use_days` and `pins` cascade. The `favourites` table
 `items` is the parent of eleven tables that cascade on delete (`opens`, `use_days`, `events`,
 `share_links`, `share_passwords`, `shared_with`, `collab_threads`, `collab_thread_people`, `collab_actions`,
 `collab_forms`, `collab_form_reads`); 0009's rebuild carried a twelfth, `favourites`, which 0023 dropped. Until 0017 `events` was `timeline_events`, the parent of two more
-(`timeline_event_scopes`, `timeline_dismissals`), which 0009's rebuild carried. No table has a trigger, view or virtual table. SQLite can't change a CHECK in place, D1 keeps
+(`timeline_event_scopes`, `timeline_dismissals`), which 0009's rebuild carried. No table had a trigger, view or virtual table then (since 0039 `pins` has its
+`pins_max` trigger, which the third rebuild makes again). SQLite can't change a CHECK in place, D1 keeps
 foreign keys on inside a migration and has no `writable_schema`, so the usual rebuild (make the new table, drop the
 old, rename) would cascade-delete every child row when the old table drops; renaming the old one aside first doesn't
 help, as SQLite rewrites the children's `REFERENCES` to follow it. A migration
@@ -246,7 +249,21 @@ seventeen tables that reference `items` when it runs (`access_requests`, `approv
 `events`, `opens`, `share_links`, `share_passwords`, `shared_with`, `use_days`, `webhooks`, `webhook_deliveries`),
 each made again with the DDL it has by then (`collab_suggestions`, made later by `0027_collab_suggestions.sql`, joins
 the next rebuild's list); `liveknowledge-migration.test.ts` fails if a table that references
-`items` before it is not in it, and the rehearsal CLI runs this one (`LATEST_REBUILD_MIGRATION`). Before such a migration deploys it is rehearsed on a copy of
+`items` before it is not in it, and stays pinned to 0026.
+
+The third rebuild, `0045_items_livesite.sql`, lets in livesite's Sites (`items.app` takes `livesite` and `items.kind`
+`site`). It carries the 32 tables that reference `items` today, directly or through another of them
+(`access_requests`, `approvals`, `automation_notices`, `collab_actions`, `collab_form_reads`, `collab_forms`,
+`collab_suggestions`, `collab_thread_people`, `collab_threads`, `diagram_sends`, `events`, `item_courses`,
+`item_updates`, `knowledge_sends`, `opens`, `pins`, `plan_sends`, `share_links`, `share_passwords`, `share_sign_in`,
+`shared_with`, `use_days`, `webhooks`, `approval_people`, `connections`, `item_calls`, `item_course_audience`,
+`item_course_learners`, `item_course_sign_offs`, `item_update_people`, `webhook_deliveries`, `item_call_invites`). It
+was generated from the schema every earlier migration leaves (each child's `CREATE TABLE` as SQLite keeps it), so
+each child is made again with the DDL it has today. `pins` is the first child with a trigger: `pins_max` is dropped
+with its table and made again after the refill, beside the indexes. `livesite-migration.test.ts` fails if a table
+that references `items` is missing from it or one that doesn't is in it, and the rehearsal CLI runs this one
+(`LATEST_REBUILD_MIGRATION` in `scripts/items-rebuild-check.ts`). The owner rehearses it on a production export
+before it deploys. Before such a migration deploys it is rehearsed on a copy of
 production: `wrangler d1 export liveworkspace-index --remote --output prod.sql` (which only reads), then
 `node scripts/items-rebuild-counts.ts rehearse prod.sql` in `apps/index`, which applies the migration to the copy as
 D1 would and compares every table's row count and rows (a SHA-256 in key order), columns, foreign keys, CHECKs and
@@ -286,7 +303,8 @@ in 51 scopes and 30,000 events: about 20 ms CPU locally, `home-dash.test.ts`). A
 | `liveworkspace/apps/index/src/item-title.test.ts` (5)              | a rename tells the app once, a move or the same title nothing, a copy's rename too; one retry, never an older name                                                                                                                                                                            |
 | `liveworkspace/apps/index/src/lists.test.ts` (20)                  | views and filters (the `modes` lens included); search, merged from scopes and links; query plans, after ANALYZE too; at 2,000 items                                                                                                                                                           |
 | `liveworkspace/apps/index/src/livehuddle-migration.test.ts` (11)   | the items rebuild keeps every row, index, key and cascade; Spaces go in, unknown apps don't                                                                                                                                                                                                   |
-| `liveworkspace/apps/index/src/liveknowledge-migration.test.ts` (6) | the second rebuild keeps every row, index, key and cascade; Knowledgebases go in, unknown apps and kinds don't                                                                                                                                                                                |
+| `liveworkspace/apps/index/src/liveknowledge-migration.test.ts` (6) | the second rebuild (pinned to 0026) keeps every row, index, key and cascade; Knowledgebases go in, unknown apps and kinds don't                                                                                                                                                               |
+| `liveworkspace/apps/index/src/livesite-migration.test.ts` (6)      | the third rebuild carries every table that references items and no other, keeps every row, index, key, CHECK and cascade, runs on D1; Sites go in, unknown apps and kinds don't                                                                                                               |
 | `liveworkspace/apps/index/src/home-reads.test.ts` (5)              | Home's reads beside the first page, and their bound                                                                                                                                                                                                                                           |
 | `liveworkspace/apps/index/src/newest.test.ts` (5)                  | Home's New: newest made first, the app filter, team items, reach (left team, Trash, Archived, links), the bound and its plan                                                                                                                                                                  |
 | `liveworkspace/apps/index/src/most-used.test.ts` (8)               | recording use days; Most Used beside Recent; the bound; Hide from Recent                                                                                                                                                                                                                      |

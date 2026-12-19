@@ -481,6 +481,26 @@ holds is a **page**, never a tab.
 - **`liveknowledge.app/help`** is served from the liveknowledge build: its router sends `x-help-app: liveknowledge`,
   and its bare help paths (`/knowledgebase/...` among them) redirect under `/help` like every app's.
 
+### livesite
+
+livesite is not a help scope yet: it has no `AppId`, no edition, no articles and no build of its own
+([livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md)). Until it
+does:
+
+- **Its editor, CLI and MCP** read an interim slice (`packages/help-registry/src/slice/livesite.ts`): livedesign's
+  articles and categories, at the same paths and in livedesign's reading order, less the articles about the pages
+  livesite does not have (`NOT_IN_LIVESITE`: logo pages, pen and points, photo pages, make sizes and model pages),
+  with livedesign's name read as livesite's and the item, a design, as a site in the titles, descriptions, keywords
+  and category names. It was forked from livedesign and cut down to wireframe pages, so the rest is true of it today.
+- **The workbench's help links** (`WorkbenchHelp.tsx`) read livesite as livedesign (`HELP_OF`), so a surface's article
+  is the one livedesign's help holds.
+- **`livesite.app/help`** is answered from All Apps: its router names an app the Worker does not know, and the Worker
+  falls back to All Apps for it, so every path the slice links exists. Those pages name livedesign, and All Apps'
+  switch does not list livesite.
+- **Becoming a scope** is the usual list (`APP_ORDER` and `SCOPE_WORDS` with **Site**, its catalogue, reading order and
+  slice, its edition under `liveworkspace/apps/help/editions/`, its bindings and scope module, the Worker's
+  `HELP_SCOPES`, `HELP_OF` dropped, and its name in each shared article's `apps` and notes), an eighth build.
+
 ## Retired and renamed articles
 
 A removed or renamed article keeps its old address landing on the nearest live article through `HELP_REDIRECTS`

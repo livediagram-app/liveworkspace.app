@@ -112,9 +112,10 @@ closes the dialog from any step, and closing leaves nothing behind.
    name, its app and one line. Then, under **Every App**, a grid of the other kinds (three across, two on a phone),
    each its picture in its app's colours, its name, its app and a one-line hint. The kinds, and the suggestion for
    each host app, are data (`BESIDE_KINDS`, `BESIDE_SUGGESTED`, below): Slide Deck, Article and Infographic
-   (livedocuments), Diagram (livediagram), Plan (liveplanner), Design (livedesign) and Knowledgebase (liveknowledge).
-   A plan suggests a Slide Deck, a diagram a Plan, a document a Plan, a design a Slide Deck and a knowledgebase a
-   Diagram; a host whose template offers a file beside it ([below](#a-file-made-beside-it)) suggests that kind and
+   (livedocuments), Diagram (livediagram), Plan (liveplanner), Design (livedesign), Knowledgebase (liveknowledge) and
+   Site (livesite, "Publish it as a website", its one template a blank website). A plan suggests a Slide Deck, a
+   diagram a Plan, a document a Plan, a design a Slide Deck, a knowledgebase a Diagram and a site an Article (its next
+   post); a host whose template offers a file beside it ([below](#a-file-made-beside-it)) suggests that kind and
    starts on its offered template. livehuddle's Spaces are not in the gallery: livehuddle has no Connect File yet.
    The arrow keys move through the kinds in reading order, Enter picks one.
 3. **Name and template.** Title New <Kind>, its line "<app> · from a template or blank". **Name**, prefilled

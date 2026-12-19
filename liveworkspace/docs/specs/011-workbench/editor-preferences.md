@@ -1,10 +1,10 @@
 # Editor preferences
 
-Every editor (livediagram, livedesign, livedocuments, livehuddle, liveknowledge and liveplanner) keeps a person's
+Every editor (livediagram, livedesign, livedocuments, livehuddle, liveknowledge, liveplanner and livesite) keeps a person's
 settings two ways: the account's copy, held by the accounts Worker ([accounts.md](../003-accounts/accounts.md)
 "Settings") and reached through the app's own `/api/preferences`, and a warm copy in the browser, so the editor never
 waits on the network to read one. What each setting means, its key and its default is each product's
-`docs/specs/007-editor/user-preferences.md`. This page is the part all six share: how the two copies are read, merged,
+`docs/specs/007-editor/user-preferences.md`. This page is the part all seven share: how the two copies are read, merged,
 written and kept in step. One copy holds it, in `@liveworkspace/workbench` (Work Tracker 1414); each editor binds it
 with its own keys, its own trim and its own api calls.
 

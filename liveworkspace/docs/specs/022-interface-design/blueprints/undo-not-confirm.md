@@ -70,7 +70,7 @@ collaborator's work since the step survives.
 
 | Action                       | Where                                                                | `act`                                              | `undo`                                     |
 | ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------ |
-| Reset canvas (Clear content) | `useTabActions.clearTabContent` in all six apps                      | `resetTabUndoable`: the tab's elements emptied     | `revertStep` on that tab's elements        |
+| Reset canvas (Clear content) | `useTabActions.clearTabContent` in all seven apps                    | `resetTabUndoable`: the tab's elements emptied     | `revertStep` on that tab's elements        |
 | Delete page                  | liveknowledge `useTabActions.deleteTab`                              | `withPageAndSubpagesDeleted`, the page after opens | `revertStep` on the tabs; the page reopens |
 | Delete layer (with elements) | livediagram `useLayersState.removeLayer`                             | `deleteLayer` on the tab                           | `revertTabStep`                            |
 | Clear layer                  | livediagram `useLayersState.clearLayer`                              | `clearLayerElements` on the tab                    | `revertTabStep`                            |

@@ -729,7 +729,7 @@ background request one day, but neither works in every browser, so the bounce st
 
 Beside its HttpOnly refresh cookie (on `/api/auth`), each app's API keeps four readable cookies on its
 whole site, so its public pages can tell who is signed in without loading the session. Every app has a prefix of its own (`ld_` livediagram, `lp_` liveplanner, `ldoc_`
-livedocuments, `ldes_` livedesign, `lh_` livehuddle, `lkb_` liveknowledge), on these and on its refresh, PKCE and silent sign-in cookies,
+livedocuments, `ldes_` livedesign, `lh_` livehuddle, `lkb_` liveknowledge, `lsite_` livesite), on these and on its refresh, PKCE and silent sign-in cookies,
 because cookies ignore the port: every app on `localhost` in development shares one cookie jar, and two apps with one
 name would read and overwrite each other's session:
 
@@ -1232,8 +1232,8 @@ Each setting is stored in one scope:
   [Your Calls Space](../004-index/item-calls.md#your-calls-space)), and every editor setting two or more apps have
   (`COMMON_SETTING_KEYS`, below). Its
   `splitSettings` and `joinSettings` turn an editor's flat preferences into the two scopes and back.
-- **an app's site id** (`livediagram.app`, `liveplanner.app`, `livedocuments.app`, `livedesign.app`, and
-  `livehuddle.app`, as `REGISTERED_APP_SITES` in `@liveworkspace/sites` spells them):
+- **an app's site id** (`livediagram.app`, `liveplanner.app`, `livedocuments.app`, `livedesign.app`,
+  `livehuddle.app`, `liveknowledge.app` and `livesite.app`, as `REGISTERED_APP_SITES` in `@liveworkspace/sites` spells them):
   shown by that app only.
 
 An app reads its own scope and `all`, and shows only the settings that mean something to it. It

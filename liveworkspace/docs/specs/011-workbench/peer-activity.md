@@ -1,7 +1,7 @@
 # Peer activity
 
 Status: being built (branch `feat/collab-smoother`, owner's direction 2026-12-09). Platform behaviour for every editor:
-livediagram, liveplanner, livedocuments, livehuddle, liveknowledge and livedesign. Built on the canvas in every editor,
+livediagram, liveplanner, livedocuments, livehuddle, liveknowledge, livedesign and livesite. Built on the canvas in every editor,
 and off it on liveplanner's board cards and sheet cells and on the article paragraphs of livedocuments and
 liveknowledge.
 
