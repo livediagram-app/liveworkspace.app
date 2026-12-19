@@ -6,6 +6,8 @@
 // Dashboard, Chart and Slot all wear them, so they look and behave as one.
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { ChevronDownIcon } from '@liveplanner/ui';
+import { BottomSheet } from '@liveworkspace/workbench/components/primitives/BottomSheet';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { AnchoredPopover } from '@liveworkspace/workbench/components/primitives/AnchoredPopover';
 
 /** Three tiles a row, two at medium widths, one on a phone. */
@@ -150,6 +152,7 @@ export function ConfigureSectionTile({
 }) {
   // The tile, for its popover to point at: also when something else opened it (Tab Style asking for Sheet Options).
   const [tile, setTile] = useState<HTMLElement | null>(null);
+  const phone = useIsMobileViewport();
   return (
     <>
       <ConfigureTile
@@ -160,7 +163,23 @@ export function ConfigureSectionTile({
         tileRef={setTile}
         onPress={onToggle}
       />
-      {open && tile ? (
+      {open && tile && phone ? (
+        // A phone: a bottom sheet over Configure's own, as the app's menus are.
+        <BottomSheet
+          role="dialog"
+          aria-label={title}
+          onClose={onToggle}
+          zClassName="z-[var(--z-popover)]"
+          scrim
+        >
+          <div className="px-2 pb-3">
+            <p className="px-2 pb-2 text-[13px] font-semibold text-slate-900 dark:text-slate-50">
+              {title}
+            </p>
+            <div className="flex flex-col py-1">{children}</div>
+          </div>
+        </BottomSheet>
+      ) : open && tile ? (
         <AnchoredPopover anchor={tile} name={title} width={width} pointer scrim onClose={onToggle}>
           <div className="flex flex-col py-1">{children}</div>
         </AnchoredPopover>

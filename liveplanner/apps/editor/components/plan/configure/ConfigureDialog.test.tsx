@@ -16,7 +16,14 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 } as unknown as typeof ResizeObserver;
 vi.mock('@/components/plan/PlanContext', () => ({ usePlan: () => null }));
-afterEach(cleanup);
+const viewport = vi.hoisted(() => ({ phone: false }));
+vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
+  useIsMobileViewport: () => viewport.phone,
+}));
+afterEach(() => {
+  cleanup();
+  viewport.phone = false;
+});
 
 function Sections() {
   const [open, setOpen] = useState<string | null>(null);
@@ -92,6 +99,19 @@ describe('ConfigureDialog', () => {
     expect(screen.queryByText('Frozen Rows')).toBeNull();
   });
 
+  it('opens a tile as a bottom sheet on a phone, headed by its name', async () => {
+    viewport.phone = true;
+    render(
+      <ConfigureDialog kind="Sheet" subtitle="s" hero={sheetConfigureHeroArt} onClose={() => {}}>
+        <Sections />
+      </ConfigureDialog>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Freeze/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'Freeze' });
+    expect(sheet.textContent).toContain('Frozen Rows');
+    expect(document.querySelector('[data-anchored-popover]')).toBeNull();
+  });
+
   it('leaves the presets out when there are none', () => {
     render(
       <ConfigureDialog kind="Chart" subtitle="s" hero={sheetConfigureHeroArt} onClose={() => {}}>
@@ -124,7 +144,9 @@ describe('ConfigureDialog', () => {
         </ConfigureDialog>
       </SlotSettings.Provider>,
     );
-    expect(screen.getByRole('button', { name: 'Open Tab' })).toBeTruthy();
+    // The toolbar heads the panel as its own labelled group.
+    const own = screen.getByRole('region', { name: 'This Slot' });
+    expect(own.contains(screen.getByRole('button', { name: 'Open Tab' }))).toBe(true);
     expect(screen.getByText('Style')).toBeTruthy();
     expect(screen.getByText('Add a Slot')).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Fine-Tune' })).toBeNull();

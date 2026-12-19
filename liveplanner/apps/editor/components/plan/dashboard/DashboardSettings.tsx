@@ -101,18 +101,21 @@ export function DashboardSettings({
       {configuring ? (
         <ConfigureDialog
           kind="Dashboard"
-          subtitle="Start from a layout, then fine-tune any part of it."
+          subtitle="Start from a preset, then fine-tune any part."
           hero={dashboardConfigureHeroArt}
           anchorSelector={DASHBOARD_CONFIGURE_ANCHOR}
           help={<HelpArticleLink article="planDashboards" variant="header" />}
           headerEnd={
-            <DashboardShowMeButton
-              tour={tour}
-              onStart={() => {
-                offered(false);
-                close();
-              }}
-            />
+            // No room beside the title on a phone, as Configure Form's Show Me Around: the tour stays on Learn there.
+            <span className="max-sm:hidden">
+              <DashboardShowMeButton
+                tour={tour}
+                onStart={() => {
+                  offered(false);
+                  close();
+                }}
+              />
+            </span>
           }
           presets={layoutPresets(layout, actions, palette)}
           onClose={close}

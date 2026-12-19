@@ -68,9 +68,11 @@ export function ConfigureDialog({
     >
       <div className="flex flex-col gap-5 pt-2">
         {slot ? (
-          <div className="rounded-lg border border-slate-200 px-1 py-0.5 dark:border-slate-700">
-            {slot.toolbar(onClose)}
-          </div>
+          <ConfigureGroup title="This Slot">
+            <div className="rounded-xl border border-slate-200 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900">
+              {slot.toolbar(onClose)}
+            </div>
+          </ConfigureGroup>
         ) : null}
         {before}
         {presets?.length ? (
