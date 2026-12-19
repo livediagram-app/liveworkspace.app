@@ -107,3 +107,27 @@ describe('per-app wording in the catalogue', () => {
     }
   });
 });
+
+// The shared Explorer's Help links (@liveworkspace/explorer help-articles.ts) and the Settings rows every app shows
+// link these paths on whichever app's address they are drawn, so each must be in every app's help: an app's help
+// drops a path it does not hold, and the link lands on Not Found (liveplanner's Default Folders did).
+describe('the Explorer’s every-app articles', () => {
+  it('are in every app’s help', () => {
+    const paths = [
+      'explorer/folders',
+      'explorer/folders/default-folders',
+      'explorer/home',
+      'explorer/explorer-page',
+      'collaboration/teams',
+      'collaboration/teams/roles-and-invites',
+      'collaboration/teams/import-people',
+      'collaboration/teams/organisations',
+      'account-and-data/google-drive',
+    ];
+    for (const path of paths) {
+      const article = allArticles.find((a) => articlePath(a) === path);
+      expect(article, path).toBeDefined();
+      expect([...article!.apps], path).toEqual([...APP_ORDER]);
+    }
+  });
+});
