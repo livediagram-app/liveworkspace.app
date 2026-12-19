@@ -160,7 +160,10 @@ export function TeamDriveCard({
   const read = useCallback(
     async (check = false) => {
       const mine = ++turn.current;
-      const result = check ? await client.checkTeam(teamId) : await client.teamConnection(teamId);
+      let result = check ? await client.checkTeam(teamId) : await client.teamConnection(teamId);
+      // A check on a team with no connection is refused without saying its plan: the plain read does.
+      if (!result.ok && result.error === 'not_connected')
+        result = await client.teamConnection(teamId);
       if (mine !== turn.current) return;
       setReads((n) => n + 1);
       setRow((previous) => {
