@@ -108,7 +108,15 @@ export function PlanViewSettingsPanel({
         </BoardSettingsSection>
       ) : null}
       {m.dateRoles.length ? (
-        <BoardSettingsSection title="Dates" icon={<DatesGlyph />} {...section('dates')}>
+        <BoardSettingsSection
+          title="Dates"
+          icon={<DatesGlyph />}
+          summary={m.dateRoles
+            .map((r) => r.options.find((o) => o.id === r.selected)?.label)
+            .filter(Boolean)
+            .join(' to ')}
+          {...section('dates')}
+        >
           <ViewDateOptions m={m} />
         </BoardSettingsSection>
       ) : null}
