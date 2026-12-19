@@ -1,0 +1,73 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Trace',
+  description:
+    'Trace shows what a box depends on and what it affects, fading the rest of the tab, and lists every route between two boxes.',
+  path: '/help/canvas/trace/',
+});
+
+<ArticleLayout
+  path="canvas/trace"
+  title="Trace"
+  description="See what a box depends on and affects, and every route between two boxes."
+  categoryTitle="Canvas"
+  categorySlug="canvas"
+>
+
+On an architecture or flow diagram the questions are about how things connect: what breaks if this goes down, and how does a request get from here to there? **Trace** answers them on the canvas. Pick a box and everything it depends on, or everything it affects, stays as it is while the rest of the tab fades. Pick a second box and every route between the two is listed, shortest first.
+
+## Open It
+
+Open **Tools** in the footer and press **Trace**, under **Organise**. Everyone who can see the tab can use it, Viewers included: it only reads the tab and changes nothing.
+
+## Pick a Box
+
+With a box selected, Trace traces it straight away. With nothing selected it asks you to **pick a box to trace**: press any box on the canvas. Pressing another box traces that one instead; pressing empty canvas keeps the trace as it is.
+
+You can also choose from the **Box** list at the top, which names every box an arrow joins, A to Z.
+
+## Upstream, Downstream and Both
+
+- **Upstream** is what the box depends on: the boxes with arrows running into it, and theirs, and so on.
+- **Downstream** is what it affects: the boxes its arrows run to, and theirs.
+- **Both** shows the two together, in two groups, **Depends On** and **Affects**.
+
+**Depth** sets how far it goes: **1 step** (one arrow away), **2 steps**, or **All**. A loop of arrows is followed once round, never forever, and the arrow that closes the loop is shown too.
+
+The summary says what it found, such as **"Payments" affects 7 boxes**, and the list under it names each box with how many steps away it is. Press a row to bring that box into view.
+
+## Which Way an Arrow Runs
+
+The arrowheads decide. An arrow with its head at the far end runs from the box it starts at to the box it ends at. An arrow with no heads, or heads at both ends, counts both ways.
+
+A box inside a frame traces its own arrows, not the frame's. Pick the frame itself to trace the arrows joined to the frame.
+
+Arrows that end on another arrow, or with an end left free, are not followed.
+
+## Routes Between Two Boxes
+
+With one box traced, **Shift-click** a second box (or choose it from **Route to**). Trace lists every route from the first box to the second, shortest first, such as **Web → API → Payments**. The first route is highlighted; press another to highlight it instead. If nothing runs from the first to the second but something runs back, Trace says so and lists the routes that run back.
+
+On a very busy tab the list stops at the first 20 routes and says so.
+
+## Copy as List
+
+**Copy as List** puts the trace on your clipboard as plain text, ready to paste into an incident write-up: the summary line, then each box with its steps. With routes showing, it copies the highlighted route.
+
+## Clearing It
+
+Press **Clear**, or **Escape**, to end the trace and pick again. Closing Trace clears it too.
+
+Nothing about a trace is saved or shared: the fading is only on your screen, and others on the tab see the canvas as it always is.
+
+## On a Phone
+
+Tools covers part of the canvas on a phone, so pressing a row, or **Show on Canvas**, moves Trace out of the way: a bar at the bottom keeps the summary, and **Show List** brings Trace back. Tap another box while the bar shows to trace it instead. Use **Route to** for the routes between two boxes.
+
+## Using the Keyboard
+
+Tab moves through the **Box** and **Route to** lists, **Direction** and **Depth** (the arrow keys change each), the rows and the buttons. Up and Down move between rows. In the routes list, Up and Down choose the route and the canvas follows. A screen reader reads the summary each time it changes.
+
+</ArticleLayout>
