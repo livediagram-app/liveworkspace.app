@@ -34,7 +34,7 @@ function flow(start: Tab) {
       setIdentityPromptOpen: vi.fn(),
       requestFit: vi.fn(),
       putToolDown: vi.fn(),
-      appendSlides: vi.fn(),
+      seatTemplateSlides: vi.fn(),
     }),
   );
   return { result, commitTabs, tab: () => tabs[0]! };
