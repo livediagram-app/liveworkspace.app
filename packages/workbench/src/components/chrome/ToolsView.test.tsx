@@ -47,6 +47,27 @@ describe('ToolsView', () => {
     expect(view().firstElementChild?.className).toContain('overflow-y-auto');
   });
 
+  // Work Tracker 1976: an `sr-only` word inside a long list is absolutely placed. With the popover its containing block it
+  // hung below the tool's scroller and gave the popover a second scrollbar; the scroller holds it instead.
+  it('holds a tool’s absolutely placed parts inside its own scroller, so Tools never scrolls twice', () => {
+    render(
+      <ToolsView
+        id="diagram-check"
+        label="Diagram Check"
+        tall={false}
+        sheet={false}
+        waiting={false}
+        fit
+      >
+        <span className="sr-only">Suggestion: </span>
+      </ToolsView>,
+    );
+    const scroller = view().querySelector<HTMLElement>('[data-tools-view-scroller]')!;
+    expect(scroller.className.split(' ')).toContain('relative');
+    expect(scroller.className).toContain('overflow-y-auto');
+    expect(scroller.contains(screen.getByText('Suggestion:'))).toBe(true);
+  });
+
   it('grows with a phone’s drawer, at least the list’s height', () => {
     render(
       <ToolsView

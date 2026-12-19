@@ -81,7 +81,9 @@ modal uses. No breadcrumb row. With a view, the body is `ToolsView`, then the to
 Focus goes to the header's back button unless the tool took it; going back focuses `[data-tools-item={id}]`.
 Off a phone, `AnchoredPopover` sets `--anchored-room` on its panel (the room inside it, its `maxHeight` less its
 border), and Tools' floor (`TOOLS_HEIGHT_PX`) and a `ToolsView`'s height are each capped by it (`toolsRoomCap`), so on a short
-window the view shrinks to the room and its own scroller takes the overflow, its foot in view.
+window the view shrinks to the room and its own scroller takes the overflow, its foot in view. That scroller
+(`data-tools-view-scroller`) is `relative`, the containing block of a tool's absolutely placed parts (`sr-only` words),
+so none hangs off the popover's own scroll area and gives Tools a second scrollbar (Work Tracker 1976).
 
 - **A level inside a tool** (Work Tracker 1670). `view(ctx)` is handed `ctx.nest(step | null)`: a tool that opens a
   level of its own (Meetings' meeting) sets `{ label, back }` while it shows and `null` as it leaves. While a step is

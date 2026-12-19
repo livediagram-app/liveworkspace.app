@@ -326,6 +326,9 @@ between tools, never in a modal of its own on top of the editor.
 - **Tools fits the window** (Work Tracker 1531). On a short window (1280 by 720, or less) Tools and every tool in it are
   no taller than the room above the Tools button: the tool's own content scrolls and its foot (Ask AI's question box
   with Send and the microphone, a tool's main button) stays in view, never cut off below the popover's edge.
+- **One scrollbar** (Thomas, 2026-12-19, Work Tracker 1976: "double scrollbar"). A long tool scrolls in its own
+  scroller only; Tools itself never scrolls past a tool too, whatever the tool holds (a screen reader's hidden words
+  included).
 - **A tool loads in its empty shape** (owner, 2026-11-17: opening a tool juddered). Most tools open empty, so while a
   tool's code or data loads it draws its explainer's skeleton (the art's frame, the heading, two lines, the steps)
   with its footer and a button's place pinned at the foot (`ToolSkeleton`, `ToolExplainerSkeleton` in
