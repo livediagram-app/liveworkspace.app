@@ -18,6 +18,7 @@ import {
   themeLabel,
   updateDocumentShape,
 } from './schema';
+import { findDocumentsOutput } from './output-schema';
 import { resolveTemplate } from '@livediagram/templates';
 
 describe('elementSchemaDoc', () => {
@@ -250,5 +251,14 @@ describe('update_document rev', () => {
     const text = updateDocumentShape.rev.description ?? '';
     expect(text).not.toMatch(/conflict/i);
     expect(text).toMatch(/kept on every field the ops do not set/);
+  });
+});
+
+// find_documents answers one page of at most `limit`, so its count is the page's, never every match.
+describe('find_documents count', () => {
+  it('says it counts the page, not every match', () => {
+    const text = findDocumentsOutput.count.description ?? '';
+    expect(text).not.toBe('How many documents matched.');
+    expect(text).toMatch(/at most the limit/);
   });
 });
