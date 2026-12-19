@@ -57,6 +57,9 @@ type CanvasCoreProps = {
   // own `font` render in this; undefined = the editor default. Used by
   // the inline label editor (CanvasElementsLayer) for font inheritance.
   tabFont?: string;
+  // The tab's description, its alt text (docs/specs/008-canvas/diagram-check.md "Alt text"): the canvas region's
+  // accessible description. Undefined: none.
+  tabDescription?: string;
   // The tab's finish (docs/specs/008-canvas/finish.md); undefined is Flexible.
   tabFinish?: Finish;
   // One element as the canvas draws `elements` (the host's stock-colour projector): an element a drag adds is drawn

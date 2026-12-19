@@ -51,8 +51,8 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
     liveplanner's Publish Roadmap and Subscribe to Calendar, then Meetings, then Collaborate (the comments and actions
     panel, where the tab has any).
   - **Organise**: the corner's tools that work on what is on screen ("The corner's buttons are tools", below:
-    Contents, Photo, Inspect, Flow, Card Types, the Trash, Tidy Up, Layers, Board, the Magnifier), then liveplanner's
-    Forecast, then History, with Snapshots and livedocuments' Version History inside it.
+    Contents, Photo, Inspect, Flow, Card Types, the Trash, Tidy Up, Layers, Board, the Magnifier), then livediagram's
+    Diagram Check, then liveplanner's Forecast, then History, with Snapshots and livedocuments' Version History inside it.
 
   Tools differ by app and by mode, so a tool names its category, never the menu: a category with no tool in the app
   or mode on show is left out, heading and all, and when only one is left it shows no heading. Each category starts a
@@ -63,10 +63,11 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   Clear Example Content is not in Tools (owner, 2026-11-17): the palette's example tray offers it.
 
 - **Marks on an icon.** A tool's count sits on its icon's top right corner, as a phone's badge does, ringed in white
-  (Work Tracker 1675: "how many of those things I might have configured already"). Four tools count, all through one
+  (Work Tracker 1675: "how many of those things I might have configured already"). Five tools count, all through one
   shared count badge, so every count looks the same: **Automations** the rules set up, on or off, amber while one is
   paused; **Walkthroughs** this item's recorded walkthroughs; **Meetings** the item's meetings, "20+" at the read's cap
-  (`ITEM_CALLS_READ_MAX`); livediagram's **Slide Deck** the deck's slides. None at 0, "99+" past 99. Each count is
+  (`ITEM_CALLS_READ_MAX`); livediagram's **Slide Deck** the deck's slides; livediagram's **Diagram Check** the drawing
+  problems on the tab on show (errors and warnings, never its suggestions), amber. None at 0, "99+" past 99. Each count is
   worked out from what the tool already holds, so it fetches nothing, and its spoken label names what it counts ("12
   rules", "3 meetings"), read with the icon's line. Other marks keep their own look (Subscribe to Calendar's Pro mark,
   below). What a tool needs first (Sign In,
@@ -107,6 +108,10 @@ Which tools each app offers:
   button ([Start a Call Here](./item-calls.md) "Meetings"): opening Tools reads nothing. At the read's cap (20) it
   reads "20+", as there may be more. No dot on Tools.
 - **Slide Deck** (livediagram) counts the deck's slides (none at 0). No dot on Tools.
+- **Diagram Check** (livediagram, Diagram mode, an Editor's; [Diagram Check](../../../../livediagram/docs/specs/008-canvas/diagram-check.md))
+  counts the drawing problems on the tab on show, amber (none at 0); its suggestions never count. Worked out in the
+  browser from the tab the editor holds, so it fetches nothing. No dot on Tools: a problem is there to fix when
+  wanted, not news. It is not pinned by default.
 - **Subscribe to Calendar** (liveplanner), with Pro on, wears the round Pro mark (the outline mark as a circle) on its
   icon's corner while the plan's owner is on Free, as the person's own subscription read already holds it, and its
   line ends "Part of Pro." A press opens it, whose dialog offers the upgrade (Work Tracker 1666,
@@ -338,6 +343,9 @@ between tools, never in a modal of its own on top of the editor.
   picking what to hide) marks itself `stepAside`: Tools stays open, its view and state kept, but is drawn out of sight
   (`visibility: hidden`, so it takes no press and no focus) until the tool clears the mark. A `stepAside` tool is also
   kept open, as `keepOpen`'s are.
+- **Hugging its body on a phone** (livediagram's Diagram Check). A tool that works beside the canvas marks itself
+  `hug`: in a phone's drawer it takes only the height its body needs, not the list's floor, so the drawer leaves as
+  much of the canvas in sight as it can. Off a phone every tool already takes its body's height.
 - **Motion** (owner, 2026-11-17; Thomas, 2026-12-18). Off a phone the list and a tool are two panels: going into a tool
   the list fades out as the tool fades in, and back the same, with no slide and no change of size between them (a React View
   Transition of type `tools-swap`, `useToolsCrossFade`, styled in the workbench's `tools-swap.css`, its two pictures

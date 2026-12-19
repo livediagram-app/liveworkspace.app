@@ -50,6 +50,10 @@ export type Tab = {
   // Tag colours (docs/specs/009-elements/tag-colours.md): a card tag mapped to a colour, read with `tagColoursOf`.
   tagColours?: TagColour[];
   elements: Element[];
+  // The tab's alt text (docs/specs/008-canvas/diagram-check.md "Alt text"): what the drawing shows, for someone who
+  // cannot see it, read as the canvas region's accessible description. One line, at most TAB_DESCRIPTION_MAX
+  // characters, cleaned as an image's alt text is (./tab-description). Absent = none.
+  description?: string;
   backgroundPattern?: BackgroundPattern;
   backgroundColor?: string;
   // 0..1, defaults to 1. Applied to backgroundColor as the alpha

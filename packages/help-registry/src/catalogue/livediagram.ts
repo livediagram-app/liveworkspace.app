@@ -309,6 +309,18 @@ export const articles: Article[] = [
     apps: ['livediagram'],
   },
   {
+    slug: 'diagram-check',
+    title: 'Diagram Check',
+    description:
+      'Find the drawing problems on a tab, such as overlapping boxes and arrows behind boxes, and fix most of them in one press.',
+    keywords:
+      'diagram check lint linter check problems mistakes errors warnings issues review audit validate find fix overlap overlapping boxes arrow behind box crossing lines crossings tangle messy label does not fit cut off text overflow reroute move apart widen taller smaller text use theme tidy up suggestions looks good alt text description screen reader accessibility a11y picture image describe write with ai',
+    category: 'Canvas',
+    categorySlug: 'canvas',
+    group: 'Basics',
+    apps: ['livediagram'],
+  },
+  {
     slug: 'editor-modes',
     title: 'Editor Modes',
     description:

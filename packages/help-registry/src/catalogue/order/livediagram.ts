@@ -143,6 +143,7 @@ export const ORDER: readonly string[] = [
   'canvas/themes',
   'canvas/templates',
   'canvas/draw-with-ai',
+  'canvas/diagram-check',
   'canvas/editor-modes',
   'canvas/draw-mode',
   'canvas/workshop-mode',

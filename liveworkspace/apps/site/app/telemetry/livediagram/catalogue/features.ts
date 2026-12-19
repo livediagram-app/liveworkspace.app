@@ -791,6 +791,39 @@ export const AI_DRAW_REFUSED = chart(
   { types: ['AiDrawUnclean'] },
 );
 
+// Diagram Check in the footer's Tools (livediagram docs/specs/008-canvas/diagram-check.md "Telemetry"): the tool
+// opened, each fix by its action, descriptions saved, and from the api each Write with AI ask. Never a label, a
+// finding's words or a description.
+export const DIAGRAM_CHECK_OPENED = opened(
+  'Diagram Check Opened',
+  'Diagram Check opened in Tools, to see the drawing problems on the tab.',
+  (t) => t === 'DiagramCheck',
+);
+
+export const DIAGRAM_CHECK_FIXES = chart(
+  'UI',
+  'Used',
+  'Diagram Check Fixes',
+  'A Diagram Check fix pressed, by what it does: reroute an arrow, move or widen a box, move a label, or open Tidy Up.',
+  { typeIn: (t) => t !== null && t.startsWith('DiagramCheckFix.') },
+);
+
+export const DIAGRAM_CHECK_DESCRIPTIONS = chart(
+  'UI',
+  'Used',
+  'Diagram Check Descriptions Saved',
+  'A description of a picture or of the tab saved from Diagram Check.',
+  { types: ['DiagramCheckAltText'] },
+);
+
+export const DIAGRAM_CHECK_AI_ASKS = chart(
+  'UI',
+  'Ran',
+  'Diagram Check Write with AI',
+  'One ask of the model for a description in Diagram Check, counted by the api.',
+  { types: ['DiagramCheckAltTextAi'] },
+);
+
 // Compare Versions (livediagram docs/specs/013-workspace/compare-versions.md "Telemetry"): a view opened, from History,
 // a snapshot or Search, and a change reverted from it. Never which points, which tab or what changed.
 export const COMPARE_VERSIONS_OPENED = opened(
@@ -997,6 +1030,10 @@ export const PANELS_OPENED: MetricStack = {
     AI_DRAW_UNDONE,
     AI_DRAW_ASKS,
     AI_DRAW_REFUSED,
+    DIAGRAM_CHECK_OPENED,
+    DIAGRAM_CHECK_FIXES,
+    DIAGRAM_CHECK_DESCRIPTIONS,
+    DIAGRAM_CHECK_AI_ASKS,
     COMPARE_VERSIONS_OPENED,
     COMPARE_VERSIONS_REVERTED,
     TRACE_OPENED,

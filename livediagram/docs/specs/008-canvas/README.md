@@ -9,6 +9,7 @@ Follow the references below only as needed; never upfront.
 - ./blueprints/README.md - when implementing a canvas spec that has a blueprint (arrow anchors, labels, bending, quick style panel)
 - ./magnifier.md - when working on Magnifier: Preview selection mode before Isometric; a square or round lens on the cursor shows the live canvas under it enlarged (1.5x to 6x), wheel changes magnification and Shift+wheel its size, a finger drag moves it on touch; settings popover from its cluster button, per device; read-only, everyone's
 - ./isometric-view.md - when working on Isometric view: Navigation tool that tilts the tab into an isometric, extruded-depth view; pans like Hand, read-only
+- ./diagram-check.md - when working on Diagram Check: the Organise tool that runs the diagram lint on the tab on show in the browser, its problem count on the icon, plain-words findings, Fix and Tidy Up buttons, collapsed Suggestions, alt text for pictures and the tab with Write with AI, Editors only
 - ./layout-cleanup.md - when working on Layout cleanup: the command palette's tidiers: Auto-align (grid snap) + Auto Layout (deterministic graph layout / Tidy up: fewer crossings, long-edge lanes, neighbour placement, flow-face anchors, two-bend angled lines); locked elements stay put
 - ./arrow-to-arrow.md - when working on Arrow-to-arrow connections: Snap an arrow endpoint to evenly-spaced points along another arrow's line (sequence-diagram messages)
 - ./minimap.md - when working on Minimap: Bottom-left zoomed-out overview + viewport rect; tap/drag to navigate. Desktop only

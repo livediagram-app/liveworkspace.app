@@ -20,6 +20,7 @@ import { handleCommentRoutes } from './comment-routes';
 import { handleActionRoutes } from './action-routes';
 import { handleAgentPresenceRoute } from './agent-presence-routes';
 import { handleAiDrawRoutes } from './ai-draw';
+import { handleAiAltTextRoute } from './ai-alt-text';
 import { handleTabRender } from './tab-render-route';
 import { handleKnowledgeSummary } from './knowledge-summary-route';
 import {
@@ -53,6 +54,9 @@ export async function handleDocumentSubresources(
   // Draw with AI (docs/specs/024-agents/ai-drawing.md): a draft planned, then written as a changeset.
   const aiDraw = await handleAiDrawRoutes(ctx);
   if (aiDraw) return aiDraw;
+  // Diagram Check's Write with AI (docs/specs/008-canvas/diagram-check.md "Alt text"): a description, nothing written.
+  const altText = await handleAiAltTextRoute(ctx);
+  if (altText) return altText;
   // /api/documents/<id>/tabs/<tabId>/qa — a Q&A board action (docs/specs/012-collaboration/qa-board.md).
   const qa = await handleQaBoardRoute(ctx);
   if (qa) return qa;

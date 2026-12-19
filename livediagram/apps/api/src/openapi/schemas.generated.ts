@@ -8381,6 +8381,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "defaultTextSize": {
         "$ref": "#/components/schemas/TextSize"
       },
+      "description": {
+        "type": "string"
+      },
       "elements": {
         "items": {
           "$ref": "#/components/schemas/Element"
@@ -8528,6 +8531,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "defaultTextSize": {
         "$ref": "#/components/schemas/TextSize"
+      },
+      "description": {
+        "type": "string"
       },
       "documentId": {
         "type": "string"

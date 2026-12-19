@@ -1,5 +1,6 @@
 'use client';
 import { useAiDrawTool } from '@/components/ai-draw/useAiDrawTool';
+import { useDiagramCheckTool } from '@/components/diagram-check/useDiagramCheckTool';
 import { PlanCardsHost } from '@/components/plan-cards/PlanCardsHost';
 import { SendToPlanHost } from '@liveworkspace/workbench/components/send-to-plan/SendToPlanHost';
 import { canCall, ItemCallHost } from '@liveworkspace/workbench/components/item-call/ItemCallHost';
@@ -274,14 +275,11 @@ export function EditorView() {
         community: sessionCommunity !== null,
       }),
   });
-  // Automations (docs/specs/013-workspace/automations.md): the footer's Tools row and the screen, for an Editor of the
-  // whole canvas; the gate for one who must sign in or sync first.
+  // Automations (docs/specs/013-workspace/automations.md): Tools row and screen, an Editor's; the gate to sign in or sync.
   const automations = useDocumentAutomations(ctx, isOffline, selectTab);
-  // Trace (docs/specs/008-canvas/trace.md "Share roles"): its Tools row for everyone who can see the tab, Viewers
-  // included, as it changes nothing; never in an embed, which has no footer Tools.
+  // Trace (docs/specs/008-canvas/trace.md "Share roles"): its Tools row for all who see the tab; never in an embed.
   useTraceTool({ offered: appChrome });
-  // Draw with AI (docs/specs/024-agents/ai-drawing.md "Share roles"): its Tools row for an Editor of the whole canvas,
-  // and for someone not signed in (who is asked to); never in an embed, the Community or a one-tab link.
+  // Draw with AI (docs/specs/024-agents/ai-drawing.md "Share roles"): an Editor's, or one not signed in; never in an embed.
   useAiDrawTool({
     offered:
       !!documentId &&
@@ -292,11 +290,22 @@ export function EditorView() {
     signedIn: !!accountUserId,
     sync: isOffline ? ctx.syncToCloud : null,
   });
-  // Find & Replace (docs/specs/007-editor/find-and-replace.md "Share roles"): its Tools row and Alt+Shift+F for an
-  // Editor alone; never a Participant, a Viewer, the Community or an embed (which has no footer Tools).
+  // Find & Replace (docs/specs/007-editor/find-and-replace.md "Share roles"): Tools row and Alt+Shift+F, Editors alone.
   useFindReplaceTool({
     offered: appChrome && sessionCommunity === null && ctx.can.level === 'edit' && !isReadOnly,
     shortcuts: ctx.shortcutsEnabled && ctx.slideDeck.presentingAt === null,
+  });
+  // Diagram Check (docs/specs/008-canvas/diagram-check.md "Share roles"): an Editor of the whole canvas, Diagram mode.
+  useDiagramCheckTool({
+    offered:
+      !!documentId &&
+      appChrome &&
+      sessionCommunity === null &&
+      !ctx.sessionTabScope &&
+      ctx.can.level === 'edit' &&
+      !isReadOnly &&
+      ctx.editorMode.mode === 'diagram',
+    tab: activeTab,
   });
   // Contextual command palette for the SearchPanel "Actions" group (docs/specs/008-canvas/canvas-and-palette.md):
   // selection-aware command list + dispatcher, built off the same editor
@@ -306,8 +315,7 @@ export function EditorView() {
   // One look in both editor modes (docs/specs/007-editor/editor-modes.md "One look"), so the accent
   // follows the tab's theme in Draw mode too.
   useEditorAccent(activeTab.theme);
-  // The viewer's own light / dark chrome (docs/specs/007-editor/editor-app.md). Read here because the
-  // Default theme resolves through it — see the canvas surface below.
+  // The viewer's own light / dark chrome (docs/specs/007-editor/editor-app.md), which the Default theme resolves through.
   const { appearance } = useAppearance();
   // The guest sign-in toast (docs/specs/014-identity/sign-in-encouragement.md), delayed into the session. Its dismiss
   // key is the banner's it replaced, so whoever closed that stays rid of it.

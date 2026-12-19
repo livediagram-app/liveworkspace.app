@@ -137,6 +137,7 @@
     "./components/chrome/chrome-button": "./src/components/chrome/chrome-button.tsx",
     "./components/chrome/ChromeSettingsButton": "./src/components/chrome/ChromeSettingsButton.tsx",
     "./components/chrome/ChromeToolsMenu": "./src/components/chrome/ChromeToolsMenu.tsx",
+    "./components/chrome/tool-count": "./src/components/chrome/tool-count.tsx",
     "./components/chrome/pinned-tools-host": "./src/components/chrome/pinned-tools-host.ts",
     "./components/chrome/PinnedToolsStrip": "./src/components/chrome/PinnedToolsStrip.tsx",
     "./components/chrome/tools-bar-store": "./src/components/chrome/tools-bar-store.ts",
