@@ -4,6 +4,7 @@ Follow the references below only as needed; never upfront.
 
 - ./plan-mode.md - when working on Plan mode, the one editor mode (see ../007-editor/editor-modes.md): what it brings, starting a board, tools, no palette, templates, collaboration, agents and telemetry
 - ./plan-templates.md - when working on the Plan templates: the catalogue, the tabs each makes, hand-offs between their boards
+- ./configure.md - when working on Configure for any plan surface (a Sheet, a Form, a Dashboard, a chart, a slot, a board): the shared panel, its presets and Fine-Tune tiles, where each opens and who sees it
 - ./plan-board.md - when working on the Plan board or Plan card elements: board set-up, columns, swimlanes, WIP limits, card faces, dragging, the item panel, voting, hide writing, CSV import and download
 - ./board-widgets.md - when working on a Plan board's header: its widgets, the Widgets palette category, placing, reordering and removing widgets
 - ./plan-views.md - when working on plan views: metrics and visualisations (Gantt, calendar, workload, status, priority) that read every card

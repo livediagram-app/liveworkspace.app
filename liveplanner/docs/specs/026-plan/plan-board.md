@@ -136,7 +136,7 @@ Stored on the element, shared by everyone, undone like any element edit:
   cog (**Slot Settings**: the slot toolbar, with **Open Tab**, and its **Slot** section) and no board sections, for
   everyone. Maximised from the slot, the board is whole again: for an Editor the cog opens **Board Settings** as a
   popover (as a Sheet's and a chart's cogs do), Columns, Swimlanes, Sort Cards, Supported Cards and Card
-  Layout, then the slot's **Slot** section, one open at a time; someone who may not edit the board sees the slot's own
+  Layout, then the slot's **Slot** section, as **Configure Board** ([Configure](configure.md)), centred, with the board's presets; someone who may not edit the board sees the slot's own
   cog there. Telemetry: `Plan` · `Opened` ·
   `BoardSettings`.
 - **Swimlanes**: none, or grouped by assignee, type, priority, status, or **any field** the card types the board

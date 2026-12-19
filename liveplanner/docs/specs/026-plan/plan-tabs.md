@@ -195,7 +195,7 @@ it holds, `add_board` and `add_sheet` take any tab, and a changeset may add one 
   rows of two), **Overview** (a short row of four over a row of two), **Focus** (one tall row of 730 px, 8 and 4 twelfths),
   **Three Columns** (two rows of three), **Stacked** (three full-width rows) and **Report** (a short row of three, a
   full-width row, then a row of two). Everything can be changed afterwards.
-- **Editing** (an Editor): an item in a slot has **one menu, its cog**; there is no ⋯ beside it. The slot's own
+- **Editing** (an Editor): an item in a slot has **one way in, its cog**, which opens its **Configure** ([Configure](configure.md)), the slot's **Slot** section a Fine-Tune tile there (or, in a slot with no cog of its own, **Configure Slot**: the slot toolbar over the Slot section, open); there is no ⋯ beside it. The slot's own
   settings are its **Slot** section, a collapsible section like every cog's: what the slot shows with a cog of its own
   (a board's **Board Settings**, a Sheet's **Sheet Settings**, a chart's **Chart Settings**) holds it last, after its
   own sections, one open at a time; anything else (a metric, a utility, an empty slot, a chart for
@@ -619,7 +619,10 @@ leaves it out of a smaller slot and names charts in its line.
 
 ## Dashboard Settings
 
-An Editor's **Dashboard Settings** cog sits in a card of its own at the page's top right, 12 px from the corner at the
+An Editor configures a dashboard from the corner's **Dashboard** tool, left of Style, opening **Configure Dashboard**
+([Configure](../026-plan/configure.md)): the layouts as presets while no slot holds anything, then Fine-Tune's
+Dashboard Setup, Background and Layouts tiles, and Show Me in its header. There is no cog card at the page's top
+right any more (Work Tracker 1981). Before, an Editor's **Dashboard Settings** cog sat in a card of its own at the page's top right, 12 px from the corner at the
 toolbar's UI scale, left of the top-right corner card (Share, Sign In) where the app has one (`--corner-card-span`,
 which covered the cog at 1440 px), as the menu box sits at the top left (and as a board's or Sheet's cog sits in its header). While a
 board, view or Sheet maximised from a slot covers the page, the cog is not shown (the covering element's own cog sits
