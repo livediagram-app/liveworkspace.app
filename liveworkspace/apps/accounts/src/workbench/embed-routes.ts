@@ -1,9 +1,10 @@
 // A live embed's tickets (liveworkspace/docs/specs/011-workbench/workbench.md "Live embed tickets";
 // liveworkspace/docs/specs/004-index/live-embeds.md): a host page asks, with the reader's own token, for a one-minute
 // view ticket to the target app's workbench frame. The reader's own grant on the item decides; the level is always
-// view; the ticket is bound to the host page's origin, which must be one of the apps'.
+// view; the ticket is bound to the host page's origin, which must be one of the apps'. A card ticket (workbench.md "A
+// card ticket") is the Inbox's: liveplanner's card page, at the person's own level, hosted by liveworkspace.app too.
 import type { App } from '@liveworkspace/index-client';
-import { appOfOrigin } from '@liveworkspace/sites';
+import { appOfOrigin, platformOrigins } from '@liveworkspace/sites';
 import { bearerOf, bearerPerson } from '../bearer.ts';
 import { hasApiTokenPrefix } from '../tokens.ts';
 import { teamsClaim } from '../teams.ts';
@@ -34,13 +35,14 @@ const TAB_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const isTabId = (v: unknown): v is string => typeof v === 'string' && TAB_ID.test(v);
 
 // The host page's origin: an app's in this environment, or any loopback origin in development (each app's dev servers
-// answer on more than their router's port).
-function hostOrigin(ctx: WorkbenchContext, value: unknown): string | null {
+// answer on more than their router's port). A card ticket's may be liveworkspace.app's own too, whose Inbox frames it.
+function hostOrigin(ctx: WorkbenchContext, value: unknown, card: boolean): string | null {
   const origin = parseWorkbenchOrigin(value);
   if (!origin) return null;
   const environment = ctx.env.ENVIRONMENT;
   if (environment === 'development') return origin.startsWith('http://') ? origin : null;
-  return appOfOrigin(origin, environment) ? origin : null;
+  if (appOfOrigin(origin, environment)) return origin;
+  return card && platformOrigins(environment).includes(origin) ? origin : null;
 }
 
 export async function mintEmbedTicket(ctx: WorkbenchContext): Promise<Response> {
@@ -72,7 +74,15 @@ export async function mintEmbedTicket(ctx: WorkbenchContext): Promise<Response> 
   if (body.tabId !== undefined && !isTabId(body.tabId))
     return refused('invalid_value', invalidValue('invalid tabId'));
   const tabId = typeof body.tabId === 'string' ? body.tabId : null;
-  const origin = hostOrigin(ctx, body.origin);
+  // A card on the plan (the Inbox's card in place): liveplanner's alone.
+  if (body.card !== undefined) {
+    if (body.target !== 'liveplanner')
+      return refused('invalid_value', invalidValue('a card ticket is for liveplanner'));
+    if (!isId(body.card)) return refused('invalid_value', invalidValue('invalid card'));
+  }
+  const cardId = typeof body.card === 'string' ? body.card : null;
+  const card = cardId !== null;
+  const origin = hostOrigin(ctx, body.origin, card);
   if (!origin) return refused('invalid_origin', fail(400, 'invalid_origin'));
   const app = body.target;
   const itemId = body.itemId;
@@ -90,13 +100,14 @@ export async function mintEmbedTicket(ctx: WorkbenchContext): Promise<Response> 
   if (!access.ok) return refused('access', fail(access.status, access.error));
 
   const store = workbenchStoreOf(env.WORKBENCH!, personId);
-  const pairing = await store.embedPairing({ personId, app, origin, now });
+  const pairing = await store.embedPairing({ personId, app, origin, now, card });
   const minted = await store.mintTicket({
     personId,
     pairingId: pairing.id,
     reach: { scope: 'item', itemId, folderId: null },
     tabId,
-    role: 'view',
+    // A card's is the person's own level now (redemption caps it by the grant then); a live embed's is always view.
+    role: card ? access.level : 'view',
     now,
     expiresAt: now + WORKBENCH_TICKET_TTL_MS,
   });
@@ -106,11 +117,16 @@ export async function mintEmbedTicket(ctx: WorkbenchContext): Promise<Response> 
     itemId,
     originHost: new URL(origin).hostname,
     kind: person.kind,
+    card,
   });
+  const d = encodeURIComponent(itemId);
   return json(
     {
       ticket: minted.ticket,
-      path: `/embed/workbench?d=${encodeURIComponent(itemId)}`,
+      path:
+        cardId === null
+          ? `/embed/workbench?d=${d}`
+          : `/embed/card?d=${d}&card=${encodeURIComponent(cardId)}`,
       expiresAt: minted.expiresAt,
     },
     201,

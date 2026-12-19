@@ -12,6 +12,8 @@ import {
   type WorkbenchPairingRow,
   type WorkbenchReach,
   type WorkbenchScope,
+  CARD_EMBED_PAIRING_NAME,
+  CARD_EMBED_TOKEN_ID,
   EMBED_PAIRING_NAME,
   EMBED_TOKEN_ID,
 } from './store-types.ts';
@@ -107,19 +109,20 @@ export function recordApprovedPairing(
   );
 }
 
-// A live embed's pairing for an app and host origin, made once (store-types.ts EMBED_TOKEN_ID).
+// A live embed's pairing for an app and host origin, made once (store-types.ts EMBED_TOKEN_ID), or a card ticket's
+// (CARD_EMBED_TOKEN_ID).
 export function recordEmbedPairing(
   sql: SqlExec,
-  input: { app: string; origin: string; now: number },
+  input: { app: string; origin: string; now: number; card?: boolean },
 ): void {
   sql.exec(
     `INSERT INTO wb_pairings (id, app, token_id, origin, name, scope, created_at) VALUES (?, ?, ?, ?, ?, 'item', ?)
      ON CONFLICT (app, token_id, origin) DO NOTHING`,
     crypto.randomUUID(),
     input.app,
-    EMBED_TOKEN_ID,
+    input.card ? CARD_EMBED_TOKEN_ID : EMBED_TOKEN_ID,
     input.origin,
-    EMBED_PAIRING_NAME,
+    input.card ? CARD_EMBED_PAIRING_NAME : EMBED_PAIRING_NAME,
     input.now,
   );
 }
@@ -261,12 +264,13 @@ export function sweepLapsed(sql: SqlExec, now: number): number {
   run('DELETE FROM wb_sessions WHERE expires_at <= ?', now - WORKBENCH_SESSION_GRACE_MS);
   run('DELETE FROM wb_quota WHERE until <= ?', now);
   run('DELETE FROM wb_token_rooms WHERE until <= ?', now - WORKBENCH_TOKEN_ROOM_GRACE_MS);
-  // A live embed's pairing goes with its last ticket and session: it is no standing access.
+  // A live embed's or a card's pairing goes with its last ticket and session: it is no standing access.
   run(
-    `DELETE FROM wb_pairings WHERE token_id = ?
+    `DELETE FROM wb_pairings WHERE token_id IN (?, ?)
        AND NOT EXISTS (SELECT 1 FROM wb_tickets t WHERE t.pairing_id = wb_pairings.id)
        AND NOT EXISTS (SELECT 1 FROM wb_sessions s WHERE s.pairing_id = wb_pairings.id)`,
     EMBED_TOKEN_ID,
+    CARD_EMBED_TOKEN_ID,
   );
   return deleted;
 }

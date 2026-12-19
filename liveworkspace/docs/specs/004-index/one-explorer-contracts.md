@@ -1196,9 +1196,13 @@ askedAt}`, ids 1 to 128 characters, `learnerId` and `signerId` accounts and neve
   `{setting, to, from}` plus `{agent, via}`. It counts no use day. A malformed one refuses the push (400
   `invalid_events`).
 - `PUT /app/items/:id/card-moves`: `{moves: [{cardId, cardKey, card, from, to, actorId?, actorName?, at}]}`, up to
-  100: a plan's cards that changed status (liveplanner), once sent to the plan's webhooks. It answers 204 and does
-  nothing, for the item's own app, until liveplanner stops pushing them
-  ([webhooks.md "No event subscriptions"](webhooks.md#no-event-subscriptions)).
+  `CARD_MOVES_MAX` (100): a plan's cards that changed status (liveplanner). It answers 204 for the item's own app,
+  whatever the body holds (a malformed move, or one past the first 100, is skipped), and makes each move a card notice
+  for every account the card is assigned to, the mover (`actorId`) aside: the card's open actions under `~cards`
+  (the Assignee's under the card's id, another person field's under `<card id>~<field id>`), as the plan's latest
+  cards push left them. An archived item tells no one. The same move sent again tells no one twice
+  ([Inbox](#inbox) "Card status moves"; blueprint [inbox.md "Card notices"](blueprints/inbox.md#card-notices)).
+  Connections still hear no events ([webhooks.md "No event subscriptions"](webhooks.md#no-event-subscriptions)).
 - `POST /app/items/:id/automation-sends`:
   `{sends: [{key, webhookId, rule, subject?: {ref?, title, url} | null, card?: {key, ref?, title, url} | null, text, at}]}`,
   up to 5, from the item's room, in any app, as an automation rule runs: each queues one `automation` delivery on the
@@ -1458,7 +1462,7 @@ name an app reported, or as a teammate.
 
 ## Inbox
 
-`GET /inbox?app=`: `{threads, actions, forms, accessRequests, shares, suggestions, updates, calls}` across every app: open actions and cards assigned
+`GET /inbox?app=`: `{threads, actions, forms, accessRequests, shares, suggestions, updates, notices, calls, courses, signOffs, cardNotices, read?}` across every app: open actions and cards assigned
 to or by me; unresolved threads (an element's or a card's) on my items, where I commented, or where I am
 mentioned; and forms with responses I haven't seen on items I own or reach through a team (not through a
 link; and open access requests on items I manage ([request-access.md](request-access.md#in-the-inbox)), and my own requests granted lately (`shares`, [inbox-notices.md](inbox-notices.md#shares-in-the-inbox-read)), which no list row draws (an access request's row is below); all limited to items I can reach (through a link scoped to one tab, that tab's threads and actions and the
@@ -1587,6 +1591,15 @@ asked_at)`. A row is **who** (the learner), its age; **what** (what they confirm
   confirm, the course, and **Open Request** (↵), opening the knowledgebase at the course's step in Study
   (`?view=courses&course=<courseId>&step=<stepId>`), where Signed Off and Decline are. It is listed under **Courses**.
   A new ask notifies once ([inbox-notices.md](inbox-notices.md)): **Bo asked you to sign off**, what they confirm.
+- **Card status moves** ([inbox-reading.md "The whole card"](inbox-reading.md)): `cardNotices` answers the status
+  moves of Plan cards assigned to me that someone else made (`PUT /app/items/:id/card-moves`), of the last 30 days, on
+  items I reach (as a notice: owner, scope or any live link to the item) and not in the Trash, newest 50 first, each
+  `{id, app, itemId, itemTitle, itemTeamId, kind: 'status', card, from, to, fromName, toName, by: {id, name}, at}`. `card` is the card
+  as the index held it when the move came (`CollabCard` with its `id`: number, ref, type, title, board and column);
+  `from` and `to` are the statuses' ids as the move names them, `fromName` and `toName` their names as the plan's
+  boards gave them (null where the app named none); `by` is who moved it, each part null when the app did not
+  say. Its row key is `m:<id>` (`cardNoticeKey`). One indexed query, from `automation_notices (person_id, at)`, its
+  rows apart from `notices`. A row whose stored facts do not read is left out, never failing the read.
 - **Updates** (liveknowledge's [Watching](../../../../liveknowledge/docs/specs/030-knowledgebase/watching.md)):
   `updates` answers the rows pushed for me (`people` holds me) in the last `INBOX_UPDATES_MS` (14 days), on items I
   reach (as a thread: owner, scope or a live link, a link scoped to one tab reaching that tab's rows alone) and not in
@@ -1656,8 +1669,12 @@ latest_at)`. A row is **who** (the newest actor who is not me, **Someone** for a
     first, so a run of resolves works down the list; with nothing left the list shows its empty state. On a phone
     and in the panel the pane stays open on that next row (Back still returns to the list), and closes only when
     no row is left.
-    Read and unread are the index's, per person ([inbox-reading.md "Read and unread"](inbox-reading.md#read-and-unread-kept-by-the-index));
-    there is no Later or Done of its own (one-explorer.md "Open questions").
+    Read and unread are the index's, per person ([inbox-reading.md "Read and unread"](inbox-reading.md#read-and-unread-kept-by-the-index)),
+    and so are Done and Snooze: `PUT /inbox/read` takes `done: [{key, at}]` (the row's time), `undone: [key]`,
+    `snooze: [{key, until}]` (at most `INBOX_SNOOZE_MAX_MS`, 30 days, ahead) and `unsnooze: [key]`, and `GET /inbox`
+    answers `read.done` and `read.snoozed` by the listed rows' keys, each absent when empty. A row done at a time is
+    done until it changes after it (`isInboxRowDone`); a row snoozed is snoozed until its time (`isInboxRowSnoozed`).
+    Mark All Read keeps both.
 - **Keys.** j/k or ↑/↓ move, Home and End jump, ↵ opens the row in its app (where the pane stands beside the list) or
   opens the pane (where it stands in for the list), r replies, e resolves or marks done, u marks it unread (or read),
   Esc returns from the pane.

@@ -803,15 +803,38 @@ beside the votes; exports and thumbnails draw it too.
 **In the Inbox**: each thread is one Inbox item ([Inbox](../013-workspace/inbox.md) §2.5), titled with its title and
 placed on its card (its number and title, and the board that shows it), listed for the people in it, those it
 mentions, and the plan's owner, until it is resolved. A thread shared into two plans lists once for a reader of both.
-Opened in the Inbox, a card's thread (and a card assigned to the reader) shows **the card itself** in place of the
-board's thumbnail ([inbox-reading.md "The picture"](../../../../liveworkspace/docs/specs/004-index/inbox-reading.md#the-picture-the-card-itself-not-its-board)),
-read from `GET /api/projects/:id/items/:itemId/preview`: what the card's Detailed face shows, as text, for anyone who
+Opened in the Inbox, a card's thread (and a card assigned to the reader, moved by someone else or coming due) is
+read on **the whole card**, in its type's layout, live and editable as the reader's role allows: the card panel a
+board opens, set in the reading pane, opened on the thread's tab, scrolled to the thread, ringed and with its reply
+box ready ([inbox-reading.md "A Plan card's row"](../../../../liveworkspace/docs/specs/004-index/inbox-reading.md#a-plan-cards-row-the-whole-card-in-place);
+here, "In the Inbox" below). Where the page can't show the card it keeps a picture of it, read from `GET /api/projects/:id/items/:itemId/preview`: what the card's Detailed face shows, as text, for anyone who
 may read the card (an Editor, a Participant or a Viewer; a tab-scoped link only for a card its tab shows). It answers
 the card's number, title and type (name, colour, glyph), and, where its type's Detailed face shows them, its priority,
 the opening of its description (at most 200 characters, its formatting dropped), up to four of its custom fields as
 name and value (none that only another card or a picture could show), its labels (at most six) and who has it. Never
 a field its type hides, its comments, history or attachments. A card that is not in the store, in the Trash or
 archived answers `404 item_not_found`, and the Inbox shows the board's thumbnail instead.
+
+**The card in the Inbox** (Work Tracker 1862). The reading pane shows the card through liveplanner's card page
+([workbench-embeds.md "The card page"](../013-workspace/workbench-embeds.md#the-card-page)), or, in the editor's
+Explorer panel on the plan open there, the editor's own card. Either way it is `ItemPanelEmbedded`, the panel a
+Session tab sets in its page, with two differences a flag turns on: the card keeps **its type's layout** (Command
+Center, Bento Hero, Work and Conversation or Card Story; a Session tab keeps Command Center), and it keeps **its
+composer and thread replies**. The Inbox hands the card a focus, and the card marks it with an amber ring and a tag,
+drawn by the part that holds it, so each layout puts it where it keeps that part:
+
+- **A thread** (`thread`): the card opens on the tab holding the thread's Comments field (Card Story and Work and
+  Conversation keep their conversation where they always do), opens the thread (unhiding it from Resolved when it is
+  resolved, as a link to it does), scrolls to it, rings it with **From your Inbox**, and sets the composer **Replying
+  to** it; **R** puts the caret there.
+- **A field** (`field`, the person field an assignment names; `due`, the Due field): the card opens on the tab holding
+  it (Details on a wide card when no tab holds it) and rings its section with **Assigned to you** or **Due**.
+- **A status move** (`status`, from and to): the status track rings the box the card moved to and dashes the one it
+  left, with **<who> moved it here from <from> · <when>** under the track (the state it left by its name, never its
+  id). Card Story marks its time bar the same way, and Bento Hero rings the hero's status with the line under it.
+
+A Viewer sees the whole card read-only, marked **View Only** in the card's header. A card no longer in the plan
+(deleted, in the Trash, archived) or a plan the reader can't open tells the Inbox so, and the Inbox says which.
 
 ### Writes
 

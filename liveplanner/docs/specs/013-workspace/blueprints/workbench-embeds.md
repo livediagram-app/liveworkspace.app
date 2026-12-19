@@ -408,6 +408,35 @@ window.parent` and `parseWorkbenchMessage` gives `hello-ack`. None: `unbound`, `
    (`room.close()`), `setWorkbenchConfinement(null)` is NOT called (a dead bearer keeps refusing locally), log
    `[workbench] ended { reason }`.
 
+### The card page (`/embed/card`)
+
+The Inbox's frame of one card (spec "The card page"). `app/embed/card/page.tsx` renders `WorkbenchPage`; the
+address names the project scope (`addressOf`: `/embed/card` and `/embed/workbench` both read `d`), so the phases,
+redemption, handshake, renewal and ending above apply unchanged. Differences:
+
+- `surface` is `inbox-card` (`WorkbenchPage` picks it for the path, `isInboxCardPage`): `surfaceFlags` gives
+  `workbenchMode` true, `embedMode` false, `appChrome` false, and the editor's shortcuts are off (`useEditorDialogs`).
+  `editor-page.tsx` renders `InboxCardView` (loaded on its own) in place of `EditorView`, and for a trashed, missing,
+  archived or failed plan `InboxCardGoneNotice`, which posts `card-gone`, in place of the editor's status cards.
+- `InboxCardView` (`components/inbox-card/InboxCardView.tsx`) provides `PlanProvider`, `ThreadCountsProvider` and
+  `CardThreadsProvider` from the editor state, as `EditorView` does, and draws `InboxCardPanel` for the card the
+  address's `card` names, until `liveplanner:inbox-focus` names another of the project's cards.
+- `InboxCardPanel` (`components/inbox-card/InboxCardPanel.tsx`, shared with the in-process host of the editor's
+  Explorer panel) renders `ItemPanelEmbedded` with `itemPanelProps(plan, item, reads, noClose)`, `ownLayout` and
+  `composer` set, `openOn` the field holding the focus and `replyTo` the focused thread, inside `InboxFocusProvider`
+  (`components/plan/inbox-focus.tsx`), which hands the focus to the parts that draw it: `CardThreads` and
+  `ThreadTile` (`thread`), `CardFeed` (`thread`, in Work and Conversation and Card Story), `ItemPanelSection` and
+  `ItemDetailsRow` (`field`, `due`), `StatusTrack` (`status`). Each marks itself `data-inbox-focus`; the panel scrolls
+  the first into view.
+- Card states, posted to the bound origin: `card-ready { cardId, role }` once the panel mounts; `card-gone { cardId,
+reason }` when the plan's items are ready and hold no such card (`deleted`), or the editor reports the project
+  trashed or not found (`deleted`, `no-access`); `card-acted { cardId, verb }` after a reply, a resolve or a field
+  save; `card-keys { key }` from a `keydown` on the page whose target is not an input, textarea, select or
+  contenteditable, with no menu or dialog open, and whose key is one of `j k e h u Enter Escape` with no modifier
+  (`inbox-card-keys.ts`). `r` focuses the composer's box (or the ringed thread's reply box) in the page itself; Escape
+  in a field lets the field go.
+- Logs: `[inbox-card] ready { canEdit }`, `[inbox-card] gone { reason }`.
+
 ### The editor in a workbench
 
 `WorkbenchAuthBridge` publishes `{ authLoaded: true, isSignedIn: true, userId: person.id, user: { id, firstName:
@@ -876,6 +905,42 @@ type ReadyMessage = {
   role: WorkbenchRole;
 };
 type TabMessage = { type: 'liveplanner:tab'; v: 1; tabId: string; tabName: string };
+// The card page (`/embed/card`): the Inbox's card and focus, and what the page says back. Ids 1..64.
+type InboxCardFocus =
+  | { kind: 'thread'; threadId: string }
+  | { kind: 'field'; field: string }
+  | { kind: 'due' }
+  | { kind: 'status'; from: string | null; to: string; by: string | null; at: number }
+  | { kind: 'card' };
+type InboxFocusMessage = {
+  type: 'liveplanner:inbox-focus';
+  v: 1;
+  cardId: string;
+  focus: InboxCardFocus;
+};
+type CardReadyMessage = {
+  type: 'liveplanner:card-ready';
+  v: 1;
+  cardId: string;
+  role: WorkbenchRole;
+};
+type CardGoneMessage = {
+  type: 'liveplanner:card-gone';
+  v: 1;
+  cardId: string;
+  reason: 'deleted' | 'no-access';
+};
+type CardActedMessage = {
+  type: 'liveplanner:card-acted';
+  v: 1;
+  cardId: string;
+  verb: 'reply' | 'resolve' | 'edit';
+};
+type CardKeysMessage = {
+  type: 'liveplanner:card-keys';
+  v: 1;
+  key: 'j' | 'k' | 'e' | 'h' | 'u' | 'Enter' | 'Escape';
+};
 type SelectionMessage = {
   type: 'liveplanner:selection';
   v: 1;

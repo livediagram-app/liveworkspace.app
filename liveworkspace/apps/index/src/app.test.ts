@@ -202,6 +202,7 @@ describe('the Inbox', () => {
       updates: [],
       notices: [],
       calls: [],
+      cardNotices: [],
       courses: [],
       signOffs: [],
       // An account's read state, with nothing read yet (inbox-reading.md "Read and unread").

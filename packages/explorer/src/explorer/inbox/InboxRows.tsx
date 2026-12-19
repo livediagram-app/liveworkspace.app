@@ -27,6 +27,7 @@ import { useClock, useNow } from '../../time';
 import { avatarFill } from '../../ui/avatar-fill';
 import {
   ActionIcon,
+  ArrowRightIcon,
   AskIcon,
   AtSignIcon,
   ClockIcon,
@@ -58,6 +59,7 @@ import {
   SUGGESTION_REASON,
   actionReason,
   formReason,
+  movedReason,
   threadNeedsYou,
   threadReason,
   updateReason,
@@ -281,6 +283,28 @@ export function entryFacts(e: InboxEntry, viewerId: string | null): EntryFacts {
         latest: null,
       };
     }
+    case 'CardNotice': {
+      // A card of the reader's moved by someone else (inbox-reading.md "Status-move notices"): the mover as who, the
+      // card as what, where it went from as why. It asks them to look, so it is semibold while unread.
+      const r = e.row;
+      const name = nameOf(r.by.name);
+      const self = Boolean(viewerId && r.by.id === viewerId);
+      const card = r.card;
+      return {
+        person: self ? null : { id: r.by.id, name },
+        who: self ? 'You' : (name ?? 'Someone'),
+        needsYou: true,
+        cardNumber: cardNumber(card),
+        title: card.title || 'Card',
+        reason: movedReason(r),
+        item,
+        where: card.board ? [card.board.tabName, card.board.title].filter(Boolean) : [],
+        cardType: { type: card.type, label: card.typeLabel || 'Card' },
+        column: card.column ?? null,
+        local: false,
+        latest: null,
+      };
+    }
     case 'Course': {
       // A course asked of the reader (liveknowledge's Courses): who asked (Someone when the push names no one), the
       // course's title as what. It asks something until they pass, so it is semibold.
@@ -392,6 +416,8 @@ export function reasonIcon(kind: InboxReason['kind'], size = 12): ReactNode {
       return <GraduationCapIcon size={size} />;
     case 'suggestion':
       return <PencilIcon size={size} />;
+    case 'moved':
+      return <ArrowRightIcon size={size} />;
   }
 }
 

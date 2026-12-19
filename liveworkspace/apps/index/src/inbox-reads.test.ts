@@ -4,6 +4,7 @@
 import {
   INBOX_READ_BATCH_MAX,
   INBOX_READS_MAX,
+  INBOX_SNOOZE_MAX_MS,
   threadKey,
   type CollabThreadInput,
   type InboxResponse,
@@ -148,13 +149,114 @@ describe('Inbox read state', () => {
   });
 });
 
+describe('Inbox Done and Snooze', () => {
+  const rowsOf = (personId: string) =>
+    h.db.sql
+      .prepare('SELECT row_key, at FROM inbox_reads WHERE person_id = ? ORDER BY row_key')
+      .all(personId) as { row_key: string; at: number }[];
+
+  it('keeps Done at the row’s time and Snooze until a time, answering the listed rows’ alone', async () => {
+    const { ada } = await adaWithThreads([thread({ participantIds: ['user_b'] })]);
+    const key = threadKey((await inbox(ada.auth)).threads[0]!);
+    expect((await inbox(ada.auth)).read).toEqual({ before: 0, at: {} });
+    const until = Date.now() + 3_600_000;
+    const res = await mark(ada.auth, {
+      done: [
+        { key, at: 2 },
+        { key: 't:liveplanner:gone:t1:x', at: 9 },
+      ],
+      snooze: [{ key, until }],
+    });
+    expect(res.status).toBe(204);
+    expect((await inbox(ada.auth)).read).toEqual({
+      before: 0,
+      at: {},
+      done: { [key]: 2 },
+      snoozed: { [key]: until },
+    });
+    // Done never moves back; a Snooze takes the new time, sooner too.
+    await mark(ada.auth, { done: [{ key, at: 1 }], snooze: [{ key, until: until - 1 }] });
+    expect((await inbox(ada.auth)).read).toMatchObject({
+      done: { [key]: 2 },
+      snoozed: { [key]: until - 1 },
+    });
+    // Undone and unsnoozed: gone from the answer, the plain entries untouched.
+    await mark(ada.auth, { read: [{ key, at: 2 }] });
+    await mark(ada.auth, { undone: [key], unsnooze: [key] });
+    expect((await inbox(ada.auth)).read).toEqual({ before: 0, at: { [key]: 2 } });
+  });
+
+  it('keeps Done and Snooze through Mark All Read', async () => {
+    const ada = await person('user_a');
+    await mark(ada.auth, {
+      read: [{ key: 'a:x', at: 1 }],
+      done: [{ key: 'a:x', at: 1 }],
+      snooze: [{ key: 'a:y', until: Date.now() + 1_000 }],
+    });
+    await mark(ada.auth, { all: true });
+    expect(rowsOf('user_a').map((r) => r.row_key)).toEqual(['done|a:x', 'snooze|a:y']);
+  });
+
+  it('refuses a Snooze too far ahead, a key with a mark’s prefix and too many', async () => {
+    const ada = await person('user_a');
+    for (const bad of [
+      { snooze: [{ key: 'a:x', until: Date.now() + INBOX_SNOOZE_MAX_MS + 60_000 }] },
+      { snooze: [{ key: 'a:x', at: 1 }] },
+      { done: [{ key: 'a:x' }] },
+      { done: [{ key: 'done|a:x', at: 1 }] },
+      { read: [{ key: 'snooze|a:x', at: 1 }] },
+      { undone: [''] },
+      { unsnooze: 'a:x' },
+      { undone: Array.from({ length: INBOX_READ_BATCH_MAX + 1 }, (_, i) => `k${i}`) },
+    ]) {
+      const res = await mark(ada.auth, bad);
+      expect(res.status, JSON.stringify(bad).slice(0, 60)).toBe(400);
+    }
+    const guest = await person('guest_1', { guest: true });
+    expect((await mark(guest.auth, { done: [{ key: 'a:x', at: 1 }] })).status).toBe(403);
+    expect(rowsOf('user_a')).toEqual([]);
+  });
+
+  it('trims marks apart from plain entries', async () => {
+    const ada = await person('user_a');
+    const batches = Math.ceil((INBOX_READS_MAX + 10) / INBOX_READ_BATCH_MAX);
+    for (let i = 0; i < batches; i++) {
+      const done = Array.from({ length: INBOX_READ_BATCH_MAX }, (_, j) => ({
+        key: `k${i}-${j}`,
+        at: 1,
+      }));
+      expect((await mark(ada.auth, { done, read: done.slice(0, 1) })).status).toBe(204);
+    }
+    const counts = h.db.sql
+      .prepare(
+        `SELECT SUM(row_key LIKE 'done|%') AS marks, SUM(row_key NOT LIKE 'done|%') AS plain
+         FROM inbox_reads WHERE person_id = ?`,
+      )
+      .get('user_a') as { marks: number; plain: number };
+    expect(counts).toEqual({ marks: INBOX_READS_MAX, plain: batches });
+  });
+});
+
 describe('parseReadChange', () => {
   it('takes a change and refuses one that asks nothing', () => {
     expect(parseReadChange({ read: [{ key: 'a', at: 1 }], unread: ['b'] })).toEqual({
       read: [{ key: 'a', at: 1 }],
       unread: ['b'],
       all: false,
+      done: [],
+      undone: [],
+      snooze: [],
+      unsnooze: [],
     });
+    expect(
+      parseReadChange(
+        { snooze: [{ key: 'a', until: 100 + INBOX_SNOOZE_MAX_MS }], undone: ['b'] },
+        100,
+      ),
+    ).toMatchObject({ snooze: [{ key: 'a', at: 100 + INBOX_SNOOZE_MAX_MS }], undone: ['b'] });
+    expect(
+      parseReadChange({ snooze: [{ key: 'a', until: 101 + INBOX_SNOOZE_MAX_MS }] }, 100),
+    ).toBeNull();
     expect(parseReadChange(null)).toBeNull();
     expect(parseReadChange({ read: 'x' })).toBeNull();
     expect(parseReadChange({ read: [null] })).toBeNull();

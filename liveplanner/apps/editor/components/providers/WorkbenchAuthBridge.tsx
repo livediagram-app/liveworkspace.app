@@ -14,6 +14,7 @@ import {
   type DeferredAuthState,
 } from '@liveworkspace/workbench/components/providers/deferred-auth';
 import { WorkbenchSessionContext, type WorkbenchSession } from './workbench-session-context';
+import { isInboxCardPage } from '@/app/embed/workbench/workbench-fragment';
 
 export function WorkbenchAuthBridge({
   session,
@@ -29,7 +30,14 @@ export function WorkbenchAuthBridge({
   const confinement = useMemo<WorkbenchConfinementSession>(
     () =>
       session.scope === 'project' && session.projectId !== null
-        ? { scope: 'project', projectId: session.projectId, ownerId: person.id }
+        ? {
+            scope: 'project',
+            projectId: session.projectId,
+            ownerId: person.id,
+            // The Inbox's card page holds a card ticket's session, which reaches the card threads too (the api
+            // judges by the session's token; this mirror only spares a request it would refuse).
+            card: isInboxCardPage(window.location.pathname),
+          }
         : { scope: 'workspace', projectId: null, ownerId: person.id },
     [session.scope, session.projectId, person.id],
   );

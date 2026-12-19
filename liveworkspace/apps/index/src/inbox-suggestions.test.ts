@@ -243,6 +243,6 @@ describe('Inbox suggested edits', () => {
     await inbox(ada.auth);
     expect(spy).toHaveBeenCalledTimes(1);
     // With the reader's read rows and Mark All Read mark (inbox-reading.md "Read and unread").
-    expect(spy.mock.calls[0]![0]).toHaveLength(13);
+    expect(spy.mock.calls[0]![0]).toHaveLength(14);
   });
 });

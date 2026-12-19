@@ -15,6 +15,7 @@ import type {
 import { createInboxActions, type InboxApi } from '@liveworkspace/explorer/inbox-actions';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
 import { explorerCrossAppApi } from '@liveworkspace/workbench/lib/explorer-cross-app';
+import { appCardItemView } from '@liveworkspace/workbench/components/inbox-card/app-card-item-view';
 import { apiFetch, apiHeaders } from './api/core';
 import { helpArticleHref } from './help-articles';
 import { getGuestSelfId } from './local-identity';
@@ -110,6 +111,9 @@ export function explorerInboxHost(ownerId: string | null): InboxHost {
     },
     actionsHelpHref: helpArticleHref('assignedActions'),
     onTelemetry: trackInbox,
+    // A Plan card's row drawn whole, liveplanner's card page framed (inbox-reading.md "How the card gets here"): an
+    // account's, in the editor's panel; none in a workspace frame or for a guest.
+    itemView: appCardItemView(ownerId, 'livediagram'),
   };
 }
 

@@ -33,8 +33,8 @@ export const WEBHOOK_URL_MAX = 2048;
 export const WEBHOOK_PAYLOAD_MAX_BYTES = 16 * 1024;
 export const WEBHOOK_DELIVERIES_KEPT = 20;
 export const WEBHOOK_PENDING_MAX = 500;
-// Card moves one push may carry. The index takes the push and drops it (connections hear no events): here until
-// @liveworkspace/index-app's outbox stops sending it.
+// Card moves one push may carry: each becomes an Inbox notice for the people the card is assigned to (a push's
+// moves past the first CARD_MOVES_MAX are dropped).
 export const CARD_MOVES_MAX = 100;
 // Automation sends one push may carry, and how long a send's message and rule name may be (longer is cut).
 export const AUTOMATION_SENDS_MAX = 5;
@@ -104,14 +104,18 @@ export type UpdateWebhookInput = {
 };
 
 /** One card that changed status, as liveplanner pushes it (`PUT /app/items/:id/card-moves`). The index answers 204
- *  and does nothing with it. */
+ *  and tells each person the card is assigned to, the mover aside, in their Inbox (`InboxCardNotice`). */
 export type CardMove = {
   cardId: string;
   cardKey: number | null;
   // The card's title.
   card: string;
+  // The states it left and went to, by id, and by the names the plan's boards give them (absent where none does, and
+  // from an app before them).
   from: string;
   to: string;
+  fromName?: string;
+  toName?: string;
   // Who moved it: their id and their name.
   actorId?: string | null;
   actorName?: string | null;

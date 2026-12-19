@@ -67,6 +67,24 @@ describe('createWorkbenchPort', () => {
     expect(b).toHaveBeenCalledWith(theme);
   });
 
+  it('hands the Inbox focus heard before a subscriber came to that subscriber, once it subscribes', () => {
+    const { win, deliver } = fakeWindow();
+    const port = createWorkbenchPort(ORIGIN, win);
+    const focus = {
+      type: 'liveplanner:inbox-focus',
+      v: 1,
+      cardId: 'c1',
+      focus: { kind: 'thread', threadId: 'th-1' },
+    };
+    deliver(focus);
+
+    const heard = vi.fn();
+    port.subscribe(heard);
+
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(heard).toHaveBeenCalledWith(focus);
+  });
+
   it('drops a message from another origin or another source silently', () => {
     const { win, deliver } = fakeWindow();
     const port = createWorkbenchPort(ORIGIN, win);

@@ -16,7 +16,9 @@ import {
   type StoredHistoryEntry,
 } from '@liveplanner/items';
 import { CARD_MOVED_KIND, cardMoveKeyOf } from '@liveworkspace/index-app';
+import type { CardMove } from '@liveworkspace/index-client';
 import type { PlanEnv } from '../types';
+import { statusNamesIn } from './tab-outlines';
 import {
   enqueueStatement,
   eventsOfWrites,
@@ -51,7 +53,7 @@ export async function appendItemHistory(
   const listening = hook !== undefined && hook.kinds.size > 0;
   const heard: { before: Item | null; after: Item; changes: ItemHistoryChange[] }[] = [];
   const rows: { i: string; a: number; b: string; c: string }[] = [];
-  const moves: string[] = [];
+  const moved: Omit<CardMove, 'fromName' | 'toName'>[] = [];
   const trimmed = new Set<string>();
   let cutoff = 0;
   for (const { before, after, changes: given } of writes) {
@@ -68,24 +70,47 @@ export async function appendItemHistory(
     for (const change of changes) {
       if (change.kind !== 'moved') continue;
       const title = after.fields['title'];
-      moves.push(
-        cardMoveKeyOf({
-          cardId: after.id,
-          cardKey: after.key,
-          card: typeof title === 'string' ? title : '',
-          from: change.from ?? NO_STATUS,
-          to: change.to ?? NO_STATUS,
-          // The mover's id, for a webhook set to Only Me (liveworkspace 004-index/webhooks.md "Who Did It").
-          actorId: by.id,
-          actorName: by.name,
-          at: after.updatedAt,
-        }),
-      );
+      moved.push({
+        cardId: after.id,
+        cardKey: after.key,
+        card: typeof title === 'string' ? title : '',
+        from: change.from ?? NO_STATUS,
+        to: change.to ?? NO_STATUS,
+        // The mover's id, for a webhook set to Only Me (liveworkspace 004-index/webhooks.md "Who Did It").
+        actorId: by.id,
+        actorName: by.name,
+        at: after.updatedAt,
+      });
     }
     if (before) trimmed.add(after.id);
     cutoff = Math.max(cutoff, after.updatedAt - ITEM_HISTORY_MAX_AGE_MS);
   }
   if (rows.length === 0) return 0;
+  // Each move carries its states' names too, as the plan's boards name them, so the Inbox says "Doing" and never a
+  // state's id (inbox-reading.md "Status-move notices"). One read, only when a card moved; a name no board gives is
+  // left out (No Status names itself).
+  let names = new Map<string, string>();
+  if (moved.length > 0) {
+    try {
+      names = await statusNamesIn(
+        db,
+        projectId,
+        moved.flatMap((m) => [m.from, m.to]),
+      );
+    } catch (error) {
+      console.warn('[items] history.status_names.failed', { projectId, error: String(error) });
+    }
+  }
+  const nameOf = (status: string) => (status === NO_STATUS ? NO_STATUS : names.get(status));
+  const moves = moved.map((m) => {
+    const fromName = nameOf(m.from);
+    const toName = nameOf(m.to);
+    return cardMoveKeyOf({
+      ...m,
+      ...(fromName ? { fromName } : {}),
+      ...(toName ? { toName } : {}),
+    });
+  });
   const statements: D1PreparedStatement[] = [
     db
       .prepare(

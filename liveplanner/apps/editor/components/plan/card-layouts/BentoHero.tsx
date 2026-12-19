@@ -27,8 +27,10 @@ import { useCardImageViewer, viewerOpener } from '../CardImageViewer';
 import { dateStripOf, type DateStrip } from './card-layout-data';
 import { BlockedChips, FileChips } from './DetailParts';
 import { ProgressRings } from './ProgressParts';
+import { InboxMoved, movedMark } from './StatusTrack';
 import { DateStripView, PresenceDiscs } from './TimeParts';
 import type { CardParts } from './card-parts';
+import { useInboxFocus } from '../inbox-focus';
 
 const UsersIcon = lucideGlyph(lucideUsers, 13);
 const ChatIcon = lucideGlyph(lucideMessageSquare, 13);
@@ -57,7 +59,15 @@ export default function BentoHero({ parts }: { parts: CardParts }) {
   const strip = dateStripOf(item.fields['start'], item.fields['due'], parts.now, done);
   const assignee = itemAssignee(item);
   const presence = plan?.presence?.get(item.id);
-  const status = parts.statusNames.get(itemStatus(item) ?? '');
+  const current = itemStatus(item) ?? '';
+  const status = parts.statusNames.get(current);
+  // The Inbox's status move, marked on the hero's status pill, the one place Bento Hero shows the card's state.
+  const moved = movedMark(
+    useInboxFocus(),
+    status ? [{ status: current, name: status }] : [],
+    parts.now,
+    (st) => parts.statusNames.get(st),
+  );
   const progress =
     parts.progress.checklist || parts.progress.subtasks ? (
       <section aria-label="Progress" className={TILE}>
@@ -104,7 +114,7 @@ export default function BentoHero({ parts }: { parts: CardParts }) {
         data-card-layout="bento-hero"
         className="@container/bento min-h-0 flex-1 overflow-y-auto pb-8"
       >
-        <Hero parts={parts} status={status} strip={strip} assignee={assignee} />
+        <Hero parts={parts} status={status} strip={strip} assignee={assignee} moved={moved} />
         <div className={`px-4 pt-4 sm:px-6 ${maximised ? 'mx-auto max-w-[72rem]' : ''}`}>
           {parts.banner}
           <div data-bento-grid="" className={BENTO_GRID}>
@@ -154,11 +164,13 @@ function Hero({
   status,
   strip,
   assignee,
+  moved,
 }: {
   parts: CardParts;
   status: string | undefined;
   strip: DateStrip | null;
   assignee: ItemPerson | undefined;
+  moved: ReturnType<typeof movedMark>;
 }) {
   const { item, type, mobile } = parts;
   const plan = usePlan();
@@ -166,6 +178,28 @@ function Hero({
   const scope = plan?.itemsScope;
   const shown = useImageUrl(scope, cover?.id ?? null, IMAGE_COVER_EDGE);
   const picture = shown.state === 'shown' ? shown.url : null;
+  const chips = (
+    <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white">
+      {status ? (
+        <span
+          className={`rounded-full bg-white/20 px-2.5 py-1 backdrop-blur ${moved?.to ? 'ring-2 ring-amber-400' : ''}`}
+        >
+          <span className="text-optical-line">{status}</span>
+        </span>
+      ) : null}
+      {strip ? (
+        <span className="rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">
+          <span className="text-optical-line">{strip.text}</span>
+        </span>
+      ) : null}
+      {assignee ? (
+        <span className="rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">
+          <span className="text-optical-line">{assignee.name}</span>
+        </span>
+      ) : null}
+      <BlockedChips blockers={parts.blockers} onOpen={parts.onOpen} />
+    </div>
+  );
   return (
     <div
       data-card-hero={picture ? 'cover' : 'drawn'}
@@ -197,24 +231,13 @@ function Hero({
         className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent"
       />
       {parts.title(mobile ? 'lg' : 'xl', true)}
-      <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white">
-        {status ? (
-          <span className="rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">
-            <span className="text-optical-line">{status}</span>
-          </span>
-        ) : null}
-        {strip ? (
-          <span className="rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">
-            <span className="text-optical-line">{strip.text}</span>
-          </span>
-        ) : null}
-        {assignee ? (
-          <span className="rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">
-            <span className="text-optical-line">{assignee.name}</span>
-          </span>
-        ) : null}
-        <BlockedChips blockers={parts.blockers} onOpen={parts.onOpen} />
-      </div>
+      {moved ? (
+        <InboxMoved text={moved.text} className="mt-2">
+          {chips}
+        </InboxMoved>
+      ) : (
+        chips
+      )}
     </div>
   );
 }

@@ -13,7 +13,7 @@ import { Button, Tooltip } from '@liveworkspace/ui';
 import { InboxActionError } from '../../inbox-refusal';
 import type { InboxActions, InboxTelemetry } from '../../types';
 import { CheckIcon, CloseIcon } from '../../ui/icons';
-import { KBD, PRIMARY, SECONDARY } from './pane-buttons';
+import { PRIMARY, SECONDARY } from './pane-buttons';
 import { entryTarget } from './inbox-entry-place';
 import type { InboxEntry, InboxSuggestionEntry } from './sections';
 import { suggestionOffered } from './suggestion-answer';
@@ -135,7 +135,6 @@ function SuggestionVerbs({
         <Button
           variant="none"
           className={PRIMARY}
-          aria-keyshortcuts="e"
           // Keeps the keyboard while it works (busy-buttons.md); a failure's alert is then beside it.
           busy={working}
           data-inbox-suggestion-accept=""
@@ -143,9 +142,6 @@ function SuggestionVerbs({
         >
           <CheckIcon size={15} />
           {answer.busy === 'accept' ? 'Accepting…' : 'Accept'}
-          <kbd className={KBD} aria-hidden>
-            E
-          </kbd>
         </Button>
       </Tooltip>
       <Tooltip label={`Leave ${page} as it is`}>

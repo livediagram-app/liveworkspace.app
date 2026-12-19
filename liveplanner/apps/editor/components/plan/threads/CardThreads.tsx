@@ -22,6 +22,7 @@ import {
 import type { CardThread, CommentMention } from '@liveplanner/project';
 import { usePlan } from '../PlanContext';
 import { ItemPanelSection } from '../ItemPanelLayout';
+import { InboxTag, useInboxFocus } from '../inbox-focus';
 import { AddThreadToCardDialog } from './AddThreadToCardDialog';
 import { useCardThreadsContext } from './CardThreadsContext';
 import { ThreadStarter } from './ThreadStarter';
@@ -52,6 +53,12 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
     const all = ctx?.threads.threadsOf(item.id) ?? [];
     return type ? threadsInField(all, type, field) : all;
   }, [ctx?.threads, item.id, type, field]);
+  // The thread an Inbox row is about, when it is in this field (inbox-focus.tsx): ringed, the field's line tagged.
+  const inbox = useInboxFocus();
+  const markedId =
+    inbox?.kind === 'thread' && threads.some((t) => t.id === inbox.threadId)
+      ? inbox.threadId
+      : null;
   const open = threads.filter((t) => !t.resolved);
   const resolved = threads.filter((t) => t.resolved);
   const [starting, setStarting] = useState(false);
@@ -122,6 +129,7 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
       ctx={ctx}
       titleOf={titleOf}
       onAddToCard={setAdding}
+      marked={t.id === markedId}
       tileRef={(el) => {
         if (el) tiles.current.set(t.id, el);
         else tiles.current.delete(t.id);
@@ -180,6 +188,12 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
     <div data-card-threads="" className="flex flex-col gap-2">
       {heading === undefined && (threads.length > 0 || starting) ? (
         <div className="flex min-h-7 items-center gap-2">{actions}</div>
+      ) : null}
+      {/* The Inbox's mark: a line of its own under the heading, so it fits beside nothing at any width. */}
+      {markedId ? (
+        <p data-inbox-thread-tag="" className="flex min-w-0">
+          <InboxTag>From your Inbox</InboxTag>
+        </p>
       ) : null}
       {starting ? (
         <ThreadStarter

@@ -5,16 +5,25 @@
 
 import {
   actionKey,
+  callKey,
+  cardNoticeKey,
+  formKey,
+  isInboxRowDone,
+  isInboxRowSnoozed,
   courseKey,
   isInboxRowUnread,
+  noticeKey,
   requestKey,
   signOffKey,
   suggestionKey,
   threadKey,
+  updateKey,
+  type InboxReadState,
 } from '@liveworkspace/index-client';
 import type {
   InboxAccessRequest,
   InboxAction,
+  InboxCardNotice,
   InboxForm,
   InboxSuggestion,
   InboxThread,
@@ -40,6 +49,9 @@ export type InboxSections = {
   calls: InboxCallInvite[];
   // A rule's Notify steps to the person (automations.md): listed under Automations, never counted.
   notices: InboxAutomationNotice[];
+  // A Plan card of theirs moved by someone else (inbox-reading.md "Status-move notices"): listed under All, counted
+  // while unread.
+  cardNotices: InboxCardNotice[];
   // Courses asked of the person and not passed (liveknowledge's Courses): listed under Courses, counted.
   courses: InboxCourse[];
   // Sign-offs waiting on the person as their signer (liveknowledge's Courses): listed under Courses, counted.
@@ -56,6 +68,7 @@ const NONE: InboxSections = {
   updates: [],
   calls: [],
   notices: [],
+  cardNotices: [],
   courses: [],
   signOffs: [],
 };
@@ -82,25 +95,74 @@ function oneCopyEach<T extends InboxThread>(threads: T[]): T[] {
   return out;
 }
 
-// With no viewer id (signed out), every open action reads as theirs.
-export function inboxSections(data: InboxData | null, viewerId: string | null): InboxSections {
+/** Whether a row is out of the Inbox now (inbox-reading.md "Done and Snooze, kept by the index"): Done at its time or
+ *  later, or snoozed until a time still ahead. Neither listed nor counted. */
+export function isRowSetAside(
+  key: string,
+  at: number,
+  read: InboxReadState | undefined,
+  now: number,
+): boolean {
+  if (!read || (!read.done && !read.snoozed)) return false;
+  return isInboxRowDone(key, at, read) || isInboxRowSnoozed(key, now, read);
+}
+
+// The rows not done nor snoozed, by each one's key and time.
+function kept<T>(
+  rows: T[],
+  read: InboxReadState | undefined,
+  now: number,
+  key: (r: T) => string,
+  at: (r: T) => number,
+): T[] {
+  if (!read || (!read.done && !read.snoozed)) return rows;
+  return rows.filter((r) => !isRowSetAside(key(r), at(r), read, now));
+}
+
+// With no viewer id (signed out), every open action reads as theirs. Rows done or snoozed (`read.done`,
+// `read.snoozed`) are left out at `now`.
+export function inboxSections(
+  data: InboxData | null,
+  viewerId: string | null,
+  now: number = Date.now(),
+): InboxSections {
   if (!data) return NONE;
-  const open = data.actions.filter((a) => a.status === 'open');
+  const read = data.read;
+  const open = kept(
+    data.actions.filter((a) => a.status === 'open'),
+    read,
+    now,
+    actionKey,
+    (a) => a.updatedAt,
+  );
   return {
     forMe: open.filter((a) => !viewerId || a.assigneeId === viewerId),
     byMe: viewerId
       ? open.filter((a) => a.assignerId === viewerId && a.assigneeId !== viewerId)
       : [],
-    forms: data.forms,
-    threads: oneCopyEach(data.threads.filter((t) => !t.resolved)),
+    forms: kept(data.forms, read, now, formKey, (f) => f.latestAt),
+    threads: kept(
+      oneCopyEach(data.threads.filter((t) => !t.resolved)),
+      read,
+      now,
+      threadKey,
+      (t) => t.latestAt,
+    ),
     // The reader's own request (a team member who once could not reach a team item) is never theirs to answer.
-    requests: (data.accessRequests ?? []).filter((r) => !viewerId || r.requesterId !== viewerId),
-    suggestions: data.suggestions ?? [],
-    updates: data.updates ?? [],
-    calls: data.calls ?? [],
-    notices: data.notices ?? [],
-    courses: data.courses ?? [],
-    signOffs: data.signOffs ?? [],
+    requests: kept(
+      (data.accessRequests ?? []).filter((r) => !viewerId || r.requesterId !== viewerId),
+      read,
+      now,
+      requestKey,
+      (r) => r.askedAt,
+    ),
+    suggestions: kept(data.suggestions ?? [], read, now, suggestionKey, (r) => r.createdAt),
+    updates: kept(data.updates ?? [], read, now, updateKey, (u) => u.latestAt),
+    calls: kept(data.calls ?? [], read, now, callKey, (c) => c.at),
+    notices: kept(data.notices ?? [], read, now, noticeKey, (n) => n.at),
+    courses: kept(data.courses ?? [], read, now, courseKey, (c) => c.askedAt),
+    signOffs: kept(data.signOffs ?? [], read, now, signOffKey, (o) => o.askedAt),
+    cardNotices: kept(data.cardNotices ?? [], read, now, cardNoticeKey, (n) => n.at),
   };
 }
 
@@ -117,8 +179,8 @@ export const threadNeedsYou = (reason: InboxReason | null): boolean =>
   reason?.kind === 'mention' || reason?.kind === 'yours' || reason?.kind === 'ask';
 
 /** The sidebar's Inbox count: the actions and cards assigned to the person, the threads that ask something of
- *  them (an agent's ask too), the access requests they answer, the suggested edits waiting on their pages and the
- *  courses asked of them, each
+ *  them (an agent's ask too), the access requests they answer, the suggested edits waiting on their pages, the
+ *  courses asked of them and their cards moved by someone else, each
  *  while it is unread (inbox-reading.md "Read and unread"); nothing while the Inbox is not read yet. Drawn as a badge only above 0 (`inboxBadge`). Every app's rows, as the Inbox lists them: the
  *  page's sidebar, the panel's rail and the editor's menu button count the same (inbox-notices.md "The count"). */
 export function inboxCount(data: InboxData | null, viewerId: string | null): number | undefined {
@@ -145,6 +207,8 @@ export function inboxUnread(
   for (const r of s.courses) add(courseKey(r), r.askedAt);
   // A sign-off waiting on them, until they answer it (one-explorer-contracts.md "Inbox", "Sign-offs").
   for (const r of s.signOffs) add(signOffKey(r), r.askedAt);
+  // A card of theirs moved by someone else (inbox-reading.md "Status-move notices").
+  for (const r of s.cardNotices) add(cardNoticeKey(r), r.at);
   for (const t of s.threads) {
     if (ownLatestComment(t, viewerId)) continue;
     if (threadNeedsYou(threadReason(t, viewerId))) add(threadKey(t), t.latestAt);
@@ -182,7 +246,8 @@ export type InboxReason =
   | { kind: 'call'; label: 'Invited you to a call' }
   | { kind: 'course'; label: 'Asked you to complete a course' }
   | { kind: 'signoff'; label: 'Asked you to sign off' }
-  | { kind: 'automation'; label: 'Automation' };
+  | { kind: 'automation'; label: 'Automation' }
+  | { kind: 'moved'; label: string };
 
 /** Why a thread is on the page: an agent's open ask first (it names what is wanted); then a mention, the most direct
  *  reason; then the item being theirs, until

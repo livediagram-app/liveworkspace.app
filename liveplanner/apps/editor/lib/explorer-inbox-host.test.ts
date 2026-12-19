@@ -3,7 +3,8 @@ import { COLLAB_CARDS_TAB } from '@liveworkspace/index-client';
 import type { OfflineActivity } from './offline/offline-activity';
 
 vi.mock('./telemetry', () => ({ track: vi.fn() }));
-const { explorerInboxActions, localInboxRows, trackInbox } = await import('./explorer-inbox-host');
+const { explorerInboxActions, explorerInboxHost, localInboxRows, trackInbox } =
+  await import('./explorer-inbox-host');
 const { track } = await import('./telemetry');
 
 const place = {
@@ -184,5 +185,37 @@ describe('the Inbox pane’s verbs in the editor’s panel', () => {
       ['Activity', 'Added', 'Reply'],
       ['Activity', 'Resolved', 'Thread'],
     ]);
+  });
+});
+
+// A Plan card's row drawn whole (liveworkspace/docs/specs/004-index/inbox-reading.md "How the card gets here"): an
+// account's alone, and only for a liveplanner card that is not Offline.
+describe('the Inbox card view', () => {
+  const events = { onReady: vi.fn(), onGone: vi.fn(), onActed: vi.fn(), onKey: vi.fn() };
+  const row = {
+    kind: 'Card' as const,
+    app: 'liveplanner' as const,
+    itemId: 'p1',
+    tabId: 't1',
+    elementId: 'c1',
+    actionId: null,
+    local: false,
+    cardId: 'c1',
+  };
+
+  it('is none for a guest or no one', () => {
+    expect(explorerInboxHost(null).itemView).toBeUndefined();
+    expect(explorerInboxHost('guest_1').itemView).toBeUndefined();
+  });
+
+  it('draws a card row for an account, and keeps every other row as it was', () => {
+    // The frame's origin is read from the page's host when a row is drawn.
+    vi.stubGlobal('window', { location: { host: 'www.liveplanner.app', pathname: '/' } });
+    const view = explorerInboxHost('user_1').itemView!;
+    expect(view(row, { kind: 'card' }, events)).not.toBeNull();
+    expect(view({ ...row, local: true }, { kind: 'card' }, events)).toBeNull();
+    expect(view({ ...row, cardId: null }, { kind: 'card' }, events)).toBeNull();
+    expect(view({ ...row, app: 'livediagram' }, { kind: 'card' }, events)).toBeNull();
+    vi.unstubAllGlobals();
   });
 });

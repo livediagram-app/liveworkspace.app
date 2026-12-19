@@ -370,11 +370,11 @@ describe('choosing a row', () => {
     go(4);
     expect(open().getAttribute('href')).toBe('https://liveplanner.app/open/plan-2?tabId=board-tab');
     // No verbs without a host: Open alone.
-    // (Mark Read and Mark Unread are the Inbox's own, on every row.)
+    // (Done, Snooze, Mark Read and Mark Unread are the Inbox's own, on every row.)
     expect(
       within(pane())
         .queryAllByRole('button')
-        .filter((b) => !b.getAttribute('data-header-action')?.startsWith('inbox-mark')),
+        .filter((b) => !b.getAttribute('data-header-action')?.startsWith('inbox-')),
     ).toHaveLength(0);
   });
 
@@ -446,7 +446,7 @@ describe('the keys', () => {
     expect(onTelemetry).toHaveBeenCalledWith('Selected', 'Card');
   });
 
-  it('replies with r and resolves with e, where the page can', async () => {
+  it('replies with r where the page can, and e is Done, not Resolve', async () => {
     const actions = host(['reply', 'resolve']);
     const index = createFakeIndex();
     index.inbox.threads.push(thread());
@@ -458,7 +458,10 @@ describe('the keys', () => {
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Reply' }));
     list.focus();
     fireEvent.keyDown(list, { key: 'e' });
-    await waitFor(() => expect(actions.resolve).toHaveBeenCalledTimes(1));
+    // The row leaves the Inbox; the thread is not resolved in its app.
+    await waitFor(() => expect(document.querySelectorAll('[data-inbox-row]')).toHaveLength(0));
+    expect(actions.resolve).not.toHaveBeenCalled();
+    expect(await screen.findByRole('button', { name: 'Undo' })).toBeTruthy();
   });
 });
 
@@ -573,13 +576,14 @@ describe('the verbs', () => {
     const verbs = () =>
       within(pane())
         .queryAllByRole('button')
-        .filter((b) => !b.getAttribute('data-header-action')?.startsWith('inbox-mark'))
+        .filter((b) => !b.getAttribute('data-header-action')?.startsWith('inbox-'))
         .map((b) => b.textContent);
+    // (Resolve keeps its button, with no key: E is Done.)
     // The card: Open only.
     expect(verbs()).toEqual([]);
     expect(screen.getByRole('link', { name: 'Open in liveplanner' })).toBeTruthy();
     fireEvent.click(options()[2]!);
-    expect(verbs()).toEqual(['ReplyR', 'ResolveE', 'Send']);
+    expect(verbs()).toEqual(['ReplyR', 'Resolve', 'Send']);
     expect(screen.getByRole('link', { name: 'Open in liveplanner' })).toBeTruthy();
     // A form is never asked about.
     fireEvent.click(options()[4]!);
@@ -593,7 +597,7 @@ describe('the verbs', () => {
     renderInbox(index, { inbox: { actions: doneOnly } });
     await screen.findByRole('listbox');
     fireEvent.click(options()[1]!);
-    expect(verbs()).toEqual(['Mark DoneE']);
+    expect(verbs()).toEqual(['Mark Done']);
   });
 
   it('resolves a thread: the row leaves the list, and it is reported and announced', async () => {

@@ -261,7 +261,7 @@ describe('a suggestion in the Inbox', () => {
     expect(live()).toBe(words);
   });
 
-  it('accepts with e from the keyboard', async () => {
+  it('takes e as Done, which accepts nothing', async () => {
     const { api, calls } = fakeApi();
     const index = createFakeIndex();
     index.inbox.suggestions = [suggestion()];
@@ -269,8 +269,9 @@ describe('a suggestion in the Inbox', () => {
     await screen.findByRole('option', { name: /Suggested an edit/ });
     fireEvent.keyDown(screen.getByRole('listbox'), { key: 'e' });
     await waitFor(() =>
-      expect(calls.map((c) => c.path)).toEqual(['/projects/kb-1/suggestions/sg-1/accept']),
+      expect(screen.queryByRole('option', { name: /Suggested an edit/ })).toBeNull(),
     );
+    expect(calls).toEqual([]);
   });
 
   it.each([

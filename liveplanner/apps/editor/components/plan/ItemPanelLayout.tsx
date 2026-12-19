@@ -21,6 +21,7 @@ import {
   type Item,
 } from '@liveplanner/items';
 import { useHeadingSlot } from './field-heading-slot';
+import { INBOX_RING, InboxTag, fieldTagOf, focusesField, useInboxFocus } from './inbox-focus';
 import { PersonDisc } from './PersonDisc';
 import { ACCENT_BG, accentVars } from './plan-palette';
 
@@ -70,9 +71,16 @@ export function ItemPanelSection({
 }) {
   // The heading line's end, where a field without hover puts its action (a rich text field's Edit).
   const { slot, provide } = useHeadingSlot('touch');
+  // The Inbox points at this field (inbox-focus.tsx): ringed, with its tag on the heading's line.
+  const inbox = useInboxFocus();
+  const marked = focusesField(inbox, field);
   return (
-    <section data-item-field={field} className="mb-8">
-      <div className={`mb-1 flex items-center gap-2 ${actions ? 'min-h-8' : ''}`}>
+    <section
+      data-item-field={field}
+      data-inbox-focus={marked ? '' : undefined}
+      className={marked ? `-mx-3 mb-8 rounded-2xl px-3 pb-3 pt-2.5 ${INBOX_RING}` : 'mb-8'}
+    >
+      <div className={`mb-1 flex items-center gap-2 ${actions || marked ? 'min-h-8' : ''}`}>
         <label
           htmlFor={htmlFor}
           className={`${actions ? 'shrink-0' : 'min-w-0'} text-[13px] font-semibold text-slate-800 dark:text-slate-100`}
@@ -82,6 +90,11 @@ export function ItemPanelSection({
         </label>
         {actions}
         {slot}
+        {marked && inbox ? (
+          <span className="ml-auto">
+            <InboxTag>{fieldTagOf(inbox)}</InboxTag>
+          </span>
+        ) : null}
       </div>
       {provide(children)}
     </section>
@@ -109,13 +122,17 @@ export function ItemDetailsRow({
 }) {
   // On a phone the label heads its control, and its line's end takes a field's action (field-heading-slot.tsx).
   const { slot, provide } = useHeadingSlot('phone');
+  // The Inbox points at this field (inbox-focus.tsx): the row ringed, its tag under the control.
+  const inbox = useInboxFocus();
+  const marked = focusesField(inbox, field);
   return (
     <div
       data-item-field={field}
+      data-inbox-focus={marked ? '' : undefined}
       // shrink-0: Details is a flex column of a fixed height (its footer pinned to the bottom), and a row allowed to
       // shrink was squeezed to its 36 px floor when the fields outgrew it, its control (a Time Spent field, Labels on
       // two lines) spilling over the rows below instead of Details scrolling.
-      className={`-mx-2 grid min-h-9 shrink-0 ${wide ? 'grid-cols-[8rem_1fr]' : 'grid-cols-[6.5rem_1fr]'} items-center gap-2 rounded-lg px-2 py-1 max-sm:mx-0 max-sm:grid-cols-1 max-sm:items-start max-sm:gap-1.5 max-sm:px-0 max-sm:py-2`}
+      className={`-mx-2 grid min-h-9 shrink-0 ${wide ? 'grid-cols-[8rem_1fr]' : 'grid-cols-[6.5rem_1fr]'} items-center gap-2 rounded-lg px-2 py-1 max-sm:mx-0 max-sm:grid-cols-1 max-sm:items-start max-sm:gap-1.5 max-sm:px-0 max-sm:py-2 ${marked ? `${INBOX_RING} max-sm:px-2` : ''}`}
     >
       <div className="flex min-w-0 items-center gap-2 self-start">
         <label
@@ -131,6 +148,11 @@ export function ItemDetailsRow({
           label wraps (item-types.md "Checkbox"). */}
       <div className="min-w-0 text-[13px] has-[[data-checkbox-field]]:self-start">
         {provide(children)}
+        {marked && inbox ? (
+          <span className="mt-1 flex">
+            <InboxTag>{fieldTagOf(inbox)}</InboxTag>
+          </span>
+        ) : null}
       </div>
     </div>
   );

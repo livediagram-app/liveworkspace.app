@@ -8,7 +8,7 @@ import {
 const TICKET = 'A'.repeat(21) + '_.' + '0f'.repeat(32);
 
 describe('WORKBENCH_MESSAGE_TYPES', () => {
-  it('holds the twelve types of the spec', () => {
+  it('holds the seventeen types of the spec', () => {
     expect(WORKBENCH_MESSAGE_TYPES).toEqual([
       'liveplanner:hello',
       'liveplanner:hello-ack',
@@ -22,6 +22,12 @@ describe('WORKBENCH_MESSAGE_TYPES', () => {
       'liveplanner:ended',
       'liveplanner:place',
       'liveplanner:open',
+      'liveplanner:inbox-focus',
+      'liveplanner:inbox-reply',
+      'liveplanner:card-ready',
+      'liveplanner:card-gone',
+      'liveplanner:card-acted',
+      'liveplanner:card-keys',
     ]);
   });
 });
@@ -249,5 +255,95 @@ describe('parseWorkbenchMessage, workspace scope', () => {
     ],
   ])('names %s invalid at the page', (_label, data) => {
     expect(parseWorkbenchMessage(data, 'to-page')).toEqual({ invalid: data.type });
+  });
+});
+
+describe('parseWorkbenchMessage, the Inbox card page', () => {
+  it('reads the Inbox’s reply key at the page alone', () => {
+    expect(parseWorkbenchMessage({ type: 'liveplanner:inbox-reply', v: 1 }, 'to-page')).toEqual({
+      type: 'liveplanner:inbox-reply',
+      v: 1,
+    });
+    expect(
+      parseWorkbenchMessage({ type: 'liveplanner:inbox-reply', v: 1 }, 'to-workbench'),
+    ).not.toEqual({ type: 'liveplanner:inbox-reply', v: 1 });
+  });
+
+  const focus = (f: unknown) =>
+    parseWorkbenchMessage(
+      { type: 'liveplanner:inbox-focus', v: 1, cardId: 'card1', focus: f },
+      'to-page',
+    );
+
+  it('reads each focus the Inbox names', () => {
+    for (const f of [
+      { kind: 'card' },
+      { kind: 'thread', threadId: 't1' },
+      { kind: 'field', field: 'due' },
+      { kind: 'due' },
+      { kind: 'status', from: 'todo', to: 'doing', by: 'Priya', at: 5 },
+      { kind: 'status', from: null, to: 'doing', by: null, at: 0 },
+    ])
+      expect(focus(f)).toEqual({
+        type: 'liveplanner:inbox-focus',
+        v: 1,
+        cardId: 'card1',
+        focus: f,
+      });
+  });
+
+  it('drops what a focus carries beyond its kind', () => {
+    expect(focus({ kind: 'card', extra: 1 })).toEqual({
+      type: 'liveplanner:inbox-focus',
+      v: 1,
+      cardId: 'card1',
+      focus: { kind: 'card' },
+    });
+  });
+
+  it('refuses a focus it does not know, or out of bounds', () => {
+    for (const f of [
+      null,
+      'thread',
+      { kind: 'nope' },
+      { kind: 'thread' },
+      { kind: 'thread', threadId: 'x'.repeat(65) },
+      { kind: 'field', field: '' },
+      { kind: 'status', from: 'a', to: '', by: null, at: 1 },
+      { kind: 'status', from: 'a', to: 'b', by: 'x'.repeat(201), at: 1 },
+      { kind: 'status', from: 'a', to: 'b', by: null, at: -1 },
+    ])
+      expect(focus(f)).toEqual({ invalid: 'liveplanner:inbox-focus' });
+  });
+
+  it('reads the page’s answers on the workbench side only', () => {
+    const ready = { type: 'liveplanner:card-ready', v: 1, cardId: 'c', role: 'participate' };
+    expect(parseWorkbenchMessage(ready, 'to-workbench')).toEqual(ready);
+    expect(parseWorkbenchMessage(ready, 'to-page')).toEqual({ ignored: 'liveplanner:card-ready' });
+    const gone = { type: 'liveplanner:card-gone', v: 1, cardId: 'c', reason: 'no-access' };
+    expect(parseWorkbenchMessage(gone, 'to-workbench')).toEqual(gone);
+    const acted = { type: 'liveplanner:card-acted', v: 1, cardId: 'c', verb: 'resolve' };
+    expect(parseWorkbenchMessage(acted, 'to-workbench')).toEqual(acted);
+    const keys = { type: 'liveplanner:card-keys', v: 1, key: 'Enter' };
+    expect(parseWorkbenchMessage(keys, 'to-workbench')).toEqual(keys);
+    expect(
+      parseWorkbenchMessage(
+        { type: 'liveplanner:inbox-focus', v: 1, cardId: 'c', focus: { kind: 'card' } },
+        'to-workbench',
+      ),
+    ).toEqual({ ignored: 'liveplanner:inbox-focus' });
+  });
+
+  it('refuses an answer with a value it does not know', () => {
+    const bad: Record<string, unknown>[] = [
+      { type: 'liveplanner:card-ready', v: 1, cardId: 'c', role: 'owner' },
+      { type: 'liveplanner:card-gone', v: 1, cardId: 'c', reason: 'gone' },
+      { type: 'liveplanner:card-acted', v: 1, cardId: '', verb: 'reply' },
+      { type: 'liveplanner:card-acted', v: 1, cardId: 'c', verb: 'delete' },
+      // R is the card's own key, never handed up.
+      { type: 'liveplanner:card-keys', v: 1, key: 'r' },
+    ];
+    for (const m of bad)
+      expect(parseWorkbenchMessage(m, 'to-workbench')).toEqual({ invalid: m['type'] });
   });
 });

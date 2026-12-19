@@ -49,8 +49,9 @@ when they went (2026-11-20), so nothing was migrated.
 - `POST /items/:id/webhooks` and `PATCH /webhooks/:id` ignore `events` and `who` in a body (a client from before);
   they are never refused and never answered back.
 - The `webhooks.events` and `webhooks.who` columns stay (no migration): written `[]` and `anyone`, never read.
-- `PUT /app/items/:id/card-moves` (a plan's card moves, once sent to its webhooks) answers `204` and does nothing,
-  for the item's own app, until liveplanner stops pushing them.
+- `PUT /app/items/:id/card-moves` (a plan's card moves) answers `204` for the item's own app and queues no delivery:
+  each move becomes an Inbox notice for the card's assignees
+  ([one-explorer-contracts.md "What an item pushes"](one-explorer-contracts.md)).
 
 ## Automation sends
 

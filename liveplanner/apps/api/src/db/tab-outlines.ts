@@ -68,3 +68,32 @@ export async function statusNameIn(
     .first<{ name: unknown }>();
   return typeof row?.name === 'string' && row.name ? row.name : undefined;
 }
+
+// Every state's name as the plan's boards name it, the first board in tab order winning, for the states asked: what a
+// card move tells the Inbox (liveworkspace/docs/specs/004-index/inbox-reading.md "Status-move notices"). One read, only
+// for a write that moved a card.
+export async function statusNamesIn(
+  db: PlanEnv['PLAN_DB'],
+  projectId: string,
+  statuses: readonly string[],
+): Promise<Map<string, string>> {
+  const names = new Map<string, string>();
+  if (statuses.length === 0) return names;
+  const res = await db
+    .prepare(
+      `SELECT json_extract(c.value, '$.status') AS status, json_extract(c.value, '$.name') AS name
+         FROM tabs t JOIN plan_tabs dt ON dt.tab_id = t.id,
+              json_each(t.data, '$.elements') e, json_each(e.value, '$.planBoard.columns') c
+        WHERE dt.plan_id = ?
+          AND json_extract(e.value, '$.shape') = 'plan-board'
+          AND json_extract(c.value, '$.status') IN (SELECT value FROM json_each(?))
+        ORDER BY dt.order_index, t.id, e.key, c.key`,
+    )
+    .bind(projectId, JSON.stringify([...new Set(statuses)]))
+    .all<{ status: unknown; name: unknown }>();
+  for (const r of res.results ?? []) {
+    if (typeof r.status !== 'string' || typeof r.name !== 'string' || !r.name) continue;
+    if (!names.has(r.status)) names.set(r.status, r.name);
+  }
+  return names;
+}

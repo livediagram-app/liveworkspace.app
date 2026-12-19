@@ -8,7 +8,7 @@ import { appBaseUrl, appOfRequest, dialectOf, scopeOfWire, type Dialect } from '
 import { ownerItemAccess, ownerReachesFolder } from './index-access.ts';
 import { sessionTokenFacts } from './revoke.ts';
 import {
-  EMBED_TOKEN_ID,
+  isEmbedTokenId,
   pairingCovers,
   sessionPrefixOf,
   WORKBENCH_SESSION_PATTERN,
@@ -215,8 +215,8 @@ export async function redeemTicket(ctx: WorkbenchContext): Promise<Response> {
   const consumed = await store.consumeTicket(ticket, app, now);
   if (!consumed.ok) return invalidTicket(consumed.reason);
   const t = consumed.ticket;
-  // Its token must still work, and caps the level by its own read-only switch. A live embed's is always read-only and
-  // its session short (workbench.md "Live embed tickets").
+  // Its token must still work, and caps the level by its own read-only switch. A live embed's is always read-only, a
+  // card's keeps its level, and either session is short (workbench.md "Live embed tickets", "A card ticket").
   const token = await sessionTokenFacts(env.AUTH_DB, t.tokenId, t.ownerId, now);
   if (!token) return invalidTicket('unknown');
 
@@ -246,7 +246,7 @@ export async function redeemTicket(ctx: WorkbenchContext): Promise<Response> {
     t.scope === 'item'
       ? { scope: 'item', itemId: t.itemId, folderId: null }
       : { scope: 'workspace', itemId: null, folderId: t.folderId };
-  const ttl = t.tokenId === EMBED_TOKEN_ID ? LIVE_EMBED_SESSION_TTL_MS : WORKBENCH_SESSION_TTL_MS;
+  const ttl = isEmbedTokenId(t.tokenId) ? LIVE_EMBED_SESSION_TTL_MS : WORKBENCH_SESSION_TTL_MS;
   const expiresAt = Math.min(now + ttl, token.expiresAt);
   const opened = await store.openSession({
     personId: t.ownerId,

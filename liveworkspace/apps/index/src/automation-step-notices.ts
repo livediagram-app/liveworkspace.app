@@ -14,8 +14,8 @@ import { loadItem } from './access';
 import { isId } from './codec';
 import type { Env } from './env';
 
-const AUTOMATION_NOTICES_READ_MAX = 50;
-const AUTOMATION_NOTICE_DAYS = 30;
+export const AUTOMATION_NOTICES_READ_MAX = 50;
+export const AUTOMATION_NOTICE_DAYS = 30;
 const RULE_MAX = 60;
 const TEXT_MAX = 2000;
 
@@ -90,7 +90,8 @@ type InboxNotice = {
 };
 
 /** A person's newest notices of the last 30 days, on items still there, out of the Trash and that they still reach
- *  (`reachable` over `i`, the Inbox's own clause, bound with `reachArgs`). */
+ *  (`reachable` over `i`, the Inbox's own clause, bound with `reachArgs`). A card's status move (`cn:`, card-notices.ts)
+ *  is not a rule's notice and is left out. */
 export function noticesQuery(
   personId: string,
   now: number,
@@ -100,7 +101,7 @@ export function noticesQuery(
   return {
     sql: `SELECT n.id, n.app, n.item_id, i.title AS item_title, i.team_id AS item_team_id, n.rule, n.text, n.at
       FROM automation_notices n JOIN items i ON i.id = n.item_id
-      WHERE n.person_id = ? AND n.at >= ? AND i.trashed_at IS NULL AND ${reachable}
+      WHERE n.person_id = ? AND n.at >= ? AND n.id NOT LIKE 'cn:%' AND i.trashed_at IS NULL AND ${reachable}
       ORDER BY n.at DESC LIMIT ${AUTOMATION_NOTICES_READ_MAX}`,
     args: [personId, now - AUTOMATION_NOTICE_DAYS * 86_400_000, ...reachArgs],
   };

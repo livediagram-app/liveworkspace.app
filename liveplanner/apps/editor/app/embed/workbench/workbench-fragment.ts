@@ -13,9 +13,16 @@ type AddressHistory = Pick<History, 'replaceState'>;
 type WorkbenchAddress = { scope: WorkbenchScope; projectId: string | null };
 
 const PROJECT_PAGE = '/embed/workbench';
+// The Inbox's card page (workbench-embeds.md "The card page"): the project scope, one card drawn alone.
+export const INBOX_CARD_PAGE = '/embed/card';
+
+/** Whether the address is the Inbox's card page. */
+export const isInboxCardPage = (pathname: string): boolean =>
+  withoutTrailingSlashes(pathname) === INBOX_CARD_PAGE;
 
 export function addressOf(location: Pick<Location, 'pathname' | 'search'>): WorkbenchAddress {
-  const projectPage = withoutTrailingSlashes(location.pathname) === PROJECT_PAGE;
+  const path = withoutTrailingSlashes(location.pathname);
+  const projectPage = path === PROJECT_PAGE || path === INBOX_CARD_PAGE;
   return projectPage
     ? { scope: 'project', projectId: new URLSearchParams(location.search).get('d') }
     : { scope: 'workspace', projectId: null };

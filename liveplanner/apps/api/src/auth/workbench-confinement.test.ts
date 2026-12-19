@@ -13,7 +13,9 @@ const base = {
   expiresAt: 1,
 } as const;
 
-const workbench = (over: { level?: WorkbenchContext['level'] } = {}): WorkbenchContext => ({
+const workbench = (
+  over: { level?: WorkbenchContext['level']; tokenId?: string } = {},
+): WorkbenchContext => ({
   ...base,
   scope: 'project',
   projectId: 'doc1',
@@ -29,7 +31,7 @@ const workspace = (over: { level?: WorkbenchContext['level'] } = {}): WorkbenchC
   ...over,
 });
 
-type Over = { level?: WorkbenchContext['level'] };
+type Over = { level?: WorkbenchContext['level']; tokenId?: string };
 
 const refuse = (
   method: string,
@@ -56,6 +58,23 @@ describe('workbenchRefusal', () => {
   it('lets an allowed route through', () => {
     expect(refuse('PUT', 'projects/doc1/tabs/t1')).toBeNull();
     expect(refuse('GET', 'capabilities')).toBeNull();
+  });
+
+  it('lets a card ticket’s session alone reach the card threads, at its level', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const card = { tokenId: 'embed-card' };
+    expect(refuse('GET', 'projects/doc1/threads', card)).toBeNull();
+    expect(refuse('POST', 'projects/doc1/threads/th1/comments', card)).toBeNull();
+    expect((await body(refuse('GET', 'projects/doc1/threads'))).status).toBe(403);
+    expect((await body(refuse('GET', 'projects/doc1/threads', { tokenId: 'embed' }))).status).toBe(
+      403,
+    );
+    // A Viewer's card session reads the threads and writes none.
+    expect(refuse('GET', 'projects/doc1/threads', { ...card, level: 'view' })).toBeNull();
+    expect(
+      (await body(refuse('POST', 'projects/doc1/threads/th1/comments', { ...card, level: 'view' })))
+        .body,
+    ).toEqual({ error: 'workbench_read_only' });
   });
 
   it('answers another project as absent', async () => {

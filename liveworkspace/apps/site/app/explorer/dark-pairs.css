@@ -58,8 +58,11 @@
 @source inline("dark:focus:ring-slate-400/30");
 @source inline("dark:from-emerald-500/[0.08]");
 @source inline("dark:from-slate-500/15");
+@source inline("dark:hover:bg-slate-100");
+@source inline("dark:hover:bg-slate-300");
 @source inline("dark:hover:bg-slate-800/40");
 @source inline("dark:hover:bg-slate-900");
+@source inline("dark:hover:bg-white");
 @source inline("dark:hover:bg-white/15");
 @source inline("dark:hover:bg-white/[0.06]");
 @source inline("dark:hover:bg-white/[0.07]");

@@ -1,8 +1,10 @@
 // Where the editor runs (docs/specs/013-workspace/blueprints/workbench-embeds.md "The editor in a
 // workbench"): the app, a share-code embed (docs/specs/013-workspace/embeds.md), a workbench's frame, or a live
-// embed's frame (liveworkspace/docs/specs/004-index/live-embeds.md "The frame"). Constant for the page's life (the
-// route that mounted the editor decides it), so every gate may read these flags in derived values.
-export type EditorSurface = 'app' | 'embed' | 'workbench' | 'live-embed';
+// embed's frame (liveworkspace/docs/specs/004-index/live-embeds.md "The frame"), or the Inbox's card page (liveplanner's
+// `/embed/card`, liveworkspace/docs/specs/004-index/inbox-reading.md "A Plan card's row": the workbench session's
+// editor drawing one card alone). Constant for the page's life (the route that mounted the editor decides it), so
+// every gate may read these flags in derived values.
+export type EditorSurface = 'app' | 'embed' | 'workbench' | 'live-embed' | 'inbox-card';
 
 type SurfaceFlags = {
   // The read-only embed's look and reach: a share-code embed, or a live embed's frame.
@@ -17,7 +19,7 @@ export function surfaceFlags(surface: EditorSurface): SurfaceFlags {
   return {
     // A live embed's frame is the workbench session in the share embed's look (Work Tracker 1386).
     embedMode: surface === 'embed' || surface === 'live-embed',
-    workbenchMode: surface === 'workbench' || surface === 'live-embed',
+    workbenchMode: surface === 'workbench' || surface === 'live-embed' || surface === 'inbox-card',
     appChrome: surface === 'app',
   };
 }

@@ -161,6 +161,22 @@ describe('the outbox', () => {
     expect(calls.collab).toHaveLength(DRAIN_TABS);
   });
 
+  it('keeps a move’s state names through its key, and reads a key from before names', () => {
+    const named = {
+      cardId: 'c1',
+      cardKey: 1,
+      card: 'Fix',
+      from: 'todo~x',
+      to: 'done~x',
+      fromName: 'To Do',
+      toName: 'n'.repeat(300),
+      at: 1,
+    };
+    expect(cardMoveOf(cardMoveKeyOf(named))).toEqual({ ...named, toName: 'n'.repeat(200) });
+    const bare = { cardId: 'c1', cardKey: 1, card: 'Fix', from: 'todo~x', to: 'done~x', at: 1 };
+    expect(cardMoveOf(JSON.stringify(bare))).toEqual(bare);
+  });
+
   it(`pushes card moves together, at most ${CARD_MOVES_MAX} a drain, dropping keys that don't parse`, async () => {
     const move = (i: number) =>
       row(

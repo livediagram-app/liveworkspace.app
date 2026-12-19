@@ -14,69 +14,64 @@ import { CardStatusChip } from '../badges';
 import { CallInviteBody } from './CallInvitePane';
 import { AiChip, CardGlyph, Lead, reasonIcon, reasonTone, type EntryFacts } from './InboxRows';
 import { AsksForResponse } from '@liveworkspace/ui/ai-comment-marks';
-import { firstName, type InboxEntry } from './sections';
+import { firstName, movedNames, type InboxEntry } from './sections';
 
 // A suggested edit's body loads only when one is opened, off the Explorer's first load.
 const SuggestionBody = lazy(() =>
   import('./SuggestionPane').then((m) => ({ default: m.SuggestionBody })),
 );
 
-/** Who and why, in a sentence: "Priya mentioned you · 25 min ago · Task". */
-export function Byline({ entry, facts: f }: { entry: InboxEntry; facts: EntryFacts }) {
-  const now = useNow();
-  const when = now ? relativeSince(entry.at, now) : '';
-  let sentence: string;
+/** Who and why, as the byline and the card's strip say it: "Priya mentioned you", "Ana assigned this to you". */
+export function bylineSentence(entry: InboxEntry, f: EntryFacts): string {
   // A first name for a named person; "You" and "A teammate" as they are.
   const who = f.person?.name ? (firstName(f.who) ?? f.who) : f.who;
   switch (entry.kind) {
     case 'Action':
     case 'Card':
-      sentence = entry.forMe
+      return entry.forMe
         ? `${who} assigned this to you`
         : `You assigned this to ${firstName(entry.row.assigneeName) ?? 'a teammate'}`;
-      break;
     case 'Thread':
     case 'CardThread':
-      sentence =
-        f.reason?.kind === 'ask'
-          ? `${f.who} asked for your response`
-          : f.reason?.kind === 'mention'
-            ? `${who} mentioned you`
-            : f.reason?.kind === 'yours'
-              ? `${who} commented on your ${siteKindLower(entry)}`
-              : f.reason?.kind === 'agent'
-                ? f.ai
-                  ? `${f.who} wrote for you`
-                  : 'Your agent wrote'
-                : who === 'You'
-                  ? 'You replied'
-                  : `${who} replied`;
-      break;
+      return f.reason?.kind === 'ask'
+        ? `${f.who} asked for your response`
+        : f.reason?.kind === 'mention'
+          ? `${who} mentioned you`
+          : f.reason?.kind === 'yours'
+            ? `${who} commented on your ${siteKindLower(entry)}`
+            : f.reason?.kind === 'agent'
+              ? f.ai
+                ? `${f.who} wrote for you`
+                : 'Your agent wrote'
+              : who === 'You'
+                ? 'You replied'
+                : `${who} replied`;
     case 'FormResponses':
-      sentence = f.reason?.label ?? 'New responses';
-      break;
+      return f.reason?.label ?? 'New responses';
     case 'AccessRequest':
-      sentence = `${who} wants access to ${f.item}`;
-      break;
+      return `${who} wants access to ${f.item}`;
     case 'Update':
-      sentence = updateSentence(entry.row, f.person?.id ?? null, who);
-      break;
+      return updateSentence(entry.row, f.person?.id ?? null, who);
     case 'Suggestion':
-      sentence = `${f.who} suggested an edit`;
-      break;
+      return `${f.who} suggested an edit`;
     case 'AutomationNotice':
-      sentence = `${who} sent you a notice`;
-      break;
+      return `${who} sent you a notice`;
     case 'CallInvite':
-      sentence = `${who} invited you to a call about ${f.item}`;
-      break;
+      return `${who} invited you to a call about ${f.item}`;
     case 'Course':
-      sentence = `${who} asked you to complete a course`;
-      break;
+      return `${who} asked you to complete a course`;
     case 'SignOff':
-      sentence = `${who} asked you to sign off`;
-      break;
+      return `${who} asked you to sign off`;
+    case 'CardNotice':
+      return `${who} moved your card`;
   }
+}
+
+/** Who and why, in a sentence: "Priya mentioned you · 25 min ago · Task". */
+export function Byline({ entry, facts: f }: { entry: InboxEntry; facts: EntryFacts }) {
+  const now = useNow();
+  const when = now ? relativeSince(entry.at, now) : '';
+  const sentence = bylineSentence(entry, f);
   return (
     <p
       data-inbox-byline=""
@@ -281,6 +276,14 @@ export function Body({
       );
     case 'CallInvite':
       return <CallInviteBody entry={entry} />;
+    case 'CardNotice': {
+      const r = entry.row;
+      return (
+        <p data-inbox-card-move="" className="text-sm leading-6 text-slate-700 dark:text-slate-200">
+          {movedSentence(r)}
+        </p>
+      );
+    }
     case 'Course': {
       // The course as it asks the reader (one-explorer-contracts.md "Inbox", "Courses"): when it is due, and how far
       // they are; Start Course or Continue is the pane's open link (InboxReader).
@@ -398,4 +401,14 @@ function Comment({ c }: { c: InboxComment }) {
       </div>
     </li>
   );
+}
+
+/** A moved card's line, by its states' names: "Moved from Under Review to Doing.", or "This card moved." where the
+ *  notice names neither (one from before names; never a state's id). */
+export function movedSentence(n: Parameters<typeof movedNames>[0]): string {
+  const { from, to } = movedNames(n);
+  if (from && to) return `Moved from ${from} to ${to}.`;
+  if (to) return `Moved to ${to}.`;
+  if (from) return `Moved from ${from}.`;
+  return 'This card moved.';
 }

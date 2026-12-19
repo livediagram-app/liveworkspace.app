@@ -4,8 +4,10 @@ import {
   appOfAnyOrigin,
   appOfOrigin,
   appOrigins,
+  isCardFrameRequest,
   isLiveEmbedFrameRequest,
   liveEmbedFrameAncestors,
+  platformOrigins,
   siteHrefFrom,
   siteUrlFrom,
   siteUrlHere,
@@ -121,6 +123,8 @@ describe("a live embed frame's frame-ancestors", () => {
     expect(list.some((s) => s.includes('staging') || s.includes('localhost') || s === '*')).toBe(
       false,
     );
+    // liveworkspace.app frames no live embed: only the card page (below).
+    expect(list.some((s) => s.includes('liveworkspace.app'))).toBe(false);
   });
 
   it("is staging's apps on staging, and any local port on a loopback frame", () => {
@@ -165,5 +169,63 @@ describe("an item's own address", () => {
     expect(appItemHref('livediagram', 'a b', '')).toBe(
       'https://www.livediagram.app/document/a%20b',
     );
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/workbench.md "A card ticket" (Work Tracker 1862).
+describe("liveworkspace.app's own origins", () => {
+  it('are its bare and www hosts in production, staging. on staging, its port locally', () => {
+    expect(platformOrigins('production')).toEqual([
+      'https://liveworkspace.app',
+      'https://www.liveworkspace.app',
+    ]);
+    expect(platformOrigins('staging')).toEqual(['https://staging.liveworkspace.app']);
+    expect(platformOrigins('development')).toEqual([
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+    ]);
+  });
+});
+
+describe("the card page's frame-ancestors", () => {
+  const at = (href: string) => liveEmbedFrameAncestors(new URL(href));
+
+  it('names the card page with any query, and nothing else under /embed/card', () => {
+    expect(isCardFrameRequest(new URL('https://www.liveplanner.app/embed/card?d=p&card=c'))).toBe(
+      true,
+    );
+    expect(isCardFrameRequest(new URL('https://www.liveplanner.app/embed/card/'))).toBe(true);
+    expect(isCardFrameRequest(new URL('https://www.liveplanner.app/embed/cards'))).toBe(false);
+    expect(isCardFrameRequest(new URL('https://www.liveplanner.app/embed/card/x'))).toBe(false);
+    expect(isCardFrameRequest(new URL('https://www.liveplanner.app/embed/workbench'))).toBe(false);
+  });
+
+  it("is every app's origins and liveworkspace.app's in production, and nothing else", () => {
+    const list = at('https://www.liveplanner.app/embed/card?d=p&card=c')!.split(' ');
+    expect(list[0]).toBe("'self'");
+    for (const site of APP_SITES) {
+      expect(list).toContain(`https://www.${site.id}`);
+      expect(list).toContain(`https://${site.id}`);
+    }
+    expect(list).toContain('https://liveworkspace.app');
+    expect(list).toContain('https://www.liveworkspace.app');
+    expect(list.some((s) => s.includes('staging') || s.includes('localhost') || s === '*')).toBe(
+      false,
+    );
+    expect(at('https://www.liveplanner.app/embed/card')).toBe(list.join(' '));
+  });
+
+  it("is staging's apps and staging.liveworkspace.app on staging, any local port on a loopback frame", () => {
+    const staging = at('https://staging.liveplanner.app/embed/card?d=p&card=c')!.split(' ');
+    expect(staging).toContain('https://staging.livehuddle.app');
+    expect(staging).toContain('https://staging.liveworkspace.app');
+    expect(staging.some((s) => s.startsWith('https://www.'))).toBe(false);
+    expect(at('http://localhost:3201/embed/card?d=p&card=c')).toBe(
+      "'self' http://localhost:* http://127.0.0.1:*",
+    );
+  });
+
+  it('leaves the workbench page without the live flag unframed by this rule', () => {
+    expect(at('https://www.liveplanner.app/embed/workbench?d=p&card=c')).toBeNull();
   });
 });

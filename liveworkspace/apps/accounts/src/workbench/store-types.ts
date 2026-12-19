@@ -151,3 +151,10 @@ export type WorkbenchStorage = {
 // listed, and gone with its last ticket and session.
 export const EMBED_TOKEN_ID = 'embed';
 export const EMBED_PAIRING_NAME = 'Live embeds';
+// A card ticket's pairing (workbench.md "A card ticket"): the same, apart so its sessions carry the person's own level
+// where a live embed's are read-only.
+export const CARD_EMBED_TOKEN_ID = 'embed-card';
+export const CARD_EMBED_PAIRING_NAME = 'Inbox cards';
+// Whether a token id is one of the embed pairings' (no API token's): never listed, never revoked as a token's.
+export const isEmbedTokenId = (tokenId: string): boolean =>
+  tokenId === EMBED_TOKEN_ID || tokenId === CARD_EMBED_TOKEN_ID;

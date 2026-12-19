@@ -174,11 +174,30 @@ index_unavailable` when it cannot answer. A guest token mints for the guest's ow
   the first mint: `token_id` is `embed` (`EMBED_TOKEN_ID`), which no API token can be, `scope` is the item scope and its
   name "Live embeds". It is never listed in Settings > API tokens, never ended by a token's revocation or a dead-token
   clean-up, and goes by itself once its last ticket and session have lapsed (the store's alarm), or with the account.
+- **A card ticket.** The Inbox shows a Plan card in place, live and editable, by framing liveplanner's card page
+  (Work Tracker 1862). Its ticket is minted the same way, with `card: <cardId>` (an id's shape) in the body, and only
+  with `target: 'liveplanner'` (any other target, or a bad card id, is `400 invalid_value`). It differs from a live
+  embed's in three ways, and in nothing else:
+  - **Its level is the person's own.** The ticket carries the person's level on the plan at mint (`view`,
+    `participate` or `edit`, from `ownerItemAccess`), not the fixed `view`: a Viewer gets a view session, an Editor an
+    edit one. It is still item scope (that one plan), bound to the host origin, single use, a minute long, minted only
+    from the person's own token and limited in the same bucket.
+  - **Its path is the card page's:** `/embed/card?d=<itemId>&card=<cardId>` (each URL-encoded), which the host frames
+    on liveplanner's origin with the ticket in the fragment.
+  - **liveworkspace.app may host it.** Its `origin` may also be one of liveworkspace.app's own (`platformOrigins`:
+    `https://liveworkspace.app` and `https://www.liveworkspace.app` in production, `https://staging.liveworkspace.app`
+    on staging, any loopback origin in development), since liveworkspace.app's Inbox frames the card. A live embed's
+    ticket keeps the apps' origins alone.
+  - It hangs on its own pairing per app and host origin, `token_id` `embed-card` (`CARD_EMBED_TOKEN_ID`), named "Inbox
+    cards", kept and swept as the embed pairing is. A card ticket never reaches further than the person's own token
+    does: redemption caps its level by the person's grant at that moment, so access lost between mint and redemption
+    is lost in the session too.
 - **Redeem** is `POST sessions`, as for every ticket. For an embed ticket there is no token to check; the reader's own
-  grant is asked again, the level is `view` whatever it says, and the session lives `LIVE_EMBED_SESSION_TTL_MS`
-  (30 minutes).
-- **Check.** An app's check of an embed session (`POST internal/workbench/session`) answers `level: 'view'` and the
-  session's own expiry; it needs no token row.
+  grant is asked again, and the session lives `LIVE_EMBED_SESSION_TTL_MS` (30 minutes). A live embed's level is `view`
+  whatever the grant says (its pairing reads as read-only); a card ticket's is the lower of the ticket's level and the
+  grant's now.
+- **Check.** An app's check of an embed session (`POST internal/workbench/session`) answers the session's own expiry and
+  needs no token row: `level: 'view'` for a live embed's, the session's own level for a card's.
 - **Renew.** The frame asks its parent for a ticket before its session ends; the host mints another the same way, so
   each renewal checks the reader's access again.
 

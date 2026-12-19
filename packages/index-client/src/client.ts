@@ -735,7 +735,7 @@ export function createIndexClient({
     // Inbox
     inbox: (query: { app?: App; limit?: number } = {}, options: RequestOptions = {}) =>
       call<InboxResponse>('/inbox', { query, signal: options.signal }),
-    // The reader's read state (inbox-reading.md "Read and unread"): an account's alone.
+    // The reader's read state, Done and Snooze (inbox-reading.md "Read and unread"): an account's alone.
     markInbox: (change: InboxReadChange) =>
       call<void>('/inbox/read', { method: 'PUT', body: change }),
 

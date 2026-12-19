@@ -5,6 +5,7 @@
 import {
   actionKey,
   callKey,
+  cardNoticeKey,
   courseKey,
   formKey,
   noticeKey,
@@ -22,6 +23,7 @@ import type { InboxEntry } from './sections';
 export {
   actionKey,
   callKey,
+  cardNoticeKey,
   courseKey,
   formKey,
   noticeKey,
@@ -58,6 +60,8 @@ export function settledOf(e: InboxEntry): InboxSettled {
       return { key: callKey(e.row), at: e.row.at };
     case 'AutomationNotice':
       return { key: noticeKey(e.row), at: e.row.at };
+    case 'CardNotice':
+      return { key: cardNoticeKey(e.row), at: e.row.at };
     case 'Course':
       return { key: courseKey(e.row), at: e.row.askedAt };
     case 'SignOff':
@@ -94,6 +98,9 @@ export function withoutSettled(data: InboxData, settled: ReadonlyMap<string, num
       : {}),
     ...(data.calls ? { calls: data.calls.filter((c) => kept(callKey(c), c.at)) } : {}),
     ...(data.notices ? { notices: data.notices.filter((n) => kept(noticeKey(n), n.at)) } : {}),
+    ...(data.cardNotices
+      ? { cardNotices: data.cardNotices.filter((n) => kept(cardNoticeKey(n), n.at)) }
+      : {}),
     ...(data.courses ? { courses: data.courses.filter((c) => kept(courseKey(c), c.askedAt)) } : {}),
     ...(data.signOffs
       ? { signOffs: data.signOffs.filter((o) => kept(signOffKey(o), o.askedAt)) }

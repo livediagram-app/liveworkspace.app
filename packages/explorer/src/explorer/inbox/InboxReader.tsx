@@ -28,6 +28,8 @@ import { HeaderIconButton } from '../../ui/HeaderIconButton';
 import type { InboxCardPreview, InboxComment, InboxVerb } from '../../types';
 import {
   CheckIcon,
+  CircleCheckIcon,
+  ClockIcon,
   EyeIcon,
   FolderOpenIcon,
   MarkUnreadIcon,
@@ -105,10 +107,13 @@ type Props = {
   onToggleRead?: (entry: InboxEntry) => void;
   /** A verb was done on the row (a reply, a resolve): it reads as read. */
   onActed?: (entry: InboxEntry) => void;
+  /** Done (e) and Snooze (h): the row leaves the Inbox, kept by the index (inbox-reading.md "Acting in place"). */
+  onDone?: (entry: InboxEntry) => void;
+  onSnooze?: (entry: InboxEntry) => void;
 };
 
 export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
-  { entry, onBack, onGone, announce, unread = false, onToggleRead, onActed },
+  { entry, onBack, onGone, announce, unread = false, onToggleRead, onActed, onDone, onSnooze },
   ref,
 ) {
   const { client, Link, itemHref, inboxHost, renderThumbnail, viewerId, teamName, teams } =
@@ -338,7 +343,7 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
           </span>
         ))}
         {f.local ? <ThisBrowserPill /> : null}
-        {onToggleRead || openFolder ? (
+        {onToggleRead || openFolder || onDone || onSnooze ? (
           <span className="ml-auto flex shrink-0 gap-0.5 pl-2">
             {openFolder ? (
               <HeaderIconButton
@@ -347,6 +352,20 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
                 dataId="inbox-open-folder"
               >
                 <FolderOpenIcon size={15} />
+              </HeaderIconButton>
+            ) : null}
+            {onSnooze ? (
+              <HeaderIconButton
+                label="Snooze until 9:00 tomorrow (H)"
+                onClick={() => onSnooze(entry)}
+                dataId="inbox-snooze"
+              >
+                <ClockIcon size={15} />
+              </HeaderIconButton>
+            ) : null}
+            {onDone ? (
+              <HeaderIconButton label="Done (E)" onClick={() => onDone(entry)} dataId="inbox-done">
+                <CircleCheckIcon size={15} />
               </HeaderIconButton>
             ) : null}
             {onToggleRead ? (
@@ -395,7 +414,6 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
           <Button
             variant="none"
             className={canReply ? SECONDARY : PRIMARY}
-            aria-keyshortcuts="e"
             // Keeps the keyboard while it works (busy-buttons.md); a failure's alert is then beside it.
             busy={busy !== null}
             onClick={() => void run(primaryVerb)}
@@ -408,9 +426,6 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
               : primaryVerb === 'resolve'
                 ? 'Resolve'
                 : 'Mark Done'}
-            <kbd className={KBD} aria-hidden>
-              E
-            </kbd>
           </Button>
         ) : null}
         {accessRequest ? <AccessRequestVerbs entry={accessRequest} answer={answer} /> : null}

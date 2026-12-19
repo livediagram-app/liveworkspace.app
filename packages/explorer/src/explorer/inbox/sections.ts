@@ -14,6 +14,7 @@ import type {
   InboxAccessRequest,
   InboxAction,
   InboxAutomationNotice,
+  InboxCardNotice,
   InboxCallInvite,
   InboxCourse,
   InboxForm,
@@ -89,6 +90,21 @@ export function updateReason(u: Pick<InboxUpdate, 'kinds'>): InboxReason {
   return { kind: 'update', label: rest.length > 0 ? `${word} +${rest.length}` : word };
 }
 
+/** A card notice's states by name (inbox-reading.md "Status-move notices"): the names the plan's boards gave them,
+ *  never a state's id. A notice from before names carries none, and then says only that the card moved. */
+export const movedNames = (
+  n: Pick<InboxCardNotice, 'fromName' | 'toName'>,
+): { from: string | null; to: string | null } => ({
+  from: n.fromName?.trim() || null,
+  to: n.toName?.trim() || null,
+});
+
+/** A card notice's reason: where the card was moved from, by name ("Moved from Under Review"), else "Moved". */
+export const movedReason = (n: Pick<InboxCardNotice, 'fromName' | 'toName'>): InboxReason => {
+  const { from } = movedNames(n);
+  return { kind: 'moved', label: from ? `Moved from ${from}` : 'Moved' };
+};
+
 /** A form's reason: how many responses the person hasn't seen. */
 export const formReason = (unseen: number): InboxReason => ({
   kind: 'responses',
@@ -157,6 +173,13 @@ export type InboxNoticeEntry = {
   row: InboxAutomationNotice;
   at: number;
 };
+export type InboxCardNoticeEntry = {
+  key: string;
+  kind: 'CardNotice';
+  forMe: false;
+  row: InboxCardNotice;
+  at: number;
+};
 export type InboxCourseEntry = {
   key: string;
   kind: 'Course';
@@ -172,6 +195,7 @@ export type InboxSignOffEntry = {
   at: number;
 };
 export type InboxEntry =
+  | InboxCardNoticeEntry
   | InboxActionEntry
   | InboxThreadEntry
   | InboxFormEntry
@@ -236,8 +260,11 @@ export function isInboxFilter(v: unknown): v is InboxFilter {
   return typeof v === 'string' && (INBOX_FILTERS as readonly string[]).includes(v);
 }
 
-function entryFilter(e: InboxEntry): Exclude<InboxFilter, 'all'> {
+// The filter a row is under besides All; null for one under All alone (a card notice).
+function entryFilter(e: InboxEntry): Exclude<InboxFilter, 'all'> | null {
   switch (e.kind) {
+    case 'CardNotice':
+      return null;
     case 'Action':
     case 'Card':
       return e.forMe ? 'mine' : 'waiting';
@@ -289,6 +316,7 @@ export {
   threadKey,
   updateKey,
   callKey,
+  cardNoticeKey,
   courseKey,
   noticeKey,
   signOffKey,
@@ -297,6 +325,7 @@ export {
 import {
   actionKey,
   callKey,
+  cardNoticeKey,
   courseKey,
   formKey,
   noticeKey,
@@ -392,6 +421,9 @@ export function inboxEntries(s: InboxSections): InboxEntry[] {
   for (const r of s.notices) {
     out.push({ key: noticeKey(r), kind: 'AutomationNotice', forMe: false, row: r, at: r.at });
   }
+  for (const r of s.cardNotices) {
+    out.push({ key: cardNoticeKey(r), kind: 'CardNotice', forMe: false, row: r, at: r.at });
+  }
   for (const r of s.courses) {
     out.push({ key: courseKey(r), kind: 'Course', forMe: false, row: r, at: r.askedAt });
   }
@@ -416,7 +448,10 @@ export function inboxFilterCounts(entries: readonly InboxEntry[]): Record<InboxF
     notices: 0,
     courses: 0,
   };
-  for (const e of entries) c[entryFilter(e)]++;
+  for (const e of entries) {
+    const f = entryFilter(e);
+    if (f) c[f]++;
+  }
   return c;
 }
 
