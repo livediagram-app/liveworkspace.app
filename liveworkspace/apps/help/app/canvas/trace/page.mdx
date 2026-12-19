@@ -24,19 +24,24 @@ Open **Tools** in the footer and press **Trace**, under **Organise**. Everyone w
 
 ## Pick a Box
 
-With a box selected, Trace traces it straight away. With nothing selected it asks you to **pick a box to trace**: press any box on the canvas. Pressing another box traces that one instead; pressing empty canvas keeps the trace as it is.
+With a box selected, Trace traces it straight away. With nothing selected it asks you to **pick a box to trace**: press any box on the canvas, or choose from the **Box** list, which names every box an arrow joins, A to Z. A key under it shows what each colour on the canvas means. Pressing another box traces that one instead; pressing empty canvas keeps the trace as it is.
 
-You can also choose from the **Box** list at the top, which names every box an arrow joins, A to Z.
+Once a box is traced, its name sits in the middle of the card at the top. Press it to choose another box.
 
-## Upstream, Downstream and Both
+## Depends On and Affects
 
-- **Upstream** is what the box depends on: the boxes with arrows running into it, and theirs, and so on.
-- **Downstream** is what it affects: the boxes its arrows run to, and theirs.
-- **Both** shows the two together, in two groups, **Depends On** and **Affects**.
+The card at the top has a tile on each side of the traced box, each with how many boxes it found:
+
+- **Depends on** (violet, on the left) is what the box depends on: the boxes with arrows running into it, and theirs, and so on.
+- **Affects** (teal, on the right) is what it affects: the boxes its arrows run to, and theirs.
+
+Both tiles start pressed, so both groups show, **Depends On** and **Affects**. Press one tile to hide its side; press it again to bring it back. On the canvas the traced box gets a blue ring, what it depends on a violet ring and what it affects a teal ring, and everything else fades.
 
 **Depth** sets how far it goes: **1 step** (one arrow away), **2 steps**, or **All**. A loop of arrows is followed once round, never forever, and the arrow that closes the loop is shown too.
 
-The summary says what it found, such as **"Payments" affects 7 boxes**, and the list under it names each box with how many steps away it is. Press a row to bring that box into view.
+The summary says what it found, such as **"Payments" affects 7 boxes**, and the lists under it name each box with how many steps away it is. A long list shows its first 8 boxes; press **Show N more** for the rest. Press a row to bring that box into view.
+
+A box with no arrows says so: **No arrows to or from "Audit Log"**.
 
 ## Which Way an Arrow Runs
 
@@ -48,7 +53,7 @@ Arrows that end on another arrow, or with an end left free, are not followed.
 
 ## Routes Between Two Boxes
 
-With one box traced, **Shift-click** a second box (or choose it from **Route to**). Trace lists every route from the first box to the second, shortest first, such as **Web → API → Payments**. The first route is highlighted; press another to highlight it instead. If nothing runs from the first to the second but something runs back, Trace says so and lists the routes that run back.
+With one box traced, **Shift-click** a second box (or choose it from **Route to**). The card at the top shows the two boxes, and Trace lists every route from the first to the second, shortest first, such as **Web › API › Payments**. The first route is highlighted, its two ends ringed in blue and the boxes between in violet; press another to highlight it instead. If nothing runs from the first to the second but something runs back, Trace says so and lists the routes that run back.
 
 On a very busy tab the list stops at the first 20 routes and says so.
 
@@ -56,18 +61,18 @@ On a very busy tab the list stops at the first 20 routes and says so.
 
 **Copy as List** puts the trace on your clipboard as plain text, ready to paste into an incident write-up: the summary line, then each box with its steps. With routes showing, it copies the highlighted route.
 
-## Clearing It
+## Stopping
 
-Press **Clear**, or **Escape**, to end the trace and pick again. Closing Trace clears it too.
+Press **Stop Tracing**, or **Escape**, to end the trace and pick again. Closing Trace stops it too.
 
 Nothing about a trace is saved or shared: the fading is only on your screen, and others on the tab see the canvas as it always is.
 
 ## On a Phone
 
-Tools covers part of the canvas on a phone, so pressing a row, or **Show on Canvas**, moves Trace out of the way: a bar at the bottom keeps the summary, and **Show List** brings Trace back. Tap another box while the bar shows to trace it instead. Use **Route to** for the routes between two boxes.
+Tools covers part of the canvas on a phone, so pressing a row, or **Show on Canvas**, moves Trace out of the way: a bar at the bottom names the traced box with how many boxes it depends on and affects, and **Show List** brings Trace back. Tap another box while the bar shows to trace it instead. Use **Route to** for the routes between two boxes.
 
 ## Using the Keyboard
 
-Tab moves through the **Box** and **Route to** lists, **Direction** and **Depth** (the arrow keys change each), the rows and the buttons. Up and Down move between rows. In the routes list, Up and Down choose the route and the canvas follows. A screen reader reads the summary each time it changes.
+Tab moves through the **Traced box** and **Route to** lists, the **Depends on** and **Affects** tiles (`Space` presses one), **Depth** (the arrow keys change it), the rows and the buttons. Up and Down move between rows. In the routes list, Up and Down choose the route and the canvas follows. A screen reader reads the summary each time it changes.
 
 </ArticleLayout>
