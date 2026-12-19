@@ -19,7 +19,6 @@
   "dependencies": {
     "@livesite/api-schema": "workspace:*",
     "@livesite/design": "workspace:*",
-    "@livesite/photo-engine": "workspace:*",
     "@livesite/templates": "workspace:*"
   },
   "devDependencies": {

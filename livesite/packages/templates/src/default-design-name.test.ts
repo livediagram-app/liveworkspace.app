@@ -1,25 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { isDefaultDesignName, untitledNameForTemplate } from './templates';
 
-// docs/specs/007-editor/new-design-route.md "What `/new` makes": a template picked on a design's first tab names
+// docs/specs/007-editor/new-design-route.md "What `/new` makes": a template picked on a site's first tab names
 // it after itself while its name is still a default one.
 describe('untitledNameForTemplate', () => {
-  it('names a design after its template', () => {
-    expect(untitledNameForTemplate('logo-design')).toBe('Untitled Logo Design');
-    expect(untitledNameForTemplate('wireframe-mobile-app')).toBe('Untitled Mobile App Wireframe');
-    expect(untitledNameForTemplate('blank-wireframe-phone')).toBe('Untitled Phone Wireframe');
-    expect(untitledNameForTemplate('blank')).toBe('Untitled design');
+  it('names a site after its template', () => {
+    expect(untitledNameForTemplate('wireframe-portfolio')).toBe('Untitled Portfolio');
+    expect(untitledNameForTemplate('wireframe-event-site')).toBe('Untitled Event Site');
+    expect(untitledNameForTemplate('blank-wireframe-phone')).toBe('Untitled Phone Page');
+    expect(untitledNameForTemplate('blank')).toBe('Untitled site');
   });
 });
 
 describe('isDefaultDesignName', () => {
   it("counts every template's untitled name, and the plain and legacy untitled", () => {
     for (const name of [
+      'Untitled site',
       'Untitled design',
       'Untitled diagram',
       'Untitled Illustration',
-      'Untitled Logo Design',
-      'Untitled Mobile App Wireframe',
+      'Untitled Portfolio',
+      'Untitled Online Store',
     ])
       expect(isDefaultDesignName(name)).toBe(true);
   });
@@ -28,10 +29,10 @@ describe('isDefaultDesignName', () => {
     for (const name of [
       'Q3 roadmap',
       'Untitled',
-      'untitled logo design',
-      'Untitled Logo Design 2',
+      'untitled portfolio',
+      'Untitled Portfolio 2',
       // Cut templates' untitled names are no default any more.
-      'Untitled Event Poster',
+      'Untitled Logo Design',
       '',
     ])
       expect(isDefaultDesignName(name)).toBe(false);

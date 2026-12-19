@@ -41,11 +41,6 @@ const relabel = (els: Element[], from: string, to: string) =>
   els.map((el) => (el.type === 'text' && el.label === from ? { ...el, label: to } : el));
 
 describe('carryPageContent', () => {
-  it('leaves another layout untouched: placeholders stay behind', () => {
-    const placed = build('logo-stacked');
-    expect(carryPageContent(build('logo-icon-above'), placed)).toEqual(placed);
-  });
-
   // A template's untouched phone screen given a layout (the Mobile App Wireframe's Sign In given Sign In again)
   // scattered its words over the new one: the password dots in the Email field, Sign In in the Password field and
   // Continue with Google on the Sign In button. Its words are a wireframe layout's placeholders, which stay behind.
@@ -70,8 +65,11 @@ describe('carryPageContent', () => {
   });
 
   it('keeps the new layout ids, so its pinned arrows hold', () => {
-    const placed = build('logo-stacked');
-    const out = carryPageContent(relabel(build('logo-icon-above'), 'Brand', 'Acme'), placed);
+    const placed = build('wf-landing-page');
+    const out = carryPageContent(
+      relabel(build('wf-pricing'), 'Simple Pricing', 'Plans for Every Size'),
+      placed,
+    );
     expect(out.map((el) => el.id)).toEqual(placed.map((el) => el.id));
   });
 
@@ -159,13 +157,6 @@ describe('carryPageContent', () => {
     expect(scale).toBeGreaterThanOrEqual(0.8);
     const huge = carryPageContent([text(0, long.repeat(20), { textSize: 'lg' })], [slot]);
     expect((huge[0] as TextElement).textScale).toBeCloseTo(0.8, 1);
-  });
-
-  it('carries between logo layouts', () => {
-    const page = relabel(build('logo-icon-above'), 'Brand', 'Acme');
-    const logo = carryPageContent(page, build('logo-stacked'));
-    expect(labels(logo)).toContain('Acme');
-    expect(labels(logo)).not.toContain('Brand');
   });
 
   it('stays within budget: placeholders warm in under 400 ms, a carry in under 20 ms', () => {

@@ -9,9 +9,6 @@ import {
   pagesOf,
   layOutPages,
   MAX_PAGES,
-  newLogoPage,
-  newModelPage,
-  newPhotoPage,
   newWireframePage,
   PAGE_NAME_MAX,
   pageHasOrientation,
@@ -32,9 +29,6 @@ import {
   withPageContentReplaced,
 } from './page-content';
 import { pagesInkFor, type InkMemory, type PageInk } from './page-ink';
-import { blankPhoto, photoOfPage, roomForPhotoPage, withPhoto, type Photo } from './photo-pages';
-import { modelOfPage, roomForModelPage, withModel } from './model-pages';
-import { emptyModel } from '@livesite/model-engine';
 import { newPageBackgroundOf } from './tab-new-page-background';
 import { sameFill, withBackgroundPatch } from './page-paint';
 import {
@@ -50,11 +44,7 @@ export type PageEditRefusal =
   | 'locked'
   | 'no_orientation'
   | 'size_not_offered'
-  | 'pattern_not_offered'
-  | 'background_not_offered'
   | 'page_limit'
-  | 'photo_limit'
-  | 'model_limit'
   | 'last_page'
   | 'not_a_wireframe'
   | 'kind_not_offered';
@@ -118,7 +108,7 @@ function reshaped<T extends PagesTab>(tab: T, pageId: string, patch: (p: Page) =
   return withContentFittedToPage(withPages(tab, next), ids, pageId);
 }
 
-/** A page turned. The logo artboard has no turn. */
+/** A page turned. A wireframe page has no turn: its device decides its shape. */
 export function pageTurned<T extends PagesTab>(
   tab: T,
   pageId: string,
@@ -159,7 +149,7 @@ export function pageResized<T extends PagesTab>(
 /** A page's background patched. A new fill re-inks what is on
  *  the page so it still reads (pageInkFor, docs/specs/007-editor/pages-mode.md "Re-inking"),
  *  judged from the author's own colours where `memory` recalls them; `memory` comes back as it is
- *  after (the caller keeps it). A logo page takes no pattern. */
+ *  after (the caller keeps it). */
 export function pageBackgroundSet<T extends PagesTab>(
   tab: T,
   pageId: string,
@@ -184,10 +174,6 @@ export function pageBackgroundStored<T extends PagesTab>(
   const target = pages.find((p) => p.id === pageId);
   if (!target) return refused('unknown_page');
   if (pageLockRefuses(pages, pageId)) return refused('locked');
-  if (target.kind === 'logo' && 'pattern' in patch) return refused('pattern_not_offered');
-  // A photo page is never painted (docs/specs/031-photo/photo-pages.md "Background"): its photo is its background, and
-  // a stored one is dropped on reading, so writing one would say it was set and re-ink the elements for nothing.
-  if (target.kind === 'photo' || target.kind === 'model') return refused('background_not_offered');
   const was = target.background;
   const background = withBackgroundPatch(target, patch);
   if (sameFill(was?.fill, background?.fill) && was?.pattern === background?.pattern) {
@@ -209,9 +195,8 @@ const room = (pages: readonly Page[], more = 1) => pages.length + more <= MAX_PA
 
 /**
  * A new page of a kind right after the page `after` names (the person's current page, docs/specs/007-editor/
- * pages-mode.md "Adding a page"), else after the last: a logo page the 1024 artboard, a wireframe page its device
- * (else the last wireframe page's), a photo page a blank photo. All on the plain paper, carrying the
- * last page's background. Only ever of the tab's kind (docs/specs/007-editor/pages-mode.md "One kind
+ * pages-mode.md "Adding a page"), else after the last: a wireframe page on its device (else the last wireframe
+ * page's), carrying the last page's background. Only ever of the tab's kind (docs/specs/007-editor/pages-mode.md "One kind
  * a tab"): any other, and any on a tab whose first page is still blank, is refused.
  */
 export function pageAdded<T extends PagesTab>(
@@ -220,12 +205,10 @@ export function pageAdded<T extends PagesTab>(
   id: string,
   // A wireframe page's device, chosen as it was added; absent takes the last wireframe page's.
   device?: WireframeDeviceId,
-  // A photo page's picture size (docs/specs/031-photo/photo-pages.md "Making a photo page").
-  photoSize?: { width: number; height: number },
   // The page it goes right after; absent or unknown, after the last.
   after?: string,
 ): PageEdit<T> {
-  const out = pageAppended(tab, kind, id, device, photoSize, after);
+  const out = pageAppended(tab, kind, id, device, after);
   return 'tab' in out ? { tab: placedAfter(out.tab, id, after) } : out;
 }
 
@@ -250,60 +233,21 @@ function pageAppended<T extends PagesTab>(
   kind: PageKind,
   id: string,
   device: WireframeDeviceId | undefined,
-  photoSize: { width: number; height: number } | undefined,
   after: string | undefined,
 ): PageEdit<T> {
   const pages = pagesOf(tab);
   if (pages.length > 0 && kind !== tabPageKind(pages)) return refused('kind_not_offered');
   if (!room(pages) || pages.some((p) => p.id === id)) return refused('page_limit');
-  if (kind === 'photo') {
-    // A photo page is its picture: never painted, its photo blank until something is put on it.
-    if (!roomForPhotoPage(tab)) return refused('photo_limit');
-    const photo = blankPhoto(photoSize?.width, photoSize?.height);
-    const page = newPhotoPage(id, photo.width, photo.height);
-    return { tab: withPhoto(withPages(tab, [...pages, page]), id, photo) };
-  }
-  if (kind === 'model') {
-    // A model page is its viewport: never painted, its plate empty (docs/specs/032-model/model-pages.md).
-    if (!roomForModelPage(tab)) return refused('model_limit');
-    return { tab: withModel(withPages(tab, [...pages, newModelPage(id)]), id, emptyModel()) };
-  }
   // The new page starts on the tab's new-page background when it has one, else wears the background of the page
-  // before it, whatever either kind; a logo page takes its fill alone, since it takes no pattern.
-  const carried = carriedBackground(startingBackground(tab, pages, after), kind);
+  // before it.
+  const carried = carriedBackground(startingBackground(tab, pages, after));
   // A wireframe page takes the last wireframe page's device and frame
   // (docs/specs/007-editor/wireframe-pages.md "Choosing the device"), its device unless one was
   // just chosen.
   const lastWireframe = [...pages].reverse().find((p) => p.kind === 'wireframe');
-  let page: Page =
-    kind === 'logo'
-      ? newLogoPage(id)
-      : newWireframePage(id, device ?? lastWireframe?.device, lastWireframe?.frameLook);
+  let page: Page = newWireframePage(id, device ?? lastWireframe?.device, lastWireframe?.frameLook);
   if (carried) page = { ...page, background: carried };
   return { tab: withPages(tab, [...pages, page]) };
-}
-
-/**
- * Make Sizes' new photo pages (docs/specs/031-photo/photo-pages.md "Making sizes"): each with its name
- * and its photo, right after `afterId` in the order given, as one edit. Refused whole when any one would
- * not fit (the page limit, ten photo pages) or `afterId` is not a page of the tab.
- */
-export function photoPagesAdded<T extends PagesTab>(
-  tab: T,
-  afterId: string,
-  made: readonly { id: string; name: string; photo: Photo }[],
-): PageEdit<T> {
-  const at = pageUnits(pagesOf(tab)).findIndex((u) => u.pageIds.includes(afterId));
-  if (at < 0) return refused('unknown_page');
-  let out = tab;
-  for (const [i, m] of made.entries()) {
-    const added = pageAdded(out, 'photo', m.id, undefined, m.photo);
-    if ('refused' in added) return added;
-    // A new page is never locked and never out of place, so its name and its move always take.
-    out = (pageRenamed(withPhoto(added.tab, m.id, m.photo), m.id, m.name) as { tab: T }).tab;
-    out = (pageMovedTo(out, m.id, at + 1 + i) as { tab: T }).tab;
-  }
-  return { tab: out };
 }
 
 /**
@@ -325,16 +269,8 @@ export function pageAddedLike<T extends PagesTab>(
   if (!kind) return refused('unknown_page');
   // One kind a tab: a stored tab mixing kinds adds only its first page's.
   if (kind !== tabPageKind(pages)) return refused('kind_not_offered');
-  if (kind !== 'wireframe') {
-    // A photo page's like is a blank photo of its picture's size.
-    if (kind === 'photo') {
-      const { width, height } = photoOfPage(tab, sourceId);
-      return pageAdded(tab, kind, id, undefined, { width, height }, after);
-    }
-    return pageAdded(tab, kind, id, undefined, undefined, after);
-  }
   if (!room(pages) || pages.some((p) => p.id === id)) return refused('page_limit');
-  const carried = carriedBackground(startingBackground(tab, pages, after), 'wireframe');
+  const carried = carriedBackground(startingBackground(tab, pages, after));
   const page: Page = {
     ...newWireframePage(id, source.device, source.frameLook),
     orientation: source.orientation,
@@ -354,17 +290,13 @@ function startingBackground(
   return newPageBackgroundOf(tab) ?? pageBefore(pages, after)?.background;
 }
 
-// The background a new page of `kind` carries over from the page before it: none for the paper,
-// and no pattern on a logo page.
-function carriedBackground(
-  background: PageBackground | undefined,
-  kind: PageKind,
-): PageBackground | undefined {
+// The background a new page carries over from the page before it: none for the paper.
+function carriedBackground(background: PageBackground | undefined): PageBackground | undefined {
   if (!background) return undefined;
   const { fill, pattern } = background;
   const out: PageBackground = {
     ...(fill ? { fill } : {}),
-    ...(pattern && kind !== 'logo' ? { pattern } : {}),
+    ...(pattern ? { pattern } : {}),
   };
   return out.fill || out.pattern ? out : undefined;
 }
@@ -435,27 +367,6 @@ export function pageDuplicated<T extends PagesTab>(
   const target = pages.find((p) => p.id === pageId);
   if (!target) return refused('unknown_page');
   if (!room(pages) || pages.some((p) => p.id === id)) return refused('page_limit');
-  if (target.kind === 'photo') {
-    if (!roomForPhotoPage(tab)) return refused('photo_limit');
-    // The copy's picture is the same photo: its blobs are the tab's already.
-    return { tab: withPhoto(withDuplicatedPage(tab, pageId, id), id, photoOfPage(tab, pageId)) };
-  }
-  if (target.kind === 'model') {
-    if (!roomForModelPage(tab)) return refused('model_limit');
-    // The copy's model is the same parts, under new ids so the copy and the page never share one.
-    const source = modelOfPage(tab, pageId);
-    const groups = new Map<string, string>();
-    const fresh = (old: string) => `${old.slice(0, 40)}-${id.slice(-8)}`;
-    const parts = source.parts.map((p) => {
-      const copy = { ...p, id: fresh(p.id) };
-      if (p.group) {
-        if (!groups.has(p.group)) groups.set(p.group, fresh(p.group));
-        copy.group = groups.get(p.group)!;
-      }
-      return copy;
-    });
-    return { tab: withModel(withDuplicatedPage(tab, pageId, id), id, { ...source, parts }) };
-  }
   return { tab: withDuplicatedPage(tab, pageId, id) };
 }
 

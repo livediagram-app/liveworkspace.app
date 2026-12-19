@@ -4,8 +4,6 @@ import type { TagColour } from '@liveworkspace/element-model/tag-colours';
 import type { TabKind } from './tab-kind';
 import type { EditorMode } from './editor-mode';
 import type { Page, PageBackground, PageOrientation } from './page';
-import type { Photo } from '@livesite/photo-engine';
-import type { Model } from '@livesite/model-engine';
 import type { Layer } from './layers';
 import type { Finish } from '@liveworkspace/element-model/finish';
 import type { TabId, TextSize } from '@liveworkspace/model-core/basics';
@@ -33,13 +31,6 @@ export type Tab = {
   // in row order, each portrait or landscape, that everyone lays the tab out on. Absent = one page
   // (read via `pagesOf`).
   pages?: Page[];
-  // The pictures of the tab's photo pages, by page id (docs/specs/031-photo/photo-store.md): each
-  // photo's size and layer stack, its pixels named by blob id. Read via `photosOf`; synced layer by
-  // layer (the `photo` room op), never in a `tab-meta` patch.
-  photos?: Record<string, Photo>;
-  // The models of the tab's model pages, by page id (docs/specs/032-model/model-pages.md): each one's parts and
-  // plate. Read via `modelsOf`; synced part by part (the `model` room op), never in a `tab-meta` patch.
-  models?: Record<string, Model>;
   // Legacy: a single page's orientation, from before multiple pages. Read as one page when `pages`
   // is absent; dropped the first time the pages change (`withPages`).
   pageOrientation?: PageOrientation;
@@ -68,7 +59,7 @@ export type Tab = {
   // (shown only while an animated pattern is active) writes it.
   backgroundAnimationSpeed?: number;
   // The background every new page starts on (docs/specs/007-editor/pages-mode.md "A new page's background", set in
-  // Tab Style's New Page Background): a fill and a pattern, never a picture (a logo page takes the fill alone). Absent,
+  // Tab Style's New Page Background): a fill and a pattern, never a picture. Absent,
   // a new page carries over the page before it. Read via `newPageBackgroundOf`.
   newPageBackground?: PageBackground;
   // Tab Style's Element Colours (docs/specs/011-theme/canvas-and-theme-dialog.md "Element colours"): true for Keep as

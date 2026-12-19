@@ -29,7 +29,7 @@ const wordsOf = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 
 /**
  * The kinds an unknown one most likely meant (docs/specs/015-api/mcp-server.md §4.5): those whose kind or title has a
- * word starting with a word of it (of 3 letters or more), so "logo" offers the logo templates.
+ * word starting with a word of it (of 3 letters or more), so "event" offers the Event Site.
  */
 export function closestTemplateKinds(given: string): TemplateKind[] {
   const asked = wordsOf(given).filter((w) => w.length >= 3);
@@ -41,7 +41,7 @@ export function closestTemplateKinds(given: string): TemplateKind[] {
     .map((t) => t.kind);
 }
 
-/** "Closest: logo-design, blank-logo. " for an unknown kind with any, else nothing. */
+/** "Closest: wireframe-event-site. " for an unknown kind with any, else nothing. */
 export function closestTemplatesHint(given: string): string {
   const closest = closestTemplateKinds(given);
   return closest.length ? `Closest: ${closest.join(', ')}. ` : '';

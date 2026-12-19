@@ -19,7 +19,6 @@ import {
   lastPageOfTabKind,
   layOutPages,
   MAX_PAGES,
-  newLogoPage,
   newWireframePage,
   pagesOf,
   tabPageKind,
@@ -117,8 +116,8 @@ describe('turning and resizing', () => {
     expect(ok(pageTurned(turned, 'p1', 'landscape'))).toBe(turned);
   });
 
-  it('refuses to turn a logo, or a locked page', () => {
-    const tab = tabOf([a4('s', { kind: 'logo', size: 'logo' })]);
+  it('refuses to turn a Fit to Content page, or a locked page', () => {
+    const tab = tabOf([a4('s', { size: 'fit', fit: { width: 300, height: 200 } })]);
     expect(pageTurned(tab, 's', 'landscape')).toEqual({ refused: 'no_orientation' });
     expect(pageTurned(tabOf([a4('p', { locked: true })]), 'p', 'landscape')).toEqual({
       refused: 'locked',
@@ -133,7 +132,7 @@ describe('turning and resizing', () => {
     expect(back.fit).toBeUndefined();
     expect(ok(pageResized(tabOf([a4('p1')]), 'p1', 'a4')).pages).toEqual([a4('p1')]);
     expect(pageResized(tabOf([a4('p1')]), 'p1', 'fit')).toEqual({ refused: 'size_not_offered' });
-    expect(pageResized(tabOf([a4('p1')]), 'p1', 'logo')).toEqual({
+    expect(pageResized(tabOf([a4('p1')]), 'p1', 'device')).toEqual({
       refused: 'size_not_offered',
     });
     expect(pageResized(tabOf([a4('p1', { locked: true })]), 'p1', 'a4')).toEqual({
@@ -162,23 +161,17 @@ describe('painting', () => {
     ).toBeUndefined();
   });
 
-  it('refuses a pattern on a logo page, a locked page and an unknown one', () => {
-    const logo = tabOf([a4('l', { kind: 'logo', size: 'logo' })]);
-    expect(pageBackgroundSet(logo, 'l', { pattern: 'grid' })).toEqual({
-      refused: 'pattern_not_offered',
-    });
-    expect(pagesAfter(pageBackgroundSet(logo, 'l', { fill: solid }))[0]!.background?.fill).toEqual(
-      solid,
-    );
+  it('refuses a locked page and an unknown one', () => {
     expect(pageBackgroundSet(tabOf([a4('p', { locked: true })]), 'p', { fill: solid })).toEqual({
       refused: 'locked',
     });
-    expect(pageBackgroundSet(logo, 'nope', { fill: solid })).toEqual({ refused: 'unknown_page' });
+    expect(pageBackgroundSet(tabOf([a4('p')]), 'nope', { fill: solid })).toEqual({
+      refused: 'unknown_page',
+    });
   });
 });
 
 describe('adding', () => {
-  const logo = (id: string, extra: Partial<Page> = {}): Page => ({ ...newLogoPage(id), ...extra });
   const screen = (id: string, extra: Partial<Page> = {}): Page => ({
     ...newWireframePage(id),
     ...extra,
@@ -186,15 +179,15 @@ describe('adding', () => {
 
   // pages-mode.md "Adding a page": right after the person's current page, else after the last.
   it('adds right after the page named, its neighbours’ content staying on them', () => {
-    const pages = [logo('l1'), logo('l2'), logo('l3')];
+    const pages = [screen('l1'), screen('l2'), screen('l3')];
     const on3 = onPage(pages, 2, 'on3');
-    const out = ok(pageAdded(tabOf(pages, [on3]), 'logo', 'n', undefined, undefined, 'l1'));
+    const out = ok(pageAdded(tabOf(pages, [on3]), 'wireframe', 'n', undefined, 'l1'));
     expect(pagesOf(out).map((p) => p.id)).toEqual(['l1', 'n', 'l2', 'l3']);
     expect(out.elements[0]).toEqual(onPage(pagesOf(out), 3, 'on3'));
     // Unknown or none: after the last.
-    const tab = tabOf([logo('l1'), logo('l2')]);
+    const tab = tabOf([screen('l1'), screen('l2')]);
     expect(
-      pagesAfter(pageAdded(tab, 'logo', 'n', undefined, undefined, 'gone')).map((p) => p.id),
+      pagesAfter(pageAdded(tab, 'wireframe', 'n', undefined, 'gone')).map((p) => p.id),
     ).toEqual(['l1', 'l2', 'n']);
   });
 
@@ -206,61 +199,54 @@ describe('adding', () => {
     expect(out[1]!.background).toEqual({ fill });
   });
 
-  it('adds a logo page as the artboard, after the last', () => {
-    const out = pagesAfter(pageAdded(tabOf([logo('p')]), 'logo', 'n'));
+  it('adds a wireframe page on the last page’s device, after the last', () => {
+    const out = pagesAfter(pageAdded(tabOf([screen('p', { device: 'ipad' })]), 'wireframe', 'n'));
     expect(out.map((p) => p.id)).toEqual(['p', 'n']);
-    expect(out[1]).toMatchObject({ id: 'n', size: 'logo', kind: 'logo' });
+    expect(out[1]).toMatchObject({ id: 'n', size: 'device', kind: 'wireframe', device: 'ipad' });
   });
 
-  it('carries the last page’s background onto a new page of every kind, a logo without pattern', () => {
+  it('carries the last page’s background onto a new page', () => {
     const fill = { kind: 'gradient' as const, from: '#fde68a', to: '#fca5a5', angle: 160 };
     const wireframes = tabOf([screen('p', { background: { fill, pattern: 'dots' } })]);
     expect(pagesOf(ok(pageAdded(wireframes, 'wireframe', 'n')))[1]!.background).toEqual({
       fill,
       pattern: 'dots',
     });
-    const logos = tabOf([logo('p', { background: { fill } })]);
-    expect(pagesOf(ok(pageAdded(logos, 'logo', 'n')))[1]!.background).toEqual({ fill });
     // The paper carries nothing over.
-    expect(pagesAfter(pageAdded(tabOf([logo('p')]), 'logo', 'n'))[1]!.background).toBe(undefined);
+    expect(pagesAfter(pageAdded(tabOf([screen('p')]), 'wireframe', 'n'))[1]!.background).toBe(
+      undefined,
+    );
   });
 
   it('refuses past the page limit or on an id already there', () => {
-    const full = tabOf(Array.from({ length: MAX_PAGES }, (_, i) => logo(`p${i}`)));
-    expect(pageAdded(full, 'logo', 'n')).toEqual({ refused: 'page_limit' });
-    expect(pageAdded(tabOf([logo('p')]), 'logo', 'p')).toEqual({ refused: 'page_limit' });
+    const full = tabOf(Array.from({ length: MAX_PAGES }, (_, i) => screen(`p${i}`)));
+    expect(pageAdded(full, 'wireframe', 'n')).toEqual({ refused: 'page_limit' });
+    expect(pageAdded(tabOf([screen('p')]), 'wireframe', 'p')).toEqual({ refused: 'page_limit' });
   });
 
   // docs/specs/007-editor/pages-mode.md "One kind a tab".
   it('adds only pages of the tab’s kind, its first page’s', () => {
-    const logos = tabOf([logo('p')]);
-    expect(pageAdded(logos, 'wireframe', 'n')).toEqual({ refused: 'kind_not_offered' });
-    expect(pageAdded(logos, 'photo', 'n')).toEqual({ refused: 'kind_not_offered' });
     const screens = tabOf([screen('s')]);
-    expect(pageAdded(screens, 'logo', 'n')).toEqual({ refused: 'kind_not_offered' });
     // A screen of another device is still a wireframe page.
     expect(pagesAfter(pageAdded(screens, 'wireframe', 'n', 'ipad'))[1]).toMatchObject({
       kind: 'wireframe',
       device: 'ipad',
     });
     // A tab whose first page is blank has no kind yet: nothing is added to it.
-    for (const kind of ['logo', 'wireframe', 'photo'] as const)
-      expect(pageAdded(tabOf([a4('p')]), kind, 'n')).toEqual({ refused: 'kind_not_offered' });
-    // A tab stored mixing kinds takes its first page's.
-    const mixed = tabOf([logo('l'), screen('s')]);
-    expect(pageAdded(mixed, 'wireframe', 'n')).toEqual({ refused: 'kind_not_offered' });
-    expect(pagesAfter(pageAdded(mixed, 'logo', 'n'))[2]).toMatchObject({ kind: 'logo' });
-    expect(pageAddedLike(mixed, 's', 'n')).toEqual({ refused: 'kind_not_offered' });
-    expect(pagesAfter(pageAddedLike(mixed, 'l', 'n'))[2]).toMatchObject({ kind: 'logo' });
+    expect(pageAdded(tabOf([a4('p')]), 'wireframe', 'n')).toEqual({ refused: 'kind_not_offered' });
+    // A tab stored mixing kinds (a blank sheet after a screen) takes its first page's.
+    const mixed = tabOf([screen('s'), a4('l')]);
+    expect(pagesAfter(pageAdded(mixed, 'wireframe', 'n'))[2]).toMatchObject({ kind: 'wireframe' });
+    expect(pageAddedLike(mixed, 'l', 'n')).toEqual({ refused: 'unknown_page' });
   });
 
   it('reads the tab’s kind from its first page, and what the + adds another of', () => {
-    expect(tabPageKind([logo('l'), screen('s')])).toBe('logo');
-    expect(tabPageKind([a4('p'), logo('l')])).toBeNull();
+    expect(tabPageKind([screen('s'), a4('p')])).toBe('wireframe');
+    expect(tabPageKind([a4('p'), screen('l')])).toBeNull();
     expect(tabPageKind([])).toBeNull();
-    expect(lastPageOfTabKind([logo('a'), logo('b')])?.id).toBe('b');
-    expect(lastPageOfTabKind([logo('a'), screen('s')])?.id).toBe('a');
-    expect(lastPageOfTabKind([a4('p'), logo('l')])).toBeUndefined();
+    expect(lastPageOfTabKind([screen('a'), screen('b')])?.id).toBe('b');
+    expect(lastPageOfTabKind([screen('a'), a4('s')])?.id).toBe('a');
+    expect(lastPageOfTabKind([a4('p'), screen('l')])).toBeUndefined();
   });
 });
 

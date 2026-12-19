@@ -12,9 +12,8 @@ const RETIRED: ReadonlySet<string> = new Set([
   'powerUserOfferShown',
 ]);
 
-// The page kinds the Pages tour had a track for when the power-user switch went: kinds added since (model) never
-// toured then, so they are still offered.
-const PAGES_TOUR_KINDS: readonly PageKind[] = ['wireframe', 'logo', 'photo'];
+// The page kinds the Pages tour had a track for when the power-user switch went.
+const PAGES_TOUR_KINDS: readonly PageKind[] = ['wireframe'];
 
 export function upgradeLegacyPreferences<T extends Record<string, unknown>>(prefs: T): T {
   const keys = Object.keys(prefs);

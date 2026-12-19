@@ -43,8 +43,8 @@ export function buildServer(env: Env): McpServer {
   registerShowMyPrompt(server, {
     product: 'livesite',
     record: 'design',
-    shown: { one: 'design', many: 'designs' },
-    called: 'design',
+    shown: { one: 'site', many: 'sites' },
+    called: 'site',
   });
   return server;
 }

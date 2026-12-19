@@ -6,11 +6,8 @@
 // materialises these directly (docs/specs/015-api/mcp-server.md §4.5).
 
 import { buildWireframeFlow, isWireframeFlowKind } from './template-builders-wireframe-flows';
-import { buildLogoExploration, isLogoExplorationKind } from './template-builders-logo-explorations';
 import { fitTextWidths, settleChips, type Element } from '@livesite/design';
 import type { TemplateKind } from './templates';
-import { buildLogoDesign } from './template-builders-logo';
-import { buildBrandBoard } from './template-builders-brand-board';
 
 // Build the elements for a given template, centred on the supplied canvas
 // point. Each template is intentionally small and editable; users grow them.
@@ -23,38 +20,13 @@ export function buildTemplate(kind: TemplateKind, cx: number, cy: number): Eleme
 }
 
 function buildUnsettled(kind: TemplateKind, cx: number, cy: number): Element[] {
-  // The flows and the logo explorations are data: each screen or layout on its own page.
+  // The flows are data: each screen on its own page.
   if (isWireframeFlowKind(kind)) return buildWireframeFlow(kind);
-  if (isLogoExplorationKind(kind)) return buildLogoExploration(kind);
-  switch (kind) {
-    // Blank Tab is truly blank: no seeded element.
-    case 'blank':
-      return [];
-    case 'logo-design':
-      return buildLogoDesign(cx, cy);
-    case 'logo-brand-board':
-      return buildBrandBoard(cx, cy);
-    // A blank of a page kind is its one empty page of that kind (blank-page-templates.ts).
-    case 'blank-logo':
-    case 'blank-wireframe-phone':
-    case 'blank-wireframe-tablet':
-    case 'blank-wireframe-browser':
-    case 'blank-wireframe-laptop':
-    case 'blank-wireframe-watch':
-    case 'photo-edit':
-    case 'blank-model':
-      return [];
-    // A 3D Printing template's model is its page's (model-templates.ts): nothing on the board.
-    case 'model-keyring':
-    case 'model-door-sign':
-    case 'model-coaster':
-    case 'model-phone-stand':
-    case 'model-cable-tidy':
-    case 'model-wall-hook':
-    case 'model-pen-pot':
-    case 'model-plant-label':
-      return [];
-  }
+  // Blank Tab is truly blank, and a blank of a device is its one empty page (blank-page-templates.ts): no seeded
+  // element. `cx` and `cy` are where a drawn-on-the-canvas template would centre; no livesite template is one.
+  void cx;
+  void cy;
+  return [];
 }
 
 // A template's tabs: every Pages template

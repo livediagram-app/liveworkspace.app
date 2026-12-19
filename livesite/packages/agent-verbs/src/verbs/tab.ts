@@ -36,9 +36,9 @@ export function tabListOf(
 
 export const tabLs = defineVerb({
   id: 'tab.ls',
-  summary: "The design's tabs",
+  summary: "The site's tabs",
   description:
-    'Lists the tabs of a design in order: position, ref, name and the tab folder it is in.',
+    'Lists the tabs of a site in order: position, ref, name and the tab folder it is in.',
   behaviour: 'read',
   input: z.object({ doc: z.string().describe('A name, id prefix or livesite URL') }),
   output: z.object({

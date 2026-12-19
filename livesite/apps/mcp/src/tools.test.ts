@@ -617,7 +617,7 @@ describe('the Trash tools', () => {
     };
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toBe(
-      'That design is not in the Trash, so nothing was restored: it is already live.',
+      'That site is not in the Trash, so nothing was restored: it is already live.',
     );
   });
 });

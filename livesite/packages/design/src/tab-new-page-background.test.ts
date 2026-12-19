@@ -59,7 +59,7 @@ describe('withNewPageBackground', () => {
 describe('a new page', () => {
   const own = { newPageBackground: { fill: mint, pattern: 'dots' as const } };
 
-  it('starts on the tab’s own background, a logo page on its fill alone, the paper when that is chosen', () => {
+  it('starts on the tab’s own background, the paper when that is chosen', () => {
     const design = tabOf([wireframe('a', { background: { fill: steel } })], own);
     const added = pageAdded(design, 'wireframe', 'b');
     if (!('tab' in added)) throw new Error('refused');
@@ -67,10 +67,6 @@ describe('a new page', () => {
     const like = pageAddedLike(design, 'a', 'c');
     if (!('tab' in like)) throw new Error('refused');
     expect(backgrounds(like.tab).c).toEqual({ fill: mint, pattern: 'dots' });
-    const logos = tabOf([{ id: 'l', orientation: 'portrait', kind: 'logo', size: 'logo' }], own);
-    const logo = pageAdded(logos, 'logo', 'm');
-    if (!('tab' in logo)) throw new Error('refused');
-    expect(backgrounds(logo.tab).m).toEqual({ fill: mint });
     const paper = pageAdded({ ...design, newPageBackground: {} }, 'wireframe', 'b');
     if (!('tab' in paper)) throw new Error('refused');
     expect(backgrounds(paper.tab).b).toBeUndefined();
@@ -83,26 +79,19 @@ describe('a new page', () => {
       pattern: 'dots',
     });
     const painted = tabOf([{ id: 'p', orientation: 'portrait', background: { fill: steel } }], own);
-    expect(backgrounds(withPageKindChosen(painted, 'p', 'logo')!).p).toEqual({ fill: steel });
+    expect(backgrounds(withPageKindChosen(painted, 'p', 'wireframe')!).p).toEqual({ fill: steel });
     const paper = tabOf([{ id: 'p', orientation: 'portrait' }], { newPageBackground: {} });
     expect(backgrounds(withPageKindChosen(paper, 'p', 'wireframe')!).p).toBeUndefined();
   });
 });
 
 describe('pagesGivenNewPageBackground', () => {
-  it('gives every page the background, a logo page its fill, passes a photo page, keeps a locked one', () => {
+  it('gives every page the background and keeps a locked one', () => {
     const tab = tabOf(
       [
         wireframe('a'),
         wireframe('b', { background: { fill: steel } }),
         wireframe('c', { locked: true }),
-        {
-          id: 'l',
-          orientation: 'portrait',
-          kind: 'logo',
-          size: 'logo',
-          background: { fill: steel },
-        },
       ],
       { newPageBackground: { fill: mint, pattern: 'grid' } },
     );
@@ -111,17 +100,12 @@ describe('pagesGivenNewPageBackground', () => {
       a: { fill: mint, pattern: 'grid' },
       b: { fill: mint, pattern: 'grid' },
       c: undefined,
-      l: { fill: mint },
     });
-    expect(out.applied).toBe(3);
+    expect(out.applied).toBe(2);
     expect(out.skipped).toBe(1);
   });
 
-  it('passes photo pages by, and puts pages back on the paper with no background of the tab’s own', () => {
-    const photo = { id: 'ph', orientation: 'landscape', kind: 'photo' } as Page;
-    const out = pagesGivenNewPageBackground(tabOf([photo]));
-    expect(out.applied).toBe(0);
-    expect(out.memory).toBeUndefined();
+  it('puts pages back on the paper with no background of the tab’s own', () => {
     const bare = pagesGivenNewPageBackground(
       tabOf([wireframe('a', { background: { fill: steel } })]),
     );

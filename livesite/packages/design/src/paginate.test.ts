@@ -143,14 +143,8 @@ describe('withContentOnAPage', () => {
     ).toBeNull();
   });
 
-  it('never replaces a locked page or a logo page', () => {
+  it('never replaces a locked page', () => {
     const stray = [box('s', 9000, 9000, 40, 40)];
-    expect(
-      withContentOnAPage({
-        elements: stray,
-        pages: [{ id: 'a', orientation: 'portrait', size: 'logo', kind: 'logo' }],
-      }),
-    ).toBeNull();
     expect(
       withContentOnAPage({
         elements: stray,
@@ -159,11 +153,10 @@ describe('withContentOnAPage', () => {
     ).toBeNull();
   });
 
-  it('never replaces a page someone made something of: a wireframe, a logo, a name, a paint', () => {
+  it('never replaces a page someone made something of: a wireframe, a name, a paint', () => {
     const stray = [box('s', 9000, 9000, 40, 40)];
     const kept: Page[] = [
       { id: 's', orientation: 'portrait', kind: 'wireframe', size: 'device', device: 'iphone' },
-      { id: 'g', orientation: 'portrait', kind: 'logo', size: 'logo' },
       { id: 'n', orientation: 'portrait', name: 'Cover' },
       {
         id: 'b',

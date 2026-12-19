@@ -37,14 +37,14 @@ const CHANGESET = {
 // What the pages route answers (docs/specs/024-agents/pages-for-agents.md "The route").
 const PAGES = {
   tab: { id: 't1', rev: 4 },
-  lines: ['Added page 1 (logo, 1024 x 1024).'],
+  lines: ['Added page 1 (wireframe, Browser): device browser.'],
   pages: [
     {
       place: 1,
       id: 'page-1',
       name: null,
-      kind: 'logo',
-      size: 'logo',
+      kind: 'wireframe',
+      size: 'device',
       orientation: null,
       rect: { x: -512, y: -512, width: 1024, height: 1024 },
       background: null,
@@ -292,7 +292,7 @@ const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, 
   {
     tool: 'change_pages',
     output: 'changePagesOutput',
-    args: { designId: 'd1', changes: [{ op: 'add', kind: 'logo', layout: 'title' }] },
+    args: { designId: 'd1', changes: [{ op: 'add', kind: 'wireframe', layout: 'title' }] },
   },
   { tool: 'read_design', output: 'readDesignOutput', args: { designId: 'd1', view: 'components' } },
   {

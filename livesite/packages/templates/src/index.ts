@@ -16,25 +16,13 @@ export {
 } from './popular';
 export { isUntitledDesignName, UNTITLED_DESIGN_NAME } from './legacy-untitled';
 export * from './template-layers';
-export {
-  MODEL_TEMPLATE_KINDS,
-  isModelTemplate,
-  modelTemplateParts,
-  type ModelTemplateKind,
-} from './model-templates';
 export { buildTemplate, templateTabs, type TemplateTabDef } from './build-template';
 export {
   WIREFRAME_FLOWS,
   isWireframeFlowKind,
   type WireframeFlowKind,
 } from './wireframe-flow-data';
-export {
-  LOGO_EXPLORATIONS,
-  isLogoExplorationKind,
-  type LogoExplorationKind,
-} from './logo-exploration-data';
 export * from './page-layouts';
-export * from './logo-layouts';
 export * from './layout-catalogue';
 export { buildPageLayout, buildPageLayoutOver } from './page-layout-build';
 export { carryPageContent, warmLayoutPlaceholders } from './page-layout-carry';

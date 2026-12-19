@@ -29,10 +29,12 @@ const slotIds = (laid: Map<string, { id: string; slot: string | null }[]>, slot:
     .filter((s) => s.slot === slot || s.slot?.startsWith(`${slot}[`))
     .map((s) => s.id);
 // A wireframe layout's page: a watch layout on a watch, the rest on a phone.
-const addOf = (kind: 'wireframe' | 'logo', layout: string): PageChange =>
-  kind === 'logo'
-    ? { op: 'add', kind, layout }
-    : { op: 'add', kind, layout, device: layout.startsWith('wf-watch-') ? 'watch' : 'iphone' };
+const addOf = (layout: string): PageChange => ({
+  op: 'add',
+  kind: 'wireframe',
+  layout,
+  device: layout.startsWith('wf-watch-') ? 'watch' : 'iphone',
+});
 
 describe('the layout slots table', () => {
   // The table assistants read (docs/specs/024-agents/layout-slots.md) against the slots each layout builds: a layout
@@ -40,13 +42,13 @@ describe('the layout slots table', () => {
   const file = fileURLToPath(
     new URL('../../../../docs/specs/024-agents/layout-slots.md', import.meta.url),
   );
-  const section = (kind: 'wireframe' | 'logo', heading: string) => [
+  const section = (heading: string) => [
     `## ${heading}`,
     '',
     '| Layout | Name | Slots |',
     '| --- | --- | --- |',
-    ...layoutCatalogueFor(kind).layouts.map((layout) => {
-      const { laid } = run(fresh(), [addOf(kind, layout.id)]);
+    ...layoutCatalogueFor('wireframe').layouts.map((layout) => {
+      const { laid } = run(fresh(), [addOf(layout.id)]);
       return `| \`${layout.id}\` | ${layout.label} | ${slotsInWords([...laid.values()][0]!)} |`;
     }),
     '',
@@ -54,14 +56,13 @@ describe('the layout slots table', () => {
   const table = [
     '# Layout text slots',
     '',
-    'The text slots of every wireframe and logo layout, as [Pages for agents](pages-for-agents.md) "Text slots"',
+    'The text slots of every wireframe layout, as [Pages for agents](pages-for-agents.md) "Text slots"',
     'reads them from the layout as built: `title`, `subtitle`, `bullets` and `body`, with how many items each list',
     'holds; `figures` are its numbers, times and prices. This table is written by, and checked',
     'against the layouts by, `packages/edit-operations/src/pages/layout-text.test.ts` (`UPDATE_LAYOUT_SLOTS=1`',
     'rewrites it; prettier then lines up its columns). A watch layout is read on a watch, the rest on a phone.',
     '',
-    ...section('wireframe', 'Wireframes'),
-    ...section('logo', 'Logos'),
+    ...section('Wireframes'),
   ].join('\n');
 
   // A table row as its cells, whatever padding the formatter gives the columns.
@@ -87,7 +88,7 @@ describe('a layout written by slot', () => {
   it('writes a screen’s headline, subtitle and body in the change that lays it out', () => {
     const out = run(fresh(), [
       {
-        ...addOf('wireframe', 'wf-sign-in'),
+        ...addOf('wf-sign-in'),
         text: { title: 'Welcome back', subtitle: 'Sign in to Acme', body: ['Work email'] },
       } as PageChange,
     ]);
@@ -97,13 +98,13 @@ describe('a layout written by slot', () => {
     expect(out.lines.some((l) => l.startsWith('Page 1: 6 body texts keep'))).toBe(true);
   });
 
-  it('writes a logo’s name, and says what a layout without bullets could not hold', () => {
-    const tab = run(fresh(), [addOf('logo', layoutCatalogueFor('logo').layouts[0]!.id)]).tab;
+  it('writes a page’s headline, and says what a layout without bullets could not hold', () => {
+    const tab = run(fresh(), [addOf('wf-landing-page')]).tab;
     const out = run(tab, [
       {
         op: 'layout',
         page: 1,
-        layout: layoutCatalogueFor('logo').layouts[0]!.id,
+        layout: 'wf-landing-page',
         text: { title: 'Acme', bullets: ['x'] },
       },
     ]);
@@ -116,7 +117,7 @@ describe('a layout written by slot', () => {
   it('refuses text with no layout to fill', () => {
     const out = applyPageChanges(
       fresh(),
-      [{ op: 'add', kind: 'logo', text: { title: 'Alone' } }],
+      [{ op: 'add', kind: 'wireframe', device: 'browser', text: { title: 'Alone' } }],
       ids(),
     );
     expect(out).toMatchObject({ refusal: { code: 'invalid_value' } });
@@ -125,7 +126,7 @@ describe('a layout written by slot', () => {
   it('answers each laid-out screen’s texts, within the budget for fifty', () => {
     const out = run(
       fresh(),
-      Array.from({ length: 50 }, () => addOf('wireframe', 'wf-settings')),
+      Array.from({ length: 50 }, () => addOf('wf-settings')),
     );
     const summaries = pageSummaries(out.tab, out.laid);
     expect(summaries[0]!.texts![0]).toMatchObject({ slot: 'title' });

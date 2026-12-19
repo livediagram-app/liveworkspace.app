@@ -48,7 +48,7 @@ describe('design create', () => {
       readInput: async (p) => files[p]!,
     });
     const out = await designCreate.run!(ctx, { name: 'Shop', file: 'a.json' });
-    await designCreate.run!(ctx, { name: 'Retro', tab: 'Board', template: 'logo-design' });
+    await designCreate.run!(ctx, { name: 'Retro', tab: 'Board', template: 'wireframe-portfolio' });
     await designCreate.run!(ctx, { name: 'Blank' });
     await designCreate.run!(ctx, { name: 'R', file: 'r.json' });
     expect(seen.map((s) => s.body)).toEqual([
@@ -62,7 +62,7 @@ describe('design create', () => {
         id: 'new-3',
         name: 'Retro',
         source: 'cli',
-        tabs: [{ id: 'new-4', name: 'Board', template: 'logo-design', compile: true }],
+        tabs: [{ id: 'new-4', name: 'Board', template: 'wireframe-portfolio', compile: true }],
       },
       {
         id: 'new-5',
@@ -79,7 +79,7 @@ describe('design create', () => {
       },
     ]);
     expect(designCreate.text!(out)).toEqual([
-      '+ design new-1 "Shop" · 1 tab · https://livesite.app/design/new-1',
+      '+ site new-1 "Shop" · 1 tab · https://livesite.app/design/new-1',
     ]);
     expect(designCreate.quiet!(out)).toEqual(['new-1']);
   });
@@ -90,7 +90,7 @@ describe('design create', () => {
         Response.json({ design: { id: 'abcdef1234', name: 'X', tabs: [{}, {}] } }, { status: 201 }),
     });
     expect((await designCreate.run!(contextOf(api), { name: 'X' })).text).toBe(
-      '+ design abcdef12 "X" · 2 tabs · https://livesite.app/design/abcdef1234',
+      '+ site abcdef12 "X" · 2 tabs · https://livesite.app/design/abcdef1234',
     );
   });
 
@@ -128,14 +128,14 @@ describe('design create: style, both sources, several tabs', () => {
     'e.json': '[{"id":"a","type":"text"}]',
     'r.json': '{"replace":{"elements":[],"theme":"ocean","finish":"marker","layout":"preserve"}}',
     'tabs.json': JSON.stringify([
-      { name: 'Logo', template: 'blank-logo', elements: [{ id: 'b', type: 'text' }] },
+      { name: 'Home', template: 'blank-wireframe-browser', elements: [{ id: 'b', type: 'text' }] },
       { elements: [{ id: 'c', type: 'text' }], theme: 'forest' },
-      { template: 'logo-design' },
+      { template: 'wireframe-portfolio' },
       {},
     ]),
     'one.json': '{"name":"Solo","elements":[]}',
     'bad.json': '[{"theme":"nope"}]',
-    'typo.json': '[{"name":"A","tempalte":"logo-design"}]',
+    'typo.json': '[{"name":"A","tempalte":"wireframe-portfolio"}]',
     'none.json': '[]',
     'junk.json': '{',
   };
@@ -148,7 +148,11 @@ describe('design create: style, both sources, several tabs', () => {
       ctx,
       designCreate.input.parse({ name: 'A', file: 'r.json', theme: 'mocha', finish: 'sketch' }),
     );
-    await designCreate.run!(ctx, { name: 'B', file: 'e.json', template: 'blank-logo' });
+    await designCreate.run!(ctx, {
+      name: 'B',
+      file: 'e.json',
+      template: 'blank-wireframe-browser',
+    });
     expect(seen.map((s) => (s.body as { tabs: unknown[] }).tabs[0])).toEqual([
       {
         id: 'new-2',
@@ -163,7 +167,7 @@ describe('design create: style, both sources, several tabs', () => {
         id: 'new-4',
         name: 'B',
         elements: [{ id: 'a', type: 'text' }],
-        template: 'blank-logo',
+        template: 'blank-wireframe-browser',
         compile: true,
       },
     ]);
@@ -179,8 +183,8 @@ describe('design create: style, both sources, several tabs', () => {
     const tabs = (seen[0]!.body as { tabs: { name: string }[] }).tabs;
     expect(tabs[0]).toEqual({
       id: 'new-2',
-      name: 'Logo',
-      template: 'blank-logo',
+      name: 'Home',
+      template: 'blank-wireframe-browser',
       elements: [{ id: 'b', type: 'text' }],
       theme: 'ocean',
       finish: 'sketch',
@@ -241,7 +245,7 @@ describe('design rename, share, rm and restore', () => {
     const { seen, api } = docRoutes(() => Response.json({ design: { name: 'Sign-in' } }));
     const out = await designRename.run!(contextOf(api), { doc: 'Auth flow', name: 'Sign-in' });
     expect(seen).toEqual([{ method: 'PUT', path: `/designs/${DOC_A}`, body: { name: 'Sign-in' } }]);
-    expect(designRename.text!(out)).toEqual(['~ design aaaa1111 "Auth flow"→"Sign-in"']);
+    expect(designRename.text!(out)).toEqual(['~ site aaaa1111 "Auth flow"→"Sign-in"']);
     expect(designRename.quiet!(out)).toEqual([DOC_A]);
   });
 
@@ -295,7 +299,7 @@ describe('design rename, share, rm and restore', () => {
     const out = await designRm.run!(contextOf(api), { doc: 'Auth flow' });
     expect(seen).toEqual([{ method: 'DELETE', path: `/designs/${DOC_A}`, body: undefined }]);
     expect(out.text).toBe(
-      `- design aaaa1111 "Auth flow" · in the Trash for 30 days · restore: livesite design restore ${DOC_A}`,
+      `- site aaaa1111 "Auth flow" · in the Trash for 30 days · restore: livesite design restore ${DOC_A}`,
     );
     const refused = docRoutes(() => Response.json({ error: 'forbidden' }, { status: 403 }));
     await expect(designRm.run!(contextOf(refused.api), { doc: 'Auth flow' })).rejects.toMatchObject(
@@ -313,7 +317,7 @@ describe('design rename, share, rm and restore', () => {
       path === '/trash' ? Response.json({ trash }) : Response.json({ design: {} }),
     );
     expect((await designRestore.run!(contextOf(api), { doc: 'cccc' })).text).toBe(
-      '+ design cccc0000 "Other" restored',
+      '+ site cccc0000 "Other" restored',
     );
     expect(seen.at(-1)).toMatchObject({ method: 'POST', path: '/trash/cccc0000-0000/restore' });
     expect((await designRestore.run!(contextOf(api), { doc: DOC_A })).id).toBe(DOC_A);
@@ -354,12 +358,12 @@ describe('tab add, rename and rm', () => {
       tabAdd.input.parse({
         doc: 'Auth flow',
         name: 'Board',
-        template: 'logo-design',
+        template: 'wireframe-portfolio',
         summary: 'Board',
       }),
     );
     expect(seen[0]!.body).toEqual({
-      replace: { template: 'logo-design', name: 'Board' },
+      replace: { template: 'wireframe-portfolio', name: 'Board' },
       base: { rev: 0 },
       summary: 'Board',
     });
@@ -398,7 +402,12 @@ describe('tab add, rename and rm', () => {
     expect(
       await tabAdd.run!(
         ctx,
-        tabAdd.input.parse({ doc: 'Auth flow', name: 'B', file: 'r.json', template: 'blank-logo' }),
+        tabAdd.input.parse({
+          doc: 'Auth flow',
+          name: 'B',
+          file: 'r.json',
+          template: 'blank-wireframe-browser',
+        }),
       ).catch((e: unknown) => e),
     ).toMatchObject({ code: 'usage', message: 'give -f or --template, not both' });
   });

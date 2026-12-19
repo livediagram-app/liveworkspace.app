@@ -7,7 +7,7 @@ const tabId = z.string().optional().describe('The tab. Absent: the first tab.');
 const ids = z.array(z.string().min(1));
 
 export const changeComponentsShape = {
-  designId: z.string().describe('The design (from find_designs).'),
+  designId: z.string().describe('The site (from find_designs).'),
   make: z
     .object({
       tabId,
@@ -26,7 +26,7 @@ export const changeComponentsShape = {
     })
     .optional()
     .describe(
-      'The elements become a new main in the design’s library, and one instance of it takes their place on the ' +
+      'The elements become a new main in the site’s library, and one instance of it takes their place on the ' +
         'tab. Refused for a locked element, an image, video, link card or tab window, or over ' +
         `${MAX_COMPONENT_ELEMENTS} elements.`,
     ),
@@ -76,9 +76,9 @@ const summaryOut = z
   .describe('The main as stored.');
 
 export const changeComponentsOutput = {
-  designId: z.string().describe('The design id.'),
+  designId: z.string().describe('The site id.'),
   component: summaryOut.nullable().describe('The main made or changed; null for a detach.'),
   lines: z.array(z.string()).describe('What changed on the tab, one line each (none for a patch).'),
   rev: z.number().nullable().describe('The tab revision written; null for a patch.'),
-  url: z.string().describe('Link that opens the design in the livesite editor.'),
+  url: z.string().describe('Link that opens the site in the livesite editor.'),
 };

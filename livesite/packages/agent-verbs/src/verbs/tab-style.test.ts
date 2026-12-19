@@ -92,13 +92,13 @@ describe('styleTabs', () => {
       ok: false,
       code: 'unknown_tab',
       message:
-        'No tab "tab-nine" in this design. Tabs: Overview (tab-one-0000), Details (tab-two-0000).',
+        'No tab "tab-nine" in this site. Tabs: Overview (tab-one-0000), Details (tab-two-0000).',
     });
     const empty = fakeApi({
       [`/designs/${DOC_A}`]: { design: { id: DOC_A, tabs: [{ id: 'x', outOfScope: true }] } },
     });
     expect(await styleTabs(empty, DOC_A, undefined, { theme: 'ocean' }, 'mcp')).toMatchObject({
-      message: 'This design has no tab you can reach.',
+      message: 'This site has no tab you can reach.',
     });
   });
 });

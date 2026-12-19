@@ -22,7 +22,6 @@
     "@livesite/design": "workspace:*",
     "@livesite/design-views": "workspace:*",
     "@livesite/edit-operations": "workspace:*",
-    "@livesite/model-engine": "workspace:^",
     "@livesite/page-lint": "workspace:*",
     "@livesite/templates": "workspace:*",
     "@liveworkspace/agent-verbs": "workspace:*",

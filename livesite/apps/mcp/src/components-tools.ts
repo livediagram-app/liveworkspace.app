@@ -64,7 +64,7 @@ export function registerComponentsTools(server: McpServer, env: Env): void {
 
     const step = (args.make ?? args.detach)!;
     const loaded = await loadTab(env, token, designId, step.tabId);
-    if (!loaded) return errorResult('That design has no tabs.');
+    if (!loaded) return errorResult('That site has no tabs.');
     const { tab } = loaded;
 
     if (args.detach) {

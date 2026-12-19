@@ -11,8 +11,6 @@
     "./automations": "./src/automations/index.ts"
   },
   "dependencies": {
-    "@livesite/model-engine": "workspace:^",
-    "@livesite/photo-engine": "workspace:*",
     "@liveworkspace/automations": "workspace:^",
     "@liveworkspace/element-model": "workspace:*",
     "@liveworkspace/icons": "workspace:*",

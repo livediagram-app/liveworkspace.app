@@ -3,22 +3,11 @@ import type { TemplateKind } from '@livesite/templates';
 import { pv } from '@liveworkspace/template-previews/motion';
 
 // Group 26: the wireframes on wireframe pages (docs/specs/007-editor/wireframe-pages.md "Templates"):
-// the five blank wireframes, each its device with an empty screen and the "+" that starts it, and the five flows,
-// each a row of its device holding screens. Hover story: the screens' primary buttons light up in turn.
+// the four blank pages, each its device with an empty screen and the "+" that starts it, and the Product Site,
+// two browser windows holding pages. Hover story: the screens' primary buttons light up in turn.
 // Static SVG preview tiles, one branch per TemplateKind; TemplatePreview chains the groups with ??.
 
-import {
-  BAR,
-  Browser,
-  INK,
-  Laptop,
-  PIC,
-  Phone,
-  SKY,
-  Tablet,
-  Watch,
-  type Box,
-} from './wireframe-devices';
+import { BAR, Browser, INK, Laptop, PIC, Phone, SKY, Tablet, type Box } from './wireframe-devices';
 
 // The "+" that starts a blank, as on the other blanks, a ring pulsing round it on hover.
 function Plus({ cx, cy }: { cx: number; cy: number }) {
@@ -99,22 +88,6 @@ export function templatePreviewGroup26(kind: TemplateKind): ReactElement | null 
           <Plus cx={40} cy={24} />
         </Laptop>,
       );
-    case 'blank-wireframe-watch':
-      return svg(
-        <Watch x={30} y={4} w={20} h={42}>
-          <Plus cx={40} cy={25} />
-        </Watch>,
-      );
-    case 'wireframe-mobile-app':
-      return svg(
-        <>
-          {[0, 1, 2, 3].map((i) => (
-            <Phone key={i} x={5 + i * 18.5} y={6} w={15} h={38}>
-              <Screen x={7.5 + i * 18.5} y={11} w={10} h={30} at={200 + i * 250} />
-            </Phone>
-          ))}
-        </>,
-      );
     case 'wireframe-website':
       return svg(
         <>
@@ -122,46 +95,6 @@ export function templatePreviewGroup26(kind: TemplateKind): ReactElement | null 
             <Browser key={i} x={4 + i * 37} y={11} w={35} h={28}>
               <Screen x={7 + i * 37} y={17} w={29} h={20} at={200 + i * 400} />
             </Browser>
-          ))}
-        </>,
-      );
-    case 'wireframe-dashboard':
-      return svg(
-        <>
-          {[0, 1].map((i) => (
-            <Laptop key={i} x={3 + i * 38} y={12} w={36} h={26}>
-              <rect x={8.6 + i * 38} y={15} width="5" height="17" rx="0.6" fill={PIC} />
-              <Screen x={15 + i * 38} y={15} w={17} h={18} at={200 + i * 400} />
-            </Laptop>
-          ))}
-        </>,
-      );
-    case 'wireframe-tablet-app':
-      return svg(
-        <>
-          {[0, 1, 2].map((i) => (
-            <Tablet key={i} x={6 + i * 23.5} y={9} w={21} h={32}>
-              <Screen x={9 + i * 23.5} y={13} w={15} h={25} at={200 + i * 300} />
-            </Tablet>
-          ))}
-        </>,
-      );
-    case 'wireframe-watch-app':
-      return svg(
-        <>
-          {[0, 1, 2].map((i) => (
-            <Watch key={i} x={12 + i * 20} y={8} w={16} h={34}>
-              <circle
-                className="pv-pulse"
-                cx={20 + i * 20}
-                cy={25}
-                r="4"
-                fill="none"
-                stroke={SKY}
-                strokeWidth="1.2"
-                style={pv({ '--pv-at': `${200 + i * 300}ms` })}
-              />
-            </Watch>
           ))}
         </>,
       );

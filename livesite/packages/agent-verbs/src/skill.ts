@@ -11,7 +11,7 @@ export const SKILL_FRONTMATTER_MAX_TOKENS = 80;
 export const SKILL_BODY_MAX_TOKENS = 1500;
 
 export const SKILL_DESCRIPTION =
-  'Read, build, edit and comment on livesite designs with the livesite CLI. Use when asked to make, change or check a logo or a wireframe on livesite.app, or when a message carries a [livesite] line.';
+  'Read, build, edit and comment on livesite sites with the livesite CLI. Use when asked to make, change or check a website or its pages on livesite.app, or when a message carries a [livesite] line.';
 
 export const SKILL_DIRECTORIES: readonly { path: string; agent: string }[] = [
   { path: '~/.claude/skills', agent: 'Claude Code, every project' },
@@ -33,7 +33,7 @@ export function renderSkill(): string {
     '',
     'Start:',
     '',
-    '- `livesite design ls <query>`: find a design',
+    '- `livesite design ls <query>`: find a site',
     '- `livesite tab view <doc>`: its first tab, as an outline',
     '- `livesite edit <doc> -f -`: edit operations from stdin, as one changeset',
     '- `livesite tab lint <doc>`: text that does not fit where it is drawn',

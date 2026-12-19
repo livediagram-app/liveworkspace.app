@@ -16,15 +16,12 @@ export const BLANK_TEMPLATE_FOR_MODE: Readonly<Record<EditorMode, TemplateKind>>
 };
 
 // The blanks beyond the mode's own (docs/specs/007-editor/start-diagramming.md "Recommended and groups"): one empty
-// page of a chosen kind, in the order the landing page's Blank Slate lists them.
+// wireframe page in its device, desktop first, in the order the landing page's Blank Slate lists them.
 export const EXTRA_BLANK_TEMPLATES: readonly TemplateKind[] = [
-  'blank-logo',
-  'blank-wireframe-phone',
-  'blank-wireframe-tablet',
   'blank-wireframe-browser',
   'blank-wireframe-laptop',
-  'blank-wireframe-watch',
-  'blank-model',
+  'blank-wireframe-tablet',
+  'blank-wireframe-phone',
 ];
 
 /** True for the blanks: the mode's, the blanks of a page kind, and Blank Tab (the plain empty tab an agent or a

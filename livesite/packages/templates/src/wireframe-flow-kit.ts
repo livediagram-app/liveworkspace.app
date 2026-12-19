@@ -7,28 +7,13 @@ import type { WireframeLayoutId } from './wireframe-layouts';
 
 export type WireframeFlowKind = Extract<
   TemplateKind,
-  | 'wireframe-mobile-app'
   | 'wireframe-website'
-  | 'wireframe-dashboard'
-  | 'wireframe-tablet-app'
-  | 'wireframe-watch-app'
-  | 'wireframe-social-app'
-  | 'wireframe-delivery-app'
-  | 'wireframe-travel-app'
-  | 'wireframe-ride-app'
-  | 'wireframe-music-app'
-  | 'wireframe-app-onboarding'
-  | 'wireframe-online-store'
-  | 'wireframe-blog'
-  | 'wireframe-company-site'
-  | 'wireframe-project-tool'
-  | 'wireframe-team-inbox'
-  | 'wireframe-video-app'
-  | 'wireframe-fitness-watch'
-  | 'wireframe-watch-music'
   | 'wireframe-launch-site'
-  | 'wireframe-account-settings'
-  | 'wireframe-class-booking'
+  | 'wireframe-company-site'
+  | 'wireframe-online-store'
+  | 'wireframe-portfolio'
+  | 'wireframe-event-site'
+  | 'wireframe-blog'
 >;
 
 // A screen's words in its flow ("A flow's own words"): a layout's label to the flow's own; a list gives each element

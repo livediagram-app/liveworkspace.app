@@ -1,7 +1,7 @@
-// The display library (docs/specs/004-interface-design/fonts.md "The display library", docs/specs/007-editor/
-// logo-pages.md "Display faces"): a second closed list of typefaces, offered for text on a logo page beside the
-// eleven every page has. A wordmark is set at 60 px and up, where a display face is the point; the eleven are tuned
-// for 12 px labels. Pure data: one entry per face, sorted by category then label.
+// The display library (docs/specs/004-interface-design/fonts.md "The display library", docs/specs/009-elements/
+// type-and-shape-tools.md "Display faces"): a second closed list of typefaces, offered for text on every page of a
+// site beside the eleven. A headline or a wordmark is set large, where a display face is the point; the eleven are
+// tuned for 12 px labels. Pure data: one entry per face, sorted by category then label.
 //
 // Every family is on Google Fonts under the SIL Open Font License 1.1 (checked against the google/fonts repository's
 // ofl/ folder, 15 November 2026), fetched from fonts.googleapis.com as the eleven are and never bundled. None is one

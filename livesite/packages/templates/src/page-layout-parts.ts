@@ -1,4 +1,4 @@
-// Parts the logo layouts share (docs/specs/007-editor/pages-mode.md "Layouts"): a disc with an icon in it.
+// Parts the layouts share (docs/specs/007-editor/pages-mode.md "Layouts"): a disc with an icon in it.
 import type { Kit } from './page-layout-kit';
 
 // A disc with an icon set in it: a circle and the icon over its middle, half its size.

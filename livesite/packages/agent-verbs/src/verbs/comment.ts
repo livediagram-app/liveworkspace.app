@@ -65,9 +65,9 @@ const EMPTY: Record<CommentListStatus, string> = {
 
 export const commentLs = defineVerb({
   id: 'comment.ls',
-  summary: 'The comment threads of a design, open by default',
+  summary: 'The comment threads of a site, open by default',
   description:
-    'Lists the comment threads of a design, or of one tab, in the outline\u2019s order: each element\u2019s ref, label, state and comments in full.',
+    'Lists the comment threads of a site, or of one tab, in the outline\u2019s order: each element\u2019s ref, label, state and comments in full.',
   behaviour: 'read',
   input: z.object({
     doc: docArg,

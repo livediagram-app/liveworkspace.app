@@ -17,8 +17,6 @@
   },
   "dependencies": {
     "@livesite/design": "workspace:*",
-    "@livesite/model-engine": "workspace:^",
-    "@livesite/photo-engine": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/automations": "workspace:^",

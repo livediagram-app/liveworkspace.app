@@ -26,20 +26,10 @@ import {
   WIREFRAME_FRAME_LOOKS,
   type Finish,
 } from '@livesite/design';
-import { PHOTO_MAX_AREA, PHOTO_PIXEL_CAP } from '@livesite/photo-engine';
-import { readModelFields } from './model-parts';
 
-const PAGE_KINDS = ['logo', 'wireframe', 'photo', 'model'] as const;
+// A site's pages are wireframe pages (not-in-livesite.md: logo, photo and 3D model pages stay in livedesign).
+const PAGE_KINDS = ['wireframe'] as const;
 const WIREFRAME_KEYS = ['device', 'frameLook', 'systemBars'];
-
-/** A photo page's picture side, px. */
-const photoSide = (v: unknown, field: string, change: number): number => {
-  if (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= PHOTO_PIXEL_CAP) return v;
-  return bad(
-    `"${field}" is a photo's size in px: a whole number from 1 to ${PHOTO_PIXEL_CAP}.`,
-    change,
-  );
-};
 
 type Raw = Record<string, unknown>;
 
@@ -191,27 +181,14 @@ function pageChange(v: unknown, i: number): PageChange {
           'text',
           'at',
           ...WIREFRAME_KEYS,
-          'width',
-          'height',
         ],
         'add',
         i,
       );
       const kind = oneOf(PAGE_KINDS, v.kind, 'kind', i);
-      if ((v.width !== undefined || v.height !== undefined) && kind !== 'photo')
-        bad('"width" and "height" are a photo page\'s alone.', i);
-      let sized: { width?: number; height?: number } = {};
-      if (kind === 'photo' && (v.width !== undefined || v.height !== undefined)) {
-        const width = photoSide(v.width, 'width', i);
-        const height = photoSide(v.height, 'height', i);
-        if (width * height > PHOTO_MAX_AREA)
-          bad(`A photo holds at most ${PHOTO_MAX_AREA.toLocaleString('en')} pixels.`, i);
-        sized = { width, height };
-      }
       return {
         op,
         kind,
-        ...sized,
         ...size(),
         ...orientation(),
         ...name(),
@@ -273,13 +250,6 @@ function pageChange(v: unknown, i: number): PageChange {
     case 'apply_background_to_all':
       onlyKeys(v, [...COMMON, 'page'], op, i);
       return { op, page: pageRef(v.page, i) };
-    case 'model': {
-      // A model page's parts and plate (docs/specs/032-model/model-pages.md "Agents").
-      onlyKeys(v, [...COMMON, 'page', 'parts', 'plate', 'surface'], 'model', i);
-      if (v.parts === undefined && v.plate === undefined && v.surface === undefined)
-        bad('"model" sets "parts" (the whole list), "plate", "surface", or more than one.', i);
-      return { op, page: pageRef(v.page, i), ...readModelFields(v, (m) => bad(m, i)) };
-    }
   }
 }
 

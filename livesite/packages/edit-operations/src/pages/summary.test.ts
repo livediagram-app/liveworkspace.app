@@ -35,7 +35,9 @@ describe('sizes and labels', () => {
   it('names a size with its turn where it has one', () => {
     expect(sizeLabel(page('p'))).toBe('A4 portrait');
     expect(sizeLabel(page('p', { orientation: 'landscape' }))).toBe('A4 landscape');
-    expect(sizeLabel(page('l', { size: 'logo', kind: 'logo' }))).toBe('1024 x 1024');
+    expect(sizeLabel(page('l', { size: 'device', kind: 'wireframe', device: 'browser' }))).toBe(
+      'Browser',
+    );
   });
 
   it('labels a page by place, name and kind', () => {
@@ -52,7 +54,7 @@ describe('sizes and labels', () => {
     expect(pageLabel({ ...base, place: 2, name: 'Cover', kind: 'wireframe' })).toBe(
       '2 Cover (wireframe)',
     );
-    expect(pageLabel({ ...base, place: 3, name: null, kind: 'logo' })).toBe('3 (logo)');
+    expect(pageLabel({ ...base, place: 3, name: null, kind: null })).toBe('3 (blank)');
   });
 });
 

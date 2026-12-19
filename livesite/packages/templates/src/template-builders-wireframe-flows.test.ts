@@ -120,16 +120,19 @@ describe('a flow’s links', () => {
     expect(dead, kind).toEqual([]);
   });
 
-  it('links every Project Tool screen to every other', () => {
-    const flow = WIREFRAME_FLOWS['wireframe-project-tool'];
-    buildWireframeFlowScreens('wireframe-project-tool').forEach((els, i) => {
+  it('links every Event Site page with the header to the tickets', () => {
+    const flow = WIREFRAME_FLOWS['wireframe-event-site'];
+    const tickets = wireframeFlowPages('wireframe-event-site').find((p) => p.name === 'Tickets')!;
+    buildWireframeFlowScreens('wireframe-event-site').forEach((els, i) => {
       const to = new Set(
         els.flatMap((el) => {
           const l = linkOf(el);
           return l?.kind === 'page' ? [l.pageId] : [];
         }),
       );
-      expect(to.size, flow.screens[i]!.name).toBe(flow.screens.length - 1);
+      // Register is the form alone, its brand mark leading home; the rest carry the site's header.
+      if (!['Tickets', 'Register'].includes(flow.screens[i]!.name))
+        expect(to.has(tickets.id), flow.screens[i]!.name).toBe(true);
     });
   });
 
@@ -143,21 +146,22 @@ describe('a flow’s links', () => {
     for (const l of links) expect(l.transition, kind).toBe(slide ? 'slide' : undefined);
   });
 
-  it('pressing Continue on a fresh Mobile App Wireframe’s Onboarding goes to Sign In', () => {
+  it('pressing See the Work on a fresh Portfolio’s Home goes to Work', () => {
     // Built the way an agent's or the api's tab is: the pages the template ships, the links on its elements.
-    const tab = buildTemplateTab('t', 'T', 'wireframe-mobile-app');
+    const tab = buildTemplateTab('t', 'T', 'wireframe-portfolio');
     const pages = tab.pages!;
-    const onboarding = layOutPages(pages)[0]!.rect;
-    const cont = tab.elements.find(
+    const home = layOutPages(pages)[0]!.rect;
+    const see = tab.elements.find(
       (el) =>
-        labelOf(el) === 'Continue' &&
+        labelOf(el) === 'See the Work' &&
         'x' in el &&
-        el.x >= onboarding.x &&
-        el.x <= onboarding.x + onboarding.width,
+        el.x >= home.x &&
+        el.x <= home.x + home.width,
     )!;
-    const to = resolveScreenLink(linkOf(cont)!, pages);
-    expect(to.state === 'page' && to.page.name).toBe('Sign In');
-    expect(linkOf(cont)!.transition).toBe('slide');
+    const to = resolveScreenLink(linkOf(see)!, pages);
+    expect(to.state === 'page' && to.page.name).toBe('Work');
+    // A browser changes page at once; only a phone, tablet or watch slides.
+    expect(linkOf(see)!.transition).toBeUndefined();
   });
 
   it('every flow’s links resolve on the tab an agent or the api makes', () => {
@@ -191,19 +195,16 @@ describe('a flow’s own words', () => {
     }
   });
 
-  it('reads no screen as another app’s', () => {
+  it('reads no screen as another site’s', () => {
     const words = (kind: WireframeFlowKind, screen: string) => {
       const i = WIREFRAME_FLOWS[kind].screens.findIndex((s) => s.name === screen);
       return buildWireframeFlowScreens(kind)[i]!.map(labelOf).join(' | ');
     };
-    expect(words('wireframe-travel-app', 'Results')).not.toContain('Linen');
-    expect(words('wireframe-music-app', 'Browse')).not.toContain('Photos');
-    expect(words('wireframe-music-app', 'Search')).not.toContain('Shirt');
-    expect(words('wireframe-video-app', 'Search')).not.toContain('Shirt');
-    expect(words('wireframe-ride-app', 'Updates')).not.toContain('liked your photo');
-    expect(words('wireframe-watch-music', 'Up Next')).not.toContain('Design Review');
-    expect(words('wireframe-mobile-app', 'Product')).not.toContain('Product Name');
-    expect(words('wireframe-music-app', 'Podcast')).not.toMatch(/Oct -/);
+    expect(words('wireframe-portfolio', 'Case Study')).not.toContain('Burning Out');
+    expect(words('wireframe-portfolio', 'Work')).not.toContain('October 2026');
+    expect(words('wireframe-event-site', 'Tickets')).not.toContain('$12/mo');
+    expect(words('wireframe-event-site', 'Register')).not.toContain('Free for 14 days');
+    expect(words('wireframe-event-site', 'Speakers')).not.toContain('calm tools');
   });
 
   it('names a different product in every flow', () => {

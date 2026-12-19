@@ -100,9 +100,9 @@ describe('applyReplace on an existing tab', () => {
   // lands it; before, only its elements did, placed on pages the tab did not have.
   it('lands a template whole on the tab: its pages and the mode it opens in, the tab keeping its own theme', () => {
     const { tab: next } = applied(
-      applyReplace(themed('ocean'), { template: 'logo-design' }, options),
+      applyReplace(themed('ocean'), { template: 'wireframe-portfolio' }, options),
     );
-    const made = buildTemplateTab('x', 'x', 'logo-design', 'ocean');
+    const made = buildTemplateTab('x', 'x', 'wireframe-portfolio', 'ocean');
     expect(next).toMatchObject({
       id: 'main',
       name: 'Checkout flow',
@@ -115,7 +115,7 @@ describe('applyReplace on an existing tab', () => {
 
   it('builds a template with the tab theme', () => {
     const { tab } = applied(
-      applyReplace(themed('ocean'), { template: 'wireframe-mobile-app' }, options),
+      applyReplace(themed('ocean'), { template: 'wireframe-online-store' }, options),
     );
     expect(tab.elements.length).toBeGreaterThan(0);
     expect(tab.name).toBe('Checkout flow');
@@ -169,7 +169,7 @@ describe('applyReplace for a new tab', () => {
   });
 
   it('builds a template tab whole, with its pages', () => {
-    const { tab } = applied(applyReplace(null, { template: 'logo-design' }, options));
+    const { tab } = applied(applyReplace(null, { template: 'wireframe-portfolio' }, options));
     expect(tab).toMatchObject({ id: 'new-tab', templateChosen: true });
     expect(tab.pages?.length).toBeGreaterThan(0);
   });
@@ -215,7 +215,7 @@ describe('applyReplace refusals', () => {
   it('names the templates for an unknown one', () => {
     const rejection = refusal({ template: 'nope' });
     expect(rejection.details).toEqual(['template="nope": not a template']);
-    expect(rejection.hint).toContain('logo-design');
+    expect(rejection.hint).toContain('wireframe-portfolio');
     expect(refusal({ template: 7 }).code).toBe('invalid_value');
   });
 

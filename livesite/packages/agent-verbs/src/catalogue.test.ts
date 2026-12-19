@@ -219,12 +219,12 @@ describe('the verbs the CLI handles', () => {
     expect(tabRender.text!({ lines: ['p'] })).toEqual(['p']);
     expect(exportAll.text!({ paths: ['a'], designs: 1, exit: 0 })).toEqual([
       'a',
-      '1 design · 1 file',
+      '1 site · 1 file',
     ]);
     expect(exportAll.text!({ paths: ['a', 'b'], designs: 2, exit: 0 })).toEqual([
       'a',
       'b',
-      '2 designs · 2 files',
+      '2 sites · 2 files',
     ]);
     expect([
       exportAll.quiet!({ paths: ['a'], designs: 1, exit: 0 }),

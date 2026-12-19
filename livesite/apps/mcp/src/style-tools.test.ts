@@ -107,9 +107,7 @@ describe('style_design', () => {
     const { handler } = api();
     const out = await call(handler, { tabId: 'nope', theme: 'forest' });
     expect(out.isError).toBe(true);
-    expect(out.content[0]!.text).toBe(
-      'No tab "nope" in this design. Tabs: Logos (t1), Icons (t2).',
-    );
+    expect(out.content[0]!.text).toBe('No tab "nope" in this site. Tabs: Logos (t1), Icons (t2).');
   });
 
   it('stops at a refused tab, naming it and the tabs restyled before it', async () => {

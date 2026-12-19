@@ -21,22 +21,14 @@ import {
   type WireframeFrameLook,
 } from '@livesite/design';
 import { layoutCatalogueFor } from '@livesite/templates';
-import {
-  MODEL_MAX_PARTS,
-  PART_SHAPES,
-  PLATES,
-  SURFACES,
-  type PlateId,
-  type SurfaceId,
-} from '@livesite/model-engine';
 
 const layoutIds = (kind: PageKind) =>
   layoutCatalogueFor(kind)
     .layouts.map((l) => l.id)
     .join(', ');
 
-const url = z.string().describe('Link that opens the design in the livesite editor.');
-const designId = z.string().describe('The design (from find_designs).');
+const url = z.string().describe('Link that opens the site in the livesite editor.');
+const designId = z.string().describe('The site (from find_designs).');
 const tabId = z.string().optional().describe('The tab. Absent: the first tab.');
 const pageRef = z
   .union([z.string(), z.number().int().min(1)])
@@ -44,13 +36,13 @@ const pageRef = z
 const size = z
   .enum(PAGE_SIZE_IDS as [PageSizeId, ...PageSizeId[]])
   .describe(
-    'Page size: logo (1024) for logo pages; a wireframe page is its device (use device, not ' +
-      'size); a4 is a blank page\u2019s, whose kind is not chosen yet. fit is never chosen.',
+    'Page size: a wireframe page is its device (use device, not size); a4 is a blank ' +
+      'page\u2019s, whose kind is not chosen yet. fit is never chosen.',
   );
 const orientation = z
   .enum(['portrait', 'landscape'])
   .describe(
-    'Portrait or landscape. Logo pages have none; a wireframe page turns while its device is a phone or tablet.',
+    'Portrait or landscape. A wireframe page turns while its device is a phone or tablet; a browser, laptop or desktop has none.',
   );
 // A wireframe page's device (docs/specs/007-editor/wireframe-pages.md "The devices").
 const device = z
@@ -90,17 +82,14 @@ const background = z
     pattern: z
       .enum(['dots', 'grid', 'lines', 'none'])
       .optional()
-      .describe('A pattern over the fill: dots, grid, lines, or none. Logo pages take none.'),
+      .describe('A pattern over the fill: dots, grid, lines, or none.'),
     paper: z.literal(true).optional().describe('Back to the plain paper.'),
   })
-  .describe(
-    'The page’s background: one of color, gradient or paper, and optionally a pattern. A photo page has none.',
-  );
+  .describe('The page’s background: one of color, gradient or paper, and optionally a pattern.');
 const layout = z
   .string()
   .describe(
-    `A ready-made arrangement put onto the page in place of what is on it. Logo: ${layoutIds('logo')}. ` +
-      `Wireframe: ${layoutIds('wireframe')} ` +
+    `A ready-made arrangement put onto the page in place of what is on it: ${layoutIds('wireframe')} ` +
       '(the wf-watch-* on a watch only, the rest anywhere else).',
   );
 // A layout's words by slot (docs/specs/024-agents/pages-for-agents.md "Text slots").
@@ -136,48 +125,6 @@ const text = z
   .describe(
     "Words for the layout's sample text, by slot; a slot left out keeps its sample. The page's texts in the answer name each slot.",
   );
-// A model page's part (docs/specs/032-model/model-pages.md "Agents"): mm, Z up, the plate's centre the origin.
-const mm3 = z.tuple([z.number(), z.number(), z.number()]);
-const plate = z.enum(Object.keys(PLATES) as [PlateId, ...PlateId[]]).describe(
-  `The printer's build plate: ${Object.entries(PLATES)
-    .map(([id, p]) => `${id} (${p.label}, ${p.width} x ${p.depth} mm)`)
-    .join(', ')}.`,
-);
-// Which printer takes which surface is left to the refusal, which names them (the list cost 300 bytes of tools/list).
-const surface = z
-  .enum(Object.keys(SURFACES) as [SurfaceId, ...SurfaceId[]])
-  .describe("The plate's surface, one its printer takes (absent: the one it ships with).");
-const part = z
-  .object({
-    id: z.string().max(64).optional().describe('Absent makes one.'),
-    shape: z
-      .enum(PART_SHAPES)
-      .describe(
-        'wedge: a ramp down to +X; text: 3D words; outline: an SVG path; mesh: an imported model, kept by sending its "mesh" back.',
-      ),
-    size: mm3.describe('X, Y, Z in mm before turning, 0.1 to 1000.'),
-    at: mm3
-      .optional()
-      .describe("Centre X, Y and bottom Z, mm from the plate's centre (default 0,0,0)."),
-    turn: mm3.optional().describe('Degrees about fixed X, Y, Z, about its centre.'),
-    hole: z.boolean().optional().describe('Cuts its group’s solids; never prints.'),
-    colour: z.string().optional().describe('Its filament colour, #rrggbb.'),
-    group: z.string().max(64).optional().describe('Parts sharing it are joined, their holes cut.'),
-    name: z.string().max(60).optional(),
-    radius: z.number().optional().describe("A box's corner radius, mm."),
-    sides: z.number().int().optional().describe('A cylinder, cone or pyramid’s sides, 3 to 64.'),
-    top: z.number().optional().describe("A cone's top as a share of its base, 0 to 1."),
-    wall: z.number().optional().describe("A tube's wall, mm."),
-    thickness: z.number().optional().describe("A torus's ring thickness, mm."),
-    text: z.string().max(100).optional().describe("Text's words."),
-    path: z
-      .string()
-      .max(50000)
-      .optional()
-      .describe("An outline's SVG path, stretched to its size."),
-    mesh: z.string().max(64).optional().describe("An imported model's triangles, as read."),
-  })
-  .strict();
 const name = z
   .string()
   .max(PAGE_NAME_MAX)
@@ -189,9 +136,9 @@ const pageChange = z
       .object({
         op: z.literal('add').describe('Add a page.'),
         kind: z
-          .enum(['logo', 'wireframe', 'photo', 'model'])
+          .enum(['wireframe'])
           .describe(
-            "What the page is for (wireframe: a screen framed as a device; photo: an empty picture, edited in the editor; model: a 3D model to print, set with the model change): the tab's own kind (its first page's), as every page of a tab is one kind.",
+            'What the page is for: wireframe, a page of the site framed as a device (browser for desktop, ipad for tablet, iphone for phone).',
           ),
         size: size.optional(),
         orientation: orientation.optional(),
@@ -203,20 +150,6 @@ const pageChange = z
         device: device.optional(),
         frameLook: frameLook.optional(),
         systemBars: systemBars.optional(),
-        width: z
-          .number()
-          .int()
-          .min(1)
-          .max(8192)
-          .optional()
-          .describe('A photo page’s width in px (default 1920).'),
-        height: z
-          .number()
-          .int()
-          .min(1)
-          .max(8192)
-          .optional()
-          .describe('A photo page’s height in px (default 1080).'),
       })
       .describe('A new page; on a fresh tab its empty first page becomes it.'),
     z
@@ -260,24 +193,11 @@ const pageChange = z
         page: pageRef,
       })
       .describe(
-        'Every other page of the same kind (every logo page, say) takes this page’s background and pattern, as the Background tab’s Apply to All; a locked page keeps its own.',
+        'Every other page of the same kind takes this page’s background and pattern, as the Background tab’s Apply to All; a locked page keeps its own.',
       ),
     z
       .object({ op: z.literal('delete').describe('Delete a page.'), page: pageRef })
       .describe('Delete a page and what is on it. Never the last.'),
-    z
-      .object({
-        op: z.literal('model').describe("Set a model page's parts."),
-        page: pageRef,
-        parts: z
-          .array(part)
-          .max(MODEL_MAX_PARTS)
-          .optional()
-          .describe('Every part, in order: any left out are removed.'),
-        plate: plate.optional(),
-        surface: surface.optional(),
-      })
-      .describe("A 3D model's parts and plate, in mm. Read its parts first to change some."),
   ])
   .describe('One page change.');
 
@@ -301,9 +221,7 @@ const pageOut = z
     kind: z
       .string()
       .nullable()
-      .describe(
-        'logo, wireframe, photo or model; null for a blank page whose kind is not chosen yet.',
-      ),
+      .describe('wireframe; null for a blank page whose kind is not chosen yet.'),
     size: z.string().describe('Its size id.'),
     orientation: z.string().nullable().describe('portrait, landscape, or null for none.'),
     rect: canvasRect.describe(
@@ -332,20 +250,6 @@ const pageOut = z
     device: z.string().optional().describe('A wireframe page’s device.'),
     frameLook: z.string().optional().describe('A wireframe page’s frame look.'),
     systemBars: z.boolean().optional().describe('Whether a wireframe page shows its system bars.'),
-    plate: z.string().optional().describe("A model page's plate id."),
-    plateSize: z
-      .object({
-        label: z.string().describe('The printers it fits.'),
-        width: z.number().describe('X, mm.'),
-        depth: z.number().describe('Y, mm.'),
-      })
-      .optional()
-      .describe("A model page's plate."),
-    surface: z.string().optional().describe("A model page's plate surface id."),
-    parts: z
-      .array(z.record(z.string(), z.unknown()))
-      .optional()
-      .describe("A model page's parts, each with its id, in the model change's fields."),
     screen: canvasRect
       .optional()
       .describe(
@@ -355,7 +259,7 @@ const pageOut = z
   .describe('A page as it is now.');
 
 const answerOut = {
-  designId: z.string().describe('The design id.'),
+  designId: z.string().describe('The site id.'),
   tabId: z.string().describe('The tab changed.'),
   lines: z.array(z.string()).describe('What was done, one line each.'),
   pages: z.array(pageOut).describe('Every page of the tab as it now is.'),

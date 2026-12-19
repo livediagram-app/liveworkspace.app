@@ -169,15 +169,15 @@ async function tabsFileOf(ctx: VerbContext, file: string, flags: StyleFlags, hin
 
 export const designCreate = defineVerb({
   id: 'design.create',
-  summary: 'Create a design, empty or from elements or a template',
-  description: `Creates a design, compiled by the api: one tab from -f (elements), --template or both (the elements added onto it), empty without either, or up to ${MAX_TABS} tabs from --tabs (a JSON list of {name, elements, template, theme}). Prints its ref, name and link.`,
+  summary: 'Create a site, empty or from elements or a template',
+  description: `Creates a site, compiled by the api: one tab from -f (elements), --template or both (the elements added onto it), empty without either, or up to ${MAX_TABS} tabs from --tabs (a JSON list of {name, elements, template, theme}). Prints its ref, name and link.`,
   behaviour: 'write',
   input: z.object({
-    name: z.string().min(1).describe('The new design\u2019s name'),
+    name: z.string().min(1).describe('The new site\u2019s name'),
     tab: z
       .string()
       .optional()
-      .describe('The first tab\u2019s name; the design\u2019s name by default'),
+      .describe('The first tab\u2019s name; the site\u2019s name by default'),
     ...sourceFlags,
     tabs: z.string().optional().describe('A JSON file of tabs, or - for stdin'),
     ...styleFlags,
@@ -202,7 +202,7 @@ export const designCreate = defineVerb({
     const count = design.tabs.length;
     return {
       id: design.id,
-      text: `+ design ${refOf(design.id)} ${JSON.stringify(design.name)} · ${count} tab${count === 1 ? '' : 's'} · ${ctx.host}/design/${design.id}`,
+      text: `+ site ${refOf(design.id)} ${JSON.stringify(design.name)} · ${count} tab${count === 1 ? '' : 's'} · ${ctx.host}/design/${design.id}`,
     };
   },
   text: lineText,
@@ -214,14 +214,14 @@ export const designCreate = defineVerb({
       'livesite design create "Shop" -f screens.json --theme ocean --finish sketch',
       'livesite design create "Launch" --tabs tabs.json',
     ],
-    prints: '+ design <ref> "<name>" · <n> tabs · <link>',
+    prints: '+ site <ref> "<name>" · <n> tabs · <link>',
   },
 });
 
 export const designRename = defineVerb({
   id: 'design.rename',
-  summary: 'Rename a design',
-  description: 'Gives a design a new name.',
+  summary: 'Rename a site',
+  description: 'Gives a site a new name.',
   behaviour: 'write',
   input: z.object({ doc: docArg, name: z.string().min(1).describe('The new name') }),
   output: lineOutput,
@@ -233,7 +233,7 @@ export const designRename = defineVerb({
     });
     return {
       id: found.id,
-      text: `~ design ${refOf(found.id)} ${JSON.stringify(found.name)}→${JSON.stringify(design.name)}`,
+      text: `~ site ${refOf(found.id)} ${JSON.stringify(found.name)}→${JSON.stringify(design.name)}`,
     };
   },
   text: lineText,
@@ -244,7 +244,7 @@ export const designRename = defineVerb({
       'livesite design rename "Auth flow" "Sign-in flow"',
       'livesite design rename 3f9c "Sign-in flow"',
     ],
-    prints: '~ design <ref> "<old>"→"<new>"',
+    prints: '~ site <ref> "<old>"→"<new>"',
   },
 });
 
@@ -267,7 +267,7 @@ export const designShare = defineVerb({
     requireSignIn: z
       .boolean()
       .optional()
-      .describe('only signed-in accounts open the design\u2019s links, no guests'),
+      .describe('only signed-in accounts open the site\u2019s links, no guests'),
     domains: z
       .string()
       .max(8000)
@@ -308,8 +308,8 @@ export const designShare = defineVerb({
 
 export const designRm = defineVerb({
   id: 'design.rm',
-  summary: `Move a design to the Trash (${TRASH_DAYS_PHRASE})`,
-  description: `Moves a design to the Trash, where it can be restored for ${TRASH_DAYS_PHRASE} (the space owner's plan).`,
+  summary: `Move a site to the Trash (${TRASH_DAYS_PHRASE})`,
+  description: `Moves a site to the Trash, where it can be restored for ${TRASH_DAYS_PHRASE} (the space owner's plan).`,
   behaviour: 'destructive',
   input: z.object({ doc: docArg }),
   output: lineOutput,
@@ -318,7 +318,7 @@ export const designRm = defineVerb({
     const res = await send(ctx, docPath(found.id), { method: 'DELETE' });
     return {
       id: found.id,
-      text: `- design ${refOf(found.id)} ${JSON.stringify(found.name)} · in the Trash for ${trashDaysWords(restorableDaysOf(res.headers))} · restore: livesite design restore ${found.id}`,
+      text: `- site ${refOf(found.id)} ${JSON.stringify(found.name)} · in the Trash for ${trashDaysWords(restorableDaysOf(res.headers))} · restore: livesite design restore ${found.id}`,
     };
   },
   text: lineText,
@@ -326,17 +326,17 @@ export const designRm = defineVerb({
   cli: {
     positionals: ['doc'],
     examples: ['livesite design rm "Old draft"', 'livesite design rm 3f9c'],
-    prints: '- design <ref> "<name>" · in the Trash · the restore command',
+    prints: '- site <ref> "<name>" · in the Trash · the restore command',
   },
 });
 
 export const designRestore = defineVerb({
   id: 'design.restore',
-  summary: 'Bring a design back from the Trash',
+  summary: 'Bring a site back from the Trash',
   description:
-    'Restores a design from the Trash to its folder, or the root of its space when that folder is gone.',
+    'Restores a site from the Trash to its folder, or the root of its space when that folder is gone.',
   behaviour: 'write',
-  input: z.object({ doc: z.string().describe('A name or id prefix of a design in the Trash') }),
+  input: z.object({ doc: z.string().describe('A name or id prefix of a site in the Trash') }),
   output: lineOutput,
   run: async (ctx, input) => {
     const { trash } = await ctx.api.json<{ trash: TrashedDesign[] }>('/trash');
@@ -353,7 +353,7 @@ export const designRestore = defineVerb({
         status: 404,
         code: matches.length ? 'ambiguous' : 'not_found',
         message: matches.length
-          ? `"${input.doc}" matches ${matches.length} designs in the Trash`
+          ? `"${input.doc}" matches ${matches.length} sites in the Trash`
           : `nothing in the Trash matches "${input.doc}"`,
         lines: (matches.length ? matches : trash.slice(0, 5)).map(
           (d) => `${refs.get(d.id)}  ${JSON.stringify(d.name)}  ${d.teamName ?? 'personal'}`,
@@ -364,7 +364,7 @@ export const designRestore = defineVerb({
     await ctx.api.json(`/trash/${encodeURIComponent(doc!.id)}/restore`, { method: 'POST' });
     return {
       id: doc!.id,
-      text: `+ design ${refOf(doc!.id)} ${JSON.stringify(doc!.name)} restored`,
+      text: `+ site ${refOf(doc!.id)} ${JSON.stringify(doc!.name)} restored`,
     };
   },
   text: lineText,
@@ -372,7 +372,7 @@ export const designRestore = defineVerb({
   cli: {
     positionals: ['doc'],
     examples: ['livesite design restore "Old draft"', 'livesite design restore 3f9c2a71'],
-    prints: '+ design <ref> "<name>" restored',
+    prints: '+ site <ref> "<name>" restored',
   },
 });
 
@@ -460,7 +460,7 @@ export const tabAdd = defineVerb({
     flags: { file: { short: 'f' } },
     examples: [
       'livesite tab add "Auth flow" Details -f detail.mmd',
-      'livesite tab add 3f9c Logo --template blank-logo --theme ocean --finish sketch',
+      'livesite tab add 3f9c Phone --template blank-wireframe-phone --theme ocean --finish sketch',
     ],
     prints: '+ tab <id> "<name>", the result lines, then the footer with the tab rm that undoes it',
   },
@@ -507,7 +507,7 @@ export const tabRename = defineVerb({
 export const tabRm = defineVerb({
   id: 'tab.rm',
   summary: 'Delete a tab',
-  description: 'Deletes one tab of a design; the other tabs stay.',
+  description: 'Deletes one tab of a site; the other tabs stay.',
   behaviour: 'destructive',
   input: z.object({ doc: docArg, tab: z.string().describe('The tab, by name or id prefix') }),
   output: lineOutput,

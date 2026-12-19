@@ -8,17 +8,17 @@ import { z } from 'zod';
 import { foundArchived } from './archive-tools';
 import { addedTabFolder, listedTab } from './tab-folder-tools';
 
-const url = z.string().describe('Link that opens the design in the livesite editor.');
-const designId = z.string().describe('The design id.');
+const url = z.string().describe('Link that opens the site in the livesite editor.');
+const designId = z.string().describe('The site id.');
 const tabId = z.string().describe('The tab id.');
 
 export const findDesignsOutput = {
-  count: z.number().int().describe('How many designs matched.'),
+  count: z.number().int().describe('How many sites matched.'),
   designs: z
     .array(
       z.object({
         id: designId,
-        name: z.string().describe('The design name.'),
+        name: z.string().describe('The site name.'),
         updatedAt: z.number().describe('When it was last saved, as a ms epoch.'),
         library: z
           .string()
@@ -32,7 +32,7 @@ export const findDesignsOutput = {
 
 export const readDesignOutput = {
   id: designId,
-  name: z.string().describe('The design name.'),
+  name: z.string().describe('The site name.'),
   tab: z
     .object({
       id: tabId,
@@ -55,7 +55,7 @@ export const readDesignOutput = {
     .describe('The components view text (view "components"): every main, not one tab.'),
   tabs: z
     .array(listedTab)
-    .describe('Every tab of the design, in order: pass one as tabId to read it.'),
+    .describe('Every tab of the site, in order: pass one as tabId to read it.'),
   url,
 };
 
@@ -100,7 +100,7 @@ export const listTemplatesOutput = {
 
 export const createDesignOutput = {
   id: designId,
-  designId: designId.describe('The design id again, under the name the other tools take it by.'),
+  designId: designId.describe('The site id again, under the name the other tools take it by.'),
   name: z.string().describe('The stored name (shortened if it was over the cap).'),
   tabCount: z.number().int().describe('How many tabs were created.'),
   tabIds: z.array(z.string()).describe('The new tab ids, in order.'),
@@ -141,7 +141,7 @@ export const addTabOutput = {
 
 export const updateDesignOutput = {
   id: designId,
-  designId: designId.describe('The design id again, under the name the other tools take it by.'),
+  designId: designId.describe('The site id again, under the name the other tools take it by.'),
   tabId: tabId.describe('The tab that was edited.'),
   url,
   ...changesetAnswer,
@@ -169,11 +169,11 @@ export const shareDesignOutput = {
 };
 
 export const renameDesignOutput = {
-  renamed: z.enum(['design', 'tab']).describe('Whether the design or one of its tabs was renamed.'),
+  renamed: z.enum(['design', 'tab']).describe('Whether the site or one of its tabs was renamed.'),
   name: z.string().describe('The stored name (shortened if it was over the cap).'),
-  id: designId.optional().describe('The renamed design id (design renames).'),
+  id: designId.optional().describe('The renamed site id (site renames).'),
   tabId: tabId.optional().describe('The renamed tab id (tab renames).'),
-  url: url.optional().describe('Link that opens the design (design renames).'),
+  url: url.optional().describe('Link that opens the site (site renames).'),
 };
 
 export const styleDesignOutput = {
@@ -192,15 +192,15 @@ export const styleDesignOutput = {
 };
 
 export const deleteDesignOutput = {
-  deleted: z.enum(['design', 'tab']).describe('Whether the design or one of its tabs was deleted.'),
+  deleted: z.enum(['design', 'tab']).describe('Whether the site or one of its tabs was deleted.'),
   designId,
   tabId: tabId.optional().describe('The deleted tab id (tab deletes).'),
-  trashed: z.boolean().optional().describe('True when the design went to the Trash.'),
+  trashed: z.boolean().optional().describe('True when the site went to the Trash.'),
   restorableForDays: z
     .number()
     .int()
     .optional()
-    .describe('Days the design can be restored with restore_design before it is purged.'),
+    .describe('Days the site can be restored with restore_design before it is purged.'),
 };
 
 export const listTrashOutput = {
@@ -208,7 +208,7 @@ export const listTrashOutput = {
     .array(
       z.object({
         id: designId,
-        name: z.string().describe('The design name.'),
+        name: z.string().describe('The site name.'),
         library: z
           .string()
           .describe('Whose Trash: "personal", or the name of the team (or "team").'),
@@ -221,12 +221,12 @@ export const listTrashOutput = {
         purgeAt: z.string().describe('When it is purged for good, as an ISO timestamp.'),
       }),
     )
-    .describe('The designs that can still be restored.'),
+    .describe('The sites that can still be restored.'),
 };
 
 export const restoreDesignOutput = {
   restored: z.literal('design').describe('Always "design": tabs have no Trash.'),
   id: designId,
-  name: z.string().nullable().describe('The restored design name, or null if unknown.'),
+  name: z.string().nullable().describe('The restored site name, or null if unknown.'),
   url,
 };

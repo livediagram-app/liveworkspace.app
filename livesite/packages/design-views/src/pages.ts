@@ -1,12 +1,7 @@
 // The `pages` view (docs/specs/024-agents/pages-for-agents.md "Reading: the pages view"): an
 // Pages tab's pages in row order, each with its rectangle and the refs of what is on it, and the
 // layouts each kind on the tab offers. Kept to the budget like every view: whole lines in order, then what was left out.
-import {
-  pageSummaries,
-  type ModelPartSummary,
-  type PagesView,
-  type ViewDoor,
-} from '@livesite/api-schema';
+import { pageSummaries, type PagesView, type ViewDoor } from '@livesite/api-schema';
 import {
   elementIdsOnPage,
   pagesOf,
@@ -15,7 +10,6 @@ import {
   type Element,
   type PageKind,
 } from '@livesite/design';
-import { listedLayers, photosOf } from '@livesite/photo-engine';
 import { layoutCatalogueFor } from '@livesite/templates';
 import { fitLines, fitOf, type ViewLine, type ViewResult } from './budget';
 import { headerLine, viewHeader } from './header';
@@ -32,33 +26,7 @@ const PAGE = { one: 'page line', many: 'page lines' };
 const LAYOUTS = { one: 'layout line', many: 'layout lines' };
 const ELEMENT = { one: 'element line', many: 'element lines' };
 
-const KIND_ORDER: readonly PageKind[] = ['logo', 'wireframe', 'photo'];
-const PHOTO_LAYER = { one: 'layer line', many: 'layer lines' };
-const MODEL_PART = { one: 'part line', many: 'part lines' };
-
-const mm = (v: number) => String(Math.round(v * 100) / 100);
-const triple = (v: readonly number[]) => v.map(mm).join(',');
-
-/** One part of a model page, as the "model" change takes it back. */
-export function modelPartLine(p: ModelPartSummary): string {
-  const bits = [
-    `part ${p.id}`,
-    p.shape,
-    ...(p.name ? [jsonString(p.name)] : []),
-    ...(p.text ? [`text ${jsonString(p.text)}`] : []),
-    `${p.size.map(mm).join('x')} mm`,
-    `at ${triple(p.at)}`,
-    ...(p.turn && p.turn.some((t) => t) ? [`turn ${triple(p.turn)}`] : []),
-    p.hole ? 'hole' : p.colour,
-    ...(p.group ? [`group ${p.group}`] : []),
-    ...(p.radius ? [`radius ${mm(p.radius)}`] : []),
-    ...(p.sides ? [`sides ${p.sides}`] : []),
-    ...(p.top !== undefined ? [`top ${mm(p.top)}`] : []),
-    ...(p.wall ? [`wall ${mm(p.wall)}`] : []),
-    ...(p.thickness ? [`thickness ${mm(p.thickness)}`] : []),
-  ];
-  return bits.join(' · ');
-}
+const KIND_ORDER: readonly PageKind[] = ['wireframe'];
 
 const sizeName = (size: keyof typeof PAGE_SIZES, orientation: 'portrait' | 'landscape' | null) => {
   const s = PAGE_SIZES[size];
@@ -109,9 +77,8 @@ export function pagesView(model: ViewModel, options: PagesOptions = {}): ViewRes
       .filter((id) => printed.has(id))
       .map((id) => model.refs.refOf(id)),
   }));
-  // Kinds that take layouts: not a photo (its picture).
-  const kinds = KIND_ORDER.filter((k) => k !== 'photo' && pages.some((p) => p.kind === k));
-  const photos = photosOf(tab);
+  // Kinds on the tab, each with the layouts it takes.
+  const kinds = KIND_ORDER.filter((k) => pages.some((p) => p.kind === k));
   const layouts = kinds.map((kind) => ({
     kind,
     layouts: layoutCatalogueFor(kind).layouts.map((l) => ({ id: l.id, label: l.label })),
@@ -124,13 +91,8 @@ export function pagesView(model: ViewModel, options: PagesOptions = {}): ViewRes
     const { x, y, width, height } = p.rect;
     const on = new Set(p.refs);
     const nodes = reading.filter((node) => on.has(model.refs.refOf(node.el.id)));
-    const photo = p.kind === 'photo' ? photos[p.id] : undefined;
     const facts = [
-      photo
-        ? `photo ${photo.width}x${photo.height} px, ${photo.layers.length} layer${photo.layers.length === 1 ? '' : 's'}`
-        : p.kind === 'model'
-          ? `model on ${p.plateSize!.width}x${p.plateSize!.depth} mm plate (${p.plate}), ${p.parts!.length} part${p.parts!.length === 1 ? '' : 's'}`
-          : `${p.kind ?? 'blank'} ${sizeName(p.size, p.orientation)}`,
+      `${p.kind ?? 'blank'} ${sizeName(p.size, p.orientation)}`,
       `at ${x},${y} ${width}x${height}`,
       ...(p.background ? [`background ${p.background}`] : []),
       ...(p.locked ? ['locked'] : []),
@@ -140,18 +102,6 @@ export function pagesView(model: ViewModel, options: PagesOptions = {}): ViewRes
       text: `page ${p.place}${p.name ? ` ${jsonString(p.name)}` : ''} ${p.id} · ${facts.join(' · ')}`,
       noun: PAGE,
     });
-    // A photo's layers, top first, as the Layers tab lists them (docs/specs/031-photo/photo-pages.md
-    // "Agents"): name, kind, visibility, opacity and blend mode.
-    if (photo)
-      for (const { layer, depth } of listedLayers(photo.layers))
-        lines.push({
-          text: `${'  '.repeat(depth + 1)}layer ${jsonString(layer.name)} · ${layer.layerKind}${layer.visible === false ? ' · hidden' : ''}${layer.opacity !== undefined && layer.opacity < 1 ? ` · ${Math.round(layer.opacity * 100)}%` : ''}${layer.blend ? ` · ${layer.blend}` : ''}`,
-          noun: PHOTO_LAYER,
-        });
-    // A model's parts (docs/specs/032-model/model-pages.md "Agents"), in the model's order: what the "model" change
-    // sets, in mm, Z up, `at` the part's bottom centre.
-    for (const part of p.kind === 'model' ? p.parts! : [])
-      lines.push({ text: `  ${modelPartLine(part)}`, noun: MODEL_PART });
     // What is on it, one outline line each: the refs and text a layout's sample is replaced by.
     for (const node of nodes) {
       lines.push({ text: outlineLine(model, node, 1), noun: ELEMENT });

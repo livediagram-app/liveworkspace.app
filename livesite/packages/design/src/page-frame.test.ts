@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createShape } from './shape-factory';
-import { layOutPages, newLogoPage } from './page';
+import { layOutPages } from './page';
 import type { PageImageFill } from './page-image';
 import { pageExportFrame, pageGradientLine, pageImageSvg, pagePatternInk } from './page-frame';
 import type { Element } from './index';
@@ -101,14 +101,6 @@ describe('a page’s frame', () => {
     );
     // rgba(): the PNG renderer reads no slash alpha (it painted "rgb(15 23 42 / 0.1)" solid black).
     expect(pagePatternInk(undefined)).toBe('rgba(15, 23, 42, 0.1)');
-  });
-
-  it('leaves a logo page’s plain paper see-through when asked', () => {
-    const [logo] = layOutPages([newLogoPage('l')]);
-    expect(pageExportFrame(logo!, { transparentPaper: true })).toMatchObject({
-      transparent: true,
-      backgroundSvg: '',
-    });
   });
 
   it('holds what reaches onto the page, an arrow by its ends', () => {

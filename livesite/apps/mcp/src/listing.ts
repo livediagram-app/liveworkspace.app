@@ -4,7 +4,6 @@ import { mcpListing } from '@liveworkspace/mcp-kit/listing';
 
 export const LISTING = mcpListing({
   product: 'livesite',
-  description:
-    'Create, edit, share and render logos, wireframes, photo edits and 3D models on livesite.app.',
+  description: 'Create, edit, share and render websites and their pages on livesite.app.',
   version: '0.1.0',
 });

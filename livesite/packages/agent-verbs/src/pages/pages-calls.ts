@@ -51,7 +51,7 @@ export async function pagesTabOf(
   try {
     const id = tabId ?? (await firstTabId(api, designId));
     if (id === null)
-      return { ok: false, code: 'tab_needed', message: 'This design has no tab you can reach.' };
+      return { ok: false, code: 'tab_needed', message: 'This site has no tab you can reach.' };
     const { tab } = await api.json<TabResponse>(tabPath(designId, id));
     return { tabId: id, tab };
   } catch (err) {
@@ -84,7 +84,7 @@ async function missingTab(
     return {
       ok: false,
       code: 'unknown_tab',
-      message: `No tab "${tabId}" in this design. Tabs: ${tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`,
+      message: `No tab "${tabId}" in this site. Tabs: ${tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`,
     };
   } catch {
     return null;

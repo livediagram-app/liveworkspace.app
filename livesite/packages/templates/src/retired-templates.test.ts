@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { resolveTemplate } from './template-tab';
 import { isTemplateKind, templateKindOf, TEMPLATES } from './templates';
 
-// The retired device wireframes make their wireframe-page replacements, and Blank Illustration makes Blank Tab.
+// The retired Browser Wireframe makes its wireframe-page replacement, and Blank Illustration makes Blank Tab.
 describe('retired templates', () => {
   it.each([
-    ['mobile-wireframe', 'wireframe-mobile-app'],
-    ['laptop-wireframe', 'wireframe-dashboard'],
     ['browser-wireframe', 'wireframe-website'],
     // Blank Illustration was the empty page that asks what it is for: Blank Tab.
     ['blank-illustration', 'blank'],
@@ -18,9 +16,13 @@ describe('retired templates', () => {
   });
 
   it('passes a live kind through and refuses anything else', () => {
-    expect(templateKindOf('logo-design')).toBe('logo-design');
-    // Cut with the slide page kind and the infographics.
+    expect(templateKindOf('wireframe-portfolio')).toBe('wireframe-portfolio');
+    // Cut with the slide page kind and the infographics, and the logo, photo and 3D model pages (not-in-livesite.md).
     expect(templateKindOf('slide-deck')).toBeNull();
+    expect(templateKindOf('logo-design')).toBeNull();
+    expect(templateKindOf('photo-edit')).toBeNull();
+    expect(templateKindOf('model-keyring')).toBeNull();
+    expect(templateKindOf('mobile-wireframe')).toBeNull();
     expect(templateKindOf('event-poster')).toBeNull();
     // livediagram's other templates are no kind here.
     expect(templateKindOf('kanban')).toBeNull();

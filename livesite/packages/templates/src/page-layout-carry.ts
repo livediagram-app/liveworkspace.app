@@ -11,7 +11,6 @@ import {
   type ShapeElement,
   type TextElement,
 } from '@livesite/design';
-import { LOGO_LAYOUTS } from './logo-layouts';
 import { WIREFRAME_LAYOUTS } from './wireframe-layouts';
 import type { LayoutBox } from './page-layout-kit';
 
@@ -271,8 +270,8 @@ function placeholders(): { labels: Set<string>; shapes: Set<string> } {
   if (marked) return marked;
   const labels = new Set<string>(['']);
   const shapes = new Set<string>();
-  // Every catalogue's: a wireframe screen's "Welcome Back" and its Sign In button are placeholders as much as a
-  // logo's "Brand", so a template's untouched screen never scatters its words over the next layout.
+  // Every layout's: a wireframe screen's "Welcome Back" and its Sign In button are placeholders, so a template's
+  // untouched screen never scatters its words over the next layout.
   const gather = (
     layouts: readonly { build: (box: LayoutBox) => Element[] }[],
     boxes: readonly LayoutBox[],
@@ -286,7 +285,6 @@ function placeholders(): { labels: Set<string>; shapes: Set<string> } {
       }
     }
   };
-  gather(LOGO_LAYOUTS, REFERENCE_BOXES);
   gather(
     WIREFRAME_LAYOUTS.filter((l) => l.category !== 'wf-watch'),
     SCREEN_BOXES,

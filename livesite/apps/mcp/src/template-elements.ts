@@ -1,6 +1,6 @@
 // Elements given with a template on create_design / add_tab (docs/specs/015-api/mcp-server.md §4.3):
 // the template builds the tab, then the elements are added to it as update_design's `add` ops would add
-// them, so a page template (blank-logo, wireframe-mobile-app, ...) holds them instead of dropping them.
+// them, so a page template (blank-wireframe-browser, wireframe-portfolio, ...) holds them instead of dropping them.
 import type { ChangesetResponse, TabResponse } from '@livesite/api-schema';
 import type { Tab } from '@livesite/design';
 import type { Env } from '@liveworkspace/mcp-kit/env';

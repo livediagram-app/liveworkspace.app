@@ -1,7 +1,7 @@
 // Where the pages sit (docs/specs/007-editor/pages-mode.md "The pages"): the row anchor, each page's margin, the
 // row they are laid out in, and which page a point is on. Re-exported from ./page.
 import type { RowAt } from '@liveworkspace/model-core/page-fit';
-import { A4_LONG_SIDE, LOGO_SAFE_FRACTION, PAGE_GAP, pageDimensions } from './page-sizes';
+import { A4_LONG_SIDE, PAGE_GAP, pageDimensions } from './page-sizes';
 import type { LaidOutPage, Page, PageRect } from './page';
 
 export function rowAnchorOf(pages: readonly Pick<Page, 'rowAt'>[]): RowAt {
@@ -13,9 +13,7 @@ export function rowAnchorOf(pages: readonly Pick<Page, 'rowAt'>[]): RowAt {
  *  are skipped. */
 export function pageMargin(page: Pick<Page, 'orientation' | 'size' | 'fit'>): number {
   const { width, height } = pageDimensions(page);
-  if (page.size === 'photo' || page.size === 'model') return 0;
-  const fraction = page.size === 'logo' ? LOGO_SAFE_FRACTION : PAGE_MARGIN_FRACTION;
-  return Math.round(Math.min(width, height) * fraction);
+  return Math.round(Math.min(width, height) * PAGE_MARGIN_FRACTION);
 }
 
 // A page's margin as a share of its short side (docs/specs/007-editor/pages-mode.md).

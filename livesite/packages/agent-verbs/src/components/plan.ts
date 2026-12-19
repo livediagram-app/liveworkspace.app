@@ -38,7 +38,7 @@ const REFUSALS: Record<MakeComponentRefusal, string> = {
   locked: 'a locked element cannot go in a component; unlock it first',
   kind: "images, videos, embeds, link cards and tab windows can't go in a component yet",
   too_many: `a component holds at most ${MAX_COMPONENT_ELEMENTS} elements`,
-  missing_main: 'an instance among them has no main in the design to detach first',
+  missing_main: 'an instance among them has no main in the site to detach first',
 };
 
 // The always-safe ref of an element: its full id as `id:"…"`, so no id reads as a keyword or a term.

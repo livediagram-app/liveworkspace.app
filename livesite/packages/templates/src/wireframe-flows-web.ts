@@ -1,6 +1,6 @@
-// The wireframe flows in a browser or on a laptop (docs/specs/007-editor/wireframe-pages.md "Templates"):
-// each flow's screens in its own words and linked. Pure data, gathered in wireframe-flow-data.ts.
-import { BACK_ARROW, type WireframeFlow, type WireframeFlowKind } from './wireframe-flow-kit';
+// The site templates' pages, in a browser (docs/specs/007-editor/wireframe-pages.md "Templates"): each site's pages
+// in its own words and linked. Pure data, gathered in wireframe-flow-data.ts.
+import type { WireframeFlow, WireframeFlowKind } from './wireframe-flow-kit';
 
 export const WEB_FLOWS: Partial<Record<WireframeFlowKind, WireframeFlow>> = {
   // A marketing site: the landing page, pricing and the way in.
@@ -20,31 +20,6 @@ export const WEB_FLOWS: Partial<Record<WireframeFlowKind, WireframeFlow>> = {
         layout: 'wf-sign-in',
         copy: { 'Welcome Back': 'Back to Your Team' },
         links: { 'Sign In': 'Home' },
-      },
-    ],
-  },
-  // A web app's working screens on a laptop.
-  'wireframe-dashboard': {
-    device: 'laptop',
-    brand: 'Ledger',
-    screens: [
-      {
-        name: 'Overview',
-        layout: 'wf-dashboard',
-        copy: { Products: 'Orders' },
-        links: { Orders: 'Orders', Settings: 'Settings', 'Recent Orders': 'Orders' },
-      },
-      {
-        name: 'Orders',
-        layout: 'wf-data-table',
-        copy: { Reports: 'Home' },
-        links: { Home: 'Overview', Settings: 'Settings' },
-      },
-      {
-        name: 'Settings',
-        layout: 'wf-settings',
-        copy: { Projects: 'Orders' },
-        links: { Home: 'Overview', Orders: 'Orders', Ledger: 'Overview' },
       },
     ],
   },
@@ -185,125 +160,6 @@ export const WEB_FLOWS: Partial<Record<WireframeFlowKind, WireframeFlow>> = {
       },
     ],
   },
-  // A project tool's working screens on a laptop.
-  'wireframe-project-tool': {
-    device: 'laptop',
-    brand: 'Launchpad',
-    screens: [
-      {
-        name: 'Board',
-        layout: 'wf-kanban',
-        links: {
-          'My Tasks': 'Tasks',
-          Calendar: 'Calendar',
-          Team: 'Team',
-          'Write launch email': 'Tasks',
-        },
-      },
-      {
-        name: 'Tasks',
-        layout: 'wf-task-list',
-        // The sidebar is the tool's own: the board, the tasks, the calendar and the team, as on the Board.
-        copy: {
-          Today: ['My Tasks', 'Today'],
-          Upcoming: 'Calendar',
-          Flagged: 'Boards',
-          Done: 'Team',
-        },
-        links: {
-          Boards: 'Board',
-          Calendar: 'Calendar',
-          Team: 'Team',
-          'Send the launch email draft': 'Board',
-        },
-      },
-      {
-        name: 'Calendar',
-        layout: 'wf-calendar',
-        copy: {
-          'Design Review': 'Launch Board Review',
-          'Lunch with Sam': 'Team Lunch',
-          'Sprint Planning': 'Plan My Tasks',
-        },
-        links: { 'Launch Board Review': 'Board', 'Team Lunch': 'Team', 'Plan My Tasks': 'Tasks' },
-      },
-      {
-        name: 'Team',
-        layout: 'wf-team',
-        copy: {
-          Product: ['Board', 'Product'],
-          Pricing: 'Tasks',
-          Customers: 'Calendar',
-          Docs: 'Team',
-          'Log In': 'Invite',
-          'Get Started': 'Add Person',
-          'Twelve people building calm tools for busy teams.': 'Twelve people on the Launch Board.',
-        },
-        links: { Board: 'Board', Tasks: 'Tasks', Calendar: 'Calendar', Launchpad: 'Board' },
-      },
-    ],
-  },
-  // A team inbox's working screens on a laptop.
-  'wireframe-team-inbox': {
-    device: 'laptop',
-    brand: 'Relay',
-    screens: [
-      {
-        name: 'Inbox',
-        layout: 'wf-inbox',
-        copy: { Sent: 'Mentions', Drafts: 'Settings' },
-        links: {
-          'Launch checklist': 'Conversation',
-          Reply: 'Conversation',
-          Mentions: 'Notifications',
-          Settings: 'Settings',
-        },
-      },
-      {
-        name: 'Conversation',
-        layout: 'wf-chat',
-        copy: {
-          'Bring the photos?': 'Checklist is up.',
-          'Sounds good, thanks!': 'Merged, thanks.',
-          'Slides are shared.': 'Deck v3 attached.',
-          'Ten minutes late!': 'Standup moved to 10.',
-          'Thursday instead?': 'Can you review?',
-          'Love it, ship it.': 'Invoice approved.',
-          'Hey! Are we still on for Friday?': 'Is the launch checklist final?',
-          'Yes, 7pm works for me.': 'Two left: pricing and the email.',
-          'Great. I’ll book the table.': 'I’ll take the email.',
-          'Perfect, see you there!': 'Pricing is mine, then.',
-          'Bring the photos from the trip?': 'Sign off on Thursday?',
-          'Will do.': 'Thursday at noon.',
-        },
-        links: BACK_ARROW,
-      },
-      {
-        name: 'Notifications',
-        layout: 'wf-notifications',
-        copy: {
-          Home: 'Inbox',
-          Explore: 'Mentions',
-          Messages: 'Settings',
-          Follows: 'Assigned',
-          'liked your photo.': 'assigned you Launch checklist.',
-          'started following you.': 'replied in Offsite dates.',
-          'mentioned you in Launch plan.': 'mentioned you in Pricing notes.',
-          'commented: “Looks great!”': 'starred Invoice #2041.',
-          'shared a file with you.': 'shared checklist.pdf.',
-          'invited you to Offsite.': 'added you to Launch.',
-          'replied to your comment.': 'closed Q4 budget.',
-        },
-        links: { Inbox: 'Inbox', Settings: 'Settings', 'Mark all as read': 'Inbox' },
-      },
-      {
-        name: 'Settings',
-        layout: 'wf-settings',
-        copy: { Home: 'Inbox', Projects: 'Mentions' },
-        links: { Inbox: 'Inbox', Mentions: 'Notifications', Relay: 'Inbox' },
-      },
-    ],
-  },
   // A product's launch in the browser: the landing page and pricing, then signing up through to the first screen.
   'wireframe-launch-site': {
     device: 'browser',
@@ -405,6 +261,187 @@ export const WEB_FLOWS: Partial<Record<WireframeFlowKind, WireframeFlow>> = {
           'Create a Project': 'Pick a Plan',
         },
         links: { 'Pick a Plan': 'Pricing' },
+      },
+    ],
+  },
+  // A studio's portfolio: what it does, the work, one project told in full, and a way to start one.
+  'wireframe-portfolio': {
+    device: 'browser',
+    brand: 'Harbour Studio',
+    copy: {
+      Product: 'Work',
+      Pricing: 'Studio',
+      Customers: 'Clients',
+      Docs: 'Contact',
+      'Log In': 'Instagram',
+      'Get Started': 'Start a Project',
+      Library: 'Work',
+      Albums: ['Studio', 'Packaging'],
+      Shared: 'Contact',
+      Stories: 'Work',
+      Topics: 'Studio',
+      About: 'Contact',
+    },
+    links: {
+      'Harbour Studio': 'Home',
+      Work: 'Work',
+      Contact: 'Contact',
+      'Start a Project': 'Contact',
+    },
+    screens: [
+      {
+        name: 'Home',
+        layout: 'wf-landing-page',
+        copy: {
+          'New: Team Spaces': 'Now Booking: Spring 2027',
+          'Work Together, Wherever You Are': 'Brands People Remember',
+          'One calm place for your team’s plans, notes and files.':
+            'A small studio for identities, packaging and websites, from Glasgow.',
+          'Start Free': 'See the Work',
+          'Book a Demo': 'Start a Project',
+          'Fast to Start': 'Identity',
+          'Set up in minutes, no training needed.': 'Names, marks and the rules that keep them.',
+          'Built for Teams': 'Packaging',
+          'Invite everyone and work together live.':
+            'Boxes, labels and bags that sell on the shelf.',
+          'Private by Default': 'Websites',
+          'Your data stays yours, always.': 'Sites that say it all in one scroll.',
+        },
+        links: { 'See the Work': 'Work' },
+      },
+      {
+        name: 'Work',
+        layout: 'wf-gallery',
+        copy: {
+          'October 2026': 'Selected Work',
+          Favourites: 'Identity',
+          Videos: 'Websites',
+        },
+        links: { Identity: 'Case Study' },
+      },
+      {
+        name: 'Case Study',
+        layout: 'wf-article',
+        copy: {
+          Design: 'Identity',
+          'How Small Teams Ship Faster Without Burning Out': 'Renaming a Ninety Year Old Bakery',
+          'Jordan Lee': 'Harbour Studio',
+          '6 min read · 19 Oct 2026': 'Identity and packaging · 2026',
+          'More Stories': 'More Work',
+          'Writing Briefs People Read': 'A Coffee Roaster’s First Shop',
+          'The Five Minute Standup': 'Signs for a City Library',
+          'Design Reviews That Work': 'A Ferry Company Goes Online',
+          '4 min read': 'Case study',
+        },
+        links: { 'More Work': 'Work' },
+      },
+      {
+        name: 'Contact',
+        layout: 'wf-contact',
+        copy: {
+          'Let’s Talk': 'Start a Project',
+          'Questions, feedback or a demo: we usually reply within a day.':
+            'Tell us what you are making. We reply within two working days.',
+          'hello@example.com': 'studio@harbour.example',
+          '+44 20 7946 0000': '+44 141 496 0275',
+          '12 High Street, London': '3 Clyde Place, Glasgow',
+          'How can we help?': 'What are you making?',
+          'Send Message': 'Send Brief',
+        },
+        links: { 'Send Brief': 'Home' },
+      },
+    ],
+  },
+  // A conference's site: the event, who is speaking, the tickets and registering for one.
+  'wireframe-event-site': {
+    device: 'browser',
+    brand: 'Shipshape',
+    copy: {
+      Product: 'Programme',
+      Pricing: 'Tickets',
+      Customers: 'Speakers',
+      Docs: 'Venue',
+      'Log In': 'Sponsor',
+      'Get Started': 'Get Tickets',
+    },
+    links: {
+      Shipshape: 'Home',
+      Tickets: 'Tickets',
+      Speakers: 'Speakers',
+      'Get Tickets': 'Tickets',
+    },
+    screens: [
+      {
+        name: 'Home',
+        layout: 'wf-landing-page',
+        copy: {
+          'New: Team Spaces': '12 to 13 May 2027 · Manchester',
+          'Work Together, Wherever You Are': 'Two Days on Making Things People Love',
+          'One calm place for your team’s plans, notes and files.':
+            'Forty talks and workshops from the people building the tools you use.',
+          'Start Free': 'Get Tickets',
+          'Book a Demo': 'See Speakers',
+          'Fast to Start': 'Forty Talks',
+          'Set up in minutes, no training needed.': 'Two stages, every talk filmed and shared.',
+          'Built for Teams': 'Hands-On Workshops',
+          'Invite everyone and work together live.': 'Small rooms, real problems, your laptop.',
+          'Private by Default': 'An Evening Social',
+          'Your data stays yours, always.': 'Food, music and the speakers on the first night.',
+        },
+        links: { 'See Speakers': 'Speakers' },
+      },
+      {
+        name: 'Speakers',
+        layout: 'wf-team',
+        copy: {
+          'Meet the Team': 'Speakers',
+          'Twelve people building calm tools for busy teams.':
+            'Twelve speakers from teams that ship every week.',
+        },
+      },
+      {
+        name: 'Tickets',
+        layout: 'wf-pricing',
+        copy: {
+          'Simple Pricing': 'Tickets',
+          'Start free, upgrade when your team grows.': 'Early bird prices until 1 March.',
+          Starter: 'Online',
+          '$0/mo': '£49',
+          '1 project': 'Every talk, streamed',
+          'Basic support': 'Recordings for a year',
+          Choose: ['Buy Online', 'Buy Workshop'],
+          Team: 'Conference',
+          '$12/mo': '£299',
+          'Unlimited projects': 'Both days in person',
+          'Shared spaces': 'Lunch and the social',
+          'Priority support': 'Recordings for a year',
+          'Start Trial': 'Buy Conference',
+          Business: 'Workshop',
+          '$29/mo': '£449',
+          'Everything in Team': 'Everything in Conference',
+          'Admin controls': 'A workshop seat',
+          SSO: 'The speakers’ dinner',
+        },
+        links: {
+          'Buy Online': 'Register',
+          'Buy Conference': 'Register',
+          'Buy Workshop': 'Register',
+        },
+      },
+      {
+        name: 'Register',
+        layout: 'wf-sign-up',
+        copy: {
+          '“We shipped our first release a week after signing up.”':
+            '“The best two days of my year, every year.”',
+          'Priya Patel · Lumen': 'Priya Patel · Lumen',
+          'Create Your Account': 'Register',
+          'Free for 14 days, no card needed.': 'Your ticket arrives by email.',
+          Password: 'Company',
+          'At least 8 characters': 'Lumen',
+          'Create Account': 'Pay and Register',
+        },
+        links: { 'icon:zap': 'Home', 'Pay and Register': 'Home' },
       },
     ],
   },

@@ -40,8 +40,8 @@ describe('page changes', () => {
       pages: [
         {
           op: 'add',
-          kind: 'logo',
-          size: 'logo',
+          kind: 'wireframe',
+          size: 'device',
           orientation: 'landscape',
           name: 'Cover',
           background: { gradient: ['#000000', '#ffffff'], angle: -90, pattern: 'none' },
@@ -61,8 +61,8 @@ describe('page changes', () => {
       pages: [
         {
           op: 'add',
-          kind: 'logo',
-          size: 'logo',
+          kind: 'wireframe',
+          size: 'device',
           orientation: 'landscape',
           name: 'Cover',
           background: { gradient: ['#000000', '#ffffff'], angle: 270, pattern: 'none' },
@@ -85,12 +85,18 @@ describe('page changes', () => {
     expect(at('x')).toMatchObject({ code: 'invalid_value', change: 1 });
     expect(at({ op: 'fly' }).message).toContain('"op" is one of');
     expect(at({ op: 'add', kind: 'poster' }).message).toContain('"kind"');
-    expect(at({ op: 'add', kind: 'logo', size: 'huge' }).message).toContain('"size"');
-    expect(at({ op: 'add', kind: 'logo', orientation: 'up' }).message).toContain('"orientation"');
-    expect(at({ op: 'add', kind: 'logo', name: 3 }).message).toContain('"name" is text');
-    expect(at({ op: 'add', kind: 'logo', name: 'x'.repeat(61) }).message).toContain('at most 60');
-    expect(at({ op: 'add', kind: 'logo', at: 0 }).message).toContain('"at"');
-    expect(at({ op: 'add', kind: 'logo', colour: 'x' }).message).toContain('takes no "colour"');
+    expect(at({ op: 'add', kind: 'wireframe', size: 'huge' }).message).toContain('"size"');
+    expect(at({ op: 'add', kind: 'wireframe', orientation: 'up' }).message).toContain(
+      '"orientation"',
+    );
+    expect(at({ op: 'add', kind: 'wireframe', name: 3 }).message).toContain('"name" is text');
+    expect(at({ op: 'add', kind: 'wireframe', name: 'x'.repeat(61) }).message).toContain(
+      'at most 60',
+    );
+    expect(at({ op: 'add', kind: 'wireframe', at: 0 }).message).toContain('"at"');
+    expect(at({ op: 'add', kind: 'wireframe', colour: 'x' }).message).toContain(
+      'takes no "colour"',
+    );
     expect(at({ op: 'set', page: 0, name: 'x' }).message).toContain('page place');
     expect(at({ op: 'set', page: '', name: 'x' }).message).toContain('"page" names a page');
     expect(at({ op: 'set', page: 1 }).message).toContain('at least one');
@@ -117,8 +123,8 @@ describe('page changes', () => {
 
 describe('an add without a place', () => {
   it('leaves it at the end', () => {
-    expect(parsePagesRequest({ pages: [{ op: 'add', kind: 'logo' }] })).toEqual({
-      pages: [{ op: 'add', kind: 'logo' }],
+    expect(parsePagesRequest({ pages: [{ op: 'add', kind: 'wireframe' }] })).toEqual({
+      pages: [{ op: 'add', kind: 'wireframe' }],
     });
   });
 });
@@ -160,27 +166,20 @@ describe('wireframe fields', () => {
   });
 });
 
-describe('photo pages', () => {
-  it('reads a photo page’s size and refuses it elsewhere or out of bounds', () => {
-    const ok = parsePagesRequest({ pages: [{ op: 'add', kind: 'photo', width: 100, height: 50 }] });
-    expect(ok).toEqual({ pages: [{ op: 'add', kind: 'photo', width: 100, height: 50 }] });
+// not-in-livesite.md: logo, photo and 3D model pages stay in livedesign, so an agent asking for one is told what a
+// site's pages are.
+describe('the page kinds a site has', () => {
+  it('refuses a logo, photo or model page, and a photo size, naming the kind there is', () => {
     const refusedOf = (v: unknown) => {
       const r = parsePagesRequest(v);
       return 'refusal' in r ? r.refusal.message : 'ok';
     };
-    expect(refusedOf({ pages: [{ op: 'add', kind: 'logo', width: 100, height: 50 }] })).toMatch(
-      /photo page/,
-    );
-    expect(refusedOf({ pages: [{ op: 'add', kind: 'photo', width: 9000, height: 50 }] })).toMatch(
-      /1 to 8192/,
-    );
-    expect(refusedOf({ pages: [{ op: 'add', kind: 'photo', width: 8000, height: 8000 }] })).toMatch(
-      /at most/,
-    );
-    // A photo sized by one side alone still needs the other.
-    expect(refusedOf({ pages: [{ op: 'add', kind: 'photo', height: 50 }] })).toMatch(
-      /"width" is a photo's size/,
-    );
+    for (const kind of ['logo', 'photo', 'model'])
+      expect(refusedOf({ pages: [{ op: 'add', kind }] }), kind).toBe('"kind" is one of wireframe.');
+    expect(
+      refusedOf({ pages: [{ op: 'add', kind: 'wireframe', width: 100, height: 50 }] }),
+    ).toContain('"width"');
+    expect(refusedOf({ pages: [{ op: 'model', page: 1, parts: [] }] })).not.toBe('ok');
   });
 });
 

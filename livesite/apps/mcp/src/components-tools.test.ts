@@ -112,7 +112,7 @@ describe('change_components', () => {
     expect(await texts({}, { make: { elementIds: ['zz'] } })).toBe('"zz" names no element');
     const notFound = () => Response.json({ error: 'not_found' }, { status: 404 });
     expect(await texts({ main: notFound }, { patch: { componentId: 'gone' } })).toBe(
-      'no such component in this design',
+      'no such component in this site',
     );
     const refused = () =>
       Response.json(
@@ -128,7 +128,7 @@ describe('change_components', () => {
       'b1: b1 is not a component instance\nThe component card ("Card") was stored, but the tab did not change; place it with an add of shape instance, componentId card.',
     );
     expect(await texts({ design: { ...LIVE_DOC, tabs: [] } }, { detach: { instance: 'b1' } })).toBe(
-      'That design has no tabs.',
+      'That site has no tabs.',
     );
   });
 

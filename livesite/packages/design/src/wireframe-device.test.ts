@@ -196,9 +196,6 @@ describe('wireframe pages', () => {
       orientation: 'landscape',
       systemBars: false,
     });
-    const logos = tab([{ id: 'a', orientation: 'portrait', size: 'logo', kind: 'logo' }]);
-    const a = pageAddedLike(logos, 'a', 'm');
-    expect('tab' in a && kinds(a.tab).at(-1)).toMatchObject({ size: 'logo', kind: 'logo' });
     expect(pageAddedLike(t, 'nope', 'x')).toEqual({ refused: 'unknown_page' });
   });
 });

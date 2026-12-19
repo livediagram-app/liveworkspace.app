@@ -75,7 +75,7 @@ export async function viewTab(
   args: { designId: string; tabId?: string; pageId?: string; rev?: number; held?: boolean },
 ): Promise<ToolResult> {
   const loaded = await loadTab(env, token, args.designId, args.tabId);
-  if (!loaded) return errorResult('That design has no tabs.');
+  if (!loaded) return errorResult('That site has no tabs.');
   const { design, tab } = loaded;
   // One live view: a view that names its own step hears whether an agent changed the tab after it, and one holding
   // that step's picture gets no drawing.

@@ -12,7 +12,6 @@ import {
   isValidDesignComponent,
   libraryLookup,
   libraryOf,
-  photosOf,
   renderElementsToSvg,
   renderPageToSvg,
   renderPagesToSvg,
@@ -140,7 +139,7 @@ export async function tabPreview(
 type SvgOptions = { limits?: PictureLimits; pictures?: Tab };
 
 // The tab drawn as its pages (svg-render-pages.ts), as the editor exports them, or one page alone, every instance as
-// its main: the PNG's source, and what the interactive view draws. A photo page's composite is never fetched.
+// its main: the PNG's source, and what the interactive view draws.
 export async function tabSvg(
   given: Tab,
   auth?: PreviewAuth,
@@ -199,7 +198,7 @@ export async function imageResult(
   const texts = notes.map((text) => ({ type: 'text' as const, text }));
   // A tab with nothing on it yet answers no picture: a blank page told the caller nothing, and a blank slide's
   // gradient was a 120 KB picture on the first call of every deck (mcp-server.md §5 "An empty tab").
-  if (tab.elements.length === 0 && Object.keys(photosOf(tab)).length === 0)
+  if (tab.elements.length === 0)
     return {
       ...result,
       content: [...result.content, ...texts, { type: 'text', text: EMPTY_TAB_NOTE }],

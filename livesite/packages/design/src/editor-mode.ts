@@ -7,7 +7,7 @@ export const EDITOR_MODE_CATALOGUE = [
   {
     id: 'pages',
     label: 'Pages',
-    description: 'Design logos and wireframes on pages.',
+    description: 'Lay out the pages of a site.',
   },
 ] as const satisfies readonly { id: string; label: string; description: string }[];
 

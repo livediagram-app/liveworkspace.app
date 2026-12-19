@@ -182,7 +182,7 @@ export function withContentOnAPage<T extends Pick<Tab, 'elements'>>(
       box.b <= r.y + r.height + 1;
     if (fits) return null;
   } else {
-    // Only pages nobody has made anything of are replaced: a page with a kind (a logo, a
+    // Only pages nobody has made anything of are replaced: a page with a kind (a
     // wireframe), a name, a paint or a lock is kept, and the content stays where it is.
     if (stored.some((p) => p.locked || p.kind || p.name || p.background)) return null;
     const index = elementIndexFor(tab.elements);

@@ -8,20 +8,20 @@ type PopularChoice = 'all' | EditorMode;
 export const POPULAR_BY_MODE: Readonly<Record<PopularChoice, readonly TemplateKind[]>> = {
   // Pages is the only mode, so Everything and Pages share one shelf.
   all: [
-    'logo-design',
-    'wireframe-mobile-app',
     'wireframe-website',
-    'wireframe-dashboard',
-    'photo-edit',
-    'blank-model',
+    'wireframe-portfolio',
+    'wireframe-blog',
+    'wireframe-company-site',
+    'wireframe-event-site',
+    'wireframe-online-store',
   ],
   pages: [
-    'logo-design',
-    'wireframe-mobile-app',
     'wireframe-website',
-    'wireframe-dashboard',
-    'photo-edit',
-    'blank-model',
+    'wireframe-portfolio',
+    'wireframe-blog',
+    'wireframe-company-site',
+    'wireframe-event-site',
+    'wireframe-online-store',
   ],
 };
 

@@ -41,8 +41,8 @@ export async function styleTabs(
       ok: false,
       code: 'unknown_tab',
       message: tabId
-        ? `No tab "${tabId}" in this design. Tabs: ${tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`
-        : 'This design has no tab you can reach.',
+        ? `No tab "${tabId}" in this site. Tabs: ${tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`
+        : 'This site has no tab you can reach.',
     };
   // One tab after another: a refusal stops the run, and the tabs before it stay restyled and are named.
   const styled: Styled[] = [];

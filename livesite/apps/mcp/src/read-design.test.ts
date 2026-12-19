@@ -158,13 +158,13 @@ describe('readDesign', () => {
     const named = await readDesign(env, 'tok', { designId: 'd1', tabId: 'elsewhere' });
     expect(named).toEqual({
       content: [
-        { type: 'text', text: 'No tab "elsewhere" in this design. Tabs: Plan (t1), Risks (t2).' },
+        { type: 'text', text: 'No tab "elsewhere" in this site. Tabs: Plan (t1), Risks (t2).' },
       ],
       isError: true,
     });
     const empty = api({ doc: { ...LIVE_DOC, tabs: [] } });
     expect(await readDesign(empty.env, 'tok', { designId: 'd1' })).toEqual({
-      content: [{ type: 'text', text: 'That design has no tabs.' }],
+      content: [{ type: 'text', text: 'That site has no tabs.' }],
       isError: true,
     });
   });

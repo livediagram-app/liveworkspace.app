@@ -58,7 +58,7 @@ describe('storeComponent and patchComponent', () => {
     expect(await refusedWith(409, { error: 'too_many_components' }, false)).toEqual({
       ok: false,
       code: 'too_many_components',
-      message: 'the design holds the most components it may (200)',
+      message: 'the site holds the most components it may (200)',
     });
     expect(await refusedWith(413, { error: 'too_large' }, false)).toMatchObject({
       code: 'too_large',
@@ -66,7 +66,7 @@ describe('storeComponent and patchComponent', () => {
     });
     expect(await refusedWith(404, { error: 'not_found' })).toMatchObject({
       code: 'not_found',
-      message: 'no such component in this design',
+      message: 'no such component in this site',
     });
     expect(
       await refusedWith(400, { error: 'bad_request', message: 'invalid patch' }),

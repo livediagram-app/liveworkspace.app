@@ -1,5 +1,5 @@
 // The shared vocabularies (@liveworkspace/element-model/element-field-values), with livesite's `font`: the eleven
-// faces every product has, then the logo pages' display library (fonts.ts, docs/specs/004-interface-design/fonts.md
+// faces every product has, then the display library (fonts.ts, docs/specs/004-interface-design/fonts.md
 // "The display library"), so edit operations and the MCP accept a display face and refuse anything else.
 import {
   ELEMENT_FIELD_VALUES as SHARED_FIELD_VALUES,

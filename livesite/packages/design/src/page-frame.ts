@@ -4,7 +4,7 @@
 // the page, cut off at its edges by the frame itself; and every element without colours of its own is inked for the
 // page. The background is one SVG fragment, so the editor's SVG export, its PNG / PDF rasteriser and an agent's
 // preview (apps/mcp) paint the same. Pure.
-import { isLightColor, type CanvasSurface } from './colors';
+import type { CanvasSurface } from './colors';
 import type { Element } from './index';
 import { endpointPosition } from '@liveworkspace/element-model/geometry';
 import { pageIsDark, pageSurface } from './page-content';
@@ -14,7 +14,6 @@ import type { PageImageFill } from './page-image';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 import { pageScreenRect, wireframeFrameSvg } from './wireframe-page';
 import type { WireframeFrameTheme } from './wireframe-device-svg';
-import { modelSketchSvg, type Model } from '@livesite/model-engine';
 
 // The pattern's pitch on a page, in px (the page panel's dots, grid and lines).
 export const PAGE_PATTERN_PITCH = 24;
@@ -90,8 +89,7 @@ export type PageExportFrame = {
   surface: CanvasSurface;
   // The page's background as SVG markup in canvas coordinates (defs included).
   backgroundSvg: string;
-  // True when the page has no paper at all: a logo page on plain paper exported see-through
-  // (docs/specs/007-editor/logo-pages.md "Export"), and a wireframe page round its device
+  // True when the page has no paper at all: a wireframe page round its device
   // (docs/specs/007-editor/wireframe-pages.md "Export").
   transparent: boolean;
   // A wireframe page's screen outline (SVG path data, canvas coordinates): what its elements are
@@ -131,53 +129,12 @@ function patternTile(pattern: string, ink: string): string {
   return `<rect y="${p - 1}" width="${p}" height="1" ${fill}/>`;
 }
 
-/** A photo page's composite filling its sheet. */
-function photoImageSvg(
-  r: { x: number; y: number; width: number; height: number },
-  href: string,
-): string {
-  return `<image x="${r2(r.x)}" y="${r2(r.y)}" width="${r2(r.width)}" height="${r2(r.height)}" preserveAspectRatio="none" href="${xmlEscape(href)}"/>`;
-}
-
-// The transparency checkerboard's squares and colours where a photo's picture is not to hand: its two tones on light
-// paper, and on dark paper (a view in dark chrome) slate-900 and slate-800, as the canvas draws it
-// (docs/specs/031-photo/photo-pages.md "Background").
-const PHOTO_CHECKER = 16;
-const PHOTO_CHECKER_TONES = {
-  light: ['#ffffff', '#e2e8f0'],
-  dark: ['#0f172a', '#1e293b'],
-} as const;
-
-/** A photo page whose picture is not to hand: the checkerboard and a picture glyph at its centre. */
-function photoPlaceholderSvg(
-  r: { x: number; y: number; width: number; height: number },
-  id: string,
-  paper: string,
-): string {
-  const c = PHOTO_CHECKER;
-  const [base, square] = PHOTO_CHECKER_TONES[isLightColor(paper) ? 'light' : 'dark'];
-  const glyph = Math.max(24, Math.min(r.width, r.height) * 0.12);
-  const gx = r.x + r.width / 2 - glyph / 2;
-  const gy = r.y + r.height / 2 - glyph / 2;
-  return (
-    `<defs><pattern id="${id}-checker" patternUnits="userSpaceOnUse" x="${r2(r.x)}" y="${r2(r.y)}" width="${c * 2}" height="${c * 2}">` +
-    `<rect width="${c * 2}" height="${c * 2}" fill="${base}"/><rect width="${c}" height="${c}" fill="${square}"/>` +
-    `<rect x="${c}" y="${c}" width="${c}" height="${c}" fill="${square}"/></pattern></defs>` +
-    `<rect x="${r2(r.x)}" y="${r2(r.y)}" width="${r2(r.width)}" height="${r2(r.height)}" fill="url(#${id}-checker)"/>` +
-    `<g transform="translate(${r2(gx)} ${r2(gy)}) scale(${r2(glyph / 24)})" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` +
-    `<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></g>`
-  );
-}
-
 export function pageExportFrame(
   page: LaidOutPage,
   {
     paper = PAGE_EXPORT_PAPER,
     idPrefix = 'lvd-page',
-    transparentPaper = false,
     imageHref,
-    photoHref,
-    model,
     overFill,
     frameTheme,
   }: {
@@ -187,18 +144,9 @@ export function pageExportFrame(
     // Prefixes the gradient and pattern ids: pages of different tabs share ids (every tab's first
     // page), so markup inlined beside other pages' (Contents thumbnails, the Map) needs its own.
     idPrefix?: string;
-    // A logo page's plain paper is left out (a logo goes over other things); a fill is kept.
-    transparentPaper?: boolean;
     // A page picture's bytes by gallery id (a data URL, export-tab-images), to embed. Without them
     // (the Map, Contents thumbnails) the page is painted in the picture's tone under its overlay.
     imageHref?: (imageId: string) => string | undefined;
-    // A photo page's composite (its preview, or an export's own rendering) by page id
-    // (docs/specs/031-photo/photo-pages.md "Exports and other views"); absent draws its
-    // transparency checkerboard and a picture glyph.
-    photoHref?: (pageId: string) => string | undefined;
-    // A model page's parts (docs/specs/032-model/model-pages.md "Exports and other views"): with no picture of its
-    // 3D view (`photoHref`), the page draws their sketch on its sheet.
-    model?: (pageId: string) => Model | undefined;
     // Markup laid over the fill and under its pattern: a page's animated background as it stands when the
     // page is drawn (docs/specs/007-editor/pages-mode.md "Animated backgrounds"). The SVG's is an opaque
     // picture of the gradient with the motion painted in, so it takes the fill's place; laid over the pattern it
@@ -220,23 +168,7 @@ export function pageExportFrame(
   const rect = (paint: string) =>
     `<rect x="${r2(r.x)}" y="${r2(r.y)}" width="${r2(r.width)}" height="${r2(r.height)}" fill="${paint}"/>`;
   const parts: string[] = [];
-  // A photo page is its picture: transparent where the photo is, in every export.
-  const transparent =
-    !!device || (transparentPaper && page.kind === 'logo' && !fill) || page.kind === 'photo';
-  if (page.kind === 'photo') {
-    const href = photoHref?.(page.id);
-    parts.push(href ? photoImageSvg(r, href) : photoPlaceholderSvg(r, id, paper));
-  } else if (page.kind === 'model') {
-    // A model page is its 3D view's picture (docs/specs/032-model/model-pages.md "Exports and other views"); before one
-    // is drawn, its sheet.
-    const href = photoHref?.(page.id);
-    const parts3d = href ? undefined : model?.(page.id);
-    parts.push(
-      href
-        ? photoImageSvg(r, href)
-        : rect(xmlEscape(paper)) + (parts3d?.parts.length ? modelSketchSvg(parts3d, r) : ''),
-    );
-  } else if (fill?.kind === 'gradient') {
+  if (fill?.kind === 'gradient') {
     const l = pageGradientLine(fill, r);
     parts.push(
       `<defs><linearGradient id="${id}-fill" gradientUnits="userSpaceOnUse" x1="${r2(l.x1)}" y1="${r2(l.y1)}" x2="${r2(l.x2)}" y2="${r2(l.y2)}">` +
@@ -248,7 +180,7 @@ export function pageExportFrame(
     // Offline Mode's inline bytes are the picture itself; a gallery id is looked up.
     const href = fill.imageId.startsWith('data:') ? fill.imageId : imageHref?.(fill.imageId);
     parts.push(pageImageSvg(fill, r, href, id));
-  } else if (!transparent || device) {
+  } else {
     parts.push(rect(xmlEscape(fill?.color ?? paper)));
   }
   if (overFill) parts.push(overFill);
@@ -270,7 +202,7 @@ export function pageExportFrame(
         device.under +
         `<g clip-path="url(#${id}-screen)">${parts.join('')}</g>`
       : parts.join(''),
-    transparent,
+    transparent: !!device,
     ...(device ? { clipPath: device.screen, clipId: `${id}-screen`, overlaySvg: device.over } : {}),
     reaches: (el, elements) => {
       const overlaps = (x: number, y: number, rr: number, b: number) =>

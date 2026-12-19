@@ -45,7 +45,7 @@ export const tabStyle = defineVerb({
     positionals: ['doc'],
     examples: [
       'livesite tab style "Brand kit" --theme ocean',
-      'livesite tab style 3f9c --tab Logos --finish sketch --font lora',
+      'livesite tab style 3f9c --tab Home --finish sketch --font lora',
     ],
     prints: '~ Restyled tab "<name>": <what changed>. per tab',
   },

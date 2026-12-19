@@ -26,7 +26,7 @@ const LS_HINT =
 
 // The api's own words for the component routes' refusals, before the generic ones.
 const BY_CODE: Readonly<Record<string, string>> = {
-  too_many_components: `the design holds the most components it may (${MAX_COMPONENTS})`,
+  too_many_components: `the site holds the most components it may (${MAX_COMPONENTS})`,
 };
 
 // The message a 400 carries (`invalid component`, `invalid patch`), or null.
@@ -52,7 +52,7 @@ function refusedBy(err: unknown, main = false): ComponentRefused {
         message: `a component's JSON holds at most ${MAX_COMPONENT_BYTES / 1024} KB`,
       };
     if (err.status === 404 && main)
-      return { ok: false, code, message: 'no such component in this design', hint: LS_HINT };
+      return { ok: false, code, message: 'no such component in this site', hint: LS_HINT };
     const message = err.status === 400 ? messageOf(err) : null;
     if (message) return { ok: false, code, message, hint: LS_HINT };
   }

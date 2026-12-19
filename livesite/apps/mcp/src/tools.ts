@@ -213,7 +213,7 @@ export function registerTools(server: McpServer, env: Env): void {
         } catch (err) {
           if (isChangesetRefusal(err))
             return errorResult(
-              `The design was made (${id}), but its elements for tab "${tab.name}" were refused: ${changesetErrorText(err)}`,
+              `The site was made (${id}), but its elements for tab "${tab.name}" were refused: ${changesetErrorText(err)}`,
             );
           throw err;
         }
@@ -296,7 +296,7 @@ export function registerTools(server: McpServer, env: Env): void {
               `/designs/${encodeURIComponent(args.designId)}`,
             )
           ).design.tabs,
-        'design',
+        'site',
         (err) => err instanceof ApiError && err.status === 404,
       );
       return textResult({ renamed: 'tab', tabId, name: renamed.tab.name });
@@ -390,13 +390,13 @@ export function registerTools(server: McpServer, env: Env): void {
       // Live, not in the Trash: nothing was restored, and the model hears so rather than "restored".
       if (err instanceof ApiError && err.status === 409) {
         return errorResult(
-          'That design is not in the Trash, so nothing was restored: it is already live.',
+          'That site is not in the Trash, so nothing was restored: it is already live.',
         );
       }
       // Not in the Trash, or not the user's to restore: model-correctable.
       if (err instanceof ApiError && err.status === 404) {
         return errorResult(
-          'That design is not in the Trash, or is not yours to restore. Check the id with list_trash.',
+          'That site is not in the Trash, or is not yours to restore. Check the id with list_trash.',
         );
       }
       throw err;

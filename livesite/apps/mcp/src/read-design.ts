@@ -100,12 +100,12 @@ export async function readDesign(
       : design.tabs.find((t) => t.id === tabIdNamed(design.tabs, args.tabId!));
   // An id, or a name one tab alone has; an unknown one is named back in the refusal below.
   const tabId = summary?.id ?? args.tabId;
-  if (tabId === undefined) return errorResult('That design has no tabs.');
+  if (tabId === undefined) return errorResult('That site has no tabs.');
   // Every tab, in order, so a caller can read the others.
   const tabs = listedTabsOf(design.tabs);
   if (!summary)
     return errorResult(
-      `No tab "${tabId}" in this design. Tabs: ${tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`,
+      `No tab "${tabId}" in this site. Tabs: ${tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`,
     );
   if (view === 'components') return componentsResult(env, token, design, tabs, budget);
   const tabPath = `/designs/${encodeURIComponent(design.id)}/tabs/${encodeURIComponent(tabId)}`;

@@ -40,7 +40,7 @@ const refusal = (r: ComponentRefused, status = 400) =>
 
 export const componentLs = defineVerb({
   id: 'component.ls',
-  summary: "The design's components",
+  summary: "The site's components",
   description:
     "Prints the components view: each main's id, name and frame, and its elements with the ids an instance's componentOverrides is keyed by and the fields each takes.",
   behaviour: 'read',
@@ -77,7 +77,7 @@ export const componentMake = defineVerb({
   id: 'component.make',
   summary: 'Make a component of elements',
   description:
-    'The elements named (refs) become a new main in the design’s library, and one instance of it takes their place on the tab, as one changeset. Refused for a locked element, an image, video, link card or tab window, or over 200 elements.',
+    'The elements named (refs) become a new main in the site’s library, and one instance of it takes their place on the tab, as one changeset. Refused for a locked element, an image, video, link card or tab window, or over 200 elements.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,

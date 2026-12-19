@@ -47,7 +47,7 @@ const templateField = z
   .optional()
   .describe(
     'Start from a template\u2019s ready-made pages instead of providing elements: a template ' +
-      'kind from list_templates (e.g. "blank-logo", "logo-design", "wireframe-mobile-app"). The server ' +
+      'kind from list_templates (e.g. "blank-wireframe-browser", "wireframe-portfolio", "wireframe-blog"). The server ' +
       'builds its pages ("layout" is ignored for a template tab) and paints ' +
       'them with the chosen theme. Replace the sample text afterwards with ' +
       'update_design mode "ops". Elements given with a template are added to its first page, in canvas coordinates ' +
@@ -91,7 +91,7 @@ export const findDesignsShape = {
     .string()
     .optional()
     .describe(
-      "Only designs whose name, or whose folder's name, contains each word of this text (any case).",
+      "Only sites whose name, or whose folder's name, contains each word of this text (any case).",
     ),
   limit: z.number().int().min(1).max(50).optional().describe('Max results (default 20).'),
   archived: findArchived,
@@ -105,7 +105,7 @@ export const READ_DESIGN_DEFAULT_BUDGET = 8000;
 const EDITS_MAX_CHARS = 40_000;
 
 export const readDesignShape = {
-  designId: z.string().describe('The design id (from find_designs).'),
+  designId: z.string().describe('The site id (from find_designs).'),
   tabId: z.string().optional().describe('Which tab to read; defaults to the first.'),
   view: z
     .enum([...TAB_VIEW_NAMES, 'components'])
@@ -114,7 +114,7 @@ export const readDesignShape = {
       'How to read the tab. outline (default): one line per element with its ref, label and arrows, ' +
         'nested by frame. graph: what connects to what. layout: where things sit. comments: open threads ' +
         'in full. show: one element in full (needs ref). find: elements holding some text (needs q). ' +
-        "pages: a Pages tab's pages with their rectangles and the layouts on offer. components: the design's " +
+        "pages: a Pages tab's pages with their rectangles and the layouts on offer. components: the site's " +
         'components (not one tab): each main with its id, frame and elements, the ids componentOverrides takes.',
     ),
   budget: z
@@ -187,7 +187,7 @@ export const createDesignTab = z.object({
   template: templateField,
   theme: themeId
     .optional()
-    .describe('This tab’s theme, one of the theme ids above; the design’s theme when left out.'),
+    .describe('This tab’s theme, one of the theme ids above; the site’s theme when left out.'),
 });
 
 export const createDesignShape = {
@@ -202,7 +202,7 @@ export const createDesignShape = {
     .optional()
     .describe(
       'One or more tabs, each with its own pages. Preferred — pass several to create a multi-tab ' +
-        'design in one call (e.g. a logo and the wireframes that use it).',
+        'site in one call (e.g. its desktop pages and their phone versions).',
     ),
   // The alias is checked against the tab shape by the tool, not listed here a second time: the shape carries the
   // whole element format, and a definition twice its size is one a client's tool search ranks out of sight.
@@ -218,14 +218,14 @@ export const createDesignShape = {
     .boolean()
     .optional()
     .describe(
-      "Whether this design joins the user's Most Used and Recent on Home (their most used and recent designs) " +
-        'at once. Default true. Pass false when making many designs in one go, so a batch ' +
+      "Whether this site joins the user's Most Used and Recent on Home (their most used and recent sites) " +
+        'at once. Default true. Pass false when making many sites in one go, so a batch ' +
         "never pushes the user's own work out of reach.",
     ),
 };
 
 export const addTabShape = {
-  designId: z.string().describe('The design to add a tab to (from find_designs / read_design).'),
+  designId: z.string().describe('The site to add a tab to (from find_designs / read_design).'),
   name: nameField('Name of the new tab.'),
   folder: addTabFolder,
   elements: elementArray.optional(),
@@ -236,7 +236,7 @@ export const addTabShape = {
 };
 
 export const updateDesignShape = {
-  designId: z.string().describe('The design to edit (from find_designs / read_design).'),
+  designId: z.string().describe('The site to edit (from find_designs / read_design).'),
   tabId: z.string().optional().describe('Which tab to edit; defaults to the first.'),
   mode: z
     .enum(['replace', 'ops', 'edits'])
@@ -304,7 +304,7 @@ export const updateDesignShape = {
 };
 
 export const shareDesignShape = {
-  designId: z.string().describe('The design to share (from find_designs / read_design).'),
+  designId: z.string().describe('The site to share (from find_designs / read_design).'),
   role: z
     .enum(['view', 'participate', 'edit'])
     .optional()
@@ -321,8 +321,8 @@ export const shareDesignShape = {
     .boolean()
     .optional()
     .describe(
-      'Only people signed in to a liveworkspace account can open the design\u2019s links: no guests. One ' +
-        'setting for every link to the design, as in the Share dialog. Omitted: left as it is.',
+      'Only people signed in to a liveworkspace account can open the site\u2019s links: no guests. One ' +
+        'setting for every link to the site, as in the Share dialog. Omitted: left as it is.',
     ),
   domains: z
     .array(z.string().max(253))
@@ -330,18 +330,18 @@ export const shareDesignShape = {
     .optional()
     .describe(
       'Only accounts with a verified email at these domains (such as "acme.com") can open the ' +
-        'design\u2019s links; implies requireSignIn. One setting for every link. An empty list removes ' +
+        'site\u2019s links; implies requireSignIn. One setting for every link. An empty list removes ' +
         'the domains. Omitted: left as it is.',
     ),
 };
 
 export const deleteDesignShape = {
-  designId: z.string().describe('The design to delete (from find_designs / read_design).'),
+  designId: z.string().describe('The site to delete (from find_designs / read_design).'),
   tabId: z
     .string()
     .optional()
     .describe(
-      'Delete only this ONE tab instead of the whole design. A design must keep at ' +
+      'Delete only this ONE tab instead of the whole design. A site must keep at ' +
         'least one tab, so deleting the last remaining tab is refused. A tab is deleted ' +
         'outright; it does not go to the Trash.',
     ),
@@ -349,26 +349,26 @@ export const deleteDesignShape = {
 
 // The Trash (docs/specs/013-workspace/trash.md): restore one design by id.
 export const restoreDesignShape = {
-  designId: z.string().describe('The design to restore (from list_trash).'),
+  designId: z.string().describe('The site to restore (from list_trash).'),
 };
 
 // Listing the Trash takes no arguments: it is everything the user may restore.
 export const listTrashShape = {};
 
 export const renameDesignShape = {
-  designId: z.string().describe('The design to rename (from find_designs / read_design).'),
+  designId: z.string().describe('The site to rename (from find_designs / read_design).'),
   name: nameField('The new name.', z.string().min(1)),
   tabId: z
     .string()
     .optional()
-    .describe('Rename this tab within the design instead of the design itself.'),
+    .describe('Rename this tab within the site instead of the site itself.'),
 };
 
 // Restyling tabs that exist (docs/specs/015-api/mcp-server.md §4.9g): each id checked as create_design's theme is, so
 // a typo is refused naming the ids there are rather than landing as the default.
 const fontIds = FONTS.map((f) => f.id).join(', ');
 export const styleDesignShape = {
-  designId: z.string().describe('The design to restyle.'),
+  designId: z.string().describe('The site to restyle.'),
   tabId: z.string().optional().describe('Restyle this tab only; omit for every tab.'),
   theme: themeId.optional().describe('A theme id, as create_design takes.'),
   finish: z

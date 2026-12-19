@@ -324,10 +324,7 @@ export * from './community-categories';
 export * from './community-paths';
 export * from './workbench-messages';
 export * from './pages';
-export * from './photo-frames';
-export * from './model-frames';
 export * from './tab-save-header';
-export * from './photo-blob-batch';
 export * from './pages-summary';
 export * from './mcp-origin';
 
@@ -348,6 +345,3 @@ export { upgradeLegacyPreferences } from './legacy-preferences';
 
 // Automations on the wire (./automations.ts): a design's rules, their runs and the Incoming Webhook door.
 export * from './automations';
-
-// Model AI on the wire (./model-ai.ts): the request, the answer, the bounds and words, and the Changes box's lines.
-export * from './model-ai';

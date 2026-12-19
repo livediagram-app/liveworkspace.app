@@ -32,29 +32,6 @@ const tabOf = (pages: Page[], elements: Element[] = []): Tab => ({
 
 const backgrounds = (tab: Tab) => Object.fromEntries(pagesOf(tab).map((p) => [p.id, p.background]));
 
-// docs/specs/031-photo/photo-pages.md "Background": a photo page is never painted, so it takes no background and gives
-// none, from the page panel, the Format tool or an agent alike.
-describe('photo pages', () => {
-  const photo = (id: string): Page => ({
-    id,
-    orientation: 'landscape',
-    kind: 'photo',
-    size: 'photo',
-    fit: { width: 400, height: 300 },
-  });
-  const solid = { kind: 'solid' as const, color: '#0f172a' };
-
-  it('refuses a background set on one, copied onto one, or spread from one', () => {
-    const tab = tabOf([photo('a'), photo('b')]);
-    expect(pageBackgroundSet(tab, 'a', { fill: solid })).toMatchObject({
-      refused: 'background_not_offered',
-    });
-    expect(pageBackgroundSpread(tab, 'a')).toEqual({ refused: 'background_not_offered' });
-    const painted = tabOf([sheet('s', { background: { fill: solid } }), photo('b')]);
-    expect(pageBackgroundCopied(painted, 's', 'b')).toEqual({ refused: 'background_not_offered' });
-  });
-});
-
 describe('pageBackgroundSpread', () => {
   it('gives every other page of its kind the background, animated speed and pattern included', () => {
     const tab = tabOf([
@@ -153,20 +130,6 @@ describe('pageBackgroundSpread', () => {
     });
     expect(pageBackgroundSpread(tabOf([sheet('a')]), 'zz')).toEqual({ refused: 'unknown_page' });
   });
-
-  it('copies a logo page’s fill to other logo pages, never a pattern', () => {
-    const logo = (id: string, extra: Partial<Page> = {}): Page => ({
-      id,
-      orientation: 'portrait',
-      kind: 'logo',
-      size: 'logo',
-      ...extra,
-    });
-    const tab = tabOf([logo('a', { background: { fill: dusk } }), logo('b')]);
-    const out = pageBackgroundSpread(tab, 'a');
-    if (!('tab' in out)) throw new Error('refused');
-    expect(backgrounds(out.tab).b).toEqual({ fill: dusk });
-  });
 });
 
 describe('pageBackgroundCopied', () => {
@@ -195,14 +158,12 @@ describe('pageBackgroundCopied', () => {
     expect(pageBackgroundCopied(tab, 'a', 'a')).toEqual({ tab });
   });
 
-  it('refuses a locked page and a picture onto a logo page', () => {
+  it('refuses a locked page', () => {
     const tab = tabOf([
       sheet('a', { background: { fill: picture } }),
       sheet('b', { locked: true }),
-      { id: 'l', orientation: 'portrait', kind: 'logo', size: 'logo' },
     ]);
     expect(pageBackgroundCopied(tab, 'a', 'b')).toEqual({ refused: 'locked' });
-    expect(pageBackgroundCopied(tab, 'a', 'l')).toEqual({ refused: 'picture_not_offered' });
     expect(pageBackgroundCopied(tab, 'a', 'zz')).toEqual({ refused: 'unknown_page' });
   });
 });
@@ -212,12 +173,6 @@ describe('backgroundPatchFor', () => {
     expect(backgroundPatchFor({}, undefined)).toEqual({
       fill: undefined,
       pattern: undefined,
-    });
-  });
-
-  it('leaves a logo page’s pattern out', () => {
-    expect(backgroundPatchFor({ kind: 'logo' }, { fill: dusk, pattern: 'dots' })).toEqual({
-      fill: dusk,
     });
   });
 });

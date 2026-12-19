@@ -23,7 +23,7 @@ const refusal = (r: PagesRefused) =>
     hint: LS_HINT,
   });
 
-// The design, and the tab named (by name or id prefix) when one is.
+// The site, and the tab named (by name or id prefix) when one is.
 async function where(ctx: VerbContext, doc: string, tab: string | undefined) {
   const design = await designOf(ctx, doc);
   const tabId = tab ? resolveTab(design.tabs, tab, doc, ctx.log).id : undefined;
@@ -81,7 +81,7 @@ export const pageLs = defineVerb({
   text: ({ text }) => [text],
   cli: {
     positionals: ['doc'],
-    examples: ['livesite page ls "Brand kit"', 'livesite page ls 3f9c --tab Logos'],
+    examples: ['livesite page ls "Harbour Studio"', 'livesite page ls 3f9c --tab Home'],
     prints: 'the pages view as the api serves it',
   },
 });
@@ -92,16 +92,13 @@ export const pageSet = defineVerb({
   id: 'page.set',
   summary: "Change a tab's pages",
   description:
-    'One edit to pages: the flags make one change, --changes a JSON list of up to 50 as change_pages takes them: add, set, layout, move, duplicate, apply_background_to_all, delete, or model {page, parts, plate, surface} (3D). E.g. [{"op":"set","page":1,"locked":true}]',
+    'One edit to pages: the flags make one change, --changes a JSON list of up to 50 as change_pages takes them: add, set, layout, move, duplicate, apply_background_to_all, or delete. E.g. [{"op":"set","page":1,"locked":true}]',
   behaviour: 'destructive',
   input: z.object({
     doc: docArg,
     tab: tabFlag,
     changes: z.string().optional().describe('A JSON file, or - for stdin'),
-    add: z
-      .enum(['logo', 'wireframe', 'photo', 'model'])
-      .optional()
-      .describe("Add a page of the tab's kind"),
+    add: z.enum(['wireframe']).optional().describe('Add a wireframe page'),
     page: z.string().optional().describe('Its id, place or name'),
     name: z.string().optional().describe('Name the page'),
     size: sizeArg,
@@ -137,7 +134,7 @@ export const pageSet = defineVerb({
   cli: {
     positionals: ['doc'],
     examples: [
-      'livesite page set "Brand kit" --add logo --layout logo-icon-above',
+      'livesite page set "Harbour Studio" --add wireframe --layout wf-landing-page',
       'livesite page set 3f9c --changes changes.json',
     ],
     prints: 'what changed, then a line per page',
@@ -183,7 +180,7 @@ async function changesFrom(ctx: VerbContext, source: string): Promise<PageChange
 }
 
 type ChangeFlags = {
-  add?: 'logo' | 'wireframe' | 'photo' | 'model';
+  add?: 'wireframe';
   page?: string;
   name?: string;
   background?: string;

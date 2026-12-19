@@ -118,7 +118,7 @@ export type BulkPlan = {
 /**
  * The pages a run of `names.length` rows adds after the template: each the template less its id, lock, name, fields
  * and row anchor, named from its row (cut to PAGE_NAME_MAX; blank leaves it unnamed), right after the template.
- * Refused on an unknown page, a photo or model template, and past MAX_PAGES.
+ * Refused on an unknown page and past MAX_PAGES.
  */
 export function bulkPlan(
   tab: PagesTab,
@@ -130,7 +130,6 @@ export function bulkPlan(
   const index = pages.findIndex((p) => p.id === templateId);
   if (index < 0) return refused('unknown_page');
   const template = pages[index]!;
-  if (template.kind === 'photo' || template.kind === 'model') return refused('kind_not_offered');
   if (pages.length + names.length > MAX_PAGES) return refused('page_limit');
   const {
     id: _id,

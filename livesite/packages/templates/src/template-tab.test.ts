@@ -40,10 +40,10 @@ describe('buildTemplateTab', () => {
 
 describe('resolveTemplate', () => {
   it('resolves a catalogue kind and refuses an unknown one', () => {
-    expect(resolveTemplate('logo-design')).toBe('logo-design');
+    expect(resolveTemplate('wireframe-blog')).toBe('wireframe-blog');
     expect(resolveTemplate('slide-deck')).toBeNull();
     // A retired kind resolves to its replacement.
-    expect(resolveTemplate('mobile-wireframe')).toBe('wireframe-mobile-app');
+    expect(resolveTemplate('browser-wireframe')).toBe('wireframe-website');
     expect(resolveTemplate('nope')).toBeNull();
   });
 
@@ -65,9 +65,8 @@ describe('buildTemplateTabs', () => {
     // Not an article's: its writing's block ids are fresh each build too.
     for (const kind of [
       'blank',
-      'logo-design',
-      'blank-logo',
-      'wireframe-mobile-app',
+      'blank-wireframe-browser',
+      'wireframe-portfolio',
       'wireframe-website',
     ] as const) {
       const tabs = buildTemplateTabs({ id: 's', name: 'Mine' }, kind, newId);
@@ -78,8 +77,8 @@ describe('buildTemplateTabs', () => {
 
 describe('templateTabName', () => {
   it('takes the name given, else Tab 1', () => {
-    expect(templateTabName('Pitch', 'logo-design')).toBe('Pitch');
-    expect(templateTabName(undefined, 'logo-design')).toBe('Tab 1');
+    expect(templateTabName('Pitch', 'wireframe-portfolio')).toBe('Pitch');
+    expect(templateTabName(undefined, 'wireframe-portfolio')).toBe('Tab 1');
     expect(templateTabName('  ', 'wireframe-website')).toBe('Tab 1');
   });
 });
@@ -87,15 +86,14 @@ describe('templateTabName', () => {
 // docs/specs/015-api/mcp-server.md §4.5: an unknown kind is refused with the ones it most likely meant.
 describe('closestTemplateKinds', () => {
   it('offers the kinds with a word starting with a word of it', () => {
-    expect(closestTemplateKinds('wireframe')).toEqual([
-      'blank-wireframe-phone',
-      'blank-wireframe-tablet',
+    expect(closestTemplateKinds('wireframe').slice(0, 4)).toEqual([
       'blank-wireframe-browser',
       'blank-wireframe-laptop',
-      'blank-wireframe-watch',
+      'blank-wireframe-tablet',
+      'blank-wireframe-phone',
     ]);
-    expect(closestTemplateKinds('Logo Mark')).toContain('logo-design');
-    expect(closestTemplatesHint('dashboard')).toBe('Closest: wireframe-dashboard. ');
+    expect(closestTemplateKinds('Portfolio Site')).toContain('wireframe-portfolio');
+    expect(closestTemplatesHint('event')).toBe('Closest: wireframe-event-site. ');
   });
 
   it('offers nothing for a word under 3 letters or one no template has', () => {

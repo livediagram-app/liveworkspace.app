@@ -26,7 +26,7 @@ describe('upgradeLegacyPreferences', () => {
       autoRebindArrows: false,
       elementToursSeen: true,
       pagesTourSeen: true,
-      pagesTourKinds: ['wireframe', 'logo', 'photo'],
+      pagesTourKinds: ['wireframe'],
     });
   });
 
@@ -35,9 +35,9 @@ describe('upgradeLegacyPreferences', () => {
       upgradeLegacyPreferences({
         powerUserMode: true,
         pagesTourSeen: true,
-        pagesTourKinds: ['logo'],
+        pagesTourKinds: ['wireframe'],
       }).pagesTourKinds,
-    ).toEqual(['logo', 'wireframe', 'photo']);
+    ).toEqual(['wireframe']);
   });
 
   it('leaves the Pages tour kinds alone when the mode was off or the tour was offered again', () => {

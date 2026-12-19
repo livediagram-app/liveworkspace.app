@@ -13,14 +13,14 @@ const tabPath = (id: string) => `/designs/${DOC_A}/tabs/${id}`;
 
 const ANSWER: PagesAnswer = {
   tab: { id: ONE, rev: 5 },
-  lines: ['Added page 2 (logo, 1024 x 1024).'],
+  lines: ['Added page 2 (wireframe, Browser): device browser.'],
   pages: [
     {
       place: 1,
       id: 'page-1',
       name: 'Cover',
-      kind: 'logo',
-      size: 'logo',
+      kind: 'wireframe',
+      size: 'device',
       orientation: null,
       rect: { x: -960, y: -540, width: 1920, height: 1080 },
       background: null,
@@ -35,7 +35,9 @@ const PAGES_TAB = {
   id: ONE,
   rev: 4,
   elements: [],
-  pages: [{ id: 'a1', orientation: 'portrait', kind: 'logo', size: 'logo' }],
+  pages: [
+    { id: 'a1', orientation: 'portrait', kind: 'wireframe', size: 'device', device: 'browser' },
+  ],
 };
 
 function setUp(
@@ -74,7 +76,7 @@ describe('which tab', () => {
     const out = await pagesTabOf(api, DOC_A, 'nope');
     expect(out).toMatchObject({ ok: false, code: 'unknown_tab' });
     expect((out as { message: string }).message).toMatch(
-      /^No tab "nope" in this design\. Tabs: .*\(tab-one-0000\)/,
+      /^No tab "nope" in this site\. Tabs: .*\(tab-one-0000\)/,
     );
   });
 
@@ -99,9 +101,14 @@ describe('which tab', () => {
 describe('the calls', () => {
   it('sends page changes and answers what the api did', async () => {
     const { api, sent } = setUp();
-    const done = await changePages(api, DOC_A, { changes: [{ op: 'add', kind: 'logo' }] }, 'mcp');
+    const done = await changePages(
+      api,
+      DOC_A,
+      { changes: [{ op: 'add', kind: 'wireframe' }] },
+      'mcp',
+    );
     expect(done).toMatchObject({ ok: true, designId: DOC_A, tabId: ONE, tab: { rev: 5 } });
-    expect(sent).toEqual([{ pages: [{ op: 'add', kind: 'logo' }] }]);
+    expect(sent).toEqual([{ pages: [{ op: 'add', kind: 'wireframe' }] }]);
   });
 
   it('passes the api’s refusal through with its change', async () => {
@@ -115,7 +122,7 @@ describe('the calls', () => {
 
   it('reads a refusal without a message as the generic words, and lets a 5xx throw', async () => {
     const bare = setUp(undefined, () => new Response('nope', { status: 403 }));
-    const add = { tabId: ONE, changes: [{ op: 'add', kind: 'logo' }] as PageChange[] };
+    const add = { tabId: ONE, changes: [{ op: 'add', kind: 'wireframe' }] as PageChange[] };
     expect(await changePages(bare.api, DOC_A, add, 'mcp')).toMatchObject({
       ok: false,
       code: 'http_403',
@@ -127,7 +134,7 @@ describe('the calls', () => {
 
 describe('the calls with no tab to act on', () => {
   it('answer the refusal rather than send anything', async () => {
-    // Every tab of the design out of reach: no tab to fall back on.
+    // Every tab of the site out of reach: no tab to fall back on.
     const doc = tabsOfA[`/designs/${DOC_A}`].design;
     const unreachable = fakeApi({
       ...library,
@@ -136,7 +143,7 @@ describe('the calls with no tab to act on', () => {
       },
     });
     expect(
-      await changePages(unreachable, DOC_A, { changes: [{ op: 'add', kind: 'logo' }] }, 'mcp'),
+      await changePages(unreachable, DOC_A, { changes: [{ op: 'add', kind: 'wireframe' }] }, 'mcp'),
     ).toMatchObject({
       code: 'tab_needed',
     });
@@ -156,8 +163,8 @@ describe('page ls and page set', () => {
   it('makes one change from the flags', async () => {
     const cases: [Record<string, unknown>, unknown][] = [
       [
-        { add: 'logo', layout: 'logo-icon-above', name: 'Cover' },
-        { op: 'add', kind: 'logo', name: 'Cover', layout: 'logo-icon-above' },
+        { add: 'wireframe', layout: 'wf-landing-page', name: 'Cover' },
+        { op: 'add', kind: 'wireframe', name: 'Cover', layout: 'wf-landing-page' },
       ],
       [
         { page: '2', delete: true },
@@ -192,8 +199,8 @@ describe('page ls and page set', () => {
         { op: 'set', page: 1, background: { paper: true }, locked: false },
       ],
       [
-        { add: 'logo', background: '#fff' },
-        { op: 'add', kind: 'logo', background: { color: '#fff' } },
+        { add: 'wireframe', background: '#fff' },
+        { op: 'add', kind: 'wireframe', background: { color: '#fff' } },
       ],
     ];
     for (const [flags, change] of cases) {
@@ -201,8 +208,8 @@ describe('page ls and page set', () => {
       const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, ...flags }));
       expect(sent).toEqual([{ pages: [change] }]);
       expect(pageSet.text!(out)).toEqual([
-        '~ Added page 2 (logo, 1024 x 1024).',
-        '1  logo  logo  -960,-540 1920x1080  Cover',
+        '~ Added page 2 (wireframe, Browser): device browser.',
+        '1  wireframe  device  -960,-540 1920x1080  Cover',
       ]);
       expect(pageSet.quiet!(out)).toEqual(['page-1']);
     }
@@ -210,14 +217,14 @@ describe('page ls and page set', () => {
 
   it('refuses flags naming more than one change, flags with --changes, and --add with --page', async () => {
     const run = async (flags: Record<string, unknown>) => {
-      const { ctx, sent } = setUp(undefined, undefined, '[{"op":"add","kind":"logo"}]');
+      const { ctx, sent } = setUp(undefined, undefined, '[{"op":"add","kind":"wireframe"}]');
       const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, ...flags })).catch(
         (e: unknown) => e,
       );
       expect(sent).toEqual([]);
       return out;
     };
-    expect(await run({ add: 'logo', page: '3', delete: true })).toMatchObject({
+    expect(await run({ add: 'wireframe', page: '3', delete: true })).toMatchObject({
       status: 400,
       code: 'usage',
       message: 'one change at a time: --add and --delete; give several with --changes <file>',
@@ -228,11 +235,11 @@ describe('page ls and page set', () => {
     });
     expect(await run({ page: '2', layout: 'quote', size: 'a3' })).toMatchObject({ code: 'usage' });
     expect(await run({ page: '2', move: 1, duplicate: true })).toMatchObject({ code: 'usage' });
-    expect(await run({ add: 'logo', page: '2' })).toMatchObject({
+    expect(await run({ add: 'wireframe', page: '2' })).toMatchObject({
       code: 'usage',
       message: expect.stringMatching(/^--add takes no --page/),
     });
-    expect(await run({ add: 'logo', locked: true })).toMatchObject({
+    expect(await run({ add: 'wireframe', locked: true })).toMatchObject({
       code: 'usage',
       message: expect.stringMatching(/^--add takes no --locked/),
     });
@@ -248,16 +255,16 @@ describe('page ls and page set', () => {
   it('adds a page with no layout, and lists an unnamed page without a name', async () => {
     const unnamed = { ...ANSWER, pages: [{ ...ANSWER.pages[0]!, name: null }] };
     const { ctx, sent } = setUp(undefined, () => Response.json(unnamed));
-    const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, add: 'logo' }));
-    expect(sent).toEqual([{ pages: [{ op: 'add', kind: 'logo' }] }]);
-    expect(pageSet.text!(out)[1]).toBe('1  logo  logo  -960,-540 1920x1080');
+    const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, add: 'wireframe' }));
+    expect(sent).toEqual([{ pages: [{ op: 'add', kind: 'wireframe' }] }]);
+    expect(pageSet.text!(out)[1]).toBe('1  wireframe  device  -960,-540 1920x1080');
   });
 
   it('lists a page whose kind is not chosen yet as blank', async () => {
     const blank = { ...ANSWER, pages: [{ ...ANSWER.pages[0]!, kind: null }] };
     const { ctx } = setUp(undefined, () => Response.json(blank));
-    const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, add: 'logo' }));
-    expect(pageSet.text!(out)[1]).toBe('1  blank  logo  -960,-540 1920x1080  Cover');
+    const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, add: 'wireframe' }));
+    expect(pageSet.text!(out)[1]).toBe('1  blank  device  -960,-540 1920x1080  Cover');
   });
 
   it('refuses a page ls with no tab to read', async () => {
@@ -278,9 +285,10 @@ describe('page ls and page set', () => {
     const { ctx } = setUp(undefined, () =>
       Response.json({ error: 'tab_locked', message: 'The tab is locked.' }, { status: 409 }),
     );
-    const refused = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, add: 'logo' })).catch(
-      (e: unknown) => e,
-    );
+    const refused = await pageSet.run!(
+      ctx,
+      pageSet.input.parse({ doc: DOC_A, add: 'wireframe' }),
+    ).catch((e: unknown) => e);
     expect(refused).toMatchObject({
       status: 400,
       code: 'tab_locked',
@@ -289,12 +297,12 @@ describe('page ls and page set', () => {
   });
 
   it('takes a JSON list of changes, on the tab named', async () => {
-    const { ctx, sent } = setUp(undefined, undefined, '[{"op":"add","kind":"logo"}]');
+    const { ctx, sent } = setUp(undefined, undefined, '[{"op":"add","kind":"wireframe"}]');
     await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, tab: 'Details', changes: 'c.json' }));
-    expect(sent).toEqual([{ pages: [{ op: 'add', kind: 'logo' }] }]);
-    const one = setUp(undefined, undefined, '{"op":"add","kind":"logo"}');
+    expect(sent).toEqual([{ pages: [{ op: 'add', kind: 'wireframe' }] }]);
+    const one = setUp(undefined, undefined, '{"op":"add","kind":"wireframe"}');
     await pageSet.run!(one.ctx, pageSet.input.parse({ doc: DOC_A, changes: '-' }));
-    expect(one.sent).toEqual([{ pages: [{ op: 'add', kind: 'logo' }] }]);
+    expect(one.sent).toEqual([{ pages: [{ op: 'add', kind: 'wireframe' }] }]);
   });
 
   it('refuses no change, bad JSON, too many changes and the api’s refusal', async () => {
@@ -317,7 +325,7 @@ describe('page ls and page set', () => {
     expect(
       await run(
         { changes: 'c' },
-        '[{"op":"add","kind":"logo"},{"op":"set","page":1,"background":{"color":7}},{"op":"spin"},"x"]',
+        '[{"op":"add","kind":"wireframe"},{"op":"set","page":1,"background":{"color":7}},{"op":"spin"},"x"]',
       ),
     ).toMatchObject({
       code: 'invalid_value',
@@ -325,8 +333,9 @@ describe('page ls and page set', () => {
         /^change 2 background\.color: .+; change 3 op: .+; change 4: /,
       ),
     });
+    // A model change is livedesign's (not-in-livesite.md): no op a site's pages take.
     expect(await run({ changes: 'c' }, '[{"op":"model","page":1,"parts":"x"}]')).toMatchObject({
-      message: expect.stringMatching(/^change 1 parts: /),
+      message: expect.stringMatching(/^change 1 op: /),
     });
     const refused = await run({ page: '9', delete: true });
     expect(refused).toBeInstanceOf(VerbRefusal);
@@ -359,7 +368,7 @@ describe('page ls and page set', () => {
   it('lists a page of no kind as blank', async () => {
     const blank = { ...ANSWER, pages: [{ ...ANSWER.pages[0]!, kind: null }] };
     const { ctx } = setUp(undefined, () => Response.json(blank));
-    const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, add: 'logo' }));
-    expect(pageSet.text!(out)[1]).toBe('1  blank  logo  -960,-540 1920x1080  Cover');
+    const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, add: 'wireframe' }));
+    expect(pageSet.text!(out)[1]).toBe('1  blank  device  -960,-540 1920x1080  Cover');
   });
 });

@@ -46,9 +46,13 @@ const page = (id: string, extra: Partial<Page> = {}): Page => ({
   ...extra,
 });
 
-// A named logo page: a page of a chosen kind, kept when another is added.
+// A named desktop page: a page of a chosen kind, kept when another is added.
 const mark = (id: string, extra: Partial<Page> = {}): Page =>
-  page(id, { kind: 'logo', size: 'logo', name: 'Mark', ...extra });
+  page(id, { kind: 'wireframe', size: 'device', device: 'browser', name: 'Mark', ...extra });
+// A desktop page asked for, as most of a site's pages are.
+const desk = { op: 'add', kind: 'wireframe', device: 'browser' } as const;
+// The first desktop layout, a site's landing page.
+const landing = layoutCatalogueFor('wireframe', 'computer').layouts[0]!;
 
 const onPage = (pages: Page[], index: number, id: string): Element => {
   const r = layOutPages(pages)[index]!.rect;
@@ -69,7 +73,7 @@ const kinds = (tab: Tab) => pageSummaries(tab).map((p) => p.kind);
 
 describe('fresh ids and the unexpected', () => {
   it('mints its own page ids when none are given', () => {
-    const out = applyPageChanges(tabOf({ pages: [mark('p1')] }), [{ op: 'add', kind: 'logo' }]);
+    const out = applyPageChanges(tabOf({ pages: [mark('p1')] }), [desk]);
     if ('refusal' in out) throw new Error('refused');
     expect(pagesOf(out.tab)[1]!.id).toMatch(/^page-/);
   });
@@ -86,23 +90,24 @@ describe('fresh ids and the unexpected', () => {
 
 describe('which tab', () => {
   it('refuses a locked tab', () => {
-    expect(refusal(tabOf({ locked: true }), [{ op: 'add', kind: 'logo' }]).code).toBe('tab_locked');
+    expect(refusal(tabOf({ locked: true }), [desk]).code).toBe('tab_locked');
   });
 });
 
 describe('adding', () => {
   it('turns the fresh tab’s empty first page into the page asked for', () => {
-    const out = run(tabOf(), [{ op: 'add', kind: 'logo' }]);
-    expect(kinds(out.tab)).toEqual(['logo']);
-    expect(out.lines).toEqual(['Added page 1 (logo, 1024 x 1024).']);
+    const out = run(tabOf(), [desk]);
+    expect(kinds(out.tab)).toEqual(['wireframe']);
+    expect(out.lines).toEqual(['Added page 1 (wireframe, Browser): device browser.']);
   });
 
-  it('turns a blank of the kind asked for (a blank logo’s one empty artboard) into the page asked for', () => {
-    const blank = tabOf({ pages: [page('p1', { kind: 'logo' })] });
-    const layout = layoutCatalogueFor('logo').layouts[0]!;
+  it('turns a blank of the kind asked for (a Blank Desktop Page’s one empty browser) into the page asked for', () => {
+    const blank = tabOf({
+      pages: [page('p1', { kind: 'wireframe', size: 'device', device: 'browser' })],
+    });
     const out = run(blank, [
-      { op: 'add', kind: 'logo', name: 'Cover', layout: layout.id },
-      { op: 'add', kind: 'logo', name: 'Problem' },
+      { ...desk, name: 'Cover', layout: landing.id },
+      { ...desk, name: 'Problem' },
     ]);
     expect(pagesOf(out.tab).map((p) => [p.id, p.name])).toEqual([
       ['p1', 'Cover'],
@@ -120,11 +125,11 @@ describe('adding', () => {
         run(tabOf({ pages: [screen] }), [{ op: 'add', kind: 'wireframe', device: 'ipad' }]).tab,
       ),
     ).toHaveLength(2);
-    const named = tabOf({ pages: [page('p1', { kind: 'logo', name: 'Title' })] });
-    expect(pagesOf(run(named, [{ op: 'add', kind: 'logo' }]).tab)).toHaveLength(2);
+    const named = tabOf({ pages: [mark('p1', { name: 'Title' })] });
+    expect(pagesOf(run(named, [desk]).tab)).toHaveLength(2);
   });
 
-  it('takes an unnamed empty screen only for its own device, and a photo page only while its picture is empty', () => {
+  it('takes an unnamed empty screen only for its own device', () => {
     // An unnamed, empty iPhone screen asked for an iPad: it stays and the iPad follows, rather than the add
     // saying "device ipad" over the iPhone it kept.
     const iphone = page('p1', { kind: 'wireframe', size: 'device', device: 'iphone' });
@@ -137,45 +142,19 @@ describe('adding', () => {
       { op: 'add', kind: 'wireframe', device: 'iphone' },
     ]);
     expect(pagesOf(same.tab)).toHaveLength(1);
-    // A photo page holds its picture in `photos`, not in elements: one with layers is not a blank.
-    const photo = page('p1', { kind: 'photo', size: 'photo', fit: { width: 1920, height: 1080 } });
-    const edited = tabOf({
-      pages: [photo],
-      photos: {
-        p1: {
-          width: 1920,
-          height: 1080,
-          layers: [{ id: 'ly-0000000a', name: 'Paint', layerKind: 'pixel', pixels: { tiles: {} } }],
-        },
-      },
-    });
-    expect(pagesOf(run(edited, [{ op: 'add', kind: 'photo' }]).tab)).toHaveLength(2);
-    // An empty one becomes the page asked for, at the size asked for.
-    const empty = run(tabOf({ pages: [photo] }), [
-      { op: 'add', kind: 'photo', width: 800, height: 600 },
-    ]);
-    expect(pagesOf(empty.tab)).toHaveLength(1);
-    expect((empty.tab as Tab & { photos: Record<string, unknown> }).photos.p1).toMatchObject({
-      width: 800,
-      height: 600,
-    });
   });
 
   it('never takes a page the same call added as a blank', () => {
-    const out = run(tabOf(), [
-      { op: 'add', kind: 'logo' },
-      { op: 'add', kind: 'logo', name: 'Two' },
-    ]);
+    const out = run(tabOf(), [desk, { ...desk, name: 'Two' }]);
     expect(pagesOf(out.tab).map((p) => p.name ?? null)).toEqual([null, 'Two']);
   });
 
   it('adds after the last page, with its fields, a layout and a place', () => {
     const tab = tabOf({ pages: [mark('p1'), mark('p2')] });
-    const layout = layoutCatalogueFor('logo').layouts[0]!;
+    const layout = landing;
     const out = run(tab, [
       {
-        op: 'add',
-        kind: 'logo',
+        ...desk,
         name: 'Cover',
         background: { color: '#0f172a' },
         layout: layout.id,
@@ -184,16 +163,16 @@ describe('adding', () => {
     ]);
     const pages = pagesOf(out.tab);
     expect(pages.map((p) => p.id)).toEqual(['pg-1', 'p1', 'p2']);
-    expect(pages[0]).toMatchObject({ kind: 'logo', name: 'Cover' });
+    expect(pages[0]).toMatchObject({ kind: 'wireframe', name: 'Cover' });
     expect(out.tab.elements.length).toBeGreaterThan(0);
     expect(out.lines[0]).toBe(
-      `Added page 1 (logo, 1024 x 1024) from layout ${layout.label}: name "Cover", background #0f172a.`,
+      `Added page 1 (wireframe, Browser) from layout ${layout.label}: name "Cover", background #0f172a, device browser.`,
     );
   });
 
-  it('adds logo pages to a logo tab, and screens of any device to a wireframe tab', () => {
-    const logos = run(tabOf({ pages: [mark('p1')] }), [{ op: 'add', kind: 'logo' }]);
-    expect(kinds(logos.tab)).toEqual(['logo', 'logo']);
+  it('adds screens of any device to a wireframe tab', () => {
+    const desks = run(tabOf({ pages: [mark('p1')] }), [desk]);
+    expect(kinds(desks.tab)).toEqual(['wireframe', 'wireframe']);
     const screen = page('w1', {
       kind: 'wireframe',
       size: 'device',
@@ -210,67 +189,56 @@ describe('adding', () => {
 
   // docs/specs/007-editor/pages-mode.md "One kind a tab".
   it('one kind a tab: refuses a page of a kind other than the first page’s', () => {
-    const r = refusal(tabOf({ pages: [mark('p1')] }), [{ op: 'add', kind: 'wireframe' }]);
-    expect(r).toMatchObject({ code: 'kind_not_offered', change: 0 });
-    expect(r.message).toBe(
-      'This tab holds logo pages: every page of a tab is one kind. Put wireframe pages in a tab of their own (add_tab).',
-    );
-    const photos = tabOf({ pages: [page('ph', { kind: 'photo', name: 'Shot' })] });
-    expect(refusal(photos, [{ op: 'add', kind: 'logo' }]).code).toBe('kind_not_offered');
     // A blank first page holding something has no kind yet: it takes no add.
     const blank = tabOf({
       pages: [page('p1')],
       elements: [onPage([page('p1')], 0, 'b')],
     });
-    expect(refusal(blank, [{ op: 'add', kind: 'logo' }]).message).toBe(
-      'This tab holds blank pages: every page of a tab is one kind. Put logo pages in a tab of their own (add_tab).',
+    const r = refusal(blank, [desk]);
+    expect(r).toMatchObject({ code: 'kind_not_offered', change: 0 });
+    expect(r.message).toBe(
+      'This tab holds blank pages: every page of a tab is one kind. Put wireframe pages in a tab of their own (add_tab).',
     );
-    // The fresh tab's unchosen, empty first page still takes any kind.
-    expect(kinds(run(tabOf(), [{ op: 'add', kind: 'photo' }]).tab)).toEqual(['photo']);
+    // The fresh tab's unchosen, empty first page still takes a wireframe page.
+    expect(kinds(run(tabOf(), [desk]).tab)).toEqual(['wireframe']);
   });
 
   it('refuses a size the kind lacks', () => {
-    const r = refusal(tabOf({ pages: [page('p1')] }), [{ op: 'add', kind: 'logo', size: 'a4' }]);
+    const r = refusal(tabOf({ pages: [page('p1')] }), [{ ...desk, size: 'a4' }]);
     expect(r).toMatchObject({ code: 'size_not_offered', change: 0 });
-    expect(r.message).toContain('takes the sizes logo');
+    expect(r.message).toContain('takes the sizes device');
   });
 
   it('refuses a layout of another kind', () => {
-    const r = refusal(tabOf({ pages: [page('p1')] }), [
-      { op: 'add', kind: 'logo', layout: 'title' },
-    ]);
+    const r = refusal(tabOf({ pages: [page('p1')] }), [{ ...desk, layout: 'title' }]);
     expect(r.code).toBe('layout_unknown');
-    expect(r.message).toContain('No logo layout "title".');
-    expect(r.message).toContain('A logo page takes the layouts');
+    expect(r.message).toContain('No wireframe layout "title".');
+    expect(r.message).toContain('A wireframe page takes the layouts');
   });
 
   // docs/specs/024-agents/pages-for-agents.md "A layout by its plain name".
   it('reads a layout by its plain name, and names the closest on a near miss', () => {
-    const out = run(tabOf({ pages: [page('p1')] }), [
-      { op: 'add', kind: 'logo', layout: 'wordmark' },
-    ]);
-    expect(out.lines[0]).toContain('from layout Wordmark');
+    const out = run(tabOf({ pages: [page('p1')] }), [{ ...desk, layout: 'pricing' }]);
+    expect(out.lines[0]).toContain('from layout Pricing');
     expect(
-      refusal(tabOf({ pages: [page('p1')] }), [{ op: 'add', kind: 'logo', layout: 'wordmrk' }])
-        .message,
-    ).toContain('No logo layout "wordmrk". Closest: logo-wordmark.');
+      refusal(tabOf({ pages: [page('p1')] }), [{ ...desk, layout: 'pricng' }]).message,
+    ).toContain('No wireframe layout "pricng". Closest: wf-pricing.');
     expect(
-      refusal(tabOf({ pages: [page('p1')] }), [{ op: 'add', kind: 'logo', layout: 'zzzzqqqq' }])
-        .message,
-    ).toContain('No logo layout "zzzzqqqq". A logo page takes the layouts');
+      refusal(tabOf({ pages: [page('p1')] }), [{ ...desk, layout: 'zzzzqqqq' }]).message,
+    ).toContain('No wireframe layout "zzzzqqqq". A wireframe page takes the layouts');
   });
 
   it('refuses a layout on a blank page, which takes none', () => {
     const r = refusal(tabOf({ pages: [page('p1')] }), [{ op: 'layout', page: 1, layout: 'title' }]);
     expect(r.code).toBe('layout_unknown');
-    expect(r.message).toBe('A blank page takes no layouts: add a logo or wireframe page for one.');
+    expect(r.message).toBe('A blank page takes no layouts: add a wireframe page for one.');
   });
 
   it('refuses past the page limit', () => {
     const full = tabOf({
       pages: Array.from({ length: MAX_PAGES }, (_, i) => mark(`p${i}`)),
     });
-    expect(refusal(full, [{ op: 'add', kind: 'logo' }]).code).toBe('page_limit');
+    expect(refusal(full, [desk]).code).toBe('page_limit');
   });
 });
 
@@ -348,16 +316,13 @@ describe('setting', () => {
     expect(pagesOf(out.tab)[0]!.locked).toBeUndefined();
   });
 
-  it('refuses a turn of a logo and a pattern on one', () => {
-    const tab = tabOf({
-      pages: [page('s', { kind: 'logo', size: 'logo' }), page('l', { kind: 'logo', size: 'logo' })],
-    });
+  it('refuses a turn of a browser page, whose device decides its shape, and takes a pattern on one', () => {
+    const tab = tabOf({ pages: [mark('s'), mark('l', { name: 'Other' })] });
     expect(refusal(tab, [{ op: 'set', page: 1, orientation: 'landscape' }]).code).toBe(
       'no_orientation',
     );
-    expect(refusal(tab, [{ op: 'set', page: 2, background: { pattern: 'dots' } }]).code).toBe(
-      'pattern_not_offered',
-    );
+    const patterned = run(tab, [{ op: 'set', page: 2, background: { pattern: 'dots' } }]);
+    expect(pagesOf(patterned.tab)[1]!.background).toMatchObject({ pattern: 'dots' });
   });
 
   it('says the paper and no pattern in words', () => {
@@ -381,9 +346,9 @@ describe('setting', () => {
 
 describe('laying out, moving, duplicating, deleting', () => {
   it('lays a page out in place of what was on it', () => {
-    const pages = [page('p1', { kind: 'logo', size: 'logo' })];
+    const pages = [mark('p1')];
     const tab = tabOf({ pages, elements: [onPage(pages, 0, 'old')] });
-    const layout = layoutCatalogueFor('logo').layouts[0]!;
+    const layout = landing;
     const out = run(tab, [{ op: 'layout', page: 1, layout: layout.id }]);
     expect(out.tab.elements.some((e) => e.id === 'old')).toBe(false);
     expect(out.lines[0]).toBe(`Laid out page 1 as ${layout.label} (replaced 1 element).`);
@@ -428,25 +393,25 @@ describe('laying out, moving, duplicating, deleting', () => {
   // The benchmark's I4: an agent replacing a starter page wrote [add, delete 1], and the add had taken that page.
   it('takes a delete of the blank an earlier add took as done, deleting nothing', () => {
     const fresh = run(tabOf(), [
-      { op: 'add', kind: 'logo', name: 'Badge' },
+      { ...desk, name: 'Home' },
       { op: 'delete', page: 1 },
     ]);
-    expect(pagesOf(fresh.tab).map((p) => [p.kind, p.name])).toEqual([['logo', 'Badge']]);
+    expect(pagesOf(fresh.tab).map((p) => [p.kind, p.name])).toEqual([['wireframe', 'Home']]);
     expect(fresh.lines[1]).toBe(
       'Page 1 was the empty first page, which change 1 made the page it added; nothing deleted.',
     );
     // With a second page added, the first is kept too, by place or by the blank's id.
     for (const ref of [1, 'p1'] as const) {
-      const deck = run(tabOf({ pages: [page('p1', { kind: 'logo' })] }), [
-        { op: 'add', kind: 'logo', name: 'Cover' },
-        { op: 'add', kind: 'logo', name: 'Problem' },
+      const deck = run(tabOf({ pages: [mark('p1', { name: undefined })] }), [
+        { ...desk, name: 'Cover' },
+        { ...desk, name: 'Problem' },
         { op: 'delete', page: ref },
       ]);
       expect(pagesOf(deck.tab).map((p) => p.name)).toEqual(['Cover', 'Problem']);
     }
     // A page the call appended is deleted as asked.
     const appended = run(tabOf({ pages: [mark('p1', { name: 'One' })] }), [
-      { op: 'add', kind: 'logo', name: 'Two' },
+      { ...desk, name: 'Two' },
       { op: 'delete', page: 2 },
     ]);
     expect(pagesOf(appended.tab).map((p) => p.id)).toEqual(['p1']);
@@ -469,10 +434,7 @@ describe('laying out, moving, duplicating, deleting', () => {
 
   it('stops at the first refusal and writes nothing, naming the change', () => {
     const tab = tabOf({ pages: [page('p1')] });
-    const r = refusal(tab, [
-      { op: 'add', kind: 'logo' },
-      { op: 'delete', page: 7 },
-    ]);
+    const r = refusal(tab, [desk, { op: 'delete', page: 7 }]);
     expect(r).toMatchObject({ code: 'page_unknown', change: 1 });
   });
 });
@@ -484,7 +446,7 @@ describe('the answer', () => {
         name: 'One',
         background: { fill: { kind: 'solid', color: '#fff' }, pattern: 'dots' },
       }),
-      page('s', { kind: 'logo', size: 'logo', orientation: 'landscape', locked: true }),
+      mark('s', { name: undefined, locked: true }),
     ];
     const tab = tabOf({ pages, elements: [onPage(pages, 0, 'b')] });
     const [one, two] = pageSummaries(tab);
@@ -498,7 +460,12 @@ describe('the answer', () => {
       elements: 1,
     });
     expect(one!.rect.width).toBe(794);
-    expect(two).toMatchObject({ kind: 'logo', orientation: null, locked: true, background: null });
+    expect(two).toMatchObject({
+      kind: 'wireframe',
+      orientation: null,
+      locked: true,
+      background: null,
+    });
   });
 });
 
@@ -525,8 +492,8 @@ describe('worst case', () => {
 // colour, as any element made on the tab does.
 describe('a layout on a themed tab', () => {
   it('takes the tab’s theme', () => {
-    const out = run(tabOf({ pages: [page('p1', { kind: 'logo' })], theme: 'mocha' }), [
-      { op: 'layout', page: 1, layout: 'logo-icon-above' },
+    const out = run(tabOf({ pages: [mark('p1')], theme: 'mocha' }), [
+      { op: 'layout', page: 1, layout: 'wf-team' },
     ]);
     const circle = out.tab.elements.find((el) => el.type === 'shape' && el.shape === 'circle');
     expect(circle?.strokeColor).toBe(getBuiltInTheme('mocha').elementStroke);
@@ -536,23 +503,22 @@ describe('a layout on a themed tab', () => {
 // docs/specs/024-agents/pages-for-agents.md "change_pages": apply_background_to_all, the
 // Background tab's Apply to All.
 describe('giving every page of a kind one background', () => {
-  const sheet = (id: string, extra: Partial<Page> = {}) =>
-    page(id, { kind: 'logo', size: 'logo', ...extra });
+  const sheet = (id: string, extra: Partial<Page> = {}) => mark(id, { name: undefined, ...extra });
 
-  it('sets a logo, then gives every other logo its background, in one call', () => {
+  it('sets a page, then gives every other page of its kind its background, in one call', () => {
     const tab = tabOf({ pages: [sheet('s1'), sheet('s2'), page('i1'), sheet('s3')] });
     const out = run(tab, [
       { op: 'set', page: 1, background: { gradient: ['#1e1b4b', '#4c1d95'] } },
       { op: 'apply_background_to_all', page: 1 },
     ]);
-    expect(out.lines[1]).toBe('Gave 2 other logo pages the background of page 1.');
+    expect(out.lines[1]).toBe('Gave 2 other wireframe pages the background of page 1.');
     const bg = Object.fromEntries(pageSummaries(out.tab).map((p) => [p.id, p.background]));
     expect(bg.s2).toBe(bg.s1);
     expect(bg.s3).toBe(bg.s1);
     expect(bg.i1).toBeNull();
   });
 
-  it('says how many locked logos kept their own', () => {
+  it('says how many locked pages kept their own', () => {
     const tab = tabOf({
       pages: [
         sheet('s1', { background: { fill: { kind: 'solid', color: '#0f172a' } } }),
@@ -561,7 +527,7 @@ describe('giving every page of a kind one background', () => {
       ],
     });
     expect(run(tab, [{ op: 'apply_background_to_all', page: 's1' }]).lines[0]).toBe(
-      'Gave 1 other logo page the background of page 1; 1 locked kept their own.',
+      'Gave 1 other wireframe page the background of page 1; 1 locked kept their own.',
     );
   });
 
@@ -569,23 +535,6 @@ describe('giving every page of a kind one background', () => {
     const tab = tabOf({ pages: [sheet('s1'), page('i1')] });
     expect(refusal(tab, [{ op: 'apply_background_to_all', page: 1 }])).toMatchObject({
       code: 'no_other_pages',
-      change: 0,
-    });
-  });
-
-  // docs/specs/031-photo/photo-pages.md "Background": a photo page is never painted.
-  it('is refused on a photo page, which has no background to set or give', () => {
-    const photos = tabOf({
-      pages: [
-        page('p1', { kind: 'photo', size: 'photo', fit: { width: 400, height: 300 } }),
-        page('p2', { kind: 'photo', size: 'photo', fit: { width: 400, height: 300 } }),
-      ],
-    });
-    expect(
-      refusal(photos, [{ op: 'set', page: 1, background: { color: '#0f172a' } }]),
-    ).toMatchObject({ code: 'background_not_offered', change: 0 });
-    expect(refusal(photos, [{ op: 'apply_background_to_all', page: 1 }])).toMatchObject({
-      code: 'background_not_offered',
       change: 0,
     });
   });
@@ -634,12 +583,12 @@ describe('wireframe pages', () => {
     ).toBe('not_a_wireframe');
   });
 
-  it('refuses a device on a page added as another kind, rather than saying it was set', () => {
+  it('refuses the bars on a page that is not a wireframe, rather than saying they were set', () => {
     const why = refusal(tabOf({ pages: [page('p1')] }), [
-      { op: 'add', kind: 'logo', device: 'watch' },
+      { op: 'set', page: 1, systemBars: false },
     ]);
     expect(why.code).toBe('not_a_wireframe');
-    expect(why.message).toMatch(/^A logo page has no device/);
+    expect(why.message).toMatch(/^A blank page has no device/);
     expect(
       refusal(tabOf({ pages: [page('p1')] }), [{ op: 'set', page: 1, frameLook: 'dark' }]).message,
     ).toMatch(/^A blank page has no device/);
@@ -652,48 +601,6 @@ describe('wireframe pages', () => {
     ]);
     expect(out.lines[0]).toContain('(wireframe, iPad landscape)');
     expect(out.lines[1]).toContain('(wireframe, Laptop)');
-  });
-});
-
-describe('photo pages (docs/specs/031-photo/photo-pages.md "Agents")', () => {
-  // A named photo page: a photo tab (every page of a tab is one kind), kept when another is added.
-  const shot = (id: string): Page => page(id, { kind: 'photo', name: 'Cover' });
-
-  it('adds an empty photo of the default size, or of the size given', () => {
-    const out = run(tabOf({ pages: [shot('p1')] }), [
-      { op: 'add', kind: 'photo' },
-      { op: 'add', kind: 'photo', width: 4000, height: 3000, name: 'Shot' },
-    ]);
-    expect(kinds(out.tab)).toEqual(['photo', 'photo', 'photo']);
-    const photos = out.tab.photos!;
-    const [a, b] = out.tab.pages!.slice(1);
-    expect(photos[a!.id]).toEqual({ width: 1920, height: 1080, layers: [] });
-    expect(photos[b!.id]).toEqual({ width: 4000, height: 3000, layers: [] });
-    expect(b).toMatchObject({ name: 'Shot', fit: { width: 2048, height: 1536 } });
-  });
-
-  it('turns a fresh tab’s empty first page into the photo', () => {
-    const out = run(tabOf({ pages: [{ id: 'p1', orientation: 'portrait' }] }), [
-      { op: 'add', kind: 'photo', width: 800, height: 600 },
-    ]);
-    expect(kinds(out.tab)).toEqual(['photo']);
-    expect(out.tab.photos!.p1).toEqual({ width: 800, height: 600, layers: [] });
-  });
-
-  it('refuses a layout on a photo page, and an eleventh photo page', () => {
-    const one = run(tabOf({ pages: [shot('p1')] }), [{ op: 'add', kind: 'photo' }]).tab;
-    expect(refusal(one, [{ op: 'layout', page: 2, layout: 'hero' }]).code).toBe('layout_unknown');
-    expect(refusal(one, [{ op: 'layout', page: 2, layout: 'hero' }]).message).toMatch(
-      /photo page takes no layout/,
-    );
-    // Fresh page ids each run (the test's counters start again per run).
-    const more = applyPageChanges(
-      one,
-      Array.from({ length: 8 }, () => ({ op: 'add' as const, kind: 'photo' as const })),
-    );
-    if ('refusal' in more) throw new Error(more.refusal.message);
-    const over = applyPageChanges(more.tab, [{ op: 'add', kind: 'photo' }]);
-    expect('refusal' in over && over.refusal.code).toBe('photo_limit');
   });
 });
 

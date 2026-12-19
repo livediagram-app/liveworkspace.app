@@ -28,8 +28,6 @@
     "@livesite/design": "workspace:*",
     "@livesite/design-views": "workspace:*",
     "@livesite/help-registry": "workspace:*",
-    "@livesite/model-engine": "workspace:^",
-    "@livesite/photo-engine": "workspace:*",
     "@livesite/telemetry-client": "workspace:*",
     "@livesite/template-previews": "workspace:*",
     "@livesite/templates": "workspace:*",
@@ -65,8 +63,7 @@
     "next": "^16.5.2",
     "polygon-clipping": "0.15.7",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "three": "0.187.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@livesite/tailwind-config": "workspace:*",
@@ -81,7 +78,6 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "0.187.0",
     "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
     "fake-indexeddb": "^6.2.9",

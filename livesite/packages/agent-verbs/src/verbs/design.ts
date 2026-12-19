@@ -44,7 +44,7 @@ function designListText({
   query?: string;
 }): string[] {
   return [
-    ...(designs.length === 0 ? [query ? `no designs match "${query}"` : 'no designs'] : []),
+    ...(designs.length === 0 ? [query ? `no sites match "${query}"` : 'no sites'] : []),
     ...columns(
       designs.map((d) => [
         d.ref,
@@ -59,15 +59,15 @@ function designListText({
 
 export const designLs = defineVerb({
   id: 'design.ls',
-  summary: 'Designs in the personal library and joined teams, newest first',
+  summary: 'Sites in the personal library and joined teams, newest first',
   description:
-    "Lists the designs the token can reach: the personal library and every joined team, newest saved first. A query keeps the designs whose name, or whose folder's name, holds each of its words.",
+    "Lists the sites the token can reach: the personal library and every joined team, newest saved first. A query keeps the sites whose name, or whose folder's name, holds each of its words.",
   behaviour: 'read',
   input: z.object({
     query: z
       .string()
       .optional()
-      .describe("Keep designs whose name or folder's name holds these words"),
+      .describe("Keep sites whose name or folder's name holds these words"),
     limit: z.coerce
       .number()
       .int()
@@ -75,7 +75,7 @@ export const designLs = defineVerb({
       .max(LIST_MAX_LIMIT)
       .default(LIST_DEFAULT_LIMIT)
       .describe('At most this many'),
-    archived: z.boolean().optional().describe('List your Archived designs instead'),
+    archived: z.boolean().optional().describe('List your Archived sites instead'),
     trash: z
       .boolean()
       .optional()
@@ -132,7 +132,7 @@ export const designLs = defineVerb({
   cli: {
     positionals: ['query'],
     examples: ['livesite design ls', 'livesite design ls auth --limit 5 --trash'],
-    prints: 'one design a line: ref, name, library, last saved',
+    prints: 'one site a line: ref, name, library, last saved',
   },
 });
 

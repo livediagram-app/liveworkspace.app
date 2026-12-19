@@ -31,7 +31,7 @@ export const changesetLs = defineVerb({
   id: 'changeset.ls',
   summary: 'Recent changesets, newest first',
   description:
-    'Lists the recent changesets of a design, or of one tab with --tab: who, what, when, and its counts.',
+    'Lists the recent changesets of a site, or of one tab with --tab: who, what, when, and its counts.',
   behaviour: 'read',
   input: z.object({
     doc: z.string().describe('A name, id prefix or livesite URL'),

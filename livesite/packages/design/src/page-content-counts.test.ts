@@ -24,14 +24,14 @@ function prng(seed: number): () => number {
   };
 }
 
-// A row of mixed pages (portrait, landscape, a logo square) and elements scattered over and around them,
+// A row of mixed pages (portrait, landscape, Fit to Content) and elements scattered over and around them,
 // a share of them arrows pinned between boxes.
 function design(pageCount: number, count: number, seed = 1) {
   const rand = prng(seed);
   const pages: Page[] = Array.from({ length: pageCount }, (_, i) => ({
     id: `p${i}`,
     orientation: i % 3 === 1 ? 'landscape' : 'portrait',
-    ...(i % 3 === 2 ? { size: 'logo' as const } : {}),
+    ...(i % 3 === 2 ? { size: 'fit' as const, fit: { width: 900, height: 900 } } : {}),
   }));
   const laidOut = layOutPages(pages);
   const left = laidOut[0]!.rect.x - 300;

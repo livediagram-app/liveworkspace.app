@@ -52,9 +52,11 @@ async function call(
 describe('the Pages tools', () => {
   it('change pages on the first Pages tab and answer the pages', async () => {
     const { handler, sent } = api(() => done());
-    const out = await call(handler, 'change_pages', { changes: [{ op: 'add', kind: 'logo' }] });
+    const out = await call(handler, 'change_pages', {
+      changes: [{ op: 'add', kind: 'wireframe' }],
+    });
     expect(out.isError).toBeFalsy();
-    expect(sent).toEqual([{ pages: [{ op: 'add', kind: 'logo' }] }]);
+    expect(sent).toEqual([{ pages: [{ op: 'add', kind: 'wireframe' }] }]);
     expect(out.structuredContent).toMatchObject({ tabId: 't1', rev: 4, lines: ['Wrote it.'] });
   });
 
@@ -64,7 +66,7 @@ describe('the Pages tools', () => {
     );
     const out = await call(handler, 'change_pages', {
       changes: [
-        { op: 'add', kind: 'logo' },
+        { op: 'add', kind: 'wireframe' },
         { op: 'delete', page: 9 },
       ],
     });

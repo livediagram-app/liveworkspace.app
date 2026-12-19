@@ -120,7 +120,7 @@ const CONTENT_KINDS =
   '"stackColumns" (2 to 6, grid), "stackGap" and "stackPadding" (0 to 64), "stackAlign"; place children ' +
   'anywhere inside and the editor lays them out. ' +
   // Components (docs/specs/024-agents/edit-operations.md "Components").
-  'shape "instance": a copy of one of the design\u2019s components; "componentId" names its main (read_design ' +
+  'shape "instance": a copy of one of the site\u2019s components; "componentId" names its main (read_design ' +
   'view "components" lists them), and it takes the main\u2019s frame when no size is given. "componentOverrides" ' +
   'is { <main element id>: { label?, fillColor?, strokeColor?, textColor?, iconId? } }: what this copy shows ' +
   'differently; everything else follows the main.';
@@ -131,10 +131,10 @@ const STYLE_FIELDS =
   'Style fields: ' +
   Object.entries(ELEMENT_FIELD_VALUES)
     .map(([key, values]) =>
-      // The font: the eleven faces, then the display library a logo page's text may also take
-      // (docs/specs/007-editor/logo-pages.md "Display faces").
+      // The font: the eleven faces, then the display library any page's text may also take
+      // (docs/specs/009-elements/type-and-shape-tools.md "Display faces").
       key === 'font'
-        ? `"font" (${FONTS.map((f) => f.id).join(', ')}; on a logo page’s text also a display face: ` +
+        ? `"font" (${FONTS.map((f) => f.id).join(', ')}; or a display face for a headline: ` +
           `${DISPLAY_FONTS.map((f) => f.id).join(', ')})`
         : `"${key}" (${values.join(', ')})`,
     )
@@ -220,11 +220,11 @@ export const ELEMENT_SCHEMA_HINT =
 export function elementSchemaDoc(): string {
   return `# livesite element schema
 
-A tab is { name, elements: Element[] }, and its pages (logo artboards, wireframe
-screens and blank pages) sit on its canvas; an element is on the page whose
-rectangle holds it. Every element needs a unique string "id". A design has one
-or more tabs. create_design makes a design with one or more tabs at once;
-add_tab appends another tab to an existing design. change_pages answers each
+A tab is { name, elements: Element[] }, and its pages (wireframe pages, each a
+page of the site in its device, and blank pages) sit on its canvas; an element
+is on the page whose rectangle holds it. Every element needs a unique string
+"id". A site has one or more tabs. create_design makes a site with one or more
+tabs at once; add_tab appends another tab to an existing site. change_pages answers each
 page's rectangle, so elements can be placed on it.
 
 ## Element types
@@ -305,7 +305,7 @@ tabs in a create_design call.
 - Size sibling nodes consistently (e.g. every box 160x64).
 - Prefer pinned arrows (node -> node) so they track their shapes when moved.
 - Give every node an id and a short, clear label.
-- For a logo, a set of wireframe screens or another ready-made page,
+- For a whole site (a portfolio, a shop, a blog, an event) or a ready-made page,
   list_templates has ready-made pages to pass as "template", then replace their
   sample text with update_design.
 `;
@@ -315,17 +315,17 @@ tabs in a create_design call.
 // resources (docs/specs/015-api/mcp-server.md §4.5). Phrased as facts about the server (what it does
 // with what you send, and where the format is written down), not as rules for
 // the calling model (docs/specs/015-api/mcp-server.md §4.15).
-export const SERVER_INSTRUCTIONS = `Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livesite designs. An archived design is its owner's alone: it can't be read or changed until unarchive_design moves it out, and find_designs lists archived designs only with archived true.
-A design holds tabs, and each tab holds pages: logo artboards and wireframes. change_pages adds, changes, lays out
-(from a ready-made layout), moves, copies and deletes them and answers each page's rectangle on the canvas, where
-update_design puts elements. Asked for a logo, add a logo page; asked for a screen, add a wireframe page. Every page
-of a tab is one kind (its first page's): a logo and screens go in tabs of their own (add_tab). A new
-design starts with create_design and one tab whose template is "blank-logo" for a logo (one empty artboard;
-change_pages adds the rest, each change an object such as {"op": "add", "kind": "logo", "layout": ...}),
-"blank-wireframe-phone", "blank-wireframe-browser" or another blank wireframe for screens, or "blank"
-(one empty page that asks what it is for) otherwise; the other templates (logo-design, wireframe-mobile-app, wireframe-website, wireframe-dashboard, ...) start
-from ready-made pages, and list_templates lists them all. A layout's elements hold sample text: read_design with view "pages" lists
-each page's elements with their refs and text, to replace with update_design.
+export const SERVER_INSTRUCTIONS = `Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livesite sites. An archived site is its owner's alone: it can't be read or changed until unarchive_design moves it out, and find_designs lists archived sites only with archived true.
+A site holds tabs, and each tab holds pages: wireframe pages, each a page of the site framed as the device it is seen
+on (browser for desktop, ipad for tablet, iphone for phone). change_pages adds, changes, lays out (from a ready-made
+layout), moves, copies and deletes them and answers each page's rectangle on the canvas, where update_design puts
+elements. A new site starts with create_design and one tab whose template is "blank-wireframe-browser" for a desktop
+page (change_pages adds the rest, each change an object such as {"op": "add", "kind": "wireframe", "device": "browser",
+"layout": ...}), "blank-wireframe-tablet" or "blank-wireframe-phone" for the smaller screens, or "blank" (one empty
+page that asks what it is for) otherwise; the other templates (wireframe-website, wireframe-portfolio, wireframe-blog,
+wireframe-online-store, ...) start from a whole site's ready-made pages, and list_templates lists them all. A layout's
+elements hold sample text: read_design with view "pages" lists each page's elements with their refs and text, to
+replace with update_design.
 The calling model produces the elements on a page AND decides their layout; this server validates, persists, and
 renders them, and only auto-arranges boxes and arrows when you ask it to (or leave nodes unplaced). Each tool's element
 argument carries the element format in brief; every field and value of it is in the schema resource

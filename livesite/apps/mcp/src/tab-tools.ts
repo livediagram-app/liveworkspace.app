@@ -152,7 +152,7 @@ export function registerTabTools(server: McpServer, env: Env): void {
       const imageIssue = await imageIdIssue(env, token, args);
       if (imageIssue) return errorResult(imageIssue);
       const loaded = await loadTab(env, token, args.designId, args.tabId);
-      if (!loaded) return errorResult('That design has no tabs.');
+      if (!loaded) return errorResult('That site has no tabs.');
       const { tab } = loaded;
       const tabId = tab.id;
       // Both modes are one changeset (docs/specs/015-api/mcp-server.md §4.4): applied, laid out and

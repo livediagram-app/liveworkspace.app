@@ -177,10 +177,8 @@ describe('a run', () => {
     expect(plan.pages[1]).toEqual({ id: 'made-1', orientation: 'portrait', name: 'Ana' });
   });
 
-  it('refuses an unknown template, a photo page and past MAX_PAGES', () => {
+  it('refuses an unknown template and past MAX_PAGES', () => {
     expect(bulkPlan(base(), 'nope', ['a'], nextPageIdOf)).toEqual({ refused: 'unknown_page' });
-    const photo = { ...base(), pages: [a4('p1', { kind: 'photo', size: 'photo' })] };
-    expect(bulkPlan(photo, 'p1', ['a'], nextPageIdOf)).toEqual({ refused: 'kind_not_offered' });
     expect(
       bulkPlan(
         base(),

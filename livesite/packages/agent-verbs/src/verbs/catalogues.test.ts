@@ -14,16 +14,21 @@ describe('template ls and view', () => {
       '/templates': {
         categories: [],
         templates: [
-          { kind: 'logo-design', title: 'Logo design', description: 'd', category: 'logos' },
+          {
+            kind: 'wireframe-portfolio',
+            title: 'Portfolio',
+            description: 'd',
+            category: 'portfolio',
+          },
         ],
       },
-      '/templates/logo-design': { text: 'tab logo-design "Logo design"' },
+      '/templates/wireframe-portfolio': { text: 'tab wireframe-portfolio "Portfolio"' },
     });
     const ls = await templateLs.run!(contextOf(api), {});
-    expect(templateLs.text!(ls)).toEqual(['logo-design  "Logo design"  logos']);
-    expect(templateLs.quiet!(ls)).toEqual(['logo-design']);
-    const view = await templateView.run!(contextOf(api), { kind: 'logo-design' });
-    expect(templateView.text!(view)).toEqual(['tab logo-design "Logo design"']);
+    expect(templateLs.text!(ls)).toEqual(['wireframe-portfolio  "Portfolio"  portfolio']);
+    expect(templateLs.quiet!(ls)).toEqual(['wireframe-portfolio']);
+    const view = await templateView.run!(contextOf(api), { kind: 'wireframe-portfolio' });
+    expect(templateView.text!(view)).toEqual(['tab wireframe-portfolio "Portfolio"']);
   });
 });
 
@@ -74,9 +79,9 @@ describe('an unknown name', () => {
     const api = fakeApi({
       '/schema/rect': unknown(['square', 'rectangle-ish', 'circle']),
       '/schema/zzz': unknown(['square', 'circle']),
-      '/templates/logo-desgn': () =>
+      '/templates/wireframe-portfolo': () =>
         Response.json(
-          { error: 'unknown_template', kinds: ['logo-design', 'wireframe-website'] },
+          { error: 'unknown_template', kinds: ['wireframe-portfolio', 'blank'] },
           { status: 404 },
         ),
       '/templates/x': () => Response.json({ error: 'not_found' }, { status: 404 }),
@@ -95,9 +100,9 @@ describe('an unknown name', () => {
       lines: ['square', 'circle'],
     });
     expect(
-      await templateView.run!(ctx, { kind: 'logo-desgn' }).catch((e: unknown) => e),
+      await templateView.run!(ctx, { kind: 'wireframe-portfolo' }).catch((e: unknown) => e),
     ).toMatchObject({
-      lines: ['logo-design'],
+      lines: ['wireframe-portfolio'],
       hint: 'livesite template ls',
     });
     expect(await templateView.run!(ctx, { kind: 'x' }).catch((e: unknown) => e)).toMatchObject({

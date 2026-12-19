@@ -4,7 +4,7 @@ import { readTabSaveChanges, tabSaveChangesHeader } from './tab-save-header';
 
 const tab = (...ids: string[]): Tab => ({
   id: 't1',
-  name: 'Logos',
+  name: 'Home',
   elements: [],
   pages: ids.map((id) => ({ id, orientation: 'landscape' })),
 });
@@ -15,8 +15,6 @@ describe('the X-Save-Changes header', () => {
     const header = tabSaveChangesHeader(tab('p1'), tab('p1', 'p2'))!;
     expect(readTabSaveChanges(header)).toEqual({
       pages: [{ kind: 'put', id: 'p2', after: 'p1', before: null }],
-      photos: [],
-      models: [],
     });
   });
 

@@ -38,7 +38,7 @@ describe('an unknown tab id', () => {
       arguments: { designId: 'd1', tabId: 'nope', name: 'New' },
     });
     expect(r.isError).toBe(true);
-    expect(textOf(r)).toBe('No tab "nope" in this design. Tabs: Logo (t1).');
+    expect(textOf(r)).toBe('No tab "nope" in this site. Tabs: Logo (t1).');
   });
 
   it('change_pages names the tab and lists the design’s tabs', async () => {
@@ -48,7 +48,7 @@ describe('an unknown tab id', () => {
       arguments: { designId: 'd1', tabId: 'nope', changes: [{ op: 'delete', page: 1 }] },
     });
     expect(r.isError).toBe(true);
-    expect(textOf(r)).toMatch(/No tab "nope" in this design\. Tabs: Logo \(t1\)\./);
+    expect(textOf(r)).toMatch(/No tab "nope" in this site\. Tabs: Logo \(t1\)\./);
   });
 
   it('still blames the design when the design is what is missing', async () => {

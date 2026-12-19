@@ -22,19 +22,16 @@ type PagesTab = Pick<Tab, 'elements'> & {
   newPageBackground?: unknown;
 };
 
-/** Why a background cannot go onto a page: a logo page takes no picture. */
-type BackgroundCopyRefusal = 'unknown_page' | 'locked' | 'picture_not_offered';
+/** Why a background cannot go onto a page: no such page, or a locked one. */
+type BackgroundCopyRefusal = 'unknown_page' | 'locked';
 
 /** The patch that gives `target` this whole background, the paper included (an absent fill or
- *  pattern clears the target's), or null when the target cannot take it. A logo page takes no
- *  pattern, so its own is left alone, and no picture. */
+ *  pattern clears the target's). Every page of a site takes any background. */
 export function backgroundPatchFor(
-  target: Pick<Page, 'kind'>,
+  _target: Pick<Page, 'kind'>,
   background: PageBackground | undefined,
-): Partial<PageBackground> | null {
-  if (target.kind !== 'logo') return { fill: background?.fill, pattern: background?.pattern };
-  if (background?.fill?.kind === 'image') return null;
-  return { fill: background?.fill };
+): Partial<PageBackground> {
+  return { fill: background?.fill, pattern: background?.pattern };
 }
 
 /** One page's background onto another (the page format painter): one edit, the target re-inked.
@@ -51,9 +48,7 @@ export function pageBackgroundCopied<T extends PagesTab>(
   if (!from || !to) return { refused: 'unknown_page' };
   if (pagesSharing(pages, fromPageId).has(toPageId)) return { tab };
   if (pageLockRefuses(pages, toPageId)) return { refused: 'locked' };
-  const patch = backgroundPatchFor(to, from.background);
-  if (!patch) return { refused: 'picture_not_offered' };
-  return pageBackgroundSet(tab, toPageId, patch, memory);
+  return pageBackgroundSet(tab, toPageId, backgroundPatchFor(to, from.background), memory);
 }
 
 type BackgroundSpread<T> =
@@ -65,9 +60,9 @@ type BackgroundSpread<T> =
       applied: number;
       skipped: number;
     }
-  | { refused: 'unknown_page' | 'no_other_pages' | 'background_not_offered' };
+  | { refused: 'unknown_page' | 'no_other_pages' };
 
-/** A page's background onto every other page of its kind (Apply to All Logo Pages, and so on): one
+/** A page's background onto every other page of its kind (Apply to All Wireframe Pages): one
  *  edit, each page re-inked for it. A locked page keeps its own and is counted as skipped; a page
  *  already wearing it counts as applied. */
 export function pageBackgroundSpread<T extends PagesTab>(
@@ -79,8 +74,6 @@ export function pageBackgroundSpread<T extends PagesTab>(
   const source = pages.find((p) => p.id === pageId);
   if (!source) return { refused: 'unknown_page' };
   const kind = pageKindOf(source);
-  // Photo pages have no background to give (photo-pages.md "Background").
-  if (kind === 'photo') return { refused: 'background_not_offered' };
   const own = pagesSharing(pages, pageId);
   const targets = pages.filter((p) => pageKindOf(p) === kind && !own.has(p.id));
   if (targets.length === 0) return { refused: 'no_other_pages' };
@@ -92,8 +85,8 @@ export function pageBackgroundSpread<T extends PagesTab>(
   let skipped = 0;
   for (const target of targets) {
     const patch = backgroundPatchFor(target, source.background);
-    const edit = patch ? pageBackgroundStored(out, target.id, patch) : null;
-    if (!edit || 'refused' in edit) {
+    const edit = pageBackgroundStored(out, target.id, patch);
+    if ('refused' in edit) {
       skipped += 1;
       continue;
     }
@@ -115,8 +108,8 @@ export type NewPageBackgroundSpread<T> = {
 };
 
 /** Apply to All: every page of the tab given its new-page background (or put back on the paper when it has
- *  none), as one edit, each re-inked for its new fill in one walk. A logo page takes the fill alone; a photo page
- *  has no background and is passed by; a locked page keeps its own and counts as skipped. */
+ *  none), as one edit, each re-inked for its new fill in one walk. A locked page keeps its own and counts as
+ *  skipped. */
 export function pagesGivenNewPageBackground<T extends PagesTab>(
   tab: T,
   memory?: InkMemory,
@@ -129,9 +122,7 @@ export function pagesGivenNewPageBackground<T extends PagesTab>(
   let skipped = 0;
   for (const unit of pageUnits(pages)) {
     const first = pages.find((p) => p.id === unit.pageIds[0])!;
-    if (pageKindOf(first) === 'photo') continue;
-    // backgroundPatchFor refuses only a picture on a logo page, and the field never holds one.
-    const patch = backgroundPatchFor(first, background)!;
+    const patch = backgroundPatchFor(first, background);
     const edit = pageBackgroundStored(out, first.id, patch);
     if ('refused' in edit) {
       skipped += unit.pageIds.length;

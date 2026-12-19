@@ -1,6 +1,6 @@
 # Layout text slots
 
-The text slots of every wireframe and logo layout, as [Pages for agents](pages-for-agents.md) "Text slots"
+The text slots of every wireframe layout, as [Pages for agents](pages-for-agents.md) "Text slots"
 reads them from the layout as built: `title`, `subtitle`, `bullets` and `body`, with how many items each list
 holds; `figures` are its numbers, times and prices. This table is written by, and checked
 against the layouts by, `packages/edit-operations/src/pages/layout-text.test.ts` (`UPDATE_LAYOUT_SLOTS=1`
@@ -61,33 +61,3 @@ rewrites it; prettier then lines up its columns). A watch layout is read on a wa
 | `wf-watch-heart-rate`   | Heart Rate     | title, body ×2, figures ×1            |
 | `wf-watch-up-next`      | Up Next        | title, body ×2, figures ×2            |
 | `wf-watch-notification` | Notification   | title, subtitle, body ×3              |
-
-## Logos
-
-| Layout              | Name             | Slots                    |
-| ------------------- | ---------------- | ------------------------ |
-| `logo-icon-above`   | Icon Above Name  | title, subtitle          |
-| `logo-icon-beside`  | Icon Beside Name | title, subtitle          |
-| `logo-stacked`      | Stacked          | title, subtitle          |
-| `logo-icon-right`   | Name Beside Icon | title, subtitle          |
-| `logo-divided`      | Divided          | title, subtitle          |
-| `logo-pill`         | Pill             | title                    |
-| `logo-icon-below`   | Icon Below Name  | title, subtitle          |
-| `logo-wordmark`     | Wordmark         | title, subtitle          |
-| `logo-monogram`     | Monogram         | title                    |
-| `logo-underlined`   | Underlined       | title                    |
-| `logo-two-lines`    | Two Lines        | title, subtitle          |
-| `logo-spaced`       | Spaced Capitals  | title                    |
-| `logo-initial`      | Initial Accent   | title, subtitle          |
-| `logo-badge`        | Badge            | title, subtitle          |
-| `logo-seal`         | Seal             | title, subtitle          |
-| `logo-hexagon`      | Hexagon          | title                    |
-| `logo-stamp`        | Stamp            | title, subtitle, body ×1 |
-| `logo-square-badge` | Square Badge     | title                    |
-| `logo-diamond`      | Diamond          | title, subtitle          |
-| `logo-mark-disc`    | Icon Disc        |                          |
-| `logo-mark-app`     | App Icon         |                          |
-| `logo-mark-rings`   | Rings            |                          |
-| `logo-mark-initial` | Initial          | title                    |
-| `logo-mark-peaks`   | Peaks            |                          |
-| `logo-mark-star`    | Star             |                          |

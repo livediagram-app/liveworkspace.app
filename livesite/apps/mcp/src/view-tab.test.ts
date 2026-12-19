@@ -53,7 +53,7 @@ function deck(copies: number): Tab {
   let n = 0;
   const base = buildTemplateTabs(
     { id: 't1', name: 'Flow' },
-    'wireframe-mobile-app',
+    'wireframe-online-store',
     () => `x${n++}`,
   )[0]!;
   const basePages = laidOutPagesOf(base);

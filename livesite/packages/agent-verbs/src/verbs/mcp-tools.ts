@@ -50,9 +50,9 @@ export { mcpDeleteImage, mcpUploadImage };
 
 export const mcpFindDesigns = mcpTool('find_designs', {
   behaviour: 'read',
-  title: 'Find designs',
+  title: 'Find sites',
   description:
-    'Search the user’s designs by name — their personal library AND the shared ' +
+    'Search the user’s sites by name — their personal library AND the shared ' +
     'libraries of every team they belong to. Returns a compact list (id, name, ' +
     'updated time, which library it lives in, and a link to open it). Lightweight ' +
     'and image-free so you can scan many results, then read_design the one you want.',
@@ -62,7 +62,7 @@ export const mcpFindDesigns = mcpTool('find_designs', {
 
 export const mcpReadDesign = mcpTool('read_design', {
   behaviour: 'read',
-  title: 'Read + visualise a design',
+  title: 'Read + visualise a site',
   description:
     'Read one tab as text: by default its outline, one line per element with its ref, label and ' +
     'arrows, about a tenth of the element JSON. view picks another (pages: each page with its rectangle and ' +
@@ -78,7 +78,7 @@ export const mcpListTemplates = mcpTool('list_templates', {
   title: 'List templates',
   description:
     'Browse the template library: the same ready-made pages the editor\u2019s Quick Start offers ' +
-    '(logos and wireframes for apps, websites and dashboards). Returns categories ' +
+    '(whole sites for a business, a portfolio, an event, a blog or a landing page). Returns categories ' +
     'plus { kind, title, description, category } per template. Pass a kind as "template" on ' +
     'create_design / add_tab to start from it, then replace its sample text with update_design.',
   inputSchema: {},
@@ -100,19 +100,18 @@ export const mcpSearchIcons = mcpTool('search_icons', {
 
 export const mcpCreateDesign = mcpTool('create_design', {
   behaviour: 'write',
-  title: 'Create a design',
+  title: 'Create a site',
   description:
-    'Create a new design of pages: a logo (a tab from the "blank-logo" template, then change_pages adds its ' +
-    'artboards) or a wireframe of an app or a website (a tab from a "blank-wireframe-" template, ' +
-    'one per device). ' +
+    'Create a new site of pages: a tab from a "blank-wireframe-" template (browser for desktop, tablet, ' +
+    'phone), then change_pages adds its pages, or a tab from a whole-site template. ' +
     firstPagesBrief() +
     ' Each tab holds pages; a tab may start from a "template" (a ' +
     'kind from list_templates: ready-made pages with sample text) or take "elements" for its first page (the ' +
     'format in brief on the "tabs" argument below). Pass one tab, or several to build a ' +
-    'multi-tab design in one call. The server validates, lays ' +
+    'multi-tab site in one call. The server validates, lays ' +
     "out each tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), " +
     "files it at the root of the user's My Work (or in their default folder for what that " +
-    'design is made as, when they have set one), and returns the link, the folder, and an inline ' +
+    'site is made as, when they have set one), and returns the link, the folder, and an inline ' +
     'PNG of the first tab.',
   inputSchema: createDesignShape,
   outputSchema: createDesignOutput,
@@ -120,19 +119,19 @@ export const mcpCreateDesign = mcpTool('create_design', {
 
 export const mcpAddTab = mcpTool('add_tab', {
   behaviour: 'write',
-  title: 'Add a tab to a design',
+  title: 'Add a tab to a site',
   description:
-    'Add a NEW tab (its own pages) to an existing design, e.g. a second set of screens or more logo options. Pass "template" (a ' +
+    'Add a NEW tab (its own pages) to an existing site, e.g. the phone versions of its pages or another set of pages. Pass "template" (a ' +
     'kind from list_templates) to start from ready-made pages, or produce the elements like create_design; the ' +
     'server validates, lays out per the layout arg, appends the tab, and returns an ' +
-    'inline PNG. Run read_design first to see the design and its existing tabs.',
+    'inline PNG. Run read_design first to see the site and its existing tabs.',
   inputSchema: addTabShape,
   outputSchema: addTabOutput,
 });
 
 export const mcpUpdateDesign = mcpTool('update_design', {
   behaviour: 'destructive',
-  title: 'Update a design',
+  title: 'Update a site',
   description:
     'Edit an existing tab. mode "replace" swaps the whole tab’s elements (validated + ' +
     'auto-laid-out) and paints every element in the tab’s theme, its own colours replaced (a sticky keeps its own); ' +
@@ -147,7 +146,7 @@ export const mcpUpdateDesign = mcpTool('update_design', {
 
 export const mcpStyleDesign = mcpTool('style_design', {
   behaviour: 'write',
-  title: 'Restyle a design',
+  title: 'Restyle a site',
   description:
     'Change the theme, finish or font of existing tabs (one, or every tab), as the editor\u2019s Tab Style does: ' +
     'colours still on the old theme move to the new one, colours someone chose stay. Everyone with it open sees it.',
@@ -157,21 +156,21 @@ export const mcpStyleDesign = mcpTool('style_design', {
 
 export const mcpShareDesign = mcpTool('share_design', {
   behaviour: 'destructive',
-  title: 'Share a design',
+  title: 'Share a site',
   description:
-    'Create a shareable link to a design so anyone with the URL can open it, with no ' +
+    'Create a shareable link to a site so anyone with the URL can open it, with no ' +
     'sign-in unless requireSignIn (accounts only) or domains (accounts at those email domains) asks for one, a rule over every link. Choose "participate" (the default: comment, react, and add stickies and text), ' +
     '"view" (read-only) or "edit". Returns the ' +
-    'link URL. Use after creating or finding a design to hand it to teammates.',
+    'link URL. Use after creating or finding a site to hand it to teammates.',
   inputSchema: shareDesignShape,
   outputSchema: shareDesignOutput,
 });
 
 export const mcpRenameDesign = mcpTool('rename_design', {
   behaviour: 'write',
-  title: 'Rename a design or tab',
+  title: 'Rename a site or tab',
   description:
-    'Rename a design, or (with tabId) one of its tabs. Non-destructive; returns the ' +
+    'Rename a site, or (with tabId) one of its tabs. Non-destructive; returns the ' +
     'updated name.',
   inputSchema: renameDesignShape,
   outputSchema: renameDesignOutput,
@@ -179,12 +178,12 @@ export const mcpRenameDesign = mcpTool('rename_design', {
 
 export const mcpDeleteDesign = mcpTool('delete_design', {
   behaviour: 'destructive',
-  title: 'Delete a design or tab',
+  title: 'Delete a site or tab',
   description:
-    'Delete a design by moving it to the Trash, where it can be restored for ' +
+    'Delete a site by moving it to the Trash, where it can be restored for ' +
     `${TRASH_DAYS_PHRASE} (with restore_design, or from the Explorer's Trash) before ` +
     'it is purged. With tabId, delete just one of its tabs, outright: tabs have no ' +
-    'Trash. Confirm with the user first. A design must keep at least one tab.',
+    'Trash. Confirm with the user first. A site must keep at least one tab.',
   inputSchema: deleteDesignShape,
   outputSchema: deleteDesignOutput,
 });
@@ -193,7 +192,7 @@ export const mcpListTrash = mcpTool('list_trash', {
   behaviour: 'read',
   title: 'List the Trash',
   description:
-    'List the designs in the user’s Trash (their own and every team they belong to), ' +
+    'List the sites in the user’s Trash (their own and every team they belong to), ' +
     `each restorable with restore_design until it is purged: ${TRASH_DAYS_PHRASE}. ` +
     'Returns id, name, library, why it is there, when it was deleted, and when it goes.',
   inputSchema: listTrashShape,
@@ -202,9 +201,9 @@ export const mcpListTrash = mcpTool('list_trash', {
 
 export const mcpRestoreDesign = mcpTool('restore_design', {
   behaviour: 'write',
-  title: 'Restore a design from the Trash',
+  title: 'Restore a site from the Trash',
   description:
-    'Bring a deleted design back from the Trash, to the folder it was in (or the root of its space ' +
+    'Bring a deleted site back from the Trash, to the folder it was in (or the root of its space ' +
     'if that folder is gone), with its tabs and share links. Find it with list_trash.',
   inputSchema: restoreDesignShape,
   outputSchema: restoreDesignOutput,
@@ -228,12 +227,11 @@ export const mcpChangePages = mcpTool('change_pages', {
   behaviour: 'destructive',
   title: 'Change pages',
   description:
-    'Build a logo, a wireframe or a 3D model to print: change the pages of a tab, in ' +
-    'order, as one edit. Each change is an object with its "op" (never a bare string): add {kind, layout, ...} a ' +
-    'logo or wireframe page, set {page, name, size, orientation, background, locked}, layout ' +
-    '{page, layout}, move {page, to}, duplicate {page}, delete {page}, model {page, parts, plate} (a 3D ' +
-    'model page), apply_background_to_all {page} (every ' +
-    "other page of its kind, every logo page say, takes that page's background). The answer gives every page with its rectangle in canvas " +
+    'Build the pages of a site: change the pages of a tab, in ' +
+    'order, as one edit. Each change is an object with its "op" (never a bare string): add {kind, device, layout, ...} a ' +
+    'wireframe page, set {page, name, size, orientation, background, locked}, layout ' +
+    '{page, layout}, move {page, to}, duplicate {page}, delete {page}, apply_background_to_all {page} (every ' +
+    "other page of its kind takes that page's background). The answer gives every page with its rectangle in canvas " +
     'coordinates, the ' +
     "same as an element's x and y in update_design (the layout view prints positions from the content's " +
     'corner instead). A layout fills a page with sample text; its "text" replaces it by slot in the same change ' +
@@ -241,7 +239,7 @@ export const mcpChangePages = mcpTool('change_pages', {
     'lays out answers its texts, each with its ref (for update_design), slot and words. ' +
     "A layout's colours are the tab's theme (create_design's and add_tab's theme: " +
     'mocha, ocean, forest...), a page\u2019s background its own. ' +
-    'Everyone with the design open sees it at once.',
+    'Everyone with the site open sees it at once.',
   inputSchema: changePagesShape,
   outputSchema: changePagesOutput,
 });
@@ -250,12 +248,12 @@ export const mcpChangeComponents = mcpTool('change_components', {
   behaviour: 'destructive',
   title: 'Change components',
   description:
-    'Change the design\u2019s components (reusable mains whose instances all follow them), one change a call: ' +
+    'Change the site\u2019s components (reusable mains whose instances all follow them), one change a call: ' +
     'make {elementIds, name?} turns elements into a new main and puts one instance in their place; patch ' +
     '{componentId, name?, archived?, upsert?, remove?, order?} changes a main, and every instance redraws; detach ' +
     '{instance} turns an instance back into plain elements. read_design view "components" lists the mains. An ' +
     'instance is placed with update_design: an add of shape "instance" with its "componentId", and ' +
-    '"componentOverrides" changes what one copy shows. Everyone with the design open sees it at once.',
+    '"componentOverrides" changes what one copy shows. Everyone with the site open sees it at once.',
   inputSchema: changeComponentsShape,
   outputSchema: changeComponentsOutput,
 });

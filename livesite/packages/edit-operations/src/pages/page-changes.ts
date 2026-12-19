@@ -37,11 +37,6 @@ import {
   pageDeviceClass,
   pageUnits,
   withPageKindChosen,
-  withPhoto,
-  blankPhoto,
-  photoOfPage,
-  modelOfPage,
-  withModel,
   tabWithTheme,
   type Page,
   type PageBackground,
@@ -52,8 +47,6 @@ import {
   plural,
 } from '@livesite/design';
 import { buildPageLayout, layoutCatalogueFor } from '@livesite/templates';
-import { SURFACES, plateOf, surfaceOf, type Model } from '@livesite/model-engine';
-import { applyModelChange } from './model-parts';
 import { enterPages, type PagesIds } from './enter';
 import { layoutTextOf } from './layout-text';
 import { pageLabel, pageSummaries, resolvePage, sizeLabel } from './summary';
@@ -68,11 +61,7 @@ const CODE: Record<PageEditRefusal, PagesRefusal['code']> = {
   locked: 'page_locked',
   no_orientation: 'no_orientation',
   size_not_offered: 'size_not_offered',
-  pattern_not_offered: 'pattern_not_offered',
-  background_not_offered: 'background_not_offered',
   page_limit: 'page_limit',
-  photo_limit: 'photo_limit',
-  model_limit: 'model_limit',
   last_page: 'last_page',
   not_a_wireframe: 'not_a_wireframe',
   kind_not_offered: 'kind_not_offered',
@@ -119,7 +108,7 @@ const kindWord = (kind: PageKind | null): string => kind ?? 'blank';
 
 function messageFor(why: PageEditRefusal, tab: Tab, page: Pick<Page, 'kind'>): string {
   const kind = pageKindOf(page);
-  // "A logo page", "A blank page" (one whose kind is not chosen yet).
+  // "A wireframe page", "A blank page" (one whose kind is not chosen yet).
   const aKind = `A ${kindWord(kind)}`;
   // Every reason in words; the page is found before an edit, so `unknown_page` is only a fallback.
   const words: Record<PageEditRefusal, string> = {
@@ -127,14 +116,7 @@ function messageFor(why: PageEditRefusal, tab: Tab, page: Pick<Page, 'kind'>): s
     locked: 'That page is locked. Unlock it first with set { locked: false }.',
     no_orientation: `${aKind} page has no orientation: it is always the shape its size is.`,
     size_not_offered: `${aKind} page takes the sizes ${pageSizesFor(kind).join(', ')}.`,
-    pattern_not_offered: 'A logo page takes no pattern; give it a color or gradient.',
-    background_not_offered:
-      kind === 'model'
-        ? 'A model page has no background: its 3D view is its sheet.'
-        : 'A photo page has no background: its photo is its background.',
     page_limit: 'A tab holds at most 100 pages: delete one first.',
-    photo_limit: 'A tab holds at most 10 photo pages: delete one first.',
-    model_limit: 'A tab holds one 3D model: add another tab for another model.',
     last_page: "That is the tab's only page: add another before deleting it.",
     not_a_wireframe: `${aKind} page has no device: device, frameLook and systemBars are a wireframe page's.`,
     kind_not_offered: kindNotOffered(tab, kindWord(kind)),
@@ -204,14 +186,10 @@ export function applyPageChanges(
         if (!found)
           stop(
             'layout_unknown',
-            kind === 'photo'
-              ? 'A photo page takes no layout: its picture is edited in the editor.'
-              : kind === 'model'
-                ? 'A model page takes no layout: set its parts with the "model" change.'
-                : offered.length
-                  ? `No ${kindWord(kind)} layout "${layout}".${named.closest.length ? ` Closest: ${named.closest.join(', ')}.` : ''} ` +
-                    `A ${kindWord(kind)} page takes the layouts ${offered.map((l) => l.id).join(', ')}.`
-                  : 'A blank page takes no layouts: add a logo or wireframe page for one.',
+            offered.length
+              ? `No ${kindWord(kind)} layout "${layout}".${named.closest.length ? ` Closest: ${named.closest.join(', ')}.` : ''} ` +
+                  `A ${kindWord(kind)} page takes the layouts ${offered.map((l) => l.id).join(', ')}.`
+              : 'A blank page takes no layouts: add a wireframe page for one.',
           );
         const laid = layOutPages(pages()).find((p) => p.id === page.id)!;
         const replaced = onPage(page.id);
@@ -279,8 +257,6 @@ export function applyPageChanges(
           if (offersPageKindChoice(ps, first.id, onPage(first.id))) {
             // The fresh tab's empty, unchosen first page becomes the page asked for.
             current = withPageKindChosen(current, first.id, change.kind, change.device)!;
-            if (change.kind === 'photo')
-              current = withPhoto(current, first.id, blankPhoto(change.width, change.height));
             page = pages()[0]!;
             tookBlank.set(page.id, i + 1);
           } else if (
@@ -289,23 +265,16 @@ export function applyPageChanges(
             first.kind === change.kind &&
             !first.name?.trim() &&
             onPage(first.id) === 0 &&
-            // Of another device, or a photo page whose picture holds layers, it is not a blank of what is asked.
-            (change.device === undefined || first.device === change.device) &&
-            (change.kind !== 'photo' || photoOfPage(current, first.id).layers.length === 0)
+            // Of another device, it is not a blank of what is asked.
+            (change.device === undefined || first.device === change.device)
           ) {
-            // A blank of that kind (the Blank Logo's one empty artboard) becomes the page asked for, so a design made
-            // from it does not open on an empty page. A blank photo takes the size asked for.
-            if (change.kind === 'photo' && change.width && change.height)
-              current = withPhoto(current, first.id, blankPhoto(change.width, change.height));
+            // A blank of that kind (a Blank Desktop Page's one empty browser) becomes the page asked for, so a site
+            // made from it does not open on an empty page.
             page = pages()[0]!;
             tookBlank.set(page.id, i + 1);
           } else {
             const id = newPageId();
-            const photoSize =
-              change.kind === 'photo' && change.width && change.height
-                ? { width: change.width, height: change.height }
-                : undefined;
-            current = take(pageAdded(current, change.kind, id, change.device, photoSize), {
+            current = take(pageAdded(current, change.kind, id, change.device), {
               kind: change.kind,
             });
             page = pages().find((p) => p.id === id)!;
@@ -357,8 +326,6 @@ export function applyPageChanges(
         case 'apply_background_to_all': {
           const page = pageOf(change);
           const out = pageBackgroundSpread(current, page.id);
-          if ('refused' in out && out.refused === 'background_not_offered')
-            stop('background_not_offered', messageFor('background_not_offered', current, page));
           // The page was found above, so the one refusal left is a page with no other of its kind.
           if ('refused' in out)
             stop(
@@ -393,26 +360,6 @@ export function applyPageChanges(
             said.push(`font ${change.font}`);
           }
           lines.push(`Restyled the tab: ${said.join(', ')}.`);
-          return;
-        }
-        case 'model': {
-          const page = pageOf(change);
-          if (page.kind !== 'model')
-            stop(
-              'not_a_model',
-              `Page ${placeOf(page.id)} is a ${kindWord(pageKindOf(page))} page: "model" sets a model page's parts. Add one with {"op": "add", "kind": "model"} in a tab of its own.`,
-            );
-          if (page.locked) stop('page_locked', messageFor('locked', current, page));
-          const made = applyModelChange(modelOfPage(current, page.id), change);
-          if ('refused' in made) stop('invalid_value', made.refused);
-          const model = (made as { model: Model }).model;
-          current = withModel(current, page.id, model);
-          const said = [
-            ...(change.parts ? [plural(change.parts.length, 'part')] : []),
-            ...(change.plate ? [`plate ${plateOf(model).label}`] : []),
-            ...(change.surface ? [`surface ${SURFACES[surfaceOf(model)].label}`] : []),
-          ];
-          lines.push(`Set page ${placeOf(page.id)}'s model: ${said.join(', ')}.`);
           return;
         }
         case 'delete': {

@@ -1,5 +1,5 @@
 // livesite's typefaces (docs/specs/004-interface-design/fonts.md): the eleven every product shares
-// (@liveworkspace/model-core/fonts) and the display library a logo page adds (display-fonts.ts, "The display
+// (@liveworkspace/model-core/fonts) and the display library every page of a site adds (display-fonts.ts, "The display
 // library"). The three helpers below shadow the shared ones for this product, so the canvas, every export and the
 // previews resolve a display face exactly as they resolve one of the eleven. The other products never import the
 // library.

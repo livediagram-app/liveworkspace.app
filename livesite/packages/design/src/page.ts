@@ -28,13 +28,10 @@ import {
   type WireframeDeviceId,
   type WireframeFrameLook,
 } from './wireframe-device';
-import { PHOTO_DEFAULT_HEIGHT, PHOTO_DEFAULT_WIDTH, PHOTO_SHEET_MAX } from '@livesite/photo-engine';
 import { cutText } from './text-cut';
 import {
-  LOGO_PAGE_SIZE_IDS,
   MAX_PAGES,
   PAGE_SIZES,
-  PHOTO_PAGE_SIZE_IDS,
   type PageOrientation,
   type PageSizeId,
   UNCHOSEN_PAGE_SIZE_IDS,
@@ -48,8 +45,6 @@ import { layOutPages, rowPageAt } from './page-layout';
 export {
   A4_LONG_SIDE,
   A4_SHORT_SIDE,
-  LOGO_SAFE_FRACTION,
-  LOGO_SIDE,
   MAX_PAGES,
   PAGE_GAP,
   PAGE_ORIENTATIONS,
@@ -63,9 +58,7 @@ export type { PageOrientation, PageSizeId } from './page-sizes';
 export { layOutPages, pageAt, pageFitBox, pageMargin, rowAnchorOf, rowPageAt } from './page-layout';
 
 export function pageSizesFor(kind: PageKind | null): readonly PageSizeId[] {
-  if (kind === 'logo') return LOGO_PAGE_SIZE_IDS;
   if (kind === 'wireframe') return WIREFRAME_PAGE_SIZE_IDS;
-  if (kind === 'photo') return PHOTO_PAGE_SIZE_IDS;
   return UNCHOSEN_PAGE_SIZE_IDS;
 }
 
@@ -97,10 +90,11 @@ export type PageBackground = { fill?: PageFill; pattern?: PagePattern };
 // The longest page name kept: a label, not a caption.
 export const PAGE_NAME_MAX = 60;
 
-// What a page is for, fixed once chosen (docs/specs/007-editor/pages-mode.md "Page kinds"): a
-// logo's artboard, a wireframe's device (docs/specs/007-editor/wireframe-pages.md), or a photo to
-// edit (docs/specs/031-photo/photo-pages.md), or a 3D model to print (docs/specs/032-model/model-pages.md).
-export type PageKind = 'logo' | 'wireframe' | 'photo' | 'model';
+// What a page is for, fixed once chosen (docs/specs/007-editor/pages-mode.md "Page kinds"): in livesite every page
+// of a site is a wireframe page, a screen drawn on its device (docs/specs/007-editor/wireframe-pages.md). Logo, photo
+// and 3D model pages stay in livedesign (docs/specs/002-project-scope/not-in-livesite.md); a stored page of one of
+// those kinds reads as a page not chosen yet.
+export type PageKind = 'wireframe';
 
 export type Page = {
   id: string;
@@ -118,9 +112,7 @@ export type Page = {
   // Absent shows the page's place ("Page 2").
   name?: string;
   // Absent is a page nobody has chosen a kind for yet (the first page offers the choice while it
-  // is the only page and empty); 'logo' for a logo's artboard, always the `logo` size and never
-  // patterned; 'wireframe' for a device's screen; 'photo' for a photo, the `photo` size with its
-  // sheet's sides in `fit`, never painted (its picture is `Tab.photos[id]`).
+  // is the only page and empty); 'wireframe' for a device's screen.
   kind?: PageKind;
   // Locked (docs/specs/007-editor/pages-mode.md "Locking a page"): it and what is on it stay
   // as they are. Absent is unlocked.
@@ -190,32 +182,9 @@ function parsePageFields(v: unknown): Page | undefined {
     ...(p.startedBlank === true ? { startedBlank: true as const } : {}),
     ...(bulkFields ? { bulkFields } : {}),
   };
-  const kindFields =
-    p.kind === 'logo'
-      ? { kind: 'logo' as const }
-      : p.kind === 'wireframe'
-        ? { kind: 'wireframe' as const }
-        : p.kind === 'photo'
-          ? { kind: 'photo' as const }
-          : p.kind === 'model'
-            ? { kind: 'model' as const }
-            : {};
-  // A logo page is the artboard, never patterned nor pictured (docs/specs/007-editor/logo-pages.md).
-  if (kindFields.kind === 'logo') {
-    const fill = background?.fill?.kind === 'image' ? undefined : background?.fill;
-    return {
-      id: p.id,
-      orientation: 'portrait',
-      size: 'logo',
-      ...(fill ? { background: { fill } } : {}),
-      ...(name ? { name } : {}),
-      kind: 'logo',
-      ...lock,
-    };
-  }
   // A wireframe page is its device: a device this build does not know is the iPhone, a turn on one
   // that does not turn is upright (docs/specs/007-editor/wireframe-pages.md "The devices").
-  if (kindFields.kind === 'wireframe') {
+  if (p.kind === 'wireframe') {
     const device = isWireframeDeviceId(p.device) ? p.device : DEFAULT_WIREFRAME_DEVICE;
     const turns = WIREFRAME_DEVICES[device].turns;
     return {
@@ -233,31 +202,13 @@ function parsePageFields(v: unknown): Page | undefined {
       ...lock,
     };
   }
-  // A photo page is its picture's size, never painted (docs/specs/031-photo/photo-pages.md "A
-  // photo page"): a stored one without valid sides is read as the default photo's sheet.
-  if (kindFields.kind === 'photo') {
-    const fit = parsePageSides(p.fit) ?? photoSheetSides(PHOTO_DEFAULT_WIDTH, PHOTO_DEFAULT_HEIGHT);
-    return {
-      id: p.id,
-      orientation: fit.width >= fit.height ? 'landscape' : 'portrait',
-      size: 'photo',
-      fit,
-      ...(name ? { name } : {}),
-      kind: 'photo',
-      ...lock,
-    };
-  }
-  // A model page is its viewport, never painted (docs/specs/032-model/model-pages.md "A model page").
-  if (kindFields.kind === 'model') return newModelPage(p.id, name, lock);
-  // A page not chosen yet is its sheet (A4), or Fit to Content with its sides.
+  // A page not chosen yet is its sheet (A4), or Fit to Content with its sides. A page stored with a kind livesite does
+  // not draw (a logo, photo or 3D model page copied from livedesign) is read the same way.
   const fit = p.size === 'fit' ? parsePageSides(p.fit) : undefined;
   const ownSize =
     isPageSizeId(p.size) &&
     p.size !== 'a4' &&
-    !PAGE_SIZES[p.size].logoOnly &&
     !PAGE_SIZES[p.size].deviceOnly &&
-    !PAGE_SIZES[p.size].photoOnly &&
-    !PAGE_SIZES[p.size].modelOnly &&
     (p.size !== 'fit' || fit !== undefined);
   return {
     id: p.id,
@@ -266,70 +217,31 @@ function parsePageFields(v: unknown): Page | undefined {
     ...(ownSize && fit ? { fit } : {}),
     ...(background ? { background } : {}),
     ...(name ? { name } : {}),
-    ...kindFields,
     ...lock,
   };
 }
 
-/** The page's kind: a logo, a wireframe, a photo or a model page, or null for one whose kind is not
- *  chosen yet. */
+/** The page's kind: a wireframe page, or null for one whose kind is not chosen yet. */
 export function pageKindOf(page: Pick<Page, 'kind'>): PageKind | null {
-  return page.kind === 'logo' ||
-    page.kind === 'wireframe' ||
-    page.kind === 'photo' ||
-    page.kind === 'model'
-    ? page.kind
-    : null;
+  return page.kind === 'wireframe' ? page.kind : null;
 }
 
 /** The tab's kind (docs/specs/007-editor/pages-mode.md "One kind a tab"): its first page's, so a
- *  logo tab holds only logo pages; null while the first page is blank (its kind not chosen), when no
+ *  wireframe tab holds only wireframe pages; null while the first page is blank (its kind not chosen), when no
  *  page of a kind may be added. A page added is of this kind. Reads the first page only. */
 export function tabPageKind(pages: readonly Pick<Page, 'kind'>[]): PageKind | null {
   return pages[0] ? pageKindOf(pages[0]) : null;
 }
 
-/** The kinds a tab holds one page of (docs/specs/032-model/model-pages.md "One model a tab"): a model tab is its one
- *  model, filling the editor; another model is another tab. */
-export const ONE_PAGE_KINDS: ReadonlySet<PageKind> = new Set<PageKind>(['model']);
-
 /** The page the + adds another like: the last of the tab's kind (the last page, unless a tab
- *  stored before one kind a tab mixes kinds), or undefined on a tab with no kind yet, or of a kind that holds one
- *  page (ONE_PAGE_KINDS). */
+ *  stored before one kind a tab mixes kinds), or undefined on a tab with no kind yet. */
 export function lastPageOfTabKind<P extends Pick<Page, 'kind'>>(
   pages: readonly P[],
 ): P | undefined {
   const kind = tabPageKind(pages);
-  if (!kind || ONE_PAGE_KINDS.has(kind)) return undefined;
+  if (!kind) return undefined;
   for (let i = pages.length - 1; i >= 0; i--) if (pageKindOf(pages[i]!) === kind) return pages[i];
   return undefined;
-}
-
-/** A photo page's sheet on the canvas for a picture of `width` x `height` px: the picture's shape,
- *  its longer side at most PHOTO_SHEET_MAX canvas px (never scaled up), whole px, at least 1. */
-export function photoSheetSides(width: number, height: number): PageSides {
-  const scale = Math.min(1, PHOTO_SHEET_MAX / Math.max(width, height));
-  return {
-    width: Math.max(1, Math.round(width * scale)),
-    height: Math.max(1, Math.round(height * scale)),
-  };
-}
-
-/** A new photo page (docs/specs/031-photo/photo-pages.md "Making a photo page"), its sheet the
- *  picture's shape. */
-export function newPhotoPage(
-  id: string,
-  width = PHOTO_DEFAULT_WIDTH,
-  height = PHOTO_DEFAULT_HEIGHT,
-): Page {
-  const fit = photoSheetSides(width, height);
-  return {
-    id,
-    orientation: fit.width >= fit.height ? 'landscape' : 'portrait',
-    size: 'photo',
-    fit,
-    kind: 'photo',
-  };
 }
 
 /** A new wireframe page (docs/specs/007-editor/wireframe-pages.md "Choosing the device"): the
@@ -348,29 +260,6 @@ export function newWireframePage(
     device,
     ...(frameLook && frameLook !== 'theme' ? { frameLook } : {}),
   };
-}
-
-/** A new model page (docs/specs/032-model/model-pages.md "A model page"): its landscape viewport, never
- *  painted. */
-export function newModelPage(
-  id: string,
-  name?: string,
-  lock: Pick<Page, 'locked' | 'startedBlank'> = {},
-): Page {
-  return {
-    id,
-    orientation: 'landscape',
-    size: 'model',
-    ...(name ? { name } : {}),
-    kind: 'model',
-    ...lock,
-  };
-}
-
-/** A new logo page (docs/specs/007-editor/logo-pages.md "A logo page"): the 1024 artboard on
- *  plain paper. */
-export function newLogoPage(id: string): Page {
-  return { id, orientation: 'portrait', size: 'logo', kind: 'logo' };
 }
 
 /** Pages with the row anchor on the first page found carrying it, dropped from any other. Same
@@ -407,23 +296,14 @@ export function pageLabel(
   page: Pick<Page, 'orientation' | 'size' | 'name' | 'kind' | 'device'>,
   index: number,
   count: number,
-  // A photo page's picture size, which its label names in place of a paper size.
-  photoSize?: { width: number; height: number },
-  // A model page's plate, which its label names in place of a size (docs/specs/032-model/model-pages.md).
-  modelPlate?: { width: number; depth: number },
 ): string {
   const parts: string[] = [];
   if (page.name) parts.push(page.name);
   else if (count > 1) parts.push(`Page ${index + 1}`);
-  const sizeLabel =
-    page.kind === 'photo' && photoSize
-      ? `${photoSize.width} x ${photoSize.height}`
-      : page.kind === 'model' && modelPlate
-        ? `${modelPlate.width} x ${modelPlate.depth} mm`
-        : pageSizeLabel(page);
+  const sizeLabel = pageSizeLabel(page);
   parts.push(sizeLabel);
   const size = page.size ?? 'a4';
-  // The sheet says which way it faces; the artboard is square.
+  // The sheet says which way it faces.
   if (pageHasOrientation(page) && size === 'a4') {
     parts.push(page.orientation === 'portrait' ? 'Portrait' : 'Landscape');
   }
@@ -438,10 +318,7 @@ export function pageLabel(
 }
 
 const PAGE_KIND_LABEL: Record<PageKind, string> = {
-  logo: 'Logo',
   wireframe: 'Wireframe',
-  photo: 'Photo',
-  model: '3D Model',
 };
 
 /** The page's own margin, in canvas px: what layouts keep clear and snapping offers. */
@@ -522,29 +399,8 @@ export function withPages<T extends Pick<Tab, 'elements'>>(
   const { pageOrientation: _legacy, ...rest } = tab;
   void _legacy;
   return {
-    ...withPageKeyedKept(withPageKeyedKept(rest as T, next, 'photos'), next, 'models'),
+    ...(rest as T),
     elements,
     pages: [...next],
   };
-}
-
-/** The tab without the photos or models of pages it no longer has (docs/specs/031-photo/photo-store.md "What is
- *  stored where", docs/specs/032-model/model-pages.md). Same tab back when every one's page is still there. */
-function withPageKeyedKept<T extends object>(
-  tab: T,
-  pages: readonly Page[],
-  field: 'photos' | 'models',
-): T {
-  const byPage = (tab as Record<string, unknown>)[field];
-  if (!byPage || typeof byPage !== 'object') return tab;
-  const ids = new Set(pages.map((p) => p.id));
-  const keys = Object.keys(byPage);
-  if (keys.every((k) => ids.has(k))) return tab;
-  const kept = Object.fromEntries(
-    Object.entries(byPage as Record<string, unknown>).filter(([k]) => ids.has(k)),
-  );
-  const out = { ...tab } as Record<string, unknown>;
-  if (Object.keys(kept).length > 0) out[field] = kept;
-  else delete out[field];
-  return out as T;
 }

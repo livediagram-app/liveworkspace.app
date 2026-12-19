@@ -66,7 +66,7 @@ function harness(refuseAt = 0) {
 }
 
 describe('create_design with a template and elements', () => {
-  it.each(['blank-logo', 'wireframe-mobile-app'])(
+  it.each(['blank-wireframe-browser', 'wireframe-online-store'])(
     'adds the elements to the new %s tab',
     async (template) => {
       const { call, changesets } = harness();
@@ -85,10 +85,13 @@ describe('create_design with a template and elements', () => {
 
   it('writes no changeset for a template alone or empty elements', async () => {
     const { call, changesets } = harness();
-    await call('create_design', { name: 'Design', tabs: [{ template: 'blank-logo' }] });
     await call('create_design', {
       name: 'Design',
-      tabs: [{ template: 'blank-logo', elements: [] }],
+      tabs: [{ template: 'blank-wireframe-browser' }],
+    });
+    await call('create_design', {
+      name: 'Design',
+      tabs: [{ template: 'blank-wireframe-browser', elements: [] }],
     });
     expect(changesets).toHaveLength(0);
   });
@@ -97,7 +100,7 @@ describe('create_design with a template and elements', () => {
     const { call, changesets } = harness();
     const result = await call('create_design', {
       name: 'Design',
-      tabs: [{ name: 'T', template: 'blank-logo', elements: [{ ...box, bogus: 1 }] }],
+      tabs: [{ name: 'T', template: 'blank-wireframe-browser', elements: [{ ...box, bogus: 1 }] }],
     });
     expect(result.isError).toBe(true);
     expect(result.content![0]!.text).toContain('Tab "T"');
@@ -108,10 +111,10 @@ describe('create_design with a template and elements', () => {
     const { call } = harness(1);
     const result = await call('create_design', {
       name: 'Design',
-      tabs: [{ name: 'T', template: 'blank-logo', elements: [box] }],
+      tabs: [{ name: 'T', template: 'blank-wireframe-browser', elements: [box] }],
     });
     expect(result.isError).toBe(true);
-    expect(result.content![0]!.text).toContain('The design was made');
+    expect(result.content![0]!.text).toContain('The site was made');
   });
 });
 
@@ -121,13 +124,13 @@ describe('add_tab with a template and elements', () => {
     const result = await call('add_tab', {
       designId: 'd',
       name: 'T',
-      template: 'blank-logo',
+      template: 'blank-wireframe-browser',
       elements: [box],
     });
     expect(result.isError).toBeFalsy();
     expect(changesets).toHaveLength(2);
     expect(changesets[0]!.body.replace).toEqual(
-      expect.objectContaining({ template: 'blank-logo' }),
+      expect.objectContaining({ template: 'blank-wireframe-browser' }),
     );
     expect(changesets[1]!.body.operations).toEqual([
       { op: 'add', element: expect.objectContaining({ id: 'pic' }) },
@@ -139,7 +142,7 @@ describe('add_tab with a template and elements', () => {
     const arrow = { id: 'a', type: 'arrow', from: pin('pic'), to: pin('tpl') };
     const result = await call('add_tab', {
       designId: 'd',
-      template: 'blank-logo',
+      template: 'blank-wireframe-browser',
       elements: [box, arrow],
     });
     expect(result.isError).toBeFalsy();
@@ -150,7 +153,7 @@ describe('add_tab with a template and elements', () => {
     const { call } = harness(2);
     const result = await call('add_tab', {
       designId: 'd',
-      template: 'blank-logo',
+      template: 'blank-wireframe-browser',
       elements: [box],
     });
     expect(result.isError).toBe(true);
@@ -161,7 +164,7 @@ describe('add_tab with a template and elements', () => {
     const { call } = harness();
     const result = await call('add_tab', {
       designId: 'd',
-      template: 'blank-logo',
+      template: 'blank-wireframe-browser',
       elements: [box, { id: 'a', type: 'arrow', from: pin('nowhere'), to: pin('pic') }],
     });
     expect(result.isError).toBe(true);

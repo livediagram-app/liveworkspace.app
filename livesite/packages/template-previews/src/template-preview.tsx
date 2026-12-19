@@ -1,12 +1,8 @@
 import type { ReactElement } from 'react';
 import type { TemplateKind } from '@livesite/templates';
-import { templatePreviewGroup3 } from './template-preview-3';
 import { templatePreviewGroup12 } from './template-preview-12';
-import { templatePreviewGroup20 } from './template-preview-20';
 import { templatePreviewGroup26 } from './template-preview-26';
 import { templatePreviewGroupFlows } from './template-preview-flows';
-import { templatePreviewGroupBrand } from './template-preview-brand';
-import { templatePreviewGroupModels } from './template-preview-models';
 
 // Static SVG preview tiles, one branch per TemplateKind, rendered by the
 // editor's template picker and the marketing site's template gallery
@@ -20,12 +16,6 @@ import { templatePreviewGroupModels } from './template-preview-models';
 // ~1000-line budget; we try each group in turn.
 export function TemplatePreview({ kind }: { kind: TemplateKind }): ReactElement | null {
   return (
-    templatePreviewGroup3(kind) ??
-    templatePreviewGroup12(kind) ??
-    templatePreviewGroup20(kind) ??
-    templatePreviewGroup26(kind) ??
-    templatePreviewGroupFlows(kind) ??
-    templatePreviewGroupBrand(kind) ??
-    templatePreviewGroupModels(kind)
+    templatePreviewGroup12(kind) ?? templatePreviewGroup26(kind) ?? templatePreviewGroupFlows(kind)
   );
 }

@@ -3,8 +3,6 @@
 import { describe, expect, it } from 'vitest';
 import { layOutPages, type Element } from '@livesite/design';
 import { buildTemplate } from './build-template';
-import { isLogoExplorationKind, LOGO_EXPLORATIONS, LUMEN } from './logo-exploration-data';
-import { ICON, INITIALS, NAME, TAGLINE } from './logo-layout-kit';
 import { templateCanvasOverrides } from './template-canvas-overrides';
 import { TEMPLATE_PAPER } from './template-page-kit';
 import { TEMPLATES, type TemplateKind } from './templates';
@@ -18,7 +16,7 @@ const paged = TEMPLATES.filter((t) => (templateCanvasOverrides(t.kind).pages?.le
 
 describe('template quality', () => {
   it('has templates on pages to check', () => {
-    expect(paged.length).toBeGreaterThan(30);
+    expect(paged.length).toBeGreaterThanOrEqual(10);
   });
 
   it.each(paged.map((t) => t.kind))('%s: every element lies inside a page', (kind) => {
@@ -42,23 +40,16 @@ describe('template quality', () => {
     expect(empty).toEqual([]);
   });
 
-  // A page may choose its own paper on purpose (Logo Design's App Icon board on cream); the rest are white.
-  it('draws every logo and flow page on white paper, in either appearance', () => {
-    const kinds = TEMPLATES.map((t) => t.kind).filter(
-      (k) =>
-        isLogoExplorationKind(k) ||
-        isWireframeFlowKind(k) ||
-        k === 'logo-design' ||
-        k === 'logo-brand-board',
-    );
-    expect(kinds.length).toBe(4 + 22 + 2);
+  it('draws every site template page on white paper, in either appearance', () => {
+    const kinds = TEMPLATES.map((t) => t.kind).filter(isWireframeFlowKind);
+    expect(kinds.length).toBe(7);
     for (const kind of kinds)
       for (const page of templateCanvasOverrides(kind).pages!)
         expect(page.background?.fill, `${kind} ${page.name}`).toBeDefined();
     const white = kinds
       .flatMap((k) => templateCanvasOverrides(k).pages!)
       .filter((p) => JSON.stringify(p.background?.fill) === JSON.stringify(TEMPLATE_PAPER.fill));
-    expect(white.length).toBeGreaterThan(100);
+    expect(white.length).toBe(kinds.flatMap((k) => templateCanvasOverrides(k).pages!).length);
   });
 
   it.each(TEMPLATES.map((t) => t.kind).filter(isWireframeFlowKind))(
@@ -75,27 +66,6 @@ describe('template quality', () => {
           Math.max(...scales) - Math.min(...scales),
           row.map((c) => c.label).join(', '),
         ).toBeLessThan(0.06);
-      }
-    },
-  );
-
-  it.each(Object.keys(LOGO_EXPLORATIONS) as TemplateKind[])(
-    '%s: shows Lumen in its own colours, never a layout placeholder or the theme',
-    (kind) => {
-      const placeholders = new Set([NAME, INITIALS, TAGLINE, NAME.slice(1)]);
-      const lumen = new Set<string>([LUMEN.ink, LUMEN.brass]);
-      for (const e of boxed(kind)) {
-        expect(placeholders.has(e.label ?? '')).toBe(false);
-        if (e.type !== 'shape') continue;
-        if (e.shape === 'icon') {
-          expect(e.iconId).not.toBe(ICON);
-          expect(e.strokeColor).toBe(LUMEN.ink);
-        } else if (e.fillColor === 'transparent') {
-          expect(e.strokeColor).toBe(LUMEN.ink);
-        } else {
-          expect(lumen.has(e.fillColor ?? '')).toBe(true);
-          expect(e.themeLockFill).toBe(true);
-        }
       }
     },
   );

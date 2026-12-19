@@ -72,11 +72,11 @@ function checkScope(input: { doc?: string; workspace?: boolean; tab?: string; fo
   const workspace = input.workspace === true;
   if (workspace === (input.doc !== undefined))
     throw usageRefusal(
-      'name a design, or --workspace',
+      'name a site, or --workspace',
       `livesite workbench open --workspace --origin ${EXAMPLE_ORIGIN}`,
     );
   if (workspace && input.tab !== undefined)
-    throw usageRefusal('--tab opens a tab of a design, not of the workspace', 'drop --tab');
+    throw usageRefusal('--tab opens a tab of a site, not of the workspace', 'drop --tab');
   if (!workspace && input.folder !== undefined)
     throw usageRefusal(
       '--folder takes --workspace',
@@ -104,15 +104,15 @@ const originFlag = z
 
 export const workbenchOpen = defineVerb({
   id: 'workbench.open',
-  summary: 'A link that opens a design live inside a workbench',
+  summary: 'A link that opens a site live inside a workbench',
   description:
-    'Mints a link that opens your design in the editor, or with --workspace your whole workspace in the Explorer (on Home, or the --folder), signed in as you, inside the workbench at --origin. The link works once, within a minute. A workbench the token is not paired with for that scope exits 4, naming workbench pair.',
+    'Mints a link that opens your site in the editor, or with --workspace your whole workspace in the Explorer (on Home, or the --folder), signed in as you, inside the workbench at --origin. The link works once, within a minute. A workbench the token is not paired with for that scope exits 4, naming workbench pair.',
   behaviour: 'write',
   input: z.object({
     doc: z
       .string()
       .optional()
-      .describe('A name, id prefix or livesite URL of your own design; or --workspace'),
+      .describe('A name, id prefix or livesite URL of your own site; or --workspace'),
     workspace: z.boolean().optional().describe('The whole workspace, in the Explorer'),
     folder: z
       .string()
@@ -121,7 +121,7 @@ export const workbenchOpen = defineVerb({
     tab: z
       .string()
       .optional()
-      .describe("A tab name or id prefix; the design's first tab when omitted"),
+      .describe("A tab name or id prefix; the site's first tab when omitted"),
     origin: originFlag,
   }),
   output: z.union([
@@ -151,7 +151,7 @@ export const workbenchOpen = defineVerb({
         what: 'design',
         input: input.doc,
         candidates: [],
-        message: 'a workbench opens your own designs, not a share link',
+        message: 'a workbench opens your own sites, not a share link',
         hint: 'livesite design ls',
       });
     }
@@ -234,7 +234,7 @@ export const workbenchPair = defineVerb({
     workspace: z
       .boolean()
       .optional()
-      .describe('Ask for the whole workspace, not one design at a time'),
+      .describe('Ask for the whole workspace, not one site at a time'),
   }),
   output: z.object({
     status: z.literal('paired'),

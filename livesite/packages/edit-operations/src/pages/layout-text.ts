@@ -1,6 +1,6 @@
 // A layout's text slots on a livesite page (docs/specs/024-agents/pages-for-agents.md "Text slots"): the slots
 // read from the layout as built, and the change's words written into them, through the code livedocuments' slides
-// share (@liveworkspace/edit-operations/layout-slots). A wireframe's and a logo's texts wrap in their own boxes, so a
+// share (@liveworkspace/edit-operations/layout-slots). A wireframe's texts wrap in their own boxes, so a
 // slot's words are set as given.
 import {
   fillLayoutSlots,

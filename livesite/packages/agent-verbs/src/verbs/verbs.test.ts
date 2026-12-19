@@ -71,10 +71,10 @@ describe('design ls', () => {
   it('says when nothing is there, or nothing matches', async () => {
     const ctx = contextOf(fakeApi({ '/designs': { designs: [] }, '/teams': { teams: [] } }));
     expect(designLs.text!(await designLs.run!(ctx, designLs.input.parse({})))).toEqual([
-      'no designs',
+      'no sites',
     ]);
     expect(designLs.text!(await designLs.run!(ctx, designLs.input.parse({ query: 'x' })))).toEqual([
-      'no designs match "x"',
+      'no sites match "x"',
     ]);
   });
 
