@@ -43,6 +43,30 @@ export type DriveConnectionAnswer =
       pendingSwitchUntil: number | null;
     };
 
+/** Why a team's mirror stopped (drive.md "When the connecting admin leaves or revokes access"): the admin who
+ *  connected it no longer runs the team, or Google refused their grant. */
+export type DriveTeamPauseReason = 'admin_left' | 'revoked';
+
+/** GET /api/drive/team-connection?team=<id>: the team's one connection, for its admins (drive.md "A team's mirror"). */
+export type DriveTeamConnectionAnswer =
+  | { connected: false }
+  | {
+      connected: true;
+      status: DriveStatus;
+      // Set while paused (`status` needs_reconnect): why.
+      reason: DriveTeamPauseReason | null;
+      // Who connected it: their name when they connected, and whether it is the reader.
+      connectedBy: { id: string; name: string; you: boolean };
+      rootFolderName: string;
+      // The folder in Google Drive, once the first pass made or found it.
+      rootFolderUrl: string | null;
+      connectedAt: number;
+      lastSyncedAt: number | null;
+      syncing: boolean;
+      progress: { done: number; total: number } | null;
+      items: number;
+    };
+
 /** POST /api/drive/state `{ returnTo }` → the signed state and the redirect URI Google must send the code to. */
 export type DriveStateAnswer = { state: string; redirectUri: string; authUrl: string };
 
@@ -122,6 +146,11 @@ export type DriveErrorCode =
   // Import as a copy: the file is larger than DRIVE_IMPORT_MAX_BYTES (413).
   | 'file_too_large'
   | 'google_failed'
+  // A team's mirror: another admin's connection is already there (409); the reader doesn't run the team (403);
+  // accounts couldn't say who does (503).
+  | 'team_already_connected'
+  | 'not_team_admin'
+  | 'team_unavailable'
   // Any request that threw (liveworkspace/docs/specs/002-architecture/architecture.md "When a request fails"): a
   // mirror's storage failing on its side (503 with Retry-After), or anything else (500).
   | 'storage_unavailable'

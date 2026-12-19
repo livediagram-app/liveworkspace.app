@@ -179,7 +179,7 @@ const dashboardField = z
         z.object({
           view: z
             .enum(PLAN_VISUALISATIONS)
-            .exclude(['status-mix'])
+            .exclude(['status-mix', 'forecast'])
             .describe(
               'gantt, calendar (by due date), start-calendar, workload (cards by a field), priority-matrix ' +
                 '(priority by status), search, and the flow charts cycle-time (days each finished card took), ' +

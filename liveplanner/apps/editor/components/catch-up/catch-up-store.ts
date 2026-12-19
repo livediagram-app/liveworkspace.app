@@ -10,7 +10,7 @@ import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { fetchCatchUp } from '@/lib/api/catch-up';
 import type { ItemsScope } from '@/lib/api/items';
 
-/** How long a read is kept for the badge and the tool (DEFAULTS D190). */
+/** How long a read is kept for the badge and the tool (DEFAULTS D192). */
 export const CATCH_UP_KEEP_MS = 60_000;
 
 export type CatchUpRead =

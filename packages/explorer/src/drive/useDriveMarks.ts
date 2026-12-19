@@ -21,12 +21,20 @@ export type { DriveMark } from './sync-state';
 export type DriveMarksClient = Pick<DriveClient, 'config' | 'marks' | 'connection'> &
   Partial<Pick<DriveClient, 'check'>>;
 
+/** A team's mirror's calls (drive.md "A team's mirror"): its admins' Google Drive card on the team's page. */
+export type TeamDriveClient = Pick<
+  DriveClient,
+  'teamConnection' | 'renameTeamFolder' | 'disconnectTeam' | 'checkTeam'
+>;
+
 /** What a host hands the Explorer for Drive: the client, liveworkspace's origin for the banner's Reconnect, and how to
- *  open Settings › Cloud Sync in place (else the page goes to its own address with Cloud Sync named on it). */
+ *  open Settings › Cloud Sync in place (else the page goes to its own address with Cloud Sync named on it); `team`
+ *  where the host's pages draw a team's Google Drive card. */
 export type ExplorerDriveHost = {
   client: DriveMarksClient;
   workspaceOrigin: string;
   openCloudSync?: () => void;
+  team?: TeamDriveClient;
 };
 
 /** The own items the Explorer saw on their way to Drive before the service listed them (sync-state.ts), kept while

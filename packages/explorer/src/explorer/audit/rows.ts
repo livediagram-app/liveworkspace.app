@@ -122,6 +122,17 @@ export function auditSentence(event: TeamAuditEvent, teamId: string): AuditSente
       return { who, action: 'added the connection', target: detail.host ?? title };
     case 'webhook_removed':
       return { who, action: 'removed the connection', target: detail.host ?? title };
+    // The team's Google Drive mirror (005-drive/drive.md "A team's mirror"): the row's title is the folder's name.
+    case 'drive_connected':
+      return {
+        who,
+        action: 'connected Google Drive to the folder',
+        target: detail.folder ?? title,
+      };
+    case 'drive_disconnected':
+      return { who, action: 'disconnected Google Drive from', target: detail.folder ?? title };
+    case 'drive_folder_changed':
+      return { who, action: 'renamed the team’s Drive folder to', target: detail.folder ?? title };
   }
 }
 
@@ -244,6 +255,11 @@ export function auditDetail(event: TeamAuditEvent): string | null {
     case 'webhook_added':
     case 'webhook_removed':
       return isWebhookKind(detail.kind) ? WEBHOOK_KIND_WORDS[detail.kind] : null;
+    case 'drive_connected':
+    case 'drive_disconnected':
+      return 'Google Drive';
+    case 'drive_folder_changed':
+      return detail.from ? `Was ${detail.from}` : null;
     default:
       return null;
   }
@@ -264,7 +280,10 @@ type AuditGroup = { label: string; kinds: readonly TeamAuditEventType[] };
 
 // What happened to the team's items: every kind but an account's and a connection's (stored as `webhook_*`).
 const ITEM_KINDS: readonly TeamAuditEventType[] = TEAM_AUDIT_EVENT_TYPES.filter(
-  (k) => !(TEAM_AUDIT_ACCOUNT_TYPES as readonly string[]).includes(k) && !k.startsWith('webhook_'),
+  (k) =>
+    !(TEAM_AUDIT_ACCOUNT_TYPES as readonly string[]).includes(k) &&
+    !k.startsWith('webhook_') &&
+    !k.startsWith('drive_'),
 );
 
 /** The Event filter's groups, in the order the list offers them. The middle one is named in the host app's word for
@@ -300,6 +319,9 @@ export function auditPill(type: TeamAuditEventType): AuditPill {
       return 'Approvals';
     case 'webhook_added':
     case 'webhook_removed':
+    case 'drive_connected':
+    case 'drive_disconnected':
+    case 'drive_folder_changed':
       return 'Connections';
     case 'moved':
     case 'trashed':
@@ -315,7 +337,16 @@ export function auditGroups(items: string): readonly AuditGroup[] {
   return [
     { label: 'People', kinds: TEAM_AUDIT_ACCOUNT_TYPES },
     { label: items, kinds: ITEM_KINDS },
-    { label: 'Connections', kinds: ['webhook_added', 'webhook_removed'] },
+    {
+      label: 'Connections',
+      kinds: [
+        'webhook_added',
+        'webhook_removed',
+        'drive_connected',
+        'drive_disconnected',
+        'drive_folder_changed',
+      ],
+    },
   ];
 }
 

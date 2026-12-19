@@ -284,6 +284,11 @@ export const ArrowDownIcon = lucide(<path d="M12 5v14M6 13l6 6 6-6" />, 16);
 
 /** A folder card's "Move into" chip under a drag (FolderPrism.tsx): down into the folder. */
 export const ArrowDownToLineIcon = lucide(<path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" />, 14);
+/** The team page's ⋯ menu's Google Drive Sync (drive.md "The team's card"). */
+export const CloudIcon = lucide(
+  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" />,
+  13,
+);
 export const LinkIcon = lucide(
   <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />,
   13,

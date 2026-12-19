@@ -4,7 +4,7 @@ Derived from [catch-up.md](../catch-up.md).
 
 ## C1. Pure model (`packages/items/src/catch-up.ts`)
 
-- Constants (DEFAULTS D186 to D190): `CATCH_UP_DAYS_MAX = 30`, `CATCH_UP_FIRST_DAYS = 7` (a first visit's range and
+- Constants (DEFAULTS D188 to D192): `CATCH_UP_DAYS_MAX = 30`, `CATCH_UP_FIRST_DAYS = 7` (a first visit's range and
   Last 7 Days), `CATCH_UP_ENTRIES_MAX = 5_000`, `CATCH_UP_SUMMARY_CARDS_MAX = 12`, `CATCH_UP_GROUPS = ['finished',
 'new', 'back', 'overdue', 'discussed', 'other']` with `CATCH_UP_GROUP_LABELS` (Finished, New, Moved Back or Blocked,
   Now Overdue, Discussed, Other Changes).

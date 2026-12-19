@@ -120,7 +120,10 @@ export type ConnectedView =
   | { kind: 'switch'; returnTo: string; until: number }
   | {
       kind: 'failed';
-      reason: 'invalid_state' | 'no_refresh_token' | 'refused' | 'offline';
+      // `team_taken`, `not_admin`: a team's connect another admin got to first, or by someone who no longer runs the
+      // team (drive.md "A team's mirror").
+      reason:
+        'invalid_state' | 'no_refresh_token' | 'refused' | 'offline' | 'team_taken' | 'not_admin';
       returnTo: string;
     };
 
@@ -146,7 +149,11 @@ export function connectedView(
         ? 'invalid_state'
         : result.error === 'offline'
           ? 'offline'
-          : 'refused',
+          : result.error === 'team_already_connected'
+            ? 'team_taken'
+            : result.error === 'not_team_admin'
+              ? 'not_admin'
+              : 'refused',
       fallback,
     );
   }

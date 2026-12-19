@@ -11,13 +11,13 @@ import type { StatusPhase } from './plan-views';
 
 const DAY_MS = 86_400_000;
 
-/** The most days back a read covers: an older last visit reads this far (DEFAULTS D186). */
+/** The most days back a read covers: an older last visit reads this far (DEFAULTS D188). */
 export const CATCH_UP_DAYS_MAX = 30;
-/** A first visit's range, and Last 7 Days (D187). */
+/** A first visit's range, and Last 7 Days (D189). */
 export const CATCH_UP_FIRST_DAYS = 7;
-/** The most entries one read answers, newest first (D188). */
+/** The most entries one read answers, newest first (D190). */
 export const CATCH_UP_ENTRIES_MAX = 5_000;
-/** How many cards the AI summary is told about (D189). */
+/** How many cards the AI summary is told about (D191). */
 export const CATCH_UP_SUMMARY_CARDS_MAX = 12;
 
 export const CATCH_UP_GROUPS = [

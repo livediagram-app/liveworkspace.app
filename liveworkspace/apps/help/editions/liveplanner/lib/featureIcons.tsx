@@ -745,6 +745,14 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M14.5 5.5v13" strokeDasharray="1.5 1.5" />
     </Glyph>
   ),
+  // Forecast: rising likelihood bars, the 85% line dashed across them.
+  forecast: (
+    <Glyph>
+      <path d="M3 20.5h18" />
+      <path d="M5.5 20v-3M9.5 20v-6.5M13.5 20v-10M17.5 20v-12.5" />
+      <path d="M3 6.5h18" strokeDasharray="1.5 1.5" />
+    </Glyph>
+  ),
 };
 
 export { FEATURE_FALLBACK_ICON, FEATURE_CATEGORY_ICONS } from './categoryIcons';

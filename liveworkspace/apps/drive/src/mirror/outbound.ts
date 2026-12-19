@@ -101,6 +101,7 @@ async function createItemFile(
       [DRIVE_PROP_ITEM_ID]: item.id,
       [DRIVE_PROP_APP]: item.app,
       [DRIVE_PROP_ORIGIN]: deps.origin,
+      ...state.extraProperties(),
     },
   });
   driveLog('outbound', {

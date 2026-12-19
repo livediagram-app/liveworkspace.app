@@ -84,6 +84,9 @@ export const INDEX_APP_HEADER = 'X-Index-App';
 export const INDEX_PERSON_HEADER = 'X-Index-Person';
 export const INDEX_TEAMS_HEADER = 'X-Index-Teams';
 export const DELEGATED_TEAMS_MAX = 50;
+// The Drive mirror acting for a team (005-drive/drive.md "A team's mirror"): the team whose items, folders and Trash
+// it reads, as the admin X-Index-Person names. Only with the Drive service's key; X-Index-Teams stays ignored for it.
+export const INDEX_DRIVE_TEAM_HEADER = 'X-Index-Drive-Team';
 // An item's grant, on every request about the item and as the room's ticket.
 export const ITEM_GRANT_HEADER = 'X-Index-Grant';
 // A link visitor's share code, and its password when the item has one.
@@ -290,8 +293,17 @@ export const TEAM_AUDIT_ITEM_TYPES = [
   'approval_cancelled',
   'setting_changed',
 ] as const satisfies readonly EventType[];
-// Kinds with no event of their own: a team item deleted for good, a team item's connection (once a webhook) added or removed.
-export const TEAM_AUDIT_OWN_TYPES = ['deleted', 'webhook_added', 'webhook_removed'] as const;
+// Kinds with no event of their own: a team item deleted for good, a team item's connection (once a webhook) added or
+// removed, and the team's Google Drive mirror connected, disconnected or its folder renamed (005-drive/drive.md
+// "A team's mirror").
+export const TEAM_AUDIT_OWN_TYPES = [
+  'deleted',
+  'webhook_added',
+  'webhook_removed',
+  'drive_connected',
+  'drive_disconnected',
+  'drive_folder_changed',
+] as const;
 export const TEAM_AUDIT_EVENT_TYPES = [
   ...TEAM_AUDIT_ACCOUNT_TYPES,
   ...TEAM_AUDIT_ITEM_TYPES,
@@ -332,6 +344,9 @@ export const TEAM_AUDIT_EVENT_LABELS: Record<TeamAuditEventType, string> = {
   deleted: 'Deleted for Good',
   webhook_added: 'Connection Added',
   webhook_removed: 'Connection Removed',
+  drive_connected: 'Google Drive Connected',
+  drive_disconnected: 'Google Drive Disconnected',
+  drive_folder_changed: 'Drive Folder Renamed',
 };
 
 export const isTeamAuditEventType = (value: unknown): value is TeamAuditEventType =>

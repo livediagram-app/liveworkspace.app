@@ -5,7 +5,7 @@
 // read per document.
 
 import { ITEM_LOOKUP_IDS_MAX, type Item } from '@liveworkspace/index-client';
-import type { Person } from './auth';
+import { driveReaches, type Person } from './auth';
 import { isId } from './codec';
 import type { PersonContext } from './context';
 import type { Env } from './env';
@@ -42,7 +42,7 @@ export async function lookupItems(
   for (const row of rows) {
     // An app acting for a person reaches its own items only; the Drive mirror the person's personal items only.
     if (person.app && person.app !== row.app) continue;
-    if (person.drive && (row.team_id !== null || row.owner_id !== person.id)) continue;
+    if (!driveReaches(person, row)) continue;
     const direct = directAccess(row, person);
     if (direct) known.set(row.id, direct);
     // A team made or joined since the token was minted (fresh-teams.ts).

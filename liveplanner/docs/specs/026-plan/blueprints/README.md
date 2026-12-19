@@ -23,5 +23,6 @@ Follow the references below only as needed; never upfront.
 - ./card-from-photo.md - when implementing Add from Photo: the ask and its reader, built-in AI pictures, the api route, the camera button, the dialog and the add
 - ./session-tabs.md - when implementing Session tabs: the `session` tab kind and `Tab.session`, the queue and target stage rules, the outcome route and history entry, the page, the fill button and the facilitator
 - ./catch-up.md - when implementing Catch Up: the grouping model, the plan-wide history read, the AI summary route, the last visit, the badge and the tool
+- ./forecast.md - when implementing Forecast: the pure history, scope and seeded runs, the `forecast` plan view settings, the Tools view, the chart, the widget and Add to Dashboard
 - ./DEFAULTS.md - when a Plan blueprint applies a default the spec leaves open
 - ./COMPLETENESS.md - when checking which completeness categories a Plan blueprint covers

@@ -27,3 +27,4 @@ Follow the references below only as needed; never upfront.
 - ./card-from-photo.md - when working on Add from Photo: a card added to a column from a photo of an object, the AI's suggestions, the review, where the photo is kept, which AI reads it and what is sent
 - ./catch-up.md - when working on Catch Up in the footer's Tools: what other people changed on the plan since the reader's last visit, its groups, the Since picker, Mark All Seen, the badge and the optional AI summary
 - ./ask-ai.md - when working on Ask AI in the footer's Tools: what of the plan is read, where a source opens, the suggested questions (the platform's `020-ask`)
+- ./forecast.md - when working on Forecast in the footer's Tools: a Monte Carlo forecast of when a board's, a filter's or a card's children's open cards will be done from the plan's weekly throughput, the minimum history, the likelihood chart and its Dashboard widget

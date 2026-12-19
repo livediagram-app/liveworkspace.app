@@ -660,6 +660,14 @@ export const EMAIL_INTAKE_OPENED = opened(
   (t) => t === 'EmailIntake',
 );
 
+// Forecast (docs/specs/026-plan/forecast.md "Telemetry", in the liveplanner folder): the tool opened in Tools. Never
+// the plan, its scope or the answer.
+export const FORECAST_OPENED = opened(
+  'Forecast Opened',
+  'Forecast opened in Tools, to see when a board, a filter or a card’s children will likely be done from the plan’s weekly throughput.',
+  (t) => t === 'Forecast',
+);
+
 // Describe a Plan (docs/specs/026-plan/describe-a-plan.md "Telemetry", in the liveplanner folder): its dialog opened from
 // Start Planning's rail or search. Never the words typed.
 export const PLAN_DESCRIBE_OPENED = opened(
@@ -711,6 +719,7 @@ export const PANELS_OPENED: MetricStack = {
     MY_WORK_CALENDAR_FEED_OPENED,
     ROADMAP_OPENED,
     EMAIL_INTAKE_OPENED,
+    FORECAST_OPENED,
     PLAN_DESCRIBE_OPENED,
     OTHER_OPENED,
   ],

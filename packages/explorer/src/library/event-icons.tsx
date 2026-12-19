@@ -127,6 +127,10 @@ const AUDIT_OWN_GLYPH_PATHS: Record<(typeof TEAM_AUDIT_OWN_TYPES)[number], strin
   deleted: ARCHIVE_X,
   webhook_added: BOLT,
   webhook_removed: BOLT_OFF,
+  // The team's Google Drive mirror: the sync cloud, connected or gone, and its folder renamed.
+  drive_connected: CLOUD,
+  drive_disconnected: X_CIRCLE,
+  drive_folder_changed: PENCIL_SQUARE,
 };
 
 /** A team audit row's glyph: its event kind's, or its own. */

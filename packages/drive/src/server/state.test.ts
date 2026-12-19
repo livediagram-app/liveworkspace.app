@@ -94,3 +94,19 @@ describe('signDriveState / verifyDriveState', () => {
     expect(await verifyDriveState(KEY, `${body}.${rawSig}`, 'person_a', T0)).toBeNull();
   });
 });
+
+// A team's Connect (drive.md "A team's mirror"): the team and folder are signed with the rest.
+describe('a team’s state', () => {
+  it('carries the team and its folder, and refuses a team of the wrong shape', async () => {
+    const team = { id: 'team_1', folder: 'Acme' };
+    const state = await signDriveState(KEY, { ...INPUT, team }, T0);
+    expect(await verifyDriveState(KEY, state, 'person_a', T0)).toMatchObject({ team });
+    expect(
+      (await verifyDriveState(KEY, await signDriveState(KEY, INPUT, T0), 'person_a', T0))!.team,
+    ).toBeUndefined();
+    for (const bad of [{ id: 7, folder: 'A' }, { id: 'team_1' }, null]) {
+      const forged = await signDriveState(KEY, { ...INPUT, team: bad as never }, T0);
+      expect(await verifyDriveState(KEY, forged, 'person_a', T0)).toBeNull();
+    }
+  });
+});

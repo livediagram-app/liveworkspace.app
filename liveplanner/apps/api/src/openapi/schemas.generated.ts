@@ -7222,6 +7222,45 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "FontSize": {
     "type": "number"
   },
+  "ForecastQuestion": {
+    "enum": [
+      "when",
+      "how-many"
+    ],
+    "type": "string"
+  },
+  "ForecastScopeKind": {
+    "enum": [
+      "board",
+      "filter",
+      "project"
+    ],
+    "type": "string"
+  },
+  "ForecastSettings": {
+    "additionalProperties": false,
+    "properties": {
+      "board": {
+        "type": "string"
+      },
+      "by": {
+        "type": "string"
+      },
+      "project": {
+        "type": "string"
+      },
+      "question": {
+        "$ref": "#/components/schemas/ForecastQuestion"
+      },
+      "scope": {
+        "$ref": "#/components/schemas/ForecastScopeKind"
+      }
+    },
+    "required": [
+      "scope"
+    ],
+    "type": "object"
+  },
   "FormCanvas": {
     "additionalProperties": false,
     "description": "A canvas style as a form draws it: the pattern in each half's colour, at the tab's size, speed and strength.",
@@ -12146,6 +12185,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "array"
       },
+      "forecast": {
+        "$ref": "#/components/schemas/ForecastSettings"
+      },
       "measure": {
         "type": "string"
       },
@@ -12211,7 +12253,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "search",
       "cycle-time",
       "throughput",
-      "cumulative-flow"
+      "cumulative-flow",
+      "forecast"
     ],
     "type": "string"
   },

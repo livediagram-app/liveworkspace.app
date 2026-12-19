@@ -1251,6 +1251,16 @@ export const PLAN_ROADMAPS_UNPUBLISHED = chart(
   { types: ['Roadmap'], rising: 'neutral' },
 );
 
+// Forecast (docs/specs/026-plan/forecast.md "Telemetry", in the liveplanner folder): a Forecast widget added to a
+// Dashboard tab from the tool. Never the plan, its scope or the answer.
+export const PLAN_FORECAST_WIDGETS = chart(
+  'Plan',
+  'Created',
+  'Forecast Widgets Added',
+  'Add to Dashboard pressed in Forecast: a Forecast kept on a Dashboard tab, worked out again as the cards move.',
+  { types: ['ForecastWidget'] },
+);
+
 // Ideas visitors suggested on a public roadmap page (the api's own count). Never the idea, the roadmap or the visitor.
 export const PLAN_ROADMAP_IDEAS = chart(
   'Plan',
@@ -1841,6 +1851,7 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_CALENDAR_FEEDS_HANDED_ON,
   PLAN_CALENDAR_FEEDS_TURNED_OFF,
   PLAN_ROADMAPS_PUBLISHED,
+  PLAN_FORECAST_WIDGETS,
   PLAN_ROADMAPS_CHANGED,
   PLAN_ROADMAPS_COPIED,
   PLAN_ROADMAPS_UNPUBLISHED,
