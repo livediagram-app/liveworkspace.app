@@ -8,7 +8,12 @@
 // read each finds which of them are flagged and each is signalled once. Without the DRIVE binding nothing is read or
 // sent, so a deployment with no one connected pays nothing.
 
-import { accountsAdminTeams, type AdminTeams } from './accounts-access';
+import {
+  accountsAdminTeams,
+  accountsPeopleNames,
+  type AdminTeams,
+  type PeopleNames,
+} from './accounts-access';
 import { eachLimited } from './app-calls';
 import { isDriveCaller } from './auth';
 import { isId } from './codec';
@@ -168,28 +173,36 @@ const readFolderName = (value: unknown): string | null => {
 
 /** /app/teams/:id/drive with the service's key (drive.md "A team's mirror", "The index's side"): `GET ?person=`
  *  answers whether the team is mirrored and whether that person runs it now (accounts' answer, null when it can't
- *  say); `PUT`, `PATCH` and `DELETE` set the flag, note a renamed folder, or clear it, each with its audit row in one
- *  batch. */
+ *  say), with `&name=1` their name now too (null when accounts doesn't know it); `PUT`, `PATCH` and `DELETE` set the
+ *  flag, note a renamed folder, or clear it, each with its audit row in one batch. */
 export async function handleTeamDriveFlag(
   request: Request,
   env: Env,
   teamId: string,
   adminTeams: AdminTeams = accountsAdminTeams(env),
+  peopleNames: PeopleNames = accountsPeopleNames(env),
 ): Promise<Response> {
   if (!(await isDriveCaller(request, env))) return unauthorized();
   if (!isId(teamId) || teamId.includes(':')) return badRequest();
   const db = env.INDEX_DB;
   if (request.method === 'GET') {
-    const person = new URL(request.url).searchParams.get('person') ?? '';
+    const query = new URL(request.url).searchParams;
+    const person = query.get('person') ?? '';
     if (!isId(person) || person.includes(':') || person.startsWith('guest_')) return badRequest();
-    const [row, runs] = await Promise.all([
+    const named = query.get('name') === '1';
+    const [row, runs, names] = await Promise.all([
       db
         .prepare('SELECT 1 AS found FROM drive_teams WHERE team_id = ?')
         .bind(teamId)
         .first<{ found: number }>(),
       adminTeams(person),
+      named ? peopleNames([person]) : null,
     ]);
-    return json({ mirrored: row !== null, admin: runs ? runs.has(teamId) : null });
+    return json({
+      mirrored: row !== null,
+      admin: runs ? runs.has(teamId) : null,
+      ...(named ? { name: names?.get(person) ?? null } : {}),
+    });
   }
   if (request.method !== 'PUT' && request.method !== 'PATCH' && request.method !== 'DELETE')
     return notFound();

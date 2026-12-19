@@ -82,6 +82,8 @@ export class TokenSource {
   private needsReconnect(): never {
     this.cached = null;
     this.deps.store.updateConnection({ status: 'needs_reconnect', syncing: false, progress: null });
+    // A team's mirror says why it paused (drive.md "When the connecting admin leaves or revokes access").
+    if (this.deps.store.team()) this.deps.store.updateTeam({ pausedReason: 'revoked' });
     throw new NeedsReconnect();
   }
 

@@ -5,6 +5,7 @@
 import {
   DRIVE_PASS_MAX_INBOUND,
   DRIVE_PROP_ORIGIN,
+  DRIVE_PROP_TEAM,
   orderChanges,
   planAdoption,
   planInbound,
@@ -229,7 +230,10 @@ export async function adoptExisting(state: PassState): Promise<number> {
   const files = await state.rt.drive.listFiles(
     `appProperties has { key='${DRIVE_PROP_ORIGIN}' and value='${origin}' }`,
   );
-  const { adopt, ambiguous } = planAdoption(files, state.snapshot);
+  // Only this mirror's own: a team's files for a team's mirror, and none of any team's for a person's.
+  const team = state.rt.team?.id ?? null;
+  const own = files.filter((f) => (f.appProperties[DRIVE_PROP_TEAM] ?? null) === team);
+  const { adopt, ambiguous } = planAdoption(own, state.snapshot);
   for (const row of adopt) state.record(row);
   if (ambiguous.length > 0) driveWarn('adopt-ambiguous', { items: ambiguous.length });
   driveLog('adopt-existing', { files: files.length, adopted: adopt.length });

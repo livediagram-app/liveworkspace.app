@@ -15,6 +15,7 @@ import type {
   DriveOpenAnswer,
   DrivePickerTokenAnswer,
   DriveStateAnswer,
+  DriveTeamConnectionAnswer,
 } from './wire';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
@@ -44,7 +45,13 @@ const KNOWN_ERRORS = new Set<string>([
   'not_found',
   'file_too_large',
   'google_failed',
+  'team_already_connected',
+  'not_team_admin',
+  'team_unavailable',
 ] satisfies DriveErrorCode[]);
+
+/** A team's Connect: which team, and the folder name the admin chose (drive.md "A team's mirror"). */
+export type DriveTeamConsent = { teamId: string; folderName: string };
 
 export function createDriveClient({
   baseUrl = DRIVE_API_PATH,
@@ -88,8 +95,10 @@ export function createDriveClient({
     config: () => call<DriveConfigAnswer>('/config'),
     /** Cloud Sync's row: the connection and its status. */
     connection: () => call<DriveConnectionAnswer>('/connection'),
-    /** A signed consent state for a return page, and Google's consent address. */
-    state: (returnTo: string) => call<DriveStateAnswer>('/state', 'POST', { returnTo }),
+    /** A signed consent state for a return page, and Google's consent address; for a team's mirror, with the team and
+     *  its folder's name (an admin's only; `409 team_already_connected` when another admin's is there). */
+    state: (returnTo: string, team?: DriveTeamConsent) =>
+      call<DriveStateAnswer>('/state', 'POST', team ? { returnTo, ...team } : { returnTo }),
     /** Google's code and the state it came back with. */
     connect: (code: string, state: string) =>
       call<DriveConnectAnswer>('/connect', 'POST', { code, state }),
@@ -106,6 +115,17 @@ export function createDriveClient({
     pickerToken: () => call<DrivePickerTokenAnswer>('/picker-token', 'POST', {}),
     adopt: (folderId: string, itemId?: string) =>
       call<unknown>('/adopt', 'POST', itemId ? { folderId, itemId } : { folderId }),
+    /** A team's one connection, for its admins. */
+    teamConnection: (teamId: string) =>
+      call<DriveTeamConnectionAnswer>(`/team-connection?team=${encodeURIComponent(teamId)}`),
+    /** Rename the team's Drive folder. */
+    renameTeamFolder: (teamId: string, folderName: string) =>
+      call<DriveTeamConnectionAnswer>('/team-connection', 'PATCH', { teamId, folderName }),
+    /** Disconnect the team's mirror, whoever connected it: the Drive folder and files stay. */
+    disconnectTeam: (teamId: string) =>
+      call<unknown>(`/team-connection?team=${encodeURIComponent(teamId)}`, 'DELETE'),
+    /** A pass now for the team (its card opened); skipped within 30 s of the last. */
+    checkTeam: (teamId: string) => call<DriveTeamConnectionAnswer>('/check', 'POST', { teamId }),
     /** What Drive's Open with should do with a file. */
     open: (fileId: string) => call<DriveOpenAnswer>('/open', 'POST', { fileId }),
     /** Import a copy of a file into its app. */
@@ -124,6 +144,9 @@ export const DRIVE_CONNECT_PATH = '/drive/connect';
 export const DRIVE_HELP_PATH = '/help/account-and-data/google-drive/';
 /** The query parameter /drive/connect reads the return page from. */
 export const DRIVE_RETURN_PARAM = 'return';
+/** A team's Connect (drive.md "A team's mirror"): the team, and its folder's name, on /drive/connect. */
+export const DRIVE_TEAM_PARAM = 'team';
+export const DRIVE_FOLDER_PARAM = 'folder';
 
 /** Set by /drive/connected on the page it returns to, once: `connected` (a consent was taken) or `cancelled` (the
  *  person cancelled at Google). Cloud Sync's row reads it and takes it away. */
@@ -159,10 +182,25 @@ export function withCloudSyncOpen(href: string, settings: string): string {
   return url.toString();
 }
 
-/** Where Connect goes: liveworkspace's /drive/connect, carrying the page to come back to. */
-export function driveConnectUrl(workspaceOrigin: string, returnTo: string): string {
+/** Where Connect goes: liveworkspace's /drive/connect, carrying the page to come back to, and for a team's mirror the
+ *  team and the folder's name. */
+export function driveConnectUrl(
+  workspaceOrigin: string,
+  returnTo: string,
+  team?: DriveTeamConsent,
+): string {
   const origin = withoutTrailingSlashes(workspaceOrigin);
-  return `${origin}${DRIVE_CONNECT_PATH}?${DRIVE_RETURN_PARAM}=${encodeURIComponent(returnTo)}`;
+  const base = `${origin}${DRIVE_CONNECT_PATH}?${DRIVE_RETURN_PARAM}=${encodeURIComponent(returnTo)}`;
+  if (!team) return base;
+  return `${base}&${DRIVE_TEAM_PARAM}=${encodeURIComponent(team.teamId)}&${DRIVE_FOLDER_PARAM}=${encodeURIComponent(team.folderName)}`;
+}
+
+/** The team a /drive/connect address names, or null for a person's own Connect (or a team without a folder name). */
+export function driveTeamConsentOf(search: string): DriveTeamConsent | null {
+  const query = new URLSearchParams(search);
+  const teamId = query.get(DRIVE_TEAM_PARAM)?.trim() ?? '';
+  const folderName = query.get(DRIVE_FOLDER_PARAM)?.trim() ?? '';
+  return teamId && folderName ? { teamId, folderName } : null;
 }
 
 // ---------- Open with -------------------------------------------------------------------------------------------

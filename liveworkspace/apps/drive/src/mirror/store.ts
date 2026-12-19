@@ -17,6 +17,7 @@ import {
   type DriveRow,
   type DriveRowKind,
   type DriveStatus,
+  type DriveTeamPauseReason,
   type MirrorFolder,
   type MirrorItem,
   type MirrorTrashed,
@@ -60,6 +61,16 @@ export type Connection = {
 };
 
 export type StoredRow = DriveRow & { seenUpdatedAt: number | null };
+
+/** A team's mirror (drive.md "A team's mirror"): the team, the admin who connected it and their name then, the
+ *  folder's chosen name, and why it paused. A person's object has none. */
+export type TeamConnection = {
+  teamId: string;
+  connectedBy: string;
+  connectedByName: string;
+  folderName: string;
+  pausedReason: DriveTeamPauseReason | null;
+};
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS drive_connection (
@@ -145,6 +156,14 @@ CREATE TABLE IF NOT EXISTS drive_picture_next (
 CREATE TABLE IF NOT EXISTS drive_picture_rechecks (
   id TEXT PRIMARY KEY,
   at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS drive_team (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  team_id TEXT NOT NULL,
+  connected_by TEXT NOT NULL,
+  connected_by_name TEXT NOT NULL,
+  folder_name TEXT NOT NULL,
+  paused_reason TEXT
 );
 `;
 
@@ -672,5 +691,43 @@ export class MirrorStore {
     sql.exec('DELETE FROM drive_failures');
     this.forgetPicture(sql);
     sql.exec('DELETE FROM drive_connection');
+    sql.exec('DELETE FROM drive_team');
+  }
+
+  /** The team this object mirrors, if it is a team's and connected. */
+  team(): TeamConnection | null {
+    const row = this.readable()?.exec('SELECT * FROM drive_team WHERE id = 1').toArray()[0];
+    if (!row) return null;
+    const reason = str(row.paused_reason);
+    return {
+      teamId: String(row.team_id),
+      connectedBy: String(row.connected_by),
+      connectedByName: String(row.connected_by_name),
+      folderName: String(row.folder_name),
+      pausedReason: reason === 'admin_left' || reason === 'revoked' ? reason : null,
+    };
+  }
+
+  /** Who connected the team's mirror, and its folder's name; a reconnect writes it again, unpaused. */
+  setTeam(team: Omit<TeamConnection, 'pausedReason'>): void {
+    this.writable().exec(
+      `INSERT INTO drive_team (id, team_id, connected_by, connected_by_name, folder_name, paused_reason)
+       VALUES (1, ?, ?, ?, ?, NULL)
+       ON CONFLICT (id) DO UPDATE SET team_id = excluded.team_id, connected_by = excluded.connected_by,
+         connected_by_name = excluded.connected_by_name, folder_name = excluded.folder_name, paused_reason = NULL`,
+      team.teamId,
+      team.connectedBy,
+      team.connectedByName,
+      team.folderName,
+    );
+  }
+
+  updateTeam(patch: { folderName?: string; pausedReason?: DriveTeamPauseReason | null }): void {
+    const sql = this.readable();
+    if (!sql) return;
+    if (patch.folderName !== undefined)
+      sql.exec('UPDATE drive_team SET folder_name = ? WHERE id = 1', patch.folderName);
+    if (patch.pausedReason !== undefined)
+      sql.exec('UPDATE drive_team SET paused_reason = ? WHERE id = 1', patch.pausedReason);
   }
 }

@@ -527,8 +527,8 @@ a team's items and folders, with these differences.
   when the first pass runs, tagged `lwTeamRoot = <team id>` and `lwOrigin = <origin>` (never `lwRoot`, so a personal
   mirror never takes it for its own root). Under `drive.file` the service can see only folders it made, and
   Google's Picker, the one way to choose an existing folder, can't load under the site's CSP
-  ([The UI](#the-ui)); so "picking" a place is moving the folder: it may be moved or renamed anywhere in that Drive
-  and is tracked by id, as a person's root is.
+  ([The UI](#the-ui)); so "picking" a place is moving the folder: it may be moved anywhere in that Drive and is
+  tracked by id, as a person's root is.
 - **Reconnecting finds it again:** a connect that has no folder yet first looks for one tagged for this team and
   this origin that the admin owns, and adopts the files in it (each tagged `lwTeam = <team id>`), so a reconnect
   never makes a second copy.
@@ -542,12 +542,15 @@ a team's items and folders, with these differences.
 ### One way
 
 The team's mirror only writes to Drive: names, folders, the bin and content all go from liveworkspace to Drive, and
-nothing in Drive is read back. Personal sync takes names, folders and the bin both ways because each item there has
-one owner acting on their own work; a team's items have many people and per-item roles, and acting on a Drive-side
-change with the one connecting admin's authority would step around them. So the team's mirror opens no push channel
-and reads no change feed: a rename, move or bin made in Drive stays until the item next changes in liveworkspace,
-whose next write puts liveworkspace's state back, and a file deleted in Drive is made again at its next write. Its
-passes come from the index's change signal (below) and the fallback check (30 minutes).
+nothing done in Drive reaches liveworkspace. Personal sync takes names, folders and the bin both ways because each item
+there has one owner acting on their own work; a team's items have many people and per-item roles, and acting on a
+Drive-side change with the one connecting admin's authority would step around them. So Drive is kept a mirror: each
+pass reads Drive's change feed (behind the same gate) only to see where a file now differs from what the mirror
+wrote, and puts liveworkspace's state back. A file renamed, moved or binned in Drive takes its name, place and state
+again; one whose contents were edited is written again; one deleted for good is made again. The folder may be moved
+anywhere in that Drive, but its name is the one the team's card sets: a rename in Drive is put back. The team's mirror
+opens no push channel, so these repairs come with the next pass: the index's change signal, or the fallback check
+(30 minutes).
 
 ### When the connecting admin leaves or revokes access
 

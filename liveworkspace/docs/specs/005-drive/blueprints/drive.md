@@ -263,7 +263,9 @@ person id as additional data. The consent `state` and the channel token are HMAC
   (`status: needs_reconnect`, `paused_reason: admin_left`) and stops; null throws (an `error` pass). Then the root:
   stored, it is read (`getFile`); trashed or `404` clears the rows and the root. `ensureRoot` looks for
   `lwTeamRoot = <teamId>` and `lwOrigin = <origin>` owned by the person, else makes the folder (named
-  `drive_team.folder_name`) in My Drive. No channel, no change feed, no inbound: the plan runs on the picture alone.
+  `drive_team.folder_name`) in My Drive. No channel and no inbound: `readBackTeam` reads the change feed behind the
+  gate and only records Drive's state on each row it names (a removed file drops its row; an edited one is marked
+  unwritten; the folder's name is put back), so `planOutbound` writes liveworkspace's state back over it.
   `adoptExisting` keeps only files tagged `lwTeam = <teamId>` (a person's keeps only files with no `lwTeam`).
 - **Tags.** `PassState.extraProperties` adds `lwTeam` to every file and folder a team's pass makes.
 - **Paused by Google.** `TokenSource.needsReconnect` also writes `paused_reason: revoked` when a `drive_team` row is
@@ -329,7 +331,7 @@ Every line is `drive: <step>` with ids. `driveLog`: `route <name>`, `connect`, `
 | `apps/drive/src/mirror/picture.test.ts` (20)                                    | the kept picture: what changed between whole reads, the items a signal names (moves, moves into and out of a team, deletes for good) on the next pass, a burst of moves in one pass, whole reads over several passes |
 | `apps/drive/src/consent.test.ts` (3)                                            | `safeReturnTo`; the channel token                                                                                                                                                                                    |
 | `apps/drive/src/mirror/team.test.ts`                                            | a team's mirror: the one-connection rule (two admins at once), the folder, one way, the connecting admin leaving or revoking, disconnect and rename                                                                  |
-| `apps/drive/src/team-routes.test.ts`                                            | the team routes by role (an organisation's admin, an admin, a member, a guest), the state's team, the audit calls                                                                                                    |
+| `apps/drive/src/routes.test.ts`                                                 | "a team's routes": by role (an organisation's admin, an admin, a member, a guest), the state's team, the audit calls                                                                                                 |
 | `packages/drive/src/plan/plan-inbound.test.ts` (53)                             | items, folders, unrecorded files, adoption, change order                                                                                                                                                             |
 | `packages/drive/src/plan/plan-outbound.test.ts` (31)                            | first mirror, folders, items, contents and the write interval, items leaving, order                                                                                                                                  |
 | `packages/drive/src/plan/snapshot.test.ts` (6)                                  | the snapshot                                                                                                                                                                                                         |

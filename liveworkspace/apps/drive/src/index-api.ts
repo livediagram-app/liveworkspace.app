@@ -1,6 +1,8 @@
 // The index as the mirror reaches it (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The index"), through the INDEX
 // binding: acting as one person on their personal items and folders (INDEX_KEY_DRIVE, X-Index-App: drive,
-// X-Index-Person), and the person's drive_mirrored flag. An inbound change goes through the index's ordinary routes,
+// X-Index-Person), and the person's drive_mirrored flag; or, for a team's mirror ("A team's mirror"), reading one
+// team's items and folders as the admin who connected it (X-Index-Drive-Team), the team's flag with its audit rows,
+// and whether a person runs the team now. An inbound change goes through the index's ordinary routes,
 // so authorisation, the Timeline, the Explorer and open rooms behave as if the person had done it in an app.
 
 import {
@@ -14,6 +16,7 @@ import {
   createIndexClient,
   INDEX_API_PATH,
   INDEX_APP_HEADER,
+  INDEX_DRIVE_TEAM_HEADER,
   INDEX_PERSON_HEADER,
   IndexError,
   LIST_LIMIT_MAX,
@@ -58,9 +61,27 @@ export interface PersonIndex {
   ownItem(id: string): Promise<{ app: string } | null>;
 }
 
+/** Whether a person runs a team now (null: the index couldn't say), and their name now. */
+export type TeamAccess = { admin: boolean | null; name: string | null };
+
+/** A change to a team's mirror, for its audit row: who, and the folder's name (and before a rename). */
+export type TeamDriveAudit = { actorId: string; folderName: string; from?: string };
+
 export interface IndexApi {
   // Each request charged to `meter`, when given (a pass's subrequest budget).
   forPerson(personId: string, meter?: Charge): PersonIndex;
+  // A team's work, read as the admin who connected its mirror: the picture's reads; the writes answer 404.
+  forTeam(teamId: string, adminId: string, meter?: Charge): PersonIndex;
+  // Whether the person runs the team now (accounts' answer through the index), or null when it can't say.
+  teamAdmin(teamId: string, personId: string, meter?: Charge): Promise<boolean | null>;
+  // The same, with their name now (null when accounts doesn't know it): the team routes' check.
+  teamAccess(teamId: string, personId: string): Promise<TeamAccess>;
+  // The team's flag set (connected), noted (folder renamed) or cleared (disconnected), each with its audit row.
+  setTeamMirrored(
+    teamId: string,
+    change: 'connected' | 'renamed' | 'disconnected',
+    audit: TeamDriveAudit,
+  ): Promise<void>;
   setMirrored(personId: string, mirrored: boolean): Promise<void>;
   // Null when the index couldn't say.
   isMirrored(personId: string): Promise<boolean | null>;
@@ -88,11 +109,11 @@ async function everyPage<T, K extends string>(
   throw new Error('drive: picture too large to read in one pass');
 }
 
-// The items the mirror writes files for: the person's own, live and unshared, of every registered app (held
-// livehuddle included).
-function mirrorItems(items: readonly Item[]): MirrorItem[] {
+// The items the mirror writes files for: the person's own (or the team's, for a team's mirror: `team`), live and
+// unshared, of every registered app (held livehuddle included).
+function mirrorItems(items: readonly Item[], team: string | null = null): MirrorItem[] {
   return items.flatMap((i) =>
-    i.teamId === null && i.trashedAt === null && i.sharedVia === null && isAppName(i.app)
+    i.teamId === team && i.trashedAt === null && i.sharedVia === null && isAppName(i.app)
       ? [
           {
             id: i.id,
@@ -107,17 +128,17 @@ function mirrorItems(items: readonly Item[]): MirrorItem[] {
   );
 }
 
-// The person's own folders.
-function mirrorFolders(folders: readonly Folder[]): MirrorFolder[] {
+// The person's own folders, or the team's.
+function mirrorFolders(folders: readonly Folder[], team: string | null = null): MirrorFolder[] {
   return folders
-    .filter((f) => f.teamId === null)
+    .filter((f) => f.teamId === team)
     .map((f) => ({ id: f.id, name: f.name, parentId: f.parentId, updatedAt: f.updatedAt }));
 }
 
-// The person's own items in the Trash, of every registered app.
-function mirrorTrash(items: readonly Item[]): MirrorTrashed[] {
+// The person's own items in the Trash, or the team's, of every registered app.
+function mirrorTrash(items: readonly Item[], team: string | null = null): MirrorTrashed[] {
   return items.flatMap((i) =>
-    i.teamId === null && i.trashedAt !== null && isAppName(i.app)
+    i.teamId === team && i.trashedAt !== null && isAppName(i.app)
       ? [{ id: i.id, app: i.app, name: i.title, trashedAt: i.trashedAt ?? 0 }]
       : [],
   );
@@ -138,104 +159,162 @@ export function createIndexApi(env: Env): IndexApi {
     });
   }
 
-  return {
-    forPerson(personId, meter) {
-      const client = createIndexClient({
-        baseUrl: base,
-        getToken: () => key,
-        headers: { [INDEX_APP_HEADER]: DRIVE_DELEGATE, [INDEX_PERSON_HEADER]: personId },
-        fetch: meter ? meteredFetch(doFetch, meter) : doFetch,
-      });
-      // One page of each list as the index answers it.
-      const pageOf = {
-        items: (cursor: string | undefined, since?: number) =>
-          client.listItems({
-            team: 'personal',
-            limit: LIST_LIMIT_MAX,
-            ...(since !== undefined ? { since } : {}),
-            ...(cursor ? { cursor } : {}),
-          }),
-        folders: (cursor: string | undefined) =>
-          client.listFolders({
-            team: 'personal',
-            limit: LIST_LIMIT_MAX,
-            ...(cursor ? { cursor } : {}),
-          }),
-        trash: (cursor: string | undefined) =>
-          client.listTrash({
-            team: 'personal',
-            limit: LIST_LIMIT_MAX,
-            ...(cursor ? { cursor } : {}),
-          }),
-      };
-      // Every folder and the whole Trash, with every live item or those changed at or after `since`.
-      async function read(since?: number): Promise<Picture> {
-        const [items, folders, trash] = await Promise.all([
-          everyPage((cursor) => pageOf.items(cursor, since), 'items'),
-          everyPage(pageOf.folders, 'folders'),
-          everyPage(pageOf.trash, 'items'),
-        ]);
-        return {
-          items: mirrorItems(items),
-          folders: mirrorFolders(folders),
-          trash: mirrorTrash(trash),
-        };
-      }
+  // The index acting as the person, or as the admin who connected a team's mirror (`team`).
+  function scoped(personId: string, team: string | null, meter?: Charge): PersonIndex {
+    const client = createIndexClient({
+      baseUrl: base,
+      getToken: () => key,
+      headers: {
+        [INDEX_APP_HEADER]: DRIVE_DELEGATE,
+        [INDEX_PERSON_HEADER]: personId,
+        ...(team ? { [INDEX_DRIVE_TEAM_HEADER]: team } : {}),
+      },
+      fetch: meter ? meteredFetch(doFetch, meter) : doFetch,
+    });
+    const scope = team ?? 'personal';
+    // One page of each list as the index answers it.
+    const pageOf = {
+      items: (cursor: string | undefined, since?: number) =>
+        client.listItems({
+          team: scope,
+          limit: LIST_LIMIT_MAX,
+          ...(since !== undefined ? { since } : {}),
+          ...(cursor ? { cursor } : {}),
+        }),
+      folders: (cursor: string | undefined) =>
+        client.listFolders({
+          team: scope,
+          limit: LIST_LIMIT_MAX,
+          ...(cursor ? { cursor } : {}),
+        }),
+      trash: (cursor: string | undefined) =>
+        client.listTrash({
+          team: scope,
+          limit: LIST_LIMIT_MAX,
+          ...(cursor ? { cursor } : {}),
+        }),
+    };
+    // Every folder and the whole Trash, with every live item or those changed at or after `since`.
+    async function read(since?: number): Promise<Picture> {
+      const [items, folders, trash] = await Promise.all([
+        everyPage((cursor) => pageOf.items(cursor, since), 'items'),
+        everyPage(pageOf.folders, 'folders'),
+        everyPage(pageOf.trash, 'items'),
+      ]);
       return {
-        picture: () => read(),
-        changedSince: (since) => read(since),
-        async picturePage(list, cursor) {
-          const at = cursor ?? undefined;
-          const picture: Picture = { items: [], folders: [], trash: [] };
-          let nextCursor: string | null;
-          if (list === 'items') {
-            const page = await pageOf.items(at);
-            picture.items = mirrorItems(page.items);
-            nextCursor = page.nextCursor;
-          } else if (list === 'folders') {
-            const page = await pageOf.folders(at);
-            picture.folders = mirrorFolders(page.folders);
-            nextCursor = page.nextCursor;
-          } else {
-            const page = await pageOf.trash(at);
-            picture.trash = mirrorTrash(page.items);
-            nextCursor = page.nextCursor;
-          }
-          return { picture, nextCursor: nextCursor || null };
-        },
-        async readItem(id) {
-          try {
-            const { item } = await client.getItem(id);
-            return mirrorItems([item])[0] ?? null;
-          } catch (err) {
-            // Gone, or no longer theirs (moved into a team): not in the picture.
-            if (err instanceof IndexError && (err.status === 404 || err.status === 403))
-              return null;
-            throw err;
-          }
-        },
-        renameItem: async (id, name) => void (await client.updateItem(id, { title: name })),
-        moveItem: async (id, folderId) => void (await client.updateItem(id, { folderId })),
-        trashItem: async (id) => void (await client.deleteItem(id)),
-        restoreItem: async (id) => void (await client.restoreItem(id)),
-        purgeItem: async (id) => void (await client.deleteItem(id, { permanent: true })),
-        createFolder: async (id, name, parentId) =>
-          void (await client.createFolder({ id, name, parentId, teamId: null })),
-        renameFolder: async (id, name) => void (await client.updateFolder(id, { name })),
-        moveFolder: async (id, parentId) => void (await client.updateFolder(id, { parentId })),
-        deleteFolder: (id) => client.deleteFolder(id),
-        async ownItem(id) {
-          try {
-            const { item } = await client.getItem(id);
-            return item.trashedAt === null && item.teamId === null ? { app: item.app } : null;
-          } catch (err) {
-            // Not theirs (a team's, someone else's) or gone: answered as missing.
-            if (err instanceof IndexError && (err.status === 404 || err.status === 403))
-              return null;
-            throw err;
-          }
-        },
+        items: mirrorItems(items, team),
+        folders: mirrorFolders(folders, team),
+        trash: mirrorTrash(trash, team),
       };
+    }
+    return {
+      picture: () => read(),
+      changedSince: (since) => read(since),
+      async picturePage(list, cursor) {
+        const at = cursor ?? undefined;
+        const picture: Picture = { items: [], folders: [], trash: [] };
+        let nextCursor: string | null;
+        if (list === 'items') {
+          const page = await pageOf.items(at);
+          picture.items = mirrorItems(page.items, team);
+          nextCursor = page.nextCursor;
+        } else if (list === 'folders') {
+          const page = await pageOf.folders(at);
+          picture.folders = mirrorFolders(page.folders, team);
+          nextCursor = page.nextCursor;
+        } else {
+          const page = await pageOf.trash(at);
+          picture.trash = mirrorTrash(page.items, team);
+          nextCursor = page.nextCursor;
+        }
+        return { picture, nextCursor: nextCursor || null };
+      },
+      async readItem(id) {
+        try {
+          const { item } = await client.getItem(id);
+          return mirrorItems([item], team)[0] ?? null;
+        } catch (err) {
+          // Gone, or no longer theirs (moved into a team): not in the picture.
+          if (err instanceof IndexError && (err.status === 404 || err.status === 403)) return null;
+          throw err;
+        }
+      },
+      renameItem: async (id, name) => void (await client.updateItem(id, { title: name })),
+      moveItem: async (id, folderId) => void (await client.updateItem(id, { folderId })),
+      trashItem: async (id) => void (await client.deleteItem(id)),
+      restoreItem: async (id) => void (await client.restoreItem(id)),
+      purgeItem: async (id) => void (await client.deleteItem(id, { permanent: true })),
+      createFolder: async (id, name, parentId) =>
+        void (await client.createFolder({ id, name, parentId, teamId: null })),
+      renameFolder: async (id, name) => void (await client.updateFolder(id, { name })),
+      moveFolder: async (id, parentId) => void (await client.updateFolder(id, { parentId })),
+      deleteFolder: (id) => client.deleteFolder(id),
+      async ownItem(id) {
+        try {
+          const { item } = await client.getItem(id);
+          return item.trashedAt === null && item.teamId === team ? { app: item.app } : null;
+        } catch (err) {
+          // Not theirs (a team's, someone else's) or gone: answered as missing.
+          if (err instanceof IndexError && (err.status === 404 || err.status === 403)) return null;
+          throw err;
+        }
+      },
+    };
+  }
+
+  // /app/teams/:id/drive: the team's flag and its audit rows, and who runs the team now.
+  const teamFlagUrl = (teamId: string) => `${base}/app/teams/${encodeURIComponent(teamId)}/drive`;
+  const TEAM_FLAG_METHOD = { connected: 'PUT', renamed: 'PATCH', disconnected: 'DELETE' } as const;
+
+  async function teamAccessOf(
+    teamId: string,
+    personId: string,
+    named: boolean,
+    meter?: Charge,
+  ): Promise<TeamAccess> {
+    const read = meter ? meteredFetch(doFetch, meter) : doFetch;
+    const unknown: TeamAccess = { admin: null, name: null };
+    try {
+      const query = `?person=${encodeURIComponent(personId)}${named ? '&name=1' : ''}`;
+      const res = await read(`${teamFlagUrl(teamId)}${query}`, {
+        headers: { Authorization: `Bearer ${key}` },
+      });
+      if (!res.ok) {
+        await res.body?.cancel();
+        return unknown;
+      }
+      const body = (await res.json()) as { admin?: unknown; name?: unknown };
+      return {
+        admin: typeof body.admin === 'boolean' ? body.admin : null,
+        name: typeof body.name === 'string' ? body.name : null,
+      };
+    } catch {
+      return unknown;
+    }
+  }
+
+  return {
+    forPerson: (personId, meter) => scoped(personId, null, meter),
+    forTeam: (teamId, adminId, meter) => scoped(adminId, teamId, meter),
+
+    async teamAdmin(teamId, personId, meter) {
+      return (await teamAccessOf(teamId, personId, false, meter)).admin;
+    },
+
+    teamAccess: (teamId, personId) => teamAccessOf(teamId, personId, true),
+
+    async setTeamMirrored(teamId, change, audit) {
+      const res = await doFetch(teamFlagUrl(teamId), {
+        method: TEAM_FLAG_METHOD[change],
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          actorId: audit.actorId,
+          folderName: audit.folderName,
+          ...(audit.from !== undefined ? { from: audit.from } : {}),
+        }),
+      });
+      await res.body?.cancel();
+      if (!res.ok) throw new Error(`drive: index team flag ${res.status}`);
     },
 
     async setMirrored(personId, mirrored) {

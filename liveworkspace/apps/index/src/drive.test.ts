@@ -55,7 +55,7 @@ const flag = (personId: string, method: string, key = 'drive-key') =>
 // Every signal so far, after the responses' waitUntil work; cleared for the next step.
 async function signalled(): Promise<string[]> {
   await settle();
-  const people = driveCalls.map((c) => c.body.personId);
+  const people = driveCalls.map((c) => c.body.personId ?? `team:${c.body.teamId}`);
   driveCalls.length = 0;
   return people;
 }
@@ -519,7 +519,7 @@ describe('a team’s Drive flag', () => {
 
   it('answers whether the team is mirrored and whether a person runs it now', async () => {
     const asked: string[] = [];
-    const runs = async (id: string) => (
+    const runs = async (id: string): Promise<ReadonlySet<string> | null> => (
       asked.push(id),
       id === 'user_a' ? new Set(['team_1']) : new Set<string>()
     );
@@ -542,6 +542,29 @@ describe('a team’s Drive flag', () => {
     });
     expect(asked).toEqual(['user_a', 'user_a', 'user_m']);
     expect((await read('guest_1')).status).toBe(400);
+    // With its name, when asked: accounts' name now, or null.
+    const withName = (
+      names: (ids: readonly string[]) => Promise<ReadonlyMap<string, string> | null>,
+    ) =>
+      handleTeamDriveFlag(
+        new Request('https://index/app/teams/team_1/drive?person=user_a&name=1', {
+          headers: { authorization: 'Bearer drive-key' },
+        }),
+        h.db.env,
+        'team_1',
+        runs,
+        names,
+      );
+    expect(await body(await withName(async () => new Map([['user_a', 'Ada Lovelace']])))).toEqual({
+      mirrored: true,
+      admin: true,
+      name: 'Ada Lovelace',
+    });
+    expect(await body(await withName(async () => null))).toEqual({
+      mirrored: true,
+      admin: true,
+      name: null,
+    });
     expect((await read('')).status).toBe(400);
   });
 });
