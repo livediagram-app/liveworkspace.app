@@ -6,6 +6,7 @@ import {
   BUMP,
   fail,
   INVITER_APP,
+  isLapsed,
   memberGuard,
   type MemberStatus,
   ok,
@@ -58,6 +59,7 @@ interface DeclineRow {
   email: string;
   status: MemberStatus;
   expiredAt: number | null;
+  clockStartedAt: number | null;
   declineTokenHashes: string;
   inviterApp: string | null;
 }
@@ -71,7 +73,7 @@ async function declineRow(db: D1Database, token: unknown): Promise<DeclineRow | 
   const memberId = token.slice(0, dot);
   const row = await db
     .prepare(
-      `SELECT m.id, m.teamId, t.name AS teamName, m.email, m.status, m.expiredAt, m.declineTokenHashes,
+      `SELECT m.id, m.teamId, t.name AS teamName, m.email, m.status, m.expiredAt, m.clockStartedAt, m.declineTokenHashes,
               ${INVITER_APP} AS inviterApp
        FROM team_member m JOIN team t ON t.id = m.teamId
        WHERE m.id = ? AND t.deletedAt IS NULL AND m.status != 'removed'`,
@@ -86,12 +88,16 @@ async function declineRow(db: D1Database, token: unknown): Promise<DeclineRow | 
   return match ? row : null;
 }
 
-const declineStatus = (row: DeclineRow): DeclineStatus =>
+// An invitation past its 28 days is expired, though the hourly sweep may not have marked it yet (accounts.md
+// "Reminders and expiry"): it shows no address, and saying no to it records nothing.
+const declineStatus = (row: DeclineRow, now: number): DeclineStatus =>
   row.status === 'declined'
     ? row.expiredAt === null
       ? 'declined'
       : 'expired'
-    : (row.status as DeclineStatus);
+    : row.status === 'invited' && isLapsed(row.clockStartedAt, now)
+      ? 'expired'
+      : (row.status as DeclineStatus);
 
 // The invitation a token names, as the email's Decline page and its Answer link show it. While it waits, the invited
 // address too, so the Explorer's Invites can fill it into the sign-up form without it riding in any URL (accounts.md
@@ -99,10 +105,11 @@ const declineStatus = (row: DeclineRow): DeclineStatus =>
 export async function readDeclineToken(
   db: D1Database,
   token: unknown,
+  now = Date.now(),
 ): Promise<{ teamName: string; status: DeclineStatus; email?: string } | null> {
   const row = await declineRow(db, token);
   if (!row) return null;
-  const status = declineStatus(row);
+  const status = declineStatus(row, now);
   return status === 'invited'
     ? { teamName: row.teamName, status, email: row.email }
     : { teamName: row.teamName, status };
@@ -127,7 +134,7 @@ export async function declineByToken(
 > {
   const row = await declineRow(db, token);
   if (!row) return fail(404, 'invite_not_found');
-  const status = declineStatus(row);
+  const status = declineStatus(row, now);
   if (status === 'joined') return fail(409, 'already_joined');
   const base = {
     teamId: row.teamId,
