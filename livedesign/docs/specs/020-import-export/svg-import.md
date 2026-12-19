@@ -133,7 +133,8 @@ never copies markup.
 5,000 nodes, or would take the tab past its element limit. The picture goes through the
 [Import image pipeline](import-image-pipeline.md) (rasterised as before), placed as a dropped picture would be, and a
 toast says why: _This SVG is too large to bring in as shapes, so it was placed as a picture._ Path data is read by a
-left-to-right tokenizer that never backtracks, and every walk is bounded by the element count, so the worst file
+left-to-right tokenizer that never backtracks (a command's repeated argument sets may be parted by a comma, as SVG's
+grammar allows: `L10,0,10,10` is two lines), and every walk is bounded by the element count, so the worst file
 the limits admit is read in linear time.
 
 ## Observability
