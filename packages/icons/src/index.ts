@@ -55,9 +55,11 @@ export {
 } from './markup';
 export { isTechIconId, TECH_ICON_IDS } from './tech-icon-ids';
 export {
+  BRAND_GROUP_LABEL_MAX,
   BRAND_GROUPS,
   BRAND_ICON_IDS,
   BRAND_ICON_PREFIX,
+  brandGroupWords,
   isBrandIconId,
   TECH_SUPERSEDED_BY_BRAND,
 } from './brand-icon-ids';

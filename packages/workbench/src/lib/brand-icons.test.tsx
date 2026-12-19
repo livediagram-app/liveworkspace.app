@@ -80,7 +80,17 @@ describe('the Brands chunk', () => {
     // Equal ranks keep catalogue order: Google Workspace's marks in the order the catalogue lists them.
     const google = searchBrandIcons('google').map((b) => b.id);
     expect(google.indexOf('brand-google-docs')).toBeLessThan(google.indexOf('brand-google-sheets'));
-    expect(brandSearchKeywords(getTechIcon('brand-slack') as never)).toContain('chat and meetings');
+    expect(brandSearchKeywords(getTechIcon('brand-slack') as never)).toContain('chat meetings');
+  });
+
+  it("finds a group's marks by the longer name it once had (Work Tracker 1979)", () => {
+    const groupOf = (q: string) => new Set(searchBrandIcons(q).map((b) => b.group));
+    expect(groupOf('knowledge').has('docs')).toBe(true);
+    expect(groupOf('meetings').has('chat')).toBe(true);
+    expect(groupOf('support').has('crm')).toBe(true);
+    expect(groupOf('commerce').has('commerce')).toBe(true);
+    expect(searchBrandIcons('knowledge').map((b) => b.id)).toContain('brand-confluence');
+    expect(searchBrandIcons('payments').map((b) => b.id)).toContain('brand-stripe');
   });
 
   it('offers one GitHub: the Technology catalogue drops the marks Brands stands for, yet still draws them', () => {

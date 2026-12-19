@@ -98,10 +98,13 @@ describe('the Brands marks in icon search (docs/specs/010-palette/brand-icons.md
     expect(searchIcons('office 365', 5).icons.map((i) => i.id)).toContain('brand-microsoft-365');
   });
 
-  it('finds the marks of a group by its name', () => {
+  it('finds the marks of a group by its name, and by the longer one it once had (Work Tracker 1979)', () => {
     const ids = searchIcons('chat and meetings', 50).icons.map((i) => i.id);
     expect(ids).toContain('brand-slack');
     expect(ids).toContain('brand-zoom');
+    expect(searchIcons('knowledge', 50).icons.map((i) => i.id)).toContain('brand-confluence');
+    expect(searchIcons('support', 50).icons.map((i) => i.id)).toContain('brand-zendesk');
+    expect(searchIcons('commerce', 50).icons.map((i) => i.id)).toContain('brand-shopify');
   });
 
   it('offers one GitHub: the Brands mark, never the Technology one it stands for', () => {
