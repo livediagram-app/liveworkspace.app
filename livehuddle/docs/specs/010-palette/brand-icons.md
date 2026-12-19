@@ -51,17 +51,19 @@ type BrandIconDef = {
 };
 ```
 
-87 marks in ten groups, in browse order: **Work management** (Atlassian, Jira, Trello, Asana, Linear, ClickUp,
-Monday.com, Basecamp, Todoist, Airtable), **Docs and knowledge** (Confluence, Notion, Google Workspace, Docs,
-Sheets, Slides, Forms, Microsoft 365, Word, Excel, PowerPoint, SharePoint, Coda, Obsidian, Evernote), **Chat and
-meetings** (Slack, Microsoft Teams, Zoom, Google Meet, Google Chat, Discord, Loom, Mattermost, Gmail, Outlook,
+87 marks in ten groups, in browse order: **Work** (Atlassian, Jira, Trello, Asana, Linear, ClickUp,
+Monday.com, Basecamp, Todoist, Airtable), **Docs** (Confluence, Notion, Google Workspace, Docs,
+Sheets, Slides, Forms, Microsoft 365, Word, Excel, PowerPoint, SharePoint, Coda, Obsidian, Evernote), **Chat** (Slack, Microsoft Teams, Zoom, Google Meet, Google Chat, Discord, Loom, Mattermost, Gmail, Outlook,
 Google Calendar, Calendly, WhatsApp, Telegram), **Code** (GitHub, GitLab, Bitbucket, GitHub Actions, CircleCI,
-Postman, Netlify), **Design** (Figma, Miro, Sketch, Framer, Excalidraw, Webflow), **CRM and support** (Salesforce,
+Postman, Netlify), **Design** (Figma, Miro, Sketch, Framer, Excalidraw, Webflow), **CRM** (Salesforce,
 HubSpot, Zendesk, Intercom, Help Scout, Mailchimp, Zoho, Typeform, SurveyMonkey), **Storage** (Google Drive,
-Dropbox, Box, OneDrive), **Payments and commerce** (Stripe, PayPal, Shopify, Square, Squarespace, WordPress, Wix),
+Dropbox, Box, OneDrive), **Payments** (Stripe, PayPal, Shopify, Square, Squarespace, WordPress, Wix),
 **Automation** (Zapier, Make, n8n, IFTTT) and **Monitoring** (Datadog, Sentry, PagerDuty, Grafana, New Relic,
 Splunk, Opsgenie, Statuspage, Google Analytics, Mixpanel, Hotjar). Infrastructure (AWS, Kubernetes, Postgres, ...)
-stays in [Technology icons](technology-icons.md).
+stays in [Technology icons](technology-icons.md). Each group is named in one short word so the name fits one line of a
+tile (Work Tracker 1979, owner, 2026-12-19); the longer words they were once named by ("work management", "docs
+knowledge", "chat meetings", "crm support", "payments commerce") are still searched, and the group ids never change, so
+saved recents and links keep working.
 
 **One mark per product.** GitHub and GitLab were Technology marks drawn with a generic glyph. The Brands mark now
 stands for them (`TECH_SUPERSEDED_BY_BRAND` in `brand-icon-ids.ts`): a document holding `github` or `gitlab` still
@@ -115,7 +117,7 @@ re-renders when the marks land and never fetches them itself.
 The Brands tab's own search, the toolbar's Search, the Add to canvas search and the MCP and CLI icon search
 (`searchIcons` in `../packages/icons/src/search.ts`, set `brand`) find a mark by its name in any case ("JIRA" finds
 Jira), by an alias ("g suite", "ms teams", "office 365", "sfdc"), by what it is for ("crm", "kanban") and by its
-group's name ("chat and meetings"). The MCP's `search_icons` names the Brands set in its description, so an agent
+group's name ("chat") or the longer name it once had ("meetings"). The MCP's `search_icons` names the Brands set in its description, so an agent
 drawing a tool landscape finds `brand-slack` as it finds `aws-lambda`.
 
 The Search panel ranks a mark whose name or alias is spelled whole above one whose keywords merely hold the words
