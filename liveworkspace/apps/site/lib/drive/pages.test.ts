@@ -130,6 +130,7 @@ describe('/drive/connected', () => {
       returnTo: EXPLORER,
     });
     expect(fail('not_team_admin')).toMatchObject({ reason: 'not_admin' });
+    expect(fail('team_needs_pro')).toMatchObject({ reason: 'needs_pro' });
   });
 
   it('says why a connection failed, with the way back', () => {

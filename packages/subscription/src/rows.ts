@@ -54,6 +54,8 @@ export type LimitRow = {
   /** Left out of the tier comparison: the same on every tier, so nothing to compare (Largest Image, owner
    *  2026-11-23). Its row still words a refusal at it. */
   compared?: false;
+  /** A team's alone (Team Google Drive Sync): left out of a person's own usage, where it can never apply. */
+  teamOnly?: true;
 };
 
 export const LIMIT_ROWS: readonly LimitRow[] = [
@@ -234,6 +236,20 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
       'After that, it’s removed for good.',
     ],
     unit: 'days',
+  },
+  {
+    key: 'teamDriveSync',
+    label: 'Team Google Drive Sync',
+    group: 'Storage and History',
+    // A team's items in every app are mirrored.
+    apps: EVERY_APP,
+    info: [
+      'A team’s files and folders, kept in one Google Drive folder.',
+      'One admin connects it for the whole team.',
+      'Your own Google Drive sync is free on every plan.',
+    ],
+    unit: 'included',
+    teamOnly: true,
   },
   {
     key: 'walkthroughMaxMs',

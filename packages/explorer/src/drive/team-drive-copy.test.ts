@@ -8,12 +8,15 @@ import {
   teamDriveBusy,
   teamDriveCopy,
   teamDriveError,
+  teamDriveNeedsPro,
   teamDriveSince,
   teamDriveStatusOptions,
   TEAM_DRIVE_CANCELLED,
   TEAM_DRIVE_FAILED,
+  TEAM_DRIVE_NEEDS_PRO,
   TEAM_DRIVE_NOT_ADMIN,
   TEAM_DRIVE_OFFLINE,
+  TEAM_DRIVE_PLAN_PAUSED,
   TEAM_DRIVE_TAKEN,
   type TeamDriveConnection,
   type TeamDriveRow,
@@ -22,6 +25,7 @@ import {
 const NOW = 1_800_000_000_000;
 const C: TeamDriveConnection = {
   connected: true,
+  included: true,
   status: 'ok',
   reason: null,
   connectedBy: { id: 'u', name: 'Ann', you: false },
@@ -84,6 +88,29 @@ describe('teamDriveCopy', () => {
     expect(text(paused, { ...idle, connecting: true })[1]).toBe('Connecting…');
     expect(teamDriveCopy(paused, { ...idle, error: 'E' }, NOW).problem?.failed).toBe(true);
   });
+
+  // Work Tracker 1973 (drive.md "Pro for Teams").
+  it('offers Pro for Teams in place of Connect, and words the plan’s pause with its folder kept', () => {
+    const pro: TeamDriveRow = { kind: 'not_connected', included: false };
+    expect(text(pro)).toEqual(['pro', 'Pro for Teams', null]);
+    expect(teamDriveNeedsPro(pro)).toBe(true);
+    expect(teamDriveNeedsPro({ kind: 'not_connected', included: true })).toBe(false);
+    expect(teamDriveNeedsPro({ kind: 'not_connected' })).toBe(false);
+    expect(teamDriveCopy(pro, { ...idle, error: 'E' }, NOW).problem).toEqual({
+      text: 'E',
+      failed: true,
+    });
+    const plan = row({ included: false, reason: 'plan' });
+    expect(text(plan)).toEqual(['paused', 'Paused', TEAM_DRIVE_PLAN_PAUSED]);
+    expect(teamDriveNeedsPro(plan)).toBe(true);
+    expect(teamDriveNeedsPro(row())).toBe(false);
+    // Never Reconnect: an upgrade ends the pause.
+    expect(
+      canReconnect({ ...C, reason: 'plan', connectedBy: { id: 'u', name: 'Me', you: true } }),
+    ).toBe(false);
+    expect(teamDriveBusy(row({ reason: 'plan', lastSyncedAt: null }), idle)).toBe(false);
+    expect(teamDriveStatusOptions('pro').map((s) => s.text)).toEqual(['Pro for Teams']);
+  });
 });
 
 describe('who and why', () => {
@@ -138,6 +165,7 @@ describe('when it reads again, and its widths', () => {
   it('words each refusal', () => {
     expect(teamDriveError('team_already_connected')).toBe(TEAM_DRIVE_TAKEN);
     expect(teamDriveError('not_team_admin')).toBe(TEAM_DRIVE_NOT_ADMIN);
+    expect(teamDriveError('team_needs_pro')).toBe(TEAM_DRIVE_NEEDS_PRO);
     for (const e of ['offline', 'google_failed', 'team_unavailable'] as const)
       expect(teamDriveError(e)).toBe(TEAM_DRIVE_OFFLINE);
     expect(teamDriveError('failed')).toBe(TEAM_DRIVE_FAILED);

@@ -26,6 +26,7 @@ import {
 } from 'react';
 import type { Item } from '@liveworkspace/index-client';
 import { ItemIcon, type RenderThumbnail } from '@liveworkspace/explorer';
+import { PreviewFade } from '@liveworkspace/explorer/preview-fade';
 import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { PREVIEWS_PATH } from '@liveworkspace/sites/workspace-proxy';
 import type { Appearance } from '@liveworkspace/ui/appearance-store';
@@ -218,6 +219,9 @@ function Preview({ item, size }: { item: Item; size: 'row' | 'card' }) {
   const listen = useCallback((l: () => void) => subscribe(key, l), [key]);
   const read = () => entries.get(key);
   const entry = useSyncExternalStore(listen, read, read);
+  // A picture the page already held when this box mounted (scrolling back, a view switch) shows at once, with no
+  // skeleton and no fade; one that arrives later fades in over the skeleton.
+  const [instantKey] = useState(() => (entries.get(key)?.status === 'ready' ? key : null));
   const box = useRef<HTMLSpanElement>(null);
   const [near, setNear] = useState(false);
   // Held while this box is mounted, so the cache never evicts what is on screen.
@@ -250,16 +254,8 @@ function Preview({ item, size }: { item: Item; size: 'row' | 'card' }) {
     void loadPreview(item);
   }, [near, entry, item, key]);
   return (
-    <span ref={box} data-app-preview={item.app} className="block h-full w-full">
-      {entry?.status === 'ready' ? (
-        <img
-          src={entry.src}
-          alt=""
-          draggable={false}
-          onError={() => brokenPreview(key, entry.src)}
-          className="h-full w-full object-cover object-top"
-        />
-      ) : entry?.status === 'none' ? (
+    <span ref={box} data-app-preview={item.app} className="relative block h-full w-full">
+      {entry?.status === 'none' ? (
         // Nothing to draw (404) or no picture to give (503): the icon an empty item's box shows, never a blank box.
         <span
           data-preview-fallback=""
@@ -269,7 +265,16 @@ function Preview({ item, size }: { item: Item; size: 'row' | 'card' }) {
         >
           <ItemIcon />
         </span>
-      ) : null}
+      ) : (
+        // On its way: the skeleton, then the picture fading in over it once decoded (one-explorer.md "Previews fade
+        // in, never pop").
+        <PreviewFade
+          src={entry?.status === 'ready' ? entry.src : null}
+          instant={instantKey === key}
+          onBroken={entry ? () => brokenPreview(key, entry.src) : undefined}
+          className="object-cover object-top"
+        />
+      )}
     </span>
   );
 }

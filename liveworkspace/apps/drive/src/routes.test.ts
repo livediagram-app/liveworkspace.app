@@ -79,7 +79,7 @@ function asObject(): MirrorApi {
     importFile: (p, t) => (wake(), m.importFile(p, t)),
     connectTeam: (k, a, code, uri, f) => (wake(), m.connectTeam(k, a, code, uri, f)),
     teamTakenBy: async (k, a) => (wake(), m.teamTakenBy(k, a)),
-    teamSummary: async (k, v) => (wake(), m.teamSummary(k, v)),
+    teamSummary: async (k, v, i) => (wake(), m.teamSummary(k, v, i)),
     renameTeamFolder: (k, a, f) => (wake(), m.renameTeamFolder(k, a, f)),
     disconnectTeam: (k, a) => (wake(), m.disconnectTeam(k, a)),
   };
@@ -259,6 +259,32 @@ describe('connecting through the routes', () => {
     expect(h.index.mirrored.has(PERSON)).toBe(true);
     const connection = await call('/api/drive/connection', { bearer });
     expect(await connection.json()).toMatchObject({ connected: true, status: 'ok' });
+  });
+
+  // Work Tracker 1973: a person's own Cloud Sync is the same on every tier; only a team's mirror asks for one.
+  it('never asks a tier for a person’s own sync', async () => {
+    const standing = vi.spyOn(h.index, 'teamStanding');
+    const access = vi.spyOn(h.index, 'teamAccess');
+    const bearer = await token(PERSON);
+    const res = await call('/api/drive/state', {
+      method: 'POST',
+      bearer,
+      body: { returnTo: 'http://localhost:3200/explorer' },
+    });
+    const { state } = (await res.json()) as { state: string };
+    const connect = await call('/api/drive/connect', {
+      method: 'POST',
+      bearer,
+      body: { code: h.google.consent(GOOGLE_USER), state },
+    });
+    expect(connect.status).toBe(200);
+    await h.runDue();
+    expect(standing).not.toHaveBeenCalled();
+    expect(access).not.toHaveBeenCalled();
+    expect(await (await call('/api/drive/connection', { bearer })).json()).toMatchObject({
+      connected: true,
+      status: 'ok',
+    });
   });
 
   // Work Tracker 1776: Drive connects any Google account, whatever its email address, and that account never becomes
@@ -651,6 +677,80 @@ describe('a team’s routes', () => {
     expect(h.store.connection()).toBeNull();
   });
 
+  // Work Tracker 1973 (drive.md "Pro for Teams").
+  it('refuses a team not on Pro for Teams 403 team_needs_pro, up front and at connect, and never reaches Google', async () => {
+    h.index.included.set(TEAM, false);
+    const refused = await teamState(ADMIN);
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({ error: 'team_needs_pro' });
+    expect(objectWakes).toBe(0);
+    // A state signed while it had Pro for Teams, then a downgrade before the code came back.
+    h.index.included.set(TEAM, true);
+    const { state } = (await (await teamState(ADMIN)).json()) as { state: string };
+    h.index.included.set(TEAM, false);
+    const googleBefore = h.google.requests.length;
+    const res = await call('/api/drive/connect', {
+      method: 'POST',
+      bearer: await token(ADMIN),
+      body: { code: h.google.consent(GOOGLE_USER), state },
+    });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'team_needs_pro' });
+    expect(h.google.requests.length).toBe(googleBefore);
+    expect(h.store.connection()).toBeNull();
+    // While the tier can't be learnt, a connect waits (503), never let through.
+    h.index.included.set(TEAM, null);
+    const unknown = await teamState(ADMIN);
+    expect(unknown.status).toBe(503);
+    expect(await unknown.json()).toEqual({ error: 'team_unavailable' });
+  });
+
+  it('tells admins whether the team has it, and shows a downgraded mirror paused with its folder kept', async () => {
+    h.index.included.set(TEAM, false);
+    const bearer = await token(ADMIN);
+    expect(
+      await (await call(`/api/drive/team-connection?team=${TEAM}`, { bearer })).json(),
+    ).toEqual({ connected: false, included: false });
+    h.index.included.set(TEAM, true);
+    expect((await connectTeam(ADMIN)).status).toBe(200);
+    await h.runDue();
+    h.index.included.set(TEAM, false);
+    // Read from the tier now: paused before any pass has run.
+    expect(
+      await (await call(`/api/drive/team-connection?team=${TEAM}`, { bearer })).json(),
+    ).toMatchObject({ connected: true, included: false, status: 'ok', reason: 'plan' });
+    // Renaming the folder writes to Drive, so it waits for the upgrade too.
+    const rename = await call('/api/drive/team-connection', {
+      method: 'PATCH',
+      bearer,
+      body: { teamId: TEAM, folderName: 'Renamed' },
+    });
+    expect(rename.status).toBe(403);
+    expect(await rename.json()).toEqual({ error: 'team_needs_pro' });
+    expect(h.store.connection()!.rootName).toBe('Acme');
+    // Check now on Free: the pass stops at its gate, and Drive is left alone.
+    const googleBefore = h.google.requests.length;
+    h.clock.advance(60_000);
+    const check = await call('/api/drive/check', {
+      method: 'POST',
+      bearer,
+      body: { teamId: TEAM },
+    });
+    expect(await check.json()).toMatchObject({ connected: true, reason: 'plan' });
+    await h.runDue();
+    expect(h.google.requests.length).toBe(googleBefore);
+    expect(h.store.team()!.pausedReason).toBe('plan');
+    // Upgraded again: Check now resumes it at once.
+    h.index.included.set(TEAM, true);
+    h.clock.advance(60_000);
+    await call('/api/drive/check', { method: 'POST', bearer, body: { teamId: TEAM } });
+    await h.runDue();
+    expect(h.store.team()!.pausedReason).toBeNull();
+    expect(
+      await (await call(`/api/drive/team-connection?team=${TEAM}`, { bearer })).json(),
+    ).toMatchObject({ included: true, reason: null });
+  });
+
   it('refuses a second admin’s Connect up front with 409, and their connect too', async () => {
     expect((await connectTeam(ADMIN)).status).toBe(200);
     const state = await teamState(OTHER_ADMIN);
@@ -751,6 +851,7 @@ describe('a team’s routes', () => {
       await (await call(`/api/drive/team-connection?team=${TEAM}`, { bearer })).json(),
     ).toEqual({
       connected: false,
+      included: true,
     });
     // Disconnecting again is still 204.
     expect(

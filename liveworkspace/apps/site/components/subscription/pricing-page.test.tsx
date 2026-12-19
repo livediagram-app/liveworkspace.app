@@ -176,6 +176,14 @@ describe('the pricing page, signed out', () => {
     );
     // Largest Image is the same on every tier, so it is not compared (owner, 2026-11-23).
     expect(table.querySelector('[data-limit-row="imageMaxBytes"]')).toBeNull();
+    // Team Google Drive Sync is Pro for Teams' alone (Work Tracker 1973): Free, Pro, Pro for Teams.
+    const drive = table.querySelector('[data-limit-row="teamDriveSync"]') as HTMLElement;
+    expect(drive.textContent).toContain('Team Google Drive Sync');
+    expect(
+      within(drive)
+        .getAllByRole('cell')
+        .map((c) => c.textContent),
+    ).toEqual(['Not included', 'Not included', 'Included']);
     expect(within(table).queryByRole('columnheader', { name: 'Your Usage Now' })).toBeNull();
     const link = screen.getByRole('link', { name: 'Compare Your Usage' });
     expect(link.getAttribute('href')).toContain(encodeURIComponent('/pricing'));

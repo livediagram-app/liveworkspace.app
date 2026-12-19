@@ -350,6 +350,70 @@ describe('Settings › Subscription, your tier', () => {
     expect(again.tier.querySelector('[data-back-on-free]')).toBeNull();
   });
 
+  // Work Tracker 1973: a team's ending is its admins' to read, on the team's row, and one Dismiss is the team's.
+  const endedTeam = (role: 'admin' | 'member') =>
+    meResponse({
+      teams: [
+        team(GARDEN, 'Garden', role, 'free', {
+          endedAt: ENDED,
+          endedTier: 'team',
+          usage: { imageStorageBytes: { used: 900_000_000 } },
+        }),
+      ],
+    });
+
+  it("back on Free for a team: its admin sees what changed, the team's Drive sync paused among it", async () => {
+    const { tier, teams } = await panel({ me: endedTeam('admin') });
+    await ready(tier);
+    // The person's own tier never ended: their card says nothing of it.
+    expect(tier.querySelector('[data-back-on-free]')).toBeNull();
+    const row = await waitFor(
+      () => teams.querySelector(`[data-subscription-team="team_garden"]`) as HTMLElement,
+    );
+    const card = row.querySelector('[data-back-on-free]') as HTMLElement;
+    expect(card.getAttribute('data-back-on-free')).toBe('team');
+    expect(within(card).getByRole('heading', { name: 'Garden Is Back on Free' })).toBeTruthy();
+    expect(card.textContent).toContain('The team’s Pro for Teams has ended. Nothing was deleted.');
+    const change = (key: string) =>
+      card.querySelector(`[data-lapsed-change="${key}"]`)?.textContent;
+    expect(change('runs')).toContain(
+      'across all the team’s items again, down from 2,500 a member.',
+    );
+    expect(change('images')).toContain('uploads pause until the team is under.');
+    expect(change('drive')).toBe(
+      'Team Google Drive SyncNothing more is copied to the team’s Google Drive folder until Pro for Teams is back. The connection, the folder and every file in it stay.Paused',
+    );
+    expect(change('reader-insights')).toBe(
+      'Reader InsightsShared documents record no readers until Pro for Teams is back. What was recorded is kept.Paused',
+    );
+    fireEvent.click(within(card).getByRole('button', { name: 'Go Pro Again: Garden' }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  it("back on Free for a team: one admin's Dismiss is the team's, told to the service", async () => {
+    const { tier, teams, calls } = await panel({ me: endedTeam('admin') });
+    await ready(tier);
+    const card = await waitFor(() => teams.querySelector('[data-back-on-free]') as HTMLElement);
+    fireEvent.click(within(card).getByRole('button', { name: 'Dismiss: Garden' }));
+    expect(teams.querySelector('[data-back-on-free]')).toBeNull();
+    await waitFor(() =>
+      expect(calls.find((call) => call.path === '/ended/dismiss')).toMatchObject({
+        method: 'POST',
+        body: { owner: GARDEN },
+      }),
+    );
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('back on Free for a team: never shown to a member, who is told only that it is Free', async () => {
+    const { tier, teams } = await panel({ me: endedTeam('member') });
+    await ready(tier);
+    await waitFor(() =>
+      expect(teams.querySelector('[data-subscription-team="team_garden"]')).not.toBeNull(),
+    );
+    expect(teams.querySelector('[data-back-on-free]')).toBeNull();
+  });
+
   it('a refused portal says why, in place', async () => {
     const me = meResponse({ personal: summary(ME, 'pro') });
     const { tier, navigate } = await panel({
@@ -581,7 +645,8 @@ describe('Settings › Subscription, your teams', () => {
 });
 
 describe('Settings › Subscription, your usage', () => {
-  it('lists every row from LIMIT_ROWS, grouped, each with its app’s logo', async () => {
+  // A person's own usage: every row but a team's alone (Team Google Drive Sync, Work Tracker 1973).
+  it('lists every row from LIMIT_ROWS but a team’s, grouped, each with its app’s logo', async () => {
     const { tier, usage } = await panel();
     await ready(tier);
     expect(
@@ -594,10 +659,13 @@ describe('Settings › Subscription, your usage', () => {
     ).toEqual(
       LIMIT_GROUPS.map((group) => ({
         group,
-        rows: LIMIT_ROWS.filter((row) => row.group === group).map((row) => row.key),
+        rows: LIMIT_ROWS.filter((row) => row.group === group && !row.teamOnly).map(
+          (row) => row.key,
+        ),
       })),
     );
-    for (const row of LIMIT_ROWS) {
+    expect(usage.querySelector('[data-usage-row="teamDriveSync"]')).toBeNull();
+    for (const row of LIMIT_ROWS.filter((r) => !r.teamOnly)) {
       const line = usage.querySelector(`[data-usage-row="${row.key}"]`) as HTMLElement;
       expect(line.textContent).toContain(row.label);
       expect(line.querySelector('svg')).not.toBeNull();

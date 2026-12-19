@@ -86,11 +86,31 @@ export function ToolbarLayoutOverview() {
   );
 }
 
+/** A tile's connector glyph, about 16 units across, centred on the origin: the Arrow (a pointer at its end) or the
+ *  Line (none), as the editor's tiles draw them. */
+function ConnectorGlyph({ head }: { head: boolean }) {
+  const s = {
+    className: 'fill-none stroke-brand-500',
+    strokeWidth: 1.3,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+  } as const;
+  return head ? (
+    <g {...s}>
+      <path d="M-8 0 H7.5" />
+      <path d="M3.5 -4 L7.5 0 L3.5 4" />
+    </g>
+  ) : (
+    <path d="M-6.5 6.5 L6.5 -6.5" {...s} />
+  );
+}
+
 /** A category open: resting on Shapes hangs its gallery under it: the search across the top, its sides down the
- *  rail with their counts, and the Basic shapes beside them. */
+ *  rail with their counts, and the Basic shapes beside them, five to a row, ending with the Arrow and the Line (Work
+ *  Tracker 1977). */
 export function ToolbarCategoryFlyout() {
   const cx = stripSlot(topRowStripX(W), 'shapes');
-  const fw = 258;
+  const fw = 272;
   const fx = Math.round(cx - fw / 2);
   const basics = [
     ['square', 'Square'],
@@ -99,18 +119,24 @@ export function ToolbarCategoryFlyout() {
     ['triangle', 'Triangle'],
     ['hexagon', 'Hexagon'],
   ] as const;
+  const connectors = [
+    ['Arrow', true],
+    ['Line', false],
+  ] as const;
   const fy = 40;
-  const railW = 62;
+  const railW = 76;
+  const tileX = (i: number) => fx + 10 + railW + 6 + (i % 5) * 34;
+  const tileY = (i: number) => fy + 68 + Math.floor(i / 5) * 46;
   return (
-    <Scene w={W} h={206}>
+    <Scene w={W} h={262}>
       <TopRow w={W} open="shapes" />
       <Flyout
         x={fx}
         y={fy}
         w={fw}
-        h={158}
+        h={214}
         item="shapes"
-        blurb="The basic shapes, flowchart, BPMN and more."
+        blurb="Basics, arrows, flowchart, BPMN and more."
       >
         <FlyoutRail
           x={fx + 10}
@@ -118,22 +144,30 @@ export function ToolbarCategoryFlyout() {
           w={fw - 20}
           railW={railW}
           sides={[
-            { name: 'Basic', count: 5 },
-            { name: 'Flowchart', count: 5 },
+            { name: 'Basic', count: 7 },
+            { name: 'Flowchart', count: 9 },
             { name: 'BPMN', count: 14 },
+            { name: 'UML', count: 16 },
+            { name: 'Entities', count: 7 },
+            { name: 'Architecture', count: 14 },
+            { name: 'Wireframe', count: 7 },
             { name: 'Other', count: 3 },
           ]}
         />
         {basics.map(([kind, label], i) => (
+          <FlyoutTile key={kind} x={tileX(i)} y={tileY(i)} w={30} name={label} hover={i === 2}>
+            <ShapeOutline kind={kind} />
+          </FlyoutTile>
+        ))}
+        {connectors.map(([label, head], j) => (
           <FlyoutTile
-            key={kind}
-            x={fx + 10 + railW + 6 + i * 34}
-            y={fy + 68}
+            key={label}
+            x={tileX(basics.length + j)}
+            y={tileY(basics.length + j)}
             w={30}
             name={label}
-            hover={i === 2}
           >
-            <ShapeOutline kind={kind} />
+            <ConnectorGlyph head={head} />
           </FlyoutTile>
         ))}
       </Flyout>

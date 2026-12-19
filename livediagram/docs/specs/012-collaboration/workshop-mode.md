@@ -97,8 +97,8 @@ stop to draw):
   **Tools**, **Record** and **React** as openers ([Editor modes](../007-editor/editor-modes.md) "Popular"): each draws its category's glyph
   with a chevron and opens that category's tiles in a popover under it, on a desktop and a phone.
 - **Text and Draw hold what a session uses, not what a diagram or a page does.** Text is Text, Sticky note and
-  Pointer note, then behind a divider Table and Checklist (no Page, no Annotation); Draw is Pencil, Highlighter, Arrow
-  and Line (no Shape Pen, no Polygon).
+  Pointer note, then behind a divider Table and Checklist (no Page, no Annotation); Draw is Pencil and Highlighter (no Shape Pen, no Polygon);
+  the Arrow and the Line are on Shapes' Basic side, as in Diagram (Work Tracker 1977).
 - **Containers is Diagram's** ([The Build palette category](../010-palette/build-category.md)): Lane, Frame, Stack,
   Boundary, the Timeline (Workshop has no Diagrams category, where it otherwise lives), then Diagram key, Card, Badge and
   Step number. A board is laid out in frames and lanes, and its

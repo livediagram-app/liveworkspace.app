@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { MOTION_MS } from '@liveworkspace/style-guards/motion';
 import { LocalPreview } from '@liveworkspace/explorer/local-preview';
+import { PreviewFade } from '@liveworkspace/explorer/preview-fade';
 import {
   loadThumbnail,
   markThumbnailBroken,
@@ -95,27 +95,12 @@ export function DesignThumbnail({
       ? loaded
       : (ownerId && peekThumbnail(fetchKey)) || IDLE;
 
-  // Loader to picture is a crossfade, not a cut. The <img> stays invisible
-  // until the browser has DECODED it (onLoad), so there is never a blank
-  // frame between the two; then the picture fades and settles in while the
-  // loader fades out, and the loader unmounts once the fade is over. A
-  // snapshot already in the cache when this thumbnail mounted (a view
-  // switch, a folder) skips all of that and paints at once.
+  // A snapshot already in the cache when this thumbnail mounted (a view switch, a folder) paints at once, with no
+  // loader and no fade.
   const [instantKey] = useState(() =>
     ownerId && peekThumbnail(fetchKey)?.status === 'ready' ? fetchKey : null,
   );
-  const [decodedKey, setDecodedKey] = useState<string | null>(null);
-  const [settledKey, setSettledKey] = useState<string | null>(null);
   const instant = instantKey === fetchKey;
-  const shown = state.status === 'ready' && (instant || decodedKey === fetchKey);
-  const settled = shown && (instant || settledKey === fetchKey);
-  useEffect(() => {
-    if (!shown || settled) return;
-    // A timer rather than transitionend: under reduced motion transitions
-    // collapse to 0s and never fire it.
-    const timer = setTimeout(() => setSettledKey(fetchKey), MOTION_MS.long);
-    return () => clearTimeout(timer);
-  }, [shown, settled, fetchKey]);
 
   // Defer the fetch until the row/card is near the viewport.
   useEffect(() => {
@@ -165,57 +150,34 @@ export function DesignThumbnail({
     <span
       ref={ref}
       aria-hidden
-      // Paint the box in the design's own background colour once the
-      // snapshot shows, so the object-contain letterbox blends into the
-      // preview instead of clashing with a generic slate fill (docs/specs/006-design/design-snapshots.md).
-      // Eased in with the picture rather than switched under the loader.
-      style={
-        shown && state.status === 'ready' && state.backgroundColor
-          ? { backgroundColor: state.backgroundColor }
-          : undefined
-      }
       // `@container`, so the placeholder can decide by its OWN width
       // whether there is room for a caption: a card preview gets the
       // words, a row thumb gets the sketch alone.
-      className={`@container relative flex shrink-0 items-center justify-center overflow-hidden text-slate-400 ${
-        instant ? '' : 'transition-colors duration-long ease-out'
-      } ${className}`}
+      className={`@container relative flex shrink-0 items-center justify-center overflow-hidden text-slate-400 ${className}`}
     >
-      {state.status === 'ready' ? (
-        // A blob URL, not a remote asset, so a plain <img> is correct
-        // here (next/image can't load object URLs) — same as the canvas
-        // ImageElementView.
-        <img
-          src={state.src}
-          alt=""
-          onLoad={() => setDecodedKey(fetchKey)}
-          // Bytes the browser cannot draw (a malformed SVG): the undrawn sketch, never a broken-image glyph.
-          onError={() => {
-            markThumbnailBroken(fetchKey);
-            setLoaded({ key: fetchKey, status: 'broken' });
-          }}
-          className={`absolute inset-0 h-full w-full object-contain ${
-            instant ? '' : 'transition duration-long ease-out'
-          } ${shown ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}
-        />
-      ) : null}
       {state.status === 'broken' ? (
         // The api saying there is no snapshot, which for a design you can
         // open means it has nothing drawn on it yet; the caption says so,
         // because a bare sketch in a big preview box reads as a broken image.
         (fallback ?? <BlankCanvasIllustration />)
-      ) : settled ? null : (
-        // Idle / loading: the picture is still coming, so the sketch draws
-        // itself rather than sitting there looking like an empty diagram.
-        // Stays mounted through the crossfade, fading out as the picture
-        // fades in.
-        <span
-          className={`flex h-full items-center justify-center transition-opacity duration-long ease-out ${
-            shown ? 'opacity-0' : 'opacity-100'
-          }`}
-        >
-          <ThumbnailLoader seed={designId} />
-        </span>
+      ) : (
+        // Idle / loading: the sketch draws itself, so it never sits there looking like an empty one. The snapshot,
+        // once fetched, waits invisible over it until the browser has decoded it, then fades in while the sketch
+        // fades out beneath it (design-snapshots.md; the Explorer's PreviewFade: CSS on opacity, no timer, no
+        // render). Its own box wears the snapshot's background colour, so the object-contain letterbox blends into
+        // the preview rather than a generic slate fill, and fades in with it. A blob URL, so a plain <img>.
+        <PreviewFade
+          src={state.status === 'ready' ? state.src : null}
+          instant={instant}
+          backgroundColor={state.status === 'ready' ? state.backgroundColor : null}
+          // Bytes the browser cannot draw (a malformed SVG): the undrawn sketch, never a broken-image glyph.
+          onBroken={() => {
+            markThumbnailBroken(fetchKey);
+            setLoaded({ key: fetchKey, status: 'broken' });
+          }}
+          skeleton={<ThumbnailLoader seed={designId} />}
+          className="object-contain"
+        />
       )}
     </span>
   );

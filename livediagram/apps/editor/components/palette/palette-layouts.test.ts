@@ -175,11 +175,36 @@ describe('palette layouts', () => {
       'tools:timeline',
       ...layout.slice(layout.indexOf('tools:boundary') + 1),
     ]);
-    expect(tilesOf('draw')).toEqual([
+    expect(tilesOf('draw')).toEqual(['tools:pencil', 'tools:highlighter']);
+  });
+
+  // Work Tracker 1977 (Thomas, 2026-12-19: "In fact move Arrow and Line to Basic Shapes from Draw"): in every mode the
+  // Arrow and the Line are Shapes' last basics, each once, and Draw keeps only its pens and the Polygon.
+  it.each(['diagram', 'draw', 'workshop'] as const)(
+    'puts the Arrow and the Line in Shapes, not Draw, in %s',
+    (mode) => {
+      const shapes = tileIds(mode, 'shapes');
+      const basics = tilesForCategory('shapes').map((t) => t.id);
+      expect(shapes.slice(0, basics.length + 2)).toEqual([...basics, 'tools:arrow', 'tools:line']);
+      expect(tileIds(mode, 'draw')).not.toContain('tools:arrow');
+      expect(tileIds(mode, 'draw')).not.toContain('tools:line');
+      expect(tileIds(mode, 'draw')).toContain('tools:pencil');
+      // No category but Popular repeats them.
+      for (const id of ['tools:arrow', 'tools:line']) {
+        const holders = paletteCategoriesFor(mode)
+          .filter((c) => c.id !== 'popular' && c.tiles?.some((t) => t.id === id))
+          .map((c) => c.id);
+        expect(holders, id).toEqual(['shapes']);
+      }
+    },
+  );
+
+  it("keeps Diagram's Draw as the pens, then the Polygon", () => {
+    expect(tileIds('diagram', 'draw')).toEqual([
       'tools:pencil',
+      'tools:shape-pen',
       'tools:highlighter',
-      'tools:arrow',
-      'tools:line',
+      'tools:polygon',
     ]);
   });
 
@@ -234,7 +259,9 @@ describe('palette layouts', () => {
   });
 
   it('defaults a category to its own tiles', () => {
-    expect(tileIds('workshop', 'shapes')).toEqual(tilesForCategory('shapes').map((t) => t.id));
+    expect(tileIds('workshop', 'collab-ask')).toEqual(
+      tilesForCategory('collab-ask').map((t) => t.id),
+    );
   });
 
   // docs/specs/009-elements/bpmn.md and docs/specs/010-palette/palette-top-level-categories.md "The Shapes gallery's
@@ -242,9 +269,11 @@ describe('palette layouts', () => {
   it("gives Diagram's Shapes the BPMN group and every notation's tiles, each once", () => {
     const shapes = tileIds('diagram', 'shapes');
     expect(
-      shapes.slice(0, tilesForCategory('shapes').length + tilesForCategory('bpmn').length),
+      shapes.slice(0, tilesForCategory('shapes').length + 2 + tilesForCategory('bpmn').length),
     ).toEqual([
       ...tilesForCategory('shapes').map((t) => t.id),
+      'tools:arrow',
+      'tools:line',
       ...tilesForCategory('bpmn').map((t) => t.id),
     ]);
     expect(new Set(shapes).size).toBe(shapes.length);
@@ -259,7 +288,9 @@ describe('palette layouts', () => {
       ]),
     );
     expect(
-      tileIds('workshop', 'shapes').some((id) => id.includes(':') && !id.startsWith('shapes:')),
+      tileIds('workshop', 'shapes').some(
+        (id) => !id.startsWith('shapes:') && id !== 'tools:arrow' && id !== 'tools:line',
+      ),
     ).toBe(false);
   });
 

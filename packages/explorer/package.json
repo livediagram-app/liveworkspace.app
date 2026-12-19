@@ -17,6 +17,7 @@
     "./inbox-count": "./src/explorer/inbox/inbox-count.ts",
     "./local-preview": "./src/explorer/LocalPreview.tsx",
     "./other-app-thumbnail": "./src/explorer/OtherAppThumbnail.tsx",
+    "./preview-fade": "./src/explorer/PreviewFade.tsx",
     "./conversion-handoff": "./src/conversion-handoff.ts",
     "./offline-redirect": "./src/offline-redirect.tsx",
     "./inbox-notices": "./src/inbox-notices/index.ts",

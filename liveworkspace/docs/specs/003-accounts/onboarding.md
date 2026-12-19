@@ -40,7 +40,8 @@ owner, 2026-12-11).
    when the account has a Google picture), and the time zone the emails keep to, confirmed from the browser
    (one picker field, the clock in it and the zone in words, picked in place). Each sits on a tile of its own, the
    tile Connect's services sit on. A live avatar: the initials in the colour. The picture has no cursor and no time zone badge under the orbit (owner, 2026-12-12: visual noise).
-   Saved through the profile API, the same as Settings › Profile. The ten colours orbit the avatar in the picture, and
+   Saved through the profile API, the same as Settings › Profile: the colour, the picture choice and the time zone at
+   once, a refused one put back to what the server last took and said why. The ten colours orbit the avatar in the picture, and
    pressing one there picks it, as its swatch does.
 2. **Connect.** Google Drive (keep a copy of everything in your Drive,
    [005-drive](../005-drive/drive.md)), Google Sign-In for an account made with an email code, and notifications in

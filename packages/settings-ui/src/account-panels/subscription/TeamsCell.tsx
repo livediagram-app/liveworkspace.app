@@ -3,10 +3,11 @@
 import { TeamTile } from '@liveworkspace/account-menu/team-tile';
 
 import type { TeamSubscription } from '@liveworkspace/subscription';
-import { ProBadge, useSubscription, useUpgrade } from '@liveworkspace/subscription-ui';
+import { ProBadge, useBilling, useSubscription, useUpgrade } from '@liveworkspace/subscription-ui';
 import { Button, Spinner } from '@liveworkspace/ui';
 import { SETTINGS_CARD_SLOT } from '../../SettingsGroup';
 import { ErrorNote } from '../error-note';
+import { BackOnFree } from './BackOnFree';
 import { askedLine, requestLine, requestsLine, teamLine } from './copy';
 import { CellFallback, CellSkeleton } from './states';
 import { usePortal } from './usePortal';
@@ -20,6 +21,7 @@ export function SubscriptionTeamsCell() {
   const load = useSubscription();
   const upgrade = useUpgrade();
   const portal = usePortal();
+  const billing = useBilling();
   if (load.status !== 'ready')
     return <CellFallback load={load} skeleton={<CellSkeleton rows={2} />} />;
 
@@ -65,6 +67,21 @@ export function SubscriptionTeamsCell() {
               onPortal={() => portal.open(team.owner)}
             />
             <TeamRequests team={team} />
+            {/* The team's paid tier ended lately: the service says so to its admins alone, until one dismisses it. */}
+            {team.role === 'admin' &&
+            team.tier === 'free' &&
+            team.endedAt !== undefined &&
+            team.endedTier ? (
+              <div data-team-back-on-free className="basis-full">
+                <BackOnFree
+                  summary={team}
+                  had={team.endedTier}
+                  team={team.name}
+                  onUpgrade={() => upgrade.openUpgrade({ owner: team.owner })}
+                  onDismiss={() => billing?.dismissEnded(team.owner)}
+                />
+              </div>
+            ) : null}
           </li>
         ))}
       </ul>

@@ -43,4 +43,23 @@ describe('the Shapes gallery’s sides', () => {
       .tiles.map((t) => t.id);
     expect(basic).toEqual(expect.arrayContaining(['tools:polygon', 'tools:arrow', 'tools:line']));
   });
+
+  // Work Tracker 1977: the Arrow and the Line end Basic on every page kind that offers them, and no other category
+  // (no Draw) holds them.
+  it.each(['design', 'slide', 'article'] as const)(
+    'ends Basic with the Arrow and the Line on a %s page, in Shapes alone',
+    (kind) => {
+      const cats = paletteCategoriesFor({ pagesKind: kind });
+      const shapes = cats.find((c) => c.id === 'shapes')!;
+      const basic = shapesBySide(shapes.tiles!)
+        .find((s) => s.side === 'basic')!
+        .tiles.map((t) => t.id);
+      expect(basic.slice(-2)).toEqual(['tools:arrow', 'tools:line']);
+      expect(cats.map((c) => c.id)).not.toContain('draw');
+      for (const id of ['tools:arrow', 'tools:line'])
+        expect(cats.filter((c) => c.tiles?.some((t) => t.id === id)).map((c) => c.id)).toEqual([
+          'shapes',
+        ]);
+    },
+  );
 });

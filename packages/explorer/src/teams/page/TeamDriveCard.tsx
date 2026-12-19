@@ -3,10 +3,14 @@
 // A team's Google Drive card, on its page's People tab for its admins (liveworkspace/docs/specs/005-drive/drive.md
 // "The team's card"): one connection for the whole team. Not connected, it offers the folder's name and Connect; set
 // up, every admin sees who connected it, the folder, and its sync, with Rename Folder and Disconnect; paused, why,
-// with Reconnect for the admin who connected it. Its own chunk: only an admin's People tab draws it (LazyTeamDriveCard).
+// with Reconnect for the admin who connected it. It is Pro for Teams' ("Pro for Teams"): a team without it sees the
+// card with the outline Pro badge and Upgrade Team in place of Connect, and a mirror its team dropped off it is
+// paused, with Upgrade Team and Disconnect. Its own chunk: only an admin's People tab draws it (LazyTeamDriveCard).
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
 import { Button, ConfirmDialog, isComposingKey, lucideGlyph, TextInput } from '@liveworkspace/ui';
+import { teamScope } from '@liveworkspace/subscription';
+import { ProBadge, useUpgrade } from '@liveworkspace/subscription-ui';
 import {
   driveTeamFolderName,
   DRIVE_TEAM_FOLDER_NAME_MAX,
@@ -26,8 +30,10 @@ import {
   teamDriveBusy,
   teamDriveCopy,
   teamDriveError,
+  teamDriveNeedsPro,
   teamDriveStatusOptions,
   TEAM_DRIVE_INTRO,
+  TEAM_DRIVE_PRO_INTRO,
   TEAM_DRIVE_SINCE_STEPS_MS,
   type TeamDriveRow,
   type TeamDriveStatus,
@@ -51,7 +57,11 @@ const LABEL = 'text-[13px] font-medium text-slate-700 dark:text-slate-200';
 function Status({ options, current }: { options: TeamDriveStatus[]; current: TeamDriveStatus }) {
   const all = options.some((o) => o.text === current.text) ? options : [...options, current];
   return (
-    <span data-team-drive-status aria-live="polite" className="grid shrink-0 text-xs tabular-nums">
+    <span
+      data-team-drive-status
+      aria-live="polite"
+      className="ml-auto grid shrink-0 text-xs tabular-nums"
+    >
       {all.map((option) => {
         const shown = option.text === current.text;
         return (
@@ -127,6 +137,7 @@ export function TeamDriveCard({
   host: ExplorerDriveHost & { team: TeamDriveClient };
 }) {
   const client = host.team;
+  const upgrade = useUpgrade();
   const outcome = useReturnOutcome();
   const [row, setRow] = useState<TeamDriveRow>({ kind: 'checking' });
   const [reads, setReads] = useState(0);
@@ -153,14 +164,17 @@ export function TeamDriveCard({
   const read = useCallback(
     async (check = false) => {
       const mine = ++turn.current;
-      const result = check ? await client.checkTeam(teamId) : await client.teamConnection(teamId);
+      let result = check ? await client.checkTeam(teamId) : await client.teamConnection(teamId);
+      // A check on a team with no connection is refused without saying its plan: the plain read does.
+      if (!result.ok && result.error === 'not_connected')
+        result = await client.teamConnection(teamId);
       if (mine !== turn.current) return;
       setReads((n) => n + 1);
       setRow((previous) => {
         if (result.ok)
           return result.data.connected
             ? { kind: 'connected', connection: result.data }
-            : { kind: 'not_connected' };
+            : { kind: 'not_connected', included: result.data.included };
         if (result.error === 'drive_not_configured') return { kind: 'off' };
         // Check now refused (not connected, or another admin disconnected it meanwhile): the plain read says.
         if (result.error === 'not_connected') return { kind: 'not_connected' };
@@ -196,6 +210,15 @@ export function TeamDriveCard({
   const copy = teamDriveCopy(row, connect, now);
   const { phase, status, problem } = copy;
   const folderName = readTeamFolderName(folder);
+  const needsPro = teamDriveNeedsPro(row);
+  // The upgrade dialog on A Team, this team chosen, pointed at this row (the pricing page where none is mounted).
+  const upgradeTeam = () =>
+    upgrade.openUpgrade({ owner: teamScope(teamId), limit: 'teamDriveSync' });
+  const upgradeButton = (
+    <Button variant="primary" size="sm" onClick={upgradeTeam}>
+      Upgrade Team
+    </Button>
+  );
 
   // Leaving for Google, from this page's People tab with the card named, so every way back lands on it.
   const startConnect = (name: string) => {
@@ -216,7 +239,9 @@ export function TeamDriveCard({
     const result = await client.disconnectTeam(teamId);
     turn.current += 1;
     setBusy(false);
-    if (result.ok || result.error === 'not_connected') setRow({ kind: 'not_connected' });
+    // Disconnected: a team without Pro for Teams is offered the upgrade, never Connect.
+    if (result.ok || result.error === 'not_connected')
+      setRow({ kind: 'not_connected', included: !needsPro });
     else setError(teamDriveError(result.error));
   };
 
@@ -233,7 +258,7 @@ export function TeamDriveCard({
       setRow(
         result.data.connected
           ? { kind: 'connected', connection: result.data }
-          : { kind: 'not_connected' },
+          : { kind: 'not_connected', included: result.data.included },
       );
     } else setError(teamDriveError(result.error));
   };
@@ -246,7 +271,7 @@ export function TeamDriveCard({
       // The ⋯ menu's Google Drive Sync rings the card (ring-arrived.ts): it may scroll to it.
       tabIndex={-1}
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2
           id="team-drive"
           className={`${CARD_TITLE} inline-flex shrink-0 items-center gap-2 whitespace-nowrap`}
@@ -255,11 +280,19 @@ export function TeamDriveCard({
             <DriveCloud state="synced" size={16} />
           </span>
           Google Drive
+          {needsPro ? (
+            <ProBadge form="outline" size="sm" label="Part of Pro for Teams" className="ml-0.5" />
+          ) : null}
         </h2>
         <Status options={teamDriveStatusOptions(phase)} current={status} />
       </div>
 
-      {phase === 'not-connected' ? (
+      {phase === 'pro' ? (
+        <>
+          <p className={CARD_TEXT}>{TEAM_DRIVE_PRO_INTRO}</p>
+          <div className="flex max-sm:flex-col [&>*]:max-sm:w-full">{upgradeButton}</div>
+        </>
+      ) : phase === 'not-connected' ? (
         <>
           <p className={CARD_TEXT}>{TEAM_DRIVE_INTRO}</p>
           <form
@@ -374,6 +407,7 @@ export function TeamDriveCard({
             </form>
           ) : (
             <div className="flex flex-wrap gap-2 max-sm:flex-col">
+              {phase === 'paused' && needsPro ? upgradeButton : null}
               {phase === 'paused' && canReconnect(connection) ? (
                 <Button
                   variant="primary"

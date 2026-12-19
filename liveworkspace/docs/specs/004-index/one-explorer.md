@@ -910,7 +910,10 @@ Explorer and liveworkspace.app (`explorer/FolderPrism.tsx`):
 - **Papers.** The newest three things inside (items first, then subfolders) stand in the back like papers, fanned a
   few degrees, the host's own snapshots (a subfolder's paper is its glyph and name). They stay inside the back's
   border, even lifted or fanned, and never take the pointer: a press on them opens the folder, and its name on the
-  pocket opens it too.
+  pocket opens it too. Papers that arrive after the card is drawn (the folder previews answering) fade in (250 ms,
+  opacity alone), and a subfolder's paper standing alone slides to its place as the items join it; each paper's
+  picture then fades in over its skeleton as a file card's does. Papers already known when the card mounts show at
+  once, and under reduced motion they all simply appear.
 - **States.** Hovered (a pointer), the card rises 2 px, its papers rise 8 px and its light brightens. Under a dragged
   file, the back and tab take a dashed brand border, the light brightens again, the papers lift and fan apart, and a
   brand chip says "Move into <name>". Its menu open (the ⋯ or a right-click: the folder the menu acts on), it wears the
@@ -947,6 +950,18 @@ what differs), and the frost's budget.
   papers, 10 px in from its edges (8 px on a phone), 158 px tall (120 on a phone, 112 compact), with the papers'
   corners and shadow. Every app's item shows its own picture there. An item with nothing to draw (`summary.empty`)
   asks for no picture: its app's prism on its own light says "No preview yet".
+- **Previews fade in, never pop** (owner, 2026-12-19, Work Tracker 1974). While a picture is on its way its box
+  shows the host's skeleton (an editor's sketch drawing itself, liveworkspace.app's soft pulsing wash). Once the
+  picture has loaded and the browser has decoded it, never half drawn, it fades in over the skeleton while the
+  skeleton fades out beneath it, a cross-fade on opacity alone over the long motion token (250 ms), in the same box,
+  so nothing moves or changes size. A picture already in the page's cache when its box mounts (scrolling back, a view
+  switch, coming back to a folder) shows at once with no skeleton and no fade. A picture that fails keeps the box's
+  no-picture state (its fallback), never a blank box. Under reduced motion (the system's or the app's) the picture
+  replaces the skeleton at once. One part does it for every host (`PreviewFade`,
+  `@liveworkspace/explorer/preview-fade`, drawn by each editor's thumbnail and liveworkspace.app's preview): CSS
+  over a data attribute the picture's own load sets, so a grid of hundreds of cards runs no timer and no render per
+  card, and a faded-out skeleton's animation is paused. It covers every place a host's picture shows: the file
+  cards, the folder cards' papers, List rows, Details' hover preview, Home and the panel.
 - **The pocket.** The folder's frosted pocket over the sheet's foot holds the name (15 px extra bold, 13.5 px on a
   phone, two lines at most, then an ellipsis), the line under it and the coin row. It grows to fit a second line.
   The sheet is a link named "Open <title>" and the name a link named by its words, as a List row's is.

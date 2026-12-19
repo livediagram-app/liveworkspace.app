@@ -2,12 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   FIND_REPLACE_SHORTCUT_KEYS,
   FIND_SHORTCUT_KEYS,
-  isFindKey,
   isFindReplaceChord,
 } from './find-replace-shortcut';
 
-// docs/specs/007-editor/find-and-replace.md "Where it sits": Cmd+F on a Mac and Ctrl+F elsewhere, by the letter typed;
-// Alt+Shift+F by the key's place, never with Cmd, Ctrl or AltGr.
+// docs/specs/007-editor/find-and-replace.md "Where it sits": Alt+Shift+F by the key's place, never with Cmd, Ctrl or AltGr.
 
 const key = (over: Partial<KeyboardEvent> & { altGraph?: boolean } = {}) => ({
   key: 'Ï',
@@ -44,44 +42,8 @@ describe('isFindReplaceChord', () => {
   });
 });
 
-describe('isFindKey', () => {
-  const f = (over: Partial<KeyboardEvent> = {}) => ({
-    key: 'f',
-    code: 'KeyF',
-    altKey: false,
-    shiftKey: false,
-    metaKey: false,
-    ctrlKey: false,
-    ...over,
-  });
-
-  it('is Cmd+F on a Mac, never Ctrl+F there (the caret forward a letter)', () => {
-    expect(isFindKey(f({ metaKey: true }), true)).toBe(true);
-    expect(isFindKey(f({ ctrlKey: true }), true)).toBe(false);
-    expect(isFindKey(f({ metaKey: true, ctrlKey: true }), true)).toBe(false);
-  });
-
-  it('is Ctrl+F elsewhere, never the system key with F', () => {
-    expect(isFindKey(f({ ctrlKey: true }), false)).toBe(true);
-    expect(isFindKey(f({ metaKey: true }), false)).toBe(false);
-    expect(isFindKey(f({ ctrlKey: true, metaKey: true }), false)).toBe(false);
-  });
-
-  it('is never with Shift or Alt, nor F alone', () => {
-    expect(isFindKey(f({ metaKey: true, shiftKey: true }), true)).toBe(false);
-    expect(isFindKey(f({ ctrlKey: true, altKey: true }), false)).toBe(false);
-    expect(isFindKey(f(), true)).toBe(false);
-    expect(isFindKey(f(), false)).toBe(false);
-  });
-
-  it('is the letter f wherever the layout puts it, or the F place where it types no Latin letter', () => {
-    expect(isFindKey(f({ ctrlKey: true, key: 'F' }), false)).toBe(true);
-    expect(isFindKey(f({ ctrlKey: true, key: 'f', code: 'KeyY' }), false)).toBe(true);
-    expect(isFindKey(f({ ctrlKey: true, key: 'а' }), false)).toBe(true);
-    expect(isFindKey(f({ ctrlKey: true, key: 'u' }), false)).toBe(false);
-    expect(isFindKey(f({ ctrlKey: true, key: 'g', code: 'KeyG' }), false)).toBe(false);
-  });
-
+describe('FIND_SHORTCUT_KEYS', () => {
+  // The matcher is the shared isFindKey (packages/workbench/src/hooks/editor/find-shortcut.test.ts).
   it('is listed as ⌘F', () => {
     expect(FIND_SHORTCUT_KEYS).toEqual(['⌘', 'F']);
   });

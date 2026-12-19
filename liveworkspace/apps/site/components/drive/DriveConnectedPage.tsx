@@ -14,6 +14,7 @@ import {
   connectedView,
   defaultReturn,
   isWelcomeReturn,
+  NEEDS_PRO_BODY,
   planConnected,
   takeConsent,
   type ConnectedView,
@@ -71,6 +72,8 @@ function failedBody(reason: FailedReason, where: string): string {
       return 'Another admin connected Google Drive for this team first. Their connection is the team’s one connection.';
     case 'not_admin':
       return 'Only the team’s admins can connect Google Drive for it.';
+    case 'needs_pro':
+      return NEEDS_PRO_BODY;
   }
 }
 
