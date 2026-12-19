@@ -14,12 +14,17 @@
 // in full lets it back in for one more try, at most once a day (outbox-parked.ts). The drain is every room's
 // (@liveworkspace/index-app room/storage/outbox.ts); this names the document's tables, its Inbox rows and its numbers.
 
-import { collabIndexRowsFromElements, type Element } from '@livedocuments/document';
+import {
+  articlesOf,
+  collabIndexRowsFromElements,
+  withNoteRowQuotes,
+  type CollabIndexRows,
+  type Element,
+} from '@livedocuments/document';
 import type { ContentSummary } from '@liveworkspace/index-app';
 import type { IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
 import {
   drainRoomOutbox,
-  elementsOfTabData,
   forgetRoomImageRefs,
   readRoomContentSummary,
   roomItemSummary,
@@ -72,6 +77,27 @@ export const forgetImageRefs = (
 
 export { DRAIN_TABS } from '@liveworkspace/index-app';
 
+// A tab's Inbox rows, a margin note's thread and action titled by the words it is on rather than "Untitled"
+// (docs/specs/007-editor/article-pages.md "Its name"). The writing is parsed only when a row is a note's.
+export function tabCollabRows(data: string | undefined): CollabIndexRows {
+  // One parse of the tab's body serves its elements and, only when a row is a note's, its writing.
+  const body = data === undefined ? undefined : parsedTabBody(data);
+  const elements: Element[] =
+    body && Array.isArray((body as { elements?: unknown }).elements)
+      ? (body as { elements: Element[] }).elements
+      : [];
+  return withNoteRowQuotes(collabIndexRowsFromElements(elements), elements, () => articlesOf(body));
+}
+
+const parsedTabBody = (data: string): object | undefined => {
+  try {
+    const body: unknown = JSON.parse(data);
+    return body && typeof body === 'object' ? body : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 // One drain (room/storage/outbox.ts drainRoomOutbox). A connected tab that has left (`connection_left`, keyed by its
 // connection id and tab id and written with the tab's delete, db/tabs.ts) goes to the index as its removal, and a
 // failed one waits and is tried again like any key (liveworkspace/docs/specs/004-index/connected-tabs.md "Removing").
@@ -86,9 +112,7 @@ export function drainOutbox(
     itemId: documentId,
     client,
     collab: {
-      rows: async (tab) => ({
-        rows: collabIndexRowsFromElements(tab ? elementsOfTabData<Element>(tab.data) : []),
-      }),
+      rows: async (tab) => ({ rows: tabCollabRows(tab?.data) }),
       watch: env.COLLAB,
       participant: (personId) => getParticipant(env, personId),
     },

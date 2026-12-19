@@ -3,6 +3,7 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { lucideChevronDown, lucideSettings } from '@liveworkspace/icons/lucide';
 import {
+  Button,
   lucideGlyph,
   PictureDisc,
   useClickOutside,
@@ -226,12 +227,14 @@ export function AccountMenu(props: Common & (SignedIn | Guest)) {
                 {/* For someone on Free, with Pro on: the way to the upgrade dialog, or to the pricing page. */}
                 <ProItem close={close} />
                 <div className="my-1 h-px bg-(--account-line)" />
-                <button
-                  type="button"
+                {/* Busy, never disabled, while it signs out (busy-buttons.md): a disabled item dropped the keyboard to
+                    the page, out of the still-open menu, so Escape and the arrows no longer reached it. */}
+                <Button
+                  variant="none"
                   role="menuitem"
                   tabIndex={-1}
                   onClick={() => void leave(account.onSignOut)}
-                  disabled={leaving}
+                  busy={leaving}
                   className={`${ITEM} cursor-pointer`}
                 >
                   <span className="flex size-8 shrink-0 items-center justify-center">
@@ -247,7 +250,7 @@ export function AccountMenu(props: Common & (SignedIn | Guest)) {
                       {refused ? SIGN_OUT_REFUSED : SIGN_OUT_HINT}
                     </span>
                   </span>
-                </button>
+                </Button>
               </>
             )}
           </div>

@@ -70,7 +70,9 @@ export function ExportPagePicker({
           <Select
             aria-label={scope === 'one' ? 'Page to export' : 'Page to preview'}
             size="sm"
-            className="min-w-0 flex-1"
+            // At least wide enough to read a page's name: on a narrow sheet it wraps onto a line of its own beside
+            // nothing, rather than shrinking beside the toggle to a clipped "Previe".
+            className="min-w-40 flex-1"
             value={page.index}
             onChange={(e) => onPick(Number(e.target.value))}
           >

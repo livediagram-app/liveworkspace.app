@@ -10,6 +10,14 @@ import { withArticleFlow } from './article-pages';
 import { pagesOf, layOutPages, type LaidOutPage } from './page';
 import type { ArticleNoteElement, Tab } from './index';
 
+// A note's words name its rows in the Inbox and Collaborate (docs/specs/007-editor/article-pages.md "Its name"), shared
+// with liveknowledge.
+export {
+  noteAnchorTexts,
+  noteQuoteLabel,
+  withNoteQuotes as withNoteRowQuotes,
+} from '@liveworkspace/article/article-note-quotes';
+
 /** A margin note's marker size, canvas px: small enough for the narrowest margin (48 px). */
 export const ARTICLE_NOTE_SIZE = 32;
 /** The room between margin notes stacked down a page's margin, canvas px. */

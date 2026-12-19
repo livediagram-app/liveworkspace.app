@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   elementActions,
   elementDisplayLabel,
+  noteQuoteLabel,
   type BoxedElement,
   type ElementActionStatus,
 } from '@livedocuments/document';
@@ -201,11 +202,23 @@ export function CollaboratePanel({
   );
 }
 
+// A row's name: a margin note's by the words it is on (docs/specs/007-editor/article-pages.md "Its name"), as its Inbox
+// row is, else the element's list name. `quotes` is noteAnchorTexts of the tab's writing.
+function rowLabel(el: BoxedElement, quotes: ReadonlyMap<string, string> | undefined): string {
+  return (
+    (el.type === 'article-note' ? noteQuoteLabel(quotes?.get(el.id)) : undefined) ??
+    elementDisplayLabel(el)
+  );
+}
+
 // Derive comment rows from the active tab's boxed elements. Resolved
 // threads are INCLUDED (flagged) so the panel's Resolved view can list
 // them; the caller short-circuits the panel mount when the list (plus
 // the action list) is empty. Sorted newest-first on latestAt.
-export function commentRowsFromElements(elements: BoxedElement[]): CommentRow[] {
+export function commentRowsFromElements(
+  elements: BoxedElement[],
+  quotes?: ReadonlyMap<string, string>,
+): CommentRow[] {
   const rows: CommentRow[] = [];
   for (const el of elements) {
     const thread = el.commentThread;
@@ -213,7 +226,7 @@ export function commentRowsFromElements(elements: BoxedElement[]): CommentRow[] 
     const latest = thread.comments[thread.comments.length - 1]!;
     rows.push({
       elementId: el.id,
-      label: elementDisplayLabel(el),
+      label: rowLabel(el, quotes),
       count: thread.comments.length,
       latestAuthorName: latest.authorName,
       latestAuthorColor: latest.authorColor,
@@ -232,13 +245,14 @@ export function commentRowsFromElements(elements: BoxedElement[]): CommentRow[] 
 export function actionRowsFromElements(
   elements: BoxedElement[],
   selfUserId: string | null,
+  quotes?: ReadonlyMap<string, string>,
 ): ActionRow[] {
   const rows: ActionRow[] = [];
   for (const el of elements) {
     for (const action of elementActions(el)) {
       rows.push({
         elementId: el.id,
-        label: elementDisplayLabel(el),
+        label: rowLabel(el, quotes),
         actionName: action.name,
         status: action.status,
         assigneeName: action.assignee.name?.trim() || 'Teammate',

@@ -257,6 +257,15 @@ describe('changesetErrorText', () => {
     );
   });
 
+  it('words an archived or trashed document as every tool does, never its bare code', () => {
+    const archived = changesetErrorText(new ApiError(409, '{"error":"archived"}'));
+    expect(archived).not.toBe('archived');
+    expect(archived).toContain('unarchive_document');
+    expect(changesetErrorText(new ApiError(410, '{"error":"document_trashed"}'))).toContain(
+      'restore_document',
+    );
+  });
+
   it("prefers the route's own text, then names held elements and conflicts", () => {
     expect(
       changesetErrorText(

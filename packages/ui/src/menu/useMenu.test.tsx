@@ -252,6 +252,19 @@ describe('useMenu', () => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
 
+  // A real press on the trigger moves focus to it before its click: closing on that focus let the
+  // click open the menu again, so a second click on a menu button never closed it.
+  it('closes on a second press of its trigger', () => {
+    render(<Harness />);
+    open();
+    const trigger = screen.getByRole('button', { name: 'Folder actions' });
+    fireEvent.focusOut(document.activeElement!, { relatedTarget: trigger });
+    trigger.focus();
+    expect(screen.getByRole('menu')).toBeTruthy();
+    fireEvent.click(trigger);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
   it('stops the keys it handles from reaching listeners outside the menu', () => {
     const outside = vi.fn();
     document.addEventListener('keydown', outside);
