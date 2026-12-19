@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { PaletteCategoryRail } from './PaletteCategoryRail';
 
 // The rail's pane (docs/specs/007-editor/toolbar-layout.md "The category bar"): the standard fixed height for the
@@ -18,7 +19,11 @@ const CATEGORIES = [
   { id: 'b', label: 'B', icon: null, items: ['y', 'z'] },
 ];
 
-const rail = ({ gallery, matches = null }: { gallery?: boolean; matches?: string[] | null } = {}) =>
+const rail = ({
+  gallery,
+  matches = null,
+  accessory,
+}: { gallery?: boolean; matches?: string[] | null; accessory?: ReactNode } = {}) =>
   render(
     <PaletteCategoryRail<string>
       categories={CATEGORIES}
@@ -38,6 +43,7 @@ const rail = ({ gallery, matches = null }: { gallery?: boolean; matches?: string
       loading={false}
       loadingMessage=""
       matchGroups={(found) => [{ id: 'a', label: 'A', count: found.length }]}
+      searchAccessory={accessory}
       {...(gallery === undefined ? {} : { gallery })}
     />,
   );
@@ -181,7 +187,7 @@ describe('the rail during a search', () => {
   });
 });
 
-// Work Tracker 1960: a group's name reads in full ("Payments and commerce", "Docs and knowledge"), wrapping onto a
+// Work Tracker 1960: a group's name reads in full, however long, wrapping onto a
 // second line in the rail, never clamped to one line with an ellipsis; a phone's chip is as wide as its name.
 describe('the rail’s names', () => {
   const CLIPPING = /\b(truncate|text-ellipsis|line-clamp-1|overflow-hidden)\b/;
@@ -203,5 +209,19 @@ describe('the rail’s names', () => {
       if (span.textContent === 'A' || span.textContent === 'B')
         expect(span.className, span.textContent).not.toMatch(CLIPPING);
     }
+  });
+});
+
+// Work Tracker 1980: a host's switch (the Icons category's side picker) leads on a row of its own, the search the full
+// width under it, never beside it.
+describe('the rail’s top', () => {
+  it('stacks the switch above the search, each the full width', () => {
+    rail({ accessory: <button type="button">Side</button> });
+    const side = screen.getByRole('button', { name: 'Side' });
+    const search = screen.getByLabelText('Search');
+    const top = side.parentElement!;
+    expect(top.className).toMatch(/(^|\s)flex-col(\s|$)/);
+    expect(top.contains(search)).toBe(true);
+    expect(side.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

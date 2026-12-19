@@ -8,21 +8,36 @@ import type { BrandGroup } from './types';
 // Every Brands id starts so; Technology ids never do.
 export const BRAND_ICON_PREFIX = 'brand-';
 
-export const BRAND_GROUPS: readonly { id: BrandGroup; label: string }[] = [
-  { id: 'work', label: 'Work management' },
-  { id: 'docs', label: 'Docs and knowledge' },
-  { id: 'chat', label: 'Chat and meetings' },
-  { id: 'code', label: 'Code' },
-  { id: 'design', label: 'Design' },
-  { id: 'crm', label: 'CRM and support' },
-  { id: 'storage', label: 'Storage' },
-  { id: 'commerce', label: 'Payments and commerce' },
-  { id: 'automation', label: 'Automation' },
-  { id: 'monitoring', label: 'Monitoring' },
+// Each group's name is one short word, so it fits one line on a browse tile, the Toolbar strip and the rail (Work
+// Tracker 1979, Thomas 2026-12-19: "shorter brand category names, they wrap"). `keywords` are the words the group is
+// searched by: its name and the longer one it once had, so "knowledge", "meetings", "support" or "commerce" still
+// find its marks, and no other word, so no other search's ranking moves. Ids never change: saved recents and links
+// keep working.
+/** The longest a group's name may be, in characters, to fit one line where it is narrowest: the rail's 188px row less
+ *  its glyph and count leaves about 110px of 12.5px text, and 10 of the widest letters (0.65em) take 81px. "Monitoring"
+ *  and "Automation" are 10; "Payments and commerce" (21) took two lines. */
+export const BRAND_GROUP_LABEL_MAX = 10;
+
+export const BRAND_GROUPS: readonly { id: BrandGroup; label: string; keywords: string }[] = [
+  { id: 'work', label: 'Work', keywords: 'work management' },
+  { id: 'docs', label: 'Docs', keywords: 'docs knowledge' },
+  { id: 'chat', label: 'Chat', keywords: 'chat meetings' },
+  { id: 'code', label: 'Code', keywords: 'code' },
+  { id: 'design', label: 'Design', keywords: 'design' },
+  { id: 'crm', label: 'CRM', keywords: 'crm support' },
+  { id: 'storage', label: 'Storage', keywords: 'storage' },
+  { id: 'commerce', label: 'Payments', keywords: 'payments commerce' },
+  { id: 'automation', label: 'Automation', keywords: 'automation' },
+  { id: 'monitoring', label: 'Monitoring', keywords: 'monitoring' },
 ];
 
+/** What a Brands group is found by in a search: its name and the words it was once named by. */
+export function brandGroupWords(group: BrandGroup): string {
+  return BRAND_GROUPS.find((g) => g.id === group)?.keywords ?? '';
+}
+
 export const BRAND_ICON_IDS: ReadonlySet<string> = new Set([
-  // ---- Work management ----
+  // ---- Work ----
   'brand-atlassian',
   'brand-jira',
   'brand-trello',
@@ -33,7 +48,7 @@ export const BRAND_ICON_IDS: ReadonlySet<string> = new Set([
   'brand-basecamp',
   'brand-todoist',
   'brand-airtable',
-  // ---- Docs and knowledge ----
+  // ---- Docs ----
   'brand-confluence',
   'brand-notion',
   'brand-google-workspace',
@@ -49,7 +64,7 @@ export const BRAND_ICON_IDS: ReadonlySet<string> = new Set([
   'brand-coda',
   'brand-obsidian',
   'brand-evernote',
-  // ---- Chat and meetings ----
+  // ---- Chat ----
   'brand-slack',
   'brand-microsoft-teams',
   'brand-zoom',
@@ -79,7 +94,7 @@ export const BRAND_ICON_IDS: ReadonlySet<string> = new Set([
   'brand-framer',
   'brand-excalidraw',
   'brand-webflow',
-  // ---- CRM and support ----
+  // ---- CRM ----
   'brand-salesforce',
   'brand-hubspot',
   'brand-zendesk',
@@ -94,7 +109,7 @@ export const BRAND_ICON_IDS: ReadonlySet<string> = new Set([
   'brand-dropbox',
   'brand-box',
   'brand-onedrive',
-  // ---- Payments and commerce ----
+  // ---- Payments ----
   'brand-stripe',
   'brand-paypal',
   'brand-shopify',

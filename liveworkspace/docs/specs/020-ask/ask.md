@@ -106,6 +106,10 @@ description in liveplanner). A passage carries its id, its tab's id and name, th
   times one in the text), then the rest in order, until the bounds are met. A follow-up is ranked with the earlier
   questions' words too, at a lower weight.
 - Bounds: 200 passages, 24,000 characters of passage text, 2,000 a passage, 200 a title. The server holds them again.
+- An app with **speaker notes** (livedocuments' slides, Work Tracker 1968) adds a passage of each slide's notes, kind
+  Speaker Notes, titled with the slide's name, belonging to the slide's tab. The notes share what the element passages
+  leave of the 24,000 characters, never less than a quarter of it, **evenly**: a short note keeps all its words and
+  hands what it does not use to the longer ones, which are cut to the same length (`notePassages`).
 - Earlier turns go as their question and answer alone (citations taken out); only the new question carries passages.
 
 The words are the person's own item, sent by the person who can read it: the server reads no item. An item kept
@@ -226,7 +230,7 @@ question is asked), how to go to a source, and its suggested questions.
 | ------------- | --------------------------------------------------------------------- | ---------------------------------- |
 | livediagram   | every tab's elements (labels, tables)                                 | its tab, the element selected      |
 | liveplanner   | every tab's elements, and every card (title, description, its status) | the card, on the tab that shows it |
-| livedocuments | every tab's elements                                                  | its tab, the element selected      |
+| livedocuments | every tab's elements, and every slide's speaker notes                 | its tab, the element selected      |
 | livedesign    | every tab's elements                                                  | its tab, the element selected      |
 | livehuddle    | every tab's elements                                                  | its tab, the element selected      |
 

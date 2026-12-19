@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { CommentThreadPopover, commentPopoverBox } from './CommentThreadPopover';
+import {
+  COMMENT_POPOVER_WIDTH,
+  CommentThreadPopover,
+  commentPopoverBox,
+} from './CommentThreadPopover';
 
 // The comment thread popover (docs/specs/012-collaboration/comment-mentions.md): the composer takes the
 // caret when the popover opens, including when its anchor lands a render after it, so what is typed
@@ -52,6 +56,18 @@ describe('CommentThreadPopover', () => {
     expect(screen.getByRole('button', { name: 'Close comments' }).className).toContain(
       'touch-target-y',
     );
+  });
+
+  it('keeps close inside the popover: the title gives way, the controls never shrink', () => {
+    addAnchor('a');
+    renderPopover('a');
+    const title = screen.getByRole('heading', { name: 'Comments' });
+    expect(title.className).toContain('min-w-0');
+    expect(title.className).toContain('truncate');
+    const controls = screen.getByRole('button', { name: 'Close comments' }).parentElement!;
+    expect(controls.className).toContain('shrink-0');
+    // Measured in the browser: a resolved thread's header (Send to Plan, Resolved, Reopen, close) needs 297px.
+    expect(COMMENT_POPOVER_WIDTH).toBeGreaterThanOrEqual(300);
   });
 
   it('focuses the composer once an anchor that lands later places it', () => {
@@ -151,6 +167,8 @@ describe('commentPopoverBox', () => {
   });
 
   it('flips left of an element at the right edge', () => {
-    expect(commentPopoverBox({ left: 1000, right: 1100, top: 50 }, 0, viewport).left).toBe(700);
+    expect(commentPopoverBox({ left: 1000, right: 1100, top: 50 }, 0, viewport).left).toBe(
+      1000 - 12 - COMMENT_POPOVER_WIDTH,
+    );
   });
 });

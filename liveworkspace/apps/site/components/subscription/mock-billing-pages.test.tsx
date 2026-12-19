@@ -118,7 +118,20 @@ describe('the mock checkout', () => {
       call.method === 'POST' ? { body: { url: TEAM_CHECKOUT.returnTo } } : { body: TEAM_CHECKOUT },
     );
     render(<MockCheckoutPage />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Pay and Subscribe' }));
+    const pay = await screen.findByRole('button', { name: 'Pay and Subscribe' });
+    // What paying agrees to, over the button that pays (Work Tracker 1953).
+    const terms = document.querySelector('[data-terms-consent]')!;
+    expect(terms.textContent).toBe(
+      'By continuing you agree to the Terms of Use and Privacy Policy.',
+    );
+    expect(terms.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Terms of Use' }).getAttribute('href')).toMatch(
+      /\/terms$/,
+    );
+    expect(screen.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href')).toMatch(
+      /\/privacy$/,
+    );
+    fireEvent.click(pay);
     await waitFor(() => expect(left.to).toEqual([TEAM_CHECKOUT.returnTo]));
     expect(sent[1]).toMatchObject({ method: 'POST', body: { action: 'pay' } });
     // Busy until the page has gone, so a second press pays nothing twice.

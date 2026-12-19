@@ -58,7 +58,8 @@ where it is and changes only how the next mark is made.
   editor's one `EditorModeState`), so a switch in either place updates the other and the palette
   in the same render.
 - **Nowhere else.** The tab menu holds no Mode section, and the tab bar and the Explorer offer none.
-- **A dropdown chip** (`ModeMenuChip`): on the start's rail a full-width row; beside the menu button a compact chip
+- **A dropdown chip** (`ModeMenuChip`, a thin wrapper over workbench's shared `SwitchMenuChip` and its menu `SwitchMenu`,
+  which the palette's Icons category side picker uses too; Work Tracker 1980): on the start's rail a full-width row; beside the menu button a compact chip
   (`compact`). Both show the current mode's icon, its name (not on a phone beside the menu button) and a chevron, on
   the faint tint the editor's menu-like controls use. A press opens the **mode menu** below it, hanging from its left
   edge. Choosing a row switches and closes the menu; Escape or a press outside closes it.

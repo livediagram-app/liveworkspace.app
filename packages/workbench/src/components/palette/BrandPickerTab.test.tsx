@@ -36,7 +36,7 @@ describe('the Brands side', () => {
     expect(brandBrowseGroups().every((g) => g.items.length === 0 && g.icon === null)).toBe(true);
     await ensureBrandIcons();
     const work = brandBrowseGroups().find((g) => g.id === 'work');
-    expect(work?.label).toBe('Work management');
+    expect(work?.label).toBe('Work');
     expect(work?.icon).not.toBeNull();
     const add = vi.fn();
     render(<BrandGrid icons={work!.items} addBrandIcon={add} />);

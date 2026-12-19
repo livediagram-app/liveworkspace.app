@@ -29,10 +29,10 @@
     "esbuild": "^0.28.2",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2008",
-    "prettier": "^3.10.2",
-    "turbo": "^2.11.14",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.16",
     "typescript": "^7.0.2",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.174.0"
   },
   "engines": {
     "node": ">=22",

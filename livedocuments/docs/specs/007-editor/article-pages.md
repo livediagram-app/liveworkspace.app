@@ -634,7 +634,10 @@ due dates, Activity, email), because it lives on an element: a **margin note**.
   size (half the 6 px gap above and below), so stacked markers never take each other's presses.
 - **Its name** says which it is and where it stands, for a screen reader: "Comment, 2 open",
   "Comment, no comments yet", "Comment, resolved"; "Action for Sam Lee", "Action, not assigned yet",
-  "Action for Sam Lee, done", "Action for Sam Lee, won't do".
+  "Action for Sam Lee, done", "Action for Sam Lee, won't do". In a list of threads and actions (Collaborate's rows,
+  the Inbox and its notices) it is named by the words it is on, quoted and cut to 80 characters ("“quarter”"), as
+  liveknowledge's notes are; a note whose words are gone keeps "Untitled" (`withNoteQuotes`,
+  `@liveworkspace/article/article-note-quotes`).
 - **It stays beside its text**: as the writing moves (typing above it, a new style, a page added),
   the marker moves with the text's first line, onto another page too, settled by the writer as a
   zone is.

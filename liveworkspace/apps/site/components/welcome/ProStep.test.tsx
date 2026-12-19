@@ -49,6 +49,13 @@ describe('the Pro for Individuals step', () => {
     expect(onOffered).toHaveBeenLastCalledWith(true);
     expect(screen.getByRole('list', { name: 'What Pro adds' }).children).toHaveLength(4);
     expect(screen.getByText('£8')).toBeTruthy();
+    // What Get Pro agrees to, under it, before the checkout (Work Tracker 1953).
+    expect(document.querySelector('[data-terms-consent]')?.textContent).toBe(
+      'By continuing you agree to the Terms of Use and Privacy Policy.',
+    );
+    expect(screen.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href')).toMatch(
+      /\/privacy$/,
+    );
     fireEvent.click(screen.getByRole('button', { name: /Get Pro/ }));
     await waitFor(() => expect(state.checkout).toHaveBeenCalledWith({ kind: 'user', id: 'me' }));
     expect(state.order).toEqual(['saved', 'checkout']);
@@ -61,5 +68,6 @@ describe('the Pro for Individuals step', () => {
     expect(onOffered).toHaveBeenLastCalledWith(false);
     expect(screen.getByText('You’re on Pro')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Get Pro/ })).toBeNull();
+    expect(document.querySelector('[data-terms-consent]')).toBeNull();
   });
 });

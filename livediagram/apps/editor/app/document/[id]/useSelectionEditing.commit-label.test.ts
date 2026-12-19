@@ -101,6 +101,21 @@ describe('commitLabel', () => {
     expect(s.setSelectedId).toHaveBeenLastCalledWith(null);
   });
 
+  // Work Tracker 1978: a starter's root opens on its placeholder; Escape before typing leaves it as placed, and the
+  // selection, so the screen reader hears "Selection cleared" rather than a stale "Selected".
+  it('leaves the selection when Escape leaves a dropped label still as it was placed', () => {
+    const root = { ...createShape('mind-node', 0, 0), label: 'Main idea' };
+    const s = setup(root, false, root.id);
+    markPlacedEdit(root.id);
+    leaveByEscape(() => s.editing.commitLabel(root.id, 'Main idea'));
+    expect(s.saved().label).toBe('Main idea');
+    expect(s.setSelectedId).toHaveBeenLastCalledWith(null);
+    const renamed = setup(root, false, root.id);
+    markPlacedEdit(root.id);
+    leaveByEscape(() => renamed.editing.commitLabel(root.id, 'Launch'));
+    expect(renamed.setSelectedId).not.toHaveBeenCalled();
+  });
+
   it('keeps the selection when something was typed, or when a click away leaves the dropped editor', () => {
     const typed = setup(cylinder, false, cylinder.id);
     markPlacedEdit(cylinder.id);

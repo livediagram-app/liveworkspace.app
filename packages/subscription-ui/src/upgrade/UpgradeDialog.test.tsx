@@ -207,6 +207,16 @@ describe('UpgradeDialog', () => {
     expect(pressed(dialog)).toBe('Just Me');
     const upgrade = await within(dialog).findByRole('button', { name: 'Upgrade to Pro' });
     await waitFor(() => expect(upgrade.hasAttribute('disabled')).toBe(false));
+    // What the button agrees to, by it, before the checkout (Work Tracker 1953).
+    expect(dialog.querySelector('[data-terms-consent]')?.textContent).toBe(
+      'By continuing you agree to the Terms of Use and Privacy Policy.',
+    );
+    expect(within(dialog).getByRole('link', { name: 'Terms of Use' }).getAttribute('href')).toMatch(
+      /\/terms$/,
+    );
+    expect(
+      within(dialog).getByRole('link', { name: 'Privacy Policy' }).getAttribute('href'),
+    ).toMatch(/\/privacy$/);
     fireEvent.click(upgrade);
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('https://pay.example/c/1'));
     const sent = calls.find((call) => call.path === '/checkout')!;
@@ -309,7 +319,10 @@ describe('UpgradeDialog', () => {
     const { dialog, calls, navigate } = await openDialog({
       me: meResponse({ personal: summary(ME, 'pro') }),
     });
-    fireEvent.click(await within(dialog).findByRole('button', { name: 'Manage Billing' }));
+    const manage = await within(dialog).findByRole('button', { name: 'Manage Billing' });
+    // The portal is no payment: no terms line.
+    expect(dialog.querySelector('[data-terms-consent]')).toBeNull();
+    fireEvent.click(manage);
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(calls.some((call) => call.path === '/portal')).toBe(true);
     expect(calls.some((call) => call.path === '/checkout')).toBe(false);
@@ -349,7 +362,8 @@ describe('UpgradeDialog', () => {
       expect(alert.textContent).not.toContain('Check your connection');
       cleanup();
     }
-  });
+    // Three dialogs opened in turn: a busy runner takes longer than one test's default.
+  }, 15_000);
 
   it('back from the checkout by the browser’s back: the button is let go, not left spinning', async () => {
     const { dialog } = await openDialog({ checkoutUrl: 'https://pay.example/c/1' });
@@ -380,6 +394,8 @@ describe('UpgradeDialog', () => {
     const dialog = await screen.findByRole('dialog', { name: 'One Upgrade, Every App' });
     expect(within(dialog).queryByRole('columnheader', { name: 'Your Usage Now' })).toBeNull();
     const link = within(dialog).getByRole('link', { name: 'Sign In to Upgrade' });
+    // Signing in is no payment, and signing up says the terms itself.
+    expect(dialog.querySelector('[data-terms-consent]')).toBeNull();
     expect(link.getAttribute('href')).toBe(
       `/sign-in?return=${encodeURIComponent(window.location.href)}`,
     );

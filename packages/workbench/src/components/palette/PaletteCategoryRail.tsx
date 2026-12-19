@@ -48,7 +48,7 @@ export function PaletteCategoryRail<T>({
   things: string;
   loading: boolean;
   loadingMessage: string;
-  // A control beside the search box (the Icons category's Icons | Stickers switch).
+  // A control on its own row above the search box, the panel's full width (the Icons category's side picker).
   searchAccessory?: ReactNode;
   // A row pinned to the bottom of the right pane, under its scrolling entries (the Icons category's Drop as Shape).
   itemsFooter?: ReactNode;
@@ -184,8 +184,9 @@ export function PaletteCategoryRail<T>({
   };
   return (
     <div className="flex flex-col">
-      <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2.5 max-sm:flex-wrap dark:border-slate-800">
-        {/* The switch first, the search after it (Thomas, 2026-12-18). */}
+      <div className="flex flex-col gap-2 border-b border-slate-100 px-3 py-2.5 dark:border-slate-800">
+        {/* The switch on a row of its own across the top, the search the full width under it (Thomas, 2026-12-19,
+            Work Tracker 1980). */}
         {searchAccessory}
         <SearchInput
           value={query}
@@ -371,8 +372,8 @@ function RailRow({
       >
         {icon}
       </span>
-      {/* The whole name, always (Work Tracker 1960): it wraps onto a second line in the rail rather than clip ("Payments
-          and commerce"), and a phone's chip is as wide as its name, the row scrolling sideways. */}
+      {/* The whole name, always (Work Tracker 1960): a long one wraps onto a second line in the rail rather than clip,
+          and a phone's chip is as wide as its name, the row scrolling sideways. */}
       <span
         data-rail-label=""
         className="min-w-0 flex-1 text-[12.5px] font-medium leading-[1.2] [overflow-wrap:anywhere] max-sm:flex-none max-sm:whitespace-nowrap"

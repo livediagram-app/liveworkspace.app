@@ -6,13 +6,15 @@ import { uiUnscaleStyle } from '../../lib/ui-scale';
 // A popover hanging under the Toolbar layout's strip (docs/specs/007-editor/toolbar-layout.md): More
 // and Search. Both are strip menus, so they share how they open, where they hang and how they close.
 
-// Clicks inside these don't count as "outside" a strip popover: the icon
-// filter's portalled dropdown menus, and any dialog a category body opens
-// (closing the popover would unmount it mid-edit).
+// Clicks inside these don't count as "outside" a strip popover: the portalled
+// dropdown and switch menus a category body opens (the Icons category's side
+// picker), and any dialog it opens (closing the popover would unmount it
+// mid-edit).
 // The popover's width on a desktop (the card's w-[26rem]), at design size.
 const STRIP_POPOVER_PX = 416;
 
-const INSIDE_SELECTOR = '[data-palette-dropdown-menu], [role="dialog"], [data-tour-popover]';
+const INSIDE_SELECTOR =
+  '[data-palette-dropdown-menu], [data-switch-menu], [role="dialog"], [data-tour-popover]';
 
 /** Whether the primary pointer is a finger (phones, tablets), where focusing a field raises the on-screen keyboard:
  *  the rule every dialog follows too (useFocusTrap). Read once per opening, inside the focus effect, so always in a
@@ -53,6 +55,9 @@ export function useStripPopover(rootRef: RefObject<HTMLElement | null>, ownSelec
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       const focus = document.activeElement;
+      // A switch menu open inside the popover (its menu portalled out of it) closes itself and hands focus back to
+      // its chip; the popover stays.
+      if (focus instanceof Element && focus.closest('[data-switch-menu]')) return;
       if (focus instanceof Element && focus.closest(ownSelector) && opener.current?.isConnected)
         opener.current.focus({ preventScroll: true });
       close();

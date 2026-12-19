@@ -14,8 +14,6 @@ export type EditorModeSwitchProps = {
   onChange: (mode: EditorMode) => void;
 };
 
-// The keyboard focus ring on the switch's light chrome surfaces: brand-500 (the shared default)
-// is only 2.65:1 on slate-50, so the switch steps to brand-600 there (3.91:1, WCAG 1.4.11) and
-// brand-400 on the dark surfaces.
-export const MODE_SWITCH_FOCUS =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:focus-visible:outline-brand-400';
+// The keyboard focus ring on the switch's light chrome surfaces: the shared switch's (workbench's SwitchMenu), brand-600
+// on light chrome and brand-400 on dark (WCAG 1.4.11).
+export { SWITCH_FOCUS as MODE_SWITCH_FOCUS } from '@liveworkspace/workbench/components/primitives/SwitchMenu';

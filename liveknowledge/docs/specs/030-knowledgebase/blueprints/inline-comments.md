@@ -12,7 +12,7 @@ storage, route or room op.
 | Term                      | Identifier                                                                                                                                         |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | note                      | an `article-note` element (`ArticleNoteElement`) and the `note` mark naming it (`ArticleRun.note`)                                                 |
-| anchor, the note's words  | the runs carrying its mark: `noteAnchorTexts(articles)` (`@liveknowledge/document` `article-note-anchors.ts`)                                      |
+| anchor, the note's words  | the runs carrying its mark: `noteAnchorTexts(articles)` (`@liveworkspace/article` `article-note-quotes.ts`)                                        |
 | holds a conversation      | `noteHoldsConversation(el)`: at least one comment, or an action                                                                                    |
 | detached                  | a note element no writing of the tab marks: `detachedNoteIds(tab)`; derived, never stored                                                          |
 | the note rows' entry      | `ReadingNoteEntry` (`apps/editor/components/page-notes/`), drawing nothing: the entry and the keys                                                 |

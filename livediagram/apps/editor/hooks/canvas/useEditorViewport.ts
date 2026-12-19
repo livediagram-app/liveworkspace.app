@@ -16,7 +16,7 @@ import {
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { use, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { browser } from 'react-dom';
-import { isBoxed, type Tab } from '@livediagram/document';
+import { isBoxed, type Element, type Tab } from '@livediagram/document';
 import {
   computeViewportCanvasRect,
   computeViewportCenter,
@@ -27,6 +27,7 @@ import { KEYBOARD_MARGIN_PX } from '@liveworkspace/workbench/hooks/canvas/useKey
 import { glideViewport, type ViewPose } from '@liveworkspace/workbench/lib/viewport-glide';
 import { onMapShown, type ScreenBox } from '@liveworkspace/workbench/lib/fit-clear-of-panel';
 import { revealFrame } from '@/lib/reveal-frame';
+import { takeLandedStarter } from '@/lib/starter-landing';
 import { tabFitView } from '@/lib/tab-fit-view';
 import { tabOpeningView, templateOpeningView } from '@/lib/tab-opening-view';
 import {
@@ -285,9 +286,17 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
       offFirstRunRef.current = false;
       return;
     }
-    if (window.innerWidth > OVERVIEW_ZOOM_BREAKPOINT_PX) return;
     const sel = deps.readSelection().selectedId;
     if (!sel || prev.has(sel) || !ids.has(sel)) return;
+    // A structure's starter (lib/starter-landing, Work Tracker 1978): the whole of it, on every screen, so no report
+    // or branch lands clipped at the edge.
+    const starter = takeLandedStarter(sel);
+    if (starter) {
+      const box = boxAround(els.filter((e) => starter.has(e.id)));
+      if (box) scrollToNew(box.x, box.y, box.width, box.height);
+      return;
+    }
+    if (window.innerWidth > OVERVIEW_ZOOM_BREAKPOINT_PX) return;
     const el = els.find((e) => e.id === sel);
     if (!el || !isBoxed(el)) return;
     scrollToNew(el.x, el.y, el.width, el.height);
@@ -428,4 +437,17 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
     isCentredOn,
     scrollIntoView,
   };
+}
+
+// The box around the boxed elements among `els` (a starter's arrows are pinned between its nodes); null for none.
+function boxAround(
+  els: readonly Element[],
+): { x: number; y: number; width: number; height: number } | null {
+  const boxes = els.filter(isBoxed);
+  if (boxes.length === 0) return null;
+  const left = Math.min(...boxes.map((b) => b.x));
+  const top = Math.min(...boxes.map((b) => b.y));
+  const right = Math.max(...boxes.map((b) => b.x + b.width));
+  const bottom = Math.max(...boxes.map((b) => b.y + b.height));
+  return { x: left, y: top, width: right - left, height: bottom - top };
 }

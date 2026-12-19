@@ -48,6 +48,18 @@ describe('the shared stack every product boots (scripts/e2e-stack/stack.mjs)', (
   });
 });
 
+// Every stack's Explorer pages name the app they stand in for (one-explorer.md "The Explorer on each app's address"),
+// so a stack on another block's ports (an agent's, a CI runner's) still reads as that app. Only livehuddle named
+// itself, so livediagram's stack on 3860 read as liveworkspace.app and its Explorer said it couldn't load.
+describe('the Explorer pages a stack serves', () => {
+  it("names the stack's own product unless its settings name another app", () => {
+    const source = read('scripts/e2e-stack/stack.mjs');
+    expect(source).toContain('settings.workspace?.appMeta ?? product');
+    expect(source).toContain('content="${workspaceApp}"');
+    expect(source).not.toMatch(/file && settings\.workspace\.appMeta &&/);
+  });
+});
+
 describe('the media service', () => {
   it('takes an inspector port and defaults it beside its own port', () => {
     const source = read('liveworkspace/apps/media/scripts/e2e-media.mjs');

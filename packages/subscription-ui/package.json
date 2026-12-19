@@ -10,6 +10,7 @@
     "./images": "./src/images/image-limits.ts",
     "./item-tier": "./src/item-tier/index.ts",
     "./provider": "./src/provider/index.ts",
+    "./terms-consent": "./src/TermsConsent.tsx",
     "./testing": "./src/testing.ts",
     "./testing/who": "./src/testing-who.tsx",
     "./usage-list": "./src/usage-list/UsageList.tsx"
@@ -32,9 +33,9 @@
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "jsdom": "^31.2.0",
+    "jsdom": "^31.3.0",
     "oxlint": "^1.98.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

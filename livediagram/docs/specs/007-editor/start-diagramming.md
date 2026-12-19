@@ -166,7 +166,8 @@ tray read the same key and follow each other as it changes.
 
 ## Changing mode
 
-The rail is led by the editor's mode switch, named and full width (`StartModeSwitch`, `ModeMenuChip`), so a tab
+The rail is led by the editor's mode switch, named and full width (`StartModeSwitch`, `ModeMenuChip`, over workbench's shared `SwitchMenuChip` and `SwitchMenu`, which the palette's Icons
+category side picker uses too; Work Tracker 1980), so a tab
 begun in the wrong mode changes before anything is made. It is the same switch as the one beside the menu button,
 which stays the way to change mode once the tab has content. It is drawn as a control, not a band: a field inset in the rail's
 top (12px round it, 16px from `sm`, in line with the categories), on its own paper with a border and a small shadow

@@ -220,8 +220,10 @@ export function useSelectionEditing(opts: {
         : ((target as { label?: string } | undefined)?.label ?? '');
     const edited = label !== before;
     // Escape out of the editor a drop (or a next note) opened, before anything was typed: back to nothing selected,
-    // as Escape after any other placement, so the tool keys work again (lib/placed-edit).
-    const leavesPlacement = takeEscapedPlacedEdit(elementId) && label === '';
+    // as Escape after any other placement, so the tool keys work again (lib/placed-edit). "Nothing typed" is the
+    // label as it was placed, not only an empty one: a structure's starter opens its root on a placeholder ("Main
+    // idea", Work Tracker 1978), and Escape there left the root selected and the reader hearing "Selected" still.
+    const leavesPlacement = takeEscapedPlacedEdit(elementId) && !edited;
     const removesEmpty = !!target && hugsText(target) && label.trim() === '';
     // A mind node grows to fit its label, in the same commit (docs/specs/009-elements/mind-node.md
     // "A node grows to fit its label").

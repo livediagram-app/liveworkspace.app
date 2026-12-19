@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { formatPrice, TIER_NAMES, type OrganisationBilling } from '@liveworkspace/subscription';
-import { billingErrorMessage, useBilling } from '@liveworkspace/subscription-ui';
+import { billingErrorMessage, TermsConsent, useBilling } from '@liveworkspace/subscription-ui';
 import { Button, Switch } from '@liveworkspace/ui';
 import { MUTED, SKELETON } from '../ui/classes';
 import { ProFor } from './TeamsTab';
@@ -84,6 +84,8 @@ export function BillingTab({
                 ? `${billing.seats} ${billing.seats === 1 ? 'seat' : 'seats'} at ${money(billing.unitAmount)} a month: ${money(billing.amount)} a month in all.`
                 : `One subscription for the teams you choose: ${money(billing.unitAmount)} a seat a month, ${billing.seats} ${billing.seats === 1 ? 'seat' : 'seats'} now.`}
             </p>
+            {/* What Subscribe agrees to, before the checkout (subscription.md "The terms before payment"). */}
+            {host && !subscribed ? <TermsConsent className={`text-xs ${MUTED}`} /> : null}
             {error ? (
               <p
                 role="alert"

@@ -40,16 +40,18 @@ export function articleTabMarkdown(tab: Tab): ArticleTabMarkdown {
     notes += out.notes;
     return out.markdown;
   });
+  // A comment's or an action's margin marker is no item beside the writing: it is never exported, so never counted.
+  const items = tab.elements.filter((el) => el.type !== 'article-note');
   let pictures = 0;
-  for (const el of tab.elements) if (el.type === 'image') pictures++;
+  for (const el of items) if (el.type === 'image') pictures++;
   return {
     markdown: texts.join('\n\\pagebreak\n\n'),
     articles: flows.length,
     // A spot holding a picture or chart is counted once, as that item; only the spots with nothing in them are named.
     leftOut: {
       pictures,
-      other: tab.elements.length - pictures,
-      zones: Math.max(0, zones - tab.elements.length),
+      other: items.length - pictures,
+      zones: Math.max(0, zones - items.length),
     },
   };
 }

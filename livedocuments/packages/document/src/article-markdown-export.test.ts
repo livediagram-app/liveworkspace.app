@@ -86,6 +86,16 @@ describe('articleTabMarkdown', () => {
     expect(out.leftOut).toEqual({ pictures: 2, other: 1, zones: 0 });
   });
 
+  it('never counts a comment’s or an action’s margin marker as an item left out', () => {
+    const out = articleTabMarkdown(
+      tabOf({ f: { blocks: [sample[3]!] } }, [
+        { id: 'n1', type: 'article-note', articleNote: 'comment' },
+      ]),
+    );
+    expect(out.leftOut).toEqual({ pictures: 0, other: 0, zones: 0 });
+    expect(articleLeftOutNote(out.leftOut)).toBe('');
+  });
+
   it('writes several articles in page order, the later ones headed rather than in front matter', () => {
     const second: ArticleFlow = { blocks: [sample[0]!, sample[3]!] };
     const out = articleTabMarkdown(tabOf({ f: { blocks: sample }, g: second }));

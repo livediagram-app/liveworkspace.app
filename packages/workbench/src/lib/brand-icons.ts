@@ -5,6 +5,7 @@
 
 import {
   BRAND_GROUPS,
+  brandGroupWords,
   paletteRank,
   type BrandGroup,
   type BrandIconDef,
@@ -18,10 +19,10 @@ export {
   type BrandIconDef,
 } from '@liveworkspace/icons';
 
-const GROUP_LABEL = Object.fromEntries(BRAND_GROUPS.map((g) => [g.id, g.label])) as Record<
-  BrandGroup,
-  string
->;
+// A group's name and the words it was once named by ("knowledge", "meetings", "support", "commerce"), built once.
+const GROUP_WORDS = Object.fromEntries(
+  BRAND_GROUPS.map((g) => [g.id, brandGroupWords(g.id)]),
+) as Record<BrandGroup, string>;
 
 /** A Brands tile's name ("Add Jira Logo"; its caption stays "Jira"): the word keeps a mark from sharing a name with
  *  an element type, Square the payments brand beside the Square shape (docs/specs/010-palette/brand-icons.md). */
@@ -29,10 +30,10 @@ export function brandTileLabel(name: string): string {
   return `Add ${name} Logo`;
 }
 
-/** What a Brands mark is found by beyond its name: its aliases ("JIRA", "G Suite"), what it is for, its group, and
+/** What a Brands mark is found by beyond its name: its aliases ("JIRA", "G Suite"), what it is for, its group's words, and
  *  the category's own names, so "brands" lists them all. */
 export function brandSearchKeywords(b: BrandIconDef): string {
-  return `${b.aliases} ${b.keywords} ${GROUP_LABEL[b.group]} ${b.id} brand brands logo`.toLowerCase();
+  return `${b.aliases} ${b.keywords} ${GROUP_WORDS[b.group]} ${b.id} brand brands logo`.toLowerCase();
 }
 
 /** The loaded marks of one group (or all), and for a query only those it matches, best first. Empty until the chunk

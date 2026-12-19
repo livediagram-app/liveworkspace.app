@@ -49,3 +49,34 @@ describe('a strip popover’s focus', () => {
     expect(document.activeElement).toBe(canvas);
   });
 });
+
+// Work Tracker 1980: a switch menu a category opens (the Icons side picker's, portalled out of the popover) is part of
+// it: a press on it keeps the popover open, and Escape there closes only the menu, which hands focus back to its chip.
+describe('a strip popover holding a switch menu', () => {
+  function withMenu() {
+    const opened = setup();
+    const menu = document.createElement('div');
+    menu.setAttribute('data-switch-menu', '');
+    const row = document.createElement('button');
+    menu.append(row);
+    document.body.append(menu);
+    return { ...opened, row };
+  }
+
+  it('stays open for a press on the menu', () => {
+    const { hook, row } = withMenu();
+    act(() => {
+      row.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    });
+    expect(hook.result.current.open).toBe(true);
+  });
+
+  it('stays open for Escape while focus is in the menu', () => {
+    const { hook, row } = withMenu();
+    row.focus();
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    });
+    expect(hook.result.current.open).toBe(true);
+  });
+});

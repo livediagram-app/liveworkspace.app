@@ -1,6 +1,12 @@
 import { nameChoiceViews, useNameCardAsked } from '@liveworkspace/workbench/lib/name-card';
 import { useMemo } from 'react';
-import { isBoxed, elementActions, type BoxedElement } from '@livedocuments/document';
+import {
+  articlesOf,
+  isBoxed,
+  elementActions,
+  noteAnchorTexts,
+  type BoxedElement,
+} from '@livedocuments/document';
 import { apiNotifyActionAssigned } from '@/lib/api-client';
 import {
   actionRowsFromElements,
@@ -101,12 +107,20 @@ export function useEditorComments({
   // through the helper. The memo keys on the element list identity
   // so a selection / pan / zoom that doesn't touch elements skips
   // recomputation.
+  // A margin note's row is named by the words it is on (docs/specs/007-editor/article-pages.md "Its name"): the
+  // writing is read only on a tab that has a note, so a tab without one never recomputes as its writing changes.
+  const hasNotes = activeTab.elements.some((el) => el.type === 'article-note');
+  const noteArticles = hasNotes ? activeTab.articles : undefined;
+  const noteQuotes = useMemo(
+    () => (noteArticles ? noteAnchorTexts(articlesOf({ articles: noteArticles })) : undefined),
+    [noteArticles],
+  );
   const commentRows = useMemo(() => {
     const boxed: BoxedElement[] = activeTab.elements.filter((el): el is BoxedElement =>
       isBoxed(el),
     );
-    return commentRowsFromElements(boxed);
-  }, [activeTab.elements]);
+    return commentRowsFromElements(boxed, noteQuotes);
+  }, [activeTab.elements, noteQuotes]);
 
   // Assigned-action state + handlers (docs/specs/012-collaboration/assigned-actions.md), the comments hook's
   // sibling: the popover open-id, the Assign Action dialog target, and
@@ -166,8 +180,8 @@ export function useEditorComments({
     const boxed: BoxedElement[] = activeTab.elements.filter((el): el is BoxedElement =>
       isBoxed(el),
     );
-    return actionRowsFromElements(boxed, accountUserId ?? selfParticipant.id);
-  }, [activeTab.elements, accountUserId, selfParticipant.id]);
+    return actionRowsFromElements(boxed, accountUserId ?? selfParticipant.id, noteQuotes);
+  }, [activeTab.elements, accountUserId, selfParticipant.id, noteQuotes]);
 
   // The visitor name prompt drives the chrome hide rule (palette / explorer / dock / tab bar all suppressed so the
   // visitor's focus is on it). Gated on `hydrated` so it only shows once the post-mount useLayoutEffect has replaced

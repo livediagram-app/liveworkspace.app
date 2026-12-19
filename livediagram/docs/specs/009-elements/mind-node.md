@@ -67,6 +67,11 @@ owns which.
 
 ## Placement
 
+The palette's **Mind Node** tile drops its starter: a centre ("Main idea") with four children ("Idea 1" to "Idea 4"),
+grown by Tab's own growth in the tree flow, the centre selected with its label open
+([Palette categories](../010-palette/palette-top-level-categories.md) "A structure shows itself grown, and drops what
+its card shows"). One lone node comes from Enter on a root.
+
 Default size **250×80**: wide enough for a phrase. 170×48 fits a couple of words
 and makes anything longer wrap or overflow, which is not what people type into a
 mind map.

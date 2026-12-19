@@ -15,6 +15,7 @@ import {
   useSubscription,
 } from '@liveworkspace/subscription-ui';
 import { Spinner } from '@liveworkspace/ui';
+import { TermsConsent } from '@liveworkspace/subscription-ui/terms-consent';
 import { SiteSubscription } from '@/components/subscription/SiteSubscription';
 import { ProIcon } from './art/pro';
 import { CheckIcon } from './icons';
@@ -141,6 +142,8 @@ function ProBody({ onOffered, beforeCheckout }: ProStepProps) {
               {busy ? <Spinner size={16} /> : null}
               <span className="text-optical-centre">Get Pro</span>
             </button>
+            {/* What Get Pro agrees to, before the checkout (subscription.md "The terms before payment"). */}
+            <TermsConsent className={`text-xs leading-normal ${FAINT}`} />
             {error ? (
               <p
                 role="alert"

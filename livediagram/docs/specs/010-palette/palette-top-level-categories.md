@@ -113,7 +113,8 @@ Two categories are galleries with sides rather than lists of tiles (Work Tracker
 Brands, Stickers) and **Shapes**, whose groups are the common diagramming notations (below). Shapes lists its groups
 down a left rail, each with its glyph, name and count, on the rail shell the Icons and Diagrams galleries share (Work
 Tracker 1956: never a segmented control or a row of badges across the top), with a footer naming the shape under the
-pointer; Icons picks its side from a Browse dropdown beside its search. Each opens on the side last used on this
+pointer; Icons picks its side from a side picker across its top, above its search (the start panel's mode switch
+control; Work Tracker 1980). Each opens on the side last used on this
 device, and searches every side at once, its results in labelled groups in the rail's order
 ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category" and "Icons category"). A Shapes tile
 keeps its id in every group it shows in, so a layout, Popular or a preset that names it still finds it.
@@ -221,22 +222,31 @@ preview rows, the most words and fewest diagrams per screen).
   preset's own colours), with their default rows, labels, values, arrows and colours, drawn by the export's headless
   renderer (`renderElementsToSvg`). A builder's change shows in its card at once; the two cannot drift. The person's
   remembered style is not applied: it is theirs, not the card's.
-- **A structure shows itself grown** (Work Tracker 1958, owner 2026-12-18: "you need to show what it looks like with
-  several nodes, otherwise they all just show a box"). Three tiles place the first node of a structure that grows as
-  you type, so their tap alone draws one lone box: **Mind Node**, **Org Chart** and **Flowchart**. Their cards show a
-  small sample grown from that first node by the same growth an editor's Tab runs (`planMindGrowth` with
-  `dressMindNode` and `dressMindConnector`; `planFlowchartStep` with `dressFlowchartStep` and
-  `dressFlowchartConnector`), in the tab's flow, spacing and colours:
-  - Mind Node: a centre ("Launch plan") with four branches (Goals, Team, Budget, Risks), in the tree flow a new map
-    starts in.
-  - Org Chart: Ana Kim, Head of Engineering, over three reports (Sam Lee, Design Lead; Priya Shah, Platform Lead;
-    Tom Reed, Product Lead), in the downward flow and the person look. Three people across is a big strip, so its
-    card takes a row of its own.
-  - Flowchart: Start, then the decision In stock?, whose Yes and No exits lead to Ship it and Reorder (three ranks,
-    so its labels still read on the card's plate).
-    The other ten tiles already place a whole graphic (Sequence its lifelines and messages, Timeline its milestones, the
-    Layers, Process and Relationships graphics their rows) and show exactly that. What a tap places does not change:
-    only the card's picture is grown.
+- **A structure shows itself grown, and drops what its card shows** (Work Tracker 1958, owner 2026-12-18: "you need
+  to show what it looks like with several nodes, otherwise they all just show a box"; Work Tracker 1978, owner
+  2026-12-19: "don't just drop 1 node, drop what is in the preview, multiple nodes"). Three tiles place the first node
+  of a structure that grows as you type: **Mind Node**, **Org Chart** and **Flowchart**. Each has a **starter**: a few
+  nodes grown from that first node by the same growth an editor's Tab runs (`planMindGrowth` with `dressMindNode` and
+  `dressMindConnector`; `planFlowchartStep` with `dressFlowchartStep` and `dressFlowchartConnector`), in the tab's
+  flow, spacing and colours. The card draws the starter, and adding the tile drops it: one definition per structure
+  (`@liveworkspace/element-model/structure-starter`), so the card and the drop never drift. Its words are placeholders
+  that say what goes there:
+  - Mind Node: a centre (Main idea) with four branches (Idea 1 to Idea 4), in the tree flow a new map starts in.
+  - Org Chart: Manager over three reports (Report 1 to Report 3), each with Role on its second line, in the downward
+    flow and the person look. Three people across is a big strip, so its card takes a row of its own.
+  - Flowchart: Start, then a Decision whose Yes and No exits lead to Step 1 and Step 2 (three ranks, so its labels
+    still read on the card's plate).
+    The drop is a real map or chart, so Tab, Enter, Tidy and growth work on it as on one grown by hand. It is grown on
+    its own, so nothing already on the canvas moves, and lands as **one change**: one undo step, and one change to
+    everyone in a shared document, never a burst of single adds. Its first node lands where the tile's one node would
+    (where it is dropped, tapped or drawn, or the viewport's centre on Enter), the rest laid out from it as the card
+    shows, and that first node is selected with its label open and its placeholder selected, so the first key names it. The view then brings the **whole starter** into view, on every screen (a minimal pan, zooming out only when it cannot fit), so an org chart dropped on a phone never lands with its outer reports clipped at the edges.
+    Escape before typing leaves the selection, as after any palette drop. The same tile anywhere it appears (Popular, the
+    Toolbar strip, Search) drops the same starter: its glyph already draws several nodes. A Participant has no
+    structure tile ([Share roles](../013-workspace/share-roles.md) "The Participant palette"): it grows a map from a
+    selected node. The other ten tiles already place a whole graphic as one element (Sequence its lifelines and
+    messages, Timeline its milestones, the Layers, Process and Relationships graphics their rows) and show and drop
+    exactly that.
 - **In the tab's look and the viewer's half**: the active tab's scheme, canvas, type and finish, each colour the
   scheme painted redrawn in this viewer's appearance, on the backdrop the canvas paints (light on a light canvas, dark
   on a dark one), as the canvas draws the tab.
