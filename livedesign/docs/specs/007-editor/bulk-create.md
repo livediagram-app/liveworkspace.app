@@ -153,7 +153,8 @@ aside (Tools stays open, its view kept, as footer-tools-menu.md "Stepping aside"
   picture on the template to connect it." until one is);
 - **Back to Bulk Create**, which Escape also does.
 
-The peek ends when the view closes, when a run starts, and on a wide window. The tool is never taller than the
+While it peeks, the pressed element keeps its selection outline but not its toolbar or its "Selected Text" label,
+which would cover the chips on the template. The peek ends when the view closes, when a run starts, and on a wide window. The tool is never taller than the
 drawer's room under its band, so Create stays on screen.
 
 ## Collaboration

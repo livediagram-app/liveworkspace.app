@@ -31,6 +31,7 @@ import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
 import { useToast } from '@/hooks/ui/useToast';
 import { isTidyable } from '@/lib/stroke-tidy';
+import { useBulkCreatePeek } from '@/components/bulk-create/bulk-create-open';
 
 // The floating selection toolbars (docs/specs/008-canvas/canvas-and-palette.md): the single-selection popover
 // and the marquee multi-selection toolbar, each riding a sibling wrapper
@@ -73,10 +74,13 @@ export function CanvasSelectionToolbars({
   // While a selection is moved, resized or reshaped the toolbars stand down and stop measuring
   // (docs/specs/008-canvas/canvas-performance.md); they come back at the new place when it ends.
   const moving = selectionMoving(useCanvasGesture());
-  const toolbarsStale = quickRingOpen || moving;
+  // Bulk Create's peek on a phone (bulk-create.md "On a phone"): its bar names the pressed element and holds its
+  // columns, so the toolbar and its label stand down and leave the template's chips in view; the outline stays.
+  const bulkPeek = useBulkCreatePeek();
+  const toolbarsStale = quickRingOpen || moving || bulkPeek;
   const editor = useOptionalEditorContext();
   const toast = useToast();
-  const multiStale = moving;
+  const multiStale = moving || bulkPeek;
   const {
     elements,
     readOnly,
