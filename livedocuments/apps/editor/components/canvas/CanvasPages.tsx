@@ -16,7 +16,7 @@ import {
 } from '@livedocuments/document';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import { useCurrentPageFollow } from '@/hooks/canvas/useCurrentPageFollow';
-import { useReaderInsightsRecorder } from '@/components/reader-insights/useReaderInsightsRecorder';
+import { ReaderInsightsRecorder } from '@/components/reader-insights/ReaderInsightsRecorder';
 import { usePageImageSources } from './page-image-access';
 import { PagePanel, type PagePanelTab } from './PagePanel';
 import { articleTitlesOf, shownPageName } from '@/lib/article-page-name';
@@ -90,8 +90,6 @@ export function CanvasPages({
   // Followed over the whole row: on a stack `pages` is the page in front alone, and the row coming back would read as
   // every other page added (the first of them taken for the page someone is on).
   const pageFollow = useCurrentPageFollow(view.rowPages ?? pages, !!edit && !bare);
-  // A reader's pages for Reader Insights (docs/specs/012-collaboration/reader-insights.md "What is recorded").
-  useReaderInsightsRecorder(view.rowPages ?? pages);
   // The pages with nothing on them, for their Use a Layout invite (docs/specs/007-editor/pages-mode.md "An empty
   // page offers a layout, quietly"): one pass over the elements as they settle (not every frame of a drag), O(n log
   // p), only while someone may edit.
@@ -188,6 +186,8 @@ export function CanvasPages({
   const row = view.rowPages ?? pages;
   return (
     <>
+      {/* A reader's pages for Reader Insights (docs/specs/012-collaboration/reader-insights.md "What is recorded"). */}
+      <ReaderInsightsRecorder pages={view.rowPages ?? pages} />
       {stack && pages[0] ? (
         <FlashcardStackSheets
           card={pages[0]}
