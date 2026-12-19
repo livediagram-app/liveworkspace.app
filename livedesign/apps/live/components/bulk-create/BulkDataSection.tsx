@@ -124,7 +124,7 @@ export function BulkDataSection({
                 rows={5}
                 spellCheck={false}
                 placeholder={'Name,Role,Photo\nJane Doe,Designer,https://…'}
-                className="w-full resize-y rounded-lg border border-slate-200 bg-white p-2 font-mono text-xs text-slate-800 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+                className="w-full resize-y rounded-lg border border-slate-200 bg-white p-2 font-mono text-xs text-slate-800 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
               <div className="flex gap-2">
                 <Button size="sm" onClick={() => readCsv('Pasted CSV', csv)}>
