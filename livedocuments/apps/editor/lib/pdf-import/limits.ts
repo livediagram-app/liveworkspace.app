@@ -22,3 +22,11 @@ export const PDF_MAX_EDGE_PX = IMPORT_IMAGE_MAX_EDGE_PX;
 export const PDF_SIGNATURE_WINDOW = 1024;
 /** Pictures handed to the pipeline and not yet stored, at most: its own concurrency. */
 export const PDF_STORE_CONCURRENCY = IMPORT_IMAGE_CONCURRENCY;
+/** The most of one page's text its slide's speaker notes take (D82). */
+export const PDF_NOTES_PAGE_MAX = 2000;
+/** The most text one import puts in speaker notes, all pages together: the deck saves whole, within 256 KB (D82). */
+export const PDF_NOTES_BUDGET = 64_000;
+
+/** The room each page's notes have in a PDF of `pages` pages: the page cap, less when the budget is shared wider. */
+export const pdfNotesRoom = (pages: number): number =>
+  Math.min(PDF_NOTES_PAGE_MAX, Math.floor(PDF_NOTES_BUDGET / Math.max(1, pages)));

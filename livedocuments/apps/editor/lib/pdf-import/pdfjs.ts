@@ -47,6 +47,26 @@ const BROWSER_WORKERS: WorkerFactories = {
   inPage: () => import('pdfjs-dist/legacy/build/pdf.worker.mjs'),
 };
 
+// PDF.js's image decoders compiled to WebAssembly (D83): JBIG2 (scanned black-and-white pages) and OpenJPEG (JPEG 2000
+// pictures). Each is its own asset the bundler emits beside the chunks, fetched only when a page holds such a picture;
+// without them those pictures would draw blank. ICC colour profiles keep PDF.js's own conversion (no qcms).
+export const PDF_WASM_FILES: Readonly<Record<string, () => URL>> = {
+  'jbig2.wasm': () => new URL('pdfjs-dist/wasm/jbig2.wasm', import.meta.url),
+  'openjpeg.wasm': () => new URL('pdfjs-dist/wasm/openjpeg.wasm', import.meta.url),
+};
+
+/** Where PDF.js's worker asks the page for a decoder's bytes (`useWorkerFetch: false`): from the bundled asset. A file
+ *  this does not ship (a CMap, a standard font) is refused, and PDF.js goes on without it. */
+export class PdfBinaryData {
+  async fetch({ kind, filename }: { kind: string; filename: string }): Promise<Uint8Array> {
+    const url = kind === 'wasmUrl' ? PDF_WASM_FILES[filename]?.() : undefined;
+    if (!url) throw new Error(`PDF import ships no ${kind} file ${filename}`);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${filename}: ${response.status}`);
+    return new Uint8Array(await response.arrayBuffer());
+  }
+}
+
 let loading: Promise<Pdfjs> | null = null;
 const loadPdfjs = () => (loading ??= import('pdfjs-dist/legacy/build/pdf.mjs'));
 
@@ -86,6 +106,10 @@ async function openWith(
     data: bytes.slice(),
     ...(worker ? { worker } : {}),
     useSystemFonts: true,
+    // The decoders come through PdfBinaryData on the page, from the bundle's own assets (D83).
+    useWasm: true,
+    useWorkerFetch: false,
+    BinaryDataFactory: PdfBinaryData,
     stopAtErrors: false,
     enableXfa: false,
   });

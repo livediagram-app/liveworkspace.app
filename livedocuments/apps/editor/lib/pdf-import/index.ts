@@ -3,13 +3,13 @@
 // comes back named.
 
 import { MAX_TAB_BYTES } from '@livedocuments/api-schema';
-import type { Tab } from '@livedocuments/document';
+import { pagesOf, type Tab } from '@livedocuments/document';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import type { ImportImageOutcome, ImportImageSession } from '../import-images';
 import { tabBytes } from '../tab-bytes';
 import type { ReportLine } from '../office-import/report';
 import { buildPdfTab, type PdfPagePicture } from './build-tab';
-import { pageAltText } from './alt-text';
+import { pageAltText, pageNotesText } from './alt-text';
 import { PdfImportError, type PdfImportFailure } from './errors';
 import { pdfRenderSize, pdfTabKind, type PdfKindChoice, type PdfPageKind } from './layout';
 import {
@@ -17,6 +17,7 @@ import {
   PDF_MAX_PAGES,
   PDF_SIGNATURE_WINDOW,
   PDF_STORE_CONCURRENCY,
+  pdfNotesRoom,
 } from './limits';
 import type { PdfSource } from './pdfjs';
 import { pdfImportReport, pdfImportSummary } from './report';
@@ -41,8 +42,11 @@ type PdfImportDeps = {
   open?: (bytes: Uint8Array) => Promise<PdfSource>;
 };
 
+/** A slide page's speaker notes: its PDF page's text (D82). */
+export type PdfSlideNotes = { pageId: string; notes: string };
+
 type PdfImportResult =
-  | { ok: true; tab: Tab; summary: string; failures: ReportLine[] }
+  | { ok: true; tab: Tab; slides?: PdfSlideNotes[]; summary: string; failures: ReportLine[] }
   | { ok: false; failure: PdfImportFailure; count?: number };
 
 const SIGNATURE = [0x25, 0x50, 0x44, 0x46, 0x2d]; // %PDF-
@@ -66,13 +70,16 @@ const A4_PT = { widthPt: 595, heightPt: 842 };
 
 const FAILED_PAGE: ImportImageOutcome = { ok: false, failure: 'unsupported' };
 
+/** A page drawn, with its whole text kept for the speaker notes. */
+type DrawnPage = PdfPagePicture & { text: string };
+
 /** Each page drawn, read and handed to the session, at most PDF_STORE_CONCURRENCY stores in flight. */
 async function drawPages(
   source: PdfSource,
   session: ImportImageSession,
   onProgress: (done: number) => void,
-): Promise<PdfPagePicture[]> {
-  const pictures: PdfPagePicture[] = [];
+): Promise<DrawnPage[]> {
+  const pictures: DrawnPage[] = [];
   const inFlight = new Set<Promise<void>>();
   let done = 0;
   for (let n = 1; n <= source.numPages; n++) {
@@ -80,12 +87,12 @@ async function drawPages(
     const index = n - 1;
     let blob: Blob | null = null;
     let size = { widthPt: 0, heightPt: 0 };
-    let alt = '';
+    let text = '';
     try {
       const page = await source.page(n);
       size = { widthPt: page.widthPt, heightPt: page.heightPt };
       try {
-        alt = pageAltText(await page.text());
+        text = await page.text();
         const { width, height } = pdfRenderSize(size);
         blob = await page.render(width, height);
       } finally {
@@ -94,7 +101,7 @@ async function drawPages(
     } catch (error) {
       debugLog('[pdf-import]', 'page-failed', { page: n, error: String(error) });
     }
-    pictures[index] = { ...size, alt, outcome: FAILED_PAGE };
+    pictures[index] = { ...size, alt: pageAltText(text), text, outcome: FAILED_PAGE };
     if (blob) {
       const { width, height } = pdfRenderSize(size);
       const stored: Promise<void> = session
@@ -113,6 +120,16 @@ async function drawPages(
   }
   await Promise.all(inFlight);
   return pictures;
+}
+
+// Each slide page's notes, its page's text within the room the import's budget gives it; pages with no text have none.
+function slideNotes(tab: Tab, pages: readonly DrawnPage[]): PdfSlideNotes[] {
+  const room = pdfNotesRoom(pages.length);
+  const ids = pagesOf(tab).map((page) => page.id);
+  return pages.flatMap((page, i) => {
+    const notes = pageNotesText(page.text, room);
+    return notes ? [{ pageId: ids[i]!, notes }] : [];
+  });
 }
 
 export async function importPdfFile(file: Blob, deps: PdfImportDeps): Promise<PdfImportResult> {
@@ -146,9 +163,11 @@ export async function importPdfFile(file: Blob, deps: PdfImportDeps): Promise<Pd
     const bytesSaved = tabBytes(tab);
     debugLog('[pdf-import]', 'built', { bytes: bytesSaved, pages: total, kind });
     if (!deps.offline && bytesSaved > MAX_TAB_BYTES) return refuse('too-large-for-tab');
+    const slides = kind === 'slide' ? slideNotes(tab, pictures) : [];
     return {
       ok: true,
       tab,
+      ...(slides.length > 0 ? { slides } : {}),
       summary: pdfImportSummary(total),
       failures: pdfImportReport(pictures.map((p) => p.outcome)),
     };

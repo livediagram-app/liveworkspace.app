@@ -216,7 +216,8 @@ export function useTabImport({
 
   // Import a PDF into the active tab (docs/specs/020-import-export/pdf-import.md): each page drawn in the browser by
   // the lazily loaded PDF.js, stored through the import image pipeline as a picture, then the same single undo step.
-  // A slide deck or an article keeps its kind; an empty tab takes the switch's, or the first page's. Never throws.
+  // A slide deck or an article keeps its kind; an empty tab takes the switch's, or the first page's. A slide's notes
+  // go to the Slide Deck, as a PowerPoint's do. Never throws.
   const importPdfIntoActiveTab = async (
     active: Tab | undefined,
     file: File,
@@ -243,6 +244,8 @@ export function useTabImport({
     if (!result.ok)
       return { status: 'error', error: pdfErrorMessage(result.failure, result.count) };
     replaceActiveTabContent(result.tab);
+    // Each slide's speaker notes are its page's whole text (pdf-import.md "Its words become its description").
+    if (result.slides) onSlidesImported?.(activeId, result.slides);
     track('Tab', 'Imported', 'PDF');
     return {
       status: 'done',
