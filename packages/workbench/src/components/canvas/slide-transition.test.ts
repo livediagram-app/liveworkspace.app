@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   SETTLE_FAILSAFE_MS,
   SLIDE_VIEW_TRANSITION_UPDATE,
+  slideMoveWay,
   slideTransitionType,
   whenScreenSettles,
 } from './slide-transition';
@@ -23,6 +24,12 @@ describe('slideTransitionType', () => {
     expect(slideTransitionType('slide', 0, 5)).toBe('slide-forward');
   });
 
+  it('moves a step its own way, so a Loop wrap to the first slide goes forward', () => {
+    expect(slideTransitionType('slide', 4, 0, 1)).toBe('slide-forward');
+    expect(slideTransitionType('slide', 0, 4, -1)).toBe('slide-back');
+    expect(slideTransitionType('slide', 4, 0)).toBe('slide-back');
+  });
+
   it('crosses the two with Fade, whichever way', () => {
     expect(slideTransitionType('fade', 2, 3)).toBe('slide-fade');
     expect(slideTransitionType('fade', 3, 2)).toBe('slide-fade');
@@ -31,6 +38,15 @@ describe('slideTransitionType', () => {
   it('cuts with None, and does not animate a move that goes nowhere', () => {
     expect(slideTransitionType('none', 2, 3)).toBeNull();
     expect(slideTransitionType('slide', 2, 2)).toBeNull();
+  });
+});
+
+describe('slideMoveWay', () => {
+  it('takes a step its own way and a jump by where it lands', () => {
+    expect(slideMoveWay(4, 0, 1)).toBe('forward');
+    expect(slideMoveWay(1, 2, -1)).toBe('back');
+    expect(slideMoveWay(4, 0)).toBe('back');
+    expect(slideMoveWay(0, 4)).toBe('forward');
   });
 });
 

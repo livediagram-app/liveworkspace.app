@@ -19,6 +19,7 @@ import { useFocusReturn } from '@liveworkspace/workbench/hooks/ui/useFocusReturn
 import { CANVAS_ROOT_SELECTOR } from '@liveworkspace/workbench/lib/canvas-selectors';
 import { startTypedTransition } from '@liveworkspace/workbench/lib/view-transition';
 import {
+  slideMoveWay,
   slideTransitionType,
   whenScreenSettles,
 } from '@liveworkspace/workbench/components/canvas/slide-transition';
@@ -51,6 +52,9 @@ export function PresentationHost() {
   // The slide last asked for. React holds a transition while a View Transition runs, so `at` lags behind quick
   // presses; a step counts from here instead, and every press lands (presentation-mode.md "Motion").
   const asked = useRef<number | null>(null);
+  // Which way the move last asked for travels: a step's own way (Next wrapping to the first slide with Loop on still
+  // goes forward), a jump's by where it lands. Null for a slide that changed under the deck (a peer's edit).
+  const travelled = useRef<'forward' | 'back' | null>(null);
   // Device-local presenter settings (docs/specs/012-collaboration/presentation-mode.md). Owned by the deck hook, because
   // the camera reads them too.
   const config = slideDeck?.config;
@@ -78,6 +82,7 @@ export function PresentationHost() {
       prevAt.current = null;
       prevShown.current = null;
       asked.current = null;
+      travelled.current = null;
       return;
     }
     const before = prevAt.current;
@@ -93,7 +98,11 @@ export function PresentationHost() {
       root.toggleAttribute('data-hide-pointer', cfg.hidePointer);
     }
     // The same slide at a new place (a peer's edit) moves nothing.
-    if (before !== null && shown !== shownBefore) setDirection(at > before ? 'forward' : 'back');
+    const way = travelled.current;
+    // Kept while a later move is still on its way, so its commits travel the same way.
+    if (asked.current === null) travelled.current = null;
+    if (before !== null && shown !== shownBefore)
+      setDirection(way ?? (at > before ? 'forward' : 'back'));
   }, [at, shown, configRef]);
 
   // The entrance: the first slide is held hidden until fullscreen has landed and the slide is fitted to it, so the
@@ -142,7 +151,9 @@ export function PresentationHost() {
       }
     }
     asked.current = target;
-    const type = slideTransitionType(config.transition, from, target);
+    // A step travels its own way, so Next wrapping to the first slide (Loop) still moves forward.
+    travelled.current = slideMoveWay(from, target, step);
+    const type = slideTransitionType(config.transition, from, target, step);
     if (type) startTypedTransition(type, () => slideDeck.setPresentingAt(target));
     else slideDeck.setPresentingAt(target);
     return target;

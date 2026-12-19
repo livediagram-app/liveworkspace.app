@@ -25,6 +25,7 @@ import { useFocusReturn } from '@liveworkspace/workbench/hooks/ui/useFocusReturn
 import { CANVAS_ROOT_SELECTOR } from '@liveworkspace/workbench/lib/canvas-selectors';
 import { startTypedTransition } from '@liveworkspace/workbench/lib/view-transition';
 import {
+  slideMoveWay,
   slideTransitionType,
   whenScreenSettles,
 } from '@liveworkspace/workbench/components/canvas/slide-transition';
@@ -91,6 +92,7 @@ export function PresentationHost() {
       prevShown.current = null;
       asked.current = null;
       askedBuild.current = null;
+      travelled.current = null;
       return;
     }
     const before = prevAt.current;
@@ -208,15 +210,8 @@ export function PresentationHost() {
       slideDeck.setPresentingAt(target);
     };
     // A step travels its own way, so Next wrapping to the first slide (Loop) still moves forward.
-    const forward = step !== undefined ? step === 1 : target > from;
-    travelled.current = forward ? 'forward' : 'back';
-    const moved = slideTransitionType(config.transition, from, target);
-    const type =
-      moved === 'slide-forward' || moved === 'slide-back'
-        ? forward
-          ? 'slide-forward'
-          : 'slide-back'
-        : moved;
+    travelled.current = slideMoveWay(from, target, step);
+    const type = slideTransitionType(config.transition, from, target, step);
     if (type) startTypedTransition(type, land);
     else land();
     return target;

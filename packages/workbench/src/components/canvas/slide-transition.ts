@@ -23,15 +23,24 @@ export const SLIDE_VIEW_TRANSITION_UPDATE: Record<SlideTransitionType | 'default
   default: 'none',
 };
 
-/** The type a move from slide `from` to slide `to` runs as, or null when it does not animate (None, or no move). */
+/** Which way a move from slide `from` to slide `to` travels: a step (`step`, one slide either way) its own way, so
+ *  Next wrapping from the last slide to the first (Loop) still goes forward; a jump by where it lands. */
+export function slideMoveWay(from: number, to: number, step?: 1 | -1): 'forward' | 'back' {
+  if (step !== undefined) return step === 1 ? 'forward' : 'back';
+  return to > from ? 'forward' : 'back';
+}
+
+/** The type a move from slide `from` to slide `to` runs as (its way by `slideMoveWay`), or null when it does not
+ *  animate (None, or no move). */
 export function slideTransitionType(
   transition: SlideTransition,
   from: number,
   to: number,
+  step?: 1 | -1,
 ): Exclude<SlideTransitionType, 'slide-in'> | null {
   if (transition === 'none' || from === to) return null;
   if (transition === 'fade') return 'slide-fade';
-  return to > from ? 'slide-forward' : 'slide-back';
+  return slideMoveWay(from, to, step) === 'forward' ? 'slide-forward' : 'slide-back';
 }
 
 /** Calls `ready` once the screen has settled for the first slide: at once where there is no fullscreen to wait for,
