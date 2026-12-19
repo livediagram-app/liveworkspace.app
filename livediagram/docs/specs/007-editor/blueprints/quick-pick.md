@@ -50,7 +50,9 @@ is; this records how it is built.
 - `components/palette/QuickPickMenu.tsx`: `QuickPickMenu({ at, name, onRemove, onClose })`, the workbench
   `ContextMenu` (a bottom sheet on a phone) labelled "Quick Pick menu", a `MenuHeader` with the pick's name and one
   plain `MenuActionRow`, **Remove From Quick Pick**.
-- `QuickPick` takes `onRemove(def)`; `useQuickPick` returns `{ picks, remove }`.
+- `QuickPick` takes `onRemove(def)`, which `ToolbarPalette` binds to `removePick(mode, def.id)`; each pick sits in a
+  `PickHold` span carrying its `contextmenu`, `useLongPress` and Shift+F10 / Menu-key handlers. `useQuickPick` reads
+  `useRemovedPicks(mode)` beside the recents and passes them to `quickPickIds`.
 - `components/palette/quick-pick-use.ts`: `quickPickable(categories, hasImage)`, `tileForPending(tiles, pending)`,
   `tileForDrag(tiles, dataTransfer)`; a `dataTransfer` without `getData` carries no tile.
 - `components/palette/palette-tile-drag.ts`: `tileDragPayload(action)` names the `{mime, value}` a tile's drag carries
@@ -124,7 +126,7 @@ is; this records how it is built.
 - `components/palette/quick-pick-use.test.ts`: offered tiles, armed and dragged tiles found.
 - `lib/quick-pick.test.ts` (removal): removed recents and starters leave the slots, the offered fill, the removed
   persist across a reload, a use brings one back first, the cap.
-- `components/palette/QuickPick.remove.test.tsx`: right-click opens the menu named for the pick, Remove takes it out at
+- `components/palette/QuickPick.test.tsx` ("Remove From Quick Pick"): right-click opens the menu named for the pick, Remove takes it out at
   once, the long press opens the same menu and its lift presses nothing, Shift+F10 opens it, a right-click elsewhere on
   the strip opens nothing, a use brings it back.
 - `components/palette/QuickPick.test.tsx`: placement after the selection mode and before the first category, keys,
