@@ -100,7 +100,7 @@ function Field({
       </label>
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-slate-400 dark:text-slate-500"
+        className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-slate-400 dark:text-slate-400"
       >
         {icon}
       </span>
@@ -122,7 +122,7 @@ function Field({
           type="button"
           aria-label={`Clear ${label}`}
           onClick={() => onChange('')}
-          className="absolute inset-y-0 right-1 my-auto flex size-7 cursor-pointer items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          className="absolute inset-y-0 right-1 my-auto flex size-7 cursor-pointer items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
         >
           <ClearIcon size={14} />
         </button>
@@ -152,7 +152,7 @@ function OptionChip({
         onClick={onPress}
         className={`flex h-7 min-w-9 cursor-pointer items-center justify-center rounded-md border px-2 text-[13px] font-semibold leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-600 pointer-coarse:h-10 pointer-coarse:min-w-11 motion-reduce:transition-none ${
           on
-            ? 'border-brand-600 bg-brand-600 text-white dark:border-brand-500 dark:bg-brand-500'
+            ? 'border-brand-700 bg-brand-700 text-white dark:border-brand-600 dark:bg-brand-600'
             : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white'
         }`}
       >
@@ -162,14 +162,13 @@ function OptionChip({
   );
 }
 
+// Drawn only while there are matches to step through.
 function StepButton({
   label,
-  disabled,
   onPress,
   children,
 }: {
   label: string;
-  disabled: boolean;
   onPress: () => void;
   children: ReactNode;
 }) {
@@ -178,9 +177,8 @@ function StepButton({
     <button
       type="button"
       aria-label={label}
-      disabled={disabled}
       onClick={onPress}
-      className="flex size-7 cursor-pointer items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-35 pointer-coarse:size-10 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+      className="flex size-7 cursor-pointer items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-600 pointer-coarse:size-10 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
     >
       {children}
     </button>
@@ -251,7 +249,6 @@ function walkRows(e: KeyboardEvent<HTMLElement>) {
   const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
   if (!keys.includes(e.key)) return;
   const rows = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[data-find-row]')];
-  if (rows.length === 0) return;
   const at = rows.indexOf(document.activeElement as HTMLButtonElement);
   const next =
     e.key === 'Home'
@@ -290,7 +287,6 @@ export function FindReplaceView(props: FindReplaceViewProps) {
 
   const count = matches.length;
   const replaceable = matches.some((m) => m.target.held === null);
-  const nameOf = new Map(groups.map((g) => [g.tabId, g.name] as const));
   const empty = count === 0 ? emptyLine({ query, scope, hasText, matchCase, wholeWord }) : null;
 
   // Enter steps (Shift: back), Alt+Enter replaces every match; in Replace, Enter replaces the one in hand.
@@ -370,10 +366,10 @@ export function FindReplaceView(props: FindReplaceViewProps) {
                 ? ''
                 : `${(current + 1).toLocaleString('en-GB')} of ${count.toLocaleString('en-GB')}`}
             </span>
-            <StepButton label="Previous match" disabled={count === 0} onPress={props.onPrevious}>
+            <StepButton label="Previous match" onPress={props.onPrevious}>
               <UpIcon size={16} />
             </StepButton>
-            <StepButton label="Next match" disabled={count === 0} onPress={props.onNext}>
+            <StepButton label="Next match" onPress={props.onNext}>
               <DownIcon size={16} />
             </StepButton>
           </span>
@@ -397,12 +393,16 @@ export function FindReplaceView(props: FindReplaceViewProps) {
         >
           {groups.map((g) => {
             if (g.first >= FIND_REPLACE_ROWS_MAX) return null;
-            const headingId = `${findId}-tab-${g.first}`;
             const rows = matches.slice(g.first, Math.min(g.first + g.count, FIND_REPLACE_ROWS_MAX));
             return (
-              <section key={g.tabId} role="group" aria-labelledby={headingId} className="pb-2">
+              <section
+                key={g.tabId}
+                role="group"
+                aria-label={`${g.name}, ${g.count.toLocaleString('en-GB')} ${g.count === 1 ? 'match' : 'matches'}`}
+                className="pb-2"
+              >
                 <h3
-                  id={headingId}
+                  aria-hidden
                   className="sticky top-0 z-10 flex items-baseline gap-1.5 bg-white/95 px-1 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500 backdrop-blur-sm dark:bg-slate-900/95 dark:text-slate-400"
                 >
                   <span className="truncate normal-case tracking-normal text-slate-800 dark:text-slate-100">
@@ -417,7 +417,7 @@ export function FindReplaceView(props: FindReplaceViewProps) {
                       key={`${g.first + i}`}
                       match={m}
                       index={g.first + i}
-                      tabName={nameOf.get(m.target.tabId) ?? ''}
+                      tabName={g.name}
                       current={current === g.first + i}
                       onGoTo={props.onGoTo}
                     />

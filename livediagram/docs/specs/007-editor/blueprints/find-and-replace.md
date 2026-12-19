@@ -54,7 +54,7 @@ records how it is built.
 ## Interfaces and contracts
 
 - `@liveworkspace/workbench/lib/find/replace-text`: `replaceInRuns(runs, ranges, by)` and
-  `replaceInString(text, ranges, by)`, moved here from livedocuments' and liveknowledge's `lib/find/find-replace.ts`
+  `replaceInString(text, ranges, by)`, moved here from `livedocuments/apps/editor/lib/find/find-replace.ts` and `liveknowledge/apps/editor/lib/find/find-replace.ts`
   (both import it now), and `matchContext(text, start, end, radius)` returning `{ before, match, after, cutStart,
 cutEnd }` with line breaks as spaces and cuts at a word within 8 characters of the radius.
 - `components/find-replace/find-replace-targets.ts`: `FindReplaceField`, `FindReplaceTarget`, `targetsOfTab(tab)`,
@@ -130,7 +130,7 @@ cutEnd }` with line breaks as spaces and cuts at a word within 8 characters of t
 
 - Fields are labelled ("Find", "Replace with"); options are buttons with `aria-pressed` and full names ("Match case",
   "Whole word"); the scope is the shared `SegmentedRadio` (a radio group named "Where to look").
-- The list: one `role="group"` per tab, `aria-labelledby` its heading; rows are buttons whose accessible name is
+- The list: one `role="group"` per tab, named "Payments, 3 matches" (its visible "Payments · 3" heading is hidden from a screen reader, which would read it run together); rows are buttons whose accessible name is
   `rowName` ("Square on Payments: …Payment Service…, locked"); Up / Down / Home / End move focus between rows.
 - The summary is a `role="status"` polite region. Contrast of the match tint holds 4.5:1 for slate-900 text in light
   and slate-50 in dark. Touch targets 44 px under a coarse pointer.

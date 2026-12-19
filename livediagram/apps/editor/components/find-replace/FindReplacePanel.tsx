@@ -73,7 +73,9 @@ export function FindReplacePanel({ sheet }: Pick<ToolViewContext, 'sheet'>) {
   useEffect(() => {
     if (scope !== 'all') return;
     let live = true;
-    void Promise.resolve(loadAll())
+    // A sweep that throws or rejects still ends the loading: what loaded is searched, the rest counted out.
+    void Promise.resolve()
+      .then(() => loadAll())
       .catch(() => {})
       .finally(() => {
         if (live) setLoading(false);
@@ -122,11 +124,12 @@ export function FindReplacePanel({ sheet }: Pick<ToolViewContext, 'sheet'>) {
   const current = useMemo(() => sameMatchAgain(was, matches, tabRank), [was, matches, tabRank]);
 
   const goTo = (index: number) => {
-    const m = matches[index];
-    if (!m) return;
+    // Always one of the matches: a row, a step or the one after a replace.
+    const m = matches[index]!;
     setWas({ key: matchKey(m), place: placeOf(m, tabRank) });
     const tab = tabs.find((t) => t.id === m.target.tabId);
     const el = tab?.elements.find((e) => e.id === m.target.elementId);
+    // Gone between the search and the press (the tab switched or closed under it): nothing to go to.
     if (!tab || !el) return;
     if (tab.id !== activeId) {
       // Aimed before it lands, so the tab's entry fit leaves the view on the match.
