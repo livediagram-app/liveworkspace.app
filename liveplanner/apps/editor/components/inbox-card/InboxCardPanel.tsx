@@ -137,7 +137,10 @@ function InboxCardBody({
 
   const reads = useItemPanelReads(plan, cardId, NO_TRAIL);
 
-  if (loading) return <InboxCardLoading />;
+  // A thread row opens the card once the plan's threads have come, so the panel's first draw already has the thread to
+  // open on and reply to (the panel takes both when it opens, and a thread that came after would be missed).
+  const awaitingThread = focus.kind === 'thread' && threadsCtx?.threads.status === 'loading';
+  if (loading || awaitingThread) return <InboxCardLoading />;
   if (gone || !item) return <InboxCardGone reason={gone ?? 'deleted'} />;
 
   const { openOn, replyTo } = openingOf(

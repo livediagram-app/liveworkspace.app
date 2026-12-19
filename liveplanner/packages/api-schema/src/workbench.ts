@@ -276,6 +276,18 @@ const WORKBENCH_ROUTES: readonly RouteShape[] = [
   shape('POST', 'projects/:doc/items/:p/comments/resolve'),
   shape('POST', 'projects/:doc/items/:p/comments/reopen'),
   shape('DELETE', 'projects/:doc/items/:p/comments/:p'),
+  // The card threads (a card's comments): read, start, reply, edit, react, resolve, rename, share and delete. A card
+  // ticket's frame (the Inbox's whole card) reads and writes them as the person, the api judging the role per route.
+  shape('GET', 'projects/:doc/threads'),
+  shape('POST', 'projects/:doc/items/:p/threads'),
+  shape('DELETE', 'projects/:doc/threads/:p'),
+  shape('POST', 'projects/:doc/threads/:p/comments'),
+  shape('PUT,DELETE', 'projects/:doc/threads/:p/comments/:p'),
+  shape('POST', 'projects/:doc/threads/:p/comments/:p/reactions'),
+  shape('POST', 'projects/:doc/threads/:p/resolve'),
+  shape('POST', 'projects/:doc/threads/:p/reopen'),
+  shape('PUT', 'projects/:doc/threads/:p/title'),
+  shape('POST', 'projects/:doc/threads/:p/cards'),
   shape('PUT', 'projects/:doc/item-types'),
   shape('GET,POST', 'projects/:doc/sheets'),
   shape('DELETE', 'projects/:doc/sheets/:p'),

@@ -19,6 +19,9 @@ export type WorkbenchPort = {
 export function createWorkbenchPort(origin: string, win: Window): WorkbenchPort {
   const listeners = new Set<(message: WorkbenchToPageMessage) => void>();
   const logged = new Set<string>();
+  // The Inbox's latest focus, kept for a listener that subscribes later: the host posts it the moment it hears hello,
+  // before the plan has loaded and the card's view is there to listen, so a late listener would never hear it.
+  let lastFocus: WorkbenchToPageMessage | null = null;
   const logOnce = (line: string, type: string) => {
     const key = `${line} ${type}`;
     if (logged.has(key)) return;
@@ -31,6 +34,7 @@ export function createWorkbenchPort(origin: string, win: Window): WorkbenchPort 
     const parsed = parseWorkbenchMessage(event.data, 'to-page');
     if ('ignored' in parsed) return logOnce('[workbench] message-ignored', parsed.ignored);
     if ('invalid' in parsed) return logOnce('[workbench] message-invalid', parsed.invalid);
+    if (parsed.type === 'liveplanner:inbox-focus') lastFocus = parsed;
     listeners.forEach((l) => l(parsed));
   };
   win.addEventListener('message', onMessage);
@@ -40,6 +44,7 @@ export function createWorkbenchPort(origin: string, win: Window): WorkbenchPort 
     send: (message) => win.parent.postMessage(message, origin),
     subscribe: (listener) => {
       listeners.add(listener);
+      if (lastFocus) listener(lastFocus);
       return () => listeners.delete(listener);
     },
     close: () => {
