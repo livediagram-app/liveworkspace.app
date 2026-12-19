@@ -98,7 +98,7 @@ its length in missions, its icon and a **Done** tick once taken. Any lesson runs
 ## The Dashboards tour
 
 The Plan tour's third track, on a dashboard: [Layout View](#dashboards-layout-view), started from the footer's
-**Start Dashboards Tour** button. Dashboard Settings › **Show Me** runs the same Layout View
+**Start Dashboards Tour** button. **Show Me** in Configure Dashboard runs the same Layout View
 ([Plan tabs](plan-tabs.md) "Show Me").
 
 - **On offer** while an Editor's dashboard is on screen: not to a Participant or a Viewer, not in an embed, not

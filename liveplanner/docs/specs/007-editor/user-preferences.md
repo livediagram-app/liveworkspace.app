@@ -277,7 +277,7 @@ type UserPreferences = {
   // Dashboards Tour rows each add or remove their own track.
   planTourTracks?: PlanTourTrack[];
   // The Forms tour's record (docs/specs/030-forms/forms.md "The Forms tour"), written as a run starts and ends; it feeds
-  // the Settings row and, while true, keeps the tour off the Learn button. Show Me Around in the form's cog panel
+  // the Settings row and, while true, keeps the tour off the Learn button. Show Me Around in Configure Form
   // reruns it. Missing / undefined === not seen.
   formTourSeen?: boolean;
   // DEAD (../004-interface-design/colour-picker.md "Custom colours"): Custom colours are kept with the project's tabs, not per user.

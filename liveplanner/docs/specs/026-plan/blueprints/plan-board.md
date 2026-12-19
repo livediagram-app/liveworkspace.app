@@ -95,6 +95,18 @@ SetupDialog.tsx          the setup dialog Setup Board and Setup Sheet share, on 
 SetupHeroArt.tsx         `setupBoardHeroArt` (lanes and a card mid-drag) and `setupSheetHeroArt` (cells, one ringed):
                          the `art` SetupDialog's HeroDialogHeader (@liveworkspace/ui/dialog-hero) wears; Help in its
                          actions, its close only while `dismissible`
+configure/ConfigureDialog.tsx
+                         the Configure every plan surface shares (configure.md): ClusterPanel (anchored to its corner
+                         tool, else centred), the slot toolbar first in a slot, `presets` under "Suggested for This
+                         {kind}", children as Fine-Tune tiles (configure-parts.tsx: ConfigurePresetCard, ConfigureTile,
+                         ConfigureSectionTile, the ConfigureSectionsProvider BoardSettingsSection reads) or `inline`
+configure/configure-hero-arts.tsx
+                         the Sheet, Form, Dashboard, Chart and Slot Configure heroes
+configure/board-preset-cards.tsx, configure/board-summary.ts
+                         Configure Board's presets as cards, and each part's summary line
+hooks/plan/configure-store.ts
+                         the surface the corner's Configure tool opens (board, sheet, form, dashboard) and whether it is
+                         open (`useRegisterConfigurable`, `setConfiguring`, `useConfiguringHere`)
 configure/BoardConfigureHeroArt.tsx
                          `boardConfigureHeroArt`: Configure Board's header, `ClusterPanel`'s optional `hero` (the
                          panel draws HeroDialogHeader in place of its plain title row, the band under its sheet
