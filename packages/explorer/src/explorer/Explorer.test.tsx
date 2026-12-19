@@ -329,7 +329,7 @@ describe('<Explorer>', () => {
       ['New Document', 'Decks, articles and infographics'],
       ['New Design', 'Graphics, photos and 3D'],
       ['New Subfolder', 'Inside this folder'],
-      ['New Project', 'A file in every app, connected'],
+      ['New Project', 'Connected files across many apps'],
     ]);
     fireEvent.click(screen.getByRole('menuitem', { name: /New Design/ }));
     expect(onCreate).toHaveBeenLastCalledWith({ folderId: 'f9', teamId: null }, 'livedesign');

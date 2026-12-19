@@ -15,7 +15,7 @@ const ChevronGlyph = lucideGlyph(lucideChevronRight, 14);
 
 export const NEW_PROJECT_WORDS = {
   label: 'New Project',
-  line: 'A file in every app, connected',
+  line: 'Connected files across many apps',
 } as const;
 
 export function NewProjectItem() {

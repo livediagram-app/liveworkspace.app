@@ -16,7 +16,7 @@ import { BrowserIcon } from '../host';
 import { TeamPage } from '../TeamPane';
 import { useExplorer } from '../context';
 import { LazyDriveSyncPill as DriveSyncPill } from '../../drive/drive-context';
-import { filesCountOf, type SpaceTab } from './space';
+import { filesCountOf, type FilesCountNote, type SpaceTab } from './space';
 import { SpaceShell } from './SpaceShell';
 
 export function SpacePage({
@@ -27,13 +27,15 @@ export function SpacePage({
 }: {
   space: TrashSpace;
   tab: SpaceTab;
-  /** How many the Files tab counts, when its list is loaded whole. */
-  filesCount?: number | null;
+  /** What the open Files list says of its count (space.ts FilesCountNote): how many once loaded whole, 'none' past
+   *  the index's cap, null while it reads; left out where no Files root list is open. */
+  filesCount?: FilesCountNote;
   /** The open tab's content. */
   children: ReactNode;
 }) {
   const { client } = useExplorer();
-  const count = filesCountOf(client, space, filesCount);
+  // A count kept for the page wins; else what the list says (reading, or nothing).
+  const count = filesCountOf(client, space, filesCount) ?? filesCount;
   if ('team' in space && space.team)
     return (
       <TeamPage teamId={space.team} tab={tab} filesCount={count}>
@@ -56,7 +58,7 @@ function OwnSpacePage({
 }: {
   space: TrashSpace;
   tab: SpaceTab;
-  filesCount: number | null;
+  filesCount: FilesCountNote;
   children: ReactNode;
 }) {
   const offline = 'offline' in space;

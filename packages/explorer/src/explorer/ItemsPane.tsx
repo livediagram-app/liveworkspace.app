@@ -41,7 +41,7 @@ import { ListView } from './ListView';
 import { SharedList } from './SharedList';
 import { TeamNotFound } from './TeamPane';
 import { SpacePage } from './space-tabs/SpacePage';
-import { SPACE_TAB_LABELS } from './space-tabs/space';
+import { SPACE_TAB_LABELS, type FilesCountNote } from './space-tabs/space';
 import { NotFoundCard } from './NotFoundCard';
 import { folderFallbackOf, useArrivedFromDelete } from './delete-arrival';
 import { PaneHeader, type Crumb } from './PaneHeader';
@@ -222,9 +222,16 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   }, [client, trashWhole, trashTeam, trashShown]);
   // The Library tab counts what its root lists: the items and the folders beside them (Work Tracker 1504), so a
   // library of folders alone never reads 0. The kind chips count items only, as they filter items.
-  // Past the index's cap the tab shows none, as before.
-  const libraryTabCount =
-    libraryCounts && !libraryCounts.more ? libraryCounts.total + libraryCounts.folders : null;
+  // Past the index's cap the tab shows none, and keeps no room for one. While the root reads it counts soon (the tab
+  // keeps its room); a read that can't count it (a filter set, a failed read) leaves it to the tabs' own read of the
+  // root (useFilesCount), so the badge never goes missing (Work Tracker 1991).
+  const libraryTabCount: FilesCountNote = libraryCounts
+    ? libraryCounts.more
+      ? 'none'
+      : libraryCounts.total + libraryCounts.folders
+    : spaceRoot && !lensOn && state.loading
+      ? null
+      : undefined;
   useFirstLoadFanIn(root, !state.loading);
   // The same view's list drawn another way (a layout, a team library's sort, a filter or Which apps) never fans in.
   useEndFanInOnChange(`${mode}|${librarySort}|${list?.key ?? ''}`);

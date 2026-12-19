@@ -228,7 +228,7 @@ connected at once by liveworkspace's Start a Project (`/kits`, [../010-site/site
 Project"). It is one row like the rest, under a hairline (`NewProjectItem`, Work Tracker 1678): ringed in a kit's apps'
 colours (liveplanner, livediagram, livedocuments, livehuddle) over a faint wash of them, it holds those four apps'
 real logos in a 2 by 2 grid in its tile's place (`KitGrid`, 34 px square: each logo white on its app's colour), then
-**New Project** over "A file in every app, connected" (which may wrap and never truncates), then a chevron at its end.
+**New Project** over "Connected files across many apps" (owner, 2026-12-19, Work Tracker 1992), which may wrap and never truncates,, then a chevron at its end.
 Pointed at or focused, the wash deepens and the chevron steps on (still under reduced motion, but for the wash); focus
 also draws the ring. It is a link, so it opens in a new tab like any. A New that makes the kind alone, with no menu,
 offers none. Home's Start a Project bar keeps the overlapping logos (`KitMarks`).
@@ -384,7 +384,7 @@ below, so it never covers the What You Can Make heading over the tiles (Work Tra
 A bar sits under the tiles, in an app and in no app, the grid's full width and 44 px tall, far shorter than a tile:
 **Start a Project**, to liveworkspace's `/kits` ([../010-site/site.md](../010-site/site.md) "Start a Project"). Its
 icon is a kit's apps' marks stacked (liveplanner, livediagram, livedocuments, livehuddle), then its name over the line
-"A file in every app, connected", as in the New menus (`NewProjectItem`), and a chevron. It
+"Connected files across many apps", as in the New menus (`NewProjectItem`), and a chevron. It
 wears the tiles' border and surface, and the tiles' hover.
 
 Each tile opens the app's start on that kind's category, **before anything is made** (Work Tracker 1617): it is a
@@ -1146,6 +1146,15 @@ between them, the same on every space and in every app's Explorer:
   Dashboard reads it too, once its own read has answered or failed (so its read goes first), and only while the page
   knows no count for the space: the count shows on every tab once known (an unknown count's kept room after Files
   stood as a wide empty gap on the Dashboard, where it never came). Every tab sits the same gap from the next.
+  **The Files count shows wherever it can be known, and never leaves an empty gap** (owner, 2026-12-19, Work Tracker
+  1991: "quite often the "Files" tab badge just goes missing leaving a weird gap"): in a folder (opened from a link
+  as much as from the space), on Files with a filter set, and after a list that couldn't count, the root is read once
+  to count it, as on another tab; Offline counts the items and folders at its root from this browser's own list, with
+  no read. A count is in one of three states: **known** (the badge), **coming** (a read is out: the badge's room is
+  kept, unseen, so the count lands without moving the tabs) and **none** (a root past the index's count cap, a read
+  that failed, or a host with no Offline list): no badge and no room, so Files sits the same gap from the next tab
+  as every other tab. Once known, the count (or that there is none, past the cap) is kept for the page, so moving
+  between tabs and folders reads nothing more.
 - **Each tab is its own address**, so Back, a new tab and an old link all land where they should. **Assets is a
   folder of tabs in the row** (owner, 2026-12-11, Work Tracker 1717: "it should work like tab folders in the footer of
   the editor"): on any other tab the row shows **Assets** alone, folded, as a folder chip (the editors' stacked folder

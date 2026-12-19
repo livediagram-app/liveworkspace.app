@@ -161,11 +161,12 @@ export function spaceTabIdOf(tab: SpaceTab, view: ExplorerView): string {
 }
 
 // How many a space's Files tab counts, kept for the page's life so the count stays while another tab is open (only
-// the Files list reads it). One map per index client, as data/trash-count.ts keeps its counts, so two clients (an
-// account's and another's, or two tests') never share a count. Bounded by the spaces a person is in.
-const filesCountStores = new WeakMap<object, Map<string, number>>();
+// the Files list reads it), or 'none' for a root past the index's count cap, so no tab reads it again. One map per index
+// client, as data/trash-count.ts keeps its counts, so two clients (an account's and another's, or two tests') never
+// share a count. Bounded by the spaces a person is in.
+const filesCountStores = new WeakMap<object, Map<string, number | 'none'>>();
 
-function filesCountsOf(client: object): Map<string, number> {
+function filesCountsOf(client: object): Map<string, number | 'none'> {
   let counts = filesCountStores.get(client);
   if (!counts) {
     counts = new Map();
@@ -174,15 +175,21 @@ function filesCountsOf(client: object): Map<string, number> {
   return counts;
 }
 
-/** The space's Files count: the one just read, else the last one read on this page by this client. */
+/** What a page knows of its space's Files count (one-explorer.md "A space's tabs", Work Tracker 1991): how many;
+ *  'none' when there is none to show (a root past the index's count cap); null while the open Files list reads the
+ *  root and will count it; undefined when the page knows nothing, and the tabs read the root once to count it. */
+export type FilesCountNote = number | 'none' | null | undefined;
+
+/** The space's Files count: the one just read (or 'none', past the cap), else the last one read on this page by this
+ *  client, else null. */
 export function filesCountOf(
   client: object,
   space: TrashSpace,
-  fresh: number | null | undefined,
-): number | null {
+  fresh: FilesCountNote,
+): number | 'none' | null {
   const key = spaceKeyOf(space);
   const filesCounts = filesCountsOf(client);
-  if (typeof fresh === 'number') {
+  if (typeof fresh === 'number' || fresh === 'none') {
     filesCounts.set(key, fresh);
     return fresh;
   }
@@ -202,10 +209,10 @@ export function moveFilesCount(
   if (!by || item.folderId !== null || item.archivedAt) return () => {};
   const key = spaceKeyOf({ team: item.teamId });
   const kept = filesCounts.get(key);
-  if (kept === undefined) return () => {};
+  if (typeof kept !== 'number') return () => {};
   filesCounts.set(key, Math.max(0, kept + by));
   return () => {
     const now = filesCounts.get(key);
-    if (now !== undefined) filesCounts.set(key, Math.max(0, now - by));
+    if (typeof now === 'number') filesCounts.set(key, Math.max(0, now - by));
   };
 }

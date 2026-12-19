@@ -386,7 +386,7 @@ describe('Start a Project', () => {
       const { container, unmount } = render(<WorkKinds app="liveplanner" apps={apps} />);
       const link = screen.getByRole('link', { name: /^Start a Project/ });
       expect(link.getAttribute('href')).toMatch(/\/kits$/);
-      expect(link.textContent).toContain('A file in every app, connected');
+      expect(link.textContent).toContain('Connected files across many apps');
       // After the tiles, not beside the heading.
       expect(container.querySelector('ul')!.nextElementSibling).toBe(link);
       unmount();

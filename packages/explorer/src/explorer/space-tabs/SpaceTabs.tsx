@@ -10,8 +10,9 @@
 // one selected. The chip only folds and unfolds: nothing opens until a kind is chosen (owner, 2026-12-12). An Assets
 // page opens unfolded.
 //
-// The row never moves when a tab is chosen (Work Tracker 1719): a tab whose count is still unknown keeps a badge's
-// room, so the count landing never pushes the tabs after it.
+// The row never moves when a tab is chosen (Work Tracker 1719): a tab whose count is coming keeps a badge's room, so
+// the count landing never pushes the tabs after it; a tab with no count to show keeps none, so it never stands
+// apart from the next by an empty gap (Work Tracker 1991).
 //
 // The Trash tab shows only while the space's Trash holds something (Work Tracker 1716, useTrashTabCount), and is the
 // space's Trash target hidden or not: while something of the space drags it appears and wakes (dashed, "Drop to
@@ -90,7 +91,8 @@ export function SpaceTabs({
   /** Every tab the space offers, Trash included: it is drawn only while its Trash holds something. */
   tabs: readonly SpaceTab[];
   current: SpaceTab;
-  /** The tabs that count: a number, or null while it is unknown (its badge's room kept). */
+  /** The tabs that count: a number, null while it is coming (its badge's room kept), or undefined when there is none
+   *  to show (no badge and no room). */
   counts?: Partial<Record<SpaceTab, number | null>>;
   /** The Assets folder's kinds, where the page adds its own (a team's Brand); else the host's for the space. */
   kinds?: readonly AssetKind[];
