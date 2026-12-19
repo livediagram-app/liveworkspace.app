@@ -23,6 +23,7 @@ describe('WORKBENCH_MESSAGE_TYPES', () => {
       'liveplanner:place',
       'liveplanner:open',
       'liveplanner:inbox-focus',
+      'liveplanner:inbox-reply',
       'liveplanner:card-ready',
       'liveplanner:card-gone',
       'liveplanner:card-acted',
@@ -258,6 +259,16 @@ describe('parseWorkbenchMessage, workspace scope', () => {
 });
 
 describe('parseWorkbenchMessage, the Inbox card page', () => {
+  it('reads the Inbox’s reply key at the page alone', () => {
+    expect(parseWorkbenchMessage({ type: 'liveplanner:inbox-reply', v: 1 }, 'to-page')).toEqual({
+      type: 'liveplanner:inbox-reply',
+      v: 1,
+    });
+    expect(
+      parseWorkbenchMessage({ type: 'liveplanner:inbox-reply', v: 1 }, 'to-workbench'),
+    ).not.toEqual({ type: 'liveplanner:inbox-reply', v: 1 });
+  });
+
   const focus = (f: unknown) =>
     parseWorkbenchMessage(
       { type: 'liveplanner:inbox-focus', v: 1, cardId: 'card1', focus: f },

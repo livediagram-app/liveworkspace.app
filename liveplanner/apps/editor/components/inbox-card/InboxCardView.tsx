@@ -59,6 +59,8 @@ function InboxCardFrame() {
   useEffect(() => {
     if (!port) return;
     return port.subscribe((message) => {
+      // R pressed in the Inbox's list: the caret goes to the card's reply box, as R inside the card does.
+      if (message.type === 'liveplanner:inbox-reply') focusReplyBox();
       if (message.type !== 'liveplanner:inbox-focus') return;
       setShown({ cardId: message.cardId, focus: message.focus });
     });
@@ -76,10 +78,7 @@ function InboxCardFrame() {
     }
     e.preventDefault();
     if (action.kind === 'reply') {
-      const box =
-        document.querySelector<HTMLElement>('[data-card-composer] textarea') ??
-        document.querySelector<HTMLElement>('[data-inbox-focus="thread"] textarea');
-      box?.focus();
+      focusReplyBox();
       return;
     }
     port?.send({ type: 'liveplanner:card-keys', v: 1, key: action.key });
@@ -114,4 +113,12 @@ function InboxCardFrame() {
       onOpenCard={(cardId) => setShown({ cardId, focus: CARD_FOCUS })}
     />
   );
+}
+
+/** The caret in the card's reply box: the composer, else the ringed thread's own box. */
+function focusReplyBox(): void {
+  const box =
+    document.querySelector<HTMLElement>('[data-card-composer] textarea') ??
+    document.querySelector<HTMLElement>('[data-inbox-focus="thread"] textarea');
+  box?.focus();
 }

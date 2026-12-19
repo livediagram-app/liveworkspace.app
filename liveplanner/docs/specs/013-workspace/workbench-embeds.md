@@ -180,7 +180,9 @@ and on every request, never more than their token reaches.
   is drawn; `liveplanner:card-gone` `{ cardId, reason: 'deleted' | 'no-access' }` when it can't be; `liveplanner:card-acted`
   `{ cardId, verb: 'reply' | 'resolve' | 'edit' }` when the reader acts in it; `liveplanner:card-keys` `{ key }` for an
   Inbox key (`j`, `k`, `e`, `h`, `u`, `Enter`, `Escape`) pressed while no field of the card has the keyboard. `r` is
-  the card's own: it puts the keyboard in the reply box.
+  the card's own: it puts the keyboard in the reply box. R pressed in the Inbox's list sends `liveplanner:inbox-reply`
+  to the page, which puts the caret in the same reply box. A theme change in the Inbox is sent as `liveplanner:theme`
+  in place: the frame is never loaded again and no new ticket is asked.
 - **States.** Until the card is drawn the page shows the card's skeleton; a plan in the Trash or a card not in it
   says `card-gone` and draws nothing more; an ended session says `liveplanner:ended` as any workbench page does.
 

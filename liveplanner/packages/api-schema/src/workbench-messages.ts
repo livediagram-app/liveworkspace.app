@@ -87,6 +87,8 @@ export type InboxFocusMessage = {
   cardId: string;
   focus: InboxCardFocus;
 };
+// R pressed in the Inbox while its list had the keyboard: the card page puts the caret in the card's reply box.
+export type InboxReplyMessage = { type: 'liveplanner:inbox-reply'; v: 1 };
 export type CardReadyMessage = {
   type: 'liveplanner:card-ready';
   v: 1;
@@ -126,7 +128,13 @@ export type PageToWorkbenchMessage =
   | CardActedMessage
   | CardKeysMessage;
 export type WorkbenchToPageMessage =
-  HelloAckMessage | TicketMessage | RevealMessage | ThemeMessage | OpenMessage | InboxFocusMessage;
+  | HelloAckMessage
+  | TicketMessage
+  | RevealMessage
+  | ThemeMessage
+  | OpenMessage
+  | InboxFocusMessage
+  | InboxReplyMessage;
 type WorkbenchMessage = PageToWorkbenchMessage | WorkbenchToPageMessage;
 
 export const WORKBENCH_MESSAGE_TYPES = [
@@ -143,6 +151,7 @@ export const WORKBENCH_MESSAGE_TYPES = [
   'liveplanner:place',
   'liveplanner:open',
   'liveplanner:inbox-focus',
+  'liveplanner:inbox-reply',
   'liveplanner:card-ready',
   'liveplanner:card-gone',
   'liveplanner:card-acted',
@@ -323,6 +332,7 @@ function openTargetOf(to: unknown): WorkbenchOpenTarget | null {
 }
 
 const TO_PAGE: Record<string, Parser> = {
+  'liveplanner:inbox-reply': () => ({ type: 'liveplanner:inbox-reply', v: 1 }),
   'liveplanner:inbox-focus': (m) => {
     const focus = inboxFocusOf(m.focus);
     return isId(m.cardId) && focus

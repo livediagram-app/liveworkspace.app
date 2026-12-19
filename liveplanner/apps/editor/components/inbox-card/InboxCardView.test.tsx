@@ -100,6 +100,16 @@ describe('the card page', () => {
     expect(last().focus).toEqual({ kind: 'card' });
   });
 
+  it('puts the caret in the reply box when the Inbox’s list asks (R from the list)', () => {
+    render(<InboxCardView />);
+    const box = screen.getByRole('textbox', { name: 'Reply' });
+    expect(document.activeElement).not.toBe(box);
+    act(() => listener?.({ type: 'liveplanner:inbox-reply', v: 1 }));
+    expect(document.activeElement).toBe(box);
+    // Still on the same card.
+    expect(last().cardId).toBe('c1');
+  });
+
   it('tells the Inbox the card is ready, gone or acted on, with the reader’s say', () => {
     render(<InboxCardView />);
     const { events } = last();

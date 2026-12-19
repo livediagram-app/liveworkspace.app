@@ -54,6 +54,9 @@ import { rowCardId } from './inbox-item-focus';
 import type { ReaderHandle } from './InboxReader';
 import { firstName, movedNames, type InboxEntry } from './sections';
 
+// R from the list, fired on a framed card (the workbench's card frame hears it and tells its page).
+const INBOX_CARD_REPLY_EVENT = 'inbox-card:reply';
+
 // The strip's buttons: 32 px on a desktop, 44 px on a phone (inbox-reading.md "On a phone").
 const STRIP_BUTTON =
   'inline-flex min-h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors duration-micro motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50 max-md:min-h-11';
@@ -159,6 +162,8 @@ export const InboxCardReader = forwardRef<ReaderHandle, Props>(function InboxCar
         }
         const frame = cardRef.current?.querySelector('iframe');
         if (!frame) return false;
+        // The frame's page puts the caret in its reply box once told (the host's frame posts it on).
+        frame.dispatchEvent(new Event(INBOX_CARD_REPLY_EVENT));
         frame.focus();
         return true;
       },

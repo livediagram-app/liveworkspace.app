@@ -36,6 +36,9 @@ export type CardFrameEvents = {
 };
 
 const PREFIX = 'liveplanner:';
+/** The event the Explorer's card reader fires on the frame for R pressed in the Inbox's list (its `InboxCardReader`
+ *  names the same string; this package never imports the Explorer). */
+export const INBOX_CARD_REPLY_EVENT = 'inbox-card:reply';
 const ROLES: readonly string[] = ['view', 'participate', 'edit'];
 const GONE: readonly string[] = ['deleted', 'no-access'];
 const VERBS: readonly string[] = ['reply', 'resolve', 'edit'];
@@ -176,6 +179,34 @@ export function useInboxCardFrame({
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [framed, planId, origin, hostName, frameRef]);
+
+  // The Inbox's theme as it changes (light, dark), told to the page in place: never a new frame or a new ticket.
+  useEffect(() => {
+    if (helloed !== planId || typeof MutationObserver === 'undefined') return;
+    let told = appearanceNow();
+    const observer = new MutationObserver(() => {
+      const now = appearanceNow();
+      if (now === told) return;
+      told = now;
+      frameRef.current?.contentWindow?.postMessage(
+        { type: `${PREFIX}theme`, v: 1, colourScheme: now },
+        origin,
+      );
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, [helloed, planId, origin, frameRef]);
+
+  // R in the Inbox's list (INBOX_CARD_REPLY_EVENT on the frame, from the Explorer's reader): the page puts the caret
+  // in the card's reply box (`liveplanner:inbox-reply`).
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!framed || !el) return;
+    const onReply = () =>
+      el.contentWindow?.postMessage({ type: `${PREFIX}inbox-reply`, v: 1 }, origin);
+    el.addEventListener(INBOX_CARD_REPLY_EVENT, onReply);
+    return () => el.removeEventListener(INBOX_CARD_REPLY_EVENT, onReply);
+  }, [framed, origin, frameRef]);
 
   // A new card or focus on the same plan: told to the page in place, once it has said hello.
   const focusKey = `${cardId}|${JSON.stringify(focus)}`;

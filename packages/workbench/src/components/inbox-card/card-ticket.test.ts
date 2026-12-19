@@ -46,7 +46,11 @@ describe('requestCardTicket', () => {
     expect(await ask(answer(403))).toEqual({ ok: false, reason: 'no-access' });
     expect(await ask(answer(410))).toEqual({ ok: false, reason: 'deleted' });
     expect(await ask(answer(500))).toEqual({ ok: false, reason: 'failed' });
-    expect(await ask(answer(201), async () => null)).toEqual({ ok: false, reason: 'no-access' });
+    expect(await ask(answer(404))).toEqual({ ok: false, reason: 'no-access' });
+    // A passing failure is never a lost plan: an expired token, or none yet.
+    expect(await ask(answer(401))).toEqual({ ok: false, reason: 'failed' });
+    expect(await ask(answer(503))).toEqual({ ok: false, reason: 'failed' });
+    expect(await ask(answer(201), async () => null)).toEqual({ ok: false, reason: 'failed' });
   });
 
   it('fails quietly when the token, the request or the answer breaks', async () => {

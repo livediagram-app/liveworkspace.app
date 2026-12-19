@@ -6,7 +6,12 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CardTicket } from './card-ticket';
-import { useInboxCardFrame, type CardFocus, type CardFrameEvents } from './useInboxCardFrame';
+import {
+  INBOX_CARD_REPLY_EVENT,
+  useInboxCardFrame,
+  type CardFocus,
+  type CardFrameEvents,
+} from './useInboxCardFrame';
 
 const ORIGIN = 'https://www.liveplanner.app';
 const OK: CardTicket = { ok: true, ticket: 't.1', path: '/embed/card?d=p1&card=c1', expiresAt: 1 };
@@ -177,6 +182,49 @@ describe('the Inbox card frame', () => {
     await waitFor(() => expect(result.current).toEqual({ state: 'gone', reason: 'no-access' }));
     expect(on.onGone).toHaveBeenCalledWith('no-access');
     expect(types()).not.toContain('liveplanner:ticket');
+  });
+
+  it('tells the page a theme change in place, asking no new ticket', async () => {
+    const { result, request } = setup(events());
+    await waitFor(() => expect(result.current.state).toBe('live'));
+    say({ type: 'liveplanner:hello', v: 1 });
+    posted.length = 0;
+    document.documentElement.classList.add('dark');
+    await waitFor(() =>
+      expect(posted).toContainEqual({
+        message: { type: 'liveplanner:theme', v: 1, colourScheme: 'dark' },
+        origin: ORIGIN,
+      }),
+    );
+    document.documentElement.classList.remove('dark');
+    await waitFor(() =>
+      expect(posted.filter((p) => p.message.type === 'liveplanner:theme')).toHaveLength(2),
+    );
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(result.current.state).toBe('live');
+  });
+
+  it('says a renewal that could not be had is a failure to load, not lost access', async () => {
+    const on = events();
+    const request = vi
+      .fn<() => Promise<CardTicket>>()
+      .mockResolvedValueOnce(OK)
+      .mockResolvedValueOnce({ ok: false, reason: 'failed' });
+    const { result } = setup(on, request);
+    await waitFor(() => expect(result.current.state).toBe('live'));
+    say({ type: 'liveplanner:renew', v: 1 });
+    await waitFor(() => expect(result.current).toEqual({ state: 'gone', reason: 'failed' }));
+    expect(on.onGone).toHaveBeenCalledWith('failed');
+  });
+
+  it('asks the page to put the caret in its reply box when R is pressed in the list', async () => {
+    const { result } = setup(events());
+    await waitFor(() => expect(result.current.state).toBe('live'));
+    posted.length = 0;
+    frame.dispatchEvent(new Event(INBOX_CARD_REPLY_EVENT));
+    expect(posted).toEqual([
+      { message: { type: 'liveplanner:inbox-reply', v: 1 }, origin: ORIGIN },
+    ]);
   });
 
   it('says why when there is no ticket', async () => {

@@ -36,7 +36,8 @@ export async function requestCardTicket({
   } catch {
     return { ok: false, reason: 'failed' };
   }
-  if (!token) return { ok: false, reason: 'no-access' };
+  // No token now (a sign-in mid-refresh) is a passing failure, never a lost plan.
+  if (!token) return { ok: false, reason: 'failed' };
   let res: Response;
   try {
     res = await doFetch(new URL(url, origin), {
@@ -49,8 +50,9 @@ export async function requestCardTicket({
   } catch {
     return { ok: false, reason: 'failed' };
   }
-  if (res.status === 401 || res.status === 403 || res.status === 404)
-    return { ok: false, reason: 'no-access' };
+  // Only the server's own refusal of the plan says no access (403, or 404 for a plan the reader can't reach); an
+  // expired token (401), an outage or a network failure is "Couldn't load this card", with Try Again.
+  if (res.status === 403 || res.status === 404) return { ok: false, reason: 'no-access' };
   if (res.status === 410) return { ok: false, reason: 'deleted' };
   if (!res.ok) return { ok: false, reason: 'failed' };
   try {

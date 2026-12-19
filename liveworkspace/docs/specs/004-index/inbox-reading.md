@@ -126,7 +126,8 @@ thread, below), so an app that has no such view loses nothing.
 - **Deleted, or no access.** The card is in its plan's Trash, the plan is, or the reader can no longer open it: the
   pane says which (**This card was deleted**, **You no longer have access to this plan**), keeps what the row holds
   (its type, number, title, status and the latest comment), and offers Done and Open. A failure to reach liveplanner
-  says **Couldn't load this card** with **Try Again**.
+  says **Couldn't load this card** with **Try Again**: so does a ticket that couldn't be had or renewed for a passing
+  reason (an expired sign-in, an outage, no network). Only the server's refusal of the plan says no access.
 - **View only**, **resolved thread**: above.
 
 ### On a phone

@@ -76,13 +76,13 @@ describe('appCardItemView', () => {
     expect(first).toBeTypeOf('function');
     expect(appCardItemView('user_2', 'livedocuments')).toBe(first);
     expect(first!({ ...CARD_ROW, app: 'livediagram' }, { kind: 'card' }, on)).toBeNull();
-    // Unconfigured bindings have no bearer: the ticket is refused before any request goes out.
+    // Unconfigured bindings have no bearer: no request goes out, and the card couldn't load (Try Again).
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const { container } = render(<>{first!(CARD_ROW, { kind: 'card' }, on)}</>);
     await waitFor(() =>
       expect(container.querySelector('[data-inbox-card-frame="gone"]')).not.toBeNull(),
     );
-    expect(on.onGone).toHaveBeenCalledWith('no-access');
+    expect(on.onGone).toHaveBeenCalledWith('failed');
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
   });

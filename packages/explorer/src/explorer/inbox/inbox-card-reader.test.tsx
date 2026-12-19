@@ -246,6 +246,27 @@ describe('a Plan card’s row', () => {
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Card reply' }));
   });
 
+  it('R from the list tells a framed card to put the caret in its reply box', async () => {
+    const index = createFakeIndex();
+    index.inbox.threads.push(cardThread());
+    const heard = vi.fn();
+    const framedView: InboxItemView = (target) =>
+      target.cardId ? (
+        <iframe
+          title="Framed card"
+          ref={(el) => {
+            el?.addEventListener('inbox-card:reply', heard);
+          }}
+        />
+      ) : null;
+    renderInbox(index, { inbox: { itemView: framedView } });
+    await waitFor(() => expect(strip()).toBeTruthy());
+    const list = await screen.findByRole('listbox');
+    fireEvent.keyDown(list, { key: 'r' });
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByTitle('Framed card'));
+  });
+
   it('keeps the pane as it was for a row with no card, with Done and Snooze in its place line', async () => {
     const index = createFakeIndex();
     index.inbox.threads.push(cardThread({ card: null, elementId: 'el-1' }));
