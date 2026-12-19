@@ -121,7 +121,22 @@ describe('WorkbenchAuthBridge', () => {
       scope: 'project',
       projectId: 'doc-1',
       ownerId: 'user_1',
+      card: false,
     });
+    core.setTokenProvider(null);
+    core.setWorkbenchConfinement(null);
+  });
+
+  it('confines the Inbox’s card page as a card session, which reaches the card threads', async () => {
+    const { WorkbenchAuthBridge, core } = await load();
+    window.history.replaceState(null, '', '/embed/card?d=doc-1&card=c1');
+    render(
+      <WorkbenchAuthBridge session={sessionOf()}>
+        <span />
+      </WorkbenchAuthBridge>,
+    );
+    expect(core.getWorkbenchConfinement()).toMatchObject({ scope: 'project', card: true });
+    window.history.replaceState(null, '', '/');
     core.setTokenProvider(null);
     core.setWorkbenchConfinement(null);
   });

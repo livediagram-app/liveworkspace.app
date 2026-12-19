@@ -4,6 +4,7 @@
 // which re-gates with the owner's identity.
 
 import {
+  WORKBENCH_CARD_TOKEN_ID,
   apiRouteLabel,
   workbenchAmbientHeaders,
   workbenchRouteVerdict,
@@ -41,7 +42,14 @@ export function workbenchRefusal(
     console.warn('[workbench] confined', { scope, method, route, sessionPrefix });
     return forbidden('workbench_confined');
   }
-  const verdict = workbenchRouteVerdict(method, segments, workbench);
+  // A card ticket's session (the Inbox's whole card) reaches the card threads as well; its token id says which it is.
+  const verdict = workbenchRouteVerdict(
+    method,
+    segments,
+    workbench.scope === 'project'
+      ? { ...workbench, card: workbench.tokenId === WORKBENCH_CARD_TOKEN_ID }
+      : workbench,
+  );
   if (verdict === 'other-project') return notFound();
   if (verdict === 'confined') {
     console.warn('[workbench] confined', { scope, method, route, sessionPrefix });

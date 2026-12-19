@@ -130,17 +130,6 @@ describe('workbenchRouteVerdict', () => {
     ['POST', 'projects/doc1/items/i1/comments/reopen'],
     ['DELETE', 'projects/doc1/items/i1'],
     ['DELETE', 'projects/doc1/items/i1/comments/c1'],
-    ['GET', 'projects/doc1/threads'],
-    ['POST', 'projects/doc1/items/i1/threads'],
-    ['DELETE', 'projects/doc1/threads/th1'],
-    ['POST', 'projects/doc1/threads/th1/comments'],
-    ['PUT', 'projects/doc1/threads/th1/comments/c1'],
-    ['DELETE', 'projects/doc1/threads/th1/comments/c1'],
-    ['POST', 'projects/doc1/threads/th1/comments/c1/reactions'],
-    ['POST', 'projects/doc1/threads/th1/resolve'],
-    ['POST', 'projects/doc1/threads/th1/reopen'],
-    ['PUT', 'projects/doc1/threads/th1/title'],
-    ['POST', 'projects/doc1/threads/th1/cards'],
     ['PUT', 'projects/doc1/item-types'],
     ['GET', 'projects/doc1/sheets'],
     ['POST', 'projects/doc1/sheets'],
@@ -189,6 +178,34 @@ describe('workbenchRouteVerdict', () => {
     ['PATCH', 'projects/doc1'],
   ])('confines %s %s', (method, path) => {
     expect(verdict(method, path)).toBe('confined');
+  });
+
+  // A card ticket's session alone reaches the card threads; any other project session, a live embed's included, is
+  // confined from them.
+  it.each([
+    ['GET', 'projects/doc1/threads'],
+    ['POST', 'projects/doc1/items/i1/threads'],
+    ['DELETE', 'projects/doc1/threads/th1'],
+    ['POST', 'projects/doc1/threads/th1/comments'],
+    ['PUT', 'projects/doc1/threads/th1/comments/c1'],
+    ['DELETE', 'projects/doc1/threads/th1/comments/c1'],
+    ['POST', 'projects/doc1/threads/th1/comments/c1/reactions'],
+    ['POST', 'projects/doc1/threads/th1/resolve'],
+    ['POST', 'projects/doc1/threads/th1/reopen'],
+    ['PUT', 'projects/doc1/threads/th1/title'],
+    ['POST', 'projects/doc1/threads/th1/cards'],
+  ])('allows a card session %s %s, and confines any other', (method, path) => {
+    const segs = ['api', ...path.split('/')];
+    expect(workbenchRouteVerdict(method, segs, { ...session, card: true })).toBe('allow');
+    expect(workbenchRouteVerdict(method, segs, session)).toBe('confined');
+    expect(workbenchRouteVerdict(method, segs, { ...session, card: false })).toBe('confined');
+  });
+
+  it('keeps a card session to its own project', () => {
+    const card = { ...session, card: true };
+    expect(workbenchRouteVerdict('GET', ['api', 'projects', 'doc2', 'threads'], card)).toBe(
+      'other-project',
+    );
   });
 
   it.each([

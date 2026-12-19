@@ -215,9 +215,14 @@ export function normaliseWorkbenchName(value: unknown): string | null {
 
 type WorkbenchRouteVerdict = 'allow' | 'confined' | 'other-project';
 
+// A card ticket's session's token id, as accounts mints it (liveworkspace/apps/accounts workbench store-types.ts
+// CARD_EMBED_TOKEN_ID): the api reads it to know the Inbox's card page.
+export const WORKBENCH_CARD_TOKEN_ID = 'embed-card';
+
 // What the verdict reads of a session: its scope, its project (the project scope's only) and its owner.
 export type WorkbenchConfinementSession =
-  | { scope: 'project'; projectId: string; ownerId: string }
+  // `card`: a card ticket's session (its token id WORKBENCH_CARD_TOKEN_ID), which reaches CARD_ROUTES too.
+  | { scope: 'project'; projectId: string; ownerId: string; card?: boolean }
   | { scope: 'workspace'; projectId: null; ownerId: string };
 
 // Headers that would lend a session someone else's access. The project scope refuses all three; the workspace
@@ -276,8 +281,18 @@ const WORKBENCH_ROUTES: readonly RouteShape[] = [
   shape('POST', 'projects/:doc/items/:p/comments/resolve'),
   shape('POST', 'projects/:doc/items/:p/comments/reopen'),
   shape('DELETE', 'projects/:doc/items/:p/comments/:p'),
-  // The card threads (a card's comments): read, start, reply, edit, react, resolve, rename, share and delete. A card
-  // ticket's frame (the Inbox's whole card) reads and writes them as the person, the api judging the role per route.
+  shape('PUT', 'projects/:doc/item-types'),
+  shape('GET,POST', 'projects/:doc/sheets'),
+  shape('DELETE', 'projects/:doc/sheets/:p'),
+  shape('POST', 'projects/:doc/sheets/:p/writes'),
+  shape('DELETE', 'workbench/sessions/current'),
+];
+
+// A card ticket's session (liveworkspace/docs/specs/011-workbench/workbench.md "A card ticket"): the Inbox's whole card
+// also reads and writes the card threads (a card's comments: read, start, reply, edit, react, resolve, rename, share
+// and delete) as the person, the api judging the role per route. No other session reaches them, a live embed's board
+// included.
+const CARD_ROUTES: readonly RouteShape[] = [
   shape('GET', 'projects/:doc/threads'),
   shape('POST', 'projects/:doc/items/:p/threads'),
   shape('DELETE', 'projects/:doc/threads/:p'),
@@ -288,11 +303,6 @@ const WORKBENCH_ROUTES: readonly RouteShape[] = [
   shape('POST', 'projects/:doc/threads/:p/reopen'),
   shape('PUT', 'projects/:doc/threads/:p/title'),
   shape('POST', 'projects/:doc/threads/:p/cards'),
-  shape('PUT', 'projects/:doc/item-types'),
-  shape('GET,POST', 'projects/:doc/sheets'),
-  shape('DELETE', 'projects/:doc/sheets/:p'),
-  shape('POST', 'projects/:doc/sheets/:p/writes'),
-  shape('DELETE', 'workbench/sessions/current'),
 ];
 
 // The workspace scope: everything the Explorer does, and the editor of every project in it. Never the account
@@ -366,5 +376,6 @@ export function workbenchRouteVerdict(
   if (rest[0] === 'projects' && rest.length >= 2 && rest[1] !== session.projectId) {
     return 'other-project';
   }
-  return anyMatches(WORKBENCH_ROUTES, method, rest, session) ? 'allow' : 'confined';
+  if (anyMatches(WORKBENCH_ROUTES, method, rest, session)) return 'allow';
+  return session.card && anyMatches(CARD_ROUTES, method, rest, session) ? 'allow' : 'confined';
 }

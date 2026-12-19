@@ -165,6 +165,10 @@ the same redemption, the same handshake bound to the ticket's origin (an app's p
 renewal and the same confinement to one project. Its level is the reader's own on the plan, capped at redemption
 and on every request, never more than their token reaches.
 
+- **The card threads.** A card ticket's session (its token `embed-card`) reaches the card threads' routes too (read,
+  start, reply, edit, react, resolve, rename, share, delete), judged by the reader's level as every route is. No other
+  workbench session reaches them: a live embed's board and a paired workbench stay confined from them.
+
 - **What renders.** The editor loads the plan as a workbench frame does (its room, its items, threads and card
   types), but draws no canvas, tab bar, header or palette: only the card, `ItemPanelEmbedded` in its type's layout
   with its composer, filling the frame. Its theme follows the Inbox (`liveplanner:theme`).
