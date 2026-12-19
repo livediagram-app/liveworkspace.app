@@ -181,9 +181,9 @@ describe('ToolbarPalette', () => {
     expect(document.querySelector('[data-strip-leading]')).not.toBeNull();
   });
 
-  it('offers Data, Ask and Session in Workshop, not in Diagram, and Icons with all four sides in both', () => {
+  it('offers Data and Facilitate in Workshop, not in Diagram, and Icons with all four sides in both', () => {
     show();
-    for (const name of ['Ask', 'Session', 'Stickers', 'Data', 'Tech', 'Brands'])
+    for (const name of ['Facilitate', 'Polls & Votes', 'Stickers', 'Data', 'Tech', 'Brands'])
       expect(barNames()).not.toContain(name);
     expect(barNames()).toContain('Icons');
     // Every mode's Icons offers Icons, Tech, Brands and Stickers (Work Tracker 1910).
@@ -198,17 +198,17 @@ describe('ToolbarPalette', () => {
       'Text',
       'Draw',
       'Containers',
-      'Ask',
-      'Session',
+      'Facilitate',
       'Icons',
       'Data',
     ]);
-    // The other Collaborate categories are Session's groups, not buttons of their own.
+    // Every Collaborate category is one of Facilitate's groups, Polls & Votes first (Work Tracker 1987), not a button of
+    // its own.
     expect(COLLAB_IDS.length).toBeGreaterThan(0);
-    const session = openFlyout('Session');
-    for (const group of ['Tools', 'Record', 'React', 'Selection Mode', 'Navigate'])
+    const facilitate = openFlyout('Facilitate');
+    for (const group of ['Polls & Votes', 'Tools', 'Record', 'React', 'Selection Mode', 'Navigate'])
       expect(
-        within(session).getByRole('button', { name: new RegExp(`^${group}`) }),
+        within(facilitate).getByRole('button', { name: new RegExp(`^${group}`) }),
         group,
       ).toBeTruthy();
   });

@@ -22,11 +22,11 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-// A bar button that toggles its own aria-expanded, and, while open, a flyout with a rail of three groups that marks
+// A bar button that toggles its own aria-expanded, and, while open, a flyout with a rail of six groups that marks
 // the pressed one current (the first when none is).
 function mountBar(log: string[]) {
   const button = document.createElement('button');
-  button.setAttribute('data-tour-id', 'bar-session');
+  button.setAttribute('data-tour-id', 'bar-facilitate');
   button.setAttribute('aria-expanded', 'false');
   let nav: HTMLElement | null = null;
   button.addEventListener('click', () => {
@@ -39,8 +39,8 @@ function mountBar(log: string[]) {
       return;
     }
     nav = document.createElement('nav');
-    nav.setAttribute('aria-label', 'session tools groups');
-    for (let i = 1; i <= 3; i++) {
+    nav.setAttribute('aria-label', 'facilitation tools groups');
+    for (let i = 1; i <= 6; i++) {
       const row = document.createElement('button');
       if (i === 1) row.setAttribute('aria-current', 'true');
       row.addEventListener('click', () => {
@@ -59,7 +59,7 @@ describe('the bar and rail openables', () => {
   it('opens a bar category by its own button and closes it again', () => {
     const log: string[] = [];
     mountBar(log);
-    const bar = OPENABLES['bar-session']!;
+    const bar = OPENABLES['bar-facilitate']!;
     expect(bar.isOpen()).toBe(false);
     bar.toggle();
     expect(bar.isOpen()).toBe(true);
@@ -71,26 +71,26 @@ describe('the bar and rail openables', () => {
   it('picks a rail group by its row and puts the rail back on its first group to close it', () => {
     const log: string[] = [];
     mountBar(log);
-    OPENABLES['bar-session']!.toggle();
-    const react = OPENABLES['session-react']!;
+    OPENABLES['bar-facilitate']!.toggle();
+    const react = OPENABLES['facilitate-react']!;
     expect(react.isOpen()).toBe(false);
     react.toggle();
     expect(react.isOpen()).toBe(true);
     react.toggle();
     expect(react.isOpen()).toBe(false);
-    expect(OPENABLES['session-tools']!.isOpen()).toBe(true);
-    expect(log).toEqual(['open', 'row 3', 'row 1']);
+    expect(OPENABLES['facilitate-polls']!.isOpen()).toBe(true);
+    expect(log).toEqual(['open', 'row 4', 'row 1']);
   });
 
   it('opens in order across frames and closes the newest first', () => {
     const log: string[] = [];
     mountBar(log);
     const opened = new Set<string>();
-    syncOpen(['bar-session', 'session-react'], opened);
-    syncOpen(['bar-session', 'session-react'], opened);
-    expect(OPENABLES['session-react']!.isOpen()).toBe(true);
+    syncOpen(['bar-facilitate', 'facilitate-react'], opened);
+    syncOpen(['bar-facilitate', 'facilitate-react'], opened);
+    expect(OPENABLES['facilitate-react']!.isOpen()).toBe(true);
     syncOpen([], opened);
-    expect(log).toEqual(['open', 'row 3', 'row 1', 'close']);
+    expect(log).toEqual(['open', 'row 4', 'row 1', 'close']);
     expect(opened.size).toBe(0);
   });
 });
@@ -163,7 +163,7 @@ describe('holdOpen (Work Tracker #668)', () => {
   it('asks for no frame when everything named is already open', () => {
     const log: string[] = [];
     mountBar(log);
-    holdOpen(['bar-session'], new Set());
+    holdOpen(['bar-facilitate'], new Set());
     expect(log).toEqual(['open']);
     expect(frames).toEqual([]);
   });

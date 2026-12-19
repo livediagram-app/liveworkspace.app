@@ -65,11 +65,11 @@ import {
   crowdedPaddingRight,
   useStripCrowding,
 } from '@liveworkspace/workbench/components/palette/useStripCrowded';
-import { SessionBrowse } from './session-category';
+import { FacilitateBrowse } from './facilitate-category';
 import { barCategoriesFor } from './bar-categories';
 import { CategoryBarButtons, CategoryBarFlyout, useCategoryBar } from './CategoryBar';
 import { usePaletteKindMotion } from '@liveworkspace/workbench/components/palette/usePaletteKindMotion';
-import { isQuickPickMode } from '@/lib/quick-pick';
+import { isQuickPickMode, removePick } from '@/lib/quick-pick';
 import { usePhoneSelectionModeSection } from '@liveworkspace/workbench/components/palette/phone-selection-mode';
 import { QuickPick } from './QuickPick';
 import { quickPickable } from './quick-pick-use';
@@ -213,11 +213,11 @@ export function ToolbarPalette(props: Props) {
     [tabs],
   );
   // The bar has no Popular: with every category one press away, a pick from across them adds nothing.
-  // The bar's categories (bar-categories): no Popular, one-word names, Session.
+  // The bar's categories (bar-categories): no Popular, one-word names, Facilitate.
   const barCategories = useMemo(
     () =>
       barCategoriesFor(tabs, (groups) => (
-        <SessionBrowse groups={groups} actions={tileActions} pendingDraw={pendingDraw ?? null} />
+        <FacilitateBrowse groups={groups} actions={tileActions} pendingDraw={pendingDraw ?? null} />
       )),
     [tabs, tileActions, pendingDraw],
   );
@@ -227,8 +227,9 @@ export function ToolbarPalette(props: Props) {
     () => quickPickable(tabs, tileActions.hasImage),
     [tabs, tileActions.hasImage],
   );
+  const quickMode = categoryBar && isQuickPickMode(editorMode) ? editorMode : null;
   const picks = useQuickPick(quickHand, {
-    mode: categoryBar && isQuickPickMode(editorMode) ? editorMode : null,
+    mode: quickMode,
     tiles: quickTiles,
     pendingDraw,
     elementCount: props.tabElements?.length ?? 0,
@@ -493,6 +494,9 @@ export function ToolbarPalette(props: Props) {
                               picks={picks}
                               actions={tileActions}
                               pendingDraw={pendingDraw ?? null}
+                              onRemove={(def) => {
+                                if (quickMode) removePick(quickMode, def.id);
+                              }}
                             />
                           }
                           trailing={libraryInBar ? libraryButton : null}

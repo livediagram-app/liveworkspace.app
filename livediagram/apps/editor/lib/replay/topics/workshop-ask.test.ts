@@ -29,11 +29,11 @@ describe('Ask the Room', () => {
     }
   });
 
-  it('opens Ask for each carry and closes it once the tile is out', () => {
+  it('opens Facilitate on Polls & Votes for each carry and closes it once the tile is out', () => {
     const open = (ms: number) => ask.frame(0, ms, layout).open;
     expect(open(0)).toEqual([]);
-    expect(open(VOTE.open)).toEqual(['bar-collab-ask']);
-    expect(open(VOTE.carry[0] + 100)).toEqual(['bar-collab-ask']);
+    expect(open(VOTE.open)).toEqual(['bar-facilitate', 'facilitate-polls']);
+    expect(open(VOTE.carry[0] + 100)).toEqual(['bar-facilitate', 'facilitate-polls']);
     expect(open(VOTE.carry[0] + 300)).toEqual([]);
   });
 
@@ -64,10 +64,10 @@ describe('Ask the Room', () => {
     expect(ask.measure!(base, 0, VOTE.carry[0] + 1, screen)).toBeNull();
   });
 
-  it('presses Ask, then the tile, then follows the drop', () => {
+  it('presses Facilitate, then the tile, then follows the drop', () => {
     const plan = ask.plan(1, layout);
     expect(plan.map((w) => w.to)).toEqual([
-      { kind: 'tour', id: 'bar-collab-ask' },
+      { kind: 'tour', id: 'bar-facilitate' },
       {
         kind: 'find',
         selector: `[data-tour-id="palette-category-menu"] [aria-label="${TILES.poll}"]`,

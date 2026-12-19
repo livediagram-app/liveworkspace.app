@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ElementPicture } from '../../lib/element-picture';
 import type { ResourceOption } from '../palette/element-resources';
 import {
   ElementResourcesDialog,
@@ -17,13 +18,19 @@ vi.mock('./ResourcesDialog', () => ({
   ResourcesDialog: ({
     elementName,
     options,
+    picture,
     onClose,
   }: {
     elementName: string;
     options: readonly ResourceOption[];
+    picture?: ElementPicture | null;
     onClose: () => void;
   }) => (
-    <div data-testid="resources" data-name={elementName}>
+    <div
+      data-testid="resources"
+      data-name={elementName}
+      data-picture={picture === undefined ? 'none' : (picture?.markup ?? 'null')}
+    >
       {options.map((o) => o.key).join(',')}
       <button type="button" onClick={onClose}>
         Close
@@ -98,6 +105,7 @@ function open(
     target?: Box | undefined;
     withLinks?: ElementResourcesLinks<'design'> | undefined;
     options?: ResourceOption[];
+    usePicture?: (target: Box) => ElementPicture | null;
   } = {},
 ) {
   // A key given as undefined means none, not the default.
@@ -118,6 +126,7 @@ function open(
       name={(t) => `Kind of ${t.id}`}
       options={optionsOf}
       links={withLinks}
+      usePicture={over.usePicture}
       onClose={onClose}
     />,
   );
@@ -242,5 +251,39 @@ describe('ElementResourcesDialog', () => {
       ['Element', 'Linked', 'App'],
     ]);
     expect(done).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe('ElementResourcesDialog picture', () => {
+  const picture = (t: Box): ElementPicture => ({
+    markup: `<rect data-id="${t.id}"/>`,
+    viewBox: '0 0 10 10',
+    width: 20,
+    height: 20,
+    paper: '#ffffff',
+  });
+
+  it("hands the list the editor's picture of the element it was opened for", () => {
+    const usePicture = vi.fn(picture);
+    open({ target: { id: 'circle' }, openId: 'circle', usePicture });
+    expect(usePicture).toHaveBeenCalledWith({ id: 'circle' });
+    expect(screen.getByTestId('resources').getAttribute('data-picture')).toBe(
+      '<rect data-id="circle"/>',
+    );
+  });
+
+  it('shows the stand-in while the editor has no picture, and draws nothing with no element', () => {
+    open({ usePicture: () => null });
+    expect(screen.getByTestId('resources').getAttribute('data-picture')).toBe('null');
+    cleanup();
+    const usePicture = vi.fn(picture);
+    open({ openId: null, target: undefined, usePicture });
+    expect(screen.queryByTestId('resources')).toBeNull();
+    expect(usePicture).not.toHaveBeenCalled();
+  });
+
+  it('draws no picture for an editor that hands no drawing', () => {
+    open();
+    expect(screen.getByTestId('resources').getAttribute('data-picture')).toBe('none');
   });
 });

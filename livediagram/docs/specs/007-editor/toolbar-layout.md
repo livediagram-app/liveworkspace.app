@@ -64,15 +64,20 @@ under the pointer as a category is switched.
   **Infrastructure**, a tile whose popover offers the C4 tiles and Entity) and **Pictures**. Fifteen tiles under one name mixed what you
   build with what you build it in. Workshop offers the same **Containers**: a board is laid out in frames and
   lanes as a diagram is.
-- **Session** (Workshop): the Collaborate categories Tools, Record, React, Selection Mode and Navigate gathered
-  into one category, browsed as Icons is (the two-pane browse, below), searchable across all of them. **Ask** keeps
-  its own button beside it: putting a question to the room is the session's main act, not one of its tools.
+- **Facilitate** (Workshop): every Collaborate category gathered into one, browsed as Icons is (the two-pane browse,
+  below), searchable across all of them: **Polls & Votes** first (dot votes, polls, quizzes, estimates, a temperature
+  check, an idea box and a Q&A board: putting a question to the room is the main act), then Tools, Record, React,
+  Selection Mode and Navigate (Work Tracker 1987, owner 2026-12-19: "Merge Ask into Session and make it a category but
+  name it better, Session also needs to be renamed to be better"; decided "Session becomes Facilitate, and Ask becomes
+  Polls & Votes, a group inside it"). Until then Ask had its own button beside a Session category. Their ids
+  (`collab-ask`, and the bar's `facilitate`, `session` until then) and their telemetry types (`BehaviourGroup`,
+  `BehaviourSearch`) are unchanged in meaning; nothing about them is stored, so no saved state reads the old names.
 - **The bars:**
 
-  | Mode     | Bar                                                           |
-  | -------- | ------------------------------------------------------------- |
-  | Diagram  | Shapes, Text, Draw · Diagrams, Containers · Icons             |
-  | Workshop | Shapes, Text, Draw · Containers · Ask, Session · Icons · Data |
+  | Mode     | Bar                                                         |
+  | -------- | ----------------------------------------------------------- |
+  | Diagram  | Shapes, Text, Draw · Diagrams, Containers · Icons           |
+  | Workshop | Shapes, Text, Draw · Containers · Facilitate · Icons · Data |
 
   Media is not a category of its own in either mode: its Image and Avatar close Containers, side by side as one **Pictures** group
   after its Containers and Parts (owner, 2026-11-16; one group since 2026-11-19). The Library is not on the bar either: it is the icon button
@@ -116,7 +121,18 @@ category, in Diagram and Workshop (the modes with a bar), never on an event-stor
   marks aside): Quick Pick holds what this mode's palette offers.
 - **Per mode and per person, in this browser** (`palette:quick-pick:diagram`, `palette:quick-pick:workshop`, read and
   written inside try/catch: a refused or cleared storage only means it shows the starters), so it survives a reload
-  and a new diagram, and never lives in the document.
+  and a new diagram, and never lives in the document. Another tab of this browser shows a change at once (the
+  `storage` event); it is not synced to an account, as nothing else in it is.
+- **Remove From Quick Pick** (Work Tracker 1986, owner 2026-12-19: "right clicking on a quick pick item should remove
+  it from my history so I don't see it in the quick pick unless I use it again"): right-clicking a pick, a long press
+  on it on a touch screen, or Shift+F10 or the Menu key on a focused pick opens a small menu at it, named for the
+  pick, with one row, **Remove From Quick Pick**. Choosing it drops the element from this mode's history at once and
+  keeps it out of the slots, a starter included, until it is used again; the slot fades in the next recent or
+  starter as any change does, and the bar keeps its five slots, filling from the rest of the mode's palette in its
+  order once the recents and starters run out. Using the element again (any of the ways above) brings it back,
+  first, as usual. The removed ones are kept beside the recents (`palette:quick-pick:<mode>:removed`, the same
+  try/catch), per mode. A right-click anywhere else on the strip still opens nothing. Counted as `UI` `Removed`
+  `QuickPick`.
 - **A change fades in place**: each slot whose occupant changes fades the new one in over 150ms (`animate-fade-in`, micro), and
   nothing slides, so no pick is ever somewhere new under the pointer; with reduced motion the new order is simply
   there. The pick updates as the element lands, so the pointer is on the canvas, not the strip.
@@ -218,7 +234,7 @@ one a rest already opened) and focuses its first card, Up and Down walk the card
 **Escape** anywhere in the panel closes it and hands the focus back to the tile, the flyout staying open. ArrowRight
 on any other tile still steps to the next one.
 
-### Icons, Technology and Session: two panes
+### Icons, Technology and Facilitate: two panes
 
 A catalogue's flyout browses as **two panes** ([Browsing the palette by category](../010-palette/palette-category-browse.md)):
 the groups down a 188 px rail on the left, each its glyph, name and count badge, the open one raised with a brand

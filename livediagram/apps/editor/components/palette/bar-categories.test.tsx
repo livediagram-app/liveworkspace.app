@@ -3,7 +3,7 @@ import { barCategoriesFor } from './bar-categories';
 import { flyoutGroups } from './category-flyout-groups';
 import { tilesForCategory } from './palette-tile-defs';
 import { paletteCategoriesFor } from './palette-layouts';
-import { SESSION_CATEGORY_ID, SESSION_GROUP_IDS } from './session-category';
+import { FACILITATE_CATEGORY_ID, FACILITATE_GROUP_IDS } from './facilitate-category';
 import type { EditorMode } from '@livediagram/document';
 
 // What the category bar offers (docs/specs/007-editor/toolbar-layout.md "The category bar").
@@ -83,7 +83,8 @@ describe('the category bar’s categories', () => {
     expect(bar('diagram').find((c) => c.id === 'layout')!.tiles).not.toBeNull();
   });
 
-  it('gathers Workshop’s session tools into Session, Ask keeping its own button', () => {
+  // Work Tracker 1987: Ask folded into Session, renamed Polls & Votes and Facilitate.
+  it('gathers every Workshop Collaborate category into Facilitate, Polls & Votes first, where Ask stood', () => {
     const cats = bar('workshop');
     expect(cats.map((c) => c.id)).toEqual([
       'shapes',
@@ -91,15 +92,16 @@ describe('the category bar’s categories', () => {
       'write',
       'draw',
       'layout',
-      'collab-ask',
-      SESSION_CATEGORY_ID,
+      FACILITATE_CATEGORY_ID,
       'icons',
       'data',
     ]);
-    const session = cats.find((c) => c.id === SESSION_CATEGORY_ID)!;
-    expect(session.tiles).toBeNull();
-    // Its body is drawn from the groups it gathered, in order.
-    expect(session.content).toBe(SESSION_GROUP_IDS.join(','));
+    const facilitate = cats.find((c) => c.id === FACILITATE_CATEGORY_ID)!;
+    expect(facilitate.label).toBe('Facilitate');
+    expect(facilitate.tiles).toBeNull();
+    // Its body is drawn from the groups it gathered, in order, Polls & Votes first.
+    expect(FACILITATE_GROUP_IDS[0]).toBe('collab-ask');
+    expect(facilitate.content).toBe(FACILITATE_GROUP_IDS.join(','));
   });
 
   // Work Tracker 1641: a name says what is inside, in at most two words, and shows once on a bar, apart from a

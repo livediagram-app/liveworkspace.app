@@ -22,6 +22,7 @@ import {
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { resourcesHeroArt } from '@liveworkspace/ui/dialog-hero-art/resources';
+import type { ElementPicture } from '../../lib/element-picture';
 import type { ResourceChoice, ResourceOption } from '../palette/element-resources';
 import { Dialog } from './Dialog';
 import { ResourcesPreview } from './ResourcesPreview';
@@ -61,11 +62,14 @@ function moveBetweenRows(e: KeyboardEvent<HTMLElement>) {
 export function ResourcesDialog({
   elementName,
   options,
+  picture,
   onClose,
 }: {
   // What the element is, as its menu names it ("Square"), so the dialog says what these are attached to.
   elementName: string;
   options: readonly ResourceOption[];
+  // The element as its canvas draws it, for the picture over the list; absent shows a stand-in card.
+  picture?: ElementPicture | null;
   onClose: () => void;
 }) {
   const titleId = useId();
@@ -225,6 +229,7 @@ export function ResourcesDialog({
                 active={!open}
                 options={options}
                 elementName={elementName}
+                picture={picture}
                 onPick={(o) =>
                   o.choices?.length ? enter(o) : o.inline ? host(o) : leaveFor(o.run)
                 }
@@ -267,16 +272,18 @@ function OptionList({
   active,
   options,
   elementName,
+  picture,
   onPick,
 }: {
   active: boolean;
   options: readonly ResourceOption[];
   elementName: string;
+  picture: ElementPicture | null | undefined;
   onPick: (o: ResourceOption) => void;
 }) {
   return (
     <div className="flex flex-col gap-3.5 motion-safe:animate-fade-in">
-      <ResourcesPreview elementName={elementName} options={options} />
+      <ResourcesPreview elementName={elementName} options={options} picture={picture} />
       <div
         role="group"
         aria-label="Resources"

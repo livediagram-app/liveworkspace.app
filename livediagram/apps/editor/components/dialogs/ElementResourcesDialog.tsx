@@ -5,6 +5,7 @@ import { ElementResourcesDialog as SharedElementResourcesDialog } from '@livewor
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { quickBarItems } from '@/components/palette/ElementMenuQuickBar';
 import { useCapabilities } from '@/hooks/persistence/useCapabilities';
+import { useElementPicture } from '@/hooks/ui/useElementPicture';
 import { canBindLiveStatus } from '@/lib/live-status-input';
 import { track } from '@/lib/telemetry';
 
@@ -23,6 +24,8 @@ export function ElementResourcesDialog() {
       target={el && isBoxed(el) ? el : undefined}
       name={elementKindLabel}
       onClose={() => setResourcesOpenForId(null)}
+      // The element as this canvas draws it, for the picture over the list.
+      usePicture={useElementPicture}
       links={{
         app: 'livediagram',
         kind: 'document',

@@ -7,8 +7,8 @@ Status: shipped
 A flattening of the palette's category structure.
 
 In Diagram and Workshop the strip now shows these categories as a **category bar**, each opening a
-flyout of its tiles, with no Popular, names that say what is inside, Text and Draw apart, and Workshop's session tools gathered
-into Session ([Toolbar layout](../007-editor/toolbar-layout.md#the-category-bar)). The bands below are the bar's
+flyout of its tiles, with no Popular, names that say what is inside, Text and Draw apart, and Workshop's Collaborate
+categories gathered into Facilitate ([Toolbar layout](../007-editor/toolbar-layout.md#the-category-bar)). The bands below are the bar's
 dividers there.
 
 This is the category catalogue and each category's **default** tiles. Which
@@ -49,7 +49,7 @@ tools plus Frame). The **User / actor** tile was deleted outright; see below.
 | **Structure**   | Diagrams (Diagram; [Concept graphics](../009-elements/concept-graphics.md) among them), Containers (Diagram, Workshop), Event Storming (on an event-storming board only); Components is in the catalogue but on no mode's strip, and the device frames are Search only |
 | **Decorate**    | Icons (with its Icons, Tech, Brands and Stickers sides), Media                                                                                                                                                                                                         |
 | **Dynamic**     | Data (Workshop)                                                                                                                                                                                                                                                        |
-| **Collaborate** | Ask, Tools, Record, React, Selection Mode, Navigate ([Workshop](../012-collaboration/workshop-mode.md#the-palette) only)                                                                                                                                               |
+| **Collaborate** | Polls & Votes, Tools, Record, React, Selection Mode, Navigate ([Workshop](../012-collaboration/workshop-mode.md#the-palette) only)                                                                                                                                     |
 
 ## Names that say what is inside
 
@@ -240,8 +240,12 @@ preview rows, the most words and fewest diagrams per screen).
     its own, so nothing already on the canvas moves, and lands as **one change**: one undo step, and one change to
     everyone in a shared document, never a burst of single adds. Its first node lands where the tile's one node would
     (where it is dropped, tapped or drawn, or the viewport's centre on Enter), the rest laid out from it as the card
-    shows, and that first node is selected with its label open and its placeholder selected, so the first key names it. The view then brings the **whole starter** into view, on every screen (a minimal pan, zooming out only when it cannot fit), so an org chart dropped on a phone never lands with its outer reports clipped at the edges.
-    Escape before typing leaves the selection, as after any palette drop. The same tile anywhere it appears (Popular, the
+    shows, and the **whole starter lands selected**, every node and connector in one multi-selection, with no label
+    open (Work Tracker 1984, owner 2026-12-19: "when I add a diagram like flowchart etc it auto goes into text edit
+    mode, don't do that ... auto select all of its elements"), so it can be moved, styled or deleted at once; a
+    double-click on a node names it. The view then brings the **whole starter** into view, on every screen (a minimal pan, zooming out only when it cannot fit), so an org chart dropped on a phone never lands with its outer reports clipped at the edges.
+    A tile that places one element (a Square, a Sticky note, a Text box) keeps its own rule: a note and a text box
+    open for typing, a dragged shape opens its label. The same tile anywhere it appears (Popular, the
     Toolbar strip, Search) drops the same starter: its glyph already draws several nodes. A Participant has no
     structure tile ([Share roles](../013-workspace/share-roles.md) "The Participant palette"): it grows a map from a
     selected node. The other ten tiles already place a whole graphic as one element (Sequence its lifelines and
@@ -353,7 +357,8 @@ which two groups they are. A rename that broke seven live links to say
 
 **Collaborate is Workshop's, as six categories.** Only Workshop's layout ([Workshop mode](../012-collaboration/workshop-mode.md#the-palette)) offers the Collaborate elements, and it offers each group below as its
 own category in a **Collaborate** band of its own (`collab-ask`, `collab-tools`, `collab-record`, `collab-react`,
-`collab-mode`, `collab-navigate`), with no parent category; five of them sit behind the bar's Session category
+`collab-mode`, `collab-navigate`), with no parent category; all six sit behind the bar's Facilitate category, Polls &
+Votes first
 ([Toolbar layout](../007-editor/toolbar-layout.md)). Diagram
 keeps only the Comment panel and the Action card, in its Write category. Search still finds every
 Collaborate tile from any mode.
@@ -370,7 +375,7 @@ is filed with the estimate card, not apart from it).
 
 | Group              | Holds                                                                                                                                                          |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ask**            | the three estimate scales, Quiz, Temperature, Idea box, Dot vote, Poll                                                                                         |
+| **Polls & Votes**  | the three estimate scales, Quiz, Temperature, Idea box, Dot vote, Poll                                                                                         |
 | **Tools**          | Reveal, Done, Picker, Timer                                                                                                                                    |
 | **Record**         | Comment panel, Agenda, Decision record, Roll call                                                                                                              |
 | **Reactions**      | the five pads                                                                                                                                                  |

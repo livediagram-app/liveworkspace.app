@@ -4,6 +4,7 @@ import { elementKindLabel, isBoxed } from '@livedesign/design';
 import { ElementResourcesDialog as SharedElementResourcesDialog } from '@liveworkspace/workbench/components/dialogs/ElementResourcesDialog';
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
 import { quickBarItems } from '@/components/palette/ElementMenuQuickBar';
+import { useElementPicture } from '@/hooks/ui/useElementPicture';
 import { track } from '@/lib/telemetry';
 
 // The Resources dialog for the element the menu's Resources row was pressed on
@@ -20,6 +21,8 @@ export function ElementResourcesDialog() {
       target={el && isBoxed(el) ? el : undefined}
       name={elementKindLabel}
       onClose={() => setResourcesOpenForId(null)}
+      // The element as this canvas draws it, for the picture over the list.
+      usePicture={useElementPicture}
       links={{
         app: 'livedesign',
         kind: 'design',

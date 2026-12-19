@@ -25,9 +25,9 @@ export {
 
 // --- Scenes ------------------------------------------------------------------
 
-/** Workshop mode's Collaborate band in the category picker: the six Collaborate
- *  categories. Ask and Record hold the elements that collect what the room thinks,
+/** Workshop mode's Collaborate elements in the category bar's Facilitate: its six
+ *  groups. Polls & Votes and Record hold the elements that collect what the room thinks,
  *  so they are the two drawn lit. */
 export function CollaborateCategories() {
-  return <CategoryPicker lit={['Ask', 'Record']} />;
+  return <CategoryPicker lit={['Polls & Votes', 'Record']} />;
 }

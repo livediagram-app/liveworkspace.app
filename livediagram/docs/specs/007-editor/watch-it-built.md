@@ -99,13 +99,14 @@ flyout's options only show a ring; the flyouts themselves are opened by their ow
 
 | Topic                     | Line in Learn                                       | Chapters                                                                                                                                                                                                                                                     |
 | ------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Ask the Room**          | Dot votes, polls and check-ins everyone can join.   | **Dot Vote**: opens the palette's Ask and drags a Dot Vote onto the canvas. **Poll**: drags a Poll beside it. **Check-In**: drags a Temperature Check under them                                                                                             |
+| **Ask the Room**          | Dot votes, polls and check-ins everyone can join.   | **Dot Vote**: opens the palette's Facilitate on Polls & Votes and drags a Dot Vote onto the canvas. **Poll**: drags a Poll beside it. **Check-In**: drags a Temperature Check under them                                                                     |
 | **Stickies and Stickers** | Sticky notes for ideas, stickers to react.          | **Stickies**: opens Text and drags out three stickies in a row. **Write**: double-clicks each and types an idea. **Stickers**: opens Icons, turns it to its Stickers side, picks Reactions and drags a thumbs up and a heart onto two of them                |
-| **Reactions and Reveals** | Reaction pads and a reveal zone that hides answers. | **Reactions**: opens Session, picks React and drags a Confetti pad onto the canvas. **Reveal**: picks Session's Reveal Zone and draws it over two answer stickies; they hide under its cover                                                                 |
+| **Reactions and Reveals** | Reaction pads and a reveal zone that hides answers. | **Reactions**: opens Facilitate, picks React and drags a Confetti pad onto the canvas. **Reveal**: picks Facilitate's Reveal Zone and draws it over two answer stickies; they hide under its cover                                                           |
 | **Run the Room**          | Start a timer and a dot vote for everyone.          | **Timer**: presses a Timer button on the board; it counts down there and on the Session strip. **Vote**: presses Dot Vote; dots land on the notes as the room votes. **Results**: presses Vote on the Session strip to end it; the most-voted notes light up |
 
-Ask holds Dot Vote, Poll and Temperature Check; the Timer, Reveal Zone and reaction pads are in Session, whose groups
-(Tools, React, ...) the replay picks on Session's rail, putting the rail back on its first group as it closes. Run the
+Polls & Votes holds Dot Vote, Poll and Temperature Check; the Timer, Reveal Zone and reaction pads are Facilitate's
+other groups (Tools, React, ...), which the replay picks on Facilitate's rail, putting the rail back on its first group
+as it closes. Run the
 Room's timer and vote are drawn from the replay (as Look and Feel's theme is), never started: the room sees nothing.
 
 ## The replay

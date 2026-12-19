@@ -46,10 +46,10 @@ Six steps, then an outro card, which sits outside the step count. There is no we
 starts the first step. The palette
 itself is the Diagram tour's, so this tour does not repeat it. The exact strings lived in the tour's steps file, removed with it.
 
-1. **Collaborate**: rings **Ask** and **Session** on the palette's category bar
-   ([Toolbar layout](../007-editor/toolbar-layout.md#the-category-bar)), the session kit: Ask puts a question to
-   the room, and Session holds the timers, reveals, records, reactions, selection modes and places to go. It opens
-   nothing (the bar's buttons carry the anchors `bar-collab-ask` and `bar-session`).
+1. **Collaborate**: rings **Facilitate** on the palette's category bar
+   ([Toolbar layout](../007-editor/toolbar-layout.md#the-category-bar)), the session kit: Polls & Votes to put a
+   question to the room, then the timers, reveals, records, reactions, selection modes and places to go. It opens
+   nothing (the bar's button carries the anchor `bar-facilitate`).
 2. **A Timer for the Room**: places the three session elements (Tour content) and highlights the Timer: it counts down
    for everyone, with pause, reset and more time on it.
 3. **Dot Voting**: highlights the Vote: everyone gets dots to put on the notes they back; the counts show when it

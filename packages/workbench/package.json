@@ -637,6 +637,7 @@
     "./lib/editor-search/types": "./src/lib/editor-search/types.ts",
     "./lib/editor-viewport": "./src/lib/editor-viewport.ts",
     "./lib/element-keyed-store": "./src/lib/element-keyed-store.ts",
+    "./lib/element-picture": "./src/lib/element-picture.ts",
     "./lib/embed": "./src/lib/embed.ts",
     "./lib/explorer-href": "./src/lib/explorer-href.ts",
     "./lib/item-command-names": "./src/lib/item-command-names.ts",

@@ -3,16 +3,22 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  forgetPick,
   isQuickPickMode,
   notePick,
+  QUICK_PICK_REMOVED_MAX,
   QUICK_PICK_SLOTS,
   QUICK_PICK_STARTERS,
   quickPickIds,
   quickPickKey,
+  quickPickRemovedKey,
   readQuickPicks,
+  readRemovedPicks,
   rememberPick,
+  removePick,
   resetQuickPicks,
   useQuickPicks,
+  useRemovedPicks,
 } from './quick-pick';
 
 afterEach(() => {
@@ -68,13 +74,18 @@ describe('quickPickIds', () => {
     );
   });
 
-  it('skips what the palette does not offer, recents and starters alike', () => {
+  it('skips what the palette does not offer, recents and starters alike, filling from what it does', () => {
     const noPen = new Set([...ALL].filter((id) => id !== 'tools:shape-pen'));
     expect(quickPickIds(['bpmn:task'], QUICK_PICK_STARTERS.diagram, noPen)).toEqual([
       'shapes:square',
       'shapes:circle',
       'shapes:diamond',
       'tools:arrow',
+      'tools:sticky',
+    ]);
+    // A palette of fewer than five shows fewer.
+    expect(quickPickIds([], QUICK_PICK_STARTERS.diagram, new Set(['tools:text']))).toEqual([
+      'tools:text',
     ]);
   });
 });
@@ -138,5 +149,74 @@ describe('the store', () => {
       window.dispatchEvent(new StorageEvent('storage', { key: 'something-else' }));
     });
     expect(result.current).toEqual(['tools:text']);
+  });
+});
+
+// Remove From Quick Pick (Work Tracker 1986).
+describe('removing a pick', () => {
+  it('keeps a removed recent or starter out of the slots, filling from what the palette offers', () => {
+    const offered = new Set([...ALL]);
+    expect(
+      quickPickIds(
+        ['tools:text'],
+        QUICK_PICK_STARTERS.diagram,
+        offered,
+        new Set(['tools:text', 'shapes:square']),
+      ),
+    ).toEqual([
+      'shapes:circle',
+      'shapes:diamond',
+      'tools:arrow',
+      'tools:shape-pen',
+      'tools:sticky',
+    ]);
+    expect(forgetPick(['a', 'b', 'c'], 'b')).toEqual(['a', 'c']);
+  });
+
+  it('drops it from the recents, keeps it removed across a reload, and a use brings it back first', () => {
+    notePick('diagram', 'shapes:star');
+    notePick('diagram', 'tools:text');
+    removePick('diagram', 'shapes:star');
+    removePick('diagram', 'shapes:square');
+    expect(readQuickPicks('diagram')).toEqual(['tools:text']);
+    expect(JSON.parse(localStorage.getItem(quickPickRemovedKey('diagram'))!)).toEqual([
+      'shapes:square',
+      'shapes:star',
+    ]);
+    resetQuickPicks();
+    expect(readRemovedPicks('diagram')).toEqual(['shapes:square', 'shapes:star']);
+    // Another mode's are its own.
+    expect(readRemovedPicks('workshop')).toEqual([]);
+    notePick('diagram', 'shapes:star');
+    expect(readQuickPicks('diagram')).toEqual(['shapes:star', 'tools:text']);
+    expect(readRemovedPicks('diagram')).toEqual(['shapes:square']);
+  });
+
+  it('brings back one already first in the recents', () => {
+    notePick('diagram', 'tools:text');
+    localStorage.setItem(quickPickRemovedKey('diagram'), JSON.stringify(['tools:text']));
+    resetQuickPicks();
+    notePick('diagram', 'tools:text');
+    expect(readRemovedPicks('diagram')).toEqual([]);
+  });
+
+  it('keeps at most its cap, the newest first, and removing one twice keeps it once', () => {
+    for (let i = 0; i < QUICK_PICK_REMOVED_MAX + 5; i++) removePick('diagram', `tile:${i}`);
+    removePick('diagram', `tile:${QUICK_PICK_REMOVED_MAX + 4}`);
+    const removed = readRemovedPicks('diagram');
+    expect(removed).toHaveLength(QUICK_PICK_REMOVED_MAX);
+    expect(removed[0]).toBe(`tile:${QUICK_PICK_REMOVED_MAX + 4}`);
+  });
+
+  it('tells its subscribers, and reads another tab’s removal', () => {
+    const { result } = renderHook(() => useRemovedPicks('diagram'));
+    expect(result.current).toEqual([]);
+    act(() => removePick('diagram', 'shapes:circle'));
+    expect(result.current).toEqual(['shapes:circle']);
+    localStorage.setItem(quickPickRemovedKey('diagram'), JSON.stringify(['tools:arrow']));
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: quickPickRemovedKey('diagram') }));
+    });
+    expect(result.current).toEqual(['tools:arrow']);
   });
 });

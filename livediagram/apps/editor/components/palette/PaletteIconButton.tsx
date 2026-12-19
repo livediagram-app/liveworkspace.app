@@ -129,6 +129,9 @@ type IconButtonProps = {
   // 32px width inside the top row's card, which grows 36px items (`w-9`) to 44px, so the selection mode and all five
   // picks fit at rest, as the design draws them.
   quickPick?: boolean;
+  // Keeps the tile's hover card shut (HoverCard `disabled`): a Quick Pick's own menu is open over it, or a touch hold
+  // on it is opening that menu rather than the card (Work Tracker 1986).
+  hintOff?: boolean;
   // Drawn as the category flyout's picture tile (workbench PictureTile): 72 px tall, a 24 px glyph over its name, and
   // its key in a cap in the corner. The Shapes gallery's tiles (docs/specs/008-canvas/canvas-and-palette.md "Shapes
   // category"), so they read as the flyout's own did.
@@ -163,6 +166,7 @@ export function IconButton({
   noTint,
   shortcutAlwaysVisible,
   quickPick = false,
+  hintOff = false,
   finishAction,
   picture: pictureProp,
 }: IconButtonProps) {
@@ -300,7 +304,7 @@ export function IconButton({
   if (disabled) return button;
   if (hintKind === 'tooltip') return <Tooltip label={label}>{button}</Tooltip>;
   return (
-    <HoverCard title={label} description={description}>
+    <HoverCard title={label} description={description} disabled={hintOff}>
       {button}
     </HoverCard>
   );

@@ -205,7 +205,8 @@ export const PALETTE_CATEGORIES: {
   // "The palette"). Their tiles: COLLABORATE_CATEGORY_GROUPS.
   {
     id: 'collab-ask',
-    label: 'Ask',
+    // Polls & Votes (Work Tracker 1987; Ask until then): what its tiles are. Facilitate's first group on the bar.
+    label: 'Polls & Votes',
     group: 6,
     description:
       'Put a question to the room: dot votes, polls, quizzes, estimates, a temperature check, an idea box and a Q&A board.',
