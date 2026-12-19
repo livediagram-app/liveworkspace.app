@@ -41,6 +41,9 @@ but unused`) rather than left as a dead secret nobody notices.
 - **A half-configured generic key resolves to no provider.** `AI_API_KEY` without
   `AI_BASE_URL` or `AI_VISION_MODEL` logs one loud line and the reader hides, exactly as with
   no key.
+- **The log never carries content.** A failed read logs codes, counts and lengths (a provider's status,
+  the crops sent, the byte length of an unparseable reply or error body), never the model's reply or
+  the provider's body: both can hold the author's handwriting.
 - **Which model.** `AI_VISION_MODEL`, else the Google default `gemini-2.5-flash-lite`.
   Reading handwriting is literal work: measured on a real wall the small model read 99% of
   the words against 95% for a bigger flash model, at about a quarter of the cost and four

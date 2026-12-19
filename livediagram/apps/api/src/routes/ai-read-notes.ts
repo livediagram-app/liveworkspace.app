@@ -128,12 +128,11 @@ export async function handleAiReadNotes(ctx: RouteContext): Promise<Response> {
   }
 
   if (!res.ok) {
-    // Say WHAT the provider complained about, not just that it did. A bare
-    // status turns "your key is out of quota", "that payload is too big" and
-    // "we are busy" into the same unactionable line in the log.
+    // The status and the size of the body, never the body: a provider can echo
+    // the request back, and the request is the author's handwriting.
     const detail = await res.text().catch(() => '');
     console.error(
-      `[ai/read-notes] provider responded ${res.status} crops=${crops.length} ${detail.slice(0, 300)}`,
+      `[ai/read-notes] provider responded ${res.status} crops=${crops.length} body_length=${detail.length}`,
     );
     // A key that has run out for the day is not "try again in a moment": it is
     // "try again tomorrow, or raise the limit". Passing it through as one more
@@ -165,9 +164,10 @@ export async function handleAiReadNotes(ctx: RouteContext): Promise<Response> {
     } else {
       payload = extractJson(raw);
       if (payload === null) {
-        // A malformed answer has to be diagnosable: log what the model actually
-        // said (truncated), then fail rather than hand back a silent empty list.
-        console.error(`[ai/read-notes] unparseable content: ${raw.slice(0, 300)}`);
+        // A malformed answer has to be diagnosable without being read: log its
+        // length, never what the model said (it is the author's handwriting),
+        // then fail rather than hand back a silent empty list.
+        console.error(`[ai/read-notes] unparseable content: length=${raw.length}`);
         return failed('ai_error');
       }
     }

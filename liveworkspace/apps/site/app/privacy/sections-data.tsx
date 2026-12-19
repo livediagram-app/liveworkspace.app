@@ -15,10 +15,10 @@ export const DATA_SECTIONS: LegalSection[] = [
           <li>
             <strong>What it holds.</strong> Your email address, your first and last name, and the
             time zone your browser reports, so dates and reminders show in your time. You confirm
-            the address with a 6-digit code we email you, or by continuing with Google, in which
-            case we take your name and email from Google (Google&rsquo;s basic profile and email
-            permissions only) and keep the record Google returns for that sign-in. We never ask for
-            a password.
+            the address with a 6-digit code we email you from sign-in@liveworkspace.app, or by
+            continuing with Google, in which case we take your name and email from Google
+            (Google&rsquo;s basic profile and email permissions only) and keep the record Google
+            returns for that sign-in. We never ask for a password.
           </li>
           <li>
             <strong>Your sessions.</strong> Signing in starts a session that lasts 7 days and is
