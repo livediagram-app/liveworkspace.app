@@ -618,7 +618,7 @@ describe('the Trash tools', () => {
     const tab = await archived
       .tool('delete_project')
       .handler({ projectId: 'd_1', tabId: 't_1' }, AUTHED);
-    expect(textOf(tab)).toContain('unarchive_plan');
+    expect(textOf(tab)).toContain('unarchive_project');
     expect(textOf(tab)).not.toContain('last one');
     const readOnly = trashHarness(() =>
       Response.json({ error: 'read_only_token' }, { status: 403 }),
