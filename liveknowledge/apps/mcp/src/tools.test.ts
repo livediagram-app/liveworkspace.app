@@ -280,6 +280,26 @@ describe('delete_document', () => {
     expect(text).toContain(words);
   });
 
+  // mcp-server.md §4.9b: an archived knowledgebase and a read-only token are refused in the shared words, never as
+  // the last page's 409 or the Editor-only 403.
+  it.each([
+    ['archived', 409, 'unarchive_document'],
+    ['read_only_token', 403, 'read-only'],
+  ])('words a refusal the api names %s as every tool does', async (error, status, words) => {
+    const refuse = () => Response.json({ error }, { status });
+    const { call } = await connect({
+      'DELETE /documents/kb': refuse,
+      'POST /documents/kb/trash/deploys': refuse,
+    });
+    for (const args of [{ documentId: 'kb' }, { documentId: 'kb', page: 'deploys' }]) {
+      const { isError, text } = await call('delete_document', args);
+      expect(isError).toBe(true);
+      expect(text).toContain(words);
+      expect(text).not.toContain('keeps at least one page');
+      expect(text).not.toContain('deleting is for an Editor');
+    }
+  });
+
   it('throws on a failure of ours, for the client to retry', async () => {
     const { client } = await connect({
       'DELETE /documents/kb': () => new Response('', { status: 503 }),

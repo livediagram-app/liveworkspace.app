@@ -590,7 +590,9 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
 - **`find_documents` with `archived: true`** lists only the user's archived documents (`GET /api/documents?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived document is never listed.
 - While archived, every tool that opens or changes the document (`read_document`, `update_document` and the rest) is
-  refused 409 `archived`, in words that name `unarchive_document` (`@liveworkspace/agent-verbs/api-refusal`).
+  refused 409 `archived`, in words that name `unarchive_document` (`@liveworkspace/agent-verbs/api-refusal`). So is `delete_document`, whether it deletes the document or one of its page: a refusal the api names by code (`archived`, `trashed`, `not_owner`,
+  `read_only_token`) is worded as every tool words it, never by status alone (an archived document's 409 is not the last page's, nor a read-only
+  token's 403 a Viewer's); only the last page's own 409 `last_tab` keeps its words.
 
 ### 4.9e Version history: `list_versions` and `restore_version`
 

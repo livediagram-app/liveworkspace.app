@@ -34,3 +34,4 @@ export function apiRefusalOf(err: unknown): { code: string; message: string } | 
 }
 
 export const deleteRefusal = createDeleteRefusal(AGENT_PRODUCT);
+export { namedDeleteRefusal } from '@liveworkspace/agent-verbs/api-refusal';
