@@ -112,7 +112,8 @@ the panel's box never change the article.
   subtitle written as `#` and `##` headings (front matter belongs only at the top). Footnotes are numbered on through
   the file (a second article's first note is `[^n+1]`), since a repeated `[^1]` reads back as the first article's note.
 - **What it leaves out is named, never dropped silently.** Under the text the panel says how many pictures and how
-  many other items (charts, shapes, drawings) sit beside the writing and are not in the file, and how many empty drawing
+  many other items (charts, shapes, drawings; never a comment's or an action's margin marker, which no export
+  carries) sit beside the writing and are not in the file, and how many empty drawing
   spots in the text (zones, not counting one that holds a counted item) were left out, since `[zone id]` names a drawing only the article it came from has. It says
   nothing when nothing was left out. Page look, header and footer are not Markdown either; the JSON export keeps them.
 - **Round trip:** importing the file back (this page's "What it reads") gives the same blocks: types, styles, lists,
