@@ -38,7 +38,7 @@ records how it is built.
   `firstMatchOnTab(matches, activeTabId)`. After the matches are found again the current one is re-found by
   `sameMatchAgain(key, matches)`: same key, else the first after it in order, else none.
 - Going to a match (`goTo`): when its tab is not the active one, `skipTabFitRef.current = tabId` then `selectTab(tabId)`;
-  then `setSelectedId(elementId)`; then `scrollIntoView` of `contentBounds([el], undefined, tab.elements)`, centred.
+  then `setSelectedId(elementId)`; then the viewport's `fitToBounds` of `contentBounds([el], undefined, tab.elements)` (at least 1 px each way), `maxZoom: 1`, padded by `fitPadding`, `clearOf` the panel holding `[data-find-replace]` (`toolPanelBox` in `lib/reveal-frame.ts`; none on a phone's sheet).
   In the sheet (phone) it also sets the peek.
 - Replace: with no current match, goes to the first (as Next). With a held current match it says why. Else
   `replaceMatches(tabs, [current], replacement, refit)` in one `commitTabs`, then makes the next match current.

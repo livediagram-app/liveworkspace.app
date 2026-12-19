@@ -33,6 +33,9 @@ const DownIcon = /* @__PURE__ */ lucideGlyph(lucideChevronDown, 16);
 const LockIcon = /* @__PURE__ */ lucideGlyph(lucideLock, 12);
 const ClearIcon = /* @__PURE__ */ lucideGlyph(lucideX, 14);
 
+/** What the view renders: how a frame finds Tools' panel holding it, to keep a match clear of it. */
+export const FIND_REPLACE_VIEW_SELECTOR = '[data-find-replace]';
+
 /** Rows drawn at most (blueprint D72); Previous, Next and Replace All still reach every match. */
 export const FIND_REPLACE_ROWS_MAX = 300;
 

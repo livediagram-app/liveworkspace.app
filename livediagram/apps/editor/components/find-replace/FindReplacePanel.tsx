@@ -10,6 +10,8 @@ import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useSelectTab } from '@/app/document/[id]/useSelectTab';
 import { measureDrawnText } from '@/components/canvas/text-hug-measure';
+import { toolPanelBox } from '@/lib/reveal-frame';
+import { fitPadding } from '@/lib/tab-fit-view';
 import { hugCommittedText, hugsText } from '@/lib/text-hug';
 import { track } from '@/lib/telemetry';
 import { replaceMatches, type ReplaceOutcome } from './find-replace-apply';
@@ -28,7 +30,7 @@ import {
 import { setFindReplace, useFindReplaceSession } from './find-replace-state';
 import { heldLine, matchesSummary, replacedSummary, type FindScope } from './find-replace-words';
 import { FindReplacePeekBar } from './FindReplacePeekBar';
-import { FindReplaceView } from './FindReplaceView';
+import { FIND_REPLACE_VIEW_SELECTOR, FindReplaceView } from './FindReplaceView';
 
 // A text box that hugs its words fits the new ones, as typing them would (blueprint D75); every other box keeps its
 // size. One emptied by a replace keeps its box.
@@ -49,7 +51,8 @@ export function FindReplacePanel({ sheet }: Pick<ToolViewContext, 'sheet'>) {
     commitTabs,
     setSelectedId,
     skipTabFitRef,
-    scrollIntoView,
+    fitToBounds,
+    canvasMainRef,
     sessionTabScope,
   } = useEditorContext();
   const selectTab = useSelectTab();
@@ -137,8 +140,20 @@ export function FindReplacePanel({ sheet }: Pick<ToolViewContext, 'sheet'>) {
       selectTab(tab.id);
     }
     setSelectedId(el.id);
+    // Framed clear of Find & Replace's own panel (fit-clear-of-panel, as the Map and Draw with AI frame), so the
+    // match and its selection toolbar land in the canvas left free beside it, no closer than 100%. A phone's sheet
+    // steps aside for the peek, so there the frame is the whole canvas.
+    const canvas = canvasMainRef.current;
     const b = contentBounds([el], undefined, tab.elements);
-    scrollIntoView(b.x, b.y, b.w, b.h, { center: true });
+    // A flat box (a straight arrow) still frames: fitToBounds skips an empty one.
+    fitToBounds(
+      { ...b, w: Math.max(b.w, 1), h: Math.max(b.h, 1) },
+      {
+        maxZoom: 1,
+        clearOf: canvas && !sheet ? toolPanelBox(canvas, FIND_REPLACE_VIEW_SELECTOR) : null,
+        ...(canvas ? { padding: fitPadding(canvas.getBoundingClientRect()) } : {}),
+      },
+    );
     if (sheet) setFindReplace({ peeking: true });
   };
   const step = (by: 1 | -1) => {

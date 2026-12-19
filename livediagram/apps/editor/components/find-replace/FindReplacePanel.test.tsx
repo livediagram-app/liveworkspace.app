@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createContext, useLayoutEffect, useState, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import type { Element, Tab } from '@livediagram/document';
-import { rich, shape, sticky, tab, text } from './find-replace-fixture';
+import { arrow, rich, shape, sticky, tab, text } from './find-replace-fixture';
 
 // Find & Replace bound to the editor (docs/specs/007-editor/find-and-replace.md "Going to a match", "Replace",
 // "Sync"): a row goes to its tab, selects and centres the match; Replace and Replace All go through the editor's one
@@ -29,6 +29,18 @@ const tracked = vi.hoisted(() => [] as string[]);
 vi.mock('@/lib/telemetry', () => ({
   track: (cat: string, verb: string, type: string) => tracked.push(`${cat}·${verb}·${type}`),
 }));
+// Where Tools' panel stands over the canvas, and the Palette strip's padding: measured in the app, given here.
+const panel = vi.hoisted(() => ({
+  box: null as null | Record<string, number>,
+  asked: [] as string[],
+}));
+vi.mock('@/lib/reveal-frame', () => ({
+  toolPanelBox: (_canvas: HTMLElement, selector: string) => {
+    panel.asked.push(selector);
+    return panel.box;
+  },
+}));
+vi.mock('@/lib/tab-fit-view', () => ({ fitPadding: () => 72 }));
 vi.mock('@/components/canvas/text-hug-measure', () => ({ measureDrawnText: () => () => null }));
 vi.mock('@/lib/text-hug', () => ({
   hugsText: (el: Element) => el.type === 'text' && 'sizing' in el,
@@ -43,7 +55,8 @@ let commits = 0;
 const EditorCtx = createContext<Ctx>({});
 held.context = EditorCtx;
 
-let scrollIntoView: Mock<(...args: unknown[]) => void>;
+let fitToBounds: Mock<(...args: unknown[]) => void>;
+let canvasNode: HTMLElement | null;
 let loadAllTabs: Mock<() => unknown>;
 let skipTabFitRef: { current: string | null };
 let latest: { tabs: Tab[]; activeId: string; selectedId: string | null };
@@ -93,7 +106,8 @@ function Harness({
       setSelectedId(null);
     },
     skipTabFitRef,
-    scrollIntoView,
+    fitToBounds,
+    canvasMainRef: { current: canvasNode },
     sessionTabScope: scoped ? 't1' : null,
   };
   return <EditorCtx.Provider value={value}>{children}</EditorCtx.Provider>;
@@ -126,7 +140,10 @@ const status = () => screen.getAllByRole('status')[0]!.textContent;
 
 beforeEach(() => {
   commits = 0;
-  scrollIntoView = vi.fn<(...args: unknown[]) => void>();
+  fitToBounds = vi.fn<(...args: unknown[]) => void>();
+  canvasNode = document.createElement('main');
+  panel.box = null;
+  panel.asked.length = 0;
   loadAllTabs = vi.fn<() => unknown>();
   skipTabFitRef = { current: null };
   intercept = null;
@@ -244,7 +261,10 @@ describe('FindReplacePanel: going to a match', () => {
     expect(latest.activeId).toBe('t2');
     expect(latest.selectedId).toBe('c');
     expect(skipTabFitRef.current).toBe('t2');
-    expect(scrollIntoView).toHaveBeenCalledWith(400, 300, 120, 60, { center: true });
+    expect(fitToBounds).toHaveBeenCalledWith(
+      { x: 400, y: 300, w: 120, h: 60 },
+      { maxZoom: 1, clearOf: null, padding: 72 },
+    );
     expect(screen.getByText('2 of 2')).toBeTruthy();
   });
 
@@ -279,7 +299,7 @@ describe('FindReplacePanel: going to a match', () => {
     setFindReplace({ query: 'zzz' });
     mount(DIAGRAM());
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'Find' }), { key: 'Enter' });
-    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(fitToBounds).not.toHaveBeenCalled();
   });
 
   it('on a phone, peeks at the match with a bar to step or go back to the list', async () => {
@@ -316,13 +336,58 @@ describe('FindReplacePanel: going to a match', () => {
   });
 });
 
+describe('FindReplacePanel: framing a match clear of the panel', () => {
+  it("frames the match in the canvas left free of Tools' panel, so its toolbar is never behind it", async () => {
+    panel.box = { left: 1190, right: 1810, top: 270, bottom: 1210 };
+    setFindReplace({ query: 'payment', scope: 'all' });
+    mount(DIAGRAM());
+    fireEvent.click(await screen.findByRole('button', { name: /Square on People/ }));
+    expect(panel.asked).toEqual(['[data-find-replace]']);
+    expect(fitToBounds).toHaveBeenCalledWith(
+      { x: 400, y: 300, w: 120, h: 60 },
+      { maxZoom: 1, clearOf: panel.box, padding: 72 },
+    );
+  });
+
+  it('frames on the whole canvas on a phone, its sheet stepping aside', async () => {
+    panel.box = { left: 0, right: 390, top: 300, bottom: 844 };
+    setFindReplace({ query: 'payment' });
+    mount(DIAGRAM(), { sheet: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Next match' }));
+    expect(fitToBounds).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ clearOf: null }),
+    );
+  });
+
+  it('frames with no canvas measured yet, unpadded', () => {
+    canvasNode = null;
+    setFindReplace({ query: 'payment' });
+    mount(DIAGRAM());
+    fireEvent.click(screen.getByRole('button', { name: 'Next match' }));
+    expect(fitToBounds).toHaveBeenCalledWith(
+      { x: 0, y: 0, w: 120, h: 60 },
+      { maxZoom: 1, clearOf: null },
+    );
+  });
+
+  it('frames a flat match (a straight arrow) at least a pixel each way', () => {
+    setFindReplace({ query: 'calls' });
+    mount([tab('t1', [arrow('a', 'calls')])]);
+    fireEvent.click(screen.getByRole('button', { name: 'Next match' }));
+    const [box] = fitToBounds.mock.calls[0]! as [{ w: number; h: number }];
+    expect(box.w).toBeGreaterThanOrEqual(1);
+    expect(box.h).toBeGreaterThanOrEqual(1);
+  });
+});
+
 describe('FindReplacePanel: a match gone under it', () => {
   it('goes nowhere when its tab is no longer among the tabs', () => {
     setFindReplace({ query: 'pay' });
     mount(DIAGRAM(), { shown: tab('gone', [shape('g', 'pay')]) });
     fireEvent.click(screen.getByRole('button', { name: 'Next match' }));
     expect(latest.selectedId).toBeNull();
-    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(fitToBounds).not.toHaveBeenCalled();
   });
 });
 

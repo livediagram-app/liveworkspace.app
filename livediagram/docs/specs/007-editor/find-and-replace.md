@@ -106,7 +106,9 @@ Pressing a row, or Next / Previous (or Enter / Shift+Enter in the Find field):
 
 1. switches to its tab when it is on another (the tab's own entry fit is skipped, so the view lands on the match);
 2. selects the element, as a click on it would;
-3. brings it into view, centred, at the zoom the canvas has (the viewport's `scrollIntoView`).
+3. brings it into view in the canvas left free of Find & Replace's panel, no closer than 100%, so the match and its
+   selection toolbar are never behind the panel (the Map's fit clear of a panel, `fit-clear-of-panel`, as Draw with
+   AI frames its drawing). On a phone the sheet steps aside for the peek, so the frame is the whole canvas.
 
 Next after the last match goes round to the first, Previous before the first to the last.
 
