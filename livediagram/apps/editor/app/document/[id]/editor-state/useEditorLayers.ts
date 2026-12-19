@@ -58,6 +58,7 @@ export function useEditorLayers({
     selectionStore,
     setEditingId,
     setFormatSourceId,
+    setMultiSelectedIds,
     setSelectedId,
   } = fromSelection;
   const { formatSettings } = fromTools;
@@ -160,6 +161,7 @@ export function useEditorLayers({
       commit,
       commitTabs,
       setSelectedId,
+      setMultiSelectedIds,
       setEditingId,
       setFormatSourceId,
     });

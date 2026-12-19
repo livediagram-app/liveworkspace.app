@@ -4,7 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createShape, type Element, type Tab } from '@livediagram/document';
 import { createSelectionStore } from '@liveworkspace/workbench/lib/selection-store';
 import { PHONE_TEMPLATE_MIN_ZOOM } from '@/lib/tab-opening-view';
-import { markStarterLanded, takeLandedStarter } from '@/lib/starter-landing';
+import {
+  landedStarterRoot,
+  markStarterLanded,
+  starterSelection,
+  takeLandedStarter,
+} from '@/lib/starter-landing';
 import { useEditorViewport } from './useEditorViewport';
 
 // On a phone, an element just added (and selected by the add) scrolls into view. The selection is read
@@ -87,8 +92,9 @@ describe('useEditorViewport bringing a landed starter into view', () => {
     kept: Element[],
   ) => {
     markStarterLanded(els);
+    // Selected whole, as it lands (Work Tracker 1984).
     act(() => {
-      selection.setSelectedId(els[0]!.id);
+      selection.setSelection(starterSelection(els));
       view.rerender({ tab: tabOf([...kept, ...els]) });
     });
     act(() => {
@@ -124,6 +130,40 @@ describe('useEditorViewport bringing a landed starter into view', () => {
     land(view, selection, [root, child], [near]);
     expect(view.result.current.viewport.get().offset).not.toEqual(before);
     expect(onScreen(view, child).right).toBeLessThanOrEqual(400);
+  });
+
+  it('leaves the view alone for a new multi-selection that is no starter (a paste)', () => {
+    const { selection, near, view } = setup();
+    window.innerWidth = 1440;
+    const before = view.result.current.viewport.get().offset;
+    const a = createShape('square', 3000, 3000);
+    const b = createShape('square', 3200, 3000);
+    act(() => {
+      selection.setSelection({ selectedId: null, multiSelectedIds: new Set([a.id, b.id]) });
+      view.rerender({ tab: tabOf([near, a, b]) });
+    });
+    act(() => {
+      vi.advanceTimersByTime(800);
+    });
+    expect(view.result.current.viewport.get().offset).toEqual(before);
+  });
+
+  it('selects a starter whole, and one element as itself', () => {
+    expect(starterSelection([{ id: 'root' }, { id: 'child' }])).toEqual({
+      selectedId: null,
+      multiSelectedIds: new Set(['root', 'child']),
+    });
+    expect(starterSelection([{ id: 'only' }])).toEqual({
+      selectedId: 'only',
+      multiSelectedIds: new Set(),
+    });
+  });
+
+  it('names the waiting starter by its first node until it is taken', () => {
+    markStarterLanded([{ id: 'root' }, { id: 'child' }]);
+    expect(landedStarterRoot()).toBe('root');
+    takeLandedStarter('root');
+    expect(landedStarterRoot()).toBeNull();
   });
 
   it('reads the mark once, and only for the starter it names', () => {
