@@ -19,7 +19,12 @@ import {
 import { templateCatalogue } from '@liveknowledge/templates';
 import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
-import { deleteRefusal, knowledgePath, searchDocuments } from '@liveknowledge/agent-verbs';
+import {
+  deleteRefusal,
+  knowledgePath,
+  namedDeleteRefusal,
+  searchDocuments,
+} from '@liveknowledge/agent-verbs';
 import { deepLink, errorResult, requireToken, shareUrl, textResult } from './tool-helpers';
 import { registerImageTools } from './image-tools';
 import { registerTool } from './tool-annotations';
@@ -200,6 +205,10 @@ export function registerTools(server: McpServer, env: Env): void {
       // A 5xx is a real failure worth surfacing on the Exceptions dashboard;
       // a 4xx (bad id, last page) is model-correctable and not reported.
       if (res.status >= 500) reportApiFailure(env, `Http${res.status}`);
+      // A refusal the api names (an archived knowledgebase, a read-only token) is worded as every other tool words
+      // it, never as the last page's 409 or the 403 below.
+      const named = await namedDeleteRefusal(res.clone());
+      if (named) throw named;
       const said = page ? await refusalMessage(res) : null;
       return errorResult(
         `Could not delete (${res.status}). ${said ?? deleteWords(res.status, !!page)}`,

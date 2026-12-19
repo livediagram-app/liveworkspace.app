@@ -56,6 +56,6 @@ export { tabListOf } from './verbs/tab';
 export { EXPORT_FORMATS, IMPORT_SOURCES } from './verbs/local';
 export * from './knowledge';
 export { workbenchNameOf, workbenchOriginOf } from './verbs/workbench';
-export { apiRefusalOf, deleteRefusal } from './api-refusal';
+export { apiRefusalOf, deleteRefusal, namedDeleteRefusal } from './api-refusal';
 export * from './pages';
 export * from './images';

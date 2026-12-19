@@ -609,6 +609,31 @@ describe('the Trash tools', () => {
     expect(calls).toEqual(['DELETE /api/projects/d_1/tabs/t_1']);
   });
 
+  // mcp-server.md §4.9b and §4.18: an archived plan and a read-only token are refused in the shared words,
+  // never as the last tab's 409 or a Viewer's 403.
+  it('delete_project words a refusal the api names by its code', async () => {
+    const textOf = (result: unknown) =>
+      (result as { isError?: boolean; content: { text: string }[] }).content[0]!.text;
+    const archived = trashHarness(() => Response.json({ error: 'archived' }, { status: 409 }));
+    const tab = await archived
+      .tool('delete_project')
+      .handler({ projectId: 'd_1', tabId: 't_1' }, AUTHED);
+    expect(textOf(tab)).toContain('unarchive_project');
+    expect(textOf(tab)).not.toContain('last one');
+    const readOnly = trashHarness(() =>
+      Response.json({ error: 'read_only_token' }, { status: 403 }),
+    );
+    const doc = await readOnly.tool('delete_project').handler({ projectId: 'd_1' }, AUTHED);
+    expect(textOf(doc)).toContain('read-only');
+    expect(textOf(doc)).not.toContain('You may view this');
+    // The last tab's own 409 keeps its words.
+    const last = trashHarness(() => Response.json({ error: 'last_tab' }, { status: 409 }));
+    const kept = await last
+      .tool('delete_project')
+      .handler({ projectId: 'd_1', tabId: 't_1' }, AUTHED);
+    expect(textOf(kept)).toContain('last one');
+  });
+
   it('list_trash lists what the user may restore', async () => {
     const T = Date.UTC(2026, 0, 10);
     const { calls, tool } = trashHarness(() =>

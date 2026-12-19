@@ -26,7 +26,7 @@ import { createdTabRev } from '@liveworkspace/mcp-kit/app-view-step';
 import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api';
 import { readDesign } from './read-design';
 import type { Env } from '@liveworkspace/mcp-kit/env';
-import { deleteRefusal, searchDesigns } from '@livedesign/agent-verbs';
+import { deleteRefusal, namedDeleteRefusal, searchDesigns } from '@livedesign/agent-verbs';
 import {
   deepLink,
   errorResult,
@@ -331,6 +331,10 @@ export function registerTools(server: McpServer, env: Env): void {
       // A 5xx is a real failure worth surfacing on the Exceptions dashboard;
       // a 4xx (bad id, last tab) is model-correctable and not reported.
       if (res.status >= 500) reportApiFailure(env, `Http${res.status}`);
+      // A refusal the api names (an archived livedesign item, a read-only token) is worded as every other tool words it,
+      // never as the last tab's 409 or a plain 403.
+      const named = await namedDeleteRefusal(res);
+      if (named) throw named;
       return errorResult(
         `Could not delete (${res.status}). ${deleteRefusal(res.status, Boolean(args.tabId))}`,
       );
