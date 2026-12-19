@@ -49,6 +49,9 @@ export type LimitRow = {
   unit: RowUnit;
   /** "a day" or "a month", after the number. */
   per?: 'a day' | 'a month';
+  /** A yes or no that Free has part of: how a tier without it and a tier with it read (Reader Insights: "Last 7 days",
+   *  "180 days"). Such a row is never "Not included", so no screen locks it behind Pro. */
+  tierWords?: { readonly without: string; readonly with: string };
   /** The usage shown beside it, when there is any to show. */
   usage?: UsageKey;
   /** Left out of the tier comparison: the same on every tier, so nothing to compare (Largest Image, owner
@@ -153,9 +156,11 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     info: [
       'Who opened a document you shared, and how far they read.',
       'How many reached each slide or page, and the time spent on it.',
-      'Named only for people you shared it with by name.',
+      'Every plan shows the last 7 days. Pro adds 30 days and all time.',
     ],
     unit: 'included',
+    // Every tier has the last 7 days; Pro's is the longer history (Work Tracker 1971).
+    tierWords: { without: 'Last 7 days', with: '180 days' },
   },
   {
     key: 'aiCreditsPerMonth',
@@ -287,6 +292,7 @@ export function formatTierLimit(row: LimitRow, tier: Tier): string {
   const value = TIER_LIMITS[tier][row.key];
   // A yes-or-no limit: Bring Your Own AI is free on every tier, Subscribe to Calendar included on some.
   if (row.unit === 'free' || row.unit === 'included' || typeof value === 'boolean') {
+    if (row.tierWords) return value ? row.tierWords.with : row.tierWords.without;
     if (!value) return 'Not included';
     return row.unit === 'included' ? 'Included' : 'Free';
   }

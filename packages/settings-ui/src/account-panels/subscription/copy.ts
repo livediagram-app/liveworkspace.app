@@ -192,8 +192,9 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
           {
             key: 'reader-insights',
             name: 'Reader Insights',
-            what: 'Shared documents record no readers until Pro is back. What was recorded is kept.',
-            state: 'Paused' as const,
+            // Work Tracker 1971: every plan shows the last 7 days; what was recorded on Pro keeps to its 180 days.
+            what: 'Shared documents show readers from the last 7 days. Readers recorded on Pro are kept for 180 days and show again with Pro.',
+            state: 'Lower Limit' as const,
             waiting: false,
           },
         ]

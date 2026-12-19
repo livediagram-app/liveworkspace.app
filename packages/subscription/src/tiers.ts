@@ -41,7 +41,8 @@ export type Limits = {
    *  (owner, 2026-12-10, Work Tracker 1666): on Free a feed cannot be made, and one made before answers empty. */
   calendarFeeds: boolean;
   /** Whether livedocuments records who opened the owner's shared documents and how far they read (Reader Insights).
-   *  Pro only (Thomas, 2026-12-18, Work Tracker 1933): on Free nothing is recorded, and what was is kept. */
+   *  Every tier records and shows the last 7 days; this is its longer history, 30 days, all time and 180 days kept: Pro
+   *  only (Thomas, 2026-12-18, Work Tracker 1933; 2026-12-19, Work Tracker 1971). Free keeps an open 7 days. */
   readerInsights: boolean;
   /** One credit is one AI operation, per owner, per month. */
   aiCreditsPerMonth: number;
