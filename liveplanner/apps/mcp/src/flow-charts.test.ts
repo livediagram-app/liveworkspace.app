@@ -147,7 +147,7 @@ describe("a flow chart's range in ops mode", () => {
     ]) {
       const result = await call('update_project', { projectId: 'p', tabId: 't', ...args });
       expect(result.isError).toBe(true);
-      expect(result.content![0]!.text).toContain('forbidden');
+      expect(result.content![0]!.text).toContain('you may view this plan but not change it');
     }
     expect(changesets).toHaveLength(2);
   });

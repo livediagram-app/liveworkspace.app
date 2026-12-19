@@ -169,6 +169,9 @@ describe('New Team’s Organisation field', () => {
       ),
     ).toBeTruthy();
     expect(within(form).queryByRole('button', { name: 'Create Team' })).toBeNull();
+    expect(
+      within(form).queryByText('A new organisation, run by you, with this team in it.'),
+    ).toBeNull();
     fireEvent.click(within(form).getByRole('button', { name: 'Create and Ask to Join' }));
     await waitFor(() =>
       expect(host.create).toHaveBeenCalledWith({ name: 'Riders', joinOrganisationId: JET.id }),
@@ -187,6 +190,11 @@ describe('New Team’s Organisation field', () => {
     expect(
       await within(form).findByText('You run Northwind, so the team is made in it.'),
     ).toBeTruthy();
+    // No new organisation is made, so the switch's line no longer says one is.
+    expect(
+      within(form).queryByText('A new organisation, run by you, with this team in it.'),
+    ).toBeNull();
+    expect(within(form).getByText('This team, in the organisation named below.')).toBeTruthy();
     fireEvent.click(within(form).getByRole('button', { name: 'Create Team' }));
     await waitFor(() =>
       expect(host.create).toHaveBeenCalledWith({ name: 'Riders', organisationId: MINE.id }),
@@ -481,7 +489,9 @@ describe('the Inbox’s Organisations', () => {
     await waitFor(() =>
       expect(screen.getByRole('treeitem', { name: /^Inbox/ }).textContent).toContain('2'),
     );
-    fireEvent.click(within(section).getByRole('button', { name: 'Approve' }));
+    fireEvent.click(
+      within(section).getByRole('button', { name: 'Approve: Cy asks to add Riders to Northwind' }),
+    );
     await waitFor(() =>
       expect(host.answerOrganisationRequest).toHaveBeenCalledWith(MINE.id, 'req1', true),
     );
@@ -587,9 +597,13 @@ describe('declining in the Inbox', () => {
     page({ kind: 'inbox' }, host);
     const section = await screen.findByRole('region', { name: 'Organisations' });
     expect(section.textContent).toContain('Cy asks to join Design in Northwind');
-    fireEvent.click(within(section).getByRole('button', { name: 'Decline' }));
+    fireEvent.click(
+      within(section).getByRole('button', { name: 'Decline: Cy asks to join Design in Northwind' }),
+    );
     expect(await screen.findByText(/A team can have up to 200 members/)).toBeTruthy();
-    fireEvent.click(within(section).getByRole('button', { name: 'Decline' }));
+    fireEvent.click(
+      within(section).getByRole('button', { name: 'Decline: Cy asks to join Design in Northwind' }),
+    );
     expect(await screen.findByText('Declined. Cy will be told.')).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Organisations' })).toBeNull());
   });

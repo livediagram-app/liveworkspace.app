@@ -55,7 +55,9 @@ The setting is a three-state cycle driven by `nextAppearanceSetting`: `light →
 - **T1 (click):** `setAppearance(next)` writes the setting, attaches the OS watch, applies the resolved appearance to the
   dark class, and notifies every subscriber, in that order.
 - **T2 (OS flips):** the `change` listener on the `DARK_MEDIA_QUERY` list repaints and notifies only while the setting is
-  `system`. Under an explicit `light` / `dark` it returns early.
+  `system`. Under an explicit `light` / `dark` it returns early. The listener sits on a list of its own that nothing
+  reads: a read settles a list's `matches`, so a render reading the flip before the browser fired `change` would
+  swallow the event and leave the dark class in the old appearance.
 - **T3 (first read):** `getAppearanceSetting` seeds lazily from storage on the first client read and never writes.
 
 ### Boot, in order

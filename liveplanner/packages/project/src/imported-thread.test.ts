@@ -5,6 +5,7 @@ import {
   IMPORTED_THREAD_COLOR,
   IMPORTED_THREAD_TITLE,
   importedCommentsThread,
+  isImportOnlyThread,
   withImportedThreads,
 } from './imported-thread';
 
@@ -133,5 +134,47 @@ describe('an Imported comments thread and the thread caps', () => {
         expect(m).not.toHaveProperty('authorId');
         expect(m).not.toHaveProperty('mentions');
       }
+  });
+});
+
+describe('isImportOnlyThread', () => {
+  const made = () =>
+    importedCommentsThread({
+      projectId: 'p',
+      itemId: 'c',
+      sourceName: 'Trello',
+      comments,
+      now: NOW,
+      random: () => 0,
+    })!;
+
+  it('keeps an import’s own thread out of the Inbox, until a person or an agent writes in it', () => {
+    const t = made();
+    expect(isImportOnlyThread(t)).toBe(true);
+    const reply = {
+      id: 'r',
+      text: 'On it',
+      createdAt: NOW,
+      authorName: 'Ana',
+      authorColor: '#f00',
+      authorId: 'user_ana',
+    };
+    expect(isImportOnlyThread({ ...t, comments: [...t.comments, reply] })).toBe(false);
+    const { authorId: _id, ...unsigned } = reply;
+    expect(
+      isImportOnlyThread({ ...t, comments: [...t.comments, { ...unsigned, ai: true as const }] }),
+    ).toBe(false);
+  });
+
+  it('is never a thread a person or an automation started', () => {
+    const t = made();
+    expect(isImportOnlyThread({ ...t, createdBy: { name: 'Ana', color: '#f00' } })).toBe(false);
+    expect(
+      isImportOnlyThread({
+        ...t,
+        createdBy: { name: 'Automation', color: IMPORTED_THREAD_COLOR },
+        comments: t.comments.map((c) => ({ ...c, authorName: 'Automation' })),
+      }),
+    ).toBe(false);
   });
 });

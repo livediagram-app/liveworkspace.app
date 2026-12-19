@@ -26,6 +26,7 @@ import {
 } from '@liveplanner/items';
 import {
   cardPlacesOf,
+  isImportOnlyThread,
   threadTitle,
   type CardThread,
   type Comment,
@@ -152,6 +153,8 @@ export async function cardsPushOf(env: PlanEnv, planId: string): Promise<CardsPu
   // Each card's threads, oldest link first, so a thread on two cards is pushed on the first (cardsCollabPush).
   const threadsByCard = new Map<string, InboxCardThread[]>();
   for (const t of threads) {
+    // An import's comments make no Inbox row (docs/specs/026-plan/tracker-import.md "Comments") until someone writes.
+    if (isImportOnlyThread(t)) continue;
     for (const c of t.cards) {
       if (c.projectId !== planId) continue;
       const list = threadsByCard.get(c.itemId) ?? [];

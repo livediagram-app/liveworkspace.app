@@ -42,6 +42,15 @@ export function importedCommentsThread(input: {
   };
 }
 
+/** Whether a thread holds only an import's comments: made by the import, every comment its own. It stays out of the
+ *  Inbox (tracker-import.md "Comments": no Inbox row); once a person or an agent writes in it, it is any thread. */
+export function isImportOnlyThread(t: CardThread): boolean {
+  const by = t.createdBy;
+  if (by.authorId || by.color !== IMPORTED_THREAD_COLOR || !by.name.endsWith(' import'))
+    return false;
+  return t.comments.every((c) => !c.authorId && !c.ai && !c.agent && c.authorName === by.name);
+}
+
 /** An imported card as the item store takes it: its comments as its thread. */
 export type ImportedCreate = Omit<TrackerCreate, 'importedComments' | 'threads'> & {
   threads?: CardThread[];

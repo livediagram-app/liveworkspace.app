@@ -101,6 +101,9 @@ export function OrganisationInbox() {
       <ul className="m-0 list-none divide-y divide-slate-100 p-0 dark:divide-slate-700/60">
         {requests.map((request) => {
           const words = requestWords(request);
+          // Each button names its request, so a list of several never reads "Approve, Approve" (the invitations'
+          // Join and Decline do the same).
+          const said = `${words.who} ${words.what} ${words.team} ${request.kind === 'add_team' ? 'to' : 'in'} ${words.to}`;
           return (
             <li
               key={request.id}
@@ -146,6 +149,7 @@ export function OrganisationInbox() {
                   type="button"
                   className={SECONDARY_BUTTON}
                   disabled={busy === request.id}
+                  aria-label={`Decline: ${said}`}
                   onClick={() => void answer(request, false)}
                 >
                   Decline
@@ -154,6 +158,7 @@ export function OrganisationInbox() {
                   type="button"
                   className={PRIMARY_BUTTON}
                   disabled={busy === request.id}
+                  aria-label={`Approve: ${said}`}
                   onClick={() => void answer(request, true)}
                 >
                   Approve

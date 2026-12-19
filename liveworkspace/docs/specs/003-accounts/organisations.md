@@ -92,7 +92,8 @@ again.
 Create New Organisation, the name is checked as it is typed. When it matches an organisation's, the field says
 "An organisation with this name already exists. Ask its admins to add this team." and the only way on is **Ask to
 Join** (New Team's button reads **Create and Ask to Join**): there is no way to make a second one. When the person
-already runs the organisation that name belongs to, the field says so and the team is made in it directly.
+already runs the organisation that name belongs to, the field says so and the team is made in it directly. Either way
+the switch's own line stops promising a new organisation: it reads "This team, in the organisation named below."
 Saying a name is taken tells only that the organisation exists and its name as written: never its members, its
 teams or its admins.
 

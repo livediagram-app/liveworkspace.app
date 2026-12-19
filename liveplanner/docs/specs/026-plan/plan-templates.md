@@ -31,7 +31,9 @@ board of the template shows some, and every plan view on its Dashboard has somet
   after its tabs land, so each arrives in a state already merged away and is moved to the kept one as it lands: the
   Actions board shows all three of its cards, never only the one in Doing. A card type that took the template's
   own states first (an Action Item's To Do and Done) takes the kept ones in their place, so a session's set-up never
-  lists a state by its raw id (todo, done).
+  lists a state by its raw id (todo, done). The kept state can be the new board's (a Kanban picked on a tab before
+  an imported Trello board): the card types take it first, then the cards move, so no move is refused and nothing
+  is said.
 - **Dates count from today.** Start and Due are days from the day the project is made, so a Gantt chart, a due chip
   and a Calendar never open stale: a project started two weeks ago and due in three.
 - **Archived examples.** Team Retro's **Past Retros** board shows two archived notes from the sprint before, and

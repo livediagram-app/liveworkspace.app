@@ -167,11 +167,16 @@ export function createAppearanceStore(storageKey: string): AppearanceStore {
   // first subscribe or write) rather than at import, so a server render and the
   // pre-hydration path never touch matchMedia; never detached, because the thing
   // it guards — the `dark` class on <html> — outlives any one subscriber.
+  //
+  // The watch listens on a list of its own that nothing ever reads. A browser settles a list's `matches` whenever it is
+  // read and fires `change` only when its next evaluation differs from that, so a render reading the shared list (every
+  // `getResolvedAppearance`) between an OS flip and the change's dispatch swallowed the event: the subscribers saw the
+  // new appearance but the `dark` class stayed in the old one until a reload.
   let watching = false;
   function watchSystem(): void {
     if (watching) return;
-    const media = darkMedia();
-    if (!media) return;
+    if (!darkMedia()) return;
+    const media = window.matchMedia(DARK_MEDIA_QUERY);
     watching = true;
     media.addEventListener('change', () => {
       // An explicit Light / Dark ignores the OS entirely; only System repaints.

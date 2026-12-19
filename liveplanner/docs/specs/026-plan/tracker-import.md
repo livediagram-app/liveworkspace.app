@@ -135,7 +135,8 @@ Each card keeps, where the source has them:
   Each comment starts with its original author and date on its own line ("Ana Lopez · 12 Mar 2025"), then its text,
   and is dated as it was written.
 - They are posted as the import ("Trello import", "Jira import"): no one's own comment, so they **mention no one**
-  (an `@name` stays text), make **no Inbox row**, send **no email** and raise no notice. An Editor may delete them as
+  (an `@name` stays text), make **no Inbox row** (until a person or an agent writes in the thread, when it is any
+  thread), send **no email** and raise no notice. An Editor may delete them as
   any comment.
 - An Imported comments thread **counts as an ordinary thread**: there is no separate cap and no exemption. Each card
   takes one at most, so it uses one of the card's 50 ([Card comments](items.md#limits)), leaving 49, and a plan's
