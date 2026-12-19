@@ -6,6 +6,8 @@
 // - Dashboard: three slots, one lifted out of its dashed place.
 // - Chart: bars rising, the tallest bobbing.
 // - Slot: one slot with its toolbar over it.
+// Each piece stays in the band's lower part, at most 96 wide, drawn from y 8 of its 30px box down past the foot, so
+// even at the top of its bob it stays clear of the header's buttons above it (CLEAR_TOP in the test).
 import type { ReactNode } from 'react';
 import {
   HERO_MOTION,
@@ -46,35 +48,35 @@ const SHEET_GLYPH = (
 );
 
 const SHEET_PIECES = corner(
-  104,
+  96,
   <>
-    <rect x="2" y="4" width="100" height="32" rx="5" {...plate} />
-    <rect x="2" y="4" width="100" height="8" rx="4" fill="var(--hero-soft)" />
-    {[27, 52, 77].map((x) => (
-      <line key={x} x1={x} x2={x} y1="4" y2="36" stroke="var(--hero-line)" />
+    <rect x="2" y="12" width="92" height="26" rx="5" {...plate} />
+    <rect x="2" y="12" width="92" height="7" rx="4" fill="var(--hero-soft)" />
+    {[25, 48, 71].map((x) => (
+      <line key={x} x1={x} x2={x} y1="12" y2="38" stroke="var(--hero-line)" />
     ))}
     <line
       x1="2"
-      x2="102"
-      y1="12"
-      y2="12"
+      x2="94"
+      y1="19"
+      y2="19"
       stroke="var(--hero-mark)"
       strokeWidth="1.25"
       strokeDasharray="3 2"
     />
-    <line x1="2" x2="102" y1="21" y2="21" stroke="var(--hero-line)" />
+    <line x1="2" x2="94" y1="27" y2="27" stroke="var(--hero-line)" />
     {lift(
       <>
         <rect
-          x="52"
-          y="1"
-          width="27"
-          height="30"
+          x="48"
+          y="10"
+          width="25"
+          height="28"
           rx="3"
           fill="var(--hero-wash)"
           stroke="var(--hero-accent)"
         />
-        <rect x="77.5" y="10" width="3" height="12" rx="1.5" fill="var(--hero-accent)" />
+        <rect x="71.5" y="16" width="3" height="10" rx="1.5" fill="var(--hero-accent)" />
       </>,
     )}
   </>,
@@ -100,27 +102,27 @@ const FORM_GLYPH = (
 const FORM_PIECES = corner(
   80,
   <>
-    <rect x="10" y="2" width="56" height="34" rx="5" {...plate} />
-    <rect x="16" y="7" width="26" height="3" rx="1.5" fill="var(--hero-mark)" />
+    <rect x="10" y="14" width="56" height="24" rx="5" {...plate} />
+    <rect x="16" y="18" width="22" height="3" rx="1.5" fill="var(--hero-mark)" />
     <rect
       x="16"
-      y="13"
+      y="23"
       width="44"
-      height="6"
+      height="5"
       rx="2"
       fill="var(--hero-soft)"
       stroke="var(--hero-line)"
     />
     <rect
       x="16"
-      y="22"
+      y="30"
       width="44"
-      height="6"
+      height="5"
       rx="2"
       fill="var(--hero-soft)"
       stroke="var(--hero-line)"
     />
-    {lift(<rect x="46" y="-3" width="26" height="9" rx="4.5" fill="var(--hero-accent)" />)}
+    {lift(<rect x="46" y="9" width="26" height="8" rx="4" fill="var(--hero-accent)" />)}
   </>,
 );
 
@@ -141,15 +143,15 @@ const DASHBOARD_GLYPH = (
 );
 
 const DASHBOARD_PIECES = corner(
-  100,
+  96,
   <>
-    <rect x="2" y="6" width="44" height="14" rx="4" {...plate} />
-    <rect x="2" y="23" width="96" height="14" rx="4" {...plate} />
+    <rect x="2" y="14" width="44" height="12" rx="4" {...plate} />
+    <rect x="2" y="28" width="92" height="12" rx="4" {...plate} />
     <rect
       x="50"
-      y="6"
-      width="48"
-      height="14"
+      y="14"
+      width="44"
+      height="12"
       rx="4"
       fill="none"
       stroke="var(--hero-mark)"
@@ -157,17 +159,17 @@ const DASHBOARD_PIECES = corner(
       strokeDasharray="3 3"
     />
     {lift(
-      <g transform="rotate(-5 74 10)">
+      <g transform="rotate(-5 72 17)">
         <rect
-          x="52"
-          y="1"
-          width="44"
-          height="14"
+          x="51"
+          y="11"
+          width="42"
+          height="12"
           rx="4"
           fill="var(--hero-wash)"
           stroke="var(--hero-accent)"
         />
-        <rect x="57" y="5" width="16" height="3" rx="1.5" fill="var(--hero-accent)" />
+        <rect x="56" y="15" width="15" height="3" rx="1.5" fill="var(--hero-accent)" />
       </g>,
     )}
   </>,
@@ -193,15 +195,15 @@ const CHART_PIECES = corner(
   88,
   <>
     <line x1="2" x2="86" y1="36" y2="36" stroke="var(--hero-line)" />
-    <rect x="6" y="22" width="14" height="14" rx="3" {...plate} />
-    <rect x="26" y="14" width="14" height="22" rx="3" {...plate} />
-    <rect x="66" y="18" width="14" height="18" rx="3" {...plate} />
+    <rect x="6" y="24" width="14" height="12" rx="3" {...plate} />
+    <rect x="26" y="17" width="14" height="19" rx="3" {...plate} />
+    <rect x="66" y="21" width="14" height="15" rx="3" {...plate} />
     {lift(
       <rect
         x="46"
-        y="2"
+        y="10"
         width="14"
-        height="34"
+        height="26"
         rx="3"
         fill="var(--hero-wash)"
         stroke="var(--hero-accent)"
@@ -228,21 +230,21 @@ const SLOT_GLYPH = (
 const SLOT_PIECES = corner(
   72,
   <>
-    <rect x="4" y="10" width="64" height="26" rx="5" {...plate} />
-    <rect x="10" y="17" width="22" height="3" rx="1.5" fill="var(--hero-mark)" />
+    <rect x="4" y="16" width="64" height="22" rx="5" {...plate} />
+    <rect x="10" y="23" width="22" height="3" rx="1.5" fill="var(--hero-mark)" />
     {lift(
       <g>
         <rect
-          x="26"
-          y="0"
-          width="40"
+          x="30"
+          y="9"
+          width="34"
           height="9"
           rx="4.5"
           fill="var(--hero-wash)"
           stroke="var(--hero-accent)"
         />
-        {[33, 43, 53].map((x) => (
-          <circle key={x} cx={x + 3} cy="4.5" r="1.75" fill="var(--hero-accent)" />
+        {[38, 47, 56].map((x) => (
+          <circle key={x} cx={x} cy="13.5" r="1.75" fill="var(--hero-accent)" />
         ))}
       </g>,
     )}

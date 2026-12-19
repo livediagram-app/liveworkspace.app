@@ -11,6 +11,7 @@ import {
   sheetConfigureHeroArt,
   slotConfigureHeroArt,
 } from './configure-hero-arts';
+import { boardConfigureHeroArt } from './BoardConfigureHeroArt';
 
 // docs/specs/026-plan/configure.md "The panel": each Configure its own hero, drawn in the hero header's tokens.
 afterEach(cleanup);
@@ -38,6 +39,30 @@ describe('the Configure hero arts', () => {
       expect(String(moving[0]!.getAttribute('class'))).toContain('motion-safe:animate-empty-float');
       const mark = render(<HeroTitleMark art={art} />);
       expect(mark.container.querySelector('svg, g, rect')).toBeTruthy();
+    },
+  );
+
+  // The corner piece sits under the header's buttons (dialog-hero-header.md "A corner piece", at most 96 x 30): drawn
+  // from y 8 of its 30px box down, so even at the top of its 7px bob it stays clear of the close and Help above it.
+  const CLEAR_TOP = 8;
+  it.each([...ARTS, ['board-configure', boardConfigureHeroArt] as const])(
+    '%s: the corner piece stays low and narrow, clear of the header buttons',
+    (_name, art) => {
+      const { container } = render(<HeroBand art={art} />);
+      const piece = container.querySelector('[data-dialog-hero-art] > svg') as SVGElement;
+      expect(Number(piece.getAttribute('width'))).toBeLessThanOrEqual(96);
+      for (const rect of piece.querySelectorAll('rect')) {
+        expect(Number(rect.getAttribute('y'))).toBeGreaterThanOrEqual(CLEAR_TOP);
+      }
+      for (const dot of piece.querySelectorAll('circle')) {
+        const top = Number(dot.getAttribute('cy')) - Number(dot.getAttribute('r'));
+        expect(top).toBeGreaterThanOrEqual(CLEAR_TOP);
+      }
+      for (const line of piece.querySelectorAll('line')) {
+        expect(
+          Math.min(Number(line.getAttribute('y1')), Number(line.getAttribute('y2'))),
+        ).toBeGreaterThanOrEqual(CLEAR_TOP);
+      }
     },
   );
 

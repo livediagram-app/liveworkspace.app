@@ -22,11 +22,11 @@ export const BOARD_COLUMNS_GLYPH = (
 function column(x: number, fill: string, head: string) {
   return (
     <g>
-      <rect x={x} y="6" width="24" height="30" rx="5" fill={fill} stroke="var(--hero-line)" />
-      <rect x={x + 4} y="10" width="12" height="3" rx="1.5" fill={head} />
+      <rect x={x} y="12" width="24" height="28" rx="5" fill={fill} stroke="var(--hero-line)" />
+      <rect x={x + 4} y="16" width="12" height="3" rx="1.5" fill={head} />
       <rect
         x={x + 4}
-        y="16"
+        y="22"
         width="16"
         height="6"
         rx="2"
@@ -35,7 +35,7 @@ function column(x: number, fill: string, head: string) {
       />
       <rect
         x={x + 4}
-        y="25"
+        y="31"
         width="16"
         height="6"
         rx="2"
@@ -48,7 +48,7 @@ function column(x: number, fill: string, head: string) {
 
 const PIECES = (
   <>
-    {/* Columns, the middle one being dragged out of its slot. It bobs up past the box, so the box lets it. */}
+    {/* Columns, the middle one being dragged out of its slot, low in the band so its bob stays clear of the buttons. */}
     <svg
       {...HERO_SVG}
       width="96"
@@ -61,9 +61,9 @@ const PIECES = (
       {column(68, 'var(--hero-soft)', 'var(--hero-mark)')}
       <rect
         x="36"
-        y="8"
+        y="14"
         width="24"
-        height="28"
+        height="26"
         rx="5"
         fill="none"
         stroke="var(--hero-mark)"
@@ -71,7 +71,7 @@ const PIECES = (
         strokeDasharray="3 3"
       />
       <g className={HERO_MOTION.float}>
-        <g transform="rotate(-7 50 18)">{column(38, 'var(--hero-plate)', 'var(--hero-accent)')}</g>
+        <g transform="rotate(-7 50 24)">{column(38, 'var(--hero-plate)', 'var(--hero-accent)')}</g>
       </g>
     </svg>
   </>
