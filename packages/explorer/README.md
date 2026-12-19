@@ -232,6 +232,12 @@ passed to each editor's movable panel so the size lives once: the widgets sit in
 (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: a mini dashboard"). This <Kind>'s picture
 is the host's `renderThumbnail`, which should load only once it scrolls into view, as every editor's does.
 
+A host's picture fades in over its skeleton through `PreviewFade` (`@liveworkspace/explorer/preview-fade`): give it
+the picture's `src` (null while it is on its way), the skeleton to show meanwhile (`PreviewSkeleton` by default),
+`instant` for a picture the page already held when the box mounted, and `onBroken` for one that fails. It draws both
+absolutely inside the host's `relative` box and cross-fades them in CSS once the picture has decoded, with no timer
+and no render (one-explorer.md "Previews fade in, never pop").
+
 Rename works in place wherever an item shows: list rows, cards, Details rows, Home's Recent and the panel.
 
 Lists that span places (Recent, Search, Shared With Me) carry a location chip on each row and card: its
