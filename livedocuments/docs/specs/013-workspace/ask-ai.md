@@ -12,6 +12,12 @@ allowance and the route. This spec says only what is livedocuments's own.
 Every tab's elements that hold words, the ones the Search panel reads: an element's label and a table's cells, and a
 picture's description (its alt text, an imported PDF page's words among them). Asking loads the tabs not yet opened, as opening Search does.
 
+And every slide's **speaker notes** (Work Tracker 1968): one passage a slide, in the deck's order, kind Speaker Notes,
+titled with the slide's name, so an imported PDF's or PowerPoint's full page text answers questions and not only the
+first words of a page's label. A hidden slide's notes are read too. The notes share what the elements leave of Ask AI's
+input budget evenly ([Ask AI](../../../../liveworkspace/docs/specs/020-ask/ask.md) "What is sent"). A source on a
+slide's notes opens that slide's tab with nothing selected.
+
 ## A source opens
 
 Its tab, with the element selected (**Show in Document**).
@@ -46,3 +52,4 @@ from their own month. A question on a key spends none, and with Pro off nothing 
 - `apps/api/src/routes/ask.ts`: `POST /api/ask`, handing the platform's `serveAsk` who is calling, the key lookup,
   the `AI` binding, the count and, with Pro on, the AI credits (`askCreditsOf`); the room class's `spendAsk` keeps the account's daily count.
 - `apps/editor/components/panels/useAskAi.ts`: what the editor hands the tool, called from `ItemToolsHost`.
+- `apps/editor/components/panels/ask-notes.ts`: the deck's slides as notes for `notePassages` (`@liveworkspace/ask/ui`).

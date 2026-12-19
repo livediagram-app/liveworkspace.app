@@ -11,6 +11,7 @@ export {
   type PassageTab,
   type TabPassageOptions,
 } from './tab-passages';
+export { notePassages, heldChars, ASK_NOTES_MIN_SHARE, type NoteSource } from './note-passages';
 export { askSender, type AskOutcome, type AskSend } from './ask-client';
 export { askAiChoiceStore, useAskAiChoice, type AskAiChoice } from './ask-ai-choice';
 export { conversationOf, resetConversations, AskConversation } from './conversation';
