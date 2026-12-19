@@ -146,6 +146,16 @@ describe('PresentationHost', () => {
     expect(deck.exitPresentation).not.toHaveBeenCalled();
   });
 
+  // presentation-mode.md "Motion": the direction always says which way you are travelling through the deck.
+  it('wraps to the first slide moving forward, with Loop on', () => {
+    deck.config = { ...DEFAULT_PRESENTATION_CONFIG, loop: true };
+    deck.presentingAt = 3;
+    render(<PresentationHost />);
+    press('Next');
+    expect(deck.setPresentingAt).toHaveBeenLastCalledWith(0);
+    expect(transition).toHaveBeenLastCalledWith('slide-forward', expect.any(Function));
+  });
+
   it('counts Back from the slide last asked for, and takes Home or a near jump as given', () => {
     render(<PresentationHost />);
     press('Next');

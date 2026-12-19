@@ -8,7 +8,14 @@
 // paused, with Upgrade Team and Disconnect. Its own chunk: only an admin's People tab draws it (LazyTeamDriveCard).
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
-import { Button, ConfirmDialog, isComposingKey, lucideGlyph, TextInput } from '@liveworkspace/ui';
+import {
+  Button,
+  ConfirmDialog,
+  isComposingKey,
+  lucideGlyph,
+  TextInput,
+  usePageRestore,
+} from '@liveworkspace/ui';
 import { teamScope } from '@liveworkspace/subscription';
 import { ProBadge, useUpgrade } from '@liveworkspace/subscription-ui';
 import {
@@ -142,6 +149,9 @@ export function TeamDriveCard({
   const [row, setRow] = useState<TeamDriveRow>({ kind: 'checking' });
   const [reads, setReads] = useState(0);
   const [connecting, setConnecting] = useState(false);
+  // Connect leaves for Google busy; Back brings the page out of the browser's cache as it was left, so the button is
+  // let go there, or it stayed busy and took no second press (busy-buttons.md).
+  usePageRestore(() => setConnecting(false));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);

@@ -65,6 +65,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   suggestions: '#0284c7',
   'start-a-call': '#059669',
   snapshots: '#0d9488',
+  walkthroughs: '#e11d48',
   teams: '#a855f7',
   'roles-and-invites': '#a855f7',
   'team-shared-documents': '#0ea5e9',

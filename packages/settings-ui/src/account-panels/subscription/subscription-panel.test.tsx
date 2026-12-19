@@ -246,6 +246,22 @@ describe('Settings › Subscription, your tier', () => {
     expect(calls.find((call) => call.path === '/portal')!.body).toMatchObject({ owner: ME });
   });
 
+  it('Back from the portal out of the browser’s cache lets Manage Billing go', async () => {
+    const me = meResponse({ personal: summary(ME, 'pro', { periodEnd: RENEWS }) });
+    const { tier, navigate } = await panel({ me });
+    await ready(tier);
+    const button = within(tier).getByRole('button', { name: 'Manage Billing' });
+    fireEvent.click(button);
+    await waitFor(() => expect(navigate).toHaveBeenCalled());
+    // Left for the portal: busy until the page goes (busy-buttons.md).
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    // The browser's Back brings the page out of its cache as it was left.
+    const shown = new Event('pageshow') as PageTransitionEvent;
+    Object.defineProperty(shown, 'persisted', { value: true });
+    window.dispatchEvent(shown);
+    await waitFor(() => expect(button.getAttribute('aria-busy')).not.toBe('true'));
+  });
+
   it('past due: the banner with the day grace ends, and Update Payment opens the portal', async () => {
     const me = meResponse({
       personal: summary(ME, 'pro', { state: 'past_due', graceEnds: GRACE_ENDS, periodEnd: RENEWS }),
