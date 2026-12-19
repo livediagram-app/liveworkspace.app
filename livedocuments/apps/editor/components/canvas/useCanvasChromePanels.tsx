@@ -6,6 +6,7 @@ import { useStableCallbacks } from '@liveworkspace/workbench/hooks/ui/useStableC
 import type { useCornerDocking } from '@/hooks/ui/useCornerDocking';
 import type { PanelId } from '@/lib/panel-layout';
 import { visibleLayerElements } from '@livedocuments/document';
+import { ReaderInsightsTools } from '@/components/reader-insights/ReaderInsightsTools';
 import { ItemToolsHost } from '@/components/panels/ItemToolsHost';
 import { LazyExplorer } from '@/components/panels/LazyExplorer';
 import { ViewMinimap } from '@/components/canvas/view-readers';
@@ -174,6 +175,8 @@ export function useCanvasChromePanels({
         currentDocumentId={currentDocumentId}
         currentShareCode={currentShareCode ?? null}
       />
+      {/* Reader Insights in Tools' Collaborate (docs/specs/012-collaboration/reader-insights.md "The tool"). */}
+      <ReaderInsightsTools />
       {zenMode || explorerHidden || !explorerOpened ? null : (
         <LazyExplorer
           currentDocumentId={currentDocumentId}

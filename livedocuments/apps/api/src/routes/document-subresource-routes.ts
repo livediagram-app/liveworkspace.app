@@ -18,6 +18,7 @@ import { authorOf, handleChangesetRoutes, refreshAfterRead } from './changesets'
 import { SOMEONE, asTabWriter, writerOf } from '@liveworkspace/automations/room';
 import { handleAutomationRoutes } from './automation-routes';
 import { handleVersionRoutes } from './versions';
+import { handleReaderInsightsRoutes } from './reader-insights';
 import { handleCommentRoutes } from './comment-routes';
 import { handleNotifyAction } from './notify-action-route';
 import { handleAgentPresenceRoute } from './agent-presence-routes';
@@ -49,6 +50,9 @@ export async function handleDocumentSubresources(
   // Version history (docs/specs/006-document/version-history.md).
   const versions = await handleVersionRoutes(ctx);
   if (versions) return versions;
+  // Reader Insights (docs/specs/012-collaboration/reader-insights.md).
+  const readers = await handleReaderInsightsRoutes(ctx);
+  if (readers) return readers;
   // /api/documents/<id>/tabs/<tabId>
   //   GET    — full tab payload. READ access: owner or ANY valid
   //            share code (view OR edit) for this document, so

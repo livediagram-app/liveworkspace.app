@@ -325,6 +325,15 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M10.2 8.8v6.4l5-3.2z" />
     </Glyph>
   ),
+  // An eye over three falling bars: who read the document and where they stopped (Reader Insights). Not a play
+  // mark (walkthroughs') and not a person (sharing's).
+  'reader-insights': (
+    <Glyph>
+      <path d="M3 9.5c2-3.3 5.2-5 9-5s7 1.7 9 5c-2 3.3-5.2 5-9 5s-7-1.7-9-5z" />
+      <circle cx="12" cy="9.5" r="2.2" />
+      <path d="M7 20v-2.5M12 20v-4M17 20v-1.5" />
+    </Glyph>
+  ),
   // A camera: a save point taken of the whole item. Not a clock (history's) and not a page (export's).
   snapshots: (
     <Glyph>

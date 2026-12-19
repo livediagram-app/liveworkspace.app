@@ -49,8 +49,8 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   - **Automate**: Automations, then livediagram's Draw with AI, liveplanner's Email to Board and livedesign's Bulk
     Create.
   - **Collaborate**: liveplanner's Catch Up, then Timer, Vote and Poll where a session offers them, livediagram's Slide Deck, Walkthroughs,
-    liveplanner's Publish Roadmap and Subscribe to Calendar, then Meetings, then Collaborate (the comments and actions
-    panel, where the tab has any).
+    livedocuments' Reader Insights, liveplanner's Publish Roadmap and Subscribe to Calendar, then Meetings, then
+    Collaborate (the comments and actions panel, where the tab has any).
   - **Organise**: the corner's tools that work on what is on screen ("The corner's buttons are tools", below:
     Contents, Photo, Inspect, Flow, Card Types, the Trash, Tidy Up, Layers, Board, the Magnifier), then livediagram's
     Diagram Check, then liveplanner's Forecast, then History, with Snapshots and livedocuments' Version History inside it.
@@ -111,6 +111,11 @@ Which tools each app offers:
   button ([Start a Call Here](./item-calls.md) "Meetings"): opening Tools reads nothing. At the read's cap (20) it
   reads "20+", as there may be more. No dot on Tools.
 - **Slide Deck** (livediagram) counts the deck's slides (none at 0). No dot on Tools.
+- **Reader Insights** (livedocuments) is drawn for the owner or an Editor of a document in the cloud and opens inside
+  Tools on who opened the document, how far they read and its switch ([Reader
+  Insights](../../../../livedocuments/docs/specs/012-collaboration/reader-insights.md) "The tool"). With Pro on it
+  wears the round Pro mark as Subscribe to Calendar does (below) while the document's owner is on Free, its line
+  ending "Part of Pro."; opening it offers the upgrade. No count, no dot on Tools.
 - **Catch Up** (liveplanner) counts the cards other people changed since the reader's last visit to the plan on this
   device (none at 0, none on a first visit), read once as the plan opens
   ([catch-up.md](../../../../liveplanner/docs/specs/026-plan/catch-up.md) "The badge"). No dot on Tools: it is news

@@ -7,6 +7,7 @@
 export const FEATURE_ENTITY_HEX: Record<string, string> = {
   snapshots: '#0d9488',
   walkthroughs: '#e11d48',
+  'reader-insights': '#0284c7',
   'panel-layout': '#6366f1',
   toolbar: '#6366f1',
   'context-menus': '#6366f1',

@@ -61,15 +61,37 @@ export const APP_SECTIONS: LegalSection[] = [
   },
   {
     app: 'livedocuments.app',
-    id: 'livedocuments-everything-above',
-    title: 'Nothing beyond the above',
+    id: 'livedocuments-reader-insights',
+    title: 'Reader Insights',
     body: (
-      <p>
-        livedocuments&rsquo; articles, slides and infographics are stored as described under{' '}
-        <a href="#what-the-apps-store">What the apps store</a>, and what its AI actions and Describe
-        a Page and Describe a Document send is under <a href="#ai-features">AI features</a>. It
-        handles your data in no way of its own.
-      </p>
+      <>
+        <p>
+          livedocuments&rsquo; articles, slides and infographics are stored as described under{' '}
+          <a href="#what-the-apps-store">What the apps store</a>, and what its AI actions and
+          Describe a Page and Describe a Document send is under{' '}
+          <a href="#ai-features">AI features</a>.
+        </p>
+        <p>
+          On Pro, a document&rsquo;s owner and its Editors can see who opened it and how far they
+          read (Reader Insights). When you read someone else&rsquo;s shared document while its owner
+          has this on, the document says so with a line at the top (&ldquo;The owner can see that
+          you opened this&rdquo;), and we keep, in that document&rsquo;s own storage: when you
+          opened it, which slides or pages were on screen for at least 2 seconds, the time on each
+          (no more than 5 minutes a page), and whether you reached the end. If you open it signed in
+          to your account (through your team, or a pass the owner gave you), your name is shown
+          beside this. If you open it without signing in, you are never named: you count only in its
+          totals, by a one-way code that cannot be turned back into who you are. If your browser
+          sends Global Privacy Control or Do Not Track, you are never named and your time per page
+          is not kept: only that the document was opened and whether you reached the end.
+        </p>
+        <p>
+          This is first party: it goes only to our own API, it uses no cookie of its own and no
+          third-party service, and it does not follow you to any other site. Your own visits to a
+          document you own or edit are never counted. The owner can turn it off for a document at
+          any time, which stops it at once. Opens are deleted after 180 days, and with their
+          document when it is deleted.
+        </p>
+      </>
     ),
   },
   {
