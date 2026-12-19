@@ -239,7 +239,7 @@ preview rows, the most words and fewest diagrams per screen).
     its own, so nothing already on the canvas moves, and lands as **one change**: one undo step, and one change to
     everyone in a shared document, never a burst of single adds. Its first node lands where the tile's one node would
     (where it is dropped, tapped or drawn, or the viewport's centre on Enter), the rest laid out from it as the card
-    shows, and that first node is selected with its label open and its placeholder selected, so the first key names it.
+    shows, and that first node is selected with its label open and its placeholder selected, so the first key names it. The view then brings the **whole starter** into view, on every screen (a minimal pan, zooming out only when it cannot fit), so an org chart dropped on a phone never lands with its outer reports clipped at the edges.
     Escape before typing leaves the selection, as after any palette drop. The same tile anywhere it appears (Popular, the
     Toolbar strip, Search) drops the same starter: its glyph already draws several nodes. A Participant has no
     structure tile ([Share roles](../013-workspace/share-roles.md) "The Participant palette"): it grows a map from a
