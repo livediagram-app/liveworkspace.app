@@ -682,7 +682,10 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   carries when it ended (`endedAt`) and the tier it was, from the subscription's own row, so every browser says the
   same and nothing is kept in a browser. Dismiss is kept on that row, for that ending: another browser says nothing
   after it, and a paid tier that ends again later is said again. A team's ending is for its admins alone (a member
-  is told only that the team is on Free), and one admin's Dismiss is the team's.
+  is told only that the team is on Free), and one admin's Dismiss is the team's. Its card sits on the team's row
+  under Your Teams, never over the person's own tier: "<Team> Is Back on Free", the team's Pro for Teams has ended,
+  each line worded for the team's items with Pro for Teams as the way back, and Team Google Drive Sync among them
+  (Work Tracker 1973). Its buttons name the team for a screen reader.
 - **Ask an Admin:** a member of a team on Free who meets a limit, or presses Ask an Admin under Your Teams, opens a
   dialog (the dialog hero header, with the Ask an Admin art) with a note to the team's admins (naming the limit when there is one). **Send Request** sends it; **Copy
   Note** stays, to send it some other way. The request is kept by the subscription service and shown to the team's
