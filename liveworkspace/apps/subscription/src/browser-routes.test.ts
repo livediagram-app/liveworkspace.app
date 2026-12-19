@@ -966,6 +966,20 @@ describe("You're Back on Free", () => {
     expect(
       db.sql.prepare("SELECT ended_seen FROM subscriptions WHERE owner = 't:team_2'").get(),
     ).toEqual({ ended_seen: 0 });
+    // One admin's Dismiss is the team's: no admin's browser says it again.
+    expect((await dismiss('t:team_1')).res.status).toBe(200);
+    expect(
+      db.sql.prepare("SELECT ended_seen FROM subscriptions WHERE owner = 't:team_1'").get(),
+    ).toEqual({ ended_seen: 1 });
+    expect((await get<MeResponse>('/me')).body.teams[0]).not.toHaveProperty('endedAt');
+  });
+
+  it("says a team's Pro for Teams ended for thirty days, as a person's", async () => {
+    await subscribe(db.env, 't:team_1', NOW - 40 * DAY, { state: 'ended', ended_at: NOW - DAY });
+    await at(NOW + 29 * DAY - 1);
+    expect((await get<MeResponse>('/me')).body.teams[0]).toMatchObject({ endedTier: 'team' });
+    await at(NOW + 29 * DAY);
+    expect((await get<MeResponse>('/me')).body.teams[0]).not.toHaveProperty('endedAt');
   });
 
   it('once dismissed is not said again in any browser, until a paid tier ends again', async () => {

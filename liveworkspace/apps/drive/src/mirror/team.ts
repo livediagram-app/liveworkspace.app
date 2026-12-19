@@ -1,8 +1,8 @@
 // A team's mirror (liveworkspace/docs/specs/005-drive/drive.md "A team's mirror"): the personal mirror's engine pointed
 // at one team's items and folders, in one `DriveMirror` object per team (`team:<teamId>`). What differs lives here:
-// the one-connection claim, the gate that pauses it when the admin who connected it no longer runs the team, its
-// folder (made, found again, read each pass, renamed), what its admins read, and its disconnect, which revokes
-// nothing at Google.
+// the one-connection claim, the gate that pauses it when the admin who connected it no longer runs the team or the
+// team is no longer on Pro for Teams, its folder (made, found again, read each pass, renamed), what its admins read,
+// and its disconnect, which revokes nothing at Google.
 
 import {
   driveRootName,
@@ -34,19 +34,48 @@ export const teamOfKey = (key: string): string | null =>
 export const driveFolderUrl = (folderId: string) =>
   `https://drive.google.com/drive/folders/${encodeURIComponent(folderId)}`;
 
-/** Before a team's pass does anything: the admin who connected it must still run the team. Not any more, the mirror
- *  pauses (`admin_left`) and the pass stops; when the index can't say, it throws and the pass fails (tried again). */
-export async function teamGate(rt: Runtime): Promise<'paused' | null> {
+/**
+ * Before a team's pass does anything, one call to the index:
+ * - The admin who connected it must still run the team. Not any more, the mirror pauses (`admin_left`,
+ *   needs_reconnect) and the pass stops; when the index can't say, it throws and the pass fails (tried again).
+ * - The team must be on Pro for Teams (drive.md "Pro for Teams"). On Free it pauses for its `plan`, its status left
+ *   as it was, and the pass stops before a token, the picture or Drive is touched: nothing is written, binned or
+ *   deleted, and the object checks again at the fallback interval. Back on Pro for Teams the mark goes and the
+ *   picture is read whole, so every change made meanwhile reaches Drive. While the tier can't be learnt, a paused
+ *   mirror stays paused and a running one runs.
+ */
+export async function teamGate(rt: Runtime): Promise<'paused' | 'plan' | null> {
   const { store } = rt.deps;
   const team = store.team();
   if (!team || !rt.team) return null;
-  const admin = await rt.deps.index.teamAdmin(team.teamId, team.connectedBy, rt.meter);
+  const { admin, included } = await rt.deps.index.teamStanding(
+    team.teamId,
+    team.connectedBy,
+    rt.meter,
+  );
   if (admin === null) throw new Error('drive: team admins unknown');
-  if (admin) return null;
-  store.updateTeam({ pausedReason: 'admin_left' });
-  store.updateConnection({ status: 'needs_reconnect', syncing: false, progress: null });
-  driveWarn('team-admin-left', { person: rt.personId, admin: team.connectedBy });
-  return 'paused';
+  if (!admin) {
+    store.updateTeam({ pausedReason: 'admin_left' });
+    store.updateConnection({ status: 'needs_reconnect', syncing: false, progress: null });
+    driveWarn('team-admin-left', { person: rt.personId, admin: team.connectedBy });
+    return 'paused';
+  }
+  const planPaused = team.pausedReason === 'plan';
+  if (included === false || (included === null && planPaused)) {
+    if (!planPaused) {
+      store.updateTeam({ pausedReason: 'plan' });
+      driveLog('team-plan-paused', { person: rt.personId });
+    }
+    store.updateConnection({ syncing: false, progress: null });
+    return 'plan';
+  }
+  if (planPaused) {
+    // Back on Pro for Teams: read the whole picture, so what changed while paused is written.
+    store.updateTeam({ pausedReason: null });
+    store.stalePicture();
+    driveLog('team-plan-resumed', { person: rt.personId });
+  }
+  return null;
 }
 
 /** The team's folder, by id: the stored one while Drive still has it live (a folder deleted or binned in Drive is
@@ -157,20 +186,33 @@ export async function readBackTeam(state: PassState): Promise<number> {
   return changed;
 }
 
-/** What the team's admins read: the connection, who connected it, its folder and why it paused. */
+/** What the team's admins read: the connection, who connected it, its folder and why it paused. `included` is the
+ *  team's tier now (Pro for Teams), null when it can't be learnt: a mirror still marked paused for its plan then
+ *  reads as paused. A plan pause is read from the tier, so a downgrade shows before the next pass. */
 export function teamAnswer(
   store: MirrorStore,
   rt: Pick<Runtime, 'deps'>,
   viewerId: string,
+  included: boolean | null,
 ): DriveTeamConnectionAnswer {
   const connection = store.connection();
   const team = store.team();
   const base = connectionAnswer(store, rt.deps.environment, rt.deps.now());
-  if (!connection || !team || !base.connected) return { connected: false };
+  const has = included ?? team?.pausedReason !== 'plan';
+  if (!connection || !team || !base.connected) return { connected: false, included: has };
+  const reconnect = base.status === 'needs_reconnect';
   return {
     connected: true,
+    included: has,
     status: base.status,
-    reason: base.status === 'needs_reconnect' ? team.pausedReason : null,
+    // A reconnect is the admin's to do whatever the plan: its reason wins.
+    reason: reconnect
+      ? team.pausedReason === 'plan'
+        ? null
+        : team.pausedReason
+      : has
+        ? null
+        : 'plan',
     connectedBy: {
       id: team.connectedBy,
       name: team.connectedByName,

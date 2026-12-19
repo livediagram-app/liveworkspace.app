@@ -48,6 +48,7 @@ const KNOWN_ERRORS = new Set<string>([
   'team_already_connected',
   'not_team_admin',
   'team_unavailable',
+  'team_needs_pro',
 ] satisfies DriveErrorCode[]);
 
 /** A team's Connect: which team, and the folder name the admin chose (drive.md "A team's mirror"). */

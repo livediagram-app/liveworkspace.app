@@ -1,7 +1,7 @@
 // A team's mirror (liveworkspace/docs/specs/005-drive/drive.md "A team's mirror"): one connection per team, two admins
 // connecting at once, the folder the admin names, one way to Drive, the connecting admin leaving or revoking, the
-// folder gone in Drive, renaming it, disconnecting it, and a reconnect finding its files again, against the fake
-// Google and an in-memory index.
+// folder gone in Drive, renaming it, disconnecting it, a reconnect finding its files again, and Pro for Teams (paused
+// on Free with nothing deleted, caught up on an upgrade), against the fake Google and an in-memory index.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GOOGLE_USER, harness, ORIGIN, REDIRECT_URI, type Harness } from '../test-support';
 import { driveFolderUrl, teamKey, teamOfKey } from './team';
@@ -308,7 +308,7 @@ describe('when the connecting admin leaves or revokes access', () => {
     expect(h.alarm.at).toBeNull();
     expect(h.fileOf(a.id)!.name).toBe('A.livediagram');
     expect(h.fileOf(a.id)!.trashed).toBe(false);
-    expect(h.mirror.teamSummary(KEY, BO.id)).toMatchObject({
+    expect(h.mirror.teamSummary(KEY, BO.id, true)).toMatchObject({
       connected: true,
       status: 'needs_reconnect',
       reason: 'admin_left',
@@ -341,7 +341,7 @@ describe('when the connecting admin leaves or revokes access', () => {
     await h.pass();
     expect(h.store.connection()!.status).toBe('needs_reconnect');
     expect(h.store.team()!.pausedReason).toBe('revoked');
-    expect(h.mirror.teamSummary(KEY, ADA.id)).toMatchObject({
+    expect(h.mirror.teamSummary(KEY, ADA.id, true)).toMatchObject({
       reason: 'revoked',
       connectedBy: { you: true },
     });
@@ -389,7 +389,7 @@ describe('disconnecting', () => {
       actorId: BO.id,
       folderName: FOLDER,
     });
-    expect(h.mirror.teamSummary(KEY, BO.id)).toEqual({ connected: false });
+    expect(h.mirror.teamSummary(KEY, BO.id, true)).toEqual({ connected: false, included: true });
     expect(await h.mirror.disconnectTeam(KEY, BO.id)).toBe(false);
   });
 
@@ -425,12 +425,13 @@ describe('disconnecting', () => {
 
 describe('what admins read', () => {
   it('answers the connection, who made it, the folder and its link, and the sync', async () => {
-    expect(h.mirror.teamSummary(KEY, ADA.id)).toEqual({ connected: false });
+    expect(h.mirror.teamSummary(KEY, ADA.id, true)).toEqual({ connected: false, included: true });
     h.index.addItem({ name: 'A' });
     await connected();
     const root = teamRoot()!;
-    expect(h.mirror.teamSummary(KEY, ADA.id)).toEqual({
+    expect(h.mirror.teamSummary(KEY, ADA.id, true)).toEqual({
       connected: true,
+      included: true,
       status: 'ok',
       reason: null,
       connectedBy: { id: ADA.id, name: ADA.name, you: true },
@@ -450,5 +451,127 @@ describe('what admins read', () => {
     h.alarm.at = null;
     expect(await h.mirror.check(KEY)).toMatchObject({ connected: true });
     expect(h.alarm.at).toBe(h.clock.now());
+  });
+});
+
+// Work Tracker 1973 (drive.md "Pro for Teams"): the mirror is Pro for Teams'. A team that drops to Free keeps its
+// connection and folder, writes nothing more and deletes nothing, and catches up when it is back on Pro for Teams.
+describe('Pro for Teams', () => {
+  const FALLBACK_MS = 30 * 60 * 1000;
+
+  it('pauses on Free before touching Google: nothing written, binned or deleted, the connection and folder kept', async () => {
+    const a = h.index.addItem({ name: 'A' });
+    const b = h.index.addItem({ name: 'B' });
+    await connected();
+    const root = teamRoot()!;
+    const before = h.files().map((f) => ({ id: f.id, name: f.name, trashed: f.trashed }));
+    h.index.included.set(TEAM, false);
+    h.index.edit(a.id, { name: 'A2' });
+    h.index.edit(b.id, { trashedAt: h.clock.now() });
+    h.index.addItem({ name: 'C' });
+    const googleBefore = h.google.requests.length;
+    await h.mirror.signal(KEY, { itemIds: [b.id] });
+    h.clock.advance(60 * 1000);
+    await h.runDue();
+    // Not one call to Google, and every file exactly as it was.
+    expect(h.google.requests.length).toBe(googleBefore);
+    expect(h.files().map((f) => ({ id: f.id, name: f.name, trashed: f.trashed }))).toEqual(before);
+    expect(h.google.get(root.id)!.trashed).toBe(false);
+    // Kept: the connection, its token, its folder, its rows and the index's flag. Its status is left as it was.
+    const connection = h.store.connection()!;
+    expect(connection.status).toBe('ok');
+    expect(connection.syncing).toBe(false);
+    expect(connection.rootId).toBe(root.id);
+    expect(connection.sealedRefresh.startsWith('v1.')).toBe(true);
+    expect(h.store.rows().length).toBeGreaterThan(0);
+    expect(h.store.team()!.pausedReason).toBe('plan');
+    expect(h.index.teamFlags.get(TEAM)).toBe(true);
+    // Checked again at the fallback interval, from now.
+    expect(h.alarm.at).toBe(h.clock.now() + FALLBACK_MS);
+    // Its admins see the plan's pause, with the folder still linked.
+    expect(h.mirror.teamSummary(KEY, BO.id, false)).toMatchObject({
+      connected: true,
+      included: false,
+      status: 'ok',
+      reason: 'plan',
+      rootFolderUrl: driveFolderUrl(root.id),
+    });
+    // And again at the fallback check, still on Free: still nothing.
+    h.clock.advance(FALLBACK_MS);
+    await h.runDue();
+    expect(h.google.requests.length).toBe(googleBefore);
+    expect(h.alarm.at).toBe(h.clock.now() + FALLBACK_MS);
+  });
+
+  it('resumes on Pro for Teams again and catches up every change made while paused', async () => {
+    const a = h.index.addItem({ name: 'A' });
+    const b = h.index.addItem({ name: 'B' });
+    await connected();
+    h.index.included.set(TEAM, false);
+    await h.mirror.signal(KEY);
+    h.clock.advance(60 * 1000);
+    await h.runDue();
+    expect(h.store.team()!.pausedReason).toBe('plan');
+    h.index.edit(a.id, { name: 'A2' });
+    h.index.edit(b.id, { trashedAt: h.clock.now() });
+    const c = h.index.addItem({ name: 'C' });
+    h.clock.advance(60 * 1000);
+    await h.runDue();
+    expect(h.fileOf(c.id)).toBeUndefined();
+    // Back on Pro for Teams: the next check (here the fallback's) resumes it and reads the whole picture.
+    h.index.included.set(TEAM, true);
+    h.clock.advance(FALLBACK_MS);
+    await h.runDue();
+    expect(h.store.team()!.pausedReason).toBeNull();
+    expect(h.fileOf(a.id)!.name).toBe('A2.livediagram');
+    expect(h.fileOf(b.id)!.trashed).toBe(true);
+    expect(h.fileOf(c.id)!.name).toBe('C.livediagram');
+    expect(h.mirror.teamSummary(KEY, ADA.id, true)).toMatchObject({
+      included: true,
+      status: 'ok',
+      reason: null,
+    });
+  });
+
+  it('changes nothing while the tier can’t be learnt: a running mirror runs, a paused one stays paused', async () => {
+    const a = h.index.addItem({ name: 'A' });
+    await connected();
+    h.index.included.set(TEAM, null);
+    h.index.edit(a.id, { name: 'A2' });
+    await h.mirror.signal(KEY);
+    h.clock.advance(60 * 1000);
+    await h.runDue();
+    expect(h.fileOf(a.id)!.name).toBe('A2.livediagram');
+    h.index.included.set(TEAM, false);
+    h.index.edit(a.id, { name: 'A3' });
+    await h.mirror.signal(KEY);
+    h.clock.advance(60 * 1000);
+    await h.runDue();
+    h.index.included.set(TEAM, null);
+    h.clock.advance(FALLBACK_MS);
+    await h.runDue();
+    expect(h.store.team()!.pausedReason).toBe('plan');
+    expect(h.fileOf(a.id)!.name).toBe('A2.livediagram');
+    // What admins read while it can't be learnt: as it was last.
+    expect(h.mirror.teamSummary(KEY, ADA.id, null)).toMatchObject({
+      included: false,
+      reason: 'plan',
+    });
+  });
+
+  it('says whether the team has it before anyone connects, and a reconnect still wins over the plan', async () => {
+    expect(h.mirror.teamSummary(KEY, ADA.id, false)).toEqual({ connected: false, included: false });
+    expect(h.mirror.teamSummary(KEY, ADA.id, null)).toEqual({ connected: false, included: true });
+    await connected();
+    h.index.admins.set(TEAM, new Set([BO.id]));
+    h.index.included.set(TEAM, false);
+    h.clock.advance(60 * 1000);
+    await h.mirror.check(KEY);
+    await h.runDue();
+    expect(h.mirror.teamSummary(KEY, BO.id, false)).toMatchObject({
+      included: false,
+      status: 'needs_reconnect',
+      reason: 'admin_left',
+    });
   });
 });

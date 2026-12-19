@@ -339,6 +339,13 @@ describe('DriveConnectedPage, a team’s connect', () => {
     expect(document.body.textContent).toContain('Only the team’s admins can connect Google Drive');
   });
 
+  // Work Tracker 1973: the team dropped off Pro for Teams while its admin was at Google.
+  it('says the team isn’t on Pro for Teams when the connect is refused for its plan', async () => {
+    answer({ ok: false, status: 403, error: 'team_needs_pro' });
+    await openWith('?code=c-team-pro&state=s-team-pro', TEAM_PAGE);
+    expect(document.body.textContent).toContain('This team isn’t on Pro for Teams.');
+  });
+
   it('names the team’s page in a plain failure', async () => {
     answer({ ok: true, data: { outcome: 'no_refresh_token', returnTo: TEAM_PAGE } } as never);
     await openWith('?code=c-team-token&state=s-team-token', TEAM_PAGE);

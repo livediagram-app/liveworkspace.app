@@ -60,7 +60,11 @@ export interface MirrorApi {
       | 'switch_pending';
   }>;
   teamTakenBy(key: string, adminId: string): Promise<boolean>;
-  teamSummary(key: string, viewerId: string): Promise<DriveTeamConnectionAnswer>;
+  teamSummary(
+    key: string,
+    viewerId: string,
+    included: boolean | null,
+  ): Promise<DriveTeamConnectionAnswer>;
   renameTeamFolder(
     key: string,
     actorId: string,

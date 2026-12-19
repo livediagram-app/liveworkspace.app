@@ -13,19 +13,23 @@ const CHIP = {
 /**
  * "You're Back on Free" (subscription.md "You're Back on Free"): what a person sees the first time they open
  * Subscription after their paid tier ended. It says nothing was deleted, lists what works differently now with where
- * each stands, and offers the way back. It stays until dismissed, then is not said again.
+ * each stands, and offers the way back. It stays until dismissed, then is not said again. For a team (`team`), its
+ * admins see it on the team's row under Your Teams, and one admin's Dismiss is the team's.
  */
 export function BackOnFree({
   summary,
   had,
   onUpgrade,
   onDismiss,
+  team,
 }: {
   summary: SubscriptionSummary;
   /** The paid tier that ended. */
   had: PaidTier;
   onUpgrade: () => void;
   onDismiss: () => void;
+  /** The team's name, when the tier that ended was a team's. */
+  team?: string;
 }) {
   const titleId = useId();
   return (
@@ -36,10 +40,11 @@ export function BackOnFree({
     >
       <div className="flex flex-col gap-1">
         <h4 id={titleId} className="text-base font-bold text-slate-900 dark:text-slate-100">
-          You’re Back on Free
+          {team ? `${team} Is Back on Free` : 'You’re Back on Free'}
         </h4>
         <p className="text-[13px] leading-normal text-slate-600 dark:text-slate-300">
-          {TIER_NAMES[had]} has ended. Nothing was deleted. Here is what works differently now.
+          {team ? `The team’s ${TIER_NAMES[had]}` : TIER_NAMES[had]} has ended. Nothing was deleted.
+          Here is what works differently now.
         </p>
       </div>
       <ul className="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
@@ -68,10 +73,20 @@ export function BackOnFree({
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" onClick={onUpgrade}>
+        {/* In a list of teams each button names its team for a screen reader. */}
+        <Button
+          size="sm"
+          aria-label={team ? `Go Pro Again: ${team}` : undefined}
+          onClick={onUpgrade}
+        >
           Go Pro Again
         </Button>
-        <Button variant="ghost" size="sm" onClick={onDismiss}>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={team ? `Dismiss: ${team}` : undefined}
+          onClick={onDismiss}
+        >
           Dismiss
         </Button>
       </div>

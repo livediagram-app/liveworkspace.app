@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { DRIVE_RETURN_PARAM, driveTeamConsentOf } from '@liveworkspace/drive/client';
 import { driveClient } from '@/lib/drive/client';
-import { isWelcomeReturn, rememberConsent, safeReturn } from '@/lib/drive/pages';
+import { isWelcomeReturn, NEEDS_PRO_BODY, rememberConsent, safeReturn } from '@/lib/drive/pages';
 import { CONNECT_AT, connectSteps, type WaitAt } from '@/lib/drive/progress';
 import { appOfHost, workspaceOrigin } from '@/lib/explorer/page-app';
 import { WELCOME_PATH } from '@/lib/onboarding';
@@ -37,7 +37,7 @@ export function DriveConnectPage() {
   // Why the state was refused: null for a plain failure (Try again), else a team's refusal, which trying again won't
   // change.
   const [failed, setFailed] = useState(false);
-  const [refusal, setRefusal] = useState<'team_taken' | 'not_admin' | null>(null);
+  const [refusal, setRefusal] = useState<'team_taken' | 'not_admin' | 'needs_pro' | null>(null);
   // The secure link came: the browser is leaving for Google.
   const [toGoogle, setToGoogle] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -69,7 +69,9 @@ export function DriveConnectPage() {
             ? 'team_taken'
             : result.error === 'not_team_admin'
               ? 'not_admin'
-              : null,
+              : result.error === 'team_needs_pro'
+                ? 'needs_pro'
+                : null,
         );
         return;
       }
@@ -111,12 +113,16 @@ export function DriveConnectPage() {
           title={
             refusal === 'team_taken'
               ? 'Google Drive is already set up for this team'
-              : 'Only the team’s admins can do this'
+              : refusal === 'needs_pro'
+                ? 'Google Drive sync for teams comes with Pro for Teams'
+                : 'Only the team’s admins can do this'
           }
           body={
             refusal === 'team_taken'
               ? 'Another admin has connected the team’s Google Drive folder. A team has one connection: see it on the team’s page.'
-              : 'Only the team’s admins can connect Google Drive for it.'
+              : refusal === 'needs_pro'
+                ? NEEDS_PRO_BODY
+                : 'Only the team’s admins can connect Google Drive for it.'
           }
           actions={<PrimaryLink href={returnTo}>Back to the team</PrimaryLink>}
         />

@@ -1,7 +1,9 @@
 // A team's mirror through the browser routes (liveworkspace/docs/specs/005-drive/drive.md "A team's mirror", "The
 // service's routes for a team"). Every call is a team admin's: who runs the team is accounts' answer now, through the
 // index, never a token's claim; a member is `403 not_team_admin`, and when accounts can't say, `503 team_unavailable`
-// and nothing changes. Each answers from the team's own object (`team:<teamId>`), never the reader's.
+// and nothing changes. Each answers from the team's own object (`team:<teamId>`), never the reader's. The same call
+// says whether the team's tier has the mirror (drive.md "Pro for Teams"): a connect on Free is `403 team_needs_pro`,
+// before anyone leaves for Google, and every answer carries it, so the card shows the upgrade or the plan's pause.
 
 import {
   readTeamFolderName,
@@ -26,13 +28,14 @@ function logTeam(route: string, outcome: string, person: string): void {
   driveLog(`route ${route}`, { outcome, person, team: true });
 }
 
-/** The admin's name now when `person` runs `teamId`, else the refusal to answer. */
+/** The admin's name now when `person` runs `teamId`, and whether the team's tier has the mirror (null: unknown), else
+ *  the refusal to answer. */
 async function asAdmin(
   deps: RouteDeps,
   teamId: string,
   person: string,
   route: string,
-): Promise<{ name: string } | Response> {
+): Promise<{ name: string; included: boolean | null } | Response> {
   const access = await deps.index.teamAccess(teamId, person);
   if (access.admin === null) {
     logTeam(route, 'team_unavailable', person);
@@ -42,7 +45,19 @@ async function asAdmin(
     logTeam(route, 'not_team_admin', person);
     return fail('not_team_admin');
   }
-  return { name: access.name ?? '' };
+  return { name: access.name ?? '', included: access.included };
+}
+
+/** A connect's tier check: refused on Free, and while the tier can't be learnt (tried again), never sent to Google. */
+function connectRefusal(
+  admin: { included: boolean | null },
+  route: string,
+  person: string,
+): Response | null {
+  if (admin.included === true) return null;
+  const refusal = admin.included === false ? 'team_needs_pro' : 'team_unavailable';
+  logTeam(route, refusal, person);
+  return fail(refusal);
 }
 
 type TeamCtx = { request: Request; env: Env; deps: RouteDeps; person: string };
@@ -65,11 +80,16 @@ export async function teamConnection({ request, deps, person }: TeamCtx): Promis
     return noContent();
   }
   if (request.method === 'PATCH') {
+    // A rename writes to Drive: it waits for Pro for Teams, as every other write does.
+    if (admin.included === false) {
+      logTeam('team-rename', 'team_needs_pro', person);
+      return fail('team_needs_pro');
+    }
     const outcome = await mirror.renameTeamFolder(key, person, folderName!);
     logTeam('team-rename', outcome, person);
     if (outcome !== 'ok') return fail(outcome);
   }
-  const answer: DriveTeamConnectionAnswer = await mirror.teamSummary(key, person);
+  const answer: DriveTeamConnectionAnswer = await mirror.teamSummary(key, person, admin.included);
   return json(answer);
 }
 
@@ -84,6 +104,8 @@ export async function teamState(
   if (!isTeamId(teamId) || !folder) return fail('invalid_request');
   const admin = await asAdmin(deps, teamId, person, 'state');
   if (admin instanceof Response) return admin;
+  const refused = connectRefusal(admin, 'state', person);
+  if (refused) return refused;
   const key = teamKey(teamId);
   if (await deps.mirrors(key).teamTakenBy(key, person)) {
     logTeam('state', 'team_already_connected', person);
@@ -115,6 +137,9 @@ export async function teamConnect(
   const teamId = state.team.id;
   const admin = await asAdmin(deps, teamId, person, 'connect');
   if (admin instanceof Response) return admin;
+  // The tier again: the team may have dropped to Free while the admin was at Google.
+  const refused = connectRefusal(admin, 'connect', person);
+  if (refused) return refused;
   const key = teamKey(teamId);
   const result = await deps
     .mirrors(key)
@@ -134,7 +159,8 @@ export async function teamCheck({ deps, person }: TeamCtx, teamId: unknown): Pro
   if (admin instanceof Response) return admin;
   const key = teamKey(teamId);
   const mirror = deps.mirrors(key);
+  // On Free too: the pass's own gate keeps a paused mirror paused, and resumes one whose team upgraded at once.
   const answer = await mirror.check(key);
   if ('refused' in answer) return fail(answer.refused);
-  return json(await mirror.teamSummary(key, person));
+  return json(await mirror.teamSummary(key, person, admin.included));
 }

@@ -40,7 +40,8 @@ const EDGE: Record<Tier, string> = {
 const PITCH: Record<Tier, string> = {
   free: 'Everything you need to plan, draw, write and meet together.',
   pro: 'Higher limits for the features that cost us money to run, across your entire personal library.',
-  team: 'Higher limits for the features that cost us money to run, for everybody in your team.',
+  // Team Google Drive Sync is Pro for Teams' alone (Work Tracker 1973), so the card names it.
+  team: 'Higher limits for the features that cost us money to run, for everybody in your team, and Google Drive sync for the team’s work.',
 };
 
 /**
