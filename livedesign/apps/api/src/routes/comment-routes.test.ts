@@ -474,13 +474,23 @@ describe('agents’ comments', () => {
         await call({
           method: 'PUT',
           path: '/tabs/t1/comments/mine',
-          body: { text: 'x'.repeat(2001) },
+          body: { text: 'x'.repeat(5001) },
         })
       ).status,
     ).toBe(400);
     expect((await call({ method: 'PUT', path: '/tabs/t1/comments/mine', body: 'x' })).status).toBe(
       400,
     );
+    // Up to the room's bound on a comment (5,000 characters), past the add route's 2,000: a long comment posted in
+    // the room can still be edited.
+    const long = 'y'.repeat(5000);
+    const longEdit = await call({
+      method: 'PUT',
+      path: '/tabs/t1/comments/mine',
+      body: { text: long },
+    });
+    expect(longEdit.status).toBe(200);
+    expect((await threadOf('a'))!.comments[0]!.text).toBe(long);
   });
 
   it('refuses an edit of a claimed room-credited comment, and still lets its claimer delete it', async () => {

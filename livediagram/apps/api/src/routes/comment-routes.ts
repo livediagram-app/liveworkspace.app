@@ -14,6 +14,7 @@ import {
   type DocumentCommentsResponse,
 } from '@livediagram/api-schema';
 import {
+  COMMENT_MAX_TEXT,
   applyElementDelta,
   sanitizeMentions,
   type Comment,
@@ -249,7 +250,7 @@ async function editOwn(
   if (body instanceof Response) return body;
   const text = typeof body.text === 'string' ? body.text.trim() : '';
   if (!text) return badRequest('missing text');
-  if (text.length > COMMENT_TEXT_MAX) return badRequest('text too long');
+  if (text.length > COMMENT_MAX_TEXT) return badRequest('text too long');
   const editedAt = Date.now();
   let edited: Comment | null = null;
   const written = await writeTab(ctx, id, tabId, (tab) => {
