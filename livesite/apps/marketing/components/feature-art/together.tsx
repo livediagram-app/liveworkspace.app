@@ -430,7 +430,7 @@ export function LaserArt() {
     <Scene>
       <Pages pages={ROW} />
       <path
-        className="fa-a-streak stroke-rose-500/45 blur-[1.5px]"
+        className="fa-a-streak stroke-cyan-500/45 blur-[1.5px]"
         style={streak('90px')}
         d={path}
         fill="none"
@@ -438,7 +438,7 @@ export function LaserArt() {
         strokeLinecap="round"
       />
       <path
-        className="fa-a-streak stroke-rose-500"
+        className="fa-a-streak stroke-cyan-500"
         style={streak('90px')}
         d={path}
         fill="none"
@@ -446,7 +446,7 @@ export function LaserArt() {
         strokeLinecap="round"
       />
       <path
-        className="fa-a-streak stroke-rose-100"
+        className="fa-a-streak stroke-cyan-100"
         style={streak('5px')}
         d={path}
         fill="none"

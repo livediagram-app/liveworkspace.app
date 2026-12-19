@@ -24,7 +24,7 @@ import { createLabelPrefix } from '@/lib/create-label';
 // reduced motion (which still deals a shuffled hand, without the motion). The fan clips only its foot
 // (clip-path), so a card lifted on hover rises over its top without losing its title. The sides a
 // phone would scroll to are clipped by the hero's band (Hero.tsx), never here: on Safari a fan with
-// both overflow-x and clip-path cut the raised tour card's top off while each swap ran (Work Tracker 1875).
+// both overflow-x and clip-path cut the raised middle card's top off while each swap ran (Work Tracker 1875).
 
 // How long each hand holds before the next card swaps, and how long a card takes to flick out.
 export const HERO_FAN_SWAP_MS = 3200;
@@ -45,17 +45,17 @@ const POSE = [
 const FLICK = ['-16deg', '-12deg', '12deg', '12deg', '16deg'];
 // The order the slots swap in, by how many show: the middle first, then out to the sides, never two
 // neighbours running. A slot out of sight is never swapped, so nothing changes where nobody looks.
-// The middle slot is the tour's (TOUR_SLOT, liveworkspace/docs/specs/006-media/tours.md): no order swaps it.
-const TOUR_SLOT = 2;
-// The tour's card stands a little proud of the row, so more of its poster shows over the band's foot; hovering or
+// The middle slot is the blank site's (START_SLOT, HeroStartCard): no order swaps it.
+const START_SLOT = 2;
+// The blank site's card stands a little proud of the row, so more of its drawing shows over the band's foot; hovering or
 // focusing it lifts it the same half rem more as a template card lifts.
-const TOUR_POSE =
+const START_POSE =
   'transition-transform duration-micro ease-out motion-reduce:transition-none [transform:translateY(-0.5rem)] sm:[transform:translateY(-2rem)] hover:[transform:translateY(-1rem)] sm:hover:[transform:translateY(-2.5rem)] has-[:focus-visible]:[transform:translateY(-1rem)] sm:has-[:focus-visible]:[transform:translateY(-2.5rem)]';
 const ORDER_WIDE = [0, 3, 1, 4];
 const ORDER_PHONE = [1, 3];
 
-/** `tour`: the tour's card (HeroTourCard), drawn on the server, so the fan's script carries none of it. */
-export function HeroFan({ tour }: { tour: ReactNode }) {
+/** `start`: the blank site's card (HeroStartCard), drawn on the server, so the fan's script carries none of it. */
+export function HeroFan({ start }: { start: ReactNode }) {
   const [slots, setSlots] = useState<TemplateKind[]>(() => [...HERO_FAN_OPENING]);
   // Whether the shuffled hand has been dealt (the static opening hand shows until it is), and whether
   // its cards are still springing in (until the first swap).
@@ -181,11 +181,11 @@ export function HeroFan({ tour }: { tour: ReactNode }) {
       className="hero-fan mt-12 flex h-36 shrink-0 justify-center gap-2 px-4 pt-3 [clip-path:inset(-24rem_0_0_0)] sm:mt-28 sm:h-56 sm:gap-5"
     >
       {slots.map((kind, i) => {
-        // The tour's card holds still through swaps and shuffles; it springs in only with the first hand.
-        if (i === TOUR_SLOT)
+        // The blank site's card holds still through swaps and shuffles; it springs in only with the first hand.
+        if (i === START_SLOT)
           return (
-            <div key="tour" className={`shrink-0 ${TOUR_POSE}`}>
-              <div className={firstDeal ? 'hero-fan-in' : ''}>{tour}</div>
+            <div key="start" className={`shrink-0 ${START_POSE}`}>
+              <div className={firstDeal ? 'hero-fan-in' : ''}>{start}</div>
             </div>
           );
         const t = heroTemplate(kind);
@@ -207,7 +207,7 @@ export function HeroFan({ tour }: { tour: ReactNode }) {
               key={kind}
               href={ctaHref(templateCreateHref(kind), 'Home.HeroFan')}
               style={shuffling ? { animationDelay: `${i * SHUFFLE_STAGGER_MS}ms` } : undefined}
-              className={`flex h-56 w-[6.5rem] flex-col gap-2 rounded-xl border border-rose-100 bg-white p-2 text-slate-900 shadow-[0_30px_60px_-30px_var(--hero-card-shadow)] outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-rose-400 sm:h-72 sm:w-56 sm:gap-3 sm:rounded-2xl sm:p-4 dark:border-transparent ${motion}`}
+              className={`flex h-56 w-[6.5rem] flex-col gap-2 rounded-xl border border-cyan-100 bg-white p-2 text-slate-900 shadow-[0_30px_60px_-30px_var(--hero-card-shadow)] outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-cyan-400 sm:h-72 sm:w-56 sm:gap-3 sm:rounded-2xl sm:p-4 dark:border-transparent ${motion}`}
             >
               <span className="truncate text-xs font-semibold sm:text-sm">
                 <span className="sr-only">{createLabelPrefix(t.title)}</span>

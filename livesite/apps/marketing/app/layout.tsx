@@ -24,7 +24,6 @@ import { HERO_FAN_BOOT_SCRIPT } from '@liveworkspace/marketing-site/lib/hero-fan
 import { marketingSilentSignInScript } from '@liveworkspace/marketing-site/lib/silent-sign-in';
 import { firstTouchBootScript } from '@liveworkspace/attribution';
 import { USER_PREFERENCES_STORAGE_KEY } from '@livesite/telemetry-client';
-import { IntroTelemetry } from '@/components/IntroTelemetry';
 
 // Skips a view transition into this product's other apps (viewTransitionGuardScript).
 const VIEW_TRANSITION_GUARD_SCRIPT = trustedConstant(
@@ -189,7 +188,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <JsonLd data={JSON_LD} />
         <PageViewBoot />
         <WebVitalsBoot />
-        <IntroTelemetry>{children}</IntroTelemetry>
+        {children}
       </body>
     </html>
   );

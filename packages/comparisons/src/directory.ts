@@ -6,7 +6,13 @@
 export type ComparedTool = { slug: string; name: string; job: string };
 
 export type ComparingApp =
-  'livediagram' | 'liveplanner' | 'livedocuments' | 'livedesign' | 'livehuddle' | 'liveknowledge';
+  | 'livediagram'
+  | 'liveplanner'
+  | 'livedocuments'
+  | 'livedesign'
+  | 'livehuddle'
+  | 'liveknowledge'
+  | 'livesite';
 
 export const COMPARED_TOOLS: Record<ComparingApp, readonly ComparedTool[]> = {
   livediagram: [
@@ -42,6 +48,7 @@ export const COMPARED_TOOLS: Record<ComparingApp, readonly ComparedTool[]> = {
     { slug: 'gitbook', name: 'GitBook', job: 'Documentation' },
     { slug: 'outline', name: 'Outline', job: 'Open team wiki' },
   ],
+  livesite: [{ slug: 'figma', name: 'Figma', job: 'Website layouts' }],
 };
 
 // An app's row (null for one with no comparisons) by its brand name ('livediagram').

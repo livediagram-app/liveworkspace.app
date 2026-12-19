@@ -36,6 +36,7 @@ the app's `brand-*` Tailwind ramp, so the accent is the app's; each app's `globa
 | livedesign    | Figma                                                                      | [marketing-site.md](../../livedesign/docs/specs/019-marketing/marketing-site.md)    |
 | livehuddle    | Gather, Kumospace                                                          | [marketing-site.md](../../livehuddle/docs/specs/019-marketing/marketing-site.md)    |
 | liveknowledge | Notion, Confluence, Slite, Guru, GitBook, Outline                          | [marketing-site.md](../../liveknowledge/docs/specs/019-marketing/marketing-site.md) |
+| livesite      | Figma (website layouts)                                                    | [marketing-site.md](../../livesite/docs/specs/019-marketing/marketing-site.md)      |
 
 liveworkspace.app keeps none. Its old `/alternatives/<slug>` addresses redirect permanently (301) to the
 same slug on the app that answers it, and its `/alternatives` to `/compare`, a page that points at
@@ -56,7 +57,7 @@ the app it speaks for, so the page, its links and its call to action share that 
 
 ## Routes
 
-- One page per competitor at **`/alternatives/<slug>`** (e.g. `/alternatives/miro`). One page per competitor is the SEO-correct shape: each targets that competitor's "alternative" query specifically. A slug is unique across every app (each has its own tone in `COMPETITOR_LOOK`), so no two apps compete for one query.
+- One page per competitor at **`/alternatives/<slug>`** (e.g. `/alternatives/miro`). One page per competitor is the SEO-correct shape: each targets that competitor's "alternative" query specifically. A slug is unique within an app, and each tool has one tone in `COMPETITOR_LOOK`. Two apps share a slug only when their pages target different queries, each naming its ground in its title and heading: livedesign's Figma page is the design tool's, livesite's is "Figma alternative for website layouts".
 - A hub at **`/alternatives`**, linked from the app's footer as **Comparison**: the hero band, then a grid of `AlternativeCard`s (a tinted header panel in the competitor's tone on a dot grid carrying the `VsBadge` tiles, the page's h1, its description clamped to three lines, its three highlight chips, and "Read the comparison"), closing on the app's `TryItCard`.
 - `generateStaticParams` renders every slug (with `dynamicParams = false`, so only known slugs export under `output: 'export'`), and the sitemap derives its URLs from the same list (`comparisonSitemap`), so adding a competitor is a one-place change.
 

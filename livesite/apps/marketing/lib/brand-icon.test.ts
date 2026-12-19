@@ -9,4 +9,6 @@ describeBrandIcon({
   editorApp: 'live',
   brandMarkSvg,
   brandLogoSvg,
+  // Not a help scope yet: livesite.app/help is All Apps (liveworkspace/docs/specs/017-help/help-centre.md "livesite").
+  helpEdition: false,
 });

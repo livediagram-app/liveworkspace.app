@@ -63,9 +63,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// The fan's middle slot is the tour's (liveworkspace/docs/specs/006-media/tours.md), so the templates fill the rest.
-const TOUR_SLOT = 2;
-const withoutTour = <T,>(xs: readonly T[]) => xs.filter((_, i) => i !== TOUR_SLOT);
+// The fan's middle slot is the Blank Site's (HeroStartCard), so the templates fill the rest.
+const START_SLOT = 2;
+const withoutStart = <T,>(xs: readonly T[]) => xs.filter((_, i) => i !== START_SLOT);
 
 const fanTitles = () =>
   screen
@@ -75,7 +75,7 @@ const fanTitles = () =>
 
 describe('the hero', () => {
   it('keeps the fan’s foot clip apart from the band’s side clip, so Safari never cuts the tour card’s top', () => {
-    // Work Tracker 1875: a fan with both overflow-x and clip-path lost the raised tour card's top on Safari
+    // Work Tracker 1875: a fan with both overflow-x and clip-path lost the raised middle card's top on Safari
     // while each swap's motion ran. The fan clips only its foot; the band clips the sides.
     const { container } = render(<Hero />);
     const fan = container.querySelector<HTMLElement>('.hero-fan')!;
@@ -84,23 +84,25 @@ describe('the hero', () => {
     expect(fan.closest('section')!.className).toMatch(/\boverflow-x-clip\b/);
   });
 
-  it('holds the tour in the middle of the fan, a button that opens its player', () => {
+  it('holds a Blank Site in the middle of the fan, a link that starts one at every breakpoint', () => {
     render(<Hero />);
-    const tours = screen.getAllByRole('button', { name: /^Watch the livesite tour, \d:\d\d$/ });
-    const tour = tours.find((b) => b.closest('.hero-fan'))!;
-    expect(tour.getAttribute('aria-haspopup')).toBe('dialog');
-    const slots = [...tour.closest('.hero-fan')!.children];
+    const starts = screen.getAllByRole('link', { name: /^Create a ?Blank Site$/ });
+    const start = starts.find((a) => a.closest('.hero-fan'))!;
+    expect(start.getAttribute('href')).toBe(
+      '/new?template=blank-wireframe-browser&via=Home.HeroBlank',
+    );
+    const slots = [...start.closest('.hero-fan')!.children];
     // The card, in its motion wrapper, in its slot.
-    expect(slots.indexOf(tour.parentElement!.parentElement!)).toBe(TOUR_SLOT);
+    expect(slots.indexOf(start.parentElement!.parentElement!)).toBe(START_SLOT);
     // From `xl` the wall holds it too, in place of a template card.
-    expect(tours).toHaveLength(2);
-    expect(tours.some((b) => b.closest('.hero-board'))).toBe(true);
+    expect(starts).toHaveLength(2);
+    expect(starts.some((a) => a.closest('.hero-board'))).toBe(true);
   });
 
   it('asks the question under its two promise badges', () => {
     render(<Hero />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-      'What are you designing today?',
+      'What are you building today?',
     );
     const promises = within(screen.getByRole('list', { name: 'Our promises' })).getAllByRole(
       'listitem',
@@ -121,7 +123,7 @@ describe('the hero', () => {
     const links = within(list).getAllByRole('link');
     expect(links.length).toBeGreaterThan(0);
     expect(links[0]!.getAttribute('href')).toBe(
-      '/new?template=wireframe-website&via=Home.HeroSearch',
+      '/new?template=blank-wireframe-browser&via=Home.HeroSearch',
     );
     expect(screen.getByRole('link', { name: /Browse every template/ }).getAttribute('href')).toBe(
       '#templates',
@@ -134,7 +136,7 @@ describe('the hero', () => {
     render(<Hero />);
     const box = screen.getByLabelText<HTMLInputElement>('Search templates');
     box.focus();
-    fireEvent.change(box, { target: { value: 'logo design' } });
+    fireEvent.change(box, { target: { value: 'event' } });
     fireEvent.keyDown(box, { key: 'ArrowDown' });
     const first = within(screen.getByRole('list', { name: 'Matching templates' })).getAllByRole(
       'link',
@@ -143,7 +145,7 @@ describe('the hero', () => {
     fireEvent.keyDown(first, { key: 'ArrowUp' });
     expect(document.activeElement).toBe(box);
     fireEvent.submit(box.form!);
-    expect(assign).toHaveBeenCalledWith('/new?template=logo-design&via=Home.HeroSearch');
+    expect(assign).toHaveBeenCalledWith('/new?template=wireframe-event-site&via=Home.HeroSearch');
     fireEvent.keyDown(box, { key: 'Escape' });
     expect(box.value).toBe('');
   });
@@ -175,7 +177,7 @@ describe('the hero', () => {
     rect.mockReturnValue({ bottom: 10 } as DOMRect);
     scrollIntoView.mockClear();
     fireEvent.change(box, { target: { value: '' } });
-    fireEvent.change(box, { target: { value: 'logo design' } });
+    fireEvent.change(box, { target: { value: 'event' } });
     expect(scrollIntoView).not.toHaveBeenCalled();
     rect.mockRestore();
   });
@@ -226,9 +228,9 @@ describe('the fan', () => {
 
   it("serves a fixed opening hand, then deals this visit's shuffled one over it", () => {
     const html = renderToStaticMarkup(<Hero />);
-    for (const t of titles(withoutTour(HERO_FAN_OPENING))) expect(html).toContain(t);
+    for (const t of titles(withoutStart(HERO_FAN_OPENING))) expect(html).toContain(t);
     render(<Hero />);
-    expect(fanTitles()).toEqual(titles(withoutTour(deck().slice(0, HERO_FAN_SLOTS))));
+    expect(fanTitles()).toEqual(titles(withoutStart(deck().slice(0, HERO_FAN_SLOTS))));
   });
 
   it('deals the next of the shuffled pool into one slot every few seconds', () => {
@@ -326,7 +328,7 @@ describe('the moodboard', () => {
     shuffleFan(random);
     expect(boardLinks().map(titleOf)).toEqual(titles(boardHand(random)));
     expect(fanTitles()).toEqual(
-      titles(withoutTour(shuffleFan(seededRandom(7)).slice(0, HERO_FAN_SLOTS))),
+      titles(withoutStart(shuffleFan(seededRandom(7)).slice(0, HERO_FAN_SLOTS))),
     );
   });
 

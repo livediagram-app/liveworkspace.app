@@ -3,7 +3,7 @@ import { RAIL_CLEAR_PADDING } from '@livesite/ui';
 import { HeroBoard } from './HeroBoard';
 import { HeroConnectors } from './HeroConnectors';
 import { HeroFan } from './HeroFan';
-import { HeroTourBoardCard, HeroTourCard } from './HeroTourCard';
+import { HeroStartBoardCard, HeroStartCard } from './HeroStartCard';
 import { HeroSearch } from './HeroSearch';
 
 // The landing page's hero (docs/specs/019-marketing/marketing-site.md "Hero"), intent-led: it asks
@@ -29,7 +29,7 @@ export function Hero() {
         className={`hero-tall-copy relative z-10 mx-auto flex w-full max-w-6xl flex-col 2xl:max-w-7xl ${RAIL_CLEAR_PADDING} max-sm:flex-1 max-sm:justify-center pt-16 text-center sm:pt-36 lg:pt-44 xl:pointer-events-none xl:pt-[7.5rem] xl:pb-[6.25rem]`}
       >
         {/* The card from `xl`; plain below. */}
-        <div className="relative flex flex-col xl:pointer-events-auto xl:mx-auto xl:min-h-[33.75rem] xl:w-full xl:max-w-[42.5rem] 2xl:max-w-[50rem] xl:justify-center xl:rounded-[1.75rem] xl:border xl:border-rose-100 xl:bg-white/95 xl:px-[3.75rem] xl:py-10 xl:shadow-[0_30px_60px_-30px_var(--hero-card-shadow)] xl:dark:border-slate-700 xl:dark:bg-slate-900/95">
+        <div className="relative flex flex-col xl:pointer-events-auto xl:mx-auto xl:min-h-[33.75rem] xl:w-full xl:max-w-[42.5rem] 2xl:max-w-[50rem] xl:justify-center xl:rounded-[1.75rem] xl:border xl:border-cyan-100 xl:bg-white/95 xl:px-[3.75rem] xl:py-10 xl:shadow-[0_30px_60px_-30px_var(--hero-card-shadow)] xl:dark:border-slate-700 xl:dark:bg-slate-900/95">
           {/* An arrow drawn on load from the end of the question down onto the search; the card has no room for it. */}
           <HeroConnectors wide={false} />
           {/* Two promises, each its own badge and each true today (free, MIT, no account needed). A
@@ -40,7 +40,7 @@ export function Hero() {
               Free and open source
             </li>
             <li className={`${BADGE} max-sm:hidden`}>
-              <span aria-hidden className="h-2 w-2 rounded-full bg-rose-500" />
+              <span aria-hidden className="h-2 w-2 rounded-full bg-cyan-500" />
               No sign-up to start
             </li>
           </ul>
@@ -62,10 +62,10 @@ export function Hero() {
       </div>
       {/* The fan below `xl`; hidden, it never swaps (it holds off screen). */}
       <div className="xl:hidden">
-        <HeroFan tour={<HeroTourCard />} />
+        <HeroFan start={<HeroStartCard />} />
       </div>
       {/* Last in the tree, so its shuffle runs after the fan's; it sits behind the copy (z-10). */}
-      <HeroBoard tour={<HeroTourBoardCard />} />
+      <HeroBoard start={<HeroStartBoardCard />} />
     </section>
   );
 }

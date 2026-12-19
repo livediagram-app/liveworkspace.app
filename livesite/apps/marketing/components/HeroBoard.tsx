@@ -9,7 +9,7 @@ import { createLabelPrefix } from '@/lib/create-label';
 import { BOARD_CARD, boardX as at, boardY as down } from './hero-board-card';
 
 // The moodboard round the hero's card from `xl` (docs/specs/019-marketing/marketing-site.md "Hero"): five
-// template cards and the tour's, three a side along the band's outer edges, each the picker's preview over its title on a
+// template cards and the blank site's, three a side along the band's outer edges, each the picker's preview over its title on a
 // tilted white card and a link creating its template, with four decorative pieces peeking out above and
 // below the card. Every place is measured from the band's middle (the card is 42.5rem wide, 7.5rem down),
 // so the collage hugs the card on any wide screen; from `2xl` the card widens by 7.5rem and the collage moves
@@ -33,9 +33,9 @@ const SLOTS: readonly { left: string; top: string; width: string; tilt: string }
   { left: at(26.25, 1.5), top: down(35, 0.9), width: '11.875rem', tilt: '2deg' },
 ];
 
-// The tour's card sits top right, where a template card was (HeroTourBoardCard places itself the same way).
+// The blank site's card sits top right, where a template card was (HeroStartBoardCard places itself the same way).
 
-const SWATCHES = ['bg-rose-300', 'bg-rose-500', 'bg-rose-700', 'bg-rose-900'];
+const SWATCHES = ['bg-cyan-300', 'bg-cyan-500', 'bg-cyan-700', 'bg-cyan-900'];
 
 const PIECE =
   'absolute h-24 w-[9.375rem] rounded-[0.875rem] shadow-[0_22px_40px_-22px_var(--hero-card-shadow)]';
@@ -46,8 +46,8 @@ const piece = (left: number, top: number, tilt: string): CSSProperties => ({
   transform: `rotate(${tilt})`,
 });
 
-/** `tour`: the tour's card (HeroTourBoardCard), drawn on the server, so the board's script carries none of it. */
-export function HeroBoard({ tour }: { tour: ReactNode }) {
+/** `start`: the blank site's card (HeroStartBoardCard), drawn on the server, so the board's script carries none of it. */
+export function HeroBoard({ start }: { start: ReactNode }) {
   const [hand, setHand] = useState<TemplateKind[]>(() => [...HERO_BOARD_OPENING]);
   const [dealt, setDealt] = useState(false);
   const dealtHand = useRef<TemplateKind[]>(hand);
@@ -67,7 +67,7 @@ export function HeroBoard({ tour }: { tour: ReactNode }) {
     >
       <div aria-hidden>
         <div
-          className={`${PIECE} flex gap-1 border border-rose-100 bg-white p-1.5 dark:border-slate-800 dark:bg-slate-900`}
+          className={`${PIECE} flex gap-1 border border-cyan-100 bg-white p-1.5 dark:border-slate-800 dark:bg-slate-900`}
           style={piece(-23.125, 1.25, '4deg')}
         >
           {SWATCHES.map((s) => (
@@ -75,21 +75,21 @@ export function HeroBoard({ tour }: { tour: ReactNode }) {
           ))}
         </div>
         <div
-          className={`${PIECE} bg-linear-to-br from-rose-300 to-rose-700`}
+          className={`${PIECE} bg-linear-to-br from-cyan-300 to-cyan-700`}
           style={piece(13.75, 1.5, '-3deg')}
         />
         <div
-          className={`${PIECE} bg-[radial-gradient(circle_at_30%_40%,var(--color-rose-200),var(--color-rose-500))]`}
+          className={`${PIECE} bg-[radial-gradient(circle_at_30%_40%,var(--color-cyan-200),var(--color-cyan-500))]`}
           style={piece(-23.125, 40.625, '3deg')}
         />
         <div
-          className={`${PIECE} flex h-[6.875rem] w-[8.75rem] items-center justify-center border border-rose-100 bg-white font-serif text-[3.5rem] font-semibold text-(--hero-ink) dark:border-slate-800 dark:bg-slate-900`}
+          className={`${PIECE} flex h-[6.875rem] w-[8.75rem] items-center justify-center border border-cyan-100 bg-white font-serif text-[3.5rem] font-semibold text-(--hero-ink) dark:border-slate-800 dark:bg-slate-900`}
           style={piece(14.375, 40, '-5deg')}
         >
           Aa
         </div>
       </div>
-      {tour}
+      {start}
       {hand.map((kind, i) => {
         const slot = SLOTS[i];
         if (!slot) return null;
