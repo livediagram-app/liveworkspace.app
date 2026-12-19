@@ -417,21 +417,24 @@ export const InboxCardReader = forwardRef<ReaderHandle, Props>(function InboxCar
         >
           {view}
         </div>
-        {!goneWhy && !role ? <CardSkeleton /> : null}
+        {/* Kept mounted, so the card fades in through it rather than snapping in place of it. */}
+        {goneWhy ? null : <CardSkeleton shown={!role} />}
       </div>
     </section>
   );
 });
 
-/** A quiet skeleton of the card, over its view until the view says it is drawn, so nothing moves when it is. */
-function CardSkeleton() {
+/** A quiet skeleton of the card, over its view until the view says it is drawn, so nothing moves when it is. It
+ *  fades out as the card is drawn (and back in when the next card loads), never snapping away. */
+function CardSkeleton({ shown }: { shown: boolean }) {
   const bar = 'animate-pulse rounded bg-slate-200 motion-reduce:animate-none dark:bg-slate-700';
   return (
     <div
-      role="status"
-      aria-label="Loading the card"
-      data-inbox-card-skeleton=""
-      className="absolute inset-0 flex flex-col gap-4 overflow-hidden bg-white px-6 py-5 dark:bg-slate-900"
+      role={shown ? 'status' : undefined}
+      aria-label={shown ? 'Loading the card' : undefined}
+      aria-hidden={shown ? undefined : true}
+      data-inbox-card-skeleton={shown ? 'shown' : 'hidden'}
+      className={`absolute inset-0 flex flex-col gap-4 overflow-hidden bg-white px-6 py-5 transition-opacity duration-short ease-out motion-reduce:transition-none dark:bg-slate-900 ${shown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
     >
       <span className="flex items-center gap-2">
         <span className={`${bar} h-6 w-24`} />

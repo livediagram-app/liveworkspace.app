@@ -92,7 +92,6 @@ function InboxCardFrame() {
 
   const events: InboxCardEvents = {
     onReady: (cardId, canEdit, canComment) => {
-      console.info('[inbox-card] ready', { canEdit });
       port?.send({
         type: 'liveplanner:card-ready',
         v: 1,
@@ -101,7 +100,6 @@ function InboxCardFrame() {
       });
     },
     onGone: (cardId, reason) => {
-      console.info('[inbox-card] gone', { reason });
       port?.send({ type: 'liveplanner:card-gone', v: 1, cardId, reason });
     },
     onActed: (cardId, verb) => port?.send({ type: 'liveplanner:card-acted', v: 1, cardId, verb }),

@@ -18,7 +18,6 @@ export function InboxCardGoneNotice({
   useEffect(() => {
     const cardId = cardOfAddress(window.location.search);
     if (!port || !cardId) return;
-    console.info('[inbox-card] gone', { reason });
     port.send({ type: 'liveplanner:card-gone', v: 1, cardId, reason });
   }, [port, reason]);
   return <main className="flex h-dvh bg-white dark:bg-slate-900">{children}</main>;
