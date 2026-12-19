@@ -150,5 +150,9 @@ describe('namedDeleteRefusal', () => {
     expect(await namedDeleteRefusal(new Response('nope', { status: 403 }))).toBeNull();
     expect(await namedDeleteRefusal(answer('archived', 503))).toBeNull();
     expect(await namedDeleteRefusal(new Response(null, { status: 204 }))).toBeNull();
+    // A body already read is no code: the status words it.
+    const read = new Response('{}', { status: 403 });
+    await read.text();
+    expect(await namedDeleteRefusal(read)).toBeNull();
   });
 });
