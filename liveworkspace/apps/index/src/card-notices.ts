@@ -35,6 +35,9 @@ type Move = {
   cardId: string;
   from: string;
   to: string;
+  // The states' names as the plan's boards give them, null where the app named none.
+  fromName: string | null;
+  toName: string | null;
   actorId: string | null;
   actorName: string | null;
   at: number;
@@ -55,6 +58,8 @@ export function cardMoveOf(value: unknown): Move | null {
     cardId: m['cardId'],
     from: m['from'].slice(0, CARD_TEXT_MAX),
     to: m['to'].slice(0, CARD_TEXT_MAX),
+    fromName: cut(m['fromName']) || null,
+    toName: cut(m['toName']) || null,
     actorId: cut(m['actorId']) || null,
     actorName: cut(m['actorName']) || null,
     at,
@@ -153,6 +158,8 @@ export async function pushCardMoves(
       cardId: move.cardId,
       from: move.from,
       to: move.to,
+      ...(move.fromName ? { fromName: move.fromName } : {}),
+      ...(move.toName ? { toName: move.toName } : {}),
       by: { id: move.actorId, name: move.actorName },
       card: entry.card,
     });
@@ -237,6 +244,8 @@ export function cardNoticeOf(r: Record<string, unknown>): InboxCardNotice | null
     card: { ...card, id: cardId },
     from: facts['from'],
     to: facts['to'],
+    fromName: textOrNull(facts['fromName']),
+    toName: textOrNull(facts['toName']),
     by: { id: textOrNull(by['id']), name: textOrNull(by['name']) },
     at: Number(row.at),
   };

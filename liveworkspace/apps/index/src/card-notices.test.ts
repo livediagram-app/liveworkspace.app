@@ -104,6 +104,8 @@ describe('card moves in the Inbox', () => {
         card: { ...card, id: 'card-1' },
         from: 'To Do',
         to: 'Doing',
+        fromName: null,
+        toName: null,
         by: { id: 'user_a', name: 'Ada' },
         at: m.at,
       },
@@ -112,6 +114,22 @@ describe('card moves in the Inbox', () => {
     expect((await inbox(cat.auth)).cardNotices).toHaveLength(1);
     // Ada moved it: hers is none.
     expect((await inbox(ada.auth)).cardNotices).toEqual([]);
+  });
+
+  it('carries the states’ names beside their ids, as the app names them', async () => {
+    const { bob, moves } = await teamPlan();
+    await moves({
+      moves: [
+        move({ from: 'review~ctzr', to: 'doing~ctzr', fromName: 'Under Review', toName: 'Doing' }),
+      ],
+    });
+    const [notice] = (await inbox(bob.auth)).cardNotices!;
+    expect(notice).toMatchObject({
+      from: 'review~ctzr',
+      to: 'doing~ctzr',
+      fromName: 'Under Review',
+      toName: 'Doing',
+    });
   });
 
   it('tells the card’s own assignee when someone unnamed moves it', async () => {
@@ -176,9 +194,13 @@ describe('card moves in the Inbox', () => {
 
 describe('cardMoveOf', () => {
   it('takes a move, cutting its words, and refuses a malformed one', () => {
-    expect(cardMoveOf(move({ from: 'x'.repeat(300), actorName: '' }))).toMatchObject({
+    expect(
+      cardMoveOf(move({ from: 'x'.repeat(300), actorName: '', toName: 'y'.repeat(300) })),
+    ).toMatchObject({
       cardId: 'card-1',
       from: 'x'.repeat(200),
+      fromName: null,
+      toName: 'y'.repeat(200),
       to: 'Doing',
       actorId: 'user_a',
       actorName: null,

@@ -83,6 +83,12 @@ for 30 days, read with the rest of the Inbox (`cardNotices`, [one-explorer-contr
 They are rows like any other: read and unread, Done and Snooze, counted in the badge while unread, under the
 **All** filter.
 
+The Inbox names the states as the plan's boards name them (**Moved from Under Review**, **Ben moved this to
+Doing**), never by a state's id: liveplanner sends each move's names beside its ids (`fromName`, `toName`), and the
+card's status track marks the move by the ids. A notice from before names, or a state no board shows, is said
+plainly: **Ben moved this card**, **Moved**. Every card layout that shows the card's status marks the move: the status
+track (Command Center, Work and Conversation), the time bar (Card Story) and the hero's status (Bento Hero).
+
 ### Live, editable, and only what the role allows
 
 - **The card is the plan's, live.** It joins the plan's room as the board does, so a change anyone makes shows at

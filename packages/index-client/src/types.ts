@@ -422,9 +422,13 @@ export type InboxCardNotice = {
   itemTeamId?: string | null;
   kind: 'status';
   card: CollabCard & { id: string };
-  // The status it left and the one it went to, as the move names them.
+  // The status it left and the one it went to, by id (what the card's status track marks), and by the names the plan's
+  // boards gave them when it moved: null where the app named none (a notice from before names), so the Inbox then
+  // says only that the card moved, never an id.
   from: string;
   to: string;
+  fromName?: string | null;
+  toName?: string | null;
   // Who moved it, as the app said; null for either it did not say.
   by: { id: string | null; name: string | null };
   at: number;

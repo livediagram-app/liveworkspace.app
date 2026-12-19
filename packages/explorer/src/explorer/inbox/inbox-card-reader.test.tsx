@@ -4,7 +4,12 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useLayoutEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CollabCard, InboxAction, InboxThread } from '@liveworkspace/index-client';
+import type {
+  CollabCard,
+  InboxAction,
+  InboxCardNotice,
+  InboxThread,
+} from '@liveworkspace/index-client';
 import { createFakeIndex } from '../../test/fakeClient';
 import type { InboxFocus, InboxItemView, InboxItemViewEvents, InboxTarget } from '../../types';
 import { Explorer, type ExplorerProps } from '../Explorer';
@@ -67,6 +72,23 @@ const assigned = (): InboxAction => ({
   card: card('card-2', 'Write it up'),
   createdAt: 1,
   updatedAt: NOW - 10 * MIN,
+});
+
+const moved = (patch: Partial<InboxCardNotice> = {}): InboxCardNotice => ({
+  id: 'cn:1',
+  app: 'liveplanner',
+  itemId: 'plan-1',
+  itemTitle: 'Work Tracker',
+  itemTeamId: null,
+  kind: 'status',
+  card: card('card-3', 'Move it'),
+  from: 'review~ctzr',
+  to: 'doing~ctzr',
+  fromName: 'Under Review',
+  toName: 'Doing',
+  by: { id: 'user_ben', name: 'Ben Ode' },
+  at: NOW - 2 * MIN,
+  ...patch,
 });
 
 // The host's card: what it was asked to draw, and its events, for the test to answer as the card would.
@@ -233,5 +255,27 @@ describe('a Plan card’s row', () => {
     expect(strip()).toBeNull();
     expect(screen.getByRole('button', { name: 'Done (E)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Snooze until 9:00 tomorrow (H)' })).toBeTruthy();
+  });
+});
+
+describe('a card moved by someone else', () => {
+  it('says where it went by the states’ names, and marks the move by their ids', async () => {
+    const index = createFakeIndex();
+    index.inbox.cardNotices = [moved()];
+    renderInbox(index, { inbox: { itemView } });
+    await waitFor(() => expect(strip()).toBeTruthy());
+    expect(within(strip()).getByText('Ben moved this to Doing')).toBeTruthy();
+    expect(screen.getAllByText('Moved from Under Review').length).toBeGreaterThan(0);
+    expect(shown?.focus).toMatchObject({ kind: 'status', from: 'review~ctzr', to: 'doing~ctzr' });
+    expect(document.body.textContent).not.toContain('~ctzr');
+  });
+
+  it('says only that it moved for a notice from before names, never an id', async () => {
+    const index = createFakeIndex();
+    index.inbox.cardNotices = [moved({ fromName: undefined, toName: null })];
+    renderInbox(index, { inbox: { itemView } });
+    await waitFor(() => expect(strip()).toBeTruthy());
+    expect(within(strip()).getByText('Ben moved this card')).toBeTruthy();
+    expect(document.body.textContent).not.toContain('~ctzr');
   });
 });

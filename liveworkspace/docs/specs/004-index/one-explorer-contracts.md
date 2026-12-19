@@ -1594,9 +1594,10 @@ asked_at)`. A row is **who** (the learner), its age; **what** (what they confirm
 - **Card status moves** ([inbox-reading.md "The whole card"](inbox-reading.md)): `cardNotices` answers the status
   moves of Plan cards assigned to me that someone else made (`PUT /app/items/:id/card-moves`), of the last 30 days, on
   items I reach (as a notice: owner, scope or any live link to the item) and not in the Trash, newest 50 first, each
-  `{id, app, itemId, itemTitle, itemTeamId, kind: 'status', card, from, to, by: {id, name}, at}`. `card` is the card
+  `{id, app, itemId, itemTitle, itemTeamId, kind: 'status', card, from, to, fromName, toName, by: {id, name}, at}`. `card` is the card
   as the index held it when the move came (`CollabCard` with its `id`: number, ref, type, title, board and column);
-  `from` and `to` are the statuses as the move names them; `by` is who moved it, each part null when the app did not
+  `from` and `to` are the statuses' ids as the move names them, `fromName` and `toName` their names as the plan's
+  boards gave them (null where the app named none); `by` is who moved it, each part null when the app did not
   say. Its row key is `m:<id>` (`cardNoticeKey`). One indexed query, from `automation_notices (person_id, at)`, its
   rows apart from `notices`. A row whose stored facts do not read is left out, never failing the read.
 - **Updates** (liveknowledge's [Watching](../../../../liveknowledge/docs/specs/030-knowledgebase/watching.md)):

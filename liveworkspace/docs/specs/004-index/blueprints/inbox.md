@@ -268,7 +268,7 @@ column}`, each word 200 characters at most. A card with no open assigned action 
   done column whose cards push landed first among them).
 - One notice per move and assignee, the mover (`actorId`) aside: a row of `automation_notices` with `rule` `''`, id
   `cn:` + SHA-256 of `<item>\n<card id>\n<at>\n<person>`, `at` the move's time (taken as now when ahead of it), and
-  `text` the JSON `{cardId, from, to, by: {id, name}, card}` (at most `CARD_NOTICE_TEXT_MAX`, 4,000 characters; a
+  `text` the JSON `{cardId, from, to, fromName?, toName?, by: {id, name}, card}` (at most `CARD_NOTICE_TEXT_MAX`, 4,000 characters; a
   longer one is skipped). `INSERT OR IGNORE`, 25 rows a statement, in one batch: a move sent again writes nothing.
 - `GET /inbox` reads them in its batch (`cardNoticesQuery`): `n.id LIKE 'cn:%'`, the last 30 days, the item out of the
   Trash and reached as a rule's notice is (owner, scope, or any live link to the item), newest 50, and answers

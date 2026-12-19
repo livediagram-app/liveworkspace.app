@@ -52,7 +52,7 @@ import { entryPlace } from './inbox-entry-place';
 import { openInPlace } from './open-in-place';
 import { rowCardId } from './inbox-item-focus';
 import type { ReaderHandle } from './InboxReader';
-import { firstName, type InboxEntry } from './sections';
+import { firstName, movedNames, type InboxEntry } from './sections';
 
 // The strip's buttons: 32 px on a desktop, 44 px on a phone (inbox-reading.md "On a phone").
 const STRIP_BUTTON =
@@ -175,9 +175,14 @@ export const InboxCardReader = forwardRef<ReaderHandle, Props>(function InboxCar
     focus.kind === 'due' && now && entry.kind === 'Card'
       ? actionDueWords(entry.row.card?.due, now)
       : null;
+  // A move says where to by name ("Ben moved this to Doing"); a notice from before names, only that it moved.
+  const movedTo = entry.kind === 'CardNotice' ? movedNames(entry.row).to : null;
+  const mover = f.person?.name ? (firstName(f.who) ?? f.who) : f.who;
   const sentence =
     focus.kind === 'status'
-      ? `${f.person?.name ? (firstName(f.who) ?? f.who) : f.who} moved this to ${focus.to}`
+      ? movedTo
+        ? `${mover} moved this to ${movedTo}`
+        : `${mover} moved this card`
       : due
         ? due.text
         : bylineSentence(entry, f);

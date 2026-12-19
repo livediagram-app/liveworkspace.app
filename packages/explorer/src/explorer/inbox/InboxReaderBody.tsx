@@ -14,7 +14,7 @@ import { CardStatusChip } from '../badges';
 import { CallInviteBody } from './CallInvitePane';
 import { AiChip, CardGlyph, Lead, reasonIcon, reasonTone, type EntryFacts } from './InboxRows';
 import { AsksForResponse } from '@liveworkspace/ui/ai-comment-marks';
-import { firstName, type InboxEntry } from './sections';
+import { firstName, movedNames, type InboxEntry } from './sections';
 
 // A suggested edit's body loads only when one is opened, off the Explorer's first load.
 const SuggestionBody = lazy(() =>
@@ -280,7 +280,7 @@ export function Body({
       const r = entry.row;
       return (
         <p data-inbox-card-move="" className="text-sm leading-6 text-slate-700 dark:text-slate-200">
-          {r.from ? `Moved from ${r.from} to ${r.to}.` : `Moved to ${r.to}.`}
+          {movedSentence(r)}
         </p>
       );
     }
@@ -401,4 +401,14 @@ function Comment({ c }: { c: InboxComment }) {
       </div>
     </li>
   );
+}
+
+/** A moved card's line, by its states' names: "Moved from Under Review to Doing.", or "This card moved." where the
+ *  notice names neither (one from before names; never a state's id). */
+export function movedSentence(n: Parameters<typeof movedNames>[0]): string {
+  const { from, to } = movedNames(n);
+  if (from && to) return `Moved from ${from} to ${to}.`;
+  if (to) return `Moved to ${to}.`;
+  if (from) return `Moved from ${from}.`;
+  return 'This card moved.';
 }

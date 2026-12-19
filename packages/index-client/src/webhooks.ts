@@ -110,8 +110,12 @@ export type CardMove = {
   cardKey: number | null;
   // The card's title.
   card: string;
+  // The states it left and went to, by id, and by the names the plan's boards give them (absent where none does, and
+  // from an app before them).
   from: string;
   to: string;
+  fromName?: string;
+  toName?: string;
   // Who moved it: their id and their name.
   actorId?: string | null;
   actorName?: string | null;

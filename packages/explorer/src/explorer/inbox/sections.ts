@@ -90,11 +90,20 @@ export function updateReason(u: Pick<InboxUpdate, 'kinds'>): InboxReason {
   return { kind: 'update', label: rest.length > 0 ? `${word} +${rest.length}` : word };
 }
 
-/** A card notice's reason: where the card was moved from (inbox-reading.md "Status-move notices"). */
-export const movedReason = (n: Pick<InboxCardNotice, 'from'>): InboxReason => ({
-  kind: 'moved',
-  label: n.from ? `Moved from ${n.from}` : 'Moved',
+/** A card notice's states by name (inbox-reading.md "Status-move notices"): the names the plan's boards gave them,
+ *  never a state's id. A notice from before names carries none, and then says only that the card moved. */
+export const movedNames = (
+  n: Pick<InboxCardNotice, 'fromName' | 'toName'>,
+): { from: string | null; to: string | null } => ({
+  from: n.fromName?.trim() || null,
+  to: n.toName?.trim() || null,
 });
+
+/** A card notice's reason: where the card was moved from, by name ("Moved from Under Review"), else "Moved". */
+export const movedReason = (n: Pick<InboxCardNotice, 'fromName' | 'toName'>): InboxReason => {
+  const { from } = movedNames(n);
+  return { kind: 'moved', label: from ? `Moved from ${from}` : 'Moved' };
+};
 
 /** A form's reason: how many responses the person hasn't seen. */
 export const formReason = (unseen: number): InboxReason => ({

@@ -195,6 +195,8 @@ describe('appendItemHistory', () => {
         card: '',
         from: 'No Status',
         to: 'todo',
+        // No Status names itself.
+        fromName: 'No Status',
         actorId: 'p-sam',
         actorName: 'Sam',
         at: NOW + 6,
@@ -207,6 +209,67 @@ describe('appendItemHistory', () => {
     expect(
       db.sql.prepare("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'card_moved'").get(),
     ).toEqual({ n: 2 });
+  });
+
+  it("names a move's states as the plan's boards name them, the first board winning", async () => {
+    const made = card({ key: 7 });
+    const db = planWith(made);
+    const board = (columns: { status: string; name: string }[]) =>
+      JSON.stringify({
+        elements: [{ id: 'b', type: 'shape', shape: 'plan-board', planBoard: { columns } }],
+      });
+    db.sql.prepare(`INSERT INTO tabs (id, name, data, updated_at) VALUES (?, ?, ?, 1)`).run(
+      't1',
+      'Board',
+      board([
+        { status: 'todo', name: 'To Do' },
+        { status: 'done', name: 'Shipped' },
+      ]),
+    );
+    db.sql
+      .prepare(`INSERT INTO tabs (id, name, data, updated_at) VALUES (?, ?, ?, 1)`)
+      .run('t2', 'Other', board([{ status: 'done', name: 'Finished' }]));
+    db.sql.exec(
+      `INSERT INTO plan_tabs (plan_id, tab_id, order_index, added_at) VALUES ('P', 't1', 0, 1), ('P', 't2', 1, 1)`,
+    );
+    await appendItemHistory(db.env, 'P', [
+      { before: made, after: card({ key: 7, updatedAt: NOW + 5 }, { status: 'done' }) },
+      { before: made, after: card({ key: 7, updatedAt: NOW + 6 }, { status: 'gone' }) },
+    ]);
+    const keys = (
+      db.sql.prepare("SELECT key FROM outbox WHERE kind = 'card_moved' ORDER BY id").all() as {
+        key: string;
+      }[]
+    ).map((r) => JSON.parse(r.key) as Record<string, unknown>);
+    expect(keys[0]).toMatchObject({
+      from: 'todo',
+      to: 'done',
+      fromName: 'To Do',
+      toName: 'Shipped',
+    });
+    // A state no board shows is left unnamed, never named by its id.
+    expect(keys[1]).toMatchObject({ from: 'todo', to: 'gone', fromName: 'To Do' });
+    expect(keys[1]).not.toHaveProperty('toName');
+  });
+
+  it('keeps the move, unnamed, when the names cannot be read', async () => {
+    const made = card({ key: 7 });
+    const db = planWith(made);
+    const prepare = db.env.PLAN_DB.prepare.bind(db.env.PLAN_DB);
+    vi.spyOn(db.env.PLAN_DB, 'prepare').mockImplementation((sql: string) => {
+      if (sql.includes('planBoard.columns')) throw new Error('bad tab');
+      return prepare(sql);
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await appendItemHistory(db.env, 'P', [
+      { before: made, after: card({ key: 7, updatedAt: NOW + 5 }, { status: 'done' }) },
+    ]);
+    expect(warn).toHaveBeenCalledWith('[items] history.status_names.failed', expect.anything());
+    const key = db.sql.prepare("SELECT key FROM outbox WHERE kind = 'card_moved'").get() as {
+      key: string;
+    };
+    expect(JSON.parse(key.key)).not.toHaveProperty('fromName');
+    warn.mockRestore();
   });
 
   it('never throws: a failure is logged and the write stands', async () => {
