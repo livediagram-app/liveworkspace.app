@@ -194,7 +194,12 @@ queryElementGrid(grid, arrowBounds))`. `arrowViewPropsEqual` compares `frame` wi
 - `routeBehindQueryRect(from, to)` is the rect to ask: the arrow's bounds padded by twice
   `ROUTE_BEHIND_MARGIN`, so every box whose inflated hole could meet the padded bounds is a candidate.
 - Exports, thumbnails and the Map pass a list to `svgArrow`, which asks `elementGridFor(list)` (one
-  grid per list, cached in a `WeakMap`). `DrawnArrowPreview` does the same for its occluders.
+  grid per list, cached in a `WeakMap`). `DrawnArrowPreview` does the same for its occluders, and resolves
+  its ends through the layer's index or, on a board with no arrow yet (no index built), `elementIndexFor`
+  on the elements (cached per list), never an empty index.
+- An arrow being drawn is built once a move (`drawnArrowAsShown` keeps its last build, keyed by the drag
+  point and the board) for both the layer's preview and the chrome's drop zones (`arrowDropZone`: one
+  pass over the elements with a bounds pre-reject, as the endpoint drag's snap markers).
 
 ### Selection chrome while a selection moves
 
