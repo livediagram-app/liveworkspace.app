@@ -1171,6 +1171,7 @@
     "./lib/explorer-landing": "./src/lib/explorer-landing.ts",
     "./lib/find/find-highlight-store": "./src/lib/find/find-highlight-store.ts",
     "./lib/find/find-text": "./src/lib/find/find-text.ts",
+    "./lib/find/replace-text": "./src/lib/find/replace-text.ts",
     "./lib/own-picture": "./src/lib/own-picture.ts",
     "./lib/version-history-store": "./src/lib/version-history-store.ts",
     "./components/palette/strip-divider": "./src/components/palette/strip-divider.tsx",

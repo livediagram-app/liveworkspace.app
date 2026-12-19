@@ -202,6 +202,8 @@ export function useEditorViewport({
       fitToScreen,
       // Bring an element into view (the Collaborate panel's jump to a card).
       scrollIntoView,
+      // Frame a box, clear of a panel over the canvas (Find & Replace going to a match, lib/reveal-frame.ts).
+      fitToBounds,
       setViewportOffset,
       setViewportZoom,
       viewport,

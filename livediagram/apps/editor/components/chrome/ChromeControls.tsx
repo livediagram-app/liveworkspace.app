@@ -18,6 +18,9 @@ import {
 } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { useAutomationsToolsItem } from '@liveworkspace/automations-ui/automations-tools-item';
 
+// Search's place in Find: before Find & Replace (-1), Ask AI (0) and Edit with AI (1).
+export const SEARCH_TOOL_RANK = -2;
+
 // Learn's line under its title: this app's curriculum, first step to last (liveworkspace/docs/specs/011-workbench/learn.md).
 const LEARN = { subtitle: 'From your first shape to running a workshop.' };
 
@@ -56,6 +59,8 @@ export function ChromeControls({
     ? {
         id: 'search',
         group: 'find',
+        // First in Find, ahead of Find & Replace (FIND_REPLACE_TOOL_RANK) and Ask AI, whatever order rows publish in.
+        rank: SEARCH_TOOL_RANK,
         // The ellipsis: it opens outside Tools (footer-tools-menu.md "Opening a tool inside Tools").
         label: 'Search…',
         description: 'Find canvases, tabs and elements.',
