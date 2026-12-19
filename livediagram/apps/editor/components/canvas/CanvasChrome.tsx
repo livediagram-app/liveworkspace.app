@@ -2,7 +2,7 @@ import { layerSnapTargets } from '@livediagram/document';
 import { useViewportStore } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { ES_LANES } from '@livediagram/document';
 import { useVoteReviewOpener } from '@liveworkspace/workbench/hooks/canvas/useVoteReviewOpener';
-import { computeDrawGuides } from '@/components/canvas/canvas-draw-guides';
+import { computeDrawGuides, drawnArrowNow } from '@/components/canvas/canvas-draw-guides';
 import { CanvasGuideOverlay } from '@/components/canvas/CanvasGuideOverlay';
 import { TimelineLanesOverlay } from '@/components/canvas/TimelineLanesOverlay';
 import { CanvasDrawPreview } from '@/components/canvas/CanvasDrawPreview';
@@ -136,7 +136,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
   const { snapGuides, distGuides, snapTargets } = useSnapGuides(snapGuideStore);
   // A tick as a move catches an alignment guide (Android; @liveworkspace/workbench/lib/haptics).
   useSnapHaptic(snapGuides.length > 0);
-  const { alignGuides, allSnapTargets } = computeDrawGuides({
+  const { alignGuides, allSnapTargets, dropHighlights } = computeDrawGuides({
     // A stamp is placed by the lanes, not sized against edges: no box guides.
     drawDrag: stamp ? null : drawDrag,
     pendingDraw,
@@ -147,6 +147,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
     snapGuides,
     snapTargets,
     whiteboard: props.editorMode === 'draw',
+    // The arrow being drawn as its release would land it, for its drop zones (the layer previews the same one).
+    drawnArrow: drawnArrowNow(drawDrag, pendingDraw, props.previewDrawnArrow),
   });
 
   // Draw mode trades the palette, the strip and the theme controls for its
@@ -307,6 +309,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
         allSnapTargets={allSnapTargets}
         distGuides={paletteDrag.distGuides.length > 0 ? paletteDrag.distGuides : distGuides}
         drawHover={drawHover}
+        dropHighlights={dropHighlights}
         marquee={marquee}
         tabThemeId={tabThemeId}
         wrapperRef={wrapperRef}

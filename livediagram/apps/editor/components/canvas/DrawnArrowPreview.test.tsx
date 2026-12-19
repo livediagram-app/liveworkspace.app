@@ -24,6 +24,7 @@ function preview(a: ArrowElement, withDefs = false) {
     <DrawnArrowPreview
       arrow={a}
       elementIndex={new Map()}
+      elements={[]}
       occluders={[]}
       draftLayout={() => null}
       withDefs={withDefs}
@@ -73,5 +74,32 @@ describe('DrawnArrowPreview', () => {
     const svg = container.querySelector('svg[data-arrow-draw-preview]')!;
     expect(svg.getAttribute('class')).toContain('[&_*]:!pointer-events-none');
     expect(svg.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  // Work Tracker 1983: the board's first arrow, drawn out of a shape, previewed from the canvas origin (the top
+  // left corner) because the layer had no index to resolve its pinned end against.
+  it('draws an end pinned to a shape from the shape on a board with no arrow yet, never the origin', () => {
+    const shape = {
+      id: 'box',
+      type: 'shape',
+      shape: 'square',
+      x: 300,
+      y: 200,
+      width: 100,
+      height: 80,
+    } as const;
+    const { container } = render(
+      <DrawnArrowPreview
+        arrow={arrow({ from: { kind: 'pinned', elementId: 'box', anchor: 'e' } })}
+        elementIndex={null}
+        elements={[shape]}
+        occluders={[]}
+        draftLayout={() => null}
+        withDefs
+      />,
+    );
+    const d = lineOf(container).getAttribute('d')!;
+    expect(d).not.toMatch(/^M\s*0[ ,]0\b/);
+    expect(d).toMatch(/^M\s*400[ ,]240/);
   });
 });

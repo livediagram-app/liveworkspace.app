@@ -53,6 +53,9 @@ export function useElementCreation(opts: {
     },
   ) => void;
   beginDraw: (intent: PendingDraw) => void;
+  // The armed draw and its cancel: click-to-connect's source rides the arrow intent (useArrowConnect).
+  pendingDraw: PendingDraw | null;
+  cancelDraw: () => void;
   // Style memory (docs/specs/008-canvas/quick-style-panel.md) for the user-drawn adds made here: a palette
   // drop and a click-to-connect arrow.
   styleNewElement: <T extends Element>(el: T) => T;
@@ -71,6 +74,8 @@ export function useElementCreation(opts: {
     setEditingId,
     addBoxedAt,
     beginDraw,
+    pendingDraw,
+    cancelDraw,
     styleNewElement,
     pages,
   } = opts;
@@ -243,6 +248,8 @@ export function useElementCreation(opts: {
     readSelection,
     setSelectedId,
     beginDraw,
+    pendingDraw,
+    cancelDraw,
     commitTabs,
     styleNewElement,
     pages,

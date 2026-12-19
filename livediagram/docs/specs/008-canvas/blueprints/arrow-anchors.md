@@ -29,6 +29,8 @@ Scope, by file:
 | `apps/editor/hooks/canvas/useEditorDrag.ts`                       | Live rebind per drag frame                                                                         |
 | `apps/editor/hooks/canvas/useNudgeSelection.ts`                   | Rebind per nudge                                                                                   |
 | `apps/editor/app/document/[id]/useArrowConnect.ts`                | Click-to-connect: creation anchors only, no rebind                                                 |
+| `apps/editor/lib/connect-arrow.ts`                                | Click-to-connect's connector and tap target: creation anchors (`bestAnchorTowards`)                |
+| `../packages/workbench/src/lib/drawn-arrow-ends.ts`               | A drawn arrow's ends: anchor, arrow line, body drop (`bodyDropAnchor`) or free                     |
 | `apps/editor/hooks/canvas/arrow-endpoint-resolve.ts`              | Stops writing `manual`                                                                             |
 | `apps/editor/hooks/canvas/useBoxedDragHandlers.ts`                | Quick-connect pins `nearestOfferedAnchor`; tap-placed arrow direction from `anchorOutward`         |
 | `apps/editor/components/dialogs/settings/settings-catalogue.ts`   | Setting copy                                                                                       |

@@ -26,6 +26,7 @@ async function draw(supported: boolean) {
     <DrawnArrowPreview
       arrow={relationship}
       elementIndex={new Map()}
+      elements={[]}
       occluders={[]}
       draftLayout={() => null}
       withDefs={false}
@@ -106,6 +107,7 @@ describe('ER ends under the Marker finish', () => {
           arrowheadShape: 'zero-or-many',
         }}
         elementIndex={new Map()}
+        elements={[]}
         occluders={[]}
         draftLayout={() => null}
         withDefs={false}

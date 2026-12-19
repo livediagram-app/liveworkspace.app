@@ -26,6 +26,7 @@ async function draw(supported: boolean) {
     <DrawnArrowPreview
       arrow={relationship}
       elementIndex={new Map()}
+      elements={[]}
       occluders={[]}
       draftLayout={() => null}
       withDefs={false}

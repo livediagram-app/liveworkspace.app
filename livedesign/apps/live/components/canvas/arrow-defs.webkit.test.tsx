@@ -27,6 +27,7 @@ function draw(supported: boolean) {
     <DrawnArrowPreview
       arrow={arrow}
       elementIndex={new Map()}
+      elements={[]}
       occluders={[]}
       draftLayout={() => null}
       withDefs={false}

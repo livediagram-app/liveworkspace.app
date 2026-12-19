@@ -37,6 +37,7 @@ import { CanvasSelectionToolbars } from '@/components/canvas/CanvasSelectionTool
 // exclude. A module-level frozen Set keeps the snap effect from
 // allocating a new Set on every pointermove.
 
+import { drawnArrowNow } from '@/components/canvas/canvas-draw-guides';
 import { CanvasChrome } from '@/components/canvas/CanvasChrome';
 import { useCanvasChromeProps } from '@/components/canvas/canvas-chrome-props';
 import { CanvasElementsLayer } from '@/components/canvas/CanvasElementsLayer';
@@ -497,6 +498,7 @@ function CanvasView(props: CanvasProps) {
           <CanvasSelectionToolbars props={props} selectionInput={selectionInput} />
           <CanvasChrome
             {...chromeProps}
+            drawnArrow={drawnArrowNow(drawDrag, pendingDraw, props.previewDrawnArrow)}
             mainSize={mainSize}
             formatConfig={props.formatConfig}
             onToggleFormatGroup={props.onToggleFormatGroup}

@@ -8,6 +8,7 @@ import {
   type LaidOutPage,
   type Tab,
 } from '@livedocuments/document';
+import type { PendingDraw } from '@/lib/draw-mode';
 import { useArrowConnect } from './useArrowConnect';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -30,6 +31,8 @@ const tab = { id: 't', name: 'T', elements: [box('s', 0), box('same', 0), box('o
 
 function setup(withPages: readonly LaidOutPage[] | null) {
   const commitTabs = vi.fn();
+  // The connect source rides the armed arrow draw (useArrowConnect).
+  let pendingDraw: PendingDraw | null = null;
   const hook = renderHook(() =>
     useArrowConnect({
       editsBlocked: false,
@@ -37,7 +40,13 @@ function setup(withPages: readonly LaidOutPage[] | null) {
       activeTab: tab,
       readSelection: () => ({ selectedId: 's', multiSelectedIds: new Set() }) as never,
       setSelectedId: vi.fn(),
-      beginDraw: vi.fn(),
+      beginDraw: (intent) => {
+        pendingDraw = intent;
+      },
+      pendingDraw,
+      cancelDraw: () => {
+        pendingDraw = null;
+      },
       commitTabs,
       styleNewElement: (el) => el,
       pages: withPages,
@@ -49,7 +58,10 @@ function setup(withPages: readonly LaidOutPage[] | null) {
 const connect = (withPages: readonly LaidOutPage[] | null, toId: string) => {
   const { hook, commitTabs } = setup(withPages);
   act(() => hook.result.current.addArrow());
+  hook.rerender();
+  expect(hook.result.current.connectSourceId).toBe('s');
   act(() => hook.result.current.connectArrowTo(toId));
+  hook.rerender();
   return { commitTabs, armed: hook.result.current.connectSourceId };
 };
 

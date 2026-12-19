@@ -20,6 +20,9 @@ type ChromeExtras = {
   // The sweep's rect, read only by the marquee rectangle (docs/specs/008-canvas/canvas-performance.md).
   marquee: ReadableStore<MarqueeState | null>;
   drawDrag: { startX: number; startY: number; currentX: number; currentY: number } | null;
+  // The arrow being drawn as its release would land it (drawnArrowNow), for its drop zones; null otherwise.
+  // Built by the Canvas, so the chrome takes no fresh preview callback on every render.
+  drawnArrow?: import('@livedocuments/document').ArrowElement | null;
   // Snapped pointer position while a draw is armed but not yet started
   // (pre-press start-snap preview); null when not armed / not snapped.
   drawHover: { x: number; y: number } | null;

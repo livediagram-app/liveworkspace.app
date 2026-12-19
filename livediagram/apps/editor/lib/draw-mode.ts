@@ -90,7 +90,10 @@ export type PendingDraw =
   // `ends` rides the arrow intent for the whiteboard's Line and Arrow shapes
   // (docs/specs/023-draw-mode/draw-mode.md), which differ only in their heads.
   // `flow`: a BPMN line look (docs/specs/009-elements/bpmn.md "Lines"), the Message Flow and Association tiles'.
-  | { type: 'arrow'; ends?: ArrowEnds; flow?: ConnectorFlow; board?: true }
+  // `connectFrom`: the shape selected when the tool was picked (click-to-connect,
+  // docs/specs/008-canvas/canvas-and-palette.md "Adding an arrow"): a tap on another shape joins the two, a
+  // drag draws as usual.
+  | { type: 'arrow'; ends?: ArrowEnds; flow?: ConnectorFlow; board?: true; connectFrom?: string }
   // A composite Component (docs/specs/008-canvas/canvas-and-palette.md): banner / hero / header / callout / stat /
   // process / avatar. Draws to size exactly like a shape — a tap drops it at
   // its natural size, a drag scales the whole group to the dragged box.

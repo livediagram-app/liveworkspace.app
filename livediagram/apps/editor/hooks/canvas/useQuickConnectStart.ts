@@ -8,9 +8,10 @@ import type { EditorDragApi } from './useEditorDrag.types';
 // EditorCanvasHost. Desktop (mouse / pen): make a pinned→free arrow
 // from the picked side's anchor in click-to-place mode — a plain click
 // then has the endpoint trail the cursor until the next click lands it
-// (a press-drag still works too). Touch: no hover, so arm the
-// click-to-connect gesture (the next shape tap sets the other end),
-// reusing addArrow's connect-from-selection path.
+// (a press-drag still works too). Touch: no hover, so it starts a real
+// drag from the picked side's anchor (drop on a shape to connect); a plain
+// tap places a 50px stub that attaches to the shape on that side, or is
+// dropped when there is none.
 export function useQuickConnectStart({
   readSelection,
   beginAnchorDrag,

@@ -1,11 +1,8 @@
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
-import { useState } from 'react';
 import {
-  bestAnchorTowards,
   crossesPages,
   isBoxed,
   pageIdOf,
-  type ArrowElement,
   type ArrowEnds,
   type Element,
   type LaidOutPage,
@@ -14,19 +11,21 @@ import {
 import { getTheme } from '@/lib/themes';
 import { track } from '@/lib/telemetry';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { buildConnectArrow } from '@/lib/connect-arrow';
+import type { PendingDraw } from '@/lib/draw-mode';
 
-// CLICK-TO-CONNECT (docs/specs/008-canvas/canvas-and-palette.md): pick the arrow tool with a shape selected and
-// the next element you click is joined to it by a pinned arrow.
+// CLICK-TO-CONNECT (docs/specs/008-canvas/canvas-and-palette.md "Adding an arrow"): pick the arrow tool with a
+// shape selected and the next shape you tap is joined to it by a pinned arrow; press and drag instead and the
+// arrow is drawn, connected to whatever its ends are drawn onto.
 //
-// Split out of useElementCreation, which is otherwise a catalogue of small
-// "add one of these" handlers. This is the one thing in it that is a GESTURE:
-// it owns state between two clicks, and its three parts only make sense
-// together — arm the source, complete to a target, or abandon.
+// The connect source rides the armed arrow intent (`connectFrom`), so the tool is one gesture: the canvas's
+// draw intercept takes every press, a drag lands a drawn arrow and a tap lands the connector
+// (useShapeDrawing.commitDraw). Before, the armed source sat in its own state beside the draw, and a press
+// on the selected shape to drag out of it cancelled the gesture and drew nothing.
 //
-// The armed id is returned rather than kept private because two surfaces need
-// to see it: EditorView shows the "click a shape to connect" bar while it is
-// set, and the drag handlers route a plain click into connectArrowTo instead
-// of a selection.
+// The armed id is returned because two surfaces need it: EditorView shows the "click a shape to connect" bar
+// while it is set, and an element press that reaches the drag handlers (the draw intercept's fallback) routes
+// into connectArrowTo instead of a selection.
 
 export function useArrowConnect({
   editsBlocked,
@@ -35,6 +34,8 @@ export function useArrowConnect({
   readSelection,
   setSelectedId,
   beginDraw,
+  pendingDraw,
+  cancelDraw,
   commitTabs,
   styleNewElement,
   pages,
@@ -45,49 +46,44 @@ export function useArrowConnect({
   // Read when an arrow is armed (docs/specs/008-canvas/blueprints/selection-store.md).
   readSelection: () => Selection;
   setSelectedId: (id: string | null) => void;
-  beginDraw: (intent: { type: 'arrow'; ends?: ArrowEnds }) => void;
+  beginDraw: (intent: Extract<PendingDraw, { type: 'arrow' }>) => void;
+  // The armed draw, whose arrow intent carries the connect source.
+  pendingDraw: PendingDraw | null;
+  cancelDraw: () => void;
   commitTabs: (fn: (tabs: Tab[]) => Tab[]) => void;
   // Style memory (docs/specs/008-canvas/quick-style-panel.md): the connecting arrow is user-drawn.
   styleNewElement: <T extends Element>(el: T) => T;
   // Pages mode's laid-out pages, null outside it: an element on another page is not joined.
   pages?: readonly LaidOutPage[] | null;
 }) {
-  // Click-to-connect (docs/specs/008-canvas/canvas-and-palette.md): when the arrow tool is picked WITH a
-  // shape selected, the next element click connects the two with a
-  // pinned arrow. `connectSourceId` holds that armed source; null when
-  // not connecting. The canvas / Escape clear it (see EditorView).
-  const [connectSourceId, setConnectSourceId] = useState<string | null>(null);
-  // The armed connector's heads: the Arrow tool's pointer at its end, the Line tool's none
-  // (docs/specs/008-canvas/canvas-and-palette.md "Arrows and lines").
-  const [connectEnds, setConnectEnds] = useState<ArrowEnds>('to');
-  const cancelConnect = () => setConnectSourceId(null);
+  const armed = pendingDraw?.type === 'arrow' ? pendingDraw : null;
+  const connectSourceId = armed?.connectFrom ?? null;
+  const cancelConnect = () => {
+    if (connectSourceId !== null) cancelDraw();
+  };
 
-  // Arm connect-from-selection when a shape is selected; otherwise fall
-  // back to the draw-to-place connector (free endpoints, dragged onto
-  // shapes later). The palette + the A shortcut both route here.
-  // `ends`: the Arrow tool's pointer at its end by default, `'none'` for the Line tool. Guarded,
-  // because a button can hand its click event in as the first argument.
+  // Arm the arrow tool: from the selected shape when there is one (click-to-connect), else the plain
+  // draw-to-place connector. The palette + the A shortcut both route here. `ends`: the Arrow tool's
+  // pointer at its end by default, `'none'` for the Line tool. Guarded, because a button can hand its
+  // click event in as the first argument.
   const addArrow = (ends?: ArrowEnds) => {
     if (editsBlocked) return;
     const heads: ArrowEnds = typeof ends === 'string' ? ends : 'to';
     const { selectedId } = readSelection();
     const sel = selectedId ? activeTab.elements.find((e) => e.id === selectedId) : null;
-    if (sel && isBoxed(sel)) {
-      setConnectSourceId(sel.id);
-      setConnectEnds(heads);
-      return;
-    }
-    beginDraw({ type: 'arrow', ends: heads });
+    beginDraw({
+      type: 'arrow',
+      ends: heads,
+      ...(sel && isBoxed(sel) ? { connectFrom: sel.id } : {}),
+    });
   };
 
-  // Complete the connect gesture: draw a pinned arrow from the armed
-  // source to `toId`, picking the anchor on each shape that faces the
-  // other (bestAnchorTowards) and inheriting the source's stroke so it
-  // matches the theme. No-ops if either end isn't a shape or it's the
-  // same element. Clears the armed state either way.
+  // Complete the connect gesture from an element press: draw a pinned arrow from the armed source to
+  // `toId` (connect-arrow). No-ops if either end isn't a shape or it's the same element. Disarms either way.
   const connectArrowTo = (toId: string) => {
     const fromId = connectSourceId;
-    setConnectSourceId(null);
+    const ends = armed?.ends ?? 'to';
+    cancelDraw();
     if (editsBlocked || !fromId || fromId === toId) return;
     const from = activeTab.elements.find((e) => e.id === fromId);
     const to = activeTab.elements.find((e) => e.id === toId);
@@ -100,36 +96,14 @@ export function useArrowConnect({
         return;
       }
     }
-    const fromCenter = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
-    const toCenter = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
-    // The creation anchor (docs/specs/008-canvas/arrow-anchors.md): the middle
-    // of the side facing the other element. Sharing an anchor with another
-    // arrow is allowed; the fan separates the heads.
-    const theme = getTheme(activeTab.theme);
-    const stroke = from.strokeColor ?? theme.elementStroke ?? undefined;
-    const arrow: ArrowElement = styleNewElement({
-      id: crypto.randomUUID(),
-      type: 'arrow',
-      from: {
-        kind: 'pinned',
-        elementId: fromId,
-        anchor: bestAnchorTowards(from, toCenter),
-      },
-      to: {
-        kind: 'pinned',
-        elementId: toId,
-        anchor: bestAnchorTowards(to, fromCenter),
-      },
-      ...(stroke ? { strokeColor: stroke } : {}),
-      ...(connectEnds === 'to' ? {} : { arrowEnds: connectEnds }),
-    });
+    const arrow = styleNewElement(buildConnectArrow(from, to, getTheme(activeTab.theme), { ends }));
     commitTabs((ts) =>
       ts.map((t) =>
         t.id === activeId ? { ...t, elements: [...t.elements, arrow], templateChosen: true } : t,
       ),
     );
     setSelectedId(arrow.id);
-    track('Element', 'Added', connectEnds === 'none' ? 'Line' : 'Arrow');
+    track('Element', 'Added', ends === 'none' ? 'Line' : 'Arrow');
   };
   return { connectSourceId, cancelConnect, addArrow, connectArrowTo };
 }

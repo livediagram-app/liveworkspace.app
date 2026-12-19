@@ -60,7 +60,10 @@ export type PendingDraw =
   // embed the user then has to go and re-point.
   | { type: 'video'; provider?: EmbedProvider }
   // `ends` rides the arrow intent for the Line and Arrow tiles, which differ only in their heads.
-  | { type: 'arrow'; ends?: ArrowEnds }
+  // `connectFrom`: the shape selected when the tool was picked (click-to-connect,
+  // docs/specs/008-canvas/canvas-and-palette.md "Adding an arrow"): a tap on another shape joins the two, a
+  // drag draws as usual.
+  | { type: 'arrow'; ends?: ArrowEnds; connectFrom?: string }
   // A composite Component (docs/specs/008-canvas/canvas-and-palette.md): banner / hero / header / callout / stat /
   // process / avatar. Draws to size exactly like a shape — a tap drops it at
   // its natural size, a drag scales the whole group to the dragged box.

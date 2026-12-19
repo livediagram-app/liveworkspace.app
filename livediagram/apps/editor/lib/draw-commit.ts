@@ -19,7 +19,8 @@ import {
   type EventStormingNoteKind,
   type StickyElement,
 } from '@livediagram/document';
-import { ARROW_SNAP_THRESHOLD_PX, inheritedSizeFor, SNAP_THRESHOLD } from '@/lib/canvas';
+import { inheritedSizeFor } from '@/lib/canvas';
+import { drawnArrowEnds } from '@liveworkspace/workbench/lib/drawn-arrow-ends';
 import {
   createComponent,
   createImage,
@@ -32,15 +33,10 @@ import {
   createVideo,
   CONNECTOR_LOOKS,
   defaultIconAnimation,
-  bodyDropAnchor,
-  endpointPosition,
-  snapToAnchor,
-  snapToArrowPoint,
   type ArrowElement,
   type ArrowEnds,
   type ComponentKind,
   type Element,
-  type Endpoint,
   type Tab,
 } from '@livediagram/document';
 import { deriveNewBoxedColours, getTheme } from '@/lib/themes';
@@ -103,7 +99,7 @@ export const NEW_ARROW_THEME_STROKE_FALLBACK = '#0ea5e9';
 // same threshold so the two gestures can't disagree.
 const TAP_TRAVEL_PX = 16;
 
-const isDrawTap = (startX: number, startY: number, endX: number, endY: number): boolean =>
+export const isDrawTap = (startX: number, startY: number, endX: number, endY: number): boolean =>
   Math.abs(endX - startX) < TAP_TRAVEL_PX && Math.abs(endY - startY) < TAP_TRAVEL_PX;
 
 // Largest box of the given aspect (width / height) that fits inside w x h.
@@ -173,37 +169,16 @@ export function buildDrawnArrow(
   const arrowStartX = isClick ? startX - 80 : startX;
   const arrowEndX = isClick ? startX + 80 : endX;
   const arrowEndY = isClick ? startY : endY;
-  // `towards`: where the other end is, for the anchor a body drop faces; `skipId`: the shape the
-  // other end is pinned to, so a short arrow leaving a shape never pins back onto it.
-  const snapDrawn = (
-    x: number,
-    y: number,
-    towards: { x: number; y: number },
-    skipId: string | null,
-  ): Endpoint => {
-    if (isClick) return { kind: 'free', x, y };
-    const point = { x, y };
-    if (opts.pinToShapes) {
-      const near = snapToAnchor(
-        point,
-        skipId ? elements.filter((e) => e.id !== skipId) : elements,
-        SNAP_THRESHOLD,
-      );
-      if (near) return { kind: 'pinned', elementId: near.elementId, anchor: near.anchor };
-    }
-    const hit = snapToArrowPoint(point, elements, ARROW_SNAP_THRESHOLD_PX, '');
-    if (hit) return { kind: 'on-arrow', arrowId: hit.arrowId, t: hit.t };
-    const body = opts.pinToShapes ? bodyDropAnchor(point, elements, towards, skipId) : null;
-    if (body) return { kind: 'pinned', elementId: body.elementId, anchor: body.anchor };
-    return { kind: 'free', x, y };
-  };
-  const from = snapDrawn(arrowStartX, startY, { x: arrowEndX, y: arrowEndY }, null);
-  const to = snapDrawn(
-    arrowEndX,
-    arrowEndY,
-    from.kind === 'free' ? { x: from.x, y: from.y } : endpointPosition(from, elements),
-    from.kind === 'pinned' ? from.elementId : null,
-  );
+  // The ends land where they were drawn (drawn-arrow-ends, shared with every editor): a stray click's
+  // placeholder free, a drag's ends pinned to the shapes, arrows or anchors they were drawn onto.
+  const { from, to } = isClick
+    ? {
+        from: { kind: 'free' as const, x: arrowStartX, y: startY },
+        to: { kind: 'free' as const, x: arrowEndX, y: arrowEndY },
+      }
+    : drawnArrowEnds({ x: arrowStartX, y: startY }, { x: arrowEndX, y: arrowEndY }, elements, {
+        pinToShapes: opts.pinToShapes === true,
+      });
   return {
     id: crypto.randomUUID(),
     type: 'arrow',

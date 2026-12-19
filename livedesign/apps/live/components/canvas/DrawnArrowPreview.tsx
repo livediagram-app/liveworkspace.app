@@ -1,5 +1,6 @@
 import {
   elementGridFor,
+  elementIndexFor,
   type ArrowElement,
   type ArrowLabelLayout,
   type Element,
@@ -22,14 +23,17 @@ const noop = () => {};
 export function DrawnArrowPreview({
   arrow,
   elementIndex,
+  elements,
   occluders,
   draftLayout,
   fontFamily,
   withDefs,
 }: {
   arrow: ArrowElement;
-  // What the arrow's ends resolve against (an end snapped onto another arrow).
-  elementIndex: ElementIndex;
+  // What the arrow's ends resolve against: the layer's index, null while the board has no arrow yet (the
+  // layer builds none then), when the ends resolve through the elements' own cached index instead.
+  elementIndex: ElementIndex | null;
+  elements: readonly Element[];
   // The boxes the canvas draws, which the line passes behind as the committed one will.
   occluders: readonly Element[];
   draftLayout: (arrow: ArrowElement, text: string) => ArrowLabelLayout | null;
@@ -39,7 +43,13 @@ export function DrawnArrowPreview({
 }) {
   // The arrow it would land, laid out as the layer lays out every arrow: from the drawn elements'
   // grid (cached per list), breaking around the boxes it would pass behind.
-  const geometry = arrowViewGeometry(arrow, elementIndex, elementGridFor(occluders));
+  // Never an empty index: an end pinned to a shape then resolved to no shape and drew from the canvas
+  // origin, the top left corner, while the board's first arrow was drawn (Work Tracker 1983).
+  const geometry = arrowViewGeometry(
+    arrow,
+    elementIndex ?? elementIndexFor(elements),
+    elementGridFor(occluders),
+  );
   return (
     <svg
       data-arrow-draw-preview=""

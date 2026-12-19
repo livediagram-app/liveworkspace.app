@@ -26,6 +26,8 @@ function setup() {
       setEditingId: vi.fn(),
       addBoxedAt: vi.fn(),
       beginDraw,
+      pendingDraw: null,
+      cancelDraw: vi.fn(),
       styleNewElement: (el) => el,
     }),
   );
