@@ -16,6 +16,7 @@ import {
   lucideRefreshCw,
   lucideScan,
   lucideSmilePlus,
+  lucideStamp,
   lucideTrash2,
   lucideX,
 } from '@liveworkspace/icons/lucide';
@@ -33,6 +34,8 @@ export const TrashIcon = /* @__PURE__ */ lucideGlyph(lucideTrash2, 16);
 export const DuplicateIcon = /* @__PURE__ */ lucideGlyph(lucideCopyPlus, 16);
 // One page split into several (a page's Split Into Pages).
 export const SplitPagesIcon = /* @__PURE__ */ lucideGlyph(lucideLayoutGrid, 16);
+// One template stamped out as many pages (livedesign's Bulk Create in Tools).
+export const BulkCreateIcon = /* @__PURE__ */ lucideGlyph(lucideStamp, 16);
 // Copy a value or a theme.
 export const CopyIcon = /* @__PURE__ */ lucideGlyph(lucideCopy, 14);
 export const PencilIcon = /* @__PURE__ */ lucideGlyph(lucidePencil, 14);

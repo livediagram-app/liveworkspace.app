@@ -8,6 +8,7 @@ import {
   type CanvasGesture,
 } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { CanvasSelectionToolbars } from './CanvasSelectionToolbars';
+import { setBulkCreatePeek } from '@/components/bulk-create/bulk-create-open';
 import type { CanvasProps } from './Canvas.types';
 import { createSelectionStore } from '@liveworkspace/workbench/lib/selection-store';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
@@ -97,4 +98,20 @@ describe('selection chrome while inspecting', () => {
     expect(overlayOf(renderToolbars(false, 'inspect').container)).toBeNull();
     expect(overlayOf(renderToolbars(true, 'inspect').container)).toBeNull();
   });
+});
+
+// docs/specs/007-editor/bulk-create.md "On a phone": while Bulk Create peeks at the template its bar names the pressed
+// element and holds its columns, so the toolbar and its "Selected Text" label stand down, and come back after.
+describe('selection chrome while Bulk Create peeks', () => {
+  afterEach(() => act(() => setBulkCreatePeek(false)));
+  for (const multi of [false, true]) {
+    it(`hides the ${multi ? 'multi-selection toolbar' : 'selection popover'} and shows it after`, () => {
+      const { container } = renderToolbars(multi);
+      expect(overlayOf(container).style.visibility).toBe('visible');
+      act(() => setBulkCreatePeek(true));
+      expect(overlayOf(container).style.visibility).toBe('hidden');
+      act(() => setBulkCreatePeek(false));
+      expect(overlayOf(container).style.visibility).toBe('visible');
+    });
+  }
 });

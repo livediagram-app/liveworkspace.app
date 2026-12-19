@@ -816,6 +816,10 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Tab|Changed|PageUnlocked': 'Someone unlocked a page.',
   'Tab|Changed|PageRenamed': 'Someone renamed a page.',
   'Tab|Changed|PageDuplicated': 'Someone duplicated a page with its content.',
+  'Tab|Changed|BulkCreateSheet':
+    'Someone ran Bulk Create on the rows of a liveplanner Sheet, making a page per row from a template page.',
+  'Tab|Changed|BulkCreateCsv':
+    'Someone ran Bulk Create on a pasted or uploaded CSV, making a page per row from a template page.',
   'Tab|Changed|PageMoved': 'Someone moved a page left or right in its row.',
   'Tab|Changed|PagesLaidOut':
     'Someone split a Fit to Content page into one page per group of its content.',

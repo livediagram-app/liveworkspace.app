@@ -286,6 +286,17 @@ export const articles: Article[] = [
     apps: ['livedesign'],
   },
   {
+    slug: 'bulk-create',
+    title: 'Bulk Create',
+    description: 'Make one page per row of a Sheet or a CSV from one template page.',
+    keywords:
+      'bulk create mail merge merge data merge batch make many pages generate pages from data spreadsheet sheet csv rows columns template name badges badge certificates certificate product cards cards place cards labels tickets automate tools fields connect column chip preview overflow pictures image urls export pdf png zip',
+    category: 'Pages',
+    categorySlug: 'pages',
+    group: 'Basics',
+    apps: ['livedesign'],
+  },
+  {
     slug: 'logo-pages',
     title: 'Logo Pages',
     description:

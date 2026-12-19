@@ -6,16 +6,16 @@ what livedesign binds, and its own tests.
 
 ## Domain and naming
 
-| Term         | Identifier                   | Meaning                                                                          |
-| ------------ | ---------------------------- | -------------------------------------------------------------------------------- |
-| Delta save   | `POST .../tabs/:tabId/delta` | One tab save sent as element ops over a base copy                                |
-| Delta body   | `TabDeltaBody`               | `{ baseRev, digest, ops, tab }`, parsed by `parseTabDelta`                       |
-| Base copy    | (the editor's, per tab)      | The tab's elements exactly as stored at `baseRev`                                |
-| Digest       | `elementsDigest(elements)`   | SHA-256 lowercase hex of `JSON.stringify(elements)`                              |
-| Refusal      | `TabDeltaRefusal`            | `too_many_ops`, `no_base`, `stale_base`, `digest_mismatch`                       |
-| Whole save   | `PUT .../tabs/:tabId`        | The whole-tab save; the delta save's fallback                                    |
-| Announcement | `TabSavedOp` (`tab-saved`)   | `{ tabId, rev, digest }`, an Editor's landed save, relayed after its element ops |
-| Draft        | `TabDraftRecord`             | The unload flush's copy of a tab in this browser, over its base copy's revision  |
+| Term         | Identifier                   | Meaning                                                                                    |
+| ------------ | ---------------------------- | ------------------------------------------------------------------------------------------ |
+| Delta save   | `POST .../tabs/:tabId/delta` | One tab save sent as element ops over a base copy                                          |
+| Delta body   | `TabDeltaBody`               | `{ baseRev, digest, ops, tab }`, parsed by `parseTabDelta`                                 |
+| Base copy    | (the editor's, per tab)      | The tab's elements exactly as stored at `baseRev`                                          |
+| Digest       | `elementsDigest(elements)`   | SHA-256 lowercase hex of `JSON.stringify(elements)`                                        |
+| Refusal      | `TabDeltaRefusal`            | `too_many_ops`, `no_base`, `stale_base`, `digest_mismatch`                                 |
+| Whole save   | `PUT .../tabs/:tabId`        | The whole-tab save; the delta save's fallback                                              |
+| Announcement | `TabSavedOp` (`tab-saved`)   | `{ tabId, rev, digest, refetch? }`, an Editor's landed save, relayed after its element ops |
+| Draft        | `TabDraftRecord`             | The unload flush's copy of a tab in this browser, over its base copy's revision            |
 
 "Delta save" is the only name: never "patch save", "partial save" or "diff save".
 
@@ -53,6 +53,15 @@ what livedesign binds, and its own tests.
   sends `tab-saved` with `apiSavedTabDigest(tabId, rev)` (null when no copy is held at `rev`: nothing sent). A peer's
   `receiveRoomOp` hands a loaded tab's baseline copy to `receiveTabSaved`; the room hook calls `apiAdoptPeerSave` only
   for an Editor (`canEdit && !participant.participating`).
+- **Too large to relay** (spec "A save too large to relay"): `prepareTabSave` keeps out of its ops any op whose frame
+  (`{ kind: 'op', op }`, stringified) is over `ROOM_RELAY_MAX_CHARS` (`ROOM_FRAME_MAX_CHARS` less 1 K for the
+  room's envelope, in `@liveworkspace/api-schema/tab-delta`) and marks the save `refetch`; `announceTabSave` then sends `tab-saved` with `refetch: true`, its
+  digest the held copy's or `ZERO_DIGEST` when none is held. `tabSavedIsWellFormed` takes `refetch` absent or `true`.
+  A peer's `receiveRoomOp` calls `resyncFromServer({ tabIds: [tabId] })` for a loaded tab, for every role, in place
+  of `receiveTabSaved` (the narrowed refetch, `rebaseLocalEdits` keeping what is unsaved there). `opsWithinRelay`
+  measures each op as the frame it would be; logged `[autosave] relay too large`. Every other product's editor
+  (livediagram, liveplanner, livedocuments, livehuddle, liveknowledge) takes `refetch` the same way in its
+  `room-op-receive.ts`.
 - **Drafts**: `useTabDrafts` takes a replay for an Editor over a loaded, unedited tab (`applyRemoteOp`), else
   discards it; a stale draft's warning waits for the item id.
 
@@ -99,6 +108,7 @@ elements once more than a whole save; a peer hashes its baseline once per announ
 | The room relays an Editor's `tab-saved` only          | `apps/api/src/room-op-gate.test.ts`                             |
 | This editor sends deltas, falls back, flushes, adopts | `apps/live/lib/api/tab-delta-save.test.ts`                      |
 | `tab-saved` sent, shape-checked and received          | `apps/live/app/design/[id]/room-op-tab-saved.test.ts`           |
+| A save too large to relay refetches on every peer     | `apps/live/app/design/[id]/room-op-tab-saved.test.ts`           |
 | The shared door, editor side, drafts and announcement | `packages/api-kit`, `packages/api-schema`, `packages/workbench` |
 
 ## Constants and configuration
