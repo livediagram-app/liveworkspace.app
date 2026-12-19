@@ -18,6 +18,7 @@ import {
   type Tab,
 } from '@livedocuments/document';
 import { READ_ONLY_TOKEN_CODE, READ_ONLY_TOKEN_WORDS } from '@liveworkspace/api-client';
+import { apiRefusalOf } from '@livedocuments/agent-verbs';
 import { ApiError, apiJson } from './api';
 import { idsOf, resolveArrowEnds } from './arrow-ends';
 import { elementsIssue } from './element-values';
@@ -201,6 +202,12 @@ export function changesetErrorText(err: ApiError): string {
     if (body.conflicts?.length) {
       const what = body.conflicts.map((c) => `${c.id} ${c.reason}`).join(', ');
       return `changeset_conflict: changed since you read it: ${what}. Read the tab again (read_document) and redo the edit.`;
+    }
+    // A refusal with no words of its own (an archived document's 409 `archived`, a trashed one's 410) in the words
+    // every other tool gives it (mcp-server.md "Refusals in words"), never its bare code.
+    if (!body.message) {
+      const worded = apiRefusalOf(err);
+      if (worded) return worded.message;
     }
     return [body.error, body.message].filter(Boolean).join(': ') || `api ${err.status}`;
   } catch {
