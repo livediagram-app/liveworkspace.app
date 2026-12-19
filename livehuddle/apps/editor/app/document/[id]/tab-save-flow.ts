@@ -1,6 +1,6 @@
 import { diffToElementOps, type ElementOp, type Tab } from '@livehuddle/document';
 import type { RoomOp, RoomOutgoing } from '@livehuddle/api-schema';
-import { announceTabSave } from '@liveworkspace/workbench/lib/api/tab-saved';
+import { announceTabSave, opsWithinRelay } from '@liveworkspace/workbench/lib/api/tab-saved';
 import { tabBroadcastOps } from './tab-broadcast-ops';
 import { holdOwnWrites, type OwnElementWrites } from './own-element-writes';
 
@@ -22,17 +22,21 @@ export type SaveRoom = {
 // The save's ops, derived at the snapshot, and (with `writes`) the elements they write held from that moment
 // until the room sequences them (own-element-writes.ts), so a peer's update of one of them that the room ordered
 // first is not shown over ours. Taken when the snapshot is, not when a queued save gets to run.
-type PreparedTabSave = { ops: RoomOp[]; release: (() => void) | null };
+//
+// An op too large for the room's frame (a whole-tab op after a large import or paste;
+// docs/specs/006-document/delta-saves.md "A save asking for a refetch") is never sent: the room would drop it unread.
+// The save is marked `refetch` instead, and its `tab-saved` asks every peer to read the tab again.
+type PreparedTabSave = { ops: RoomOp[]; release: (() => void) | null; refetch?: boolean };
 
 export function prepareTabSave(
   before: Tab | undefined,
   tab: Tab,
   writes?: OwnElementWrites,
 ): PreparedTabSave {
-  const ops = tabBroadcastOps(before, tab);
-  if (!writes) return { ops, release: null };
+  const { ops, refetch } = opsWithinRelay(tabBroadcastOps(before, tab));
+  if (!writes) return { ops, release: null, refetch };
   const elementOps = ops.flatMap((op) => (op.kind === 'el' ? [op.op] : []));
-  return { ops, release: holdOwnWrites(writes, tab.id, elementOps) };
+  return { ops, release: holdOwnWrites(writes, tab.id, elementOps), refetch };
 }
 
 export async function saveTabAndRelay<R>(
@@ -55,7 +59,9 @@ export async function saveTabAndRelay<R>(
   relay(ops, room(), release);
   // A save that wrote a revision announces it (`tab-saved`, docs/specs/006-document/delta-saves.md "A peer's save moves
   // the base copy"): after its element ops on the same socket, and before the save settles.
-  if (digestOf && typeof saved === 'number') await announceTabSave(tab.id, saved, room, digestOf);
+  // A save whose ops were too large to relay asks every peer to read the tab again.
+  if (digestOf && typeof saved === 'number')
+    await announceTabSave(tab.id, saved, room, digestOf, prepared.refetch === true);
   return saved;
 }
 
