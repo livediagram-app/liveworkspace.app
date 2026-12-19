@@ -74,6 +74,7 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
 | Cycle Time         | How long each card finished in a range took, with the 50th and 85th percentile ([Flow charts](#flow-charts))      |
 | Throughput         | How many cards were finished each week of a range ([Flow charts](#flow-charts))                                   |
 | Cumulative Flow    | How many cards stood in each status on each day of a range ([Flow charts](#flow-charts))                          |
+| Forecast           | When a scope's open cards will likely be done, from the plan's weekly throughput ([Forecast](#forecast))          |
 
 - **Status Breakdown** (`status-mix`) is removed from everything that makes views: the palette, Start Planning's
   Visualisations (searching "status" or "breakdown" finds Cards by Field), a Dashboard slot's choices, the
@@ -523,6 +524,25 @@ tab view`) names each by its view id and range (`view=cycle-time rangeDays=30`),
   of range shows in a diff too.
 - **Telemetry**: placed as every plan view (`Element` · `Added` · `PlanView`); a Range change sends `Plan` ·
   `Changed` · `ViewRange`.
+
+### Forecast
+
+The **Forecast** view (`forecast`) is the [Forecast](forecast.md) tool's answer kept on a Dashboard tab: made only by the
+tool's **Add to Dashboard**, never from the palette or a slot's Add to Slot (it needs a scope the tool picks).
+
+- **Settings**: `forecast` holds its scope (`scope`: `board`, `filter` or `project`; `board`, a Plan board's element id,
+  for the first two; `project`, a card id, for the third), its question (`question`: `when`, the default, or `how-many`
+  with `by`, a `YYYY-MM-DD` day), and `rangeDays` its history window (30, 90 or 180; absent is 90, the forecast's own
+  default, not a flow chart's 30). Anything else is refused.
+- **The frame**: headed "Forecast · Last 90 Days", counting the open cards in scope; the summary line the answer ("85%
+  likely by 12 Feb · 50% by 28 Jan", or "85% likely: at least 14 · 50%: 19 by 6 Mar"); the likelihood chart under it
+  where there is room (When), as the tool draws it. Every state is the tool's (not enough history, nothing left,
+  Offline, a failed read with Try Again), and a scope whose board or card is gone says "This forecast's board is gone"
+  or "This forecast's card is gone".
+- **Live**: it reads again as the flow charts do (a card moving), so it follows the cards with no reload.
+- **Who sees what**: everyone who may read the plan; only an Editor removes it, as any slot. It has no Chart Settings of
+  its own: a new forecast is made from the tool.
+- **Images**: an image export draws its frame and "Open the plan to see the forecast.", as a flow chart does.
 
 ### Using the space
 

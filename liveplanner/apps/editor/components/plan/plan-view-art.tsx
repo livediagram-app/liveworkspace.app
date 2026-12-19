@@ -83,6 +83,14 @@ const VIEW_ART: Record<PlanVisualisation, React.ReactNode> = {
       <path d="M5 10h15" strokeDasharray="2 2" />
     </>
   ),
+  // Likelihood rising week by week, a dashed line where it is 85% likely.
+  forecast: (
+    <>
+      <path d="M3 3v16.5h16.5" />
+      <path d="M4 18.5c4 0 5-1 7-5s3.5-7 8.5-7.5" />
+      <path d="M3 6h16.5" strokeDasharray="2 2" />
+    </>
+  ),
   // Stacked bands rising to the right.
   'cumulative-flow': (
     <>

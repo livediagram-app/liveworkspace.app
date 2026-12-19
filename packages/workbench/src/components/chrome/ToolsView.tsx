@@ -6,7 +6,7 @@
 // close. A tool drawn by a dialog renders into the slot here (dialog-slot.ts, @liveworkspace/ui); until it arrives
 // (its code loading) skeleton rows hold its place. Focus moves in as it opens: to the band's back button, unless the
 // tool has already taken it (a confirm's button).
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { toolsHeroArt } from '@liveworkspace/ui/dialog-hero-art/tools';
 import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
@@ -51,6 +51,48 @@ export function ToolsHeader({
 
 // The 100 px band over a view, and the height box's 4 px pad under it.
 const BAND_AND_PAD = '104px';
+// The height box's pad under a view.
+const PAD_PX = 4;
+
+/** The room a view has in a phone's drawer, from its top to the drawer's foot at its tallest (its max-height, or the
+ *  height it is dragged to), less the drawer's bottom inset (the safe area) and border and the height box's pad. Null
+ *  outside a drawer, or before it lays out. The list's height, measured with the drawer's grab handle above it, could
+ *  be taller than this, pushing a tool's pinned footer under the screen's edge (Work Tracker 1931 browser check). */
+export function drawerRoomPx(view: HTMLElement): number | null {
+  const drawer = view.closest<HTMLElement>('[data-phone-drawer]');
+  if (!drawer) return null;
+  const cs = getComputedStyle(drawer);
+  const caps = [parseFloat(cs.maxHeight), parseFloat(drawer.style.height)].filter(Number.isFinite);
+  if (!caps.length) return null;
+  const top = drawer.getBoundingClientRect().top;
+  const at = view.getBoundingClientRect().top;
+  const below = (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+  const room = Math.floor(Math.min(...caps) - (at - top) - below - PAD_PX);
+  return room > 0 ? room : null;
+}
+
+// Watches a sheet view's room: on mount, as the drawer is dragged, and as the window or the on-screen keyboard resizes.
+function useDrawerRoom(sheet: boolean, view: { current: HTMLElement | null }): number | null {
+  const [room, setRoom] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const at = view.current;
+    if (!sheet || !at) return;
+    const measure = () => setRoom(drawerRoomPx(at));
+    measure();
+    const drawer = at.closest('[data-phone-drawer]');
+    const observer =
+      drawer && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (drawer) observer?.observe(drawer);
+    window.addEventListener('resize', measure);
+    window.visualViewport?.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+      window.visualViewport?.removeEventListener('resize', measure);
+    };
+  }, [sheet, view]);
+  return sheet ? room : null;
+}
 
 export function ToolsView({
   id,
@@ -80,6 +122,10 @@ export function ToolsView({
   children?: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  const room = useDrawerRoom(sheet, root);
+  // A drawer's floor (the list's height, else Tools' one), never past the drawer's room, so the tool's footer stays on
+  // screen: the view is capped at the room too, its own scroller taking what does not fit.
+  const sheetFloor = floorPx ? `${floorPx}px` : `calc(min(500px, 100dvh - 2rem) - ${BAND_AND_PAD})`;
   useEffect(() => {
     // After the tool's own first render and its effects, so a control it focused keeps the focus.
     const frame = requestAnimationFrame(() => {
@@ -104,6 +150,7 @@ export function ToolsView({
       // tall as its body (Thomas, 2026-12-18).
       style={{
         ...(floorPx ? (sheet ? { minHeight: floorPx } : { height: floorPx }) : {}),
+        ...(room !== null ? { minHeight: `min(${sheetFloor}, ${room}px)`, maxHeight: room } : {}),
         // Never past the room under the band: on a short window the tool shrinks to it and its own scroller takes the
         // rest, its foot (Ask AI's question box, a main button) in view (Work Tracker 1531).
         ...(sheet

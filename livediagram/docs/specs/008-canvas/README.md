@@ -36,3 +36,4 @@ Follow the references below only as needed; never upfront.
 - ./drag-preview.md - when working on how a move, resize or reshape draws while it lasts, writes on release, and shows live to collaborators
 - ./finish.md - when working on Finish: the Flexible / Professional / Sketch / Marker drawing style of a tab and its elements (element follows its tab unless set), what each changes, where it is set, roles
 - ./accent-edge.md - when working on Accent edge: A coloured bar along the left, top or bottom of a box shape (square, stadium, card, mind node), clipped to its outline, set from Border, drawn the same in every export
+- ./trace.md - when working on Trace: the Tools > Organise tool that keeps what a box depends on and affects at full strength and fades the rest of the tab, Upstream / Downstream / Both and a depth, the routes between two boxes shortest first, Copy as List; read-only and local, everyone's

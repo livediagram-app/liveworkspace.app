@@ -33,6 +33,7 @@ import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/us
 import { SheetLinksHost } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
 import { DataLinksHost } from '@/components/data-links/DataLinksHost';
 import { useFindReplaceTool } from '@/components/find-replace/useFindReplaceTool';
+import { useTraceTool } from '@/components/trace/useTraceTool';
 import { track } from '@/lib/telemetry';
 import { documentGrant } from '@/lib/api/document-grants';
 import type { SheetLinkEvent } from '@liveworkspace/workbench/components/sheet-links/SheetLinkedCharts';
@@ -274,11 +275,11 @@ export function EditorView() {
         community: sessionCommunity !== null,
       }),
   });
-  // Automations (docs/specs/013-workspace/automations.md): the footer's Tools row and the screen, for an Editor of the
-  // whole canvas; the gate for one who must sign in or sync first.
+  // Automations (docs/specs/013-workspace/automations.md): Tools row and screen, an Editor's; the gate to sign in or sync.
   const automations = useDocumentAutomations(ctx, isOffline, selectTab);
-  // Draw with AI (docs/specs/024-agents/ai-drawing.md "Share roles"): its Tools row for an Editor of the whole canvas,
-  // and for someone not signed in (who is asked to); never in an embed, the Community or a one-tab link.
+  // Trace (docs/specs/008-canvas/trace.md "Share roles"): its Tools row for all who see the tab; never in an embed.
+  useTraceTool({ offered: appChrome });
+  // Draw with AI (docs/specs/024-agents/ai-drawing.md "Share roles"): an Editor's, or one not signed in; never in an embed.
   useAiDrawTool({
     offered:
       !!documentId &&
@@ -314,8 +315,7 @@ export function EditorView() {
   // One look in both editor modes (docs/specs/007-editor/editor-modes.md "One look"), so the accent
   // follows the tab's theme in Draw mode too.
   useEditorAccent(activeTab.theme);
-  // The viewer's own light / dark chrome (docs/specs/007-editor/editor-app.md). Read here because the
-  // Default theme resolves through it — see the canvas surface below.
+  // The viewer's own light / dark chrome (docs/specs/007-editor/editor-app.md), which the Default theme resolves through.
   const { appearance } = useAppearance();
   // The guest sign-in toast (docs/specs/014-identity/sign-in-encouragement.md), delayed into the session. Its dismiss
   // key is the banner's it replaced, so whoever closed that stays rid of it.

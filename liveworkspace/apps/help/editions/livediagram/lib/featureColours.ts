@@ -5,6 +5,7 @@
  *  are drawn from a cool, on-brand palette (sky / indigo / teal / violet /
  *  emerald / amber / rose) so cards stay coherent with the product. */
 export const FEATURE_ENTITY_HEX: Record<string, string> = {
+  trace: '#0f766e',
   snapshots: '#0d9488',
   'compare-versions': '#16a34a',
   walkthroughs: '#e11d48',
