@@ -1303,7 +1303,9 @@ The Export dialog exports **pages**, not the tab's content bounds.
     `NN <page label>.png` (two-digit place, then the label).
 - The download is named `<design> - <tab>` (`.pdf`, `.zip`), or with ` - <page label>` for one
   page.
-- The preview shows the chosen page, or with All pages a page picked to preview.
+- The preview shows the chosen page, or with All pages a page picked to preview. The page picker sits beside the
+  segmented control where it fits and on its own line where it does not (a phone's sheet), never squeezed until its
+  label cannot be read.
 - Each page exports **exactly its sheet**: its size, its background (a picture embedded under its overlay) and pattern, and the elements on
   it clipped to its edges, as the canvas shows them. The surround is not exported. The plain paper
   exports white (a logo page's is transparent in PNG and SVG, [Logo pages](logo-pages.md) "Export",
