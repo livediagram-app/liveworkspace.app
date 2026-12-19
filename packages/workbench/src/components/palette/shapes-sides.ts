@@ -3,27 +3,22 @@
 import type { SegmentedOption } from '@liveworkspace/ui';
 import { createPaletteSides } from './palette-sides';
 
-// The Shapes category's sides (docs/specs/008-canvas/canvas-and-palette.md "Shapes category", Work Trackers 1918, 1956
-// and 1965): the common diagramming notations its gallery's rail lists, in the rail's order, which is also the order of
+// The Shapes category's sides (docs/specs/008-canvas/canvas-and-palette.md "Shapes category", Work Trackers 1918, 1956,
+// 1965 and 1970): the common diagramming notations its gallery's rail lists, in the rail's order, which is also the order of
 // a search's groups. Every editor's Shapes tiles are split by these, by tile id, so a tile's id (and with it every
 // layout, Popular pick and preset that names it) never changes when it moves side.
 //
-// A notation shows every shape it uses, so a tile may be on several sides (a cylinder is the Flowchart's database and
-// Network's): it is the same tile on each, listed by id. Adding a notation is one entry here, before Other: its name,
+// A notation shows every shape it uses, so a tile may be on several sides (a cloud is Architecture's and Other's): it
+// is the same tile on each, listed by id. Adding a notation is one entry here, before Other: its name,
 // its line, its rail glyph's tile, the tiles it shows in order, and the id prefix of its own tiles. A side with a
 // prefix is offered only where a palette has one of its own tiles, so a palette that has only the basics it borrows
 // never shows it. Other is last and holds whatever no side claims, so a new tile is never lost.
+//
+// There is no Network side: network devices are the Icons gallery's (Work Tracker 1970), and a remembered `network`
+// names no side, so Shapes opens on Basic. Entities keeps its `erd` value, so a remembered Entity Relationship opens it.
 
 export type ShapesSide =
-  | 'basic'
-  | 'flowchart'
-  | 'bpmn'
-  | 'uml'
-  | 'erd'
-  | 'network'
-  | 'architecture'
-  | 'wireframe'
-  | 'other';
+  'basic' | 'flowchart' | 'bpmn' | 'uml' | 'erd' | 'architecture' | 'wireframe' | 'other';
 
 type ShapesSideDef = SegmentedOption<ShapesSide> & {
   // The tiles it shows, by id, in this order: its own and the ones it shares with another side.
@@ -111,7 +106,7 @@ export const SHAPES_SIDE_DEFS: readonly ShapesSideDef[] = [
   },
   {
     value: 'erd',
-    label: 'Entity Relationship',
+    label: 'Entities',
     glyph: 'tools:entity',
     description: 'Entities, attributes, relationships and their cardinality.',
     prefix: 'erd:',
@@ -126,30 +121,9 @@ export const SHAPES_SIDE_DEFS: readonly ShapesSideDef[] = [
     ],
   },
   {
-    value: 'network',
-    label: 'Network',
-    glyph: 'network:router',
-    description: 'Routers, switches, firewalls, servers, devices, the internet and the cloud.',
-    prefix: 'network:',
-    tiles: [
-      'network:router',
-      'network:switch',
-      'network:firewall',
-      'network:server',
-      'network:desktop',
-      'network:laptop',
-      'network:phone',
-      'network:wireless',
-      'network:internet',
-      'shapes:cloud',
-      'shapes:cylinder',
-      'network:storage',
-    ],
-  },
-  {
     value: 'architecture',
     label: 'Architecture',
-    glyph: 'network:server',
+    glyph: 'arch:server',
     description:
       'Software and cloud architecture: the C4 elements, servers, queues, load balancers and boundaries.',
     prefix: 'arch:',
@@ -160,12 +134,12 @@ export const SHAPES_SIDE_DEFS: readonly ShapesSideDef[] = [
       'diagrams:c4-component',
       'diagrams:c4-external',
       'diagrams:c4-database',
-      'network:server',
+      'arch:server',
       'arch:load-balancer',
       'arch:queue',
       'arch:web-app',
-      'network:phone',
-      'network:internet',
+      'arch:phone',
+      'arch:internet',
       'shapes:cloud',
       'tools:boundary',
     ],

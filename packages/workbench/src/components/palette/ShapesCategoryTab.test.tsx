@@ -217,11 +217,11 @@ describe('the Shapes gallery', () => {
 
   it('offers a notation only beside a shape of its own, never for the basics it borrows', () => {
     show([...NO_BPMN, tile('shapes:cylinder', 'Cylinder')]);
-    // Network and Architecture list the cylinder and the cloud, but this palette has none of their own shapes.
+    // Architecture lists the cloud, but this palette has none of its own shapes.
     expect(sides()).toEqual(['Basic2*', 'Flowchart5', 'Other2']);
     cleanup();
-    show([...NO_BPMN, tile('network:router', 'Router')]);
-    expect(sides()).toEqual(['Basic2*', 'Flowchart4', 'Network2', 'Other2']);
+    show([...NO_BPMN, tile('arch:server', 'Server')]);
+    expect(sides()).toEqual(['Basic2*', 'Flowchart4', 'Architecture2', 'Other2']);
   });
 
   it('names the shape under the pointer or the focus in the footer, with its key, and its hint otherwise', () => {

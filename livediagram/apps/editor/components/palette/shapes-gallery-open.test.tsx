@@ -9,8 +9,8 @@ import type { PaletteTileDef } from './palette-tile-defs';
 import { ShapesCategoryTab } from './ShapesCategoryTab';
 
 // The Shapes gallery stays fast to open with every notation's group (docs/specs/010-palette/
-// palette-top-level-categories.md "The Shapes gallery's groups", Work Tracker 1965): Diagram's gallery, its nine
-// groups and their sizers drawn, on a CPU-time budget, and its rail naming every group in full.
+// palette-top-level-categories.md "The Shapes gallery's groups", Work Trackers 1965 and 1970): Diagram's gallery, its
+// eight groups and their sizers drawn, on a CPU-time budget, and its rail naming every group in full.
 
 beforeAll(() => {
   globalThis.ResizeObserver ??= class implements ResizeObserver {
@@ -70,8 +70,7 @@ describe('Diagram’s Shapes gallery', () => {
       'Flowchart',
       'BPMN',
       'UML',
-      'Entity Relationship',
-      'Network',
+      'Entities',
       'Architecture',
       'Wireframe',
       'Other',
@@ -81,7 +80,41 @@ describe('Diagram’s Shapes gallery', () => {
       expect(l.className).not.toMatch(/truncate|ellipsis/);
     fireEvent.click(screen.getByRole('button', { name: /^UML/ }));
     expect(screen.getAllByRole('button', { name: 'Add Class' }).length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: /^Entity Relationship/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Entities/ }));
     expect(screen.getAllByRole('button', { name: 'Add Entity' }).length).toBeGreaterThan(0);
+  });
+
+  it('finds no network device in a search, those being the Icons gallery’s (Work Tracker 1970)', async () => {
+    show();
+    const search = screen.getByLabelText('Search shapes');
+    fireEvent.change(search, { target: { value: 'router' } });
+    expect(await screen.findByText('No shapes match “router”')).toBeTruthy();
+    fireEvent.change(search, { target: { value: 'firewall' } });
+    expect(await screen.findByText('No shapes match “firewall”')).toBeTruthy();
+    // Architecture's own Server still answers, under its group.
+    fireEvent.change(search, { target: { value: 'server' } });
+    expect((await screen.findAllByRole('button', { name: 'Add Server' })).length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it('opens on Basic when the remembered group is the Network one it no longer has', async () => {
+    localStorage.setItem('palette:shapes-side', 'network');
+    show();
+    const rail = screen.getByRole('navigation', { name: 'shapes groups' });
+    const current = rail.querySelector('[aria-current="true"] [data-rail-label]');
+    expect(current?.textContent).toBe('Basic');
+    expect((await screen.findAllByRole('button', { name: 'Add Square' })).length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it('opens Entities when Entity Relationship was the group remembered', () => {
+    setShapesSide('erd');
+    show();
+    const rail = screen.getByRole('navigation', { name: 'shapes groups' });
+    expect(rail.querySelector('[aria-current="true"] [data-rail-label]')?.textContent).toBe(
+      'Entities',
+    );
   });
 });

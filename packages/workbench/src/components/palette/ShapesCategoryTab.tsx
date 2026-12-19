@@ -10,7 +10,7 @@ import { SHAPES_SIDE_DEFS, setShapesSide, shapesBySide, useShapesSide } from './
 
 // The palette's Shapes category as a gallery (docs/specs/008-canvas/canvas-and-palette.md "Shapes category", Work
 // Trackers 1918 and 1956): the Icons and Diagrams galleries' shape, on their shared rail shell (PreviewGalleryTab over
-// PaletteCategoryRail). Its sides, the common notations (Basic, Flowchart, BPMN, UML, Entity Relationship and on to
+// PaletteCategoryRail). Its sides, the common notations (Basic, Flowchart, BPMN, UML, Entities and on to
 // Other, shapes-sides, Work Tracker 1965), run down the left rail, each its glyph, name and count (a swiping row of
 // chips on a phone); the open side's shapes are the editor's picture tiles on the right, a shape two notations use on
 // both; one search above looks through every side, the rail counting each side's hits; and a footer names the shape
