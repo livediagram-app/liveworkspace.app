@@ -15,6 +15,7 @@ import {
   TopCenterStack,
 } from '@liveworkspace/workbench/components/chrome/TopCenter';
 import { formatBannerMessage } from '@liveworkspace/workbench/lib/format-page-brush';
+import { ReaderLine } from '@/components/reader-insights/ReaderLine';
 
 // Everything that floats at the top of the canvas: the follow-me pill,
 // the active editor-mode banner. (The multi-selection toolbar now floats over the selection
@@ -124,6 +125,9 @@ export function TopCenterChrome({
           />
         ) : null}
       </TopCenterRow>
+      {/* Reader Insights (docs/specs/012-collaboration/reader-insights.md "What the reader sees"): a reader whose
+          views are recorded is told, quietly. */}
+      <ReaderLine />
     </TopCenterStack>
   );
 }
