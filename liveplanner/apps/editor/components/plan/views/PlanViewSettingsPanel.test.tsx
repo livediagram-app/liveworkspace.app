@@ -63,13 +63,18 @@ describe('a chart’s settings cog', () => {
     expect(section('Swimlanes')).toBeTruthy();
     expect(section('Row Order')).toBeTruthy();
     expect(section('Group By')).toBeNull();
+    // Nothing open at first: each part says how it stands.
+    expect(section('Card Types')!.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(section('Card Types')!);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Task' }));
     expect(plan['updateView']).toHaveBeenCalledWith('chart', { view: 'gantt', types: ['project'] });
     expect(track).toHaveBeenCalledWith('Plan', 'Changed', 'GanttTypes');
   });
 
-  it('opens Cards by Field on its field', () => {
+  it('shows Cards by Field its field, and opens it on a press', () => {
     show({ view: 'workload' });
+    expect(section('Group By')!.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(section('Group By')!);
     expect(section('Group By')!.getAttribute('aria-expanded')).toBe('true');
     expect(section('Swimlanes')).toBeNull();
   });

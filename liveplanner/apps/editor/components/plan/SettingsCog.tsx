@@ -1,18 +1,15 @@
 'use client';
 
-// A Plan element's settings cog (a board's Board Settings in a Dashboard slot, a Sheet's Sheet Settings, a chart's
-// Chart Settings, a Dashboard slot's own Slot Settings): its one menu, in its header (never a ⋯ beside it), opening a
-// popover of collapsible sections, one open at a time. A press outside or Escape closes it, handing focus back to the
-// cog. Presses in it are its own, never the canvas's or the element's.
+// A Plan element's settings cog (a Sheet's, a chart's, a board's maximised from a Dashboard slot, a slot's own): its
+// one way in, in its header (never a ⋯ beside it), opening its **Configure** (docs/specs/026-plan/configure.md): the
+// panel every plan surface's settings share, centred, with presets and Fine-Tune tiles. Pressed again, it closes it.
+// Presses on it are its own, never the canvas's or the element's.
 import { useState, type ReactNode } from 'react';
 import { Tooltip, lucideGlyph } from '@liveplanner/ui';
 import { lucideSettings } from '@liveworkspace/icons/lucide';
-import { AnchoredPopover } from '@liveworkspace/workbench/components/primitives/AnchoredPopover';
 import type { PlanPalette } from './plan-palette';
-import { useSlotSettings } from './dashboard/slot-menu';
 
 const CogIcon = lucideGlyph(lucideSettings, 16);
-const POPOVER_PX = 360;
 
 // Both reach a 44px tap area on a touch screen (touch-targets.md).
 const HEADER_CLASS =
@@ -27,23 +24,19 @@ export function SettingsCog({
   palette,
   onOpen,
   floating = false,
-  keepOpenWithin,
   children,
 }: {
-  // The cog's name, and the popover's: "Board Settings", "Sheet Settings".
+  // The cog's name: "Sheet Settings", "Chart Settings".
   label: string;
   palette: PlanPalette;
   onOpen?: () => void;
   // Over a card with no header of its own (a Dashboard slot's metric, utility or empty slot): a small bordered button.
   floating?: boolean;
-  // What a press may land on without closing the popover (a Style row's flyout and its colour pickers).
-  keepOpenWithin?: string;
-  // The sections, given a way to close the popover.
+  // Its Configure (a ConfigureDialog), given a way to close it.
   children: (close: () => void) => ReactNode;
 }) {
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const close = () => setAnchor(null);
-  const slot = useSlotSettings();
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
   return (
     <>
       <Tooltip label={label}>
@@ -51,38 +44,21 @@ export function SettingsCog({
           type="button"
           aria-label={label}
           aria-haspopup="dialog"
-          aria-expanded={anchor !== null}
+          aria-expanded={open}
           className={floating ? FLOATING_CLASS : HEADER_CLASS}
           style={floating ? undefined : { color: palette.muted }}
           onPointerDown={stop}
           onClick={(e) => {
             e.stopPropagation();
-            if (anchor) return close();
-            setAnchor(e.currentTarget);
+            if (open) return close();
+            setOpen(true);
             onOpen?.();
           }}
         >
           <CogIcon />
         </button>
       </Tooltip>
-      {anchor ? (
-        <AnchoredPopover
-          anchor={anchor}
-          name={label}
-          width={POPOVER_PX}
-          onClose={close}
-          {...(keepOpenWithin ? { keepOpenWithin } : {})}
-        >
-          <div
-            className="flex flex-col rounded-lg border border-slate-200 bg-white py-1 text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-            onPointerDown={stop}
-          >
-            {/* Inside a Dashboard slot, the slot's toolbar first, above the sections (slot-menu.ts). */}
-            {slot?.toolbar(close)}
-            {children(close)}
-          </div>
-        </AnchoredPopover>
-      ) : null}
+      {open ? children(close) : null}
     </>
   );
 }

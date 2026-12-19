@@ -1,13 +1,13 @@
 'use client';
 
-// A visualisation's settings behind the cog in its header (docs/specs/026-plan/plan-views.md "Settings"), as a
-// board's Board Settings and a Sheet's Sheet Settings: Card Types, then Group By (Cards by Field), Statuses (Cards by
+// A visualisation's settings, the Fine-Tune tiles of its Configure Chart (PlanViewConfigure, behind the cog in its
+// header; docs/specs/026-plan/plan-views.md "Settings", configure.md), as a board's and a Sheet's are: Card Types, then Group By (Cards by Field), Statuses (Cards by
 // Field, Priority by Status), Count By (Cards by Field), Dates (a Gantt chart, a calendar), Swimlanes and Row Order (a
 // Gantt chart). The same changes as its element menu's View
 // flyout (planViewSettingsModel), so either does.
 import { useState, type ReactNode } from 'react';
 import type { PlanViewRef } from '@liveplanner/project';
-import { isFlowView } from '@liveplanner/items';
+import type { SwimlaneBy } from '@liveplanner/items';
 import { CompactEmptyState, lucideGlyph } from '@liveplanner/ui';
 import {
   lucideCalendar,
@@ -34,6 +34,16 @@ const DatesGlyph = lucideGlyph(lucideCalendar, 14);
 const MeasureGlyph = lucideGlyph(lucideHash, 14);
 const RangeGlyph = lucideGlyph(lucideCalendarRange, 14);
 
+// What a grouping or swimlanes stand as, for its tile.
+const GROUP_NAMES: Record<SwimlaneBy, string> = {
+  none: 'None',
+  assignee: 'By person',
+  type: 'By card type',
+  priority: 'By priority',
+  status: 'By status',
+  field: 'By a field',
+};
+
 export function PlanViewSettingsPanel({
   elementId,
   stored,
@@ -48,11 +58,8 @@ export function PlanViewSettingsPanel({
     ((section: (id: string) => { open: boolean; onToggle: () => void }) => ReactNode) | undefined;
 }) {
   const plan = usePlan();
-  // The setting most charts are about opens first: Cards by Field's field, else the card types.
-  // A flow chart's range opens first there.
-  const [open, setOpen] = useState<string | null>(
-    stored.view === 'workload' ? 'group' : isFlowView(stored.view) ? 'range' : 'types',
-  );
+  // Nothing opens by itself: each part is a tile saying how it stands.
+  const [open, setOpen] = useState<string | null>(null);
   if (!plan) return null;
   const m = planViewSettingsModel(plan, elementId, stored);
   // The panel's own Section, or a host's (`more`).
@@ -63,12 +70,22 @@ export function PlanViewSettingsPanel({
   return (
     <>
       {m.flow ? (
-        <BoardSettingsSection title="Range" icon={<RangeGlyph />} {...section('range')}>
+        <BoardSettingsSection
+          title="Range"
+          icon={<RangeGlyph />}
+          summary={`The last ${m.range} days`}
+          {...section('range')}
+        >
           <FlowRangeOptions selected={m.range} onPick={m.setRange} />
         </BoardSettingsSection>
       ) : null}
       {m.grouping ? (
-        <BoardSettingsSection title="Group By" icon={<GroupGlyph />} {...section('group')}>
+        <BoardSettingsSection
+          title="Group By"
+          icon={<GroupGlyph />}
+          summary={GROUP_NAMES[m.grouping.by]}
+          {...section('group')}
+        >
           <InfoNote>The field this chart gives a bar to each value of.</InfoNote>
           <SwimlaneOptions
             by={m.grouping.by}
@@ -81,7 +98,12 @@ export function PlanViewSettingsPanel({
         </BoardSettingsSection>
       ) : null}
       {m.measures.length > 1 ? (
-        <BoardSettingsSection title="Count By" icon={<MeasureGlyph />} {...section('measure')}>
+        <BoardSettingsSection
+          title="Count By"
+          icon={<MeasureGlyph />}
+          summary={m.measures.find((x) => x.id === m.measure)?.label}
+          {...section('measure')}
+        >
           <ViewMeasureOptions m={m} />
         </BoardSettingsSection>
       ) : null}
@@ -90,12 +112,22 @@ export function PlanViewSettingsPanel({
           <ViewDateOptions m={m} />
         </BoardSettingsSection>
       ) : null}
-      <BoardSettingsSection title="Card Types" icon={<TypesGlyph />} {...section('types')}>
+      <BoardSettingsSection
+        title="Card Types"
+        icon={<TypesGlyph />}
+        summary={`${m.selected.length} of ${m.eligible.length} card types`}
+        {...section('types')}
+      >
         <InfoNote>{viewTypesNote(m.needs, plan.types)}</InfoNote>
         <CardTypeOptions types={m.eligible} selected={m.selected} onChange={m.setTypes} />
       </BoardSettingsSection>
       {m.takesStatuses ? (
-        <BoardSettingsSection title="Statuses" icon={<StatusGlyph />} {...section('statuses')}>
+        <BoardSettingsSection
+          title="Statuses"
+          icon={<StatusGlyph />}
+          summary={`${m.selectedStatuses.length} of ${m.statusOptions.length} statuses`}
+          {...section('statuses')}
+        >
           <InfoNote>The statuses this chart counts; a card in any other is left out.</InfoNote>
           {m.statusOptions.length ? (
             <OptionRows
@@ -139,7 +171,12 @@ export function PlanViewSettingsPanel({
         </BoardSettingsSection>
       ) : null}
       {m.gantt ? (
-        <BoardSettingsSection title="Swimlanes" icon={<GroupGlyph />} {...section('lanes')}>
+        <BoardSettingsSection
+          title="Swimlanes"
+          icon={<GroupGlyph />}
+          summary={GROUP_NAMES[m.settings.swimlaneBy ?? 'none']}
+          {...section('lanes')}
+        >
           <SwimlaneOptions
             by={m.settings.swimlaneBy ?? 'none'}
             field={m.settings.swimlaneField}
@@ -150,7 +187,12 @@ export function PlanViewSettingsPanel({
         </BoardSettingsSection>
       ) : null}
       {m.gantt ? (
-        <BoardSettingsSection title="Row Order" icon={<OrderGlyph />} {...section('order')}>
+        <BoardSettingsSection
+          title="Row Order"
+          icon={<OrderGlyph />}
+          summary={m.settings.rowOrder ? 'As you dragged them' : 'By start date'}
+          {...section('order')}
+        >
           <InfoNote>
             {m.settings.rowOrder
               ? 'Rows keep the order you dragged them into.'

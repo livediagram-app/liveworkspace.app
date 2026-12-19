@@ -1,12 +1,12 @@
 'use client';
 
-// A Dashboard's settings (docs/specs/026-plan/plan-tabs.md "Dashboard Settings"): a cog in a card at the page's top
-// right, level with the menu box, as a board's or a Sheet's cog sits in its header; an Editor's alone. Its sections:
-// Dashboard Setup (its name, Add Row, Clear Dashboard), Background (plain or tinted, as two swatches) and Layouts
-// (start over from one, drawn small), built from the same parts as a Sheet's Sheet Settings; each change one undo
-// step; starting over and clearing act at once, with Undo in a toast (undo-not-confirm.md).
+// A Dashboard's settings (docs/specs/026-plan/plan-tabs.md "Dashboard Settings", configure.md): **Configure
+// Dashboard**, from the corner's Dashboard tool (an Editor's alone), as a Board tab's board is set up. Its layouts are
+// presets while no slot holds anything (starting over then loses nothing), and its Fine-Tune tiles are Dashboard
+// Setup (its name, Add Row, Clear Dashboard), Background (plain or tinted) and Layouts (start over from one, with Undo
+// in a toast once slots hold something, undo-not-confirm.md). Show Me sits in its header. Each change one undo step.
 import { isComposingKey } from '@liveworkspace/ui';
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   DASHBOARD_PRESETS,
@@ -26,18 +26,23 @@ import {
   lucidePaintbrush,
   lucideBetweenHorizontalEnd,
 } from '@liveworkspace/icons/lucide';
-import { TOOLBAR_CARD } from '@/components/chrome/toolbar-surface';
-import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
-import { toSurfacePx, uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
 import { BoardSettingsSection } from '@/components/palette/PlanBoardMenuSection';
 import { useUndoableAction } from '@liveworkspace/ui/undo';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import type { PlanTabActions } from '@/hooks/plan/usePlanTabActions';
-import { track } from '@/lib/telemetry';
+import { trackSetup } from '../track-board-setup';
+import { ConfigureDialog } from '../configure/ConfigureDialog';
+import { ConfigurePresetCard } from '../configure/configure-parts';
+import { dashboardConfigureHeroArt } from '../configure/configure-hero-arts';
+import {
+  setConfiguring,
+  useConfiguringHere,
+  useRegisterConfigurable,
+} from '@/hooks/plan/configure-store';
+import type { PlanPalette } from '../plan-palette';
 import { DashboardLayoutPicture } from '../DashboardLayoutPicture';
 import { SettingsActionTile, SettingsBody, SettingsField } from '../settings-panel-parts';
 import { planPalette } from '../plan-palette';
-import { SettingsCog } from '../SettingsCog';
 import { dashboardRowCount, revealNewRow } from './reveal-new-row';
 import { useSlotDraft } from './useSlotDraft';
 import { useMaximisedPlanId } from '@/hooks/plan/maximised-plan';
@@ -70,68 +75,109 @@ export function DashboardSettings({
   onRename,
 }: {
   canvas: HTMLElement;
-  // The dashboard is an Editor's to change (share-roles); anyone else gets no cog.
+  // The dashboard is an Editor's to change (share-roles); anyone else gets no Configure.
   canEdit: boolean;
   name: string;
   layout: DashboardLayout;
   actions: PlanTabActions;
   onRename?: ((name: string) => void) | undefined;
 }) {
-  const palette = planPalette(useCanvasSurface(), {});
-  // Drawn at the toolbar's UI scale, 12 px from the corner, as the menu box is at the other (ToolbarExplorerButton).
-  const scale = useUiScale('toolbar');
-  // A board, view or Sheet maximised from a slot covers the page and puts its own cog in this corner: the
-  // dashboard's steps aside until it is restored (plan-tabs.md "Dashboard Settings").
+  // A board, view or Sheet maximised from a slot covers the page and brings its own cog: the dashboard's Configure
+  // steps aside until it is restored (plan-tabs.md "Dashboard Settings").
   const covered = useMaximisedPlanId() !== null;
+  const palette = planPalette(useCanvasSurface(), {});
   // Show Me: the tour of arranging and filling this dashboard, run on the page (plan-tabs.md "Show Me").
   const { tour, offered } = useDashboardTour(!canEdit || covered);
   // The Dashboards tour, on the footer's Start Tour button while the dashboard is open (plan-tour.md "The Dashboards
   // tour").
   useDashboardTourOffer({ tour, offered, canWork: canEdit && !covered });
+  // The corner's Dashboard tool opens Configure Dashboard (configure.md "Where it opens").
+  useRegisterConfigurable('dashboard', DASHBOARD_TARGET, canEdit && !covered);
+  const configuring = useConfiguringHere('dashboard', DASHBOARD_TARGET);
   if (!canEdit || covered) return null;
-  return createPortal(
-    <div
-      data-dashboard-settings
-      data-floating-panel=""
-      // It stands left of the top-right corner card (Share, Sign In; EditorCornerActions' --corner-card-span, in
-      // screen px, so divided by the scale), which otherwise covers it. With no card the span is 0.
-      style={
-        {
-          ...(scale === 1 ? {} : uiScaleStyle(scale)),
-          '--cog-edge': `${toSurfacePx(12, scale)}px`,
-          '--cog-zoom': scale,
-        } as CSSProperties
-      }
-      className={`pointer-events-auto absolute right-[calc(var(--corner-card-span,0px)/var(--cog-zoom)+var(--cog-edge))] top-[var(--cog-edge)] z-[var(--z-toolbar)] [&_button]:h-9 [&_button]:w-9 ${TOOLBAR_CARD}`}
-    >
-      <SettingsCog
-        label="Dashboard Settings"
-        palette={palette}
-        onOpen={() => track('Plan', 'Opened', 'DashboardSettings')}
-      >
-        {(close) => (
+  const close = () => setConfiguring(false);
+  return (
+    <>
+      {configuring ? (
+        <ConfigureDialog
+          kind="Dashboard"
+          subtitle="Start from a layout, then fine-tune any part of it."
+          hero={dashboardConfigureHeroArt}
+          anchorSelector={DASHBOARD_CONFIGURE_ANCHOR}
+          help={<HelpArticleLink article="planDashboards" variant="header" />}
+          headerEnd={
+            <DashboardShowMeButton
+              tour={tour}
+              onStart={() => {
+                offered(false);
+                close();
+              }}
+            />
+          }
+          presets={layoutPresets(layout, actions, palette)}
+          onClose={close}
+        >
           <DashboardSettingsPanel
             name={name}
             layout={layout}
             actions={actions}
             onRename={onRename}
             onClose={close}
-            showMe={
-              <DashboardShowMeButton
-                tour={tour}
-                onStart={() => {
-                  offered(false);
-                  close();
-                }}
-              />
-            }
           />
-        )}
-      </SettingsCog>
-      <DashboardTourStage tour={tour} layout={layout} />
-    </div>,
-    canvas,
+        </ConfigureDialog>
+      ) : null}
+      {createPortal(<DashboardTourStage tour={tour} layout={layout} />, canvas)}
+    </>
   );
+}
+
+// One dashboard on screen at a time, so one name for it in the Configure store.
+const DASHBOARD_TARGET = 'dashboard';
+const DASHBOARD_CONFIGURE_ANCHOR = '[data-tour-id="configure-dashboard"]';
+
+/** Whether the dashboard is laid out as a preset now: the same rows, heights and spans. */
+export function layoutIs(
+  layout: DashboardLayout,
+  rows: readonly (readonly [number, readonly number[]])[],
+) {
+  return (
+    layout.rows.length === rows.length &&
+    layout.rows.every(
+      (r, i) =>
+        r.height === rows[i]![0] &&
+        r.slots.length === rows[i]![1].length &&
+        r.slots.every((x, j) => x.span === rows[i]![1][j]),
+    )
+  );
+}
+
+// The layouts as presets, only while no slot holds anything: starting over then loses nothing (configure.md
+// "Dashboard presets"). Once something is in a slot, Fine-Tune's Layouts tile starts over, with Undo in a toast.
+function layoutPresets(
+  layout: DashboardLayout,
+  actions: PlanTabActions,
+  palette: PlanPalette,
+): ReactNode[] {
+  if (layout.rows.some((r) => r.slots.some((x) => x.content))) return [];
+  return DASHBOARD_PRESETS.map((p) => (
+    <ConfigurePresetCard
+      key={p.id}
+      title={p.name}
+      detail={p.line}
+      active={layoutIs(layout, p.rows)}
+      art={(className) => (
+        <span className={`${className} block [&>span]:!h-full`}>
+          <DashboardLayoutPicture rows={p.rows} palette={palette} />
+        </span>
+      )}
+      onPick={() => {
+        actions.changeDashboard((l) => relayoutDashboard(l, p.id, newId), 'DashboardSlot', {
+          prune: true,
+        });
+        trackSetup(`Preset.Dashboard.${p.id}`);
+      }}
+    />
+  ));
 }
 
 function DashboardSettingsPanel({
@@ -140,18 +186,15 @@ function DashboardSettingsPanel({
   actions,
   onRename,
   onClose,
-  showMe,
 }: {
   name: string;
   layout: DashboardLayout;
   actions: PlanTabActions;
   onRename?: ((name: string) => void) | undefined;
   onClose: () => void;
-  // The title row's Show Me, beside Help (docs/specs/007-editor/show-me.md).
-  showMe?: ReactNode;
 }) {
   const palette = planPalette(useCanvasSurface(), {});
-  const [open, setOpen] = useState<Section | null>('setup');
+  const [open, setOpen] = useState<Section | null>(null);
   const section = (id: Section) => ({
     open: open === id,
     onToggle: () => setOpen((s) => (s === id ? null : id)),
@@ -188,12 +231,12 @@ function DashboardSettingsPanel({
   };
   return (
     <>
-      {/* The title row: Show Me, then Help on dashboards. */}
-      <div className="flex items-center justify-end gap-0.5 border-b border-slate-100 px-1.5 pb-1 dark:border-slate-800">
-        {showMe}
-        <HelpArticleLink article="planDashboards" variant="labelled" />
-      </div>
-      <BoardSettingsSection title="Dashboard Setup" icon={<SetupGlyph />} {...section('setup')}>
+      <BoardSettingsSection
+        title="Dashboard Setup"
+        icon={<SetupGlyph />}
+        summary={`${layout.rows.length} ${layout.rows.length === 1 ? 'row' : 'rows'}`}
+        {...section('setup')}
+      >
         <SettingsBody>
           {onRename ? (
             <SettingsField label="Name">
@@ -231,7 +274,12 @@ function DashboardSettingsPanel({
           ) : null}
         </SettingsBody>
       </BoardSettingsSection>
-      <BoardSettingsSection title="Background" icon={<LookGlyph />} {...section('look')}>
+      <BoardSettingsSection
+        title="Background"
+        icon={<LookGlyph />}
+        summary={layout.background === 'tint' ? 'Tinted' : 'Plain'}
+        {...section('look')}
+      >
         <SettingsBody>
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Background">
             {BACKGROUNDS.map((b) => {
@@ -273,7 +321,13 @@ function DashboardSettingsPanel({
           </div>
         </SettingsBody>
       </BoardSettingsSection>
-      <BoardSettingsSection title="Layouts" icon={<LayoutGlyph />} {...section('layout')}>
+      <BoardSettingsSection
+        title="Layouts"
+        icon={<LayoutGlyph />}
+        summary="Start over from a layout"
+        width={340}
+        {...section('layout')}
+      >
         <SettingsBody>
           <p className="px-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
             Start over from a layout: its empty slots take the place of these.

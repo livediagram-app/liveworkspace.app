@@ -41,9 +41,14 @@ import { FormBuilderColumn } from './builder/FormBuilderColumn';
 import { formProblemCount } from './FormProblems';
 import { FormLockedStrip } from './FormLockedStrip';
 import { useFormMonth } from './FormMonth';
-import { FormSettingsButton, type FormSettingsSection } from './builder/FormSettingsButton';
+import { FormConfigure, type FormSettingsSection } from './builder/FormConfigure';
+import {
+  setConfiguring,
+  useConfiguringHere,
+  useRegisterConfigurable,
+} from '@/hooks/plan/configure-store';
+import { requestOpenOn } from '@/lib/settings-open-on';
 import { FormStatusBar } from './FormStatusBar';
-import { PHONE_ACTION_NAME } from './FormPhoneActions';
 import { ShareFormDialog } from './ShareFormDialog';
 import { FormFill } from './respond/FormFill';
 import { formLookProps } from './form-look';
@@ -119,8 +124,6 @@ export function FormPage({
   const [summary, setSummary] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
-  // The cog's panel: the section it opened on (null, both closed), or false while shut.
-  const [settings, setSettings] = useState<FormSettingsSection | null | false>(false);
   const [shareOpen, setShareOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -183,11 +186,16 @@ export function FormPage({
         by.set(p.questionId, [...(by.get(p.questionId) ?? []), publishProblemText(p)]);
     return by;
   }, [notReady]);
-  // Responses Go To or Settings, from wherever a fix is offered (out of Preview first).
+  // Configure Form (docs/specs/026-plan/configure.md): the corner's Form tool opens it, an Editor's outside Preview.
+  // The Summary and Preview give way to it.
+  useRegisterConfigurable('form', tab.id, canEdit && !preview);
+  const configuring = useConfiguringHere('form', tab.id);
+  // On a part, from wherever a fix is offered (out of Preview first).
   const openSettings = useCallback((section: FormSettingsSection | null) => {
     setPreview(false);
     setSummary(false);
-    setSettings(section);
+    requestOpenOn('form', section);
+    setConfiguring(true);
   }, []);
   const select = useCallback((id: string | null, focus = false) => {
     setSelectedId(id);
@@ -355,26 +363,16 @@ export function FormPage({
                             if (fix === 'share') setShareOpen(true);
                             else if (fix === 'responses') {
                               if (destTab) openTab(destTab.id);
-                            } else openSettings(fix);
+                            } else openSettings(fix === 'settings' ? 'responses' : fix);
                           }}
-                          controls={
-                            canEdit ? (
-                              // Preview sits left of Share Form (lib/form-share-store.ts). The cog stays an
-                              // Editor's while the form is locked: its Settings (closing it, its messages) still apply;
-                              // Responses Go To is locked with the form.
-                              !preview ? (
-                                <FormSettingsButton
-                                  {...(phone ? { nameClassName: PHONE_ACTION_NAME } : {})}
-                                  tabs={tabs}
-                                  link={link}
-                                  open={settings}
-                                  onOpen={setSettings}
-                                  onClose={() => setSettings(false)}
-                                />
-                              ) : null
-                            ) : null
-                          }
                         />
+                        {configuring ? (
+                          <FormConfigure
+                            tabs={tabs}
+                            link={link}
+                            onClose={() => setConfiguring(false)}
+                          />
+                        ) : null}
                         {locked && !preview ? (
                           <FormLockedStrip
                             onEdit={() => void link.setOpen(false)}

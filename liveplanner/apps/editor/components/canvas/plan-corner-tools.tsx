@@ -6,6 +6,7 @@ import {
   CORNER_ORDER,
   type ClusterTool,
 } from '@liveworkspace/workbench/components/chrome/cluster-tools';
+import type { ConfigureKind } from '@/hooks/plan/configure-store';
 import { TrashSegment } from './TrashClusterButton';
 
 const ConfigureIcon = lucideGlyph(lucideSettings, 16);
@@ -21,7 +22,37 @@ const ConfigureIcon = lucideGlyph(lucideSettings, 16);
 const TYPES_LINE = "The kinds of card this plan's boards hold, and the fields each one has.";
 const TRASH_LINE =
   'Drag a card here to put it out of the way; open it to restore cards or delete them for good.';
-const BOARD_LINE = 'Set up this board: its columns, swimlanes, sorting and cards.';
+// The tab's Configure tool (docs/specs/026-plan/configure.md "Where it opens"): Board on a Board tab, Sheet, Form or
+// Dashboard on theirs, each opening its Configure panel.
+const CONFIGURE_TOOLS: Record<
+  ConfigureKind,
+  { id: string; label: string; line: string; tour: string }
+> = {
+  board: {
+    id: 'board-settings',
+    label: 'Board',
+    line: 'Set up this board: its columns, swimlanes, sorting and cards.',
+    tour: 'configure-board',
+  },
+  sheet: {
+    id: 'sheet-settings',
+    label: 'Sheet',
+    line: 'Set up this sheet: presets, gridlines, cell sizes, freeze and its rules.',
+    tour: 'configure-sheet',
+  },
+  form: {
+    id: 'form-settings',
+    label: 'Form',
+    line: 'Set up this form: where responses go, taking them, its width and messages.',
+    tour: 'configure-form',
+  },
+  dashboard: {
+    id: 'dashboard-settings',
+    label: 'Dashboard',
+    line: 'Set up this dashboard: a layout, its rows and its background.',
+    tour: 'configure-dashboard',
+  },
+};
 
 export type PlanCornerToolsInput = {
   /** An Editor of the plan (not a Participant, a Viewer or a link visitor). */
@@ -32,16 +63,16 @@ export type PlanCornerToolsInput = {
   trashCount: number;
   /** A phone: the Trash's button never showed on one, so it waits in Tools there. */
   phone: boolean;
-  /** The Board tab's board can be set up (plan-board.md "Configure"). */
-  configurableBoard: boolean;
-  /** The open dock panel, and the board settings' open state. */
+  /** The tab's surface Configure sets up (configure.md "Where it opens"), or null. */
+  configurable: ConfigureKind | null;
+  /** The open dock panel, and Configure's open state. */
   openPanel: string | null;
   configuring: boolean;
   onTogglePanel: (panel: 'card-types' | 'plan-trash', button: HTMLElement) => void;
   onConfigure: () => void;
 };
 
-/** The Plan tools the corner offers now, in its old order (Trash, Card Types; Board joins Style's left). */
+/** The Plan tools the corner offers now, in its old order (Trash, Card Types; Configure joins Style's left). */
 export function planCornerTools(p: PlanCornerToolsInput): ClusterTool[] {
   const tools: ClusterTool[] = [];
   if (p.editor && p.tabShowsCards && p.trashCount > 0) {
@@ -81,22 +112,24 @@ export function planCornerTools(p: PlanCornerToolsInput): ClusterTool[] {
         dataTourId: 'card-types',
       },
     });
-  if (p.configurableBoard)
+  if (p.configurable) {
+    const t = CONFIGURE_TOOLS[p.configurable];
     tools.push({
-      id: 'board-settings',
-      label: 'Board',
-      description: BOARD_LINE,
+      id: t.id,
+      label: t.label,
+      description: t.line,
       icon: <ConfigureIcon />,
       cornerOrder: CORNER_ORDER.board,
       open: p.configuring,
       onToggle: () => p.onConfigure(),
       segment: {
-        label: 'Board',
-        name: 'Board',
-        hoverTitle: 'Board',
-        hoverDescription: BOARD_LINE,
-        dataTourId: 'configure-board',
+        label: t.label,
+        name: t.label,
+        hoverTitle: t.label,
+        hoverDescription: t.line,
+        dataTourId: t.tour,
       },
     });
+  }
   return tools;
 }

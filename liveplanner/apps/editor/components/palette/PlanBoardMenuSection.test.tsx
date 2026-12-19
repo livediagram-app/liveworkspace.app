@@ -340,6 +340,8 @@ describe('the board panel with a slot’s section', () => {
     );
     const slot = screen.getByRole('button', { name: 'Slot' });
     expect(slot.getAttribute('aria-expanded')).toBe('false');
+    // Nothing open at first (each part says how it stands); Columns opened by hand.
+    fireEvent.click(screen.getByRole('button', { name: /Columns/ }));
     expect(screen.getByRole('button', { name: /Columns/ }).getAttribute('aria-expanded')).toBe(
       'true',
     );

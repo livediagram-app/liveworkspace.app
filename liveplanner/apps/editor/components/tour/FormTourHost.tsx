@@ -5,7 +5,7 @@ import { lucideClipboardList } from '@liveworkspace/icons/lucide';
 
 // Orchestrates the Forms tour (docs/specs/030-forms/forms.md "The Forms tour"). Mounted in EditorView once a Form tab
 // has been open. While an Editor has a Form tab open, it offers the tour on the footer's Start Tour button ("Start
-// Forms Tour"); a press there, or Show Me Around in the form's cog, starts it. It never starts or prompts on its own. Its destination step opens the board
+// Forms Tour"); a press there, or Show Me Around in Configure Form, starts it. It never starts or prompts on its own. Its destination step opens the board
 // or sheet the form feeds and comes back to the form after; any other move away ends it.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -199,7 +199,7 @@ export function FormTourHost() {
       : null,
   );
 
-  // Show Me Around in the form's cog: runs it at once.
+  // Show Me Around in Configure Form: runs it at once.
   const startRef = useLatest(start);
   const canStartRef = useLatest(canStart);
   useEffect(() => {

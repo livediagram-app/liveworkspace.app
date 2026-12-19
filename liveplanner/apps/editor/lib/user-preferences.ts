@@ -170,8 +170,8 @@ export type UserPreferences = {
   // The Plan tour tracks (Boards, Sheets, Dashboards) whose offer has been answered (taken, skipped or declined), so each offers
   // itself once ever. Cleared with `planTourSeen` when the Settings switch is turned on.
   planTourTracks?: PlanTourTrack[];
-  // The Forms tour's seen-guard (docs/specs/030-forms/forms.md "The Forms tour"), as `planTourSeen`; Show Me in the
-  // form's cog panel reruns it. Missing / undefined === not seen.
+  // The Forms tour's seen-guard (docs/specs/030-forms/forms.md "The Forms tour"), as `planTourSeen`; Show Me Around in
+  // Configure Form reruns it. Missing / undefined === not seen.
   formTourSeen?: boolean;
   // DEAD as of docs/specs/004-interface-design/colour-picker.md: Custom colours are the colours
   // picked with + in the project, kept with its tabs, not a per-user list. Nothing reads or writes this any

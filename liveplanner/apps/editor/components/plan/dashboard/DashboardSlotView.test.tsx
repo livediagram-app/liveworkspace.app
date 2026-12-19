@@ -187,16 +187,17 @@ describe('the slot’s one cog', () => {
     expect(screen.queryByRole('button', { name: 'Slot Options' })).toBeNull();
   });
 
-  it('opens on its Slot section: Open Tab, Add a Slot, Clear Slot and Remove Slot for an Editor', () => {
+  it('opens Configure Slot with its part in place: Open Tab, Add a Slot, Clear Slot and Remove Slot for an Editor', () => {
     const v = show({ id: 's', span: 6, content: { type: 'tab', tabId: 't', of: 'board' } });
     openMenu();
-    expect(screen.getByRole('button', { name: /^Slot$/, expanded: true })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Configure Slot' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Slot(?! Settings)/ })).toBeNull();
     expect(screen.getByRole('group', { name: 'Add a Slot' })).toBeTruthy();
     for (const name of ['Clear Slot', 'Remove Slot'])
       expect(screen.getByRole('button', { name })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Open Tab' }));
     expect(v.openTab).toHaveBeenCalledWith('t');
-    expect(screen.queryByRole('dialog', { name: 'Slot Settings' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Configure Slot' })).toBeNull();
   });
 
   it('gives someone who may not edit Open Tab alone', () => {

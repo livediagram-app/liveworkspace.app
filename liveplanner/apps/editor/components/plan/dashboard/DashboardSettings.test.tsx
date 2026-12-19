@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   dashboardFromPreset,
@@ -8,13 +8,22 @@ import {
 } from '@liveplanner/project';
 import { ToastProvider } from '@liveworkspace/ui/toast';
 import type { PlanTabActions } from '@/hooks/plan/usePlanTabActions';
-import { track } from '@/lib/telemetry';
+import { configurableKind, setConfiguring } from '@/hooks/plan/configure-store';
 import { DashboardSettings } from './DashboardSettings';
 import { maximisePlanElement, releasePlanElement } from '@/hooks/plan/maximised-plan';
 
-// docs/specs/026-plan/plan-tabs.md "Dashboard Settings".
+// docs/specs/026-plan/plan-tabs.md "Dashboard Settings", docs/specs/026-plan/configure.md: Configure Dashboard, from the
+// corner's Dashboard tool.
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
-afterEach(cleanup);
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+afterEach(() => {
+  act(() => setConfiguring(false));
+  cleanup();
+});
 
 let n = 0;
 const id = () => `id${n++}`;
@@ -49,39 +58,56 @@ function show(layout: DashboardLayout, canEdit = true) {
   );
   return { changeDashboard, onRename, now: () => current };
 }
-const openCog = () => fireEvent.click(screen.getByRole('button', { name: 'Dashboard Settings' }));
-const openSection = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+// The corner's Dashboard tool presses this.
+const openCog = () => act(() => setConfiguring(true));
+// A Fine-Tune tile: its title, then how it stands.
+const openSection = (name: string) =>
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }));
+const suggested = () => screen.queryByRole('region', { name: 'Suggested for This Dashboard' });
 
 describe('Dashboard Settings', () => {
-  it('gives an Editor the cog, and a Participant or Viewer none', () => {
+  it('gives an Editor the corner tool, and a Participant or Viewer none', () => {
     show(dashboardFromPreset('two-by-two', id), false);
-    expect(screen.queryByRole('button', { name: 'Dashboard Settings' })).toBeNull();
+    expect(configurableKind()).toBeNull();
+    openCog();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    act(() => setConfiguring(false));
     cleanup();
     show(dashboardFromPreset('two-by-two', id));
+    expect(configurableKind()).toBe('dashboard');
+    expect(screen.queryByRole('dialog')).toBeNull();
     openCog();
-    expect(track).toHaveBeenCalledWith('Plan', 'Opened', 'DashboardSettings');
+    expect(screen.getByRole('dialog', { name: 'Configure Dashboard' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Show Me' })).toBeTruthy();
   });
 
-  // The top-right corner card (Share, Sign In) covered the cog at 1440px: it stands left of the card's span.
-  it('stands clear of the top-right corner card', () => {
+  // configure.md "Dashboard presets": the layouts, only while starting over loses nothing.
+  it('suggests the layouts while every slot is empty, marking the one it is', () => {
     show(dashboardFromPreset('two-by-two', id));
-    const card = document.querySelector<HTMLElement>('[data-dashboard-settings]')!;
-    expect(card.className).toContain('right-[calc(var(--corner-card-span,0px)');
+    openCog();
+    const presets = within(suggested()!);
+    expect(presets.getByRole('button', { name: /^Two by Two/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(presets.getByRole('button', { name: /^Focus/ }).getAttribute('aria-pressed')).toBe(
+      'false',
+    );
   });
 
-  // A board maximised from a slot puts its own cog in this corner: the dashboard's steps aside until it is restored.
+  // A board maximised from a slot brings its own cog: the dashboard's Configure steps aside until it is restored.
   it('steps aside while a slot’s board is maximised over the page', () => {
     show(dashboardFromPreset('two-by-two', id));
-    expect(screen.getByRole('button', { name: 'Dashboard Settings' })).toBeTruthy();
+    expect(configurableKind()).toBe('dashboard');
     act(() => maximisePlanElement('board-1'));
-    expect(screen.queryByRole('button', { name: 'Dashboard Settings' })).toBeNull();
+    expect(configurableKind()).toBeNull();
     act(() => releasePlanElement('board-1'));
-    expect(screen.getByRole('button', { name: 'Dashboard Settings' })).toBeTruthy();
+    expect(configurableKind()).toBe('dashboard');
   });
 
   it('renames the tab from Name, trimmed, on Enter', () => {
     const { onRename } = show(dashboardFromPreset('two-by-two', id));
     openCog();
+    openSection('Dashboard Setup');
     const field = screen.getByRole('textbox', { name: 'Name' });
     fireEvent.change(field, { target: { value: '  Q4 Review ' } });
     fireEvent.keyDown(field, { key: 'Enter' });
@@ -102,6 +128,7 @@ describe('Dashboard Settings', () => {
     };
     const { rerender } = render(<DashboardSettings {...props} name="Overview" />);
     openCog();
+    openSection('Dashboard Setup');
     rerender(<DashboardSettings {...props} name="Q4 Review" />);
     const field = screen.getByRole('textbox', { name: 'Name' });
     expect((field as HTMLInputElement).value).toBe('Q4 Review');
@@ -121,13 +148,13 @@ describe('Dashboard Settings', () => {
   it('adds a row, and starts over from a layout at once while every slot is empty', () => {
     const s = show(dashboardFromPreset('two-by-two', id));
     openCog();
+    openSection('Dashboard Setup');
     fireEvent.click(screen.getByRole('button', { name: 'Add Row' }));
     expect(s.now().rows).toHaveLength(3);
-    // Add Row closes the cog so the page can scroll to the new row (reveal-new-row.ts).
+    // Add Row closes Configure so the page can scroll to the new row (reveal-new-row.ts).
     expect(screen.queryByRole('button', { name: 'Add Row' })).toBeNull();
     openCog();
-    openSection('Layouts');
-    fireEvent.click(screen.getByRole('button', { name: /^Focus/ }));
+    fireEvent.click(within(suggested()!).getByRole('button', { name: /^Focus/ }));
     expect(s.now().rows.map((r) => r.slots.map((x) => x.span))).toEqual([[8, 4]]);
     expect(s.changeDashboard.mock.calls[1]![2]).toEqual({ prune: true });
   });
@@ -147,6 +174,8 @@ describe('Dashboard Settings', () => {
         .rows.flatMap((r) => r.slots)
         .some((x) => x.content);
     openCog();
+    // Something in a slot: no presets, Layouts starts over instead.
+    expect(suggested()).toBeNull();
     openSection('Layouts');
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /^Focus/ }));
@@ -158,8 +187,8 @@ describe('Dashboard Settings', () => {
     await act(async () => {});
     expect(s.now()).toBe(held);
 
-    // The cog opens again on Dashboard Setup.
-    openCog();
+    if (!screen.queryByRole('dialog', { name: 'Configure Dashboard' })) openCog();
+    openSection('Dashboard Setup');
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Clear Dashboard' }));
     });

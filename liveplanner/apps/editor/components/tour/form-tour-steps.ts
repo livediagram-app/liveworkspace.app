@@ -75,10 +75,10 @@ const SETTINGS: FormTourStep = opensFrom(
   {
     id: 'settings',
     title: 'Where Responses Go',
-    body: 'The cog sets where responses go (a board or a sheet), how they are filed, and when the form closes.',
-    selector: () => '[aria-label="Form Settings"]',
+    body: 'Form, in the corner, sets where responses go (a board or a sheet), how they are filed, and when the form closes.',
+    selector: () => '[data-tour-id="configure-form"]',
   },
-  () => '[aria-label="Form Settings"]',
+  () => '[data-tour-id="configure-form"]',
 );
 
 const DESTINATION = (kind: 'board' | 'sheet'): FormTourStep => ({

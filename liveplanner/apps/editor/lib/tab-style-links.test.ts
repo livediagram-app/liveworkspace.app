@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DASHBOARD_SETTINGS_LINK,
@@ -6,55 +7,56 @@ import {
   SHEET_SETTINGS_LINK,
 } from './tab-style-links';
 import { takeOpenOn } from './settings-open-on';
+import {
+  setConfiguring,
+  useConfiguring,
+  useRegisterConfigurable,
+} from '@/hooks/plan/configure-store';
 
 // docs/specs/011-theme/canvas-and-theme-dialog.md "One dialog, this editor's profile": each tab kind's Fine-tune link
-// opens the setting that really styles it.
+// opens the Configure of the setting that really styles it (docs/specs/026-plan/configure.md).
 afterEach(() => {
   document.body.innerHTML = '';
+  act(() => setConfiguring(false));
+  takeOpenOn('sheet');
+  takeOpenOn('form');
 });
 
 describe('the Tab Style links', () => {
-  it("presses the Sheet's, the Form's and the Dashboard's own cog", () => {
-    document.body.innerHTML = `
-      <div data-plan-sheet="s"><button aria-label="Sheet Settings"></button></div>
-      <div data-form-status><button aria-label="Form Settings"></button></div>
-      <div data-dashboard-settings><button aria-label="Dashboard Settings"></button></div>`;
-    const [sheet, form, dashboard] = [...document.querySelectorAll('button')];
-    const onSheet = vi.fn();
-    const onForm = vi.fn();
-    const onDashboard = vi.fn();
-    sheet!.addEventListener('click', onSheet);
-    form!.addEventListener('click', onForm);
-    dashboard!.addEventListener('click', onDashboard);
+  it.each([
+    ['sheet', SHEET_SETTINGS_LINK, 'view'],
+    ['form', FORM_SETTINGS_LINK, 'layout'],
+    ['dashboard', DASHBOARD_SETTINGS_LINK, null],
+  ] as const)(
+    "opens the %s tab's Configure from its corner tool, on the part that styles it",
+    (kind, link, section) => {
+      const reg = renderHook(() => useRegisterConfigurable(kind, 'x', true));
+      const open = renderHook(() => useConfiguring());
+      act(() => link.onOpen());
+      expect(open.result.current).toBe(true);
+      if (kind !== 'dashboard') expect(takeOpenOn(kind)).toBe(section);
+      reg.unmount();
+    },
+  );
+
+  it("presses a Sheet's own cog on an ordinary tab, asking for Sheet Options", () => {
+    document.body.innerHTML = `<div data-plan-sheet="s"><button aria-label="Sheet Settings"></button></div>`;
+    let asked: string | null = null;
+    const onSheet = vi.fn(() => (asked = takeOpenOn('sheet')));
+    document.querySelector('button')!.addEventListener('click', onSheet);
     SHEET_SETTINGS_LINK.onOpen();
-    DASHBOARD_SETTINGS_LINK.onOpen();
-    FORM_SETTINGS_LINK.onOpen();
     expect(onSheet).toHaveBeenCalledOnce();
-    expect(onForm).toHaveBeenCalledOnce();
-    expect(onDashboard).toHaveBeenCalledOnce();
-  });
-
-  it('asks the Sheet for Sheet Options and the Form for its Settings as it presses their cog', () => {
-    document.body.innerHTML = `
-      <div data-plan-sheet="s"><button aria-label="Sheet Settings"></button></div>
-      <div data-form-status><button aria-label="Form Settings"></button></div>`;
-    const [sheet, form] = [...document.querySelectorAll('button')];
-    let sheetAsked: string | null = null;
-    let formAsked: string | null = null;
-    sheet!.addEventListener('click', () => (sheetAsked = takeOpenOn('sheet')));
-    form!.addEventListener('click', () => (formAsked = takeOpenOn('form')));
-    SHEET_SETTINGS_LINK.onOpen();
-    FORM_SETTINGS_LINK.onOpen();
-    expect(sheetAsked).toBe('view');
-    expect(formAsked).toBe('settings');
-    // Taken once: a later press of either cog opens as it always does.
+    expect(asked).toBe('view');
+    // Taken once: a later press of the cog opens as it always does.
     expect(takeOpenOn('sheet')).toBeNull();
-    expect(takeOpenOn('form')).toBeNull();
   });
 
-  it('does nothing when the cog is not on screen, and drops its ask', () => {
+  it('does nothing when neither its tool nor its cog is on screen, and drops its ask', () => {
+    const open = renderHook(() => useConfiguring());
     expect(() => SHEET_SETTINGS_LINK.onOpen()).not.toThrow();
     expect(() => FORM_SETTINGS_LINK.onOpen()).not.toThrow();
+    expect(() => DASHBOARD_SETTINGS_LINK.onOpen()).not.toThrow();
+    expect(open.result.current).toBe(false);
     expect(takeOpenOn('sheet')).toBeNull();
     expect(takeOpenOn('form')).toBeNull();
   });

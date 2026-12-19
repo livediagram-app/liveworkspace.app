@@ -21,7 +21,7 @@ const base: PlanCornerToolsInput = {
   tabShowsCards: true,
   trashCount: 1,
   phone: false,
-  configurableBoard: false,
+  configurable: null,
   openPanel: null,
   configuring: false,
   onTogglePanel: () => {},
@@ -44,7 +44,19 @@ describe('Card Types and the Trash, by role', () => {
   });
 
   it('offers Board to whoever the board lets set it up, apart from Card Types', () => {
-    expect(ids({ editor: false, configurableBoard: true })).toEqual(['board-settings']);
+    expect(ids({ editor: false, configurable: 'board' })).toEqual(['board-settings']);
+  });
+
+  // docs/specs/026-plan/configure.md "Where it opens": a Sheet, Form or Dashboard tab's own Configure tool.
+  it.each([
+    ['sheet', 'sheet-settings', 'Sheet', 'configure-sheet'],
+    ['form', 'form-settings', 'Form', 'configure-form'],
+    ['dashboard', 'dashboard-settings', 'Dashboard', 'configure-dashboard'],
+  ] as const)('offers the %s tab its own Configure tool', (kind, id, label, tour) => {
+    const [tool] = planCornerTools({ ...base, editor: false, configurable: kind });
+    expect(tool?.id).toBe(id);
+    expect(tool?.label).toBe(label);
+    expect(tool?.segment?.dataTourId).toBe(tour);
   });
 });
 
@@ -58,7 +70,7 @@ describe('where they are offered and pinned', () => {
   });
 
   it('pins every tool by default where its button showed, the Trash only off a phone', () => {
-    const desk = planCornerTools({ ...base, configurableBoard: true });
+    const desk = planCornerTools({ ...base, configurable: 'board' });
     expect(desk.map((t) => [t.id, t.pinnedByDefault ?? true])).toEqual([
       ['plan-trash', true],
       ['card-types', true],
@@ -80,7 +92,7 @@ describe('their buttons', () => {
     const onConfigure = vi.fn();
     const tools = planCornerTools({
       ...base,
-      configurableBoard: true,
+      configurable: 'board',
       openPanel: 'card-types',
       onTogglePanel,
       onConfigure,

@@ -35,7 +35,7 @@ import { boardColumnTemplate } from './plan-board-columns';
 import { useBoardCollapsed } from '@/hooks/plan/useBoardCollapsed';
 import { centreCardColumn, shownQuick } from './phone-board';
 import { COLUMN_ATTR } from './column-move-flip';
-import { useRegisterConfigurableBoard } from '@/hooks/plan/board-configure-store';
+import { useRegisterConfigurable } from '@/hooks/plan/configure-store';
 import { useRegisterShownCards } from '@/hooks/plan/board-shown-store';
 import { RunRevealContext } from '@/hooks/plan/useCardRunReveal';
 import { usePlan } from './PlanContext';
@@ -213,7 +213,7 @@ export function PlanBoardView({
   // A Board tab's board is configured from the cluster's Configure, beside Style, not a cog in its header
   // (plan-board.md "Configure"). The cog stays on a board on an ordinary tab and in a Dashboard slot.
   const configuredFromCluster = filled && interactive && !slot && !!plan?.canEdit;
-  useRegisterConfigurableBoard(element.id, configuredFromCluster);
+  useRegisterConfigurable('board', element.id, configuredFromCluster);
   // A Board tab's board says whether it shows any card, for Hide From Recording (board-shown-store.ts).
   useRegisterShownCards(element.id, showsAny, filled && interactive && !slot);
   // The tab's session vote, when this board's cards take dots in it (its layer, under a layer-scoped vote).

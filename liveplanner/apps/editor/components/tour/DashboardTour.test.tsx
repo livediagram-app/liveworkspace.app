@@ -8,11 +8,18 @@ import {
 } from '@liveplanner/project';
 import type { PlanTabActions } from '@/hooks/plan/usePlanTabActions';
 import { track } from '@/lib/telemetry';
+import { setConfiguring } from '@/hooks/plan/configure-store';
 import { DashboardSettings } from '@/components/plan/dashboard/DashboardSettings';
 import { DashboardTourStage, useDashboardTour } from './DashboardTour';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
 afterEach(() => {
+  act(() => setConfiguring(false));
   cleanup();
   document.body.innerHTML = '';
   vi.mocked(track).mockClear();
@@ -96,7 +103,8 @@ const fillAll = (l: DashboardLayout) =>
 const settle = (ms = 30) => act(async () => new Promise((r) => setTimeout(r, ms)));
 
 const startShowMe = async () => {
-  fireEvent.click(screen.getByRole('button', { name: 'Dashboard Settings' }));
+  // The corner's Dashboard tool.
+  act(() => setConfiguring(true));
   fireEvent.click(screen.getByRole('button', { name: 'Show Me' }));
   await settle();
 };
@@ -105,19 +113,20 @@ const startShowMe = async () => {
 describe('Dashboard Show Me: Layout View', () => {
   const strip = () => screen.getByRole('region', { name: 'Layout View' });
 
-  it('sits in the settings title row beside Help, for an Editor only', () => {
+  it('sits in the Configure Dashboard header beside Help, for an Editor only', () => {
     show(held(), false);
     expect(screen.queryByRole('button', { name: 'Show Me' })).toBeNull();
     cleanup();
     show(held());
-    fireEvent.click(screen.getByRole('button', { name: 'Dashboard Settings' }));
+    // The corner's Dashboard tool.
+    act(() => setConfiguring(true));
     expect(screen.getByRole('button', { name: 'Show Me' })).toBeTruthy();
     expect(screen.getByRole('link', { name: /dashboards/i }).getAttribute('href')).toBe(
       '/help/plan/dashboards/',
     );
   });
 
-  it('closes the popover and lays the grid over the page, with each slot’s span and each row’s height', async () => {
+  it('closes Configure and lays the grid over the page, with each slot’s span and each row’s height', async () => {
     const layout = held();
     show(layout);
     await startShowMe();

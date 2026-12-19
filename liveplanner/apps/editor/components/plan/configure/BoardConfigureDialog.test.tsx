@@ -67,7 +67,7 @@ function show(board: PlanBoardSetup = setup, extra: Record<string, unknown> = {}
 describe('BoardConfigureDialog', () => {
   it('applies a preset as one board edit', () => {
     const { updateBoard } = show();
-    expect(screen.getByRole('dialog', { name: 'Configure board' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Configure Board' })).toBeTruthy();
     expect(
       screen.getByRole('button', { name: /Simple Columns/ }).getAttribute('aria-pressed'),
     ).toBe('true');

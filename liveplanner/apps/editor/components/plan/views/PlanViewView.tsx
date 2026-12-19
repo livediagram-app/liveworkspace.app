@@ -29,9 +29,9 @@ import { CumulativeFlowView } from './CumulativeFlowView';
 import { ForecastView } from './ForecastView';
 import { ViewHeaderEnd, ViewTitle } from './view-frame';
 import { useSlotName } from '../dashboard/slot-name-context';
-import { PlanViewSettingsPanel } from './PlanViewSettingsPanel';
+import { PlanViewConfigure } from './PlanViewConfigure';
 import { SettingsCog } from '../SettingsCog';
-import { SLOT_KEEP_OPEN, useSlotSettings } from '../dashboard/slot-menu';
+import { useSlotSettings } from '../dashboard/slot-menu';
 import { useMaximisedPlanId } from '@/hooks/plan/maximised-plan';
 import { useFillsTab } from '@/hooks/plan/plan-cover-store';
 import {
@@ -144,17 +144,17 @@ export function PlanViewView({
                   small
                 />
               )}
-              {/* Its settings, for someone who may change the chart (an Editor), last as on a board: its one menu,
+              {/* Its Configure, for someone who may change the chart (an Editor), last as on a board: its one way in,
                   in a Dashboard slot with the slot's Slot section after its own; for anyone else there, the slot's
                   own cog (slot-menu.ts). */}
               {plan?.canEdit && element.planView ? (
                 <SettingsCog
                   label="Chart Settings"
                   palette={palette}
-                  {...(slot ? { keepOpenWithin: SLOT_KEEP_OPEN } : {})}
+                  onOpen={() => track('Plan', 'Opened', 'ConfigureChart')}
                 >
                   {(close) => (
-                    <PlanViewSettingsPanel
+                    <PlanViewConfigure
                       elementId={element.id}
                       stored={element.planView!}
                       onClose={close}

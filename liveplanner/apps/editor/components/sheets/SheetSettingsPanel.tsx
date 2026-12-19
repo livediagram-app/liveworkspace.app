@@ -1,7 +1,8 @@
 'use client';
 
-// Sheet Settings (docs/specs/029-sheets/sheet.md "Sheet Settings"): the sections of the Sheet's cog, one open at a
-// time, as Board Settings: Title and Data, View, Cell Sizes, and Freeze and Totals. Its rows are the Settings
+// Sheet Settings (docs/specs/029-sheets/sheet.md "Sheet Settings"): the Sheet's sections, one open at a time: in
+// Configure Sheet (SheetConfigure, docs/specs/026-plan/configure.md) each a Fine-Tune tile saying how it stands, its
+// controls in a popover; in the element menu each a flyout row (`asRow`). Its rows are the Settings
 // dialog's own (a card with the label and its control, the explanation as a footnote under it), so a setting looks
 // the same wherever it lives. Everything but the totals is the sheet's, seen by everyone and undoable; the totals
 // pick is the viewer's own.
@@ -31,6 +32,7 @@ import {
   cellSizeDefaults,
   cellSizeOf,
   type SheetCellSize,
+  type SheetLayout,
 } from '@liveplanner/sheets';
 import { BoardSettingsSection } from '@/components/palette/PlanBoardMenuSection';
 import { SheetNamedRanges } from './SheetNamedRanges';
@@ -64,6 +66,50 @@ const ImportGlyph = lucideGlyph(lucideFileUp, 18);
 const DownloadGlyph = lucideGlyph(lucideFileDown, 18);
 const ClearGlyph = lucideGlyph(lucideTrash2, 18);
 const ResetGlyph = lucideGlyph(lucideRotateCcw, 12);
+
+// How a section stands now, in a few words, for its Configure tile.
+export function sheetSectionSummary(
+  id: SheetSettingsSection,
+  sheet: { title: string; layout: SheetLayout },
+  pick: readonly string[],
+): string {
+  const l = sheet.layout;
+  const count = (n: number, one: string, many: string) =>
+    n === 0 ? `No ${many} yet` : `${n} ${n === 1 ? one : many}`;
+  switch (id) {
+    case 'data':
+      return sheet.title;
+    case 'view': {
+      const grid = l.showGrid !== false;
+      const heads = l.showHeaders !== false;
+      if (grid && heads) return 'Gridlines and headers on';
+      if (!grid && !heads) return 'Gridlines and headers off';
+      return grid ? 'Gridlines on, headers off' : 'Gridlines off, headers on';
+    }
+    case 'sizes': {
+      const size = cellSizeOf(l);
+      const w = l.colWidth ?? COLUMN_WIDTH_NEW;
+      const h = l.rowHeight ?? ROW_HEIGHT_NEW;
+      const name = CELL_SIZE_OPTIONS.find((x) => x.id === size)?.label ?? 'Set by hand';
+      return `${name}, ${w} by ${h}`;
+    }
+    case 'freeze': {
+      const r = l.frozenRows ?? 0;
+      const k = l.frozenCols ?? 0;
+      const rows = r === 0 ? 'No rows' : `${r} ${r === 1 ? 'row' : 'rows'}`;
+      const cols = k === 0 ? 'no columns' : `${k} ${k === 1 ? 'column' : 'columns'}`;
+      return `${rows}, ${cols}`;
+    }
+    case 'calc':
+      return pick.join(', ');
+    case 'names':
+      return count(l.names?.length ?? 0, 'name', 'names');
+    case 'validation':
+      return count(l.rules?.length ?? 0, 'rule', 'rules');
+    case 'formats':
+      return count(l.formatRules?.length ?? 0, 'rule', 'rules');
+  }
+}
 
 export type SheetSettingsSection =
   'data' | 'view' | 'sizes' | 'freeze' | 'calc' | 'names' | 'validation' | 'formats';
@@ -99,12 +145,12 @@ export function SheetSettingsPanel({
     | ((group: { id: Section; title: string; icon: ReactNode; children: ReactNode }) => ReactNode)
     | undefined;
   // The section open at first (lib/settings-open-on.ts: Tab Style's Sheet Settings row asks for Sheet Options);
-  // absent, Sheet Setup.
+  // absent, none.
   openOn?: SheetSettingsSection | null | undefined;
 }) {
   const c = useSheetController();
   const layout = c.sheet.layout;
-  const [open, setOpen] = useState<string | null>(openOn ?? 'data');
+  const [open, setOpen] = useState<string | null>(openOn ?? null);
   const [title, setTitle] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState<HTMLElement | null>(null);
   const pick = useStatusPick();
@@ -124,7 +170,15 @@ export function SheetSettingsPanel({
     asRow ? (
       <Fragment key={id}>{asRow({ id, title: name, icon, children })}</Fragment>
     ) : (
-      <BoardSettingsSection key={id} title={name} icon={icon} {...section(id)}>
+      <BoardSettingsSection
+        key={id}
+        title={name}
+        icon={icon}
+        summary={sheetSectionSummary(id, c.sheet, pick)}
+        // The rule lists and their Edit, Go To and Remove want a little more room.
+        width={id === 'names' || id === 'validation' || id === 'formats' ? 340 : undefined}
+        {...section(id)}
+      >
         {children}
       </BoardSettingsSection>
     );

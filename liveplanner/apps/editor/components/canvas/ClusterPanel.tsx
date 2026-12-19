@@ -43,8 +43,8 @@ export function ClusterPanel({
   headerEnd?: ReactNode;
   // Its Help, the help link in its `header` look: one pill with the close (HeaderCloseWell).
   help?: ReactNode;
-  // The cluster button it flies out of.
-  anchorSelector: string;
+  // The cluster button it flies out of; absent (a header's cog opened it), it is a centred dialog.
+  anchorSelector?: string | undefined;
   // Its width on a screen wider than a phone (a Tailwind width class).
   width?: string;
   // The dialog hero header's art (liveworkspace/docs/specs/004-index/dialog-hero-header.md), drawn in place of the
@@ -144,11 +144,11 @@ export function ClusterPanel({
 // button with its right edge on the cluster's (the screen's right-hand side). Null without the button on screen, or on
 // a phone (below 640 px), where it stays a dialog.
 const ANCHOR_GAP_PX = 8;
-function useClusterAnchor(selector: string): { right: number; bottom: number } | null {
+function useClusterAnchor(selector: string | undefined): { right: number; bottom: number } | null {
   // Read once as it opens, in the browser only (use(browser())): the button does not move while it is open.
   use(browser());
   const [anchor] = useState<{ right: number; bottom: number } | null>(() => {
-    if (window.innerWidth < 640) return null;
+    if (window.innerWidth < 640 || !selector) return null;
     const button = document.querySelector<HTMLElement>(selector);
     const box = button?.getBoundingClientRect();
     if (!box || box.width === 0) return null;
