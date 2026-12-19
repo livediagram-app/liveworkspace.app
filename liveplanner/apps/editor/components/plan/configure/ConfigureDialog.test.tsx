@@ -145,7 +145,9 @@ describe('ConfigureDialog', () => {
       </SlotSettings.Provider>,
     );
     // The toolbar heads the panel as its own labelled group.
-    const own = screen.getByRole('region', { name: 'This Slot' });
+    const own = screen.getByRole('region', { name: 'Slot Actions' });
+    // Named apart from the Add a Slot drawing's "This Slot" centre.
+    expect(screen.queryByRole('region', { name: 'This Slot' })).toBeNull();
     expect(own.contains(screen.getByRole('button', { name: 'Open Tab' }))).toBe(true);
     expect(screen.getByText('Style')).toBeTruthy();
     expect(screen.getByText('Add a Slot')).toBeTruthy();

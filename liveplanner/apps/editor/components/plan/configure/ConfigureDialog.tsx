@@ -68,8 +68,9 @@ export function ConfigureDialog({
     >
       <div className="flex flex-col gap-5 pt-2">
         {slot ? (
-          <ConfigureGroup title="This Slot">
-            <div className="rounded-xl border border-slate-200 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900">
+          // Slot Actions, not "This Slot": the Add a Slot diagram's centre already says that.
+          <ConfigureGroup title="Slot Actions">
+            <div className="w-fit max-w-full rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
               {slot.toolbar(onClose)}
             </div>
           </ConfigureGroup>
