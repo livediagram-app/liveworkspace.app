@@ -1,6 +1,6 @@
 // Tab import (docs/specs/020-import-export/markdown-import.md, office-import.md), lifted out of useTabActions: the id
 // re-mint imported elements go through, the single-undo-step content replace, and the format-dispatched importers
-// (JSON / Markdown text, Word / PowerPoint files) with their lazy-loaded parsers.
+// (JSON / Markdown text, Word / PowerPoint / PDF files) with their lazy-loaded parsers.
 
 import {
   articlesOf,
@@ -15,6 +15,8 @@ import type { ImportOutcome } from '@/lib/import-tab';
 import { track } from '@/lib/telemetry';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { withNoteRefsRemapped } from '@liveworkspace/article/article-note-refs';
+import { pdfKindFor } from '@/lib/import-formats';
+import type { PdfKindChoice } from '@/lib/pdf-import/layout';
 
 // Re-mint element ids (and remap pinned-arrow endpoints) so imported elements can't collide with anything already on
 // the document, with the old-to-new map of the element ids. Shared with remintTabElements, which a Duplicate goes
@@ -44,14 +46,20 @@ export function remintTabElements<T extends Pick<Tab, 'elements'> & { articles?:
   return { ...tab, elements, articles: withNoteRefsRemapped(tab.articles, ids) };
 }
 
-// The text formats open the paste panel; the file formats (docs/specs/020-import-export/office-import.md) the file panel.
+// The text formats open the paste panel; the file formats (docs/specs/020-import-export/office-import.md,
+// pdf-import.md) the file panel.
 export type TextImportFormat = 'json' | 'markdown';
-export type FileImportFormat = 'word' | 'powerpoint';
+export type FileImportFormat = 'word' | 'powerpoint' | 'pdf';
 export type ImportFormat = TextImportFormat | FileImportFormat;
 
-/** Where a Word or PowerPoint import is up to, for the file panel's stage line. */
+/** Where a file import is up to, for the file panel's stage line: a Word or PowerPoint file's images, a PDF's pages. */
 export type FileImportStage =
-  { stage: 'reading' } | { stage: 'images'; done: number; total: number };
+  | { stage: 'reading' }
+  | { stage: 'images'; done: number; total: number }
+  | { stage: 'pages'; done: number; total: number };
+
+/** What a file import is told beside the file: a PDF's Pages Become switch. */
+export type FileImportOptions = { pdfKind?: PdfKindChoice };
 
 /** A slide page's speaker notes and hidden flag, for the Slide Deck. */
 type ImportedSlides = (
@@ -174,11 +182,13 @@ export function useTabImport({
     format: FileImportFormat,
     file: File,
     onStage?: (stage: FileImportStage) => void,
+    options: FileImportOptions = {},
   ): Promise<ImportOutcome> => {
     const active = tabs.find((t) => t.id === activeId);
     if (active?.locked) {
       return { status: 'error', error: 'This tab is locked. Unlock it before importing.' };
     }
+    if (format === 'pdf') return importPdfIntoActiveTab(active, file, onStage, options);
     const [{ importOfficeFile, officeErrorMessage }, { isOfflineIdSync }] = await Promise.all([
       import('@/lib/office-import'),
       import('@/lib/offline/offline-store'),
@@ -202,6 +212,43 @@ export function useTabImport({
     return result.failures.length > 0
       ? { status: 'done', failures: result.failures }
       : { status: 'done' };
+  };
+
+  // Import a PDF into the active tab (docs/specs/020-import-export/pdf-import.md): each page drawn in the browser by
+  // the lazily loaded PDF.js, stored through the import image pipeline as a picture, then the same single undo step.
+  // A slide deck or an article keeps its kind; an empty tab takes the switch's, or the first page's. Never throws.
+  const importPdfIntoActiveTab = async (
+    active: Tab | undefined,
+    file: File,
+    onStage: ((stage: FileImportStage) => void) | undefined,
+    options: FileImportOptions,
+  ): Promise<ImportOutcome> => {
+    const [{ importPdfFile, pdfErrorMessage }, { isOfflineIdSync }] = await Promise.all([
+      import('@/lib/pdf-import'),
+      import('@/lib/offline/offline-store'),
+    ]);
+    const offline = !!documentId && isOfflineIdSync(documentId);
+    const tabKind = active ? pdfKindFor(active) : 'choose';
+    const result = await importPdfFile(file, {
+      tabName: active?.name ?? '',
+      offline,
+      kind: options.pdfKind ?? 'auto',
+      fixedKind: tabKind === 'slide' || tabKind === 'article' ? tabKind : null,
+      createSession: async () => {
+        const { createBrowserImportImageSession } = await import('@/lib/import-images/browser');
+        return createBrowserImportImageSession({ ownerId, documentId, offline });
+      },
+      onStage,
+    });
+    if (!result.ok)
+      return { status: 'error', error: pdfErrorMessage(result.failure, result.count) };
+    replaceActiveTabContent(result.tab);
+    track('Tab', 'Imported', 'PDF');
+    return {
+      status: 'done',
+      summary: result.summary,
+      ...(result.failures.length > 0 ? { failures: result.failures } : {}),
+    };
   };
 
   return {

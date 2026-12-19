@@ -106,7 +106,7 @@ const IMAGE_REASONS: readonly ImageReason[] = [
   'over-cap',
 ];
 
-function imageWhy(reason: ImageReason): string {
+export function imageWhy(reason: ImageReason): string {
   switch (reason) {
     case 'unsupported':
       return "their format can't be shown in a browser (EMF, WMF or TIFF)";

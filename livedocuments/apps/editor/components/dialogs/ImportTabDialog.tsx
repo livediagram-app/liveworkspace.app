@@ -13,6 +13,7 @@ import type { ImportOutcome } from '@/lib/import-tab';
 import { ImportReport } from '@liveworkspace/workbench/components/dialogs/ImportReport';
 import type {
   FileImportFormat,
+  FileImportOptions,
   FileImportStage,
   ImportFormat as Format,
   TextImportFormat,
@@ -32,13 +33,17 @@ type ImportTabDialogProps = {
   // Runs a text import (the paste/write path) for the chosen format,
   // bypassing the file picker (docs/specs/020-import-export/markdown-import.md).
   onImportText: (format: TextImportFormat, text: string) => Promise<ImportOutcome>;
-  // Runs a Word or PowerPoint import of a dropped or chosen file (docs/specs/020-import-export/office-import.md),
-  // reporting its stage as it goes.
+  // Runs a Word, PowerPoint or PDF import of a dropped or chosen file (docs/specs/020-import-export/office-import.md,
+  // pdf-import.md), reporting its stage as it goes.
   onImportFileFormat: (
     format: FileImportFormat,
     file: File,
     onStage: (stage: FileImportStage) => void,
+    options: FileImportOptions,
   ) => Promise<ImportOutcome>;
+  // A PDF onto an empty tab: its panel offers the choice of slides or an article (pdf-import.md "Slides or an
+  // article"); elsewhere the tab keeps its kind.
+  choosesPdfKind?: boolean;
   // The formats offered, in catalogue order; absent offers every one (docs/specs/007-editor/pages-mode.md
   // "Import"); a single format opens straight at its panel.
   formats?: readonly Format[];
@@ -90,6 +95,13 @@ const FORMATS: FormatEntry[] = [
     description: 'A .pptx from PowerPoint or Google Slides. Becomes slide pages.',
     note: { article: 'importTabs', label: 'How PowerPoint import works' },
   },
+  {
+    key: 'pdf',
+    kind: 'file',
+    title: 'PDF',
+    description: 'A .pdf from anywhere. Becomes one picture per page.',
+    note: { article: 'importTabs', label: 'How PDF import works' },
+  },
 ];
 
 // Counterpart to ExportTabDialog: pick a format to import INTO the current
@@ -99,9 +111,9 @@ const FORMATS: FormatEntry[] = [
 // Errors render inline; on success the dialog closes.
 type DoneOutcome = Extract<ImportOutcome, { status: 'done' }>;
 
-// An import shows its report when part of it could not land.
+// An import shows its report when part of it could not land, or when it has a closing note (a PDF's page count).
 function needsReport(outcome: DoneOutcome): boolean {
-  return (outcome.failures?.length ?? 0) > 0;
+  return (outcome.failures?.length ?? 0) > 0 || !!outcome.summary;
 }
 
 export function ImportTabDialog({
@@ -111,6 +123,7 @@ export function ImportTabDialog({
   onImportFileFormat,
   onClose,
   formats,
+  choosesPdfKind = false,
 }: ImportTabDialogProps) {
   const titleId = useId();
   const offered = formats ? FORMATS.filter((f) => formats.includes(f.key)) : FORMATS;
@@ -143,7 +156,11 @@ export function ImportTabDialog({
       />
       <div className="flex-1 overflow-y-auto px-6 py-5">
         {report ? (
-          <ImportReport failures={report.failures} onDone={onClose} />
+          <ImportReport
+            failures={report.failures}
+            {...(report.summary ? { summary: report.summary } : {})}
+            onDone={onClose}
+          />
         ) : (
           <ImportChooser
             tabName={tabName}
@@ -154,6 +171,7 @@ export function ImportTabDialog({
             onImportFile={onImportFile}
             onImportText={onImportText}
             onImportFileFormat={onImportFileFormat}
+            choosesPdfKind={choosesPdfKind}
             onDone={(outcome) => (needsReport(outcome) ? setReport(outcome) : onClose())}
           />
         )}
@@ -173,6 +191,7 @@ function ImportChooser({
   onImportFileFormat,
   onDone,
   single,
+  choosesPdfKind,
 }: {
   tabName: string;
   activeFormat: FormatEntry | null;
@@ -183,6 +202,7 @@ function ImportChooser({
   onImportText: ImportTabDialogProps['onImportText'];
   onImportFileFormat: ImportTabDialogProps['onImportFileFormat'];
   onDone: (outcome: Extract<ImportOutcome, { status: 'done' }>) => void;
+  choosesPdfKind: boolean;
 }) {
   return (
     <>
@@ -209,7 +229,10 @@ function ImportChooser({
               />
             ) : null
           }
-          onImportFile={(file, onStage) => onImportFileFormat(activeFormat.key, file, onStage)}
+          choosesPdfKind={choosesPdfKind}
+          onImportFile={(file, onStage, options) =>
+            onImportFileFormat(activeFormat.key, file, onStage, options)
+          }
           onDone={onDone}
           onBack={single ? undefined : () => onPick(null)}
         />
@@ -254,10 +277,10 @@ function ImportChooser({
 }
 
 function FormatIcon({ kind }: { kind: Format }) {
-  // Word and PowerPoint show their logos; our own JSON and Markdown keep a text badge.
+  // Word and PowerPoint show their logos; JSON, Markdown and PDF (no one tool's file) keep a text badge.
   if (kind === 'word') return <BrandLogo mark={WORD_LOGO} />;
   if (kind === 'powerpoint') return <BrandLogo mark={POWERPOINT_LOGO} />;
-  const label = kind === 'markdown' ? 'md' : 'json';
+  const label = kind === 'markdown' ? 'md' : kind === 'pdf' ? 'pdf' : 'json';
   return (
     <svg width="36" height="20" viewBox="0 0 36 20" aria-hidden>
       <rect
