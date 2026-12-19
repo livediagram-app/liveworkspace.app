@@ -84,12 +84,21 @@ const DIAGRAM_BUILDERS = [
   'tools:sequence',
 ];
 
+// The Arrow and the Line, Shapes' last basics (Work Tracker 1977, Thomas 2026-12-19: "In fact move Arrow and Line to Basic
+// Shapes from Draw"): the gallery's Basic side shows them after the five shapes they join (shapes-sides.ts), in every
+// mode, and the Draw category no longer holds them. The tiles are the same, so their tool, tooltip and key are too.
+const SHAPES_CONNECTORS = ['tools:arrow', 'tools:line'];
+
+// Draw's own tiles less the Arrow and the Line, which are Shapes': the pens and the Polygon.
+const DRAW_TILES = tilesExcept('draw', ...SHAPES_CONNECTORS);
+
 // Diagram's Shapes: its own tiles, the BPMN notation (docs/specs/009-elements/bpmn.md "The palette"), then the other
 // notations' own tiles and the tiles they borrow from other categories (docs/specs/010-palette/
 // palette-top-level-categories.md "The Shapes gallery's groups", Work Tracker 1965). Its gallery sorts them into
 // their groups (shapes-sides.ts); a tile two groups share is listed here once.
 const DIAGRAM_SHAPES = [
   ...tilesForCategory('shapes').map((t) => t.id),
+  ...SHAPES_CONNECTORS,
   DIVIDE,
   ...tilesForCategory('bpmn').map((t) => t.id),
   DIVIDE,
@@ -217,7 +226,7 @@ const DIAGRAM: PaletteLayout = {
     { id: 'my-shapes' },
     // Comments and assigned actions belong to every mode, so their two Collaborate tiles stay here.
     { id: 'write', tiles: WRITE_WITH_COMMENTS },
-    { id: 'draw' },
+    { id: 'draw', tiles: DRAW_TILES },
     // Build spread over Concepts and Layout (owner, 2026-11-19; docs/specs/010-palette/build-category.md). Concepts:
     // the builders, then the concept graphics (docs/specs/009-elements/concept-graphics.md) and the Sankey, a flow
     // drawn as wide as what it carries.
@@ -255,7 +264,8 @@ const WORKSHOP: PaletteLayout = {
         'open:collab-react',
       ],
     },
-    { id: 'shapes' },
+    // The basic shapes, then the Arrow and the Line (Work Tracker 1977).
+    { id: 'shapes', tiles: [...tilesForCategory('shapes').map((t) => t.id), ...SHAPES_CONNECTORS] },
     { id: 'my-shapes' },
     // Words and notes, then a table and a checklist to keep them in. No Page or Annotation; and a Sankey reports on a
     // flow, mind maps and flowcharts build a diagram: a session does not stop for them.
@@ -269,7 +279,10 @@ const WORKSHOP: PaletteLayout = {
         'tools:checklist',
       ],
     },
-    { id: 'draw', tiles: tilesExcept('draw', 'tools:shape-pen', 'tools:polygon') },
+    {
+      id: 'draw',
+      tiles: tilesExcept('draw', 'tools:shape-pen', 'tools:polygon', ...SHAPES_CONNECTORS),
+    },
     // Diagram's Layout (docs/specs/010-palette/build-category.md): a board is laid out in frames and lanes and its
     // notes labelled with badges and step numbers, as a diagram is, with the Timeline (Workshop has no Concepts).
     { id: 'layout', tiles: WORKSHOP_LAYOUT_TILES },

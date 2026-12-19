@@ -50,7 +50,7 @@ describe('the Shapes gallery’s sides', () => {
     );
     // docs/specs/010-palette/palette-top-level-categories.md "The Shapes gallery's groups": its counts.
     expect(Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]))).toEqual({
-      basic: 5,
+      basic: 7,
       flowchart: 9,
       bpmn: 14,
       uml: 16,
@@ -59,6 +59,21 @@ describe('the Shapes gallery’s sides', () => {
       wireframe: 7,
       other: 3,
     });
+    // Work Tracker 1977: Basic is the five shapes, then the Arrow and the Line that join them.
+    expect(groups.basic).toEqual([
+      'shapes:square',
+      'shapes:circle',
+      'shapes:diamond',
+      'shapes:triangle',
+      'shapes:hexagon',
+      'tools:arrow',
+      'tools:line',
+    ]);
+    expect(
+      Object.fromEntries(
+        shapesBySide(shapes('workshop')).map((g) => [g.side, g.tiles.map((t) => t.id)]),
+      ).basic!.slice(-2),
+    ).toEqual(['tools:arrow', 'tools:line']);
     // A shape a notation uses is in its group too, from the one tile.
     expect(groups.flowchart).toEqual(expect.arrayContaining(['shapes:square', 'shapes:diamond']));
     expect(groups.architecture).toEqual(

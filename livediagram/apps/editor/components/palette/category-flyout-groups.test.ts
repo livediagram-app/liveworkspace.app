@@ -72,7 +72,6 @@ describe('a flyout’s groups', () => {
     expect(flyoutGroups('draw', tiles('diagram', 'draw')).map((g) => g.title)).toEqual([
       'Pens',
       'Outlines',
-      'Connectors',
     ]);
     expect(flyoutGroups('layout', tiles('diagram', 'layout')).map((g) => g.title)).toEqual([
       'Grouping',

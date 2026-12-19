@@ -62,14 +62,14 @@ draw"): the mode switch's chip names the mode in use, and the bar shows only in 
 Draw never sits beside the mode's; where a line names both it says which ("the Draw category", "Draw mode"). The category ids, which persist in the strip's state, palette layouts and
 telemetry, are unchanged; only the label, the blurb and the group names move.
 
-| Was (id)              | Now                          | Why                                                                                                                                                                                       |
-| --------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Concepts (`concepts`) | **Diagrams**                 | It holds the diagrams: the structures that grow as you type, then the layers, funnels, cycles and the Sankey                                                                              |
-| Layout (`layout`)     | **Containers**               | Lanes, frames, stacks, boundaries and tables lead it, with the parts and pictures that go in them                                                                                         |
-| Write (`write`)       | **Text**                     | Text, pages, notes and comments: the words                                                                                                                                                |
-| Draw (`draw`)         | **Pen**, then **Draw** again | The pens, highlighter, polygon and arrows: what a stroke makes. Named Pen to stay clear of Draw mode, then Draw again at the owner's word (Work Tracker 1921); "pen" stays a search alias |
-| Tech (`technology`)   | **Tech**                     | Kept, then folded into Icons as its Tech side (Work Tracker 1910); the id opens Icons on that side                                                                                        |
-| Diagrams (`diagrams`) | **C4 model**                 | The unused C4 catalogue category gave its name up so Diagrams is one place                                                                                                                |
+| Was (id)              | Now                          | Why                                                                                                                                                                                                                                                  |
+| --------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Concepts (`concepts`) | **Diagrams**                 | It holds the diagrams: the structures that grow as you type, then the layers, funnels, cycles and the Sankey                                                                                                                                         |
+| Layout (`layout`)     | **Containers**               | Lanes, frames, stacks, boundaries and tables lead it, with the parts and pictures that go in them                                                                                                                                                    |
+| Write (`write`)       | **Text**                     | Text, pages, notes and comments: the words                                                                                                                                                                                                           |
+| Draw (`draw`)         | **Pen**, then **Draw** again | The pens, highlighter and polygon: what a stroke makes (the Arrow and the Line moved to Shapes' Basic, Work Tracker 1977). Named Pen to stay clear of Draw mode, then Draw again at the owner's word (Work Tracker 1921); "pen" stays a search alias |
+| Tech (`technology`)   | **Tech**                     | Kept, then folded into Icons as its Tech side (Work Tracker 1910); the id opens Icons on that side                                                                                                                                                   |
+| Diagrams (`diagrams`) | **C4 model**                 | The unused C4 catalogue category gave its name up so Diagrams is one place                                                                                                                                                                           |
 
 Flyout groups that would repeat their category's name are renamed with it: Diagrams opens with **Structures**
 (was Diagrams), Containers' first group is **Grouping** (was Containers), and Text's first group is **Words** (was Text).
@@ -132,7 +132,7 @@ In the rail's order (Diagram mode; the counts are Diagram's):
 
 | Group            | What it holds                                                                                                                                                                                                                | Count |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **Basic**        | Square, Circle, Diamond, Triangle, Hexagon                                                                                                                                                                                   | 5     |
+| **Basic**        | Square, Circle, Diamond, Triangle, Hexagon, then the Arrow and the Line that join them                                                                                                                                       | 7     |
 | **Flowchart**    | Stadium (start and end), Square (process), Diamond (decision), Parallelogram (input and output), Document, Cylinder (database), Trapezoid (manual step), Hexagon (preparation), Circle (connector)                           | 9     |
 | **BPMN**         | Every BPMN tile: the three events, Task, User Task, Sub-Process, the three gateways, Data Object, Data Store, Pool, Message Flow, Association ([BPMN](../009-elements/bpmn.md))                                              | 14    |
 | **UML**          | Class, Actor, Use Case, System (the Boundary), State, Initial, Final, Decision, Fork / Join, Sequence (the Sequence diagram), and the connectors Association, Inheritance, Realization, Dependency, Aggregation, Composition | 16    |
@@ -168,6 +168,12 @@ In the rail's order (Diagram mode; the counts are Diagram's):
     part); the ER connectors carry crow's-foot cardinality at both ends (One to One `one`/`one`, One to Many
     `one`/`many`, Many to Many `many`/`many`, Zero or Many `one`/`zero-or-many`). The heads are the canvas's own
     (`ArrowheadShape`), so nothing new is drawn.
+- **The Arrow and the Line are Basic's** (Thomas, 2026-12-19, Work Tracker 1977: "In fact move Arrow and Line to Basic
+  Shapes from Draw"), after the five shapes, in every editor whose palette offers them (livediagram's Diagram and
+  Workshop, livedocuments' slides and pages, where the Polygon sits before them; livedesign and liveknowledge offer
+  neither). They left the Draw category, which keeps the pens, the Highlighter and the Polygon. The tiles are the same
+  (`tools:arrow`, `tools:line`): the same tool, tooltip and key (`A` for the Arrow, with the gallery closed too), and
+  Popular, Quick Pick and Search list each once.
 - **Glyphs.** Each group's rail glyph is one of its tiles: Basic's Square, Flowchart's Document, BPMN's Exclusive
   Gateway, UML's Class, Entities' Entity, Architecture's Server, Wireframe's Browser,
   Other's Star.

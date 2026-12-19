@@ -70,7 +70,7 @@ describe('the category bar’s categories', () => {
       paletteCategoriesFor('diagram').find((c) => c.id === id)!.tiles!;
     const groups = (id: string) => flyoutGroups(id, tilesOf(id)).map((g) => g.title);
     expect(groups('write')).toEqual(['Words', 'Notes', 'Comments']);
-    expect(groups('draw')).toEqual(['Pens', 'Outlines', 'Connectors']);
+    expect(groups('draw')).toEqual(['Pens', 'Outlines']);
     expect(groups('layout')).toEqual(['Grouping', 'Parts', 'Pictures', 'Files']);
     expect(groups('concepts')).toEqual(['Structures', 'Layers', 'Process', 'Relationships']);
   });
