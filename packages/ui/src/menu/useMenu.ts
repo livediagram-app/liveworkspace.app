@@ -330,10 +330,13 @@ export function useMenu({
       e.preventDefault();
     };
     // M11: focus moving somewhere outside the menu (and outside its submenus) closes it. A blur to
-    // nowhere is a press (Safari does not focus a pressed button) and leaves it open.
+    // nowhere is a press (Safari does not focus a pressed button) and leaves it open. A press on its
+    // own trigger is left to the trigger: closed here on the press, its click then opened the menu
+    // again, so a second click on a menu button never closed it.
     const onFocusOut = (e: FocusEvent) => {
       const next = e.relatedTarget;
       if (!(next instanceof Element) || ownsFocus(element, next)) return;
+      if (latest.current.trigger?.contains(next)) return;
       latest.current.onClose();
     };
     element.addEventListener('keydown', onKeyDown);
