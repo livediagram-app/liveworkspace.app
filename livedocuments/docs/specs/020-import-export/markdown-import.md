@@ -45,17 +45,18 @@ left one A4 article, the deck's slides and the infographic's theme gone.
 Every format card the dialog shows, by the tab's kind (its first page's, [Pages](../007-editor/pages-mode.md) "One
 kind a tab"):
 
-| Tab         | JSON | Markdown | Word | PowerPoint |
-| ----------- | ---- | -------- | ---- | ---------- |
-| Empty       | yes  | yes      | yes  | yes        |
-| Article     | yes  | yes      | yes  | no         |
-| Slide deck  | yes  | no       | no   | yes        |
-| Infographic | yes  | no       | no   | no         |
-| Flashcards  | yes  | no       | no   | no         |
+| Tab         | JSON | Markdown | Word | PowerPoint | PDF |
+| ----------- | ---- | -------- | ---- | ---------- | --- |
+| Empty       | yes  | yes      | yes  | yes        | yes |
+| Article     | yes  | yes      | yes  | no         | yes |
+| Slide deck  | yes  | no       | no   | yes        | yes |
+| Infographic | yes  | no       | no   | no         | no  |
+| Flashcards  | yes  | no       | no   | no         | no  |
 
 On an empty tab, Markdown and Word make it an article and PowerPoint makes it a slide deck
-([Word and PowerPoint import](office-import.md)). A tab offered JSON alone opens straight at the JSON panel, as
-any single format does. A Markdown, Word or PowerPoint file dropped on the canvas of a tab that does not take it is
+([Word and PowerPoint import](office-import.md)); a PDF makes it either, by its first page or the panel's switch,
+and on an article or a slide deck tab keeps the tab's kind ([PDF import](pdf-import.md)). A tab offered JSON alone opens straight at the JSON panel, as
+any single format does. A Markdown, Word, PowerPoint or PDF file dropped on the canvas of a tab that does not take it is
 told which tabs do ("A Markdown file imports into an article or an empty tab."), not pointed at Import.
 
 ## How it's triggered: the Import dialog
