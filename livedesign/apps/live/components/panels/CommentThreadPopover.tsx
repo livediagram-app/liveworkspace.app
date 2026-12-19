@@ -44,7 +44,10 @@ type CommentThreadPopoverProps = {
   selfId: string;
 };
 
-const WIDTH = 288;
+// Wide enough for the header's full row (title, Send to Plan, Resolved + Reopen, close), so close never hangs off
+// the edge; the title gives way first if a translation runs longer.
+export const COMMENT_POPOVER_WIDTH = 304;
+const WIDTH = COMMENT_POPOVER_WIDTH;
 const GAP = 12;
 
 /**
@@ -145,8 +148,11 @@ export function CommentThreadPopover({
         style={{ left: pos.left, top: pos.top, width: WIDTH }}
       >
         {/* A plain row, not a <header>: inside the dialog a header read as a second banner landmark. */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2 dark:border-slate-800">
-          <h3 id={titleId} className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 dark:border-slate-800">
+          <h3
+            id={titleId}
+            className="min-w-0 truncate text-xs font-semibold text-slate-800 dark:text-slate-100"
+          >
             Comments
             {comments.length > 0 ? (
               <span className="ml-1 font-normal text-slate-500 dark:text-slate-400">
@@ -154,7 +160,7 @@ export function CommentThreadPopover({
               </span>
             ) : null}
           </h3>
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <ThreadSendToPlan elementId={elementId} words={comments[0]?.text ?? ''} />
             {comments.length > 0 && canComment ? (
               <CommentResolveToggle
