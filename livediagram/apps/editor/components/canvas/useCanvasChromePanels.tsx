@@ -2,7 +2,6 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import {
   ToolViewPortal,
   useToolView,
@@ -13,7 +12,7 @@ import { participantKey } from '@/lib/identity';
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import type { useCornerDocking } from '@/hooks/ui/useCornerDocking';
 import type { PanelId } from '@/lib/panel-layout';
-import { loadLayersPanel } from '@/lib/editor-deferred-code';
+import { LayersPanel, SessionPopover, TidyUpPopover } from '@/lib/editor-deferred-code';
 import { visibleLayerElements } from '@livediagram/document';
 import { ItemToolsHost } from '@/components/panels/ItemToolsHost';
 import { LazyExplorer } from '@/components/panels/LazyExplorer';
@@ -26,12 +25,11 @@ import { stripSegmentGone, type SessionStripTools } from './SessionClusterStrip'
 import { tidyUpOffered } from './tidy-up-actions';
 import { useWithheldExplorerCloses } from '@liveworkspace/workbench/components/canvas/useWithheldExplorerCloses';
 
-// Layers is a tool most visits never open (its code fetched once the editor is idle, lib/editor-deferred-code.ts),
-// drawn inside Tools while Tools is at it; its tool's skeleton holds the place while its code arrives.
-const LayersPanel = dynamic(loadLayersPanel, {
-  ssr: false,
-  loading: () => <ToolSkeleton label="Loading Layers" />,
-});
+// Layers, Tidy and the session tools are tools most visits never open, drawn inside Tools while Tools is at them. Their
+// code is fetched once the editor is idle (lib/editor-deferred-code.ts), and each is a lazy panel, so once it is in the
+// tool draws in its first commit at its own size; a next/dynamic body suspends once even with its code in and draws
+// the skeleton first, which made a pinned Layers or Tidy open large and then shrink (Work Tracker 1959). Opened before
+// its code is in, its tool's skeleton holds the place (Tools waits for it out of sight, useToolReveal).
 
 // Lazy-load CommentsPanel: only mounts when the active tab has at
 // least one element with comments. It stacks below the Palette (the
@@ -42,20 +40,6 @@ const CollaboratePanel = dynamic(
   () => import('@/components/panels/CollaboratePanel').then((m) => m.CollaboratePanel),
   { ssr: false },
 );
-
-// Lazy for the same reason: the session tools' views (docs/specs/012-collaboration/session-tools.md
-// "The Session strip") load the first time Tools opens at Timer, Vote or Poll.
-const SessionPopover = dynamic(() => import('./SessionPopover').then((m) => m.SessionPopover), {
-  ssr: false,
-  loading: () => <ToolSkeleton label="Loading" />,
-});
-
-// Lazy for the same reason: Tidy (docs/specs/008-canvas/layout-cleanup.md "The Tidy Up button") loads the first time
-// Tools opens at it.
-const TidyUpPopover = dynamic(() => import('./TidyUpPopover').then((m) => m.TidyUpPopover), {
-  ssr: false,
-  loading: () => <ToolSkeleton label="Loading Tidy" />,
-});
 
 // And the Magnifier's settings (docs/specs/008-canvas/magnifier.md "The settings popover"), on the first press of
 // its button.
