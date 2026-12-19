@@ -10,6 +10,7 @@
     "./images": "./src/images/image-limits.ts",
     "./item-tier": "./src/item-tier/index.ts",
     "./provider": "./src/provider/index.ts",
+    "./terms-consent": "./src/TermsConsent.tsx",
     "./testing": "./src/testing.ts",
     "./testing/who": "./src/testing-who.tsx",
     "./usage-list": "./src/usage-list/UsageList.tsx"

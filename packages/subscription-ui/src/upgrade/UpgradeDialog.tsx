@@ -29,6 +29,7 @@ import {
   type SubscribeFor,
 } from './upgrade-model';
 import { ProHelp } from '../ProHelp';
+import { TermsConsent } from '../TermsConsent';
 
 const FOR_OPTIONS: readonly SegmentedOption<SubscribeFor>[] = [
   {
@@ -231,20 +232,24 @@ export function UpgradeDialog({ target, onClose }: { target: UpgradeTarget; onCl
           </Callout>
         ) : null}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <p className="min-w-0 flex-[1_1_17rem] text-xs leading-normal text-slate-500 dark:text-slate-400">
-            {signedOut
-              ? 'Pro belongs to an account, so it follows you to every device.'
-              : action.kind === 'none'
-                ? `${action.reason}.`
-                : 'Everything on Free stays free. Nothing is deleted when you reach a limit, on any tier.'}
-            {/* The phone's footer price has room for its period only: the header says this on wider screens. */}
-            {!signedOut && action.kind !== 'none' && who === 'me' ? (
-              <span data-upgrade-cancel-phone className="sm:hidden">
-                {' '}
-                Cancel any time.
-              </span>
-            ) : null}
-          </p>
+          <div className="flex min-w-0 flex-[1_1_17rem] flex-col gap-1 text-xs leading-normal text-slate-500 dark:text-slate-400">
+            <p className="m-0">
+              {signedOut
+                ? 'Pro belongs to an account, so it follows you to every device.'
+                : action.kind === 'none'
+                  ? `${action.reason}.`
+                  : 'Everything on Free stays free. Nothing is deleted when you reach a limit, on any tier.'}
+              {/* The phone's footer price has room for its period only: the header says this on wider screens. */}
+              {!signedOut && action.kind !== 'none' && who === 'me' ? (
+                <span data-upgrade-cancel-phone className="sm:hidden">
+                  {' '}
+                  Cancel any time.
+                </span>
+              ) : null}
+            </p>
+            {/* What pressing the button agrees to, before the checkout (subscription.md "The terms before payment"). */}
+            {action.kind === 'checkout' ? <TermsConsent className="" /> : null}
+          </div>
           <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-end">
             <TierPrice
               tier={tier}
