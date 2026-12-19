@@ -40,6 +40,9 @@ export type Limits = {
   /** Whether the owner's liveplanner calendar feeds answer (Subscribe to Calendar, a plan's and My Work's). Pro only
    *  (owner, 2026-12-10, Work Tracker 1666): on Free a feed cannot be made, and one made before answers empty. */
   calendarFeeds: boolean;
+  /** Whether livedocuments records who opened the owner's shared documents and how far they read (Reader Insights).
+   *  Pro only (Thomas, 2026-12-18, Work Tracker 1933): on Free nothing is recorded, and what was is kept. */
+  readerInsights: boolean;
   /** One credit is one AI operation, per owner, per month. */
   aiCreditsPerMonth: number;
   imageStorageBytes: number;
@@ -74,6 +77,7 @@ const FREE: Limits = {
   publicRoadmaps: 0,
   publicKnowledgebases: 0,
   calendarFeeds: false,
+  readerInsights: false,
   aiCreditsPerMonth: 50,
   imageStorageBytes: 500 * MB,
   imageMaxBytes: IMAGE_MAX_BYTES,
@@ -94,6 +98,7 @@ const PRO: Limits = {
   publicRoadmaps: null,
   publicKnowledgebases: null,
   calendarFeeds: true,
+  readerInsights: true,
   aiCreditsPerMonth: 500,
   imageStorageBytes: 25 * GB,
   imageMaxBytes: IMAGE_MAX_BYTES,

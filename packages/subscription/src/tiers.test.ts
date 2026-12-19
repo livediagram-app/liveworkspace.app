@@ -34,6 +34,7 @@ describe('the tiers', () => {
       publicRoadmaps: 0,
       publicKnowledgebases: 0,
       calendarFeeds: false,
+      readerInsights: false,
       aiCreditsPerMonth: 50,
       imageStorageBytes: 500 * MB,
       imageMaxBytes: 25 * MB,
@@ -53,6 +54,7 @@ describe('the tiers', () => {
       publicRoadmaps: null,
       publicKnowledgebases: null,
       calendarFeeds: true,
+      readerInsights: true,
       aiCreditsPerMonth: 500,
       imageStorageBytes: 25 * GB,
       imageMaxBytes: 25 * MB,
@@ -72,6 +74,7 @@ describe('the tiers', () => {
       publicRoadmaps: null,
       publicKnowledgebases: null,
       calendarFeeds: true,
+      readerInsights: true,
       aiCreditsPerMonth: 500,
       imageStorageBytes: 25 * GB,
       imageMaxBytes: 25 * MB,
@@ -166,6 +169,7 @@ describe('the first tier that includes a limit', () => {
     expect(firstTierWith('automationRules')).toBe('free');
     expect(firstTierWith('ownAiKey')).toBe('free');
     expect(firstTierWith('calendarFeeds')).toBe('pro');
+    expect(firstTierWith('readerInsights')).toBe('pro');
   });
 
   it('falls back to Pro for a limit no tier includes', () => {
