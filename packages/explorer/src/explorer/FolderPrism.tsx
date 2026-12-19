@@ -13,6 +13,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type CSSProperties,
   type HTMLAttributes,
   type ReactNode,
@@ -217,6 +218,7 @@ export function PrismFolder({
   dropOver,
   onOpen,
   papers,
+  papersArrive = false,
   rename,
   marker,
   menuButton,
@@ -233,6 +235,9 @@ export function PrismFolder({
   // Undefined while it is renamed.
   onOpen: (() => void) | undefined;
   papers: readonly PaperShown[];
+  // Its papers come after it is drawn (its previews were not known when it mounted): each fades in as it arrives
+  // (one-explorer.md "Papers"). Papers known at mount show at once.
+  papersArrive?: boolean;
   // The rename field in place of the name, while renaming.
   rename: ReactNode;
   marker?: ReactNode;
@@ -268,7 +273,11 @@ export function PrismFolder({
         className="absolute inset-0 cursor-pointer rounded-[18px] focus-visible:outline-none"
       >
         {/* The papers stand inside the back, clipped to it, and never take the pointer: the button under them does. */}
-        <span aria-hidden className="lw-prism-papers">
+        <span
+          aria-hidden
+          data-prism-arrive={papersArrive ? '' : undefined}
+          className="lw-prism-papers"
+        >
           {papers.map((paper) => (
             <span
               key={paper.key}
@@ -363,6 +372,8 @@ export const FolderPrismCard = memo(function FolderPrismCard({
   const bits = useFolderBits(folder);
   const { folders, renderThumbnail, words } = useExplorer();
   const inside = useFolderInside(folder, preview);
+  // Its previews not known yet as it mounts: the papers they bring fade in as they arrive.
+  const [papersArrive] = useState(preview === undefined);
   const menu = useRowMenu({ disabled: renaming });
   const drop = useDropTarget({ teamId: folder.teamId, folderId: folder.id });
   const drag = useFolderDrag(folder, renaming);
@@ -411,6 +422,7 @@ export const FolderPrismCard = memo(function FolderPrismCard({
       dropOver={drop.over}
       onOpen={renaming ? undefined : bits.open}
       papers={papers}
+      papersArrive={papersArrive}
       rename={
         renaming ? (
           <InlineRenameInput
