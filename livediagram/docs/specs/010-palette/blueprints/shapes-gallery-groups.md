@@ -3,16 +3,16 @@
 Derived from [Palette top-level categories](../palette-top-level-categories.md) "The Shapes gallery's groups" and
 [Canvas and palette](../../008-canvas/canvas-and-palette.md) "Shapes category". Work Tracker 1965.
 
-| File                                                                                | Role                                                                                        |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `../packages/workbench/src/components/palette/shapes-sides.ts`                      | `SHAPES_SIDE_DEFS`: each group's name, glyph, listed ids (own and shared) and own-id prefix |
-| `../packages/workbench/src/components/palette/PreviewGalleryTab.tsx`                | Search over each tile once; a hit grouped under the first group holding it                  |
-| `packages/document/src/notation-variants.ts`                                        | `applyNotationVariant`: the UML and ER tiles' variants on existing kinds                    |
-| `packages/document/src/arrow-flows.ts`                                              | `ArrowFlow`, `ARROW_FLOW_LOOKS`: BPMN's flows and the UML and ER connectors as arrow fields |
-| `packages/document/src/shape-variants.ts`                                           | The variant chain: C4, BPMN, notation, then shared                                          |
-| `apps/editor/components/palette/tile-defs/notation-tiles.tsx`                       | The `uml:`, `erd:`, `network:` and `arch:` tiles                                            |
-| `apps/editor/components/palette/palette-layouts.ts`                                 | Diagram's Shapes: its shapes, BPMN, the notation tiles and the shared tiles they borrow     |
-| `../packages/icons/src/icon-catalog-3.ts`, `../packages/workbench/src/lib/icons.ts` | The new line-art icons and their place in the Computing group                               |
+| File                                                                                | Role                                                                                           |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `../packages/workbench/src/components/palette/shapes-sides.ts`                      | `SHAPES_SIDE_DEFS`: each group's name, glyph, listed ids (own and shared) and own-id prefix    |
+| `../packages/workbench/src/components/palette/PreviewGalleryTab.tsx`                | Search over each tile once; a hit grouped under the first group holding it                     |
+| `packages/document/src/notation-variants.ts`                                        | `applyNotationVariant`: the UML and ER tiles' variants on existing kinds                       |
+| `packages/document/src/connector-looks.ts`                                          | `ConnectorFlow`, `CONNECTOR_LOOKS`: BPMN's flows and the UML and ER connectors as arrow fields |
+| `packages/document/src/shape-variants.ts`                                           | The variant chain: C4, BPMN, notation, then shared                                             |
+| `apps/editor/components/palette/tile-defs/notation-tiles.tsx`                       | The `uml:`, `erd:`, `network:` and `arch:` tiles                                               |
+| `apps/editor/components/palette/palette-layouts.ts`                                 | Diagram's Shapes: its shapes, BPMN, the notation tiles and the shared tiles they borrow        |
+| `../packages/icons/src/icon-catalog-3.ts`, `../packages/workbench/src/lib/icons.ts` | The new line-art icons and their place in the Computing group                                  |
 
 ## Domain and naming
 
@@ -21,7 +21,7 @@ Derived from [Palette top-level categories](../palette-top-level-categories.md) 
 | Group (side) | `ShapesSide`, `SHAPES_SIDE_DEFS`    | One notation down the rail                                                               |
 | Own tile     | `prefix`                            | A tile whose id starts with the group's prefix; a notation group needs one to be offered |
 | Shared tile  | an id in `tiles` without the prefix | A tile another group also shows, the same `PaletteTileDef`                               |
-| Flow         | `ArrowFlow`                         | A connector tile's look, spread onto the arrow it arms                                   |
+| Flow         | `ConnectorFlow`                     | A connector tile's look, spread onto the arrow it arms                                   |
 
 ## Behaviour and state
 
@@ -37,7 +37,7 @@ Derived from [Palette top-level categories](../palette-top-level-categories.md) 
   `applyBpmnVariant`, `applyNotationVariant`, then the shared one; `applyNotationVariant` returns null for another
   variant or another kind. Network and Architecture tiles are `{ type: 'icon', iconId }`; their glyph is the
   catalogue's own (`CatalogIconThumb`).
-- **Connectors.** A connector tile's `{ type: 'arrow', flow }` arms the arrow intent; `ARROW_FLOW_LOOKS[flow]` is
+- **Connectors.** A connector tile's `{ type: 'arrow', flow }` arms the arrow intent; `CONNECTOR_LOOKS[flow]` is
   spread onto the drawn arrow (`buildDrawnArrow`) and onto one pinned from a selected shape (`connectArrowTo`). A tile
   is pressed when the armed intent's flow is its own.
 
@@ -58,5 +58,5 @@ the editor loads on mount, showing the placeholder glyph until it lands.
 `shapes-sides.test.ts` (workbench): order, offering by own tile, shared tiles in each group as the same object,
 Other's catch-all. `shapes-gallery.test.ts` (each editor): every group offered has shapes, every tile is in at least
 one, and a tile in several is one definition. `notation-variants.test.ts`: every variant places its kind and fields.
-`arrow-flows.test.ts`: every flow's look uses heads the canvas draws. `palette-tile-defs.test.tsx` covers the new
+`connector-looks.test.ts`: every flow's look uses heads the canvas draws. `palette-tile-defs.test.tsx` covers the new
 tiles' names and glyphs.

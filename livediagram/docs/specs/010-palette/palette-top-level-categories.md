@@ -162,7 +162,7 @@ In the rail's order (Diagram mode; the counts are Diagram's):
     an optional caption, 16 anchors like any box), drawn in its 24-unit house style. Laptop, Switch, Firewall, Load
     Balancer and Queue are new catalogue icons (`laptop`, `network-switch`, `firewall`, `load-balancer`,
     `message-queue`), so the Icons gallery's Computing group gains them too.
-  - Connectors: arrow tiles that arm the arrow in a notation's look (`ARROW_FLOW_LOOKS`), as BPMN's Message Flow
+  - Connectors: arrow tiles that arm the arrow in a notation's look (`CONNECTOR_LOOKS`), as BPMN's Message Flow
     does: Association a plain line; Inheritance a hollow triangle; Realization the same, dashed; Dependency dashed
     with an open head; Aggregation and Composition a hollow or filled diamond at the start (draw from the whole to the
     part); the ER connectors carry crow's-foot cardinality at both ends (One to One `one`/`one`, One to Many
