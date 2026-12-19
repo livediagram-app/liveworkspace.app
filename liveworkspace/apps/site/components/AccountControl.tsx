@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { AccountMenu } from '@liveworkspace/account-menu';
+import { AccountMenuPlaceholder } from '@liveworkspace/account-menu/placeholder';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { signInHref, signUpHref } from '@/lib/accounts';
 import { signOut, useSession } from '@/lib/session';
@@ -41,8 +42,10 @@ export type SettingsControl = { onOpen: () => void; onPrepare: () => void };
 // avatar and name, opening the Explorer, Settings and Sign out; Settings opens the Settings panel over this page, in
 // place: the Explorer's own panel there (`settings`), else this control's own, its code fetched only when Settings is
 // approached. Signed out, the same control as Guest, opening Sign in and Create account, each back to this page. Until
-// the page knows who is signed in (lib/session.ts), the Guest button holds the place, unseen, so nothing jumps; with
-// Pro on it holds it a moment longer for someone signed in, until the subscription provider's code is in.
+// the page knows who is signed in (lib/session.ts), the control's skeleton holds the place (AccountMenuPlaceholder, the
+// one size every state takes), so nothing jumps; with Pro on it holds it a moment longer for someone signed in, until
+// the subscription provider's code is in (liveworkspace/docs/specs/010-site/site.md "The account control while it
+// loads").
 // `subscribed`: the page already has SiteSubscription around this control (the Explorer), so it adds none.
 export function AccountControl({
   settings = null,
@@ -72,14 +75,6 @@ export function AccountControl({
   );
   const close = useCallback(() => setOpen(false), []);
 
-  // The Guest button: the control for a visitor, and unseen, the control's place while it is not yet known who is
-  // here.
-  const guest = (unseen: boolean) => (
-    <div aria-hidden={unseen || undefined} className={unseen ? 'invisible' : undefined}>
-      <AccountMenu guest={{ signInHref: signInHref(here), signUpHref: signUpHref(here) }} />
-    </div>
-  );
-
   if (session.state === 'in') {
     const panel = settings ?? own;
     const menu = (
@@ -104,11 +99,13 @@ export function AccountControl({
     return (
       // The menu's Pro badge and Upgrade to Pro, and the Settings panel's Subscription, share one read of the
       // person's subscription.
-      <Suspense fallback={guest(true)}>
+      <Suspense fallback={<AccountMenuPlaceholder />}>
         <SignedInSubscription account="in">{menu}</SignedInSubscription>
       </Suspense>
     );
   }
 
-  return guest(session.state === 'checking');
+  if (session.state === 'checking') return <AccountMenuPlaceholder />;
+  // The Guest button, for a visitor.
+  return <AccountMenu guest={{ signInHref: signInHref(here), signUpHref: signUpHref(here) }} />;
 }

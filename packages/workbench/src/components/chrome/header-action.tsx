@@ -6,8 +6,10 @@ import { IconSlot } from '@liveworkspace/ui';
 // actions read as a row of tabs filling the header rather than little floating
 // pills. Shared by EditorHeader and AuthControls so Share / Copy / Sign in / the
 // account all match. The caller adds the tone (default slate, or the Share brand fill).
-export const HEADER_ACTION_BTN =
-  'flex h-full min-w-[3.75rem] cursor-pointer flex-col items-center justify-center gap-1 border-l border-slate-200 px-3 text-[10px] font-medium leading-none transition dark:border-slate-800';
+// The action's box alone, which the account control's loading skeleton (AuthControls) takes too.
+export const HEADER_ACTION_BOX =
+  'flex h-full min-w-[3.75rem] flex-col items-center justify-center gap-1 border-l border-slate-200 px-3 text-[10px] font-medium leading-none dark:border-slate-800';
+export const HEADER_ACTION_BTN = `${HEADER_ACTION_BOX} cursor-pointer transition`;
 
 // The slate tone of the header actions other than Share: Sign in, the account, Search.
 export const HEADER_ACTION_TONE =

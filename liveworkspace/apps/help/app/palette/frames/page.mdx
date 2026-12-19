@@ -36,6 +36,12 @@ That distinction is the whole element. Five behaviours follow from it:
 - **Frames can nest.** A smaller frame whose centre sits inside a bigger one travels with it, contents and all. An element inside two frames belongs to the smaller one, and frames that merely overlap don't drag each other along.
 - **Resizing the frame leaves its contents alone.** Only the outline grows, so you size the section around the work rather than scaling the work.
 
+<ForApps app="livediagram">
+
+Dragging an element, or a shape from the palette, over a frame lights its outline in blue with a soft glow, so you can see it will land inside. Only the innermost container lights (a boundary or stack inside the frame, say), and nothing lights where the drop would land outside.
+
+</ForApps>
+
 <Figure caption="A frame draws behind its cluster and carries the whole section when you drag it.">
   <FrameSection />
 </Figure>

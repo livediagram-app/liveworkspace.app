@@ -1,6 +1,5 @@
 'use client';
 
-import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { usePublishToolsItems } from '@liveworkspace/workbench/components/chrome/tools-door';
@@ -8,7 +7,7 @@ import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobi
 import { SlideDeckIcon } from '@/components/palette/palette-icons';
 import type { useCornerDocking } from '@/hooks/ui/useCornerDocking';
 import dynamic from 'next/dynamic';
-import { loadToolPanels } from '@/lib/editor-deferred-code';
+import { loadToolPanels, SlideDeckPanel } from '@/lib/editor-deferred-code';
 import type { CanvasChromeProps } from './CanvasChrome';
 
 // Each panel shows only while its tool is active, so they load on demand, together (./tool-panels); the editor
@@ -19,11 +18,7 @@ const SpotlightPanel = dynamic(() => loadToolPanels().then((m) => m.SpotlightPan
 });
 const EraserPanel = dynamic(() => loadToolPanels().then((m) => m.EraserPanel), { ssr: false });
 const FormatPanel = dynamic(() => loadToolPanels().then((m) => m.FormatPanel), { ssr: false });
-const SlideDeckPanel = dynamic(() => loadToolPanels().then((m) => m.SlideDeckPanel), {
-  ssr: false,
-  // Its empty shape while its code loads, so Tools never shows a blank (owner, 2026-11-17).
-  loading: () => <ToolSkeleton label="Loading Slide Deck" />,
-});
+// Slide Deck, drawn inside Tools, is a prefetched lazy panel (lib/editor-deferred-code.ts, Work Tracker 1959).
 
 // The five tool-config panels (docs/specs/008-canvas/laser-panel.md, docs/specs/008-canvas/spotlight-panel.md, docs/specs/008-canvas/eraser-panel.md,
 // docs/specs/008-canvas/format-panel.md, docs/specs/012-collaboration/presentation-mode.md), lifted out of useCanvasChromePanels. They are siblings in

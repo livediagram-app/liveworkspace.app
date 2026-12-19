@@ -1,13 +1,13 @@
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useState } from 'react';
 import {
-  BPMN_FLOW_LOOKS,
+  CONNECTOR_LOOKS,
   bestAnchorTowards,
   isBoxed,
   startsAtExactAnchor,
   type ArrowElement,
   type ArrowEnds,
-  type BpmnFlow,
+  type ConnectorFlow,
   type Element,
   type Tab,
 } from '@livediagram/document';
@@ -43,7 +43,7 @@ export function useArrowConnect({
   // Read when an arrow is armed (docs/specs/008-canvas/blueprints/selection-store.md).
   readSelection: () => Selection;
   setSelectedId: (id: string | null) => void;
-  beginDraw: (intent: { type: 'arrow'; ends?: ArrowEnds; flow?: BpmnFlow }) => void;
+  beginDraw: (intent: { type: 'arrow'; ends?: ArrowEnds; flow?: ConnectorFlow }) => void;
   commitTabs: (fn: (tabs: Tab[]) => Tab[]) => void;
   // Style memory (docs/specs/008-canvas/quick-style-panel.md): the connecting arrow is user-drawn.
   styleNewElement: <T extends Element>(el: T) => T;
@@ -57,7 +57,7 @@ export function useArrowConnect({
   // (docs/specs/008-canvas/canvas-and-palette.md "Arrows and lines").
   const [connectEnds, setConnectEnds] = useState<ArrowEnds>('to');
   // A BPMN line look the connect gesture lands in (docs/specs/009-elements/bpmn.md "Lines"); undefined = the plain arrow.
-  const [connectFlow, setConnectFlow] = useState<BpmnFlow | undefined>(undefined);
+  const [connectFlow, setConnectFlow] = useState<ConnectorFlow | undefined>(undefined);
   const cancelConnect = () => setConnectSourceId(null);
 
   // Arm connect-from-selection when a shape is selected; otherwise fall
@@ -65,7 +65,7 @@ export function useArrowConnect({
   // shapes later). The palette + the A shortcut both route here.
   // `ends`: the Arrow tool's pointer at its end by default, `'none'` for the Line tool. Guarded,
   // because a button can hand its click event in as the first argument.
-  const addArrow = (ends?: ArrowEnds, flow?: BpmnFlow) => {
+  const addArrow = (ends?: ArrowEnds, flow?: ConnectorFlow) => {
     if (editsBlocked) return;
     const heads: ArrowEnds = typeof ends === 'string' ? ends : 'to';
     const { selectedId } = readSelection();
@@ -113,7 +113,7 @@ export function useArrowConnect({
       },
       ...(stroke ? { strokeColor: stroke } : {}),
       ...(connectEnds === 'to' ? {} : { arrowEnds: connectEnds }),
-      ...(connectFlow ? BPMN_FLOW_LOOKS[connectFlow] : {}),
+      ...(connectFlow ? CONNECTOR_LOOKS[connectFlow] : {}),
       // From a mind node or a flowchart step it starts at the exact anchor (docs/specs/008-canvas/arrow-anchors.md).
       ...(startsAtExactAnchor(from) ? { exactStart: true } : {}),
     });

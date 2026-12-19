@@ -180,3 +180,28 @@ describe('the rail during a search', () => {
     ]);
   });
 });
+
+// Work Tracker 1960: a group's name reads in full ("Payments and commerce", "Docs and knowledge"), wrapping onto a
+// second line in the rail, never clamped to one line with an ellipsis; a phone's chip is as wide as its name.
+describe('the rail’s names', () => {
+  const CLIPPING = /\b(truncate|text-ellipsis|line-clamp-1|overflow-hidden)\b/;
+  it('never clips a group’s name to one line, in the rail or the pane’s heading', () => {
+    rail();
+    const labels = [...document.querySelectorAll<HTMLElement>('[data-rail-label]')];
+    expect(labels).toHaveLength(CATEGORIES.length);
+    for (const label of labels) {
+      expect(label.className).not.toMatch(CLIPPING);
+      // Free to wrap in the rail (only a phone's chip keeps one line, at its name's own width).
+      expect(label.className.replace(/max-sm:\S+/g, '')).not.toMatch(/whitespace-nowrap/);
+      expect(label.className).toMatch(/max-sm:flex-none/);
+      // Its row grows with it rather than holding one line's height.
+      const row = label.closest('button')!;
+      expect(row.className).toMatch(/\bmin-h-9\b/);
+      expect(row.className).not.toMatch(/(^|\s)h-9\b/);
+    }
+    for (const span of document.querySelectorAll<HTMLElement>('[data-rail-pane] span')) {
+      if (span.textContent === 'A' || span.textContent === 'B')
+        expect(span.className, span.textContent).not.toMatch(CLIPPING);
+    }
+  });
+});

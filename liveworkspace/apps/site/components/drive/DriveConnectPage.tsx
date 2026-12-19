@@ -5,7 +5,7 @@
 // page, keeps the page against it in this tab (a cancel at Google brings back the state alone), and goes to Google. Its
 // wait screen (drive.md "The wait screens") shows the connect's first two steps: the secure link, then Google opening.
 import { useEffect, useState } from 'react';
-import { DRIVE_RETURN_PARAM } from '@liveworkspace/drive/client';
+import { DRIVE_RETURN_PARAM, driveTeamConsentOf } from '@liveworkspace/drive/client';
 import { driveClient } from '@/lib/drive/client';
 import { isWelcomeReturn, rememberConsent, safeReturn } from '@/lib/drive/pages';
 import { CONNECT_AT, connectSteps, type WaitAt } from '@/lib/drive/progress';
@@ -14,6 +14,7 @@ import { WELCOME_PATH } from '@/lib/onboarding';
 import {
   DriveShell,
   PrimaryButton,
+  PrimaryLink,
   SecondaryLink,
   SignInFirst,
   useHere,
@@ -33,7 +34,10 @@ function isOurOrigin(url: URL): boolean {
 export function DriveConnectPage() {
   const here = useHere();
   const signedIn = useSignedIn();
+  // Why the state was refused: null for a plain failure (Try again), else a team's refusal, which trying again won't
+  // change.
   const [failed, setFailed] = useState(false);
+  const [refusal, setRefusal] = useState<'team_taken' | 'not_admin' | null>(null);
   // The secure link came: the browser is leaving for Google.
   const [toGoogle, setToGoogle] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -44,14 +48,29 @@ export function DriveConnectPage() {
         isOurOrigin,
       )
     : null;
+  // A team's Connect (drive.md "A team's mirror"): the team and its folder's name, from the team's card.
+  const search = here?.search ?? '';
+  const teamId = driveTeamConsentOf(search)?.teamId ?? null;
+  const folderName = driveTeamConsentOf(search)?.folderName ?? null;
 
   useEffect(() => {
     if (signedIn !== 'in' || !returnTo) return;
     let live = true;
-    void driveClient.state(returnTo).then((result) => {
+    const asked =
+      teamId && folderName
+        ? driveClient.state(returnTo, { teamId, folderName })
+        : driveClient.state(returnTo);
+    void asked.then((result) => {
       if (!live) return;
       if (!result.ok) {
         setFailed(true);
+        setRefusal(
+          result.error === 'team_already_connected'
+            ? 'team_taken'
+            : result.error === 'not_team_admin'
+              ? 'not_admin'
+              : null,
+        );
         return;
       }
       rememberConsent(() => sessionStorage, result.data.state, returnTo);
@@ -61,7 +80,7 @@ export function DriveConnectPage() {
     return () => {
       live = false;
     };
-  }, [signedIn, returnTo, attempt]);
+  }, [signedIn, returnTo, attempt, teamId, folderName]);
 
   const at = toGoogle ? CONNECT_AT.google : CONNECT_AT.link;
   const slow = useSlow(signedIn === 'out' || failed ? null : `${attempt}:${at}`);
@@ -76,9 +95,34 @@ export function DriveConnectPage() {
       </DriveShell>
     );
   }
-  const steps = connectSteps(returnTo !== null && isWelcomeReturn(returnTo, WELCOME_PATH));
+  const steps = connectSteps(
+    returnTo !== null && isWelcomeReturn(returnTo, WELCOME_PATH),
+    teamId !== null,
+  );
   const where: WaitAt = { at, status: failed ? 'fail' : slow ? 'slow' : 'run' };
   const back = returnTo ? <SecondaryLink href={returnTo}>Back</SecondaryLink> : null;
+  if (refusal && returnTo) {
+    return (
+      <DriveShell wait>
+        <DriveWait
+          scene={{ kind: 'connect' }}
+          steps={steps}
+          where={where}
+          title={
+            refusal === 'team_taken'
+              ? 'Google Drive is already set up for this team'
+              : 'Only the team’s admins can do this'
+          }
+          body={
+            refusal === 'team_taken'
+              ? 'Another admin has connected the team’s Google Drive folder. A team has one connection: see it on the team’s page.'
+              : 'Only the team’s admins can connect Google Drive for it.'
+          }
+          actions={<PrimaryLink href={returnTo}>Back to the team</PrimaryLink>}
+        />
+      </DriveShell>
+    );
+  }
   return (
     <DriveShell wait>
       {failed ? (

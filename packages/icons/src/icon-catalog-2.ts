@@ -687,5 +687,67 @@ export const ICON_CATALOG_2: IconDef[] = [
       { t: 'line', x1: 10, y1: 16, x2: 10.01, y2: 16 },
     ],
   },
+  // The Shapes gallery's Network and Architecture nodes (Work Tracker 1965) the catalogue lacked, in its 24-unit line.
+  {
+    id: 'laptop',
+    label: 'Laptop',
+    keywords: 'notebook computer client device workstation',
+    // Lucide's laptop: a screen on a base that flares at its foot.
+    prims: [
+      {
+        t: 'path',
+        d: 'M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z',
+      },
+      { t: 'path', d: 'M20.054 15.987H3.946' },
+    ],
+  },
+  {
+    id: 'network-switch',
+    label: 'Network Switch',
+    keywords: 'switch network lan ethernet hub ports',
+    // A box with traffic crossing it both ways, as a network diagram draws a switch.
+    prims: [
+      { t: 'rect', x: 2, y: 5, w: 20, h: 14, rx: 2 },
+      { t: 'line', x1: 6, y1: 10, x2: 18, y2: 10 },
+      { t: 'polyline', points: '16 8 18 10 16 12' },
+      { t: 'line', x1: 18, y1: 14, x2: 6, y2: 14 },
+      { t: 'polyline', points: '8 12 6 14 8 16' },
+    ],
+  },
+  {
+    id: 'firewall',
+    label: 'Firewall',
+    keywords: 'firewall security wall network block protect waf',
+    // Lucide's brick wall.
+    prims: [
+      { t: 'rect', x: 3, y: 3, w: 18, h: 18, rx: 2 },
+      { t: 'path', d: 'M3 9h18M3 15h18M12 9v6M8 3v6M16 3v6M8 15v6M16 15v6' },
+    ],
+  },
+  {
+    id: 'load-balancer',
+    label: 'Load Balancer',
+    keywords: 'load balancer proxy distribute traffic split ingress',
+    // One source fanning out to three servers.
+    prims: [
+      { t: 'circle', cx: 5, cy: 12, r: 2.5 },
+      { t: 'path', d: 'M7.5 12h9M10.5 12c2.5 0 3-6.5 6-6.5M10.5 12c2.5 0 3 6.5 6 6.5' },
+      { t: 'rect', x: 16.5, y: 3.5, w: 5, h: 4, rx: 1 },
+      { t: 'rect', x: 16.5, y: 10, w: 5, h: 4, rx: 1 },
+      { t: 'rect', x: 16.5, y: 16.5, w: 5, h: 4, rx: 1 },
+    ],
+  },
+  {
+    id: 'message-queue',
+    label: 'Queue',
+    keywords: 'queue message broker kafka sqs rabbitmq stream events',
+    // A row of slots with the direction its messages move under it.
+    prims: [
+      { t: 'rect', x: 2, y: 4, w: 20, h: 10, rx: 2 },
+      { t: 'path', d: 'M7 4v10M12 4v10M17 4v10' },
+      { t: 'line', x1: 7, y1: 18, x2: 17, y2: 18 },
+      { t: 'polyline', points: '15 16 17 18 15 20' },
+    ],
+  },
   ...LEGACY_EMOJI_ICONS,
 ];

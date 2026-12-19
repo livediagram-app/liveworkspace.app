@@ -14,6 +14,7 @@ import {
   type DriveOpenAnswer,
   type DrivePickerTokenAnswer,
   type DriveStateAnswer,
+  type DriveTeamConnectionAnswer,
 } from '@liveworkspace/drive';
 import { signDriveState, verifyDriveState } from '@liveworkspace/drive/server';
 import { accountOf } from './auth';
@@ -24,6 +25,7 @@ import type { IndexApi } from './index-api';
 import { driveLog, driveWarn, errorKind } from './log';
 import type { SignalChange } from './mirror/mirror';
 import type { OpenTarget } from './open';
+import { teamCheck, teamConnect, teamConnection, teamState } from './team-routes';
 
 type Refusal = { refused: DriveErrorCode };
 
@@ -42,6 +44,29 @@ export interface MirrorApi {
   confirmSwitch(personId: string): Promise<boolean>;
   cancelSwitch(personId: string): Promise<boolean>;
   disconnect(personId: string): Promise<boolean>;
+  // A team's mirror (team-routes.ts), by `team:<teamId>`.
+  connectTeam(
+    key: string,
+    admin: { id: string; name: string },
+    code: string,
+    redirectUri: string,
+    folderName: string,
+  ): Promise<{
+    outcome:
+      | 'connected'
+      | 'no_refresh_token'
+      | 'google_failed'
+      | 'team_already_connected'
+      | 'switch_pending';
+  }>;
+  teamTakenBy(key: string, adminId: string): Promise<boolean>;
+  teamSummary(key: string, viewerId: string): Promise<DriveTeamConnectionAnswer>;
+  renameTeamFolder(
+    key: string,
+    actorId: string,
+    folderName: string,
+  ): Promise<'ok' | 'not_connected' | 'needs_reconnect' | 'google_failed'>;
+  disconnectTeam(key: string, actorId: string): Promise<boolean>;
   signal(personId: string, change?: SignalChange): Promise<void>;
   check(personId: string): Promise<DriveConnectionAnswer | Refusal>;
   marks(personId: string): Promise<DriveMarksAnswer>;
@@ -126,10 +151,18 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
     },
   },
 
+  'team-connection': {
+    GET: teamConnection,
+    PATCH: teamConnection,
+    DELETE: teamConnection,
+  },
+
   state: {
     POST: async ({ request, env, deps, person }) => {
       const body = await readObject(request);
       if (!body) return fail('invalid_request');
+      // A team's Connect (drive.md "A team's mirror").
+      if (body.teamId !== undefined) return teamState({ request, env, deps, person }, body);
       const redirectUri = redirectUriOf(env);
       const returnTo = safeReturnTo(env, body.returnTo);
       const state = await signDriveState(
@@ -160,6 +193,8 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
         logRoute('connect', 'invalid_state', person);
         return fail('invalid_state');
       }
+      const { team } = state;
+      if (team) return teamConnect({ request, env, deps, person }, code, { ...state, team });
       const result = await mirror.connectGoogle(person, code, state.redirectUri);
       logRoute('connect', result.outcome, person);
       if (result.outcome === 'google_failed') return fail('google_failed');
@@ -188,7 +223,9 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   },
 
   check: {
-    POST: async ({ person, mirror }) => {
+    POST: async ({ request, env, deps, person, mirror }) => {
+      const body = await readObject(request);
+      if (body?.teamId !== undefined) return teamCheck({ request, env, deps, person }, body.teamId);
       const answer = await mirror.check(person);
       return refused(answer) ? fail(answer.refused) : json(answer);
     },

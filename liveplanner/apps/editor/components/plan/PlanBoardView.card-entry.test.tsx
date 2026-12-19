@@ -125,7 +125,8 @@ describe('a board’s title box', () => {
 
   it('opens from a card type chip in the type’s column, expanding it when collapsed', async () => {
     draw(plan());
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse Column, To Do' }));
+    fireEvent.click(screen.getByRole('button', { name: 'To Do column settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse Column' }));
     expect(screen.getAllByRole('button', { name: /^Expand Column, To Do/ }).length).toBeGreaterThan(
       0,
     );

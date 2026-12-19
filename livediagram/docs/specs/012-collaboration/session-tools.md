@@ -318,7 +318,10 @@ pinned bar, **left of Collaborate and Layers** (tools too, pinned by default whe
 1845), right after Undo and Redo. Workshop keeps its own pins, apart from Diagram's and Draw's: in Workshop Timer, Vote
 and Poll are pinned by default, in Diagram they wait in Tools, unpinned, and in Diagram mode Tidy Up and Layers are
 pinned by default. A person may unpin any of the three (from Tools or the button's right-click or long-press menu) and pin it again;
-an unpinned one still opens from Tools. Pins a person adds join the same strip. **An editor always has all three buttons**, running or not, so a session tool
+an unpinned one still opens from Tools. **While an unpinned one runs it shows in the pinned bar anyway**, for everyone
+on the tab, and leaves when it ends (Work Tracker 1966, [A running tool shows until it ends](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#a-running-tool-shows-until-it-ends)):
+the Timer (countdown or stopwatch) with its live clock until it is ended or 10 seconds after its time is up, the Vote
+until it is closed or cleared, the Poll until its host ends it; it is never saved as a pin. Pins a person adds join the same strip. **An editor always has all three buttons**, running or not, so a session tool
 is one press away. Idle, a button is just its glyph and opens that tool's set-up pane, the same form a session
 button element's menu offers; running, it opens the live tool:
 

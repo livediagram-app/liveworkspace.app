@@ -133,13 +133,16 @@ export function createMovablePanelHeader<HelpKey extends string>(
               </button>
             </HoverCard>
           ) : null}
-          {/* The panel's help article (docs/specs/018-help/contextual-help-links.md), last, in the Help pill every
-            modal, drawer and tool panel wears (close-button.md "Help and the close, one well"), the same 44px as
-            a close. stopPropagation because the header is the drag handle: pressing `?` must open the article,
-            not start moving the panel. */}
+          {/* The panel's help article (docs/specs/018-help/contextual-help-links.md), last, as the compact `?`
+            (close-button.md "In a compact panel header"): the 20px ghost square of the reset and minimise beside
+            it, not a modal's 44px pill, which outweighed this 10px title. stopPropagation because the header is
+            the drag handle: pressing `?` must open the article, not start moving the panel. */}
           {helpArticle ? (
             <div onPointerDown={(e) => e.stopPropagation()} className="flex items-center">
-              <HeaderCloseWell help={<HelpArticleLink article={helpArticle} variant="header" />} />
+              <HeaderCloseWell
+                size="compact"
+                help={<HelpArticleLink article={helpArticle} variant="header" />}
+              />
             </div>
           ) : null}
         </div>

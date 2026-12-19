@@ -44,8 +44,8 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   into at most four categories, each in its own soft rounded panel titled in sentence case, every panel a step darker
   than the one above so neighbours read apart (Thomas, 2026-12-18), in this order (Thomas: "create up to 4 categories so
   they are more organised"):
-  - **Find**: Search, then Ask AI, then liveplanner's and livedesign's Edit with AI, its pencil with a small star kept
-    apart from Ask AI's sparkle.
+  - **Find**: Search, then livediagram's Find & Replace, then Ask AI, then liveplanner's and livedesign's Edit with AI,
+    its pencil with a small star kept apart from Ask AI's sparkle.
   - **Automate**: Automations, then livediagram's Draw with AI, liveplanner's Email to Board and livedesign's Bulk
     Create.
   - **Collaborate**: Timer, Vote and Poll where a session offers them, livediagram's Slide Deck, Walkthroughs,
@@ -82,20 +82,21 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
 
 Which tools each app offers:
 
-| Row              | App                                                 | Drawn when                                                                                                                                                                                       | Opens, inside Tools                                                                    |
-| ---------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| **History**      | every app                                           | signed in, the open item not shared by link (no longer on the item's ⋯ menu inside an editor); or the person may take snapshots; or livedocuments offers Version History                         | the History below, with Snapshots in it                                                |
-| **Search**       | every app                                           | the host offers search (the editor and the Explorer's bar)                                                                                                                                       | the Search dialog (closes Tools)                                                       |
-| **Ask AI**       | every app but liveknowledge                         | an item is open (signed out, it opens on Sign In to Ask AI)                                                                                                                                      | [Ask AI](../020-ask/ask.md), kept open beside the canvas                               |
-| **Automations**  | liveplanner                                         | as its button was ([Automations](../../../../liveplanner/docs/specs/026-plan/automations.md) "The footer button")                                                                                | the Automations screen, widened                                                        |
-| **Walkthroughs** | livediagram, livedocuments, liveplanner, livedesign | walkthroughs fit and there is one to play or the person may record ([Walkthroughs](../../../../livediagram/docs/specs/012-collaboration/walkthroughs.md) "In Tools")                             | the list to play, and Record Walkthrough                                               |
-| **Meetings**     | every app but livehuddle                            | the item is in the cloud and the reader can read its calls ([Start a Call Here](./item-calls.md) "Meetings")                                                                                     | the item's calls, live first, each opening in place; Start New Meeting                 |
-| **Edit with AI** | liveplanner                                         | as its AI button was ([Plan AI](../../../../liveplanner/docs/specs/026-plan/plan-ai.md) "In Tools"): a Board, Sheet, Form or Dashboard tab, AI on                                                | Plan AI, its thread and question box, each turn's Undo                                 |
-| **Edit with AI** | livedesign                                          | as its Ask AI button was ([Model AI](../../../../livedesign/docs/specs/032-model/model-ai.md) "In Tools"): a model tab, AI on                                                                    | Model AI, its thread and question box, each turn's Undo                                |
-| **Bulk Create**  | livedesign                                          | an Editor on a tab of logo, wireframe or blank pages, not locked ([Bulk Create](../../../../livedesign/docs/specs/007-editor/bulk-create.md) "Who may use it")                                   | one page per row of a Sheet or CSV from one template page, kept open beside the canvas |
-| **Timer**        | livediagram, liveplanner                            | as its Session strip button was (livediagram's [session-tools.md](../../../../livediagram/docs/specs/012-collaboration/session-tools.md) "The Session strip"), and in livediagram's Diagram mode | the timer's popover, above the pressed button (closes Tools)                           |
-| **Vote**         | livediagram, liveplanner                            | as above                                                                                                                                                                                         | the vote's popover, above the pressed button (closes Tools)                            |
-| **Poll**         | livediagram                                         | as above                                                                                                                                                                                         | the poll's popover, above the pressed button (closes Tools)                            |
+| Row                | App                                                 | Drawn when                                                                                                                                                                                               | Opens, inside Tools                                                                    |
+| ------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **History**        | every app                                           | signed in, the open item not shared by link (no longer on the item's ⋯ menu inside an editor); or the person may take snapshots; or livedocuments offers Version History                                 | the History below, with Snapshots in it                                                |
+| **Search**         | every app                                           | the host offers search (the editor and the Explorer's bar)                                                                                                                                               | the Search dialog (closes Tools)                                                       |
+| **Find & Replace** | livediagram                                         | an Editor (`can.level === 'edit'`), never a Participant, a Viewer, the Community or an embed ([Find & Replace](../../../../livediagram/docs/specs/007-editor/find-and-replace.md)); Alt+Shift+F opens it | Find and Replace fields, matches by tab, Replace and Replace All                       |
+| **Ask AI**         | every app but liveknowledge                         | an item is open (signed out, it opens on Sign In to Ask AI)                                                                                                                                              | [Ask AI](../020-ask/ask.md), kept open beside the canvas                               |
+| **Automations**    | liveplanner                                         | as its button was ([Automations](../../../../liveplanner/docs/specs/026-plan/automations.md) "The footer button")                                                                                        | the Automations screen, widened                                                        |
+| **Walkthroughs**   | livediagram, livedocuments, liveplanner, livedesign | walkthroughs fit and there is one to play or the person may record ([Walkthroughs](../../../../livediagram/docs/specs/012-collaboration/walkthroughs.md) "In Tools")                                     | the list to play, and Record Walkthrough                                               |
+| **Meetings**       | every app but livehuddle                            | the item is in the cloud and the reader can read its calls ([Start a Call Here](./item-calls.md) "Meetings")                                                                                             | the item's calls, live first, each opening in place; Start New Meeting                 |
+| **Edit with AI**   | liveplanner                                         | as its AI button was ([Plan AI](../../../../liveplanner/docs/specs/026-plan/plan-ai.md) "In Tools"): a Board, Sheet, Form or Dashboard tab, AI on                                                        | Plan AI, its thread and question box, each turn's Undo                                 |
+| **Edit with AI**   | livedesign                                          | as its Ask AI button was ([Model AI](../../../../livedesign/docs/specs/032-model/model-ai.md) "In Tools"): a model tab, AI on                                                                            | Model AI, its thread and question box, each turn's Undo                                |
+| **Bulk Create**    | livedesign                                          | an Editor on a tab of logo, wireframe or blank pages, not locked ([Bulk Create](../../../../livedesign/docs/specs/007-editor/bulk-create.md) "Who may use it")                                           | one page per row of a Sheet or CSV from one template page, kept open beside the canvas |
+| **Timer**          | livediagram, liveplanner                            | as its Session strip button was (livediagram's [session-tools.md](../../../../livediagram/docs/specs/012-collaboration/session-tools.md) "The Session strip"), and in livediagram's Diagram mode         | the timer's popover, above the pressed button (closes Tools)                           |
+| **Vote**           | livediagram, liveplanner                            | as above                                                                                                                                                                                                 | the vote's popover, above the pressed button (closes Tools)                            |
+| **Poll**           | livediagram                                         | as above                                                                                                                                                                                                 | the poll's popover, above the pressed button (closes Tools)                            |
 
 - **Automations** counts the rules set up, on or off, on its icon's corner (none at 0), amber when a rule paused
   itself. A paused rule also puts a small amber dot on the Tools button, so the warning the button carried
@@ -180,6 +181,36 @@ menu and cluster (`packages/workbench`).
 - **Roles.** A pinned tool shows only while Tools would offer it to this person here (a role, a setting such as No
   AI, a mode or a document that does not offer it). A hidden tool stays pinned: it is back where it was when it is
   offered again.
+
+### A running tool shows until it ends
+
+Thomas, 2026-12-18 (Work Tracker 1966): "when timer isnt pinned but I start one, I have no way of seeing how long is
+left, same with stopwatch or vote or poll, so when I start one, always show it in the pinned area until it is ended".
+
+- **What.** A tool that runs for the room (livediagram's Timer, Vote and Poll, liveplanner's Timer and Vote; the Timer
+  is the stopwatch too) shows in the pinned bar while it runs, pinned or not. A tool says it is running through
+  `usePublishRunningTools`; the bar adds each running tool Tools offers here that is not pinned in this mode, after the
+  pins and their +N, as a **running entry**.
+- **Its face** is the tool's own button, the one it wears pinned: the Timer's live clock and drain (the countdown's
+  time left, the stopwatch's time so far), the Vote's dots left or live dot, the Poll's live dot. So the entry reads as
+  running at a glance, with nothing added. Only that face ticks; the bar around it does not redraw each second.
+- **Everyone sees it.** Running is read from the session's shared state (the tab's timer and vote, the room's poll),
+  which reaches every person on the tab, so each of them gets the entry, a Participant and a Viewer included (a Viewer
+  gets the tools that run and nothing else, as before). The Poll's entry shows to whoever its results are for (the
+  host, and anyone once they have answered, [live-poll.md](../../../../livediagram/docs/specs/012-collaboration/live-poll.md));
+  before that the poll's own prompt is on their screen.
+- **When it leaves.** When the tool ends: the timer is ended (End), the vote is closed or cleared, the poll is ended
+  by its host. A countdown whose time is up keeps its pulsing 0:00 for 10 seconds (`TIME_UP_HOLD_MS`), so the room sees
+  time run out, then leaves; a paused timer has not ended and stays. An entry whose tool is open in Tools from it stays
+  until Tools closes, so an open tool never hangs from a button that went.
+- **Never a pin.** The entry writes nothing to the person's pins: it comes and goes with the session. Its right-click
+  or long-press menu offers **Open <tool>**, **Pin <tool>** (which keeps it in the bar for good, where it sits) and
+  **Choose Pinned Tools…**. A tool the person pinned is drawn as a pin, in its place, before, during and after it
+  runs; it never shows twice.
+- **Room.** Running entries never fold into +N. The pins make room for them: the strip's room less one per running
+  entry (at least one button), the default pins still never folding.
+- **Where the tool is not offered** (livediagram's Draw mode, a liveplanner tab whose strip is absent, Zen for a tool
+  that does not ask to stay), there is no entry, as there is no tool.
 
 ### Defaults and what stays fixed
 
@@ -326,6 +357,19 @@ between tools, never in a modal of its own on top of the editor.
   it.
 - **Waiting.** A tool whose code has not loaded yet shows skeleton rows under the band until it arrives, at about the
   height its view will have.
+- **Opens at its final size** (Work Tracker 1959, owner 2026-12-18: "when I open layers or tidy when pinned for the
+  first time, they open large and then shrink?? Jarring"). Tools opened straight at a tool (its pinned button, or a
+  tool asked open from elsewhere) never shows a skeleton and then snaps to the tool's own height. It opens out of sight
+  while the tool's body is still drawing (a skeleton under the band, or an editor-drawn view's slot still empty), at
+  most 600 ms, then shows at once at the tool's size, focus on the band's back button; past the wait (a slow network)
+  the skeleton shows as before. Every tool whose view loads on demand (livediagram's Layers, Tidy, Timer, Vote, Poll,
+  Slide Deck and Draw with AI; liveplanner's Timer, Vote and Edit with AI; livedesign's Edit with AI; Ask AI in every
+  app that offers it) has its code fetched once the page is idle while it is offered, and is drawn as a lazy panel
+  (`@liveworkspace/ui/lazy-panel`), so with its code in it draws in its first commit and nothing waits. Tools'
+  height box measures before its first paint and draws each change in the frame it is measured in, so a body that
+  fills in after the view mounts never paints a frame at the old height. Measured on the PR: before, a pinned Layers'
+  first open drew the skeleton's 583 px and shrank to 343 px about half a second later; after, 343 px from its first
+  frame.
 - **A tool drawn by its editor** (Thomas, 2026-12-18). A tool whose body lives with the canvas (livediagram's Layers
   and Tidy Up, the session tools' Timer, Vote and Poll in livediagram and liveplanner) hands Tools an empty view
   (`ToolViewSlot`, `packages/workbench/src/components/chrome/tool-view-portal.tsx`) and the editor draws its body into

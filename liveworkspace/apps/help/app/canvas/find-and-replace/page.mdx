@@ -1,0 +1,85 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Find & Replace',
+  description:
+    'Find & Replace finds text on one tab or every tab of a diagram, lists each match by tab, and replaces one match or all of them in one step you can undo.',
+  path: '/help/canvas/find-and-replace/',
+});
+
+<ArticleLayout
+  path="canvas/find-and-replace"
+  title="Find & Replace"
+  description="Find text on one tab or every tab, and replace one match or all of them."
+  categoryTitle="Canvas"
+  categorySlug="canvas"
+>
+
+Renamed a service, or spotted the same misspelling on every tab? **Find & Replace** finds the words wherever they are in the diagram, lists each place they appear, and changes them all at once, instead of editing every box by hand.
+
+## Open It
+
+Open **Tools** in the footer and press **Find & Replace**, under **Find**, after Search. Or press **⌥⇧F** (Alt+Shift+F on Windows and Linux) anywhere on the canvas. It's listed under **Edit** in **Settings › Keyboard**.
+
+Find & Replace is for people who can edit the diagram. Viewers and session Participants don't see it, and nor does the Community.
+
+## Find Text
+
+Type in **Find**. The matches appear as you type, grouped by tab, each with the words around it and the match highlighted. The line above the list says how many there are, such as **14 matches in 6 tabs**.
+
+- **Match case** (Aa) finds only the same capitals: "API" and not "api".
+- **Whole word** (ab) finds only whole words: "pay" and not "payment".
+- **This tab** or **All tabs** picks where to look. All tabs searches every tab, opening the ones you haven't visited yet first.
+
+On a link that opens one tab only, Find & Replace looks on that tab and doesn't offer the choice.
+
+## What It Searches
+
+Find & Replace looks at the words people write on the canvas:
+
+- Box and shape labels, text boxes and sticky notes
+- Arrow labels
+- Frame, lane and boundary headings
+- Cards: the title, the subtitle and the description
+- Every table cell
+- Code blocks
+- Notes on any element
+
+It never searches or changes comments, people's names, image alt text, or text inside a picture.
+
+## Go to a Match
+
+Press a match in the list to go to it: Find & Replace switches to its tab if needed, selects it and brings it into view. **Previous** and **Next** (the arrows by the count) step through the matches one at a time, round from the last to the first.
+
+## Replace
+
+Type the new words in **Replace with**, then:
+
+- **Replace** changes the match you're on and moves to the next one.
+- **Replace All** changes every match, on this tab or on every tab, and says what it did, such as **Replaced 14 in 6 tabs**.
+
+Each is one step in [Undo](/help/canvas/undo/): one press of Undo puts every word Replace All changed back, on every tab.
+
+Formatting stays. Bold, italic, colours and links around the words are kept, and the new words take the formatting of the first letter of the match, even when the match ran across two styles. A text box that fits its words resizes to the new ones; every other box keeps its size.
+
+A match on something [locked](/help/canvas/locking/), or a table filled from a Sheet, is listed with a lock and left alone: Replace says why, and Replace All tells you how many it left.
+
+## Working Together
+
+Replacing is an edit like any other. Everyone with the diagram open sees the new words on every tab that changed, even a tab someone else is editing at the time.
+
+## On a Phone
+
+Tools covers part of the canvas on a phone, so going to a match moves Find & Replace out of the way: a bar at the bottom says which match you're on (**Match 3 of 14**), with Previous, Next and **Show List** to bring the list back.
+
+## Using the Keyboard
+
+- **Enter** in Find goes to the next match, **Shift+Enter** to the one before.
+- **Enter** in Replace with replaces the match you're on.
+- **Alt+Enter** in either field replaces every match.
+- **Tab** moves through the fields, Match case, Whole word, This tab / All tabs, the list and the Replace buttons. In the list, **Up** and **Down** move between matches, and **Home** and **End** go to the first and last.
+
+A screen reader reads the count each time it changes, and each match as its kind, its tab and its words, such as "Square on Payments: Payment Service".
+
+</ArticleLayout>

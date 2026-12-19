@@ -50,8 +50,8 @@ const DIAGRAM = [
 ];
 // Every other editor: no BPMN.
 const NO_BPMN = DIAGRAM.filter((t) => !t.id.startsWith('bpmn:'));
-// One side only.
-const BASIC_ONLY = DIAGRAM.filter((t) => t.id === 'shapes:square' || t.id === 'shapes:circle');
+// One side only: the triangle is Basic's alone.
+const BASIC_ONLY = [tile('shapes:triangle', 'Triangle')];
 
 // The editors' browse on the category bar: the real rail.
 function RailBrowser<T>(props: CategoryBrowserProps<T>) {
@@ -120,7 +120,8 @@ describe('the Shapes gallery', () => {
   it('lists Basic, Flowchart, BPMN and Other down the rail with their counts, opening on Basic', () => {
     show(DIAGRAM);
     expect(document.querySelector<HTMLElement>('[data-root]')!.dataset.root).toBe('Shapes');
-    expect(sides()).toEqual(['Basic2*', 'Flowchart2', 'BPMN2', 'Other2']);
+    // The Flowchart shows Basic's square and circle too, as its process and connector (Work Tracker 1965).
+    expect(sides()).toEqual(['Basic2*', 'Flowchart4', 'BPMN2', 'Other2']);
     expect(shownTiles()).toEqual(['Square', 'Circle']);
     expect(document.querySelector<HTMLElement>('[data-searched]')!.dataset.searched).toBe(
       'ShapeSearch',
@@ -154,13 +155,13 @@ describe('the Shapes gallery', () => {
     cleanup();
     // Reopened (another mode, another palette, the page reloaded): the same side.
     show(DIAGRAM);
-    expect(sides()).toEqual(['Basic2', 'Flowchart2', 'BPMN2*', 'Other2']);
+    expect(sides()).toEqual(['Basic2', 'Flowchart4', 'BPMN2*', 'Other2']);
   });
 
   it('offers only the sides a palette has shapes for, and opens on Basic when the remembered one is missing', () => {
     act(() => setShapesSide('bpmn'));
     show(NO_BPMN);
-    expect(sides()).toEqual(['Basic2*', 'Flowchart2', 'Other2']);
+    expect(sides()).toEqual(['Basic2*', 'Flowchart4', 'Other2']);
     expect(shownTiles()).toEqual(['Square', 'Circle']);
     // Not a choice the person made, so what is remembered stays as it was.
     expect(readShapesSide()).toBe('bpmn');
@@ -169,7 +170,7 @@ describe('the Shapes gallery', () => {
   it('shows no rail for a palette with one side', () => {
     show(BASIC_ONLY);
     expect(rail()).toBeNull();
-    expect(shownTiles()).toEqual(['Square', 'Circle']);
+    expect(shownTiles()).toEqual(['Triangle']);
   });
 
   it('searches every side at once, the rail counting each side’s hits, in the rail’s order', () => {
@@ -199,6 +200,28 @@ describe('the Shapes gallery', () => {
     expect(document.querySelector('[data-result-group]')).toBeNull();
     expect(shownTiles()).toEqual(['Square', 'Circle']);
     expect(sides()).toHaveLength(4);
+  });
+
+  it('shows a shape two notations use in each of their groups, and lists it once in a search', async () => {
+    show(DIAGRAM);
+    fireEvent.click(within(rail()!).getByRole('button', { name: /^Flowchart/ }));
+    expect(await screen.findByRole('button', { name: 'Stadium' })).toBeTruthy();
+    expect(shownTiles()).toEqual(['Stadium', 'Square', 'Document', 'Circle']);
+    // Pointing at the shared square names it here as on Basic.
+    fireEvent.focus(screen.getByRole('button', { name: 'Square' }));
+    expect(footer()).toContain('A box for a step');
+    search('square');
+    expect(shownTiles()).toEqual(['Square']);
+    expect(sides()).toEqual(['Basic1*']);
+  });
+
+  it('offers a notation only beside a shape of its own, never for the basics it borrows', () => {
+    show([...NO_BPMN, tile('shapes:cylinder', 'Cylinder')]);
+    // Network and Architecture list the cylinder and the cloud, but this palette has none of their own shapes.
+    expect(sides()).toEqual(['Basic2*', 'Flowchart5', 'Other2']);
+    cleanup();
+    show([...NO_BPMN, tile('network:router', 'Router')]);
+    expect(sides()).toEqual(['Basic2*', 'Flowchart4', 'Network2', 'Other2']);
   });
 
   it('names the shape under the pointer or the focus in the footer, with its key, and its hint otherwise', () => {

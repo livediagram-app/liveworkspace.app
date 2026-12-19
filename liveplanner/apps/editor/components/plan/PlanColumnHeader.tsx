@@ -3,8 +3,9 @@
 // A column's head on a Plan board (docs/specs/026-plan/plan-board.md "What the board shows"): its colour
 // bar, name, count (against its WIP limit), and, for someone who may edit, a cog at the far right that
 // opens the column's settings (PlanColumnPopover). The cog shows on hover and focus, and always on a
-// touch screen. Collapse Column (CollapsedColumn.tsx) sits before the cog (both always shown), for everyone, where the board offers it
-// (docs/specs/026-plan/plan-board.md "Collapse Column"); the cog's toolbar has it too. A column just added from another column's settings opens its own, its name selected.
+// touch screen. Collapse Column (docs/specs/026-plan/plan-board.md "Collapse Column") lives in the cog's toolbar; someone
+// with no cog gets CollapseColumnButton (CollapsedColumn.tsx) in its place, where the board offers collapsing, so a head
+// carries one button at its right. A column just added from another column's settings opens its own, its name selected.
 // For an Editor on a desktop (`reorder`), the head is the column's handle (plan-board.md "Drag a column"): the open hand
 // on hover, a press that moves picks the column up (useColumnDrag), and focused, Alt+Shift+Left/Right move it.
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -20,7 +21,7 @@ import type { PlanPalette } from './plan-palette';
 import { columnHeadStyle } from './column-part';
 import { COLUMN_ATTR } from './column-move-flip';
 import { COLUMN_HEAD_ATTR, columnMoveKey, type ColumnReorder } from './column-drag';
-import { CollapseColumnButton } from './CollapsedColumn';
+import { COLUMN_TOGGLE_ATTR, CollapseColumnButton } from './CollapsedColumn';
 import { PLAN_HEADING_STYLE } from '@/lib/plan-font';
 
 export function PlanColumnHeader({
@@ -132,7 +133,8 @@ export function PlanColumnHeader({
         >
           {column.name}
         </span>
-        {onCollapse ? (
+        {/* No cog: Collapse Column takes its place, the head's one button. */}
+        {onCollapse && !canEdit ? (
           <CollapseColumnButton column={column} palette={palette} onCollapse={onCollapse} />
         ) : null}
         {canEdit ? (
@@ -140,6 +142,8 @@ export function PlanColumnHeader({
             ref={cog}
             type="button"
             data-column-cog
+            // Expanded again from its strip, focus comes back here, where Collapse Column was pressed.
+            {...(onCollapse ? { [COLUMN_TOGGLE_ATTR]: column.id } : {})}
             aria-label={`${column.name} column settings`}
             aria-haspopup="dialog"
             aria-expanded={open}

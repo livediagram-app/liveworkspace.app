@@ -2207,6 +2207,9 @@ The journeys, one way each:
    - **Invite Link** (admins, a side card): On or Off; on, the link, Copy, **Make a New Link** (the old one stops
      working) and **Turn Off**, and the day it ends; off, **Turn On Link**. It lasts 7 days. The header's **Copy
      Link** copies it, or opens Invite by Link while it is off.
+   - **Google Drive** (admins, a side card under Invite Link, and **Google Drive Sync** in the ⋯ menu): the team's one
+     Drive mirror, connected, shown and disconnected by any admin
+     ([drive.md "The team's card"](../005-drive/drive.md#the-teams-card)). Members see neither.
    - **Roles and removal** (admins): each member row's role select (on a phone, the role is a pill and its change
      is in the row's ⋯ menu, with Remove Member), each confirmed in words that say which. The only admin's own row
      is pinned (no select, no menu), marked "Only admin".

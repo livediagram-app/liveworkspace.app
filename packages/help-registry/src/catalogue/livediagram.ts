@@ -285,6 +285,18 @@ export const articles: Article[] = [
     apps: ['livediagram'],
   },
   {
+    slug: 'find-and-replace',
+    title: 'Find & Replace',
+    description:
+      'Find text on one tab or every tab of a diagram, see each match by tab, and replace one match or all of them in one step you can undo.',
+    keywords:
+      'find and replace find replace search text words rename renaming misspelling spelling typo fix change every box all tabs this tab match case whole word replace all one undo step labels arrow labels notes cards title subtitle description tables cells sticky notes code blocks frame headings boundary lanes keyboard shortcut alt shift f option shift f locked',
+    category: 'Canvas',
+    categorySlug: 'canvas',
+    group: 'Basics',
+    apps: ['livediagram'],
+  },
+  {
     slug: 'draw-with-ai',
     title: 'Draw with AI',
     description:

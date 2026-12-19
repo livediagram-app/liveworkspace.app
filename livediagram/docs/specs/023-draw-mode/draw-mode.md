@@ -146,7 +146,11 @@ pointing at the button that opened it, on the edge facing the dock, over its but
        included, so typing at once finds any shape of the palette's shape
        catalogue by name or keyword (flowchart, basic, block and every other
        shape kind the palette offers; not icons, templates, components or
-       the C4 model's elements, whose colours plain ink would erase).
+       the C4 model's elements, whose colours plain ink would erase, nor
+       the notation tiles of Diagram's Shapes gallery, BPMN, UML and Entity
+       Relationship, which are Diagram mode's alone: see
+       [Palette top-level categories](../010-palette/palette-top-level-categories.md)
+       "The Shapes gallery's groups").
        Opening it on hover is the one place hover takes the keyboard focus:
        while the field holds it, letters type there rather than picking dock
        tools, and Escape or the flyout closing gives the focus back to the

@@ -1,4 +1,6 @@
+import { createElement } from 'react';
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import type { PresentationOverlay as PresentationOverlayComponent } from '@/components/canvas/PresentationOverlay';
 
 // The editor's code that loads on demand (docs/specs/016-platform/web-performance.md), in one place so each
@@ -19,8 +21,34 @@ export const loadCollabFaceRouter = () =>
 export const loadExplorerPanel = () => import('@/components/panels/Explorer');
 export const loadEditorSearchPanel = () =>
   import('@/components/panels/EditorSearchPanel').then((m) => m.EditorSearchPanel);
-export const loadLayersPanel = () =>
-  import('@/components/panels/LayersPanel').then((m) => m.LayersPanel);
+// The tools drawn inside Tools by the editor (Layers, Tidy, the session tools' Timer, Vote and Poll): lazy panels with
+// their tool's skeleton while their code arrives, prefetched below, so a first open draws the tool at its own size in
+// its first commit (Work Tracker 1959). A failed load throws to the boundary around the tool, which steps back.
+const toolLoading = (label: string) =>
+  function ToolLoading() {
+    return createElement(ToolSkeleton, { label });
+  };
+export const LayersPanel = lazyPanel(
+  'LayersPanel',
+  () => import('@/components/panels/LayersPanel').then((m) => m.LayersPanel),
+  { onFail: 'throw', fallback: toolLoading('Loading Layers') },
+);
+export const TidyUpPopover = lazyPanel(
+  'TidyUpPopover',
+  () => import('@/components/canvas/TidyUpPopover').then((m) => m.TidyUpPopover),
+  { onFail: 'throw', fallback: toolLoading('Loading Tidy') },
+);
+// Slide Deck's tool view (useCanvasToolPanels), its skeleton while its code arrives (owner, 2026-11-17: never a blank).
+export const SlideDeckPanel = lazyPanel(
+  'SlideDeckPanel',
+  () => import('@/components/canvas/tool-panels').then((m) => m.SlideDeckPanel),
+  { onFail: 'throw', fallback: toolLoading('Loading Slide Deck') },
+);
+export const SessionPopover = lazyPanel(
+  'SessionPopover',
+  () => import('@/components/canvas/SessionPopover').then((m) => m.SessionPopover),
+  { onFail: 'throw', fallback: toolLoading('Loading') },
+);
 const loadQuickStylePanel = () =>
   import('@/components/canvas/QuickStylePanel').then((m) => m.QuickStylePanel);
 // The panels the editor mounts with the canvas, drawn as lazy panels (@liveworkspace/ui/lazy-panel) so the warm paint
@@ -51,7 +79,10 @@ export const DOCUMENT_CONTENT_CODE = [
 export const EDITOR_SURFACE_CODE = [
   loadExplorerPanel,
   loadEditorSearchPanel,
-  loadLayersPanel,
+  LayersPanel.preload,
+  TidyUpPopover.preload,
+  SessionPopover.preload,
+  SlideDeckPanel.preload,
   QuickStylePanel.preload,
   loadPresentationOverlay,
   loadToolPanels,

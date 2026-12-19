@@ -11,7 +11,7 @@ Derived from [Container shapes](../container-shapes.md). Defaults in [DEFAULTS.m
 | `apps/editor/components/palette/EditorContextMenu.tsx`, `MultiPlacementSections.tsx`                       | Acts As shown for `isShapeModeIcon` or `takesContainerSwitch`; `ActsAsMenuIcon`                                           |
 | `apps/editor/hooks/canvas/useStylePreview.ts`, `lib/style-presets.ts`                                      | `commitContainer` over `applyContainerToEl` in one `commitStyle` ('Container')                                            |
 | `apps/editor/hooks/canvas/useClipboard.ts`, `useElementDuplication.ts`, `useElementSelectionActions.ts`    | Copy, cut, duplicate and delete widen the ids through `withHeldContents`                                                  |
-| `apps/editor/lib/container-drop-preview.ts`                                                                | The drop-target store and `containerDropTargetOf`                                                                         |
+| `apps/editor/lib/container-drop-preview.ts`                                                                | The drop-target store, `containerDropTargetOf`, `paletteDropTargetOf`                                                     |
 | `apps/editor/hooks/canvas/editor-drag-boxed-move.ts`, `editor-drag-listeners.ts`, `editor-drag-release.ts` | Publish the drop target per drag frame, clear it on every end                                                             |
 | `apps/editor/components/canvas/ContainerHoldOverlay.tsx`, `app/globals.css`                                | Held rings and the drop halo (`[data-container-drop]`)                                                                    |
 | `packages/document-views/src/attributes.ts`, `packages/edit-operations/src/element-format.ts`              | The `container` flag in views; `container` in every closed kind's agent fields                                            |
@@ -41,9 +41,9 @@ Derived from [Container shapes](../container-shapes.md). Defaults in [DEFAULTS.m
   after it keeps a locked member. Each caller commits once, so one Undo restores all of it. livedesign and
   livedocuments call it from the same three hooks.
 - Paint: `paintTier` 0 includes `holdsAsContainer`, sorted larger first with the frames (D221).
-- Drop target: `containerDropTargetOf(start, startBounds, primaryId, tx, ty)` takes the non-moving containers, smallest
-  first (cached per drag on the start elements, null when none holds as a shape), and returns the first of strictly
-  larger area whose box holds the moved centre, only if it is a container shape.
+- Drop target: every container kind, from the canvas and the palette, through one path; see the drag preview
+  blueprint ([Dropping into a container](../../008-canvas/blueprints/drag-preview.md)). `holderAmong` and
+  `containersByArea` are the rule `deriveContainers` itself uses.
 - Held rings: one element selected, it holds as a shape, and the gesture is idle; `deriveContainers` runs only then.
   Its direct members (not arrows) get a ring (D222).
 - Drop halo: the target's element node gets `data-container-drop` and `--container-drop` (the selection blue);
@@ -78,6 +78,19 @@ export function containerDropTargetOf(
   tx: number,
   ty: number,
 ): string | null;
+export function paletteDropTargetOf(
+  els: readonly Element[],
+  footprint: { kind: ShapeKind; x: number; y: number; width: number; height: number },
+): string | null;
+
+// ../packages/element-model/src/containment.ts
+export function containersByArea(elements: readonly Element[]): Boxed[];
+export function holderAmong<T extends Boxed>(
+  byArea: readonly T[],
+  el: Boxed,
+  at: number,
+  index: ReadonlyMap<ElementId, number>,
+): T | null;
 ```
 
 `EditorContextMenuProps.onSetContainer(on)`, from `commitContainer` in `useStylePreview`.
@@ -103,8 +116,8 @@ Editing the switch is a style edit: Editors only, through the same `commitStyle`
 
 - `containment.perf.test.ts`: 5,000 elements with 400 container shapes and 100 frames carry within
   `cpuBudgetMs(400)`.
-- The drop target scans the cached candidates once a frame (O(containers)); a board with no container shape exits on
-  the cached null. The halo is an attribute, so no element re-renders; the rings are not drawn mid-gesture.
+- The drop target scans the cached containers once a frame (O(containers)); a board with no container exits on the
+  cached null. The halo is an attribute, so no element re-renders; the rings are not drawn mid-gesture.
 
 ## Presentation and UX
 
