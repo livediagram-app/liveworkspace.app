@@ -160,10 +160,7 @@ function mindParents(elements: readonly Element[]): Map<ElementId, ElementId> {
 // before the element in the elements, else the earliest (`tieHolder`).
 export function deriveContainers(elements: readonly Element[]): Map<ElementId, ElementId | null> {
   const parents = mindParents(elements);
-  const byArea = elements
-    .filter(hasGeometry)
-    .filter(isContainerShape)
-    .sort((a, b) => areaOf(a) - areaOf(b));
+  const byArea = containersByArea(elements);
   const result = new Map<ElementId, ElementId | null>();
   const index = new Map<ElementId, number>();
   elements.forEach((el, i) => {
@@ -181,35 +178,57 @@ export function deriveContainers(elements: readonly Element[]): Map<ElementId, E
       result.set(id, null);
       continue;
     }
-    const area = areaOf(el);
-    const centre = boxCentre(el);
-    // Ascending area: the first holder found is the smallest (a tie is settled by tieHolder). A stack also holds
-    // what is exactly its size: with padding 0 it hugs a lone child to that child's own box, and the strict rule
-    // released the child (no longer carried, the next child laid out over it). Never another stack, so stacks
-    // of one size cannot hold each other.
-    const holds = (c: Boxed) =>
-      (areaOf(c) > area || (areaOf(c) === area && isHuggingStack(c, el))) &&
-      boxHoldsPoint(c, centre);
-    const first = byArea.findIndex(holds);
-    result.set(id, first < 0 ? null : tieHolder(byArea, first, holds, index, index.get(id)!).id);
+    result.set(id, holderAmong(byArea, el, index.get(id)!, index)?.id ?? null);
   }
   return result;
+}
+
+/**
+ * The container that holds `el` by the containment rule, among `byArea` (the containers, ascending area, as
+ * `containersByArea` sorts them): the smallest of strictly greater area holding its centre (a stack also of equal
+ * area), a tie settled by `tieHolder`. `at` is `el`'s place in the elements and `index` every container's, so an
+ * element that is not on the board yet (a palette drop lands last) or sits somewhere else for now (a drag) asks
+ * exactly what `deriveContainers` will answer once it lands. Mind-map parents are the caller's to check first.
+ */
+export function holderAmong<T extends Boxed>(
+  byArea: readonly T[],
+  el: Boxed,
+  at: number,
+  index: ReadonlyMap<ElementId, number>,
+): T | null {
+  const area = areaOf(el);
+  const centre = boxCentre(el);
+  // Ascending area: the first holder found is the smallest (a tie is settled by tieHolder). A stack also holds
+  // what is exactly its size: with padding 0 it hugs a lone child to that child's own box, and the strict rule
+  // released the child (no longer carried, the next child laid out over it). Never another stack, so stacks
+  // of one size cannot hold each other.
+  const holds = (c: Boxed) =>
+    (areaOf(c) > area || (areaOf(c) === area && isHuggingStack(c, el))) && boxHoldsPoint(c, centre);
+  const first = byArea.findIndex(holds);
+  return first < 0 ? null : tieHolder(byArea, first, holds, index, at);
+}
+
+/** The containers among `elements` (a frame, lane, boundary, stack or container shape), smallest first: the list
+ *  `holderAmong` reads. */
+export function containersByArea<E extends Element>(elements: readonly E[]): (E & Box)[] {
+  const list = elements.filter((el) => hasGeometry(el) && isContainer(el)) as (E & Box)[];
+  return list.sort((a, b) => areaOf(a) - areaOf(b));
 }
 
 // Among the holders of the smallest area (`byArea[first]` and any of the same area after it that also hold), the one
 // that owns the element: the latest that comes before it in the elements, else the earliest. Contents are drawn above
 // their container and a copy lands after its original, so a duplicate or paste sitting over its original (same size,
 // the centres in both) holds its own copies, and the original keeps its own (owner rework, 2026-12-18).
-function tieHolder(
-  byArea: readonly Boxed[],
+function tieHolder<T extends Boxed>(
+  byArea: readonly T[],
   first: number,
   holds: (c: Boxed) => boolean,
   index: ReadonlyMap<ElementId, number>,
   at: number,
-): Boxed {
+): T {
   const smallest = areaOf(byArea[first]!);
   let earliest = byArea[first]!;
-  let before: Boxed | null = index.get(earliest.id)! < at ? earliest : null;
+  let before: T | null = index.get(earliest.id)! < at ? earliest : null;
   for (let i = first + 1; i < byArea.length && areaOf(byArea[i]!) === smallest; i++) {
     const c = byArea[i]!;
     if (!holds(c)) continue;

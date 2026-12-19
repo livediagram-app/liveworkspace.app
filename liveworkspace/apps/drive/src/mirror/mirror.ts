@@ -11,6 +11,7 @@ import {
   DRIVE_CHECK_MIN_GAP_MS,
   DRIVE_PASS_DEBOUNCE_MS,
   DRIVE_PICKER_TOKENS_PER_MINUTE,
+  DRIVE_STATE_TTL_MS,
   DRIVE_PROP_FOLDER_ID,
   DRIVE_PROP_ORIGIN,
   DRIVE_FOLDER_MIME,
@@ -24,6 +25,7 @@ import {
   type DriveMarksAnswer,
   type DriveOpenAnswer,
   type DrivePickerTokenAnswer,
+  type DriveTeamConnectionAnswer,
 } from '@liveworkspace/drive';
 import { createDriveClient, DriveApiError } from '@liveworkspace/drive/server';
 import { driveLog, driveWarn, errorKind } from '../log';
@@ -31,6 +33,13 @@ import { importCopy, resolveOpen, type ImportOutcome, type OpenTarget } from '..
 import { connectionAnswer, marksAnswer } from './answers';
 import { cancelSwitch, confirmSwitch, connect, disconnect, type ConnectOutcome } from './connect';
 import { PassAborted, type MirrorDeps, type Runtime } from './context';
+import {
+  disconnectTeam,
+  renameTeamFolder,
+  teamAnswer,
+  teamOfKey,
+  type RenameOutcome,
+} from './team';
 import { meteredDoors, meteredFetch, SubrequestMeter } from './meter';
 import { nextPassAt, runPass } from './pass';
 import { PassState } from './pass-state';
@@ -43,6 +52,13 @@ type Refusal = { refused: DriveErrorCode };
  *  of what changed can't see), or that the next read must be whole. */
 export type SignalChange = { itemIds?: readonly string[]; full?: boolean };
 
+/** A team's connect (drive.md "A team's mirror"): connected, or refused because another admin's is there (or is being
+ *  made right now). */
+export type TeamConnectOutcome = ConnectOutcome | { outcome: 'team_already_connected' };
+
+/** The admin acting on a team's mirror: their account id and their name now. */
+export type TeamAdmin = { id: string; name: string };
+
 const MINUTE = 60_000;
 
 export class Mirror {
@@ -52,14 +68,22 @@ export class Mirror {
   // Passes in a row that stopped short with nothing moved on (pass.ts `stalled`). In memory: a fresh object starts
   // again at 0, so at worst DRIVE_PASS_STALLS_MAX quick passes per write interval.
   private stalls = 0;
+  // A team's connect in flight (team.ts): the admin whose consent is being exchanged, until when. Taken before any
+  // await, so of two admins connecting at once only one reaches Google; the connection row is the claim after.
+  private teamClaim: { by: string; until: number } | null = null;
 
   constructor(deps: MirrorDeps) {
     this.deps = deps;
     this.tokens = new TokenSource(deps);
   }
 
-  private runtime(personId: string): Runtime {
+  // `personId` is the object's key: an account id, or `team:<teamId>` for a team's mirror, which acts as the admin who
+  // connected it (`adminId` while one is connecting it).
+  private runtime(personId: string, adminId?: string): Runtime {
     const epoch = this.epoch;
+    const teamId = teamOfKey(personId);
+    const admin = adminId ?? this.deps.store.team()?.connectedBy ?? '';
+    const team = teamId ? { id: teamId, adminId: admin } : null;
     const tokens = this.tokens;
     const { google, index, doors } = this.deps;
     // A fresh budget for each pass and each call: every one is its own invocation.
@@ -68,13 +92,14 @@ export class Mirror {
     return {
       deps: this.deps,
       personId,
+      team,
       tokens,
       meter,
       drive: createDriveClient({ ...google, fetch: meteredFetch(googleFetch, meter) }, (opts) =>
         tokens.get(opts),
       ),
       index: pictureIndex(
-        index.forPerson(personId, meter),
+        team ? index.forTeam(team.id, team.adminId, meter) : index.forPerson(personId, meter),
         this.deps.store,
         this.deps.now,
         drivePicturePagesPerPass(meter.budget),
@@ -105,6 +130,68 @@ export class Mirror {
     const existing = this.deps.store.connection();
     if (existing && existing.personId !== personId) return { outcome: 'google_failed' };
     return connect(this.runtime(personId), code, redirectUri);
+  }
+
+  /** A team admin's connect: refused while another admin's connection is there, or another admin's connect is in
+   *  flight (the claim, taken before any await); the same admin again is a reconnect. */
+  async connectTeam(
+    key: string,
+    admin: TeamAdmin,
+    code: string,
+    redirectUri: string,
+    folderName: string,
+  ): Promise<TeamConnectOutcome> {
+    if (!teamOfKey(key)) return { outcome: 'google_failed' };
+    const now = this.deps.now();
+    const existing = this.deps.store.connection();
+    if (existing && existing.personId !== key) return { outcome: 'google_failed' };
+    const team = this.deps.store.team();
+    const claim = this.teamClaim && this.teamClaim.until > now ? this.teamClaim : null;
+    if ((team && team.connectedBy !== admin.id) || (claim && claim.by !== admin.id)) {
+      driveLog('connect', { person: key, outcome: 'team_already_connected' });
+      return { outcome: 'team_already_connected' };
+    }
+    const mine = { by: admin.id, until: now + DRIVE_STATE_TTL_MS };
+    this.teamClaim = mine;
+    try {
+      return await connect(this.runtime(key, admin.id), code, redirectUri, {
+        by: admin.id,
+        name: admin.name,
+        folderName,
+      });
+    } finally {
+      if (this.teamClaim === mine) this.teamClaim = null;
+    }
+  }
+
+  /** Whether a team's mirror is connected by someone other than `adminId` (Connect is then refused up front). */
+  teamTakenBy(key: string, adminId: string): boolean {
+    const team = this.deps.store.team();
+    const now = this.deps.now();
+    const claim = this.teamClaim && this.teamClaim.until > now ? this.teamClaim : null;
+    return Boolean(
+      (this.connection(key) && team && team.connectedBy !== adminId) ||
+      (claim && claim.by !== adminId),
+    );
+  }
+
+  /** What a team's admins read. */
+  teamSummary(key: string, viewerId: string): DriveTeamConnectionAnswer {
+    if (!this.connection(key)) return { connected: false };
+    return teamAnswer(this.deps.store, this.runtime(key), viewerId);
+  }
+
+  /** Any admin renames the team's folder. */
+  async renameTeamFolder(key: string, actorId: string, folderName: string): Promise<RenameOutcome> {
+    if (!this.connection(key)) return 'not_connected';
+    return renameTeamFolder(this.runtime(key), actorId, folderName);
+  }
+
+  /** Any admin disconnects the team's mirror, whoever connected it. */
+  async disconnectTeam(key: string, actorId: string): Promise<boolean> {
+    if (!this.connection(key)) return false;
+    this.epoch += 1;
+    return disconnectTeam(this.runtime(key), actorId);
   }
 
   connectionSummary(personId: string): DriveConnectionAnswer {

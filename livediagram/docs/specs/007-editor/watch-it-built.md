@@ -6,7 +6,7 @@ things like the context menu / toolbar etc in action"). Replaces the six-step [D
 Extended (owner, 2026-11-08): "The tour shouldn't start immediately, it should offer me what I want to learn ... show
 me the basics, but also ... how to change the look and feel etc, find useful topics"; "do the same for draw and
 workshop modes ... create a working and amazing curriculum". So Watch It Built is now a set of short **topics** per
-mode, picked on a start panel, and it replaces the stepped Draw and Workshop tours too.
+mode, picked in Learn, and it replaces the stepped Draw and Workshop tours too.
 
 **Watch It Built** is the editor's tour in every mode (Diagram, Draw, Workshop). A press asks **What would you like to
 learn?** and lists that mode's **topics**; picking one plays a short replay in which a cursor named **Example**, drawn
@@ -26,8 +26,8 @@ multiplayer canvas, so the tour also previews working together.
 | ------------------ | -------------------------------------------------------------------------------------------------------------- |
 | **Watch It Built** | This tour. In the interface: **Watch It Built** on the footer button and in Settings' Getting Started category |
 | **A topic**        | One thing to learn, played as one replay: **The Basics**, **Look and Feel**, **Sketch**, ...                   |
-| **The curriculum** | A mode's topics, in the order the start panel lists them                                                       |
-| **Start panel**    | What a press opens: "What would you like to learn?" and the mode's topics                                      |
+| **The curriculum** | A mode's topics, in the order Learn lists them                                                                 |
+| **Learn**          | What a press opens: the curriculum modal every app shares, with every mode's topics as lessons                 |
 | **The replay**     | One run of a topic, from the pick to its end                                                                   |
 | **Example**        | The replay's cursor and its name chip                                                                          |
 | **Demo elements**  | What the replay builds: drawn on the canvas, never part of the document                                        |
@@ -42,27 +42,24 @@ multiplayer canvas, so the tour also previews working together.
   Editor, once the editor is ready and the tab's start is done; never in read-only, an embed, a locked tab or for a
   Participant. It never starts or offers itself. It is on the button while the mode has a topic not yet taken, and back
   from Settings.
-- **A press opens the start panel, never a replay.** See [The start panel](#the-start-panel).
+- **A press opens Learn, never a replay.** See [Learn](#learn).
 - **One tour at a time**, as before. Leaving the mode mid-replay or switching tab ends it. No dialog of the person's can
   open while it runs: the shield takes every press and key but the player's.
 
-## The start panel
+## Learn
 
-Opened by a press on Watch It Built (or a Settings rerun), in the player's place low over the canvas, as a card of the
-player's look:
+Watch It Built's topics are livediagram's curriculum in Learn, the modal every app's Learn button opens
+([learn.md](../../../../liveworkspace/docs/specs/011-workbench/learn.md)), under "From your first shape to running a
+workshop.", its Help this app's tours article (Watch It Built). It replaced the start panel (Work Tracker 1938).
 
-- Opened from the footer's Learn button it is the Learn popover, under the dialog hero header titled **Learn**, its
-  Help and close in one pill in the top right corner
-  ([close-button.md](../../../../liveworkspace/docs/specs/022-interface-design/close-button.md#help-and-the-close-one-well)
-  "Help and the close, one well"), its Help this app's tours article (Watch It Built).
-
-- **"What would you like to learn?"** and one line: "Short replays on your own canvas. Nothing is saved."
-- The mode's topics as rows, each with its name, one line on what it shows, about how long it runs ("30 s"), and a
-  **Done** tick once taken. Any row plays its topic; a taken one plays again.
-- **Not Now** closes the panel. Nothing is recorded and the button stays.
-- Keyboard: the rows are buttons in order (Tab, Enter); Escape is Not Now. The panel takes focus when it opens.
-- A topic ending (Your Turn, or Done under reduced motion) offers **More Topics** beside Your Turn when the mode has
-  another; it reopens the panel. Escape and leaving end the run without it.
+- Every mode's topics are lessons, of kind **watch** ("Watch · 20 s"), with no level yet (so Beginner until Work
+  Tracker 1940 grades them). The open tab's mode's topics start; the others are listed with "Plays in a Draw tab"
+  (or Diagram, Workshop) in place of their button.
+- A topic is **done** once taken; **in progress** once skipped part-way, showing "6 s of 10 s watched" (kept in this
+  browser) until it is watched to its end.
+- Picking one closes Learn and plays it. A topic ending (Your Turn, or Done under reduced motion) offers **More
+  Topics** beside Your Turn when the mode has another; it, and Your Turn, open Learn again with the tick in place.
+  Escape and leaving end the run without it.
 - Taken: a topic is taken when it is picked (so a reload mid-replay leaves it taken). The record is the synced
   `watchTopics` list of topic ids. A mode's button goes once every one of its topics is taken. The older `tourSeen`
   (someone who watched the first Watch It Built) counts as **The Basics** taken; `drawTourSeen` and `workshopTourSeen`
@@ -75,7 +72,7 @@ view. Lines name clicks on a computer and taps on a touch screen.
 
 ### Diagram
 
-| Topic             | Line on the start panel                            | Chapters: what Example does with the real chrome                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Topic             | Line in Learn                                      | Chapters: what Example does with the real chrome                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ----------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **The Basics**    | Add shapes, join them, name them and colour one.   | Add, Connect, Label, Appearance, as [The replay](#the-replay) below                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | **Look and Feel** | Give the whole tab a new look and background.      | **Open Style**: presses the footer's Style; the real Tab Style dialog opens at once (its code is loaded as the topic starts, `warm`, so the pointer never waits on the button) and the player moves to the top. **Pick a Look**: presses two looks on its first page in turn (Spectrum, then Whiteboard, or the next ones when the tab already wears one); the canvas, the demo and the dialog restyle as a press would. **Canvas**: opens Fine-tune's Canvas and picks a new background (Graph, or Lines) |
@@ -85,7 +82,7 @@ view. Lines name clicks on a computer and taps on a touch screen.
 
 ### Draw
 
-| Topic                   | Line on the start panel                            | Chapters                                                                                                                                                                                                                                           |
+| Topic                   | Line in Learn                                      | Chapters                                                                                                                                                                                                                                           |
 | ----------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Sketch**              | Pick up a marker and draw.                         | **Pick Up**: presses the first marker on the dock; it shows in hand. **Draw**: a wavy line and a little house (walls, roof, door) are drawn under the cursor, in that marker                                                                       |
 | **Shape Recognition**   | Wobbly lines become clean shapes when you hold.    | **Turn On**: opens the dock's Settings cog and presses Shape recognition. **Hold**: a wobbly circle is drawn, the cursor rests half a second and it snaps into a clean ellipse (the line names Alt). **Again**: a rough box snaps into a rectangle |
@@ -100,7 +97,7 @@ flyout's options only show a ring; the flyouts themselves are opened by their ow
 
 ### Workshop
 
-| Topic                     | Line on the start panel                             | Chapters                                                                                                                                                                                                                                                     |
+| Topic                     | Line in Learn                                       | Chapters                                                                                                                                                                                                                                                     |
 | ------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Ask the Room**          | Dot votes, polls and check-ins everyone can join.   | **Dot Vote**: opens the palette's Ask and drags a Dot Vote onto the canvas. **Poll**: drags a Poll beside it. **Check-In**: drags a Temperature Check under them                                                                                             |
 | **Stickies and Stickers** | Sticky notes for ideas, stickers to react.          | **Stickies**: opens Text and drags out three stickies in a row. **Write**: double-clicks each and types an idea. **Stickers**: opens Icons, turns it to its Stickers side, picks Reactions and drags a thumbs up and a heart onto two of them                |
@@ -193,7 +190,7 @@ The replay never changes the document:
 ## Telemetry
 
 - `UI·Opened·TourOffer` (the button first offering it in a page load), as before.
-- `UI·Opened·WatchStart` when the start panel opens (a press or a Settings rerun).
+- `UI·Opened·WatchStart` when Learn opens for it (a press or a Settings rerun).
 - `UI·Started·Tour` when a topic is picked, plus `UI·View·WatchTopic<Topic>` naming it (`WatchTopicBasics`,
   `WatchTopicLook`, ...; one token per topic id); liveworkspace.app's telemetry charts them as **Watch It Built Topics Picked**, and every topic's chapters
   under **Tour Steps Viewed**).
@@ -211,7 +208,7 @@ Draw** and **Watch It Built in Workshop**, each a closed accordion (as Show Me i
 Draw**, **Watch It Built in Workshop**, on while any of its topics is not taken), then one switch per topic nested under
 it, named by the topic ("The Basics", "Look and Feel", ...), shown whether the mode's switch is on or off, since a
 topic's switch is how one topic is offered again once all are taken. On means not yet taken. A mode's switch turned on from off
-forgets its topics; a topic's switch forgets that topic. Turned on and Settings closed, the start panel opens if the
+forgets its topics; a topic's switch forgets that topic. Turned on and Settings closed, Learn opens if the
 editor is in that mode. Settings opened on one of these rows (a search, a link) opens its section.
 
 ## Out of scope

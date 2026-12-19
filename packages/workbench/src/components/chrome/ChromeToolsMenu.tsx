@@ -43,6 +43,7 @@ import { AnimatedHeightBox } from '../primitives/AnimatedHeightBox';
 import { useLatest } from '../../hooks/ui/useLatest';
 import { useIsMobileViewport } from '../../hooks/ui/useIsMobileViewport';
 import { TOOLS_SWAP_UPDATE, useToolsCrossFade } from './useToolsCrossFade';
+import { useToolReveal } from './useToolReveal';
 import { setToolsOpenState, usePublishOfferedTools } from './tools-bar-store';
 import { useToolPins } from './pinned-tools-host';
 import { ToolPinButton, ToolPinLine } from './ToolPin';
@@ -331,6 +332,18 @@ export function ChromeToolsMenu({
     const band = node.querySelector<HTMLElement>('[data-dialog-hero]')?.offsetHeight ?? 0;
     setBodyMax(Number.isFinite(ceiling) ? Math.max(0, Math.round(ceiling - band)) : null);
   }, []);
+  // The popover's body, which a tool opened straight from its pinned button is held out of sight in until it has
+  // drawn (useToolReveal, Work Tracker 1959), and the list is measured from.
+  const [popoverNode, setPopoverNode] = useState<HTMLDivElement | null>(null);
+  const popoverRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setPopoverNode(node);
+      if (!view) measureList(node);
+    },
+    [view, measureList],
+  );
+  const viewKey = view ? `${view.id}:${view.slot ?? 'view'}` : null;
+  const held = useToolReveal(open, viewKey, popoverNode);
   // The corner close, and a tool closing Tools (a walkthrough starting): focus back on the button.
   // Where focus goes back to as Tools closes: the pinned button it hung from, else its own.
   const home = hungFrom?.isConnected ? hungFrom : anchor;
@@ -634,7 +647,8 @@ export function ChromeToolsMenu({
           name={active ? `Tools, ${active.label}` : 'Tools'}
           width={width}
           onClose={closeAll}
-          hidden={!!view && !!active?.stepAside}
+          // Out of sight while a tool steps aside, and while one opened straight at is still drawing (useToolReveal).
+          hidden={(!!view && !!active?.stepAside) || held}
           levels={
             view
               ? {
@@ -651,7 +665,7 @@ export function ChromeToolsMenu({
           {(sheet) => (
             <ViewTransition default="none" update={TOOLS_SWAP_UPDATE}>
               <div
-                ref={view ? undefined : measureList}
+                ref={popoverRef}
                 data-tools-popover=""
                 // The list is its icons' height (Thomas, 2026-12-09), and each tool the height its body needs (2026-12-18).
                 // A phone's drawer keeps its own floor and its 85% cap.

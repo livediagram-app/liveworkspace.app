@@ -10,7 +10,7 @@ import { expect, test, expectNoPageErrors, openBlankSession, openStartBlank } fr
 const CANVAS = '[data-canvas-a11y-root]';
 
 // A category's flyout on the category bar, searched when the body has a search field.
-// A gallery's side named (Shapes' switch, docs/specs/008-canvas/canvas-and-palette.md "Shapes category") is turned to
+// A gallery's side named (Shapes' rail, docs/specs/008-canvas/canvas-and-palette.md "Shapes category") is opened
 // first, since the gallery opens on Basic.
 async function openMore(
   page: Page,
@@ -22,10 +22,10 @@ async function openMore(
   await more(page).waitFor();
   if (group) {
     const side = more(page)
-      .getByRole('group', { name: 'Browse' })
+      .getByRole('navigation', { name: 'shapes groups' })
       .getByRole('button', { name: new RegExp(`^${group}`) });
     await side.click();
-    await expect(side).toHaveAttribute('aria-pressed', 'true');
+    await expect(side).toHaveAttribute('aria-current', 'true');
   }
   if (query)
     await more(page)

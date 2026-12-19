@@ -146,6 +146,10 @@ describe('WatchItBuiltPlayer', () => {
     expect(replayStore.get().active).toBe(false);
     expect(telemetry.sent.at(-1)).toBe('Ended·TourSkipped');
     expect(onEnded).toHaveBeenCalledTimes(1);
+    // How much played goes with it, so Learn can say how far it got.
+    const [how, watchedMs] = onEnded.mock.calls[0]!;
+    expect(how).toBe('skipped');
+    expect(watchedMs).toBeGreaterThanOrEqual(0);
   });
 
   it('ends as skipped when the tab changes under it', () => {

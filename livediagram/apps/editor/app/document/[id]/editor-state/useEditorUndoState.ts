@@ -176,6 +176,9 @@ export function useEditorUndoState({ fromDocument }: { fromDocument: EditorDocum
     view: {
       tabs,
       tabSummaries,
+      // One commit over every tab, one undo step: Find & Replace's Replace All
+      // (docs/specs/007-editor/find-and-replace.md "Replace").
+      commitTabs,
     },
   };
 }

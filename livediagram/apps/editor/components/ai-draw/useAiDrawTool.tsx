@@ -5,7 +5,9 @@
 // Participant, a Viewer, an embed, the Community or a one-tab link's frame. Its view is loaded when first opened. The
 // other ways in (the empty tab's start, the selection's bars) open Tools at it with `openAiDraw`. None of them is
 // offered while the person has No AI on (liveworkspace ai-keys.md "No AI"); all come back with AI.
-import { lazy, Suspense, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { prefetchWhenIdle } from '@liveworkspace/workbench/lib/idle-prefetch';
 import { lucideWandSparkles } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveworkspace/ui';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
@@ -21,7 +23,15 @@ export const AiDrawIcon = /* @__PURE__ */ lucideGlyph(lucideWandSparkles, 16);
 
 export const AI_DRAW_TOOL_ID = 'ai-draw';
 
-const AiDrawTool = lazy(() => import('./AiDrawTool').then((m) => ({ default: m.AiDrawTool })));
+// A prefetched lazy panel (@liveworkspace/ui/lazy-panel): its code is fetched once the page is idle while the row is
+// offered, so opening it (from Tools or its pinned button) draws the tool in its first commit at its own size, never
+// its skeleton first (Work Tracker 1959). Opened before its code is in, the skeleton holds its place.
+const AiDrawTool = lazyPanel('AiDrawTool', () => import('./AiDrawTool').then((m) => m.AiDrawTool), {
+  onFail: 'throw',
+  fallback: function Loading() {
+    return <ToolSkeleton label="Loading Draw with AI" />;
+  },
+});
 
 const NONE: readonly ChromeToolsItem[] = [];
 
@@ -77,17 +87,14 @@ export function useAiDrawTool({ offered: canOffer, signedIn, sync }: AiDrawToolI
               // The canvas stays in reach while the AI works: closed by hand.
               keepOpen: true,
               ...(signedIn ? {} : { badges: ['Sign In'] }),
-              view: () => (
-                <Suspense fallback={<ToolSkeleton label="Loading Draw with AI" />}>
-                  <AiDrawTool signedIn={signedIn} sync={sync} />
-                </Suspense>
-              ),
+              view: () => <AiDrawTool signedIn={signedIn} sync={sync} />,
             },
           ]
         : NONE,
     [offered, signedIn, sync],
   );
   usePublishToolsItems(AI_DRAW_TOOL_ID, items);
+  useEffect(() => (offered ? prefetchWhenIdle([AiDrawTool.preload]) : undefined), [offered]);
   useEffect(() => {
     setOffered(offered);
     return () => setOffered(false);

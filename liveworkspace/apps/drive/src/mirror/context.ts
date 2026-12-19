@@ -38,11 +38,17 @@ export type MirrorDeps = {
   newMeter?: () => SubrequestMeter;
 };
 
-/** One person's mirror at work: its deps, its tokens, and its Drive client, index and doors, every request of
- *  theirs charged to `meter` (meter.ts), and a check that it is still connected. */
+/** A team's mirror at work (drive.md "A team's mirror"): the team, and the admin it acts as (who connected it, or
+ *  who is connecting it now). */
+export type TeamScope = { id: string; adminId: string };
+
+/** One person's mirror at work, or a team's (`team`): its deps, its tokens, and its Drive client, index and doors,
+ *  every request of theirs charged to `meter` (meter.ts), and a check that it is still connected. */
 export type Runtime = {
   deps: MirrorDeps;
+  // The object's key: the person's account id, or `team:<teamId>` for a team's (the sealing's associated data).
   personId: string;
+  team: TeamScope | null;
   tokens: TokenSource;
   meter: SubrequestMeter;
   drive: DriveClient;

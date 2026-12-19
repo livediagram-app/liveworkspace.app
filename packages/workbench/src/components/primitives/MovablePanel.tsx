@@ -74,14 +74,21 @@ export function createMovablePanel<HelpKey extends string>({
     MovablePanelProps<HelpKey>,
     'hero' | 'title' | 'titleAdornment' | 'headerExtra' | 'headerActions' | 'helpArticle'
   > & { heroTitleId: string; onClose?: () => void; underHandle: boolean }) {
-    // Help in its pill, the same 44px as a close (close-button.md "Help and the close, one well"), last.
+    // Help, last: in the slim band of a popover off its button, the compact `?` beside the band's small title
+    // (close-button.md "In a compact panel header"); as a phone's drawer, its 44px pill, as every drawer's.
     const help = helpArticle ? <HelpArticleLink article={helpArticle} variant="header" /> : null;
     const controls =
       headerExtra || headerActions || help ? (
         <>
           {headerExtra}
           {headerActions}
-          {help ? <HeaderCloseWell help={help} /> : null}
+          {help ? (
+            underHandle ? (
+              <HeaderCloseWell help={help} />
+            ) : (
+              <HeaderCloseWell size="compact" help={help} />
+            )
+          ) : null}
         </>
       ) : undefined;
     // The hero's Help shares the close's pill (close-button.md "Help and the close, one well"); its actions are the

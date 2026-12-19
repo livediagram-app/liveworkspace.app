@@ -2,15 +2,11 @@
 
 // 3D Watch It Built (docs/specs/032-model/model-pages.md "Watch It Built"): on a model page an Editor can change,
 // offered on the footer's Learn button until every topic is taken (then Settings › Tours › 3D Model Tour offers
-// it again). A press opens Learn with the
-// topics; a pick marks it taken and plays it (ModelWatchPlayer); its end or More Topics comes back to the topics.
+// it again), its topics published to Learn. A pick there marks it taken and plays it (ModelWatchPlayer); its end or
+// More Topics opens Learn again.
 import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
-import {
-  GetStartedBody,
-  GetStartedPopover,
-  getStartedAnchor,
-} from '@liveworkspace/workbench/components/tour/GetStartedPopover';
+import { openLearn, useLearnLessons } from '@liveworkspace/workbench/components/tour/learn-store';
 import { TOUR_OFFER_RANK, useOfferTour } from '@liveworkspace/workbench/components/tour/tour-offer';
 import {
   useLocalStorageValue,
@@ -51,7 +47,7 @@ export function takenTopics(stored: string | null): Set<string> {
   }
 }
 
-type Run = null | { topic: string | null };
+type Run = null | { topic: string };
 
 export function ModelWatchHost({ view }: { view: ModelEditorView }) {
   const [run, setRun] = useState<Run>(null);
@@ -67,12 +63,10 @@ export function ModelWatchHost({ view }: { view: ModelEditorView }) {
     !ctx.embedMode;
   // Offered until every topic is taken; Settings › Tours › 3D Model Tour offers it again (the synced record).
   const seen = pagesKindSeen(ctx.userPreferences, 'model');
-  if (run && !ready) setRun(null);
   const open = () => {
-    if (run?.topic === null) return setRun(null);
     if (!ready || run) return;
     track('UI', 'Opened', 'WatchStart');
-    setRun({ topic: null });
+    openLearn();
   };
   useOfferTour(
     'model-watch',
@@ -84,11 +78,13 @@ export function ModelWatchHost({ view }: { view: ModelEditorView }) {
           rank: TOUR_OFFER_RANK.mode,
           start: open,
           seen,
+          // Its topics are Learn's lessons (below).
           ownPanel: true,
         }
       : null,
   );
   const pick = (id: string) => {
+    if (!ready || run) return;
     track('UI', 'Started', 'ModelWatchTopic');
     const now = new Set([...taken, id]);
     if (!taken.has(id)) writeLocalStorageValue(MODEL_WATCH_KEY, JSON.stringify([...now]));
@@ -103,30 +99,28 @@ export function ModelWatchHost({ view }: { view: ModelEditorView }) {
     }
     setRun({ topic: id });
   };
-  const close = useCallback(() => setRun(null), []);
-  const ended = useCallback(
-    (how: ReplayEnd) => setRun(how === 'skipped' ? null : { topic: null }),
-    [],
+  useLearnLessons(
+    'model-watch',
+    ready
+      ? MODEL_TOPICS.map((t) => ({
+          id: t.id,
+          title: t.title,
+          line: t.line,
+          length: `${t.seconds} s`,
+          kind: 'watch' as const,
+          icon: ICONS[t.id]?.(),
+          done: taken.has(t.id),
+          start: () => pick(t.id),
+        }))
+      : null,
   );
+  // Leaving the model page ends a replay as the player does; a finish or More Topics goes back to Learn.
+  if (run && !ready) setRun(null);
+  const ended = useCallback((how: ReplayEnd) => {
+    setRun(null);
+    if (how !== 'skipped') openLearn();
+  }, []);
   if (!run) return null;
-  if (run.topic === null) {
-    const topics = MODEL_TOPICS.map((t) => ({
-      id: t.id,
-      title: t.title,
-      line: t.line,
-      meta: `${t.seconds} s`,
-      icon: ICONS[t.id]?.(),
-      taken: taken.has(t.id),
-    }));
-    const anchor = getStartedAnchor();
-    return anchor ? (
-      <GetStartedPopover anchor={anchor} topics={topics} onPick={pick} onClose={close} />
-    ) : (
-      <div className="fixed bottom-24 left-1/2 z-[var(--z-toast)] w-[420px] max-w-[calc(100vw-32px)] -translate-x-1/2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
-        <GetStartedBody topics={topics} onPick={pick} onClose={close} />
-      </div>
-    );
-  }
   const topic = MODEL_TOPICS.find((t) => t.id === run.topic)!;
   return (
     <ModelWatchPlayer

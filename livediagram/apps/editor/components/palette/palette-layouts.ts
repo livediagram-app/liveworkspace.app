@@ -84,12 +84,23 @@ const DIAGRAM_BUILDERS = [
   'tools:sequence',
 ];
 
-// Diagram's Shapes: its own tiles, then the BPMN notation as a group of its own (docs/specs/009-elements/bpmn.md
-// "The palette"): no category or toolbar button of its own.
+// Diagram's Shapes: its own tiles, the BPMN notation (docs/specs/009-elements/bpmn.md "The palette"), then the other
+// notations' own tiles and the tiles they borrow from other categories (docs/specs/010-palette/
+// palette-top-level-categories.md "The Shapes gallery's groups", Work Tracker 1965). Its gallery sorts them into
+// their groups (shapes-sides.ts); a tile two groups share is listed here once.
 const DIAGRAM_SHAPES = [
   ...tilesForCategory('shapes').map((t) => t.id),
   DIVIDE,
   ...tilesForCategory('bpmn').map((t) => t.id),
+  DIVIDE,
+  ...tilesForCategory('notations').map((t) => t.id),
+  'tools:boundary',
+  'tools:sequence',
+  'tools:entity',
+  ...tilesForCategory('diagrams')
+    .map((t) => t.id)
+    .filter((id) => id !== 'layout:infrastructure'),
+  ...tilesForCategory('devices').map((t) => t.id),
 ];
 
 // Image and Avatar; no embedded pages.

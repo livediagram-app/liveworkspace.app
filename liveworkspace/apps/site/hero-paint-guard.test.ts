@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 const HEROES = [
   'components/landing/HubArt.tsx',
   'components/landing/HeroActions.tsx',
+  'components/landing/HeroPromises.tsx',
   'components/LegalPage.tsx',
   'components/landing/ClosingBanner.tsx',
   'app/page.tsx',

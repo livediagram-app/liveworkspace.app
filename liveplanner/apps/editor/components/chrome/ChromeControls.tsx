@@ -19,6 +19,9 @@ import { useCalendarFeedToolsItem } from '@/components/calendar-feed/calendar-fe
 import { useEmailIntakeToolsItem } from '@/components/email-intake/email-intake-tools-item';
 import { useRoadmapToolsItem } from '@/components/roadmap/roadmap-tools-item';
 
+// Learn's line under its title: this app's curriculum, first step to last (liveworkspace/docs/specs/011-workbench/learn.md).
+const LEARN = { subtitle: 'From your first card to dashboards and forms.' };
+
 // The right-hand control cluster shared by the editor's bottom tab bar and
 // the Explorer's bottom bar (docs/specs/007-editor/editor-app.md): search, settings, and the
 // dark-mode toggle. Each callback-driven control renders only when its handler is supplied; dark-mode is
@@ -67,7 +70,7 @@ export function ChromeControls({
       {/* The Learn button, first in the cluster and left of Tools: the one way into a tour,
           drawn only while one is on offer (docs/specs/007-editor/editor-tour.md "Where it appears"). Leading the cluster, it comes and
           goes without moving the controls beside it. */}
-      <TourOfferButton labelled={labelled} />
+      <TourOfferButton labelled={labelled} learn={LEARN} />
       {/* Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md): the tools that work on the
           whole item, in one menu, drawn only while it holds one. */}
       <ChromeToolsMenu

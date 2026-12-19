@@ -12,3 +12,13 @@ export const HeaderWellToneContext = createContext<HeaderWellTone>('light');
 export function useHeaderWellTone(): HeaderWellTone {
   return useContext(HeaderWellToneContext);
 }
+
+// The pill's size: `default`, the 44 px pill of a modal's or a drawer's header, or `compact`, a compact panel header's
+// Help (close-button.md, "In a compact panel header"): the 20 px ghost `?` of that header's reset and minimise, no well.
+export type HeaderWellSize = 'default' | 'compact';
+
+export const HeaderWellSizeContext = createContext<HeaderWellSize>('default');
+
+export function useHeaderWellSize(): HeaderWellSize {
+  return useContext(HeaderWellSizeContext);
+}

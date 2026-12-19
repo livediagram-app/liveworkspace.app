@@ -1,6 +1,6 @@
 // The body parts of a palette category's flyout, the same in every editor (liveworkspace/docs/specs/017-help/help-centre.md
-// "Figures"): a group heading with its hairline, a picture tile (as Shapes shows its tiles) and a card (glyph, name,
-// one-line blurb, as every other category shows them). Each edition draws its own flyout header around them.
+// "Figures"): a group heading with its hairline, a gallery's search and rail of sides, a picture tile (as Shapes shows
+// its tiles) and a card (glyph, name, one-line blurb, as every other category shows them). Each edition draws its own flyout header around them.
 
 import type { ReactNode } from 'react';
 import { Label } from './primitives';
@@ -24,29 +24,29 @@ export function FlyoutGroup({ x, y, w, name }: { x: number; y: number; w: number
   );
 }
 
-/** A gallery's search row, as the Shapes and Icons categories show it: the search box, then the side switch beside it
- *  with the first side chosen. `w` is the whole row; the switch takes what the search box leaves. */
-export function FlyoutSideSearch({
+/** A gallery's two panes, as the Shapes and Icons categories show them: the search across the top, then its sides
+ *  down a left rail, each its name and count, the first one open (a white row with the brand edge). `w` is the whole
+ *  width; the open side's items go to the right of the rail, from `x + railW + 6`. */
+export function FlyoutRail({
   x,
   y,
   w,
   sides,
-  searchW = 64,
+  railW = 62,
 }: {
   x: number;
   y: number;
   w: number;
-  sides: readonly string[];
-  searchW?: number;
+  sides: readonly { name: string; count: number }[];
+  railW?: number;
 }) {
-  const sx = x + searchW + 6;
-  const seg = (w - searchW - 6) / sides.length;
+  const rowH = 15;
   return (
     <g>
       <rect
         x={x}
         y={y}
-        width={searchW}
+        width={w}
         height={18}
         rx={5}
         className="fill-slate-50 stroke-slate-200"
@@ -55,29 +55,54 @@ export function FlyoutSideSearch({
       <Label x={x + 7} y={y + 9.5} size={8.5} tone="muted">
         Search…
       </Label>
-      <rect x={sx} y={y} width={seg * sides.length} height={18} rx={5} className="fill-slate-100" />
       <rect
-        x={sx + 1.5}
-        y={y + 1.5}
-        width={seg - 3}
-        height={15}
+        x={x}
+        y={y + 24}
+        width={railW}
+        height={sides.length * rowH + 6}
         rx={4}
-        className="fill-white stroke-slate-200"
-        strokeWidth={0.75}
+        className="fill-slate-50"
       />
-      {sides.map((side, i) => (
-        <Label
-          key={side}
-          x={sx + i * seg + seg / 2}
-          y={y + 9.5}
-          size={8}
-          weight={i === 0 ? 600 : 500}
-          tone={i === 0 ? 'strong' : 'muted'}
-          anchor="middle"
-        >
-          {side}
-        </Label>
-      ))}
+      {sides.map((side, i) => {
+        const ry = y + 27 + i * rowH;
+        return (
+          <g key={side.name}>
+            {i === 0 ? (
+              <>
+                <rect
+                  x={x + 2}
+                  y={ry}
+                  width={railW - 4}
+                  height={rowH - 2}
+                  rx={3.5}
+                  className="fill-white stroke-slate-200"
+                  strokeWidth={0.75}
+                />
+                <rect
+                  x={x}
+                  y={ry + 3}
+                  width={1.5}
+                  height={rowH - 8}
+                  rx={0.75}
+                  className="fill-brand-500"
+                />
+              </>
+            ) : null}
+            <Label
+              x={x + 7}
+              y={ry + (rowH - 2) / 2}
+              size={8}
+              weight={i === 0 ? 600 : 500}
+              tone={i === 0 ? 'accent' : 'muted'}
+            >
+              {side.name}
+            </Label>
+            <Label x={x + railW - 6} y={ry + (rowH - 2) / 2} size={7.5} tone="muted" anchor="end">
+              {String(side.count)}
+            </Label>
+          </g>
+        );
+      })}
     </g>
   );
 }

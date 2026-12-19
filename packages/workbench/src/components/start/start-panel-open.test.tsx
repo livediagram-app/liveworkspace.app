@@ -22,6 +22,13 @@ describe('start panel open', () => {
     expect(result.current).toBe(false);
   });
 
+  it('marks <html> while it is up, so the cookie notice steps aside', () => {
+    setStartPanelOpen(true);
+    expect(document.documentElement.hasAttribute('data-lw-sheet-open')).toBe(true);
+    setStartPanelOpen(false);
+    expect(document.documentElement.hasAttribute('data-lw-sheet-open')).toBe(false);
+  });
+
   it('answers a one-off read the same way, for listeners outside React', () => {
     expect(startPanelIsOpen()).toBe(false);
     setStartPanelOpen(true);

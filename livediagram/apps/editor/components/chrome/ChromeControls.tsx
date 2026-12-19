@@ -18,6 +18,12 @@ import {
 } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { useAutomationsToolsItem } from '@liveworkspace/automations-ui/automations-tools-item';
 
+// Search's place in Find: before Find & Replace (-1), Ask AI (0) and Edit with AI (1).
+export const SEARCH_TOOL_RANK = -2;
+
+// Learn's line under its title: this app's curriculum, first step to last (liveworkspace/docs/specs/011-workbench/learn.md).
+const LEARN = { subtitle: 'From your first shape to running a workshop.' };
+
 // The right-hand control cluster shared by the editor's bottom tab bar and
 // the Explorer's bottom bar (docs/specs/007-editor/editor-app.md): search, the open-source GitHub
 // link, settings, and the dark-mode toggle. Each callback-driven control
@@ -53,6 +59,8 @@ export function ChromeControls({
     ? {
         id: 'search',
         group: 'find',
+        // First in Find, ahead of Find & Replace (FIND_REPLACE_TOOL_RANK) and Ask AI, whatever order rows publish in.
+        rank: SEARCH_TOOL_RANK,
         // The ellipsis: it opens outside Tools (footer-tools-menu.md "Opening a tool inside Tools").
         label: 'Search…',
         description: 'Find canvases, tabs and elements.',
@@ -70,7 +78,7 @@ export function ChromeControls({
       {/* The Learn button, first in the cluster and left of Tools: the one way into a tour,
           drawn only while one is on offer (docs/specs/007-editor/editor-tour.md "Where it appears"). Leading the cluster, it comes and
           goes without moving the controls beside it. */}
-      <TourOfferButton labelled={labelled} />
+      <TourOfferButton labelled={labelled} learn={LEARN} />
       {/* Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md): the tools that work on the
           whole item, in one menu, drawn only while it holds one. */}
       <ChromeToolsMenu app="livediagram" labelled={labelled} items={[search, automations]} />

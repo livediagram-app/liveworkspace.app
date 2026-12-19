@@ -130,15 +130,18 @@ export function PaletteCategoryBrowser<T>({
   const startGroup = useContext(BrowseStartGroup);
   const memory = useContext(BrowseMemoryContext);
   const [ownOpenId, setOpenIdState] = useState<string | null>(
-    startGroup?.id ?? memory?.get(root) ?? null,
+    startGroup?.id ?? memory?.get(root) ?? hostOpenId ?? null,
   );
-  const openId = hostOpenId !== undefined ? hostOpenId : ownOpenId;
   const setOpenId = (id: string | null) => {
     setOpenIdState(id);
     if (id !== null) onOpen?.(id);
     // A bare group popover is the strip's own way between groups, not a visit to remember.
     if (!startGroup?.bare) memory?.set(root, id);
   };
+  const layout = useContext(BrowseLayoutContext);
+  // The rail shows the host's group; the drill-in grid starts there and keeps its own, so its breadcrumb can go back
+  // to the groups.
+  const openId = layout === 'rail' && hostOpenId !== undefined ? hostOpenId : ownOpenId;
   // One 'Searched' event per mount, on the first keystroke — the same
   // engagement-signal pattern as the editor's Search panel.
   const searchedRef = useRef(false);
@@ -148,7 +151,6 @@ export function PaletteCategoryBrowser<T>({
   // with no group grid and no breadcrumb back to one.
   const sole = categories.length === 1 ? categories[0]! : null;
   const openCategory = categories.find((c) => c.id === openId) ?? sole;
-  const layout = useContext(BrowseLayoutContext);
   if (startGroup?.bare && openCategory) return <>{renderItems(openCategory.items)}</>;
   const onSearch = (next: string) => {
     onQueryChange(next);

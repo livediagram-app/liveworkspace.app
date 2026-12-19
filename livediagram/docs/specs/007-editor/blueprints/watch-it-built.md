@@ -4,21 +4,20 @@ Derived from [Watch It Built](../watch-it-built.md). The spec decides; this file
 
 ## Files
 
-| File                                                               | Role                                                                                                                                                                                             |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `apps/editor/lib/replay/curriculum.ts`                             | The topic cards: each mode's topics in order, by id, name, line, telemetry token and length. All the editor's first load carries                                                                 |
-| `apps/editor/lib/watch-topics.ts`                                  | The taken record (`watchTopics`, and the older `tourSeen` as The Basics): taken, owed, mark, offer again, a whole mode                                                                           |
-| `apps/editor/lib/replay/topic.ts`                                  | The `Topic` contract: `layout(env)`, a pure `frame(chapter, ms, layout)`, `plan(chapter, layout)` of waypoints, an optional `measure`                                                            |
-| `apps/editor/lib/replay/topics/*.ts`                               | One file per topic (`diagram-*`, `draw-*`, `workshop-*`), their shared helpers, and `index.ts`, the replays by id                                                                                |
-| `apps/editor/lib/replay/replay-store.ts`                           | The replay's own store: `active`, the demo elements, the held element menu, the tab look and preferences shown, Draw's dock, and its own selection store. No React                               |
-| `apps/editor/app/document/[id]/ReplayScope.tsx`                    | While the replay runs, re-provides the editor context to the canvas, the element menu and the editor's modals with the demo drawn in (see "The scope")                                           |
-| `apps/editor/components/tour/WatchItBuiltHost.tsx`                 | The offer in Diagram, Draw and Workshop, the start panel, a pick's record, More Topics and the Settings rerun                                                                                    |
-| `apps/editor/components/tour/WatchStartPanel.tsx`                  | The start panel in the player's place; its rows are the workbench's `TourTopics`, shared with liveplanner                                                                                        |
-| `apps/editor/components/tour/WatchItBuiltPlayer.tsx`               | Loaded on a pick: the clock, applying a topic's frames, Example's path, the keys and the ending                                                                                                  |
-| `apps/editor/components/tour/replay-dom.ts`                        | Finding what Example points at (scrolled into view once with `revealInScrollers` when off the window), `OPENABLES` (the chrome a frame may hold open, by its own buttons), menu sections, typing |
-| `apps/editor/components/tour/ReplayOverlay.tsx`                    | The player (with Example's line) and Example, portalled over the shield                                                                                                                          |
-| `apps/editor/app/document/[id]/editor-state/useEditorUndoState.ts` | The write freeze                                                                                                                                                                                 |
-| `apps/editor/lib/telemetry.ts`                                     | `pauseTelemetry` / `resumeTelemetry` and `trackDuringPause`                                                                                                                                      |
+| File                                                               | Role                                                                                                                                                                                                    |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/editor/lib/replay/curriculum.ts`                             | The topic cards: each mode's topics in order, by id, name, line, telemetry token and length. All the editor's first load carries                                                                        |
+| `apps/editor/lib/watch-topics.ts`                                  | The taken record (`watchTopics`, and the older `tourSeen` as The Basics): taken, owed, mark, offer again, a whole mode                                                                                  |
+| `apps/editor/lib/replay/topic.ts`                                  | The `Topic` contract: `layout(env)`, a pure `frame(chapter, ms, layout)`, `plan(chapter, layout)` of waypoints, an optional `measure`                                                                   |
+| `apps/editor/lib/replay/topics/*.ts`                               | One file per topic (`diagram-*`, `draw-*`, `workshop-*`), their shared helpers, and `index.ts`, the replays by id                                                                                       |
+| `apps/editor/lib/replay/replay-store.ts`                           | The replay's own store: `active`, the demo elements, the held element menu, the tab look and preferences shown, Draw's dock, and its own selection store. No React                                      |
+| `apps/editor/app/document/[id]/ReplayScope.tsx`                    | While the replay runs, re-provides the editor context to the canvas, the element menu and the editor's modals with the demo drawn in (see "The scope")                                                  |
+| `apps/editor/components/tour/WatchItBuiltHost.tsx`                 | Every mode's topics published to Learn (source `watch`), the offer in Diagram, Draw and Workshop (its press opens Learn), a pick's record, a skip's seconds watched, More Topics and the Settings rerun |
+| `apps/editor/components/tour/WatchItBuiltPlayer.tsx`               | Loaded on a pick: the clock, applying a topic's frames, Example's path, the keys and the ending (`onEnded(how, watchedMs)`)                                                                             |
+| `apps/editor/components/tour/replay-dom.ts`                        | Finding what Example points at (scrolled into view once with `revealInScrollers` when off the window), `OPENABLES` (the chrome a frame may hold open, by its own buttons), menu sections, typing        |
+| `apps/editor/components/tour/ReplayOverlay.tsx`                    | The player (with Example's line) and Example, portalled over the shield                                                                                                                                 |
+| `apps/editor/app/document/[id]/editor-state/useEditorUndoState.ts` | The write freeze                                                                                                                                                                                        |
+| `apps/editor/lib/telemetry.ts`                                     | `pauseTelemetry` / `resumeTelemetry` and `trackDuringPause`                                                                                                                                             |
 
 ## The scope
 
@@ -132,7 +131,7 @@ reader hears each chapter's words. Reduced motion steps chapter end states inste
 - `watch-topics.test.ts`: the taken record and its legacy mapping.
 - `replay-store.test.ts`, `telemetry-pause.test.ts`, `ReplayScope.test.tsx`: the store, the freeze, the pause, the
   scope.
-- `WatchItBuiltHost.test.tsx`: the offer's gates per mode, the start panel, a pick's record, More Topics, the rerun, one
-  tour at a time.
-- `WatchStartPanel.test.tsx`, workbench `TourTopics.test.tsx`: the panel and its rows.
+- `WatchItBuiltHost.test.tsx`: the offer's gates per mode, the lessons published to Learn (other modes' unavailable),
+  a pick's record, a skip's progress, More Topics, the rerun, one tour at a time. Learn itself is tested in the
+  workbench (`LearnModal.test.tsx`, `LearnHost.test.tsx`).
 - `WatchItBuiltPlayer.test.tsx`: start on mount, every ending, seeking, the keys, the carry held, and no jumps.

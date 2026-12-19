@@ -11,7 +11,7 @@ import { STRIP_NAMES, StripGlyph, type StripItem } from './strip-glyphs';
 export {
   FlyoutCard,
   FlyoutGroup,
-  FlyoutSideSearch,
+  FlyoutRail,
   FlyoutTile,
 } from '@liveworkspace/help-site/art/flyout-parts';
 

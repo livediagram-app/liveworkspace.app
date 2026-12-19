@@ -22,6 +22,8 @@ export const DRIVE_SETTINGS_PARAM = 'profile';
 export const explorerDrive = (): ExplorerDriveHost => ({
   client: driveClient,
   workspaceOrigin: workspaceOrigin(),
+  // A team's Google Drive card, for its admins (drive.md "A team's mirror").
+  team: driveClient,
 });
 
 /** Settings' Cloud Sync, for a signed-in person, with the help's Google Drive article (DRIVE_HELP_PATH). */

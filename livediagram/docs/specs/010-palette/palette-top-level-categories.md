@@ -110,10 +110,72 @@ label rather than above it.
 ## Shapes and Icons are galleries
 
 Two categories are galleries with sides rather than lists of tiles (Work Tracker 1910, 1918): **Icons** (Icons, Tech,
-Brands, Stickers) and **Shapes** (**Basic**, **Flowchart**, **BPMN** (Diagram mode) and **Other**). Each has a search box with a side switch beside it, opens on the side last
-used on this device, and searches every side at once, its results in labelled groups in the switch's order
+Brands, Stickers) and **Shapes**, whose groups are the common diagramming notations (below). Shapes lists its groups
+down a left rail, each with its glyph, name and count, on the rail shell the Icons and Diagrams galleries share (Work
+Tracker 1956: never a segmented control or a row of badges across the top), with a footer naming the shape under the
+pointer; Icons picks its side from a Browse dropdown beside its search. Each opens on the side last used on this
+device, and searches every side at once, its results in labelled groups in the rail's order
 ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category" and "Icons category"). A Shapes tile
-keeps its id on its side, so a layout, Popular or a preset that names it still finds it.
+keeps its id in every group it shows in, so a layout, Popular or a preset that names it still finds it.
+
+### The Shapes gallery's groups
+
+Thomas (2026-12-18, Work Tracker 1965): "Make sure that we have categories in shapes for all the common diagramming
+styles like BPMN, Flowcharts, UML etc and others you see are valuable, you can duplicate shapes across these
+categories if they are used by them also". So each group is a notation, and a shape a notation uses shows in its group
+even when another group already has it: a cylinder is the Flowchart's database and Network's database, a cloud is
+Network's and Architecture's as well as Other's. A shape in several groups is **one tile**, the same definition and
+id in each (`SHAPES_SIDE_DEFS` lists it by id), so it places, drags, tints and searches the same wherever it is
+picked. A search lists each shape once, under the first group in the rail that holds it.
+
+In the rail's order (Diagram mode; the counts are Diagram's):
+
+| Group                   | What it holds                                                                                                                                                                                                                | Count |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **Basic**               | Square, Circle, Diamond, Triangle, Hexagon                                                                                                                                                                                   | 5     |
+| **Flowchart**           | Stadium (start and end), Square (process), Diamond (decision), Parallelogram (input and output), Document, Cylinder (database), Trapezoid (manual step), Hexagon (preparation), Circle (connector)                           | 9     |
+| **BPMN**                | Every BPMN tile: the three events, Task, User Task, Sub-Process, the three gateways, Data Object, Data Store, Pool, Message Flow, Association ([BPMN](../009-elements/bpmn.md))                                              | 14    |
+| **UML**                 | Class, Actor, Use Case, System (the Boundary), State, Initial, Final, Decision, Fork / Join, Sequence (the Sequence diagram), and the connectors Association, Inheritance, Realization, Dependency, Aggregation, Composition | 16    |
+| **Entity Relationship** | Entity, Attribute, Relationship, and the connectors One to One, One to Many, Many to Many, Zero or Many                                                                                                                      | 7     |
+| **Network**             | Router, Switch, Firewall, Server, Desktop, Laptop, Phone, Wireless, Internet, Cloud, Cylinder (database), Storage                                                                                                            | 12    |
+| **Architecture**        | The C4 Person, Software System, Container, Component, External System and Database, then Server, Load Balancer, Queue, Web App, Phone, Internet, Cloud and the Boundary                                                      | 14    |
+| **Wireframe**           | The device frames: Browser, Monitor, Laptop, Phone, Tablet, Foldable, Smartwatch                                                                                                                                             | 7     |
+| **Other**               | Star, Cloud, Speech Bubble, and any Shapes tile no group claims                                                                                                                                                              | 3     |
+
+- **Notation groups need their own shapes.** UML, Entity Relationship, Network, Architecture, BPMN and Wireframe are
+  offered only on a palette whose Shapes holds at least one of their own tiles (by id prefix: `uml:`, `erd:`,
+  `network:`, `arch:`, `bpmn:`, `devices:`), so a palette that borrows only their shared shapes (livedocuments,
+  liveknowledge, livedesign, Workshop) never shows a group of borrowed basics. Basic, Flowchart and Other show
+  wherever they hold a shape. livehuddle has no Shapes gallery and is left out.
+- **New shapes are variants or icons, not new kinds.** Every new tile places an element kind the canvas, the export,
+  the anchors and the agents already know, set up as the notation draws it (`applyNotationVariant`,
+  `packages/document/src/notation-variants.ts`):
+  - UML Class: an Entity titled `Order` with attribute and operation rows (`- id: UUID`, `+ total(): Money`); the
+    entity is already the UML class box ([Entity](../009-elements/entity.md)).
+  - Actor: the `actor` kind (stick figure, name beneath), which returns to the palette here (see "No User element").
+  - Use Case and Attribute: a Circle stretched to an ellipse (160 by 72, 128 by 56), its aspect unlocked.
+  - State: a Square with Large corners. Initial: a solid 28px dot. Final: the `final-state` bullseye at 34px.
+    Decision: a 48px Diamond with no words. Fork / Join: a solid 120 by 8 bar. The sizes and the solid look are the
+    ones Mermaid and PlantUML imports draw (graph authoring's `DOT_SIZE`, `FINAL_STATE_SIZE`, `BAR_THICKNESS`).
+  - Relationship: a Diamond 140 by 80, its aspect unlocked.
+  - Network and Architecture nodes: line-art icons from the one icon catalogue, placed as icon elements (glyph above
+    an optional caption, 16 anchors like any box), drawn in its 24-unit house style. Laptop, Switch, Firewall, Load
+    Balancer and Queue are new catalogue icons (`laptop`, `network-switch`, `firewall`, `load-balancer`,
+    `message-queue`), so the Icons gallery's Computing group gains them too.
+  - Connectors: arrow tiles that arm the arrow in a notation's look (`CONNECTOR_LOOKS`), as BPMN's Message Flow
+    does: Association a plain line; Inheritance a hollow triangle; Realization the same, dashed; Dependency dashed
+    with an open head; Aggregation and Composition a hollow or filled diamond at the start (draw from the whole to the
+    part); the ER connectors carry crow's-foot cardinality at both ends (One to One `one`/`one`, One to Many
+    `one`/`many`, Many to Many `many`/`many`, Zero or Many `one`/`zero-or-many`). The heads are the canvas's own
+    (`ArrowheadShape`), so nothing new is drawn.
+- **Glyphs.** Each group's rail glyph is one of its tiles: Basic's Square, Flowchart's Document, BPMN's Exclusive
+  Gateway, UML's Class, Entity Relationship's Entity, Network's Router, Architecture's Server, Wireframe's Browser,
+  Other's Star.
+- **Notations left out**, judged against this list: **Org Chart** and **Mind Map** are grown, not assembled from
+  shapes: their builders are the Diagrams gallery's Structures, and a Shapes group would hold one tile. **Venn** is a
+  picture of overlap, not a vocabulary of shapes: a Concept graphic in the Diagrams gallery is its home. **Electrical**
+  circuits need dozens of symbols whose pins are their connection points, a library of its own rather than a group
+  of icons with box anchors.
 
 ## Diagrams is a gallery of previews
 
@@ -134,7 +196,7 @@ preview rows, the most words and fewest diagrams per screen).
   it has one) and its one-line blurb under it. The picture **fills its plate**: a hairline of canvas round it (6
   canvas units) and scaled up or down to the plate's width or height, so its labels are drawn as big as the plate
   allows. A **big strip** (a picture at least 480 units wide and two and a half times as wide as tall: Chevrons and
-  Timeline) takes a row of its own at twice the size, and the next two cards pair up beside each other rather than
+  Timeline, and the grown Org Chart) takes a row of its own at twice the size, and the next two cards pair up beside each other rather than
   leave a gap (the arrow keys go by position, so they follow). Hover lifts a card a pixel with a shadow (no lift with reduced motion); the armed one is
   ringed in the brand colour; the focus ring is the shared one.
 - **The preview is exactly what the card places**: the element a tap on the canvas lands, built by the same builders
@@ -142,6 +204,22 @@ preview rows, the most words and fewest diagrams per screen).
   preset's own colours), with their default rows, labels, values, arrows and colours, drawn by the export's headless
   renderer (`renderElementsToSvg`). A builder's change shows in its card at once; the two cannot drift. The person's
   remembered style is not applied: it is theirs, not the card's.
+- **A structure shows itself grown** (Work Tracker 1958, owner 2026-12-18: "you need to show what it looks like with
+  several nodes, otherwise they all just show a box"). Three tiles place the first node of a structure that grows as
+  you type, so their tap alone draws one lone box: **Mind Node**, **Org Chart** and **Flowchart**. Their cards show a
+  small sample grown from that first node by the same growth an editor's Tab runs (`planMindGrowth` with
+  `dressMindNode` and `dressMindConnector`; `planFlowchartStep` with `dressFlowchartStep` and
+  `dressFlowchartConnector`), in the tab's flow, spacing and colours:
+  - Mind Node: a centre ("Launch plan") with four branches (Goals, Team, Budget, Risks), in the tree flow a new map
+    starts in.
+  - Org Chart: Ana Kim, Head of Engineering, over three reports (Sam Lee, Design Lead; Priya Shah, Platform Lead;
+    Tom Reed, Product Lead), in the downward flow and the person look. Three people across is a big strip, so its
+    card takes a row of its own.
+  - Flowchart: Start, then the decision In stock?, whose Yes and No exits lead to Ship it and Reorder (three ranks,
+    so its labels still read on the card's plate).
+    The other ten tiles already place a whole graphic (Sequence its lifelines and messages, Timeline its milestones, the
+    Layers, Process and Relationships graphics their rows) and show exactly that. What a tap places does not change:
+    only the card's picture is grown.
 - **In the tab's look and the viewer's half**: the active tab's scheme, canvas, type and finish, each colour the
   scheme painted redrawn in this viewer's appearance, on the backdrop the canvas paints (light on a light canvas, dark
   on a dark one), as the canvas draws the tab.
@@ -189,11 +267,13 @@ row-rendered section, so a new one can't ship as a bare row.
 
 ## No User element
 
-There is no actor / stick-figure tile in the palette or the "Add to canvas" search catalogue: nothing creates one.
+There is no general-purpose User / stick-figure tile: the Common band has none, as people drew it where a person
+card or an icon said more. The stick figure is UML's Actor, though, so it returns as the **Actor** tile in the Shapes
+gallery's UML group (Work Tracker 1965), and only there.
 
 The `actor` **shape kind is kept** in the model, the renderer and the wire schema: removing it would coerce every
 existing actor element to a square on next load (`coerceShape`'s fallback), silent data loss, and would break API
-and MCP callers. So it renders wherever one exists, and nothing adds one.
+and MCP callers.
 
 ## The body scrolls when it has to
 

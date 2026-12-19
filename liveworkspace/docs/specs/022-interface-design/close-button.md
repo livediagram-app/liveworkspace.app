@@ -40,6 +40,14 @@ header (Thomas, from the Import dialog): a 44 px pill, the close's well widened 
 - **Help with no close** (a dialog that closes only from its own buttons) is the pill's left half alone, a full circle.
   A close with no Help is not allowed: a modal, drawer or tool panel that has no article gets one written in the help
   centre, and its Help links it.
+- **In a compact panel header**, Help is the compact `?`, not the pill (Thomas, 2026-12-18, of the Map panel: "help icon
+  on the map is huge, this is different to modals and should look appropriate"). A compact header is a canvas panel's
+  draggable title row (the Map, Layers, Palette, a mode's tool panel: a 10 px title, then reset and minimise as 20 px
+  ghost squares) and a popover's slim band hung off its button on a desktop. Neither has a close, and a 44 px pill
+  beside a 10 px title outweighs the header. The compact `?` matches those 20 px controls: a bare 13 px `?` in a 20 px
+  square, slate 400 (slate 300 in dark), rounded with a slate 100 hover (slate 800 in dark), no well; on a touch screen
+  its tap area still grows to 44 px (`touch-target`). The same panel as a drawer on a phone, or with a hero header,
+  keeps the pill.
 - **Inside Tools** a dialog shows neither: Tools' band backs out of it, and Tools' own header carries Help.
 - **Over a picture or a video** (the image viewer's bar, livehuddle's Screen) the pill takes its dark tone: a faint
   white well (`white/10`), both halves white, hover `white/20` and a press `white/25`, the hairline `white/25`. The
@@ -47,7 +55,8 @@ header (Thomas, from the Import dialog): a 44 px pill, the close's well widened 
 
 The pill is `@liveworkspace/ui`'s `HeaderCloseWell` (the dialog hero header draws it from its `help` and `onClose`);
 Help's half is `HeaderHelpLink`, which each app's help link draws as its `header` look; `tone="dark"` on the pill is the
-dark tone. A guard fails a hero header that
+dark tone; `size="compact"` on the pill (Help alone, no close) is the compact `?`, which Help takes from the pill too.
+A guard fails a hero header that
 closes with no `help`, a help link handed to a header's `actions` and a close placed beside a Help outside the pill.
 
 Opening Help sends one telemetry event, `UI·Opened·<the article's help telemetry id>`, as every help link does. An app's
@@ -63,7 +72,8 @@ Apps drawer, the Explorer's phone sections, the help centre's article navigation
 - the dialog hero header ([dialog-hero-header.md](../004-index/dialog-hero-header.md)) and the plain dialog header;
 - the Settings, Automations, Upgrade, Tools and Learn headers;
 - the start panel where it can be closed, in one pill with its Help;
-- tool panels (a mode's panel, a docked or movable panel with a header and a close), in one pill with their Help;
+- tool panels (a mode's panel, a docked or movable panel with a header and a close), in one pill with their Help
+  (a compact panel header, with no close, has the compact `?` instead: above);
 - the visitor name prompt, the reader (livehuddle), Assign an Action and Chart Data (liveknowledge), the telemetry
   site's stack modal.
 

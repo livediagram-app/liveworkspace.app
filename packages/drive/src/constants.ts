@@ -17,6 +17,14 @@ export const DRIVE_PROP_APP = 'lwApp';
 export const DRIVE_PROP_FOLDER_ID = 'lwFolderId';
 export const DRIVE_PROP_ORIGIN = 'lwOrigin';
 export const DRIVE_PROP_ROOT = 'lwRoot';
+// A team's mirror (liveworkspace/docs/specs/005-drive/drive.md "A team's mirror"): its folder carries the team's id
+// here (never lwRoot, so a person's mirror never takes it for its own root), and every file and folder it writes the
+// team's id in lwTeam, so each mirror adopts only its own.
+export const DRIVE_PROP_TEAM_ROOT = 'lwTeamRoot';
+export const DRIVE_PROP_TEAM = 'lwTeam';
+
+// The most a team's Drive folder name may be.
+export const DRIVE_TEAM_FOLDER_NAME_MAX = 100;
 
 // How long a consent `state` may be redeemed.
 export const DRIVE_STATE_TTL_MS = 10 * MINUTE;
@@ -104,4 +112,19 @@ export type DriveEnvironment = 'production' | 'staging' | 'development';
 /** The Drive folder everything mirrors into, one per environment so staging never writes into production's. */
 export function driveRootName(environment: DriveEnvironment): string {
   return environment === 'production' ? 'liveworkspace' : `liveworkspace (${environment})`;
+}
+
+/** A team's Drive folder as Connect first offers it: "<team> (liveworkspace)", kept within
+ *  DRIVE_TEAM_FOLDER_NAME_MAX (the team's name cut, never the suffix). */
+export function driveTeamFolderName(teamName: string): string {
+  const suffix = ' (liveworkspace)';
+  const name = teamName.trim() || 'Team';
+  return `${name.slice(0, DRIVE_TEAM_FOLDER_NAME_MAX - suffix.length).trim()}${suffix}`;
+}
+
+/** A team's folder name as typed, trimmed, or null when empty or longer than DRIVE_TEAM_FOLDER_NAME_MAX. */
+export function readTeamFolderName(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const name = value.trim();
+  return name.length > 0 && name.length <= DRIVE_TEAM_FOLDER_NAME_MAX ? name : null;
 }

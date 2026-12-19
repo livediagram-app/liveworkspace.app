@@ -26,6 +26,11 @@ describe('the wait screens’ steps', () => {
       name: 'Back to the welcome',
       leaving: 'Going back to the welcome',
     });
+    // A team's Connect goes back to the team's page (drive.md "A team's mirror").
+    expect(connectSteps(false, true)[CONNECT_AT.back]).toMatchObject({
+      name: 'Back to the team',
+      leaving: 'Going back to the team',
+    });
   });
 
   it('opens in two, naming the app once the answer does', () => {

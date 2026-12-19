@@ -193,6 +193,25 @@ arrowLinks, stackedIds)` (on a board without arrows, which has no `elementIndex`
   `Canvas` does not render for a preview frame. `Canvas`'s `plusBlocked` reads the document's
   elements; the pluses are hidden while a selection moves.
 
+### Dropping into a container
+
+- One path: `apps/editor/lib/container-drop-preview.ts`. `containerDropTargetOf(start, startBounds, primaryId, tx, ty)`
+  (the canvas drag, from `editor-drag-boxed-move.ts` once a frame) and `paletteDropTargetOf(elements, footprint)` (the
+  palette drag, from `usePaletteDragGuides.ts` once a `dragover`) both build the incoming box and ask
+  `dropTargetIn`, which asks `holderAmong` (`@liveworkspace/element-model/containment`), the same function
+  `deriveContainers` calls. No container kind is named anywhere on this path.
+- The drop field (`containersByArea` minus the moving ids, and each element's index for the tie rule) is cached in a
+  WeakMap keyed on the drag's start elements and checked against its moving map, so a canvas drag and a later palette
+  drag over the same array never share a list. Null when no container stands still.
+- The canvas drag's incoming element is the primary at its start index; a mind node with a mind-node parent returns
+  null. The palette's is `{ type: 'shape', shape: kind }` at the footprint centred on the snapped point, at index
+  `elements.length` (the drop appends). An icon glyph (not a tech icon) over a holder that `acceptsInlineIcon` returns
+  null: the release folds it (`editor-drag-release.ts`).
+- Published through `setContainerDropTarget`; cleared by the insert-between slot, the release, the gesture's
+  teardown (Escape, pointercancel, a second touch), and on the palette side by leaving the canvas or window, Escape,
+  the drop (the preview clears) and unmount. `ContainerHoldOverlay`'s `DropHalo` puts `data-container-drop` on the
+  target's node; `globals.css` draws the halo.
+
 ### Live drags (part two)
 
 - `useDragPreviewBroadcast`: while a local preview lasts, at most every `DRAG_PREVIEW_SEND_MS` it
@@ -331,6 +350,10 @@ changed ids)` (`@livediagram/document`) has its endpoint spread placed from the 
 - A ride frame on a collaborator: one object spread per named id (the merged preview), then the
   same ride derivation as the dragger's; nothing renders.
 
+- Container drop target: the drop field once a drag (one filter and sort over the elements); each frame or
+  `dragover` one scan of the containers, smallest first, stopping at the first holder. 2,000 elements with 300
+  containers: 1,000 frames within `cpuBudgetMs(40)` (`container-drop-preview.perf.test.ts`). No element renders.
+
 ## Presentation and UX
 
 - A dragger sees what they see today. A collaborator sees the dragged elements move at up to 30 Hz,
@@ -373,6 +396,7 @@ changed ids)` (`@livediagram/document`) has its endpoint spread placed from the 
 | Selection follows the preview                         | `usePreviewedElements.test.tsx`; `useCanvasSelectionView.covered.test.ts`: the chrome follows its own tab's preview                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Live movement, expiry, end, real-op clear, role check | `peer-drag-previews.test.ts`, `useDragPreviewBroadcast.test.tsx`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Presence classification                               | `room-messages` test: `drag-preview` is presence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Dropping into a container                             | `container-drop-preview.test.ts`: each kind (frame, lane, boundary, stack, container shape), innermost, moving, open ground, mind node, icon fold, tie and hug, palette footprint; `usePaletteDragGuides.container-drop.test.tsx`: published, cleared off canvas, on Escape and on drop; `containment.test.ts` `holderAmong` agrees with `deriveContainers`; `container-drop-preview.perf.test.ts`                                                                                                                                                                                                                                                                                                                                  |
 | Budget                                                | The probe's drag rows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ## Constants and configuration

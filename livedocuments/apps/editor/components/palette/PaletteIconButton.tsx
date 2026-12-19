@@ -9,7 +9,7 @@ import { useTabFinish } from '@liveworkspace/workbench/components/canvas/CanvasF
 import { paletteFinishClass } from '@liveworkspace/workbench/components/palette/palette-tile-finish';
 import {
   PICTURE_GLYPH_CLASS,
-  PICTURE_NAME_CLASS,
+  PictureTileName,
   PictureTileKey,
   pictureTileClass,
 } from '@liveworkspace/workbench/components/palette/category-flyout-items';
@@ -233,7 +233,7 @@ export function IconButton({
           <span style={glyphStyle} className={`${glyphClass}${PICTURE_GLYPH_CLASS}`}>
             {children}
           </span>
-          <span className={PICTURE_NAME_CLASS}>{caption}</span>
+          <PictureTileName>{caption}</PictureTileName>
           {shortcut && !disabled ? <PictureTileKey shortcut={shortcut} /> : null}
         </>
       ) : hideCaption ? (

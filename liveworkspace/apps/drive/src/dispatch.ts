@@ -37,6 +37,7 @@ const routeLabel = createApiRouteLabel(
   new Set([
     'config',
     'connection',
+    'team-connection',
     'state',
     'connect',
     'account-switch',

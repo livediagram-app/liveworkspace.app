@@ -19,6 +19,7 @@ import {
 } from '@liveworkspace/workbench/lib/shortcut-sections';
 import { ALIGN_SHORTCUT_SECTION } from '@liveworkspace/workbench/lib/align-actions';
 import { EDITOR_MODES, editorModeLabel } from '@livediagram/document';
+import { FIND_REPLACE_SHORTCUT_KEYS } from '@/components/find-replace/find-replace-shortcut';
 
 // The mode key's row names the modes it moves through, from the mode catalogue so a new mode cannot go missing.
 const CYCLED_MODES = EDITOR_MODES.map(editorModeLabel).join(', ');
@@ -37,6 +38,8 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
       { keys: ['⌘', '→'], label: 'Next Step on That Side (any arrow key)' },
       { keys: ['⌘', '⇧', 'L'], label: 'Lock  /  Unlock Selection' },
       { keys: ['⌘', 'A'], label: 'Select All' },
+      // Find & Replace (docs/specs/007-editor/find-and-replace.md "Where it sits"): Cmd/Ctrl+F stays the browser's.
+      { keys: [...FIND_REPLACE_SHORTCUT_KEYS], label: 'Find & Replace' },
       { keys: ['Del', '/  ⌫'], label: 'Delete Selection' },
       { keys: ['⌘', '⇧', ']'], label: 'Bring to Front' },
       { keys: ['⌘', '⇧', '['], label: 'Send to Back' },

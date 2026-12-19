@@ -137,6 +137,7 @@ export const ORDER: readonly string[] = [
   'palette/quick-add-on-hover',
   'palette/toolbar-layout',
   'canvas/selecting-and-grouping',
+  'canvas/find-and-replace',
   'canvas/text-and-fonts',
   'canvas/follow-along',
   'canvas/themes',

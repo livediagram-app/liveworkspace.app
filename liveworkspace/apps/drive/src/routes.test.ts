@@ -77,6 +77,11 @@ function asObject(): MirrorApi {
     adopt: (p, f, i) => (wake(), m.adopt(p, f, i)),
     open: (p, t) => (wake(), m.open(p, t)),
     importFile: (p, t) => (wake(), m.importFile(p, t)),
+    connectTeam: (k, a, code, uri, f) => (wake(), m.connectTeam(k, a, code, uri, f)),
+    teamTakenBy: async (k, a) => (wake(), m.teamTakenBy(k, a)),
+    teamSummary: async (k, v) => (wake(), m.teamSummary(k, v)),
+    renameTeamFolder: (k, a, f) => (wake(), m.renameTeamFolder(k, a, f)),
+    disconnectTeam: (k, a) => (wake(), m.disconnectTeam(k, a)),
   };
 }
 
@@ -524,5 +529,287 @@ describe('when the mirror is unavailable', () => {
       expect.any(Error),
     );
     for (const [line] of error.mock.calls) expect(String(line)).not.toContain('user_secret_7');
+  });
+});
+
+// A team's mirror through the routes (drive.md "A team's mirror", "The service's routes for a team"): who runs the team
+// is accounts' answer now, never the token; one connection per team, refused before the second admin leaves.
+describe('a team’s routes', () => {
+  const TEAM = 'team_1';
+  const ADMIN = 'user_admin';
+  const OTHER_ADMIN = 'user_admin2';
+  const MEMBER = 'user_member';
+  // The organisation's admin, acting as one of the team's admins: accounts counts them as running it.
+  const ORG_ADMIN = 'user_owner';
+
+  beforeEach(() => {
+    h.index.admins.set(TEAM, new Set([ADMIN, OTHER_ADMIN, ORG_ADMIN]));
+    h.index.names.set(ADMIN, 'Ada Admin');
+    h.index.names.set(ORG_ADMIN, 'Olu Owner');
+  });
+
+  async function teamState(person: string, extra: Record<string, unknown> = {}) {
+    return call('/api/drive/state', {
+      method: 'POST',
+      bearer: await token(person),
+      body: {
+        returnTo: 'http://localhost:3200/explorer/team/team_1',
+        teamId: TEAM,
+        folderName: 'Acme',
+        ...extra,
+      },
+    });
+  }
+
+  async function connectTeam(person: string, user = GOOGLE_USER) {
+    const { state } = (await (await teamState(person)).json()) as { state: string };
+    return call('/api/drive/connect', {
+      method: 'POST',
+      bearer: await token(person),
+      body: { code: h.google.consent(user), state },
+    });
+  }
+
+  it('connects for an admin and for the organisation’s admin, with their name now and the folder they named', async () => {
+    for (const person of [ADMIN, ORG_ADMIN]) {
+      h = harness();
+      h.index.admins.set(TEAM, new Set([person]));
+      h.index.names.set(person, person === ADMIN ? 'Ada Admin' : 'Olu Owner');
+      const object = asObject();
+      deps = { ...deps, mirrors: () => object, index: h.index, now: h.clock.now };
+      const res = await connectTeam(person);
+      expect(await res.json()).toEqual({
+        outcome: 'connected',
+        returnTo: 'http://localhost:3200/explorer/team/team_1',
+      });
+      expect(h.store.team()).toMatchObject({
+        teamId: TEAM,
+        connectedBy: person,
+        connectedByName: person === ADMIN ? 'Ada Admin' : 'Olu Owner',
+        folderName: 'Acme',
+      });
+      expect(h.index.teamAudit).toEqual([
+        { teamId: TEAM, change: 'connected', actorId: person, folderName: 'Acme' },
+      ]);
+      // A person's own flag is never set by a team's connect.
+      expect(h.index.mirrored.size).toBe(0);
+    }
+  });
+
+  it('refuses a member with 403 at every route, and wakes no object', async () => {
+    const bearer = await token(MEMBER);
+    const routes: [string, { method: string; body?: unknown }][] = [
+      ['/api/drive/state', { method: 'POST', body: { teamId: TEAM, folderName: 'Acme' } }],
+      [`/api/drive/team-connection?team=${TEAM}`, { method: 'GET' }],
+      ['/api/drive/team-connection', { method: 'PATCH', body: { teamId: TEAM, folderName: 'X' } }],
+      [`/api/drive/team-connection?team=${TEAM}`, { method: 'DELETE' }],
+      ['/api/drive/check', { method: 'POST', body: { teamId: TEAM } }],
+    ];
+    for (const [path, init] of routes) {
+      const res = await call(path, { ...init, bearer });
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ error: 'not_team_admin' });
+    }
+    expect(objectWakes).toBe(0);
+  });
+
+  it('refuses a guest, an API caller with no account, and no token with 401', async () => {
+    for (const bearer of [await token('guest_1', { kind: 'guest' }), 'nonsense', undefined]) {
+      for (const path of [`/api/drive/team-connection?team=${TEAM}`]) {
+        expect((await call(path, { bearer })).status).toBe(401);
+      }
+      expect(
+        (
+          await call('/api/drive/state', {
+            method: 'POST',
+            bearer,
+            body: { teamId: TEAM, folderName: 'Acme' },
+          })
+        ).status,
+      ).toBe(401);
+    }
+    expect(objectWakes).toBe(0);
+  });
+
+  it('answers 503 team_unavailable, changing nothing, when accounts can’t say who runs the team', async () => {
+    h.index.adminsUnknown = true;
+    const res = await teamState(ADMIN);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'team_unavailable' });
+    expect(objectWakes).toBe(0);
+  });
+
+  it('checks the admin again at connect: one who stepped down since the state is refused', async () => {
+    const { state } = (await (await teamState(ADMIN)).json()) as { state: string };
+    h.index.admins.set(TEAM, new Set([OTHER_ADMIN]));
+    const res = await call('/api/drive/connect', {
+      method: 'POST',
+      bearer: await token(ADMIN),
+      body: { code: h.google.consent(GOOGLE_USER), state },
+    });
+    expect(res.status).toBe(403);
+    expect(h.store.connection()).toBeNull();
+  });
+
+  it('refuses a second admin’s Connect up front with 409, and their connect too', async () => {
+    expect((await connectTeam(ADMIN)).status).toBe(200);
+    const state = await teamState(OTHER_ADMIN);
+    expect(state.status).toBe(409);
+    expect(await state.json()).toEqual({ error: 'team_already_connected' });
+    // The connecting admin may start again (a reconnect).
+    expect((await teamState(ADMIN)).status).toBe(200);
+  });
+
+  it('lets exactly one of two admins win when both pass the state check at once', async () => {
+    const [a, b] = await Promise.all([teamState(ADMIN), teamState(OTHER_ADMIN)]);
+    const sa = ((await a.json()) as { state: string }).state;
+    const sb = ((await b.json()) as { state: string }).state;
+    const [ta, tb] = [await token(ADMIN), await token(OTHER_ADMIN)];
+    const [ra, rb] = await Promise.all([
+      call('/api/drive/connect', {
+        method: 'POST',
+        bearer: ta,
+        body: { code: h.google.consent(GOOGLE_USER), state: sa },
+      }),
+      call('/api/drive/connect', {
+        method: 'POST',
+        bearer: tb,
+        body: { code: h.google.consent('other-google'), state: sb },
+      }),
+    ]);
+    expect([ra.status, rb.status].sort()).toEqual([200, 409]);
+    expect(h.index.teamAudit.filter((x) => x.change === 'connected')).toHaveLength(1);
+  });
+
+  it('answers a bad team id, folder name or state shape with 400', async () => {
+    const bearer = await token(ADMIN);
+    for (const body of [
+      { teamId: 'a:b', folderName: 'Acme' },
+      { teamId: TEAM, folderName: '' },
+      { teamId: TEAM, folderName: 'x'.repeat(101) },
+      { teamId: 7, folderName: 'Acme' },
+    ]) {
+      expect((await call('/api/drive/state', { method: 'POST', bearer, body })).status).toBe(400);
+    }
+    expect((await call('/api/drive/team-connection?team=a:b', { bearer })).status).toBe(400);
+    expect(
+      (
+        await call('/api/drive/team-connection', {
+          method: 'PATCH',
+          bearer,
+          body: { teamId: TEAM, folderName: '  ' },
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await call('/api/drive/check', { method: 'POST', bearer, body: { teamId: 'a:b' } })).status,
+    ).toBe(400);
+  });
+
+  it('shows another admin who connected it, the folder and the sync; lets them rename and disconnect', async () => {
+    await connectTeam(ADMIN);
+    await h.runDue();
+    const bearer = await token(OTHER_ADMIN);
+    const read = await call(`/api/drive/team-connection?team=${TEAM}`, { bearer });
+    expect(await read.json()).toMatchObject({
+      connected: true,
+      status: 'ok',
+      reason: null,
+      connectedBy: { id: ADMIN, name: 'Ada Admin', you: false },
+      rootFolderName: 'Acme',
+      syncing: false,
+    });
+    const renamed = await call('/api/drive/team-connection', {
+      method: 'PATCH',
+      bearer,
+      body: { teamId: TEAM, folderName: ' Acme Drive ' },
+    });
+    expect(await renamed.json()).toMatchObject({ rootFolderName: 'Acme Drive' });
+    expect(h.index.teamAudit.at(-1)).toMatchObject({
+      change: 'renamed',
+      actorId: OTHER_ADMIN,
+      from: 'Acme',
+    });
+    // Check now for the team.
+    h.clock.advance(60_000);
+    const check = await call('/api/drive/check', {
+      method: 'POST',
+      bearer,
+      body: { teamId: TEAM },
+    });
+    expect(await check.json()).toMatchObject({ connected: true });
+    const gone = await call(`/api/drive/team-connection?team=${TEAM}`, {
+      method: 'DELETE',
+      bearer,
+    });
+    expect(gone.status).toBe(204);
+    expect(h.index.teamAudit.at(-1)).toMatchObject({
+      change: 'disconnected',
+      actorId: OTHER_ADMIN,
+    });
+    expect(
+      await (await call(`/api/drive/team-connection?team=${TEAM}`, { bearer })).json(),
+    ).toEqual({
+      connected: false,
+    });
+    // Disconnecting again is still 204.
+    expect(
+      (await call(`/api/drive/team-connection?team=${TEAM}`, { method: 'DELETE', bearer })).status,
+    ).toBe(204);
+    // And now the other admin may connect their own.
+    expect((await connectTeam(OTHER_ADMIN, 'other-google')).status).toBe(200);
+  });
+
+  it('answers a rename before any connection 404, and one Google refuses 502', async () => {
+    const bearer = await token(ADMIN);
+    const body = { teamId: TEAM, folderName: 'X' };
+    const none = await call('/api/drive/team-connection', { method: 'PATCH', bearer, body });
+    expect(none.status).toBe(404);
+    await connectTeam(ADMIN);
+    await h.runDue();
+    h.google.fail({ status: 500, times: 10, match: (r) => r.path.includes('/files/') });
+    const failed = await call('/api/drive/team-connection', { method: 'PATCH', bearer, body });
+    expect(failed.status).toBe(502);
+  });
+
+  it('answers a consent with no refresh token, and a code Google refuses, as personal connects do', async () => {
+    h.google.omitRefreshToken = true;
+    expect(await (await connectTeam(ADMIN)).json()).toMatchObject({ outcome: 'no_refresh_token' });
+    h.google.omitRefreshToken = false;
+    const { state } = (await (await teamState(ADMIN)).json()) as { state: string };
+    const bad = await call('/api/drive/connect', {
+      method: 'POST',
+      bearer: await token(ADMIN),
+      body: { code: 'bogus', state },
+    });
+    expect(bad.status).toBe(502);
+  });
+
+  it('refuses Check now for a team that isn’t connected', async () => {
+    const res = await call('/api/drive/check', {
+      method: 'POST',
+      bearer: await token(ADMIN),
+      body: { teamId: TEAM },
+    });
+    expect(res.status).toBe(404);
+  });
+
+  it('takes the index’s signal for a team to the team’s object', async () => {
+    await connectTeam(ADMIN);
+    await h.runDue();
+    const body = { teamId: TEAM, at: h.clock.now() };
+    expect((await call('/app/changes', { method: 'POST', body, bearer: 'index-key' })).status).toBe(
+      204,
+    );
+    expect(h.alarm.at).toBe(h.clock.now() + 30_000);
+    expect(
+      (
+        await call('/app/changes', {
+          method: 'POST',
+          body: { teamId: 'a:b' },
+          bearer: 'index-key',
+        })
+      ).status,
+    ).toBe(400);
   });
 });

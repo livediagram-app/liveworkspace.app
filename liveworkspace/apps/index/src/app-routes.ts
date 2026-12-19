@@ -15,7 +15,13 @@ import { formByCode, formSeen, pushCollab, pushForm, pushFormSeen } from './coll
 import { pushUpdates } from './updates';
 import { pushCourses } from './courses';
 import { isId, isPartId } from './codec';
-import { handleDriveFlag, sendDriveSignals } from './drive';
+import {
+  handleDriveFlag,
+  handleTeamDriveFlag,
+  sendDriveSignals,
+  touchItem,
+  type DriveTouched,
+} from './drive';
 import type { Env } from './env';
 import { badRequest, fail, noContent, notFound, readObject, unauthorized } from './http';
 import { handleMigrationHandoff } from './migration-handoff';
@@ -41,6 +47,10 @@ export async function handleApp(
   // /app/people/:id/drive: the Drive mirror's flag, with its own key and no app's (drive.ts).
   if (segments[1] === 'people' && segments[3] === 'drive' && segments.length === 4) {
     return handleDriveFlag(request, env, segments[2] ?? '');
+  }
+  // /app/teams/:id/drive: a team's Drive mirror flag and its audit rows, with the same key (drive.ts).
+  if (segments[1] === 'teams' && segments[3] === 'drive' && segments.length === 4) {
+    return handleTeamDriveFlag(request, env, segments[2] ?? '');
   }
   const app = await callerApp(request, env);
   if (!app) return unauthorized();
@@ -167,9 +177,11 @@ export async function handleApp(
     )
       .bind(text, updatedAt, itemId)
       .run();
-    // A content save: the Drive mirror rewrites a personal item's file when its updatedAt moved on.
-    if (item.team_id === null && updatedAt > item.updated_at && env.DRIVE) {
-      waitUntil(sendDriveSignals(env, [item.owner_id]));
+    // A content save: the Drive mirror (its owner's, or its team's) rewrites the item's file when its updatedAt moved on.
+    if (updatedAt > item.updated_at && env.DRIVE) {
+      const touched: DriveTouched = new Map();
+      touchItem(touched, item);
+      waitUntil(sendDriveSignals(env, touched));
     }
     // A content save of a source app's item: the knowledgebases reading it read it again (knowledge-sources.ts).
     if (updatedAt > item.updated_at && isKnowledgeSourceApp(item.app)) {

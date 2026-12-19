@@ -12,6 +12,8 @@ import {
   withContainer,
   withHeldContents,
   containersFirst,
+  containersByArea,
+  holderAmong,
 } from './containment';
 import { createPinnedArrow, createShape } from './testing/elements';
 import type { Element, ShapeElement } from './element';
@@ -431,5 +433,49 @@ describe('equal-size containers', () => {
     expect(containersFirst(batch).map((el) => el.id)).toEqual(['f', 'a', 'b']);
     const plain = [at('square', 'a', 0, 20)];
     expect(containersFirst(plain)).toBe(plain);
+  });
+});
+
+describe('holderAmong (livediagram/docs/specs/008-canvas/drag-preview.md "Dropping into a container")', () => {
+  const els: Element[] = [
+    box('frame', 'frame', 0, 0, 1000, 1000),
+    box('boundary', 'boundary', 50, 50, 600, 600),
+    box('lane', 'lane', 0, 800, 1000, 150),
+    { ...box('square', 'shape', 100, 100, 300, 300), container: true },
+    box('stack', 'stack', 700, 50, 100, 100),
+    box('square', 'plain', 120, 120, 40, 40),
+    box('square', 'hugged', 700, 50, 100, 100),
+  ];
+  const index = new Map(els.map((el, i) => [el.id, i] as const));
+
+  it('lists every container kind smallest first, and no plain shape', () => {
+    expect(containersByArea(els).map((c) => c.id)).toEqual([
+      'stack',
+      'shape',
+      'lane',
+      'boundary',
+      'frame',
+    ]);
+  });
+
+  it('answers what deriveContainers answers for every element on the board', () => {
+    const byArea = containersByArea(els);
+    const derived = deriveContainers(els);
+    els.forEach((el, i) => {
+      const box = el as Element & { x: number; y: number; width: number; height: number };
+      expect([el.id, holderAmong(byArea, box, i, index)?.id ?? null]).toEqual([
+        el.id,
+        derived.get(el.id),
+      ]);
+    });
+  });
+
+  it('names the holder of a box not on the board yet, a stack hugging one of its own size', () => {
+    const byArea = containersByArea(els);
+    const incoming = (x: number, y: number, w = 20) =>
+      ({ ...box('square', 'new', x, y, w, w) }) satisfies ShapeElement;
+    expect(holderAmong(byArea, incoming(800, 850), els.length, index)?.id).toBe('lane');
+    expect(holderAmong(byArea, incoming(2000, 2000), els.length, index)).toBeNull();
+    expect(holderAmong(byArea, incoming(700, 50, 100), els.length, index)?.id).toBe('stack');
   });
 });

@@ -8,6 +8,7 @@ import {
   type Tab,
 } from '@livediagram/document';
 import { buildDrawnBoxed, buildDrawnComponent } from '@/lib/draw-commit';
+import { grownPreviewSample } from '@/lib/diagram-preview-samples';
 import { getTheme, resolveTabBackdrop, themeViewMap } from '@/lib/themes';
 import type { PaletteTileDef } from '@/components/palette/tile-defs/types';
 
@@ -22,6 +23,9 @@ type PaletteTileAction = PaletteTileDef['action'];
 // Drawn in the active tab's look and the viewer's half, as the canvas draws it (EditorCanvasHost): the tab's theme
 // and canvas, each colour the scheme painted redrawn in this viewer's appearance, on the backdrop the canvas paints.
 // The person's remembered style (style memory) is left out: it is theirs, not the tile's.
+//
+// A tile that places the first node of a structure (Mind Node, Org Chart, Flowchart) shows a few nodes grown from it
+// by the editor's own growth (diagram-preview-samples, Work Tracker 1958), so its card is not one lone box.
 //
 // Cached by tile and look, so reopening the category, or turning back to a group, draws nothing again.
 
@@ -76,13 +80,19 @@ export function placedPreviewElements(action: PaletteTileAction, look: PreviewLo
   return [placed.type === 'shape' ? withVariantColours(placed, action.variant) : placed];
 }
 
-/** The preview's picture: what the action places, as an SVG document on the canvas this viewer sees. */
+/** What the card draws: what a tap places, grown into a small sample when that is the first node of a structure. */
+export function previewElements(action: PaletteTileAction, look: PreviewLook): Element[] {
+  const placed = placedPreviewElements(action, look);
+  return grownPreviewSample(action, placed, previewTab(look, [])) ?? placed;
+}
+
+/** The preview's picture: what the card draws, as an SVG document on the canvas this viewer sees. */
 export function diagramPreviewSvg(
   action: PaletteTileAction,
   look: PreviewLook,
   appearance: Appearance,
 ): string {
-  const placed = placedPreviewElements(action, look);
+  const placed = previewElements(action, look);
   const drawn = previewPaper(look, appearance);
   const surface = canvasSurface(drawn);
   const map = themeViewMap(look.theme, appearance);

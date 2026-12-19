@@ -23,6 +23,7 @@ import {
 import { setPaletteDragSnap, usePaletteDragPreview } from '@/lib/palette-drag-preview';
 import { setInsertionSlot } from '@/lib/insertion-preview';
 import { setLanePreview } from '@/lib/lane-preview';
+import { paletteDropTargetOf, setContainerDropTarget } from '@/lib/container-drop-preview';
 
 // Alignment guides DURING a palette drag (docs/specs/021-event-storming/event-storming.md) — the single owner of the
 // in-flight snap. It tracks the dragover cursor, converts it to canvas coords
@@ -108,6 +109,7 @@ export function usePaletteDragGuides({
       setPaletteDragSnap(null);
       setInsertionSlot(null);
       setLanePreview(null);
+      setContainerDropTarget(null);
       return;
     }
     // The slot currently on offer, fed back into the resolver so it sticks
@@ -120,6 +122,7 @@ export function usePaletteDragGuides({
       setPaletteDragSnap(null);
       setInsertionSlot(null);
       setLanePreview(null);
+      setContainerDropTarget(null);
     };
     type Move = { target: EventTarget | null; clientX: number; clientY: number; altKey: boolean };
     const onDragOver = (e: Move) => {
@@ -165,6 +168,8 @@ export function usePaletteDragGuides({
         const centre = insertionGhostCentre(slot, preview.width);
         setPaletteDragSnap({ dx: centre.x - x, dy: centre.y - y });
         setInsertionSlot(slot);
+        // An open slot is a place on the row, not inside a container.
+        setContainerDropTarget(null);
         // The marker: one vertical line where the board splits, in the guide
         // overlay's own visual language rather than a second vocabulary.
         setGuides([{ axis: 'x', position: slot.atX, start: slot.spanTop, end: slot.spanBottom }]);
@@ -187,6 +192,17 @@ export function usePaletteDragGuides({
       });
       setPaletteDragSnap({ dx: snap.dx, dy: snap.dy });
       setLanePreview(snap.lane);
+      // The container the new element would land in lights, as it does for a canvas drag
+      // (docs/specs/008-canvas/drag-preview.md "Dropping into a container"): its footprint where the drop puts it.
+      setContainerDropTarget(
+        paletteDropTargetOf(live, {
+          kind: preview.kind,
+          x: x + snap.dx,
+          y: y + snap.dy,
+          width,
+          height,
+        }),
+      );
       setGuides(snap.guides);
       setDistGuides(snap.distGuides);
     };
@@ -213,6 +229,7 @@ export function usePaletteDragGuides({
       setPaletteDragSnap(null);
       setInsertionSlot(null);
       setLanePreview(null);
+      setContainerDropTarget(null);
     };
   }, [preview, zoomOf, wrapperRef]);
 

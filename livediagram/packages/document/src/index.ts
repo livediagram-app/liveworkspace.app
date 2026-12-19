@@ -119,6 +119,8 @@ export * from '@liveworkspace/element-model/concept-ramp';
 export * from './shape-variants';
 export * from './c4-look';
 export * from './bpmn';
+export * from './connector-looks';
+export * from './notation-variants';
 export * from '@liveworkspace/model-core/title-caption';
 export * from './editor-mode';
 export * from './tab-stats';

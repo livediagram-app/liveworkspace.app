@@ -14,8 +14,9 @@ import { rebaseUserPreferences } from '@/lib/user-preferences';
 import { ShowMeButton } from './ShowMe';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { LayoutView } from './LayoutView';
-import { TourStart } from './TourStart';
+import { TRACK_ICONS } from './track-icons';
 import { TOUR_OFFER_RANK, useOfferTour } from '@liveworkspace/workbench/components/tour/tour-offer';
+import { openLearn, useLearnLessons } from '@liveworkspace/workbench/components/tour/learn-store';
 
 type Ctx = NonNullable<ReturnType<typeof useOptionalEditorContext>>;
 
@@ -23,14 +24,10 @@ type Ctx = NonNullable<ReturnType<typeof useOptionalEditorContext>>;
 type DashboardTour = {
   active: boolean;
   n: number;
-  // `intro`: open on the start panel first (a press on the footer's Start Tour); Show Me goes straight in.
-  start: (intro?: boolean) => void;
+  start: () => void;
   end: (outcome: 'completed' | 'skipped') => void;
-  // Whether the start panel shows, and its two ways out: Start (the tour runs, and its track is taken) and Not Now
-  // (it closes, still on offer).
-  intro: boolean;
+  // Counts the start and, from Learn, records the track taken.
   begin: () => void;
-  cancel: () => void;
 };
 
 // Marks the Dashboards track taken, onto the freshest preferences, not this render's: the whole blob is written.
@@ -75,50 +72,39 @@ export function useDashboardTour(hidden: boolean): {
     },
     [ctxRef],
   );
-  const [intro, setIntro] = useState(false);
-  const start = useCallback((withIntro = false) => {
+  const start = useCallback(() => {
     activeRef.current = true;
     setRun((n) => n + 1);
     setActive(true);
-    setIntro(withIntro);
   }, []);
   const begin = useCallback(() => {
-    setIntro(false);
     track('UI', 'Started', 'DashboardTour');
     // Taken as it starts, so a reload mid-tour does not put it back on the button.
     const now = ctxRef.current;
     if (offeredRef.current && now && !planTrackSeen(now.userPreferences, 'dashboards'))
       markDashboardsTaken(now);
   }, [ctxRef]);
-  const cancel = useCallback(() => {
-    activeRef.current = false;
-    offeredRef.current = false;
-    setActive(false);
-    setIntro(false);
-  }, []);
-  // The page covered or no longer editable: a run ends as skipped; the start panel only closes (nothing ran).
+  // The page covered or no longer editable: a run ends as skipped.
   useEffect(() => {
     if (!hidden || !active) return;
-    // oxlint-disable-next-line react/set-state-in-effect -- the panel closes with its refs (cancel), as the run's end does: not something a render can derive
-    if (intro) cancel();
-    else end('skipped');
-  }, [hidden, active, intro, end, cancel]);
+    end('skipped');
+  }, [hidden, active, end]);
   // One tour at a time: published while it runs.
   useEffect(() => {
     setActiveTour('dashboard', active);
   }, [active]);
   useEffect(() => () => setActiveTour('dashboard', false), []);
   return {
-    tour: { active, n: run, start, end, intro, begin, cancel },
+    tour: { active, n: run, start, end, begin },
     offered: (yes) => {
       offeredRef.current = yes;
     },
   };
 }
 
-// The Dashboards tour's way in (plan-tour.md "The Dashboards tour"): the footer's Start Tour button, offered while an
-// Editor has a dashboard open in Plan, until the track is taken (its Settings row puts it back); a press starts it and
-// records it. It never starts on its own.
+// The Dashboards tour's way in (plan-tour.md "The Dashboards tour"): offered on the footer's Learn button while an
+// Editor has a dashboard open in Plan, until the track is taken (its Settings row puts it back), and listed in Learn as
+// Layout View; a pick there starts it and records it. It never starts on its own.
 export function useDashboardTourOffer({
   tour,
   offered,
@@ -132,6 +118,7 @@ export function useDashboardTourOffer({
   const ctx = useOptionalEditorContext();
   const shown = useActiveTour();
   const can = !!ctx && canWork && !ctx.isReadOnly && !ctx.embedMode;
+  const taken = !!ctx && planTrackSeen(ctx.userPreferences, 'dashboards');
   useOfferTour(
     'dashboard',
     can
@@ -140,15 +127,36 @@ export function useDashboardTourOffer({
           rank: TOUR_OFFER_RANK.tool,
           start: () => {
             if (shown !== null || tour.active) return;
-            offered(true);
-            tour.start(true);
             track('UI', 'Opened', 'DashboardTourStart');
+            openLearn();
           },
           onShown: () => track('UI', 'Opened', 'DashboardTourOffer'),
-          seen: planTrackSeen(ctx.userPreferences, 'dashboards'),
-          // Its own start panel, drawn as the Learn popover (TourStart).
+          seen: taken,
+          // Its lesson is in Learn (below).
           ownPanel: true,
         }
+      : null,
+  );
+  useLearnLessons(
+    'dashboard',
+    can
+      ? [
+          {
+            id: 'dashboards',
+            title: 'Layout View',
+            line: 'See how this dashboard is built, then make a few quick changes Undo takes back.',
+            length: '4 missions',
+            kind: 'tour',
+            icon: TRACK_ICONS.dashboards,
+            done: taken,
+            start: () => {
+              if (shown !== null || tour.active) return;
+              offered(true);
+              tour.start();
+              tour.begin();
+            },
+          },
+        ]
       : null,
   );
 }
@@ -180,18 +188,5 @@ export function DashboardTourStage({
   layout: DashboardLayout;
 }) {
   if (!tour.active) return null;
-  if (tour.intro)
-    return (
-      <TourStart
-        key={tour.n}
-        name="Dashboards Tour"
-        heading="Layout View"
-        line="See how this dashboard is built: its grid of twelve columns, each slot’s span and each row’s height. Then a few quick changes on the real dashboard, which Undo takes back."
-        tracks={[{ id: 'dashboards', title: 'Layout View', line: '', missions: 4, taken: false }]}
-        startLabel="Show the Grid"
-        onPick={tour.begin}
-        onClose={tour.cancel}
-      />
-    );
   return <LayoutView key={tour.n} layout={layout} onEnd={tour.end} />;
 }
