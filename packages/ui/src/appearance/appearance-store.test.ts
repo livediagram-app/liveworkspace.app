@@ -33,16 +33,27 @@ let store: Store = {};
 let classes: Set<string>;
 /** Every classList call, so a purity check sees a `remove` as well as an `add`. */
 let domCalls: string[] = [];
-/** The OS preference the matchMedia stub reports, and the listeners on it. */
+/** The OS preference the matchMedia stub reports, and the lists matchMedia made. */
 let osPrefersDark = false;
-let mediaListeners: (() => void)[] = [];
+type StubList = { seen: boolean; listeners: (() => void)[] };
+let mediaLists: StubList[] = [];
 /** Queries asked of matchMedia, so a test can assert it was never consulted. */
 let mediaQueries: string[] = [];
 
-/** Flip the OS preference and fire the change the way a real MediaQueryList does. */
+/** Fire `change` the way a browser does: on each list whose answer differs from the one it last settled on, which a
+ *  read of its `matches` settles too. */
+function deliverMediaChange(): void {
+  for (const list of mediaLists) {
+    if (list.seen === osPrefersDark) continue;
+    list.seen = osPrefersDark;
+    list.listeners.forEach((l) => l());
+  }
+}
+
+/** Flip the OS preference and fire the change. */
 function setOsPrefersDark(next: boolean): void {
   osPrefersDark = next;
-  mediaListeners.forEach((l) => l());
+  deliverMediaChange();
 }
 
 beforeEach(() => {
@@ -50,7 +61,7 @@ beforeEach(() => {
   classes = new Set<string>();
   domCalls = [];
   osPrefersDark = false;
-  mediaListeners = [];
+  mediaLists = [];
   mediaQueries = [];
   const g = globalThis as Record<string, unknown>;
   g.window = {
@@ -65,13 +76,16 @@ beforeEach(() => {
     },
     matchMedia: (query: string) => {
       mediaQueries.push(query);
+      const list: StubList = { seen: osPrefersDark, listeners: [] };
+      mediaLists.push(list);
       return {
         get matches() {
+          list.seen = osPrefersDark;
           return osPrefersDark;
         },
-        addEventListener: (_: string, l: () => void) => mediaListeners.push(l),
+        addEventListener: (_: string, l: () => void) => list.listeners.push(l),
         removeEventListener: (_: string, l: () => void) => {
-          mediaListeners = mediaListeners.filter((x) => x !== l);
+          list.listeners = list.listeners.filter((x) => x !== l);
         },
       };
     },
@@ -216,6 +230,19 @@ describe('the OS changing under a System setting', () => {
     setOsPrefersDark(false);
     expect(classes.has('dark')).toBe(false);
     expect(calls).toBe(3);
+  });
+
+  // A render reads the appearance between the OS flipping and the browser firing `change`: the read must not swallow
+  // the event, or the subscribers see the new appearance while the class stays in the old one.
+  it('repaints when a render read the new appearance before the change fired', () => {
+    let calls = 0;
+    subscribeAppearance(() => calls++);
+    setAppearance('system');
+    osPrefersDark = true;
+    expect(getResolvedAppearance()).toBe('dark');
+    deliverMediaChange();
+    expect(classes.has('dark')).toBe(true);
+    expect(calls).toBe(2);
   });
 
   it('is ignored once the user picks a side', () => {
