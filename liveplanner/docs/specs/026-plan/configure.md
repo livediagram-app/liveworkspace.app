@@ -82,7 +82,9 @@ under its title and subtitle), else row 1; the presets freeze through it, within
 ## Form presets
 
 Settings only, never the questions, the responses or where they go. A message is set only while the form has none
-of its own, so a message someone wrote is never replaced.
+of its own, so a message someone wrote is never replaced. A message that is another preset's, word for word, counts as
+none: picking Quick Poll after Sign-Up Sheet gives the poll's messages, and a closed message the new preset has none
+for is cleared, so a Survey never says "Sorry, every place has gone."
 
 | Preset        | Width  | Closes                       | Limit | Confirmation (when unset)                        | Closed message (when unset)  |
 | ------------- | ------ | ---------------------------- | ----- | ------------------------------------------------ | ---------------------------- |

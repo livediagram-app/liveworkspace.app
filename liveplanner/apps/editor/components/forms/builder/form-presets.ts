@@ -1,7 +1,7 @@
 // Configure Form's presets (docs/specs/026-plan/configure.md "Form presets"): six forms people often make, each a mix
 // of the form's own settings (width, when it closes, a response limit, its messages) and nothing else: never its
 // questions, its responses or where they go. A message is set only while the form has none of its own, so nothing
-// someone wrote is replaced. One change, one undo step.
+// someone wrote is replaced; another preset's message, word for word, counts as none. One change, one undo step.
 import type { FormDefinition } from '@liveplanner/forms';
 
 export const FORM_PRESET_IDS = [
@@ -88,7 +88,15 @@ function closingAt(now: number, days: number): number {
   return d.getTime();
 }
 
+// Every preset's own messages: a form holding one of these has none someone wrote, so a preset may replace it.
+const PRESET_CONFIRMATIONS = new Set(Object.values(SHAPES).map((s) => s.confirmation));
+const PRESET_CLOSED_MESSAGES = new Set(
+  Object.values(SHAPES).flatMap((s) => (s.closedMessage ? [s.closedMessage] : [])),
+);
+
 export function formPresets(form: FormDefinition, now: number): FormPreset[] {
+  const ownConfirmation = !!form.confirmation && !PRESET_CONFIRMATIONS.has(form.confirmation);
+  const ownClosedMessage = !!form.closedMessage && !PRESET_CLOSED_MESSAGES.has(form.closedMessage);
   return FORM_PRESET_IDS.map((id) => {
     const s = SHAPES[id];
     const closes = s.closesInDays !== undefined;
@@ -105,8 +113,9 @@ export function formPresets(form: FormDefinition, now: number): FormPreset[] {
         width: s.wide ? 'wide' : undefined,
         limit: s.limit,
         closesAt: closes ? closingAt(now, s.closesInDays!) : undefined,
-        ...(form.confirmation ? {} : { confirmation: s.confirmation }),
-        ...(form.closedMessage || !s.closedMessage ? {} : { closedMessage: s.closedMessage }),
+        ...(ownConfirmation ? {} : { confirmation: s.confirmation }),
+        // A preset with no closed message of its own clears another preset's.
+        ...(ownClosedMessage ? {} : { closedMessage: s.closedMessage }),
       },
     };
   });
