@@ -133,7 +133,7 @@ describe('spaceHostsOf', () => {
 });
 
 describe('a space’s tabs', () => {
-  it('gives My Work its Dashboard, Files, Assets and Trash, Assets unfolding to Images', async () => {
+  it('gives My Work its Files, Dashboard, Assets and Trash, Assets unfolding to Images', async () => {
     // Something in the Trash: its tab shows (Work Tracker 1716).
     const index = createFakeIndex({
       items: [makeItem(1, { trashedAt: Date.now() - 1000 }), makeItem(2)],
@@ -143,8 +143,8 @@ describe('a space’s tabs', () => {
     // The folded Assets folder's kinds are inert, out of reach until it opens.
     const tabs = screen.getAllByRole('tab').filter((t) => !t.closest('[inert]'));
     expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
-      'dashboard',
       'files',
+      'dashboard',
       'assets',
       'trash',
     ]);
@@ -166,7 +166,7 @@ describe('a space’s tabs', () => {
   it('leaves Assets out where the host keeps none of its kinds', async () => {
     page({ kind: 'all' }, () => ({}));
     const tabs = await screen.findAllByRole('tab');
-    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual(['dashboard', 'files']);
+    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual(['files', 'dashboard']);
     expect(document.querySelector('[data-assets-folder]')).toBeNull();
   });
   it('keeps the space’s row lit on its Assets tab', async () => {

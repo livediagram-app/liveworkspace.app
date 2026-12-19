@@ -73,7 +73,6 @@ livedocuments/apps/editor/app/document/[id]/editor-state/useEditorWorkbench.ts	l
 livedocuments/apps/editor/app/document/[id]/room-refusal.ts	liveknowledge/apps/editor/app/document/[id]/room-refusal.ts
 livedocuments/apps/editor/app/document/[id]/useDocumentTrashed.ts	liveknowledge/apps/editor/app/document/[id]/useDocumentTrashed.ts
 livedocuments/apps/editor/app/new/new-document-settings.ts	liveknowledge/apps/editor/app/new/new-document-settings.ts
-livedocuments/apps/editor/components/automations/DocumentAutomationsGate.tsx	liveknowledge/apps/editor/components/automations/DocumentAutomationsGate.tsx
 livedocuments/apps/editor/components/automations/document-item.ts	liveknowledge/apps/editor/components/automations/document-item.ts
 livedocuments/apps/editor/components/canvas/boxed-element-style.ts	liveknowledge/apps/editor/components/canvas/boxed-element-style.ts
 livedocuments/apps/editor/components/canvas/canvas-main-style.ts	liveknowledge/apps/editor/components/canvas/canvas-main-style.ts
@@ -111,13 +110,11 @@ livedocuments/packages/document/src/build-types.ts	liveknowledge/packages/docume
 livedocuments/packages/document/src/chart-ink.ts	liveknowledge/packages/document/src/chart-ink.ts
 livedocuments/packages/document/src/collab-ledger.ts	liveknowledge/packages/document/src/collab-ledger.ts
 livedocuments/packages/document/src/component-factories.ts	liveknowledge/packages/document/src/component-factories.ts
-livedocuments/packages/document/src/duplicate.ts	liveknowledge/packages/document/src/duplicate.ts
 livedocuments/packages/document/src/element-deltas.ts	liveknowledge/packages/document/src/element-deltas.ts
 livedocuments/packages/document/src/element-kind-label.ts	liveknowledge/packages/document/src/element-kind-label.ts
 livedocuments/packages/document/src/element-union.ts	liveknowledge/packages/document/src/element-union.ts
 livedocuments/packages/document/src/label-box.ts	liveknowledge/packages/document/src/label-box.ts
 livedocuments/packages/document/src/layer-operations.ts	liveknowledge/packages/document/src/layer-operations.ts
-livedocuments/packages/document/src/layers.ts	liveknowledge/packages/document/src/layers.ts
 livedocuments/packages/document/src/logo-strip-size.ts	liveknowledge/packages/document/src/logo-strip-size.ts
 livedocuments/packages/document/src/logo-strip.ts	liveknowledge/packages/document/src/logo-strip.ts
 livedocuments/packages/document/src/map-geometry-ensure.ts	liveknowledge/packages/document/src/map-geometry-ensure.ts

@@ -103,6 +103,25 @@ describe('the template file', () => {
     expect(huddle[0]).not.toHaveProperty('liveItem');
   });
 
+  // A new-Meeting call (calls-from-items.md "A new-Meeting call", Work Tracker 1937): the blank Space, opening as a
+  // Meeting, its Avatar Pad kept so everyone has a spot.
+  it('makes every tab open as a Meeting when asked, and no tab otherwise', () => {
+    const file = templateDocumentFile('blank-session', 'Launch Plan Call', { opensAs: 'meeting' })!;
+    expect(readDocumentFile(file).ok).toBe(true);
+    const tabs = tabsOf(file);
+    expect(tabs).toHaveLength(1);
+    expect(tabs[0]).toMatchObject({ opensAs: 'meeting', templateChosen: true });
+    expect(tabs[0]!.elements.some((el) => el.type === 'shape' && el.shape === 'avatar-pad')).toBe(
+      true,
+    );
+    const plain = tabsOf(templateDocumentFile('blank-session', 'Launch Plan Call')!);
+    expect(plain[0]).not.toHaveProperty('opensAs');
+    // A building's every floor opens as a Meeting too.
+    const floors = tabsOf(templateDocumentFile('hotel-and-suites', 'X', { opensAs: 'meeting' })!);
+    expect(floors.length).toBeGreaterThan(1);
+    expect(floors.every((t) => t.opensAs === 'meeting')).toBe(true);
+  });
+
   it('has no file for a kind the app has no template of', () => {
     expect(templateDocumentFile('no-such-template', 'Apollo')).toBeNull();
   });

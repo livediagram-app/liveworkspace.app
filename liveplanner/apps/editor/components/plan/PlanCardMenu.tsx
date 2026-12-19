@@ -2,12 +2,12 @@
 
 // A board card's right-click menu (docs/specs/026-plan/plan-board.md "Working on a board"): Open, Bring Everyone
 // Here (an Editor's, in a live room: docs/specs/012-collaboration/bring-focus.md), Duplicate, Move to another column, Flag (or Remove Flag),
-// Archive (or Restore), and Trash. Someone who
+// Archive (or Restore), Merge Into… (an Editor's: docs/specs/026-plan/items.md "Merging cards") and Trash. Someone who
 // may only view gets Open alone; a Participant gets Open, Duplicate, Move to and Flag, as the item panel's menu gives it. Built on the shared ContextMenu, so it opens at the click, re-clamps to
 // the window as it grows, is a bottom sheet on a phone and keeps the long-press grace, like the element menu.
 import type { SyntheticEvent } from 'react';
 import { DuplicateIcon, PencilIcon, TrashIcon, PlanCardsIcon, lucideGlyph } from '@liveplanner/ui';
-import { lucideLocateFixed, lucideSquareCheck } from '@liveworkspace/icons/lucide';
+import { lucideLocateFixed, lucideMerge, lucideSquareCheck } from '@liveworkspace/icons/lucide';
 import {
   MenuActionRow,
   MenuGroupSeparator,
@@ -37,6 +37,8 @@ import type { PlanContextValue } from './PlanContext';
 const SelectIcon = lucideGlyph(lucideSquareCheck, 16);
 // Bring Everyone Here: a target, as livediagram's Bring Focus element wears.
 const BringFocusIcon = lucideGlyph(lucideLocateFixed, 16);
+// Merge Into… (docs/specs/026-plan/items.md "Merging cards").
+export const MergeIcon = lucideGlyph(lucideMerge, 16);
 
 // A portal's events still bubble up the React tree to the board and canvas.
 const stop = (e: SyntheticEvent) => e.stopPropagation();
@@ -58,6 +60,7 @@ export function PlanCardMenu({
   onFlag,
   onSelect,
   onBringFocus,
+  onMerge,
   onClose,
 }: {
   // Viewport coordinates of the right-click.
@@ -88,6 +91,8 @@ export function PlanCardMenu({
   onSelect?: () => void;
   // Bring Everyone Here (docs/specs/012-collaboration/bring-focus.md): an Editor's, in a live room. Absent: no row.
   onBringFocus?: () => void;
+  // Merge Into… (docs/specs/026-plan/items.md "Merging cards"): an Editor's. Absent: no row.
+  onMerge?: () => void;
   onClose: () => void;
 }) {
   const act = (fn: () => void) => () => {
@@ -177,6 +182,14 @@ export function PlanCardMenu({
                   icon={<PlanBoardTileArt preset="archive" size={16} />}
                   onClick={act(onArchive)}
                 />
+                {onMerge ? (
+                  <MenuActionRow
+                    plain
+                    label="Merge Into…"
+                    icon={<MergeIcon />}
+                    onClick={act(onMerge)}
+                  />
+                ) : null}
                 <MenuActionRow plain label="Trash" icon={<TrashIcon />} onClick={act(onTrash)} />
               </>
             ) : null}
@@ -265,6 +278,7 @@ export function PlanCardMenuHost({
       onFlag={() => toggleFlag(plan, item)}
       {...(onSelect ? { onSelect: () => onSelect(item.id) } : {})}
       {...(plan.bringFocus ? { onBringFocus: () => plan.bringFocus?.(item.id) } : {})}
+      {...(plan.startMerge ? { onMerge: () => plan.startMerge?.(item.id) } : {})}
       archived={isArchived(item)}
       onArchive={() => {
         const was = isArchived(item);

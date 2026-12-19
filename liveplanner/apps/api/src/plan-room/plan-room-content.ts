@@ -24,7 +24,7 @@ import { runSheetExpiry } from '../sheet-sweep';
 import { planShares } from './tab-shares';
 import { planRoom } from '../plan-client';
 import { hasPlanSchema, migratePlanSchema } from './plan-schema';
-import { forgetImageRefs, KEEP_IMAGES_ON_PURGE_KEY } from './image-refs';
+import { forgetImageRefs, KEEP_IMAGES_ON_PURGE_KEY, UNCONFIRMED_REFS } from './image-refs';
 import { unsentCopyClaims } from './copy-image-claims';
 import { nextImageReleaseAt, releaseDueImages } from './image-release';
 import { readPlanMeta } from './plan-content';
@@ -340,8 +340,9 @@ export async function purge(room: PlanRoom, planId?: string): Promise<void> {
   const env = room.roomEnv;
   if (keepImages) console.info('[media] refs kept for a plan taken offline');
   else if (env && room.planId) {
-    await forgetImageRefs(env, room.planId, sentImages, claims).catch((error: unknown) =>
-      console.warn('[media] refs not cleared for a purged plan', { error: String(error) }),
+    await forgetImageRefs(env, room.planId, sentImages.images, claims, sentImages.held).catch(
+      (error: unknown) =>
+        console.warn('[media] refs not cleared for a purged plan', { error: String(error) }),
     );
   }
   console.info('[room] purged');
@@ -372,15 +373,24 @@ export async function runRepeats(room: PlanRoom, now: number): Promise<void> {
   }
 }
 
-// The pictures last reported for this plan (image-refs.ts `media_refs`), null when none were or it has no schema.
-function lastSentImages(room: PlanRoom): string | null {
+// The pictures last reported for this plan and its held id (image-refs.ts `media_refs`), null when none were
+// or it has no schema. A plan that never reported but holds a grant had a picture claimed for it at upload, so it
+// reads as owed (UNCONFIRMED_REFS) and its purge tells the service it holds none (Work Tracker 1904).
+function lastSentImages(room: PlanRoom): { images: string | null; held: string | null } {
   try {
     const sql = room.state.storage.sql;
-    if (!room.schemaReady && !hasPlanSchema((q) => sql.exec(q))) return null;
-    const row = sql.exec('SELECT images FROM media_refs LIMIT 1').toArray()[0];
-    return typeof row?.images === 'string' ? row.images : null;
+    if (!room.schemaReady && !hasPlanSchema((q) => sql.exec(q)))
+      return { images: null, held: null };
+    const row = sql.exec('SELECT images, held FROM media_refs LIMIT 1').toArray()[0];
+    if (row)
+      return {
+        images: typeof row.images === 'string' ? row.images : null,
+        held: typeof row.held === 'string' ? row.held : null,
+      };
+    const granted = sql.exec('SELECT 1 AS present FROM card_image_grants LIMIT 1').toArray();
+    return { images: granted.length > 0 ? UNCONFIRMED_REFS : null, held: null };
   } catch {
     // A plan whose schema predates media_refs, or storage without SQLite, reported nothing.
-    return null;
+    return { images: null, held: null };
   }
 }

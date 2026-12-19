@@ -24,6 +24,8 @@
     "@liveplanner/mcp": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/mcp-kit": "workspace:*",
+    "@liveworkspace/media": "workspace:*",
+    "@liveworkspace/render-png": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2"
   },
   "devDependencies": {

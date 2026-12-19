@@ -153,4 +153,54 @@ test.describe('Appearance', () => {
     await expect(page.locator('html')).toHaveClass(/dark/);
     expect(await setting(page)).toBe('Dark');
   });
+
+  // Work Tracker 1942: a themed tab tints the chrome, and a System appearance the OS flips under the open editor
+  // (sunset, sunrise) repaints that tint live, both ways, exactly as a reload in the new appearance paints it.
+  test("a themed tab's chrome follows a System flip with no reload", async ({
+    page,
+    pageErrors,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await startBlank(page);
+    expect(await setting(page)).toBe('System');
+    await page.getByRole('button', { name: 'Theme and canvas' }).click();
+    await page.getByRole('button', { name: /^Colours: / }).click();
+    const forest = page.getByRole('button', { name: /^Forest/ }).first();
+    for (let i = 0; i < 4 && !(await forest.isVisible()); i++)
+      await page.getByRole('button', { name: 'Next themes' }).click();
+    await forest.click();
+    await page.keyboard.press('Escape');
+
+    const tint = () =>
+      page.evaluate(() => {
+        const css = getComputedStyle(document.documentElement);
+        return ['--color-brand-500', '--color-brand-600', '--color-slate-900']
+          .map((v) => css.getPropertyValue(v).trim())
+          .join(' ');
+      });
+    const sheet = () => page.locator('#lvd-editor-accent').textContent();
+    await expect.poll(sheet).toContain('html.dark{');
+    const lightTint = await tint();
+    const written = await sheet();
+
+    for (const scheme of ['dark', 'light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await expect(page.locator('html')).toHaveClass(
+        scheme === 'dark' ? /dark/ : /^(?!.*\bdark\b)/,
+      );
+      // One sheet for both halves: nothing is rewritten, CSS alone follows the flip.
+      expect(await sheet()).toBe(written);
+    }
+    const flippedDark = await tint();
+    expect(flippedDark).not.toBe(lightTint);
+
+    await page.waitForTimeout(2000); // past the autosave debounce, so the reload opens the themed tab
+    await page.reload();
+    await page.locator(CANVAS).waitFor();
+    await expect.poll(tint).toBe(flippedDark);
+
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect.poll(tint).toBe(lightTint);
+    expectNoPageErrors(pageErrors);
+  });
 });

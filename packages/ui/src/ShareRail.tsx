@@ -72,6 +72,7 @@ export function ShareRail({
   text,
   emailSubject,
   appearance,
+  feedback,
   share = true,
   wide = false,
 }: {
@@ -81,6 +82,9 @@ export function ShareRail({
   emailSubject: string;
   // The Appearance card's control: the product's SiteAppearanceToggle, `look="rail"`.
   appearance: ReactNode;
+  // Send Feedback's smiley (@liveworkspace/feedback `look="rail"`), directly under the switch in the same card
+  // (liveworkspace/docs/specs/007-community/feedback.md "Where it is").
+  feedback?: ReactNode;
   share?: boolean;
   wide?: boolean;
 }) {
@@ -160,6 +164,12 @@ export function ShareRail({
       ) : null}
       <div role="toolbar" aria-label="Appearance" className={`${RAIL_CARD} py-1.5`}>
         {appearance}
+        {feedback ? (
+          <>
+            <span aria-hidden="true" className="my-0.5 h-px w-5 bg-slate-200 dark:bg-slate-700" />
+            {feedback}
+          </>
+        ) : null}
       </div>
     </div>
   );

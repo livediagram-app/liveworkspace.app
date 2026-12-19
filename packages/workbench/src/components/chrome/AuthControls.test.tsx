@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { avatarColour } from '@liveworkspace/account-menu/initials';
+import { EXPLORER_ITEM_LABEL, explorerHrefHere } from '@liveworkspace/account-menu/explorer-item';
 import { announceProfileSaved } from '@liveworkspace/settings-ui/profile-events';
 import { configureWorkbench, resetWorkbenchForTests, WORKBENCH_DEFAULTS } from '../../bindings';
 import {
@@ -9,7 +10,14 @@ import {
   DeferredAuthContext,
   type DeferredAuthState,
 } from '../providers/deferred-auth';
-import { AuthControls, PILL_NAME_MAX, SignInIcon } from './AuthControls';
+import {
+  ACCOUNT_LOADING_LABEL,
+  ACCOUNT_NAME_RESERVE,
+  ACCOUNT_NAME_SLOT,
+  AuthControls,
+  PILL_NAME_MAX,
+  SignInIcon,
+} from './AuthControls';
 import { HEADER_ICON_SLOT_PX } from './header-action';
 
 // The header's account control, one copy for every editor (docs/specs/007-editor/editor-app.md "Header actions"):
@@ -43,9 +51,62 @@ const signedIn = (user: Partial<DeferredAuthUser>, extra: Partial<DeferredAuthSt
 const openMenu = () => fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
 
 describe('AuthControls', () => {
-  it('renders nothing until auth has settled', () => {
-    const { container } = renderControls({ authLoaded: false });
-    expect(container.innerHTML).toBe('');
+  it('holds its place with a skeleton until auth has settled: one busy status, never an empty button', () => {
+    renderControls({ authLoaded: false });
+    const status = screen.getByRole('status', { name: ACCOUNT_LOADING_LABEL });
+    expect(status.getAttribute('aria-busy')).toBe('true');
+    expect(status.hasAttribute('data-account-skeleton')).toBe(true);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
+    // The disc in the glyph's slot and a bar in the name's, pulsing only where motion is allowed.
+    const shapes = Array.from(status.querySelectorAll<HTMLElement>('[class*="animate-pulse"]'));
+    expect(shapes).toHaveLength(2);
+    for (const shape of shapes) expect(shape.className).not.toMatch(/(^| )animate-pulse/);
+    expect(shapes[0]!.className).toContain('size-5');
+  });
+
+  it('keeps one size whoever is here, the control at its right edge with no gap inside it', () => {
+    const loading = renderControls({ authLoaded: false }).container;
+    const out = renderControls({ isSignedIn: false }).container;
+    const long = renderControls(signedIn({ firstName: 'Bartholomew' })).container;
+    const nameless = renderControls(signedIn({})).container;
+    for (const root of [loading, out, long, nameless]) {
+      // The box: an unseen sizer with the name's full room, and the control, in one grid cell, right-aligned.
+      const reserve = root.querySelector<HTMLElement>('[data-account-reserve]')!;
+      expect(reserve.className).toContain('justify-items-end');
+      const sizer = reserve.querySelector<HTMLElement>('[data-account-sizer]')!;
+      expect(sizer.getAttribute('aria-hidden')).toBe('true');
+      expect(sizer.className).toContain('invisible');
+      expect(sizer.hasAttribute('data-account-control')).toBe(true);
+      expect(sizer.children[1]!.className.split(' ')).toEqual(
+        expect.arrayContaining(ACCOUNT_NAME_RESERVE.split(' ')),
+      );
+      expect(sizer.nextElementSibling!.className).toContain('col-start-1');
+    }
+    expect(ACCOUNT_NAME_RESERVE).toMatch(/(^| )w-12( |$)/);
+    // The name is as wide as it is, up to that room, so it sits against its glyph; a longer one is cut.
+    const nameOf = (root: HTMLElement) =>
+      root.querySelector<HTMLElement>(':is(a, button)[data-account-control] > :nth-child(2)')!;
+    for (const root of [out, long, nameless]) {
+      expect(nameOf(root).className.split(' ')).toEqual(
+        expect.arrayContaining(ACCOUNT_NAME_SLOT.split(' ')),
+      );
+    }
+    expect(ACCOUNT_NAME_SLOT).toMatch(/(^| )max-w-12( |$)/);
+    expect(ACCOUNT_NAME_SLOT).toContain('truncate');
+    expect(ACCOUNT_NAME_SLOT).not.toMatch(/(^| )w-/);
+    expect(nameOf(out).textContent).toBe('Sign In');
+    expect(nameOf(long).textContent).toBe('Bartholomew');
+    expect(nameOf(nameless).textContent).toBe('Account');
+    // The skeleton's bar fills the whole room, on a line of the name's type, so it stands as tall as the name.
+    const bar = loading.querySelector<HTMLElement>('[data-account-skeleton] > :nth-child(2)')!;
+    expect(bar.className).toContain('w-12');
+    expect(bar.textContent).toBe('\u00a0');
+  });
+
+  it('is named Sign In even where the card hides its words', () => {
+    renderControls({ isSignedIn: false });
+    expect(screen.getByRole('link').getAttribute('aria-label')).toBe('Sign In');
   });
 
   it('offers Sign In when signed out, returning to this page', () => {
@@ -93,6 +154,17 @@ describe('AuthControls', () => {
     renderControls(signedIn({ email: 'w@example.com' }));
     openMenu();
     expect(screen.getAllByText('w@example.com')).toHaveLength(1);
+  });
+
+  it('leads with the Explorer, the same item as every account menu, closing as it goes', () => {
+    renderControls(signedIn({ firstName: 'Webber' }));
+    openMenu();
+    const items = screen.getAllByRole('menuitem');
+    expect(items.map((i) => i.textContent)).toEqual([EXPLORER_ITEM_LABEL, 'Account', 'Sign Out']);
+    expect(items[0]!.getAttribute('href')).toBe(explorerHrefHere());
+    expect(items[0]!.querySelectorAll('svg rect')).toHaveLength(4);
+    fireEvent.click(items[0]!);
+    expect(screen.queryByRole('menu')).toBeNull();
   });
 
   it('opens Settings on Account in place when the host can', () => {

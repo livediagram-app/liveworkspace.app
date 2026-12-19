@@ -60,8 +60,6 @@ describe('the door', () => {
       '@liveworkspace/icons/lucide',
       '@liveworkspace/ui',
       '@liveworkspace/workbench/lib/debug-log',
-      // A flag and two hooks over React alone: the host waits while the move prompt after signing in is up.
-      '@liveworkspace/workbench/lib/offline/local-move-showing',
       'react',
     ]);
   });

@@ -6,19 +6,18 @@
 // than another screen entirely"). Ask's own address still shows the same words in the view, for a link followed.
 import { useSyncExternalStore } from 'react';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
+import { HeaderCloseWell } from '@liveworkspace/ui';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { aiSettingsStore } from '@/lib/knowledge-ask/ai-settings-store';
 import type { AskSession } from './useAskSession';
 import { AskNoAi, AskSignedOut } from './AskStates';
 import { hasAnyAi } from '@/lib/knowledge-ask/ai-settings-words';
-import { ConnectSignedOut } from '@/components/connect/ConnectSignedOut';
 
-// Connect's one gate shares this store and dialog (docs/specs/030-knowledgebase/mcp-connect.md "The tab").
-type AskGate = 'no-ai' | 'signed-out' | 'connect-signed-out';
+type AskGate = 'no-ai' | 'signed-out';
 
 const GATE_NAME: Record<AskGate, string> = {
   'signed-out': 'Sign In to Ask',
   'no-ai': 'Built-In AI Is Not Set Up Here',
-  'connect-signed-out': 'Sign In to Connect an AI App',
 };
 
 let open: AskGate | null = null;
@@ -64,13 +63,20 @@ export function AskGateDialog({ manageAi }: { manageAi: boolean }) {
       size="sm"
       phoneSheet
     >
-      {gate === 'signed-out' ? (
-        <AskSignedOut bare before={askGate.close} />
-      ) : gate === 'no-ai' ? (
-        <AskNoAi bare manageAi={manageAi} before={askGate.close} />
-      ) : gate === 'connect-signed-out' ? (
-        <ConnectSignedOut bare />
-      ) : null}
+      <div className="relative">
+        {/* Help and the close, one pill in the corner (liveworkspace/docs/specs/022-interface-design/close-button.md). */}
+        <div className="absolute right-4 top-4 z-10">
+          <HeaderCloseWell
+            help={<HelpArticleLink article="ask" variant="header" />}
+            onClose={askGate.close}
+          />
+        </div>
+        {gate === 'signed-out' ? (
+          <AskSignedOut bare before={askGate.close} />
+        ) : gate === 'no-ai' ? (
+          <AskNoAi bare manageAi={manageAi} before={askGate.close} />
+        ) : null}
+      </div>
     </Dialog>
   );
 }

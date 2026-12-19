@@ -17,7 +17,9 @@ export function Hero() {
     // From `sm` it fills the first screen under the header, up to a cap (hero-tall.css in
     // @liveworkspace/marketing-site), the extra shared above and below the copy; on a phone it fills the
     // screen under the header, the fan along its foot.
-    <section className="hero-band hero-tall relative bg-(--hero-bg) text-(--hero-ink) max-sm:flex max-sm:min-h-[calc(100svh-72px)] max-sm:flex-col">
+    // The band clips its sides (overflow-x), so the fan along its foot never makes a phone scroll sideways;
+    // the fan clips only its foot, the two kept apart for Safari (HeroFan.tsx).
+    <section className="hero-band hero-tall relative overflow-x-clip bg-(--hero-bg) text-(--hero-ink) max-sm:flex max-sm:min-h-[calc(100svh-72px)] max-sm:flex-col">
       <div aria-hidden className="hero-band-ruled pointer-events-none absolute inset-0" />
       <div className="hero-tall-copy relative mx-auto flex w-full max-w-6xl flex-col px-4 max-sm:flex-1 max-sm:justify-center pt-16 text-center sm:px-6 sm:pt-36 lg:pt-44">
         {/* An arrow drawn on load from the end of the question down onto the search. */}

@@ -5,7 +5,7 @@
 // takes the matching old element's icon. The tab's own theme, finish and font stay as they are, in the api.
 import type { GraphInput } from '@livediagram/document';
 
-const ICON = ['iconId', 'iconPosition', 'iconSize', 'iconWeight'] as const;
+const ICON = ['iconId', 'iconPosition', 'iconSize', 'iconWeight', 'iconMode'] as const;
 const TEXT = [
   'textSize',
   'textBold',

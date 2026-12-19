@@ -54,8 +54,8 @@ export type StartPanelConfig<
 > = {
   // Whose Explorer hero backdrop the header wears (start-diagramming.md "The header band").
   app: App;
-  // The editor's help link, drawn as its icon in the header's corner.
-  HelpLink: ComponentType<{ article: H; variant: 'icon' }>;
+  // The editor's help link, drawn in its `header` look: Help's half of the header's Help and close pill.
+  HelpLink: ComponentType<{ article: H; variant: 'header' }>;
   // The editor's card grid, and its accent at a strength.
   CardGrid: ComponentType<{
     cards: readonly K[];

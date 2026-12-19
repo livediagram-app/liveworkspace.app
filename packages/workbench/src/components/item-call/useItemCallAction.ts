@@ -8,7 +8,8 @@ import { useCallback } from 'react';
 import {
   callFallbackWords,
   itemCallTabName,
-  readCallSpaceSetting,
+  readCallPlace,
+  type CallPlace,
   type CallSpaceFallback,
   type ItemCall,
   type ItemCallsRead,
@@ -23,12 +24,12 @@ import { refreshItemCalls, useItemCalls, type CallSource } from './item-call-sto
 type Starter = Pick<typeof indexClient, 'startItemCall'>;
 
 /** Starts the item's call (or joins the live one) in the call's own tab, opened in the press so nothing blocks it: in
- *  the person's Calls Space when they chose one (item-calls.md "Your Calls Space"). `fallback`: the Space was
- *  skipped, and why. */
+ *  the person's Calls Space when they chose one (item-calls.md "Your Calls Space"), as a new Meeting when that is their
+ *  place (Work Tracker 1937). `fallback`: the Space was skipped, and why. */
 export async function startCall(
   source: CallSource,
   starter: Starter = indexClient,
-  space: string | null = readCallSpaceSetting(workbench.readPreferences()),
+  place: CallPlace = readCallPlace(workbench.readPreferences()),
 ): Promise<'opened' | 'blocked' | 'failed' | { fallback: CallSpaceFallback }> {
   const tab = namedTab(itemCallTabName(source.id));
   if (!tab) return 'blocked';
@@ -38,7 +39,7 @@ export async function startCall(
     return 'opened';
   }
   try {
-    const { call, fallback } = await starter.startItemCall(source.id, source.share, space);
+    const { call, fallback } = await starter.startItemCall(source.id, source.share, place);
     sendTab(tab, call.link);
     return fallback ? { fallback } : 'opened';
   } catch {
@@ -91,15 +92,16 @@ export function useItemCallAction(): ItemCallAction | null {
   };
 }
 
-/** Start Call: starts the item's call in `space` (null: A New Space), its tab opened before anything awaits, so it
- *  must run inside the press. Says "Starting" on Call until the index answers, then toasts as the start went. */
-export function useStartCall(): (source: CallSource, space: string | null) => void {
+/** Start Call: starts the item's call in `place` (null: A New Space; CALL_SPACE_MEETING: A New Meeting), its tab opened
+ *  before anything awaits, so it must run inside the press. Says "Starting" on Call until the index answers, then
+ *  toasts as the start went. */
+export function useStartCall(): (source: CallSource, place: CallPlace) => void {
   const toast = useToast();
   return useCallback(
-    (source, space) => {
+    (source, place) => {
       setCallStarting(true);
       workbench.track('UI', 'Started', 'ItemCall');
-      void startCall(source, indexClient, space).then((outcome) => {
+      void startCall(source, indexClient, place).then((outcome) => {
         setCallStarting(false);
         if (outcome === 'blocked')
           toast.error('Your browser blocked the call’s tab. Allow pop-ups to start a call.');

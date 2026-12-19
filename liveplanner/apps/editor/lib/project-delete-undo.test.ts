@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const index = vi.hoisted(() => ({ deleteItem: vi.fn() }));
+const index = vi.hoisted(() => ({ deleteItem: vi.fn(), getItem: vi.fn() }));
 vi.mock('@liveworkspace/workbench/lib/index-client', () => ({ indexClient: index }));
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
@@ -9,7 +9,7 @@ const { handOffDeleteUndo, takeDeleteUndo, trashOpenPlan } = await import('./pro
 const { isProjectDeleted } = await import('./project-tombstones');
 
 afterEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   sessionStorage.clear();
 });
 
@@ -25,6 +25,15 @@ describe('trashOpenPlan', () => {
       expect.stringMatching(/^\/explorer\?trashed=a&title=Roadmap$/),
     );
     expect(takeDeleteUndo()).toEqual({ id: 'a', title: 'Roadmap' });
+  });
+
+  // Work Tracker 1896: the way back is the folder the plan was in, read before the delete.
+  it('leaves for the team folder the plan was in', async () => {
+    index.getItem.mockResolvedValue({ item: { teamId: 't1', folderId: 'f1', sharedVia: null } });
+    index.deleteItem.mockResolvedValue(undefined);
+    const leave = vi.fn();
+    expect(await trashOpenPlan('a', 'Roadmap', leave)).toBe(true);
+    expect(leave).toHaveBeenCalledWith('/explorer/team?id=t1&folder=f1&trashed=a&title=Roadmap');
   });
 
   it('lifts the tombstone and stays when the index refuses', async () => {

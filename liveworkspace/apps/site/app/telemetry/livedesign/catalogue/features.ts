@@ -365,6 +365,16 @@ export const PAGE_BUILDING = chart(
   },
 );
 
+// Bulk Create (livedesign/docs/specs/007-editor/bulk-create.md "Telemetry"): a run that made its pages, by where its
+// data came from. Nothing about the data is sent.
+export const BULK_CREATE = chart(
+  'Tab',
+  'Changed',
+  'Bulk Create',
+  'A Bulk Create run made one page per row of a liveplanner Sheet or a CSV, from a template page.',
+  { types: ['BulkCreateSheet', 'BulkCreateCsv'] },
+);
+
 // An empty infographic page's in-page layout card hidden (docs/specs/007-editor/pages-mode.md
 // "Layouts"): set beside Page Layout to see whether the card helps or gets in the way.
 export const EMPTY_PAGE_LAYOUTS_HIDDEN = chart(
@@ -386,6 +396,7 @@ export const PAGE_WORK: MetricStack = {
     PAGES,
     PAGE_SETUP,
     PAGE_BUILDING,
+    BULK_CREATE,
     PAGE_CONTENTS_JUMPS,
     PAGE_SWIPES,
     LOGO_TOOLS,
@@ -939,14 +950,6 @@ export const ACTION_SIGN_IN_NUDGE = opened(
   'Assign Action Nudge',
   'A guest opened Assign Action and was asked to sign in, since actions need an account.',
   (t) => t === 'ActionSignInNudge',
-);
-
-// The move prompt after signing in (docs/specs/014-identity/auth-and-guest-access.md "Moving designs kept Offline
-// after signing in"); charted with Offline Mode on the Dashboard.
-export const LOCAL_MOVE_OFFERED = opened(
-  'Move Prompt Shown',
-  'Someone signed in with designs kept only in this browser and was offered to move them to the account.',
-  (t) => t === 'LocalMovePrompt',
 );
 
 OPENED_HOMES.push(PALETTE_GROUPS_OPENED.typeIn!);

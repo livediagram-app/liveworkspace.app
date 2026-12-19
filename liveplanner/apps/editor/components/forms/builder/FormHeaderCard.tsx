@@ -28,6 +28,7 @@ import { FORM_ACCENT } from '../respond/FormFill';
 import { DraftText } from './DraftText';
 import { SectionRule } from './SectionRule';
 import { useFormBuilder } from './form-builder-context';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 const GripIcon = lucideGlyph(lucideGripVertical, 14);
 const PictureIcon = lucideGlyph(lucideImage, 18);
@@ -36,6 +37,7 @@ const PictureIcon = lucideGlyph(lucideImage, 18);
 const COVER_POPOVER_W = 380;
 
 export function FormHeaderCard() {
+  const { appearance } = useAppearance();
   const b = useFormBuilder();
   const { form } = b;
   const accent = FORM_ACCENT;
@@ -48,7 +50,10 @@ export function FormHeaderCard() {
   // The tab theme's own gradients lead the Gradient choices.
   // Read as the colour picker reads it (useThemeColours): no editor around it (a test) is the default theme.
   const themeId = useContext(EditorContext)?.activeTab?.theme;
-  const themePresets = useMemo(() => themeBackgroundPresets(getTheme(themeId)), [themeId]);
+  const themePresets = useMemo(
+    () => themeBackgroundPresets(getTheme(themeId, appearance)),
+    [themeId, appearance],
+  );
   return (
     <div className="form-box form-ink group/head overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-900">
       <div className="relative">

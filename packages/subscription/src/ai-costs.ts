@@ -17,6 +17,10 @@ export const AI_CREDIT_COSTS = {
   /** liveknowledge: Send to Diagram's draft on built-in AI (3,000 tokens written at most; a second ask, when the first
    *  cannot be read, is free). */
   knowledgeDiagram: 1,
+  /** liveknowledge: Courses' Draft for Me, up to five questions on one page (2,500 tokens written at most). */
+  knowledgeCourseDraft: 1,
+  /** liveknowledge: Courses' AI marking of one Short Answer (10 tokens written). */
+  knowledgeCourseMark: 1,
   /** Automations: one run of a Summarise step (300 tokens written). */
   automationSummary: 1,
   /** Automations: Describe a Rule (1,500 tokens written). */
@@ -41,6 +45,9 @@ export const AI_CREDIT_COSTS = {
    *  asks at most: the first and up to two repairs), paid as Ask's are and spent only once the draft has passed the
    *  quality gate (livediagram/docs/specs/024-agents/ai-drawing.md "AI credits"). */
   diagramDraw: 2,
+  /** livediagram: Diagram Check's Write with AI, one description of a picture or of the tab (one ask, 300 tokens
+   *  written), spent only once the words are in hand (livediagram/docs/specs/008-canvas/diagram-check.md "Alt text"). */
+  diagramAltText: 1,
 } as const;
 
 /** livediagram: notes read from a photo for one credit. A photo's notes are read six to a request, so 24 is four

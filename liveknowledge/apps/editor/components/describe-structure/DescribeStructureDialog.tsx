@@ -36,6 +36,7 @@ import { pageEditLens } from '@/lib/page-edit/lens';
 import { describeStructureHeroArt } from './DescribeStructureHeroArt';
 import { track } from '@/lib/telemetry';
 import type { KnowledgeAiProvider } from '@liveknowledge/api-schema';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 /** The page's title as it is being written: the draft's Title, else the saved name. */
 export function draftTitleOf(chrome: EditorChromeStore, tabId: string): string {
@@ -159,6 +160,7 @@ function DialogBody({
         titleId={titleId}
         title={STRUCTURE_BUTTON}
         subtitle={STRUCTURE_SUBTITLE}
+        help={<HelpArticleLink article="describeStructure" variant="header" />}
         onClose={close}
       />
       <div

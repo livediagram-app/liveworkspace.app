@@ -42,6 +42,7 @@
     "@liveworkspace/data-export": "workspace:^",
     "@liveworkspace/drive": "workspace:*",
     "@liveworkspace/explorer": "workspace:*",
+    "@liveworkspace/feedback": "workspace:*",
     "@liveworkspace/help-registry": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",

@@ -10,6 +10,7 @@ import { useColourPalette } from '@/hooks/ui/useColourPalette';
 import { getTheme, shapeColorPresets, tableColorPresets, themeChartPalette } from '@/lib/themes';
 import { panelEnabled } from '@/lib/user-preferences';
 import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // Lazy like the other heavy editor chrome: the menu's chunk loads on the
 // first right-click, not with the page.
@@ -30,6 +31,7 @@ const ReadOnlyElementMenuHost = dynamic(
 // EditorModals / EditorAnchoredPopovers — and resolves the selection
 // member set the menu's multi variant acts on.
 export function EditorContextMenuHost() {
+  const { appearance } = useAppearance();
   const {
     contextMenu,
     alignSelection,
@@ -294,7 +296,7 @@ export function EditorContextMenuHost() {
               setRowsEditorOpenFor({ id, kind });
             }
       }
-      chartThemeRamp={themeChartPalette(getTheme(activeTab.theme))}
+      chartThemeRamp={themeChartPalette(getTheme(activeTab.theme, appearance))}
       onSetHeroCaption={setHeroCaptionSelected}
       onSetSession={setSessionConfigSelected}
       onSetPickerSource={setPickerSourceSelected}
@@ -302,7 +304,7 @@ export function EditorContextMenuHost() {
       onSetPickerRemoveDrawn={setPickerRemoveDrawnSelected}
       tabs={tabs}
       activeTabId={activeTab.id}
-      shapeColorPresets={shapeColorPresets(getTheme(activeTab.theme))}
+      shapeColorPresets={shapeColorPresets(getTheme(activeTab.theme, appearance))}
       onApplyShapeColorPreset={commitShapeColorPreset}
       onPreviewShapeColorPreset={previewShapeColorPreset}
       onResetShapeStyle={resetShapeStyleSelected}
@@ -315,7 +317,7 @@ export function EditorContextMenuHost() {
         commit: (map, telemetryType) => commitElementStyle(map, telemetryType),
         burst: burstSelectedStyle,
       }}
-      tableColorPresets={tableColorPresets(getTheme(activeTab.theme))}
+      tableColorPresets={tableColorPresets(getTheme(activeTab.theme, appearance))}
       onApplyTablePreset={commitTablePreset}
       onPreviewTablePreset={previewTablePreset}
       onApplyChartPalette={commitChartPalette}

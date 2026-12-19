@@ -155,6 +155,43 @@ export function webhookAuditStatement(db: Db, audit: WebhookAudit): D1PreparedSt
     );
 }
 
+type DriveAudit = {
+  type: Extract<
+    TeamAuditEventType,
+    'drive_connected' | 'drive_disconnected' | 'drive_folder_changed'
+  >;
+  teamId: string;
+  actorId: string;
+  // The Drive folder's name now (renamed: the new one), and before a rename.
+  folder: string;
+  from?: string;
+  at: number;
+};
+
+/** The statement logging a change to the team's Google Drive mirror (005-drive/drive.md "A team's mirror"), in the
+ *  batch that sets or clears the team's flag. Each call is a row of its own. */
+export function driveAuditStatement(db: Db, audit: DriveAudit): D1PreparedStatement {
+  const detail: Record<string, string> = { folder: audit.folder };
+  if (audit.from !== undefined) detail.from = audit.from;
+  return db
+    .prepare(
+      `INSERT OR IGNORE INTO team_audit_events (${COLUMNS})
+       VALUES (?1, ?2, ?3, ?4, ?5, NULL, NULL, NULL, ?6, ?7, ?8)`,
+    )
+    .bind(
+      audit.teamId,
+      // Each change its own row, even two in one millisecond.
+      `drv:${audit.at}:${crypto.randomUUID()}`,
+      audit.type,
+      PLATFORM_APP,
+      audit.actorId,
+      // The row's name: the Drive folder's (now).
+      audit.folder,
+      JSON.stringify(detail),
+      audit.at,
+    );
+}
+
 /** The daily run: rows past the year go, the oldest first. Returns how many went and whether some are left. */
 export async function sweepTeamAudit(
   env: Env,

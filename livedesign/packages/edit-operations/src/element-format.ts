@@ -4,6 +4,7 @@
 
 import {
   INSTANCE_SHAPE,
+  CONTAINER_CAPABLE_KINDS,
   ELEMENT_FIELD_NAMES,
   LIVE_ELEMENT_FIELDS,
   RETIRED_SHAPE_KINDS,
@@ -110,7 +111,7 @@ export const SHAPE_COMMON_FIELDS = [
   'padding',
 ] as const;
 
-export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
+const KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
   'code-block': ['code', 'codeLanguage', 'codeTheme', 'codeWrap'],
   'pie-chart': ['pieSlices', 'chartVariant', 'chartLegend', 'chartValues', 'chartPalette'],
   'bar-chart': [
@@ -156,6 +157,15 @@ export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
   // docs/specs/009-elements/components.md: the main it draws and what it changes of it.
   instance: ['componentId', 'componentOverrides'],
 };
+
+// Every closed shape takes Acts As > Container (livediagram/docs/specs/009-elements/container-shapes.md), so
+// `container` joins each one's own fields.
+export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
+  [...new Set([...Object.keys(KIND_FIELDS), ...CONTAINER_CAPABLE_KINDS])].map((kind) => [
+    kind,
+    [...(KIND_FIELDS[kind] ?? []), ...(CONTAINER_CAPABLE_KINDS.has(kind) ? ['container'] : [])],
+  ]),
+);
 
 function storedFieldsOf(kind: string, el: Element): readonly string[] {
   if (el.type === 'shape') return [...SHAPE_COMMON_FIELDS, ...(SHAPE_KIND_FIELDS[kind] ?? [])];

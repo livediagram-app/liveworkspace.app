@@ -80,6 +80,17 @@ describe('createIndexClient', () => {
     ]);
   });
 
+  it("asks a Files root's counts as 1, and sends none when not asked", async () => {
+    const { seen, doFetch } = fakeFetch(() => Response.json({ items: [], nextCursor: null }));
+    const client = createIndexClient({ getToken: () => 'tok', fetch: doFetch });
+    await client.listItems({ view: 'unsorted', team: 't1', counts: true });
+    await client.listItems({ view: 'unsorted', team: 't1', counts: false });
+    expect(seen.map((s) => s.url)).toEqual([
+      '/api/index/items?view=unsorted&team=t1&counts=1',
+      '/api/index/items?view=unsorted&team=t1',
+    ]);
+  });
+
   it('builds each path, method and body', async () => {
     const { seen, doFetch } = fakeFetch((s) =>
       s.method === 'DELETE' || s.url.includes('/open')
@@ -759,7 +770,8 @@ describe('startItemCall', () => {
     await client.startItemCall('i1');
     await client.startItemCall('i1', null, null);
     await client.startItemCall('i1', null, 'lh_room');
-    expect(seen.map((s) => s.body)).toEqual([{}, {}, { space: 'lh_room' }]);
+    await client.startItemCall('i1', null, '@meeting');
+    expect(seen.map((s) => s.body)).toEqual([{}, {}, { space: 'lh_room' }, { meeting: true }]);
     expect(seen.every((s) => s.method === 'POST' && s.url.endsWith('/items/i1/calls'))).toBe(true);
   });
 });

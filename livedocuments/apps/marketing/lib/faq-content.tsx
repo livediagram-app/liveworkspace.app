@@ -1,3 +1,4 @@
+import { AI_CREDITS_ALLOWANCE } from '@liveworkspace/marketing-site/lib/ai-credits-words';
 import {
   lucideArrowUpDown,
   lucideGift,
@@ -401,13 +402,15 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           <>
             Yes. Once you sign in, open Ask AI in Tools and ask in plain words, for the key points
             or what is still to be decided. It answers from the document’s own words and names where
-            each answer came from, one press away. It runs on built-in AI with a daily limit, or on
-            your own AI key. See{' '}
+            each answer came from, one press away. It runs on built-in AI within{' '}
+            {AI_CREDITS_ALLOWANCE}, or on your own AI key. See{' '}
             <a href="/help/privacy-and-security/data-privacy/#ai-features">AI features</a>.
           </>
         ),
         aText:
-          'Yes. Once you sign in, open Ask AI in Tools and ask in plain words, for the key points or what is still to be decided. It answers from the document’s own words and names where each answer came from, one press away. It runs on built-in AI with a daily limit, or on your own AI key. See AI features.',
+          'Yes. Once you sign in, open Ask AI in Tools and ask in plain words, for the key points or what is still to be decided. It answers from the document’s own words and names where each answer came from, one press away. It runs on built-in AI within ' +
+          AI_CREDITS_ALLOWANCE +
+          ', or on your own AI key. See AI features.',
       },
       {
         q: 'Is there an API?',
@@ -483,13 +486,13 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             A document kept only in your browser goes with it, so share it or sign in first. Share
-            syncs a document online in one step, and after you sign in livedocuments offers to move
-            every browser-only document into your account. Documents saved to your account are never
-            touched. See <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
+            syncs a document online in one step, and once you are signed in Sync Document moves it
+            into your account. Documents saved to your account are never touched. See{' '}
+            <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
           </>
         ),
         aText:
-          'A document kept only in your browser goes with it, so share it or sign in first. Share syncs a document online in one step, and after you sign in livedocuments offers to move every browser-only document into your account. Documents saved to your account are never touched. See Offline Mode.',
+          'A document kept only in your browser goes with it, so share it or sign in first. Share syncs a document online in one step, and once you are signed in Sync Document moves it into your account. Documents saved to your account are never touched. See Offline Mode.',
       },
       {
         q: 'Is my work saved automatically?',

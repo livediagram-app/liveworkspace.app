@@ -243,14 +243,17 @@ describe('GET search', () => {
     expect(keys).toEqual(['search:user_v', 'search:token:tok_1', 'search:user_v']);
   });
 
-  it("counts an agent's results as reads and its empty search as a question; a person's as neither", async () => {
+  // Work Tracker 1884: an agent's keyword searches that found nothing filled Questions Nobody Could Answer, and Draft a
+  // Page on them made empty pages. Its results still count as reads; its misses are no question.
+  it("counts an agent's results as reads and logs no question for its empty search; a person's as neither", async () => {
     const kit = await knowledgeKit();
     await kit.call('viewer', 'GET', '/api/documents/kb/search?q=deploy');
     await kit.call('viewer', 'GET', '/api/documents/kb/search?q=parental+leave');
     expect(count(kit, 'SELECT COUNT(*) AS n FROM page_reads')).toBe(0);
     expect(count(kit, 'SELECT COUNT(*) AS n FROM questions')).toBe(0);
     await kit.call('agent', 'GET', '/api/documents/kb/search?q=deploy');
-    await kit.call('agent', 'GET', '/api/documents/kb/search?q=parental+leave');
+    const empty = await kit.call('agent', 'GET', '/api/documents/kb/search?q=parental+leave');
+    expect([empty.status, await empty.json()]).toEqual([200, { results: [] }]);
     expect(
       kit.db.sql
         .prepare('SELECT tab, reader_kind, agent, reads FROM page_reads ORDER BY tab')
@@ -259,9 +262,7 @@ describe('GET search', () => {
       { tab: 'deploys', reader_kind: 'agent', agent: 'Coding Agent', reads: 1 },
       { tab: 'rollbacks', reader_kind: 'agent', agent: 'Coding Agent', reads: 1 },
     ]);
-    expect(kit.db.sql.prepare('SELECT question, asked, people FROM questions').all()).toEqual([
-      { question: 'parental leave', asked: 1, people: 0 },
-    ]);
+    expect(count(kit, 'SELECT COUNT(*) AS n FROM questions')).toBe(0);
   });
 });
 

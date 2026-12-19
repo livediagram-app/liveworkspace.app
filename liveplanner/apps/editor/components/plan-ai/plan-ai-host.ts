@@ -52,6 +52,8 @@ export type PlanAiHostInput = {
     locale: string;
   } | null;
   newId?: () => string;
+  // The person's today, as a day number in their own calendar: a board's read marks the overdue cards by it.
+  today?: number;
 };
 
 const NOT_HERE: PlanAiApplied = {
@@ -80,7 +82,14 @@ export function planAiTabOf(input: PlanAiHostInput): PlanAiTab | null {
         kind,
         ...base,
         read: () =>
-          setup && board ? readBoard({ setup, items: board.items, types: board.types }) : null,
+          setup && board
+            ? readBoard({
+                setup,
+                items: board.items,
+                types: board.types,
+                ...(input.today !== undefined ? { today: input.today } : {}),
+              })
+            : null,
         apply: (changes) =>
           setup && board
             ? applyBoardChanges({

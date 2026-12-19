@@ -23,6 +23,7 @@ import {
 } from '@liveworkspace/workbench/components/chrome/share-states';
 import { ItemCallButton } from '@liveworkspace/workbench/components/item-call/ItemCallButton';
 import { useTopRowSlot } from '@/lib/page-surface/top-row-slot';
+import { useStudyingCourse } from '@/lib/knowledge-ask/studying-course';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import {
   usePublishPhoneApps,
@@ -52,6 +53,8 @@ export function TopRowActions(props: TopRowActionsProps) {
   // On a phone the row has no actions at its right: they open from Apps in the leading card, in the Apps drawer
   // (liveworkspace/docs/specs/011-workbench/phone-apps-drawer.md).
   const phone = useIsMobileViewport();
+  // Taking a course, Call and Share stand aside: the page is the course's, not the knowledgebase's to share.
+  const studying = useStudyingCourse();
   usePublishPhoneApps(
     {
       itemName: props.itemName ?? null,
@@ -72,7 +75,7 @@ export function TopRowActions(props: TopRowActionsProps) {
     <>
       {props.approval ?? null}
       {/* Start a Call Here (liveworkspace item-calls.md): Call, or the "3 in Call" pill. */}
-      <ItemCallButton />
+      {studying ? null : <ItemCallButton />}
       {props.onMakeCopy ? (
         <HoverCard
           title="Make a Copy"
@@ -92,7 +95,7 @@ export function TopRowActions(props: TopRowActionsProps) {
           </button>
         </HoverCard>
       ) : null}
-      {props.showShare ? (
+      {props.showShare && !studying ? (
         <ShareVisibilityButton
           state={shareStateOf(props.shareable, visibility)}
           states={shareStatesOf(props.shareable, visibility)}

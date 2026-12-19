@@ -104,6 +104,13 @@ row is unchanged. With the card
 open, a tap on the logo is not intercepted and follows the link. Outside taps close it through `useClickOutside`, as
 before.
 
+### The current site's row (`packages/ui/src/SiteSwitcher.tsx`)
+
+A click on the current site's row, its preview pane or the phone's account strip is cancelled (`preventDefault`) and
+only closes the card when the link's address, resolved against the page's, is the page's own (origin, path and query;
+the hash ignored): `isThisPage(href)`. A modified click (Cmd, Ctrl, Shift, Alt or a middle button) is never
+cancelled. No header passes `hrefFor` on the Explorer, so every row there is the site's home (Work Tracker 1866).
+
 ### Old addresses
 
 `/account`, `/account/settings…` and `/account/tokens` send the browser to `/explorer?settings=<section>`, the anchor
@@ -261,7 +268,7 @@ same 19 scripts. The budget stays at 380 KiB.
 
 **The team card loads with the team view (2026-11-19, Work Tracker 1315).** Holding the Inbox's done rows across a
 reload (`packages/explorer/src/data/inbox-settled.ts`) took `/explorer` to 380.5 KiB, over its budget. The team view
-imported the team card (`packages/explorer/src/teams/TeamCard.tsx`) statically, and Home's spaces and Invites took
+imported the team card (a module since removed with the panel's Members dialog) statically, and Home's spaces and Invites took
 `initialsOf` from the same module, so every first load carried the card's member rows, menus and Invite by Link
 dialog. What the view needs before the card (`useTeamDetails`, `teamHeadline`, `initialsOf`) is now
 `teams/team-details.ts`, and the card is a `lazy` import inside `Suspense`, its members skeleton standing in, fetched
@@ -315,6 +322,13 @@ and the sites list) is a further chunk fetched when a section first comes on scr
 it was. Measured from production builds: main at #2619 220,658 bytes (215.5 KiB, 13 scripts), then 221,661 bytes
 (216.5 KiB, 13 scripts), 1,003 bytes for six previews over a budget main had kept 526 bytes under. The budget is
 217 KiB; the next addition to the front door's first load needs its own saving.
+
+**The rail is its own chunk, and Send Feedback keeps `/` within 217 KiB (2026-12-16, Work Tracker 1583).** The
+page-edge rail (`components/SiteRail.tsx`: the Share card, the appearance switch and Send Feedback's smiley) loads
+through `components/LazySiteRail.tsx` (`lazy`, no fallback): it is fixed at the right edge and shown only from 1400px
+wide, so it arriving a moment after the page moves nothing. Send Feedback's window is a further chunk on first use.
+Imported eagerly the smiley put the front door at 217.3 KiB; with the rail lazy it is 214,969 bytes (209.9 KiB, 13
+scripts), 7.1 KiB under, and `/explorer` 377.9 KiB.
 
 **The Explorer's header menus raise `/explorer` to 390 KiB (2026-12-08, Work Tracker 1631).** In no app the
 Explorer's header carries the site header's Product and Support menus (`components/HeaderMenus.tsx`, the same
@@ -482,7 +496,7 @@ first-load module.
 **Each space's Library holds its Trash (2026-12-01, Work Tracker 1551).** The one Trash, grouped by space, became
 one Trash per space: My Work's at `/explorer/trash`, a team's at `?team=<id>`, Offline's at `?space=offline`, each a
 row of its space's Library in the sidebar (`sidebar/SpaceLibraryRows.tsx`) and a tab of the Library behind the
-space pane's Library button in the editor panel (`panel/LibraryButton.tsx`, `panel/PanelLibrary.tsx`). The index's
+space pane's Library button in the editor panel (both gone since the panel became a mini dashboard, Work Tracker 1858). The index's
 `GET /trash?team=` already scoped a Trash, so nothing changed below the package. Offline's Trash is its own lazy
 chunk (`OfflineTrashPane` in `lazy-panes.ts`). Measured with the site's own export: `/explorer` 380.1 KiB gzipped
 in 24 scripts, against 380.0 KiB recorded below, inside its 382 KiB budget.
@@ -898,7 +912,14 @@ The site sends its own telemetry through `@liveworkspace/telemetry-client` (`lib
 | root guards (`appearance-guard`, `dark-pair-guard`, `hover-tie-guard`, `package-reach-guard`, `optical-guard`, `touch-target-guard`, `trusted-types-guard`, `motion-budget`, `asset-prefix`, `cache-headers`) and `e2e/trusted-types.spec.ts` | 10       | site-wide rules: themes, dark pairs across stylesheets, optics, touch targets, Trusted Types, motion, the asset prefix and its caching |
 | `packages/sites`, `packages/account-menu`, `packages/settings-ui`                                                                                                                                                                             | the rest | the shared pieces the site renders                                                                                                     |
 
-132 test files:
+Every render is unmounted after its test: `vitest.config.ts` loads `@liveworkspace/vitest-config/react-cleanup`, the
+setup file every other workspace that renders loads, which calls Testing Library's `cleanup` in an `afterEach` (the
+repo runs with `globals: false`, so Testing Library does not register it itself). Without it a page test that renders
+the Header left its React root mounted, and the lazy `SiteRail` chunk (`components/LazySiteRail.tsx`) could arrive
+after Vitest had torn jsdom down, so React's scheduler retried the render with no `window` and the run failed with
+every test green. `vitest.setup.test.tsx` is the deterministic guard on that wiring.
+
+133 test files:
 
 - `liveworkspace/apps/site/app/error.test.tsx`
 - `liveworkspace/apps/site/app/first-load-lazy.test.ts`
@@ -1019,6 +1040,7 @@ The site sends its own telemetry through `@liveworkspace/telemetry-client` (`lib
 - `liveworkspace/apps/site/optical-guard.test.ts`
 - `liveworkspace/apps/site/touch-target-guard.test.ts`
 - `liveworkspace/apps/site/trusted-types-guard.test.ts`
+- `liveworkspace/apps/site/vitest.setup.test.tsx`
 - `packages/sites/src/app-origins.test.ts`
 - `packages/sites/src/explorer.test.ts`
 - `packages/sites/src/index.test.ts`

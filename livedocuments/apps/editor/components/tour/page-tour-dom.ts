@@ -15,7 +15,7 @@ const pageButton = (pageId: string, name: string) =>
 
 /** The tour page's title-bar corner, where its panel (Page Settings) hangs: drawn for an Editor on every page, whatever
  *  its kind. The page has no cog since 2026-11-25 (pages-mode.md "Beside the cog"); reading for one found no page, so
- *  Get Started's Pages Tour did nothing (Work Tracker 1660). */
+ *  Learn's Pages Tour did nothing (Work Tracker 1660). */
 export const pageCorner = (pageId: string) => `${pageSheet(pageId)} [data-page-panel-anchor]`;
 
 /** A title-bar popover by its name: anchored under its button, or a bottom sheet on a phone. */

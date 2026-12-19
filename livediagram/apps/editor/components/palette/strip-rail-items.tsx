@@ -4,6 +4,10 @@ import { Fragment, useState, type ReactNode } from 'react';
 import type { PendingDraw } from '@/lib/draw-mode';
 import { track } from '@/lib/telemetry';
 import { CatalogueGroupTile, type StripGroup, type StripOpen } from './catalogue-strip-groups';
+import {
+  iconsSideFor,
+  IconsSideOverride,
+} from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
 import { BrowseStartGroup } from './PaletteCategoryBrowser';
 import { PaletteTile, type PaletteTileActions } from './PaletteTileGrid';
 import type { PaletteTileDef } from './palette-tile-defs';
@@ -143,8 +147,12 @@ export function StripOpenedBody({
 }) {
   return (
     <BrowseStartGroup.Provider value={opened?.group ? { id: opened.group, bare: true } : null}>
-      {/* Keyed on what opened it, so another group's tile opens the body afresh on its own. */}
-      <Fragment key={opened?.key ?? ''}>{content}</Fragment>
+      {/* A retired catalogue id (an opener's `technology`) shows the Icons category on that side, without moving
+          the side it remembers. */}
+      <IconsSideOverride.Provider value={opened ? iconsSideFor(opened.category) : null}>
+        {/* Keyed on what opened it, so another group's tile opens the body afresh on its own. */}
+        <Fragment key={opened?.key ?? ''}>{content}</Fragment>
+      </IconsSideOverride.Provider>
     </BrowseStartGroup.Provider>
   );
 }

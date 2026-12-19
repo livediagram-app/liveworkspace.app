@@ -147,6 +147,7 @@ export function LinkCardPanel({
       {picking ? (
         <CardPickerDialog
           title="Pick a Card to Link"
+          help="planAutomations"
           description="The card this rule's card will point at."
           cards={picker.shown}
           query={picker.query}

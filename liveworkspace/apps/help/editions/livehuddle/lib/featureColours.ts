@@ -54,6 +54,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   redo: '#06b6d4',
   'layout-cleanup': '#2563eb',
   automations: '#7c3aed',
+  'ask-ai': '#0891b2',
   // Edit or Walk (the selection-modes category)
   'avatar-mode': '#ec4899',
   'avatar-tour': '#db2777',
@@ -82,6 +83,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   // Collaboration guides
   timer: '#f43f5e',
   'tab-attendance': '#0d9488',
+  'call-minutes': '#0ea5e9',
   'audit-log': '#10b981',
   organisations: '#0ea5e9',
   'import-people': '#0d9488',

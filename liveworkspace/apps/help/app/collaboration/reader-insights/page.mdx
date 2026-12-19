@@ -1,0 +1,68 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Reader Insights',
+  description:
+    'See who opened a document you shared, how far they read and where they stopped, for the last 7 days, 30 days or all time.',
+  path: '/help/collaboration/reader-insights/',
+});
+
+<ArticleLayout
+  path="collaboration/reader-insights"
+  title="Reader Insights"
+  description="Who opened a document you shared, how far they read, and where they stopped."
+  categoryTitle="Collaboration"
+  categorySlug="collaboration"
+  subArticles={getSubArticles('reader-insights')}
+>
+
+Reader Insights tells you whether a deck or article you shared was read, and where readers stopped. It is part of Pro, and only the document's owner and its Editors can open it.
+
+## Opening Reader Insights
+
+<Step n={1}>Open **Tools** in the footer and press **Reader Insights**, under Collaborate.</Step>
+
+<Step n={2}>
+  Pick a range: **7 Days**, **30 Days** (where it starts) or **All Time**. Everything below
+  follows it.
+</Step>
+
+<Step n={3}>
+  Read the three totals: **Opens**, **People** and the share that **Reached the End**, as in "23
+  opens, 14 people, 61% reached the end".
+</Step>
+
+## Slides and Pages
+
+Each slide or page of the open tab has a row: how many opens reached it, out of every open of the tab, and the average time spent on it. The page where the most readers fell away is marked in amber as the **Biggest Drop**. On a document with several tabs, open another tab to see its pages.
+
+## People
+
+People the document is shared with who opened it while signed in to their account, through your team or a pass you gave them, are listed with when they last opened it, how far they got ("Slide 7 of 12", or "Finished") and the time they spent. Anyone who opened it without being signed in, or whose browser asks not to be tracked, is never named: they count in the totals, and a line under the list says how many opens they made.
+
+## What Counts
+
+- A slide or page counts once it has been on screen for **2 seconds**, so flicking past it doesn't count.
+- Time on one slide or page stops at **5 minutes** per open, so a tab left open doesn't skew the average.
+- The owner's and Editors' own visits never count, nor do embeds, Community visits or the API.
+- A reader whose browser sends **Global Privacy Control** or **Do Not Track** counts in the totals only: never named, and never timed per slide or page.
+
+## What Readers See
+
+While Reader Insights is recording, readers see a quiet line at the top of the document: "The owner can see that you opened this". Nothing is shown when it is off.
+
+## Turning It Off
+
+The **Record Readers** switch at the foot of Reader Insights turns recording off for this document at once. What was already recorded stays until it ages out; turn the switch back on to count readers again. It is on for every document until you turn it off.
+
+## How Long It Is Kept
+
+Opens are kept for 180 days, then deleted. Deleting the document deletes them with it. Reader Insights is first party: nothing goes to any other company, and nothing follows readers to other sites. See the [Privacy Policy](https://www.liveworkspace.app/privacy#livedocuments-reader-insights) for the detail.
+
+## On Free
+
+On Free, Reader Insights shows what it does and records nothing. If you move from Pro back to Free, recording pauses and what was recorded is kept.
+
+</ArticleLayout>

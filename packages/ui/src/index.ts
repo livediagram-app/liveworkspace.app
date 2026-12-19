@@ -143,10 +143,14 @@ export { breadcrumbJsonLd, type BreadcrumbCrumb } from './breadcrumb-json-ld';
 export * from './icons/chrome';
 export { Select, type SelectProps, type SelectVariant, type SelectSize } from './Select';
 export { DialogCloseButton } from './dialog/DialogCloseButton';
+export { HeaderCloseWell } from './dialog/HeaderCloseWell';
+export { HeaderHelpLink } from './dialog/HeaderHelpLink';
+export { bindHelpOpened, helpPathOfHref } from './dialog/help-opened';
 export { useDialogDismiss, type DialogDismiss } from './dialog/dialog-dismiss';
 export {
   closeDialogSlot,
   holdDialogSlot,
+  leaveToolsForModal,
   leaveToolsWithDialog,
   openDialogSlot,
   resetDialogSlot,

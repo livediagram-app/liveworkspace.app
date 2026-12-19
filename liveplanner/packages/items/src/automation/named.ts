@@ -150,6 +150,10 @@ function nameStep(s: Json, n: Walker): void {
   if (s['kind'] === 'create_card') {
     name(s, 'type', n.type);
     name(s, 'linkField', n.field);
+    // The fields it sets, as the new card's type names them (the type named first).
+    nameAll(s['fields'], (f) => {
+      if (typeof f['field'] === 'string') f['field'] = n.typeField(String(s['type']), f['field']);
+    });
   }
   if (s['kind'] === 'set_type') {
     name(s, 'type', n.type);
@@ -171,6 +175,8 @@ function nameStep(s: Json, n: Walker): void {
   }
   if (s['kind'] === 'assign' || s['kind'] === 'email' || s['kind'] === 'mention')
     namePeople(s['to'], n);
+  // Send Email to a card's Email field, named by the field's name.
+  if (s['kind'] === 'email' && isObject(s['to'])) name(s['to'], 'field', n.field);
   if (s['kind'] === 'if' || s['kind'] === 'for') {
     nameAll(s['conditions'], (c) => nameCondition(c, n));
     nameAll(s['then'], (a) => nameStep(a, n));

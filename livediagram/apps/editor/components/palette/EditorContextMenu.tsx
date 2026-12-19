@@ -20,6 +20,7 @@ import {
   useRevertOnUnmount,
 } from '@liveworkspace/workbench/components/primitives/hover-preview';
 import { ElementRowsDialog } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { elementSettingsHeroArt } from '@liveworkspace/ui/dialog-hero-art/element-settings';
 import { elementKindLabel } from '@livediagram/document';
 import {
@@ -34,6 +35,10 @@ import {
   isBoxed,
   isSelfDrawingShape,
   supportsRotation,
+  iconActsAsShape,
+  isShapeModeIcon,
+  holdsAsContainer,
+  takesContainerSwitch,
 } from '@livediagram/document';
 import {
   ArrowLineControls,
@@ -54,6 +59,7 @@ import {
   RotationMenuIcon,
   SizeMenuIcon,
   SquareMenuIcon,
+  ActsAsMenuIcon,
   CopyIcon,
   CutIcon,
   DuplicateMenuIcon,
@@ -71,6 +77,7 @@ import { SizeSection } from '@liveworkspace/workbench/components/palette/SizeSec
 import { OpacityRow } from '@/components/palette/context-menu-rows';
 import { SplitShapesMenuIcon } from '@/components/palette/context-menu-icons';
 import { MoveToLayerRow } from '@/components/palette/MoveToLayerRow';
+import { ActsAsRows } from '@liveworkspace/workbench/components/palette/ActsAsRows';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
 import { ElementContentSections } from './ElementContentSections';
@@ -189,6 +196,12 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
                 title: elementKindLabel(target),
                 subtitle: 'What only this kind of element has.',
               })}
+          help={
+            <HelpArticleLink
+              article={sankeyTarget ? 'sankeyDiagram' : 'palette'}
+              variant="header"
+            />
+          }
           onClose={onClose}
         >
           <div data-context-menu="" className="-mx-6 -my-4 text-sm">
@@ -376,6 +389,31 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
             </div>
           </MenuAccordionSection>
         ) : null}
+        {/* Acts As: an Icons glyph as an icon or a Shape (docs/specs/004-interface-design/iconography.md "Acts as a
+            shape"), then a closed shape's Container switch (docs/specs/009-elements/container-shapes.md). A Frame, Lane,
+            Boundary or Stack holds always and has no row. */}
+        {isShapeModeIcon(target) || takesContainerSwitch(target) ? (
+          <MenuAccordionSection
+            title="Acts As"
+            icon={<ActsAsMenuIcon />}
+            {...sectionProps('acts-as')}
+          >
+            <ActsAsRows
+              {...(isShapeModeIcon(target)
+                ? {
+                    shape: iconActsAsShape(target),
+                    onSetShape: (on: boolean) => props.onSetIconMode(on ? 'shape' : 'icon'),
+                  }
+                : {})}
+              {...(takesContainerSwitch(target)
+                ? {
+                    container: holdsAsContainer(target),
+                    onSetContainer: props.onSetContainer,
+                  }
+                : {})}
+            />
+          </MenuAccordionSection>
+        ) : null}
         {/* Rotation — fixed snap angles. Each tile previews the orientation
             (an upright marker rotated by the angle) so the effect is legible
             before clicking; 0° resets to upright. Not on an annotation marker
@@ -497,7 +535,12 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
         {/* Send To (liveworkspace/docs/specs/004-index/send-to.md "Where it is"): a plan, a knowledge base, a slide
             deck or an infographic, in the collaboration group right after Resources. */}
         {showCollaborateGroup && isBoxed(target) ? (
-          <SendToMenuRow ask={() => sendToAsk([target])} onClose={onClose} />
+          <SendToMenuRow
+            ask={() => sendToAsk([target])}
+            onClose={onClose}
+            // No hairline between it and Resources right above.
+            flush={quickBarItems(target, props).length > 0}
+          />
         ) : null}
       </ContextMenu>
     );

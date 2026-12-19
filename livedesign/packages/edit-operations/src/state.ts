@@ -51,7 +51,8 @@ export type Touch = {
 };
 
 // Why an element left: named by an operation, or pinned to one that was.
-export type Removal = { pinnedTo?: ElementId; unwrapped?: true };
+// `heldBy`: removed with the container that held it (an `rm` of a container takes its contents).
+export type Removal = { pinnedTo?: ElementId; unwrapped?: true; heldBy?: ElementId };
 
 export type EditState = {
   readonly tab: Tab;

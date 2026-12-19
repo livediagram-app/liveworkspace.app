@@ -12,6 +12,7 @@ export {
   EXPLORER_POPOVER_HEIGHT,
   EXPLORER_POPOVER_WIDTH,
   ExplorerPanel,
+  ExplorerPanelHeaderSlot,
   type ExplorerPanelProps,
   type PanelLayout,
 } from './panel/ExplorerPanel';
@@ -41,6 +42,7 @@ export {
   explorerPath,
   retiredAddressOf,
   sameView,
+  teamFilesView,
   viewFromLocation,
   DEFAULT_BASE_PATH,
   SIDEBAR_LABELS,
@@ -162,7 +164,7 @@ export {
 } from './data/teams';
 export type { ViewModeTelemetry } from './explorer/extras';
 export type { PrefetchItem } from './explorer/intent-prefetch';
-export { placeHash } from './place';
+export { placeHash, withQuery } from './place';
 export type {
   GalleryHost,
   GalleryImage,

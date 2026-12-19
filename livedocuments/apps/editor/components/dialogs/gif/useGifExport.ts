@@ -26,6 +26,7 @@ import {
 import { makeGif } from '@/lib/gif-export/make-gif';
 import { createFrameDrawer } from '@/lib/gif-export/page-frames';
 import { snapshotPage, type PageSnapshot } from '@/lib/gif-export/page-snapshot';
+import { holdEveryPageShown, whenPagesShown } from '@/lib/gif-export/every-page-shown';
 import { collectCss } from '@/lib/gif-export/snapshot-css';
 import { createImageInliner } from '@/lib/gif-export/snapshot-media';
 import { loadPresentationConfig, SLIDE_SPEEDS } from '@/lib/presentation-config';
@@ -87,6 +88,9 @@ export function useGifExport({
     }))();
     return capture.current;
   }, [fontSource]);
+  // A stacked tab draws only its page in front: while the panel is open the canvas shows every page, so each can be
+  // drawn into the GIF (every-page-shown.ts). Released as the panel closes.
+  useEffect(() => holdEveryPageShown(), []);
   // Whether each page moves, by id: it decides the frame count, whatever the size.
   const stillness = useRef(new Map<string, boolean>());
 
@@ -99,6 +103,8 @@ export function useGifExport({
         try {
           const shared = await captureOnce();
           const opts = { width, height, ...shared };
+          await whenPagesShown([...chosen.map((p) => p.id), page.id]);
+          if (cancelled) return;
           let preview: PageSnapshot | null = null;
           for (const p of chosen) {
             if (stillness.current.has(p.id) && p.id !== page.id) continue;
@@ -156,6 +162,7 @@ export function useGifExport({
     const encoder = openGifEncoder(width, height);
     try {
       const shared = await captureOnce();
+      await whenPagesShown(chosen.map((p) => p.id));
       const { bytes } = await makeGif(
         {
           pageCount: chosen.length,

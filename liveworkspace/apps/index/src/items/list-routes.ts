@@ -124,8 +124,10 @@ export async function parseListSpec(
   if (app) spec.app = app;
   if (cursor) spec.cursor = cursor;
   if (scopes) spec.scopes = scopes;
-  // The Drive mirror lists the person's personal items only, in every view: nothing shared with them, no team's.
-  if (person.drive) spec.scopes = [personalScope(person.id)];
+  // The Drive mirror lists the person's personal items only, in every view: nothing shared with them, no team's. A
+  // team's mirror lists that team's alone.
+  if (person.drive)
+    spec.scopes = [person.driveTeam ? teamScope(person.driveTeam) : personalScope(person.id)];
   // The data export lists one scope: the person's personal items, or the one team it named.
   if (person.export) {
     spec.view = 'all';
@@ -181,6 +183,14 @@ export async function parseListSpec(
     if (dash !== '1') return badRequest('invalid_dash');
     spec.dash = true;
   }
+  // A space root's counts, beside its first page (lists.ts `buildListCountsQuery`): `counts=1`, on the lists a Files
+  // root reads (`all`, `unsorted`, no folder) only.
+  const counts = params.get('counts');
+  if (counts !== null) {
+    if (counts !== '1' || spec.folder || (spec.view !== 'all' && spec.view !== 'unsorted'))
+      return badRequest('invalid_query');
+    spec.counts = true;
+  }
   return spec;
 }
 
@@ -223,7 +233,7 @@ export async function handleTrash(ctx: PersonContext): Promise<Response> {
     .all<Pick<ItemRow, 'id' | 'app'>>();
   await purgeRows(env, results, Date.now(), { actorId: person.id });
   // From the Trash: the mirror's read of the Trash shows them gone, so no item needs naming.
-  if (results.length > 0 && !team) touchItem(ctx.drive, { owner_id: person.id, team_id: null });
+  if (results.length > 0) touchItem(ctx.drive, { owner_id: person.id, team_id: team || null });
   if (results.length > 0) {
     const ids = results.slice(0, PURGE_NOW_MAX).map((r) => r.id);
     ctx.waitUntil(drainTombstonesSoon(env, ids));

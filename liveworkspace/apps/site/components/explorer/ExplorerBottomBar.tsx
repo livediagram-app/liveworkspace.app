@@ -12,7 +12,11 @@ import { SearchIcon, SettingsIcon } from '@livediagram/ui';
 import { SiteAppearanceToggle } from '@/lib/appearance/appearance-hooks';
 import { HoverCard } from '@liveworkspace/ui';
 import { ToastBell } from '@liveworkspace/ui/toast';
-import type { ComponentType } from 'react';
+import { FeedbackButton } from '@liveworkspace/feedback/ui';
+import { isFeedbackApp } from '@liveworkspace/feedback';
+import { useMemo, type ComponentType } from 'react';
+import { useSession } from '@/lib/session';
+import { workspaceIdentity } from '@/lib/explorer/token';
 
 /** The bar's height, which the page hands the Explorer as `--explorer-floor`. */
 export const EXPLORER_FLOOR = '3rem';
@@ -23,6 +27,26 @@ const BTN =
 
 // The control's name, beside its icon from `md` up; the icon alone (and its aria-label) below.
 const LABEL = 'text-xs font-medium max-md:hidden';
+
+// The person's email for Send Feedback's reply (an account's, or none) and their workspace token for its per-person
+// budget (liveworkspace/docs/specs/007-community/feedback.md "Sending").
+async function workspaceToken(): Promise<string | null> {
+  const identity = await workspaceIdentity();
+  return identity?.kind === 'account' ? identity.token : null;
+}
+
+function ExplorerFeedback({ appName }: { appName: string | null }) {
+  const session = useSession();
+  const email = session.state === 'in' ? session.email || null : null;
+  const sender = useMemo(() => ({ email, getToken: workspaceToken }), [email]);
+  return (
+    <FeedbackButton
+      app={appName && isFeedbackApp(appName) ? appName : 'liveworkspace'}
+      sender={sender}
+      className={BTN}
+    />
+  );
+}
 
 export function ExplorerBottomBar({
   appName,
@@ -113,6 +137,9 @@ export function ExplorerBottomBar({
       {/* The bell and the light / dark switch, a pair (the owner, 2026-11-20). From `sm` up every control stands 4px from the
           next (its own `sm:ml-1`, the bar giving no gap), so the space after Settings is the space everywhere else
           (Work Tracker 1557). */}
+      {/* Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Where it is"): a smiley alone, just left of
+          the bell. */}
+      <ExplorerFeedback appName={appName} />
       <span className="inline-flex shrink-0 items-center">
         <ToastBell className={BTN} />
         <SiteAppearanceToggle look="rail" labelFrom="md" className="ml-0.5 sm:ml-1" />

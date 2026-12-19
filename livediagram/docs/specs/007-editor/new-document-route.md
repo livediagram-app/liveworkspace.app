@@ -300,7 +300,7 @@ templates the answer leads to.
   than minting another document or trapping the person behind a page that always navigates forward.
 - **The opening screen paints first, prerender included.** `/new` is a static export and its HTML is the opening
   screen at "Creating your canvas", so nothing else flashes before React reads the URL.
-- No tour is queued: tours start only from the footer's Get Started button
+- No tour is queued: tours start only from the footer's Learn button
   ([Diagram tour ("Start Diagram Tour")](editor-tour.md) "Handoff").
 
 ## Responsive layout

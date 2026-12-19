@@ -18,6 +18,8 @@ vi.mock('./plan-grants', async (importActual) => ({
 
 const {
   apiImageUrl,
+  apiListGallery,
+  apiTurnImage,
   apiUploadImage,
   checkImageFile,
   imageUploadHint,
@@ -29,7 +31,7 @@ const {
   releaseImageUrl,
   resetLocalOriginalsForTests,
 } = await import('./images');
-const { API_BASE, setSessionSharePassword } = await import('./core');
+const { API_BASE, setSessionSharePassword, setTokenProvider } = await import('./core');
 
 const SCOPE = { ownerId: 'guest_me', projectId: 'p1', shareCode: null };
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
@@ -108,6 +110,53 @@ describe('checkImageFile', () => {
     expect(refused(png(new Uint8Array()))).toBe(IMAGE_UPLOAD_MESSAGES.empty_file);
     expect(refused(png())).toBeNull();
     expect(IMAGE_ACCEPT).toBe('image/png,image/jpeg,image/webp,image/gif');
+  });
+});
+
+describe('apiTurnImage (item-types.md "Turning a picture")', () => {
+  const JPEG = new Uint8Array([
+    0xff, 0xd8, 0xff, 0xdb, 0x00, 0x03, 0x01, 0xff, 0xda, 0x00, 0x02, 0x09, 0xff, 0xd9,
+  ]);
+
+  it('reads the original, turns it and uploads the turned picture as a new one', async () => {
+    let n = 0;
+    answer = () =>
+      n++ === 0
+        ? new Response(JPEG, { headers: { 'Content-Type': 'image/jpeg' } })
+        : Response.json({
+            image: {
+              id: 'img-2',
+              contentType: 'image/jpeg',
+              byteSize: 40,
+              width: 3,
+              height: 4,
+              createdAt: 1,
+            },
+            deduped: false,
+          });
+    const image = await apiTurnImage(SCOPE, 'img-1', 'right', 'photo.jpg');
+    expect(image.id).toBe('img-2');
+    expect(calls[0]!.url).toBe(`${API_BASE}/images/img-1?p=p1`);
+    expect(calls[1]!.init.method).toBe('POST');
+    expect(header(calls[1]!, 'Content-Type')).toBe('image/jpeg');
+    expect(header(calls[1]!, 'X-Image-Original-Name')).toBe('photo.jpg');
+  });
+
+  it("says it can't be read when the original isn't there", async () => {
+    answer = () => new Response('', { status: 404 });
+    await expect(apiTurnImage(SCOPE, 'gone', 'flip')).rejects.toMatchObject({ code: 'unreadable' });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('passes a refusal on, as an upload does', async () => {
+    let n = 0;
+    answer = () =>
+      n++ === 0
+        ? new Response(JPEG, { headers: { 'Content-Type': 'image/jpeg' } })
+        : Response.json({ error: 'gallery_full' }, { status: 413 });
+    await expect(apiTurnImage(SCOPE, 'img-1', 'left')).rejects.toMatchObject({
+      code: 'gallery_full',
+    });
   });
 });
 
@@ -468,5 +517,23 @@ describe('with Pro on (docs/specs/026-plan/item-types.md "Image fields")', () =>
     setProForTests(false);
     const plain = await apiUploadImage(SCOPE, png()).catch((err: unknown) => err);
     expect(plain).toMatchObject({ message: 'That image is over 10 MB.', limit: null });
+  });
+});
+
+// A form picture picker's Your Images (liveworkspace/docs/specs/006-media/media.md "In the editors").
+describe('apiListGallery', () => {
+  afterEach(() => setTokenProvider(null));
+
+  it('lists the caller’s own pictures', async () => {
+    setTokenProvider(async () => 'account-jwt');
+    answer = () => Response.json({ images: [{ id: 'img-1' }] });
+    expect(await apiListGallery('acct_1')).toEqual([{ id: 'img-1' }]);
+    expect(calls.map((c) => c.url)).toEqual([`${API_BASE}/images`]);
+    expect(header(calls[0]!, 'Authorization')).toBe('Bearer account-jwt');
+  });
+
+  it('reads as empty for a link visitor with no identity, and asks nothing (the api would answer 400 auth_required)', async () => {
+    expect(await apiListGallery('visitor-1')).toEqual([]);
+    expect(calls).toEqual([]);
   });
 });

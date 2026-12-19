@@ -1491,6 +1491,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     ]
   },
+  "BulkFields": {
+    "additionalProperties": {
+      "type": "string"
+    },
+    "description": "Element id to column name.",
+    "type": "object"
+  },
   "CapabilitiesResponse": {
     "additionalProperties": false,
     "properties": {
@@ -6163,6 +6170,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "background": {
         "$ref": "#/components/schemas/PageBackground"
       },
+      "bulkFields": {
+        "$ref": "#/components/schemas/BulkFields"
+      },
       "device": {
         "$ref": "#/components/schemas/WireframeDeviceId"
       },
@@ -7961,6 +7971,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "minItems": 2,
             "type": "array"
           },
+          "heldBy": {
+            "type": "string"
+          },
           "kind": {
             "type": "string"
           },
@@ -7977,7 +7990,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "reason": {
             "enum": [
               "pinned",
-              "unwrapped"
+              "unwrapped",
+              "held"
             ],
             "type": "string"
           },
@@ -8476,6 +8490,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "$ref": "#/components/schemas/ConceptRow"
         },
         "type": "array"
+      },
+      "container": {
+        "type": "boolean"
       },
       "fillColor": {
         "type": "string"

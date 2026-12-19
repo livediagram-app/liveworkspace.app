@@ -263,7 +263,9 @@ describe('reading mesh files', () => {
     file.set(central, local.length);
     file.set(end, local.length + central.length);
     await expect(readMeshFile(file, '3mf')).rejects.toThrow(MeshImportError);
-  });
+    // Packing and then unpacking 210 MB is real work: about 2 s on a laptop, past vitest's 5 s default on a busy CI
+    // runner with coverage on, so it gets its own budget.
+  }, 30_000);
 
   it('refuses what it cannot read, and a mesh past the cap', async () => {
     await expect(readMeshFile(new TextEncoder().encode('hello'), 'stl')).rejects.toThrow(

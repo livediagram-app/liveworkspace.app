@@ -26,7 +26,7 @@ the [knowledge UI blueprint](knowledge-ui.md) describes. **Nothing here is verif
 - **`showKnowledgeView(view, { replace })`** is `history.pushState` (or `replaceState`) with the router's own state
   handed back, then a notify. `subscribeKnowledgeView` also hears `popstate`, so Back and Forward move the view.
   `useKnowledgeView()` is `useSyncExternalStore` over the two; on the server it is `pages`.
-- **The way between the views** is the footer's four tabs, a `nav` named "Knowledgebase Views"
+- **The way between the views** is the footer's three tabs (Connect has none, [its blueprint](mcp-connect-ui.md) "No tab"), a `nav` named "Knowledgebase Views"
   ([page surface blueprint](page-surface.md) "The footer and the top row"). The corner card's switch and the
   phone's switch row are gone.
 - **Offered** (`useKnowledgeViewsOffered`): `hydrated`, a `documentId`, `appChrome`, and none of `embedMode`,
@@ -258,7 +258,15 @@ http, https and mailto links only), marks it loaded and its layout this editor's
 `withPageAdded` through `commitTabs`, so the autosave stores it. A refusal of the tree (500 pages, depth) is its own
 words. `saveAnswerAsPage` writes the answer without markers and `## Sources` with a page link for each cited page
 still in the tab list. `draftPageForQuestion` writes `*Draft, Not Verified*`, `## <question>` (escaped) and the
-draft. Telemetry: `Tab·Created·FromAnswer` and `FromGap`.
+draft; with no draft's words it is `writePageForQuestion`, the page titled from the question and nothing else.
+`useDraftPage(session, hasAi, aiOn)` asks only when `hasAi && aiOn && rights.askOff === null`, then `noDraftReason`
+(AI off, Offline, signed out, no AI, an `error` outcome, or a `done` whose text is blank or that cites no source and
+names gaps) decides: with a reason no page is made, and a warning `toast.action` (`important`, keyed
+`draft-page-none-<questionKey>`) reads "No draft for “<question>”. <reason>" with **Write Page**, which makes the
+`writePageForQuestion` page, settles the question (`apiDismissKnowledgeQuestion` for `rights.resolve`), asks for title
+focus (`wantTitleFocus`), closes the toast (`dismissAction`) and opens it once a render has put it in the chrome store
+(`openAddedPage`, waiting at most `ADDED_PAGE_WAIT_MS`); Insights then reads again (`onWritten`), so the row leaves. Telemetry: `Tab·Created·FromAnswer` and `FromGap` (a drafted page or a Write
+Page one).
 
 ### States, in the conversation's place
 
@@ -296,8 +304,9 @@ Knowledgebase’s Key')`. On a server with no built-in AI (`settings.builtIn` fa
   `key` whatever the stored choice, and `AnswerWith` gets `builtIn={false}`, so the menu holds the key alone. Its
   built-in row reads "Included, 30 questions a person a day" (`builtInDetail`; short enough not to be cut in the 400px menu). Its `manage` is
   `useKnowledgeAiSource`'s `act`. A pick sends `UI·Changed·AskAiBuiltIn` or `UI·Changed·AskAiKey` and sets
-  `askAiChoiceStore` for this person and knowledgebase. With Pro on and built-in AI answering, `useAiCreditsLine`
-  is the box's `cost`. Nothing about which AI answers is drawn outside the box (no `KnowledgeAiSource`, no picker).
+  `askAiChoiceStore` for this person and knowledgebase. With Pro on and built-in AI answering, `useAiCreditsCost`
+  gives the pill its `credits` (`AI_CREDIT_COSTS.knowledgeAsk`, "Built-In AI · 1 credit"; none once the month is used)
+  and, once an answer told the month, "· 962 left this month" after the built-in row's detail. Nothing about which AI answers is drawn outside the box (no `KnowledgeAiSource`, no picker).
 - **Which answered.** The `done` event's `provider` is kept on the turn (`AskTurnView.provider`); with a key set the
   answer card shows `answeredByLabel(turn, settings)` (`data-ask-answered-by`) at the end of its trust line.
 - **The route** (`knowledge-ask-route.ts`) reads `body.ai`: `'built-in'` runs built-in AI whatever key is stored

@@ -1,4 +1,4 @@
-// A tour's length on its Get Started row (tour-offer.ts `stepsLength`) counts its steps as the tour's card does
+// A tour's length on its Learn row (tour-offer.ts `stepsLength`) counts its steps as the tour's card does
 // (useTourEngine's `countableSteps`, "1 of N"): the bookend cards sit outside it (Work Tracker 1660: the row said
 // "6 steps" and the tour counted "1 of 5").
 import { describe, expect, it } from 'vitest';

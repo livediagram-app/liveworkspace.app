@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   appendToStoredPresentation,
   mergeSlides,
+  seatTemplateSlides,
   parseSlides,
   firstDeck,
   parseStoredPresentation,
@@ -300,6 +301,19 @@ describe('slides an agent appends', () => {
     expect(mergeSlides(deck, [s('a'), s('b'), s('b')]).slides.map((x) => x.id)).toEqual(['a', 'b']);
     expect(mergeSlides(deck, [s('a')])).toBe(deck);
     expect(mergeSlides(deck, [])).toBe(deck);
+  });
+
+  // Work Tracker 1962: a template lands only on an empty tab, so the slides that tab still names show nothing.
+  it("seats a template's slides on its tab, dropping the ones that tab still named", () => {
+    const on = (id: string, tabId: string) => ({ ...s(id), tabId });
+    const deck = { slides: [on('old-1', 't1'), on('mine', 't2'), on('old-2', 't1')] };
+    expect(seatTemplateSlides(deck, 't1', [on('new', 't1')]).slides.map((x) => x.id)).toEqual([
+      'mine',
+      'new',
+    ]);
+    expect(seatTemplateSlides(deck, 't1', []).slides.map((x) => x.id)).toEqual(['mine']);
+    const elsewhere = { slides: [on('mine', 't2')] };
+    expect(seatTemplateSlides(elsewhere, 't1', [])).toBe(elsewhere);
   });
 
   it('appends to a stored deck, keeping a later deck, and says what it added', () => {

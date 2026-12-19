@@ -7369,6 +7369,245 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "ReaderInsightsResponse": {
+    "additionalProperties": false,
+    "description": "GET /api/documents/{id}/reader-insights?range=&tab=: the panel's numbers.",
+    "properties": {
+      "included": {
+        "description": "Whether the owner's tier includes Reader Insights (always with Pro off).",
+        "type": "boolean"
+      },
+      "kept": {
+        "description": "Every open kept (the last 180 days), whatever the range: none means nobody has read it yet.",
+        "type": "number"
+      },
+      "on": {
+        "description": "The switch.",
+        "type": "boolean"
+      },
+      "others": {
+        "description": "Opens not from a named reader (link, anonymous and private).",
+        "type": "number"
+      },
+      "owner": {
+        "description": "The owner's scope, with Pro on, for the offer.",
+        "type": "string"
+      },
+      "pages": {
+        "description": "The asked-for tab's pages that any open counted.",
+        "items": {
+          "$ref": "#/components/schemas/ReaderPageInsight"
+        },
+        "type": "array"
+      },
+      "range": {
+        "$ref": "#/components/schemas/ReaderRange"
+      },
+      "readers": {
+        "items": {
+          "$ref": "#/components/schemas/ReaderPerson"
+        },
+        "type": "array"
+      },
+      "tabOpens": {
+        "description": "Opens that counted any page of the asked-for tab, private readers not among them.",
+        "type": "number"
+      },
+      "totals": {
+        "additionalProperties": false,
+        "properties": {
+          "ended": {
+            "description": "Opens that reached the end.",
+            "type": "number"
+          },
+          "opens": {
+            "type": "number"
+          },
+          "people": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "opens",
+          "people",
+          "ended"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "on",
+      "included",
+      "range",
+      "totals",
+      "pages",
+      "tabOpens",
+      "readers",
+      "others",
+      "kept"
+    ],
+    "type": "object"
+  },
+  "ReaderInsightsSwitch": {
+    "additionalProperties": false,
+    "description": "PUT /api/documents/{id}/reader-insights.",
+    "properties": {
+      "on": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "on"
+    ],
+    "type": "object"
+  },
+  "ReaderPageInsight": {
+    "additionalProperties": false,
+    "description": "One page of the asked-for tab, as the panel draws it.",
+    "properties": {
+      "avgMs": {
+        "description": "The average time on it over the opens that counted it, private readers not among them; milliseconds.",
+        "type": "number"
+      },
+      "page": {
+        "type": "string"
+      },
+      "reached": {
+        "description": "Opens that counted it.",
+        "type": "number"
+      }
+    },
+    "required": [
+      "page",
+      "reached",
+      "avgMs"
+    ],
+    "type": "object"
+  },
+  "ReaderPageTime": {
+    "additionalProperties": false,
+    "description": "One page's time in an open, cumulative.",
+    "properties": {
+      "ms": {
+        "description": "Milliseconds on screen in this open, at most READER_PAGE_CAP_MS.",
+        "type": "number"
+      },
+      "page": {
+        "type": "string"
+      },
+      "tab": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "tab",
+      "page",
+      "ms"
+    ],
+    "type": "object"
+  },
+  "ReaderPerson": {
+    "additionalProperties": false,
+    "description": "One named reader over the range.",
+    "properties": {
+      "color": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "lastOpenedAt": {
+        "description": "Epoch milliseconds.",
+        "type": "number"
+      },
+      "ms": {
+        "description": "Their time over the range, every tab; milliseconds.",
+        "type": "number"
+      },
+      "name": {
+        "type": "string"
+      },
+      "opens": {
+        "type": "number"
+      },
+      "pages": {
+        "description": "The asked-for tab's page ids they counted.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "picture": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "color",
+      "picture",
+      "lastOpenedAt",
+      "opens",
+      "pages",
+      "ms"
+    ],
+    "type": "object"
+  },
+  "ReaderRange": {
+    "enum": [
+      "7d",
+      "30d",
+      "all"
+    ],
+    "type": "string"
+  },
+  "ReaderViewStatus": {
+    "additionalProperties": false,
+    "description": "GET /api/documents/{id}/reader-views: whether this caller's views are being kept now.",
+    "properties": {
+      "recording": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "recording"
+    ],
+    "type": "object"
+  },
+  "ReaderViewWrite": {
+    "additionalProperties": false,
+    "description": "POST /api/documents/{id}/reader-views: one open's numbers so far, sent again whole each time.",
+    "properties": {
+      "ended": {
+        "description": "Whether it counted the last page of a tab it read.",
+        "type": "boolean"
+      },
+      "pages": {
+        "description": "The pages this open counted. Empty from a private reader.",
+        "items": {
+          "$ref": "#/components/schemas/ReaderPageTime"
+        },
+        "type": "array"
+      },
+      "private": {
+        "description": "The browser sent Global Privacy Control or Do Not Track.",
+        "type": "boolean"
+      },
+      "view": {
+        "description": "The open's own id: `rv_` and 16 to 32 lower-case hex characters, made by the reader's editor.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "view",
+      "pages",
+      "ended"
+    ],
+    "type": "object"
+  },
   "RefCandidate": {
     "additionalProperties": false,
     "properties": {
@@ -7515,6 +7754,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "minItems": 2,
             "type": "array"
           },
+          "heldBy": {
+            "type": "string"
+          },
           "kind": {
             "type": "string"
           },
@@ -7531,7 +7773,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "reason": {
             "enum": [
               "pinned",
-              "unwrapped"
+              "unwrapped",
+              "held"
             ],
             "type": "string"
           },
@@ -7969,6 +8212,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "$ref": "#/components/schemas/ConceptRow"
         },
         "type": "array"
+      },
+      "container": {
+        "type": "boolean"
       },
       "fillColor": {
         "type": "string"

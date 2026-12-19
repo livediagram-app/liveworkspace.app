@@ -53,6 +53,7 @@ import {
   type Caps,
 } from './images';
 import { stripJpegMetadata } from './jpeg-strip';
+import { stripImageMetadata } from './image-strip';
 import { deleteItemPreviews } from './previews/store';
 import { claimRef, syncRefs } from './refs';
 import { handleLibrary } from './library/routes';
@@ -86,6 +87,19 @@ async function callerApp(request: Request, env: Env): Promise<MediaApp | null> {
   if (!isMediaApp(app)) return null;
   const token = request.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
   return (await matchesServiceKey(token, appKeys(env, app))) ? app : null;
+}
+
+// Send Feedback's capture (liveworkspace/docs/specs/007-community/feedback.md "Sending"): the Community Worker
+// uploads it as liveplanner's picture, for the Feedback plan, with its own key (MEDIA_KEY_COMMUNITY). That key only
+// uploads: it reads, lists and deletes nothing.
+const FEEDBACK_APP: MediaApp = 'liveplanner.app';
+
+async function isFeedbackUpload(request: Request, env: Env, path: string): Promise<boolean> {
+  const segments = path.split('/').filter(Boolean);
+  if (request.method !== 'POST' || segments.length !== 1 || segments[0] !== 'images') return false;
+  if (request.headers.get(MEDIA_APP_HEADER) !== FEEDBACK_APP) return false;
+  const token = request.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
+  return matchesServiceKey(token, serviceKeys(env, 'MEDIA_KEY_COMMUNITY'));
 }
 
 // Read through a byte counter (api-kit's readCappedBody): a chunked body declares no length, so the Content-Length
@@ -164,7 +178,9 @@ export async function handleApp(
   if (await isSubscriptionCaller(request, env)) {
     return handleOwnersUsage(request, env, path, await readJson(request));
   }
-  const app = await callerApp(request, env);
+  const app =
+    (await callerApp(request, env)) ??
+    ((await isFeedbackUpload(request, env, path)) ? FEEDBACK_APP : null);
   if (!app) return unauthorized();
   if (!env.MEDIA) return unavailable();
   const bucket = env.MEDIA;
@@ -469,8 +485,9 @@ async function upload(
   if (existing) return answer(existing, true);
   if (full) return full;
 
-  // A JPEG loses its metadata (GPS, camera serial, comments) before it is stored; the picture is
-  // bit-identical. A malformed one is refused rather than stored with what it should have lost.
+  // Every picture loses its metadata (GPS, camera serial, comments, XMP) before it is stored; the pixels are
+  // bit-identical. A malformed JPEG is refused rather than stored with what it should have lost; a PNG, WebP or GIF
+  // whose structure doesn't hold is stored as sent (image-strip.ts says why). A PDF is stored as sent.
   let stored = bytes;
   if (sniffed === 'image/jpeg') {
     try {
@@ -478,6 +495,8 @@ async function upload(
     } catch {
       return json({ error: 'malformed_jpeg' }, { status: 415 });
     }
+  } else {
+    stored = stripImageMetadata(sniffed, bytes);
   }
 
   const id = crypto.randomUUID();

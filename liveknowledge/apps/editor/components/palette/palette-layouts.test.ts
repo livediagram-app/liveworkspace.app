@@ -21,11 +21,14 @@ describe('palette layout', () => {
   });
 
   it('offers what a drawing is drawn with, and no Components, Library, Media or Data', () => {
-    expect(ids()).toEqual(['shapes', 'write', 'concepts', 'icons', 'brands']);
+    expect(ids()).toEqual(['shapes', 'write', 'concepts', 'icons']);
   });
 
-  it('still offers stickers, as the Icons category’s Stickers side', () => {
-    expect(paletteCategoriesFor().find((c) => c.id === 'icons')!.stickers).toBe(true);
+  it('offers every mark in the one Icons category, with no Brands category (Work Tracker 1910)', () => {
+    const ids = paletteCategoriesFor().map((c) => c.id);
+    expect(ids).toContain('icons');
+    expect(ids).not.toContain('brands');
+    expect(ids).not.toContain('technology');
   });
 
   it('files the Sankey last in Concepts, and keeps Write to its notes', () => {

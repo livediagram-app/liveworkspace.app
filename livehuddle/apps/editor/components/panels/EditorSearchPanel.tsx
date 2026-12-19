@@ -13,7 +13,7 @@ import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalo
 import { PALETTE_TILES } from '@/components/palette/palette-tile-defs';
 import { tileHandler } from '@/components/palette/PaletteTileGrid';
 import { useEditorTileActions } from '@/components/palette/useEditorTileActions';
-import { explorerPath } from '@liveworkspace/explorer';
+import { explorerPath, teamFilesView } from '@liveworkspace/explorer';
 import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { APP_KINDS } from '@liveworkspace/index-client';
@@ -87,7 +87,7 @@ export function EditorSearchPanel() {
         assignAppLocation(`${window.location.origin}${explorerPath({ kind: 'folder', id })}`);
       }}
       onSelectTeam={(id) => {
-        assignAppLocation(`${window.location.origin}${explorerPath({ kind: 'team', id })}`);
+        assignAppLocation(`${window.location.origin}${explorerPath(teamFilesView(id))}`);
       }}
       onSelectTeamFolder={(teamId, folderId) => {
         assignAppLocation(

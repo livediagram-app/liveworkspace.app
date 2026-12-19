@@ -11,6 +11,7 @@ import {
   cpuRatioCeiling,
 } from '@liveworkspace/vitest-config/cpu-time';
 import type { Element } from '@livediagram/document';
+import { checkTab } from './check';
 import { LINT_MAX_ARROWS } from './constants';
 import { arrow, box, lint, tabOf } from './fixtures/build';
 
@@ -41,6 +42,9 @@ const RATIO_CEILING = cpuRatioCeiling(8);
 const LINT_BUDGET_CPU_MS = 50;
 
 const RUNS_PER_SAMPLE = 10;
+// Diagram Check's budget (docs/specs/008-canvas/blueprints/diagram-check.md "Performance"): the lint plus the words for
+// every finding, run in the browser's idle time once the tab is still.
+const CHECK_BUDGET_CPU_MS = 70;
 
 // The budget's estimate: the fastest of five samples, each RUNS_PER_SAMPLE lints of the tab.
 const fastest = (els: Element[]) => {
@@ -78,6 +82,23 @@ describe('performance', () => {
         ceiling: RATIO_CEILING,
       });
       expect(ratio).toBeLessThan(RATIO_CEILING);
+    },
+  );
+
+  it(
+    "Diagram Check's look at a 600-element tab, lint and words, stays within its budget",
+    { timeout: 30_000 },
+    () => {
+      const tab = tabOf(...grid(300));
+      expect(tab.elements.length).toBeGreaterThanOrEqual(600);
+      const ms = Math.min(
+        ...[0, 1, 2, 3, 4].map(() =>
+          cpuMsOf(() => {
+            for (let run = 0; run < RUNS_PER_SAMPLE; run++) checkTab(tab);
+          }),
+        ),
+      );
+      expect(ms / RUNS_PER_SAMPLE).toBeLessThan(cpuBudgetMs(CHECK_BUDGET_CPU_MS));
     },
   );
 });

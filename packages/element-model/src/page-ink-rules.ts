@@ -2,6 +2,7 @@
 // pages-mode.md "Re-inking"): the floors and targets of text, lines, marks and cards, the
 // shape kinds each rule reaches, and the elements left as they are. Pure.
 import { isLegacyEmojiIconId, isTechIconId } from '@liveworkspace/icons';
+import { iconActsAsShape } from './icon-mode';
 import type { CanvasSurface } from './colour-math';
 import type { BoxedElement, Element } from './element';
 import { defaultFillColor, defaultStrokeColor } from './element-colours';
@@ -101,6 +102,8 @@ export function inkKindOf(el: Element): InkKind {
       // A quote's card (livedocuments) is a box; a Plain quote is its words, mark and source set straight on the page
       // (docs/specs/009-elements/quote.md "Looks").
       if (el.shape === 'quote') return el.quoteLook === 'plain' ? 'ink' : 'box';
+      // A glyph acting as a shape is a box (iconography.md "Acts as a shape").
+      if (el.shape === 'icon' && iconActsAsShape(el)) return 'box';
       if (el.shape === 'icon') {
         // A Technology mark and an emoji draw their own colours; the stroke does not reach them.
         return isTechIconId(el.iconId) || isLegacyEmojiIconId(el.iconId) ? 'keep' : 'ink';
@@ -128,7 +131,7 @@ export function keptCover(el: Element, surface: CanvasSurface): string | null | 
   }
   if (el.type === 'image' || el.type === 'video') return null;
   if (el.type === 'shape') {
-    if (el.shape === 'icon') return undefined;
+    if (el.shape === 'icon' && !iconActsAsShape(el)) return undefined;
     return null;
   }
   return undefined;

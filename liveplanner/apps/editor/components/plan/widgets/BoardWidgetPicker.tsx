@@ -33,6 +33,7 @@ import { gallerySections, sectionSize, type GallerySection } from './widget-gall
 import { WidgetGalleryTile } from './WidgetGalleryTile';
 import { WidgetGalleryRail } from './WidgetGalleryRail';
 import { SeenContext, useSeenRoot } from './use-seen';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const TILES = 'button[data-widget-card]';
 
@@ -106,6 +107,7 @@ export function BoardWidgetPicker({
           onClose();
           anchor.focus();
         }}
+        help={<HelpArticleLink article="planBoards" variant="header" />}
         rail={
           anyTiles || !query ? (
             <WidgetGalleryRail sections={sections} current={current} onPick={goTo} />

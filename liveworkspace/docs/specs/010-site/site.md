@@ -44,6 +44,14 @@ Every page has the same header: the liveworkspace wordmark, with the site switch
   together, in this order (owner, 2026-12-07).
 - **Sign In, or the account menu**, stays on the bar, never inside a menu.
 
+Until the visitor has chosen, the header draws the **cookie choice** (Work Tracker 1946): a small card floating in the
+bottom-left corner, out of the page's flow, with Accept and Decline the same size side by side, asking before the first-touch cookie
+and the last-active-day stamp are kept ([telemetry.md "Consent first"](../008-telemetry/telemetry.md#where-sign-ups-come-from)).
+Its visibility is set before the first paint, and it moves nothing on the page. For someone signed in it waits for the
+account's events setting: off, it is never shown and nothing is kept. Pages without this header (the Explorer, the
+workbench) never show it and keep nothing until the choice is made. Settings › Privacy carries the choice too
+(Cookie Choice, Accept or Decline in place).
+
 Each menu opens on click, Enter, Space or Down Arrow (the shared menu button), its rows an icon, a name and a
 one-line hint, as the account menu's are; a row for the page you are on is marked as current. Only the two buttons
 load with the page: the open menu's code is fetched as a pointer or focus reaches a button. Both menus show at every width (owner, 2026-12-06), closer together on a phone, and under 340px each is its name
@@ -89,8 +97,8 @@ shareable as it is, and the device's own setting applies through System.
   of the panel, not a menu item.
 
 The site is static, so the control asks the accounts API (`GET /api/auth/get-session`, on this
-origin, with the session cookie) once the page is up. Until it hears, it keeps the Guest button's place, invisible,
-so the bar doesn't jump. The sign-in pages leave it out: they are the sign-in.
+origin, with the session cookie) once the page is up. Until it hears, the control's place holds its skeleton
+([The account control while it loads](#the-account-control-while-it-loads)), so the bar doesn't jump. The sign-in pages leave it out: they are the sign-in.
 
 The menu is one component, `AccountMenu` in `@liveworkspace/account-menu` (`packages/account-menu`), signed in or
 as Guest (its `guest` prop: where Sign in and Create account go, and Settings where a guest has some), and
@@ -102,9 +110,14 @@ Settings and Sign out do. **Settings never leaves the address the person is on**
 button (`onOpenSettings`, with `onPrepareSettings` fetching the panel's code when the pointer or focus reaches it)
 wherever the surface has the panel: this site's header (its own lazily loaded panel), and the Explorer, here and on
 an app's address (the Explorer's panel). A surface with no panel of its own, an app's marketing page, links instead
-to that app's own Explorer on the same address with the panel open (`/explorer?settings=all`, `settingsHref`). Only
-liveworkspace.app's header adds **Explorer** (`explorerHref`): on an app's address the app's own Explorer is a click
-away already. The control keeps its own colours, light and dark: custom properties its root sets
+to that app's own Explorer on the same address with the panel open (`/explorer?settings=all`, `settingsHref`). Signed in, the
+menu's first item is **Explorer** everywhere (Work Tracker 1877): this header, the Explorer, every app's marketing
+pages and, in the editors' own account menu (`AuthControls` in `@liveworkspace/workbench`), every editor, with the
+same label and four-tile icon (`ExplorerIcon`). It goes to the one Explorer on liveworkspace.app
+(`explorerHrefHere()`: `/explorer` on liveworkspace.app itself, else `explorerUrl(<app>)` from
+`@liveworkspace/sites` on the matching liveworkspace origin, so it opens with that app's logo), never through the
+app's own `/explorer` redirect; `explorerHref` overrides it. A guest's menu has no Explorer: it would only ask them to
+sign in, which the menu already offers. The control keeps its own colours, light and dark: custom properties its root sets
 (`palette.ts`), read only by its classes, with no `dark:` class of its own. The dark variant weighs no more than a
 plain class, so a page's own stylesheet loaded after the site's (the telemetry dashboard's, the Explorer's, the
 Community's) could otherwise repaint it with a light class it emits again; this way the menu looks the same whatever
@@ -119,9 +132,32 @@ menu once it has, so a visitor who never touches it costs no request. A press al
 arrival falls: a click, tap or Enter before it, and a press whose pointer went down before it landed and comes up
 after (the stand-in stays until the press ends, so the press lands on one button). The menu opens on arriving only
 once, however often its arrival is run (React's development checks run it twice). Until hydration the static HTML holds the
-Guest button's place (`AccountMenuPlaceholder`: the avatar's disc, with the room for "Guest" and the chevron kept
-but unseen), so a visitor's bar never shifts when the Guest button arrives; a signed-in name moves it only by its own
-length.
+control's skeleton (`AccountMenuPlaceholder`, below), so neither the Guest button nor a signed-in name moves the bar
+when it arrives.
+
+#### The account control while it loads
+
+Work Tracker 1957 (owner, 2026-12-18: "atm its jarring, nothing there and suddenly it adjusts the layout when it
+loads"). Every account control in a top-right corner keeps one size whoever is here, and shows a skeleton of that
+size until it knows:
+
+- **One width, signed in, as a guest or signed out.** The control's box always keeps room for a name of a fixed
+  width: 4rem in `AccountMenu` (14px type, between the 28px avatar and the chevron) and 3rem in the editors'
+  `AuthControls` (12px in the corner card, 10px in the bar over a loading page). An unseen copy of the trigger with
+  that room (`AccountReserve`, its sizer) shares one grid cell with the real control, so the box is the sizer's width
+  in every state. The control sits at the box's right edge and is as wide as its name, up to that room (a longer
+  name is cut with an ellipsis): the name sits right against its chevron or glyph, and the spare room of a short one
+  ("Guest", "Sign In") falls outside the control, on its left, never as a gap inside it. Where the name hides (below
+  `sm`, a host header's narrow screen, a phone's or a compact corner card), it hides from the room too, in every
+  state. The full name is the menu's first line.
+- **The skeleton** is the avatar's disc and a bar for the name (with the chevron on the sites, in the pending
+  colour), at the same right edge: `AccountMenuPlaceholder`
+  (`@liveworkspace/account-menu/placeholder`) on this site, the Explorer and every app's marketing header, and
+  `AuthControls` itself in every editor while the session has not settled (`authLoaded` false), in the corner card and
+  in the bar over a loading page. Slate-200 in light and slate-700 to 800 in dark, it pulses gently only where motion
+  is allowed (`motion-safe:animate-pulse`); under reduced motion it holds still.
+- **One busy state for a screen reader**: the skeleton is a `role="status"` named "Loading account" with
+  `aria-busy`, never an empty or unnamed button; the real control replaces it.
 
 ### The front door (`/`)
 
@@ -135,7 +171,11 @@ moves between them, and the one account that joins them.
    here after) and **Explore the apps**; signed in, the same two places show **Open Explorer** (primary, `/explorer`) and
    **Our Apps** (secondary, `#apps`) instead, in boxes of the same size and position (a fixed width from `sm`, full
    width on a phone), so nothing moves when the session resolves. Under them, one row: three ticked promises
-   (Open source, No sign-up needed (Free to start, signed in), No trackers or ads) and, on the same row, **the
+   (Open source, No trackers or ads, No sign-up needed (Free to start, signed in); the last holds both wordings, each
+   with its tick, in one grid cell, the other unseen, so it keeps the wider one's room in every state and the row never
+   rewraps or slides when the session resolves; last, its spare room falls at the row's end, and its words sit against
+   their tick, centred on a phone (`components/landing/HeroPromises.tsx`; the swap pulled the tour link up a line and
+   the hero's text with it, a CLS of 0.066 signed in, Work Tracker 1964) and, on the same row, **the
    tour** ([tours](../006-media/tours.md)): a quiet link with a play disc, "See it in five minutes", that leads down
    to the **tour band**, the first thing after the hero (`components/landing/TourBand.tsx`, the shared
    `TourTrigger` and `TourPoster`): in the page's theme (Work Tracker 1688), switching with it: in light a slate-50
@@ -249,7 +289,9 @@ moves between them, and the one account that joins them.
    app** (`#apps`). Signed in, nothing on the page asks the person to sign up: it says "You're signed in to every
    app. Pick up where you left off." over **Open Explorer** (`/explorer`) and **Pick an app**. Until the page knows
    (`useSession`), it shows the signed-out words, right for most visitors; the two states have the same lines and
-   buttons, so the swap moves nothing (`components/landing/AccountActions.tsx`). The banner is a card with a surface
+   buttons, and both lines share one grid cell, the other unseen, so the line keeps the taller one's room on any width
+   and the swap moves nothing, even for someone already scrolled there (`components/landing/AccountActions.tsx`, Work
+   Tracker 1964). The banner is a card with a surface
    of its own in both modes (slate-950 on the light page; slate-900 with a white hairline on the dark one, whose page
    is slate-950), and its two glows (sky toward the lower left, violet toward the upper right) are gradients that
    each reach transparent at their own box's nearest side within the card, so neither shows a cut edge. The
@@ -257,7 +299,8 @@ moves between them, and the one account that joins them.
 6. **Footer** (Platform split in two, owner 2026-12-12: **Platform** keeps Organisations, Pricing, Comparison, Community, Help, Status and Telemetry; **Developers** has Build with AI, Build with CLI and Web Extension): Our Apps (each app's logo, linking to its site), Platform (Comparison, which points at each app's
    comparisons, the Community, every app's posts together, the telemetry dashboard, Help, Build with AI, Build with CLI, Web Extension and Status)
    and Legal (the
-   privacy policy, Terms of Use, Report a Vulnerability and Licences). Report a Vulnerability opens the repository's
+   privacy policy, Terms of Use, Report a Vulnerability, Licences and **Cookie settings**, which opens the cookie
+   choice again at the top of the page). Report a Vulnerability opens the repository's
    security policy on GitHub (`SECURITY_POLICY_URL`,
    [Vulnerability disclosure](../001-platform-scope/vulnerability-disclosure.md)). Every footer, here and in each app, labels the
    terms "Terms of Use" from one constant, `TERMS_LABEL` in `@liveworkspace/sites`.
@@ -335,8 +378,20 @@ document fetched and kept 24 hours), the meetings an item keeps for calls starte
 ([item-calls.md](../004-index/item-calls.md): when, who was in it by name, the summary page and the plan; an invite stays
 in the Inbox a day) with Write With AI's notes under AI features. Every claim cites a spec the code keeps: never a promise of
 deletion within a number of days the code does not keep, and never a claim about what an AI provider does with what it
-is sent beyond "its own terms govern". Pro stays out of both pages while it is off: the terms' availability sentence and
-the Stripe line in Service providers read `proOn()`. The products' landing-page privacy promises are one shared builder,
+is sent beyond "its own terms govern". Work Tracker 1927 (checked claim by claim against main on 2026-12-18) added what
+UK GDPR asks a policy to say and the code had outgrown: every AI feature by name, the sessions' network address and
+browser, time zones, version history and the other retention periods, backups, the cookies by kind, liveplanner's
+GitHub, Email to Board and calendar feeds, Hugging Face and GitHub among the providers, Paying for Pro (Stripe as
+merchant of record), Where Your Data Is Kept (no region is pinned, so transfers outside the UK and EEA), Why We Use
+Your Data (the lawful bases) and Your Rights (how each is exercised, and the ICO). The terms gained Paid Plans, saying
+only what the code and [subscription.md](../019-subscription/subscription.md) do (monthly, tax included, Stripe the
+seller, cancel at the period's end, 7 days of grace, per member with 3 at least, no trial, nothing deleted on a
+downgrade but history older than the tier keeps). Where the code breaks a promise the page makes, the page keeps the
+promise and the break is a bug card, never a softer sentence. The operator's legal name, address and ICO
+registration, the refund and cancellation terms, and the vendor settings the policy relies on (AI Gateway logging,
+the Gemini key's paid tier, the providers' transfer terms) are the owner's to confirm, never guessed here. Pro stays
+out of both pages while it is off: the terms' availability sentence and Paid Plans, and the privacy policy's Stripe
+line and Paying for Pro, read `proOn()`. The products' landing-page privacy promises are one shared builder,
 `@liveworkspace/marketing-site/components/privacy/privacy-promises`, so a promise changes in every product together; each
 product's `/privacy` and `/terms` are redirect stubs to these pages. livehuddle's part says what its calls do: microphone, camera and screen only on the
 person's own press, relayed by Cloudflare Realtime and never recorded, who hears and sees whom, and that avatar
@@ -358,6 +413,9 @@ sentence about a feature only some apps have (Image search: every app, but in li
 The privacy policy's Security section and the terms' Acceptable use send a vulnerability to the private advisory
 form (`SECURITY_ADVISORY_URL`), never the contact form
 ([Vulnerability disclosure](../001-platform-scope/vulnerability-disclosure.md)).
+
+The privacy policy's Cookies and local storage section names the cookie choice and carries the same **Cookie
+settings** button as the footer (Work Tracker 1946).
 
 ### Security reporting (`/.well-known/security.txt`)
 
@@ -724,8 +782,8 @@ built once here. It is shown here and, through each switched-on app's router, at
   window's edge at 640 to 1023px. On a phone the Explorer's sections bar sits right
   under it, full width, and the two stay stuck to the top together as the page scrolls; the bar names the view on
   screen and opens the sidebar full screen ([one-explorer.md "The sidebar"](../004-index/one-explorer.md#the-sidebar), On a phone).
-  On the Explorer, the switcher keeps you on the Explorer: another app's row opens that app's Explorer at the same
-  view, liveworkspace's row liveworkspace.app's ([site-switcher.md](site-switcher.md#on-an-explorer-page)).
+  On the Explorer, the switcher's rows lead to each site's landing page, as on every other page
+  ([site-switcher.md](site-switcher.md#on-an-explorer-page)).
 - **The bottom bar.** As the apps' own Explorers had it: a bar stuck to the foot of the page
   (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Google Drive's sync icon** (only while the person's Drive is connected; [drive.md](../005-drive/drive.md#the-explorers-sync-indicator)), **Settings**, **Notifications** (the bell) and
   **Appearance** (Light, Dark or the system's, the site's one switch, `SiteAppearanceToggle`; on an app's address it is that app's own setting, [Behaviour](#behaviour)), Search and
@@ -839,7 +897,7 @@ built once here. It is shown here and, through each switched-on app's router, at
   out, an Account category asks them to sign in and come back to the same address; on an app's address a guest's
   app side opens as the guest's panel. `?settings=` is dropped from the address as the panel closes.
   `?ended=revoked` says, once, in a warning toast, that the link a plan was open through was revoked. `?ended=archived` says, once, that the item open there was archived by its owner, so it is no longer open to them (an editor whose item was archived elsewhere, one-explorer.md "Archived from elsewhere while open"). `?trashed=<id>&title=` offers Undo
-  for an item just moved to the Trash. Each is dropped from the address once read. `?item=<id>` (an editor's door
+  for an item just moved to the Trash, on whichever view the address names (an editor's delete names the folder the item was in; undo-not-confirm.md "Where the open item's delete lands"). Each is dropped from the address once read. `?item=<id>` (an editor's door
   from an open item) opens the place that holds the item, with it marked, and the address becomes that place's
   ([one-explorer.md](../004-index/one-explorer.md#opening-from-an-open-item) "Opening from an open item").
 - **Retired addresses.** `/explorer/profile` goes to notification settings, `/explorer/activity` to the Inbox,
@@ -946,11 +1004,27 @@ Explorer does.
   of the index's one request, so every row spins until the answer comes. `aria-live="polite"` reads the outcome.
 - **Done.** "Your project is ready." with **Open Folder** (the Explorer at the folder, `/explorer/folder?id=<id>`) and
   each part's Open (its app's item address), and **Start Another**, which brings the setup back.
-- **Partly done.** "Some of your project couldn't be made." over the rows, with **Retry** (the same kit, role and
-  folder; only what is missing is made) and **Remove Files** (asks once, in place: "Delete the files this
-  made? This can't be undone." Delete Them, Cancel; then the setup comes back). A run that made nothing at all
-  ("Couldn't start your project.") offers Try Again alone, and its empty folder is taken back at once, so Try Again
-  is a new run ([kits.md](../004-index/kits.md) "When part of it fails").
+- **Partly done.** A rose status disc leads "Some of your project couldn't be made." on the card, which stays white
+  (no red wash), and a line under it counts what was made and what Retry does: "3 of 4 files made in "Checkout
+  Revamp". Retry makes only what's missing." (a long name wraps at whole words in the line; the title never
+  changes). Then **Retry** (the same kit, role and folder; only what is missing is made) and **Remove Files**.
+- **Remove Files asks once, in place.** The actions row becomes a quiet confirm panel where it stood (sliding and
+  growing in; reduced motion swaps at once): a bin mark, the heading "Delete the 3 files this made?" ("Delete the
+  file this made?" for one), the files named in a line ("Launch Plan, Architecture and Design Doc go for good, with
+  their 6 connections.") and as chips with their logos, then **This can't be undone.** in bold. **Cancel** and
+  **Delete 3 Files** ("Delete File") sit on one row, right-aligned; on a phone they share the row in halves. Delete
+  is the site's filled primary button (slate 900, white in dark), not red: a delete is never red (the Destructive
+  Actions rule). Opening moves focus to the panel's heading (`tabindex="-1"`), so Enter presses nothing and Delete is
+  never the default; Tab reaches Cancel, then Delete; Escape cancels and puts focus back on Remove Files.
+  - **Deleting.** The heading reads "Deleting the 3 files…", Delete is busy (`aria-busy`, a spinner, "Deleting…",
+    keeping focus) and Cancel disabled; the made tiles and the connections spin ("Deleting…"), and an indeterminate
+    bar runs along the panel's foot (one request, so no count).
+  - **Refused.** The reason, in words, as an alert inside the panel, and both buttons back.
+  - **Deleted.** The setup comes back and the page's toast says what went: "Deleted the 3 files from "Checkout
+    Revamp"."
+- **Nothing made.** A run that made nothing at all ("Couldn't start your project.", with the same disc and "None of
+  the 4 files could be made. Try Again starts afresh.") offers Try Again alone, and its empty folder is taken back at
+  once, so Try Again is a new run ([kits.md](../004-index/kits.md) "When part of it fails").
 - **A refused run** (the network, the index) leaves the setup as it was with the reason under Create, in words. Too
   many runs in a minute (the index's `429 rate_limited`) reads "You've started a lot of projects in the last minute.
   Wait a minute, then try again."

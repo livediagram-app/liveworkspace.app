@@ -816,6 +816,10 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Tab|Changed|PageUnlocked': 'Someone unlocked a page.',
   'Tab|Changed|PageRenamed': 'Someone renamed a page.',
   'Tab|Changed|PageDuplicated': 'Someone duplicated a page with its content.',
+  'Tab|Changed|BulkCreateSheet':
+    'Someone ran Bulk Create on the rows of a liveplanner Sheet, making a page per row from a template page.',
+  'Tab|Changed|BulkCreateCsv':
+    'Someone ran Bulk Create on a pasted or uploaded CSV, making a page per row from a template page.',
   'Tab|Changed|PageMoved': 'Someone moved a page left or right in its row.',
   'Tab|Changed|PagesLaidOut':
     'Someone split a Fit to Content page into one page per group of its content.',
@@ -1146,6 +1150,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Opened|Collaborators':
     "Someone opened the Collaborators dialog, either from a tab's presence stack or from a command.",
   'UI|Opened|IconGroup': "Someone opened a category inside the palette's Icons tab.",
+  'UI|Opened|ShapeGroup':
+    "Someone opened a set of shapes (Basic, Flowchart, BPMN or Other) on the rail of the palette's Shapes gallery.",
   'UI|Opened|PresentationSettings':
     "Someone opened the settings popover on the presentation's on-screen controls, while presenting.",
   'UI|Opened|PresenterNotes': 'Someone opened the speaker-notes card while presenting.',
@@ -1255,6 +1261,7 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone removed a tile from their Favourites in the shape palette. No longer recorded: Favourites is gone.',
   'UI|Removed|Slide': 'Someone deleted a slide from the Slide Deck.',
   'UI|Searched|IconSearch': "Someone searched within the palette's Icons tab.",
+  'UI|Searched|ShapeSearch': "Someone searched within the palette's Shapes gallery.",
   'UI|Searched|PaletteSearch':
     'Someone searched within their Favourites in the palette. No longer recorded: Favourites is gone.',
   // The Inbox was once the Activity row (docs/specs/013-workspace/explorer-structure.md#telemetry).

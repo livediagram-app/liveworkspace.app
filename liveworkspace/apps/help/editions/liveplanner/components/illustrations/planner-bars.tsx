@@ -178,7 +178,7 @@ export type BarTab = {
 };
 
 /** The bottom bar across the window: the tabs (each with its kind's icon, the open one a white card standing on
- *  the bar with its ⋯), +, then Get Started, Tools, Settings, notifications and the appearance switch at the
+ *  the bar with its ⋯), +, then Learn, Tools, Settings, notifications and the appearance switch at the
  *  right-hand end. barTabLefts gives each tab's left edge, for placing a callout on one. */
 export function BottomBar({
   y,
@@ -268,7 +268,7 @@ export function BottomBar({
               <rect
                 x={r - 169}
                 y={y + 7}
-                width={68}
+                width={50}
                 height={14}
                 rx={7}
                 className="fill-white stroke-slate-200"
@@ -280,7 +280,7 @@ export function BottomBar({
                 className="fill-white help-art-as-drawn"
               />
               <Label x={r - 154} y={y + 14.5} size={8.5} weight={500} tone="strong">
-                Get Started
+                Learn
               </Label>
             </g>
           )}

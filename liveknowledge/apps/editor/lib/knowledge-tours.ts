@@ -4,8 +4,8 @@ import { currentKnowledgeView } from './knowledge-ask/knowledge-view';
 import { pageTrashStore, trashedCount } from './knowledge/page-trash-store';
 import type { UserPreferences } from './user-preferences';
 
-// The Get Started tours (docs/specs/007-editor/knowledge-tours.md; blueprint knowledge-tours.md): their ids in the
-// Get Started list's order, each step by id with what it needs to be shown (the step plan), the taken record and the
+// The Learn tours (docs/specs/007-editor/knowledge-tours.md; blueprint knowledge-tours.md): their ids in the
+// Learn's order, each step by id with what it needs to be shown (the step plan), the taken record and the
 // Settings rerun. Small and copy-free beyond the list's own rows, so the editor can say which tours are on offer, and
 // how long each is, without loading the steps' words (components/tour/knowledge-tour-steps.ts).
 
@@ -88,7 +88,7 @@ export const KNOWLEDGE_TOUR_PLAN: Record<KnowledgeTourId, readonly PlannedStep[]
     { id: 'insights', needs: ASK },
   ],
   connect: [
-    { id: 'tab', needs: CONNECT },
+    { id: 'open', needs: CONNECT },
     { id: 'apps', needs: CONNECT },
     { id: 'steps', needs: CONNECT },
     { id: 'access', needs: CONNECT },
@@ -103,7 +103,7 @@ export const KNOWLEDGE_TOUR_PLAN: Record<KnowledgeTourId, readonly PlannedStep[]
   ],
 };
 
-/** The words of a tour's Get Started row, its cards' eyebrow, its help article and its telemetry token. */
+/** The words of a tour's Learn row, its cards' eyebrow, its help article and its telemetry token. */
 export const KNOWLEDGE_TOUR_COPY: Record<
   KnowledgeTourId,
   { title: string; line: string; help: HelpArticleKey; token: string }
@@ -159,7 +159,7 @@ const NARROWER_LINES: Partial<Record<KnowledgeTourId, (who: TourWho) => string |
         : 'See who wrote a page, react and comment.',
 };
 
-/** A tour's Get Started row line for `who`, never naming a step they will not be shown. */
+/** A tour's Learn row line for `who`, never naming a step they will not be shown. */
 export function knowledgeTourLine(id: KnowledgeTourId, who: TourWho): string {
   return NARROWER_LINES[id]?.(who) ?? KNOWLEDGE_TOUR_COPY[id].line;
 }

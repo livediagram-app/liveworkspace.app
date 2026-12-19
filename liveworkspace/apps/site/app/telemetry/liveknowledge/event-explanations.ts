@@ -87,6 +87,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone filtered the Explorer's Inbox to Form Responses: forms with responses they haven't seen.",
   'Activity|Changed|Updates':
     "Someone filtered the Explorer's Inbox to Updates: changes to the pages and sections they watch.",
+  'Activity|Changed|Courses':
+    "Someone filtered the Explorer's Inbox to Courses: the courses they were asked to complete.",
+  'Activity|Selected|Course':
+    "Someone started or continued a course they were asked to complete, from the Explorer's Inbox.",
   'Activity|Selected|Update':
     "Someone opened a page they watch from an update in the Explorer's Inbox, from its reading pane.",
   'Activity|Added|Reply':
@@ -636,6 +640,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Mcp|Used|ChangeLabels':
     "An AI tool connected over MCP made, renamed, recoloured or deleted a knowledgebase's labels.",
   'Mcp|Used|LabelPage': 'An AI tool connected over MCP put labels on a page or took them off.',
+  'Mcp|Used|ListCourses': 'An AI tool connected over MCP listed a knowledgebase’s courses.',
+  'Mcp|Used|AssignCourse': 'An AI tool connected over MCP chose who a course is for.',
   'Mcp|Used|TrashPage':
     'An AI tool connected over MCP moved a page, with its subpages, to the page Trash.',
   'Mcp|Used|ListPageTrash': 'An AI tool connected over MCP listed the page Trash.',
@@ -1239,6 +1245,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Opened|Collaborators':
     "Someone opened the Collaborators dialog, either from a tab's presence stack or from a command.",
   'UI|Opened|IconGroup': "Someone opened a category inside the palette's Icons tab.",
+  'UI|Opened|ShapeGroup':
+    "Someone opened a set of shapes (Basic, Flowchart, BPMN or Other) on the rail of the palette's Shapes gallery.",
   'UI|Used|PresentFromHere':
     "Someone started the show at a chosen slide, with Present From Here on its page's Contents menu.",
   'UI|Opened|PresentationSettings':
@@ -1359,6 +1367,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Removed|Slide':
     'Someone deleted a slide from the Slide Deck. No longer recorded: the Slide Deck panel was retired in November 2026 and the deck is built in Contents.',
   'UI|Searched|IconSearch': "Someone searched within the palette's Icons tab.",
+  'UI|Searched|ShapeSearch': "Someone searched within the palette's Shapes gallery.",
   'UI|Searched|PaletteSearch':
     'Someone searched within their Favourites in the palette. No longer recorded: Favourites is gone.',
   // The Inbox was once the Activity row (docs/specs/013-workspace/explorer-structure.md#telemetry).
@@ -1411,10 +1420,10 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone pressed Show Me in a Sankey's Flows dialog, starting its tour of writing flows.",
   'UI|Started|ShareTour':
     'Someone pressed Show Me in the Share dialog, starting its tour of issuing and managing passes.',
-  // The Get Started tours (liveknowledge/docs/specs/007-editor/knowledge-tours.md).
+  // The Learn tours (liveknowledge/docs/specs/007-editor/knowledge-tours.md).
   'UI|Opened|KnowledgeToursOffer':
-    'The Get Started button showed in the footer while a tour was still untaken, once per visit.',
-  'UI|Opened|KnowledgeTours': 'Someone pressed Get Started and opened the list of tours.',
+    'The Learn button showed in the footer while a tour was still untaken, once per visit.',
+  'UI|Opened|KnowledgeTours': 'Someone pressed Learn and opened the list of tours.',
   'UI|Started|FirstPageTour': 'Someone started the Your First Page tour.',
   'UI|Ended|FirstPageTourCompleted': 'Someone finished the Your First Page tour.',
   'UI|Ended|FirstPageTourSkipped': 'Someone closed the Your First Page tour before its end.',

@@ -242,7 +242,7 @@ export function useEditorTabs({
     setIdentityPromptOpen,
     requestFit,
     putToolDown: () => putToolDownRef.current(),
-    appendSlides: fromPresentation.view.slideDeck.appendSlides,
+    seatTemplateSlides: fromPresentation.view.slideDeck.seatTemplateSlides,
   });
 
   // One undo step per burst of a continuous control: the background
@@ -260,6 +260,7 @@ export function useEditorTabs({
     applyTabLook,
     setTabFont,
     setTabDefaultTextSize,
+    setTabDescription,
     setBackgroundPattern,
     setTheme,
     setBackgroundColor,
@@ -335,6 +336,7 @@ export function useEditorTabs({
       setBackgroundPattern,
       setTabFont,
       setTabDefaultTextSize,
+      setTabDescription,
       setPatternColor,
       setTheme,
       confirmIdentity,

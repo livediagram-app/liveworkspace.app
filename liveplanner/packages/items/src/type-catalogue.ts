@@ -23,6 +23,7 @@ import {
   ITEM_TYPES,
   PARENT_FIELD,
   PARENT_FIELD_ID,
+  PLAN_ID_PATTERN,
   type Calculation,
   type CustomFieldDef,
   type CustomFieldKind,
@@ -260,6 +261,12 @@ function readCustom(input: unknown, at: string, newer: NewerFields): CustomField
       field,
       withLinkTypes(field, linkTypesOf({ linkType, linkTypes: many as string[] | undefined })),
     );
+    // Another plan's cards (docs/specs/026-plan/item-types.md "Card fields across plans"): only a plan id.
+    const plan = input['linkPlan'];
+    if (plan !== undefined) {
+      if (typeof plan !== 'string' || !PLAN_ID_PATTERN.test(plan)) return `${at}.linkPlan`;
+      field.linkPlan = plan;
+    }
   }
   if (kind === 'currency' && input['currency'] !== undefined) {
     const code = input['currency'];

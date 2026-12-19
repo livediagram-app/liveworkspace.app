@@ -44,8 +44,13 @@ const RETRY_WITH_THUMBNAIL: ReadonlySet<ImportImageFailure> = new Set([
 
 // A Blob, or why there is none: 'too-large' (over the pipeline's source cap,
 // refused without reading the rest) is final; any other reason tries the
-// thumbnail.
-async function download(url: string, fetchImpl: typeof fetch): Promise<Blob | string> {
+// thumbnail. The browser's own fetch of a public picture: CORS, no credentials,
+// no referrer, an image/ type, at most the pipeline's source cap. Bulk Create's
+// picture columns download with it too (livedesign/docs/specs/007-editor/bulk-create.md "A run").
+export async function downloadImage(
+  url: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Blob | string> {
   try {
     const res = await fetchImpl(url, {
       mode: 'cors',
@@ -88,7 +93,7 @@ export async function storeSearchResult(
   });
 
   onStage('downloading');
-  const full = await download(result.url, fetchImpl);
+  const full = await downloadImage(result.url, fetchImpl);
   if (full === 'too-large') return { ok: false, failure: 'too-large' };
   if (typeof full !== 'string') {
     onStage('saving');
@@ -101,7 +106,7 @@ export async function storeSearchResult(
   }
 
   onStage('downloading');
-  const thumb = await download(result.thumbnail, fetchImpl);
+  const thumb = await downloadImage(result.thumbnail, fetchImpl);
   if (thumb === 'too-large') return { ok: false, failure: 'too-large' };
   if (typeof thumb === 'string') return { ok: false, failure: 'download-failed' };
   onStage('saving');

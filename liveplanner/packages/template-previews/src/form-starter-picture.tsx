@@ -146,11 +146,34 @@ export function FormStarterPicture({
   starter: StarterId;
   palette: PlanPalette;
 }) {
-  const to = formStarter(starter).respondsTo;
+  const s = formStarter(starter);
+  return (
+    <FormPicture
+      accent={s.accent}
+      questions={starterQuestionTypes(starter)}
+      to={s.respondsTo}
+      palette={palette}
+    />
+  );
+}
+
+// A form's picture from its own questions and colour, its badge where responses go: a starter's, and a For You form's
+// for one of the plan's card types (docs/specs/030-forms/forms.md "For You"), its cover the type's colour.
+export function FormPicture({
+  accent,
+  questions,
+  to,
+  palette,
+}: {
+  accent: string;
+  questions: readonly QuestionType[];
+  to?: 'board' | 'sheet' | undefined;
+  palette: PlanPalette;
+}) {
   return (
     <span className="relative block h-full w-full">
       <svg viewBox={FORM_STARTER_VIEWBOX} className="h-full w-full" aria-hidden>
-        <FormStarterArt starter={starter} palette={palette} badge={false} />
+        <FormArt accent={accent} questions={questions} palette={palette} />
       </svg>
       {to ? (
         <span
@@ -171,6 +194,9 @@ export function FormStarterPicture({
   );
 }
 
+const starterQuestionTypes = (id: StarterId): QuestionType[] =>
+  formStarter(id).sections.flatMap((s) => s.questions.map((q) => q.type));
+
 export function FormStarterArt({
   starter: id,
   palette,
@@ -182,13 +208,35 @@ export function FormStarterArt({
   badge?: boolean;
 }) {
   const starter = formStarter(id);
-  const accent = starter.accent;
-  const questions = starter.sections.flatMap((s) => s.questions).slice(0, 3);
+  return (
+    <FormArt
+      accent={starter.accent}
+      questions={starterQuestionTypes(id)}
+      palette={palette}
+      {...(badge && starter.respondsTo ? { badge: starter.respondsTo } : {})}
+    />
+  );
+}
+
+// The drawn form: its cover in `accent`, its heading, then its first three questions, each a prompt line over a hint of
+// its control; `badge` draws where its responses go in the art's own corner.
+function FormArt({
+  accent,
+  questions: all,
+  palette,
+  badge,
+}: {
+  accent: string;
+  questions: readonly QuestionType[];
+  palette: PlanPalette;
+  badge?: 'board' | 'sheet';
+}) {
+  const questions = all.slice(0, 3);
   // Each question's top, a paragraph taking more room.
   const tops = questions.reduce<number[]>(
     (acc, _q, i) => [
       ...acc,
-      i === 0 ? 30 : acc[i - 1]! + (questions[i - 1]!.type === 'paragraph' ? 24 : 21),
+      i === 0 ? 30 : acc[i - 1]! + (questions[i - 1] === 'paragraph' ? 24 : 21),
     ],
     [],
   );
@@ -228,13 +276,11 @@ export function FormStarterArt({
               rx={1.2}
               fill={palette.muted}
             />
-            <Control type={q.type} x={20} y={top + 6} palette={palette} accent={accent} />
+            <Control type={q} x={20} y={top + 6} palette={palette} accent={accent} />
           </g>
         );
       })}
-      {badge && starter.respondsTo ? (
-        <DestinationBadge to={starter.respondsTo} palette={palette} />
-      ) : null}
+      {badge ? <DestinationBadge to={badge} palette={palette} /> : null}
     </g>
   );
 }

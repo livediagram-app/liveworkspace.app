@@ -14,6 +14,7 @@ import {
   type ItemCreate,
   type ItemMove,
   type ItemPatch,
+  type ItemMerge,
   type ItemPatchOf,
   type ItemMoveOf,
   type TimeOp,
@@ -274,6 +275,18 @@ export function usePlanItemWrites(
     [write],
   );
   const trashItem = useCallback((itemId: string) => void trashItems([itemId]), [trashItems]);
+  // A merge (docs/specs/026-plan/items.md "Merging cards"): the kept card's picks, every moved link and the merged-away
+  // card to the Trash, as one write and one undo step; the kept card opens. Answers whether it landed.
+  const mergeItems = useCallback(
+    async (merge: ItemMerge, patches: readonly ItemPatchOf[]): Promise<boolean> => {
+      const ok = await write({ kind: 'patches', patches: [...patches], merge });
+      if (!ok) return false;
+      setOpenItemId(merge.keep);
+      track('Plan', 'Merged', 'Cards');
+      return true;
+    },
+    [write, setOpenItemId],
+  );
   const restoreItem = useCallback(
     (itemId: string) => {
       const item = planItems.items.get(itemId);
@@ -319,6 +332,7 @@ export function usePlanItemWrites(
     patchItems,
     reshapeValues,
     trashItem,
+    mergeItems,
     restoreItem,
     emptyTrash,
     requiredGate,

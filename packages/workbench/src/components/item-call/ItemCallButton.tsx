@@ -58,7 +58,7 @@ export function ItemCallButton() {
       title="Start a Call Here"
       // Not over its own popover, nor while the start it made is on its way (focus comes back here then).
       disabled={open || starting}
-      description={`Choose where to meet, then a video call about this ${noun} opens in a new tab. Everyone who can open it sees the call and can join.`}
+      description={`Choose a Space or a Meeting, then a video call about this ${noun} opens in a new tab. Everyone who can open it sees the call and can join.`}
     >
       <button
         ref={ref}

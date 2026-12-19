@@ -68,7 +68,7 @@ function CardGrid({
   );
 }
 
-function HelpLink({ article }: { article: string; variant: 'icon' }) {
+function HelpLink({ article }: { article: string; variant: 'header' }) {
   return <a href={`/help/${article}`}>Help</a>;
 }
 

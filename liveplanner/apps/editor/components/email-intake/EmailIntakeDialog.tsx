@@ -43,6 +43,7 @@ import { EmailIntakeMakes } from './EmailIntakeMakes';
 import { EmailIntakeSenders } from './EmailIntakeSenders';
 import { usePlanTier } from '@/components/tier/plan-tier';
 import { EmailIntakeMonth } from './EmailIntakeMonth';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const MailIcon = lucideGlyph(lucideMail, 14);
 
@@ -275,6 +276,7 @@ export function EmailIntakeDialog({
         titleId={titleId}
         title="Email to Board"
         subtitle="Forward mail. Get cards."
+        help={<HelpArticleLink article="planEmailToBoard" variant="header" />}
         onClose={onClose}
       />
       <div

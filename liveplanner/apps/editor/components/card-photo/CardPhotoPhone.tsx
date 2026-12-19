@@ -3,7 +3,9 @@
 // Add from Photo on a phone (card-from-photo.md "On a phone"): the photo fills the screen, the review rises in a bottom
 // sheet, and Add Card is a split button whose camera half adds and takes another.
 import { useRef, useState } from 'react';
-import { Button, DialogCloseButton } from '@liveplanner/ui';
+import { Button } from '@liveplanner/ui';
+import { HeaderCloseWell } from '@liveworkspace/ui';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { Callout } from '@liveworkspace/ui/callout';
 import { reviewTitle } from './card-photo-review';
 import { Pill, PhotoScrim, ScanLine } from './PhotoBand';
@@ -137,7 +139,10 @@ export function PhoneBody({
                   {where}
                 </p>
               </div>
-              <DialogCloseButton onClick={onClose} />
+              <HeaderCloseWell
+                help={<HelpArticleLink article="planCardFromPhoto" variant="header" />}
+                onClose={onClose}
+              />
             </div>
           ) : null}
           {handle}

@@ -86,7 +86,7 @@ describe('parseSender', () => {
       name: 'live diagram',
     });
     expect(parseSender(' <x@y.app> ')).toBe('x@y.app');
-    expect(parseSender('sign-in@liveplanner.app')).toBe('sign-in@liveplanner.app');
+    expect(parseSender('sign-in@liveworkspace.app')).toBe('sign-in@liveworkspace.app');
   });
 
   it('stays linear on a long hostile value', () => {

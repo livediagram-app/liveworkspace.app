@@ -1,6 +1,6 @@
 // The attributes of one element's line, in order (docs/specs/024-agents/blueprints/design-views.md
 // "Attributes", VW14): draft, icon, link, alt, locked, action or actions, note, comments, then style.
-import { DEFAULT_PAGE_LINK_TRANSITION, type Element } from '@livedesign/design';
+import { DEFAULT_PAGE_LINK_TRANSITION, holdsAsContainer, type Element } from '@livedesign/design';
 import { ACTION_CUT_CHARS, ALT_CUT_CHARS, NOTE_CUT_CHARS } from './constants';
 import {
   arrayField,
@@ -108,6 +108,8 @@ export function attributesOf(el: Element, context: AttributeContext): ViewAttrib
   const iconId = textField(el, 'iconId');
   return [
     ...(iconId === null ? [] : [{ key: 'icon', value: iconId, text: `icon=${attrValue(iconId)}` }]),
+    // A closed shape holding what sits inside (livediagram/docs/specs/009-elements/container-shapes.md).
+    ...(el.type === 'shape' && holdsAsContainer(el) ? [flagAttribute('container')] : []),
     ...linkAttribute(el, context),
     ...(el.type === 'image' ? cutAttribute('alt', textField(el, 'alt'), ALT_CUT_CHARS) : []),
     ...(flagField(el, 'locked') ? [flagAttribute('locked')] : []),

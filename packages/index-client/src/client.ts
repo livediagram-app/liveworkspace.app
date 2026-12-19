@@ -19,6 +19,7 @@ import {
   TEAM_AUDIT_NEXT_CURSOR_HEADER,
   type App,
 } from './constants';
+import type { SpaceCourses } from './courses';
 import type { AutomationTargetDescription } from './automation-steps';
 import type {
   CreateFolderInput,
@@ -35,6 +36,7 @@ import type {
   Item,
   ItemListQuery,
   MineCount,
+  ListCounts,
   SharedListQuery,
   Page,
   PlacementDefault,
@@ -84,13 +86,14 @@ import type {
   PlanViewAnswer,
   PlanViewAsk,
 } from './plan-diagrams';
-import type {
-  CallInviteAsk,
-  CallSummaryAsk,
-  ItemCallAsk,
-  ItemCallStart,
-  ItemCallsRead,
-  SpaceCall,
+import {
+  itemCallAskFor,
+  type CallInviteAsk,
+  type CallPlace,
+  type CallSummaryAsk,
+  type ItemCallStart,
+  type ItemCallsRead,
+  type SpaceCall,
 } from './item-calls';
 import type { WriteUpAnswer, WriteUpAsk, WriteUpTarget } from './write-up';
 import type { HomeDash, HomeLayout } from './home-dash';
@@ -145,7 +148,8 @@ function listQuery(query: ItemListQuery | SharedListQuery): Query {
   for (const [key, value] of Object.entries(query)) {
     if (key === 'q' && typeof value === 'string') out[key] = indexSearchText(value) || undefined;
     else if (Array.isArray(value)) out[key] = value.length > 0 ? value.join(',') : undefined;
-    else if (key === 'deep' || key === 'any' || key === 'dash') out[key] = value ? 1 : undefined;
+    else if (key === 'deep' || key === 'any' || key === 'dash' || key === 'counts')
+      out[key] = value ? 1 : undefined;
     else out[key] = value as Query[string];
   }
   return out;
@@ -250,6 +254,7 @@ export function createIndexClient({
         Page<Item, 'items'> & {
           mostUsed?: Item[];
           mine?: MineCount;
+          counts?: ListCounts;
           any?: boolean;
           newest?: Item[];
           dash?: HomeDash;
@@ -389,6 +394,12 @@ export function createIndexClient({
         },
         signal: options.signal,
       }),
+
+    // A team's or an organisation's Courses tab (one-explorer-contracts.md "Courses in a space").
+    spaceCourses: (
+      space: { team: string } | { organisation: string },
+      options: RequestOptions = {},
+    ) => call<SpaceCourses>('/space-courses', { query: space, signal: options.signal }),
 
     // Where New files an item
     listPlacementDefaults: () => call<{ defaults: PlacementDefault[] }>('/placement-defaults'),
@@ -569,10 +580,11 @@ export function createIndexClient({
     // Start a Call Here (item-calls.md): start the item's call (or join the live one), the item's calls for its pill and
     // Meetings, a Space's call for livehuddle's editor, and the call's summary and invites.
     // `space`: the person's Calls Space (item-calls.md "Your Calls Space"), sent only when they chose one.
-    startItemCall: (itemId: string, share?: ShareAccess | null, space?: string | null) =>
+    // `place`: A New Meeting (CALL_SPACE_MEETING), a Calls Space's id, or null for A New Space.
+    startItemCall: (itemId: string, share?: ShareAccess | null, place?: CallPlace) =>
       call<ItemCallStart>(`/items/${enc(itemId)}/calls`, {
         method: 'POST',
-        body: space ? ({ space } satisfies ItemCallAsk) : {},
+        body: itemCallAskFor(place ?? null),
         share,
       }),
     itemCalls: (itemId: string, options: RequestOptions & { share?: ShareAccess | null } = {}) =>

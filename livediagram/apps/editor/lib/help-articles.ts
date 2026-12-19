@@ -18,6 +18,8 @@ import { COMMUNITY_HELP } from '@livediagram/help-registry/community';
 import { helpPathTelemetryId } from '@livediagram/help-registry/telemetry';
 
 export const HELP_ARTICLES = {
+  // Tools > Find > Find & Replace (components/find-replace).
+  findAndReplace: 'canvas/find-and-replace',
   // Sharing
   sharing: 'collaboration/sharing',
   shareLinkExpiry: 'collaboration/sharing/share-link-expiry',
@@ -56,9 +58,13 @@ export const HELP_ARTICLES = {
   connectAiTool: 'account-and-data/connect-ai-mcp',
   // Tabs / import-export
   exportingDiagrams: 'account-and-data/exporting-diagrams',
+  // Tools > Organise > Diagram Check (components/diagram-check).
+  diagramCheck: 'canvas/diagram-check',
   apiTokens: 'account-and-data/api-tokens',
   trash: 'account-and-data/trash',
   importTabs: 'tabs/import-tabs',
+  // The tab menu's Add to Another picker (components/dialogs/TabOrganiseDialogs.tsx).
+  addTabToAnother: 'tabs/add-to-document',
   markdownImport: 'tools/markdown-import',
   microsoftWhiteboardImport: 'explorer/microsoft-whiteboard-import',
   drawioImport: 'explorer/drawio-import',
@@ -126,6 +132,14 @@ export const HELP_ARTICLES = {
   guestVsAccount: 'getting-started/guest-vs-account',
   // Load recovery (docs/specs/007-editor/load-recovery.md).
   documentNotLoading: 'troubleshooting/document-not-loading',
+  // The modals' Help (liveworkspace/docs/specs/022-interface-design/close-button.md "Help and the close, one well").
+  quizzes: 'palette/collaborate/quizzes',
+  dataLinks: 'canvas/links/data-links',
+  makePlanCards: 'collaboration/make-plan-cards',
+  compareVersions: 'collaboration/compare-versions',
+  images: 'palette/tools/images',
+  // Tools > Organise > Trace (components/trace).
+  trace: 'canvas/trace',
 } as const;
 
 export type HelpArticleKey = keyof typeof HELP_ARTICLES;
@@ -137,6 +151,10 @@ export type HelpArticleKey = keyof typeof HELP_ARTICLES;
 // the same article say the same thing, and a `?` never falls back to a bare
 // "Learn More" that tells the reader nothing about where it goes.
 export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description: string }> = {
+  findAndReplace: {
+    title: 'Learn about Find & Replace',
+    description: 'Find text on one tab or every tab, and replace one match or all of them.',
+  },
   eventStormingBoards: {
     title: 'Learn about event-storming boards',
     description: 'Lanes, next-note buttons, and importing a photo of the wall.',
@@ -221,6 +239,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about connecting AI tools',
     description: 'Drive your canvases from Claude, Cursor, and other AI tools over MCP.',
   },
+  diagramCheck: {
+    title: 'Learn about Diagram Check',
+    description: 'What each problem means, and what its Fix does.',
+  },
   exportingDiagrams: {
     title: 'Learn about exporting',
     description: 'What each export format is for and how to use it.',
@@ -232,6 +254,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   trash: {
     title: 'Learn about the Trash',
     description: 'How long deleted canvases wait, and how to restore one.',
+  },
+  addTabToAnother: {
+    title: 'Learn about Add to Another Canvas',
+    description: 'Link this tab into another canvas, one live tab in both.',
   },
   importTabs: {
     title: 'Learn about importing tabs',
@@ -458,6 +484,30 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   documentNotLoading: {
     title: 'Learn about loading problems',
     description: 'Steps to try when a canvas will not open.',
+  },
+  quizzes: {
+    title: 'Learn about quizzes',
+    description: 'Setting a question, running a round and the reveal.',
+  },
+  dataLinks: {
+    title: 'Learn about linking shapes to plan data',
+    description: 'Make shapes follow rows and cards in a plan, and colour them by rules.',
+  },
+  makePlanCards: {
+    title: 'Learn about making plan cards',
+    description: 'Turn the shapes on a tab into cards on a liveplanner board.',
+  },
+  compareVersions: {
+    title: 'Learn about comparing versions',
+    description: 'See what changed on a tab between two points in its history.',
+  },
+  images: {
+    title: 'Learn about images',
+    description: 'Uploading, searching for and reusing pictures on a canvas.',
+  },
+  trace: {
+    title: 'Learn about Trace',
+    description: 'See what a box depends on and affects, and the routes between two boxes.',
   },
 };
 

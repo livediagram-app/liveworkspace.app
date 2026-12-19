@@ -18,6 +18,7 @@ import {
   type PickerFolder,
   type PickerTeam,
 } from './PlacementBrowser';
+import { ExplorerHelp } from '../help-articles';
 
 export type MoveToFolderDialogProps = {
   subjectName: string;
@@ -91,6 +92,7 @@ export function MoveToFolderDialog({
               ? 'Pick a destination folder or team.'
               : 'Pick a destination folder.')
         }
+        help={<ExplorerHelp article="folders" />}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-5 py-4">

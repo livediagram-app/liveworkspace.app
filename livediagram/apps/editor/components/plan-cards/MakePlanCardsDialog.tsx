@@ -15,6 +15,7 @@ import { Tooltip } from '@livediagram/ui';
 import { Button, DialogFooter, SegmentedToggle, Select } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { makePlanCardsHeroArt } from '@/components/plan-cards/MakePlanCardsHeroArt';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import {
@@ -384,6 +385,7 @@ export function MakePlanCardsDialog({
         titleId={titleId}
         title="Make Plan Cards"
         subtitle={`Turn ${plural(shapes.length, 'shape')} from ${source.label || sourceTitle || 'this tab'} into cards in a plan.`}
+        help={<HelpArticleLink article="makePlanCards" variant="header" />}
         onClose={onClose}
       />
       <form

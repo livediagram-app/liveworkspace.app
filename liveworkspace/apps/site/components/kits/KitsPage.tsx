@@ -3,7 +3,7 @@
 // Start a Project (liveworkspace/docs/specs/010-site/site.md "Start a Project"): the kits, the setup under them, and a
 // run's card in its place once Create is pressed. Signed in only: signed out (or as a guest), the page shows as it is
 // and Create signs in first, coming back here.
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   createIndexClient,
   kitById,
@@ -12,6 +12,7 @@ import {
   type KitId,
   type Level,
 } from '@liveworkspace/index-client';
+import { ToastProvider, useToast } from '@liveworkspace/ui/toast';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { signInHref } from '@/lib/accounts';
@@ -21,21 +22,30 @@ import { useSession } from '@/lib/session';
 import { KitCards } from './KitCards';
 import { KitRunCard } from './KitRunCard';
 import { KitSetup } from './KitSetup';
+import { madeParts, removedToast } from './kit-words';
 import { useKitRun, type KitTrack } from './useKitRun';
 
 const KITS_PATH = '/kits';
 // Whose settings the person's telemetry choice is read from: any app's, since the choice is in the `all` scope.
 const CONSENT_SITE = 'livediagram.app';
 
-export function KitsPage({
-  client: given,
-  track,
-}: {
+type KitsPageProps = {
   // The index, handed in by tests.
   client?: Pick<IndexClient, 'startKit' | 'removeKit'>;
   // The run's telemetry, handed in by tests.
   track?: KitTrack;
-}) {
+};
+
+// The page's toast stack (the shared one), which says what Remove Files deleted.
+export function KitsPage(props: KitsPageProps) {
+  return (
+    <ToastProvider>
+      <KitsPageInner {...props} />
+    </ToastProvider>
+  );
+}
+
+function KitsPageInner({ client: given, track }: KitsPageProps) {
   const client = useMemo(() => given ?? createIndexClient({ getToken: workspaceToken }), [given]);
   const session = useSession();
   // Signed out, telemetry follows the browser; signed in, the person's choice.
@@ -46,9 +56,15 @@ export function KitsPage({
   const [kitId, setKitId] = useState<KitId>(KITS[0]!.id);
   const [name, setName] = useState('');
   const [level, setLevel] = useState<Level>('edit');
-  const runner = useKitRun(client, track);
   const kit = kitById(kitId);
   const project = name.trim() || kit.title;
+  const toast = useToast();
+  const onRemoved = useCallback(
+    (run: Parameters<typeof madeParts>[1]) =>
+      toast.success(removedToast(madeParts(kit, run).length, project)),
+    [kit, project, toast],
+  );
+  const runner = useKitRun(client, track, onRemoved);
   const { phase } = runner;
   return (
     <div className="flex min-h-dvh flex-col bg-slate-50 dark:bg-slate-950">

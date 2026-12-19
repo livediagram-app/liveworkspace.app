@@ -30,6 +30,7 @@ import { appBoardWords } from '@/components/canvas/collab/app-board-words';
 import { appBoardHeroArt } from '@/components/canvas/collab/app-board-hero-art';
 import { appNewHref } from '@/lib/explorer-host';
 import { track } from '@/lib/telemetry';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const NewGlyph = lucideGlyph(lucideExternalLink, 13);
 
@@ -104,6 +105,9 @@ export function ScreenSourceDialog({
         titleId={titleId}
         title={boardWords ? boardWords.dialogTitle : words.dialogTitle}
         subtitle={boardWords ? boardWords.dialogSubtitle : words.dialogSubtitle}
+        help={
+          <HelpArticleLink article={boardWords ? 'virtualOffice' : 'screen'} variant="header" />
+        }
         onClose={onClose}
       />
       {board && boardWords ? (

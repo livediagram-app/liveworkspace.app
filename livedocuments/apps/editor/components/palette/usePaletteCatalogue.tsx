@@ -1,6 +1,6 @@
 import type { PaletteKind } from '@/lib/palette-kind';
 import { libraryLast } from '@liveworkspace/workbench/components/palette/library-last';
-import { useLibrary } from '@liveworkspace/workbench/components/library/LibraryProvider';
+import { useLibraryHasItems } from '@liveworkspace/workbench/components/library/useLibraryHasItems';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import type { EmbedProvider } from '@livedocuments/document';
 import { useEffect, useState } from 'react';
@@ -8,7 +8,6 @@ import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobi
 import type { PaletteTileActions } from '@/components/palette/PaletteTileGrid';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { searchStickers } from '@liveworkspace/workbench/lib/stickers';
-import { searchTechIcons } from '@liveworkspace/workbench/lib/tech-icons';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
 import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
 import type { CanvasTool, PaletteProps } from './palette.types';
@@ -166,21 +165,18 @@ export function usePaletteCatalogue({
   // The stickers (docs/specs/010-palette/stickers.md), the Icons category's Stickers side: its one search box
   // looks through both catalogues, so the same query finds them.
   const stickerResults = searchStickers(iconQuery);
-  // Technology tab (docs/specs/010-palette/technology-icons.md): full-colour brand icons. Mirrors the Icons
-  // tab: a search box over provider categories.
-  const [techQuery, setTechQuery] = useState('');
-  const techResults = searchTechIcons(techQuery, 'all');
-  // Brands (docs/specs/010-palette/brand-icons.md): its own query. Subscribed without fetching, so the palette
-  // re-renders when the marks land while only opening the category fetches them.
-  const [brandQuery, setBrandQuery] = useState('');
+  // The Tech and Brands marks are the Icons category's Tech and Brands sides (IconsCategoryTab), searched there with
+  // the same query. Subscribed to the Brands chunk without fetching, so the palette re-renders when the marks land
+  // (the strip's groups for the Brands side among them) while only that side, or a search, fetches them.
   useBrandIcons(false);
 
   // Ordered by band (docs/specs/010-palette/palette-top-level-categories.md): the category bar draws a divider
   // where the band changes, so the array IS the bar's order.
   // In Pages mode, the palette's kind (lib/palette-kind.ts): the tab's. Each kind is its own layout
   // (palette-layouts.ts).
-  // The Library (liveworkspace/docs/specs/006-media/libraries.md) only where the editor has one.
-  const hasLibrary = useLibrary() !== null;
+  // The Library (liveworkspace/docs/specs/006-media/libraries.md "Only when something is saved") only where the editor
+  // has one, and only once it holds an item this app can place (Work Tracker 1920).
+  const hasLibrary = useLibraryHasItems();
   // Always last (library-last.ts).
   const categories = libraryLast(
     paletteCategoriesFor({ pagesKind: paletteKind }).filter(
@@ -201,11 +197,6 @@ export function usePaletteCatalogue({
     addSticker,
     stickerResults,
     addTechIcon,
-    techQuery,
-    setTechQuery,
-    techResults,
-    brandQuery,
-    setBrandQuery,
   });
 
   // The canvas-tool picker's options, and its change handler: 'zen' is an

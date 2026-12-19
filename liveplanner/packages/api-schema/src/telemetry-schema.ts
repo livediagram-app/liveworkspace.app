@@ -215,6 +215,8 @@ export const TELEMETRY_ACTIONS = [
   'Grouped',
   'Ungrouped',
   'Duplicated',
+  // Plan cards merged into one (docs/specs/026-plan/items.md "Merging cards", in the liveplanner folder).
+  'Merged',
   'Renamed',
   'Reordered',
   'Linked',

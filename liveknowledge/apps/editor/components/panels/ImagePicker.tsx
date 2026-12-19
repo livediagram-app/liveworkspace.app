@@ -17,6 +17,7 @@ import { GalleryImageButton } from '@/components/panels/GalleryImageButton';
 import { ImageDropZone } from '@/components/canvas/ImageDropZone';
 import { ImageSearchPane } from '@/components/panels/ImageSearchPane';
 import { Callout } from '@liveworkspace/ui/callout';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 // Three-tab modal launched from the Image element's placeholder + the
 // "Upload image" palette button. Tab 1 (Upload) accepts a file via
@@ -156,6 +157,7 @@ export function ImagePicker({
         art={imagePickerHeroArt}
         titleId={titleId}
         title="Image"
+        help={<HelpArticleLink article="imageGallery" variant="header" />}
         onClose={onClose}
       />
       {uploadOnly ? null : (

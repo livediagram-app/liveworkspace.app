@@ -38,6 +38,7 @@ import {
 import { Dialog, DialogFooter } from '../../ui/Dialog';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { useExplorer } from '../context';
+import { DogEarThumb } from '../rows';
 import { addWidget, placeOf, replaceWidget } from './dashboard';
 import { DashEmpty } from './DashEmpty';
 import {
@@ -50,6 +51,7 @@ import {
   type GalleryWidget,
 } from './widget-gallery';
 import { useChanged } from '../../ui/useChanged';
+import { ExplorerHelp } from '../../help-articles';
 
 export type AddStep = 'choose' | 'folder' | 'knowledge';
 
@@ -123,8 +125,15 @@ export function AddWidgetDialog({
   onAdded,
   onClose,
   where = 'Home',
+  line,
+  only,
   extra = [],
 }: {
+  /** Which of Home's kinds this place offers, where it shows fewer than `can` says (the panel in an app without an
+   *  Inbox leaves out the Inbox-based ones). */
+  only?: (kind: HomeAddedKind) => boolean;
+  /** What the dialog says under its title, where `where`'s own words don't say enough (the editors' panel's). */
+  line?: string;
   /** Where the widgets go, as the dialog says it ("Home", "this Dashboard"). */
   where?: string;
   /** A space's own widgets it can add back, each once. */
@@ -148,7 +157,10 @@ export function AddWidgetDialog({
   onAdded: (arrived: HomeWidgetId | null, said: string) => void;
   onClose: () => void;
 }) {
-  const offers = useMemo(() => addOffers(layout, can), [layout, can]);
+  const offers = useMemo(
+    () => addOffers(layout, can).filter((o) => !only || only(o.kind)),
+    [layout, can, only],
+  );
   const onAdd = (kind: HomeAddedKind, target: string | null) => {
     const to: HomeWidgetId =
       kind === 'folder'
@@ -203,11 +215,13 @@ export function AddWidgetDialog({
     );
   return (
     <TilePicker
+      help={<ExplorerHelp article="home" />}
       title="Add Widget"
       line={
-        where === 'Home'
+        line ??
+        (where === 'Home'
           ? 'Add more to Home. It lands at the top of the side column.'
-          : `Add more to ${where}. It lands at the top of the last column.`
+          : `Add more to ${where}. It lands at the top of the last column.`)
       }
       art={addWidgetHeroArt}
       noun="widget"
@@ -267,6 +281,8 @@ export function gallerySections(
   return WIDGET_GROUPS.map((g) => ({
     id: g.id,
     name: g.name,
+    // The panel's This Item widgets are new (owner, 2026-12-15, Work Tracker 1858).
+    ...(g.id === 'item' ? { badge: 'New' } : {}),
     tiles: order
       .filter((id) => WIDGET_LOOK[id].group === g.id)
       .map((id) => {
@@ -360,6 +376,7 @@ function FolderStep({
         titleId={titleId}
         title={title}
         subtitle="Choose a folder in My Work or one of your teams. Its latest items show on Home."
+        help={<ExplorerHelp article="home" />}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-5 py-4">
@@ -437,6 +454,7 @@ function KnowledgeStep({
         titleId={titleId}
         title={title}
         subtitle="Search its pages or ask it a question, right from Home."
+        help={<ExplorerHelp article="home" />}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-5 py-4">
@@ -495,9 +513,11 @@ function KnowledgeStep({
                       : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800'
                   } ${FOCUS_RING}`}
                 >
-                  <span className="flex h-10 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-white dark:border-slate-700 dark:bg-slate-900">
-                    {renderThumbnail?.(kb, 'card') ?? null}
-                  </span>
+                  <DogEarThumb app={kb.app} className="h-10 w-14" fold={11}>
+                    <span className="flex size-full items-center justify-center bg-white dark:bg-slate-900">
+                      {renderThumbnail?.(kb, 'card') ?? null}
+                    </span>
+                  </DogEarThumb>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
                       {kb.title || 'Untitled'}

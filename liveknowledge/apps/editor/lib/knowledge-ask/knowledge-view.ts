@@ -1,20 +1,20 @@
-// The knowledgebase's four views (docs/specs/030-knowledgebase/search-and-ask.md "The views"): Pages (the editor),
-// Ask, Insights and Connect (mcp-connect.md). Which one shows lives in the address, as `?view=ask`, `?view=insights`
+// The knowledgebase's five views (docs/specs/030-knowledgebase/search-and-ask.md "The views"): Pages (the editor),
+// Ask, Insights, Courses (courses.md) and Connect (mcp-connect.md). Which one shows lives in the address, as `?view=ask`, `?view=insights`
 // or `?view=connect` (`?view=ai`, its name before, still opens Insights), so a reload
 // keeps it and the browser's Back returns to the view before. Pages is the address with no `view`. Not in the hash:
 // the hash is the open page's (`#t=<id>`), and the editor rewrites it whole on every page switch.
 
-export type KnowledgeView = 'pages' | 'ask' | 'insights' | 'connect';
+export type KnowledgeView = 'pages' | 'ask' | 'insights' | 'courses' | 'connect';
 
 const KNOWLEDGE_VIEW_PARAM = 'view';
 
+/** The footer's tabs: Pages, Ask and Insights. Connect has none (mcp-connect.md "No tab", owner 2026-12-15): Insights'
+ *  Connect an Agent opens it. */
 export const KNOWLEDGE_VIEWS: readonly {
-  view: KnowledgeView;
+  view: Exclude<KnowledgeView, 'connect'>;
   label: string;
-  // The name a phone's footer tab shows, where four full names do not fit.
+  // The name a phone's footer tab shows.
   short: string;
-  // The hover card's title, where it says more than the tab's name.
-  hoverTitle?: string;
   about: string;
 }[] = [
   {
@@ -30,37 +30,36 @@ export const KNOWLEDGE_VIEWS: readonly {
     about: 'Ask a question and get an answer from its pages.',
   },
   {
+    view: 'courses',
+    label: 'Courses',
+    short: 'Courses',
+    about: 'Take the courses made from these pages, or build one.',
+  },
+  {
     view: 'insights',
     label: 'Insights',
     short: 'Insights',
     about: 'What agents know, read and could not find.',
   },
-  {
-    view: 'connect',
-    // Owner 2026-11-22: the tab says what it connects.
-    label: 'Connect MCP',
-    short: 'Connect',
-    hoverTitle: 'Connect an AI App',
-    about:
-      'Connect Claude, ChatGPT, Cursor or another AI app so it can read and write these pages.',
-  },
 ];
 
-/** The views the footer shows: all four, or without Connect when the person hid it (mcp-connect.md "Closing the
- *  tab"), unless Connect is the view open (a link or Connect an Agent opened it), which keeps its tab while it is. */
-export function knowledgeViewsShown(
-  showConnect: boolean,
-  current: KnowledgeView,
-  // False while the person has No AI on (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): no Ask tab.
-  ai = true,
-): typeof KNOWLEDGE_VIEWS {
-  const shown = showConnect || current === 'connect' ? KNOWLEDGE_VIEWS : WITHOUT_CONNECT;
-  return ai ? shown : shown.filter(({ view }) => view !== 'ask');
+/** Every view's name, as its tab or its header says it: the way back names the view it returns to. */
+export const KNOWLEDGE_VIEW_NAMES: Readonly<Record<KnowledgeView, string>> = {
+  pages: 'Pages',
+  ask: 'Ask',
+  insights: 'Insights',
+  courses: 'Courses',
+  // Owner 2026-11-22: it says what it connects.
+  connect: 'Connect MCP',
+};
+
+/** The footer's tabs, without Ask while the person has No AI on (liveworkspace/docs/specs/003-accounts/ai-keys.md
+ *  "No AI"). */
+export function knowledgeViewsShown(ai = true): typeof KNOWLEDGE_VIEWS {
+  return ai ? KNOWLEDGE_VIEWS : KNOWLEDGE_VIEWS.filter(({ view }) => view !== 'ask');
 }
 
-const WITHOUT_CONNECT = KNOWLEDGE_VIEWS.filter(({ view }) => view !== 'connect');
-
-const NAMED: ReadonlySet<string> = new Set(['ask', 'insights', 'connect']);
+const NAMED: ReadonlySet<string> = new Set(['ask', 'insights', 'courses', 'connect']);
 
 /** Addresses from before a view was renamed: emails and bookmarks still say `?view=ai` for Insights. */
 const FORMER: Readonly<Record<string, KnowledgeView>> = { ai: 'insights' };
@@ -73,9 +72,10 @@ export function knowledgeViewOf(search: string): KnowledgeView {
   return Object.hasOwn(FORMER, named) ? FORMER[named]! : 'pages';
 }
 
-/** The query a view keeps of its own (Insights' topic and Needs Attention's filter, insights.md "A topic's page"):
+/** The query a view keeps of its own (Insights' topic and Needs Attention's filter, insights.md "A topic's page";
+ *  the course open in Courses and a link's ask for its Results, `panel`, courses.md "Where it shows"):
  *  dropped whenever an address is made for a view, so another view's address never carries them. */
-const VIEW_QUERY_PARAMS = ['topic', 'show'] as const;
+const VIEW_QUERY_PARAMS = ['topic', 'show', 'course', 'panel', 'step'] as const;
 
 /** The address of a view: `href` with its `view` set, or taken out for Pages, and `query` (the view's own pairs)
  *  set after the view's old ones are dropped. The path, the rest of the query and the hash are kept. */

@@ -175,7 +175,9 @@ describe('responseCard', () => {
     const named = responseCard(f, 't', answers({ n: 'Ada', a: 'Hi' }), type, null, true);
     expect(named.fields['title']).toBe('Preview: Ada');
     expect(named.fields['status']).toBe('new~1');
-    expect(named.fields['description']).toBe('A\nHi');
+    // A Paragraph alone is the Description, with no heading.
+    expect(named.fields['description']).toBe('Hi');
+    expect(named.fields['descriptionRich']).toEqual([{ text: 'Hi' }]);
     expect(named.fields).not.toHaveProperty(FROM_FORM_FIELD);
     const counted = responseCard(f, 't', answers({}), type, 7, true);
     expect(counted.fields['title']).toBe('Preview: RSVP');

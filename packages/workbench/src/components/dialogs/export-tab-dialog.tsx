@@ -32,7 +32,7 @@ export function exportTabDialogFrame<F extends string>({
   title?: string;
   titleId: string;
   subtitle: string;
-  // The header's help link (the editor's HelpArticleLink to its export article).
+  // The header's Help (the editor's HelpArticleLink to its export article, in its `header` look), in the pill.
   help: ReactNode;
   onClose: () => void;
   // The open format's panel; null shows the grid.
@@ -55,7 +55,7 @@ export function exportTabDialogFrame<F extends string>({
         titleId={titleId}
         title={isSelection ? 'Export Selection' : wholeTitle}
         subtitle={subtitle}
-        actions={help}
+        help={help}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-6 py-5">

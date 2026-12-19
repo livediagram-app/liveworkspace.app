@@ -10,17 +10,23 @@ import { inCallWords } from '@liveworkspace/index-client';
 import {
   lucideChevronRight,
   lucideCopy,
-  lucideFolder,
   lucideLink,
   lucidePresentation,
   lucideShare2,
+  lucideSmile,
   lucideVideo,
 } from '@liveworkspace/icons/lucide';
-import { CountBadge, DialogCloseButton, Glyph, PictureDisc, lucideGlyph } from '@liveworkspace/ui';
+import { CountBadge, Glyph, HeaderCloseWell, PictureDisc, lucideGlyph } from '@liveworkspace/ui';
+import { workbenchHelp } from '../../primitives/WorkbenchHelp';
 import { APP_ITEMS } from '@liveworkspace/sites';
+import {
+  EXPLORER_ITEM_LABEL,
+  ExplorerIcon,
+  explorerItemHrefHere,
+} from '@liveworkspace/account-menu/explorer-item';
 import { useToast } from '../../../hooks/ui/useToast';
 import { accountAvatarFill, accountInitials } from '../../../lib/account-avatar';
-import { explorerHref, explorerItemHref } from '../../../lib/explorer-href';
+import { explorerHref } from '../../../lib/explorer-href';
 import { useDeferredAuth } from '../../providers/deferred-auth';
 import { useItemCallAction } from '../../item-call/useItemCallAction';
 import { useItemCalls } from '../../item-call/item-call-store';
@@ -30,14 +36,15 @@ import { SignInIcon, useSavedLook } from '../AuthControls';
 import { itemNameNow, usePhoneApps } from './phone-apps-store';
 import { inboxBadgeWords, phoneAppsTiles, type PhoneAppsTileId } from './phone-apps-tiles';
 import { PhoneAppsSectionClose, usePhoneAppsSectionNode } from './phone-apps-section';
+import { usePhoneFeedback } from './phone-feedback';
 
 const TILE_ICON = 24;
-const ExplorerGlyph = lucideGlyph(lucideFolder, TILE_ICON);
 const CallGlyph = lucideGlyph(lucideVideo, TILE_ICON);
 const ShareGlyph = lucideGlyph(lucideShare2, TILE_ICON);
 const PresentGlyph = lucideGlyph(lucidePresentation, TILE_ICON);
 const LinkGlyph = lucideGlyph(lucideLink, TILE_ICON);
 const CopyGlyph = lucideGlyph(lucideCopy, TILE_ICON);
+const FeedbackGlyph = lucideGlyph(lucideSmile, TILE_ICON);
 const ChevronGlyph = lucideGlyph(lucideChevronRight, 18);
 
 // An Inbox tray: lucide's set here has none.
@@ -74,6 +81,7 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
   const { source } = useItemCalls();
   const { authLoaded, isSignedIn } = useDeferredAuth();
   const toast = useToast();
+  const openFeedback = usePhoneFeedback();
   const items = APP_ITEMS[app];
   const name =
     itemNameNow(snapshot?.itemName)?.trim() || source?.title?.trim() || `Untitled ${items.noun}`;
@@ -82,6 +90,7 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
     snapshot,
     call: call ? { kind: call.kind } : null,
     signedIn: authLoaded && isSignedIn,
+    feedback: openFeedback !== null,
   });
   // A tile that acts closes the drawer first, so what it opens (a dialog, a toast) is not under the scrim.
   const act = (run: () => void) => () => {
@@ -100,11 +109,13 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
     switch (id) {
       case 'explorer':
         return (
-          <a key={id} href={explorerItemHref(itemId)} data-apps-tile={id} className={TILE}>
+          // The account menu's Explorer item (@liveworkspace/account-menu/explorer-item, Work Tracker 1877): its
+          // label and four-tile icon, straight to the liveworkspace Explorer on the open item's place.
+          <a key={id} href={explorerItemHrefHere(itemId)} data-apps-tile={id} className={TILE}>
             <span className={TILE_GLYPH}>
-              <ExplorerGlyph aria-hidden />
+              <ExplorerIcon className="size-6" />
             </span>
-            Explorer
+            {EXPLORER_ITEM_LABEL}
           </a>
         );
       case 'call':
@@ -226,6 +237,23 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
             ) : null}
           </a>
         );
+      case 'feedback':
+        // Send Feedback, out of a phone's footer (phone-apps-drawer.md "The Apps drawer"): its window, as the
+        // footer's smiley opens it elsewhere.
+        return openFeedback ? (
+          <button
+            key={id}
+            type="button"
+            data-apps-tile={id}
+            onClick={act(openFeedback)}
+            className={TILE}
+          >
+            <span className={TILE_GLYPH}>
+              <FeedbackGlyph aria-hidden />
+            </span>
+            Feedback
+          </button>
+        ) : null;
     }
   };
   const section = usePhoneAppsSectionNode();
@@ -258,7 +286,8 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
               {snapshot?.shareWords ? ` · ${snapshot.shareWords}` : ''}
             </p>
           </div>
-          <DialogCloseButton onClick={onClose} />
+          {/* Help and the close, one pill (close-button.md "Help and the close, one well"). */}
+          <HeaderCloseWell help={workbenchHelp('phoneApps')} onClose={onClose} />
         </div>
 
         {section ? (

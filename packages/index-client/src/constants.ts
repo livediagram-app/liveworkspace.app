@@ -84,6 +84,9 @@ export const INDEX_APP_HEADER = 'X-Index-App';
 export const INDEX_PERSON_HEADER = 'X-Index-Person';
 export const INDEX_TEAMS_HEADER = 'X-Index-Teams';
 export const DELEGATED_TEAMS_MAX = 50;
+// The Drive mirror acting for a team (005-drive/drive.md "A team's mirror"): the team whose items, folders and Trash
+// it reads, as the admin X-Index-Person names. Only with the Drive service's key; X-Index-Teams stays ignored for it.
+export const INDEX_DRIVE_TEAM_HEADER = 'X-Index-Drive-Team';
 // An item's grant, on every request about the item and as the room's ticket.
 export const ITEM_GRANT_HEADER = 'X-Index-Grant';
 // A link visitor's share code, and its password when the item has one.
@@ -105,6 +108,8 @@ export const INDEX_ID_MAX = 128;
 // Lists are paged.
 export const LIST_LIMIT_DEFAULT = 50;
 export const LIST_LIMIT_MAX = 200;
+// How far a list's `counts` (`counts=1`, a space root's kind chips and Files count) walk: past it the answer says `more`.
+export const LIST_COUNT_CAP = 2000;
 
 // An item's pushed summary, as JSON.
 export const SUMMARY_MAX_BYTES = 2048;
@@ -288,8 +293,17 @@ export const TEAM_AUDIT_ITEM_TYPES = [
   'approval_cancelled',
   'setting_changed',
 ] as const satisfies readonly EventType[];
-// Kinds with no event of their own: a team item deleted for good, a team item's connection (once a webhook) added or removed.
-export const TEAM_AUDIT_OWN_TYPES = ['deleted', 'webhook_added', 'webhook_removed'] as const;
+// Kinds with no event of their own: a team item deleted for good, a team item's connection (once a webhook) added or
+// removed, and the team's Google Drive mirror connected, disconnected or its folder renamed (005-drive/drive.md
+// "A team's mirror").
+export const TEAM_AUDIT_OWN_TYPES = [
+  'deleted',
+  'webhook_added',
+  'webhook_removed',
+  'drive_connected',
+  'drive_disconnected',
+  'drive_folder_changed',
+] as const;
 export const TEAM_AUDIT_EVENT_TYPES = [
   ...TEAM_AUDIT_ACCOUNT_TYPES,
   ...TEAM_AUDIT_ITEM_TYPES,
@@ -330,6 +344,9 @@ export const TEAM_AUDIT_EVENT_LABELS: Record<TeamAuditEventType, string> = {
   deleted: 'Deleted for Good',
   webhook_added: 'Connection Added',
   webhook_removed: 'Connection Removed',
+  drive_connected: 'Google Drive Connected',
+  drive_disconnected: 'Google Drive Disconnected',
+  drive_folder_changed: 'Drive Folder Renamed',
 };
 
 export const isTeamAuditEventType = (value: unknown): value is TeamAuditEventType =>
@@ -410,6 +427,8 @@ export const INDEX_ERRORS = [
   'invalid_read',
   // An updates push (one-explorer-contracts.md "What an item pushes") that is malformed or past its bounds.
   'invalid_updates',
+  // A courses push (one-explorer-contracts.md "What an item pushes") that is malformed or past its bounds.
+  'invalid_courses',
   'invalid_form',
   'invalid_form_seen',
   'invalid_events',
@@ -437,6 +456,10 @@ export const INDEX_ERRORS = [
   'not_team_admin',
   // The team audit log's read (team-audit-log.md): accounts can't say who runs the team.
   'team_audit_unavailable',
+  // A space's Courses tab (one-explorer-contracts.md "Courses in a space"): accounts can't say who is in it, or an
+  // organisation id that isn't one.
+  'space_courses_unavailable',
+  'invalid_organisation',
   'invalid_moves',
   // An automation send malformed, or more than AUTOMATION_SENDS_MAX.
   'invalid_sends',

@@ -33,6 +33,7 @@ import {
   EyeIcon,
   FolderOpenIcon,
   MarkUnreadIcon,
+  GraduationCapIcon,
   OpenIcon,
   ReplyIcon,
   SendIcon,
@@ -53,6 +54,7 @@ import { AccessRequestFailure, AccessRequestVerbs, useAccessAnswer } from './Acc
 import { KBD, PRIMARY, SECONDARY } from './pane-buttons';
 import { suggestionOffered } from './suggestion-answer';
 import { openInPlace } from './open-in-place';
+import { withQuery } from '../../place';
 import { containingPlace, useOpenContainingFolder } from '../containing-folder';
 
 // A suggested edit's Accept, Dismiss and failure line load only when one is opened, off the Explorer's first load.
@@ -119,10 +121,20 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
   const actions = inboxHost?.actions;
   const f = entryFacts(entry, viewerId);
   const site = siteOf(entry.row.app);
-  const href = itemHref(
+  const itemAt = itemHref(
     { id: entry.row.itemId, app: entry.row.app, kind: APP_KINDS[entry.row.app], sharedVia: null },
     entryPlace(entry),
   );
+  // A course opens the knowledgebase at the course (liveknowledge's courses.md "The address"): Start Course before
+  // the reader starts, Continue after.
+  const course = entry.kind === 'Course' ? entry.row : null;
+  // A sign-off opens the course in Study at the page that holds it, where its signer signs off or declines.
+  const signOff = entry.kind === 'SignOff' ? entry.row : null;
+  const href = course
+    ? withQuery(itemAt, { view: 'courses', course: course.courseId })
+    : signOff
+      ? withQuery(itemAt, { view: 'courses', course: signOff.courseId, step: signOff.stepId })
+      : itemAt;
   const isThread = entry.kind === 'Thread' || entry.kind === 'CardThread';
   // The item, for its thumbnail where the host draws one, and for the reader's share role on a thread
   // (inbox-reading.md "Share roles"): Reply and Resolve need Participant or more; a Viewer reads it and opens it.
@@ -442,8 +454,14 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
           }
         >
           <span ref={openRef} data-inbox-open="" className="inline-flex items-center gap-1.5">
-            <OpenIcon size={14} />
-            Open in {site.name}
+            {course || signOff ? <GraduationCapIcon size={14} /> : <OpenIcon size={14} />}
+            {course
+              ? course.done > 0
+                ? 'Continue'
+                : 'Start Course'
+              : signOff
+                ? 'Open Request'
+                : `Open in ${site.name}`}
             <kbd className={KBD} aria-hidden>
               ↵
             </kbd>

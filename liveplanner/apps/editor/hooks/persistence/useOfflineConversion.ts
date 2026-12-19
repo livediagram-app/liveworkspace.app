@@ -13,8 +13,6 @@ import {
   syncFailureMessage,
   takeCloudOffline,
 } from '@/lib/offline/offline-convert';
-import { dismissLocalMove } from '@liveworkspace/workbench/lib/offline/local-move-dismissal';
-import { offlineListProjects } from '@/lib/offline/offline-store';
 
 // Offline Mode conversions (docs/specs/006-project/offline-mode.md) for the pages that offer them: Offline's
 // rows (Sync Plan) and the Take Offline or Sync the Explorer on this address hands over (useConversionHandoff).
@@ -68,11 +66,6 @@ export function useOfflineConversions(ownerId: string | null) {
         return;
       }
       await takeCloudOffline(liveDoc.id, ownerId, liveDoc.shareCode ?? null);
-      // Kept here on purpose: the move prompt after signing in never offers it back (local-move-dismissal.ts).
-      await offlineListProjects().then(
-        (kept) => dismissLocalMove(ownerId, kept.length),
-        () => {},
-      );
       track('Project', 'Moved', 'TakenOffline');
     } catch (e) {
       // Stays on the server (aborts roll the local copy back). A conversion already running

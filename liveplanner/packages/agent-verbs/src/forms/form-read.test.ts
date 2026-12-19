@@ -56,6 +56,17 @@ describe('readFormOf', () => {
       state: 'closed',
       closedReason: 'limit',
     });
+    // The count is what the plan still holds; the Response Limit counts what was received (forms.md "The response
+    // count", Work Tracker 1912): two received, one card deleted, the form stays closed at its limit of 2 and says 1.
+    expect(read({ ...bugForm(), limit: 2 }, { ...link(true, 1), received: 2 })).toMatchObject({
+      state: 'closed',
+      closedReason: 'limit',
+      responses: 1,
+    });
+    expect(read({ ...bugForm(), limit: 2 }, { ...link(true, 2), received: 1 })).toMatchObject({
+      state: 'accepting',
+      responses: 2,
+    });
     // With Pro on the api says how much of its month the form has taken: full, it reads closed.
     const month = { limit: 250, full: true };
     expect(read(bugForm(), { ...link(true), month })).toMatchObject({

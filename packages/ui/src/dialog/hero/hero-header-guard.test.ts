@@ -64,6 +64,8 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'packages/explorer/src/search/SearchPanel.tsx': 'Search: the field is its head',
   'packages/automations-ui/src/RuleDrawer.tsx': 'a drawer beside the rules, headed by the rule',
   'packages/automations-ui/src/StepDrawer.tsx': 'a drawer beside the rule, headed by the step',
+  'packages/workbench/src/components/gate/GateDialog.tsx':
+    'the Sync and Sign In screens: their brand panel is the head (sync-and-sign-in-screens.md)',
   'packages/automations-ui/src/ValueInsertMenu.tsx':
     'Insert a Value: a popover menu, a sheet on a phone',
   'liveworkspace/apps/site/components/community/forum/ForumFilterSheet.tsx':

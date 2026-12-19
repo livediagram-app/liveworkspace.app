@@ -46,6 +46,7 @@ import type {
 } from '@liveworkspace/element-model/sankey-model';
 import type { PickerSource, SelectionMode, SessionButtonConfig } from './selection-mode';
 import type { IconSize } from '@liveworkspace/model-core/icon-size';
+import type { IconMode } from '@liveworkspace/model-core/icon-mode';
 import type { IconWeight } from '@liveworkspace/model-core/icon-weight';
 import type { EmbedProvider } from './youtube';
 import type { LiveItem, LiveTab } from '@liveworkspace/element-model/live-item';
@@ -141,6 +142,13 @@ export type ShapeElement = {
   // Line weight of a line-art icon glyph (docs/specs/004-interface-design/iconography.md): thin / regular /
   // bold on-screen stroke. Undefined = regular. Ignored by Technology marks, which are filled tiles.
   iconWeight?: IconWeight;
+  // Whether a line-art glyph draws as an icon or acts as a shape, edge to edge, filled, its label inside
+  // (docs/specs/004-interface-design/iconography.md "Acts as a shape"). Undefined = 'icon'. Ignored by Technology,
+  // Brands and emoji icons.
+  iconMode?: IconMode;
+  // Whether a closed shape (an icon in Shape mode included) holds what sits inside it as a Frame does
+  // (docs/specs/009-elements/container-shapes.md). Undefined = off. Ignored on a kind that does not take it.
+  container?: boolean;
   // Where the inline icon sits relative to the shape's text label (only
   // meaningful on a non-'icon' shape carrying an `iconId`). Defaults to
   // 'left' when unset. Chosen by which side of the shape the icon was

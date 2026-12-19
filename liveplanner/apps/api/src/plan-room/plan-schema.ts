@@ -21,7 +21,12 @@ import {
 import { COMMUNITY_POST_TABLE } from '@liveworkspace/community/app';
 import { CARD_REPEATS_SCHEMA } from './card-repeats-schema';
 import { CARD_THREADS_SCHEMA } from './card-thread-schema';
-import { FORM_IMAGE_REFS_SCHEMA, IMAGE_REFS_SCHEMA } from './image-refs';
+import {
+  FORM_IMAGE_REFS_SCHEMA,
+  IMAGE_REFS_SCHEMA,
+  grantOwesReportStep,
+  imageRefsHeldStep,
+} from './image-refs';
 import { IMAGE_RELEASES_SCHEMA } from './image-release';
 import { COPY_IMAGE_CLAIMS_SCHEMA } from './copy-image-claims';
 import { KNOWN_ASSISTANTS_SCHEMA } from './known-assistants';
@@ -54,6 +59,7 @@ import { PLAN_METERS_SCHEMA } from './tier/plan-meters';
 import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
 import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 import { IMAGE_UPLOAD_TICKETS_SCHEMA } from './image-upload-tickets';
+import { formReportNetworkHash } from '../db/forms';
 
 // Elements live in one JSON row per tab (`tabs.data`), capped at MAX_TAB_BYTES (limits.ts), under the 2 MB a
 // Durable Object SQLite row or string may hold. Chunking a tab's body over rows (or a row per element) is the
@@ -668,6 +674,31 @@ const V49 = githubPullPeopleStep;
 // docs/specs/026-plan/github-pull-requests.md "What a delivery keeps", Work Tracker 1844).
 const V50 = GITHUB_REVIEWS_RUNS_SCHEMA;
 
+// Step 51: what the plan's Trash holds is reported apart (`media_refs.held`, the held id's last set), and a plan
+// holding a grant reports afresh once, noting what deleted cards left behind (image-refs.ts imageRefsHeldStep;
+// docs/specs/026-plan/items.md "Images in use", Work Tracker 1904).
+const V51 = imageRefsHeldStep;
+
+// Step 52: each upload's grant owes the plan its next report, sent even when its set is unchanged, so the upload's
+// claim never outlives a card deleted between two reports (image-refs.ts grantOwesReportStep, Work Tracker 1904).
+const V52 = grantOwesReportStep;
+
+// Step 53: a form report's network is kept only as a hash (db/forms.ts formReportNetworkHash; docs/specs/030-forms/
+// forms.md "Report This Form", Work Tracker 1943). Reports filed before it kept the reporter's network itself (an IPv4
+// /24 or IPv6 /56); each is hashed in place, so a link's distinct-network count reads the same after.
+const sqlText = (value: string) => `'${value.replaceAll("'", "''")}'`;
+const V53 = (exec: Exec) => {
+  const rows = exec('SELECT DISTINCT code, network FROM form_reports').toArray();
+  for (const row of rows) {
+    const code = String(row.code);
+    const network = String(row.network);
+    exec(
+      `UPDATE form_reports SET network = ${sqlText(formReportNetworkHash(code, network))}
+       WHERE code = ${sqlText(code)} AND network = ${sqlText(network)}`,
+    );
+  }
+};
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -719,6 +750,9 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V48,
   V49,
   V50,
+  V51,
+  V52,
+  V53,
 ];
 
 export const PLAN_SCHEMA_VERSION = STEPS.length;

@@ -30,6 +30,7 @@ export const categories: Category[] = [
     description:
       'Stay in control of your work: how guest access, signing in, syncing, exporting, deletion, API tokens, connecting AI tools, the Google Drive mirror, and email notifications work.',
     articleCount: 11,
+    groups: ['Your Account', 'Your Data', 'AI and Developers'],
   },
   {
     slug: 'privacy-and-security',

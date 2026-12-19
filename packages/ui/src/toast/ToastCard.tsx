@@ -3,9 +3,9 @@
 // The one toast card (liveworkspace/docs/specs/016-notifications/toasts.md "One line by default, stacked when there
 // is more to say" and "Look"), for every toast and every notice in the stack (an Inbox notice, a suggestion, the
 // paste notice). Two layouts:
-// - Inline, a plain toast: icon, message, actions, close, on one row. The message keeps its buttons beside it,
-//   wrapping onto a second line itself, while it has 10rem to wrap in; only then do the buttons drop to a row of their
-//   own at its end (a phone's sign-in toast had Sign In stranded under a one-line message, the owner, 2026-11-20).
+// - Inline, a plain toast: icon, message, actions, close, on one row. The buttons always sit beside the message from
+//   640px, the message wrapping inside its own column (an iPad's Undo sat on a line of its own, the owner,
+//   2026-12-16); on a phone too, unless the buttons' words are long (inlineActionsFit), when they take a foot row.
 // - Stacked, a card with more to say (a title, a switch, a quiet answer, rows of its own): the icon, title and close on
 //   the first line, the message and the rest under it at the card's full width, the actions on a foot row (the owner,
 //   2026-11-24: Make These a Plan's words were squeezed into a narrow column beside Send to Plan).
@@ -93,6 +93,18 @@ export type ToastCardAction = {
 };
 
 export type ToastCardLayout = 'inline' | 'stacked';
+
+/**
+ * The most characters an inline toast's buttons may hold between them and still sit beside the message on a phone
+ * (toasts.md "One line by default"). On a 320px phone the row has about 200px; 12 characters of buttons (Open Diagram,
+ * Undo and Show All) leave the message about 6rem, two or three short lines. Longer ones take a foot row there.
+ */
+export const INLINE_PHONE_LABEL_CHARS = 12;
+
+/** Whether the buttons are short enough to stay beside the message on a phone (from 640px they always do). */
+export function inlineActionsFit(actions: readonly Pick<ToastCardAction, 'label'>[]): boolean {
+  return actions.reduce((n, a) => n + a.label.length, 0) <= INLINE_PHONE_LABEL_CHARS;
+}
 
 /** The card's layout: stacked when it has more to say than one message and its buttons. */
 export function toastCardLayout(parts: {
@@ -337,6 +349,8 @@ export function ToastCard({
     );
   }
 
+  // Long buttons on a phone stand on a foot row under the message, which would otherwise be a word wide.
+  const fits = inlineActionsFit(actions);
   return (
     <div
       {...shared}
@@ -346,11 +360,21 @@ export function ToastCard({
       <span className={`flex h-8 shrink-0 items-center ${iconTint}`} aria-hidden>
         {icon ?? <Icon />}
       </span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5">
-        <p className="min-w-0 flex-[1_1_10rem] py-1.5 text-sm leading-5">{message}</p>
+      <div
+        data-toast-row={fits ? 'one' : 'phone-foot'}
+        className={`flex min-w-0 flex-1 items-center gap-x-3 gap-y-0.5 ${fits ? '' : 'max-sm:flex-col max-sm:items-stretch'}`}
+      >
+        {/* Its basis is its own width, never a fixed one: a fixed basis is left out of the card's fit-content width,
+            so the card came out narrower than the row and the buttons wrapped under a short message (WT 1869). */}
+        <p className="min-w-0 flex-1 py-1.5 text-sm leading-5">{message}</p>
         {said}
         {buttons.length > 0 ? (
-          <div className="ml-auto flex shrink-0 items-center gap-1">{buttons}</div>
+          <div
+            data-toast-actions=""
+            className={`flex shrink-0 items-center gap-1 ${fits ? '' : 'max-sm:-mt-1 max-sm:self-end'}`}
+          >
+            {buttons}
+          </div>
         ) : null}
       </div>
       {close}

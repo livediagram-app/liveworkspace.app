@@ -98,7 +98,9 @@ type KnowledgeAiOperation =
   | 'knowledgeConflictCheck'
   | 'knowledgeSetup'
   | 'knowledgeStructure'
-  | 'knowledgeDiagram';
+  | 'knowledgeDiagram'
+  | 'knowledgeCourseDraft'
+  | 'knowledgeCourseMark';
 
 /**
  * Whether a built-in call on this knowledgebase spends AI credits (tiers.md "Built-in AI on AI credits"): Pro on and an

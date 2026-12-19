@@ -12,9 +12,6 @@ import {
   type FakeWorkbench,
 } from './workbench-support';
 
-// The Files tab, named by its word and the count beside it once known ("Files 3"), which shows on every tab.
-const FILES_TAB = /^Files\s*[\d,]*$/;
-
 // The workspace scope end to end (docs/specs/013-workspace/blueprints/workbench-embeds.md "Testing"): a fake
 // workbench on http://127.0.0.1:<port> frames the Explorer of the editor app on http://localhost:<port>. A document
 // pairing does not reach the workspace: the workspace is its own approval, asked in its own words. Then the frame
@@ -86,10 +83,8 @@ test('a workspace frame is its own approval, browses the Explorer, and opens doc
   await expect.poll(async () => (await places(page)).at(-1)?.view).toBe('home');
 
   // A sidebar row moves the frame; a document opens in it, with Back to where it was opened from.
-  // My Work opens on its Dashboard; its list is the Files tab.
+  // My Work opens on its Files, its first tab (Work Tracker 1895).
   await frame.getByText('My Work', { exact: true }).first().click();
-  await expect.poll(async () => (await places(page)).at(-1)?.view).toBe('dashboard');
-  await frame.getByRole('tab', { name: FILES_TAB }).click();
   await expect.poll(async () => (await places(page)).at(-1)?.view).toBe('all');
   await frame.getByText('Home screen', { exact: true }).first().click();
   await frame.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });

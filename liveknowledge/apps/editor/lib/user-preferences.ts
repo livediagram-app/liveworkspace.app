@@ -107,10 +107,6 @@ export type UserPreferences = {
   // Home opens on its ordinary page header and the header's search field instead. Missing / undefined / true ===
   // shown, the default. The banner's own close button writes an explicit `false`; Settings turns it back on.
   homeBanner?: boolean;
-  // Show Connect MCP (docs/specs/030-knowledgebase/mcp-connect.md "Closing the tab"): when `false`, the knowledgebase
-  // footer has no Connect MCP tab, in every knowledgebase, unless the Connect view is the one open. The tab's own X
-  // writes `false`; Settings > Appearance turns it back on. liveknowledge's own scope. Read through connectTabShown.
-  showConnectMcp?: boolean;
   // Automatically Open Explorer (liveworkspace/docs/specs/004-index/one-explorer.md "Opening on the Explorer"), a
   // common setting. When `true`, the homepage, arrived at from outside the site while signed in, opens the Explorer.
   // Missing / undefined / false === off, the default. Mirrored into this address's `lw_open_explorer` cookie on every
@@ -149,11 +145,11 @@ export type UserPreferences = {
   notifyActionAssigned?: boolean;
   // "A teammate @-mentioned me in a comment" (docs/specs/012-collaboration/comment-mentions.md).
   notifyMentions?: boolean;
-  // The Get Started tours taken (docs/specs/007-editor/knowledge-tours.md "Taken, on every device"), each once, in the
-  // order taken: the Get Started list's Done ticks, whether the button is drawn, and Settings' row per tour (inverted).
+  // The Learn tours taken (docs/specs/007-editor/knowledge-tours.md "Taken, on every device"), each once, in the
+  // order taken: Learn's Done ticks, whether the button is drawn, and Settings' row per tour (inverted).
   // Read through lib/knowledge-tours.
   knowledgeTours?: KnowledgeTourId[];
-  // Counts every Get Started tour as taken: Settings' Get Started Tours switch, off, writes it.
+  // Counts every Learn tour as taken: Settings' Learn Tours switch, off, writes it.
   knowledgeToursSeen?: boolean;
   // Retired with their tours (docs/specs/007-editor/pages-tour.md, element-tours.md): read by nothing here, kept as
   // stored. upgradeLegacyPreferences (@liveknowledge/api-schema) still folds the retired Power user mode into the first.
@@ -235,10 +231,4 @@ export function autoRebindArrowsEnabled(prefs: UserPreferences): boolean {
 export type PanelSwitch = 'collaboratePanelEnabled' | 'quickStylePanelEnabled';
 export function panelEnabled(prefs: UserPreferences | undefined, key: PanelSwitch): boolean {
   return prefs?.[key] !== false;
-}
-
-// Whether the knowledgebase footer shows its Connect MCP tab (docs/specs/030-knowledgebase/mcp-connect.md "Closing
-// the tab"): shown unless stored `false`.
-export function connectTabShown(prefs: UserPreferences | undefined): boolean {
-  return prefs?.showConnectMcp !== false;
 }

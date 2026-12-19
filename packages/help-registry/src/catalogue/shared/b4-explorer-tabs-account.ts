@@ -22,7 +22,7 @@ export const articles: Article[] = [
       'liveknowledge',
     ],
     byApp: {
-      livediagram: { title: 'Phone Notifications and Installing the App' },
+      livediagram: { group: 'Your Account', title: 'Phone Notifications and Installing the App' },
     },
   },
   {
@@ -42,6 +42,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
     ],
+    byApp: { livediagram: { group: 'Your Data' } },
   },
   {
     slug: 'api-tokens',
@@ -59,6 +60,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
     ],
+    byApp: { livediagram: { group: 'AI and Developers' } },
   },
   {
     slug: 'ai-keys',
@@ -77,6 +79,25 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
     ],
+    byApp: { livediagram: { group: 'AI and Developers' } },
+  },
+  {
+    slug: 'pro',
+    title: 'Pro and Pro for Teams',
+    description: 'What Pro raises, whose limits an item uses, upgrading, and asking a team admin.',
+    keywords:
+      'pro pro for teams subscription subscribe upgrade plan tier free paid price pricing billing manage billing checkout limits usage ai credits automation runs storage ask an admin choose a team seats',
+    category: 'Account and Data',
+    categorySlug: 'account-and-data',
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+    ],
+    byApp: { livediagram: { group: 'Your Account' } },
   },
   {
     slug: 'connect-ai-mcp',
@@ -88,6 +109,7 @@ export const articles: Article[] = [
     category: 'Account and Data',
     categorySlug: 'account-and-data',
     apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    byApp: { livediagram: { group: 'AI and Developers' } },
   },
   {
     slug: 'ai-clients',
@@ -128,6 +150,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
     ],
+    byApp: { livediagram: { group: 'Your Data' } },
   },
   {
     slug: 'email-notifications',
@@ -146,6 +169,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
     ],
+    byApp: { livediagram: { group: 'Your Account' } },
   },
   {
     slug: 'guest-identity',
@@ -164,6 +188,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
     ],
+    byApp: { livediagram: { group: 'Your Account' } },
   },
   {
     slug: 'signing-in',
@@ -182,6 +207,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
     ],
+    byApp: { livediagram: { group: 'Your Account' } },
   },
   {
     slug: 'trash',
@@ -200,6 +226,7 @@ export const articles: Article[] = [
       'livehuddle',
       'liveknowledge',
     ],
+    byApp: { livediagram: { group: 'Your Data' } },
   },
   {
     slug: 'activity',

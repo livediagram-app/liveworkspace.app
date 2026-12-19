@@ -58,6 +58,14 @@ page. Where write is refused, suggest instead.
   liveknowledge write Handbook Hotfixes hotfixes.md
   liveknowledge move Handbook Hotfixes --top
 
+Take a page out with trash (the page and every page under it go to the page Trash, where restore
+brings them back for 30 days); trash with no page lists the Trash. Both need an Editor's connection,
+and a locked page is refused.
+
+  liveknowledge trash Handbook Hotfixes
+  liveknowledge trash Handbook
+  liveknowledge restore Handbook Hotfixes
+
 Keep a knowledgebase beside a repository, as a folder of Markdown with relative links:
 
   liveknowledge export Handbook docs/handbook

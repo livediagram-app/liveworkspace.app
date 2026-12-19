@@ -11,7 +11,7 @@ import { moveColumn } from './board-setup-edits';
 
 // Remove Column's glyph: a column taken out from between its neighbours.
 const ColumnOffIcon = lucideGlyph(lucideBetweenVerticalEnd, 16);
-// Collapse Column's glyph: the column folded to the left, as the chevron on its head.
+// Collapse Column's glyph: the column folded to the left.
 const CollapseColumnIcon = lucideGlyph(lucidePanelLeftClose, 16);
 
 export function ColumnToolbar({

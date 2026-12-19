@@ -72,4 +72,14 @@ describe('useInlineIconMutators telemetry', () => {
     mutators.dropIconElementOnShape('d', 'i', 'left');
     expect(get()).toEqual([{ ...iconEl, iconId: 'zap' }]);
   });
+
+  it('never swaps an icon acting as a shape, from the palette or a drag', () => {
+    const folder = { ...iconEl, iconId: 'folder', iconMode: 'shape' };
+    const dragged = { ...iconEl, id: 'd', iconId: 'aws-s3', x: 210 };
+    const { mutators, get } = setup([folder as Element, dragged as Element]);
+    mutators.dropIconOnElement('i', 'heart', 'left');
+    mutators.dropIconElementOnShape('d', 'i', 'left');
+    expect(get()).toEqual([folder, dragged]);
+    expect(trackMock).not.toHaveBeenCalled();
+  });
 });

@@ -32,6 +32,7 @@ import { registerKnowledgeWriteTools } from './knowledge-write-tools';
 import { registerPageFeedbackTools } from './page-feedback-tools';
 import { registerPageTrashTools } from './page-trash-tools';
 import { registerLabelTools } from './label-tools';
+import { registerCourseTools } from './course-tools';
 import { registerAiEditingTool } from './ai-editing-tool';
 
 import { pageRowNamed } from './page-named';
@@ -65,6 +66,8 @@ export function registerTools(server: McpServer, env: Env): void {
   registerKnowledgeWriteTools(server, env);
   // The labels: listed, changed by name, and put on pages (label-tools.ts).
   registerLabelTools(server, env);
+  // Courses: listed, and who one is for chosen (course-tools.ts).
+  registerCourseTools(server, env);
   // The page Trash: a page and its subpages in, the Trash listed, a page back (page-trash-tools.ts).
   registerPageTrashTools(server, env);
   registerPageFeedbackTools(server, env);

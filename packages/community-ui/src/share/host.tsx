@@ -48,7 +48,8 @@ export type CommunityShareHost = {
   // How the tab says what happened (the host's toasts); the Share dialog's own note when absent.
   notify?: CommunityNotify;
   track?: CommunityTrack;
-  // The app's help link on sharing to the Community, at a dialog header's size or a section label's.
+  // The app's help link on sharing to the Community, beside a section label. (The publish dialog's header links the
+  // same article itself, in its Help and close pill.)
   helpLink?: (opts: { size?: 'sm' | 'md'; className?: string }) => ReactNode;
   // The card preview's picture before a post exists (the editor's snapshot of the first tab); absent, the dot grid.
   thumbnail?: ReactNode;

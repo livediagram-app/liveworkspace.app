@@ -13,6 +13,8 @@ import {
   type ReadingAudience,
 } from '@liveknowledge/api-schema';
 import { Button, ResponsivePopover } from '@liveknowledge/ui';
+import { HeaderCloseWell } from '@liveworkspace/ui';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import type { KnowledgePerson } from '@/components/knowledge/usePageKnowledge';
 import { AudienceIcon, ReadingBookIcon } from './reading-icons';
@@ -134,6 +136,13 @@ function ReadingSetupBody({
           >
             Who should read this page?
           </p>
+        </div>
+        {/* Help and the close, one pill (liveworkspace/docs/specs/022-interface-design/close-button.md). */}
+        <div className="-my-1 ml-auto shrink-0">
+          <HeaderCloseWell
+            help={<HelpArticleLink article="requiredReading" variant="header" />}
+            onClose={onCancel}
+          />
         </div>
       </div>
       <div

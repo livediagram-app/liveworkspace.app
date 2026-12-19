@@ -19,6 +19,7 @@ import { initials, personName } from './person-name';
 import { relativeSince } from '../time';
 import { kindWords } from '../words';
 import { activityByDay, eventCountLabel, personColour, type ActivityDay } from './history';
+import { ExplorerHelp } from '../help-articles';
 
 export const MUTED = 'text-slate-500 dark:text-slate-400';
 
@@ -66,6 +67,7 @@ export function HistoryHeader({
           </span>
         </span>
       }
+      help={<ExplorerHelp article="history" />}
       onClose={onClose}
     />
   );

@@ -158,7 +158,13 @@ export function useEditorPlanData(
       // Write It Up's watch (lib/write-up-trigger): the cards this person moved, noted in O(1), read when idle.
       noteStatusWrite(write);
       // A card deleted, or put back, changes the threads it was on: read them again once it has landed.
-      if (write.kind === 'delete' || write.kind === 'create') cardThreadsRef.current?.refetch();
+      // A merge adds the merged-away card's threads to the kept card (items.md "Merging cards").
+      if (
+        write.kind === 'delete' ||
+        write.kind === 'create' ||
+        (write.kind === 'patches' && write.merge)
+      )
+        cardThreadsRef.current?.refetch();
     },
   });
   // The states of the pull requests the cards link (docs/specs/026-plan/github-pull-requests.md "Pull request state on

@@ -11,6 +11,8 @@ import type { DriveMarks, ExplorerDriveHost } from './useDriveMarks';
 export type DriveSyncValue = { marks: DriveMarks; openCloudSync: (() => void) | undefined };
 
 const DriveSyncContext = createContext<DriveSyncValue | null>(null);
+// The host's Drive, connected or not: a team's Google Drive card asks it whatever the viewer's own Cloud Sync is.
+const DriveHostContext = createContext<ExplorerDriveHost | null>(null);
 
 export function DriveSyncProvider({
   host,
@@ -25,7 +27,16 @@ export function DriveSyncProvider({
     () => (host && marks.on ? { marks, openCloudSync: host.openCloudSync } : null),
     [host, marks],
   );
-  return <DriveSyncContext.Provider value={value}>{children}</DriveSyncContext.Provider>;
+  return (
+    <DriveHostContext.Provider value={host ?? null}>
+      <DriveSyncContext.Provider value={value}>{children}</DriveSyncContext.Provider>
+    </DriveHostContext.Provider>
+  );
+}
+
+/** The host's Drive (null where it has none), for a team's Google Drive card. */
+export function useDriveHost(): ExplorerDriveHost | null {
+  return useContext(DriveHostContext);
 }
 
 /** The person's Drive state while they are connected; null otherwise (nothing Drive's shows). */

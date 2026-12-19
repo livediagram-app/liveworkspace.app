@@ -13,6 +13,8 @@ export type ImportOutcome =
       status: 'done';
       // What could not land (the rest did): a Markdown outline's nodes past the import cap.
       failures?: { title: string; message: string }[];
+      // A closing note the dialog shows before closing ("12 pages imported as pictures.").
+      summary?: string;
     }
   | { status: 'cancelled' }
   | { status: 'error'; error: string };

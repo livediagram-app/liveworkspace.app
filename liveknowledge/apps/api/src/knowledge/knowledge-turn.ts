@@ -2,6 +2,7 @@
 // emails. A few a turn, each outside any transaction; what is left is due again at once.
 import type { ItemSql } from '@liveworkspace/index-app';
 import type { DocumentEnv } from '../types';
+import { pushCourses } from './course-push';
 import { runConflictCheck } from './conflict-check';
 import { deferWork, doneWork, dueWork, knowledgeWorkDueAt } from './knowledge-work';
 import { runKnowledgeEmail } from './knowledge-emails';
@@ -28,7 +29,9 @@ export async function runKnowledgeWork(
             ? await runWatchWork(env, documentId, work, now)
             : work.kind === 'source'
               ? await runSourceWork(env, sql, documentId, work, now)
-              : await runKnowledgeEmail(env, documentId, work, now);
+              : work.kind === 'courses'
+                ? await pushCourses(env, documentId, now)
+                : await runKnowledgeEmail(env, documentId, work, now);
     } catch (error) {
       console.warn('[knowledge] work failed', {
         documentId,

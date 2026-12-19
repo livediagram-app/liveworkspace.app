@@ -76,10 +76,11 @@ a text element under the symbol, as bpmn.io keeps an external label. So does gra
 
 ## The palette
 
-One group, **BPMN**, at the end of Diagram mode's **Shapes** category: no new category, no new toolbar button. It is
-an **optional group** ([Toolbar layout](../007-editor/toolbar-layout.md) "Optional groups"): a **BPMN** header row
-with its count and a chevron, **closed by default**, that opens the tiles in place and stays open (in this browser,
-through reloads) until closed again. The palette's Search finds its tiles either way. Its tiles, each a [shape variant](../010-palette/build-category.md) placed by the one variant path every placement takes
+One side, **BPMN**, of Diagram mode's **Shapes** gallery: no new category, no new toolbar button. Its rail reads
+Basic, Flowchart, **BPMN**, UML, Entities and on to Other ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Shapes category", Work
+Tracker 1918), and the gallery reopens on the side last used, in this browser. Until 2026-12-18 it was an optional
+group at the end of the flyout, closed until opened. The Shapes search, the palette's Search and the Search panel
+find its tiles whichever side shows. Workshop's Shapes has no BPMN tiles, so no BPMN side. Its tiles, each a [shape variant](../010-palette/build-category.md) placed by the one variant path every placement takes
 (tap, drag, drop):
 
 **Start Event**, **Intermediate Event**, **End Event**, **Task**, **User Task**, **Sub-Process**, **Exclusive

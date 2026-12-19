@@ -18,11 +18,9 @@ import { PageTreeLimit } from './PageTreeLimit';
 import { PAGE_RENAME_FIELD } from './page-tree-row-styles';
 import { PagesIcon } from './page-tree-icons';
 import { PageTrashRow } from '@/components/page-trash/PageTrashRow';
-import { ForYouView } from '@/components/sidebar-views/ForYouView';
 import { PagesQuickFilters, quickChips } from '@/components/sidebar-views/PagesQuickFilters';
 import { RecentFilters, RecentView } from '@/components/sidebar-views/RecentView';
 import {
-  CountPill,
   SidebarViewSwitch,
   panelIdOf,
   tabIdOf,
@@ -56,7 +54,6 @@ export function PageTreeSheet({
   const now = useRelativeNow();
   const switching = (views?.views.length ?? 1) > 1;
   const view = views?.view ?? 'pages';
-  const count = views?.forYou.count ?? 0;
   const close = useCallback(() => setOpen(false), []);
   // A page's label pill pressed: the sheet opens on the filtered tree (page-surface.md "Page labels").
   useLabelFilterReveal(() => setOpen(true));
@@ -112,17 +109,10 @@ export function PageTreeSheet({
   }, [open]);
   return (
     <>
-      <HoverCard
-        title="Pages"
-        description={
-          count > 0
-            ? `Opens this knowledgebase's pages. ${count} waiting on you.`
-            : "Opens this knowledgebase's page tree."
-        }
-      >
+      <HoverCard title="Pages" description="Opens this knowledgebase's page tree.">
         <button
           type="button"
-          aria-label={count > 0 ? `Pages, ${count} waiting on you` : 'Pages'}
+          aria-label="Pages"
           aria-haspopup="dialog"
           aria-expanded={open}
           data-page-tree-button=""
@@ -131,7 +121,6 @@ export function PageTreeSheet({
         >
           <PagesIcon />
           <span>Pages</span>
-          <CountPill count={count} />
         </button>
       </HoverCard>
       {open ? (
@@ -180,7 +169,6 @@ export function PageTreeSheet({
                 views={views.views}
                 view={view}
                 onChange={views.setView}
-                count={count}
                 touch
                 scope="sheet"
               />
@@ -227,9 +215,7 @@ export function PageTreeSheet({
               : {})}
             className={`min-h-0 flex-1 overflow-y-auto ${view === 'pages' && switching ? 'pt-1' : ''}`}
           >
-            {view === 'for-you' && views ? (
-              <ForYouView forYou={views.forYou} touch now={now} onOpened={close} />
-            ) : view === 'recent' ? (
+            {view === 'recent' ? (
               <RecentView touch now={now} onOpened={close} />
             ) : (
               <>

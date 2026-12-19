@@ -3,7 +3,8 @@
 // The selection bar (docs/specs/026-plan/plan-board.md "Several cards at once"; blueprint plan-board.md): a row under
 // a board's header while this person has cards selected on it. The count, then one button per action, each an icon with
 // a tooltip, its name beside it once the board is wide enough. Every action is one write for every selected card (one
-// undo step, one realtime batch). An Editor and a Participant change cards; Archive and Move to Trash are an Editor's.
+// undo step, one realtime batch). An Editor and a Participant change cards; Archive, Merge… (two cards) and Move to Trash
+// are an Editor's.
 import { useState, type ReactNode } from 'react';
 import {
   boardAddTypes,
@@ -19,6 +20,7 @@ import {
 import { CloseIcon, TrashIcon, Tooltip, lucideGlyph } from '@liveplanner/ui';
 import {
   lucideFlag,
+  lucideMerge,
   lucideMoveRight,
   lucideSignal,
   lucideSlidersHorizontal,
@@ -58,6 +60,7 @@ const PriorityIcon = lucideGlyph(lucideSignal, 16);
 const LabelIcon = lucideGlyph(lucideTag, 16);
 const FieldIcon = lucideGlyph(lucideSlidersHorizontal, 16);
 const FlagIcon = lucideGlyph(lucideFlag, 16);
+const MergeIcon = lucideGlyph(lucideMerge, 16);
 
 type Menu = 'move' | 'assign' | 'priority' | 'labels' | 'field';
 const MENU_NAMES: Record<Menu, string> = {
@@ -217,6 +220,13 @@ export function BoardSelectionBar({
                   allArchived ? `${cards(n)} restored` : `${cards(n)} archived`,
                 ),
             )
+          : null}
+        {/* Merge… (items.md "Merging cards"): exactly two, the first picked merged into the other. */}
+        {selected.length === 2 && plan.startMerge
+          ? button('Merge…', <MergeIcon />, () => {
+              plan.startMerge?.(selected[0]!.id, selected[1]!.id);
+              onClear();
+            })
           : null}
         {canRetire
           ? button(

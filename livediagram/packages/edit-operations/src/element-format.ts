@@ -12,6 +12,7 @@ import {
   TEXT_PX_MIN,
   THEMES,
   RETIRED_FACING_KINDS,
+  CONTAINER_CAPABLE_KINDS,
   type Element,
   withArticle,
 } from '@livediagram/document';
@@ -107,7 +108,7 @@ export const SHAPE_COMMON_FIELDS = [
   'padding',
 ] as const;
 
-export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
+const KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
   'code-block': ['code', 'codeLanguage', 'codeTheme', 'codeWrap'],
   entity: ['entityFields'],
   'pie-chart': ['pieSlices', 'chartVariant', 'chartLegend', 'chartValues', 'chartPalette'],
@@ -163,7 +164,7 @@ export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
       ['flowchartId', 'flowDirection', 'flowLaneId'],
     ]),
   ),
-  icon: ['iconSize', 'iconWeight'],
+  icon: ['iconSize', 'iconWeight', 'iconMode'],
   sticker: ['stickerId'],
   estimate: ['estimateScale'],
   // Retired furniture (docs/specs/009-elements/retired-elements.md) still reads with its stored facing, and a
@@ -172,6 +173,18 @@ export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
   room: ['roomDoor'],
   portal: ['portalTarget'],
 };
+
+// Every closed shape takes Acts As > Container (docs/specs/009-elements/container-shapes.md), an icon in Shape mode
+// among them, so `container` joins each one's own fields.
+export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
+  [...new Set([...Object.keys(KIND_FIELDS), ...CONTAINER_CAPABLE_KINDS, 'icon'])].map((kind) => [
+    kind,
+    [
+      ...(KIND_FIELDS[kind] ?? []),
+      ...(CONTAINER_CAPABLE_KINDS.has(kind) || kind === 'icon' ? ['container'] : []),
+    ],
+  ]),
+);
 
 function storedFieldsOf(kind: string, el: Element): readonly string[] {
   if (el.type === 'shape') return [...SHAPE_COMMON_FIELDS, ...(SHAPE_KIND_FIELDS[kind] ?? [])];

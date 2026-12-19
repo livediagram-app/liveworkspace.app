@@ -52,6 +52,44 @@ describe('ItemPanelMenu', () => {
     expect(fns.onTrash).toHaveBeenCalledOnce();
   });
 
+  // items.md "Merging cards": Merge Into… for an Editor, never a Participant.
+  it('offers an Editor Merge Into…', () => {
+    const onMerge = vi.fn();
+    render(
+      <ItemPanelMenu
+        itemRef="#7"
+        canEdit
+        archived={false}
+        flagged={false}
+        onDuplicate={vi.fn()}
+        onFlag={vi.fn()}
+        onArchive={vi.fn()}
+        onTrash={vi.fn()}
+        onMerge={onMerge}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More for #7' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Merge Into…' }));
+    expect(onMerge).toHaveBeenCalledOnce();
+    cleanup();
+    render(
+      <ItemPanelMenu
+        itemRef="#7"
+        canEdit
+        canRetire={false}
+        archived={false}
+        flagged={false}
+        onDuplicate={vi.fn()}
+        onFlag={vi.fn()}
+        onArchive={vi.fn()}
+        onTrash={vi.fn()}
+        onMerge={onMerge}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More for #7' }));
+    expect(screen.queryByRole('menuitem', { name: 'Merge Into…' })).toBeNull();
+  });
+
   it('offers Restore for an archived card, and Remove Flag for a flagged one', () => {
     open(true);
     expect(screen.getByRole('menuitem', { name: 'Restore' })).toBeTruthy();

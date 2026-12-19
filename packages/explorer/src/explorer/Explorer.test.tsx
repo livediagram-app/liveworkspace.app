@@ -97,11 +97,13 @@ describe('<Explorer>', () => {
     });
     renderExplorer(index, { kind: 'all' });
     await waitFor(() => expect(rows().length).toBe(2));
-    const badge = (n: number) =>
-      document.querySelector(`[data-item-row="${makeItem(n).id}"]`)!.textContent ?? '';
-    expect(badge(1)).toContain('Public');
-    expect(badge(2)).not.toContain('Public');
-    expect(badge(2)).toContain('Private');
+    // A globe, named Public; a private item wears no mark (one-explorer.md "The file card: a dog-ear sheet").
+    const marks = (n: number) =>
+      [...document.querySelectorAll(`[data-item-row="${makeItem(n).id}"] [data-file-mark]`)].map(
+        (m) => m.getAttribute('aria-label'),
+      );
+    expect(marks(1)).toEqual(['Public: anyone can find it']);
+    expect(marks(2)).toEqual([]);
   });
 
   it("draws the host's marks beside each item's name and Updated time, in rows and cards", async () => {
@@ -553,7 +555,7 @@ describe('<Explorer>', () => {
     expect(screen.getByText(/^Deleted (\d|[A-Z][a-z]{2} \d)/)).toBeTruthy();
     // Its days left as a meter and words, slate while it has time; the band counts it.
     const meter = document.querySelector<HTMLElement>('[data-days-left]')!;
-    expect(meter.textContent).toBe('30 days left');
+    expect(meter.textContent).toBe('Deletes in 30 days');
     expect(meter.hasAttribute('data-days-soon')).toBe(false);
     expect(document.querySelector('[data-trash-intro]')?.textContent).toContain('1 file');
     expect(document.querySelector('[data-trash-intro]')?.textContent).not.toContain('this week');
@@ -579,9 +581,9 @@ describe('<Explorer>', () => {
     await screen.findByRole('heading', { name: 'My Work' });
     const meters = [...document.querySelectorAll<HTMLElement>('[data-days-left]')];
     const of = (n: string) => meters.find((m) => m.closest(`[data-trash-row="item-${n}"]`))!;
-    expect(of('1').textContent).toBe('5 days left');
+    expect(of('1').textContent).toBe('Deletes in 5 days');
     expect(of('1').hasAttribute('data-days-soon')).toBe(true);
-    expect(of('2').textContent).toBe('Removed at the next clean-up');
+    expect(of('2').textContent).toBe('Deletes today');
     expect(screen.getByText(/because it was empty/)).toBeTruthy();
     expect(of('3').hasAttribute('data-days-soon')).toBe(false);
     const intro = document.querySelector('[data-trash-intro]')!;
@@ -590,10 +592,12 @@ describe('<Explorer>', () => {
     expect(
       within(document.querySelector<HTMLElement>('[data-trash-group="mine"]')!).getByText('3'),
     ).toBeTruthy();
-    // On a very wide pane the Trash stops at 64rem, so Restore and Delete Forever stay near the name (Work Tracker 1568).
-    expect(
-      document.querySelector('[data-trash-group="mine"]')!.parentElement!.className.split(' '),
-    ).toContain('@[100rem]:max-w-[64rem]');
+    // The Trash runs the pane's whole width: no cap, and its rows stand in two columns from an 80rem pane and three
+    // from 130rem, so a wide screen shows more of them (Work Tracker 1913).
+    const group = document.querySelector('[data-trash-group="mine"]')!;
+    expect(group.parentElement!.className).not.toMatch(/max-w/);
+    const rows = group.querySelector('[data-trash-rows]')!.className.split(' ');
+    expect(rows).toEqual(expect.arrayContaining(['@[80rem]:grid-cols-2', '@[130rem]:grid-cols-3']));
     // Delete Forever asks first, then deletes for good.
     fireEvent.click(screen.getByRole('button', { name: 'Delete Forever: Item 3' }));
     const confirm = await screen.findByRole('dialog');

@@ -166,13 +166,14 @@ describe('hover intent', () => {
     fireEvent.pointerEnter(button('Shapes'), mouse);
     wait(HOVER_OPEN_MS);
     const body = flyout()!.firstElementChild!;
-    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Square' }), {
+    // The Shapes gallery's tiles are the Palette panel's own, named for what a press does.
+    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Add Square' }), {
       dataTransfer: { setData: vi.fn(), setDragImage: vi.fn(), effectAllowed: '' },
     });
     fireEvent.pointerLeave(body, mouse);
     wait(HOVER_CLOSE_MS * 2);
     expect(flyout()).not.toBeNull();
-    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Square' }));
+    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Add Square' }));
     expect(flyout()).toBeNull();
   });
 
@@ -193,12 +194,40 @@ describe('tile captions (docs/specs/007-editor/toolbar-layout.md)', () => {
   it('shows a picture tile’s caption under its icon, and a card its name', () => {
     show('diagram');
     fireEvent.click(button('Shapes'), { detail: 1 });
-    const square = within(flyout()!).getByRole('button', { name: 'Square' });
+    const square = within(flyout()!).getByRole('button', { name: 'Add Square' });
     expect(square.textContent).toContain('Square');
     fireEvent.click(button('Diagrams'), { detail: 1 });
     expect(
       within(flyout()!).getAllByRole('button', { name: /Mind Node/ })[0]!.textContent,
     ).toContain('Mind Node');
+  });
+});
+
+// docs/specs/008-canvas/canvas-and-palette.md "Shapes category": the gallery's tiles are the flyout's picture tiles, each
+// key in a cap in its corner.
+describe('the Shapes gallery’s tiles', () => {
+  it('draw as picture tiles with their keys in caps, and no cap where a tile has no key', () => {
+    show();
+    fireEvent.click(button('Shapes'), { detail: 1 });
+    const key = (name: string) =>
+      within(flyout()!)
+        .getByRole('button', { name: `Add ${name}` })
+        .querySelector('[data-tile-key]')?.textContent ?? null;
+    expect([key('Square'), key('Circle'), key('Diamond'), key('Triangle')]).toEqual([
+      'R',
+      'O',
+      'D',
+      null,
+    ]);
+    expect(within(flyout()!).getByRole('button', { name: 'Add Square' }).className).toContain(
+      'h-[72px]',
+    );
+    // A long name wraps to two lines rather than ending in an ellipsis (coordinator review of PR 2837).
+    const name = within(within(flyout()!).getByRole('button', { name: 'Add Square' })).getByText(
+      'Square',
+    );
+    expect(name?.className).toMatch(/\bline-clamp-2\b/);
+    expect(name?.className).not.toMatch(/\btruncate\b/);
   });
 });
 
@@ -211,7 +240,7 @@ describe('the keyboard', () => {
     fireEvent.keyDown(button('Text'), { key: 'ArrowLeft' });
     fireEvent.keyDown(button('Shapes'), { key: 'ArrowLeft' });
     // Wraps round to the last.
-    expect(document.activeElement).toBe(button('Brands'));
+    expect(document.activeElement).toBe(button('Icons'));
     button('Containers').focus();
     fireEvent.keyDown(button('Containers'), { key: 'ArrowDown' });
     expect(heading()).toBe('Containers');
@@ -233,54 +262,86 @@ describe('the keyboard', () => {
 
   it('walks the tiles with the arrows', () => {
     show();
-    fireEvent.click(button('Shapes'), { detail: 0 });
-    const square = within(flyout()!).getByRole('button', { name: 'Square' });
-    expect(document.activeElement).toBe(square);
-    fireEvent.keyDown(square, { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(within(flyout()!).getByRole('button', { name: 'Circle' }));
-    // Diagram mode's Shapes ends with the BPMN section (docs/specs/009-elements/bpmn.md "The palette"): closed, its
-    // header is the last stop; open, its last tile is.
+    fireEvent.click(button('Draw'), { detail: 0 });
+    const items = () => [...flyout()!.querySelectorAll<HTMLElement>('[data-flyout-item]')];
+    expect(document.activeElement).toBe(items()[0]);
+    fireEvent.keyDown(items()[0]!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(items()[1]);
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
-    expect(document.activeElement?.getAttribute('data-optional-group')).toBe('BPMN');
-    fireEvent.click(document.activeElement!);
-    fireEvent.keyDown(document.activeElement!, { key: 'End' });
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Association');
+    expect(document.activeElement).toBe(items().at(-1));
   });
 
-  it('keeps the BPMN section closed by default, and remembers it open and closed across a remount', () => {
-    // docs/specs/007-editor/toolbar-layout.md "Optional groups".
-    const KEY = 'livediagram:v2:palette-group-open:bpmn';
-    // Queried by attribute: role queries over the whole Shapes flyout, three mounts over, outrun the time budget.
-    const section = () =>
-      flyout()!.querySelector<HTMLButtonElement>('[data-optional-group="BPMN"]')!;
-    const tileHidden = () =>
-      !!flyout()!.querySelector('[aria-label="Task"]')!.closest('[inert][aria-hidden]');
+  // docs/specs/008-canvas/canvas-and-palette.md "Shapes category" (Work Trackers 1918, 1956): its sides down a rail.
+  it('opens Shapes as its gallery on Basic, turns to BPMN, and reopens there after a remount', () => {
+    const rail = () => within(flyout()!).getByRole('navigation', { name: 'shapes groups' });
+    const sides = () =>
+      [...rail().querySelectorAll('button')].map(
+        (b) =>
+          `${(b.textContent ?? '').replace(/\d+$/, '')}${b.getAttribute('aria-current') === 'true' ? '*' : ''}`,
+      );
     show();
-    fireEvent.click(button('Shapes'), { detail: 0 });
-    expect(section().textContent).toContain('BPMN');
-    expect(section().getAttribute('aria-expanded')).toBe('false');
-    // Closed, its tiles are out of reach (inert), so neither Tab nor a screen reader lands on them.
-    expect(tileHidden()).toBe(true);
-    expect(document.getElementById(section().getAttribute('aria-controls')!)).toBeTruthy();
-    fireEvent.click(section());
-    expect(section().getAttribute('aria-expanded')).toBe('true');
-    expect(tileHidden()).toBe(false);
-    expect(localStorage.getItem(KEY)).toBe('open');
+    fireEvent.click(button('Shapes'), { detail: 1 });
+    // Every notation in Diagram (Work Tracker 1965).
+    expect(sides()).toEqual([
+      'Basic*',
+      'Flowchart',
+      'BPMN',
+      'UML',
+      'Entities',
+      'Architecture',
+      'Wireframe',
+      'Other',
+    ]);
+    // No switch across the top.
+    expect(within(flyout()!).queryByRole('group', { name: 'Browse' })).toBeNull();
+    expect(within(flyout()!).getByRole('button', { name: 'Add Square' })).toBeTruthy();
+    expect(within(flyout()!).queryByRole('button', { name: /Task$/ })).toBeNull();
+    fireEvent.click(within(rail()).getByRole('button', { name: /^BPMN/ }));
+    expect(sides()).toEqual([
+      'Basic',
+      'Flowchart',
+      'BPMN*',
+      'UML',
+      'Entities',
+      'Architecture',
+      'Wireframe',
+      'Other',
+    ]);
+    expect(within(flyout()!).queryByRole('button', { name: 'Add Square' })).toBeNull();
+    expect(flyout()!.querySelector('[aria-label*="Task"]')).not.toBeNull();
 
     cleanup();
     show();
-    fireEvent.click(button('Shapes'), { detail: 0 });
-    expect(section().getAttribute('aria-expanded')).toBe('true');
-    fireEvent.click(section());
-    expect(localStorage.getItem(KEY)).toBe('closed');
-
+    fireEvent.click(button('Shapes'), { detail: 1 });
+    expect(sides()).toEqual([
+      'Basic',
+      'Flowchart',
+      'BPMN*',
+      'UML',
+      'Entities',
+      'Architecture',
+      'Wireframe',
+      'Other',
+    ]);
+    // Workshop has no BPMN tiles: its Shapes offers three sides, and opens on Basic.
     cleanup();
-    show();
-    fireEvent.click(button('Shapes'), { detail: 0 });
-    expect(section().getAttribute('aria-expanded')).toBe('false');
+    show('workshop');
+    fireEvent.click(button('Shapes'), { detail: 1 });
+    expect(sides()).toEqual(['Basic*', 'Flowchart', 'Other']);
   });
 
-  it('still opens and closes the BPMN section when storage is blocked', () => {
+  it('searches every Shapes side at once, in labelled groups', () => {
+    show();
+    fireEvent.click(button('Shapes'), { detail: 1 });
+    fireEvent.change(within(flyout()!).getByRole('textbox', { name: 'Search shapes' }), {
+      target: { value: 'start' },
+    });
+    const groups = [...flyout()!.querySelectorAll<HTMLElement>('[data-result-group]')];
+    // The UML Initial node is where an activity starts, too.
+    expect(groups.map((g) => g.dataset.resultGroup)).toEqual(['flowchart', 'bpmn', 'uml']);
+  });
+
+  it('still turns the Shapes side when storage is blocked', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('SecurityError');
     });
@@ -288,13 +349,15 @@ describe('the keyboard', () => {
       throw new Error('SecurityError');
     });
     show();
-    fireEvent.click(button('Shapes'), { detail: 0 });
-    const section = flyout()!.querySelector<HTMLButtonElement>('[data-optional-group="BPMN"]')!;
-    expect(section.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(section);
-    expect(section.getAttribute('aria-expanded')).toBe('true');
-    fireEvent.click(section);
-    expect(section.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(button('Shapes'), { detail: 1 });
+    const rail = () => within(flyout()!).getByRole('navigation', { name: 'shapes groups' });
+    fireEvent.click(within(rail()).getByRole('button', { name: /^Other/ }));
+    expect(
+      within(rail())
+        .getByRole('button', { name: /^Other/ })
+        .getAttribute('aria-current'),
+    ).toBe('true');
+    expect(within(flyout()!).getByRole('button', { name: 'Add Star' })).toBeTruthy();
   });
 
   it('hands the focus back to the category on Escape', () => {
@@ -390,5 +453,108 @@ describe('Session’s browse', () => {
         .getByRole('button', { name: /^React/ })
         .getAttribute('aria-current'),
     ).toBe('true');
+  });
+});
+
+// docs/specs/010-palette/palette-top-level-categories.md "Diagrams" (Work Tracker 1922): Diagrams as a gallery of
+// previews, its four groups down the rail, each card a picture of what it places, remembered per device.
+describe('the Diagrams gallery', () => {
+  const rail = () =>
+    [...flyout()!.querySelectorAll<HTMLElement>('[data-category-rail] button')].map(
+      (b) => `${b.textContent}${b.getAttribute('aria-current') === 'true' ? '*' : ''}`,
+    );
+  // The cards shown, not the unseen ones the pane stacks to size itself to its tallest group.
+  const shownCards = () =>
+    [...flyout()!.querySelectorAll<HTMLElement>('[data-preview-card]')].filter(
+      (c) => !c.closest('[data-gallery-sizer]'),
+    );
+  const cards = () => shownCards().map((c) => c.getAttribute('aria-label'));
+
+  it('opens on Structures, every card a preview of what it places', () => {
+    show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    expect(heading()).toBe('Diagrams');
+    expect(rail()).toEqual(['Structures4*', 'Layers3', 'Process4', 'Relationships2']);
+    expect(cards()).toEqual(['Mind Node', 'Org Chart', 'Flowchart', 'Sequence']);
+    for (const card of shownCards())
+      expect(card.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
+    // At the preview gallery's width, wider than a catalogue's, so its pictures read.
+    expect(flyout()!.className).toContain('w-[45rem]');
+    const org = within(flyout()!).getByRole('button', { name: 'Org Chart' });
+    expect(org.getAttribute('aria-description')).toBe('Click, then click to drop or drag to draw.');
+  });
+
+  it('arms a card’s diagram on a press, and carries it out on a drag', () => {
+    const h = show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    fireEvent.click(within(flyout()!).getByRole('button', { name: /^Layers/ }));
+    fireEvent.click(within(flyout()!).getByRole('button', { name: 'Pyramid' }));
+    expect(h.onAddShape).toHaveBeenCalledWith(
+      'pyramid',
+      expect.objectContaining({ name: 'Pyramid' }),
+    );
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    fireEvent.click(within(flyout()!).getByRole('button', { name: /^Process/ }));
+    const data = new Map<string, string>();
+    const dataTransfer = {
+      setData: (k: string, v: string) => data.set(k, v),
+      setDragImage: vi.fn(),
+      effectAllowed: '',
+    };
+    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Funnel' }), {
+      dataTransfer,
+    });
+    expect([...data.values()]).toContain('pyramid|funnel');
+  });
+
+  it('reopens on the group last opened, after a remount', () => {
+    show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    fireEvent.click(within(flyout()!).getByRole('button', { name: /^Relationships/ }));
+    expect(cards()).toEqual(['Cycle', 'Hub and Spoke']);
+    cleanup();
+    show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    expect(rail()).toEqual(['Structures4', 'Layers3', 'Process4', 'Relationships2*']);
+  });
+
+  it('searches every group, and names a pointed-at card in its footer', () => {
+    show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    fireEvent.pointerEnter(within(flyout()!).getByRole('button', { name: 'Sequence' }));
+    expect(flyout()!.querySelector('[data-flyout-footer]')!.textContent).toContain(
+      'Who calls whom, in order.',
+    );
+    fireEvent.change(within(flyout()!).getByRole('textbox', { name: 'Search diagrams' }), {
+      target: { value: 'flow' },
+    });
+    const groups = [...flyout()!.querySelectorAll<HTMLElement>('[data-result-group]')];
+    expect(groups.map((g) => g.dataset.resultGroup)).toEqual(['structures', 'process']);
+    expect(cards()).toContain('Sankey');
+  });
+
+  it('gives a strip of a diagram a row of its own, and dims the rail at none when a search finds nothing', () => {
+    show();
+    fireEvent.click(button('Diagrams'), { detail: 1 });
+    fireEvent.click(within(flyout()!).getByRole('button', { name: /^Process/ }));
+    const wide = shownCards()
+      .filter((c) => c.closest('li')?.dataset.wide !== undefined)
+      .map((c) => c.getAttribute('aria-label'));
+    expect(wide).toEqual(['Chevrons', 'Timeline']);
+    fireEvent.change(within(flyout()!).getByRole('textbox', { name: 'Search diagrams' }), {
+      target: { value: 'zzqx' },
+    });
+    expect(rail()).toEqual(['Structures0', 'Layers0', 'Process0', 'Relationships0']);
+    expect(cards()).toEqual([]);
+  });
+
+  it('takes the keyboard to its search, as the Icons and Shapes galleries do, the arrows walking the cards', () => {
+    show();
+    button('Diagrams').focus();
+    fireEvent.keyDown(button('Diagrams'), { key: 'ArrowDown' });
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Search diagrams');
+    within(flyout()!).getByRole('button', { name: 'Mind Node' }).focus();
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Sequence');
   });
 });

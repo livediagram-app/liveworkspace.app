@@ -30,6 +30,7 @@ import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
 import { LiveStatusDialogHost } from '@/components/dialogs/LiveStatusDialogHost';
 import { canBindLiveStatus } from '@/lib/live-status-input';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 const LiveEmbedPicker = dynamic(
   () =>
@@ -88,6 +89,7 @@ const ImagePicker = dynamic(
 // EditorView just renders <EditorElementDialogs />. Distinct from the
 // global modals (EditorModals) and the tab/share dialogs (EditorTabDialogs).
 export function EditorElementDialogs() {
+  const { appearance } = useAppearance();
   const {
     linkPickerOpenForId,
     isReadOnly,
@@ -397,7 +399,7 @@ export function EditorElementDialogs() {
               <SankeyFlowsDialog
                 key={el.id}
                 element={el}
-                palette={themeChartPalette(getTheme(activeTab.theme))}
+                palette={themeChartPalette(getTheme(activeTab.theme, appearance))}
                 onCommit={(flows, nodes) => sankey.setSankeyFlows(el.id, flows, nodes)}
                 onClose={() => setSankeyFlowsOpenForId(null)}
               />

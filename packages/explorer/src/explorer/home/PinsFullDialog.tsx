@@ -13,7 +13,9 @@ import { Dialog, DialogFooter } from '../../ui/Dialog';
 import { FOCUS_RING } from '../../ui/classes';
 import { ItemIcon } from '../../ui/icons';
 import { useExplorer } from '../context';
+import { DogEarThumb } from '../rows';
 import { quoted } from '../../quoted';
+import { ExplorerHelp } from '../../help-articles';
 
 export function PinsFullDialog({
   item,
@@ -38,6 +40,7 @@ export function PinsFullDialog({
         titleId={titleId}
         title="Pinned is Full"
         subtitle={`You can pin up to ${PINS_MAX} things. Choose one to unpin to make room for ${quoted(name)}.`}
+        help={<ExplorerHelp article="home" />}
         onClose={onClose}
       />
       <div
@@ -79,13 +82,15 @@ export function PinsFullDialog({
                   : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800'
               } ${FOCUS_RING}`}
             >
-              <span className="flex h-10 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-white dark:border-slate-700 dark:bg-slate-900">
-                {renderThumbnail?.(pin, 'card') ?? (
-                  <span className="text-slate-300 dark:text-slate-600 [&_svg]:h-5 [&_svg]:w-5">
-                    <ItemIcon />
-                  </span>
-                )}
-              </span>
+              <DogEarThumb app={pin.app} className="h-10 w-14" fold={11}>
+                <span className="flex size-full items-center justify-center bg-white dark:bg-slate-900">
+                  {renderThumbnail?.(pin, 'card') ?? (
+                    <span className="text-slate-300 dark:text-slate-600 [&_svg]:h-5 [&_svg]:w-5">
+                      <ItemIcon />
+                    </span>
+                  )}
+                </span>
+              </DogEarThumb>
               <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
                 {title}
               </span>

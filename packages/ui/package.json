@@ -10,6 +10,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./relative-time": "./src/relative-time.ts",
+    "./course-tint": "./src/course-tint.ts",
     "./tool-explainer": "./src/ToolExplainer.tsx",
     "./tool-explainer-art": "./src/tool-explainer-art.tsx",
     "./download-blob": "./src/download-blob.ts",
@@ -33,12 +34,14 @@
     "./web-vitals-reporter": "./src/WebVitalsReporter.tsx",
     "./identity-fill": "./src/identity-fill.ts",
     "./lazy-panel": "./src/lazy-panel.tsx",
+    "./image-viewer": "./src/image-viewer/index.ts",
     "./category-rail": "./src/CategoryRail.tsx",
     "./search-input": "./src/SearchInput.tsx",
     "./tile-picker": "./src/tile-picker/TilePicker.tsx",
     "./tile-picker/tile-scene": "./src/tile-picker/tile-scene.tsx",
     "./tab-folder": "./src/tab-folder/index.ts",
     "./confirm-dialog": "./src/dialog/ConfirmDialog.tsx",
+    "./help-opened": "./src/dialog/help-opened.ts",
     "./dialog-hero": "./src/dialog/hero/index.ts",
     "./dialog-hero-art/*": "./src/dialog/hero/art/*.tsx",
     "./toast": "./src/toast/index.ts",
@@ -48,7 +51,9 @@
     "./ai-comment-marks": "./src/ai-writer/AiCommentMarks.tsx",
     "./agent-for-person": "./src/ai-writer/agent-for-person.ts",
     "./voice-input": "./src/voice-input/index.ts",
-    "./voice-input-testing": "./src/voice-input/fake-speech.ts"
+    "./voice-input-testing": "./src/voice-input/fake-speech.ts",
+    "./consent": "./src/consent/index.ts",
+    "./consent-cover": "./src/consent/covered.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -67,6 +72,7 @@
     }
   },
   "dependencies": {
+    "@liveworkspace/attribution": "workspace:*",
     "@liveworkspace/brand": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/settings": "workspace:*",

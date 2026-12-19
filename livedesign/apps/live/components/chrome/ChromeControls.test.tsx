@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// The bottom bar's right-hand cluster (docs/specs/007-editor/live-app.md "Tab bar"): the Get Started button leads it,
+// The bottom bar's right-hand cluster (docs/specs/007-editor/live-app.md "Tab bar"): the Learn button leads it,
 // immediately left of Tools, then Settings; with no tour on offer, Tools leads.
 
 import { act, cleanup, render, screen } from '@testing-library/react';
@@ -37,11 +37,11 @@ function Bar() {
 }
 
 describe('ChromeControls order', () => {
-  it('puts Get Started first, immediately left of Tools, then Settings', () => {
+  it('puts Learn first, immediately left of Tools, then Settings', () => {
     render(<Bar />);
     act(() => publishTourOffer('draw', { id: 'draw', name: 'Draw', rank: 1, start: () => {} }));
     const order = controls();
-    expect(order[0]).toBe('Get Started, Start Draw Tour');
+    expect(order[0]).toBe('Learn');
     expect(order[1]).toBe('Tools');
     expect(order.indexOf('Settings')).toBeGreaterThan(1);
     expect(order).not.toContain('Search');
@@ -50,7 +50,7 @@ describe('ChromeControls order', () => {
   it('leads with Tools while no tour is on offer', () => {
     render(<Bar />);
     expect(controls()[0]).toBe('Tools');
-    expect(controls().some((c) => c?.startsWith('Get Started'))).toBe(false);
+    expect(controls().some((c) => c?.startsWith('Learn'))).toBe(false);
   });
 });
 

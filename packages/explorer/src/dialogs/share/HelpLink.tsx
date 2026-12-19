@@ -1,9 +1,10 @@
-// A help article, opened in a new tab; nothing where the host has no article. Three looks, livediagram's
+// A help article, opened in a new tab; nothing where the host has no article. Four looks, livediagram's
 // HelpArticleLink from before the Explorer split: `icon`, a bare "?" beside a label; `labelled`, "? Help" in a
-// dialog's header row; `text`, "Learn More" after a hint. A hover card names the first two; "Learn More" says
-// where it goes in its own words, so it has none.
+// dialog's header row; `text`, "Learn More" after a hint; `header`, Help's half of a modal's, drawer's or panel's
+// Help and close pill (@liveworkspace/ui HeaderHelpLink), handed to the header's `help`. A hover card names all but
+// "Learn More", which says where it goes in its own words.
 
-import { HoverCard } from '@liveworkspace/ui';
+import { HeaderHelpLink, HoverCard } from '@liveworkspace/ui';
 import { ArrowOutGlyph } from './glyphs';
 
 export function HelpLink({
@@ -16,9 +17,11 @@ export function HelpLink({
   // Its name, and the hover card's title.
   label: string;
   description?: string;
-  variant?: 'icon' | 'labelled' | 'text';
+  variant?: 'icon' | 'labelled' | 'text' | 'header';
 }) {
   if (!href) return null;
+  if (variant === 'header')
+    return <HeaderHelpLink href={href} title={label} description={description} />;
   const common = { href, target: '_blank', rel: 'noreferrer noopener' } as const;
   if (variant === 'text') {
     return (

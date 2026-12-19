@@ -3,10 +3,12 @@
 // Who made the page, in the top row's left while it is read (docs/specs/030-knowledgebase/page-surface.md "Who made
 // the page"; owner, 2026-11-21: "the avatars of everybody who has created or edited that page, creator first, then all
 // the editors, hovering the avatar shows their name"): discs side by side in Page Health's order (owner 2026-11-22: not stacked) (the first writer
-// first), an agent as a sparkle, a person by their initials on their presence colour, as their cursor and avatar wear
-// it in every app (Work Tracker 1497: their own where Page Health's read brought it, else the one Automatic picks from
-// their name). Hovering or focusing one
+// first), a person by their initials on their presence colour, as their cursor and avatar wear it in every app (Work
+// Tracker 1497: their own where Page Health's read brought it, else the one Automatic picks from their name), an agent
+// as a sparkle on its owner's colour (Work Tracker 1888), so whose agent it is reads without a hover; an agent whose
+// owner nobody here can name keeps the brand tint. Hovering or focusing one
 // names them. Edit mode gives the row to the formatting controls, so it shows only while reading.
+import type { HTMLAttributes } from 'react';
 import { GUEST_DISC_TINT, GUEST_NAME, isGuestName } from './guest-disc';
 import type { PageAuthorStamp } from '@liveknowledge/api-schema';
 import { IDENTITY_FILL, Tooltip, identityVars } from '@liveknowledge/ui';
@@ -19,12 +21,12 @@ import { useKnowledgePeople, usePageKnowledge } from './usePageKnowledge';
 /** How many discs stand in the row; the rest are counted in a last "+N" disc. */
 export const STACK_MAX = 6;
 
-type Maker = {
+export type Maker = {
   key: string;
   name: string;
   ai: boolean;
   role: string;
-  /** A person's presence colour; absent for an agent and a guest. */
+  /** A person's presence colour, an agent's its owner's; absent for a guest and an agent nobody here can name. */
   color?: string;
 };
 
@@ -37,18 +39,50 @@ export function makersOf(
 ): Maker[] {
   return editors.map((s, i) => {
     const ai = s.kind === 'ai';
+    const owner = nameOf(s.by);
     // An agent names the person it wrote for: "Claude for Priya Shah" (verification.md "An agent acting for a person").
-    const name = ai
-      ? agentForPerson(s.agent, nameOf(s.by), 'An Agent')
-      : (nameOf(s.by) ?? GUEST_NAME);
+    const name = ai ? agentForPerson(s.agent, owner, 'An Agent') : (owner ?? GUEST_NAME);
+    // A person's colour from their name, an agent's from its owner's, so the two read as one person's.
+    const colourOf = ai ? owner : isGuestName(name) ? undefined : name;
     return {
-      key: `${ai ? 'ai' : 'p'}:${ai ? s.agent : s.by}`,
+      // Two people's agents of one name are two discs (Work Tracker 1888): an agent's key names its owner.
+      key: ai ? `ai:${s.by}:${s.agent ?? ''}` : `p:${s.by}`,
       name,
       ai,
       role: i === 0 ? 'Created' : 'Edited',
-      ...(ai || isGuestName(name) ? {} : { color: presenceColourOf(name, colors[s.by]) }),
+      ...(colourOf ? { color: presenceColourOf(colourOf, colors[s.by]) } : {}),
     };
   });
+}
+
+/** One maker's disc: a person's initials on their colour, an agent's sparkle on its owner's, the brand tint for an
+ *  agent nobody here can name and a person icon for a guest. The page header's row and Recent's rows (Work Tracker
+ *  1900) both draw it; each brings its size and what the disc does. */
+export function MakerDisc({
+  maker,
+  className,
+  ...rest
+}: { maker: Pick<Maker, 'name' | 'ai' | 'color'>; className: string } & Omit<
+  HTMLAttributes<HTMLSpanElement>,
+  'className' | 'style' | 'children'
+>) {
+  const m = maker;
+  return (
+    <span
+      {...rest}
+      style={m.color ? identityVars(m.color) : undefined}
+      className={`${className} ${m.color ? IDENTITY_FILL : m.ai ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200' : GUEST_DISC_TINT}`}
+    >
+      {/* The sparkle takes the fill's ink, so it reads on every colour in both appearances. */}
+      {m.ai ? (
+        <AgentsIcon />
+      ) : m.color ? (
+        <span className="text-optical-centre">{initialsOf(m.name)}</span>
+      ) : (
+        <MakerPersonIcon />
+      )}
+    </span>
+  );
 }
 
 const DISC =
@@ -67,21 +101,13 @@ export function PageMakersStackView({ makers }: { makers: readonly Maker[] }) {
       {shown.map((m) => (
         <li key={m.key}>
           <Tooltip label={`${m.name}, ${m.role}`}>
-            <span
+            <MakerDisc
+              maker={m}
               tabIndex={0}
               role="img"
               aria-label={`${m.name}, ${m.role}`}
-              style={m.color ? identityVars(m.color) : undefined}
-              className={`${DISC} ${m.color ? IDENTITY_FILL : m.ai ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-200' : GUEST_DISC_TINT}`}
-            >
-              {m.color ? (
-                <span className="text-optical-centre">{initialsOf(m.name)}</span>
-              ) : m.ai ? (
-                <AgentsIcon />
-              ) : (
-                <MakerPersonIcon />
-              )}
-            </span>
+              className={DISC}
+            />
           </Tooltip>
         </li>
       ))}

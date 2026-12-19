@@ -32,7 +32,9 @@ import {
   isPersonless,
   isTimeTrigger,
   AUTOMATION_CHECKLIST_ITEMS_MAX,
+  AUTOMATION_CREATE_FIELDS_MAX,
   AUTOMATION_TYPE_MAPS_MAX,
+  type AutomationCreateField,
   type AutomationAction,
   type AutomationAi,
   type AutomationBranch,
@@ -201,6 +203,7 @@ function readAction(v: unknown, path: string, place: ValuePlace = {}): Automatio
         ...(a['linkField'] !== undefined
           ? { linkField: id(a['linkField'], `${path}.linkField`) }
           : {}),
+        ...createFill(a, path, place),
       };
     }
     case 'email': {
@@ -214,10 +217,12 @@ function readAction(v: unknown, path: string, place: ValuePlace = {}): Automatio
               ? { person: id(to['person'], `${path}.to.person`) }
               : to['addresses'] !== undefined
                 ? { addresses: readAddresses(to['addresses'], `${path}.to.addresses`) }
-                : refuse(
-                    `${path}.to`,
-                    `${path}.to must be the assignee, whoever triggered it, a person, or addresses`,
-                  );
+                : to['field'] !== undefined
+                  ? { field: id(to['field'], `${path}.to.field`) }
+                  : refuse(
+                      `${path}.to`,
+                      `${path}.to must be the assignee, whoever triggered it, a person, addresses or an Email field`,
+                    );
       return {
         kind: 'email',
         to: recipient,
@@ -315,6 +320,45 @@ function readTypeMap(raw: unknown, path: string): { from: string; to: string }[]
     seen.add(to);
     return { from: id(o['from'], `${path}.${i}.from`), to };
   });
+}
+
+// Create Card's Description and fields (spec "Create Card's Description and fields"): a Description that is empty, or
+// no fields, are left out; each field once, its text 1 to AUTOMATION_TEXT_MAX with values. What the plan's types say
+// of each field is set-field-check.ts's, on save.
+function createFill(
+  a: Obj,
+  path: string,
+  place: ValuePlace,
+): { description?: string; fields?: AutomationCreateField[] } {
+  const out: { description?: string; fields?: AutomationCreateField[] } = {};
+  if (a['description'] !== undefined) {
+    const description = text(a['description'], `${path}.description`, AUTOMATION_TEXT_MAX, {
+      ...place,
+      empty: true,
+    });
+    if (description.trim()) out.description = description;
+  }
+  const raw = a['fields'];
+  if (raw === undefined) return out;
+  if (!Array.isArray(raw) || raw.length > AUTOMATION_CREATE_FIELDS_MAX)
+    refuse(
+      `${path}.fields`,
+      `${path}.fields must hold up to ${AUTOMATION_CREATE_FIELDS_MAX} fields`,
+    );
+  const seen = new Set<string>();
+  const fields = (raw as unknown[]).map((f, i) => {
+    const o = obj(f, `${path}.fields.${i}`);
+    const field = id(o['field'], `${path}.fields.${i}.field`);
+    if (seen.has(field))
+      refuse(`${path}.fields.${i}.field`, `${path}.fields.${i}.field sets each field once`);
+    seen.add(field);
+    return {
+      field,
+      text: text(o['text'], `${path}.fields.${i}.text`, AUTOMATION_TEXT_MAX, place),
+    };
+  });
+  if (fields.length) out.fields = fields;
+  return out;
 }
 
 // The actions of an If / Else or a branch: never a step `refused` names (said as `where`).

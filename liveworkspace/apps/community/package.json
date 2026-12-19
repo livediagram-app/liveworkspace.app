@@ -20,6 +20,8 @@
   "dependencies": {
     "@liveworkspace/auth-client": "workspace:*",
     "@liveworkspace/community": "workspace:*",
+    "@liveworkspace/feedback": "workspace:*",
+    "@liveworkspace/media": "workspace:*",
     "@liveworkspace/platform-kit": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*"
   },

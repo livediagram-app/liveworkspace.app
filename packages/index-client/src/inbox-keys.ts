@@ -14,6 +14,7 @@ import type {
   InboxThread,
 } from './types';
 import type { InboxUpdate } from './updates';
+import type { InboxCourse, InboxSignOff } from './courses';
 
 /** The longest row key the index keeps read state for. */
 export const INBOX_ROW_KEY_MAX = 300;
@@ -46,6 +47,14 @@ export const cardNoticeKey = (r: Pick<InboxCardNotice, 'id'>) => `m:${r.id}`;
 /** An update's: its app, item and id, the key its notice opens the Inbox at. */
 export const updateKey = (r: Pick<InboxUpdate, 'app' | 'itemId' | 'id'>) =>
   `u:${r.app}:${r.itemId}:${r.id}`;
+/** A course's: its app, item and course, the key its notice opens the Inbox at. */
+export const courseKey = (r: Pick<InboxCourse, 'app' | 'itemId' | 'courseId'>) =>
+  `c:${r.app}:${r.itemId}:${r.courseId}`;
+
+/** A sign-off's: its app, item, course, question and learner, the key its notice opens the Inbox at. */
+export const signOffKey = (
+  r: Pick<InboxSignOff, 'app' | 'itemId' | 'courseId' | 'questionId' | 'learnerId'>,
+) => `o:${r.app}:${r.itemId}:${r.courseId}:${r.questionId}:${r.learnerId}`;
 
 /** Every row key an Inbox answer lists (the shares, which no row draws, aside). */
 export function inboxRowKeys(r: Omit<InboxResponse, 'read'>): string[] {
@@ -56,6 +65,8 @@ export function inboxRowKeys(r: Omit<InboxResponse, 'read'>): string[] {
     ...(r.accessRequests ?? []).map(requestKey),
     ...(r.suggestions ?? []).map(suggestionKey),
     ...(r.updates ?? []).map(updateKey),
+    ...(r.courses ?? []).map(courseKey),
+    ...(r.signOffs ?? []).map(signOffKey),
     ...(r.calls ?? []).map(callKey),
     ...(r.notices ?? []).map(noticeKey),
     ...(r.cardNotices ?? []).map(cardNoticeKey),

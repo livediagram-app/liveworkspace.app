@@ -52,6 +52,14 @@ export function Glyph({ children }: { children: ReactNode }) {
 }
 
 export const FEATURE_ICONS: Record<string, ReactNode> = {
+  // A route: two points joined by a winding line, as the tool's own icon.
+  trace: (
+    <Glyph>
+      <circle cx="6" cy="19" r="3" />
+      <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+      <circle cx="18" cy="5" r="3" />
+    </Glyph>
+  ),
   // User Interface.
   'panel-layout': (
     <Glyph>
@@ -350,6 +358,14 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M18 3v4M16 5h4" />
     </Glyph>
   ),
+  // A clipboard with a tick: a tab looked over and found sound.
+  'diagram-check': (
+    <Glyph>
+      <rect x="8" y="2" width="8" height="4" rx="1" />
+      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+      <path d="m9 14 2 2 4-4" />
+    </Glyph>
+  ),
   'event-storming-boards': (
     <Glyph>
       <rect x="2.5" y="4" width="8" height="8" rx="1" transform="rotate(-4 6.5 8)" />
@@ -466,6 +482,13 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
     </Glyph>
   ),
   // A lightning bolt inside a turning loop: a rule that runs on its own, again and again.
+  // A speech bubble with the AI sparkle in it: a question answered from the work itself.
+  'ask-ai': (
+    <Glyph>
+      <path d="M4 5h16v11H9l-5 4Z" />
+      <path d="m12 7.5.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" />
+    </Glyph>
+  ),
   automations: (
     <Glyph>
       <path d="M4.5 12a7.5 7.5 0 0112.9-5.2" />
@@ -1380,6 +1403,18 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M5 13.5h6" />
       <path d="M15.5 17.5l3.5-7 3.5 7" />
       <path d="M16.8 14.8h4.4" />
+    </Glyph>
+  ),
+  // Canvas category: Find & Replace, as the tool's own icon (two lines swapped by a curved arrow).
+  'find-and-replace': (
+    <Glyph>
+      <path d="M14 4a1 1 0 0 1 1-1" />
+      <path d="M15 10a1 1 0 0 1-1-1" />
+      <path d="M21 4a1 1 0 0 0-1-1" />
+      <path d="M21 9a1 1 0 0 1-1 1" />
+      <path d="m3 7 3 3 3-3" />
+      <path d="M6 10V5a2 2 0 0 1 2-2h2" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
     </Glyph>
   ),
   // Canvas category: Undo / Redo.

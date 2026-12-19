@@ -184,6 +184,17 @@ describe('readRoomContentSummary', () => {
     expect(ownerId).toBeNull();
   });
 
+  it('reads its `leadSql` from the first tab alone, as text, and null when that says nothing', async () => {
+    const { db, raw } = summaryDb();
+    tab(raw, 't1', '{"elements":[],"lead":"slide"}', 0, 0);
+    tab(raw, 't2', '{"elements":[],"lead":"article"}', 0, 1);
+    const lead = { ...SHAPE, leadSql: "json_extract(t.data, '$.lead')" };
+    expect((await readRoomContentSummary(db, lead, 'doc')).summary.lead).toBe('slide');
+    const none = summaryDb();
+    tab(none.raw, 't1', '{"elements":[]}', 0, 0);
+    expect((await readRoomContentSummary(none.db, lead, 'doc')).summary.lead).toBeNull();
+  });
+
   it("takes a body that is not JSON, one with elements, or the product's own content as content", async () => {
     for (const [data, contentWhen, has] of [
       ['{"elements":[]}', [], false],

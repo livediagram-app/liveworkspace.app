@@ -22,7 +22,8 @@ nothing reads them back.
   - **internal**: a value only the Workers know, generated in process (a key two or more Workers share, or a
     Worker's own signing or sealing secret);
   - **pasted**: a value from outside (a Google, Stripe, Turnstile, GitHub or Cloudflare Realtime credential, the
-    accounts client an app was registered as, the operator's admin token), typed in once at install;
+    accounts client an app was registered as, the operator's admin token, the secret a liveplanner Incoming Webhook
+    rule minted, such as Send Feedback's `FEEDBACK_WEBHOOK_SECRET`), typed in once at install;
   - **manual**: set by hand for a one-off and never asked for (the old site's migration keys, and the AI key
     secret's previous value while its own rotation runs).
 - **Whether it rotates,** and when it doesn't, why.

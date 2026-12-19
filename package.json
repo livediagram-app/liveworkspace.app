@@ -81,6 +81,9 @@
     },
     "patchedDependencies": {
       "@better-auth/oauth-provider@1.7.16": "patches/@better-auth__oauth-provider@1.7.16.patch"
-    }
+    },
+    "ignoredOptionalDependencies": [
+      "@napi-rs/canvas"
+    ]
   }
 }

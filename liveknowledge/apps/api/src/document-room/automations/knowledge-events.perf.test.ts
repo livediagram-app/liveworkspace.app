@@ -3,7 +3,7 @@ import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time
 import { ANA, DOC, box, roomWorld, type RoomWorld } from './test-automation-world';
 
 // docs/specs/013-workspace/blueprints/automations.md "Cost on the hot paths": a Page Health save (verify, owner,
-// Always in Context) and a logged question (report_gap, an agent's empty search, Ask) are the knowledgebase's own
+// Always in Context) and a logged question (report_gap, Ask) are the knowledgebase's own
 // triggers' call sites. With no rule on, each pays one Set lookup and reads nothing; with a rule on, a save adds the
 // queue's insert and a question one indexed SELECT on its key. Timed in CPU time per call through the real room on
 // node:sqlite, as the fastest of several rounds. Measured on an M-series Mac under a load average of 6 to 8, per whole

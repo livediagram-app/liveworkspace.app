@@ -1,6 +1,7 @@
 import { withInlineIcon, type Element } from '@livediagram/document';
 
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
+import { isIconSwapTarget } from '@/lib/icon-swap-target';
 import { track } from '@/lib/telemetry';
 
 interface InlineIconMutatorsDeps {
@@ -40,8 +41,10 @@ export function useInlineIconMutators({
   ) => {
     if (editsBlocked) return;
     const target = elements.find((e) => e.id === elementId);
-    // Onto an icon: the icon becomes the dropped one, keeping its box, place and style.
+    // Onto an icon: the icon becomes the dropped one, keeping its box, place and style. Never an icon acting as a
+    // shape: its glyph is the shape the person drew (a folder), not one to swap.
     if (target?.type === 'shape' && target.shape === 'icon') {
+      if (!isIconSwapTarget(target)) return;
       if (target.iconId === iconId) return;
       commit((els) =>
         els.map((e) => (e.id === elementId && e.type === 'shape' ? withInlineIcon(e, iconId) : e)),
@@ -92,7 +95,13 @@ export function useInlineIconMutators({
       const source = els.find((e) => e.id === sourceId);
       const glyph =
         source && source.type === 'shape' && source.shape === 'icon' ? source.iconId : undefined;
-      if (!glyph) return els;
+      const target = els.find((e) => e.id === targetId);
+      // An icon acting as a shape is never swapped, so the dragged icon is not used up.
+      if (
+        !glyph ||
+        (target?.type === 'shape' && target.shape === 'icon' && !isIconSwapTarget(target))
+      )
+        return els;
       return els
         .filter((e) => e.id !== sourceId)
         .map((e) => {

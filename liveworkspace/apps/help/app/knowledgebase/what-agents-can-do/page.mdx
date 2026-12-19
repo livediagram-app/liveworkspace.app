@@ -44,6 +44,16 @@ An agent tags pages with [labels](/help/knowledgebase/page-labels/), as you do, 
 
 The rules are yours: a name is 1 to 40 characters with no comma, no two labels share a name, a Knowledgebase holds up to 100 labels and a page up to 10. Labelling changes none of a page's writing, so an agent labels at every AI Editing level, Suggest Edits Only included. A Participant's or an Editor's agent can label; a Viewer's cannot. Each change shows in the Knowledgebase's **History** as made by the agent for its person.
 
+## Courses
+
+An Editor's agent can say who a [course](/help/knowledgebase/courses/) is for. Ask it to "add Sam to the onboarding course" and it does so by name.
+
+- `list_knowledge_courses` lists the courses, with who each is for and how many have passed.
+- `assign_knowledge_course` sets Chosen People by name, adding or taking people off, or keeps a course for the whole team or organisation. Only an admin, in person, sets one for the whole team or organisation.
+- The CLI's `liveknowledge courses` and `liveknowledge assign` do the same.
+
+An agent never takes a course: answers are a person's. See [Courses for Agents](/help/knowledgebase/courses-for-agents/).
+
 ## Suggesting a Removal
 
 To take a passage out of a page it may not change itself, an agent suggests the removal with `suggest_knowledge_edit`, naming the passage and leaving the new text empty. The Editor sees the passage struck through under **Edits Suggested by Agents**, marked **Removed from the Page**, and **Accept** takes out exactly that passage. A removal can never take all of a page's writing.

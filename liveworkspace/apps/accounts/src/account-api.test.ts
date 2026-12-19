@@ -653,6 +653,25 @@ describe('the account API, for the apps', () => {
     expect((await people(undefined, 'merge-key', 'GET')).status).toBe(404);
   });
 
+  it("answers the teams of a team's organisation to the index's key alone", async () => {
+    const made = await call('/teams', { method: 'POST', body: { name: 'Learning' } });
+    const team = (await made.json()) as { id: string };
+    const ask = (body: unknown, key = 'merge-key') =>
+      handleAccountApi(
+        new Request(`${BASE}/api/account/index/organisation-teams`, {
+          method: 'POST',
+          headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+        { ...env, INDEX_MERGE_KEY: 'merge-key' },
+        auth,
+      );
+    expect(await (await ask({ teamId: team.id })).json()).toEqual({ teams: [team.id] });
+    expect(await (await ask({ teamId: 'team_nobody' })).json()).toEqual({ teams: [] });
+    expect((await ask({ teamId: 7 })).status).toBe(400);
+    expect((await ask({ teamId: team.id }, 'nope')).status).toBe(401);
+  });
+
   it('refuses wrong client credentials', async () => {
     const response = await internal(
       '/teams/changes',

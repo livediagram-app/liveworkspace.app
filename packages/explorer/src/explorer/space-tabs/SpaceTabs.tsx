@@ -38,7 +38,7 @@ import {
 import { TrashIcon } from '../../ui/icons';
 import { registerControlsSlot } from './controls-slot';
 import { useExplorer } from '../context';
-import { dashboardViewOf, useAssetKinds, useTrashTabCount } from './hooks';
+import { useAssetKinds, useTrashTabCount } from './hooks';
 import {
   ASSET_LABELS,
   assetKindOfView,
@@ -120,16 +120,14 @@ export function SpaceTabs({
   }
   const open = unfolded ?? kind !== null;
 
-  // An emptied Trash, or a Trash page opened on one that holds nothing, lands on the space's first tab: never a blank
-  // page.
+  // An emptied Trash, or a Trash page opened on one that holds nothing, lands on the space's first tab, Files: never a
+  // blank page.
   const emptyTrash = current === 'trash' && trashCount === 0;
   const team = teamOfSpace(space);
   const offline = 'offline' in space;
   useEffect(() => {
     if (!emptyTrash) return;
-    navigate(offline ? filesViewOf({ offline: true }) : dashboardViewOf({ team })!, {
-      replace: true,
-    });
+    navigate(filesViewOf(offline ? { offline: true } : { team }), { replace: true });
   }, [emptyTrash, navigate, offline, team]);
 
   // The keys the arrows walk: the tabs, with the open folder's kinds after its chip.

@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import { Button } from '@livediagram/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { EntityField, FieldRemap } from '@livediagram/document';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
@@ -44,6 +45,7 @@ export function EntityFieldsDialog({
             ? `Each field of ${name.trim()}: a key, a name and a type.`
             : 'A key, a name and a type each.'
         }
+        help={<HelpArticleLink article="entities" variant="header" />}
         onClose={close}
         underHandle
       />

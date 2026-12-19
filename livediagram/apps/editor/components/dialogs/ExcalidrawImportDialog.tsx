@@ -26,7 +26,7 @@ export function ExcalidrawImportDialog({
         titleId={titleId}
         title={EXCALIDRAW_IMPORT_TITLE}
         subtitle="Each file becomes its own canvas."
-        actions={<HelpArticleLink article="importTabs" size="md" />}
+        help={<HelpArticleLink article="importTabs" variant="header" />}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-6 py-5">

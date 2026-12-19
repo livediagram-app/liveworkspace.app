@@ -3,6 +3,7 @@
 // field never breaks a formula. Both ways go through the tokenizer and parser, never a regex over the text.
 import type { CustomFieldDef, CustomFieldKind, ItemTypeDef } from '../item-types';
 import { isNewerField } from '../newer-fields';
+import { crossPlanCalcRefusal, isCrossPlanField } from '../cross-plan-links';
 import { typeFieldLabel } from '../built-in-field-labels';
 import { FORMULA_MAX } from './limits';
 import { functionNamed } from './functions';
@@ -77,8 +78,10 @@ export function formulaScopeOf(type: ScopeType): FormulaScope {
       // A field a newer liveplanner made holds a value this build cannot read (item-types.md "Fields from a newer
       // version").
       const why = isNewerField(custom) ? NEWER_UNREADABLE : UNREADABLE[custom.kind];
-      if (why) {
-        const reason = `${why} can't be used in a formula`;
+      // A Card field linking to another plan's cards (item-types.md "Calculations stay within one plan").
+      const crossPlan = isCrossPlanField(custom) ? crossPlanCalcRefusal(custom.label) : null;
+      if (why || crossPlan) {
+        const reason = crossPlan ?? `${why} can't be used in a formula`;
         unreadable.set(custom.label.toLowerCase(), reason);
         unreadable.set(id, reason);
         continue;

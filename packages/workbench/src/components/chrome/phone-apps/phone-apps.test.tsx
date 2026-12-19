@@ -3,6 +3,7 @@
 // in place of the hamburger, the corner card gone with its actions in the Apps drawer, per role, and the desktop as it
 // was.
 import { act, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
+import { explorerItemHrefHere } from '@liveworkspace/account-menu/explorer-item';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetWorkbenchForTests } from '../../../bindings';
@@ -239,7 +240,11 @@ describe('on a phone', () => {
     editor({ onToggle });
     await openApps();
     const explorer = within(drawer()).getByRole('link', { name: 'Explorer' });
+    // The account menu's Explorer item (Work Tracker 1877): straight to the liveworkspace Explorer on the item, with
+    // the same four-tile icon (explorer-item.test.tsx holds every app's address; this page is no app's).
+    expect(explorer.getAttribute('href')).toBe(explorerItemHrefHere('d1'));
     expect(explorer.getAttribute('href')).toBe('/explorer?item=d1');
+    expect(explorer.querySelectorAll('svg rect')).toHaveLength(4);
     fireEvent.click(explorer);
     expect(onToggle).not.toHaveBeenCalled();
     const inboxLink = within(drawer()).getByRole('link', { name: /^Inbox/ });

@@ -58,7 +58,6 @@ describe('palette layouts', () => {
       'concepts',
       'components',
       'icons',
-      'brands',
       'library',
       'media',
       'data',
@@ -73,7 +72,10 @@ describe('palette layouts', () => {
       .tiles!.find((t) => t.id === 'components:devices')!;
     expect(row.parentOf).toBe('devices');
     expect(row.variants!.map((t) => t.id)).toEqual(tilesForCategory('devices').map((t) => t.id));
-    expect(cats.find((c) => c.id === 'icons')!.stickers).toBe(true);
+    // Stickers, Tech and Brands are the Icons category's sides (Work Tracker 1910), offered wherever Icons is.
+    expect(cats.map((c) => c.id)).not.toContain('brands');
+    expect(paletteCategoryOffered('pages', 'technology')).toBe(true);
+    expect(paletteCategoryOffered('pages', 'brands')).toBe(true);
     expect(paletteCategoryOffered('pages', 'stickers')).toBe(true);
     expect(paletteCategoryOffered('pages', 'devices')).toBe(false);
   });
@@ -131,18 +133,25 @@ describe('palette layouts', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toContain('devices:phone');
     expect(ids).not.toContain('components:devices');
-    expect([...design.catalogues]).toEqual(['icons', 'stickers', 'brands']);
-    expect([...paletteOffer('pages', { pagesKind: 'logo' }).catalogues]).toEqual([
-      'icons',
-      'brands',
-    ]);
+    // The Icons category's four sides, on every page kind (Work Tracker 1910).
+    for (const pagesKind of ['design', 'wireframe', 'logo'] as const)
+      expect([...paletteOffer('pages', { pagesKind }).catalogues], pagesKind).toEqual([
+        'icons',
+        'stickers',
+        'technology',
+        'brands',
+      ]);
   });
 
-  // docs/specs/010-palette/technology-icons.md "Not in the palette": no kind offers Technology, so neither Search does.
-  it('has no Technology category, in any page kind', () => {
+  // docs/specs/010-palette/technology-icons.md "In the palette": Tech and Brands are the Icons category's sides, not
+  // categories of their own, so every page kind offers them and both Searches find them.
+  it('has no Technology or Brands category, and offers both as sides of Icons in every page kind', () => {
     expect(PALETTE_CATEGORIES.map((c) => c.id)).not.toContain('technology');
-    for (const pagesKind of ['design', 'wireframe', 'logo'] as const)
-      expect(paletteCategoryOffered('pages', 'technology', { pagesKind }), pagesKind).toBe(false);
+    expect(PALETTE_CATEGORIES.map((c) => c.id)).not.toContain('brands');
+    for (const pagesKind of ['design', 'wireframe', 'logo'] as const) {
+      expect(paletteCategoryOffered('pages', 'technology', { pagesKind }), pagesKind).toBe(true);
+      expect(paletteCategoryOffered('pages', 'brands', { pagesKind }), pagesKind).toBe(true);
+    }
   });
 
   it('picks twelve Popular tiles, each reachable from another Pages category', () => {
@@ -156,7 +165,7 @@ describe('palette layouts', () => {
     for (const id of popular) expect(reachable.has(id), id).toBe(true);
   });
 
-  it('gives a logo page its own palette: Draw, Shapes, Write, Icons, Brands, Media (logo-pages.md)', () => {
+  it('gives a logo page its own palette: Draw, Shapes, Write, Icons, Media (logo-pages.md)', () => {
     const logo = paletteCategoriesFor('pages', { pagesKind: 'logo' });
     expect(logo.map((c) => c.id)).toEqual([
       'popular',
@@ -164,12 +173,12 @@ describe('palette layouts', () => {
       'shapes',
       'write',
       'icons',
-      'brands',
       'library',
       'media',
     ]);
-    // A logo's Icons is the glyphs alone: no Stickers side.
-    expect(logo.find((c) => c.id === 'icons')!.stickers).toBeUndefined();
+    // A logo's Icons has all four sides, as every palette's (Work Tracker 1910).
+    expect(paletteCategoryOffered('pages', 'stickers', { pagesKind: 'logo' })).toBe(true);
+    expect(paletteCategoryOffered('pages', 'technology', { pagesKind: 'logo' })).toBe(true);
     const tilesOf = (id: string) => logo.find((c) => c.id === id)!.tiles!.map((t) => t.id);
     expect(tilesOf('draw')).toEqual([
       'logo:pen',
@@ -235,17 +244,6 @@ describe('the Pages kinds', () => {
         cats.filter((c) => c.id !== 'popular').flatMap((c) => (c.tiles ?? []).map((t) => t.id)),
       );
       for (const id of popular) expect(rest.has(id), `${kind}: ${id}`).toBe(true);
-    }
-  });
-});
-
-// docs/specs/010-palette/brand-icons.md: Brands sits after Icons in every page kind, and both Searches offer it.
-describe('the Brands category', () => {
-  it('follows Icons in every page kind, and is a catalogue the Searches offer', () => {
-    for (const pagesKind of ['design', 'wireframe', 'logo'] as const) {
-      const ids = paletteCategoriesFor('pages', { pagesKind }).map((c) => c.id);
-      expect(ids.indexOf('brands'), pagesKind).toBe(ids.indexOf('icons') + 1);
-      expect(paletteOffer('pages', { pagesKind }).catalogues.has('brands'), pagesKind).toBe(true);
     }
   });
 });

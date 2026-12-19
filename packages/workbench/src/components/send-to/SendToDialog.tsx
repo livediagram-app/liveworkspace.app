@@ -9,6 +9,7 @@ import { BrandMark, type BrandApp } from '@liveworkspace/brand';
 import type { DocumentSendKind } from '@liveworkspace/index-client';
 import type { AppName } from '@liveworkspace/sites';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { sendToHeroArt } from '@liveworkspace/ui/dialog-hero-art/send-to';
 import { workbench } from '../../bindings';
 import { indexClient } from '../../lib/index-client';
@@ -137,6 +138,7 @@ export function SendToDialog({
         titleId={titleId}
         title="Send To"
         subtitle="Take what's selected to another app. It stays as it is here."
+        help={workbenchHelp('sendTo')}
         onClose={onClose}
       />
       <div className="overflow-y-auto px-4 py-5 sm:px-6">

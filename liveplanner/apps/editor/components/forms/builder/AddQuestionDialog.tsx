@@ -11,6 +11,7 @@ import {
   type PickerSection,
 } from '@liveworkspace/automations-ui/tile-picker/TilePicker';
 import { TONES, type SceneTone } from '@liveworkspace/ui/tile-picker/tile-scene';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { addQuestionHeroArt } from './AddQuestionHeroArt';
 import { CONTENT_BLOCK_ICONS, QUESTION_TYPE_ICONS } from './question-icons';
 import { QUESTION_GROUPS, QUESTION_LINES, contentKind, type AddKind } from './question-groups';
@@ -67,6 +68,7 @@ export function AddQuestionDialog({
       emptyHint="Try another word, such as “date”, “email”, “stars” or “picture”."
       sections={sections}
       onPick={onPick}
+      help={<HelpArticleLink article="planForms" variant="header" />}
       onClose={onClose}
     />
   );

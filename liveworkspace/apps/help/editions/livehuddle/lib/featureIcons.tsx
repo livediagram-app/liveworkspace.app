@@ -9,6 +9,7 @@ import {
   lucideFolder,
   lucideFootprints,
   lucideHeadphones,
+  lucideHourglass,
   lucideLayoutGrid,
   lucideMagnet,
   lucidePanelLeft,
@@ -414,6 +415,13 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <Prims prims={lucideCalendarClock} />
     </Glyph>
   ),
+  // An hourglass: a month's call minutes running down. Not a clock (timer and attendance hold those) nor headphones
+  // (proximity-audio's).
+  'call-minutes': (
+    <Glyph>
+      <Prims prims={lucideHourglass} />
+    </Glyph>
+  ),
   // A stopwatch, not a clock: the crown and lugs are what separate it from the
   // two clock badges already in the set.
   timer: (
@@ -719,6 +727,13 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
     </Glyph>
   ),
   // A lightning bolt inside a turning loop: a rule that runs on its own, again and again.
+  // A speech bubble with the AI sparkle in it: a question answered from the work itself.
+  'ask-ai': (
+    <Glyph>
+      <path d="M4 5h16v11H9l-5 4Z" />
+      <path d="m12 7.5.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" />
+    </Glyph>
+  ),
   automations: (
     <Glyph>
       <path d="M4.5 12a7.5 7.5 0 0112.9-5.2" />

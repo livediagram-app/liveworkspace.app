@@ -70,8 +70,11 @@ day's count (`event_counts`: one row per UTC day, app and event, holding how man
 written in one transaction, so the two never disagree. The dashboard reads only the day counts; the
 rows are the record the counts can always be rebuilt from.
 
-**From a browser**, each app buffers events and sends them in batches, with `navigator.sendBeacon`
-on page hide. The batching is one engine for every sender, `@liveworkspace/telemetry/emitter`
+**From a browser**, each app buffers events and sends them in batches, on page hide too, every request a
+`keepalive` fetch with credentials omitted, never `navigator.sendBeacon`, which always sends the page's cookies
+(on liveworkspace.app that would be the session and `lw_guest` cookies with every page-hide batch; Work Tracker
+1945). A batch past 16 KiB goes as several (`TELEMETRY_KEEPALIVE_BODY_MAX`), so the page-hide sends stay inside
+the 64 KiB the browser lets keepalive requests carry between them. The batching is one engine for every sender, `@liveworkspace/telemetry/emitter`
 (`createTelemetryEngine`). The browser side around it (the opt-out rule, the public sites' tracker,
 client error tracking, timings, page hide) is `@liveworkspace/telemetry-client`, also shared; each
 app's `@<app>/telemetry-client` only binds it to the app: its name here, the key its preferences are
@@ -155,7 +158,8 @@ Workbench) reports the same events through its own hosts, so each is counted onc
 counts the app's daily return, `Participant·Returned·Anonymous` / `Authenticated`, once the person is
 known, exactly as the app's editor and `/new` do: through the one gate (`createDailyReturn` in
 `@liveworkspace/telemetry-client`) and the app's own `<app>:v2:last-active-day` key on that origin, so the
-first open of the day wins wherever it happens and a visitor who only opens the Explorer still counts. It
+first open of the day wins wherever it happens and a visitor who only opens the Explorer still counts (only
+once the site's cookie choice is Accept: [Consent first](#where-sign-ups-come-from)). It
 is not one of the Explorer's events: it goes out only from the app's own origin, which the service already
 takes the app's whole vocabulary from, so liveworkspace.app itself still can't send it in an app's name
 (`apps/site/lib/explorer/daily-return.ts`). On liveworkspace.app, in no app's name, nothing counts it.
@@ -192,7 +196,7 @@ the app's to report, so each change is counted once.
   vocabulary) or, for the Explorer's and a shared switch's, in its own. No app's page or Worker key can speak for
   `liveworkspace.app`.
 - **Batching.** The same engine as the apps': one request per app every 10 seconds, sooner once 25
-  events wait, and a beacon on page hide. Never one request per event.
+  events wait, and at once on page hide (a keepalive fetch, no cookies). Never one request per event.
 - **The person's choice.** Signed in, their `telemetryEnabled` setting (the `all` scope every app
   shares, on unless turned off), read with the app's settings once per page; until it is read, a
   few events wait rather than go out unasked. A guest's choice lives in each app's own browser
@@ -435,9 +439,68 @@ browser asks sites not to track (Global Privacy Control, or Do Not Track `1`), w
 this browser have telemetry off (`telemetryEnabled: false` under the app's preferences key, the key its editor
 and public sites read), in a frame (an embed on another site captures nothing, since a cookie there would be a
 third-party one), for a crawler or an automated browser, or when the build's telemetry is off
-(`NEXT_PUBLIC_TELEMETRY_ENABLED`). A person who later turns telemetry off keeps no new first touch; the cookie
-they have is read only for the one anonymous count below, and the server sends nothing at all when the api's
-own telemetry is off.
+(`NEXT_PUBLIC_TELEMETRY_ENABLED`). A person who later turns telemetry off keeps no new first touch, and the
+cookie they have is deleted on the next page that captures; the server sends nothing at all when the api's own
+telemetry is off.
+
+**Consent first (owner, 2026-12-18, Work Tracker 1946).** Neither the first-touch cookie nor the app's
+`<app>:v2:last-active-day` stamp ([Returning visitors](#the-explorer-on-liveworkspaceapp)) is strictly necessary, so
+neither is kept until the person accepts them in the **cookie choice**, a small notice in a bottom corner of each site's public pages and
+editors (below). The choice itself is kept in a strictly necessary cookie, `lw_consent` (`1` accepted, `0` declined; path `/`,
+a year, SameSite=Lax, Secure on https, on the registrable domain like the first touch), per site: each app and
+liveworkspace.app ask on their own, since they share no parent domain. Until there is a choice:
+
+- the boot script still reads the landing (and takes a carried `lw_ft` out of the address), but holds it in the
+  page's memory only; Accept writes it then (`window.__lwFirstTouch()`), so the first landing is still the one kept
+  when the person accepts on it or on a page reached from it without a reload. A `lw_first_touch` cookie a browser
+  already holds from before the choice is taken back into memory and deleted, and written again only on Accept;
+- the daily-return gate (`createDailyReturn`) reads and writes no stamp, so it reports nothing.
+
+Decline keeps nothing: the first touch is dropped, any `lw_first_touch` cookie and every `*:v2:last-active-day` key
+on the origin are deleted, and neither is written again while the choice stands. Accept keeps both from then on.
+The person's events opt-out wins over the choice, and is honoured before the choice is even asked: where it is off
+(the app's preferences in this browser; on liveworkspace.app the signed-in account's `telemetryEnabled`, which the site
+mirrors into `liveworkspace:telemetry-choice:v1` once it reads it, and the app's preferences on an app's address),
+or the browser sends Global Privacy Control or Do Not Track, the notice is never shown, nothing is kept even after an
+earlier Accept, and a `lw_first_touch` cookie already there is deleted.
+
+**The cookie choice.** One component, `ConsentNotice` (`@liveworkspace/ui/consent`), drawn by the header of every
+public page: each product's marketing pages, help centre and dashboard (the shared `SiteHeader`) and liveworkspace.app
+(the site's `Header`). It is a small card floating in the bottom-left corner, out of the page's flow (owner,
+2026-12-18: "tiny and at the bottom of the site"): it moves nothing on the page, has no overlay, timer or nag, and
+never blocks the scroll or a click outside it. On a desktop it is about 340px wide and 74px tall, 16px in from the
+corner: one short sentence ("May a cookie note which link brought you here?") on one line, then the privacy policy's
+cookie section (**Privacy**) and **Accept** and **Decline**, the same size and the same style, side by side. On a
+phone or a window under 640px it is inset 12px from the sides and bottom (above the home indicator, `safe-area-inset-bottom`),
+one row about 54px tall: the sentence and Privacy on two lines beside the two buttons. It sits clear of the share rail
+(middle of the right edge) and the toasts (bottom centre, above it), and below every menu, popover and dialog
+(`--z-chrome`), so a menu or a dialog opens over it. It enters with a short fade and rise (none under reduced motion),
+its region is announced politely (`aria-live="polite"`), and Escape never chooses: it only closes the notice when
+Cookie settings reopened it, keeping the choice. Whether it shows is decided before the first paint, by the boot
+script's `data-lw-consent` on `<html>` (`ask`, `granted`, `denied`, or `off` where nothing is kept), so server HTML is
+the same for everyone. The editors draw the same notice too (owner, 2026-12-18), in the same corner lifted clear of
+their bottom chrome: above the tab bar on a desktop (56px up), and on a phone above the tab bar and the corner's
+Undo, zoom and tools row (112px up), never over a palette flyout or a menu. An editor's sheets and dialogs live
+inside its root's stacking context, so while any modal is open (`aria-modal="true"` or an open `<dialog>`) or a start
+sheet is up (the shared `setStartPanelOpen`, which marks `<html data-lw-sheet-open>`), the notice steps aside, and it
+comes back when they close (`@liveworkspace/ui/consent-cover`). The choice is the address's one
+`lw_consent`, so someone who chose on the product's public pages is not asked again in its editor, and the other way
+round. It is never shown:
+
+- in an embed: in a frame the boot script returns before marking anything, and an embed opened in its own tab
+  (`/embed/…`) is marked quiet (`data-lw-consent-quiet`, the boot script's `quietPaths`), since an embed is one
+  item's view sized to its frame or tab and a notice would cover it. Nothing is kept there until a choice is made
+  elsewhere on the address;
+- while the page is full screen (presenting, a call's full-screen view): `html:has(:fullscreen)` hides it, and a
+  presentation overlay covers the page anyway.
+
+A share link's view is the editor's own layout, so it asks like any other editor page: it is the landing the `share`
+channel counts.
+
+**Changing it.** In every app's Settings › Privacy, **Cookie Choice** shows the choice that stands with Accept and
+Decline beside it, changed in place (`CookieChoiceControl`). **Cookie settings** in every public footer (the shared
+`SiteFooter`, the site's `Footer`) and in the privacy policy's cookie section opens the same notice again in its corner, saying what is chosen now in a few words
+("You allowed the cookie."), the choice in force pressed and a close button (Keep my choice), at the first ask's size, and moves focus to it (Escape or Close returns it to the opener); the choice made there replaces the last one at once (Decline deletes what Accept kept).
 
 **Across the apps.** Each app is its own site (livediagram.app, liveplanner.app and the rest share no parent
 domain), so no cookie can follow a person from one to another, and the sign-in pages served on an app's

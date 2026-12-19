@@ -4,7 +4,13 @@
 // public `@liveplanner/project` surface is unchanged. ElementLink + the enums
 // stay in index.ts and are imported here (type-only, so no runtime cycle).
 import type { Finish } from '@liveworkspace/element-model/finish';
-import type { CardSearchFilter, PlanBoardSetup, PlanViewId, SwimlaneBy } from '@liveplanner/items';
+import type {
+  CardSearchFilter,
+  ForecastSettings,
+  PlanBoardSetup,
+  PlanViewId,
+  SwimlaneBy,
+} from '@liveplanner/items';
 import type { TextRun } from '@liveworkspace/model-core/rich-text';
 import type { CommentThread } from './comments';
 import type { CellCommentThreads } from './cell-comments';
@@ -1116,6 +1122,9 @@ export type PlanViewRef = {
   measure?: string;
   // A flow chart's range in days (docs/specs/026-plan/plan-views.md "Flow charts"): 14, 90 or 180; absent is 30.
   rangeDays?: 14 | 30 | 90 | 180;
+  // A Forecast's scope and question (docs/specs/026-plan/plan-views.md "Forecast"); its history window is `rangeDays`
+  // (absent is 90 for a Forecast).
+  forecast?: ForecastSettings;
   // Its own title in place of the view's name (a Visualisation tab's chart, named with its tab,
   // docs/specs/026-plan/plan-tabs.md "Names"); absent is the view's name.
   title?: string;

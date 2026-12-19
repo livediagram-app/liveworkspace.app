@@ -48,6 +48,7 @@ export const ELEMENT_FIELD_NAMES = {
     'layerId',
     'componentMember',
     'shape',
+    'container',
     ...ICON_FIELDS,
     ...PROGRESS_FIELDS,
     ...BOX_FIELDS,

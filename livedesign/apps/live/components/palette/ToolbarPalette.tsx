@@ -1,7 +1,11 @@
 'use client';
 
 import { onPaletteCategoryRequest } from '@/lib/palette-category-request';
-import { openedPaletteCategory } from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
+import {
+  openedPaletteCategory,
+  paletteCategoryFor,
+  useIconsSide,
+} from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { onToolbarSearchRequest } from '@liveworkspace/workbench/lib/toolbar-search-request';
 import { ChevronDownIcon, EllipsisIcon, HoverCard } from '@livedesign/ui';
@@ -127,6 +131,13 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
   // The Library leaves the categories for its own button beside Search.
   const libraryTab = catalogueTabs.find((t) => t.id === 'library');
   const tabs = useMemo(() => catalogueTabs.filter((t) => t.id !== 'library'), [catalogueTabs]);
+  // The Library leaves the strip with its last item (libraries.md "Only when something is saved"): its popover closes
+  // with it, so it never springs open again on its own when an item comes back.
+  const closeLibrary = library.setOpen;
+  const libraryShown = libraryTab !== undefined;
+  useEffect(() => {
+    if (!libraryShown) closeLibrary(false);
+  }, [libraryShown, closeLibrary]);
   const toggleLibrary = (button: HTMLElement) => {
     if (library.open) return library.setOpen(false);
     search.setOpen(false);
@@ -234,16 +245,18 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
       })
     : fitted;
   const { hasMore } = fitted;
-  // Icons and Stickers show their groups instead of tiles, each opening a popover of its entries
+  // Icons shows the groups of its side instead of tiles, each opening a popover of its entries
   // (docs/specs/007-editor/toolbar-layout.md "More"); a desktop strip shows as many as fit, More the rest.
-  const allGroups = category ? catalogueStripGroups(category.id) : null;
+  // Icons shows the groups of the side it browses, so the strip follows the switch.
+  const iconsSide = useIconsSide();
+  const allGroups = category ? catalogueStripGroups(category.id, iconsSide) : null;
   const groups = allGroups && !swipe ? allGroups.slice(0, Math.floor(stripLimit)) : allGroups;
   // What the More popover shows: its own body, or what a group tile or a tile's presets opened (strip-rail-items).
   const openers = useStripOpeners(more);
   const { moreShown, openMore } = openers;
   // The category a group opened.
   const openedTab = openers.opened
-    ? tabs.find((t) => t.id === openers.opened!.category)
+    ? tabs.find((t) => t.id === paletteCategoryFor(openers.opened!.category))
     : undefined;
   // A tile's presets (docs/specs/009-elements/card.md "Card presets") show as a card panel.
   const openedVariants = openers.opened?.variants;

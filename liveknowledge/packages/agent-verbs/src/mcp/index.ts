@@ -12,3 +12,4 @@ export * from './ai-editing-tool';
 export * from './thread-tools';
 export * from './rule-tools';
 export * from '../verbs/mcp-tools';
+export * from './course-schema';

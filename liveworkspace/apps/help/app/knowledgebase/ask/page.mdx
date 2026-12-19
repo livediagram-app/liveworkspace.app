@@ -22,7 +22,7 @@ export const metadata = helpMetadata({
 
 ## Before You Can Ask
 
-- Nothing to set up: Ask runs on **built-in AI**, included with liveknowledge, with [daily limits](/help/knowledgebase/ai-settings/#built-in-ai-limits). A team may add its own Claude or OpenAI key in [AI Settings](/help/knowledgebase/ai-settings/) instead. On a server with no built-in AI, the Ask view says "Built-In AI Is Not Set Up Here" until an Editor adds a key.
+- Nothing to set up: Ask runs on **built-in AI**, included with liveknowledge, within [monthly AI credits](/help/knowledgebase/ai-settings/#built-in-ai-limits). A team may add its own Claude or OpenAI key in [AI Settings](/help/knowledgebase/ai-settings/) instead. On a server with no built-in AI, the Ask view says "Built-In AI Is Not Set Up Here" until an Editor adds a key.
 - You need to be signed in. Ask is off for anyone who is not, including a visitor through a share link: it would spend the team's AI for strangers.
 - A Knowledgebase kept Offline has no Ask.
 
@@ -79,7 +79,7 @@ Ask does not guess. When the pages do not answer the question, or part of it, th
 </Figure>
 
 - An amber note under the answer reads "One thing the knowledgebase does not cover."
-- Each uncovered part gets a **Knowledge Gap** card. For an Editor or a Participant it has **Draft a Page**, which makes a top-level page titled from the question. Its first line is "Draft, Not Verified", then the question as a heading, then a draft written from the nearest passages. Read it, correct it and verify it.
+- Each uncovered part gets a **Knowledge Gap** card. For an Editor or a Participant it has **Draft a Page**, which makes a top-level page titled from the question. Its first line is "Draft, Not Verified", then the question as a heading, then a draft written from the nearest passages. Read it, correct it and verify it. When no draft can be written, no page is made: a message says why and offers **Write Page**, to write the page yourself.
 - The gap is also recorded in Insights, under **Needs Attention**, as an **Unanswered Question**. See [Questions Nobody Could Answer](/help/knowledgebase/questions-nobody-could-answer/).
 
 ## Save an Answer as a Page
@@ -102,9 +102,9 @@ On a window narrower than 1,024 pixels the three columns stack, and your recent 
 | ------------------------------ | --------------------- |
 | Questions one person may ask   | 20 an hour            |
 | Questions one Knowledgebase answers | 200 a day        |
-| On built-in AI, questions one person may ask | 30 a day, across every Knowledgebase |
-| On built-in AI, questions one Knowledgebase answers | 100 a day |
-| With subscriptions on, on built-in AI | 1 AI credit a question; the credits are the limit, and the two above become 500 and 2,500 a day |
+| On built-in AI | 1 AI credit a question from the owner's month (50 on Free, 500 on Pro); the credits are the limit |
+| Abuse ceilings on built-in AI | 500 questions a person and 2,500 a Knowledgebase a day, there only to stop runaway use |
+| With subscriptions off, on built-in AI | 30 questions a person a day across every Knowledgebase, and 100 a Knowledgebase a day |
 | Length of a question           | 1,000 characters      |
 | Turns in one conversation      | 10                    |
 | Passages read for one answer   | 12                    |

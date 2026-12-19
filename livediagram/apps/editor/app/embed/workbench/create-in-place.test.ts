@@ -68,14 +68,14 @@ describe('createDocumentInPlace', () => {
     await createDocumentInPlace('user_1', {
       folderId: undefined,
       teamId: null,
-      templateKind: 'flowchart',
+      templateKind: 'swot',
     });
 
     const [, made] = api.apiCreateDocument.mock.calls[0]!;
     expect(made.name).not.toBe('Untitled canvas');
     expect(made.tabs?.[0]?.templateChosen).toBe(true);
     expect(made.intent).toBeDefined();
-    // A flowchart is not presented: no deck travels.
+    // A SWOT is not presented: no deck travels.
     expect(made).not.toHaveProperty('presentation');
   });
 

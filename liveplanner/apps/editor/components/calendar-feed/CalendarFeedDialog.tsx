@@ -45,6 +45,7 @@ import { CalendarFeedOptionsSection } from './CalendarFeedOptions';
 import { CalendarFeedNeedsProError } from './calendar-feed-pro';
 import { CalendarFeedPro } from './CalendarFeedPro';
 import { Callout } from '@liveworkspace/ui/callout';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 // The Off state's line, per kind of feed.
 const PLAN_OFF_COPY =
@@ -217,6 +218,7 @@ export function CalendarFeedDialog({
         titleId={titleId}
         title="Subscribe to Calendar"
         subtitle={myWork ? 'Your cards in your own calendar.' : 'Card dates in your own calendar.'}
+        help={<HelpArticleLink article="planCalendarFeed" variant="header" />}
         onClose={onClose}
       />
       <div

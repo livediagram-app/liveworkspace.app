@@ -3,9 +3,12 @@
 // The photo dialogs' header: the dialog hero header (liveworkspace/docs/specs/004-index/dialog-hero-header.md) with
 // the two things every photo dialog needs of it. Its line said in fewer words where the sentence runs long, the
 // whole sentence kept for screen readers ("The line"); and the focus started in the body, on the first control
-// after the header, where it started before the header had a close ("Focus starts in the body").
+// after the header, where it started before the header had a close ("Focus starts in the body"). Its Help and the
+// close share one pill (liveworkspace/docs/specs/022-interface-design/close-button.md "Help and the close, one well").
 import { useLayoutEffect, useRef } from 'react';
 import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
+import type { HelpArticleKey } from '@/lib/help-articles';
 
 const FOCUSABLE =
   'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -17,6 +20,7 @@ export function PhotoDialogHero({
   line,
   short,
   sheet = false,
+  article = 'photoPages',
   onClose,
 }: {
   art: HeroArt;
@@ -28,6 +32,8 @@ export function PhotoDialogHero({
   short?: string;
   /** The dialog is a sheet on a phone (`phoneSheet`): the band runs up under its grab handle. */
   sheet?: boolean;
+  /** The help article its Help opens: Photo Pages unless the dialog has its own. */
+  article?: HelpArticleKey;
   onClose: () => void;
 }) {
   const mark = useRef<HTMLSpanElement>(null);
@@ -62,6 +68,7 @@ export function PhotoDialogHero({
             line
           )
         }
+        help={<HelpArticleLink article={article} variant="header" />}
         onClose={onClose}
         underHandle={sheet}
       />

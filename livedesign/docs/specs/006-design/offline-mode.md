@@ -361,8 +361,7 @@ rows and its Current Design card, and the Trash.
 
 Conversion works **both directions**, from the Explorer row menu (in both the
 in-editor panel and the full-page Explorer). In the editor, the offline to cloud
-direction is also offered by the Share dialog (below), and after signing in by
-the move prompt ([Auth + guest access → Moving designs kept Offline after signing in](../014-identity/auth-and-guest-access.md#moving-offline-designs-after-signing-in)).
+direction is also offered by the Share dialog (below). Signing in never offers the move ([Auth + guest access → Moving offline items after signing in](../014-identity/auth-and-guest-access.md#moving-offline-designs-after-signing-in)).
 
 On a fresh, unshared design's start screen the **Sync Design to Server** switch moves it either way, in place and with no confirmation ([Save Locations → On the start screen](save-locations.md#on-the-start-screen)).
 
@@ -372,12 +371,12 @@ Share is how most people find out a design needs the server. Pressing it never
 uploads anything by itself; the dialog explains and asks, for a guest and a
 signed-in person alike:
 
-- **The gate.** Share on a design kept Offline opens the Share dialog on its
-  offline gate (`ShareOfflineGate`): **This Design Is Offline**, "It is saved only
-  in this browser, so there is nothing to share yet. Sync it to livedesign to
-  share it: share links, real-time collaboration and the live image all need it
-  on our servers. You can take it offline again any time.", with **Sync Design**
-  and Cancel.
+- **The gate.** Share on an item kept Offline opens the shared Sync screen
+  ([sync-and-sign-in-screens.md](../../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md);
+  Thomas, 2026-12-18: one Sync screen and one Sign In screen everywhere, split advert) through
+  `ShareOfflineGate`: "**Share This Design** needs this design synced first.",
+  **Sync This Design**, "It is saved only in this browser right now. Sync it to livedesign.", what syncing gives,
+  **Sync Design** and **Not Now**.
 - **Sync Design** syncs the open design **in place** (below): the button shows
   **Syncing…** with a spinner, then a toast confirms "Synced. Your design is on
   livedesign now." and the same dialog shows the share options. No reload, no
@@ -385,7 +384,7 @@ signed-in person alike:
   cloud design.
 - The button waits for the reader to be known (an early open runs under the
   `'self'` placeholder, [Instant open](#instant-open)).
-- A failed sync keeps the design Offline, says why in a toast
+- A failed sync keeps the design Offline, says why under the buttons
   (`syncFailureMessage`) and leaves the button to try again; nothing is
   half-uploaded (see below).
 
@@ -412,7 +411,7 @@ reload:
 
 The Explorer panel's Sync and Take Offline (an item's menu, Offline's rows) never reload either: the
 design open in the editor moves in place as above, any other moves on its own, and the Explorer loads its lists again
-once the move settles. Only the move prompt after signing in still reloads, since several move at once.
+once the move settles.
 
 ### Taking offline in place
 
@@ -428,13 +427,12 @@ switch only shows on a fresh design nobody else has, so there is nothing to lose
 3. **It takes the design offline** with `takeCloudOffline`, exactly as Take Offline below.
 4. **The offline index announces the move**: the header badge and every `useIsOfflineDesign` follow, and every later save
    goes to IndexedDB by the design's id.
-5. **The template-pick note is dropped** (a template picked now has no server folder to go to), the move prompt after
-   signing in is told the design stays here, and the Explorer list refreshes.
+5. **The template-pick note is dropped** (a template picked now has no server folder to go to) and the Explorer list refreshes.
 
 ### Save to server (Offline → Cloud)
 
 Action: **"Sync Design"** (one name everywhere: the design menu and Offline's rows in the editor's Explorer panel,
-the Explorer's Offline view, the Share dialog gate and the move prompt after signing in).
+the Explorer's Offline view and the Share dialog gate).
 
 - Uploads the design's meta + tabs to the API ([API app](../015-api/api.md)), creating a normal
   cloud design owned by the current identity (signed-in account, or the liveworkspace
@@ -550,9 +548,8 @@ Offline Mode is independent of sign-in:
   anonymous but still on the server (keyed by the browser's participant id);
   an offline design never touches the server at all.
 - Sign-in / sign-out never migrates offline designs by itself (the migrate flow, [Auth + guest access](../014-identity/auth-and-guest-access.md),
-  only moves guest _cloud_ designs to the account). After signing in, a prompt
-  **offers** to move them ([Moving designs kept Offline after signing in](../014-identity/auth-and-guest-access.md#moving-offline-designs-after-signing-in));
-  a design the person leaves stays put.
+  only moves guest _cloud_ designs to the account). Nothing offers to move them after signing in
+  either ([Moving designs kept Offline after signing in](../014-identity/auth-and-guest-access.md#moving-offline-designs-after-signing-in)): a design kept Offline stays put until the person syncs it.
 - The "Offline" badge and pill read the same for a guest as for anyone: the
   sentence about clearing site data is the one a guest most needs to see.
 
@@ -620,14 +617,11 @@ The help centre has an **"Offline Mode"** article, registered in the help regist
 Adoption is tracked without content, in the closed vocabulary:
 
 - On create, `Document`/`Created` with type `Offline` or `Cloud`.
-- The move prompt after signing in: `UI`/`Opened`/`LocalMovePrompt` when it
-  shows, `UI`/`Selected`/`LocalMovePrompt` on Move, `UI`/`Closed`/`LocalMovePrompt`
-  on Not Now. Each design it moves also sends the conversion event below.
 - On conversion, a coarse event for each direction, so uptake and the
   destructive take-offline path are visible: `Document`/`Moved` with type
   `SavedToCloud` or `TakenOffline`, emitted after the conversion succeeds: from
-  the shared `useOfflineConversion` handlers, from `useSyncInPlace` for the
-  Share dialog, and per design from the move prompt.
+  the shared `useOfflineConversion` handlers, and from `useSyncInPlace` for the
+  Share dialog.
 - No design content or ids ever leave (the `type` bound in [Telemetry + public transparency dashboard](../017-telemetry/telemetry.md) holds).
 
 ## Non-goals
@@ -655,8 +649,6 @@ Adoption is tracked without content, in the closed vocabulary:
   `app/design/[id]/useIdentityBootstrap.ts` with `app/design/[id]/resolve-participant.ts`.
 - Share's offline gate and syncing in place: `components/dialogs/ShareOfflineGate.tsx`,
   `app/design/[id]/useSyncInPlace.ts`, `subscribeOfflineIds` in `lib/offline/offline-store.ts`.
-- The move prompt after signing in: `components/dialogs/LocalMovePrompt.tsx`,
-  `hooks/persistence/useLocalMovePrompt.ts`, `../packages/workbench/src/lib/offline/local-move-dismissal.ts`.
 - Conversion actions (Explorer row menu + the Share dialog's offline gate):
   "Sync Design" and "Take Offline" (with confirmation + image re-homing).
 - Image handling ([Image element + per-owner gallery](../009-elements/images.md)): embed `data:` URIs offline; upload-on-save,

@@ -17,6 +17,7 @@ import {
 import { workbench } from '../../bindings';
 import { indexClient } from '../../lib/index-client';
 import { useDeferredAuth, type DeferredAuthState } from '../providers/deferred-auth';
+import { useStartPanelOpen } from '../start/start-panel-open';
 
 export type EditorInbox = {
   /** The Inbox's count, undefined until read or for a guest. */
@@ -43,12 +44,15 @@ export function useEditorInbox(
   { enabled = true }: { enabled?: boolean } = {},
 ): EditorInbox {
   const { isSignedIn, userId, user } = useDeferredAuth();
+  // A template start is not a modal, so the notices' dialog watch misses it: they wait for it by its own signal.
+  const covered = useStartPanelOpen();
   const { count, notices } = useInboxNotices({
     client: indexClient,
     app,
     viewerId: isSignedIn ? userId : null,
     viewerName: displayName(user),
     enabled,
+    covered,
     onTelemetry: track,
   });
   return {

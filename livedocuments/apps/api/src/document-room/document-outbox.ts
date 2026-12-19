@@ -45,14 +45,21 @@ import { getParticipant } from '../person/profiles';
 const SUMMARY: RoomSummaryShape = {
   statsSql: documentStatsSql('?1'),
   contentWhen: ["EXISTS (SELECT 1 FROM json_each(t.data, '$.articles'))"],
+  // The first tab's first page's kind, once chosen (one-explorer-contracts.md "What an item pushes"): the Explorer
+  // calls the document a slide deck, an article, an infographic or flashcards by it.
+  leadSql: "CASE WHEN json_valid(t.data) THEN json_extract(t.data, '$.pages[0].kind') END",
 };
+
+const PAGE_KINDS: ReadonlySet<string> = new Set(['slide', 'article', 'infographic', 'flashcard']);
 
 export const readContentSummary = (env: DocumentEnv, documentId: string) =>
   readRoomContentSummary(env.DOCUMENT_DB, SUMMARY, documentId);
 
-// The summary as the index keeps it: a document has one mode, Pages.
-export const itemSummaryOf = (summary: ContentSummary): ItemSummary =>
-  roomItemSummary(summary, 'pages');
+// The summary as the index keeps it: a document has one mode, Pages, and the kind its first page leads with.
+export const itemSummaryOf = (summary: ContentSummary): ItemSummary => ({
+  ...roomItemSummary(summary, 'pages'),
+  ...(summary.lead && PAGE_KINDS.has(summary.lead) ? { pageKind: summary.lead } : {}),
+});
 
 // Where a person's write to the document is recorded, for History and their Most Used (recordItemEditor).
 export const DOCUMENT_OUTBOX = roomOutbox();

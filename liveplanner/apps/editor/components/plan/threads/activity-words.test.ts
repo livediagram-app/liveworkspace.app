@@ -128,6 +128,25 @@ describe('changeLine', () => {
     expect(words({ kind: 'cleared', field: 'due' })).toBe('Cleared Due Date');
   });
 
+  // items.md "Merging cards": each card names the other by number and title.
+  it('words a merge on either card, with the other card’s number as a chip', () => {
+    expect(words({ kind: 'merged', from: { ref: 'TSK-12', title: 'Login broken' } })).toBe(
+      'Merged TSK-12 “Login broken” into this card',
+    );
+    expect(words({ kind: 'mergedInto', into: { ref: 'TSK-8', title: 'Login fails' } })).toBe(
+      'Merged into TSK-8 “Login fails”',
+    );
+    expect(words({ kind: 'merged', from: { ref: 'TSK-12', title: '' } })).toBe(
+      'Merged TSK-12 into this card',
+    );
+    expect(words({ kind: 'mergedInto', into: { ref: 'TSK-8', title: '' } })).toBe(
+      'Merged into TSK-8',
+    );
+    const line = changeLine(ctx, { kind: 'merged', from: { ref: 'TSK-12', title: 'x' } }, {});
+    expect(line.glyph).toBe('merge');
+    expect(line.parts[1]).toEqual({ chip: 'TSK-12' });
+  });
+
   it('shows the earlier value before the arrow when the history holds it', () => {
     expect(words({ kind: 'set', field: 'priority', value: 'high' }, undefined, 'low')).toBe(
       'Changed Priority Low → High',

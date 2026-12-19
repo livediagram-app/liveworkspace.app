@@ -1,5 +1,6 @@
 // The pure parts of Home's added widgets (liveworkspace/docs/specs/004-index/one-explorer.md "Widgets you add"):
 // their layout moves, which a page shows, Ask Knowledge's reads and words, a folder's order and the picker's order.
+import type { HomeLayout } from '@liveworkspace/index-client';
 import { describe, expect, it, vi } from 'vitest';
 import { makeItem } from '../../test/fakeClient';
 import { askHref } from './AskKnowledgeWidget';
@@ -19,9 +20,9 @@ import {
 } from './knowledge-host';
 import { cardsCount, myCards, overdueCount } from './my-cards';
 
-const BASE = {
-  main: ['recent' as const],
-  side: ['inbox' as const, 'live' as const, 'used' as const],
+const BASE: HomeLayout = {
+  main: ['recent'],
+  side: ['inbox', 'live', 'used'],
 };
 
 describe('layout moves', () => {
@@ -37,7 +38,7 @@ describe('layout moves', () => {
       main: ['recent', 'folder:a'],
       side: ['folder:b', 'inbox', 'live', 'used'],
     } as const;
-    const l = { main: [...with2.main], side: [...with2.side] };
+    const l: HomeLayout = { main: [...with2.main], side: [...with2.side] };
     expect(removeWidget(l, 'folder:a').main).toEqual(['recent']);
     expect(replaceWidget(l, 'folder:a', 'folder:c').main).toEqual(['recent', 'folder:c']);
     expect(replaceWidget(l, 'folder:a', 'folder:b')).toEqual({

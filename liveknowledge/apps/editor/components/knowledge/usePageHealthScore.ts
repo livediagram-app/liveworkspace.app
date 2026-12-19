@@ -18,26 +18,19 @@ import { useHeldUntilRead } from './held-until-read';
 const reducedMotion = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 import type { PageHealthFixes } from './PageHealthScore';
-import type { PageKnowledgeView } from './usePageKnowledge';
+import type { KnowledgePerson, PageKnowledgeView } from './usePageKnowledge';
+import { ownerOptionsOf } from './owner-options';
 
 /** How many frames Add a Heading waits for the writing to open for editing. */
 const HANDLE_FRAMES = 30;
 
-/** The Owner picker in this Page Health: focused, and opened where the browser can. */
-function openOwnerPicker(from: HTMLElement | null): void {
-  const select = (from?.closest('[data-page-health]') ?? document).querySelector<HTMLSelectElement>(
-    'select[aria-label="Owner"]',
-  );
-  if (!select) return;
-  select.focus();
-  try {
-    select.showPicker?.();
-  } catch {
-    // A browser that cannot open it from here leaves it focused.
-  }
-}
-
-export function usePageHealthScore(page: PageKnowledgeView): {
+/** `people` and `nameOf` are the editor's (useKnowledgePeople), for Set an Owner's picker: the Owner row's list. */
+export function usePageHealthScore(
+  page: PageKnowledgeView,
+  people: readonly KnowledgePerson[],
+  nameOf: (id: string | undefined) => string | undefined,
+  colorOf?: (id: string | undefined) => string | undefined,
+): {
   health: PageHealthScore;
   fixes: PageHealthFixes;
   offline: boolean;
@@ -50,7 +43,13 @@ export function usePageHealthScore(page: PageKnowledgeView): {
     sameShape,
   );
   const mayWrite = useEditorChrome((s) => s.pageEditing.mayEdit);
-  const { trust, reviewEvery, health: read, now, rights, verify, pageId } = page;
+  const { trust, reviewEvery, health: read, now, rights, verify, pageId, setFields } = page;
+  const owner = trust.fields.owner;
+  const ownerName = nameOf(owner);
+  const ownerOptions = useMemo(
+    () => ownerOptionsOf(people, owner, ownerName),
+    [people, owner, ownerName],
+  );
   const worked = useMemo(
     () => pageHealth(pageHealthFacts(trust, reviewEvery, shape, read), now),
     [trust, reviewEvery, shape, read, now],
@@ -80,12 +79,15 @@ export function usePageHealthScore(page: PageKnowledgeView): {
   const fixes = useMemo<PageHealthFixes>(
     () => ({
       ...(rights.verify ? { verify: () => verify(pageId) } : {}),
+      // Set an Owner's picker hangs from its own button (OwnerPicker.tsx), the Owner row's list in it.
       ...(rights.editFields
         ? {
-            owner: () =>
-              openOwnerPicker(
-                document.activeElement instanceof HTMLElement ? document.activeElement : null,
-              ),
+            owner: {
+              owner,
+              options: ownerOptions,
+              colorOf,
+              onSet: (next: string | null) => setFields(pageId, { owner: next }, 'owner'),
+            },
           }
         : {}),
       ...(mayWrite ? { heading: addHeading } : {}),
@@ -108,7 +110,18 @@ export function usePageHealthScore(page: PageKnowledgeView): {
           ?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
       },
     }),
-    [rights.verify, rights.editFields, verify, pageId, mayWrite, addHeading],
+    [
+      rights.verify,
+      rights.editFields,
+      verify,
+      pageId,
+      mayWrite,
+      addHeading,
+      owner,
+      ownerOptions,
+      colorOf,
+      setFields,
+    ],
   );
   return { health, fixes, offline };
 }

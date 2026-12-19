@@ -3368,7 +3368,8 @@ The Import dialog offers **JSON** (a livedocuments tab, which may carry pages) o
 ([Markdown import](../020-import-export/markdown-import.md)) and **Word** (a `.docx` as an article) on an article
 tab or an empty one, and **PowerPoint** (a `.pptx` as slide pages, a page a slide, its speaker notes on its slide, in
 the title bar's Notes) on a slide deck tab or an empty one
-([Word and PowerPoint import](../020-import-export/office-import.md); the table is Markdown import's "Where it is
+([Word and PowerPoint import](../020-import-export/office-import.md)), and **PDF** (one picture a page, as slide
+or article pages) on an article, a slide deck or an empty tab ([PDF import](../020-import-export/pdf-import.md)); the table is Markdown import's "Where it is
 offered").
 
 ## Telemetry

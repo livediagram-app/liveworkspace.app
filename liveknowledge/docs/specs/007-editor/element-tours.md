@@ -1,11 +1,11 @@
 # Element tours (retired)
 
-Retired on 2026-11-22 (Work Tracker 1348) for the [Get Started tours](knowledge-tours.md). Owner, 2026-11-21: "In the
+Retired on 2026-11-22 (Work Tracker 1348) for the [Learn tours](knowledge-tours.md). Owner, 2026-11-21: "In the
 settings under get started I see show me for every element showing livediagram elements, not relevant to
 liveknowledgebase".
 
 The fork brought livediagram's element tours: a tour of one complex element (the Sankey diagram, the concept graphics,
-the data charts and the stack), offered on the footer's Get Started button while one was selected, and listed in
+the data charts and the stack), offered on the footer's Learn button while one was selected, and listed in
 Settings › Getting Started › **Show Me**, one switch per element. A knowledgebase is writing; those elements live only
 inside a drawing zone, and the tours taught a free canvas's gestures. They are gone with their Settings section.
 

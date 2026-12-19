@@ -22,6 +22,7 @@ import { useCanvasSurface } from '../canvas/CanvasSurfaceContext';
 import { standardGroup, type ColourGroup } from '../colour/colour-options';
 import { shownColour } from '../palette/ink-row';
 import { ElementRowsDialog, type RowsEditorOpen } from './ElementRowsDialog';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { TableSettings, type TableLook, type TableTextStyle } from './TableSettings';
 
 // An element's rows in their dialog (each editor's docs/specs/008-canvas/canvas-and-palette.md "A category that opens
@@ -151,6 +152,7 @@ export function ElementRowsDialogs<E extends RowsElement>({
   if (open.kind === 'table')
     return el.type === 'table' ? (
       <ElementRowsDialog
+        help={workbenchHelp('rowsTable')}
         art={tableHeroArt}
         title="Table"
         subtitle="Its header, its striping and its cells' text."
@@ -172,6 +174,7 @@ export function ElementRowsDialogs<E extends RowsElement>({
     };
     return (
       <ElementRowsDialog
+        help={workbenchHelp('rowsData')}
         art={elementRowsHeroArt}
         title={title}
         subtitle={concept ? 'Its shape and its rows.' : 'Add, remove and reorder them.'}
@@ -189,6 +192,7 @@ export function ElementRowsDialogs<E extends RowsElement>({
   if (open.kind === 'segments')
     return segments ? (
       <ElementRowsDialog
+        help={workbenchHelp('rowsData')}
         art={segments.art}
         title="Segments"
         subtitle="A name and its minutes for each part of the meeting."
@@ -202,6 +206,7 @@ export function ElementRowsDialogs<E extends RowsElement>({
   if (open.kind === 'checklist')
     return (
       <ElementRowsDialog
+        help={workbenchHelp('rowsChecklist')}
         art={checklistHeroArt}
         title="Checklist"
         subtitle="Tick, reword, add and remove its rows."
@@ -217,6 +222,7 @@ export function ElementRowsDialogs<E extends RowsElement>({
   if (open.kind === 'legend')
     return (
       <ElementRowsDialog
+        help={workbenchHelp('rowsLegend')}
         art={legendHeroArt}
         title="Legend"
         subtitle="A colour and a word for each row of the key."
@@ -232,6 +238,7 @@ export function ElementRowsDialogs<E extends RowsElement>({
   // open.kind is 'slices': a pie, column or bar chart's.
   return (
     <ElementRowsDialog
+      help={workbenchHelp('rowsData')}
       art={lineDataHeroArt}
       title="Chart Data"
       subtitle="A colour, a label and a value for each one."

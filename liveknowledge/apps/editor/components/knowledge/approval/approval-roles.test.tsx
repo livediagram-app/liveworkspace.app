@@ -115,7 +115,11 @@ describe('the meta row', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pending Approval' }));
     const pop = document.querySelector('[data-approval-popover]')!;
     expect(pop.textContent).toContain('Requested by Priya Shah, 3 hours ago');
-    expect([...pop.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Close']);
+    // Nothing to press: the header's Help and close pill alone.
+    expect([...pop.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Close',
+    ]);
+    expect(pop.querySelector('[data-header-close-well] [data-header-help]')).toBeTruthy();
   });
 
   it('draws nothing for a Viewer on a page never asked about', () => {

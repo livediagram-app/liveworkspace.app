@@ -102,7 +102,7 @@ export function IconsCategory() {
       />
       <path d={`M${left + 16} ${73} l4 4`} className="stroke-slate-400" strokeWidth={0.75} />
       <Label x={left + 26} y={71} size={10} tone="muted">
-        Search icons
+        Search…
       </Label>
       {cats.map((c, i) => {
         // Two to a row, short and wide, as the app lays its category tiles out.

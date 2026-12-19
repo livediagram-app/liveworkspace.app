@@ -42,6 +42,17 @@ There is no Popular category, a pick of tiles from across the others. There is n
 ([Toolbar layout](../007-editor/toolbar-layout.md#what-is-on-it) "No Popular"): with every category one press away
 on the bar, a pick from across them adds nothing. Every tile sits in exactly one category of a layout.
 
+## Shapes and Icons are galleries
+
+Two categories are galleries with sides rather than lists of tiles (Work Tracker 1910, 1918): **Icons** (Icons, Tech,
+Brands, Stickers) and **Shapes** (**Basic**, **Flowchart** and **Other**). Shapes lists its sides down a left rail, each with
+its glyph, name and count, on the rail shell the Icons and Diagrams galleries share (Work Tracker 1956: never a
+segmented control or a row of badges across the top), with a footer naming the shape under the pointer; Icons picks
+its side from a Browse dropdown beside its search. Each opens on the side last
+used on this device, and searches every side at once, its results in labelled groups in the rail's order
+([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category" and "Icons category"). A Shapes tile
+keeps its id on its side, so a layout, Popular or a preset that names it still finds it.
+
 ## Rows, not tiles, for most categories
 
 Write, Data, Components, Concepts, Media and Devices render as **rows with a one-line blurb**, not as the

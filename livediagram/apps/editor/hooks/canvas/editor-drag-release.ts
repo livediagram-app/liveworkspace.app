@@ -12,15 +12,18 @@ import {
   opposingAnchor,
   withRelationshipHeads,
   type ArrowElement,
+  isIconGlyph,
 } from '@livediagram/document';
 import { track } from '@/lib/telemetry';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { iconDropSide } from '@/lib/canvas';
+import { isIconSwapTarget } from '@/lib/icon-swap-target';
 import { elementHostsAtPoint } from '@liveworkspace/workbench/lib/dom-hit-test';
 import { applyInsertionShift } from '@/lib/insert-between';
 import { setInsertionSlot } from '@/lib/insertion-preview';
 import { setLanePreview } from '@/lib/lane-preview';
+import { setContainerDropTarget } from '@/lib/container-drop-preview';
 import { applyCollisionAvoidance } from '@liveworkspace/workbench/hooks/canvas/arrow-avoidance-apply';
 import { translateBoxedSelection } from './boxed-drag-resolve';
 import type { DragListenerContext } from './editor-drag-listeners';
@@ -267,7 +270,9 @@ export function createDragRelease({
     if (drag?.kind === 'boxed' && drag.mode === 'move' && d.onIconElementDroppedOnShape) {
       const moved = Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY) > 4;
       const dragged = d.activeTab.elements.find((el) => el.id === drag.primaryId);
-      if (moved && dragged && dragged.type === 'shape' && dragged.shape === 'icon') {
+      // A glyph acting as a shape is a shape (iconography.md "Acts as a shape"): dropped on a box it lands, never folds
+      // into that box as its inline icon.
+      if (moved && dragged && dragged.type === 'shape' && isIconGlyph(dragged)) {
         for (const { id, host } of elementHostsAtPoint(e.clientX, e.clientY)) {
           if (id === drag.primaryId) continue;
           // First real element beneath the icon. Fold in only if it's a
@@ -287,8 +292,10 @@ export function createDragRelease({
             d.onIconElementDroppedOnShape?.(drag.primaryId, id, position);
           };
           // Onto another icon: the dragged icon replaces it, keeping its box, place and style
-          // (docs/specs/008-canvas/canvas-and-palette.md "Swapping an icon"); any icon, a tech mark too.
-          if (target?.type === 'shape' && target.shape === 'icon') {
+          // (docs/specs/008-canvas/canvas-and-palette.md "Swapping an icon"); any icon, a tech mark too. An icon
+          // acting as a shape (a folder drawn as a box) is a shape, not a swap target: the dragged icon is
+          // released on it as a plain move and stays its own element.
+          if (isIconSwapTarget(target)) {
             fold('left');
           } else if (target && acceptsInlineIcon(target) && !isTechIconId(dragged.iconId)) {
             const rect = host.getBoundingClientRect();
@@ -312,6 +319,7 @@ export function createDragRelease({
     // The lane has done its job the moment the note lands on it: the drop
     // commits the position the overlay was promising, and the overlay goes.
     setLanePreview(null);
+    setContainerDropTarget(null);
     if (insertion && drag?.kind === 'boxed' && drag.mode === 'move') {
       d.tick((els) => applyInsertionShift(els, insertion));
       track('Canvas', 'Used', 'InsertBetween');

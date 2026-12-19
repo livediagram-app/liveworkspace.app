@@ -20,6 +20,7 @@ import { isId } from './codec';
 import type { Env } from './env';
 import { badRequest, noContent, notFound, readObject, unauthorized } from './http';
 import { useDayStatements } from './items';
+import { creatorStandingStatements } from './webhooks/creator-standing';
 import {
   ACTOR_NAME_MAX,
   type BulkEvent,
@@ -201,6 +202,13 @@ export async function handleAccountEvents(request: Request, env: Env): Promise<R
     if (!event) return badRequest('invalid_events');
     if (event !== 'dropped') events.push({ ...event, app: PLATFORM_APP, itemId: null });
   }
-  if (events.length > 0) await env.INDEX_DB.batch(bulkEventStatements(env.INDEX_DB, events));
+  // A team item's connections pause as their creator stops being an admin or leaves, before the events are stored, so
+  // a resend pauses nothing again (webhooks/creator-standing.ts).
+  if (events.length > 0) {
+    await env.INDEX_DB.batch([
+      ...creatorStandingStatements(env.INDEX_DB, events, now),
+      ...bulkEventStatements(env.INDEX_DB, events),
+    ]);
+  }
   return noContent();
 }

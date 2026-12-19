@@ -41,9 +41,9 @@ Owner, 2026-11-20: the sidebar's search is the **universal search**, with this k
   **Clear Label Filter**, which clears the filter in the tree as well. Where no page of the labels matches, "No Pages
   Match" as before. The api takes the labels as `labels` (each a label's id or its name, ignoring case; any of them
   matches) and looks only at those pages' passages, so a filter never empties the twenty results the index answers; a
-  label the knowledgebase does not have is `400 unknown_label`, naming the labels it has. An agent's search with a
-  label that finds nothing is not recorded as a question nobody could answer: the rest of the knowledgebase was not
-  searched.
+  label the knowledgebase does not have is `400 unknown_label`, naming the labels it has. No search that finds
+  nothing, scoped or not, is recorded as a question nobody could answer ([Insights](insights.md#questions-nobody-could-answer),
+  Work Tracker 1884).
 
 - **From Explorer Home.** The **Ask Knowledge** widget reads `GET /api/documents/<id>/search` and `…/pages` from any
   app's Explorer, as the person, by the token the Inbox's cross-app verbs use (the workspace token traded for
@@ -220,7 +220,7 @@ A person can turn every AI feature off for their account, in Settings › AI
   Home's Ask button, its "Ask goes to" scope and Ask Again, Describe to Set Up (the sidebar's button, the start
   screen's card and foot entry) and Describe to Add Pages (the knowledgebase menu and the command palette), Describe
   the Structure on a page, AI Settings (the knowledgebase menu's row, the Insights view's button, and the dialog, which
-  closes if open), Send to Diagram's AI draft, the Ask tour in Get Started, and the page rail's **AI Context** section
+  closes if open), Send to Diagram's AI draft, the Ask tour in Learn, and the page rail's **AI Context** section
   with its Always in Context switch ([insights.md "AI Context on a page"](insights.md#ai-context-on-a-page)), which
   only tells AI what to read (decided 2026-12-12; Thomas can overturn). Templates in Automations leaves out those
   whose steps run AI.
@@ -228,8 +228,9 @@ A person can turn every AI feature off for their account, in Settings › AI
   answer, health, Always in Context's list), not made by AI for this person: Draft a Page goes without AI as below,
   and its AI Settings button goes. Pages that disagree come from the knowledgebase's background check, which no
   person starts.
-- **Draft a Page** still makes the page from an unanswered question in Insights, with no AI call: the question is its
-  first heading, as where no AI answers.
+- **Draft a Page** makes no AI call and no page: it says AI is off and offers **Write Page**, a page titled from the
+  question for the person to write, as where no AI answers ([Insights](insights.md#questions-nobody-could-answer)
+  "No draft, no page").
 - **Back as it was** the moment AI is on again, in every open tab, with no reload.
 - **The server refuses too.** Ask, Draft a Page, Describe to Set Up, Describe the Structure, the knowledge diagram and
   Describe a Rule refuse a No AI person with `403 ai_off` and "AI is turned off for your account. Turn it back on in
@@ -450,8 +451,10 @@ share link's visitor, a page's link and a Community post's reader get pages alon
     the key that applies: the knowledgebase's key opens AI Settings for an Editor; built-in AI, a person's own key or
     a first key open Settings › AI over the view. A team's key, or the knowledgebase's for a Participant or a Viewer,
     has no such action.
-  - **With Pro on and built-in AI answering**, the box's foot says the cost ("Uses 1 AI credit · 480 left this
-    month"); once the month is used the notice under the box says so instead.
+  - **With Pro on and built-in AI answering**, the AI pill says the cost after its name ("Built-In AI · 1 credit",
+    Work Tracker 1863), and once an answer has told the month, Answer With's Built-In AI row adds what is left
+    ("Included, uses AI credits · 480 left this month"). Once the month is used the pill drops the cost and the
+    notice under the box says so instead.
   - Under the box, one quiet line: answers come from the knowledgebase and its connected items, so check the
     sources.
 - **Save as Page** makes a subpage of a page the person chooses, titled from the question, holding the answer
@@ -459,8 +462,9 @@ share link's visitor, a page's link and a Community post's reader get pages alon
   the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md), its line "The answer becomes a subpage of the page you pick, its sources
   linked."; its art, shared with Always in Context's Add a Page, is the tree with one page chosen (Work Tracker 1706).
 - **Draft a Page** makes a top-level page titled from the question whose first line is "Draft,
-  Not Verified", then the question as a heading, then a draft from one more Ask call. If that call fails the page
-  holds the mark and the heading alone. The draft's Ask call counts against the limits like any question. A title
+  Not Verified", then the question as a heading, then a draft from one more Ask call. If that call fails, or answers
+  nothing to draft from, no page is made: a toast says why and offers **Write Page**, the question's page for the
+  person to write ([Insights](insights.md#questions-nobody-could-answer) "No draft, no page"). The draft's Ask call (`draft: true`) logs no gap of its own: the question is logged already, and a gap in the model's words was a second row Write Page could not settle (Work Tracker 1884). The draft's Ask call counts against the limits like any question. A title
   made from a question (here and Save as Page) drops a closing full stop, since a Knowledge Gap is a sentence and a
   title has none; a question mark stays.
 - **The conversation lasts as long as the browser tab**: leaving Ask to read a cited page and coming back finds it,
@@ -476,9 +480,9 @@ share link's visitor, a page's link and a Community post's reader get pages alon
   and opens those same words in a dialog over it, a sheet on a phone. Its actions close it first (Open AI Settings
   opens over Pages). The key is read on the first press only, never on load. Ask's address followed from a link
   still shows them in the view.
-- **Offline, in the footer** (owner 2026-11-21): a knowledgebase kept Offline keeps the Ask, Insights and Connect
+- **Offline, in the footer** (owner 2026-11-21): a knowledgebase kept Offline keeps the Ask and Insights
   tabs, quieter and going nowhere. Hovering one (a long press on a phone, focus from the keyboard) shows "Ask Needs
-  Syncing" (or "Insights Needs Syncing", "Connect Needs Syncing"), why ("This knowledgebase is kept in this browser. Ask, Insights and Connect require your content to be synced to our servers.") and **Sync
+  Syncing" (or "Insights Needs Syncing"), why ("This knowledgebase is kept in this browser. Ask, Insights and Connect require your content to be synced to our servers.") and **Sync
   Knowledgebase**, the Share dialog's sync in place. Once it lands the tabs open as usual.
 - **A failure** is said in the answer's place in words with its next step: the key not accepted or the model not
   allowed (Open AI Settings for an Editor), no credit, the account's rate limit, Claude busy, a lost connection (Ask
@@ -524,10 +528,10 @@ share link's visitor, a page's link and a Community post's reader get pages alon
 ## The views
 
 - A knowledgebase has four views: **Pages** (the editor), **Ask**, **Insights**
-  ([Insights](insights.md)) and **Connect** ([Connect](mcp-connect.md), owner 2026-11-21). They are four
-  tabs at the left of the footer, **Pages | Ask | Insights | Connect** ([The page surface](page-surface.md) "The
-  footer"), on a phone too. A person can hide **Connect** with the X it shows while open, for themselves in every
-  knowledgebase; Settings brings it back ([Connect](mcp-connect.md) "Closing the tab").
+  ([Insights](insights.md)) and **Connect** ([Connect](mcp-connect.md), owner 2026-11-21). The first three are
+  tabs at the left of the footer, **Pages | Ask | Courses | Insights** ([The page surface](page-surface.md) "The footer"), on
+  a phone too. Connect has no tab (owner 2026-12-15, [Connect](mcp-connect.md) "No tab"): Insights' **Connect an
+  Agent** opens it, and while it is open no tab is the current one.
 - The view is in the address (`?view=ask`, `?view=insights`, `?view=connect`; none is Pages; `?view=ai`, its name before, still opens Insights), not the hash, which is the
   open page's. A reload keeps it, each change is a history entry, so Back returns to the view before, and each tab
   is a link.
@@ -539,7 +543,8 @@ share link's visitor, a page's link and a Community post's reader get pages alon
   head ([The page surface](page-surface.md) "The footer"). The editor under them takes no key, press or focus.
 - **The way back** (owner 2026-11-25, Work Tracker 1467). A back chevron stands left of the view's name and its line
   in the header, the back bar's chevron ([Back bar](../004-interface-design/back-bar.md) "The header chevron"),
-  named and carded **Back to Pages**, **Back to Ask**, **Back to Insights** or **Back to Connect MCP**. It returns to
+  named and carded **Back to Pages**, **Back to Ask**, **Back to Insights** or **Back to Connect MCP** (a view opened
+  from Connect, as Insights is by its **Manage in Insights**). It returns to
   the view this one was opened from in this knowledgebase, as it was left: the open page and where it was scrolled,
   Ask's conversation, by taking the browser's Back over this view's own entry. Opened by its link, or from another
   knowledgebase, a view has nothing before it, and the chevron opens **Pages** (a history entry, as a footer tab is).

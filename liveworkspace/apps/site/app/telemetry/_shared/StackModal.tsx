@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { DialogCloseButton, useEscape } from '@liveworkspace/ui';
+import { HeaderCloseWell, HeaderHelpLink, useEscape } from '@liveworkspace/ui';
 import { createPortal } from 'react-dom';
 
 // The modal an open stack deals its members into (docs/specs/017-telemetry/telemetry.md): centred over the
@@ -106,7 +106,17 @@ export function StackModal({
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</p>
             <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
           </div>
-          <DialogCloseButton label={`Close ${title}`} onClick={onClose} />
+          <HeaderCloseWell
+            help={
+              <HeaderHelpLink
+                href="/help/privacy-and-security/what-we-collect/telemetry-dashboard/"
+                title="Learn about the telemetry dashboard"
+                description="Everything we measure, as anonymous counts anyone can read."
+              />
+            }
+            onClose={onClose}
+            closeLabel={`Close ${title}`}
+          />
         </div>
         <div
           className={`scrollbar-slim grid grid-cols-1 gap-4 overflow-y-auto overscroll-contain ${GRID_COLS[cols] ?? ''}`}

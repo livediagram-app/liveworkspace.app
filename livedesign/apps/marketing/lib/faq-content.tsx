@@ -1,3 +1,4 @@
+import { AI_CREDITS_ALLOWANCE } from '@liveworkspace/marketing-site/lib/ai-credits-words';
 import {
   lucideArrowUpDown,
   lucideGift,
@@ -416,13 +417,15 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           <>
             Yes. Once you sign in, open Ask AI in Tools and ask in plain words, such as what the
             sign-up flow asks for. It answers from the words on the design’s pages and names where
-            each answer came from, one press away. It runs on built-in AI with a daily limit, or on
-            your own AI key. See{' '}
+            each answer came from, one press away. It runs on built-in AI within{' '}
+            {AI_CREDITS_ALLOWANCE}, or on your own AI key. See{' '}
             <a href="/help/privacy-and-security/data-privacy/#ai-features">AI features</a>.
           </>
         ),
         aText:
-          'Yes. Once you sign in, open Ask AI in Tools and ask in plain words, such as what the sign-up flow asks for. It answers from the words on the design’s pages and names where each answer came from, one press away. It runs on built-in AI with a daily limit, or on your own AI key. See AI features.',
+          'Yes. Once you sign in, open Ask AI in Tools and ask in plain words, such as what the sign-up flow asks for. It answers from the words on the design’s pages and names where each answer came from, one press away. It runs on built-in AI within ' +
+          AI_CREDITS_ALLOWANCE +
+          ', or on your own AI key. See AI features.',
       },
       {
         q: 'Is there an API?',
@@ -493,13 +496,13 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             A design kept only in your browser goes with it, so share it or sign in first. Share
-            syncs a design online in one step, and after you sign in livedesign offers to move every
-            browser-only design into your account. Designs saved to your account are never touched.
-            See <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
+            syncs a design online in one step, and once you are signed in Sync Design moves it into
+            your account. Designs saved to your account are never touched. See{' '}
+            <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
           </>
         ),
         aText:
-          'A design kept only in your browser goes with it, so share it or sign in first. Share syncs a design online in one step, and after you sign in livedesign offers to move every browser-only design into your account. Designs saved to your account are never touched. See Offline Mode.',
+          'A design kept only in your browser goes with it, so share it or sign in first. Share syncs a design online in one step, and once you are signed in Sync Design moves it into your account. Designs saved to your account are never touched. See Offline Mode.',
       },
       {
         q: 'Is my work saved automatically?',

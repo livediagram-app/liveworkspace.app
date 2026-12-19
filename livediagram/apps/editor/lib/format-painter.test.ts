@@ -108,6 +108,7 @@ describe('paintableBoxedFields', () => {
       iconAnimationSpeed: 'fast',
       iconSize: 'xl',
       iconWeight: 'bold',
+      iconMode: 'shape',
     });
     // The union's Partial hides shape-only fields; read structurally.
     const icon = out as {
@@ -115,11 +116,13 @@ describe('paintableBoxedFields', () => {
       iconAnimationSpeed?: string;
       iconSize?: string;
       iconWeight?: string;
+      iconMode?: string;
     };
     expect(icon.iconAnimation).toBe('spin');
     expect(icon.iconAnimationSpeed).toBe('fast');
     expect(icon.iconSize).toBe('xl');
     expect(icon.iconWeight).toBe('bold');
+    expect(icon.iconMode).toBe('shape');
     // Identity stays with the target: the glyph itself is never painted.
     expect(out).not.toHaveProperty('iconId');
   });

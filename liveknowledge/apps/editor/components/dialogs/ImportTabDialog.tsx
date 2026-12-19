@@ -155,7 +155,7 @@ export function ImportTabDialog({
                     ? 'Import into this page, or bring in a whole knowledgebase.'
                     : 'Pick a format to import into the current page.'
         }
-        actions={<HelpArticleLink article="importTabs" size="md" />}
+        help={<HelpArticleLink article="importTabs" variant="header" />}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-6 py-5">

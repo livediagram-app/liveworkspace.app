@@ -62,16 +62,17 @@ app addresses (`getGoogleAuthFor`, at most a dozen).
 
 ### The account API's doors (`account-api.ts`), in order
 
-| Path                                    | Door                                                                                                   | Blueprint                                                      |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| `/api/account/internal/*`               | an app's client credentials (`Basic`), checked by introspection, cached 5 min per isolate (≤ 100 keys) | by route                                                       |
-| `/api/account/workbench/*`              | an API token, a ticket, a workbench session or the owner                                               | [011-workbench](../../011-workbench/blueprints/workbench.md)   |
-| `POST /api/account/index/teams`         | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                           |
-| `POST /api/account/index/people`        | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                           |
-| `POST /api/account/media/teams-deleted` | `Bearer ACCOUNTS_KEY_MEDIA`                                                                            | [006-media libraries](../../006-media/blueprints/libraries.md) |
-| `POST /api/account/media/team-members`  | `Bearer ACCOUNTS_KEY_MEDIA`                                                                            | [006-media media](../../006-media/blueprints/media.md)         |
-| anything with `Authorization: Bearer`   | an access or guest token for an app API (`bearer.ts`); never an API token                              | [sessions-and-guests.md](sessions-and-guests.md)               |
-| the rest                                | the session cookie; writes must carry `Origin` equal to `BASE_URL` (`403 cross_origin`)                | by route                                                       |
+| Path                                         | Door                                                                                                   | Blueprint                                                                        |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `/api/account/internal/*`                    | an app's client credentials (`Basic`), checked by introspection, cached 5 min per isolate (≤ 100 keys) | by route                                                                         |
+| `/api/account/workbench/*`                   | an API token, a ticket, a workbench session or the owner                                               | [011-workbench](../../011-workbench/blueprints/workbench.md)                     |
+| `POST /api/account/index/teams`              | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                                             |
+| `POST /api/account/index/people`             | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                                             |
+| `POST /api/account/index/organisation-teams` | `Bearer INDEX_MERGE_KEY`: a team's organisation's live teams, for a course asked of The Organisation   | [004-index one-explorer-contracts.md](../../004-index/one-explorer-contracts.md) |
+| `POST /api/account/media/teams-deleted`      | `Bearer ACCOUNTS_KEY_MEDIA`                                                                            | [006-media libraries](../../006-media/blueprints/libraries.md)                   |
+| `POST /api/account/media/team-members`       | `Bearer ACCOUNTS_KEY_MEDIA`                                                                            | [006-media media](../../006-media/blueprints/media.md)                           |
+| anything with `Authorization: Bearer`        | an access or guest token for an app API (`bearer.ts`); never an API token                              | [sessions-and-guests.md](sessions-and-guests.md)                                 |
+| the rest                                     | the session cookie; writes must carry `Origin` equal to `BASE_URL` (`403 cross_origin`)                | by route                                                                         |
 
 Every account API answer is JSON with `cache-control: no-store`; a refusal is `{ error: <code> }`. A body that won't
 parse is read as `{}`.
@@ -80,10 +81,10 @@ parse is read as `{}`.
 
 Each step runs in `step()`: a throw logs `[accounts] cron step failed: <name>` and the run goes on.
 
-| Cron           | Steps, in order                                                                                                                                                                                                                                                         |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `*/15 * * * *` | 1. `index purges`: rows whose user still exists, 30 days after their first try, dropped; then up to 25 `pending_purges` rows whose user is gone sent again. 2. `events`: the outbox trimmed to 5,000, then up to 10 calls of 100 events. 3. `lifecycle`: welcomes only. |
-| `17 * * * *`   | The same three (the lifecycle runs every stage), then 4. `invitation sweep`; 5. the token expiry emails; then `server events`; 6. `code days`: up to 5,000 ended `sign_in_code_limit` windows deleted; 7. in the 09:17 UTC run only, `idle guests`.                     |
+| Cron           | Steps, in order                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `*/15 * * * *` | 1. `index purges`: rows whose user still exists, 30 days after their first try, dropped; then up to 25 `pending_purges` rows whose user is gone sent again. 2. `events`: the outbox trimmed to 5,000, then up to 10 calls of 100 events. 3. `lifecycle`: welcomes only.                                                                                                                                                                              |
+| `17 * * * *`   | The same three (the lifecycle runs every stage), then 4. `invitation sweep`; 5. the token expiry emails; then `server events`; 6. `code days`: up to 5,000 ended `sign_in_code_limit` windows deleted; 7. in the 09:17 UTC run only, `organisation notices`, `idle guests` and `expired` (`sweepExpired`, `expired-sweep.ts`: sessions, OAuth tokens, API tokens, codes and invitations past their time, accounts.md "What has expired is deleted"). |
 
 The hourly run's emails keep to the send window ([email.md](email.md) "The send window"): the window is read from
 `EMAIL_SEND_WINDOW` and `EMAIL_DEFAULT_TIME_ZONE` once per run (`sendWindowOf`). Without an `EMAIL` binding outside
@@ -118,14 +119,16 @@ still holds what this check wrote, else `invalid_code` (two closes can't share o
 
 1. The door and the code, above.
 2. `leaveAllTeams` ([teams.md](teams.md)): teams run alone close; a sole admin's role passes to the longest-standing
-   member; their address comes off every row. In its batch: `team_member.invitedBy` and `legacy_guest.claimedBy`
+   member; their address comes off every row, and an invitation still waiting for it is withdrawn (`removed`). In
+   its batch: `team_member.invitedBy` and `legacy_guest.claimedBy`
    naming them become `deleted` (`ANONYMISED_PERSON`, `@liveworkspace/index-client`); `claimingBy`/`claimingUntil`
    held by them go null (`legacyGuestCloseStatements`, `legacy-guests.ts`).
 3. Settings, then the profile, deleted.
 4. `recordPendingPurge(userId, closedTeams)`, before the user goes.
 5. Better Auth deletes the user: sessions, linked accounts, OAuth tokens, consents, API tokens, `account_app`,
    `email_lifecycle` cascade.
-6. `purgeFromIndex`: `POST ${INDEX_URL}/internal/purge-person { personId, teamIds }` with `INDEX_MERGE_KEY`, 15 s;
+6. `purgeFromIndex`: `POST ${INDEX_URL}/internal/purge-person { personId, teamIds, names? }` with `INDEX_MERGE_KEY`, 15 s
+   (`names`: `"user".name` and the profile's, read by `closingNames` before step 3; the cron's resends carry none);
    taken clears the row, else `attempts + 1` and the cron retries (logged as an error from the third try).
 7. `closeAccountWorkbench`, then `DELETE https://drive/app/people/<id>` with `DRIVE_KEY_ACCOUNTS` in `waitUntil` (10
    s; `404` is done; nothing retried).
@@ -223,6 +226,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `warn`  | `[accounts] team events dropped, over the outbox l` | `index.ts`                        |
 | `log`   | `[email] To: … Subject: …`                          | `email.ts`                        |
 | `log`   | `[guests] idle guests swept`                        | `index.ts`                        |
+| `log`   | `[accounts] expired swept`                          | `index.ts`                        |
 | `warn`  | `[lifecycle] giving up on an account after ${faile` | `lifecycle.ts`                    |
 | `log`   | `[lifecycle] onboarding emails`                     | `index.ts`                        |
 | `error` | `[lifecycle] welcome failed`                        | `index.ts`                        |
@@ -265,7 +269,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `liveworkspace/apps/accounts/src/account-api.ts`              | The account API under /api/account (liveworkspace/docs/specs/003-accounts/accounts.md "Teams" and "API tokens"): - for the signed-in person on liveworkspace.app, by their session cookie: th…                     |
 | `liveworkspace/apps/accounts/src/account-api/http.ts`         | The account API's answers and request bodies                                                                                                                                                                       |
 | `liveworkspace/apps/accounts/src/account-api/shared.ts`       | What the doors share: the team helpers (`tellAdmins`, `peopleNames`, `overLinkLimit`), the shared settings patch, an account's name                                                                                |
-| `liveworkspace/apps/accounts/src/account-api/index-door.ts`   | The index's door: `/index/teams`, `/index/people`                                                                                                                                                                  |
+| `liveworkspace/apps/accounts/src/account-api/index-door.ts`   | The index's door: `/index/teams`, `/index/people`, `/index/organisation-teams`                                                                                                                                     |
 | `liveworkspace/apps/accounts/src/account-api/media-door.ts`   | The media service's door: `/media/teams-deleted`, `/media/team-members`                                                                                                                                            |
 | `liveworkspace/apps/accounts/src/account-api/signed-in.ts`    | The signed-in person's door on liveworkspace.app: `sessionActor`, `handleOpen`, `handleSignedIn`                                                                                                                   |
 | `liveworkspace/apps/accounts/src/account-api/both-doors.ts`   | The routes both doors answer: API tokens, the profile, running teams, the reads                                                                                                                                    |
@@ -289,6 +293,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `liveworkspace/apps/accounts/src/end-session.ts`              | Signing out everywhere (liveworkspace/docs/specs/003-accounts/accounts.md "Signing out"): an app's Worker ends the session its refresh token came from, and the browser's hop ends its own                         |
 | `liveworkspace/apps/accounts/src/env.ts`                      |                                                                                                                                                                                                                    |
 | `liveworkspace/apps/accounts/src/guest-sweep.ts`              | Guests who can never come back (liveworkspace/docs/specs/003-accounts/accounts.md "Guests who never come back")                                                                                                    |
+| `liveworkspace/apps/accounts/src/expired-sweep.ts`            | What has expired is deleted (liveworkspace/docs/specs/003-accounts/accounts.md "What has expired is deleted"): sessions, OAuth and API tokens, codes and invitations past their time, daily                        |
 | `liveworkspace/apps/accounts/src/guests.ts`                   | Guests: one identity across every app (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Guests").                                                                                                     |
 | `liveworkspace/apps/accounts/src/handoff.ts`                  | Signing in on the app's own address (liveworkspace/docs/specs/003-accounts/accounts.md "Signing in on the app's own address").                                                                                     |
 | `liveworkspace/apps/accounts/src/ids.ts`                      | Account ids keep Clerk's `user_` prefix                                                                                                                                                                            |
@@ -397,7 +402,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | Var `ENVIRONMENT`                 | `production`                                                                                                                 |
 | Var `BASE_URL`                    | `https://www.liveworkspace.app`                                                                                              |
 | Var `INDEX_URL`                   | `https://www.liveworkspace.app/api/index`                                                                                    |
-| Var `EMAIL_FROM`                  | `sign-in@liveplanner.app`                                                                                                    |
+| Var `EMAIL_FROM`                  | `sign-in@liveworkspace.app`                                                                                                  |
 | Var `TURNSTILE_SITE_KEY`          | `0x4AAAAAAFlfZFYIdJsaQor8`                                                                                                   |
 | Var `TELEMETRY_URL`               | `https://www.liveworkspace.app/api/telemetry`                                                                                |
 | Var `SIGN_IN_ON_APP_ORIGINS`      | `true`                                                                                                                       |
@@ -428,7 +433,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | Var `ENVIRONMENT`                 | `staging`                                                           |
 | Var `BASE_URL`                    | `https://staging.liveworkspace.app`                                 |
 | Var `INDEX_URL`                   | `https://staging.liveworkspace.app/api/index`                       |
-| Var `EMAIL_FROM`                  | `sign-in@liveplanner.app`                                           |
+| Var `EMAIL_FROM`                  | `sign-in@liveworkspace.app`                                         |
 | Var `TURNSTILE_SITE_KEY`          | `0x4AAAAAAFlfZFYIdJsaQor8`                                          |
 | Var `TELEMETRY_URL`               | `https://staging.liveworkspace.app/api/telemetry`                   |
 | Var `SIGN_IN_ON_APP_ORIGINS`      | `true`                                                              |
@@ -546,6 +551,9 @@ redo it (or drop it once upstream batches the lookup) and keep that test passing
 | `MUTED`                              | `'#475569'`                                                              | `email-layout.ts`    |
 | `GUEST_IDLE_MS`                      | `400 * DAY_MS`                                                           | `guest-sweep.ts`     |
 | `GUEST_SWEEP_LIMIT`                  | `500`                                                                    | `guest-sweep.ts`     |
+| `EXPIRED_KEEP_MS`                    | session, OAuth tokens 7 d; API token 30 d; code 1 d; invitation 90 d     | `expired-sweep.ts`   |
+| `EXPIRED_SWEEP_LIMIT`                | `5_000` per kind a run                                                   | `expired-sweep.ts`   |
+| `PURGE_NAMES_MAX`                    | `8`                                                                      | `index-purge.ts`     |
 | `GUEST_PATH`                         | `'/guest'`                                                               | `guests.ts`          |
 | `GUEST_COOKIE`                       | `'lw_guest'`                                                             | `guests.ts`          |
 | `GUEST_TOKEN_TTL_SECONDS`            | `45 * 24 * 60 * 60`                                                      | `guests.ts`          |

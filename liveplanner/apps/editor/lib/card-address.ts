@@ -46,3 +46,9 @@ export function cardLink(input: {
   const query = code ? `?s=${encodeURIComponent(code)}` : '';
   return `${input.origin}/project/${encodeURIComponent(input.projectId)}${query}${cardHash(input.tabId, input.itemId)}`;
 }
+
+// A card in another plan (docs/specs/026-plan/item-types.md "Card fields across plans"): that plan's own address with
+// the card's fragment, opened in a new tab, where that plan's access applies. No share code: the reader's own access.
+export function crossPlanCardHref(planId: string, itemId: string): string {
+  return `/project/${encodeURIComponent(planId)}#item=${encodeURIComponent(itemId)}`;
+}

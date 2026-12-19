@@ -35,6 +35,7 @@ import { WhiteboardBoard, type BoardTool } from './WhiteboardBoard';
 import { WhiteboardToolbar } from './WhiteboardToolbar';
 import { usePeerInk } from './usePeerInk';
 import { whiteboardHeroArt } from './whiteboard-hero-art';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 /** The eraser's reach in board units: a finger's width. */
 export const ERASER_R = 10;
@@ -195,6 +196,7 @@ export default function WhiteboardDialog({
           titleId={titleId}
           title="Whiteboard"
           subtitle={drawingLine(peersDrawing)}
+          help={<HelpArticleLink article="virtualOffice" variant="header" />}
           onClose={onClose}
         />
         <div className="flex flex-col gap-3 p-4 sm:p-5">

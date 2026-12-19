@@ -2,22 +2,24 @@
 
 // Recent (docs/specs/030-knowledgebase/sidebar-views.md "Recent"): what changed in the knowledgebase, newest first,
 // under day headings, filtered by who. Read when it is shown, when the window takes the focus and every minute while
-// shown; a newer read adds to the top and never moves what is under the pointer. Show More reads the next 40.
+// shown; a newer read adds to the top and never moves what is under the pointer. Show More reads the next 40. Each
+// row's disc is the page header's (PageMakersStack's MakerDisc): a person on their colour, an agent "Claude for Ada"
+// as the sparkle on its owner's.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ActivityEntry } from '@liveknowledge/api-schema';
-import { automaticPresenceColour } from '@liveworkspace/settings/presence';
-import { IDENTITY_FILL, identityVars, Tooltip } from '@liveknowledge/ui';
+import { Tooltip } from '@liveknowledge/ui';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
+import { MakerDisc } from '@/components/knowledge/PageMakersStack';
 import { selectPage } from '@/components/page-tree/select-page';
 import { apiActivity } from '@/lib/api/knowledge';
 import {
   activityLine,
-  initialOf,
   longWhen,
   mergeActivity,
   recentEmptyLine,
   recentFilterKeeps,
   recentGroups,
+  recentWho,
   shortWhen,
 } from '@/lib/knowledge/recent-activity';
 import {
@@ -105,28 +107,6 @@ function useActivityFeed() {
   return { feed, showMore, loadingMore };
 }
 
-function Who({ entry, touch }: { entry: ActivityEntry; touch: boolean }) {
-  const size = touch ? 'h-7 w-7 text-[11px]' : 'h-6 w-6 text-[10px]';
-  if (entry.actor.agent)
-    return (
-      <span
-        aria-hidden
-        className={`flex shrink-0 items-center justify-center rounded-md bg-violet-100 font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-200 ${size}`}
-      >
-        {initialOf(entry.actor.name, true)}
-      </span>
-    );
-  return (
-    <span
-      aria-hidden
-      style={identityVars(automaticPresenceColour(entry.actor.name).value)}
-      className={`flex shrink-0 items-center justify-center rounded-full font-semibold text-white ${IDENTITY_FILL} ${size}`}
-    >
-      <span className="text-optical-centre">{initialOf(entry.actor.name)}</span>
-    </span>
-  );
-}
-
 function RecentRow({
   entry,
   now,
@@ -138,11 +118,17 @@ function RecentRow({
   touch: boolean;
   onOpen: (tab: string) => void;
 }) {
-  const who = entry.mine ? 'You' : entry.actor.name;
+  // The page header's disc and name for whoever made the change (Work Tracker 1900).
+  const maker = recentWho(entry);
+  const who = maker.label;
   const what = activityLine(entry);
   const body = (
     <>
-      <Who entry={entry} touch={touch} />
+      <MakerDisc
+        maker={maker}
+        aria-hidden
+        className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${touch ? 'size-7 text-[11px]' : 'size-6 text-[10px]'}`}
+      />
       <span className="min-w-0 flex-1">
         {/* The full title, for a row too narrow to show it (quiet when it shows whole). */}
         <Tooltip label={entry.title || 'Untitled Page'}>

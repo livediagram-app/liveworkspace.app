@@ -43,7 +43,7 @@ export const articles: Article[] = [
     slug: 'diagram-tour',
     title: 'Watch It Built',
     description:
-      'Pick a Diagram topic from Get Started and watch a cursor build it with the real controls. Nothing is saved.',
+      'Pick a Diagram topic from the Learn button and watch a cursor build it with the real controls. Nothing is saved.',
     keywords:
       'tour walkthrough guide onboarding get started watch it built replay learn tutorial intro diagram mode topics example cursor',
     category: 'Getting Started',
@@ -58,6 +58,7 @@ export const articles: Article[] = [
       'export download png svg pdf image save picture screenshot json mermaid markdown excalidraw embed backup',
     category: 'Account and Data',
     categorySlug: 'account-and-data',
+    group: 'Your Data',
     apps: ['livediagram'],
   },
   {
@@ -68,6 +69,7 @@ export const articles: Article[] = [
       'download export data zip backup archive portability gdpr takeout everything copy leave move team admin your data all my data',
     category: 'Account and Data',
     categorySlug: 'account-and-data',
+    group: 'Your Data',
     apps: ['livediagram'],
   },
   {
@@ -283,12 +285,36 @@ export const articles: Article[] = [
     apps: ['livediagram'],
   },
   {
+    slug: 'find-and-replace',
+    title: 'Find & Replace',
+    description:
+      'Find text on one tab or every tab of a diagram, see each match by tab, and replace one match or all of them in one step you can undo.',
+    keywords:
+      'find and replace find replace search text words rename renaming misspelling spelling typo fix change every box all tabs this tab match case whole word replace all one undo step labels arrow labels notes cards title subtitle description tables cells sticky notes code blocks frame headings boundary lanes keyboard shortcut cmd f ctrl f command f browser find alt shift f option shift f locked find only viewer participant',
+    category: 'Canvas',
+    categorySlug: 'canvas',
+    group: 'Basics',
+    apps: ['livediagram'],
+  },
+  {
     slug: 'draw-with-ai',
     title: 'Draw with AI',
     description:
       'Describe a diagram and AI draws it, or say what to change on the tab and AI changes only that, with a preview and Undo.',
     keywords:
       'draw with ai edit with ai ai artificial intelligence generate generator describe prompt text to diagram diagram from text make me a diagram flowchart architecture sequence bpmn mind map mindmap org chart swimlanes lanes c4 change edit restyle regroup reconnect rename add step error paths retry loop tidy layout preview accept try again discard undo revert history follow up refine make it vertical copilot assistant chatgpt claude built-in ai key credits',
+    category: 'Canvas',
+    categorySlug: 'canvas',
+    group: 'Basics',
+    apps: ['livediagram'],
+  },
+  {
+    slug: 'diagram-check',
+    title: 'Diagram Check',
+    description:
+      'Find the drawing problems on a tab, such as overlapping boxes and arrows behind boxes, and fix most of them in one press.',
+    keywords:
+      'diagram check lint linter check problems mistakes errors warnings issues review audit validate find fix overlap overlapping boxes arrow behind box crossing lines crossings tangle messy label does not fit cut off text overflow reroute move apart widen taller smaller text use theme tidy up suggestions looks good alt text description screen reader accessibility a11y picture image describe write with ai',
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Basics',
@@ -334,7 +360,7 @@ export const articles: Article[] = [
     slug: 'draw-tour',
     title: 'Watch It Built in Draw',
     description:
-      "Short replays of Draw mode's dock from the Get Started button: pick a topic and watch a cursor draw, nothing saved.",
+      "Short replays of Draw mode's dock from the Learn button: pick a topic and watch a cursor draw, nothing saved.",
     keywords:
       'draw tour tour walkthrough onboarding intro introduction getting started guide tutorial first time learn draw mode whiteboard sketch pen pens marker markers highlighter eraser path tool shapes sticky dock settings background cursor shape recognition replay rerun settings accessibility',
     category: 'Canvas',
@@ -346,7 +372,7 @@ export const articles: Article[] = [
     slug: 'workshop-tour',
     title: 'Watch It Built in Workshop',
     description:
-      'Short replays of Workshop mode from the Get Started button: a cursor adds votes, stickies and reactions and runs a timer, nothing saved.',
+      'Short replays of Workshop mode from the Learn button: a cursor adds votes, stickies and reactions and runs a timer, nothing saved.',
     keywords:
       'workshop tour facilitate tour tour walkthrough onboarding intro introduction show me around getting started guide tutorial first time learn workshop mode session retro workshop timer vote poll session strip collaborate share participant replay rerun settings accessibility',
     category: 'Canvas',
@@ -364,6 +390,18 @@ export const articles: Article[] = [
     categorySlug: 'canvas',
     group: 'Modes and Boards',
     parentSlug: 'templates',
+    apps: ['livediagram'],
+  },
+  {
+    slug: 'trace',
+    title: 'Trace',
+    description:
+      'See what a box depends on and what it affects, the rest of the tab faded, and every route between two boxes.',
+    keywords:
+      'trace tracing upstream downstream dependencies depends on affects impact blast radius what breaks if this goes down outage incident root cause path route routes between two boxes shortest path request flow how does a request get from here to there follow the arrows connected connections graph highlight fade dim focus depth steps cycle loop copy as list clipboard incident doc shift click arrowheads direction',
+    category: 'Canvas',
+    categorySlug: 'canvas',
+    group: 'Basics',
     apps: ['livediagram'],
   },
   {

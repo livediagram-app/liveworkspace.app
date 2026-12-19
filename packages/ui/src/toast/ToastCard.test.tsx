@@ -1,13 +1,57 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { ToastCard, toastCardLayout } from './ToastCard';
+import {
+  INLINE_PHONE_LABEL_CHARS,
+  ToastCard,
+  inlineActionsFit,
+  toastCardLayout,
+} from './ToastCard';
 
 afterEach(cleanup);
 
 // liveworkspace/docs/specs/016-notifications/toasts.md "One line by default" and "Look".
 describe('ToastCard', () => {
-  it('reads icon, message, actions, close, in that order, on one wrapping row', () => {
+  it('keeps short buttons beside the message everywhere, and long ones on a foot row only on a phone', () => {
+    const { rerender } = render(
+      <ToastCard
+        tone="info"
+        message="Moved to Done"
+        actions={[{ label: 'Undo', onSelect: () => {} }]}
+      />,
+    );
+    const row = () => document.querySelector<HTMLElement>('[data-toast-row]')!;
+    const buttons = () => document.querySelector<HTMLElement>('[data-toast-actions]')!;
+    expect(row().dataset.toastRow).toBe('one');
+    expect(row().className).not.toMatch(/flex-wrap|flex-col/);
+    expect(buttons().className).not.toContain('max-sm:');
+    rerender(
+      <ToastCard
+        tone="info"
+        message="Delete the image from storage?"
+        actions={[
+          { label: 'Keep', onSelect: () => {} },
+          { label: 'Delete from Storage', onSelect: () => {} },
+        ]}
+      />,
+    );
+    expect(row().dataset.toastRow).toBe('phone-foot');
+    // Only below 640px: a tablet and a desktop keep the one row.
+    expect(row().className).toContain('max-sm:flex-col');
+    expect(row().className).not.toMatch(/(^| )flex-(wrap|col)( |$)/);
+    expect(buttons().className).toContain('max-sm:self-end');
+  });
+
+  it('counts the buttons’ words against the phone limit', () => {
+    expect(INLINE_PHONE_LABEL_CHARS).toBe(12);
+    expect(inlineActionsFit([])).toBe(true);
+    expect(inlineActionsFit([{ label: 'Open Diagram' }])).toBe(true);
+    expect(inlineActionsFit([{ label: 'Undo' }, { label: 'Show All' }])).toBe(true);
+    expect(inlineActionsFit([{ label: 'Open AI Settings' }])).toBe(false);
+    expect(inlineActionsFit([{ label: 'Not Now' }, { label: 'Turn On' }])).toBe(false);
+  });
+
+  it('reads icon, message, actions, close, in that order, on one row', () => {
     render(
       <ToastCard
         tone="info"
@@ -29,12 +73,14 @@ describe('ToastCard', () => {
     expect(icon!.getAttribute('aria-hidden')).toBe('true');
     // The close, in its tooltip's `contents` wrapper, ends the row.
     expect(close!.querySelector('button')!.getAttribute('aria-label')).toBe('Dismiss');
-    // The message and the actions share one wrapping row; the message's basis is its own width.
-    expect(body!.className).toContain('flex-wrap');
+    // The message and the actions share one row that never wraps; the message's basis is its own width, never a
+    // fixed one the card's fit-content width leaves out (Work Tracker 1869).
+    expect(body!.className).not.toContain('flex-wrap');
     const [message, actions] = Array.from(body!.children);
     expect(message!.textContent).toBe('File deleted');
-    expect(message!.className).toContain('flex-[1_1_10rem]');
-    expect(actions!.className).toContain('ml-auto');
+    expect(message!.className).toContain('flex-1');
+    expect(message!.className).not.toContain('flex-[');
+    expect(actions!.className).toContain('shrink-0');
     expect(actions!.textContent).toBe('Undo');
   });
 

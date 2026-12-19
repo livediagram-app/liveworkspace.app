@@ -76,7 +76,7 @@ export function TabAttendanceDialog({ tabName, load, onClose, live }: TabAttenda
         titleId={titleId}
         title="Attendance"
         subtitle={`${tabName} · Last ${ATTENDANCE_RETENTION_DAYS} days`}
-        actions={<HelpArticleLink article="tabAttendance" size="md" />}
+        help={<HelpArticleLink article="tabAttendance" variant="header" />}
         onClose={onClose}
       />
       <div className="scrollbar-slim flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4">

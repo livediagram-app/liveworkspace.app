@@ -109,7 +109,7 @@ export const TAB_STYLE_PROFILE: TabStyleProfile<TabLook, BackgroundPattern> = {
   fonts: PLANNER_FONTS,
   TextSizeControl,
   useAppearance: useViewerAppearance,
-  renderHelp: (article) => <HelpArticleLink size="md" article={article} />,
+  renderHelp: (article) => <HelpArticleLink variant="header" article={article} />,
   // A popover flying out of the paintbrush, a centred dialog without it, a bottom sheet on a phone (ClusterPanel), under
   // the dialog hero header every app's Tab Style wears.
   frame: {
@@ -122,7 +122,7 @@ export const TAB_STYLE_PROFILE: TabStyleProfile<TabLook, BackgroundPattern> = {
         hero={canvasThemeHeroArt}
         anchorSelector='[data-tour-id="canvas-theme"]'
         onClose={onClose}
-        headerEnd={help}
+        help={help}
       >
         {children}
       </ClusterPanel>

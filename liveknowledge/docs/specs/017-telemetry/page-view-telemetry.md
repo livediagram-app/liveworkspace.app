@@ -41,7 +41,7 @@ A page view is an ordinary [Telemetry + public transparency dashboard](telemetry
 `/help/canvas/the-canvas`, `/explorer/recent`, `/document`.
 
 Carrying it as an event rather than a new table or endpoint means it rides the
-whole existing pipeline unchanged: the buffered emitter, the page-hide beacon,
+whole existing pipeline unchanged: the buffered emitter, the page-hide send,
 the central ingest's abuse controls, liveworkspace's events table, the 60-day retention sweep, the
 summary's per-window counts and per-metric 30-day series, and the dashboard's
 ranking cards. One row per view, like every other event.

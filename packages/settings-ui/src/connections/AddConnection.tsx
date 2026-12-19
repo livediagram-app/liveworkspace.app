@@ -15,6 +15,7 @@ import { ConnectPanel } from './ConnectPanel';
 import { DestinationPicker, FormStep } from './pickers';
 import { useDocumentWebhooks } from './host';
 import { attempt, isAddressError, KINDS, webhookError } from './connections-api';
+import { ConnectionsHelp } from './ConnectionsHelp';
 
 const LABEL = 'block text-sm font-medium text-slate-700 dark:text-slate-300';
 // The address field refused: a rose edge and ring, as a field that needs fixing reads everywhere. Marked important so
@@ -82,6 +83,7 @@ export function AddConnection({
         art={webhooksHeroArt}
         titleId={titleId}
         title="Add a Connection"
+        help={<ConnectionsHelp app={app} />}
         onClose={onCancel}
       />
       <div className="flex flex-col gap-5 px-5 pt-5">

@@ -37,6 +37,9 @@ export async function addIconPart(view: ModelEditorView, id: string): Promise<bo
 
 // A print cannot move: the Animated group is left out.
 const NO_MOTION = ['animated'] as const;
+// A part is cut from an icon's outline: the line art has one, a Tech or Brands mark (a filled tile) and a sticker do
+// not, so the 3D palette's Icons offers the Icons side alone, with no switch.
+const LINE_ART_ONLY = ['icons'] as const;
 
 export function ModelIconsBrowser({ view, done }: { view: ModelEditorView; done: () => void }) {
   const loaded = useIconCatalogs();
@@ -48,12 +51,13 @@ export function ModelIconsBrowser({ view, done }: { view: ModelEditorView; done:
   return (
     <IconsCategoryTab
       addIcon={(id) => void addIconPart(view, id).then((ok) => ok && done())}
+      addTechIcon={() => {}}
       addSticker={() => {}}
       query={query}
       setQuery={setQuery}
       iconResults={results}
       stickerResults={[]}
-      stickers={false}
+      sides={LINE_ART_ONLY}
       leaveOut={NO_MOTION}
       loading={!loaded}
     />

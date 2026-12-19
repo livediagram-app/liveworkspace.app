@@ -42,6 +42,7 @@ import {
   type TextAlignY,
   type TextSize,
   isRetiredElement,
+  iconActsAsShape,
 } from '@livediagram/document';
 import { ContextMenuDivider } from '@liveworkspace/workbench/components/palette/ContextMenu';
 import {
@@ -115,10 +116,13 @@ export function ElementAppearanceSections({
 }) {
   const boxed = isBoxed(target);
   const isIcon = target.type === 'shape' && target.shape === 'icon';
+  // A glyph acting as a shape is styled as a shape (docs/specs/004-interface-design/iconography.md "Acts as a shape"):
+  // a Border (strength, pattern) for its line, the Border colour row, and no icon Weight.
+  const actsAsShape = target.type === 'shape' && iconActsAsShape(target);
   // Border controls apply only where a wrapper border actually renders
   // (shapes / freehand / tables — supportsBorderControls excludes icons,
   // the actor, and the self-drawing data shapes, whose controls were dead).
-  const borderable = supportsBorderControls(target);
+  const borderable = supportsBorderControls(target) || actsAsShape;
   // A regular shape carrying an inline icon (drag-an-icon-onto-it
   // feature, docs/specs/008-canvas/canvas-and-palette.md) gets a "Remove Icon" entry; the dedicated 'icon'
   // shape is its own glyph and excluded.
@@ -248,7 +252,7 @@ export function ElementAppearanceSections({
               props={props}
               target={target}
               boxed={boxed}
-              isIcon={isIcon}
+              isIcon={isIcon && !actsAsShape}
               isChart={isChart}
               borderable={borderable}
               onClose={onClose}
@@ -282,7 +286,7 @@ export function ElementAppearanceSections({
             </>
           ) : null}
           {/* Weight — a line-art icon's thin / regular / bold stroke (docs/specs/004-interface-design/iconography.md). */}
-          {isIcon && !isTechIconId((target as { iconId?: string }).iconId) ? (
+          {isIcon && !actsAsShape && !isTechIconId((target as { iconId?: string }).iconId) ? (
             <>
               <MenuAccordionSection
                 title="Weight"

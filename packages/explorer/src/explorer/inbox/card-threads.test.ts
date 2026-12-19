@@ -49,6 +49,8 @@ const sections = (threads: InboxThread[]): InboxSections => ({
   calls: [],
   notices: [],
   cardNotices: [],
+  courses: [],
+  signOffs: [],
   forms: [],
   threads,
   requests: [],

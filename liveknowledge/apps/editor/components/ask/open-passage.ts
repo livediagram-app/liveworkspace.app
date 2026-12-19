@@ -12,3 +12,21 @@ export function openPassage(chrome: EditorChromeStore, tab: string, block = ''):
   goToBlock(() => chrome.get(), tab, block);
   return true;
 }
+
+/** The longest a page just added is waited for before it is opened (a render or two; a refusal never adds it). */
+export const ADDED_PAGE_WAIT_MS = 5_000;
+
+/** Opens a page just added (`commitTabs`): the store holds the last rendered value, so the page is opened once a
+ *  render has put it there, at once when it already has. Work Tracker 1884: Write Page opened nothing, the new page
+ *  not yet in the store. */
+export function openAddedPage(chrome: EditorChromeStore, tab: string): void {
+  if (openPassage(chrome, tab)) return;
+  const stop = () => {
+    unsubscribe();
+    clearTimeout(timer);
+  };
+  const unsubscribe = chrome.subscribe(() => {
+    if (openPassage(chrome, tab)) stop();
+  });
+  const timer = setTimeout(stop, ADDED_PAGE_WAIT_MS);
+}

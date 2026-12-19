@@ -92,8 +92,6 @@ describe('ToolbarPalette', () => {
       'Concepts',
       'Components',
       'Icons',
-      'Tech',
-      'Brands',
       'Media',
       'Data',
     ]);
@@ -103,7 +101,7 @@ describe('ToolbarPalette', () => {
 
   it("reaches the same add-handler as the Palette from a category's flyout, and closes it", () => {
     const { h } = show();
-    fireEvent.click(within(openFlyout('Shapes')).getByRole('button', { name: 'Square' }));
+    fireEvent.click(within(openFlyout('Shapes')).getByRole('button', { name: 'Add Square' }));
     expect(h.onAddShape).toHaveBeenCalledWith('square', expect.anything());
     expect(flyout()).toBeNull();
   });
@@ -163,7 +161,7 @@ describe('ToolbarPalette', () => {
     show();
     const popover = openFlyout('Icons');
     expect(document.activeElement).toBe(
-      within(popover).getByPlaceholderText('Search icons and stickers'),
+      within(popover).getByLabelText('Search icons, tech, brands and stickers'),
     );
   });
 
@@ -171,13 +169,17 @@ describe('ToolbarPalette', () => {
   it('turns Icons to its Stickers side and back with the switch beside its search', () => {
     show();
     const popover = openFlyout('Icons');
-    const side = (name: string) =>
-      within(within(popover).getByRole('group', { name: 'Browse' })).getByRole('button', { name });
-    expect(side('Icons').getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(side('Stickers'));
-    expect(side('Stickers').getAttribute('aria-pressed')).toBe('true');
+    // The Browse dropdown left of the search picks the side.
+    const browse = () => within(popover).getByRole('button', { name: /^Browse/ });
+    const pick = (name: string) => {
+      fireEvent.click(browse());
+      fireEvent.click(screen.getByRole('option', { name: new RegExp(name) }));
+    };
+    expect(browse().textContent).toContain('Icons');
+    pick('Stickers');
+    expect(browse().textContent).toContain('Stickers');
     expect(within(popover).getByRole('navigation', { name: 'stickers groups' })).toBeTruthy();
-    fireEvent.click(side('Icons'));
+    pick('Icons');
     expect(within(popover).getByRole('navigation', { name: 'icons groups' })).toBeTruthy();
   });
 
@@ -193,7 +195,7 @@ describe('ToolbarPalette', () => {
       show();
       const popover = openFlyout('Icons');
       expect(document.activeElement).not.toBe(
-        within(popover).getByPlaceholderText('Search icons and stickers'),
+        within(popover).getByLabelText('Search icons, tech, brands and stickers'),
       );
     } finally {
       vi.unstubAllGlobals();
@@ -205,7 +207,7 @@ describe('ToolbarPalette', () => {
     show();
     const popover = openFlyout('Icons');
     expect(document.activeElement).toBe(
-      within(popover).getByPlaceholderText('Search icons and stickers'),
+      within(popover).getByLabelText('Search icons, tech, brands and stickers'),
     );
   });
 
@@ -213,8 +215,10 @@ describe('ToolbarPalette', () => {
     show();
     openFlyout('Icons');
     fireEvent.click(screen.getByRole('button', { name: 'Shapes' }));
-    expect(within(flyout()!).getByRole('button', { name: 'Square' })).toBeTruthy();
-    expect(within(flyout()!).queryByPlaceholderText('Search icons and stickers')).toBeNull();
+    expect(within(flyout()!).getByRole('button', { name: 'Add Square' })).toBeTruthy();
+    expect(
+      within(flyout()!).queryByLabelText('Search icons, tech, brands and stickers'),
+    ).toBeNull();
   });
 
   it('closes the flyout on Escape', () => {

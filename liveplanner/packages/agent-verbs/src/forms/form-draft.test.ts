@@ -108,6 +108,56 @@ describe('setGoesTo', () => {
   });
 });
 
+describe('setGoesTo and the built-ins (Work Tracker 1889)', () => {
+  const levels: FormQuestion = {
+    id: 'q-sev',
+    type: 'single',
+    prompt: 'How urgent?',
+    options: ['Urgent', 'High', 'Medium', 'Low'],
+  };
+
+  it('maps "Priority" to the card’s own Priority, making no field', () => {
+    const d = formDraft();
+    d.form = {
+      ...d.form,
+      sections: [{ ...d.form.sections[0]!, questions: [levels] }],
+    };
+    const before = d.types.find((t) => t.id === 'bug')!.custom!.length;
+    expect(setGoesTo(d, levels, 'priority')).toBeNull();
+    expect(q(d.form, 'q-sev').goesTo).toEqual({ to: 'field', fieldId: 'priority' });
+    expect(d.types.find((t) => t.id === 'bug')!.custom).toHaveLength(before);
+    expect(d.typesChanged).toBeFalsy();
+  });
+
+  it('maps a Date to Due, and refuses Priority for options that are no levels', () => {
+    const d = formDraft();
+    const when: FormQuestion = { id: 'q-when', type: 'date', prompt: 'When' };
+    d.form = { ...d.form, sections: [{ ...d.form.sections[0]!, questions: [when] }] };
+    expect(setGoesTo(d, when, 'Due Date')).toBeNull();
+    expect(q(d.form, 'q-when').goesTo).toEqual({ to: 'field', fieldId: 'due' });
+    const other = formDraft();
+    const sizes: FormQuestion = { ...q(other.form, 'q-sev'), options: ['Minor', 'Major'] };
+    expect(setGoesTo(other, sizes, 'Priority')).toMatchObject({
+      code: 'field_does_not_fit',
+      message: expect.stringContaining('Urgent, High, Medium or Low'),
+    });
+    expect(other.typesChanged).toBeFalsy();
+  });
+
+  it('refuses a built-in that takes no such answer', () => {
+    const d = formDraft();
+    const ok: FormQuestion = { id: 'q-many', type: 'multi', prompt: 'Areas', options: ['A'] };
+    d.form = { ...d.form, sections: [{ ...d.form.sections[0]!, questions: [ok] }] };
+    // A Multiple Choice fits Labels' kind; a Checkbox fits no built-in.
+    expect(setGoesTo(d, ok, 'Labels')).toBeNull();
+    expect(setGoesTo(d, q(d.form, 'q-many'), 'Labels')).toBeNull();
+    const box = formDraft();
+    expect(setGoesTo(box, q(box.form, 'q-ok'), 'Labels')).toMatchObject({
+      code: 'field_does_not_fit',
+    });
+  });
+});
+
 describe('syncChoiceField', () => {
   it('leaves a question that maps nowhere or to a non-choice field alone', () => {
     const d = formDraft();

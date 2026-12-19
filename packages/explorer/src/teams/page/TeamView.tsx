@@ -10,7 +10,12 @@
 // team's folders the page stays, Files lit, with the folder under it, and the badge and name open the team
 // (one-explorer.md "A folder keeps its space's head", Work Tracker 1836).
 
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  coursesTabShown,
+  coursesToDo,
+  useSpaceCourses,
+} from '../../explorer/courses/useSpaceCourses';
 import {
   useAssetKinds,
   useFilesCount,
@@ -38,6 +43,7 @@ import { DEFAULT_TEAM_TAB, teamFilesView, viewLens, withLens } from '../../views
 
 import { FOCUS_RING, MUTED, READABLE } from '../../ui/classes';
 import {
+  CloudIcon,
   HelpMarkIcon,
   ImageIcon,
   LinkIcon,
@@ -66,12 +72,23 @@ import {
   type PeopleFilter,
 } from './people';
 import { InviteLinkCard, LeaveTeam, RolesCard } from './TeamSideCards';
+import { useDriveHost } from '../../drive/drive-context';
 import { TeamBrandTab } from './TeamBrandTab';
 import { SpaceBadge } from '../SpaceBadge';
 import { useTeams } from '../context';
 import { teamErrorMessage } from '../../data/teams';
 import { Callout } from '@liveworkspace/ui/callout';
 import { useExplorer } from '../../explorer/context';
+
+// The Courses tab's code, loaded only when it opens (one-explorer.md "A space's Courses tab").
+const SpaceCoursesTab = lazy(() =>
+  import('../../explorer/courses/SpaceCoursesTab').then((m) => ({ default: m.SpaceCoursesTab })),
+);
+// A team's Google Drive card, loaded only on an admin's People tab where the host offers it (drive.md "The team's
+// card").
+const TeamDriveCard = lazy(() =>
+  import('./TeamDriveCard').then((m) => ({ default: m.TeamDriveCard })),
+);
 
 export function TeamView({
   details,
@@ -114,10 +131,19 @@ export function TeamView({
   );
   const { view, navigate } = useExplorer();
   const brandOpen = assetKindOfView(view) === 'brand';
+  // Courses while the team's knowledgebases have a course (one-explorer.md "A space's Courses tab"): one read for the
+  // tab, its badge and whether it shows. A Courses link waits on the read, then lands on the Dashboard if there is none.
+  const courses = useSpaceCourses({ team: details.team.id });
+  const showCourses = coursesTabShown(courses.data, tab === 'courses');
+  const noCourses = tab === 'courses' && courses.data !== null && courses.data.courses.length === 0;
   const shown: SpaceTab =
-    (tab === 'audit' && !actions.admin) || (tab === 'usage' && !usage) || (brandOpen && !brand)
+    (tab === 'audit' && !actions.admin) ||
+    (tab === 'usage' && !usage) ||
+    (brandOpen && !brand) ||
+    noCourses
       ? DEFAULT_TEAM_TAB
       : tab;
+  const toDo = coursesToDo(courses.data);
   const files = useFilesCount(space, shown, filesCount);
   // The member People opens at (a press on the Dashboard's People): their row scrolled to and ringed.
   const at = view.kind === 'team' && view.tab === 'people' ? (view.at ?? null) : null;
@@ -132,7 +158,7 @@ export function TeamView({
     if (next === DEFAULT_TEAM_TAB) navigate({ kind: 'team', id: teamId });
     else if (next === 'files')
       navigate(withLens(teamFilesView(teamId), view.kind === 'team' ? viewLens(view) : ''));
-    else if (next === 'people' || next === 'usage' || next === 'audit')
+    else if (next === 'people' || next === 'usage' || next === 'audit' || next === 'courses')
       navigate({ kind: 'team', id: teamId, tab: next });
     else if (next === 'assets') {
       // The folder opens at its first kind, Brand where it is the only one.
@@ -157,6 +183,7 @@ export function TeamView({
         onPeople={() => {
           go('people');
         }}
+        onDrive={() => navigate({ kind: 'team', id: teamId, tab: 'people', at: 'drive' })}
         onOpen={openSpace}
         helpHref={helpHref}
       />
@@ -164,8 +191,10 @@ export function TeamView({
         space={space}
         label={details.team.name}
         tabs={[
-          'dashboard',
+          // Files first, the tab the team opens on (Work Tracker 1895), then its Dashboard.
           'files',
+          'dashboard',
+          ...(showCourses && !noCourses ? (['courses'] as const) : []),
           ...(kinds.length > 0 ? (['assets'] as const) : []),
           'trash',
           'people',
@@ -173,7 +202,11 @@ export function TeamView({
           ...(actions.admin ? (['audit'] as const) : []),
         ]}
         current={shown}
-        counts={{ files, people: details.members.length }}
+        counts={{
+          files,
+          people: details.members.length,
+          ...(toDo ? { courses: toDo } : {}),
+        }}
         kinds={kinds}
         onTab={go}
       />
@@ -196,6 +229,10 @@ export function TeamView({
           />
         ) : shown === 'assets' && brandOpen && host ? (
           <TeamBrandTab teamId={details.team.id} teamName={details.team.name} host={host} />
+        ) : shown === 'courses' ? (
+          <Suspense fallback={null}>
+            <SpaceCoursesTab state={courses} organisation={false} />
+          </Suspense>
         ) : shown === 'usage' ? (
           <TeamUsage teamId={details.team.id} />
         ) : shown === 'audit' ? (
@@ -270,12 +307,15 @@ function TeamHeader({
   actions,
   onInvite,
   onPeople,
+  onDrive,
   onOpen,
   helpHref,
 }: {
   details: TeamDetails;
   actions: TeamActions;
   onInvite: () => void;
+  /** Opens People at the team's Google Drive card (its admins, where the host offers it). */
+  onDrive: () => void;
   /** Opens the People tab: the members' discs lead there, as the tab does. */
   onPeople: () => void;
   /** Opens the team: inside one of its folders, from the badge and the name; null on the team's own page. */
@@ -292,6 +332,7 @@ function TeamHeader({
   const joined = details.members.filter((m) => m.status === 'joined');
   // Its organisation, or a request waiting for one (organisations.md "Changing a team's organisation").
   const { host: teamsHost } = useTeams();
+  const drive = useDriveHost();
   const pending = team.pendingOrganisation ?? null;
   const line = [team.organisation, ...teamFacts(details)].filter(Boolean);
   const copyLink = () => {
@@ -321,6 +362,9 @@ function TeamHeader({
               ]
             : []),
           { label: 'Invite Link', icon: <LinkIcon />, run: actions.askLink },
+          ...(drive?.team
+            ? [{ label: 'Google Drive Sync', icon: <CloudIcon />, run: onDrive }]
+            : []),
           ...(teamsHost?.changeOrganisation
             ? [
                 {
@@ -522,6 +566,7 @@ function PeopleTab({
     [details, filter, query],
   );
   const nothing = joined.length === 0 && waiting.length === 0;
+  const drive = useDriveHost();
   return (
     <div className={`grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] ${READABLE}`}>
       <div className="flex min-w-0 flex-col gap-4">
@@ -581,6 +626,15 @@ function PeopleTab({
       <aside className="flex min-w-0 flex-col gap-4" aria-label="About the team">
         {actions.admin ? (
           <InviteLinkCard link={details.inviteLink ?? null} actions={actions} />
+        ) : null}
+        {actions.admin && drive?.team ? (
+          <Suspense fallback={null}>
+            <TeamDriveCard
+              teamId={details.team.id}
+              teamName={details.team.name}
+              host={{ ...drive, team: drive.team }}
+            />
+          </Suspense>
         ) : null}
         <TeamPlan teamId={details.team.id} look="card" />
         <RolesCard helpHref={helpHref} />

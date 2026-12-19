@@ -197,7 +197,7 @@ true`. `storedImageIds(value)`: a non-empty string as `[id]`, a list's non-empty
   `ImageGalleryField.tsx` (routed by `ItemFieldEditor` on `holdsSeveralImages`): a `@container` grid,
   `grid-cols-3 @xs:not-pointer-coarse:grid-cols-4` (3 on a touch screen, where the corners always show), each `Thumbnail` a square `<li data-reorder-id>` lazy through `useSeen` and
   `useImageUrl(scope, id, IMAGE_THUMB_EDGE)` (the card face's size, so the first picture's copy is shared), its
-  button named "{Field}: image i of n" opening `openImageWhole` (`image-open.ts`, shared with Attachments' Open),
+  button named "{Field}: image i of n" opening the card's image viewer (`useCardImageViewer()?.open(id)`, `CardImageViewer.tsx`),
   Alt+←/→ `movedImage` (focus kept on the moved tile, "Moved to i of n" announced), a Remove cross and a grip
   (touch, `HANDLE_TOUCH`) in its corners; dragging through `apps/editor/components/primitives/useGridReorder.ts`
   (`gridSlot`: the nearest middle; `slotAfterMove`; `GRID_DRAG_THRESHOLD_PX` 4 before a press becomes a drag, the
@@ -211,6 +211,20 @@ now), [id]).ids)` per landed file; "N images added" announced at the end. The ca
   `ImageThumb` `more` (held less one), drawing "+N" after the first picture and naming it "{Field}: N images". Every
   remove and move tracks `Plan · Removed · CardImage` and `Plan · Moved · CardImage`. Still to come: the agents'
   writes (plan-agents blueprint "Pictures").
+- Turning a picture (spec "Turning a picture"; Work Tracker 1903): `@liveworkspace/media` `orientation.ts` holds the
+  pure JPEG half: `exifOrientation` and `orientationSegment` (moved from the media service's `jpeg-strip.ts`, which
+  imports them), `jpegOrientation(bytes)` (the first Exif APP1's Orientation before the first scan, 1 when none),
+  `orientationAfter(orientation, turn)` (EXIF 1..8 read as a mirror then quarter turns, `turn` `left | right | flip`
+  composed on the displayed picture) and `withJpegOrientation(bytes, orientation)` (every Exif APP1 before the scan
+  dropped, one `orientationSegment` written after SOI unless 1; every other byte copied; null when not a JPEG). The
+  editor's `apps/editor/lib/picture-turn.ts` `turnedPicture(blob, turn, name)` answers a File: a JPEG through those, anything
+  else drawn on a canvas by `turnMatrix(turn, w, h)` and encoded PNG, or JPEG 0.92 past `MAX_IMAGE_BYTES`.
+  `apps/editor/lib/api/images.ts` `apiTurnImage(scope, id, turn, name)` reads `apiImageOriginal`, turns and `apiUploadImage`s it
+  (refusals as `ImageUploadError`, an unreadable original as `unreadable`). `apps/editor/components/plan/PictureTurns.tsx` draws
+  the three buttons (`Tooltip`, `aria-label`, `pointer-coarse:` 44 px) and `usePictureTurn` keeps the busy turn,
+  error and limit; `ImageFieldControl` puts them left of Replace and Remove (`justify-between`) and saves the new id;
+  `AttachmentsField`'s row menu adds the three rows for a picture and swaps the entry by
+  `withAttachmentTurned(list, id, image)` (`packages/items` attachments.ts).
 - Blocked By (spec "Blocked By"; `blocked-by.ts`): `CustomFieldDef.blocks` (kept by `readCustomField` only as true on a
   `card` field); `isBlocksField(f)`; `blocksFieldsOf(type)` (the type's offered Blocks fields, in field order);
   `blockerIdsOf(item, type)` (every id its Blocks fields hold, each once, through `linkedCardIds`, never itself);
@@ -329,6 +343,105 @@ now), [id]).ids)` per landed file; "N images added" announced at the end. The ca
 - `PlanResponse.itemTypesRev` (the plan route): what an agent's change names.
 - Room: `relayItemTypes` broadcasts `{ kind: 'item-types', itemTypes, itemTypesRev }` ordered; `item-types` is a
   system op kind and in `room-scope`'s tab-less delivered set.
+
+## Cross-plan Card fields
+
+Spec: item-types.md "Card fields across plans".
+
+- **Model** (`@liveplanner/items` `cross-plan-links.ts`): `CustomFieldDef.linkPlan?: string` (in `stored-keys.ts`
+  `FIELD_KEYS`; `PROJECT_FORMAT` 11). The catalogue's field reader (`type-catalogue.ts`) keeps it only on a `card` field, only matching `PLAN_ID_PATTERN`
+  (`^[A-Za-z0-9_-]{1,64}$`); anything else is dropped on a read and refused on a write (`types[n].custom[m].linkPlan`).
+  `linkTypesOf(field)` answers `[]` for a field with `linkPlan`, so every same-plan reader (candidates, children,
+  Linked as, lanes, merge, retype, Rollups, automations' linked cards) ignores it with no change of its own;
+  `storedLinkTypesOf(field)` answers its stored types whatever the plan (the type editor, agents, the catalogue).
+  `crossPlanOf(field) → { plan, types } | null`; `crossPlanFieldsOf(type)`; `crossPlanIdsOf(items, types) →
+Map<plan, Set<id>>` (every cross-plan id a set of cards holds, for the briefs cache and agents);
+  `crossPlanLinksOf(item, type) → { field, plan, id }[]` (the back-link sync's current set).
+  `crossPlanCalcRefusal(label)`: "Calculations read this plan's cards only: {Field} links to cards in another
+  plan."; `crossPlanRuleRefusal(label)`: "Rules change this plan's cards only: {Field} links to cards in another
+  plan."; `CROSS_PLAN_UNREADABLE = 'A card in a plan you can't open'`; `LINK_PLAN_OTHER_SPACE = "That plan is in
+another space. A field can link only to plans in this plan's space."`.
+- **The same space** (spec "The same space"): `sameItemScope(a, b)` and `itemScopeOf({teamId, ownerId}) → ItemScope`
+  (`{team, owner}`) in `@liveworkspace/index-client` `item-scope.ts`, the one rule (the shared tab's too,
+  `@liveworkspace/index-app` re-exports it): the same team, or both in no team with the same known owner; anything
+  unknown is never the same.
+- **Blocking**: `blockingIndexOf(items, types, isDone, external?)`; `external(plan, id) → boolean | null` (true
+  open, false done, null ignored) is asked for each id a cross-plan Blocks field holds; the open count adds the
+  trues. Same-plan behaviour unchanged when `external` is absent.
+- **Calculations**: `rollupProblem` (a Lookup's `through`) and the Formula reference check (`packages/items/src/formula/references.ts`)
+  answer `crossPlanCalcRefusal` for a cross-plan Card field; `lookupThroughOptions` leaves such fields out;
+  `type-change-rollups.ts` refuses the same on `change_card_types`. The editor's `RollupEditor` says the sentence
+  under a Lookup's Through.
+- **Automations**: `packages/items/src/automation/set-field-check.ts` `crossPlanStepRefusal` (through `setFieldRefusal`, which the
+  api's rule save and copy already run) refuses a step whose `field` / `linkField` is a cross-plan Card field with
+  `crossPlanRuleRefusal`; `packages/items/src/automation/plan-actions.ts` refuses it again when a step runs.
+- **Wire** (`@liveplanner/api-schema` `card-briefs.ts`): `CardBrief = { id, key, ref, title, type, column, done,
+archived?, trashed? }`; `CardBriefType = { id, label, glyph, color }`; `CardBriefsResponse = { plan: { id, name },
+types: CardBriefType[], cards: CardBrief[], missing: string[] }`; `BackLink = { plan, item, field }`;
+  `BackLinksResponse = { links: BackLink[] }`. Constants: `CARD_BRIEFS_IDS_MAX = 100`, `CARD_BRIEFS_SEARCH_MAX = 50`,
+  `BACK_LINKS_MAX = 200`.
+- **Doors** (api, in the plan's room, `routes/card-briefs-route.ts`):
+
+  | Method | Path                                           | Gate             | Answer               |
+  | ------ | ---------------------------------------------- | ---------------- | -------------------- |
+  | GET    | `/api/projects/{id}/card-briefs?ids=a,b`       | read, whole plan | `CardBriefsResponse` |
+  | GET    | `/api/projects/{id}/card-briefs?q=&types=`     | read, whole plan | `CardBriefsResponse` |
+  | GET    | `/api/projects/{id}/items/{itemId}/back-links` | read, whole plan | `BackLinksResponse`  |
+
+  A tab-scoped grant and a Community post's link get 403 (fail closed: a project-level door). `ids` over the cap,
+  or neither `ids` nor a search, is 400. A search (`plan-room/card-briefs.ts` `searchCardBriefs`) matches by number
+  (`cardRefKey`), prefixed ref or title, ignoring case, live cards only, of `types` when given, newest `updatedAt`
+  first, `CARD_BRIEFS_SEARCH_MAX`. A card's column and done come from `plan-room/card-places.ts` `readCardPlaces`,
+  which Send to Plan's chips read too.
+
+- **Back-link sync** (`plan-room/cross-plan-links.ts`, class `CrossPlanLinks`, wired like `SentCards` on
+  `broadcastOrderedSystemOp`): an items op's upserts and removals are gathered for `CROSS_PLAN_SETTLE_MS` (2,000 ms),
+  then the catalogue is read once, each card's `crossPlanLinksOf` diffed against its rows in
+  `cross_plan_out_links (item_id, field, plan, target, PRIMARY KEY (item_id, field, target))`, the rows rewritten,
+  and each target plan told once over RPC `crossPlanLinked(from, adds, removes)`, which writes
+  `cross_plan_back_links (target, from_plan, from_item, field, PRIMARY KEY (target, from_plan, from_item, field))`.
+  A removed card (deleted for good) sends removes for all its rows; a trashed one keeps them. A failed RPC is logged
+  (`[cross-plan] back-links.failed`) and the rows are left as they were before, so the next write of the card tries
+  again. Rows are never removed when the linked card goes.
+- **Write check** (`routes/cross-plan-write.ts` `crossPlanLinksRefused`, run first in `blockersRefused`, so every
+  card write path asks it): for each change, the ids a cross-plan field gains; none, no cost. Else, per plan once,
+  `requestGrant(env, grantCallerOf(ctx), plan, null)` (403 `link_plan_unreadable` when refused) and the plan's RPC
+  `cardBriefs(ids)` (400 `link_card_missing` with `field` when any is missing). The item-types PUT runs
+  `linkPlanRefused` for every field whose `linkPlan` is new or changed: 400 for its own id, the same grant check
+  (403 `link_plan_unreadable`), then `sameItemScope(this plan's grant {team, owner}, the other plan's)`, the other
+  plan's read from the grant just given (`verifyGrant` claims `team`, `owner`); a grant that doesn't verify or name
+  them counts as another space: 403 `{error: 'link_plan_other_space', message: LINK_PLAN_OTHER_SPACE}`, logged
+  `[cross-plan] write.other_space`. Card writes into a field already set are not asked the space (spec "The same
+  space"), so a field set before the rule keeps working.
+- **Editor**: `lib/api/card-briefs.ts` (`fetchCardBriefs`, `searchCardBriefs`, `fetchBackLinks`,
+  `fetchPlanTypes`, each through `apiFetch`, which adds the reader's own grant on that plan, never this plan's share
+  code); `components/plan/cross-plan/brief-store.ts` (one cache: `wantBriefs(owner, plan, ids) → release`,
+  `briefsOf(plan) → PlanBriefs` with a `status` of loading, ok, unreadable or failed, `externalBlocker`, a version
+  for subscribers, a `CROSS_PLAN_REFRESH_MS` (30,000) timer while anything is wanted, a refresh on `focus`; a change
+  of person drops everything read); `useCrossPlanBriefs.ts` (`useCrossPlanBriefs`, `useBriefsVersion`,
+  `useCrossPlanLinksWanted`); `CrossPlanCardField.tsx` (the control, drawn as `LinkedCardField` draws, with its own
+  search, `SEARCH_PAUSE_MS` 250); `CrossPlanFacePill.tsx` (the card face); `CrossPlanBackLinks.tsx` (the panel
+  section); `LinkPlanPicker.tsx` (`LinkPlanField`: In Plan from `usePlanList`, kept by `plansInSpace(list, here,
+scope)` to the plans `sameItemScope` as this one, this plan's scope from `usePlanScope` in
+  `hooks/persistence/usePlanList.ts` (its list row's `teamId` and `ownerId`, else one `indexClient.getItem`; null
+  while unknown, offering This plan only), and Links To over
+  `useLinkPlanTypes`, the other plan's catalogue from `GET /api/projects/{plan}/plan`). Each card face wants its own
+  cross-plan ids (`useCrossPlanLinksWanted`), so the blocked badge counts them; `planBlocking` passes
+  `externalBlocker` and is made again when the store's version changes.
+- **Agents** (`packages/agent-verbs/src/plan/cross-plan-reads.ts`): `readCrossPlan(api, items, types)` (in `readPlanState`,
+  as `PlanState.crossPlan`) reads each linked plan's name, types and briefs with the token (a refusal reads as
+  unreadable); `crossPlanText` and `crossPlanBlockers` feed `listedValue` and the blocked count; `crossPlanNaming`
+  resolves `change_items`' values by searching that plan; `withCrossPlanTypeIds` resolves `change_card_types`'
+  `linkTypes` names against that plan's catalogue. `api-refusal.ts` words `link_plan_other_space`,
+  `link_plan_unreadable` and `link_card_missing` (`BY_CODE`), so the api's refusal reaches the agent as its reason.
+- **Testing**: items `cross-plan-links.test.ts` (linkTypesOf, read and refuse, ids, blocking external,
+  calculation and rule refusals); api `card-briefs-route.test.ts` (gate, tab scope, search, done, trashed),
+  `cross-plan-links.test.ts` (sync diff, removal, RPC failure, idle), and the write checks in
+  `card-briefs-route.test.ts` (unreadable, tab-only, missing, removal free, item-types, another space, a field
+  already set across spaces still taking cards); index-client `item-scope.test.ts`; agent-verbs
+  `cross-plan-reads.test.ts` (another space refused with its reason); editor `components/plan/cross-plan/cross-plan.test.tsx` (batching, refresh, blocking, a change of
+  person, face text, In Plan kept to this plan's space, `CrossPlanCardField` placeholder, missing, status, open in plan and search,
+  `CrossPlanBackLinks` hidden when unreadable or trashed).
 
 ## Editor
 
@@ -785,7 +898,8 @@ dots }` under the field's id. `votesFieldsOf(type)` lists the type's Votes field
 - Attachments (items.md "Attachments"): the pure value and edits in `packages/items/src/attachments.ts`
   (`normaliseAttachments`, `itemAttachments`, `attachmentCover`, `withAttachmentsAdded`, `withCover`,
   `withoutAttachment`, `attachmentSizeText`; caps in `limits.ts`), checked by `validateFields`' `attachments` kind. The
-  panel's `AttachmentsField.tsx` (rows, ⋯ menu from `PortalMenu`, the Add Images zone, the page's paste listener);
+  panel's `AttachmentsField.tsx` (rows, ⋯ menu from `PortalMenu`, the Add Images zone, the page's paste listener; a
+  picture's row and its Open open the card's image viewer, a PDF's `openImageWhole` in a new tab);
   uploads through `use-attachment-upload.ts` (`useAttachmentUpload`: one upload at a time, one `patchItem` of the
   whole list read from the card as it is then; `cancel()` aborts the batch going now); a board card's drop through
   `card-file-drop.ts` (`useCardFileDrop`, in `PlanBoardCard`, handing the card's pill `progress` for its
@@ -876,10 +990,10 @@ retried }`.
   - The galleries' shared pieces, in `components/plan/gallery/`, used by Add Field and Add a Widget alike
     (board-widgets blueprint): `GalleryFrame` (an `@container` box, `max-h-[min(76vh,40rem)]`; with `dialogTitleId`
     the modal's look instead: no box of its own, `flex-1` in the panel, an `h2` at `text-lg` with that id, the
-    header `px-5 pt-5`, the dialogs' `DialogCloseButton compact` after the search, and under 600 px the search
+    header `px-5 pt-5`, the dialog hero header's Help and close pill (`help`, Add Field's `planCardTypes`), and under 600 px the search
     `order-last` below the title and close; otherwise header `h3` title,
-    its line, the search `input type="search"` with `aria-label` the search's label and a `Tooltip`-wrapped close
-    `button` "Close" when `onClose` is given; the rail slot and the list slot in a row, a column under 600 px; a
+    its line, the search `input type="search"` with `aria-label` the search's label and `HeaderCloseWell`
+    (its `help` and the close) after it; the rail slot and the list slot in a row, a column under 600 px; a
     visually hidden `aria-live="polite"` line `said`), `GalleryList` (the scrolling list, `data-gallery-list`, padded
     unless `bare`), `GallerySectionHeading` (`h4` with an optional brand icon, then its line, `data-group-line`),
     `use-gallery-spy.ts` (`useGallerySpy(list, first, resetOn)` → `{ current, spy, goTo }`: `goTo(key, instant?)`
@@ -1749,3 +1863,26 @@ The item panel's Parent lists Projects.
   lower-cased query starts a word of the label or keywords.
 - `GlyphPicker` (apps/editor/components/plan/GlyphPicker.tsx) draws the search (`aria-label` "Search glyphs") over
   one `role="radiogroup"` named "Glyph", a heading per non-empty category, tiles named "{label} glyph".
+
+## Viewing a card's pictures
+
+Derived from plan-board.md "Viewing a card's pictures" and liveworkspace/docs/specs/006-media/image-viewer.md.
+
+- `apps/editor/components/plan/card-images.ts` (pure, tested in `card-images.test.ts`): `cardPictureFields(type,
+tabs, details)` the panel's field order (shown tabs' fields, then the Details fields, each once);
+  `cardPictures(item, type, fields)` the card's pictures in that order, each `{ id, name, alt, fileName }`: an Image
+  field's one (`name` its label, `alt` "{Field}: image"), a Several Images field's each (`name` "{Field} i", `alt`
+  "{Field}: image i of n"), the Attachments' pictures (`name` and `fileName` the file's, PDFs left out), each id once.
+- `apps/editor/components/plan/CardImageViewer.tsx`: `CardImageViewerProvider` (mounted by `ItemPanelContent` around
+  its layout, off for a sample or practice card) holds the open index, maps the pictures to `ViewerImage`s (`src` a
+  loader over `apiImageUrl(scope, id)` at this device's display edge, `release` `releaseImageUrl`, `download`
+  `downloadImage(scope, id, fileName)`, `openInNewTab` `openImageWhole(scope, id)`), renders
+  `LazyImageViewer` while open, registers the editor's modal guard (`useModalGuard`), and tracks `Plan · Opened ·
+CardImage` once per opening. `useCardImageViewer()` answers `{ open(id), preload() }` or null outside a panel.
+- `image-open.ts`: `openImageWhole` (a new tab) and `downloadImage(scope, id, name)` (the original through
+  `apiImageOriginal`, saved by `downloadBlob`; a name with no extension takes the blob's type's).
+- The surfaces: `ImageFieldControl` draws its picture in a button ("{Field}: image", opening it);
+  `ImageGalleryField`'s `Thumbnail` button; `AttachmentsField`'s row and menu Open for a picture; `BentoHero`'s
+  Description tile `Thumb` in a button. Each preloads the viewer's code on pointer enter and focus.
+- Tests: `CardImageViewer.test.tsx` (the panel stays open under the viewer, Escape order, previous and next across
+  fields, focus back on the picture pressed, Download and Open in New Tab for a Viewer).

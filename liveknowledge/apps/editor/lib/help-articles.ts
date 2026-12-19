@@ -36,7 +36,7 @@ export const HELP_ARTICLES = {
   formatPainter: 'knowledgebase/writing-on-a-page',
   // AI
   connectAiTool: 'knowledgebase/connecting-an-agent',
-  // The Get Started tours' closing cards and Settings rows (docs/specs/007-editor/knowledge-tours.md).
+  // The Learn tours' closing cards and Settings rows (docs/specs/007-editor/knowledge-tours.md).
   firstPage: 'knowledgebase/writing-on-a-page',
   pageTree: 'knowledgebase/the-page-tree',
   ask: 'knowledgebase/ask',
@@ -50,6 +50,8 @@ export const HELP_ARTICLES = {
   apiTokens: 'account-and-data/api-tokens',
   trash: 'account-and-data/trash',
   importTabs: 'knowledgebase/import-a-markdown-folder',
+  // The canvas menu's Add to Knowledgebase picker (components/dialogs/TabOrganiseDialogs.tsx).
+  addTabToAnother: 'knowledgebase/add-to-another-knowledgebase',
   markdownImport: 'knowledgebase/import-a-markdown-folder',
   // The Find bar's `?` (docs/specs/007-editor/find-and-replace.md "The bar").
   findAndReplace: 'knowledgebase/writing-on-a-page',
@@ -86,13 +88,29 @@ export const HELP_ARTICLES = {
   palette: 'knowledgebase',
   // Settings
   whatWeCollect: 'privacy-and-security/what-we-collect',
-  offlineMode: 'privacy-and-security/offline-mode',
   // Onboarding / empty states
   templates: 'getting-started/your-first-knowledgebase',
   keyboardShortcuts: 'knowledgebase/writing-on-a-page',
   guestVsAccount: 'getting-started/guest-vs-account',
   // Load recovery (docs/specs/007-editor/load-recovery.md).
   documentNotLoading: 'troubleshooting',
+  // The Help half of each modal's, drawer's and tool panel's Help and close pill
+  // (liveworkspace/docs/specs/022-interface-design/close-button.md "Help and the close, one well").
+  guestIdentity: 'account-and-data/guest-identity',
+  versionHistory: 'knowledgebase/version-history',
+  publishing: 'knowledgebase/publishing-to-the-web',
+  aiSettings: 'knowledgebase/ai-settings',
+  imageGallery: 'explorer/image-gallery',
+  describeToSetUp: 'getting-started/describe-to-set-up',
+  welcome: 'getting-started/your-first-knowledgebase',
+  buildingACourse: 'knowledgebase/building-a-course',
+  // The Add a Question gallery's Help (components/courses/AddQuestionGallery.tsx).
+  courseQuestionStyles: 'knowledgebase/course-question-styles',
+  assigningACourse: 'knowledgebase/assigning-a-course',
+  pageTrash: 'knowledgebase/the-page-tree',
+  describeStructure: 'knowledgebase/writing-on-a-page',
+  pageHealth: 'knowledgebase/page-health',
+  requiredReading: 'knowledgebase/required-reading',
 } as const;
 
 export type HelpArticleKey = keyof typeof HELP_ARTICLES;
@@ -185,6 +203,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   trash: {
     title: 'Learn about the Trash',
     description: 'How long deleted knowledgebases wait, and how to restore one.',
+  },
+  addTabToAnother: {
+    title: 'Learn about Add to Knowledgebase',
+    description: 'Link this page into another knowledgebase, one live page in both.',
   },
   importTabs: {
     title: 'Learn about importing pages',
@@ -286,10 +308,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about what we collect',
     description: "Exactly which anonymous events are sent, and what isn't.",
   },
-  offlineMode: {
-    title: 'Learn about Offline Mode',
-    description: 'Knowledgebases saved only in this browser, and how to sync them.',
-  },
   templates: {
     title: 'Learn about templates',
     description: 'How templates give you a themed starting point.',
@@ -309,6 +327,62 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   documentNotLoading: {
     title: 'Learn about loading problems',
     description: 'Steps to try when a knowledgebase will not open.',
+  },
+  guestIdentity: {
+    title: 'Learn about your name here',
+    description: 'The name others see, and how a guest is known across the apps.',
+  },
+  versionHistory: {
+    title: 'Learn about Version History',
+    description: 'Look back at a page’s saved versions, and restore or copy one.',
+  },
+  publishing: {
+    title: 'Learn about Publishing to the Web',
+    description: 'Putting a knowledgebase, or one section, on a public site.',
+  },
+  aiSettings: {
+    title: 'Learn about AI Settings',
+    description: 'Built-in AI or your team’s own key, its provider and its model.',
+  },
+  imageGallery: {
+    title: 'Learn about the Image Gallery',
+    description: 'How uploaded images are stored and reused across knowledgebases.',
+  },
+  describeToSetUp: {
+    title: 'Learn about Describe to Set Up',
+    description: 'Say what a knowledgebase is for and AI proposes its pages.',
+  },
+  welcome: {
+    title: 'Learn about your first knowledgebase',
+    description: 'The Welcome steps: theme, AI Editing and the Review Period.',
+  },
+  courseQuestionStyles: {
+    title: 'Learn about question styles',
+    description: 'Each kind of question a course can ask, and how it is marked.',
+  },
+  buildingACourse: {
+    title: 'Learn about Building a Course',
+    description: 'Pages, questions, the pass mark and opening it to learners.',
+  },
+  assigningACourse: {
+    title: 'Learn about Assigning a Course',
+    description: 'Who it is for, its due date, reminders and tracking progress.',
+  },
+  pageTrash: {
+    title: 'Learn about the page Trash',
+    description: 'How long deleted pages wait, and restoring or deleting them.',
+  },
+  describeStructure: {
+    title: 'Learn about Describe Structure',
+    description: 'Let AI draft the headings of an empty page.',
+  },
+  pageHealth: {
+    title: 'Learn about Page Health',
+    description: 'How fresh a page is, who owns it, and when it is due for review.',
+  },
+  requiredReading: {
+    title: 'Learn about Required Reading',
+    description: 'Ask people to read a page, and see who has.',
   },
 };
 

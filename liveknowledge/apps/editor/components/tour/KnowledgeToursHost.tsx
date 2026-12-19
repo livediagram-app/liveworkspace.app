@@ -27,9 +27,14 @@ import {
   stepsLength,
 } from '@liveworkspace/workbench/components/tour/tour-offer';
 import {
-  GetStartedPopover,
-  getStartedAnchor,
-} from '@liveworkspace/workbench/components/tour/GetStartedPopover';
+  learnKey,
+  openLearn,
+  useLearnLessons,
+} from '@liveworkspace/workbench/components/tour/learn-store';
+import {
+  recordLearnProgress,
+  stepProgress,
+} from '@liveworkspace/workbench/components/tour/learn-progress';
 import {
   useEditorChrome,
   useEditorChromeStore,
@@ -58,6 +63,9 @@ import { createKnowledgeTourApi, type KnowledgeTourApi } from './knowledge-tour-
 import type { KnowledgeTourStep } from './knowledge-tour-steps';
 import { TourStage } from './TourStage';
 
+/** The knowledgebase tours' lessons in Learn, keyed under this source. */
+export const KNOWLEDGE_LEARN_SOURCE = 'knowledge';
+
 const FirstPageIcon = lucideGlyph(lucideFilePlus, 18);
 const OrganiseIcon = lucideGlyph(lucideListTree, 18);
 const TrustIcon = lucideGlyph(lucideShieldCheck, 18);
@@ -65,7 +73,7 @@ const AskIcon = lucideGlyph(lucideSparkles, 18);
 const ConnectIcon = lucideGlyph(lucidePlug, 18);
 const ShareIcon = lucideGlyph(lucideUsers, 18);
 
-// Each tour's glyph on its Get Started row.
+// Each tour's glyph on its Learn row.
 const ICONS: Record<KnowledgeTourId, ReactNode> = {
   'first-page': <FirstPageIcon />,
   organise: <OrganiseIcon />,
@@ -112,8 +120,8 @@ const toursSlice = (s: EditorContextValue) => ({
   userPreferences: s.userPreferences,
 });
 
-// The Get Started tours (docs/specs/007-editor/knowledge-tours.md): offered on the footer's Get Started button while
-// any tour on offer is untaken, the list of them opened from it, the one picked run on the shared engine, and the
+// The Learn tours (docs/specs/007-editor/knowledge-tours.md): offered on the footer's Learn button while
+// any tour on offer is untaken, listed in Learn as its lessons, the one picked run on the shared engine, and the
 // taken record kept. Mounted once with the editor (EditorTours), so leaving mid-tour still tidies up. Nothing starts
 // on its own.
 export function KnowledgeToursHost() {
@@ -138,10 +146,7 @@ export function KnowledgeToursHost() {
   // The tour running, read by the engine's callbacks: the start lands in the same tick as the pick, before a render.
   const subjectRef = useRef<KnowledgeTourId>('first-page');
   const [steps, setSteps] = useState<KnowledgeTourStep[]>([]);
-  // The Get Started list: the button it hangs from and each tour's length, both read as it opens (null: closed).
-  const [list, setList] = useState<{ anchor: HTMLElement; lengths: Record<string, string> } | null>(
-    null,
-  );
+  const stepsRef = useLatest(steps);
   // One api a run: it remembers what the run opened, so tidy puts back exactly that.
   const apiRef = useRef<KnowledgeTourApi>(createKnowledgeTourApi());
 
@@ -178,9 +183,16 @@ export function KnowledgeToursHost() {
   const end = (outcome: TourOutcome) => {
     const id = subjectRef.current;
     debugLog('[knowledge-tours] end', { id, outcome });
+    // Left part-way: Learn shows how far it got until it is finished.
+    const run = engineRef.current;
+    recordLearnProgress(
+      learnKey(KNOWLEDGE_LEARN_SOURCE, id),
+      outcome === 'completed' ? null : stepProgress(run.stepIndex, stepsRef.current.length),
+    );
     trackEnded(id, outcome === 'completed');
     apiRef.current.tidy();
   };
+  const endRef = useLatest(end);
 
   const engineRef = useLatest(engine);
   const whoRef = useLatest(who);
@@ -189,7 +201,6 @@ export function KnowledgeToursHost() {
   const begin = (id: KnowledgeTourId) => {
     if (engineRef.current.active || otherTour || loadingRef.current) return;
     loadingRef.current = true;
-    setList(null);
     void import('./knowledge-tour-steps')
       .then(({ knowledgeTourSteps }) => {
         const run = createKnowledgeTourApi();
@@ -221,8 +232,8 @@ export function KnowledgeToursHost() {
           seen: allTaken,
           start: () => {
             if (engineRef.current.active || otherTour) return;
-            if (list) setList(null);
-            else openList();
+            track('UI', 'Opened', 'KnowledgeTours');
+            openLearn();
           },
           onShown: () => track('UI', 'Opened', 'KnowledgeToursOffer'),
           icon: ICONS['first-page'],
@@ -230,39 +241,42 @@ export function KnowledgeToursHost() {
       : null,
   );
 
-  // Opens the list from the button on show, each row's length counted for this person as it opens.
-  const openList = () => {
-    const anchor = getStartedAnchor();
-    if (!anchor) return false;
-    const judge = judgesOnScreen(whoRef.current);
-    const lengths: Record<string, string> = {};
-    for (const id of offeredRef.current) {
-      const n = stepsLength(shownPlan(id, whoRef.current, judge, isOnScreen));
-      if (n) lengths[id] = n;
-    }
-    track('UI', 'Opened', 'KnowledgeTours');
-    setList({ anchor, lengths });
-    return true;
-  };
-  // The list is hidden while there is nothing to list (the views went away, every tour taken) or a tour runs; a tour
-  // starting closes it for good.
-  const listShown = list !== null && offered.length > 0 && !allTaken && !active;
+  // The tours on offer to this person, as Learn's lessons; each length is counted for them as Learn opens.
+  useLearnLessons(
+    KNOWLEDGE_LEARN_SOURCE,
+    offered.length > 0
+      ? offered.map((id) => ({
+          id,
+          title: KNOWLEDGE_TOUR_COPY[id].title,
+          line: knowledgeTourLine(id, who),
+          kind: 'tour' as const,
+          icon: ICONS[id],
+          done: taken(id),
+          measureLength: () =>
+            stepsLength(shownPlan(id, whoRef.current, judgesOnScreen(whoRef.current), isOnScreen)),
+          start: () => begin(id),
+        }))
+      : null,
+  );
 
-  // Settings rerun: one tour newly on starts it, several open the list (lib/knowledge-tours.ts).
+  // Settings rerun: one tour newly on starts it, several open Learn (lib/knowledge-tours.ts).
   const beginRef = useLatest(begin);
-  const openListRef = useLatest(openList);
   useEffect(() => {
     const onRelaunch = (event: Event) => {
       const ids = ((event as CustomEvent<KnowledgeToursRelaunch>).detail?.ids ?? []).filter((id) =>
         offeredRef.current.includes(id),
       );
       if (ids.length === 0) return;
-      if (ids.length > 1 && openListRef.current()) return;
+      if (ids.length > 1) {
+        track('UI', 'Opened', 'KnowledgeTours');
+        openLearn();
+        return;
+      }
       beginRef.current(ids[0]!);
     };
     window.addEventListener(KNOWLEDGE_TOURS_RELAUNCH_EVENT, onRelaunch);
     return () => window.removeEventListener(KNOWLEDGE_TOURS_RELAUNCH_EVENT, onRelaunch);
-  }, [beginRef, openListRef, offeredRef]);
+  }, [beginRef, offeredRef]);
 
   // Gone mid-tour: the views went away, another knowledgebase opened, or a writer's tour lost its edit rights. It ends
   // as skipped, putting back what it opened.
@@ -277,32 +291,13 @@ export function KnowledgeToursHost() {
     if (!usable || startedOn.current.documentId !== (ctx.documentId ?? null) || lostWrite) {
       debugLog('[knowledge-tours] gone', { id: subjectRef.current });
       engineRef.current.stop();
-      end('skipped');
+      endRef.current('skipped');
     }
-  }, [active, usable, ctx.documentId, who.write, engineRef]);
+  }, [active, usable, ctx.documentId, who.write, engineRef, endRef]);
 
   const copy = KNOWLEDGE_TOUR_COPY[subject];
   return (
     <>
-      {listShown ? (
-        <GetStartedPopover
-          anchor={list.anchor}
-          topics={offered.map((id) => ({
-            id,
-            title: KNOWLEDGE_TOUR_COPY[id].title,
-            line: knowledgeTourLine(id, who),
-            icon: ICONS[id],
-            ...(list.lengths[id] ? { meta: list.lengths[id] } : {}),
-            taken: taken(id),
-          }))}
-          onPick={(id) => {
-            setList(null);
-            begin(id);
-          }}
-          onClose={() => setList(null)}
-          idAttribute="data-knowledge-tour"
-        />
-      ) : null}
       <TourStage
         engine={engine}
         ariaPrefix={`${copy.title} tour`}

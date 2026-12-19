@@ -9,7 +9,24 @@ import { Tooltip } from '@liveworkspace/ui';
 import { FOCUS_RING } from '../../ui/classes';
 import { GripIcon, RemoveIcon } from './home-icons';
 
-const MOVE_BUTTON = `inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition duration-micro hover:bg-white hover:text-slate-900 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white ${FOCUS_RING}`;
+// 32 px under a mouse, 44 px on a touch screen (the editors' panel's sheet, a tablet).
+const MOVE_BUTTON = `inline-flex size-8 pointer-coarse:size-11 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition duration-micro hover:bg-white hover:text-slate-900 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white ${FOCUS_RING}`;
+
+const BAR =
+  'flex items-center gap-1 rounded-t-[19px] border-b border-dashed border-brand-200 bg-brand-50/70 px-1.5 py-1 dark:border-brand-400/30 dark:bg-brand-500/10';
+const LABEL =
+  'min-w-0 flex-1 truncate text-[12px] font-semibold text-brand-800 dark:text-brand-200';
+
+/** The bar of a widget that stays where it is while the layout is edited (the editors' panel's This <Kind>, "Always
+ *  first"): the same strip, with what it says in place of the grip and Remove. */
+export function WidgetFixedBar({ label }: { label: string }) {
+  return (
+    <div data-widget-edit-bar="" data-widget-fixed="" className={BAR}>
+      <span className="inline-flex size-8 shrink-0 pointer-coarse:size-11" aria-hidden />
+      <span className={LABEL}>{label}</span>
+    </div>
+  );
+}
 
 export function WidgetEditBar({
   name,
@@ -44,10 +61,7 @@ export function WidgetEditBar({
     e.preventDefault();
   };
   return (
-    <div
-      data-widget-edit-bar=""
-      className="flex items-center gap-1 rounded-t-[19px] border-b border-dashed border-brand-200 bg-brand-50/70 px-1.5 py-1 dark:border-brand-400/30 dark:bg-brand-500/10"
-    >
+    <div data-widget-edit-bar="" className={BAR}>
       <span id={hintId} className="sr-only">
         Arrow keys move it.
       </span>
@@ -63,9 +77,7 @@ export function WidgetEditBar({
           <GripIcon size={16} />
         </button>
       </Tooltip>
-      <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-brand-800 dark:text-brand-200">
-        {column}
-      </span>
+      <span className={LABEL}>{column}</span>
       {onRemove ? (
         <Tooltip label={`Remove ${name}`}>
           <button

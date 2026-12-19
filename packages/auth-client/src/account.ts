@@ -436,6 +436,34 @@ export async function readTeamPeople(
   };
 }
 
+// The organisation a team is in now and whether this person is one of its admins, or null for no such team
+// (liveworkspace/docs/specs/003-accounts/organisations.md "A team's organisation, for one person").
+export async function readTeamOrganisation(
+  credentials: ClientCredentials,
+  teamId: string,
+  userId: string,
+  fetcher: typeof fetch = fetch,
+): Promise<{
+  organisation: { id: string; name: string } | null;
+  admin: boolean;
+  /** An admin of the team, or of its organisation. Absent from an older accounts Worker. */
+  teamAdmin?: boolean;
+} | null> {
+  const response = await call(
+    credentials,
+    '/teams/organisation',
+    { method: 'POST', body: { teamId, userId } },
+    fetcher,
+  );
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`team organisation failed: ${response.status}`);
+  return (await response.json()) as {
+    organisation: { id: string; name: string } | null;
+    admin: boolean;
+    teamAdmin?: boolean;
+  };
+}
+
 // The most teams one member-count read names (the accounts Worker's MAX_MEMBER_COUNT_TEAMS).
 export const MAX_MEMBER_COUNT_TEAMS = 50;
 

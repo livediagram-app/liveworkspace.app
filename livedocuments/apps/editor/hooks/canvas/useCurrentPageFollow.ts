@@ -34,8 +34,8 @@ function pageAtPoint(pages: readonly LaidOutPage[], x: number, y: number): LaidO
   return null;
 }
 
-// The page in view: the one under the canvas's centre, else the first.
-function pageInView(pages: readonly LaidOutPage[]): LaidOutPage | null {
+// The page in view: the one under the canvas's centre, else the first (Reader Insights reads it too).
+export function pageInView(pages: readonly LaidOutPage[]): LaidOutPage | null {
   const canvas = document.querySelector(CANVAS_ROOT_SELECTOR)?.getBoundingClientRect();
   const centred = canvas
     ? pageAtPoint(pages, canvas.left + canvas.width / 2, canvas.top + canvas.height / 2)

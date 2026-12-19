@@ -30,7 +30,7 @@ import {
   SettingsGlyphIcon,
   TeamIcon,
 } from '../ui/icons';
-import { DEFAULT_BASE_PATH, explorerPath } from '../views';
+import { DEFAULT_BASE_PATH, explorerPath, teamFilesView } from '../views';
 import type { ItemHref, RenderAppLogo, TeamRef } from '../types';
 import { matchAll, queryWords, SEARCH_GROUP_MAX } from './match';
 import { useItemSearch } from './useItemSearch';
@@ -240,7 +240,7 @@ export function SearchPanel({
           key: `team:${t.id}`,
           label: t.name,
           icon: <TeamIcon />,
-          href: explorerPath({ kind: 'team', id: t.id }, basePath),
+          href: explorerPath(teamFilesView(t.id), basePath),
         })),
       },
       ...(['help', 'settings'] as const).map((group) => ({

@@ -170,7 +170,7 @@ export const articles: Article[] = [
     slug: 'pages-tour',
     title: 'The Pages Tour',
     description:
-      'A short, optional walkthrough for each kind of page, started from Get Started at the bottom of the editor, or from Show Me on any page.',
+      'A short, optional walkthrough for each kind of page, started from the Learn button at the bottom of the editor, or from Show Me on any page.',
     keywords:
       'pages tour walkthrough onboarding intro introduction getting started guide tutorial first time learn page name cog settings layout background add slides slide deck to present presentation infographic article show me replay rerun accessibility flashcards get logo wireframe photo photos',
     category: 'Pages',
@@ -233,7 +233,7 @@ export const articles: Article[] = [
     description:
       "Work saved only in this browser, where a guest's new work starts, and how to move it to and from your account.",
     keywords:
-      'local only pill this browser storage private no sync device localstorage disconnect save location clear site data lost guest default start move to account after sign in share upload folders new folder document take offline plan server switch project',
+      'local only pill this browser storage private no sync device localstorage disconnect save location clear site data lost guest default start move to account after sign in share upload folders new folder document take offline plan server switch project pages boards new home move them',
     category: 'Privacy and Security',
     categorySlug: 'privacy-and-security',
     parentSlug: 'privacy-and-security',
@@ -470,10 +470,38 @@ export const articles: Article[] = [
     apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'liveknowledge'],
   },
   {
+    slug: 'ask-ai',
+    title: 'Ask AI',
+    description:
+      'Ask about the work you have open, and see where each part of the answer came from.',
+    keywords:
+      'ask ai question answer chat assistant summarise summarize citations sources built-in ai own key answer with copy answer send to plan send to knowledge base new chat',
+    category: 'Tools',
+    categorySlug: 'tools',
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+  },
+  {
     slug: 'browser-compatibility',
     title: 'Browser Compatibility',
     description: 'Which browsers work best, and a checklist for fixing browser-related glitches.',
     keywords: 'chrome safari firefox edge supported rendering glitch display broken',
+    category: 'Troubleshooting',
+    categorySlug: 'troubleshooting',
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+    ],
+  },
+  {
+    slug: 'send-feedback',
+    title: 'Send Feedback',
+    description: "Tell us how it feels, or what's in your way, from the smiley in the footer.",
+    keywords:
+      'feedback smiley feeling frustrated confused happy love suggestion idea problem screenshot capture redact email reply',
     category: 'Troubleshooting',
     categorySlug: 'troubleshooting',
     apps: [

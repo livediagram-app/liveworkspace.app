@@ -1,8 +1,8 @@
 tab edge-tab "Edge cases" · 36 elements: 29 boxes, 7 arrows · 1 page: 1 infographic (view pages) · 2 hidden · 3 unknown
 square huge "Huge"
 stack frame-a "A" direction=row
-  square both "In both"
 stack frame-b "B" direction=row
+  square both "In both"
 square bare → quoted "one", quoted "two" ~dotted ~both
 square quoted "Line one\nsays \"hi\" → there | here" → free
 square tilted → tilted, arrow:par-1

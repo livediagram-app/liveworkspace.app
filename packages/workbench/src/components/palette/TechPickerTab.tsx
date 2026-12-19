@@ -1,47 +1,25 @@
 import type { ReactNode } from 'react';
 import type { ColouredMarkDef } from '@liveworkspace/icons';
 import { TECH_PROVIDERS, searchTechIcons, type TechIconDef } from '../../lib/tech-icons';
-import type {
-  CategoryBrowser,
-  BrowserCategory,
-  PaletteIconButtonProps,
-} from './category-browser-types';
+import type { BrowserCategory, PaletteIconButtonProps } from './category-browser-types';
 
-// What an editor hands the Technology tab: its tech-icon drag type (`TECH_ICON_DND_MIME` in its `lib/icons.ts`), its
-// palette IconButton, its brand-mark artwork and its category browse.
+// What an editor hands the Tech and Brands sides: its coloured-mark drag type (`TECH_ICON_DND_MIME` in its
+// `lib/dnd-mime.ts`), its palette IconButton and its brand-mark artwork.
 export type TechPickerDeps = {
   dndMime: string;
   IconButton: (props: PaletteIconButtonProps) => ReactNode;
   TechIconArt: (props: { iconId: string | undefined; sizePx: number }) => ReactNode;
-  PaletteCategoryBrowser: CategoryBrowser;
 };
 
-/** The palette's Technology tab and its browse groups, made once per editor at module scope. */
-export function createTechPickerTab({
-  dndMime,
-  IconButton,
-  TechIconArt,
-  PaletteCategoryBrowser,
-}: TechPickerDeps) {
+/** The Icons category's Tech side (docs/specs/010-palette/technology-icons.md): its grid and its browse groups, made
+ *  once per editor at module scope. The category itself (IconsCategoryTab) browses and searches them. */
+export function createTechPickerTab({ dndMime, IconButton, TechIconArt }: TechPickerDeps) {
   // Rendered tile size; TechIconArt weights its glyph for it.
   const CATEGORY_TILE_PX = 18;
   const grid = markTileGrid({ dndMime, IconButton, TechIconArt });
 
-  type TechPickerTabProps = {
-    addTechIcon: (iconId: string) => void;
-    techQuery: string;
-    setTechQuery: (q: string) => void;
-    // Every brand mark matching the query, across all providers. The tab
-    // derives its per-provider slices itself.
-    techResults: TechIconDef[];
-    // True while the async icon-catalogue chunk (lib/icon-registry.ts) is still
-    // in flight — the grid is empty then, so show a loading note instead of the
-    // misleading "no matches" empty state.
-    loading?: boolean;
-  };
-
-  // The Technology browse's groups, also the Toolbar strip's tiles for the category. A provider is a category. Its
-  // artwork is its first mark, so the tile carries the brand's own colours rather than a generic glyph.
+  // The Tech side's groups, also the Toolbar strip's tiles for it. A provider is a group. Its artwork is its first
+  // mark, so the tile carries the brand's own colours rather than a generic glyph.
   function techBrowseGroups(): BrowserCategory<TechIconDef>[] {
     return TECH_PROVIDERS.map((provider) => {
       const items = searchTechIcons('', provider.id);
@@ -60,63 +38,49 @@ export function createTechPickerTab({
     });
   }
 
-  // The command palette's Technology tab (docs/specs/010-palette/technology-icons.md, docs/specs/010-palette/palette-category-browse.md): brand / tech marks
-  // browsed by provider, using the same drill-in navigation as Tools and Icons.
-  // Clicking one drops it as a fixed-colour tech-icon shape; each is also
-  // drag-droppable.
-  function TechPickerTab({
+  // A grid of Tech marks, three to a row with captions; clicking one drops it as a fixed-colour mark, and each also
+  // drags. `bounded` caps it at its own scroll height, as the Icons and Stickers grids do.
+  function TechGrid({
+    icons,
     addTechIcon,
-    techQuery,
-    setTechQuery,
-    techResults,
-    loading = false,
-  }: TechPickerTabProps) {
-    const categories = techBrowseGroups();
-    return (
-      <PaletteCategoryBrowser
-        root="Tech"
-        categories={categories}
-        // The parent already searched every provider for this query.
-        search={() => techResults}
-        renderItems={(icons) => grid(icons, addTechIcon)}
-        query={techQuery}
-        onQueryChange={setTechQuery}
-        searchInput={{
-          placeholder: 'Search tech',
-          ariaLabel: 'Search technology icons',
-          clearAriaLabel: 'Clear technology search',
-          clearDescription: 'Clear the technology search query.',
-        }}
-        telemetry={{ openedType: 'TechGroup', searchedType: 'TechSearch' }}
-        things="technology icons"
-        loading={loading}
-        loadingMessage="Loading icons…"
-      />
-    );
+    bounded = true,
+  }: {
+    icons: TechIconDef[];
+    addTechIcon: (iconId: string) => void;
+    bounded?: boolean;
+  }) {
+    return grid(icons, addTechIcon, bounded);
   }
 
-  return { TechPickerTab, techBrowseGroups };
+  return { TechGrid, techBrowseGroups };
 }
 
-/** The grid a coloured-mark tab (Technology, Brands) shows a group or a search in: each mark a tile that adds it on
- *  click and drags onto the canvas. */
+/** The grid a coloured-mark side (Tech, Brands) shows a group or a search in: each mark a tile that adds it on click
+ *  and drags onto the canvas. */
 export function markTileGrid({
   dndMime,
   IconButton,
   TechIconArt,
   label = (icon) => `Add ${icon.label}`,
-}: Pick<TechPickerDeps, 'dndMime' | 'IconButton' | 'TechIconArt'> & {
+}: TechPickerDeps & {
   // A tile's accessible name: "Add AWS Lambda" by default; Brands passes brandTileLabel.
   label?: (icon: ColouredMarkDef) => string;
 }) {
   const ITEM_TILE_PX = 22;
-  return function MarkTileGrid(icons: ColouredMarkDef[], add: (iconId: string) => void) {
+  // `bounded` caps the grid at its own scroll height; the Icons category's grouped search results leave it to the pane.
+  return function MarkTileGrid(
+    icons: ColouredMarkDef[],
+    add: (iconId: string) => void,
+    bounded = true,
+  ) {
     return (
       // Three per row (two fewer than the line-art Icons grid) so each tile
       // is big enough to read the brand glyph + caption — the brand glyphs
       // aren't self-explanatory the way a labelled line icon's shape is, so
       // the name sits beneath each one.
-      <div className="grid max-h-72 grid-cols-3 justify-items-stretch gap-1 overflow-y-auto overflow-x-hidden">
+      <div
+        className={`grid grid-cols-3 justify-items-stretch gap-1 overflow-x-hidden ${bounded ? 'max-h-72 overflow-y-auto' : ''}`}
+      >
         {icons.map((icon) => (
           <IconButton
             key={icon.id}

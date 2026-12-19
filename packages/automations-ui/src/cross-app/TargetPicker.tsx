@@ -15,6 +15,7 @@ import {
   type ConnectRowState,
 } from '@liveworkspace/workbench/components/connect/ConnectRow';
 import { useRecentFiles } from '@liveworkspace/workbench/components/connect/useRecentFiles';
+import { AutomationsHelp } from '../AutomationsHelp';
 
 const SearchGlyph = lucideGlyph(lucideSearch, 15);
 const ClockGlyph = lucideGlyph(lucideClock, 20);
@@ -75,6 +76,7 @@ export function TargetPicker({
         titleId={titleId}
         title={`Pick a ${noun.charAt(0).toUpperCase()}${noun.slice(1)}`}
         subtitle="The step acts as you, so only what you can edit can be picked."
+        help={<AutomationsHelp section="otherApps" />}
         onClose={onClose}
       />
       <div

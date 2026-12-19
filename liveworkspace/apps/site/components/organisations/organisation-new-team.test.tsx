@@ -52,7 +52,7 @@ describe('Create an Organisation’s New Team', () => {
     expect(result.ok).toBe(true);
     expect(create).toHaveBeenCalledWith({ name: 'Design', organisation: 'Harbour Studio' });
     expect(renewIdentity).toHaveBeenCalled();
-    expect(go).toHaveBeenCalledWith('/explorer/team?id=team%201');
+    expect(go).toHaveBeenCalledWith('/explorer/team?id=team%201&tab=files');
   });
 
   it('a refusal stays in the dialog and opens nothing', async () => {
@@ -68,7 +68,7 @@ describe('Create an Organisation’s New Team', () => {
     render(<OrganisationNewTeam onClose={() => {}} />);
     myTeams.mockResolvedValueOnce({ teams: [{ id: 't2', name: 'Research' }] });
     expect((await props!.onRefresh('Research')).ok).toBe(true);
-    expect(go).toHaveBeenCalledWith('/explorer/team?id=t2');
+    expect(go).toHaveBeenCalledWith('/explorer/team?id=t2&tab=files');
     myTeams.mockResolvedValueOnce({ teams: [] });
     expect((await props!.onRefresh('Gone')).ok).toBe(false);
   });

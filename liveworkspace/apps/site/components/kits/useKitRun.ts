@@ -37,6 +37,8 @@ const madeOf = (run: KitRun) =>
 export function useKitRun(
   client: Pick<IndexClient, 'startKit' | 'removeKit'>,
   track: KitTrack = trackStep,
+  // Told once Remove Files has deleted a run's files, so the page can say what went.
+  onRemoved?: (run: KitRun) => void,
 ): KitRunState {
   const [phase, setPhase] = useState<KitPhase>({ kind: 'setup' });
   const [error, setError] = useState<string | null>(null);
@@ -82,11 +84,15 @@ export function useKitRun(
   }, [phase, send]);
 
   const askRemove = useCallback(() => {
-    if (phase.kind === 'finished') setPhase({ kind: 'confirming', run: phase.run });
+    if (phase.kind !== 'finished') return;
+    setError(null);
+    setPhase({ kind: 'confirming', run: phase.run });
   }, [phase]);
 
   const cancelRemove = useCallback(() => {
-    if (phase.kind === 'confirming') setPhase({ kind: 'finished', run: phase.run });
+    if (phase.kind !== 'confirming') return;
+    setError(null);
+    setPhase({ kind: 'finished', run: phase.run });
   }, [phase]);
 
   const remove = useCallback(async () => {
@@ -98,11 +104,13 @@ export function useKitRun(
       await client.removeKit({ folderId: run.folderId, made: madeOf(run) });
       track('Removed', asked.current!.kit);
       setPhase({ kind: 'setup' });
+      onRemoved?.(run);
     } catch (e) {
+      // The reason stays in the confirm panel, with both its buttons back.
       setError(refusalWords(e, 'remove'));
-      setPhase({ kind: 'finished', run });
+      setPhase({ kind: 'confirming', run });
     }
-  }, [client, phase, track]);
+  }, [client, onRemoved, phase, track]);
 
   const reset = useCallback(() => {
     setError(null);

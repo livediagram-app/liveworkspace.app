@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // The Worker over HTTP (liveworkspace/docs/specs/006-media/media.md "The API"): each app behind its own key, uploads and
 // what they refuse, the gallery across apps, the bytes, references and owners.
 import type {
@@ -125,6 +126,48 @@ describe('who may call', () => {
     );
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: 'media_unavailable' });
+  });
+});
+
+describe("Send Feedback's capture key", () => {
+  const env = () => ({ ...db.env, MEDIA_KEY_COMMUNITY: 'community-key' });
+  const asCommunity = (path: string, init: RequestInit = {}, app = 'liveplanner.app') =>
+    call(
+      path,
+      {
+        ...init,
+        headers: { Authorization: 'Bearer community-key', 'X-Media-App': app, ...init.headers },
+      },
+      env(),
+    );
+
+  it('uploads as liveplanner with the Community key, and does nothing else with it', async () => {
+    const res = await upload(png(7), { owner: 'team:t1', document: 'plan-1' }, asCommunity);
+    expect(res.status).toBe(200);
+    const { image } = (await res.json()) as MediaUploadResponse;
+    // Not a read, a gallery, a delete or another app.
+    expect((await asCommunity(`/app/images/${image.id}`)).status).toBe(401);
+    expect((await asCommunity('/app/images?owner=team:t1')).status).toBe(401);
+    expect(
+      (await asCommunity(`/app/images/${image.id}?owner=team:t1`, { method: 'DELETE' })).status,
+    ).toBe(401);
+    expect((await upload(png(8), {}, (p, i) => asCommunity(p, i, 'livediagram.app'))).status).toBe(
+      401,
+    );
+  });
+
+  it('is refused while the media service holds no Community key', async () => {
+    const res = await upload(png(9), {}, (p, i = {}) =>
+      call(p, {
+        ...i,
+        headers: {
+          Authorization: 'Bearer community-key',
+          'X-Media-App': 'liveplanner.app',
+          ...i.headers,
+        },
+      }),
+    );
+    expect(res.status).toBe(401);
   });
 });
 
@@ -269,6 +312,25 @@ describe('uploads', () => {
     expect(image.byteSize).toBe(stored.byteLength);
     // Uploading the same file again still dedupes, on the hash of the file as picked.
     expect((await uploaded(jpeg(), { type: 'image/jpeg' })).deduped).toBe(true);
+  });
+
+  it('strips a PNG, a WebP and a GIF of their GPS before storing them, deduping on the file as picked', async () => {
+    for (const [name, type] of [
+      ['gps.png', 'image/png'],
+      ['gps.webp', 'image/webp'],
+      ['gps.gif', 'image/gif'],
+    ] as const) {
+      const file = new Uint8Array(
+        readFileSync(new URL(`./fixtures/${name}`, import.meta.url).pathname),
+      );
+      expect(new TextDecoder('latin1').decode(file)).toContain('GPS');
+      const { image } = await uploaded(file, { type });
+      const stored = db.objects.get(image.id)!.bytes;
+      expect(new TextDecoder('latin1').decode(stored)).not.toContain('GPS');
+      expect(stored.byteLength).toBeLessThan(file.byteLength);
+      expect(image.byteSize).toBe(stored.byteLength);
+      expect((await uploaded(file, { type })).deduped).toBe(true);
+    }
   });
 
   it('holds each owner to the byte cap across every app, never to a count', async () => {

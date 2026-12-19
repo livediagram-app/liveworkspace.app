@@ -16,20 +16,33 @@ import { LazyChoiceSheet, preloadChoiceSheet } from '../../ui/lazy-choice-sheet'
 import { TOOLBAR_CONTROL } from '../../ui/classes';
 import { CaretDownIcon, CheckIcon, SortIcon } from '../../ui/icons';
 import { siteOf } from '../../words';
-import { LIBRARY_SORTS, type LibrarySort } from './library';
+import { LIBRARY_SORTS, type KindCount, type LibrarySort } from './library';
 import { Tooltip } from '@liveworkspace/ui';
+
+/** Whether the kind chips show for these counts: two kinds or more, once the library is known whole. */
+export const kindChipsShown = (counts: readonly unknown[] | null): boolean =>
+  counts !== null && counts.length >= 2;
+
+/** The kind chips' place while the library's first read loads (Work Tracker 1898): their row's height (32 px chips),
+ *  so chips that arrive never push the list down. Nothing in it to read or focus. */
+export function KindChipsPlaceholder() {
+  return <div className="h-8" aria-hidden="true" data-kind-chips-placeholder="" />;
+}
 
 export function KindChips({
   counts,
   total,
+  more = false,
   lens,
   parsed,
   onLens,
   lensContext,
 }: {
   /** The kinds the library holds and how many, or null while it isn't known whole. */
-  counts: { kind: Kind; count: number }[] | null;
+  counts: KindCount[] | null;
   total: number | null;
+  /** The root holds more than the index counts (its cap): All reads "2,000+". */
+  more?: boolean;
   lens: string;
   parsed: ParsedLens;
   onLens: (next: string) => void;
@@ -39,10 +52,16 @@ export function KindChips({
   const only = chosen.length === 1 ? chosen[0] : null;
   const pick = (kind: Kind | null) =>
     onLens(setDimensionValues(lens, 'opens-in', kind ? [kind] : [], lensContext));
-  if (!counts || counts.length < 2) return null;
+  if (!counts || !kindChipsShown(counts)) return null;
   return (
     <FilterChipRow label="Show" size={counts.length} data-team-kinds="">
-      <FilterChip on={chosen.length === 0} onClick={() => pick(null)} label="All" count={total} />
+      <FilterChip
+        on={chosen.length === 0}
+        onClick={() => pick(null)}
+        label="All"
+        count={total}
+        more={more}
+      />
       {counts.map(({ kind, count }) => {
         const app = appOfKind(kind);
         const on = only === kind;

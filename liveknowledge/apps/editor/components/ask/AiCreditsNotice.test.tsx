@@ -11,7 +11,12 @@ import {
 } from '@liveworkspace/subscription-ui/testing';
 import { forgetAiCreditsForTests, noteAiCredits, noteAiCreditsUsed } from '@/lib/knowledge-credits';
 import { forgetKnowledgeTiersForTests, setKnowledgeTier } from '@/lib/knowledge-tier';
-import { AiCreditsNotice, useAiCreditsLine, useAiCreditsUsedUp } from './AiCreditsNotice';
+import {
+  AiCreditsNotice,
+  useAiCreditsCost,
+  useAiCreditsLine,
+  useAiCreditsUsedUp,
+} from './AiCreditsNotice';
 
 // Built-in AI on AI credits (docs/specs/030-knowledgebase/tiers.md): the line, and the notice once the month is used.
 
@@ -25,10 +30,15 @@ afterEach(() => {
 
 function Line() {
   const usedUp = useAiCreditsUsedUp('kb');
+  const cost = useAiCreditsCost('kb');
   return (
-    <p data-testid="line" data-used-up={usedUp}>
-      {useAiCreditsLine('kb') ?? 'none'}
-    </p>
+    <>
+      <p data-testid="line" data-used-up={usedUp}>
+        {useAiCreditsLine('kb') ?? 'none'}
+      </p>
+      {/* Ask's pill cost (Work Tracker 1863). */}
+      <p data-testid="cost">{cost ? `${cost.credits}|${cost.left ?? ''}` : 'none'}</p>
+    </>
   );
 }
 
@@ -47,6 +57,7 @@ describe('AiCreditsNotice', () => {
     noteAiCreditsUsed('kb', 50, 50);
     shown('upgrade');
     expect(screen.getByTestId('line').textContent).toBe('none');
+    expect(screen.getByTestId('cost').textContent).toBe('none');
     expect(screen.getByTestId('line').dataset.usedUp).toBe('false');
     expect(document.querySelector('[data-ai-credits-used]')).toBeNull();
   });
@@ -56,9 +67,13 @@ describe('AiCreditsNotice', () => {
     const addKey = vi.fn();
     shown('upgrade', addKey);
     expect(screen.getByTestId('line').textContent).toBe('Uses 1 AI credit');
+    expect(screen.getByTestId('cost').textContent).toBe('1|');
     act(() => noteAiCredits('kb', { used: 47, limit: 50 }));
     expect(screen.getByTestId('line').textContent).toBe('Uses 1 AI credit · 3 left this month');
+    expect(screen.getByTestId('cost').textContent).toBe('1|3 left this month');
     act(() => noteAiCreditsUsed('kb', 50, 50));
+    // Used up: the pill drops its cost, the notice says it.
+    expect(screen.getByTestId('cost').textContent).toBe('none');
     expect(await screen.findByText(/This month's AI credits are used/)).toBeTruthy();
     expect(await screen.findByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
     // Add a Key sits in the notice, after the sentence; the line under the box goes.

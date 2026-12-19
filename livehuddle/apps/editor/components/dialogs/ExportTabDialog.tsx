@@ -219,7 +219,7 @@ export function ExportTabDialog({
     isSelection,
     titleId,
     subtitle,
-    help: <HelpArticleLink article="exportingSpaces" size="md" />,
+    help: <HelpArticleLink article="exportingSpaces" variant="header" />,
     onClose,
     panel:
       active && isTextFormat(active) ? (

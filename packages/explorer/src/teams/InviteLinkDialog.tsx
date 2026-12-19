@@ -11,6 +11,7 @@ import { DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { teamInviteHeroArt } from '@liveworkspace/ui/dialog-hero-art/team-invite';
 import { Dialog, DialogFooter } from '../ui/Dialog';
+import { ExplorerHelp } from '../help-articles';
 
 const formatDate = (at: number) => DAY_MONTH_YEAR.format(at);
 
@@ -69,6 +70,7 @@ export function InviteLinkDialog({
             ? `Anyone signed in who opens it joins ${teamName}.`
             : `One link to join ${teamName}, for 7 days.`
         }
+        help={<ExplorerHelp article="invites" />}
         onClose={onClose}
       />
       <div className="flex flex-col gap-3 px-6 py-4" data-invite-link={link ? 'on' : 'off'}>

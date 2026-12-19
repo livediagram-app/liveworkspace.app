@@ -85,12 +85,7 @@ const PLAN_AI_KIND_WORDS: Readonly<
 };
 
 function SignedOut() {
-  return (
-    <AiSignedOut
-      marker="plan-ai"
-      description="Ask about this tab, or tell AI what to change, once you are signed in."
-    />
-  );
+  return <AiSignedOut marker="plan-ai" app="liveplanner" tool="Edit with AI" />;
 }
 
 /** Edit with AI's view inside Tools (docs/specs/026-plan/plan-ai.md "In Tools"): the thread fills it, under Tools' own

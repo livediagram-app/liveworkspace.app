@@ -1103,3 +1103,128 @@ describe('items handed to an assistant', () => {
     ).rejects.toBeInstanceOf(VerbRefusal);
   });
 });
+
+describe('a checklist field written from --fields (Work Tracker 1882)', () => {
+  const work = {
+    ...BUG,
+    id: 'work',
+    label: 'Work Item',
+    fields: [...BUG.fields, 'f-criteria'],
+    custom: [{ id: 'f-criteria', label: 'Acceptance Criteria', kind: 'checklist' }],
+  };
+  const withWork = () =>
+    api({ [`/projects/${DOC_A}/plan`]: { ...PLAN, types: [...ITEM_TYPES, work] } });
+  const add = (fields: string[]) => {
+    const { ctx, seen } = withWork();
+    return {
+      seen,
+      run: () =>
+        itemAdd.run!(
+          ctx,
+          itemAdd.input.parse({ project: DOC_A, title: 'Ship', type: 'Work Item', fields }),
+        ),
+    };
+  };
+  const written = (seen: { body: unknown }[]) =>
+    (seen[0]!.body as { fields: Record<string, unknown> }).fields['f-criteria'];
+
+  it('takes a JSON list of rows, a done one kept, a missing done not done, a bare string a row', async () => {
+    const { run, seen } = add([
+      'Acceptance Criteria=[{"text":"a","done":true},{"text":"b"}," c "]',
+    ]);
+    await run();
+    expect(written(seen)).toEqual([
+      { text: 'a', done: true },
+      { text: 'b', done: false },
+      { text: 'c', done: false },
+    ]);
+  });
+
+  it('takes one row per line, each not done, blank lines dropped', async () => {
+    const { run, seen } = add(['Acceptance Criteria=one\r\n\n  two  \nthree']);
+    await run();
+    expect(written(seen)).toEqual([
+      { text: 'one', done: false },
+      { text: 'two', done: false },
+      { text: 'three', done: false },
+    ]);
+  });
+
+  it('sets a checklist on a card the same way, from a newline list', async () => {
+    const { ctx, seen } = withWork();
+    await itemSet.run!(
+      ctx,
+      itemSet.input.parse({
+        project: DOC_A,
+        item: '#1',
+        type: 'Work Item',
+        fields: ['acceptance criteria=x\ny'],
+      }),
+    );
+    expect((seen[0]!.body as { set: Record<string, unknown> }).set['f-criteria']).toEqual([
+      { text: 'x', done: false },
+      { text: 'y', done: false },
+    ]);
+  });
+
+  it('holds the rows to 50 of 200 characters, naming the row', async () => {
+    const fifty = Array.from({ length: 50 }, (_, i) => `r${i}`).join('\n');
+    const ok = add([`Acceptance Criteria=${fifty}`]);
+    await ok.run();
+    expect(written(ok.seen)).toHaveLength(50);
+    const tooMany = await add([`Acceptance Criteria=${fifty}\nmore`])
+      .run()
+      .catch((e: unknown) => e as VerbRefusal);
+    expect(tooMany).toBeInstanceOf(VerbRefusal);
+    expect((tooMany as VerbRefusal).message).toMatch(/51 rows/);
+    const exact = add([`Acceptance Criteria=${'x'.repeat(200)}`]);
+    await exact.run();
+    const long = await add([`Acceptance Criteria=ok\n${'x'.repeat(201)}`])
+      .run()
+      .catch((e: unknown) => e as VerbRefusal);
+    expect((long as VerbRefusal).message).toMatch(/row 2/);
+  });
+
+  it('leaves a blank value and the built-in Checklist field to the field’s own rules', async () => {
+    for (const blank of ['  \n ', 'null'])
+      await add([`Acceptance Criteria=${blank}`])
+        .run()
+        .catch(() => undefined);
+    const builtIn = add(['checklist=a\nb']);
+    await builtIn.run();
+    expect((builtIn.seen[0]!.body as { fields: { checklist: unknown } }).fields.checklist).toEqual([
+      { text: 'a', done: false },
+      { text: 'b', done: false },
+    ]);
+  });
+
+  it('names the built-in Checklist in its refusal', async () => {
+    const refusal = await add(['checklist=[5]'])
+      .run()
+      .catch((e: unknown) => e as VerbRefusal);
+    expect((refusal as VerbRefusal).message).toMatch(/^Checklist takes a JSON list/);
+  });
+
+  it('refuses a row that is not a string or {text, done}', async () => {
+    for (const bad of ['[[1]]', '[{"text":"a","done":"yes"}]', '[5]', '{"text":5}', '[null]']) {
+      const refusal = await add([`Acceptance Criteria=${bad}`])
+        .run()
+        .catch((e: unknown) => e as VerbRefusal);
+      expect((refusal as VerbRefusal).message).toMatch(/one row per line/);
+    }
+  });
+
+  it('says which forms it takes for a value in neither', async () => {
+    const refusal = await add(['Acceptance Criteria={"text":"a"}'])
+      .run()
+      .catch((e: unknown) => e as VerbRefusal);
+    expect(refusal).toBeInstanceOf(VerbRefusal);
+    expect((refusal as VerbRefusal).message).toMatch(
+      /^Acceptance Criteria takes a JSON list of rows .* or one row per line/,
+    );
+    const rowless = await add(['Acceptance Criteria=[{"done":true}]'])
+      .run()
+      .catch((e: unknown) => e as VerbRefusal);
+    expect((rowless as VerbRefusal).message).toMatch(/one row per line/);
+  });
+});

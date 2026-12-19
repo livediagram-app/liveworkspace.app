@@ -12,7 +12,7 @@ type Lensed = { q?: string };
 export type ExplorerView =
   // Recent (Home's See More) and what was shared with you lately.
   | { kind: 'home' }
-  // My Work's Dashboard (one-explorer.md "A space's Dashboard"): the tab My Work opens on.
+  // My Work's Dashboard (one-explorer.md "A space's Dashboard"): its second tab, after Files (`all`), which it opens on.
   | { kind: 'dashboard' }
   // My Work's Files: your root folders and the items in no folder.
   | ({ kind: 'all' } & Lensed)
@@ -32,7 +32,8 @@ export type ExplorerView =
   // Search results: every item the person can open, narrowed by the lens (words and filters).
   | { kind: 'search'; q: string }
   | ({ kind: 'folder'; id: string } & Lensed)
-  // A team's view: at its root a tab (its Dashboard, the default, Files, People, Usage or, for admins, its Audit Log),
+  // A team's view: at its root a tab (Files, which every door names, its Dashboard, the address's default, People,
+  // Usage or, for admins, its Audit Log),
   // or one of its folders. Its Assets and Trash tabs are the team's Assets kinds and Trash below, but for its Brand,
   // an Assets kind drawn by the team's page (`tab: 'brand'`, Work Tracker 1720). `at` names the member People opens at
   // (a press on the Dashboard's People).
@@ -58,20 +59,37 @@ export type ExplorerView =
 
 /** How a view takes the lens: `scoped` (its breadcrumb is the place), `aggregate` (it lists every place), or
  *  null for a view that lists no items of its own (typing there opens Search results). */
-/** The tabs a team's view itself shows at its root, in the order they are drawn; the Dashboard is the default and
- *  rides no `tab` in the address (one-explorer.md "A team's page"). Its Assets and Trash tabs are views of their own.
+/** The tabs a team's view itself shows at its root, in the order they are drawn; the Dashboard is the address's default
+ *  and rides no `tab` in it (one-explorer.md "A team's page"), so an older link to it still lands there, while every
+ *  door into a team names Files (`teamFilesView`, Work Tracker 1895). Its Assets and Trash tabs are views of their own.
  *  An older link's `tab=library` is the Dashboard, by being no tab named here. `brand` is the team's page's Brand, a kind of
  *  its Assets folder (Work Tracker 1720), written `tab=assets&kind=brand`; an older link's `tab=brand` still lands there. */
-export const TEAM_TABS = ['dashboard', 'files', 'brand', 'people', 'usage', 'audit'] as const;
+export const TEAM_TABS = [
+  'files',
+  'dashboard',
+  'courses',
+  'brand',
+  'people',
+  'usage',
+  'audit',
+] as const;
 export type TeamTab = (typeof TEAM_TABS)[number];
 export const DEFAULT_TEAM_TAB = 'dashboard' satisfies TeamTab;
 
 /** An organisation's page's tabs, in the order they are drawn; Teams is the default and rides no `tab`. */
-export const ORGANISATION_TABS = ['teams', 'people', 'billing', 'requests', 'audit'] as const;
+export const ORGANISATION_TABS = [
+  'teams',
+  'courses',
+  'people',
+  'billing',
+  'requests',
+  'audit',
+] as const;
 export type OrganisationTab = (typeof ORGANISATION_TABS)[number];
 export const DEFAULT_ORGANISATION_TAB: OrganisationTab = 'teams';
 
-/** A team's Files tab, its root list: where a breadcrumb, Open Containing Folder and the editor panel go. */
+/** A team's Files tab, its root list, and where the team opens (Work Tracker 1895): its sidebar row, Search's team
+ *  results, a breadcrumb, Open Containing Folder and the editor panel go here. */
 export const teamFilesView = (id: string): ExplorerView => ({ kind: 'team', id, tab: 'files' });
 
 function teamTabOf(raw: string | null | undefined): TeamTab {

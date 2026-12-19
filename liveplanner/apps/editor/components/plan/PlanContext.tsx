@@ -23,6 +23,7 @@ import type {
   ItemMove,
   ItemPatch,
   ItemPatchOf,
+  ItemMerge,
   ItemAssistant,
   ItemMoveOf,
   ItemPerson,
@@ -153,6 +154,8 @@ export type PlanContextValue = {
   // The board's filter (docs/specs/026-plan/board-widgets.md "The board's filter"): sets or clears only
   // `planBoard.filter`, so a Participant's commit passes the participant rule. Absent outside a project.
   setBoardFilter?: (boardId: string, filter: BoardFilter | undefined) => void;
+  // Someone without an account (a guest): their board filter is their own, never the board's (Work Tracker 1890).
+  guest?: boolean;
   // Delete Status: the state's columns off every board but `exceptBoardId` (the one deleting it updates itself).
   removeStatusColumns: (status: string, exceptBoardId: string) => void;
   // Renamed states, by id (docs/specs/026-plan/card-conditions.md "Renaming a state"): every board's columns holding
@@ -190,6 +193,12 @@ export type PlanContextValue = {
   removeFieldFilters?: (targets: readonly FieldRetypeTarget[]) => boolean;
   restoreItem: (itemId: string) => void;
   emptyTrash: () => void;
+  // Merging cards (docs/specs/026-plan/items.md "Merging cards"): opens Merge Into… on a card (its picker), or the
+  // merge view straight away when the card to keep is named (the selection bar's two). An Editor's; absent outside
+  // the editor's own slice, or where merging is not offered (a link confined to one tab).
+  startMerge?: (fromId: string, keepId?: string) => void;
+  // The merge itself: one write and one undo step, answering whether it landed.
+  mergeItems?: (merge: ItemMerge, patches: readonly ItemPatchOf[]) => Promise<boolean>;
   // The names the tab's boards give their statuses, in order (an All Cards board's rows).
   statusNames: ReadonlyMap<string, string>;
   // The phase the tab's boards give each status: what the plan views count as done

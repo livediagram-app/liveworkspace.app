@@ -9,7 +9,6 @@ import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobi
 import type { PaletteTileActions } from '@/components/palette/PaletteTileGrid';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { searchStickers } from '@liveworkspace/workbench/lib/stickers';
-import { searchTechIcons } from '@liveworkspace/workbench/lib/tech-icons';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
 import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
 import type { CanvasTool, PaletteProps } from './palette.types';
@@ -17,6 +16,7 @@ import { buildCanvasToolOptions } from './canvas-tool-options';
 import { paletteCategoryTabs } from './palette-category-tabs';
 import { useShapeLibraries } from '@/components/primitives/ShapeLibraryProvider';
 import { useLibrary } from '@liveworkspace/workbench/components/library/LibraryProvider';
+import { useLibraryHasItems } from '@liveworkspace/workbench/components/library/useLibraryHasItems';
 import type { PaletteAddHandlers } from './palette-add-handlers';
 import {
   paletteCategoriesFor,
@@ -51,6 +51,8 @@ type Deps = Pick<
     // A Participant (docs/specs/013-workspace/share-roles.md): the Participate category alone, and its selection
     // modes only.
     participant?: boolean;
+    // Told which tile a press is placing, from any category or surface (Quick Pick, useQuickPick).
+    onTileChosen?: PaletteTileActions['noteTile'];
   };
 
 export function usePaletteCatalogue({
@@ -90,6 +92,7 @@ export function usePaletteCatalogue({
   esBoardControls,
   onTileUsed,
   participant = false,
+  onTileChosen,
 }: Deps) {
   // Spotlight (docs/specs/008-canvas/canvas-and-palette.md) is desktop-only: it relies on hover-tracking the
   // cursor and on left/right-click to resize the light, none of which map to
@@ -98,9 +101,10 @@ export function usePaletteCatalogue({
   // appears / disappears as the viewport crosses the breakpoint; a client
   // mount reads it synchronously, so there's no flicker.
   const { libraries } = useShapeLibraries();
-  // The Library every app shares (liveworkspace/docs/specs/006-media/libraries.md): offered to an Editor whenever it
-  // is there, so its empty state says how to fill it.
+  // The Library every app shares (liveworkspace/docs/specs/006-media/libraries.md "Only when something is saved"):
+  // offered only once it holds an item this app can place, its own shape libraries included (Work Tracker 1920).
   const sharedLibrary = useLibrary();
+  const libraryHasItems = useLibraryHasItems();
   // The viewer's editor mode picks the palette layout (palette-layouts).
   const editorMode = useEditorModeState()?.mode ?? DEFAULT_EDITOR_MODE;
   const isMobile = useIsMobileViewport();
@@ -141,7 +145,7 @@ export function usePaletteCatalogue({
   // palette so the canvas is clear to draw on.
   const addArrow = (
     ends?: import('@livediagram/document').ArrowEnds,
-    flow?: import('@livediagram/document').BpmnFlow,
+    flow?: import('@livediagram/document').ConnectorFlow,
   ) => armed(() => onAddArrow(ends, flow))();
   const beginFreehand = armed(onBeginFreehand);
   const beginHighlighter = armed(onBeginHighlighter);
@@ -187,6 +191,7 @@ export function usePaletteCatalogue({
     addIcon,
     addTechIcon,
     cancelDraw: onCancelDraw,
+    noteTile: onTileChosen,
     hasImage: !!onAddImage,
   };
   // Icon-picker search query (Icons tab). Filters the catalogue
@@ -212,13 +217,9 @@ export function usePaletteCatalogue({
   // The stickers (docs/specs/010-palette/stickers.md), the Icons category's Stickers side: its one search box
   // looks through both catalogues, so the same query finds them.
   const stickerResults = searchStickers(iconQuery);
-  // Technology tab (docs/specs/010-palette/technology-icons.md): full-colour brand icons. Mirrors the Icons
-  // tab — a search box over provider categories.
-  const [techQuery, setTechQuery] = useState('');
-  const techResults = searchTechIcons(techQuery, 'all');
-  // Brands (docs/specs/010-palette/brand-icons.md): its own query. Subscribed without fetching, so the palette
-  // re-renders when the marks land (its strip groups among them) while only opening the category fetches them.
-  const [brandQuery, setBrandQuery] = useState('');
+  // The Tech and Brands marks are the Icons category's Tech and Brands sides (IconsCategoryTab), searched there with
+  // the same query. Subscribed to the Brands chunk without fetching, so the palette re-renders when the marks land
+  // (the strip's groups for the Brands side among them) while only that side, or a search, fetches them.
   useBrandIcons(false);
 
   // Ordered by BAND (docs/specs/010-palette/palette-top-level-categories.md): Common, then Decorate, then Dynamic
@@ -228,7 +229,9 @@ export function usePaletteCatalogue({
   // The mode's palette layout (palette-layouts): its categories, in order, with their tiles. My
   // shapes shows only when the owner has a shape to place (docs/specs/013-workspace/shape-libraries.md);
   // Event Storming only on an ES board (docs/specs/021-event-storming/event-storming.md).
-  const hasLibraryShapes = !!sharedLibrary || libraries.some((l) => l.items.length > 0);
+  const hasLibraryShapes = sharedLibrary
+    ? libraryHasItems
+    : libraries.some((l) => l.items.length > 0);
   // The Library (here `my-shapes`) always last (library-last.ts).
   const categories = libraryLast(
     participant
@@ -252,11 +255,6 @@ export function usePaletteCatalogue({
     addSticker,
     stickerResults,
     addTechIcon,
-    techQuery,
-    setTechQuery,
-    techResults,
-    brandQuery,
-    setBrandQuery,
     insertLibraryShape: (item) => armed(() => onInsertLibraryShape(item))(),
   });
 

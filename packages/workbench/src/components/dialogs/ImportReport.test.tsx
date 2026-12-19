@@ -20,4 +20,12 @@ describe('ImportReport', () => {
     done.click();
     expect(onDone).toHaveBeenCalledTimes(1);
   });
+
+  it('gives a closing note under its heading, with or without lines left out', () => {
+    render(<ImportReport summary="12 pages imported as pictures." onDone={vi.fn()} />);
+    expect(screen.getByRole('status').textContent).toBe(
+      'Import complete12 pages imported as pictures.Done',
+    );
+    expect(document.querySelector('[data-import-failure]')).toBeNull();
+  });
 });

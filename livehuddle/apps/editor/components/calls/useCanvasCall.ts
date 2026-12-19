@@ -132,11 +132,7 @@ export function useCanvasCall(deps: {
   );
   const callWalkers = coarseWalkers ?? peers;
   // Opens As (docs/specs/012-collaboration/meetings.md "Opens As"): walking into a Meeting tab opens its Meeting.
-  useMeetingOpensAs({
-    inMode,
-    tabId: props.activeTabId ?? '',
-    opensAs: props.tabOpensAs ?? 'space',
-  });
+  useMeetingOpensAs({ inMode, tabId: props.activeTabId ?? '' });
   // The Room your feet are in, for Switch to Meeting (the same spec's "Meeting groups"): set as you cross a wall.
   const zoneId = callSelfAt && zones.length > 0 ? zoneAt(callSelfAt, zones) : null;
   const zoneName = useMemo(() => {

@@ -7,7 +7,10 @@ import GoodbyePage, { metadata } from './page';
 // Sorry to See You Go (liveworkspace/docs/specs/010-site/site.md "Sorry to See You Go"; Work Tracker 1759): where every
 // Delete Account ends. Warm and short, the way back and the way to tell us why, for anyone, kept out of search.
 describe('the Sorry to See You Go page', () => {
+  // Both renders happen once, as the file is collected, so no test's own time budget carries a render: on a busy
+  // runner the second render inside the test hit the 5s timeout.
   const html = renderToStaticMarkup(<GoodbyePage />);
+  const again = renderToStaticMarkup(<GoodbyePage />);
   const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
   it('says the account is deleted, and thanks them', () => {
@@ -42,7 +45,7 @@ describe('the Sorry to See You Go page', () => {
   });
 
   it('reads no account: nothing on it depends on who opens it', () => {
-    expect(renderToStaticMarkup(<GoodbyePage />)).toBe(html);
+    expect(again).toBe(html);
     expect(text).not.toMatch(/@|user_/);
   });
 

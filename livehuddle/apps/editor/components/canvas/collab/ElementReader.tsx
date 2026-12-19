@@ -71,6 +71,7 @@ export function ElementReader({ element, onClose }: { element: Element; onClose:
       title={title}
       subtitle={board ? appBoardWords(board).readerLine : undefined}
       hero={hero}
+      help={board ? 'virtualOffice' : 'avatarMode'}
       onClose={onClose}
       data-element-reader={element.id}
     >

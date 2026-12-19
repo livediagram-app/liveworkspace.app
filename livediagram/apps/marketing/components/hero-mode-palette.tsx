@@ -21,7 +21,6 @@ import {
   MarkerIcon,
   Prims,
   ShapesTabIcon,
-  TechTabIcon,
   WriteTabIcon,
   type IconProps,
 } from '@livediagram/ui';
@@ -104,22 +103,20 @@ export const MODE_BAR: Partial<Record<HeroMode, readonly (readonly BarCategory[]
     [
       { key: 'shapes', label: 'Shapes', Icon: ShapesTabIcon },
       { key: 'write', label: 'Text', Icon: WriteTabIcon },
-      { key: 'pen', label: 'Pen', Icon: DrawTabIcon },
+      { key: 'draw', label: 'Draw', Icon: DrawTabIcon },
     ],
     [
       { key: 'diagrams', label: 'Diagrams', Icon: ConceptsTabIcon },
       { key: 'containers', label: 'Containers', Icon: BuildTabIcon },
     ],
-    [
-      { key: 'icons', label: 'Icons', Icon: IconsTabIcon },
-      { key: 'tech', label: 'Tech', Icon: TechTabIcon },
-    ],
+    // Tech and Brands are the Icons category's sides (Work Tracker 1910), not categories of their own.
+    [{ key: 'icons', label: 'Icons', Icon: IconsTabIcon }],
   ],
   workshop: [
     [
       { key: 'shapes', label: 'Shapes', Icon: ShapesTabIcon },
       { key: 'write', label: 'Text', Icon: WriteTabIcon },
-      { key: 'pen', label: 'Pen', Icon: DrawTabIcon },
+      { key: 'draw', label: 'Draw', Icon: DrawTabIcon },
     ],
     [{ key: 'containers', label: 'Containers', Icon: BuildTabIcon }],
     [

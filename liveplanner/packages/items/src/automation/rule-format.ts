@@ -9,7 +9,7 @@ import { AUTOMATION_ACTIONS_MAX, AUTOMATION_CONDITIONS_MAX } from './types';
 
 export const RULE_TRIGGER_FORMAT =
   'What starts the rule, exactly one: ' +
-  '{"kind":"card_created","status"?:column} (a card added, by anyone or anything, optionally landing in that column); ' +
+  '{"kind":"card_created","status"?:column} (a card added, by anyone or anything, optionally in that column); ' +
   '{"kind":"form_response","formTab"?:Form tab} (a form response makes a card); ' +
   '{"kind":"email_received","board"?:board,"sender"?:"ana@example.com" or a domain "@example.com"} (an email to a ' +
   'board’s Email to Board address makes a card; board keeps it to that board, sender to that address or domain, ' +
@@ -33,15 +33,15 @@ export const RULE_TRIGGER_FORMAT =
   '{"kind":"related_done","related":"children"|"linked"} (the last of its children, or of the cards its Card fields ' +
   'point at, reaches a done column; that card runs it); ' +
   '{"kind":"column_limit","status":column,"limit":1 to 500} (a card goes in and the column holds more than the ' +
-  'limit; once each time it goes over); ' +
+  'limit; once each time); ' +
   '{"kind":"incoming_webhook"} (another tool calls the rule’s own address with its secret, made once the rule is ' +
   'saved; the call names the cards, and its JSON body’s values read as {{webhook.<name>}}, up to 5 names deep); ' +
   '{"kind":"pull_request_opened","repositories"?:["owner/name"]}; {"kind":"pull_request_merged",...}; ' +
   '{"kind":"pull_request_closed",...}; ' +
   '{"kind":"pull_request_checks","result":"failing"|"passing","repositories"?:["owner/name"]} (a GitHub pull ' +
   'request the card links, by a Pull Request or Link field or by naming the card, opened ready for review, merged, ' +
-  'closed unmerged, or its checks turned failing or passing; heard only once the plan is connected to GitHub, which a ' +
-  'person does in the app; repositories, up to 20, keeps it to those, absent every one the plan hears; its text may ' +
+  'closed unmerged, or its checks turned failing or passing; heard only once a person connects the plan to GitHub ' +
+  'in the app; repositories, up to 20, keeps it to those, absent every one the plan hears; its text may ' +
   'hold {{pull_request.title}}, {{pull_request.number}} and {{pull_request.url}}, a private repository’s title ' +
   'reading its short name outside a notify message). ' +
   'A time trigger (scheduled, due_in, overdue, stuck) runs once for each card its conditions match (every card with none), ' +
@@ -78,10 +78,13 @@ export const RULE_STEPS_FORMAT =
   '{"kind":"comment","text":"..."} (a new thread on the card, by Automation); ' +
   '{"kind":"flag"}; {"kind":"unflag"}; {"kind":"archive"}; ' +
   '{"kind":"create_card","type":card type,"title":"...","status"?:column,"copy"?:["assignee","labels","due"],' +
-  '"linkField"?:a Card field of the new card pointing back}; at most one a run; ' +
+  '"linkField"?:a Card field of the new card pointing back,"description"?:"...","fields"?:[{"field":its type’s ' +
+  'Text, Long Text, Choice (option name), Link, Email or Image (picture id) field,"text":"..."}, up to 20, each ' +
+  'once]} (text a field can’t take leaves it empty); at most one a run; ' +
   '{"kind":"email","to":{"assignee":true}|{"trigger":true}|{"person":person}|{"addresses":["ana@example.com",' +
-  '1 to 10]},"subject":"... up to 200","body":"..."} (a person of the plan with an account; or addresses the ' +
-  'person asked for, never made up: each can unsubscribe, and a plan sends at most 50 such emails a day); ' +
+  '1 to 10]}|{"field":an Email field of the card},"subject":"... up to 200","body":"..."} (a person of the plan ' +
+  "with an account; or addresses the person asked for, never made up; or the address the card's Email field holds, " +
+  'to reply to whoever reported it: each can unsubscribe, and a plan sends at most 50 such emails a day); ' +
   '{"kind":"set_type","type":card type,"map"?:[{"from":a field of any card type,"to":a field of the new type or ' +
   '"description"}, up to 13, each "to" once]} (its column must suit the new type; fields map by name and kind on ' +
   'their own, and "map" names fields whose names differ, winning over name matching and replacing the target\'s ' +
@@ -123,6 +126,8 @@ export const RULE_STEPS_FORMAT =
   'Text (a comment, a text value, an email body, a message, up to 2,000 characters; a new card’s title, up to ' +
   `${ITEM_TITLE_MAX}) may hold values: ` +
   '{{card.title}}, {{card.key}}, {{card.url}}, {{card.assignee}}, {{card.column}}, {{card.due}}, ' +
-  '{{card.field.<Field Name>}}, {{person}} (who triggered it), {{rule}}, {{now}}, {{now.date}}, {{now + 3d}} and ' +
+  '{{card.field.<Field Name>}}, {{card.comments}} (its comment threads as text, oldest first), {{person}} (who ' +
+  'triggered it), {{rule}}, {{now}}, {{now.date}}, {{now + 3d}} and ' +
   '{{now - 1d}}; inside a for, {{trigger.title}}, {{trigger.key}} and {{trigger.url}} name the card that started ' +
-  'it. Defaults to none: a rule with no action saves off.';
+  'it. Each step reads the card as the steps before it left it; every step after a create_card acts on the card it ' +
+  'made. Defaults to none: a rule with no action saves off.';

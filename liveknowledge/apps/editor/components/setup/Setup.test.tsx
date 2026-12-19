@@ -345,7 +345,7 @@ describe('step 1, Describe', () => {
         'This Knowledgebase’s Key',
       ),
     );
-    const steps = [...document.querySelectorAll('[data-setup-steps] li')];
+    const steps = [...document.querySelectorAll('[data-wizard-steps] li')];
     expect(steps.map((s) => s.textContent)).toEqual(['1Describe', '2Review', '3Create']);
     expect(steps[0]!.getAttribute('aria-current')).toBe('step');
     const chips = ['Engineering Handbook', 'Customer Support', 'Company Handbook'];

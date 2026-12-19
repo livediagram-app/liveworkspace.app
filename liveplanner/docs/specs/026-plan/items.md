@@ -181,9 +181,12 @@ liveworkspace's media service, as [Image fields](item-types.md#image-fields) are
 - **Each picture** is a row: a 40 px square thumbnail (cropped to fill), its name and its size ("1.2 MB"), with a
   **Cover** tag on the cover. A **PDF**'s row shows a file glyph in the same square (nothing is fetched to draw
   it) and "PDF · 1.2 MB"; pressing it opens the PDF in the browser's own viewer in a new tab, and its menu holds
-  Open, Download and Remove (a PDF is never a cover). Pressing the row **opens** the picture full size in a new browser tab. Its **⋯** menu
-  holds **Open**, **Download** (saves it under its name), **Set as Cover** (or **Remove Cover** on the cover) and
-  **Remove**. A Viewer, and a link visitor who only reads, sees the rows and opens and downloads them; the menu
+  Open, Download and Remove (a PDF is never a cover). Pressing the row **opens** the picture in the image viewer over the card ([Viewing a card's
+  pictures](plan-board.md#viewing-a-cards-pictures)). Its **⋯** menu holds **Open** (the viewer too), **Download** (saves it under its name), **Set as Cover** (or **Remove Cover** on the cover),
+  **Rotate Left**, **Rotate Right**, **Flip** and **Remove**. The turns are a picture's alone (never a PDF's) and work
+  as an Image field's ([Turning a picture](item-types.md#turning-a-picture)): the row keeps its place, name and Cover
+  tag and takes the turned picture's id, size and type (a name's extension follows a type that changed), in one undo
+  step, so a turned cover is drawn turned on the card. A Viewer, and a link visitor who only reads, sees the rows and opens and downloads them; the menu
   then holds only Open and Download.
 - **Removing** takes the picture off the card (one undo step, as any field change). When nothing else uses it, it
   leaves storage, and the uploader's Image Gallery, 15 minutes later ("Removed pictures", below); an undo within
@@ -212,10 +215,13 @@ liveworkspace's media service, as [Image fields](item-types.md#image-fields) are
   plan holds no grant for serves nothing and passes; a value the card already held passes, so a write that leaves
   the field alone never asks. A whole-plan grant's writes are not checked. Known limit: putting back (undo) a picture
   the writer removed from the tab's only card holding it, uploaded by someone else, is refused like any other.
-- **The Trash and deleting for good**: a trashed card keeps its pictures (Restore brings them back as they were). A
-  card deleted for good no longer places them, and they leave storage as a removed picture does ("Removed
-  pictures", below). A plan purged reports that it places none ("Images in use", below), and the service's daily
-  sweep deletes a picture nothing in any app has placed for 30 days.
+- **The Trash and deleting for good** (Work Tracker 1904): a trashed card keeps its pictures (Restore brings them
+  back as they were), but it is not a use: the Assets page's Used In never names the plan for a picture only trashed
+  cards hold ("Images in use", below). A card deleted for good no longer holds them, and each one nothing else in the
+  plan still names (another card, the Trash, a Form tab, a snapshot or an agent's change it could revert) leaves
+  storage as a removed picture does ("Removed pictures", below), unless another plan or another app's item places
+  it. A plan purged reports that it places none ("Images in use", below), and the service's daily sweep deletes a
+  picture nothing in any app has placed for 30 days.
 - **Copies**: duplicating a card, or a whole plan, carries the attachment ids: no bytes are copied. In the same
   plan the copy shows them to everyone; a copied plan carries the source's grants for them too, so it shows them
   to its readers as the original does, and reports them in use under its own id (as an Image field's,
@@ -238,12 +244,33 @@ liveworkspace's media service, as [Image fields](item-types.md#image-fields) are
 
 A plan tells liveworkspace's media service which pictures its cards hold, so the service's sweep never takes one in
 use and can take one no card holds any more ([media.md](../../../../liveworkspace/docs/specs/006-media/media.md)
-"References"). The set is every picture a card's Attachments hold, and every Image field value the plan holds a grant
-for. A card write that could change it (made, changed or deleted while the plan holds a grant or a card holds
-attachments) and each upload's grant queue an `images` key in the plan's outbox; the outbox's drain, at most once a
-minute, works the set out and sends it (`POST /app/refs`, under the plan's id) only when it differs from the last one
-sent. A purged plan sends an empty set, unless it was taken offline (below). A plan reports on its first wake after this ships when it holds a grant, so
+"References"). The set is every picture the Attachments of a card outside the Trash hold, and every such card's Image field value
+the plan holds a grant for (with its Form tabs' pictures and its snapshots', below). A card write that could change
+it (made, changed, trashed, restored or deleted while the plan holds a grant or a card holds attachments) and each
+upload's grant queue an `images` key in the plan's outbox; the outbox's drain, at most once a minute, works the set
+out and sends it (`POST /app/refs`, under the plan's id) only when it differs from the last one sent. A purged plan
+sends an empty set, unless it was taken offline (below). A plan reports on its first wake after this ships when it holds a grant, so
 pictures uploaded before are counted.
+
+- **The Trash is kept, not used** (Work Tracker 1904). The pictures only cards in the Trash hold go in the same
+  report under the plan's **held id**, `<plan id>_trash` (media.md "Held pictures"): the service keeps them
+  (its sweep and a release both see the reference), so Restore finds them whole however long the card stays
+  there, but no index item has that id, so the Assets page's Used In names no use for them. Restoring the card moves
+  them back to the plan's own set; deleting it for good drops them from the held id, and the release
+  follows. The held id's set is sent only once it has held a picture, and a purged plan empties it too.
+- **A first report is owed once an upload claimed** (Work Tracker 1904). Each upload claims its picture for the plan
+  at once (below), so a plan holding a grant that has never reported sends its set even when it is empty: a card
+  made, given a picture, trashed and deleted for good before the plan's first report lands leaves no claim behind
+  that would keep the picture "used in" the plan and stop its release. A purged plan that never reported tells the
+  service it holds none on the same ground. The same holds on a plan that has reported: each upload's grant owes the
+  plan its next report (`media_refs.owed`, schema step 52), sent even when the set comes out as it was (a card made, given a picture,
+  trashed and deleted between two reports), so the upload's claim never outlives the card.
+- **Pictures left behind before this** (Work Tracker 1904). Each plan holding a grant sends a fresh report once,
+  on its first wake after this ships (schema step 51), and with it notes for release every picture it holds a grant
+  for, uploaded over an hour before, that none of its cards (the Trash included) or Form tabs holds. Each then waits
+  its grace and is released as a removed picture is ("Removed pictures": the check that nothing in the plan still
+  names it, and the service's own, still stand), so a picture a deleted card left behind leaves storage and the
+  Assets page.
 
 The sweep can never take a picture a plan still holds, whether or not that plan has woken:
 
@@ -302,8 +329,10 @@ card deleted for good.
   puts the picture back on a card waits until the answer is in (at most 5 seconds; a slower answer counts as a
   failure, and the plan asks nothing more until its next wake), so the service never deletes a picture a card holds
   again.
-- **Kept is final, failures retry.** An answer either way ends the wait; a release the service can't answer tries
-  again a minute later, doubling to an hour, and gives up after 12 tries. The daily sweep stays the backstop for
+- **Kept is final, failures retry.** An answer either way ends the wait, but one: kept because a reference names it
+  (the plan holding it no more, so the reference may be this plan's own claim, which only its report takes away), the
+  plan owes a report and the row waits for it, asked again a grace after, up to 12 tries in all (Work Tracker 1904).
+  A release the service can't answer tries again a minute later, doubling to an hour, and gives up after 12 tries. The daily sweep stays the backstop for
   anything kept. At most 20 releases are asked a wake.
 - **Offline plans** release nothing: the server holds no record of them, and their pictures were uploaded for
   no plan.
@@ -965,6 +994,8 @@ Each entry is **tagged** by how it was made:
 - The [flow charts](plan-views.md#flow-charts) read history too, across the plan: the moves of each card that moved
   within their range, back as far as its history goes, to work out when it started and finished. They answer days
   and counts, never an entry's author or values.
+- [Catch Up](catch-up.md) reads it across the plan too: every entry since a time (at most 30 days back, the newest
+  5,000), by anyone but the reader, an author by name and colour as here, a tab-scoped link only its tab's cards.
 - **Grouped**: entries one person makes with the same tag within a minute of the first of them read as one entry,
   each field once at its latest value ("Sam moved this from To Do to Review and set Priority to High"). A move
   there and back, a flag on and off, or a trash and restore within the minute drops out; a group with nothing left
@@ -1178,6 +1209,9 @@ Items follow the project's access ([Auth and guest access](../014-identity/auth-
 - **Read** with any access to the project. A visitor on a **tab-scoped** link sees only the items that tab shows:
   the items its boards show and its Plan cards point at. Those boards, plan views and Plan cards are the tab's structure,
   which the link never adds, removes or repoints ([Tab-scoped share links](../013-workspace/tab-scoped-share-links.md#structure)).
+  A link visitor with **no identity** (an Embed in a frame, or a share link before any identity exists) reads the
+  cards, their history and threads with its share code alone, scoped and redacted exactly as anyone holding that link
+  is; it writes nothing ([API app](../015-api/api.md#reading-with-a-grant-alone)).
 - **Create, update, move, delete** with edit access. A tab-scoped link creates cards only from a tab that shows
   every card (a board or plan view on it); from any other tab the card would land on boards outside its reach, so
   the api refuses it (403), before it looks at any id the create names, so a taken id on another tab answers
@@ -1259,6 +1293,129 @@ Items follow the project's access ([Auth and guest access](../014-identity/auth-
   the size bounds) and are refused by the same names, so the record never holds what **Sync to cloud** would refuse.
 - **Sync to cloud** sends the items and threads with the project; **Take offline** fetches every item and thread
   first, all or nothing.
+
+## Merging cards
+
+Two cards that describe the same thing are made one by **merging** one into the other (owner, 2026-12-16, Work
+Tracker 1902: "merge one card into another, then I can compare the properties on the cards on each side and choose
+which ones to pick, no AI needed"). A person picks the card to **keep**; the other, the **merged-away** card, gives it
+the values chosen, its comment threads and the links other cards hold to it, then goes to the Trash. Nothing is
+guessed or written by AI: every value the kept card ends with is one the person saw on one side and left picked.
+
+| Term                 | Means                                                                      | Never called             |
+| -------------------- | -------------------------------------------------------------------------- | ------------------------ |
+| **merge**            | One card folded into another, as one write and one undo step               | combine, dedupe, join    |
+| **kept card**        | The card that stays, with its id, number, type and history                 | target, master, winner   |
+| **merged-away card** | The card that goes to the Trash once its values, threads and links move on | source, duplicate, loser |
+
+### Where it starts
+
+- **Merge Into…** in a card's menu on a board (a right-click, a long press on a phone) and in the card panel's ⋯ menu
+  (every card layout), on any card, of any type. It opens the **card picker** (the dialog Add Thread to Card and Link
+  Existing draw) under a hero header of its own (a card with an arrow curving into a second, ringed in the accent),
+  titled **Merge Into…**, "Pick the card to keep; {from} goes to the Trash.", listing this plan's other cards (not archived, not in the Trash) of every type, each naming
+  its type; a card someone else is editing is listed off, "Sam is editing it". Picking one opens the merge view.
+- **Merge…** in the board's selection bar when exactly two cards are selected (an Editor's, beside Archive and Move to
+  Trash): it opens the merge view on the two, the first in the board's reading order merged away into the
+  other (Swap Sides flips them). It is not shown
+  for one card or three and more.
+- **Who**: an Editor of the plan, as Trash is: merging rewrites both cards and every card linking to the merged-away
+  one, and sends a card to the Trash. A Participant, a Viewer, a link visitor confined to one tab, a Community visitor
+  and an agent see no Merge Into…, and the api refuses their merge (403). A card someone else holds (the card lock) is
+  never merged: its menu keeps only Open, and the picker lists it off.
+
+### The merge view
+
+A dialog (the widest, 960 px; a tall sheet on a phone) under a hero header of its own (the illustrated band every
+dialog wears: two cards side by side, bracketed, an arrow to one card ringed in the accent), named **Merge {from} into
+{kept}** ("Merge TSK-12 into TSK-8"), with "Pick what {kept} keeps from each side." under it. Its height is set when it
+opens (up to 46 rem, never past 88% of the screen) and the body scrolls inside it, so picking a side or opening the
+matches never moves the window.
+
+- **The two cards side by side**, as headers over two columns: the merged-away card on the left, tagged **To the
+  Trash**, the kept card on the right, tagged **Kept**, each with its type tile, number and tag on one line and its
+  title on the next (cut with an ellipsis on one line, the whole in a tooltip). Numbers, tags and chips never break
+  inside a word, and a card number in any line of the view never breaks at its hyphen. **Swap Sides** between them makes the other card the one kept, and resets every
+  pick.
+- **One row per property that differs**, in the kept card's type's field order: the field's name, an amber dot
+  marking the difference (and "differs" said to a screen reader), then the left value and the right value, each a
+  choice (`role="radio"` in a group named after the field) drawn as the card panel shows the value: text (cut to five
+  lines), a status chip with its stage dot, a priority in its colour, people as discs and names, labels and options as
+  chips, a checklist's rows (ticked ones struck through), attachments by name (the cover marked), a Several Images
+  field by its count of pictures, linked cards as their number and title, a date as the viewer reads it. A long list
+  shows its first six, then "+3 more". An empty side reads **Empty**. The picked side carries the brand ring and a check; the other is
+  quieter. Arrow keys move between a row's choices, Space or a press picks.
+- **Lists can keep both.** A row whose field holds a list (Labels, a Labels or Multiple Choice field, a Checklist,
+  Attachments, a Several Images field, a Person or Card field that holds several) also offers **Keep Both** under its
+  name: the kept card then holds the kept card's entries, then the merged-away card's not already there, never one
+  twice (labels and options by their text, case aside; checklist rows by their text, a row on both keeping the kept
+  card's tick; pictures, people and cards by id). With Keep Both picked both sides carry the ring. When the two
+  together would pass the field's limit (12 labels, 50 checklist rows, 20 pictures, a Several field's values), Keep
+  Both is off, saying so ("Together they hold 14 values; a card holds 12").
+- **What is picked to start**: the kept card's value, except where it is empty and the merged-away card's is not (that
+  value then), and Keep Both for a list both cards fill. So a merge made without touching a row loses nothing either
+  side holds where the kept card had nothing.
+- **Identical values are collapsed**: the fields both cards hold the same value in (or both leave empty) are not rows;
+  a closed **{n} fields match** disclosure under the rows names them ("Parent, Estimate, Card Colour"), and opens to
+  list them, each with its one value, read-only.
+- **Fields the view does not offer**, each kept as the kept card holds it: Card Type (the kept card keeps its type),
+  Created and Last Edited (stamped by the write), Votes and any Votes field (written only by a tally), a Time Spent
+  field (written only by its time entries), Calculated fields (worked out, never stored), the Archived and Flagged
+  marks, and the card's Repeat.
+- **Moves Over** (a Title Case heading, as every section label), under the rows, as quiet lines that need no choice:
+  - **Comments**: "{n} comment threads end up on {kept}: {a} from {from}, {b} already there.", or when one side has
+    none "{a} comment threads move from {from} to {kept}." / "{b} comment threads stay on {kept}; {from} has none to
+    add." (or "Neither card has comment threads yet.").
+  - **Links**: "{n} cards link to {from} ({refs}): they will link to {kept} instead." (or "No card links to {from}.").
+    A link through a field that cannot take the kept card's type is named instead: "#5's Parent links to Projects
+    only, so it stays on {from}." A card in the Trash is neither listed nor counted, though its link moves with the
+    rest, so a card restored later points at the kept card.
+- **Different card types** offer only the fields both types have (a built-in field both offer, a custom field by its
+  id on both). The fields only the merged-away card's type has, and that it fills, are named in an amber note, **Not
+  carried over**: "Severity and Steps to Reproduce are Bug fields. Task cards don't have them, so they stay on BUG-31
+  in the Trash." Every kind the view offers is named this way when the kept type lacks it (a Long Text such as
+  Acceptance Criteria, a Checklist field, a Card, Image or Labels field among them); a Time Spent, Votes, Comments or
+  Calculated field never is. A status the kept card's type leaves out is a choice turned off, saying "Task cards can't be in
+  that state", and so is an empty side of a field the kept card's type requires ("Bug cards need Severity").
+- **Nothing differs**: no rows; the view says **These cards match field for field** and "Merging only moves {from}'s
+  comments and links over.", with the Moves Over lines under it.
+- **The footer**: **Cancel** at the left, then the count of differences ("5 differences", "Nothing to choose") and
+  "Undo puts it all back", then **Merge Cards** (primary) at the right. Escape and Cancel close with nothing written.
+  On a phone the count takes its own line above Cancel and Merge Cards, so nothing crowds or clips. On a phone the
+  rows stack: the field's name (and Keep Both) on a line, the two choices side by side under it, each tagged with its
+  card's number; the headers keep number, tag and title (the type tile left out), the title cut on one line.
+
+### What a merge does
+
+**Merge Cards** sends one write, `POST /items/patches` with `merge: { keep, from }`, which the plan applies as one
+batch: one store revision, one room op, one undo step.
+
+- **The kept card** takes each picked value from the merged-away card (a Description or Long Text with its formatting),
+  and Keep Both's lists.
+- **Links move**: every card holding the merged-away card in a Card field (Parent, Blocked By, Related, any other) holds
+  the kept card there instead, once (a field holding several drops the duplicate), in the same write. A link that
+  would make the kept card point at itself is dropped. A field whose types do not include the kept card's type keeps
+  its link to the merged-away card. The plan also rewrites any such link the editor did not send (one made a moment
+  before by someone else), so none is left behind.
+- **The merged-away card goes to the Trash**, as Trash does (its status kept to restore), keeping its own values, its
+  pictures and its history, so Restore in the Trash brings it back whole.
+- **Comment threads**: every thread on the merged-away card is added to the kept card (Add Thread to Card), so the
+  kept card shows its own threads and the merged-away card's together, ordered by their activity as ever, and each
+  thread keeps its comments in date order. Nothing is copied and no comment is dropped: the threads stay on the
+  merged-away card too (shared, "On 2 cards"). A thread already on 20 cards, or a kept card already on 50 threads,
+  keeps the thread on the merged-away card alone, logged.
+- **History**: the kept card's entry reads "Merged TSK-12 “Fix login redirect loop” into this card" beside the fields
+  it set, and it is written even when the kept card takes nothing from the other side (the two matched, or every pick
+  was its own): the merge stamps the kept card as edited by the person merging, then; the merged-away card's reads "Merged into TSK-8" and "Moved to the Trash". An Activity line names the other
+  card by its number and title as they were.
+- **Undo** (one step) puts every card the merge wrote back: the kept card's values, each moved link, and the merged-away
+  card out of the Trash into its old column. The threads it brought stay on the kept card too (thread writes are
+  outside Undo), shown as shared. Redo merges again.
+- **Live**: everyone viewing the plan sees the merge land at once, as one change: the kept card changes, the links move
+  and the merged-away card leaves its board together; its open panel elsewhere closes as for any trashed card.
+- **Offline plans** merge the same way in their own record, threads included.
+- After a merge the kept card opens in the panel, and "Merged TSK-12 into TSK-8" is announced. Telemetry:
+  `Plan · Merged · Cards`.
 
 ## Copies and exports
 

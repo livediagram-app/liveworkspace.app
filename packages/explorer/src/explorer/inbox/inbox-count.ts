@@ -10,9 +10,11 @@ import {
   formKey,
   isInboxRowDone,
   isInboxRowSnoozed,
+  courseKey,
   isInboxRowUnread,
   noticeKey,
   requestKey,
+  signOffKey,
   suggestionKey,
   threadKey,
   updateKey,
@@ -27,6 +29,8 @@ import type {
   InboxThread,
   InboxAutomationNotice,
   InboxCallInvite,
+  InboxCourse,
+  InboxSignOff,
   InboxUpdate,
 } from '@liveworkspace/index-client';
 import type { Located } from '../../types';
@@ -48,6 +52,10 @@ export type InboxSections = {
   // A Plan card of theirs moved by someone else (inbox-reading.md "Status-move notices"): listed under All, counted
   // while unread.
   cardNotices: InboxCardNotice[];
+  // Courses asked of the person and not passed (liveknowledge's Courses): listed under Courses, counted.
+  courses: InboxCourse[];
+  // Sign-offs waiting on the person as their signer (liveknowledge's Courses): listed under Courses, counted.
+  signOffs: InboxSignOff[];
 };
 
 const NONE: InboxSections = {
@@ -61,6 +69,8 @@ const NONE: InboxSections = {
   calls: [],
   notices: [],
   cardNotices: [],
+  courses: [],
+  signOffs: [],
 };
 
 /** A card thread shared between two plans reaches the reader through both: one row, the newer (its element is the
@@ -150,6 +160,8 @@ export function inboxSections(
     updates: kept(data.updates ?? [], read, now, updateKey, (u) => u.latestAt),
     calls: kept(data.calls ?? [], read, now, callKey, (c) => c.at),
     notices: kept(data.notices ?? [], read, now, noticeKey, (n) => n.at),
+    courses: kept(data.courses ?? [], read, now, courseKey, (c) => c.askedAt),
+    signOffs: kept(data.signOffs ?? [], read, now, signOffKey, (o) => o.askedAt),
     cardNotices: kept(data.cardNotices ?? [], read, now, cardNoticeKey, (n) => n.at),
   };
 }
@@ -167,25 +179,41 @@ export const threadNeedsYou = (reason: InboxReason | null): boolean =>
   reason?.kind === 'mention' || reason?.kind === 'yours' || reason?.kind === 'ask';
 
 /** The sidebar's Inbox count: the actions and cards assigned to the person, the threads that ask something of
- *  them (an agent's ask too), the access requests they answer, the suggested edits waiting on their pages and their
- *  cards moved by someone else, each
+ *  them (an agent's ask too), the access requests they answer, the suggested edits waiting on their pages, the
+ *  courses asked of them and their cards moved by someone else, each
  *  while it is unread (inbox-reading.md "Read and unread"); nothing while the Inbox is not read yet. Drawn as a badge only above 0 (`inboxBadge`). Every app's rows, as the Inbox lists them: the
  *  page's sidebar, the panel's rail and the editor's menu button count the same (inbox-notices.md "The count"). */
 export function inboxCount(data: InboxData | null, viewerId: string | null): number | undefined {
-  if (!data) return undefined;
+  return data ? inboxUnread(data, viewerId).length : undefined;
+}
+
+/** The rows `inboxCount` counts, each by its Inbox key and time, newest first: the notice on opening a file counts
+ *  them and opens the Inbox at the first (inbox-notices.md "On opening a file"). */
+export function inboxUnread(
+  data: InboxData | null,
+  viewerId: string | null,
+): { key: string; at: number }[] {
+  if (!data) return [];
   const s = inboxSections(data, viewerId);
   const read = data.read;
-  const unread = (key: string, at: number) => isInboxRowUnread(key, at, read);
-  let n = 0;
-  for (const a of s.forMe) if (unread(actionKey(a), a.updatedAt)) n++;
-  for (const r of s.requests) if (unread(requestKey(r), r.askedAt)) n++;
-  for (const r of s.suggestions) if (unread(suggestionKey(r), r.createdAt)) n++;
-  for (const r of s.cardNotices) if (unread(cardNoticeKey(r), r.at)) n++;
+  const out: { key: string; at: number }[] = [];
+  const add = (key: string, at: number) => {
+    if (isInboxRowUnread(key, at, read)) out.push({ key, at });
+  };
+  for (const a of s.forMe) add(actionKey(a), a.updatedAt);
+  for (const r of s.requests) add(requestKey(r), r.askedAt);
+  for (const r of s.suggestions) add(suggestionKey(r), r.createdAt);
+  // A course asked of them, until they pass (one-explorer-contracts.md "Inbox", "Courses").
+  for (const r of s.courses) add(courseKey(r), r.askedAt);
+  // A sign-off waiting on them, until they answer it (one-explorer-contracts.md "Inbox", "Sign-offs").
+  for (const r of s.signOffs) add(signOffKey(r), r.askedAt);
+  // A card of theirs moved by someone else (inbox-reading.md "Status-move notices").
+  for (const r of s.cardNotices) add(cardNoticeKey(r), r.at);
   for (const t of s.threads) {
     if (ownLatestComment(t, viewerId)) continue;
-    if (threadNeedsYou(threadReason(t, viewerId)) && unread(threadKey(t), t.latestAt)) n++;
+    if (threadNeedsYou(threadReason(t, viewerId))) add(threadKey(t), t.latestAt);
   }
-  return n;
+  return out.sort((a, b) => b.at - a.at);
 }
 
 /** The sidebar's and the rail's Inbox badge: the count, or nothing at 0 and while unread, so an Inbox with nothing
@@ -216,6 +244,8 @@ export type InboxReason =
   | { kind: 'suggestion'; label: 'Suggested an edit' }
   | { kind: 'update'; label: string }
   | { kind: 'call'; label: 'Invited you to a call' }
+  | { kind: 'course'; label: 'Asked you to complete a course' }
+  | { kind: 'signoff'; label: 'Asked you to sign off' }
   | { kind: 'automation'; label: 'Automation' }
   | { kind: 'moved'; label: string };
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // A space with no files still has its Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's tabs"):
-// a new team and an empty My Work open on their Dashboard, its tab first, its cards in their zero states, and nothing
-// sends them to Files.
+// a new team and an empty My Work keep their Dashboard tab after Files (Work Tracker 1895), and their Dashboard's
+// address opens it, its cards in their zero states, nothing sending it on to Files.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem, type FakeIndex } from '../../test/fakeClient';
@@ -42,14 +42,17 @@ afterEach(() => {
 });
 
 describe('a space with no files', () => {
-  it('opens an empty My Work on its Dashboard', async () => {
+  it('opens an empty My Work’s Dashboard at its address, the second tab after Files', async () => {
     const index = createFakeIndex({});
     const { onNavigate } = page({ kind: 'dashboard' }, index);
     const recent = await screen.findByRole('region', { name: 'Recently Changed' });
     expect(await screen.findByText('Nothing here yet')).toBeTruthy();
     expect(recent.querySelector('[data-empty-state]')).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Dashboard', selected: true })).toBeTruthy();
-    expect(screen.getAllByRole('tab')[0]?.getAttribute('data-space-tab')).toBe('dashboard');
+    expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'files',
+      'dashboard',
+    ]);
     expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
     await waitFor(() => expect(index.count('listItems')).toBe(1));
     expect(toFiles(onNavigate)).toBe(false);
@@ -72,14 +75,14 @@ describe('a space with no files', () => {
     expect(screen.getByRole('tab', { name: 'Dashboard' })).toBeTruthy();
   });
 
-  it('lands an emptied Trash on the Dashboard', async () => {
+  it('lands an emptied Trash on Files, the first tab', async () => {
     const index = createFakeIndex({
       items: [makeItem(1, { title: 'Binned 1', trashedAt: Date.now() - 1000 })],
     });
     const { onNavigate } = page({ kind: 'trash' }, index);
     fireEvent.click(await screen.findByRole('button', { name: 'Restore Binned 1' }));
     await waitFor(() =>
-      expect(onNavigate).toHaveBeenCalledWith({ kind: 'dashboard' }, '/explorer/dashboard', {
+      expect(onNavigate).toHaveBeenCalledWith({ kind: 'all' }, '/explorer/all', {
         replace: true,
       }),
     );

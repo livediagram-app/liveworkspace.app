@@ -2,10 +2,11 @@
 
 // An app's AI panel before its first turn, and for someone not signed in (liveplanner's Plan AI, livedesign's Model
 // AI): the empty state "Ask or Tell AI" with what it does, the suggestions under **Try**, each a row that sends itself;
-// and "Sign In to Use AI" with **Sign In**. `marker` names the `data-*` hooks (`data-plan-ai-suggestion`,
+// and, signed out, the shared Sign In screen. `marker` names the `data-*` hooks (`data-plan-ai-suggestion`,
 // `data-plan-ai-sign-in`).
-import { ButtonContent, CompactEmptyState, SparkleIcon, buttonClassName } from '@liveworkspace/ui';
-import { useAuthHrefs } from '@liveworkspace/workbench/components/chrome/auth-routes';
+import { CompactEmptyState, SparkleIcon } from '@liveworkspace/ui';
+import type { AppName } from '@liveworkspace/sites';
+import { GateScreen } from '@liveworkspace/workbench/components/gate/GateScreen';
 import { aiHook } from './AiTurn';
 
 const SUGGESTION =
@@ -49,23 +50,16 @@ export function AiTryList({
   );
 }
 
-export function AiSignedOut({ marker, description }: { marker: string; description: string }) {
-  const { signInHref } = useAuthHrefs();
+// Signed out: the shared Sign In screen (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md), drawn
+// stacked as the tool's own body, naming the tool as what asked. Tools' band has the way back.
+export function AiSignedOut({ marker, app, tool }: { marker: string; app: AppName; tool: string }) {
   return (
-    <CompactEmptyState
-      icon={<SparkleIcon size={18} />}
-      title="Sign In to Use AI"
-      description={description}
-      className="px-4 pb-5 pt-1"
-      action={
-        <a
-          href={signInHref}
-          {...aiHook(marker, 'sign-in')}
-          className={buttonClassName({ variant: 'primary', size: 'sm' })}
-        >
-          <ButtonContent>Sign In</ButtonContent>
-        </a>
-      }
+    <GateScreen
+      kind="sign_in"
+      app={app}
+      tool={tool}
+      layout="stacked"
+      marker={`data-${marker}-sign-in`}
     />
   );
 }

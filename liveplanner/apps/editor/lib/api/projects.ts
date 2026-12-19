@@ -46,6 +46,9 @@ export type ProjectListItem = Pick<
   ProjectSummary,
   'id' | 'name' | 'folderId' | 'savedAt' | 'shareCode' | 'ownerId'
 > & {
+  // The team it is in, as the index has it (null: someone's own), so a picker keeps to one space (the In Plan menu,
+  // docs/specs/026-plan/item-types.md "The same space"). Absent on a row that cannot say.
+  teamId?: string | null;
   // Provenance (docs/specs/013-workspace/folders.md). Present on real list rows from the API; optional
   // so synthetic rows (shared / team placeholders) can omit it. Absent or
   // null means user-made (no Made by AI badge).

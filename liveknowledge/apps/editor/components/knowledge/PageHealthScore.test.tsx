@@ -89,10 +89,11 @@ describe('the score at the top of Page Health', () => {
     expect(row.textContent).toContain('Empty page');
   });
 
-  it('offers each fix as a button only where the person may make it', () => {
+  it('offers each fix as a button only where the person may make it', async () => {
     const verify = vi.fn();
-    const owner = vi.fn();
+    const onSet = vi.fn();
     const heading = vi.fn();
+    const owner = { owner: undefined, options: [{ id: 'u1', name: 'Priya Shah' }], onSet };
     const { rerender } = render(
       <PageHealthScore health={pageHealth(facts(), NOW)} fixes={{ verify, owner, heading }} />,
     );
@@ -102,9 +103,13 @@ describe('the score at the top of Page Health', () => {
     const verifies = within(list).getAllByRole('button', { name: 'Verify' });
     expect(verifies).toHaveLength(2);
     fireEvent.click(verifies[0]!);
+    // Set an Owner opens its own picker, hung from the button (Work Tracker 1861).
     fireEvent.click(within(list).getByRole('button', { name: 'Set an Owner' }));
+    const picker = await screen.findByRole('dialog', { name: 'Set an Owner' });
+    fireEvent.click(within(picker).getByRole('radio', { name: 'Priya Shah' }));
     fireEvent.click(within(list).getByRole('button', { name: 'Add a Heading' }));
-    expect([verify, owner, heading].map((f) => f.mock.calls.length)).toEqual([1, 1, 1]);
+    expect([verify, onSet, heading].map((f) => f.mock.calls.length)).toEqual([1, 1, 1]);
+    expect(onSet).toHaveBeenCalledWith('u1');
     // A Participant who may verify but not write: no Add a Heading.
     rerender(<PageHealthScore health={pageHealth(facts(), NOW)} fixes={{ verify }} />);
     expect(screen.queryByRole('button', { name: 'Add a Heading' })).toBeNull();

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 
 // A box that eases its own height toward the measured content height so
 // swapping the `viewKey` child doesn't snap the layout taller/shorter. The
@@ -38,8 +39,11 @@ export function AnimatedHeightBox({
   enter = 'fade',
   settle = false,
   fill = false,
+  still = false,
   children,
 }: {
+  // The height snaps to each view rather than easing (Tools, Thomas 2026-12-18); the view still arrives as `enter` says.
+  still?: boolean;
   maxPx?: number;
   settle?: boolean;
   // Fill the box it sits in instead of easing to its content (a phone's drawer, which can be dragged taller): no
@@ -74,7 +78,11 @@ export function AnimatedHeightBox({
     }
     swappedAt.current = Date.now();
   }, [viewKey]);
-  useEffect(() => {
+  // Measured before the first paint, and every later change drawn in the frame it is measured in (flushSync from the
+  // ResizeObserver, which runs after layout and before paint): a height set a task later painted one frame at the old
+  // height first, so a tool whose body filled in after it mounted showed a strip of its band, then its size (Work
+  // Tracker 1959).
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const apply = () => setHeight(el.scrollHeight);
@@ -96,7 +104,8 @@ export function AnimatedHeightBox({
     };
     apply();
     // Absent in older browsers and test DOMs: the box then sizes once and stays natural.
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    const ro =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => flushSync(measure));
     ro?.observe(el);
     const raf = requestAnimationFrame(() => setAnimate(true));
     return () => {
@@ -109,7 +118,7 @@ export function AnimatedHeightBox({
   return (
     <div
       className={`${exceedsCap ? 'overflow-y-auto' : 'overflow-clip'}${
-        animate ? ' transition-[height] duration-short ease-out' : ''
+        animate && !still ? ' transition-[height] duration-short ease-out' : ''
       }${className ? ` ${className}` : ''}`}
       style={{
         height:

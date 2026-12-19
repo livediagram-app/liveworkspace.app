@@ -1,0 +1,71 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Building a Course',
+  description:
+    'Turn Knowledgebase pages into a course: pick the pages in reading order, write questions or let AI draft them, preview it as a learner, and open it to learners.',
+  path: '/help/knowledgebase/building-a-course/',
+});
+
+<ArticleLayout path="knowledgebase/building-a-course" title="Building a Course" description="Make a course from pages you already keep: pick pages in reading order, add questions or Draft for Me, preview it and open it to learners." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
+
+A **course** turns pages your Knowledgebase already has into training people take: they read a page, answer a few questions on it, and move on. It is the way to check that people understood a policy or an onboarding guide, and to see who has finished. Editors build courses; everyone who can read the Knowledgebase can take them.
+
+A course links its pages rather than copying them, so learners always read a page as it is now.
+
+## Open Courses
+
+Press **Courses** in the Knowledgebase's footer, between **Ask** and **Insights**. The overview shows every course as a card. With none yet, press **New Course** under **Make Your First Course**.
+
+## Make a Course
+
+**New Course** has two steps.
+
+1. **Basics**: give it a **Name**, and if you like a **Description** (what learners will know by the end). Choose **Who It's For**, an optional **Due** date, and the **Pass Mark**, 80% to start with.
+2. **Pages**: tick the pages it reads. They are read in the order you tick them, shown under **Reading Order**, where you can move a page up or down or take it out. Press **Create Course**.
+
+The course starts as a **Draft**: only Editors see it, in **Build**.
+
+## Build Mode
+
+Build shows the course's pages down the left, the page in the middle and its questions on the right. Press the course's name to rename it, and the line under it to change its description.
+
+- **Add Page** at the foot of the pages opens **Course Pages**: tick pages to add them, untick to take them out, set the reading order and press **Save Pages**. A course always keeps one page.
+- Each page's menu has **Move Up**, **Move Down** and **Remove From Course**. You can also drag a page to reorder it.
+
+## Check Each Page
+
+A page with no questions yet asks what people should take from it, and offers three ways to check it:
+
+- **Write a Question**: opens **Add a Question**, a gallery of the [ten question styles](/help/knowledgebase/course-question-styles/). Pick one, write the question and its answers, and press **Save Question**. Select words on the page while writing to set the passage the question is about.
+- **Draft for Me**: the Knowledgebase's AI reads the page and drafts up to three questions. It runs on the AI set in [AI Settings](/help/knowledgebase/ai-settings/), built-in or your own key.
+- **Confirm Reading**: no questions; learners read the page and confirm they have. **Add Questions** takes you back.
+
+Once a page has a question, **Add to This Page** offers **Write a Question** and **Draft N More**. A page holds up to ten questions.
+
+A drafted question waits as a suggestion, marked **Drafted by AI**, and is not in the course until you press **Add to Course**. You can **Edit** it first or **Dismiss** it. Questions an agent writes wait the same way.
+
+Each question shows its style and right answer. Press its chevron to see every answer, **Why** (the explanation shown after a right answer) and **From the Page**, or the pencil to edit it.
+
+## Preview and Open It
+
+From a course card's **⋯** menu, **Preview as a Learner** opens the course as a learner sees it. Nothing you answer is saved; press **Back to Edit** to return.
+
+When it is ready, press **Open to Learners**. If some pages still have no questions you are asked first. Opening puts the course in the Inbox of everyone it is for. To hide an open course again and keep everything, use **Move to Draft** from its menu.
+
+## Learners, Results and Configure
+
+Three buttons sit at the bottom right of Build:
+
+- **Learners**: who it is for, its due date, and **Remind**. See [Assigning a Course](/help/knowledgebase/assigning-a-course/).
+- **Results**: who has started and passed, and each person's answers.
+- **Configure**: the **Pass Mark** (50 to 100%), and **AI Marks Short Answers**, which lets the Knowledgebase's AI mark Short Answer questions instead of you.
+
+## Duplicate or Delete
+
+A card's **⋯** menu also has **Duplicate**, which makes a Draft copy with the same pages and questions but nobody's progress, and **Delete…**. Deleting asks first; **Move to Draft** is the way to keep a course out of sight instead.
+
+Courses need the Knowledgebase online: one kept Offline, in this browser only, has none.
+
+</ArticleLayout>

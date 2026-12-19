@@ -289,7 +289,12 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
   appearance, and still draws the canvas right-click menu (`TabMenu`), which keeps the current page's Import,
   Export, Lock, Clear and Add to Document. Its Rename asks the tree to rename the page in its row. The tab folder
   rows are not offered.
-- **Presence:** `TabPresenceStack` in the row of the page each person is on.
+- **Presence:** `TabPresenceStack` in the row of the page each person is on. A closed page's row also carries
+  `FolderAgentsMark` (Work Tracker 1883): `agentsBeneathClosed(tabs, opened, participantsByTab)` (in
+  `lib/knowledge/agents-beneath.ts`) walks each agent's page up its parents once and hands the highest closed
+  ancestor the agent and the page, deduplicated by agent and less the agents already on that row. `usePageTreeModel`
+  works it out once per change of the tabs, of what is opened or of the room's presence (a `useMemo`), never per row,
+  so a 500-page knowledgebase pays one pass of the pages that hold an agent and their ancestors.
 - **The breadcrumb's row.** `CanvasPageSheet` draws `PageBreadcrumb` alone at the left of the page's title row; the
   fork's label card ("Release Process · Fit to Content · Article") is not drawn. `usePageHasAncestors` tells the row
   the open page has a parent, and `titleBarNamed(room, buttons, mobile, BREADCRUMB_MIN)` then names the row's buttons
@@ -309,31 +314,29 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
 
 ## The views (built)
 
-[sidebar-views.md](../sidebar-views.md): Pages, For You and Recent share the sidebar's head and foot.
+[sidebar-views.md](../sidebar-views.md): Pages and Recent share the sidebar's head and foot.
 
-- **Order:** `SIDEBAR_VIEWS` and `useSidebarViews` list Pages, For You, Recent; an unknown or unavailable kept view
-  reads as Pages.
+- **Order:** `SIDEBAR_VIEWS` lists Pages, Recent; an unknown or unavailable kept view (`'for-you'`, kept before Work
+  Tracker 1893 removed For You) reads as Pages through `isSidebarView`, so nothing kept can leave the sidebar empty.
 - **No Pages heading under the switch:** with the switch (`switching`), `PageTreeSidebar` and `PageTreeSheet` hand
   `LabelFilterHeading` the quick filters as its `lead` (`PagesQuickFilters` `inline`) in place of the heading's text;
   with no chips and no Filter by Label the row is not drawn. Without the switch the heading and the chips under it are
   as before.
 
-- **Where it lives:** `components/sidebar-views/` (the switch, `ForYouView`, `RecentView`, `PagesQuickFilters`,
-  `useForYou`, `useSidebarViews`); the pure rules in `lib/knowledge/for-you.ts`, `recent-activity.ts`,
-  `pages-quick-filter.ts`; this browser's memory (view, folds, snoozes, Watching seen) in `sidebar-view-store.ts`, one
-  localStorage key a knowledgebase. `usePageTreeChrome` calls `useSidebarViews` once per host (sidebar or sheet), so
-  one For You read feeds the tabs, the rail's bell and the peek.
-- **Data:** approvals and due pages from the tab list and `pageKnowledgeStore` (live); reading, watching, suggestions
-  and questions from `GET for-you` (read on mount, focus, a minute, and 0.8 s after the person's own reading, watching
-  or suggestion counts change); Recent from `GET activity`, its rows kept in the DO's `page_activity` (schema V51,
+- **Where it lives:** `components/sidebar-views/` (the switch, `RecentView`, `PagesQuickFilters`, `useSidebarViews`);
+  the pure rules in `lib/knowledge/recent-activity.ts` and `pages-quick-filter.ts`; this browser's memory (the view
+  last chosen) in `sidebar-view-store.ts`, one localStorage key a knowledgebase. A key written before Work Tracker
+  1893 may still hold For You's folds, snoozes and Watching seen: they are read past and dropped at the next write.
+- **Data:** Recent from `GET activity`, its rows kept in the DO's `page_activity` (schema V51,
   `knowledge/page-activity.ts`), written through `noteWatched` and by verify and suggest, one batch a note.
 - **Pages filters:** `PagesFilter` is `'all' | 'due' | 'waiting'` (`'all'`: none on; no chip draws it). The chips are
   toggle buttons (`aria-pressed`) in a `role="group"` "Show pages"; pressing the one on sets `'all'`.
   `usePageTreeModel` intersects the quick filter's set with the label filter's (`bothKeep`); the tree keeps ancestors
   as before. A filter whose pages are gone reads as none. Mine is gone and with it the owner lookup per page
   (`ownerOf`, a `tabs.find` a page); the filter was never stored, so no saved state names it.
-- **Suggested edits' Review:** `suggestionsView.ask(firstSuggestionOf(tab))`; `PageSuggestionsHost` opens that page's
-  first waiting suggestion once its health arrives.
+- **Removed with For You (Work Tracker 1893):** `ForYouView`, `useForYou`, `lib/knowledge/for-you.ts`, the rail's
+  bell and the count pill, `apiForYou`, the api's `GET for-you` (`handleForYou` in `knowledge-sidebar-routes.ts`) and
+  its `ForYou*` schema types, and `firstSuggestionOf` (only For You's Review asked for a page's first suggestion).
 
 ## Tab actions in tree terms (built)
 
@@ -389,7 +392,7 @@ there is no New Page or knowledgebase rename. Tested a role at a time in `PageTr
 
 1. **The copy sweep, what is left.** Done: every string a person reads in the editor says "page" and
    "Knowledgebase" (controls, toasts, dialogs and their running prose, the 404 card through the shared card's
-   `noun`, the Share dialog's Offline panel, the sign-in prompt's Move Offline Knowledgebases, the write failures,
+   `noun`, the Share dialog's Offline panel, the write failures,
    the command names, the link labels, version history, the settings catalogue and liveworkspace.app's copy of it,
    regenerated). Kept on purpose: "Word document" (a `.docx` is one), the flowchart shape named Document, telemetry
    types (`Document`, `Tab`), the settings category id `documents` and its `/documents` alias, and keywords that

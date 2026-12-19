@@ -110,10 +110,12 @@ lib/setup-dialog-store.ts  (app lib) which setup dialog is open (`openSetup(key,
                          `useSetupOpen`), the placed-here marks (`markPlacedHere` from useFocusNewPlanElement and a
                          slot's new board; `usePlacedHere`), and drafts (bounded, SETUP_DRAFTS_MAX 20); never on
                          PlanContext and never synced
-PlanColumnHeader.tsx     a column's head: colour bar, name, count, Collapse Column (`onCollapse`, absent on a phone and
-                         in a slot), and the cog (PlanColumnPopover, whose toolbar has Collapse Column too, a
-                         PanelLeftClose glyph after Move Left/Right; pressing it closes the popover, then collapses)
-CollapsedColumn.tsx      Collapse Column (spec "Collapse Column"): `CollapseColumnButton` (ChevronLeft, no tooltip,
+PlanColumnHeader.tsx     a column's head: colour bar, name, count, and one button at the right: for `canEdit` the cog
+                         (PlanColumnPopover, whose toolbar holds Collapse Column, a PanelLeftClose glyph after Move
+                         Left/Right; pressing it closes the popover, then collapses; the cog carries
+                         `data-column-toggle` so focus returns to it on expanding), else, given `onCollapse` (absent
+                         on a phone and in a slot), CollapseColumnButton in the cog's place
+CollapsedColumn.tsx      Collapse Column (spec "Collapse Column"): `CollapseColumnButton` (a head's button for someone with no cog only; no tooltip,
                          aria-label "Collapse Column, {Name}", aria-expanded, always shown at
                          `opacity-70`, full on group hover or focus-visible); `CollapsedColumnHead` (sticky like a head:
                          colour bar over an "Expand Column" ChevronRight); `CollapsedColumnCell` (min-h-16, carrying
@@ -384,8 +386,8 @@ copy-card-link.ts        Copy Card Link: copyCardLink(link, notify) writes the c
 ../palette/PlanBoardMenuSection.tsx  the board menu's five flyout rows and the slot cog panel (a board maximised from a slot): PLAN_BOARD_SECTIONS (Board Setup, Columns,
                          Swimlanes, Supported Cards, Card Layout; Columns `shows` only with columns and not All
                          Cards / Archive), each Body given `open` so it can defer work while shut
-ItemPanel.tsx            item panel: Dialog size 3xl (60rem), header (type, key, phone: ItemStatusPill, labelled Help, ItemPanelMenu ⋯ of Duplicate / Archive / Delete, Copy Card Link,
-                         ItemMaximiseButton (desktop only), close), main column
+ItemPanel.tsx            item panel: Dialog size 3xl (60rem), header (type, key, phone: ItemStatusPill, ItemPanelMenu ⋯ of Duplicate / Archive / Delete, Copy Card Link,
+                         ItemMaximiseButton (desktop only), Help (planCards) and close in one HeaderCloseWell), main column
                          (title, tabs from tabsOf then Linked Cards and Activity (panelTabs), the tab's fields),
                          Details aside (w-80: detailFieldsOf rows,
                          then made/changed); phone: one column, a Details tab first, sheet 85dvh. Maximised
@@ -414,9 +416,8 @@ status-options.ts        pure: statusOptionsOf(type, statuses, status) the type'
 ItemStatusPill.tsx       the phone header's status pill (plan-board.md "status pill"): h-6 rounded-full, dot +
                          name (max-w-[9rem] truncate, hidden max-[359px]) + chevron; aria-label "Status: <name>";
                          a span with no chevron when !canEdit; pressed, ItemStatusSheet; a pick saves
-                         onSave('status', next), haptic('snap'), toast.action key `status-moved:<item id>` "Moved
-                         to <name>" with Undo (onSave back to the previous status), track Plan · Changed ·
-                         StatusFromHeader
+                         onSave('status', next), haptic('snap'), track Plan · Changed · StatusFromHeader; no
+                         toast (the canvas's Undo takes the move back, Work Tracker 1870)
 ItemStatusSheet.tsx      the workbench BottomSheet (z-[var(--z-popover)], over the panel's z-modal): the title (12px
                          slate-500 truncate), a role="radiogroup" of open rows, an hr, the done rows; each row
                          role="radio" min-h-12, dot, name, CheckIcon when current; a clear Portal scrim (fixed

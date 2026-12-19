@@ -153,7 +153,7 @@ const MODALS = (
     </AreaErrorBoundary>
   </>
 );
-// The editor's Get Started tours (docs/specs/007-editor/knowledge-tours.md): nothing on screen until one is picked.
+// The editor's Learn tours (docs/specs/007-editor/knowledge-tours.md): nothing on screen until one is picked.
 const TOURS = (
   <AreaErrorBoundary area="Tour">
     <EditorTours />

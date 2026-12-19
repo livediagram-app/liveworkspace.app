@@ -3,7 +3,6 @@
 // row counts the rules set up, on or off, turns amber for one that paused, and opens whichever stands before the person.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { usePublishLocalMoveShowing } from '@liveworkspace/workbench/lib/offline/local-move-showing';
 import { useAutomationsAccess } from './AutomationsContext';
 import {
   AUTOMATIONS_FIRST_READ_MS,
@@ -172,41 +171,28 @@ describe('the host and the footer’s row', () => {
     expect(window.location.search + window.location.hash).toBe('?x=2#t=1');
   });
 
-  it('waits on arrival while the move prompt after signing in is up, never stacked on it', () => {
-    function MovePrompt({ up }: { up: boolean }) {
-      usePublishLocalMoveShowing(up);
-      return null;
-    }
+  it('opens on arrival back from signing in at once, waiting on no other dialog', async () => {
     window.history.replaceState(null, '', '/item/i1?automations=1');
     const gate: AutomationsGate = { kind: 'sync', ready: true, sync: async () => {} };
     const { plumbing } = fakeKit(fakeClient());
-    const ui = (up: boolean, scope: AutomationsScope | null) => (
-      <>
-        <MovePrompt up={up} />
-        <AutomationsHost
-          plumbing={plumbing}
-          scope={scope}
-          gate={scope ? null : gate}
-          signedIn
-          Screen={Screen}
-          Gate={Gate}
-        >
-          <Row />
-        </AutomationsHost>
-      </>
+    const ui = (scope: AutomationsScope | null) => (
+      <AutomationsHost
+        plumbing={plumbing}
+        scope={scope}
+        gate={scope ? null : gate}
+        signedIn
+        Screen={Screen}
+        Gate={Gate}
+      >
+        <Row />
+      </AutomationsHost>
     );
-    const { rerender } = render(ui(true, null));
+    const { rerender } = render(ui(null));
+    expect(await screen.findByRole('dialog', { name: 'Gate sync' })).toBeTruthy();
+    // Synced by hand: the scope arrives and the screen opens on it in place of the gate.
+    rerender(ui(SCOPE));
+    expect(await screen.findByRole('dialog', { name: 'Automations' })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Gate sync' })).toBeNull();
-    // Answered (Not Now): the gate the arrival asked for opens.
-    rerender(ui(false, null));
-    expect(screen.getByRole('dialog', { name: 'Gate sync' })).toBeTruthy();
-    // Up again, then the item moved with the rest: the screen opens once it goes, not the gate.
-    rerender(ui(true, null));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    rerender(ui(true, SCOPE));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    rerender(ui(false, SCOPE));
-    expect(screen.getByRole('dialog', { name: 'Automations' })).toBeTruthy();
   });
 
   it('hands an app’s own parts the scope and the way in', () => {
@@ -261,47 +247,35 @@ describe('the gate', () => {
     expect(screen.getByText('none')).toBeTruthy();
   });
 
-  it('draws the app’s own gate dialog, with where a guest signs in', () => {
-    const seen: Record<string, unknown>[] = [];
-    const Dialog = (props: Record<string, unknown>) => {
-      seen.push(props);
-      return null;
-    };
+  it('shows the shared Sign In screen for a guest, back here with the screen asked open, and Sync otherwise', () => {
     const signIn = (returnTo: string) => `/sign-in/?return=${encodeURIComponent(returnTo)}`;
     window.history.replaceState(null, '', '/item/i1?s=abc#t=2');
-    render(
+    const { unmount } = render(
       <AutomationsSyncGate
         gate={{ kind: 'sign_in' }}
         onClose={() => {}}
-        item="Space"
-        help={null}
+        app="livehuddle"
         signIn={signIn}
-        Dialog={Dialog as never}
       />,
     );
-    expect(seen[0]).toMatchObject({
-      title: 'Automations',
-      promptTitle: 'Sign In Needed',
-      ready: true,
-      signInHref: signIn('/item/i1?s=abc&automations=1#t=2'),
-    });
+    expect(screen.getByRole('dialog', { name: 'Sign In to Continue' })).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Sign In or Create Account' }).getAttribute('href'),
+    ).toBe(signIn('/item/i1?s=abc&automations=1#t=2'));
+    unmount();
     const sync = vi.fn(async () => {});
     render(
       <AutomationsSyncGate
         gate={{ kind: 'sync', ready: false, sync }}
         onClose={() => {}}
-        item="Space"
-        help={null}
+        app="livehuddle"
         signIn={signIn}
-        Dialog={Dialog as never}
       />,
     );
-    expect(seen[1]).toMatchObject({
-      promptTitle: 'Sync Space',
-      ready: false,
-      onSyncToCloud: sync,
-      signInHref: undefined,
-    });
+    expect(screen.getByRole('dialog', { name: 'Sync This Space' })).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Sync Space' }).disabled).toBe(
+      true,
+    );
     expect(automationsSignInHref({ pathname: '/p', search: '', hash: '' }, signIn)).toBe(
       signIn('/p?automations=1'),
     );

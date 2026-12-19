@@ -43,12 +43,14 @@ import { TeamNotFound } from './TeamPane';
 import { SpacePage } from './space-tabs/SpacePage';
 import { SPACE_TAB_LABELS } from './space-tabs/space';
 import { NotFoundCard } from './NotFoundCard';
+import { folderFallbackOf, useArrivedFromDelete } from './delete-arrival';
 import { PaneHeader, type Crumb } from './PaneHeader';
 import { viewTitle } from './view-title';
 import { useIsPhone, useViewMode } from './useViewMode';
-import { KindChips, SortMenu } from './team/LibraryToolbar';
+import { KindChips, KindChipsPlaceholder, kindChipsShown, SortMenu } from './team/LibraryToolbar';
 import {
   kindCounts,
+  kindCountsOf,
   readLibrarySort,
   sortLibrary,
   writeLibrarySort,
@@ -117,6 +119,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
 
   const { title, crumbs } = heading(view, ctx);
   const layouts = !FIXED_LAYOUT.has(view.kind);
+  // The Trash keeps its own page, its deleted items as cards or rows (one-explorer.md "The file card: a dog-ear
+  // sheet"): Card or List, Details reading as List there.
+  const trashMode = view.kind === 'trash' ? (mode === 'card' ? 'card' : 'list') : null;
   // Lists that span places name where each item lives (livediagram's location chip) and, on Recent and Search,
   // whose it is.
   // A lensed scope lists its subfolders' items too, so each names its folder.
@@ -158,8 +163,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     if (!onFolderShown || !shownId || state.loading) return;
     onFolderShown({ folderId: shownId, name: shownName, itemCount: shownCount });
   }, [onFolderShown, shownId, shownName, shownCount, state.loading]);
-  // A team's Library tab (its root): Sort (Last Changed or Name) orders the cards, and each kind chip counts the
-  // library while it is loaded whole and unfiltered, kept while a chip narrows it.
+  // A team's Library tab (its root): Sort (Last Changed or Name) orders the cards; All counts the whole root and each
+  // kind chip what pressing it lists (the team's items of that kind at every depth), kept while a chip narrows it.
   const teamRoot = view.kind === 'team' && !view.folderId;
   const [librarySort, setLibrarySort] = useState<LibrarySort>(readLibrarySort);
   const libraryItems = useMemo(
@@ -168,26 +173,36 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   );
   // A space's root (a team's, My Work's) counts for its Files tab.
   const spaceRoot = teamRoot || view.kind === 'all';
-  const whole = spaceRoot && !lensOn && !state.loading && !state.error && !state.hasMore;
-  // The counts of the last whole listing of this place, kept while a later read loads.
+  const read = spaceRoot && !lensOn && !state.loading && !state.error;
+  const whole = read && !state.hasMore;
+  // The root's counts: the index's, of the whole root however many pages it runs to (read beside its first page, less
+  // what was taken out since; Work Tracker 1899), else the loaded list's once it is whole (an index that sends none).
+  const indexCounts = read ? state.counts : null;
+  const fresh = useMemo(
+    () =>
+      indexCounts
+        ? {
+            kinds: kindCountsOf(indexCounts.apps, indexCounts.appsMore),
+            total: indexCounts.total,
+            more: indexCounts.more,
+          }
+        : whole
+          ? { kinds: kindCounts(state.items), total: state.items.length, more: false }
+          : null,
+    [indexCounts, whole, state.items],
+  );
+  // The counts of the last counted read of this place, kept while a later read loads.
   const [counted, setCounted] = useState<{
     key: string;
+    sig: string;
     kinds: ReturnType<typeof kindCounts>;
     total: number;
+    more: boolean;
     folders: number;
   } | null>(null);
-  if (
-    whole &&
-    (counted?.key !== viewKey ||
-      counted.total !== state.items.length ||
-      counted.folders !== folderRows.length)
-  ) {
-    setCounted({
-      key: viewKey,
-      kinds: kindCounts(state.items),
-      total: state.items.length,
-      folders: folderRows.length,
-    });
+  const sig = fresh ? countsSig(fresh, folderRows.length) : '';
+  if (fresh && (counted?.key !== viewKey || counted.sig !== sig)) {
+    setCounted({ key: viewKey, sig, ...fresh, folders: folderRows.length });
   }
   const libraryCounts = counted?.key === viewKey ? counted : null;
   // A space's Trash loaded whole, unfiltered, tells its Trash tab how many it holds (data/trash-count.ts): an emptied
@@ -207,7 +222,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   }, [client, trashWhole, trashTeam, trashShown]);
   // The Library tab counts what its root lists: the items and the folders beside them (Work Tracker 1504), so a
   // library of folders alone never reads 0. The kind chips count items only, as they filter items.
-  const libraryTabCount = libraryCounts ? libraryCounts.total + libraryCounts.folders : null;
+  // Past the index's cap the tab shows none, as before.
+  const libraryTabCount =
+    libraryCounts && !libraryCounts.more ? libraryCounts.total + libraryCounts.folders : null;
   useFirstLoadFanIn(root, !state.loading);
   // The same view's list drawn another way (a layout, a team library's sort, a filter or Which apps) never fans in.
   useEndFanInOnChange(`${mode}|${librarySort}|${list?.key ?? ''}`);
@@ -225,9 +242,20 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // empty Files tab offers New Folder beside New too (Work Tracker 1659), so a team's folders are made from its own page.
   const inFolder = view.kind === 'folder' || (view.kind === 'team' && Boolean(view.folderId));
   const folderLabel = inFolder ? 'New Subfolder' : 'New Folder';
+  // A folder gone or out of reach (My Work's or a team's: the index answers 404 for both).
+  const folderMissing = inFolder && state.error && state.missing;
+  // Landed here by an editor's delete (delete-arrival.ts): a folder gone meanwhile gives way to its space's Files root,
+  // in place of the address, the Undo still offered.
+  const fromDelete = useArrivedFromDelete(view);
+  const { navigate } = ctx;
+  useEffect(() => {
+    const to = folderMissing && fromDelete ? folderFallbackOf(view) : null;
+    if (to) navigate(to, { replace: true });
+    // oxlint-disable-next-line react/exhaustive-deps -- `view` is read through `viewKey`, as above
+  }, [folderMissing, fromDelete, viewKey, navigate]);
   const body = teamGone ? (
     <TeamNotFound />
-  ) : state.error && state.missing && view.kind === 'folder' ? (
+  ) : folderMissing ? (
     // A folder deleted or moved out of reach (a stale link, another tab): no retry brings it back.
     <NotFoundCard title="Folder not found">
       {`This folder was deleted, or it is somewhere you can’t reach. Head back to your own ${words.lowerMany}.`}
@@ -241,6 +269,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   ) : archivedView && state.items.length === 0 && !empty ? null : view.kind === 'trash' ? (
     <TrashPane
       team={view.team ?? null}
+      mode={trashMode ?? 'list'}
       items={state.items}
       hasMore={state.hasMore && !state.moreFailed}
       loadingMore={state.loadingMore}
@@ -277,6 +306,22 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     // The team's own header and tabs stand over the Library: its toolbar is the kind chips, Sort, the layout and New;
     // on a phone one row (the scope chip, Sort as an icon, New), the kind chips under it (Work Tracker 1516).
     const teamMode = mode === 'list' ? 'card' : mode;
+    // The kind chips' row only while it has chips (two kinds or more), or while the first read that counts them loads:
+    // a root of folders alone, or of one kind, keeps no empty row over its list (Work Tracker 1898).
+    const kinds = libraryCounts?.kinds ?? null;
+    const kindRow = kindChipsShown(kinds) ? (
+      <KindChips
+        counts={kinds}
+        total={libraryCounts?.total ?? null}
+        more={libraryCounts?.more ?? false}
+        lens={q}
+        parsed={parsed}
+        lensContext={lensContext}
+        onLens={(next) => ctx.navigate(withLens(view, next), { replace: true })}
+      />
+    ) : kinds === null && state.loading && !teamGone ? (
+      <KindChipsPlaceholder />
+    ) : undefined;
     const teamBody =
       mode === 'list' &&
       body &&
@@ -293,16 +338,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       <div ref={root} data-explorer-view={view.kind}>
         <SpacePage space={{ team: view.id }} tab="files" filesCount={libraryTabCount}>
           <PaneHeader
-            leading={
-              <KindChips
-                counts={libraryCounts?.kinds ?? null}
-                total={libraryCounts?.total ?? null}
-                lens={q}
-                parsed={parsed}
-                lensContext={lensContext}
-                onLens={(next) => ctx.navigate(withLens(view, next), { replace: true })}
-              />
-            }
+            leading={kindRow}
             onCreateItem={createItem}
             onCreateFolder={createFolder}
             folderLabel={folderLabel}
@@ -371,8 +407,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
         onCreateItem={createItem}
         onCreateFolder={createFolder}
         folderLabel={folderLabel}
-        viewMode={layouts && !teamGone ? mode : undefined}
-        onSetViewMode={layouts && !teamGone ? setMode : undefined}
+        viewMode={teamGone ? undefined : (trashMode ?? (layouts ? mode : undefined))}
+        onSetViewMode={!teamGone && (layouts || trashMode) ? setMode : undefined}
+        viewModes={trashMode ? TRASH_VIEW_MODES : undefined}
         // No filters over nothing: a place with no files (and no filter set) shows none; while it loads they keep
         // their place, so the row never jumps.
         chips={
@@ -431,6 +468,14 @@ export function ItemsPane({ view }: { view: ItemsView }) {
 
 const NO_FOLDERS: Folder[] = [];
 
+/** What a root's counts say, as one string: a new read that counts the same keeps what is drawn. */
+function countsSig(
+  c: { kinds: ReturnType<typeof kindCounts>; total: number; more: boolean },
+  folders: number,
+): string {
+  return `${c.total}|${c.more ? 1 : 0}|${folders}|${c.kinds.map((k) => `${k.kind}:${k.count ?? ''}`).join(',')}`;
+}
+
 /** The space a folder view is in (a team's, or My Work's), or null for any other view. */
 function folderSpaceOf(view: ExplorerView, folders: FolderStore): TrashSpace | null {
   if (view.kind === 'team') return view.folderId ? { team: view.id } : null;
@@ -438,6 +483,7 @@ function folderSpaceOf(view: ExplorerView, folders: FolderStore): TrashSpace | n
   return null;
 }
 const TEAM_VIEW_MODES = ['card', 'details'] as const;
+const TRASH_VIEW_MODES = ['card', 'list'] as const;
 
 /**
  * The lens as the list takes it, stable while the filters it sends are the same: the index's filters (Edited's
@@ -555,7 +601,7 @@ function heading(
           view.team
             ? {
                 name: teamName(view.team) ?? 'Team',
-                onClick: () => navigate({ kind: 'team', id: view.team! }),
+                onClick: () => navigate(teamFilesView(view.team!)),
               }
             : { name: SIDEBAR_LABELS.myWork, onClick: () => navigate({ kind: 'all' }) },
           { name: SIDEBAR_LABELS.trash },

@@ -27,9 +27,11 @@ type ChipProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'classNa
   logo?: ReactNode;
   /** After the label, quiet; left out while it isn't known. */
   count?: number | null;
+  /** There are more than `count` ("2,000+"). */
+  more?: boolean;
 };
 
-export function FilterChip({ on, label, logo, count, ...rest }: ChipProps) {
+export function FilterChip({ on, label, logo, count, more = false, ...rest }: ChipProps) {
   return (
     <button
       type="button"
@@ -43,7 +45,7 @@ export function FilterChip({ on, label, logo, count, ...rest }: ChipProps) {
         </span>
       ) : null}
       {label}
-      {typeof count === 'number' ? <Count n={count} on={on} /> : null}
+      {typeof count === 'number' ? <Count n={count} on={on} more={more} /> : null}
     </button>
   );
 }
@@ -106,12 +108,13 @@ function useEdgeFade(dependency: number) {
   return { ref, fade: { maskImage: mask, WebkitMaskImage: mask } };
 }
 
-function Count({ n, on }: { n: number; on: boolean }) {
+function Count({ n, on, more }: { n: number; on: boolean; more: boolean }) {
   return (
     <span
       className={`text-xs tabular-nums ${on ? 'opacity-70' : 'text-slate-500 dark:text-slate-400'}`}
     >
       {n.toLocaleString()}
+      {more ? '+' : ''}
     </span>
   );
 }

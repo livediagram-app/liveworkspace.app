@@ -19,7 +19,8 @@ describe('template and layout output', () => {
     expect(unsettled).toEqual([]);
   });
 
-  it('is settled for every page and slide layout', () => {
+  // Builds every layout; a busy CI runner needs more than vitest's 5 s default (Work Tracker 1901).
+  it('is settled for every page and slide layout', { timeout: 30_000 }, () => {
     const page = {
       rect: { x: 0, y: 0, width: 1200, height: 900 },
       orientation: 'landscape',

@@ -10,7 +10,9 @@ import type { InboxResponse, IndexClient } from '@liveworkspace/index-client';
 import {
   actionKey,
   callKey,
+  courseKey,
   noticeKey,
+  signOffKey,
   suggestionKey,
   threadKey,
   updateKey,
@@ -273,5 +275,7 @@ export function inboxSignature(data: InboxResponse): string {
   for (const u of mine(data.updates)) parts.push(`${updateKey(u)}@${u.latestAt}`);
   for (const c of mine(data.calls)) parts.push(`${callKey(c)}@${c.at}`);
   for (const n of mine(data.notices)) parts.push(`${noticeKey(n)}@${n.at}`);
+  for (const c of mine(data.courses)) parts.push(`${courseKey(c)}@${c.askedAt}:${c.done}`);
+  for (const o of mine(data.signOffs)) parts.push(`${signOffKey(o)}@${o.askedAt}`);
   return parts.sort().join('|');
 }

@@ -15,7 +15,7 @@ import {
   Faces,
   HomeItemMenu,
   HomeItemName,
-  HomePreview,
+  HomeThumb,
   ItemLine,
   LivePulse,
   NameLead,
@@ -127,9 +127,7 @@ const LiveRow = memo(function LiveRow({
         aria-label={title}
         className={`flex ${twoLine ? 'min-h-[72px]' : 'min-h-14'} min-w-0 items-center gap-3 rounded-[14px] p-2 ${call?.link ? 'pr-28' : 'pr-16'} transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
       >
-        <span className="h-10 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-100 dark:border-slate-700">
-          <HomePreview item={item} className="h-full w-full" />
-        </span>
+        <HomeThumb item={item} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-1.5">
             <NameLead item={item} />

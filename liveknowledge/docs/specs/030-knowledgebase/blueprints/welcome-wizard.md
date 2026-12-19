@@ -31,6 +31,7 @@ and one save; it stores nothing of its own and has no schema step.
 | the steps' row                             | `components/welcome/WelcomeStepRow.tsx`                      |
 | the steps                                  | `ThemeStep.tsx`, `AiEditingStep.tsx`, `ReviewPeriodStep.tsx` |
 | the hero art                               | `components/welcome/welcome-art.tsx`                         |
+| a theme's colour chip                      | `lib/knowledge-style/theme-swatch.ts`                        |
 
 Hook-ins: `app/new/page.tsx` and `app/embed/workbench/create-in-place.ts` (`offerWelcome`), `EditorTabDialogs.tsx`
 (`WelcomeHost`), `lib/api/knowledge.ts` (`apiSetKnowledgeSettings`, which `apiSetAiEditing` now calls).
@@ -96,16 +97,17 @@ dropped, as the Colours panel drops it). No D1 change, no Durable Object schema 
 ## Security and trust
 
 Presentation only: the api decides who may write each setting (an Editor; AI Editing in person). The gate never
-offers what the api would refuse. Nothing typed by a person reaches the previews: the theme cards are built from the
-catalogue (`lookPagePreview`).
+offers what the api would refuse. Nothing typed by a person reaches the theme boxes: each chip's colours come from the
+theme catalogue (`themeSwatch`), set as an inline `background`, never markup.
 
 ## Performance and limits
 
 - The host reads one boolean from the chrome store and three hooks of short values; nothing renders on a keystroke.
   The modal and its steps are one `next/dynamic` chunk fetched only when the wizard shows, never on the editor's
   first load (first-load-lazy guard).
-- The theme step draws one SVG card a listed theme (about 35), once a modal, memoised by theme; picking re-renders
-  the cards' pressed state only.
+- The theme step draws one box a listed theme (24): a chip whose CSS background is a module constant
+  (`THEME_SWATCH_BACKGROUND`, built once from the catalogue), a name and a radio. No SVG, no fonts loaded; picking
+  re-renders the boxes' checked state only.
 - Finish makes at most one settings request and one style save.
 
 ## Presentation and UX
@@ -117,14 +119,24 @@ catalogue (`lookPagePreview`).
 - The step row: one button a step, its number in a 22px disc (a tick once visited and left), the name beside it, a
   hairline between them; the current one in the brand ink.
 - The body enters with `animate-view-forward` or `animate-view-back` keyed on the step (reduced motion: none).
-- Theme: `grid-cols-2 sm:grid-cols-3`, each card a native radio in a label: the preview (`lookPagePreview` of the
-  style with that theme, the viewer's appearance), the name; the chosen card wears the brand ring and a tick badge.
+- The hero: `welcomeHeroArt` is the book glyph alone, `texture` left out and `pieces: null`, so the band is plain
+  paper (Work Tracker 1860, Direction 1). The shared header is unchanged.
+- Theme: `grid-cols-2 sm:grid-cols-4 gap-2`, each box a native radio in a label, `h-12` (48px), `rounded-[10px]`: the
+  chip (`size-6 rounded-[7px]`, `swatchBackground(themeSwatch(id))`: a 135deg split of the light half's
+  `elementFill` and `elementStroke`, a conic wheel of the first six `palette` strokes for a theme of many colours,
+  Lime's `#ecfccb` and `#84cc16`; a 1px inset ring of `slate-900/12`, `white/16` in the dark), the name (13px
+  semibold, truncated) and an 18px radio (`border-slate-500` unchosen; chosen `bg-brand-700` with a white tick, in
+  the dark `bg-brand-400` with a slate-900 tick). Chosen: `border-brand-600 bg-brand-50` and a 3px `brand-600/18`
+  ring (dark `border-brand-400 bg-brand-400/12`, ring `brand-400/28`). Focus: `outline-2 outline-offset-2
+outline-brand-600` on the box (`has-[:focus-visible]`), `dark:outline-brand-300`. 6 rows of 48px and 8px gaps
+  (328px) fit the steady body on a desktop.
 - AI Editing: `AiEditingChoices` and `AGENTS_NOTE`, unchanged.
 - Review Period: `ReviewPeriodRows` (with `asked` null; its `className` makes it `grid-cols-2` under `sm`, a column
-  from `sm`; the mock page is `hidden sm:block`, so on a phone the track and the line sit under the choice) and the meaning card: a page, a track whose filled length is
+  from `sm`, so on a phone the track and the line sit under the choice) and the meaning card, with no drawing of a
+  page (Work Tracker 1860): a track whose filled length is
   the square root of the period's share of a year (`reviewTrackShare`: 30: 29%, 90: 50%, 180: 70%, a year: 100%, so a
-  short period still reads as a stretch), the Verified chip on the page, Today at the track's start and the Review
-  Due chip and date at its end, sliding as the period changes (`duration-short`); Never shows the page with no chip,
+  short period still reads as a stretch), Today at the track's start and the Review
+  Due chip and date at its end, sliding as the period changes (`duration-short`); Never shows
   the track muted, "Never Due", and its line.
 - Footer: Skip (ghost, left, its hover card), Back (secondary, from step 2), Next or Finish (primary).
 
@@ -148,7 +160,10 @@ catalogue (`lookPagePreview`).
 - `useWelcomeShown.test.tsx` (the hook on a chrome store per role, and `welcomeShownOf`): an Editor offered sees it;
   not offered, a Participant, a Viewer, a queued pick, Describe to Set Up and Import open do not; `WelcomeHost`
   draws the wizard for the Editor and nothing for a Viewer.
-- `WelcomeWizard.test.tsx`: the steps and their order (two when Offline), Back and Next, the step row, the heading's
+- `theme-swatch.test.ts`: every listed theme has a chip, each one its own; Lime and Olive told apart; a theme of
+  many colours a six-hue wheel; the CSS a chip draws.
+- `WelcomeWizard.test.tsx`: the plain hero (no pieces), "Untitled ..." names read as untitled, the theme boxes (one
+  a listed theme, a chip and a name, no picture), the steps and their order (two when Offline), Back and Next, the step row, the heading's
   focus, the theme pick previews and Skip puts it back, Skip saves nothing and closes the offer, Finish saves each
   setting in one write and closes, a failure and a refusal said in the wizard with the choices kept.
 - e2e `knowledge-welcome.spec.ts` (the one spec with the wizard on, `test.use({ welcomeWizard: true })`): never over

@@ -25,18 +25,28 @@ export function useDashFollow() {
   });
 }
 
+// A 28px pill on every screen: on a touch screen its 44px press area reaches past it (`touch-target`), so the heading
+// row never grows and the heading keeps its place 16px from the card's top (one-explorer.md, Work Tracker 1868).
+const HEADING_LINK = `relative touch-target -mr-1.5 inline-flex h-7 cursor-pointer items-center gap-0.5 rounded-md px-1.5 text-[12.5px] font-medium text-brand-700 transition duration-micro hover:bg-brand-50 hover:text-brand-800 dark:text-brand-300 dark:hover:bg-brand-400/10 dark:hover:text-brand-200 ${FOCUS_RING}`;
+
 /** A card heading's link to its tab ("Files ›"). */
 export function CardLink({ view, label }: { view: ExplorerView; label: string }) {
   const follow = useDashFollow();
   return (
-    <a
-      {...follow(view, 'Dashboard.Heading')}
-      data-space-dash-link=""
-      className={`-mr-1.5 inline-flex h-7 items-center gap-0.5 rounded-md px-1.5 text-[12.5px] font-medium text-brand-700 transition duration-micro hover:bg-brand-50 hover:text-brand-800 dark:text-brand-300 dark:hover:bg-brand-400/10 dark:hover:text-brand-200 ${FOCUS_RING}`}
-    >
+    <a {...follow(view, 'Dashboard.Heading')} data-space-dash-link="" className={HEADING_LINK}>
       {label}
       <ChevronRightIcon size={14} />
     </a>
+  );
+}
+
+/** A card heading's action, drawn as its link ("Share ›" on the editors' panel's This <Kind>). */
+export function CardAction({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} data-space-dash-link="" className={HEADING_LINK}>
+      {label}
+      <ChevronRightIcon size={14} />
+    </button>
   );
 }
 

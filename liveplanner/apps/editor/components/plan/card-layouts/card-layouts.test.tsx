@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
   ITEM_TYPES,
   type CardPanelLayout,
@@ -23,6 +23,12 @@ vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
 }));
 vi.mock('@/lib/api/item-history', () => ({
   fetchItemHistory: () => Promise.resolve({ entries: [], visited: [] }),
+}));
+// A picture's address (only a card in a plan with a pictures' scope asks for one).
+vi.mock('@/lib/api/images', async () => ({
+  ...(await vi.importActual<typeof import('@/lib/api/images')>('@/lib/api/images')),
+  apiImageUrl: async (_scope: unknown, id: string) => `blob:${id}`,
+  releaseImageUrl: () => {},
 }));
 
 beforeAll(() => {
@@ -86,7 +92,13 @@ const blocker: Item = { ...cardOf({ title: 'Sync resolver' }), id: 'card-9', key
 function open(
   item: Item,
   layout?: CardPanelLayout,
-  opts: { canEdit?: boolean; canComment?: boolean; threads?: ReturnType<typeof thread>[] } = {},
+  opts: {
+    canEdit?: boolean;
+    canComment?: boolean;
+    threads?: ReturnType<typeof thread>[];
+    // The plan's pictures' scope: a card's pictures open its image viewer only with one.
+    itemsScope?: { ownerId: string; projectId: string; shareCode: string | null };
+  } = {},
 ) {
   const onSave = vi.fn();
   const types = [typeIn(layout)];
@@ -104,6 +116,7 @@ function open(
     notify: vi.fn(),
     canEdit: opts.canEdit ?? true,
     canEditCards: opts.canEdit ?? true,
+    ...(opts.itemsScope ? { itemsScope: opts.itemsScope } : {}),
   } as unknown as PlanContextValue;
   const noop = vi.fn();
   render(
@@ -232,6 +245,50 @@ describe('Bento Hero', () => {
       '[data-card-layout="bento-hero"] section[aria-label="Details"]',
     );
     expect(details?.className).toContain('col-span-full');
+  });
+
+  it('opens a Description tile picture full screen over the card (plan-board.md "Viewing a card\'s pictures")', async () => {
+    const pictures = ['a', 'b'].map((id) => ({
+      id,
+      name: `${id}.png`,
+      size: 1,
+      type: 'image/png',
+    }));
+    open(cardOf({ attachments: pictures }), 'bento-hero', {
+      itemsScope: { ownerId: 'o', projectId: 'p', shareCode: null },
+    });
+    const tile = await screen.findByRole('region', { name: 'Description' });
+    fireEvent.click(await within(tile).findByRole('button', { name: 'b.png' }));
+    const viewer = await screen.findByRole('dialog', { name: 'b.png' });
+    expect(within(viewer).getByText('2 of 2')).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: /^Item/ })).toBeTruthy();
+  });
+
+  it('Open Pictures opens the viewer at the first picture, the cover (plan-board.md, the Bento tiles)', async () => {
+    const plain = { id: 'a', name: 'a.png', size: 1, type: 'image/png' };
+    const cover = { id: 'b', name: 'b.png', size: 1, type: 'image/png', cover: true };
+    const pictures = [plain, cover];
+    open(cardOf({ attachments: pictures }), 'bento-hero', {
+      itemsScope: { ownerId: 'o', projectId: 'p', shareCode: null },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Pictures' }));
+    const viewer = await screen.findByRole('dialog', { name: 'b.png' });
+    // The tile's first is the cover; the viewer keeps the card's own order, so it is the second of two.
+    expect(within(viewer).getByText('2 of 2')).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: /^Item/ })).toBeTruthy();
+  });
+
+  it('Open Description goes to its tab and brings it into sight under the tiles', async () => {
+    const scroll = vi.fn();
+    const was = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scroll;
+    onTestFinished(() => {
+      Element.prototype.scrollIntoView = was;
+    });
+    open(cardOf({ description: 'Ship it' }), 'bento-hero');
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Description' }));
+    await waitFor(() => expect(scroll).toHaveBeenCalled());
+    expect(screen.getByRole('tabpanel').id).toMatch(/-panel-/);
   });
 
   it('stacks its tiles by the panel’s own width: one column below 640 px, then two, then four', async () => {

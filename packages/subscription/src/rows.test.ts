@@ -88,6 +88,8 @@ describe('the comparison', () => {
     expect(cell('calendarFeeds', 'free')).toBe('Not included');
     expect(cell('calendarFeeds', 'pro')).toBe('Included');
     expect(cell('calendarFeeds', 'team')).toBe('Included');
+    expect(cell('readerInsights', 'free')).toBe('Not included');
+    expect(cell('readerInsights', 'pro')).toBe('Included');
   });
 
   it('words a limit a tier does not include, should one come back', () => {

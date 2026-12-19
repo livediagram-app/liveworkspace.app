@@ -23,10 +23,12 @@ import { aiSettingsStore } from '@/lib/knowledge-ask/ai-settings-store';
 import type { SetupMode } from '@/lib/knowledge-setup/setup-open';
 import { createLabel, setupFailureWords, setupTitle } from '@/lib/knowledge-setup/setup-words';
 import { DescribeStep } from './DescribeStep';
+import { WizardSteps } from '@/components/wizard/WizardSteps';
 import { ReviewStep } from './ReviewStep';
 import { setupHeroArt } from './SetupHeroArt';
 import { SetupCreating, SetupDone, SetupSuggesting } from './SetupStates';
 import { useSetupFlow, type SetupStep } from './useSetupFlow';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const STEPS = ['Describe', 'Review', 'Create'] as const;
 const STEP_AT: Record<SetupStep, number> = {
@@ -36,39 +38,6 @@ const STEP_AT: Record<SetupStep, number> = {
   creating: 2,
   done: 2,
 };
-
-function Steps({ at }: { at: number }) {
-  return (
-    <ol aria-label="Steps" className="flex items-center gap-2 text-xs" data-setup-steps="">
-      {STEPS.map((name, index) => (
-        <li
-          key={name}
-          aria-current={index === at ? 'step' : undefined}
-          className={`flex items-center gap-1.5 ${
-            index === at
-              ? 'font-semibold text-slate-900 dark:text-slate-100'
-              : 'text-slate-600 dark:text-slate-400'
-          }`}
-        >
-          <span
-            aria-hidden
-            className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] tabular-nums ${
-              index === at
-                ? 'bg-brand-700 text-white dark:bg-brand-600'
-                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-            }`}
-          >
-            <span className="text-optical-centre">{index + 1}</span>
-          </span>
-          {name}
-          {index < STEPS.length - 1 ? (
-            <span aria-hidden className="ml-1 h-px w-5 bg-slate-200 dark:bg-slate-700" />
-          ) : null}
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 export function SetupDialog({ mode, onClose }: { mode: SetupMode; onClose: () => void }) {
   const session = useAskSession();
@@ -184,6 +153,7 @@ function SetupDialogBody({
         art={setupHeroArt}
         titleId={titleId}
         title={setupTitle(mode)}
+        help={<HelpArticleLink article="describeToSetUp" variant="header" />}
         onClose={close}
         subtitle={
           mode === 'add'
@@ -196,7 +166,7 @@ function SetupDialogBody({
         className="flex h-[29rem] max-h-[calc(100dvh-13rem)] flex-col gap-4 px-6 py-5"
         data-setup-dialog={flow.step}
       >
-        <Steps at={STEP_AT[flow.step]} />
+        <WizardSteps steps={STEPS} at={STEP_AT[flow.step]} />
         {body}
       </div>
       <DialogFooter>

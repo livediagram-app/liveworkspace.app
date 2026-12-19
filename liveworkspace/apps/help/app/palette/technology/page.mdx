@@ -14,14 +14,8 @@ export const metadata = helpMetadata({
 
 The **Technology** catalogue holds full-colour icons for the infrastructure services that show up on system-architecture diagrams: AWS S3, Lambda, EC2, Azure Functions, Kubernetes, PostgreSQL and many more. They are deliberately separate from the regular icons, because they are coloured filled marks rather than the single-weight line art the [Icons](/help/palette/icons/) catalogue holds. An orange Lambda is only recognisable orange, so technology icons keep their fixed brand colours rather than tinting to your theme.
 
-<AppNote app="livediagram">
-  The catalogue is the **Technology** category in the palette, beside the regular Icons category.
-</AppNote>
-
-<AppNote app="livedocuments">
-  The catalogue is the **Tech** category on the palette strip of an infographic and a slide, after
-  the regular Icons category.
-</AppNote>
+The catalogue is the **Tech** side of the palette's **Icons** category: pick **Tech** from its **Browse**
+dropdown, left of the search box.
 
 ## What's in the set
 
@@ -33,13 +27,13 @@ The set covers a curated selection of common services across five providers:
 - **Firebase:** Firestore, Realtime Database, Authentication, Cloud Functions, Hosting, Cloud Storage and Cloud Messaging.
 - **Generic:** Kubernetes, Docker, PostgreSQL, MySQL, Redis, MongoDB, Cassandra, Kafka, RabbitMQ, Elasticsearch, Nginx, GraphQL, Node.js, React, Terraform, Prometheus, Vercel and Supabase.
 
-The tools a team works in (GitHub, GitLab, Jira, Slack, Figma and the rest) are in [Brands](/help/palette/brands/), with their own marks. GitHub and GitLab moved there: a <Noun /> that already holds the old GitHub or GitLab tile keeps it, but the Tech category and every search now offer the Brands mark.
+The tools a team works in (GitHub, GitLab, Jira, Slack, Figma and the rest) are in [Brands](/help/palette/brands/), with their own marks. GitHub and GitLab moved there: a <Noun /> that already holds the old GitHub or GitLab tile keeps it, but the Tech side and every search now offer the Brands mark.
 
 Each icon is a brand-coloured rounded tile with a white line-art symbol, the AWS resource-icon visual language, applied uniformly across all five providers for a cohesive look. The symbols are drawn for <AppName /> rather than copied from the vendors' logos.
 
 <AppNote app="livediagram">
 
-<Figure caption="The Tech category, drilled into AWS: a grid of full-colour tiles, three across, each with its caption beneath.">
+<Figure caption="Icons on its Tech side, drilled into AWS: a grid of full-colour tiles, three across, each with its caption beneath.">
   <DiagramTechGrid />
 </Figure>
 
@@ -47,66 +41,38 @@ Each icon is a brand-coloured rounded tile with a white line-art symbol, the AWS
 
 ## Adding one
 
-<AppNote app="livediagram,livedocuments">
-
 <Step n={1}>
-  Rest on **Tech** on the palette strip, or click it.{' '}
-  <Per
-    livediagram="(The category is labelled Tech; it is the Technology catalogue this page describes.) It is in the palette in Diagram mode."
-    livedocuments="It is on an infographic and a slide page."
-    all=""
-  />
+  Rest on **Icons** on the palette strip, or click it, and pick **Tech** on its switch (on a phone,
+  the switch has its own row under the search box). Icons remembers the side you last picked.
 </Step>
 
 <Step n={2}>
   Pick a **provider** (AWS, Azure, Cloudflare, Firebase or Generic) from the list down the side to
-  see its icons, or type in the search box to look across all of them at once.
-  <Per livediagram=" Tech reopens on the provider you last had open." all="" />
+  see its icons, or type in the search box: it looks across Icons, Tech, Brands and Stickers at
+  once, with the technology marks under their own **Tech** heading.
 </Step>
 
 <Step n={3}>
-  Click a tile, then click the <Per livediagram="canvas" livedocuments="page" all="canvas" /> to
-  drop it there or drag to draw it at the size you want. You can also drag a tile straight onto the{' '}
-  <Per livediagram="canvas" livedocuments="page" all="canvas" />.
+  Click a tile, then click the <Per livediagram="canvas" all="page" /> to drop it there or drag to
+  draw it at the size you want. You can also drag a tile straight onto the{' '}
+  <Per livediagram="canvas" all="page" />.
 </Step>
 
-</AppNote>
-
-<AppNote app="livedocuments">
-  You don't need the category to find one. The editor's [Search
-  panel](/help/search-panel/the-search-panel/search-add-to-canvas/) and the palette strip's
-  [Search](/help/palette/toolbar-layout/#search) both find technology icons by name, so "database"
-  turns up PostgreSQL, MySQL and the rest.
-</AppNote>
-
-<AppNote app="livedesign">
-
-The palette strip has no Tech category: the strip's categories are made for pages. The editor's [search panel](/help/search-panel/the-search-panel/search-add-to-canvas/) (`⌘K` or `Ctrl+K`) still adds any technology icon by name.
-
-<Step n={1}>
-  Open the search panel and type the service's name, or what it is: "database" turns up PostgreSQL,
-  MySQL and the rest.
-</Step>
-
-<Step n={2}>
-  Pick the icon under **Add to canvas**, then click the page to drop it there, or drag to draw it at
-  the size you want.
-</Step>
-
-</AppNote>
+You don't need Icons open to find one. The editor's [Search
+panel](/help/search-panel/the-search-panel/search-add-to-canvas/) and the palette strip's
+[Search](/help/palette/toolbar-layout/#search) both find technology icons by name, so "database"
+turns up PostgreSQL, MySQL and the rest.
 
 A few long names have a shorter caption (Virtual Machine shows as VM, Load Balancer as Load Bal.), but the full name is always used for search and for the placed element's label.
 
 <AppNote app="livediagram">
-  The Technology grid shows three icons across with a caption under each, since brand icons aren't always self-explanatory at thumbnail size.
-
-You don't need the category to find one. The editor's [Search panel](/help/search-panel/the-search-panel/search-add-to-canvas/) and the palette strip's [Search](/help/palette/toolbar-layout/#search) both find technology icons by name in any mode, so "database" turns up PostgreSQL, MySQL and the rest.
+  The Tech grid shows three icons across with a caption under each, since brand icons aren't always self-explanatory at thumbnail size.
 
 </AppNote>
 
 ## Working with them on the canvas
 
-- A technology icon is the same kind of element the regular [Icons](/help/palette/icons/) category produces, so there's no new element type to learn.
+- A technology icon is the same kind of element the regular icons on [Icons](/help/palette/icons/)' own side produce, so there's no new element type to learn.
 - It arrives **labelled** with the service's name, in a band **below** the icon: the architecture-diagram convention of icon on top, caption beneath. Double-click to change it to something specific, such as `Orders DB`.
 - The mark itself stays a fixed size, so it never warps however you resize the element; resizing only changes the room around it and the caption. To make the mark bigger or smaller, right-click it, open **Appearance**, then **Icon**, and pick **Small**, **Medium**, **Large** or **Huge**.
 - A technology icon is **always a standalone element**: unlike a line-art icon, it never folds inside a shape as an inline icon, and dragging an existing one over a shape leaves it standalone.

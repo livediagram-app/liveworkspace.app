@@ -158,7 +158,9 @@ Choosing a file shows what the import will make, before anything is written:
 - **The source and the board**: "Trello board · Website Relaunch", with the card count.
 - **Columns**: each column with its card count, in board order.
 - **Fields**: a row per source field the file fills: its name, the card field it becomes ("Due", or "Issue Type"
-  with a **New Field** mark when the import adds it to the card type) and how many cards have it.
+  with a **New Field** mark when the import adds it to the card type) and how many cards have it. A source field
+  that fills two card fields is **one row** naming both: Trello's Members on a board where some card has several
+  reads "Members → Assignee and Members", never a Members row twice (Work Tracker 1892).
 - **People**: how many are matched to team members, how many are already on the plan and how many become named
   people.
 - **Comments**: how many, on how many cards.

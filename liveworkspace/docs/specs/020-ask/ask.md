@@ -20,7 +20,8 @@ route's line, its room's count method, and what its editor hands the tool.
   is turned on again.
 - **It opens inside Tools**, under the shared back bar ("Tools", the chip **Ask AI**), and Tools stays open while the
   person works on the canvas beside it (`keepOpen`), so going to a source leaves the chat where it was.
-- **Signed out**: an empty state, **Sign In to Ask AI**, with a Sign In button that returns to the item.
+- **Signed out**: the shared Sign In screen ([sync-and-sign-in-screens.md](../011-workbench/sync-and-sign-in-screens.md)),
+  naming Ask AI, whose Sign In or Create Account returns to the item.
 - **First open**: **Ask About This Canvas**, one line on where answers come from, and up to three questions under
   **Try Asking**, in the app's own words; pressing one asks it.
 - **The conversation** is a thread: the question as a bubble at the right in the brand's colour, the answer under it
@@ -212,8 +213,9 @@ AI also spends **1 AI credit** (`AI_CREDIT_COSTS.ask`), as liveknowledge's Ask d
   be checked. Try again in a moment." A service out of reach lets the question through, as every spend does.
 - **A key spends no credits**, the person's or their team's. Nor does anything with Pro off: the route makes no call
   to the index or the subscription service, and the tool shows nothing new.
-- **The tool says the cost** with Pro on, while the next question runs on built-in AI: a quiet "Uses 1 AI credit"
-  under the field. Nothing with Pro off, or on a key.
+- **The tool says the cost** with Pro on, while the next question runs on built-in AI: inside the AI pill, after its
+  name, "Built-In AI · 1 credit" (the pill's spoken name "Answer With: Built-In AI, uses 1 AI credit"), never a row of
+  its own under the field (Work Tracker 1863). Nothing with Pro off, or on a key.
 
 ## In each app
 
@@ -294,8 +296,9 @@ alone.
 
 ## What it costs
 
-- **Nothing on load.** The Tools icon is a small module of its own; the tool, the conversation and the popovers load
-  when the icon is first opened. The account's AI keys are read once then, as for every source line.
+- **Nothing on load.** The Tools icon is a small module of its own; the tool, the conversation and the popovers are
+  never in the first load's code. They are fetched once the page is idle while the row is offered, and drawn as a lazy
+  panel, so a first open draws the tool at its own size (footer-tools-menu.md "Opens at its final size"). The account's AI keys are read once then, as for every source line.
 - **A question** loads the item's other tabs once (as opening Search does), walks its elements once, and sends at
   most 24,000 characters of passages. On the server: one accounts call for the key (unless built-in AI was chosen),
   one count on built-in AI, and one streamed model call. With Pro on, a built-in question adds the item's grant (the

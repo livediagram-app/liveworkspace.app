@@ -13,6 +13,7 @@ import {
   type PlanSend,
 } from '@liveworkspace/index-client';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { sendToPlanHeroArt } from '@liveworkspace/ui/dialog-hero-art/send-to-plan';
 import {
   Button,
@@ -279,6 +280,7 @@ export function SendToPlanDialog({
         titleId={titleId}
         title="Send to Plan"
         subtitle={`Make ${several ? 'cards' : 'a card'} in liveplanner from ${noun}. It stays as it is here.`}
+        help={workbenchHelp('sendToPlan')}
         onClose={onClose}
       />
       <form

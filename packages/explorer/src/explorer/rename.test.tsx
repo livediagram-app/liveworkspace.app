@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { ExplorerPanel } from '../panel/ExplorerPanel';
+import { panelLayoutKey } from '../panel/usePanelLayout';
 import { Explorer } from './Explorer';
 import type { ExplorerView } from '../views';
 
@@ -21,10 +22,13 @@ function page(index: ReturnType<typeof createFakeIndex>, view: ExplorerView) {
   );
 }
 
+// The cards render after the fake index loads; a loaded CI runner can take longer than findBy's 1s default.
+const SLOW = { timeout: 5000 };
+
 async function renameThrough(menuName: string, next: string) {
-  fireEvent.click((await screen.findAllByRole('button', { name: menuName }))[0]!);
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }));
-  const input = await screen.findByRole('textbox', { name: /^Rename / });
+  fireEvent.click((await screen.findAllByRole('button', { name: menuName }, SLOW))[0]!);
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }, SLOW));
+  const input = await screen.findByRole('textbox', { name: /^Rename / }, SLOW);
   fireEvent.change(input, { target: { value: next } });
   fireEvent.keyDown(input, { key: 'Enter' });
 }
@@ -94,6 +98,8 @@ describe('rename', () => {
     const items = [1, 2].map((i) => makeItem(i, { lastOpenedAt: 5_000_000 - i }));
     const index = createFakeIndex({ items });
     const onRenameCurrent = vi.fn();
+    // Item 2 on the panel's Recent widget.
+    localStorage.setItem(panelLayoutKey(null), JSON.stringify({ main: ['recent'], side: [] }));
     render(
       <ExplorerPanel
         app="liveplanner"

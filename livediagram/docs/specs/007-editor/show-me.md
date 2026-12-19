@@ -3,18 +3,18 @@
 **Show Me** is a guided tour of one surface, run there and then on the surface itself, when the person presses
 the **Show Me** button. It is the on-demand cousin of the mode tours (the [Diagram tour](editor-tour.md), the
 [Draw tour](../023-draw-mode/draw-tour.md) and the [Workshop tour](../012-collaboration/workshop-tour.md)), which
-start from the footer's Get Started button; Show Me starts from its own button on the surface. It exists for surfaces
+start from the footer's Learn button; Show Me starts from its own button on the surface. It exists for surfaces
 where people make something real in several steps whose ideas are not visible at a glance. An
 [element tour](element-tours.md) is on the footer's button too, while its element is selected. (Until 25 October 2026
 the mode tours offered themselves once, and element tours from a small toolbar beside the selection.)
 
 ## Domain language
 
-| Term                | Means                                                                                              |
-| ------------------- | -------------------------------------------------------------------------------------------------- |
-| **Show Me**         | This pattern, and the button that starts it. In the interface: **Show Me**                         |
-| **Show Me surface** | A surface that carries a Show Me button (the list below)                                           |
-| **mode tour**       | One of the tours on the footer's Get Started button, in a mode (Diagram, Draw, Workshop); not this |
+| Term                | Means                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| **Show Me**         | This pattern, and the button that starts it. In the interface: **Show Me**                   |
+| **Show Me surface** | A surface that carries a Show Me button (the list below)                                     |
+| **mode tour**       | One of the tours on the footer's Learn button, in a mode (Diagram, Draw, Workshop); not this |
 
 ## Where it lives
 
@@ -30,8 +30,10 @@ A new Show Me surface is added to this table, and its own spec says its steps.
 ## The button
 
 - **Show Me**, with a footprints glyph, drawn like the labelled Help link (`HelpArticleLink` variant
-  `labelled`) and placed immediately left of it; a surface with no Help link gains one beside it, linking the
-  surface's help article. Order in a title row: Show Me, Help, then the close cross where there is one.
+  `labelled`) and placed immediately left of the header's Help; a surface with no Help link gains one, linking the
+  surface's help article. Order in a title row: Show Me, then the Help and close pill
+  ([close-button.md](../../../../liveworkspace/docs/specs/022-interface-design/close-button.md) "Help and the close, one
+  well").
 - On a phone the button is the glyph alone (its name kept for assistive tech), so a title row keeps its close
   cross on screen.
 - Its hover card, like the Help link's, names it: **Show Me**, "A short tour of this, step by step." (`SHOW_ME_HINT`),

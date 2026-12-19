@@ -32,6 +32,7 @@ import { canEditSankey } from '@/lib/sankey-edit';
 import { canEditSequence } from '@/lib/sequence-edit';
 import { canCombineShapes, canSplitShape } from '@/lib/split-combine/split-combine-gate';
 import { panelEnabled } from '@/lib/user-preferences';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // Lazy like the other heavy editor chrome: the menu's chunk loads on the
 // first right-click, not with the page.
@@ -52,6 +53,7 @@ const ReadOnlyElementMenuHost = dynamic(
 // EditorModals / EditorAnchoredPopovers — and resolves the selection
 // member set the menu's multi variant acts on.
 export function EditorContextMenuHost() {
+  const { appearance } = useAppearance();
   const {
     contextMenu,
     facilitator,
@@ -75,6 +77,8 @@ export function EditorContextMenuHost() {
     previewIconSize,
     commitIconWeight,
     previewIconWeight,
+    commitIconMode,
+    commitContainer,
     commitTextAlign,
     previewTextAlign,
     bringSelectedToFront,
@@ -271,7 +275,7 @@ export function EditorContextMenuHost() {
     ctxSelectedEl.shape === 'sankey' &&
     canEditSankey(can, ctxSelectedEl)
       ? {
-          palette: themeChartPalette(getTheme(activeTab.theme)),
+          palette: themeChartPalette(getTheme(activeTab.theme, appearance)),
           onEditFlows: setSankeyFlowsOpenForId,
           onSetNodeColor: sankey.setSankeyNodeColorSelected,
           onSetOption: sankey.setSankeyOptionSelected,
@@ -373,6 +377,8 @@ export function EditorContextMenuHost() {
       onPreviewIconSize={previewIconSize}
       onSetIconWeight={commitIconWeight}
       onPreviewIconWeight={previewIconWeight}
+      onSetIconMode={commitIconMode}
+      onSetContainer={commitContainer}
       onSetTextAlign={commitTextAlign}
       onPreviewTextAlign={previewTextAlign}
       onSetLaneUprightTitle={setLaneUprightTitleSelected}
@@ -515,7 +521,7 @@ export function EditorContextMenuHost() {
             }
           : undefined
       }
-      chartThemeRamp={themeChartPalette(getTheme(activeTab.theme))}
+      chartThemeRamp={themeChartPalette(getTheme(activeTab.theme, appearance))}
       flowchart={flowchartMenu}
       mindFlow={menuMindFlow}
       onSetMindFlow={setMindFlowSelected}
@@ -552,7 +558,7 @@ export function EditorContextMenuHost() {
       onSetReaction={setReactionSelected}
       onSetPickerOptions={setPickerOptionsSelected}
       onSetPickerRemoveDrawn={setPickerRemoveDrawnSelected}
-      shapeColorPresets={shapeColorPresets(getTheme(activeTab.theme))}
+      shapeColorPresets={shapeColorPresets(getTheme(activeTab.theme, appearance))}
       onApplyShapeColorPreset={commitShapeColorPreset}
       onPreviewShapeColorPreset={previewShapeColorPreset}
       onResetShapeStyle={resetShapeStyleSelected}
@@ -571,7 +577,7 @@ export function EditorContextMenuHost() {
       }}
       onApplyCodeTheme={commitCodeTheme}
       onPreviewCodeTheme={previewCodeTheme}
-      tableColorPresets={tableColorPresets(getTheme(activeTab.theme))}
+      tableColorPresets={tableColorPresets(getTheme(activeTab.theme, appearance))}
       onApplyTablePreset={commitTablePreset}
       onPreviewTablePreset={previewTablePreset}
       onApplyChartPalette={commitChartPalette}

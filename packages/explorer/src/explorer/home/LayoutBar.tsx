@@ -6,7 +6,7 @@
 // tabs; elsewhere they keep a row of their own over the widgets. Pressing Edit Layout puts focus on the first arranging
 // control, and leaving (Done, Cancel or Escape) puts it back on Edit Layout, so the keyboard never drops to the page.
 
-import { useEffect, useId, useRef, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@liveworkspace/ui';
 import { AddWidgetIcon, LayoutIcon, ResetIcon } from './home-icons';
@@ -16,6 +16,9 @@ export function LayoutBar({
   isDefault,
   hint,
   slot = null,
+  start = null,
+  hintShown = false,
+  touch = false,
   onStart,
   onReset,
   onAdd,
@@ -24,6 +27,7 @@ export function LayoutBar({
   className = '',
   style,
   marker,
+  before = null,
 }: {
   editing: boolean;
   /** The layout is the default: Reset has nothing to put back. */
@@ -32,6 +36,12 @@ export function LayoutBar({
   hint: string;
   /** The tab bar's slot to stand in (from `lg` under a space's tabs); null keeps the bar's own row. */
   slot?: HTMLElement | null;
+  /** The start button's own words and icon (the editors' panel's "Edit Widgets"); null for Edit Layout. */
+  start?: { label: string; icon: ReactNode } | null;
+  /** In the slot, the hint shown at every width (the panel's header has the room), not only from `2xl`. */
+  hintShown?: boolean;
+  /** Every control at least 44 px tall (a phone's sheet). */
+  touch?: boolean;
   onStart: () => void;
   onReset: () => void;
   onAdd: () => void;
@@ -42,6 +52,8 @@ export function LayoutBar({
   style?: CSSProperties;
   /** The row's data attribute, as tests and styles find it (`data-home-layout-bar`, `data-space-layout-bar`). */
   marker: string;
+  /** Drawn first, left of the controls and outside their Layout group (the editors' panel's New <Kind>). */
+  before?: ReactNode;
 }) {
   const hintId = useId();
   const bar = useRef<HTMLDivElement>(null);
@@ -57,67 +69,78 @@ export function LayoutBar({
   }, [editing]);
 
   const inBar = slot !== null;
+  // A phone's sheet: every control 44 px tall, two to a row under the hint, so none is left alone on a line.
+  const tall = touch ? (inBar ? 'min-h-11' : 'min-h-11 w-full justify-center') : undefined;
   const controls = editing ? (
     <>
       <p
         id={hintId}
         className={
-          inBar
-            ? 'sr-only text-[13px] text-slate-600 2xl:not-sr-only 2xl:mr-1 2xl:whitespace-nowrap dark:text-slate-300'
-            : 'mr-auto text-[13px] text-slate-600 dark:text-slate-300'
+          inBar && hintShown
+            ? 'mr-1 hidden truncate text-[13px] text-slate-600 xl:block dark:text-slate-300'
+            : inBar
+              ? 'sr-only text-[13px] text-slate-600 2xl:not-sr-only 2xl:mr-1 2xl:whitespace-nowrap dark:text-slate-300'
+              : touch
+                ? 'col-span-2 text-[13px] text-slate-600 dark:text-slate-300'
+                : 'mr-auto text-[13px] text-slate-600 dark:text-slate-300'
         }
       >
         {hint}
       </p>
-      <Button variant="ghost" size="sm" disabled={isDefault} onClick={onReset}>
+      <Button variant="ghost" size="sm" className={tall} disabled={isDefault} onClick={onReset}>
         <ResetIcon size={14} />
         {inBar ? <span className="max-xl:sr-only">Reset</span> : 'Reset'}
       </Button>
-      <Button variant="secondary" size="sm" onClick={onAdd}>
+      <Button variant="secondary" size="sm" className={tall} onClick={onAdd}>
         <AddWidgetIcon size={14} />
         Add Widget
       </Button>
-      <Button variant="ghost" size="sm" onClick={onCancel}>
+      <Button variant="ghost" size="sm" className={tall} onClick={onCancel}>
         Cancel
       </Button>
-      <Button size="sm" onClick={onDone}>
+      <Button size="sm" className={tall} onClick={onDone}>
         Done
       </Button>
     </>
   ) : (
-    <Button variant="ghost" size="sm" onClick={onStart}>
-      <LayoutIcon size={14} />
-      Edit Layout
+    <Button variant="ghost" size="sm" className={tall} onClick={onStart}>
+      {start ? start.icon : <LayoutIcon size={14} />}
+      {start ? start.label : 'Edit Layout'}
     </Button>
   );
   const marked = { [marker]: '' };
 
-  if (inBar)
-    return createPortal(
-      <div
-        ref={bar}
-        role="group"
-        aria-label="Layout"
-        aria-describedby={editing ? hintId : undefined}
-        data-layout-in-tabs=""
-        className="flex items-center gap-2"
-        {...marked}
-      >
-        {controls}
-      </div>,
-      slot,
-    );
-  return (
+  const group = (classes: string, extra?: Record<string, string>) => (
     <div
       ref={bar}
       role="group"
       aria-label="Layout"
       aria-describedby={editing ? hintId : undefined}
-      className={`flex-wrap items-center justify-end gap-2 ${className}`}
-      style={style}
+      className={classes}
+      style={inBar ? undefined : style}
+      {...extra}
       {...marked}
     >
       {controls}
     </div>
+  );
+  if (inBar)
+    return createPortal(
+      // One portal, so what goes `before` always stands left of the controls, whichever mounted first; the same
+      // wrapper with it or without, so the controls are never remounted as it comes and goes.
+      <div className="flex min-w-0 items-center gap-1">
+        {before}
+        {group('flex min-w-0 items-center gap-2', { 'data-layout-in-tabs': '' })}
+      </div>,
+      slot,
+    );
+  const row = group(`flex-wrap items-center justify-end gap-2 ${className}`);
+  return before ? (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {before}
+      {row}
+    </div>
+  ) : (
+    row
   );
 }

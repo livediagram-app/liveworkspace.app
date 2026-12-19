@@ -1,16 +1,15 @@
 // @vitest-environment jsdom
-// A tool inside Tools (ToolsView.tsx): exactly the list's height, but never under the room below the band, so a short
-// list never leaves a tool's own scroller (History's timeline) squeezed to nothing.
+// A tool inside Tools (ToolsView.tsx): off a phone as tall as its body, never past the room above the Tools button; in
+// a phone's drawer at least the list's height.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   TOOLS_BACK_LABEL,
-  TOOLS_HEIGHT_PX,
   TOOLS_LINE,
   TOOLS_TITLE,
   ToolsHeader,
   ToolsView,
-  toolsRoomCap,
+  drawerRoomPx,
 } from './ToolsView';
 
 afterEach(cleanup);
@@ -18,22 +17,13 @@ afterEach(cleanup);
 const view = () => document.querySelector<HTMLElement>('[data-tools-view]')!;
 
 describe('ToolsView', () => {
-  it('takes the list’s height, never under Tools’ one height', () => {
+  it('is as tall as its body off a phone (Thomas, 2026-12-18)', () => {
     render(
-      <ToolsView
-        id="item-history"
-        label="History"
-        tall={false}
-        sheet={false}
-        waiting={false}
-        floorPx={260}
-      />,
+      <ToolsView id="session-timer" label="Timer" tall={false} sheet={false} waiting={false} fit />,
     );
-    expect(view().style.height).toBe('260px');
-    // Tools' one height in every app (785 px, less the band and the pad), unless the screen is shorter.
-    expect(TOOLS_HEIGHT_PX).toBe(785);
-    expect(view().style.minHeight).toBe(`calc(${toolsRoomCap(TOOLS_HEIGHT_PX)} - 104px)`);
-    expect(view().className).toContain('min-h-[calc(min(500px,100dvh-2rem)-104px)]');
+    expect(view().style.height).toBe('');
+    expect(view().style.minHeight).toBe('');
+    expect(view().className).not.toContain('min-h-[calc');
   });
 
   // Work Tracker 1531: on a short window (1280 by 720) Ask AI's question box fell below Tools' edge. The view is never
@@ -52,9 +42,6 @@ describe('ToolsView', () => {
       </ToolsView>,
     );
     expect(view().style.maxHeight).toBe('calc(var(--anchored-room, 100dvh) - 104px)');
-    expect(toolsRoomCap(TOOLS_HEIGHT_PX)).toBe(
-      'min(785px, 100dvh - 2rem, var(--anchored-room, 100dvh))',
-    );
     // The tool's own scroller takes what does not fit.
     expect(view().firstElementChild?.className).toContain('min-h-0');
     expect(view().firstElementChild?.className).toContain('overflow-y-auto');
@@ -73,6 +60,59 @@ describe('ToolsView', () => {
     );
     expect(view().style.minHeight).toBe('260px');
     expect(view().style.height).toBe('');
+  });
+
+  // Work Tracker 1931 browser check: the list's height, measured with the drawer's grab handle above it, was taller than
+  // the room under the band, so Forecast's and History's pinned footers sat 29 px under a phone's edge.
+  it('never runs past a phone drawer’s foot, its safe area left clear', () => {
+    const rect = (top: number) => () => ({ top }) as DOMRect;
+    const drawer = document.createElement('div');
+    drawer.setAttribute('data-phone-drawer', '');
+    drawer.style.maxHeight = '717px';
+    drawer.style.paddingBottom = '34px';
+    drawer.getBoundingClientRect = rect(127);
+    document.body.append(drawer);
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(rect(260));
+    drawer.getBoundingClientRect = rect(127);
+    render(
+      <ToolsView id="forecast" label="Forecast" tall={false} sheet waiting={false} floorPx={613}>
+        <div data-tool-footer="" />
+      </ToolsView>,
+      { container: drawer },
+    );
+    // 717 tall, less 133 above the view, the 34 px inset and the 4 px pad.
+    expect(view().style.maxHeight).toBe('546px');
+    // min(613px, 546px), as the browser folds it.
+    expect(view().style.minHeight).toBe('calc(546px)');
+    // Dragged shorter: the room follows.
+    drawer.style.height = '600px';
+    fireEvent(window, new Event('resize'));
+    expect(view().style.maxHeight).toBe('429px');
+    expect(drawerRoomPx(document.createElement('div'))).toBeNull();
+    spy.mockRestore();
+    drawer.remove();
+  });
+
+  it('keeps Tools’ own floor in a drawer with no list height yet, capped at the room', () => {
+    const drawer = document.createElement('div');
+    drawer.setAttribute('data-phone-drawer', '');
+    drawer.style.maxHeight = '400px';
+    document.body.append(drawer);
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(() => ({ top: 0 }) as DOMRect);
+    render(<ToolsView id="vote" label="Vote" tall={false} sheet waiting={false} />, {
+      container: drawer,
+    });
+    expect(view().style.minHeight).toBe('min(-104px + min(500px, 100dvh - 2rem), 396px)');
+    // A drawer with no room left: no cap.
+    drawer.style.maxHeight = '2px';
+    fireEvent(window, new Event('resize'));
+    expect(view().style.maxHeight).toBe('');
+    spy.mockRestore();
+    drawer.remove();
   });
 });
 

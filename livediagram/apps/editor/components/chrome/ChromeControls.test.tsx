@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// The bottom bar's right-hand cluster (docs/specs/007-editor/editor-tour.md "Where it appears"): Get Started leads it,
+// The bottom bar's right-hand cluster (docs/specs/007-editor/editor-tour.md "Where it appears"): Learn leads it,
 // immediately left of Tools (which holds Search, liveworkspace/docs/specs/004-index/footer-tools-menu.md), then
 // Settings; with no tour on offer, Tools leads.
 
@@ -38,11 +38,11 @@ function Bar() {
 }
 
 describe('ChromeControls order', () => {
-  it('puts Get Started first, immediately left of Tools, then Settings', () => {
+  it('puts Learn first, immediately left of Tools, then Settings', () => {
     render(<Bar />);
     act(() => publishTourOffer('draw', { id: 'draw', name: 'Draw', rank: 1, start: () => {} }));
     const order = controls();
-    expect(order[0]).toBe('Get Started, Start Draw Tour');
+    expect(order[0]).toBe('Learn');
     expect(order[1]).toBe('Tools');
     expect(order.indexOf('Settings')).toBeGreaterThan(1);
     expect(order).not.toContain('Search');
@@ -51,7 +51,7 @@ describe('ChromeControls order', () => {
   it('leads with Tools while no tour is on offer', () => {
     render(<Bar />);
     expect(controls()[0]).toBe('Tools');
-    expect(controls().some((c) => c?.startsWith('Get Started'))).toBe(false);
+    expect(controls().some((c) => c?.startsWith('Learn'))).toBe(false);
   });
 });
 

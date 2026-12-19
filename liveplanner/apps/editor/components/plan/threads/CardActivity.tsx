@@ -21,6 +21,7 @@ import {
   lucideShapes,
   lucideTextCursorInput,
   lucideUndo2,
+  lucideMerge,
 } from '@liveworkspace/icons/lucide';
 import { typeIn, type Item } from '@liveplanner/items';
 import { useRelativeNow } from '@/lib/relative-time';
@@ -59,6 +60,7 @@ const GLYPHS: Record<ActivityGlyph, (p: { 'aria-hidden'?: boolean }) => ReactNod
   restore: lucideGlyph(lucideUndo2, 12),
   type: lucideGlyph(lucideShapes, 12),
   session: lucideGlyph(lucideListChecks, 12),
+  merge: lucideGlyph(lucideMerge, 12),
 };
 
 // The card's Activity tab, keyed by the card so Show N More starts folded on each one.

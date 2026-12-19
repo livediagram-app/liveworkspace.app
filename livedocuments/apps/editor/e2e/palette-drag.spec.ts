@@ -32,9 +32,11 @@ async function dragTileOntoCanvas(page: Page, tileName: string, at: { x: number;
 test.describe('Toolbar strip drag', () => {
   for (const { category, query, tile, placedAs, open } of [
     {
+      // The Speech Bubble is on the Shapes gallery's Other side: its search finds it from any side. Its tiles are the
+      // Palette panel's, named "Add …".
       category: 'Shapes',
-      query: undefined,
-      tile: 'Bubble',
+      query: 'bubble',
+      tile: 'Add Speech Bubble',
       placedAs: /speech bubble/i,
       open: openStartBlank,
     },

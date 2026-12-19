@@ -30,6 +30,7 @@ import {
 import { apiCallMinutes, type CallsCaller } from '@/lib/api/calls';
 import { useAuthHrefs } from '@/components/chrome/auth-shared';
 import { callMinutesUsedHeroArt } from './CallMinutesUsedHeroArt';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 export function CallMinutesUsedDialog({
   owner,
@@ -96,6 +97,7 @@ export function CallMinutesUsedDialog({
         art={callMinutesUsedHeroArt}
         titleId={titleId}
         title={title}
+        help={<HelpArticleLink article="callMinutes" variant="header" />}
         onClose={onClose}
       />
       <div

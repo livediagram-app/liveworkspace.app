@@ -11,6 +11,7 @@ import {
   MAX_TEAMS_PER_ACCOUNT,
   removeMember,
   setMemberRole,
+  sweepInvitations,
   teamChanges,
   teamsClaim,
   updateTeam,
@@ -286,6 +287,46 @@ describe('teams', () => {
     expect(theirs).toHaveLength(3);
     expect(theirs.every((m) => m.email === 'Deleted account')).toBe(true);
     expect((await listMembers(db, current)).map((m) => m.email)).not.toContain(BEA.email);
+  });
+
+  it('withdraws the invitations still waiting for a closed account’s address, so no reminder goes (Work Tracker 1947)', async () => {
+    // Bea signed up; two teams invited her address and she never answered. Cy's invitation elsewhere is untouched.
+    const first = await createTeam(db, ADA, 'First');
+    const second = await createTeam(db, ADA, 'Second');
+    if (!first.ok || !second.ok) throw new Error('team');
+    const toBea = await inviteMember(db, ADA, first.value.id, BEA.email, 'member');
+    const toBeaAgain = await inviteMember(db, ADA, second.value.id, BEA.email, 'admin');
+    const toCy = await inviteMember(db, ADA, first.value.id, CY.email, 'member');
+    if (!toBea.ok || !toBeaAgain.ok || !toCy.ok) throw new Error('invite');
+    const before = await teamChanges(db, null);
+
+    await leaveAllTeams(db, BEA.id);
+
+    const row = (id: string) =>
+      sql.prepare('SELECT email, status FROM team_member WHERE id = ?').get(id);
+    expect(row(toBea.value.member.id)).toEqual({ email: 'Deleted account', status: 'removed' });
+    expect(row(toBeaAgain.value.member.id)).toEqual({
+      email: 'Deleted account',
+      status: 'removed',
+    });
+    expect(row(toCy.value.member.id)).toEqual({ email: CY.email, status: 'invited' });
+    expect(await listMyInvitations(db, BEA.email)).toEqual([]);
+    // The change feed carries the withdrawal, address gone.
+    const after = await teamChanges(db, before.cursor);
+    expect(after.members.map((m) => [m.email, m.status])).toEqual([
+      ['Deleted account', 'removed'],
+      ['Deleted account', 'removed'],
+    ]);
+    // Every reminder falls due, and only Cy hears one.
+    const sent: string[] = [];
+    const swept = await sweepInvitations(
+      db,
+      async (email) => void sent.push(email.to),
+      Date.now() + 2 * 24 * 60 * 60 * 1000,
+      null,
+    );
+    expect(sent).toEqual([CY.email]);
+    expect(swept).toMatchObject({ reminded: 1, expired: 0 });
   });
 
   it('takes a closed account’s id off every row it invited, the open invitations included', async () => {

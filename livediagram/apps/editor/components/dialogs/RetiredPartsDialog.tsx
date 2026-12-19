@@ -5,6 +5,7 @@ import { Button } from '@livediagram/ui';
 import type { MigrationApp } from '@liveworkspace/migration';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
 import { Spinner } from '@liveworkspace/workbench/components/palette/template-picker-icons';
 import type { RetiredPartsPhase } from '@/hooks/persistence/useRetiredPartsMove';
@@ -77,6 +78,7 @@ export function RetiredPartsDialog({
           art={retiredPartsHeroArt}
           titleId={titleId}
           title={<span className={WRAPPING_TITLE}>{title}</span>}
+          help={<HelpArticleLink article="offlineMode" variant="header" />}
           onClose={onClose}
         />
         <div className="space-y-4 px-6 py-5 text-sm text-slate-700 dark:text-slate-200">
@@ -129,6 +131,7 @@ export function RetiredPartsDialog({
         art={retiredPartsHeroArt}
         titleId={titleId}
         title={<span className={WRAPPING_TITLE}>{RETIRED_PARTS_TITLE}</span>}
+        help={<HelpArticleLink article="offlineMode" variant="header" />}
         onClose={onNotNow}
       />
       <div className="px-6 py-5 text-sm text-slate-700 dark:text-slate-200">

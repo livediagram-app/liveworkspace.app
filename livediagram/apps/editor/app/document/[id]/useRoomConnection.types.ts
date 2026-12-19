@@ -125,7 +125,8 @@ export type RoomConnectionOptions = {
   // Re-hydrate tab content from the canvas when the room can't replay our gap
   // (docs/specs/012-collaboration/resync-without-reload.md). Stable, like the poll handlers, so it can't reopen the
   // socket, the effect's dep list stays [hydrated, documentId, shareable].
-  resyncFromServer: () => Promise<void>;
+  // `tabIds` narrows it to those tabs' content (a changeset or a save too large to relay).
+  resyncFromServer: (scope?: { tabIds?: string[] }) => Promise<void>;
   // A peer switched a tab's editor mode (docs/specs/007-editor/editor-modes.md "Where the mode
   // lives"): already applied with the op; told so the editor can say who switched. `name` is the
   // peer's presence name, null when the room has not given one.

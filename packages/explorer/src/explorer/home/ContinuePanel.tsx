@@ -18,6 +18,7 @@ import { AppMark } from '../badges';
 import { useThisBrowserDrag } from '../../drag/drag';
 import { useExplorer } from '../context';
 import { LocalItemPreview } from '../LocalItemPreview';
+import { DogEarThumb } from '../rows';
 import { useThisBrowserItems } from '../ThisBrowser';
 import { activityKind, type Activity } from './dashboard';
 import { DashPanel } from './DashPanel';
@@ -27,6 +28,7 @@ import {
   HomeItemMenu,
   HomeItemName,
   HomePreview,
+  HomeThumb,
   LiveMark,
   callWords,
   minutesAgo,
@@ -252,19 +254,20 @@ function LocalContinueCard({
 
 /** One of Before That's runner-ups: a small thumbnail, the name and when. */
 function BeforeRow({ activity, now }: { activity: Activity<Candidate>; now: number | null }) {
+  const { app } = useExplorer();
   const { host } = useThisBrowserItems();
   const item = activity.item;
   const title = item.title || 'Untitled';
   const index = isIndexItem(item);
   const body = (
     <>
-      <span className="flex h-9 w-12 shrink-0 overflow-hidden rounded-lg border border-slate-100 dark:border-slate-700">
-        {index ? (
-          <HomePreview item={item} className="h-full w-full" />
-        ) : (
+      {index ? (
+        <HomeThumb item={item} className="h-9 w-12" />
+      ) : (
+        <DogEarThumb app={app} className="h-9 w-12" fold={11}>
           <LocalItemPreview item={item} iconSize={14} className="h-full w-full" />
-        )}
-      </span>
+        </DogEarThumb>
+      )}
       <span className="flex min-w-0 flex-col">
         <span className="truncate text-[13px] font-semibold leading-5 text-[#17153a] dark:text-slate-100">
           {title}

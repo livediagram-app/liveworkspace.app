@@ -11,11 +11,12 @@ import type { ReactNode } from 'react';
 import { PLATFORM_SITE, workspaceOriginFor } from '@liveworkspace/sites';
 import type { SettingsBlob } from '@liveworkspace/settings';
 import type { StoredValue } from '@liveworkspace/settings/catalogue';
-import { readCallSpaceSetting } from '@liveworkspace/index-client';
+import { readCallPlace } from '@liveworkspace/index-client';
 import {
   ACCESSIBILITY_ROWS,
   CALL_SPACE_KEY,
   CALLS_CATEGORY,
+  COOKIE_CHOICE_ROW_TEXT,
   IN_APP_ROWS,
   NOTIFICATION_ROWS,
   PRIVACY_ROWS,
@@ -38,6 +39,7 @@ import { cloudSyncRows, type CloudSync } from './cloud-sync/cloud-sync-host';
 import type { PhoneHost } from './push/phone-host';
 import { PHONE_SECTION, phoneRows } from './push/phone-rows';
 import type { SettingsCategory, SettingsRow } from './model';
+import { CookieChoiceRow } from './CookieChoiceRow';
 
 export interface AccountSection {
   // The `all` scope as it stands, and how to change one of its keys (null deletes it).
@@ -91,7 +93,8 @@ export interface AccountSection {
   phone?: PhoneHost | null;
 }
 
-/** Calls Open In as it stands: the chosen Space's id (null for a new Space each call), and how to change it. */
+/** Calls Open In as it stands: the chosen Space's id (null for a new Space each call, `CALL_SPACE_MEETING` for a new
+ *  Meeting each call), and how to change it. */
 export type CallSpaceChoice = { value: string | null; onChange: (space: string | null) => void };
 
 // liveworkspace.app as this page sees it (staging's from a staging app), for a row's link to a page there.
@@ -114,6 +117,14 @@ const toggleRow =
     value: readAccountToggle(all, row),
     onChange: (next) => set(row.key, next),
   });
+
+// Cookie Choice (liveworkspace/docs/specs/008-telemetry/telemetry.md "Changing it", Work Tracker 1946), the same row as
+// every editor's Settings › Privacy (CookieChoiceRow).
+const COOKIE_CHOICE_ROW: SettingsRow = {
+  kind: 'custom',
+  ...COOKIE_CHOICE_ROW_TEXT,
+  render: () => <CookieChoiceRow row={COOKIE_CHOICE_ROW_TEXT} />,
+};
 
 const AI_KEYWORDS =
   'ai key api anthropic claude openai gpt chatgpt model provider built-in own key team billing';
@@ -208,7 +219,7 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
       id: 'privacy',
       label: 'Privacy',
       icon: accountCategoryTile('privacy'),
-      rows: toggle(PRIVACY_ROWS),
+      rows: [...toggle(PRIVACY_ROWS), COOKIE_CHOICE_ROW],
     },
     {
       id: 'accessibility',
@@ -219,7 +230,7 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
   );
   if (renderCalls) {
     const choice: CallSpaceChoice = {
-      value: readCallSpaceSetting(all),
+      value: readCallPlace(all),
       // Default stores an empty choice rather than deleting the key: each editor lays the account's settings over
       // its own saved copy, so only a value overwrites a Space it still holds. '' reads as Default everywhere.
       onChange: (space) => set(CALL_SPACE_KEY, space ?? ''),

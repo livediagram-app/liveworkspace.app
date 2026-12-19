@@ -1,8 +1,8 @@
 'use client';
 
 // The Inbox's list rows (one-explorer-contracts.md "Inbox"; each product's 013-workspace/inbox.md "How a row reads"):
-// an action, a card, an element's thread, a card's thread, a form's new responses, an access request and a suggested
-// edit, each three lines:
+// an action, a card, an element's thread, a card's thread, a form's new responses, an access request, a suggested
+// edit and a course asked of the reader, each three lines:
 //
 //   who (semibold when it needs you)                                  when
 //   what: the action, the card's number (WI-100, else #100) and title, the element a thread is on, the form's heading
@@ -32,6 +32,7 @@ import {
   AtSignIcon,
   ClockIcon,
   EyeIcon,
+  GraduationCapIcon,
   VideoIcon,
   ZapIcon,
   FileTextIcon,
@@ -46,12 +47,15 @@ import { AppMark, CardStatusChip } from '../badges';
 import { SIDEBAR_LABELS } from '../../views';
 import { siteOf } from '../../words';
 import { ThisBrowserPill } from '../ThisBrowser';
+import { CourseTags, DueTag, courseWords } from './InboxRowTags';
 import { useExplorer } from '../context';
 import { useExtras } from '../extras';
 import {
   ACCESS_REASON,
   AUTOMATION_REASON,
   CALL_REASON,
+  COURSE_REASON,
+  SIGN_OFF_REASON,
   SUGGESTION_REASON,
   actionReason,
   formReason,
@@ -301,6 +305,46 @@ export function entryFacts(e: InboxEntry, viewerId: string | null): EntryFacts {
         latest: null,
       };
     }
+    case 'Course': {
+      // A course asked of the reader (liveknowledge's Courses): who asked (Someone when the push names no one), the
+      // course's title as what. It asks something until they pass, so it is semibold.
+      const r = e.row;
+      const name = nameOf(r.askedBy?.name);
+      return {
+        person: r.askedBy ? { id: r.askedBy.id, name } : null,
+        who: name ?? 'Someone',
+        needsYou: true,
+        cardNumber: null,
+        title: nameOf(r.title) ?? 'Course',
+        reason: COURSE_REASON,
+        item,
+        where: [],
+        cardType: null,
+        column: null,
+        local: false,
+        latest: null,
+      };
+    }
+    case 'SignOff': {
+      // A sign-off waiting on the reader (liveknowledge's Courses): the learner who asked, what they confirm as what,
+      // and the course after the item. It asks something until they answer it, so it is semibold.
+      const r = e.row;
+      const name = nameOf(r.learnerName);
+      return {
+        person: { id: r.learnerId, name },
+        who: name ?? 'Someone',
+        needsYou: true,
+        cardNumber: null,
+        title: nameOf(r.what) ?? 'Sign-off',
+        reason: SIGN_OFF_REASON,
+        item,
+        where: nameOf(r.courseTitle) ? [r.courseTitle.trim()] : [],
+        cardType: null,
+        column: null,
+        local: false,
+        latest: null,
+      };
+    }
     case 'Suggestion': {
       // An agent's suggested edit on a page of the reader's: the agent as the app names them, the page as what.
       const r = e.row;
@@ -367,6 +411,9 @@ export function reasonIcon(kind: InboxReason['kind'], size = 12): ReactNode {
       return <ZapIcon size={size} />;
     case 'call':
       return <VideoIcon size={size} />;
+    case 'course':
+    case 'signoff':
+      return <GraduationCapIcon size={size} />;
     case 'suggestion':
       return <PencilIcon size={size} />;
     case 'moved':
@@ -431,6 +478,7 @@ export const InboxRow = memo(function InboxRow({
     f.column ? `Status: ${f.column.name}` : null,
     f.reason?.label,
     f.due ? actionDueWords(f.due, clock)?.text : null,
+    entry.kind === 'Course' ? courseWords(entry.row, clock).join('. ') : null,
     f.ai ? `${f.who}, AI${f.ai.forYou ? ', for you' : ''}` : f.who,
     `In ${appName}, ${[f.item, ...f.where].join(', ')}${f.local ? `, ${SIDEBAR_LABELS.thisBrowser}` : ''}`,
   ]
@@ -511,6 +559,7 @@ export const InboxRow = memo(function InboxRow({
             </span>
           ) : null}
           {f.due ? <DueTag due={f.due} /> : null}
+          {entry.kind === 'Course' ? <CourseTags course={entry.row} /> : null}
           <Tooltip label={`${appName} › ${path}`}>
             <span className="flex min-w-0 items-center gap-1">
               <AppMark app={entry.row.app} size={13} />
@@ -540,29 +589,7 @@ export function AiChip({ forYou }: { forYou: boolean }) {
   return <SharedAiChip forYou={forYou} data-inbox-ai="" />;
 }
 
-/** An action's or card's due day, as its editor says it ("Due today", "Due Thu 3 Dec"), in the reader's zone: red
- *  once past, and the word "Due" carries it, so it never rests on colour alone. Nothing until the clock is read. */
-export function DueTag({ due }: { due: string }) {
-  const now = useNow();
-  const words = now ? actionDueWords(due, now) : null;
-  if (!words) return null;
-  const past = words.tone === 'past';
-  return (
-    <>
-      <span
-        data-inbox-due={words.tone}
-        className={`shrink-0 font-medium ${
-          past ? 'text-red-700 dark:text-red-300' : 'text-slate-600 dark:text-slate-300'
-        }`}
-      >
-        {words.text}
-      </span>
-      <span aria-hidden className="shrink-0 text-slate-300 dark:text-slate-600">
-        ·
-      </span>
-    </>
-  );
-}
+export { DueTag, courseWords } from './InboxRowTags';
 
 /** Why the row is here: an icon and its words, so it never rests on colour alone. */
 export function Status({ reason }: { reason: InboxReason }) {
@@ -616,7 +643,7 @@ function InboxTime({ at }: { at: number }) {
   );
 }
 
-type LeadGlyph = 'form' | 'watch' | 'call' | 'automation';
+type LeadGlyph = 'form' | 'watch' | 'call' | 'automation' | 'course';
 
 /** The glyph a row with nobody behind it shows. */
 export const leadGlyph = (e: InboxEntry): LeadGlyph =>
@@ -626,7 +653,9 @@ export const leadGlyph = (e: InboxEntry): LeadGlyph =>
       ? 'call'
       : e.kind === 'AutomationNotice'
         ? 'automation'
-        : 'form';
+        : e.kind === 'Course'
+          ? 'course'
+          : 'form';
 
 /** The person behind the row on a disc (their Google picture where they have one, over their colour darkened until
  *  white reads at AA; a quiet disc without one), or a form's glyph on a tile. Decorative: the row says who in words. */
@@ -670,6 +699,8 @@ export function Lead({
           <VideoIcon size={iconSize} />
         ) : glyph === 'automation' ? (
           <ZapIcon size={iconSize} />
+        ) : glyph === 'course' ? (
+          <GraduationCapIcon size={iconSize} />
         ) : (
           <FormIcon size={iconSize} />
         )}

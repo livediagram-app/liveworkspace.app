@@ -271,6 +271,19 @@ export function mergeSlides(deck: Deck, added: readonly Slide[]): Deck {
 }
 
 /**
+ * A template's slides seated on the tab it just landed on (docs/specs/012-collaboration/presentation-mode.md "A
+ * template replaces the slides its empty tab still names"): a template lands only on an empty tab, so every slide the
+ * deck already holds on it shows nothing (an undone template's, or one whose elements were all deleted) and is
+ * dropped; then the template's own go on after the rest, as `mergeSlides` adds them. Slides on other tabs keep their
+ * places. The same deck when there is nothing to drop or add.
+ */
+export function seatTemplateSlides(deck: Deck, tabId: string, added: readonly Slide[]): Deck {
+  const kept = deck.slides.filter((s) => s.tabId !== tabId);
+  const cleared = kept.length === deck.slides.length ? deck : { slides: kept };
+  return mergeSlides(cleared, added);
+}
+
+/**
  * A stored presentation (serialised, or null) with slides merged into its first deck (`mergeSlides`), any later deck
  * kept as it was; and the slides that were actually added.
  */

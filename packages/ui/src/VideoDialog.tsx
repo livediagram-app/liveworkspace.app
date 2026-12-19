@@ -2,8 +2,8 @@
 
 // A video in a dialog centred over the page (owner, 2026-11-17: modals open in the middle), under the illustrated hero
 // header: the art, the title and a line under it, the page's own actions (a walkthrough's Share) beside Full Screen,
-// and Close. Then the video with the browser's own controls. A walkthrough plays in it from the editor's Tools and from
-// the Explorer's library alike, and an app's tour from its landing hero (liveworkspace/docs/specs/006-media/tours.md
+// then Help and Close in one pill. Then the video with the browser's own controls. A walkthrough plays in it from
+// the editor's Tools and from the Explorer's library alike, and an app's tour from its landing hero (liveworkspace/docs/specs/006-media/tours.md
 // "The player"), which adds its poster, its own events, a layer over the video (loading, an error) and its chapters
 // under it.
 //
@@ -37,6 +37,7 @@ export function VideoDialog({
   meta,
   src,
   actions,
+  help,
   onClose,
   poster,
   videoRef,
@@ -49,6 +50,8 @@ export function VideoDialog({
   meta?: ReactNode;
   src: string;
   actions?: ReactNode;
+  /** Its Help, the app's help link in its `header` look (or a HeaderHelpLink), in the pill with the close. */
+  help?: ReactNode;
   onClose: () => void;
   /** Shown until the first frame. */
   poster?: string;
@@ -103,6 +106,7 @@ export function VideoDialog({
             </Tooltip>
           }
           subtitle={meta}
+          help={help}
           onClose={onClose}
           actions={
             <>

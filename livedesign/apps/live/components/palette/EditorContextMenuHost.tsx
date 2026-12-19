@@ -14,6 +14,7 @@ import { useEditorContext } from '@/app/design/[id]/EditorContext';
 import { useColourPalette } from '@/hooks/ui/useColourPalette';
 import { getTheme, shapeColorPresets, tableColorPresets, themeChartPalette } from '@/lib/themes';
 import { canEditSankey } from '@/lib/sankey-edit';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // Lazy like the other heavy editor chrome: the menu's chunk loads on the
 // first right-click, not with the page.
@@ -34,6 +35,7 @@ const ReadOnlyElementMenuHost = dynamic(
 // EditorModals / EditorAnchoredPopovers — and resolves the selection
 // member set the menu's multi variant acts on.
 export function EditorContextMenuHost() {
+  const { appearance } = useAppearance();
   const {
     contextMenu,
     activeTab,
@@ -98,6 +100,7 @@ export function EditorContextMenuHost() {
     commitFinish,
     previewRotation,
     commitRotation,
+    commitContainer,
     commitMarker,
     previewMarker,
     commitMarkerSize,
@@ -218,7 +221,7 @@ export function EditorContextMenuHost() {
     ctxSelectedEl.shape === 'sankey' &&
     canEditSankey(can, ctxSelectedEl)
       ? {
-          palette: themeChartPalette(getTheme(activeTab.theme)),
+          palette: themeChartPalette(getTheme(activeTab.theme, appearance)),
           onEditFlows: setSankeyFlowsOpenForId,
           onSetNodeColor: sankey.setSankeyNodeColorSelected,
           onSetOption: sankey.setSankeyOptionSelected,
@@ -333,6 +336,7 @@ export function EditorContextMenuHost() {
       onCommitFinish={commitFinish}
       onPreviewRotation={previewRotation}
       onCommitRotation={commitRotation}
+      onSetContainer={commitContainer}
       onSetMarker={commitMarker}
       onPreviewMarker={previewMarker}
       onSetMarkerSize={commitMarkerSize}
@@ -364,11 +368,11 @@ export function EditorContextMenuHost() {
       }
       onSetLegendItems={setLegendItemsSelected}
       sankey={sankeyMenu}
-      chartThemeRamp={themeChartPalette(getTheme(activeTab.theme))}
+      chartThemeRamp={themeChartPalette(getTheme(activeTab.theme, appearance))}
       onSetChecklistItems={setChecklistItemsSelected}
       onToggleChecklistItem={toggleChecklistItem}
       onSetHeroCaption={setHeroCaptionSelected}
-      shapeColorPresets={shapeColorPresets(getTheme(activeTab.theme))}
+      shapeColorPresets={shapeColorPresets(getTheme(activeTab.theme, appearance))}
       onApplyShapeColorPreset={commitShapeColorPreset}
       onPreviewShapeColorPreset={previewShapeColorPreset}
       onResetShapeStyle={resetShapeStyleSelected}
@@ -387,7 +391,7 @@ export function EditorContextMenuHost() {
       }}
       onApplyCodeTheme={commitCodeTheme}
       onPreviewCodeTheme={previewCodeTheme}
-      tableColorPresets={tableColorPresets(getTheme(activeTab.theme))}
+      tableColorPresets={tableColorPresets(getTheme(activeTab.theme, appearance))}
       onApplyTablePreset={commitTablePreset}
       onPreviewTablePreset={previewTablePreset}
       onApplyChartPalette={commitChartPalette}

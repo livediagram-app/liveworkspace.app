@@ -31,11 +31,13 @@ words). The page tools replace livedocuments' element and page-layout tools:
 | `list_labels`          | The knowledgebase's labels: each one's name, colour and how many pages carry it, most used first.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `change_labels`        | Makes, renames, recolours and deletes the knowledgebase's labels, by name, in order, with a person's rules; answers the labels as they then are.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `label_page`           | Puts labels on a page and takes them off, by name, making any label the knowledgebase does not have yet. Changes none of the page's writing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `list_courses`         | The knowledgebase's [courses](../030-knowledgebase/courses.md): each one's id, title, Draft or Open, who it is for and its counts (assigned, started, passed).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `assign_course`        | Sets who a course is for: Everyone in the Team, The Whole Organisation, or Chosen People by name or account id (`people` the whole list, or `add` and `remove`). An Editor's connection; Everyone and The Organisation need an admin in person, so a token is refused them.                                                                                                                                                                                                                                                                                                                                                                                    |
 | `set_ai_editing`       | Sets the knowledgebase's [AI Editing](../030-knowledgebase/ai-editing.md) (`suggest`, `unverified`, `any`) and Remove Verification When AI Edits, only when the person asks. An Editor's connection with `write` only; recorded in History.                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
-- Scopes: `read` (get, list, search, read, report, list comments, list labels), `suggest` (plus create, suggest,
-  request approval, change comments, move a Never Verified page, and make labels and put them on pages), `write` (plus write, move any page, and trash, list and
-  restore pages in the page Trash). A connection's
+- Scopes: `read` (get, list, search, read, report, list comments, list labels, list courses), `suggest` (plus create, suggest,
+  request approval, change comments, move a Never Verified page, and make labels and put them on pages), `write` (plus write, move any page, trash, list and
+  restore pages in the page Trash, and say who a course is for). A connection's
   scopes follow from its token and its person's role alone, and nobody grants them (owner 2026-11-30, Work Tracker
   1542): a read-only token, or a Viewer's, holds `read`; a Participant's full token `read` and `suggest`; an
   Editor's full token all three. How far `write` reaches is the knowledgebase's [AI Editing](../030-knowledgebase/ai-editing.md),
@@ -49,6 +51,10 @@ words). The page tools replace livedocuments' element and page-layout tools:
 - **Trash for agents** (owner 2026-12-07, Work Tracker 1626): `trash_page` moves a page and its subpages to the page
   Trash through `POST trash/<page>`, as the editor's Delete does, and `list_page_trash` and `restore_page` let an agent
   undo its own move. No tool deletes a page forever or empties the Trash: those stay a person's, in the editor.
+  The CLI does what the tools do (Work Tracker 1885): `liveknowledge trash <kb> <page>` moves a page and its subpages
+  in (by id or a title one page alone has; an ambiguous title and a locked page are refused as the api refuses them),
+  `trash <kb>` with no page lists the page Trash, and `restore <kb> <page>` brings one back. All three are in
+  `liveknowledge --help` and the knowledgebase guide.
 - **Moving drafts with `suggest`** (owner 2026-11-24, [Moving pages with the suggest scope](#moving-pages-with-the-suggest-scope)):
   an agent that made pages with `create_page` arranges them with `move_page`.
 - **What two pages disagree on** (owner 2026-11-24, [Conflicts for agents](#conflicts-for-agents)): every
@@ -211,6 +217,7 @@ each email on its page in a knowledgebase of the emails a product sends.
 
 `liveknowledge` mirrors the tools: `pages`, `search`, `read`, `new`, `suggest`, `write`, `move`, `context`, `gap`,
 `labels` (list_labels, change_labels), `label` (label_page),
+`courses` (list_courses), `assign` (assign_course: `--everyone`, `--organisation`, `--people`, `--add`, `--remove`),
 `approval` (request_approval), `comments` (list_page_comments), `discuss` (change_page_comments),
 `ai-editing` (set_ai_editing; `document create --ai-editing` sets it at the making), and `import <folder|zip>` and `export <dir>` (a knowledgebase as a folder of Markdown, links relative), so a knowledgebase can be kept
 beside a repository. Each command takes what its tool takes: `pages --labels --limit --offset`, `read` printing a page's labels

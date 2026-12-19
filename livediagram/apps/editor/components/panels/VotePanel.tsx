@@ -59,6 +59,7 @@ export function VotePanel({
   readOnly,
   canVote,
   dismissOnOutside = true,
+  inTools = false,
 }: {
   vote: TabVote;
   // The active tab's elements, only to resolve a voted id to a label.
@@ -100,6 +101,8 @@ export function VotePanel({
   // False while the activity runs on a desktop: only the button closes it
   // (docs/specs/012-collaboration/session-tools.md "The Session strip").
   dismissOnOutside?: boolean;
+  // Drawn inside the footer's Tools as its session tool (docs/specs/012-collaboration/session-tools.md).
+  inTools?: boolean;
 }) {
   const showResults = vote.revealed;
 
@@ -114,6 +117,7 @@ export function VotePanel({
       popoverOpen
       popoverAnchor={popoverAnchor}
       asPopover
+      inTools={inTools}
       popoverWidth="w-72"
       dismissOnOutside={dismissOnOutside}
       onPopoverClose={onPopoverClose}

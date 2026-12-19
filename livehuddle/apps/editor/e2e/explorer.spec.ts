@@ -12,7 +12,7 @@ import {
 const FILES_TAB = /^Files\s*[\d,]*$/;
 
 // What livehuddle owns of the shared Explorer (@liveworkspace/explorer, liveworkspace/docs/specs/004-index/one-explorer.md): the
-// editor's Explorer panel around the open canvas, Offline in it for the canvases the index never sees (the old
+// editor's Explorer panel around the open canvas, its card for one the index never sees (the old
 // /offline page only redirects to the Explorer's Offline view), and a canvas opened from the Explorer at /explorer (liveworkspace's page, from its site build, listing what the
 // index holds through /api/index on this origin).
 
@@ -26,7 +26,7 @@ async function showView(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
-// My Work opens on its Dashboard (one-explorer.md "A space's Dashboard"), files or none; its list is the Files tab.
+// My Work opens on its Files, its first tab (Work Tracker 1895); pressing the open tab again keeps it.
 async function showMyWorkFiles(page: Page): Promise<void> {
   await showView(page, 'My Work');
   await page.getByRole('tab', { name: FILES_TAB }).click();
@@ -130,39 +130,27 @@ async function keepInThisBrowser(page: Page, name: string): Promise<void> {
   );
 }
 
-test('Offline lists the canvases kept here, opens one, and deletes one after asking', async ({
+test('the panel shows a canvas kept here as its open item, and its menu deletes it after asking', async ({
   page,
   pageErrors,
 }) => {
   test.setTimeout(60_000);
   await keepInThisBrowser(page, 'Kept on this laptop');
-  await startBlankDocument(page);
+  await page.goto('/document/offline-this-browser-1');
+  await page.locator(CANVAS).waitFor({ timeout: 30_000 });
   await dismissQuickTour(page);
 
-  // The panel's rail has Offline with their count, and its pane lists them in place: the editor stays.
-  await openExplorerPanel(page);
-  const rail = page.getByRole('navigation', { name: 'Explorer sections' });
-  const thisBrowser = rail.getByRole('button', { name: 'Offline (1)' });
-  await thisBrowser.click();
-  await expect(page.getByRole('list', { name: 'Offline' })).toBeVisible();
-  expect(page.url()).not.toMatch(/\/offline/);
-
-  // Each opens in the editor.
-  const kept = page.getByRole('button', { name: 'Kept on this laptop', exact: true });
-  await kept.click();
-  await page.waitForURL(/\/document\/offline-this-browser-1/);
-  await page.locator(CANVAS).waitFor({ timeout: 30_000 });
-
-  // Nothing else holds it, so Delete asks first, then removes it for good, and the section goes with it. The index
-  // never holds a canvas kept here, but the panel still shows its Current space card, read from Offline.
-  await page.getByRole('button', { name: 'Explorer', exact: true }).click();
-  await rail.getByRole('button', { name: 'Offline (1)' }).click();
-  await expect(page.getByRole('region', { name: 'Current space' })).toHaveCount(1);
-  await page.getByRole('button', { name: 'Delete Kept on this laptop' }).click();
+  // The index never holds a canvas kept here, but the panel's This Space still shows its card, read from Offline; the
+  // panel is a mini dashboard now (Work Tracker 1858), with no rail and no Offline list of its own.
+  const current = await openExplorerPanel(page);
+  await expect(current.getByText('Kept on this laptop')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Explorer sections' })).toHaveCount(0);
+  await current.getByRole('button', { name: 'Space menu' }).click();
+  await page.getByRole('menuitem', { name: /Delete Space/ }).click();
   const confirm = page.getByRole('dialog', { name: 'Delete this space from this browser?' });
   await expect(confirm).toBeVisible();
-  await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(rail.getByRole('button', { name: /^Offline/ })).toHaveCount(0);
+  await confirm.getByRole('button', { name: 'Cancel' }).click();
+  await expect(confirm).toHaveCount(0);
   expectNoPageErrors(pageErrors);
 });
 

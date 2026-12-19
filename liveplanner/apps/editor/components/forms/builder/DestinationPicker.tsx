@@ -314,6 +314,8 @@ function DashedAdd({
       <button
         type="button"
         onClick={onClick}
+        // Read as "<label>, 7": the count's chip would otherwise run into the label's last word.
+        aria-label={`${label}, ${count}`}
         className="-mt-1 flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-3 text-[13px] font-medium text-slate-600 transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-600 dark:text-slate-300 dark:hover:border-brand-500/60 dark:hover:bg-brand-500/10 dark:hover:text-brand-200"
       >
         <PlusIcon size={13} />

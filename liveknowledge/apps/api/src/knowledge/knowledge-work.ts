@@ -6,7 +6,8 @@ import type { ItemSql } from '@liveworkspace/index-app';
 // `watch` (watching.md): key `inbox`, the updates' push; key `daily`, the reach check and the digests (watch-work.ts).
 // `source` (search-and-ask.md "Sources"): key `~sync`, the set of sources; any other key, one source's read
 // (source-work.ts).
-export type WorkKind = 'conflict' | 'review-email' | 'watch' | 'source';
+// `courses` (courses.md "Where it shows"): key `inbox`, the open courses' push to the index (course-push.ts).
+export type WorkKind = 'conflict' | 'review-email' | 'watch' | 'source' | 'courses';
 export type Work = { kind: WorkKind; key: string; dueAt: number; payload: string };
 
 /** Owe a piece of work at `dueAt`; one already owed keeps its earlier time and its own payload (a conflict check's

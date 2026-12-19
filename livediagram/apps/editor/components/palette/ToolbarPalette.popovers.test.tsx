@@ -9,10 +9,19 @@ import { PALETTE_ADD_HANDLER_KEYS, type PaletteAddHandlers } from './palette-add
 import { ToolbarPalette } from './ToolbarPalette';
 import { HOVER_OPEN_MS } from './CategoryBar';
 
-// An editor with the Library, so the strip shows its button (an empty one is enough).
+// An editor whose Library holds an item, so the strip shows its button (libraries.md "Only when something is saved").
 vi.mock('@liveworkspace/workbench/components/library/LibraryProvider', () => ({
   useLibrary: () => ({
-    state: { status: 'ready', items: [], teams: [], hidden: 0, legacyWritable: false },
+    state: {
+      status: 'ready',
+      items: [
+        { id: 'saved', scope: 'personal', teamId: null, folder: '', title: 'Saved', kinds: [] },
+      ],
+      apart: [],
+      teams: [],
+      hidden: 0,
+      legacyWritable: false,
+    },
     notice: null,
     reload: () => {},
     ensureLoaded: () => {},
@@ -123,7 +132,7 @@ describe('a category opening closes the strip’s other popovers', () => {
     expect(searchPopover()).toBeNull();
     fireEvent.click(button('Selection mode'));
     expect(selectionMenu()).not.toBeNull();
-    fireEvent.focus(button('Pen'));
+    fireEvent.focus(button('Draw'));
     expect(selectionMenu()).toBeNull();
   });
 });

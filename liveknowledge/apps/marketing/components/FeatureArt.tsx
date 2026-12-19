@@ -3,6 +3,7 @@
 // motion is the fa-* loops in app/feature-art/core.css, still under prefers-reduced-motion.
 export { PagesArt } from './feature-art/pages';
 export { TrustArt } from './feature-art/trust';
+export { CoursesArt } from './feature-art/courses';
 export { AskArt } from './feature-art/ask';
 export { AgentsArt } from './feature-art/agents';
 export { ImportExportArt } from './feature-art/import-export';

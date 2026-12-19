@@ -11,12 +11,14 @@ import {
   type Item,
   type ItemFilters,
   type ItemListQuery,
+  type ListCounts,
   type SharedListQuery,
   type TeamAuditEvent,
   type TeamAuditQuery,
   type HistoryQuery,
   type ItemEvent,
   type HomeLayout,
+  type ItemCall,
   type ItemPresence,
   type LiveNowItem,
   PINS_MAX,
@@ -29,6 +31,8 @@ import {
   isSpaceActivityType,
   spaceDashCount,
   type SpaceActivityType,
+  type SpaceCourse,
+  type SpaceCourses,
   type SpaceDash,
   type SpaceDashLinkLevel,
 } from '@liveworkspace/index-client';
@@ -113,6 +117,8 @@ export type FakeIndex = {
   // Home's dashboard: the pinned ids in order, the saved layout, Live Now's rows and the live calls by item id.
   pins: string[];
   home: { layout: HomeLayout | null; live: LiveNowItem[]; calls: Record<string, ItemPresence> };
+  // Each item's live call, as GET /items/:id/calls answers it (the editors' panel's Here Now).
+  itemCalls: Record<string, ItemCall>;
 };
 
 const abortError = () => new DOMException('The operation was aborted.', 'AbortError');
@@ -131,15 +137,19 @@ export function createFakeIndex(
     calls?: Record<string, ItemPresence>;
     /** Share links on the seeded items, for the Dashboard's Shared by Link (Work Tracker 1687). */
     links?: { itemId: string; level: SpaceDashLinkLevel; public?: boolean; expiresAt?: number }[];
+    /** A space's courses, for its Courses tab. */
+    courses?: SpaceCourse[];
   } = {},
 ): FakeIndex {
   const pins = seed.pins ?? [];
   const home = { layout: seed.layout ?? null, live: seed.live ?? [], calls: seed.calls ?? {} };
+  const itemCalls: Record<string, ItemCall> = {};
   const audit = seed.audit ?? [];
   const auditFiles = seed.auditFiles ?? [];
   const items = seed.items ?? [];
   const events = seed.events ?? [];
   const folders = seed.folders ?? [];
+  const spaceCourses = seed.courses ?? [];
   const placementDefaults = new Map(Object.entries(seed.defaults ?? {}));
   const calls: Call[] = [];
   const fail = new Map<string, IndexError>();
@@ -153,6 +163,8 @@ export function createFakeIndex(
     updates: [],
     calls: [],
     notices: [],
+    courses: [],
+    signOffs: [],
   };
 
   function answer<T>(
@@ -272,6 +284,7 @@ export function createFakeIndex(
           nextCursor: string | null;
           mostUsed?: Item[];
           mine?: { count: number; more: boolean };
+          counts?: ListCounts;
           any?: boolean;
           newest?: Item[];
           dash?: {
@@ -289,6 +302,13 @@ export function createFakeIndex(
         if (query.mine && !query.cursor) {
           const own = select({ view: 'all', app: query.app }).length;
           result.mine = { count: Math.min(own, query.mine), more: own > query.mine };
+        }
+        // A space root's counts beside its first page: the root's list in all, and each app's items in the whole space
+        // (the list an app chip's Opens in reads), the index's cap never reached here.
+        if (query.counts && !query.cursor) {
+          const apps: ListCounts['apps'] = {};
+          for (const i of select({ ...query, view: 'all' })) apps[i.app] = (apps[i.app] ?? 0) + 1;
+          result.counts = { apps, appsMore: false, total: select(query).length, more: false };
         }
         if (query.any && !query.cursor)
           result.any = select({ view: 'search', app: query.app }).length > 0;
@@ -362,8 +382,23 @@ export function createFakeIndex(
         const { slice, next } = page(folders, query.limit, query.cursor);
         return { folders: slice.map((f) => ({ ...f })), nextCursor: next };
       }),
+    itemCalls: (itemId: string, options: { signal?: AbortSignal } = {}) =>
+      answer('itemCalls', [itemId], options.signal, () => ({
+        live: itemCalls[itemId] ?? null,
+        meetings: [],
+      })),
     listPins: (options: { signal?: AbortSignal } = {}) =>
       answer('listPins', [], options.signal, () => ({ pins: pinnedItems() })),
+    // A space's Courses tab (space-courses.ts): no courses unless a test seeds them, so the tab stays hidden.
+    spaceCourses: (
+      space: { team: string } | { organisation: string },
+      options: { signal?: AbortSignal } = {},
+    ): Promise<SpaceCourses> =>
+      answer('spaceCourses', [space], options.signal, () => ({
+        courses: spaceCourses.map((c) => ({ ...c })),
+        admin: true,
+        name: '',
+      })),
     // A space's Dashboard (space-dash.ts), worked out from the seeded items and events: the space's live items, never a
     // link's; the counts, the last changed eight and the newest events of the space's types.
     spaceDash: (
@@ -466,6 +501,10 @@ export function createFakeIndex(
               editor: e.actorId ? { id: e.actorId, name: e.actorName ?? null } : null,
               item: { ...byId.get(e.itemId!)! },
             })),
+          // Live Now's rows, every space's: the seeded ones.
+          ...(home.live.length > 0
+            ? { live: home.live.map((l) => ({ ...l, item: { ...l.item } })) }
+            : {}),
         };
       }),
 
@@ -549,6 +588,8 @@ export function createFakeIndex(
         calls: (inbox.calls ?? []).filter((c) => !query.app || c.app === query.app),
         notices: (inbox.notices ?? []).filter((n) => !query.app || n.app === query.app),
         cardNotices: (inbox.cardNotices ?? []).filter((n) => !query.app || n.app === query.app),
+        courses: (inbox.courses ?? []).filter((c) => !query.app || c.app === query.app),
+        signOffs: (inbox.signOffs ?? []).filter((o) => !query.app || o.app === query.app),
         // The read state the index keeps for an account (inbox-reading.md), when a test sets it.
         ...(inbox.read
           ? {
@@ -761,5 +802,6 @@ export function createFakeIndex(
     count: (method) => calls.filter((c) => c.method === method).length,
     pins,
     home,
+    itemCalls,
   };
 }

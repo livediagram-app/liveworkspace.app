@@ -104,3 +104,31 @@ describe('a received tab-saved', () => {
     expect(() => receive(['t1'])).not.toThrow();
   });
 });
+
+// A save too large to relay (livedesign's delta-saves.md "A save too large to relay"): its ops never came, so its
+// tab-saved carries refetch and a session with the tab loaded reads that tab again rather than adopting the save.
+describe('a received tab-saved asking for a refetch', () => {
+  it('reads the tab again, for a loaded tab only, without adopting the save', () => {
+    const resyncFromServer = vi.fn(async () => {});
+    const onSaved = vi.fn();
+    const opts = (loaded: string[]) =>
+      ({
+        markSeen: vi.fn(),
+        loadedTabIdsRef: { current: new Set(loaded) },
+        saveBaseline: {
+          tabs: { current: [stored] },
+          name: { current: 'Board' },
+          journal: { current: createRemoteOpJournal() },
+        },
+        receiveTabSaved: onSaved,
+        resyncFromServer,
+      }) as unknown as RoomConnectionOptions;
+    const op: RoomOp = { ...saved, digest: '0'.repeat(64), refetch: true };
+    expect(roomOpIsWellFormed(op)).toBe(true);
+    receiveRoomOp('peer', op, {} as PresenceCoalescer, opts(['t1']), { current: new Map() });
+    receiveRoomOp('peer', op, {} as PresenceCoalescer, opts([]), { current: new Map() });
+    expect(resyncFromServer).toHaveBeenCalledTimes(1);
+    expect(resyncFromServer).toHaveBeenCalledWith({ tabIds: ['t1'] });
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+});

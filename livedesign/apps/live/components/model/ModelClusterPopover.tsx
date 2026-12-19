@@ -4,9 +4,11 @@
 // estimate"): Parts, View, Snap, Ask AI and the print estimate open their panels through the shared PopoverOrSheet,
 // as every cluster popover does: hanging above the button with an arrow to it on a desktop, a drawer on a phone. Each
 // wears an illustrated header (HeroDialogHeader); an optional footer stays in sight however far the body scrolls.
-// Escape or a press outside closes it (the button's own press toggles it).
+// Escape or a press outside closes it (the button's own press toggles it). Its Help and the close share one pill
+// (liveworkspace/docs/specs/022-interface-design/close-button.md "Help and the close, one well").
 import { useId, type ReactNode } from 'react';
 import { HERO_TOKEN_STYLE, HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { PopoverOrSheet } from '@liveworkspace/workbench/components/primitives/PopoverOrSheet';
 
 export function ModelClusterPopover({
@@ -50,6 +52,7 @@ export function ModelClusterPopover({
             titleId={titleId}
             title={title}
             subtitle={subtitle}
+            help={<HelpArticleLink article="modelPages" variant="header" />}
             onClose={() => onClose(true)}
             underHandle={sheet}
             className="gap-2.5 px-3!"

@@ -192,7 +192,7 @@ export function SequenceDialog({
         titleId={titleId}
         title="Sequence Diagram"
         subtitle="Who calls whom, in order. Write the messages top to bottom and the diagram lays itself out."
-        actions={<HelpArticleLink article="sequenceDiagram" variant="labelled" />}
+        help={<HelpArticleLink article="sequenceDiagram" variant="header" />}
         onClose={close}
         underHandle
       />

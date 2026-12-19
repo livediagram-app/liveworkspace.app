@@ -25,6 +25,7 @@ const api = vi.hoisted(() => ({
   url: vi.fn(),
   release: vi.fn(),
   original: vi.fn(),
+  turn: vi.fn(),
 }));
 const offline = vi.hoisted(() => ({ value: false }));
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -36,6 +37,7 @@ vi.mock('@/lib/api/images', async () => {
     apiImageUrl: api.url,
     releaseImageUrl: api.release,
     apiImageOriginal: api.original,
+    apiTurnImage: api.turn,
   };
 });
 vi.mock('@/lib/offline/offline-store', () => ({
@@ -118,6 +120,7 @@ beforeEach(() => {
   });
   api.url.mockReset().mockResolvedValue('blob:pic');
   api.release.mockReset();
+  api.turn.mockReset();
   api.original.mockReset().mockResolvedValue(new Blob(['x'], { type: 'image/png' }));
 });
 afterEach(cleanup);
@@ -330,6 +333,58 @@ describe('the card panel, for an Editor or a Participant', () => {
     expect(onSave).toHaveBeenLastCalledWith([pic('b', true)]);
   });
 
+  // item-types.md "Turning a picture" (Work Tracker 1903): a picture's menu turns it; the row keeps its place, name
+  // and cover and takes the turned picture.
+  it('rotates and flips a picture from its menu, keeping its place and cover', async () => {
+    let finish: (v: unknown) => void = () => {};
+    api.turn.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+    const onSave = field([pic('a'), pic('b', true)]);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'More for b.png' }));
+    const names = screen.getAllByRole('menuitem').map((m) => m.textContent);
+    expect(names).toEqual([
+      'Open',
+      'Download',
+      'Remove Cover',
+      'Rotate Left',
+      'Rotate Right',
+      'Flip',
+      'Remove',
+    ]);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Rotate Right' }));
+    expect(api.turn).toHaveBeenCalledWith(SCOPE, 'b', 'right', 'b.png');
+    expect(await screen.findByRole('button', { name: /^Open b\.png.*, turning$/ })).toBeTruthy();
+    // One turn at a time.
+    fireEvent.click(screen.getByRole('button', { name: 'More for a.png' }));
+    expect(screen.getByRole('menuitem', { name: 'Flip' }).getAttribute('aria-disabled')).toBe(
+      'true',
+    );
+    await act(async () => finish({ id: 'b2', contentType: 'image/png', byteSize: 900 }));
+    expect(onSave).toHaveBeenLastCalledWith([
+      pic('a'),
+      { id: 'b2', name: 'b.png', size: 900, type: 'image/png', cover: true },
+    ]);
+    expect(screen.queryByRole('button', { name: /turning$/ })).toBeNull();
+  });
+
+  it('says a turn that failed, and takes an odd answer as a PNG', async () => {
+    const { ImageUploadError } = await import('@/lib/api/images');
+    api.turn.mockRejectedValueOnce(new ImageUploadError('upload_failed'));
+    const onSave = field([pic('a')]);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'More for a.png' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Flip' }));
+    expect(await screen.findByText("The image couldn't be turned. Try again.")).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+    api.turn.mockResolvedValueOnce({ id: 'a2', contentType: 'image/bmp', byteSize: 10 });
+    fireEvent.click(screen.getByRole('button', { name: 'More for a.png' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Rotate Left' }));
+    await flush();
+    expect(onSave).toHaveBeenLastCalledWith([
+      { id: 'a2', name: 'a.png', size: 10, type: 'image/png' },
+    ]);
+  });
+
   it('clears the field when its last picture is removed', () => {
     const onSave = field([pic('a')]);
     fireEvent.click(screen.getByRole('button', { name: 'More for a.png' }));
@@ -375,6 +430,7 @@ describe('the card panel, for an Editor or a Participant', () => {
     expect(screen.getByRole('menuitem', { name: 'Download' })).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: 'Remove' })).toBeTruthy();
     expect(screen.queryByRole('menuitem', { name: 'Set as Cover' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Rotate Left' })).toBeNull();
     open.mockRestore();
   });
 

@@ -97,13 +97,19 @@ export function viewList(
   const inTree = (folder: string) => (i: ShownItem) =>
     i.folderId !== null && (lens?.subtree ?? new Set([folder])).has(i.folderId);
   const items =
-    (query: Parameters<IndexClient['listItems']>[0]): ListLoader =>
+    (query: Parameters<IndexClient['listItems']>[0], counted = false): ListLoader =>
     async (cursor, signal) => {
-      const res = await client.listItems({ ...query, ...page(cursor) }, { signal });
+      // A space root asks the index, beside its first page, how many items the whole root holds (Work Tracker 1899).
+      const counts = counted && !cursor ? { counts: true } : {};
+      const res = await client.listItems({ ...query, ...page(cursor), ...counts }, { signal });
       const kept = several
         ? res.items.filter((i) => (allowed ?? several).includes(i.app))
         : res.items;
-      return { items: kept, nextCursor: res.nextCursor };
+      return {
+        items: kept,
+        nextCursor: res.nextCursor,
+        ...(res.counts ? { counts: res.counts } : {}),
+      };
     };
   const key = (...parts: (string | undefined)[]) =>
     [only ?? several?.join('+') ?? 'all', ...parts, ...(lens ? ['lens', lens.key] : [])].join(':');
@@ -131,10 +137,10 @@ export function viewList(
           enabled: true,
         };
       }
-      // My Work: my own items in no folder (its folders are rows from the folder tree).
+      // My Work: my own items in no folder (its folders are rows from the folder tree), counted whole for its Files tab.
       return {
         key: key('mine'),
-        load: items({ view: 'unsorted', team: 'personal' }),
+        load: items({ view: 'unsorted', team: 'personal' }, true),
         belongs: (i) => live(i) && narrowed(i) && i.folderId === null && i.teamId === null,
         enabled: true,
       };
@@ -245,9 +251,10 @@ export function viewList(
           enabled: true,
         };
       }
+      // The team's root, counted whole for its kind chips and Files tab.
       return {
         key: key('team', team),
-        load: items({ view: 'unsorted', team }),
+        load: items({ view: 'unsorted', team }, true),
         belongs: (i) => live(i) && narrowed(i) && i.teamId === team && i.folderId === null,
         enabled: true,
       };

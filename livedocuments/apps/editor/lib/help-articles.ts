@@ -47,6 +47,8 @@ export const HELP_ARTICLES = {
   apiTokens: 'account-and-data/api-tokens',
   trash: 'account-and-data/trash',
   importTabs: 'tabs/import-tabs',
+  // The tab menu's Add to Another picker (components/dialogs/TabOrganiseDialogs.tsx).
+  addTabToAnother: 'tabs/add-to-document',
   markdownImport: 'tools/markdown-import',
   // The Find bar's `?` (docs/specs/007-editor/find-and-replace.md "The bar").
   findAndReplace: 'tools/find-and-replace',
@@ -86,9 +88,7 @@ export const HELP_ARTICLES = {
   stacks: 'palette/stacks',
   conceptGraphics: 'palette/concept-graphics',
   palette: 'palette',
-  // Settings
   whatWeCollect: 'privacy-and-security/what-we-collect',
-  offlineMode: 'privacy-and-security/offline-mode',
   // Onboarding / empty states
   templates: 'canvas/templates',
   // Each page kind's Show Me links its own article (docs/specs/007-editor/pages-tour.md).
@@ -100,6 +100,16 @@ export const HELP_ARTICLES = {
   describeAPage: 'pages/describe-a-page',
   describeADocument: 'pages/describe-a-document',
   keyboardShortcuts: 'tips-and-tricks/keyboard-shortcuts',
+  // The Contents panel's Help: Working with Pages, where Contents is told.
+  workingWithPages: 'pages/working-with-pages',
+  // The Image dialog's Help (the palette's Image tool and every image picker).
+  images: 'palette/tools/images',
+  // The name prompt a guest sees before joining in.
+  guestIdentity: 'account-and-data/guest-identity',
+  // The Version History panel's Help.
+  versionHistory: 'tabs/version-history',
+  // Reader Insights' Help (docs/specs/012-collaboration/reader-insights.md).
+  readerInsights: 'collaboration/reader-insights',
   guestVsAccount: 'getting-started/guest-vs-account',
   // Load recovery (docs/specs/007-editor/load-recovery.md).
   documentNotLoading: 'troubleshooting/document-not-loading',
@@ -114,6 +124,26 @@ export type HelpArticleKey = keyof typeof HELP_ARTICLES;
 // the same article say the same thing, and a `?` never falls back to a bare
 // "Learn More" that tells the reader nothing about where it goes.
 export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description: string }> = {
+  workingWithPages: {
+    title: 'Learn about Contents',
+    description: 'Go to a page, reorder pages, and dock Contents or keep it as a button.',
+  },
+  images: {
+    title: 'Learn about images',
+    description: 'Upload an image, pick one from your gallery, or search for one.',
+  },
+  guestIdentity: {
+    title: 'Learn about guest identity',
+    description: 'How the app knows your name and your work before you sign in.',
+  },
+  versionHistory: {
+    title: 'Learn about Version History',
+    description: 'See earlier versions of a tab, compare them and restore one.',
+  },
+  readerInsights: {
+    title: 'Learn about Reader Insights',
+    description: 'See who opened a shared document and how far they read.',
+  },
   pagesTour: {
     title: 'Learn about the Pages Tour',
     description: 'What the tour shows you and how replaying works.',
@@ -194,6 +224,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   trash: {
     title: 'Learn about the Trash',
     description: 'How long deleted documents wait, and how to restore one.',
+  },
+  addTabToAnother: {
+    title: 'Learn about Add to Document',
+    description: 'Link this tab into another document, one live tab in both.',
   },
   importTabs: {
     title: 'Learn about importing tabs',
@@ -312,10 +346,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   whatWeCollect: {
     title: 'Learn about what we collect',
     description: "Exactly which anonymous events are sent, and what isn't.",
-  },
-  offlineMode: {
-    title: 'Learn about Offline Mode',
-    description: 'Documents saved only in this browser, and how to sync them.',
   },
   templates: {
     title: 'Learn about templates',

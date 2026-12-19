@@ -61,6 +61,7 @@ export function LayersPanel({
   hoverPreviewEnabled,
   showPreview,
   showCount,
+  inTools = false,
 }: {
   // Normalised layers, BOTTOM -> TOP (the data order); rendered reversed.
   layers: Layer[];
@@ -97,6 +98,8 @@ export function LayersPanel({
   // optional, so a document with many layers reads as a compact list.
   showPreview: boolean;
   showCount: boolean;
+  // Drawn inside the footer's Tools as the Layers tool (docs/specs/006-document/layers.md), not as a popover.
+  inTools?: boolean;
 } & Pick<MovablePanelPopoverProps, 'popoverOpen' | 'popoverAnchor' | 'onPopoverClose'>) {
   // Inline rename: which layer id is being edited. The draft text lives
   // inside InlineRenameInput, so a re-render of this panel mid-rename
@@ -226,6 +229,7 @@ export function LayersPanel({
       popoverOpen={popoverOpen}
       popoverAnchor={popoverAnchor}
       asPopover
+      inTools={inTools}
       dismissOnOutside
       onPopoverClose={onPopoverClose}
     >

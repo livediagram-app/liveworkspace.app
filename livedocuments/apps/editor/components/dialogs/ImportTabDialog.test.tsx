@@ -74,12 +74,17 @@ describe('ImportTabDialog, offered formats', () => {
     onClose: vi.fn(),
   };
 
-  it('offers JSON, Markdown, Word and PowerPoint', () => {
+  it('offers JSON, Markdown, Word, PowerPoint and PDF', () => {
     render(<ImportTabDialog {...props} />);
     expect(screen.getByRole('button', { name: /JSON/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Markdown/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Word.*Google Docs/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /PowerPoint.*Google Slides/ })).toBeTruthy();
+    expect(
+      screen.getByRole('button', {
+        name: /PDF.*A \.pdf from anywhere\. Becomes one picture per page\./,
+      }),
+    ).toBeTruthy();
   });
 
   it('opens straight at the one format it offers, with no way back to a list', () => {
@@ -161,7 +166,7 @@ describe('ImportTabDialog, Word and PowerPoint', () => {
     const file = new File(['x'], 'notes.docx');
     fireEvent.change(screen.getByTestId('file-import-input'), { target: { files: [file] } });
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-    expect(onImportFileFormat).toHaveBeenCalledWith('word', file, expect.any(Function));
+    expect(onImportFileFormat).toHaveBeenCalledWith('word', file, expect.any(Function), {});
   });
 
   it('shows the report after a PowerPoint import that left something out', async () => {
@@ -175,6 +180,50 @@ describe('ImportTabDialog, Word and PowerPoint', () => {
     });
     expect((await screen.findByTestId('import-report')).textContent).toContain('2 charts');
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  // docs/specs/020-import-export/pdf-import.md "The closing note".
+  it('opens the PDF panel and closes on its closing note, the page count', async () => {
+    const { onClose, onImportFileFormat } = openFile(/^PDF/, {
+      status: 'done',
+      summary: '12 pages imported as pictures.',
+    });
+    expect(screen.getByText('Import a PDF file.')).toBeTruthy();
+    expect(screen.getByText('Drop a PDF here')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /How PDF import works/ })).toBeTruthy();
+    // Not on an empty tab here: the tab keeps its kind, so no switch.
+    expect(screen.queryByRole('radiogroup', { name: 'Pages become' })).toBeNull();
+    const file = new File(['%PDF-'], 'brief.pdf');
+    fireEvent.change(screen.getByTestId('file-import-input'), { target: { files: [file] } });
+    const report = await screen.findByTestId('import-report');
+    expect(report.textContent).toContain('Import complete');
+    expect(report.textContent).toContain('12 pages imported as pictures.');
+    expect(onImportFileFormat).toHaveBeenCalledWith('pdf', file, expect.any(Function), {});
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('offers Pages Become on an empty tab and passes the choice', async () => {
+    const onImportFileFormat = vi.fn(async (): Promise<ImportOutcome> => ({ status: 'done' }));
+    render(
+      <ImportTabDialog
+        tabName="Notes"
+        onImportFile={vi.fn()}
+        onImportText={vi.fn()}
+        onImportFileFormat={onImportFileFormat}
+        choosesPdfKind
+        onClose={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^PDF/ }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Slides' }));
+    const file = new File(['%PDF-'], 'deck.pdf');
+    fireEvent.change(screen.getByTestId('file-import-input'), { target: { files: [file] } });
+    await waitFor(() =>
+      expect(onImportFileFormat).toHaveBeenCalledWith('pdf', file, expect.any(Function), {
+        pdfKind: 'slide',
+      }),
+    );
   });
 
   it('goes back to every format', () => {

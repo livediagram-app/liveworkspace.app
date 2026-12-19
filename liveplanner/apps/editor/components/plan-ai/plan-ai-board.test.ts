@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { applyBoardChanges, type BoardActions } from './plan-ai-board';
-import { ITEMS, SETUP, TYPES } from './plan-ai-fixtures';
+import { ITEMS, SETUP, TYPES, card } from './plan-ai-fixtures';
+import { readBoard } from './plan-ai-read';
 
 // Plan AI on a board (docs/specs/026-plan/plan-ai.md "On a board").
 
@@ -179,5 +180,43 @@ describe('applyBoardChanges on an All Cards or Archive board', () => {
     }
     expect(a.addItems).not.toHaveBeenCalled();
     expect(a.moveItems).not.toHaveBeenCalled();
+  });
+});
+
+// Work Tracker 1891: "assign the unassigned To Do cards" missed one. Every card the read marks Unassigned in the column
+// is listed, and a change for each is made, in one write.
+describe('a bulk ask over every card in a column', () => {
+  it('reaches every unassigned card in To Do, and only those', async () => {
+    const SAM = { id: 'p-sam', name: 'Sam Lee', color: '#2563eb' };
+    const items = new Map(
+      [
+        ...Array.from({ length: 15 }, (_, i) =>
+          card(`u${i}`, i + 1, { title: `Open ${i}`, status: 'todo' }),
+        ),
+        card('s', 16, { title: 'Taken', status: 'todo', assignee: SAM }),
+        card('d', 17, { title: 'Finished', status: 'done' }),
+      ].map((i) => [i.id, i]),
+    );
+    const read = readBoard({ setup: SETUP, items, types: TYPES });
+    const todo = read.slice(read.indexOf('Column "To Do"'), read.indexOf('Column "Done"'));
+    // What a model answers by reading the marks: one set per Unassigned card in the column.
+    const changes = todo
+      .split('\n')
+      .filter((l) => l.endsWith('| Unassigned'))
+      .map((l) => ({ op: 'set', item: /^- (\S+)/.exec(l)![1], fields: { Assignee: 'Sam Lee' } }));
+    expect(changes).toHaveLength(15);
+    const patchItems = vi.fn();
+    const a = actions({ patchItems });
+    const out = await applyBoardChanges({
+      setup: SETUP,
+      items,
+      types: TYPES,
+      changes,
+      actions: a,
+    });
+    expect(out.lines.filter((l) => !l.ok)).toEqual([]);
+    expect(patchItems).toHaveBeenCalledTimes(1);
+    const patched = (patchItems.mock.calls[0]![0] as { id: string }[]).map((p) => p.id);
+    expect(patched.sort()).toEqual(Array.from({ length: 15 }, (_, i) => `u${i}`).sort());
   });
 });

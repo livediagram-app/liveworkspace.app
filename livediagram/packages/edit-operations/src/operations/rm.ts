@@ -6,6 +6,8 @@
 import type { EditRejection } from '@livediagram/api-schema';
 import {
   endpointPosition,
+  isContainer,
+  withHeldContents,
   type ArrowElement,
   type Element,
   type ElementId,
@@ -115,13 +117,31 @@ export function applyRm(
   const resolved = resolveSome(state, target, operation, all === true);
   if ('rejection' in resolved) return resolved.rejection;
   for (const { id } of resolved.els) {
-    // An arrow already gone with an earlier target's cascade.
+    // An arrow already gone with an earlier target's cascade, or an element gone with its container.
     const el = state.byId.get(id);
     if (!el) continue;
+    // A container takes what it holds, as the editors' Delete does (docs/specs/024-agents/edit-operations.md): its
+    // contents by the one membership rule, nested containers with theirs, worked out before it goes. A locked member
+    // stays where it is.
+    const held = heldBy(state, el);
     const rejection = removeOne(state, el, keep === true, operation);
     if (rejection) return rejection;
+    for (const heldId of held) {
+      const member = state.byId.get(heldId);
+      if (!member || state.locked.has(heldId)) continue;
+      const removed = removeOne(state, member, keep === true, operation, { heldBy: el.id });
+      if (removed) return removed;
+    }
   }
   return null;
+}
+
+// What removing `el` takes with it as a container, in element order; none when it is not one.
+function heldBy(state: EditState, el: Element): ElementId[] {
+  if (!isContainer(el)) return [];
+  const elements = state.order.flatMap((id) => state.byId.get(id) ?? []);
+  const taken = withHeldContents(elements, new Set([el.id]));
+  return elements.filter((member) => member.id !== el.id && taken.has(member.id)).map((m) => m.id);
 }
 
 // Removes one element with its cascade; `removal` says why it went when no operation named it.

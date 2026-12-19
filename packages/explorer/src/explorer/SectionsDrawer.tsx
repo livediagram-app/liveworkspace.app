@@ -5,7 +5,8 @@
 // fetches it once the page is idle, and the bar as a press starts, so the drawer rises with the tap.
 
 import { useEffect, useRef } from 'react';
-import { DialogCloseButton, safeInset, useEscape, useFocusTrap } from '@liveworkspace/ui';
+import { HeaderCloseWell, safeInset, useEscape, useFocusTrap } from '@liveworkspace/ui';
+import { ExplorerHelp } from '../help-articles';
 import { Sidebar } from './Sidebar';
 import { GUTTER, SECTIONS_COPY } from './PhoneSections';
 
@@ -22,7 +23,7 @@ function useScrollLock() {
 }
 
 /** The sidebar on a phone: the whole screen, on the page's own ground (so its rows look as they do beside the pane),
- *  sliding in from the left, its name and close on top. */
+ *  sliding in from the left, its name and its Help and close pill on top. */
 export function SectionsDrawer({ id, onClose }: { id: string; onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null);
   // Focus goes to the panel once, as it opens, stays inside while it is open and goes back to the bar when it
@@ -50,7 +51,7 @@ export function SectionsDrawer({ id, onClose }: { id: string; onClose: () => voi
         <span className="text-base font-semibold text-slate-900 dark:text-slate-100">
           {SECTIONS_COPY.sidebar}
         </span>
-        <DialogCloseButton onClick={onClose} />
+        <HeaderCloseWell help={<ExplorerHelp article="explorerPage" />} onClose={onClose} />
       </div>
       <div style={GUTTER} className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-3">
         <Sidebar />

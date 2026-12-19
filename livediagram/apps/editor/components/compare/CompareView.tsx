@@ -7,7 +7,8 @@
 import { useDeferredValue, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { RevertResponse } from '@livediagram/api-schema';
 import type { Tab } from '@livediagram/document';
-import { Button, ConfirmPopover, DialogCloseButton, Select } from '@liveworkspace/ui';
+import { Button, ConfirmPopover, HeaderCloseWell, Select } from '@liveworkspace/ui';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { changeCount, compareEntries, type CompareEntry } from './compare-model';
 import { comparePicture } from './compare-picture';
@@ -324,7 +325,10 @@ export function CompareView({
             Swap
           </Button>
         </div>
-        <DialogCloseButton onClick={onClose} />
+        <HeaderCloseWell
+          help={<HelpArticleLink article="compareVersions" variant="header" />}
+          onClose={onClose}
+        />
       </div>
       <div className="relative flex min-h-0 flex-1">
         {/* On a phone the closed sheet sits under the picture, never over its zoom controls. */}

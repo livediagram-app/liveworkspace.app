@@ -43,7 +43,8 @@ import { accentOn, type PlanPalette } from '../plan-palette';
 import { BoardPreview, SHEET_TILES, SheetPreview } from '../PlanBoardPicker';
 import { DashboardLayoutPicture } from '../DashboardLayoutPicture';
 import { VisualisationPreview } from '../dashboard/slot-previews';
-import { FormStarterPicture } from '@liveplanner/template-previews';
+import { FormPicture, FormStarterPicture } from '@liveplanner/template-previews';
+import { suggestedTypeForms } from '@liveplanner/templates';
 import type { StarterId } from '@liveplanner/forms';
 import type { PlanVisualisation, SessionKindId } from '@liveplanner/items';
 import {
@@ -100,6 +101,16 @@ function Picture({ item, palette }: { item: StartItem; palette: PlanPalette }) {
     return <VisualisationPreview view={item.view} palette={palette} />;
   if (item.kind === 'session')
     return <SessionPicture palette={palette} sessionKind={item.sessionKind} />;
+  // A For You form: drawn from its own questions, its cover the card type's colour (lifted on a dark tab, as its chip).
+  if (item.kind === 'form' && item.typeForm)
+    return (
+      <FormPicture
+        accent={accentOn(item.typeForm.color, { card: palette.surface })}
+        questions={item.typeForm.questions}
+        to="board"
+        palette={palette}
+      />
+    );
   if (item.kind === 'form') return <FormStarterPicture starter={item.starter} palette={palette} />;
   if (item.kind === 'sheet') {
     const tile = SHEET_TILES.find((t) => t.start === item.start) ?? SHEET_TILES[0]!;
@@ -125,7 +136,7 @@ function toCard(item: StartItem, palette: PlanPalette, showKind: boolean): Start
   const kind =
     showKind && item.kind !== 'import' && item.kind !== 'describe' && item.kind !== 'describe-form';
   const badge =
-    item.kind === 'dashboard' && item.suggestion
+    (item.kind === 'dashboard' && item.suggestion) || (item.kind === 'form' && item.typeForm)
       ? 'For You'
       : kind
         ? KIND_NAMES[item.kind]
@@ -195,6 +206,7 @@ export function StartPlanning({
   onSuggestedDashboard,
   onVisualisation,
   onForm,
+  onTypeForm,
   onImport,
   onDescribe: describeOffered,
   onDescribeForm: describeFormOffered,
@@ -217,6 +229,9 @@ export function StartPlanning({
   onVisualisation?: ((view: PlanVisualisation, name: string) => void) | undefined;
   // Makes the tab a Form tab from a starter (Forms); absent, Forms is left out.
   onForm?: ((starter: StarterId) => void) | undefined;
+  // Makes the tab a Form tab for one of the plan's own card types (Forms' For You, forms.md "For You"); absent, none
+  // is suggested.
+  onTypeForm?: ((typeId: string) => void) | undefined;
   // Opens the Import dialog on its list (an Editor's: plan-tabs.md "The Import dialog"); absent, no Import entry on
   // the rail and no Import card in a search.
   onImport?: (() => void) | undefined;
@@ -256,15 +271,24 @@ export function StartPlanning({
       tabs && onDashboard && onSuggestedDashboard ? suggestedDashboards(tabs, plan?.types) : [],
     [tabs, plan?.types, onDashboard, onSuggestedDashboard],
   );
+  // For You forms, from the boards read as the panel opens and the plan's cards counted by type.
+  const typeForms = useMemo(() => {
+    if (!tabs || !onForm || !onTypeForm || !plan) return [];
+    const cardCounts = new Map<string, number>();
+    for (const item of plan.items.values())
+      cardCounts.set(item.type, (cardCounts.get(item.type) ?? 0) + 1);
+    return suggestedTypeForms({ tabs, types: plan.types, cardCounts });
+  }, [tabs, plan, onForm, onTypeForm]);
   const items = useMemo(
     () =>
-      startItems({ hasCards, suggestions }).filter(
+      startItems({ hasCards, suggestions, typeForms }).filter(
         (i) =>
           (i.kind !== 'sheet' || !!onPickSheet) &&
           (i.kind !== 'dashboard' || !!onDashboard) &&
           (i.kind !== 'template' || !!onTemplate) &&
           (i.kind !== 'visualisation' || !!onVisualisation) &&
           (i.kind !== 'form' || !!onForm) &&
+          (i.kind !== 'form' || !i.typeForm || !!onTypeForm) &&
           (i.kind !== 'import' || !!onImport) &&
           (i.kind !== 'describe' || !!onDescribe) &&
           (i.kind !== 'describe-form' || (!!onDescribeForm && !!onForm)) &&
@@ -273,6 +297,8 @@ export function StartPlanning({
     [
       hasCards,
       suggestions,
+      typeForms,
+      onTypeForm,
       onPickSheet,
       onDashboard,
       onTemplate,
@@ -313,6 +339,7 @@ export function StartPlanning({
     else if (item.kind === 'sheet') onPickSheet?.(item.start ?? undefined);
     else if (item.kind === 'template') onTemplate?.(item.template);
     else if (item.kind === 'visualisation') onVisualisation?.(item.view, item.name);
+    else if (item.kind === 'form' && item.typeForm) onTypeForm?.(item.typeForm.typeId);
     else if (item.kind === 'form') onForm?.(item.starter);
     else if (item.kind === 'import') onImport?.();
     else if (item.kind === 'describe') onDescribe?.();

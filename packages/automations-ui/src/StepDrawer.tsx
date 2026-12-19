@@ -1,14 +1,15 @@
 'use client';
 
 // A step's fields on a phone (liveplanner/docs/specs/026-plan/automations.md "The rule builder on a phone"): a sheet stacked over
-// the rule drawer, its own grab handle, the step's tile and name as its title beside the close, its fields scrolling
+// the rule drawer, its own grab handle, the step's tile and name as its title beside its Help and close, its fields scrolling
 // inside, and Done at its foot. Every way out (swipe, the dim, Escape, the browser's Back, close, Done) slides it down
 // first. A refused save opens it on the step at fault, with the refusal's words at the top of its fields.
 
 import { useId, type ReactNode } from 'react';
-import { Button, DialogCloseButton, useDialogDismiss } from '@liveworkspace/ui';
+import { Button, HeaderCloseWell, useDialogDismiss } from '@liveworkspace/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { Callout } from '@liveworkspace/ui/callout';
+import { AutomationsHelp } from './AutomationsHelp';
 
 function DoneButton({ onDone }: { onDone: () => void }) {
   const dismiss = useDialogDismiss();
@@ -53,7 +54,7 @@ export function StepDrawer({
         >
           {title}
         </h2>
-        <DialogCloseButton onClick={onClose} />
+        <HeaderCloseWell help={<AutomationsHelp />} onClose={onClose} />
       </div>
       <section
         aria-label={`${title} step`}

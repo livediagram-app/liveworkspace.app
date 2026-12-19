@@ -150,7 +150,10 @@ describe('planning a Trello board into an empty plan', () => {
       isNew: false,
       cards: 2,
     });
-    expect(p.fields).toContainEqual({ from: 'Members', to: 'Members', isNew: true, cards: 3 });
+    // Members fill the Assignee and the Members field: one row naming both (Work Tracker 1892).
+    expect(p.fields.filter((f) => f.from === 'Members')).toEqual([
+      { from: 'Members', to: 'Assignee and Members', isNew: true, cards: 3 },
+    ]);
     expect(p.fields.some((f) => f.to === 'Estimate')).toBe(false);
     expect(p.skips).toEqual([
       { reason: 'archivedCards', label: 'Archived cards', count: 2 },
@@ -439,5 +442,62 @@ describe('caps', () => {
   it('plans with Math.random when no random is given', () => {
     const { random: _r, ...rest } = ctx();
     expect(planTrackerImport(boardOf([blank('A', 'Todo')]), rest).creates).toHaveLength(1);
+  });
+});
+
+// Work Tracker 1892: a Trello card with several members showed the Members row twice in the preview.
+describe('a Trello card with several members', () => {
+  const board = (idMembers: string[][]) =>
+    read(
+      JSON.stringify({
+        name: 'Members',
+        lists: [{ id: 'l', name: 'To Do', pos: 1 }],
+        members: [
+          { id: 'a', fullName: 'Ana Lopez' },
+          { id: 'b', fullName: 'Ben Okafor' },
+          { id: 'c', fullName: 'Chen Wei' },
+        ],
+        cards: idMembers.map((ids, i) => ({
+          id: `c${i}`,
+          name: `Card ${i}`,
+          idList: 'l',
+          idMembers: ids,
+        })),
+      }),
+    );
+
+  it('previews one Members row, and the card holds every member in one Members field', () => {
+    const plan = planTrackerImport(board([['a', 'b', 'c'], ['b']]), ctx());
+    expect(plan.preview.fields.filter((f) => f.from === 'Members')).toEqual([
+      { from: 'Members', to: 'Assignee and Members', isNew: true, cards: 2 },
+    ]);
+    expect(plan.type.custom?.filter((f) => f.label === 'Members')).toHaveLength(1);
+    expect(plan.type.fields.filter((f) => f === 'f-members')).toHaveLength(1);
+    const [several, one] = plan.creates;
+    expect(several!.fields['assignee']).toMatchObject({ name: 'Ana Lopez' });
+    expect(several!.fields['f-members']).toMatchObject([
+      { name: 'Ana Lopez' },
+      { name: 'Ben Okafor' },
+      { name: 'Chen Wei' },
+    ]);
+    expect(one!.fields['f-members']).toMatchObject([{ name: 'Ben Okafor' }]);
+  });
+
+  it('keeps one Members row and field when imported again into a plan that has the type', () => {
+    const first = planTrackerImport(board([['a', 'b']]), ctx());
+    const again = planTrackerImport(board([['a', 'b']]), ctx({ types: [first.type] }));
+    expect(again.type.custom?.filter((f) => f.label === 'Members')).toHaveLength(1);
+    expect(again.type.fields.filter((f) => f === 'f-members')).toHaveLength(1);
+    expect(again.preview.fields.filter((f) => f.from === 'Members')).toEqual([
+      { from: 'Members', to: 'Assignee and Members', isNew: false, cards: 1 },
+    ]);
+  });
+
+  it('previews Members as the Assignee alone when no card has more than one', () => {
+    const plan = planTrackerImport(board([['a'], ['b']]), ctx());
+    expect(plan.preview.fields.filter((f) => f.from === 'Members')).toEqual([
+      { from: 'Members', to: 'Assignee', isNew: false, cards: 2 },
+    ]);
+    expect(plan.type.custom ?? []).toEqual([]);
   });
 });

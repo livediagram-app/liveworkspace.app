@@ -212,19 +212,20 @@ Any other import onto the tab (Mermaid, JSON and the rest) replaces it with some
 - **Markdown**: a `.md` document, written into an [article](/help/pages/articles/). Headings, lists, to-dos, quotes and code become the article's blocks; see [Markdown Import](/help/tools/markdown-import/).
 - **Word**: a `.docx` file from Word or Google Docs, written into an article. See [Importing from Word or Google Docs](#importing-from-word-or-google-docs) below.
 - **PowerPoint**: a `.pptx` file from PowerPoint or Google Slides, each slide a slide page. See [Importing from PowerPoint or Google Slides](#importing-from-powerpoint-or-google-slides) below.
+- **PDF**: a `.pdf` file from anywhere, each page a picture on its own slide or article page. See [Importing a PDF](#importing-a-pdf) below.
 
-| Tab                               | Formats offered                  |
-| --------------------------------- | -------------------------------- |
-| Empty (still on the start screen) | JSON, Markdown, Word, PowerPoint |
-| Article                           | JSON, Markdown, Word             |
-| Slide deck                        | JSON, PowerPoint                 |
-| Infographic or flashcards         | JSON                             |
+| Tab                               | Formats offered                       |
+| --------------------------------- | ------------------------------------- |
+| Empty (still on the start screen) | JSON, Markdown, Word, PowerPoint, PDF |
+| Article                           | JSON, Markdown, Word, PDF             |
+| Slide deck                        | JSON, PowerPoint, PDF                 |
+| Infographic or flashcards         | JSON                                  |
 
-On an empty tab, Markdown and Word make it an article and PowerPoint makes it a slide deck. A tab that takes JSON alone opens straight at the JSON box.
+On an empty tab, Markdown and Word make it an article and PowerPoint makes it a slide deck; a PDF makes it either (see below). A tab that takes JSON alone opens straight at the JSON box.
 
 For JSON and Markdown, **paste or write** the text into the box and press **Import**, or press **Import File** to pick one from disk. Either way the tab updates once it parses.
 
-Dropping a `.json`, `.md`, `.docx` or `.pptx` file straight onto the canvas doesn't import it: a small note points you to **Import** in the tab menu, since importing replaces the tab, or, when this tab doesn't take that file, says which tabs do.
+Dropping a `.json`, `.md`, `.docx`, `.pptx` or `.pdf` file straight onto the canvas doesn't import it: a small note points you to **Import** in the tab menu, since importing replaces the tab, or, when this tab doesn't take that file, says which tabs do.
 
 ### Importing from Word or Google Docs
 
@@ -249,6 +250,20 @@ Choose **PowerPoint**, then drop a `.pptx` file on the panel or press **Choose a
 - Speaker notes and hidden slides come across in the [Slide Deck](/help/selection-modes/slide-deck/) with each page, each slide's notes as one note card you can split up afterwards.
 
 For **Google Slides**, open the deck and choose **File › Download › Microsoft PowerPoint (.pptx)**, then import the downloaded file.
+
+### Importing a PDF
+
+Choose **PDF**, then drop a `.pdf` file on the panel or press **Choose a File**. Each page of the PDF is drawn in your browser and placed as one picture filling its own page, so it looks exactly as it did and you can present it, draw over it and comment on it. Its words aren't editable text.
+
+- On a **slide deck**, the pages become slides; on an **article**, article pages.
+- On an **empty tab**, a PDF whose first page is landscape (a deck) becomes slides, and one whose first page is portrait (a report) becomes article pages. The **Pages become** switch above the drop area chooses otherwise: **Match the PDF**, **Slides** or **Article**.
+- A page of a different shape from the rest sits centred on its page, never stretched or cropped.
+- Each page's text becomes its picture's description (alt text, up to 250 characters), so a screen reader and Ask AI can read it.
+- On slides, each page's whole text also goes into that slide's speaker notes, so you have every word as you present. A very long PDF shares the room for notes across its pages, so a page's notes may end in "…".
+- Scanned pages draw too, including black-and-white scans and JPEG 2000 pictures.
+- The pictures are saved to the document's images, like any picture you add.
+
+The panel counts the pages as it goes, then says how many came in, such as "12 pages imported as pictures." A PDF needs to be under 50 MB and at most 100 pages, and can't be password protected: save a copy without the password first.
 
 ### What doesn't come across
 

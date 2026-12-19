@@ -3,7 +3,8 @@
 // One space's Trash (one-explorer.md "The Trash", Work Tracker 1492 and 1551): the band saying how long things wait
 // here and what the Trash holds now (ShelfIntro), then the loaded items as one card under the space's header (its
 // disc, its name, how many, Empty Trash), each row the item's picture, its name and when it was deleted, a meter of
-// the days it has left (amber near its end), Restore, and Delete Forever. How long is its space's owner's tier's
+// the days it has left (amber near its end), Restore, and Delete Forever. In Card view each is the file card, greyed,
+// saying when it goes, with Restore, its menu holding Delete Forever (one-explorer.md "The file card: a dog-ear sheet"). How long is its space's owner's tier's
 // (Work Tracker 1582): 7 days on Free, with the quiet Pro line under the band, 30 on Pro. The list is the Trash view's own paged
 // list, so nothing more is fetched. Offline's Trash lists what this browser keeps in the app's Trash.
 
@@ -13,8 +14,8 @@ import type { ShownItem } from '../data/overlay';
 import { Button, Tooltip } from '@liveworkspace/ui';
 import { ConfirmDialog } from './lazy-dialogs';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
-import { LIST_CARD, MUTED, WIDE_TRASH } from '../ui/classes';
-import { ItemIcon, MyWorkIcon, RestoreIcon, TeamIcon, TrashIcon } from '../ui/icons';
+import { CARD_GRID, LIST_CARD, MUTED, TRASH_ROW_RULES, TRASH_ROWS } from '../ui/classes';
+import { MyWorkIcon, RestoreIcon, TeamIcon, TrashIcon } from '../ui/icons';
 import type { Words } from '../words';
 import { useExplorer } from './context';
 import { EmptyPane } from './EmptyPane';
@@ -24,7 +25,9 @@ import { BROWSER_STORAGE_COPY } from '../this-browser';
 import { PaneHeader } from './PaneHeader';
 import { quoted } from '../quoted';
 import { AppMark } from './badges';
-import { THUMB_EDGE } from './HomeSection';
+import { deletesIn } from './file-marks';
+import { FileCard } from './FileCard';
+import { RowThumb } from './rows';
 import { ShelfIntro, type ShelfStat } from './ShelfIntro';
 import { ProNote } from '@liveworkspace/subscription-ui';
 import {
@@ -145,7 +148,7 @@ function DaysLeftMeter({
           style={{ width: `${fill}%` }}
         />
       </span>
-      {daysLeftLabel(trashedAt, now, purgeAt)}
+      {deletesIn({ trashedAt, purgeAt }, now)}
     </span>
   );
 }
@@ -164,25 +167,14 @@ const TrashRow = memo(function TrashRow({
   onRestore: (item: ShownItem) => void;
   onPurge: (item: ShownItem) => void;
 }) {
-  const { renderThumbnail } = useExplorer();
   const name = item.title || 'Untitled';
-  const picture = renderThumbnail?.(item, 'row') ?? (
-    <span className="text-slate-300 dark:text-slate-600">
-      <ItemIcon size={16} />
-    </span>
-  );
   return (
     <li
       data-trash-row={item.id}
-      className="group flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 transition hover:bg-slate-50/80 dark:hover:bg-slate-700/30"
+      className={`group flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 transition hover:bg-slate-50/80 dark:hover:bg-slate-700/30 ${TRASH_ROW_RULES}`}
     >
-      {/* A deleted item's picture, dimmed: it is out of the way until restored. */}
-      <span
-        aria-hidden
-        className={`h-10 w-14 shrink-0 rounded-lg opacity-70 grayscale-[35%] transition group-hover:opacity-100 group-hover:grayscale-0 ${THUMB_EDGE}`}
-      >
-        {picture}
-      </span>
+      {/* A deleted item's picture, its sheet greyed: it is out of the way until restored. */}
+      <RowThumb item={item} />
       <div className="min-w-[10rem] flex-1">
         <p className="flex min-w-0 items-center gap-1.5">
           <AppMark app={item.app} size={14} />
@@ -191,11 +183,11 @@ const TrashRow = memo(function TrashRow({
           </span>
         </p>
         <p className={`mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${MUTED}`}>
-          <span>{trashedOnLabel(item)}</span>
           <DaysLeftMeter trashedAt={item.trashedAt ?? now} purgeAt={item.purgeAt} now={now} />
+          <span>{trashedOnLabel(item)}</span>
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-1 max-sm:ml-[4.25rem]">
+      <div className="flex shrink-0 items-center gap-1 max-sm:ml-12">
         <Button
           variant="secondary"
           size="xs"
@@ -225,14 +217,19 @@ const TrashRow = memo(function TrashRow({
 
 /** One space's Trash (one-explorer.md "A space's tabs"): My Work's (`team` null) or a team's, as one card under the
  *  space's header with its Empty Trash. */
+// A card in the Trash names no place or owner: it is in its space's Trash.
+const TRASH_CARD_OPTIONS = { showFolder: false, showOwner: false };
+
 export function TrashPane({
   team,
+  mode = 'list',
   items,
   hasMore,
   loadingMore,
   onLoadMore,
 }: {
   team: string | null;
+  mode?: 'card' | 'list';
   items: ShownItem[];
   hasMore: boolean;
   loadingMore: boolean;
@@ -255,7 +252,8 @@ export function TrashPane({
 
   if (items.length === 0) return <EmptyPane view={{ kind: 'trash' }} words={words} />;
   return (
-    <div ref={list} className={`flex flex-col gap-5 ${WIDE_TRASH}`}>
+    // The pane's whole width at every size (Work Tracker 1913): the cards add columns, the rows stand in columns.
+    <div ref={list} className="flex flex-col gap-5">
       <TrashIntro words={words} stats={stats} days={days} />
       <TrashProNote words={words} trash={trash} />
       <section
@@ -280,17 +278,27 @@ export function TrashPane({
             </button>
           }
         />
-        <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
-          {items.map((item) => (
-            <TrashRow
-              key={item.id}
-              item={item}
-              now={now}
-              onRestore={restore}
-              onPurge={setPurging}
-            />
-          ))}
-        </ul>
+        {mode === 'card' ? (
+          <ul data-trash-cards="" className={`${CARD_GRID} p-3 sm:p-4`}>
+            {items.map((item) => (
+              <li key={item.id} data-trash-row={item.id} className="min-w-0">
+                <FileCard item={item} renaming={false} options={TRASH_CARD_OPTIONS} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul data-trash-rows="" className={TRASH_ROWS}>
+            {items.map((item) => (
+              <TrashRow
+                key={item.id}
+                item={item}
+                now={now}
+                onRestore={restore}
+                onPurge={setPurging}
+              />
+            ))}
+          </ul>
+        )}
       </section>
       {hasMore ? (
         <div className="flex justify-center">

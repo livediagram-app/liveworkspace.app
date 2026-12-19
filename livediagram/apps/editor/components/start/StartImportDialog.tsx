@@ -111,7 +111,7 @@ export function StartImportDialog({
         titleId={titleId}
         title="Import"
         subtitle="Bring a board into this tab."
-        actions={<HelpArticleLink article="importTabs" size="md" />}
+        help={<HelpArticleLink article="importTabs" variant="header" />}
         onClose={onClose}
       />
       <div ref={list} data-testid="start-import" className="flex flex-col gap-1.5 p-5">

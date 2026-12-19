@@ -5,12 +5,16 @@ import { shortDate } from '@/lib/knowledge/page-trust';
 
 export type WelcomeStep = 'theme' | 'ai' | 'review';
 
-const UNTITLED = 'Untitled Knowledgebase';
+/** Whether a name is still a placeholder: none, or any that starts with "Untitled" ("Untitled Knowledgebase", a
+ *  template's "Untitled Project Brief"). */
+function untitled(name: string): boolean {
+  return name === '' || /^untitled\b/i.test(name);
+}
 
-/** The knowledgebase's name, or "Your Knowledgebase" while it is untitled: the title and the theme cards say it. */
+/** The knowledgebase's name, or "Your Knowledgebase" while it is untitled: the title and the Style dialog say it. */
 export function welcomeName(name: string | null | undefined): string {
-  const named = name?.trim();
-  return named && named !== UNTITLED ? named : 'Your Knowledgebase';
+  const named = name?.trim() ?? '';
+  return untitled(named) ? 'Your Knowledgebase' : named;
 }
 
 /** "Welcome to Team Handbook", or "Welcome to Your Knowledgebase" while it is untitled. */
@@ -20,7 +24,9 @@ export function welcomeTitle(name: string | null | undefined): string {
 
 /** The line under the title: three choices, or two where AI Editing is not offered (kept Offline). */
 export function welcomeSubtitle(steps: number): string {
-  return `${steps === 2 ? 'Two' : 'Three'} quick choices to make it yours. Change any of them later.`;
+  return steps === 2
+    ? 'Two quick choices. Change either one later.'
+    : 'Three quick choices. Change any of them later.';
 }
 
 export const STEP_NAMES: Record<WelcomeStep, string> = {
@@ -32,7 +38,7 @@ export const STEP_NAMES: Record<WelcomeStep, string> = {
 export const STEP_WORDS: Record<WelcomeStep, { heading: string; line: string }> = {
   theme: {
     heading: 'Choose a Theme',
-    line: 'Every page of this knowledgebase wears it: its headings, links, quotes and the app around them.',
+    line: 'It colours the headings, links and quotes on every page.',
   },
   ai: {
     heading: 'How Far May AI Go?',
@@ -40,7 +46,7 @@ export const STEP_WORDS: Record<WelcomeStep, { heading: string; line: string }> 
   },
   review: {
     heading: 'How Often Should Pages Be Reviewed?',
-    line: 'A verified page comes due for review this long after it was last verified, so nobody trusts a page that has gone stale.',
+    line: 'A verified page comes due this long after it was last verified.',
   },
 };
 
@@ -50,7 +56,6 @@ export const BACK = 'Back';
 export const NEXT = 'Next';
 export const FINISH = 'Finish';
 export const SAVING = 'Saving';
-export const VERIFIED = 'Verified';
 export const REVIEW_DUE = 'Review Due';
 export const TODAY = 'Today';
 export const SAVED_TOAST = 'All set. Change these any time from Style, AI Editing and Page Health.';

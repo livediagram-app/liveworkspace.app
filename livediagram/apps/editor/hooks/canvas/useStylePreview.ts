@@ -25,7 +25,11 @@
 // the direct setters in useElementStyle use).
 
 import { useRef, type MutableRefObject } from 'react';
-import { ANIMATION_SET_TELEMETRY_TYPE, type AnimationSetId } from '@livediagram/document';
+import {
+  ANIMATION_SET_TELEMETRY_TYPE,
+  isIconGlyph,
+  type AnimationSetId,
+} from '@livediagram/document';
 import { withSetAnimation } from '@/lib/animation-set-writes';
 import type {
   ArrowFlow,
@@ -42,6 +46,7 @@ import type {
   ElementShadow,
   Finish,
   IconSize,
+  IconMode,
   IconWeight,
   Padding,
   ShapeKind,
@@ -67,6 +72,8 @@ import {
   applyFinishToEl,
   applyIconSizeToEl,
   applyIconWeightToEl,
+  applyIconModeToEl,
+  applyContainerToEl,
   applyInlineIconToEl,
   applyMarkerSizeToEl,
   applyMarkerToEl,
@@ -297,6 +304,10 @@ export function useStylePreview(deps: {
     previewIconWeight: (v: IconWeight) => previewStyle((el) => applyIconWeightToEl(el, v)),
     commitIconWeight: (v: IconWeight) =>
       commitStyle((el) => applyIconWeightToEl(el, v), 'IconWeight'),
+    // Acts As (docs/specs/004-interface-design/iconography.md "Acts as a shape"): every selected line-art icon in one
+    // history step. A switch flips at once, so there is no hover preview.
+    commitIconMode: (v: IconMode) => commitStyle((el) => applyIconModeToEl(el, v), 'IconMode'),
+    commitContainer: (on: boolean) => commitStyle((el) => applyContainerToEl(el, on), 'Container'),
     // Status markers (docs/specs/009-elements/shape-markers.md) + their size row.
     previewMarker: (v: ShapeMarker | null) => previewStyle((el) => applyMarkerToEl(el, v)),
     commitMarker: (v: ShapeMarker | null) => commitStyle((el) => applyMarkerToEl(el, v), 'Marker'),
@@ -341,14 +352,13 @@ export function useStylePreview(deps: {
       ),
     previewIconAnimation: (v: IconAnimation | null) =>
       previewStyle((el) =>
-        el.type === 'shape' && el.shape === 'icon' ? { ...el, iconAnimation: v ?? undefined } : el,
+        el.type === 'shape' && isIconGlyph(el) ? { ...el, iconAnimation: v ?? undefined } : el,
       ),
     commitIconAnimation: (v: IconAnimation | null) =>
       commitStyle(
         (el) =>
-          el.type === 'shape' && el.shape === 'icon'
-            ? { ...el, iconAnimation: v ?? undefined }
-            : el,
+          // Only an icon drawn as one: a glyph in Shape mode takes the Shape set instead.
+          el.type === 'shape' && isIconGlyph(el) ? { ...el, iconAnimation: v ?? undefined } : el,
         'IconAnimation',
       ),
   };

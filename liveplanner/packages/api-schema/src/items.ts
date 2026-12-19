@@ -121,8 +121,14 @@ export type ItemsImportPeopleRequest = {
 export type ItemsImportPeople = { people: (ItemPerson | null)[] };
 
 // POST /api/projects/:id/items/patches: up to 200 items changed in one write (a card type's or a removed column's
-// cards to the Trash), optionally marked as an undo or redo.
-export type ItemsPatchRequest = { items: (ItemPatch & { id: string })[] } & ItemUndoFlag;
+// cards to the Trash), optionally marked as an undo or redo. `merge` marks a merge (docs/specs/026-plan/items.md
+// "Merging cards"): the card kept and the card merged into it, which this write must send to the Trash. An Editor's
+// alone; the api moves any link to `from` the write left out, records the merge on both cards and adds `from`'s
+// comment threads to `keep`.
+export type ItemsPatchRequest = {
+  items: (ItemPatch & { id: string })[];
+  merge?: { keep: string; from: string };
+} & ItemUndoFlag;
 
 // POST /api/projects/:id/items/moves: up to 200 items moved in one write, in order (a group dragged on a board, a
 // selection's Move To; docs/specs/026-plan/items.md "Move many"), optionally marked as an undo or redo. A move may name

@@ -49,7 +49,8 @@ function subscribeKey(key: string, cb: () => void): () => void {
   };
 }
 
-function readLocalStorageValue(key: string): string | null {
+// A read outside render (a creation path deciding what to make), through the same store the hook reads.
+export function readLocalStorageValue(key: string): string | null {
   return written.get(key) ?? readLocalStorageSafe(key);
 }
 

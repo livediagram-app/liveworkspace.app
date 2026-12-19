@@ -54,7 +54,7 @@ answers questions about a canvas and changes nothing; Draw with AI changes it.
   - a whole tab: "Add a retry loop where it can fail", "Make the decisions diamonds", "Tidy the layout".
 - **The box** is the shared Ask box (`AskComposer`) with its AI pill (`AnswerWith`), "Describe a diagram or a change"
   ("Refine it, or ask for more" once a turn is there), Enter to send, Stop while a turn runs, **New Chat** to clear the
-  thread. With Pro on and built-in AI, "Uses 2 AI credits" under it.
+  thread. With Pro on and built-in AI, the pill says the cost, "Built-In AI · 2 credits".
 - **A turn** is the person's prompt as a bubble, then the AI's words with the sparkle ("Drawing…" while it works, the
   plan, the gate and any repair together), then:
   - **a small edit** (at most `AI_DRAW_PREVIEW_MIN_CHANGES - 1` elements added, changed or removed) is written at once:
@@ -249,8 +249,9 @@ never shown to anyone else.
   edits are shapes, arrows and layout, which the room never lets a Participant change, so the row, the start's entry
   and the menu item are not drawn for them, and the api refuses them (`403 ai_draw_forbidden`).
 - **Viewer**: not offered, and refused alike.
-- **Guest or link visitor not signed in**: the row shows with its **Sign In** badge, and the tool asks them to sign in,
-  as Ask AI does: AI needs an account.
+- **Guest or link visitor not signed in**: the row shows with its **Sign In** badge, and the tool shows the shared Sign In
+  screen ([sync-and-sign-in-screens.md](../../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md);
+  Thomas, 2026-12-18), naming Draw with AI, as Ask AI does: AI needs an account.
 - **Offline**: an Offline canvas has no room and no changesets; the tool says "Draw with AI works on canvases saved to
   the cloud." with **Sync** where the canvas can sync.
 - Embeds, Community copies and Zen draw no Tools row.

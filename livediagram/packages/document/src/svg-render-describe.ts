@@ -33,6 +33,7 @@ import {
 } from '@liveworkspace/element-model/finish';
 import { hasRichFormatting } from '@liveworkspace/model-core/rich-text';
 import { iconCaptionBand } from '@liveworkspace/model-core/icon-size';
+import { iconActsAsShape } from '@liveworkspace/element-model/icon-mode';
 import {
   fontSizeFor,
   labelMaxWidth,
@@ -241,7 +242,10 @@ export function describeBoxedExport(
     el.type === 'shape' && el.shape === 'icon' && el.iconId
       ? resolveIconArt?.(el.iconId)
       : undefined;
-  if (iconArt) {
+  // A glyph acting as a shape (docs/specs/004-interface-design/iconography.md "Acts as a shape") draws over its whole
+  // box and puts its label inside like any shape's, so it takes the generic label path below, not the caption band.
+  const iconAsShape = !!iconArt?.shape && iconActsAsShape(el);
+  if (iconArt && !iconAsShape) {
     const baseSize = fontSizeFor(el.textSize);
     // The caption lives in its own band — the complement of the glyph band
     // (iconCaptionBand, docs/specs/010-palette/technology-icons.md) — so it can never stack over the art: a
@@ -297,8 +301,9 @@ export function describeBoxedExport(
         : null,
     };
   }
-  const shape: ExportShape =
-    (el.type === 'shape' && el.shape === 'circle') || el.type === 'annotation'
+  const shape: ExportShape = iconArt
+    ? { kind: 'icon', art: iconArt, fill, stroke }
+    : (el.type === 'shape' && el.shape === 'circle') || el.type === 'annotation'
       ? { kind: 'ellipse', fill, stroke }
       : el.type === 'shape' && el.shape === 'diamond'
         ? { kind: 'diamond', fill, stroke }

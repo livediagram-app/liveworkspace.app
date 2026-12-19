@@ -1,0 +1,418 @@
+// A team's Google Drive card (liveworkspace/docs/specs/005-drive/drive.md "The team's card"): who sees it (an
+// organisation's admin entering the team, an admin, never a member), the ⋯ menu's Google Drive Sync, and every state
+// the card draws: not connected, connecting back from Google, cancelled, connected by another admin, offline, paused
+// (the connector gone, or their grant revoked), rename, disconnect, a refusal, and no Drive in the deployment.
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { DriveTeamConnectionAnswer } from '@liveworkspace/drive';
+import type { DriveResult } from '@liveworkspace/drive/client';
+import type { TeamDetails, TeamsHost } from '../../data/teams';
+import { createFakeIndex, makeItem } from '../../test/fakeClient';
+import type { ExplorerView } from '../../views';
+import { Explorer } from '../../explorer/Explorer';
+import type { ExplorerDriveHost, TeamDriveClient } from '../../drive/useDriveMarks';
+import { TeamDriveCard } from './TeamDriveCard';
+
+const ok = <T,>(data: T): DriveResult<T> => ({ ok: true, data });
+const refused = (status: number, error: string): DriveResult<never> =>
+  ({ ok: false, status, error }) as DriveResult<never>;
+
+const CONNECTED: Extract<DriveTeamConnectionAnswer, { connected: true }> = {
+  connected: true,
+  status: 'ok',
+  reason: null,
+  connectedBy: { id: 'user_ann', name: 'Ann Lee', you: false },
+  rootFolderName: 'Design (liveworkspace)',
+  rootFolderUrl: 'https://drive.google.com/drive/folders/f1',
+  connectedAt: 1,
+  lastSyncedAt: Date.now() - 2 * 60_000,
+  syncing: false,
+  progress: null,
+  items: 4,
+};
+
+function teamClient(answer: DriveResult<DriveTeamConnectionAnswer> = ok({ connected: false })) {
+  const client = {
+    teamConnection: vi.fn(async () => answer),
+    checkTeam: vi.fn(async () => answer),
+    renameTeamFolder: vi.fn(
+      async (_t: string, name: string): Promise<DriveResult<DriveTeamConnectionAnswer>> =>
+        ok({ ...CONNECTED, rootFolderName: name }),
+    ),
+    disconnectTeam: vi.fn(async () => ok<unknown>(null)),
+  };
+  return client as typeof client & TeamDriveClient;
+}
+
+function driveHost(team: TeamDriveClient | undefined): ExplorerDriveHost {
+  return {
+    client: {
+      config: async () => ok({ enabled: true, connected: false, clientId: 'c' }),
+      marks: async () => ok({ marks: [] }) as never,
+      connection: async () => ok({ connected: false }) as never,
+    },
+    workspaceOrigin: 'https://lw.test',
+    ...(team ? { team } : {}),
+  };
+}
+
+let assign: ReturnType<typeof vi.fn>;
+beforeEach(() => {
+  assign = vi.fn();
+  vi.stubGlobal('location', {
+    ...window.location,
+    href: 'https://lw.test/explorer/team?id=t1&tab=people',
+    search: '?id=t1&tab=people',
+    assign,
+  });
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+function card(client: TeamDriveClient, teamName = 'Design') {
+  render(
+    <TeamDriveCard teamId="t1" teamName={teamName} host={{ ...driveHost(client), team: client }} />,
+  );
+  return () => document.querySelector<HTMLElement>('[data-team-drive]');
+}
+
+describe('the card’s states', () => {
+  it('offers the folder name and Connect when not connected, and leaves for Google with the team', async () => {
+    const client = teamClient();
+    const el = card(client);
+    const field = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Folder name' });
+    await waitFor(() => expect(field.disabled).toBe(false));
+    expect(field.value).toBe('Design (liveworkspace)');
+    expect(el()!.getAttribute('data-team-drive')).toBe('not-connected');
+    expect(screen.getByText(/One admin connects it for the whole team/)).toBeTruthy();
+    expect(client.checkTeam).toHaveBeenCalledWith('t1');
+    fireEvent.change(field, { target: { value: '  ' } });
+    expect(screen.getByText('Give the folder a name.')).toBeTruthy();
+    const connect = screen.getByRole<HTMLButtonElement>('button', { name: 'Connect Google Drive' });
+    expect(connect.disabled).toBe(true);
+    fireEvent.change(field, { target: { value: 'Design Drive' } });
+    fireEvent.click(connect);
+    expect(assign).toHaveBeenCalledTimes(1);
+    const to = new URL(assign.mock.calls[0]![0] as string);
+    expect(to.origin + to.pathname).toBe('https://lw.test/drive/connect');
+    expect(to.searchParams.get('team')).toBe('t1');
+    expect(to.searchParams.get('folder')).toBe('Design Drive');
+    const back = new URL(to.searchParams.get('return')!);
+    expect(back.searchParams.get('tab')).toBe('people');
+    expect(back.searchParams.get('at')).toBe('drive');
+    // Pressed once: a second press doesn't leave twice.
+    fireEvent.click(connect);
+    expect(assign).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows another admin who connected it, the folder as a link to Drive, and when it last synced', async () => {
+    card(teamClient(ok(CONNECTED)));
+    expect(await screen.findByText('Connected by \u2068Ann Lee\u2069')).toBeTruthy();
+    const link = screen.getByRole('link', { name: /Design \(liveworkspace\)/ });
+    expect(link.getAttribute('href')).toBe('https://drive.google.com/drive/folders/f1');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(screen.getByText('Last synced 2 min ago')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Rename Folder' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Disconnect' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
+  });
+
+  it('says by you to the admin who connected it, and copying while a first copy runs', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const client = teamClient(
+      ok({
+        ...CONNECTED,
+        connectedBy: { id: 'user_me', name: 'Sam', you: true },
+        progress: { done: 3, total: 12 },
+        syncing: true,
+      }),
+    );
+    card(client);
+    expect(await screen.findByText('Connected by you')).toBeTruthy();
+    expect(screen.getAllByText('Copying 3 of 12…').length).toBeGreaterThan(0);
+    // While it copies the card reads again every 5 s.
+    client.teamConnection.mockResolvedValue(ok(CONNECTED));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5_100);
+    });
+    expect(client.teamConnection).toHaveBeenCalled();
+    await screen.findByText('Last synced 2 min ago');
+  });
+
+  it('says it can’t reach Drive when a pass failed, keeping the connection', async () => {
+    card(teamClient(ok({ ...CONNECTED, status: 'error' })));
+    expect(
+      await screen.findByText('Can’t reach Google Drive. Trying again automatically.'),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Disconnect' })).toBeTruthy();
+  });
+
+  it('pauses when the admin who connected it left: why, and Disconnect only', async () => {
+    const el = card(
+      teamClient(ok({ ...CONNECTED, status: 'needs_reconnect', reason: 'admin_left' })),
+    );
+    expect(
+      await screen.findByText(
+        'Syncing is paused. \u2068Ann Lee\u2069 is no longer an admin of this team. Disconnect, then connect your own Google Drive to carry on.',
+      ),
+    ).toBeTruthy();
+    expect(el()!.getAttribute('data-team-drive')).toBe('paused');
+    expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Rename Folder' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Disconnect' })).toBeTruthy();
+  });
+
+  it('offers Reconnect to the admin whose grant was revoked, with the folder kept, and not to others', async () => {
+    const paused = { ...CONNECTED, status: 'needs_reconnect' as const, reason: 'revoked' as const };
+    card(teamClient(ok({ ...paused, connectedBy: { id: 'user_me', name: 'Sam', you: true } })));
+    expect(
+      await screen.findByText(
+        'Syncing is paused. Google Drive needs reconnecting by you. Files already in Drive stay.',
+      ),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
+    const to = new URL(assign.mock.calls[0]![0] as string);
+    expect(to.searchParams.get('folder')).toBe('Design (liveworkspace)');
+  });
+
+  it('tells another admin who must reconnect', async () => {
+    card(teamClient(ok({ ...CONNECTED, status: 'needs_reconnect', reason: 'revoked' })));
+    expect(
+      await screen.findByText(
+        'Syncing is paused. Google Drive needs reconnecting by \u2068Ann Lee\u2069. Files already in Drive stay.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
+  });
+
+  it('renames the folder, and says a refusal', async () => {
+    const client = teamClient(ok(CONNECTED));
+    card(client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Rename Folder' }));
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'New folder name' });
+    expect(field.value).toBe('Design (liveworkspace)');
+    // Escape leaves it as it was.
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(screen.queryByRole('textbox', { name: 'New folder name' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Rename Folder' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'New folder name' }), {
+      target: { value: 'Design Team' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(client.renameTeamFolder).toHaveBeenCalledWith('t1', 'Design Team'));
+    expect(await screen.findByRole('link', { name: /Design Team/ })).toBeTruthy();
+    // Google refusing it says so, the field kept.
+    client.renameTeamFolder.mockResolvedValueOnce(refused(502, 'google_failed'));
+    fireEvent.click(screen.getByRole('button', { name: 'Rename Folder' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'New folder name' }), {
+      target: { value: 'Again' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(
+      await screen.findByText('Can’t reach Google Drive. Trying again automatically.'),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('textbox', { name: 'New folder name' })).toBeNull();
+  });
+
+  it('disconnects after asking, whoever connected it', async () => {
+    const client = teamClient(ok(CONNECTED));
+    const el = card(client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Disconnect Google Drive for Design?',
+    });
+    expect(within(dialog).getByText(/folder and files already in Google Drive stay/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Disconnect' }));
+    await waitFor(() => expect(client.disconnectTeam).toHaveBeenCalledWith('t1'));
+    await waitFor(() => expect(el()!.getAttribute('data-team-drive')).toBe('not-connected'));
+  });
+
+  it('says a disconnect that failed, and a refusal by name', async () => {
+    const client = teamClient(ok(CONNECTED));
+    client.disconnectTeam.mockResolvedValueOnce(refused(403, 'not_team_admin'));
+    card(client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' }),
+    );
+    expect(await screen.findByText('Only the team’s admins can set up Google Drive.')).toBeTruthy();
+  });
+
+  it('draws nothing where the deployment has no Drive', async () => {
+    const client = teamClient(refused(503, 'drive_not_configured'));
+    const el = card(client);
+    await waitFor(() => expect(client.checkTeam).toHaveBeenCalled());
+    await waitFor(() => expect(el()).toBeNull());
+  });
+
+  it('says offline when nothing could be read', async () => {
+    card(teamClient(refused(0, 'offline')));
+    expect(
+      await screen.findByText('Can’t reach Google Drive. Trying again automatically.'),
+    ).toBeTruthy();
+    expect(screen.getAllByText('Offline').length).toBeGreaterThan(0);
+  });
+
+  it('reads Check now’s not connected as not connected', async () => {
+    const client = teamClient(refused(404, 'not_connected'));
+    card(client);
+    expect(await screen.findByRole('button', { name: 'Connect Google Drive' })).toBeTruthy();
+  });
+});
+
+describe('back from Google', () => {
+  it('says Connecting… until the connection shows, reading every 5 s', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.stubGlobal('location', {
+      ...window.location,
+      href: 'https://lw.test/explorer/team?id=t1&tab=people&at=drive&drive=connected',
+      search: '?id=t1&tab=people&at=drive&drive=connected',
+      assign,
+    });
+    const replace = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+    const client = teamClient();
+    card(client);
+    await waitFor(() => expect(client.checkTeam).toHaveBeenCalled());
+    expect(screen.getAllByText('Connecting…').length).toBeGreaterThan(0);
+    // The outcome is taken out of the address.
+    expect(String(replace.mock.calls[0]![2])).not.toContain('drive=connected');
+    client.teamConnection.mockResolvedValue(ok({ ...CONNECTED, lastSyncedAt: null }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5_100);
+    });
+    expect(await screen.findByText('Not synced yet')).toBeTruthy();
+  });
+
+  it('says a cancel at Google calmly', async () => {
+    vi.stubGlobal('location', {
+      ...window.location,
+      href: 'https://lw.test/explorer/team?id=t1&drive=cancelled',
+      search: '?id=t1&drive=cancelled',
+      assign,
+    });
+    vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+    card(teamClient());
+    expect(
+      await screen.findByText('Connection cancelled. Connect whenever you’re ready.'),
+    ).toBeTruthy();
+  });
+});
+
+// Who sees it, on the team's page (one-explorer.md "Run a team"): the team's admins, and an organisation's admin
+// entering the team (accounts counts them as running it); never a member. A guest has no team page and no Drive host.
+describe('who sees it', () => {
+  const details = (over: Partial<TeamDetails['team']> = {}): TeamDetails => ({
+    team: {
+      id: 't1',
+      name: 'Design',
+      organisation: 'Northwind',
+      myRole: 'admin',
+      myMemberId: 'm1',
+      ...over,
+    },
+    members: [
+      {
+        id: 'm1',
+        userId: 'user_me',
+        email: 'me@x.test',
+        name: 'Sam Doe',
+        role: over.myRole ?? 'admin',
+        status: 'joined',
+      },
+      {
+        id: 'm2',
+        userId: 'user_ann',
+        email: 'ann@x.test',
+        name: 'Ann Lee',
+        role: 'admin',
+        status: 'joined',
+      },
+    ],
+    inviteLink: null,
+  });
+
+  function host(team: TeamDetails): TeamsHost {
+    return {
+      myTeams: vi.fn(async () => ({
+        teams: [{ id: 't1', name: 'Design', memberCount: 2 }],
+        invitations: [],
+      })),
+      team: vi.fn(async () => team),
+    } as unknown as TeamsHost;
+  }
+
+  function page(view: ExplorerView, team: TeamDetails, drive: ExplorerDriveHost) {
+    const onNavigate = vi.fn();
+    render(
+      <Explorer
+        app="liveplanner"
+        client={createFakeIndex({ items: [makeItem(1, { teamId: 't1' })] }).client}
+        view={view}
+        onNavigate={onNavigate}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+        viewerId="user_me"
+        heroHidden
+        teams={[{ id: 't1', name: 'Design' }]}
+        teamsHost={host(team)}
+        drive={drive}
+      />,
+    );
+    return onNavigate;
+  }
+
+  const people: ExplorerView = { kind: 'team', id: 't1', tab: 'people' };
+  const aside = () => screen.findByRole('complementary', { name: 'About the team' });
+
+  it('shows an admin the card on People, and the ⋯ menu’s Google Drive Sync opens it', async () => {
+    const client = teamClient(ok(CONNECTED));
+    const onNavigate = page(people, details(), driveHost(client));
+    expect(
+      await within(await aside()).findByRole('heading', { name: 'Google Drive' }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Design options' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Google Drive Sync' }));
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'team', id: 't1', tab: 'people', at: 'drive' },
+      '/explorer/team?id=t1&tab=people&at=drive',
+    );
+  });
+
+  it('shows an organisation’s admin who entered the team the card', async () => {
+    const client = teamClient();
+    page(people, details({ via: 'organisation', myMemberId: null }), driveHost(client));
+    expect(
+      await within(await aside()).findByRole('heading', { name: 'Google Drive' }),
+    ).toBeTruthy();
+  });
+
+  it('shows a member no card and no menu row, and asks the service nothing', async () => {
+    const client = teamClient(ok(CONNECTED));
+    page(people, details({ myRole: 'member' }), driveHost(client));
+    const side = await aside();
+    expect(within(side).queryByRole('heading', { name: 'Google Drive' })).toBeNull();
+    const more = screen.queryByRole('button', { name: 'Design options' });
+    if (more) {
+      fireEvent.click(more);
+      expect(screen.queryByRole('menuitem', { name: 'Google Drive Sync' })).toBeNull();
+    }
+    expect(client.teamConnection).not.toHaveBeenCalled();
+    expect(client.checkTeam).not.toHaveBeenCalled();
+  });
+
+  it('draws no card where the host offers no team Drive', async () => {
+    page(people, details(), driveHost(undefined));
+    const side = await aside();
+    expect(within(side).queryByRole('heading', { name: 'Google Drive' })).toBeNull();
+  });
+
+  it('rings the card when People opens at it', async () => {
+    page({ ...people, at: 'drive' }, details(), driveHost(teamClient()));
+    await waitFor(() =>
+      expect(document.querySelector('[data-team-drive]')?.hasAttribute('data-arrived')).toBe(true),
+    );
+  });
+});

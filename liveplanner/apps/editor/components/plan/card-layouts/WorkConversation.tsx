@@ -42,7 +42,6 @@ export default function WorkConversation({ parts }: { parts: CardParts }) {
       statuses={parts.statuses}
       canEdit={parts.canEdit}
       onSave={parts.onSave}
-      onPatch={parts.onPatch}
       now={parts.now}
       compact={mobile}
       end={<BlockedChips blockers={parts.blockers} onOpen={parts.onOpen} />}

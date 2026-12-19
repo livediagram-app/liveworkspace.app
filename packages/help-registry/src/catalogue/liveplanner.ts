@@ -83,7 +83,7 @@ export const categories: Category[] = [
     title: 'Plan',
     description:
       'Run the work: boards of cards, sheets with real formulas, forms that fill a board, and dashboards drawn from it all.',
-    articleCount: 22,
+    articleCount: 23,
     kind: 'feature',
     groups: ['Getting Going', 'Boards and Cards', 'Sessions', 'Sheets', 'Forms and Dashboards'],
   },
@@ -355,6 +355,41 @@ export const articles: Article[] = [
     apps: ['liveplanner'],
   },
   {
+    slug: 'merge-cards',
+    title: 'Merge Cards',
+    description:
+      'Fold a duplicate card into another, picking each field from either side; comments and links move over.',
+    keywords:
+      'merge merging combine duplicate duplicates dedupe de-duplicate deduplicate two cards same card fold into keep both pick side by side compare left right labels checklist attachments links related blocked by comments threads undo trash',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Boards and Cards',
+    apps: ['liveplanner'],
+  },
+  {
+    slug: 'bring-everyone-here',
+    title: 'Bring Everyone Here',
+    description: 'Ask everyone else in the plan to come and look at one card.',
+    keywords:
+      'bring everyone here bring focus look here attention everyone jump take me there not now gather point show presenter meeting call card same view find lost scroll',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Boards and Cards',
+    apps: ['liveplanner'],
+  },
+  {
+    slug: 'catch-up',
+    title: 'Catch Up on a Plan',
+    description:
+      'What other people changed on a plan since you last looked, grouped: finished, new, moved back, overdue, discussed.',
+    keywords:
+      'catch up catchup what changed changes since last visit away holiday vacation back from leave summary digest recap news what happened updates finished new moved back blocked overdue discussed comments mark all seen badge count tools collaborate ai summary summarise summarize',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Boards and Cards',
+    apps: ['liveplanner'],
+  },
+  {
     slug: 'card-activity',
     title: 'Card Activity',
     description:
@@ -615,6 +650,18 @@ export const articles: Article[] = [
     category: 'Plan',
     categorySlug: 'plan',
     group: 'Sheets',
+    apps: ['liveplanner'],
+  },
+  {
+    slug: 'forecast',
+    title: 'Forecast When Work Will Be Done',
+    description:
+      'When the open cards will likely be done, from how many your plan finishes each week.',
+    keywords:
+      'forecast forecasting predict prediction estimate when done finish date delivery date monte carlo simulation likelihood probability chance confidence 85% 50% throughput weekly throughput how many cards by a date deadline project children filter history window 30 90 180 days dashboard widget add to dashboard tools organise organize',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Forms and Dashboards',
     apps: ['liveplanner'],
   },
   {

@@ -40,9 +40,13 @@
 @source '../../../../packages/explorer/src/teams/RefreshTeamsButton.tsx';
 @source '../../../../packages/explorer/src/ui/Dialog.tsx';
 @source '../../../../packages/explorer/src/hero/work-kinds.tsx';
+@source '../../../../packages/explorer/src/dialogs/share/HelpLink.tsx';
 /* The design system every app shares (@liveworkspace/ui): the Tooltip and HoverCard with the hint surface they
  * draw on, the dialog frame, the buttons and fields. All of it, so a piece a page starts using is never unstyled. */
 @source '../../../../packages/ui/src';
+/* Send Feedback's smiley, its window and capture overlay (@liveworkspace/feedback). */
+@source '../../../../packages/feedback/src';
+@source not '../../../../packages/feedback/src/**/*.test.tsx';
 /* The shared /licences page body (liveworkspace/docs/specs/010-site/site.md "Licences"). */
 @source '../../../../packages/marketing-site/src/components/licences';
 @source '../../../../packages/marketing-site/src/components/BrowserWindow.tsx';
@@ -82,6 +86,24 @@
   from {
     opacity: 0;
     transform: translateY(12px) scale(0.98);
+  }
+}
+
+/* Start a Project's Remove Files panel slides and grows in where the actions were (components/kits/KitRunCard.tsx),
+ * and its bar runs along the foot while the files go. */
+@keyframes kit-confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes kit-busy-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
   }
 }
 

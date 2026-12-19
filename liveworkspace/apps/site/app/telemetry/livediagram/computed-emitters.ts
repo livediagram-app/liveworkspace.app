@@ -260,7 +260,23 @@ const AGENT_FRONT_DOORS = tokensAfter(
   ';',
 );
 
+// Diagram Check's fixes (docs/specs/008-canvas/diagram-check.md "Telemetry"), read off the lint package's own action
+// type so the list cannot drift.
+const DIAGRAM_CHECK_FIXES = tokensAfter(
+  read('../packages/diagram-lint/src/explain.ts'),
+  'export type CheckFixAction =',
+  ';',
+);
+
 export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
+  // Diagram Check's Fix and Tidy Up buttons, and its saved descriptions.
+  'apps/editor/components/diagram-check/DiagramCheckTool.tsx UI·Used': {
+    values: [
+      ...DIAGRAM_CHECK_FIXES.map((action) => `DiagramCheckFix.${action}`),
+      'DiagramCheckFix.TidyUp',
+      'DiagramCheckAltText',
+    ],
+  },
   // Remove Background and Restore Original on a picture (packages/workbench useRemoveBackground).
   'apps/editor/app/document/[id]/editor-state/useEditorCreation.ts Element·Changed': {
     values: ['ImageBackgroundRemoved', 'ImageOriginalRestored'],
@@ -380,6 +396,11 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ['community', 'finding-community-documents'],
     open: SLUG_WHY,
   },
+  // The header Help of a shared surface (Snapshots, Automations, Pro, Settings, the workbench's own): its help path's last segment.
+  'packages/workbench/src/bindings.ts UI·Opened': {
+    values: SLUGS,
+    open: SLUG_WHY,
+  },
   'packages/ui/src/page-view-tracker.tsx Page·View': {
     values: ['/', '/document', '/explorer/timeline', '/help/canvas/links', '/telemetry'],
     open: 'the page path, ids and query strings stripped',
@@ -433,15 +454,11 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ['Bold', 'Italic', 'List', 'Heading'],
     open: 'the rich-text command a note applied',
   },
-  // The flyout's optional groups (category-flyout-groups OPTIONAL_GROUPS).
-  'apps/editor/components/palette/OptionalFlyoutGroup.tsx UI·Opened': {
-    values: ['FlowchartGroup', 'MoreShapesGroup', 'BpmnGroup'],
-  },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Searched': {
-    values: ['IconSearch', 'TechSearch', 'StickerSearch'],
+    values: ['IconSearch', 'TechSearch', 'StickerSearch', 'ShapeSearch', 'DiagramSearch'],
   },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Opened': {
-    values: ['IconGroup', 'TechGroup', 'StickerGroup'],
+    values: ['IconGroup', 'TechGroup', 'StickerGroup', 'DiagramGroup', 'ShapeGroup'],
   },
   'apps/editor/components/panels/SearchPanel.tsx UI·Opened': { values: SLUGS, open: SLUG_WHY },
   'apps/editor/components/panels/SearchPanel.tsx Search·Selected': {

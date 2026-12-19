@@ -694,6 +694,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             },
             "type": "array"
           },
+          "description": {
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/AutomationCreateField"
+            },
+            "type": "array"
+          },
           "kind": {
             "const": "create_card",
             "type": "string"
@@ -1232,6 +1241,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     ]
   },
+  "AutomationCreateField": {
+    "additionalProperties": false,
+    "properties": {
+      "field": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "field",
+      "text"
+    ],
+    "type": "object"
+  },
   "AutomationDay": {
     "anyOf": [
       {
@@ -1338,6 +1363,18 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "required": [
           "addresses"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field"
         ],
         "type": "object"
       }
@@ -3142,6 +3179,41 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "BackLink": {
+    "additionalProperties": false,
+    "properties": {
+      "field": {
+        "type": "string"
+      },
+      "item": {
+        "type": "string"
+      },
+      "plan": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "plan",
+      "item",
+      "field"
+    ],
+    "type": "object"
+  },
+  "BackLinksResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "links": {
+        "items": {
+          "$ref": "#/components/schemas/BackLink"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "links"
+    ],
+    "type": "object"
+  },
   "BackgroundPattern": {
     "enum": [
       "grid",
@@ -3563,6 +3635,120 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "number"
       }
     },
+    "type": "object"
+  },
+  "CardBrief": {
+    "additionalProperties": false,
+    "properties": {
+      "archived": {
+        "const": true,
+        "type": "boolean"
+      },
+      "column": {
+        "type": "string"
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "id": {
+        "type": "string"
+      },
+      "key": {
+        "type": "number"
+      },
+      "ref": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "trashed": {
+        "const": true,
+        "type": "boolean"
+      },
+      "type": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "key",
+      "ref",
+      "title",
+      "type",
+      "column",
+      "done"
+    ],
+    "type": "object"
+  },
+  "CardBriefType": {
+    "additionalProperties": false,
+    "properties": {
+      "color": {
+        "type": "string"
+      },
+      "glyph": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "label": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "glyph",
+      "color"
+    ],
+    "type": "object"
+  },
+  "CardBriefsResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "cards": {
+        "items": {
+          "$ref": "#/components/schemas/CardBrief"
+        },
+        "type": "array"
+      },
+      "missing": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "plan": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "types": {
+        "items": {
+          "$ref": "#/components/schemas/CardBriefType"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "plan",
+      "types",
+      "cards",
+      "missing"
+    ],
     "type": "object"
   },
   "CardField": {
@@ -4167,6 +4353,177 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "anyOf",
       "typeId",
       "status"
+    ],
+    "type": "object"
+  },
+  "CatchUpCounts": {
+    "additionalProperties": false,
+    "properties": {
+      "back": {
+        "type": "number"
+      },
+      "comments": {
+        "type": "number"
+      },
+      "finished": {
+        "type": "number"
+      },
+      "new": {
+        "type": "number"
+      },
+      "overdue": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "finished",
+      "new",
+      "back",
+      "overdue",
+      "comments"
+    ],
+    "type": "object"
+  },
+  "CatchUpEntry": {
+    "additionalProperties": false,
+    "description": "One history entry as the read answers it: the card, when, by whom (name and colour, never an id), its changes.",
+    "properties": {
+      "at": {
+        "type": "number"
+      },
+      "by": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "color"
+        ],
+        "type": "object"
+      },
+      "changes": {
+        "items": {
+          "$ref": "#/components/schemas/ItemHistoryChange"
+        },
+        "type": "array"
+      },
+      "itemId": {
+        "type": "string"
+      },
+      "tag": {
+        "$ref": "#/components/schemas/ItemHistoryTag"
+      }
+    },
+    "required": [
+      "itemId",
+      "at",
+      "by",
+      "changes"
+    ],
+    "type": "object"
+  },
+  "CatchUpGroupId": {
+    "enum": [
+      "finished",
+      "new",
+      "back",
+      "overdue",
+      "discussed",
+      "other"
+    ],
+    "type": "string"
+  },
+  "CatchUpResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "entries": {
+        "description": "Every kept entry since then by someone other than the reader, newest first, each author by name and colour.",
+        "items": {
+          "$ref": "#/components/schemas/CatchUpEntry"
+        },
+        "type": "array"
+      },
+      "since": {
+        "description": "The range's start, as asked (ms).",
+        "type": "number"
+      },
+      "truncated": {
+        "description": "More entries were kept than one read answers: the oldest of the range are left out.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "since",
+      "entries",
+      "truncated"
+    ],
+    "type": "object"
+  },
+  "CatchUpSummaryRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "ai": {
+        "const": "built-in",
+        "description": "The person picked built-in AI, though a key applies.",
+        "type": "string"
+      },
+      "cards": {
+        "description": "Up to CATCH_UP_SUMMARY_CARDS_MAX cards and the group each is in: the api reads their numbers and titles.",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "group": {
+              "$ref": "#/components/schemas/CatchUpGroupId"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "group"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "counts": {
+        "$ref": "#/components/schemas/CatchUpCounts"
+      },
+      "teamId": {
+        "description": "The plan's team, whose key applies (Ask's rule); absent for a person's own plan.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "counts",
+      "cards"
+    ],
+    "type": "object"
+  },
+  "CatchUpSummaryResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "summary",
+      "provider",
+      "model"
     ],
     "type": "object"
   },
@@ -5438,6 +5795,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/CustomFieldKind"
       },
       "label": {
+        "type": "string"
+      },
+      "linkPlan": {
         "type": "string"
       },
       "linkType": {
@@ -6862,6 +7222,45 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "FontSize": {
     "type": "number"
   },
+  "ForecastQuestion": {
+    "enum": [
+      "when",
+      "how-many"
+    ],
+    "type": "string"
+  },
+  "ForecastScopeKind": {
+    "enum": [
+      "board",
+      "filter",
+      "project"
+    ],
+    "type": "string"
+  },
+  "ForecastSettings": {
+    "additionalProperties": false,
+    "properties": {
+      "board": {
+        "type": "string"
+      },
+      "by": {
+        "type": "string"
+      },
+      "project": {
+        "type": "string"
+      },
+      "question": {
+        "$ref": "#/components/schemas/ForecastQuestion"
+      },
+      "scope": {
+        "$ref": "#/components/schemas/ForecastScopeKind"
+      }
+    },
+    "required": [
+      "scope"
+    ],
+    "type": "object"
+  },
   "FormCanvas": {
     "additionalProperties": false,
     "description": "A canvas style as a form draws it: the pattern in each half's colour, at the tab's size, speed and strength.",
@@ -7098,6 +7497,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "owner": {
         "$ref": "#/components/schemas/TierOwner"
+      },
+      "received": {
+        "type": "number"
       },
       "responses": {
         "type": "number"
@@ -8484,6 +8886,66 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "from": {
+            "additionalProperties": false,
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ref",
+              "title"
+            ],
+            "type": "object"
+          },
+          "kind": {
+            "const": "merged",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "from"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "into": {
+            "additionalProperties": false,
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ref",
+              "title"
+            ],
+            "type": "object"
+          },
+          "kind": {
+            "const": "mergedInto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "into"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
           "duplicateOf": {
             "type": "string"
           },
@@ -9550,6 +10012,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "type": "object"
         },
         "type": "array"
+      },
+      "merge": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "keep": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "keep",
+          "from"
+        ],
+        "type": "object"
       },
       "undo": {
         "const": true,
@@ -11707,6 +12185,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "array"
       },
+      "forecast": {
+        "$ref": "#/components/schemas/ForecastSettings"
+      },
       "measure": {
         "type": "string"
       },
@@ -11772,7 +12253,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "search",
       "cycle-time",
       "throughput",
-      "cumulative-flow"
+      "cumulative-flow",
+      "forecast"
     ],
     "type": "string"
   },

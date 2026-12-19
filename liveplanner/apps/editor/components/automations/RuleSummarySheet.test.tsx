@@ -96,14 +96,19 @@ describe('a rule’s name for a reader', () => {
       expect(within(dialog).getByText(words)).toBeTruthy();
     expect(within(dialog).getByText('On')).toBeTruthy();
     expect(within(dialog).getByText(/Made by Ana Costa/)).toBeTruthy();
-    // Close is the only control: no edit, test, run, toggle, delete, or way to other rules.
+    // Help and Close are the only controls: no edit, test, run, toggle, delete, or way to other rules.
     expect(
       within(dialog)
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label') ?? b.textContent),
     ).toEqual(['Close']);
     expect(within(dialog).queryByRole('switch')).toBeNull();
-    expect(within(dialog).queryByRole('link')).toBeNull();
+    // The one link is the header's Help, to the Automations article.
+    expect(
+      within(dialog)
+        .getAllByRole('link')
+        .map((l) => l.getAttribute('href')),
+    ).toEqual([expect.stringContaining('plan/automations')]);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });

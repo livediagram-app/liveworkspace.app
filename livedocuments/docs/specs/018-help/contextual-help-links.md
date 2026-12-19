@@ -36,7 +36,9 @@ is the only way the editor links to a help article. It:
   self-propagating: the since-removed `ShortcutsDialog` had already grown a row of `!important`
   overrides to cancel the ring locally. Only the hit box varies, via
   `size` (`sm`, the default, for panel chrome and inline control labels;
-  `md` for a dialog header, matching `DialogCloseButton`'s `h-7`);
+  `md` for a dialog header, matching `DialogCloseButton`'s `h-7`). A modal's, drawer's or tool panel's header takes
+  the `header` variant instead: Help's half of its Help and close pill (`@liveworkspace/ui` `HeaderHelpLink`, handed
+  to the header's `help`);
 - opens `/help/<slug>/` in a new tab (`target="_blank"`,
   `rel="noreferrer noopener"`), matching the existing header Help link;
 - wraps the `?` and Help triggers in the shared `HoverCard` (a **Learn More** text link has none: its own
@@ -138,7 +140,11 @@ Declared on the shared component rather than left to each panel's own
 `headerActions`, so the affordance sits in the SAME place on every panel, because a
 help button that moves around teaches people not to look for it. It renders in
 both the panel header and the popover band, and stops the pointer so
-pressing it opens the article rather than starting a panel drag.
+pressing it opens the article rather than starting a panel drag. In both it is
+the compact `?` (close-button.md "Help and the close, one well", a compact
+panel header), the 20 px size and ghost look of the reset and minimise beside
+it, never the modal's 44 px pill; as a drawer on a phone, or under a hero, the
+panel keeps the pill.
 
 Wired: Palette, Explorer, Activity, Layers (until the panel retired), Map, and the tool panels
 (Laser, Spotlight, Format; the Slide Deck's until it was retired). This closed the gap the feature was written for and had never

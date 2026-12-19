@@ -2,7 +2,7 @@
 
 **Show Me** is a guided tour of one surface, run there and then on the surface itself, when the person presses
 the **Show Me** button. It is the on-demand cousin of [the Receptionist](../008-canvas/receptionist.md) and the other
-[tours](editor-tour.md), which start from the footer's Get Started button; Show Me starts from its own button on the surface. It exists for surfaces
+[tours](editor-tour.md), which start from the footer's Learn button; Show Me starts from its own button on the surface. It exists for surfaces
 where people make something real in several steps whose ideas are not visible at a glance. An
 [element tour](element-tours.md) is on the footer's button too, while its element is selected. (Until 25 October 2026
 the Workshop tour offered itself once, and element tours from a small toolbar beside the selection.)
@@ -13,7 +13,7 @@ the Workshop tour offered itself once, and element tours from a small toolbar be
 | ------------------- | -------------------------------------------------------------------------- |
 | **Show Me**         | This pattern, and the button that starts it. In the interface: **Show Me** |
 | **Show Me surface** | A surface that carries a Show Me button (the list below)                   |
-| **mode tour**       | The Workshop tour on the footer's Get Started button; not this             |
+| **mode tour**       | The Workshop tour on the footer's Learn button; not this                   |
 
 ## Where it lives
 
@@ -28,7 +28,7 @@ A new Show Me surface is added to this table, and its own spec says its steps.
 
 - **Show Me**, with a footprints glyph, drawn like the labelled Help link (`HelpArticleLink` variant
   `labelled`) and placed immediately left of it; a surface with no Help link gains one beside it, linking the
-  surface's help article. Order in a title row: Show Me, Help, then the close cross where there is one.
+  surface's help article. Order in a title row: Show Me, then the Help and close pill (or Help alone where nothing closes it), last.
 - On a phone the button is the glyph alone (its name kept for assistive tech), so a title row keeps its close
   cross on screen.
 - Its hover card, like the Help link's, names it: **Show Me**, "A short tour of this, step by step." (`SHOW_ME_HINT`),

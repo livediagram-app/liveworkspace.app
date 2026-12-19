@@ -22,6 +22,7 @@ import { lucideGlyph } from '@liveplanner/ui';
 import { newCardStatus } from '@/components/plan/new-card-status';
 import { refOf } from '../session-words';
 import { followUpHeroArt } from './FollowUpHeroArt';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const ArrowIcon = lucideGlyph(lucideArrowRight, 14);
 const HEADING = 'text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400';
@@ -67,6 +68,7 @@ export function FollowUpDialog({
         titleId={titleId}
         title="New Follow-up"
         subtitle={`From ${ref} · ${itemTitle(item)}`}
+        help={<HelpArticleLink article="planSessionReview" variant="header" />}
         onClose={onCancel}
       />
       <div

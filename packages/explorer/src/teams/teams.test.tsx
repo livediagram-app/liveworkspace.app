@@ -1,5 +1,5 @@
 // Teams run in the Explorer (liveworkspace/docs/specs/004-index/one-explorer.md "Teams are run in the Explorer"): New Team from the
-// sidebar and the panel's rail, the team card (its members, roles, removals, Invite, Invite by Link, Edit, Leave and
+// sidebar, the team card (its members, roles, removals, Invite, Invite by Link, Edit, Leave and
 // Delete), the last-admin rule, and what loads when.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
@@ -10,9 +10,7 @@ import { createFakeIndex, makeItem } from '../test/fakeClient';
 import type { ExplorerView } from '../views';
 import { Explorer } from '../explorer/Explorer';
 import { landOnMyWork } from '../explorer/TeamPane';
-import { ExplorerPanel } from '../panel/ExplorerPanel';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
-import { memberFill } from './TeamCard';
 import { lastAdmin, memberName, orderMembers, removalCopy } from './rules';
 
 /** New Team's Organisation Name field, after turning Add to Organisation on. */
@@ -147,7 +145,9 @@ describe('a team’s view', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => teamChanges.reset());
 
-  it('opens on its Dashboard, the first tab, when no tab is named', async () => {
+  // Work Tracker 1895: Files is the first tab and the doors name it; the address with no tab still names the Dashboard,
+  // so an old link to it lands there.
+  it('opens its Dashboard, the second tab, at the address that names no tab', async () => {
     page({ kind: 'team', id: 't1' }, fakeHost());
     expect(await screen.findByRole('region', { name: 'Recently Changed' })).toBeTruthy();
     expect(await screen.findByText('Item 1')).toBeTruthy();
@@ -155,25 +155,25 @@ describe('a team’s view', () => {
     const tabs = screen.getAllByRole('tab');
     // No Assets: this host keeps no gallery, shapes or walkthroughs.
     expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
-      'dashboard',
       'files',
+      'dashboard',
       'trash',
       'people',
       'audit',
     ]);
-    expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1]!.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tabpanel').id).toBe('space-panel-dashboard');
     expect(screen.queryByRole('heading', { name: 'Waiting to Join' })).toBeNull();
     // Its People from the page's own read of the members: no second ask of accounts.
     expect(await screen.findByRole('region', { name: 'People' })).toBeTruthy();
   });
 
-  it('shows the Dashboard and Files first and People after the Trash to a Member, with no Audit Log', async () => {
+  it('shows Files and the Dashboard first and People after the Trash to a Member, with no Audit Log', async () => {
     page({ kind: 'team', id: 't1' }, fakeHost(details({ myRole: 'member', myMemberId: 'm2' })));
     expect(await screen.findByText('Item 1')).toBeTruthy();
     expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-space-tab'))).toEqual([
-      'dashboard',
       'files',
+      'dashboard',
       'trash',
       'people',
     ]);
@@ -216,25 +216,28 @@ describe('a team’s view', () => {
       { kind: 'team', id: 't1', tab: 'audit' },
       '/explorer/team?id=t1&tab=audit',
     );
-    // The Dashboard is the default: its address names no tab.
+    // Files is the first tab: left of it wraps to the last.
     fireEvent.keyDown(screen.getByRole('tab', { name: /Files/ }), { key: 'ArrowLeft' });
-    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
-    fireEvent.keyDown(screen.getByRole('tab', { name: /Dashboard/ }), { key: 'ArrowLeft' });
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', tab: 'audit' },
       '/explorer/team?id=t1&tab=audit',
     );
+    // The Dashboard's address names no tab, as it always has.
     fireEvent.keyDown(screen.getByRole('tab', { name: /Files/ }), { key: 'ArrowRight' });
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Dashboard/ }), { key: 'ArrowLeft' });
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'team', id: 't1', tab: 'files' },
+      '/explorer/team?id=t1&tab=files',
+    );
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Dashboard/ }), { key: 'ArrowRight' });
     // The Trash is the team's Trash view, at its own address.
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'trash', team: 't1' },
       '/explorer/trash?team=t1',
     );
     fireEvent.keyDown(screen.getByRole('tab', { name: /Trash/ }), { key: 'ArrowLeft' });
-    expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'team', id: 't1', tab: 'files' },
-      '/explorer/team?id=t1&tab=files',
-    );
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
   });
 
   // Work Tracker 1504: a library of folders alone read 0 on its tab.
@@ -255,6 +258,83 @@ describe('a team’s view', () => {
     await waitFor(() =>
       expect(screen.getByRole('tab', { name: /Files/ }).textContent).toBe('Files2'),
     );
+  });
+
+  // Work Tracker 1898: no empty row is kept for kind chips that never come.
+  describe('the kind chips’ row', () => {
+    const teamFolder = {
+      id: 'fa',
+      name: 'Briefs',
+      parentId: null,
+      teamId: 't1',
+      ownerId: 'user_me',
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    const chips = () => document.querySelector('[data-team-kinds]');
+    const placeholder = () => document.querySelector('[data-kind-chips-placeholder]');
+
+    it('keeps its height while the root loads, then takes no room over folders alone', async () => {
+      const index = createFakeIndex({ folders: [teamFolder] });
+      index.hold.add('listItems');
+      page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost(), { client: index.client });
+      await waitFor(() => expect(placeholder()).not.toBeNull());
+      act(() => index.release());
+      index.hold.delete('listItems');
+      expect(await screen.findByText('Briefs')).toBeTruthy();
+      await waitFor(() => expect(placeholder()).toBeNull());
+      expect(chips()).toBeNull();
+    });
+
+    it('takes no room over files of one kind', async () => {
+      page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost(), {
+        client: createFakeIndex({ items: [makeItem(1, { teamId: 't1' })], folders: [teamFolder] })
+          .client,
+      });
+      expect(await screen.findByText('Item 1')).toBeTruthy();
+      await waitFor(() => expect(placeholder()).toBeNull());
+      expect(chips()).toBeNull();
+    });
+
+    it('shows the chips as soon as the root holds two kinds', async () => {
+      page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost(), {
+        client: createFakeIndex({
+          items: [
+            makeItem(1, { teamId: 't1' }),
+            makeItem(2, { teamId: 't1', app: 'livediagram', kind: 'canvas' }),
+          ],
+        }).client,
+      });
+      const row = await screen.findByRole('group', { name: 'Show' });
+      expect(row.getAttribute('data-team-kinds')).toBe('');
+      expect(placeholder()).toBeNull();
+    });
+
+    // Work Tracker 1899: a root past one page was never counted whole, so its chips never came.
+    it('shows the chips of a root longer than one page, counting the whole root', async () => {
+      const items = Array.from({ length: 250 }, (_, i) =>
+        makeItem(i + 1, {
+          teamId: 't1',
+          ...(i < 10 ? { app: 'livediagram' as const, kind: 'canvas' as const } : {}),
+        }),
+      );
+      // Five plans in the folder: a chip counts what pressing it lists (the team at every depth), All the root.
+      const filed = Array.from({ length: 5 }, (_, i) =>
+        makeItem(500 + i, { teamId: 't1', folderId: 'fa' }),
+      );
+      page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost(), {
+        client: createFakeIndex({ items: [...items, ...filed], folders: [teamFolder] }).client,
+      });
+      const row = await screen.findByRole('group', { name: 'Show' });
+      const chip = (name: RegExp) => within(row).getByRole('button', { name });
+      expect(chip(/^All\s*250$/)).toBeTruthy();
+      expect(chip(/^livediagram\s*10$/)).toBeTruthy();
+      expect(chip(/^liveplanner\s*245$/)).toBeTruthy();
+      // Its Files tab counts the whole root too: 250 items and the folder.
+      await waitFor(() =>
+        expect(screen.getByRole('tab', { name: /Files/ }).textContent).toBe('Files251'),
+      );
+    });
   });
 
   it('counts the items and the root folders together', async () => {
@@ -456,10 +536,6 @@ describe('a team’s view', () => {
     expect(disc('m2').style.backgroundColor).toBe(rgb(avatarFill('Ann Lee', '#2563eb')));
     expect(disc('m2').textContent).toBe('AL');
     expect(disc('m1').style.backgroundColor).toBe(rgb(avatarFill('Sam Doe', null)));
-    // The member row's fill and the account button's are one function of the same account.
-    for (const color of ['#f97316', '#2563eb', null]) {
-      expect(memberFill({ color }, 'Ada Quinn')).toBe(avatarFill('Ada Quinn', color));
-    }
   });
 
   it('isolates the organisation, names and addresses, so right-to-left text turns nothing else around', async () => {
@@ -810,8 +886,8 @@ describe('New Team', () => {
     );
     await waitFor(() =>
       expect(onNavigate).toHaveBeenCalledWith(
-        { kind: 'team', id: 't-new' },
-        '/explorer/team?id=t-new',
+        { kind: 'team', id: 't-new', tab: 'files' },
+        '/explorer/team?id=t-new&tab=files',
       ),
     );
     expect(await screen.findByRole('treeitem', { name: /^Ops/ })).toBeTruthy();
@@ -868,8 +944,8 @@ describe('New Team', () => {
       fireEvent.click(within(alert).getByRole('button', { name: 'Refresh' }));
       await waitFor(() =>
         expect(onNavigate).toHaveBeenCalledWith(
-          { kind: 'team', id: 't-ops' },
-          '/explorer/team?id=t-ops',
+          { kind: 'team', id: 't-ops', tab: 'files' },
+          '/explorer/team?id=t-ops&tab=files',
         ),
       );
       expect(screen.queryByRole('dialog', { name: 'New Team' })).toBeNull();
@@ -922,105 +998,6 @@ describe('New Team', () => {
     const design = screen.getByRole('treeitem', { name: 'Design' });
     expect(design.getAttribute('aria-label')).toBe('Design');
     expect(within(design).queryByText('2')).toBeNull();
-  });
-});
-
-describe('teams in the editor’s panel', () => {
-  beforeEach(() => localStorage.clear());
-  afterEach(() => teamChanges.reset());
-
-  function panel(host: TeamsHost | null) {
-    render(
-      <ExplorerPanel
-        app="liveplanner"
-        client={createFakeIndex({ items: [] }).client}
-        itemHref={(i) => `/p/${i.id}`}
-        onCreate={vi.fn()}
-        teams={[{ id: 't1', name: 'Design' }]}
-        teamsHost={host}
-      />,
-    );
-  }
-  const rail = () => within(screen.getByRole('navigation', { name: 'Explorer sections' }));
-
-  it('asks nothing about teams until Members opens, then runs the team in a dialog', async () => {
-    const host = fakeHost();
-    panel(host);
-    fireEvent.click(rail().getByRole('button', { name: 'Design' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Members' }));
-    expect(await screen.findByRole('dialog', { name: 'Design members' })).toBeTruthy();
-    expect(await card()).toBeTruthy();
-    expect(host.myTeams).not.toHaveBeenCalled();
-    expect(host.team).toHaveBeenCalledTimes(1);
-  });
-
-  it('lands on the rail’s Home after deleting the team from Members', async () => {
-    const host = fakeHost();
-    panel(host);
-    fireEvent.click(rail().getByRole('button', { name: 'Design' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Members' }));
-    await card();
-    fireEvent.click(screen.getByRole('button', { name: 'Design options' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete Team' }));
-    const ask = await screen.findByRole('dialog', { name: 'Delete Team?' });
-    fireEvent.click(within(ask).getByRole('button', { name: 'Delete Team' }));
-    await waitFor(() => expect(host.remove).toHaveBeenCalledWith('t1'));
-    await waitFor(() =>
-      expect(document.activeElement).toBe(rail().getByRole('button', { name: /^Home/ })),
-    );
-    expect(screen.queryByRole('dialog', { name: 'Design members' })).toBeNull();
-  });
-
-  it('makes a team from New Team on the rail, and opens it', async () => {
-    const host = fakeHost();
-    panel(host);
-    fireEvent.click(rail().getByRole('button', { name: 'New Team' }));
-    const form = await screen.findByRole('dialog', { name: 'New Team' });
-    fireEvent.change(within(form).getByLabelText('Team Name'), { target: { value: 'Ops' } });
-    fireEvent.click(within(form).getByRole('button', { name: 'Create Team' }));
-    expect(await rail().findByRole('button', { name: 'Ops' })).toBeTruthy();
-    expect(rail().getByRole('button', { name: 'Ops' }).getAttribute('aria-current')).toBe('true');
-  });
-
-  // Work Tracker 1071, in each app's editor panel (the one shared panel and host every app passes).
-  it.each(['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'] as const)(
-    'in %s, says an unconfirmed team may have been made, and Refresh opens it',
-    async (app) => {
-      const host = fakeHost(details(), {
-        create: vi.fn(async () => ({ ok: false as const, error: 'team_create_unconfirmed' })),
-        myTeams: vi.fn(async () => ({
-          teams: [{ id: 't-ops', name: 'Ops', memberCount: 1 }],
-          invitations: [],
-        })),
-      });
-      render(
-        <ExplorerPanel
-          app={app}
-          client={createFakeIndex({ items: [] }).client}
-          itemHref={(i) => `/p/${i.id}`}
-          onCreate={vi.fn()}
-          teams={[{ id: 't1', name: 'Design' }]}
-          teamsHost={host}
-        />,
-      );
-      fireEvent.click(rail().getByRole('button', { name: 'New Team' }));
-      const form = await screen.findByRole('dialog', { name: 'New Team' });
-      fireEvent.change(within(form).getByLabelText('Team Name'), { target: { value: 'Ops' } });
-      fireEvent.click(within(form).getByRole('button', { name: 'Create Team' }));
-      const alert = await within(form).findByRole('alert');
-      await waitFor(() =>
-        expect(alert.textContent).toContain('The team may have been made. Refresh to check.'),
-      );
-      fireEvent.click(within(alert).getByRole('button', { name: 'Refresh' }));
-      expect(await rail().findByRole('button', { name: 'Ops' })).toBeTruthy();
-    },
-  );
-
-  it('offers neither without a TeamsHost', () => {
-    panel(null);
-    expect(rail().queryByRole('button', { name: 'New Team' })).toBeNull();
-    fireEvent.click(rail().getByRole('button', { name: 'Design' }));
-    expect(screen.queryByRole('button', { name: 'Members' })).toBeNull();
   });
 });
 

@@ -8,7 +8,7 @@ import {
   isRollupField,
   aggregateOf,
   aggregateReads,
-  linkTypesOf,
+  storedLinkTypesOf,
   type CustomFieldDef,
   type CustomFieldKind,
   type ItemFieldId,
@@ -368,7 +368,7 @@ type Readiness = 'name' | 'options' | 'links' | 'formula' | 'through' | 'source'
 export function kindReadiness(field: Omit<CustomFieldDef, 'id'>): Readiness | null {
   if (!field.label.trim()) return 'name';
   if (hasOptions(field.kind) && (field.options?.length ?? 0) === 0) return 'options';
-  if (field.kind === 'card' && linkTypesOf(field).length === 0) return 'links';
+  if (field.kind === 'card' && storedLinkTypesOf(field).length === 0) return 'links';
   // A Formula holds one only while it works (FormulaEditor): docs/specs/026-plan/item-types.md "Formula fields".
   if (isFormulaField(field) && !field.formula) return 'formula';
   // A Lookup reads through one of the type's Card fields; a Rollup's calculation (but Count) and a Lookup read a

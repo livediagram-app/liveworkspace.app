@@ -6,15 +6,14 @@ import { InboxFocusProvider } from '../inbox-focus';
 import { StatusTrack, movedMark } from './StatusTrack';
 
 // docs/specs/026-plan/plan-board.md "The card layouts" and card-conditions.md "The status track": a move on the
-// status track has an Undo, which puts the card back in its old status with when it entered it. Its boxes are all one
+// status track is one write and shows no toast (the canvas's Undo takes it back, Work Tracker 1870). Its boxes are all one
 // width with no day count in them, a tick marks only a state the card's history shows it in, and a state whose Entry
 // Rules the card misses is unavailable, saying why, and refused.
 
-type Action = { actions: { label: string; onSelect: () => void }[] };
-const toasts = vi.hoisted(() => ({ list: [] as Action[], errors: [] as string[] }));
+const toasts = vi.hoisted(() => ({ list: [] as unknown[], errors: [] as string[] }));
 vi.mock('@/hooks/ui/useToast', () => ({
   useToast: () => ({
-    action: (a: Action) => toasts.list.push(a),
+    action: (a: unknown) => toasts.list.push(a),
     dismissAction: () => {},
     error: (m: string) => toasts.errors.push(m),
   }),
@@ -61,7 +60,7 @@ const STATUSES = [
   { status: 'done', name: 'Done' },
 ];
 
-function track(item: Item, onPatch?: (p: unknown) => void, type: ItemTypeDef = ITEM_TYPES[1]) {
+function track(item: Item, type: ItemTypeDef = ITEM_TYPES[1]) {
   const onSave = vi.fn();
   render(
     <StatusTrack
@@ -70,7 +69,6 @@ function track(item: Item, onPatch?: (p: unknown) => void, type: ItemTypeDef = I
       statuses={STATUSES}
       canEdit
       onSave={onSave}
-      {...(onPatch ? { onPatch } : {})}
       now={NOW}
       compact={false}
     />,
@@ -78,36 +76,16 @@ function track(item: Item, onPatch?: (p: unknown) => void, type: ItemTypeDef = I
   return onSave;
 }
 
-describe('the status track’s Undo', () => {
-  it('puts the old status back with its stamp, in one write', () => {
-    const since = NOW - 5 * DAY;
-    const onPatch = vi.fn();
-    const onSave = track(card({ status: 'doing', [STATUS_SINCE_FIELD]: since }), onPatch);
+describe('a move on the status track', () => {
+  it('saves the new status in one write and shows no toast', () => {
+    const onSave = track(card({ status: 'doing', [STATUS_SINCE_FIELD]: NOW - 5 * DAY }));
     const list = screen.getByRole('list', { name: 'Status' });
     expect(within(list).getByText('In Progress, current status, for 5 days')).toBeTruthy();
     fireEvent.click(within(list).getByRole('button', { name: 'Done, not visited, move here' }));
     expect(onSave).toHaveBeenCalledWith('status', 'done');
-    toasts.list[0]!.actions[0]!.onSelect();
-    expect(onPatch).toHaveBeenCalledWith({ set: { status: 'doing', [STATUS_SINCE_FIELD]: since } });
     expect(onSave).toHaveBeenCalledTimes(1);
-  });
-
-  it('clears the status for a card that had none, keeping its stamp', () => {
-    const onPatch = vi.fn();
-    track(card({ [STATUS_SINCE_FIELD]: NOW - DAY }), onPatch);
-    fireEvent.click(screen.getByRole('button', { name: 'To Do, not visited, move here' }));
-    toasts.list[0]!.actions[0]!.onSelect();
-    expect(onPatch).toHaveBeenCalledWith({
-      set: { [STATUS_SINCE_FIELD]: NOW - DAY },
-      clear: ['status'],
-    });
-  });
-
-  it('falls back to the status alone where no patch is offered', () => {
-    const onSave = track(card({ status: 'doing' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Done, not visited, move here' }));
-    toasts.list[0]!.actions[0]!.onSelect();
-    expect(onSave).toHaveBeenLastCalledWith('status', 'doing');
+    expect(toasts.list).toEqual([]);
+    expect(toasts.errors).toEqual([]);
   });
 });
 

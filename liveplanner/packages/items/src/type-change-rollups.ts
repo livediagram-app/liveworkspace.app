@@ -2,6 +2,7 @@
 // item-types.md "Rollup and Lookup fields"): `through`, `aggregate` and `source` by name, queued while the change adds
 // its fields and resolved once the type (and the catalogue around it) holds them all, with the result they give.
 // Anything that does not fit is refused with what would.
+import { crossPlanCalcRefusal, isCrossPlanField } from './cross-plan-links';
 import { isLookupField, isRollupField } from './calculated-result';
 import { AGGREGATES, type CustomFieldDef, type ItemTypeDef } from './item-types';
 import {
@@ -95,6 +96,12 @@ export function resolveRollups(
       const options = rollup ? rollupThroughOptions(type.id, all) : lookupThroughOptions(type);
       const all_ = rollup && ['', 'all', 'alllinkedcards', 'any'].includes(key(input.through));
       const found = all_ ? undefined : named(input.through, options);
+      // A Card field linking to another plan's cards is never read through (item-types.md "Calculations stay within
+      // one plan"): said so, rather than as a field it doesn't know.
+      const crossPlan = (type.custom ?? []).find(
+        (c) => isCrossPlanField(c) && key(c.label) === key(input.through!),
+      );
+      if (!all_ && !found && crossPlan) throw invalid(crossPlanCalcRefusal(crossPlan.label));
       if (!all_ && !found)
         throw invalid(
           options.length

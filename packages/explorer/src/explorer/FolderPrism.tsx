@@ -160,29 +160,16 @@ export function paperStyles(n: number): CSSProperties[] {
 
 // ---------- The frost's budget ----------
 
-// The pocket's backdrop blur is drawn only for cards on screen and never while the page scrolls (explorer.css): one
-// observer marks the cards off screen `data-prism-away`, and one scroll listener marks the page `data-prism-scrolling`
-// until it has been still for a moment. Both write the DOM, never React state, so they cost no render.
+// The pocket's backdrop blur is drawn only for cards on screen or within a screen's height of it (explorer.css): one
+// observer marks the cards further off `data-prism-away`, writing the DOM, never React state, so it costs no render.
+// Nothing changes while the page scrolls. Switching the blur off for a scroll and on in each pause (as it once did)
+// flashed the papers behind through the pocket under a finger on an iPad, where a touch scroll pauses, rubber-bands
+// and flings (Work Tracker 1867); the screen's height of margin gives a card its frost before a fling brings it in.
 export const PRISM_AWAY = 'data-prism-away';
-export const PRISM_SCROLLING = 'data-prism-scrolling';
-const STILL_MS = 160;
+/** How far off screen a card keeps its frost: a screen's height above and below. */
+export const PRISM_FROST_MARGIN = '100% 0px';
 
 let observer: IntersectionObserver | null = null;
-let cards = 0;
-let scrolling = false;
-let settle: ReturnType<typeof setTimeout> | undefined;
-
-function onScroll() {
-  if (!scrolling) {
-    scrolling = true;
-    document.documentElement.setAttribute(PRISM_SCROLLING, '');
-  }
-  clearTimeout(settle);
-  settle = setTimeout(() => {
-    scrolling = false;
-    document.documentElement.removeAttribute(PRISM_SCROLLING);
-  }, STILL_MS);
-}
 
 function frostObserver(): IntersectionObserver | null {
   if (typeof IntersectionObserver === 'undefined') return null;
@@ -190,7 +177,7 @@ function frostObserver(): IntersectionObserver | null {
     (entries) => {
       for (const e of entries) e.target.toggleAttribute(PRISM_AWAY, !e.isIntersecting);
     },
-    { rootMargin: '120px 0px' },
+    { rootMargin: PRISM_FROST_MARGIN },
   );
   return observer;
 }
@@ -202,18 +189,7 @@ export function usePrismFrost(ref: RefObject<HTMLElement | null>): void {
     if (!el) return;
     const io = frostObserver();
     io?.observe(el);
-    // Capture: the Explorer's pane, a drawer or the page itself may be what scrolls.
-    if (cards++ === 0)
-      window.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    return () => {
-      io?.unobserve(el);
-      if (--cards === 0) {
-        window.removeEventListener('scroll', onScroll, { capture: true });
-        clearTimeout(settle);
-        scrolling = false;
-        document.documentElement.removeAttribute(PRISM_SCROLLING);
-      }
-    };
+    return () => io?.unobserve(el);
   }, [ref]);
 }
 
@@ -305,7 +281,12 @@ export function PrismFolder({
           ))}
         </span>
       </button>
-      <div className="lw-prism-pocket pointer-events-none border border-slate-200 dark:border-slate-700">
+      {/* A folder with no badges (empty, or holding only folders) keeps no row for them: its pocket fits its name and
+          count (Work Tracker 1853). */}
+      <div
+        data-prism-fit={badges ? undefined : ''}
+        className="lw-prism-pocket pointer-events-none border border-slate-200 dark:border-slate-700"
+      >
         <div className="flex min-w-0 items-center gap-2">
           {selected ? (
             <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white dark:bg-brand-400 dark:text-brand-950">
@@ -337,7 +318,9 @@ export function PrismFolder({
           {count}
         </span>
         {badges ? (
-          <span className="pointer-events-auto mt-auto flex self-start">{badges}</span>
+          <span data-prism-badges="" className="pointer-events-auto mt-auto flex self-start">
+            {badges}
+          </span>
         ) : null}
       </div>
       {dropOver ? (
@@ -450,7 +433,7 @@ export const FolderPrismCard = memo(function FolderPrismCard({
         )
       }
       count={pocketCount(inside.empty, bits.childCount, preview?.itemCount, words)}
-      badges={<FolderAppBadges inside={inside} size="prism" />}
+      badges={inside.apps.length ? <FolderAppBadges inside={inside} size="prism" /> : undefined}
     >
       {menu.open ? (
         <FolderMenu folder={folder} anchor={menu.triggerRef.current} onClose={menu.close} />

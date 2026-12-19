@@ -21,12 +21,14 @@ import { TEAM_FIELD } from '../teams/TeamFormDialog';
 import { ORGANISATION_MAX } from '../teams/rules';
 import { Dialog, DialogFooter } from '../ui/Dialog';
 import { useToast } from '../ui/Toasts';
+import { ExplorerHelp, type ExplorerHelpArticle } from '../help-articles';
 
 const LABEL = 'text-xs font-medium text-slate-700 dark:text-slate-300';
 
 /** A small dialog with the hero header, its fields, a refusal under them, and Cancel beside its one action. */
 export function FormDialog({
   art,
+  help = 'organisations',
   title,
   subtitle,
   submit,
@@ -39,6 +41,8 @@ export function FormDialog({
 }: {
   /** The hero header's drawing (dialog-hero-header.md). */
   art: HeroArt;
+  /** The article its header's Help opens; the organisations one unless the dialog is about something narrower. */
+  help?: ExplorerHelpArticle;
   title: string;
   subtitle: string;
   submit: string;
@@ -63,6 +67,7 @@ export function FormDialog({
           titleId={titleId}
           title={title}
           subtitle={subtitle}
+          help={<ExplorerHelp article={help} />}
           onClose={onClose}
         />
         <div className="flex flex-col gap-4 px-6 py-4">
@@ -124,6 +129,7 @@ export function InvitePeopleDialog({
   return (
     <FormDialog
       art={teamInviteHeroArt}
+      help="invites"
       title="Invite People"
       subtitle={`To a team in ${page.organisation.name}.`}
       submit={busy ? 'Inviting…' : 'Invite'}

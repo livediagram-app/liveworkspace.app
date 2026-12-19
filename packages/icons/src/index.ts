@@ -37,6 +37,15 @@ export {
   glyphStrokePx,
   strokeUnits,
 } from './weight';
+export {
+  iconShapeArt,
+  iconShapeBounds,
+  iconShapeMarkup,
+  iconShapeViewBox,
+  MIN_SHAPE_EXTENT,
+  pathIsClosed,
+  primIsClosed,
+} from './shape-art';
 export { CAP_HEIGHT_EM, capBandBaselineY } from './svg-cap-band';
 export {
   iconPrimsMarkup,

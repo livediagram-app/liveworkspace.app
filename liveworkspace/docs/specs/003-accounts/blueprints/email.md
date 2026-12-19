@@ -175,7 +175,7 @@ the team's people.
 environments: the defaults); `MAX_EMAIL_IDS` 100 (`account-apps.ts`); `MAX_NOTIFY_OWNERS` 100,
 `MAX_NOTIFY_KEYS` 8 (`notify.ts`); `EMAIL_SEND_TIMEOUT_MS` 10 s (`packages/email`); `JOIN_NOTIFY_THROTTLE_MS` 15 min,
 `NOTIFY_EMAIL_DEDUPE_MS` 24 h, `NOTIFY_EMAILS_PER_SENDER_PER_HOUR` 60 (`packages/auth-client/src/notify.ts`). Var
-`EMAIL_FROM` `sign-in@liveplanner.app` in both environments; binding `[[send_email]] EMAIL`.
+`EMAIL_FROM` `sign-in@liveworkspace.app` in both environments; binding `[[send_email]] EMAIL`.
 
 ## Defaults ledger
 

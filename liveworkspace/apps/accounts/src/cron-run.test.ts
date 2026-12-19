@@ -139,4 +139,24 @@ describe('the hourly run', () => {
     await hourly(env({ EMAIL: EMAIL as unknown as Env['EMAIL'] }), WEDNESDAY + HOUR);
     expect(sent).toHaveLength(4);
   });
+
+  it('deletes what has expired in the daily run only (Work Tracker 1948)', async () => {
+    sql
+      .prepare(
+        `INSERT INTO session (id, expiresAt, token, createdAt, updatedAt, userId)
+         VALUES ('s-old', ?, 't-old', '2026', '2026', 'user_ada')`,
+      )
+      .run(new Date(WEDNESDAY - 30 * DAY).toISOString());
+    const sessions = () => one('SELECT COUNT(*) AS n FROM session').n;
+    await hourly(env());
+    expect(sessions()).toBe(1);
+    const daily = Date.UTC(2026, 10, 4, DAILY_RUN_HOUR_UTC, 17);
+    vi.setSystemTime(daily);
+    await hourly(env(), daily);
+    expect(sessions()).toBe(0);
+    expect(console.info).toHaveBeenCalledWith(
+      '[accounts] expired swept',
+      expect.stringContaining('"session":1'),
+    );
+  });
 });

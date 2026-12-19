@@ -73,14 +73,12 @@ describe('buildPaletteSearchItems', () => {
       expect(offered, id).not.toContain(id);
   });
 
-  it('offers the catalogues the palette offers: stickers beside the icons, but not on a logo', () => {
+  it("offers the Icons category's sides on every page kind: icons, Tech marks and stickers", () => {
     const catalogues = (kind: PaletteKind) =>
       new Set(itemsFor(kind).map((i) => i.id.split(':')[0]));
-    expect(catalogues('design').has('icon')).toBe(true);
-    expect(catalogues('design').has('sticker')).toBe(true);
-    expect(catalogues('logo').has('icon')).toBe(true);
-    expect(catalogues('logo').has('sticker')).toBe(false);
-    for (const kind of KINDS) expect(catalogues(kind).has('tech')).toBe(false);
+    for (const kind of KINDS)
+      for (const side of ['icon', 'tech', 'sticker'])
+        expect(catalogues(kind).has(side), `${kind}: ${side}`).toBe(true);
   });
 
   it('hides the image-upload tiles when the editor has no image support', () => {

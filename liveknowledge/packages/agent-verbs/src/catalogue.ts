@@ -34,7 +34,7 @@ import {
   watch,
 } from './verbs/local';
 import { iconSearch, schemaView, templateLs, templateView } from './verbs/catalogues';
-import { imageAdd, imageLs, imageRm } from './verbs/image';
+import { imageAdd, imageGet, imageLs, imageRm } from './verbs/image';
 import { changesetApply, elementVerbs, tabDiff } from './verbs/edit';
 import {
   documentCreate,
@@ -53,6 +53,7 @@ import { knowledgeVerbs } from './verbs/knowledge';
 import { pageFeedbackVerbs } from './verbs/page-feedback';
 import { pageTrashVerbs } from './verbs/page-trash';
 import { labelVerbs } from './verbs/labels';
+import { courseVerbs } from './verbs/courses';
 import { aiEditingVerbs } from './verbs/ai-editing';
 import { workbenchOpen, workbenchPair } from './verbs/workbench';
 import { folderCreate, folderLs } from './verbs/folder';
@@ -66,6 +67,8 @@ export const VERBS: readonly Verb[] = [
   ...pageTrashVerbs,
   // Labels (verbs/labels.ts).
   ...labelVerbs,
+  // Courses: list them, and choose who one is for (verbs/courses.ts).
+  ...courseVerbs,
   // AI Editing, on the person's request (verbs/ai-editing.ts).
   ...aiEditingVerbs,
   documentLs,
@@ -107,6 +110,7 @@ export const VERBS: readonly Verb[] = [
   imageLs,
   imageAdd,
   imageRm,
+  imageGet,
   schemaView,
   guide,
   skillPrint,
@@ -151,7 +155,7 @@ export const RESOURCES: readonly { name: string; alias?: string; summary: string
   },
   { name: 'template', summary: 'Templates: the library, and one as an outline' },
   { name: 'icon', summary: 'Icons: find one for iconId=' },
-  { name: 'image', summary: 'Images: the gallery imageId= takes' },
+  { name: 'image', summary: 'Images: the gallery imageId= takes; save one to a file' },
   { name: 'skill', summary: 'The agent skill file' },
   { name: 'auth', summary: 'Credentials' },
   { name: 'telemetry', summary: 'The usage count: on or off' },
@@ -172,6 +176,8 @@ export const TOP_LEVEL = [
   'restore',
   'labels',
   'label',
+  'courses',
+  'assign',
   'approval',
   'comments',
   'discuss',

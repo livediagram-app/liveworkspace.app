@@ -193,7 +193,7 @@ export function FormTourHost() {
           onShown: () => track('UI', 'Opened', 'FormTourOffer'),
           seen,
           icon: <FormTourGlyph />,
-          // Its length in steps, for this form as it is now, counted only as Get Started opens.
+          // Its length in steps, for this form as it is now, counted only as Learn opens.
           length: () => stepsLength(formTourSteps({ destination: destKind })),
         }
       : null,

@@ -21,6 +21,9 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   list_labels: 'labels',
   change_labels: 'labels',
   label_page: 'label',
+  // Courses (courses.md "Agents build, people answer").
+  list_courses: 'courses',
+  assign_course: 'assign',
   request_approval: 'approval',
   list_page_comments: 'comments',
   change_page_comments: 'discuss',

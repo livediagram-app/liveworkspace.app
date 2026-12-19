@@ -45,9 +45,8 @@ describe('palette layouts', () => {
       'draw',
       'concepts',
       'layout',
+      // Tech and Brands are the Icons category's sides (Work Tracker 1910).
       'icons',
-      'technology',
-      'brands',
     ]);
   });
 
@@ -93,7 +92,6 @@ describe('palette layouts', () => {
       'collab-mode',
       'collab-navigate',
       'icons',
-      'brands',
       'data',
     ]);
     expect(paletteLandingCategory('workshop', false)).toBe('popular');
@@ -239,11 +237,30 @@ describe('palette layouts', () => {
     expect(tileIds('workshop', 'shapes')).toEqual(tilesForCategory('shapes').map((t) => t.id));
   });
 
-  it("ends Diagram's Shapes with the BPMN group (docs/specs/009-elements/bpmn.md)", () => {
-    expect(tileIds('diagram', 'shapes')).toEqual([
+  // docs/specs/009-elements/bpmn.md and docs/specs/010-palette/palette-top-level-categories.md "The Shapes gallery's
+  // groups" (Work Tracker 1965): the shapes, BPMN, the other notations' own tiles, then the tiles they borrow.
+  it("gives Diagram's Shapes the BPMN group and every notation's tiles, each once", () => {
+    const shapes = tileIds('diagram', 'shapes');
+    expect(
+      shapes.slice(0, tilesForCategory('shapes').length + tilesForCategory('bpmn').length),
+    ).toEqual([
       ...tilesForCategory('shapes').map((t) => t.id),
       ...tilesForCategory('bpmn').map((t) => t.id),
     ]);
+    expect(new Set(shapes).size).toBe(shapes.length);
+    expect(shapes).toEqual(
+      expect.arrayContaining([
+        ...tilesForCategory('notations').map((t) => t.id),
+        'tools:entity',
+        'tools:sequence',
+        'tools:boundary',
+        'diagrams:c4-person',
+        'devices:browser',
+      ]),
+    );
+    expect(
+      tileIds('workshop', 'shapes').some((id) => id.includes(':') && !id.startsWith('shapes:')),
+    ).toBe(false);
   });
 
   it("fills Diagram's Popular with the shapes, the structures and the AWS marks", () => {

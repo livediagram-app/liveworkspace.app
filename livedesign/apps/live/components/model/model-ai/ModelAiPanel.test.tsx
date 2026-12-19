@@ -144,7 +144,7 @@ describe('the view', () => {
 describe('the panel', () => {
   it('asks a guest to sign in', () => {
     open(null);
-    expect(screen.getByText('Sign In to Use AI')).toBeTruthy();
+    expect(screen.getByText('Sign In to Continue')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Ask or tell AI/ })).toBeNull();
   });
 

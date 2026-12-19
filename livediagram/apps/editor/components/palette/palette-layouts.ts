@@ -6,9 +6,10 @@
 // renamed or re-filled for one mode without touching another.
 //
 // An entry with no `tiles` holds its category's own tiles (tilesForCategory), so a layout spells
-// out only where a mode differs. The catalogue categories (My shapes, Icons, Stickers, Tech, Brands) are
+// out only where a mode differs. The catalogue categories (My shapes, and Icons with its four sides) are
 // bodies with their own content and take no tile list. Every mode lands on its own Popular, a
 // fixed pick of twelve tiles from across its categories.
+import { paletteCategoryFor } from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
 import type { EditorMode } from '@livediagram/document';
 import { PALETTE_CATEGORIES } from './palette-categories';
 import { tileById, tilesForCategory, type PaletteTileDef } from './palette-tile-defs';
@@ -23,9 +24,6 @@ type PaletteLayoutEntry = {
   // The tiles, in order, by tile id (or opener id, palette-openers). `DIVIDE` between two puts a fixed divider there
   // for this layout alone (a tile's own `dividerAfter` follows it everywhere). Absent = the category's own tiles.
   tiles?: readonly string[];
-  // Icons only: whether it offers the stickers too, as its Stickers side (IconsCategoryTab). A layout without them
-  // (a diagram, a logo) shows the icons alone.
-  stickers?: true;
   // Offered only on an event-storming board.
   boardOnly?: true;
 };
@@ -40,17 +38,8 @@ type PaletteLayout = {
   categories: readonly PaletteLayoutEntry[];
 };
 
-// Icons where a layout offers the stickers too: its line under the flyout's name says so.
-const ICONS_WITH_STICKERS =
-  'Single-colour glyphs for any idea, and colour stickers to react, mark status and celebrate.';
-
 // The categories whose body is its own content rather than a list of tiles.
-export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set([
-  'my-shapes',
-  'icons',
-  'technology',
-  'brands',
-]);
+export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set(['my-shapes', 'icons']);
 
 /** A category's own tile ids, less the named ones: for a layout that drops a tile or two. A dropped tile that ends a
  *  group (`dividerAfter`) leaves its divider after the tile kept before it, so the group still ends there. */
@@ -95,12 +84,23 @@ const DIAGRAM_BUILDERS = [
   'tools:sequence',
 ];
 
-// Diagram's Shapes: its own tiles, then the BPMN notation as a group of its own (docs/specs/009-elements/bpmn.md
-// "The palette"): no category or toolbar button of its own.
+// Diagram's Shapes: its own tiles, the BPMN notation (docs/specs/009-elements/bpmn.md "The palette"), then the other
+// notations' own tiles and the tiles they borrow from other categories (docs/specs/010-palette/
+// palette-top-level-categories.md "The Shapes gallery's groups", Work Tracker 1965). Its gallery sorts them into
+// their groups (shapes-sides.ts); a tile two groups share is listed here once.
 const DIAGRAM_SHAPES = [
   ...tilesForCategory('shapes').map((t) => t.id),
   DIVIDE,
   ...tilesForCategory('bpmn').map((t) => t.id),
+  DIVIDE,
+  ...tilesForCategory('notations').map((t) => t.id),
+  'tools:boundary',
+  'tools:sequence',
+  'tools:entity',
+  ...tilesForCategory('diagrams')
+    .map((t) => t.id)
+    .filter((id) => id !== 'layout:infrastructure'),
+  ...tilesForCategory('devices').map((t) => t.id),
 ];
 
 // Image and Avatar; no embedded pages.
@@ -226,8 +226,6 @@ const DIAGRAM: PaletteLayout = {
     { id: 'layout', tiles: DIAGRAM_LAYOUT_TILES },
     { id: 'event-storming', boardOnly: true },
     { id: 'icons' },
-    { id: 'technology' },
-    { id: 'brands' },
   ],
 };
 
@@ -285,9 +283,7 @@ const WORKSHOP: PaletteLayout = {
     { id: 'collab-navigate' },
     // No Concepts: concept graphics lay out an idea for a diagram (docs/specs/009-elements/concept-graphics.md),
     // which a session does not stop to draw.
-    { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
-    // The tools a team works in (docs/specs/010-palette/brand-icons.md): a session maps its process and its tools.
-    { id: 'brands' },
+    { id: 'icons' },
     // The charts and meters: a session reads results and sets targets as often as a page reports them.
     { id: 'data' },
   ],
@@ -306,8 +302,6 @@ function paletteLayoutFor(mode: EditorMode): PaletteLayout {
 export type ResolvedPaletteCategory = (typeof PALETTE_CATEGORIES)[number] & {
   // The tiles it holds, in order; null for a catalogue category, whose body is its own.
   tiles: PaletteTileDef[] | null;
-  // Icons: whether it offers the stickers too (its Stickers side).
-  stickers?: boolean;
 };
 
 const IDENTITY = new Map(PALETTE_CATEGORIES.map((c) => [c.id, c]));
@@ -346,7 +340,6 @@ function resolve(entry: PaletteLayoutEntry): ResolvedPaletteCategory {
     ...(entry.label ? { label: entry.label } : null),
     ...(entry.description ? { description: entry.description } : null),
     ...(entry.band !== undefined ? { group: entry.band } : null),
-    ...(entry.stickers ? { stickers: true } : null),
     tiles,
   };
 }
@@ -364,10 +357,9 @@ export function paletteCategoriesFor(
 
 /** Whether a mode's palette offers category `id` (on an ordinary tab). */
 export function paletteCategoryOffered(mode: EditorMode, id: string): boolean {
-  // Stickers are the Icons category's Stickers side, where a layout offers them.
-  if (id === 'stickers')
-    return paletteLayoutFor(mode).categories.some((e) => e.id === 'icons' && e.stickers);
-  return paletteLayoutFor(mode).categories.some((e) => e.id === id && !e.boardOnly);
+  // Stickers, Tech and Brands are the Icons category's sides, offered wherever Icons is (IconsCategoryTab).
+  const asked = paletteCategoryFor(id);
+  return paletteLayoutFor(mode).categories.some((e) => e.id === asked && !e.boardOnly);
 }
 
 /** The category the palette opens on: an event-storming board's notation, or the mode's own. */

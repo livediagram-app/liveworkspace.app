@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { codeEditHeroArt } from '@liveworkspace/ui/dialog-hero-art/code-edit';
 import { Button, Select, isComposingKey } from '@liveworkspace/ui';
 import {
@@ -74,6 +75,7 @@ export function CodeEditDialog({
         titleId={titleId}
         title="Code"
         subtitle="Paste or type the snippet; pick a language for highlighting."
+        help={workbenchHelp('codeBlocks')}
         onClose={onClose}
       />
       <div className="flex flex-col gap-3 px-6 py-4">

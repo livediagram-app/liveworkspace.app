@@ -21,9 +21,6 @@ export const PANEL_PRESENCE_EVENT = 'liveknowledge:panel-presence';
 /** The sessionStorage key of the search a `/new?q=` link hands the next start panel. */
 export const START_QUERY_KEY = 'liveknowledge:v2:start-query';
 
-/** The localStorage prefix of "Not Now" on the move prompt after signing in, one key per account (`<prefix><userId>`). */
-export const LOCAL_MOVE_DISMISSED_PREFIX = 'liveknowledge:v2:local-move-dismissed:';
-
 /** Test builds only: the localStorage key the e2e specs put a signed-in session under for E2EAuthBridge. */
 export const E2E_SESSION_KEY = 'liveknowledge:e2e:session';
 

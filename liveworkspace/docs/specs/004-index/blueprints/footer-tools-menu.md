@@ -21,7 +21,8 @@ precision. Paths are relative to the repository root.
 | `packages/workbench/src/components/chrome/ToolPin.tsx`                      | `ToolPinButton` (the chip on an icon), `ToolPinLine` (the line above the icons) (FM13)         |
 | `packages/workbench/src/components/chrome/PinnedToolsStrip.tsx`             | `PinnedToolsStrip({ zen, dataTourId })`: the pinned bar, its menu and its +N (FM13)            |
 | `packages/workbench/src/components/chrome/cluster-tools.tsx`                | `CORNER_ORDER`, `clusterToolItem`, `usePublishClusterTools`, `ClusterToolButton` (FM14)        |
-| `<product>/apps/<editor>/components/chrome/ChromeControls.tsx`              | builds the rows in the spec's order and draws `ChromeToolsMenu` right of Get Started           |
+| `packages/workbench/src/components/chrome/running-tools.ts`                 | `usePublishRunningTools`, `useRunningToolIds`, `useTimerRunning`, `TIME_UP_HOLD_MS` (FM15)     |
+| `<product>/apps/<editor>/components/chrome/ChromeControls.tsx`              | builds the rows in the spec's order and draws `ChromeToolsMenu` right of Learn                 |
 
 FM1. `ChromeToolsItem = { id, group, label, shortLabel?, description, icon, onSelect(anchor), inPlace?, view?, count?,
 aside?, attention?, attentionLabel? }`. `count: ToolCount = { value, one, many, cap?, tone? }` is the tool's count
@@ -101,6 +102,13 @@ window the view shrinks to the room and its own scroller takes the overflow, its
   `[data-dialog-backdrop]`, `[data-anchored-popover]`, `[role="menu"]` or `[role="listbox"]` is not outside it
   (`keepOpenWithin`). Escape yields to an open modal dialog (`passEscape`: a `[data-dialog-panel]` in the page).
 - **Waiting.** Until a dialog claims the slot, `LoadingSweep`; with nothing after 10s, back to the list.
+- **Reveal** (Work Tracker 1959). `useToolReveal(open, viewKey, popoverNode)` (`useToolReveal.ts`): set as it renders
+  when `open` turns on with a view already set (a pinned button, `requestToolsView`), `held` keeps `PopoverOrSheet`
+  `hidden` while `toolViewLoading(popover)` (a `[data-tools-view] [aria-busy="true"]` or an empty
+  `[data-tools-view] [data-tool-view-slot]`), watched by a `MutationObserver`, released at once when nothing loads and
+  at most after `TOOL_REVEAL_MAX_MS` (600). Released after a hold, focus goes to `[data-dialog-hero-back]` unless the
+  view already holds it. Opened on the list, nothing is held. `AnimatedHeightBox` measures in a layout effect and runs
+  its `ResizeObserver`'s measure under `flushSync`, so the height it sets is painted in the frame it was measured in.
 
 FM7. `requestToolsView(id)` (tools-door.ts) holds one request for 20s: Tools, once it lists `id`, opens at it as if its
 row were pressed. The liveplanner hosts ask it on a sign-in return (`useAskedOpen`) rather than opening a modal.
@@ -181,6 +189,10 @@ Vote's dots), `active?` (its own panel open: pressed in the bar) and `keepInZen?
 - livedesign's Edit with AI (Work Tracker 1843): `model-ai-tools-item.tsx`, id `edit-with-ai`, `group: 'find'`,
   `rank: 1`, `keepOpen`, `pinnedByDefault` (it was the model tab's Ask AI button), published by `ModelAiToolsPublisher`
   on a model tab; its `view` is `ModelAiToolView`.
+- livediagram's Find & Replace (Work Tracker 1930): `useFindReplaceTool.tsx`, id `find-replace`, `group: 'find'`,
+  `rank: -1`, `keepOpen`, published through the tools door for everyone in the app's chrome (find-only unless an Editor); livediagram's Search row takes `rank: -2`, so
+  the Find category reads Search, Find & Replace, Ask AI (rank 0), Edit with AI (rank 1) whatever order the rows were
+  published in.
 - Tests: `tool-pins.test.ts` (reading, order, defaults, modes, caps), `PinnedToolsStrip.test.tsx` (the chip and line,
   pin and unpin from Tools and from the bar's right-click and long press, order, defaults overridden for good, per mode,
   tools not offered hidden and kept, +N on desktop and phone, Zen, a pinned view tool opening Tools from its button,
@@ -231,3 +243,35 @@ Collaborate and Versioning; `ChromeToolsItem` gains `cornerOrder?`. `cluster-too
   never folding), `ToolPin.test.tsx`, livediagram's `corner-tools.test.tsx` (per mode defaults), liveplanner's
   `plan-corner-tools.test.tsx` (Card Types and the Trash by role, the Trash on a phone), and liveknowledge's
   `no-pins.test.tsx` (Tools draws no pin).
+
+FM15. A running tool shows until it ends (Work Tracker 1966). `running-tools.ts`:
+
+- `usePublishRunningTools(key, ids)`: puts the tool ids running now under `key` while the caller is mounted (an empty
+  list clears them), published again only when the ids change (their joined signature), so a publisher rendering again
+  notifies nobody. `useRunningToolIds()` reads the union, in publish order, de-duplicated; its snapshot changes only
+  when the set does (`useSyncExternalStore`). `__resetRunningTools()` is the test seam.
+- `timerLeavesAt(timer)`: when a timer's running entry leaves, from the shared timer shape (`{ mode, running,
+anchorAt?, frozenMs?, durationMs? }`, livediagram's and liveplanner's `TabTimer` alike): `null` (no end in sight)
+  for a stopwatch and a countdown paused with time left; `anchorAt + TIME_UP_HOLD_MS` for a running countdown; `0` (gone
+  already) for a countdown paused at zero. `TIME_UP_HOLD_MS` is 10 000 (the 0:00 pulse seen, then gone; safe 0 to
+  60 000).
+- `useTimerRunning(timer | null)`: false without a timer; true while `timerLeavesAt` is null; else whether the clock
+  is before it, re-checked by one `setTimeout` to that instant (no interval, no tick), so the publisher renders once
+  as time runs out, not every second.
+- Each app's `usePublishSessionTools` (livediagram's and liveplanner's `SessionClusterStrip.tsx`) publishes
+  `usePublishRunningTools('session-tools', ids)`: `session-timer` while `useTimerRunning(timer)`, `session-vote` while
+  a vote is on the tab (`voteRunning`, its results walkthrough included), livediagram's `session-poll` while
+  `pollRunning`, and only ids the mode offers (`offersTimer`, `offersPoll`); none while the state is null (no strip:
+  Draw, a liveplanner tab without one, an embed).
+- `PinnedToolsStrip`: `runningToolsShown(runningIds, pinnedIds, offered, zen, openFromEntry)` keeps the offered tools
+  running (or `openFromEntry`, the id Tools has open from a `data-running-tool` wrapper) that are not in `pins.ids`, Zen
+  keeping `keepInZen`. The pins get `pinnedRoom(shown, max(1, slots - running.length))`. After the pins and +N, each
+  running entry is drawn in a `data-pinned-tool` wrapper with `data-running-tool=""` (the same press, right-click and
+  long press), its `pinnedButton` or `PinnedSegment`. Its menu: Open, **Pin <tool>** (`pins.setPinned(item, true)`),
+  Choose Pinned Tools…. The strip returns early only when there are neither pins nor running entries.
+- Performance: the clock ticks inside the Timer's own segment (`useNow`); the strip re-renders when the running set,
+  the pins or the offered tools change, never per second.
+- Tests: `running-tools.test.tsx` (publish, union, signature, `timerLeavesAt`, `useTimerRunning` with fake timers),
+  `PinnedToolsStrip.running.test.tsx` (an unpinned running tool shows at once and leaves when it ends, a pinned one
+  stays a pin and never shows twice, Pin from its menu, never folding, kept while open from it, Zen, no pins host), and
+  each app's `SessionClusterStrip` test (start, time up, end; Viewer and Participant see the entry).

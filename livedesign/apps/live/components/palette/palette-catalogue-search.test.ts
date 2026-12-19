@@ -20,21 +20,21 @@ const el = (e: Record<string, unknown>) =>
   ({ id: 'x', x: 0, y: 0, width: 1, height: 1, type: 'shape', ...e }) as unknown as Element;
 
 describe('searchCatalogueTiles', () => {
-  it('finds icons and stickers, and no Technology marks, which no palette offers', () => {
+  it("finds icons, Tech marks and stickers, the Icons category's sides (Work Tracker 1910)", () => {
     const pages = searchCatalogueTiles({ query: 'database', mode: 'pages' });
     expect(from(pages, 'icon:').length).toBeGreaterThan(0);
-    expect(from(pages, 'tech:')).toEqual([]);
+    expect(from(pages, 'tech:').length).toBeGreaterThan(0);
     const sticker = getStickerCatalog()[0]!;
     expect(ids(searchCatalogueTiles({ query: sticker.label, mode: 'pages' }))).toContain(
       `sticker:${sticker.id}`,
     );
   });
 
-  // A logo's Icons have no Stickers side (docs/specs/007-editor/logo-pages.md "The Logo palette").
-  it("searches only the catalogues the page kind's palette offers", () => {
+  // A logo's Icons has all four sides, as every palette's (Work Tracker 1910).
+  it("searches every side of the page kind's Icons, a logo's too", () => {
     const sticker = getStickerCatalog()[0]!;
     const logo = searchCatalogueTiles({ query: sticker.label, mode: 'pages', pagesKind: 'logo' });
-    expect(from(logo, 'sticker:')).toEqual([]);
+    expect(from(logo, 'sticker:')).toEqual([`sticker:${sticker.id}`]);
     expect(
       from(searchCatalogueTiles({ query: 'database', mode: 'pages', pagesKind: 'logo' }), 'icon:')
         .length,
@@ -43,7 +43,7 @@ describe('searchCatalogueTiles', () => {
 
   it('caps each catalogue, best match first', () => {
     const found = searchCatalogueTiles({ query: 'e', mode: 'pages' });
-    for (const prefix of ['icon:', 'sticker:']) {
+    for (const prefix of ['icon:', 'tech:', 'sticker:']) {
       expect(from(found, prefix).length).toBeLessThanOrEqual(CATALOGUE_MATCH_LIMIT);
     }
     const first = getLineArtIconCatalog()[0]!;
@@ -61,13 +61,15 @@ describe('searchCatalogueTiles', () => {
       mode: 'pages',
       tabElements: [
         el({ shape: 'icon', iconId: icon.id }),
-        // A Technology mark already on the tab: no catalogue the palette offers holds it.
+        // A Tech mark already on the tab: the Icons category's Tech side holds it.
         el({ shape: 'icon', iconId: 'aws-s3' }),
         el({ shape: 'sticker', stickerId: sticker.id }),
         el({ shape: 'square' }),
       ],
     });
-    expect(ids(onTab).sort()).toEqual([`icon:${icon.id}`, `sticker:${sticker.id}`].sort());
+    expect(ids(onTab).sort()).toEqual(
+      [`icon:${icon.id}`, 'tech:aws-s3', `sticker:${sticker.id}`].sort(),
+    );
   });
 
   it('lists nothing before typing on a tab with no catalogue entries', () => {

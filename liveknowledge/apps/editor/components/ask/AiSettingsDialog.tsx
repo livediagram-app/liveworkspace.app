@@ -45,6 +45,7 @@ import { AiSourcesSection } from './AiSourcesSection';
 import { AiProviderPicker, AiSourcePicker, type AiSource } from './AiProviderPicker';
 import { KeyIcon } from './ask-icons';
 import { useAiSettingsState, useAskSession, type AskSession } from './useAskSession';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const SECTION_TITLE = 'text-[13px] font-semibold text-slate-900 dark:text-slate-100';
 const NOTE = 'text-xs leading-relaxed text-slate-600 dark:text-slate-400';
@@ -187,6 +188,7 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
           titleId={titleId}
           title="AI Settings"
           subtitle="Ask, Insights and Describe to Set Up run on built-in AI, or on your team's own key."
+          help={<HelpArticleLink article="aiSettings" variant="header" />}
           onClose={onClose}
           underHandle
         />
@@ -411,7 +413,7 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
         title="Remove the Key?"
         message={
           settings?.builtIn
-            ? 'Ask and everything else that uses a model go back to built-in AI, with its daily limits.'
+            ? 'Ask and everything else that uses a model go back to built-in AI.'
             : 'Ask stops answering for everyone in this knowledgebase until an Editor adds a key again. Search and everything else keep working.'
         }
         confirmLabel="Remove"
@@ -421,7 +423,7 @@ function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: 
       <ConfirmDialog
         open={confirmingBuiltIn}
         title="Use Built-In AI Instead?"
-        message={`The team's ${providerWords(stored).spoken} key is removed, and Ask, conflict checks, drafted pages and Describe to Set Up run on built-in AI, with its daily limits.`}
+        message={`The team's ${providerWords(stored).spoken} key is removed, and Ask, conflict checks, drafted pages and Describe to Set Up run on built-in AI.`}
         confirmLabel="Use Built-In AI"
         onConfirm={removeKey}
         onCancel={() => setConfirmingBuiltIn(false)}

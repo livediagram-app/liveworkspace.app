@@ -2,6 +2,7 @@
 // (docs/specs/030-knowledgebase/insights.md "In the owner's Inbox"; liveworkspace/docs/specs/004-index/
 // one-explorer-contracts.md "What an item pushes"). The whole suggestion stays here; the Inbox gets its texts cut,
 // enough to show the change and decide it.
+import type { CollabSuggestionInput } from '@liveworkspace/index-client';
 import type { DocumentEnv } from '../types';
 import { listPageSuggestions, type StoredSuggestion } from './suggestions';
 
@@ -10,16 +11,9 @@ export const INBOX_SUGGESTION_TEXT_MAX = 2_000;
 const INBOX_REASON_MAX = 500;
 const INBOX_AGENT_MAX = 200;
 
-type InboxSuggestionPush = {
-  id: string;
-  ownerId: string | null;
-  agent: string;
-  reason: string;
-  kind: 'replace' | 'append' | 'remove';
-  before: string;
-  after: string;
-  createdAt: number;
-};
+// The index's own contract type, so a kind the knowledgebase stores and the index doesn't take fails to compile here
+// rather than refusing the tab's whole push (Work Tracker 1856).
+type InboxSuggestionPush = CollabSuggestionInput;
 
 /** One stored suggestion as the push carries it: `ownerId` the page's owner, null for a page with none (the index
  *  reads that as the knowledgebase's owner). */

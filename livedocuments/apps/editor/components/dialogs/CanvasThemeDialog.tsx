@@ -17,6 +17,7 @@ import { newPageBackgroundLabel } from '@/lib/new-page-background';
 import { getTheme } from '@/lib/themes';
 import { TabStylePagesContext, type TabStylePages } from './tab-style-pages';
 import { useDesignRow } from './page-design/useDesignRow';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // 'looks' is the home (docs/specs/011-theme/canvas-and-theme-dialog.md "Looks"); the others are its Fine-tune panels.
 export type CanvasThemeTab = TabStyleView;
@@ -27,13 +28,14 @@ export function CanvasThemeDialog({
   pages,
   ...props
 }: TabStyleDialogProps<TabLook, BackgroundPattern> & { pages: TabStylePages }) {
+  const { appearance } = useAppearance();
   const summary = useMemo(
     () =>
       newPageBackgroundLabel(
         pages.newPageBackground,
-        themeBackgroundPresets(getTheme(pages.themeId)),
+        themeBackgroundPresets(getTheme(pages.themeId, appearance)),
       ),
-    [pages.newPageBackground, pages.themeId],
+    [pages.newPageBackground, pages.themeId, appearance],
   );
   const profile = useDesignRow(pages);
   return (

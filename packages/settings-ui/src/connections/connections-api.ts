@@ -175,6 +175,8 @@ export type WebhookTone = 'live' | 'paused' | 'warn';
 // Why it paused itself, and what to do about it, naming the item as its app does.
 const pauses = (one: string): Record<Exclude<WebhookPauseReason, 'paused'>, string> => ({
   creator_left: `It paused because whoever added it can no longer edit this ${one}. Resume it to send as you.`,
+  creator_not_admin:
+    'It paused because whoever added it is no longer one of the team’s admins. Resume it to send as you.',
   failing:
     'It paused after 20 deliveries in a row failed. Check the address still works, then resume it.',
   gone: 'It paused because the address said it no longer exists. If the address changed, add the connection again.',

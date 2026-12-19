@@ -38,7 +38,7 @@ Cards are called items and go by their number (`#12`) or the start of their id; 
 
 To empty a field, name it in `--clear` (`--clear due`). A field that holds several values, such as Blocked By, also clears with `key=` and nothing after it (`--fields "Blocked By="`). `--fields` takes several `key=value` words at once (`--fields priority=High estimate=3`), or repeats. To flag a card for attention, set `--fields flagged=true` on `item add` or `item set`; `--clear flagged` (or `flagged=false`) takes the flag off, and `item ls` ends a flagged card's line with `flagged`.
 
-A value in `--fields` can be JSON: a list, an object or `null` is sent as that value, so a checklist, several owners or an empty date go in one word (`--fields 'checklist=[{"text":"Draft","done":false}]' 'owners=["Sam","Ana"]' due=null`). Any other value is read as before.
+A value in `--fields` can be JSON: a list, an object or `null` is sent as that value, so a checklist, several owners or an empty date go in one word (`--fields 'checklist=[{"text":"Draft","done":false}]' 'owners=["Sam","Ana"]' due=null`). A Checklist field also takes one row per line, each not done (`--fields $'Acceptance Criteria=Draft\nReview'`), or a JSON list where a row is `{"text":"Draft","done":true}` (a missing `done` is not done); up to 50 rows of 200 characters. Any other value is read as before.
 
 ```bash
 liveplanner item set "Sprint 14" "#12" --fields due=2026-03-10 --move-following

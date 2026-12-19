@@ -9,7 +9,6 @@ import {
   HIDE_CURSORS_KEY,
   EMPTY_CARD_DISMISSED_KEY,
   FORMAT_CONFIG_KEY,
-  LOCAL_MOVE_DISMISSED_PREFIX,
   OPEN_SETTINGS_EVENT,
   PANEL_PRESENCE_EVENT,
   RELOAD_GUARD_KEY,
@@ -28,7 +27,6 @@ describe('workbench bindings', () => {
     expect(PANEL_PRESENCE_EVENT).toBe('livedocuments:panel-presence');
     expect(START_QUERY_KEY).toBe('livedocuments:v2:start-query');
     expect(HIDE_CURSORS_KEY).toBe('livedocuments:v2:hide-cursors');
-    expect(LOCAL_MOVE_DISMISSED_PREFIX).toBe('livedocuments:v2:local-move-dismissed:');
     expect(EMPTY_CARD_DISMISSED_KEY).toBe('livedocuments:v2:empty-card-dismissed');
     expect(FORMAT_CONFIG_KEY).toBe('livedocuments:v2:format-config');
     expect(SPOTLIGHT_CONFIG_KEY).toBe('livedocuments:v2:spotlight-config');
@@ -67,7 +65,6 @@ describe('workbench bindings', () => {
     expect(workbench.panelPresenceEvent).toBe(PANEL_PRESENCE_EVENT);
     expect(workbench.startQueryKey).toBe(START_QUERY_KEY);
     expect(workbench.hideCursorsKey).toBe(HIDE_CURSORS_KEY);
-    expect(workbench.localMoveDismissedPrefix).toBe(LOCAL_MOVE_DISMISSED_PREFIX);
     expect(workbench.emptyCardDismissedKey).toBe(EMPTY_CARD_DISMISSED_KEY);
     expect(workbench.formatConfigKey).toBe(FORMAT_CONFIG_KEY);
     expect(workbench.spotlightConfigKey).toBe(SPOTLIGHT_CONFIG_KEY);

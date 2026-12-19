@@ -130,3 +130,112 @@ describe('a page of the picture', () => {
     });
   });
 });
+
+// A team's mirror (drive.md "A team's mirror", "The index's side"): its reads act as the admin who connected it for
+// that team only, and keep only the team's work; who runs the team and the team's flag are the index's routes.
+describe('a team’s mirror', () => {
+  type Call = { url: URL; method: string; headers: Headers; body: unknown };
+  function recorder(answer: (call: Call) => Response | Promise<Response>) {
+    const calls: Call[] = [];
+    const env = {
+      INDEX_KEY_DRIVE: 'index-drive-key',
+      INDEX: {
+        fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+          const call: Call = {
+            url: new URL(String(input instanceof Request ? input.url : input)),
+            method: init?.method ?? 'GET',
+            headers: new Headers(init?.headers),
+            body: typeof init?.body === 'string' ? JSON.parse(init.body) : null,
+          };
+          calls.push(call);
+          return answer(call);
+        },
+      },
+    } as unknown as Env;
+    return { env, calls };
+  }
+
+  it('reads as the admin for the one team, keeping only that team’s items and folders', async () => {
+    const { env, calls } = recorder((call) => {
+      const list = call.url.pathname.split('/').pop();
+      if (list === 'folders')
+        return Response.json({
+          folders: [
+            { id: 'mine', name: 'Mine', parentId: null, teamId: null, updatedAt: 3 },
+            { id: 'tf', name: 'Team', parentId: null, teamId: 'team_1', updatedAt: 3 },
+            { id: 'other', name: 'Other', parentId: null, teamId: 'team_2', updatedAt: 3 },
+          ],
+          nextCursor: null,
+        });
+      return Response.json({
+        items:
+          list === 'items'
+            ? [item('own'), item('t', { teamId: 'team_1' }), item('o', { teamId: 'team_2' })]
+            : [],
+        nextCursor: null,
+      });
+    });
+    const picture = await createIndexApi(env).forTeam('team_1', 'user_ada').changedSince(0);
+    expect(picture.items.map((i) => i.id)).toEqual(['t']);
+    expect(picture.folders.map((f) => f.id)).toEqual(['tf']);
+    for (const call of calls) {
+      expect(call.headers.get('X-Index-Person')).toBe('user_ada');
+      expect(call.headers.get('X-Index-Drive-Team')).toBe('team_1');
+    }
+    // A person's reads never name a team.
+    const person = recorder(() => Response.json({ items: [], folders: [], nextCursor: null }));
+    await createIndexApi(person.env).forPerson('user_ada').changedSince(0);
+    expect(person.calls.every((c) => c.headers.get('X-Index-Drive-Team') === null)).toBe(true);
+  });
+
+  it('asks who runs the team, with their name for the routes, and says null when the index can’t', async () => {
+    const answers: (() => Response | Promise<Response>)[] = [
+      () => Response.json({ mirrored: false, admin: true }),
+      () => Response.json({ mirrored: true, admin: false, name: 'Bo' }),
+      () => Response.json({ mirrored: true, admin: true, name: 'Ada' }),
+      () => Response.json({ error: 'unavailable' }, { status: 503 }),
+      () => Response.json({ admin: 'yes', name: 7 }),
+      () => {
+        throw new Error('down');
+      },
+    ];
+    const { env, calls } = recorder(() => answers.shift()!());
+    const api = createIndexApi(env);
+    expect(await api.teamAdmin('team_1', 'user_ada')).toBe(true);
+    expect(await api.teamAccess('team_1', 'user_bo')).toEqual({ admin: false, name: 'Bo' });
+    let charged = 0;
+    expect(await api.teamAdmin('team_1', 'user_ada', { charge: () => charged++ } as never)).toBe(
+      true,
+    );
+    expect(await api.teamAccess('team_1', 'user_ada')).toEqual({ admin: null, name: null });
+    expect(await api.teamAccess('team_1', 'user_ada')).toEqual({ admin: null, name: null });
+    expect(await api.teamAdmin('team_1', 'user_ada')).toBeNull();
+    expect(calls[0]!.url.pathname).toBe('/api/index/app/teams/team_1/drive');
+    expect(calls[0]!.url.searchParams.get('person')).toBe('user_ada');
+    expect(calls[0]!.url.searchParams.get('name')).toBeNull();
+    expect(calls[1]!.url.searchParams.get('name')).toBe('1');
+    expect(calls[0]!.headers.get('Authorization')).toBe('Bearer index-drive-key');
+    expect(charged).toBeGreaterThan(0);
+  });
+
+  it('sets, notes a rename on, and clears the team’s flag with its audit row, and throws when the index refuses', async () => {
+    let fail = false;
+    const { env, calls } = recorder(() =>
+      fail ? new Response(null, { status: 500 }) : new Response(null, { status: 204 }),
+    );
+    const api = createIndexApi(env);
+    await api.setTeamMirrored('team_1', 'connected', { actorId: 'user_ada', folderName: 'Acme' });
+    await api.setTeamMirrored('team_1', 'renamed', {
+      actorId: 'user_ada',
+      folderName: 'B',
+      from: 'Acme',
+    });
+    await api.setTeamMirrored('team_1', 'disconnected', { actorId: 'user_bo', folderName: 'B' });
+    expect(calls.map((c) => c.method)).toEqual(['PUT', 'PATCH', 'DELETE']);
+    expect(calls[1]!.body).toEqual({ actorId: 'user_ada', folderName: 'B', from: 'Acme' });
+    fail = true;
+    await expect(
+      api.setTeamMirrored('team_1', 'connected', { actorId: 'user_ada', folderName: 'Acme' }),
+    ).rejects.toThrow();
+  });
+});

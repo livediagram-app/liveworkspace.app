@@ -8,6 +8,7 @@
 // It loads in a chunk of its own, the first time an organisation is opened.
 
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { coursesTabShown, coursesToDo, useSpaceCourses } from '../explorer/courses/useSpaceCourses';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
 import {
   billingErrorMessage,
@@ -68,8 +69,14 @@ const SpaceLogoDialog = lazy(() =>
   import('../teams/SpaceLogoDialog').then((m) => ({ default: m.SpaceLogoDialog })),
 );
 
+// The Courses tab's code, loaded only when it opens (one-explorer.md "A space's Courses tab").
+const SpaceCoursesTab = lazy(() =>
+  import('../explorer/courses/SpaceCoursesTab').then((m) => ({ default: m.SpaceCoursesTab })),
+);
+
 export const ORGANISATION_TAB_LABELS: Record<OrganisationTab, string> = {
   teams: 'Teams',
+  courses: 'Courses',
   people: 'People',
   billing: 'Billing',
   requests: 'Join Requests',
@@ -194,8 +201,16 @@ function OrganisationView({
         return !row?.covered && !row?.paysItself;
       }).length
     : 0;
+  // Courses while its teams' knowledgebases ask a course of The Organisation; a Courses link waits on the read, then
+  // lands on Teams if there is none (one-explorer.md "A space's Courses tab").
+  const courses = useSpaceCourses({ organisation: organisation.id });
+  const noCourses = tab === 'courses' && courses.data !== null && courses.data.courses.length === 0;
+  const toDo = coursesToDo(courses.data);
   const tabs: OrganisationTab[] = [
     'teams',
+    ...(coursesTabShown(courses.data, tab === 'courses') && !noCourses
+      ? (['courses'] as const)
+      : []),
     ...(admin ? (['people'] as const) : []),
     ...(pro ? (['billing'] as const) : []),
     ...(admin || page.requests.length > 0 ? (['requests'] as const) : []),
@@ -374,7 +389,13 @@ function OrganisationView({
         {tabs.map((t) => {
           const on = t === shown;
           const count =
-            t === 'requests' ? page.requests.length : t === 'teams' ? page.teams.length : null;
+            t === 'requests'
+              ? page.requests.length
+              : t === 'teams'
+                ? page.teams.length
+                : t === 'courses'
+                  ? toDo
+                  : null;
           return (
             <button
               key={t}
@@ -499,6 +520,10 @@ function OrganisationView({
               changed();
             }}
           />
+        ) : shown === 'courses' ? (
+          <Suspense fallback={null}>
+            <SpaceCoursesTab state={courses} organisation />
+          </Suspense>
         ) : (
           <AuditTab page={page} />
         )}

@@ -1,6 +1,6 @@
 # Connect UI blueprint
 
-Derived from [Connect](../mcp-connect.md). The fourth view, on the frame and the tabs the
+Derived from [Connect](../mcp-connect.md). The fourth view, with no footer tab, on the frame and the tabs the
 [Ask UI blueprint](ask-ui.md) "The views" describes, over the overview read the
 [Insights UI blueprint](insights-ui.md) describes. Paths are under `apps/editor/`.
 
@@ -13,36 +13,28 @@ Derived from [Connect](../mcp-connect.md). The fourth view, on the frame and the
 | 3, Approve and Choose Access            | `components/connect/AccessStep.tsx`                           |
 | 4, Check It Worked                      | `components/connect/StatusStep.tsx`                           |
 | Already Connected, Other Ways In        | `components/connect/ConnectAside.tsx`                         |
-| the signed-out words (view and gate)    | `components/connect/ConnectSignedOut.tsx`                     |
+| the signed-out words                    | `components/connect/ConnectSignedOut.tsx`                     |
 | the checks                              | `components/connect/useConnectStatus.ts`                      |
 | the apps, the kept choice               | `lib/knowledge-connect/connect-apps.ts`                       |
 | the status rule, the timings, the words | `lib/knowledge-connect/connect-status.ts`, `connect-words.ts` |
 
-## The tab
+## No tab
 
-- `KnowledgeView` gains `'connect'` (`knowledgeViewOf` reads `?view=connect`), last in `KNOWLEDGE_VIEWS`: label and
-  short "Connect", `ConnectViewIcon` (Lucide `plug`, vendored into `@liveworkspace/icons`). The hover card's title
-  is the tab's `hoverTitle`, "Connect an AI App".
-- `trackView('connect')` is `track('UI', 'Opened', 'ConnectView')`.
-- **Signed out:** a press opens the shared gate (`askGate`, `components/ask/AskGate.tsx`) at `'connect-signed-out'`,
-  whose dialog draws `ConnectSignedOut bare`. No read is made: `rights.askOff` says it.
-- **Offline:** `offlineOff` already turns off every view but Pages; `OFFLINE_VIEW_WHY` names Connect.
-- **Closing the tab** ([Connect](../mcp-connect.md) "Closing the tab"): `connectTabShown(prefs)`
-  (`lib/user-preferences.ts`) is `prefs.showConnectMcp !== false`. `knowledgeViewsShown(showConnect, current)`
-  (`lib/knowledge-ask/knowledge-view.ts`) is `KNOWLEDGE_VIEWS` without Connect when the setting is off and Connect is
-  not the current view. `KnowledgeViewTabs` reads the setting from the chrome store's `userPreferences`.
-- The X is `ConnectTabClose` (`components/chrome/ConnectTabClose.tsx`), drawn inside the Connect tab only while it is
-  open (`data-open`) and the session has an account (`accountUserId`): a 24 px `button` (a 44 px touch target),
-  `aria-label` "Hide Connect MCP", `CloseIcon`, the shared `Tooltip` ("Hide Connect MCP. Settings, Appearance brings
-  it back"), `cursor-pointer`, the tabs' hover wash and a `focus-visible` brand outline. The open Connect tab then
-  pads `pl-3.5 pr-1`, as a tab with a trailing button does (`tabShapeClass`).
-- A press: `track('UI', 'Toggled', 'ConnectMcpTabOff')` first (settings flips report before they persist), then
-  `setUserPreferences(commitUserPreferences(prefs, { ...prefs, showConnectMcp: false }, selfParticipant.id))`, which
-  writes the device cache and the account (`lib/preferences-sync`), then `showKnowledgeView('pages', { replace: true
-})`.
-- Settings: an Appearance, Interface toggle `showConnectMcp`, "Show Connect MCP", after Button Labels, events
-  `ConnectMcpTabOn` and `ConnectMcpTabOff` (the site's catalogue copy and the telemetry dashboard's Appearance
-  Settings stack carry both).
+- `KnowledgeView` keeps `'connect'` (`knowledgeViewOf` reads `?view=connect`), but `KNOWLEDGE_VIEWS`, the footer's
+  list, is Pages, Ask and Insights alone (owner 2026-12-15, [Connect](../mcp-connect.md) "No tab").
+  `knowledgeViewsShown(ai)` is that list, without Ask under No AI. `KNOWLEDGE_VIEW_NAMES` names all four for the way
+  back: Connect is "Connect MCP", so a view opened from it says **Back to Connect MCP**.
+- While Connect is open no tab has `aria-current`: `KnowledgeViewTabs` draws the three, none of them the current view.
+- **The way in** is Insights' **Connect an Agent** (the header's button and Connected Agents'),
+  `showKnowledgeView('connect')` after its `track('UI', 'Opened', 'ConnectAgent')`, and the address itself.
+  `track('UI', 'Opened', 'ConnectView')` is no longer sent: the view opens only from there, and `ConnectAgent` counts it.
+- **Signed out:** Connect an Agent is not drawn (`rights.askOff`), so there is no gate dialog; the address shows
+  `ConnectSignedOut` in the view.
+- **Offline:** Connect an Agent is not drawn; the view's own `EmptyState` covers the address.
+- Gone with the tab (2026-12-15): `ConnectTabClose` (the X), `connectTabShown` and the `showConnectMcp` preference,
+  the Settings row "Show Connect MCP", the shared catalogue's copy (`packages/settings`), and the `ConnectMcpTabOn` /
+  `ConnectMcpTabOff` chart (both retired in the dashboard's `retired-events.ts`), and the Ask gate's
+  `'connect-signed-out'`. A stored `showConnectMcp` is kept as stored, read by nothing.
 - `KnowledgeViewHost` loads `ConnectView` with `next/dynamic` (`ssr: false`), as the other two, and names its
   region "Connect".
 

@@ -179,7 +179,7 @@ describe('the filter lens', () => {
     expect(lastList(index)).toMatchObject({ folder: 'f1', deep: true, source: ['ai'] });
     expect(document.querySelector('[data-folder-row]')).toBeNull();
     // Each row from a subfolder names its folder; every AI-made row wears the pill.
-    expect(document.querySelectorAll('[data-made-by-ai]')).toHaveLength(2);
+    expect(document.querySelectorAll('[data-file-mark="ai"]')).toHaveLength(2);
   });
 
   it('carries the lens from one list across places to another, and not into a place', async () => {
@@ -192,13 +192,9 @@ describe('the filter lens', () => {
       '/explorer/shared?q=made-by%3Aai',
       undefined,
     );
-    // My Work opens on its Dashboard, which takes no lens.
+    // My Work opens on its Files (Work Tracker 1895), a place, which the lens is not carried into.
     fireEvent.click(within(nav).getByText('My Work'));
-    expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'dashboard' },
-      '/explorer/dashboard',
-      undefined,
-    );
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all', undefined);
   });
 
   it('offers Space only on a list across places', async () => {

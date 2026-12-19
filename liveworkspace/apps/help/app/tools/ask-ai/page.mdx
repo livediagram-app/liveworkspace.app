@@ -1,0 +1,48 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Ask AI',
+  description:
+    'Ask a question about the work you have open and get an answer written from its own words, with the places it came from, from Ask AI in Tools.',
+  path: '/help/tools/ask-ai/',
+});
+
+<ArticleLayout path="tools/ask-ai" title="Ask AI" description="Ask about the work you have open, and see where each part of the answer came from." categoryTitle="Tools" categorySlug="tools">
+
+**Ask AI** answers a question about the <Noun /> you have open, from its own words: what its <TabWord plural /> say, the labels and text on them, and what a table holds. Every claim in the answer carries a number, and each number opens the place it came from.
+
+## Open Ask AI
+
+Press **Tools** in the footer, then **Ask AI**, the sparkle after Search. It opens inside Tools and stays open while you work beside it, so going to a source leaves the conversation where it was. Asking needs you signed in: signed out, it offers **Sign In to Ask AI**.
+
+The first time, **Ask About This <Noun capital />** says where answers come from and offers a few questions under **Try Asking**. Press one to ask it, or type your own.
+
+## Ask and Read the Answer
+
+Type in the box at the foot and press Enter (Shift and Enter makes a new line). The answer arrives as it is written; **Stop** ends it and keeps what came. Ask a follow-up in the same conversation, or press **New Chat** to start again.
+
+Under a finished answer:
+
+- **Sources** (with how many) opens every place the answer cites.
+- The AI that answered: **Built-In AI**, or your key's model.
+- **Copy Answer** copies it without its numbers.
+- **Send to Plan** and **Send to Knowledge Base** send it on: as cards, one for each item of a list, or as a section of a page. See [Send to Plan](/help/collaboration/send-to-plan/).
+
+If a question fails, the answer says why, with **Ask Again**.
+
+## Sources
+
+Press a number in the answer, or **Sources**, and the sources open beside Tools (from the bottom on a phone). Each is a card in the order cited: what it is, the <TabWord /> it is on, and its text with your question's words marked. The number you pressed is lit. Press a card to go to it: its <TabWord /> opens and it is selected, with the answer still there.
+
+## Which AI Answers
+
+The pill at the left of the box says which AI the next question uses. Press it for **Answer With**: **Built-In AI**, or your own or your team's key when you have one (see [Your AI Keys](/help/account-and-data/ai-keys/)). A key that fails says so and never falls back to built-in AI.
+
+A built-in question spends one AI credit from your month (50 on Free, 500 on Pro), usually the <Noun /> owner's (see [Pro and Pro for Teams](/help/account-and-data/pro/)). A question on your own key counts toward neither.
+
+## What Is Sent
+
+Only the words of the <Noun /> you have open, which you can already read, and your question. A large <Noun /> sends the parts your question's words are found in first. Nothing of the conversation is stored: it stays while the page is open, and a reload starts afresh.
+
+</ArticleLayout>

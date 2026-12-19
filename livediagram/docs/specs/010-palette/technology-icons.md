@@ -121,9 +121,12 @@ type TechIconDef = {
 The set is intentionally the services people reach for first; it expands by
 adding `TechIconDef` entries.
 
-## Palette: the Technology tab
+## Palette: the Icons category's Tech side
 
-A palette category, alongside Shapes / Devices / Icons. It mirrors the Icons tab: a search box over a grid of
+The Icons category's **Tech side** (Work Tracker 1910; a category of its own, alongside Icons, before it), offered in
+every mode through the category's Browse dropdown (Icons, Tech, Brands, Stickers) ([Canvas and
+palette](../008-canvas/canvas-and-palette.md) "Icons category"); the id `technology` (an old link, a tour, Popular's
+AWS opener) opens Icons on this side. It mirrors the Icons side: a search box over a grid of
 **provider** category tiles you drill into (AWS / Azure / Cloudflare / Firebase
 / Generic), with a breadcrumb back; see [Browsing the palette by category](palette-category-browse.md), which replaced the provider
 filter dropdown this originally shipped with. Clicking a tile adds the icon at

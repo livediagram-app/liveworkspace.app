@@ -7,7 +7,7 @@ import { TRACKER_SOURCE_NAMES } from '@liveplanner/items';
 import { canonicalElementType, PALETTE_KINDS, type PaletteTab } from '../palette-types';
 import type { Metric, MetricStack } from '../../_shared/metric-series';
 import { chart } from '../../_shared/catalogue-helpers';
-import { ANIMATED_BACKGROUNDS, LOCAL_MOVE_OFFERED, TIDY_UP_OPENED } from './features';
+import { ANIMATED_BACKGROUNDS, TIDY_UP_OPENED } from './features';
 
 // The Element types that are a table's rows and columns, not elements, and
 // the table's own switches (docs/specs/017-telemetry/telemetry.md).
@@ -163,38 +163,12 @@ export const SAVED_TO_CLOUD = chart(
   { types: ['SavedToCloud'], rising: 'neutral' },
 );
 
-// The move prompt after signing in (docs/specs/014-identity/auth-and-guest-access.md "Moving projects kept Offline
-// after signing in"): offered (homed with the other opens, features.ts), taken, or put off.
-// Each project it moves is a Saved to Cloud.
-export const LOCAL_MOVE_ACCEPTED = chart(
-  'UI',
-  'Selected',
-  'Move Prompt Accepted',
-  'Move, pressed on that prompt. Each project it moved also counts in Saved to Cloud.',
-  { types: ['LocalMovePrompt'] },
-);
-
-export const LOCAL_MOVE_DISMISSED = chart(
-  'UI',
-  'Closed',
-  'Move Prompt Put Off',
-  'Not Now on that prompt: asked again only when there are more projects to move.',
-  { types: ['LocalMovePrompt'], rising: 'neutral' },
-);
-
 export const OFFLINE_MODE: MetricStack = {
   stack: true,
   title: 'Offline Mode',
   blurb:
-    'Projects kept only in this browser (where a guest starts): made there, taken offline from the cloud, synced back up, and the offer to move them after signing in.',
-  members: [
-    CREATED_OFFLINE,
-    TAKEN_OFFLINE,
-    SAVED_TO_CLOUD,
-    LOCAL_MOVE_OFFERED,
-    LOCAL_MOVE_ACCEPTED,
-    LOCAL_MOVE_DISMISSED,
-  ],
+    'Projects kept only in this browser (where a guest starts): made there, taken offline from the cloud, and synced back up.',
+  members: [CREATED_OFFLINE, TAKEN_OFFLINE, SAVED_TO_CLOUD],
 };
 
 // Tab lifecycle.
@@ -787,6 +761,16 @@ export const PLAN_CARDS_SELECTED = chart(
   'A selection of several cards started on a board, to move or change them together. Once per selection, not per card.',
 );
 
+// Merging cards (docs/specs/026-plan/items.md "Merging cards", in the liveplanner folder): one card folded into
+// another from Merge Into… or the selection bar, picking each property from either side.
+export const PLAN_CARDS_MERGED = chart(
+  'Plan',
+  'Merged',
+  'Cards Merged',
+  'One card merged into another, its picked values, comments and links moved to the kept card and itself sent to the Trash.',
+  { types: ['Cards'] },
+);
+
 export const PLAN_SAVED_FILTERS_USED = chart(
   'Plan',
   'Used',
@@ -818,8 +802,18 @@ export const PLAN_ITEMS_OPENED = chart(
   'Opened',
   'Items Opened',
   'An item opened in the item panel, from a board or a Plan card.',
-  // A card's Hidden tab opened is Hidden Values'.
-  { typeIn: (type) => type !== 'HiddenValues' },
+  // A card's Hidden tab opened is Hidden Values', and a card's picture opened full screen Card Pictures Viewed's.
+  { typeIn: (type) => type !== 'HiddenValues' && type !== 'CardImage' },
+);
+
+// Viewing a card's pictures (docs/specs/026-plan/plan-board.md "Viewing a card's pictures", in the liveplanner folder):
+// a picture on an open card opened full screen in the image viewer. Once per opening, never per move.
+export const PLAN_CARD_PICTURES_VIEWED = chart(
+  'Plan',
+  'Opened',
+  'Card Pictures Viewed',
+  'A picture on an open card (an Image field, Designs, an attachment) opened full screen in the image viewer.',
+  { types: ['CardImage'] },
 );
 
 export const PLAN_ITEMS_DELETED = chart(
@@ -878,6 +872,24 @@ export const PLAN_CARD_ACTIVITY = chart(
   'Card Activity Opened',
   "The Activity tab of a card's panel picked to read the card's history (before it, the Activity section opened).",
   { types: ['ActivityOn'], rising: 'neutral' },
+);
+
+// Catch Up (docs/specs/026-plan/catch-up.md "Telemetry", in the liveplanner folder): Mark All Seen pressed, and an AI
+// summary of a range asked for. Never the plan, its cards or the summary.
+export const PLAN_CATCH_UP_SEEN = chart(
+  'Plan',
+  'Used',
+  'Catch Up Marked Seen',
+  'Mark All Seen pressed in Catch Up: the last visit moved to now, so the changes others made are cleared.',
+  { types: ['CatchUpSeen'], rising: 'neutral' },
+);
+
+export const PLAN_CATCH_UP_SUMMARIES = chart(
+  'Plan',
+  'Ran',
+  'Catch Up AI Summaries',
+  'Summarise with AI pressed in Catch Up: two sentences on what others changed in the range.',
+  { types: ['CatchUpSummary'] },
 );
 
 export const PLAN_CARD_REPEATS = chart(
@@ -1237,6 +1249,16 @@ export const PLAN_ROADMAPS_UNPUBLISHED = chart(
   'Roadmaps Unpublished',
   'Unpublish confirmed: the roadmap link stopped answering at once.',
   { types: ['Roadmap'], rising: 'neutral' },
+);
+
+// Forecast (docs/specs/026-plan/forecast.md "Telemetry", in the liveplanner folder): a Forecast widget added to a
+// Dashboard tab from the tool. Never the plan, its scope or the answer.
+export const PLAN_FORECAST_WIDGETS = chart(
+  'Plan',
+  'Created',
+  'Forecast Widgets Added',
+  'Add to Dashboard pressed in Forecast: a Forecast kept on a Dashboard tab, worked out again as the cards move.',
+  { types: ['ForecastWidget'] },
 );
 
 // Ideas visitors suggested on a public roadmap page (the api's own count). Never the idea, the roadmap or the visitor.
@@ -1609,8 +1631,8 @@ export const FORMS_CREATED = chart(
   'Form',
   'Created',
   'Forms Started',
-  "A Form tab started from Start Planning, by its starter, made from a board's cog, or made by Publish Roadmap's Create a Suggestion Form.",
-  { types: [...FORM_STARTERS.map((s) => s.telemetry), 'FromBoard', 'Roadmap'] },
+  "A Form tab started from Start Planning, by its starter or as a For You form for one of the plan's own card types, made from a board's cog, or made by Publish Roadmap's Create a Suggestion Form.",
+  { types: [...FORM_STARTERS.map((s) => s.telemetry), 'FromCardType', 'FromBoard', 'Roadmap'] },
 );
 
 export const FORM_QUESTIONS_ADDED = chart(
@@ -1779,11 +1801,13 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_ITEMS_MOVED,
   PLAN_CARDS_LINKED,
   PLAN_ITEMS_OPENED,
+  PLAN_CARD_PICTURES_VIEWED,
   PLAN_ITEMS_DELETED,
   PLAN_ITEMS_RESTORED,
   PLAN_REMOVED,
   PLAN_HIDDEN_VALUES,
   PLAN_CARDS_SELECTED,
+  PLAN_CARDS_MERGED,
   PLAN_SAVED_FILTERS_USED,
   PLAN_SAVED_FILTERS_RENAMED,
   PLAN_FLAGS,
@@ -1791,6 +1815,8 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_FOCUSED,
   PLAN_FILL_TAB,
   PLAN_CARD_ACTIVITY,
+  PLAN_CATCH_UP_SEEN,
+  PLAN_CATCH_UP_SUMMARIES,
   PLAN_CARD_REPEATS,
   PLAN_AUTOMATION_RULES,
   PLAN_AUTOMATIONS_TOGGLED,
@@ -1825,6 +1851,7 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_CALENDAR_FEEDS_HANDED_ON,
   PLAN_CALENDAR_FEEDS_TURNED_OFF,
   PLAN_ROADMAPS_PUBLISHED,
+  PLAN_FORECAST_WIDGETS,
   PLAN_ROADMAPS_CHANGED,
   PLAN_ROADMAPS_COPIED,
   PLAN_ROADMAPS_UNPUBLISHED,

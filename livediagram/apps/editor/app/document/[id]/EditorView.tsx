@@ -1,5 +1,4 @@
 'use client';
-import { useAiDrawTool } from '@/components/ai-draw/useAiDrawTool';
 import { PlanCardsHost } from '@/components/plan-cards/PlanCardsHost';
 import { SendToPlanHost } from '@liveworkspace/workbench/components/send-to-plan/SendToPlanHost';
 import { canCall, ItemCallHost } from '@liveworkspace/workbench/components/item-call/ItemCallHost';
@@ -78,6 +77,7 @@ import { useEditorAccent } from '@/hooks/ui/useEditorAccent';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { useEditorContext } from './EditorContext';
 import { useSelectTab } from './useSelectTab';
+import { useDocumentToolRows } from './useDocumentToolRows';
 import { UiScaleProvider } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { DockNamesProvider } from '@liveworkspace/workbench/hooks/ui/useDockNames';
 import { usePublishPinnedTools } from '@liveworkspace/workbench/components/chrome/pinned-tools-host';
@@ -272,21 +272,10 @@ export function EditorView() {
         community: sessionCommunity !== null,
       }),
   });
-  // Automations (docs/specs/013-workspace/automations.md): the footer's Tools row and the screen, for an Editor of the
-  // whole canvas; the gate for one who must sign in or sync first.
+  // Automations (docs/specs/013-workspace/automations.md): Tools row and screen, an Editor's; the gate to sign in or sync.
   const automations = useDocumentAutomations(ctx, isOffline, selectTab);
-  // Draw with AI (docs/specs/024-agents/ai-drawing.md "Share roles"): its Tools row for an Editor of the whole canvas,
-  // and for someone not signed in (who is asked to); never in an embed, the Community or a one-tab link.
-  useAiDrawTool({
-    offered:
-      !!documentId &&
-      appChrome &&
-      sessionCommunity === null &&
-      !ctx.sessionTabScope &&
-      (!accountUserId || (ctx.can.level === 'edit' && !isReadOnly)),
-    signedIn: !!accountUserId,
-    sync: isOffline ? ctx.syncToCloud : null,
-  });
+  // The canvas tools' Tools rows (Trace, Draw with AI, Find & Replace, Diagram Check), each by its share roles.
+  useDocumentToolRows(isOffline);
   // Contextual command palette for the SearchPanel "Actions" group (docs/specs/008-canvas/canvas-and-palette.md):
   // selection-aware command list + dispatcher, built off the same editor
   // actions the menus use. Empty (undefined items) for view-only sessions.
@@ -295,8 +284,7 @@ export function EditorView() {
   // One look in both editor modes (docs/specs/007-editor/editor-modes.md "One look"), so the accent
   // follows the tab's theme in Draw mode too.
   useEditorAccent(activeTab.theme);
-  // The viewer's own light / dark chrome (docs/specs/007-editor/editor-app.md). Read here because the
-  // Default theme resolves through it — see the canvas surface below.
+  // The viewer's own light / dark chrome (docs/specs/007-editor/editor-app.md), which the Default theme resolves through.
   const { appearance } = useAppearance();
   // The guest sign-in toast (docs/specs/014-identity/sign-in-encouragement.md), delayed into the session. Its dismiss
   // key is the banner's it replaced, so whoever closed that stays rid of it.

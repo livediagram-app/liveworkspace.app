@@ -16,15 +16,16 @@ They are their own catalogue and their own lazily loaded chunk, and GitHub and G
 with a generic glyph, are now offered only as their Brands marks: a document holding `github` or `gitlab` still
 draws it, but no picker or search offers it.
 
-## Not in the palette
+## In the palette: the Icons category's Tech side
 
-No page kind's palette has a Technology category ([Pages mode](../007-editor/pages-mode.md) "The palette's kind"),
-and Search offers only what the current page's palette offers ([Canvas and palette](../008-canvas/canvas-and-palette.md)
-"Search panel"), so livedesign's editor has no picker for a Technology mark, no tile, no strip opener and no
-technology results in either Search. A Technology icon a design already holds, or one that arrives another way
-(written by an agent through the MCP or the CLI, whose icon search still covers the Technology catalogue, or pasted),
-is a full element: it loads, renders, selects, resizes, takes its size presets and exports as below. The catalogue,
-its renderer and its picker live in the shared packages, which livediagram's palette still offers.
+Every page kind's Icons category offers the marks as its **Tech side** (Work Tracker 1910; before it no livedesign
+palette had a Technology category), through the category's Browse dropdown (Icons, Tech, Brands, Stickers) ([Canvas and
+palette](../008-canvas/canvas-and-palette.md) "Icons category"), and both Searches find them where the palette offers
+Icons. A tile adds a standalone mark, as a Brands tile does (`TECH_ICON_DND_MIME` when dragged). The catalogue, its
+renderer and its grid live in the shared packages
+(`../packages/workbench/src/components/palette/TechPickerTab.tsx`), bound in
+`apps/live/components/palette/TechPickerTab.tsx`. A 3D model page's Icons keeps the line art alone: a coloured mark
+has no outline to make a part from.
 
 ## Why a separate catalogue, not more entries in Icons
 

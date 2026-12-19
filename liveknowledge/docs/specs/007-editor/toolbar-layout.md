@@ -109,18 +109,20 @@ scrolling when long:
   width, never cut off with an ellipsis (Work Tracker 1798: Shapes read "BPMN and mo..." on a desktop with room to
   spare); each is kept short enough to sit on two lines in the narrowest flyout.
 - **Its tiles in named groups**, each a small heading with a hairline, the groups where the category's fixed
-  dividers fall ("A flyout's order and groups"), named by the tile that starts each (`Basics`, `More Shapes`;
+  dividers fall ("A flyout's order and groups"), named by the tile that starts each (
   `Charts`, `Meters`; `Desktop`, `Mobile`; `Pictures`, `Embeds`, `People`; ...). A category shows its groups only when every one is named, else one
   block, so a layout whose dividers fall elsewhere never shows half its groups headed and half bare.
 - **Pictures or cards**, by the palette's own rule ([Rows, not tiles](../010-palette/palette-top-level-categories.md#rows-not-tiles-for-most-categories)):
-  Shapes as a five-column grid of 72 px picture tiles with their names under them; every other category as cards,
+  Shapes as its gallery ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category": its sides
+  down a left rail with glyph, name and count, the side's shapes as 72 px picture tiles with their keys in caps beside it,
+  a footer naming the pointed-at shape, at the Icons gallery's width); every other category as cards,
   the glyph on a plate beside the name and its one-line blurb, two to a row (one, in a narrower flyout, for a
   category of three tiles or fewer, such as Media). A shortcut shows as a key cap beside the name.
 - **A footer** saying what the pointed-at tile does and its key, without the hover card's wait; before anything is
   pointed at, what a press does next in the armed banner's own words: "Click one, then click to drop or drag to
   draw it. Or drag it straight onto the page." ("Tap one, then tap …" on a touch screen). A press arms the tile
   rather than adding it, and the banner then says "Click to drop or drag to draw Square"; the hint and the banner say
-  the same thing (Work Tracker 1798). A tile is named as it reads ("Square", not "Add Square"), and a tile that places is described for a screen reader by what a press does, in the same words: "Click, then click to drop or drag to draw." ("Tap, then tap ..." on a touch screen; an editor whose press adds at once, livedesign's 3D bar, says so). A tile's blurb or description that names a click says it the touch screen's way there too ("Double-click to
+  the same thing (Work Tracker 1798). A tile is named as it reads ("Square", not "Add Square"; the Shapes gallery's tiles are the Palette panel's own, named "Add Square", with the name they show inside it), and a tile that places is described for a screen reader by what a press does, in the same words: "Click, then click to drop or drag to draw." ("Tap, then tap ..." on a touch screen; an editor whose press adds at once, livedesign's 3D bar, says so). A tile's blurb or description that names a click says it the touch screen's way there too ("Double-click to
   look underneath" reads "Double-tap to look underneath"; `PointerWords`), each wording shown for its own pointer. It is **one
   fixed height** whatever it says, room for the name and two lines of description (`FLYOUT_FOOTER_HEIGHT`, 69 px),
   a longer description clamped to two lines: a footer that grew and shrank with each tile moved the flyout's edge
@@ -157,7 +159,7 @@ top that cuts across every group ("Results for “…”"). Nothing to drill int
 height, so switching group never moves the flyout. Each reopens on the group it was left on, for the page load
 (`BrowseMemory`); a query is not kept.
 
-**Icons holds the stickers** (owner, 2026-11-15): one category, an **Icons | Stickers** switch beside its search box picking which catalogue the panes browse (remembered in this browser), and one search over both whose results come in two labelled groups, Icons then Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). A layout without stickers shows the icons alone, with no switch.
+**Icons holds every mark** (owner, 2026-11-15 for the stickers; Work Tracker 1910, 2026-12-18 for Tech and Brands): one category, an **Browse** dropdown (Icons, Tech, Brands, Stickers) left of its search box picking which catalogue the panes browse (remembered in this browser), and one search over all four whose results come in four labelled groups, Icons, Tech, Brands, Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). Every mode and page kind offers all four sides; there is no Tech, Technology or Brands category.
 
 ## Search: every element type
 
@@ -173,7 +175,7 @@ A strip shows one category at a time, so finding an element means knowing which 
   where the panel hangs.
 - **The popover** hangs from the button's right edge, 26rem wide (spanning the screen between the gutters on a phone), and is capped to the window, scrolling when long. It is a strip menu: opening it closes any other (a flyout, the selection mode), and a press outside or Escape closes it; Escape hands the focus back to the button that opened it (a press leaves focus where it landed), where it had fallen to the page. **S** opens it too, wherever the strip is shown; everywhere else S keeps its old meaning, the legacy alias of Select. The field's clear button (×, once there is text) clears the query and returns to the tab's own types. Opening it focuses its search field at every width, so what is typed straight after goes into the query, never to the canvas's shortcuts (at 450 px typing "pie" once switched the tool to Hand, Work Tracker 1224); only on a touch screen (a coarse primary pointer: phones and tablets) does it wait for a tap, since focusing there raises the on-screen keyboard over it.
 - **What it searches:** the element **tiles** (`PALETTE_TILES`) of the Pages palette, each once however many
-  categories hold it. **Icons and Stickers** are searched too, entry by entry, as their categories' own tiles
+  categories hold it. **Icons, Tech, Brands and Stickers** are searched too, entry by entry, as their categories' own tiles
   (`palette-dynamic-tiles`, `palette-catalogue-search`): each catalogue at most **15** best matches (five rows; its
   category has the rest, with its browse), merged with the element tiles by how well the name matches (exact,
   prefix, substring, then keyword only; element tiles first among equals), so "chart" leads with the charts, not the
@@ -211,7 +213,7 @@ after every add.
 **Fixed dividers** split a category into its groups of related tiles (a tile's `dividerAfter`, or a layout's own
 `DIVIDE`), which the flyout heads by name ("The flyout"):
 
-- **Shapes**: the basics (Square, Circle, Diamond) | the rest.
+- **Shapes**: none; its gallery splits it into sides instead (Basic, Flowchart, Other).
 - **Write**: Text | Note, Callout.
 - **Components**: the layout blocks (Hero, Header, Banner, Stack, the Devices row) | the web blocks | Code, Checklist.
 - **Media**: Image | the embeds | Avatar.
@@ -360,7 +362,7 @@ panels in their corners, the bottom-row popovers over their buttons. What change
 - Read-only sessions have no palette, so no strip. The menu button still
   shows.
 - Zen hides the strip and the menu button along with the rest of the chrome.
-- No tour is started from the strip: every tour's way in is the **Get Started** button in the bottom bar,
+- No tour is started from the strip: every tour's way in is the **Learn** button in the bottom bar,
   left of Tools ([Editor app](editor-app.md) "Tab bar").
 
 ## Motion

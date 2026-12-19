@@ -1,6 +1,6 @@
 import type { PaletteTileDef } from './palette-tile-defs';
 import { libraryLast } from '@liveworkspace/workbench/components/palette/library-last';
-import { useLibrary } from '@liveworkspace/workbench/components/library/LibraryProvider';
+import { useLibraryHasItems } from '@liveworkspace/workbench/components/library/useLibraryHasItems';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import type { PaletteKind } from '@/lib/palette-kind';
 import { DEFAULT_EDITOR_MODE, type EmbedProvider } from '@livedesign/design';
@@ -186,9 +186,9 @@ export function usePaletteCatalogue({
   // The stickers (docs/specs/010-palette/stickers.md), the Icons category's Stickers side: its one search box
   // looks through both catalogues, so the same query finds them.
   const stickerResults = searchStickers(iconQuery);
-  // Brands (docs/specs/010-palette/brand-icons.md): its own query. Subscribed without fetching, so the palette
-  // re-renders when the marks land (its strip groups among them) while only opening the category fetches them.
-  const [brandQuery, setBrandQuery] = useState('');
+  // The Tech and Brands marks are the Icons category's Tech and Brands sides (IconsCategoryTab), searched there with
+  // the same query. Subscribed to the Brands chunk without fetching, so the palette re-renders when the marks land
+  // (the strip's groups for the Brands side among them) while only that side, or a search, fetches them.
   useBrandIcons(false);
 
   // Ordered by BAND (docs/specs/010-palette/palette-top-level-categories.md): Common, then Decorate, then Dynamic
@@ -201,8 +201,9 @@ export function usePaletteCatalogue({
   const pages = editorMode === 'pages';
   // Logo's Draw takes this person's markers, as tiles in their colours and widths (useLogoMarkerTiles).
   const markers = useLogoMarkerTiles(pages && paletteKind === 'logo');
-  // The Library (liveworkspace/docs/specs/006-media/libraries.md) only where the editor has one.
-  const hasLibrary = useLibrary() !== null;
+  // The Library (liveworkspace/docs/specs/006-media/libraries.md "Only when something is saved") only where the editor
+  // has one, and only once it holds an item this app can place (Work Tracker 1920).
+  const hasLibrary = useLibraryHasItems();
   // The Library always last (library-last.ts).
   const categories = libraryLast(
     participant
@@ -228,14 +229,14 @@ export function usePaletteCatalogue({
     pendingDraw,
     tileActions,
     addIcon,
+    // A Tech mark places as a Brands mark does: addIcon keeps a coloured mark standalone.
+    addTechIcon: addIcon,
     iconQuery,
     setIconQuery,
     iconResults,
     loading: !iconCatalogsLoaded,
     addSticker,
     stickerResults,
-    brandQuery,
-    setBrandQuery,
   });
 
   // The canvas-tool picker's options, and its change handler: 'zen' is an

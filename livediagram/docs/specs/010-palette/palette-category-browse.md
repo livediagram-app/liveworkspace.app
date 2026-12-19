@@ -4,7 +4,7 @@ Status: shipped
 
 ## What
 
-The Icons and Technology tabs browse the same way the Tools tab does: a grid of
+The Icons category's sides (Icons, Tech, Brands, Stickers) browse the same way the Tools tab does: a grid of
 category tiles, click one to open it, a breadcrumb back, and a search box that
 cuts across every category at once.
 
@@ -57,6 +57,13 @@ heading, and the search across the top. There is no breadcrumb and no grid of gr
 and one press away, so there is nothing to back out of. It opens on the first group, and after that on the one it
 was left on, for the page load (`BrowseMemory`, keyed by the browse's root); the query is not kept. Search is never
 narrowed, as above: a query replaces the right pane with "Results for “…”" across every group.
+
+**Every group's name reads in full** (Work Tracker 1960, owner 2026-12-18: "the categories for brands cut off, make
+them fit"). A name too long for the rail's 188 px ("Payments and commerce", "Docs and knowledge", "Chat and meetings")
+wraps onto a second line and its row grows to hold it; it is never clipped to one line with an ellipsis. The pane's
+sticky heading wraps the same way where the pane is narrow. A phone's chip is as wide as its name, the row scrolling
+sideways. This holds in every rail the browse draws: the Icons gallery's sides (Icons, Tech, Brands, Stickers), Shapes,
+Diagrams and Session, in every editor that shares `PaletteCategoryRail`.
 
 **On a phone** (under 640 px) the rail would take half the flyout and squeeze the entries into three narrow columns
 whose names cut off ("Dynam…", "API Gat…"), so the groups run instead as a **row of chips** across the top, under

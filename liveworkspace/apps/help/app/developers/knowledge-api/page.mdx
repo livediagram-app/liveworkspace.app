@@ -82,6 +82,6 @@ Every route is under `/api/documents/{id}`, where `{id}` is the Knowledgebase's 
 - Roles are checked on the server for every route. A token acts with its person's role, narrowed by its scopes: without `write` it acts as a Participant at most, and a read-only token as a Viewer.
 - Some actions take an Editor in person, never a token: emailing the owners, allowing a connection to write, and removing a page from the Trash for good.
 - `GET pages/{tabId}` and `POST pages` answer `aiWrite`: whether `PUT pages/{tabId}` changes that page for this caller now, under the Knowledgebase's AI Editing.
-- Ask, Insights' model calls and Describe to Set Up run on built-in AI (Cloudflare Workers AI, with daily limits), or on the team's own AI key once one is saved. `GET ai` answers `builtIn`: whether this server has built-in AI.
+- Ask, Insights' model calls and Describe to Set Up run on built-in AI (Cloudflare Workers AI, within monthly AI credits), or on the team's own AI key once one is saved. `GET ai` answers `builtIn`: whether this server has built-in AI.
 
 </ArticleLayout>

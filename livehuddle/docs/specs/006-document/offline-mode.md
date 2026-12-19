@@ -362,10 +362,8 @@ Conversion works **both directions**, from a canvas's menu in the editor's Explo
 rows. The Explorer page at livehuddle.app/explorer offers both too: it cannot reach this browser's
 store, so it hands each to the editor at the canvas's own address (`/document/<id>?convert=take-offline|sync|delete&item=<id>`, `components/dialogs/ConversionHandoff.tsx` over `hooks/persistence/useConversionHandoff.ts`), over the shared
 `@liveworkspace/explorer/conversion-handoff`, which checks the canvas is the person's to move and asks the same
-confirmation (Sync with its own). A canvas taken offline on purpose is never offered back by the move prompt after
-signing in. In the editor, the offline to cloud
-direction is also offered by the Share dialog (below), and after signing in by
-the move prompt ([Auth + guest access → Moving documents kept Offline after signing in](../014-identity/auth-and-guest-access.md#moving-offline-documents-after-signing-in)).
+confirmation (Sync with its own). In the editor, the offline to cloud
+direction is also offered by the Share dialog (below). Signing in never offers the move ([Auth + guest access → Moving offline items after signing in](../014-identity/auth-and-guest-access.md#moving-offline-documents-after-signing-in)).
 
 On a fresh, unshared canvas's start screen the **Sync Space to Server** switch moves it either way, in place and with no confirmation ([Save Locations → On the start screen](save-locations.md#on-the-start-screen)).
 
@@ -375,12 +373,12 @@ Share is how most people find out a document needs the server. Pressing it never
 uploads anything by itself; the dialog explains and asks, for a guest and a
 signed-in person alike:
 
-- **The gate.** Share on a document kept Offline opens the Share dialog on its
-  offline gate (`ShareOfflineGate`): **This Space Is Offline**, "It is saved only
-  in this browser, so there is nothing to share yet. Sync it to livehuddle to
-  share it: share links, real-time collaboration and the live image all need it
-  on our servers. You can take it offline again any time.", with **Sync Space**
-  and Cancel.
+- **The gate.** Share on an item kept Offline opens the shared Sync screen
+  ([sync-and-sign-in-screens.md](../../../../liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md);
+  Thomas, 2026-12-18: one Sync screen and one Sign In screen everywhere, split advert) through
+  `ShareOfflineGate`: "**Share This Space** needs this Space synced first.",
+  **Sync This Space**, "It is saved only in this browser right now. Sync it to livehuddle.", what syncing gives,
+  **Sync Space** and **Not Now**.
 - **Sync Space** syncs the open document **in place** (below): the button shows
   **Syncing…** with a spinner, then a toast confirms "Synced. Your document is on
   livehuddle now." and the same dialog shows the share options. No reload, no
@@ -388,7 +386,7 @@ signed-in person alike:
   cloud document.
 - The button waits for the reader to be known (an early open runs under the
   `'self'` placeholder, [Instant open](#instant-open)).
-- A failed sync keeps the document Offline, says why in a toast
+- A failed sync keeps the document Offline, says why under the buttons
   (`syncFailureMessage`) and leaves the button to try again; nothing is
   half-uploaded (see below).
 
@@ -415,7 +413,7 @@ reload:
 
 The Explorer panel's Sync and Take Offline (an item's menu, Offline's rows) never reload either: the
 document open in the editor moves in place as above, any other moves on its own, and the Explorer loads its lists again
-once the move settles. Only the move prompt after signing in still reloads, since several move at once.
+once the move settles.
 
 ### Taking offline in place
 
@@ -431,13 +429,12 @@ switch only shows on a fresh canvas nobody else has, so there is nothing to lose
 3. **It takes the canvas offline** with `takeCloudOffline`, exactly as Take Offline below.
 4. **The offline index announces the move**: the header badge and every `useIsOfflineDocument` follow, and every later save
    goes to IndexedDB by the canvas's id.
-5. **The template-pick note is dropped** (a template picked now has no server folder to go to), the move prompt after
-   signing in is told the canvas stays here, and the Explorer list refreshes.
+5. **The template-pick note is dropped** (a template picked now has no server folder to go to) and the Explorer list refreshes.
 
 ### Save to server (Offline → Cloud)
 
-Action: **"Sync Space"**, on a canvas's menu in the editor's Explorer panel, on Offline's page, in the Share
-dialog's gate and in the move prompt after signing in.
+Action: **"Sync Space"**, on a canvas's menu in the editor's Explorer panel, on Offline's page and in the Share
+dialog's gate.
 
 - Uploads the document's meta + tabs to the API ([API app](../015-api/api.md)), creating a normal
   cloud document owned by the current identity (signed-in account, or the guest
@@ -537,9 +534,8 @@ Offline Mode is independent of sign-in:
   anonymous but still on the server (keyed by the browser's participant id);
   an offline document never touches the server at all.
 - Sign-in / sign-out never migrates offline documents by itself (the migrate flow, [Auth + guest access](../014-identity/auth-and-guest-access.md),
-  only moves guest _cloud_ documents to the account). After signing in, a prompt
-  **offers** to move them ([Moving documents kept Offline after signing in](../014-identity/auth-and-guest-access.md#moving-offline-documents-after-signing-in));
-  a document the person leaves stays put.
+  only moves guest _cloud_ documents to the account). Nothing offers to move them after signing in
+  either ([Moving documents kept Offline after signing in](../014-identity/auth-and-guest-access.md#moving-offline-documents-after-signing-in)): a document kept Offline stays put until the person syncs it.
 - The "Offline" badge and pill read the same for a guest as for anyone: the
   sentence about clearing site data is the one a guest most needs to see.
 
@@ -616,14 +612,11 @@ Track adoption without content, reusing the closed vocabulary:
 
 - On create, distinguish the mode via the `type` on the existing
   `Document`/`Created` event (e.g. `Offline` vs `Cloud`).
-- The move prompt after signing in: `UI`/`Opened`/`LocalMovePrompt` when it
-  shows, `UI`/`Selected`/`LocalMovePrompt` on Move, `UI`/`Closed`/`LocalMovePrompt`
-  on Not Now. Each document it moves also sends the conversion event below.
 - On conversion, a coarse event for each direction, so uptake and the
   destructive take-offline path are visible: `Document`/`Moved` with type
   `SavedToCloud` or `TakenOffline`, emitted after the conversion succeeds: from
-  the shared `useOfflineConversion` handlers, from `useSyncInPlace` for the
-  Share dialog, and per document from the move prompt.
+  the shared `useOfflineConversion` handlers, and from `useSyncInPlace` for the
+  Share dialog.
 - No document content or ids ever leave (the `type` bound in [Telemetry + public transparency dashboard](../017-telemetry/telemetry.md) holds).
 
 ## Non-goals
@@ -653,8 +646,6 @@ Track adoption without content, reusing the closed vocabulary:
   `app/document/[id]/useIdentityBootstrap.ts` with `app/document/[id]/resolve-participant.ts`.
 - Share's offline gate and syncing in place: `components/dialogs/ShareOfflineGate.tsx`,
   `app/document/[id]/useSyncInPlace.ts`, `subscribeOfflineIds` in `lib/offline/offline-store.ts`.
-- The move prompt after signing in: `components/dialogs/LocalMovePrompt.tsx`,
-  `hooks/persistence/useLocalMovePrompt.ts`, `../packages/workbench/src/lib/offline/local-move-dismissal.ts`.
 - Conversion actions (Explorer row menu + the Share dialog's offline gate):
   "Sync Space" and "Take Offline" (with confirmation + image re-homing).
 - Image handling ([Image element + per-owner gallery](../009-elements/images.md)): embed `data:` URIs offline; upload-on-save,

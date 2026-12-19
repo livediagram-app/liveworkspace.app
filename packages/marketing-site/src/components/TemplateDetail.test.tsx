@@ -19,6 +19,11 @@ const PAGES = [
   page('swot', 'plan'),
 ];
 const Preview = ({ kind }: { kind: string }) => <svg data-testid="preview" data-kind={kind} />;
+const CLOSING = {
+  tone: 'violet',
+  eyebrow: 'Ready when you are',
+  checks: ['Free for everyone', 'No trackers', 'Works offline'],
+} as const;
 
 const renderDetail = (comparison?: { href: string; name: string } | null) =>
   render(
@@ -32,6 +37,7 @@ const renderDetail = (comparison?: { href: string; name: string } | null) =>
       Preview={Preview}
       steps={['Open it.', 'Change it.', 'Share it.']}
       closingLead="It opens ready to change."
+      closing={CLOSING}
       comparison={comparison}
     />,
   );
@@ -73,25 +79,84 @@ describe('TemplateDetail', () => {
       '/new?template=retro&via=Template.Use',
       '/new?template=retro&via=Template.Closing',
     ]);
-    expect(screen.getByRole('link', { name: 'All templates' }).getAttribute('href')).toBe(
-      '/templates',
-    );
+    expect(
+      screen.getAllByRole('link', { name: 'All templates' }).map((a) => a.getAttribute('href')),
+    ).toEqual(['/templates', '/templates']);
+    // The hero draws the picture inline; the About tile and the closing band load the one static file, lazily.
+    expect(screen.getAllByTestId('preview')).toHaveLength(1);
   });
 
-  it('says what it is for, who uses it and how it works', () => {
+  it('says what it is for, who uses it and how it works, each beside its picture', () => {
     renderDetail();
+    const about = screen.getByRole('region', { name: 'About the Retrospective template' });
+    expect(within(about).getByText('About this template')).toBeTruthy();
+    expect(within(about).getByText('MEET')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'What it is for' }).nextSibling?.textContent).toBe(
       'For retro.',
     );
-    expect(screen.getByRole('heading', { name: 'Who uses it' }).nextSibling?.textContent).toBe(
-      'People doing retro.',
-    );
+    const who = screen.getByRole('heading', { name: 'Who uses it' }).parentElement!;
+    expect(who.querySelector('p')?.textContent).toBe('People doing retro.');
     const steps = screen.getByRole('heading', { name: 'How it works' }).nextElementSibling!;
     expect(
       within(steps as HTMLElement)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['1Open it.', '2Change it.', '3Share it.']);
+    ).toEqual(['01Open it.', '02Change it.', '03Share it.']);
+    const peek = about.querySelector('img');
+    expect(peek?.getAttribute('src')).toBe('/templates/retro/preview.svg');
+    expect(peek?.getAttribute('loading')).toBe('lazy');
+    expect(peek?.closest('[aria-hidden]')).toBeTruthy();
+  });
+
+  it('drops a tile whose words are missing, and lets its neighbour take the row', () => {
+    const render1 = (copy: TemplatePage['copy']) =>
+      render(
+        <TemplateDetail
+          page={{ ...PAGES[0]!, copy }}
+          related={[]}
+          product="livething"
+          total={1}
+          useHref="/new"
+          closingHref="/new"
+          Preview={Preview}
+          steps={['a.', 'b.', 'c.']}
+          closingLead="Go."
+          closing={CLOSING}
+        />,
+      );
+    const { unmount } = render1({ useFor: ' ', usedBy: 'Everyone.' });
+    expect(screen.queryByRole('heading', { name: 'What it is for' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Who uses it' }).parentElement!.className).toContain(
+      'lg:col-span-6',
+    );
+    unmount();
+    render1({ useFor: 'Planning.', usedBy: '' });
+    expect(screen.queryByRole('heading', { name: 'Who uses it' })).toBeNull();
+    expect(
+      screen.getByRole('heading', { name: 'What it is for' }).parentElement!.className,
+    ).toContain('lg:col-span-6');
+  });
+
+  it('closes on the product band, split around the template, with its checks', () => {
+    renderDetail();
+    const band = screen.getByRole('region', { name: 'Start from the Retrospective template' });
+    expect(band.id).toBe('template-start');
+    expect(within(band).getByText('Ready when you are')).toBeTruthy();
+    expect(within(band).getByText('It opens ready to change.')).toBeTruthy();
+    expect(
+      within(band)
+        .getAllByRole('link')
+        .map((a) => [a.textContent, a.getAttribute('href')]),
+    ).toEqual([
+      ['Use this template', '/new?template=retro&via=Template.Closing'],
+      ['All templates', '/templates'],
+    ]);
+    expect(
+      within(band)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Free for everyone', 'No trackers', 'Works offline']);
+    expect(band.querySelector('img')?.getAttribute('src')).toBe('/templates/retro/preview.svg');
   });
 
   it('relates other templates as links to their pages, with the hub one press away', () => {
@@ -126,6 +191,7 @@ describe('TemplateDetail', () => {
         Preview={Preview}
         steps={['a.', 'b.', 'c.']}
         closingLead="Go."
+        closing={CLOSING}
       />,
     );
     expect(screen.queryByRole('region', { name: 'Related templates' })).toBeNull();

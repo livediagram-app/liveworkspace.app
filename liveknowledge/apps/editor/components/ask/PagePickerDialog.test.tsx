@@ -21,6 +21,7 @@ describe('the page picker', () => {
         about="The answer becomes a subpage of the page you pick, its sources linked."
         confirmLabel="Save as Page"
         pages={PAGES}
+        help="ask"
         onPick={onPick}
         onClose={onClose}
       />,

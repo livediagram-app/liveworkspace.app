@@ -55,6 +55,8 @@ export function routerEnv(env: WorkerEnv, ctx: ExecutionContext): Env {
     OAUTH_KV: env.OAUTH_KV,
     // Any app api answers for an account token (liveworkspace made it); livediagram's, as the first app.
     TOKEN_API: env.LIVEDIAGRAM_API,
+    // view_image reads each app's picture route on its api (mcp.md "Seeing a picture").
+    APIS: Object.fromEntries(APPS.map((spec) => [spec.binding, env[`${spec.binding}_API`]])),
     ...(env.CONSENT_BASE_URL ? { CONSENT_BASE_URL: env.CONSENT_BASE_URL } : {}),
   };
 }

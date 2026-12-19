@@ -38,19 +38,19 @@ Both tools can also be started by a [Session button](session-button.md), a canva
 
 Each tool has a purpose-built pane (`components/panels/session-studio/`: `TimerPane`, `VotePane`),
 described under its section below. A pane shows the tool's **set-up** while it is idle and its **live** controls once it
-runs. The panes open from the [Session strip](#the-session-strip) in the bottom bar, one popover per
-tool. The tab menu (the tab's ⋯ and the canvas right-click menu) has **no** session tools: each tool
+runs. The panes open from the [Session strip](#the-session-strip) in the bottom bar, each inside the footer's
+Tools as a tool of its own. The tab menu (the tab's ⋯ and the canvas right-click menu) has **no** session tools: each tool
 has its own button on the strip.
 
 ## One UI per tool, in three places
 
-A session tool's controls are ONE component, rendered in the Session strip's
-popover, in the element's `…` quick menu, and in that element's right-click
+A session tool's controls are ONE component, rendered in the Session tool's
+view in Tools, in the element's `…` quick menu, and in that element's right-click
 **Session** category. Three separate implementations of the same question would drift: different controls and
 different wording.
 
 The bodies are CONTROLLED (`TimerSetupBody`, `VoteSetupBody`), which is what lets one component serve both jobs: in the
-strip's popover the value is local state and means "what I am about to start"; on an
+Session tool's view the value is local state and means "what I am about to start"; on an
 element it is the element's stored config, so setting it configures the button
 AND the Start button runs it now with that value. One number doing both, so no
 mode flag is needed.
@@ -62,8 +62,8 @@ elements does not re-render on unrelated state. That is safe because of WHERE
 the bodies mount: `ElementEllipsisMenu` invokes its children only while the
 popover is open, so nothing subscribes until somebody asks to see it.
 
-The element popover matches the strip popover's pane width (`w-72`), so a pane's controls wrap the
-same in both surfaces.
+The element popover keeps the pane's width (`w-72`); inside Tools the pane takes Tools' width (480px), every
+tool's.
 
 ## Timer
 
@@ -103,7 +103,7 @@ length change from the Timer menu start a new run without it.
 - The running timer is the **Timer button** of the [Session strip](#the-session-strip) in the
   bottom-right cluster. The button shows the live clock, ticking ~4×/sec while running, with the
   countdown's drain behind it, and it flashes when a countdown hits 0:00. Pressing it opens the
-  live Timer pane as a popover above it: the dial, the +30s / +1 min / +5 min extensions and
+  live Timer pane inside Tools, hung from it: the dial, the +30s / +1 min / +5 min extensions and
   Reset / Pause or Resume / End. View-role visitors get the dial alone. There is no timer band at the top of the canvas.
 
 ## Voting (dot-voting)
@@ -284,8 +284,8 @@ Ending a vote persists the host's final state. Server-side merge of the map is
   **and clears the vote session** (same effect as Clear vote on the Vote panel),
   removing the pills and rings. The Vote button's dot turns amber while it
   runs. A walkthrough started anywhere else (a vote element's menu)
-  **opens the Vote popover** for whoever drives it, so Previous and Next are
-  on screen; followers' popovers stay as they were. While a walkthrough is active the
+  **opens Tools at Vote** for whoever drives it (hung from the Vote button, or the Tools button with Vote
+  unpinned), so Previous and Next are on screen; followers' screens stay as they were. While a walkthrough is active the
   static winner rings are suppressed so attention lands on the single
   focused pick.
 - **The walkthrough position is SHARED** (`vote.reviewIndex`), and only the
@@ -312,32 +312,35 @@ button element's menu offers; running, it opens the live tool:
   (for anyone who can cast), else a live dot: green, or amber during the results walkthrough.
 
 **A view-role visitor**, who cannot start anything, gets only the buttons of tools that are
-running, and their popovers read-only (the Timer's dial without its controls); with nothing
+running, and their views read-only (the Timer's dial without its controls); with nothing
 running they get no strip.
 
 **Where the strip shows** (`sessionStripTools`): in **Plan**, Timer and Vote (cards take the dots,
 [Voting on Plan cards](#voting-on-plan-cards)) show only on a tab with a board made for voting, one taking a card
 type with a **Votes** field (a Retro's Notes and Ideas, or a type someone gave Votes), and never on a Dashboard tab;
 a timer or vote already running keeps its button so it can be stopped. Elsewhere the strip is absent, even while a
-tool runs (a session button on the canvas still starts one there). A popover whose button leaves (a tab switch)
-closes.
+tool runs (a session button on the canvas still starts one there). A tool open in Tools that leaves (a tab switch)
+takes Tools back to its list.
 
-Timer and Vote are tools in the footer's Tools now (Work Tracker 1839, [Pinning a tool](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#pinning-a-tool)), offered where the strip showed and pinned there by default, so they show as before in the pinned bar right of Undo and Redo; a person may unpin either, and pin them again. Each opens its popover above the button pressed (its pinned button, or Tools' own). Order, left to right: Timer, Vote. **On a phone** the strip stays in the cluster's one row, between Undo and Redo and Layers: the cluster's buttons share the row's width, each from 36px up to the usual 44px (always 44px tall to tap), with 6px gaps, so Undo, Redo, the two tools, Layers, the theme brush and Fit fill the row on a 375px screen and up. Beside them, on a phone, the pinned bar holds **Card Types** (an editor's alone, pinned by default), the **Trash** waiting in Tools there (Work Tracker 1845, [The corner's buttons are tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#defaults-and-what-stays-fixed)); so a voting board at 390px still keeps the cluster in one row. On a narrower screen the cluster wraps from the right, so Undo is never pushed off the screen. Each segment opens its
-panel as a **popover hanging above it** with an arrow at the button, and a second press closes
-it. **While a vote runs, on a desktop, nothing else closes its popover**: a press on the
-canvas (casting a dot) leaves it up, because whoever runs the vote watches turnout
-while the room works. Every popover closes on its own **when the activity ends** (the timer or vote
-is cleared), rather than turning back into the set-up under the pointer. The
-**Timer**'s popover always closes on a press outside, running or not: its clock is already on the
-button, so there is nothing to watch in it. So do an idle tool's popover and any popover on a
-phone (where it would cover the canvas being voted on). They share the editor's one open-popover slot with Layers, Collaborate
-and the Explorer. Nothing opens on its own: a vote somebody starts lights its button and
+Timer and Vote are tools in the footer's Tools now (Work Tracker 1839, [Pinning a tool](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#pinning-a-tool)), offered where the strip showed and pinned there by default, so they show as before in the pinned bar right of Undo and Redo; a person may unpin either, and pin them again. While an unpinned one runs it shows in the pinned bar anyway, for
+everyone on the tab, and leaves when it ends (Work Tracker 1966, [A running tool shows until it ends](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#a-running-tool-shows-until-it-ends)):
+the Timer (countdown or stopwatch) with its live clock until it is ended or 10 seconds after its time is up, the Vote
+until it is closed or cleared; it is never saved as a pin. Each opens inside Tools, hung from the button pressed (its pinned button, or Tools' own). Order, left to right: Timer, Vote. **On a phone** the strip stays in the cluster's one row, between Undo and Redo and Layers: the cluster's buttons share the row's width, each from 36px up to the usual 44px (always 44px tall to tap), with 6px gaps, so Undo, Redo, the two tools, Layers, the theme brush and Fit fill the row on a 375px screen and up. Beside them, on a phone, the pinned bar holds **Card Types** (an editor's alone, pinned by default), the **Trash** waiting in Tools there (Work Tracker 1845, [The corner's buttons are tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#defaults-and-what-stays-fixed)); so a voting board at 390px still keeps the cluster in one row. On a narrower screen the cluster wraps from the right, so Undo is never pushed off the screen. **Each opens inside Tools** (Thomas,
+2026-12-18: "the vote, timer and poll don't feel like tools ... when opened they should feel like tools, consistency";
+[footer-tools-menu.md "The pinned bar"](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md#the-pinned-bar)):
+pressed, Tools opens at that tool hung from the pressed button, at Tools' width under its band (the tool's name and
+line, its back button and close), and the button shows pressed; a second press closes it. The pane keeps no title,
+art, help link or close of its own. **While a vote runs, nothing but its close or Escape closes it** (`keepOpen`): a
+press on the canvas (casting a dot) leaves it up, because whoever runs the vote watches turnout while the room works.
+It closes on its own **when the activity ends** (the timer or vote is cleared), rather than turning back into the
+set-up under the pointer. The **Timer** and an idle tool close on a press outside, as any tool in Tools does. Nothing
+opens on its own: a vote somebody starts lights its button and
 leaves the canvas clear. The strip shows in Zen mode as well, because a session in progress is the one
 piece of chrome a session still needs there; it is hidden only in the welcome flow, with the rest of the cluster.
 
 ## The Vote panel
 
-A **`VotePanel`** on the shared `MovablePanel`, opened as a popover from the
+A **`VotePanel`** on the shared `MovablePanel`, drawn inside Tools (`inTools`) from the
 [Session strip](#the-session-strip)'s Vote button. Present only while a vote is
 on the tab. Two phases, one panel:
 

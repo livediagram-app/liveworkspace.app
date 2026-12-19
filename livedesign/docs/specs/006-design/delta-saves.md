@@ -73,6 +73,16 @@ fails the digest, or moves the copy to a revision the api then refuses `stale_ba
 sequences `tab-saved` as a mutation op (after the save's ops, logged for a reconnecting peer's catch-up), relays it
 only from an Editor, and the room's ledger does not track it.
 
+## A save too large to relay
+
+The room drops a frame over `ROOM_FRAME_MAX_CHARS` (256 K characters) unread, so an edit whose whole-tab op is larger
+(a [Bulk Create](../007-editor/bulk-create.md) run of hundreds of pages, a very large import) never reached the other
+sessions, who kept the tab as it was until they reloaded. Now the editor never sends such an op: the save's
+`tab-saved` carries `refetch: true` instead (with the zero digest when it holds no copy to hash, which no peer
+adopts). Every session with the tab loaded, whatever its role, reads the tab again in place, as a resync does
+([Resync without reloading the page](../012-collaboration/resync-without-reload.md)), so it holds what was stored. A
+peer that is offline then catches up on the logged `tab-saved` when it reconnects, as with any op.
+
 ## Drafts of unsaved changes
 
 The unload flush writes a draft of each tab it sends (an Editor's, of a cloud design, over a held base copy) in this

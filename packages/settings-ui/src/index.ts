@@ -18,6 +18,7 @@ export {
 export { SettingsView, type SettingsFocus } from './SettingsView';
 export { SettingsCategoryPane } from './SettingsCategoryPane';
 export { SettingsRowShell, SETTINGS_ROW_BUTTON } from './SettingsRowShell';
+export { CookieChoiceRow } from './CookieChoiceRow';
 export {
   SettingsGroup,
   SETTINGS_CARD,

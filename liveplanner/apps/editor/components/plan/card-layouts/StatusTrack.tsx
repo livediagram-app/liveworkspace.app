@@ -4,7 +4,7 @@
 // type's statuses in a row of equal boxes, the card's own filled, a tick only on those its history shows it has been
 // in (never by position: a board need not pass through every state), the rest plain. A state whose Entry Rules the card
 // misses is marked unavailable, with the rule on hover and to a screen reader, and refused. A step moves the card for
-// whoever may edit it (with an Undo, as the header pill's move has); a Viewer reads it. How long the card has been in
+// whoever may edit it (no toast: the canvas's Undo takes it back, Work Tracker 1870); a Viewer reads it. How long the card has been in
 // its state is on the current box's hover and its spoken name, never in the box. Below 640 px it folds to one bar of
 // equal segments, "Step 3 of 5" and Move to {next}. Opened from an Inbox status move (inbox-focus.tsx), the box the card
 // moved to is ringed and the one it left dashed, with who moved it and when under the track.
@@ -13,7 +13,6 @@ import {
   itemStatusSince,
   type Item,
   type ItemFieldValue,
-  type ItemPatch,
   type ItemTypeDef,
   itemStatus,
 } from '@liveplanner/items';
@@ -24,7 +23,6 @@ import { useCardHistory } from '@/hooks/plan/useCardHistory';
 import { useToast } from '@/hooks/ui/useToast';
 import { track } from '@/lib/telemetry';
 import { blockedNeeds, statusOptionsOf } from '../status-options';
-import { undoStatusMove } from '../status-undo';
 import { useCardThreadsContext } from '../threads/CardThreadsContext';
 import { InboxTag, useInboxFocus } from '../inbox-focus';
 import {
@@ -67,7 +65,6 @@ export function StatusTrack({
   statuses,
   canEdit,
   onSave,
-  onPatch,
   now,
   compact,
   end,
@@ -77,8 +74,6 @@ export function StatusTrack({
   statuses: readonly { status: string; name: string }[];
   canEdit: boolean;
   onSave: (field: string, value: ItemFieldValue | undefined) => void | Promise<boolean>;
-  // One write of several fields, so an Undo puts the status back with when the card entered it (items.md "Undo").
-  onPatch?: (patch: ItemPatch) => void;
   now: number;
   // A phone's folded track.
   compact: boolean;
@@ -113,26 +108,9 @@ export function StatusTrack({
       track('Plan', 'Refused', 'StatusFromHeader');
       return;
     }
-    const undo = undoStatusMove(item, current || undefined, onSave, onPatch);
     void onSave('status', to.status);
     haptic('snap');
     track('Plan', 'Changed', 'StatusFromHeader');
-    const key = `status-moved:${item.id}`;
-    toast.action({
-      key,
-      message: `Moved to ${to.name}`,
-      actions: [
-        {
-          label: 'Undo',
-          ariaLabel: `Undo moving to ${to.name}`,
-          onSelect: () => {
-            // The old status and its stamp together: the step reads its old day count again.
-            undo();
-            toast.dismissAction(key);
-          },
-        },
-      ],
-    });
   };
 
   if (compact) {

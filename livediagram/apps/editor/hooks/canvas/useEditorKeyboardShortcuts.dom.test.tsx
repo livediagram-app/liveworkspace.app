@@ -702,3 +702,21 @@ describe('Escape out of a view tool', () => {
     },
   );
 });
+
+describe('Escape with click-to-connect armed (docs/specs/008-canvas/canvas-and-palette.md)', () => {
+  it('reaches onDeselect, which puts the armed arrow down, with nothing selected', () => {
+    const onDeselect = vi.fn();
+    const { bag } = deps({ selectedId: null, connectArmed: true, onDeselect });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('Escape').defaultPrevented).toBe(true);
+    expect(onDeselect).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing with nothing selected and nothing armed', () => {
+    const onDeselect = vi.fn();
+    const { bag } = deps({ selectedId: null, onDeselect });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('Escape');
+    expect(onDeselect).not.toHaveBeenCalled();
+  });
+});

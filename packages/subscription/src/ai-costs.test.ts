@@ -17,6 +17,9 @@ describe('AI operation costs', () => {
       pageDraft: 1,
       textAction: 1,
       diagramDraw: 2,
+      diagramAltText: 1,
+      knowledgeCourseDraft: 1,
+      knowledgeCourseMark: 1,
     });
   });
 

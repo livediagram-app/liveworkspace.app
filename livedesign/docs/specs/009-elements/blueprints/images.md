@@ -54,24 +54,24 @@ the media service itself ([liveworkspace/docs/specs/006-media/media.md](../../..
 
 ## Domain and naming
 
-| Term             | Identifier                             | Meaning                                                     |
-| ---------------- | -------------------------------------- | ----------------------------------------------------------- |
-| Image element    | `ImageElement` (`type: 'image'`)       | Boxed element that shows one bitmap                         |
-| Image id         | `ImageElement.imageId: string \| null` | The media service's id; a `data:` URI offline; null = empty |
-| Placeholder      | `imageId === null`                     | The empty, dashed state awaiting a pick                     |
-| Gallery          | `media.list(owner)`                    | Every image one person has uploaded, from every app         |
-| Image summary    | `ImageSummary`                         | Wire DTO of one gallery image (the service's, minus `app`)  |
-| Image owner      | `image_owners.owner_id` (the design's) | Whose an image is, as the media service names owners        |
-| Media owner      | `mediaOwner(owner)`                    | The owner as the service knows them; a guest id is hashed   |
-| Dedupe key       | person and `sha256`, in the service    | SHA-256 of the uploaded (pre-strip) bytes, per person       |
-| Gallery cap      | the service's, 1 GB                    | Per-person byte ceiling, across every app; no count cap     |
-| Metadata strip   | the service's JPEG strip               | Byte-level removal of APPn and COM segments from a JPEG     |
-| Reference        | row of `image_refs` naming the id      | A tab places the image; see the index blueprint             |
-| Reference outbox | the design's `outbox` media key        | The design's images changed since the service last heard    |
-| Retention sweep  | the media service's                    | Daily reaping of unplaced images, for every app             |
-| Embed budget     | `IMAGE_EMBED_BUDGET_BYTES`             | Raw bytes one server-side snapshot may inline               |
-| Export image map | `ExportImageMap`                       | `imageId → { href, image }` prefetched for a client export  |
-| Images available | `mediaClient(env) !== null`            | The deployment has `MEDIA_KEY` for the media service        |
+| Term             | Identifier                             | Meaning                                                           |
+| ---------------- | -------------------------------------- | ----------------------------------------------------------------- |
+| Image element    | `ImageElement` (`type: 'image'`)       | Boxed element that shows one bitmap                               |
+| Image id         | `ImageElement.imageId: string \| null` | The media service's id; a `data:` URI offline; null = empty       |
+| Placeholder      | `imageId === null`                     | The empty, dashed state awaiting a pick                           |
+| Gallery          | `media.list(owner)`                    | Every image one person has uploaded, from every app               |
+| Image summary    | `ImageSummary`                         | Wire DTO of one gallery image (the service's, minus `app`)        |
+| Image owner      | `image_owners.owner_id` (the design's) | Whose an image is, as the media service names owners              |
+| Media owner      | `mediaOwner(owner)`                    | The owner as the service knows them; a guest id is hashed         |
+| Dedupe key       | person and `sha256`, in the service    | SHA-256 of the uploaded (pre-strip) bytes, per person             |
+| Gallery cap      | the service's, 1 GB                    | Per-person byte ceiling, across every app; no count cap           |
+| Metadata strip   | the service's metadata strip           | Byte-level removal of a picture's metadata (JPEG, PNG, WebP, GIF) |
+| Reference        | row of `image_refs` naming the id      | A tab places the image; see the index blueprint                   |
+| Reference outbox | the design's `outbox` media key        | The design's images changed since the service last heard          |
+| Retention sweep  | the media service's                    | Daily reaping of unplaced images, for every app                   |
+| Embed budget     | `IMAGE_EMBED_BUDGET_BYTES`             | Raw bytes one server-side snapshot may inline                     |
+| Export image map | `ExportImageMap`                       | `imageId → { href, image }` prefetched for a client export        |
+| Images available | `mediaClient(env) !== null`            | The deployment has `MEDIA_KEY` for the media service              |
 
 Banned synonyms: "asset", "upload" as a noun for the stored row (say image), "photo" in code, "GC"
 (say retention sweep), "thumbnail" for a gallery tile (thumbnail is the design snapshot).

@@ -142,3 +142,49 @@ describe('DriveConnectPage, the wait screen', () => {
     expect(state).not.toHaveBeenCalled();
   });
 });
+
+// A team's Connect (drive.md "A team's mirror"): the team and its folder go with the state; the last step is the team;
+// a second admin, or someone no longer an admin, is told why and sent back to the team, with no Try again.
+describe('DriveConnectPage, a team’s Connect', () => {
+  const TEAM_PAGE = `${ORIGIN}/explorer/team?id=t1&tab=people&at=drive`;
+  async function openTeam() {
+    window.history.replaceState(
+      null,
+      '',
+      `/drive/connect?return=${encodeURIComponent(TEAM_PAGE)}&team=t1&folder=${encodeURIComponent('Design (liveworkspace)')}`,
+    );
+    await act(async () => root.render(<DriveConnectPage />));
+    await act(async () => {});
+  }
+
+  it('asks the state for the team and its folder, and names the team as the way back', async () => {
+    state.mockReturnValueOnce(new Promise(() => {}));
+    await openTeam();
+    expect(state).toHaveBeenCalledWith(TEAM_PAGE, {
+      teamId: 't1',
+      folderName: 'Design (liveworkspace)',
+    });
+    expect(checklist().at(-1)).toBe('Back to the team: next');
+  });
+
+  it('says another admin set it up first, with the way back to the team', async () => {
+    state.mockResolvedValueOnce({ ok: false, status: 409, error: 'team_already_connected' });
+    await openTeam();
+    expect(document.body.textContent).toContain('Google Drive is already set up for this team');
+    expect(control('Back to the team')?.getAttribute('href')).toBe(TEAM_PAGE);
+    expect(control('Try again')).toBeUndefined();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('says only admins can, to someone no longer one', async () => {
+    state.mockResolvedValueOnce({ ok: false, status: 403, error: 'not_team_admin' });
+    await openTeam();
+    expect(document.body.textContent).toContain('Only the team’s admins can do this');
+  });
+
+  it('offers Try again for any other failure', async () => {
+    state.mockResolvedValueOnce({ ok: false, status: 503, error: 'team_unavailable' });
+    await openTeam();
+    expect(control('Try again')).toBeTruthy();
+  });
+});

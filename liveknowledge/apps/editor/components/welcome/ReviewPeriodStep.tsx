@@ -1,9 +1,8 @@
 'use client';
 
 // Step 3, Review Period (docs/specs/030-knowledgebase/welcome-wizard.md): the period's five choices as Page Health's
-// panel draws them, and beside them what the chosen one means for a page: verified today, a track along to the day it
-// comes due, and one line saying the date. Never shows the page with no tick or pill. The line is read out politely as
-// the choice changes.
+// panel draws them, and beside them what the chosen one means for a page: a track from today along to the day it comes
+// due, and one line saying the date. Never mutes the track. The line is read out politely as the choice changes.
 import { useState } from 'react';
 import type { ReviewEvery } from '@liveknowledge/knowledge';
 import { ReviewPeriodRows } from '@/components/knowledge-settings/ReviewPeriodRows';
@@ -11,33 +10,16 @@ import { shortDate } from '@/lib/knowledge/page-trust';
 import {
   REVIEW_DUE,
   TODAY,
-  VERIFIED,
   dueAtFrom,
   reviewMeaning,
   reviewTrackShare,
 } from '@/lib/knowledge-welcome/welcome-words';
 
-function Tick() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      className="size-3"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      aria-hidden
-    >
-      <path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
+const DUE_CHIP =
+  'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset bg-amber-50 text-amber-900 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:ring-amber-500/30';
 
-const CHIP =
-  'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset';
-const VERIFIED_CHIP = `${CHIP} bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-200 dark:ring-emerald-500/30`;
-const DUE_CHIP = `${CHIP} bg-amber-50 text-amber-900 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:ring-amber-500/30`;
-
-/** What the period means for a page, drawn: the page, the track and the line. */
+/** What the period means for a page: the track from today to the day it comes due, and the line. No picture of a
+ *  page (Work Tracker 1860): both steps speak in plain choices. */
 function ReviewMeaning({ every, now }: { every: ReviewEvery; now: number }) {
   const due = dueAtFrom(every, now);
   const never = due === undefined;
@@ -51,27 +33,6 @@ function ReviewMeaning({ every, now }: { every: ReviewEvery; now: number }) {
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
         What It Means for a Page
       </p>
-      {/* A page, its title and lines of writing, and its mark under the title. Left out on a phone, where the track
-          and the line say it beside the choice without scrolling. */}
-      <div
-        aria-hidden
-        className="hidden rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:block dark:border-slate-700 dark:bg-slate-900"
-      >
-        <span className="block h-2.5 w-2/3 rounded-full bg-slate-300 dark:bg-slate-600" />
-        <span className="mt-2.5 flex h-6 items-center">
-          {never ? (
-            <span className="h-1.5 w-20 rounded-full bg-slate-200 dark:bg-slate-700" />
-          ) : (
-            <span className={VERIFIED_CHIP}>
-              <Tick />
-              {VERIFIED}
-            </span>
-          )}
-        </span>
-        <span className="mt-2.5 block h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700" />
-        <span className="mt-1.5 block h-1.5 w-5/6 rounded-full bg-slate-200 dark:bg-slate-700" />
-        <span className="mt-1.5 block h-1.5 w-3/5 rounded-full bg-slate-200 dark:bg-slate-700" />
-      </div>
       {/* The track from today to the day it comes due, a year its whole length. */}
       <div aria-hidden className={never ? 'opacity-40' : undefined}>
         <div className="relative h-7">

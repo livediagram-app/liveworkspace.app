@@ -22,7 +22,7 @@ function MagnifierControl({
 }) {
   const tool = useMagnifierClusterTool({ open: false, onToggle }, store);
   if (!tool) return null;
-  const item = clusterToolItem(tool, (_, button) => tool.onToggle(button));
+  const item = clusterToolItem(tool, (_, button) => tool.onToggle?.(button));
   return <>{item.pinnedButton?.({ divided: false, onPress: (b) => item.onSelect(b) })}</>;
 }
 

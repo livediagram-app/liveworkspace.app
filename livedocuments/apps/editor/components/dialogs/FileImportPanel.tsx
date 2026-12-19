@@ -1,15 +1,22 @@
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { BackBar, Button, Glyph } from '@livedocuments/ui';
 import type { ImportOutcome } from '@/lib/import-tab';
-import type { FileImportFormat, FileImportStage } from '@/hooks/persistence/useTabImport';
+import type {
+  FileImportFormat,
+  FileImportOptions,
+  FileImportStage,
+} from '@/hooks/persistence/useTabImport';
+import type { PdfKindChoice } from '@/lib/pdf-import/layout';
 import { Callout } from '@liveworkspace/ui/callout';
+import { SegmentedRadio } from '@liveworkspace/workbench/components/primitives/SegmentedRadio';
 
 type DoneOutcome = Extract<ImportOutcome, { status: 'done' }>;
 
-// What each file format's panel says (docs/specs/020-import-export/office-import.md "How it's triggered").
+// What each file format's panel says (docs/specs/020-import-export/office-import.md "How it's triggered",
+// pdf-import.md "How it's triggered"). `footnote` is the quiet line beside the help link.
 const COPY: Record<
   FileImportFormat,
-  { drop: string; touch: string; reading: string; accept: string; google: string; title: string }
+  { drop: string; touch: string; reading: string; accept: string; footnote: string; title: string }
 > = {
   word: {
     title: 'Word',
@@ -18,7 +25,7 @@ const COPY: Record<
     reading: 'Reading the document…',
     accept:
       '.docx,.docm,.dotx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    google: 'From Google Docs: File › Download › Microsoft Word',
+    footnote: 'From Google Docs: File › Download › Microsoft Word',
   },
   powerpoint: {
     title: 'PowerPoint',
@@ -27,24 +34,44 @@ const COPY: Record<
     reading: 'Reading the deck…',
     accept:
       '.pptx,.pptm,.ppsx,.potx,application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    google: 'From Google Slides: File › Download › Microsoft PowerPoint',
+    footnote: 'From Google Slides: File › Download › Microsoft PowerPoint',
+  },
+  pdf: {
+    title: 'PDF',
+    drop: 'Drop a PDF here',
+    touch: 'Choose a PDF',
+    reading: 'Reading the PDF…',
+    accept: '.pdf,application/pdf',
+    footnote: "Each page becomes a picture; its words become the picture's description.",
   },
 };
+
+// The PDF panel's Pages Become switch (pdf-import.md "Slides or an article").
+const PDF_KINDS: readonly { id: PdfKindChoice; label: string }[] = [
+  { id: 'auto', label: 'Match the PDF' },
+  { id: 'slide', label: 'Slides' },
+  { id: 'article', label: 'Article' },
+];
 
 /** The stage line while an import runs. */
 export function stageLine(format: FileImportFormat, stage: FileImportStage | null): string {
   if (stage?.stage === 'images' && stage.total > 0) {
     return `Saving images (${Math.min(stage.done + 1, stage.total)} of ${stage.total})…`;
   }
+  if (stage?.stage === 'pages' && stage.total > 0) {
+    return `Making pictures (${Math.min(stage.done + 1, stage.total)} of ${stage.total})…`;
+  }
   return COPY[format].reading;
 }
 
-// The file sub-view for a Word or PowerPoint import: a drop area naming the format, Choose a File under it, the
-// Google route beside the help link, the stage while it runs and the error if it fails. Owns its own busy / stage /
-// error, as the text panel does.
+// The file sub-view for a Word, PowerPoint or PDF import: a drop area naming the format, Choose a File under it, the
+// format's footnote (the Google route, what a PDF becomes) beside the help link, the stage while it runs and the error
+// if it fails; for a PDF on an empty tab, the Pages Become switch above. Owns its own busy / stage / error, as the
+// text panel does.
 export function FileImportPanel({
   format,
   note,
+  choosesPdfKind = false,
   onImportFile,
   onDone,
   onBack,
@@ -52,7 +79,13 @@ export function FileImportPanel({
   format: FileImportFormat;
   // The help link, in the footer's right slot.
   note?: ReactNode;
-  onImportFile: (file: File, onStage: (stage: FileImportStage) => void) => Promise<ImportOutcome>;
+  // A PDF onto an empty tab: the switch between slides and an article shows.
+  choosesPdfKind?: boolean;
+  onImportFile: (
+    file: File,
+    onStage: (stage: FileImportStage) => void,
+    options: FileImportOptions,
+  ) => Promise<ImportOutcome>;
   onDone: (outcome: DoneOutcome) => void;
   // Absent when the dialog offers this one format.
   onBack?: () => void;
@@ -63,13 +96,16 @@ export function FileImportPanel({
   const [stage, setStage] = useState<FileImportStage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [over, setOver] = useState(false);
+  const [pdfKind, setPdfKind] = useState<PdfKindChoice>('auto');
+  const showsKind = format === 'pdf' && choosesPdfKind;
 
   const run = async (file: File) => {
     if (busy) return;
     setBusy(true);
     setError(null);
     setStage(null);
-    const outcome = await onImportFile(file, setStage).catch((): ImportOutcome => ({
+    const options: FileImportOptions = showsKind ? { pdfKind } : {};
+    const outcome = await onImportFile(file, setStage, options).catch((): ImportOutcome => ({
       status: 'error',
       error: "Couldn't import that. Check the file and try again.",
     }));
@@ -94,6 +130,7 @@ export function FileImportPanel({
       {onBack ? (
         <BackBar label="All Formats" current={copy.title} onClick={onBack} disabled={busy} />
       ) : null}
+      {showsKind ? <PdfKindSwitch value={pdfKind} onChange={setPdfKind} disabled={busy} /> : null}
       <div
         role="region"
         aria-label={copy.drop}
@@ -176,7 +213,7 @@ export function FileImportPanel({
           <span className="shrink-0 text-slate-400">
             <InfoGlyph />
           </span>
-          <span>{copy.google}</span>
+          <span>{copy.footnote}</span>
         </p>
         <div className="shrink-0">{note}</div>
       </div>
@@ -184,7 +221,50 @@ export function FileImportPanel({
   );
 }
 
+// The PDF panel's switch: what the pages become on an empty tab. Disabled, not hidden, while an import runs, so the
+// panel does not shift.
+function PdfKindSwitch({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: PdfKindChoice;
+  onChange: (kind: PdfKindChoice) => void;
+  disabled: boolean;
+}) {
+  return (
+    <div className="mb-3" data-testid="pdf-kind-switch">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100" aria-hidden>
+          Pages become
+        </p>
+        <fieldset disabled={disabled} className="min-w-0 sm:w-80 disabled:opacity-60">
+          <SegmentedRadio
+            label="Pages become"
+            options={PDF_KINDS}
+            value={value}
+            onChange={onChange}
+          />
+        </fieldset>
+      </div>
+      <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
+        Landscape pages make slides, portrait pages an article.
+      </p>
+    </div>
+  );
+}
+
 function FormatGlyph({ format }: { format: FileImportFormat }) {
+  if (format === 'pdf') {
+    return (
+      <Glyph size={24} units={24}>
+        <path d="M6 3h8l4 4v14H6z" />
+        <path d="M14 3v4h4" />
+        <rect x="8.5" y="10.5" width="7" height="7" rx="1" />
+        <path d="m8.5 16 2.5-2.5 2 2 1-1 1.5 1.5" />
+      </Glyph>
+    );
+  }
   if (format === 'word') {
     return (
       <Glyph size={24} units={24}>

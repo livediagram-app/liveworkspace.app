@@ -12,6 +12,9 @@ export type Env = Record<Binding, Fetcher> & {
   // An app api, where an account token is checked with liveworkspace before a request runs (bearer.ts). Unset (a
   // test's stubs) checks nothing.
   TOKEN_API?: Fetcher;
+  // Each app's api, by its binding name, for view_image's read of the app's picture route (mcp.md "Seeing a
+  // picture"). Unset (a test's stubs) reads no pictures.
+  APIS?: Partial<Record<Binding, Fetcher>>;
 };
 
 type PerApp<Suffix extends string, T> = { [B in Binding as `${B}${Suffix}`]: T };

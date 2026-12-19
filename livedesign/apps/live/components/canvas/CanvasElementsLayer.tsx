@@ -32,6 +32,7 @@ import {
   type SelectionGripHosts,
 } from '@liveworkspace/workbench/components/canvas/SelectionGripsLayer';
 import { ChangesetRevealOverlay } from '@/components/canvas/ChangesetRevealOverlay';
+import { BulkFieldChips } from '@/components/bulk-create/BulkFieldChips';
 import { AgentFocusOverlay } from '@liveworkspace/workbench/components/canvas/AgentFocusOverlay';
 import { LayerSelectionChrome } from '@/components/canvas/LayerSelectionChrome';
 import type { BoxedShared } from '@/components/canvas/boxed-shared';
@@ -413,6 +414,10 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
           {/* What a relayed changeset touched (docs/specs/024-agents/agent-changesets.md "In the editor"):
           above the elements, below the selection chrome. */}
           <ChangesetRevealOverlay elements={elements} tabId={props.activeTabId ?? ''} />
+
+          {/* Bulk Create's chips on the template's connected elements while the tool is open
+          (docs/specs/007-editor/bulk-create.md "2. Fields"). */}
+          <BulkFieldChips elements={elements} tabId={props.activeTabId ?? ''} />
         </>
 
         {/* The grips layer (docs/specs/008-canvas/canvas-and-palette.md "Resize"): above every element, so

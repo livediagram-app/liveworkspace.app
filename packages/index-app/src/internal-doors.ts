@@ -102,7 +102,14 @@ export async function personClosed(
     return badRequest(`guests must be up to ${PERSON_GUESTS_MAX} guest ids`);
   }
   const guestIds = [...new Set(guests)].filter((g) => g !== person);
-  await handlers.personClosed?.(person);
+  try {
+    await handlers.personClosed?.(person);
+  } catch (err) {
+    // What the app keeps beside the items (images, Community posts and Forum writing) didn't all go: the index asks
+    // again an hour later (each app's deleteAccount is safe to run twice; Work Tracker 1949).
+    console.warn('[internal] person close failed', { error: String(err) });
+    return json({ ok: false }, 503);
+  }
   const anonymise = handlers.anonymise;
   const { purged, unreached } = anonymise
     ? await purgeEach([...new Set(items)], (id) => anonymise(id, person, guestIds))

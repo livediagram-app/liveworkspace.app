@@ -36,8 +36,10 @@ import { DesignGrid, type TileLook } from './DesignGrid';
 import { designTileSvg } from './design-tile-svg';
 import { SaveThisDesign, SavedDesignGrid, useSavedDesigns } from './SavedDesigns';
 import { picked, wornDesign, type DesignScope } from './design-tune';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 export function PageDesignPanel({ home }: { home?: TabStyleHome<TabLook> } = {}) {
+  const { appearance } = useAppearance();
   const { design: door, background: bgDoor, themeId } = useTabStylePages();
   // Affect All Pages, kept for the dialog's opening as its screens come and go (Colours and back remounts this).
   const [scope, setScope] = useOpeningScope(home?.openId);
@@ -136,7 +138,7 @@ export function PageDesignPanel({ home }: { home?: TabStyleHome<TabLook> } = {})
       <div className="mt-3 flex flex-col gap-3" data-page-design-panel="background">
         <BackgroundSection
           page={bgDoor.page}
-          themePresets={themeBackgroundPresets(getTheme(themeId))}
+          themePresets={themeBackgroundPresets(getTheme(themeId, appearance))}
           onBackground={setBackground}
           onPreview={noPreview}
           // The animated backgrounds are Design's Moving chip.
@@ -168,7 +170,7 @@ export function PageDesignPanel({ home }: { home?: TabStyleHome<TabLook> } = {})
                     body: (
                       <AnimatedBackgroundChoices
                         fill={bgDoor.page.background?.fill}
-                        themePresets={themeBackgroundPresets(getTheme(themeId))}
+                        themePresets={themeBackgroundPresets(getTheme(themeId, appearance))}
                         onPick={pickMoving}
                         onPreview={noPreview}
                       />

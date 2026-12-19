@@ -9,7 +9,7 @@ popover crowded the canvas, ran off the screen's edge and was hard to reach and 
 ## The rule
 
 On a phone, **a tool panel opens as a drawer**: a bottom sheet across the screen's foot over a dim scrim, the same one
-Tools and Get Started already open as ([footer-tools-menu.md "On a phone"](../004-index/footer-tools-menu.md#on-a-phone)).
+Tools and Learn already open as ([footer-tools-menu.md "On a phone"](../004-index/footer-tools-menu.md#on-a-phone)).
 
 - **Shape.** The full width of a portrait phone (centred, at most 32 rem, on a phone held sideways), rounded at the top,
   at most 85% of the screen's height, its body scrolling inside it. A panel wearing the dialog hero
@@ -22,7 +22,7 @@ Tools and Get Started already open as ([footer-tools-menu.md "On a phone"](../00
   unasked; its first control with a keyboard) and is kept inside it: Tab and Shift+Tab wrap at its ends. Closing hands
   focus back to what opened it. A menu, confirm or dialog the panel opens draws over the drawer and keeps its own keys.
 - **Safe area.** Its foot pads by the home indicator's inset (`safeInset('bottom')`), so its last row clears it.
-- **Toasts stand on it.** Every drawer, Tools, Get Started and livehuddle's Timer length as much as the cluster panels, is a
+- **Toasts stand on it.** Every drawer, Tools, Learn and livehuddle's Timer length as much as the cluster panels, is a
   floor for the toast stack while it shows ([Toasts](../016-notifications/toasts.md) "Placement"), so a standing toast
   (Nothing in View, an Undo) sits above the drawer and never covers its controls.
 - **The canvas underneath.** The drawer is portalled out of the canvas, and a press inside it or on the scrim never
@@ -45,7 +45,7 @@ sheet of its own on a phone:
 
 Already sheets on a phone, and left as they are: the Explorer (a sheet down from its button), Contents (its own bottom
 sheet), livedesign's Photo panel (a sheet off the rail's Layers button), the title-bar popovers (Guides, Mirror,
-Background, Layouts: `TitlePopoverButton`'s sheet), Tools and Get Started.
+Background, Layouts: `TitlePopoverButton`'s sheet), Tools and Learn.
 
 Not tool panels, and left as they are: the corner tool panels that stay up while their tool is in use (Laser,
 Spotlight, Eraser, Format, Slide Deck), which a scrim would stop the tool working under; livedocuments' and

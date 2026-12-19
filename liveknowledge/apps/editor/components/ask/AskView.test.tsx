@@ -51,7 +51,15 @@ vi.mock('@/hooks/persistence/useIsOfflineDocument', () => ({
 const toast = vi.hoisted(() => ({
   error: vi.fn(),
   info: vi.fn(),
-  action: vi.fn<(offer: { message: string }) => void>(),
+  action:
+    vi.fn<
+      (offer: {
+        message: string;
+        tone?: string;
+        actions?: { label: string; onSelect: () => void }[];
+      }) => void
+    >(),
+  dismissAction: vi.fn(),
 }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
 vi.mock('@/lib/knowledge/go-to-block', () => ({ BLOCK_HIT_MS: 1600, goToBlock: vi.fn() }));
@@ -68,7 +76,9 @@ import { closeAiSettings, useAiSettingsOpen } from '@/lib/knowledge-ask/ai-setti
 import { recentQuestionsKey } from '@/lib/knowledge-ask/recent-questions';
 import { handArrival } from '@/lib/knowledge-home/arrival-handoff';
 import { AskView } from './AskView';
-import { BUILT_IN_DETAIL } from './AskComposer';
+import { BUILT_IN_CREDITS_DETAIL, BUILT_IN_DETAIL } from './AskComposer';
+import { setKnowledgeTier } from '@/lib/knowledge-tier';
+import { forgetAiCreditsForTests, noteAiCredits } from '@/lib/knowledge-credits';
 import { ROLES, chromeValue, renderInEditor, type Role } from './test-chrome';
 
 const settings = (over: Partial<KnowledgeAiSettings> = {}): KnowledgeAiSettings => ({
@@ -195,6 +205,29 @@ describe('when this session cannot ask', () => {
     fireEvent.click(within(menu).getByRole('button', { name: 'Setup Key' }));
     expect(openSettings).toHaveBeenCalledWith('ai');
     expect(track).toHaveBeenCalledWith('UI', 'Opened', 'AiSourceSettings');
+  });
+
+  // Work Tracker 1863: with Pro on, the cost is in the pill ("Built-In AI · 1 credit"), never a row under the box, and
+  // what is left this month follows Built-In AI's row in Answer With.
+  it('says the cost of a built-in question inside the pill with Pro on', async () => {
+    setKnowledgeTier('d1', { pagesMax: 100, historyDays: 30, owner: 'u1' });
+    noteAiCredits('d1', { used: 47, limit: 50 });
+    try {
+      api.apiKnowledgeAi.mockResolvedValue(settings({ hasKey: false, keyHint: '' }));
+      await open('view');
+      const box = document.querySelector<HTMLElement>('[data-ask-composer]')!;
+      const pill = within(box).getByRole('button', {
+        name: 'Answer With: Built-In AI, uses 1 AI credit',
+      });
+      expect(pill.textContent).toBe('Built-In AI·1 credit');
+      expect(screen.queryByText(/^Uses 1 AI credit/)).toBeNull();
+      fireEvent.click(pill);
+      const menu = await screen.findByRole('dialog', { name: 'Answer With' });
+      expect(within(menu).getByText(`${BUILT_IN_CREDITS_DETAIL} · 3 left this month`)).toBeTruthy();
+    } finally {
+      setKnowledgeTier('d1', null);
+      forgetAiCreditsForTests();
+    }
   });
 
   it('offers the key alone, in the pill, on a server with a key and no built-in AI', async () => {
@@ -511,7 +544,7 @@ describe('the parts the pages do not cover', () => {
     await answer(ask('Q?'), gaps());
     fireEvent.click(screen.getByRole('button', { name: 'Draft a Page' }));
     const draftCall = wire.calls[1]!;
-    expect(draftCall.request).toEqual({ question: 'Who approves a release?' });
+    expect(draftCall.request).toEqual({ question: 'Who approves a release?', draft: true });
     await answer(draftCall, done('The release manager [1].', { sources: [source(1)] }));
     await waitFor(() => expect(commitTabs).toHaveBeenCalledTimes(1));
     const added = (commitTabs.mock.calls[0]![0] as (tabs: Tab[]) => Tab[])([]);
@@ -522,15 +555,47 @@ describe('the parts the pages do not cover', () => {
     expect(track).toHaveBeenCalledWith('Tab', 'Created', 'FromGap');
   });
 
-  it('still drafts the page, with the question alone, when that call fails', async () => {
+  // Work Tracker 1884: a failed draft left a page of the mark and the question alone, never written.
+  it('makes no page when that call fails: it says why and offers Write Page', async () => {
     const commitTabs = vi.fn();
     await open('edit', { commitTabs });
     await answer(ask('Q?'), gaps());
     fireEvent.click(screen.getByRole('button', { name: 'Draft a Page' }));
-    await answer(wire.calls[1]!, { type: 'error', kind: 'overloaded', message: 'busy' });
-    await waitFor(() => expect(commitTabs).toHaveBeenCalledTimes(1));
+    await answer(wire.calls[1]!, {
+      type: 'error',
+      kind: 'overloaded',
+      message: 'Busy, ask again.',
+    });
+    await waitFor(() => expect(toast.action).toHaveBeenCalledTimes(1));
+    expect(commitTabs).not.toHaveBeenCalled();
+    const offer = toast.action.mock.calls[0]![0];
+    expect(offer.message).toBe(
+      'No draft for “Who approves a release?”. The draft could not be written. Busy, ask again.',
+    );
+    expect(offer.tone).toBe('warning');
+    expect(offer.actions!.map((a) => a.label)).toEqual(['Write Page']);
+    // Write Page: the page titled from the question, for the person to write.
+    offer.actions![0]!.onSelect();
+    expect(commitTabs).toHaveBeenCalledTimes(1);
     const added = (commitTabs.mock.calls[0]![0] as (tabs: Tab[]) => Tab[])([]);
-    expect(JSON.stringify(added[0])).toContain('Draft, Not Verified');
+    expect(added[0]!.name).toBe('Who approves a release?');
+    expect(JSON.stringify(added[0])).not.toContain('Draft, Not Verified');
+  });
+
+  it('makes no page when the draft cites nothing and names what the pages lack', async () => {
+    const commitTabs = vi.fn();
+    await open('edit', { commitTabs });
+    await answer(ask('Q?'), gaps());
+    fireEvent.click(screen.getByRole('button', { name: 'Draft a Page' }));
+    await answer(
+      wire.calls[1]!,
+      done('Nothing covers it.', { sources: [], gaps: ['Who approves a release?'] }),
+    );
+    await waitFor(() => expect(toast.action).toHaveBeenCalledTimes(1));
+    expect(toast.action.mock.calls[0]![0].message).toBe(
+      'No draft for “Who approves a release?”. The pages hold nothing to draft it from.',
+    );
+    expect(commitTabs).not.toHaveBeenCalled();
   });
 });
 

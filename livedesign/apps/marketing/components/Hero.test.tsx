@@ -74,6 +74,16 @@ const fanTitles = () =>
     .map((a) => a.textContent?.replace(/^Create an? /, ''));
 
 describe('the hero', () => {
+  it('keeps the fan’s foot clip apart from the band’s side clip, so Safari never cuts the tour card’s top', () => {
+    // Work Tracker 1875: a fan with both overflow-x and clip-path lost the raised tour card's top on Safari
+    // while each swap's motion ran. The fan clips only its foot; the band clips the sides.
+    const { container } = render(<Hero />);
+    const fan = container.querySelector<HTMLElement>('.hero-fan')!;
+    expect(fan.className).toContain('[clip-path:inset(-24rem_0_0_0)]');
+    expect(fan.className).not.toMatch(/\boverflow-/);
+    expect(fan.closest('section')!.className).toMatch(/\boverflow-x-clip\b/);
+  });
+
   it('holds the tour in the middle of the fan, a button that opens its player', () => {
     render(<Hero />);
     const tours = screen.getAllByRole('button', { name: /^Watch the livedesign tour, \d:\d\d$/ });

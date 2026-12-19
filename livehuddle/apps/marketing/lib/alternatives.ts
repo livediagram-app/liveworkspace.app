@@ -28,7 +28,7 @@ import { SITE_URL } from '@livehuddle/ui';
 //     https://www.kumospace.com/help/invite (guests join without an account when the host allows it).
 // Re-checked 2026-11-24: both pricing pages still say the same (Gather Essential $12 a member after a 30-day trial,
 // guests free; Kumospace Free to 5 members, Business $16).
-const UPDATED = new Date('2026-11-24');
+const UPDATED = new Date('2026-12-18');
 
 const LIST: Alternative[] = [
   {
@@ -54,7 +54,7 @@ const LIST: Alternative[] = [
       },
       {
         label: 'Voice and video',
-        us: 'Built in: proximity voice, cameras and screen shares that follow where you walk',
+        us: 'Built in: proximity voice, cameras and screen shares that follow where you walk, and Meetings, a plain video-call grid when a team wants no walking',
         them: 'Built in, and it follows where you walk',
       },
       {
@@ -99,6 +99,8 @@ const LIST: Alternative[] = [
       'A free REST API, so your own scripts can set up your Spaces, and Automations: rules a Space runs on its own, so a room tidies itself once everyone leaves and Slack or Teams hears when the office opens.',
       'Calls start from the work: press Call on your work in livediagram, liveplanner, livedocuments, livedesign or liveknowledge and a call about it opens, and Wrap Up sends the summary to a knowledgebase.',
       'Your Spaces can sync to your own Google Drive, or stay Offline and never reach our servers.',
+      'Start a Meeting when a team just wants to talk: a grid of tiles, each showing an avatar until the camera is on, where everyone hears everyone at full volume, on the same call and with the same share links as the 3D Space.',
+      'Line the office up with Align and Distribute on a Space’s pieces, a Room carrying its Doors and Windows along.',
     ],
     sections: [
       {
@@ -172,7 +174,7 @@ const LIST: Alternative[] = [
       },
       {
         label: 'Voice and video',
-        us: 'Proximity voice, cameras and screen shares built in',
+        us: 'Proximity voice, cameras and screen shares built in, and Meetings, a plain video-call grid',
         them: 'Spatial audio and video built in',
       },
       {
@@ -217,6 +219,8 @@ const LIST: Alternative[] = [
       'A free REST API, so a script can set up a Space, and Automations, so a meeting room puts itself back once everyone leaves and Slack or Teams hears when the first person arrives.',
       'Calls start from the work: press Call on your work in livediagram, liveplanner, livedocuments, livedesign or liveknowledge and a call about it opens, and Wrap Up sends the summary to a knowledgebase.',
       'Your Spaces can sync to your own Google Drive, or stay Offline and never reach our servers.',
+      'Start a Meeting when a team just wants to talk: a grid of tiles, each showing an avatar until the camera is on, where everyone hears everyone at full volume, on the same call and with the same share links as the 3D Space.',
+      'Line the office up with Align and Distribute on a Space’s pieces, a Room carrying its Doors and Windows along.',
     ],
     sections: [
       {

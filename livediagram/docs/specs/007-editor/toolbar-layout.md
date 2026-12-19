@@ -11,7 +11,7 @@ Excalidraw's tool bar works. In Diagram and Workshop the strip is the **category
 
 ```
  ☰ ⬡|✎   ┌──────────────────────────────────────────────────────────────────────┐
- │        │ [↖ ▾] │ Shapes Text Pen │ Diagrams Containers │ Icons … │ [🔍] │            Diagram, Workshop
+ │        │ [↖ ▾] │ Shapes Text Draw│ Diagrams Containers │ Icons … │ [🔍] │            Diagram, Workshop
  ▼        └──────────────────────────────────────────────────────────────────────┘
  Explorer            (Undo/Redo, Layers, zoom: the bottom-right cluster)
 ```
@@ -46,10 +46,14 @@ under the pointer as a category is switched.
   longer name gives way on the bar (`barLabel`): My shapes reads **Library**.
 - **No Popular.** With every category one press away, a pick from across them adds nothing. The layouts keep their
   Popular entry; the bar leaves it out (`barCategoriesFor`).
-- **Text and Pen are two categories**, each its own button, where both are offered (Diagram, Workshop). One button
-  named Pen would hold more words and comments than strokes, so its name would not say what was inside. Text holds the
-  words and the notes about the canvas; Pen holds only what is made by a stroke or a drag: the pens, Polygon, Arrow
-  and Line. It is not called Draw, which is a mode of the switch beside the strip ([Editor modes](editor-modes.md)).
+- **Text and Draw are two categories**, each its own button, where both are offered (Diagram, Workshop). One button
+  would hold more words and comments than strokes, so its name would not say what was inside. Text holds the
+  words and the notes about the canvas; Draw holds only what is made by a stroke or a drag: the pens, Polygon, Arrow
+  and Line. It was named Pen for a while (Work Tracker 1641) to keep it apart from Draw mode, and is Draw again
+  (Work Tracker 1921, owner 2026-12-18: "there's a category called pen, it really should be called draw"): the bar
+  shows only in Diagram and Workshop, so the category's name never sits beside Draw mode's in the mode switch's chip,
+  and every line that names both says which, "the Draw category" or "Draw mode" ([Editor modes](editor-modes.md)).
+  Its id (`draw`), its telemetry and its keys never changed; "pen" still finds its tiles in Search.
 - **Diagram spreads Build over Diagrams and Containers** (owner, 2026-11-19; a **Diagrams** category held the builders
   until then, and the two were named **Concepts** and **Layout** until Work Tracker 1641): **Diagrams** opens with a
   **Structures** group, the diagrams that grow as you type (Mind node, Org
@@ -63,10 +67,10 @@ under the pointer as a category is switched.
   its own button beside it: putting a question to the room is the session's main act, not one of its tools.
 - **The bars:**
 
-  | Mode     | Bar                                                          |
-  | -------- | ------------------------------------------------------------ |
-  | Diagram  | Shapes, Text, Pen · Diagrams, Containers · Icons, Tech       |
-  | Workshop | Shapes, Text, Pen · Containers · Ask, Session · Icons · Data |
+  | Mode     | Bar                                                           |
+  | -------- | ------------------------------------------------------------- |
+  | Diagram  | Shapes, Text, Draw · Diagrams, Containers · Icons             |
+  | Workshop | Shapes, Text, Draw · Containers · Ask, Session · Icons · Data |
 
   Media is not a category of its own in either mode: its Image and Avatar close Containers, side by side as one **Pictures** group
   after its Containers and Parts (owner, 2026-11-16; one group since 2026-11-19). The Library is not on the bar either: it is the icon button
@@ -84,6 +88,43 @@ under the pointer as a category is switched.
   icon; an edge with nothing beyond it stays sharp. The row scrolls natively, by a swipe (or a trackpad), with no scroll
   buttons over its edges (owner, 2026-11-16: "go back to how it used to let the user scroll as normal").
 - **The open category** is pressed (the brand tint) with a short brand bar under it.
+
+### Quick Pick
+
+**Quick Pick** (Work Tracker 1923; owner, 2026-12-18: "add like a quick pick section to the left of the first category
+in the palette after the selection mode ... show up to 5 of the elements that I've most recently used there", design
+picked 2026-12-18: "Option 3", Keyed Tiles) sits on the bar straight after the selection mode and before the first
+category, in Diagram and Workshop (the modes with a bar), never on an event-storming board or for a Participant.
+
+- **Five fixed slots**, the strip tile's own look (36px square; the glyph in the tab theme's tint, its hover, armed and
+  focus states), each with its **key in the corner** (R, O, D, A, 6), tucked against the glyph's lower right inside the
+  tile so it reads as part of it. On a phone each pick is 32px wide (the top row's card grows its other items to 44px;
+  the picks keep 32px, 44px tall to tap), so the selection mode and all five fit at rest, as the design draws them.
+  The keys are not drawn on a touch screen ([Touch targets](../004-interface-design/touch-targets.md) "Keyboard
+  hints": a letter there teaches a key with no keyboard to press it), as for every strip tile. A hairline divider parts them from the categories. Only a mode that offers fewer
+  than five tiles shows fewer slots, so the bar never changes width as the picks change.
+- **What it holds**: the elements this person used last in this mode, newest first, then the mode's **starters** in
+  their order to fill the five, never one twice. Diagram's starters are Square, Circle, Diamond, Arrow and Shape Pen;
+  Workshop has no Shape Pen, so Sticky Note takes its slot. A starter the mode's palette does not offer is skipped.
+- **Using an element** counts when it lands on the canvas: placed after a press (from any category, a gallery,
+  Search, Quick Pick itself or its key) or dragged onto the canvas from the strip or a flyout. It then goes first;
+  when all five are recent, the one used longest ago drops off; one already there just moves to the front, and
+  nothing else drops. A press put down again (Escape, the tile pressed twice) or a drag let go off the canvas counts
+  for nothing. Only the mode's palette tiles count (its categories' tiles, the Library's and the Icons catalogues'
+  marks aside): Quick Pick holds what this mode's palette offers.
+- **Per mode and per person, in this browser** (`palette:quick-pick:diagram`, `palette:quick-pick:workshop`, read and
+  written inside try/catch: a refused or cleared storage only means it shows the starters), so it survives a reload
+  and a new diagram, and never lives in the document.
+- **A change fades in place**: each slot whose occupant changes fades the new one in over 150ms (`animate-fade-in`, micro), and
+  nothing slides, so no pick is ever somewhere new under the pointer; with reduced motion the new order is simply
+  there. The pick updates as the element lands, so the pointer is on the canvas, not the strip.
+- **Each pick is its tile**: a press arms it, a drag carries it onto the canvas, its hover card names it with its key
+  and what it does, it is pressed while armed, and its screen reader name is the tile's, exactly as in its own
+  category. The arrow keys walk the picks, Right from the last one moving on to the first category.
+- **Fit**: five picks take about 195px. The bar keeps its own rule (names fit or go, measured with the picks in): at
+  1440px and wider Diagram's categories keep their names; at 1280px and narrower they show their glyphs alone, and
+  where even the glyphs do not fit the strip moves aside or folds as before. On a phone the picks lead the swiping bar, at the strip tile's phone width; the
+  categories are one swipe on.
 
 ### Opening a flyout
 
@@ -126,33 +167,30 @@ scrolling when long:
   width, never cut off with an ellipsis (Work Tracker 1798: Shapes read "BPMN and mo..." on a desktop with room to
   spare); each is kept short enough to sit on two lines in the narrowest flyout.
 - **Its tiles in named groups**, each a small heading with a hairline, the groups where the category's fixed
-  dividers fall ("The strip's order and dividers"), named by the tile that starts each (`Basics`, `Flowchart`, `More
-Shapes`; `Pens`, `Outlines`, `Connectors`; `Structures`, `Grouping`, `Parts`; `Charts`, `Meters`; `Desktop`,
+  dividers fall ("The strip's order and dividers"), named by the tile that starts each (`Pens`, `Outlines`, `Connectors`; `Structures`, `Grouping`, `Parts`; `Charts`, `Meters`; `Desktop`,
   `Mobile`; `Pictures`, `Embeds`, `People`; ...). A category shows its groups only when every one is named, else one
   block, so a layout whose dividers fall elsewhere never shows half its groups headed and half bare.
-- **Optional groups** (owner, 2026-11-18; Flowchart joined 2026-11-19): a notation group a specialist wants and most
-  people scroll past (Shapes' **Flowchart** and **More Shapes** in every mode, and Diagram's **BPMN**) shows as a **header row, closed by default**, so the flyout stays clean until someone
-  asks for more. With a mouse, **hovering** a closed group **peeks** it open until the pointer leaves the group;
-  pressing one of its tiles (to place or drag it) or its row keeps it open, as a click does (owner, 2026-11-19). The
-  row is one button: the group's name and hairline as any group heading, its tile count as a
-  `CountBadge`, and a chevron that turns when open; a soft plate while closed, flat once open. Pressing it opens the
-  tiles in place, under the row, and pressing it again closes them. **Open or closed is remembered in this browser**
-  (`livediagram:v2:palette-group-open:<group>` in localStorage, `useStoredOpen` in `@liveworkspace/workbench`), so
-  an opened group stays open through page reloads until it is closed again; with storage blocked it still opens and
-  closes, for the visit. The row is a button with `aria-expanded` and `aria-controls`; a closed body is inert and
-  hidden from assistive tech, so the arrow keys stop on the row and skip its tiles, and Enter or Space toggles it.
-  On a touch screen the row is 44 px tall. **Search** ("Search: every element type") lists the group's tiles
-  whether it is open or not. Opening one reports `UI`/`Opened`/`<Group>Group` (`FlowchartGroup`, `MoreShapesGroup`, `BpmnGroup`); a close reports
-  nothing. Another optional group needs only its first tile's entry in the flyout's list of optional groups.
+- **Shapes is a gallery** (Work Trackers 1918, 1956): its flyout is the Shapes category's own browse at the Icons
+  gallery's width (37.5rem), its sides (Basic, Flowchart, BPMN, UML, Entities, Architecture, Wireframe, Other) down a left rail with glyph, name and count, the
+  open side's shapes beside it, its search above and a footer naming the pointed-at shape
+  ([Canvas and palette](../008-canvas/canvas-and-palette.md), "Shapes category"). It replaced the optional groups the
+  flyout once had (Shapes' Flowchart and More Shapes, and Diagram's BPMN, each a header row closed until opened, from
+  2026-11-18), and then the switch of sides across its top (PR 2837): each is a side on the rail now, which remembers
+  the last one used.
+- **Diagrams is a gallery of previews** (Work Tracker 1922): its flyout is the two panes at 45rem, Structures,
+  Layers, Process and Relationships down the rail, the open group's diagrams as cards two across, each a picture of
+  exactly what it places drawn by the builder that places it, in the tab's look
+  ([Top-level categories](../010-palette/palette-top-level-categories.md), "Diagrams is a gallery of previews").
 - **Pictures or cards**, by the palette's own rule ([Rows, not tiles](../010-palette/palette-top-level-categories.md#rows-not-tiles-for-most-categories)):
-  Shapes as a five-column grid of 72 px picture tiles with their names under them; every other category as cards,
+  Popular as a grid of 72 px picture tiles with their names under them (Shapes, a gallery, lays out its own); every
+  other category as cards,
   the glyph on a plate beside the name and its one-line blurb, two to a row (one, in a narrower flyout, for a
   category of three tiles or fewer, such as Media). A shortcut shows as a key cap beside the name.
 - **A footer** saying what the pointed-at tile does and its key, without the hover card's wait; before anything is
   pointed at, what a press does next in the armed banner's own words: "Click one, then click to drop or drag to
   draw it. Or drag it straight onto the canvas." ("Tap one, then tap …" on a touch screen). A press arms the tile
   rather than adding it, and the banner then says "Click to drop or drag to draw Square"; the hint and the banner say
-  the same thing (Work Tracker 1798). A tile is named as it reads ("Square", not "Add Square"), and a tile that places is described for a screen reader by what a press does, in the same words: "Click, then click to drop or drag to draw." ("Tap, then tap ..." on a touch screen; an editor whose press adds at once, livedesign's 3D bar, says so). A tile's blurb or description that names a click says it the touch screen's way there too ("Double-click to
+  the same thing (Work Tracker 1798). A tile is named as it reads ("Square", not "Add Square"; the Shapes gallery's tiles are the Palette panel's own, named "Add Square", with the name they show inside it), and a tile that places is described for a screen reader by what a press does, in the same words: "Click, then click to drop or drag to draw." ("Tap, then tap ..." on a touch screen; an editor whose press adds at once, livedesign's 3D bar, says so). A tile's blurb or description that names a click says it the touch screen's way there too ("Double-click to
   look underneath" reads "Double-tap to look underneath"; `PointerWords`), each wording shown for its own pointer. It is **one
   fixed height** whatever it says, room for the name and two lines of description (`FLYOUT_FOOTER_HEIGHT`, 69 px),
   a longer description clamped to two lines: a footer that grew and shrank with each tile moved the flyout's edge
@@ -187,7 +225,7 @@ top that cuts across every group ("Results for “…”"). Nothing to drill int
 height, so switching group never moves the flyout. Each reopens on the group it was left on, for the page load
 (`BrowseMemory`); a query is not kept.
 
-**Icons holds the stickers** (owner, 2026-11-15): one category, an **Icons | Stickers** switch beside its search box picking which catalogue the panes browse (remembered in this browser), and one search over both whose results come in two labelled groups, Icons then Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). Diagram offers no stickers, so its Icons shows the icons alone, with no switch.
+**Icons holds every mark** (owner, 2026-11-15 for the stickers; Work Tracker 1910, 2026-12-18 for Tech and Brands): one category, an **Browse** dropdown (Icons, Tech, Brands, Stickers) left of its search box picking which catalogue the panes browse (remembered in this browser), and one search over all four whose results come in four labelled groups, Icons, Tech, Brands, Stickers ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Icons category"). Every mode and page kind offers all four sides; there is no Tech, Technology or Brands category.
 
 ## Search: every element type
 
@@ -300,10 +338,10 @@ more than tiles (search, group browsing, the person's libraries; My shapes has n
 of its own, so More is its only way in). It sits outside the
 animated tile rail, so it rides the rail's width change.
 
-**Icons and Technology show their groups** where a strip shows their tiles (no mode's strip does since
-the category bar; their flyouts browse in two panes): the strip's tiles
-for one of them are its browse groups (the Icons groups, the Technology providers; the stickers are the Icons
-category's Stickers side, with no strip of their own),
+**Icons shows its groups** where a strip shows its tiles (only Draw mode's strip does since
+the category bar; the flyouts browse in two panes): the strip's tiles
+for it are the browse groups of the side shown (the Icons groups, the Tech providers, the Brands groups or the
+Stickers groups, following the switch),
 each drawn as an opener rather than a tile (its first entry with a chevron, as the strip's pickers are, so it reads
 as a group to open rather than an icon to drag) with the group's name on its hover card, in the browse's own order. Pressing one
 opens a popover centred under that tile (on a phone it spans the screen, as More's does), showing **that group's
@@ -324,17 +362,16 @@ every add.
 
 **Fixed dividers** split a category into its groups of related tiles (a tile's `dividerAfter`):
 
-- **Shapes**: the basics (Square, Circle, Diamond) | the flowchart shapes (Cylinder to Stadium), an optional group closed until opened |
-  the rest (Cloud to Bubble), also optional; Diagram's adds **BPMN** (Start Event to Association,
-  [BPMN](../009-elements/bpmn.md)) as a fourth group, an optional one, closed until opened ("Optional groups").
+- **Shapes**: none. Its gallery splits it into sides instead (Basic, Flowchart, BPMN, UML and the other notations, Other; [Canvas and
+  palette](../008-canvas/canvas-and-palette.md), "Shapes category"), and the strip shows the side the gallery shows.
 - **Text**: Page, Text | Note, Annotation; Diagram's adds Pointer note to the notes (the Callout is a Card preset
   since 2026-11-19, owner), then Comment,
   Action as a third group, **Comments**.
-- **Pen**: Freehand, Shape Pen | Polygon | Arrow, Line.
+- **Draw**: Freehand, Shape Pen | Polygon | Arrow, Line.
 - **Build**: Mind node, Table | Lane, Frame, Timeline.
 - **Diagrams** (Diagram; Concepts until Work Tracker 1641): Mind node, Org chart, Flowchart, Sequence | Layer stack, Pyramid, Onion | Funnel,
-  Chevrons, Timeline, Sankey | Cycle, Hub and spoke, headed **Structures**, **Layers**, **Process** and
-  **Relationships** in the flyout (owner, 2026-11-19).
+  Chevrons, Timeline, Sankey | Cycle, Hub and spoke, the gallery's groups **Structures**, **Layers**, **Process** and
+  **Relationships** (owner, 2026-11-19; a gallery since Work Tracker 1922).
 - **Containers** (Diagram; Layout until Work Tracker 1641): Lane, Frame, Stack, Boundary, Table | Diagram key, Card, Badge, Step number,
   Infrastructure (popover: the C4 tiles, Entity) | Image, Avatar, headed **Grouping**, **Parts** and **Pictures** in the flyout.
 - **Components**: the cards (Code, Checklist, Entity) | the website blocks.

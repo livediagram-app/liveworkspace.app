@@ -22,7 +22,10 @@ const tilesOf = (sections: ReturnType<typeof gallerySections>) =>
 describe('the gallery on Home', () => {
   it('sorts every widget Home offers into its named categories, in order', () => {
     const sections = gallerySections(addOffers(EMPTY, HOME_CAN), [], 'Home');
-    expect(sections.map((s) => s.name)).toEqual(WIDGET_GROUPS.map((g) => g.name));
+    // This Item's widgets are the editors' panel's alone.
+    expect(sections.map((s) => s.name)).toEqual(
+      WIDGET_GROUPS.filter((g) => g.id !== 'item').map((g) => g.name),
+    );
     expect(tilesOf(sections)).toEqual({
       'Your Work': ['cards', 'waiting', 'due', 'forms', 'automations'],
       'Files and Knowledge': ['folder', 'knowledge', 'changed'],
@@ -36,6 +39,23 @@ describe('the gallery on Home', () => {
       expect(t.icon).toBeTruthy();
       expect(t.scene).toBeTruthy();
     }
+  });
+
+  it("puts the editors' panel's This Item widgets first, marked New, and its Recent and Live Now in their places", () => {
+    const extra = [
+      { id: 'comments-here', name: 'Comments Here', line: 'Open threads.' },
+      { id: 'here-now', name: 'Here Now', line: 'Who is here.' },
+      { id: 'recent', name: 'Recent', line: 'What you opened last.' },
+      { id: 'live', name: 'Live Now', line: 'Being worked on.', added: true },
+    ];
+    const sections = gallerySections(addOffers(EMPTY, HOME_CAN), extra, 'the panel');
+    expect(sections[0]).toMatchObject({ name: 'This Item', badge: 'New' });
+    expect(sections.slice(1).every((s) => s.badge === undefined)).toBe(true);
+    const tiles = tilesOf(sections);
+    expect(tiles['This Item']).toEqual(['comments-here', 'here-now']);
+    expect(tiles['Files and Knowledge']).toContain('recent');
+    expect(tiles['People and Activity']).toContain('live');
+    for (const t of sections.flatMap((s) => s.tiles)) expect(t.scene).toBeTruthy();
   });
 
   it('leaves out what the page cannot show (no My Cards for a guest, no Ask Knowledge off liveknowledge)', () => {
@@ -148,8 +168,9 @@ describe('the Add Widget dialog', () => {
   it('is the gallery picker: categories as headings, a rail to them, and a tile per widget', async () => {
     open();
     const dialog = await screen.findByRole('dialog', { name: 'Add Widget' });
-    for (const g of WIDGET_GROUPS)
+    for (const g of WIDGET_GROUPS.filter((w) => w.id !== 'item'))
       expect(within(dialog).getByRole('heading', { name: g.name })).toBeTruthy();
+    expect(within(dialog).queryByRole('heading', { name: /This Item/ })).toBeNull();
     expect(within(dialog).getByRole('navigation', { name: 'Widget groups' })).toBeTruthy();
     expect(dialog.querySelectorAll('[data-picker-tile]').length).toBe(12);
     expect(dialog.querySelector('[data-picker-tile="due"] [data-widget-scene="due"]')).toBeTruthy();

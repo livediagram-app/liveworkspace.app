@@ -86,6 +86,22 @@ describe('searchArticles', () => {
     expect(searchArticles('export zzqqxx')).toEqual([]);
   });
 
+  // Work Tracker 1874: Courses shipped with no help, so searching "course" found nothing. Each word a reader types for
+  // them finds all five Courses articles.
+  it('finds the five Courses articles for course, courses, learn and training', () => {
+    const courses = [
+      'building-a-course',
+      'taking-a-course',
+      'course-question-styles',
+      'assigning-a-course',
+      'courses-for-agents',
+    ];
+    for (const word of ['course', 'courses', 'learn', 'training']) {
+      const slugs = searchArticles(word).map((a) => a.slug);
+      for (const slug of courses) expect(slugs, `${word} finds ${slug}`).toContain(slug);
+    }
+  });
+
   it('finds articles by keyword synonym, not just title (the "opacity" report)', () => {
     // "wiki" is in no title or description: liveknowledge never calls a Knowledgebase one. Keywords carry a reader
     // who does to the overview.

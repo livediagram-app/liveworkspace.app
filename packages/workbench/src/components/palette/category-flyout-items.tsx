@@ -8,6 +8,7 @@ import type {
   PointerEvent,
   ReactNode,
 } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { ChevronRightIcon } from '@liveworkspace/ui';
 import { useTabFinish } from '../canvas/CanvasFinishContext';
 import { useCoarsePointer } from '../../hooks/ui/useCoarsePointer';
@@ -227,12 +228,84 @@ function GridTile<T extends FlyoutTile<T>, A, P>(item: ItemProps<T, A, P>) {
         <span
           aria-hidden
           style={glyph.glyphStyle}
-          className={`${glyph.glyphClass}flex h-7 items-center justify-center transition-transform duration-micro group-hover:-translate-y-0.5 [&>svg]:h-6 [&>svg]:w-6`}
+          className={`${glyph.glyphClass}${PICTURE_GLYPH_CLASS}`}
         >
           {def.icon}
         </span>
       }
     />
+  );
+}
+
+/** A picture tile's glyph: 24 px, lifting a little on hover. */
+export const PICTURE_GLYPH_CLASS =
+  'flex h-7 items-center justify-center transition-transform duration-micro group-hover:-translate-y-0.5 [&>svg]:h-6 [&>svg]:w-6';
+
+/** A picture tile's frame: `height` tall, its picture over its name, pressed while `active`. Shared by PictureTile and
+ *  each editor's own palette tile drawn as a picture (the Shapes gallery, docs/specs/008-canvas/canvas-and-palette.md
+ *  "Shapes category"), so the two read as one tile. */
+export function pictureTileClass({
+  active,
+  disabled = false,
+  height = 'h-[72px]',
+}: {
+  active: boolean;
+  disabled?: boolean;
+  height?: string;
+}): string {
+  return `group relative flex ${height} w-full flex-col items-center justify-center gap-1 rounded-xl px-1 ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-500 ${
+    disabled
+      ? 'cursor-not-allowed opacity-50 ring-transparent'
+      : active
+        ? 'bg-brand-50 text-brand-700 ring-brand-300 dark:bg-brand-500/20 dark:text-brand-100 dark:ring-brand-500/50'
+        : 'text-slate-600 ring-transparent hover:bg-slate-50 hover:text-slate-900 hover:ring-slate-200 hover:shadow-sm dark:text-slate-200 dark:hover:bg-slate-800/70 dark:hover:text-white dark:hover:ring-slate-700'
+  }`;
+}
+
+/** A picture tile's name, under its picture: up to two centred lines and clamped there, never an ellipsis for a name
+ *  that fits in two ("Sub-Process", "Message Flow"). It always keeps two lines' room, so every tile in a row is as tall
+ *  and their pictures line up. It breaks only between words, never inside one ("Intermediate" once broke as
+ *  "Intermediat / e", Work Tracker 1956); a single word wider than the tile is set smaller to fit (PictureTileName). */
+export const PICTURE_NAME_CLASS =
+  'line-clamp-2 min-h-[2.5em] w-full break-normal text-center text-[11px] leading-tight hyphens-manual';
+
+// A picture tile's name's own size (PICTURE_NAME_CLASS's text-[11px]).
+const PICTURE_NAME_PX = 11;
+// The smallest a picture tile's name is set to fit its longest word: 9px, still above the 9px floor for small text.
+const PICTURE_NAME_MIN_PX = 9;
+
+/** A picture tile's name (PICTURE_NAME_CLASS) that fits its longest word: a word wider than the tile steps the name's
+ *  size down by half pixels until it fits, to 9px at least, so a name never breaks inside a word. */
+export function PictureTileName({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    // Mounted with its span: the ref is set before a layout effect runs.
+    const el = ref.current as HTMLSpanElement;
+    el.style.fontSize = '';
+    let px = PICTURE_NAME_PX;
+    // A word too wide for the tile overflows it sideways (no breaking inside words).
+    while (el.scrollWidth > el.clientWidth + 0.5 && px > PICTURE_NAME_MIN_PX) {
+      px -= 0.5;
+      el.style.fontSize = `${px}px`;
+    }
+  }, [children]);
+  return (
+    <span ref={ref} className={PICTURE_NAME_CLASS}>
+      {children}
+    </span>
+  );
+}
+
+/** A picture tile's key cap, in its top-right corner (none on a touch screen, which has no keys to press). */
+export function PictureTileKey({ shortcut }: { shortcut: string }) {
+  return (
+    <span
+      aria-hidden
+      data-tile-key=""
+      className="pointer-events-none absolute right-1.5 top-1.5 pointer-coarse:hidden"
+    >
+      <Kbd small>{shortcut}</Kbd>
+    </span>
   );
 }
 
@@ -259,24 +332,10 @@ export function PictureTile({
   height?: string;
 }) {
   return (
-    <button
-      type="button"
-      {...button}
-      className={`group relative flex ${height} w-full flex-col items-center justify-center gap-1.5 rounded-xl px-1 ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-500 ${
-        disabled
-          ? 'cursor-not-allowed opacity-50 ring-transparent'
-          : active
-            ? 'bg-brand-50 text-brand-700 ring-brand-300 dark:bg-brand-500/20 dark:text-brand-100 dark:ring-brand-500/50'
-            : 'text-slate-600 ring-transparent hover:bg-slate-50 hover:text-slate-900 hover:ring-slate-200 hover:shadow-sm dark:text-slate-200 dark:hover:bg-slate-800/70 dark:hover:text-white dark:hover:ring-slate-700'
-      }`}
-    >
+    <button type="button" {...button} className={pictureTileClass({ active, disabled, height })}>
       {picture}
-      <span className="w-full truncate text-center text-[11px] leading-tight">{name}</span>
-      {shortcut && !disabled ? (
-        <span className="pointer-events-none absolute right-1.5 top-1.5 pointer-coarse:hidden">
-          <Kbd small>{shortcut}</Kbd>
-        </span>
-      ) : null}
+      <PictureTileName>{name}</PictureTileName>
+      {shortcut && !disabled ? <PictureTileKey shortcut={shortcut} /> : null}
       {side ? (
         <ChevronRightIcon className="pointer-events-none absolute right-1 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" />
       ) : null}

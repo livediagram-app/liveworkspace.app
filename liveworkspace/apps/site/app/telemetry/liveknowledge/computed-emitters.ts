@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { EXPLORER_TELEMETRY_EVENTS, HOME_FRAME_PICKS } from '@liveworkspace/telemetry';
 import { platformComputedEmitters } from '../platform-emitters';
-import { FOR_YOU_USED, PAGES_FILTERS, RECENT_FILTERS } from './sidebar-view-tokens';
+import { PAGES_FILTERS, RECENT_FILTERS } from './sidebar-view-tokens';
 import {
   LEVEL_TELEMETRY_TYPE,
   ALL_CTA_SOURCES,
@@ -119,7 +119,7 @@ const IMAGE_SEARCH_WARNINGS = [
   ),
 ];
 
-// The Get Started tours' steps, as knowledgeTourStepType makes them (apps/editor KnowledgeToursHost.tsx,
+// The Learn tours' steps, as knowledgeTourStepType makes them (apps/editor KnowledgeToursHost.tsx,
 // docs/specs/007-editor/knowledge-tours.md "Telemetry"): each tour's token, then each step of its plan, then its
 // closing card (`done`).
 const pascal = (id: string) =>
@@ -268,6 +268,11 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ['community', 'finding-community-documents'],
     open: SLUG_WHY,
   },
+  // The header Help of a shared surface (Snapshots, Automations, Pro, Settings, the workbench's own): its help path's last segment.
+  'packages/workbench/src/bindings.ts UI·Opened': {
+    values: SLUGS,
+    open: SLUG_WHY,
+  },
   'packages/ui/src/page-view-tracker.tsx Page·View': {
     values: ['/', '/document', '/explorer/timeline', '/help/canvas/links', '/telemetry'],
     open: 'the page path, ids and query strings stripped',
@@ -297,10 +302,9 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   'apps/editor/components/knowledge/approval/usePageApproval.ts Tab·Changed': {
     values: ['RejectedWithNote'],
   },
-  // The sidebar's views (docs/specs/030-knowledgebase/sidebar-views.md "Telemetry"): the Pages view's quick filters,
-  // For You's rows and actions (ForYou<Kind><Action>), and Recent's filters.
+  // The sidebar's views (docs/specs/030-knowledgebase/sidebar-views.md "Telemetry"): the Pages view's quick filters
+  // and Recent's filters.
   'apps/editor/components/page-tree/usePageTreeModel.tsx UI·Used': { values: PAGES_FILTERS },
-  'apps/editor/components/sidebar-views/ForYouView.tsx UI·Used': { values: FOR_YOU_USED },
   'apps/editor/components/sidebar-views/RecentView.tsx UI·Used': { values: RECENT_FILTERS },
   // A watch started or stopped on a page or a section (docs/specs/030-knowledgebase/watching.md).
   'apps/editor/components/page-watch/usePageWatch.ts UI·Toggled': {
@@ -337,10 +341,10 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'Settings<Category>, one per Settings category',
   },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Searched': {
-    values: ['IconSearch', 'StickerSearch'],
+    values: ['IconSearch', 'StickerSearch', 'ShapeSearch'],
   },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Opened': {
-    values: ['IconGroup', 'StickerGroup'],
+    values: ['IconGroup', 'StickerGroup', 'ShapeGroup'],
   },
   'apps/editor/components/panels/SearchPanel.tsx UI·Opened': { values: SLUGS, open: SLUG_WHY },
   'apps/editor/components/panels/SearchPanel.tsx Search·Selected': {

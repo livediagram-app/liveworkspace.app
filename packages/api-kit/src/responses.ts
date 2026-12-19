@@ -127,9 +127,16 @@ export function createResponses(cors: CorsHeaders) {
   // No caller resolved on a mutation or an owner-scoped read: no Bearer at all, or one that failed verification
   // (expired, invalid signature, minted for another app, keys unreachable), which reads as no one rather than as
   // an error. The message names every identity a caller may send, so they can tell which is missing.
+  // Its own token, not `bad_request`, so a request sent with no caller is told apart from a malformed body, in the
+  // editors' error telemetry too (`Http400.SaveSelf.AuthRequired`).
   const missingAuth = (): Response =>
-    badRequest(
-      'authentication required: send a valid account access token, guest token or API token',
+    json(
+      {
+        error: 'auth_required',
+        message:
+          'authentication required: send a valid account access token, guest token or API token',
+      },
+      { status: 400 },
     );
 
   return {

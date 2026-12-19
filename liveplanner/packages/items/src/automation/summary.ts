@@ -60,6 +60,8 @@ function actionWords(action: AutomationAction, outline: RuleSentenceOutline): st
     const n = action.to.addresses.length;
     return `Email ${n} ${n === 1 ? 'Address' : 'Addresses'}`;
   }
+  // The field's name is the plan's; the address it holds is never read here.
+  if (action.kind === 'email' && 'field' in action.to) return "Email a Card's Email Address";
   if (action.kind === 'set_field' && 'text' in action.value && looksLikeAddress(action.value.text))
     return `Set ${outlineFieldName(action.field, outline)}`;
   return actionChip(action, outline);

@@ -16,7 +16,7 @@ vi.mock('@/lib/api/core', () => ({
 }));
 
 import { DraftRefusal } from '@/components/describe/draft-client';
-import { askPlanAi } from './plan-ai-client';
+import { askPlanAi, planAiTodayOf } from './plan-ai-client';
 
 const BODY = {
   projectId: 'p1',
@@ -50,5 +50,26 @@ describe('askPlanAi', () => {
     answer(500, { error: 'boom', message: 'x' });
     const failed = await askPlanAi('o1', BODY).catch((e: unknown) => e);
     expect(failed).not.toBeInstanceOf(DraftRefusal);
+  });
+});
+
+// Work Tracker 1891: the ask carries the person's own calendar day and time zone, not UTC's.
+describe('planAiTodayOf', () => {
+  it('is the local calendar day, with the browser’s zone', () => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    // 23:30 local on 11 December is the 11th wherever the test runs.
+    expect(planAiTodayOf(new Date(2026, 11, 11, 23, 30))).toEqual({
+      today: '2026-12-11',
+      timeZone: zone,
+    });
+    expect(planAiTodayOf(new Date(2026, 0, 1, 0, 5)).today).toBe('2026-01-01');
+  });
+
+  it('leaves out a zone the browser cannot name', () => {
+    const spy = vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(() => {
+      throw new Error('no Intl');
+    });
+    expect(planAiTodayOf(new Date(2026, 11, 11, 9))).toEqual({ today: '2026-12-11' });
+    spy.mockRestore();
   });
 });

@@ -425,6 +425,45 @@ describe('a truncated answer says so', () => {
   });
 });
 
+// What the reader transcribed is the author's handwriting: the log carries
+// codes and lengths, never the model's reply or the provider's body.
+describe('the log never carries content', () => {
+  const SECRET = 'Dear Margaret the rent is overdue';
+  const logged = () => {
+    const lines: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => {
+      lines.push(a.map(String).join(' '));
+    });
+    return lines;
+  };
+
+  it('an unparseable reply is logged by length only', async () => {
+    const lines = logged();
+    globalThis.fetch = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: `not json ${SECRET}` } }] }),
+          {
+            status: 200,
+          },
+        ),
+    );
+    expect((await handleAiReadNotes(makeCtx())).status).toBe(502);
+    const out = lines.join('\n');
+    expect(out).toContain('unparseable content: length=');
+    expect(out).not.toContain(SECRET);
+  });
+
+  it('a provider error body is logged by length only', async () => {
+    const lines = logged();
+    globalThis.fetch = vi.fn(async () => new Response(`bad request: ${SECRET}`, { status: 400 }));
+    expect((await handleAiReadNotes(makeCtx())).status).toBe(502);
+    const out = lines.join('\n');
+    expect(out).toMatch(/provider responded 400 .*body_length=\d+/);
+    expect(out).not.toContain(SECRET);
+  });
+});
+
 describe('on the person’s own key', () => {
   const KEY = 'sk-ant-api03-planted-secret-key-3d3d';
   const MINE: KeyAnswer = {

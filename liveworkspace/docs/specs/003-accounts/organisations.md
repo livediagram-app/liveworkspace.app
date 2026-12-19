@@ -70,6 +70,14 @@ organisations they run, as `role: 'admin'` with `via: 'organisation'`. So enteri
 the moment the person stops being that organisation's admin (the answer is remembered for 30 seconds at most). A
 list of "your teams" (the Library's teams) leaves the `via: 'organisation'` teams out.
 
+**A team's organisation, for one person.** An app that offers something only an organisation's admins may do in a
+team's work (a liveknowledge course for The Whole Organisation) asks accounts `POST /api/account/internal/teams/organisation`
+with `{ teamId, userId }`: the answer is `{ organisation: { id, name } | null, admin, teamAdmin }`, the organisation
+the team is in now (null for a team on its own, or one still waiting on a request), whether that person is one of its
+admins, and whether they are an admin of the team itself or of its organisation (`teamAdmin`, for what only a team's
+admins may do in its work: a course for Everyone in the Team).
+An unknown or deleted team answers `404`. Like every check here it asks the database, never a token.
+
 ## Organisation names are unique
 
 No two live organisations share a name (owner, 2026-12-12: "Nobody should be able to create an org that already

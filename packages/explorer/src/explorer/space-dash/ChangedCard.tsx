@@ -54,7 +54,7 @@ export function ChangedCard({
     >
       {/* Every state stands in the six rows' box, the skeleton's own, so the cards under it never move when the read
           lands, whatever it brings (Work Tracker 1719); a message sits in its middle. */}
-      <div data-space-dash-room="" className="grid [&>*]:[grid-area:1/1]">
+      <div data-space-dash-room="" className="grid grid-cols-[minmax(0,1fr)] [&>*]:[grid-area:1/1]">
         <RowsSkeleton ghost={!loading} />
         {loading ? null : failed ? (
           <div className="self-center">

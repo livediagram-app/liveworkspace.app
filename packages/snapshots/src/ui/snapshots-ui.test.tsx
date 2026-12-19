@@ -27,6 +27,7 @@ import {
 } from './door';
 import { useHistorySnapshotsHost, useSnapshotsExtras } from './history-snapshots';
 import { useSnapshots } from './useSnapshots';
+import { SnapshotsHelp } from './snapshot-parts';
 import {
   snapshotAuthor,
   snapshotMeta,
@@ -645,6 +646,12 @@ describe('useSnapshots', () => {
       await act(async () => result.current.revert('s_1'));
       await act(async () => result.current.remove('s_1'));
       expect(track).not.toHaveBeenCalled();
+    });
+
+    it('counts the Help opening its article once', () => {
+      render(<SnapshotsHelp />);
+      fireEvent.click(screen.getAllByRole('link', { name: /snapshots/i }).at(-1)!);
+      expect(track.mock.calls).toEqual([['UI', 'Opened', 'snapshots']]);
     });
   });
 });

@@ -11,6 +11,7 @@ import type { PlanSlice } from '@/hooks/plan/usePlanSlice';
 import { ItemPanel } from './ItemPanel';
 import { ItemTypeEditor } from './ItemTypeEditor';
 import { RequiredFieldsDialog } from './RequiredFieldsDialog';
+import { MergeCardsFlow } from './merge/MergeCardsFlow';
 import { track } from '@/lib/telemetry';
 import { useCardPanelMaximised } from '@/hooks/plan/useCardPanelMaximised';
 
@@ -22,6 +23,10 @@ export function PlanSheetsHost({ plan }: { plan: PlanSlice }) {
   // Maximise Card (docs/specs/026-plan/plan-board.md "Maximised"): this person's preference, so every card opens
   // the way they last left one.
   const { maximised, setMaximised } = useCardPanelMaximised(ctx.ownerId);
+  // A merge being set up (docs/specs/026-plan/items.md "Merging cards"): its picker, then the merge view.
+  if (plan.merging && ctx.startMerge && ctx.mergeItems) {
+    return <MergeCardsFlow plan={plan} />;
+  }
   // A new card waiting for its required fields comes first (docs/specs/026-plan/item-types.md "Required fields"):
   // the panel of a card opened as it was asked for shows once it is made.
   if (plan.requiredFields) {

@@ -2,8 +2,14 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  ToolViewPortal,
+  useToolView,
+} from '@liveworkspace/workbench/components/chrome/tool-view-portal';
+import { trackDockPanelOpened } from '@/hooks/canvas/useDockPopovers';
 import { useStableCallbacks } from '@liveworkspace/workbench/hooks/ui/useStableCallbacks';
 import { participantKey } from '@/lib/identity';
+import { SessionPopover } from '@/lib/editor-deferred-code';
 import type { useCornerDocking } from '@/hooks/ui/useCornerDocking';
 import type { PanelId } from '@/lib/panel-layout';
 import { ItemToolsHost } from '@/components/panels/ItemToolsHost';
@@ -34,12 +40,6 @@ const CollaboratePanel = dynamic(
   () => import('@/components/panels/CollaboratePanel').then((m) => m.CollaboratePanel),
   { ssr: false },
 );
-
-// Lazy for the same reason: the Session strip's popovers (docs/specs/012-collaboration/session-tools.md
-// "The Session strip") load on the first press of a Timer or Vote button.
-const SessionPopover = dynamic(() => import('./SessionPopover').then((m) => m.SessionPopover), {
-  ssr: false,
-});
 
 // Lazy for the same reason: the Actions panel (docs/specs/012-collaboration/assigned-actions.md) only mounts when
 // the active tab has at least one element with an OPEN assigned action.
@@ -89,7 +89,7 @@ export function useCanvasChromePanels({
   // The Card Types panel over its cluster button (docs/specs/026-plan/item-types.md).
   cardTypesPopoverEl: ReactNode;
   trashPopoverEl: ReactNode;
-  // The Session strip's open popover (Timer or Vote), over its button.
+  // The session tool Tools is open at (Timer or Vote), drawn inside it.
   sessionPopoverEl: ReactNode;
 } {
   const {
@@ -251,13 +251,16 @@ export function useCanvasChromePanels({
       />
     ) : null;
 
-  // The Session strip's popovers (docs/specs/012-collaboration/session-tools.md "The Session strip"). A
-  // segment whose button has gone (a view-role visitor's tool ended) closes its
-  // popover rather than leaving it floating with no button under it.
-  const sessionSegment =
-    activeDockPanel === 'session-timer' || activeDockPanel === 'session-vote'
-      ? activeDockPanel
+  // The session tools' views inside Tools (docs/specs/012-collaboration/session-tools.md "The Session strip"). A tool
+  // whose button has gone (a view-role visitor's tool ended) leaves Tools, which goes back to its list.
+  const timerView = useToolView('session-timer');
+  const voteView = useToolView('session-vote');
+  const sessionOpen = timerView
+    ? { segment: 'session-timer' as const, view: timerView }
+    : voteView
+      ? { segment: 'session-vote' as const, view: voteView }
       : null;
+  const sessionSegment = sessionOpen?.segment ?? null;
   // Only the tools the mode's strip offers (docs/specs/012-collaboration/session-tools.md).
   const sessionTools = stripTools ? props.sessionTools : undefined;
   const sessionButtonGone = stripSegmentGone({
@@ -266,55 +269,62 @@ export function useCanvasChromePanels({
     readOnly: !!readOnly,
     running: { timer: !!sessionTools?.timer, vote: !!tabVote },
   });
-  useEffect(() => {
-    if (sessionButtonGone) closeDockPanel();
-  }, [sessionButtonGone, closeDockPanel]);
-  // A running tool's popover stays up until its button closes it, and goes when the activity ends
-  // (docs/specs/012-collaboration/session-tools.md "The Session strip"), rather than turning back
-  // into the set-up under the facilitator's pointer.
+  // A running tool's view goes when the activity ends (docs/specs/012-collaboration/session-tools.md "The Session
+  // strip"), closing Tools rather than turning back into the set-up under the pointer.
   const sessionRunning =
     sessionSegment === 'session-timer'
       ? !!sessionTools?.timer
       : sessionSegment === 'session-vote'
         ? !!tabVote
         : false;
-  // Per segment: switching from a running tool's popover to an idle one is not an ending.
+  // Per segment: switching from a running tool to an idle one is not an ending.
   const wasRunning = useRef({ segment: sessionSegment, running: sessionRunning });
+  const closeSession = sessionOpen?.view.ctx.close;
   useEffect(() => {
     const prev = wasRunning.current;
     wasRunning.current = { segment: sessionSegment, running: sessionRunning };
     if (sessionSegment && prev.segment === sessionSegment && prev.running && !sessionRunning)
-      closeDockPanel();
-  }, [sessionRunning, sessionSegment, closeDockPanel]);
+      closeSession?.();
+  }, [sessionRunning, sessionSegment, closeSession]);
   // In Zen too, as the session tools' pinned buttons are (footer-tools-menu.md "Zen"); not while the welcome flow is up.
-  const sessionPopoverEl =
-    !props.welcomeOpen && sessionSegment && sessionTools && !sessionButtonGone ? (
-      <LazyPopover onError={closeDockPanel}>
-        <SessionPopover
-          segment={sessionSegment}
-          anchor={activeDockAnchor ?? undefined}
-          onClose={closeDockPanel}
-          session={sessionTools}
-          readOnly={!!readOnly}
-          canVote={!readOnly || !!takePart}
-          holdOpen={!isMobile}
-          voteSelfId={participantKey(selfParticipant)}
-          vote={{
-            tabVote,
-            elements,
-            participantCount,
-            results: voteResults,
-            reviewIndex: voteReview ? voteReview.index : null,
-            onJumpToResult: onJumpToVoteResult,
-            isHost: isVoteHost,
-            review: voteReview,
-            onNextResult: onNextVoteResult,
-            onPrevResult: onPrevVoteResult,
-            onDoneReview: onDoneVoteReview,
-          }}
-        />
-      </LazyPopover>
+  const sessionView = (segment: 'session-timer' | 'session-vote') =>
+    !props.welcomeOpen && sessionTools && !(sessionSegment === segment && sessionButtonGone) ? (
+      <ToolViewPortal id={segment} onOpen={() => trackDockPanelOpened(segment)}>
+        {(ctx) => (
+          <LazyPopover onError={ctx.back}>
+            <SessionPopover
+              inTools
+              segment={segment}
+              onClose={ctx.close}
+              session={sessionTools}
+              readOnly={!!readOnly}
+              canVote={!readOnly || !!takePart}
+              holdOpen={!isMobile}
+              voteSelfId={participantKey(selfParticipant)}
+              vote={{
+                tabVote,
+                elements,
+                participantCount,
+                results: voteResults,
+                reviewIndex: voteReview ? voteReview.index : null,
+                onJumpToResult: onJumpToVoteResult,
+                isHost: isVoteHost,
+                review: voteReview,
+                onNextResult: onNextVoteResult,
+                onPrevResult: onPrevVoteResult,
+                onDoneReview: onDoneVoteReview,
+              }}
+            />
+          </LazyPopover>
+        )}
+      </ToolViewPortal>
     ) : null;
+  const sessionPopoverEl = (
+    <>
+      {sessionView('session-timer')}
+      {sessionView('session-vote')}
+    </>
+  );
 
   // Map of panel id → element for the docked-layout distribution.
   const panelEls: Partial<Record<PanelId, ReactNode>> = {

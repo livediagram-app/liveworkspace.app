@@ -1,6 +1,6 @@
 // What a file dropped on the canvas is told when the canvas does not take it. The canvas lands only images where they
-// are released; a Markdown file, a livedocuments JSON export, a Word document or a PowerPoint deck replaces the tab's
-// content, so it goes through Import, and its refusal says so: or, on a tab whose Import does not take that file
+// are released; a Markdown file, a livedocuments JSON export, a Word document, a PowerPoint deck or a PDF replaces the
+// tab's content, so it goes through Import, and its refusal says so: or, on a tab whose Import does not take that file
 // (docs/specs/020-import-export/markdown-import.md "Where it is offered"), which tabs do.
 import type { ImportFormatKey } from './import-formats';
 
@@ -28,6 +28,12 @@ const IMPORT_FORMATS: readonly {
     label: 'a PowerPoint deck',
     extensions: ['.pptx', '.pptm', '.ppsx', '.potx'],
     takenBy: 'a slide deck or an empty tab',
+  },
+  {
+    key: 'pdf',
+    label: 'a PDF',
+    extensions: ['.pdf'],
+    takenBy: 'an article, a slide deck or an empty tab',
   },
 ];
 

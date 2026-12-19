@@ -30,8 +30,8 @@ page is and offers; this section is the basics.
   - The pages are the tab's (`Tab.pages`: `Page[]`, in row
     order), so everyone lays out on the same ones. A tab with no `pages` has one
     page, in its legacy `pageOrientation` (portrait when absent); the legacy
-    field is dropped the first time the pages change. At most **100** pages
-    (`MAX_PAGES`).
+    field is dropped the first time the pages change. At most **600** pages
+    (`MAX_PAGES`; 100 until [Bulk Create](bulk-create.md) made a run of 500 pages after a template possible).
 - **The surround** is the tab's own canvas: its colour, its pattern (the theme's own included) and every canvas
   setting apply behind the pages (`lib/view-backdrop.ts`). It used to paint plain while the tab kept its theme's
   pattern, which hid every look whose pattern was its theme's while its card drew one; as in liveplanner, a look or a
@@ -281,7 +281,7 @@ nor on a second page (a page added from the + is of the tab's kind).
 
 ## A page
 
-`Page = { id, orientation, size?, fit?, rowAt?, background?, name?, kind?, locked?, startedBlank? }`. Every
+`Page = { id, orientation, size?, fit?, rowAt?, background?, name?, kind?, locked?, startedBlank?, bulkFields? }`. Every
 field after `orientation` is optional and absent on a page that never set it:
 
 - `size` absent is **A4**. `fit` (`{ width, height }`, whole canvas px) is present exactly on a page
@@ -297,6 +297,10 @@ field after `orientation` is optional and absent on a page that never set it:
 - `locked` is present (`true`) exactly on a locked page ("Locking a page"); `startedBlank` is
   present (`true`) once its in-page layout card was hidden for good.
 - `kind` absent is a **blank page**, its kind not chosen yet.
+- `bulkFields` (`{ [elementId]: column }`) is present exactly on a page that is a [Bulk Create](bulk-create.md)
+  template with fields: which of its elements take which column. At most 50, an id at most 64 characters and a column
+  at most 200; an entry malformed in either is dropped, and the field goes when none is left. A duplicate of the page
+  and every page a run makes leave it behind.
 
 A stored page that is malformed in any optional field keeps its valid fields and drops the rest; a
 page with no valid `id` or `orientation` is skipped (as today), as is a repeat of an id already read.
@@ -1152,7 +1156,7 @@ From the page panel's footer.
   its content, nothing scaled ("Into pages" › "Split Into Pages"). Its icon button sits first in
   the action row, tooltip **Split Into Pages**.
 - **Rename**: the panel's name field; empty clears the name.
-- Each is one tab edit (one undo step, synced to everyone). At the page limit (**100** pages,
+- Each is one tab edit (one undo step, synced to everyone). At the page limit (**600** pages,
   `MAX_PAGES`) Duplicate is disabled, like
   Add page is absent; Move left / right are disabled at the row's ends.
 - **A new page comes into view**: after Add page or Duplicate the view frames the new page.
@@ -1375,7 +1379,7 @@ separate pages. It is explicit: never run on opening a tab.
   with their content.
 - At most 20 pages (`PAGINATE_MAX_PAGES`), and never past `MAX_PAGES`: clusters past the
   last share it (its page made around them together). At the page limit there is no room for a
-  second page: nothing changes and a toast says "A tab holds at most 100 pages: delete one to split
+  second page: nothing changes and a toast says "A tab holds at most 600 pages: delete one to split
   this page."
 - With one cluster there is nothing to split: the page is left as it is and a toast says "<Page>
   is one group: nothing to split."

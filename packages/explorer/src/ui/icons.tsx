@@ -284,6 +284,11 @@ export const ArrowDownIcon = lucide(<path d="M12 5v14M6 13l6 6 6-6" />, 16);
 
 /** A folder card's "Move into" chip under a drag (FolderPrism.tsx): down into the folder. */
 export const ArrowDownToLineIcon = lucide(<path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" />, 14);
+/** The team page's ⋯ menu's Google Drive Sync (drive.md "The team's card"). */
+export const CloudIcon = lucide(
+  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" />,
+  13,
+);
 export const LinkIcon = lucide(
   <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />,
   13,
@@ -317,6 +322,15 @@ export const VideoIcon = lucide(
   <>
     <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
     <rect x="2" y="6" width="14" height="12" rx="2" />
+  </>,
+  18,
+);
+// Lucide graduation-cap: a course asked of the reader (liveknowledge's Courses), in the Inbox and its notice.
+export const GraduationCapIcon = lucide(
+  <>
+    <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+    <path d="M22 10v6" />
+    <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
   </>,
   18,
 );

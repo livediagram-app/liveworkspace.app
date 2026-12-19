@@ -12,9 +12,10 @@ import { AppIcon } from '../../ui/AppIcon';
 import { Button } from '../../ui/Button';
 import { useDebounced, useLoad } from '../../ui/hooks';
 import { rpc } from '../../ui/rpc';
-import { ChevronDownIcon, CloseIcon, LinkIcon, QuoteIcon, SearchIcon, SparklesIcon } from './icons';
+import { ChevronDownIcon, LinkIcon, QuoteIcon, SearchIcon, SparklesIcon } from './icons';
 import { intentOf, moveIndex, trapTab } from './keys';
-import { TipButton } from '../../ui/TipButton';
+import { HelpClose } from '../../ui/HelpClose';
+import { HELP } from '../../shared/help';
 import {
   buildPayload,
   KINDS,
@@ -162,11 +163,7 @@ export function SaveSheet({
       <div className="flex items-center gap-3">
         <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">{HEADINGS[mode]}</h2>
         <span className="flex-1" />
-        {!tray && (
-          <TipButton label="Close" onClick={onClose}>
-            <CloseIcon />
-          </TipButton>
-        )}
+        <HelpClose help={HELP.capture} onClose={onClose} side="bottom-end" />
       </div>
       <div role="radiogroup" aria-label="Kind of place" className="flex flex-wrap gap-1.5">
         {KINDS.map((k) => (

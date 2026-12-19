@@ -360,6 +360,11 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ['community', 'finding-community-documents'],
     open: SLUG_WHY,
   },
+  // The header Help of a shared surface (Snapshots, Automations, Pro, Settings, the workbench's own): its help path's last segment.
+  'packages/workbench/src/bindings.ts UI·Opened': {
+    values: SLUGS,
+    open: SLUG_WHY,
+  },
   'packages/ui/src/page-view-tracker.tsx Page·View': {
     values: ['/', '/document', '/explorer/timeline', '/help/canvas/links', '/telemetry'],
     open: 'the page path, ids and query strings stripped',
@@ -441,10 +446,10 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'Settings<Category>, one per Settings category',
   },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Searched': {
-    values: ['IconSearch', 'TechSearch', 'StickerSearch'],
+    values: ['IconSearch', 'TechSearch', 'StickerSearch', 'ShapeSearch'],
   },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Opened': {
-    values: ['IconGroup', 'TechGroup', 'StickerGroup'],
+    values: ['IconGroup', 'TechGroup', 'StickerGroup', 'ShapeGroup'],
   },
   'apps/editor/components/panels/SearchPanel.tsx UI·Opened': { values: SLUGS, open: SLUG_WHY },
   'apps/editor/components/panels/SearchPanel.tsx Search·Selected': {

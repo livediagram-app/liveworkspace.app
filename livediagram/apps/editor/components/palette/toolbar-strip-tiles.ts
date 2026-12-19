@@ -1,8 +1,11 @@
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
-import { searchTechIcons } from '@liveworkspace/workbench/lib/tech-icons';
-import { searchBrandIcons } from '@liveworkspace/workbench/lib/brand-icons';
+import {
+  readShapesSide,
+  shapesOnSide,
+  type ShapesSide,
+} from '@liveworkspace/workbench/components/palette/shapes-sides';
 import { tilesForCategory, type PaletteTileDef } from './palette-tile-defs';
-import { brandTileDef, iconTileDef, techTileDef } from './palette-dynamic-tiles';
+import { iconTileDef } from './palette-dynamic-tiles';
 import { visibleTiles } from './PaletteTileGrid';
 
 // Which tiles the Toolbar layout's strip shows for a category (docs/specs/007-editor/toolbar-layout.md):
@@ -70,15 +73,16 @@ export function fitStripTiles({
 // Whether the strip reaches into a top-corner panel stack (@liveworkspace/workbench/lib/strip-crowds-corners).
 export { stripCrowdsCorners } from '@liveworkspace/workbench/lib/strip-crowds-corners';
 
-// Categories whose body carries more than tiles: a search box or a library
+// Categories whose body carries more than tiles: a search box, a side switch or a library
 // picker. They always get More, even
 // when the tiles alone would fit, because the rest of the body can only be
 // reached through it.
-const ALWAYS_MORE = new Set(['icons', 'technology', 'brands', 'my-shapes']);
+export const ALWAYS_MORE: ReadonlySet<string> = new Set(['icons', 'shapes', 'my-shapes']);
 
 function allTilesFor(
   categoryId: string,
   tiles: readonly PaletteTileDef[] | null | undefined,
+  shapesSide: ShapesSide,
 ): PaletteTileDef[] {
   switch (categoryId) {
     // Catalogue order is a placeholder for "the ones people use" (docs/specs/007-editor/toolbar-layout.md).
@@ -88,14 +92,10 @@ function allTilesFor(
       return getLineArtIconCatalog()
         .slice(0, STRIP_TILE_LIMIT + 1)
         .map(iconTileDef);
-    case 'technology':
-      return searchTechIcons('', 'all')
-        .slice(0, STRIP_TILE_LIMIT + 1)
-        .map(techTileDef);
-    case 'brands':
-      return searchBrandIcons('')
-        .slice(0, STRIP_TILE_LIMIT + 1)
-        .map(brandTileDef);
+    // The side the Shapes gallery shows (docs/specs/008-canvas/canvas-and-palette.md "Shapes category"), so the strip
+    // follows its switch as Icons' groups do; More holds the gallery and the other sides.
+    case 'shapes':
+      return shapesOnSide(tiles ?? tilesForCategory('shapes'), shapesSide);
     default:
       // The mode's layout hands in the category's tiles; the default membership otherwise.
       return tiles ? [...tiles] : tilesForCategory(categoryId);
@@ -114,14 +114,17 @@ export function stripTilesFor(
     hasImage,
     limit = STRIP_TILE_LIMIT,
     tiles,
+    shapesSide = readShapesSide(),
   }: {
     hasImage: boolean;
     limit?: number;
     // The category's tiles in the palette's mode (palette-layouts); its default tiles when absent.
     tiles?: readonly PaletteTileDef[] | null;
+    // The Shapes gallery's side (useShapesSide, so the strip re-renders as it turns); the remembered one when absent.
+    shapesSide?: ShapesSide;
   },
 ): { tiles: PaletteTileDef[]; hasMore: boolean; dividersAfter: ReadonlySet<string> } {
-  const all = visibleTiles(allTilesFor(categoryId, tiles), hasImage);
+  const all = visibleTiles(allTilesFor(categoryId, tiles, shapesSide), hasImage);
   const between = (tiles: PaletteTileDef[]) => tiles.slice(0, -1).filter((t) => t.dividerAfter);
   const cost = (tiles: PaletteTileDef[]) => tiles.length + DIVIDER_TILES * between(tiles).length;
   // The whole category with its dividers, when it all fits.

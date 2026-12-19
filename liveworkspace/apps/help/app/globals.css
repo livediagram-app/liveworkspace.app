@@ -6,6 +6,9 @@
  * components (@liveworkspace/help-site). The editions under ../editions are inside this app, so Tailwind scans them
  * already. */
 @source '../../../../packages/ui/src';
+/* Send Feedback's smiley, its window and capture overlay (@liveworkspace/feedback). */
+@source '../../../../packages/feedback/src';
+@source not '../../../../packages/feedback/src/**/*.test.tsx';
 @source '../../../../packages/brand/src';
 @source '../../../packages/help-site/src';
 

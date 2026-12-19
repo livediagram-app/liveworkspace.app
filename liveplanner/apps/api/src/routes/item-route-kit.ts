@@ -29,11 +29,12 @@ import {
   type ItemWriteBounds,
 } from '@liveplanner/items';
 import { itemWriteBounds } from './item-bounds';
+import { crossPlanLinksRefused } from './cross-plan-write';
 import { getProject, getTab, listItems, statusNameIn } from '../db';
 import type { PlanEnv } from '../types';
 import { getParticipant } from '../person/profiles';
 import { redactItemsForCommunity } from '../community-redact';
-import { forbidden, json, notFound } from '../responses';
+import { forbidden, json, missingAuth, notFound } from '../responses';
 import { relayItems } from '../room-client';
 import { noteAssistant } from './item-assistants-route';
 import { foreignImageField, type ScopedImageWrite } from './scoped-images';
@@ -45,7 +46,6 @@ import {
   gateRead,
   grantOn,
   missingProject,
-  requireOwner,
   type PlanRouteContext,
 } from './context';
 
@@ -71,6 +71,11 @@ export type ItemCaller = {
   // card it is answered is redacted (community-redact.ts).
   community?: boolean;
 };
+
+// A read's caller (docs/specs/015-api/api.md "Reading with a grant alone"): as ItemCaller, but `owner` is null for a
+// link visitor with no identity (a plan shown in a frame, or a share link before any identity exists), who reads with
+// the grant alone. Only a read is answered one, so a null owner never reaches a write, its writer or its history.
+export type ItemReader = Omit<ItemCaller, 'owner'> & { owner: string | null };
 
 // The reads a Community post's link may make pass this (routes/context.ts COMMUNITY_CONTENT); every other door,
 // and every write, stays closed to it.
@@ -185,6 +190,10 @@ export async function blockersRefused(
   caller: ItemCaller,
   changes: readonly BlockingChange[],
 ): Promise<Response | null> {
+  // Every link a write adds into another plan, checked first (cross-plan-write.ts): the one place every card write
+  // path already asks before it writes.
+  const crossPlan = await crossPlanLinksRefused(ctx, caller, changes);
+  if (crossPlan) return crossPlan;
   const types = typesOf(caller.doc?.itemTypes);
   const field = changes
     .map((c) => blocksValueChanged(types, c.before, c.next))
@@ -262,13 +271,25 @@ export const itemBusy = () => {
 };
 
 // The caller and their reach: the whole project, or (a tab-scoped grant) the items one tab shows; with the bounds
-// this deployment holds their writes to.
+// this deployment holds their writes to. A read needs only a grant; every write needs a caller.
+export async function itemCaller(
+  ctx: PlanRouteContext,
+  projectId: string,
+  level: 'read',
+  opts?: ItemCallerOptions,
+): Promise<ItemReader | Response>;
+export async function itemCaller(
+  ctx: PlanRouteContext,
+  projectId: string,
+  level: 'participate' | 'edit',
+  opts?: ItemCallerOptions,
+): Promise<ItemCaller | Response>;
 export async function itemCaller(
   ctx: PlanRouteContext,
   projectId: string,
   level: Level,
   opts: ItemCallerOptions = {},
-): Promise<ItemCaller | Response> {
+): Promise<ItemReader | Response> {
   const caller = await reachOf(ctx, projectId, level, opts);
   if (caller instanceof Response) return caller;
   const bounds = itemWriteBounds(ctx.env);
@@ -280,9 +301,13 @@ async function reachOf(
   projectId: string,
   level: Level,
   opts: ItemCallerOptions,
-): Promise<ItemCaller | Response> {
-  const owner = requireOwner(ctx);
-  if (owner instanceof Response) return owner;
+): Promise<ItemReader | Response> {
+  // A read needs only a grant: a link visitor with no identity (a plan in a frame, which never hands off for a guest
+  // token, or a share link before any identity exists) reads the cards its share code reaches, scoped as anyone
+  // holding that grant is (docs/specs/015-api/api.md "Reading with a grant alone"). Every write needs a caller, and
+  // a caller with neither an identity nor a grant here is answered as before, before the plan is looked up.
+  const owner = ctx.resolveOwner();
+  if (owner === null && (level !== 'read' || !grantOn(ctx, projectId, opts))) return missingAuth();
   const doc = await getProject(ctx.env, projectId);
   if (!doc) return missingProject(ctx, projectId);
   // A Community post's link reads (never writes) the whole plan, redacted.
@@ -290,10 +315,10 @@ async function reachOf(
     return { projectId, owner, doc, scope: null, community: true };
   const gate = GATES[level];
   if (await gate(ctx, projectId, doc.ownerId, doc.teamId)) {
-    const caller = { projectId, owner, doc, scope: null };
     // A token's AI assistant, remembered for the Assignee picker (items.md "Who it can be handed to").
-    if (ctx.token) ctx.waitUntil?.(noteAssistant(ctx, caller, level, writer));
-    return caller;
+    if (ctx.token && owner !== null)
+      ctx.waitUntil?.(noteAssistant(ctx, { projectId, owner, doc }, level, writer));
+    return { projectId, owner, doc, scope: null };
   }
   const tabId = ctx.url.searchParams.get('tabId');
   if (!tabId) {
@@ -368,7 +393,7 @@ export function relay(
 // What a caller is answered with. A card holds no comments (its threads are their own, card-thread-routes.ts); an old
 // single thread a row still carried (moved by the plan's schema, plan-room/card-thread-schema.ts) never leaves. A
 // Community visitor's cards carry nobody (community-redact.ts).
-export const forCaller = (caller: ItemCaller, items: Item[]) => {
+export const forCaller = (caller: ItemReader, items: Item[]) => {
   const out = items.map(withoutLegacyThread);
   return caller.community ? redactItemsForCommunity(out, caller.doc?.itemTypes) : out;
 };

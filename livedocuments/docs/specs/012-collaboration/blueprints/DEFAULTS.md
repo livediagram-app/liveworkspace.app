@@ -16,3 +16,9 @@ One row per default applied where a spec is silent or qualitative.
 | NC5 | speaker-note-cards | How cards reach a PowerPoint notes page                  | One paragraph a card, line breaks inside a card as `<a:br/>`; import makes one card                |
 | NC6 | speaker-note-cards | How far past the deck cap a save's base may go           | Four times the deck cap (`MAX_DECK_BASE_LEN`, 1 MB): a deck stored past the cap can save smaller   |
 | NC7 | speaker-note-cards | Where a changed slide goes when the stored deck lost it  | After the slide before it in the editor's deck when the stored deck holds that one, else first     |
+| RI1 | reader-insights    | Where the page on screen is, read where                  | The page under the canvas middle after 250 ms of rest, or the presented page slide's page          |
+| RI2 | reader-insights    | How often an open is written                             | At the first count, then at most every 30 s while changed, and once with `keepalive` on hide       |
+| RI3 | reader-insights    | How anonymous people are told apart                      | SHA-256 of document id and subject; none for a link visitor with no identity or a private reader   |
+| RI4 | reader-insights    | Which range opens first                                  | 30 Days                                                                                            |
+| RI5 | reader-insights    | How big one document's store may grow                    | 20,000 opens in 180 days (`READER_VIEWS_MAX`), the oldest going first                              |
+| RI6 | reader-insights    | Whether turning the switch off deletes what was kept     | No: kept to its 180 days and still shown                                                           |

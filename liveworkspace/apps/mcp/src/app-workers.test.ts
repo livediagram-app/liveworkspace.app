@@ -102,6 +102,9 @@ describe('routerEnv', () => {
     expect(routed.OAUTH_KV).toBe(KV);
     // Account tokens are checked with liveworkspace on an app api (bearer.ts): livediagram's.
     expect(routed.TOKEN_API).toBe(env.LIVEDIAGRAM_API);
+    // view_image reads each app's picture route on that app's own api (mcp.md "Seeing a picture").
+    expect(routed.APIS?.LIVEPLANNER).toBe(env.LIVEPLANNER_API);
+    expect(routed.APIS?.LIVEKNOWLEDGE).toBe(env.LIVEKNOWLEDGE_API);
   });
 
   it('turns a URL and init into the package’s request', async () => {

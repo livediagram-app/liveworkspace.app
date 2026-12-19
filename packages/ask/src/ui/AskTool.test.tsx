@@ -126,10 +126,11 @@ afterEach(() => {
 describe('Ask AI, signed out', () => {
   it('asks for a sign-in that comes back here', () => {
     render(<AskTool host={hostOf({ accountId: null })} ctx={ctx} />);
-    expect(screen.getByText('Sign In to Ask AI')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Sign In' }).getAttribute('href')).toBe(
-      '/sign-in/?return=here',
-    );
+    // The shared Sign In screen, stacked in the tool (sync-and-sign-in-screens.md).
+    expect(screen.getByText('Sign In to Continue')).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Sign In or Create Account' }).getAttribute('href'),
+    ).toBe('/sign-in/?return=here');
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 });
@@ -386,7 +387,10 @@ describe('Ask AI, AI credits (020-ask "AI credits")', () => {
     unmount();
     setProForTests(true);
     const on = render(<AskTool host={hostOf()} ctx={ctx} />);
-    expect(screen.getByText('Uses 1 AI credit')).toBeTruthy();
+    // In the AI pill (Work Tracker 1863), never a row of its own under the box.
+    const pill = screen.getByRole('button', { name: 'Answer With: Built-In AI, uses 1 AI credit' });
+    expect(pill.querySelector('[data-ask-credits]')!.textContent).toBe('·1 credit');
+    expect(screen.queryByText('Uses 1 AI credit')).toBeNull();
     on.unmount();
     mocks.line = {
       kind: 'key',

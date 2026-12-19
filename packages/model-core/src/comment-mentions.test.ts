@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import {
   assignHandles,
   mentionHandle,
+  mentionTokens,
   mentionSegments,
+  scrubMentions,
   mentionsInText,
   sanitizeMentions,
   textMentions,
@@ -142,5 +145,42 @@ describe('mentionSegments', () => {
     expect(mentionSegments(text, [tom])).toEqual([{ text }]);
     const { user, system } = process.cpuUsage(started);
     expect((user + system) / 1000).toBeLessThan(500);
+  });
+});
+
+describe('scrubMentions (Work Tracker 1947)', () => {
+  const tokens = mentionTokens([{ name: 'Ada Lovelace' }, { name: 'Al' }], 'Deleted account');
+
+  it('replaces whole mentions by name and by handle, and nothing that only starts the same', () => {
+    expect(
+      scrubMentions(
+        '@Ada Lovelace, @ada-lovelace: see @al and @Al. Not @alice, @al-2, @Ada Lovelaces, ada@al.com or al@x',
+        tokens,
+      ),
+    ).toBe(
+      '@Deleted account, @deleted-account: see @deleted-account and @Deleted account. Not @alice, @al-2, @Ada Lovelaces, ada@al.com or al@x',
+    );
+  });
+
+  it('leaves a plain name with no @ alone, and text with nothing to look for', () => {
+    expect(scrubMentions('Ada Lovelace said hi to Al', tokens)).toBe('Ada Lovelace said hi to Al');
+    expect(scrubMentions('@Ada Lovelace', [])).toBe('@Ada Lovelace');
+  });
+
+  it('takes a handle as given, a suffixed one included, and skips blanks', () => {
+    expect(
+      mentionTokens([{ name: ' ', handle: 'ada-lovelace-2' }, { name: null }], 'Deleted account'),
+    ).toEqual([{ text: '@ada-lovelace-2', becomes: '@deleted-account' }]);
+    expect(mentionTokens([{ name: '***' }], 'Deleted account')).toEqual([
+      { text: '@***', becomes: '@Deleted account' },
+    ]);
+  });
+
+  it('stays linear on a long run of near misses', () => {
+    const long = mentionTokens([{ name: 'a'.repeat(120) }, { name: 'b'.repeat(120) }], 'X');
+    const text = `@${'a'.repeat(119)}`.repeat(2_000) + '@'.repeat(50_000);
+    const started = cpuNowMs();
+    expect(scrubMentions(text, long)).toBe(text);
+    expect(cpuNowMs() - started).toBeLessThan(cpuBudgetMs(500));
   });
 });

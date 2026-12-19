@@ -1,10 +1,21 @@
 // @vitest-environment jsdom
 
-// The Get Started tours' way in (docs/specs/007-editor/knowledge-tours.md "Where it appears", "Taken, on every device",
-// "Settings"): the footer's Get Started button while any tour on offer is untaken, its list of them, a pick running
-// one, the taken record kept per person, skip and the Settings rerun. Nothing starts on its own.
+// The Learn tours' way in (docs/specs/007-editor/knowledge-tours.md "Where it appears", "Taken, on every device",
+// "Settings"): the footer's Learn button while any tour on offer is untaken, its tours as Learn's lessons, a pick
+// running one, the taken record kept per person, skip (remembered part-way) and the Settings rerun. Nothing starts on
+// its own.
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  closeLearn,
+  resetLearnForTests,
+  useLearnLessonsPublished,
+  useLearnOpen,
+} from '@liveworkspace/workbench/components/tour/learn-store';
+import {
+  LEARN_PROGRESS_KEY,
+  parseLearnProgress,
+} from '@liveworkspace/workbench/components/tour/learn-progress';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setActiveTour } from '@liveworkspace/workbench/lib/tour-active';
 import {
@@ -41,31 +52,36 @@ vi.mock('./TourStage', () => ({
     return null;
   },
 }));
-// The list as rows to press: the shared popover is tested in its package.
-vi.mock('@liveworkspace/workbench/components/tour/GetStartedPopover', () => ({
-  getStartedAnchor: () => document.querySelector('[data-tour-offer]'),
-  GetStartedPopover: ({
-    topics,
-    onPick,
-    onClose,
-  }: {
-    topics: { id: string; title: string; taken: boolean; meta?: string }[];
-    onPick: (id: string) => void;
-    onClose: () => void;
-  }) => (
-    <div role="dialog" aria-label="Get Started">
-      {topics.map((t) => (
-        <button key={t.id} type="button" data-taken={t.taken} onClick={() => onPick(t.id)}>
-          {t.title}
-          {t.meta ? ` (${t.meta})` : ''}
-        </button>
-      ))}
-      <button type="button" onClick={onClose}>
+// Learn as rows to press, each length measured as it opens: the modal itself is tested in its package.
+function FakeLearn() {
+  const open = useLearnOpen();
+  const lessons = useLearnLessonsPublished();
+  if (!open) return null;
+  return (
+    <div role="dialog" aria-label="Learn">
+      {lessons.map((l) => {
+        const length = l.length ?? (l.measureLength?.() as string | undefined);
+        return (
+          <button
+            key={l.key}
+            type="button"
+            data-taken={l.done === true}
+            onClick={() => {
+              closeLearn();
+              l.start();
+            }}
+          >
+            {l.title}
+            {length ? ` (${length})` : ''}
+          </button>
+        );
+      })}
+      <button type="button" onClick={closeLearn}>
         Close
       </button>
     </div>
-  ),
-}));
+  );
+}
 vi.mock('@liveworkspace/workbench/components/tour/tour-dom', () => ({
   findTour: () => null,
   clickTour: () => false,
@@ -116,7 +132,12 @@ const mount = () => {
   const button = document.createElement('button');
   button.dataset.tourOffer = '';
   document.body.append(button);
-  return render(<KnowledgeToursHost />);
+  return render(
+    <>
+      <KnowledgeToursHost />
+      <FakeLearn />
+    </>,
+  );
 };
 const flush = () => act(async () => vi.advanceTimersByTimeAsync(0));
 const openList = () => act(() => tourOffer()!.start());
@@ -140,9 +161,11 @@ afterEach(() => {
   vi.useRealTimers();
   setActiveTour('pages', false);
   resetTourOffersForTests();
+  act(() => resetLearnForTests());
+  localStorage.clear();
 });
 
-describe('the Get Started button', () => {
+describe('the Learn button', () => {
   it('offers the tours on the footer button, as one list, and starts nothing on its own', async () => {
     mount();
     await flush();
@@ -195,7 +218,7 @@ describe('a tour', () => {
     expect(stage.helpHref).toBe('/help/knowledgebase/owners-and-verifying/');
     expect(stage.ariaPrefix).toBe('Trust a Page tour');
     // The list is gone while it runs.
-    expect(screen.queryByRole('dialog', { name: 'Get Started' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Learn' })).toBeNull();
   });
 
   it('ends as skipped, kept taken, and is ticked in the list after', async () => {
@@ -206,6 +229,10 @@ describe('a tour', () => {
     await flush();
     expect(track).toHaveBeenCalledWith('UI', 'Ended', 'AskTourSkipped');
     expect(stage.engine!.active).toBe(false);
+    // Left part-way: Learn shows how far it got.
+    expect(
+      parseLearnProgress(localStorage.getItem(LEARN_PROGRESS_KEY))['knowledge:ask']?.label,
+    ).toMatch(/^Step \d+ of \d+$/);
     openList();
     expect(screen.getByRole('button', { name: /Ask Your Knowledgebase/ }).dataset.taken).toBe(
       'true',
@@ -258,7 +285,7 @@ describe('Settings rerun', () => {
     act(() => stage.engine!.stop());
     act(() => requestKnowledgeToursRelaunch(['trust', 'ask']));
     await flush();
-    expect(screen.getByRole('dialog', { name: 'Get Started' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Learn' })).toBeTruthy();
   });
 
   it('ignores a tour this person is not offered', async () => {

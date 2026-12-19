@@ -16,6 +16,7 @@ import type {
   TextSize,
 } from '@liveworkspace/model-core/basics';
 import type { IconSize } from '@liveworkspace/model-core/icon-size';
+import type { IconMode } from '@liveworkspace/model-core/icon-mode';
 import type { IconWeight } from '@liveworkspace/model-core/icon-weight';
 import type { TextRun } from '@liveworkspace/model-core/rich-text';
 import type {
@@ -121,6 +122,11 @@ export type ShapeElement = BoxBase & {
   iconId?: string;
   iconSize?: IconSize;
   iconWeight?: IconWeight;
+  /** Whether an Icons glyph draws as an icon or acts as a shape (icon-mode.ts); absent is 'icon'. */
+  iconMode?: IconMode;
+  /** Whether a closed shape holds what sits inside it as a Frame does (containment.ts `holdsAsContainer`); absent is
+   *  off. Ignored on a kind that does not take it. */
+  container?: boolean;
   iconPosition?: IconPosition;
   /** An entity's fields (livediagram, liveplanner): its rows, read by the entity modules and the geometry. */
   entityFields?: readonly EntityField[];

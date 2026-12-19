@@ -1,7 +1,7 @@
 // A person's own things about items (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Folders and
 // defaults"): what they hid from Recent, and the folder New files each kind of item into.
 
-import type { Person } from './auth';
+import { driveReaches, type Person } from './auth';
 import { isId } from './codec';
 import { DEFAULT_KEY_MAX } from './config';
 import type { PersonContext } from './context';
@@ -29,7 +29,7 @@ export async function reachesItem(
   const row = await getItemRow(env, itemId);
   if (!row || (live && row.trashed_at !== null)) return false;
   if (person.app && person.app !== row.app) return false;
-  if (person.drive && (row.team_id !== null || row.owner_id !== person.id)) return false;
+  if (!driveReaches(person, row)) return false;
   if (directAccess(row, person)) return isArchived(row) ? 'archived' : true;
   if (row.team_id && (await inTeamNow(env, person, row.team_id))) return true;
   if (row.trashed_at !== null) return false;

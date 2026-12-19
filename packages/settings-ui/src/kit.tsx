@@ -21,8 +21,9 @@ export type SettingsUiKit = {
     clearAriaLabel: string;
     clearDescription: string;
   }>;
-  // The header's close button.
-  CloseButton: ComponentType<{ onClick: () => void }>;
+  // No longer drawn: the header draws its own close, in its Help and close pill (close-button.md "Help and the close,
+  // one well"). Kept optional so a kit that still passes one type-checks; leave it out.
+  CloseButton?: ComponentType<{ onClick: () => void }>;
   NoMatches: ComponentType<{
     size: 'regular';
     className?: string;
@@ -76,11 +77,6 @@ const PLAIN_KIT: SettingsUiKit = {
       onChange={(e) => onChange(e.target.value)}
       className="w-full rounded-md border border-slate-200 bg-white py-1 pr-7 pl-2 text-xs text-slate-700 placeholder:text-slate-400 focus:border-brand-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
     />
-  ),
-  CloseButton: ({ onClick }) => (
-    <button type="button" aria-label="Close" onClick={onClick}>
-      ×
-    </button>
   ),
   NoMatches: ({ things, query, className }) => (
     <p className={className}>

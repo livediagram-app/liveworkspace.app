@@ -96,12 +96,12 @@ describe('settings catalogue', () => {
     );
   });
 
-  // docs/specs/007-editor/knowledge-tours.md "Settings": a category of its own, one switch over every Get Started tour,
+  // docs/specs/007-editor/knowledge-tours.md "Settings": a category of its own, one switch over every Learn tour,
   // then one per tour in the list's order, each linking its help article. No element tour and no Pages tour.
   it('gives the tours a category of their own, a switch each with its own article', () => {
     const tours = SETTINGS_CATEGORIES.find((c) => c.id === 'tours')!;
     expect(tours.rows.map((r) => [r.key, r.kind, r.label, r.helpArticle])).toEqual([
-      ['knowledgeToursSeen', 'toggle', 'Get Started Tours', undefined],
+      ['knowledgeToursSeen', 'toggle', 'Learn Tours', undefined],
       ['knowledgeTour-first-page', 'toggle', 'Your First Page', 'firstPage'],
       ['knowledgeTour-organise', 'toggle', 'Organise Your Knowledgebase', 'pageTree'],
       ['knowledgeTour-trust', 'toggle', 'Trust a Page', 'verifying'],
@@ -111,7 +111,7 @@ describe('settings catalogue', () => {
       ['suggestNextApp', 'toggle', 'Suggest Other Apps', undefined],
     ]);
     // One shared explanation under the section heading, not one per row.
-    expect(tours.sectionNotes?.['Offer Again']?.note).toMatch(/Get Started in the bottom bar/);
+    expect(tours.sectionNotes?.['Offer Again']?.note).toMatch(/Learn in the bottom bar/);
     expect(tours.collapsedSections ?? []).toEqual([]);
     const accessibility = SETTINGS_CATEGORIES.find((c) => c.id === 'accessibility')!;
     expect(accessibility.rows.some((r) => r.key.toLowerCase().includes('tour'))).toBe(false);
@@ -364,7 +364,7 @@ describe('settings sub-categories', () => {
     expect(panels.aliases).toEqual(['layers', 'quickStyle', 'map', 'collaborate']);
   });
 
-  // A row nested under a switch (`parent`) is offered only while that switch is on: each tour's under Get Started Tours.
+  // A row nested under a switch (`parent`) is offered only while that switch is on: each tour's under Learn Tours.
   it("offers a switch's nested rows only while it is on", () => {
     const rows = (preferences: UserPreferences) =>
       visibleCategories({ emailEnabled: false, signedIn: false, preferences })
@@ -432,26 +432,8 @@ describe('Automatically Open Explorer row', () => {
   });
 });
 
-// Show Connect MCP (docs/specs/030-knowledgebase/mcp-connect.md "Closing the tab"): the tab's X turns it off.
-describe('Show Connect MCP row', () => {
-  const appearance = SETTINGS_CATEGORIES.find((category) => category.id === 'appearance')!;
-  const row = appearance.rows.find((r) => r.key === 'showConnectMcp')!;
-
-  it('sits in Appearance, Interface, right after Button Labels', () => {
-    const keys = appearance.rows.map((r) => r.key);
-    expect(keys.indexOf('showConnectMcp')).toBe(keys.indexOf('dockButtonNames') + 1);
-    expect(row.section).toBe('Interface');
-    expect(row.label).toBe('Show Connect MCP');
-  });
-
-  it('is on by default and off once the X wrote false; on again writes true', () => {
-    if (row.kind !== 'toggle') throw new Error('expected a toggle');
-    expect(row.read({})).toBe(true);
-    expect(row.read({ showConnectMcp: false })).toBe(false);
-    expect(row.write({ showConnectMcp: false, homeBanner: false }, true)).toEqual({
-      showConnectMcp: true,
-      homeBanner: false,
-    });
-    expect(row.event).toEqual({ category: 'UI', on: 'ConnectMcpTabOn', off: 'ConnectMcpTabOff' });
-  });
+// Show Connect MCP went with the footer's Connect tab (docs/specs/030-knowledgebase/mcp-connect.md "No tab").
+it('has no Show Connect MCP row', () => {
+  const keys = SETTINGS_CATEGORIES.flatMap((category) => category.rows.map((r) => r.key));
+  expect(keys).not.toContain('showConnectMcp');
 });

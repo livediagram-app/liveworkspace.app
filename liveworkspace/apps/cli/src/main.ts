@@ -9,6 +9,7 @@ import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { SUITE } from '@liveworkspace/cli-kit/suite';
 import { APPS, appOf, type AppEntry, type AppSpec } from './apps';
 import { find } from './find';
+import { imageRoute } from './image';
 
 export type SuiteDeps = {
   // The suite's own output (help, version, errors).
@@ -30,6 +31,7 @@ export function topHelp(apps: readonly AppSpec[] = APPS): string {
     [`${SUITE.name} auth login`, 'sign in once, for every app'],
     [`${SUITE.name} diagram --help`, "one app's commands"],
     [`${SUITE.name} find <words…>`, 'search every app, as refs (plan:<id>) any app takes'],
+    [`${SUITE.name} image get <ref> <picture>`, "save a picture any app's item holds"],
     [`${SUITE.name} skill install --to ~/.claude/skills`, "every app's agent skill"],
     [`${SUITE.envPrefix}_TOKEN=lwt_…`, 'a token for CI and agents'],
   ];
@@ -109,6 +111,10 @@ export async function runSuite(argv: readonly string[], deps: SuiteDeps): Promis
     if (SHARED_THROUGH_DIAGRAM.has(first)) return await runApp(apps[0]!, [first, ...rest], deps);
     if (first === 'skill') return await runEvery([first, ...rest], deps, apps);
     if (first === 'find') return await find(rest, { ...deps, apps });
+    if (first === 'image') {
+      const routed = imageRoute(rest, apps);
+      return await runApp(routed.app, routed.words, deps);
+    }
     const ids = apps.map((a) => a.id);
     const near = didYouMean(first, ids);
     throw new CliError({

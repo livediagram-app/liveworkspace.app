@@ -187,7 +187,11 @@ false`), More named, then dotted. Each step is one linear pass, at most five, so
   the previous `pinned`, `filter` and `shown` with the widths as they are now, More counted with
   `MORE_LABEL_MAX_PX` when it names a held press, else `MORE_DOT_PX` (`named: false`); null when even that overflows,
   and then `fitWidgets` runs afresh. A fit made before the zone first read its presses (`pressed` null) is never
-  recorded, so a board mounting with a press fits afresh. Each fit also writes `data-widget-zone-min` on the zone:
+  recorded, so a board mounting with a press fits afresh. Before either, `asksForRoom(prev, room, need)`: while the
+  previous fit fits everything, the room is the `need` it asked for (to 0.5 px) and the widgets now need more
+  (`zoneNeed`), the fit is the previous one with the new `need` and nothing else changes; the new fit re-runs the
+  effect, which measures again in the room the header then gives (the spec's grown widget: the Filter's Save, whose
+  move to the pin and back used to remount the Filter and drop its field's focus). Each fit also writes `data-widget-zone-min` on the zone:
   `zoneMinWidth` (compact Filter, More, its dot, the controls and their gaps; no Filter, More, dot and controls;
   never more than every widget), what the header's card type chips may not take from it (plan-board.md
   blueprint, use-chips-fit.ts). The compact Filter ghost is drawn whenever the board has a Filter, for that width.
@@ -319,6 +323,8 @@ false`), More named, then dotted. Each step is one linear pass, at most five, so
 | fitWidgets: fit, order, pressed reserve, 1,000 widgets in CPU   | zone-overflow.test.ts                                          |
 | Narrow rooms (364, 300 px): compact Filter, dot, Filter in More | zone-overflow.test.ts, BoardWidgetZone.overflow.test.tsx       |
 | A press at 990 px keeps the row (keptFit); zoneMinWidth         | zone-overflow.test.ts                                          |
+| A grown widget asks for room first (asksForRoom, zoneNeed)      | zone-overflow.test.ts                                          |
+| Typing in the Filter key by key keeps the focus and every key   | BoardWidgetZone.typing.test.tsx                                |
 | The compact Filter: count, name, its panel, a Viewer            | CompactBoardFilter.test.tsx                                    |
 | +n opens and closes without scrolling its row (preventScroll)   | packages/workbench AnchoredPopover.focus.test.tsx              |
 | Field shapes, views, keys, cap, boardFields, state, toggle      | packages/items/src/field-widgets.test.ts                       |
@@ -385,6 +391,13 @@ write })` answers `{ quick, setQuick, showAll }`: `quick` is the stored filter r
   a change of the words alone waits `BOARD_FILTER_TYPING_MS` (400) after the last key, anything else writes at once
   (flushing waiting words first); unmounting flushes. `showAll()` clears the filter at once (no typing pause). `PlanBoardView` passes `canChange = interactive &&
 canEditCards`, `write = plan.setBoardFilter(element.id, ·)`.
+- **A guest's own** (Work Tracker 1890): with `own: boardId` (`PlanBoardView` passes it when `plan.guest`, set by
+  `useEditorPlan` from `filterIsOwn({ authLoaded, accountUserId, hydrated, isOwner })`: no account, auth and the
+  plan loaded, and not the plan's owner (`realtime.isOwner`, which a This Browser plan's owner is)) nothing is ever written: `setQuick` and `showAll` keep
+  the viewer's filter in `localStorage` under `liveplanner:board-filter-own:<boardId>` (`board-filter-own.ts`,
+  `boardFilterFrom` of it, `{}` once cleared, read back through `readBoardFilter`) and `quick` resolves it in place of
+  the stored one; with none kept, the stored one shows. Typing still waits for its pause, so a keystroke writes no
+  storage. Nothing changes on the room side: the room relays an Editor's or Participant's change as ever.
 - **Read-only** (a Viewer): `WidgetContext.canFilter` and `FilterPress.canFilter` false disable every narrowing press
   (Only Mine, People, Unassigned, Card Types, Due Soon, Priorities, field values, saved filter chips) and hide Show all;
   `BoardFilterField` passes `readOnly` to `FilterSearchBox` (workbench), which makes the words `readOnly`, drops the

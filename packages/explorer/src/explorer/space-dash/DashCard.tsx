@@ -71,11 +71,14 @@ export function DashCard({
       aria-labelledby={headingId}
       aria-busy={busy || undefined}
       data-space-dash-card={id}
-      // `relative isolate overflow-hidden`: its light drawing sits behind everything in its top right corner.
-      className={`${DASH_CARD} relative isolate overflow-hidden ${className}`}
+      // `relative isolate overflow-hidden`: its light drawing sits behind everything in its top right corner. `pt-3`:
+      // the heading row is the link's 28px, so its 20px heading lands 16px from the top, as from the side; 18px from a
+      // wide pane's 64rem, as its sides (Work Tracker 1868).
+      className={`${DASH_CARD} relative isolate overflow-hidden pt-3 @5xl:pt-3.5 ${className}`}
     >
       <DashArt id={id} />
-      {/* Centred in the link's height: a card with no link keeps its heading on its neighbours' line. */}
+      {/* Centred in the link's height: a card with no link keeps its heading on its neighbours' line. The row is 28px
+          on every screen: a touch screen's bigger press area reaches past the link, never grows the row. */}
       <div className="mb-3 flex min-h-7 items-center gap-1.5">
         {/* The heading is the card's name alone; its count follows it, read after it. */}
         <h2

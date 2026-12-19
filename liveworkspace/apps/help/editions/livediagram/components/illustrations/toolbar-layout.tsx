@@ -14,7 +14,7 @@ import {
   TopRow,
   topRowStripX,
 } from './editor-chrome';
-import { Flyout, FlyoutGroup, FlyoutTile } from './palette-flyout';
+import { Flyout, FlyoutRail, FlyoutTile } from './palette-flyout';
 
 /** A Shapes tile's outline, about 18 units across, centred on the origin. */
 export function ShapeOutline({
@@ -86,10 +86,11 @@ export function ToolbarLayoutOverview() {
   );
 }
 
-/** A category open: resting on Shapes hangs its flyout under it, Basics as a grid and the optional groups as rows. */
+/** A category open: resting on Shapes hangs its gallery under it: the search across the top, its sides down the
+ *  rail with their counts, and the Basic shapes beside them. */
 export function ToolbarCategoryFlyout() {
   const cx = stripSlot(topRowStripX(W), 'shapes');
-  const fw = 252;
+  const fw = 258;
   const fx = Math.round(cx - fw / 2);
   const basics = [
     ['square', 'Square'],
@@ -99,55 +100,42 @@ export function ToolbarCategoryFlyout() {
     ['hexagon', 'Hexagon'],
   ] as const;
   const fy = 40;
+  const railW = 62;
   return (
-    <Scene w={W} h={250}>
+    <Scene w={W} h={206}>
       <TopRow w={W} open="shapes" />
       <Flyout
         x={fx}
         y={fy}
         w={fw}
-        h={200}
+        h={158}
         item="shapes"
-        blurb="The basics, the flowchart vocabulary, BPMN and more."
+        blurb="The basic shapes, flowchart, BPMN and more."
       >
-        <FlyoutGroup x={fx + 10} y={fy + 46} w={fw - 20} name="Basics" />
+        <FlyoutRail
+          x={fx + 10}
+          y={fy + 42}
+          w={fw - 20}
+          railW={railW}
+          sides={[
+            { name: 'Basic', count: 5 },
+            { name: 'Flowchart', count: 5 },
+            { name: 'BPMN', count: 14 },
+            { name: 'Other', count: 3 },
+          ]}
+        />
         {basics.map(([kind, label], i) => (
           <FlyoutTile
             key={kind}
-            x={fx + 13 + i * 46}
-            y={fy + 54}
-            w={38}
+            x={fx + 10 + railW + 6 + i * 34}
+            y={fy + 68}
+            w={30}
             name={label}
             hover={i === 2}
           >
             <ShapeOutline kind={kind} />
           </FlyoutTile>
         ))}
-        {['Flowchart', 'More Shapes', 'BPMN'].map((g, i) => {
-          const ry = fy + 116 + i * 20;
-          return (
-            <g key={g}>
-              <rect
-                x={fx + 8}
-                y={ry}
-                width={fw - 16}
-                height={16}
-                rx={4}
-                className="fill-slate-50"
-              />
-              <path
-                d={`M${fx + 15} ${ry + 5.5} l2.5 2.5 l-2.5 2.5`}
-                className="fill-none stroke-slate-500"
-                strokeWidth={1}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <Label x={fx + 23} y={ry + 8.5} size={9} weight={600} tone="body">
-                {g}
-              </Label>
-            </g>
-          );
-        })}
       </Flyout>
     </Scene>
   );

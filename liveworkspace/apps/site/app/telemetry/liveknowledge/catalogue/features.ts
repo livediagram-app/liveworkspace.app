@@ -514,17 +514,17 @@ export const SHORTCUTS_OPENED = openedChart(
   (t) => t === 'Shortcuts',
 );
 
-// The Get Started button drawn (docs/specs/007-editor/knowledge-tours.md "Telemetry"), once a visit while a tour is
-// untaken; charted in the Get Started tours' funnel on the Visitors tab.
+// The Learn button drawn (docs/specs/007-editor/knowledge-tours.md "Telemetry"), once a visit while a tour is
+// untaken; charted in the Learn tours' funnel on the Visitors tab.
 export const KNOWLEDGE_TOURS_OFFERED = openedChart(
-  'Get Started Offered',
-  'The Get Started button drawn in the footer while a tour is untaken, once per visit.',
+  'Learn Offered',
+  'The Learn button drawn in the footer while a tour is untaken, once per visit.',
   (t) => t === 'KnowledgeToursOffer',
 );
 
 export const KNOWLEDGE_TOURS_LISTED = openedChart(
-  'Get Started Lists Opened',
-  'The Get Started button pressed, opening the list of tours.',
+  'Learn Lists Opened',
+  'The Learn button pressed, opening the list of tours.',
   (t) => t === 'KnowledgeTours',
 );
 
@@ -540,14 +540,6 @@ export const ACTION_SIGN_IN_NUDGE = openedChart(
   'Assign Action Nudge',
   'A guest opened Assign Action and was asked to sign in, since actions need an account.',
   (t) => t === 'ActionSignInNudge',
-);
-
-// The move prompt after signing in (docs/specs/014-identity/auth-and-guest-access.md "Moving documents kept Offline
-// after signing in"); charted with Offline Mode on the Dashboard.
-export const LOCAL_MOVE_OFFERED = openedChart(
-  'Move Prompt Shown',
-  'Someone signed in with documents kept only in this browser and was offered to move them to the account.',
-  (t) => t === 'LocalMovePrompt',
 );
 
 OPENED_HOMES.push(PALETTE_GROUPS_OPENED.typeIn!, FIND_BAR_OPENED.typeIn!);

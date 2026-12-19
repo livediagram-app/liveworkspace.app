@@ -685,6 +685,43 @@ describe('renderElementsToSvg', () => {
       expect(flipped).toContain('y="17.28"');
     });
 
+    // docs/specs/004-interface-design/iconography.md "Acts as a shape": edge to edge, filled, its label inside.
+    it('draws a glyph acting as a shape over its whole box, filled, its label inside like a shape', () => {
+      const art = {
+        resolveIconArt: () => ({
+          markup: '<rect x="2" y="4" width="20" height="16"/>',
+          colored: false,
+          shape: { viewBox: '2 4 20 16', markup: '<rect x="2" y="4" width="20" height="16"/>' },
+        }),
+      };
+      const svg = renderElementsToSvg(
+        tab([
+          icon({
+            iconId: 'folder',
+            iconMode: 'shape',
+            width: 400,
+            height: 200,
+            aspectLocked: false,
+            fillColor: '#fde68a',
+            strokeColor: '#92400e',
+            label: 'Docs',
+            textAlignY: 'middle',
+          }),
+        ]),
+        art,
+      );
+      expect(svg).toContain(
+        'width="400" height="200" viewBox="2 4 20 16" preserveAspectRatio="none"',
+      );
+      expect(svg).toContain('fill="#fde68a" stroke="#92400e"');
+      // The label centres in the box (y 100), not in the caption band under a glyph.
+      const y = textTagBefore(svg, 'Docs')?.y;
+      expect(Math.abs(parseFloat(y!) - 100)).toBeLessThan(12);
+      // A Technology mark with a stored Shape mode draws as it always did.
+      const tech = renderElementsToSvg(tab([icon({ iconId: 'aws-s3', iconMode: 'shape' })]), art);
+      expect(tech).toContain('viewBox="0 0 24 24"');
+    });
+
     it('renders a colored (Technology) mark without recolouring it', () => {
       const svg = renderElementsToSvg(tab([icon({ strokeColor: '#123456' })]), {
         resolveIconArt: () => ({ markup: '<rect fill="#ED7100"/>', colored: true }),

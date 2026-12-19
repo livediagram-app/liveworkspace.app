@@ -91,6 +91,15 @@ type Props<T> = {
   rootLeadIn?: ReactNode;
   // A control beside the search box: the Icons category's Icons | Stickers switch (IconsCategoryTab).
   searchAccessory?: ReactNode;
+  // The labelled groups a search's hits come in, listed down the rail while a search is typed (the Icons category's
+  // four sides; PaletteCategoryRail `matchGroups`).
+  matchGroups?: (matches: T[]) => { id: string; label: string; count: number }[];
+  // The open group on the rail, kept by the host (the Shapes gallery remembers its side on this device), and told of
+  // each change. Absent, the browse keeps its own.
+  openId?: string | null;
+  onOpen?: (id: string) => void;
+  // A gallery's pane, as tall as its tallest group (PaletteCategoryRail `gallery`): the Shapes gallery's.
+  gallery?: boolean;
 };
 
 export function PaletteCategoryBrowser<T>({
@@ -107,27 +116,38 @@ export function PaletteCategoryBrowser<T>({
   loadingMessage = 'Loading…',
   rootLeadIn,
   searchAccessory,
+  matchGroups,
+  openId: hostOpenId,
+  onOpen,
+  gallery,
 }: Props<T>) {
   // null = the category grid. Opening the tab starts there, so you see every
   // category at once rather than one arbitrary group's contents; a strip's group tile opens on its group.
   // A host's remembered group comes next (BrowseMemory).
   const startGroup = useContext(BrowseStartGroup);
   const memory = useContext(BrowseMemoryContext);
-  const [openId, setOpenIdState] = useState<string | null>(
-    startGroup?.id ?? memory?.get(root) ?? null,
+  const [ownOpenId, setOpenIdState] = useState<string | null>(
+    startGroup?.id ?? memory?.get(root) ?? hostOpenId ?? null,
   );
   const setOpenId = (id: string | null) => {
     setOpenIdState(id);
+    if (id !== null) onOpen?.(id);
     // A bare group popover is the strip's own way between groups, not a visit to remember.
     if (!startGroup?.bare) memory?.set(root, id);
   };
+  const layout = useContext(BrowseLayoutContext);
+  // The rail shows the host's group; the drill-in grid starts there and keeps its own, so its breadcrumb can go back
+  // to the groups.
+  const openId = layout === 'rail' && hostOpenId !== undefined ? hostOpenId : ownOpenId;
   // One 'Searched' event per mount, on the first keystroke — the same
   // engagement-signal pattern as the editor's Search panel.
   const searchedRef = useRef(false);
   const q = query.trim();
   const matches = q ? search(q) : null;
-  const openCategory = categories.find((c) => c.id === openId) ?? null;
-  const layout = useContext(BrowseLayoutContext);
+  // A browse of one group (a Shapes side) has nothing to pick between: it shows that group's entries straight away,
+  // with no group grid and no breadcrumb back to one.
+  const sole = categories.length === 1 ? categories[0]! : null;
+  const openCategory = categories.find((c) => c.id === openId) ?? sole;
   if (startGroup?.bare && openCategory) return <>{renderItems(openCategory.items)}</>;
   const onSearch = (next: string) => {
     onQueryChange(next);
@@ -154,11 +174,15 @@ export function PaletteCategoryBrowser<T>({
         loading={loading}
         loadingMessage={loadingMessage}
         searchAccessory={searchAccessory}
+        matchGroups={matchGroups}
+        gallery={gallery}
       />
     );
   return (
     <div className="flex flex-col">
       <div className="mb-2 flex items-center gap-2">
+        {/* The switch first, the search after it (Thomas, 2026-12-18). */}
+        {searchAccessory}
         <SearchInput
           value={query}
           onChange={onSearch}
@@ -167,7 +191,6 @@ export function PaletteCategoryBrowser<T>({
           clearAriaLabel={searchInput.clearAriaLabel}
           clearDescription={searchInput.clearDescription}
         />
-        {searchAccessory}
       </div>
       {loading ? (
         <p className="px-1 py-2 text-center text-[11px] text-slate-500 dark:text-slate-400">
@@ -184,7 +207,13 @@ export function PaletteCategoryBrowser<T>({
         )
       ) : openCategory ? (
         <>
-          <ToolsBreadcrumb root={root} label={openCategory.label} onBack={() => setOpenId(null)} />
+          {sole ? null : (
+            <ToolsBreadcrumb
+              root={root}
+              label={openCategory.label}
+              onBack={() => setOpenId(null)}
+            />
+          )}
           {renderItems(openCategory.items)}
         </>
       ) : (

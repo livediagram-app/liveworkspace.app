@@ -23,16 +23,31 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("shapes")}
 >
 
-Shapes hold the ideas in your <Noun />. The palette's **Shapes** category covers the everyday set of thirteen, so there is a shape for every job you have:
+Shapes hold the ideas in your <Noun />. The palette's **Shapes** category covers the everyday set of thirteen, so there is a shape for every job you have. It is a gallery, like Icons and Diagrams: its sets of shapes run down the left, each with how many it holds, and the set you pick shows its shapes beside them. On a phone the sets are a row you swipe along above the shapes.
 
-- **The basics:** Square, Circle and Diamond.
-- **The flowchart shapes:** Cylinder, Parallelogram, Hexagon, Stadium, and the page shape with a wavy bottom edge.
-- **The rest:** Cloud, Triangle, Trapezoid, Star and Bubble (a speech bubble).
+- **Basic:** Square, Circle, Diamond, Triangle and Hexagon.
+- **Flowchart:** Stadium (start and end), Parallelogram (input and output), the page shape with a wavy bottom edge, Cylinder (a database) and Trapezoid (a manual step).
+- **Other:** Star, Cloud and Bubble (a speech bubble).
 
 <AppNote app="livediagram">
-  In Diagram mode the category also ends with the **BPMN** notation, a group of its own that stays
-  closed until you open it.
+  In Diagram mode there are more sets between Flowchart and Other, one for each common diagramming
+  notation: **BPMN** (the [BPMN](/help/palette/bpmn/) notation), **UML**, **Entities** (the
+  [Entity](/help/palette/entities/) with attributes, relationships and crow's-foot connectors),
+  **Architecture** and **Wireframe**. A shape a notation uses shows in its set even when another set
+  has it too.
 </AppNote>
+
+<Tip>
+  Looking for a router, switch, firewall, server, laptop or Wi-Fi access point? Network devices are
+  in the [Icons](/help/palette/icons/) category's **Computing** set, not in Shapes. Search Icons for
+  the device by name.
+</Tip>
+
+<AppNote app="livedocuments">
+  On a slide or an infographic, **Basic** also holds the **Polygon**, **Arrow** and **Line**.
+</AppNote>
+
+Shapes opens on **Basic** the first time, then on the set you used last, in this browser. Its search looks through every set at once and shows what it finds under each set's name, with the number found beside each set. Point at a shape and the bar at the bottom names it, says what it does and shows its key (**R** for Square, **O** for Circle, **D** for Diamond).
 
 <Figure caption="A sample of the shape kinds the Shapes category offers.">
   <ShapeGallery />

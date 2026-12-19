@@ -38,6 +38,33 @@ describe('PlanCardMenu', () => {
     expect(onTrash).toHaveBeenCalledOnce();
   });
 
+  // items.md "Merging cards": Merge Into… sits before Trash, an Editor's.
+  it('offers Merge Into… before Trash', () => {
+    const onMerge = vi.fn();
+    render(
+      <PlanCardMenu
+        at={{ x: 10, y: 10 }}
+        title="Ship"
+        canEdit
+        columns={[]}
+        onOpen={vi.fn()}
+        onDuplicate={vi.fn()}
+        onMove={vi.fn()}
+        onTrash={vi.fn()}
+        onArchive={vi.fn()}
+        onFlag={vi.fn()}
+        onMerge={onMerge}
+        onClose={vi.fn()}
+      />,
+    );
+    const names = screen
+      .getAllByRole('button')
+      .map((b) => b.getAttribute('aria-label') ?? b.textContent);
+    expect(names.indexOf('Merge Into…') + 1).toBe(names.indexOf('Trash'));
+    fireEvent.click(screen.getByRole('button', { name: 'Merge Into…' }));
+    expect(onMerge).toHaveBeenCalledOnce();
+  });
+
   it('opens the card’s type from Edit Card Type', () => {
     const onEditType = vi.fn();
     render(
@@ -87,6 +114,27 @@ describe('PlanCardMenu', () => {
     cleanup();
     menu(false, false);
     expect(rows()).toEqual(['Open']);
+  });
+
+  it('opens Merge Into… on the card from the host, where the plan offers merging', () => {
+    const item = { id: 'i1', type: 'task', key: 1, rev: 1, fields: { title: 'T', status: 'todo' } };
+    const startMerge = vi.fn();
+    const plan = {
+      items: new Map([['i1', item as unknown as Item]]),
+      types: ITEM_TYPES,
+      startMerge,
+    } as unknown as PlanContextValue;
+    render(
+      <PlanCardMenuHost
+        menu={{ itemId: 'i1', at: { x: 0, y: 0 } }}
+        plan={plan}
+        setup={{ columns: [] } as unknown as PlanBoardSetup}
+        canEdit
+        onClose={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Merge Into…' }));
+    expect(startMerge).toHaveBeenCalledWith('i1');
   });
 
   // docs/specs/026-plan/item-types.md "An item type": Move To never offers a status the card's type leaves out.

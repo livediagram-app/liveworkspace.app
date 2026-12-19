@@ -1,4 +1,4 @@
-import { DATA_EXPORT_CATEGORY } from '@liveworkspace/settings/account';
+import { DATA_EXPORT_CATEGORY, COOKIE_CHOICE_ROW_TEXT } from '@liveworkspace/settings/account';
 import { PLATFORM_SITE } from '@liveworkspace/sites';
 import type { HelpArticleKey } from '@/lib/help-articles';
 import {
@@ -10,7 +10,7 @@ import type {
   SettingsIconId,
 } from '@liveworkspace/workbench/components/dialogs/settings/settings-icons';
 import type { TelemetryCategory } from '@liveknowledge/api-schema';
-import { connectTabShown, type UserPreferences } from '@/lib/user-preferences';
+import type { UserPreferences } from '@/lib/user-preferences';
 import {
   KNOWLEDGE_TOURS,
   KNOWLEDGE_TOUR_COPY,
@@ -246,6 +246,10 @@ export type SettingsResetSettingsRowSpec = RowBase & { kind: 'resetSettings' };
 // a place. Not a preference: the shared Explorer reads and writes them on the index.
 export type SettingsDefaultFoldersRowSpec = RowBase & { kind: 'defaultFolders' };
 
+// Cookie Choice (liveworkspace/docs/specs/008-telemetry/telemetry.md "Changing it"): this address's cookie choice,
+// drawn by @liveworkspace/settings-ui's CookieChoiceRow. Not a preference: the choice is the `lw_consent` cookie.
+export type SettingsCookieChoiceRowSpec = RowBase & { kind: 'cookieChoice' };
+
 export type SettingsRowSpec =
   | SettingsToggleRowSpec
   | SettingsToggleGroupRowSpec
@@ -260,7 +264,8 @@ export type SettingsRowSpec =
   | SettingsIdentityRowSpec
   | SettingsResetSettingsRowSpec
   | SettingsDeleteAccountRowSpec
-  | SettingsDefaultFoldersRowSpec;
+  | SettingsDefaultFoldersRowSpec
+  | SettingsCookieChoiceRowSpec;
 
 export type SettingsCategorySpec = {
   id: SettingsCategoryId;
@@ -316,7 +321,7 @@ function uiScalePartRow(
   };
 }
 
-// The Get Started tours' switches (docs/specs/007-editor/knowledge-tours.md "Settings"): one over them all, on while any
+// The Learn tours' switches (docs/specs/007-editor/knowledge-tours.md "Settings"): one over them all, on while any
 // is untaken (off takes every one, on forgets every record), and one per tour nested under it (off takes it, on
 // forgets it). Each is INVERTED against its stored preference: the switch asks "offer me this tour?", the preference
 // records "taken". The telemetry tokens track the PREFERENCE, not the switch: switching ON is '<Tour>SeenOff'.
@@ -327,7 +332,7 @@ function knowledgeToursSwitch(): SettingsToggleRowSpec {
     kind: 'toggle',
     key: 'knowledgeToursSeen',
     section: KNOWLEDGE_TOURS_SECTION,
-    label: 'Get Started Tours',
+    label: 'Learn Tours',
     description: 'All six tours at once.',
     keywords: 'tour tours walkthrough tutorial get started onboarding learn replay show me',
     event: { category: 'UI', on: 'KnowledgeToursSeenOff', off: 'KnowledgeToursSeenOn' },
@@ -396,21 +401,6 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         read: (p) => p.dockButtonNames !== false,
         write: (p, v) => ({ ...p, dockButtonNames: v }),
         event: { category: 'UI', on: 'DockButtonNamesOn', off: 'DockButtonNamesOff' },
-      },
-      {
-        // The knowledgebase footer's Connect MCP tab (docs/specs/030-knowledgebase/mcp-connect.md "Closing the tab"):
-        // its own X turns this off, here it comes back. Yours alone, in every knowledgebase.
-        kind: 'toggle',
-        key: 'showConnectMcp',
-        keywords:
-          'connect mcp tab footer ai app agent claude chatgpt cursor hide show close remove x views',
-        section: 'Interface',
-        label: 'Show Connect MCP',
-        description:
-          'The Connect MCP tab beside Pages, Ask and Insights in every knowledgebase. Its X turns this off.',
-        read: (p) => connectTabShown(p),
-        write: (p, v) => ({ ...p, showConnectMcp: v }),
-        event: { category: 'UI', on: 'ConnectMcpTabOn', off: 'ConnectMcpTabOff' },
       },
       // UI scale (docs/specs/007-editor/ui-scale.md): the working chrome only,
       // never the canvas, dialogs or menus. The master sets every part; each
@@ -544,7 +534,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
     ],
   },
   {
-    // The Get Started tours (docs/specs/007-editor/knowledge-tours.md "Settings"): started from the footer's Get Started
+    // The Learn tours (docs/specs/007-editor/knowledge-tours.md "Settings"): started from the footer's Learn
     // button, each switch on until its tour is taken. Nothing else lives here: the element tours and the Pages tour are
     // retired (element-tours.md, pages-tour.md).
     id: 'tours',
@@ -553,7 +543,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
     aliases: ['/tours'],
     sectionNotes: {
       [KNOWLEDGE_TOURS_SECTION]: {
-        note: 'Start a tour from Get Started in the bottom bar. A switch is on until you have taken its tour.',
+        note: 'Start a tour from Learn in the bottom bar. A switch is on until you have taken its tour.',
       },
     },
     rows: [
@@ -842,6 +832,8 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         write: (p, v) => ({ ...p, telemetryEnabled: v }),
         event: { category: 'UI', on: 'TelemetryOn', off: 'TelemetryOff' },
       },
+      // Cookie Choice: the notice's Accept and Decline in place (Work Tracker 1946).
+      { kind: 'cookieChoice', ...COOKIE_CHOICE_ROW_TEXT },
     ],
   },
 ];

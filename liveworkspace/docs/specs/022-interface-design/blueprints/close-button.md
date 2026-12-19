@@ -26,8 +26,9 @@ each product's `@<product>/ui` and the Explorer's `ui/Dialog.tsx`, which re-expo
 - `HeroDialogHeader` already centres its actions down its 100 px band. Headers that set `--hero-centre-end` grew by
   1.5rem, the circle's extra width: Settings with its switch 18.5rem, Automations with GitHub 19.5rem, Upgrade
   15.5rem, the tile picker 6rem.
-- Tools (`ToolsView.tsx`) and Get Started (`GetStartedPopover.tsx`) pin the close in the corner: their hero headers
-  keep `max-sm:pr-16` so a phone's title stops short of it.
+- Tools (`ToolsView.tsx`) pins the close in the corner: its hero header keeps `max-sm:pr-16` so a phone's title stops
+  short of it. Learn (`LearnModal.tsx`) is a `Dialog`, its close drawn by `HeroDialogHeader`'s `onClose` as every
+  dialog's is.
 - The start panel (`packages/workbench/src/components/start/StartPanel.tsx`): Help and the close sit `right-3`,
   centred down the band from `sm` (`sm:top-1/2 sm:-translate-y-1/2`), beside the title's row on a phone; the header
   keeps `pr-28` and the title row `max-sm:pr-24`.

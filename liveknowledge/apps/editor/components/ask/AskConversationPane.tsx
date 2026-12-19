@@ -4,7 +4,7 @@
 // question a dark bubble at the right, each answer a card, a Knowledge Gap card for each part no page covers, the
 // question field at the foot, and beside them the passages of the answer showing. Nothing here renders while an
 // answer streams: the stream draws itself (StreamingAnswer) and the turn list is the same list until it ends.
-import { AiCreditsNotice, useAiCreditsLine, useAiCreditsUsedUp } from './AiCreditsNotice';
+import { AiCreditsNotice, useAiCreditsCost } from './AiCreditsNotice';
 import { openAiSettingsFrom } from './AiSettingsButton';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AskSource } from '@liveknowledge/api-schema';
@@ -78,11 +78,10 @@ export function AskConversationPane({
         : (settings.usesProvider ?? settings.provider)
       : 'built-in'
     : undefined;
-  // With Pro on, built-in AI spends one of the owner's AI credits a question (tiers.md): the box's foot says so, and
+  // With Pro on, built-in AI spends one of the owner's AI credits a question (tiers.md): the AI pill says so, and
   // once they are used up the notice under the box says it all.
-  const creditLine = useAiCreditsLine(session.documentId);
+  const cost = useAiCreditsCost(session.documentId);
   const onBuiltIn = provider === 'built-in';
-  const usedUp = useAiCreditsUsedUp(session.documentId);
   const last = turns[turns.length - 1];
   // The last answer's failure, for the AI pill (a key the provider refused); one per turn, gone with the next.
   const lastFailure = useMemo(
@@ -274,7 +273,7 @@ export function AskConversationPane({
                 documentId={session.documentId}
                 manageAi={rights.manageAi}
                 failure={lastFailure}
-                cost={usedUp ? null : creditLine}
+                cost={cost}
               />
             )}
             {onBuiltIn ? (
@@ -313,6 +312,7 @@ export function AskConversationPane({
           confirmLabel="Save as Page"
           pages={pages}
           initial={pages.some((page) => page.id === activePageId) ? activePageId : undefined}
+          help="ask"
           onPick={save}
           onClose={() => setSaving(null)}
         />

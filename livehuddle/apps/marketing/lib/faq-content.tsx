@@ -1,3 +1,4 @@
+import { AI_CREDITS_ALLOWANCE } from '@liveworkspace/marketing-site/lib/ai-credits-words';
 import {
   lucideArrowUpDown,
   lucideGift,
@@ -338,7 +339,10 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'Can I ask AI about a Space?',
-        a: 'Yes, once you sign in. Ask AI, in the Tools, answers a question from the open space’s own words, such as its rooms’ names and the words on its pieces, and shows where each answer came from. It runs on built-in AI with a daily allowance, or on your own or your team’s AI key.',
+        a:
+          'Yes, once you sign in. Ask AI, in the Tools, answers a question from the open space’s own words, such as its rooms’ names and the words on its pieces, and shows where each answer came from. It runs on built-in AI within ' +
+          AI_CREDITS_ALLOWANCE +
+          ', or on your own or your team’s AI key.',
       },
       {
         q: 'Is there an API?',
@@ -413,13 +417,13 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             A space kept only in your browser goes with it, so share it or sign in first. Share
-            syncs a space online in one step, and after you sign in livehuddle offers to move every
-            browser-only space into your account. Spaces saved to your account are never touched.
-            See <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
+            syncs a space online in one step, and once you are signed in Sync Space moves it into
+            your account. Spaces saved to your account are never touched. See{' '}
+            <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
           </>
         ),
         aText:
-          'A space kept only in your browser goes with it, so share it or sign in first. Share syncs a space online in one step, and after you sign in livehuddle offers to move every browser-only space into your account. Spaces saved to your account are never touched. See Offline Mode.',
+          'A space kept only in your browser goes with it, so share it or sign in first. Share syncs a space online in one step, and once you are signed in Sync Space moves it into your account. Spaces saved to your account are never touched. See Offline Mode.',
       },
       {
         q: 'Is my work saved automatically?',

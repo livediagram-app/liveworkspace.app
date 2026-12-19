@@ -73,6 +73,13 @@ fails the digest, or moves the copy to a revision the api then refuses `stale_ba
 sequences `tab-saved` as a mutation op (after the save's ops, logged for a reconnecting peer's catch-up), relays it
 only from an Editor, and the room's ledger does not track it.
 
+## A save asking for a refetch
+
+A `tab-saved` may carry `refetch: true` (the shared `TabSavedOp` in `@liveworkspace/api-schema/tab-delta`): the sender's
+save was too large for the room to relay its ops (livedesign's delta-saves.md "A save too large to relay"), so its
+digest proves nothing. A session with that tab loaded, whatever its role, reads the tab again in place, as a resync
+does, keeping what was edited here and not saved yet; it never adopts such a save as its base copy.
+
 ## Drafts of unsaved changes
 
 The unload flush writes a draft of each tab it sends (an Editor's, of a cloud document, over a held base copy) in this

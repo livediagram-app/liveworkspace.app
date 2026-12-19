@@ -189,8 +189,9 @@ export function namingProblems(names: readonly string[]): string[] {
   return problems;
 }
 
-// The core verbs whose subject is the app's tools themselves.
+// The core verbs whose subject is the app's tools themselves, and view_image, whose picture may be any app's.
 const CORE_SUBJECTLESS: ReadonlySet<string> = new Set([
+  'view_image',
   'list_app_tools',
   'read_with_app_tool',
   'change_with_app_tool',

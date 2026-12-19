@@ -5,6 +5,8 @@ import { sizeText } from '@liveworkspace/agent-verbs/images/gallery';
 import { defineVerb, VerbRefusal } from '../define';
 import { uploadForPlan } from '../images/plan-upload';
 import { projectOf } from './shared';
+import { createImageGetVerb } from '@liveworkspace/agent-verbs/verbs/image-get';
+import { resolveProject } from '../addressing';
 
 export const imageAdd = defineVerb({
   id: 'image.add',
@@ -58,4 +60,12 @@ export const imageAdd = defineVerb({
     ],
     prints: 'the image: id, pixels, size, name',
   },
+});
+
+// `image get` (liveworkspace/docs/specs/023-cli/cli.md "Pictures"): one picture a plan holds, saved to a file.
+export const imageGet = createImageGetVerb({
+  cli: 'liveplanner',
+  app: 'liveplanner.app',
+  word: 'plan',
+  resolveItem: (ctx, input) => resolveProject(ctx.api, input, ctx.host, ctx.log),
 });

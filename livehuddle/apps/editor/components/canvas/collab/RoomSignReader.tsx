@@ -139,6 +139,7 @@ export function RoomSignReader({ elementId, onClose }: { elementId: string; onCl
         title={live.name}
         subtitle={subtitle}
         hero={roomSignHeroArt}
+        help="roomSign"
         onClose={onClose}
         widthClassName="max-w-[440px]"
         data-element-reader={elementId}
@@ -218,6 +219,7 @@ export function RoomSignReader({ elementId, onClose }: { elementId: string; onCl
       title={live.name}
       subtitle={subtitle}
       hero={roomSignHeroArt}
+      help="roomSign"
       footer={footer}
       onClose={onClose}
       widthClassName="max-w-[440px]"

@@ -172,23 +172,28 @@ describe('holdOpen (Work Tracker #668)', () => {
 // Work Tracker 1845: Tidy Up is a corner tool someone may unpin. Pinned, the replay presses its button; unpinned, it
 // opens Tidy Up from Tools, as a press on its icon would, hung from the Tools button.
 describe('the Tidy Up openable', () => {
-  it('presses the pinned button, else opens Tidy Up from Tools', async () => {
+  it('presses the pinned button, else opens Tools at Tidy Up', async () => {
     const { usePublishClusterTools } =
       await import('@liveworkspace/workbench/components/chrome/cluster-tools');
-    const { render, cleanup } = await import('@testing-library/react');
+    const { takeToolsView, useToolsViewRequest } =
+      await import('@liveworkspace/workbench/components/chrome/tools-door');
+    const { act, render, cleanup } = await import('@testing-library/react');
     const { tidyUpClusterTool } = await import('../canvas/corner-tools');
-    const onToggle = vi.fn();
+    const seen: { asked: ReturnType<typeof useToolsViewRequest> } = { asked: null };
     function Corner() {
-      usePublishClusterTools('corner-tools', [tidyUpClusterTool({ open: false, onToggle })]);
+      usePublishClusterTools('corner-tools', [tidyUpClusterTool()]);
+      seen.asked = useToolsViewRequest();
       return null;
     }
     render(<Corner />);
     const tools = document.createElement('button');
     tools.setAttribute('data-tools-button', '');
     document.body.append(tools);
-    // Unpinned: no button of its own, so Tools opens it.
-    OPENABLES['tidy-up']!.toggle();
-    expect(onToggle).toHaveBeenCalledWith(tools);
+    // Unpinned: no button of its own, so Tools opens at it.
+    act(() => OPENABLES['tidy-up']!.toggle());
+    expect(seen.asked?.id).toBe('tidy-up');
+    const asked = seen.asked;
+    if (asked) act(() => takeToolsView(asked));
     // Pinned: its own button is pressed.
     const pinned = document.createElement('button');
     pinned.setAttribute('data-tour-id', 'tidy-up');
@@ -197,7 +202,7 @@ describe('the Tidy Up openable', () => {
     document.body.append(pinned);
     OPENABLES['tidy-up']!.toggle();
     expect(pressed).toHaveBeenCalled();
-    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(seen.asked).toBeNull();
     cleanup();
   });
 });

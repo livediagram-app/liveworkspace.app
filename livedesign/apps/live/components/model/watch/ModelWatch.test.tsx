@@ -135,18 +135,33 @@ describe('3D Watch It Built', () => {
     vi.useRealTimers();
   });
 
-  it('offers Get Started with the topics, and plays the one picked', async () => {
+  it('offers Learn with the topics, plays the one picked, and comes back to Learn after it', async () => {
     const { ModelWatchHost } = await import('./ModelWatchHost');
     const { tourOffer } = await import('@liveworkspace/workbench/components/tour/tour-offer');
+    const learn = await import('@liveworkspace/workbench/components/tour/learn-store');
     const v = modelView([]);
     render(<ModelWatchHost view={v.view} />);
     const offer = tourOffer();
     expect(offer?.label).toBe('Watch It Built');
     act(() => offer!.start());
-    expect(screen.getByText('The Basics')).toBeTruthy();
-    fireEvent.click(screen.getByText('Make a Keyring'));
+    expect(learn.learnIsOpen()).toBe(true);
+    expect(learn.learnLessons().map((l) => [l.title, l.kind, l.done])).toEqual(
+      MODEL_TOPICS.map((t) => [t.title, 'watch', false]),
+    );
+    act(() => {
+      learn.closeLearn();
+      learn
+        .learnLessons()
+        .find((l) => l.title === 'Make a Keyring')!
+        .start();
+    });
     expect(JSON.parse(localStorage.getItem('livedesign:model-watch-taken')!)).toEqual([
       'model-keyring',
     ]);
+    expect(learn.learnLessons().find((l) => l.title === 'Make a Keyring')?.done).toBe(true);
+    // Your Turn on the replay: back to Learn.
+    fireEvent.click(await screen.findByRole('button', { name: 'Your Turn' }));
+    expect(learn.learnIsOpen()).toBe(true);
+    act(() => learn.resetLearnForTests());
   });
 });

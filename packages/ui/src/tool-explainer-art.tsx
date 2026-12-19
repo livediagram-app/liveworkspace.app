@@ -254,3 +254,74 @@ export const slideDeckArt = (
     <path d="M28 56 l10 8 -10 8 z" className={BRAND} />
   </Art>
 );
+
+/** Reader Insights: a shared slide watched by an eye, and beside it each slide's reach as a falling row of bars, the
+ *  biggest drop in amber (Work Tracker 1933). */
+export const readerInsightsArt = (
+  <Art label="A shared deck and how far its readers got, slide by slide">
+    <rect x="18" y="30" width="96" height="62" rx="9" className={CARD} strokeWidth={1.5} />
+    <rect x="30" y="42" width="40" height="6" rx="3" className={BRAND} />
+    <rect x="30" y="54" width="70" height="4" rx="2" className={LINE} />
+    <rect x="30" y="63" width="56" height="4" rx="2" className={LINE} />
+    <rect x="30" y="74" width="30" height="8" rx="4" className={SOFT} />
+    <g className={FLOAT} style={FLOAT_STYLE}>
+      <circle cx="110" cy="30" r="15" className={BRAND} />
+      <path
+        d="M101 30 q9 -8 18 0 q-9 8 -18 0 z"
+        className="fill-white stroke-white"
+        strokeWidth={1}
+        strokeLinejoin="round"
+      />
+      <circle cx="110" cy="30" r="3" className={BRAND} />
+    </g>
+    {[56, 52, 46, 26, 22, 20].map((h, i) => (
+      <rect
+        key={i}
+        x={148 + i * 19}
+        y={98 - h}
+        width="13"
+        height={h}
+        rx="3"
+        className={i === 3 ? 'fill-amber-400' : i < 3 ? BRAND : SOFT}
+      />
+    ))}
+    <rect x="144" y="100" width="118" height="2" rx="1" className={LINE} />
+  </Art>
+);
+
+/** Bulk Create: a list's rows run along a dashed path into a fan of pages, each the same card with its own name. */
+export const bulkCreateArt = (
+  <Art label="A list of rows becoming one page each">
+    <rect x="16" y="22" width="84" height="76" rx="9" className={CARD} strokeWidth={1.5} />
+    <rect x="16" y="22" width="84" height="16" rx="9" className={SOFT} />
+    {[46, 60, 74, 88].map((y, i) => (
+      <g key={y}>
+        <rect x="24" y={y} width="26" height="5" rx="2.5" className={i === 0 ? BRAND : LINE} />
+        <rect x="58" y={y} width="34" height="5" rx="2.5" className={LINE} />
+      </g>
+    ))}
+    <path
+      d="M104 60 C 124 60, 128 60, 146 60"
+      className={STROKE_BRAND}
+      strokeWidth={2}
+      strokeDasharray="4 5"
+      strokeLinecap="round"
+    />
+    {[0, 1, 2].map((i) => (
+      <g key={i} className={i === 2 ? FLOAT : undefined} style={i === 2 ? FLOAT_STYLE : undefined}>
+        <rect
+          x={156 + i * 26}
+          y={18 + i * 6}
+          width="58"
+          height="80"
+          rx="7"
+          className={`${CARD} ${i < 2 ? 'opacity-80' : ''}`}
+          strokeWidth={1.5}
+        />
+        <circle cx={185 + i * 26} cy={44 + i * 6} r="10" className={SOFT} />
+        <rect x={168 + i * 26} y={62 + i * 6} width="34" height="6" rx="3" className={BRAND} />
+        <rect x={172 + i * 26} y={74 + i * 6} width="26" height="4" rx="2" className={LINE} />
+      </g>
+    ))}
+  </Art>
+);

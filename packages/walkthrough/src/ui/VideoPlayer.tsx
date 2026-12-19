@@ -9,6 +9,7 @@ import {
   Button,
   LinkIcon,
   PublicLinkPopover,
+  HeaderHelpLink,
   VideoDialog,
   formatRelativeTime,
 } from '@liveworkspace/ui';
@@ -37,6 +38,13 @@ export function VideoPlayer({
   return (
     <>
       <VideoDialog
+        help={
+          <HeaderHelpLink
+            href="/help/collaboration/walkthroughs/"
+            title="Learn about walkthroughs"
+            description="Recording one, watching it back, and sharing a link."
+          />
+        }
         art={walkthroughHeroArt}
         title={w.title}
         meta={`${formatClock(w.durationMs)} · ${by} · ${formatRelativeTime(now - w.createdAt)}`}

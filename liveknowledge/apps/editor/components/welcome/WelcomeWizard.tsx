@@ -4,7 +4,7 @@
 // picks its theme, AI Editing and Review Period in three short steps, each the setting its own door changes later. A
 // centred modal of one steady height (a sheet on a phone) under the shared hero header, the steps' row, the step
 // sliding in, and Skip, Back and Next or Finish. Fetched only when it first shows (WelcomeHost).
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import { Button, DialogFooter, HoverCard } from '@liveknowledge/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
@@ -13,7 +13,6 @@ import { useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { useAskSession } from '@/components/ask/useAskSession';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import { pageKnowledgeStore } from '@/lib/knowledge/page-knowledge-store';
-import { knowledgeStyleStore } from '@/lib/knowledge-style/knowledge-style-store';
 import {
   BACK,
   FINISH,
@@ -23,7 +22,6 @@ import {
   SKIP_HINT,
   STEP_WORDS,
   welcomeSubtitle,
-  welcomeName,
   welcomeTitle,
 } from '@/lib/knowledge-welcome/welcome-words';
 import { AiEditingStep } from './AiEditingStep';
@@ -33,6 +31,7 @@ import { WelcomeStepRow } from './WelcomeStepRow';
 import type { WelcomeDoors } from '@/lib/knowledge-welcome/welcome-save';
 import { useWelcomeDraft, type WelcomeSession } from './useWelcomeDraft';
 import { welcomeHeroArt } from './welcome-art';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 // Next, Finish and Saving share one width, so Back never moves as the last step arrives.
 const PRIMARY_WIDTH = 'min-w-[4.5rem]';
@@ -77,8 +76,6 @@ export function WelcomeWizard({
   const { step, steps, at, busy } = draft;
   const words = STEP_WORDS[step];
   const last = at === steps.length - 1;
-  // The style as saved when the wizard opened: every theme card is drawn in its typefaces.
-  const [saved] = useState(() => knowledgeStyleStore.styleOf(session.documentId));
 
   // The step's heading takes the focus as it arrives (not on the first, where the dialog's own focus stands).
   const heading = useRef<HTMLHeadingElement>(null);
@@ -106,6 +103,7 @@ export function WelcomeWizard({
         titleId={titleId}
         title={welcomeTitle(session.name)}
         subtitle={welcomeSubtitle(steps.length)}
+        help={<HelpArticleLink article="welcome" variant="header" />}
         onClose={draft.skip}
         underHandle
       />
@@ -132,8 +130,6 @@ export function WelcomeWizard({
         </div>
         {step === 'theme' ? (
           <ThemeStep
-            style={saved}
-            title={welcomeName(session.name)}
             theme={draft.choices.theme}
             labelledBy={headingId}
             disabled={busy}

@@ -126,6 +126,10 @@ export type MovablePanelProps<HelpKey extends string = string> = {
   // A dimmed scrim behind the shown popover (PopoverScrim): a press on it closes the popover and focus goes back to
   // its button. The Explorer panel's, on every screen size.
   popoverScrim?: boolean;
+  // Drawn inside the footer's Tools as a tool's view (liveworkspace/docs/specs/004-index/footer-tools-menu.md "A tool
+  // drawn by its editor"): the body alone, filling the view, with no header of its own (Tools' band names the tool and
+  // closes it), no frame, no placement, and no outside-press or Escape handling (Tools has both).
+  inTools?: boolean;
   // Whether the button that owns this popover has it open.
   popoverOpen?: boolean;
   // Close the popover on any press outside it, as a menu does. The button

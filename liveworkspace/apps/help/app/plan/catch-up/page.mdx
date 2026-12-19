@@ -1,0 +1,64 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Catch Up on a Plan',
+  description:
+    'See what other people changed on a plan since you last looked: cards finished, new, moved back, now overdue and discussed, each a press away.',
+  path: '/help/plan/catch-up/',
+});
+
+<ArticleLayout
+  path="plan/catch-up"
+  title="Catch Up on a Plan"
+  description="What other people changed on a plan while you were away, grouped so the important things come first."
+  categoryTitle="Plan"
+  categorySlug="plan"
+>
+
+**Catch Up** answers "what happened on this plan since I last looked?". It reads the history every card already keeps (see [Card Activity](/help/plan/card-activity/)) and the comments on its cards, and lists the cards other people changed, grouped so finished and stuck work comes first. Your own changes are left out.
+
+## Open Catch Up
+
+Open **Tools** at the bottom right of the editor and pick **Catch Up**, first in **Collaborate** ("What changed since you last looked."). Everyone who can see the plan can use it, Viewers included: it only reads. Its icon shows how many cards others changed since your last visit, and no number when there is nothing new.
+
+## Pick How Far Back
+
+The switch at the top picks the range:
+
+- **Last Visit** (the default): since you last closed this plan on this device. Your last visit is kept in this browser, set when you close the plan or press **Mark All Seen**, never when you open it, so the number stays after a reload. The first time you open a plan on a device, it shows the last 7 days. A last visit more than 30 days ago shows the last 30 days.
+- **Yesterday**: from the start of yesterday.
+- **Last 7 Days**: the last seven days.
+
+A line under it sums the range up, such as "Since Tuesday: 9 cards finished, 4 new, 3 moved back, 2 now overdue, 12 comments".
+
+## The Groups
+
+Each card is listed once, under the first group it belongs to:
+
+- **Finished**: moved into a done column, and still there.
+- **New**: made in the range.
+- **Moved Back or Blocked**: moved to an earlier column (back from Done, or from In Progress to Not Started, or left on a board), or flagged.
+- **Now Overdue**: its due date passed in the range and it isn't done.
+- **Discussed**: someone commented on it.
+- **Other Changes**: anything else, folded away until you open it.
+
+Each row shows the card's number and title, what happened ("Moved to Done", "Review → Doing", "3 comments"), who did it and when. Press a row to open the card.
+
+## Mark All Seen
+
+When you've read it all, press **Mark All Seen** beside the summary line. Your last visit moves to now, the list empties and the number on the icon goes.
+
+## Summarise with AI
+
+Signed in, with AI on, press **Summarise with AI** for two sentences on what mattered most. Only the counts and the numbers and titles of a few cards are sent. It runs on your own AI key when you have one, otherwise on built-in AI, sharing Ask AI's questions for the day; with AI credits on, it spends one. It's hidden when you've turned AI off in Settings, and when you're signed out.
+
+## A Plan Kept Offline
+
+A plan kept Offline keeps no card history, so Catch Up says it needs a plan saved to the cloud.
+
+## With a Keyboard or Screen Reader
+
+Press **Tab** to move from the range switch to **Mark All Seen**, **Summarise with AI** and each card's row, and **Enter** to open a card. Each group has its own heading, and **Other Changes** is a button that opens its list. A screen reader hears the summary line again whenever the range changes, and each row as one sentence, such as "WI-12 Fix sign-in, Moved to Done, by Sam, 2h ago".
+
+</ArticleLayout>

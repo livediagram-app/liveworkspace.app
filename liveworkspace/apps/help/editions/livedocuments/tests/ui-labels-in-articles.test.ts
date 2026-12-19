@@ -55,6 +55,12 @@ const AUTOMATIONS_PACKAGES = [
 const WALKTHROUGH_PACKAGES = [
   `${ROOT}/../packages/walkthrough/src`,
   `${ROOT}/../packages/capture/src`,
+  // Send Feedback (troubleshooting/send-feedback): its window and capture overlay.
+  `${ROOT}/../packages/feedback/src`,
+  // Upgrade and Pro for Teams (@liveworkspace/subscription-ui, account-and-data/pro) and Ask AI's panel
+  // (@liveworkspace/ask, tools/ask-ai), opened from every editor.
+  `${ROOT}/../packages/subscription-ui/src`,
+  `${ROOT}/../packages/ask/src`,
 ];
 
 // Every printed spelling per lowercase key: two surfaces can print one name

@@ -9,6 +9,7 @@ import {
   ITEM_BULK_MAX,
   applyPatch,
   fieldsWithinBounds,
+  readItemMerge,
   readItemPatch,
   type Item,
   type ItemPatchOf,
@@ -36,6 +37,7 @@ import {
 } from './item-route-kit';
 import { writeItemsWithRetry } from './item-write-loop';
 import { historyTagOf } from './item-history-route';
+import { mergeStamped, moveMergedThreads, prepareMerge } from './item-merge';
 
 // A refusal that names the item it is about.
 function rejectedFor(id: string, error: ItemRejection, field?: string, message?: string): Response {
@@ -69,6 +71,11 @@ export async function patches(ctx: PlanRouteContext, projectId: string): Promise
   const wanted = readPatches(body.items, caller.bounds);
   if (wanted instanceof Response) return wanted;
   if (caller.scope && wanted.some((w) => !caller.scope!.has(w.id))) return itemNotFound();
+  // A merge (docs/specs/026-plan/items.md "Merging cards"): an Editor's, moving every link, recorded on both cards.
+  const merge = readItemMerge(body.merge);
+  if (merge === 'invalid') return badRequest('merge must name two different cards');
+  const merging = merge ? await prepareMerge(ctx, caller, projectId, wanted, merge) : null;
+  if (merging instanceof Response) return merging;
   const undo = body.undo === true;
   const by = await writer(ctx, caller.owner);
   const now = Date.now();
@@ -76,7 +83,7 @@ export async function patches(ctx: PlanRouteContext, projectId: string): Promise
     ctx,
     caller,
     projectId,
-    wanted,
+    merging?.patches ?? wanted,
     async (pending, stored, read) => {
       // On the first read, a missing item refuses the request; a retried one deleted meanwhile is left out.
       if (read.attempt === 1 && read.missing > 0) return itemNotFound();
@@ -86,6 +93,10 @@ export async function patches(ctx: PlanRouteContext, projectId: string): Promise
         const at = nexts.get(id) ?? stored.get(id)!;
         nexts.set(id, applyPatch(at, mappedWrite(caller, at, patch, undo), { now, by }));
       }
+      // The kept card is edited by the merge even when it takes no value from the other side: stamped now, so its
+      // history's `merged` entry carries this write's time and person.
+      const kept = merge ? nexts.get(merge.keep) : undefined;
+      if (merge && kept) nexts.set(merge.keep, mergeStamped(kept, { now, by }));
       // Every item is checked before any of this attempt's batch is written.
       for (const [id, next] of nexts) {
         if (excludedStatus(caller, next, stored.get(id)!, undo))
@@ -119,10 +130,14 @@ export async function patches(ctx: PlanRouteContext, projectId: string): Promise
       if (foreign) return rejectedFor(foreign.id, 'field_value_invalid', foreign.field);
       return nexts;
     },
-    { tag: historyTagOf(ctx, undo) },
+    { tag: historyTagOf(ctx, undo), ...(merging ? { extra: merging.history } : {}) },
   );
   if (result instanceof Response) return result;
   console.info('[items] patched', { projectId, count: result.done.size });
+  if (merge && result.done.has(merge.from)) {
+    const threads = await moveMergedThreads(ctx, caller, projectId, merge);
+    console.info('[items] merged', { projectId, cards: result.done.size, threads });
+  }
   const answer: ItemsResponse = {
     items: forCaller(caller, [...result.done.values()]),
     rev: result.rev,

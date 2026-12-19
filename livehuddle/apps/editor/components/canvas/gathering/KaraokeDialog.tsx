@@ -22,6 +22,7 @@ import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 import { signingKeyOf } from '../collab/useNoteSigner';
 import { karaokeHeroArt } from './gathering-hero-art';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 const OWN = 'own';
 const FIELD =
@@ -66,6 +67,7 @@ export default function KaraokeDialog({
           titleId={titleId}
           title="Sing"
           subtitle="The lyrics show on the nearest Screen while you hold the mic."
+          help={<HelpArticleLink article="gamesAndPlay" variant="header" />}
           onClose={onClose}
         />
         <div className="flex flex-col gap-3 px-6 py-5">

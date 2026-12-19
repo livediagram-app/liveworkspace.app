@@ -32,7 +32,6 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@liveworkspace/agent-markdown": "workspace:*",
-    "@liveworkspace/api-schema": "workspace:*"
+    "@liveworkspace/agent-markdown": "workspace:*"
   }
 }

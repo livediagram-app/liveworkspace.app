@@ -3,6 +3,7 @@
 // New {Type} (docs/specs/026-plan/item-types.md "Required fields"): a card whose type requires fields it lacks asks
 // for them before it is made: its title and each missing field, with the card panel's own controls. Create waits
 // until every one has a value; Cancel (or the cross, or Escape) makes nothing.
+import { CrossPlanCardField } from './cross-plan/CrossPlanCardField';
 import { useId, useState } from 'react';
 import {
   ITEM_TITLE_MAX,
@@ -51,7 +52,12 @@ export function RequiredFieldsDialog({
   };
   const items = plan?.items ?? new Map();
   return (
-    <PlanModal art={requiredFieldsHeroArt} title={`New ${type.label}`} onClose={() => onDone(null)}>
+    <PlanModal
+      art={requiredFieldsHeroArt}
+      title={`New ${type.label}`}
+      help="planCardTypes"
+      onClose={() => onDone(null)}
+    >
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -76,7 +82,18 @@ export function RequiredFieldsDialog({
           const linkTypes = f.kind === 'card' ? linkTypesOf(f) : [];
           return (
             <ItemDetailsRow key={f.id} label={f.label} htmlFor={id} required>
-              {linkTypes.length ? (
+              {f.kind === 'card' && f.linkPlan ? (
+                // Another plan's cards, searched there with the person's own access.
+                <CrossPlanCardField
+                  id={id}
+                  label={f.label}
+                  field={f}
+                  value={values[f.id]}
+                  ownerId={plan?.itemsScope?.ownerId ?? ''}
+                  disabled={false}
+                  onSave={(v) => set(f.id, v)}
+                />
+              ) : linkTypes.length ? (
                 <LinkedCardField
                   id={id}
                   label={f.label}

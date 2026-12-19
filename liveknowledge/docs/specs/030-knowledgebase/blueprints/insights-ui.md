@@ -254,7 +254,7 @@ Pages` under `unverified` and `Edits Any Page` under `any` (none under `suggest`
   `ask:<id>` or `remind-owners` (the button's busy look, one at a time), then `toast.info(emailResultText(result,
 kind, now))` and the overview read again; a thrown request is `emailFailureText` in the error callout.
 - **Questions.** `askedByText`: "Asked once" or "Asked N times", then "by people" and "the <agent>" for each agent
-  that asked, joined with commas and "and". Draft a Page is `useDraftPage(session, hasKey)` (ask-ui.md "Pages made
+  that asked, joined with commas and "and". Draft a Page is `useDraftPage(session, hasAi, aiOn)` (ask-ui.md "Pages made
   here"); the row stays until dismissed (`apiDismissKnowledgeQuestion`).
 - **Suggestions.** `suggestionLines`: `before` as removed lines (none for an `append`) and `after` as added lines,
   empty lines left out. A removed line is a `del` with "−", a strike and a rose tint; an added line an `ins` with

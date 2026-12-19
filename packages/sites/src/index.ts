@@ -1,4 +1,3 @@
-import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 // liveworkspace's sites (liveworkspace/docs/specs/010-site/site-switcher.md): the platform first, then each app. Every
 // app's logo switcher lists them in this order, so a new app is one row here.
 
@@ -485,50 +484,6 @@ export function explorerUrl(
   return `${origin}${EXPLORER_PATH}${tail ? `/${tail}` : ''}${query ? `?${query}` : ''}${
     fragment ? `#${fragment}` : ''
   }`;
-}
-
-// ---------- The site switcher on an Explorer page ---------------------------------------------------------------
-// On the Explorer, the logo's switcher keeps the person on the Explorer: each site's row opens that site's Explorer at
-// the same view (liveworkspace/docs/specs/010-site/site-switcher.md "On an Explorer page").
-
-// Query that speaks only on arrival, or hands over to one app's editor: never carried to another site.
-const EXPLORER_ARRIVAL_PARAMS = [
-  EXPLORER_FROM_PARAM,
-  'ended',
-  'trashed',
-  'title',
-  'convert',
-  'item',
-];
-
-/** Whether `site`'s Explorer has the view at `section` (the path under /explorer). Offline reads one app's
- *  offline list on its own origin, so liveworkspace.app has none; Images are every app's; Shapes and Walkthroughs are
- *  where an app keeps them (on liveworkspace.app, every app's). */
-function explorerHasView(site: Site, section: string): boolean {
-  const app = appOfSite(site.id);
-  if (!app) return section !== 'offline';
-  const items = APP_ITEMS[app];
-  if (section === 'offline') return items.offlinePath !== null;
-  // Images are the platform's: every app's Explorer shows them, read through another app's API where its own keeps
-  // none (one-explorer.md "A space's tabs", Work Tracker 1572).
-  if (section === 'images') return true;
-  if (section === 'shape-libraries') return items.shapeLibrariesPath !== null;
-  if (section === 'walkthroughs') return items.walkthroughsPath !== null;
-  return true;
-}
-
-/** On an Explorer page (`pathname` `/explorer` or under it, `search` its query), each site's link to its own Explorer
- *  at the same view: the path and the query kept, arrival-only query dropped, Home where the site lacks the view.
- *  Null off the Explorer, where the switcher links each site's home. */
-export function explorerSwitchHref(pathname: string, search = ''): ((site: Site) => string) | null {
-  const path = withoutTrailingSlashes(pathname);
-  if (path !== EXPLORER_PATH && !path.startsWith(`${EXPLORER_PATH}/`)) return null;
-  const section = path.slice(EXPLORER_PATH.length + 1);
-  const params = new URLSearchParams(search.replace(/^\?/, ''));
-  for (const key of EXPLORER_ARRIVAL_PARAMS) params.delete(key);
-  const query = params.toString();
-  const kept = `${path}${query ? `?${query}` : ''}`;
-  return (site) => `${site.url}${explorerHasView(site, section) ? kept : EXPLORER_PATH}`;
 }
 
 export {

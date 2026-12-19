@@ -57,8 +57,8 @@ const BINDING: EditorSettingsBinding<ReturnType<typeof visibleCategories>, UserP
     track('UI', 'Opened', `Settings${id.charAt(0).toUpperCase()}${id.slice(1)}`),
 };
 
-// Get Started › each tour's row (docs/specs/007-editor/knowledge-tours.md "Settings"): closing Settings with tours newly
-// switched on reruns them, one by starting it, several by opening the Get Started list.
+// Learn › each tour's row (docs/specs/007-editor/knowledge-tours.md "Settings"): closing Settings with tours newly
+// switched on reruns them, one by starting it, several by opening Learn.
 export function relaunchTours(opened: UserPreferences, now: UserPreferences): void {
   requestKnowledgeToursRelaunch(newlyOffered(opened, now));
 }

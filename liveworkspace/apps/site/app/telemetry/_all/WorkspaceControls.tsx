@@ -31,6 +31,10 @@ const NAMES: Record<string, string> = {
   'Organisation.Unrestricted': 'Restrict Members Off',
   'Organisation.TeamRemoved': 'Removed From Organisation',
   'Organisation.UpgradeTeam': 'Upgrade Team',
+  'Courses.Opened': 'Courses Tab: Open a Course',
+  'Courses.Results': 'Courses Tab: Results',
+  'Courses.Unread': "Courses Tab: Didn't Load",
+  'Courses.Retry': 'Courses Tab: Try Again',
 };
 
 export function WorkspaceControls({

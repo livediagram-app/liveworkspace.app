@@ -46,6 +46,7 @@ import {
   startPracticeSheet,
 } from './practice-sheet';
 import { PracticeChart, type PracticeSeries } from './PracticeChart';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 type Practice = { store: SheetStore; tabId: string; sheetId: string };
 
@@ -118,6 +119,7 @@ export function PracticeSheetDialog({
           titleId={titleId}
           title="Practice Sheet"
           subtitle="A small budget to practise on. Nothing here is saved unless you keep it."
+          help={<HelpArticleLink article="planTour" variant="header" />}
           onClose={() => onEnd({ outcome: 'skipped', kept: false })}
         />
         {practice ? (

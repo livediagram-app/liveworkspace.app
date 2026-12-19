@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
-// Watch It Built's way in (docs/specs/007-editor/watch-it-built.md "Where it appears", "The start panel"): the footer's
-// Start Tour button offers it in Diagram, Draw and Workshop while the mode has a topic not yet taken; a press (or the
-// Settings rerun for that mode) opens the start panel, a pick counts the start, marks that topic taken and plays it,
-// More Topics comes back to the panel, never beside another tour, and it never starts on its own.
+// Watch It Built's way in (docs/specs/007-editor/watch-it-built.md "Where it appears", "Learn"): the footer's Learn
+// button offers it in Diagram, Draw and Workshop while the mode has a topic not yet taken; a press (or the Settings
+// rerun for that mode) opens Learn, where every mode's topics are lessons (the open mode's to play); a pick counts the
+// start, marks that topic taken and plays it, a skip is remembered part-way, its end comes back to Learn, never beside
+// another tour, and it never starts on its own.
 
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -14,6 +15,16 @@ import {
   resetTourOffersForTests,
   tourOffer,
 } from '@liveworkspace/workbench/components/tour/tour-offer';
+import {
+  closeLearn,
+  learnIsOpen,
+  resetLearnForTests,
+  learnLessons,
+} from '@liveworkspace/workbench/components/tour/learn-store';
+import {
+  LEARN_PROGRESS_KEY,
+  parseLearnProgress,
+} from '@liveworkspace/workbench/components/tour/learn-progress';
 import type { ReplayEnd } from './WatchItBuiltPlayer';
 import { WatchItBuiltHost } from './WatchItBuiltHost';
 
@@ -40,23 +51,15 @@ vi.mock('@/lib/replay/curriculum', () => {
     topicCard: (id: string) => all.find((c) => c.id === id),
   };
 });
-type PanelProps = {
-  topics: { id: string; taken: boolean; meta?: string }[];
-  onPick: (id: string) => void;
-  onClose: () => void;
+type PlayerProps = {
+  card: { id: string };
+  hasMore: boolean;
+  onEnded: (how: ReplayEnd, watchedMs: number) => void;
 };
-type PlayerProps = { card: { id: string }; hasMore: boolean; onEnded: (how: ReplayEnd) => void };
-const shown = vi.hoisted(() => ({
-  panel: null as PanelProps | null,
-  player: null as PlayerProps | null,
-}));
+const shown = vi.hoisted(() => ({ player: null as PlayerProps | null }));
 vi.mock('next/dynamic', () => ({
   default: () =>
-    function Lazy(props: PanelProps | PlayerProps) {
-      if ('onPick' in props) {
-        shown.panel = props;
-        return <div data-testid="panel" />;
-      }
+    function Lazy(props: PlayerProps) {
       shown.player = props;
       return <div data-testid="player" />;
     },
@@ -92,6 +95,8 @@ function ActiveProbe({ onRender }: { onRender: typeof record }) {
   onRender(useActiveTour());
   return null;
 }
+const lesson = (id: string) => learnLessons().find((l) => l.id === id)!;
+const progress = () => parseLearnProgress(localStorage.getItem(LEARN_PROGRESS_KEY));
 const mount = () =>
   render(
     <>
@@ -103,8 +108,9 @@ const mount = () =>
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
-  shown.panel = null;
   shown.player = null;
+  localStorage.clear();
+  act(() => resetLearnForTests());
   setActiveTour('welcome', false);
   setActiveTour('show-me', false);
   setStartPanelOpen(false);
@@ -147,95 +153,115 @@ describe('WatchItBuiltHost', () => {
     expect(tourOffer()).toBeNull();
   });
 
-  it('opens the start panel on a press, with the mode topics and which are taken; Not Now records nothing', () => {
+  it('opens Learn on a press, every mode’s topics as lessons, the open mode’s to play', () => {
     editor({ userPreferences: { tourSeen: true } });
-    const r = mount();
+    mount();
+    expect(learnIsOpen()).toBe(false);
     act(() => tourOffer()!.start());
     expect(track).toHaveBeenCalledWith('UI', 'Opened', 'WatchStart');
-    expect(r.getByTestId('panel')).toBeTruthy();
-    expect(shown.panel!.topics).toEqual([
-      expect.objectContaining({ id: 'diagram-basics', taken: true, meta: '25 s' }),
-      expect.objectContaining({ id: 'look', taken: false }),
+    expect(learnIsOpen()).toBe(true);
+    expect(learnLessons().map((l) => [l.id, l.done, l.length, l.kind, l.unavailable])).toEqual([
+      ['diagram-basics', true, '25 s', 'watch', undefined],
+      ['look', false, '25 s', 'watch', undefined],
+      ['sketch', false, '25 s', 'watch', 'Plays in a Draw tab'],
     ]);
-    expect(probe.shownTour).toBe('welcome');
-    act(() => shown.panel!.onClose());
-    expect(r.queryByTestId('panel')).toBeNull();
+    act(() => closeLearn());
     expect(writeUserPreferences).not.toHaveBeenCalled();
     expect(probe.shownTour).toBeNull();
+  });
+
+  it('publishes no lessons where it offers nothing', () => {
+    editor({ isReadOnly: true });
+    mount();
+    expect(learnLessons()).toEqual([]);
   });
 
   it('on a pick counts the start, marks the topic taken and plays it until it ends', () => {
     editor();
     const r = mount();
-    act(() => tourOffer()!.start());
-    act(() => shown.panel!.onPick('look'));
+    act(() => lesson('look').start());
     expect(track).toHaveBeenCalledWith('UI', 'Started', 'Tour');
     expect(track).toHaveBeenCalledWith('UI', 'View', 'WatchTopicLook');
     expect(writeUserPreferences).toHaveBeenCalledWith({ watchTopics: ['look'] }, 'me');
     expect(r.getByTestId('player')).toBeTruthy();
+    expect(probe.shownTour).toBe('welcome');
     expect(shown.player).toMatchObject({ card: { id: 'look' }, hasMore: true });
-    // Your Turn: the topic done, Get Started comes back for the next one.
-    act(() => shown.player!.onEnded('completed'));
+    // Your Turn: the topic done, Learn comes back for the next one.
+    act(() => shown.player!.onEnded('completed', 25000));
     expect(r.queryByTestId('player')).toBeNull();
-    expect(r.getByTestId('panel')).toBeTruthy();
+    expect(learnIsOpen()).toBe(true);
+    expect(progress()['watch:look']).toBeUndefined();
   });
 
-  it('closes for good when a topic is skipped', () => {
+  it('plays nothing for a topic of another mode, or while one plays', () => {
     editor();
     const r = mount();
-    act(() => tourOffer()!.start());
-    act(() => shown.panel!.onPick('look'));
-    act(() => shown.player!.onEnded('skipped'));
+    act(() => lesson('sketch').start());
     expect(r.queryByTestId('player')).toBeNull();
-    expect(r.queryByTestId('panel')).toBeNull();
+    act(() => lesson('look').start());
+    act(() => lesson('diagram-basics').start());
+    expect(shown.player).toMatchObject({ card: { id: 'look' } });
+  });
+
+  it('remembers how far a skipped topic got, and closes for good', () => {
+    editor();
+    const r = mount();
+    act(() => lesson('look').start());
+    act(() => shown.player!.onEnded('skipped', 6200));
+    expect(r.queryByTestId('player')).toBeNull();
+    expect(learnIsOpen()).toBe(false);
     expect(probe.shownTour).toBeNull();
+    expect(progress()['watch:look']).toEqual({ value: 6 / 25, label: '6 s of 25 s watched' });
+    // Watched to its end another time: no longer in progress.
+    act(() => lesson('look').start());
+    act(() => shown.player!.onEnded('completed', 25000));
+    expect(progress()['watch:look']).toBeUndefined();
   });
 
-  it('comes back to the start panel on More Topics', () => {
+  it('comes back to Learn on More Topics', () => {
     editor();
     const r = mount();
-    act(() => tourOffer()!.start());
-    act(() => shown.panel!.onPick('diagram-basics'));
-    act(() => shown.player!.onEnded('more'));
-    expect(r.getByTestId('panel')).toBeTruthy();
+    act(() => lesson('diagram-basics').start());
+    act(() => shown.player!.onEnded('more', 25000));
+    expect(learnIsOpen()).toBe(true);
     expect(r.queryByTestId('player')).toBeNull();
   });
 
   it('plays a taken topic again without writing the record', () => {
     editor({ userPreferences: { watchTopics: ['look'] } });
     mount();
-    act(() => tourOffer()!.start());
-    act(() => shown.panel!.onPick('look'));
+    act(() => lesson('look').start());
     expect(writeUserPreferences).not.toHaveBeenCalled();
     expect(shown.player).toMatchObject({ card: { id: 'look' } });
   });
 
-  it('leaves the button once every topic is taken; the Settings rerun for its mode opens the panel', () => {
+  it('leaves the button once every topic is taken; the Settings rerun for its mode opens Learn', () => {
     editor({ userPreferences: { tourSeen: true, watchTopics: ['look'] } });
-    const r = mount();
+    mount();
     expect(tourOffer()).toBeNull();
     act(() => requestWatchRelaunch('draw'));
-    expect(r.queryByTestId('panel')).toBeNull();
+    expect(learnIsOpen()).toBe(false);
     act(() => requestWatchRelaunch('diagram'));
-    expect(r.getByTestId('panel')).toBeTruthy();
+    expect(learnIsOpen()).toBe(true);
   });
 
   it('opens nothing beside another tour', () => {
     editor();
-    const r = mount();
+    mount();
     act(() => setActiveTour('show-me', true));
     act(() => tourOffer()?.start());
     act(() => requestWatchRelaunch('diagram'));
-    expect(r.queryByTestId('panel')).toBeNull();
+    act(() => lesson('look').start());
+    expect(learnIsOpen()).toBe(false);
+    expect(shown.player).toBeNull();
     act(() => setActiveTour('show-me', false));
     act(() => requestWatchRelaunch('diagram'));
-    expect(r.getByTestId('panel')).toBeTruthy();
+    expect(learnIsOpen()).toBe(true);
   });
 
-  it('closes the panel when the mode changes under it', () => {
+  it('says where each topic plays as the mode changes', () => {
     editor();
     const r = mount();
-    act(() => tourOffer()!.start());
     editor({ editorMode: { mode: 'draw' } });
     r.rerender(
       <>
@@ -243,6 +269,7 @@ describe('WatchItBuiltHost', () => {
         <ActiveProbe onRender={record} />
       </>,
     );
-    expect(r.queryByTestId('panel')).toBeNull();
+    expect(lesson('look').unavailable).toBe('Plays in a Diagram tab');
+    expect(lesson('sketch').unavailable).toBeUndefined();
   });
 });

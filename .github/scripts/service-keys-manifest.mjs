@@ -75,6 +75,7 @@ export const PLAIN = new Set([
   'INDEX_ENABLED',
   'INDEX_URL',
   'MEDIA_ENABLED',
+  'MEDIA_URL',
   'SERVE_APP_PACKAGES',
 ]);
 
@@ -181,6 +182,12 @@ const platform = [
     h('export', 'MEDIA_KEY_EXPORT', true, false),
     h('media', 'MEDIA_KEY_EXPORT', false, true),
   ]),
+  // Send Feedback's capture (liveworkspace/docs/specs/007-community/feedback.md): Community uploads it as liveplanner's
+  // picture with a key of its own, which the media service lets only upload.
+  pair('community-to-media', [
+    h('community', 'FEEDBACK_MEDIA_KEY', true, false),
+    h('media', 'MEDIA_KEY_COMMUNITY', false, true),
+  ]),
   pair('media-to-accounts', [
     h('media', 'ACCOUNTS_KEY_MEDIA', true, false),
     h('accounts', 'ACCOUNTS_KEY_MEDIA', false, true),
@@ -259,6 +266,11 @@ const platform = [
     "AI_KEY_SECRET's previous value, only while its own rotation runs",
   ),
   pasted('drive', 'GOOGLE_CLIENT_SECRET', "the Drive mirror's Google OAuth client secret"),
+  pasted(
+    'community',
+    'FEEDBACK_WEBHOOK_SECRET',
+    "the liveworkspace Feedback board's Incoming Webhook rule secret (lwh_...), minted by that liveplanner rule",
+  ),
   pasted('subscription', 'STRIPE_SECRET_KEY', "Stripe's secret key"),
   pasted('subscription', 'STRIPE_WEBHOOK_SECRET', "Stripe's webhook signing secret"),
   pasted(

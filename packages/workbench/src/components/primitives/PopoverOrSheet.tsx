@@ -5,7 +5,7 @@
 // screen, docked to its foot over a dim scrim, shaped as a phone dialog's sheet is (the dialog hero's band running up
 // under the grab handle, as Tab Style's does): the shared PhoneDrawer every tool panel opens as on a phone
 // (liveworkspace/docs/specs/011-workbench/phone-drawers.md). The handle drags it closed; a tap on the scrim or Escape
-// closes it; focus is kept inside while it is open, and goes back to the button. Tools and Get Started both open through it, so the two behave as one. The children
+// closes it; focus is kept inside while it is open, and goes back to the button. Tools and Learn both open through it, so the two behave as one. The children
 // lay out as a column: the header fixed, their list scrolling (`min-h-0` and its own overflow).
 import type { ReactNode } from 'react';
 import { useIsMobileViewport } from '../../hooks/ui/useIsMobileViewport';

@@ -1,9 +1,10 @@
 # Technology icons
 
 Full-colour brand icons for the infrastructure services people put on system-architecture diagrams (AWS S3, Lambda,
-EC2, Azure Functions, Kubernetes, Postgres, ...). liveknowledge's palette does not offer them: it holds Shapes, Write,
-Concepts and Icons ([Palette top-level categories and bands](palette-top-level-categories.md)). A technology icon
-still arrives in a livedocuments JSON import or an agent's edit, and draws and exports as below. They are a separate catalogue from the Icons category's line art, because they are coloured filled
+EC2, Azure Functions, Kubernetes, Postgres, ...). liveknowledge's palette offers them as the Icons category's **Tech side**
+(Work Tracker 1910), beside its Icons, Brands and Stickers sides ([Canvas and palette](../008-canvas/canvas-and-palette.md)
+"Icons category"). A technology icon also arrives in a livedocuments JSON import or an agent's edit, and draws and
+exports as below. They are a separate catalogue from the Icons category's line art, because they are coloured filled
 marks rather than the single-weight, stroke-tinted line art the Icons catalogue holds.
 
 ## Brands marks share this element
@@ -119,7 +120,10 @@ adding `TechIconDef` entries.
 
 ## Palette
 
-No Technology category (above). There is no tech-icon drag type: a technology icon placed on a page is always a
+The Icons category's Tech side (above): its grid and groups are built once in
+`../packages/workbench/src/components/palette/TechPickerTab.tsx` and bound in
+`apps/editor/components/palette/TechPickerTab.tsx`. A tile drags with `TECH_ICON_DND_MIME`, the drag type the Brands
+side already uses, and a technology icon placed on a page is always a
 standalone element, and dragging an existing standalone tech icon over a shape leaves it standalone: the
 icon-fold-into-shape gesture (`useEditorDrag`, which absorbs a dragged line-art `icon` shape into the shape beneath
 it) excludes tech icons via `isTechIconId`.

@@ -355,6 +355,52 @@ describe('Call', () => {
     expect(prefs.current).toEqual({ callSpace: 'lh_room' });
   });
 
+  // A New Meeting (item-calls.md "The Start a Call popover", Work Tracker 1937): under A New Space, preselected from
+  // the setting, and chosen for one call alone.
+  it('lists A New Meeting under A New Space, and starts a new Meeting for this call only', async () => {
+    listItems.mockResolvedValue({ items: [space('lh_a', 'Studio')] });
+    const open = vi.spyOn(window, 'open').mockReturnValue(fakeTab(true) as unknown as Window);
+    startItemCall.mockResolvedValue({ call: meeting({ people: 0 }), started: true });
+    render(<Editor />);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Call' }));
+    const rows = [...document.querySelectorAll('[data-start-call-row]')].map((r) =>
+      r.getAttribute('data-start-call-row'),
+    );
+    expect(rows.slice(0, 2)).toEqual(['new', 'meeting']);
+    expect((await radio('A New Meeting')).checked).toBe(false);
+    expect(screen.getByText(/A plain video call, the \w+ pinned large/)).toBeTruthy();
+    fireEvent.click(await radio('A New Meeting'));
+    expect((await radio('A New Meeting')).checked).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Start Call' }));
+    await flush();
+    expect(startItemCall).toHaveBeenLastCalledWith('D1', { code: 'link1' }, '@meeting');
+    expect(prefs.current).toEqual({});
+    open.mockRestore();
+  });
+
+  it('preselects A New Meeting, marked Your Choice, when the setting says so', async () => {
+    prefs.current = { callSpace: '@meeting' };
+    listItems.mockResolvedValue({ items: [space('lh_a', 'Studio')] });
+    vi.spyOn(window, 'open').mockReturnValue(fakeTab(true) as unknown as Window);
+    startItemCall.mockResolvedValue({ call: meeting({ people: 0 }), started: true });
+    render(<Editor />);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Call' }));
+    expect((await radio('A New Meeting')).checked).toBe(true);
+    expect((await radio('A New Space')).checked).toBe(false);
+    expect(screen.getByText('Your Choice')).toBeTruthy();
+    expect(screen.queryByText('Default')).toBeNull();
+    // Never Unavailable, and no Calls Space placeholder row: it names no Space.
+    expect(screen.queryByText(/isn’t available/)).toBeNull();
+    expect(document.querySelector('[data-start-call-row="setting"]')).toBeNull();
+    fireEvent.click(await radio('A New Space'));
+    fireEvent.click(screen.getByRole('button', { name: 'Start Call' }));
+    await flush();
+    expect(startItemCall).toHaveBeenLastCalledWith('D1', { code: 'link1' }, null);
+    expect(prefs.current).toEqual({ callSpace: '@meeting' });
+  });
+
   it('chooses A New Space and says why when the Calls Space is unavailable', async () => {
     prefs.current = { callSpace: 'lh_gone' };
     listItems.mockResolvedValue({ items: [space('lh_b', 'Studio')] });
@@ -476,7 +522,7 @@ describe('Call', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Call' }));
     const find = await screen.findByRole('searchbox', { name: 'Find a Space' });
     const names = screen.getAllByRole('radio').map((r) => r.getAttribute('aria-label'));
-    expect(names.slice(0, 2)).toEqual(['A New Space', 'Room 6']);
+    expect(names.slice(0, 3)).toEqual(['A New Space', 'A New Meeting', 'Room 6']);
     fireEvent.change(find, { target: { value: 'zzz' } });
     expect(await screen.findByText('No Space is called that.')).toBeTruthy();
     expect((await radio('Room 6')).checked).toBe(true);
@@ -830,7 +876,9 @@ describe('Meetings', () => {
     await openMeetings();
     const start = document.querySelector<HTMLElement>('[data-meetings-start="start"]')!;
     expect(start.textContent).toBe('Start New Meeting');
-    expect(screen.getByText('Choose where to meet, then it opens in a new tab.')).toBeTruthy();
+    expect(
+      screen.getByText('Choose a Space or a Meeting, then it opens in a new tab.'),
+    ).toBeTruthy();
     fireEvent.click(start);
     expect(await screen.findByRole('heading', { name: 'Start a Call' })).toBeTruthy();
     expect(start.getAttribute('aria-expanded')).toBe('true');

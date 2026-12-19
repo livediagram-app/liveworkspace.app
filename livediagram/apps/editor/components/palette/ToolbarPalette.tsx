@@ -1,7 +1,12 @@
 'use client';
 
 import { onPaletteCategoryRequest } from '@/lib/palette-category-request';
-import { openedPaletteCategory } from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
+import {
+  openedPaletteCategory,
+  paletteCategoryFor,
+  useIconsSide,
+} from '@liveworkspace/workbench/components/palette/IconsCategoryTab';
+import { useShapesSide } from '@liveworkspace/workbench/components/palette/shapes-sides';
 import type { Element } from '@livediagram/document';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronDownIcon, EllipsisIcon, HoverCard } from '@livediagram/ui';
@@ -16,7 +21,12 @@ import {
 } from '@liveworkspace/workbench/components/palette/PaletteDropdown';
 import { CATEGORY_BANDS } from './palette-category-bands';
 import { EsPhotoStripButton } from './EsPhotoStripButton';
-import { desktopStripTileLimit, phoneStripTileLimit, stripTilesFor } from './toolbar-strip-tiles';
+import {
+  ALWAYS_MORE,
+  desktopStripTileLimit,
+  phoneStripTileLimit,
+  stripTilesFor,
+} from './toolbar-strip-tiles';
 import { useStripTileLimit } from './useStripTileLimit';
 import { useViewportWidth } from '@liveworkspace/workbench/hooks/ui/useViewportWidth';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
@@ -59,6 +69,10 @@ import { SessionBrowse } from './session-category';
 import { barCategoriesFor } from './bar-categories';
 import { CategoryBarButtons, CategoryBarFlyout, useCategoryBar } from './CategoryBar';
 import { usePaletteKindMotion } from '@liveworkspace/workbench/components/palette/usePaletteKindMotion';
+import { isQuickPickMode } from '@/lib/quick-pick';
+import { QuickPick } from './QuickPick';
+import { quickPickable } from './quick-pick-use';
+import { useQuickPick, useQuickPickHand } from './useQuickPick';
 
 // The Toolbar layout's Palette (docs/specs/007-editor/toolbar-layout.md): one horizontal strip pinned to the
 // top centre of the canvas, the way Excalidraw's tool bar works. Selection
@@ -131,6 +145,8 @@ export function ToolbarPalette(props: Props) {
     return () => setPalettePopoverOpen(false);
   }, [popoverOpen]);
   const setMoreOpen = more.setOpen;
+  // Quick Pick's hand: told of every tile pressed or dragged, before its catalogue is built (useQuickPick).
+  const quickHand = useQuickPickHand();
   const {
     tabs: catalogueTabs,
     tileActions,
@@ -146,10 +162,18 @@ export function ToolbarPalette(props: Props) {
       library.setOpen(false);
       bar.popover.setOpen(false);
     },
+    onTileChosen: quickHand.noteTile,
   });
   // The Library leaves the categories for its own button beside Search.
   const libraryTab = catalogueTabs.find((t) => t.id === 'my-shapes');
   const tabs = useMemo(() => catalogueTabs.filter((t) => t.id !== 'my-shapes'), [catalogueTabs]);
+  // The Library leaves the strip with its last item (libraries.md "Only when something is saved"): its popover closes
+  // with it, so it never springs open again on its own when an item comes back.
+  const closeLibrary = library.setOpen;
+  const libraryShown = libraryTab !== undefined;
+  useEffect(() => {
+    if (!libraryShown) closeLibrary(false);
+  }, [libraryShown, closeLibrary]);
   const toggleLibrary = (button: HTMLElement) => {
     if (library.open) return library.setOpen(false);
     search.setOpen(false);
@@ -187,6 +211,18 @@ export function ToolbarPalette(props: Props) {
       )),
     [tabs, tileActions, pendingDraw],
   );
+  // Quick Pick (docs/specs/007-editor/toolbar-layout.md "Quick Pick"): five of the mode's tiles straight after the
+  // selection mode, on the category bar only.
+  const quickTiles = useMemo(
+    () => quickPickable(tabs, tileActions.hasImage),
+    [tabs, tileActions.hasImage],
+  );
+  const picks = useQuickPick(quickHand, {
+    mode: categoryBar && isQuickPickMode(editorMode) ? editorMode : null,
+    tiles: quickTiles,
+    pendingDraw,
+    elementCount: props.tabElements?.length ?? 0,
+  });
   // A category this mode does not offer (one picked in another mode) shows the mode's landing.
   const category =
     tabs.find((t) => t.id === categoryId) ?? tabs.find((t) => t.id === defaultId) ?? tabs[0];
@@ -249,30 +285,36 @@ export function ToolbarPalette(props: Props) {
   const libraryInBar = swipe && categoryBar;
   const tileLimit = swipe ? Infinity : stripLimit;
   const categoryTiles = category?.tiles;
+  // Shapes shows the side its gallery shows, so the strip follows the switch.
+  const shapesSide = useShapesSide();
   const fitted = stripTilesFor(category?.id ?? defaultId, {
     hasImage: tileActions.hasImage,
     limit: stripLimit,
     // The category's tiles in this mode's layout (palette-layouts).
     tiles: categoryTiles,
+    shapesSide,
   });
   const { tiles, dividersAfter } = swipe
     ? stripTilesFor(category?.id ?? defaultId, {
         hasImage: tileActions.hasImage,
         limit: tileLimit,
         tiles: categoryTiles,
+        shapesSide,
       })
     : fitted;
   const { hasMore } = fitted;
-  // Icons, Stickers and Technology show their groups instead of tiles, each opening a popover of its entries
+  // Icons shows the groups of its side instead of tiles, each opening a popover of its entries
   // (docs/specs/007-editor/toolbar-layout.md "More"); a desktop strip shows as many as fit, More the rest.
-  const allGroups = category ? catalogueStripGroups(category.id) : null;
+  // Icons shows the groups of the side it browses, so the strip follows the switch.
+  const iconsSide = useIconsSide();
+  const allGroups = category ? catalogueStripGroups(category.id, iconsSide) : null;
   const groups = allGroups && !swipe ? allGroups.slice(0, Math.floor(stripLimit)) : allGroups;
   // What the More popover shows: its own body, or what a group tile or an opener opened (strip-rail-items).
   const openers = useStripOpeners(more);
   const { moreShown, openMore } = openers;
   // The category an opener or group opened, and, for a whole category of tiles (an opener's), its card panel.
   const openedTab = openers.opened
-    ? tabs.find((t) => t.id === openers.opened!.category)
+    ? tabs.find((t) => t.id === paletteCategoryFor(openers.opened!.category))
     : undefined;
   // A tile's presets (docs/specs/009-elements/card.md "Card presets") show in the same panel as an opener's category.
   const openedVariants = openers.opened?.variants;
@@ -285,8 +327,10 @@ export function ToolbarPalette(props: Props) {
     : openers.opened && !openers.opened.group && openedTab?.tiles
       ? openedTab
       : null;
-  // On a phone only My shapes keeps More: the swipe reaches every other category's tiles or groups.
-  const showMore = swipe ? category?.id === 'my-shapes' : hasMore;
+  // On a phone the swipe reaches every other category's tiles or groups, so only a category whose body holds more than
+  // its tiles keeps More: My shapes, and the galleries with a side switch (Icons, Shapes), whose other sides are
+  // reached only through it.
+  const showMore = swipe ? ALWAYS_MORE.has(category?.id ?? '') : hasMore;
   // The category picker, and the old category's tiles while they animate out (useToolbarStripState).
   const { leavingId, leavingGroups, leaving, switchCategory } = useCategorySwitch({
     categoryId,
@@ -363,6 +407,9 @@ export function ToolbarPalette(props: Props) {
         popoverOpen ? 'z-[var(--z-popover)]' : 'z-[var(--z-toolbar)]'
       } flex-col [&>*]:pointer-events-auto ${hidden ? 'hidden' : 'flex'}`}
       onPointerDown={(e) => e.stopPropagation()}
+      // A tile dragged from the strip or a flyout: Quick Pick counts it once it lands.
+      onDragStart={quickHand.noteDrag}
+      onDragEnd={quickHand.endDrag}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -429,6 +476,13 @@ export function ToolbarPalette(props: Props) {
                           labels={fittedLabels || swipe}
                           shown={swipe ? null : barShown}
                           scrollable={swipe}
+                          leading={
+                            <QuickPick
+                              picks={picks}
+                              actions={tileActions}
+                              pendingDraw={pendingDraw ?? null}
+                            />
+                          }
                           trailing={libraryInBar ? libraryButton : null}
                         />
                       ) : (

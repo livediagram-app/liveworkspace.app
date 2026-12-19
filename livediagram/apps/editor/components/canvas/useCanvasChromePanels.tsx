@@ -2,12 +2,17 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  ToolViewPortal,
+  useToolView,
+} from '@liveworkspace/workbench/components/chrome/tool-view-portal';
+import { trackDockPanelOpened } from '@/hooks/canvas/useDockPopovers';
 import { useStableCallbacks } from '@liveworkspace/workbench/hooks/ui/useStableCallbacks';
 import { participantKey } from '@/lib/identity';
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import type { useCornerDocking } from '@/hooks/ui/useCornerDocking';
 import type { PanelId } from '@/lib/panel-layout';
-import { loadLayersPanel } from '@/lib/editor-deferred-code';
+import { LayersPanel, SessionPopover, TidyUpPopover } from '@/lib/editor-deferred-code';
 import { visibleLayerElements } from '@livediagram/document';
 import { ItemToolsHost } from '@/components/panels/ItemToolsHost';
 import { LazyExplorer } from '@/components/panels/LazyExplorer';
@@ -20,9 +25,11 @@ import { stripSegmentGone, type SessionStripTools } from './SessionClusterStrip'
 import { tidyUpOffered } from './tidy-up-actions';
 import { useWithheldExplorerCloses } from '@liveworkspace/workbench/components/canvas/useWithheldExplorerCloses';
 
-// Layers is a popover most visits never open: mounted from its first opening on (its code fetched once the
-// editor is idle, lib/editor-deferred-code.ts), and kept mounted after.
-const LayersPanel = dynamic(loadLayersPanel, { ssr: false });
+// Layers, Tidy and the session tools are tools most visits never open, drawn inside Tools while Tools is at them. Their
+// code is fetched once the editor is idle (lib/editor-deferred-code.ts), and each is a lazy panel, so once it is in the
+// tool draws in its first commit at its own size; a next/dynamic body suspends once even with its code in and draws
+// the skeleton first, which made a pinned Layers or Tidy open large and then shrink (Work Tracker 1959). Opened before
+// its code is in, its tool's skeleton holds the place (Tools waits for it out of sight, useToolReveal).
 
 // Lazy-load CommentsPanel: only mounts when the active tab has at
 // least one element with comments. It stacks below the Palette (the
@@ -33,18 +40,6 @@ const CollaboratePanel = dynamic(
   () => import('@/components/panels/CollaboratePanel').then((m) => m.CollaboratePanel),
   { ssr: false },
 );
-
-// Lazy for the same reason: the Session strip's popovers (docs/specs/012-collaboration/session-tools.md
-// "The Session strip") load on the first press of a Timer, Vote or Poll button.
-const SessionPopover = dynamic(() => import('./SessionPopover').then((m) => m.SessionPopover), {
-  ssr: false,
-});
-
-// Lazy for the same reason: the Tidy Up popover (docs/specs/008-canvas/layout-cleanup.md "The Tidy Up button")
-// loads on the first press of its button.
-const TidyUpPopover = dynamic(() => import('./TidyUpPopover').then((m) => m.TidyUpPopover), {
-  ssr: false,
-});
 
 // And the Magnifier's settings (docs/specs/008-canvas/magnifier.md "The settings popover"), on the first press of
 // its button.
@@ -99,12 +94,12 @@ export function useCanvasChromePanels({
   panelEls: Partial<Record<PanelId, ReactNode>>;
   // The Explorer, a popover under the menu button (docs/specs/007-editor/toolbar-layout.md).
   explorerEl: ReactNode;
-  // Layers, a popover over its cluster button, rendered outside the corner layer.
+  // Layers, drawn inside Tools while Tools is at it.
   layersEl: ReactNode;
   collaborateEl: ReactNode;
-  // The Session strip's open popover (Timer, Vote or Poll), over its button.
+  // The session tool Tools is open at (Timer, Vote or Poll), drawn inside it.
   sessionPopoverEl: ReactNode;
-  // The Tidy Up popover over its button, in Diagram mode.
+  // Tidy, drawn inside Tools while Tools is at it, in Diagram mode.
   tidyUpPopoverEl: ReactNode;
   // The Magnifier's settings over its button, while the mode is on.
   magnifierPopoverEl: ReactNode;
@@ -218,17 +213,14 @@ export function useCanvasChromePanels({
   // The five tool-config panels (laser / spotlight / eraser / format /
   // slide deck), see useCanvasToolPanels. They share one contract: on screen
   // only while their own tool is active.
-  // The Tidy Up popover belongs to its button: leaving Diagram mode, Zen or a locked-out session closes it.
+  // Tidy is offered in Diagram mode alone: leaving it, or a locked-out session, takes its tool out of Tools, which goes
+  // back to its list.
   const tidyUp = props.tidyUp;
   const tidyUpShown = tidyUpOffered({
     actions: tidyUp,
     editorMode: props.editorMode,
     zenMode: !!zenMode,
   });
-  const tidyUpOpen = activeDockPanel === 'tidy-up' && tidyUpShown && !chromeHidden;
-  useEffect(() => {
-    if (activeDockPanel === 'tidy-up' && !tidyUpShown) closeDockPanel();
-  }, [activeDockPanel, tidyUpShown, closeDockPanel]);
   // The Magnifier's popover belongs to its button, which is there only while the mode is on.
   const magnifierOn = props.canvasTool === 'magnifier' && !zenMode;
   const magnifierOpen = activeDockPanel === 'magnifier' && magnifierOn && !chromeHidden;
@@ -307,41 +299,38 @@ export function useCanvasChromePanels({
       />
     ) : null;
 
-  // Layers panel (docs/specs/006-document/layers.md). Edit sessions only (a viewer can't manage
-  // layers; visibility / lock still shape what they see via the render
-  // path). A popover over its bottom-right cluster button, always mounted so
-  // that button can pop it open (popoverOpen gates the actual render).
-  // Its Settings switch removes it outright; layers themselves keep applying.
-  const layersOpen = activeDockPanel === 'layers';
-  const [layersOpened, setLayersOpened] = useState(layersOpen);
-  if (layersOpen && !layersOpened) setLayersOpened(true);
+  // Layers (docs/specs/006-document/layers.md), a tool drawn inside Tools while Tools is at it. Edit sessions only (a
+  // viewer can't manage layers; visibility / lock still shape what they see via the render path). Its Settings switch
+  // removes it outright; layers themselves keep applying.
   const layersEl =
-    !chromeHidden && !readOnly && panelsOn.layers && layersOpened ? (
-      <LayersPanel
-        layers={layers}
-        tabFont={props.tabFont}
-        activeLayerId={activeLayerId}
-        counts={layerCounts}
-        elements={elements}
-        popoverOpen={layersOpen}
-        popoverAnchor={activeDockAnchor ?? undefined}
-        onPopoverClose={closeDockPanel}
-        onSelectLayer={onSelectLayer}
-        onAddLayer={onAddLayer}
-        onRemoveLayer={onRemoveLayer}
-        onRenameLayer={onRenameLayer}
-        onToggleVisibility={onToggleLayerVisibility}
-        onToggleLock={onToggleLayerLock}
-        onReorderLayer={onReorderLayer}
-        onMergeLayer={onMergeLayer}
-        onSetLayerOpacity={onSetLayerOpacity}
-        onClearLayer={onClearLayer}
-        onHideOtherLayers={onHideOtherLayers}
-        onPreviewLayer={onPreviewLayer}
-        hoverPreviewEnabled={settings?.layerHoverPreview !== false}
-        showPreview={settings?.layersShowPreview !== false}
-        showCount={settings?.layersShowCount !== false}
-      />
+    !readOnly && panelsOn.layers ? (
+      <ToolViewPortal id="layers" onOpen={() => trackDockPanelOpened('layers')}>
+        {() => (
+          <LayersPanel
+            inTools
+            layers={layers}
+            tabFont={props.tabFont}
+            activeLayerId={activeLayerId}
+            counts={layerCounts}
+            elements={elements}
+            onSelectLayer={onSelectLayer}
+            onAddLayer={onAddLayer}
+            onRemoveLayer={onRemoveLayer}
+            onRenameLayer={onRenameLayer}
+            onToggleVisibility={onToggleLayerVisibility}
+            onToggleLock={onToggleLayerLock}
+            onReorderLayer={onReorderLayer}
+            onMergeLayer={onMergeLayer}
+            onSetLayerOpacity={onSetLayerOpacity}
+            onClearLayer={onClearLayer}
+            onHideOtherLayers={onHideOtherLayers}
+            onPreviewLayer={onPreviewLayer}
+            hoverPreviewEnabled={settings?.layerHoverPreview !== false}
+            showPreview={settings?.layersShowPreview !== false}
+            showCount={settings?.layersShowCount !== false}
+          />
+        )}
+      </ToolViewPortal>
     ) : null;
 
   // Minimap (docs/specs/008-canvas/minimap.md) routed through docking like the other panels: it
@@ -376,15 +365,19 @@ export function useCanvasChromePanels({
       />
     ) : null;
 
-  // The Session strip's popovers (docs/specs/012-collaboration/session-tools.md "The Session strip"). A
-  // segment whose button has gone (a view-role visitor's tool ended, a poll dismissed) closes its
-  // popover rather than leaving it floating with no button under it.
-  const sessionSegment =
-    activeDockPanel === 'session-timer' ||
-    activeDockPanel === 'session-vote' ||
-    activeDockPanel === 'session-poll'
-      ? activeDockPanel
-      : null;
+  // The session tools' views inside Tools (docs/specs/012-collaboration/session-tools.md "The Session strip"). A tool
+  // whose button has gone (a view-role visitor's tool ended, a poll dismissed) leaves Tools, which goes back to its list.
+  const timerView = useToolView('session-timer');
+  const voteView = useToolView('session-vote');
+  const pollView = useToolView('session-poll');
+  const sessionOpen = timerView
+    ? { segment: 'session-timer' as const, view: timerView }
+    : voteView
+      ? { segment: 'session-vote' as const, view: voteView }
+      : pollView
+        ? { segment: 'session-poll' as const, view: pollView }
+        : null;
+  const sessionSegment = sessionOpen?.segment ?? null;
   // Only the tools the mode's strip offers (docs/specs/012-collaboration/session-tools.md).
   const sessionTools = stripTools ? props.sessionTools : undefined;
   const sessionButtonGone = stripSegmentGone({
@@ -393,12 +386,8 @@ export function useCanvasChromePanels({
     readOnly: !!readOnly,
     running: { timer: !!sessionTools?.timer, vote: !!tabVote, poll: !!pollPanel },
   });
-  useEffect(() => {
-    if (sessionButtonGone) closeDockPanel();
-  }, [sessionButtonGone, closeDockPanel]);
-  // A running tool's popover stays up until its button closes it, and goes when the activity ends
-  // (docs/specs/012-collaboration/session-tools.md "The Session strip"), rather than turning back
-  // into the set-up under the facilitator's pointer.
+  // A running tool's view goes when the activity ends (docs/specs/012-collaboration/session-tools.md "The Session
+  // strip"), closing Tools rather than turning back into the set-up under the facilitator's pointer.
   const sessionRunning =
     sessionSegment === 'session-timer'
       ? !!sessionTools?.timer
@@ -407,45 +396,56 @@ export function useCanvasChromePanels({
         : sessionSegment === 'session-poll'
           ? !!sessionTools?.livePoll
           : false;
-  // Per segment: switching from a running tool's popover to an idle one is not an ending.
+  // Per segment: switching from a running tool to an idle one is not an ending.
   const wasRunning = useRef({ segment: sessionSegment, running: sessionRunning });
+  const closeSession = sessionOpen?.view.ctx.close;
   useEffect(() => {
     const prev = wasRunning.current;
     wasRunning.current = { segment: sessionSegment, running: sessionRunning };
     if (sessionSegment && prev.segment === sessionSegment && prev.running && !sessionRunning)
-      closeDockPanel();
-  }, [sessionRunning, sessionSegment, closeDockPanel]);
-  // In Zen too, as the session tools' pinned buttons are (footer-tools-menu.md "Zen"): Zen is `chromeHidden` here, and a
-  // press on the pinned Timer lit its button and opened nothing.
-  const sessionPopoverEl =
-    sessionSegment && sessionTools && !sessionButtonGone ? (
-      <LazyPopover onError={closeDockPanel}>
-        <SessionPopover
-          segment={sessionSegment}
-          anchor={activeDockAnchor ?? undefined}
-          onClose={closeDockPanel}
-          session={sessionTools}
-          readOnly={!!readOnly}
-          canVote={!readOnly || !!takePart}
-          holdOpen={!isMobile}
-          voteSelfId={participantKey(selfParticipant)}
-          pollPanel={pollPanel}
-          vote={{
-            tabVote,
-            elements,
-            participantCount,
-            results: voteResults,
-            reviewIndex: voteReview ? voteReview.index : null,
-            onJumpToResult: onJumpToVoteResult,
-            isHost: isVoteHost,
-            review: voteReview,
-            onNextResult: onNextVoteResult,
-            onPrevResult: onPrevVoteResult,
-            onDoneReview: onDoneVoteReview,
-          }}
-        />
-      </LazyPopover>
+      closeSession?.();
+  }, [sessionRunning, sessionSegment, closeSession]);
+  // In Zen too, as the session tools' pinned buttons are (footer-tools-menu.md "Zen").
+  const sessionView = (segment: 'session-timer' | 'session-vote' | 'session-poll') =>
+    sessionTools && !(sessionSegment === segment && sessionButtonGone) ? (
+      <ToolViewPortal id={segment} onOpen={() => trackDockPanelOpened(segment)}>
+        {(ctx) => (
+          <LazyPopover onError={ctx.back}>
+            <SessionPopover
+              inTools
+              segment={segment}
+              onClose={ctx.close}
+              session={sessionTools}
+              readOnly={!!readOnly}
+              canVote={!readOnly || !!takePart}
+              holdOpen={!isMobile}
+              voteSelfId={participantKey(selfParticipant)}
+              pollPanel={pollPanel}
+              vote={{
+                tabVote,
+                elements,
+                participantCount,
+                results: voteResults,
+                reviewIndex: voteReview ? voteReview.index : null,
+                onJumpToResult: onJumpToVoteResult,
+                isHost: isVoteHost,
+                review: voteReview,
+                onNextResult: onNextVoteResult,
+                onPrevResult: onPrevVoteResult,
+                onDoneReview: onDoneVoteReview,
+              }}
+            />
+          </LazyPopover>
+        )}
+      </ToolViewPortal>
     ) : null;
+  const sessionPopoverEl = (
+    <>
+      {sessionView('session-timer')}
+      {sessionView('session-vote')}
+      {sessionView('session-poll')}
+    </>
+  );
 
   // Map of panel id → element for the docked-layout distribution.
   const panelEls: Partial<Record<PanelId, ReactNode>> = {
@@ -464,15 +464,20 @@ export function useCanvasChromePanels({
     // The cluster popovers, rendered beside the corner layer rather than in it (see panelEls).
     collaborateEl,
     tidyUpPopoverEl:
-      tidyUpOpen && tidyUp ? (
-        <LazyPopover onError={closeDockPanel}>
-          <TidyUpPopover
-            actions={tidyUp}
-            empty={elements.length === 0}
-            anchor={activeDockAnchor ?? undefined}
-            onClose={closeDockPanel}
-          />
-        </LazyPopover>
+      tidyUpShown && tidyUp ? (
+        <ToolViewPortal id="tidy-up" onOpen={() => trackDockPanelOpened('tidy-up')}>
+          {(ctx) => (
+            <LazyPopover onError={ctx.back}>
+              {/* Choosing a layout closes Tools, so the tidied tab shows. */}
+              <TidyUpPopover
+                inTools
+                actions={tidyUp}
+                empty={elements.length === 0}
+                onClose={ctx.close}
+              />
+            </LazyPopover>
+          )}
+        </ToolViewPortal>
       ) : null,
     magnifierPopoverEl: magnifierOpen ? (
       <LazyPopover onError={closeDockPanel}>

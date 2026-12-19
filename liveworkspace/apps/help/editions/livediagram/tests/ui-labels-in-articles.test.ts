@@ -56,6 +56,12 @@ const AUTOMATIONS_PACKAGES = [
 const WALKTHROUGH_PACKAGES = [
   `${ROOT}/../packages/walkthrough/src`,
   `${ROOT}/../packages/capture/src`,
+  // Send Feedback (troubleshooting/send-feedback): its window and capture overlay.
+  `${ROOT}/../packages/feedback/src`,
+  // Upgrade and Pro for Teams (@liveworkspace/subscription-ui, account-and-data/pro) and Ask AI's panel
+  // (@liveworkspace/ask, tools/ask-ai), opened from every editor.
+  `${ROOT}/../packages/subscription-ui/src`,
+  `${ROOT}/../packages/ask/src`,
 ];
 
 // Every printed spelling per lowercase key: two surfaces can print one name
@@ -95,6 +101,11 @@ function uiLabels(): Map<string, Set<string>> {
   walk(`${ROOT}/apps/editor`);
   walk(EXPLORER_PACKAGE, true);
   walk(SETTINGS_PACKAGE);
+  // The Learn modal's All / To Do toggle (@liveworkspace/workbench) prints "To Do", where the Explorer Inbox prints
+  // "To do": the Learn articles name the toggle, so either spelling is right.
+  const learnSrc = readFileSync(`${WORKBENCH_PACKAGE}/components/tour/LearnModal.tsx`, 'utf8');
+  for (const table of learnSrc.matchAll(/export const LEARN_FILTER_LABELS = \{([\s\S]*?)\n\}/g))
+    for (const m of table[1]!.matchAll(/^\s+\w+: '([^']{3,30})',?$/gm)) add(m[1]!);
   return byLower;
 }
 

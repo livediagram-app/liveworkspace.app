@@ -6,6 +6,7 @@
 import type { InboxUpdate, UpdateKind } from '@liveworkspace/index-client';
 import { lazy, Suspense } from 'react';
 import type { InboxComment } from '../../types';
+import { MEDIUM_DATE } from '@liveworkspace/ui/date-format';
 import { relativeSince, useNow } from '../../time';
 import { CommentIcon } from '../../ui/icons';
 import { kindWords, siteOf } from '../../words';
@@ -57,6 +58,10 @@ export function bylineSentence(entry: InboxEntry, f: EntryFacts): string {
       return `${who} sent you a notice`;
     case 'CallInvite':
       return `${who} invited you to a call about ${f.item}`;
+    case 'Course':
+      return `${who} asked you to complete a course`;
+    case 'SignOff':
+      return `${who} asked you to sign off`;
     case 'CardNotice':
       return `${who} moved your card`;
   }
@@ -277,6 +282,44 @@ export function Body({
         <p data-inbox-card-move="" className="text-sm leading-6 text-slate-700 dark:text-slate-200">
           {r.from ? `Moved from ${r.from} to ${r.to}.` : `Moved to ${r.to}.`}
         </p>
+      );
+    }
+    case 'Course': {
+      // The course as it asks the reader (one-explorer-contracts.md "Inbox", "Courses"): when it is due, and how far
+      // they are; Start Course or Continue is the pane's open link (InboxReader).
+      const r = entry.row;
+      return (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm" data-inbox-course="">
+          <dt className="text-slate-500 dark:text-slate-400">Due</dt>
+          <dd className="m-0 text-slate-700 dark:text-slate-200" data-inbox-course-due="">
+            {r.dueAt !== undefined ? MEDIUM_DATE.format(r.dueAt) : 'No due date'}
+          </dd>
+          <dt className="text-slate-500 dark:text-slate-400">Progress</dt>
+          <dd className="m-0 text-slate-700 dark:text-slate-200" data-inbox-course-progress="">
+            {r.done > 0
+              ? `${r.done} of ${r.steps} ${r.steps === 1 ? 'page' : 'pages'} done`
+              : `Not started · ${r.steps} ${r.steps === 1 ? 'page' : 'pages'}`}
+          </dd>
+          <dt className="text-slate-500 dark:text-slate-400">In</dt>
+          <dd className="m-0 text-slate-700 dark:text-slate-200">{f.item}</dd>
+        </dl>
+      );
+    }
+    case 'SignOff': {
+      // A sign-off waiting on the reader (one-explorer-contracts.md "Inbox", "Sign-offs"): what they confirm and the
+      // course; Open Request is the pane's open link (InboxReader), where Signed Off and Decline are.
+      const r = entry.row;
+      return (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm" data-inbox-sign-off="">
+          <dt className="text-slate-500 dark:text-slate-400">You confirm</dt>
+          <dd className="m-0 text-slate-700 dark:text-slate-200" data-inbox-sign-off-what="">
+            {r.what}
+          </dd>
+          <dt className="text-slate-500 dark:text-slate-400">Course</dt>
+          <dd className="m-0 text-slate-700 dark:text-slate-200">{r.courseTitle}</dd>
+          <dt className="text-slate-500 dark:text-slate-400">In</dt>
+          <dd className="m-0 text-slate-700 dark:text-slate-200">{f.item}</dd>
+        </dl>
       );
     }
     case 'AutomationNotice':

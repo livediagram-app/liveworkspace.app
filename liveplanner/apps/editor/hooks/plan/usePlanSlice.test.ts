@@ -524,4 +524,66 @@ describe('usePlanSlice emptyTrash', () => {
       'b',
     ]);
   });
+
+  // docs/specs/026-plan/items.md "Merging cards": an Editor's, never a link confined to one tab; one write, the kept
+  // card opened after.
+  it('sets up a merge, swaps its sides and sends it as one write', async () => {
+    const write = vi.fn(async () => true);
+    const slice = (canEdit: boolean, scope?: unknown) =>
+      renderHook(() =>
+        usePlanSlice({
+          planItems: {
+            items: new Map(),
+            status: 'ready',
+            self: null,
+            refetch: vi.fn(),
+            write,
+            scope,
+          } as never,
+          itemTypes: { types: ITEM_TYPES } as never,
+          canEdit,
+          canVote: true,
+          teamPeople: [],
+          presence: new Map(),
+          statusNames: new Map(),
+          commit: () => {},
+          select: () => {},
+          announce: () => {},
+        }),
+      ).result;
+    expect(slice(false).current.context.startMerge).toBeUndefined();
+    expect(slice(true, { tabId: 't1', ids: new Set() }).current.context.mergeItems).toBeUndefined();
+    const result = slice(true);
+    act(() => result.current.context.startMerge?.('a'));
+    expect(result.current.merging).toEqual({ from: 'a', keep: null });
+    act(() => result.current.swapMerge());
+    expect(result.current.merging).toEqual({ from: 'a', keep: null });
+    act(() => result.current.pickMergeKeep('b'));
+    expect(result.current.merging).toEqual({ from: 'a', keep: 'b' });
+    act(() => result.current.swapMerge());
+    expect(result.current.merging).toEqual({ from: 'b', keep: 'a' });
+    act(() => result.current.closeMerge());
+    expect(result.current.merging).toBeNull();
+    act(() => result.current.pickMergeKeep('b'));
+    expect(result.current.merging).toBeNull();
+    act(() => result.current.context.startMerge?.('a', 'b'));
+    expect(result.current.merging).toEqual({ from: 'a', keep: 'b' });
+    const patches = [{ id: 'a', patch: { set: { status: 'trash' } } }];
+    let ok = false;
+    await act(async () => {
+      ok = (await result.current.context.mergeItems?.({ keep: 'b', from: 'a' }, patches)) ?? false;
+    });
+    expect(ok).toBe(true);
+    expect(write).toHaveBeenLastCalledWith({
+      kind: 'patches',
+      patches,
+      merge: { keep: 'b', from: 'a' },
+    });
+    expect(result.current.context.openItemId).toBe('b');
+    write.mockResolvedValueOnce(false);
+    await act(async () => {
+      ok = (await result.current.context.mergeItems?.({ keep: 'b', from: 'a' }, patches)) ?? true;
+    });
+    expect(ok).toBe(false);
+  });
 });

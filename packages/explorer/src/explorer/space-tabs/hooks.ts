@@ -47,13 +47,13 @@ export function dashboardViewOf(space: TrashSpace): ExplorerView | null {
   return space.team ? { kind: 'team', id: space.team } : { kind: 'dashboard' };
 }
 
-/** In a folder inside the space, what opens the space (its badge and name: its first tab, the Dashboard; Offline's
- *  Files); null on the space's own page, where they are its heading (one-explorer.md "A folder keeps its space's
- *  head"). */
+/** In a folder inside the space, what opens the space (its badge and name: its first tab, Files at its root, Work
+ *  Tracker 1895); null on the space's own page, where they are its heading (one-explorer.md "A folder keeps its
+ *  space's head"). */
 export function useOpenSpace(space: TrashSpace): (() => void) | null {
   const { navigate, view } = useExplorer();
   if (!inFolderView(view)) return null;
-  return () => navigate(dashboardViewOf(space) ?? filesViewOf(space));
+  return () => navigate(filesViewOf(space));
 }
 
 /** Goes to one of a space's own tabs (its Dashboard, Files, Assets, Trash, My Work's Usage); false for a tab it doesn't
@@ -79,7 +79,7 @@ export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
  *  on this page (`shown`), else, on another tab (the Dashboard once its own answer has landed, or Trash, Assets or
  *  Usage opened straight from its address), the space's root read once to count it, so the tabs read the same however
  *  the page was reached and the count never leaves an empty room after Files. Null while unknown,
- *  or for a root too long to read whole (the Files list shows no count then either). Offline counts nothing here. */
+ *  or for a root past the index's count cap (the Files list shows no count then either). Offline counts nothing here. */
 export function useFilesCount(
   space: TrashSpace,
   tab: SpaceTab,
@@ -102,8 +102,10 @@ export function useFilesCount(
     const controller = new AbortController();
     list
       .load(null, controller.signal)
-      .then(({ items, nextCursor }) => {
+      .then(({ items, nextCursor, counts }) => {
+        // A root longer than one page: the index's count of it whole (Work Tracker 1899), none past its cap.
         if (nextCursor === null) setRead({ key, items: items.filter(list.belongs).length });
+        else if (counts && !counts.more) setRead({ key, items: counts.total });
       })
       .catch(() => {
         // A count is a nicety: the tab goes without one.

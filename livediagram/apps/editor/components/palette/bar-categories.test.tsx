@@ -15,8 +15,8 @@ const bar = (mode: EditorMode) =>
   );
 
 describe('the category bar’s categories', () => {
-  it('drops Popular and offers Text, Pen, Diagrams and Containers apart in Diagram', () => {
-    // My shapes is in the layout; the palette leaves it out until there is a library to place from.
+  it('drops Popular and offers Text, Draw, Diagrams and Containers apart in Diagram', () => {
+    // My shapes is in the layout; the palette leaves it out until the Library holds an item to place.
     expect(bar('diagram').map((c) => c.id)).toEqual([
       'shapes',
       'my-shapes',
@@ -24,17 +24,16 @@ describe('the category bar’s categories', () => {
       'draw',
       'concepts',
       'layout',
+      // Tech and Brands are the Icons category's sides (Work Tracker 1910).
       'icons',
-      'technology',
-      'brands',
     ]);
   });
 
   // docs/specs/007-editor/toolbar-layout.md "What is on it": Draw holds only what a stroke or a drag makes.
-  it('keeps the words and comments out of Pen', () => {
+  it('keeps the words and comments out of Draw', () => {
     for (const mode of ['diagram', 'workshop'] as const) {
       const draw = bar(mode).find((c) => c.id === 'draw')!;
-      expect(draw.label).toBe('Pen');
+      expect(draw.label).toBe('Draw');
       for (const id of draw.tiles!.map((t) => t.id))
         expect(id, `${mode} ${id}`).toMatch(
           /^tools:(pencil|shape-pen|highlighter|polygon|arrow|line)$/,
@@ -51,7 +50,11 @@ describe('the category bar’s categories', () => {
     const inPopovers = cats
       .find((c) => c.id === 'layout')!
       .tiles!.flatMap((t) => (t.variants ?? []).map((v) => v.id));
-    const placed = [...ids('layout'), ...ids('concepts'), ...inPopovers];
+    // Diagrams is its gallery on the bar (no tiles of its own there): its tiles are the layout's.
+    const concepts = paletteCategoriesFor('diagram')
+      .find((c) => c.id === 'concepts')!
+      .tiles!.map((t) => t.id);
+    const placed = [...ids('layout'), ...concepts, ...inPopovers];
     expect(cats.map((c) => c.id)).not.toContain('build');
     expect(cats.map((c) => c.id)).not.toContain('diagrams');
     for (const tile of tilesForCategory('build'))
@@ -62,12 +65,22 @@ describe('the category bar’s categories', () => {
   });
 
   it('heads the Diagram flyouts’ groups', () => {
-    const groups = (id: string) =>
-      flyoutGroups(id, bar('diagram').find((c) => c.id === id)!.tiles!).map((g) => g.title);
+    const tilesOf = (id: string) =>
+      bar('diagram').find((c) => c.id === id)!.tiles ??
+      paletteCategoriesFor('diagram').find((c) => c.id === id)!.tiles!;
+    const groups = (id: string) => flyoutGroups(id, tilesOf(id)).map((g) => g.title);
     expect(groups('write')).toEqual(['Words', 'Notes', 'Comments']);
     expect(groups('draw')).toEqual(['Pens', 'Outlines', 'Connectors']);
     expect(groups('layout')).toEqual(['Grouping', 'Parts', 'Pictures', 'Files']);
     expect(groups('concepts')).toEqual(['Structures', 'Layers', 'Process', 'Relationships']);
+  });
+
+  // docs/specs/010-palette/palette-top-level-categories.md "Diagrams" (Work Tracker 1922): its flyout is its gallery.
+  it('shows Diagrams as its gallery of previews rather than its tiles', () => {
+    const diagrams = bar('diagram').find((c) => c.id === 'concepts')!;
+    expect(diagrams.label).toBe('Diagrams');
+    expect(diagrams.tiles).toBeNull();
+    expect(bar('diagram').find((c) => c.id === 'layout')!.tiles).not.toBeNull();
   });
 
   it('gathers Workshop’s session tools into Session, Ask keeping its own button', () => {
@@ -81,7 +94,6 @@ describe('the category bar’s categories', () => {
       'collab-ask',
       SESSION_CATEGORY_ID,
       'icons',
-      'brands',
       'data',
     ]);
     const session = cats.find((c) => c.id === SESSION_CATEGORY_ID)!;
@@ -99,7 +111,10 @@ describe('the category bar’s categories', () => {
       for (const label of labels) {
         expect(label.split(' ').length, `${mode} ${label}`).toBeLessThanOrEqual(2);
         expect(label, mode).not.toMatch(/&/);
-        expect(['Diagram', 'Draw', 'Workshop'], `${mode} ${label}`).not.toContain(label);
+        // Never the name of a mode the bar shows in. Draw is a mode too, but the bar never shows in Draw mode, and the
+        // owner named the category Draw (Work Tracker 1921; palette-top-level-categories.md "Names that say what is
+        // inside").
+        expect(['Diagram', 'Workshop'], `${mode} ${label}`).not.toContain(label);
       }
       for (const c of bar(mode).filter((x) => x.tiles))
         expect(

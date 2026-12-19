@@ -119,3 +119,78 @@ export function accountsPersonTeams(env: Env): PersonTeams {
     return now && new Set(now.teams.map((t) => t.id));
   };
 }
+
+/** Every live team of a team's organisation, the team among them ([] for one in none), or null when accounts can't
+ *  say: what a course asked of The Organisation reaches (courses.ts). */
+export type OrganisationTeams = (teamId: string) => Promise<string[] | null>;
+
+export function accountsOrganisationTeams(env: Env): OrganisationTeams {
+  return async (teamId) => {
+    const key = env.MERGE_KEY?.trim();
+    if (!key) return null;
+    try {
+      const res = await accountsFetch(env.ACCOUNTS)(
+        `${accountsUrl(env)}/api/account/index/organisation-teams`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ teamId }),
+          signal: deadlineSignal(TIMEOUT_MS),
+        },
+      );
+      if (!res.ok) return null;
+      const { teams } = (await res.json()) as { teams?: unknown };
+      return Array.isArray(teams) ? teams.filter((t): t is string => typeof t === 'string') : null;
+    } catch {
+      return null;
+    }
+  };
+}
+
+/** Who is in a team, or in every team of an organisation, now, and whether the person runs it: what a space's Courses
+ *  tab counts (space-courses.ts). `'not_found'` when they are not in it now; null when accounts can't say. */
+export type SpaceMembers = (
+  personId: string,
+  space: { team: string } | { organisation: string },
+) => Promise<
+  { admin: boolean; teams: { id: string; name: string; members: string[] }[] } | 'not_found' | null
+>;
+
+export function accountsSpaceMembers(env: Env): SpaceMembers {
+  return async (personId, space) => {
+    const key = env.MERGE_KEY?.trim();
+    if (!key) return null;
+    try {
+      const res = await accountsFetch(env.ACCOUNTS)(
+        `${accountsUrl(env)}/api/account/index/space-members`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: personId,
+            ...('team' in space ? { teamId: space.team } : { organisationId: space.organisation }),
+          }),
+          signal: deadlineSignal(TIMEOUT_MS),
+        },
+      );
+      if (res.status === 404 || res.status === 400) return 'not_found';
+      if (!res.ok) return null;
+      const body = (await res.json()) as { admin?: unknown; teams?: unknown };
+      if (!Array.isArray(body.teams)) return null;
+      const teams = body.teams.flatMap((t: { id?: unknown; name?: unknown; members?: unknown }) =>
+        typeof t?.id === 'string' && typeof t.name === 'string' && Array.isArray(t.members)
+          ? [
+              {
+                id: t.id,
+                name: t.name,
+                members: t.members.filter((m): m is string => typeof m === 'string'),
+              },
+            ]
+          : [],
+      );
+      return { admin: body.admin === true, teams };
+    } catch {
+      return null;
+    }
+  };
+}

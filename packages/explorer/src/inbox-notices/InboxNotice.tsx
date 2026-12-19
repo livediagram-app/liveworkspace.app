@@ -5,9 +5,17 @@
 // as its title, the quote and the place under it at the card's full width, or a group's first three rows each a link
 // of their own and "and n more", and its one link on the foot row. Dismiss at its top right. It holds the notice slot
 // while it shows, takes no focus; Escape inside it dismisses; the pointer on it or focus in it holds it on screen.
-// Announced once, politely.
+// Announced once, politely. The notice on opening a file is the count alone (inbox-notices.md "On opening a file"):
+// the Inbox icon, "You have 3 unread Inbox items" as its title, and Open Inbox at the newest unread row.
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  type FocusEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { Portal } from '@liveworkspace/ui';
 import { ToastCard, ToastNotice } from '@liveworkspace/ui/toast';
 import {
@@ -19,6 +27,7 @@ import {
   LockIcon,
   ShareIcon,
   EyeIcon,
+  GraduationCapIcon,
   VideoIcon,
   ZapIcon,
 } from '../ui/icons';
@@ -34,13 +43,26 @@ function kindIcon(row: NoticeRow, size = 16): ReactNode {
     share: <ShareIcon size={size} />,
     update: <EyeIcon size={size} />,
     call: <VideoIcon size={size} />,
+    course: <GraduationCapIcon size={size} />,
+    signoff: <GraduationCapIcon size={size} />,
     automation: <ZapIcon size={size} />,
   };
   return icons[row.kind];
 }
 
-const linkWords = (row: NoticeRow) => (row.kind === 'share' ? 'Open' : 'Open in Inbox');
+const linkWords = (row: NoticeRow) =>
+  row.kind === 'share'
+    ? 'Open'
+    : row.kind === 'course'
+      ? 'Open Course'
+      : row.kind === 'signoff'
+        ? 'Open Request'
+        : 'Open in Inbox';
 const placeWords = (row: NoticeRow) => (row.detail ? `${row.place} › ${row.detail}` : row.place);
+
+/** The opening's title: "You have 3 unread Inbox items", "You have 1 unread Inbox item". */
+export const unreadCountWords = (n: number) =>
+  `You have ${n} unread Inbox ${n === 1 ? 'item' : 'items'}`;
 
 const LINE =
   'block cursor-pointer rounded-md px-1.5 py-1 -mx-1.5 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-slate-800';
@@ -60,11 +82,33 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
   useEffect(() => {
     if (notice === null) onHold(false);
   }, [notice, onHold]);
+  const count = notice?.count ?? null;
   const rows = notice?.rows ?? [];
   const single = rows.length === 1 ? rows[0]! : null;
   const shown = rows.slice(0, NOTICE_LINES_MAX);
   const more = rows.length - shown.length;
-  const heading = single ? noticeHeadline(single) : `${rows.length} New in Your Inbox`;
+  const heading = count
+    ? unreadCountWords(count.n)
+    : single
+      ? noticeHeadline(single)
+      : `${rows.length} New in Your Inbox`;
+  // Both cards: Dismiss, the hold while the pointer or focus is on it, Escape.
+  const cardEvents = {
+    onClose: onDismiss,
+    onPointerEnter: () => onHold(true),
+    onPointerLeave: () => onHold(false),
+    onFocus: () => onHold(true),
+    onBlur: (e: FocusEvent<HTMLElement>) => {
+      if (!rootRef.current?.contains(e.relatedTarget)) onHold(false);
+    },
+    onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      onDismiss();
+    },
+    // Chrome, not canvas: a press here never reaches the canvas's gestures.
+    onPointerDown: (e: PointerEvent<HTMLElement>) => e.stopPropagation(),
+  };
   return (
     <>
       {/* Always there while mounted, so a screen reader hears each notice once as it fills. */}
@@ -73,7 +117,23 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
           {notice ? heading : ''}
         </div>
       </Portal>
-      {notice ? (
+      {notice && count ? (
+        <ToastNotice>
+          <ToastCard
+            key={notice.id}
+            ref={rootRef}
+            tone="info"
+            role="group"
+            data-inbox-notice=""
+            data-floating-panel=""
+            aria-label={`Inbox notice: ${heading}`}
+            icon={<InboxIcon size={16} />}
+            title={heading}
+            actions={[{ label: 'Open Inbox', href: count.href, onSelect: onFollow, primary: true }]}
+            {...cardEvents}
+          />
+        </ToastNotice>
+      ) : notice ? (
         <ToastNotice>
           <ToastCard
             key={notice.id}
@@ -123,20 +183,7 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
                 primary: true,
               },
             ]}
-            onClose={onDismiss}
-            onPointerEnter={() => onHold(true)}
-            onPointerLeave={() => onHold(false)}
-            onFocus={() => onHold(true)}
-            onBlur={(e) => {
-              if (!rootRef.current?.contains(e.relatedTarget)) onHold(false);
-            }}
-            onKeyDown={(e) => {
-              if (e.key !== 'Escape') return;
-              e.stopPropagation();
-              onDismiss();
-            }}
-            // Chrome, not canvas: a press here never reaches the canvas's gestures.
-            onPointerDown={(e) => e.stopPropagation()}
+            {...cardEvents}
           />
         </ToastNotice>
       ) : null}

@@ -20,6 +20,7 @@
 
 import {
   iconPrimsMarkup,
+  iconShapeArt,
   stickerArt,
   TECH_SUPERSEDED_BY_BRAND,
   techIconArtMarkup,
@@ -193,7 +194,10 @@ export function resolveIconArtLoaded(iconId: string): IconExportArt | undefined 
   const tech = getTechIconLoaded(iconId);
   if (tech) return { markup: techIconArtMarkup(tech), colored: true };
   const line = loaded?.iconById.get(iconId);
-  return line ? { markup: iconPrimsMarkup(line.prims), colored: false } : undefined;
+  if (!line) return undefined;
+  // Its Shape-mode drawing too (iconography.md "Acts as a shape"), cached per glyph by the icons package.
+  const shape = iconShapeArt(line.prims);
+  return { markup: iconPrimsMarkup(line.prims), colored: false, ...(shape ? { shape } : {}) };
 }
 
 // Sticker-art resolver for the export pipeline, the counterpart of

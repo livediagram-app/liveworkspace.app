@@ -1,6 +1,10 @@
 import {
   rotationOf,
   supportsRotation,
+  iconActsAsShape,
+  isShapeModeIcon,
+  holdsAsContainer,
+  takesContainerSwitch,
   type BoxedElement,
   type Element,
   type ShapeElement,
@@ -17,6 +21,7 @@ import {
   RotationGlyph,
   RotationMenuIcon,
   SquareMenuIcon,
+  ActsAsMenuIcon,
 } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import {
   MenuAccordionSection,
@@ -27,6 +32,7 @@ import { CombineShapesMenuIcon } from '@/components/palette/context-menu-icons';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { OpacityRow } from '@/components/palette/context-menu-rows';
 import { MoveToLayerRow } from '@/components/palette/MoveToLayerRow';
+import { ActsAsRows } from '@liveworkspace/workbench/components/palette/ActsAsRows';
 import { ShapeIcon } from '@/components/primitives/shape-icon';
 import { shapeKindLabel } from '@/lib/element-names';
 import { COMMON_SHAPES, ROTATION_ANGLES } from './context-menu-constants';
@@ -62,6 +68,8 @@ export function MultiPlacementSections({
   // The members that turn: a pointer note or an annotation marker does not (supportsRotation), so a selection of only
   // those offers no Rotation, and the active tile reads a member that turns.
   const turnable = boxedSel.filter(supportsRotation);
+  const actsAsSrc = boxedSel.find(isShapeModeIcon);
+  const containerSrc = boxedSel.find(takesContainerSwitch);
   return (
     <>
       {/* Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): the
@@ -146,6 +154,28 @@ export function MultiPlacementSections({
               }}
             />
           </div>
+        </MenuAccordionSection>
+      ) : null}
+      {/* Acts As: every line-art icon of the selection as an icon or a Shape (docs/specs/004-interface-design/
+          iconography.md "Acts as a shape"), and every closed shape's Container switch
+          (docs/specs/009-elements/container-shapes.md), each switch reading the first member that takes it. */}
+      {actsAsSrc || containerSrc ? (
+        <MenuAccordionSection
+          title="Acts As"
+          icon={<ActsAsMenuIcon />}
+          {...sectionProps('m-acts-as')}
+        >
+          <ActsAsRows
+            {...(actsAsSrc
+              ? {
+                  shape: iconActsAsShape(actsAsSrc),
+                  onSetShape: (on: boolean) => props.onSetIconMode(on ? 'shape' : 'icon'),
+                }
+              : {})}
+            {...(containerSrc
+              ? { container: holdsAsContainer(containerSrc), onSetContainer: props.onSetContainer }
+              : {})}
+          />
         </MenuAccordionSection>
       ) : null}
       {/* Rotation — snap angles for every boxed member. */}

@@ -1,6 +1,6 @@
 # Plan tour blueprint
 
-Derived from [Plan tour](../plan-tour.md). The footer's Get Started button, the offer ranks and the one-tour-at-a-time
+Derived from [Plan tour](../plan-tour.md). The footer's Learn button, the offer ranks and the one-tour-at-a-time
 store live once in `@liveworkspace/workbench/components/tour` and `apps/editor/lib/tour-active.ts`
 ([Editor tours](../../007-editor/editor-tour.md)). The three tracks here do not use the step engine: they run
 missions, checked from live state, in a mission strip of their own.
@@ -26,7 +26,6 @@ missions, checked from live state, in a mission strip of their own.
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/editor/components/tour/missions.ts`             | `useMissions`, `Mission`, `MissionHint`: the runner every track shares (a lesson waits for `next`)                                        |
 | `apps/editor/components/tour/MissionStrip.tsx`        | The strip: name, segments, mission or lesson (Next) or finish, Hint / More Help, End; `StripFrame`, the corner strip over a dialog        |
-| `apps/editor/components/tour/TourStart.tsx`           | The start panel a press opens: one track (Start) or a board's three (the workbench's `TourTopics` rows, shared with livediagram); Not Now |
 | `apps/editor/components/tour/board-tracks.ts`         | `typesMissions`, `setupMissions`, `newTypeOf`, `typeShape`, `setupChanged`: the Card Types and Board Setup checks                         |
 | `apps/editor/components/tour/CardTypesTrack.tsx`      | The Card Types track: new type, its first shape, capture of its card, board `addTypes`, Keep the Type / Put It Back                       |
 | `apps/editor/components/tour/BoardSetupTrack.tsx`     | The Board Setup track: the board's setup at start, missions, Keep Changes / Put It Back (`updateBoard(boardId, start)`)                   |
@@ -77,21 +76,25 @@ moreHints, showHint, next }`:
 
 ### Offer and end (`PlanTourHost`)
 
-| State   | Event                                                        | Guard                                         | Effect                                                                                         |
-| ------- | ------------------------------------------------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| idle    | render                                                       | usable, can edit, tab unlocked, has plan work | publish `{ name: 'Boards' \| 'Sheets', rank: TOUR_OFFER_RANK.mode, … }`                        |
-| idle    | render                                                       | otherwise                                     | publish `null`                                                                                 |
-| idle    | the button first shows this offer in a page load (`onShown`) | none                                          | `Opened` · `PlanTourOffer`                                                                     |
-| idle    | a press or relaunch event                                    | not active, no other tour, `offerKind` set    | `Run { kind, track: null, boardId: visiblePlanWork(…), tabId, n }`, `Opened` · `PlanTourStart` |
-| start   | a pick on `TourStart`                                        | none                                          | `track` set, `Started` · `PlanTour` / `PlanTourCardTypes` / `PlanTourBoardSetup`, mark taken   |
-| start   | Not Now                                                      | none                                          | `Run` null; nothing recorded                                                                   |
-| running | edit rights lost / another tab / its board deleted           | none                                          | end as skipped                                                                                 |
-| running | the track's `onEnd(outcome)`                                 | `runRef` set (an end counts once)             | mark taken, `Ended` · `PlanTourCompleted` or `PlanTourSkipped`, unmount                        |
+| State   | Event                                                        | Guard                                                | Effect                                                                                                                                  |
+| ------- | ------------------------------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| idle    | render                                                       | usable, can edit, tab unlocked, has plan work        | publish `{ name: 'Boards' \| 'Sheets', rank: TOUR_OFFER_RANK.mode, … }`                                                                 |
+| idle    | render                                                       | otherwise                                            | publish `null`                                                                                                                          |
+| idle    | the button first shows this offer in a page load (`onShown`) | none                                                 | `Opened` · `PlanTourOffer`                                                                                                              |
+| idle    | a press or relaunch event                                    | not active, no other tour, `offerKind` set           | `Opened` · `PlanTourStart`, `openLearn()`                                                                                               |
+| idle    | a lesson's `start` in Learn (`pick(track)`)                  | no run, no other tour, its board or Sheet on the tab | `Run { track, boardId: visiblePlanWork(…), tabId, n }`, `Started` · `PlanTour` / `PlanTourCardTypes` / `PlanTourBoardSetup`, mark taken |
+| idle    | Learn closed                                                 | none                                                 | nothing recorded                                                                                                                        |
+| running | edit rights lost / another tab / its board deleted           | none                                                 | end as skipped                                                                                                                          |
+| running | the track's `onEnd(outcome)`                                 | `runRef` set (an end counts once)                    | mark taken, `Ended` · `PlanTourCompleted` or `PlanTourSkipped`, unmount                                                                 |
 
 "Usable": `hydrated && !anyWelcomeOpen && !isReadOnly && !embedMode`. `offerKind`: of the kinds with work on the
 tab (Boards first), the first not taken, else the first; Boards is taken when all of `BOARD_TRACKS` are. `seen`:
-every kind with work on the tab is taken. The Dashboards tour's offer calls `tour.start(true)`: `TourStart` first,
-then `begin()` (mark taken, `Started` · `DashboardTour`) or `cancel()`; Show Me calls `start()` and goes straight in.
+every kind with work on the tab is taken. The offer is `ownPanel`: its `start` counts `PlanTourStart` and calls
+`openLearn()`. While the person can work, `useLearnLessons('plan', …)` publishes the four tracks in `LEARN_TRACKS`
+order (`TRACK_COPY`'s title, line and `<n> missions`, `TRACK_ICONS`, `done` from `planTrackSeen`, `unavailable` when
+the tab lacks a board or Sheet). The Dashboards tour's offer counts `DashboardTourStart` and calls `openLearn()`; its
+lesson (`dashboards`, source `dashboard`, published while a dashboard is open) calls `offered(true)`, `tour.start()`
+and `tour.begin()` (mark taken, `Started` · `DashboardTour`); Show Me calls `start()` and goes straight in.
 
 ### Boards: Practice Sprint (`PracticeSprint`)
 

@@ -156,8 +156,10 @@ export type ResultLine =
       kind: string;
       label?: string;
       ends?: [string, string];
-      reason?: 'pinned' | 'unwrapped';
+      reason?: 'pinned' | 'unwrapped' | 'held';
       pinnedTo?: string;
+      // With `reason: 'held'`: the container whose removal took it.
+      heldBy?: string;
     }
   | {
       mark: '»';

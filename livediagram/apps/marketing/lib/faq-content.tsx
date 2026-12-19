@@ -1,3 +1,4 @@
+import { AI_CREDITS_ALLOWANCE } from '@liveworkspace/marketing-site/lib/ai-credits-words';
 import {
   lucideArrowUpDown,
   lucideGift,
@@ -465,7 +466,10 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'Can I ask AI about a canvas?',
-        a: 'Yes, once you sign in. Open Tools, then Ask AI, and ask anything about the canvas: a summary, the main steps, what looks unclear. The answer comes from the canvas’s own words, with numbered sources that take you to the shape each came from, and asking never changes the canvas. Built-in AI answers within a daily allowance, or you can use your own AI key.',
+        a:
+          'Yes, once you sign in. Open Tools, then Ask AI, and ask anything about the canvas: a summary, the main steps, what looks unclear. The answer comes from the canvas’s own words, with numbered sources that take you to the shape each came from, and asking never changes the canvas. Built-in AI answers within ' +
+          AI_CREDITS_ALLOWANCE +
+          ', or you can use your own AI key.',
       },
       {
         q: 'Can I connect my own AI assistant, like Claude?',
@@ -580,13 +584,13 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             A canvas kept only in your browser goes with it, so share it or sign in first. Share
-            syncs a canvas online in one step, and after you sign in livediagram offers to move
-            every browser-only canvas into your account. Canvases saved to your account are never
-            touched. See <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
+            syncs a canvas online in one step, and once you are signed in Sync Canvas moves it into
+            your account. Canvases saved to your account are never touched. See{' '}
+            <a href="/help/privacy-and-security/offline-mode/">Offline Mode</a>.
           </>
         ),
         aText:
-          'A canvas kept only in your browser goes with it, so share it or sign in first. Share syncs a canvas online in one step, and after you sign in livediagram offers to move every browser-only canvas into your account. Canvases saved to your account are never touched. See Offline Mode.',
+          'A canvas kept only in your browser goes with it, so share it or sign in first. Share syncs a canvas online in one step, and once you are signed in Sync Canvas moves it into your account. Canvases saved to your account are never touched. See Offline Mode.',
       },
       {
         q: 'Is my work saved automatically?',

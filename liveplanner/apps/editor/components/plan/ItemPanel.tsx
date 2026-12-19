@@ -7,6 +7,7 @@
 // doesn’t show, when the card keeps any); on a phone it is one column and Details becomes the last tab. It opens on the
 // type's first tab. Every field saves as it changes. It follows the item wherever someone moves it, and closes if
 // someone deletes it.
+import { CrossPlanBackLinks } from './cross-plan/CrossPlanBackLinks';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { SparkleIcon, Tooltip } from '@liveplanner/ui';
@@ -43,8 +44,10 @@ import {
   hiddenValueCount,
   hiddenValuesOf,
   itemStatus,
+  isTrashed,
 } from '@liveplanner/items';
-import { Chip, DialogCloseButton } from '@liveplanner/ui';
+import { Chip } from '@liveplanner/ui';
+import { HeaderCloseWell } from '@liveworkspace/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { DebouncedText } from './item-field-editors';
@@ -97,6 +100,8 @@ import { FileChips, MadeChanged, PullRequestCards, fileChipsOf } from './card-la
 import { checklistRowsOf, subtasksOf } from './card-layouts/card-layout-data';
 import { PresenceDiscs } from './card-layouts/TimeParts';
 import { PRACTICE_KEY } from '@/hooks/plan/practice-items';
+import { CardImageViewerProvider } from './CardImageViewer';
+import { cardPictureFields, cardPictures } from './card-images';
 import { TAKES_HISTORY_ATTR } from '@/hooks/canvas/panel-history';
 
 const NO_GROUPS: readonly LinkedGroup[] = [];
@@ -105,6 +110,7 @@ const NO_ITEMS = new Map<string, Item>();
 const NO_STATUS_TYPES: BoardStatusTypes = new Map();
 
 import type { ItemPanelProps } from './item-panel-props';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 export type { ItemPanelProps } from './item-panel-props';
 
 // On a desktop, the title takes focus as a card opens (each card: the content is keyed by it): the caret at its
@@ -427,6 +433,10 @@ function ItemPanelContent({
   // What a type's own tab adds before its Comments: the Blocked By sections on the first, the Linked as sections on
   // one named Linked Cards (both when the first is that one).
   const inserted = (id: string): ReactNode[] => [
+    // The cards of other plans linking here (item-types.md "Back-links"), drawn only when there is a row to show.
+    ...(id === firstTabId && !practice && !sample
+      ? [<CrossPlanBackLinks key="back-links" scope={plan?.itemsScope} itemId={item.id} />]
+      : []),
     ...(id === firstTabId && blockedOnFirst
       ? [
           <BlockedBySections
@@ -480,7 +490,6 @@ function ItemPanelContent({
           statuses={statuses}
           canEdit={canEdit}
           onSave={onSave}
-          onPatch={onPatch}
         />
       ) : null}
       {isFlagged(item) ? (
@@ -522,12 +531,20 @@ function ItemPanelContent({
           onCopyLink={onCopyLink}
           repeat={repeat.menu}
           runRules={canEdit ? runRules : null}
+          onMerge={
+            plan?.startMerge && !isTrashed(item) ? () => plan.startMerge?.(item.id) : undefined
+          }
         />
       )}
       {onMaximise && !mobile ? (
         <ItemMaximiseButton maximised={maximised} onToggle={onMaximise} />
       ) : null}
-      {embedded || sample ? null : <DialogCloseButton onClick={onClose} />}
+      {embedded || sample ? null : (
+        <HeaderCloseWell
+          help={<HelpArticleLink article="planCards" variant="header" />}
+          onClose={onClose}
+        />
+      )}
     </div>
   );
 
@@ -762,7 +779,15 @@ function ItemPanelContent({
       setComposerMode('comment');
     },
   };
-  return <CardLayoutView layout={layout} parts={parts} />;
+  // Every picture on the card opens the shared image viewer over it (plan-board.md "Viewing a card's pictures").
+  return (
+    <CardImageViewerProvider
+      pictures={cardPictures(item, type, cardPictureFields(tabs, details))}
+      enabled={!sample && !practice}
+    >
+      <CardLayoutView layout={layout} parts={parts} />
+    </CardImageViewerProvider>
+  );
 }
 
 const TITLE_SIZE = { md: 'text-[20px]', lg: 'text-[22px]', xl: 'text-[26px]' } as const;

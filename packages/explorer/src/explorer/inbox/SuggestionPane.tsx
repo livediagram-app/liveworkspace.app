@@ -182,11 +182,18 @@ const SECTION_LABEL =
 const LINE =
   'grid grid-cols-[1.25rem_minmax(0,1fr)] gap-1 px-2 py-0.5 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words';
 
-/** The pane's body: the agent's reason, then the change. */
+/** The change's heading, by how it changes the page. */
+const CHANGE_HEADING: Record<InboxSuggestionEntry['row']['kind'], string> = {
+  replace: 'The Change',
+  append: 'Added at the End of the Page',
+  remove: 'Removed from the Page',
+};
+
+/** The pane's body: the agent's reason, then the change: a removal's lines all struck, an append's all added. */
 export function SuggestionBody({ entry }: { entry: InboxSuggestionEntry }) {
   const r = entry.row;
   const removed = r.kind === 'append' ? [] : changeLines(r.before);
-  const added = changeLines(r.after);
+  const added = r.kind === 'remove' ? [] : changeLines(r.after);
   return (
     <div className="flex flex-col gap-3" data-inbox-suggestion="">
       {r.reason.trim() ? (
@@ -200,9 +207,7 @@ export function SuggestionBody({ entry }: { entry: InboxSuggestionEntry }) {
           </blockquote>
         </>
       ) : null}
-      <h3 className={SECTION_LABEL}>
-        {r.kind === 'append' ? 'Added at the End of the Page' : 'The Change'}
-      </h3>
+      <h3 className={SECTION_LABEL}>{CHANGE_HEADING[r.kind] ?? CHANGE_HEADING.replace}</h3>
       <div
         role="group"
         aria-label="The change"

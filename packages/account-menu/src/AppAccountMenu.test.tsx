@@ -4,8 +4,9 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountMenu, SIGN_OUT_REFUSED } from './AccountMenu';
 import { AppAccountMenu } from './AppAccountMenu';
+import { explorerHrefHere } from './explorer-item';
 import { APP_TOKEN_ASK_TIMEOUT_MS, appAccountOf, appSignOut, resetAppAccount } from './app-account';
-import { ACCOUNT_TRIGGER_BOX } from './face';
+import { ACCOUNT_NAME_RESERVE, ACCOUNT_NAME_SLOT, ACCOUNT_TRIGGER_BOX } from './face';
 import { avatarColour } from './initials';
 import { SILENT_RETRY_GLOBAL } from '@liveworkspace/auth-client/silent';
 import { takeSignedOutHere } from '@liveworkspace/auth-client/signed-out-here';
@@ -118,11 +119,14 @@ describe('AppAccountMenu', () => {
     fireEvent.click(trigger);
     const items = screen.getAllByRole('menuitem');
     expect(items.map((i) => i.textContent)).toEqual([
+      'ExplorerYour work in every app',
       'SettingsProfile, emails, API tokens',
       'Sign OutEvery app in this browser',
     ]);
+    // The Explorer item leads, as in every account menu (Work Tracker 1877).
+    expect(items[0]!.getAttribute('href')).toBe(explorerHrefHere());
     // A marketing page has no Settings panel: the app's own Explorer on this address opens it, never liveworkspace.app.
-    expect(items[0]!.getAttribute('href')).toBe('/explorer?settings=all');
+    expect(items[1]!.getAttribute('href')).toBe('/explorer?settings=all');
   });
 
   it('paints the avatar in the colour cookie, and in the name-picked colour without one, with no request', () => {
@@ -185,7 +189,7 @@ describe('AppAccountMenu', () => {
       </>,
     );
     // Holding the avatar's place meanwhile.
-    expect(container.querySelectorAll(':scope > [aria-hidden="true"]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-account-skeleton]')).toHaveLength(2);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/auth/token');
 
@@ -208,10 +212,10 @@ describe('AppAccountMenu', () => {
     try {
       const { container } = render(<AppAccountMenu hint={HINT} />);
       expect(timeout).toHaveBeenCalledWith(APP_TOKEN_ASK_TIMEOUT_MS);
-      expect(container.querySelectorAll(':scope > [aria-hidden="true"]')).toHaveLength(1);
+      expect(container.querySelectorAll('[data-account-skeleton]')).toHaveLength(1);
       await act(async () => timer.abort(new DOMException('timed out', 'TimeoutError')));
       // Answered (nothing pending), and the hint, untouched by a stall, still says signed in.
-      expect(container.querySelectorAll(':scope > [aria-hidden="true"]')).toHaveLength(0);
+      expect(container.querySelectorAll('[data-account-skeleton]')).toHaveLength(0);
       expect(document.cookie).toContain('lp_signed_in=1');
     } finally {
       timeout.mockRestore();
@@ -356,7 +360,7 @@ describe('AccountMenu signed in', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Ada, account menu' }));
-    const settings = screen.getAllByRole('menuitem')[0]!;
+    const settings = screen.getByRole('menuitem', { name: /^Settings/ });
     expect(settings.tagName).toBe('BUTTON');
     expect(settings.getAttribute('href')).toBeNull();
     expect(settings.getAttribute('aria-haspopup')).toBe('dialog');
@@ -398,7 +402,7 @@ describe('AccountMenu signed in', () => {
     expect(screen.getByRole('menu').getAttribute('aria-label')).toBe('Account');
   });
 
-  it('offers the Explorer only where it is given (liveworkspace.app), and never API tokens', () => {
+  it('leads with the Explorer signed in, at the address given, and never API tokens', () => {
     const { unmount } = render(<AccountMenu {...signedIn} explorerHref="/explorer" />);
     fireEvent.click(screen.getByRole('button', { name: 'Ada, account menu' }));
     const items = screen.getAllByRole('menuitem');
@@ -411,10 +415,11 @@ describe('AccountMenu signed in', () => {
     unmount();
     render(<AccountMenu {...signedIn} settingsHref="/explorer?settings=all&x=1" />);
     fireEvent.click(screen.getByRole('button', { name: 'Ada, account menu' }));
-    expect(screen.queryByText('Explorer')).toBeNull();
-    expect(screen.getAllByRole('menuitem')[0]!.getAttribute('href')).toBe(
-      '/explorer?settings=all&x=1',
-    );
+    // Not given: the one Explorer, from this page (explorer-item.test.ts holds every app's address).
+    const after = screen.getAllByRole('menuitem');
+    expect(after[0]!.textContent).toBe('ExplorerYour work in every app');
+    expect(after[0]!.getAttribute('href')).toBe(explorerHrefHere());
+    expect(after[1]!.getAttribute('href')).toBe('/explorer?settings=all&x=1');
   });
 });
 
@@ -464,22 +469,70 @@ describe('DeferredAccountMenu (a marketing page’s Guest button)', () => {
   it('takes the placeholder’s footprint, so a visitor’s bar does not move when it arrives', () => {
     const { container: held } = render(<AccountMenuPlaceholder />);
     const { container: guest } = render(<DeferredAccountMenu load={vi.fn()} />);
-    const box = held.firstElementChild!;
+    const box = held.querySelector('[data-account-skeleton]')!;
     const trigger = guest.querySelector('button')!;
-    // The same box (gap, padding, type), and the same row inside it: a 28px disc, "Guest" hidden below sm, a chevron.
+    // The same box (gap, padding, type), and the same row inside it: a 28px disc, the name hidden below sm, a chevron.
     for (const token of ACCOUNT_TRIGGER_BOX.split(' ')) {
       expect(box.classList).toContain(token);
       expect(trigger.classList).toContain(token);
     }
-    const [disc, label, chevron] = Array.from(box.children);
+    const [disc, bar, chevron] = Array.from(box.children);
     expect(disc!.classList).toContain('size-7');
-    expect(label!.textContent).toBe(trigger.textContent);
-    expect(label!.className).toContain('max-sm:hidden');
+    expect(bar!.className).toContain('max-sm:hidden');
     expect(chevron!.getAttribute('class')).toContain('size-4');
-    // Held, not shown: nothing of the Guest button reads before it arrives.
-    expect(label!.classList).toContain('invisible');
-    expect(chevron!.getAttribute('class')).toContain('invisible');
-    expect(box.getAttribute('aria-hidden')).toBe('true');
+    // A skeleton: a disc, a short name's bar and the chevron in the pending colour, pulsing only where motion is
+    // allowed, drawn right against each other as the control is.
+    expect(bar!.textContent).toBe('\u00a0');
+    for (const shape of [disc!, bar!.firstElementChild!]) {
+      expect(shape.className).toContain('motion-safe:animate-pulse');
+      expect(shape.className).not.toMatch(/(^| )animate-pulse/);
+    }
+    expect(chevron!.getAttribute('class')).toContain('text-(--account-pending)');
+    expect(chevron!.getAttribute('class')).not.toContain('invisible');
+  });
+
+  it('is one busy status for a screen reader while it loads, never a button', () => {
+    render(<AccountMenuPlaceholder />);
+    const status = screen.getByRole('status', { name: 'Loading account' });
+    expect(status.getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('keeps one size signed in, as a guest and while loading, the control at its right edge with no gap inside', () => {
+    const signedIn = render(
+      <AccountMenu name="Bartholomew-Maximilian" onSignOut={async () => true} />,
+    ).container;
+    const guest = render(<AccountMenu guest={{ signInHref: '/a', signUpHref: '/b' }} />).container;
+    const standIn = render(<DeferredAccountMenu load={vi.fn()} />).container;
+    const loading = render(<AccountMenuPlaceholder />).container;
+    for (const root of [signedIn, guest, standIn, loading]) {
+      // The box: an unseen trigger with the name's full room and the control, in one grid cell, right-aligned.
+      const reserve = root.querySelector<HTMLElement>('[data-account-reserve]')!;
+      expect(reserve.className).toContain('justify-items-end');
+      const sizer = reserve.querySelector<HTMLElement>('[data-account-sizer]')!;
+      expect(sizer.getAttribute('aria-hidden')).toBe('true');
+      expect(sizer.className).toContain('invisible');
+      for (const token of ACCOUNT_TRIGGER_BOX.split(' ')) expect(sizer.classList).toContain(token);
+      const room = sizer.querySelector('[data-account-label]')!;
+      expect(room.className.split(' ')).toEqual(
+        expect.arrayContaining(ACCOUNT_NAME_RESERVE.split(' ')),
+      );
+      // A host header that drops the name or chevron drops them from the room too.
+      expect(sizer.querySelector('[data-chevron]')).toBeTruthy();
+    }
+    expect(ACCOUNT_NAME_RESERVE).toBe('w-16');
+    // The name is as wide as it is, up to that room, so "Guest" sits against the chevron; a long one is cut.
+    const nameOf = (root: Element) => root.querySelector('button > span:nth-child(2)')!;
+    for (const root of [signedIn, guest, standIn]) {
+      expect(nameOf(root).className.split(' ')).toEqual(
+        expect.arrayContaining(ACCOUNT_NAME_SLOT.split(' ')),
+      );
+    }
+    expect(ACCOUNT_NAME_SLOT).toMatch(/(^| )max-w-16( |$)/);
+    expect(ACCOUNT_NAME_SLOT).toContain('truncate');
+    expect(ACCOUNT_NAME_SLOT).not.toMatch(/(^| )w-/);
+    expect(nameOf(signedIn).textContent).toBe('Bartholomew-Maximilian');
+    expect(nameOf(guest).textContent).toBe('Guest');
   });
 
   it('costs nothing until approached: no request, and the menu’s code only on pointer or focus', async () => {

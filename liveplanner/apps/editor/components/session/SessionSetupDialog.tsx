@@ -273,7 +273,7 @@ export function SessionSetupDialog({
             </>
           )
         }
-        actions={<HelpArticleLink article="planSessionSetup" size="md" />}
+        help={<HelpArticleLink article="planSessionSetup" variant="header" />}
         onClose={onClose}
       />
       <div className="sm:hidden">

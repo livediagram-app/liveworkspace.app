@@ -165,6 +165,7 @@ export function ModelExportDialog({
         title="Export for 3D Printing"
         line="A file your slicer opens: Bambu Studio, OrcaSlicer or PrusaSlicer."
         short="A file for your slicer."
+        article="modelPages"
         onClose={onClose}
       />
       <div className="flex flex-col gap-4 px-6 py-4">

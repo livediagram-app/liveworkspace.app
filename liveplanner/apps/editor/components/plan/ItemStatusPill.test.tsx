@@ -1,15 +1,13 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ITEM_TYPES, type Item, type ItemTypeDef, type StatusPhase } from '@liveplanner/items';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { ItemStatusPill } from './ItemStatusPill';
 
 // docs/specs/026-plan/plan-board.md "status pill": on a phone the card panel's header shows the card's column as a
-// pill; pressed, its columns in a sheet (done ones apart), a pick moving the card with a toast to undo it. A Viewer sees
-// the pill without the chevron, and it does not open.
-const toast = vi.hoisted(() => ({ action: vi.fn(), dismissAction: vi.fn() }));
-vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
+// pill; pressed, its columns in a sheet (done ones apart), a pick moving the card with no toast (the canvas's Undo takes
+// it back, Work Tracker 1870). A Viewer sees the pill without the chevron, and it does not open.
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/telemetry', () => ({ track }));
 const haptic = vi.hoisted(() => vi.fn());
@@ -125,55 +123,18 @@ describe('the status pill', () => {
     expect(screen.getByRole('dialog', { name: 'Move Card' })).toBe(sheet);
   });
 
-  it('moves the card at once, ticks, tracks, and offers Undo back to where it was', async () => {
+  it('moves the card at once, ticks and tracks, in one write and with no toast', async () => {
     const onSave = pill('todo');
     fireEvent.click(screen.getByRole('button', { name: 'Status: To Do' }));
     fireEvent.click(await screen.findByRole('radio', { name: 'Done' }));
     expect(onSave).toHaveBeenCalledWith('status', 'done');
+    expect(onSave).toHaveBeenCalledTimes(1);
     expect(haptic).toHaveBeenCalledWith('snap');
     expect(track).toHaveBeenCalledWith('Plan', 'Changed', 'StatusFromHeader');
-    const spec = toast.action.mock.calls[0]![0] as {
-      key: string;
-      message: string;
-      actions: { label: string; onSelect: () => void }[];
-    };
-    expect(spec.message).toBe('Moved to Done');
-    act(() => spec.actions[0]!.onSelect());
-    expect(onSave).toHaveBeenLastCalledWith('status', 'todo');
-    expect(toast.dismissAction).toHaveBeenCalledWith(spec.key);
+    // No toast: nothing on the page but the panel's own parts speaks of the move.
+    expect(screen.queryByText(/Moved to/)).toBeNull();
     // The sheet slides away after the pick.
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Move Card' })).toBeNull());
-  });
-
-  it('puts a card that had no column back in none on Undo', async () => {
-    const onSave = pill(undefined);
-    fireEvent.click(screen.getByRole('button', { name: 'Status: No status' }));
-    fireEvent.click(await screen.findByRole('radio', { name: 'To Do' }));
-    const spec = toast.action.mock.calls[0]![0] as { actions: { onSelect: () => void }[] };
-    act(() => spec.actions[0]!.onSelect());
-    expect(onSave).toHaveBeenLastCalledWith('status', undefined);
-  });
-
-  it('puts back the old column and its stamp in one write, so its days read as before', async () => {
-    const onPatch = vi.fn();
-    const onSave = vi.fn();
-    const since = Date.UTC(2026, 11, 10);
-    render(
-      <ItemStatusPill
-        item={{ ...card('todo'), fields: { ...card('todo').fields, statusSince: since } }}
-        type={TASK}
-        statuses={STATUSES}
-        canEdit
-        onSave={onSave}
-        onPatch={onPatch}
-      />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Status: To Do' }));
-    fireEvent.click(await screen.findByRole('radio', { name: 'Done' }));
-    const spec = toast.action.mock.calls[0]![0] as { actions: { onSelect: () => void }[] };
-    act(() => spec.actions[0]!.onSelect());
-    expect(onPatch).toHaveBeenCalledWith({ set: { status: 'todo', statusSince: since } });
-    expect(onSave).toHaveBeenCalledTimes(1);
   });
 
   it('only closes on the current column, on Escape, and on a press outside', async () => {
@@ -191,7 +152,6 @@ describe('the status pill', () => {
     fireEvent.pointerDown(document.querySelector('[data-status-sheet-scrim]')!);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(onSave).not.toHaveBeenCalled();
-    expect(toast.action).not.toHaveBeenCalled();
   });
 
   it('toggles from the pill itself', async () => {

@@ -1,7 +1,7 @@
 'use client';
 
 // A phone's footer has room for the three view tabs and little else (docs/specs/030-knowledgebase/page-surface.md
-// "The footer"): the bar's other items (Get Started, Tools, Settings, the appearance) stand behind this one More
+// "The footer"): the bar's other items (Learn, Tools, Settings, the appearance) stand behind this one More
 // button, in a card that opens above it. The items are the bar's own controls, drawn once, here.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Glyph, HoverCard, useClickOutside } from '@liveknowledge/ui';
@@ -25,7 +25,7 @@ export function FooterMore({ children }: { children: ReactNode }) {
   }, [open]);
   return (
     <div ref={wrap} className="relative flex shrink-0 items-center">
-      <HoverCard title="More" description="Get Started, Tools, Settings and the appearance.">
+      <HoverCard title="More" description="Learn, Tools, Settings and the appearance.">
         <button
           ref={button}
           type="button"
@@ -47,7 +47,7 @@ export function FooterMore({ children }: { children: ReactNode }) {
       </HoverCard>
       {/* Kept mounted while closed, so a control inside (Tools' own menu, the tour's offer) keeps its state. At the
           popover layer, as a menu is: the Ask, Insights and Connect views (a canvas modal) stop at the footer, and
-          the card rising above it was drawn under them, so Get Started, Tools and Settings were out of reach there. */}
+          the card rising above it was drawn under them, so Learn, Tools and Settings were out of reach there. */}
       <div
         id={panelId}
         role="group"

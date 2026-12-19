@@ -1,5 +1,6 @@
 import { AppearanceToggle } from '@/components/chrome/AppearanceToggle';
 import { ToastBell } from '@liveworkspace/ui/toast';
+import { FeedbackControl } from '@liveworkspace/feedback/control';
 import {
   CHROME_BTN,
   CHROME_BTN_LABELLED,
@@ -17,6 +18,9 @@ import { useAutomationsToolsItem } from '@liveworkspace/automations-ui/automatio
 import { useCalendarFeedToolsItem } from '@/components/calendar-feed/calendar-feed-tools-item';
 import { useEmailIntakeToolsItem } from '@/components/email-intake/email-intake-tools-item';
 import { useRoadmapToolsItem } from '@/components/roadmap/roadmap-tools-item';
+
+// Learn's line under its title: this app's curriculum, first step to last (liveworkspace/docs/specs/011-workbench/learn.md).
+const LEARN = { subtitle: 'From your first card to dashboards and forms.' };
 
 // The right-hand control cluster shared by the editor's bottom tab bar and
 // the Explorer's bottom bar (docs/specs/007-editor/editor-app.md): search, settings, and the
@@ -63,13 +67,14 @@ export function ChromeControls({
     // One cluster, its controls 4px apart from `sm` up so every gap reads the same (Work Tracker 1557); a
     // phone lays them straight into the bar (`contents`), at the bar's own gap.
     <div data-chrome-controls="" className={CHROME_CLUSTER}>
-      {/* The Get Started button, first in the cluster and left of Tools: the one way into a tour,
+      {/* The Learn button, first in the cluster and left of Tools: the one way into a tour,
           drawn only while one is on offer (docs/specs/007-editor/editor-tour.md "Where it appears"). Leading the cluster, it comes and
           goes without moving the controls beside it. */}
-      <TourOfferButton labelled={labelled} />
+      <TourOfferButton labelled={labelled} learn={LEARN} />
       {/* Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md): the tools that work on the
           whole item, in one menu, drawn only while it holds one. */}
       <ChromeToolsMenu
+        app="liveplanner"
         labelled={labelled}
         items={[search, automations, emailIntake, calendarFeed, roadmap]}
       />
@@ -84,6 +89,9 @@ export function ChromeControls({
           <SettingsIcon />
         </ChromeSettingsButton>
       ) : null}
+      {/* Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Where it is"): a smiley alone, just left of
+          the bell, kept on a phone, where the bell and the light / dark pair are left out. */}
+      <FeedbackControl app="liveplanner" className={BTN} />
       {/* The notification list (liveworkspace/docs/specs/016-notifications/toasts.md): an icon alone, right of
           Settings; toasts collapse into it as they leave, and fade where they are on a phone, which has none. */}
       {/* The bell and the light / dark switch, a pair; a phone's bar leaves both out (CHROME_PHONE_HIDDEN_PAIR). */}

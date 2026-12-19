@@ -421,4 +421,14 @@ export const articles: Article[] = [
     parentSlug: 'tools',
     apps: ['livedocuments'],
   },
+  {
+    slug: 'reader-insights',
+    title: 'Reader Insights',
+    description: 'Who opened a document you shared, how far they read, and where they stopped.',
+    keywords:
+      'reader insights readers analytics views viewed opened opens who read read receipt tracking track engagement drop off dropoff drop-off completion finished reached the end time spent per slide per page docsend pitch deck investors sales record readers do not track global privacy control gpc dnt pro',
+    category: 'Collaboration',
+    categorySlug: 'collaboration',
+    apps: ['livedocuments'],
+  },
 ];

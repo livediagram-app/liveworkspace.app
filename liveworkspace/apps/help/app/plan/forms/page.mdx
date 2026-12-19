@@ -30,13 +30,15 @@ On a new tab, choose **Forms** in **Start Planning**'s rail, then a starter:
 - **Job Application**: two sections, about the person and their experience, as Candidates.
 - **Contact**: a message you can assign and close, as a Request.
 
-Or choose **Describe a Form** and say what it should ask, for example "an event RSVP with dietary needs and plus-ones". AI drafts the questions and where responses go; you check them, pick a board or a sheet, and press **Create Form**. An empty Form tab offers it too. It needs you to be signed in, and on built-in AI it shares Describe a Plan's 10 drafts a day (with subscriptions on, 1 AI credit a draft, and the credits are the limit); on [your own AI key](/help/account-and-data/ai-keys/) there is no daily limit.
+If your plan already has boards, Forms starts with up to three forms made for your own card types, badged **For You**, such as **Task Form** or **Bug Report Form**, the card types with the most cards first. Each says which board its cards land on and how many questions it asks. Choosing one makes the form at once, with a question for each field people can fill in (the title and required fields are required), every answer already mapped to its field, and nothing else added: no new board, card type or field. A card type that already has a form isn't suggested again.
+
+Or choose **Describe a Form** and say what it should ask, for example "an event RSVP with dietary needs and plus-ones". AI drafts the questions and where responses go; you check them, pick a board or a sheet, and press **Create Form**. An empty Form tab offers it too. It needs you to be signed in, and on built-in AI each draft spends 1 AI credit from your month (50 on Free, 500 on Pro), as Describe a Plan's do; on [your own AI key](/help/account-and-data/ai-keys/) it spends none.
 
 A starter picks where responses go: your first board that takes its kind of card, or a new **Responses** board made after the form with **New**, **In Progress** and **Done** columns. The fields its questions fill are added to the card type for you.
 
 Six plan templates come with a form already set up: **Help Desk**'s **Contact Form** sends each message to its **Tickets** board as a Ticket, **Event Planner**'s **RSVP** adds each reply as a row on its **RSVP Responses** sheet, **Kanban Board**'s and **Feedback Board**'s **Request Form** send requests to their boards, **Bug Tracker**'s **Bug Report** sends bugs to **Triage**, and **Hiring Pipeline**'s **Application** sends candidates to **Pipeline**. Like any new form, each waits for you to publish it.
 
-New to forms? With a Form tab open, press **Get Started** in the bottom bar, just left of **Tools**, for a short tour: building the form in place, adding questions, its responses and Preview, where responses go and **Share Form**. Once you've taken it, the tour leaves the button; **Show Me Around**, at the foot of the panel the cog opens, starts it any time, and switching **Forms Tour** back on under **Settings**, **Getting Started** puts it back on the button.
+New to forms? With a Form tab open, press **Learn** in the bottom bar, just left of **Tools**, for a short tour: building the form in place, adding questions, its responses and Preview, where responses go and **Share Form**. Once you've taken it, the tour leaves the button; **Show Me Around**, at the foot of the panel the cog opens, starts it any time, and switching **Forms Tour** back on under **Settings**, **Getting Started** puts it back on the button.
 
 ## Build the form
 
@@ -77,9 +79,12 @@ Responses can be **Cards on a Board** or **Rows in a Sheet**. A sheet needs no m
 
 **Answer Goes To** decides where each answer is kept on the card:
 
-- **Description**, the default: written into the card's description under its question.
+- **Description**, the default: written into the card's description under its question. A paragraph answer that is the only one going there becomes the description as it is, with no heading.
 - **Title**: the card's name on the board. One question at most. With none, cards are named after the form and numbered, such as **Bug Report #14**.
 - **A field** of the card type that fits the answer, or **New Field**, which adds one: it starts with the question's words as its name, and you can type any name before **Create**. A choice question mapped to a Choice or Multiple Choice field keeps its options in step with the field.
+- **The card's own fields**: **Priority** (a single choice of Urgent, High, Medium and Low), **Start** and **Due** (a date), **Labels** and **Checklist**. The answer goes straight into the card's own field, so New Field won't make a second field with one of their names.
+
+People filling in a form can't pick an assignee or a person: the form's link is public, and your plan's people aren't.
 
 **Preview**, at the top right beside **Share Form**, shows the form exactly as people will, working; **Edit Form** takes you back. Submit in Preview makes a real card on your board, titled **Preview:** and then its title, so you can check every answer lands where you expect. Once the form is published, a preview counts as a response; delete its card when you're done.
 
@@ -95,7 +100,7 @@ Forms are published from plans saved to liveplanner. On a plan kept Offline, Sha
 
 ## Responses
 
-Each response becomes one card in the column you chose, made by the form (its **Created by** names it) and showing **New** until you open it. The card's panel shows its response number and when it came. A count of responses, with how many are new to you, sits at the top of the Form tab with **View on** its board, and the Explorer's **Inbox** lists forms with new responses. The plan's owner also gets an email, at most one every 15 minutes per form; turn it off under **Someone Fills In My Form** in Settings.
+Each response becomes one card in the column you chose, made by the form (its **Created by** names it) and showing **New** until you open it. The card's panel shows its response number and when it came. A count of responses, with how many are new to you, sits at the top of the Form tab with **View on** its board. It counts the responses the plan still holds: deleting a response's card (or moving it to the Trash, or deleting its row in a sheet) takes it off the count, and restoring the card puts it back, though a deleted response still counts toward the form's **Response Limit**. The Explorer's **Inbox** lists forms with new responses. The plan's owner also gets an email, at most one every 15 minutes per form; turn it off under **Someone Fills In My Form** in Settings.
 
 **Summary**, beside the count, sums the responses up question by question in place of the form: how many picked each option and their share, a rating's average and spread, a number's average, lowest and highest, and the newest answers to a text question. It reads the cards (or the sheet's rows) as they are now, so changing or deleting one changes the Summary. Press **Summary** again, or Escape, to go back to the form.
 

@@ -17,11 +17,6 @@ export const TEST_KIT: SettingsUiKit = {
       onChange={(e) => onChange(e.target.value)}
     />
   ),
-  CloseButton: ({ onClick }) => (
-    <button type="button" aria-label="Close" onClick={onClick}>
-      ×
-    </button>
-  ),
   NoMatches: ({ query, onClear }) => (
     <p>
       No settings match {query}

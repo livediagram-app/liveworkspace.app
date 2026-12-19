@@ -619,8 +619,8 @@ facilitator, Skip and Flag, the history entries, Session Complete and the roles)
 
 - The sidebar header carries a `?` (`HelpArticleLink`, the bare icon) beside Session Settings, for every role, opening
   the **kind's own** article; each kind names its article in `SESSION_KIND_LOOKS` (`helpArticle`).
-- The set-up dialog's header carries a `?` before its close, opening **Set Up a Session**, in Start Session and in
-  Session Settings alike.
+- The set-up dialog's header carries Help in its Help and close pill, opening **Set Up a Session**, in Start Session
+  and in Session Settings alike.
 - The [Session tools](../012-collaboration/session-tools.md) articles (the timer and the dot vote) are a different
   feature; the overview says so and links them.
 

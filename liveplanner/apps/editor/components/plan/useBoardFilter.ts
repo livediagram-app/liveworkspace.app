@@ -4,7 +4,8 @@
 // board-widgets.md): the filter kept on the board, resolved for this viewer and today, and the one way to change it.
 // Typing waits for a pause (BOARD_FILTER_TYPING_MS) before it is written, shown meanwhile from a local draft; anything
 // else is written at once; a board that goes from the screen mid-word writes it then. Without `canChange` (a Viewer)
-// it only reads.
+// it only reads. With `own` (a guest, without an account: Work Tracker 1890) nothing is written to the board: their
+// changes are their own, kept for that board on this browser (board-filter-own.ts), and nobody else sees them.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BOARD_FILTER_TYPING_MS,
@@ -14,6 +15,7 @@ import {
   type QuickFilter,
 } from '@liveplanner/items';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { readOwnBoardFilter, writeOwnBoardFilter } from './board-filter-own';
 
 // Whether `next` differs from `now` only in its words: the change typing makes.
 function onlyWords(now: QuickFilter, next: QuickFilter): boolean {
@@ -30,6 +32,7 @@ export function useBoardFilter({
   finished,
   canChange,
   write,
+  own,
 }: {
   // The filter kept on the board set-up.
   stored: BoardFilter | undefined;
@@ -43,18 +46,36 @@ export function useBoardFilter({
   // An Editor's or a Participant's: a Viewer's board only reads.
   canChange: boolean;
   write: (filter: BoardFilter | undefined) => void;
+  // A guest's board id: their filter is their own, kept on this browser, never written (Work Tracker 1890).
+  own?: string | null;
 }): { quick: QuickFilter; setQuick: (q: QuickFilter) => void; showAll: () => void } {
+  // A guest's own filter for this board, once they have set one (read again for another board in this place).
+  const [kept, setKept] = useState(() => ({
+    board: own,
+    held: own ? readOwnBoardFilter(own) : null,
+  }));
+  let held = kept.held;
+  if (kept.board !== own) {
+    held = own ? readOwnBoardFilter(own) : null;
+    setKept({ board: own, held });
+  }
+  const shown = own && held ? held.filter : stored;
   // Resolved only when the filter, the viewer, the day or the done statuses change (the caller keeps `stored` and
   // `finished` by reference until they do), so the board's projection is not redone each render.
   const resolved = useMemo(
-    () => resolveBoardFilter(stored, { mine, today, soonDays, finished: [...finished] }),
-    [stored, mine, today, soonDays, finished],
+    () => resolveBoardFilter(shown, { mine, today, soonDays, finished: [...finished] }),
+    [shown, mine, today, soonDays, finished],
   );
   // The words being typed, before they are written.
   const [draft, setDraft] = useState<QuickFilter | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pending = useRef<QuickFilter | null>(null);
-  const writeRef = useLatest(write);
+  // A guest keeps their filter on this browser; anyone else writes it to the board for everyone.
+  const writeRef = useLatest((filter: BoardFilter | undefined) => {
+    if (!own) return write(filter);
+    writeOwnBoardFilter(own, filter);
+    setKept({ board: own, held: { filter } });
+  });
 
   const flush = useCallback(() => {
     if (timer.current !== null) clearTimeout(timer.current);

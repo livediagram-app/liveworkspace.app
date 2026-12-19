@@ -39,7 +39,13 @@ export type ResolveImageHref = (imageId: string) => string | undefined;
 // caller supplies a resolver (the editor from its async icon registry, the
 // Workers from @liveworkspace/icons/resolve). No resolver, or an unknown id,
 // falls back to the pre-icon output: a plain box with the centred label.
-export type ExportIconArt = { markup: string; colored: boolean };
+// `shape` is line art's Shape-mode drawing (iconography.md "Acts as a shape"): its ink box as a viewBox and its
+// primitives with the open ones unfilled; absent for a glyph with no Shape mode, which then draws as an icon.
+export type ExportIconArt = {
+  markup: string;
+  colored: boolean;
+  shape?: { viewBox: string; markup: string };
+};
 export type ResolveIconArt = (iconId: string) => ExportIconArt | undefined;
 
 // Resolved artwork for a shape==='sticker' element (docs/specs/010-palette/stickers.md): self-coloured

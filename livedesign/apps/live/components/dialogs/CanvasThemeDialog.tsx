@@ -18,6 +18,7 @@ import { themeBackgroundPresets } from '@/lib/page-paint';
 import { getTheme } from '@/lib/themes';
 import { TAB_STYLE_PROFILE } from './tab-style-profile';
 import { TabStylePagesContext, type TabStylePages } from './tab-style-pages';
+import { useAppearance } from '@/hooks/ui/useAppearance';
 
 // 'looks' is the home (docs/specs/011-theme/canvas-and-theme-dialog.md "Looks"); the others are its Fine-tune panels.
 export type CanvasThemeTab = TabStyleView;
@@ -35,6 +36,7 @@ export function CanvasThemeDialog({
   onSetTheme: (id: string, options?: ThemeApplyOptions) => void;
   onApplyLook: (look: string | TabLook, options?: ThemeApplyOptions) => void;
 }) {
+  const { appearance } = useAppearance();
   const options = pages.keepElementColours ? { keepElementColours: true } : undefined;
   const summary = useMemo(
     () =>
@@ -42,9 +44,9 @@ export function CanvasThemeDialog({
         ? 'Around the pages'
         : newPageBackgroundLabel(
             pages.newPageBackground,
-            themeBackgroundPresets(getTheme(pages.themeId)),
+            themeBackgroundPresets(getTheme(pages.themeId, appearance)),
           ),
-    [pages.kind, pages.newPageBackground, pages.themeId],
+    [pages.kind, pages.newPageBackground, pages.themeId, appearance],
   );
   return (
     <TabStylePagesContext.Provider value={pages}>

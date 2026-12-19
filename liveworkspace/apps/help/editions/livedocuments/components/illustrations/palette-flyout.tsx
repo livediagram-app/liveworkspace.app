@@ -6,9 +6,14 @@
 import type { ReactNode } from 'react';
 import { Label, Lift } from '@liveworkspace/help-site/art/primitives';
 import { STRIP_NAMES, StripGlyph, type StripItem } from './editor-chrome';
-import { FlyoutCard, FlyoutGroup, FlyoutTile } from '@liveworkspace/help-site/art/flyout-parts';
+import {
+  FlyoutCard,
+  FlyoutGroup,
+  FlyoutRail,
+  FlyoutTile,
+} from '@liveworkspace/help-site/art/flyout-parts';
 
-export { FlyoutCard, FlyoutGroup, FlyoutTile };
+export { FlyoutCard, FlyoutGroup, FlyoutRail, FlyoutTile };
 
 export const FLYOUT_HEAD = 34;
 export const FLYOUT_FOOT = 18;

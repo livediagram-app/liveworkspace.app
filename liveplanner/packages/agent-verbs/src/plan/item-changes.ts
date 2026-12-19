@@ -2,6 +2,7 @@
 // do"): each change resolved against the plan (column names, card types, custom fields, people, item numbers) and
 // written through the item store's routes, in order, each seeing the ones before it. A refusal stops the batch and
 // says what was applied before it. Shared by the MCP's change_items and the CLI's item verbs.
+import { crossPlanNaming } from './cross-plan-reads';
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
 import type { ItemResponse, ItemsResponse } from '@liveplanner/api-schema';
 import {
@@ -50,6 +51,7 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 import { apiRefusalOf, fieldNamer } from './api-refusal';
+import { withChecklistRows } from './checklist-rows';
 import {
   addedPictureIds,
   checkPictureGrants,
@@ -262,7 +264,13 @@ export async function applyItemChanges(
     items = [...items.filter((i) => i.id !== item.id), item];
     touched.set(item.id, item);
   };
-  const naming = () => ({ statuses: state.plan.statuses, items });
+  // What the changes name in other plans' cards, searched there once with the token's own access.
+  const crossPlan = await crossPlanNaming(api, changes, types);
+  const naming = () => ({
+    statuses: state.plan.statuses,
+    items,
+    ...(crossPlan ? { crossPlan } : {}),
+  });
   // The card type of the change being made, so an api refusal names its field as that card shows it.
   let writing: ItemTypeDef | undefined;
   const post = (path: string, body: unknown) =>
@@ -270,7 +278,14 @@ export async function applyItemChanges(
   // A Calculated field is worked out, never given (docs/specs/026-plan/item-types.md "Calculated fields"): refused
   // before the write, by name. A field that holds several given [], null or "" comes back in `clear`
   // (docs/specs/026-plan/plan-agents.md "Clearing a field").
-  const fieldsFor = (input: Readonly<Record<string, unknown>>, type: ItemTypeDef) => {
+  const fieldsFor = (given: Readonly<Record<string, unknown>>, type: ItemTypeDef) => {
+    // The CLI's --fields hands a checklist over as text or loose rows (checklist-rows.ts).
+    const input =
+      door === 'cli'
+        ? withChecklistRows(given, type, (message) => {
+            throw new Stop('value_invalid', message);
+          })
+        : given;
     const { fields, clear = [] } = must(resolveFields(input, type, naming()));
     // A built-in field the type doesn't offer is never stored on the card (plan-agents.md "Naming things as people
     // do", Work Tracker 1616): the type, its Filter and its sort could not see it.

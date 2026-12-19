@@ -144,7 +144,9 @@ asked or shown.
   which is not retried; 410 Gone also pauses the connection. One connection's deliveries go in order: while one waits for
   a retry, the later ones wait behind it, those queued during the wait (a test's ping among them) too.
 - **Paused** (nothing is sent, and what was waiting is given up): by anyone who can edit the document; when its creator can no
-  longer edit it ("Paused: whoever added it can no longer edit this document", see Security); after 20 deliveries in a row
+  longer edit it ("Paused: whoever added it can no longer edit this document", see Security); on a team's item, the
+  moment its creator stops being one of the team's admins ("Paused: whoever added it is no longer one of the team's
+  admins", see Security); after 20 deliveries in a row
   were given up ("Paused: 20 deliveries in a row failed"); or on 410 ("Paused: the address said it’s gone").
   Resuming clears the failures, and whoever resumes it becomes its creator. A paused connection's deliveries
   never wake the dispatcher: Send Test queues its `ping` only while the connection is not paused, in the same statement
@@ -218,7 +220,15 @@ asked or shown.
   still edit the whole document: they own it, they are one of its team's people (asked of accounts, once a run per
   person), or a live Editor link to every tab, which they opened, reaches it. When not (a link revoked, lowered,
   expired or narrowed to a tab; removed from the team), the connection pauses; when accounts can't say, the delivery
-  waits a minute, counting no try. A closed account's connections pause the same way, their creator anonymised
+  waits a minute, counting no try.
+- **Stops the moment the creator's standing in a team drops** (Work Tracker 1944): accounts tells the index when a
+  team's admin is made a member, or a member is removed or leaves (its team events, which it resends until they land).
+  In the same write that records the event, every connection that person added to the team's items pauses, what was
+  waiting given up: "whoever added it is no longer one of the team's admins" for an admin made a member, "can no
+  longer edit" for one who left or was removed. Nothing waits for a delivery to fall due. Making someone an admin
+  pauses nothing, and neither does an event accounts sends twice. Resuming works as for any pause: anyone who can edit
+  the whole item resumes it and becomes its creator. A member who was never an admin keeps their connections while
+  they stay in the team. A closed account's connections pause the same way, their creator anonymised
   ([one-explorer-contracts.md "Closing an account"](one-explorer-contracts.md#closing-an-account)); anyone who can
   edit the document may delete one, or resume it and become its creator.
 - Limits: 10 connections per item, names of at most 80 characters, URLs of at most 2,048.

@@ -177,6 +177,15 @@ function testPlanRooms(
       ),
     outline: async (planId: string) =>
       (await import('./plan-room/plan-content')).readPlanOutline(env, planId),
+    // Card fields across plans (plan-room.ts crossPlanLinked and cardBriefs), over the same tables.
+    cardBriefs: async (planId: string, ids: string[]) =>
+      (await import('./plan-room/card-briefs')).cardBriefsById(env, planId, ids),
+    crossPlanLinked: async (
+      _planId: string,
+      from: string,
+      adds: import('./plan-room/cross-plan-links').BackLinkChange[],
+      removes: import('./plan-room/cross-plan-links').BackLinkChange[],
+    ) => (await import('./plan-room/cross-plan-links')).recordBackLinks(env, from, adds, removes),
     route: async (planId: string, request: Request, identity: unknown) =>
       (await import('./plan-room/plan-route')).answerPlanRequest(
         env,

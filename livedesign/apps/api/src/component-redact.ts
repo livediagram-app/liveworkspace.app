@@ -9,9 +9,16 @@ import type { DesignComponent } from '@livedesign/design';
 import { redactCommentAuthorIds } from './comments';
 
 // `redactFor`: whose own comment author ids stay (every other is blanked); null keeps them all (the owner).
+// `anonymous`: a reader with no identity (a link visitor in a frame), whose own are none: with `redactFor` null, every
+// author id is blanked rather than kept.
 // `role`: the reader's grant; a Viewer's reads no one else's account or guest id
 // (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees").
-type MainReader = { community: boolean; redactFor: string | null; role?: string };
+type MainReader = {
+  community: boolean;
+  redactFor: string | null;
+  anonymous?: boolean;
+  role?: string;
+};
 
 export function mainsForReader(
   mains: readonly DesignComponent[],
@@ -19,7 +26,7 @@ export function mainsForReader(
 ): DesignComponent[] {
   if (reader.community) return mains.map((main) => redactTabForCommunity(main));
   const viewer = reader.redactFor;
-  if (viewer === null) return [...mains];
+  if (viewer === null && !reader.anonymous) return [...mains];
   return mains.map((main) =>
     peopleForReader(
       { ...main, elements: redactCommentAuthorIds(main.elements, viewer) },

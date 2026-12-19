@@ -20,6 +20,9 @@ like the person's: undoable, synced live, held by their role and the tab's lock.
   shape and its guidance: a sort's range is the data rows alone, never a header or total row; a form never gains a
   question that repeats one; a dashboard's reply names slots and widths as people do, never twelfths; the role's rule,
   the reply rule, and on built-in AI (`ask.builtIn`) a short-reply rule: a starter sheet one set of at most 15 rows)
+  and, when the ask has `today` (`{ day: 'YYYY-MM-DD', timeZone? }`), a date rule naming the weekday, day, month,
+  year and zone with the overdue rule; on a board, the bulk rule (a change for each matching card the tab lists, and
+  the reply names cards left out or past the turn's 40) (Work Tracker 1891);
   and `JSON.stringify({ tabName, kind, tab, turns?, instruction, previous? })`
   as the user message; the schema `{ reply, changes }`.
 - `readPlanAi(reply, ask)`: `{ draft: { reply, changes, dropped } }` or `{ refused: { path, message } }`. Words are
@@ -48,7 +51,9 @@ changes answered and dropped; never the instruction, the tab or the reply.
 - `plan-ai-tools-item.tsx` (`usePlanAiToolsItem`): the Tools row, id `edit-with-ai` (`PLAN_AI_TOOL_ID`), group
   `find`, `rank: 1` (after Ask AI), the sparkle, label **Edit with AI** (a Viewer's **Ask AI About This Tab**), line
   "Ask for changes to this {noun}." ("Ask about this {noun}." for a Viewer), `keepOpen` (the canvas is worked on beside
-  it), and a `view` that lazy-loads `PlanAiToolView`. Published through the Tools door (`usePublishToolsItems('plan-ai',
+  it), and a `view` that lazy-loads `PlanAiToolView`. The schemas it checks a change with (`@liveplanner/agent-verbs/assist`) run Zod
+  jitless (`zod-jitless.ts`, the entry's first import), so loading them makes no `new Function` the page's Trusted
+  Types header would refuse (docs/specs/016-platform/trusted-types.md "Third parties"). Published through the Tools door (`usePublishToolsItems('plan-ai',
 ...)`) by `CanvasChrome` while AI is on (`useAiEnabled`), the tab has a Plan kind (`usePlanTabKind`) other than a
   Session tab, and the editor is not an embed. No `PlanAiButton`, no `ai` among the corner tools, no `plan-ai`
   dock panel.
@@ -69,7 +74,13 @@ changes answered and dropped; never the instruction, the tab or the reply.
   schemas into the editor's first load (constructing a zod object probes `Function('')`, a Trusted Types violation).
 - `plan-ai-host.ts` `planAiTabOf(input)`: a tab's kind, name, `read()` and `apply(changes)`, null on a canvas tab.
 - `plan-ai-read.ts`: each kind as text (`readBoard`, `readSheet` over `readRange`, `readFormTab`, `readDashboard`),
-  each cut by `withinBound` to `PLAN_AI_TAB_MAX` with a line saying what was left out. Linear in the tab.
+  each cut by `withinBound` to `PLAN_AI_TAB_MAX` with a line saying what was left out (a board's naming the left-out
+  cards by number, at most 20). `readBoard({ setup, items, types, today? })` marks done columns "(done)", a card
+  before its Due in a column that is not done **Overdue** (with `today`, the person's day number), and a card of a
+  type with an Assignee and none **Unassigned**. Linear in the tab.
+- `usePlanAiRun` sends `today` (`dayKey(todayNumber(new Date()))`, the person's calendar day) and `timeZone`
+  (`Intl.DateTimeFormat().resolvedOptions().timeZone`) with each turn; the api checks both (`planAiToday`: a readable
+  day within a day of its own UTC date, else its own; a zone `Intl` reads, else none).
 - Appliers, each answering `PlanAiApplied` `{ lines, steps }`, stopping at the first change that can't be made:
   - `plan-ai-board.ts`: names resolved with `resolveType`, `resolveStatus`, `resolveItem` and `resolveFields`, values
     checked with `validateFields` and the type's required fields; then `addItems` (one write), `moveItems`,

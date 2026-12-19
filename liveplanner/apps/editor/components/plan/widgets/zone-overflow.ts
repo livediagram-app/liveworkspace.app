@@ -74,6 +74,26 @@ type FitInput = {
   pressed: ReadonlySet<BoardWidgetId>;
 };
 
+// What every widget and the buttons take across, all in the row (ZoneFit's `need`).
+export function zoneNeed(input: Pick<FitInput, 'order' | 'widths' | 'controls'>): number {
+  const { order, widths, controls } = input;
+  return (
+    order.reduce((s, k) => s + (widths.get(k) ?? 0), 0) +
+    controls.reduce((s, c) => s + c, 0) +
+    ZONE_GAP_PX * Math.max(0, order.length + controls.length - 1)
+  );
+}
+
+// Whether a zone that fits everything should ask for more room before it fits again: its room is just the width it
+// last asked for (the zone in a header sized by its content, which gives it its `need`), and a widget has grown past it
+// (the Filter's Save as its words are typed). It asks for the new need with the row as it is, and fits again once the
+// room it is given is known, so a widget moves into More only when that room is truly too little. Fitting at once in
+// the old room would move the Filter to the pin and back, remounting it and dropping the focus from its field after
+// the first key typed (board-widgets.md "A press never reshuffles the row").
+export function asksForRoom(prev: ZoneFit, room: number, need: number): boolean {
+  return !prev.overflow && prev.need > 0 && Math.abs(room - prev.need) < 0.5 && need > room + 0.5;
+}
+
 // Which widgets the row holds. Everything fits: no More. Otherwise, in order of preference, each step taken only when
 // the one before cannot fit even with no widget in the row beside it:
 // 1. the whole Filter pins at the zone's start and the rest fill in order beside More (naming a press it holds) and
@@ -88,10 +108,7 @@ export function fitWidgets(input: FitInput): ZoneFit {
   const { order, widths, room, controls, more, compact, pressed } = input;
   const width = (k: BoardWidgetId) => widths.get(k) ?? 0;
   const buttons = controls.reduce((s, c) => s + c, 0);
-  const all =
-    order.reduce((s, k) => s + width(k), 0) +
-    buttons +
-    ZONE_GAP_PX * Math.max(0, order.length + controls.length - 1);
+  const all = zoneNeed(input);
   if (all <= room + 0.5) return { ...FITS_ALL, need: all };
   // The most widgets of `rest` the row holds beside a pinned Filter `pin` px wide (none: no pin), More (named or with
   // a dot) and the buttons; -1 when not even none fit. At least one widget goes into More.
@@ -168,10 +185,7 @@ export function keptFit(input: FitInput, prev: ZoneFit): ZoneFit | null {
   const { order, widths, room, controls, more, compact, pressed } = input;
   const width = (k: BoardWidgetId) => widths.get(k) ?? 0;
   const buttons = controls.reduce((s, c) => s + c, 0);
-  const all =
-    order.reduce((s, k) => s + width(k), 0) +
-    buttons +
-    ZONE_GAP_PX * Math.max(0, order.length + controls.length - 1);
+  const all = zoneNeed(input);
   if (!prev.overflow) return all <= room + 0.5 ? { ...prev, need: all } : null;
   const pin = prev.pinned && order.includes(PINNED_WIDGET);
   const rest = pin ? order.filter((k) => k !== PINNED_WIDGET) : order;
@@ -326,6 +340,13 @@ export function useZoneFit(
       };
       // What the header's chips may not take from the zone (use-chips-fit.ts): a DOM write, no state.
       z.dataset['widgetZoneMin'] = String(Math.ceil(zoneMinWidth(input)));
+      const need = zoneNeed(input);
+      if (asksForRoom(now.current, room, need)) {
+        // The new fit re-runs this effect, which measures again in the room the zone is then given.
+        now.current = { ...now.current, need };
+        setFit(now.current);
+        return;
+      }
       const was = basis.current;
       const same = was !== null && was.key === key && Math.abs(was.room - room) < 0.5;
       const next = (same ? keptFit(input, now.current) : null) ?? fitWidgets(input);

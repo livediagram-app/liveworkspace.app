@@ -6,6 +6,7 @@ import {
   ROOM_FRAME_MAX_CHARS,
   ROOM_FRAME_MAX_DEPTH,
 } from './room-frame';
+import { ROOM_RELAY_MAX_CHARS } from '@liveworkspace/api-schema/tab-delta';
 
 // One inbound room frame, read (each product's docs/specs/015-api/api.md "every inbound frame"). A frame nested far
 // deeper than any real op parses, but writing it back out (the relay, every later catch-up) overflows the stack, so the
@@ -79,5 +80,12 @@ describe('parseRoomFrame cost', () => {
     });
     expect(whole).toBeLessThan(cpuBudgetMs(100));
     expect(burst).toBeLessThan(cpuBudgetMs(100));
+  });
+});
+
+describe('ROOM_RELAY_MAX_CHARS', () => {
+  it('leaves an editor op room under the frame cap for the envelope (livedesign delta-saves.md "A save too large to relay")', () => {
+    expect(ROOM_RELAY_MAX_CHARS).toBeLessThan(ROOM_FRAME_MAX_CHARS);
+    expect(ROOM_FRAME_MAX_CHARS - ROOM_RELAY_MAX_CHARS).toBeGreaterThanOrEqual(512);
   });
 });

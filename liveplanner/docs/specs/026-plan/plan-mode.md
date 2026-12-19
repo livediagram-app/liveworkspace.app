@@ -46,7 +46,7 @@ Every Project is a Plan project, so what Plan reads is read from the first load:
   list strays before it has a board. A room join or resync refetches only items already loaded.
 - **Plan's UI loads when drawn**: boards, cards, the item panel, the type editor, the Card Types panel, the board
   menu, the Cards category and card slides are separate chunks, fetched the first time one appears. The
-  [Plan tour](plan-tour.md) is its own chunk, mounted with the editor and on the footer's Get Started button only
+  [Plan tour](plan-tour.md) is its own chunk, mounted with the editor and on the footer's Learn button only
   once a board or Sheet is on the tab.
 - **Dashboards, Start Planning and the Sheet templates load when drawn too**: a Dashboard tab's page loads only for a
   Dashboard tab, Start Planning with the board picker, the Sheet templates' designs only when one is set up or drawn
@@ -117,6 +117,9 @@ Every Project is a Plan project, so what Plan reads is read from the first load:
       (`START_KEYWORDS`: a Loan Calculator found by "mortgage", an Invoice by "billing"). A template opens Setup Sheet
       on Style with it chosen, Banded picked and Freeze Header Row on, so **Create Sheet** makes it. A sheet later cleared starts Setup Sheet from the
       beginning.
+    - **Forms** ([Forms → Starting a form](../030-forms/forms.md#starting-a-form)): led, when the plan has boards,
+      by a form for each of its own card types (up to three, the most used first, none for a type that already has a
+      form), each badged **For You** as a suggested Dashboard is; then Blank Form, Describe a Form and the starters.
     - **Visualisations** ("One chart filling the tab, read live from every card: a Gantt chart, a due calendar and
       more."), above Dashboards: Gantt Chart, Due Calendar, Start Calendar, Cards by Field, Priority Matrix and Card
       Search, each its picture; choosing one makes the tab a Visualisation tab of it, named after it when still on its

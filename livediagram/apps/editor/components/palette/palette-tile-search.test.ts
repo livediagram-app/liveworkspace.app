@@ -30,9 +30,10 @@ describe('elementTileSections', () => {
     // Popular leads, so its square comes first.
     expect(tiles[0]?.id).toBe('shapes:square');
     // Then the tiles on no strip, which only the Search reaches.
+    // The ones Diagram's Shapes gallery already holds (the C4 tiles and the devices, Work Tracker 1965) come once.
     expect(ids(elementTileSections({ mode: 'diagram', hasImage: true }).here)).toEqual([
       ...ids(tiles),
-      ...SEARCH_ONLY_TILE_IDS,
+      ...SEARCH_ONLY_TILE_IDS.filter((id) => !ids(tiles).includes(id)),
     ]);
   });
 
@@ -263,8 +264,18 @@ describe("a renamed category's old name", () => {
     ['smart diagrams', 'concepts:pyramid'],
     ['layout', 'tools:lane'],
     ['write', 'tools:sticky'],
-    ['draw', 'tools:pencil'],
+    ['pen', 'tools:pencil'],
+    ['pen', 'tools:arrow'],
   ])('finds %s by its old name: %s', (query, tile) => {
+    expect(found(query)).toContain(tile);
+  });
+
+  // Work Tracker 1921: Pen is Draw again; its tiles answer to the name it wears now as well as the old one.
+  it.each([
+    ['draw', 'tools:pencil'],
+    ['draw', 'tools:polygon'],
+    ['draw', 'tools:highlighter'],
+  ])('finds %s by its name now: %s', (query, tile) => {
     expect(found(query)).toContain(tile);
   });
 

@@ -4,7 +4,7 @@ What makes liveknowledge a knowledgebase, for people and for AI. Everything here
 brought from livedocuments ([Article pages](../007-editor/article-pages.md)) and on the platform every app shares.
 
 - [Knowledgebases and pages](knowledgebases-and-pages.md): the domain language, a knowledgebase, its page tree and the continuous page.
-- [The sidebar's views](sidebar-views.md): For You (what waits on the person), Pages (the tree, with quick filters) and Recent (what changed), on the rail and a phone too.
+- [The sidebar's views](sidebar-views.md): Pages (the tree, with quick filters) and Recent (what changed); no For You (Work Tracker 1893), on the rail and a phone too.
 - [Reading and editing a page](editing.md): pages open to read; Edit opens one shared live draft, Save or Cancel.
 - [Links and embeds](links-and-embeds.md): page links, backlinks and other apps' items inside a page.
 - [Verification](verification.md): owners, verified pages and reviews that come due.
@@ -13,6 +13,7 @@ brought from livedocuments ([Article pages](../007-editor/article-pages.md)) and
 - [Comments on a page](page-comments.md): comment threads at the foot of every page.
 - [Reactions on a page](page-reactions.md): any emoji from any signed-in reader, Viewers included, beside Edit; no notifications.
 - [Required Reading](required-reading.md): an Editor asks everyone or chosen people to confirm they read a page; who has, Remind, and asking again after a change.
+- [Courses](courses.md): a knowledgebase's pages as courses people take, with questions in ten styles, Learn and Build, assigning, progress, and agents that build but never answer.
 - [Watching a page](watching.md): Watch a page or a section, hear of its changes in the Inbox (one row a page an hour) and an optional daily digest.
 - [Search and Ask](search-and-ask.md): the search index, and answers with sources from a team's own Claude or OpenAI key.
 - [Insights](insights.md): what agents read, what nobody could answer, pages that disagree, suggested edits.

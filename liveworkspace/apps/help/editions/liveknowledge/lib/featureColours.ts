@@ -7,14 +7,23 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'the-page-tree': '#65a30d',
   'writing-on-a-page': '#4d7c0f',
   'linking-pages': '#0d9488',
+  'add-to-another-knowledgebase': '#059669',
   'embedding-from-other-apps': '#6366f1',
   'watching-a-page': '#2563eb',
+  'version-history': '#0d9488',
   // ---- Trust ----
   'owners-and-verifying': '#16a34a',
   'review-due-and-the-review-period': '#d97706',
   'page-health': '#059669',
   'knowledge-health-and-reminders': '#15803d',
   'required-reading': '#4f46e5',
+  // ---- Courses ----
+  courses: '#65a30d',
+  'building-a-course': '#4d7c0f',
+  'course-question-styles': '#0d9488',
+  'taking-a-course': '#16a34a',
+  'assigning-a-course': '#7c3aed',
+  'courses-for-agents': '#0284c7',
   // ---- Finding Things ----
   'searching-a-knowledgebase': '#0891b2',
   'page-labels': '#0d9488',

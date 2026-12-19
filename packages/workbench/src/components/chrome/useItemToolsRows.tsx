@@ -11,21 +11,15 @@ import { useDeferredAuth } from '../providers/deferred-auth';
 import { useSavedLook } from './AuthControls';
 import { accountAvatarFill, accountInitials } from '../../lib/account-avatar';
 import { explorerAccounts } from '../../lib/explorer-accounts';
-import { useId, useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import {
   ButtonContent,
-  Glyph,
   buttonClassName,
-  holdDialogSlot,
   leaveToolsWithDialog,
   useDialogDismiss,
 } from '@liveworkspace/ui';
-import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
-import { toolGateHeroArt } from '@liveworkspace/ui/dialog-hero-art/tool-gate';
-import { Dialog } from '../dialogs/Dialog';
-import { DialogFooter } from '../dialogs/DialogFooter';
 import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
-import { toolGateCopy } from '../../lib/tool-gate-copy';
+import { GateDialog } from '../gate/GateDialog';
 import { useAuthHrefs } from './auth-routes';
 import {
   ItemHistoryDialog,
@@ -62,7 +56,7 @@ export type ItemHistoryHost = {
   useTeams: (signedIn: boolean) => Teams;
 };
 
-// Each gated tool's name; what its gate says is the shared plain copy (toolGateCopy).
+// Each gated tool's name, as the shared Sync and Sign In screens name what asked.
 const SIGN_IN = {
   history: { title: 'History' },
   walkthroughs: { title: 'Walkthroughs' },
@@ -181,7 +175,7 @@ export function useItemToolsRows({
     return (
       <SignInDialog
         for={gate}
-        noun={noun}
+        app={app}
         sync={guest ? null : offline}
         after={gate === 'history' ? versionsLink(() => setGate(null)) : null}
         onSynced={() => {
@@ -374,127 +368,47 @@ function AccountLine({ noun }: { noun: string }) {
   );
 }
 
-// A gated press on History or Walkthroughs, drawn as Automations' gate is (liveplanner SyncGateDialog with
-// SyncProjectPrompt): the tool's name over why it is held, a ringed disc, why it needs that, the move (Sign In, back to
-// this page; or Sync <Item>, which goes on to the tool), and Cancel in the footer. Signed out comes first.
+// A gated press on History or Walkthroughs: the shared Sync or Sign In screen
+// (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md), naming the tool as what asked. Signed out
+// comes first. Sign In leaves for the sign-in page; Sync <Item> saves the item and goes on to the tool.
 function SignInDialog({
   for: tool,
-  noun,
+  app,
   sync,
   after = null,
   onSynced,
   onClose,
 }: {
   for: SignInFor;
-  noun: string;
-  // Under the prompt: what works without it (Version History).
+  app: AppName;
+  // Under the buttons: what works without it (Version History).
   after?: ReactNode;
   // Set when the item needs syncing (and the person is signed in): the gate syncs instead of signing in.
   sync: ItemToolsOffline | null;
   onSynced: () => void;
   onClose: () => void;
 }) {
-  const { signInHref } = useAuthHrefs();
-  const copy = SIGN_IN[tool];
-  const titleId = useId();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const word = noun.toLowerCase();
-  const said = toolGateCopy(sync ? 'sync' : 'sign_in', copy.title, noun);
-  const doSync = async () => {
-    if (!sync) return;
-    setBusy(true);
-    setFailed(false);
-    // Inside Tools, the tool opens in the gate's place there once the item is synced (holdDialogSlot).
-    const undo = holdDialogSlot();
-    try {
-      await sync.sync();
-      onSynced();
-    } catch {
-      undo();
-      setFailed(true);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <Dialog open onClose={onClose} titleId={titleId} size="md">
-      <HeroDialogHeader
-        art={toolGateHeroArt}
-        titleId={titleId}
-        title={copy.title}
-        onClose={onClose}
-      />
-      <div
-        data-tools-sign-in={tool}
-        className="flex flex-col items-center gap-4 px-6 py-7 text-center"
-      >
-        <span
-          data-prompt-glyph={sync ? 'cloud' : 'person'}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-200 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30"
-        >
-          <Glyph size={24} units={24}>
-            {sync ? (
-              <>
-                <path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2" />
-                <path d="M12 12v9" />
-                <path d="m16 16-4-4-4 4" />
-              </>
-            ) : (
-              <>
-                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </>
-            )}
-          </Glyph>
-        </span>
-        <div className="flex flex-col gap-1.5">
-          <p className="text-sm font-medium text-slate-800 dark:text-slate-100">{said.title}</p>
-          <p className="mx-auto max-w-sm text-balance text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            {said.body}
-          </p>
-          {failed ? (
-            <p role="alert" className="text-xs text-red-600 dark:text-red-400">
-              {`Couldn't sync this ${word}. Try again.`}
-            </p>
-          ) : null}
-        </div>
-        {sync ? (
-          <button
-            type="button"
-            onClick={() => void doSync()}
-            disabled={busy || !sync.ready}
-            className={buttonClassName({
-              variant: 'primary',
-              size: 'sm',
-              className: 'mt-1 shadow-sm',
-            })}
-          >
-            <ButtonContent>{busy ? 'Syncing…' : `Sync ${noun}`}</ButtonContent>
-          </button>
-        ) : (
-          <a
-            href={signInHref}
-            className={buttonClassName({
-              variant: 'primary',
-              size: 'sm',
-              className: 'mt-1 shadow-sm',
-            })}
-          >
-            <ButtonContent>Sign In</ButtonContent>
-          </a>
-        )}
-        {after ? <div className="mt-1 flex justify-center">{after}</div> : null}
-      </div>
-      <DialogFooter>
-        <button
-          type="button"
-          onClick={onClose}
-          className={buttonClassName({ variant: 'secondary', size: 'xs' })}
-        >
-          <ButtonContent>Cancel</ButtonContent>
-        </button>
-      </DialogFooter>
-    </Dialog>
+  const title = SIGN_IN[tool].title;
+  return sync ? (
+    <GateDialog
+      kind="sync"
+      app={app}
+      tool={title}
+      onSync={sync.sync}
+      ready={sync.ready}
+      onSynced={onSynced}
+      after={after}
+      marker="data-tools-sign-in"
+      onClose={onClose}
+    />
+  ) : (
+    <GateDialog
+      kind="sign_in"
+      app={app}
+      tool={title}
+      after={after}
+      marker="data-tools-sign-in"
+      onClose={onClose}
+    />
   );
 }

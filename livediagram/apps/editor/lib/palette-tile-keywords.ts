@@ -71,6 +71,7 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'done-check': 'complete finished tick ready everyone signed off',
   'reaction-pad': 'emoji react clap applause celebrate burst',
   actor: 'person stick figure user role uml',
+  'final-state': 'end state stop bullseye final node activity state machine uml',
   browser: 'web page window chrome site',
   monitor: 'screen desktop display computer',
   laptop: 'macbook notebook computer',

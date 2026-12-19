@@ -84,10 +84,10 @@ function Insights({ session }: { session: AskSession }) {
     !offline,
   );
   const overview = state.status === 'ready' ? state.overview : null;
-  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): Draft a Page makes the page with no AI call,
-  // the question as its first heading, as where no AI answers.
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): Draft a Page makes no AI call and no page; it
+  // says AI is off and offers Write Page, as where no AI answers (Work Tracker 1884).
   const aiEnabled = useAiEnabled();
-  const { drafting, draft } = useDraftPage(session, (overview?.hasAi ?? false) && aiEnabled);
+  const { drafting, draft } = useDraftPage(session, overview?.hasAi ?? false, aiEnabled, refresh);
   const [adding, setAdding] = useState(false);
   // A topic's page names itself in the header, its way back to the dashboard before it (insights.md "A topic's page",
   // Work Tracker 1543); the dashboard keeps Insights and the way out of the view.
@@ -276,6 +276,7 @@ function Insights({ session }: { session: AskSession }) {
           confirmLabel="Add to Context"
           pages={pages}
           disabledReason={(page) => (inContext.has(page.id) ? 'Already In' : undefined)}
+          help="aiContext"
           onClose={() => setAdding(false)}
           onPick={(tab) => {
             setAdding(false);

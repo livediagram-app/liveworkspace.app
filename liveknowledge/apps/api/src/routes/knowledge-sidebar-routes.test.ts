@@ -1,15 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  ACTIVITY_KEPT_DAYS,
-  type ActivityResponse,
-  type ForYouResponse,
-} from '@liveknowledge/api-schema';
+import { ACTIVITY_KEPT_DAYS, type ActivityResponse } from '@liveknowledge/api-schema';
 import { ACTIVITY_FOLD_MS, noteActivity } from '../knowledge/page-activity';
 import { noteWatched, personActor } from '../knowledge/watch-notes';
 import { knowledgeKit, OWNER, type Kit, type Who } from './knowledge-test-kit';
 
 // docs/specs/030-knowledgebase/sidebar-views.md "The activity log" and "The api": what the log keeps and folds, what
-// Recent is told (names, never ids; the caller's own; a page in the Trash), and For You's room-only parts by role.
+// Recent is told (names, never ids; the caller's own; a page in the Trash). For You's route is gone (Work Tracker 1893).
 vi.mock('../index-service', async (original) => {
   const tests = await import('../test-sqlite-d1');
   return {
@@ -23,10 +19,19 @@ vi.mock('../room-client', async (original) => ({
   relayPages: vi.fn(async () => 1),
 }));
 const NAMES: Record<string, string> = { user_o: 'Olu', user_p: 'Priya', user_v: 'Vic' };
+// Priya keeps the colour Automatic picks (no preference); the others chose one.
+const COLORS: Record<string, string> = { user_o: '#84cc16', user_v: '#123456' };
+const profileReads = vi.hoisted(() => ({ calls: [] as string[][] }));
 vi.mock('../person/profiles', async (original) => ({
   ...(await original<typeof import('../person/profiles')>()),
-  getParticipant: async (_env: unknown, id: string) =>
-    NAMES[id] ? { id, name: NAMES[id], color: '#123456' } : null,
+  getParticipants: async (_env: unknown, ids: readonly string[]) => {
+    profileReads.calls.push([...ids]);
+    return new Map(
+      ids
+        .filter((id) => NAMES[id])
+        .map((id) => [id, { id, name: NAMES[id]!, ...(COLORS[id] ? { color: COLORS[id] } : {}) }]),
+    );
+  },
 }));
 
 let clock = Date.UTC(2026, 11, 9, 9);
@@ -40,17 +45,13 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers();
   vi.clearAllMocks();
+  profileReads.calls.length = 0;
 });
 
 const activity = async (who: Who, query = '') => {
   const res = await kit.call(who, 'GET', `/api/documents/kb/activity${query}`);
   expect(res.status).toBe(200);
   return res.json<ActivityResponse>();
-};
-const forYou = async (who: Who) => {
-  const res = await kit.call(who, 'GET', '/api/documents/kb/for-you');
-  expect(res.status).toBe(200);
-  return res.json<ForYouResponse>();
 };
 
 describe('the activity log', () => {
@@ -114,6 +115,36 @@ describe('the activity log', () => {
     const [entry] = (await activity('participant')).entries;
     expect(entry).toMatchObject({ tab: 'deploys', kind: 'verified', mine: true, trashed: false });
     expect(entry?.actor).toEqual({ name: 'Priya', agent: false });
+    expect(JSON.stringify(entry)).not.toContain('color');
+  });
+
+  it('names an agent for its owner, with the owner’s colour, and a person with theirs (Work Tracker 1900)', async () => {
+    const env = kit.db.env;
+    await noteActivity(env, { tabs: ['deploys'], kind: 'saved', who: { id: OWNER }, now: clock });
+    await noteActivity(env, {
+      tabs: ['rollbacks'],
+      kind: 'saved',
+      who: { id: OWNER, agent: 'Claude' },
+      now: clock + 1000,
+    });
+    // An agent whose owner nobody can name keeps its own name and no colour.
+    await noteActivity(env, {
+      tabs: ['holidays'],
+      kind: 'moved',
+      who: { id: 'user_gone', agent: 'Claude' },
+      now: clock + 2000,
+    });
+    vi.setSystemTime(clock + 3000);
+    const { entries } = await activity('viewer');
+    expect(entries.map((e) => e.actor)).toEqual([
+      { name: 'Claude', agent: true },
+      { name: 'Claude', agent: true, owner: 'Olu', color: '#84cc16' },
+      { name: 'Olu', agent: false, color: '#84cc16' },
+    ]);
+    // One profiles read for the page of rows, each person once.
+    expect(profileReads.calls).toHaveLength(1);
+    expect([...profileReads.calls[0]!].sort()).toEqual([OWNER, 'user_gone'].sort());
+    expect(JSON.stringify(entries)).not.toContain(OWNER);
   });
 
   it('marks a page in the Trash, and keeps nothing past the kept days', async () => {
@@ -136,6 +167,28 @@ describe('the activity log', () => {
     const holidays = entries.find((e) => e.tab === 'holidays' && e.kind === 'saved');
     expect(holidays).toMatchObject({ title: 'Holidays', trashed: true });
     expect(entries.some((e) => e.tab === 'deploys' && e.kind === 'saved')).toBe(false);
+  });
+
+  it('credits a page an agent moved to the Trash to the agent and its owner, never "You"', async () => {
+    const res = await kit.call('agent', 'DELETE', '/api/documents/kb/tabs/holidays');
+    expect(res.status).toBeLessThan(300);
+    const moved = (await activity('editor')).entries.find(
+      (e) => e.tab === 'holidays' && e.kind === 'deleted',
+    );
+    expect(moved).toMatchObject({ actor: { agent: true }, mine: false, trashed: true });
+    expect(moved?.actor.name).not.toBe('Olu');
+    // Named for the person whose token it used, in their colour, as the page header names it (Work Tracker 1900).
+    expect(moved?.actor).toMatchObject({ owner: 'Olu', color: '#84cc16' });
+  });
+
+  it('credits a page a person moved to the Trash to them', async () => {
+    expect(
+      (await kit.call('editor', 'DELETE', '/api/documents/kb/tabs/holidays')).status,
+    ).toBeLessThan(300);
+    const moved = (await activity('editor')).entries.find(
+      (e) => e.tab === 'holidays' && e.kind === 'deleted',
+    );
+    expect(moved).toMatchObject({ actor: { agent: false }, mine: true });
   });
 
   it('pages with before and limit, and says when there is more', async () => {
@@ -162,71 +215,13 @@ describe('the activity log', () => {
   });
 });
 
-describe('GET for-you', () => {
-  it('is empty for someone with no account and for an agent, and never kept by a browser', async () => {
-    expect(await forYou('link')).toEqual({
-      reading: [],
-      watching: [],
-      suggestions: [],
-      questions: [],
-    });
-    expect(await forYou('agent')).toEqual({
-      reading: [],
-      watching: [],
-      suggestions: [],
-      questions: [],
-    });
-    const res = await kit.call('editor', 'GET', '/api/documents/kb/for-you');
-    expect(res.headers.get('Cache-Control')).toBe('private, no-store');
+describe('the sidebar without For You (Work Tracker 1893)', () => {
+  it('no longer answers for-you', async () => {
+    for (const who of ['editor', 'viewer'] as Who[])
+      expect((await kit.call(who, 'GET', '/api/documents/kb/for-you')).status).toBe(404);
   });
 
-  it('lists the Required Reading asked of the caller, with when they read it', async () => {
-    const put = await kit.call('editor', 'PUT', '/api/documents/kb/pages/deploys/reading', {
-      audience: 'people',
-      people: ['user_p'],
-    });
-    expect(put.status).toBe(200);
-    expect((await forYou('viewer')).reading).toEqual([]);
-    const asked = (await forYou('participant')).reading;
-    expect(asked).toEqual([{ tab: 'deploys', title: 'Deploys', askedAt: clock }]);
-    expect(
-      (await kit.call('participant', 'POST', '/api/documents/kb/pages/deploys/read')).status,
-    ).toBe(200);
-    expect((await forYou('participant')).reading[0]?.readAt).toBe(clock);
-  });
-
-  it('lists watched pages others changed, through a section, never the caller’s own changes', async () => {
-    expect(
-      (
-        await kit.call('viewer', 'PUT', '/api/documents/kb/pages/deploys/watch', {
-          scope: 'section',
-        })
-      ).status,
-    ).toBe(200);
-    await noteWatched(kit.db.env, {
-      tabs: ['rollbacks'],
-      kind: 'saved',
-      actor: personActor(kit.db.env, 'user_p'),
-    });
-    await noteWatched(kit.db.env, {
-      tabs: ['deploys'],
-      kind: 'saved',
-      actor: personActor(kit.db.env, 'user_v'),
-    });
-    const { watching } = await forYou('viewer');
-    expect(watching).toEqual([
-      {
-        tab: 'rollbacks',
-        title: 'Rollbacks',
-        kinds: ['saved'],
-        actors: ['Priya'],
-        actorCount: 1,
-        latestAt: clock,
-      },
-    ]);
-  });
-
-  it('gives suggested edits to an Editor and questions to an Editor or Participant, never a Viewer', async () => {
+  it('still logs a suggested edit in Recent', async () => {
     expect(
       (
         await kit.call('participant', 'POST', '/api/documents/kb/pages/deploys/suggestions', {
@@ -235,20 +230,6 @@ describe('GET for-you', () => {
         })
       ).status,
     ).toBe(201);
-    kit.db.sql
-      .prepare(
-        `INSERT INTO questions (key, question, asked, people, first_at, last_at) VALUES (?, ?, ?, ?, ?, ?)`,
-      )
-      .run('k1', 'How do we roll back a release?', 3, 2, clock, clock);
-    const editor = await forYou('editor');
-    expect(editor.suggestions).toEqual([{ tab: 'deploys', title: 'Deploys', count: 1 }]);
-    expect(editor.questions.map((q) => q.question)).toEqual(['How do we roll back a release?']);
-    const participant = await forYou('participant');
-    expect(participant.suggestions).toEqual([]);
-    expect(participant.questions).toHaveLength(1);
-    const viewer = await forYou('viewer');
-    expect([viewer.suggestions, viewer.questions]).toEqual([[], []]);
-    // The suggestion is in Recent's log too.
     expect((await activity('viewer')).entries[0]).toMatchObject({
       kind: 'suggested',
       tab: 'deploys',

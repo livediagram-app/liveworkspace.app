@@ -29,6 +29,7 @@ import {
   shownUrl,
 } from '@liveworkspace/workbench/lib/image-display';
 import { isOfflineId } from '../offline/offline-store';
+import { turnedPicture, type PictureTurn } from '../picture-turn';
 import {
   API_BASE,
   ApiError,
@@ -37,6 +38,7 @@ import {
   expectOk,
   getSessionSharePassword,
 } from './core';
+import { hasCaller } from '@liveworkspace/workbench/lib/api/core';
 import { planGrant } from './plan-grants';
 
 /** Which plan a picture is for, and as whom: the ids every plan call carries. */
@@ -261,6 +263,24 @@ export async function apiImageOriginal(scope: ImagesScope, imageId: string): Pro
   }
 }
 
+/**
+ * Picture `imageId` turned a quarter left or right, or mirrored (docs/specs/026-plan/item-types.md "Turning a
+ * picture"): its stored original read, turned (picture-turn.ts, never lossy twice) and uploaded as a new picture, whose
+ * summary it answers for the field to take. The picture before is left as it was. Throws ImageUploadError as an upload
+ * does, and `unreadable` when the original can't be read or turned.
+ */
+export async function apiTurnImage(
+  scope: ImagesScope,
+  imageId: string,
+  turn: PictureTurn,
+  name = 'image',
+): Promise<ImageSummary> {
+  const original = await apiImageOriginal(scope, imageId);
+  const turned = original ? await turnedPicture(original, turn, name) : null;
+  if (!turned) throw new ImageUploadError('unreadable');
+  return (await apiUploadImage(scope, turned)).image;
+}
+
 /** Gives back a URL apiImageUrl handed out. */
 export const releaseImageUrl = releaseShownUrl;
 
@@ -311,7 +331,11 @@ async function imageSize(file: Blob): Promise<{ width: number; height: number } 
  *  it can't be read (no media service, offline). */
 export async function apiListGallery(ownerId: string): Promise<ImageSummary[]> {
   try {
-    const res = await apiFetch(`${API_BASE}/images`, { headers: await apiHeaders(ownerId) });
+    // A link visitor with no identity has no gallery: nothing is asked, rather than a list the api answers 400
+    // `auth_required` (liveworkspace/docs/specs/006-media/media.md "In the editors").
+    const headers = await apiHeaders(ownerId);
+    if (!hasCaller(headers)) return [];
+    const res = await apiFetch(`${API_BASE}/images`, { headers });
     if (!res.ok) return [];
     return ((await res.json()) as { images: ImageSummary[] }).images;
   } catch {

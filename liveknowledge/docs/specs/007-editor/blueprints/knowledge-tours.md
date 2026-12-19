@@ -1,12 +1,12 @@
-# Get Started tours: blueprint
+# Learn tours: blueprint
 
-Derived from [Get Started tours](../knowledge-tours.md). Paths are under `apps/editor/` unless they say otherwise.
+Derived from [Learn tours](../knowledge-tours.md). Paths are under `apps/editor/` unless they say otherwise.
 
 ## Domain and naming
 
 | Spec term                 | Identifier                                                                                                             |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Get Started tour          | `KnowledgeTourId`: `'first-page' \| 'organise' \| 'trust' \| 'ask' \| 'connect' \| 'share'`                            |
+| Learn tour                | `KnowledgeTourId`: `'first-page' \| 'organise' \| 'trust' \| 'ask' \| 'connect' \| 'share'`                            |
 | The six, in list order    | `KNOWLEDGE_TOURS` (`lib/knowledge-tours.ts`)                                                                           |
 | Step plan                 | `KNOWLEDGE_TOUR_PLAN: Record<KnowledgeTourId, readonly PlannedStep[]>`, `PlannedStep = { id, needs, present?, tree? }` |
 | What a step needs         | `TourNeed`: `'write' \| 'share' \| 'signedIn' \| 'online' \| 'desktop'`                                                |
@@ -31,13 +31,16 @@ The telemetry token of a tour (`KNOWLEDGE_TOUR_COPY[id].token`): `FirstPage`, `O
 - **Usable** = `useKnowledgeViewsOffered()` (hydrated, a document, app chrome, no embed, zen, welcome, workbench,
   Community visit or one-page link).
 - **Offer.** `useOfferTour('knowledge', usable && offered.length > 0 ? { name: 'Knowledgebase', label: 'Knowledgebase
-Tours', rank: TOUR_OFFER_RANK.mode, ownPanel: true, seen: offered.every(taken), start: toggleList, onShown } : null)`.
-  `ownPanel`: the button's press calls `start`, which toggles the host's own list.
-- **The list.** `list` state (`{ anchor, lengths }`, read as it opens); drawn as `GetStartedPopover` at that anchor with
-  one `TourTopic` per offered tour: `title`, `line: knowledgeTourLine(id, who)` (a narrower line where the copy's
-  names a step this person lacks: Organise and Trust for a reader, Share for a reader or a Participant), `icon`, `meta: stepsLength(shownPlan(...).length)`, `taken`. `idAttribute
-'data-knowledge-tour'`. A pick closes the list and runs `begin(id)`. With no anchor (none drawn), a pick from Settings'
-  rerun begins the first newly-on tour instead of opening the list.
+Tours', rank: TOUR_OFFER_RANK.mode, ownPanel: true, seen: offered.every(taken), start, onShown } : null)`.
+  `ownPanel`: the button's press calls `start`, which counts `Opened` · `KnowledgeTours` and calls `openLearn()`.
+- **The lessons.** `useLearnLessons('knowledge', usable ? lessons : null)`, one `LearnLesson` per offered tour: `id`,
+  `title`, `line: knowledgeTourLine(id, who)` (a narrower line where the copy's names a step this person lacks:
+  Organise and Trust for a reader, Share for a reader or a Participant), `icon`, `kind: 'tour'`, `measureLength: () =>
+stepsLength(shownPlan(...).length)` (Learn measures it once as it opens), `done: taken`, `start: () => begin(id)`.
+  No `level` yet, so Beginner. A Settings rerun with several newly on calls `openLearn()`: the footer always mounts
+  `LearnHost`, so Learn opens even once the button is not drawn.
+- **Progress.** `end(outcome)` on a skip records `stepProgress(engine.stepIndex, steps.length)` under
+  `learnKey('knowledge', id)`; a completion clears it.
 - **Begin(id).** Refused while `engine.active`, another tour is active (`useActiveTour()` not null and not
   `'pages'`), or a load is in flight. Imports `./knowledge-tour-steps`, builds `knowledgeTourSteps(id, who)` (the
   plan filtered by `who`, then `shownPlan`: with the Pages view showing, each step whose plan entry names a
@@ -57,7 +60,7 @@ Tours', rank: TOUR_OFFER_RANK.mode, ownPanel: true, seen: offered.every(taken), 
   on unmount.
 - **Rerun.** `KNOWLEDGE_TOURS_RELAUNCH_EVENT` (`liveknowledge:knowledge-tours-relaunch`) carries `detail: { ids }`;
   `SettingsDialog` sends it on close with the tours newly untaken since it opened. One id: `begin(id)` if offered;
-  several: open the list (or begin the first offered when no anchor is drawn); none offered: nothing.
+  several: open Learn (drawn whether or not the button is); none offered: nothing.
 
 ## Interfaces and contracts
 
@@ -93,14 +96,15 @@ Step anchors (all existing attributes; no new markup):
 | trust/approval                      | `[data-request-approval]`                                                                           |
 | ask/tab, ask/insights               | `[data-knowledge-view-link="ask"]`, `[data-knowledge-view-link="insights"]`                         |
 | ask/composer, ask/questions         | `[data-ask-composer]`, `aside[aria-label="Your Questions"]`                                         |
-| connect/tab                         | `[data-knowledge-view-link="connect"]`                                                              |
+| connect/open                        | `button[aria-label="Connect an Agent"]` (Insights' header, the first in the document)               |
 | connect/apps, steps, access, status | `[data-connect-apps]`, `[data-connect-app-steps]`, `[data-connect-access]`, `[data-connect-status]` |
 | share/share                         | `[data-tour-id="share"]` (the shared Share button)                                                  |
 | share/makers                        | `ul[data-page-makers]` (the top row's avatars, not the meta row's pills)                            |
 | share/reactions                     | `[data-page-reactions]`                                                                             |
 | share/comments                      | `[data-page-comments]`                                                                              |
 
-Each step's `prepare` first calls `showView` for its view, then what it opens (`openTree` for the tree steps,
+Each step's `prepare` first calls `showView` for its view (a press of its footer tab; Connect, with no tab, is
+`showKnowledgeView('connect')`, where Insights' Connect an Agent leads), then what it opens (`openTree` for the tree steps,
 `openPageInfo` for health and approval); its `cleanup` closes what the step alone opened (the phone's tree sheet, the
 Page Info popover), so the next step starts from a quiet page. A step inside the Ask, Insights or Connect view
 carries `layer: 'modal'`: those views are drawn over the editor as a modal frame (KnowledgeViewFrame's modal guard),
@@ -120,7 +124,7 @@ and without it the engine takes the view for someone else's dialog and steps asi
   again; `[knowledge-tours] load failed` is logged.
 - A step's target never appears within `TARGET_WAIT_MS` (the engine's 3.5 s): the engine skips it the way the person
   was going.
-- A view gated for this session (Ask turned away, Connect signed out): `showView`'s press opens the gate dialog; the
+- A view gated for this session (Ask turned away): `showView`'s press opens the gate dialog; the
   engine steps aside for it, and the step's target never appears, so the step is skipped once the gate closes.
 - The current page has no row in view (a long tree): the engine's reveal scrolls the tree list to it.
 - Settings closed with tours newly on while a tour runs: ignored ("One tour at a time").
@@ -145,12 +149,12 @@ person. No write but the person's own preferences.
   ask `lucideSparkles`, connect `lucidePlug`, share `lucideUsers`.
 - Card eyebrow: `${title} tour`; `ariaPrefix` the same. Last card: `copy={{ outroEyebrow: title, helpHref, finish:
 'Done' }}`.
-- The list's rows: the shared `TourTopics` (hover, focus ring, pressed, dark).
+- The lessons draw as the workbench's `LearnLessonCard` (hover, focus ring, pressed, dark).
 
 ## Accessibility
 
-The shared `TourPopover` and `GetStartedPopover` (focus into the list on open, Escape closes, arrow keys and Escape on
-a card). The button's accessible name: "Get Started, Knowledgebase Tours".
+The shared `TourPopover` and `LearnModal` (focus to the up-next lesson on open, Escape closes, arrow keys between
+lessons, Escape on a card). The button's accessible name: "Learn".
 
 ## Observability
 
@@ -165,7 +169,7 @@ a card). The button's accessible name: "Get Started, Knowledgebase Tours".
 | Taken record, master and per-tour switches     | `lib/knowledge-tours.test.ts`, `settings-catalogue.test.ts`                                                                    |
 | Plan and steps agree; 3 to 6 steps; outro help | `components/tour/knowledge-tour-steps.test.ts`                                                                                 |
 | Every anchor resolves, per role                | `components/tour/knowledge-tour-steps.test.ts` (each selector's attribute in the app's markup; no writer control for a reader) |
-| Offer, list, start, skip, restart, rerun       | `components/tour/KnowledgeToursHost.test.tsx`                                                                                  |
+| Offer, lessons, start, skip, restart, rerun    | `components/tour/KnowledgeToursHost.test.tsx`                                                                                  |
 | Lazy steps, nothing in first load              | `app/document/[id]/document-lazy-load.test.ts`                                                                                 |
 | No element tour or Pages tour row in Settings  | `settings-catalogue.test.ts`                                                                                                   |
 

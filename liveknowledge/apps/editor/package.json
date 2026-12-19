@@ -45,6 +45,7 @@
     "@liveworkspace/capture": "workspace:*",
     "@liveworkspace/community-ui": "workspace:^",
     "@liveworkspace/explorer": "workspace:*",
+    "@liveworkspace/feedback": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
     "@liveworkspace/marketing-site": "workspace:^",

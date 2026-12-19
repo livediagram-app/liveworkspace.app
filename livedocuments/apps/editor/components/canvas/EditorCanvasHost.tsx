@@ -16,6 +16,7 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { registerTabStyleOpen } from '@/lib/tab-style-opener';
 import { setBandDocumentName } from '@/lib/article/article-band-layout';
 import { presentedPages } from '@/lib/presented-pages';
+import { everyPageView, useEveryPageShown } from '@/lib/gif-export/every-page-shown';
 import { shownRemoteSelections } from '@/lib/presence-rows';
 import { LockedElementMenu } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
 import { useQuickConnectStart } from '@/hooks/canvas/useQuickConnectStart';
@@ -158,6 +159,12 @@ export function EditorCanvasHost() {
   // blank, it is not open, and the page is drawn to ask its kind.
   const templateStartOpen = useTemplateStartOpen();
   const startPanelOpen = useStartPanelOpen() || templateStartOpen;
+  // The GIF panel draws every page from the canvas, so a stacked tab shows them all while it is open (every-page-shown.ts).
+  const everyPage = useEveryPageShown();
+  const canvasPages = useMemo(
+    () => (everyPage && pagesMode ? everyPageView(pagesMode) : pagesMode),
+    [everyPage, pagesMode],
+  );
   // A free arrow's frame stands down while a handle reshapes it (arrow-bending.md).
   const reshapingArrowId =
     drag &&
@@ -255,7 +262,7 @@ export function EditorCanvasHost() {
 
   // Object props the canvas boundary compares by identity (docs/specs/008-canvas/canvas-performance.md
   // "The canvas re-renders only for what it shows"): new only when their data changes.
-  const activeTheme = getTheme(activeTab.theme);
+  const activeTheme = getTheme(activeTab.theme, appearance);
   // The Canvas props by concern (beside this file, in editor-canvas-host/).
   const insertProps = useInsertCanvasProps({ handleStartArrow });
   const panelProps = usePanelCanvasProps({ goToRowElement });
@@ -320,7 +327,7 @@ export function EditorCanvasHost() {
                 editorMode={editorMode.mode}
                 // No page while Start Making Pages is open (docs/specs/007-editor/start-diagramming.md "Start Making Pages"):
                 // the tab's first page is drawn only once a template is picked or the panel closed, so nothing waits behind it.
-                pagesMode={startPanelOpen ? null : presentedPages(pagesMode, presentingPageId)}
+                pagesMode={startPanelOpen ? null : presentedPages(canvasPages, presentingPageId)}
                 previewDrawnArrow={(intent, startX, startY, endX, endY) =>
                   drawnArrowAsShown(intent, startX, startY, endX, endY, {
                     elements: activeTab.elements,

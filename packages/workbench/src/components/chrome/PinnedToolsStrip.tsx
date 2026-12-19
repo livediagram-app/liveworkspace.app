@@ -4,7 +4,9 @@
 // person pinned in Tools, one joined strip in the bottom-right cluster right of Undo / Redo, in the order pinned. Each
 // opens its tool as choosing it in Tools does (a tool drawn inside Tools opens Tools at it, hung from this button); a
 // right-click or a long press offers Open, Unpin and Choose Pinned Tools…; past the room it has (four buttons on a
-// desktop, three on a phone or fewer where the cluster asks) the last fold into +N. Built once here, so every editor's cluster draws it the same.
+// desktop, three on a phone or fewer where the cluster asks) the last fold into +N. A tool running for the room that is
+// not pinned joins it until it ends ("A running tool shows until it ends"; blueprint FM15). Built once here, so every
+// editor's cluster draws it the same.
 import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { CountBadge } from '@liveworkspace/ui';
 import { ClusterPopoverSegment, ClusterStrip } from '../canvas/ClusterPopoverButton';
@@ -13,6 +15,7 @@ import { useLongPress } from '../../hooks/ui/useLongPress';
 import { PortalMenu, MenuActionRow, MenuGroupSeparator } from '../primitives/PortalMenu';
 import type { MenuPoint } from '../primitives/usePortalMenuPlacement';
 import {
+  ChromeToolsMenu,
   ToolsGlyph,
   toolCountLabel,
   toolCountText,
@@ -20,6 +23,7 @@ import {
   type ChromeToolsItem,
 } from './ChromeToolsMenu';
 import { useToolPins } from './pinned-tools-host';
+import { useRunningToolIds } from './running-tools';
 import { PinGlyph } from './ToolPin';
 import { useOfferedTools, useToolsOpenState } from './tools-bar-store';
 import { requestToolsView, TOOLS_HOME, useToolsDoorItems } from './tools-door';
@@ -74,6 +78,24 @@ export function pinnedToolsShown(
   });
 }
 
+/** The running entries to draw (footer-tools-menu.md "A running tool shows until it ends"): the tools offered here that
+ *  run now, or that Tools has open from their entry (`openFromEntry`, so an open tool never hangs from a button that
+ *  went), less those pinned in this mode, which keep their place as pins (Zen keeps only the tools that ask to stay). */
+export function runningToolsShown(
+  running: readonly string[],
+  pinned: readonly string[],
+  offered: readonly ChromeToolsItem[],
+  zen: boolean,
+  openFromEntry: string | null = null,
+): ChromeToolsItem[] {
+  return offered.filter(
+    (item) =>
+      (running.includes(item.id) || item.id === openFromEntry) &&
+      !pinned.includes(item.id) &&
+      (!zen || item.keepInZen),
+  );
+}
+
 /** Opens a pinned tool as Tools would: inside Tools, hung from the button; else its own way, from the button. */
 export function openPinnedTool(item: ChromeToolsItem, button: HTMLElement): void {
   if (item.view || item.inPlace) requestToolsView(item.id, Date.now(), button);
@@ -81,10 +103,12 @@ export function openPinnedTool(item: ChromeToolsItem, button: HTMLElement): void
 }
 
 type Menu = { anchor: HTMLElement; point: MenuPoint | null } & (
-  { kind: 'tool'; item: ChromeToolsItem } | { kind: 'more'; items: readonly ChromeToolsItem[] }
+  | { kind: 'tool'; item: ChromeToolsItem; running: boolean }
+  | { kind: 'more'; items: readonly ChromeToolsItem[] }
 );
 
 const ICON_BOX = 'flex [&_svg]:size-[18px]';
+const NO_ITEMS: readonly ChromeToolsItem[] = [];
 
 export function PinnedToolsStrip({
   zen = false,
@@ -100,23 +124,40 @@ export function PinnedToolsStrip({
 }) {
   const offered = useAllOfferedTools();
   const pins = useToolPins(offered);
+  const runningIds = useRunningToolIds();
   const tools = useToolsOpenState();
   const phone = useIsMobileViewport();
   const [menu, setMenu] = useState<Menu | null>(null);
   const shown = pins ? pinnedToolsShown(pins.ids, offered, zen) : [];
+  const openFromEntry = tools.from?.closest('[data-running-tool]') ? tools.id : null;
+  const running = pins
+    ? runningToolsShown(runningIds, pins.ids, offered, zen, openFromEntry ?? null)
+    : [];
   const openMenuFor = (id: string, anchor: HTMLElement, point: MenuPoint | null) => {
-    const item = shown.find((i) => i.id === id);
-    if (item) setMenu({ kind: 'tool', item, anchor, point });
+    const pin = shown.find((i) => i.id === id);
+    const entry = pin ? undefined : running.find((i) => i.id === id);
+    const item = pin ?? entry;
+    if (item) setMenu({ kind: 'tool', item, running: !!entry, anchor, point });
   };
   // The segment a finger is holding, for its long press.
   const held = useRef<{ id: string; anchor: HTMLElement } | null>(null);
   const longPress = useLongPress((x, y) => {
     if (held.current) openMenuFor(held.current.id, held.current.anchor, { x, y });
   });
-  if (!pins || shown.length === 0) return null;
+  // Zen hides the footer and its Tools: a Tools of the bar's own, with no button, opens a pinned tool drawn inside
+  // Tools (footer-tools-menu.md "Zen"), hung from its pinned button. A portal's events still bubble up the React tree
+  // to the canvas, so nothing pressed in it reaches there.
+  const zenTools = zen ? (
+    <div className="contents" onPointerDown={(e) => e.stopPropagation()}>
+      <ChromeToolsMenu items={NO_ITEMS} headless />
+    </div>
+  ) : null;
+  if (!pins || shown.length + running.length === 0) return zenTools;
   // One pin past the cap shows itself: a +1 would take the same room and hide it behind a menu (livediagram's
-  // Workshop keeps Timer, Vote and Poll in view on a phone, as the Session strip did).
-  const visible = pinnedSlots(shown, pinnedRoom(shown, phone ? phoneSlots : PINNED_SLOTS));
+  // Workshop keeps Timer, Vote and Poll in view on a phone, as the Session strip did). Running entries never fold: the
+  // pins make room for them, the default pins still never folding.
+  const slots = Math.max(1, (phone ? phoneSlots : PINNED_SLOTS) - running.length);
+  const visible = pinnedSlots(shown, pinnedRoom(shown, slots));
   const folded = shown.slice(visible.length);
 
   // Tools open at this tool, hung from this button: a second press closes it.
@@ -126,6 +167,33 @@ export function PinnedToolsStrip({
   const press = (item: ChromeToolsItem, button: HTMLElement) => {
     if (openHere(item)) tools.close();
     else openPinnedTool(item, button);
+  };
+  const segment = (item: ChromeToolsItem, divided: boolean, entry: boolean) => {
+    const onPress = (button: HTMLElement) => press(item, button);
+    return (
+      <div
+        key={item.id}
+        data-pinned-tool={item.id}
+        {...(entry ? { 'data-running-tool': '' } : {})}
+        className="flex"
+        onContextMenu={onContextMenu(item)}
+        onPointerDownCapture={(e) => {
+          held.current = { id: item.id, anchor: segmentButton(e.currentTarget) };
+          longPress.onPointerDown(e);
+        }}
+      >
+        {item.pinnedButton ? (
+          item.pinnedButton({ divided, onPress })
+        ) : (
+          <PinnedSegment
+            item={item}
+            divided={divided}
+            pressed={!!item.active || openHere(item)}
+            onPress={onPress}
+          />
+        )}
+      </div>
+    );
   };
   const segmentButton = (wrapper: HTMLElement) =>
     wrapper.querySelector<HTMLElement>('button') ?? wrapper;
@@ -141,35 +209,12 @@ export function PinnedToolsStrip({
 
   return (
     <>
+      {zenTools}
       <ClusterStrip dataTourId={dataTourId}>
-        {visible.map((item, i) => {
+        {visible.map((item, i) =>
           // A hairline before each but the first, unless it continues the tool before it (a shared `seam`).
-          const divided = i > 0 && !(item.seam && visible[i - 1]?.seam === item.seam);
-          const onPress = (button: HTMLElement) => press(item, button);
-          return (
-            <div
-              key={item.id}
-              data-pinned-tool={item.id}
-              className="flex"
-              onContextMenu={onContextMenu(item)}
-              onPointerDownCapture={(e) => {
-                held.current = { id: item.id, anchor: segmentButton(e.currentTarget) };
-                longPress.onPointerDown(e);
-              }}
-            >
-              {item.pinnedButton ? (
-                item.pinnedButton({ divided, onPress })
-              ) : (
-                <PinnedSegment
-                  item={item}
-                  divided={divided}
-                  pressed={!!item.active || openHere(item)}
-                  onPress={onPress}
-                />
-              )}
-            </div>
-          );
-        })}
+          segment(item, i > 0 && !(item.seam && visible[i - 1]?.seam === item.seam), false),
+        )}
         {folded.length ? (
           <div className="flex" data-pinned-more="">
             <ClusterPopoverSegment
@@ -193,6 +238,9 @@ export function PinnedToolsStrip({
             />
           </div>
         ) : null}
+        {/* The running entries, after the pins and their +N: the tool's own face (its clock, dots or live dot), never
+            a pin. */}
+        {running.map((item, i) => segment(item, visible.length > 0 || i > 0, true))}
       </ClusterStrip>
       {menu ? (
         // A portal's events still bubble up the React tree, to the canvas under the cluster, which would take the focus
@@ -222,9 +270,10 @@ export function PinnedToolsStrip({
                 <MenuActionRow
                   plain
                   icon={<PinGlyph size={16} />}
-                  label={`Unpin ${toolName(menu.item.label)}`}
+                  label={`${menu.running ? 'Pin' : 'Unpin'} ${toolName(menu.item.label)}`}
                   onClick={() => {
-                    pins.setPinned(menu.item, false);
+                    // A running entry pinned stays in the bar for good, where it sits (it is the last pin).
+                    pins.setPinned(menu.item, menu.running);
                     setMenu(null);
                   }}
                 />

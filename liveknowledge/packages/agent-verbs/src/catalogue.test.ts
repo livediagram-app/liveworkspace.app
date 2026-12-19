@@ -220,6 +220,9 @@ describe('the verbs the CLI handles', () => {
       'a',
       '1 knowledgebase · 1 file',
     ]);
+    expect(
+      exportAll.text!({ paths: ['a'], documents: 1, exit: 6, pages: { written: 2, total: 3 } }),
+    ).toEqual(['a', '2 of 3 pages · 1 knowledgebase · 1 file']);
     expect(exportAll.text!({ paths: ['a', 'b'], documents: 2, exit: 0 })).toEqual([
       'a',
       'b',

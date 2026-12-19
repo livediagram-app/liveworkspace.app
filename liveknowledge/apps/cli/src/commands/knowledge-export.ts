@@ -24,6 +24,9 @@ import {
 } from '@liveknowledge/document';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
+import { EXIT, type ExitCode } from '@liveworkspace/cli-kit/exit-codes';
+import { failureOf } from '../output/failure-of';
+import { formatError } from '../output/cli-error';
 import { patiently } from './export';
 
 type KnowledgeExportInput = { doc: string; dir: string };
@@ -45,7 +48,12 @@ export async function exportKnowledgebase(
   io: CliIo,
   ctx: VerbContext,
   input: KnowledgeExportInput,
-): Promise<{ paths: string[]; documents: number; exit: number }> {
+): Promise<{
+  paths: string[];
+  documents: number;
+  exit: number;
+  pages: { written: number; total: number };
+}> {
   const root = withoutTrailingSlashes(input.dir);
   const resolved = await resolveDocument(ctx.api, input.doc, ctx.host, ctx.log);
   if (resolved.shareCode) ctx.useShareCode(resolved.shareCode);
@@ -104,28 +112,46 @@ export async function exportKnowledgebase(
     }
   };
 
+  // A page the api still refuses after the waits is named, the rest are written, and the exit says it was missed.
+  let written = 0;
+  let exit: ExitCode = EXIT.done;
   for (const row of pages) {
-    const file = files.get(row.tab)!;
-    const { tab } = await patiently(ctx, () =>
-      ctx.api.json<{ tab: Tab }>(tabPath(resolved.id, row.tab)),
-    );
-    for (const imageId of pageFilePictures(tab))
-      if (!pictures.has(imageId)) pictures.set(imageId, await pictureFile(imageId));
-    await mkdir(folderOf(file));
-    await io.files.write(
-      `${root}/${file}`,
-      pageFileMarkdown(tab, file, files, (imageId) => pictures.get(imageId)!, {
-        ...links,
-        title: row.title,
-        facts: {
-          ...(row.owner && names[row.owner] ? { owner: names[row.owner] } : {}),
-          ...(row.updatedAt !== undefined ? { updated: row.updatedAt } : {}),
-          ...(row.trust.verifiedAt !== undefined ? { verified: row.trust.verifiedAt } : {}),
-          ...(row.labels?.length ? { labels: row.labels } : {}),
-        },
-      }),
-    );
-    paths.push(`${root}/${file}`);
+    try {
+      const file = files.get(row.tab)!;
+      const { tab } = await patiently(ctx, () =>
+        ctx.api.json<{ tab: Tab }>(tabPath(resolved.id, row.tab)),
+      );
+      for (const imageId of pageFilePictures(tab))
+        if (!pictures.has(imageId)) pictures.set(imageId, await pictureFile(imageId));
+      await mkdir(folderOf(file));
+      await io.files.write(
+        `${root}/${file}`,
+        pageFileMarkdown(tab, file, files, (imageId) => pictures.get(imageId)!, {
+          ...links,
+          title: row.title,
+          facts: {
+            ...(row.owner && names[row.owner] ? { owner: names[row.owner] } : {}),
+            ...(row.updatedAt !== undefined ? { updated: row.updatedAt } : {}),
+            ...(row.trust.verifiedAt !== undefined ? { verified: row.trust.verifiedAt } : {}),
+            ...(row.labels?.length ? { labels: row.labels } : {}),
+          },
+        }),
+      );
+      paths.push(`${root}/${file}`);
+      written += 1;
+    } catch (err) {
+      const failure = failureOf(err, ctx.host);
+      io.stderr(
+        formatError(
+          {
+            ...failure,
+            message: `page ${JSON.stringify(row.title)} (${row.tab}) not exported: ${failure.message}`,
+          },
+          false,
+        ),
+      );
+      if (failure.exit > exit) exit = failure.exit;
+    }
   }
-  return { paths, documents: 1, exit: 0 };
+  return { paths, documents: 1, exit, pages: { written, total: pages.length } };
 }

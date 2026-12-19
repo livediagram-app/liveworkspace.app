@@ -115,39 +115,49 @@ describe('createTelemetryEmitter', () => {
     expect(sentEvents(fetchMock.mock.calls[0]!)).toHaveLength(1);
   });
 
-  it('flushes pending events through sendBeacon when the page hides', () => {
+  // Page hide sends by keepalive fetch with credentials omitted, never sendBeacon, which always carries the
+  // page's cookies (Work Tracker 1945).
+  it('flushes pending events by keepalive fetch, without cookies, when the page hides', () => {
     const emitter = makeEmitter();
     emitter.track('UI', 'Opened');
     documentTarget.visibilityState = 'hidden';
     documentTarget.fire('visibilitychange');
-    expect(sendBeacon).toHaveBeenCalledTimes(1);
-    expect(sendBeacon.mock.calls[0]![0]).toBe('https://telemetry.test/events');
-    expect((sendBeacon.mock.calls[0]![1] as Blob).type).toBe('text/plain');
-    // The beacon drained the buffer; the pending timer sends nothing.
+    expect(sendBeacon).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0]! as unknown as [string, RequestInit];
+    expect(url).toBe('https://telemetry.test/events');
+    expect(init).toMatchObject({ method: 'POST', keepalive: true, credentials: 'omit' });
+    expect(new Headers(init.headers).get('Content-Type')).toBe('text/plain');
+    // The flush drained the buffer; the pending timer sends nothing.
     vi.advanceTimersByTime(10_000);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('sends events tracked while the page is hidden by beacon, a burst as one', async () => {
+  it('sends events tracked while the page is hidden at once, a burst as one', async () => {
     const emitter = makeEmitter();
     emitter.track('UI', 'Opened');
     documentTarget.visibilityState = 'hidden';
     documentTarget.fire('visibilitychange');
-    expect(sendBeacon).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     // The Web Vitals that finalise on hide land after the page-hide flush ran.
     emitter.track('Timing', 'Measured', 'Cls.Live.Under0p1');
     emitter.track('Timing', 'Measured', 'Inp.Live.Under200ms');
     await Promise.resolve();
-    expect(sendBeacon).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(sentEvents(fetchMock.mock.calls[1]!)).toHaveLength(2);
+    expect(fetchMock.mock.calls[1]![1]).toMatchObject({ keepalive: true, credentials: 'omit' });
     vi.advanceTimersByTime(10_000);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(sendBeacon).not.toHaveBeenCalled();
   });
 
-  it('flushes on pagehide too (the beacon iteration-9 conversions rely on)', () => {
+  it('flushes on pagehide too (the send iteration-9 conversions rely on)', () => {
     const emitter = makeEmitter();
     emitter.track('Document', 'Moved', 'SavedToCloud');
     windowTarget.fire('pagehide');
-    expect(sendBeacon).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]![1]).toMatchObject({ keepalive: true, credentials: 'omit' });
+    expect(sendBeacon).not.toHaveBeenCalled();
   });
 
   // --- Retry on a failed flush (docs/specs/017-telemetry/telemetry.md, issue #37) ---------------------
@@ -228,46 +238,17 @@ describe('createTelemetryEmitter', () => {
 
   // We are unloading: there is no later to retry in, and a requeue would
   // just hold the events until they're discarded with the page.
-  it('does not retry the beacon path', async () => {
-    sendBeacon.mockReturnValue(false);
-    const fetchAfterBeacon = vi.fn(() => Promise.reject(new Error('offline')));
-    vi.stubGlobal('fetch', fetchAfterBeacon);
+  it('does not retry a page-hide send', async () => {
+    const failing = vi.fn(() => Promise.reject(new Error('offline')));
+    vi.stubGlobal('fetch', failing);
     const emitter = makeEmitter();
     emitter.track('UI', 'Opened');
     windowTarget.fire('pagehide');
     await Promise.resolve();
-    // The beacon refused, so it fell through to the keepalive fetch...
-    expect(fetchAfterBeacon).toHaveBeenCalledTimes(1);
-    // ...but that failing does NOT arm a retry.
+    expect(failing).toHaveBeenCalledTimes(1);
+    // Its failing does NOT arm a retry.
     vi.advanceTimersByTime(60_000);
-    expect(fetchAfterBeacon).toHaveBeenCalledTimes(1);
-  });
-
-  // sendBeacon returns false when the UA's queue is full. That used to be
-  // ignored, losing the batch silently at exactly the moment it mattered.
-  it('falls through to keepalive fetch when the beacon is refused', () => {
-    sendBeacon.mockReturnValue(false);
-    const emitter = makeEmitter();
-    emitter.track('UI', 'Opened');
-    windowTarget.fire('pagehide');
-    expect(sendBeacon).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(sentEvents(fetchMock.mock.calls[0]!)).toEqual([
-      { category: 'UI', action: 'Opened', type: null },
-    ]);
-  });
-
-  it('falls through to keepalive fetch when the beacon throws', () => {
-    sendBeacon.mockImplementation(() => {
-      throw new TypeError('not a CORS-safelisted type');
-    });
-    const emitter = makeEmitter();
-    emitter.track('UI', 'Opened');
-    windowTarget.fire('pagehide');
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(sentEvents(fetchMock.mock.calls[0]!)).toEqual([
-      { category: 'UI', action: 'Opened', type: null },
-    ]);
+    expect(failing).toHaveBeenCalledTimes(1);
   });
 
   it('caps the retry buffer so a dead network cannot grow it', async () => {

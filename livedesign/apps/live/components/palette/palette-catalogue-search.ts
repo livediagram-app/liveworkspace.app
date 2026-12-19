@@ -5,18 +5,23 @@
 import type { EditorMode, Element } from '@livedesign/design';
 import {
   isBrandIconId,
+  isTechIconId,
   paletteRank,
   type BrandIconDef,
   type IconDef,
   type StickerDef,
+  type TechIconDef,
 } from '@liveworkspace/icons';
-import { getLoadedBrandIconCatalog } from '@liveworkspace/workbench/lib/icon-registry';
+import {
+  getLoadedBrandIconCatalog,
+  getLoadedTechIconCatalog,
+} from '@liveworkspace/workbench/lib/icon-registry';
 import { brandSearchKeywords } from '@liveworkspace/workbench/lib/brand-icons';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { getStickerCatalog } from '@liveworkspace/workbench/lib/stickers';
 import { paletteOffer, type PaletteCatalogueId } from './palette-layouts';
 import type { PaletteKind } from '@/lib/palette-kind';
-import { brandTileDef, iconTileDef, stickerTileDef } from './palette-dynamic-tiles';
+import { brandTileDef, iconTileDef, stickerTileDef, techTileDef } from './palette-dynamic-tiles';
 import type { PaletteTileDef } from './palette-tile-defs';
 
 // Matches shown per catalogue: five rows of the popover's three-wide grid. The catalogue's own
@@ -50,6 +55,16 @@ const STICKERS: Catalogue<StickerDef> = {
   keywords: (s) => `${s.keywords} ${s.id} ${s.kind === 'badge' ? s.text : ''}`,
   tile: stickerTileDef,
 };
+// Tech (docs/specs/010-palette/technology-icons.md), the Icons category's Tech side: by name, keywords and provider;
+// "tech", "technology" and "tech icons" find its marks.
+const TECH: Catalogue<TechIconDef> = {
+  category: 'technology',
+  entries: getLoadedTechIconCatalog,
+  id: (t) => t.id,
+  name: (t) => t.label,
+  keywords: (t) => `${t.keywords} ${t.id} ${t.provider} tech technology tech icons`,
+  tile: techTileDef,
+};
 // Brands (docs/specs/010-palette/brand-icons.md): by name, alias ("JIRA", "G Suite"), use and group.
 const BRANDS: Catalogue<BrandIconDef> = {
   category: 'brands',
@@ -74,19 +89,20 @@ function matchesIn<T>(cat: Catalogue<T>, query: string): PaletteTileDef[] {
     .map((r) => cat.tile(r.entry));
 }
 
-/** The catalogue entries on the tab, by catalogue: an icon or a brand mark is an icon shape carrying its id (a
- *  Technology mark's id, which no catalogue here holds, matches nothing), a sticker a shape carrying its sticker id. */
+/** The catalogue entries on the tab, by catalogue: an icon, a Tech or a Brands mark is an icon shape carrying its id,
+ *  a sticker a shape carrying its sticker id. */
 function idsOnTab(elements: readonly Element[]) {
   const icons = new Set<string>();
+  const tech = new Set<string>();
   const brands = new Set<string>();
   const stickers = new Set<string>();
   for (const el of elements) {
     if (el.type !== 'shape') continue;
     if (el.stickerId) stickers.add(el.stickerId);
     else if (el.shape === 'icon' && el.iconId)
-      (isBrandIconId(el.iconId) ? brands : icons).add(el.iconId);
+      (isBrandIconId(el.iconId) ? brands : isTechIconId(el.iconId) ? tech : icons).add(el.iconId);
   }
-  return { icons, brands, stickers };
+  return { icons, tech, brands, stickers };
 }
 
 function onTab<T>(cat: Catalogue<T>, ids: Set<string>): PaletteTileDef[] {
@@ -109,7 +125,7 @@ export function searchCatalogueTiles({
 }: {
   query: string;
   mode: EditorMode;
-  // Pages mode's palette kind (lib/palette-kind.ts): a logo's Icons have no Stickers side.
+  // Pages mode's palette kind (lib/palette-kind.ts): its layout decides whether Icons, and so its sides, are offered.
   pagesKind?: PaletteKind | undefined;
   tabElements?: readonly Element[];
   // Whether the catalogues have loaded (useIconCatalogs): a component passes the subscription's value so the React
@@ -129,6 +145,7 @@ export function searchCatalogueTiles({
   };
   add(ICONS, ids?.icons);
   add(STICKERS, ids?.stickers);
+  add(TECH, ids?.tech);
   if (brands) add(BRANDS, ids?.brands);
   return out;
 }

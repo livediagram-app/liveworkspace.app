@@ -107,7 +107,9 @@ describe('who sees Automations', () => {
     expect(row.dataset['badges']).toBe('Sign In');
     act(() => row.click());
     // The gate loads with its own chunk: a busy machine takes a moment over it.
-    expect(await screen.findByRole('link', { name: 'Sign In' }, { timeout: 5000 })).toBeTruthy();
+    expect(
+      await screen.findByRole('link', { name: 'Sign In or Create Account' }, { timeout: 5000 }),
+    ).toBeTruthy();
   });
 
   it('asks a Space kept Offline to sync first, and the row opens that gate', async () => {

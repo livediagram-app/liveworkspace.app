@@ -77,3 +77,22 @@ describe('tileDragStart', () => {
     }
   });
 });
+
+describe('tileDragPayload', () => {
+  it('names what a drag carries, and nothing for a tool that arms a gesture', async () => {
+    const { tileDragPayload } = await import('./palette-tile-drag');
+    expect(tileDragPayload({ type: 'shape', kind: 'square' })).toEqual({
+      mime: PALETTE_DND_MIME,
+      value: 'square',
+    });
+    expect(tileDragPayload({ type: 'sticky', esKind: 'command' })).toEqual({
+      mime: PALETTE_DND_MIME,
+      value: 'sticky|command',
+    });
+    expect(tileDragPayload({ type: 'sticker', stickerId: 'heart' })).toEqual({
+      mime: STICKER_DND_MIME,
+      value: 'heart',
+    });
+    expect(tileDragPayload({ type: 'shape-pen' })).toBeUndefined();
+  });
+});

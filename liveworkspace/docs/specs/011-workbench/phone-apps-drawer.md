@@ -49,15 +49,17 @@ From the top:
   row's columns). In this order, and **only where the app and the viewer's role offer the action today** (no dead
   tiles):
 
-  | Tile        | Shown when                                                                       | Does                                                                                                                        |
-  | ----------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-  | Explorer    | Always                                                                           | Goes to the Explorer page on the item's place (`explorerItemHref`), no panel                                                |
-  | Call        | The app has Start a Call Here and the viewer may start one, or a call is live    | Opens the Start a Call sheet, whose Start Call starts it in its own tab, or joins the live one (**Join Call**, `3 in Call`) |
-  | Share       | The corner card would show Share (an Editor who may share, hydrated, no welcome) | Opens the Share dialog                                                                                                      |
-  | Present     | The corner card would show Present                                               | Starts the presentation                                                                                                     |
-  | Copy Link   | The item has an address others can open (not an Offline item)                    | Copies the page's address and says so in a toast                                                                            |
-  | Make a Copy | The corner card would show Copy (a visitor)                                      | Duplicates the item into the viewer's own files                                                                             |
-  | Inbox       | A signed-in account, in an app with an Inbox (not livehuddle)                    | Goes to the Explorer's Inbox page; a red count while it has unread items                                                    |
+  | Tile | Shown when | Does |
+  | ---- | ---------- | ---- |
+
+| Explorer | Always | Straight to the liveworkspace Explorer on the item's place (`explorerItemHrefHere`), no panel; the account menu's Explorer label and four-tile icon (`@liveworkspace/account-menu/explorer-item`, Work Tracker 1877) |
+| Call | The app has Start a Call Here and the viewer may start one, or a call is live | Opens the Start a Call sheet, whose Start Call starts it in its own tab, or joins the live one (**Join Call**, `3 in Call`) |
+| Share | The corner card would show Share (an Editor who may share, hydrated, no welcome) | Opens the Share dialog |
+| Present | The corner card would show Present | Starts the presentation |
+| Copy Link | The item has an address others can open (not an Offline item) | Copies the page's address and says so in a toast |
+| Make a Copy | The corner card would show Copy (a visitor) | Duplicates the item into the viewer's own files |
+| Inbox | A signed-in account, in an app with an Inbox (not livehuddle) | Goes to the Explorer's Inbox page; a red count while it has unread items |
+| Feedback | The editor has Send Feedback (its footer's, which a phone's bar leaves out, is mounted) | Opens the Send Feedback window ([feedback.md](../007-community/feedback.md)); a smiley glyph |
 
 - **The item's own actions are tiles too.** What an app adds to its corner card beyond these (the approval's badge,
   livedesign's Prototype, liveplanner's Preview and Share Form while a form tab is open, which then stand in for Share,
@@ -82,9 +84,9 @@ the one `useEditorInbox` already reads for the hamburger's badge, so nothing new
 ## Share roles
 
 The drawer shows a person what the corner card showed them. An **Editor** who may share: Explorer, Call, Share,
-Present (where the app offers it on a phone), Copy Link, Inbox. A **Participant** or **Viewer** on a share link:
-Explorer, Call only to join a live one unless their account may start one, Copy Link, Make a Copy where the app offers
-it, Inbox when signed in. A **guest**: Explorer, Copy Link, and Sign In.
+Present (where the app offers it on a phone), Copy Link, Inbox, Feedback. A **Participant** or **Viewer** on a share
+link: Explorer, Call only to join a live one unless their account may start one, Copy Link, Make a Copy where the app
+offers it, Inbox when signed in, Feedback. A **guest**: Explorer, Copy Link, Feedback, and Sign In.
 
 ## Performance
 

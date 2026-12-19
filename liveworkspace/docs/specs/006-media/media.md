@@ -19,20 +19,30 @@ The service starts empty. Nothing was carried over from the apps' own image buck
 
 The service holds the **pictures**; each app holds the **documents** and decides who sees what.
 
-| The service (liveworkspace)                                  | The app                                                              |
-| ------------------------------------------------------------ | -------------------------------------------------------------------- |
-| The bytes, in R2, and one row per image                      | The documents, their tabs, and which images each tab places          |
-| Whose each image is: the person who uploaded it              | Who may read a document: its owner, team, share links, tab scope     |
-| Dedupe, the per-person caps, EXIF stripping, the type checks | Placement grants: which documents may serve another person's picture |
-| Which documents, in which apps, place each image             | Reporting those references to the service                            |
-| The daily sweep of images nothing places                     | Serving the bytes to the people it lets in                           |
-| Moving a guest's images to their account on sign-up          | Telling the service when a guest signs up or an account is deleted   |
+| The service (liveworkspace)                                      | The app                                                              |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------- |
+| The bytes, in R2, and one row per image                          | The documents, their tabs, and which images each tab places          |
+| Whose each image is: the person who uploaded it                  | Who may read a document: its owner, team, share links, tab scope     |
+| Dedupe, the per-person caps, metadata stripping, the type checks | Placement grants: which documents may serve another person's picture |
+| Which documents, in which apps, place each image                 | Reporting those references to the service                            |
+| The daily sweep of images nothing places                         | Serving the bytes to the people it lets in                           |
+| Moving a guest's images to their account on sign-up              | Telling the service when a guest signs up or an account is deleted   |
 
 A browser never calls the service. It asks its app, the way it always has (`GET /api/images/<id>?d=`
 on livediagram), and the app checks access exactly as before: the image's owner reads it directly;
 anyone else needs to be able to read a document that places it, and that document must be allowed to
 serve it (its owner owns the image, or it holds a placement grant). Only then does the app fetch the
 bytes from the service and send them on, with its own `Cache-Control: private`.
+
+**The picture read is one contract in every app**, and agents use it as a browser does: `GET /api/images/<id>?<item>=<itemId>`,
+the item named by `d` (livediagram, livedocuments, livedesign, liveknowledge) or `p` (liveplanner), the caller's
+Bearer token its authority. It answers the bytes with their type, or 404 for anything the caller may not read (an id
+reveals nothing), 401 for a token liveworkspace no longer knows, 503 when the service is unset. The one MCP's
+`view_image` ([One AI connection](../021-mcp/mcp.md#seeing-a-picture)) and every CLI's `image get`
+([One CLI](../023-cli/cli.md#pictures)) read pictures only through it, never from the service, so an agent sees
+exactly the pictures its person sees in the editor and no others. A picture's address in either form (a bare id, or
+the link a read tool lists, `https://www.<app>.app/api/images/<id>?p=<plan>`) is read by `@liveworkspace/media`'s
+`parsePictureAddress`, and the item parameter each app takes by `pictureItemParam`.
 
 The app writes a placement grant only at a trusted moment: an Editor's write (the document's push), a copy,
 or a **placement claim**. A Participant's element ops reach the document through its room, which knows no
@@ -126,6 +136,8 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   name, then the person's own under My Work; another team's pictures are not offered there. A member's picker offers
   no Delete on a team's picture (an admin deletes it in the Explorer). On a person's own item the picker shows only
   their own, as before.
+  A link visitor with no identity (an Embed in a frame) has no gallery: the editor lists none and asks for none, rather
+  than send a list the api answers 400 `auth_required`.
 
 ## The API
 
@@ -164,6 +176,10 @@ The data export's service ([data-export.md](../003-accounts/data-export.md#the-m
 `X-Media-App: export` and `MEDIA_KEY_EXPORT`, which opens `GET /images?owner=` and `GET /images/<id>/bytes` alone: an
 owner's gallery and its bytes, for their download. Any other route answers it `404`, as missing; a wrong key `401`.
 
+Send Feedback's capture ([feedback.md](../007-community/feedback.md#sending)): the Community Worker calls with
+`X-Media-App: liveplanner.app` and its own key, `MEDIA_KEY_COMMUNITY` (the `community-to-media` service key), which
+opens `POST /images` alone: it uploads a picture as liveplanner's and reads, lists or deletes nothing (`401`).
+
 Any app may read any image's bytes: reuse across the suite depends on it, and each app guards its own
 doors. Without a bucket every route answers `503 { error: "media_unavailable" }`; with `MEDIA_ENABLED`
 set to `false`, `0` or `off`, every route answers 404.
@@ -194,10 +210,30 @@ The same owner uploading the same bytes, in any app, gets the one image back (`d
 the hash of the file as picked. A JPEG loses its APPn and comment segments (Exif with its GPS and camera serial,
 XMP, maker notes) before it is stored, without re-encoding. Only what changes how it looks stays: its ICC colour
 profile (APP2), its Adobe colour transform (APP14) and its Exif Orientation, written back as an Exif segment of that
-one tag, so a phone's portrait photo still stands up. The segments between a progressive JPEG's scans go the same
+one tag, so a phone's portrait photo still stands up (and an editor turns a JPEG without re-encoding it by uploading it again with that tag rewritten: `@liveworkspace/media` orientation.ts, liveplanner's item-types.md "Turning a picture"). The segments between a progressive JPEG's scans go the same
 way, and whatever follows its end of image (a phone's second picture with its own Exif and GPS, a motion photo's
 video) is dropped: only the first picture is shown. A malformed JPEG is refused (`415 malformed_jpeg`) rather than
-stored with what it should have lost. The row's insert repeats both caps inside the statement, so
+stored with what it should have lost.
+
+A PNG, WebP or GIF loses its metadata the same way (Work Tracker 1950), every chunk walked left to right with its
+length checked against the bytes there are, kept chunks copied as they were, never re-encoded:
+
+- **PNG**: its eXIf (Exif with GPS), tEXt, zTXt and iTXt (where XMP lives), tIME and every ancillary chunk it doesn't
+  know go. Every critical chunk stays (IHDR, PLTE, IDAT, IEND), with the ones that change how it looks: tRNS, gAMA,
+  cHRM, sRGB, iCCP, sBIT, cICP, mDCV, cLLI, bKGD, pHYs and APNG's acTL, fcTL and fdAT. The eXIf's Orientation is
+  written back alone, straight after IHDR, as a JPEG's is. Nothing after IEND is kept.
+- **WebP**: an extended file (VP8X first) loses its EXIF, XMP and unknown chunks; VP8X, ICCP, ANIM, ANMF, ALPH, VP8
+  and VP8L stay, the VP8X flags for EXIF and XMP are cleared and the RIFF size is written again. A simple file (one
+  VP8 or VP8L chunk) can carry no metadata. Nothing past the RIFF size is kept.
+- **GIF**: comments and every application extension but the loop count (NETSCAPE2.0, ANIMEXTS1.0) and an ICC
+  profile (ICCRGBG1012) go, XMP's among them; the header, colour tables, graphic controls, plain text and every
+  image stay. Nothing after the trailer is kept.
+
+A PNG, WebP or GIF whose structure doesn't hold (a length past the end, IHDR or VP8X not first, no IEND or trailer)
+is stored as sent, untouched, rather than refused or half rewritten: a browser may still show it, and refusing it
+would turn away a picture that uploaded before. Such a file can keep its metadata. Each walk is linear in the file's
+size; the upload cap's worth of its worst case (a GIF of one-byte sub-blocks, a PNG or WebP of empty chunks) takes
+well under a second of CPU (`image-strip.test.ts`). The row's insert repeats both caps inside the statement, so
 uploads racing each other can't together pass one; a refused insert deletes the bytes it just wrote and
 answers `gallery_full`, or `409 upload_conflict` when there is room again by then.
 
@@ -316,6 +352,17 @@ not woken since reporting began has sent nothing). It claims its pictures instea
 claimed picture keeps its reference until its own document reports a set without it, so a document that
 never reports never loses one. Its unclaimed pictures (older uploads, and Offline documents') wait for
 `complete` like any other app's, which it never sends, so the sweep never reaches them.
+
+### Held pictures
+
+A document can keep a picture it no longer shows, only so that undoing a delete brings it back: liveplanner's cards in
+a plan's Trash (liveplanner/docs/specs/026-plan/items.md "Images in use", Work Tracker 1904). It reports those under
+its **held** id, the document's id with `_trash` after it (`<document>_trash`), in the same `POST /app/refs` as its
+own set. To the service that is a document like any other: its references keep the picture from the sweep and from a
+release, and an empty list drops them once the delete is final. No index item has that id, so the Gallery's usage
+(below) looks it up, finds nothing and names no use: a picture only a held id names reads "Not used", as the owner
+asked, while its bytes stay for the restore. The app sends the held id's set only once it has held a picture, and
+empties it when the document is purged.
 
 ### Unconfirmed references
 
@@ -449,6 +496,7 @@ report`).
 | api Worker | `MEDIA` service binding to `liveworkspace-media` (`-staging`), `MEDIA_URL` var (default `https://www.liveworkspace.app/api/media`), `MEDIA_KEY` secret |
 | Service    | `MEDIA_KEY_<APP>` secret, the same value: `LIVEDIAGRAM`, `LIVEPLANNER`, `LIVEDOCUMENTS`, `LIVEDESIGN`                                                  |
 | Export     | `MEDIA_KEY_EXPORT` secret, the data export service's own (read only, above)                                                                            |
+| Community  | `MEDIA_KEY_COMMUNITY` secret, the Community Worker's `FEEDBACK_MEDIA_KEY` (upload only, as liveplanner, above)                                         |
 
 **Over the binding.** Every app's api reaches the service through its `MEDIA` binding, the request's URL still
 `MEDIA_URL`'s (the service routes on `/api/media`), and falls back to the public `MEDIA_URL` only when there is no

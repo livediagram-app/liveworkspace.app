@@ -537,9 +537,9 @@ gone)`, the run's first related failure giving its own, and `store.settle(..., {
   once sign-in has answered (`authLoaded`), else none; `automationsScopeFor` now also needs `signedIn`, so a guest
   never reads rules and never meets Only an Editor Can See Rules (the api's 403 for a guest, live in Phase 1). Either
   kind gives the footer an `AutomationsDoorContext` door without any `AutomationsContext`, so Run Rule and the list
-  stay absent. The door opens the Share dialog's own gate, pulled out of `ShareOfflineGate` as
-  `components/dialogs/SyncGateDialog.tsx` (header, `SyncProjectPrompt` with a `title`, Cancel held while syncing)
-  and used by both; `AutomationsSyncGate.tsx` fills it with the spec's copy and is its own lazy chunk. Sync Plan is
+  stay absent. The door opens the shared Sync or Sign In screen
+  (`@liveworkspace/workbench/components/dialogs/SyncGateDialog`, liveworkspace's sync-and-sign-in-screens.md), the
+  one Share uses too; `AutomationsSyncGate.tsx` names Automations as what asked and is its own lazy chunk. Sync Plan is
   `syncToCloud`, waiting for the reader as Share's does; once synced the scope arrives and the same opening becomes
   the screen, as Share goes on to sharing. A guest's prompt offers Sign In instead (`signInHref`, a link styled as
   the Community section's Sign In to Share), back to the same page plus `?automations=1`, which the host reads on
@@ -824,7 +824,7 @@ type WebhookValues = Record<string, string | number | boolean>;  // incoming.ts,
   Participant or agent, and nobody to assign).
 - `incoming.ts` (pure): the constants `WEBHOOK_BODY_MAX = 16_384`, `WEBHOOK_CARDS_MAX = 10`,
   `WEBHOOK_CALLS_PER_MINUTE = 60`, `WEBHOOK_PATH_DEPTH_MAX = 5`, `WEBHOOK_PATH_NAME_MAX = 64`,
-  `WEBHOOK_VALUE_MAX = 500`; `webhookPathOf(name)` (the segments of `webhook.<path>`, or null; a split and one
+  `WEBHOOK_VALUE_MAX = 2_000`; `webhookPathOf(name)` (the segments of `webhook.<path>`, or null; a split and one
   anchored character-class test per segment, never a backtracking pattern), `webhookPathsIn(steps)` (every
   `{{webhook.…}}` the steps' text names), `webhookValues(payload, paths)` (each path read: a string cut at 500, a
   number, a boolean; anything else left out), `readHookBody(raw)` (`{ cards: number[] | null; payload }` or
@@ -1475,6 +1475,60 @@ email-optout.ts`): static, reads `?p=&t=`, one **Unsubscribe** button that POSTs
   writes on the room's SQLite, and one email per address in the background; the day's table keeps two rows, the
   addresses table at most 50 new rows a day.
 
+## Create Card's Description and fields (Work Tracker 1583)
+
+Spec: automations.md "Create Card's Description and fields". So an Incoming Webhook rule (liveworkspace's Feedback
+plan's "Feedback From the Apps") makes a whole card from the payload.
+
+- **Shape** (`packages/items/src/automation/types.ts`): Create Card gains `description?: string` and `fields?:
+AutomationCreateField[]`, `AutomationCreateField = { field: string; text: string }` (a custom field id; text with
+  values). `AUTOMATION_CREATE_FIELDS_MAX = 20`. Both absent on every rule saved before; nothing migrates.
+- **The check** (`validate.ts`): `description` is read as text (values of the rule's place, up to
+  `AUTOMATION_TEXT_MAX`, empty allowed and then dropped); `fields` a list of 1 to 20 (an empty list dropped), each
+  `{ field: id, text }` with text 1 to `AUTOMATION_TEXT_MAX` (values allowed), a field named twice refused at
+  `steps.N.fields.I.field` ("sets each field once"). A list past 20 is refused at `steps.N.fields`.
+- **On save, against the plan's types** (`set-field-check.ts`): `ruleSetsFields` is also true for a rule whose Create
+  Card (top level; Create Card is never in a branch or an If) holds `fields`, so the route (`automation-routes.ts`
+  `bodyOf`, Test on a Card's `testSetFieldRefusal`), the copy (`automation-copy.ts`) and a drafted plan's rules
+  (`plan-draft-rules.ts`) all read the types and call `setFieldRefusal`, which also answers `createFieldRefusal`: with
+  the type found, a field it lacks while another type holds it is refused at `steps.N.fields.I.field` ("A Feedback
+  card has no Severity"), a field it holds of another kind refused there too ("Score is a Number field: Create Card
+  sets Text, Long Text, Choice, Link, Email and Image fields"). A type or field the plan lacks altogether is left to
+  attention (`attention.ts` names each `fields[].field` as a `field` need).
+- **Reading a value** (new `create-fields.ts`, pure): `CREATE_FIELD_KINDS = ['text', 'longtext', 'choice', 'link',
+'email', 'image']`, `CREATE_FIELD_KIND_WORDS`, `isWebAddress(text)` (no white space, `new URL` in a try, the
+  protocol `http:` or `https:`, a host), `isMediaImageId(text)` (1 to `MEDIA_IMAGE_ID_MAX` = 200, the api's
+  `IMAGE_ID_MAX`, each character checked left to right against `A-Z a-z 0-9 - _`; no pattern), and
+  `createFieldValue(def, filled)`: `{ value }` or `{ empty: reason }` where filled text trimmed to `''` is `{ empty:
+'' }` (no reason, no note), Text cut at `AUTOMATION_TEXT_MAX`, Long Text at `ITEM_LONG_TEXT_MAX`, Choice the option
+  whose name equals it case-insensitively (`"no such option"` otherwise), Link `isWebAddress` (`"not a web address"`),
+  Email `isEmailAddress` (`"not an email address"`), Image `imageFieldValue(def, [id])` when `isMediaImageId` (`"not a
+picture id"`). No grant is recorded for the picture (`card_image_grants` is written only by a person's upload).
+- **The run** (`plan-actions.ts` `createCard`): after the title, the Description is `cutText(fill(description).trim(),
+ITEM_DESCRIPTION_MAX)` when not empty; then each field: the plan lacks it, `failGone({ kind: 'field' })`; the type
+  lacks it or its kind is not in `CREATE_FIELD_KINDS`, left empty with a note; else `createFieldValue` on the filled
+  text (values read against the triggering card, or nothing in a cardless run). The line stays `Create <Type>
+"<title>"`, followed by ` (left empty: Feeling, no such option; Page, not a web address)` when any field with text
+  was left empty for a reason. The api (`automation-writes.ts` `createCard`) writes `planned.fields` unchanged: a
+  required field left empty fails there as before.
+- **Readers kept in step**: `named.ts` names `fields[].field` through `typeField(type, …)` (the type named first), so
+  the CLI's `rule add` takes field names; `ai-draft.ts` drafts `description` (`AUTOMATION_TEXT_MAX`) and each field's
+  text like the title; `rule-format.ts` names `"description"?` and `"fields"?:[{"field","text"}, up to 20]`;
+  `sentence.ts` `actionChip` reads "Create Feedback (Description and 5 Fields)" ("1 Field", "Description" alone,
+  "5 Fields" alone); `incoming.ts` `runsWithoutCard` is unchanged (fields never read the triggering card but by
+  values, which read nothing there). `webhookPathsIn` already walks every string of a step. The OpenAPI schema is
+  regenerated (`pnpm --filter @liveplanner/api gen:openapi`).
+- **The builder** (`apps/editor/components/automations/step-panels/CreateCardPanel.tsx`): under **Title**, a
+  **Description** `ValueTextField` (multiline, Insert a Value as the title's); then **Set Fields**: a row per field,
+  each a `ValueTextField` labelled with the field's name and a **Remove {Field}** ghost button (44 px on a phone,
+  32 px from `sm`), then an **Add Field** select listing the chosen type's fields of those kinds not yet set
+  (hidden when none is left or 20 are set). Changing the card type drops the fields the new type lacks. A field the
+  type no longer holds keeps its row, labelled "A Field No Longer Here".
+- **Tests**: `create-fields.test.ts` (each kind, empty, unknown option, bad address and email, image ids, Several
+  Images), `validate.test.ts`, `set-field-check.test.ts`, `plan-actions.test.ts` (a webhook run filling every field,
+  empty strings, the note), `named.test.ts`, `sentence.test.ts`, `ai-draft.test.ts`, `rule-format.test.ts`,
+  `attention.test.ts`, and the editor's `CreateCardPanel.test.tsx` (Add Field, Remove, Insert a Value).
+
 ## Put away (Work Tracker 785)
 
 A plan archived or in the Trash runs no rule ([automations.md](../automations.md#put-away)). The index pushes where
@@ -1864,3 +1918,100 @@ kit's (`@liveworkspace/subscription-ui`).
 - `automations-tier.test.ts` (runs, rules, the list, the copy cap, what is asked and reported),
   `automations-tier-spend.test.ts` (runs and their messages, AI credits, Describe a Rule), `packages/subscription/src/item-tier.test.ts` (the
   tier itself), `routes/draft-credits.test.ts` (Describe a Plan and Describe a Form).
+
+## Steps build on each other; Send Email to an Email field; `{{card.comments}}` (Work Tracker 1905, 1914)
+
+Spec "Steps build on each other", "An Email field of the card", "Values" (`{{card.comments}}`), "What each does"
+(Summarise Card) and "Incoming Webhook" ("What it runs on").
+
+### Shapes and pure parts (`packages/items/src/automation`)
+
+- `types.ts`: `AutomationEmailRecipient` gains `{ field: string }` (an Email field's id). `AUTOMATION_VALUE_NAMES`
+  gains `card.comments` (label **Comments**), after `card.due`. `AUTOMATION_COMMENTS_VALUE_MAX = 1500`.
+- `comments-text.ts` `commentsText(threads, max)`: threads (each `{ comments: { authorName, text, createdAt }[] }`)
+  oldest first by their first comment, each as `Name: text` and its replies `  Name: text`, threads joined by a blank
+  line; past `max` the oldest threads are dropped whole and the text opens with `COMMENTS_LEFT_OUT` ("(Earlier
+  comments left out)"); a single thread past `max` is cut (`cutText`). Linear in the input.
+- `values.ts`: `ValueContext.comments?: { card: string; text: string }`; `{{card.comments}}` reads `text` only when
+  `card` is `ctx.card.id` (so a branch's related card and a card the run made read nothing), and nothing in a cardless
+  walk.
+- `plan-walk.ts`: `PlanActionsContext` gains `made?: { id: string; key: number }` (the id and number the run's Create
+  Card takes) and `comments?` (passed to the walk's values). `PlannedCard` gains `id?`, `key?` and `then?:
+{ comments; emails; mentions; resolve }` (what the steps after it did on it). `PlannedEmail` gains `skipped?:
+string` (the reason an Email field's send went nowhere) and `field?: true` (the address came from a card's field).
+  `Walk` gains `made?: { card: PlannedCard; from: Plan }`: the walk handed over to a card it made, `from` the
+  triggering card's plan (its patch and threads are the segment's own).
+- `plan-actions.ts`:
+  - `createCard` then `handOver(w, planned)`: the new card as an Item (`ctx.made`'s id and key, the type, its fields
+    with the column: the step's, else the type's Default State via `withDefaultStatuses`), and the walk moves onto it:
+    a new `Plan` (prefix `"<ref> "` when the run has a triggering card, none when cardless; `madeBefore` carried), the
+    ctx with `card`, `url` (`urlOf(id)`) and no `cardless`, the card's type and values.
+  - `segmentOf(w)`: when `w.made`, the segment's own writes are `w.made.from`'s and its `created` is the planned card
+    finished from the new card's plan (`type`, `status` and `fields` as the steps left them, `then` its threads).
+  - An If's conditions, `cut()` and the catch read `w.ctx`, so a walk handed over stays on the new card past an AI
+    step (the segment after it patches the new card by id).
+  - `email` with `{ field }`: a field gone from the plan fails gone; a type without it, an empty value or a value
+    `automationAddress` refuses plans `{ to: null, skipped, ... }` with the line `Not emailed: …` (ok false);
+    else `{ to: null, addresses: [address], field: true }` with "Send Email to ana@example.com".
+- `incoming.ts` `runsWithoutCard`: no conditions, at least one step, and every step before the first Create Card
+  (one that copies and links nothing) a notify or snapshot step; anything after it. `madeCardSteps(rule)`: whether a
+  step follows a Create Card in such a rule (the builder's second line).
+- `ai-steps.ts`: `aiCardInput` takes comments oldest first, keeps up to `AI_COMMENTS_MAX = 50` and
+  `AI_COMMENTS_TEXT_MAX = 6000` characters in all (each cut to `AI_COMMENT_TEXT_MAX`), the newest kept; the summarise
+  prompt names "its comments, oldest first" and asks for what was done.
+- `validate.ts`: `to.field` read as an id. `set-field-check.ts`: `ruleSetsFields` also true for a Send Email to a
+  field; `emailFieldRefusal` (the field is no Email field of any type: "Notes is not an Email field: Send Email goes
+  to an Email field"; a field the plan lacks is attention's), checked by `setFieldRefusal`. `attention.ts`: a Send
+  Email's field is a needed field. `named.ts`: an email's `to.field` named by field name. `sentence.ts`: "Email
+  the Card’s <Field>"; `summary.ts`: "Email a Card's Email Address". `rule-format.ts`: `{"field": an Email field}`.
+
+### The api (`apps/api/src/plan-room/automations`)
+
+- `automation-runner.ts`: before planning, a rule that holds a Create Card (top level or an If) takes
+  `made = { id: newItemId(), key: head.nextKey }`; a rule whose texts name `card.comments` reads the card's threads
+  once (`cardCommentsValue`, `automation-comments.ts`) into `ctx.comments`. `current` is the card the run now acts on:
+  the triggering card, or the card a segment made (`applyPlannedRun`'s `made`). A cardless run's `card` (the Audit
+  Trail's Card) and its messages' card become the made card. The AI steps read `current` (`runAiSteps`'s `card` is a
+  getter); the replan after an AI step reads `current` again and plans with its ctx (its url, no `cardless`, the
+  prefix of a made card in a run with a card) and its comments read again. A Wait reached after a card was made holds
+  the event with `cardId: current.id`, so the resume goes on with the new card.
+- `automation-writes.ts`: `createCard` takes `planned.id` (else `newItemId()`) and tries `planned.key` first when
+  free; `applyPlannedRun` answers `made` (the card it inserted) and writes the made card's `then` (comments, mentions,
+  Resolve Threads, emails) on it with its own url, before the triggering card's threads. A write refused after the
+  card is made still answers `made`, so the Audit Trail of a run with no card names it. `applyThreads` is the shared
+  tail. An email with `skipped` sends nothing and makes the run Skipped; one with `field` uses the field wording.
+- `automation-run-words.ts`: the run's id, its first line, `runCardOf` (how the Audit Trail names a card, no `ref`
+  for a type with no prefix) and what a rule needs before it plans (`readsCards`, `makesCard`, `namesComments`), out
+  of `automation-runner.ts` so it stays under the file-size limit.
+- `automation-ai.ts`: `allComments` (every comment of the card's threads this plan holds, oldest first) replaces
+  `latestComments`.
+- `email/templates.ts` `automationAddressEmail` takes `why?: 'field'`: the outro "You got this because your address is
+  on a card in the plan." and no Open the card button.
+
+### Editor
+
+- `TextActionPanel.tsx`: To offers `{ field }` for each Email field of the plan's types (`outlineFields` of kind
+  `email`), labelled "The Card’s <Field>"; `PeopleActionPanel`'s picker keys it `field:<id>`, and one gone from the plan
+  reads "A Field No Longer Here". Hint: "Sent from liveplanner to the
+  address the card holds, with an Unsubscribe link. Counts toward the plan’s 50 a day."
+- `plan-kit.tsx` `incoming.runsOn`: the three lines of the spec, by `runsWithoutCard` and `madeCardSteps`.
+- Insert a Value: **Comments** comes with This Card from `AUTOMATION_VALUE_NAMES`, no editor change.
+- `rule-format.ts`'s values line (the MCP and Describe a Rule read it) names `{{card.comments}}` and says each step
+  reads the card as the steps before left it. The api's `openapi/schemas.generated.ts` is regenerated for `{ field }`.
+
+### Tests
+
+- items: `plan-actions-made.test.ts` (Create Card hands over: Set Field, If, values, Send Email, prefix, cardless,
+  copy card does not, a second card refused, a branch after it; the Email field recipient: empty, invalid, a type
+  without it, gone, refusal, attention, sentence, summary, named; `{{card.comments}}`; `runsWithoutCard` and
+  `madeCardSteps`), `comments-text.test.ts` (order, replies, cap, CPU time), `ai-steps.test.ts` (every comment
+  oldest first within the caps).
+- api: `automations-made.test.ts` (cardless webhook Create Card then Send Email to an Email field: one insert, no
+  patch, the email claimed; Set Field then If; a card step before Create Card Skipped; an existing rule's run
+  unchanged; Audit Trail Card column and prefixed lines; Wait after Create Card goes on with the new card),
+  and, in the same file, the Email field address (claimed toward the cap, an unsubscribed one not sent, Skipped empty
+  or invalid), every comment sent to the AI, and Send Email after Summarise into a field reading it.
+- editor: `EmailFieldRecipient.test.tsx` (the choices, the saved `{ field }`, the hint, a gone field) and
+  `IncomingWebhook.test.tsx` (the third line).
+- api edges: `automations-made-edges.test.ts` (a number taken while an AI step ran, the next free one used; a made
+  card or the triggering card refusing a thread, the card still made and named; a card whose type has no prefix).

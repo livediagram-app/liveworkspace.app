@@ -289,7 +289,13 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Added|AiSourceKey':
     'Someone added an AI key of their own in Settings › AI after opening it from an AI feature on built-in AI.',
   'UI|Used|AskAi': 'Someone asked Ask AI a question about the open canvas.',
+  'UI|Used|QuickPick':
+    "Someone pressed one of Quick Pick's five tiles, the elements they used last, at the start of the palette's category bar.",
   'UI|Opened|AskAiSources': 'Someone opened the sources of an Ask AI answer.',
+  'UI|Opened|FindReplace':
+    'Someone opened Find & Replace from Tools or with Cmd/Ctrl+F or Alt+Shift+F.',
+  'UI|Used|FindReplace': 'Someone replaced one match with Find & Replace.',
+  'UI|Used|FindReplaceAll': 'Someone replaced every match with Find & Replace’s Replace All.',
   'UI|Opened|AskAiSource': 'Someone went from an Ask AI source to its place in the canvas.',
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
   'UI|Changed|AskAiBuiltIn': 'Someone switched Ask AI to built-in AI.',
@@ -1665,18 +1671,22 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Opened|BehaviourGroup':
     "Someone opened one of Session's groups (Tools, Record, React, Selection Mode or Navigate) on Workshop mode's palette strip. Earlier, a category inside the palette's Collaborate tab (formerly Behaviours), before Workshop offered those categories one by one and then gathered them into Session.",
   'UI|Opened|BpmnGroup':
-    "Someone opened the BPMN section at the end of Diagram mode's Shapes flyout, which stays closed until opened.",
+    "Someone opened the BPMN section at the end of Diagram mode's Shapes flyout, which stayed closed until opened (retired December 2026: Shapes is a gallery, and BPMN one of its sides).",
   'UI|Opened|MoreShapesGroup':
-    'Someone opened the More Shapes section of the Shapes flyout (Cloud to Bubble), which stays closed until opened.',
+    'Someone opened the More Shapes section of the Shapes flyout (Cloud to Bubble), which stayed closed until opened (retired December 2026: Shapes is a gallery, and these shapes its Other side).',
   'UI|Opened|FlowchartGroup':
-    'Someone opened the Flowchart section of the Shapes flyout (Cylinder to Stadium), which stays closed until opened.',
+    'Someone opened the Flowchart section of the Shapes flyout (Cylinder to Stadium), which stayed closed until opened (retired December 2026: Shapes is a gallery, and Flowchart one of its sides).',
   'UI|Opened|CanvasStyle':
     "Someone opened the tab's look-and-feel dialog on its Canvas tab, to change the background.",
   'UI|Opened|CollabGroup':
     "Someone opened a category inside the palette's old Collaborate tab (session tools like polls and votes). That tab was merged into Behaviours (since renamed Collaborate). No longer recorded.",
   'UI|Opened|Collaborators':
     "Someone opened the Collaborators dialog, either from a tab's presence stack or from a command.",
+  'UI|Opened|DiagramGroup':
+    "Someone opened a group (Structures, Layers, Process or Relationships) inside the palette's Diagrams gallery.",
   'UI|Opened|IconGroup': "Someone opened a category inside the palette's Icons tab.",
+  'UI|Opened|ShapeGroup':
+    "Someone opened a set of shapes (Basic, Flowchart, BPMN or Other) on the rail of the palette's Shapes gallery.",
   'UI|Opened|MindOutline': "Someone opened a mind map's outline to edit it as text.",
   'UI|Opened|PresentationSettings':
     "Someone opened the settings popover on the presentation's on-screen controls, while presenting.",
@@ -1825,6 +1835,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Searched|BehaviourSearch':
     "Someone searched within Session on Workshop mode's palette strip, across its groups of session tools. Earlier, a search within the palette's Collaborate tab (formerly Behaviours).",
   'UI|Searched|IconSearch': "Someone searched within the palette's Icons tab.",
+  'UI|Searched|DiagramSearch': "Someone searched within the palette's Diagrams gallery.",
+  'UI|Searched|ShapeSearch': "Someone searched within the palette's Shapes gallery.",
   'UI|Searched|PaletteSearch':
     'Someone searched within their Favourites in the palette. No longer recorded: Favourites is gone.',
   'UI|Selected|WorkshopTourFromWelcome':

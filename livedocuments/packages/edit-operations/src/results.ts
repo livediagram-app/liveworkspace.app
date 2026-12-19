@@ -55,7 +55,9 @@ export function removedLine(el: Element, naming: LineNaming, removal: Removal = 
       ? { reason: 'pinned' as const, pinnedTo: naming.refOf(removal.pinnedTo) }
       : removal.unwrapped
         ? { reason: 'unwrapped' as const }
-        : {}),
+        : removal.heldBy
+          ? { reason: 'held' as const, heldBy: naming.refOf(removal.heldBy) }
+          : {}),
   };
 }
 

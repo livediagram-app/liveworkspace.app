@@ -27,6 +27,7 @@
 /* The Automations pictures' motion (docs/specs/013-workspace/automations.md "The screen"), the platform's. */
 @import '@liveworkspace/automations-ui/automation-scenes.css';
 @import '@liveworkspace/workbench/styles/peer-activity.css';
+@import '@liveworkspace/workbench/styles/tools-swap.css';
 
 /* A phone: narrower than `sm`, or a touch screen under 500px tall (one held sideways). The JS twin
  * is PHONE_MEDIA_QUERY (@liveworkspace/workbench/lib/responsive.ts); the two state the same query. Phone-only layout uses
@@ -78,6 +79,9 @@
 @source '../../../../packages/settings-ui/src';
 /* The editor code every editor shares (@liveworkspace/workbench) carries its own utility classes. */
 @source '../../../../packages/workbench/src';
+/* Send Feedback's smiley, window and capture overlay (@liveworkspace/feedback). */
+@source '../../../../packages/feedback/src';
+@source not '../../../../packages/feedback/src/**/*.test.tsx';
 /* Pro's badge, meters, notices and upgrade dialog (@liveworkspace/subscription-ui). They draw only with
  * NEXT_PUBLIC_PRO_ENABLED on, but the classes are generated either way. */
 @source '../../../../packages/subscription-ui/src';
@@ -765,6 +769,16 @@
   /* The depth, named so a drag's offset written on the node keeps it (drag-ride-dom.ts). */
   --ride-z: calc(var(--iso-z, 0) * 0.01px);
   translate: 0 0 var(--ride-z);
+}
+
+/* The container a drag is dropping into, a frame, lane, boundary, stack or container shape alike
+   (docs/specs/008-canvas/drag-preview.md "Dropping into a container"): its outline lit in the selection blue
+   (--container-drop, set with the attribute by ContainerHoldOverlay) with a soft halo. Drop shadows follow the
+   element's own silhouette, a folder's tab, a circle's curve or a boundary's tab, where a box shadow would draw the
+   box. No transition, so reduced motion needs nothing of its own. */
+[data-container-drop] {
+  filter: drop-shadow(0 0 1px var(--container-drop)) drop-shadow(0 0 1px var(--container-drop))
+    drop-shadow(0 0 8px color-mix(in srgb, var(--container-drop) 45%, transparent));
 }
 
 /* An isometric column's side walls (docs/specs/008-canvas/isometric-view.md "The depth layer is one flat picture in

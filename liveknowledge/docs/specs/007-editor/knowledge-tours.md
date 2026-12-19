@@ -1,45 +1,48 @@
-# Get Started tours
+# Learn tours
 
-Six short guided tours of a knowledgebase, picked from the footer's **Get Started** button: **Your First Page**,
+Six short guided tours of a knowledgebase, picked from the footer's **Learn** button: **Your First Page**,
 **Organise Your Knowledgebase**, **Trust a Page**, **Ask Your Knowledgebase**, **Connect an AI Agent** and **Share
 and Work Together**. Each is three to six step cards on the real controls of the knowledgebase the person has open,
 then a closing card with a link to its help article. Asked for by the owner on 2026-11-21 (Work Tracker 1348): "We
-also need Get Started tours for liveknowledgebase, like we have in livediagram", and "In the settings under get
+also need Learn tours for liveknowledgebase, like we have in livediagram", and "In the settings under get
 started I see show me for every element showing livediagram elements, not relevant to liveknowledgebase".
 
-They follow livediagram's Get Started tours (`livediagram/docs/specs/007-editor/editor-tour.md`, its "Where it
+They follow livediagram's Learn tours (`livediagram/docs/specs/007-editor/editor-tour.md`, its "Where it
 appears" and "The stepped engine"): the one button, the taken record, Settings › Getting Started, one tour at a time,
 dialogs first. Where this spec is silent, those rules hold. They replace the Pages tour and the element tours the
 fork brought from livedocuments ([Pages tour](pages-tour.md), [Element tours](element-tours.md), both retired).
 
 ## Domain language
 
-| Term                   | Means                                                                                                           |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Get Started tour**   | One of the six tours. In code, `KnowledgeTourId` (`first-page`, `organise`, `trust`, `ask`, `connect`, `share`) |
-| **Get Started button** | The footer button that opens the list of tours                                                                  |
-| **Get Started list**   | The popover the button opens (a sheet on a phone): the tours on offer, each a row                               |
-| **Taken**              | A tour started at least once (finished or skipped), recorded for the person on every device                     |
-| **Step plan**          | A tour's steps by id, with what each needs to be shown (`needs`), known before any step copy loads              |
+| Term             | Means                                                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Learn tour**   | One of the six tours. In code, `KnowledgeTourId` (`first-page`, `organise`, `trust`, `ask`, `connect`, `share`) |
+| **Learn button** | The footer button that opens Learn                                                                              |
+| **Learn**        | The curriculum modal the button opens, every app's: the tours on offer, each a lesson                           |
+| **Taken**        | A tour started at least once (finished or skipped), recorded for the person on every device                     |
+| **Step plan**    | A tour's steps by id, with what each needs to be shown (`needs`), known before any step copy loads              |
 
 ## Where it appears
 
-- **The Get Started button is the one way in.** It leads the footer's right-hand cluster, left of Knowledgebase
+- **The Learn button is the one way in.** It leads the footer's right-hand cluster, left of Knowledgebase
   Style and Tools ([The page surface](../030-knowledgebase/page-surface.md) "The footer"); on a phone it stands in
-  the More card with the footer's other items. It reads **Get Started** (the glyph alone on a phone), as every
-  app's does, and its accessible name is "Get Started, Knowledgebase Tours". No tour starts, prompts or offers itself:
+  the More card with the footer's other items. It reads **Learn** (the glyph alone on a phone), as every
+  app's does, and its accessible name is "Learn". No tour starts, prompts or offers itself:
   no banner, no card, no coach dock (the owner declined one before). The button being there is the first visit's
   prompt, as it is in livediagram.
-- **A press opens the Get Started list**, the shared popover every app draws (`GetStartedPopover`, hero header
-  "Get Started", "Quick tutorials to get you going."), with the tours on offer as rows in this order: **Your First
+- **A press opens Learn**, the curriculum modal every app shares
+  ([Learn](../../../../liveworkspace/docs/specs/011-workbench/learn.md)), subtitle "From your first page to a
+  knowledgebase people trust.", with the tours on offer as lessons (source `knowledge`) in this order: **Your First
   Page**, **Organise Your Knowledgebase**, **Trust a Page**, **Ask Your Knowledgebase**, **Connect an AI Agent**,
-  **Share and Work Together**. Each row has its glyph, its name, its length in a badge ("4 steps", counted for this
-  person, see "Only what is there"), one line on what it teaches and a **Done** tick once taken. The line never
+  **Share and Work Together**. Each lesson has its glyph, its name, its length ("4 steps", counted for this person as
+  Learn opens, see "Only what is there"), one line on what it teaches and a **Done** tick once taken. The line never
   names a step the person will not be shown: for a reader Organise reads "The page tree, search and the breadcrumb.",
   Trust "Who wrote a page, and its Page Health." and Share "See who wrote a page, and react to it."; for a
-  Participant Share reads "See who wrote a page, react and comment." The badge and the Done tick stay whole on one line beside the name, which wraps
-  if it must. Any row starts its
-  tour, a taken one again too. A second press, Escape or a press outside closes the list; nothing is recorded.
+  Participant Share reads "See who wrote a page, react and comment." Any lesson starts its tour, a taken one again
+  too. The tours are not graded yet, so they all read as Beginner. A second press, Escape or the close button closes
+  Learn; nothing is recorded.
+- **Left part-way.** A tour skipped part-way is remembered in this browser as the step it reached ("Step 3 of 5"), so
+  Learn shows it in progress with that bar and **Resume** until it is run to the end.
 - **On offer** while the knowledgebase is open in the full editor and usable: hydrated, no welcome overlay, the
   views offered (`useKnowledgeViewsOffered`: not an embed, not zen mode, not a workbench frame, not a Community visit,
   not a link confined to one page). A tour is on offer when at least two of its steps are there for this person; a
@@ -52,8 +55,8 @@ fork brought from livedocuments ([Pages tour](pages-tour.md), [Element tours](el
 
 - A synced user preference, `knowledgeTours` ([User preferences](user-preferences.md)), lists the tours taken. A tour
   joins it as it starts, so a reload mid-tour leaves it taken, and finishing or skipping changes nothing more. Closing
-  the Get Started list takes nothing.
-- `knowledgeToursSeen` counts every tour as taken: **Get Started Tours** switched off in Settings writes it, with every
+  Learn takes nothing.
+- `knowledgeToursSeen` counts every tour as taken: **Learn Tours** switched off in Settings writes it, with every
   tour listed. Turning one tour's switch on lifts it for that tour alone.
 - The retired tours' records (`pagesTourSeen`, `pagesTourKinds`, `elementToursSeen`, `elementTourKinds`) are read by
   nothing and kept as stored, as every retired preference is.
@@ -61,16 +64,16 @@ fork brought from livedocuments ([Pages tour](pages-tour.md), [Element tours](el
 ## Settings
 
 Settings' **Getting Started** category holds only these tours, under one **Offer Again** section note ("Start a tour
-from Get Started in the bottom bar. A switch is on until you have taken its tour."):
+from Learn in the bottom bar. A switch is on until you have taken its tour."):
 
-- **Get Started Tours**, one switch over them all ("All six tours at once."): on while any is untaken; off marks
+- **Learn Tours**, one switch over them all ("All six tours at once."): on while any is untaken; off marks
   every tour taken; on forgets every record.
 - Nested under it, one switch per tour, named for it: **Your First Page**, **Organise Your Knowledgebase**, **Trust a
   Page**, **Ask Your Knowledgebase**, **Connect an AI Agent**, **Share and Work Together**, each with a one-line
   description and a **Learn More** link to its help article. On means not taken yet; off marks it taken, on forgets
   it.
 - **Rerun.** Closing Settings with one tour newly switched on starts that tour when it is on offer right then; with
-  several newly on it opens the Get Started list; otherwise it does nothing, and the button is there when the person
+  several newly on it opens Learn; otherwise it does nothing, and the button is there when the person
   is somewhere the tour can run.
 - Every switch is inverted against its preference, and its telemetry tokens describe the preference, as every tour
   switch's do ([User preferences](user-preferences.md) "Getting Started").
@@ -86,8 +89,9 @@ in their eyebrow (**Your First Page tour**). Every tour's last card reads **You'
 
 A step **opens what it explains** where the control opens something (the page tree's sheet on a phone, a page's
 options menu, the Page Info panel, another view): it presses the real control, rings what opened, and closes it again
-as the step ends, however it ends. A step on another view (Ask, Insights, Connect) switches to it by its footer
-tab, as a press on the tab would; a step on Pages switches back. Ending a tour leaves the person on the view its last
+as the step ends, however it ends. A step on another view (Ask, Insights) switches to it by its footer
+tab, as a press on the tab would, and a step on Connect, which has no tab, opens it as Connect an Agent does; a step
+on Pages switches back. Ending a tour leaves the person on the view its last
 step showed: a person who just learned Ask is left on Ask to try it. The tours place nothing and change nothing of
 the knowledgebase: no page is made, no draft opened, nothing verified, shared or sent.
 
@@ -153,7 +157,9 @@ A session Ask turns away (no AI to answer it) sees only the steps it can reach; 
 
 For everyone signed in, Online, not on a phone (an AI app is set up on a computer). Help: **Connecting an Agent**.
 
-1. **Connect** (the footer's Connect tab): connects Claude, ChatGPT, Cursor or another AI app over MCP.
+1. **Connect an Agent** (Insights' header button; the footer has no Connect tab since 2026-12-15,
+   [Connect](../030-knowledgebase/mcp-connect.md) "No tab"): connects Claude, ChatGPT, Cursor or another AI app
+   over MCP.
 2. **Pick Your AI App** (the app cards, on the Connect view): its steps follow your pick.
 3. **Add liveknowledge** (the picked app's steps): copy the address, or press the button that opens the app's
    settings.
@@ -220,12 +226,12 @@ link visitor gets the tours without the signed-in steps (Ask and Connect are not
 The tours cost nothing until they are used. The host is in the editor's deferred code (`lib/editor-deferred-code.ts`),
 loaded after the first paint, never in the first load. Its offer is worked out from the step plan (ids and needs, no
 copy); the steps' words and prepares load at the first press of a row or a length count (`import('./knowledge-tour-
-steps')`), so the first load carries no tour copy at all. `document-lazy-load.test.ts` ("keeps the Get Started tours out of the first load") keeps it so.
+steps')`), so the first load carries no tour copy at all. `document-lazy-load.test.ts` ("keeps the Learn tours out of the first load") keeps it so.
 
 ## Telemetry ([Telemetry](../017-telemetry/telemetry.md))
 
-- **Offer**: `UI` · `Opened` · `KnowledgeToursOffer` the first time the Get Started button shows in a page load.
-- **List**: `UI` · `Opened` · `KnowledgeTours` when the Get Started list opens.
+- **Offer**: `UI` · `Opened` · `KnowledgeToursOffer` the first time the Learn button shows in a page load.
+- **List**: `UI` · `Opened` · `KnowledgeTours` when Learn opens from the button.
 - **Start**: `UI` · `Started` · `<Tour>Tour`, one token per tour: `FirstPageTour`, `OrganiseTour`, `TrustTour`,
   `AskTour`, `ConnectTour`, `WorkTogetherTour`.
 - **Stage views**: `UI` · `View` · `KnowledgeTourStep<Tour><Step>` once per step entry, the closing card included
@@ -241,7 +247,7 @@ dashboard ([Telemetry](../017-telemetry/telemetry.md) "Retired features").
 
 - `lib/knowledge-tours.ts`: the tour ids, the step plan (`KNOWLEDGE_TOUR_PLAN`, ids and needs), the taken record and
   the Settings rerun event.
-- `components/tour/KnowledgeToursHost.tsx`: the offer, the Get Started list, the engine and the record; mounted once
+- `components/tour/KnowledgeToursHost.tsx`: the offer, the lessons it gives Learn, the engine and the record; mounted once
   in `EditorTours`.
 - `components/tour/knowledge-tour-steps.ts`: each step's words, selector and prepare, loaded at the press.
 - `components/tour/knowledge-tour-dom.ts`: opening and closing what a step shows (a view, the Pages sheet, Page Info,

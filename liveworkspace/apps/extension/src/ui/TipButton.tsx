@@ -2,7 +2,7 @@
 // product apps' Tooltip can't come into a content script, and a native title is no hint, so the label shows on
 // hover and keyboard focus, drawn beside the button (inside a content script's shadow root too), and nudged back
 // inside the window when it would run past an edge (the popup is only as wide as itself).
-import { useRef, useState, type ButtonHTMLAttributes } from 'react';
+import { useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 
 /** The least a tooltip keeps from the window's edge. */
 const EDGE = 6;
@@ -28,6 +28,30 @@ export function TipButton({
   type = 'button',
   ...rest
 }: Props) {
+  return (
+    <Tip label={label} side={side}>
+      <button
+        type={type}
+        aria-label={label}
+        className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white ${className}`}
+        {...rest}
+      >
+        {children}
+      </button>
+    </Tip>
+  );
+}
+
+/** The label as a tooltip around any control (a button, a link) that names itself with it. */
+export function Tip({
+  label,
+  side = 'top',
+  children,
+}: {
+  label: string;
+  side?: Props['side'];
+  children: ReactNode;
+}) {
   const tip = useRef<HTMLSpanElement>(null);
   const [nudge, setNudge] = useState(0);
   // Measured as it is about to show: where it would sit unnudged, then shifted in by what overhangs.
@@ -41,14 +65,7 @@ export function TipButton({
   };
   return (
     <span className="group/tip relative inline-flex" onPointerEnter={place} onFocus={place}>
-      <button
-        type={type}
-        aria-label={label}
-        className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white ${className}`}
-        {...rest}
-      >
-        {children}
-      </button>
+      {children}
       <span
         ref={tip}
         aria-hidden="true"

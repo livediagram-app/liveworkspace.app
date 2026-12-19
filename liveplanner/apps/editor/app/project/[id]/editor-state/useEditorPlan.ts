@@ -1,3 +1,4 @@
+import { filterIsOwn } from '@/components/plan/board-filter-own';
 import { useMergeDuplicateStatuses } from '@/hooks/plan/useMergeDuplicateStatuses';
 import { useTypeStatusJoins } from '@/hooks/plan/useTypeStatusJoins';
 import { usePresetCardTypes } from '@/hooks/plan/usePresetCardTypes';
@@ -48,7 +49,7 @@ export function useEditorPlan(
   viewportSlice: EditorViewportSlice,
   editingSlice: EditorEditingSlice,
 ) {
-  const { accountUserId, workbenchMode } = env;
+  const { accountUserId, authLoaded, workbenchMode } = env;
   const { activeId, setActiveId, setSelectedId } = selectionSlice;
   const {
     commitTabs,
@@ -213,6 +214,14 @@ export function useEditorPlan(
   const warmRights = useMemo(() => (warmRole ? warmRightsOf(warmRole) : undefined), [warmRole]);
   const plan = usePlanSlice({
     warmRights,
+    // Opening someone else's plan without an account, a guest: their board filter stays theirs. The plan's owner,
+    // account or not, shares theirs (Work Tracker 1890).
+    guest: filterIsOwn({
+      authLoaded,
+      accountUserId,
+      hydrated,
+      isOwner: collaborationSlice.realtime.isOwner,
+    }),
     planItems,
     pullRequests,
     itemTypes,

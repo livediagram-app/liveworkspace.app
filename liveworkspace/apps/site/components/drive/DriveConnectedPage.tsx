@@ -7,7 +7,7 @@
 // connect started on the welcome goes back to its Connect step when it fails, which says so there. Its wait screen
 // (drive.md "The wait screens") carries on the connect's steps from /drive/connect: saving, then back.
 import { useEffect, useState } from 'react';
-import { withDriveOutcome } from '@liveworkspace/drive/client';
+import { isTeamDriveReturn, withDriveOutcome } from '@liveworkspace/drive/client';
 import { driveClient } from '@/lib/drive/client';
 import {
   connectedQuery,
@@ -54,14 +54,25 @@ function rememberedFor(search: string): string | null {
 // `done`: connected, the browser on its way back.
 type Step = { kind: 'working' } | { kind: 'done' } | ConnectedView;
 
-const FAILED_BODY: Record<Extract<ConnectedView, { kind: 'failed' }>['reason'], string> = {
-  invalid_state:
-    'This connection wasn’t started here, or it took too long. Connect again from Cloud Sync.',
-  no_refresh_token: 'Google didn’t give lasting access. Connect again from Cloud Sync.',
-  refused: 'Google didn’t accept the connection. Try again from Cloud Sync.',
-  offline:
-    'Couldn’t reach liveworkspace. Check your connection, then connect again from Cloud Sync.',
-};
+type FailedReason = Extract<ConnectedView, { kind: 'failed' }>['reason'];
+
+/** What a failed connect says, naming where to connect again from: Cloud Sync, or the team's page. */
+function failedBody(reason: FailedReason, where: string): string {
+  switch (reason) {
+    case 'invalid_state':
+      return `This connection wasn’t started here, or it took too long. Connect again from ${where}.`;
+    case 'no_refresh_token':
+      return `Google didn’t give lasting access. Connect again from ${where}.`;
+    case 'refused':
+      return `Google didn’t accept the connection. Try again from ${where}.`;
+    case 'offline':
+      return `Couldn’t reach liveworkspace. Check your connection, then connect again from ${where}.`;
+    case 'team_taken':
+      return 'Another admin connected Google Drive for this team first. Their connection is the team’s one connection.';
+    case 'not_admin':
+      return 'Only the team’s admins can connect Google Drive for it.';
+  }
+}
 
 export function DriveConnectedPage() {
   const here = useHere();
@@ -138,8 +149,13 @@ export function DriveConnectedPage() {
   const back =
     (step.kind === 'failed' || step.kind === 'switch' ? step.returnTo : remembered) ?? explorer;
   const toWelcome = isWelcomeReturn(back, WELCOME_PATH);
-  const steps = connectSteps(toWelcome);
-  const backLabel = toWelcome ? 'Back to the welcome' : 'Back to Cloud Sync';
+  const toTeam = !toWelcome && isTeamDriveReturn(back);
+  const steps = connectSteps(toWelcome, toTeam);
+  const backLabel = toWelcome
+    ? 'Back to the welcome'
+    : toTeam
+      ? 'Back to the team'
+      : 'Back to Cloud Sync';
   // A cancel at Google is already on its way back, from the Google step.
   const where: WaitAt = cancelled
     ? { at: CONNECT_AT.google, status: 'run' }
@@ -156,8 +172,8 @@ export function DriveConnectedPage() {
           steps={steps}
           where={where}
           title="Google Drive couldn’t be connected"
-          body={FAILED_BODY[step.reason]}
-          actions={<PrimaryLink href={step.returnTo}>Back to Cloud Sync</PrimaryLink>}
+          body={failedBody(step.reason, toTeam ? 'the team’s page' : 'Cloud Sync')}
+          actions={<PrimaryLink href={step.returnTo}>{backLabel}</PrimaryLink>}
         />
       ) : step.kind === 'done' ? (
         <DriveWait
@@ -168,7 +184,9 @@ export function DriveConnectedPage() {
           body={
             toWelcome
               ? 'Taking you back to the welcome.'
-              : 'Taking you back to Cloud Sync, where your first copy to Drive begins.'
+              : toTeam
+                ? 'Taking you back to the team, where its first copy to Drive begins.'
+                : 'Taking you back to Cloud Sync, where your first copy to Drive begins.'
           }
         />
       ) : (

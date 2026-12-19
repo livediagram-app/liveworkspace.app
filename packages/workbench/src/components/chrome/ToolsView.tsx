@@ -6,13 +6,13 @@
 // close. A tool drawn by a dialog renders into the slot here (dialog-slot.ts, @liveworkspace/ui); until it arrives
 // (its code loading) skeleton rows hold its place. Focus moves in as it opens: to the band's back button, unless the
 // tool has already taken it (a confirm's button).
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { toolsHeroArt } from '@liveworkspace/ui/dialog-hero-art/tools';
 import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 
 export const TOOLS_TITLE = 'Tools';
-export const TOOLS_LINE = 'Powerful tools to enhance your experience.';
+export const TOOLS_LINE = 'Powerful tools to customise your experience.';
 /** The band's back button's name and tooltip: where it goes. */
 export const TOOLS_BACK_LABEL = `Back to ${TOOLS_TITLE}`;
 
@@ -40,25 +40,59 @@ export function ToolsHeader({
       title={tool ? tool.label : TOOLS_TITLE}
       subtitle={tool ? tool.description : TOOLS_LINE}
       {...(tool ? { onBack, backLabel } : {})}
-      // The title and its line stop short of the art in the bottom right (96px, 12px in) and the close above it.
-      className="max-sm:pr-[4.5rem] sm:pr-[7.5rem]"
+      // The title and its line run to the Help and close pill (88px, 16px in on a phone, 24px from `sm`), not short of
+      // the art too (Thomas, 2026-12-18: they wrapped early; the art sits low in the band's corner under the text).
+      className="pr-[6.75rem] sm:pr-[7.25rem]"
       // A phone's drawer: the band runs up under its grab handle.
       underHandle={sheet}
     />
   );
 }
 
-/** Tools' height in every app, list and tool alike: what liveplanner's list (the longest) stretches to, the 500 px
- *  floor plus three more 95 px rows. Never past the screen. */
-export const TOOLS_HEIGHT_PX = 785;
-
-/** `px`, capped by the screen and by the room the Tools popover has above its button (`--anchored-room`, set by
- *  AnchoredPopover), so on a short window Tools and its views fit and scroll inside (footer-tools-menu.md "Tools fits
- *  the window"). */
-export const toolsRoomCap = (px: number): string =>
-  `min(${px}px, 100dvh - 2rem, var(--anchored-room, 100dvh))`;
 // The 100 px band over a view, and the height box's 4 px pad under it.
 const BAND_AND_PAD = '104px';
+// The height box's pad under a view.
+const PAD_PX = 4;
+
+/** The room a view has in a phone's drawer, from its top to the drawer's foot at its tallest (its max-height, or the
+ *  height it is dragged to), less the drawer's bottom inset (the safe area) and border and the height box's pad. Null
+ *  outside a drawer, or before it lays out. The list's height, measured with the drawer's grab handle above it, could
+ *  be taller than this, pushing a tool's pinned footer under the screen's edge (Work Tracker 1931 browser check). */
+export function drawerRoomPx(view: HTMLElement): number | null {
+  const drawer = view.closest<HTMLElement>('[data-phone-drawer]');
+  if (!drawer) return null;
+  const cs = getComputedStyle(drawer);
+  const caps = [parseFloat(cs.maxHeight), parseFloat(drawer.style.height)].filter(Number.isFinite);
+  if (!caps.length) return null;
+  const top = drawer.getBoundingClientRect().top;
+  const at = view.getBoundingClientRect().top;
+  const below = (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+  const room = Math.floor(Math.min(...caps) - (at - top) - below - PAD_PX);
+  return room > 0 ? room : null;
+}
+
+// Watches a sheet view's room: on mount, as the drawer is dragged, and as the window or the on-screen keyboard resizes.
+function useDrawerRoom(sheet: boolean, view: { current: HTMLElement | null }): number | null {
+  const [room, setRoom] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const at = view.current;
+    if (!sheet || !at) return;
+    const measure = () => setRoom(drawerRoomPx(at));
+    measure();
+    const drawer = at.closest('[data-phone-drawer]');
+    const observer =
+      drawer && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (drawer) observer?.observe(drawer);
+    window.addEventListener('resize', measure);
+    window.visualViewport?.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+      window.visualViewport?.removeEventListener('resize', measure);
+    };
+  }, [sheet, view]);
+  return sheet ? room : null;
+}
 
 export function ToolsView({
   id,
@@ -68,6 +102,7 @@ export function ToolsView({
   slotRef,
   waiting,
   floorPx,
+  fit = false,
   children,
 }: {
   id: string;
@@ -82,9 +117,15 @@ export function ToolsView({
   /** The Tools list's height as it last showed: every tool takes exactly this height and scrolls inside it, its footer
    *  pinned (owner, 2026-11-17). */
   floorPx?: number | null;
+  /** Only the height its body needs (a short tool drawn by its editor: Timer, Vote, Layers), not Tools' one height. */
+  fit?: boolean;
   children?: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  const room = useDrawerRoom(sheet, root);
+  // A drawer's floor (the list's height, else Tools' one), never past the drawer's room, so the tool's footer stays on
+  // screen: the view is capped at the room too, its own scroller taking what does not fit.
+  const sheetFloor = floorPx ? `${floorPx}px` : `calc(min(500px, 100dvh - 2rem) - ${BAND_AND_PAD})`;
   useEffect(() => {
     // After the tool's own first render and its effects, so a control it focused keeps the focus.
     const frame = requestAnimationFrame(() => {
@@ -104,18 +145,17 @@ export function ToolsView({
       // footer pinned), and never under the room under the 100 px band (Tools' 500 px floor, less the band and the
       // height box's 4 px pad): a short list measured under that floor left the tool a strip of it, its own scroller
       // squeezed to nothing (History's timeline) over a blank band.
-      className="flex min-h-[calc(min(500px,100dvh-2rem)-104px)] flex-1 flex-col"
-      // A phone's drawer: at least the list's height, and as tall as the drawer is dragged.
-      // Off a phone the tool fills Tools' one height (TOOLS_HEIGHT_PX, less the 100 px band and the 4 px pad), its
-      // footer at the bottom (owner 2026-11-21: History's Take Snapshot floated mid-panel over a blank band).
+      className={`flex flex-1 flex-col ${fit ? '' : 'min-h-[calc(min(500px,100dvh-2rem)-104px)]'}`}
+      // A phone's drawer: at least the list's height, and as tall as the drawer is dragged. Off a phone the tool is as
+      // tall as its body (Thomas, 2026-12-18).
       style={{
         ...(floorPx ? (sheet ? { minHeight: floorPx } : { height: floorPx }) : {}),
+        ...(room !== null ? { minHeight: `min(${sheetFloor}, ${room}px)`, maxHeight: room } : {}),
         // Never past the room under the band: on a short window the tool shrinks to it and its own scroller takes the
         // rest, its foot (Ask AI's question box, a main button) in view (Work Tracker 1531).
         ...(sheet
           ? {}
           : {
-              minHeight: `calc(${toolsRoomCap(TOOLS_HEIGHT_PX)} - ${BAND_AND_PAD})`,
               maxHeight: `calc(var(--anchored-room, 100dvh) - ${BAND_AND_PAD})`,
             }),
       }}

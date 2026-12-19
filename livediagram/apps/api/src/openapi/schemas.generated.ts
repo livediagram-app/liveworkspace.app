@@ -4452,6 +4452,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "IconMode": {
+    "enum": [
+      "icon",
+      "shape"
+    ],
+    "type": "string"
+  },
   "IconPosition": {
     "enum": [
       "left",
@@ -6521,6 +6528,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "minItems": 2,
             "type": "array"
           },
+          "heldBy": {
+            "type": "string"
+          },
           "kind": {
             "type": "string"
           },
@@ -6537,7 +6547,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "reason": {
             "enum": [
               "pinned",
-              "unwrapped"
+              "unwrapped",
+              "held"
             ],
             "type": "string"
           },
@@ -7156,6 +7167,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "array"
       },
+      "container": {
+        "type": "boolean"
+      },
       "dataLink": {
         "$ref": "#/components/schemas/ShapeDataLink"
       },
@@ -7227,6 +7241,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "iconId": {
         "type": "string"
+      },
+      "iconMode": {
+        "$ref": "#/components/schemas/IconMode"
       },
       "iconPosition": {
         "$ref": "#/components/schemas/IconPosition"
@@ -8364,6 +8381,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "defaultTextSize": {
         "$ref": "#/components/schemas/TextSize"
       },
+      "description": {
+        "type": "string"
+      },
       "elements": {
         "items": {
           "$ref": "#/components/schemas/Element"
@@ -8511,6 +8531,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "defaultTextSize": {
         "$ref": "#/components/schemas/TextSize"
+      },
+      "description": {
+        "type": "string"
       },
       "documentId": {
         "type": "string"

@@ -26,36 +26,51 @@ Settings, the appearance and one way into the rest.
 
 ## What it holds
 
-A popover, not a plain dropdown: a rounded panel with a pointer aimed at the button, 480px wide (never past the window's edges), opening above it
+A popover, not a plain dropdown: a rounded panel with a pointer aimed at the button, 440px wide (Thomas, 2026-12-18: a little smaller) (never past the window's edges), opening above it
 (below when there is no room above), its right edge on the button's. It wears the [dialog hero
 header](./dialog-hero-header.md) (art `tools`: the tools hung on a pegboard), titled **Tools** with the line "Powerful tools to enhance
-your experience." (the title and line stop 7.5rem from the right, clear of the art), its close in the panel's top right, centred on the band's row like a hero header's close. Under it, a **home screen** of the tools the app offers and the person may use (Thomas, 2026-12-09: "more like an App
+your experience." (the title and line stop 7.5rem from the right, clear of the art), its Help and close in the panel's top right, one pill centred on the band's row like a hero header's ([close-button.md](../022-interface-design/close-button.md#help-and-the-close-one-well) "Help and the close, one well"), its Help the Tools article (Quick Controls). Under it, a **home screen** of the tools the app offers and the person may use (Thomas, 2026-12-09: "more like an App
 home screen like on a phone"; option A, Springboard, of the five drawn):
 
-- **Icons, three a row** (Thomas, 2026-12-10; was four). Each tool is an icon: its glyph, white, on a 52 px rounded square in the brand's 700 (its 600 in dark mode, so white text keeps its contrast; the
+- **Icons, three a row** (Thomas, 2026-12-10; was four). Each tool is an icon: its glyph, white, on a 44 px rounded square in the brand's 700 (its 600 in dark mode, so white text keeps its contrast; the
   editor's accent, so a themed tab's too), a faint inner shadow at its foot, and its name centred under it (12 px,
   one line, at most two where a name will not fit, cut past that). Under the icon goes the tool's short name where it
-  has one (**Calendar** for Subscribe to Calendar, **Roadmap** for Publish Roadmap), else its name less a closing
-  ellipsis (**Automations**, **Search**). Its full name and its one line are the icon's name and description for a screen reader. An icon has no hover card or
+  has one (**Calendar** for Subscribe to Calendar, **Roadmap** for Publish Roadmap), else its name, a tool that opens a
+  dialog keeping its closing ellipsis (**Automations…**, **Search…**, **Roadmap…**; Thomas, 2026-12-18). Its full name and its one line are the icon's name and description for a screen reader. An icon has no hover card or
   tooltip (Thomas, 2026-12-10): the name under it says what it is, and the tool, once opened, says the rest. An icon lifts 2 px under
   the pointer (none under reduced motion).
-- **The grid.** Every tool fills one grid, named under its icon, with no dock (Thomas, 2026-12-09: a dock of two
-  icons took room and looked unlike the rest), in the groups' order (**Find**: Search, then Ask AI, then liveplanner's
-  and livedesign's Edit with AI, its pencil with a small star kept apart from Ask AI's sparkle; **Automate**: Automations, then
-  liveplanner's Email to Board; **Collaborate**: Timer, Vote and Poll where a session offers them, livediagram's Slide
-  Deck, Walkthroughs, liveplanner's Publish
-  Roadmap and Subscribe to Calendar, then Meetings, then Collaborate (the comments and actions panel, where the tab has
-  any); **Canvas**: the corner's tools that work on what is on screen ("The corner's buttons are tools", below:
-  Contents, Photo, Inspect, Flow, Card Types, the Trash, Tidy Up, Layers, Board, the Magnifier); **Versioning**: History, with Snapshots and livedocuments'
-  Version History inside it). There are no headings: the order keeps each group together. Clear Example Content is not
-  in Tools (owner, 2026-11-17): the palette's example tray offers it.
+- **The grid, in four categories.** Every tool sits in a grid of four across (three in a phone's drawer; Thomas, 2026-12-18), named under its icon, with no dock
+  (Thomas, 2026-12-09: a dock of two icons took room and looked unlike the rest). As Tools grew, its tools are sorted
+  into at most four categories, each in its own soft rounded panel titled in sentence case, every panel a step darker
+  than the one above so neighbours read apart (Thomas, 2026-12-18), in this order (Thomas: "create up to 4 categories so
+  they are more organised"):
+  - **Find**: Search, then livediagram's Find & Replace, then Ask AI, then liveplanner's and livedesign's Edit with AI,
+    its pencil with a small star kept apart from Ask AI's sparkle.
+  - **Automate**: Automations, then livediagram's Draw with AI, liveplanner's Email to Board and livedesign's Bulk
+    Create.
+  - **Collaborate**: liveplanner's Catch Up, then Timer, Vote and Poll where a session offers them, livediagram's Slide Deck, Walkthroughs,
+    livedocuments' Reader Insights, liveplanner's Publish Roadmap and Subscribe to Calendar, then Meetings, then
+    Collaborate (the comments and actions panel, where the tab has any).
+  - **Organise**: the corner's tools that work on what is on screen ("The corner's buttons are tools", below:
+    Contents, Photo, Inspect, Flow, Card Types, the Trash, Tidy Up, Layers, Board, the Magnifier), then livediagram's
+    Diagram Check, then liveplanner's Forecast, then History, with Snapshots and livedocuments' Version History inside it.
+
+  Tools differ by app and by mode, so a tool names its category, never the menu: a category with no tool in the app
+  or mode on show is left out, heading and all, and when only one is left it shows no heading. Each category starts a
+  new row. The arrow keys move through the icons as they are laid out: left and right in reading order, up and down to
+  the icon above or below, across a heading into the next category, Home and End to the first and last.
+  The pin hint ("Pin a tool to keep it one press away, bottom right.") is a quiet footer line under the panels, centred
+  above a hairline with a grey pin, not a line at the top.
+  Clear Example Content is not in Tools (owner, 2026-11-17): the palette's example tray offers it.
+
 - **Marks on an icon.** A tool's count sits on its icon's top right corner, as a phone's badge does, ringed in white
-  (Work Tracker 1675: "how many of those things I might have configured already"). Four tools count, all through one
+  (Work Tracker 1675: "how many of those things I might have configured already"). Six tools count, all through one
   shared count badge, so every count looks the same: **Automations** the rules set up, on or off, amber while one is
   paused; **Walkthroughs** this item's recorded walkthroughs; **Meetings** the item's meetings, "20+" at the read's cap
-  (`ITEM_CALLS_READ_MAX`); livediagram's **Slide Deck** the deck's slides. None at 0, "99+" past 99. Each count is
-  worked out from what the tool already holds, so it fetches nothing, and its spoken label names what it counts ("12
-  rules", "3 meetings"), read with the icon's line. Other marks keep their own look (Subscribe to Calendar's Pro mark,
+  (`ITEM_CALLS_READ_MAX`); livediagram's **Slide Deck** the deck's slides; liveplanner's **Catch Up** the cards others changed since the reader's last visit; livediagram's **Diagram Check** the drawing
+  problems on the tab on show (errors and warnings, never its suggestions), amber. None at 0, "99+" past 99. Each count is
+  worked out from what the tool already holds, so opening Tools fetches nothing (Catch Up's is read once as the plan opens), and its spoken label names what it counts ("12
+  rules", "3 meetings", "5 cards changed"), read with the icon's line. Other marks keep their own look (Subscribe to Calendar's Pro mark,
   below). What a tool needs first (Sign In,
   Sync <Item>: "Always there", below) is not drawn on its icon (Thomas, 2026-12-09: the badges cluttered the icons):
   opening the tool says what is missing.
@@ -63,24 +78,29 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   icon, up and down a row), Home and End go to the first and last, Tab moves
   through them, each icon's pin (below) after it.
 - **Pins.** Each icon carries a pin and the home screen a line about them ([Pinning a tool](#pinning-a-tool)).
-- **Height.** The home screen is as tall as its icons; a tool opened from it takes Tools' one height (Sizes, below),
-  the popover easing between them.
+- **Height.** The home screen is as tall as its icons; each tool is as tall as its own body (Sizes, below), the
+  popover snapping between them, never easing (Thomas, 2026-12-18).
 
 Which tools each app offers:
 
-| Row              | App                                                 | Drawn when                                                                                                                                                                                       | Opens, inside Tools                                                    |
-| ---------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| **History**      | every app                                           | signed in, the open item not shared by link (no longer on the item's ⋯ menu inside an editor); or the person may take snapshots; or livedocuments offers Version History                         | the History below, with Snapshots in it                                |
-| **Search**       | every app                                           | the host offers search (the editor and the Explorer's bar)                                                                                                                                       | the Search dialog (closes Tools)                                       |
-| **Ask AI**       | every app but liveknowledge                         | an item is open (signed out, it opens on Sign In to Ask AI)                                                                                                                                      | [Ask AI](../020-ask/ask.md), kept open beside the canvas               |
-| **Automations**  | liveplanner                                         | as its button was ([Automations](../../../../liveplanner/docs/specs/026-plan/automations.md) "The footer button")                                                                                | the Automations screen, widened                                        |
-| **Walkthroughs** | livediagram, livedocuments, liveplanner, livedesign | walkthroughs fit and there is one to play or the person may record ([Walkthroughs](../../../../livediagram/docs/specs/012-collaboration/walkthroughs.md) "In Tools")                             | the list to play, and Record Walkthrough                               |
-| **Meetings**     | every app but livehuddle                            | the item is in the cloud and the reader can read its calls ([Start a Call Here](./item-calls.md) "Meetings")                                                                                     | the item's calls, live first, each opening in place; Start New Meeting |
-| **Edit with AI** | liveplanner                                         | as its AI button was ([Plan AI](../../../../liveplanner/docs/specs/026-plan/plan-ai.md) "In Tools"): a Board, Sheet, Form or Dashboard tab, AI on                                                | Plan AI, its thread and question box, each turn's Undo                 |
-| **Edit with AI** | livedesign                                          | as its Ask AI button was ([Model AI](../../../../livedesign/docs/specs/032-model/model-ai.md) "In Tools"): a model tab, AI on                                                                    | Model AI, its thread and question box, each turn's Undo                |
-| **Timer**        | livediagram, liveplanner                            | as its Session strip button was (livediagram's [session-tools.md](../../../../livediagram/docs/specs/012-collaboration/session-tools.md) "The Session strip"), and in livediagram's Diagram mode | the timer's popover, above the pressed button (closes Tools)           |
-| **Vote**         | livediagram, liveplanner                            | as above                                                                                                                                                                                         | the vote's popover, above the pressed button (closes Tools)            |
-| **Poll**         | livediagram                                         | as above                                                                                                                                                                                         | the poll's popover, above the pressed button (closes Tools)            |
+| Row                | App                                                 | Drawn when                                                                                                                                                                                                                  | Opens, inside Tools                                                                    |
+| ------------------ | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **History**        | every app                                           | signed in, the open item not shared by link (no longer on the item's ⋯ menu inside an editor); or the person may take snapshots; or livedocuments offers Version History                                                    | the History below, with Snapshots in it                                                |
+| **Search**         | every app                                           | the host offers search (the editor and the Explorer's bar)                                                                                                                                                                  | the Search dialog (closes Tools)                                                       |
+| **Find & Replace** | livediagram                                         | everyone in the app's chrome, find-only unless an Editor (`can.level === 'edit'`); never an embed ([Find & Replace](../../../../livediagram/docs/specs/007-editor/find-and-replace.md)); Cmd/Ctrl+F and Alt+Shift+F open it | Find and Replace fields, matches by tab, Replace and Replace All                       |
+| **Ask AI**         | every app but liveknowledge                         | an item is open (signed out, it opens on Sign In to Ask AI)                                                                                                                                                                 | [Ask AI](../020-ask/ask.md), kept open beside the canvas                               |
+| **Automations**    | liveplanner                                         | as its button was ([Automations](../../../../liveplanner/docs/specs/026-plan/automations.md) "The footer button")                                                                                                           | the Automations screen, widened                                                        |
+| **Walkthroughs**   | livediagram, livedocuments, liveplanner, livedesign | walkthroughs fit and there is one to play or the person may record ([Walkthroughs](../../../../livediagram/docs/specs/012-collaboration/walkthroughs.md) "In Tools")                                                        | the list to play, and Record Walkthrough                                               |
+| **Meetings**       | every app but livehuddle                            | the item is in the cloud and the reader can read its calls ([Start a Call Here](./item-calls.md) "Meetings")                                                                                                                | the item's calls, live first, each opening in place; Start New Meeting                 |
+| **Catch Up**       | liveplanner                                         | the plan's cards are loaded, for everyone who can see the plan ([Catch Up](../../../../liveplanner/docs/specs/026-plan/catch-up.md))                                                                                        | what others changed since the last visit, grouped; Mark All Seen                       |
+| **Edit with AI**   | liveplanner                                         | as its AI button was ([Plan AI](../../../../liveplanner/docs/specs/026-plan/plan-ai.md) "In Tools"): a Board, Sheet, Form or Dashboard tab, AI on                                                                           | Plan AI, its thread and question box, each turn's Undo                                 |
+| **Edit with AI**   | livedesign                                          | as its Ask AI button was ([Model AI](../../../../livedesign/docs/specs/032-model/model-ai.md) "In Tools"): a model tab, AI on                                                                                               | Model AI, its thread and question box, each turn's Undo                                |
+| **Bulk Create**    | livedesign                                          | an Editor on a tab of logo, wireframe or blank pages, not locked ([Bulk Create](../../../../livedesign/docs/specs/007-editor/bulk-create.md) "Who may use it")                                                              | one page per row of a Sheet or CSV from one template page, kept open beside the canvas |
+| **Trace**          | livediagram                                         | in Organise, for everyone who sees the tab, Viewers included ([Trace](../../../../livediagram/docs/specs/008-canvas/trace.md)); never in an embed                                                                           | what a box depends on and affects, the rest faded; routes                              |
+| **Timer**          | livediagram, liveplanner                            | as its Session strip button was (livediagram's [session-tools.md](../../../../livediagram/docs/specs/012-collaboration/session-tools.md) "The Session strip"), and in livediagram's Diagram mode                            | the timer's popover, above the pressed button (closes Tools)                           |
+| **Vote**           | livediagram, liveplanner                            | as above                                                                                                                                                                                                                    | the vote's popover, above the pressed button (closes Tools)                            |
+| **Poll**           | livediagram                                         | as above                                                                                                                                                                                                                    | the poll's popover, above the pressed button (closes Tools)                            |
+| **Forecast**       | liveplanner                                         | the plan's cards are loaded, for everyone who can see the plan ([Forecast](../../../../liveplanner/docs/specs/026-plan/forecast.md))                                                                                        | the forecast: its scope, When or How Many, the likelihood chart                        |
 
 - **Automations** counts the rules set up, on or off, on its icon's corner (none at 0), amber when a rule paused
   itself. A paused rule also puts a small amber dot on the Tools button, so the warning the button carried
@@ -91,6 +111,19 @@ Which tools each app offers:
   button ([Start a Call Here](./item-calls.md) "Meetings"): opening Tools reads nothing. At the read's cap (20) it
   reads "20+", as there may be more. No dot on Tools.
 - **Slide Deck** (livediagram) counts the deck's slides (none at 0). No dot on Tools.
+- **Reader Insights** (livedocuments) is drawn for the owner or an Editor of a document in the cloud and opens inside
+  Tools on who opened the document, how far they read and its switch ([Reader
+  Insights](../../../../livedocuments/docs/specs/012-collaboration/reader-insights.md) "The tool"). With Pro on it
+  wears the round Pro mark as Subscribe to Calendar does (below) while the document's owner is on Free, its line
+  ending "Part of Pro."; opening it offers the upgrade. No count, no dot on Tools.
+- **Catch Up** (liveplanner) counts the cards other people changed since the reader's last visit to the plan on this
+  device (none at 0, none on a first visit), read once as the plan opens
+  ([catch-up.md](../../../../liveplanner/docs/specs/026-plan/catch-up.md) "The badge"). No dot on Tools: it is news
+  to read when wanted, not a fault.
+- **Diagram Check** (livediagram, Diagram mode, an Editor's; [Diagram Check](../../../../livediagram/docs/specs/008-canvas/diagram-check.md))
+  counts the drawing problems on the tab on show, amber (none at 0); its suggestions never count. Worked out in the
+  browser from the tab the editor holds, so it fetches nothing. No dot on Tools: a problem is there to fix when
+  wanted, not news. It is not pinned by default.
 - **Subscribe to Calendar** (liveplanner), with Pro on, wears the round Pro mark (the outline mark as a circle) on its
   icon's corner while the plan's owner is on Free, as the person's own subscription read already holds it, and its
   line ends "Part of Pro." A press opens it, whose dialog offers the upgrade (Work Tracker 1666,
@@ -143,8 +176,11 @@ menu and cluster (`packages/workbench`).
   clock, the Vote's dots left, a live dot), keeping the same place and menu.
 - **Pressing one** opens the tool exactly as choosing it in Tools does. A tool that opens inside Tools opens Tools at
   that tool, hung from the pressed button rather than from the Tools button; its band's back leads to every tool, and
-  the button shows pressed while it is open. Pressing it again closes Tools. A tool that opens on its own (Search,
-  Automations, Publish Roadmap, a session tool's popover) opens as it would from Tools, anchored to the pressed button.
+  the button shows pressed while it is open. Pressing it again closes Tools. The session tools (Timer, Vote, Poll) and
+  the corner's panels (livediagram's Layers and Tidy Up) are such tools: each opens inside Tools, the same width,
+  band and place as every other tool, never a smaller popover of its own (Thomas, 2026-12-18: "when opened they should
+  feel like tools, consistency"). A tool that opens on its own (Search, Automations, Publish Roadmap) opens as it would
+  from Tools, anchored to the pressed button.
 - **Unpinning there.** A right-click on a pinned button (or a long press on a touch screen) opens its menu above it:
   **Open <tool>**, **Unpin <tool>**, then **Choose Pinned Tools…**, which opens Tools at its home screen. A long
   press's lifting tap never presses the menu.
@@ -157,10 +193,41 @@ menu and cluster (`packages/workbench`).
   on a phone). The cluster never reaches the canvas's middle: on a phone it keeps the one row it shares.
 - **Zen.** Zen hides the bar, but for tools that ask to stay (Timer, Vote and Poll, as the Session strip stayed:
   a running session is the one piece of chrome a facilitator still needs there). They stay though Zen hides the footer
-  and Tools with it: the bar reads the tools the cluster offers too, not only Tools' list.
+  and Tools with it: the bar reads the tools the cluster offers too, not only Tools' list. In Zen the bar keeps a Tools
+  of its own with no button, so a pinned session tool still opens inside Tools, hung from its pinned button.
 - **Roles.** A pinned tool shows only while Tools would offer it to this person here (a role, a setting such as No
   AI, a mode or a document that does not offer it). A hidden tool stays pinned: it is back where it was when it is
   offered again.
+
+### A running tool shows until it ends
+
+Thomas, 2026-12-18 (Work Tracker 1966): "when timer isnt pinned but I start one, I have no way of seeing how long is
+left, same with stopwatch or vote or poll, so when I start one, always show it in the pinned area until it is ended".
+
+- **What.** A tool that runs for the room (livediagram's Timer, Vote and Poll, liveplanner's Timer and Vote; the Timer
+  is the stopwatch too) shows in the pinned bar while it runs, pinned or not. A tool says it is running through
+  `usePublishRunningTools`; the bar adds each running tool Tools offers here that is not pinned in this mode, after the
+  pins and their +N, as a **running entry**.
+- **Its face** is the tool's own button, the one it wears pinned: the Timer's live clock and drain (the countdown's
+  time left, the stopwatch's time so far), the Vote's dots left or live dot, the Poll's live dot. So the entry reads as
+  running at a glance, with nothing added. Only that face ticks; the bar around it does not redraw each second.
+- **Everyone sees it.** Running is read from the session's shared state (the tab's timer and vote, the room's poll),
+  which reaches every person on the tab, so each of them gets the entry, a Participant and a Viewer included (a Viewer
+  gets the tools that run and nothing else, as before). The Poll's entry shows to whoever its results are for (the
+  host, and anyone once they have answered, [live-poll.md](../../../../livediagram/docs/specs/012-collaboration/live-poll.md));
+  before that the poll's own prompt is on their screen.
+- **When it leaves.** When the tool ends: the timer is ended (End), the vote is closed or cleared, the poll is ended
+  by its host. A countdown whose time is up keeps its pulsing 0:00 for 10 seconds (`TIME_UP_HOLD_MS`), so the room sees
+  time run out, then leaves; a paused timer has not ended and stays. An entry whose tool is open in Tools from it stays
+  until Tools closes, so an open tool never hangs from a button that went.
+- **Never a pin.** The entry writes nothing to the person's pins: it comes and goes with the session. Its right-click
+  or long-press menu offers **Open <tool>**, **Pin <tool>** (which keeps it in the bar for good, where it sits) and
+  **Choose Pinned Tools…**. A tool the person pinned is drawn as a pin, in its place, before, during and after it
+  runs; it never shows twice.
+- **Room.** Running entries never fold into +N. The pins make room for them: the strip's room less one per running
+  entry (at least one button), the default pins still never folding.
+- **Where the tool is not offered** (livediagram's Draw mode, a liveplanner tab whose strip is absent, Zen for a tool
+  that does not ask to stay), there is no entry, as there is no tool.
 
 ### Defaults and what stays fixed
 
@@ -179,7 +246,8 @@ menu and cluster (`packages/workbench`).
   or switches a view is a tool in Tools, pinnable and unpinnable, and starts pinned exactly where and when its button
   showed: a button shown only on a condition (Collaborate while the tab has a thread or an action, the Magnifier's
   control while the Magnifier is on, the Trash while it holds a card) is offered, and shows pinned, only on that
-  condition. Each keeps its panel, its popover above the pressed button, its name, its count and its tour anchor.
+  condition. Each keeps its panel, its name, its count and its tour anchor; a panel opens above the pressed button,
+  except livediagram's Layers and Tidy Up, which open inside Tools (The pinned bar, above).
   Tools that shared one frame with no dividers keep none between them in the bar (livedesign's Contents, Photo,
   Inspect and Flow); every other neighbour has its hairline. A pinned Trash's button turns into the drop target in
   place while a card is dragged, so there is only ever one. A guided tour that points at a corner tool someone
@@ -223,7 +291,7 @@ menu and cluster (`packages/workbench`).
 
 ## History, with Snapshots in it
 
-Owner, 2026-11-17: merge Snapshots into History, so Versioning has one row. **History** opens inside Tools and holds
+Owner, 2026-11-17: merge Snapshots into History, so History is one row (now in Organise). **History** opens inside Tools and holds
 what used to be three tools:
 
 - **The timeline**, for someone signed in on an item not shared by link: who changed what, and when, as before.
@@ -251,9 +319,10 @@ between tools, never in a modal of its own on top of the editor.
 - **The main button stays at the foot** (owner, 2026-11-17). A tool's main action (Record Walkthrough; New Slide and
   Present in Slide Deck) is pinned at the bottom of its view, and only the content above it scrolls. The Connections
   list does the same with Add Connection.
-- **Every tool is one height** (owner, 2026-11-17). A short tool fills Tools' one height, its main buttons at the very
-  bottom, and a long one scrolls inside it with those buttons pinned and always in view. The home screen is shorter
-  (Thomas, 2026-12-09): opening a tool eases Tools up to that height, and back eases it down.
+- **Each tool its own height** (Thomas, 2026-12-18: "not all tool panels need to be the same height as the tools
+  menu"; was one height, owner 2026-11-17). A tool is as tall as its body needs; a long one stops at the room above the
+  button and scrolls inside with its main buttons pinned and always in view. Moving between the list and a tool snaps
+  to the new height with no easing.
 - **Tools fits the window** (Work Tracker 1531). On a short window (1280 by 720, or less) Tools and every tool in it are
   no taller than the room above the Tools button: the tool's own content scrolls and its foot (Ask AI's question box
   with Send and the microphone, a tool's main button) stays in view, never cut off below the popover's edge.
@@ -263,12 +332,12 @@ between tools, never in a modal of its own on top of the editor.
   `@liveworkspace/ui/tool-explainer`). An empty tool then fills in where it stands, nothing moving; the
   Connections list shows its real footer, Add Connection waiting, from the first frame.
 - **The drill-in.** Pressing an icon replaces the home screen with that tool's view. Tools' illustrated hero band stays at the top
-  of every view (owner, 2026-11-17), with its close in the corner, and the band itself is the way back (Work Tracker 1476,
+  of every view (owner, 2026-11-17), with its Help and close pill in the corner, and the band itself is the way back (Work Tracker 1476,
   as Tab Style's header is): its title mark becomes a **back button** (the same 36px tile, a left chevron in it, named
   and tooltipped "Back to Tools"), its title becomes the tool's name and its line the tool's one line from the list
   ("History", "Who changed what, and when."). The art stays Tools' pegboard for every tool, as Tab Style keeps its
   own art on every panel. There is no breadcrumb row under the band. The tool's own header loses its title (the band
-  names it) and its close (the popover's closes it), and its one line too (the band carries the row's line), keeping
+  names it) and its close and Help (the popover's pill closes it, and Tools' Help stands for every tool), and its one line too (the band carries the row's line), keeping
   only its actions in a slim row under the band. The band's title is the tool's one heading: the tool's own title
   stays only as the hidden label its region is named by, so a screen reader hears the name once. Everything else is the tool as it was: its form, its list, its
   footer. Back on the list the band reads **Tools** again, its mark and line restored.
@@ -279,16 +348,22 @@ between tools, never in a modal of its own on top of the editor.
   Meetings) hands Tools that level (`ToolViewContext.nest`): the band's back button then steps back to the tool's own
   list, named and tooltipped "Back to <tool>" ("Back to Meetings"), and so does Escape; from the tool's list they lead
   to the Tools home as before.
-- **Sizes.** Every tool takes Tools' own width, 480px (owner, 2026-11-17), so the popover's sides never move. Each tool takes
-  one height in every app, **785 px** (owner, 2026-11-23; a shorter screen caps it, and a phone's drawer keeps its 500 px floor), every open tool alike (the home screen is its icons' height), a tool filling it with its footer at the bottom (Email to Board is short, History tall), the popover easing smoothly to it whenever it grows or shrinks. A press outside closes Tools, except for a tool marked to stay open (livediagram's Slide Deck, used alongside the canvas), which only its close button or Escape shuts
+- **Sizes.** Every tool takes Tools' own width, 440px (owner, 2026-11-17; 2026-12-18 a little smaller), so the popover's sides never move. Each tool takes
+  the height its body needs (Thomas, 2026-12-18), up to the room above the button; a phone's drawer keeps its 500 px floor. A press outside closes Tools, except for a tool marked to stay open (livediagram's Slide Deck, used alongside the canvas), which only its close button or Escape shuts
   (owner, 2026-11-17), up to the room above the button; past that it scrolls inside under the band.
 - **Stepping aside** (Work Tracker 1287). A tool that works on the canvas from a bar of its own (Walkthroughs while
   picking what to hide) marks itself `stepAside`: Tools stays open, its view and state kept, but is drawn out of sight
   (`visibility: hidden`, so it takes no press and no focus) until the tool clears the mark. A `stepAside` tool is also
   kept open, as `keepOpen`'s are.
-- **Motion** (owner, 2026-11-17). Going into a tool slides its view in from the right, as a phone opens a menu; going
+- **Hugging its body on a phone** (livediagram's Diagram Check). A tool that works beside the canvas marks itself
+  `hug`: in a phone's drawer it takes only the height its body needs, not the list's floor, so the drawer leaves as
+  much of the canvas in sight as it can. Off a phone every tool already takes its body's height.
+- **Motion** (owner, 2026-11-17; Thomas, 2026-12-18). Off a phone the list and a tool are two panels: going into a tool
+  the list fades out as the tool fades in, and back the same, with no slide and no change of size between them (a React View
+  Transition of type `tools-swap`, `useToolsCrossFade`, styled in the workbench's `tools-swap.css`, its two pictures
+  sitting on the panel's foot; reduced motion just swaps). On a phone, going into a tool slides its view in from the right, as a phone opens a menu; going
   back slides the list in from the left (`animate-view-forward` / `-back`, short motion), while the popover's height
-  eases between the two (`AnimatedHeightBox`), and again whenever a view's own content grows or shrinks. Reduced motion keeps only the fade.
+  snaps to the new view (`AnimatedHeightBox` `still`; Thomas, 2026-12-18: no animated change of size). Reduced motion keeps only the fade.
 - **Skeletons.** A tool that reads its content (History's timeline, the Connections list, Email to Board's address, Subscribe
   to Calendar's feed) shows skeleton rows of its own shape while it loads, never a spinner that changes the height when
   the rows land.
@@ -299,9 +374,34 @@ between tools, never in a modal of its own on top of the editor.
   confirm's button); stepping back puts focus on that tool's icon. A polite live region says where focus went
   ("History", "Tools"), and the popover's name follows ("Tools, History").
 - **On a phone** the drawer keeps the full width and its own height cap (85% of the screen), the tool scrolling inside
-  it.
+  it. A tool is never taller than the room under the band to the drawer's foot (its cap or dragged height, less the
+  safe area), whatever the list's height was, so a pinned footer always sits fully on screen (Work Tracker 1931).
 - **Waiting.** A tool whose code has not loaded yet shows skeleton rows under the band until it arrives, at about the
   height its view will have.
+- **Opens at its final size** (Work Tracker 1959, owner 2026-12-18: "when I open layers or tidy when pinned for the
+  first time, they open large and then shrink?? Jarring"). Tools opened straight at a tool (its pinned button, or a
+  tool asked open from elsewhere) never shows a skeleton and then snaps to the tool's own height. It opens out of sight
+  while the tool's body is still drawing (a skeleton under the band, or an editor-drawn view's slot still empty), at
+  most 600 ms, then shows at once at the tool's size, focus on the band's back button; past the wait (a slow network)
+  the skeleton shows as before. Every tool whose view loads on demand (livediagram's Layers, Tidy, Timer, Vote, Poll,
+  Slide Deck and Draw with AI; liveplanner's Timer, Vote and Edit with AI; livedesign's Edit with AI; Ask AI in every
+  app that offers it) has its code fetched once the page is idle while it is offered, and is drawn as a lazy panel
+  (`@liveworkspace/ui/lazy-panel`), so with its code in it draws in its first commit and nothing waits. Tools'
+  height box measures before its first paint and draws each change in the frame it is measured in, so a body that
+  fills in after the view mounts never paints a frame at the old height. Measured on the PR: before, a pinned Layers'
+  first open drew the skeleton's 583 px and shrank to 343 px about half a second later; after, 343 px from its first
+  frame.
+- **A tool drawn by its editor** (Thomas, 2026-12-18). A tool whose body lives with the canvas (livediagram's Layers
+  and Tidy Up, the session tools' Timer, Vote and Poll in livediagram and liveplanner) hands Tools an empty view
+  (`ToolViewSlot`, `packages/workbench/src/components/chrome/tool-view-portal.tsx`) and the editor draws its body into
+  it (`ToolViewPortal`), so the body keeps the editor's state and the view is a tool like any other: its own title,
+  hero and close go (the band names it and closes it), the band's back and Escape lead back to the list, and its
+  pinned button shows pressed while it is open. Layers and Tidy Up close Tools on a press outside, as their popovers
+  did; a running Vote or Poll is kept open (`keepOpen`), so votes are cast and answers read on the canvas with it up.
+  Tidy closes Tools once a layout is chosen. Something that opens one of them itself (a vote's results walkthrough
+  starting for whoever drives it) asks Tools open at it (`requestToolsView`), hung from its pinned button where it has one.
+  However it is opened, a tool takes only the height its body needs (Thomas, 2026-12-18); a long one still stops at
+  the room above the button and scrolls.
 - **From elsewhere.** Coming back from signing in with a tool asked open (`?calendarFeed=1`, `?emailIntake=1`) opens
   Tools at that tool. Automations always opens its own full-screen dialog, so `?automations=1` opens that dialog on the
   rules, as do the other ways in from outside Tools: a card's Run Rule, an Automation comment's link to its rule, and
@@ -315,7 +415,7 @@ tool renders only that tool: the list unmounts behind it.
 
 ## On a phone
 
-Tools and Get Started are drawers on a phone: a bottom sheet across the screen's foot over a dim scrim, the hero
+Tools and Learn are drawers on a phone: a bottom sheet across the screen's foot over a dim scrim, the hero
 band running up under its grab handle. Dragging the handle down, a tap on the scrim or Escape closes it, and focus
 goes back to its button, kept inside it while it is open (`PopoverOrSheet`, through the shared `PhoneDrawer` every
 tool panel opens as on a phone: [phone-drawers.md](../011-workbench/phone-drawers.md)). A
@@ -353,10 +453,15 @@ then Sync), and in the four canvas apps Walkthroughs (owner, 2026-11-17), when i
 item rows need and opens their gate through the Tools door (`usePublishToolGate` / `useToolGate`, blueprint FM10), and once
 synced Tools opens at its own row.
 
+Every gate is one of the two shared screens, Sync and Sign In
+([sync-and-sign-in-screens.md](../011-workbench/sync-and-sign-in-screens.md); Thomas, 2026-12-18: one Sync screen and
+one Sign In screen everywhere, split advert). Inside Tools it is drawn in its stacked form, the brand panel a rounded
+card inset from the tool's edges, with no close of its own (Tools' band has it).
+
 Signed out, or on an item kept Offline, **History** still shows in Tools (owner, 2026-11-16), so
 everyone can find it, needing **Sign In** and **Sync <Item>** as it does. A press
-opens a small dialog in that tool's hero header (its art, name and line), a sentence on what signing in gives, and
-**Sign In** (to the app's sign-in page, coming back here) beside **Not Now**. Signed in, it behaves as above: History for
+opens the shared Sign In screen (or Sync screen) naming History, with what signing in gives, **Sign In or Create
+Account** (to the app's sign-in page, coming back here) and **Not Now**. Signed in, it behaves as above: History for
 an item not shared by link.
 
 There is no Connect group: connections are inside Automations, in **Automate**.
@@ -387,4 +492,4 @@ component (`ToolExplainer` and `tool-explainer-art` in `@liveworkspace/ui`), so 
 
 A tool screen that loads in steps never shrinks and grows back: after a tool opens, Tools only grows, and any shrink
 waits until nothing in it is loading (no `aria-busy`, as every skeleton carries) and it has held still for 120 ms (at
-most 2.5 s), then eases there once.
+most 2.5 s), then snaps there once.

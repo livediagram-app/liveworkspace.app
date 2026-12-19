@@ -22,6 +22,7 @@ import {
   INDEX_APP_HEADER,
   INDEX_PERSON_HEADER,
   INDEX_TEAMS_HEADER,
+  INDEX_DRIVE_TEAM_HEADER,
   isApp,
   SHARE_CODE_HEADER,
   SHARE_PASSWORD_HEADER,
@@ -48,6 +49,9 @@ export type Person = {
   // Set when the Drive mirror acts for the person: only their personal items (any app's) and their own folders
   // are theirs to reach here, never a team's or one shared with them. Their teams are always empty.
   drive?: true;
+  // Set beside `drive` when the mirror acts for a team (drive.md "A team's mirror"), as the admin who connected it:
+  // that team's items, folders and Trash only, read and never written. `teams` is that one team.
+  driveTeam?: string;
   // Set when the data export's service acts for the person: it lists one scope's items alone, their personal items
   // or the one team in `teams` (accounts checked they administer it), never one shared with them.
   export?: true;
@@ -136,8 +140,13 @@ async function delegatedPersonOf(
     if (!(await isDriveCaller(request, env))) return 'refused';
     if (personId.startsWith('guest_')) return 'guest';
     if (!isId(personId) || personId.includes(':')) return 'refused';
-    // X-Index-Teams is ignored: a team's items are never the mirror's.
-    return { id: personId, kind: 'account', teams: [], drive: true };
+    // X-Index-Drive-Team: a team's mirror, reading that team's work as the admin who connected it (the service checks
+    // before each pass that they still run it). Without it, the person's own mirror: no team's items. X-Index-Teams is
+    // ignored either way.
+    const team = (request.headers.get(INDEX_DRIVE_TEAM_HEADER) ?? '').trim();
+    if (team === '') return { id: personId, kind: 'account', teams: [], drive: true };
+    if (!isId(team) || team.includes(',') || team.includes(':')) return 'refused';
+    return { id: personId, kind: 'account', teams: [team], drive: true, driveTeam: team };
   }
   if (request.headers.get(INDEX_APP_HEADER) === EXPORT_DELEGATE) {
     if (!(await isExportCaller(request, env))) return 'refused';
@@ -225,6 +234,17 @@ export async function isMediaCaller(request: Request, env: Env): Promise<boolean
 // Whether a request carries accounts' key (MERGE_KEY).
 export async function isMergeCaller(request: Request, env: Env): Promise<boolean> {
   return matchesServiceKey(bearerOf(request), serviceKeys(env, 'MERGE_KEY'));
+}
+
+/** Whether the Drive mirror acting as `person` reaches this item or folder row: a person's mirror their own personal
+ *  ones, a team's mirror that team's. Anyone else reaches it as their access says (true here). */
+export function driveReaches(
+  person: Person | null | undefined,
+  row: { team_id: string | null; owner_id: string },
+): boolean {
+  if (!person?.drive) return true;
+  if (person.driveTeam) return row.team_id === person.driveTeam;
+  return row.team_id === null && row.owner_id === person.id;
 }
 
 // The spaces a person's own things live in: theirs, and each team they have joined.

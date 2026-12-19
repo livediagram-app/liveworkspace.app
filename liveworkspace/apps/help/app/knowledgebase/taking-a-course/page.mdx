@@ -1,0 +1,58 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Taking a Course',
+  description:
+    'Take a course in a Knowledgebase: read each page, answer its questions, try again when one is wrong, and follow your progress, due dates and passed courses.',
+  path: '/help/knowledgebase/taking-a-course/',
+});
+
+<ArticleLayout path="knowledgebase/taking-a-course" title="Taking a Course" description="Read each page, answer its questions, try again when one is wrong, and see your progress, what is due and what you have passed." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
+
+A course is a few pages of a Knowledgebase to read, each with a few questions. Pass it by finishing every page and getting enough answers right.
+
+## Find Your Courses
+
+- **Your Inbox**: when someone opens a course for you, a row says they **asked you to complete a course**, with its due date and how many pages you have done. Press **Start Course**, or **Continue** once you have begun.
+- **The Courses tab**: in the Knowledgebase's footer. Its badge counts the open courses you have not passed yet.
+- **Your team's Courses tab** in the Explorer lists the courses made from the team's Knowledgebases, under To Do, Passed and Not Assigned to You.
+
+In the Courses tab, courses given to you come first, under **Assigned to You**. The chips above the list (All, To Do, Passed and Overdue) narrow it, and the search finds a course by name. On a wide screen, **Your Learning** beside the list says how many courses you have passed and lists the next ones by due date.
+
+You can take any open course in a Knowledgebase you can read, even one nobody gave you.
+
+## Take a Course
+
+Press **Start** on a course's card (**Continue** once you have begun, **Look Back** after you pass). The course's pages run down the left with your progress, the page you are on is in the middle, and its questions sit beside it (under it on a narrower screen).
+
+1. Read the page.
+2. Answer the questions under **Check What Stuck**. True or False, a single-answer Multiple Choice, Scenario and Spot It are marked as soon as you pick. The other styles have a **Check** button.
+3. When the page is done, press **Next** to go to the next page.
+
+A page with no questions asks you to read it and press **I've Read This**.
+
+## When an Answer Is Wrong
+
+A wrong answer says **Not quite** and points you back to the part of the page that answers it. It never shows the right answer, so your next try is a real one. Press **Show Me** to scroll the page to that passage, lit on the page, then **Try Again**. Tries are unlimited, and your latest answer counts.
+
+A right answer says **That's right**, with the reason when the course gives one.
+
+Some answers wait for a person:
+
+- A **Short Answer** is marked by the Knowledgebase's AI or by an Editor. Until then it says **Waiting to be marked**, and it never counts against you.
+- A **Sign-off** asks a named person to confirm something was done. Press **Ask for Sign-off**, and they see your ask in their Inbox. It says it is waiting for them until they answer, and the page is not done until they sign it off. Keep the course open and their answer shows within a minute, no reload needed. If they decline, you see **Not signed off yet** with their note; do what it asks, then press **Ask Again**.
+
+## Your Progress
+
+The left side shows how many pages you have done, the pass mark, your score once you have answered, and the due date. When every page is done and your score reaches the pass mark, you have **Passed**.
+
+After the due date, a course you have not passed shows as **Overdue**.
+
+## When a Page Changes
+
+If an Editor saves an important change to a page with **Ask Everyone to Read Again** turned on, that page goes back to not done for everyone who had finished it, and shows **Read Again** in the course. Your earlier answers are kept. Read it and answer again to finish it.
+
+Taking a course needs an account: a guest or a share link without signing in can't answer, and neither can an agent.
+
+</ArticleLayout>

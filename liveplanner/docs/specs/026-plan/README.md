@@ -11,7 +11,7 @@ Follow the references below only as needed; never upfront.
 - ./session-tabs.md - when working on Session tabs: a queue of cards worked through one at a time (Refinement, Sprint Planning with its estimate tally against capacity, Bug Triage with its close reasons, duplicates and undo, Sprint Review with its demo strip, review feedback and follow-ups), its set-up, sidebar, card, fill button, outcomes in card history, facilitator and timebox
 - ./item-types.md - when working on item types: the type catalogue, custom types and custom fields, the Card Types panel and the type editor
 - ./card-conditions.md - when working on a card type's Show When tabs, a state's Entry Rules or rename, or the card's status track (equal boxes, ticks from history, states it can't enter)
-- ./plan-tour.md - when working on the Plan tour: the guided tour of Plan mode, on the footer's Get Started button once a board or Sheet is open and run on it, its Boards and Sheets tracks, the Dashboards tour, its Settings row and telemetry
+- ./plan-tour.md - when working on the Plan tour: the guided tour of Plan mode, on the footer's Learn button once a board or Sheet is open and run on it, its Boards and Sheets tracks, the Dashboards tour, its Settings row and telemetry
 - ./plan-agents.md - when working on how agents (MCP, CLI) read the plan, name columns, types and fields, and change card types
 - ./linked-boards.md - when working on linked boards: the Actions board that collects every action, linked cards kept in step with the canvas, Won't Do
 - ./tracker-import.md - when working on importing a Trello, Asana, Jira or Linear export into a new Board tab or plan: reading the file, the preview, the card type, people, comments and the agent doors
@@ -25,4 +25,6 @@ Follow the references below only as needed; never upfront.
 - ./blueprints/README.md - when implementing Plan mode, the Plan board or the item store: file-level contracts, constants, defaults and tests
 - ./plan-ai.md - when working on Plan AI, Edit with AI in Tools, asked or told to change the open Board, Sheet, Form or Dashboard tab, its share roles, which AI answers and its limits
 - ./card-from-photo.md - when working on Add from Photo: a card added to a column from a photo of an object, the AI's suggestions, the review, where the photo is kept, which AI reads it and what is sent
+- ./catch-up.md - when working on Catch Up in the footer's Tools: what other people changed on the plan since the reader's last visit, its groups, the Since picker, Mark All Seen, the badge and the optional AI summary
 - ./ask-ai.md - when working on Ask AI in the footer's Tools: what of the plan is read, where a source opens, the suggested questions (the platform's `020-ask`)
+- ./forecast.md - when working on Forecast in the footer's Tools: a Monte Carlo forecast of when a board's, a filter's or a card's children's open cards will be done from the plan's weekly throughput, the minimum history, the likelihood chart and its Dashboard widget

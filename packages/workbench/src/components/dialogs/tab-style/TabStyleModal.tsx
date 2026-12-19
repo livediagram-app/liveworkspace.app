@@ -5,7 +5,7 @@
 // bottom sheet on a phone. No dimming: every control applies live, so the person watches the tab change behind it,
 // and the full-screen layer is a transparent click-catcher (an outside click closes it; a right-click never leaks to
 // the canvas). Under the dialog hero header (liveworkspace/docs/specs/004-index/dialog-hero-header.md): the swatch
-// fan's band, the title and the line for the view that is up, then Show Me, the help link and the close.
+// fan's band, the title and the line for the view that is up, then Show Me, and Help and the close in one pill.
 
 import { useId, useRef } from 'react';
 import {
@@ -125,12 +125,8 @@ export function TabStyleModal({
             titleId={titleId}
             title={title}
             subtitle={subtitle}
-            actions={
-              <>
-                <TabStyleShowMeButton tour={tour} />
-                {help}
-              </>
-            }
+            actions={<TabStyleShowMeButton tour={tour} />}
+            help={help}
             onClose={onClose}
             {...(onBack ? { onBack, backLabel } : {})}
             underHandle

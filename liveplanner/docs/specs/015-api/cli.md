@@ -64,7 +64,7 @@ Resource, then verb. `el` is accepted for `element`. liveplanner makes projects,
 | `api <method> <path> [--body <file>\|-]`                                                                                | Any api route, authenticated; the escape hatch                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `auth login\|status\|logout`                                                                                            | Credentials                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
-**Pictures.** `image add <project> <file or https URL>` (with `--name <n>`) uploads a picture for the plan's cards,
+**Pictures.** `image get <project> [picture] [-o file]` saves one picture the plan holds (a card's Image field or attachment) to a file, as stored (liveworkspace/docs/specs/023-cli/cli.md "Pictures"). `image add <project> <file or https URL>` (with `--name <n>`) uploads a picture for the plan's cards,
 as the MCP's `upload_image` does ([MCP](mcp-server.md#45b-upload_image-pictures-for-a-plans-cards)), and prints its
 id; `item set --fields <field>=<id>[,<id>]` then places it on an Image field, a Several Images field or Attachments,
 `--remove <field>=<id>` takes one off, `<field>='{"set":["<id>"]}'` keeps exactly those, and `<field>=` empties it.
@@ -76,7 +76,11 @@ on the CLI's host that its token reads.
 the title by default, and `--connect-tabs`) records where in another app a card came from, checked by the MCP's own
 `sentFrom` schema; `item set --move-following` moves the cards a re-dated one blocks; and `--fields` takes a JSON list,
 object or `null` as that value (`checklist='[{"text":"a","done":false}]'`, `owners='["Sam","Ana"]'`, `due=null`),
-any other value as before. A card added with no column starts where the editor's New {Type} puts it
+any other value as before. A Checklist field (the built-in one or a custom one) takes that JSON list of `{text, done}`
+rows (a missing `done` is not done, a bare string is a row), or one row per line (newline separated, each not done,
+blank lines dropped): `--fields 'Acceptance Criteria=Ship it'$'\n''Test it'`. The CLI turns either into rows before the api's
+limits (50 rows of 200 characters) apply, which are unchanged; a value in neither form is refused naming both forms
+(Work Tracker 1882). A card added with no column starts where the editor's New {Type} puts it
 ([Plan for agents](../026-plan/plan-agents.md)).
 
 **Flags.** `item add` and `item set` take `--fields flagged=true` to flag a card ([Flags](../026-plan/items.md#flags)),
@@ -250,8 +254,8 @@ or fails a command, and when it last asked is kept in the shared config folder
 
 ## Limits
 
-| Constant                   | Value | Why                                                                                      |
-| -------------------------- | ----- | ---------------------------------------------------------------------------------------- |
-| `HELP_TOP_MAX_TOKENS`      | 520   | Top-level help measured at 380; room to grow, not to sprawl (raised from 500 for `form`) |
-| `HELP_RESOURCE_MAX_TOKENS` | 250   | A resource's verbs, a line each                                                          |
-| `HELP_VERB_MAX_TOKENS`     | 400   | Usage, flags, two examples                                                               |
+| Constant                   | Value | Why                                                                                                              |
+| -------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------- |
+| `HELP_TOP_MAX_TOKENS`      | 530   | Top-level help measured at 380; room to grow, not to sprawl (raised from 500 for `form`, to 530 for `image get`) |
+| `HELP_RESOURCE_MAX_TOKENS` | 250   | A resource's verbs, a line each                                                                                  |
+| `HELP_VERB_MAX_TOKENS`     | 400   | Usage, flags, two examples                                                                                       |

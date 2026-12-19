@@ -153,16 +153,16 @@ export const ACCOUNT_TOGGLES: readonly AccountToggle[] = [
 ];
 
 // Settings › Calls' one row, Calls Open In (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space"): a
-// livehuddle Space's id, absent for a new Space each call. Not a switch: the Account section draws it as a picker.
+// livehuddle Space's id, `@meeting` for a new Meeting each call (Work Tracker 1937), absent for a new Space each call. Not a switch: the Account section draws it as a picker.
 export const CALL_SPACE_KEY = 'callSpace' satisfies AllSettingKey;
 
 export const CALLS_CATEGORY = {
   label: 'Calls',
   rowLabel: 'Calls Open In',
   description:
-    'Where Call opens in every app: a new livehuddle Space for each call, or one of your own Spaces.',
+    'Where Call opens in every app: a new livehuddle Space or a new Meeting for each call, or one of your own Spaces.',
   keywords:
-    'call calls video meeting huddle livehuddle space room open start default where join meet',
+    'call calls video meeting meetings grid plain huddle livehuddle space room open start default where join meet',
 } as const;
 
 // The first-run setup's progress (liveworkspace/docs/specs/003-accounts/onboarding.md): not a switch; Settings › Profile's
@@ -219,6 +219,17 @@ export const EXTENSION_CATEGORY = {
     'Your work beside any tab in Chrome, Brave and Edge: a command bar on Alt L, capture to a card, a side panel, live links and an optional new tab.',
   keywords:
     'browser extension chrome brave edge chromium add-on addon plugin install web store toolbar side panel command bar capture clip screenshot new tab live links',
+} as const;
+
+// Settings › Privacy › Cookie Choice (liveworkspace/docs/specs/008-telemetry/telemetry.md "Changing it", Work Tracker
+// 1946): this address's cookie choice, Accept and Decline in place. One row's words for every app's Settings (each
+// editor's catalogue and the shared account categories); kept in this browser for this site, not in the account.
+export const COOKIE_CHOICE_ROW_TEXT = {
+  key: 'cookieChoice',
+  label: 'Cookie Choice',
+  description:
+    'Whether this site keeps one cookie saying which link first brought you here, and a note of the last day you visited. Kept in this browser, for this site.',
+  keywords: 'cookie cookies consent banner pecr gdpr tracking first touch privacy',
 } as const;
 
 export const DATA_EXPORT_CATEGORY = {

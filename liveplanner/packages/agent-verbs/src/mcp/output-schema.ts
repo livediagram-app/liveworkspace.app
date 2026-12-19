@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { foundArchived } from './archive-tools';
 import { addedTabFolder, listedTab } from './tab-folder-tools';
 
-const url = z.string().describe('Link that opens the plan in the liveplanner editor.');
+const url = z.string().describe('Opens the plan in the editor.');
 const projectId = z.string().describe('The plan id.');
 const tabId = z.string().describe('The tab id.');
 

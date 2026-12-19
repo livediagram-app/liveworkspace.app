@@ -1,6 +1,7 @@
 import { AppearanceToggle } from '@/components/chrome/AppearanceToggle';
 import { FooterStyleButton } from '@/components/chrome/FooterStyleButton';
 import { ToastBell } from '@liveworkspace/ui/toast';
+import { FeedbackControl } from '@liveworkspace/feedback/control';
 import {
   CHROME_BTN,
   CHROME_BTN_LABELLED,
@@ -18,6 +19,9 @@ import {
   type ChromeToolsItem,
 } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { useAutomationsToolsItem } from '@liveworkspace/automations-ui/automations-tools-item';
+
+// Learn's line under its title: this app's curriculum, first step to last (liveworkspace/docs/specs/011-workbench/learn.md).
+const LEARN = { subtitle: 'From your first page to a knowledgebase people trust.' };
 
 // The right-hand control cluster shared by the editor's bottom tab bar and
 // the Explorer's bottom bar (docs/specs/007-editor/editor-app.md): search, History (the editor's, on a stored
@@ -74,16 +78,16 @@ export function ChromeControls({
     // One cluster, its controls 4px apart from `sm` up so every gap reads the same (Work Tracker 1557); a
     // phone lays them straight into the bar (`contents`), at the bar's own gap.
     <div data-chrome-controls="" className={CHROME_CLUSTER}>
-      {/* The Get Started button, first in the cluster and left of Tools: the one way into a tour,
+      {/* The Learn button, first in the cluster and left of Tools: the one way into a tour,
           drawn only while one is on offer (docs/specs/007-editor/knowledge-tours.md "Where it appears"). Leading the cluster, it comes and
           goes without moving the controls beside it. */}
-      <TourOfferButton labelled={labelled} />
+      <TourOfferButton labelled={labelled} learn={LEARN} />
       {/* Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md): the tools that work on the
           whole item, in one menu, drawn only while it holds one. */}
       {/* Knowledgebase Style, left of Tools, for whoever may change it (page-surface.md "Knowledgebase Style"). */}
       <FooterStyleButton labelled={labelled} />
       {/* As tall as liveplanner's Tools (seven rows), so the tools opened in it have their room (owner 2026-11-21). */}
-      <ChromeToolsMenu labelled={labelled} items={[search, automations]} />
+      <ChromeToolsMenu app="liveknowledge" labelled={labelled} items={[search, automations]} />
       {github ? (
         <>
           {/* Open-source repo link (the codebase is public + MIT, docs/specs/002-project-scope/open-source-and-business-model.md). An
@@ -125,6 +129,9 @@ export function ChromeControls({
           <SettingsIcon />
         </ChromeSettingsButton>
       ) : null}
+      {/* Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Where it is"): a smiley alone, just left of
+          the bell, kept on a phone, where the bell and the light / dark pair are left out. */}
+      <FeedbackControl app="liveknowledge" className={BTN} />
       {/* The notification list (liveworkspace/docs/specs/016-notifications/toasts.md): an icon alone, right of
           Settings; toasts collapse into it as they leave, and fade where they are on a phone, which has none. */}
       {/* The bell and the light / dark switch, a pair; a phone's bar leaves both out (CHROME_PHONE_HIDDEN_PAIR). */}

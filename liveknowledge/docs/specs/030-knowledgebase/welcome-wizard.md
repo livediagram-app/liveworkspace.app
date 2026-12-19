@@ -43,11 +43,12 @@ current value chosen. Nothing new is stored: each choice is the setting its own 
 ## The modal
 
 - Centred (never at the top), one steady height whatever step shows, and on a phone a sheet from the foot. The shared
-  hero header ([Dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md)) with its own
-  art: a sparkle over three small things on the band, a palette card, a shield with a tick and a calendar page with a
-  tick, one for each step. Title **Welcome to <name>** (the knowledgebase's name, once a structure or Describe to Set
-  Up named it), or **Welcome to Your Knowledgebase** while it is untitled; line "Three quick choices to make it
-  yours. Change any of them later." (two choices when kept Offline: "Two quick choices ..."). Its close skips.
+  hero header ([Dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md)) drawn as
+  plain paper: no texture and no pieces on the band, only its title mark, an open book (owner, 2026-12-15: "noisy and
+  confusing and ugly"; Work Tracker 1860). Title **Welcome to <name>** (the knowledgebase's name, once a structure or
+  Describe to Set Up named it), or **Welcome to Your Knowledgebase** while it is untitled: no name, or any name that
+  starts with "Untitled" (a template's "Untitled Project Brief" is still untitled); line "Three quick choices. Change
+  any of them later." ("Two quick choices. Change either one later." when kept Offline). Its close skips.
 - **The steps** under the header: a row of the steps' names, each with its number, the current one marked
   (`aria-current="step"`) and the ones passed ticked. Each name is a button: any step can be visited in any order,
   since every step already holds a value.
@@ -59,14 +60,17 @@ current value chosen. Nothing new is stored: each choice is the setting its own 
 
 ### Step 1, Theme
 
-- Heading **Choose a Theme**, line "Every page of this knowledgebase wears it: its headings, links, quotes and the app
-  around them."
+- Heading **Choose a Theme**, line "It colours the headings, links and quotes on every page."
 - **Every theme** a person can pick in Knowledgebase Style's Colours (the seasonal ones are worn only through their
-  looks, so they are not here) as a card: a small live page of writing in that theme, drawn in the knowledgebase's
-  own typefaces and in the reader's light or dark, as the Colours panel's cards are; its page is titled with the
-  knowledgebase's own name ("Your Knowledgebase" while it is untitled, as the wizard's title), cut with an ellipsis
-  when it is longer than the card holds; under it the theme's name. Three
-  to a row (two on a phone), in a list that scrolls inside the steady body.
+  looks, so they are not here) as a selection box (owner, 2026-12-15: "I like the selection boxes, not the
+  illustrations"; Direction 1 picked 2026-12-16): a 24px colour chip, the theme's name and a radio. The chip is the
+  theme by its colours: split on the diagonal into its tint and its accent, or for a theme of many colours a wheel of
+  its six hues. Lime's chip uses the product's own lime (#84cc16), since Lime and Olive write in the same green. No
+  miniature page. Four to a row (two on a phone), each box 48px tall, so every theme shows at once on a desktop,
+  without scrolling; on a phone the list scrolls inside the steady body.
+- **The chosen box** wears the brand border, a soft 3px ring, a brand-50 fill and a filled radio with a tick; an
+  unchosen radio's ring is slate-500 (4.8:1 on white). The keyboard's focus is a 2px brand outline 2px out (a lighter
+  brand in the dark, so it reads on slate-900).
 - **One click picks it**, and the knowledgebase behind the modal takes it at once (the app's accent, the page's
   headings): a preview on this screen only, as the Style dialog previews. Skip, or leaving the editor, puts the saved
   theme back; Finish keeps it.
@@ -82,15 +86,15 @@ current value chosen. Nothing new is stored: each choice is the setting its own 
 
 ### Step 3, Review Period
 
-- Heading **How Often Should Pages Be Reviewed?**, line "A verified page comes due for review this long after it was
-  last verified, so nobody trusts a page that has gone stale."
+- Heading **How Often Should Pages Be Reviewed?**, line "A verified page comes due this long after it was last
+  verified."
 - The Review Period's five choices (Every 30 Days, Every 90 Days, Every 180 Days, Every Year, Never) as Page Health's
   panel draws them, the knowledgebase's period chosen (Every 90 Days on a new one); two to a row on a phone, so the
   meaning below them shows without scrolling.
-- **What it means for a page**, beside the choices (under them on a phone, without the small page), following each
-  pick: a small page with a green **Verified** tick today, a line along to an amber **Review Due** pill at the date the period gives it ("Review
-  due 5 Mar"), and one line: "A page verified today comes due for review on 5 Mar, and its owner is reminded." Under
-  **Never** the page keeps no tick or pill and the line says "Pages never come due. Verification is off: no ticks, no
+- **What it means for a page**, beside the choices (under them on a phone), following each pick, with no drawing of a
+  page (both steps speak one language): a line from **Today** along to an amber **Review Due** pill at the date the
+  period gives it ("Review due 5 Mar"), and one line: "A page verified today comes due for review on 5 Mar, and its owner is reminded." Under
+  **Never** the line is muted, with no pill, and says "Pages never come due. Verification is off: no ticks, no
   reminders, and Page Health leaves it out."
 
 ## Skip, Back and Finish

@@ -26,6 +26,7 @@ import { useSessionTools } from '@/components/chrome/useSessionTools';
 import { useShapeLibraries } from '@/components/primitives/ShapeLibraryProvider';
 import type { LibraryShapeRef } from '@/lib/shape-library-dnd';
 import { CanvasThemeProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
+import { DiagramPreviewLookProvider } from '@/components/palette/diagram-preview-look';
 import { useWorkbenchSession } from '@/components/providers/workbench-session-context';
 import { useHostCollab } from './editor-canvas-host/useHostCollab';
 import { useSessionCanvasProps } from './editor-canvas-host/useSessionCanvasProps';
@@ -203,7 +204,7 @@ export function EditorCanvasHost() {
       : {}),
   });
   const stableSlideDeck = useStableObject(slideDeck);
-  const activeTheme = getTheme(activeTab.theme);
+  const activeTheme = getTheme(activeTab.theme, appearance);
   const sessionProps = useSessionCanvasProps({ runBlocked, sessionTools });
   const menuProps = useMenuCanvasProps({ setLockedMenu });
   const panelProps = usePanelCanvasProps({ stableSlideDeck });
@@ -221,130 +222,135 @@ export function EditorCanvasHost() {
     <CanvasThemeProvider theme={activeTheme}>
       {/* The tab's tag colours (docs/specs/009-elements/tag-colours.md), for the cards that render them. */}
       <TagColoursProvider tab={activeTab}>
-        {/* Presenting shows the slide as the audience sees it: no indicators or lock badges on its elements
+        {/* The tab's look, which the palette's Diagrams previews are drawn in (docs/specs/010-palette/
+          palette-top-level-categories.md "Diagrams"). */}
+        <DiagramPreviewLookProvider tab={activeTab}>
+          {/* Presenting shows the slide as the audience sees it: no indicators or lock badges on its elements
           (docs/specs/008-canvas/element-indicators.md "Unchanged"). */}
-        <SuppressElementIndicators when={presentingElements != null}>
-          <Canvas
-            {...sessionProps}
-            {...menuProps}
-            {...panelProps}
-            {...insertProps}
-            {...editProps}
-            tabName={activeTab.name}
-            tabSummaries={tabSummaries}
-            activeTabId={activeTab.id}
-            activeTabLoaded={loadedTabIds.has(activeTab.id)}
-            tabLocked={activeTabLocked}
-            readOnly={isReadOnly}
-            participantPalette={participating && can.addContent}
-            takePart={can.takePart}
-            canMove={can.move}
-            canWriteText={can.writeText}
-            canResize={can.resize}
-            documentName={documentName}
-            tabBackgroundPattern={backdrop.backgroundPattern ?? 'grid'}
-            tabBackgroundColor={backdrop.backgroundColor}
-            tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}
-            tabBackgroundPatternScale={activeTab.backgroundPatternScale ?? 1}
-            tabBackgroundAnimationSpeed={activeTab.backgroundAnimationSpeed ?? 1}
-            tabPatternColor={backdrop.patternColor}
-            tabFont={activeTab.font}
-            tabFinish={activeTab.finish}
-            mainRef={canvasMainRef}
-            isPinchingRef={isPinchingRef}
-            setViewportZoom={setViewportZoom}
-            onFitToScreen={() => {
-              fitToScreen();
-              track('Canvas', 'Zoomed', 'Fit');
-            }}
-            setViewportOffset={setViewportOffset}
-            // Presenting (docs/specs/012-collaboration/presentation-mode.md) narrows the canvas to one slide's elements. The
-            // real canvas still draws them: a slide has to respond to clicks and
-            // carry live element state, and there is then exactly one thing that
-            // knows how an element looks.
-            elements={canvasElements}
-            projectElement={projectStockColours.one}
-            tabLayers={activeTab.layers}
-            tabKind={activeTab.kind}
-            editorMode={editorMode.mode}
-            whiteboardDock={whiteboardDock.whiteboard ? whiteboardDock : undefined}
-            whiteboardInk={PEN_INK[surface]}
-            previewDrawnArrow={(intent, startX, startY, endX, endY) =>
-              drawnArrowAsShown(intent, startX, startY, endX, endY, {
-                elements: activeTab.elements,
-                layers: activeTab.layers,
-                theme: activeTheme,
-                whiteboard: drawMode,
-                styleNewElement,
-                surface,
-              })
-            }
-            layerInertIds={layerInertIds}
-            sessionTools={sessionToolsForSurface(sessionTools, embedMode)}
-            shiftDupGhostIds={shiftDupGhostIds}
-            snapGuideStore={snapGuideStore}
-            remoteSelectionsByElement={remoteSelectionsByElement}
-            remoteCursors={remoteCursorRows}
-            laserTrails={laserTrailRows}
-            onCanvasPointerMove={(x, y, target) => {
-              canvasPointerRef.current = pastePointer(x, y, target ?? null);
-              if (canvasTool === 'laser' && x !== null && y !== null) {
-                // The pen rides the sample so peers draw MY laser (docs/specs/008-canvas/laser-panel.md).
-                broadcastLaser(x, y, laserConfig);
-                // Laser mode hides the cursor indicator on peer screens:
-                // the laser dot is the cursor. Clear any prior position.
-                broadcastCursor(null);
-                return;
+          <SuppressElementIndicators when={presentingElements != null}>
+            <Canvas
+              {...sessionProps}
+              {...menuProps}
+              {...panelProps}
+              {...insertProps}
+              {...editProps}
+              tabName={activeTab.name}
+              tabSummaries={tabSummaries}
+              activeTabId={activeTab.id}
+              activeTabLoaded={loadedTabIds.has(activeTab.id)}
+              tabLocked={activeTabLocked}
+              readOnly={isReadOnly}
+              participantPalette={participating && can.addContent}
+              takePart={can.takePart}
+              canMove={can.move}
+              canWriteText={can.writeText}
+              canResize={can.resize}
+              documentName={documentName}
+              tabBackgroundPattern={backdrop.backgroundPattern ?? 'grid'}
+              tabBackgroundColor={backdrop.backgroundColor}
+              tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}
+              tabBackgroundPatternScale={activeTab.backgroundPatternScale ?? 1}
+              tabBackgroundAnimationSpeed={activeTab.backgroundAnimationSpeed ?? 1}
+              tabPatternColor={backdrop.patternColor}
+              tabFont={activeTab.font}
+              tabDescription={activeTab.description}
+              tabFinish={activeTab.finish}
+              mainRef={canvasMainRef}
+              isPinchingRef={isPinchingRef}
+              setViewportZoom={setViewportZoom}
+              onFitToScreen={() => {
+                fitToScreen();
+                track('Canvas', 'Zoomed', 'Fit');
+              }}
+              setViewportOffset={setViewportOffset}
+              // Presenting (docs/specs/012-collaboration/presentation-mode.md) narrows the canvas to one slide's elements. The
+              // real canvas still draws them: a slide has to respond to clicks and
+              // carry live element state, and there is then exactly one thing that
+              // knows how an element looks.
+              elements={canvasElements}
+              projectElement={projectStockColours.one}
+              tabLayers={activeTab.layers}
+              tabKind={activeTab.kind}
+              editorMode={editorMode.mode}
+              whiteboardDock={whiteboardDock.whiteboard ? whiteboardDock : undefined}
+              whiteboardInk={PEN_INK[surface]}
+              previewDrawnArrow={(intent, startX, startY, endX, endY) =>
+                drawnArrowAsShown(intent, startX, startY, endX, endY, {
+                  elements: activeTab.elements,
+                  layers: activeTab.layers,
+                  theme: activeTheme,
+                  whiteboard: drawMode,
+                  styleNewElement,
+                  surface,
+                })
               }
-              broadcastCursor(x !== null && y !== null ? { x, y } : null);
-            }}
-            onSelectMarquee={selectMarquee}
-            canvasTool={canvasTool}
-            onSetCanvasTool={setCanvasTool}
-            collab={collab}
-            settings={userPreferences}
-            userPreferences={userPreferences}
-            chartPalette={themeChartPalette(activeTheme)}
-            imageContext={shownImageContext}
-            // A visitor's name is defaulted (liveworkspace/docs/specs/011-workbench/first-edit.md): the tray offers the change
-            // to everyone, view-role visitors included, and its Change Name opens the card. Both write only their own
-            // participant row, so there's no 403.
-            showIdentityPrompt={identityOnlyScreenOpen}
-            showIdentityTray={identityTrayOpen}
-            hydrated={hydrated}
-            // Visitor on someone else's document + signed in → lock the
-            // identity input to their account name. Owner branch never
-            // shows the identity prompt so `lockedName` is moot there;
-            // pure guests pass null and keep the editable name field.
-            identityLockedName={!isOwner && accountUserId ? accountDisplayName : null}
-            selfParticipant={selfParticipant}
-            onConfirmIdentity={confirmIdentity}
-            onCancelIdentity={cancelIdentity}
-            tabThemeId={(activeTab.theme as ThemeId | undefined) ?? 'brand'}
-            tabLoadState={tabLoadState}
-            onRetryTabLoad={retryActiveTabLoad}
-            // Embeds (docs/specs/013-workspace/embeds.md) ride the zen chrome-hide gates: every panel
-            // and badge zen hides, embeds hide too. The zen TOGGLE is
-            // withheld so the ZoomControls dock doesn't offer an exit
-            // from a mode the embed can't actually leave.
-            zenMode={zenMode || embedMode}
-            // A phone held sideways has no Explorer at all (docs/specs/007-editor/editor-app.md "A phone
-            // held sideways"): too short for it, and no way to bring it back; turn the phone upright.
-            explorerHidden={workbenchMode || landscapePhone}
-            workbenchBack={workbenchFrame}
-            onToggleZen={embedMode ? undefined : toggleZenMode}
-          />
-          {lockedMenu ? (
-            <LockedElementMenu
-              at={lockedMenu.at}
-              holders={lockedMenu.holders}
-              onRelease={(presenceId) =>
-                facilitator.releaseSelectionLock(presenceId, lockedMenu.elementId)
-              }
-              onClose={() => setLockedMenu(null)}
+              layerInertIds={layerInertIds}
+              sessionTools={sessionToolsForSurface(sessionTools, embedMode)}
+              shiftDupGhostIds={shiftDupGhostIds}
+              snapGuideStore={snapGuideStore}
+              remoteSelectionsByElement={remoteSelectionsByElement}
+              remoteCursors={remoteCursorRows}
+              laserTrails={laserTrailRows}
+              onCanvasPointerMove={(x, y, target) => {
+                canvasPointerRef.current = pastePointer(x, y, target ?? null);
+                if (canvasTool === 'laser' && x !== null && y !== null) {
+                  // The pen rides the sample so peers draw MY laser (docs/specs/008-canvas/laser-panel.md).
+                  broadcastLaser(x, y, laserConfig);
+                  // Laser mode hides the cursor indicator on peer screens:
+                  // the laser dot is the cursor. Clear any prior position.
+                  broadcastCursor(null);
+                  return;
+                }
+                broadcastCursor(x !== null && y !== null ? { x, y } : null);
+              }}
+              onSelectMarquee={selectMarquee}
+              canvasTool={canvasTool}
+              onSetCanvasTool={setCanvasTool}
+              collab={collab}
+              settings={userPreferences}
+              userPreferences={userPreferences}
+              chartPalette={themeChartPalette(activeTheme)}
+              imageContext={shownImageContext}
+              // A visitor's name is defaulted (liveworkspace/docs/specs/011-workbench/first-edit.md): the tray offers the change
+              // to everyone, view-role visitors included, and its Change Name opens the card. Both write only their own
+              // participant row, so there's no 403.
+              showIdentityPrompt={identityOnlyScreenOpen}
+              showIdentityTray={identityTrayOpen}
+              hydrated={hydrated}
+              // Visitor on someone else's document + signed in → lock the
+              // identity input to their account name. Owner branch never
+              // shows the identity prompt so `lockedName` is moot there;
+              // pure guests pass null and keep the editable name field.
+              identityLockedName={!isOwner && accountUserId ? accountDisplayName : null}
+              selfParticipant={selfParticipant}
+              onConfirmIdentity={confirmIdentity}
+              onCancelIdentity={cancelIdentity}
+              tabThemeId={(activeTab.theme as ThemeId | undefined) ?? 'brand'}
+              tabLoadState={tabLoadState}
+              onRetryTabLoad={retryActiveTabLoad}
+              // Embeds (docs/specs/013-workspace/embeds.md) ride the zen chrome-hide gates: every panel
+              // and badge zen hides, embeds hide too. The zen TOGGLE is
+              // withheld so the ZoomControls dock doesn't offer an exit
+              // from a mode the embed can't actually leave.
+              zenMode={zenMode || embedMode}
+              // A phone held sideways has no Explorer at all (docs/specs/007-editor/editor-app.md "A phone
+              // held sideways"): too short for it, and no way to bring it back; turn the phone upright.
+              explorerHidden={workbenchMode || landscapePhone}
+              workbenchBack={workbenchFrame}
+              onToggleZen={embedMode ? undefined : toggleZenMode}
             />
-          ) : null}
-        </SuppressElementIndicators>
+            {lockedMenu ? (
+              <LockedElementMenu
+                at={lockedMenu.at}
+                holders={lockedMenu.holders}
+                onRelease={(presenceId) =>
+                  facilitator.releaseSelectionLock(presenceId, lockedMenu.elementId)
+                }
+                onClose={() => setLockedMenu(null)}
+              />
+            ) : null}
+          </SuppressElementIndicators>
+        </DiagramPreviewLookProvider>
       </TagColoursProvider>
     </CanvasThemeProvider>
   );

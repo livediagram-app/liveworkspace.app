@@ -407,7 +407,9 @@ describe('the Tools row', () => {
     expect(r.getAttribute('data-badge')).toBe('Sign In');
     fireEvent.click(r);
     expect(track).toHaveBeenCalledWith('UI', 'Opened', 'EmailIntakeSignIn');
-    const href = screen.getByRole('link', { name: 'Sign In' }).getAttribute('href')!;
+    const href = screen
+      .getByRole('link', { name: 'Sign In or Create Account' })
+      .getAttribute('href')!;
     expect(decodeURIComponent(href)).toContain('email=1');
   });
 });

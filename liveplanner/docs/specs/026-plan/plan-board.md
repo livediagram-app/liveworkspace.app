@@ -186,8 +186,8 @@ Stored on the element, shared by everyone, undone like any element edit:
   applying one (an Editor or a Participant) sets the board's filter for everyone.
 - **The board's filter** (the quick filter): what the Filter, Only Mine and the other widgets narrow the board to is
   kept on the set-up and shared live with everyone on the board, and is still there after a tab switch or a reload.
-  An Editor or a Participant changes it; a Viewer sees it applied, read-only ([Board
-  widgets](board-widgets.md#the-boards-filter)).
+  An Editor or a Participant changes it; a Viewer sees it applied, read-only; a guest (opening someone else's plan without an account; never the plan's owner) narrows their own
+  screen alone, kept on their browser, never the board's ([Board widgets](board-widgets.md#the-boards-filter)).
 - **Hide writing**: off, or on: each person's cards on this board are face-down to everyone else until the board
   is revealed. It hides the face, not the data; it is a facilitation aid, not a privacy boundary.
 
@@ -393,13 +393,20 @@ Where each is set, so a setting lives with what it changes, never in one central
   over what is behind it, so a card scrolling under a stuck head never shows through it, in any theme or finish,
   light or dark. A slot board's heads already rest flush and are solid.
 - **Column heads**: a column's head reads count first: its count badge (the count, or "3 / 4" against a WIP limit,
-  amber when over), then its name, then Collapse Column and its cog at the right.
+  amber when over), then its name, then its cog at the right (for someone who may edit; for anyone else, Collapse
+  Column in its place).
 - **Column hover**: the column under the pointer says so, barely: its head and cells (a collapsed column's strip
   too) shift 1.5% toward the board's ink, easing in and out over 250 ms (at once with reduced motion). Nothing else
   changes and nothing moves. Under the Sketch finish, whose drawing is a still copy, the same wash is laid over the
   drawing. Not on a touch screen, nor on a slot board.
-- **Collapse Column**: a column's head offers **Collapse Column** (two arrows closing on a column's edge, at its right, a chevron named for screen readers with no tooltip, always shown,
-  a little quieter at rest and full strength on hover and focus), and for someone who may edit, its cog's toolbar too. Collapsed, the
+- **Collapse Column**: for someone who may edit, **Collapse Column** lives in the column's settings only: its cog's
+  toolbar (Owner, 2026-12-18: a collapse button on every head, beside the cog, doubled the menu and added noise to
+  every column). Pressed, the settings close, the column collapses and focus moves to its strip's Expand Column;
+  expanded again, focus returns to the cog. Someone with no cog (a Participant or a Viewer) gets the one button in
+  the cog's place on the head instead: **Collapse Column** (two arrows closing on a column's edge, a chevron named
+  for screen readers with no tooltip, always shown, a little quieter at rest and full strength on hover and focus),
+  so collapsing, which is each person's own view, stays theirs too. Either way a head carries one button at its
+  right, never two. Collapsed, the
   column is a thin strip (`COLLAPSED_COLUMN_PX`) in its place: its colour bar and an **Expand Column** button (the arrows opening out from the edge) at the
   top, then its name written top to bottom (no count badge; the count is in its accessible name), the whole strip
   pressable to expand it. On a board with swimlanes, each open swimlane's part of the strip is shaped as that row's
@@ -665,7 +672,7 @@ In Plan mode:
 - **Right-click a card** for its menu (icon-left rows in sentence case, **Trash** last and styled as the rest, as the item panel's ⋯ menu): **Open**, **Duplicate** (a copy right after it, without its votes, the built-in's or any Votes field's; a new card, so its Age starts at the copy and it is never an example card),
   **Archive** (or **Restore**; [Items](items.md#archive)),
   **Edit Card Type** (the card's type in the type editor),
-  **Move to** another column of the board (on an All Cards board a state any board names, on an Archive board none, as the selection bar's Move To), **Select** (starts [selecting several cards](#several-cards-at-once) with this one), and **Trash** (to the [Trash](items.md#trash), restorable there). Someone who may only view gets
+  **Move to** another column of the board (on an All Cards board a state any board names, on an Archive board none, as the selection bar's Move To), **Select** (starts [selecting several cards](#several-cards-at-once) with this one), **Merge Into…** (an Editor's: [Merging cards](items.md#merging-cards)), and **Trash** (to the [Trash](items.md#trash), restorable there). Someone who may only view gets
   Open alone; a Participant gets Open, Duplicate, Move to, Select and Flag (or Remove Flag), as the item panel's ⋯ menu gives it; a face-down card has no menu. It is the shared context menu, so it opens at the pointer, stays
   inside the window as it grows and is a bottom sheet on a phone, as the element menu is.
 - **Open an item**: clicking a card opens the **item panel**, a wide modal over the canvas, arranged as its type's
@@ -747,7 +754,7 @@ In Plan mode:
     always opens the card as its sheet, whatever the preference says, as that layout already fills it. Pressing
     it is tracked as `UI · Toggled · CardMaximisedOn` or `CardMaximisedOff`, before the preference is saved.
   - **Header**: the type (a picker, with its glyph), the key, a **⋯** menu of **Duplicate** (a copy right after
-    it, without its votes, as the card menu's), **Flag** (or **Remove Flag**), **Archive** (or **Restore**) and **Edit Card Type** (closing the panel and opening the card's type in the type
+    it, without its votes, as the card menu's), **Flag** (or **Remove Flag**), **Archive** (or **Restore**), **Merge Into…** (an Editor's: [Merging cards](items.md#merging-cards)) and **Edit Card Type** (closing the panel and opening the card's type in the type
     editor), then, after a separator, **Copy Card Link** (the card's address, below) and **Help** (opening the Cards article), then, after another, **Trash** (to the Trash) at the bottom of the list, as icon-left rows, then **Maximise Card** on a desktop (above), then the close button. Someone who
     may only view gets a ⋯ of Copy Card Link and Help.
   - **Its address**: while a card is open, the page's address names it beside the tab pin, as
@@ -818,9 +825,10 @@ In Plan mode:
         it, ticked and marked "(not used by Task)", and cannot be picked back.
       - **Picking** a column moves the card at once (the same save as the Details picker, so everyone sees it live),
         a light haptic tick where the device has one, and the sheet slides away. The pill eases to the new colour
-        and name (at once with reduced motion), and a toast says "Moved to In Progress" with **Undo** for its few
-        seconds, putting the card back in the column it left together with when it entered it, in one write, so its
-        days in that column read as before and never "Today" (as the card layouts' status track does). Picking the current column only closes the sheet. A
+        and name (at once with reduced motion). No toast follows: the pill itself shows where the card went, and a
+        move is undone with the canvas's Undo (Ctrl/Cmd+Z, or the Undo button), which puts back its old column with
+        when it entered it ([Items](items.md#undo)) (the owner, 2026-12-16: the move's toast was "too noisy and
+        annoying", Work Tracker 1870). Picking the current column only closes the sheet. A
         swipe down, a press outside it or Escape closes it without a change; neither the press nor Escape closes the
         card (a clear scrim over the screen takes the press, so the panel's backdrop never sees it).
       - **Share roles**: an Editor and a Participant (who edit cards) move a card from it; a Viewer sees the pill
@@ -915,7 +923,7 @@ dragged, on a desktop (a mouse, pen or trackpad).
   while nobody moves them.
 - **Where it starts**: pressing a column's head (its colour bar, count or name, anywhere but its buttons) and moving
   4 px (`COLUMN_DRAG_START_PX`) picks the column up; a press that moves less is still a press, so the head's
-  buttons (Collapse Column, the cog) and a phone's tap keep working exactly as before. On hover the head shows the
+  buttons (the cog, or a Viewer's Collapse Column) and a phone's tap keep working exactly as before. On hover the head shows the
   open hand (`grab`); while carried, the closed hand (`grabbing`) shows wherever the pointer goes. A collapsed
   column's strip is not picked up (a press on it expands it), but it moves aside like any column.
 - **While carried**: the whole column, its head and every swimlane's cell, lifts (a soft shadow, raised 2 px and
@@ -1006,6 +1014,8 @@ change them together.
     **Clear** empties it on them all.
   - **Flag** (or **Remove Flag**, when every selected card is flagged).
   - **Archive** (or **Restore**, when every selected card is archived) and **Move to Trash**: an Editor's alone.
+  - **Merge…**, only when exactly two cards are selected: opens the merge view on them, the first in the board's reading
+    order merged into the other (Swap Sides flips them) ([Merging cards](items.md#merging-cards)). An Editor's alone.
   - A card whose type does not offer the field changed (Assign on a Note with no Assignee) is left as it is, and so
     is one the change cannot take: a card already holding a card's most labels (12) is given no other, and **Clear**
     leaves a field its type requires as it is, so the rest of the selection still changes in the one write; a
@@ -1046,8 +1056,8 @@ box:
   segments of one width. A tick marks only a state the card's history shows it in; its own is filled in the brand
   colour with a dot, how long it has been there on its tooltip and spoken name, never in the box; a state whose Entry
   Rules it misses is locked ([Card conditions](card-conditions.md#the-status-track)). Pressing a segment moves the
-  card there with an Undo toast, as the header pill does; Undo puts back its old status together with when it entered
-  it (an Editor and a Participant; a Viewer's track is read-only, its segments not buttons). On a phone it folds to a
+  card there, with no toast, as the header pill does; the canvas's Undo puts back its old status together with when it
+  entered it (an Editor and a Participant; a Viewer's track is read-only, its segments not buttons). On a phone it folds to a
   row of equal bars, "Step 3 of 5" and **Move to {next}**. A card in no status the track names shows "Not on a
   board"; a type that uses no statuses has no track.
 - **Blocked**: "Blocked by WI-131" in orange (and "+2" when more block it, every blocker named in its tooltip) at the
@@ -1123,8 +1133,9 @@ white title reads (and edits in place), with chips for its status, its days left
 with no cover gets a hero drawn from its type: its colour as a soft gradient with the type's glyph large and faint at
 the right, so it never reads as missing. Under the hero, **tiles**: Description (two tiles wide, first: the
 description's words, plain and clamped to four lines, and the card's pictures as 64 px thumbnails under them, the
-cover first, up to 4 and then "+N", with **Open Description** (or **Open Pictures** when it has pictures alone) to the
-tab where both are edited; none when both are empty), Progress (the rings), Dates (two tiles wide: the
+cover first, up to 4 and then "+N", each opening the image viewer, with **Open Description** to the tab where both are edited, scrolled into sight
+under the tiles (or, when it has pictures alone, **Open Pictures**, which opens the image viewer at the first, the
+cover; with no viewer, a sample or practice card, it goes to the tab instead); none when both are empty), Progress (the rings), Dates (two tiles wide: the
 strip), People (the assignee, who else is here, made and changed with the vote), Conversation (two wide: the open
 thread count, the newest comment, **Open Conversation**), Pull requests, Files (its files, links and Sent From; the
 pictures are the Description tile's), and a Details tile of the rows taking the last row whole, so a short row before
@@ -1153,6 +1164,32 @@ Session tab's embedded card stays Command Center without the composer, as the se
 after a skeleton of the panel's frame, and Ask AI's code loads only when someone switches to it. No layout reads
 anything the plan does not already hold, except the card's history, which Work and Conversation's Chat and Card
 Story's Story and time bar read as the Activity tab does (one read per card while it is open, again as it changes).
+
+## Viewing a card's pictures
+
+Pressing (or Enter on) any picture on an open card opens it **full screen in the shared image viewer**
+([liveworkspace/docs/specs/006-media/image-viewer.md](../../../../liveworkspace/docs/specs/006-media/image-viewer.md)), drawn
+over the card's panel, which stays open under it. The pictures it opens from: an Image field's picture, a Several
+Images field's thumbnails (Designs), an Attachments row (and its menu's Open), and the Bento Hero layout's
+Description tile thumbnails. A PDF attachment still opens in the browser's own viewer in a new tab.
+
+- **The card's pictures, in order.** The viewer holds every picture the card shows, in the order the panel lays
+  them out: the type's tabs left to right, each tab's fields top to bottom, then the Details fields; within a
+  field, its own order (a Several Images field's arrangement, the Attachments list's order, PDFs left out). A tab
+  hidden by its Show When contributes nothing. Previous and next walk that list ("3 of 7"), starting at the picture
+  pressed.
+- **Names.** An Image field's picture is named by its field ("Screenshot"); a Several Images field's by its field
+  and place ("Designs 2"); an attachment by its file name. Each keeps the alt text its thumbnail had ("Designs:
+  image 2 of 5").
+- **Closing returns to the card exactly as it was**: the same tab, scroll and any typing not yet saved, with focus
+  back on the picture pressed. Escape closes the viewer alone; a second Escape closes the card.
+- **Actions**: Download saves the original under its name (an attachment's file name; an Image field's picture as
+  "{Field}.{ext}") and Open in New Tab opens the original, both read through the plan's checked image route
+  (`GET /api/images/{id}?p=` with the person's grant or share link), so a Viewer and a link visitor who only reads
+  get exactly what the share lets them read: every picture they can see, which they could already open and save.
+- **Share roles**: an Editor, a Participant and a Viewer, and a link visitor, all open the viewer and its two
+  actions; nothing in it changes the card. The type editor's sample card and a practice card open no viewer.
+- **Telemetry**: `Plan` · `Opened` · `CardImage`, once per opening (never per move).
 
 ## Option lists
 

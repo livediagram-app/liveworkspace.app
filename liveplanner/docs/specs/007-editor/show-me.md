@@ -1,7 +1,7 @@
 # Show Me
 
 **Show Me** is a guided tour of one surface, run there and then on the surface itself, when the person presses
-the **Show Me** button. It is the on-the-spot cousin of the tours started from the footer's Get Started button (the
+the **Show Me** button. It is the on-the-spot cousin of the tours started from the footer's Learn button (the
 [Plan tour](../026-plan/plan-tour.md), the Forms tour and the Dashboards tour, [Editor tours](editor-tour.md) "Where
 it appears"); like them, Show Me never offers itself. It exists for surfaces where people make something real in
 several steps whose ideas are not visible at a glance, and where the button sits on the surface itself. Dashboard
@@ -11,11 +11,11 @@ records nothing.
 
 ## Domain language
 
-| Term                | Means                                                                       |
-| ------------------- | --------------------------------------------------------------------------- |
-| **Show Me**         | This pattern, and the button that starts it. In the interface: **Show Me**  |
-| **Show Me surface** | A surface that carries a Show Me button (the list below)                    |
-| **mode tour**       | A tab's own tour on the footer's Get Started button (Plan, Forms); not this |
+| Term                | Means                                                                      |
+| ------------------- | -------------------------------------------------------------------------- |
+| **Show Me**         | This pattern, and the button that starts it. In the interface: **Show Me** |
+| **Show Me surface** | A surface that carries a Show Me button (the list below)                   |
+| **mode tour**       | A tab's own tour on the footer's Learn button (Plan, Forms); not this      |
 
 ## Where it lives
 
@@ -31,7 +31,7 @@ A new Show Me surface is added to this table, and its own spec says its steps.
 
 - **Show Me**, with a footprints glyph, drawn like the labelled Help link (`HelpArticleLink` variant
   `labelled`) and placed immediately left of it; a surface with no Help link gains one beside it, linking the
-  surface's help article. Order in a title row: Show Me, Help, then the close cross where there is one.
+  surface's help article. Order in a title row: Show Me, then Help (in the Help and close pill where the row closes, close-button.md "Help and the close, one well").
 - On a phone the button is the glyph alone (its name kept for assistive tech), so a title row keeps its close
   cross on screen.
 - Its hover card, like the Help link's, names it: **Show Me**, "A short tour of this, step by step." (`SHOW_ME_HINT`),

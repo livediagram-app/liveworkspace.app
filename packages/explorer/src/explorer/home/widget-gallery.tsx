@@ -11,6 +11,8 @@ import {
   AtSignIcon,
   CardIcon,
   ClockIcon,
+  CommentIcon,
+  EyeIcon,
   FolderOpenIcon,
   FormIcon,
   ImageIcon,
@@ -26,6 +28,9 @@ import { PinIcon } from './home-icons';
 
 /** The gallery's categories, in the order they show. */
 export const WIDGET_GROUPS = [
+  // The editors' panel's widgets about the item open there, listed first where they are offered (one-explorer.md "The
+  // editors' panel: a mini dashboard").
+  { id: 'item', name: 'This Item' },
   { id: 'work', name: 'Your Work' },
   { id: 'files', name: 'Files and Knowledge' },
   { id: 'people', name: 'People and Activity' },
@@ -35,6 +40,9 @@ export type WidgetGroupId = (typeof WIDGET_GROUPS)[number]['id'];
 
 /** Every widget Add Widget can offer: Home's added kinds and a space Dashboard's own cards. */
 export type GalleryWidget =
+  | 'comments-here'
+  | 'here-now'
+  | 'recent'
   | 'cards'
   | 'waiting'
   | 'due'
@@ -58,6 +66,7 @@ export type GalleryWidget =
 type IconType = ComponentType<{ size?: number }>;
 
 const GROUP_TONE: Record<WidgetGroupId, SceneTone> = {
+  item: 'red',
   work: 'violet',
   files: 'blue',
   people: 'emerald',
@@ -68,6 +77,8 @@ const GROUP_TONE: Record<WidgetGroupId, SceneTone> = {
 export const WIDGET_LOOK: Readonly<
   Record<GalleryWidget, { group: WidgetGroupId; icon: IconType }>
 > = {
+  'comments-here': { group: 'item', icon: CommentIcon },
+  'here-now': { group: 'item', icon: EyeIcon },
   cards: { group: 'work', icon: CardIcon },
   waiting: { group: 'work', icon: AtSignIcon },
   due: { group: 'work', icon: ClockIcon },
@@ -75,6 +86,7 @@ export const WIDGET_LOOK: Readonly<
   automations: { group: 'work', icon: ZapIcon },
   folder: { group: 'files', icon: FolderOpenIcon },
   knowledge: { group: 'files', icon: AskIcon },
+  recent: { group: 'files', icon: ClockIcon },
   changed: { group: 'files', icon: ItemIcon },
   pinned: { group: 'files', icon: PinIcon },
   used: { group: 'files', icon: ClockIcon },
@@ -165,6 +177,35 @@ function Rows({ tone, lead, n = 3 }: { tone: Tone; lead: 'dot' | 'face'; n?: num
 }
 
 const SCENES: Record<GalleryWidget, (tone: Tone) => ReactNode> = {
+  // Comments Here: a thread on the open item, its reply count beside it.
+  'comments-here': (tone) => (
+    <span className={`${PANEL} relative flex w-28 items-start gap-1.5 p-2`}>
+      <span className={`block size-4 shrink-0 rounded-full ${FACES[1]}`} />
+      <span className="flex flex-col gap-1">
+        <Bar w="w-14" />
+        <Bar w="w-10" />
+      </span>
+      <span
+        className={`absolute -top-2 -right-2 rounded-full px-1.5 text-[8px] font-bold leading-4 ${tone.solid}`}
+      >
+        <span className="text-optical-centre">2</span>
+      </span>
+    </span>
+  ),
+  // Here Now: the open item, the faces of who is in it now.
+  'here-now': (tone) => (
+    <span className={`${PANEL} flex items-center gap-2 px-2 py-1.5`}>
+      <span className={`block size-2.5 rounded-full ${tone.dot}`} />
+      <Bar w="w-10" />
+      <span className="flex -space-x-1.5">
+        <Face className={FACES[2]!} />
+        <Face className={FACES[3]!} />
+        <Face className={FACES[0]!} />
+      </span>
+    </span>
+  ),
+  // Recent: what you opened last, the newest on top.
+  recent: (tone) => <Rows tone={tone} lead="dot" />,
   // My Cards: two cards assigned to you, the front one due.
   cards: (tone) => (
     <>

@@ -7,12 +7,12 @@ import { ZOOM_MAX } from '@liveworkspace/workbench/lib/zoom-range';
 import { PANEL_LAYOUT_CHANGED_EVENT } from './panel-layout';
 import { runningStaleBuild } from './server-release';
 import { track } from './telemetry';
+import { helpPathTelemetryId } from '@liveplanner/help-registry/telemetry';
 import { readUserPreferences } from './user-preferences';
 import {
   APP_RECOVERY_FLAG,
   DEBUG_STORAGE_KEY,
   HIDE_CURSORS_KEY,
-  LOCAL_MOVE_DISMISSED_PREFIX,
   OPEN_SETTINGS_EVENT,
   PANEL_PRESENCE_EVENT,
   RELOAD_GUARD_KEY,
@@ -36,9 +36,9 @@ export function bindWorkbench(): void {
     openSettingsEvent: OPEN_SETTINGS_EVENT,
     panelPresenceEvent: PANEL_PRESENCE_EVENT,
     startQueryKey: START_QUERY_KEY,
-    localMoveDismissedPrefix: LOCAL_MOVE_DISMISSED_PREFIX,
     hideCursorsKey: HIDE_CURSORS_KEY,
     splitViewPairPrefix: SPLIT_VIEW_PAIR_PREFIX,
     splitViewFractionKey: SPLIT_VIEW_FRACTION_KEY,
+    helpPathTelemetryId,
   });
 }

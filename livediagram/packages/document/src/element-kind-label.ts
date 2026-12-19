@@ -2,6 +2,7 @@ import { FLOWCHART_STEP_LABEL, flowchartStepTypeOf, isFlowchartStep } from './fl
 import type { Element, ShapeKind } from './index';
 import { eventStormingKindOf } from './event-storming';
 import { CHART_TYPE_LABELS, chartTypeOf } from '@liveworkspace/element-model/chart-types';
+import { iconActsAsShape } from '@liveworkspace/element-model/icon-mode';
 
 // Human-readable name for a shape kind, e.g. 'square' -> 'Square',
 // 'speech-bubble' -> 'Speech Bubble'. Used in selection labels and any
@@ -44,6 +45,9 @@ export function elementKindLabel(el: Element): string {
       // was "Selected Bar Chart", from its stored kind, and an area chart read as a line chart.
       const chart = chartTypeOf(el);
       if (chart) return `${CHART_TYPE_LABELS[chart]} Chart`;
+      // A glyph acting as a shape IS a shape named for its glyph (docs/specs/004-interface-design/iconography.md
+      // "Acts as a shape"): "Selected Folder Shape", never "Selected Icon".
+      if (iconActsAsShape(el)) return `${titleCase(el.iconId ?? 'icon')} Shape`;
       return SHAPE_LABELS[el.shape] ?? titleCase(el.shape);
     }
     case 'text':

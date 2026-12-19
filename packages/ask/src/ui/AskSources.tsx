@@ -5,7 +5,7 @@
 // answer cites as a card, the one whose citation was pressed lit and brought into view. A card goes to its place in the item. Passages are other people's text: drawn as text, the question's
 // words softly marked.
 import { useEffect, useRef } from 'react';
-import { DialogCloseButton } from '@liveworkspace/ui';
+import { HeaderCloseWell, HeaderHelpLink } from '@liveworkspace/ui';
 import { markedParts } from '../answer-parts';
 import type { AskSource } from '../wire';
 import { GoIcon } from './ask-icons';
@@ -135,7 +135,16 @@ export function AskSources({
             {count} {count === 1 ? 'place' : 'places'} for “{question}”
           </p>
         </div>
-        <DialogCloseButton onClick={onClose} />
+        <HeaderCloseWell
+          help={
+            <HeaderHelpLink
+              href="/help/tools/ask-ai/#sources"
+              title="Learn about Ask AI’s sources"
+              description="What each card shows, and going to where an answer came from."
+            />
+          }
+          onClose={onClose}
+        />
       </div>
       <ul className="flex flex-col gap-2 p-3">
         {sources.map((source) => (

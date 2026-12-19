@@ -9,6 +9,7 @@ import { handleApp } from './app-routes';
 import { communityEnabled, type Env } from './env';
 import { json, notFound, preflight, withCors } from './http';
 import { handleForum } from './forum/routes';
+import { handleFeedback } from './feedback/route';
 import { retryForumChecks } from './forum/check';
 import { handlePublic } from './public-routes';
 import { sweepCommunity } from './sweep';
@@ -41,6 +42,7 @@ const routeLabel = createApiRouteLabel(
     'answer',
     'reactions',
     'checks',
+    'feedback',
   ]),
 );
 
@@ -56,6 +58,9 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (!communityEnabled(env)) return notFound();
     return handleApp(request, env, url, path.slice('/app'.length));
   }
+  // Send Feedback (feedback.md): every app's footer and landing page sends here, whether or not the Community is on,
+  // with CORS of its own (liveworkspace.app's pages send it too).
+  if (under(path, '/feedback')) return handleFeedback(request, env);
   if (request.method === 'OPTIONS') return preflight(request, env);
   // Switched off, there is no Community to answer for.
   if (!communityEnabled(env)) return withCors(request, env, notFound());

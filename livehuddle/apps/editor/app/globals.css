@@ -35,6 +35,7 @@
 /* The Automations pictures' motion (docs/specs/013-workspace/automations.md "The screen"), the platform's. */
 @import '@liveworkspace/automations-ui/automation-scenes.css';
 @import '@liveworkspace/workbench/styles/peer-activity.css';
+@import '@liveworkspace/workbench/styles/tools-swap.css';
 
 /* A phone: narrower than `sm`, or a touch screen under 500px tall (one held sideways). The JS twin
  * is PHONE_MEDIA_QUERY (@liveworkspace/workbench/lib/responsive.ts); the two state the same query. Phone-only layout uses
@@ -78,6 +79,9 @@
 @source '../../../../packages/settings-ui/src';
 /* The editor code every editor shares (@liveworkspace/workbench) carries its own utility classes. */
 @source '../../../../packages/workbench/src';
+/* Send Feedback's smiley, window and capture overlay (@liveworkspace/feedback). */
+@source '../../../../packages/feedback/src';
+@source not '../../../../packages/feedback/src/**/*.test.tsx';
 /* Pro's badge, meters, notices and upgrade dialog (@liveworkspace/subscription-ui). They draw only with
  * NEXT_PUBLIC_PRO_ENABLED on, but the classes are generated either way. */
 @source '../../../../packages/subscription-ui/src';

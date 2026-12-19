@@ -70,7 +70,7 @@ Planning happens on tabs of three **kinds**: a **Board tab** (one board, always 
 right-click menu alike), the command palette's **Import…** and Start Planning's **Import** rail entry (an empty tab, above Connect File,
 [Starting a board](plan-mode.md#starting-a-board)) open it; nothing else in the editor offers an
 import of its own beside it. It is headed **Import**, "Choose what to bring in, or drop a file here.", with the
-Import Tabs help link and Close, and opens on its list, focus on the list's first row that can be pressed (Into This
+Help (the Import Tabs article) and Close in one pill, and opens on its list, focus on the list's first row that can be pressed (Into This
 Tab, or Trello when that row is dimmed): the format is the first decision. On a touch screen focus stays on the panel,
 as every dialog's does, so no row lights up unasked.
 

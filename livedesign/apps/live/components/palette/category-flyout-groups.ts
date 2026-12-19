@@ -70,10 +70,8 @@ export function flyoutTagline(categoryId: string, fallback: string): string {
 // the strip's fixed dividers), and the same tile starts the same kind of group whichever mode's layout it is in.
 // A category shows its groups only when every one is named; otherwise it is one block, so a layout whose dividers
 // fall elsewhere (Workshop's Write) never shows half its groups headed and half bare.
+// Shapes has none: its flyout is its gallery, a side each (canvas-and-palette.md "Shapes category").
 const GROUP_NAMES: Readonly<Record<string, string>> = {
-  'shapes:square': 'Basics',
-  'shapes:cylinder': 'Flowchart',
-  'shapes:cloud': 'More Shapes',
   'tools:text-title': 'Text',
   'tools:sticky': 'Notes',
   'tools:pencil': 'Pens',

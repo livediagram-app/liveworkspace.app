@@ -1,4 +1,5 @@
 import {
+  lucideSmile,
   lucideAppWindow,
   lucideBraces,
   lucideChartColumn,
@@ -22,6 +23,11 @@ import { Glyph } from './featureIcons';
  * at the call site, so a support card is never icon-less.
  */
 export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
+  'send-feedback': (
+    <Glyph>
+      <Prims prims={lucideSmile} />
+    </Glyph>
+  ),
   // ---- Developers ----
   // Braces, not angle brackets: `code-blocks` in featureIcons is already `</>`.
   'api-overview': (
@@ -62,6 +68,13 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
     <Glyph>
       <path d="M10 4l1.6 4.4L16 10l-4.4 1.6L10 16l-1.6-4.4L4 10l4.4-1.6Z" />
       <path d="M17.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z" />
+    </Glyph>
+  ),
+  // A cut gem: the paid tier, one step up from Free.
+  pro: (
+    <Glyph>
+      <path d="M6 4h12l3 5-9 11L3 9Z" />
+      <path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" />
     </Glyph>
   ),
   'api-tokens': (

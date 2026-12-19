@@ -18,7 +18,9 @@ import type {
 } from './constants';
 import type { InboxAccessRequest, InboxShare } from './access-requests';
 import type { InboxUpdate } from './updates';
+import type { InboxCourse, InboxSignOff } from './courses';
 import type { InboxCallInvite } from './item-calls';
+import type { ItemEditor, ItemPresence } from './home-dash';
 
 export type ItemSummary = {
   elements?: number;
@@ -32,8 +34,14 @@ export type ItemSummary = {
   hasContent?: boolean;
   // Anyone can find it: listed in a public gallery (livediagram's Community). The Explorer's Public badge.
   public?: boolean;
+  // livedocuments: its first tab's first page's kind, once one is chosen (one-explorer-contracts.md "What an item
+  // pushes"): the Explorer calls it a slide deck, an article, an infographic or flashcards.
+  pageKind?: string;
   [k: string]: unknown;
 };
+
+/** An item's newest `edited` event: who wrote and when (the list read's `lastEdit`). */
+export type ItemLastEdit = { editor: ItemEditor; at: number };
 
 export type TrashReason = 'deleted' | 'empty';
 
@@ -78,6 +86,10 @@ export type Item = {
   useOpens?: number;
   // Most Used only: the opens on each of the window's UTC days, the oldest first and today last (Home's day chart).
   useHistory?: number[];
+  // `GET /items` (every view but the Trash), for the file card's marks: its newest `edited` event, and the live call
+  // about it or in it now; null with none. Absent from any other read.
+  lastEdit?: ItemLastEdit | null;
+  call?: ItemPresence | null;
 };
 
 export type Folder = {
@@ -227,8 +239,8 @@ export type CollabPush = {
 };
 
 /** How a suggested edit changes its page: `replace` swaps the passage `before` for `after`; `append` adds `after` at
- *  the page's end (`before` empty). */
-export type CollabSuggestionKind = 'replace' | 'append';
+ *  the page's end (`before` empty); `remove` takes the passage `before` out (`after` empty). */
+export type CollabSuggestionKind = 'replace' | 'append' | 'remove';
 
 /** A suggested edit waiting on a page (one-explorer-contracts.md "What an item pushes"): an agent's change a person
  *  accepts or dismisses in the app. `ownerId` is the person it waits on, null for the item's owner; `agent` who
@@ -354,6 +366,12 @@ export type InboxResponse = {
   suggestions?: InboxSuggestion[];
   // Updates on pages the reader watches (one-explorer-contracts.md "Inbox"); absent from an index before them.
   updates?: InboxUpdate[];
+  // Open courses asked of the reader and not yet passed (one-explorer-contracts.md "Inbox"); absent from an index
+  // before them.
+  courses?: InboxCourse[];
+  // Sign-offs waiting on the reader in a course (one-explorer-contracts.md "Inbox", "Sign-offs"); absent from an index
+  // before them.
+  signOffs?: InboxSignOff[];
   // A rule's Notify steps to the reader, newest first (automations.md "Steps in other apps"); absent from an index
   // before them.
   notices?: InboxAutomationNotice[];
@@ -524,10 +542,22 @@ export type ItemListQuery = ItemFilters & {
   newest?: number;
   // A first page only: also Home's dashboard (home-dash.ts), Live Now over the past hour, as `dash=1`.
   dash?: boolean;
+  // A first page of `all` or `unsorted` only: also how many items the whole list holds, by app, as `counts` (`counts=1`).
+  counts?: boolean;
 };
 
 /** The count of every space's items beside a first page (`mine`): up to the cap asked, and whether there are more. */
 export type MineCount = { count: number; more: boolean };
+
+/** A space root's counts beside its first page (`counts`), each up to LIST_COUNT_CAP: `total`, how many the whole
+ *  list holds (`more` past the cap); `apps`, the space's items at every depth by app (an app with none left out), what
+ *  each app's Opens in lists (`appsMore` past the cap, the numbers then those of its newest). */
+export type ListCounts = {
+  apps: Partial<Record<App, number>>;
+  appsMore: boolean;
+  total: number;
+  more: boolean;
+};
 
 export type SharedListQuery = ItemFilters & { app?: App; limit?: number; cursor?: string };
 

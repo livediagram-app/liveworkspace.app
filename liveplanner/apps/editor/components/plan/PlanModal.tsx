@@ -7,6 +7,8 @@
 import { useId, type ReactNode } from 'react';
 import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
+import type { HelpArticleKey } from '@/lib/help-articles';
 
 type ShellProps = {
   // The hero header's art, the caller's own (<Dialog>HeroArt.tsx beside it).
@@ -15,6 +17,8 @@ type ShellProps = {
   title: string;
   // One line under the title.
   subtitle?: ReactNode;
+  // The article its Help opens, beside the close in one pill.
+  help: HelpArticleKey;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
@@ -24,6 +28,7 @@ function ShellParts({
   art,
   title,
   subtitle,
+  help,
   onClose,
   children,
   footer,
@@ -36,6 +41,7 @@ function ShellParts({
         titleId={titleId}
         title={title}
         subtitle={subtitle}
+        help={<HelpArticleLink article={help} variant="header" />}
         onClose={onClose}
         underHandle
       />

@@ -1,17 +1,13 @@
 // GET /api/documents/<id>/search?q= (docs/specs/030-knowledgebase/search-and-ask.md "Search"): the knowledgebase's
 // own index, page titles first, then passages, verified pages preferred. No model and no key. Every role, signed in
 // or through a share link; a link confined to one page finds only that page.
-import { newQuestions, queueNewQuestions } from '../document-room/automations/question-events';
 import {
   SEARCH_MAX_QUERY_CHARS,
   foundPassage,
-  questionKey,
   recordRead,
   searchPassages,
-  upsertQuestion,
   type FoundPassage,
   type SearchRow,
-  type SqlStatement,
 } from '@liveknowledge/knowledge';
 import type { KnowledgeSearchResult } from '@liveknowledge/api-schema';
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
@@ -110,22 +106,14 @@ export async function handleKnowledgeSearch(route: KnowledgeRoute): Promise<Resp
         ...(health.has(found.tab) ? { health: health.get(found.tab)! } : {}),
       };
     });
-    // Each result served to an agent is a read of its page; a search that found nothing is a question nobody
-    // could answer (insights.md "Reads", "Questions nobody could answer").
-    const notes: SqlStatement[] = [...new Set(results.map((r) => r.tab))].map((tab) =>
-      recordRead(tab, reader, now),
+    // Each result served to an agent is a read of its page (insights.md "Reads"). A search that found nothing is no
+    // question nobody could answer (Work Tracker 1884): an agent searches by keyword, often several tries for one
+    // need, and its misses filled the list with keywords and, pressed Draft a Page, empty pages. An agent that finds a
+    // real gap says so with `report_gap`.
+    await runAll(
+      ctx.env,
+      [...new Set(results.map((r) => r.tab))].map((tab) => recordRead(tab, reader, now)),
     );
-    const key = questionKey(query);
-    // A scoped search (by label, or a link confined to one page) that finds nothing proves nothing of the rest of the
-    // knowledgebase: no question is recorded.
-    const asked =
-      results.length === 0 && sources.length === 0 && key && !scope && grant.tabScope === null
-        ? [{ key, question: query.trim() }]
-        : [];
-    const fresh = await newQuestions(ctx, asked);
-    if (asked.length > 0) notes.push(...upsertQuestion(key, query.trim(), reader, now));
-    await runAll(ctx.env, notes);
-    await queueNewQuestions(ctx, fresh);
     return json({ results: answered, ...withSources });
   }
   return json({ results: results.map(searchResultOf), ...withSources });

@@ -73,6 +73,8 @@ Share roles as every app applies them.
 | An **API token** of an Editor (agents, MCP, CLI)                                        | Lists, adds, changes, tests and runs rules; never makes or reads an Incoming Webhook |
 |                                                                                         | secret, never picks a connection, never saves a rule holding **Revert to Snapshot**  |
 
+- **The gate is the shared screen.** A guest's Sign In and an Offline item's Sync are the shared Sync and Sign In
+  screens ([sync-and-sign-in-screens.md](../011-workbench/sync-and-sign-in-screens.md)), naming Automations.
 - **A token never picks a connection.** A token's add, change or duplicate of a rule whose message step names a
   connection it did not already name is refused (403 `automation_connection_needs_a_person`): a token may keep the
   connections a rule already has, unchanged, or drop them. Duplicating a rule that names a connection is a person's,
@@ -201,18 +203,18 @@ night" needs, so:
 
 Text in a step may hold values, filled in when the rule runs, picked with **Insert a Value**:
 
-| Value                                     | Reads                                                       |
-| ----------------------------------------- | ----------------------------------------------------------- |
-| `{{item.name}}`                           | the item's name                                             |
-| `{{item.url}}`                            | a link that opens the item                                  |
-| `{{tab.name}}`                            | the run's tab, when the trigger is about one                |
-| `{{tab.url}}`                             | a link that opens that tab                                  |
-| `{{person}}`                              | Who Did It                                                  |
-| `{{comment}}`                             | a comment trigger's text, its opening 500 characters        |
-| `{{rule}}`                                | the rule's name                                             |
-| `{{now}}`, `{{now.date}}`, `{{now ± Nd}}` | the moment, the day, a day shifted, in the rule's time zone |
-| `{{webhook.<path>}}`                      | a field of an Incoming Webhook call's body, by its dot path |
-| `{{summary}}`                             | the text a **Summarise with AI** step before this one made  |
+| Value                                     | Reads                                                                                                                                           |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{{item.name}}`                           | the item's name                                                                                                                                 |
+| `{{item.url}}`                            | a link that opens the item                                                                                                                      |
+| `{{tab.name}}`                            | the run's tab, when the trigger is about one                                                                                                    |
+| `{{tab.url}}`                             | a link that opens that tab                                                                                                                      |
+| `{{person}}`                              | Who Did It                                                                                                                                      |
+| `{{comment}}`                             | a comment trigger's text, its opening 500 characters                                                                                            |
+| `{{rule}}`                                | the rule's name                                                                                                                                 |
+| `{{now}}`, `{{now.date}}`, `{{now ± Nd}}` | the moment, the day, a day shifted, in the rule's time zone                                                                                     |
+| `{{webhook.<path>}}`                      | a field of an Incoming Webhook call's body, by its dot path, its opening 2,000 characters (Work Tracker 1583: room for a paragraph of feedback) |
+| `{{summary}}`                             | the text a **Summarise with AI** step before this one made                                                                                      |
 
 The chip names follow the app: `{{item.name}}` shows as **Plan Name**, **Document Name**, **Design Name** or **Space
 Name**. An unknown value is refused on save (`automation_value_unknown`). Each app adds its own
@@ -376,7 +378,8 @@ rule's author** ([blueprint](blueprints/cross-app.md)):
 - **Picked with the Connect picker**: Recent across apps, filtered to the step's kind, and Shared with Me. A view-only
   item shows disabled with a lock and **View Only**; then a plan asks a board and a column, a knowledgebase a parent
   page, a document a template, a Space a tab. "Only places you can edit can be picked."; the item itself never is.
-  The picker is a modal in the dialog hero header, with its close: titled **Pick a <Kind>**, its line "The step acts
+  The picker is a modal in the dialog hero header, with its Help (the Automations article's Steps in Other Apps) and
+  close in one pill: titled **Pick a <Kind>**, its line "The step acts
   as you, so only what you can edit can be picked.", and art of its own (the rule's bolt reaching across to a file in
   another app; Work Tracker 1706).
 - **Grouped in Add a Step**: the item's own steps, **In Other Apps** (marked New), AI, Send Out. The footer says

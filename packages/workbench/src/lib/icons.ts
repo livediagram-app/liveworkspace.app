@@ -132,8 +132,10 @@ export const ICON_CATEGORIES: IconCategory[] = [
     iconIds: ['spinner', 'gear', 'heartbeat', 'signal'],
   },
   {
+    // Named for what it holds (servers, devices, code), not "Tech": that is the Icons category's Tech side of colour
+    // marks (Work Tracker 1910). The id stays, so a remembered group and the strip's group tile still find it.
     id: 'tech',
-    label: 'Tech',
+    label: 'Computing',
     iconIds: [
       'server',
       'database',
@@ -148,6 +150,11 @@ export const ICON_CATEGORIES: IconCategory[] = [
       'smartphone',
       'browser',
       'router',
+      'network-switch',
+      'firewall',
+      'load-balancer',
+      'message-queue',
+      'laptop',
       'globe',
       'layers',
       'box',

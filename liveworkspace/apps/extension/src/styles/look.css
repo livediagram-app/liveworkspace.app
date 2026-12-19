@@ -6,6 +6,8 @@
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --color-live: #059669;
+  /* The apps' micro step (tailwind-config theme.css), for the Help and close pill's hairline (ui/HelpClose). */
+  --transition-duration-micro: 150ms;
   /* The brand ramp the new tab's hero draws in, livediagram's sky (the platform's own, as tailwind-config's) until
      the hero sets the picked backdrop's app's ramp on itself (newtab/Hero rampVars). */
   --color-brand-50: #f0f9ff;

@@ -26,7 +26,7 @@ team library): it only sends the canvas to the Trash, so a question would guard 
   it back. A delete that fails puts the row back and says so.
 - Deleting the canvas open in the editor (`trashOpenDocument`, `apps/editor/lib/document-delete-undo.ts`, binding the shared `../packages/workbench/src/lib/open-item-delete-undo.ts`) marks it
   deleted first (`../packages/workbench/src/lib/document-tombstones.ts`), so neither the autosave nor the unload flush writes it back, asks
-  the index to delete it, and leaves for the Explorer at `/explorer?trashed=<id>&title=<name>`, which offers the same
+  the index to delete it, and leaves for the Explorer at the folder it was in (Work Tracker 1896, [undo-not-confirm.md "Where the open item's delete lands"](../../../../liveworkspace/docs/specs/022-interface-design/undo-not-confirm.md#where-the-open-items-delete-lands)), at `<folder address>&trashed=<id>&title=<name>`, which offers the same
   Undo on arrival and drops both from the address once read.
 - A team canvas goes to the team's Trash, and its Undo restores it there.
 - Moving the canvas open in the editor to Archived (from the Explorer panel's menus or Change Folder's Archived)

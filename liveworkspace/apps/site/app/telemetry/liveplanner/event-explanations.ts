@@ -798,6 +798,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone searched the functions a Sheet formula can use, from the toolbar’s function picker.',
   'Plan|Selected|Cards':
     'Someone started selecting several cards on a board, to change them together. Counted once per selection, not per card.',
+  'Plan|Merged|Cards':
+    'Someone merged one card into another, picking each field from either side; its comments and links moved to the card kept and it went to the Trash.',
   'Plan|Moved|Cards':
     'Someone moved several selected cards at once, by dragging them as a group, a keyboard move or Move To.',
   'Plan|Changed|Cards':
@@ -839,6 +841,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone saved a card type that now inherits its fields, tabs, states and display from another type.',
   'Plan|Unlinked|CardTypeBase':
     'Someone detached a card type from the type it inherited from, keeping a copy of its settings.',
+  'Plan|Opened|CardImage':
+    'Someone opened a picture on a card full screen in the image viewer (an Image field, Designs or an attachment).',
   'Plan|Opened|CardAskAi':
     'Someone asked Plan AI about a card from the card itself (its Ask AI button or the composer’s Ask AI side).',
   'Plan|Changed|CardLayout':
@@ -1011,6 +1015,12 @@ export const EXACT: Readonly<Record<string, string>> = {
     'A facilitator committed a card into the sprint in a Sprint Planning session, moving it on to its next stage.',
   'Plan|Used|SessionAccepted':
     'A facilitator accepted a bug in a Bug Triage session, moving it on to its accept stage.',
+  'UI|Opened|CatchUp':
+    'Someone opened Catch Up in Tools, to see what other people changed on a plan since their last visit.',
+  'Plan|Used|CatchUpSeen':
+    'Someone pressed Mark All Seen in Catch Up, moving their last visit on the plan to now.',
+  'Plan|Ran|CatchUpSummary':
+    'Someone asked AI for a two-sentence summary of what others changed on a plan, in Catch Up.',
   'Plan|Used|SessionClosed':
     'A facilitator closed a bug with a reason in a Bug Triage session, moving it to its close stage.',
   'Plan|Used|SessionReviewed':
@@ -1026,6 +1036,10 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Plan|Used|SessionStageAdded':
     "A facilitator added a stage to a session's set-up from the empty queue, such as Add Backlog.",
   'Plan|Changed|SessionSetup': "Someone changed a Session tab's set-up from Session Settings.",
+  'Plan|Created|ForecastWidget':
+    'Someone added a Forecast to a Dashboard tab from the Forecast tool, kept there and worked out again as cards move.',
+  'UI|Opened|Forecast':
+    'Someone opened Forecast in Tools, to see when cards will likely be done from the plan’s real weekly throughput.',
   'Plan|Created|SuggestedDashboard':
     'Someone started a dashboard Start Planning suggested for their cards, under For You.',
   'Plan|Changed|DashboardRow': 'Someone added, removed or resized a row on a Dashboard tab.',
@@ -2871,6 +2885,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Plan|Moved':
     'Someone moved a card on a Plan board to another column, row or place, or archived it (Archive).',
   'Plan|Restored': 'Someone brought an archived card back onto the boards.',
+  'Plan|Merged': 'Someone merged one card into another.',
   'Plan|Started': 'Someone started something running on a plan, like a card’s timer.',
   'Plan|Ended': 'Someone stopped something running on a plan, like a card’s timer.',
   'Plan|Removed':

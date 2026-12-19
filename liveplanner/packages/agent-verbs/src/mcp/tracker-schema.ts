@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { TRACKER_SOURCES } from '@liveplanner/items';
 
-const url = z.string().describe('Link that opens the plan in the liveplanner editor.');
+const url = z.string().describe('Opens the plan in the editor.');
 
 export const importBoardShape = {
   content: z

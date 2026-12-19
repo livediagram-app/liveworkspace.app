@@ -68,6 +68,18 @@ export const HELP_ARTICLES = {
   planDashboards: 'plan/dashboards',
   planForms: 'plan/forms',
   planTour: 'plan/plan-tour',
+  // The Help in each feature dialog's Help and close pill (liveworkspace/docs/specs/022-interface-design/close-button.md).
+  planConfigureBoard: 'plan/configure-board',
+  planMergeCards: 'plan/merge-cards',
+  // The Bring Focus invitation's Help (components/dialogs/FocusInviteHost.tsx).
+  planBringEveryoneHere: 'plan/bring-everyone-here',
+  planDescribeAPlan: 'plan/describe-a-plan',
+  planCardFromPhoto: 'plan/card-from-photo',
+  planCalendarFeed: 'plan/calendar-feed',
+  planPublicRoadmap: 'plan/public-roadmap',
+  planEmailToBoard: 'plan/email-to-board',
+  viewAsDiagram: 'collaboration/view-as-diagram',
+  guestIdentity: 'account-and-data/guest-identity',
   // Automations (docs/specs/026-plan/automations.md "The Automations screen": How Rules Work). The Plan section's
   // landing until the Automations article lands; then its own path.
   planAutomations: 'plan/automations',
@@ -97,7 +109,6 @@ export const HELP_ARTICLES = {
   palette: 'plan',
   // Settings
   whatWeCollect: 'privacy-and-security/what-we-collect',
-  offlineMode: 'privacy-and-security/offline-mode',
   // Onboarding / empty states
   keyboardShortcuts: 'tips-and-tricks/keyboard-shortcuts',
   guestVsAccount: 'getting-started/guest-vs-account',
@@ -186,6 +197,46 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   planTour: {
     title: 'Learn about the Plan Tour',
     description: 'What the tour shows you and how replaying works.',
+  },
+  planConfigureBoard: {
+    title: 'Learn about Configure Board',
+    description: 'Start from a suggested layout, then fine-tune any part of the board.',
+  },
+  planMergeCards: {
+    title: 'Learn about merging cards',
+    description: 'Fold a duplicate into the card you keep, choosing what carries over.',
+  },
+  planBringEveryoneHere: {
+    title: 'Learn about Bring Everyone Here',
+    description: 'Why you are asked to look, and what Take me there does.',
+  },
+  planDescribeAPlan: {
+    title: 'Learn about Describe a Plan',
+    description: 'Say how your work runs and AI drafts the columns, card types and rules.',
+  },
+  planCardFromPhoto: {
+    title: 'Learn about adding a card from a photo',
+    description: 'Photograph something and check the card AI suggests for it.',
+  },
+  planCalendarFeed: {
+    title: 'Learn about calendar feeds',
+    description: 'Card dates in Google Calendar, Outlook or Apple Calendar.',
+  },
+  planPublicRoadmap: {
+    title: 'Learn about public roadmaps',
+    description: 'A public page of the cards you choose, with upvotes and ideas.',
+  },
+  planEmailToBoard: {
+    title: 'Learn about Email to Board',
+    description: 'Forward mail to a board’s address and get cards.',
+  },
+  viewAsDiagram: {
+    title: 'Learn about View As Diagram',
+    description: 'Draw a board as a live diagram, its cards in lanes.',
+  },
+  guestIdentity: {
+    title: 'Learn about your name on a plan',
+    description: 'The name others see when you join, and how a guest is known.',
   },
   sharing: {
     title: 'Learn about sharing',
@@ -322,10 +373,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   whatWeCollect: {
     title: 'Learn about what we collect',
     description: "Exactly which anonymous events are sent, and what isn't.",
-  },
-  offlineMode: {
-    title: 'Learn about Offline Mode',
-    description: 'Plans saved only in this browser, and how to sync them.',
   },
   livePresence: {
     title: 'Learn about live presence',

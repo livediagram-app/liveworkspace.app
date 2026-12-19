@@ -6,6 +6,7 @@ import type { Padding, TextAlignX, TextAlignY } from '@liveworkspace/model-core/
 import type { BorderRadius } from '@liveworkspace/model-core/border-style';
 import type { CanvasSurface } from './colour-math';
 import { isConceptShape } from './concept';
+import { iconActsAsShape } from './icon-mode';
 import type { BoxedElement, Element, ShapeElement } from './element';
 import { PEN_INK } from './pen-colours';
 import { SELF_PAINTING_SHAPES } from './self-painting';
@@ -327,7 +328,9 @@ export function supportsFillColor(element: Element): boolean {
   // Technology mark carries its own tile, a line-art glyph is stroke-tinted).
   // The control was inert on both, and picking a colour still wrote to the
   // element, autosaved, logged a change and broadcast an op for nothing.
-  if (element.type === 'shape' && element.shape === 'icon') return false;
+  // A line-art glyph acting as a shape (iconography.md "Acts as a shape") is the exception: it fills its closed
+  // outlines with the element's fill colour, so the swatch does something there.
+  if (element.type === 'shape' && element.shape === 'icon') return iconActsAsShape(element);
   // A stored tab window draws its own still frame (docs/specs/009-elements/tab-window.md, retired).
   if (element.type === 'shape' && element.shape === 'tab-window') return false;
   return element.type !== 'text' && element.type !== 'image';

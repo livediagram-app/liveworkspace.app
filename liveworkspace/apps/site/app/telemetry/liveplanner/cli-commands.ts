@@ -48,6 +48,7 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
     what: 'handing an item back from an AI assistant',
   },
   { type: 'ImageAdd', command: 'image add', what: 'uploading a picture for a plan’s cards' },
+  { type: 'ImageGet', command: 'image get', what: 'saving a picture a plan holds to a file' },
   { type: 'ThreadLs', command: 'thread ls', what: 'listing the comment threads on cards' },
   { type: 'ThreadStart', command: 'thread start', what: 'starting a comment thread on a card' },
   { type: 'ThreadReply', command: 'thread reply', what: 'replying to a card’s comment thread' },

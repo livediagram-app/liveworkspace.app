@@ -34,6 +34,11 @@ export const requestGrant = (
   share: ShareAccess | null,
 ): Promise<GrantOutcome> => indexService.requestGrant(env, caller, planId, share);
 
+// The claims of a grant on `planId` (a fetched one's `grant`), or null for one that doesn't verify: who it names
+// the plan's team and owner as (routes/cross-plan-write.ts, "The same space").
+export const verifyGrant = (env: Env, token: string, planId: string) =>
+  indexService.verifyGrant(env, token, planId);
+
 // The index as a caller reaches it: delegated with this app's key, or with the browser's own bearer.
 export const indexFor: (env: Env, caller: GrantCaller) => IndexClient | null =
   indexService.clientFor;

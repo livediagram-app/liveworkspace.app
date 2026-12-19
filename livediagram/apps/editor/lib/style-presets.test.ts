@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import type { ShapeColorPreset } from './themes';
 import {
   applyArrowPresetToEl,
+  applyContainerToEl,
   applyBorderRadiusToEl,
   applyBorderStrokeToEl,
   applyBorderStyleToEl,
@@ -21,6 +22,7 @@ import {
   applyFillColorToEl,
   applyHeaderFillToEl,
   applyIconWeightToEl,
+  applyIconModeToEl,
   applyRotationToEl,
   applyShadowToEl,
   applyFinishToEl,
@@ -518,5 +520,44 @@ describe('applyFinishToEl (docs/specs/008-canvas/finish.md)', () => {
       const source = el(type);
       expect(applyFinishToEl(source, 'sketch'), type).toBe(source);
     }
+  });
+});
+
+// docs/specs/004-interface-design/iconography.md "Acts as a shape".
+describe('applyIconModeToEl', () => {
+  it('turns a line-art icon into a Shape and back', () => {
+    const icon = el('shape', { shape: 'icon', iconId: 'server' });
+    const shaped = applyIconModeToEl(icon, 'shape');
+    expect(shaped).toMatchObject({ iconMode: 'shape' });
+    expect(applyIconModeToEl(shaped, 'icon')).not.toHaveProperty('iconMode');
+  });
+
+  it('leaves Technology marks and other elements untouched', () => {
+    const tech = el('shape', { shape: 'icon', iconId: 'aws-s3' });
+    expect(applyIconModeToEl(tech, 'shape')).toBe(tech);
+    const text = el('text');
+    expect(applyIconModeToEl(text, 'shape')).toBe(text);
+  });
+});
+
+// docs/specs/009-elements/container-shapes.md "Choosing it": the switch writes `container` on a closed shape only.
+describe('applyContainerToEl', () => {
+  const sq = {
+    id: 's',
+    type: 'shape',
+    shape: 'square',
+    x: 0,
+    y: 0,
+    width: 9,
+    height: 9,
+  } as Element;
+  it('turns a closed shape into a container and back, and leaves others alone', () => {
+    const on = applyContainerToEl(sq, true);
+    expect(on).toMatchObject({ container: true });
+    expect('container' in applyContainerToEl(on, false)).toBe(false);
+    const text = { id: 't', type: 'text', x: 0, y: 0, width: 9, height: 9 } as Element;
+    expect(applyContainerToEl(text, true)).toBe(text);
+    const frame = { ...sq, shape: 'frame' } as Element;
+    expect(applyContainerToEl(frame, true)).toBe(frame);
   });
 });

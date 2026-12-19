@@ -30,7 +30,7 @@ import {
 import { PAGE_MOTIONS } from '@liveworkspace/page-background';
 import { FORM_CHANGES_MAX } from '../forms/form-calls';
 
-const url = z.string().describe('Link that opens the plan in the liveplanner editor.');
+const url = z.string().describe('Opens the plan in the editor.');
 const projectId = z.string().describe('The plan (from find_projects).');
 const tab = z
   .string()
@@ -340,14 +340,12 @@ export const readFormOutput = {
   description: z.string().optional().describe('The line under the heading.'),
   state: z
     .enum(['not_published', 'accepting', 'closed', 'paused', 'suspended'])
-    .describe(
-      'accepting: the link takes responses. paused: published, but responses have nowhere to go.',
-    ),
+    .describe('accepting: taking responses. paused: published, but responses have nowhere to go.'),
   closedReason: z
     .string()
     .optional()
     .describe(
-      'Why a published form is closed: switched_off, closes_at (its time passed), limit (it is full) or monthly_limit (it has taken all the responses it can this month, and opens again by itself).',
+      'Why a published form is closed: switched_off, closes_at (its time passed), limit (it is full) or monthly_limit (full this month; it reopens by itself).',
     ),
   link: z
     .string()
@@ -361,8 +359,8 @@ export const readFormOutput = {
     .record(z.string(), z.string())
     .describe(
       'Where responses go: {to: "board", board, cardType, column, showsOn}, {to: "sheet", sheet} or {to: "nowhere"}. ' +
-        'A board form makes a cardType card in column; board is the first board that shows it and showsOn names ' +
-        'every board that does (absent when none does).',
+        'A board form makes a cardType card in column; board is the first board showing it, showsOn every one ' +
+        '(absent when none).',
     ),
   respondsToProblem: z.string().optional().describe('Why responses cannot land there now.'),
   cardTypeRules: z
@@ -384,7 +382,7 @@ export const readFormOutput = {
     )
     .optional()
     .describe(
-      'Board forms: other card types by an answer, read in order; respondsTo’s card type covers every other answer. Set in the editor.',
+      'Board forms: card types by an answer, in order; respondsTo’s card type covers the rest. Set in the editor.',
     ),
   sections: z
     .array(

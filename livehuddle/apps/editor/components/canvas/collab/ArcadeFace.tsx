@@ -96,6 +96,7 @@ function ArcadeLoading({ onClose }: { onClose: () => void }) {
     <ReaderShell
       title="Moon Mail"
       hero={moonMailHeroArt}
+      help="gamesAndPlay"
       onClose={onClose}
       widthClassName="max-w-[360px]"
       initialFocus="container"

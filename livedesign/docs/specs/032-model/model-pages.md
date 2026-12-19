@@ -181,7 +181,7 @@ to add, and Export stays in its card. For someone who may edit it:
     sphere) and **Base Plate** (60 x 60 x 2 mm); Flat Shapes, each an extrusion 5 mm high: **Disc**, **Diamond**,
     **Pentagon** and **Octagon**. No tile repeats an icon: a star, a heart or a gear is added from Icons. Images: **Image**, the image picker ("Importing a file").
   - **Text**: **Text**, **Number**, **Initials** and **Name Tag** (a rounded plate with words on it, grouped).
-  - **Icons**: livediagram's Icons category, the same groups (Tech, People, Arrows, Nature & Weather...) and search
+  - **Icons**: livediagram's Icons category, the same groups (Computing, People, Arrows, Nature & Weather...) and search
     over the one line-art icon library (no stickers: a colour emoji has no outline to stand up). A pick adds the icon
     traced to its outline, 40 mm across and 5 mm high, named for it, and closes the flyout.
   - **Holes**, each a hole placed on the plate (move it into a solid and group them), under subheadings:
@@ -331,7 +331,8 @@ the longer side is 40 mm, placed in the middle of the view.
 While a model page is in focus, the bottom-right cluster's first strip, between the pinned bar (Edit with AI) and the print estimate, starts
 with **Parts**: a layers glyph and the word (the glyph alone where the cluster drops names), no count, to keep the
 cluster narrow; its label says the count. It
-opens a popover under an illustrated header ("Parts", "Press one to select it") listing every part in the model's order,
+opens a popover under an illustrated header ("Parts", "Press one to select it"; each cluster popover's header ends in
+Help, the Model Pages article, and the close in one pill) listing every part in the model's order,
 each group once as one row where its first part stands. A row shows the part's shape glyph (two squares for a group)
 with a dot of its colour (stripes for a hole), its name, and under it its shape ("Box", "Cylinder hole"), its size
 ("20 x 20 x 20 mm") where its name already says its shape, or "Group of n". With no parts it says "No parts yet. Add one from the palette."
@@ -347,7 +348,8 @@ with a dot of its colour (stripes for a hole), its name, and under it its shape 
 While parts are selected on a model page in focus, the **Part panel** shows. On a desktop it **is the Quick Style
 sidebar** ([Quick Style bar](../008-canvas/quick-style-panel.md) "Where it sits"): docked down the canvas's left as
 Contents docks, flush beside a docked Contents, from below the Toolbar strip to the canvas's foot, its sections
-scrolling inside it; closed with its ×, or by clearing the selection. It is 328 px wide, so a row of filament swatches fits whole. Its
+scrolling inside it; closed with the × in its header's Help and close pill (Help opens Model Pages), or by clearing the
+selection. It is 328 px wide, so a row of filament swatches fits whole. Its
 heading is the part's **Name**, typed in place (a text part's is its words; several parts show their count). Below it
 the Solid or Hole switch, then its sections in order: Text, Colour, Size, Placement (Position and Turn), Finish, and
 the shape's own settings. Every section but Text folds: its heading a button with a chevron, folding and opening
@@ -489,9 +491,9 @@ livediagram's Watch It Built ([watch-it-built.md](../../../../livediagram/docs/s
 on a model page: short replays in which a cursor named **Example**, drawn as a collaborator's, does the key things with
 the real 3D chrome while a person watches.
 
-- **Where.** On a model page an Editor can change (not locked, read-only or embedded), the footer's Get Started button
+- **Where.** On a model page an Editor can change (not locked, read-only or embedded), the footer's Learn button
   offers **Watch It Built** until every topic is taken; the record is the synced 3D Model one, so **Settings › Tours ›
-  3D Model Tour** offers it again. A press opens **Get Started** with the topics, each with its length and a Done tick
+  3D Model Tour** offers it again. A press opens **Learn** with the topics, each with its length and a Done tick
   once taken (kept in the browser).
 - **The topics.** **The Basics** (Add a Box, Size it in the Part panel, Colour it, a Round Hole grouped to cut through
   it, Look from the Top and back Home); **Make a Keyring** (a Key Fob from Badges, where its words are typed, Export);
@@ -501,7 +503,7 @@ the real 3D chrome while a person watches.
   ending it puts the design's model and the selection back as they were. A shield holds the page
   while it plays.
 - **The player**, low over the view above the dock: Example's line for the chapter, Pause and Play, the chapters (a
-  press replays from that chapter's start), **Your Turn** (ends it and comes back to Get Started) and, once done,
+  press replays from that chapter's start), **Your Turn** (ends it and comes back to Learn) and, once done,
   **More Topics**. Escape ends it. Under reduced motion the cursor jumps and the waits are short.
 
 ## Exports

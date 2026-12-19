@@ -1,0 +1,54 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Send Feedback',
+  description:
+    'Tell us how it feels from the smiley in the footer: a feeling, a few words, a capture with all its text blocked out, and an email if you would like a reply.',
+  path: '/help/troubleshooting/send-feedback/',
+});
+
+<ArticleLayout path="troubleshooting/send-feedback" title="Send Feedback" description="Tell us how it feels, or what's in your way, from the smiley in the footer." categoryTitle="Troubleshooting" categorySlug="troubleshooting">
+
+Whether something delights you or gets in your way, you can tell us from <AppName /> itself. Your feedback goes
+straight to the team.
+
+## Send Feedback
+
+1. Click the **Send Feedback** smiley. In the editor and the Explorer it sits in the footer, just left of the
+   notifications bell; on the website it sits under the light and dark switch on the right of the page.
+2. Under **How Do You Feel?**, pick one of **Frustrated**, **Confused**, **Okay**, **Happy** or **Love It**.
+   Click it again to unpick it.
+3. Under **What's Happening?**, say what you were doing, what you liked, or what you expected.
+4. Add a capture of the screen if it helps (see below).
+5. Click **Send Feedback**. It is ready once you have picked a feeling or written something.
+
+You see **Thanks, We've Got It** once it has arrived. If it can't be sent, the window says why and keeps
+everything you wrote, so you can try again.
+
+## Show Us Part of the Screen
+
+Under **Show Us**, click **Capture Part of the Screen**. The window steps aside and the page dims.
+
+- Drag over the part you want, then click **Use This Area** (or press **Enter**).
+- Click **Whole Screen** for the whole window.
+- Click **Cancel** (or press **Escape**) to go back without one.
+
+The window then shows the very image that will be sent. **Retake** chooses again, and **Remove** takes it off.
+
+### Text Is Blocked Out
+
+Every bit of text in a capture is blocked out on your device before anything is sent: each line becomes a grey
+bar, and pictures, videos and drawings are blurred into blocks, so names, numbers and messages never leave your
+screen. What you see in the window is exactly what we see.
+
+## Hearing Back
+
+Turn on **You Can Reply to Me by Email** if you'd like an answer. When you are signed in, your account's email is
+filled in for you, and you can change it. The address is only sent while the switch is on, and we only use it to
+answer this feedback.
+
+With your feedback we also receive the app you sent it from and the page's address (never anything after a `?`
+or `#` in it).
+
+</ArticleLayout>

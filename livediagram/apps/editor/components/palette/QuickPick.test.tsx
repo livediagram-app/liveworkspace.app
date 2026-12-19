@@ -1,0 +1,297 @@
+// @vitest-environment jsdom
+// Quick Pick on the category bar (docs/specs/007-editor/toolbar-layout.md "Quick Pick", Work Tracker 1923): five
+// fixed slots straight after the selection mode, the starters until something is used, a use counted once its element
+// lands, newest first, the oldest dropping off, no duplicates, and each mode its own.
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Element, EditorMode } from '@livediagram/document';
+import { EditorModeProvider } from '@/components/chrome/editor-mode/editor-mode-context';
+import type { PendingDraw } from '@/lib/draw-mode';
+import { PALETTE_DND_MIME } from '@/lib/dnd-mime';
+import { quickPickKey, resetQuickPicks } from '@/lib/quick-pick';
+import { PALETTE_ADD_HANDLER_KEYS, type PaletteAddHandlers } from './palette-add-handlers';
+import { ToolbarPalette } from './ToolbarPalette';
+
+beforeAll(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+});
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  localStorage.clear();
+  resetQuickPicks();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  cleanup();
+  localStorage.clear();
+  resetQuickPicks();
+});
+
+// A tab with `n` elements: Quick Pick reads only how many there are.
+const elements = (n: number) => Array.from({ length: n }, () => ({}) as Element);
+
+function show({
+  mode = 'diagram',
+  pendingDraw = null,
+  count = 0,
+  esBoard = false,
+}: {
+  mode?: EditorMode;
+  pendingDraw?: PendingDraw | null;
+  count?: number;
+  esBoard?: boolean;
+} = {}) {
+  const h = Object.fromEntries(
+    PALETTE_ADD_HANDLER_KEYS.map((k) => [k, vi.fn()]),
+  ) as unknown as PaletteAddHandlers;
+  const ui = (p: { pendingDraw: PendingDraw | null; count: number }) => (
+    <EditorModeProvider value={{ mode, setMode: vi.fn(), canSwitch: true, canEdit: true }}>
+      <ToolbarPalette
+        canvasTool="select"
+        onSetCanvasTool={vi.fn()}
+        canvasEmpty={false}
+        pendingDraw={p.pendingDraw}
+        tabElements={elements(p.count)}
+        esBoard={esBoard}
+        {...h}
+      />
+    </EditorModeProvider>
+  );
+  const view = render(ui({ pendingDraw, count }));
+  let state = { pendingDraw, count };
+  // The editor re-rendering the palette: something armed, an element landed.
+  const update = (next: Partial<typeof state>) => {
+    state = { ...state, ...next };
+    view.rerender(ui(state));
+  };
+  return { h, update };
+}
+
+const quickPick = () => screen.queryByRole('group', { name: 'Quick Pick' });
+const picks = () =>
+  [...quickPick()!.querySelectorAll<HTMLElement>('[data-quick-pick-tile]')].map(
+    (t) => t.dataset.quickPickTile,
+  );
+const pick = (name: string) => within(quickPick()!).getByRole('button', { name });
+const settle = () =>
+  act(() => {
+    vi.advanceTimersByTime(200);
+  });
+
+describe('Quick Pick', () => {
+  it('sits straight after the selection mode, before the first category, with the starters', () => {
+    show();
+    expect(picks()).toEqual([
+      'shapes:square',
+      'shapes:circle',
+      'shapes:diamond',
+      'tools:arrow',
+      'tools:shape-pen',
+    ]);
+    const bar = screen.getByRole('toolbar', { name: 'Palette categories' });
+    // The picks lead the bar's row; the first category comes after them.
+    expect(bar.firstElementChild).toBe(quickPick());
+    const first = bar.querySelector('[data-category-bar-button]')!;
+    expect(quickPick()!.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    // The selection mode comes before them.
+    const mode = screen.getByRole('button', { name: /Selection mode/ });
+    expect(mode.compareDocumentPosition(quickPick()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('shows each pick as the strip’s tile, its key in the corner and its name kept', () => {
+    show();
+    expect(pick('Add Square').textContent).toContain('R');
+    expect(pick('Add Circle').textContent).toContain('O');
+    expect(pick('Add Diamond').textContent).toContain('D');
+    expect(pick('Add Arrow').textContent).toContain('A');
+    expect(pick('Shape Pen').textContent).toContain('6');
+  });
+
+  // On a phone the top row's card grows its 36px items (`w-9`) to 44px; a pick keeps the strip tile's 32px
+  // (`w-[36px] phone:w-8`), so all five fit at rest beside the selection mode. Its key, as every strip tile's, is not
+  // drawn on a touch screen.
+  it('keeps each pick the strip tile’s width on a phone, out of the top row’s 44px growth', () => {
+    show();
+    const square = pick('Add Square');
+    expect(square.className).toMatch(/(^|\s)w-\[36px\](\s|$)/);
+    expect(square.className).toMatch(/\bphone:w-8\b/);
+    expect(square.className).not.toMatch(/(^|\s)w-9(\s|$)/);
+    const key = [...square.querySelectorAll('[aria-hidden]')].find((n) => n.textContent === 'R');
+    expect(key?.textContent).toBe('R');
+    expect(key?.className).toMatch(/\bpointer-coarse:hidden\b/);
+  });
+
+  it('starts Workshop with a Sticky Note in the Shape Pen’s slot', () => {
+    show({ mode: 'workshop' });
+    expect(picks()).toEqual([
+      'shapes:square',
+      'shapes:circle',
+      'shapes:diamond',
+      'tools:arrow',
+      'tools:sticky',
+    ]);
+  });
+
+  it('is not on an event-storming board or in a mode with no category bar', () => {
+    show({ esBoard: true });
+    expect(quickPick()).toBeNull();
+    cleanup();
+    show({ mode: 'draw' });
+    expect(quickPick()).toBeNull();
+  });
+
+  it('places as its tile does: a press arms it, a drag carries it', () => {
+    const { h } = show();
+    fireEvent.click(pick('Add Circle'));
+    expect(h.onAddShape).toHaveBeenCalledWith(
+      'circle',
+      expect.objectContaining({ name: 'Circle' }),
+    );
+    fireEvent.click(pick('Shape Pen'));
+    expect(h.onBeginShapePen).toHaveBeenCalled();
+    expect(pick('Add Square').getAttribute('draggable')).toBe('true');
+  });
+
+  it('puts an element first once it lands, from any category, not on the press', () => {
+    const { update } = show();
+    // Cylinder, pressed in the Shapes gallery: armed, nothing landed yet.
+    fireEvent.click(screen.getByRole('button', { name: 'Shapes' }), { detail: 1 });
+    const rail = screen.getByRole('navigation', { name: 'shapes groups' });
+    fireEvent.click(within(rail).getByRole('button', { name: /^Flowchart/ }));
+    // Fake timers: the switch renders in the click's own act, so the tile is there at once.
+    fireEvent.click(screen.getByRole('button', { name: 'Add Cylinder' }));
+    update({ pendingDraw: { type: 'shape', kind: 'cylinder', name: 'Cylinder' } });
+    expect(picks()[0]).toBe('shapes:square');
+    // It lands.
+    update({ pendingDraw: null, count: 1 });
+    expect(picks()).toEqual([
+      'shapes:cylinder',
+      'shapes:square',
+      'shapes:circle',
+      'shapes:diamond',
+      'tools:arrow',
+    ]);
+    expect(JSON.parse(localStorage.getItem(quickPickKey('diagram'))!)).toEqual(['shapes:cylinder']);
+  });
+
+  it('counts nothing for a press put down again', () => {
+    const { update } = show();
+    fireEvent.click(pick('Add Diamond'));
+    update({ pendingDraw: { type: 'shape', kind: 'diamond', name: 'Diamond' } });
+    update({ pendingDraw: null });
+    // Something else lands later (a paste): not the diamond.
+    update({ count: 1 });
+    expect(localStorage.getItem(quickPickKey('diagram'))).toBeNull();
+  });
+
+  it('counts a tile armed by its key, as it lands', () => {
+    const { update } = show();
+    update({ pendingDraw: { type: 'text' } });
+    update({ pendingDraw: null, count: 1 });
+    expect(picks()[0]).toBe('tools:text');
+  });
+
+  it('moves one already there to the front, never twice, and nothing drops off', () => {
+    const { update } = show();
+    fireEvent.click(pick('Add Arrow'));
+    update({ pendingDraw: { type: 'arrow' } });
+    update({ pendingDraw: null, count: 1 });
+    expect(picks()).toEqual([
+      'tools:arrow',
+      'shapes:square',
+      'shapes:circle',
+      'shapes:diamond',
+      'tools:shape-pen',
+    ]);
+  });
+
+  it('keeps up to five, newest first, the one used longest ago dropping off', () => {
+    const { update } = show();
+    const used: [PendingDraw, string][] = [
+      [{ type: 'text' }, 'tools:text'],
+      [{ type: 'table' }, 'tools:table'],
+      [{ type: 'shape', kind: 'cylinder' }, 'shapes:cylinder'],
+      [{ type: 'shape', kind: 'star' }, 'shapes:star'],
+      [{ type: 'shape', kind: 'hexagon' }, 'shapes:hexagon'],
+      [{ type: 'shape', kind: 'cloud' }, 'shapes:cloud'],
+    ];
+    let count = 0;
+    for (const [pendingDraw] of used) {
+      update({ pendingDraw });
+      update({ pendingDraw: null, count: ++count });
+    }
+    expect(picks()).toEqual([
+      'shapes:cloud',
+      'shapes:hexagon',
+      'shapes:star',
+      'shapes:cylinder',
+      'tools:table',
+    ]);
+  });
+
+  it('counts a tile dragged out of the palette once it lands, and not a drag let go elsewhere', () => {
+    const { update } = show();
+    const data = new Map([[PALETTE_DND_MIME, 'star']]);
+    const dataTransfer = {
+      getData: (t: string) => data.get(t) ?? '',
+      setData: (t: string, v: string) => data.set(t, v),
+    };
+    const root = document.querySelector('[data-toolbar-palette]')!;
+    fireEvent.dragStart(root, { dataTransfer });
+    update({ count: 1 });
+    fireEvent.dragEnd(root);
+    settle();
+    expect(picks()[0]).toBe('shapes:star');
+    // A drag let go off the canvas: nothing lands, and a later element is not it.
+    data.set(PALETTE_DND_MIME, 'cloud');
+    fireEvent.dragStart(root, { dataTransfer });
+    fireEvent.dragEnd(root);
+    settle();
+    update({ count: 2 });
+    expect(picks()[0]).toBe('shapes:star');
+  });
+
+  it('keeps each mode’s own picks, and only what that mode offers', () => {
+    localStorage.setItem(quickPickKey('diagram'), JSON.stringify(['bpmn:task']));
+    localStorage.setItem(quickPickKey('workshop'), JSON.stringify(['bpmn:task', 'tools:frame']));
+    resetQuickPicks();
+    show();
+    expect(picks()[0]).toBe('bpmn:task');
+    cleanup();
+    // Workshop offers no BPMN: its own recent leads, the starters fill the rest.
+    show({ mode: 'workshop' });
+    expect(picks()).toEqual([
+      'tools:frame',
+      'shapes:square',
+      'shapes:circle',
+      'shapes:diamond',
+      'tools:arrow',
+    ]);
+  });
+
+  it('walks its picks with the arrow keys, Right from the last moving on to the first category', () => {
+    show();
+    pick('Add Square').focus();
+    fireEvent.keyDown(pick('Add Square'), { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(pick('Add Circle'));
+    fireEvent.keyDown(pick('Add Circle'), { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(pick('Add Square'));
+    fireEvent.keyDown(pick('Add Square'), { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(pick('Shape Pen'));
+    fireEvent.keyDown(pick('Shape Pen'), { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Shapes' }));
+    // Any other key is the tile's own.
+    fireEvent.keyDown(pick('Add Square'), { key: 'Enter' });
+  });
+});

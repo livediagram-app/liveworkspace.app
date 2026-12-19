@@ -11,8 +11,8 @@ import { PROJECT_FORMAT, PROJECT_FORMAT_HEADER } from './project-format';
 
 // docs/specs/016-platform/new-version-prompt.md "The project format number".
 describe('the project format number', () => {
-  it('is 10, card conditions, carried in one header', () => {
-    expect(PROJECT_FORMAT).toBe(10);
+  it('is 11, cross-plan Card fields, carried in one header', () => {
+    expect(PROJECT_FORMAT).toBe(11);
     expect(PROJECT_FORMAT_HEADER).toBe('X-Liveplanner-Format');
   });
 });
@@ -184,7 +184,13 @@ const READS: Readonly<
   },
 };
 // Format 8 adds a card type's prefix and no field kind or calculation.
-const READS_NOW: typeof READS = { ...READS, 8: READS[7]!, 9: READS[7]!, 10: READS[7]! };
+const READS_NOW: typeof READS = {
+  ...READS,
+  8: READS[7]!,
+  9: READS[7]!,
+  10: READS[7]!,
+  11: READS[7]!,
+};
 
 describe('a new card field kind or calculation bumps the format', () => {
   it('reads exactly the kinds and calculations this format names', () => {
@@ -271,12 +277,15 @@ const TYPE_SHAPE_10 = {
   type: [...TYPE_SHAPE_9.type, 'entryConditions'].sort(),
   tab: [...TYPE_SHAPE_9.tab, 'showWhen'].sort(),
 };
+// Format 11 adds a Card field's plan (docs/specs/026-plan/item-types.md "Card fields across plans").
+const TYPE_SHAPE_11 = { ...TYPE_SHAPE_10, field: [...TYPE_SHAPE_10.field, 'linkPlan'].sort() };
 const KEYS: Readonly<Record<number, typeof TYPE_SHAPE>> = {
   6: TYPE_SHAPE,
   7: TYPE_SHAPE_7,
   8: TYPE_SHAPE_8,
   9: TYPE_SHAPE_9,
   10: TYPE_SHAPE_10,
+  11: TYPE_SHAPE_11,
 };
 
 describe("a new key in a card type's stored shape bumps the format", () => {

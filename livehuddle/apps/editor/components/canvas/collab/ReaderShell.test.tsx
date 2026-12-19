@@ -16,6 +16,7 @@ describe('the reader (docs/specs/008-canvas/avatar-mode.md "The reader")', () =>
       <ReaderShell
         title="Kitchen"
         hero={noticeBoardHeroArt}
+        help="virtualOffice"
         subtitle={<span>In Use</span>}
         footer={<button type="button">Knock</button>}
         onClose={() => {}}
@@ -33,7 +34,12 @@ describe('the reader (docs/specs/008-canvas/avatar-mode.md "The reader")', () =>
   it("looks like every dialog: the hero header with the piece's art, its title and its close button", () => {
     const onClose = vi.fn();
     render(
-      <ReaderShell title="Notice Board" hero={noticeBoardHeroArt} onClose={onClose}>
+      <ReaderShell
+        title="Notice Board"
+        hero={noticeBoardHeroArt}
+        help="virtualOffice"
+        onClose={onClose}
+      >
         <p>Notes</p>
       </ReaderShell>,
     );
@@ -49,18 +55,24 @@ describe('the reader (docs/specs/008-canvas/avatar-mode.md "The reader")', () =>
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the Screen's dark bar, its close the circled X in white", () => {
+  it("keeps the Screen's dark bar, its Help and close the pill in its dark tone", () => {
     const onClose = vi.fn();
     render(
-      <ReaderShell title="Screen" tone="dark" onClose={onClose}>
+      <ReaderShell title="Screen" tone="dark" help="screen" onClose={onClose}>
         <p>Video</p>
       </ReaderShell>,
     );
     expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
-    const close = within(screen.getByRole('dialog', { name: 'Screen' })).getByRole('button', {
-      name: 'Close',
-    });
-    expect(close.className).toMatch(/\bsize-11\b.*\bbg-white\/10\b/);
+    const dialog = screen.getByRole('dialog', { name: 'Screen' });
+    const well = dialog.querySelector<HTMLElement>('[data-header-close-well]')!;
+    expect(well.getAttribute('data-tone')).toBe('dark');
+    expect(well.className).toMatch(/\bbg-white\/10\b/);
+    const help = dialog.querySelector<HTMLElement>('[data-header-help]')!;
+    expect(help.getAttribute('href')).toMatch(/palette\/screen/);
+    expect(help.className).toMatch(/\btext-white\b/);
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    expect(close.className).toMatch(/\bsize-11\b/);
+    expect(close.className).toMatch(/\brounded-r-full\b/);
     fireEvent.click(close);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -68,7 +80,12 @@ describe('the reader (docs/specs/008-canvas/avatar-mode.md "The reader")', () =>
   it('Escape closes it', () => {
     const onClose = vi.fn();
     render(
-      <ReaderShell title="Notice Board" hero={noticeBoardHeroArt} onClose={onClose}>
+      <ReaderShell
+        title="Notice Board"
+        hero={noticeBoardHeroArt}
+        help="virtualOffice"
+        onClose={onClose}
+      >
         <p>Times</p>
       </ReaderShell>,
     );
@@ -94,7 +111,12 @@ function Walk({ reader, onMove }: { reader: boolean; onMove: (what: string) => v
     onBurst: () => onMove('burst'),
   });
   return reader ? (
-    <ReaderShell title="Notice Board" hero={noticeBoardHeroArt} onClose={() => {}}>
+    <ReaderShell
+      title="Notice Board"
+      hero={noticeBoardHeroArt}
+      help="virtualOffice"
+      onClose={() => {}}
+    >
       <input aria-label="Add a note" value={text} onChange={(e) => setText(e.target.value)} />
     </ReaderShell>
   ) : null;

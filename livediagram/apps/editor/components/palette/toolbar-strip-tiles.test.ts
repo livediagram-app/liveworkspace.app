@@ -12,6 +12,7 @@ import {
   phoneStripTileLimit,
   stripTilesFor,
 } from './toolbar-strip-tiles';
+import type { ShapesSide } from '@liveworkspace/workbench/components/palette/shapes-sides';
 
 const NONE = { hasImage: true };
 // Diagram mode's Popular, as its palette layout fills it.
@@ -33,9 +34,9 @@ describe('stripTilesFor', () => {
   });
 
   it('always offers More for the categories whose body is more than tiles', () => {
-    // The two searchable catalogues and My shapes (no strip tiles of its own) can only be fully
-    // reached through More.
-    for (const id of ['icons', 'technology', 'brands', 'my-shapes']) {
+    // The searchable galleries (Icons and Shapes, each with its sides) and My shapes (no strip tiles of its own) can
+    // only be fully reached through More.
+    for (const id of ['icons', 'shapes', 'my-shapes']) {
       expect(stripTilesFor(id, NONE).hasMore, id).toBe(true);
     }
   });
@@ -57,15 +58,52 @@ describe('stripTilesFor', () => {
 
   // docs/specs/007-editor/toolbar-layout.md: using a tile never reorders the strip.
   it('keeps the category\u2019s own order, the first tiles on the strip and the rest behind More', () => {
-    const own = tilesForCategory('shapes').map((t) => t.id);
-    const strip = stripTilesFor('shapes', NONE);
+    const own = tilesForCategory('draw').map((t) => t.id);
+    const strip = stripTilesFor('draw', { ...NONE, limit: 4 });
     expect(strip.hasMore).toBe(true);
     expect(strip.tiles.map((t) => t.id)).toEqual(own.slice(0, strip.tiles.length));
   });
 
+  // canvas-and-palette.md "Shapes category": the strip shows the side the gallery shows, More the whole gallery.
+  it('shows the Shapes side the gallery shows, Basic until another is picked', () => {
+    const ids = (side?: ShapesSide) =>
+      stripTilesFor('shapes', { ...NONE, ...(side ? { shapesSide: side } : {}) }).tiles.map(
+        (t) => t.id,
+      );
+    expect(ids()).toEqual([
+      'shapes:square',
+      'shapes:circle',
+      'shapes:diamond',
+      'shapes:triangle',
+      'shapes:hexagon',
+    ]);
+    expect(ids('flowchart')).toEqual([
+      'shapes:stadium',
+      'shapes:square',
+      'shapes:diamond',
+      'shapes:parallelogram',
+      'shapes:document',
+      'shapes:cylinder',
+      'shapes:trapezoid',
+      'shapes:hexagon',
+      'shapes:circle',
+    ]);
+    // BPMN is Diagram mode's alone: its layout hands Shapes the BPMN tiles; without them the strip shows Basic.
+    const diagramShapes = paletteCategoriesFor('diagram').find((c) => c.id === 'shapes')!.tiles!;
+    const bpmn = stripTilesFor('shapes', { ...NONE, tiles: diagramShapes, shapesSide: 'bpmn' });
+    expect(bpmn.tiles.length).toBeGreaterThan(0);
+    expect(bpmn.tiles.every((t) => t.id.startsWith('bpmn:'))).toBe(true);
+    expect(ids('bpmn')[0]).toBe('shapes:square');
+    expect(ids('other')).toEqual(['shapes:star', 'shapes:cloud', 'shapes:speech-bubble']);
+    // A side's tiles carry none of the old flat list's dividers.
+    expect(stripTilesFor('shapes', { ...NONE, shapesSide: 'flowchart' }).dividersAfter.size).toBe(
+      0,
+    );
+    expect(stripTilesFor('shapes', NONE).hasMore).toBe(true);
+  });
+
   // "Fixed dividers": each category's groups, between the tiles shown.
   it.each([
-    ['shapes', ['shapes:diamond', 'shapes:stadium']],
     ['write', ['tools:text']],
     ['draw', ['tools:highlighter', 'tools:polygon']],
     ['devices', ['devices:laptop']],
@@ -86,9 +124,11 @@ describe('stripTilesFor', () => {
   });
 
   it('gives a divided category one tile less when it overflows, to make room', () => {
-    const shapes = stripTilesFor('shapes', NONE);
-    expect(shapes.hasMore).toBe(true);
-    expect(shapes.tiles).toHaveLength(STRIP_TILE_LIMIT - 1);
+    // Draw divides after the highlighter (its fourth tile): with room for five tiles, four and the divider fit.
+    const draw = stripTilesFor('draw', { ...NONE, limit: 5 });
+    expect(draw.hasMore).toBe(true);
+    expect(draw.tiles).toHaveLength(4);
+    expect([...draw.dividersAfter]).toEqual(['tools:highlighter']);
   });
 
   it('spends part-tile slack on a divider rather than a whole tile', () => {
@@ -197,18 +237,5 @@ describe('stripCrowdsCorners', () => {
 
   it('ignores an empty corner', () => {
     expect(stripCrowdsCorners(strip, [{ left: 800, right: 800 }])).toBe(false);
-  });
-});
-
-describe('stripTilesFor: Brands (docs/specs/010-palette/brand-icons.md)', () => {
-  it('shows the first marks once they have loaded, each placing as a technology mark', async () => {
-    const { ensureBrandIcons } = await import('@liveworkspace/workbench/lib/icon-registry');
-    await ensureBrandIcons();
-    const { tiles, hasMore } = stripTilesFor('brands', NONE);
-    expect(tiles.length).toBeGreaterThan(0);
-    expect(tiles[0]!.id).toBe('brand:brand-atlassian');
-    expect(tiles[0]!.action).toEqual({ type: 'tech-icon', iconId: 'brand-atlassian' });
-    expect(tiles[0]!.section).toBe('brands');
-    expect(hasMore).toBe(true);
   });
 });

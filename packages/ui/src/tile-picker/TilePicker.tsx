@@ -151,6 +151,7 @@ export function TilePicker<K extends string>({
   current,
   onPick,
   onClose,
+  help,
   dialog: Dialog = DialogShell,
 }: {
   title: string;
@@ -167,6 +168,8 @@ export function TilePicker<K extends string>({
   current?: K | undefined;
   onPick: (key: K) => void;
   onClose: () => void;
+  // Its Help, the app's help link in its `header` look (or a HeaderHelpLink), in the pill with the close.
+  help?: ReactNode;
   // The dialog it opens in: an editor's modal-guarded one, else the shared shell.
   dialog?: ComponentType<DialogProps>;
 }) {
@@ -273,16 +276,18 @@ export function TilePicker<K extends string>({
       initialFocus="first"
       className="max-h-[min(44rem,calc(100dvh-2rem))] overflow-hidden"
     >
-      {/* The dialog hero header (dialog-hero-header.md), under the sheet's handle on a phone. Only the close stands
-          beside the title, so the centre piece moves out to 6rem from the edge, 28px clear of the close. */}
+      {/* The dialog hero header (dialog-hero-header.md), under the sheet's handle on a phone. Only Help and the close
+          stand beside the title, so the centre piece moves out to 9rem from the edge (6rem with the close alone),
+          28px clear of them. */}
       <HeroDialogHeader
         art={art}
         titleId={titleId}
         title={title}
         subtitle={line}
+        help={help}
         onClose={onClose}
         underHandle
-        className="[--hero-centre-end:6rem]"
+        className={help ? '[--hero-centre-end:9rem]' : '[--hero-centre-end:6rem]'}
       />
       <div className="flex flex-col gap-3 border-b border-slate-100 px-6 py-3 dark:border-slate-800">
         <SearchInput
@@ -312,7 +317,7 @@ export function TilePicker<K extends string>({
                 type="button"
                 aria-pressed={active === n.id}
                 onClick={() => jump(n.id)}
-                className={`inline-flex h-[30px] shrink-0 cursor-pointer items-center rounded-full border px-3 text-[12px] font-medium transition ${active === n.id ? CHIP_ON : CHIP_OFF}`}
+                className={`inline-flex h-11 shrink-0 cursor-pointer items-center rounded-full border px-3.5 text-[13px] font-medium transition ${active === n.id ? CHIP_ON : CHIP_OFF}`}
               >
                 <span className="text-optical-line">{n.name}</span>
               </button>

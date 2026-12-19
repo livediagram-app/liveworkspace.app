@@ -139,7 +139,7 @@ password, or removes it.
 
 The Inbox ([one-explorer-contracts.md "Inbox"](one-explorer-contracts.md#inbox)) lists each open request on an item
 the reader manages, newest first: `accessRequests` beside its threads, actions and forms. It asks something of the
-reader, so it counts in the Inbox's badge (the sidebar's, the rail's and every editor's Inbox button).
+reader, so it counts in the Inbox's badge (the sidebar's, the editors' panel's Inbox link and every editor's Inbox button).
 
 - A request whose requester has since come to reach the item through a live link (granted elsewhere, or sent a
   link) is not listed.

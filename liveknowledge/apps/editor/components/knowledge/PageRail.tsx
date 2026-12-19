@@ -6,6 +6,8 @@
 import { PageRailSuggestions } from './suggestions/PageRailSuggestions';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HoverCard } from '@liveknowledge/ui';
+import { HeaderCloseWell } from '@liveworkspace/ui';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { railStampOf as stampOf } from '@/lib/knowledge/page-makers';
 import { BottomSheet } from '@liveworkspace/workbench/components/primitives/BottomSheet';
 import {
@@ -27,7 +29,7 @@ import { scrollToHeading } from '@/lib/knowledge/scroll-to-heading';
 import { flashBlock } from '@/lib/knowledge/go-to-block';
 import { useSlideOut } from '@/lib/ui/use-slide-out';
 import { TOP_ROW_HEIGHT_VAR } from '@/components/chrome/KnowledgeTopRow';
-import { CloseIcon, PageInfoIcon } from './knowledge-icons';
+import { PageInfoIcon } from './knowledge-icons';
 import { OnThisPage } from './OnThisPage';
 import { PageActivity, PageHealthCard } from './PageHealthCard';
 import { PageWatchButton } from '@/components/page-watch/PageWatchButton';
@@ -130,7 +132,6 @@ function PageRailSections({ docked }: { docked: boolean }) {
   const writing = useEditorChrome((s) => writingOf(s.activeTab), sameWriting);
   const page = usePageKnowledge();
   const { people, nameOf } = useKnowledgePeople();
-  const score = usePageHealthScore(page);
   const reading = useCurrentHeading(writing.headings);
   // The heading picked in On This Page is current at once and stays so through its scroll, until the reader scrolls
   // the page themselves (WI-1359).
@@ -185,6 +186,7 @@ function PageRailSections({ docked }: { docked: boolean }) {
     (id: string | undefined) => (id ? colors?.[id] : undefined),
     [colors],
   );
+  const score = usePageHealthScore(page, people, nameOf, colorOf);
   const activity = (
     <PageActivity
       now={page.now}
@@ -411,15 +413,13 @@ export function PageRailButton({ sheet }: { sheet: boolean }) {
           style={{ width: PAGE_RAIL_WIDTH }}
           className="absolute right-0 top-full z-[var(--z-toolbar)] mt-2 max-h-[70vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 shadow-lg motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:-translate-y-1 motion-safe:starting:opacity-0 dark:border-slate-800 dark:bg-slate-900"
         >
+          {/* Help and the close, one pill (liveworkspace/docs/specs/022-interface-design/close-button.md). */}
           <div className="mb-2 flex justify-end">
-            <button
-              type="button"
-              aria-label="Close Page Info"
-              onClick={close}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-            >
-              <CloseIcon />
-            </button>
+            <HeaderCloseWell
+              help={<HelpArticleLink article="pageHealth" variant="header" />}
+              onClose={close}
+              closeLabel="Close Page Info"
+            />
           </div>
           <PageRailBody />
         </div>

@@ -21,6 +21,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ brand                    every app's logo drawn once: the Living Prism and wordmark, as React and as SVG strings
 │  ├─ capture                  a browser's microphone and camera: the constraints, the device list and picker, the level meter, for livehuddle's calls and the walkthroughs
 │  ├─ cli-kit                  a product CLI's shared modules, and the one CLI's identity (suite.ts): the io shape, exit codes and errors, config.toml, XDG paths, debug lines, credentials and the keychain, OAuth sign-in, the api transport, PNG pictures; each product binds its names
+│  ├─ feedback                 Send Feedback in every footer and landing page (liveworkspace/docs/specs/007-community/feedback.md): the report's contract and webhook body, the window, the capture overlay and the redacted capture
 │  ├─ help-registry            the one help centre's catalogue (every app's articles, with the apps each applies to), its scopes, links, search and telemetry ids; each product's @<product>/help-registry is its app's slice
 │  ├─ explorer                 the One Explorer UI over the index, rendered at every app's /explorer
 │  ├─ icons                    the line-art, Technology and sticker catalogues, the vendored Lucide glyphs, and their SVG markup
@@ -63,7 +64,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ telemetry                the telemetry contract: apps, batch format, dashboard summary
 │  ├─ telemetry-client         the browser side of telemetry, which each product binds to its app
 │  ├─ trusted-types            the Trusted Types policies, boot script, header and HTML sanitiser every app's pages share
-│  ├─ ui                       the design system: buttons, fields, dialogs, menus, the back bar, hints, optical primitives, hooks,
+│  ├─ ui                       the design system: buttons, fields, dialogs, the image viewer, menus, the back bar, hints, optical primitives, hooks,
 │  │                           chrome icons, appearance, browser repair, voice input on AI prompt fields and the site chrome a product binds
 │  ├─ vector-export            the PDF writer every product's export loads on demand: SVG drawn as vectors, letters outlined, a text layer, tags
 │  ├─ walkthrough              recorded narrations in the four canvas apps: the recorder, the event timeline, the player, the Tools row and its panel, the dock and the bubble
@@ -502,7 +503,7 @@ Each step is its own PR, and both products build and pass their tests after ever
      path as its own subpath, with its tests: about 10,200 lines in `packages/workbench` and about 24,900 fewer across
      the editors. Where copies differed, the newer one won. Where a module held a product key or event name, it now
      reads a binding (`openSettingsEvent`, `panelPresenceEvent`, `panelLayoutEvent`, `startQueryKey`,
-     `localMoveDismissedPrefix`, and the optional `emptyCardDismissedKey`, `formatConfigKey` and `spotlightConfigKey`),
+     and the optional `emptyCardDismissedKey`, `formatConfigKey` and `spotlightConfigKey`),
      with the values unchanged in each `lib/workbench-keys.ts`. A value only one component reads became a prop
      (`E2EAuthBridge`'s `sessionKey`). A drag type that a product's drop targets match lives beside `ICON_DND_MIME` in
      that product's `lib/icons.ts`. `useCanvasLongTaskLog` takes the editor's gesture reader, and livediagram's `crc32`

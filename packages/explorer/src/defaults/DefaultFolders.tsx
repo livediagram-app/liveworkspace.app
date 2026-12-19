@@ -34,6 +34,7 @@ import {
   type DefaultFolderOption,
 } from './entries';
 import { usePlacementDefaults, type PlacementDefaultsStore } from './usePlacementDefaults';
+import { ExplorerHelp } from '../help-articles';
 
 type Lists = {
   folders: readonly Folder[];
@@ -208,6 +209,7 @@ function DefaultFolderPickerDialog({
         titleId={titleId}
         title={title}
         subtitle={`New ${entry.noun} you make without choosing a place are saved here.`}
+        help={<ExplorerHelp article="defaultFolders" />}
         onClose={onClose}
       />
       <div className="flex-1 overflow-y-auto px-5 py-4">
@@ -264,6 +266,7 @@ export function DefaultFoldersDialog({ onClose }: { onClose: () => void }) {
         titleId={titleId}
         title="Default Folders"
         subtitle={`Where new ${kind.lowerMany} go when you make one without choosing a place.`}
+        help={<ExplorerHelp article="defaultFolders" />}
         onClose={onClose}
       />
       <div className="px-5 py-4">

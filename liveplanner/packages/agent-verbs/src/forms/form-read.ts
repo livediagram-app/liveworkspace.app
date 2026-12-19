@@ -159,7 +159,9 @@ export function readFormOf(input: {
   if (live) {
     reason = closedReason(form, {
       open: live.open,
-      responses: link!.responses,
+      // The Response Limit counts responses received; `responses` is the count still held (forms.md "The response
+      // count"). An api from before that sent only `responses`, which was it.
+      responses: link!.received ?? link!.responses,
       now: input.now ?? Date.now(),
       // With Pro on, the api says whether its owner's month of responses is used.
       ...(link!.month ? { monthFull: link!.month.full } : {}),

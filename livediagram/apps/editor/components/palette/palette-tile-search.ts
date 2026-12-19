@@ -132,8 +132,9 @@ function searchOnlyTiles(): PaletteTileDef[] {
   return searchOnly;
 }
 
-// A category's old names, by the tiles it holds in any mode (palette-categories `aliases`): a tile is found by the
-// name its category used to wear, so renaming Concepts to Diagrams loses nobody who still types "concepts".
+// A renamed category's names, by the tiles it holds in any mode (palette-categories `label` and `aliases`): a tile is
+// found by the name its category wears and the one it used to, so renaming Concepts to Diagrams loses nobody who still
+// types "concepts", and renaming Pen back to Draw (Work Tracker 1921) finds the pens by "draw" and "pen" alike.
 let aliasesByTile: Map<string, string> | null = null;
 function categoryAliases(tileId: string): string {
   if (!aliasesByTile) {
@@ -141,7 +142,8 @@ function categoryAliases(tileId: string): string {
     for (const mode of Object.keys(PALETTE_LAYOUTS) as EditorMode[])
       for (const c of paletteCategoriesFor(mode, { esBoard: true }))
         for (const t of c.tiles ?? [])
-          if (c.aliases) aliasesByTile.set(t.id, `${aliasesByTile.get(t.id) ?? ''} ${c.aliases}`);
+          if (c.aliases)
+            aliasesByTile.set(t.id, `${aliasesByTile.get(t.id) ?? ''} ${c.label} ${c.aliases}`);
   }
   return aliasesByTile.get(tileId) ?? '';
 }

@@ -11,40 +11,25 @@ type PaletteLayoutEntry = {
   // A PALETTE_CATEGORIES id: the glyph, and the label, blurb and band.
   id: string;
   description?: string;
-  // Icons only: whether it offers the stickers too, as its Stickers side (IconsCategoryTab).
-  stickers?: true;
 };
 
 type PaletteLayout = {
   categories: readonly PaletteLayoutEntry[];
 };
 
-// Icons where a layout offers the stickers too: its line under the flyout's name says so.
-const ICONS_WITH_STICKERS =
-  'Single-colour glyphs for any idea, and colour stickers to react, mark status and celebrate.';
-
 // The categories whose body is its own content rather than a list of tiles.
-export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set(['icons', 'brands']);
+export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set(['icons']);
 
 // What a drawing on a knowledgebase page is drawn with (docs/specs/030-knowledgebase/page-surface.md): shapes, words,
-// the concept graphics with the Sankey, and the glyphs with their stickers. Pictures, charts, tables and embeds are
+// the concept graphics with the Sankey, and every mark (Icons, with its Tech, Brands and Stickers sides). Pictures, charts, tables and embeds are
 // the writing's own, added from Insert and the slash menu.
 export const PALETTE_LAYOUT: PaletteLayout = {
-  categories: [
-    { id: 'shapes' },
-    { id: 'write' },
-    { id: 'concepts' },
-    { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
-    // The tools a team works in (docs/specs/010-palette/brand-icons.md).
-    { id: 'brands' },
-  ],
+  categories: [{ id: 'shapes' }, { id: 'write' }, { id: 'concepts' }, { id: 'icons' }],
 };
 
 export type ResolvedPaletteCategory = (typeof PALETTE_CATEGORIES)[number] & {
   // The tiles it holds, in order; null for a catalogue category, whose body is its own.
   tiles: PaletteTileDef[] | null;
-  // Icons: whether it offers the stickers too (its Stickers side).
-  stickers?: boolean;
 };
 
 const IDENTITY = new Map(PALETTE_CATEGORIES.map((c) => [c.id, c]));
@@ -55,7 +40,6 @@ function resolve(entry: PaletteLayoutEntry): ResolvedPaletteCategory {
   return {
     ...identity,
     ...(entry.description ? { description: entry.description } : null),
-    ...(entry.stickers ? { stickers: true } : null),
     tiles: CATALOGUE_CATEGORIES.has(entry.id) ? null : tilesForCategory(entry.id),
   };
 }
