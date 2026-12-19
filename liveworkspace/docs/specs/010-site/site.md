@@ -142,14 +142,18 @@ loads"). Every account control in a top-right corner keeps one size whoever is h
 size until it knows:
 
 - **One width, signed in, as a guest or signed out.** The control's box always keeps room for a name of a fixed
-  width: 4rem in `AccountMenu` (14px type, between the 28px avatar and the chevron) and 3rem in the editors'
-  `AuthControls` (12px in the corner card, 10px in the bar over a loading page). An unseen copy of the trigger with
+  width: 4rem in `AccountMenu` (14px type, between the 28px avatar and the chevron). An unseen copy of the trigger with
   that room (`AccountReserve`, its sizer) shares one grid cell with the real control, so the box is the sizer's width
   in every state. The control sits at the box's right edge and is as wide as its name, up to that room (a longer
   name is cut with an ellipsis): the name sits right against its chevron or glyph, and the spare room of a short one
   ("Guest", "Sign In") falls outside the control, on its left, never as a gap inside it. Where the name hides (below
   `sm`, a host header's narrow screen, a phone's or a compact corner card), it hides from the room too, in every
   state. The full name is the menu's first line.
+- **Except in the editors, where it hugs its name** (Work Tracker 1990, Thomas 2026-12-19: "why is there a big empty
+  gap between share and sign in?"). The editors' `AuthControls` keeps no sizer: loaded, Sign In or the account is as
+  wide as its name (up to 3rem, 12px type in the corner card and 10px in the bar over a loading page, cut past it), so it stands at the corner card's own gap from Share in every
+  state. Only its skeleton holds the full room while the session loads, so the corner never starts empty and settles
+  by a few pixels at most.
 - **The skeleton** is the avatar's disc and a bar for the name (with the chevron on the sites, in the pending
   colour), at the same right edge: `AccountMenuPlaceholder`
   (`@liveworkspace/account-menu/placeholder`) on this site, the Explorer and every app's marketing header, and

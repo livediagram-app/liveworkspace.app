@@ -35,7 +35,7 @@ import { useAuthHrefs } from '../auth-routes';
 import { SignInIcon, useSavedLook } from '../AuthControls';
 import { itemNameNow, usePhoneApps } from './phone-apps-store';
 import { inboxBadgeWords, phoneAppsTiles, type PhoneAppsTileId } from './phone-apps-tiles';
-import { PhoneAppsSectionClose, usePhoneAppsSectionNode } from './phone-apps-section';
+import { PhoneAppsSectionClose, usePhoneAppsSectionNodes } from './phone-apps-section';
 import { usePhoneFeedback } from './phone-feedback';
 
 const TILE_ICON = 24;
@@ -256,7 +256,7 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
         ) : null;
     }
   };
-  const section = usePhoneAppsSectionNode();
+  const sections = usePhoneAppsSectionNodes();
   const slots = (
     [
       ['approval', snapshot?.approval],
@@ -290,11 +290,12 @@ export function AppsDrawer({ app, itemId, inboxCount, hasInbox, onClose }: AppsD
           <HeaderCloseWell help={workbenchHelp('phoneApps')} onClose={onClose} />
         </div>
 
-        {section ? (
-          <div data-phone-apps-section="">
+        {/* The app's sections, in their order: Editor mode first, then Selection mode (Work Tracker 1989). */}
+        {sections.map((section, i) => (
+          <div key={i} data-phone-apps-section="">
             <PhoneAppsSectionClose value={onClose}>{section}</PhoneAppsSectionClose>
           </div>
-        ) : null}
+        ))}
 
         {/* Three to a row; a short first row shares its width (auto-fit drops the empty columns). The app's own
             actions follow in the same grid, each drawn as a tile with its name (corner-actions.css). */}

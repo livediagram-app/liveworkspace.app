@@ -30,6 +30,7 @@ import { HERO_TOKEN_STYLE } from '@liveworkspace/ui/dialog-hero';
 import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { CHROME_BTN, CHROME_BTN_LABELLED, ChromeLabel } from './chrome-button';
 import { PopoverOrSheet } from '../primitives/PopoverOrSheet';
+import { focusControl } from '../primitives/anchor-focus';
 import {
   TOOLS_REQUEST_TTL_MS,
   takeToolsView,
@@ -177,6 +178,13 @@ export type PinnedButtonProps = { divided: boolean; onPress: (button: HTMLElemen
 export const TOOLS_WIDTH_PX = 440;
 // How long a tool's dialog may take to arrive (its code loading) before Tools gives up and goes back to the list.
 export const TOOL_ARRIVAL_MS = 10_000;
+/** Where Tools hangs from a pinned button: its place in the bar (the segment's `[data-pinned-tool]` wrapper), which
+ *  outlives the button a tool redraws as its state changes (the Timer's clock as it starts), so Tools keeps pointing at
+ *  it (Work Tracker 1988); the button itself elsewhere. */
+export function hangingPlace(from: HTMLElement): HTMLElement {
+  return from.closest<HTMLElement>('[data-pinned-tool]') ?? from;
+}
+
 // A press in these (a dialog or menu a tool opened, drawn outside the popover) is not a press outside it.
 const TOOL_SURFACES =
   '[data-dialog-backdrop], [data-anchored-popover], [role="menu"], [role="listbox"]';
@@ -349,7 +357,7 @@ export function ChromeToolsMenu({
   const home = hungFrom?.isConnected ? hungFrom : anchor;
   const shut = () => {
     closeAll();
-    if (!claimed) home?.focus({ preventScroll: true });
+    if (!claimed) focusControl(home);
   };
   const openTool = (item: ChromeToolsItem, at: HTMLElement | null) => {
     // A tool that draws its own view but needs an account: the Sign In screen, as the full modal, Tools closing behind
@@ -391,7 +399,7 @@ export function ChromeToolsMenu({
     if (!released) return;
     if (closing.current || leaving) {
       finish();
-      home?.focus({ preventScroll: true });
+      focusControl(home);
     } else toList();
   }, [released, leaving, finish, toList, home]);
   // A tool's dialog that never arrives (its code failed to load) hands the list back.
@@ -428,8 +436,9 @@ export function ChromeToolsMenu({
   const openAsked = useEffectEvent(
     (ask: ToolsViewRequest, item: ChromeToolsItem | null, at: HTMLElement) => {
       takeToolsView(ask);
-      // Hung from the pinned button it was asked from (FM13), else from Tools' own.
-      const from = ask.from?.isConnected ? ask.from : null;
+      // Hung from the pinned button it was asked from (FM13), else from Tools' own: from the button's place in the
+      // bar, which stays as the tool redraws its button (the Timer's clock as it starts; Work Tracker 1988).
+      const from = ask.from?.isConnected ? hangingPlace(ask.from) : null;
       setHungFrom(from);
       setOpen(true);
       if (item) openTool(item, from ?? at);

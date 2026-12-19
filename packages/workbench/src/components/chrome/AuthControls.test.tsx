@@ -65,23 +65,15 @@ describe('AuthControls', () => {
     expect(shapes[0]!.className).toContain('size-5');
   });
 
-  it('keeps one size whoever is here, the control at its right edge with no gap inside it', () => {
+  it('hugs its name once loaded, with no room kept beside it (Work Tracker 1990)', () => {
     const loading = renderControls({ authLoaded: false }).container;
     const out = renderControls({ isSignedIn: false }).container;
     const long = renderControls(signedIn({ firstName: 'Bartholomew' })).container;
     const nameless = renderControls(signedIn({})).container;
     for (const root of [loading, out, long, nameless]) {
-      // The box: an unseen sizer with the name's full room, and the control, in one grid cell, right-aligned.
-      const reserve = root.querySelector<HTMLElement>('[data-account-reserve]')!;
-      expect(reserve.className).toContain('justify-items-end');
-      const sizer = reserve.querySelector<HTMLElement>('[data-account-sizer]')!;
-      expect(sizer.getAttribute('aria-hidden')).toBe('true');
-      expect(sizer.className).toContain('invisible');
-      expect(sizer.hasAttribute('data-account-control')).toBe(true);
-      expect(sizer.children[1]!.className.split(' ')).toEqual(
-        expect.arrayContaining(ACCOUNT_NAME_RESERVE.split(' ')),
-      );
-      expect(sizer.nextElementSibling!.className).toContain('col-start-1');
+      // No unseen sizer keeping a wider box: the control is all there is, so Share stands at the card's own gap.
+      expect(root.querySelector('[data-account-reserve], [data-account-sizer]')).toBeNull();
+      expect(root.querySelectorAll('[data-account-control]')).toHaveLength(1);
     }
     expect(ACCOUNT_NAME_RESERVE).toMatch(/(^| )w-12( |$)/);
     // The name is as wide as it is, up to that room, so it sits against its glyph; a longer one is cut.

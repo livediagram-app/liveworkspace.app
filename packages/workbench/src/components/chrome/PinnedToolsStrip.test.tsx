@@ -197,6 +197,73 @@ describe('the pinned bar', () => {
     expect(screen.queryByText('Walking')).toBeNull();
   });
 
+  it('keeps Tools hung from the pinned button as the tool redraws it, through start, pause, reset and finish (Work Tracker 1988)', async () => {
+    // The Timer's pinned button: its plain icon, then its running clock (another element) once started.
+    const timerAt = (state: 'idle' | 'running' | 'paused') =>
+      tool('session-timer', 'Timer', {
+        group: 'collaborate',
+        view: () => <p>Timing</p>,
+        pinnedButton: ({ onPress }) =>
+          state === 'idle' ? (
+            <button type="button" onClick={(e) => onPress(e.currentTarget)}>
+              Open Timer
+            </button>
+          ) : (
+            <span>
+              <button type="button" onClick={(e) => onPress(e.currentTarget)}>
+                {state === 'running' ? 'Timer 4:59' : 'Timer paused'}
+              </button>
+            </span>
+          ),
+      });
+    stored = { pinnedTools: { all: { on: ['session-timer'], off: [] } } };
+    const { update } = mount({ items: [timerAt('idle')] });
+    const place = document.querySelector('[data-pinned-tool="session-timer"]');
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Open Timer' })));
+    expect(await screen.findByText('Timing')).toBeTruthy();
+    const toolsButton = screen.getByRole('button', { name: 'Tools' });
+    for (const state of ['running', 'paused', 'idle', 'running', 'idle'] as const) {
+      await act(async () => update({ items: [timerAt(state)] }));
+      // Still open at the Timer, still hung from its place in the bar, never from the Tools button.
+      expect(screen.getByText('Timing')).toBeTruthy();
+      expect(document.querySelector('[data-pinned-tool="session-timer"]')).toBe(place);
+      expect(toolsButton.getAttribute('aria-expanded')).toBe('false');
+    }
+    // A second press on the redrawn button still closes it: it is the button Tools hangs from.
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Open Timer' })));
+    expect(screen.queryByText('Timing')).toBeNull();
+  });
+
+  it('keeps Tools on its own button when the tool was opened from Tools, as the pinned button redraws', async () => {
+    const timerAt = (running: boolean) =>
+      tool('session-timer', 'Timer', {
+        group: 'collaborate',
+        view: () => <p>Timing</p>,
+        pinnedButton: ({ onPress }) =>
+          running ? (
+            <span>
+              <button type="button" onClick={(e) => onPress(e.currentTarget)}>
+                Timer 4:59
+              </button>
+            </span>
+          ) : (
+            <button type="button" onClick={(e) => onPress(e.currentTarget)}>
+              Open Timer
+            </button>
+          ),
+      });
+    stored = { pinnedTools: { all: { on: ['session-timer'], off: [] } } };
+    const { update } = mount({ items: [timerAt(false)] });
+    openTools();
+    await act(async () => fireEvent.click(await screen.findByRole('button', { name: 'Timer' })));
+    expect(await screen.findByText('Timing')).toBeTruthy();
+    await act(async () => update({ items: [timerAt(true)] }));
+    expect(screen.getByText('Timing')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tools' }).getAttribute('aria-expanded')).toBe(
+      'true',
+    );
+  });
+
   it('names its count where Tools shows one', () => {
     const auto = tool('auto', 'Automations', {
       group: 'collaborate',

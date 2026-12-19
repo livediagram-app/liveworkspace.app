@@ -11,6 +11,7 @@ import { inboxButtonLabel } from '@liveworkspace/explorer/inbox-notices';
 import { workbench } from '../../../bindings';
 import { useIsMobileViewport } from '../../../hooks/ui/useIsMobileViewport';
 import type { EditorInbox } from '../useEditorInbox';
+import { usePublishPhoneAppsDrawer } from './phone-apps-section';
 
 // The drawer's code loads on the first press of Apps (about 3 KB gzipped, measured), not with every editor's first
 // paint: a desktop never opens it. The press starts the load on pointer-down, so it is in by the click.
@@ -95,6 +96,8 @@ function AppsButton({
   inbox: EditorInbox | undefined;
 }) {
   const [open, setOpen] = useState(false);
+  // Its drawer takes what the phone's top row and strip give up (the selection mode, Work Tracker 1989).
+  usePublishPhoneAppsDrawer(true);
   const count = inbox?.count;
   return (
     <>

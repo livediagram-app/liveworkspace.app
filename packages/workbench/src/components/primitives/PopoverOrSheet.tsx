@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 import { useIsMobileViewport } from '../../hooks/ui/useIsMobileViewport';
 import { AnchoredPopover, type AnchoredAlign } from './AnchoredPopover';
 import { PhoneDrawer } from './PhoneDrawer';
+import { focusControl } from './anchor-focus';
 
 // What a host adds for a drill-in (the footer's Tools opening a tool inside itself, footer-tools-menu.md "Opening a
 // tool inside Tools"): Escape asked first (true when it stepped back a level), Escape left to a modal the panel opened,
@@ -67,7 +68,7 @@ export function PopoverOrSheet({
       name={name}
       onClose={() => {
         onClose();
-        anchor.focus({ preventScroll: true });
+        focusControl(anchor);
       }}
       layer={levels?.layer}
       hidden={hidden}

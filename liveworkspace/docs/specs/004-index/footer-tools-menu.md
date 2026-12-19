@@ -176,7 +176,10 @@ menu and cluster (`packages/workbench`).
   clock, the Vote's dots left, a live dot), keeping the same place and menu.
 - **Pressing one** opens the tool exactly as choosing it in Tools does. A tool that opens inside Tools opens Tools at
   that tool, hung from the pressed button rather than from the Tools button; its band's back leads to every tool, and
-  the button shows pressed while it is open. Pressing it again closes Tools. The session tools (Timer, Vote, Poll) and
+  the button shows pressed while it is open. Pressing it again closes Tools. Tools stays hung from that place in the
+  bar whatever the tool does while open: a tool that redraws its button as its state changes (the Timer's clock as it
+  starts, pauses, resets or finishes; a vote or poll starting) keeps Tools pointing at its pinned button, and Tools
+  opened from its own button keeps pointing there (Work Tracker 1988). The session tools (Timer, Vote, Poll) and
   the corner's panels (livediagram's Layers and Tidy Up) are such tools: each opens inside Tools, the same width,
   band and place as every other tool, never a smaller popover of its own (Thomas, 2026-12-18: "when opened they should
   feel like tools, consistency"). A tool that opens on its own (Search, Automations, Publish Roadmap) opens as it would
