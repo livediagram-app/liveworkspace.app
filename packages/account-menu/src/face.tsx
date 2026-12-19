@@ -2,12 +2,47 @@
 // marketing page shows before the menu's code is wanted (DeferredAccountMenu): one look, so the swap moves nothing.
 // Plain markup with no dependencies, so the light entry (`/placeholder`) can carry it.
 
+import type { ReactNode } from 'react';
+
 /** The trigger's box: the avatar then the name and chevron, in a row. The placeholder takes the same box, so the swap moves nothing. */
 export const ACCOUNT_TRIGGER_BOX =
   'inline-flex max-w-56 items-center gap-2 py-1 pr-2.5 pl-1 text-sm font-medium whitespace-nowrap';
 
 /** The trigger's own classes: its box as a rounded pill, in the control's palette (palette.ts), which its root sets. */
 export const ACCOUNT_TRIGGER_CLASS = `relative touch-target-y cursor-pointer rounded-full text-(--account-ink) transition-colors hover:bg-(--account-raised) ${ACCOUNT_TRIGGER_BOX}`;
+
+/** The room the control keeps for its name, whoever is here: 4rem (AccountReserve). */
+export const ACCOUNT_NAME_RESERVE = 'w-16';
+
+/** The name itself: as wide as it is, up to the room kept for it, cut with an ellipsis past it ("Guest" and a first
+ *  name sit right against the chevron, never in a gap). */
+export const ACCOUNT_NAME_SLOT = 'max-w-16 shrink-0 truncate';
+
+/** The control's one size in every state (liveworkspace/docs/specs/010-site/site.md "The account control while it
+ *  loads"): an unseen trigger with the name's full room (the sizer) under the real control, in one grid cell, so the
+ *  box is always the sizer's width and the control sits at its right edge, any spare room falling to its left, outside
+ *  what is drawn. So "Guest", a short or a long name, and the skeleton all leave the header links where they are, and
+ *  nothing gapes inside the control. The sizer carries the same marks as the trigger (`data-account-label`,
+ *  `data-chevron`), so a host header that drops them on a narrow screen drops them from the room kept too. */
+export function AccountReserve({ children }: { children: ReactNode }) {
+  return (
+    <div data-account-reserve="" className="grid shrink-0 justify-items-end">
+      <span
+        aria-hidden
+        data-account-sizer=""
+        className={`invisible col-start-1 row-start-1 ${ACCOUNT_TRIGGER_BOX}`}
+      >
+        <span className="size-7 shrink-0" />
+        <span data-account-label="" className={`${ACCOUNT_NAME_RESERVE} shrink-0 max-sm:hidden`} />
+        <span data-chevron="" className="size-4 shrink-0" />
+      </span>
+      <div className="col-start-1 row-start-1 flex items-center">{children}</div>
+    </div>
+  );
+}
+
+/** What a screen reader hears while the account loads: one busy status, not an empty button. */
+export const ACCOUNT_LOADING_LABEL = 'Loading account';
 
 /** The word a guest's control shows in place of a name. */
 export const GUEST_LABEL = 'Guest';
@@ -41,10 +76,17 @@ export function GuestAvatar({ large = false }: { large?: boolean }) {
 }
 
 /** The chevron as the house icon set draws it (lucide's chevron-down), drawn inline for the light stand-in, which loads no icon set. */
-export function ChevronGlyph({ className }: { className?: string }) {
+export function ChevronGlyph({
+  className,
+  'data-chevron': chevron,
+}: {
+  className?: string;
+  'data-chevron'?: string;
+}) {
   return (
     <svg
       aria-hidden
+      data-chevron={chevron}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
