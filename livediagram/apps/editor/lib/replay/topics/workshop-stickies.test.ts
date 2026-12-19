@@ -74,7 +74,7 @@ describe('Stickies and Stickers', () => {
     expect(end.at(-1)!.id).toBe(DEMO_IDS.heart);
   });
 
-  it('presses the Icons Browse dropdown, the rail row for Reactions and the sticker tiles', () => {
+  it('presses the Icons side picker, the rail row for Reactions and the sticker tiles', () => {
     const finds = stickies
       .plan(2, layout)
       .flatMap((w) =>

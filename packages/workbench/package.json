@@ -316,6 +316,8 @@
     "./components/primitives/EllipsisTriggerButton": "./src/components/primitives/EllipsisTriggerButton.tsx",
     "./components/primitives/CategoryChips": "./src/components/primitives/CategoryChips.tsx",
     "./components/primitives/CategoryRail": "./src/components/primitives/CategoryRail.tsx",
+    "./components/primitives/SwitchMenu": "./src/components/primitives/SwitchMenu.tsx",
+    "./components/primitives/SwitchMenuChip": "./src/components/primitives/SwitchMenuChip.tsx",
     "./components/primitives/FilterSearchBox": "./src/components/primitives/FilterSearchBox.tsx",
     "./components/primitives/LongPressRing": "./src/components/primitives/LongPressRing.tsx",
     "./components/primitives/MenuFlyoutPanel": "./src/components/primitives/MenuFlyoutPanel.tsx",

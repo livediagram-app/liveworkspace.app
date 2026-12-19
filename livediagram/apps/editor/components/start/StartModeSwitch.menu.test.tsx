@@ -83,7 +83,7 @@ describe('StartModeSwitch chip', () => {
     renderSwitch('diagram');
     fireEvent.click(chip());
     const rows = screen.getAllByRole('menuitemradio');
-    expect(rows.map((row) => row.getAttribute('data-mode-row'))).toEqual([...EDITOR_MODES]);
+    expect(rows.map((row) => row.getAttribute('data-switch-row'))).toEqual([...EDITOR_MODES]);
     for (const [i, row] of rows.entries()) {
       const mode = EDITOR_MODES[i]!;
       expect(row).toHaveProperty('textContent', expect.stringMatching(`^${editorModeLabel(mode)}`));

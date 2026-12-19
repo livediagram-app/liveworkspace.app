@@ -83,7 +83,7 @@ type Props<T> = {
   // drilled in or searching, where it would be answering a question nobody
   // asked.
   rootLeadIn?: ReactNode;
-  // A control beside the search box: the Icons category's Icons | Stickers switch (IconsCategoryTab).
+  // A control on its own row above the search box: the Icons category's side picker (IconsCategoryTab).
   searchAccessory?: ReactNode;
   // The labelled groups a search's hits come in, listed down the rail while a search is typed (the Icons category's
   // four sides; PaletteCategoryRail `matchGroups`).
@@ -170,8 +170,8 @@ export function PaletteCategoryBrowser<T>({
     );
   return (
     <div className="flex flex-col">
-      <div className="mb-2 flex items-center gap-2">
-        {/* The switch first, the search after it (Thomas, 2026-12-18). */}
+      <div className="mb-2 flex flex-col gap-2">
+        {/* The switch on a row of its own across the top, the search the full width under it (Work Tracker 1980). */}
         {searchAccessory}
         <SearchInput
           value={query}

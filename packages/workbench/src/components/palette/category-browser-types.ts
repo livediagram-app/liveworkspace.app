@@ -26,7 +26,7 @@ export type CategoryBrowserProps<T> = {
   things: string;
   loading?: boolean;
   loadingMessage?: string;
-  // A control beside the search box: the Icons category's Icons | Stickers switch (IconsCategoryTab).
+  // A control on its own row above the search box, the full width: the Icons category's side picker (IconsCategoryTab).
   searchAccessory?: ReactNode;
   // A row at the bottom of the items side (the rail's right pane, or under the drill-in browse's items): the Icons
   // category's Drop as Shape switch (IconsCategoryTab). The gallery above it is unchanged.

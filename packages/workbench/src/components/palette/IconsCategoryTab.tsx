@@ -1,10 +1,11 @@
 'use client';
 
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { BrandIconDef, StickerDef } from '@liveworkspace/icons';
 import { SwitchRow, lucideGlyph } from '@liveworkspace/ui';
 import { lucideCloud, lucideShapes, lucideSmile, lucideTag } from '@liveworkspace/icons/lucide';
-import { PaletteDropdown, type PaletteDropdownOption } from './PaletteDropdown';
+import type { SwitchOption } from '../primitives/SwitchMenu';
+import { SwitchMenuChip } from '../primitives/SwitchMenuChip';
 import type { IconDef } from '../../lib/icon-types';
 import { searchBrandIcons } from '../../lib/brand-icons';
 import { searchTechIcons, type TechIconDef } from '../../lib/tech-icons';
@@ -22,8 +23,9 @@ const StickersSideGlyph = /* @__PURE__ */ lucideGlyph(lucideSmile, 14);
 // The palette's Icons category (docs/specs/008-canvas/canvas-and-palette.md "Icons category"): every mark a person puts
 // on the canvas in one category, in every product and every mode (Work Tracker 1910). Four catalogues, each a side:
 // the line-art glyphs (Icons), the cloud and infrastructure marks (Tech), the SaaS tool marks (Brands) and the colour
-// stickers (Stickers). An Icons, Tech, Brands, Stickers dropdown left of its search box picks which one it browses; one
-// search looks through all four, its results in four labelled groups in the switch's order.
+// stickers (Stickers). A side picker across the top, above the search and the groups, picks which one it browses: the
+// start panel's mode switch, the same chip and menu (SwitchMenuChip, Work Tracker 1980). One search looks through all
+// four, its results in four labelled groups in the switch's order.
 
 export type IconsSide = 'icons' | 'tech' | 'brands' | 'stickers';
 
@@ -77,13 +79,41 @@ export function openedPaletteCategory(id: string): string {
 // shows the Tech side's AWS group). Null follows the remembered side.
 export const IconsSideOverride = createContext<IconsSide | null>(null);
 
-// The sides as the Browse dropdown lists them, each with its glyph.
-const SIDES: PaletteDropdownOption[] = [
-  { id: 'icons', label: 'Icons', icon: <IconsSideGlyph /> },
-  { id: 'tech', label: 'Tech', icon: <TechSideGlyph /> },
-  { id: 'brands', label: 'Brands', icon: <BrandsSideGlyph /> },
-  { id: 'stickers', label: 'Stickers', icon: <StickersSideGlyph /> },
+// The sides as the side picker lists them: each its glyph on its tint, its name and what it holds. The tints are -700 on
+// -100 (light) and -300 on a 15% wash (dark), as the mode switch's are.
+const SIDES: readonly SwitchOption<IconsSide>[] = [
+  {
+    id: 'icons',
+    label: 'Icons',
+    description: "Line art in your theme's colour",
+    Icon: IconsSideGlyph,
+    tint: 'bg-slate-100 text-slate-700 dark:bg-slate-400/15 dark:text-slate-300',
+  },
+  {
+    id: 'tech',
+    label: 'Tech',
+    description: 'Cloud and infrastructure marks',
+    Icon: TechSideGlyph,
+    tint: 'bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300',
+  },
+  {
+    id: 'brands',
+    label: 'Brands',
+    description: 'Logos of the tools teams use',
+    Icon: BrandsSideGlyph,
+    tint: 'bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300',
+  },
+  {
+    id: 'stickers',
+    label: 'Stickers',
+    description: 'Colour stickers and emoji',
+    Icon: StickersSideGlyph,
+    tint: 'bg-pink-100 text-pink-700 dark:bg-pink-400/15 dark:text-pink-300',
+  },
 ];
+
+/** The side picker's accessible name: what it sets and to what ("Browse: Brands"). */
+export const iconsSideSwitchName = (side: IconsSide): string => `Browse: ${SIDE_BROWSE[side].root}`;
 
 // What each side's browse is called and counted as: its breadcrumb root, its rail's name, its loading note, and the
 // telemetry names each catalogue's browse always counted under, so the charts read on.
@@ -234,6 +264,15 @@ export function createIconsCategoryTab({
     const side: IconsSide = sides.includes(wanted) ? wanted : (sides[0] ?? 'icons');
     const offers = (s: IconsSide) => sides.includes(s);
     const switchable = sides.length > 1;
+    // A pick from the side picker turns the browse (keyed by side, below), which remounts the picker with it; focus goes
+    // back to the new one, as a menu button's does when its menu closes, rather than dropping to the page.
+    const pickerRef = useRef<HTMLDivElement>(null);
+    const refocus = useRef(false);
+    useLayoutEffect(() => {
+      if (!refocus.current) return;
+      refocus.current = false;
+      pickerRef.current?.querySelector('button')?.focus({ preventScroll: true });
+    }, [side]);
     const q = query.trim();
     const searching = q !== '';
     // The Brands marks are a chunk of their own: fetched only when the side is shown or a search is typed, so the
@@ -356,16 +395,22 @@ export function createIconsCategoryTab({
         }
         searchAccessory={
           switchable ? (
-            <PaletteDropdown
-              ariaLabel="Browse"
-              value={side}
-              onChange={(id) => setIconsSide(id as IconsSide)}
-              options={SIDES.filter((o) => offers(o.id as IconsSide))}
-              // A dropdown like the mode switch (Thomas, 2026-12-18), in the strip's dropdown tint; left of the
-              // search, and on a phone above it.
-              variant="toolbar"
-              autoHeight
-            />
+            // The start panel's mode switch, full width on a row of its own above the search (Thomas, 2026-12-19:
+            // "like in the start screen with diagram, draw, workshop ... fit the width ... more prominent"). Its menu
+            // is portalled at the chip's width, so the flyout's scrolling body never clips it.
+            <div ref={pickerRef} data-icons-side-switch="" className="w-full">
+              <SwitchMenuChip
+                value={side}
+                options={SIDES.filter((o) => offers(o.id))}
+                onChange={(next) => {
+                  refocus.current = true;
+                  setIconsSide(next);
+                }}
+                name={iconsSideSwitchName(side)}
+                menuLabel="Icons side"
+                placement="span"
+              />
+            </div>
           ) : undefined
         }
       />
