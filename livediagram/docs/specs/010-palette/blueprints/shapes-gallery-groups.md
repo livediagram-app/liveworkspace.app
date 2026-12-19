@@ -1,7 +1,8 @@
 # The Shapes gallery's groups: blueprint
 
 Derived from [Palette top-level categories](../palette-top-level-categories.md) "The Shapes gallery's groups" and
-[Canvas and palette](../../008-canvas/canvas-and-palette.md) "Shapes category". Work Tracker 1965.
+[Canvas and palette](../../008-canvas/canvas-and-palette.md) "Shapes category". Work Trackers 1965 and 1970 (Network
+dropped for the Icons gallery, Entity Relationship renamed Entities).
 
 | File                                                                                | Role                                                                                           |
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -10,7 +11,7 @@ Derived from [Palette top-level categories](../palette-top-level-categories.md) 
 | `packages/document/src/notation-variants.ts`                                        | `applyNotationVariant`: the UML and ER tiles' variants on existing kinds                       |
 | `packages/document/src/connector-looks.ts`                                          | `ConnectorFlow`, `CONNECTOR_LOOKS`: BPMN's flows and the UML and ER connectors as arrow fields |
 | `packages/document/src/shape-variants.ts`                                           | The variant chain: C4, BPMN, notation, then shared                                             |
-| `apps/editor/components/palette/tile-defs/notation-tiles.tsx`                       | The `uml:`, `erd:`, `network:` and `arch:` tiles                                               |
+| `apps/editor/components/palette/tile-defs/notation-tiles.tsx`                       | The `uml:`, `erd:` and `arch:` tiles                                                           |
 | `apps/editor/components/palette/palette-layouts.ts`                                 | Diagram's Shapes: its shapes, BPMN, the notation tiles and the shared tiles they borrow        |
 | `../packages/icons/src/icon-catalog-3.ts`, `../packages/workbench/src/lib/icons.ts` | The new line-art icons and their place in the Computing group                                  |
 
@@ -35,7 +36,7 @@ Derived from [Palette top-level categories](../palette-top-level-categories.md) 
   the open group holds it.
 - **Placing.** A notation tile's `{ type: 'shape', kind, variant }` runs the chain `applyC4Variant`,
   `applyBpmnVariant`, `applyNotationVariant`, then the shared one; `applyNotationVariant` returns null for another
-  variant or another kind. Network and Architecture tiles are `{ type: 'icon', iconId }`; their glyph is the
+  variant or another kind. Architecture's icon tiles are `{ type: 'icon', iconId }`; their glyph is the
   catalogue's own (`CatalogIconThumb`).
 - **Connectors.** A connector tile's `{ type: 'arrow', flow }` arms the arrow intent; `CONNECTOR_LOOKS[flow]` is
   spread onto the drawn arrow (`buildDrawnArrow`) and onto one pinned from a selected shape (`connectArrowTo`). A tile
@@ -45,11 +46,12 @@ Derived from [Palette top-level categories](../palette-top-level-categories.md) 
 
 No new field and no new kind: every tile writes fields the model already validates (`entityFields`, `colorPreset`,
 `borderRadius`, `aspectLocked`, `iconId`, arrow head shapes and `strokeStyle`). The remembered group stays
-`palette:shapes-side`; a stored side this build does not know opens Basic.
+`palette:shapes-side`; a stored side this build does not know opens Basic, as a stored `network` does since Work
+Tracker 1970. Documents holding icons placed from the old Network group are untouched: the icons are the catalogue's.
 
 ## Performance and limits
 
-Grouping is a pass over the palette's Shapes tiles per group (nine groups, under a hundred tiles), done when the
+Grouping is a pass over the palette's Shapes tiles per group (eight groups, under a hundred tiles), done when the
 gallery renders. The gallery's unseen sizers lay out every group once, as before. Icon tiles read the icon catalogue
 the editor loads on mount, showing the placeholder glyph until it lands.
 
