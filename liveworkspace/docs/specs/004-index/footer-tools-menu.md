@@ -113,9 +113,9 @@ Which tools each app offers:
 - **Slide Deck** (livediagram) counts the deck's slides (none at 0). No dot on Tools.
 - **Reader Insights** (livedocuments) is drawn for the owner or an Editor of a document in the cloud and opens inside
   Tools on who opened the document, how far they read and its switch ([Reader
-  Insights](../../../../livedocuments/docs/specs/012-collaboration/reader-insights.md) "The tool"). With Pro on it
-  wears the round Pro mark as Subscribe to Calendar does (below) while the document's owner is on Free, its line
-  ending "Part of Pro."; opening it offers the upgrade. No count, no dot on Tools.
+  Insights](../../../../livedocuments/docs/specs/012-collaboration/reader-insights.md) "The tool"). Every plan has it
+  for the last 7 days, so it wears no Pro mark: on Free its longer ranges carry the mark inside the panel and offer
+  the upgrade (Work Tracker 1971). No count, no dot on Tools.
 - **Catch Up** (liveplanner) counts the cards other people changed since the reader's last visit to the plan on this
   device (none at 0, none on a first visit), read once as the plan opens
   ([catch-up.md](../../../../liveplanner/docs/specs/026-plan/catch-up.md) "The badge"). No dot on Tools: it is news
