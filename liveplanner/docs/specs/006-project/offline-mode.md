@@ -438,6 +438,10 @@ Share dialog gate and Share Form's).
   sheets back and compares their counts with the record's (skipped when the record
   has none). Short, the cloud copy is taken back, the local copy kept, and the sync
   fails, logged `[offline-sync] stores-short`.
+- **A failure says why.** The sync's failure line names the cause, never blaming the connection for a refusal:
+  too large ("Too large to sync, usually a big image on a tab."), kept changing, cards or sheets short, and a `401`
+  or no session token (a lapsed sign-in, or a guest token gone) asks the person to sign in ("Your sign-in has
+  lapsed, so this plan can’t sync. Sign in and try again."). Anything else checks the connection.
 - **One conversion per project at a time.** A second Sync Project or Take Offline
   of a project while one runs (a second menu, or the Share gate) does nothing; the
   guard lives with the conversion, not with the menu that started it, which closes.

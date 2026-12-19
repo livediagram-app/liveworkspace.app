@@ -46,6 +46,7 @@ vi.mock('@/lib/api/core', () => ({
       this.code = code;
     }
   },
+  SessionTokenUnavailableError: class SessionTokenUnavailableError extends Error {},
   apiDelete: vi.fn(async () => {
     calls.push('apiDelete');
   }),
@@ -447,6 +448,16 @@ describe('syncFailureMessage', () => {
     expect(syncFailureMessage(new OfflineSyncIncompleteError('stores_short'))).toMatch(
       /yours was kept/i,
     );
+  });
+
+  it('asks to sign in on a 401 or a missing session token, not to check the connection', () => {
+    for (const e of [
+      new core.ApiError('sync', 401, null),
+      new core.SessionTokenUnavailableError(),
+    ]) {
+      expect(syncFailureMessage(e)).toMatch(/sign in/i);
+      expect(syncFailureMessage(e)).not.toMatch(/connection/i);
+    }
   });
 
   it('falls back to the connection wording for anything else', () => {
