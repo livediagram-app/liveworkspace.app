@@ -177,10 +177,9 @@ export const OPENABLES: Record<string, Openable> = {
       else press('[data-tour-id="tab-style-fine-tune"] button[aria-label^="Canvas"]');
     },
   },
-  // Workshop's category bar (palette-layouts.ts WORKSHOP, session-category.tsx): Text, Ask, Session, Icons.
+  // Workshop's category bar (palette-layouts.ts WORKSHOP, facilitate-category.tsx): Text, Facilitate, Icons.
   'bar-write': byBar('bar-write'),
-  'bar-collab-ask': byBar('bar-collab-ask'),
-  'bar-session': byBar('bar-session'),
+  'bar-facilitate': byBar('bar-facilitate'),
   'bar-icons': byBar('bar-icons'),
   // The Icons category's Stickers side (IconsCategoryTab.tsx). Opening picks Stickers from its side picker; closing
   // picks Icons, where the category opens for someone who never picked, so the replay leaves the side as it starts.
@@ -195,10 +194,11 @@ export const OPENABLES: Record<string, Openable> = {
       requestAnimationFrame(() => findNode(iconsSideOptionSelector(want))?.click());
     },
   },
-  // Session's groups (session-category.tsx SESSION_GROUP_IDS: Tools, Record, React, ...) and Stickers' (stickers.ts
-  // STICKER_CATEGORIES: Badges, Reactions, ...), on the open flyout's rail.
-  'session-tools': byRailGroup('session tools', 1),
-  'session-react': byRailGroup('session tools', 3),
+  // Facilitate's groups (facilitate-category.tsx FACILITATE_GROUP_IDS: Polls & Votes, Tools, Record, React, ...) and
+  // Stickers' (stickers.ts STICKER_CATEGORIES: Badges, Reactions, ...), on the open flyout's rail.
+  'facilitate-polls': byRailGroup('facilitation tools', 1),
+  'facilitate-tools': byRailGroup('facilitation tools', 2),
+  'facilitate-react': byRailGroup('facilitation tools', 4),
   'stickers-reactions': byRailGroup('stickers', 2),
   // Draw's dock (docs/specs/023-draw-mode/draw-mode.md "What a whiteboard shows"): Shapes, the Settings cog, and
   // Marker 2's flyout.

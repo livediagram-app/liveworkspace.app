@@ -28,16 +28,19 @@ describe('Reactions and Reveals', () => {
       expect(el.y + el.height).toBeLessThanOrEqual(centre.y + 80);
   });
 
-  it('opens Session on React for the pad and closes both as the carry leaves', () => {
+  it('opens Facilitate on React for the pad and closes both as the carry leaves', () => {
     const open = (ms: number) => reveal.frame(0, ms, layout).open;
-    expect(open(REACT.open)).toEqual(['bar-session']);
-    expect(open(REACT.group)).toEqual(['bar-session', 'session-react']);
+    expect(open(REACT.open)).toEqual(['bar-facilitate']);
+    expect(open(REACT.group)).toEqual(['bar-facilitate', 'facilitate-react']);
     expect(open(REACT.carry[0] + 300)).toEqual([]);
     expect(reveal.frame(0, REACT.carry[1], layout).elements.at(-1)).toEqual(layout.pad);
   });
 
-  it('picks the Reveal Zone on Session Tools, then drags it out from its corner over both answers', () => {
-    expect(reveal.frame(1, COVER.group, layout).open).toEqual(['bar-session', 'session-tools']);
+  it('picks the Reveal Zone in Facilitate’s Tools, then drags it out from its corner over both answers', () => {
+    expect(reveal.frame(1, COVER.group, layout).open).toEqual([
+      'bar-facilitate',
+      'facilitate-tools',
+    ]);
     expect(reveal.frame(1, COVER.pick + 300, layout).open).toEqual([]);
     expect(cover(COVER.drag[0] - 1)).toBeUndefined();
     const mid = cover((COVER.drag[0] + COVER.drag[1]) / 2)!;
@@ -59,7 +62,7 @@ describe('Reactions and Reveals', () => {
     expect(reveal.frame(1, COVER.drag[1], layout).elements.at(-1)!.id).toBe(DEMO_IDS.cover);
   });
 
-  it("presses Session's rail by place: React third, Tools first", () => {
+  it("presses Facilitate's rail by place: React fourth, Tools second", () => {
     const rows = [0, 1].map((i) =>
       reveal
         .plan(i, layout)
@@ -68,8 +71,8 @@ describe('Reactions and Reveals', () => {
         ),
     );
     expect(rows).toEqual([
-      ['nav[aria-label="session tools groups"] > button:nth-child(3)'],
-      ['nav[aria-label="session tools groups"] > button:nth-child(1)'],
+      ['nav[aria-label="facilitation tools groups"] > button:nth-child(4)'],
+      ['nav[aria-label="facilitation tools groups"] > button:nth-child(2)'],
     ]);
   });
 });

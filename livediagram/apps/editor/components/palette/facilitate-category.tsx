@@ -12,17 +12,21 @@ import { flyoutTagline } from './category-flyout-groups';
 import type { PaletteTileDef } from './palette-tile-defs';
 import type { BarCategory } from './CategoryBar';
 
-// Session, on the category bar (docs/specs/007-editor/toolbar-layout.md "The category bar"): five of Workshop's
-// Collaborate categories (Tools, Record, React, Selection Mode, Navigate) as one bar category, browsed the way Icons
-// is: a grid of the groups, one opened with a breadcrumb back, and a search across all of them. Five buttons for one
-// job crowded the bar; the groups stay what they were, one level down. Ask keeps its own place on the bar: putting a
-// question to the room is the session's main act, not one of its tools. Session reopens on the group it was left on
-// (BrowseMemory, keyed "Session").
+// Facilitate, on the category bar (docs/specs/007-editor/toolbar-layout.md "The category bar", Work Tracker 1987):
+// Workshop's six Collaborate categories as one bar category, everything a facilitator reaches for while running the
+// room, browsed the way Icons is: the groups down a rail, and a search across all of them. Polls & Votes comes first:
+// putting a question to the room is the main act. Six buttons for one job crowded the bar; the groups stay what they
+// were, one level down. Facilitate reopens on the group it was left on (BrowseMemory, keyed "Facilitate"; kept for the
+// page load only, so no saved state carries the old name, Session).
 
-export const SESSION_CATEGORY_ID = 'session';
+export const FACILITATE_CATEGORY_ID = 'facilitate';
 
-// The categories Session gathers, in the bar's order.
-export const SESSION_GROUP_IDS: readonly string[] = [
+// What Facilitate holds, for its no-match line and its rail's name ("facilitation tools groups").
+export const FACILITATE_THINGS = 'facilitation tools';
+
+// The categories Facilitate gathers, in its rail's order.
+export const FACILITATE_GROUP_IDS: readonly string[] = [
+  'collab-ask',
   'collab-tools',
   'collab-record',
   'collab-react',
@@ -30,22 +34,24 @@ export const SESSION_GROUP_IDS: readonly string[] = [
   'collab-navigate',
 ];
 
-/** The bar's categories with the Collaborate ones gathered into Session, where the first of them stood. A mode
- *  without them is returned as it is. */
-export function withSessionCategory(
+/** The bar's categories with the Collaborate ones gathered into Facilitate, where the first of them stood, in
+ *  Facilitate's order. A mode without them is returned as it is. */
+export function withFacilitateCategory(
   categories: readonly BarCategory[],
   body: (groups: readonly BarCategory[]) => ReactNode,
 ): BarCategory[] {
-  const groups = categories.filter((c) => SESSION_GROUP_IDS.includes(c.id));
+  const groups = FACILITATE_GROUP_IDS.flatMap((id) => categories.filter((c) => c.id === id));
   if (groups.length === 0) return [...categories];
+  const first = categories.find((c) => FACILITATE_GROUP_IDS.includes(c.id));
   const out: BarCategory[] = [];
   for (const c of categories) {
-    if (!SESSION_GROUP_IDS.includes(c.id)) out.push(c);
-    else if (c === groups[0])
+    if (!FACILITATE_GROUP_IDS.includes(c.id)) out.push(c);
+    else if (c === first)
       out.push({
-        id: SESSION_CATEGORY_ID,
-        label: 'Session',
-        description: 'Run the room: time, record, react, switch modes and move around.',
+        id: FACILITATE_CATEGORY_ID,
+        label: 'Facilitate',
+        description:
+          'Run the room: polls and votes, timers, records, reactions, selection modes and moving around.',
         icon: <BehaviourTabIcon />,
         group: c.group,
         tiles: null,
@@ -55,8 +61,8 @@ export function withSessionCategory(
   return out;
 }
 
-/** Session's flyout body: the groups to browse, and a search across every one of their tiles. */
-export function SessionBrowse({
+/** Facilitate's flyout body: the groups to browse, and a search across every one of their tiles. */
+export function FacilitateBrowse({
   groups,
   actions,
   pendingDraw,
@@ -87,20 +93,21 @@ export function SessionBrowse({
   );
   return (
     <PaletteCategoryBrowser
-      root="Session"
+      root="Facilitate"
       categories={browse}
       search={(q) => rankTiles(q, all)}
       renderItems={renderItems}
       query={query}
       onQueryChange={setQuery}
       searchInput={{
-        placeholder: 'Search session tools',
-        ariaLabel: 'Search session tools',
+        placeholder: 'Search Facilitate',
+        ariaLabel: 'Search Facilitate',
         clearAriaLabel: 'Clear search',
         clearDescription: 'Show the groups again.',
       }}
+      // The same tokens as before the rename (Session, then Facilitate), so the dashboards read on.
       telemetry={{ openedType: 'BehaviourGroup', searchedType: 'BehaviourSearch' }}
-      things="session tools"
+      things={FACILITATE_THINGS}
     />
   );
 }

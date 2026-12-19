@@ -11,8 +11,8 @@ import {
   type TileMemory,
 } from './workshop-shared';
 
-// Ask the Room (docs/specs/007-editor/watch-it-built.md "The curriculum", Workshop): the palette's Ask band, whose
-// tiles put a question to the room (palette-tile-defs.tsx, tileGroup 'ask'). Example drags out a Dot Vote, a Poll and
+// Ask the Room (docs/specs/007-editor/watch-it-built.md "The curriculum", Workshop): Facilitate's Polls & Votes group,
+// the first on its rail, whose tiles put a question to the room (palette-tile-defs.tsx, tileGroup 'ask'). Example drags out a Dot Vote, a Poll and
 // a Temperature Check; nothing is started.
 
 // The ids are read by the telemetry dashboard (computed-emitters.ts TOUR_STEP_SOURCE) as `TourStep<Id>`.
@@ -22,8 +22,9 @@ export const CHAPTERS: readonly Chapter[] = [
     name: 'Dot Vote',
     shortName: 'Vote',
     ms: 7000,
-    say: 'Open Ask in the palette and drag a Dot Vote onto the canvas.',
-    sayTouch: 'Tap Ask in the palette and drag a Dot Vote onto the canvas.',
+    say: 'Open Facilitate in the palette and drag a Dot Vote from Polls & Votes onto the canvas.',
+    sayTouch:
+      'Tap Facilitate in the palette and drag a Dot Vote from Polls & Votes onto the canvas.',
   },
   {
     id: 'ask-poll',
@@ -49,7 +50,7 @@ export const DEMO_IDS = {
   check: 'wib-ask-check',
 } as const;
 
-// The Ask band's tiles, by their buttons' labels (palette-tile-defs.tsx: tools:session-vote, tools:session-poll,
+// The Polls & Votes tiles, by their buttons' labels (palette-tile-defs.tsx: tools:session-vote, tools:session-poll,
 // collab:temperature).
 export const TILES = {
   vote: 'Add Dot Vote Button',
@@ -57,7 +58,7 @@ export const TILES = {
   check: 'Add Temperature Check',
 } as const;
 
-// Each chapter's beats, in ms: open Ask, then carry its tile out (Ask closes as the carry leaves it).
+// Each chapter's beats, in ms: open Facilitate on Polls & Votes, then carry its tile out (it closes as the carry leaves).
 export const VOTE = { open: 1000, carry: [2400, 4000] } as const;
 const POLL = { open: 900, carry: [2200, 3800] } as const;
 export const CHECK = { open: 900, carry: [2200, 3800] } as const;
@@ -74,7 +75,8 @@ type AskLayout = TileMemory & {
   readonly check: ShapeElement;
 };
 
-const ASK = { id: 'bar-collab-ask', open: ['bar-collab-ask'] } as const;
+// Facilitate, on Polls & Votes: its rail's first group, where it opens unless left on another (replay-dom.ts).
+const ASK = { id: 'bar-facilitate', open: ['bar-facilitate', 'facilitate-polls'] } as const;
 
 export const ask: Topic<AskLayout> = {
   id: 'workshop-ask',

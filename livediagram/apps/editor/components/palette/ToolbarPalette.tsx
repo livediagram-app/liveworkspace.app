@@ -65,7 +65,7 @@ import {
   crowdedPaddingRight,
   useStripCrowding,
 } from '@liveworkspace/workbench/components/palette/useStripCrowded';
-import { SessionBrowse } from './session-category';
+import { FacilitateBrowse } from './facilitate-category';
 import { barCategoriesFor } from './bar-categories';
 import { CategoryBarButtons, CategoryBarFlyout, useCategoryBar } from './CategoryBar';
 import { usePaletteKindMotion } from '@liveworkspace/workbench/components/palette/usePaletteKindMotion';
@@ -203,11 +203,11 @@ export function ToolbarPalette(props: Props) {
     [tabs],
   );
   // The bar has no Popular: with every category one press away, a pick from across them adds nothing.
-  // The bar's categories (bar-categories): no Popular, one-word names, Session.
+  // The bar's categories (bar-categories): no Popular, one-word names, Facilitate.
   const barCategories = useMemo(
     () =>
       barCategoriesFor(tabs, (groups) => (
-        <SessionBrowse groups={groups} actions={tileActions} pendingDraw={pendingDraw ?? null} />
+        <FacilitateBrowse groups={groups} actions={tileActions} pendingDraw={pendingDraw ?? null} />
       )),
     [tabs, tileActions, pendingDraw],
   );
