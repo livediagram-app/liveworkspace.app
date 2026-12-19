@@ -58,6 +58,8 @@ export const HELP_ARTICLES = {
   connectAiTool: 'account-and-data/connect-ai-mcp',
   // Tabs / import-export
   exportingDiagrams: 'account-and-data/exporting-diagrams',
+  // Tools > Organise > Diagram Check (components/diagram-check).
+  diagramCheck: 'canvas/diagram-check',
   apiTokens: 'account-and-data/api-tokens',
   trash: 'account-and-data/trash',
   importTabs: 'tabs/import-tabs',
@@ -136,6 +138,8 @@ export const HELP_ARTICLES = {
   makePlanCards: 'collaboration/make-plan-cards',
   compareVersions: 'collaboration/compare-versions',
   images: 'palette/tools/images',
+  // Tools > Organise > Trace (components/trace).
+  trace: 'canvas/trace',
 } as const;
 
 export type HelpArticleKey = keyof typeof HELP_ARTICLES;
@@ -234,6 +238,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   connectAiTool: {
     title: 'Learn about connecting AI tools',
     description: 'Drive your canvases from Claude, Cursor, and other AI tools over MCP.',
+  },
+  diagramCheck: {
+    title: 'Learn about Diagram Check',
+    description: 'What each problem means, and what its Fix does.',
   },
   exportingDiagrams: {
     title: 'Learn about exporting',
@@ -496,6 +504,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   images: {
     title: 'Learn about images',
     description: 'Uploading, searching for and reusing pictures on a canvas.',
+  },
+  trace: {
+    title: 'Learn about Trace',
+    description: 'See what a box depends on and affects, and the routes between two boxes.',
   },
 };
 

@@ -5,6 +5,7 @@
  *  are drawn from a cool, on-brand palette (sky / indigo / teal / violet /
  *  emerald / amber / rose) so cards stay coherent with the product. */
 export const FEATURE_ENTITY_HEX: Record<string, string> = {
+  trace: '#0f766e',
   snapshots: '#0d9488',
   'compare-versions': '#16a34a',
   walkthroughs: '#e11d48',
@@ -25,6 +26,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   themes: '#d946ef',
   templates: '#14b8a6',
   'draw-with-ai': '#7c3aed',
+  'diagram-check': '#059669',
   'event-storming-boards': '#d97706',
   'editor-modes': '#4338ca',
   'draw-mode': '#78716c',

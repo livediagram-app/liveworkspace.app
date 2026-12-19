@@ -19,9 +19,9 @@ export const A4_LONG_SIDE = 1123;
 // The space between two pages in the row, in canvas px.
 export const PAGE_GAP = 96;
 
-// The most pages a tab holds (docs/specs/007-editor/pages-mode.md "Page actions"): room for a
-// wireframe flow's every screen beside its logo options.
-export const MAX_PAGES = 100;
+// The most pages a tab holds (docs/specs/007-editor/pages-mode.md "Page actions"): room for a Bulk Create run of 500
+// pages after its template (docs/specs/007-editor/bulk-create.md), and a wireframe flow's every screen beside it.
+export const MAX_PAGES = 600;
 
 // A page's format (docs/specs/007-editor/pages-mode.md "Sizes"): its short and long side.
 // A4 is the sheet of a page whose kind is not chosen yet; a logo page is the artboard, a wireframe

@@ -8,6 +8,7 @@
 // `checkpointBurst` (see useBurstCheckpoint).
 
 import {
+  withTabDescription,
   type BackgroundPattern,
   type Finish,
   type Element,
@@ -158,6 +159,15 @@ export function useTabCanvas(deps: TabCanvasDeps) {
     track('Tab', 'Changed', 'DefaultTextSize');
   };
 
+  // The tab's description, its alt text (docs/specs/008-canvas/diagram-check.md "Alt text"): cleaned, one undo step,
+  // synced as any tab field is. Nothing is committed when it is unchanged.
+  const setTabDescription = (text: string) => {
+    if (editsBlocked) return;
+    if (withTabDescription(activeTab, text) === activeTab) return;
+    commitTabs((ts) => ts.map((t) => (t.id === activeId ? withTabDescription(t, text) : t)));
+    track('UI', 'Used', 'DiagramCheckAltText');
+  };
+
   const setBackgroundPattern = (pattern: BackgroundPattern) => {
     if (editsBlocked) return;
     commitTabs((ts) => ts.map((t) => (t.id === activeId ? withTabPattern(t, pattern) : t)));
@@ -227,6 +237,7 @@ export function useTabCanvas(deps: TabCanvasDeps) {
     setTabDefaultTextSize,
     setTabFinish,
     applyTabLook,
+    setTabDescription,
     setBackgroundPattern,
     setTheme,
     setBackgroundColor,

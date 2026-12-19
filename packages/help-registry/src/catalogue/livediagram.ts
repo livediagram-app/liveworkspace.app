@@ -309,6 +309,18 @@ export const articles: Article[] = [
     apps: ['livediagram'],
   },
   {
+    slug: 'diagram-check',
+    title: 'Diagram Check',
+    description:
+      'Find the drawing problems on a tab, such as overlapping boxes and arrows behind boxes, and fix most of them in one press.',
+    keywords:
+      'diagram check lint linter check problems mistakes errors warnings issues review audit validate find fix overlap overlapping boxes arrow behind box crossing lines crossings tangle messy label does not fit cut off text overflow reroute move apart widen taller smaller text use theme tidy up suggestions looks good alt text description screen reader accessibility a11y picture image describe write with ai',
+    category: 'Canvas',
+    categorySlug: 'canvas',
+    group: 'Basics',
+    apps: ['livediagram'],
+  },
+  {
     slug: 'editor-modes',
     title: 'Editor Modes',
     description:
@@ -378,6 +390,18 @@ export const articles: Article[] = [
     categorySlug: 'canvas',
     group: 'Modes and Boards',
     parentSlug: 'templates',
+    apps: ['livediagram'],
+  },
+  {
+    slug: 'trace',
+    title: 'Trace',
+    description:
+      'See what a box depends on and what it affects, the rest of the tab faded, and every route between two boxes.',
+    keywords:
+      'trace tracing upstream downstream dependencies depends on affects impact blast radius what breaks if this goes down outage incident root cause path route routes between two boxes shortest path request flow how does a request get from here to there follow the arrows connected connections graph highlight fade dim focus depth steps cycle loop copy as list clipboard incident doc shift click arrowheads direction',
+    category: 'Canvas',
+    categorySlug: 'canvas',
+    group: 'Basics',
     apps: ['livediagram'],
   },
   {

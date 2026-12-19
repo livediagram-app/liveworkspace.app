@@ -95,6 +95,60 @@ export function elementsOnPage(
 }
 
 /**
+ * The elements a copy of a page takes (docs/specs/007-editor/pages-mode.md "Page actions"): those on it (`onPage`),
+ * less any arrow tied to something left behind: pinned to an element off the page, or riding an arrow that is not
+ * copied. Settled as a fixpoint, since leaving one arrow behind can leave its riders behind too. Those stay with the
+ * original. Shared by Duplicate and Bulk Create (docs/specs/007-editor/bulk-create.md "A run").
+ */
+export function pageCopySet(
+  elements: readonly Element[],
+  onPage: ReadonlySet<string>,
+): Set<string> {
+  const copied = new Set(onPage);
+  let dropped = true;
+  while (dropped) {
+    dropped = false;
+    for (const el of elements) {
+      if (!copied.has(el.id) || el.type !== 'arrow') continue;
+      const tied = [el.from, el.to].some(
+        (ep) =>
+          (ep.kind === 'pinned' && !onPage.has(ep.elementId)) ||
+          (ep.kind === 'on-arrow' && !copied.has(ep.arrowId)),
+      );
+      if (tied) {
+        copied.delete(el.id);
+        dropped = true;
+      }
+    }
+  }
+  return copied;
+}
+
+/**
+ * Copies of `ids` moved by (dx, dy), through the shared duplication (ids, links, arrow-on-arrow ends remapped), in
+ * the source's own paint order, so an arrow under a card stays under its copy. `idMap` maps each source id to its
+ * copy's. `existing` is every id of the tab when `elements` is only part of it.
+ */
+export function pageCopiesMapped(
+  elements: Element[],
+  ids: ReadonlySet<string>,
+  dx: number,
+  dy: number,
+  existing?: ReadonlySet<string>,
+): { copies: Element[]; idMap: Map<string, string> } {
+  const { newElements, idMap } = duplicateElements(elements, ids, dx, dy, existing);
+  const rank = new Map(elements.map((el, i) => [el.id, i]));
+  const sourceOf = new Map([...idMap].map(([from, to]) => [to, from]));
+  const copies = [...newElements].sort(
+    (x, y) => (rank.get(sourceOf.get(x.id) ?? '') ?? 0) - (rank.get(sourceOf.get(y.id) ?? '') ?? 0),
+  );
+  return { copies, idMap };
+}
+
+const pageCopies = (elements: Element[], ids: ReadonlySet<string>, dx: number, dy: number) =>
+  pageCopiesMapped(elements, ids, dx, dy).copies;
+
+/**
  * The tab with a copy of a page right after it: the same size, orientation and background, its name
  * marked as a copy, and a copy of every element on it, moved onto the copy. Pages after it move
  * along with their content. An arrow pinned only to copied elements is copied pinned to the copies;
@@ -112,8 +166,10 @@ export function withDuplicatedPage<T extends Pick<Tab, 'elements'>>(
   const copy: Page = {
     ...source,
     id: newPageId,
-    // A copy is unlocked (docs/specs/007-editor/pages-mode.md "Locking a page").
+    // A copy is unlocked (docs/specs/007-editor/pages-mode.md "Locking a page"), and no Bulk Create template
+    // (docs/specs/007-editor/bulk-create.md "Fields": its ids are the source's elements, not the copy's).
     locked: undefined,
+    bulkFields: undefined,
     ...(source.name ? { name: cutText(`${source.name} copy`, PAGE_NAME_MAX) } : {}),
   };
   const next = [...pages.slice(0, index + 1), copy, ...pages.slice(index + 1)];
@@ -126,34 +182,7 @@ export function withDuplicatedPage<T extends Pick<Tab, 'elements'>>(
   const to = after[index + 1]!.rect;
   const dx = to.x + to.width / 2 - (from.x + from.width / 2);
   const dy = to.y + to.height / 2 - (from.y + from.height / 2);
-  // The shared duplication (ids, links, arrow-on-arrow ends remapped),
-  // less any arrow tied to something left behind: pinned to an element off the page, or riding an
-  // arrow that is not copied. Settled as a fixpoint, since leaving one arrow behind can leave its
-  // riders behind too. Those stay with the original.
-  const copied = new Set(onPage);
-  let dropped = true;
-  while (dropped) {
-    dropped = false;
-    for (const el of tab.elements) {
-      if (!copied.has(el.id) || el.type !== 'arrow') continue;
-      const tied = [el.from, el.to].some(
-        (ep) =>
-          (ep.kind === 'pinned' && !onPage.has(ep.elementId)) ||
-          (ep.kind === 'on-arrow' && !copied.has(ep.arrowId)),
-      );
-      if (tied) {
-        copied.delete(el.id);
-        dropped = true;
-      }
-    }
-  }
-  const { newElements, idMap } = duplicateElements(tab.elements, copied, dx, dy);
-  // In the source page's own paint order, so an arrow under a card stays under its copy.
-  const rank = new Map(tab.elements.map((el, i) => [el.id, i]));
-  const sourceOf = new Map([...idMap].map(([from, to]) => [to, from]));
-  const copies = [...newElements].sort(
-    (x, y) => (rank.get(sourceOf.get(x.id) ?? '') ?? 0) - (rank.get(sourceOf.get(y.id) ?? '') ?? 0),
-  );
+  const copies = pageCopies(tab.elements, pageCopySet(tab.elements, onPage), dx, dy);
   return { ...moved, elements: [...moved.elements, ...copies] };
 }
 

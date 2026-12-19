@@ -8,6 +8,7 @@
 // useEditorDrag so the helpers always read fresh tab elements
 // without re-creating themselves on every parent render.
 
+import { bandBeside, type ScreenBand } from '@/lib/view-band';
 import {
   createViewportStore,
   type ViewportStore,
@@ -101,8 +102,9 @@ type EditorViewportApi = {
     // `sideMargin` (screen px) widens the side band to clear the floating
     // panels, for reveals that should land in the open canvas (a grown mind
     // node, docs/specs/009-elements/mind-node.md "Following the growth"). Capped at a quarter of the
-    // canvas so a narrow window still has a band to reveal into.
-    opts?: { center?: boolean; sideMargin?: number },
+    // canvas so a narrow window still has a band to reveal into. `avoid` (screen px) is a panel over the canvas
+    // (Diagram Check's Tools): the band becomes the largest strip it leaves free (lib/view-band.ts).
+    opts?: { center?: boolean; sideMargin?: number; avoid?: ScreenBand },
   ) => void;
   // Centre a canvas point, keeping our own zoom (docs/specs/012-collaboration/bring-focus.md).
   centreOn: (at: { x: number; y: number }) => void;
@@ -175,7 +177,7 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
       by: number,
       bw: number,
       bh: number,
-      opts?: { center?: boolean; sideMargin?: number },
+      opts?: { center?: boolean; sideMargin?: number; avoid?: ScreenBand },
     ) => {
       const rect = canvasMainRef.current?.getBoundingClientRect();
       if (!rect) return;
@@ -183,16 +185,24 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
       const off0 = viewportOffsetRef.current;
       const side = Math.min(opts?.sideMargin ?? VIEW_MARGIN_SIDE, rect.width / 4);
       // Visible band (screen px) we keep the element within.
-      const visLeft = rect.left + side;
-      const visRight = rect.right - side;
+      let visLeft = rect.left + side;
+      let visRight = rect.right - side;
       // A phone's on-screen keyboard covers the canvas without resizing it: it shrinks the visual
       // viewport only, so the band ends above it (its own margin, as useKeyboardAvoidance keeps).
       // Writing that grows past the keyboard's top was revealed into the strip behind it.
       const vv = window.visualViewport;
       const seenTop = vv ? vv.offsetTop : -Infinity;
       const seenBottom = vv ? vv.offsetTop + vv.height : Infinity;
-      const visTop = Math.max(rect.top, seenTop) + VIEW_MARGIN_TOP;
-      const visBottom = Math.min(rect.bottom - VIEW_MARGIN_BOTTOM, seenBottom - KEYBOARD_MARGIN_PX);
+      let visTop = Math.max(rect.top, seenTop) + VIEW_MARGIN_TOP;
+      let visBottom = Math.min(rect.bottom - VIEW_MARGIN_BOTTOM, seenBottom - KEYBOARD_MARGIN_PX);
+      // A panel over the canvas (Diagram Check's Tools): the band is the largest strip it leaves free.
+      if (opts?.avoid) {
+        const free = bandBeside(
+          { left: visLeft, top: visTop, right: visRight, bottom: visBottom },
+          opts.avoid,
+        );
+        ({ left: visLeft, top: visTop, right: visRight, bottom: visBottom } = free);
+      }
       const visW = Math.max(1, visRight - visLeft);
       const visH = Math.max(1, visBottom - visTop);
 

@@ -1,5 +1,7 @@
 import { diffToElementOps, ledgerKey, type ElementOp, type Tab } from '@livedesign/design';
 import { tabSaveChangesHeader, type RoomOp, type RoomOutgoing } from '@livedesign/api-schema';
+import { ROOM_RELAY_MAX_CHARS } from '@liveworkspace/api-schema/tab-delta';
+import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { announceTabSave } from '@liveworkspace/workbench/lib/api/tab-saved';
 import { placedImageIds } from '@liveworkspace/media';
 import { tabBroadcastOps } from './tab-broadcast-ops';
@@ -32,11 +34,29 @@ export type SaveRoom = {
 // (docs/specs/012-collaboration/collab-race-hardening.md "A save is merged with the stored tab"). `previous` is the
 // tab as this editor's last save of it took it, which may still be in flight: what it held and this one lacks is
 // removed too, so a page added and deleted across two quick saves does not come back.
+//
+// An op too large for the room's frame (a Bulk Create run of hundreds of pages, docs/specs/006-design/delta-saves.md
+// "A save too large to relay") is never sent: the room would drop it unread. The save is marked `refetch` instead,
+// and its `tab-saved` asks every peer to read the tab again.
 type PreparedTabSave = {
   ops: RoomOp[];
   release: (() => void) | null;
   changes: string | null;
+  refetch?: boolean;
 };
+
+/** The ops that fit a room frame, and whether any did not. */
+export function opsWithinRelay(ops: RoomOp[]): { ops: RoomOp[]; refetch: boolean } {
+  let refetch = false;
+  const kept = ops.filter((op) => {
+    const chars = JSON.stringify({ kind: 'op', op }).length;
+    if (chars <= ROOM_RELAY_MAX_CHARS) return true;
+    refetch = true;
+    debugLog('[autosave] relay too large', { kind: op.kind, chars });
+    return false;
+  });
+  return { ops: refetch ? kept : ops, refetch };
+}
 
 export function prepareTabSave(
   before: Tab | undefined,
@@ -44,11 +64,11 @@ export function prepareTabSave(
   writes?: OwnElementWrites,
   previous?: Tab,
 ): PreparedTabSave {
-  const ops = tabBroadcastOps(before, tab, previous);
+  const { ops, refetch } = opsWithinRelay(tabBroadcastOps(before, tab, previous));
   const changes = tabSaveChangesHeader(before, tab, previous);
-  if (!writes) return { ops, release: null, changes };
+  if (!writes) return { ops, release: null, changes, refetch };
   const elementOps = ops.flatMap((op) => (op.kind === 'el' ? [op.op] : []));
-  return { ops, release: holdOwnWrites(writes, tab.id, elementOps), changes };
+  return { ops, release: holdOwnWrites(writes, tab.id, elementOps), changes, refetch };
 }
 
 export async function saveTabAndRelay<R>(
@@ -84,7 +104,9 @@ export async function saveTabAndRelay<R>(
   relay(rest, room(), release);
   // A save that wrote a revision announces it (`tab-saved`, docs/specs/006-design/delta-saves.md "A peer's save moves
   // the base copy"): after its element ops on the same socket, and before the save settles.
-  if (digestOf && typeof saved === 'number') await announceTabSave(tab.id, saved, room, digestOf);
+  // A save whose ops were too large to relay asks every peer to read the tab again.
+  if (digestOf && typeof saved === 'number')
+    await announceTabSave(tab.id, saved, room, digestOf, prepared.refetch === true);
   return saved;
 }
 

@@ -101,6 +101,8 @@ export const HELP_ARTICLES = {
   keyboardShortcuts: 'tips-and-tricks/keyboard-shortcuts',
   // The Contents panel's Help: Working with Pages, where Contents is told.
   workingWithPages: 'pages/working-with-pages',
+  // Bulk Create's Help in Tools (docs/specs/007-editor/bulk-create.md).
+  bulkCreate: 'pages/bulk-create',
   // The Image dialog's Help (the palette's Image tool and every image picker).
   images: 'palette/tools/images',
   // The name prompt a guest sees before joining in.
@@ -119,6 +121,10 @@ export type HelpArticleKey = keyof typeof HELP_ARTICLES;
 // the same article say the same thing, and a `?` never falls back to a bare
 // "Learn More" that tells the reader nothing about where it goes.
 export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description: string }> = {
+  bulkCreate: {
+    title: 'Learn about Bulk Create',
+    description: 'Make a page per row of a Sheet or CSV from one template page.',
+  },
   workingWithPages: {
     title: 'Learn about Contents',
     description: 'Go to a page, reorder pages, and dock Contents or keep it as a button.',
