@@ -133,13 +133,17 @@ Work Tracker 1957 (owner, 2026-12-18: "atm its jarring, nothing there and sudden
 loads"). Every account control in a top-right corner keeps one size whoever is here, and shows a skeleton of that
 size until it knows:
 
-- **One width, signed in, as a guest or signed out.** The name sits in a slot of fixed width, cut with an ellipsis
-  when longer and never sized to the name: 4rem in `AccountMenu` (14px type, between the 28px avatar and the
-  chevron, so "Guest" and a first name take the same room) and 3rem in the editors' `AuthControls` (12px in the
-  corner card, 10px in the bar over a loading page, so "Sign In" and a first name take the same room). Where the name
-  hides (below `sm`, a phone's or a compact corner card), it hides in every state, the skeleton's too. The full name
-  is the menu's first line.
-- **The skeleton** is the avatar's disc and a bar in the name's slot, in the control's own box: `AccountMenuPlaceholder`
+- **One width, signed in, as a guest or signed out.** The control's box always keeps room for a name of a fixed
+  width: 4rem in `AccountMenu` (14px type, between the 28px avatar and the chevron) and 3rem in the editors'
+  `AuthControls` (12px in the corner card, 10px in the bar over a loading page). An unseen copy of the trigger with
+  that room (`AccountReserve`, its sizer) shares one grid cell with the real control, so the box is the sizer's width
+  in every state. The control sits at the box's right edge and is as wide as its name, up to that room (a longer
+  name is cut with an ellipsis): the name sits right against its chevron or glyph, and the spare room of a short one
+  ("Guest", "Sign In") falls outside the control, on its left, never as a gap inside it. Where the name hides (below
+  `sm`, a host header's narrow screen, a phone's or a compact corner card), it hides from the room too, in every
+  state. The full name is the menu's first line.
+- **The skeleton** is the avatar's disc and a bar for the name (with the chevron on the sites, in the pending
+  colour), at the same right edge: `AccountMenuPlaceholder`
   (`@liveworkspace/account-menu/placeholder`) on this site, the Explorer and every app's marketing header, and
   `AuthControls` itself in every editor while the session has not settled (`authLoaded` false), in the corner card and
   in the bar over a loading page. Slate-200 in light and slate-700 to 800 in dark, it pulses gently only where motion
