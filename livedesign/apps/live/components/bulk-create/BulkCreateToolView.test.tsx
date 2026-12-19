@@ -249,6 +249,19 @@ describe('BulkCreateToolView', () => {
     expect(await screen.findByText('There are no rows under the column names.')).toBeTruthy();
   });
 
+  it('never takes up a refused list when a new pick clears its refusal', async () => {
+    render(<Harness initial={template()} />);
+    await useCsv(`Name\n${'x\n'.repeat(501)}`);
+    expect(await screen.findByText(/This list has 501 rows/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Sheet/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Guests' }));
+    await waitFor(() => expect(screen.queryByText(/This list has 501 rows/)).toBeNull());
+    expect(screen.queryByText('501 rows · 1 column')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Create Pages' }).hasAttribute('disabled')).toBe(
+      true,
+    );
+  });
+
   it("reads a Sheet's rows with the person's own access, and refuses one past the cap unread", async () => {
     render(<Harness initial={template()} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Guests' }));
