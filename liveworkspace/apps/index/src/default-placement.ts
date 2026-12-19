@@ -6,9 +6,10 @@
 // their own space. An explicit `folderId: null` is the root chosen on purpose and never consults defaults.
 
 import { placementDefaultKeysFor, type App } from '@liveworkspace/index-client';
-import { scopesOf, type Person } from './auth';
+import type { Person } from './auth';
 import type { Env } from './env';
 import type { FolderRow } from './folders';
+import { reachesFolder } from './fresh-teams';
 
 type DefaultPlacement = { folderId: string; teamId: string | null; scope: string };
 
@@ -28,10 +29,9 @@ export async function defaultPlacement(
     .bind(person.id, ...keys)
     .all<{ default_key: string } & Pick<FolderRow, 'id' | 'team_id' | 'scope'>>();
   if (results.length === 0) return null;
-  const reach = scopesOf(person);
   for (const key of keys) {
     const row = results.find((r) => r.default_key === key);
-    if (row && reach.includes(row.scope)) {
+    if (row && (await reachesFolder(env, person, row))) {
       return { folderId: row.id, teamId: row.team_id, scope: row.scope };
     }
   }

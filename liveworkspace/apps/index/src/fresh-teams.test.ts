@@ -53,3 +53,63 @@ describe('a team made or joined since the token was minted', () => {
     expect(h.appCalls.filter((c) => c.url.endsWith('/index/teams'))).toHaveLength(0);
   });
 });
+
+// An organisation's admin who entered a team, or someone who joined one since the token was minted: the token's claim
+// never holds the team, so its folders were reached for create alone, never renamed, deleted, listed into, previewed
+// or set as a default (one-explorer-contracts.md "Teams").
+describe("a team's folders, for a team the claim does not hold", () => {
+  it('are renamed, previewed, listed into, set as a default and deleted', async () => {
+    const bea = await person('user_b', { teams: [{ id: 'team2' }] });
+    const made = await call('/folders', {
+      method: 'POST',
+      auth: bea.auth,
+      body: { name: 'Shared', teamId: 'team2' },
+    });
+    const folder = ((await made.json()) as { folder: { id: string } }).folder;
+    await makeItem(bea.auth, { teamId: 'team2', folderId: folder.id });
+    const ada = await person('user_a', { teams: [] });
+    accountsSays(['team2']);
+
+    const renamed = await call(`/folders/${folder.id}`, {
+      method: 'PATCH',
+      auth: ada.auth,
+      body: { name: 'Renamed' },
+    });
+    expect(renamed.status).toBe(200);
+    const previews = await call(`/folders/previews?ids=${folder.id}`, { auth: ada.auth });
+    expect(
+      ((await previews.json()) as { previews: { itemCount: number }[] }).previews,
+    ).toMatchObject([{ itemCount: 1 }]);
+    expect((await call(`/items?folder=${folder.id}`, { auth: ada.auth })).status).toBe(200);
+    const placed = await call('/placement-defaults/liveplanner', {
+      method: 'PUT',
+      auth: ada.auth,
+      body: { folderId: folder.id },
+    });
+    expect(placed.status).toBe(204);
+    expect((await call(`/folders/${folder.id}`, { method: 'DELETE', auth: ada.auth })).status).toBe(
+      204,
+    );
+  });
+
+  it('stay out of reach when accounts says the person is not in the team', async () => {
+    const bea = await person('user_b', { teams: [{ id: 'team2' }] });
+    const made = await call('/folders', {
+      method: 'POST',
+      auth: bea.auth,
+      body: { name: 'Shared', teamId: 'team2' },
+    });
+    const folder = ((await made.json()) as { folder: { id: string } }).folder;
+    const ada = await person('user_a', { teams: [] });
+    accountsSays([]);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const renamed = await call(`/folders/${folder.id}`, {
+      method: 'PATCH',
+      auth: ada.auth,
+      body: { name: 'Renamed' },
+    });
+    expect(renamed.status).toBe(404);
+    const previews = await call(`/folders/previews?ids=${folder.id}`, { auth: ada.auth });
+    expect(((await previews.json()) as { previews: unknown[] }).previews).toEqual([]);
+  });
+});
