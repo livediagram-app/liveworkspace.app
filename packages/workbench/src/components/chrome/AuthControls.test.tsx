@@ -12,6 +12,7 @@ import {
 } from '../providers/deferred-auth';
 import {
   ACCOUNT_LOADING_LABEL,
+  ACCOUNT_NAME_RESERVE,
   ACCOUNT_NAME_SLOT,
   AuthControls,
   PILL_NAME_MAX,
@@ -64,27 +65,43 @@ describe('AuthControls', () => {
     expect(shapes[0]!.className).toContain('size-5');
   });
 
-  it('gives the name one width whoever is here, so nothing beside it moves when it loads', () => {
-    const slotOf = (root: HTMLElement) =>
-      root.querySelector<HTMLElement>(':is(a, button, [data-account-skeleton]) > :nth-child(2)')!;
+  it('keeps one size whoever is here, the control at its right edge with no gap inside it', () => {
     const loading = renderControls({ authLoaded: false }).container;
     const out = renderControls({ isSignedIn: false }).container;
     const long = renderControls(signedIn({ firstName: 'Bartholomew' })).container;
     const nameless = renderControls(signedIn({})).container;
     for (const root of [loading, out, long, nameless]) {
-      const slot = slotOf(root);
-      expect(slot.className.split(' ')).toEqual(
+      // The box: an unseen sizer with the name's full room, and the control, in one grid cell, right-aligned.
+      const reserve = root.querySelector<HTMLElement>('[data-account-reserve]')!;
+      expect(reserve.className).toContain('justify-items-end');
+      const sizer = reserve.querySelector<HTMLElement>('[data-account-sizer]')!;
+      expect(sizer.getAttribute('aria-hidden')).toBe('true');
+      expect(sizer.className).toContain('invisible');
+      expect(sizer.hasAttribute('data-account-control')).toBe(true);
+      expect(sizer.children[1]!.className.split(' ')).toEqual(
+        expect.arrayContaining(ACCOUNT_NAME_RESERVE.split(' ')),
+      );
+      expect(sizer.nextElementSibling!.className).toContain('col-start-1');
+    }
+    expect(ACCOUNT_NAME_RESERVE).toMatch(/(^| )w-12( |$)/);
+    // The name is as wide as it is, up to that room, so it sits against its glyph; a longer one is cut.
+    const nameOf = (root: HTMLElement) =>
+      root.querySelector<HTMLElement>(':is(a, button)[data-account-control] > :nth-child(2)')!;
+    for (const root of [out, long, nameless]) {
+      expect(nameOf(root).className.split(' ')).toEqual(
         expect.arrayContaining(ACCOUNT_NAME_SLOT.split(' ')),
       );
-      expect(slot.className).not.toMatch(/max-w-/);
     }
-    expect(ACCOUNT_NAME_SLOT).toMatch(/(^| )w-12( |$)/);
+    expect(ACCOUNT_NAME_SLOT).toMatch(/(^| )max-w-12( |$)/);
     expect(ACCOUNT_NAME_SLOT).toContain('truncate');
-    expect(slotOf(out).textContent).toBe('Sign In');
-    expect(slotOf(long).textContent).toBe('Bartholomew');
-    expect(slotOf(nameless).textContent).toBe('Account');
-    // The skeleton's slot keeps a line of the name's type, so it stands as tall as the name.
-    expect(slotOf(loading).textContent).toBe('\u00a0');
+    expect(ACCOUNT_NAME_SLOT).not.toMatch(/(^| )w-/);
+    expect(nameOf(out).textContent).toBe('Sign In');
+    expect(nameOf(long).textContent).toBe('Bartholomew');
+    expect(nameOf(nameless).textContent).toBe('Account');
+    // The skeleton's bar fills the whole room, on a line of the name's type, so it stands as tall as the name.
+    const bar = loading.querySelector<HTMLElement>('[data-account-skeleton] > :nth-child(2)')!;
+    expect(bar.className).toContain('w-12');
+    expect(bar.textContent).toBe('\u00a0');
   });
 
   it('is named Sign In even where the card hides its words', () => {

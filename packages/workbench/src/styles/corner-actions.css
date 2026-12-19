@@ -1,10 +1,12 @@
 /* Experiment (no header bar): the account control, a full-height header action, redrawn as a button in the top-right
  * corner card (EditorCornerActions.tsx), its glyph beside its name. Unlayered, so it outranks the
- * header action's utilities. Its loading skeleton (`data-account-skeleton`) is redrawn alike, so it is the size of the
- * control it stands in for (liveworkspace/docs/specs/010-site/site.md "The account control while it loads"). */
+ * header action's utilities. Every part of it (`data-account-control`: Sign In, the account's button, the loading
+ * skeleton and the unseen sizer that keeps its one size, AuthControls' AccountReserve) is redrawn alike, so the
+ * control is the same size in every state (liveworkspace/docs/specs/010-site/site.md "The account control while it
+ * loads"). */
 [data-corner-actions] > a,
 [data-corner-actions] > div > button[aria-haspopup],
-[data-corner-actions] > div > [data-account-skeleton] {
+[data-corner-actions] [data-account-control] {
   height: 2.25rem;
   min-width: 0;
   flex-direction: row;
@@ -15,21 +17,18 @@
   font-size: 0.75rem;
   line-height: 1rem;
 }
-[data-corner-actions] > div {
+[data-corner-actions] > div,
+[data-corner-actions] [data-account-reserve] div {
   height: auto;
 }
-/* In the card the name reads on from its glyph, as Share's does, and the slot's spare room trails it (in the bar's
- * column it sits centred under the glyph). */
-[data-corner-actions] > a > :last-child,
-[data-corner-actions] > div > button[aria-haspopup] > :last-child {
-  text-align: start;
-}
 [data-corner-actions] > a:hover,
-[data-corner-actions] > div > button[aria-haspopup]:hover {
+[data-corner-actions] > div > button[aria-haspopup]:hover,
+[data-corner-actions] :is(a, button)[data-account-control]:hover {
   background-color: var(--color-slate-100);
 }
 .dark [data-corner-actions] > a:hover,
-.dark [data-corner-actions] > div > button[aria-haspopup]:hover {
+.dark [data-corner-actions] > div > button[aria-haspopup]:hover,
+.dark [data-corner-actions] :is(a, button)[data-account-control]:hover {
   background-color: var(--color-slate-800);
 }
 
@@ -39,7 +38,7 @@
 @media (max-width: 639px), (pointer: coarse) and (max-height: 499px) {
   [data-corner-actions] > a,
   [data-corner-actions] > div > button[aria-haspopup],
-  [data-corner-actions] > div > [data-account-skeleton] {
+  [data-corner-actions] [data-account-control] {
     width: 2.25rem;
     justify-content: center;
     padding-inline: 0;
@@ -50,7 +49,7 @@
   }
   [data-corner-actions] > a > :not(:first-child),
   [data-corner-actions] > div > button[aria-haspopup] > :not(:first-child),
-  [data-corner-actions] > div > [data-account-skeleton] > :not(:first-child) {
+  [data-corner-actions] [data-account-control] > :not(:first-child) {
     display: none;
   }
 }
@@ -59,7 +58,7 @@
  * (EditorCornerActions' `compact`): the same glyph-only buttons as a phone's. */
 [data-corner-actions][data-compact] > a,
 [data-corner-actions][data-compact] > div > button[aria-haspopup],
-[data-corner-actions][data-compact] > div > [data-account-skeleton] {
+[data-corner-actions][data-compact] [data-account-control] {
   width: 2.25rem;
   justify-content: center;
   padding-inline: 0;
@@ -70,7 +69,7 @@
 }
 [data-corner-actions][data-compact] > a > :not(:first-child),
 [data-corner-actions][data-compact] > div > button[aria-haspopup] > :not(:first-child),
-[data-corner-actions][data-compact] > div > [data-account-skeleton] > :not(:first-child) {
+[data-corner-actions][data-compact] [data-account-control] > :not(:first-child) {
   display: none;
 }
 

@@ -50,9 +50,12 @@ import {
 /** The pill's first name, cut so a very long one doesn't push the label off the action. */
 export const PILL_NAME_MAX = 16;
 
-/** The name's slot, one width whoever is here: "Sign In", a first name (cut with an ellipsis past it) and the
- *  skeleton's bar all take 3rem, so the control is one size in every state and nothing beside it moves. */
-export const ACCOUNT_NAME_SLOT = 'block w-12 shrink-0 truncate text-center';
+/** The room the control keeps for its name, whoever is here: 3rem (AccountReserve). The skeleton's bar fills it. */
+export const ACCOUNT_NAME_RESERVE = 'block w-12 shrink-0';
+
+/** The name itself: "Sign In", a first name or "Account", as wide as it is up to the room kept, cut with an ellipsis
+ *  past it, so it sits right against its glyph with no gap inside the control. */
+export const ACCOUNT_NAME_SLOT = 'block max-w-12 shrink-0 truncate';
 
 /** What a screen reader hears while the account loads: one busy status, not an empty button. */
 export const ACCOUNT_LOADING_LABEL = 'Loading account';
@@ -99,17 +102,20 @@ export function AuthControls({ onOpenAccount, picture }: AuthControlsProps) {
 
   if (!isSignedIn) {
     return (
-      // Named by its aria-label: where the card drops its names (a phone, a compact card) the label's span hides.
-      <Link
-        href={signInHref}
-        aria-label="Sign In"
-        className={`${HEADER_ACTION_BTN} ${HEADER_ACTION_TONE}`}
-      >
-        <HeaderGlyph>
-          <SignInIcon />
-        </HeaderGlyph>
-        <span className={ACCOUNT_NAME_SLOT}>Sign In</span>
-      </Link>
+      <AccountReserve>
+        {/* Named by its aria-label: where the card drops its names (a phone, a compact card) the label's span hides. */}
+        <Link
+          href={signInHref}
+          aria-label="Sign In"
+          data-account-control=""
+          className={`${HEADER_ACTION_BTN} ${HEADER_ACTION_TONE}`}
+        >
+          <HeaderGlyph>
+            <SignInIcon />
+          </HeaderGlyph>
+          <span className={ACCOUNT_NAME_SLOT}>Sign In</span>
+        </Link>
+      </AccountReserve>
     );
   }
 
@@ -124,139 +130,167 @@ export function AuthControls({ onOpenAccount, picture }: AuthControlsProps) {
       : rawName;
 
   return (
-    <div className="relative flex h-full" ref={menuRef}>
-      <button
-        ref={setTrigger}
-        type="button"
-        onClick={toggle}
-        onKeyDown={onTriggerKeyDown}
-        aria-label="Account menu"
-        aria-haspopup="menu"
-        aria-expanded={menuOpen}
-        className={`${HEADER_ACTION_BTN} ${HEADER_ACTION_TONE}`}
-      >
-        <HeaderGlyph>
-          {/* The Google picture when there is one, always on your own screen (liveworkspace/docs/specs/003-accounts/accounts.md
+    <AccountReserve>
+      <div className="relative flex h-full" ref={menuRef}>
+        <button
+          ref={setTrigger}
+          data-account-control=""
+          type="button"
+          onClick={toggle}
+          onKeyDown={onTriggerKeyDown}
+          aria-label="Account menu"
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          className={`${HEADER_ACTION_BTN} ${HEADER_ACTION_TONE}`}
+        >
+          <HeaderGlyph>
+            {/* The Google picture when there is one, always on your own screen (liveworkspace/docs/specs/003-accounts/accounts.md
               "Profile pictures"). */}
-          <PictureDisc
-            pictureUrl={picture === undefined ? user?.picture : picture}
-            name={displayName}
-            size={HEADER_ICON_SLOT_PX}
-            aria-hidden
-            // The account's own colour, or for Automatic the one picked from its name, in the deep shade the white
-            // initials read on in both themes (liveworkspace/docs/specs/003-accounts/accounts.md "Profiles"): the
-            // same disc as liveworkspace.app's account menu, through the same custom property, and the colour of this
-            // person's cursor and author dots.
-            style={{ '--avatar': accountAvatarFill(user, savedLook) } as CSSProperties}
-            className="bg-(--avatar) text-[10px] font-semibold text-white"
-          >
-            {accountInitials(user, savedLook)}
-          </PictureDisc>
-        </HeaderGlyph>
-        <span data-account-name="" className={ACCOUNT_NAME_SLOT}>
-          {pillLabel ?? 'Account'}
-        </span>
-      </button>
-      {menuOpen ? (
-        <AccountMenu trigger={trigger} onClose={closeMenu}>
-          {displayName ? (
-            <div
-              data-menu-label=""
-              id={nameId}
+            <PictureDisc
+              pictureUrl={picture === undefined ? user?.picture : picture}
+              name={displayName}
+              size={HEADER_ICON_SLOT_PX}
               aria-hidden
-              className="px-3 py-2 text-xs text-slate-500 dark:text-slate-400"
+              // The account's own colour, or for Automatic the one picked from its name, in the deep shade the white
+              // initials read on in both themes (liveworkspace/docs/specs/003-accounts/accounts.md "Profiles"): the
+              // same disc as liveworkspace.app's account menu, through the same custom property, and the colour of this
+              // person's cursor and author dots.
+              style={{ '--avatar': accountAvatarFill(user, savedLook) } as CSSProperties}
+              className="bg-(--avatar) text-[10px] font-semibold text-white"
             >
-              <p className="truncate font-medium text-slate-900 dark:text-slate-100">
-                {displayName}
-              </p>
-              {user?.email && user.email !== displayName ? (
-                <p className="truncate">{user.email}</p>
-              ) : null}
-            </div>
-          ) : null}
-          {displayName ? (
-            <div role="separator" className="my-1 h-px bg-slate-100 dark:bg-slate-700" />
-          ) : null}
-          {/* Explorer first, as in every account menu: the one Explorer on liveworkspace.app, the same label and icon
+              {accountInitials(user, savedLook)}
+            </PictureDisc>
+          </HeaderGlyph>
+          <span data-account-name="" className={ACCOUNT_NAME_SLOT}>
+            {pillLabel ?? 'Account'}
+          </span>
+        </button>
+        {menuOpen ? (
+          <AccountMenu trigger={trigger} onClose={closeMenu}>
+            {displayName ? (
+              <div
+                data-menu-label=""
+                id={nameId}
+                aria-hidden
+                className="px-3 py-2 text-xs text-slate-500 dark:text-slate-400"
+              >
+                <p className="truncate font-medium text-slate-900 dark:text-slate-100">
+                  {displayName}
+                </p>
+                {user?.email && user.email !== displayName ? (
+                  <p className="truncate">{user.email}</p>
+                ) : null}
+              </div>
+            ) : null}
+            {displayName ? (
+              <div role="separator" className="my-1 h-px bg-slate-100 dark:bg-slate-700" />
+            ) : null}
+            {/* Explorer first, as in every account menu: the one Explorer on liveworkspace.app, the same label and icon
               (liveworkspace/docs/specs/010-site/site.md "The header", Work Tracker 1877). */}
-          <a
-            href={explorerHrefHere()}
-            role="menuitem"
-            tabIndex={-1}
-            onClick={closeMenu}
-            className={MENU_ITEM}
-          >
-            <span aria-hidden className={MENU_ICON}>
-              <ExplorerIcon className="size-[15px]" />
-            </span>
-            {EXPLORER_ITEM_LABEL}
-          </a>
-          {/* Account (docs/specs/007-editor/user-preferences.md): identity, email notifications and account deletion
-              all live in the Settings dialog, so this opens it on its Account category, in place when the host can. */}
-          {onOpenAccount ? (
-            <button
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              onClick={() => {
-                closeMenu();
-                onOpenAccount();
-              }}
-              className={MENU_ITEM}
-            >
-              <span aria-hidden className={MENU_ICON}>
-                <AccountIcon />
-              </span>
-              Account
-            </button>
-          ) : (
-            <Link
-              href="/explorer?settings=account"
+            <a
+              href={explorerHrefHere()}
               role="menuitem"
               tabIndex={-1}
               onClick={closeMenu}
               className={MENU_ITEM}
             >
               <span aria-hidden className={MENU_ICON}>
-                <AccountIcon />
+                <ExplorerIcon className="size-[15px]" />
               </span>
-              Account
-            </Link>
-          )}
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            onClick={() => {
-              closeMenu();
-              workbench.track('Session', 'SignedOut', undefined);
-              // Land on the marketing landing page at `/` (the router serves marketing there): once signed out, the
-              // editor is the wrong default.
-              void signOut({ redirectUrl: '/' });
-            }}
-            className={MENU_ITEM}
-          >
-            <span aria-hidden className={MENU_ICON}>
-              <SignOutIcon size={15} />
-            </span>
-            Sign Out
-          </button>
-        </AccountMenu>
-      ) : null}
+              {EXPLORER_ITEM_LABEL}
+            </a>
+            {/* Account (docs/specs/007-editor/user-preferences.md): identity, email notifications and account deletion
+              all live in the Settings dialog, so this opens it on its Account category, in place when the host can. */}
+            {onOpenAccount ? (
+              <button
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                onClick={() => {
+                  closeMenu();
+                  onOpenAccount();
+                }}
+                className={MENU_ITEM}
+              >
+                <span aria-hidden className={MENU_ICON}>
+                  <AccountIcon />
+                </span>
+                Account
+              </button>
+            ) : (
+              <Link
+                href="/explorer?settings=account"
+                role="menuitem"
+                tabIndex={-1}
+                onClick={closeMenu}
+                className={MENU_ITEM}
+              >
+                <span aria-hidden className={MENU_ICON}>
+                  <AccountIcon />
+                </span>
+                Account
+              </Link>
+            )}
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              onClick={() => {
+                closeMenu();
+                workbench.track('Session', 'SignedOut', undefined);
+                // Land on the marketing landing page at `/` (the router serves marketing there): once signed out, the
+                // editor is the wrong default.
+                void signOut({ redirectUrl: '/' });
+              }}
+              className={MENU_ITEM}
+            >
+              <span aria-hidden className={MENU_ICON}>
+                <SignOutIcon size={15} />
+              </span>
+              Sign Out
+            </button>
+          </AccountMenu>
+        ) : null}
+      </div>
+    </AccountReserve>
+  );
+}
+
+// The control's one size in every state (liveworkspace/docs/specs/010-site/site.md "The account control while it
+// loads"): an unseen action with the name's full room (the sizer) under the real control, in one grid cell. The box is
+// always the sizer's width and the control sits at its right edge, any spare room falling to its left, outside what is
+// drawn: so Sign In, a short or a long name, and the skeleton leave Share and the rest of the corner where they are,
+// and nothing gapes between a glyph and its name. Every part is marked `data-account-control`, so the corner card's
+// redraw (styles/corner-actions.css) sizes and hides the sizer as it does the control.
+function AccountReserve({ children }: { children: ReactNode }) {
+  return (
+    <div data-account-reserve="" className="grid h-full justify-items-end">
+      <span
+        aria-hidden
+        data-account-control=""
+        data-account-sizer=""
+        className={`invisible col-start-1 row-start-1 ${HEADER_ACTION_BOX}`}
+      >
+        <HeaderGlyph>
+          <span />
+        </HeaderGlyph>
+        <span className={ACCOUNT_NAME_RESERVE}>{'\u00a0'}</span>
+      </span>
+      <div className="col-start-1 row-start-1 flex">{children}</div>
     </div>
   );
 }
 
-// The control while the session loads: the disc and a bar in the name's slot, in the action's own box, so it is the
-// size the loaded control will be. Wrapped as the signed-in control is (a div holding the action), so the corner card's
-// redraw (styles/corner-actions.css) sizes all three alike.
+// The control while the session loads: the disc and a bar filling the name's room, in the action's own box, so it is
+// the size the loaded control can grow to and never moves what is beside it.
 function AccountSkeleton() {
   return (
-    <div className="relative flex h-full">
+    <AccountReserve>
       <span
         role="status"
         aria-busy="true"
         aria-label={ACCOUNT_LOADING_LABEL}
+        data-account-control=""
         data-account-skeleton=""
         className={HEADER_ACTION_BOX}
       >
@@ -264,14 +298,14 @@ function AccountSkeleton() {
           <span className={`block size-5 rounded-full ${SKELETON_FILL}`} />
         </HeaderGlyph>
         {/* A space of the name's type keeps the line the name will have (16px in the corner card, 10px in the bar). */}
-        <span className={`relative ${ACCOUNT_NAME_SLOT}`}>
+        <span className={`relative ${ACCOUNT_NAME_RESERVE}`}>
           {'\u00a0'}
           <span
             className={`absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full ${SKELETON_FILL}`}
           />
         </span>
       </span>
-    </div>
+    </AccountReserve>
   );
 }
 

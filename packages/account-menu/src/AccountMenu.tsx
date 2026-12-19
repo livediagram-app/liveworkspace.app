@@ -15,7 +15,13 @@ import {
   EXPLORER_ITEM_LABEL,
   explorerHrefHere,
 } from './explorer-item';
-import { ACCOUNT_NAME_SLOT, ACCOUNT_TRIGGER_CLASS, GUEST_LABEL, GuestAvatar } from './face';
+import {
+  ACCOUNT_NAME_SLOT,
+  ACCOUNT_TRIGGER_CLASS,
+  AccountReserve,
+  GUEST_LABEL,
+  GuestAvatar,
+} from './face';
 import { ITEM, ItemBody, type IconComponent } from './menu-item';
 import { AccountProBadge, ProItem } from './pro-parts';
 import { avatarFill, initials } from './initials';
@@ -147,109 +153,111 @@ export function AccountMenu(props: Common & (SignedIn | Guest)) {
   }
 
   return (
-    <div ref={ref} className={`relative ${ACCOUNT_PALETTE}`}>
-      <button
-        ref={attachTrigger}
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={`${label}, account menu`}
-        onClick={toggle}
-        onKeyDown={onTriggerKeyDown}
-        className={`${ACCOUNT_TRIGGER_CLASS} ${open ? 'bg-(--account-raised)' : ''}`}
-      >
-        {avatar(false)}
-        <span data-account-label="" className={`${ACCOUNT_NAME_SLOT} max-sm:hidden`}>
-          {label}
-        </span>
-        {/* `data-chevron`: a crowded host header (liveworkspace.app's Explorer, with its menus) hides it on a phone. */}
-        <ChevronIcon
-          aria-hidden
-          data-chevron=""
-          className={`size-4 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
-        />
-      </button>
-      {open && (
-        <div
-          ref={attach}
-          {...surfaceProps}
-          className="absolute top-full right-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-(--account-line) bg-(--account-surface) p-1.5 shadow-lg shadow-slate-900/10"
+    <AccountReserve>
+      <div ref={ref} className={`relative ${ACCOUNT_PALETTE}`}>
+        <button
+          ref={attachTrigger}
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={`${label}, account menu`}
+          onClick={toggle}
+          onKeyDown={onTriggerKeyDown}
+          className={`${ACCOUNT_TRIGGER_CLASS} ${open ? 'bg-(--account-raised)' : ''}`}
         >
-          <div className="flex items-center gap-3 px-2.5 pt-2 pb-3">
-            {avatar(true)}
-            <div className="min-w-0">
-              <p className="flex min-w-0 items-center gap-2 text-sm font-semibold text-(--account-ink)">
-                <span className="min-w-0 truncate">{label}</span>
-                {/* Solid: this person has Pro (subscription.md "The Pro badge"). Nothing with Pro off. */}
-                {account ? <AccountProBadge /> : null}
-              </p>
-              <p className="text-xs text-(--account-hint)">
-                {guest ? 'Not signed in' : 'Your account'}
-              </p>
+          {avatar(false)}
+          <span data-account-label="" className={`${ACCOUNT_NAME_SLOT} max-sm:hidden`}>
+            {label}
+          </span>
+          {/* `data-chevron`: a crowded host header (liveworkspace.app's Explorer, with its menus) hides it on a phone. */}
+          <ChevronIcon
+            aria-hidden
+            data-chevron=""
+            className={`size-4 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
+          />
+        </button>
+        {open && (
+          <div
+            ref={attach}
+            {...surfaceProps}
+            className="absolute top-full right-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-(--account-line) bg-(--account-surface) p-1.5 shadow-lg shadow-slate-900/10"
+          >
+            <div className="flex items-center gap-3 px-2.5 pt-2 pb-3">
+              {avatar(true)}
+              <div className="min-w-0">
+                <p className="flex min-w-0 items-center gap-2 text-sm font-semibold text-(--account-ink)">
+                  <span className="min-w-0 truncate">{label}</span>
+                  {/* Solid: this person has Pro (subscription.md "The Pro badge"). Nothing with Pro off. */}
+                  {account ? <AccountProBadge /> : null}
+                </p>
+                <p className="text-xs text-(--account-hint)">
+                  {guest ? 'Not signed in' : 'Your account'}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="my-1 h-px bg-(--account-line)" />
-          {!account ? (
-            guest && <GuestItems guest={guest} settingsIcon={SettingsIcon} close={close} />
-          ) : (
-            <>
-              {/* Signed in, every account menu leads with the Explorer (Work Tracker 1877). */}
-              <PageItem
-                href={account.explorerHref ?? explorerHrefHere()}
-                label={EXPLORER_ITEM_LABEL}
-                hint={EXPLORER_ITEM_HINT}
-                icon={ExplorerIcon}
-              />
-              {account.onOpenSettings ? (
-                <SettingsItem
-                  icon={SettingsIcon}
-                  hint="Profile, emails, API tokens"
-                  onOpen={account.onOpenSettings}
-                  onPrepare={account.onPrepareSettings}
-                  close={close}
-                />
-              ) : (
+            <div className="my-1 h-px bg-(--account-line)" />
+            {!account ? (
+              guest && <GuestItems guest={guest} settingsIcon={SettingsIcon} close={close} />
+            ) : (
+              <>
+                {/* Signed in, every account menu leads with the Explorer (Work Tracker 1877). */}
                 <PageItem
-                  href={account.settingsHref ?? SETTINGS_HREF}
-                  label="Settings"
-                  hint="Profile, emails, API tokens"
-                  icon={SettingsIcon}
+                  href={account.explorerHref ?? explorerHrefHere()}
+                  label={EXPLORER_ITEM_LABEL}
+                  hint={EXPLORER_ITEM_HINT}
+                  icon={ExplorerIcon}
                 />
-              )}
-              {/* For someone on Free, with Pro on: the way to the upgrade dialog, or to the pricing page. */}
-              <ProItem close={close} />
-              <div className="my-1 h-px bg-(--account-line)" />
-              <button
-                type="button"
-                role="menuitem"
-                tabIndex={-1}
-                onClick={() => void leave(account.onSignOut)}
-                disabled={leaving}
-                className={`${ITEM} cursor-pointer`}
-              >
-                <span className="flex size-8 shrink-0 items-center justify-center">
-                  <SignOutIcon />
-                </span>
-                {/* Signing out anywhere signs out of every app in this browser
-                    (liveworkspace/docs/specs/003-accounts/accounts.md "Signing out"), so the item says so. */}
-                <span className="min-w-0">
-                  <span className="block">{leaving ? 'Signing Out…' : 'Sign Out'}</span>
-                  <span
-                    className={`block text-xs ${refused ? 'text-(--account-error)' : 'text-(--account-hint)'}`}
-                  >
-                    {refused ? SIGN_OUT_REFUSED : SIGN_OUT_HINT}
+                {account.onOpenSettings ? (
+                  <SettingsItem
+                    icon={SettingsIcon}
+                    hint="Profile, emails, API tokens"
+                    onOpen={account.onOpenSettings}
+                    onPrepare={account.onPrepareSettings}
+                    close={close}
+                  />
+                ) : (
+                  <PageItem
+                    href={account.settingsHref ?? SETTINGS_HREF}
+                    label="Settings"
+                    hint="Profile, emails, API tokens"
+                    icon={SettingsIcon}
+                  />
+                )}
+                {/* For someone on Free, with Pro on: the way to the upgrade dialog, or to the pricing page. */}
+                <ProItem close={close} />
+                <div className="my-1 h-px bg-(--account-line)" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  tabIndex={-1}
+                  onClick={() => void leave(account.onSignOut)}
+                  disabled={leaving}
+                  className={`${ITEM} cursor-pointer`}
+                >
+                  <span className="flex size-8 shrink-0 items-center justify-center">
+                    <SignOutIcon />
                   </span>
-                </span>
-              </button>
-            </>
-          )}
-        </div>
-      )}
-      {/* Outside the menu, which may hold only its items: read out when a sign-out is refused. */}
-      <p role="status" className="sr-only">
-        {refused ? SIGN_OUT_REFUSED : ''}
-      </p>
-    </div>
+                  {/* Signing out anywhere signs out of every app in this browser
+                    (liveworkspace/docs/specs/003-accounts/accounts.md "Signing out"), so the item says so. */}
+                  <span className="min-w-0">
+                    <span className="block">{leaving ? 'Signing Out…' : 'Sign Out'}</span>
+                    <span
+                      className={`block text-xs ${refused ? 'text-(--account-error)' : 'text-(--account-hint)'}`}
+                    >
+                      {refused ? SIGN_OUT_REFUSED : SIGN_OUT_HINT}
+                    </span>
+                  </span>
+                </button>
+              </>
+            )}
+          </div>
+        )}
+        {/* Outside the menu, which may hold only its items: read out when a sign-out is refused. */}
+        <p role="status" className="sr-only">
+          {refused ? SIGN_OUT_REFUSED : ''}
+        </p>
+      </div>
+    </AccountReserve>
   );
 }
 

@@ -6,6 +6,7 @@ import {
   ACCOUNT_LOADING_LABEL,
   ACCOUNT_NAME_SLOT,
   ACCOUNT_TRIGGER_BOX,
+  AccountReserve,
   ACCOUNT_TRIGGER_CLASS,
   ChevronGlyph,
   GUEST_LABEL,
@@ -14,32 +15,34 @@ import {
 import { ACCOUNT_PALETTE } from './palette';
 
 // The account control's skeleton while its code or who is here is on the way (liveworkspace/docs/specs/010-site/site.md
-// "The account control while it loads"): the avatar's disc and a bar in the name's slot (ACCOUNT_NAME_SLOT, the one
-// width every state's name takes), with the chevron's room kept but unseen, in the trigger's box
-// (ACCOUNT_TRIGGER_BOX). So the Guest button or a signed-in name takes its place without moving the bar (a visitor's
+// "The account control while it loads"): the avatar's disc, a bar for a short name and the chevron, drawn in the
+// pending colour, in the trigger's box (ACCOUNT_TRIGGER_BOX) and the control's one size (AccountReserve), at its right
+// edge as the control is. So the Guest button or a signed-in name takes its place without moving the bar (a visitor's
 // header, hydrating late, shifted its Explorer link 8.7px), and the corner is never empty meanwhile. It pulses only
 // where motion is allowed, and a screen reader hears one busy status rather than nothing or an empty button.
 const PENDING_FILL = 'bg-(--account-pending) motion-safe:animate-pulse';
 
 export function AccountMenuPlaceholder() {
   return (
-    <span
-      role="status"
-      aria-busy="true"
-      aria-label={ACCOUNT_LOADING_LABEL}
-      data-account-skeleton=""
-      className={`shrink-0 ${ACCOUNT_TRIGGER_BOX} ${ACCOUNT_PALETTE}`}
-    >
-      <span className={`size-7 shrink-0 rounded-full ${PENDING_FILL}`} />
-      {/* A space of the name's type keeps the line the name will have. */}
-      <span className={`relative ${ACCOUNT_NAME_SLOT} max-sm:hidden`}>
-        {'\u00a0'}
-        <span
-          className={`absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 rounded-full ${PENDING_FILL}`}
-        />
+    <AccountReserve>
+      <span
+        role="status"
+        aria-busy="true"
+        aria-label={ACCOUNT_LOADING_LABEL}
+        data-account-skeleton=""
+        className={`${ACCOUNT_TRIGGER_BOX} ${ACCOUNT_PALETTE}`}
+      >
+        <span className={`size-7 shrink-0 rounded-full ${PENDING_FILL}`} />
+        {/* A space of the name's type keeps the line the name will have; the bar is a short name's. */}
+        <span data-account-label="" className={`relative w-12 ${ACCOUNT_NAME_SLOT} max-sm:hidden`}>
+          {'\u00a0'}
+          <span
+            className={`absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 rounded-full ${PENDING_FILL}`}
+          />
+        </span>
+        <ChevronGlyph className="size-4 shrink-0 text-(--account-pending)" data-chevron="" />
       </span>
-      <ChevronGlyph className="invisible size-4 shrink-0" />
-    </span>
+    </AccountReserve>
   );
 }
 
@@ -86,41 +89,43 @@ export function DeferredAccountMenu({
 
   if (menu) return <menu.Menu openOnMount={pressed} focusOnMount={focused} />;
   return (
-    <div className={`relative ${ACCOUNT_PALETTE}`}>
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={false}
-        aria-label={`${GUEST_LABEL}, account menu`}
-        onPointerEnter={want}
-        onPointerDown={() => {
-          holding.current = true;
-          want();
-        }}
-        // Up on the button, its click follows in the same task: released after it, so the click lands here first.
-        onPointerUp={() => setTimeout(release, 0)}
-        onPointerCancel={release}
-        onPointerLeave={(e) => {
-          // A mouse press dragged off the button is no click: it lands with nothing pressed. (A touch leaves only
-          // after it is lifted, before its click, so it waits for that.)
-          if (holding.current && e.pointerType !== 'touch') release();
-        }}
-        onFocus={() => {
-          setFocused(true);
-          want();
-        }}
-        onBlur={() => setFocused(false)}
-        onClick={() => {
-          setPressed(true);
-          want();
-          release();
-        }}
-        className={ACCOUNT_TRIGGER_CLASS}
-      >
-        <GuestAvatar />
-        <span className={`${ACCOUNT_NAME_SLOT} max-sm:hidden`}>{GUEST_LABEL}</span>
-        <ChevronGlyph className="size-4 shrink-0 text-slate-400" />
-      </button>
-    </div>
+    <AccountReserve>
+      <div className={`relative ${ACCOUNT_PALETTE}`}>
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={false}
+          aria-label={`${GUEST_LABEL}, account menu`}
+          onPointerEnter={want}
+          onPointerDown={() => {
+            holding.current = true;
+            want();
+          }}
+          // Up on the button, its click follows in the same task: released after it, so the click lands here first.
+          onPointerUp={() => setTimeout(release, 0)}
+          onPointerCancel={release}
+          onPointerLeave={(e) => {
+            // A mouse press dragged off the button is no click: it lands with nothing pressed. (A touch leaves only
+            // after it is lifted, before its click, so it waits for that.)
+            if (holding.current && e.pointerType !== 'touch') release();
+          }}
+          onFocus={() => {
+            setFocused(true);
+            want();
+          }}
+          onBlur={() => setFocused(false)}
+          onClick={() => {
+            setPressed(true);
+            want();
+            release();
+          }}
+          className={ACCOUNT_TRIGGER_CLASS}
+        >
+          <GuestAvatar />
+          <span className={`${ACCOUNT_NAME_SLOT} max-sm:hidden`}>{GUEST_LABEL}</span>
+          <ChevronGlyph className="size-4 shrink-0 text-slate-400" data-chevron="" />
+        </button>
+      </div>
+    </AccountReserve>
   );
 }
