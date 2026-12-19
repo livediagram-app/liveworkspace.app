@@ -215,7 +215,13 @@ describe('a card ticket', () => {
   });
 
   it("is liveplanner's alone, with a card id of an id's shape", async () => {
-    for (const target of ['livediagram', 'livedocuments', 'livedesign', 'liveknowledge']) {
+    for (const target of [
+      'livediagram',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ]) {
       const res = await cardTicket({ target });
       expect(res.status).toBe(400);
       expect(await res.json()).toMatchObject({ error: 'invalid_value' });

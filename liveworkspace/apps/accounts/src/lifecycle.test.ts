@@ -101,7 +101,7 @@ describe('the welcome', () => {
     expect(sent[0]!.html).toContain('https://www.liveplanner.app/new');
     // The count follows the apps one account signs in to, never a number typed in the copy.
     expect(sent[0]!.text).toContain(`signs you in to ${appCountWord()} apps`);
-    expect(appCountWord()).toBe('six');
+    expect(appCountWord()).toBe('seven');
     expect(appCountWord(12)).toBe('12');
     // The welcome carries no opt-out: nothing could have been turned off yet.
     expect(sent[0]!.unsubscribeUrl).toBeUndefined();

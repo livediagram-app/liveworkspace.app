@@ -20,6 +20,7 @@
     "@livehuddle/api-schema": "workspace:*",
     "@liveknowledge/api-schema": "workspace:*",
     "@liveplanner/api-schema": "workspace:*",
+    "@livesite/api-schema": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/platform-kit": "workspace:*",
     "@liveworkspace/settings": "workspace:*",

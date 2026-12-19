@@ -37,9 +37,9 @@ describe('runOnce', () => {
   it('stores a row for every service, the day’s rollup and both answers', async () => {
     const env = testEnv();
     const report = await runOnce(env, T0, { results: results() });
-    expect(report).toMatchObject({ at: T0, checked: 39, up: 39, down: 0, opened: 0 });
-    expect(rows(env, 'SELECT * FROM checks')).toHaveLength(39);
-    expect(rows(env, 'SELECT * FROM daily WHERE day = ?', '2026-10-25')).toHaveLength(39);
+    expect(report).toMatchObject({ at: T0, checked: 44, up: 44, down: 0, opened: 0 });
+    expect(rows(env, 'SELECT * FROM checks')).toHaveLength(44);
+    expect(rows(env, 'SELECT * FROM daily WHERE day = ?', '2026-10-25')).toHaveLength(44);
 
     const latest = snapshot<StatusLatest>(env, 'latest');
     expect(latest.at).toBe(T0);
@@ -50,7 +50,7 @@ describe('runOnce', () => {
 
     const history = snapshot<StatusHistory>(env, 'history');
     expect(history.from).toBe('2026-07-28');
-    expect(Object.keys(history.services)).toHaveLength(39);
+    expect(Object.keys(history.services)).toHaveLength(44);
     const site = history.services['liveworkspace:site']!;
     expect(site.w).toBe(`${'-'.repeat(89)}u`);
     // A fully up day isn't listed: only days under 100% are.
@@ -87,7 +87,7 @@ describe('runOnce', () => {
     expect(history.speed!.services['livediagram:api']).toEqual([119, null]);
     // Today's one check alone is under the minimum.
     expect(history.speed!.services['liveplanner:api']).toEqual([null, null]);
-    expect(Object.keys(history.speed!.services)).toHaveLength(39);
+    expect(Object.keys(history.speed!.services)).toHaveLength(44);
   });
 
   it('rolls today up again on every run, from all of today’s checks', async () => {
@@ -268,7 +268,7 @@ describe('runOnce', () => {
       });
     };
     const report = await runOnce(env, T0, { fetch: fetchImpl });
-    expect(report).toMatchObject({ checked: 39, down: 1, opened: 1 });
+    expect(report).toMatchObject({ checked: 44, down: 1, opened: 1 });
     const latest = snapshot<StatusLatest>(env, 'latest');
     expect(latest.services['liveplanner:editor']).toEqual(['d', 502, expect.any(Number), 'status']);
     expect(latest.services['liveplanner:router']![0]).toBe('u');
@@ -284,7 +284,7 @@ describe('runOnce', () => {
       batch: (stmts: D1PreparedStatement[]) => (batches.push(stmts.length), db.batch(stmts)),
     } as unknown as D1Database;
     await runOnce(env, T0, { results: results() });
-    // One read batch (4 queries), one write batch: 39 checks, 39 days, 3 prunes, 2 snapshots.
-    expect(batches).toEqual([4, 83]);
+    // One read batch (4 queries), one write batch: 44 checks, 44 days, 3 prunes, 2 snapshots.
+    expect(batches).toEqual([4, 93]);
   });
 });

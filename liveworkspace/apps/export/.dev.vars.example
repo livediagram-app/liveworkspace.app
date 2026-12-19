@@ -12,6 +12,7 @@ DATA_EXPORT_KEY_LIVEDOCUMENTS=dev-livedocuments-data-export-key
 DATA_EXPORT_KEY_LIVEDESIGN=dev-livedesign-data-export-key
 DATA_EXPORT_KEY_LIVEHUDDLE=dev-livehuddle-data-export-key
 DATA_EXPORT_KEY_LIVEKNOWLEDGE=dev-liveknowledge-data-export-key
+DATA_EXPORT_KEY_LIVESITE=dev-livesite-data-export-key
 # Each app, locally: its router, which forwards /api/internal to its api.
 APP_ORIGIN_LIVEDIAGRAM=http://localhost:3100
 APP_ORIGIN_LIVEPLANNER=http://localhost:3200
@@ -19,3 +20,4 @@ APP_ORIGIN_LIVEDOCUMENTS=http://localhost:3300
 APP_ORIGIN_LIVEDESIGN=http://localhost:3400
 APP_ORIGIN_LIVEHUDDLE=http://localhost:3500
 APP_ORIGIN_LIVEKNOWLEDGE=http://localhost:3600
+APP_ORIGIN_LIVESITE=http://localhost:3700

@@ -21,6 +21,7 @@ workers_dev = false
 #   COMMUNITY_KEY_LIVEDESIGN    shared with livedesign's api Worker as COMMUNITY_KEY
 #   COMMUNITY_KEY_LIVEHUDDLE    shared with livehuddle's api Worker as COMMUNITY_KEY
 #   COMMUNITY_KEY_LIVEKNOWLEDGE    shared with liveknowledge's api Worker as COMMUNITY_KEY
+#   COMMUNITY_KEY_LIVESITE         shared with livesite's api Worker as COMMUNITY_KEY
 # Each also opens that app's sweep door, so the sweep needs no other secret.
 # Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Sending"):
 #   FEEDBACK_WEBHOOK_SECRET the Feedback board rule's secret (lwh_...), pasted once at install; without it every
@@ -37,10 +38,11 @@ APP_ORIGIN_LIVEDOCUMENTS = "https://www.livedocuments.app"
 APP_ORIGIN_LIVEDESIGN = "https://www.livedesign.app"
 APP_ORIGIN_LIVEHUDDLE = "https://www.livehuddle.app"
 APP_ORIGIN_LIVEKNOWLEDGE = "https://www.liveknowledge.app"
+APP_ORIGIN_LIVESITE = "https://www.livesite.app"
 # The Forum's account check (liveworkspace/docs/specs/007-community/community.md "Forum routes"): access tokens are
 # checked offline against `${ACCOUNTS_URL}/api/auth`'s keys, addressed to any app API, as the index and Drive check them.
 ACCOUNTS_URL = "https://www.liveworkspace.app"
-INDEX_AUDIENCES = "https://livediagram.app/api,https://liveplanner.app/api,https://livedocuments.app/api,https://livedesign.app/api,https://livehuddle.app/api,https://liveknowledge.app/api"
+INDEX_AUDIENCES = "https://livediagram.app/api,https://liveplanner.app/api,https://livedocuments.app/api,https://livedesign.app/api,https://livehuddle.app/api,https://liveknowledge.app/api,https://livesite.app/api"
 # Send Feedback (liveworkspace/docs/specs/007-community/feedback.md "Sending"), plain values, not secrets: the
 # signature (FEEDBACK_WEBHOOK_SECRET) protects the call, and the address holds only the plan and rule ids.
 # FEEDBACK_WEBHOOK_URL: the Feedback board rule's Incoming Webhook address
@@ -106,8 +108,9 @@ APP_ORIGIN_LIVEDOCUMENTS = "https://staging.livedocuments.app"
 APP_ORIGIN_LIVEDESIGN = "https://staging.livedesign.app"
 APP_ORIGIN_LIVEHUDDLE = "https://staging.livehuddle.app"
 APP_ORIGIN_LIVEKNOWLEDGE = "https://staging.liveknowledge.app"
+APP_ORIGIN_LIVESITE = "https://staging.livesite.app"
 ACCOUNTS_URL = "https://staging.liveworkspace.app"
-INDEX_AUDIENCES = "https://staging.livediagram.app/api,https://staging.liveplanner.app/api,https://staging.livedocuments.app/api,https://staging.livedesign.app/api,https://staging.livehuddle.app/api,https://staging.liveknowledge.app/api"
+INDEX_AUDIENCES = "https://staging.livediagram.app/api,https://staging.liveplanner.app/api,https://staging.livedocuments.app/api,https://staging.livedesign.app/api,https://staging.livehuddle.app/api,https://staging.liveknowledge.app/api,https://staging.livesite.app/api"
 # Send Feedback: a staging plan's rule and its owner, as above; empty until set by PR.
 FEEDBACK_WEBHOOK_URL = ""
 FEEDBACK_MEDIA_OWNER = ""

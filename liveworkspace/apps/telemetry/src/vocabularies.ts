@@ -27,6 +27,10 @@ import {
   isValidTelemetryEvent as isLiveplannerEvent,
 } from '@liveplanner/api-schema';
 import {
+  isServerEmittedEvent as isLivesiteServerEvent,
+  isValidTelemetryEvent as isLivesiteEvent,
+} from '@livesite/api-schema';
+import {
   catalogueEvents,
   sharedCatalogueEvents,
   type AppCatalogue,
@@ -37,6 +41,7 @@ import { CATALOGUE as LIVEDOCUMENTS_SETTINGS } from '@liveworkspace/settings/cat
 import { CATALOGUE as LIVEHUDDLE_SETTINGS } from '@liveworkspace/settings/catalogues/livehuddle';
 import { CATALOGUE as LIVEKNOWLEDGE_SETTINGS } from '@liveworkspace/settings/catalogues/liveknowledge';
 import { CATALOGUE as LIVEPLANNER_SETTINGS } from '@liveworkspace/settings/catalogues/liveplanner';
+import { CATALOGUE as LIVESITE_SETTINGS } from '@liveworkspace/settings/catalogues/livesite';
 import {
   isExplorerTelemetryEvent,
   isPlatformOwnTelemetryEvent,
@@ -97,6 +102,11 @@ export const VOCABULARIES: Record<TelemetrySender, Vocabulary> = {
     isValid: isLiveknowledgeEvent as Vocabulary['isValid'],
     isServerOnly: isLiveknowledgeServerEvent,
   },
+  // livesite is checked against its own api-schema (forked from livedesign's, cut to wireframe pages).
+  'livesite.app': {
+    isValid: isLivesiteEvent as Vocabulary['isValid'],
+    isServerOnly: isLivesiteServerEvent,
+  },
 };
 
 // What liveworkspace.app may report in an app's name besides the Explorer's events: a setting of the app's changed
@@ -112,6 +122,7 @@ const CATALOGUES = [
   LIVEDESIGN_SETTINGS,
   LIVEHUDDLE_SETTINGS,
   LIVEKNOWLEDGE_SETTINGS,
+  LIVESITE_SETTINGS,
 ];
 const SITE_SETTINGS: Partial<Record<TelemetrySender, Set<string>>> = {
   // A shared switch flipped on the settings page opened for no app: once, in liveworkspace.app's own name.
@@ -122,6 +133,7 @@ const SITE_SETTINGS: Partial<Record<TelemetrySender, Set<string>>> = {
   'livedesign.app': settingsSet(LIVEDESIGN_SETTINGS),
   'livehuddle.app': settingsSet(LIVEHUDDLE_SETTINGS),
   'liveknowledge.app': settingsSet(LIVEKNOWLEDGE_SETTINGS),
+  'livesite.app': settingsSet(LIVESITE_SETTINGS),
 };
 
 export function isSiteSettingsEvent(app: TelemetrySender, event: TelemetryWireEvent): boolean {
