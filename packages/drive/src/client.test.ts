@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   createDriveClient,
   driveConnectUrl,
+  driveTeamConsentOf,
+  isTeamDriveReturn,
   parseDriveOpenState,
+  teamDriveReturn,
   withCloudSyncOpen,
 } from './client';
 
@@ -124,5 +127,70 @@ describe('parseDriveOpenState', () => {
     expect(parseDriveOpenState(search({ ids: ['a'], action: 'create' }))).toBeNull();
     expect(parseDriveOpenState(search({ ids: [], action: 'open' }))).toBeNull();
     expect(parseDriveOpenState(search({ ids: ['../x'], action: 'open' }))).toBeNull();
+  });
+});
+
+// A team's mirror (liveworkspace/docs/specs/005-drive/drive.md "A team's mirror").
+describe('a team’s mirror', () => {
+  it('calls the team routes with the team, and the state with the team and folder', async () => {
+    const { sent, fetch } = stub(() => new Response(null, { status: 204 }));
+    const client = createDriveClient({ getToken: () => 't', fetch });
+    await client.state('https://lw.test/x', { teamId: 'team 1', folderName: 'Acme' });
+    await client.teamConnection('team 1');
+    await client.renameTeamFolder('team_1', 'B');
+    await client.disconnectTeam('team_1');
+    await client.checkTeam('team_1');
+    expect(sent.map((s) => [s.method, s.url, s.body])).toEqual([
+      [
+        'POST',
+        '/api/drive/state',
+        { returnTo: 'https://lw.test/x', teamId: 'team 1', folderName: 'Acme' },
+      ],
+      ['GET', '/api/drive/team-connection?team=team%201', undefined],
+      ['PATCH', '/api/drive/team-connection', { teamId: 'team_1', folderName: 'B' }],
+      ['DELETE', '/api/drive/team-connection?team=team_1', undefined],
+      ['POST', '/api/drive/check', { teamId: 'team_1' }],
+    ]);
+  });
+
+  it('names the team refusals', async () => {
+    for (const [error, status] of [
+      ['team_already_connected', 409],
+      ['not_team_admin', 403],
+      ['team_unavailable', 503],
+    ] as const) {
+      const refused = stub(() => Response.json({ error }, { status }));
+      expect(
+        await createDriveClient({ getToken: () => 't', fetch: refused.fetch }).teamConnection('t'),
+      ).toEqual({ ok: false, status, error });
+    }
+  });
+
+  it('carries the team and folder on the connect URL, and reads them back', () => {
+    const url = driveConnectUrl('https://lw.test', 'https://lw.test/explorer', {
+      teamId: 'team_1',
+      folderName: 'Acme & Co (liveworkspace)',
+    });
+    expect(url).toBe(
+      'https://lw.test/drive/connect?return=https%3A%2F%2Flw.test%2Fexplorer&team=team_1&folder=Acme%20%26%20Co%20(liveworkspace)',
+    );
+    expect(driveTeamConsentOf(new URL(url).search)).toEqual({
+      teamId: 'team_1',
+      folderName: 'Acme & Co (liveworkspace)',
+    });
+    expect(driveTeamConsentOf('?return=x')).toBeNull();
+    expect(driveTeamConsentOf('?team=t&folder=%20')).toBeNull();
+    expect(driveTeamConsentOf('?folder=A')).toBeNull();
+  });
+});
+
+describe('a team’s way back', () => {
+  it('names People and the card, dropping an earlier outcome, and knows it again', () => {
+    const back = teamDriveReturn('https://lw.test/explorer/team?id=t1&drive=cancelled#x');
+    expect(back).toBe('https://lw.test/explorer/team?id=t1&tab=people&at=drive#x');
+    expect(isTeamDriveReturn(back)).toBe(true);
+    expect(isTeamDriveReturn('https://lw.test/explorer/team?id=t1&tab=people&at=m1')).toBe(false);
+    expect(isTeamDriveReturn('https://lw.test/explorer?settings=profile')).toBe(false);
+    expect(isTeamDriveReturn('not a url')).toBe(false);
   });
 });
