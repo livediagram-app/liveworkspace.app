@@ -1,6 +1,9 @@
 // What the editor's Plan AI takes from the agent verbs (docs/specs/026-plan/blueprints/plan-ai.md "The editor"): the
 // pure change builders and their schemas, so a change the model names is checked and made exactly as an agent's is,
 // with none of the verbs' api calls. Imported by path so the editor's chunk holds only these.
+// Zod runs jitless in the browser: first, before any schema below is built.
+import './zod-jitless';
+
 export { sheetChange } from './mcp/sheet-change-schema';
 export { changeFormShape } from './mcp/form-schema';
 export {
