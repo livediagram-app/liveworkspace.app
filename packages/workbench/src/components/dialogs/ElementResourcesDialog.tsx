@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from 'react';
 import type { AppName } from '@liveworkspace/sites';
+import type { ElementPicture } from '../../lib/element-picture';
 import { appFileUrl, type ResourceOption } from '../palette/element-resources';
 import { ResourceLinkPanel } from './ResourceLinkPanel';
 import { ResourcesDialog } from './ResourcesDialog';
@@ -9,8 +10,8 @@ import { ResourcesDialog } from './ResourcesDialog';
 // The Resources dialog for the element the menu's Resources row was pressed on (each editor's
 // docs/specs/008-canvas/element-menu-quick-bar.md "Resources"): the options the menu's row counted, each run through
 // the handlers the menu itself used. One copy for every editor: each hands in the element its menu's row took, its
-// own quickBarItems, and (where elements take links) where its links go, from its components/dialogs/
-// ElementResourcesDialog.tsx.
+// own quickBarItems, (where elements take links) where its links go, and the hook that draws the element as its canvas
+// does, for the picture over the list, from its components/dialogs/ElementResourcesDialog.tsx.
 
 /** A link an element holds, as far as this reads it: its kind, and a web address, a tab or a file id by kind. */
 type HeldLink = { kind: string };
@@ -121,6 +122,7 @@ export function ElementResourcesDialog<T extends { link?: HeldLink }, K extends 
   name,
   options,
   links,
+  usePicture,
   onClose,
 }: {
   /** The element the dialog was opened for, by id. */
@@ -133,6 +135,9 @@ export function ElementResourcesDialog<T extends { link?: HeldLink }, K extends 
   options: (target: T, links: ElementResourcesLinkParts | undefined) => readonly ResourceOption[];
   /** Where links go, in an editor whose elements take them. */
   links?: ElementResourcesLinks<K>;
+  /** Draws the element as the editor's canvas does (lib/element-picture), for the picture over the list. A hook, one
+   *  function for the editor's lifetime: it runs only while the dialog is open. */
+  usePicture?: (target: T) => ElementPicture | null;
   onClose: () => void;
 }) {
   // Its element gone (deleted, undone away, on another tab): closed, never left to reopen by itself.
@@ -143,5 +148,26 @@ export function ElementResourcesDialog<T extends { link?: HeldLink }, K extends 
   if (!target) return null;
   const list = options(target, links ? linkParts(links, target.link) : undefined);
   if (!list.length) return null;
-  return <ResourcesDialog elementName={name(target)} options={list} onClose={onClose} />;
+  const props = { elementName: name(target), options: list, onClose };
+  return usePicture ? (
+    <PicturedResourcesDialog target={target} usePicture={usePicture} {...props} />
+  ) : (
+    <ResourcesDialog {...props} />
+  );
+}
+
+// The dialog with the element's picture: its own component, so the editor's drawing hook runs only while it is open.
+function PicturedResourcesDialog<T>({
+  target,
+  usePicture,
+  ...props
+}: {
+  target: T;
+  usePicture: (target: T) => ElementPicture | null;
+  elementName: string;
+  options: readonly ResourceOption[];
+  onClose: () => void;
+}) {
+  const picture = usePicture(target);
+  return <ResourcesDialog {...props} picture={picture} />;
 }
