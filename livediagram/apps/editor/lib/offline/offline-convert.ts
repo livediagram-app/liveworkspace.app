@@ -8,7 +8,7 @@
 
 import { apiLoadDocument, apiLoadTab } from '@/lib/api-client';
 import { DOCUMENT_CONVERSION_HEADER } from '@livediagram/api-schema';
-import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
+import { API_BASE, ApiError, SessionTokenUnavailableError, apiDelete } from '@/lib/api/core';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
 import {
   offlineDeleteDocument,
@@ -161,9 +161,13 @@ export function syncFailureMessage(e: unknown): string {
   if (e instanceof SyncStillSavingError) return e.message;
   if (e instanceof OfflineSyncIncompleteError)
     return 'This canvas kept changing while syncing. Your copy is safe: try again soon.';
-  return e instanceof ApiError && e.status === 413
-    ? 'Canvas too large to sync, usually a big image on a tab. Shrink it and try again.'
-    : 'Could not sync this canvas. Check your connection and try again.';
+  if (e instanceof ApiError && e.status === 413)
+    return 'Canvas too large to sync, usually a big image on a tab. Shrink it and try again.';
+  // The network is fine: the server couldn't tie the sync to anyone (a lapsed sign-in, or a guest token gone), as
+  // the autosave's 'unauthenticated' status (@liveworkspace/workbench/lib/api/save-failure).
+  if ((e instanceof ApiError && e.status === 401) || e instanceof SessionTokenUnavailableError)
+    return 'Your sign-in has lapsed, so this canvas can’t sync. Sign in and try again.';
+  return 'Could not sync this canvas. Check your connection and try again.';
 }
 
 // Re-exported for callers that only need to create an offline document from

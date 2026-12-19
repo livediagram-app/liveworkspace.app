@@ -459,6 +459,10 @@ the Explorer's Offline view and the Share dialog gate).
   the Trash) and the newer record is uploaded again, logged
   `[offline-sync] changed-during-upload attempt=<n>`; after three uploads that each
   went stale the sync stops, keeps the local copy and says the document kept changing.
+- **A failure says why.** The sync's failure line names the cause, never blaming the connection for a refusal: a `401` or
+  no session token (a lapsed sign-in, or a guest token gone) asks the person to sign in ("Your sign-in has lapsed, so this knowledgebase
+  can’t sync. Sign in and try again."). Too large, kept changing and anything else keep their own wording; anything else
+  checks the connection.
 - **One conversion per document at a time.** A second Sync Document or Take Offline
   of a document while one runs (a second menu, or the Share gate) does nothing; the
   guard lives with the conversion, not with the menu that started it, which closes.
