@@ -85,6 +85,29 @@ describe('the code step', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/Too many codes/);
     expect(document.activeElement).toBe(screen.getAllByRole('textbox')[0]);
   });
+
+  it("leaves Resend's notice behind on the step after it, and on Back", async () => {
+    await toCodeStep();
+    fireEvent.click(screen.getByRole('button', { name: 'Resend code' }));
+    await settle();
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(document.body.textContent).not.toContain('We sent you a new code.');
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@example.com' } });
+    fireEvent.submit(screen.getByLabelText('Email').closest('form')!);
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Resend code' }));
+    await settle();
+    await settle();
+    answers['/get-session'] = () => respond({ user: {} });
+    const boxes = screen.getAllByRole('textbox');
+    '123456'.split('').forEach((d, i) => fireEvent.change(boxes[i]!, { target: { value: d } }));
+    await settle();
+    await settle();
+    expect(screen.getByRole('heading', { name: "What's your name?" })).toBeTruthy();
+    expect(document.body.textContent).not.toContain('We sent you a new code.');
+  });
 });
 
 describe('the end of a sign-in, with nowhere to go back to', () => {

@@ -61,10 +61,15 @@ const EXPLORER_HOME = '/explorer';
 export function SignInFlow({ flow }: { flow: Flow }) {
   const signingUp = flow === 'sign-up';
   const [options, setOptions] = useState<SignInOptions | null>(null);
-  const [step, setStep] = useState<Step>('email');
+  const [step, setStepOnly] = useState<Step>('email');
   const [title, setTitle] = useState(signingUp ? 'Create your account' : 'Sign in');
   const [error, setErrorText] = useState('');
   const [notice, setNotice] = useState('');
+  // "We sent you a new code" is the code step's: a step it leaves for never carries it.
+  const setStep = (next: Step) => {
+    setNotice('');
+    setStepOnly(next);
+  };
   const [busy, setBusy] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [digits, setDigits] = useState<readonly string[]>(EMPTY_CODE);
