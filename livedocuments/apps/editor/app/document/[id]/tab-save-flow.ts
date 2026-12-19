@@ -5,9 +5,7 @@ import {
   type RoomOp,
   type RoomOutgoing,
 } from '@livedocuments/api-schema';
-import { ROOM_RELAY_MAX_CHARS } from '@liveworkspace/api-schema/tab-delta';
-import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { announceTabSave } from '@liveworkspace/workbench/lib/api/tab-saved';
+import { announceTabSave, opsWithinRelay } from '@liveworkspace/workbench/lib/api/tab-saved';
 import { tabBroadcastOps } from './tab-broadcast-ops';
 import { holdOwnRoomWrites, type OwnElementWrites } from './own-element-writes';
 
@@ -48,19 +46,6 @@ type PreparedTabSave = {
   changes: string | null;
   refetch?: boolean;
 };
-
-/** The ops that fit a room frame, and whether any did not. */
-export function opsWithinRelay(ops: RoomOp[]): { ops: RoomOp[]; refetch: boolean } {
-  let refetch = false;
-  const kept = ops.filter((op) => {
-    const chars = JSON.stringify({ kind: 'op', op }).length;
-    if (chars <= ROOM_RELAY_MAX_CHARS) return true;
-    refetch = true;
-    debugLog('[autosave] relay too large', { kind: op.kind, chars });
-    return false;
-  });
-  return { ops: refetch ? kept : ops, refetch };
-}
 
 export function prepareTabSave(
   before: Tab | undefined,
