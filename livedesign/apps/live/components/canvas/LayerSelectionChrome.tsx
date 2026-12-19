@@ -45,7 +45,7 @@ export function LayerSelectionChrome({
   // The tab the selection is on, whose drag preview the selection follows.
   tabId: string;
   elements: Element[];
-  pluses: Omit<PlusesProps, 'selectedElement' | 'bounds' | 'zoom'>;
+  pluses: Omit<PlusesProps, 'selectedElement' | 'bounds' | 'elements' | 'zoom'>;
   onBeginDrag: ComponentProps<typeof UnionResizeHandles>['onBeginDrag'];
   // The pages: a selection on a logo page shows no quick-connect pluses
   // (docs/specs/007-editor/logo-pages.md "A logo page"), a mark not a diagram.
@@ -88,6 +88,7 @@ export function LayerSelectionChrome({
           {...pluses}
           selectedElement={selectedElement}
           bounds={selectionBounds}
+          elements={elements}
           zoom={zoom}
         />
       ) : null}

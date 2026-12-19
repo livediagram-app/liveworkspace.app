@@ -37,7 +37,7 @@ export function LayerSelectionChrome({
   editingId: string | null;
   // The event-storming next-note buttons, when the board offers them.
   nextNote: { blocked: boolean; onAdd: ComponentProps<typeof NextNoteButtons>['onAdd'] } | null;
-  pluses: Omit<PlusesProps, 'selectedElement' | 'bounds' | 'zoom'>;
+  pluses: Omit<PlusesProps, 'selectedElement' | 'bounds' | 'elements' | 'zoom'>;
   onBeginDrag: ComponentProps<typeof UnionResizeHandles>['onBeginDrag'];
 }) {
   const { selectionBounds, showPlus, showUnionResize, unionResizeBounds, unionResizePrimaryId } =
@@ -66,6 +66,7 @@ export function LayerSelectionChrome({
           {...pluses}
           selectedElement={selectedId ? elements.find((e) => e.id === selectedId) : undefined}
           bounds={selectionBounds}
+          elements={elements}
           zoom={zoom}
         />
       ) : null}

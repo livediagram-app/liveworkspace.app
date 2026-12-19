@@ -31,7 +31,7 @@ export function LayerSelectionChrome({
   // The tab the selection is on, whose drag preview the selection follows.
   tabId: string;
   elements: Element[];
-  pluses: Omit<PlusesProps, 'selectedElement' | 'bounds' | 'zoom'>;
+  pluses: Omit<PlusesProps, 'selectedElement' | 'bounds' | 'elements' | 'zoom'>;
   onBeginDrag: ComponentProps<typeof UnionResizeHandles>['onBeginDrag'];
 }) {
   const { selectionBounds, showPlus, showUnionResize, unionResizeBounds, unionResizePrimaryId } =
@@ -46,6 +46,7 @@ export function LayerSelectionChrome({
           {...pluses}
           selectedElement={selectedId ? elements.find((e) => e.id === selectedId) : undefined}
           bounds={selectionBounds}
+          elements={elements}
           zoom={zoom}
         />
       ) : null}

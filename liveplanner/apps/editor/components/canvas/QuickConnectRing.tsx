@@ -9,15 +9,13 @@ import {
 import { MOTION_MS } from '@liveworkspace/style-guards/motion';
 import { PlusIcon, HoverCard } from '@liveplanner/ui';
 import type { QuickConnectDirection, QuickConnectKind } from '@/lib/canvas';
-import {
-  FLOATING_CONTROL_GAP,
-  FLOATING_CONTROL_SIZE,
-} from '@liveworkspace/workbench/components/chrome/floating-controls';
+import { FLOATING_CONTROL_SIZE } from '@liveworkspace/workbench/components/chrome/floating-controls';
 import { ADD_COLUMN_OPTION, ADD_ROW_OPTION, OPTIONS } from './quick-connect-options';
 import { useHoverCloseTimer } from '@liveworkspace/workbench/hooks/ui/useHoverCloseTimer';
 import { isDragTravel } from '@liveworkspace/workbench/lib/press-gestures';
 import { clampToViewport } from '@liveworkspace/workbench/lib/clamp-to-viewport';
 import { quickRingMenuRect } from '@liveworkspace/workbench/lib/quick-ring-menu-rect';
+import { QUICK_PLUS_REACH } from '@liveworkspace/workbench/lib/quick-plus-placement';
 
 // Same grace period as the other hover-open surfaces: long enough to cross
 // the gap between the + and its menu.
@@ -37,10 +35,14 @@ const RING_CLOSE_DELAY_MS = 160;
 // plain clicks toggling the menu as before.
 
 type QuickConnectRingProps = {
-  // Edge midpoint in canvas coords (same anchor the resize handles use).
+  // The point on the edge the plus stands off from, in canvas coords: the edge midpoint (same anchor the resize
+  // handles use), or slid along the edge where the midpoint's spot would cover a neighbour (`placeQuickPluses`).
   x: number;
   y: number;
   placement: QuickConnectDirection;
+  // Screen px from (x, y) out to the plus centre: less, or negative (inside the element), where the usual spot would
+  // cover a neighbour (`placeQuickPluses`). Absent: the usual reach.
+  reach?: number;
   zoom: number;
   // Controlled open state + intent callbacks (owned by Canvas).
   open: boolean;
@@ -70,7 +72,6 @@ type QuickConnectRingProps = {
 // the resize handles). The options form ONE horizontal segmented
 // control (flush sub-buttons, dividers) that unfolds out of the plus.
 const SIZE = FLOATING_CONTROL_SIZE;
-const GAP = FLOATING_CONTROL_GAP;
 // Match the selection toolbar's buttons (h-8 = 32px); icon size lives
 // with the glyphs in quick-connect-options.
 const OPTION_SIZE = 32;
@@ -133,6 +134,7 @@ export function QuickConnectRing({
   x,
   y,
   placement,
+  reach: reachPx = QUICK_PLUS_REACH,
   zoom,
   open,
   onToggle,
@@ -193,7 +195,7 @@ export function QuickConnectRing({
     );
     const nudge = clampToViewport(rect, { x: 0, y: 0 });
     box.style.translate = nudge.x || nudge.y ? `${nudge.x}px ${nudge.y}px` : '';
-  }, [rendered, placement, x, y, zoom]);
+  }, [rendered, placement, x, y, reachPx, zoom]);
 
   // Hover-open (quick-add-on-hover, docs/specs/008-canvas/canvas-and-palette.md): open on pointer-enter of the +
   // or its menu, and close on a short delay after leaving both, so crossing
@@ -267,9 +269,9 @@ export function QuickConnectRing({
   };
 
   const out = OUTWARD[placement];
-  // Plus centre in canvas coords: out beyond the edge by GAP + half the
-  // control, divided by zoom so the screen gap is constant at any zoom.
-  const reach = (GAP + SIZE / 2) / zoom;
+  // Plus centre in canvas coords: out from the edge by its reach, divided by zoom so the screen gap is constant at
+  // any zoom.
+  const reach = reachPx / zoom;
   const cx = x + out.x * reach;
   const cy = y + out.y * reach;
 
@@ -282,7 +284,8 @@ export function QuickConnectRing({
       style={{ left: cx, top: cy, transform: `translate(-50%, -50%) scale(${1 / zoom})` }}
     >
       {/* The plus trigger, centred at (cx, cy). Click toggles the ring.
-          Styled to match the selection toolbar (white, slate, soft shadow). */}
+          Styled to match the selection toolbar (white, slate, soft shadow).
+          On touch an invisible pad widens it to a 44px target for a fingertip. */}
       <button
         ref={plusRef}
         type="button"
@@ -290,7 +293,7 @@ export function QuickConnectRing({
         aria-expanded={open}
         // Which side it is on, for an element tour pointing at the ring (docs/specs/007-editor/element-tours.md).
         data-quick-plus={placement}
-        className="pointer-events-auto absolute flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-lg shadow-slate-900/10 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:shadow-slate-950/40 dark:hover:bg-slate-800 dark:hover:text-white"
+        className="pointer-events-auto absolute flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-lg shadow-slate-900/10 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:shadow-slate-950/40 dark:hover:bg-slate-800 dark:hover:text-white pointer-coarse:before:absolute pointer-coarse:before:-inset-[10px] pointer-coarse:before:rounded-full pointer-coarse:before:content-['']"
         style={{
           left: 0,
           top: 0,
