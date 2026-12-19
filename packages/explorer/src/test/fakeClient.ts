@@ -548,8 +548,18 @@ export function createFakeIndex(
         updates: (inbox.updates ?? []).filter((u) => !query.app || u.app === query.app),
         calls: (inbox.calls ?? []).filter((c) => !query.app || c.app === query.app),
         notices: (inbox.notices ?? []).filter((n) => !query.app || n.app === query.app),
+        cardNotices: (inbox.cardNotices ?? []).filter((n) => !query.app || n.app === query.app),
         // The read state the index keeps for an account (inbox-reading.md), when a test sets it.
-        ...(inbox.read ? { read: { before: inbox.read.before, at: { ...inbox.read.at } } } : {}),
+        ...(inbox.read
+          ? {
+              read: {
+                before: inbox.read.before,
+                at: { ...inbox.read.at },
+                ...(inbox.read.done ? { done: { ...inbox.read.done } } : {}),
+                ...(inbox.read.snoozed ? { snoozed: { ...inbox.read.snoozed } } : {}),
+              },
+            }
+          : {}),
       })),
     // PUT /inbox/read: kept as the index keeps it.
     markInbox: (change: InboxReadChange) =>
@@ -561,6 +571,10 @@ export function createFakeIndex(
         }
         for (const r of change.read ?? []) read.at[r.key] = Math.max(r.at, read.at[r.key] ?? 0);
         for (const key of change.unread ?? []) read.at[key] = 0;
+        for (const r of change.done ?? []) (read.done ??= {})[r.key] = r.at;
+        for (const key of change.undone ?? []) delete read.done?.[key];
+        for (const r of change.snooze ?? []) (read.snoozed ??= {})[r.key] = r.until;
+        for (const key of change.unsnooze ?? []) delete read.snoozed?.[key];
         return undefined;
       }),
     // Request Access (request-access.md): a grant or a decline closes the open request.

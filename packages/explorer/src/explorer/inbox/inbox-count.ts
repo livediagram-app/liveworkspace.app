@@ -5,14 +5,23 @@
 
 import {
   actionKey,
+  callKey,
+  cardNoticeKey,
+  formKey,
+  isInboxRowDone,
+  isInboxRowSnoozed,
   isInboxRowUnread,
+  noticeKey,
   requestKey,
   suggestionKey,
   threadKey,
+  updateKey,
+  type InboxReadState,
 } from '@liveworkspace/index-client';
 import type {
   InboxAccessRequest,
   InboxAction,
+  InboxCardNotice,
   InboxForm,
   InboxSuggestion,
   InboxThread,
@@ -36,6 +45,9 @@ export type InboxSections = {
   calls: InboxCallInvite[];
   // A rule's Notify steps to the person (automations.md): listed under Automations, never counted.
   notices: InboxAutomationNotice[];
+  // A Plan card of theirs moved by someone else (inbox-reading.md "Status-move notices"): listed under All, counted
+  // while unread.
+  cardNotices: InboxCardNotice[];
 };
 
 const NONE: InboxSections = {
@@ -48,6 +60,7 @@ const NONE: InboxSections = {
   updates: [],
   calls: [],
   notices: [],
+  cardNotices: [],
 };
 
 /** A card thread shared between two plans reaches the reader through both: one row, the newer (its element is the
@@ -72,23 +85,72 @@ function oneCopyEach<T extends InboxThread>(threads: T[]): T[] {
   return out;
 }
 
-// With no viewer id (signed out), every open action reads as theirs.
-export function inboxSections(data: InboxData | null, viewerId: string | null): InboxSections {
+/** Whether a row is out of the Inbox now (inbox-reading.md "Done and Snooze, kept by the index"): Done at its time or
+ *  later, or snoozed until a time still ahead. Neither listed nor counted. */
+export function isRowSetAside(
+  key: string,
+  at: number,
+  read: InboxReadState | undefined,
+  now: number,
+): boolean {
+  if (!read || (!read.done && !read.snoozed)) return false;
+  return isInboxRowDone(key, at, read) || isInboxRowSnoozed(key, now, read);
+}
+
+// The rows not done nor snoozed, by each one's key and time.
+function kept<T>(
+  rows: T[],
+  read: InboxReadState | undefined,
+  now: number,
+  key: (r: T) => string,
+  at: (r: T) => number,
+): T[] {
+  if (!read || (!read.done && !read.snoozed)) return rows;
+  return rows.filter((r) => !isRowSetAside(key(r), at(r), read, now));
+}
+
+// With no viewer id (signed out), every open action reads as theirs. Rows done or snoozed (`read.done`,
+// `read.snoozed`) are left out at `now`.
+export function inboxSections(
+  data: InboxData | null,
+  viewerId: string | null,
+  now: number = Date.now(),
+): InboxSections {
   if (!data) return NONE;
-  const open = data.actions.filter((a) => a.status === 'open');
+  const read = data.read;
+  const open = kept(
+    data.actions.filter((a) => a.status === 'open'),
+    read,
+    now,
+    actionKey,
+    (a) => a.updatedAt,
+  );
   return {
     forMe: open.filter((a) => !viewerId || a.assigneeId === viewerId),
     byMe: viewerId
       ? open.filter((a) => a.assignerId === viewerId && a.assigneeId !== viewerId)
       : [],
-    forms: data.forms,
-    threads: oneCopyEach(data.threads.filter((t) => !t.resolved)),
+    forms: kept(data.forms, read, now, formKey, (f) => f.latestAt),
+    threads: kept(
+      oneCopyEach(data.threads.filter((t) => !t.resolved)),
+      read,
+      now,
+      threadKey,
+      (t) => t.latestAt,
+    ),
     // The reader's own request (a team member who once could not reach a team item) is never theirs to answer.
-    requests: (data.accessRequests ?? []).filter((r) => !viewerId || r.requesterId !== viewerId),
-    suggestions: data.suggestions ?? [],
-    updates: data.updates ?? [],
-    calls: data.calls ?? [],
-    notices: data.notices ?? [],
+    requests: kept(
+      (data.accessRequests ?? []).filter((r) => !viewerId || r.requesterId !== viewerId),
+      read,
+      now,
+      requestKey,
+      (r) => r.askedAt,
+    ),
+    suggestions: kept(data.suggestions ?? [], read, now, suggestionKey, (r) => r.createdAt),
+    updates: kept(data.updates ?? [], read, now, updateKey, (u) => u.latestAt),
+    calls: kept(data.calls ?? [], read, now, callKey, (c) => c.at),
+    notices: kept(data.notices ?? [], read, now, noticeKey, (n) => n.at),
+    cardNotices: kept(data.cardNotices ?? [], read, now, cardNoticeKey, (n) => n.at),
   };
 }
 
@@ -105,7 +167,8 @@ export const threadNeedsYou = (reason: InboxReason | null): boolean =>
   reason?.kind === 'mention' || reason?.kind === 'yours' || reason?.kind === 'ask';
 
 /** The sidebar's Inbox count: the actions and cards assigned to the person, the threads that ask something of
- *  them (an agent's ask too), the access requests they answer and the suggested edits waiting on their pages, each
+ *  them (an agent's ask too), the access requests they answer, the suggested edits waiting on their pages and their
+ *  cards moved by someone else, each
  *  while it is unread (inbox-reading.md "Read and unread"); nothing while the Inbox is not read yet. Drawn as a badge only above 0 (`inboxBadge`). Every app's rows, as the Inbox lists them: the
  *  page's sidebar, the panel's rail and the editor's menu button count the same (inbox-notices.md "The count"). */
 export function inboxCount(data: InboxData | null, viewerId: string | null): number | undefined {
@@ -117,6 +180,7 @@ export function inboxCount(data: InboxData | null, viewerId: string | null): num
   for (const a of s.forMe) if (unread(actionKey(a), a.updatedAt)) n++;
   for (const r of s.requests) if (unread(requestKey(r), r.askedAt)) n++;
   for (const r of s.suggestions) if (unread(suggestionKey(r), r.createdAt)) n++;
+  for (const r of s.cardNotices) if (unread(cardNoticeKey(r), r.at)) n++;
   for (const t of s.threads) {
     if (ownLatestComment(t, viewerId)) continue;
     if (threadNeedsYou(threadReason(t, viewerId)) && unread(threadKey(t), t.latestAt)) n++;
@@ -152,7 +216,8 @@ export type InboxReason =
   | { kind: 'suggestion'; label: 'Suggested an edit' }
   | { kind: 'update'; label: string }
   | { kind: 'call'; label: 'Invited you to a call' }
-  | { kind: 'automation'; label: 'Automation' };
+  | { kind: 'automation'; label: 'Automation' }
+  | { kind: 'moved'; label: string };
 
 /** Why a thread is on the page: an agent's open ask first (it names what is wanted); then a mention, the most direct
  *  reason; then the item being theirs, until

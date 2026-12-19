@@ -184,13 +184,16 @@ describe('the row and the pane', () => {
     expect(live()).toBe('Shared Launch Plan with Ana as Viewer');
   });
 
-  it('shares with e from the keyboard', async () => {
+  it('takes e as Done, which shares nothing', async () => {
     const index = createFakeIndex();
     index.inbox.accessRequests!.push(request());
     renderInbox(index);
     await screen.findByRole('option', { name: /Asked for access/ });
     fireEvent.keyDown(screen.getByRole('listbox'), { key: 'e' });
-    await waitFor(() => expect(index.count('grantAccessRequest')).toBe(1));
+    await waitFor(() =>
+      expect(screen.queryByRole('option', { name: /Asked for access/ })).toBeNull(),
+    );
+    expect(index.count('grantAccessRequest')).toBe(0);
   });
 
   it('shares at a level chosen from the menu, the default ticked', async () => {

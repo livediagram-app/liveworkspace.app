@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InboxAction } from '@liveworkspace/index-client';
 import { writeInboxSnapshot } from '@liveworkspace/explorer/this-browser';
-import { inboxHost, localInboxHost } from './inbox';
+import { cardInboxView, inboxHost, localInboxHost } from './inbox';
 import { itemHref } from './host';
 
 afterEach(() => localStorage.clear());
@@ -62,7 +62,12 @@ describe("the Inbox's Offline rows on an app's address", () => {
     expect(href).toContain('item=card-1');
   });
 
-  it('adds nothing on liveworkspace.app', () => {
-    expect(localInboxHost(inboxHost, null, 'user_me')).toBe(inboxHost);
+  it('adds no Offline rows on liveworkspace.app, only an account’s card view', () => {
+    const host = localInboxHost(inboxHost, null, 'user_me');
+    expect(host.localRows).toBeUndefined();
+    expect(host.itemView).toBe(cardInboxView);
+    // A guest has no account to ask a card ticket with: the Inbox as it was.
+    expect(localInboxHost(inboxHost, null, 'guest_1')).toBe(inboxHost);
+    expect(localInboxHost(inboxHost, null, null)).toBe(inboxHost);
   });
 });

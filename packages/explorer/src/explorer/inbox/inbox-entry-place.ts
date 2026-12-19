@@ -20,6 +20,14 @@ export function entryPlace(e: InboxEntry): ItemPlace {
         ...(thread ? { threadId: thread } : {}),
       };
     }
+    case 'CardNotice': {
+      const card = e.row.card;
+      return {
+        tabId: card.board?.tabId ?? null,
+        elementId: card.board?.elementId ?? null,
+        cardId: card.id,
+      };
+    }
     case 'Action':
       return { tabId: e.row.tabId, elementId: e.row.elementId, open: 'action' };
     case 'Thread':
@@ -42,10 +50,11 @@ export function entryPlace(e: InboxEntry): ItemPlace {
   }
 }
 
-/** The row as the host's verbs find it; null for a form and an update, which have none, and an access request,
- *  whose verbs are the index's own (./AccessRequestPane). */
+/** The row as the host's verbs find it; null for a form, an update and a card's status move, which have none, and an
+ *  access request, whose verbs are the index's own (./AccessRequestPane). */
 export function entryTarget(e: InboxEntry): InboxTarget | null {
   if (
+    e.kind === 'CardNotice' ||
     e.kind === 'FormResponses' ||
     e.kind === 'AccessRequest' ||
     e.kind === 'Update' ||

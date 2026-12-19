@@ -12,6 +12,7 @@ import type {
   InboxAccessRequest,
   InboxAction,
   InboxAutomationNotice,
+  InboxCardNotice,
   InboxCallInvite,
   InboxForm,
   InboxSuggestion,
@@ -74,6 +75,12 @@ export function updateReason(u: Pick<InboxUpdate, 'kinds'>): InboxReason {
   const word = first ? UPDATE_KIND_LABEL[first] : 'Changed';
   return { kind: 'update', label: rest.length > 0 ? `${word} +${rest.length}` : word };
 }
+
+/** A card notice's reason: where the card was moved from (inbox-reading.md "Status-move notices"). */
+export const movedReason = (n: Pick<InboxCardNotice, 'from'>): InboxReason => ({
+  kind: 'moved',
+  label: n.from ? `Moved from ${n.from}` : 'Moved',
+});
 
 /** A form's reason: how many responses the person hasn't seen. */
 export const formReason = (unseen: number): InboxReason => ({
@@ -143,7 +150,15 @@ export type InboxNoticeEntry = {
   row: InboxAutomationNotice;
   at: number;
 };
+export type InboxCardNoticeEntry = {
+  key: string;
+  kind: 'CardNotice';
+  forMe: false;
+  row: InboxCardNotice;
+  at: number;
+};
 export type InboxEntry =
+  | InboxCardNoticeEntry
   | InboxActionEntry
   | InboxThreadEntry
   | InboxFormEntry
@@ -203,8 +218,11 @@ export function isInboxFilter(v: unknown): v is InboxFilter {
   return typeof v === 'string' && (INBOX_FILTERS as readonly string[]).includes(v);
 }
 
-function entryFilter(e: InboxEntry): Exclude<InboxFilter, 'all'> {
+// The filter a row is under besides All; null for one under All alone (a card notice).
+function entryFilter(e: InboxEntry): Exclude<InboxFilter, 'all'> | null {
   switch (e.kind) {
+    case 'CardNotice':
+      return null;
     case 'Action':
     case 'Card':
       return e.forMe ? 'mine' : 'waiting';
@@ -252,12 +270,14 @@ export {
   threadKey,
   updateKey,
   callKey,
+  cardNoticeKey,
   noticeKey,
   withoutSettled,
 } from './inbox-keys';
 import {
   actionKey,
   callKey,
+  cardNoticeKey,
   formKey,
   noticeKey,
   readOf,
@@ -351,6 +371,9 @@ export function inboxEntries(s: InboxSections): InboxEntry[] {
   for (const r of s.notices) {
     out.push({ key: noticeKey(r), kind: 'AutomationNotice', forMe: false, row: r, at: r.at });
   }
+  for (const r of s.cardNotices) {
+    out.push({ key: cardNoticeKey(r), kind: 'CardNotice', forMe: false, row: r, at: r.at });
+  }
   return out.sort((a, b) => b.at - a.at);
 }
 
@@ -368,7 +391,10 @@ export function inboxFilterCounts(entries: readonly InboxEntry[]): Record<InboxF
     calls: 0,
     notices: 0,
   };
-  for (const e of entries) c[entryFilter(e)]++;
+  for (const e of entries) {
+    const f = entryFilter(e);
+    if (f) c[f]++;
+  }
   return c;
 }
 

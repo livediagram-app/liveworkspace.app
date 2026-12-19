@@ -130,8 +130,6 @@ export function useAccessAnswer({
   return { busy: held.busy, failed: held.failed, share, decline };
 }
 
-const KBD =
-  'ml-1 inline-flex min-w-[1.25rem] [@media(pointer:coarse)]:hidden items-center justify-center rounded border border-current/25 px-1 font-sans text-[10px] font-medium leading-4 opacity-70';
 const FOCUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-60';
 // The split button's halves: one brand pill, the chevron set off by a hairline.
@@ -163,16 +161,12 @@ export function AccessRequestVerbs({
           <Button
             variant="none"
             className={`${HALF} rounded-l-lg pl-3 pr-2.5`}
-            aria-keyshortcuts="e"
             // Keeps the keyboard while it works (busy-buttons.md); a failure's alert is then beside it.
             busy={working}
             onClick={() => void answer.share(level)}
           >
             <ShareIcon size={15} />
             {answer.busy === 'share' ? 'Sharing…' : `Share as ${LEVEL_PASS[level].title}`}
-            <kbd className={KBD} aria-hidden>
-              E
-            </kbd>
           </Button>
         </Tooltip>
         {levels.length > 1 ? (

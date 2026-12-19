@@ -214,12 +214,16 @@ export function useInbox(
   const raw = current?.raw ?? null;
   const local = current?.local ?? NO_LOCAL;
   // Read and unread: the index's, with this page's marks over it at once (./inbox-read-state).
-  const { read, markRead, markUnread, markAllRead } = useInboxReadMarks(
-    client,
-    raw?.read,
-    raw?.read !== undefined,
-    current?.readStarted ?? 0,
-  );
+  const {
+    read,
+    markRead,
+    markUnread,
+    markAllRead,
+    markDone,
+    markUndone,
+    markSnoozed,
+    markUnsnoozed,
+  } = useInboxReadMarks(client, raw?.read, raw?.read !== undefined, current?.readStarted ?? 0);
   const data = useMemo(() => {
     if (!raw) return null;
     const listed = withoutSettled(merged(raw, local), settled);
@@ -228,7 +232,33 @@ export function useInbox(
   const loading = enabled && !current;
   const error = current?.error ?? false;
   return useMemo(
-    () => ({ data, loading, error, reload, settle, markRead, markUnread, markAllRead }),
-    [data, loading, error, reload, settle, markRead, markUnread, markAllRead],
+    () => ({
+      data,
+      loading,
+      error,
+      reload,
+      settle,
+      markRead,
+      markUnread,
+      markAllRead,
+      markDone,
+      markUndone,
+      markSnoozed,
+      markUnsnoozed,
+    }),
+    [
+      data,
+      loading,
+      error,
+      reload,
+      settle,
+      markRead,
+      markUnread,
+      markAllRead,
+      markDone,
+      markUndone,
+      markSnoozed,
+      markUnsnoozed,
+    ],
   );
 }
