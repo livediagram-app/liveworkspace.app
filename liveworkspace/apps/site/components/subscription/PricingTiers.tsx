@@ -24,6 +24,7 @@ import {
 import { Button, buttonClassName, ButtonContent, Chip, Spinner } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { signInHref, signUpHref } from '@/lib/accounts';
+import { TermsConsent } from '@liveworkspace/subscription-ui/terms-consent';
 import { TeamTierAction } from './TeamTierAction';
 
 const PRICING_PATH = '/pricing';
@@ -203,7 +204,11 @@ export function PricingTiers({ account }: { account: AccountKnown }) {
           and try again.
         </Callout>
       ) : null}
-      <Footnote summary={me && me.personal.tier !== 'free' ? me.personal : null} />
+      <div className="flex flex-col gap-1">
+        <Footnote summary={me && me.personal.tier !== 'free' ? me.personal : null} />
+        {/* What Get Pro agrees to, before the checkout (subscription.md "The terms before payment"). */}
+        <TermsConsent className="text-center text-xs text-slate-500 dark:text-slate-400" />
+      </div>
     </div>
   );
 }

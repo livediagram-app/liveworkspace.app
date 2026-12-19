@@ -232,6 +232,33 @@ describe('signing in with Google', () => {
     expect(screen.queryByText(/Signing in with Google needs/)).toBeNull();
   });
 
+  it('says what continuing agrees to under the email step, on /sign-up and /sign-in, the policies linked', async () => {
+    answers['/sign-in-options'] = () => respond({ google: true });
+    for (const flow of ['sign-up', 'sign-in'] as const) {
+      render(<SignInFlow flow={flow} />);
+      await settle();
+      const form = screen.getByLabelText('Email').closest('form')!;
+      // Under the button, inside the form: Continue with Google above makes an account too.
+      expect(form.querySelector('[data-terms-consent]')?.textContent).toBe(
+        'By continuing you agree to the Terms of Use and Privacy Policy.',
+      );
+      const terms = screen.getByRole('link', { name: 'Terms of Use' });
+      expect(terms.getAttribute('href')).toMatch(/\/terms$/);
+      // A new tab, so the form and the signed request in the address stay put.
+      expect(terms.getAttribute('target')).toBe('_blank');
+      expect(screen.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href')).toMatch(
+        /\/privacy$/,
+      );
+      cleanup();
+    }
+  });
+
+  it('leaves the terms line to the email step: the code step has none', async () => {
+    await toCodeStep();
+    expect(screen.getByRole('button', { name: 'Verify' })).toBeTruthy();
+    expect(document.querySelector('[data-terms-consent]')).toBeNull();
+  });
+
   it('words a refusal Google’s way back brought for what it is', async () => {
     answers['/sign-in-options'] = () => respond({ google: true });
     answers['/get-session'] = () => respond(null);

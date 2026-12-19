@@ -33,6 +33,7 @@ import {
   PRIMARY_BUTTON,
   QUIET_BUTTON,
 } from './AccountPage';
+import { TermsConsent } from '@liveworkspace/subscription-ui/terms-consent';
 import { Pitch } from './Pitch';
 import {
   type Step,
@@ -459,6 +460,8 @@ export function SignInFlow({ flow }: { flow: Flow }) {
                   ? 'Create account'
                   : 'Continue with email'}
             </button>
+            {/* What making an account agrees to, Google's way or the code's (sign-in.md "The terms"). */}
+            <TermsConsent className="text-center text-xs leading-normal text-slate-600 dark:text-slate-400" />
           </form>
         )}
 

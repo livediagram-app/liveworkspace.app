@@ -16,6 +16,7 @@ import {
   type TeamSubscription,
 } from '@liveworkspace/subscription';
 import { ProBadge, ProHelp, teamTotal, upgradeAction } from '@liveworkspace/subscription-ui';
+import { TermsConsent } from '@liveworkspace/subscription-ui/terms-consent';
 import {
   Button,
   CompactEmptyState,
@@ -149,6 +150,8 @@ export default function PricingTeamDialog({
             {line}
           </p>
         ) : null}
+        {/* What the button agrees to, while it goes to the checkout (subscription.md "The terms before payment"). */}
+        {action.kind === 'checkout' ? <TermsConsent /> : null}
       </div>
       <DialogFooter>
         {teams.length > 0 ? (

@@ -10,6 +10,7 @@ import {
   type MockCheckoutAction,
 } from '@liveworkspace/subscription';
 import { ProBadge } from '@liveworkspace/subscription-ui';
+import { TermsConsent } from '@liveworkspace/subscription-ui/terms-consent';
 import { Button, buttonClassName, ButtonContent, lucideGlyph, Spinner } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { useLocationSearch } from '@/lib/location-search';
@@ -188,6 +189,8 @@ function CheckoutCard({
           </Callout>
         ) : null}
         <div className="mt-auto flex flex-col gap-2.5 pt-2">
+          {/* What paying agrees to, over the button that pays (subscription.md "The terms before payment"). */}
+          <TermsConsent className="pb-1 text-center text-xs leading-normal text-slate-500 dark:text-slate-400" />
           <Button size="lg" className="w-full" busy={acting !== null} onClick={onPay}>
             {acting === 'pay' ? <Spinner size={16} /> : null}
             {acting === 'pay' ? 'Subscribing…' : 'Pay and Subscribe'}
