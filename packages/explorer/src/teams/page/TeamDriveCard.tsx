@@ -57,7 +57,11 @@ const LABEL = 'text-[13px] font-medium text-slate-700 dark:text-slate-200';
 function Status({ options, current }: { options: TeamDriveStatus[]; current: TeamDriveStatus }) {
   const all = options.some((o) => o.text === current.text) ? options : [...options, current];
   return (
-    <span data-team-drive-status aria-live="polite" className="grid shrink-0 text-xs tabular-nums">
+    <span
+      data-team-drive-status
+      aria-live="polite"
+      className="ml-auto grid shrink-0 text-xs tabular-nums"
+    >
       {all.map((option) => {
         const shown = option.text === current.text;
         return (
@@ -267,7 +271,7 @@ export function TeamDriveCard({
       // The ⋯ menu's Google Drive Sync rings the card (ring-arrived.ts): it may scroll to it.
       tabIndex={-1}
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2
           id="team-drive"
           className={`${CARD_TITLE} inline-flex shrink-0 items-center gap-2 whitespace-nowrap`}
