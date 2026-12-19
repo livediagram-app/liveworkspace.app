@@ -108,6 +108,9 @@ fixed, writeWithAi }`;
 - A row whose elements are all gone selects nothing; a stale fix says so and re-checks.
 - A locked tab: Fix and Describe are disabled with the title "This tab is locked."; Tidy Up still opens (it shows its
   own locked note).
+- A locked element (its own lock or its layer's): a fix whose `CheckFix.elementId` is locked, and a locked picture's
+  Describe, are disabled with the title "This element is locked." (`fixBlocked`); Fix All leaves those fixes out, and is
+  disabled when every one of its fixes is held.
 - The engine chunk failing to load (offline): the last check stands; the next edit tries again.
 - The picture cannot be read (no access, a decode failure, a browser that encodes PNG): Write with AI fails with
   `AI_ALT_TEXT_WORDS.offline`; the field is kept.

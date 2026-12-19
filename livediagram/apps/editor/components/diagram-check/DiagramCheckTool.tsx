@@ -19,7 +19,8 @@ import { contentBounds, type Element, type Tab } from '@livediagram/document';
 import { cleanImageAlt } from '@liveworkspace/element-model/image-alt';
 import { track } from '@/lib/telemetry';
 import { AltTextForm } from './AltTextForm';
-import { CheckFindingRow, CheckGroupRow, type RowHandlers } from './CheckFindingRow';
+import { lockedElementIds } from '@/lib/locked-element-ids';
+import { CheckFindingRow, CheckGroupRow, fixBlocked, type RowHandlers } from './CheckFindingRow';
 import { recheckNow, useDiagramCheck } from './diagram-check-store';
 
 const TickIcon = /* @__PURE__ */ lucideGlyph(lucideCheck, 22);
@@ -214,6 +215,9 @@ export function DiagramCheckTool({ actions }: { actions: DiagramCheckActions }) 
     recheckNow();
   }, []);
   const check = checked && checked.tabId === actions.tab.id ? checked.check : null;
+  // A locked element, or one on a locked layer, is never changed by a fix (diagram-check.md "Fixes").
+  const { elements, layers } = actions.tab;
+  const locked = useMemo(() => lockedElementIds(elements, layers), [elements, layers]);
   if (check && check.problems.length > 0 && !sawProblems) setSawProblems(true);
   const groups = useMemo(
     () =>
@@ -265,7 +269,11 @@ export function DiagramCheckTool({ actions }: { actions: DiagramCheckActions }) 
     const { tab: t, applyFixes, commitElements, fixed } = latest.current;
     setBusy(group.key);
     try {
-      const done = await applyFixes(t, group.lines);
+      // Only the fixes that may run: one on a locked element is passed over.
+      const lines = group.findings.flatMap((f) =>
+        f.fix?.kind === 'edit' && fixBlocked(f, handlers) === null ? [f.fix.line] : [],
+      );
+      const done = await applyFixes(t, lines);
       if (!done) return changed();
       setNotice(null);
       commitElements(() => done.elements);
@@ -326,6 +334,7 @@ export function DiagramCheckTool({ actions }: { actions: DiagramCheckActions }) 
     onFix: (f) => void fix(f),
     onDescribe: (f) => setDescribing(f.key),
     blocked: actions.blocked,
+    locked,
     shown,
     busy,
     formFor,

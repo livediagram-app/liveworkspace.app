@@ -21,7 +21,13 @@ const theme = (n: number) =>
   f(`c${n}`, {
     kind: 'colour-on-themed',
     severity: 'info',
-    fix: { kind: 'edit', action: 'UseTheme', line: `set c${n} fill=`, subject: `c${n}` },
+    fix: {
+      kind: 'edit',
+      action: 'UseTheme',
+      line: `set c${n} fill=`,
+      subject: `c${n}`,
+      elementId: `c${n}`,
+    },
   });
 
 describe('groupFindings', () => {
@@ -66,15 +72,27 @@ describe('groupFindings', () => {
       f('b', {
         kind: 'arrow-behind-box',
         severity: 'error',
-        fix: { kind: 'edit', action: 'Reroute', line: 'set b line=angled', subject: 'b' },
+        fix: {
+          kind: 'edit',
+          action: 'Reroute',
+          line: 'set b line=angled',
+          subject: 'b',
+          elementId: 'b',
+        },
       }),
       f('c', {
         kind: 'arrow-behind-box',
-        fix: { kind: 'edit', action: 'Move', line: 'move c by=5,0', subject: 'c' },
+        fix: { kind: 'edit', action: 'Move', line: 'move c by=5,0', subject: 'c', elementId: 'c' },
       }),
       f('d', {
         kind: 'arrow-behind-box',
-        fix: { kind: 'edit', action: 'Reroute', line: 'set d line=curved', subject: 'd' },
+        fix: {
+          kind: 'edit',
+          action: 'Reroute',
+          line: 'set d line=curved',
+          subject: 'd',
+          elementId: 'd',
+        },
       }),
       f('e', { kind: 'arrow-behind-box', fix: { kind: 'tidy' } }),
     ]);

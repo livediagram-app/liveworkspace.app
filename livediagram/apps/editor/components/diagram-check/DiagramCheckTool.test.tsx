@@ -32,6 +32,7 @@ import {
   summaryOf,
   type DiagramCheckActions,
 } from './DiagramCheckTool';
+import { ELEMENT_LOCKED_NOTICE } from './CheckFindingRow';
 
 const sq = (id: string, x: number, label = id): Element => ({
   id,
@@ -76,7 +77,13 @@ const reroute = finding({
   kind: 'arrow-behind-box',
   text: 'The arrow from Orders to Bus passes behind Payments.',
   elementIds: ['a'],
-  fix: { kind: 'edit', action: 'Reroute', line: 'set a line=angled', subject: 'Orders' },
+  fix: {
+    kind: 'edit',
+    action: 'Reroute',
+    line: 'set a line=angled',
+    subject: 'Orders',
+    elementId: 'a',
+  },
 });
 const tangle = finding({
   key: 'tangle',
@@ -473,7 +480,13 @@ describe('DiagramCheckTool', () => {
         text: `Box ${n} uses its own fill rather than the theme's.`,
         subject: `Box ${n}`,
         elementIds: ['a'],
-        fix: { kind: 'edit', action: 'UseTheme', line: `set b${n} fill=`, subject: `"Box ${n}"` },
+        fix: {
+          kind: 'edit',
+          action: 'UseTheme',
+          line: `set b${n} fill=`,
+          subject: `"Box ${n}"`,
+          elementId: `b${n}`,
+        },
       });
     const many = Array.from({ length: 10 }, (_, n) => colour(n));
     checkOf([], [isolated, ...many]);
@@ -517,7 +530,13 @@ describe('DiagramCheckTool', () => {
         key: `r${n}`,
         kind: 'arrow-behind-box',
         subject: `Arrow ${n}`,
-        fix: { kind: 'edit', action: 'Reroute', line: `set x${n} line=angled`, subject: `x${n}` },
+        fix: {
+          kind: 'edit',
+          action: 'Reroute',
+          line: `set x${n} line=angled`,
+          subject: `x${n}`,
+          elementId: `x${n}`,
+        },
       }),
     );
     checkOf(two);
@@ -533,7 +552,13 @@ describe('DiagramCheckTool', () => {
       finding({
         key: `r${n}`,
         kind: 'arrow-behind-box',
-        fix: { kind: 'edit', action: 'Reroute', line: `set x${n} line=angled`, subject: `x${n}` },
+        fix: {
+          kind: 'edit',
+          action: 'Reroute',
+          line: `set x${n} line=angled`,
+          subject: `x${n}`,
+          elementId: `x${n}`,
+        },
       }),
     );
     checkOf(two);
@@ -541,6 +566,71 @@ describe('DiagramCheckTool', () => {
     expect(
       screen.getByRole<HTMLButtonElement>('button', { name: 'Reroute on all 2' }).disabled,
     ).toBe(true);
+  });
+
+  it('holds Fix and Describe on a locked element, saying why, never claiming the problem changed', () => {
+    checkOf([reroute, picture]);
+    const locked: Tab = {
+      ...tab,
+      elements: tab.elements.map((el) =>
+        el.id === 'a' || el.id === 'p' ? { ...el, locked: true } : el,
+      ),
+    };
+    const actions = actionsOf({ tab: locked });
+    render(<DiagramCheckTool actions={actions} />);
+    const fix = screen.getByRole<HTMLButtonElement>('button', { name: 'Reroute Orders' });
+    expect(fix.disabled).toBe(true);
+    expect(fix.title).toBe(ELEMENT_LOCKED_NOTICE);
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Describe this picture' }).disabled,
+    ).toBe(true);
+    fireEvent.click(fix);
+    expect(actions.applyFix).not.toHaveBeenCalled();
+  });
+
+  it('holds a fix on an element of a locked layer', () => {
+    checkOf([reroute]);
+    const onLocked: Tab = {
+      ...tab,
+      layers: [{ id: 'l1', name: 'Base', visible: true, locked: true }],
+      elements: tab.elements.map((el) => (el.id === 'a' ? { ...el, layerId: 'l1' } : el)),
+    };
+    render(<DiagramCheckTool actions={actionsOf({ tab: onLocked })} />);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Reroute Orders' }).disabled).toBe(
+      true,
+    );
+  });
+
+  it('runs Fix All on the unlocked elements only, and holds it when every one is locked', async () => {
+    const two = ['a', 'b'].map((id) =>
+      finding({
+        key: `r-${id}`,
+        kind: 'arrow-behind-box',
+        subject: id,
+        fix: {
+          kind: 'edit',
+          action: 'Reroute',
+          line: `set ${id} line=angled`,
+          subject: id,
+          elementId: id,
+        },
+      }),
+    );
+    checkOf(two);
+    const lock = (ids: string[]): Tab => ({
+      ...tab,
+      elements: tab.elements.map((el) => (ids.includes(el.id) ? { ...el, locked: true } : el)),
+    });
+    const actions = actionsOf({ tab: lock(['a']) });
+    const { unmount } = render(<DiagramCheckTool actions={actions} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Reroute on all 2' }));
+    await waitFor(() => expect(actions.commitElements).toHaveBeenCalledTimes(1));
+    expect(actions.applyFixes).toHaveBeenCalledWith(lock(['a']), ['set b line=angled']);
+    unmount();
+    render(<DiagramCheckTool actions={actionsOf({ tab: lock(['a', 'b']) })} />);
+    const all = screen.getByRole<HTMLButtonElement>('button', { name: 'Reroute on all 2' });
+    expect(all.disabled).toBe(true);
+    expect(all.title).toBe(ELEMENT_LOCKED_NOTICE);
   });
 
   it('offers no Fix All for a group whose findings have no one-press fix', () => {
