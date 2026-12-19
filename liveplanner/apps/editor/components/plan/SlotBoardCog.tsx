@@ -47,7 +47,7 @@ function SlotBoardConfigure({
   return (
     <ConfigureDialog
       kind="Board"
-      subtitle="Start from a layout that suits your cards, then fine-tune any part of it."
+      subtitle="Start from a preset, then fine-tune any part."
       hero={boardConfigureHeroArt}
       help={<HelpArticleLink article="planConfigureBoard" variant="header" />}
       presets={presets}

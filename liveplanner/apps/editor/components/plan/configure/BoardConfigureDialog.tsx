@@ -43,7 +43,7 @@ export function BoardConfigureDialog({
   return (
     <ConfigureDialog
       kind="Board"
-      subtitle="Start from a layout that suits your cards, then fine-tune any part of it."
+      subtitle="Start from a preset, then fine-tune any part."
       anchorSelector='[data-tour-id="configure-board"]'
       // The dialog hero header (dialog-hero-header.md): the board's columns and swimlanes, one column mid-drag.
       hero={boardConfigureHeroArt}

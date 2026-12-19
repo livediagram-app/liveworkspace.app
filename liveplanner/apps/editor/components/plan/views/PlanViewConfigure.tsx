@@ -109,7 +109,7 @@ export function PlanViewConfigure({
   return (
     <ConfigureDialog
       kind="Chart"
-      subtitle="Start from a view of your cards, then fine-tune any part of it."
+      subtitle="Start from a preset, then fine-tune any part."
       hero={chartConfigureHeroArt}
       help={<HelpArticleLink article="dataElements" variant="header" />}
       presets={presets}

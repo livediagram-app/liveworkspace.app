@@ -495,7 +495,7 @@ export function ConfigureBoardArt() {
         Configure Board
       </text>
       <text className={MUTED} x={18} y={21} fontSize="4.4">
-        Start from a layout that suits your cards, then fine-tune any part of it.
+        Start from a preset, then fine-tune any part.
       </text>
       <text className={MUTED} x={18} y={29} fontSize="3.8" fontWeight="700" letterSpacing="0.4">
         SUGGESTED FOR THIS BOARD

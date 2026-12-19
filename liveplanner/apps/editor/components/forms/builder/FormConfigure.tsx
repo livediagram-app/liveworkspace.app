@@ -65,7 +65,7 @@ export function FormConfigure({
   return (
     <ConfigureDialog
       kind="Form"
-      subtitle="Start from a form that works like yours, then fine-tune any part of it."
+      subtitle="Start from a preset, then fine-tune any part."
       hero={formConfigureHeroArt}
       anchorSelector={FORM_CONFIGURE_ANCHOR}
       help={<HelpArticleLink article="planForms" variant="header" />}

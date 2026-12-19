@@ -57,7 +57,7 @@ function SlotConfigure({
   return (
     <ConfigureDialog
       kind="Slot"
-      subtitle="What this slot shows, its name and the slots beside it."
+      subtitle="Its name, what it shows, and slots beside it."
       hero={slotConfigureHeroArt}
       inline
       before={head ? <div className="flex flex-col">{head(close)}</div> : undefined}

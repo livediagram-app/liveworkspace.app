@@ -65,7 +65,7 @@ export function SlotSection({
     <BoardSettingsSection
       title="Slot"
       icon={<SlotGlyph />}
-      summary="Add a slot beside it, its name and source"
+      summary="Name, source and neighbours"
       width={340}
       open={open}
       onToggle={onToggle}

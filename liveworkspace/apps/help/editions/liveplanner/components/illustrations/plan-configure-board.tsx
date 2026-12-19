@@ -77,7 +77,7 @@ export function PlanConfigureBoardScene() {
         Configure Board
       </Label>
       <Label x={PANEL_X + 14} y={top + 36} size={9} tone="muted">
-        Start from a layout that suits your cards, then fine-tune any part of it.
+        Start from a preset, then fine-tune any part.
       </Label>
       <rect
         x={PANEL_X + PANEL_W - 104}

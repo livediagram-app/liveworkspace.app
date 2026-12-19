@@ -52,7 +52,7 @@ export function SheetConfigure({
   return (
     <ConfigureDialog
       kind="Sheet"
-      subtitle="Start from a set-up that suits your sheet, then fine-tune any part of it."
+      subtitle="Start from a preset, then fine-tune any part."
       hero={sheetConfigureHeroArt}
       anchorSelector={fromCorner ? SHEET_CONFIGURE_ANCHOR : undefined}
       help={<HelpArticleLink article="planSheets" variant="header" />}
