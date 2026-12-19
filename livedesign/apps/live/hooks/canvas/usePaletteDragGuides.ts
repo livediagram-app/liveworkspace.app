@@ -13,6 +13,10 @@ import {
 import { pointerToCanvas } from '@/lib/canvas';
 import { paletteDragSnapAt } from '@/lib/palette-drag-snap';
 import { setPaletteDragSnap, usePaletteDragPreview } from '@/lib/palette-drag-preview';
+import {
+  paletteDropTargetOf,
+  setContainerDropTarget,
+} from '@liveworkspace/workbench/lib/container-drop-preview';
 
 // Alignment guides DURING a palette drag (docs/specs/010-palette/palette-drag-ghost.md) — the single owner of the
 // in-flight snap. It tracks the dragover cursor, converts it to canvas coords
@@ -71,11 +75,13 @@ export function usePaletteDragGuides({
     if (!preview) {
       clearGuides();
       setPaletteDragSnap(null);
+      setContainerDropTarget(null);
       return;
     }
     const clear = () => {
       clearGuides();
       setPaletteDragSnap(null);
+      setContainerDropTarget(null);
     };
     const onDragOver = (e: DragEvent) => {
       const target = e.target as Element2 | null;
@@ -100,6 +106,17 @@ export function usePaletteDragGuides({
         pages: board.current.pages,
       });
       setPaletteDragSnap({ dx: snap.dx, dy: snap.dy });
+      // The container the new element would land in lights, as it does for a canvas drag
+      // (docs/specs/008-canvas/drag-preview.md "Dropping into a container"): its footprint where the drop puts it.
+      setContainerDropTarget(
+        paletteDropTargetOf(live, {
+          kind: preview.kind,
+          x: x + snap.dx,
+          y: y + snap.dy,
+          width: preview.width,
+          height: preview.height,
+        }),
+      );
       setGuides(snap.guides);
       setDistGuides(snap.distGuides);
     };
@@ -124,6 +141,7 @@ export function usePaletteDragGuides({
       document.removeEventListener('keydown', onKeyDown);
       clearGuides();
       setPaletteDragSnap(null);
+      setContainerDropTarget(null);
     };
   }, [preview, zoomOf, wrapperRef]);
 

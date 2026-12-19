@@ -23,6 +23,7 @@
 @import './article-pages.css';
 @import '@liveworkspace/workbench/styles/article-tables.css';
 @import '@liveworkspace/workbench/styles/split-view.css';
+@import '@liveworkspace/workbench/styles/container-drop.css';
 @import '@liveworkspace/workbench/styles/sketch-face.css';
 @import './face-finish.css';
 @import './label-bidi.css';
