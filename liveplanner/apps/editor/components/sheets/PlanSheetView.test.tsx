@@ -437,6 +437,7 @@ describe('Import CSV', () => {
     const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
     const click = vi.spyOn(input, 'click').mockImplementation(() => {});
     fireEvent.click(screen.getByRole('button', { name: 'Sheet Settings' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Sheet Setup/ }));
     fireEvent.click(await screen.findByText('Import CSV…'));
     expect(click).toHaveBeenCalled();
   });

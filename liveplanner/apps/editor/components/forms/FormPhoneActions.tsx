@@ -34,7 +34,7 @@ export type FormPhoneActionsProps = {
   // Whether the form has a link, and Share Form's opener.
   published: boolean;
   onShare: () => void;
-  // The form's cog (FormSettingsButton), absent while previewing.
+  // A control to end the row with, where the host has one.
   settings?: ReactNode;
 };
 

@@ -226,10 +226,13 @@ rule under it, gridlines off), **Plain** (no fills, colours or borders; bold and
   Renaming changes every reference to it in the tab's other sheets ([Formulas](formulas.md#other-sheets)).
 - The header's buttons end **Focus** ([Focus](../026-plan/plan-board.md#focus)), **Maximise Sheet**, then the cog at the far
   right; a Sheet filling its tab has neither Focus nor Maximise ([Fill Tab](#fill-tab)).
-- The **Sheet Settings** cog (a settings glyph, with a tooltip, in Plan mode) opens a popover of collapsible
-  sections, one open at a time, as a board's Board Settings ([Sheet Settings](#sheet-settings)); in a Dashboard slot
-  it holds the slot's **Slot** section last ([Dashboard tab](../026-plan/plan-tabs.md#dashboard-tab)), and there is no
-  ⋯ beside it. The element's own
+- The **Sheet Settings** cog (a settings glyph, with a tooltip, in Plan mode, for someone who may shape the sheet)
+  opens **Configure Sheet** ([Configure](../026-plan/configure.md)): presets, then a Fine-Tune tile per section of
+  [Sheet Settings](#sheet-settings); in a Dashboard slot the slot's **Slot** tile comes last
+  ([Dashboard tab](../026-plan/plan-tabs.md#dashboard-tab)), and there is no ⋯ beside it. A Sheet filling its tab has
+  no cog: the corner's **Sheet** tool opens Configure Sheet instead, as a Board tab's Board tool does. Someone who may
+  not shape the sheet has no cog; a **Download CSV** button stands in its place (not on a Sheet tab, whose Export
+  dialog downloads it). The element's own
   Style, Duplicate and Delete are the canvas selection's, as a board's are; deleting a Sheet
   deletes its sheet, asked first ([Deleting a sheet](sheet-store.md#deleting-a-sheet)).
 - **Maximise Sheet** (a maximise icon, with a tooltip) sits at the header's right, before the cog ([Maximised](#maximised)).
@@ -247,14 +250,16 @@ rule under it, gridlines off), **Plain** (no fills, colours or borders; bold and
 | Data Validation        | Each validation rule with its range and line, **Edit**, **Go To** and **Remove** ([Data validation](data-validation.md#making-and-changing-rules))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Conditional Formatting | Each format rule in list order with its swatch and range, **Edit**, **Go To** and **Remove** ([Conditional formatting](conditional-formatting.md#making-and-changing-rules))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |     |
 
-- Sheet Setup opens first, unless the cog was pressed for one section: Tab Style's **Sheet Settings** row opens it on
-  Sheet Options, open, so Gridlines is in view ([Tab Style](../011-theme/canvas-and-theme-dialog.md)). The same sections are rows of the element menu itself (right-click the Sheet), each a flyout under Style and a separator, as a board's are, with no **Sheet** parent row; they act on the same sheet. Numbers apply on Enter or leaving the field, kept within the limits (a column
+- These are the Fine-Tune tiles of **Configure Sheet** ([Configure](../026-plan/configure.md), which lists its
+  presets): none opens by itself, unless something asks for one section: Tab Style's **Sheet Settings** row opens it
+  on Sheet Options, its popover open, so Gridlines is in view ([Tab Style](../011-theme/canvas-and-theme-dialog.md)). The same sections are rows of the element menu itself (right-click the Sheet), each a flyout under Style and a separator, as a board's are, with no **Sheet** parent row; they act on the same sheet. Numbers apply on Enter or leaving the field, kept within the limits (a column
   20 to 2,000 px, a row 16 to 2,000 px, frozen lines as Freeze's); Escape closes the popover without saving.
 - Everything but the totals is the sheet's own: saved, seen by everyone, and one undo step each. A sheet without
   headers starts its cells at the frame's edge; without gridlines only fills and set borders show. Exports and
   images draw the same.
 - The totals pick is the viewer's own, kept in their browser and shared with the status bar's menu.
-- Someone who may only view sees the title (read only), **Download CSV** and the totals.
+- Someone who may not shape the sheet has no Configure: the title shows in the header, the totals in the status bar's
+  menu and **Download CSV** has its own header button (on a Sheet tab, the tab's Export dialog).
 
 ### Toolbar
 

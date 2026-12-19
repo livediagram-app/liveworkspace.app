@@ -42,7 +42,7 @@ A new Sheet opens **Set Up Your Sheet** over the editor, a few quick steps (it s
 
 2. **Style**: **Header**, **Banded**, **Boxed**, **Minimal** or **Plain**, whether to **Freeze Header Row** (not for a Blank start), and a **Cell Size**. A template starts on **Banded**.
 
-Press **Create Sheet**, or **Start Blank** to skip it. Everything can change later from the cog.
+Press **Create Sheet**, or **Start Blank** to skip it. Everything can change later from **Configure Sheet**.
 
 ### Templates
 
@@ -90,7 +90,7 @@ Scroll as usual, or drag the cells around: with the middle mouse button, the rig
 
 ## Named Ranges
 
-Give a cell or a range a name, so a formula reads it by name and keeps reading the same cells however far you fill it: select the cells, type a name such as `TaxRate` in the name box (left of **fx**), and press Enter. Then `=B2*TaxRate` works in any row. Typing a name there later selects its cells. Names start with a letter or `_`, can't look like a cell reference (`AB12`), and are listed in **Sheet Settings** › **Named Ranges**, where you can go to one or remove it. A formula can also use a name from another sheet on the same tab, as long as only one sheet has it.
+Give a cell or a range a name, so a formula reads it by name and keeps reading the same cells however far you fill it: select the cells, type a name such as `TaxRate` in the name box (left of **fx**), and press Enter. Then `=B2*TaxRate` works in any row. Typing a name there later selects its cells. Names start with a letter or `_`, can't look like a cell reference (`AB12`), and are listed in **Configure Sheet** › **Named Ranges**, where you can go to one or remove it. A formula can also use a name from another sheet on the same tab, as long as only one sheet has it.
 
 ## Comment on a Cell
 
@@ -120,7 +120,7 @@ Under **Data** in the toolbar (or **Data Validation** when you right-click cells
 - **Checkbox** turns the selected cells into tick boxes. Click a box, or press Space with cells selected, to tick or untick them all. A ticked box is `TRUE` to formulas, so `=COUNTIF(B2:B9,TRUE)` counts the ticks.
 - **Data Validation** opens the full rule: a dropdown, a checkbox, or a number, date or text rule (between two numbers, a date after another, a valid email address, and more). By default a value the rule doesn't allow is refused, and the cell says why; under **Advanced** you can choose **Show a Warning** instead (the value is kept, with a small red mark), and add **Help Text** to show in place of the standard message.
 
-A new rule replaces any rule its cells already had. **Remove Validation** takes the rule off the selected cells. Every rule is listed in **Sheet Settings** under **Data Validation**. Pasted and typed values are checked, as are changes made by AI agents; undo and CSV imports aren't, and any value they bring in that a rule doesn't allow is marked.
+A new rule replaces any rule its cells already had. **Remove Validation** takes the rule off the selected cells. Every rule is listed in **Configure Sheet** under **Data Validation**. Pasted and typed values are checked, as are changes made by AI agents; undo and CSV imports aren't, and any value they bring in that a rule doesn't allow is marked.
 
 ## Conditional Formatting
 
@@ -129,7 +129,7 @@ A new rule replaces any rule its cells already had. **Remove Validation** takes 
 - **Single Colour**: pick a condition (is empty, text contains, greater than, between, date is before, and more, or **Custom Formula Is**, such as `=$C2>100` written for the range's first cell) and a style: bold, italic, underline, strikethrough, a text colour and a fill. Six ready-made styles sit above the controls.
 - **Colour Scale**: shade numbers from one colour to another (and through a middle colour if you like), by the smallest and largest values, a number, a percent or a percentile.
 
-You see the rule on the cells while you edit it. Rules apply in list order: the first rule a cell meets colours it, so use **Move Up** and **Move Down** to choose which wins. Every rule is listed in **Sheet Settings** under **Conditional Formatting**.
+You see the rule on the cells while you edit it. Rules apply in list order: the first rule a cell meets colours it, so use **Move Up** and **Move Down** to choose which wins. Every rule is listed in **Configure Sheet** under **Conditional Formatting**.
 
 ## Charts
 
@@ -147,9 +147,13 @@ The element then shows which plan it follows and how fresh its values are, with 
 
 Only the range asked for leaves liveplanner: its labels and numbers, never formulas, formats or comments, and never the rest of the plan.
 
-## Sheet Settings
+## Configure Sheet
 
-The cog in the Sheet's header opens **Sheet Settings** :
+On a Sheet tab, press **Sheet** (the cog) in the bottom-right corner, beside **Style**. Anywhere else, press the cog at the end of the Sheet's header (**Sheet Settings**). Either opens **Configure Sheet**, as a board's Configure does.
+
+At the top, **Suggested for This Sheet** offers six set-ups in one click, each with a small drawing: **Simple List**, **Tracker**, **Budget**, **Inventory**, **Roomy Entry** and **Clean Page**. Each sets the gridlines, the row and column headers, the cell size and what is frozen, and freezes through your header row (row 4 on a template, under its title). A preset never changes a cell, and one **Undo** puts it back. The one your sheet matches is marked.
+
+Below, **Fine-Tune** has a tile for each part, saying how it stands now. Press a tile to open its settings beside it:
 
 - **Sheet Setup**: rename the sheet, import or download a CSV, set up an empty sheet again with **Setup Sheet**, or start it over with **Clear Sheet** (every cell, chart, format and setting goes, and it waits to be set up again).
 - **Named Ranges**: the names given to ranges of cells, to use in formulas.
@@ -191,8 +195,9 @@ On a Sheet tab, the tab's menu (the **⋯** on its tab) holds **Import…** and 
 Everyone on the plan sees each change as it is made, and each person's selection is outlined in their colour with their name. Two people typing in different cells never overwrite each other. Sheet changes join the plan's **Undo** and **Redo**.
 
 - **Editors** do everything on this page.
-- **Participants** can type into cells, pick from dropdowns and tick checkboxes (each checked by the cells' rules), but can't make or change rules, and get no toolbar, no row, column or merge controls and no Sheet Settings; a row or column header menu offers them only **Copy**.
+- **Participants** can type into cells, pick from dropdowns and tick checkboxes (each checked by the cells' rules), but can't make or change rules, and get no toolbar, no row, column or merge controls and no Configure Sheet; a row or column header menu offers them only **Copy**.
 - **Viewers** read the Sheet and can't change it.
+- Without Configure, a Sheet on an ordinary tab has a **Download CSV** button in its header in place of the cog; on a Sheet tab, use the tab's **Export**.
 
 ## Limits
 

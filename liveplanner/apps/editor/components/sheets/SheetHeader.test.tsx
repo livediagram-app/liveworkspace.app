@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // The Sheet's header (docs/specs/029-sheets/sheet.md "Header"): the title renamed in place, unique on the tab; the
-// Sheet Settings cog (Sheet Setup, Sheet Options, Cells, Freeze, Calculations, Named Ranges); Maximise Sheet.
-import { fireEvent, screen } from '@testing-library/react';
+// Sheet Settings cog opening Configure Sheet (docs/specs/026-plan/configure.md: presets, then a Fine-Tune tile for Sheet
+// Setup, Sheet Options, Cells, Freeze, Calculations, Named Ranges), or on a Sheet tab the corner's Sheet tool; Maximise.
+import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   makeSheet,
@@ -16,6 +17,8 @@ import { statusPick } from './sheet-status-pick';
 import { ROW_HEIGHT_MIN } from '@liveplanner/sheets';
 import { setPlanCover } from '@/hooks/plan/plan-cover-store';
 import { requestOpenOn } from '@/lib/settings-open-on';
+import { configurableKind, setConfiguring } from '@/hooks/plan/configure-store';
+import { track } from '@/lib/telemetry';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 vi.mock('./sheet-csv', () => ({ downloadSheetCsv: vi.fn() }));
@@ -37,7 +40,9 @@ const title = (h: SheetHarness) => h.store.sheet(SHEET_ID)!.title;
 const field = () => screen.getByLabelText<HTMLInputElement>('Sheet title');
 const cog = () => screen.getByRole('button', { name: 'Sheet Settings' });
 const openSettings = () => fireEvent.click(cog());
-const section = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+// A Fine-Tune tile: its title, then how it stands.
+const tile = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
+const section = (name: string) => fireEvent.click(tile(name));
 const layout = (h: SheetHarness) => h.store.sheet(SHEET_ID)!.layout;
 
 describe('the sheet header', () => {
@@ -110,6 +115,9 @@ describe('the sheet header', () => {
     show(h);
     openSettings();
     expect(cog().getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('dialog', { name: 'Configure Sheet' })).toBeTruthy();
+    expect(track).toHaveBeenCalledWith('Sheet', 'Opened', 'Settings');
+    section('Sheet Setup');
     const name = screen.getByLabelText<HTMLInputElement>('Title');
     expect(name.value).toBe('Sheet 1');
     fireEvent.change(name, { target: { value: 'budget' } });
@@ -122,7 +130,7 @@ describe('the sheet header', () => {
     expect(downloadSheetCsv).toHaveBeenCalledWith(h.store.workbook('t1'), h.store.sheet(SHEET_ID));
     fireEvent.click(screen.getByRole('button', { name: 'Import CSV…' }));
     expect(importCsv).toHaveBeenCalledOnce();
-    // Importing closes the popover.
+    // Importing closes Configure.
     expect(screen.queryByLabelText('Title')).toBeNull();
   });
 
@@ -130,16 +138,16 @@ describe('the sheet header', () => {
     show(h);
     requestOpenOn('sheet', 'view');
     openSettings();
-    const expanded = (name: string) =>
-      screen.getByRole('button', { name }).getAttribute('aria-expanded');
-    // Gridlines in view, without opening the section by hand; Sheet Setup closed.
+    const expanded = (name: string) => tile(name).getAttribute('aria-expanded');
+    // Gridlines in view, without opening the tile by hand; Sheet Setup closed.
     expect(expanded('Sheet Options')).toBe('true');
     expect(expanded('Sheet Setup')).toBe('false');
     expect(screen.getByRole('switch', { name: /Gridlines/ })).toBeTruthy();
     openSettings();
     openSettings();
+    // Asked once: opened again, nothing is open.
     expect(expanded('Sheet Options')).toBe('false');
-    expect(expanded('Sheet Setup')).toBe('true');
+    expect(expanded('Sheet Setup')).toBe('false');
   });
 
   it('sets the view and the default cell sizes, and resets them', () => {
@@ -169,7 +177,6 @@ describe('the sheet header', () => {
     fireEvent.keyDown(height, { key: 'Escape' });
     expect(screen.queryByLabelText('Row Height')).toBeNull();
     expect(layout(h).rowHeight).toBe(ROW_HEIGHT_MIN);
-    openSettings();
     section('Cells');
     fireEvent.click(screen.getByRole('button', { name: 'Reset to Default' }));
     expect([layout(h).colWidth, layout(h).rowHeight]).toEqual([undefined, undefined]);
@@ -225,8 +232,9 @@ describe('the sheet header', () => {
   it('clears the sheet after asking', () => {
     show(h);
     openSettings();
+    section('Sheet Setup');
     fireEvent.click(screen.getByRole('button', { name: 'Clear Sheet' }));
-    // A popover beside the tile (ConfirmPopover); Escape cancels it and leaves Sheet Settings open.
+    // A popover beside the button (ConfirmPopover); Escape cancels it and leaves Sheet Setup open.
     const ask = () => document.querySelector('[data-confirm-popover]');
     expect(ask()!.textContent).toContain('Start Sheet 1 over?');
     fireEvent.keyDown(document.body, { key: 'Escape' });
@@ -249,6 +257,7 @@ describe('the sheet header', () => {
     h.chartsRemoval.mockReturnValue(step);
     show(h);
     openSettings();
+    section('Sheet Setup');
     fireEvent.click(screen.getByRole('button', { name: 'Clear Sheet' }));
     expect(document.querySelector('[data-confirm-popover]')!.textContent).toContain(
       'Every cell, chart, format and setting goes',
@@ -259,31 +268,58 @@ describe('the sheet header', () => {
     expect(step.undo).not.toHaveBeenCalled();
   });
 
-  it('leaves Import CSV and Download CSV to the tab menu on a Sheet tab', () => {
+  it('applies a preset as one change to its settings, never its cells, and Undo puts it back', () => {
+    show(h);
+    openSettings();
+    expect(screen.getByRole('region', { name: 'Suggested for This Sheet' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Inventory/ }));
+    expect(layout(h)).toMatchObject({ colWidth: 100, rowHeight: 24, frozenRows: 1, frozenCols: 2 });
+    expect(screen.getByRole('button', { name: /^Inventory/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(h.value('A1')).toBe(1);
+    expect(h.value('B2')).toBe('x');
+  });
+
+  it("on a Sheet tab, moves Configure to the corner's Sheet tool and leaves the CSV to the tab menu", () => {
     setPlanCover({ fillTabId: 'el1', fillTabKind: 'Sheet', planKind: 'sheet' });
     try {
       show(h);
-      openSettings();
+      expect(screen.queryByRole('button', { name: 'Sheet Settings' })).toBeNull();
+      expect(configurableKind()).toBe('sheet');
+      requestOpenOn('sheet', 'data');
+      act(() => setConfiguring(true));
+      expect(screen.getByRole('dialog', { name: 'Configure Sheet' })).toBeTruthy();
+      expect(tile('Sheet Setup').getAttribute('aria-expanded')).toBe('true');
       expect(screen.queryByRole('button', { name: 'Download CSV' })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Import CSV…' })).toBeNull();
+      act(() => setConfiguring(false));
+      expect(screen.queryByRole('dialog', { name: 'Configure Sheet' })).toBeNull();
     } finally {
       setPlanCover({ fillTabId: null, fillTabKind: null, planKind: null });
     }
   });
 
-  it('offers someone who may not edit only Download CSV and the totals, and no rename', () => {
+  it('gives someone who may not shape the sheet no Configure, only Download CSV, and no rename', () => {
     show(h, { canEdit: false });
     fireEvent.doubleClick(screen.getByText('Sheet 1'));
     expect(screen.queryByLabelText('Sheet title')).toBeNull();
-    openSettings();
-    expect(screen.getByLabelText<HTMLInputElement>('Title').disabled).toBe(true);
-    expect(screen.queryByRole('button', { name: 'Import CSV…' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Clear Sheet' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Sheet Options/ })).toBeNull();
-    // Freeze changes the sheet: not offered. The totals are the viewer's own.
-    expect(screen.queryByRole('button', { name: /^Freeze/ })).toBeNull();
-    section('Calculations');
-    expect(screen.getByRole('checkbox', { name: 'Sum' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByRole('button', { name: 'Sheet Settings' })).toBeNull();
+    expect(configurableKind()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
+    expect(downloadSheetCsv).toHaveBeenCalledWith(h.store.workbook('t1'), h.store.sheet(SHEET_ID));
+  });
+
+  it('gives a viewer of a Sheet tab neither Configure nor the corner tool', () => {
+    setPlanCover({ fillTabId: 'el1', fillTabKind: 'Sheet', planKind: 'sheet' });
+    try {
+      show(h, { canEdit: false });
+      expect(screen.queryByRole('button', { name: 'Sheet Settings' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Download CSV' })).toBeNull();
+      expect(configurableKind()).toBeNull();
+    } finally {
+      setPlanCover({ fillTabId: null, fillTabKind: null, planKind: null });
+    }
   });
 
   it('maximises and restores', () => {
@@ -301,6 +337,7 @@ describe('the sheet header', () => {
     expect(screen.getByText('Sheet 1')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Sheet Settings' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Maximise Sheet' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Download CSV' })).toBeNull();
   });
 });
 

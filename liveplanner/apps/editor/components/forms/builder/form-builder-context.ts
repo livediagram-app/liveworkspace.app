@@ -7,7 +7,7 @@ import type { FormDefinition } from '@liveplanner/forms';
 import type { ItemTypeDef } from '@liveplanner/items';
 import type { FormActions } from '@/hooks/forms/useFormActions';
 import type { ImagesScope } from '@/lib/api/images';
-import type { FormSettingsSection } from './FormSettingsButton';
+import type { FormSettingsSection } from './FormConfigure';
 
 export type FormBuilderValue = {
   form: FormDefinition;

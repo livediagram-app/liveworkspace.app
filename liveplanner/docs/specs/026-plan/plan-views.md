@@ -86,7 +86,7 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
 ### Settings
 
 - Every visualisation (not a metric tile) has a **cog** at the end of its header, last after Maximise, for someone who
-  may change the chart (an Editor; Participants and Viewers see no cog). It opens **Chart Settings**, a popover of
+  may change the chart (an Editor; Participants and Viewers see no cog). It opens **Configure Chart** ([Configure](../026-plan/configure.md)): its presets where it has them, and a Fine-Tune tile for each part below. Before Work Tracker 1981 it opened **Chart Settings**, a popover of
   collapsible sections like a board's Board Settings: **Card Types** for every view, **Group By** for Cards by Field
   (open first there), **Count By** for Cards by Field, **Dates** for a Gantt chart and the calendars, **Statuses** for Cards by Field and Priority by Status, and **Swimlanes** and **Row Order** (its note, and **Sort by Date** while the chart has its own
   order, closing the popover) for a Gantt chart. They are the same settings as the element menu's **View** flyout,

@@ -180,7 +180,7 @@ and Settings stay editable. The Form tab shows the form as respondents will see 
 [Hearing about responses](#hearing-about-responses)) is its palette: on a desktop it sits where every other tab's
 palette does, centred in the top row at the menu box's height (12 px down, at the toolbar's UI scale), drawn as the
 shared toolbar card (hairline border, soft shadow, 36 px controls, hairlines between its groups, as livehuddle's
-palette is); on a phone it heads the form's column. It ends with the form's **Settings** (the cog, named). It has no help link.
+palette is); on a phone it heads the form's column. It has no Settings button: the corner's **Form** tool opens Configure Form ([Configure](../026-plan/configure.md)). It has no help link.
 On a phone (Work Tracker 1805) nothing in it is cut off, at 390 px or at 320: for an Editor it is two rows, the first
 the form's state and its response count (the count wrapping onto a line of its own when both do not fit, never cut
 short), and under a hairline the second its actions spread evenly across the width, **Summary** (where there is one),
@@ -361,7 +361,10 @@ you coming?"):
 
 ### Responses Go To and Settings
 
-The status bar's **cog** (an Editor's) opens one panel, 480 px wide under it (a sheet on a phone), headed **Form
+**Configure Form** ([Configure](../026-plan/configure.md)), from the corner's **Form** tool (an Editor's, outside
+Preview), holds these as presets and Fine-Tune tiles: Responses Go To, Taking Responses, Layout and Messages, each
+opening the controls below in a popover; the status bar has no Settings button. Before Work Tracker 1981 the status
+bar's **cog** (an Editor's) opened one panel, 480 px wide under it (a sheet on a phone), headed **Form
 Settings** with **Show Me Around**, and switching (two tabs with icons) between **Responses Go To** (first) and
 **Settings**; a paused form's fix opens it on Responses Go To, and Tab Style's **Form Settings** row
 ([Tab Style](../011-theme/canvas-and-theme-dialog.md)) on Settings. Responses Go To leads with two tiles, **Cards on a

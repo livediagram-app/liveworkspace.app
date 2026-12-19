@@ -1,7 +1,7 @@
 'use client';
 
 // A Plan board's settings (docs/specs/026-plan/plan-board.md "The board set-up"), in six sections: in its element
-// menu (which its own cog opens) a flyout row each, and in a Dashboard slot's cog one panel of collapsibles: **Columns**, **Swimlanes** (built in or by a field, in one grid), **Sort Cards** (up to two fields), **Supported Cards** (the card types it shows and takes, and Add Card Type) and **Card Layout**
+// menu (which its own cog opens) a flyout row each, and in Configure Board (a Board tab's corner tool, a slot board's cog) a Fine-Tune tile each: **Columns**, **Swimlanes** (built in or by a field, in one grid), **Sort Cards** (up to two fields), **Supported Cards** (the card types it shows and takes, and Add Card Type) and **Card Layout**
 // (the card size; what a card shows is its type's Display). A column's own settings sit on the column, behind its
 // cog. Each change is one element edit, through PlanContext.
 import { useState, type ComponentProps, type ReactNode } from 'react';
@@ -27,6 +27,11 @@ import { BoardSortOptions } from './BoardSortOptions';
 import { trackSetup } from '@/components/plan/track-board-setup';
 import { usePlanTabKind } from '@/hooks/plan/plan-cover-store';
 import { mayCreateCardType } from '@/components/plan/may-create-card-type';
+import {
+  ConfigureSectionTile,
+  useConfigureSections,
+} from '@/components/plan/configure/configure-parts';
+import { boardSectionSummary } from '@/components/plan/configure/board-summary';
 
 type FlyoutProps = Omit<ComponentProps<typeof MenuFlyoutSection>, 'title' | 'icon' | 'children'>;
 
@@ -224,8 +229,8 @@ export const PLAN_BOARD_SECTIONS: readonly {
   },
 ];
 
-// The four sections as one panel, each a collapsible group, one open at a time (Columns when it opens): the
-// element menu's Board flyout and the board's own cog both show this.
+// The board's sections as one panel, one open at a time: a board maximised from a Dashboard slot shows them in its
+// cog's Configure Board (docs/specs/026-plan/configure.md "Where it opens"), each a Fine-Tune tile saying how it stands.
 export function PlanBoardSectionsPanel({
   element,
   onClose,
@@ -238,8 +243,9 @@ export function PlanBoardSectionsPanel({
   more?:
     ((section: (id: string) => { open: boolean; onToggle: () => void }) => ReactNode) | undefined;
 }) {
-  const [open, setOpen] = useState<string | null>('columns');
+  const [open, setOpen] = useState<string | null>(null);
   const setup = normaliseBoardSetup(element.planBoard);
+  const types = usePlan()?.types ?? [];
   return (
     <>
       {PLAN_BOARD_SECTIONS.filter((x) => !setup || x.shows(setup)).map(
@@ -250,6 +256,9 @@ export function PlanBoardSectionsPanel({
             icon={icon}
             open={open === id}
             onToggle={() => setOpen(open === id ? null : id)}
+            summary={setup ? boardSectionSummary(id, setup, types) : undefined}
+            // Columns lists each column with its controls, so it takes more room.
+            width={id === 'columns' ? 380 : undefined}
           >
             <Body element={element} open={open === id} onClose={onClose} />
           </BoardSettingsSection>
@@ -319,20 +328,43 @@ export function PlanBoardMenuSections({
   );
 }
 
-// One collapsible group of the panel.
+// One section of a panel of settings: a collapsible group, or inside Configure (docs/specs/026-plan/configure.md
+// "The panel") a Fine-Tune tile saying how it stands, its controls in a popover pointing at it; the one section of
+// Configure Slot shows in place, open.
 export function BoardSettingsSection({
   title,
   icon,
   open,
   onToggle,
+  summary,
+  width,
   children,
 }: {
   title: string;
   icon: ReactNode;
   open: boolean;
   onToggle: () => void;
+  // How it stands now, for its Configure tile ("1 row, no columns").
+  summary?: string | undefined;
+  // Its Configure popover's width, when 300 px is too narrow.
+  width?: number | undefined;
   children: ReactNode;
 }) {
+  const configure = useConfigureSections();
+  if (configure?.inline) return <div className="flex flex-col py-1">{children}</div>;
+  if (configure)
+    return (
+      <ConfigureSectionTile
+        title={title}
+        icon={icon}
+        summary={summary}
+        open={open}
+        onToggle={onToggle}
+        {...(width ? { width } : {})}
+      >
+        {children}
+      </ConfigureSectionTile>
+    );
   return (
     <section className="border-b border-slate-100 last:border-b-0 dark:border-slate-800">
       <button

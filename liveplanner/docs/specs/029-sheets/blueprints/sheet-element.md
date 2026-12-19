@@ -91,12 +91,18 @@ PlanSheetView.tsx        the element body: model, controller, MaximisableSlot, f
 SheetFace.tsx            the frame: loading (SheetBuildAnimation, "Opening Sheet", LoadingSweep), or skeleton grid
                          lines with Couldn't load (Try Again) or not found (Remove)
 SheetHeader.tsx          title (in-place edit), FocusElementButton kind="Sheet", MaximisePlanButton kind="Sheet"
-                         (neither while the Sheet fills its tab), the Sheet Settings cog (plan/SettingsCog.tsx, shared
-                         with BoardSettingsButton), opening on the section its press asked for (lib/settings-open-on.ts,
-                         SheetSettingsPanel's `openOn`: Tab Style's Sheet Settings row asks for Sheet Options)
+                         (neither while the Sheet fills its tab), the Sheet Settings cog (plan/SettingsCog.tsx) opening
+                         SheetConfigure, for someone who may shape the sheet; filling its tab, it registers with
+                         hooks/plan/configure-store.ts so the corner's Sheet tool opens it instead (CornerSheetConfigure).
+                         Either opens on the part its press asked for (lib/settings-open-on.ts, SheetSettingsPanel's
+                         `openOn`: Tab Style's Sheet Settings row asks for Sheet Options). Without Configure, a Download
+                         CSV button off a Sheet tab
+SheetConfigure.tsx       Configure Sheet: plan/configure/ConfigureDialog with sheet-presets.ts (drawn by
+                         SheetPresetArt.tsx, one layout write each, the header row read from the first 10 rows) over
+                         SheetSettingsPanel's parts as Fine-Tune tiles (`sheetSectionSummary`)
 SheetMenuSection.tsx     The element menu's Sheet rows: SheetSettingsPanel (its `asRow`, a flyout row per section) with the Sheet's controller, read from
                          sheet-settings-registry.ts (usePublishSheetSettings in PlanSheetView, useSheetSettingsEntry)
-SheetSettingsPanel.tsx   Sheet Settings' sections (BoardSettingsSection): Sheet Setup, Sheet Options (with Fill Tab's
+SheetSettingsPanel.tsx   Sheet Settings' sections (BoardSettingsSection, tiles inside Configure): Sheet Setup, Sheet Options (with Fill Tab's
                          OptionRows), Cells, Freeze (editors), Calculations, Named Ranges (SheetNamedRanges.tsx); options through actions.setOptions (LayoutChange
                          k 'options')
 SetupSheetHost.tsx       the placeholder in the grid's place while setupPending with no cells, and SheetSetup

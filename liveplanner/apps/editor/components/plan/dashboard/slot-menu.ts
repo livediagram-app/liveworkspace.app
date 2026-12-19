@@ -3,7 +3,7 @@
 // A Dashboard slot's settings, handed to what the slot shows (docs/specs/026-plan/plan-tabs.md "Dashboard tab"): an
 // item has one menu, its cog. A board, a Sheet or a chart with a cog of its own folds the slot's **Slot** section into
 // that cog's popover (`sections`); a header with no cog (a chart for someone who may not change it)
-// shows the slot's own cog (`cog`) last among its controls. Null everywhere else (a board on its own tab, on the
+// shows the slot's own cog (`cog`) last among its controls. Every cog opens a Configure (docs/specs/026-plan/configure.md). Null everywhere else (a board on its own tab, on the
 // canvas), and in a slot with nothing to offer (a Viewer's slot that shows no tab).
 import { createContext, useContext, type ReactNode } from 'react';
 
@@ -15,8 +15,8 @@ export interface SlotSettingsValue {
   sections: (section: SectionToggle, close: () => void) => ReactNode;
   // The slot's own cog (Slot Settings), for a header with no cog of its own.
   cog: ReactNode;
-  // The slot's toolbar (Open Tab, Duplicate, Clear, Remove), drawn by any cog inside the slot above its sections
-  // (SettingsCog), given a way to close the popover.
+  // The slot's toolbar (Open Tab, Duplicate, Clear, Remove), drawn by any Configure inside the slot above its parts
+  // (ConfigureDialog), given a way to close it.
   toolbar: (close: () => void) => ReactNode;
 }
 
@@ -28,6 +28,3 @@ export function useSlotSettings(): SlotSettingsValue | null {
 
 // The section id the slot's section takes in a host's popover.
 export const SLOT_SECTION = 'slot';
-
-// A press on a Style row's flyout or its colour pickers keeps the slot's popover open.
-export const SLOT_KEEP_OPEN = '[data-menu-flyout],[data-anchored-popover]';

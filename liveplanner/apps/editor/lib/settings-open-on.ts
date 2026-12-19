@@ -1,7 +1,8 @@
-// The section a settings cog opens on when something outside it presses it for one (docs/specs/011-theme/
-// canvas-and-theme-dialog.md "One dialog, this editor's profile"): Tab Style's Sheet Settings row asks for Sheet
-// Options, its Form Settings row for the form's Settings. One-shot: the caller asks just before its press, the cog
-// takes the ask as it opens, and an ask no cog took is dropped, so a later press of the cog opens as it always does.
+// The part a Configure opens on when something outside it opens it for one (docs/specs/011-theme/
+// canvas-and-theme-dialog.md "One dialog, this editor's profile", docs/specs/026-plan/configure.md "Opening on a
+// part"): Tab Style's Sheet Settings row asks for Sheet Options, its Form Settings row for the form's Layout, a form's
+// Fix for Responses Go To. One-shot: the caller asks just before it opens Configure, Configure takes the ask as it
+// opens, and an ask none took is dropped, so a later opening shows the home, nothing open.
 export type SettingsCogName = 'sheet' | 'form';
 
 let pending: { cog: SettingsCogName; section: string } | null = null;

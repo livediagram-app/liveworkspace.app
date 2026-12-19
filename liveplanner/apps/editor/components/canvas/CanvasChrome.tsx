@@ -90,11 +90,21 @@ import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-sca
 import { toSurfacePx, uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
 import { useSnapGuides } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
 import {
-  setBoardConfiguring,
-  useBoardConfiguring,
-  useConfigurableBoard,
-} from '@/hooks/plan/board-configure-store';
+  setConfiguring,
+  useConfigurableTarget,
+  useConfiguring,
+  type ConfigureKind,
+} from '@/hooks/plan/configure-store';
 import { track } from '@/lib/telemetry';
+
+// Configure's opening, as each surface's cog told it before (docs/specs/026-plan/configure.md "Telemetry").
+// Each a literal call, so the telemetry emitter scan reads it.
+function trackConfigureOpened(kind: ConfigureKind): void {
+  if (kind === 'board') track('Plan', 'Opened', 'BoardSettings');
+  else if (kind === 'sheet') track('Sheet', 'Opened', 'Settings');
+  else if (kind === 'form') track('Plan', 'Opened', 'ConfigureForm');
+  else track('Plan', 'Opened', 'DashboardSettings');
+}
 
 // Values the Canvas computes (selection projection + layout/dock/zoom
 // state) and threads into the chrome alongside its own props.
@@ -226,15 +236,17 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // A Session tab offers neither AI nor Style, and Undo Last in its bar stands for Undo and Redo
   // (docs/specs/026-plan/session-tabs.md "The action bar").
   const onSessionTab = tabPlanKind === 'session';
-  // A Board tab's board, for the cluster's Configure (plan-board.md "Configure").
-  const configurableBoard = useConfigurableBoard();
-  // Configure's screen (docs/specs/026-plan/plan-board.md "Configure"), over the board it sets up.
-  const configuring = useBoardConfiguring();
+  // The tab's surface for the cluster's Configure tool (docs/specs/026-plan/configure.md "Where it opens"): a Board
+  // tab's board, a Sheet tab's Sheet, a Form or Dashboard tab.
+  const configurable = useConfigurableTarget();
+  // Configure's screen, over the surface it sets up. A board's is drawn here; a Sheet's, a form's and a dashboard's by
+  // the surface itself, which holds what they change.
+  const configuring = useConfiguring();
   // Leaving the editor closes it, so it never reopens on the next visit.
-  useEffect(() => () => setBoardConfiguring(false), []);
+  useEffect(() => () => setConfiguring(false), []);
   const configuredElement =
-    configuring && configurableBoard
-      ? elements.find((e): e is ShapeElement => e.id === configurableBoard && e.type === 'shape')
+    configuring && configurable?.kind === 'board'
+      ? elements.find((e): e is ShapeElement => e.id === configurable.id && e.type === 'shape')
       : undefined;
   // A Dashboard's, a Form tab's or a Session tab's page covers the canvas as a page, not an element.
   const elementCovers =
@@ -300,13 +312,13 @@ export function CanvasChrome(props: CanvasChromeProps) {
       tabShowsCards,
       trashCount,
       phone: isMobile,
-      configurableBoard: !!configurableBoard,
+      configurable: configurable?.kind ?? null,
       openPanel: activeDockPanel,
       configuring,
       onTogglePanel: (panel, button) => handleDockButtonClick(panel, button, true),
       onConfigure: () => {
-        setBoardConfiguring(!configuring);
-        track('Plan', 'Opened', 'BoardSettings');
+        if (!configuring && configurable) trackConfigureOpened(configurable.kind);
+        setConfiguring(!configuring);
       },
     }),
     panelsOn.collaborate &&
@@ -541,10 +553,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
         )}
       </div>
       {configuredElement ? (
-        <BoardConfigureDialog
-          element={configuredElement}
-          onClose={() => setBoardConfiguring(false)}
-        />
+        <BoardConfigureDialog element={configuredElement} onClose={() => setConfiguring(false)} />
       ) : null}
     </>
   );

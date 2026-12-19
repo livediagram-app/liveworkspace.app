@@ -69,7 +69,7 @@ Stored on the element, shared by everyone, undone like any element edit:
   pressing Board again does too. Its header is the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md), drawn as the board's set-up: a faint grid
   fading toward the title, and in the bottom right three columns, the middle one
   lifted and tilted out of its dashed slot as if being dragged, bobbing twice, motion allowing; the title mark is a
-  board's columns, and its line "Start from a layout that suits your cards, then fine-tune any part of it." It holds **Create
+  board's columns, and its line "Start from a preset, then fine-tune any part." It holds **Create
   Form** (where the board can take one, as in its element menu: a form whose responses come to this board) beside
   the close button, left out on a phone, where it does not fit beside the title. Its home holds:
   - **Suggested for This Board**: presets, each a small drawing of what it does, its name, a line on what it does and,
@@ -136,7 +136,7 @@ Stored on the element, shared by everyone, undone like any element edit:
   cog (**Slot Settings**: the slot toolbar, with **Open Tab**, and its **Slot** section) and no board sections, for
   everyone. Maximised from the slot, the board is whole again: for an Editor the cog opens **Board Settings** as a
   popover (as a Sheet's and a chart's cogs do), Columns, Swimlanes, Sort Cards, Supported Cards and Card
-  Layout, then the slot's **Slot** section, one open at a time; someone who may not edit the board sees the slot's own
+  Layout, then the slot's **Slot** section, as **Configure Board** ([Configure](configure.md)), centred, with the board's presets; someone who may not edit the board sees the slot's own
   cog there. Telemetry: `Plan` · `Opened` ·
   `BoardSettings`.
 - **Swimlanes**: none, or grouped by assignee, type, priority, status, or **any field** the card types the board

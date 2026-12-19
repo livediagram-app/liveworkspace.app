@@ -52,7 +52,7 @@ export function FormStatusBar({
   full?: boolean;
   canEdit: boolean;
   onFix: () => void;
-  // At its end, an Editor's: the help link and the form's cog (Preview sits left of Share Form).
+  // At its end, an Editor's: the help link (the corner's Form tool opens Configure Form; Preview sits left of Share Form).
   controls?: ReactNode;
   // Opens the tab the responses go to (absent without one), named for its tooltip.
   onOpenResponses?: (() => void) | null;

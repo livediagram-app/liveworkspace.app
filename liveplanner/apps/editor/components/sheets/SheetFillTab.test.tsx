@@ -36,7 +36,7 @@ describe('Fill Tab on a Sheet', () => {
     ));
   const openView = () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sheet Settings' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Sheet Options' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sheet Options/ }));
   };
 
   it('offers no Fill Tab: a Sheet tab always fills it (docs/specs/026-plan/plan-tabs.md)', () => {

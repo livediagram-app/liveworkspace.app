@@ -1,7 +1,7 @@
 'use client';
 
-// A Dashboard slot's toolbar (docs/specs/026-plan/plan-tabs.md "Editing"): a row of icon buttons across the top of the
-// item's cog, above its sections: **Open Tab** (a slot showing a tab, anyone), then an Editor's **Move Up** and **Move
+// A Dashboard slot's toolbar (docs/specs/026-plan/plan-tabs.md "Editing"): a row of labelled buttons, Configure's
+// **Slot Actions** group (configure.md "In a Dashboard slot"): **Open Tab** (a slot showing a tab, anyone), then an Editor's **Move Up** and **Move
 // Down** (stacked on a phone, where no grip carries a slot), **Change File** (an Embed File), **Duplicate**, **Clear Slot** and **Remove Slot**. Clearing or removing a slot that showed a tab or held a Sheet asks first, under the
 // toolbar, what goes with it (the tab, the Sheet's cells).
 import { useState, type ReactNode } from 'react';
@@ -35,12 +35,15 @@ const ChangeFileGlyph = lucideGlyph(lucideFileInput, 16);
 
 function ToolButton({
   label,
+  text = label,
   icon,
   onClick,
   disabled = false,
   why,
 }: {
   label: string;
+  // Its word on screen, shorter where the group's name says the rest ("Duplicate" for Duplicate Slot).
+  text?: string;
   icon: ReactNode;
   onClick: () => void;
   disabled?: boolean;
@@ -57,13 +60,14 @@ function ToolButton({
           if (!disabled) onClick();
         }}
         // A finger's tap height on a touch screen (touch-targets.md); the row's buttons sit too close for a full pad.
-        className={`touch-target-y relative flex h-8 w-8 items-center justify-center rounded-md transition ${
+        className={`touch-target-y relative flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium whitespace-nowrap transition ${
           disabled
             ? 'cursor-default text-slate-300 dark:text-slate-600'
-            : 'cursor-pointer text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+            : 'cursor-pointer text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
         }`}
       >
         {icon}
+        <span>{text}</span>
       </button>
     </Tooltip>
   );
@@ -157,8 +161,10 @@ export function SlotToolbar({
   const up = stacked && canEdit ? swapWith('previous') : null;
   const down = stacked && canEdit ? swapWith('next') : null;
   return (
-    <div className="border-b border-slate-100 dark:border-slate-800">
-      <div role="toolbar" aria-label="Slot" className="flex items-center gap-0.5 px-2 py-1">
+    <div>
+      {/* Each run of buttons wraps as one: the move pair, then the slot's own verbs, set apart by space alone, so a
+          narrow row never strands a divider or a lone verb. */}
+      <div role="toolbar" aria-label="Slot" className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {tabId ? (
           <ToolButton
             label="Open Tab"
@@ -170,7 +176,12 @@ export function SlotToolbar({
           />
         ) : null}
         {canEdit && stacked ? (
-          <>
+          <div
+            role="group"
+            aria-label="Move"
+            data-toolbar-moves
+            className="flex items-center gap-1"
+          >
             <ToolButton
               label="Move Up"
               icon={<UpGlyph />}
@@ -185,28 +196,23 @@ export function SlotToolbar({
               why="Nothing below to swap with"
               onClick={() => down && move(down)}
             />
-            {/* Moving is set apart from the slot's own verbs. */}
-            <span
-              aria-hidden
-              data-toolbar-separator
-              className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-700"
-            />
-          </>
-        ) : null}
-        {canEdit && content?.type === 'embed' ? (
-          <ToolButton
-            label="Change File"
-            icon={<ChangeFileGlyph />}
-            onClick={() => {
-              onClose();
-              askEmbedFile(slot.id);
-            }}
-          />
+          </div>
         ) : null}
         {canEdit ? (
-          <>
+          <div data-toolbar-verbs className="flex flex-wrap items-center gap-1">
+            {content?.type === 'embed' ? (
+              <ToolButton
+                label="Change File"
+                icon={<ChangeFileGlyph />}
+                onClick={() => {
+                  onClose();
+                  askEmbedFile(slot.id);
+                }}
+              />
+            ) : null}
             <ToolButton
               label="Duplicate Slot"
+              text="Duplicate"
               icon={<DuplicateGlyph />}
               disabled={!!duplicateWhy}
               {...(duplicateWhy ? { why: duplicateWhy } : {})}
@@ -217,6 +223,7 @@ export function SlotToolbar({
             />
             <ToolButton
               label="Clear Slot"
+              text="Clear"
               icon={<ClearGlyph />}
               disabled={!content}
               why="The slot is empty already"
@@ -224,10 +231,11 @@ export function SlotToolbar({
             />
             <ToolButton
               label="Remove Slot"
+              text="Remove"
               icon={<RemoveGlyph />}
               onClick={() => start('remove')}
             />
-          </>
+          </div>
         ) : null}
       </div>
       {pending && also ? (
@@ -235,7 +243,7 @@ export function SlotToolbar({
         <div
           role="group"
           aria-label={pending === 'clear' ? 'Clear Slot' : 'Remove Slot'}
-          className="px-3 pb-3 pt-1"
+          className="px-1.5 pb-1.5 pt-2"
         >
           <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
             {pending === 'clear' ? 'Clear Slot' : 'Remove Slot'}

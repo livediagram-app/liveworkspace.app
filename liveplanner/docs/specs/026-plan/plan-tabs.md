@@ -195,7 +195,7 @@ it holds, `add_board` and `add_sheet` take any tab, and a changeset may add one 
   rows of two), **Overview** (a short row of four over a row of two), **Focus** (one tall row of 730 px, 8 and 4 twelfths),
   **Three Columns** (two rows of three), **Stacked** (three full-width rows) and **Report** (a short row of three, a
   full-width row, then a row of two). Everything can be changed afterwards.
-- **Editing** (an Editor): an item in a slot has **one menu, its cog**; there is no ⋯ beside it. The slot's own
+- **Editing** (an Editor): an item in a slot has **one way in, its cog**, which opens its **Configure** ([Configure](configure.md)), the slot's **Slot** section a Fine-Tune tile there (or, in a slot with no cog of its own, **Configure Slot**: the slot toolbar over the Slot section, open); there is no ⋯ beside it. The slot's own
   settings are its **Slot** section, a collapsible section like every cog's: what the slot shows with a cog of its own
   (a board's **Board Settings**, a Sheet's **Sheet Settings**, a chart's **Chart Settings**) holds it last, after its
   own sections, one open at a time; anything else (a metric, a utility, an empty slot, a chart for
@@ -208,8 +208,8 @@ it holds, `add_board` and `add_sheet` take any tab, and a changeset may add one 
   motion). No line of description: a side that cannot be used stays dashed and dimmed, its tooltip (and its accessible
   description) saying why (the row holds four slots, the dashboard twelve rows, or what is here would be too small:
   What fits), and the cog closes once one is added; then an Editor's **Change Chart** or **Change Source** (a chart or
-  a figure from a Sheet) as compact action buttons. The slot's own actions are a **toolbar** of icon buttons (each named
-  in its tooltip) across the top of whichever cog the slot shows, above every section: **Open Tab** (a slot showing a
+  a figure from a Sheet) as compact action buttons. The slot's own actions are a **toolbar** of labelled buttons (an icon and
+  its word, the full name in its tooltip; Configure's **Slot Actions** group) across the top of whichever cog the slot shows, above every section: **Open Tab** (a slot showing a
   tab, for anyone), then an Editor's **Move Up** and **Move Down** (stacked on a phone only: On a phone), **Duplicate Slot**, **Clear Slot** and **Remove Slot** (its span goes to its
   neighbour; a row's last slot takes the row with it). **Duplicate Slot** puts a copy just right of the slot, its
   space split as Add Slot to the Right splits it, or in a new row of one below its row when the row is full (or the
@@ -619,7 +619,10 @@ leaves it out of a smaller slot and names charts in its line.
 
 ## Dashboard Settings
 
-An Editor's **Dashboard Settings** cog sits in a card of its own at the page's top right, 12 px from the corner at the
+An Editor configures a dashboard from the corner's **Dashboard** tool, left of Style, opening **Configure Dashboard**
+([Configure](../026-plan/configure.md)): the layouts as presets while no slot holds anything, then Fine-Tune's
+Dashboard Setup, Background and Layouts tiles, and Show Me in its header. There is no cog card at the page's top
+right any more (Work Tracker 1981). Before, an Editor's **Dashboard Settings** cog sat in a card of its own at the page's top right, 12 px from the corner at the
 toolbar's UI scale, left of the top-right corner card (Share, Sign In) where the app has one (`--corner-card-span`,
 which covered the cog at 1440 px), as the menu box sits at the top left (and as a board's or Sheet's cog sits in its header). While a
 board, view or Sheet maximised from a slot covers the page, the cog is not shown (the covering element's own cog sits
@@ -689,7 +692,8 @@ drawing the rows). A slot is reordered from its toolbar instead: **Move Up** and
 the slot before or after it in the stack's reading order (as the grip's drop on a slot does: the spans stay; one undo
 step each; the cog closes, its slot now holding the other's content). The two cards glide past each other over the
 long motion token, the moved one drawn above, and the moved slot scrolls into view; under reduced motion the swap is
-instant. A separator in the toolbar sets the pair apart from the slot's own verbs. Each is dimmed, saying why, at either end of the
+instant. Space in the toolbar sets the pair apart from the slot's own verbs, each run wrapping as one on a narrow row, so no
+divider is left mid-row and no verb stranded. Each is dimmed, saying why, at either end of the
 stack, and where the swap would squeeze either slot below what its content needs on a wide page (What fits). The page scrolls vertically and its end clears the bottom toolbar and the home indicator's safe area.
 Nothing waits for a hover on a touch screen: a slot's floating cog and a link's × are always shown there, and the slot's
 cog, Add to Slot (which offers everything, as the stacked slot takes the height its content needs) and the Dashboard

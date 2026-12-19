@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 // The Forms tour's way in (docs/specs/030-forms/forms.md "The Forms tour"): the footer's Start Tour button on a Form
-// tab, to an Editor, until it is taken; a press there, or Show Me Around in the form's cog, starts it, never beside another
+// tab, to an Editor, until it is taken; a press there, or Show Me Around in Configure Form, starts it, never beside another
 // tour. It never starts on its own.
 
 import { act, cleanup, render } from '@testing-library/react';

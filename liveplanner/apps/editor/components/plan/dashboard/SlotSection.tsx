@@ -1,7 +1,7 @@
 'use client';
 
-// A Dashboard slot's **Slot** section (docs/specs/026-plan/plan-tabs.md "Editing"), in the item's one cog: its own
-// Slot Settings, or folded into the Board, Sheet or Chart Settings of what the slot shows. An Editor's: **Add a Slot**
+// A Dashboard slot's **Slot** section (docs/specs/026-plan/plan-tabs.md "Editing"), in the item's one Configure: its
+// own Configure Slot, or a Fine-Tune tile of the Configure Board, Sheet or Chart of what the slot shows. An Editor's: **Add a Slot**
 // (the slot drawn small, a side to add on), then **Change Chart** or **Change Source** for a chart or figure from a
 // Sheet, and a **Name** for a slot whose heading is made for it (SlotNameField). Open Tab, Duplicate, Clear and
 // Remove are the cog's toolbar above its sections (SlotToolbar.tsx).
@@ -62,7 +62,14 @@ export function SlotSection({
   // Open Tab, Duplicate, Clear and Remove are the cog's toolbar (SlotToolbar); the section is an Editor's.
   if (!canEdit) return null;
   return (
-    <BoardSettingsSection title="Slot" icon={<SlotGlyph />} open={open} onToggle={onToggle}>
+    <BoardSettingsSection
+      title="Slot"
+      icon={<SlotGlyph />}
+      summary="Name, source and neighbours"
+      width={340}
+      open={open}
+      onToggle={onToggle}
+    >
       <AddSlotSides rowId={rowId} at={at} onAdded={onClose} />
       {content && generated !== null ? (
         <SlotNameField
