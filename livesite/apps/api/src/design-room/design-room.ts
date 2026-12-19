@@ -46,8 +46,6 @@ import type { Copier } from '@liveworkspace/index-app';
 import { importDesignFile, type DesignFileImport } from './design-file';
 import type { ConnectedTabOutcome, DisconnectedTabOutcome } from '@liveworkspace/index-app';
 import type { ConnectedTabWrite } from '@liveworkspace/index-client';
-import { importMigratedDesign } from './design-migration';
-import type { MigrationDoorAnswer, MigrationRoomPayload } from '@liveworkspace/migration';
 import { type RouteIdentity } from './design-route';
 import {
   MAINTENANCE_KEY,
@@ -456,17 +454,6 @@ export class DesignRoom extends DurableObject<Env> {
   async takeTitle(designId: string, title: string): Promise<string | null> {
     this.bindDesign(designId);
     return takeDesignTitle(this.requireEnv(), designId, title);
-  }
-
-  // An old livediagram.app document's livesite part (the migration door, design-migration.ts): one transaction,
-  // with its own times; the outbox pushes it to the index and the media service as any write.
-  async importMigrated(
-    designId: string,
-    payload: MigrationRoomPayload,
-  ): Promise<MigrationDoorAnswer> {
-    this.bindDesign(designId);
-    this.requireEnv();
-    return importMigratedDesign(this.db, payload);
   }
 
   revokeCodes(

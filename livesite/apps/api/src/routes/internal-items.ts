@@ -16,12 +16,10 @@ import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import {
   askIndexCommunityStates,
   JOINED_TELEMETRY_TYPE,
-  checkMigrationTabSizes,
   handleInternalItems as handle,
   canvasKnowledgeChunks,
   knowledgeTextFromExport,
 } from '@liveworkspace/index-app';
-import { MAX_TAB_BYTES } from '../limits';
 import { communityService } from '../community-service';
 import {
   notifyAccessGranted,
@@ -57,8 +55,6 @@ export function handleInternalItems(
     exportKey: serviceKeys(env, 'MEDIA_KEY'),
     driveKey: serviceKeys(env, 'DRIVE_KEY'),
     dataExportKey: serviceKeys(env, 'DATA_EXPORT_KEY'),
-    app: 'livesite',
-    migrationKey: serviceKeys(env, 'MIGRATION_KEY'),
     // The Community's sweep calls its door with the same key this api publishes with (liveworkspace community.md).
     communityKey: serviceKeys(env, 'COMMUNITY_KEY'),
     waitUntil,
@@ -115,12 +111,6 @@ export function handleInternalItems(
       },
       anonymise: (id, personId, guestIds) => designRoom(env, id).anonymise(personId, guestIds),
       // A workbench pairing's access ended at liveworkspace: its sockets in this design's room close.
-      // An old livediagram.app document's livesite part, into its design's room (design-room/design-migration.ts). A tab
-      // over the tab cap refuses the whole part (413) before the room is called.
-      migrate: async (payload) => {
-        checkMigrationTabSizes(payload, MAX_TAB_BYTES);
-        return designRoom(env, payload.id).importMigrated(payload);
-      },
       // The reverse of a connection made both ways (liveworkspace/docs/specs/004-index/connected-tabs.md): one
       // connected tab at the end of the design's tab bar.
       connectedTab: (id, write) => designRoom(env, id).addConnectedTab(write),

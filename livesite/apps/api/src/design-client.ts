@@ -25,7 +25,6 @@ import type {
   StandingGrant,
 } from '@liveworkspace/index-app';
 import type { ConnectedTabWrite } from '@liveworkspace/index-client';
-import type { MigrationDoorAnswer, MigrationRoomPayload } from '@liveworkspace/migration';
 import type { Env } from './types';
 
 // The source side of a copy, and whether it went through the design's open Community post's link.
@@ -72,8 +71,6 @@ type DesignRoomClient = {
   importCopy(copy: DesignCopy): Promise<void>;
   // The index's new name (the title door): the name written, or null when it held that name already.
   takeTitle(title: string): Promise<string | null>;
-  // An old livediagram.app document's part, written with its own times (the migration door, docs/migration.md).
-  importMigrated(payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   // The design is gone for good: end every session and drop everything it stored.
   purge(): Promise<void>;
   // Share links revoked elsewhere (the index): their sessions end now.
@@ -131,7 +128,6 @@ export function designRoom(env: Pick<Env, 'DESIGN_ROOM'>, designId: string): Des
     exportCopy: (onlyTabId, copier) => room.exportCopy(designId, onlyTabId, copier),
     importCopy: (copy) => room.importCopy(designId, copy),
     takeTitle: (title) => room.takeTitle(designId, title),
-    importMigrated: (payload) => room.importMigrated(designId, payload),
     purge: () => room.purge(designId),
     revokeCodes: (codes, reason) => room.revokeCodes(designId, codes, reason),
     community: () => room.community(designId),
@@ -172,7 +168,6 @@ type DesignRoomRpc = {
   ): Promise<CopySource | null>;
   importCopy(designId: string, copy: DesignCopy): Promise<void>;
   takeTitle(designId: string, title: string): Promise<string | null>;
-  importMigrated(designId: string, payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   purge(designId: string): Promise<void>;
   revokeCodes(designId: string, codes: string[], reason?: 'revoked' | 'rescoped'): Promise<number>;
   community(designId: string): Promise<{ code: string; open: boolean } | null>;
