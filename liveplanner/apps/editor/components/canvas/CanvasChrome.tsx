@@ -98,15 +98,12 @@ import {
 import { track } from '@/lib/telemetry';
 
 // Configure's opening, as each surface's cog told it before (docs/specs/026-plan/configure.md "Telemetry").
-const CONFIGURE_OPENED: Record<ConfigureKind, readonly [Parameters<typeof track>[0], string]> = {
-  board: ['Plan', 'BoardSettings'],
-  sheet: ['Sheet', 'Settings'],
-  form: ['Plan', 'ConfigureForm'],
-  dashboard: ['Plan', 'DashboardSettings'],
-};
+// Each a literal call, so the telemetry emitter scan reads it.
 function trackConfigureOpened(kind: ConfigureKind): void {
-  const [category, type] = CONFIGURE_OPENED[kind];
-  track(category, 'Opened', type);
+  if (kind === 'board') track('Plan', 'Opened', 'BoardSettings');
+  else if (kind === 'sheet') track('Sheet', 'Opened', 'Settings');
+  else if (kind === 'form') track('Plan', 'Opened', 'ConfigureForm');
+  else track('Plan', 'Opened', 'DashboardSettings');
 }
 
 // Values the Canvas computes (selection projection + layout/dock/zoom
