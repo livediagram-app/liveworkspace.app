@@ -109,7 +109,8 @@ export function BulkDataSection({
               onData={(data) => take(pickOf(data))}
               onRefused={(message) => {
                 if (message) take({ data: null, refusal: message });
-                else onPick({ data: pick.data, refusal: null });
+                // A new pick clears the refusal; a refused list is never taken up with it.
+                else onPick({ data: pick.refusal ? null : pick.data, refusal: null });
               }}
             />
           ) : (
