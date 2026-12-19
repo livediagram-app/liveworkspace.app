@@ -135,7 +135,8 @@ export type InboxLocalRows = { actions: InboxAction[]; threads: InboxThread[] };
 
 /** What the Inbox reports, for the host's telemetry: the Inbox opened (`Opened`, once a visit), a row followed
  *  into its app (`Selected`: Action, Card, Thread, CardThread or FormResponses), a failed read retried (`Loaded`,
- *  `Retry`), the filter bar changed (`Changed`: All, MyActions, AssignedByMe, Comments, FormResponses), and a verb
+ *  `Retry`), the filter bar changed (`Changed`: All, MyActions, AssignedByMe, Comments, FormResponses), a row's read
+ *  state, Done or Snooze changed (`Changed`: Read, Unread, ReadAll, Done, Snooze), and a verb
  *  carried out from the reading pane (`Added`: Reply; `Resolved`: Thread, Action or Card). */
 export type InboxTelemetry = (
   action: 'Opened' | 'Selected' | 'Loaded' | 'Changed' | 'Added' | 'Resolved',
@@ -249,7 +250,49 @@ export type InboxHost = {
   /** The app's own quiet glyph buttons in the Inbox's header, beside the filter (liveplanner's Subscribe to Calendar):
    *  in the panel's header row and in the page's pane header, whatever the list holds. Keep it stable between renders. */
   headerActions?: readonly InboxHeaderAction[];
+  /** A Plan card's row drawn whole in the reading pane, live and editable (inbox-reading.md "A Plan card's row: the
+   *  whole card, in place"): the card itself, under the Inbox's strip. Absent, or null for a row, keeps the pane as it
+   *  was (the picture and the thread). */
+  itemView?: InboxItemView;
 };
+
+// ---------- The item's own view in the reading pane (inbox-reading.md "How the card gets here") -------------------
+
+/** Where on the card the pane opens it: one of its threads, a field that names the reader, its Due day, a status move
+ *  (`by` the mover's name), or the card itself. The same union as liveplanner's `liveplanner:inbox-focus`. */
+export type InboxFocus =
+  | { kind: 'card' }
+  | { kind: 'thread'; threadId: string }
+  | { kind: 'field'; field: string }
+  | { kind: 'due' }
+  | { kind: 'status'; from: string | null; to: string; by: string | null; at: number };
+
+/** The reader's say on the item, as its view reports it. */
+export type InboxItemRole = 'view' | 'participate' | 'edit';
+/** Why the item's view can't draw it: deleted (in its plan's Trash, or the plan is), or no longer the reader's to
+ *  open; `failed` when its app couldn't be reached. */
+export type InboxItemGone = 'deleted' | 'no-access' | 'failed';
+/** What the reader did in the item's view. */
+export type InboxItemVerb = 'reply' | 'resolve' | 'edit';
+/** An Inbox key pressed inside the item's view while none of its fields had the keyboard. */
+export type InboxItemKey = 'j' | 'k' | 'e' | 'h' | 'u' | 'Enter' | 'Escape';
+
+/** What the item's view tells the Inbox. */
+export type InboxItemViewEvents = {
+  onReady: (role: InboxItemRole) => void;
+  onGone: (reason: InboxItemGone) => void;
+  onActed: (verb: InboxItemVerb) => void;
+  onKey: (key: InboxItemKey) => void;
+};
+
+/** The item's own view of a row, or null where this page can't draw it (the pane is then as before). Called on every
+ *  render of the pane: return the same element type for rows of one item, so its view is kept (one frame per plan)
+ *  and only its props change. */
+export type InboxItemView = (
+  target: InboxTarget,
+  focus: InboxFocus,
+  on: InboxItemViewEvents,
+) => ReactNode | null;
 
 /** One of the Inbox header's doors: named by its label (and tooltip), drawn as its icon. */
 export type InboxHeaderAction = { id: string; label: string; icon: ReactNode; onClick: () => void };

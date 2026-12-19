@@ -9,8 +9,17 @@
 // Escape too).
 //
 // The list is a listbox: focus stays on it while j/k or the arrows move the choice, Enter opens the row (its app, or
-// the pane where the pane stands in for the list), r replies and e resolves or marks done where the page can.
+// the pane where the pane stands in for the list). Anywhere in the Inbox but a field (inbox-reading.md "Acting in
+// place"): J and K move, E is Done, H is Snooze (until 9:00 tomorrow), R replies, U marks unread (or read), Enter opens
+// the row in its app, Escape returns from the pane to the list. Resolve keeps its button, with no key.
 // Rows are in ./inbox/InboxRows, the pane in ./inbox/InboxReader, the model in ./inbox/sections.
+//
+// A Plan card's row is read on the card itself (inbox-reading.md "A Plan card's row: the whole card, in place"): where
+// the host draws it (`InboxHost.itemView`), the pane is ./inbox/InboxCardReader, a strip over the card; the card's
+// own Inbox keys come back through its view (`onKey`) to the same handlers.
+//
+// Done and Snooze (inbox-reading.md "Done and Snooze, kept by the index") take the row out of the list and the count
+// at once, with Undo in a toast, and move the pane on to the next row.
 //
 // Each row is read or unread, kept by the index for every app (inbox-reading.md "Read and unread"): a row shown in
 // the pane for READ_AFTER_MS, or acted on, is read; u marks the chosen row unread (or read), and the header's Mark All
@@ -35,6 +44,9 @@ import { EMPTY_CTA, EmptyPane } from './EmptyPane';
 import { useExplorer } from './context';
 import { InboxRow, InboxSkeleton, type InboxDensity } from './inbox/InboxRows';
 import { InboxReader, type ReaderHandle } from './inbox/InboxReader';
+import { InboxCardReader } from './inbox/InboxCardReader';
+import { inboxFocusOf, itemTarget, snoozeUntil } from './inbox/inbox-item-focus';
+import type { InboxItemKey, InboxItemViewEvents } from '../types';
 import {
   bucketEdges,
   bucketOf,
@@ -98,9 +110,10 @@ export function InboxPane({
   compact?: boolean;
   filterSlot?: HTMLElement | null;
 }) {
-  const { inbox, inboxHost, viewerId, words } = useExplorer();
+  const { inbox, inboxHost, viewerId, words, toast } = useExplorer();
   const settle = inbox.settle;
-  const { markRead, markUnread, markAllRead } = inbox;
+  const { markRead, markUnread, markAllRead, markDone, markUndone, markSnoozed, markUnsnoozed } =
+    inbox;
   const read = inbox.data?.read;
   const onTelemetry = inboxHost?.onTelemetry;
   // `Activity / Opened` once per visit, through the host's hook as it is when the Inbox opens: not per read
@@ -343,21 +356,52 @@ export function InboxPane({
       return;
     }
     if (!showPane) return;
-    if (e.key === 'u' && selected) {
-      e.preventDefault();
-      toggleRead(selected);
-      return;
+    // The list's own keys stay the list's; on the pane, Enter belongs to the button or link that has it.
+    if (e.key === 'Enter' && t.closest('button, a, [role="listbox"]')) return;
+    if (paneKey(e.key) && e.key !== 'r') e.preventDefault();
+    else if (e.key === 'r' && reader.current?.reply()) e.preventDefault();
+  };
+
+  // An Inbox key, from the page or from inside a card's view: J and K move, E Done, H Snooze, U Mark Unread, Enter
+  // Open, Escape back to the list. Answers whether it was one.
+  const paneKey = (key: string): boolean => {
+    switch (key) {
+      case 'j':
+        move(selectedIndex < 0 ? 0 : selectedIndex + 1);
+        return true;
+      case 'k':
+        move(selectedIndex < 0 ? 0 : selectedIndex - 1);
+        return true;
+      case 'e':
+        if (selected) doneRow(selected);
+        return Boolean(selected);
+      case 'h':
+        if (selected) snoozeRow(selected);
+        return Boolean(selected);
+      case 'u':
+        if (selected) toggleRead(selected);
+        return Boolean(selected);
+      case 'Enter':
+        reader.current?.open();
+        return true;
+      case 'Escape':
+        if (paneStands) closePane();
+        else listRef.current?.focus();
+        return true;
+      default:
+        return false;
     }
-    if (e.key === 'r' && reader.current?.reply()) e.preventDefault();
-    else if (e.key === 'e' && reader.current?.primary()) e.preventDefault();
+  };
+  const onCardKey = (key: InboxItemKey) => {
+    paneKey(key);
   };
 
   // A row done from the pane leaves, and the pane moves on to the row below it (the one above when it was the last),
   // never back to the first (one-explorer-contracts.md "Inbox"), so a run of resolves works down the list.
-  const onGone = useCallback(
-    (key: string) => {
+  const moveOff = useCallback(
+    (key: string, settles: boolean) => {
       const at = visible.findIndex((e) => e.key === key);
-      if (at >= 0) settle(visible[at]!);
+      if (at >= 0 && settles) settle(visible[at]!);
       const next = at < 0 ? undefined : (visible[at + 1] ?? visible[at - 1]);
       if (next) {
         setSelectedKey(next.key);
@@ -371,6 +415,47 @@ export function InboxPane({
     },
     [visible, stacked, closePane, settle],
   );
+  const onGone = useCallback((key: string) => moveOff(key, true), [moveOff]);
+
+  // Done and Snooze: the row leaves at once (the index keeps it for every app), the pane moves on, and Undo brings
+  // it back.
+  const doneRow = useCallback(
+    (entry: InboxEntry) => {
+      const row = readOf(entry);
+      markDone([row]);
+      onTelemetry?.('Changed', 'Done');
+      announce('Marked done');
+      moveOff(entry.key, false);
+      toast.show('Marked done.', {
+        action: { label: 'Undo', run: () => markUndone([row.key]) },
+      });
+    },
+    [markDone, markUndone, onTelemetry, announce, moveOff, toast],
+  );
+  const snoozeRow = useCallback(
+    (entry: InboxEntry) => {
+      const row = readOf(entry);
+      markSnoozed([{ key: row.key, until: snoozeUntil(Date.now()) }]);
+      onTelemetry?.('Changed', 'Snooze');
+      announce('Snoozed until 9:00 tomorrow');
+      moveOff(entry.key, false);
+      toast.show('Snoozed until 9:00 tomorrow.', {
+        action: { label: 'Undo', run: () => markUnsnoozed([row.key]) },
+      });
+    },
+    [markSnoozed, markUnsnoozed, onTelemetry, announce, moveOff, toast],
+  );
+
+  // A Plan card's row the host draws whole (inbox-reading.md "How the card gets here"): its target and where on the
+  // card to look, worked out from the row alone. A host that answers null for it keeps the pane as it was.
+  const clock = useClock(false);
+  const itemView = inboxHost?.itemView;
+  const viewTarget = selected && itemView ? itemTarget(selected) : null;
+  const viewFocus = selected && viewTarget ? inboxFocusOf(selected, clock) : null;
+  const cardView =
+    itemView && viewTarget && viewFocus && itemView(viewTarget, viewFocus, PROBE) !== null
+      ? { target: viewTarget, focus: viewFocus, itemView }
+      : null;
 
   const retry = () => {
     onTelemetry?.('Loaded', 'Retry');
@@ -448,7 +533,24 @@ export function InboxPane({
         </ul>
       </div>
     );
-    const pane = selected ? (
+    const pane = !selected ? null : cardView ? (
+      <InboxCardReader
+        ref={reader}
+        // No key: one strip and one card view kept as the choice moves, so a plan's frame swaps the card in place.
+        entry={selected}
+        target={cardView.target}
+        focus={cardView.focus}
+        itemView={cardView.itemView}
+        index={selectedIndex}
+        total={visible.length}
+        onMove={(delta) => move(selectedIndex + delta)}
+        onDone={doneRow}
+        onSnooze={snoozeRow}
+        onKey={onCardKey}
+        onActed={onActed}
+        onBack={stacked ? closePane : undefined}
+      />
+    ) : (
       <InboxReader
         ref={reader}
         // No key: one pane patched in place as the choice moves (it resets its draft itself), not remounted per row.
@@ -459,16 +561,24 @@ export function InboxPane({
         unread={shownUnread}
         onToggleRead={toggleRead}
         onActed={onActed}
+        onDone={doneRow}
+        onSnooze={snoozeRow}
       />
-    ) : null;
+    );
     if (stacked) {
       body = paneStands ? (
         <div
           data-inbox-pane="standing"
           className={
-            compact
-              ? 'px-4 pb-6 pt-1'
-              : 'fixed inset-0 z-40 overflow-y-auto bg-white px-4 pb-10 pt-3 dark:bg-slate-900'
+            cardView
+              ? compact
+                ? // The panel's card: a frame needs a height of its own.
+                  'flex h-[min(56rem,calc(100dvh-8rem))] min-h-[28rem] flex-col'
+                : // A phone's card is a full sheet over the list, the strip on top.
+                  'fixed inset-0 z-40 flex flex-col bg-white dark:bg-slate-900'
+              : compact
+                ? 'px-4 pb-6 pt-1'
+                : 'fixed inset-0 z-40 overflow-y-auto bg-white px-4 pb-10 pt-3 dark:bg-slate-900'
           }
         >
           {pane}
@@ -490,10 +600,17 @@ export function InboxPane({
           <div className="flex min-h-0 flex-col border-r border-slate-200 dark:border-slate-700">
             {list}
           </div>
-          <div data-inbox-pane="beside" className="min-h-0 overflow-y-auto px-8 py-6">
-            {/* A readable measure however wide the pane: the message's lines stop at about 80 characters. */}
-            <div className="mx-auto w-full max-w-3xl">{pane}</div>
-          </div>
+          {cardView ? (
+            // The card fills the pane edge to edge, under its strip.
+            <div data-inbox-pane="beside" className="flex min-h-0 flex-col overflow-hidden">
+              {pane}
+            </div>
+          ) : (
+            <div data-inbox-pane="beside" className="min-h-0 overflow-y-auto px-8 py-6">
+              {/* A readable measure however wide the pane: the message's lines stop at about 80 characters. */}
+              <div className="mx-auto w-full max-w-3xl">{pane}</div>
+            </div>
+          )}
         </div>
       );
     }
@@ -527,6 +644,14 @@ export function InboxPane({
     </div>
   );
 }
+
+// What a probe of the host's view hears: nothing (it is only asked whether it draws the row).
+const PROBE: InboxItemViewEvents = {
+  onReady: () => {},
+  onGone: () => {},
+  onActed: () => {},
+  onKey: () => {},
+};
 
 /** The list's rows under their date dividers. Moving the choice re-renders the two rows it moved between. */
 function Rows({

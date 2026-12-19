@@ -92,6 +92,16 @@ export type {
   OrganiseTelemetry,
 } from './types';
 export { placementDefaultTelemetry } from './types';
+// A Plan card's row drawn whole in the reading pane (inbox-reading.md "How the card gets here").
+export type {
+  InboxFocus,
+  InboxItemGone,
+  InboxItemKey,
+  InboxItemRole,
+  InboxItemVerb,
+  InboxItemView,
+  InboxItemViewEvents,
+} from './types';
 export {
   DRIVE_MARKS_MIN_GAP_MS,
   type DriveMarksClient,
