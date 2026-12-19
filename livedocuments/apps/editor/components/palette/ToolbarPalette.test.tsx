@@ -166,18 +166,18 @@ describe('ToolbarPalette', () => {
   });
 
   // The owner's request (2026-11-15): Icons and Stickers are one category, a switch picking which it browses.
-  it('turns Icons to its Stickers side and back with the switch beside its search', () => {
+  it('turns Icons to its Stickers side and back with the side picker across its top', () => {
     show();
     const popover = openFlyout('Icons');
-    // The Browse dropdown left of the search picks the side.
-    const browse = () => within(popover).getByRole('button', { name: /^Browse/ });
+    // The side picker across the top, above the search (Work Tracker 1980), picks the side.
+    const browse = () => within(popover).getByRole('button', { name: /^Browse: / });
     const pick = (name: string) => {
       fireEvent.click(browse());
-      fireEvent.click(screen.getByRole('option', { name: new RegExp(name) }));
+      fireEvent.click(screen.getByRole('menuitemradio', { name: new RegExp(`^${name}`) }));
     };
-    expect(browse().textContent).toContain('Icons');
+    expect(browse().textContent).toBe('Icons');
     pick('Stickers');
-    expect(browse().textContent).toContain('Stickers');
+    expect(browse().textContent).toBe('Stickers');
     expect(within(popover).getByRole('navigation', { name: 'stickers groups' })).toBeTruthy();
     pick('Icons');
     expect(within(popover).getByRole('navigation', { name: 'icons groups' })).toBeTruthy();
