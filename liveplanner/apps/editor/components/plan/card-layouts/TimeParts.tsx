@@ -62,11 +62,14 @@ export function TimeBar({
   names,
   colourOf,
   compact,
+  mark,
 }: {
   spans: readonly StorySpan[];
   names: ReadonlyMap<string, string>;
   colourOf: (status: string) => string;
   compact: boolean;
+  // The Inbox's status move (StatusTrack.tsx `movedMark`): the state it went to ringed, the one it left dashed.
+  mark?: { to: string | null; from: string | null } | null;
 }) {
   if (spans.length === 0) return null;
   const total = spans.reduce((n, s) => n + Math.max(1, s.to - s.from), 0);
@@ -89,10 +92,27 @@ export function TimeBar({
           >
             <span
               aria-hidden
-              className={`block rounded-full ${compact ? 'h-2' : 'h-2.5'} ${s.current ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-slate-900' : ''}`}
+              data-moved={
+                mark?.to === s.status && s.current
+                  ? 'to'
+                  : mark?.from === s.status
+                    ? 'from'
+                    : undefined
+              }
+              className={`block rounded-full ${compact ? 'h-2' : 'h-2.5'} ${
+                mark?.to === s.status && s.current
+                  ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-white dark:ring-offset-slate-900'
+                  : mark?.from === s.status
+                    ? 'outline-dashed outline-2 outline-offset-2 outline-amber-500/80 dark:outline-amber-400/80'
+                    : s.current
+                      ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-slate-900'
+                      : ''
+              }`}
               style={{
                 backgroundColor: colourOf(s.status),
-                ['--tw-ring-color' as string]: colourOf(s.status),
+                ...(mark?.to === s.status && s.current
+                  ? {}
+                  : { ['--tw-ring-color' as string]: colourOf(s.status) }),
               }}
             />
             {compact ? null : (

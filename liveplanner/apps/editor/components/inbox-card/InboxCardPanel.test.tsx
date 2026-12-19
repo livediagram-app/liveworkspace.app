@@ -150,6 +150,41 @@ describe('the Inbox’s card', () => {
     expect(screen.getByText(/^Priya moved it here from To Do/)).toBeTruthy();
   });
 
+  it.each(['command-center', 'bento-hero', 'work-conversation', 'card-story'] as const)(
+    'marks a status move in every layout that shows the status: %s',
+    async (layout) => {
+      show(
+        { kind: 'status', from: 'todo', to: 'doing', by: 'Priya', at: Date.now() - 60_000 },
+        { layout },
+      );
+      await waitFor(() =>
+        expect(document.querySelector(`[data-card-layout="${layout}"]`)).toBeTruthy(),
+      );
+      const marked = await waitFor(() => {
+        const el = document.querySelector('[data-inbox-focus="status"]');
+        expect(el).toBeTruthy();
+        return el!;
+      });
+      expect(marked.textContent).toMatch(/Priya moved it here from To Do/);
+      // Card Story rings the state it went to on its time bar.
+      if (layout === 'card-story') expect(marked.querySelector('[data-moved="to"]')).toBeTruthy();
+    },
+  );
+
+  it('never names a state it left by its id', () => {
+    show({ kind: 'status', from: 'review~ctzr', to: 'doing', by: 'Priya', at: Date.now() });
+    const line = screen.getByText(/^Priya moved it here/);
+    expect(line.textContent).not.toContain('review~ctzr');
+  });
+
+  it('tags the thread on a line of its own, never beside the heading’s buttons', () => {
+    show({ kind: 'thread', threadId: 'th-a' });
+    const tag = document.querySelector('[data-inbox-thread-tag]')!;
+    expect(tag.textContent).toBe('From your Inbox');
+    const newThread = screen.getByRole('button', { name: 'New Thread' });
+    expect(newThread.parentElement!.querySelector('[data-inbox-tag]')).toBeNull();
+  });
+
   it('shows a Viewer the card under View Only, with nothing to change and no comment box', () => {
     const { events } = show({ kind: 'card' }, { canEdit: false, canComment: false });
     expect(screen.getByText('View Only.')).toBeTruthy();

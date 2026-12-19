@@ -28,7 +28,9 @@ import { dayOfValue, stintColours, timeByStatus, waitsOnOf } from './card-layout
 import { feedOf } from './card-feed';
 import { CardFeed } from './CardFeed';
 import { ProgressCards } from './ProgressParts';
+import { InboxMoved, movedMark } from './StatusTrack';
 import { TimeBar, WaitsOn } from './TimeParts';
+import { useInboxFocus } from '../inbox-focus';
 import type { CardParts } from './card-parts';
 
 const NO_PHASES: ReadonlyMap<string, StatusPhase> = new Map();
@@ -95,7 +97,15 @@ export default function CardStory({ parts }: { parts: CardParts }) {
     if (t) parts.setReplyTo({ threadId, title: t.title || 'Thread' });
     setView('story');
   };
-  const journey = parts.practice ? null : (
+  // The Inbox's status move, marked on the time bar where Card Story shows the card's states.
+  const inboxFocus = useInboxFocus();
+  const moved = movedMark(
+    inboxFocus,
+    spans.map((sp) => ({ status: sp.status, name: words.statusNames.get(sp.status) ?? sp.status })),
+    parts.now,
+    (st) => words.statusNames.get(st),
+  );
+  const bar = parts.practice ? null : (
     <div className={`flex items-end gap-3 px-4 sm:px-6 ${mobile ? 'pb-2' : 'pb-4 pt-1'}`}>
       <div className="min-w-0 flex-1">
         <TimeBar
@@ -103,6 +113,7 @@ export default function CardStory({ parts }: { parts: CardParts }) {
           names={words.statusNames}
           colourOf={(s) => stints.get(s) ?? statusDotColour(s, boards, phases)}
           compact={mobile}
+          mark={moved}
         />
       </div>
       {due !== null ? (
@@ -114,6 +125,14 @@ export default function CardStory({ parts }: { parts: CardParts }) {
       ) : null}
     </div>
   );
+  const journey =
+    bar && moved ? (
+      <InboxMoved text={moved.text} className={`px-4 sm:px-6 ${mobile ? 'pb-2' : 'pb-4'}`}>
+        {bar}
+      </InboxMoved>
+    ) : (
+      bar
+    );
   const switcher = (
     <div
       role="tablist"

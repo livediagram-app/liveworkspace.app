@@ -830,7 +830,8 @@ drawn by the part that holds it, so each layout puts it where it keeps that part
 - **A field** (`field`, the person field an assignment names; `due`, the Due field): the card opens on the tab holding
   it (Details on a wide card when no tab holds it) and rings its section with **Assigned to you** or **Due**.
 - **A status move** (`status`, from and to): the status track rings the box the card moved to and dashes the one it
-  left, with **<who> moved it here from <from> · <when>** under the track.
+  left, with **<who> moved it here from <from> · <when>** under the track (the state it left by its name, never its
+  id). Card Story marks its time bar the same way, and Bento Hero rings the hero's status with the line under it.
 
 A Viewer sees the whole card read-only, marked **View Only** in the card's header. A card no longer in the plan
 (deleted, in the Trash, archived) or a plan the reader can't open tells the Inbox so, and the Inbox says which.

@@ -99,7 +99,12 @@ export function StatusTrack({
   if (steps.length === 0) return null;
   const time = timeInState(daysBetween(itemStatusSince(item), now));
   const at = steps.findIndex((s) => s.state === 'current');
-  const moved = movedMark(inboxFocus, steps, now);
+  const moved = movedMark(
+    inboxFocus,
+    steps,
+    now,
+    (st) => statuses.find((x) => x.status === st)?.name,
+  );
   const move = (to: TrackStep) => {
     if (!canEdit || to.state === 'current' || to.excluded) return;
     // Its Entry Rules unmet: refused, saying which (the api's one check refuses it too).
@@ -116,7 +121,11 @@ export function StatusTrack({
   if (compact) {
     const next = nextStep(steps);
     return (
-      <div data-status-track="compact" className="flex flex-col gap-1.5 px-4 pb-2 pt-1">
+      <div
+        data-status-track="compact"
+        data-inbox-focus={moved ? 'status' : undefined}
+        className="flex flex-col gap-1.5 px-4 pb-2 pt-1"
+      >
         {moved ? <MovedLine text={moved.text} /> : null}
         <div aria-hidden className="flex gap-1">
           {steps.map((s) => (
@@ -249,23 +258,23 @@ export function StatusTrack({
     </div>
   );
   return moved ? (
-    <div data-inbox-focus="status" className="flex flex-col">
+    <InboxMoved text={moved.text} className="-mt-1.5 px-4 pb-3 sm:px-6">
       {row}
-      <div className="-mt-1.5 px-4 pb-3 sm:px-6">
-        <MovedLine text={moved.text} />
-      </div>
-    </div>
+    </InboxMoved>
   ) : (
     row
   );
 }
 
-// The Inbox's status move as the track draws it: the step it went to and the one it left (by id, or by name where the
-// move names a status by its name), and the line under the track. Null without one, or when the track holds neither.
+// The Inbox's status move as a card's layout draws it (the status track, Card Story's time bar, Bento Hero's status):
+// the state it went to and the one it left, by id or by name where the move names a status by its name, and the line
+// under them. Null without one, or when the layout shows neither. The line names the state it left as the plan does
+// (`nameOf`), never by an id.
 export function movedMark(
   focus: ReturnType<typeof useInboxFocus>,
-  steps: readonly TrackStep[],
+  steps: readonly { status: string; name: string }[],
   now: number,
+  nameOf?: (status: string) => string | undefined,
 ): { to: string | null; from: string | null; text: string } | null {
   if (focus?.kind !== 'status') return null;
   const find = (s: string | null) =>
@@ -274,13 +283,33 @@ export function movedMark(
   const from = find(focus.from);
   if (!to && !from) return null;
   const who = focus.by ?? 'Someone';
-  const left = from?.name ?? focus.from;
+  const left = from?.name ?? (focus.from ? nameOf?.(focus.from) : undefined);
   const ago = relativeSince(focus.at, now);
   return {
     to: to?.status ?? null,
     from: from?.status ?? null,
     text: `${who} moved it here${left ? ` from ${left}` : ''}${ago ? ` · ${ago}` : ''}`,
   };
+}
+
+/** A layout's status, marked as the Inbox's move: the part that shows it, then the line under it. */
+export function InboxMoved({
+  text,
+  className = '',
+  children,
+}: {
+  text: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div data-inbox-focus="status" className="flex min-w-0 flex-col">
+      {children}
+      <div className={className}>
+        <MovedLine text={text} />
+      </div>
+    </div>
+  );
 }
 
 function MovedLine({ text }: { text: string }) {
