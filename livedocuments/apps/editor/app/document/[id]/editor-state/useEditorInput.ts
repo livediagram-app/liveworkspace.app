@@ -120,6 +120,7 @@ export function useEditorInput({
     addSticky,
     addArrow,
     connectSourceId,
+    cancelConnect,
     connectArrowTo,
     dropIconElementOnShape,
     deleteSelected,
@@ -408,10 +409,13 @@ export function useEditorInput({
     onSendToBack: sendSelectedToBack,
     // Fit frames the page you are nearest, not the whole tab.
     onFitToScreen: pagesMode.fitPageInView,
+    // As a click on empty canvas: an armed click-to-connect goes too (docs/specs/008-canvas/canvas-and-palette.md).
     onDeselect: () => {
+      cancelConnect();
       setSelectedId(null);
       setMultiSelectedIds(new Set());
     },
+    connectArmed: connectSourceId !== null,
     // Eased to the step (liveworkspace/docs/specs/011-workbench/smooth-zoom.md), stepping from where an ease is heading.
     onZoomIn: () => zoomSmoothly(viewport, (z) => Math.min(5, Math.round((z + 0.1) * 10) / 10)),
     onZoomOut: () => zoomSmoothly(viewport, (z) => Math.max(0.1, Math.round((z - 0.1) * 10) / 10)),

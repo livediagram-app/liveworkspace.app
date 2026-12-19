@@ -239,9 +239,13 @@ export function TeamDriveCard({
     const result = await client.disconnectTeam(teamId);
     turn.current += 1;
     setBusy(false);
-    // Disconnected: a team without Pro for Teams is offered the upgrade, never Connect.
+    // Disconnected: a team without Pro for Teams is offered the upgrade, never Connect. The connection's own `included`
+    // says so even when another pause won over the plan's (drive.md "Two reasons at once").
     if (result.ok || result.error === 'not_connected')
-      setRow({ kind: 'not_connected', included: !needsPro });
+      setRow({
+        kind: 'not_connected',
+        included: !needsPro && (row.kind !== 'connected' || row.connection.included),
+      });
     else setError(teamDriveError(result.error));
   };
 

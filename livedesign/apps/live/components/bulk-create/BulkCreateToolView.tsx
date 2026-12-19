@@ -267,7 +267,11 @@ export function BulkCreateToolView({ sheet = false }: { sheet?: boolean }) {
             type="button"
             variant="secondary"
             size="sm"
-            onClick={() => setBulkCreatePeek(true)}
+            onClick={() => {
+              // The view may be on another page (the first made page after a run): show the template itself.
+              pagesView?.focusPage(templateId);
+              setBulkCreatePeek(true);
+            }}
             className="w-full"
           >
             <ShowOnTemplateIcon size={16} />
