@@ -9,7 +9,8 @@ make it look nice like configure with some easy presets and fine tuning").
 
 - **Frame**: `ClusterPanel` with the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md),
   titled **Configure <Kind>** (Configure Board, Configure Sheet, Configure Form, Configure Dashboard, Configure
-  Chart, Configure Slot), each with its own hero drawing and line, and Help where the surface has an article. On a
+  Chart, Configure Slot), each with its own hero drawing, the line "Start from a preset, then fine-tune any part." (Configure Slot's own:
+  "Its name, what it shows, and slots beside it."), and Help where the surface has an article. On a
   screen wider than a phone it flies up from its corner button; without one on screen it is a centred dialog; on a
   phone a bottom sheet. Nothing dims, each change applies live, a click outside, Escape or the close button closes it.
 - **Suggested for This <Kind>**: presets, each a small drawing of what it does (80 by 56, in the hero's tokens and
@@ -20,7 +21,10 @@ make it look nice like configure with some easy presets and fine tuning").
 - **Fine-Tune**: a tile per part of the set-up, each with its glyph, its name and how it stands now ("1 row, no
   columns"). A tile opens that part's controls, the ones the cog's section held, unchanged, in a popover coming out
   of it (300 px wide unless the part needs more), the rest of the screen dimmed behind it; pressing the tile again,
-  a press outside or Escape closes the popover alone. Three tiles a row, two at medium widths, one on a phone.
+  a press outside or Escape closes the popover alone. On a phone the controls rise as a bottom sheet over Configure's
+  own, headed by the part's name. Three tiles a row, two at medium widths, one on a phone.
+- **In a Dashboard slot**: the slot's toolbar (Open Tab, Duplicate, Clear, Remove) heads the panel as its own group,
+  **This Slot**, above the presets.
 - **One piece, shared**: the dialog shell, the hero, the preset row and its cards, the tiles and their popovers are
   one set of parts (`components/plan/configure/`), the board's too. A section of settings written once
   (`BoardSettingsSection`) is a Fine-Tune tile inside Configure; the panels that hold the sections (a Sheet's, a
@@ -28,16 +32,16 @@ make it look nice like configure with some easy presets and fine tuning").
 
 ## Where it opens
 
-| Surface                                  | Way in                                                                               | Presets                                                                           |
-| ---------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| A Board tab's board                      | The corner's **Board** tool ([plan-board.md](plan-board.md))                         | The board's ([plan-board.md](plan-board.md))                                      |
-| A Sheet tab's Sheet                      | The corner's **Sheet** tool, left of Style; the Sheet's header has no cog            | Sheet presets (below)                                                             |
-| A Sheet elsewhere (a tab, maximised, slot) | The cog at the end of its header, now opening Configure Sheet                       | Sheet presets                                                                     |
-| A Form tab                               | The corner's **Form** tool, left of Style; the status bar has no Settings button     | Form presets (below)                                                              |
-| A Dashboard tab                          | The corner's **Dashboard** tool, left of Style; no cog card at the page's top right  | The layouts, while nothing is in a slot (below)                                   |
-| A chart (a visualisation)                | The cog at the end of its header, opening Configure Chart                            | Grouping and swimlane presets, where the chart has them (below)                   |
-| A board maximised from a Dashboard slot  | Its header's cog, opening Configure Board                                            | The board's                                                                       |
-| A slot with no cog of its own            | The slot's cog, opening Configure Slot: the slot toolbar and the Slot section, open | None                                                                              |
+| Surface                                    | Way in                                                                              | Presets                                                         |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| A Board tab's board                        | The corner's **Board** tool ([plan-board.md](plan-board.md))                        | The board's ([plan-board.md](plan-board.md))                    |
+| A Sheet tab's Sheet                        | The corner's **Sheet** tool, left of Style; the Sheet's header has no cog           | Sheet presets (below)                                           |
+| A Sheet elsewhere (a tab, maximised, slot) | The cog at the end of its header, now opening Configure Sheet                       | Sheet presets                                                   |
+| A Form tab                                 | The corner's **Form** tool, left of Style; the status bar has no Settings button    | Form presets (below)                                            |
+| A Dashboard tab                            | The corner's **Dashboard** tool, left of Style; no cog card at the page's top right | The layouts, while nothing is in a slot (below)                 |
+| A chart (a visualisation)                  | The cog at the end of its header, opening Configure Chart                           | Grouping and swimlane presets, where the chart has them (below) |
+| A board maximised from a Dashboard slot    | Its header's cog, opening Configure Board                                           | The board's                                                     |
+| A slot with no cog of its own              | The slot's cog, opening Configure Slot: the slot toolbar and the Slot section, open | None                                                            |
 
 - **Corner tools** (Sheet, Form, Dashboard) are tools in Tools' Canvas group, pinned by default where they show, as
   Board is ([The corner's buttons are tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md)).
@@ -56,14 +60,14 @@ Settings only: gridlines, headers, cell size and freeze, one write and one undo 
 sheet: the first of its top ten rows with two or more filled cells and a filled row under it (row 4 on a template,
 under its title and subtitle), else row 1; the presets freeze through it, within the freeze limits.
 
-| Preset       | Cells   | Gridlines | Headers | Frozen rows | Frozen columns |
-| ------------ | ------- | --------- | ------- | ----------- | -------------- |
-| Simple List  | Default | On        | On      | The header  | None           |
-| Tracker      | Compact | On        | On      | The header  | 1              |
-| Budget       | Default | Off       | Off     | The header  | None           |
-| Inventory    | Compact | On        | On      | The header  | 2              |
-| Roomy Entry  | Roomy   | On        | On      | The header  | None           |
-| Clean Page   | Roomy   | Off       | Off     | None        | None           |
+| Preset      | Cells   | Gridlines | Headers | Frozen rows | Frozen columns |
+| ----------- | ------- | --------- | ------- | ----------- | -------------- |
+| Simple List | Default | On        | On      | The header  | None           |
+| Tracker     | Compact | On        | On      | The header  | 1              |
+| Budget      | Default | Off       | Off     | The header  | None           |
+| Inventory   | Compact | On        | On      | The header  | 2              |
+| Roomy Entry | Roomy   | On        | On      | The header  | None           |
+| Clean Page  | Roomy   | Off       | Off     | None        | None           |
 
 - Its reason, when the header is not row 1: "Your header is row 4".
 - No preset adds a column or a rule: the cog's Data Validation and Conditional Formatting stay Fine-Tune's.
@@ -76,24 +80,26 @@ under its title and subtitle), else row 1; the presets freeze through it, within
 Settings only, never the questions, the responses or where they go. A message is set only while the form has none
 of its own, so a message someone wrote is never replaced.
 
-| Preset        | Width  | Closes                     | Limit | Confirmation (when unset)                              | Closed message (when unset)                 |
-| ------------- | ------ | -------------------------- | ----- | ------------------------------------------------------ | ------------------------------------------- |
-| Survey        | Narrow | Never                      | None  | Thanks for taking part. Your answers are in.           |                                             |
-| Request Form  | Wide   | Never                      | None  | Thanks, your request is in. We will be in touch.       |                                             |
-| Sign-Up Sheet | Narrow | Never                      | 50    | You are signed up. See you there.                      | Sorry, every place has gone.                |
-| Event RSVP    | Narrow | Two weeks from now, at 17:00 | None  | Thanks for letting us know.                            | RSVPs have closed.                          |
-| Quick Poll    | Narrow | A week from now, at 17:00  | None  | Thanks for voting.                                     | This poll has closed.                       |
-| Feedback      | Wide   | Never                      | None  | Thank you for the feedback. Every word is read.        |                                             |
+| Preset        | Width  | Closes                       | Limit | Confirmation (when unset)                        | Closed message (when unset)  |
+| ------------- | ------ | ---------------------------- | ----- | ------------------------------------------------ | ---------------------------- |
+| Survey        | Narrow | Never                        | None  | Thanks for taking part. Your answers are in.     |                              |
+| Request Form  | Wide   | Never                        | None  | Thanks, your request is in. We will be in touch. |                              |
+| Sign-Up Sheet | Narrow | Never                        | 50    | You are signed up. See you there.                | Sorry, every place has gone. |
+| Event RSVP    | Narrow | Two weeks from now, at 17:00 | None  | Thanks for letting us know.                      | RSVPs have closed.           |
+| Quick Poll    | Narrow | A week from now, at 17:00    | None  | Thanks for voting.                               | This poll has closed.        |
+| Feedback      | Wide   | Never                        | None  | Thank you for the feedback. Every word is read.  |                              |
 
 - Marked while the width, the limit and whether it closes match.
 - Fine-Tune: **Responses Go To** (480 px, the cog's picker), **Taking Responses**, **Layout** and **Messages** (the
-  cog's Settings, each group its own tile). **Show Me Around** sits in the header, beside Help.
+  cog's Settings, each group its own tile). **Show Me Around** sits in the header, beside Help (not on a phone, where the title needs the room: the
+  Forms tour stays on Learn).
 
 ## Dashboard presets
 
 The layouts, drawn as now, offered as presets only while no slot holds anything (starting over then loses nothing).
 Once a slot holds something, Fine-Tune's **Layouts** tile keeps starting over, with Undo in a toast, as ever.
-Fine-Tune: Dashboard Setup, Background, Layouts. **Show Me** sits in the header, beside Help.
+Fine-Tune: Dashboard Setup, Background, Layouts. **Show Me** sits in the header, beside Help (not on a phone, where the title needs the room: the
+Dashboards tour stays on Learn).
 
 ## Chart presets
 

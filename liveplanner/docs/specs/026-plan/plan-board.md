@@ -69,7 +69,7 @@ Stored on the element, shared by everyone, undone like any element edit:
   pressing Board again does too. Its header is the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md), drawn as the board's set-up: a faint grid
   fading toward the title, and in the bottom right three columns, the middle one
   lifted and tilted out of its dashed slot as if being dragged, bobbing twice, motion allowing; the title mark is a
-  board's columns, and its line "Start from a layout that suits your cards, then fine-tune any part of it." It holds **Create
+  board's columns, and its line "Start from a preset, then fine-tune any part." It holds **Create
   Form** (where the board can take one, as in its element menu: a form whose responses come to this board) beside
   the close button, left out on a phone, where it does not fit beside the title. Its home holds:
   - **Suggested for This Board**: presets, each a small drawing of what it does, its name, a line on what it does and,
