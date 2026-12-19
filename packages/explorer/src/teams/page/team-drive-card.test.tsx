@@ -330,7 +330,7 @@ describe('the card’s states', () => {
 describe('a team without a connection', () => {
   it('asks the plain read for the plan when Check now says not connected, so Free shows Upgrade Team', async () => {
     const client = teamClient(ok({ connected: false, included: false }));
-    client.checkTeam.mockResolvedValue(refused(404, 'not_connected') as never);
+    client.checkTeam.mockResolvedValue(refused(404, 'not_connected'));
     card(client);
     expect(await screen.findByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Connect Google Drive' })).toBeNull();
