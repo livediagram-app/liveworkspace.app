@@ -63,7 +63,9 @@ Design 1A, Quiet Outline:
   before you drag. The rings hide while anything moves.
 - **Dropping in**: while an element is dragged and its centre is inside a container shape (one that is not itself
   moving), that shape's outline turns brand blue with a soft halo; let go and the element joins it. The halo follows
-  the shape's own outline (a folder's tab, a circle's curve).
+  the shape's own outline (a folder's tab, a circle's curve). Frames, lanes, boundaries and stacks light the same way,
+  by the same path, from the canvas and from the palette ([Drag preview](../008-canvas/drag-preview.md) "Dropping into
+  a container").
 - Light and dark canvases use the selection's own blue (the brand on light paper, blue-500 on dark), and reduced
   motion changes nothing: the ring and the halo appear and go without a transition.
 

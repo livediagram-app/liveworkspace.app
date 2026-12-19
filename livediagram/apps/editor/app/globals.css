@@ -771,9 +771,10 @@
   translate: 0 0 var(--ride-z);
 }
 
-/* A container shape a drag is dropping into (docs/specs/009-elements/container-shapes.md "How it looks"): its outline
-   lit in the selection blue (--container-drop, set with the attribute by ContainerHoldOverlay) with a soft halo. Drop
-   shadows follow the shape's own silhouette, a folder's tab or a circle's curve, where a box shadow would draw the
+/* The container a drag is dropping into, a frame, lane, boundary, stack or container shape alike
+   (docs/specs/008-canvas/drag-preview.md "Dropping into a container"): its outline lit in the selection blue
+   (--container-drop, set with the attribute by ContainerHoldOverlay) with a soft halo. Drop shadows follow the
+   element's own silhouette, a folder's tab, a circle's curve or a boundary's tab, where a box shadow would draw the
    box. No transition, so reduced motion needs nothing of its own. */
 [data-container-drop] {
   filter: drop-shadow(0 0 1px var(--container-drop)) drop-shadow(0 0 1px var(--container-drop))
