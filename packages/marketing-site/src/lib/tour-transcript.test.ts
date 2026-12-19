@@ -5,6 +5,7 @@ import {
   isoDuration,
   OPENING,
   tourDescription,
+  toSchemaDateTime,
   tourVideoJsonLd,
   transcriptFor,
   transcriptSections,
@@ -120,6 +121,13 @@ describe('the captions', () => {
 });
 
 describe('the structured data', () => {
+  it('turns a day into a datetime with an offset, and refuses anything else', () => {
+    expect(toSchemaDateTime('2026-12-12')).toBe('2026-12-12T00:00:00+00:00');
+    for (const bad of ['2026-12-12T09:00:00Z', '12/12/2026', '2026-02-30', '2026-13-01', '']) {
+      expect(() => toSchemaDateTime(bad)).toThrow('Not an ISO date');
+    }
+  });
+
   it('writes ISO lengths', () => {
     expect(isoDuration(132.9)).toBe('PT2M13S');
     expect(isoDuration(59.4)).toBe('PT0M59S');
@@ -129,7 +137,9 @@ describe('the structured data', () => {
     const data = tourVideoJsonLd(site, `https://www.${site}.app`);
     expect(data['@type']).toBe('VideoObject');
     expect(data.description).toBe(tourDescription(site));
-    expect(data.uploadDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(data.uploadDate).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/);
+    expect(Number.isNaN(Date.parse(data.uploadDate))).toBe(false);
+    expect(data.uploadDate).toBe(`${TOURS[site].published}T00:00:00+00:00`);
     expect(data.thumbnailUrl).toEqual([`https://www.${site}.app/tour-poster.webp`]);
     expect(data.contentUrl).toMatch(new RegExp(`/api/media/tours/${TOURS[site].file}$`));
     expect(data.hasPart.map((c) => c.name)).toEqual(TOURS[site].chapters.map((c) => c.name));
