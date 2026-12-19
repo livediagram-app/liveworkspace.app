@@ -1,26 +1,35 @@
 'use client';
 
-import type { KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useLongPress } from '@liveworkspace/workbench/hooks/ui/useLongPress';
 import type { PendingDraw } from '@/lib/draw-mode';
 import { track } from '@/lib/telemetry';
 import { PaletteTile, type PaletteTileActions } from './PaletteTileGrid';
-import type { PaletteTileDef } from './palette-tile-defs';
+import { tileDisplayName, type PaletteTileDef } from './palette-tile-defs';
+import { QuickPickMenu } from './QuickPickMenu';
 import { Divider } from './strip-rail-items';
 
 // Quick Pick on the category bar (docs/specs/007-editor/toolbar-layout.md "Quick Pick", Work Tracker 1923; the
 // design's Keyed Tiles): five fixed slots straight after the selection mode, each the strip's own tile with its key in
 // the corner, then a divider before the first category. A slot keeps its place and fades its new tile in, so nothing
-// slides under the pointer; each tile presses, drags and names itself exactly as in its own category.
+// slides under the pointer; each tile presses, drags and names itself exactly as in its own category. A right-click, a
+// long press or Shift+F10 on a pick opens its menu, Remove From Quick Pick (Work Tracker 1986).
+
+type MenuAt = { def: PaletteTileDef; at: { x: number; y: number } };
 
 export function QuickPick({
   picks,
   actions,
   pendingDraw,
+  onRemove,
 }: {
   picks: readonly PaletteTileDef[];
   actions: PaletteTileActions;
   pendingDraw: PendingDraw | null;
+  // Takes a pick out of this mode's Quick Pick until it is used again.
+  onRemove: (def: PaletteTileDef) => void;
 }) {
+  const [menu, setMenu] = useState<MenuAt | null>(null);
   if (picks.length === 0) return null;
   return (
     <>
@@ -38,11 +47,7 @@ export function QuickPick({
         {picks.map((def, slot) => (
           // Keyed by its place, its tile by its id: a new tile in a slot fades in where the old one was.
           <span key={slot} data-quick-pick-slot="" className="flex shrink-0">
-            <span
-              key={def.id}
-              className="flex animate-fade-in motion-reduce:animate-none"
-              data-quick-pick-tile={def.id}
-            >
+            <PickHold key={def.id} def={def} onMenu={(at) => setMenu({ def, at })}>
               <PaletteTile
                 def={def}
                 actions={actions}
@@ -50,12 +55,58 @@ export function QuickPick({
                 compact
                 quickPick
               />
-            </span>
+            </PickHold>
           </span>
         ))}
       </div>
       <Divider />
+      {menu ? (
+        <QuickPickMenu
+          at={menu.at}
+          name={tileDisplayName(menu.def)}
+          onRemove={() => {
+            track('UI', 'Removed', 'QuickPick');
+            onRemove(menu.def);
+          }}
+          onClose={() => setMenu(null)}
+        />
+      ) : null}
     </>
+  );
+}
+
+// One pick, held in a span that fades it in and opens its menu: a right-click at the pointer, a long press on a touch
+// screen at the finger (its lift presses nothing), Shift+F10 or the Menu key under the focused pick.
+function PickHold({
+  def,
+  onMenu,
+  children,
+}: {
+  def: PaletteTileDef;
+  onMenu: (at: { x: number; y: number }) => void;
+  children: ReactNode;
+}) {
+  const longPress = useLongPress((x, y) => onMenu({ x, y }));
+  return (
+    <span
+      className="flex animate-fade-in motion-reduce:animate-none"
+      data-quick-pick-tile={def.id}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onMenu({ x: e.clientX, y: e.clientY });
+      }}
+      onPointerDown={longPress.onPointerDown}
+      onKeyDown={(e) => {
+        if (!((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const box = e.currentTarget.getBoundingClientRect();
+        onMenu({ x: box.left, y: box.bottom });
+      }}
+    >
+      {children}
+    </span>
   );
 }
 

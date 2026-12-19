@@ -69,7 +69,7 @@ import { SessionBrowse } from './session-category';
 import { barCategoriesFor } from './bar-categories';
 import { CategoryBarButtons, CategoryBarFlyout, useCategoryBar } from './CategoryBar';
 import { usePaletteKindMotion } from '@liveworkspace/workbench/components/palette/usePaletteKindMotion';
-import { isQuickPickMode } from '@/lib/quick-pick';
+import { isQuickPickMode, removePick } from '@/lib/quick-pick';
 import { QuickPick } from './QuickPick';
 import { quickPickable } from './quick-pick-use';
 import { useQuickPick, useQuickPickHand } from './useQuickPick';
@@ -217,8 +217,9 @@ export function ToolbarPalette(props: Props) {
     () => quickPickable(tabs, tileActions.hasImage),
     [tabs, tileActions.hasImage],
   );
+  const quickMode = categoryBar && isQuickPickMode(editorMode) ? editorMode : null;
   const picks = useQuickPick(quickHand, {
-    mode: categoryBar && isQuickPickMode(editorMode) ? editorMode : null,
+    mode: quickMode,
     tiles: quickTiles,
     pendingDraw,
     elementCount: props.tabElements?.length ?? 0,
@@ -481,6 +482,9 @@ export function ToolbarPalette(props: Props) {
                               picks={picks}
                               actions={tileActions}
                               pendingDraw={pendingDraw ?? null}
+                              onRemove={(def) => {
+                                if (quickMode) removePick(quickMode, def.id);
+                              }}
                             />
                           }
                           trailing={libraryInBar ? libraryButton : null}

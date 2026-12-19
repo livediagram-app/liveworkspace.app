@@ -7,6 +7,7 @@ import {
   QUICK_PICK_STARTERS,
   quickPickIds,
   useQuickPicks,
+  useRemovedPicks,
   type QuickPickMode,
 } from '@/lib/quick-pick';
 import { tileActive } from './PaletteTileGrid';
@@ -123,12 +124,19 @@ export function useQuickPick(
   },
 ): PaletteTileDef[] {
   const recents = useQuickPicks(mode ?? 'diagram');
+  // What this person removed stays out of the slots until used again (Work Tracker 1986).
+  const removed = useRemovedPicks(mode ?? 'diagram');
   const byId = useMemo(() => new Map(tiles.map((t) => [t.id, t])), [tiles]);
   const picks = useMemo(() => {
     if (!mode) return [];
-    const ids = quickPickIds(recents, QUICK_PICK_STARTERS[mode], new Set(byId.keys()));
+    const ids = quickPickIds(
+      recents,
+      QUICK_PICK_STARTERS[mode],
+      new Set(byId.keys()),
+      new Set(removed),
+    );
     return ids.map((id) => byId.get(id)!);
-  }, [mode, recents, byId]);
+  }, [mode, recents, removed, byId]);
 
   const count = useRef(elementCount);
   useEffect(() => {
