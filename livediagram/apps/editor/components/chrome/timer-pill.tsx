@@ -112,7 +112,9 @@ export function TimerPillBody({
       <span className="select-none text-[10px] font-medium uppercase tracking-wide opacity-70">
         {timer.mode === 'countdown' ? 'Timer' : 'Stopwatch'}
       </span>
-      <span className="select-none text-sm font-semibold tabular-nums">{formatTimerClock(ms)}</span>
+      <span className="select-none text-sm font-semibold tabular-nums">
+        {formatTimerClock(ms, timer.mode)}
+      </span>
       {/* pointer-events-auto below: on the canvas the element's face is inert
           so drags reach the canvas, and the controls have to opt back in. It
           changes nothing in the chrome, where everything is already live. */}
