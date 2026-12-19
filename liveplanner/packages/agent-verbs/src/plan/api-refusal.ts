@@ -165,3 +165,4 @@ export function apiRefusalOf(
 
 // Why a delete of a plan or one of its tabs was refused (@liveworkspace/agent-verbs/api-refusal).
 export const deleteRefusal = createDeleteRefusal(AGENT_PRODUCT);
+export { namedDeleteRefusal } from '@liveworkspace/agent-verbs/api-refusal';

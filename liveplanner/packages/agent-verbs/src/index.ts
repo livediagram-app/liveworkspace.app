@@ -72,6 +72,7 @@ export {
   type TrackerImportResult,
   apiRefusalOf,
   deleteRefusal,
+  namedDeleteRefusal,
   changeBoard,
   resolveBoard,
   resolveDashboardInput,
