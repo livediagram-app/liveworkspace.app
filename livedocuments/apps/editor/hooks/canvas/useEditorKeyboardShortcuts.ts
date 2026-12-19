@@ -171,7 +171,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         live.formatSourceId === null &&
         live.pendingDraw === null &&
         live.canvasTool !== 'format' &&
-        (selectedId !== null || multiSelectedIds.size > 0)
+        (selectedId !== null || multiSelectedIds.size > 0 || live.connectArmed === true)
       ) {
         e.preventDefault();
         live.onDeselect();

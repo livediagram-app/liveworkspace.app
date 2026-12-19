@@ -94,8 +94,13 @@ export type EditorKeyboardShortcutsDeps = {
   // view action (allowed for view-role).
   onFitToScreen: () => void;
   // Escape with a live selection and no transient mode to cancel clears
-  // the selection (single + multi). Mirrors clicking empty canvas.
+  // the selection (single + multi). Mirrors clicking empty canvas, so it
+  // also disarms click-to-connect.
   onDeselect: () => void;
+  // An Arrow or Line armed to connect from a shape (its "Click a shape to
+  // connect the arrow" banner up): Escape reaches onDeselect even with
+  // nothing selected, to put it down.
+  connectArmed?: boolean;
   // Space-tap on a single selected element drops into label edit
   // mode (mirroring double-click on the element). Distinct from
   // Space-drag, which the canvas hook already binds to "temporary
