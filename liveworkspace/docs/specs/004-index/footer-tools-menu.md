@@ -48,8 +48,8 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
     apart from Ask AI's sparkle.
   - **Automate**: Automations, then livediagram's Draw with AI and liveplanner's Email to Board.
   - **Collaborate**: Timer, Vote and Poll where a session offers them, livediagram's Slide Deck, Walkthroughs,
-    liveplanner's Publish Roadmap and Subscribe to Calendar, then Meetings, then Collaborate (the comments and actions
-    panel, where the tab has any).
+    livedocuments' Reader Insights, liveplanner's Publish Roadmap and Subscribe to Calendar, then Meetings, then
+    Collaborate (the comments and actions panel, where the tab has any).
   - **Organise**: the corner's tools that work on what is on screen ("The corner's buttons are tools", below:
     Contents, Photo, Inspect, Flow, Card Types, the Trash, Tidy Up, Layers, Board, the Magnifier), then History, with
     Snapshots and livedocuments' Version History inside it.
@@ -104,6 +104,11 @@ Which tools each app offers:
   button ([Start a Call Here](./item-calls.md) "Meetings"): opening Tools reads nothing. At the read's cap (20) it
   reads "20+", as there may be more. No dot on Tools.
 - **Slide Deck** (livediagram) counts the deck's slides (none at 0). No dot on Tools.
+- **Reader Insights** (livedocuments) is drawn for the owner or an Editor of a document in the cloud and opens inside
+  Tools on who opened the document, how far they read and its switch ([Reader
+  Insights](../../../../livedocuments/docs/specs/012-collaboration/reader-insights.md) "The tool"). With Pro on it
+  wears the round Pro mark as Subscribe to Calendar does (below) while the document's owner is on Free, its line
+  ending "Part of Pro."; opening it offers the upgrade. No count, no dot on Tools.
 - **Subscribe to Calendar** (liveplanner), with Pro on, wears the round Pro mark (the outline mark as a circle) on its
   icon's corner while the plan's owner is on Free, as the person's own subscription read already holds it, and its
   line ends "Part of Pro." A press opens it, whose dialog offers the upgrade (Work Tracker 1666,
