@@ -186,7 +186,7 @@ flowing dashes and the breathing ring, still under `prefers-reduced-motion`.
 Every answer is JSON with `Cache-Control: private, no-store`; errors are `{ error: DriveErrorCode }` with
 `STATUS_OF`: `drive_not_configured` 503, `unauthorised` 401, `not_connected` 404, `needs_reconnect` 409,
 `invalid_request` 400, `invalid_state` 400, `rate_limited` 429, `not_found` 404, `file_too_large` 413,
-`team_already_connected` 409, `not_team_admin` 403, `team_unavailable` 503,
+`team_already_connected` 409, `not_team_admin` 403, `team_needs_pro` 403, `team_unavailable` 503,
 `google_failed` 502, `storage_unavailable` 503 (with `Retry-After: 5`), `internal_error` 500. Bodies over 16 KiB or not a
 JSON object are `invalid_request`. `handle` (`dispatch.ts`) runs every request inside `guardRequest`; its route words
 name an app door under Drive's path (`Delete.Drive.App.People`), never an id.
@@ -259,8 +259,14 @@ person id as additional data. The consent `state` and the channel token are HMAC
   `now + DRIVE_STATE_TTL_MS`) by another admin, is `{ outcome: 'team_already_connected' }`; else the claim is taken,
   and released in a `finally`. Then the personal `connect` (no switch: another Google account clears the rows and
   the root, as a confirmed switch does), and `drive_team` written. The same admin connecting again is a reconnect.
-- **A pass** (`runPass`, `rt.team` set): `teamGate` first, `index.teamAdmin(teamId, connectedBy)`: false pauses
-  (`status: needs_reconnect`, `paused_reason: admin_left`) and stops; null throws (an `error` pass). Then the root:
+- **A pass** (`runPass`, `rt.team` set): `teamGate` first, `index.teamStanding(teamId, connectedBy)` (one call:
+  `{ admin, included }`): `admin` false pauses (`status: needs_reconnect`, `paused_reason: admin_left`) and stops;
+  null throws (an `error` pass). Then `included` (Pro for Teams, drive.md "Pro for Teams"): false writes
+  `paused_reason: plan` (the status kept) and stops with outcome `paused`, before a token, the picture or Drive is
+  touched, and `nextPassAt` sets the fallback check (`DRIVE_FALLBACK_CHECK_MS`) from now; true after a `plan` pause
+  clears it and marks the picture stale (`stalePicture`), so the pass reads it whole and catches up; null keeps a
+  `plan` pause paused and lets a running mirror run. Signals still keep their items (`addPictureRechecks`) while
+  paused for the plan. Then the root:
   stored, it is read (`getFile`); trashed or `404` clears the rows and the root. `ensureRoot` looks for
   `lwTeamRoot = <teamId>` and `lwOrigin = <origin>` owned by the person, else makes the folder (named
   `drive_team.folder_name`) in My Drive. No channel and no inbound: `readBackTeam` reads the change feed behind the
@@ -268,6 +274,17 @@ person id as additional data. The consent `state` and the channel token are HMAC
   unwritten; the folder's name is put back), so `planOutbound` writes liveworkspace's state back over it.
   `adoptExisting` keeps only files tagged `lwTeam = <teamId>` (a person's keeps only files with no `lwTeam`).
 - **Tags.** `PassState.extraProperties` adds `lwTeam` to every file and folder a team's pass makes.
+- **Pro for Teams at the routes.** `teamState` and `teamConnect` refuse `team_needs_pro` when `teamAccess` answers
+  `included: false`, and `team_unavailable` when null. `teamConnection` and `teamCheck` pass `included` to
+  `teamSummary`, whose `teamAnswer` adds it and answers `reason: 'plan'` for a connected mirror on Free (its status
+  as it was), or for one still marked `plan` while the tier can't be learnt. A Check now on Free answers the summary
+  and runs no pass.
+- **The index's side.** `handleTeamDriveFlag`'s `GET` adds `included` from `teamDriveIncluded(env, teamId)`
+  (`apps/index/src/drive.ts`): the team's `confirmedEntitlement`'s `teamDriveSync`, `true` with Pro off, `null` when
+  `'unknown'`.
+- **The card.** `team-drive-copy.ts` adds the `pro` phase (`included: false`, not connected: the outline badge, the
+  sentence and Upgrade Team, no form) and `paused` for `reason: 'plan'` (Upgrade Team and Disconnect);
+  `TeamDriveCard.tsx` opens the upgrade dialog with `useUpgrade().openUpgrade({ owner: 't:<id>' })`.
 - **Paused by Google.** `TokenSource.needsReconnect` also writes `paused_reason: revoked` when a `drive_team` row is
   there.
 - **Disconnect** for a team: no revoke at Google; the index's team flag cleared with `actorId` and the folder's
@@ -322,22 +339,22 @@ Every line is `drive: <step>` with ids. `driveLog`: `route <name>`, `connect`, `
 
 ## Testing
 
-| Test                                                                            | Pins                                                                                                                                                                                                                 |
-| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/drive/src/routes.test.ts` (21)                                            | config off and on; who may call; connecting through the routes; Google's push; open and import; the index's and accounts' calls                                                                                      |
-| `apps/drive/src/mirror/mirror.test.ts` (20)                                     | connecting; another Google account; disconnecting; Check now; the Picker's token; marks; adopting a folder; Open with                                                                                                |
-| `apps/drive/src/mirror/pass.test.ts` (23)                                       | the first mirror; the root; outbound; inbound; cadence                                                                                                                                                               |
-| `apps/drive/src/mirror/budget.test.ts` (8)                                      | a burst of Drive-side changes stays in budget; the meter; a pass that makes no progress slows to the write interval                                                                                                  |
-| `apps/drive/src/mirror/picture.test.ts` (20)                                    | the kept picture: what changed between whole reads, the items a signal names (moves, moves into and out of a team, deletes for good) on the next pass, a burst of moves in one pass, whole reads over several passes |
-| `apps/drive/src/consent.test.ts` (3)                                            | `safeReturnTo`; the channel token                                                                                                                                                                                    |
-| `apps/drive/src/mirror/team.test.ts`                                            | a team's mirror: the one-connection rule (two admins at once), the folder, one way, the connecting admin leaving or revoking, disconnect and rename                                                                  |
-| `apps/drive/src/routes.test.ts`                                                 | "a team's routes": by role (an organisation's admin, an admin, a member, a guest), the state's team, the audit calls                                                                                                 |
-| `packages/drive/src/plan/plan-inbound.test.ts` (53)                             | items, folders, unrecorded files, adoption, change order                                                                                                                                                             |
-| `packages/drive/src/plan/plan-outbound.test.ts` (31)                            | first mirror, folders, items, contents and the write interval, items leaving, order                                                                                                                                  |
-| `packages/drive/src/plan/snapshot.test.ts` (6)                                  | the snapshot                                                                                                                                                                                                         |
-| `packages/drive/src/server/*.test.ts` (59)                                      | sealing, state, the Drive client and channels, OAuth calls and their timeout                                                                                                                                         |
-| `packages/drive/src/{backoff,base64,client,constants,formats}.test.ts` (44)     | back-off, base64, the browser client, the cadence, formats and names                                                                                                                                                 |
-| `apps/site/lib/drive/progress.test.ts`, `apps/site/components/drive/*.test.tsx` | each wait screen's steps, their states, slow after 8 s, the way back, every answer's screen                                                                                                                          |
+| Test                                                                            | Pins                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/drive/src/routes.test.ts` (21)                                            | config off and on; who may call; connecting through the routes; Google's push; open and import; the index's and accounts' calls                                                                                                                                                          |
+| `apps/drive/src/mirror/mirror.test.ts` (20)                                     | connecting; another Google account; disconnecting; Check now; the Picker's token; marks; adopting a folder; Open with                                                                                                                                                                    |
+| `apps/drive/src/mirror/pass.test.ts` (23)                                       | the first mirror; the root; outbound; inbound; cadence                                                                                                                                                                                                                                   |
+| `apps/drive/src/mirror/budget.test.ts` (8)                                      | a burst of Drive-side changes stays in budget; the meter; a pass that makes no progress slows to the write interval                                                                                                                                                                      |
+| `apps/drive/src/mirror/picture.test.ts` (20)                                    | the kept picture: what changed between whole reads, the items a signal names (moves, moves into and out of a team, deletes for good) on the next pass, a burst of moves in one pass, whole reads over several passes                                                                     |
+| `apps/drive/src/consent.test.ts` (3)                                            | `safeReturnTo`; the channel token                                                                                                                                                                                                                                                        |
+| `apps/drive/src/mirror/team.test.ts`                                            | a team's mirror: the one-connection rule (two admins at once), the folder, one way, the connecting admin leaving or revoking, disconnect and rename; Pro for Teams: paused on Free with nothing written or binned, resumed and caught up on re-upgrade, an unknown tier changing nothing |
+| `apps/drive/src/routes.test.ts`                                                 | "a team's routes": by role (an organisation's admin, an admin, a member, a guest), the state's team, the audit calls                                                                                                                                                                     |
+| `packages/drive/src/plan/plan-inbound.test.ts` (53)                             | items, folders, unrecorded files, adoption, change order                                                                                                                                                                                                                                 |
+| `packages/drive/src/plan/plan-outbound.test.ts` (31)                            | first mirror, folders, items, contents and the write interval, items leaving, order                                                                                                                                                                                                      |
+| `packages/drive/src/plan/snapshot.test.ts` (6)                                  | the snapshot                                                                                                                                                                                                                                                                             |
+| `packages/drive/src/server/*.test.ts` (59)                                      | sealing, state, the Drive client and channels, OAuth calls and their timeout                                                                                                                                                                                                             |
+| `packages/drive/src/{backoff,base64,client,constants,formats}.test.ts` (44)     | back-off, base64, the browser client, the cadence, formats and names                                                                                                                                                                                                                     |
+| `apps/site/lib/drive/progress.test.ts`, `apps/site/components/drive/*.test.tsx` | each wait screen's steps, their states, slow after 8 s, the way back, every answer's screen                                                                                                                                                                                              |
 
 ## Constants and configuration
 
