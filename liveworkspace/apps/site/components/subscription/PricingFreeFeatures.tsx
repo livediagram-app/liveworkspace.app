@@ -51,7 +51,8 @@ const FEATURES: readonly Feature[] = [
   },
   {
     title: 'Google Drive',
-    body: 'Open files from your Drive and save them back to it.',
+    // Your own sync: a team's mirror is Pro for Teams' (Work Tracker 1973), so it is not named here.
+    body: 'Sync your own work to your Drive, and open files from it.',
     art: driveArt,
   },
   {
