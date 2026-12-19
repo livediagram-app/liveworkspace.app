@@ -48,4 +48,17 @@ describe('requestCardTicket', () => {
     expect(await ask(answer(500))).toEqual({ ok: false, reason: 'failed' });
     expect(await ask(answer(201), async () => null)).toEqual({ ok: false, reason: 'no-access' });
   });
+
+  it('fails quietly when the token, the request or the answer breaks', async () => {
+    const broken = async (): Promise<string | null> => {
+      throw new Error('no session');
+    };
+    expect(await ask(answer(201), broken)).toEqual({ ok: false, reason: 'failed' });
+    const offline = vi.fn(async () => {
+      throw new TypeError('offline');
+    });
+    expect(await ask(offline)).toEqual({ ok: false, reason: 'failed' });
+    const garbled = vi.fn(async () => new Response('not json', { status: 201 }));
+    expect(await ask(garbled)).toEqual({ ok: false, reason: 'failed' });
+  });
 });

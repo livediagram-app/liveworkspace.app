@@ -165,6 +165,20 @@ describe('the Inbox card frame', () => {
     expect(on.onGone).toHaveBeenCalledWith('no-access');
   });
 
+  it('loses the card when a renewal is refused', async () => {
+    const on = events();
+    const request = vi
+      .fn<() => Promise<CardTicket>>()
+      .mockResolvedValueOnce(OK)
+      .mockResolvedValueOnce({ ok: false, reason: 'no-access' });
+    const { result } = setup(on, request);
+    await waitFor(() => expect(result.current.state).toBe('live'));
+    say({ type: 'liveplanner:renew', v: 1 });
+    await waitFor(() => expect(result.current).toEqual({ state: 'gone', reason: 'no-access' }));
+    expect(on.onGone).toHaveBeenCalledWith('no-access');
+    expect(types()).not.toContain('liveplanner:ticket');
+  });
+
   it('says why when there is no ticket', async () => {
     const on = events();
     const { result } = setup(
