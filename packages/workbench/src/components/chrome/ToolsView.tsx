@@ -160,9 +160,12 @@ export function ToolsView({
             }),
       }}
     >
-      {/* No breadcrumb row (the band is the way back, Work Tracker 1476): a short gap keeps the tool off its hairline. */}
+      {/* No breadcrumb row (the band is the way back, Work Tracker 1476): a short gap keeps the tool off its hairline.
+      `relative` makes this scroller the containing block of a tool's absolutely placed parts (each `sr-only` word): without
+      it they hang off the popover, past this scroller's clip, and the popover grows a second scrollbar (Work Tracker 1976). */}
       <div
-        className={`flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-2 ${
+        data-tools-view-scroller=""
+        className={`relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-2 ${
           tall && !floorPx
             ? sheet
               ? 'h-[calc(75dvh-100px)]'

@@ -167,12 +167,17 @@ describe('explainFindings: every code in plain words', () => {
       if (!['orders', 'bus', 'pay'].includes(r)) expect(out.text).not.toContain(r);
     expect(out.severity).toBe(LINT_SEVERITY[code]);
     expect(out.key).toBe(`${code}:${f.refs.join(',')}`);
+    expect(out.kind).toBe(code);
+    // The name a group's row gives it starts with a capital and never shows a ref.
+    expect(out.subject).toMatch(/^["A-Z]/);
   });
 
   it('box-overlap names both boxes and moves the second apart', () => {
     const out = one(EVERY['box-overlap']);
     expect(out.text).toBe('"Orders" overlaps "Payments".');
     expect(out.elementIds).toEqual(['orders', 'pay']);
+    // Its row in a group names what the fix moves.
+    expect(out.subject).toBe('"Payments"');
     expect(out.fix).toEqual({
       kind: 'edit',
       action: 'MoveApart',
@@ -191,6 +196,7 @@ describe('explainFindings: every code in plain words', () => {
     const out = one(EVERY['arrow-behind-box']);
     expect(out.text).toBe('The arrow from "Orders" to "Event Bus" passes behind "Payments".');
     expect(out.elementIds).toEqual(['ob', 'pay']);
+    expect(out.subject).toBe('The arrow from "Orders" to "Event Bus"');
     expect(out.fix).toMatchObject({
       kind: 'edit',
       action: 'Reroute',

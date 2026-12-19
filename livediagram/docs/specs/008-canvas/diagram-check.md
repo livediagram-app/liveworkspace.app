@@ -45,27 +45,48 @@ one press.
 
 ## What it shows
 
+The view is redesigned (Work Tracker 1976; Thomas, 2026-12-19: "Diagram check too looks rubbish and needs way more
+amazing ui", "double scrollbar and huge list also when opening suggestions"). It shares one visual language with
+[Trace](trace.md) (Work Tracker 1975): a soft card of two tiles at the top, small caps group headings with a count,
+rows led by a small coloured mark, and the same row heights, type and spacing. The design and the directions weighed are
+on the Design canvas linked from the PR (Option A, Grouped Problems).
+
 From top to bottom, under Tools' band (its title **Diagram Check**, its line the tool's line):
 
-1. **The summary line.** "2 problems, 3 suggestions", in words that count ("1 problem", "No problems, 2
-   suggestions"). A tab with no problems shows the **Looks good** state instead: a green tick in a soft circle,
-   **Looks good**, and under it "Nothing on this tab needs fixing." (or "Nothing to check yet." on an empty tab, with
-   no tick). Suggestions, when there are any, still follow it.
-2. **Problems**, errors first, then warnings, in the lint's order. Each is a row:
-   - a small severity mark (a red dot for an error, amber for a warning),
-   - **one sentence in people's words**, naming elements by their labels in quotes, so a label reads as a name and not
-     as words of the sentence ("The arrow from "Orders" to "Bus passes" passes behind "Payments"."), never a lint code,
-     a ref or an id. An element with no label is named by its kind ("an unnamed
-     square"); a long label is cut to `CHECK_NAME_MAX` (32) characters with an ellipsis,
-   - on the right, its **Fix** button when the finding has a mechanical fix (below), or **Tidy Up** for a tangle.
-     Pressing the row's text selects the elements it names and centres them in the part of the canvas in sight: beside
-     the Tools panel on a wide screen, never under it.
-   - **On a phone** Tools hugs its list (it takes only the height it needs, footer-tools-menu.md "Hugging its body on a
-     phone"), and pressing a row's text steps Tools aside to a **peek**: a bar at the foot with the finding's sentence
-     and **Show List**, the elements centred in the canvas above it. Show List (or Escape) brings the list back.
-3. **Suggestions**, the lint's info findings (a duplicate label, an arrow against the flow, a drawing far wider than
-   tall, a colour off the theme, a frame whose arrows mostly cross it) and the tab description below: one collapsed
-   group, **Suggestions (3)**, under the problems. It opens in place; its rows work as problems' do.
+1. **Two tiles**, **Problems** and **Suggestions**, each with its count in large figures and a line under it
+   ("1 error, 3 warnings"; "worth a look"). They are the view's two tabs (a `tablist`): the chosen tile is raised and
+   ringed in the brand colour, the other is a dashed outline. Problems is chosen when the view opens. With no problems
+   the Problems tile turns green and reads "all clear".
+2. **The chosen tab's findings, grouped by kind.** Findings of one kind (the lint's code, or a picture with no alt
+   text, or the tab with no description) make one **group**. Groups are ranked so the most important reads first:
+   errors, then warnings, then suggestions; within a severity, the group with more findings first; then the lint's
+   order.
+   - **A group of one** is a plain row: its severity mark, **one sentence in people's words** (as before: elements
+     named by their labels in quotes, an unnamed one by its kind, a long label cut to `CHECK_NAME_MAX`, 32, with an
+     ellipsis), any advice in a smaller line under it, and its **Fix** (or **Tidy Up**, or **Describe**) button on the
+     right.
+   - **A group of two or more** is one row with the kind's title ("Own colours, not the theme's", "Arrows behind
+     boxes"), its count ("19 elements"), a **Fix All** button where two or more of its findings have a one-press fix,
+     and a chevron. It starts folded; pressing its title opens it in place to one row per finding, each naming only
+     the element it is about ("An unnamed square", "The arrow from "Checkout" to "Enter card details"") with that
+     finding's own Fix button. Past `CHECK_GROUP_SHOWN` (8) rows an open group ends with **Show N more**.
+   - The **severity mark** is a small rounded square holding a glyph, so colour is never the only sign: a red alert
+     circle for an error, an amber triangle for a warning, a sky light bulb for a suggestion.
+3. **Looks good**, in place of the findings, when the Problems tab has none: a green tick in a soft circle, **Looks
+   good**, "Nothing on this tab needs fixing.", and, when there are suggestions, a **Review N suggestions** link that
+   chooses that tab. When problems were fixed while the view was open and none is left, it reads **All fixed**,
+   "Every problem on this tab is fixed.", instead. On a tab with nothing on it the view is the shared compact empty state, **Nothing to check yet**:
+   "Draw something and Diagram Check looks at it as you go.", with no tiles.
+
+**One scroll area.** The view scrolls only as Tools' own body scrolls: nothing inside it has a scroller of its own, so
+opening Suggestions or a long group never shows a second scrollbar (Thomas's screenshot, 2026-12-19). The tiles stay
+put above the list as it scrolls.
+
+Pressing a row's text selects the elements it names and centres them in the part of the canvas in sight: beside the
+Tools panel on a wide screen, never under it. The pressed row stays marked (a brand tint) until another is pressed or
+it is fixed, so the list says which finding the canvas shows. **On a phone** Tools hugs its list (it takes only the
+height it needs, footer-tools-menu.md "Hugging its body on a phone"), and pressing a row's text steps Tools aside to a
+**peek**: a bar at the foot with the finding's mark and sentence and **Show List**, the elements centred in the canvas above it. Show List (or Escape) brings the list back.
 
 Nothing is drawn on the canvas (Thomas's decision, through the card): no live marks, no outlines, so the canvas stays
 quiet. Pressing a row is the way to see what it means.
@@ -98,6 +119,12 @@ offers a **Fix** button only where that operation is mechanical and safe to run 
   (`applyEditOperations`); if it no longer applies (someone moved or deleted what it names), nothing changes and a
   notice says "That problem has changed. Diagram Check has looked again." A locked tab or a locked element offers no
   Fix: the button is disabled with its reason ("This tab is locked.").
+- **Fix All** runs every one-press fix of the group, in the list's order, on the tab as it is at the press, each on
+  the tab the one before left: **one undo step** for the lot. A fix that no longer applies by its turn (an earlier
+  one in the same press moved what it names) is skipped; if none applies, the changed notice shows.
+- **Feedback**: each fix, and Fix All, says what it did on the shared toast at the foot, with **Undo**: "Used the
+  theme on 19 elements.", "Rerouted the arrow from "Orders" to "Bus"." (`fixToastWords`). Undo there is the editor's
+  own undo of that one step. While a fix runs its button reads "Fixing…" and is disabled.
 - After a fix the tool checks again at once, so the fixed row goes and any new finding shows.
 - Tidy Up closes Diagram Check and opens Tidy Up in Tools, whose previews show what each layout would do.
 
@@ -132,9 +159,12 @@ Save. Nothing is written until Save; Save is one undo step and syncs.
 
 ## Keyboard and screen readers
 
-- The tool's list is a `list` of findings. Tab moves through the rows' text buttons and their Fix buttons in reading
-  order; Up and Down move between rows' text buttons; Home and End go to the first and last. The Suggestions toggle is
-  a button with `aria-expanded`.
+- The two tiles are a `tablist` of two `tab`s (Left and Right move between them and choose, Home and End to the
+  first and last, one tab stop); the findings under them are the chosen tab's `tabpanel`, named by it.
+- The findings are a `list`. Tab moves through the rows' text buttons and their Fix buttons in reading order; Up and
+  Down move between rows' text buttons (a group's title button included); Home and End go to the first and last. A
+  group's title button has `aria-expanded`, and is named by its title and count ("Own colours, not the theme's, 19
+  suggestions"). Fix All is named by what it does ("Use Theme on all 19").
 - Each row's text button is named by its sentence, with its severity first ("Problem: the arrow from "Orders" to
   "Bus" passes behind "Payments"."); a Fix button by its action and what it acts on ("Reroute the arrow from "Orders"
   to "Bus"").
@@ -143,7 +173,7 @@ Save. Nothing is written until Save; Save is one undo step and syncs.
 ## Telemetry
 
 - `UI · Opened · DiagramCheck` when the tool opens.
-- `UI · Used · DiagramCheckFix.<Action>` for each fix (`Reroute`, `Move`, `MoveLabel`, `MoveName`, `Widen`,
+- `UI · Used · DiagramCheckFix.<Action>` for each fix (Fix All sends it once for each kind of fix it ran) (`Reroute`, `Move`, `MoveLabel`, `MoveName`, `Widen`,
   `MakeTaller`, `SmallerText`, `MoveApart`, `MoveInside`, `Delete`, `UseTheme`, `TidyUp`).
 - `UI · Used · DiagramCheckAltText` when a description is saved, `UI · Ran · DiagramCheckAltTextAi` when AI writes one.
 

@@ -15,6 +15,8 @@ import {
   PICK_HINT_SHEET,
   PICK_TITLE,
   summaryFor,
+  toggleSide,
+  TRACE_GROUP_SHOWN,
   TraceView,
   type TraceViewProps,
 } from './TraceView';
@@ -52,6 +54,7 @@ function view(over: Partial<TraceViewProps> = {}) {
     onDirection: vi.fn(),
     onDepth: vi.fn(),
     trace: traceFrom(graph, over.root ?? 'pay', over.direction ?? 'both', 'all'),
+    counts: null,
     routes: null,
     routeIndex: 0,
     onRoute: vi.fn(),
@@ -73,10 +76,12 @@ afterEach(() => {
 });
 
 describe('TraceView', () => {
-  it('asks for a box with none traced, with the Box picker', () => {
+  it('asks for a box with none traced, with the Box picker and the key to the colours', () => {
     const p = view({ root: null, trace: null });
     expect(screen.getByText(PICK_TITLE)).toBeTruthy();
     expect(screen.getByText(PICK_HINT)).toBeTruthy();
+    expect(screen.getByText('Depends on').tagName).toBe('DT');
+    expect(screen.getByText('the boxes its arrows run to, and theirs.').tagName).toBe('DD');
     expect(screen.queryByLabelText('Route to')).toBeNull();
     fireEvent.change(screen.getByLabelText('Box'), { target: { value: 'api' } });
     expect(p.onPickRoot).toHaveBeenCalledWith('api');
@@ -95,39 +100,81 @@ describe('TraceView', () => {
     expect(screen.queryByLabelText('Box')).toBeNull();
   });
 
-  it('shows both groups with their counts and steps', () => {
+  it('shows both groups in their colours, with their counts and steps', () => {
     view();
     expect(screen.getByRole('status').textContent).toBe(
       '"Payments" depends on 2 boxes and affects 1',
     );
-    expect(screen.getByRole('heading', { name: 'Depends On (2)' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Affects (1)' })).toBeTruthy();
-    const depends = screen.getByRole('list', { name: 'Depends On' });
+    expect(screen.getByRole('heading', { name: 'Depends On 2' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Affects 1' }).className).toContain('teal');
+    const depends = screen.getByRole('list', { name: 'Depends On (2)' });
     expect(Array.from(depends.querySelectorAll('button')).map((b) => b.textContent)).toEqual([
-      'API1 step',
-      'Web1 step',
+      '1API1 step',
+      '1Web1 step',
     ]);
     expect(screen.getByRole('button', { name: 'Ledger, 1 step, show on canvas' })).toBeTruthy();
   });
 
-  it('shows one list without a heading for one direction', () => {
+  it('shows one side alone, under its own heading', () => {
     view({ direction: 'downstream', root: 'web' });
     expect(screen.getByRole('status').textContent).toBe('"Web" affects 3 boxes');
-    expect(screen.queryByRole('heading')).toBeNull();
-    expect(screen.getByRole('list', { name: 'Traced boxes' })).toBeTruthy();
+    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Affects 3']);
   });
 
-  it('switches direction and depth', () => {
+  it('reads the flow card: each side a tile with its count, pressed while shown', () => {
+    view({ direction: 'downstream', counts: { upstream: 2, downstream: 1 } });
+    const depends = screen.getByRole('button', { name: 'Depends on, 2 boxes' });
+    const affects = screen.getByRole('button', { name: 'Affects, 1 box' });
+    expect(depends.getAttribute('aria-pressed')).toBe('false');
+    expect(affects.getAttribute('aria-pressed')).toBe('true');
+    expect(affects.textContent).toBe('Affects1box');
+    expect(screen.getByLabelText<HTMLSelectElement>('Traced box').value).toBe('pay');
+  });
+
+  it('switches direction with the tiles, and depth', () => {
     const p = view();
-    fireEvent.click(screen.getByRole('radio', { name: 'Upstream' }));
-    expect(p.onDirection).toHaveBeenCalledWith('upstream');
+    fireEvent.click(screen.getByRole('button', { name: /^Depends on/ }));
+    expect(p.onDirection).toHaveBeenCalledWith('downstream');
+    fireEvent.click(screen.getByRole('button', { name: /^Affects/ }));
+    expect(p.onDirection).toHaveBeenLastCalledWith('upstream');
+    fireEvent.change(screen.getByLabelText('Traced box'), { target: { value: 'api' } });
+    expect(p.onPickRoot).toHaveBeenCalledWith('api');
     fireEvent.click(screen.getByRole('radio', { name: '1 step' }));
     expect(p.onDepth).toHaveBeenCalledWith(1);
     fireEvent.click(screen.getByRole('radio', { name: '2 steps' }));
     expect(p.onDepth).toHaveBeenCalledWith(2);
     fireEvent.click(screen.getByRole('radio', { name: 'All' }));
     expect(p.onDepth).toHaveBeenCalledWith('all');
-    expect(screen.getByRole('radio', { name: 'Both' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('toggles a side, the last one shown staying on', () => {
+    expect(toggleSide('both', 'upstream')).toBe('downstream');
+    expect(toggleSide('both', 'downstream')).toBe('upstream');
+    expect(toggleSide('upstream', 'upstream')).toBe('upstream');
+    expect(toggleSide('upstream', 'downstream')).toBe('both');
+    expect(toggleSide('downstream', 'upstream')).toBe('both');
+  });
+
+  it('says a box with no arrows has none, its tiles held', () => {
+    const isolated = buildTraceGraph([{ id: 'web', type: 'shape' }]);
+    view({ root: 'web', trace: traceFrom(isolated, 'web', 'both', 'all') });
+    expect(screen.getByText('No arrows to or from \u201cWeb\u201d')).toBeTruthy();
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Depends on, 0 boxes' }).disabled,
+    ).toBe(true);
+  });
+
+  it('folds a long side past its first rows, Show N more opening the rest', async () => {
+    const many: TraceElement[] = [{ id: 'hub', type: 'shape' }];
+    for (let i = 0; i < 11; i++)
+      many.push({ id: `n${i}`, type: 'shape' }, arrow(`x${i}`, 'hub', `n${i}`));
+    const big = buildTraceGraph(many);
+    view({ root: 'hub', trace: traceFrom(big, 'hub', 'both', 'all'), nameOf: (id) => id });
+    expect(screen.getAllByRole('button', { name: /show on canvas$/ })).toHaveLength(
+      TRACE_GROUP_SHOWN,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Show 3 more' }));
+    expect(await screen.findAllByRole('button', { name: /show on canvas$/ })).toHaveLength(11);
   });
 
   it('brings a row’s box into view, and moves between rows with the keys', () => {
@@ -136,7 +183,7 @@ describe('TraceView', () => {
     fireEvent.click(rows[0]!);
     expect(p.onShow).toHaveBeenCalledWith('api');
     rows[0]!.focus();
-    const list = screen.getByRole('list', { name: 'Depends On' });
+    const list = screen.getByRole('list', { name: 'Depends On (2)' });
     fireEvent.keyDown(list, { key: 'ArrowDown' });
     expect(document.activeElement).toBe(rows[1]);
     fireEvent.keyDown(list, { key: 'Home' });
@@ -169,11 +216,13 @@ describe('TraceView', () => {
       '2 routes from "Web" to "Ledger", shortest first',
     );
     expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Depends on/ })).toBeNull();
     const options = within(screen.getByRole('listbox')).getAllByRole('option');
-    expect(options.map((o) => o.textContent)).toEqual([
-      'Web → Payments → Ledger2 steps',
-      'Web → API → Payments → Ledger3 steps',
+    expect(options.map((o) => o.getAttribute('aria-label'))).toEqual([
+      'Web → Payments → Ledger, 2 steps',
+      'Web → API → Payments → Ledger, 3 steps',
     ]);
+    expect(options[0]!.textContent).toBe('Web›Payments›Ledger2 steps');
     expect(options[0]!.getAttribute('aria-selected')).toBe('true');
     fireEvent.click(options[1]!);
     expect(p.onRoute).toHaveBeenCalledWith(1);
@@ -230,13 +279,21 @@ describe('TraceView', () => {
     expect(screen.getByRole('button', { name: 'Copy Failed' })).toBeTruthy();
   });
 
-  it('clears, and on a phone shows the canvas', () => {
+  it('stops tracing, showing its key on a wide screen, and on a phone shows the canvas', () => {
     const onPeek = vi.fn();
     const p = view({ onPeek });
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    const stop = screen.getByRole('button', { name: 'Stop Tracing' });
+    expect(stop.getAttribute('aria-keyshortcuts')).toBe('Escape');
+    expect(stop.textContent).toBe('Stop TracingEsc');
+    fireEvent.click(screen.getByRole('button', { name: /^Stop Tracing/ }));
     expect(p.onClear).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Show on Canvas' }));
     expect(onPeek).toHaveBeenCalled();
+  });
+
+  it('leaves the key off Stop Tracing in a phone drawer', () => {
+    view({ sheet: true });
+    expect(screen.getByRole('button', { name: 'Stop Tracing' }).textContent).toBe('Stop Tracing');
   });
 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Element, Tab } from '@livediagram/document';
-import { applyFixLine, checkTab } from './diagram-check-engine';
+import { applyFixLine, applyFixLines, checkTab } from './diagram-check-engine';
 
 // Diagram Check's fixes run through the agents' edit engine on the tab as it is now (docs/specs/008-canvas/
 // diagram-check.md "Fixes"): what the lint suggested lands, and a fix whose element has gone answers null.
@@ -48,5 +48,17 @@ describe('diagram-check-engine', () => {
   it('answers null for a line that does not parse or no longer applies', () => {
     expect(applyFixLine(overlapping, 'frobnicate everything')).toBeNull();
     expect(applyFixLine(overlapping, 'set zz line=angled')).toBeNull();
+  });
+
+  it('runs Fix All line by line on the tab each left, skipping one that no longer applies', () => {
+    const out = applyFixLines(overlapping, [
+      'move b by=10,0',
+      'set zz line=angled',
+      'move b by=10,0',
+    ]);
+    expect(out?.applied).toBe(2);
+    expect(out?.elements.find((el) => el.id === 'b')).toMatchObject({ x: 80 });
+    expect(applyFixLines(overlapping, ['set zz line=angled'])).toBeNull();
+    expect(applyFixLines(overlapping, [])).toBeNull();
   });
 });

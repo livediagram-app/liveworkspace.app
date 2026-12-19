@@ -4,17 +4,17 @@ Derived from [Trace](../trace.md). The spec decides; this file only adds enginee
 
 ## Files
 
-| File                                                                 | Role                                                                                         |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `../packages/element-model/src/trace-graph.ts`                       | `buildTraceGraph`, `traceFrom`, `findRoutes`, `traceRoutes`; the caps. Pure, product-neutral |
-| `apps/editor/components/trace/useTraceTool.tsx`                      | The Tools row (`usePublishToolsItems('trace', …)`), its icon, its lazily loaded view         |
-| `apps/editor/components/trace/TracePanel.tsx`                        | Binds the view to the editor: tab, graph, selection, viewport, fade, peek, nest              |
-| `apps/editor/components/trace/TraceView.tsx`                         | The view: pickers, Direction and Depth, summary, lists, routes, footer; `summaryFor`         |
-| `apps/editor/components/trace/TracePeekBar.tsx`                      | A phone's peek bar                                                                           |
-| `apps/editor/components/trace/trace-state.ts`                        | `pickFromSelection`, `traceFadeCss`, the peek store                                          |
-| `apps/editor/components/trace/trace-words.ts`                        | Names, summaries, copied text                                                                |
-| `../packages/workbench/src/components/primitives/SegmentedRadio.tsx` | Arrow keys, Home and End move a segmented radio's choice (every user of it gains them)       |
-| `apps/editor/app/document/[id]/EditorView.tsx`                       | `useTraceTool({ offered: appChrome })`                                                       |
+| File                                                                 | Role                                                                                          |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `../packages/element-model/src/trace-graph.ts`                       | `buildTraceGraph`, `traceFrom`, `findRoutes`, `traceRoutes`; the caps. Pure, product-neutral  |
+| `apps/editor/components/trace/useTraceTool.tsx`                      | The Tools row (`usePublishToolsItems('trace', …)`), its icon, its lazily loaded view          |
+| `apps/editor/components/trace/TracePanel.tsx`                        | Binds the view to the editor: tab, graph, selection, viewport, fade, peek, nest               |
+| `apps/editor/components/trace/TraceView.tsx`                         | The view: flow card, side tiles, Depth, summary, lists, routes, footer; `summaryFor`, `SIDES` |
+| `apps/editor/components/trace/TracePeekBar.tsx`                      | A phone's peek bar: the traced box and each side's count                                      |
+| `apps/editor/components/trace/trace-state.ts`                        | `pickFromSelection`, `traceFadeCss` (fade and rings), the peek store                          |
+| `apps/editor/components/trace/trace-words.ts`                        | Names, summaries, copied text                                                                 |
+| `../packages/workbench/src/components/primitives/SegmentedRadio.tsx` | Arrow keys, Home and End move a segmented radio's choice (every user of it gains them)        |
+| `apps/editor/app/document/[id]/EditorView.tsx`                       | `useTraceTool({ offered: appChrome })`                                                        |
 
 ## Domain and naming
 
@@ -27,7 +27,9 @@ Derived from [Trace](../trace.md). The spec decides; this file only adds enginee
 | Hop        | `Hops` entry                    | One box to the next, with every arrow that joins them that way           |
 | Trace      | `TraceResult`                   | `upstream`, `downstream` (`TraceHit[]`), `boxIds`, `arrowIds`            |
 | Route      | `TraceRoute`                    | `boxIds` in order, `arrowIds` along it, `steps`                          |
-| Fade       | `traceFadeCss(kept)`            | The stylesheet fading every canvas node whose `data-ride-id` is not kept |
+| Fade       | `traceFadeCss(kept, rings)`     | The stylesheet fading every canvas node whose `data-ride-id` is not kept |
+| Rings      | `TraceRings`                    | `ends`, `dependsOn`, `affects`: the boxes each ring colour outlines      |
+| Side       | `SIDES[side]`                   | `upstream` "Depends on" violet; `downstream` "Affects" teal              |
 | Peek       | `setTracePeek` / `useTracePeek` | A phone's Tools stepped aside, the peek bar showing                      |
 
 ## Behaviour and state
@@ -47,9 +49,15 @@ Derived from [Trace](../trace.md). The spec decides; this file only adds enginee
   `traceRoutes` tries `first → second`, then `second → first` (`way: 'back'`), else `way: 'none'`.
 - **Picking** (`pickFromSelection`): the multi set in insertion order, else the single id. All must be boxes. One:
   `{ root, target: null }`. Two: the one equal to the current root stays root, the other is target; neither, first is
-  root. Otherwise unchanged. The panel applies it only when the selection store's snapshot changes, so Clear holds.
+  root. Otherwise unchanged. The panel applies it only when the selection store's snapshot changes, so Stop Tracing holds.
 - **Validity**: each render, a root or target not a box on the active tab is dropped, and the pick is reset to match.
 - **Panel state**: `direction` (`'both'`), `depth` (`'all'`), `routeIndex` (0, reset when root or target changes).
+- **Tiles**: `toggleSide(direction, side)`: from `both` a press leaves the other side; a lone side pressed again stays;
+  the other side pressed gives `both`. The tiles' counts come from a `both` trace at the same depth (`counts`), so a
+  hidden side still shows its number.
+- **Rings**: with a trace, `ends` the root, `dependsOn` the upstream hits, `affects` the downstream ones; with a route,
+  `ends` root and target and `dependsOn` the route's hops between. Written after the fade as `outline` rules on
+  `[data-element-id]` in the order affects, dependsOn, ends, so a box on both sides reads violet and the ends sky.
 - **Kept set**: routes showing: the chosen route's boxes and arrows, or `[root, target]` with none; else the trace's
   `boxIds` and `arrowIds`. Null with no root.
 - **Escape**: while a root is set the panel calls `nest({ back: clear })`, so Tools' Escape and band back call `clear`;
@@ -86,21 +94,31 @@ selectors, so an id cannot break out of the rule.
 - `TRACE_MAX_ROUTES = 20`, `TRACE_ROUTE_BUDGET = 20_000` (the spec's caps).
 - Graph built once per `elements` identity (`useMemo`); trace and routes memoised on their inputs.
 - The fade is one rule (`:not(:is(…))` over the kept ids) in a `<style>` the panel renders; no element re-renders.
+  The rings add at most three rules to the same stylesheet.
   No `transition` is added, since it would replace the transitions some nodes already carry.
 - Budgets held by `trace-graph.test.ts`: build plus Both/All on 600 boxes and 1,800 arrows under `cpuBudgetMs(30)`;
   a capped route search on the same tab under `cpuBudgetMs(60)`; a 600-box chain's one route ends without capping.
 
 ## Presentation and UX
 
-- Pickers are the shared `Select`; Direction and Depth the shared `SegmentedRadio`; the footer `ToolFooter` with
-  `ToolFooterButton`s (Show on Canvas on a phone; Copy as List primary, Clear secondary).
-- Rows: label truncated, steps right-aligned in `tabular-nums`; route options wrap, the chosen one on the brand tint.
+- Nothing traced: the Box picker (the shared `Select`) over a dashed card and a `<dl>` colour key.
+- Traced: the flow card, a grid of Depends on tile, the traced box as a chip (a native `select` named "Traced box"),
+  Affects tile; each tile a `button` with `aria-pressed`, its big count in the side's colour. Depth the shared
+  `SegmentedRadio`; Route to the shared `Select`. The footer `ToolFooter` with `ToolFooterButton`s (Show on Canvas
+  on a phone; Copy as List and Stop Tracing secondary, Stop Tracing with an `Esc` key cap on a wide screen).
+- Lists: an uppercase heading in the side's colour with a count `Chip`, rows with a `GlyphDisc` step number, the
+  label truncated and steps right-aligned; `TRACE_GROUP_SHOWN` rows, then "Show N more".
+- Routes: each option the boxes as chips joined by "›", the chosen one on the brand tint.
+- A box with no arrows: `CompactEmptyState` "No arrows to or from “<name>”" with the unlink glyph, tiles disabled.
 - `TRACE_FADE_OPACITY = 0.15`, `TRACE_NAME_MAX = 40`, `COPIED_MS = 2000`.
 
 ## Accessibility
 
 - Summary: `role="status"`, `aria-live="polite"`.
-- Hit rows: `button`s named "<name>, <n> steps, show on canvas" in a named `list`; Up, Down, Home, End move focus.
+- Side tiles: `button`s with `aria-pressed`, named "Depends on, 2 boxes".
+- Hit rows: `button`s named "<name>, <n> steps, show on canvas" in a `list` named "Depends On (2)"; Up, Down, Home,
+  End move focus.
+- Stop Tracing carries `aria-keyshortcuts="Escape"`; its key cap is hidden from the accessibility tree.
 - Routes: `role="listbox"` of `role="option"` with `aria-selected`, the chosen one `tabIndex=0`; Up, Down, Home, End
   choose; Enter and Space choose.
 - Segmented controls: `radiogroup` of `radio`; arrows, Home and End move the choice and focus.
@@ -117,7 +135,7 @@ selectors, so an id cannot break out of the rule.
 | -------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Directions from arrowheads, left-out ends, parallel hops | `../packages/element-model/src/trace-graph.test.ts`                       |
 | Depth, cycles, frames, routes, caps, budgets             | `../packages/element-model/src/trace-graph.test.ts`                       |
-| Picking, fade stylesheet, peek store                     | `apps/editor/components/trace/trace-state.test.ts`                        |
+| Picking, fade and ring stylesheet, peek store            | `apps/editor/components/trace/trace-state.test.ts`                        |
 | Names, summaries, copied text                            | `apps/editor/components/trace/trace-words.test.ts`                        |
 | The view, keys, copy feedback                            | `apps/editor/components/trace/TraceView.test.tsx`                         |
 | Selection following, fade, Escape, delete, copy, peek    | `apps/editor/components/trace/TracePanel.test.tsx`                        |
@@ -126,8 +144,8 @@ selectors, so an id cannot break out of the rule.
 
 ## Constants and configuration
 
-`TRACE_MAX_ROUTES`, `TRACE_ROUTE_BUDGET` (element-model); `TRACE_FADE_OPACITY` (trace-state); `TRACE_NAME_MAX`
-(trace-words); `COPIED_MS` (TraceView).
+`TRACE_MAX_ROUTES`, `TRACE_ROUTE_BUDGET` (element-model); `TRACE_FADE_OPACITY`, `TRACE_RING_COLOURS` (trace-state);
+`TRACE_NAME_MAX` (trace-words); `COPIED_MS`, `TRACE_GROUP_SHOWN` (TraceView).
 
 ## Defaults ledger
 

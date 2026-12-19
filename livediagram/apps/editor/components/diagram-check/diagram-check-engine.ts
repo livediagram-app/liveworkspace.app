@@ -15,3 +15,20 @@ export function applyFixLine(tab: Tab, line: string): Element[] | null {
   if ('errors' in outcome) return null;
   return outcome.tab.elements;
 }
+
+/** Fix All (diagram-check.md "Fixes"): each line run in turn on the tab the one before left, one that no longer
+ *  applies skipped. The elements after and how many applied, or null when none did. */
+export function applyFixLines(
+  tab: Tab,
+  lines: readonly string[],
+): { elements: Element[]; applied: number } | null {
+  let at = tab;
+  let applied = 0;
+  for (const line of lines) {
+    const next = applyFixLine(at, line);
+    if (!next) continue;
+    at = { ...at, elements: next };
+    applied += 1;
+  }
+  return applied ? { elements: at.elements, applied } : null;
+}

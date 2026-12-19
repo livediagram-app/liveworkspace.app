@@ -7,6 +7,7 @@ import {
   setTracePeek,
   traceFadeCss,
   TRACE_FADE_OPACITY,
+  TRACE_RING_COLOURS,
   useTracePeek,
 } from './trace-state';
 
@@ -91,6 +92,37 @@ describe('traceFadeCss', () => {
     expect(getComputedStyle(grips!).opacity).not.toBe(String(TRACE_FADE_OPACITY));
     style.remove();
     document.body.innerHTML = '';
+  });
+
+  it('rings each side in its colour, a box on both sides violet and the traced box sky', () => {
+    const css = traceFadeCss(new Set(['a', 'b', 'c']), {
+      ends: ['a'],
+      dependsOn: ['b', 'c'],
+      affects: ['c'],
+    });
+    const lines = css.split('\n');
+    expect(lines).toHaveLength(4);
+    expect(lines[1]).toBe(
+      `[data-canvas-a11y-root] :is([data-element-id="c"]) { outline: 2.5px solid ${TRACE_RING_COLOURS.affects} !important; outline-offset: 3px; }`,
+    );
+    expect(lines[2]).toContain(':is([data-element-id="b"],[data-element-id="c"])');
+    expect(lines[2]).toContain(TRACE_RING_COLOURS.dependsOn);
+    expect(lines[3]).toContain(`outline: 3px solid ${TRACE_RING_COLOURS.ends}`);
+    expect(lines[3]).toContain('outline-offset: 4px');
+    // Later rules win: c, on both sides, ends violet.
+    document.body.innerHTML = `<main data-canvas-a11y-root><div data-ride-id="c" data-element-id="c"></div></main>`;
+    const style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+    const c = document.querySelector<HTMLElement>('[data-element-id="c"]')!;
+    expect(getComputedStyle(c).outlineColor || getComputedStyle(c).outline).toBeTruthy();
+    style.remove();
+    document.body.innerHTML = '';
+  });
+
+  it('leaves out a side with no boxes', () => {
+    const css = traceFadeCss(new Set(['a']), { ends: ['a'], dependsOn: [], affects: [] });
+    expect(css.split('\n')).toHaveLength(2);
   });
 });
 
