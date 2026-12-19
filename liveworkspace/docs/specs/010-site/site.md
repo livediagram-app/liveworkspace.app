@@ -229,6 +229,11 @@ moves between them, and the one account that joins them.
    To assistive tech and AI tools the preview is a figure whose caption is a line on what the tour shows (the
    `label` in `Apps.tsx`). From `lg` the tour takes the wider column, alternating sides from app to app; below `lg`
    it sits between the summary and the three things it does, its box reserved so nothing shifts.
+   An app with no tour yet (livesite, until its own is cut) shows its scene in the same place, a figure drawn as the
+   front door's browser windows are (`components/landing/SiteScene.tsx`, through `SCENES` in `Apps.tsx`): its editor
+   with one site's home page at Desktop 1280 and Phone 390, a heading selected and a collaborator's cursor, every word
+   drawn rather than written and the window named once for assistive tech. It has no video, transcript or
+   `VideoObject`, and `apps-tours.test.tsx` holds livesite to being the one app waiting for its tour.
    Every logo is the app's own UI package `Brand`, with its hover
    shimmer, "live" in the app's deep shade on light and its own 400 on dark, which reads at AA on a dark card where its 500
    accent does not (`components/landing/AppLogo.tsx`). The three things are each app's headline features as it stands (livediagram's workshops, liveplanner's
