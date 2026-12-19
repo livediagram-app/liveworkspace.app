@@ -12,7 +12,7 @@ import type { DragState } from '@/lib/canvas';
 import type { InsertionSlot } from '@/lib/insert-between';
 import { setInsertionDragInHand, setInsertionSlot } from '@/lib/insertion-preview';
 import { setLanePreview } from '@/lib/lane-preview';
-import { setContainerDropTarget } from '@/lib/container-drop-preview';
+import { setContainerDropTarget } from '@liveworkspace/workbench/lib/container-drop-preview';
 import { isSingleNoteDrag } from './note-insertion-drag';
 import { laneAnchorOf, lanesHoldDrag } from './lane-drag';
 import type { EditorDragDeps } from './useEditorDrag.types';

@@ -159,6 +159,20 @@ none }`, in `@layer base` `[data-element-plane] > * { pointer-events: auto }` an
   `Canvas` does not render for a preview frame. `Canvas`'s `plusBlocked` reads the document's
   elements; the pluses are hidden while a selection moves.
 
+### Dropping into a container
+
+- One path, livediagram's, shared: `@liveworkspace/workbench/lib/container-drop-preview`
+  (`packages/workbench/src/lib/container-drop-preview.ts`, Work Tracker 1967). `containerDropTargetOf(start,
+startBounds, primaryId, tx, ty)` from `editor-drag-listeners.ts`'s move branch once a frame (`drag.startElements`,
+  after `resolveBoxedMove`), and `paletteDropTargetOf(elements, footprint)` from `usePaletteDragGuides.ts` once a
+  `dragover` (the preview's kind and size, centred on the snapped point). Both ask `holderAmong`.
+- Published through `setContainerDropTarget`; cleared by `cancelDrag` (Escape, pointercancel, a second touch, a
+  pinch), by `onUp` in `editor-drag-release.ts` straight after the last flushed move, and on the palette side by
+  leaving the canvas or the window, Escape, the drop (the preview clears) and unmount.
+- The workbench's `ContainerHoldOverlay`, mounted after the elements layer with this product's
+  `SELECTION_BOX_FALLBACK`, puts `data-container-drop` on the target's node and rings a selected container shape's
+  members; `../packages/workbench/src/styles/container-drop.css`, imported by `app/globals.css`, draws the halo.
+
 ### Live drags (part two)
 
 - `useDragPreviewBroadcast`: while a local preview lasts, at most every `DRAG_PREVIEW_SEND_MS` it
@@ -263,6 +277,9 @@ ids)` has the preview board's endpoint spread placed from the base's, again only
 - 2,000 boxes and 1,999 arrows, every box resized (a union resize, nothing rides): one frame at most 60 ms of
   CPU (`useLayerDragPreview.perf.test.ts`), 16 to 17 ms measured; about 480 ms before the grids (each arrow
   scanned every moved box). A move of all of them rides whole: about 2.5 ms.
+- Container drop target: the drop field once a drag, then one scan of the containers a frame or `dragover`. The
+  workbench's `container-drop-preview.perf.test.ts` (1,000 frames over 2,000 elements and 300 containers within
+  `cpuBudgetMs(40)`) and this app's `useEditorDrag.container-drop.perf.test.tsx`.
 - Wire: at most 30 messages a second per dragger, each at most `DRAG_PREVIEW_MAX_ELEMENTS` patches.
 
 ## Presentation and UX
@@ -287,24 +304,25 @@ ids)` has the preview board's endpoint spread placed from the base's, again only
 
 ## Testing
 
-| Spec rule                                             | Test                                                                                                                                                                                                                                                                     |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A gesture draws from a preview, not the document      | `useEditorDrag.preview.test.tsx`: no `deps.tick` during a move; overlay set                                                                                                                                                                                              |
-| One change on release                                 | Same: one `markCheckpoint`, one `deps.tick`, one log schedule; result equals today's                                                                                                                                                                                     |
-| A cancel writes nothing                               | Same: Escape and pointercancel leave the document untouched, overlay cleared                                                                                                                                                                                             |
-| Drag logic reads the gesture's own result             | Existing `useEditorDrag.*` suites reading the board as drawn; the drag e2e specs                                                                                                                                                                                         |
-| In a real browser                                     | `e2e/drag-preview.spec.ts`: drawn mid-drag, nothing saved, saved on release; Escape; one undo                                                                                                                                                                            |
-| Overlay derivation and application                    | `drag-preview.test.ts`                                                                                                                                                                                                                                                   |
-| A dragged element keeps its look                      | `drag-look.test.ts` (`@liveworkspace/workbench`): drawn look carried, the gesture's own changes kept, added through the projection, a whole-board frame within budget; `drag-preview.test.ts` "a dragged element keeps its look"; `stock-colour-projector.test.ts` `one` |
-| What is redrawn                                       | `CanvasElementsLayer.renders.test.tsx`: a preview re-renders the moved element and affected arrows only, never the layer; added and removed elements; `useLayerDragPreview.test.ts`                                                                                      |
-| Affected arrows                                       | `drag-affected-arrows.test.ts`; `@liveworkspace/workbench` `drag-affected-arrows.test.ts`; `rect-grid.test.ts` (`@liveworkspace/model-core`)                                                                                                                             |
-| Arrow work linear in what moved                       | `useLayerDragPreview.perf.test.ts` "a union resize of all 2,000 boxes"; the workbench's "the affected arrows' cost"                                                                                                                                                      |
-| Moves ride an offset                                  | `useLayerDragPreview.test.ts`; the workbench's "the ride rules", `drag-ride-dom.test.ts`; `CanvasElementsLayer.renders.test.tsx` "a move riding an offset"                                                                                                               |
-| A very large move rides as one layer                  | `CanvasElementsLayer.renders.test.tsx` "renders no element view for a whole 1,770-element selection"; the workbench's `drag-ride-dom.test.ts`, `SelectionGripsLayer.test.tsx`                                                                                            |
-| Selection follows the preview                         | `usePreviewedElements.test.tsx`; `useCanvasSelectionView.covered.test.ts`: the chrome follows its own tab's preview                                                                                                                                                      |
-| Live movement, expiry, end, real-op clear, role check | `peer-drag-previews.test.ts`, `useDragPreviewBroadcast.test.tsx`                                                                                                                                                                                                         |
-| Presence classification                               | `room-messages` test: `drag-preview` is presence                                                                                                                                                                                                                         |
-| Budget                                                | The probe's drag rows                                                                                                                                                                                                                                                    |
+| Spec rule                                             | Test                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A gesture draws from a preview, not the document      | `useEditorDrag.preview.test.tsx`: no `deps.tick` during a move; overlay set                                                                                                                                                                                                                |
+| One change on release                                 | Same: one `markCheckpoint`, one `deps.tick`, one log schedule; result equals today's                                                                                                                                                                                                       |
+| A cancel writes nothing                               | Same: Escape and pointercancel leave the document untouched, overlay cleared                                                                                                                                                                                                               |
+| Drag logic reads the gesture's own result             | Existing `useEditorDrag.*` suites reading the board as drawn; the drag e2e specs                                                                                                                                                                                                           |
+| In a real browser                                     | `e2e/drag-preview.spec.ts`: drawn mid-drag, nothing saved, saved on release; Escape; one undo                                                                                                                                                                                              |
+| Overlay derivation and application                    | `drag-preview.test.ts`                                                                                                                                                                                                                                                                     |
+| A dragged element keeps its look                      | `drag-look.test.ts` (`@liveworkspace/workbench`): drawn look carried, the gesture's own changes kept, added through the projection, a whole-board frame within budget; `drag-preview.test.ts` "a dragged element keeps its look"; `stock-colour-projector.test.ts` `one`                   |
+| What is redrawn                                       | `CanvasElementsLayer.renders.test.tsx`: a preview re-renders the moved element and affected arrows only, never the layer; added and removed elements; `useLayerDragPreview.test.ts`                                                                                                        |
+| Affected arrows                                       | `drag-affected-arrows.test.ts`; `@liveworkspace/workbench` `drag-affected-arrows.test.ts`; `rect-grid.test.ts` (`@liveworkspace/model-core`)                                                                                                                                               |
+| Arrow work linear in what moved                       | `useLayerDragPreview.perf.test.ts` "a union resize of all 2,000 boxes"; the workbench's "the affected arrows' cost"                                                                                                                                                                        |
+| Moves ride an offset                                  | `useLayerDragPreview.test.ts`; the workbench's "the ride rules", `drag-ride-dom.test.ts`; `CanvasElementsLayer.renders.test.tsx` "a move riding an offset"                                                                                                                                 |
+| A very large move rides as one layer                  | `CanvasElementsLayer.renders.test.tsx` "renders no element view for a whole 1,770-element selection"; the workbench's `drag-ride-dom.test.ts`, `SelectionGripsLayer.test.tsx`                                                                                                              |
+| Selection follows the preview                         | `usePreviewedElements.test.tsx`; `useCanvasSelectionView.covered.test.ts`: the chrome follows its own tab's preview                                                                                                                                                                        |
+| Live movement, expiry, end, real-op clear, role check | `peer-drag-previews.test.ts`, `useDragPreviewBroadcast.test.tsx`                                                                                                                                                                                                                           |
+| Presence classification                               | `room-messages` test: `drag-preview` is presence                                                                                                                                                                                                                                           |
+| Dropping into a container                             | `useEditorDrag.container-drop.test.tsx`: lit while over, cleared on release and Escape; `usePaletteDragGuides.container-drop.test.tsx`: lit from the palette, cleared off canvas, on Escape and on drop; the workbench's `container-drop-preview.test.ts`, `ContainerHoldOverlay.test.tsx` |
+| Budget                                                | The probe's drag rows                                                                                                                                                                                                                                                                      |
 
 ## Constants and configuration
 

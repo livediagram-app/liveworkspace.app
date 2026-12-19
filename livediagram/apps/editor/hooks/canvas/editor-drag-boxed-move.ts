@@ -15,7 +15,10 @@ import type { DragState } from '@/lib/canvas';
 import type { InsertionSlot } from '@/lib/insert-between';
 import { setInsertionSlot } from '@/lib/insertion-preview';
 import { setLanePreview } from '@/lib/lane-preview';
-import { containerDropTargetOf, setContainerDropTarget } from '@/lib/container-drop-preview';
+import {
+  containerDropTargetOf,
+  setContainerDropTarget,
+} from '@liveworkspace/workbench/lib/container-drop-preview';
 import { landNoteInSlot, resolveNoteInsertion } from './note-insertion-drag';
 import type { EditorDragDeps } from './useEditorDrag.types';
 import { applyShiftDuplicateSwap, type ShiftDupSwap } from './shift-duplicate-swap';

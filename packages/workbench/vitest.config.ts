@@ -290,6 +290,10 @@ const HELD_AT_100 = [
   'src/lib/brand-icons.ts',
   'src/hooks/ui/useBrandIcons.ts',
   'src/components/palette/BrandPickerTab.tsx',
+  // The container a drag drops into and the overlay that lights it, livediagram's, livedesign's and livedocuments'
+  // one copy (each editor's 008-canvas drag-preview.md "Dropping into a container", Work Tracker 1967).
+  'src/lib/container-drop-preview.ts',
+  'src/components/canvas/ContainerHoldOverlay.tsx',
 ];
 
 export default defineProject({

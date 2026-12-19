@@ -195,7 +195,9 @@ arrowLinks, stackedIds)` (on a board without arrows, which has no `elementIndex`
 
 ### Dropping into a container
 
-- One path: `apps/editor/lib/container-drop-preview.ts`. `containerDropTargetOf(start, startBounds, primaryId, tx, ty)`
+- One path, shared with livedesign and livedocuments (Work Tracker 1967):
+  `@liveworkspace/workbench/lib/container-drop-preview` (`packages/workbench/src/lib/container-drop-preview.ts`).
+  `containerDropTargetOf(start, startBounds, primaryId, tx, ty)`
   (the canvas drag, from `editor-drag-boxed-move.ts` once a frame) and `paletteDropTargetOf(elements, footprint)` (the
   palette drag, from `usePaletteDragGuides.ts` once a `dragover`) both build the incoming box and ask
   `dropTargetIn`, which asks `holderAmong` (`@liveworkspace/element-model/containment`), the same function
@@ -209,8 +211,9 @@ arrowLinks, stackedIds)` (on a board without arrows, which has no `elementIndex`
   null: the release folds it (`editor-drag-release.ts`).
 - Published through `setContainerDropTarget`; cleared by the insert-between slot, the release, the gesture's
   teardown (Escape, pointercancel, a second touch), and on the palette side by leaving the canvas or window, Escape,
-  the drop (the preview clears) and unmount. `ContainerHoldOverlay`'s `DropHalo` puts `data-container-drop` on the
-  target's node; `globals.css` draws the halo.
+  the drop (the preview clears) and unmount. The workbench's `ContainerHoldOverlay` (mounted with
+  `SELECTION_BOX_FALLBACK`) has a `DropHalo` that puts `data-container-drop` on the target's node;
+  `../packages/workbench/src/styles/container-drop.css`, imported by `globals.css`, draws the halo.
 
 ### Live drags (part two)
 
@@ -352,7 +355,8 @@ changed ids)` (`@livediagram/document`) has its endpoint spread placed from the 
 
 - Container drop target: the drop field once a drag (one filter and sort over the elements); each frame or
   `dragover` one scan of the containers, smallest first, stopping at the first holder. 2,000 elements with 300
-  containers: 1,000 frames within `cpuBudgetMs(40)` (`container-drop-preview.perf.test.ts`). No element renders.
+  containers: 1,000 frames within `cpuBudgetMs(40)` (workbench `container-drop-preview.perf.test.ts`). No element
+  renders.
 
 ## Presentation and UX
 

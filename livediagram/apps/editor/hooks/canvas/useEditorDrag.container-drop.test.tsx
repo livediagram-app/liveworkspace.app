@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { createShape, type Element, type ShapeKind, type Tab } from '@livediagram/document';
 import { resetDragPreviewForTests } from '@/lib/drag-preview';
-import { setContainerDropTarget, useContainerDropTarget } from '@/lib/container-drop-preview';
+import {
+  setContainerDropTarget,
+  useContainerDropTarget,
+} from '@liveworkspace/workbench/lib/container-drop-preview';
 import { useEditorDrag } from './useEditorDrag';
 import type { EditorDragDeps } from './useEditorDrag.types';
 

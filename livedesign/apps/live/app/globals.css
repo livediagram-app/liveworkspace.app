@@ -20,6 +20,7 @@
 @import '@liveworkspace/workbench/styles/thumbnail-loader.css';
 @import '@liveworkspace/workbench/styles/image-search-loader.css';
 @import '@liveworkspace/workbench/styles/split-view.css';
+@import '@liveworkspace/workbench/styles/container-drop.css';
 @import '@liveworkspace/workbench/styles/sketch-face.css';
 @import './face-finish.css';
 @import './label-bidi.css';

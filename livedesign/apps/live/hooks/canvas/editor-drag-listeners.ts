@@ -27,6 +27,10 @@ import {
 } from '@liveworkspace/workbench/hooks/canvas/drag-gesture';
 import type { useSnapGuideState } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
 import { createDragRelease } from './editor-drag-release';
+import {
+  containerDropTargetOf,
+  setContainerDropTarget,
+} from '@liveworkspace/workbench/lib/container-drop-preview';
 
 // Screen-pixel distance the pointer must travel before a body drag
 // actually starts moving the element. Below this a press (even one that
@@ -106,6 +110,7 @@ export function attachDragListeners({
     scheduleGuides([]);
     scheduleSnapTargets([]);
     checkpointPendingRef.current = false;
+    setContainerDropTarget(null);
     // A live shift-duplicate is torn down with the gesture: the clone set
     // goes (a no-op after the Escape path's cancelToCheckpoint already
     // restored, but pinch / second-touch cancels never restore) and the
@@ -181,6 +186,17 @@ export function attachDragListeners({
           ...(depsRef.current.pagesMode ? { pages: depsRef.current.pagesMode } : {}),
         });
         scheduleGuides(move.guides, move.distGuides);
+        // The container it would drop into lights up, frames, stacks and container shapes alike
+        // (docs/specs/008-canvas/drag-preview.md "Dropping into a container").
+        setContainerDropTarget(
+          containerDropTargetOf(
+            drag.startElements,
+            drag.startBounds,
+            drag.primaryId,
+            move.tx,
+            move.ty,
+          ),
+        );
         tick((els) => {
           // First pass: translate every dragged boxed element (and the
           // free ends of arrows pulled into a frame-section move).

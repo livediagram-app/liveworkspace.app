@@ -18,6 +18,7 @@ import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { iconDropSide } from '@/lib/canvas';
 import { elementHostsAtPoint } from '@liveworkspace/workbench/lib/dom-hit-test';
 import { applyCollisionAvoidance } from '@liveworkspace/workbench/hooks/canvas/arrow-avoidance-apply';
+import { setContainerDropTarget } from '@liveworkspace/workbench/lib/container-drop-preview';
 import { translateBoxedSelection } from './boxed-drag-resolve';
 import type { DragListenerContext } from './editor-drag-listeners';
 
@@ -100,6 +101,9 @@ export function createDragRelease({
     // this a fast release drops up to one frame of movement, so the element
     // finishes a few pixels behind the cursor.
     flushMove();
+    // The drop lands where the lit container promised, and the light goes (drag-preview.md "Dropping into a
+    // container").
+    setContainerDropTarget(null);
     // Quick-connect arrow "click to place": if the arrow was started by a
     // click (clickToPlace) and this release ends a gesture that never
     // really moved, don't commit — flip into `following` so the endpoint

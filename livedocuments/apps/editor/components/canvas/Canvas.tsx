@@ -40,6 +40,8 @@ import { useSelectionStore } from '@liveworkspace/workbench/hooks/canvas/useSele
 import { useKeyboardElementMenu } from '@liveworkspace/workbench/hooks/canvas/useKeyboardElementMenu';
 import { withStableEventProps } from '@liveworkspace/workbench/components/primitives/withStableEventProps';
 import { ElementIndicatorStyleProvider } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
+import { ContainerHoldOverlay } from '@liveworkspace/workbench/components/canvas/ContainerHoldOverlay';
+import { SELECTION_BOX_FALLBACK } from '@/lib/selection-box';
 import { readElementIndicatorStyle } from '@liveworkspace/workbench/lib/element-indicator-style';
 import { CanvasArrivalProvider } from '@liveworkspace/workbench/components/canvas/CanvasArrivalContext';
 import { CanvasLiveRegion } from '@liveworkspace/workbench/components/canvas/CanvasLiveRegion';
@@ -438,6 +440,12 @@ function CanvasView(props: CanvasProps) {
                       quickRingOpen={quickRingOpen}
                       setQuickRingOpen={setQuickRingOpen}
                       drawDrag={drawDrag}
+                    />
+                    {/* What a selected container shape holds, and the container a drag drops into
+                (docs/specs/008-canvas/drag-preview.md "Dropping into a container"). */}
+                    <ContainerHoldOverlay
+                      elements={elements}
+                      selectionColour={SELECTION_BOX_FALLBACK}
                     />
                   </ElementIndicatorStyleProvider>
                 </CanvasZoomProvider>

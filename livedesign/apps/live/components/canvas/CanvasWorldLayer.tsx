@@ -13,6 +13,8 @@ import { useFlowView } from '@/lib/flow-view-store';
 import { showsFlowView } from '@/lib/flow-view';
 import { CanvasZoomProvider } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import { ElementIndicatorStyleProvider } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
+import { ContainerHoldOverlay } from '@liveworkspace/workbench/components/canvas/ContainerHoldOverlay';
+import { SELECTION_BOX_FALLBACK } from '@/lib/selection-box';
 import { readElementIndicatorStyle } from '@liveworkspace/workbench/lib/element-indicator-style';
 import { CanvasArrivalProvider } from '@liveworkspace/workbench/components/canvas/CanvasArrivalContext';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
@@ -217,6 +219,9 @@ export function CanvasWorldLayer({
                 drawDrag={drawDrag}
               />
             </ScreenLinkPagesProvider>
+            {/* What a selected container shape holds, and the container a drag drops into
+                (docs/specs/008-canvas/drag-preview.md "Dropping into a container"). */}
+            <ContainerHoldOverlay elements={elements} selectionColour={SELECTION_BOX_FALLBACK} />
           </ElementIndicatorStyleProvider>
         </CanvasZoomProvider>
       </CanvasArrivalProvider>

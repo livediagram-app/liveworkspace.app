@@ -1,0 +1,12 @@
+/* The container a drag is dropping into, a frame, lane, boundary, stack or container shape alike (each canvas
+   editor's docs/specs/008-canvas/drag-preview.md "Dropping into a container": livediagram, livedesign and
+   livedocuments): its outline lit in the selection colour (--container-drop, set with the attribute by
+   components/canvas/ContainerHoldOverlay) with a soft halo. Drop shadows follow the element's own silhouette, a
+   folder's tab, a circle's curve or a boundary's tab, where a box shadow would draw the box. No transition, so reduced
+   motion needs nothing of its own. `!important` because an element with a transparent or SVG body carries
+   its own shadow as an inline `filter` (livedesign element shadows), which would otherwise win and hide the halo; the
+   shadow returns the moment the drag ends. */
+[data-container-drop] {
+  filter: drop-shadow(0 0 1px var(--container-drop)) drop-shadow(0 0 1px var(--container-drop))
+    drop-shadow(0 0 8px color-mix(in srgb, var(--container-drop) 45%, transparent)) !important;
+}
