@@ -10,9 +10,12 @@ export const READER_PAGE_CAP_MS = 5 * 60_000;
 export const READER_FLUSH_MS = 30_000;
 /** How long the reading view rests before the page under its middle is the page on screen. Safe range 100..500. */
 export const READER_SETTLE_MS = 250;
-/** How long an open is kept (Thomas's decision). Safe range 30..365. */
+/** How long an open recorded with the longer history (Pro, or Pro off) is kept (Thomas's decision). Safe range 30..365. */
 export const READER_VIEWS_KEEP_DAYS = 180;
 export const READER_VIEWS_KEEP_MS = READER_VIEWS_KEEP_DAYS * 24 * 60 * 60 * 1000;
+/** What every plan reads, and how long an open recorded on Free is kept (Thomas, 2026-12-19, Work Tracker 1971). */
+export const READER_FREE_DAYS = 7;
+export const READER_FREE_MS = READER_FREE_DAYS * 24 * 60 * 60 * 1000;
 /** The most pages one open records. Safe range 100..2,000. */
 export const READER_VIEW_PAGES_MAX = 500;
 /** The most opens one document keeps in its 180 days; past it the oldest goes. Safe range 1,000..100,000. */
@@ -30,10 +33,23 @@ export function isReaderRange(value: unknown): value is ReaderRange {
   return typeof value === 'string' && (READER_RANGES as readonly string[]).includes(value);
 }
 
+/** The ranges every plan reads; the others are the longer history, Pro's. */
+export const READER_FREE_RANGES: readonly ReaderRange[] = ['7d'];
+
+/** Whether a plan with (`longer`) or without the longer history may read `range`. */
+export function readerRangeAllowed(range: ReaderRange, longer: boolean): boolean {
+  return longer || READER_FREE_RANGES.includes(range);
+}
+
+/** The range read when none is asked for: 30 days with the longer history, else the last 7. */
+export function readerDefaultRange(longer: boolean): ReaderRange {
+  return longer ? '30d' : '7d';
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** How far back a range reaches, in milliseconds. */
 export function readerRangeMs(range: ReaderRange): number {
-  return range === '7d' ? 7 * DAY_MS : range === '30d' ? 30 * DAY_MS : READER_VIEWS_KEEP_MS;
+  return range === '7d' ? READER_FREE_MS : range === '30d' ? 30 * DAY_MS : READER_VIEWS_KEEP_MS;
 }
 
 /** One page's time in an open, cumulative. */
@@ -87,10 +103,12 @@ export type ReaderPerson = {
 export type ReaderInsightsResponse = {
   /** The switch. */
   on: boolean;
-  /** Whether the owner's tier includes Reader Insights (always with Pro off). */
-  included: boolean;
+  /** Whether the owner's plan has the longer history, 30 days and all time (Pro's; always with Pro off). Without it
+   *  only the last 7 days are read. */
+  longer: boolean;
   /** The owner's scope, with Pro on, for the offer. */
   owner?: string;
+  /** The range read: the one asked for, or the plan's first (`readerDefaultRange`) when none was. */
   range: ReaderRange;
   totals: {
     opens: number;
@@ -105,8 +123,16 @@ export type ReaderInsightsResponse = {
   readers: ReaderPerson[];
   /** Opens not from a named reader (link, anonymous and private). */
   others: number;
-  /** Every open kept (the last 180 days), whatever the range: none means nobody has read it yet. */
+  /** Every open the plan can see (all that is kept with the longer history, else the last 7 days), whatever the range:
+   *  none means nobody has read it yet. */
   kept: number;
+};
+
+/** 403 from GET /api/documents/{id}/reader-insights: a range past the last 7 days on a plan without the longer history. */
+export type ReaderRangeRefusal = {
+  error: 'range_needs_pro';
+  message: string;
+  limit: 'readerInsights';
 };
 
 /** PUT /api/documents/{id}/reader-insights. */

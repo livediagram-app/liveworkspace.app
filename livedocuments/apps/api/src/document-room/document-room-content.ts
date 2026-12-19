@@ -15,7 +15,6 @@ import { CHANGESET_RETENTION_MS } from '@livedocuments/api-schema';
 import { deleteOldChangesets } from '../db/changesets';
 import { deleteOldVersions } from '../db/versions';
 import { settleVersionRetention, versionMaxAgeMs } from '../versions/version-retention';
-import { READER_VIEWS_KEEP_MS } from '@livedocuments/api-schema';
 import { deleteOldReaderViews } from '../reader-insights/reader-store';
 import { documentShares } from './tab-shares';
 import { documentRoom } from '../document-client';
@@ -164,9 +163,9 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
       // A pruned version that held a picture keyed the images push: due now, not at the next write.
       room.flushAt ??= nextOutboxFlushAt(room.state.storage.sql, now, room.lastFlushAt);
     }
-    // Reader Insights' opens past their 180 days go, with their pages (docs/specs/012-collaboration/reader-insights.md
-    // "Keeping").
-    const readers = await deleteOldReaderViews(env, now - READER_VIEWS_KEEP_MS);
+    // Reader Insights' opens past their expiry go, with their pages: 180 days, or 7 for one recorded on Free
+    // (docs/specs/012-collaboration/reader-insights.md "Keeping").
+    const readers = await deleteOldReaderViews(env, now);
     if (readers > 0) console.info('[reader-insights] pruned', { documentId, deleted: readers });
     // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
     await settleRuleCount(room.tier, documentId, room.automations.store);

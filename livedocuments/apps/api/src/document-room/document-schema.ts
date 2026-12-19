@@ -28,7 +28,7 @@ import {
 import { NAMED_STORE_STEP } from '@liveworkspace/snapshots/named-store-schema';
 import { VERSION_RETENTION_SCHEMA } from '../versions/version-retention-schema';
 import { VERSION_SCHEMA } from '../versions/version-schema';
-import { READER_INSIGHTS_SCHEMA } from '../reader-insights/reader-schema';
+import { addReaderViewsPro, READER_INSIGHTS_SCHEMA } from '../reader-insights/reader-schema';
 import { versionImagesSchema } from '@liveworkspace/api-kit/version-image-refs';
 import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
 import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
@@ -385,6 +385,10 @@ const V26 =
 // reader-insights/reader-schema.ts). New tables only, starting empty. Its own step, appended.
 const V27 = READER_INSIGHTS_SCHEMA;
 
+// Step 28: whether each open was recorded with Reader Insights' longer history, so Free's are kept 7 days and Pro's
+// 180 (Work Tracker 1971; reader-insights/reader-schema.ts). One column, asked about before it is added.
+const V28 = (exec: Exec) => addReaderViewsPro(exec);
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -405,6 +409,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V25,
   V26,
   V27,
+  V28,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

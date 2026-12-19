@@ -6,7 +6,13 @@ vi.mock('../person/profiles', async () => ({
   participantPicture: async () => null,
 }));
 import type { ReaderInsightsResponse, ReaderViewWrite } from '@livedocuments/api-schema';
-import { limitsFor, type OwnerScope, type Tier } from '@liveworkspace/subscription';
+import {
+  forgetEntitlementsForTests,
+  limitsFor,
+  type OwnerScope,
+  type Tier,
+} from '@liveworkspace/subscription';
+import { deleteOldReaderViews } from '../reader-insights/reader-store';
 import type { AccessLevel } from '@livedocuments/api-schema';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
@@ -15,12 +21,13 @@ import { makeTestRouteContext } from './test-route-context';
 import { handleDocuments } from './documents';
 
 // Reader Insights' routes (docs/specs/012-collaboration/reader-insights.md "Who is counted", "Share roles", "Tiers";
-// blueprint RI5 to RI12): who is counted, who is named, GPC and DNT, the switch, the tier, and the roles that may read.
+// blueprint RI5 to RI12): who is counted, who is named, GPC and DNT, the switch, the owner's plan (every plan the last
+// 7 days, Pro the rest; Work Tracker 1971), and the roles that may read.
 
 const OWNER = 'user_owner';
-// The document's owner as the grant names it: the tier tests each take their own (the entitlement cache is the
-// isolate's).
-let docOwner = OWNER;
+// The document's owner as the grant names it (`undefined`: a grant that names nobody): the tier tests each take their
+// own (the entitlement cache is the isolate's).
+let docOwner: string | undefined = OWNER;
 const room = {
   idFromName: (name: string) => name,
   get: () => ({ fetch: async () => new Response(null, { status: 204 }) }),
@@ -291,7 +298,7 @@ describe('who may read the insights (share roles)', () => {
     const { body } = await insights(db, editor);
     expect(body).toMatchObject({
       on: true,
-      included: true,
+      longer: true,
       range: '30d',
       totals: { opens: 2, people: 2, ended: 1 },
       tabOpens: 2,
@@ -316,42 +323,188 @@ describe('who may read the insights (share roles)', () => {
   });
 });
 
-describe('the tier (RI11)', () => {
-  function service(tier: Tier) {
+describe("by the owner's plan (RI4, RI7, RI11; Work Tracker 1971)", () => {
+  // The owner's plan as the subscription service answers it, changed between steps (an upgrade, a downgrade).
+  let plan: Tier = 'free';
+  function service() {
     return {
       PRO_ENABLED: 'true',
       SUBSCRIPTION_KEY: 'k',
       SUBSCRIPTION: {
         fetch: async (_input: string, init?: RequestInit) => {
           const { owner: scope } = JSON.parse(init?.body as string) as { owner: OwnerScope };
-          return Response.json({ owner: scope, tier, seats: 3, limits: limitsFor(tier, 3) });
+          return Response.json({ owner: scope, tier: plan, seats: 3, limits: limitsFor(plan, 3) });
         },
       },
     } as unknown as Partial<Env>;
   }
+  const changePlan = (to: Tier) => {
+    plan = to;
+    forgetEntitlementsForTests();
+  };
+  const marks = (db: SqliteD1) =>
+    db.sql.prepare('SELECT pro FROM reader_views ORDER BY rowid').all() as { pro: number }[];
+  const age = (db: SqliteD1, days: number) =>
+    db.sql.prepare('UPDATE reader_views SET opened_at = opened_at - ? * 86400000').run(days);
+  const refusal = async (db: SqliteD1, caller: Caller, range: string) => {
+    const res = await send(
+      db,
+      'GET',
+      `/api/documents/D/reader-insights?range=${range}&tab=t1`,
+      caller,
+    );
+    return { status: res.status, body: await res.json() };
+  };
 
-  it('records nothing, and offers Pro, while the owner is on Free', async () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {});
-    docOwner = 'user_free_owner';
-    const db = await setUp(service('free'));
-    expect(await (await send(db, 'GET', '/api/documents/D/reader-views', viewer)).json()).toEqual({
-      recording: false,
-    });
+  afterEach(() => {
+    plan = 'free';
+    forgetEntitlementsForTests();
+  });
+
+  it.each([
+    ['the owner', owner],
+    ['an Editor', editor],
+  ])(
+    'on Free records, reads the last 7 days and refuses 30 days and all time, server side, for %s',
+    async (_n, caller) => {
+      vi.spyOn(console, 'info').mockImplementation(() => {});
+      docOwner = 'user_free_owner';
+      changePlan('free');
+      const db = await setUp(service());
+      expect(await (await send(db, 'GET', '/api/documents/D/reader-views', viewer)).json()).toEqual(
+        { recording: true },
+      );
+      await send(db, 'POST', '/api/documents/D/reader-views', viewer, write({ ended: true }));
+      expect(marks(db)).toEqual([{ pro: 0 }]);
+      // No range asked: the plan's first, the last 7 days, with every number the panel draws.
+      const first = await insights(db, caller, '?tab=t1');
+      expect(first.body).toMatchObject({
+        longer: false,
+        owner: 'p:user_free_owner',
+        range: '7d',
+        totals: { opens: 1, people: 1, ended: 1 },
+        tabOpens: 1,
+        kept: 1,
+      });
+      expect(first.body!.pages).toHaveLength(2);
+      expect(first.body!.readers).toEqual([expect.objectContaining({ id: 'user_vi' })]);
+      expect((await insights(db, caller, '?range=7d&tab=t1')).status).toBe(200);
+      for (const range of ['30d', 'all']) {
+        expect(await refusal(db, caller, range)).toEqual({
+          status: 403,
+          body: {
+            error: 'range_needs_pro',
+            message:
+              'Readers from the last 7 days are on every plan. 30 days and all time need Pro.',
+            limit: 'readerInsights',
+          },
+        });
+      }
+    },
+  );
+
+  it.each([
+    ['the owner', owner],
+    ['an Editor', editor],
+  ])('on Pro reads all three ranges and keeps opens 180 days, for %s', async (_n, caller) => {
+    docOwner = 'user_pro_owner';
+    changePlan('pro');
+    const db = await setUp(service());
     await send(db, 'POST', '/api/documents/D/reader-views', viewer, write());
-    expect(views(db)).toEqual([]);
-    const { body } = await insights(db, owner);
-    expect(body).toMatchObject({
-      included: false,
-      owner: 'p:user_free_owner',
+    expect(marks(db)).toEqual([{ pro: 1 }]);
+    expect((await insights(db, caller, '?tab=t1')).body).toMatchObject({
+      longer: true,
+      range: '30d',
+    });
+    age(db, 20);
+    expect((await insights(db, caller, '?range=7d&tab=t1')).body).toMatchObject({
       totals: { opens: 0 },
+      kept: 1,
+    });
+    expect((await insights(db, caller, '?range=30d&tab=t1')).body).toMatchObject({
+      totals: { opens: 1 },
+    });
+    expect((await insights(db, caller, '?range=all&tab=t1')).body).toMatchObject({
+      totals: { opens: 1 },
+    });
+    expect(await deleteOldReaderViews(db.env, Date.now())).toBe(0);
+  });
+
+  it('upgrading starts 180 days of keeping from then on, with nothing older to reveal', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    docOwner = 'user_upgrading';
+    changePlan('free');
+    const db = await setUp(service());
+    await send(db, 'POST', '/api/documents/D/reader-views', viewer, write());
+    age(db, 10);
+    changePlan('pro');
+    await send(db, 'POST', '/api/documents/D/reader-views', viewer, write());
+    expect(marks(db)).toEqual([{ pro: 0 }, { pro: 1 }]);
+    // The Free open is past its 7 days: not shown for All Time, even before the upkeep deletes it.
+    expect((await insights(db, owner, '?range=all&tab=t1')).body).toMatchObject({
+      longer: true,
+      totals: { opens: 1 },
+      kept: 1,
+    });
+    expect(await deleteOldReaderViews(db.env, Date.now())).toBe(1);
+    // The one recorded on Pro is kept past 7 days and shows for 30.
+    age(db, 20);
+    expect(await deleteOldReaderViews(db.env, Date.now())).toBe(0);
+    expect((await insights(db, owner, '?range=30d&tab=t1')).body).toMatchObject({
+      totals: { opens: 1 },
     });
   });
 
-  it('records on Pro', async () => {
-    docOwner = 'user_pro_owner';
-    const db = await setUp(service('pro'));
+  it('downgrading keeps opens recorded on Pro to their 180 days, hidden past 7 days; new ones keep 7', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    docOwner = 'user_downgrading';
+    changePlan('pro');
+    const db = await setUp(service());
     await send(db, 'POST', '/api/documents/D/reader-views', viewer, write());
-    expect(views(db)).toHaveLength(1);
-    expect((await insights(db, owner)).body).toMatchObject({ included: true });
+    age(db, 20);
+    changePlan('free');
+    await send(db, 'POST', '/api/documents/D/reader-views', linkGuest, write());
+    expect(marks(db)).toEqual([{ pro: 1 }, { pro: 0 }]);
+    // Free reads the last 7 days: the new open only, and the Pro one stays out of sight.
+    expect((await insights(db, editor, '?tab=t1')).body).toMatchObject({
+      longer: false,
+      range: '7d',
+      totals: { opens: 1 },
+      readers: [],
+      kept: 1,
+    });
+    expect((await refusal(db, editor, '30d')).status).toBe(403);
+    // Eight days on: the upkeep takes the open recorded on Free and keeps the one recorded on Pro.
+    age(db, 8);
+    expect(await deleteOldReaderViews(db.env, Date.now())).toBe(1);
+    expect(marks(db)).toEqual([{ pro: 1 }]);
+    // Back on Pro, it shows again.
+    changePlan('pro');
+    expect((await insights(db, owner, '?range=all&tab=t1')).body).toMatchObject({
+      longer: true,
+      totals: { opens: 1 },
+      readers: [expect.objectContaining({ id: 'user_vi' })],
+    });
+  });
+
+  it('reads a grant that names no owner as Free: nothing past 7 days kept or shown on a guess', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    docOwner = undefined;
+    changePlan('pro');
+    const db = await setUp(service());
+    await send(db, 'POST', '/api/documents/D/reader-views', viewer, write());
+    expect(marks(db)).toEqual([{ pro: 0 }]);
+    expect((await insights(db, owner, '?tab=t1')).body).toMatchObject({
+      longer: false,
+      range: '7d',
+    });
+    expect((await refusal(db, owner, 'all')).status).toBe(403);
+  });
+
+  it('with Pro off, keeps 180 days and reads every range', async () => {
+    const db = await setUp();
+    await send(db, 'POST', '/api/documents/D/reader-views', viewer, write());
+    expect(marks(db)).toEqual([{ pro: 1 }]);
+    expect((await insights(db, owner, '?range=all&tab=t1')).body).toMatchObject({ longer: true });
   });
 });

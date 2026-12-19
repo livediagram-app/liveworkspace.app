@@ -7373,13 +7373,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "additionalProperties": false,
     "description": "GET /api/documents/{id}/reader-insights?range=&tab=: the panel's numbers.",
     "properties": {
-      "included": {
-        "description": "Whether the owner's tier includes Reader Insights (always with Pro off).",
-        "type": "boolean"
-      },
       "kept": {
-        "description": "Every open kept (the last 180 days), whatever the range: none means nobody has read it yet.",
+        "description": "Every open the plan can see (all that is kept with the longer history, else the last 7 days), whatever the range: none means nobody has read it yet.",
         "type": "number"
+      },
+      "longer": {
+        "description": "Whether the owner's plan has the longer history, 30 days and all time (Pro's; always with Pro off). Without it only the last 7 days are read.",
+        "type": "boolean"
       },
       "on": {
         "description": "The switch.",
@@ -7401,7 +7401,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "array"
       },
       "range": {
-        "$ref": "#/components/schemas/ReaderRange"
+        "$ref": "#/components/schemas/ReaderRange",
+        "description": "The range read: the one asked for, or the plan's first (`readerDefaultRange`) when none was."
       },
       "readers": {
         "items": {
@@ -7437,7 +7438,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     },
     "required": [
       "on",
-      "included",
+      "longer",
       "range",
       "totals",
       "pages",
