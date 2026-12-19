@@ -4,7 +4,7 @@
 // Current: a pulsing accent dot and an expanded, accent-lit row with the time
 // left large and a bar draining as it runs.
 
-import { plural } from '@livediagram/document';
+import { formatTimerClock, plural } from '@livediagram/document';
 import { Glyph } from '@livediagram/ui';
 import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
 import { tint } from '../collab-chrome';
@@ -47,12 +47,9 @@ export function agendaStepLabel({
   return `Start ${name}, ${length}`;
 }
 
-// "4:12": the time left on the current segment.
+// "4:12": the time left on the current segment, read as every countdown is (rounded up).
 function formatRemaining(ms: number): string {
-  const total = Math.max(0, Math.round(ms / 1000));
-  const mins = Math.floor(total / 60);
-  const secs = total % 60;
-  return `${mins}:${String(secs).padStart(2, '0')}`;
+  return formatTimerClock(Math.max(0, ms));
 }
 
 export function AgendaStep({

@@ -197,7 +197,7 @@ export function readPlantUmlComponent(lines: readonly string[]): PlantUmlCompone
     }
     if (lower === 'top to bottom direction') continue;
 
-    const note = readElementNote(lines, i);
+    const note = readElementNote(lines, i, (head, at) => readEnd(head, at)?.end.id ?? null);
     if (note) {
       i = note.next - 1;
       const id = note.target;
@@ -213,9 +213,10 @@ export function readPlantUmlComponent(lines: readonly string[]): PlantUmlCompone
     if (from && link && to) {
       const at = skipSpaces(line, to.next);
       if (at >= line.length || line[at] === ':') {
+        // A `[hidden]` link draws no line, but both its ends are still drawn, as PlantUML draws them.
+        const a = place(from.end, 'start');
+        const b = place(to.end, 'end');
         if (!link.hidden) {
-          const a = place(from.end, 'start');
-          const b = place(to.end, 'end');
           const text =
             at < line.length ? linkLabel(plainText(line.slice(at + 1))) : (link.label ?? '');
           g.edges.push(edgeOf(a, b, link, text || undefined));

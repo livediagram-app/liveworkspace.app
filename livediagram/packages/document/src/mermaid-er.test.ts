@@ -103,6 +103,22 @@ describe('parseMermaid: ER diagrams', () => {
     ]);
   });
 
+  it('reads a leading * as a primary key and a hyphen in a type, as Mermaid writes them', () => {
+    const r = parseMermaid(`erDiagram
+  CUSTOMER {
+    string *id
+    string-ish weird FK
+    int count
+  }`);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.graph.nodes.find((n) => n.id === 'CUSTOMER')!.fields).toEqual([
+      { name: 'id', type: 'string', key: 'pk' },
+      { name: 'weird', type: 'string-ish', key: 'fk' },
+      { name: 'count', type: 'int' },
+    ]);
+  });
+
   it('draws each entity as an entity element sized to its rows', () => {
     const r = parseMermaid('erDiagram\n  A {\n    int id PK\n    text name\n  }');
     if (!r.ok) throw new Error(r.error);
