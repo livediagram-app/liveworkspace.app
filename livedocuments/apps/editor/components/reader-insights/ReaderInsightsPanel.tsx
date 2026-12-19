@@ -2,12 +2,20 @@
 
 // Reader Insights inside Tools (docs/specs/012-collaboration/reader-insights.md "The tool"; blueprint RI17 to RI19):
 // the range, the totals, each page's reach and time with the biggest drop marked, the named people, and the switch at
-// the foot. Every state is drawn in the loaded shape: loading as its skeleton, a failure with Try Again, no opens as
-// the explainer, and an owner without it on their tier as the explainer with the Pro note.
-import { useMemo, useState } from 'react';
+// the foot. Every state is drawn in the loaded shape: loading as its skeleton, a failure with Try Again, and no opens
+// as the explainer. Every plan reads the last 7 days; on a plan without the longer history (Work Tracker 1971) 30 Days
+// and All Time wear the Pro mark and open the upgrade prompt instead of switching, and the Pro note sits under the
+// numbers.
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { ReaderInsightsResponse, ReaderPerson, ReaderRange } from '@livedocuments/api-schema';
 import { isOwnerScope } from '@liveworkspace/subscription';
-import { ProNote, useOwnerView } from '@liveworkspace/subscription-ui';
+import {
+  ProBadge,
+  ProNote,
+  ownerViewOf,
+  useOwnerView,
+  useUpgrade,
+} from '@liveworkspace/subscription-ui';
 import { Button, SwitchRow } from '@liveworkspace/ui';
 import { ToolExplainer } from '@liveworkspace/ui/tool-explainer';
 import { readerInsightsArt } from '@liveworkspace/ui/tool-explainer-art';
@@ -59,10 +67,42 @@ export type ReaderInsightsPanelProps = {
   manyTabs: boolean;
 };
 
+const LOCKED_MARK = (
+  <>
+    <ProBadge form="mark" size="sm" round decorative />
+    <span className="sr-only">, part of Pro</span>
+  </>
+);
+
 export function ReaderInsightsPanel(props: ReaderInsightsPanelProps) {
-  const [range, setRange] = useState<ReaderRange>('30d');
-  const { load, retry, setOn } = useReaderInsights(props.who, props.documentId, range, props.tabId);
+  // Null until someone picks one: the first read asks for none and the api answers with the plan's first.
+  const [asked, setAsked] = useState<ReaderRange | null>(null);
+  const { load, retry, setOn } = useReaderInsights(props.who, props.documentId, asked, props.tabId);
   const ready = load.status === 'ready' ? load.data : null;
+  // The range the numbers are for: the answer's (a refused range is read again as the plan's first), else the one
+  // being read.
+  const range = ready?.range ?? asked;
+  const longer = ready?.longer ?? true;
+  const options = useMemo(
+    () =>
+      RANGES.map((r) => (longer || r.id === '7d' ? r : { ...r, locked: true, aside: LOCKED_MARK })),
+    [longer],
+  );
+  const note = useRef<HTMLDivElement>(null);
+  const upgrade = useUpgrade();
+  const ownerView = useOwnerView(ready?.owner && isOwnerScope(ready.owner) ? ready.owner : null);
+  // A locked range opens the way to it: the upgrade for someone who may upgrade the owner, Ask an Admin for a team's
+  // member, and for anyone else the note that says what this document shows.
+  const onLocked = useCallback(() => {
+    const view = ownerViewOf(ownerView);
+    const target = view ? { owner: view.owner, limit: 'readerInsights' as const } : {};
+    if (view?.action === 'upgrade') upgrade.openUpgrade(target);
+    else if (view?.action === 'ask_admin') upgrade.openAskAdmin(target);
+    else {
+      note.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      note.current?.focus({ preventScroll: true });
+    }
+  }, [ownerView, upgrade]);
   return (
     <div
       data-reader-insights=""
@@ -70,20 +110,49 @@ export function ReaderInsightsPanel(props: ReaderInsightsPanelProps) {
       className="flex min-h-0 flex-1 flex-col"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-3">
-        {ready && !ready.included ? null : (
-          <SegmentedRadio label="Range" options={RANGES} value={range} onChange={setRange} />
+        {range === null ? (
+          // The first read: the plan's range isn't known yet, so the control waits in its own shape.
+          <span
+            aria-hidden
+            data-reader-range-skeleton=""
+            className={`h-[26px] !rounded-lg ${PULSE}`}
+          />
+        ) : (
+          <SegmentedRadio
+            label="Range"
+            options={options}
+            value={range}
+            onChange={setAsked}
+            onLocked={onLocked}
+          />
         )}
         {load.status === 'loading' ? (
           <LoadingBody />
         ) : load.status === 'failed' ? (
           <FailedBody onRetry={retry} />
-        ) : !load.data.included ? (
-          <NotIncluded owner={load.data.owner ?? null} />
         ) : (
-          <ReadyBody data={load.data} range={range} {...props} />
+          <ReadyBody data={load.data} range={load.data.range} {...props} />
         )}
+        {ready && !ready.longer ? (
+          <div
+            ref={note}
+            tabIndex={-1}
+            data-reader-pro-note=""
+            className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            <ProNote
+              owner={ownerView}
+              limitKey="readerInsights"
+              layout="box"
+              others="Readers from the last 7 days are shown for this document."
+            >
+              Free shows readers from the last 7 days. Pro shows 30 days and all time, and keeps
+              them for 180 days.
+            </ProNote>
+          </div>
+        ) : null}
       </div>
-      {ready && ready.included ? (
+      {ready ? (
         <div className="sticky bottom-0 shrink-0 border-t border-slate-100 bg-white px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
           <SwitchRow
             checked={ready.on}
@@ -347,27 +416,5 @@ function FailedBody({ onRetry }: { onRetry: () => void }) {
         Try Again
       </Button>
     </div>
-  );
-}
-
-function NotIncluded({ owner }: { owner: string | null }) {
-  const view = useOwnerView(isOwnerScope(owner) ? owner : null);
-  return (
-    <>
-      <ToolExplainer
-        art={readerInsightsArt}
-        title="See Who Read It"
-        description="Who opened this document, how far they read, and where they stopped."
-        steps={EXPLAINER.steps}
-      />
-      <ProNote
-        owner={view}
-        limitKey="readerInsights"
-        layout="box"
-        others="Reader Insights isn’t available for this document."
-      >
-        Reader Insights is part of Pro. See who opened this document and how far they read.
-      </ProNote>
-    </>
   );
 }

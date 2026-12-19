@@ -5,6 +5,7 @@ import {
   CLIENT_HEADER,
   type ReaderInsightsResponse,
   type ReaderRange,
+  type ReaderRangeRefusal,
   type ReaderViewStatus,
   type ReaderViewWrite,
 } from '@livedocuments/api-schema';
@@ -71,19 +72,32 @@ export async function apiRecordReaderView(
   }
 }
 
+/** The panel's numbers over `range`, or over the plan's first range when it is null (the answer says which). A range
+ *  the owner's plan no longer has (a downgrade while the panel was open) is read again as the plan's first. */
 export async function apiReaderInsights(
   who: ReaderWho,
   documentId: string,
-  range: ReaderRange,
+  range: ReaderRange | null,
   tabId: string | null,
 ): Promise<ReaderInsightsResponse> {
-  const query = new URLSearchParams({ range });
+  const query = new URLSearchParams();
+  if (range) query.set('range', range);
   if (tabId) query.set('tab', tabId);
   const res = await apiFetch(`${insightsUrl(documentId)}?${query}`, {
     headers: await headers(who),
   });
+  if (range && res.status === 403) {
+    const body: unknown = await res
+      .clone()
+      .json()
+      .catch(() => null);
+    if (isRangeRefusal(body)) return apiReaderInsights(who, documentId, null, tabId);
+  }
   return expectOk<ReaderInsightsResponse>(res, 'read reader insights');
 }
+
+const isRangeRefusal = (body: unknown): body is ReaderRangeRefusal =>
+  typeof body === 'object' && body !== null && 'error' in body && body.error === 'range_needs_pro';
 
 export async function apiSetReaderInsights(
   who: ReaderWho,
