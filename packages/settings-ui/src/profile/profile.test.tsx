@@ -94,6 +94,14 @@ describe('the Profile header card', () => {
     expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
   });
 
+  it('keeps the name wide enough on a phone that the Joined chip wraps under it rather than cutting it', () => {
+    render(<ProfileHeaderCard identity={ada} />);
+    const block = document.querySelector('[data-profile-name]');
+    // flex-1 alone is a basis of 0: the row never wrapped, and the name shrank to a few letters beside the chip.
+    expect(block?.className).toMatch(/\bmin-w-40\b/);
+    expect(block?.className).toMatch(/\bflex-1\b/);
+  });
+
   it('reads the colour from the profile, not the host’s identity, and follows each save', async () => {
     // An editor's identity carries no colour: the card still shows the one the profile holds.
     const profile = fakeProfile({

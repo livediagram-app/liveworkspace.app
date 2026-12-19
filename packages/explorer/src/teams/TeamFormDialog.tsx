@@ -204,9 +204,13 @@ export function TeamFormDialog({
                     id={`${switchId}-line`}
                     className="text-xs text-slate-500 dark:text-slate-400"
                   >
-                    {addToOrganisation
-                      ? 'A new organisation, run by you, with this team in it.'
-                      : 'Optional. Left off, the team stands on its own.'}
+                    {!addToOrganisation
+                      ? 'Optional. Left off, the team stands on its own.'
+                      : match.state === 'taken' || match.state === 'runs'
+                        ? // The name is one that exists: no new organisation is made, so the line no longer says
+                          // one is (the hint under the field says which way it goes).
+                          ORGANISATION_EXISTING_LINE
+                        : ORGANISATION_NEW_LINE}
                   </span>
                 </span>
                 <Switch
@@ -373,6 +377,10 @@ function OrganisationExplainer({ open }: { open: boolean }) {
     </div>
   );
 }
+
+/** The Add to Organisation switch's line, on: a new organisation, or one the name typed already belongs to. */
+export const ORGANISATION_NEW_LINE = 'A new organisation, run by you, with this team in it.';
+export const ORGANISATION_EXISTING_LINE = 'This team, in the organisation named below.';
 
 /** Under an organisation name: what a new one does, or, for a name already an organisation's, that it exists and the
  *  team asks to join it; for one the person runs, that the team is made in it. Announced politely as it changes. */

@@ -102,7 +102,9 @@ export function ProfileHeaderCard({
           >
             {isGuest && !guest?.name ? 'G' : initials(name)}
           </PictureDisc>
-          <div className="min-w-0 flex-1 pb-0.5">
+          {/* At least 10rem before the chips: with no width of its own the name shrank to "Blak…" beside them on a
+              phone, where the chips should wrap under it instead. */}
+          <div data-profile-name="" className="min-w-40 flex-1 pb-0.5">
             <h3 className="truncate text-lg leading-tight font-semibold text-slate-900 dark:text-white">
               {name}
             </h3>
