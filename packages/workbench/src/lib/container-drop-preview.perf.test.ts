@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import type { Element } from '@livediagram/document';
+import type { Element } from '@liveworkspace/element-model/element';
 import { containerDropTargetOf, paletteDropTargetOf } from './container-drop-preview';
 
-// docs/specs/008-canvas/drag-preview.md "Dropping into a container": the drop target is asked once a drag frame, so it
+// Each canvas editor's docs/specs/008-canvas/drag-preview.md "Dropping into a container": the drop target is asked once a drag frame, so it
 // stays off the per-frame hot path. A 2,000 element board with 300 containers of every kind: 1,000 drag frames and
 // 1,000 palette dragovers each within budget (the drop field is worked out once a drag, then O(containers) a frame).
 

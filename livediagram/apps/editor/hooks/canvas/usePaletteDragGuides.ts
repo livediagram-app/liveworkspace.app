@@ -23,7 +23,10 @@ import {
 import { setPaletteDragSnap, usePaletteDragPreview } from '@/lib/palette-drag-preview';
 import { setInsertionSlot } from '@/lib/insertion-preview';
 import { setLanePreview } from '@/lib/lane-preview';
-import { paletteDropTargetOf, setContainerDropTarget } from '@/lib/container-drop-preview';
+import {
+  paletteDropTargetOf,
+  setContainerDropTarget,
+} from '@liveworkspace/workbench/lib/container-drop-preview';
 
 // Alignment guides DURING a palette drag (docs/specs/021-event-storming/event-storming.md) — the single owner of the
 // in-flight snap. It tracks the dragover cursor, converts it to canvas coords

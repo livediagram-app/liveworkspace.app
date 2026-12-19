@@ -3,7 +3,10 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createShape, type Element } from '@livediagram/document';
 import { setPaletteDragPreview, setPaletteDragSnap } from '@/lib/palette-drag-preview';
-import { setContainerDropTarget, useContainerDropTarget } from '@/lib/container-drop-preview';
+import {
+  setContainerDropTarget,
+  useContainerDropTarget,
+} from '@liveworkspace/workbench/lib/container-drop-preview';
 import { usePaletteDragGuides } from './usePaletteDragGuides';
 
 // docs/specs/008-canvas/drag-preview.md "Dropping into a container": a palette drag lights the container its new

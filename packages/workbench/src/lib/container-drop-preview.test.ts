@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { createShape, type Element, type ShapeKind } from '@livediagram/document';
+import type { Element } from '@liveworkspace/element-model/element';
 import {
   containerDropTargetOf,
   paletteDropTargetOf,
@@ -9,16 +11,17 @@ import {
   useContainerDropTarget,
 } from './container-drop-preview';
 
-// docs/specs/008-canvas/drag-preview.md "Dropping into a container": every container kind lights by the one
-// containment rule, from a canvas drag and a palette drag alike, only where the drop would land inside.
+// Each canvas editor's docs/specs/008-canvas/drag-preview.md "Dropping into a container" (livediagram, livedesign,
+// livedocuments): every container kind lights by the one containment rule, from a canvas drag and a palette drag
+// alike, only where the drop would land inside.
 const box = (
   id: string,
-  kind: ShapeKind,
+  kind: string,
   x: number,
   w: number,
   over: Record<string, unknown> = {},
   y = 0,
-): Element => ({ ...createShape(kind, x, y), id, x, y, width: w, height: w, ...over });
+): Element => ({ id, type: 'shape', shape: kind, x, y, width: w, height: w, ...over });
 const startOf = (els: Element[]) =>
   new Map(
     els.map(
@@ -155,6 +158,20 @@ describe('containerDropTargetOf: only where the drop would land inside', () => {
     expect(containerDropTargetOf(plain, startOf([card]), 'card', ...toCentre(200, 200))).toBeNull();
   });
 
+  it('lights nothing for a dragged id the board no longer has', () => {
+    const gone = box('gone', 'square', 5000, 20);
+    expect(containerDropTargetOf([frame, card], startOf([gone]), 'gone', 0, 0)).toBeNull();
+  });
+
+  it('places a repeated id at its first index, as the board does', () => {
+    const a = box('a', 'frame', 0, 400);
+    const b = box('b', 'frame', 0, 400);
+    // The card stands before b at its first place, so a, the equal container before it, holds it.
+    expect(
+      containerDropTargetOf([a, card, b, card], startOf([card]), 'card', ...toCentre(200, 200)),
+    ).toBe('a');
+  });
+
   it('never mixes up a canvas drag and a palette drag over the same board', () => {
     const els = [frame, card];
     // A drag of the frame first: the frame is moving, so nothing lights.
@@ -174,5 +191,25 @@ describe('the drop target store', () => {
     expect(result.current).toBe('folder');
     act(() => setContainerDropTarget(null));
     expect(result.current).toBeNull();
+  });
+
+  it('tells no one when the target is set to what it already is', () => {
+    let renders = 0;
+    renderHook(() => {
+      renders += 1;
+      return useContainerDropTarget();
+    });
+    act(() => setContainerDropTarget('folder'));
+    const after = renders;
+    act(() => setContainerDropTarget('folder'));
+    expect(renders).toBe(after);
+    act(() => setContainerDropTarget(null));
+  });
+
+  it('reads no target while rendered on the server', () => {
+    setContainerDropTarget('folder');
+    const Probe = () => createElement('i', null, useContainerDropTarget() ?? 'none');
+    expect(renderToString(createElement(Probe))).toBe('<i>none</i>');
+    setContainerDropTarget(null);
   });
 });

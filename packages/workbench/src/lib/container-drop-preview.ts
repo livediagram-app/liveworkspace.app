@@ -1,22 +1,20 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { createListeners } from '@liveworkspace/workbench/lib/listeners';
-import {
-  acceptsInlineIcon,
-  containersByArea,
-  holderAmong,
-  isIconGlyph,
-  type Element,
-  type ShapeKind,
-} from '@livediagram/document';
-import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
+import { containersByArea, holderAmong } from '@liveworkspace/element-model/containment';
+import type { Element } from '@liveworkspace/element-model/element';
+import { acceptsInlineIcon } from '@liveworkspace/element-model/element-colours';
+import { isIconGlyph } from '@liveworkspace/element-model/icon-mode';
+import { isTechIconId } from './tech-icons';
+import { createListeners } from './listeners';
 
-// The container an in-flight drag is DROPPING INTO (docs/specs/008-canvas/drag-preview.md "Dropping into a
-// container"), for the overlay that lights its outline: a frame, a lane, a boundary, a stack or a container shape,
-// all by the one containment rule (`holderAmong`), from a canvas drag or a palette drag alike. Same discipline as
-// `lane-preview.ts`: this channel never touches the document, so a hover cannot reach the undo stack, autosave or a
-// peer's screen. The drag that publishes it clears it.
+// The container an in-flight drag is DROPPING INTO (each canvas editor's docs/specs/008-canvas/drag-preview.md
+// "Dropping into a container": livediagram, livedesign and livedocuments), for the overlay that lights its outline
+// (components/canvas/ContainerHoldOverlay): a frame, a lane, a boundary, a stack or a container shape, all by the one
+// containment rule (`holderAmong`), from a canvas drag or a palette drag alike. This channel never touches the
+// document, so a hover cannot reach the undo stack, autosave or a peer's screen. The drag that publishes it clears it.
+// The inline-icon fold reads the shared `acceptsInlineIcon`: a product's own-face kinds are never containers, so its
+// own wrapper would answer the same for every holder.
 
 let target: string | null = null;
 const listeners = createListeners();
@@ -69,7 +67,7 @@ function dropFieldOf(
 
 type Incoming = { type: Element['type']; id: string; shape?: string; iconId?: string };
 
-// The one path every drag asks (docs/specs/008-canvas/drag-preview.md "Dropping into a container"): the container
+// The one path every drag asks (drag-preview.md "Dropping into a container"): the container
 // `incoming` would join with its box at `box`, or null when it would land on open ground, or would not land as itself
 // (an icon released on a shape that takes an inline icon folds into it, canvas-and-palette.md "inline icons").
 function dropTargetIn(field: DropField, incoming: Incoming, box: Box, at: number): string | null {
@@ -118,7 +116,7 @@ export function containerDropTargetOf(
  */
 export function paletteDropTargetOf(
   elements: readonly Element[],
-  footprint: { kind: ShapeKind; x: number; y: number; width: number; height: number },
+  footprint: { kind: string; x: number; y: number; width: number; height: number },
 ): string | null {
   const field = dropFieldOf(elements, NOTHING_MOVES);
   const { kind, x, y, width, height } = footprint;

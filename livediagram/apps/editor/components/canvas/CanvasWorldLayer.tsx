@@ -15,7 +15,8 @@ import {
   CanvasElementsLayer,
   type CanvasElementsLayerProps,
 } from '@/components/canvas/CanvasElementsLayer';
-import { ContainerHoldOverlay } from '@/components/canvas/ContainerHoldOverlay';
+import { ContainerHoldOverlay } from '@liveworkspace/workbench/components/canvas/ContainerHoldOverlay';
+import { SELECTION_BOX_FALLBACK } from '@/lib/selection-box';
 import { PathDraftLayer } from '@/components/canvas/path/PathDraftLayer';
 import { PathEditLayer } from '@/components/canvas/path/PathEditLayer';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
@@ -202,7 +203,10 @@ export function CanvasWorldLayer({
                   />
                   {/* What a selected container shape holds, and the one a drag drops into
                       (docs/specs/009-elements/container-shapes.md "How it looks"). */}
-                  <ContainerHoldOverlay elements={elements} />
+                  <ContainerHoldOverlay
+                    elements={elements}
+                    selectionColour={SELECTION_BOX_FALLBACK}
+                  />
                 </ElementIndicatorStyleProvider>
               </MindOutlineProvider>
             </MindGrowProvider>
