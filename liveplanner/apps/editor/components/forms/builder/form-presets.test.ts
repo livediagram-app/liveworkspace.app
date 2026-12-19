@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FormDefinition } from '@liveplanner/forms';
+import { patchForm, type FormDefinition } from '@liveplanner/forms';
 import { FORM_PRESET_IDS, formPresets } from './form-presets';
 
 // docs/specs/026-plan/configure.md "Form presets": settings only, a message set only while the form has none.
@@ -38,7 +38,28 @@ describe('formPresets', () => {
     expect(fresh.patch.confirmation).toBe('You are signed up. See you there.');
     expect(fresh.patch.closedMessage).toBe('Sorry, every place has gone.');
     const survey = formPresets(form(), NOW).find((p) => p.id === 'survey')!;
-    expect('closedMessage' in survey.patch).toBe(false);
+    expect(survey.patch.closedMessage).toBeUndefined();
+  });
+
+  it("replaces another preset's messages, so the preset picked next is the one marked", () => {
+    const pick = (f: FormDefinition, id: string) =>
+      patchForm(f, formPresets(f, NOW).find((p) => p.id === id)!.patch);
+    const signUp = pick(form(), 'sign-up');
+    const poll = pick(signUp, 'poll');
+    expect(poll.confirmation).toBe('Thanks for voting.');
+    expect(poll.closedMessage).toBe('This poll has closed.');
+    expect(
+      formPresets(poll, NOW)
+        .filter((p) => p.active)
+        .map((p) => p.id),
+    ).toEqual(['poll']);
+    // A preset with no closed message clears the one the last preset set.
+    const survey = pick(poll, 'survey');
+    expect(survey).not.toHaveProperty('closedMessage');
+    expect(survey.confirmation).toBe('Thanks for taking part. Your answers are in.');
+    // Someone's own words stay, whatever is picked.
+    const own = pick(form({ confirmation: 'Mine', closedMessage: 'Shut' }), 'poll');
+    expect([own.confirmation, own.closedMessage]).toEqual(['Mine', 'Shut']);
   });
 
   it('marks the one the form is set up as now', () => {
