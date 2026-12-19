@@ -184,6 +184,24 @@ export const TEMPLATE_SLIDES: Partial<Record<TemplateKind, readonly TemplateSlid
     { name: '8 · Key Partners', notes: 'Who we rely on.', anchors: ['Key Partners'] },
     { name: '9 · Cost Structure', notes: 'And what it all costs.', anchors: ['Cost Structure'] },
   ],
+  flowchart: [
+    overview('One order, cart to confirmation: start at Checkout and follow the arrows down.'),
+    {
+      name: 'Payment',
+      notes: 'The card form, the charge and the one question that can send it back: Payment OK?',
+      anchors: ['Enter card details', 'Show card error'],
+    },
+    {
+      name: 'Fulfilment',
+      notes: 'In stock or back-ordered, every order ends at the receipt and Order placed.',
+      anchors: ['In stock?', 'Back-order item', 'Order placed'],
+    },
+    {
+      name: 'The key',
+      notes: 'Each shape means one thing, so the flow reads cold.',
+      anchors: ['Key'],
+    },
+  ],
   pyramid: [
     overview('Strategy on a page, read top down.'),
     {

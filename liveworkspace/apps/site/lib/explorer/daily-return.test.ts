@@ -26,6 +26,8 @@ beforeEach(async () => {
   fetchMock = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
   vi.stubGlobal('fetch', fetchMock);
   localStorage.clear();
+  // The cookie choice is Accept (telemetry.md "Consent first"); a test below takes it back.
+  document.cookie = 'lw_consent=1;path=/';
   host.app = 'liveplanner';
   vi.resetModules();
   telemetry = await import('./telemetry');
@@ -41,6 +43,15 @@ afterEach(() => {
 });
 
 describe("the Explorer's daily return on an app's address", () => {
+  it('keeps no stamp and counts nothing before the cookie choice is Accept', () => {
+    document.cookie = 'lw_consent=;path=/;max-age=0';
+    localStorage.setItem(KEY, '2026-10-24');
+    dailyReturn.trackExplorerDailyReturn(false);
+    expect(localStorage.getItem(KEY)).toBe('2026-10-24');
+    vi.advanceTimersByTime(TELEMETRY_FLUSH_DELAY_MS);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("counts the app's return from its own origin, once a day, on the editor's key", () => {
     localStorage.setItem(KEY, '2026-10-24');
     dailyReturn.trackExplorerDailyReturn(false);

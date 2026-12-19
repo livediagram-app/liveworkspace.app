@@ -8,7 +8,7 @@ import { createIndexApi } from '../index-api';
 import { environmentOf, googleConfig, publicOrigin, type Env } from '../env';
 import { workerRasterise } from '../thumbnail';
 import type { OpenTarget } from '../open';
-import { Mirror, type SignalChange } from './mirror';
+import { Mirror, type SignalChange, type TeamAdmin } from './mirror';
 import { MirrorStore } from './store';
 
 export class DriveMirror extends DurableObject<Env> {
@@ -63,6 +63,38 @@ export class DriveMirror extends DurableObject<Env> {
   async disconnect(personId: string): Promise<boolean> {
     const had = await this.mirror.disconnect(personId);
     // Nothing of the person's is kept: the object's storage goes whole.
+    if (had) {
+      await this.ctx.storage.deleteAll();
+      this.store.forgetSchema();
+    }
+    return had;
+  }
+
+  // A team's mirror (drive.md "A team's mirror"), by `team:<teamId>`.
+  connectTeam(
+    key: string,
+    admin: TeamAdmin,
+    code: string,
+    redirectUri: string,
+    folderName: string,
+  ) {
+    return this.mirror.connectTeam(key, admin, code, redirectUri, folderName);
+  }
+
+  teamTakenBy(key: string, adminId: string) {
+    return this.mirror.teamTakenBy(key, adminId);
+  }
+
+  teamSummary(key: string, viewerId: string) {
+    return this.mirror.teamSummary(key, viewerId);
+  }
+
+  renameTeamFolder(key: string, actorId: string, folderName: string) {
+    return this.mirror.renameTeamFolder(key, actorId, folderName);
+  }
+
+  async disconnectTeam(key: string, actorId: string): Promise<boolean> {
+    const had = await this.mirror.disconnectTeam(key, actorId);
     if (had) {
       await this.ctx.storage.deleteAll();
       this.store.forgetSchema();

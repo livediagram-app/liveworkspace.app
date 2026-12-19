@@ -24,10 +24,14 @@ export type ConnectOutcome =
   | { outcome: 'no_refresh_token' }
   | { outcome: 'google_failed' };
 
+/** A team's connect (team.ts): who is connecting it, their name now, and the folder's name they chose. */
+export type TeamConnect = { by: string; name: string; folderName: string };
+
 export async function connect(
   rt: Runtime,
   code: string,
   redirectUri: string,
+  team?: TeamConnect,
 ): Promise<ConnectOutcome> {
   const { deps, personId, tokens } = rt;
   const { store, google } = deps;
@@ -53,6 +57,33 @@ export async function connect(
     }
   }
   const key = (await importDriveKey(deps.tokenKey))!;
+  if (otherAccount && team) {
+    // A team's mirror has no Switch dialog: another Google account starts a fresh folder in its Drive, the old one
+    // left where it is (drive.md "When the connecting admin leaves or revokes access").
+    tokens.reset();
+    store.clearRows();
+    store.updateConnection({
+      sealedRefresh: await sealRefreshToken(key, personId, exchange.refreshToken!),
+      googleAccount: account,
+      status: 'ok',
+      rootId: null,
+      rootName: null,
+      pageToken: null,
+      backoff: NO_BACKOFF,
+      progress: null,
+      syncing: false,
+    });
+    store.setTeam({
+      teamId: rt.team!.id,
+      connectedBy: team.by,
+      connectedByName: team.name,
+      folderName: team.folderName,
+    });
+    tokens.prime(exchange.accessToken, exchange.expiresAt);
+    await started(rt);
+    driveLog('connect', { person: personId, outcome: 'team-new-account' });
+    return { outcome: 'connected' };
+  }
   if (otherAccount) {
     if (connection.pendingSealed) await tokens.revokeSealed(personId, connection.pendingSealed);
     const until = now + DRIVE_ACCOUNT_SWITCH_TTL_MS;
@@ -85,22 +116,36 @@ export async function connect(
       connectedAt: now,
     });
   }
+  if (team) {
+    store.setTeam({
+      teamId: rt.team!.id,
+      connectedBy: team.by,
+      connectedByName: team.name,
+      folderName: team.folderName,
+    });
+  }
   tokens.prime(exchange.accessToken, exchange.expiresAt);
   await started(rt);
   driveLog('connect', { person: personId, outcome: connection ? 'reconnected' : 'connected' });
   return { outcome: 'connected' };
 }
 
-// A connection that is (again) live: the index's flag, so it signals the person's changes; the push channel; and the
-// first pass now.
+// A connection that is (again) live: the index's flag, so it signals the person's changes (a team's, with its audit
+// row); the push channel (a person's only: a team's mirror reads nothing back); and the first pass now.
 async function started(rt: Runtime): Promise<void> {
+  const team = rt.team ? rt.deps.store.team() : null;
   try {
-    await rt.deps.index.setMirrored(rt.personId, true);
+    if (rt.team && team)
+      await rt.deps.index.setTeamMirrored(rt.team.id, 'connected', {
+        actorId: team.connectedBy,
+        folderName: team.folderName,
+      });
+    else await rt.deps.index.setMirrored(rt.personId, true);
   } catch (err) {
     // The fallback check covers a person the index doesn't signal for.
     driveWarn('flag-failed', { person: rt.personId, error: errorKind(err) });
   }
-  await maintainChannel(rt);
+  if (!rt.team) await maintainChannel(rt);
   await rt.deps.scheduler.setAlarm(rt.deps.now());
 }
 

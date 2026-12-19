@@ -7,7 +7,9 @@
 //   once the opened project has rendered and the page is idle, so a first open does not wait.
 // - What the warm paint draws at once (WARM_PAINT_CODE): drawn as lazy panels (@liveworkspace/ui/lazy-panel), so with
 //   their code in they draw in the paint's own commit.
+import { createElement } from 'react';
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import { FillTabPending } from '@/components/plan/FillTabPending';
 
 const loadTableView = () => import('@/components/canvas/TableView').then((m) => m.TableView);
@@ -37,8 +39,23 @@ export const PlanBoardView = lazyPanel(
 
 export const PROJECT_CONTENT_CODE = [loadTableView] as const;
 
+// The session tools' views (docs/specs/012-collaboration/session-tools.md "The Session strip"), drawn inside Tools by
+// the editor: a lazy panel prefetched below, so a first open of Timer or Vote draws the tool at its own size in its
+// first commit rather than its skeleton first (Work Tracker 1959). A failed load throws to the boundary around it.
+export const SessionPopover = lazyPanel(
+  'SessionPopover',
+  () => import('@/components/canvas/SessionPopover').then((m) => m.SessionPopover),
+  {
+    onFail: 'throw',
+    fallback: function SessionLoading() {
+      return createElement(ToolSkeleton, { label: 'Loading' });
+    },
+  },
+);
+
 export const EDITOR_SURFACE_CODE = [
   loadExplorerPanel,
+  SessionPopover.preload,
   loadEditorSearchPanel,
   loadSessionElementSettings,
   PlanSheetsHost.preload,

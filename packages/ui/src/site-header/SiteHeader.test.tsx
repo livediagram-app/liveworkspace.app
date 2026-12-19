@@ -38,9 +38,12 @@ const makeSiteHeader = (signedIn: boolean) =>
   });
 const SiteHeader = makeSiteHeader(false);
 
-// The bar's right-hand links: everything after the logo (the switcher's stand-in has none).
-const rightLinks = (html: string) =>
-  [...html.slice(html.indexOf('</a>') + 4).matchAll(/<a [^>]*>.*?<\/a>/g)].map((m) => m[0]);
+// The bar's right-hand links: everything after the logo (the switcher's stand-in has none), in the bar itself (the
+// cookie choice above it has its own Privacy Policy link).
+const rightLinks = (page: string) => {
+  const html = page.slice(page.indexOf('<header'));
+  return [...html.slice(html.indexOf('</a>') + 4).matchAll(/<a [^>]*>.*?<\/a>/g)].map((m) => m[0]);
+};
 const nameOf = (a: string) => a.match(/aria-label="([^"]*)"/)?.[1] ?? a.replace(/<[^>]*>/g, '');
 
 // docs/specs/019-marketing/marketing-site.md "Header".

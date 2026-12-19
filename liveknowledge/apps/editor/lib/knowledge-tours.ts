@@ -5,7 +5,7 @@ import { pageTrashStore, trashedCount } from './knowledge/page-trash-store';
 import type { UserPreferences } from './user-preferences';
 
 // The Learn tours (docs/specs/007-editor/knowledge-tours.md; blueprint knowledge-tours.md): their ids in the
-// Learn list's order, each step by id with what it needs to be shown (the step plan), the taken record and the
+// Learn's order, each step by id with what it needs to be shown (the step plan), the taken record and the
 // Settings rerun. Small and copy-free beyond the list's own rows, so the editor can say which tours are on offer, and
 // how long each is, without loading the steps' words (components/tour/knowledge-tour-steps.ts).
 

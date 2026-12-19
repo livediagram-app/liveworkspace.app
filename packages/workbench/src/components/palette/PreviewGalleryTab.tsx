@@ -82,8 +82,14 @@ export function createPreviewGalleryTab({
       items: g.items,
     }));
     const open = groups.some((g) => g.id === group) ? group : (groups[0]?.id ?? null);
-    // By id: a host may hand the same items as new objects each render (Shapes' sides are built afresh).
+    // By id: a host may hand the same items as new objects each render (Shapes' sides are built afresh). An item in
+    // several groups (a shape two notations use, Work Tracker 1965) belongs, for a search, to the first.
     const groupOf = (item: T) => groups.find((g) => g.items.some((t) => t.id === item.id));
+    // Every group's items, each once, in the rail's order: a search lists a shared item once.
+    const everyItem = () => {
+      const seen = new Set<string>();
+      return groups.flatMap((g) => g.items).filter((t) => !seen.has(t.id) && !!seen.add(t.id));
+    };
     const searching = query.trim() !== '';
     // A search's hits by group, in the rail's order, each group's in rank order; a group with no match is left out.
     const hitsByGroup = (items: T[]) =>
@@ -105,7 +111,11 @@ export function createPreviewGalleryTab({
       );
     };
     // The footer names a card only while it is in view: a new group or search clears it back to its hint.
-    const inView = hovered && (searching ? true : groupOf(hovered)?.id === open);
+    const inView =
+      hovered &&
+      (searching
+        ? true
+        : !!groups.find((g) => g.id === open)?.items.some((t) => t.id === hovered.id));
     const shown = hovered && inView ? footerItem(hovered) : null;
     return (
       // Leaving the gallery clears the footer back to its hint.
@@ -116,12 +126,7 @@ export function createPreviewGalleryTab({
           openId={open}
           onOpen={onGroup}
           gallery
-          search={(q) =>
-            search(
-              q,
-              groups.flatMap((g) => g.items),
-            )
-          }
+          search={(q) => search(q, everyItem())}
           renderItems={renderItems}
           query={query}
           onQueryChange={(next) => {

@@ -305,6 +305,7 @@ export { lucideReceipt } from './lucide/receipt';
 export { lucideRecycle } from './lucide/recycle';
 export { lucideRefreshCw } from './lucide/refresh-cw';
 export { lucideRemoveFormatting } from './lucide/remove-formatting';
+export { lucideReplace } from './lucide/replace';
 export { lucideRocket } from './lucide/rocket';
 export { lucideRotateCcw } from './lucide/rotate-ccw';
 export { lucideRotateCw } from './lucide/rotate-cw';

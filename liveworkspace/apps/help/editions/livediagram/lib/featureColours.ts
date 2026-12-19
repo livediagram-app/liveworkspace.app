@@ -75,6 +75,8 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'live-status': '#10b981',
   'data-links': '#0ea5e9',
   'choosing-fonts': '#0284c7',
+  // Canvas category: Find & Replace
+  'find-and-replace': '#0369a1',
   // Canvas category: Undo / Redo
   undo: '#0ea5e9',
   redo: '#06b6d4',

@@ -5,8 +5,10 @@ const KEY = 'liveplanner:v2:last-active-day';
 const DAY = 86_400_000;
 const MON = Date.UTC(2026, 9, 26, 9);
 
-function stubStorage() {
+// The site's cookie choice (telemetry.md "Consent first"): Accept unless a test says otherwise.
+function stubStorage(consent: string | null = 'lw_consent=1') {
   const map = new Map<string, string>();
+  vi.stubGlobal('document', { cookie: consent ?? '' });
   vi.stubGlobal('window', {
     localStorage: {
       getItem: (k: string) => map.get(k) ?? null,
@@ -87,5 +89,34 @@ describe('createDailyReturn', () => {
     });
     createDailyReturn({ storageKey: KEY, report })(false);
     expect(report).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['before the cookie choice is made', null],
+    ['after Decline', 'other=1; lw_consent=0'],
+  ])('reads, writes and reports nothing %s', (_when, consent) => {
+    const map = stubStorage(consent);
+    map.set(KEY, '2026-10-25');
+    const report = vi.fn();
+    createDailyReturn({ storageKey: KEY, report, now: () => MON })(true);
+    expect(report).not.toHaveBeenCalled();
+    expect(map.get(KEY)).toBe('2026-10-25');
+    const fresh = stubStorage(consent);
+    createDailyReturn({ storageKey: KEY, report, now: () => MON })(true);
+    expect(fresh.has(KEY)).toBe(false);
+  });
+
+  it('keeps the stamp once accepted, read from the cookie among others', () => {
+    const map = stubStorage('a=b; lw_consent=1; c=d');
+    createDailyReturn({ storageKey: KEY, report: vi.fn(), now: () => MON })(false);
+    expect(map.get(KEY)).toBe('2026-10-26');
+  });
+
+  it('takes a consent check of its own', () => {
+    const map = stubStorage(null);
+    createDailyReturn({ storageKey: KEY, report: vi.fn(), now: () => MON, consented: () => true })(
+      false,
+    );
+    expect(map.get(KEY)).toBe('2026-10-26');
   });
 });

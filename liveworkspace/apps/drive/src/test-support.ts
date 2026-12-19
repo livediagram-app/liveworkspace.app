@@ -15,7 +15,7 @@ import {
 import { fakePngBase64Url, FakeGoogle } from '@liveworkspace/drive/fake-google';
 import { IndexError } from '@liveworkspace/index-client';
 import type { AppDoors, ImportAnswer } from './app-doors';
-import type { IndexApi, PersonIndex, Picture } from './index-api';
+import type { IndexApi, PersonIndex, Picture, TeamAccess, TeamDriveAudit } from './index-api';
 import type { Scheduler } from './mirror/context';
 import type { Charge } from './mirror/meter';
 import { Mirror } from './mirror/mirror';
@@ -88,6 +88,14 @@ class FakeIndex implements IndexApi {
   wholeReads = 0;
   // Rows to a list page (the real index's LIST_LIMIT_MAX); a test makes it smaller for a picture of many pages.
   pageSize = 200;
+  // A team's mirror (drive.md "A team's mirror"): who runs each team now (accounts' answer; `adminsUnknown` when it
+  // can't say), people's names, each team's flag, the audit rows sent with it, and whom each team read acted as.
+  admins = new Map<string, Set<string>>();
+  adminsUnknown = false;
+  names = new Map<string, string>();
+  teamFlags = new Map<string, boolean>();
+  teamAudit: ({ teamId: string; change: string } & TeamDriveAudit)[] = [];
+  teamReadsAs: { teamId: string; adminId: string }[] = [];
   private readonly clock: Clock;
   private seq = 0;
 
@@ -265,6 +273,35 @@ class FakeIndex implements IndexApi {
         return item && item.trashedAt === null ? { app: item.app } : null;
       },
     };
+  }
+
+  // The index's team reads: here the same work as a person's (the fake holds one space), noting whom it acted as.
+  forTeam(teamId: string, adminId: string, meter?: Charge): PersonIndex {
+    this.teamReadsAs.push({ teamId, adminId });
+    return this.forPerson(adminId, meter);
+  }
+
+  async teamAdmin(teamId: string, personId: string, meter?: Charge): Promise<boolean | null> {
+    meter?.charge();
+    this.requests += 1;
+    if (this.adminsUnknown) return null;
+    return this.admins.get(teamId)?.has(personId) ?? false;
+  }
+
+  async teamAccess(teamId: string, personId: string): Promise<TeamAccess> {
+    return {
+      admin: await this.teamAdmin(teamId, personId),
+      name: this.names.get(personId) ?? null,
+    };
+  }
+
+  async setTeamMirrored(
+    teamId: string,
+    change: 'connected' | 'renamed' | 'disconnected',
+    audit: TeamDriveAudit,
+  ) {
+    this.teamAudit.push({ teamId, change, ...audit });
+    this.teamFlags.set(teamId, change !== 'disconnected');
   }
 
   async setMirrored(personId: string, mirrored: boolean) {

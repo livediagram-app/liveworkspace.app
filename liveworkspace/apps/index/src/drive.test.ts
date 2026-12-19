@@ -2,14 +2,14 @@
 // for a person on their personal items only, in every app; the drive_mirrored flag; and the change signal.
 import type { Folder, Item, ShareLink } from '@liveworkspace/index-client';
 import { describe, expect, it } from 'vitest';
-import { DRIVE_SIGNAL_ITEMS_MAX, sendDriveSignals } from './drive';
+import { DRIVE_SIGNAL_ITEMS_MAX, handleTeamDriveFlag, sendDriveSignals } from './drive';
 import { sweep } from './purge';
 import { body, call, h, makeItem, person, settle, useHarness } from './test-support';
 
 type DriveCall = {
   url: string;
   headers: Headers;
-  body: { personId: string; at: number; itemIds?: string[]; full?: boolean };
+  body: { personId?: string; teamId?: string; at: number; itemIds?: string[]; full?: boolean };
 };
 
 const driveCalls: DriveCall[] = [];
@@ -55,7 +55,7 @@ const flag = (personId: string, method: string, key = 'drive-key') =>
 // Every signal so far, after the responses' waitUntil work; cleared for the next step.
 async function signalled(): Promise<string[]> {
   await settle();
-  const people = driveCalls.map((c) => c.body.personId);
+  const people = driveCalls.map((c) => c.body.personId ?? `team:${c.body.teamId}`);
   driveCalls.length = 0;
   return people;
 }
@@ -397,5 +397,235 @@ describe('the change signal', () => {
       .run(longAgo, a1.id, a2.id, e1.id);
     expect((await sweep(h.db.env)).purged).toBe(3);
     expect(await signalled()).toEqual(['user_a']);
+  });
+});
+
+// A team's mirror (liveworkspace/docs/specs/005-drive/drive.md "A team's mirror"): the index reads a team's work for
+// it, read-only; the team's flag with its audit rows; and the team's change signal.
+const asTeamMirror = (path: string, options: { method?: string; body?: unknown } = {}) =>
+  asDrive(path, { ...options, headers: { 'X-Index-Drive-Team': 'team_1' } });
+
+const teamFlag = (method: string, flagBody?: unknown, key = 'drive-key') =>
+  call('/app/teams/team_1/drive', {
+    method,
+    auth: key,
+    ...(flagBody !== undefined ? { body: flagBody } : {}),
+  });
+
+const auditRows = () =>
+  h.db.sql
+    .prepare('SELECT team_id, type, app, actor_id, detail FROM team_audit_events ORDER BY rowid')
+    .all();
+
+describe('the Drive mirror acting for a team', () => {
+  it('reads that team’s items, folders and Trash, and nothing of the admin’s own', async () => {
+    const ada = await person('user_a', { teams: [{ id: 'team_1' }, { id: 'team_2' }] });
+    const teamItem = await makeItem(ada.auth, { teamId: 'team_1', title: 'Team plan' });
+    const binned = await makeItem(ada.auth, { teamId: 'team_1', title: 'Old' });
+    await call(`/items/${binned.id}`, { method: 'DELETE', auth: ada.auth });
+    const other = await makeItem(ada.auth, { teamId: 'team_2', title: 'Other team' });
+    const own = await makeItem(ada.auth, { title: 'Mine' });
+    await call('/folders', {
+      method: 'POST',
+      auth: ada.auth,
+      body: { name: 'T', teamId: 'team_1' },
+    });
+    await call('/folders', { method: 'POST', auth: ada.auth, body: { name: 'Mine' } });
+
+    const items = await body<{ items: Item[] }>(await asTeamMirror('/items?team=team_1'));
+    expect(items.items.map((i) => i.id)).toEqual([teamItem.id]);
+    // Whatever the query names, the list is the team's.
+    const unnamed = await body<{ items: Item[] }>(await asTeamMirror('/items'));
+    expect(unnamed.items.map((i) => i.id)).toEqual([teamItem.id]);
+    const trash = await body<{ items: Item[] }>(await asTeamMirror('/trash?team=team_1'));
+    expect(trash.items.map((i) => i.id)).toEqual([binned.id]);
+    const folders = await body<{ folders: Folder[] }>(await asTeamMirror('/folders'));
+    expect(folders.folders.map((f) => f.name)).toEqual(['T']);
+    expect((await asTeamMirror(`/items/${teamItem.id}`)).status).toBe(200);
+    expect((await asTeamMirror(`/items/${other.id}`)).status).toBe(404);
+    expect((await asTeamMirror(`/items/${own.id}`)).status).toBe(404);
+  });
+
+  it('never writes: every other method answers 404', async () => {
+    const ada = await person('user_a', { teams: [{ id: 'team_1' }] });
+    const teamItem = await makeItem(ada.auth, { teamId: 'team_1' });
+    const rename = await asTeamMirror(`/items/${teamItem.id}`, {
+      method: 'PATCH',
+      body: { title: 'x' },
+    });
+    expect(rename.status).toBe(404);
+    expect((await asTeamMirror(`/items/${teamItem.id}`, { method: 'DELETE' })).status).toBe(404);
+    const made = await asTeamMirror('/folders', {
+      method: 'POST',
+      body: { name: 'N', teamId: 'team_1' },
+    });
+    expect(made.status).toBe(404);
+  });
+
+  it('refuses a malformed team, and a request without the mirror’s key', async () => {
+    const bad = await asDrive('/items', { headers: { 'X-Index-Drive-Team': 'team_1,team_2' } });
+    expect(bad.status).toBe(401);
+    const wrongKey = await asDrive('/items', {
+      key: 'lp-key',
+      headers: { 'X-Index-Drive-Team': 'team_1' },
+    });
+    expect(wrongKey.status).toBe(401);
+  });
+});
+
+describe('a team’s Drive flag', () => {
+  it('is set and cleared with its audit row in one batch, and a rename is logged', async () => {
+    expect((await teamFlag('PUT', { actorId: 'user_a', folderName: 'Acme' })).status).toBe(204);
+    // Set again (a reconnect): the flag keeps its first moment, and the reconnect is logged too.
+    expect((await teamFlag('PUT', { actorId: 'user_a', folderName: 'Acme' })).status).toBe(204);
+    expect(h.db.sql.prepare('SELECT team_id FROM drive_teams').all()).toEqual([
+      { team_id: 'team_1' },
+    ]);
+    const renamed = await teamFlag('PATCH', {
+      actorId: 'user_b',
+      folderName: 'Acme Drive',
+      from: 'Acme',
+    });
+    expect(renamed.status).toBe(204);
+    expect((await teamFlag('DELETE', { actorId: 'user_b', folderName: 'Acme Drive' })).status).toBe(
+      204,
+    );
+    expect(h.db.sql.prepare('SELECT team_id FROM drive_teams').all()).toEqual([]);
+    const rows = auditRows() as { type: string; actor_id: string; detail: string }[];
+    expect(rows.map((r) => [r.type, r.actor_id, JSON.parse(r.detail)])).toEqual([
+      ['drive_connected', 'user_a', { folder: 'Acme' }],
+      ['drive_connected', 'user_a', { folder: 'Acme' }],
+      ['drive_folder_changed', 'user_b', { folder: 'Acme Drive', from: 'Acme' }],
+      ['drive_disconnected', 'user_b', { folder: 'Acme Drive' }],
+    ]);
+  });
+
+  it('refuses another key, a bad team, a bad body and another method', async () => {
+    const ok = { actorId: 'user_a', folderName: 'Acme' };
+    expect((await teamFlag('PUT', ok, 'lp-key')).status).toBe(401);
+    expect(
+      (await call('/app/teams/a:b/drive', { method: 'PUT', auth: 'drive-key', body: ok })).status,
+    ).toBe(400);
+    expect((await teamFlag('PUT', { actorId: 'user_a' })).status).toBe(400);
+    expect((await teamFlag('PUT', { actorId: 'user_a', folderName: '  ' })).status).toBe(400);
+    expect((await teamFlag('PUT', { actorId: 'user_a', folderName: 'x'.repeat(101) })).status).toBe(
+      400,
+    );
+    expect((await teamFlag('PUT', { actorId: 'a:b', folderName: 'Acme' })).status).toBe(400);
+    expect((await teamFlag('PATCH', ok)).status).toBe(400);
+    expect((await teamFlag('POST', ok)).status).toBe(404);
+    expect(auditRows()).toEqual([]);
+  });
+
+  it('answers whether the team is mirrored and whether a person runs it now', async () => {
+    const asked: string[] = [];
+    const runs = async (id: string): Promise<ReadonlySet<string> | null> => (
+      asked.push(id),
+      id === 'user_a' ? new Set(['team_1']) : new Set<string>()
+    );
+    const read = (person: string, admins = runs) =>
+      handleTeamDriveFlag(
+        new Request(`https://index/app/teams/team_1/drive?person=${person}`, {
+          headers: { authorization: 'Bearer drive-key' },
+        }),
+        h.db.env,
+        'team_1',
+        admins,
+      );
+    expect(await body(await read('user_a'))).toEqual({ mirrored: false, admin: true });
+    await teamFlag('PUT', { actorId: 'user_a', folderName: 'Acme' });
+    expect(await body(await read('user_a'))).toEqual({ mirrored: true, admin: true });
+    expect(await body(await read('user_m'))).toEqual({ mirrored: true, admin: false });
+    expect(await body(await read('user_a', async () => null))).toEqual({
+      mirrored: true,
+      admin: null,
+    });
+    expect(asked).toEqual(['user_a', 'user_a', 'user_m']);
+    expect((await read('guest_1')).status).toBe(400);
+    // With its name, when asked: accounts' name now, or null.
+    const withName = (
+      names: (ids: readonly string[]) => Promise<ReadonlyMap<string, string> | null>,
+    ) =>
+      handleTeamDriveFlag(
+        new Request('https://index/app/teams/team_1/drive?person=user_a&name=1', {
+          headers: { authorization: 'Bearer drive-key' },
+        }),
+        h.db.env,
+        'team_1',
+        runs,
+        names,
+      );
+    expect(await body(await withName(async () => new Map([['user_a', 'Ada Lovelace']])))).toEqual({
+      mirrored: true,
+      admin: true,
+      name: 'Ada Lovelace',
+    });
+    expect(await body(await withName(async () => null))).toEqual({
+      mirrored: true,
+      admin: true,
+      name: null,
+    });
+    expect((await read('')).status).toBe(400);
+  });
+});
+
+describe('a team’s change signal', () => {
+  it('tells a flagged team’s mirror of its items and folders, and both sides of a move', async () => {
+    driveCalls.length = 0;
+    const ada = await person('user_a', { teams: [{ id: 'team_1' }] });
+    const who = async () => {
+      await settle();
+      const out = driveCalls.map((c) => c.body.teamId ?? c.body.personId);
+      driveCalls.length = 0;
+      return out;
+    };
+    // No flag: nothing is sent.
+    await makeItem(ada.auth, { teamId: 'team_1' });
+    expect(await who()).toEqual([]);
+
+    await teamFlag('PUT', { actorId: 'user_a', folderName: 'Acme' });
+    await flag('user_a', 'PUT');
+    const item = await makeItem(ada.auth, { teamId: 'team_1' });
+    expect(await who()).toEqual(['team_1']);
+    await call(`/items/${item.id}`, { method: 'PATCH', auth: ada.auth, body: { title: 'R' } });
+    await settle();
+    expect(driveCalls[0]!.body).toEqual({ teamId: 'team_1', at: expect.any(Number) });
+    driveCalls.length = 0;
+    await call('/folders', {
+      method: 'POST',
+      auth: ada.auth,
+      body: { name: 'T', teamId: 'team_1' },
+    });
+    expect(await who()).toEqual(['team_1']);
+    // Out of the team, then back: each side hears of it, the item named.
+    await call(`/items/${item.id}`, { method: 'PATCH', auth: ada.auth, body: { teamId: null } });
+    await settle();
+    expect(
+      driveCalls.map((c) => c.body).sort((a, b) => (a.teamId ? -1 : b.teamId ? 1 : 0)),
+    ).toEqual([
+      { teamId: 'team_1', at: expect.any(Number), itemIds: [item.id] },
+      { personId: 'user_a', at: expect.any(Number), itemIds: [item.id] },
+    ]);
+    driveCalls.length = 0;
+    await call(`/items/${item.id}`, {
+      method: 'PATCH',
+      auth: ada.auth,
+      body: { teamId: 'team_1' },
+    });
+    expect((await who()).sort()).toEqual(['team_1', 'user_a']);
+    // A content save of a team item.
+    const push = await call(`/app/items/${item.id}/summary`, {
+      method: 'PUT',
+      auth: 'lp-key',
+      headers: { 'X-Index-App': 'liveplanner' },
+      body: { summary: { elements: 1 }, updatedAt: Date.now() + 60_000 },
+    });
+    expect(push.status).toBe(204);
+    expect(await who()).toEqual(['team_1']);
+    // The team's Trash emptied.
+    await call(`/items/${item.id}`, { method: 'DELETE', auth: ada.auth });
+    expect(await who()).toEqual(['team_1']);
+    await call('/trash?team=team_1', { method: 'DELETE', auth: ada.auth });
+    expect(await who()).toEqual(['team_1']);
   });
 });

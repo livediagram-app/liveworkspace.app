@@ -267,7 +267,7 @@ type UserPreferences = {
   notifyInviteResponse?: boolean;
 
   // The Learn tours (docs/specs/007-editor/knowledge-tours.md): the tours taken (started, then finished or
-  // skipped), in the order taken. Feeds the Learn list's Done ticks, whether the button is drawn, and Settings'
+  // skipped), in the order taken. Feeds Learn's Done ticks, whether the button is drawn, and Settings'
   // row per tour (inverted: on means not in it). Read through lib/knowledge-tours.
   knowledgeTours?: KnowledgeTourId[];
   // Counts every Learn tour as taken: Settings' Learn Tours switch, off, writes it with every tour listed.

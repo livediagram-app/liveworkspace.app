@@ -512,11 +512,35 @@ export const SEARCH_RESULTS_PICKED = chart(
   'A command, element or help result chosen.',
 );
 
+// Find & Replace in the footer's Tools (livediagram docs/specs/007-editor/find-and-replace.md "Telemetry"): opened, one
+// match replaced, and a Replace All that changed something. Never the words, a count or an id.
+export const FIND_REPLACE_OPENED = chart(
+  'UI',
+  'Opened',
+  'Find & Replace Opened',
+  'Find & Replace opened in Tools, or with Alt+Shift+F.',
+  { types: ['FindReplace'] },
+);
+
+export const FIND_REPLACE_USED = chart(
+  'UI',
+  'Used',
+  'Find & Replace Used',
+  'One match replaced, or every match with Replace All.',
+  { types: ['FindReplace', 'FindReplaceAll'] },
+);
+
 export const EDITOR_SEARCH: MetricStack = {
   stack: true,
   title: 'Editor Search',
-  blurb: 'The search panel: opened, searched, and a result picked.',
-  members: [SEARCH_OPENED, SEARCH_QUERIES, SEARCH_RESULTS_PICKED],
+  blurb: 'The search panel (opened, searched, a result picked) and Find & Replace.',
+  members: [
+    SEARCH_OPENED,
+    SEARCH_QUERIES,
+    SEARCH_RESULTS_PICKED,
+    FIND_REPLACE_OPENED,
+    FIND_REPLACE_USED,
+  ],
   headline: SEARCH_OPENED,
 };
 
@@ -943,6 +967,8 @@ OPENED_HOMES.push((t) => t !== null && DIAGRAMS_AND_PLANS_OPENED.has(t));
 // Suggestions have a stack each (_shared/suggestion-metrics.ts).
 OPENED_HOMES.push(isSuggestionType);
 OPENED_HOMES.push((t) => t === 'ItemCall' || t === 'Meetings' || t === 'MeetingSummary');
+// Find & Replace sits with Editor Search (FIND_REPLACE_OPENED).
+OPENED_HOMES.push((t) => t === 'FindReplace');
 
 export const OTHER_OPENED = chart(
   'UI',

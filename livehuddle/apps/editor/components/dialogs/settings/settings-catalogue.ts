@@ -1,4 +1,4 @@
-import { DATA_EXPORT_CATEGORY } from '@liveworkspace/settings/account';
+import { DATA_EXPORT_CATEGORY, COOKIE_CHOICE_ROW_TEXT } from '@liveworkspace/settings/account';
 import {
   readUnusedImageChoice,
   withUnusedImageChoice,
@@ -706,6 +706,8 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         write: (p, v) => ({ ...p, telemetryEnabled: v }),
         event: { category: 'UI', on: 'TelemetryOn', off: 'TelemetryOff' },
       },
+      // Cookie Choice: the notice's Accept and Decline in place (Work Tracker 1946).
+      { kind: 'cookieChoice', ...COOKIE_CHOICE_ROW_TEXT },
     ],
   },
 ];

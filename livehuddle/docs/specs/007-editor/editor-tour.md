@@ -10,7 +10,7 @@ livediagram's Diagram tour and Draw tour are not part of livehuddle (cut with Di
 
 ## Where it appears
 
-**The button reads Learn** in every app (owner, 2026-11-16), whichever tour it offers: it has no hover card; the tour's own name ("Start Draw Tour", "Watch It Built") is in its accessible name, "Learn, <tour name>". Icon only on a phone, as before.
+**The button reads Learn** in every app (owner, 2026-11-16), whichever tour it offers: it has no hover card, and its accessible name is "Learn", for what it opens (the curriculum modal, Work Tracker 1938). Icon only on a phone, as before.
 
 - **The footer's Learn button is the one way in.** Every tour (the Workshop tour, the element tours, the avatar
   tour) is started from one button in the editor's bottom bar, left of Tools:

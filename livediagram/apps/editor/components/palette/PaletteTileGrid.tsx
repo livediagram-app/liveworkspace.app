@@ -25,7 +25,7 @@ export type PaletteTileActions = {
   beginPolygon: () => void;
   addArrow: (
     ends?: import('@livediagram/document').ArrowEnds,
-    flow?: import('@livediagram/document').BpmnFlow,
+    flow?: import('@livediagram/document').ConnectorFlow,
   ) => void;
   // Optional fill + kind: the Event Storming tiles pass their note kind's
   // canonical colour and the kind itself (which routes the note onto its

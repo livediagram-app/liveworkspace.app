@@ -76,8 +76,8 @@ a text element under the symbol, as bpmn.io keeps an external label. So does gra
 
 ## The palette
 
-One side, **BPMN**, of Diagram mode's **Shapes** gallery: no new category, no new toolbar button. Shapes' switch reads
-Basic, Flowchart, **BPMN**, Other ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Shapes category", Work
+One side, **BPMN**, of Diagram mode's **Shapes** gallery: no new category, no new toolbar button. Its rail reads
+Basic, Flowchart, **BPMN**, UML, Entity Relationship and on to Other ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Shapes category", Work
 Tracker 1918), and the gallery reopens on the side last used, in this browser. Until 2026-12-18 it was an optional
 group at the end of the flyout, closed until opened. The Shapes search, the palette's Search and the Search panel
 find its tiles whichever side shows. Workshop's Shapes has no BPMN tiles, so no BPMN side. Its tiles, each a [shape variant](../010-palette/build-category.md) placed by the one variant path every placement takes

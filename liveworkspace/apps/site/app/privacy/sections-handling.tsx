@@ -1,6 +1,7 @@
 // The privacy policy's sections on cookies, messages, exports, providers and retention (page.tsx).
 import type { LegalSection } from '@/components/LegalPage';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
+import { CookieSettingsButton } from '@liveworkspace/ui/consent';
 
 export const HANDLING_SECTIONS: LegalSection[] = [
   {
@@ -39,15 +40,24 @@ export const HANDLING_SECTIONS: LegalSection[] = [
           <li>
             <strong>Local storage.</strong> The apps keep your guest id, your preferences (also
             saved to our database so they follow you), your Community key, the passwords you have
-            entered for share links (so you aren&rsquo;t asked again) and the day you last used the
-            app (for the anonymous count of returning visitors) in your browser&rsquo;s local
-            storage, documents in Offline Mode in its IndexedDB, and short-lived sign-in state in
-            its session storage. liveworkspace.app keeps your light or dark choice there.
+            entered for share links (so you aren&rsquo;t asked again) and, only if you accept it in
+            the cookie choice, the day you last used the app (for the anonymous count of returning
+            visitors) in your browser&rsquo;s local storage, documents in Offline Mode in its
+            IndexedDB, and short-lived sign-in state in its session storage. liveworkspace.app keeps
+            your light or dark choice there.
           </li>
           <li>
             <strong>Where you came from.</strong> Each app and liveworkspace.app may also keep the
             first-touch cookie described under anonymous product analytics, which holds no id and is
-            never shared.
+            never shared, only if you accept it.
+          </li>
+          <li>
+            <strong>Your cookie choice.</strong> Each app and liveworkspace.app ask once, in a small
+            notice in the bottom corner of the page, before keeping the first-touch cookie or the
+            day you last used the app, and remember your answer in a cookie for a year. You can
+            change it at any time in{' '}
+            <CookieSettingsButton className="cursor-pointer font-medium underline underline-offset-2" />{' '}
+            or in each app&rsquo;s Settings &rsaquo; Privacy.
           </li>
         </ul>
         <p>We do not use advertising or tracking cookies.</p>

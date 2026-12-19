@@ -163,6 +163,38 @@ elements' layer instead.
 - **A real change arriving mid-gesture** for an element being dragged updates the document beneath
   the preview; the release then writes the dragged result over it, as today.
 
+## Dropping into a container
+
+Every container shows the drop the same way (Work Tracker 1961): a frame, a lane, a boundary, a stack, and a closed
+shape whose Container switch is on ([Container shapes](../009-elements/container-shapes.md)).
+
+- **It lights only when the drop would land inside.** While an element is dragged, the container that would hold it
+  if it were let go now has its outline lit in the selection blue with a soft halo that follows its own silhouette.
+  "Would hold it" is the containment rule itself, the one the board applies once the element lands: its centre
+  inside, the smallest container of strictly greater area (a stack also of equal area), the tie rule on a tie. A
+  container moving with the drag never lights, so a frame dragged with its contents lights nothing of its own.
+- **Only one container lights**, the innermost: a card dropped in a stack inside a boundary inside a frame lights the
+  stack.
+- **Nothing lights when the drop would not land inside:** over open ground; for a mind node that has a parent (it
+  stays with its parent wherever it is dropped); for an icon released on a container that takes an inline icon (it
+  folds into it as its icon, [Canvas and palette](canvas-and-palette.md) inline icons); while an insert-between slot
+  is open (the slot is the placement).
+- **From the canvas and from the palette alike.** A canvas drag asks with the dragged element (the one under the
+  pointer in a multi-selection) where the move puts it, snaps included. A palette drag of a shape or a sticky note asks
+  with the footprint its ghost draws, centred where the drop will put it, snap included, landing after every element
+  on the board. A palette icon, sticker or file shows no ghost and so lights nothing.
+- **It clears** on leaving the container, on the drop, on Escape, on a cancelled gesture (a second finger, a pointer
+  cancel), and when a palette drag leaves the canvas or the window.
+- **One path for every kind.** The canvas drag and the palette drag ask one function, which reads the shared
+  containment rule (`holderAmong` in `@liveworkspace/element-model`), so a new container kind lights the moment the
+  rule holds it, with nothing of its own to add.
+- **Off the per-frame path.** What a drag can drop into (the containers not moving, smallest first) is worked out once
+  per drag; each frame scans that list, O(containers), and a board without a container exits at once. The light is
+  an attribute on the container's own node, so no element re-renders: a 300+ element tab drags as it did.
+- Light and dark canvases use the selection's own blue, and reduced motion changes nothing (no transition). The
+  light is local to the person dragging; peers see the element land, not the light. Viewers cannot drag, so never see
+  it.
+
 ## What does not change
 
 - Snapping, alignment guides, the Shift constraints, lanes, the insert-between preview,

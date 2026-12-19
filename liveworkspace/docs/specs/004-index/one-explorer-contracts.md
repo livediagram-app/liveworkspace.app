@@ -1350,8 +1350,10 @@ The index's half of [drive.md](../005-drive/drive.md) "Contracts > The index" (`
   item made, renamed, moved (between folders, or into or out of a team, which signals its personal owner),
   trashed, restored, copied or purged (one by one, the Trash emptied, or the daily sweep, which also signals for
   the empty items it trashes), a folder made, renamed, moved or deleted, a guest's work merged into the account,
-  and a summary push that raised the item's `updatedAt`. A team's item or folder never signals. The request
-  collects the people it touched; one primary-key read of `drive_people` picks out the flagged ones. A failed
+  and a summary push that raised the item's `updatedAt`. A team's item or folder signals its team, when the team
+  has a mirror ([drive.md "A team's mirror"](../005-drive/drive.md#a-teams-mirror)): `{ teamId, at, itemIds?,
+full? }`, and a move into or out of a team signals both sides. The request collects the people and teams it
+  touched; one primary-key read each of `drive_people` and `drive_teams` picks out the flagged ones. A failed
   call is logged (`index: drive-signal failed`, with the status) and dropped. Without the binding nothing is
   read or sent.
 

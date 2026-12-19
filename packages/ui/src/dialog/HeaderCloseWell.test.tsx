@@ -51,6 +51,33 @@ describe('HeaderCloseWell', () => {
     expect(hairline(container)).toBeNull();
   });
 
+  // close-button.md "In a compact panel header": the 20px ghost `?` of the header's reset and minimise, no well,
+  // its tap area still 44px on a touch screen.
+  it('is the compact `?` with no well in a compact panel header, light and dark', () => {
+    const { container } = render(<HeaderCloseWell size="compact" help={help} />);
+    const wrap = container.querySelector<HTMLElement>('[data-header-close-well]')!;
+    expect(wrap.dataset.size).toBe('compact');
+    expect(wrap.className).not.toMatch(/\bh-11\b|bg-slate-900/);
+    const link = screen.getByRole('link', { name: 'Learn about Import' });
+    expect(link.className).toMatch(/\bsize-5\b/);
+    expect(link.className).toMatch(/\btouch-target\b/);
+    expect(link.className).toMatch(/\btext-slate-400\b/);
+    expect(link.className).toMatch(/\bdark:text-slate-300\b/);
+    expect(link.className).not.toMatch(/\bsize-11\b|rounded-l-full/);
+  });
+
+  it('draws nothing compact with no Help', () => {
+    const { container } = render(<HeaderCloseWell size="compact" />);
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('lets a Help link set its own size outside a pill', () => {
+    render(<HeaderHelpLink href="/help/x/" title="Learn about X" size="compact" tone="dark" />);
+    const link = screen.getByRole('link', { name: 'Learn about X' });
+    expect(link.className).toMatch(/\bsize-5\b/);
+    expect(link.className).toMatch(/\btext-white\/80\b/);
+  });
+
   it('is the plain close when there is no Help, with no well or hairline', () => {
     const { container } = render(<HeaderCloseWell onClose={() => {}} />);
     const close = screen.getByRole('button', { name: 'Close' });

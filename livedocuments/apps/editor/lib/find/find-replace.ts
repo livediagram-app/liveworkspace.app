@@ -13,58 +13,18 @@ import {
   type Tab,
   type TextRun,
 } from '@livedocuments/document';
+import {
+  replaceInRuns,
+  replaceInString,
+  type TextRange,
+} from '@liveworkspace/workbench/lib/find/replace-text';
 import type { FindMatch } from './find-matches';
 import type { FindCell, FindTarget } from './find-targets';
 
-type Range = readonly [number, number];
+// The swaps themselves are shared with every editor's Replace (@liveworkspace/workbench/lib/find/replace-text).
+export { replaceInRuns, replaceInString };
 
-/** Runs with each range of their joined text swapped for `by`, which takes the formatting of the run the range
- *  starts in. `ranges` are sorted, never overlapping and inside the text. One pass over the runs. The caller
- *  normalises (empty runs dropped, neighbours of one format merged). */
-export function replaceInRuns<R extends { text: string }>(
-  runs: readonly R[],
-  ranges: readonly Range[],
-  by: string,
-): R[] {
-  const out: R[] = [];
-  let r = 0;
-  let pos = 0;
-  for (const run of runs) {
-    const end = pos + run.text.length;
-    let text = '';
-    let at = pos;
-    while (r < ranges.length && ranges[r]![0] < end) {
-      const [s, e] = ranges[r]!;
-      if (s >= at) {
-        text += run.text.slice(at - pos, s - pos);
-        // The new words land where the range starts, in this run's formatting.
-        text += by;
-      }
-      if (e > end) {
-        // The range runs on into the next runs: their text up to its end goes.
-        at = end;
-        break;
-      }
-      at = e;
-      r += 1;
-    }
-    if (at < end) text += run.text.slice(at - pos);
-    out.push({ ...run, text });
-    pos = end;
-  }
-  return out;
-}
-
-/** A plain string with each range swapped for `by`. */
-export function replaceInString(text: string, ranges: readonly Range[], by: string): string {
-  let out = '';
-  let at = 0;
-  for (const [s, e] of ranges) {
-    out += text.slice(at, s) + by;
-    at = e;
-  }
-  return out + text.slice(at);
-}
+type Range = TextRange;
 
 // The ranges to swap in one block: its one text's, or each table cell's (by `cellKey`).
 type BlockEdit = { whole?: readonly Range[]; cells?: Map<string, readonly Range[]> };

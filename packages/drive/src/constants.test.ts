@@ -15,7 +15,10 @@ import {
   DRIVE_STATE_TTL_MS,
   DRIVE_THUMBNAIL_PX,
   driveRootName,
+  driveTeamFolderName,
+  DRIVE_TEAM_FOLDER_NAME_MAX,
   GOOGLE_CALL_TIMEOUT_MS,
+  readTeamFolderName,
   isDriveId,
 } from './constants';
 
@@ -79,5 +82,23 @@ describe('the cadence (liveworkspace/docs/specs/005-drive/drive.md "Cadence")', 
       expect(key.startsWith('lw')).toBe(true);
       expect(key.length).toBeLessThan(16);
     }
+  });
+});
+
+describe('a team’s folder name', () => {
+  it('offers "<team> (liveworkspace)", cutting a long team name and never the suffix', () => {
+    expect(driveTeamFolderName(' Acme ')).toBe('Acme (liveworkspace)');
+    expect(driveTeamFolderName('  ')).toBe('Team (liveworkspace)');
+    const long = driveTeamFolderName('x'.repeat(200));
+    expect(long).toHaveLength(DRIVE_TEAM_FOLDER_NAME_MAX);
+    expect(long.endsWith(' (liveworkspace)')).toBe(true);
+  });
+
+  it('takes a typed name trimmed, refusing empty, too long or not a string', () => {
+    expect(readTeamFolderName('  Acme ')).toBe('Acme');
+    expect(readTeamFolderName('x'.repeat(DRIVE_TEAM_FOLDER_NAME_MAX))).toHaveLength(100);
+    expect(readTeamFolderName('x'.repeat(DRIVE_TEAM_FOLDER_NAME_MAX + 1))).toBeNull();
+    expect(readTeamFolderName(' ')).toBeNull();
+    expect(readTeamFolderName(3)).toBeNull();
   });
 });

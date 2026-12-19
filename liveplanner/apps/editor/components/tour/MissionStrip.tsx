@@ -169,7 +169,7 @@ export function MissionStrip<Ctx>({
   );
 }
 
-// The strip's frame, shared by the missions and the start panel (TourStart): the name, what sits beside it, End, and
+// The strip's frame, shared by the missions: the name, what sits beside it, End, and
 // the content; floated over the page (a bottom sheet on a phone) or set in a dialog's flow.
 export function StripFrame({
   name,

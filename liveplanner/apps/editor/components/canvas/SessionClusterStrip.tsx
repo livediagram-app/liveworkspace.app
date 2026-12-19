@@ -11,6 +11,7 @@ import { ClusterPopoverSegment } from '@liveworkspace/workbench/components/canva
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { usePublishToolsItems } from '@liveworkspace/workbench/components/chrome/tools-door';
 import { CORNER_ORDER } from '@liveworkspace/workbench/components/chrome/cluster-tools';
+import { usePublishRunningSessionTools } from '@liveworkspace/workbench/components/chrome/running-tools';
 import {
   toolViewSlot,
   useToolViewOpen,
@@ -240,6 +241,16 @@ export function usePublishSessionTools(state: Omit<SessionToolsState, 'open'> | 
     ],
   );
   usePublishToolsItems('session-tools', items);
+  // A running tool shows in the pinned bar until it ends, pinned or not, for everyone on the tab
+  // (liveworkspace/docs/specs/004-index/footer-tools-menu.md "A running tool shows until it ends").
+  usePublishRunningSessionTools(
+    on
+      ? {
+          timer: offersTimer ? timer : null,
+          vote: voteRunning,
+        }
+      : null,
+  );
 }
 
 // A running tool's glyph carries a small live dot, so the strip says what is on at a glance: green

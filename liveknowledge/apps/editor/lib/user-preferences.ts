@@ -146,7 +146,7 @@ export type UserPreferences = {
   // "A teammate @-mentioned me in a comment" (docs/specs/012-collaboration/comment-mentions.md).
   notifyMentions?: boolean;
   // The Learn tours taken (docs/specs/007-editor/knowledge-tours.md "Taken, on every device"), each once, in the
-  // order taken: the Learn list's Done ticks, whether the button is drawn, and Settings' row per tour (inverted).
+  // order taken: Learn's Done ticks, whether the button is drawn, and Settings' row per tour (inverted).
   // Read through lib/knowledge-tours.
   knowledgeTours?: KnowledgeTourId[];
   // Counts every Learn tour as taken: Settings' Learn Tours switch, off, writes it.

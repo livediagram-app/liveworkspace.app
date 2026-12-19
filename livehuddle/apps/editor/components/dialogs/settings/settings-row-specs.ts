@@ -152,6 +152,10 @@ export type SettingsDefaultFoldersRowSpec = RowBase & { kind: 'defaultFolders' }
 // read/write pair here (SettingsDesktopNotificationsRow).
 export type SettingsDesktopNotificationsRowSpec = RowBase & { kind: 'desktopNotifications' };
 
+// Cookie Choice (liveworkspace/docs/specs/008-telemetry/telemetry.md "Changing it"): this address's cookie choice,
+// drawn by @liveworkspace/settings-ui's CookieChoiceRow. Not a preference: the choice is the `lw_consent` cookie.
+export type SettingsCookieChoiceRowSpec = RowBase & { kind: 'cookieChoice' };
+
 export type SettingsRowSpec =
   | SettingsToggleRowSpec
   | SettingsChoiceRowSpec
@@ -166,7 +170,8 @@ export type SettingsRowSpec =
   | SettingsResetSettingsRowSpec
   | SettingsDeleteAccountRowSpec
   | SettingsDefaultFoldersRowSpec
-  | SettingsDesktopNotificationsRowSpec;
+  | SettingsDesktopNotificationsRowSpec
+  | SettingsCookieChoiceRowSpec;
 
 export type SettingsCategorySpec = {
   id: SettingsCategoryId;

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
-// The Plan tour's way in (docs/specs/026-plan/plan-tour.md "Where it appears"): the footer's Start Tour button, once
+// The Plan tour's way in (docs/specs/026-plan/plan-tour.md "Where it appears"): the footer's Learn button, once
 // there is a board or Sheet on the open tab, until its tracks there are taken, naming the kind it offers; a press there
-// (or the Settings row) opens the start panel ("Starting a tour"): a board's three tracks (the Practice Sprint, Card
-// Types, Board Setup) or the Sheets one (Five Small Wins), never beside another tour. Picking a track runs it and takes
-// it; Not Now records nothing. It never starts on its own.
+// (or the Settings row) opens Learn ("Starting a tour"), where a board's three tracks (the Practice Sprint, Card Types,
+// Board Setup) and the Sheets one (Five Small Wins) are lessons, never beside another tour. Picking a track runs it and
+// takes it; closing Learn records nothing. It never starts on its own.
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestPlanTourRelaunch } from '@/lib/plan-tour';
 import { setActiveTour } from '@/lib/tour-active';
@@ -14,6 +14,12 @@ import {
   resetTourOffersForTests,
   tourOffer,
 } from '@liveworkspace/workbench/components/tour/tour-offer';
+import {
+  closeLearn,
+  learnIsOpen,
+  learnLessons,
+  resetLearnForTests,
+} from '@liveworkspace/workbench/components/tour/learn-store';
 import { PlanTourHost } from './PlanTourHost';
 
 const track = vi.hoisted(() => vi.fn());
@@ -83,17 +89,15 @@ const onTab = (...elements: unknown[]) => ({
 const startedTour = () => track.mock.calls.some((c) => c[1] === 'Started' && c[2] === 'PlanTour');
 const running = () =>
   stage.sprint !== null || stage.sheet !== null || stage.types !== null || stage.setup !== null;
-// The start panel, and a pick on it: a board's track by its row, the Sheets one by its button.
-const panel = () => document.querySelector('[data-tour-start]');
+// Learn, and a pick in it: Learn closes and the track's lesson starts, as LearnHost does.
+const panel = () => (learnIsOpen() ? true : null);
+const lesson = (id: string) => learnLessons().find((l) => l.id === id);
 const pick = (id: 'boards' | 'card-types' | 'board-setup' | 'sheets') =>
   act(() => {
-    const button =
-      id === 'sheets'
-        ? screen.getByRole('button', { name: 'Open the Practice Sheet' })
-        : document.querySelector<HTMLElement>(`[data-tour-track="${id}"]`)!;
-    fireEvent.click(button);
+    closeLearn();
+    lesson(id)!.start();
   });
-// A press on the footer button, then a pick on the panel.
+// A press on the footer button, then a pick in Learn.
 const startTrack = (id: Parameters<typeof pick>[0] = 'boards') => {
   act(() => tourOffer()!.start());
   pick(id);
@@ -114,6 +118,7 @@ afterEach(() => {
   setActiveTour('plan', false);
   document.body.innerHTML = '';
   resetTourOffersForTests();
+  act(() => resetLearnForTests());
 });
 
 describe('PlanTourHost offer', () => {
@@ -125,7 +130,7 @@ describe('PlanTourHost offer', () => {
     expect(running()).toBe(false);
   });
 
-  it('opens the start panel from the button, and starts nothing until a track is picked', () => {
+  it('opens Learn from the button, and starts nothing until a track is picked', () => {
     editor();
     render(<PlanTourHost />);
     act(() => tourOffer()!.start());
@@ -140,25 +145,35 @@ describe('PlanTourHost offer', () => {
     expect(stage.sprint?.boardId).toBe('b0');
   });
 
-  it('lists a board’s three tracks, with a Done tick on a taken one', () => {
+  it('lists the four tracks in Learn, taken ones done, one with nothing on the tab to run on saying so', () => {
     editor({ userPreferences: { planTourTracks: ['card-types'] } });
     render(<PlanTourHost />);
-    act(() => tourOffer()!.start());
-    const region = screen.getByRole('region', { name: 'Boards Tour' });
-    expect(region.textContent).toContain('What would you like to learn?');
-    const rows = [...document.querySelectorAll<HTMLElement>('[data-tour-track]')];
-    expect(rows.map((r) => r.dataset.tourTrack)).toEqual(['boards', 'card-types', 'board-setup']);
-    expect(rows.map((r) => r.textContent?.includes('Done'))).toEqual([false, true, false]);
-    expect(rows[0]!.textContent).toContain('Using a Board');
-    expect(rows[1]!.textContent).toContain('Card Types');
-    expect(rows[2]!.textContent).toContain('Board Setup');
+    expect(
+      learnLessons().map((l) => [l.id, l.title, l.length, l.done, l.unavailable ?? null]),
+    ).toEqual([
+      ['boards', 'Using a Board', '5 missions', false, null],
+      ['card-types', 'Card Types', '3 missions', true, null],
+      ['board-setup', 'Board Setup', '3 missions', false, null],
+      ['sheets', 'Five Small Wins', '5 missions', false, 'Needs a Sheet on this tab'],
+    ]);
+    // Nothing runs for a track with nothing to run on.
+    pick('sheets');
+    expect(running()).toBe(false);
   });
 
-  it('closes on Not Now, recording nothing and staying on offer', () => {
+  it('says a board track needs a board where the tab has only a Sheet', () => {
+    editor(onTab(SHEET));
+    render(<PlanTourHost />);
+    expect(lesson('boards')?.unavailable).toBe('Needs a board on this tab');
+    pick('boards');
+    expect(running()).toBe(false);
+  });
+
+  it('closes, recording nothing and staying on offer', () => {
     editor();
     render(<PlanTourHost />);
     act(() => tourOffer()!.start());
-    fireEvent.click(screen.getByRole('button', { name: 'Not Now Boards Tour' }));
+    act(() => closeLearn());
     expect(panel()).toBeNull();
     expect(running()).toBe(false);
     expect(writeUserPreferences).not.toHaveBeenCalled();
@@ -198,7 +213,7 @@ describe('PlanTourHost offer', () => {
     expect(tourOffer()).toBeNull();
     act(() => requestPlanTourRelaunch());
     expect(panel()).toBeNull();
-    expect(document.querySelector('[data-tour-track="card-types"]')).toBeNull();
+    expect(lesson('card-types')).toBeUndefined();
     expect(stage.types).toBeNull();
   });
 
@@ -206,7 +221,7 @@ describe('PlanTourHost offer', () => {
     editor();
     render(<PlanTourHost />);
     act(() => tourOffer()!.start());
-    expect(document.querySelector('[data-tour-track="card-types"]')).toBeTruthy();
+    expect(lesson('card-types')).toBeTruthy();
   });
 
   it('starts nothing while the Form tour is on screen', () => {
@@ -214,10 +229,12 @@ describe('PlanTourHost offer', () => {
     editor();
     render(<PlanTourHost />);
     act(() => tourOffer()!.start());
+    pick('boards');
     expect(startedTour()).toBe(false);
+    expect(running()).toBe(false);
   });
 
-  it('reruns from Settings with a board on the tab, through the start panel', () => {
+  it('reruns from Settings with a board on the tab, through Learn', () => {
     editor({
       userPreferences: { planTourTracks: ['boards', 'card-types', 'board-setup', 'sheets'] },
     });
@@ -256,9 +273,7 @@ describe('PlanTourHost tracks', () => {
     render(<PlanTourHost />);
     expect(tourOffer()?.name).toBe('Sheets');
     act(() => tourOffer()!.start());
-    const region = screen.getByRole('region', { name: 'Sheets Tour' });
-    expect(region.textContent).toContain('Five Small Wins');
-    expect(region.textContent).toContain('5 quick missions');
+    expect(lesson('sheets')).toMatchObject({ title: 'Five Small Wins', length: '5 missions' });
     expect(stage.sheet).toBeNull();
     pick('sheets');
     expect(stage.sheet).not.toBeNull();
@@ -313,7 +328,9 @@ describe('PlanTourHost tracks', () => {
     start(BOARD);
     const calls = track.mock.calls.length;
     act(() => requestPlanTourRelaunch());
+    pick('card-types');
     expect(track.mock.calls.length).toBe(calls);
+    expect(stage.types).toBeNull();
   });
 });
 

@@ -6,6 +6,7 @@ import {
   buildSnapshot,
   DRIVE_PROP_FOLDER_ID,
   DRIVE_PROP_ORIGIN,
+  DRIVE_PROP_TEAM,
   dropSnapshotRow,
   putSnapshotRow,
   type DriveRow,
@@ -54,7 +55,16 @@ export class PassState {
   }
 
   folderProperties(folderId: string): Record<string, string> {
-    return { [DRIVE_PROP_FOLDER_ID]: folderId, [DRIVE_PROP_ORIGIN]: this.rt.deps.origin };
+    return {
+      [DRIVE_PROP_FOLDER_ID]: folderId,
+      [DRIVE_PROP_ORIGIN]: this.rt.deps.origin,
+      ...this.extraProperties(),
+    };
+  }
+
+  /** What a team's mirror adds to every file and folder it writes: the team, so each mirror adopts only its own. */
+  extraProperties(): Record<string, string> {
+    return this.rt.team ? { [DRIVE_PROP_TEAM]: this.rt.team.id } : {};
   }
 }
 

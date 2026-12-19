@@ -26,6 +26,7 @@ import {
   EMPTY_DECK,
   firstDeck,
   mergeSlides,
+  seatTemplateSlides as seatTemplateDeckSlides,
   parseSlides,
   parseStoredPresentation,
   presentableSlides,
@@ -51,6 +52,7 @@ import {
   type PresentingPosition,
 } from '@liveworkspace/workbench/lib/presenting-position';
 import { loadPresentationOverlay } from '@/lib/editor-deferred-code';
+import { followTemplateLand, newTemplateLand, type TemplateLand } from '@/lib/template-land-slides';
 
 // How long after the last deck edit the save fires. Deck edits arrive in
 // bursts (drag a row through four positions, type a sentence of notes), and
@@ -420,17 +422,43 @@ export function useSlideDeck({
     [commitDeck, deckRef, isReadOnly],
   );
 
+  // A template's slides belong to its land (presentation-mode.md "A template's slides follow its land"): each tab's
+  // last land this session, followed as the tabs change, so Undo takes its slides out and Redo puts them back.
+  const templateLands = useRef(new Map<string, TemplateLand>());
+
   /**
-   * Slides made elsewhere, after the deck's own: a presented template's, in talk order
-   * (docs/specs/012-collaboration/presentation-mode.md "Decks a template seeds").
+   * A template landed on the tab `tabId`: the slides that empty tab still named (which framed nothing) go, and the
+   * template's own, if it is presented, go on after the deck's others, in talk order
+   * (docs/specs/012-collaboration/presentation-mode.md "Decks a template seeds"). Nothing to drop or add saves nothing.
    */
-  const appendSlides = useCallback(
-    (added: readonly Slide[]) => {
-      if (isReadOnly || added.length === 0) return;
-      commitDeck((prev) => ({ slides: [...prev.slides, ...added] }));
+  const seatTemplateSlides = useCallback(
+    (tabId: string, added: readonly Slide[], landed: readonly string[] = []) => {
+      if (isReadOnly) return;
+      // The slides follow the land from here: undoing it parks them, redoing it brings them back (template-land-slides).
+      if (added.length > 0) templateLands.current.set(tabId, newTemplateLand(tabId, landed, added));
+      else templateLands.current.delete(tabId);
+      const before = deckRef.current;
+      if (seatTemplateDeckSlides(before, tabId, added) === before) return;
+      commitDeck((prev) => seatTemplateDeckSlides(prev, tabId, added));
     },
-    [commitDeck, isReadOnly],
+    [commitDeck, deckRef, isReadOnly],
   );
+
+  // Each tab's last land this session, followed as the tabs change (seatTemplateSlides).
+  useEffect(() => {
+    if (isReadOnly || templateLands.current.size === 0) return;
+    let next = deckRef.current;
+    for (const [tabId, land] of templateLands.current) {
+      const followed = followTemplateLand(
+        next,
+        land,
+        tabs.find((t) => t.id === tabId),
+      );
+      if (followed.land !== land) templateLands.current.set(tabId, followed.land);
+      next = followed.deck;
+    }
+    if (next !== deckRef.current) commitDeck(next);
+  }, [tabs, isReadOnly, deckRef, commitDeck]);
 
   /** Move a slide to another position in the deck. Order is the deck's own. */
   const reorderSlides = useCallback(
@@ -531,7 +559,7 @@ export function useSlideDeck({
     deleteSlide,
     toggleSlideHidden,
     duplicateSlide,
-    appendSlides,
+    seatTemplateSlides,
     reorderSlides,
     presentingAt,
     setPresentingAt,
