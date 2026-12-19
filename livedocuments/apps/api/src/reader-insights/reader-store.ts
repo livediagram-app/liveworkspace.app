@@ -111,6 +111,16 @@ export async function deleteOldReaderViews(env: DocumentEnv, cutoff: number): Pr
   return res.meta.changes ?? 0;
 }
 
+/** How many opens are kept since `since`. */
+export async function countReaderOpens(env: DocumentEnv, since: number): Promise<number> {
+  const row = await env.DOCUMENT_DB.prepare(
+    'SELECT COUNT(*) AS n FROM reader_views WHERE opened_at >= ?1',
+  )
+    .bind(since)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
 /** The earliest open a read may show: the range's start, never past what is kept. */
 export function readerSince(now: number, rangeMs: number): number {
   return now - Math.min(rangeMs, READER_VIEWS_KEEP_MS);
@@ -187,7 +197,8 @@ export async function readReaderNumbers(
       )
       .bind(since, tab)
       .all<{ person: string; page: string }>();
-    for (const r of personPages.results) reached.set(r.person, [...(reached.get(r.person) ?? []), r.page]);
+    for (const r of personPages.results)
+      reached.set(r.person, [...(reached.get(r.person) ?? []), r.page]);
   }
   return {
     totals: {
