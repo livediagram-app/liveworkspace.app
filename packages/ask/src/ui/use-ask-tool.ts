@@ -27,8 +27,9 @@ export type AskToolInput = {
   suggestions?: readonly string[];
   /** How the app names an element's kind and what more of its words to read. */
   options?: TabPassageOptions;
-  /** Passages beyond the tabs' elements (liveplanner's cards), read with them. */
-  more?: () => readonly AskPassage[];
+  /** Passages beyond the tabs' elements (liveplanner's cards, livedocuments' speaker notes), read with them; given
+   *  the element passages, so what they take of the input budget is known. */
+  more?: (held: readonly AskPassage[]) => readonly AskPassage[];
 };
 
 const NONE: readonly ChromeToolsItem[] = [];
@@ -60,7 +61,8 @@ export function useAskTool(input: AskToolInput): void {
               await live.current.loadAllTabs().catch(() => {});
               await settled();
               const now = live.current;
-              return [...tabPassages(now.tabs, now.options), ...(now.more?.() ?? [])];
+              const held = tabPassages(now.tabs, now.options);
+              return [...held, ...(now.more?.(held) ?? [])];
             },
             open: (source) => live.current.open(source),
             ...(suggestions ? { suggestions } : {}),
