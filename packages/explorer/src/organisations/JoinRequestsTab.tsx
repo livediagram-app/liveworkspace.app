@@ -49,6 +49,8 @@ export function JoinRequestsTab({
                 <button
                   type="button"
                   className={SECONDARY_BUTTON}
+                  // Named by its request, so several rows never read "Decline, Decline".
+                  aria-label={`Decline: ${words(request)}`}
                   onClick={() => void onAnswer(request, false)}
                 >
                   Decline
@@ -56,6 +58,7 @@ export function JoinRequestsTab({
                 <button
                   type="button"
                   className={PRIMARY_BUTTON}
+                  aria-label={`Approve: ${words(request)}`}
                   onClick={() => void onAnswer(request, true)}
                 >
                   Approve
