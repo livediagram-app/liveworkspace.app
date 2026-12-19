@@ -291,10 +291,13 @@ describe('an entitlement', () => {
     );
     expect((await flagged.client.entitlement(ADA))?.limits.ownAiKey).toBe(false);
     expect(entitlement?.limits.calendarFeeds).toBe(true);
+    // A service deployed before team Drive sync was gated sends none: Pro for Teams' own yes (Work Tracker 1973).
+    expect(entitlement?.limits.teamDriveSync).toBe(true);
     const free = setup(() =>
       Response.json({ ...pro(), tier: 'free', seats: 1, limits: { automationRules: 25 } }),
     );
     expect((await free.client.entitlement(ADA))?.limits.calendarFeeds).toBe(false);
+    expect((await free.client.entitlement(ADA))?.limits.teamDriveSync).toBe(false);
   });
 
   it('is remembered for no more owners than the cache holds: the oldest goes first', async () => {

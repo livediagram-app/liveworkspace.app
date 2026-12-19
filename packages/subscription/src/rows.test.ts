@@ -88,6 +88,10 @@ describe('the comparison', () => {
     expect(cell('calendarFeeds', 'free')).toBe('Not included');
     expect(cell('calendarFeeds', 'pro')).toBe('Included');
     expect(cell('calendarFeeds', 'team')).toBe('Included');
+    // A person's Pro never reaches a team's work: only Pro for Teams has its mirror (Work Tracker 1973).
+    expect(cell('teamDriveSync', 'free')).toBe('Not included');
+    expect(cell('teamDriveSync', 'pro')).toBe('Not included');
+    expect(cell('teamDriveSync', 'team')).toBe('Included');
   });
 
   it('words a limit a tier does not include, should one come back', () => {

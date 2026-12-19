@@ -186,5 +186,17 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
           },
         ]
       : []),
+    // Work Tracker 1973: a team that had Pro for Teams keeps its Drive connection and folder; copying waits.
+    ...(had === 'team' && summary.limits.teamDriveSync === false
+      ? [
+          {
+            key: 'drive',
+            name: 'Team Google Drive Sync',
+            what: 'Nothing more is copied to the team’s Google Drive folder until Pro for Teams is back. The connection, the folder and every file in it stay.',
+            state: 'Paused' as const,
+            waiting: false,
+          },
+        ]
+      : []),
   ];
 }

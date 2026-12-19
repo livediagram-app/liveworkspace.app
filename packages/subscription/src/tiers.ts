@@ -40,6 +40,10 @@ export type Limits = {
   /** Whether the owner's liveplanner calendar feeds answer (Subscribe to Calendar, a plan's and My Work's). Pro only
    *  (owner, 2026-12-10, Work Tracker 1666): on Free a feed cannot be made, and one made before answers empty. */
   calendarFeeds: boolean;
+  /** Whether a team's one Google Drive mirror runs (liveworkspace/docs/specs/005-drive/drive.md "Pro for Teams"). Pro
+   *  for Teams only (Thomas, 2026-12-19, Work Tracker 1973): a person's Pro never reaches a team's work, and a person's
+   *  own Cloud Sync is free on every tier. On Free a team can't connect, and a mirror made before pauses. */
+  teamDriveSync: boolean;
   /** One credit is one AI operation, per owner, per month. */
   aiCreditsPerMonth: number;
   imageStorageBytes: number;
@@ -74,6 +78,7 @@ const FREE: Limits = {
   publicRoadmaps: 0,
   publicKnowledgebases: 0,
   calendarFeeds: false,
+  teamDriveSync: false,
   aiCreditsPerMonth: 50,
   imageStorageBytes: 500 * MB,
   imageMaxBytes: IMAGE_MAX_BYTES,
@@ -94,6 +99,8 @@ const PRO: Limits = {
   publicRoadmaps: null,
   publicKnowledgebases: null,
   calendarFeeds: true,
+  // A person's Pro is for their own library: a team's mirror needs the team on Pro for Teams.
+  teamDriveSync: false,
   aiCreditsPerMonth: 500,
   imageStorageBytes: 25 * GB,
   imageMaxBytes: IMAGE_MAX_BYTES,
@@ -113,6 +120,7 @@ const TEAM: Limits = {
   automationRunsPerMonth: 2500,
   formResponsesPerMonth: 5000,
   aiCreditsPerMonth: 500,
+  teamDriveSync: true,
   // 25 GB a seat, pooled (owner, 2026-12-06; 50 GB from 2026-12-01): three seats keep 75 GB, ten 250 GB.
   imageStorageBytes: 25 * GB,
   callMinutesPerMonth: 2500,

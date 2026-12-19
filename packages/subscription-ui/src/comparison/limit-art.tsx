@@ -544,6 +544,38 @@ const aiKnowledgeHistoryArt = (
   </Art>
 );
 
+/** Team Google Drive Sync: a team's items, copied into one Drive folder. */
+const teamDriveSyncArt = (
+  <Art label="A team's files copied into one Google Drive folder">
+    {[22, 50, 78].map((y, i) => (
+      <g key={y}>
+        <rect x="30" y={y} width="72" height="20" rx="5" className={CARD} strokeWidth={1.5} />
+        <circle cx="42" cy={y + 10} r="4" className={i === 0 ? BRAND : SOFT} />
+        <rect x="52" y={y + 8} width={36 - i * 6} height="4" rx="2" className={LINE} />
+      </g>
+    ))}
+    <Arrow x1={116} x2={160} y={60} />
+    <g className={FLOAT} style={FLOAT_STYLE}>
+      <path
+        d="M172 38 a6 6 0 0 1 6 -6 h22 l8 8 h36 a6 6 0 0 1 6 6 v38 a6 6 0 0 1 -6 6 h-66 a6 6 0 0 1 -6 -6 z"
+        className={CARD}
+        strokeWidth={1.8}
+      />
+      <path
+        d="M196 74 a8 8 0 0 1 1 -15.9 a11 11 0 0 1 21 -2 a8 8 0 0 1 4 17.9 z"
+        className={SOFT}
+      />
+      <path
+        d="M203 66 l5 5 9 -9"
+        className={STROKE_BRAND}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </g>
+  </Art>
+);
+
 const LIMIT_ART: Record<LimitKey, ReactNode> = {
   automationRunsPerMonth: runsArt,
   automationRules: rulesArt,
@@ -552,6 +584,7 @@ const LIMIT_ART: Record<LimitKey, ReactNode> = {
   publicRoadmaps: publicRoadmapsArt,
   publicKnowledgebases: publicKnowledgebasesArt,
   calendarFeeds: calendarFeedArt,
+  teamDriveSync: teamDriveSyncArt,
   aiCreditsPerMonth: aiCreditsArt,
   ownAiKey: ownAiKeyArt,
   imageStorageBytes: imageStorageArt,

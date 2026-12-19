@@ -581,7 +581,8 @@ describe('Settings › Subscription, your teams', () => {
 });
 
 describe('Settings › Subscription, your usage', () => {
-  it('lists every row from LIMIT_ROWS, grouped, each with its app’s logo', async () => {
+  // A person's own usage: every row but a team's alone (Team Google Drive Sync, Work Tracker 1973).
+  it('lists every row from LIMIT_ROWS but a team’s, grouped, each with its app’s logo', async () => {
     const { tier, usage } = await panel();
     await ready(tier);
     expect(
@@ -594,10 +595,13 @@ describe('Settings › Subscription, your usage', () => {
     ).toEqual(
       LIMIT_GROUPS.map((group) => ({
         group,
-        rows: LIMIT_ROWS.filter((row) => row.group === group).map((row) => row.key),
+        rows: LIMIT_ROWS.filter((row) => row.group === group && !row.teamOnly).map(
+          (row) => row.key,
+        ),
       })),
     );
-    for (const row of LIMIT_ROWS) {
+    expect(usage.querySelector('[data-usage-row="teamDriveSync"]')).toBeNull();
+    for (const row of LIMIT_ROWS.filter((r) => !r.teamOnly)) {
       const line = usage.querySelector(`[data-usage-row="${row.key}"]`) as HTMLElement;
       expect(line.textContent).toContain(row.label);
       expect(line.querySelector('svg')).not.toBeNull();
