@@ -4,7 +4,7 @@
 // (Automatic or one of the ten), Show My Google Picture where the account has one, and the time zone confirmed from the
 // browser. Saved through the profile API as Settings › Profile saves it: the colour and the picture at once, the name
 // on Continue, a zone when one is picked.
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   automaticPresenceColour,
   cleanProfileName,
@@ -125,15 +125,44 @@ export function YouStep({ host, profile, accountName, picture }: YouProps) {
     return true;
   };
 
-  const pick = async (next: string | null) => {
-    const before = color;
-    setColor(next);
-    host.onColour?.(next);
-    const label = next ? (presenceColour(next)?.name ?? 'Your colour') : 'Automatic';
-    if (!(await save({ color: next }, `${label} saved.`))) {
-      setColor(before);
-      host.onColour?.(before);
+  // The colour, the picture choice and the time zone are each saved at once, so picks can overlap. Each keeps what
+  // the server last took (its newest write answered OK) and which write is the newest: only the newest speaks, and a
+  // refused one puts back what the server holds, never a value an earlier write only showed (as the Settings
+  // Profile's editor does).
+  const instant = useRef({
+    color: { turn: 0, taken: { turn: 0, value: color } },
+    showPicture: { turn: 0, taken: { turn: 0, value: showPicture } },
+    timeZone: { turn: 0, taken: { turn: 0, value: zone } },
+  });
+  const saveAtOnce = async <K extends keyof typeof instant.current>(
+    key: K,
+    value: (typeof instant.current)[K]['taken']['value'],
+    said: string,
+    show: (value: (typeof instant.current)[K]['taken']['value']) => void,
+  ) => {
+    const field = instant.current[key];
+    const mine = ++field.turn;
+    show(value);
+    setError(null);
+    const result = await host.save({ [key]: value });
+    if (result.ok && mine > field.taken.turn) field.taken = { turn: mine, value };
+    if (mine !== field.turn) return;
+    if (result.ok) {
+      announce(said);
+      return;
     }
+    const words = host.errorMessage?.(result.error) ?? 'Couldn’t save that. Try again.';
+    setError(words);
+    announce(words);
+    show(field.taken.value);
+  };
+
+  const pick = (next: string | null) => {
+    const label = next ? (presenceColour(next)?.name ?? 'Your colour') : 'Automatic';
+    return saveAtOnce('color', next, `${label} saved.`, (value) => {
+      setColor(value);
+      host.onColour?.(value);
+    });
   };
 
   // The picture's orbiting colours pick, as the swatches do.
@@ -212,9 +241,11 @@ export function YouStep({ host, profile, accountName, picture }: YouProps) {
               label="Show My Google Picture"
               on={showPicture}
               onChange={(on) => {
-                setShowPicture(on);
-                void save({ showPicture: on }, on ? 'Picture shown.' : 'Picture hidden.').then(
-                  (ok) => ok || setShowPicture(!on),
+                void saveAtOnce(
+                  'showPicture',
+                  on,
+                  on ? 'Picture shown.' : 'Picture hidden.',
+                  setShowPicture,
                 );
               }}
             />
@@ -232,9 +263,7 @@ export function YouStep({ host, profile, accountName, picture }: YouProps) {
               id={`${nameId}-zone`}
               value={zone ?? ''}
               onChange={(e) => {
-                const next = e.target.value;
-                setZone(next);
-                void save({ timeZone: next }, 'Time zone saved.');
+                void saveAtOnce('timeZone', e.target.value, 'Time zone saved.', setZone);
               }}
               className={`h-12 w-full cursor-pointer appearance-none truncate rounded-[14px] bg-white pl-10 pr-10 text-base font-medium outline-none ring-1 ring-slate-300 transition-shadow hover:ring-slate-400 focus-visible:ring-2 focus-visible:ring-sky-600 sm:text-sm dark:bg-white/[0.06] dark:[color-scheme:dark] dark:ring-white/15 dark:hover:ring-white/25 dark:focus-visible:ring-sky-300 ${INK}`}
             >
