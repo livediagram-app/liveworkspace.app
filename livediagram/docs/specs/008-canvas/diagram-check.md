@@ -74,8 +74,8 @@ From top to bottom, under Tools' band (its title **Diagram Check**, its line the
      circle for an error, an amber triangle for a warning, a sky light bulb for a suggestion.
 3. **Looks good**, in place of the findings, when the Problems tab has none: a green tick in a soft circle, **Looks
    good**, "Nothing on this tab needs fixing.", and, when there are suggestions, a **Review N suggestions** link that
-   chooses that tab. When problems were fixed while the view was open and nothing is left at all, it reads **All
-   fixed** instead. On a tab with nothing on it the view is the shared compact empty state, **Nothing to check yet**:
+   chooses that tab. When problems were fixed while the view was open and none is left, it reads **All fixed**,
+   "Every problem on this tab is fixed.", instead. On a tab with nothing on it the view is the shared compact empty state, **Nothing to check yet**:
    "Draw something and Diagram Check looks at it as you go.", with no tiles.
 
 **One scroll area.** The view scrolls only as Tools' own body scrolls: nothing inside it has a scroller of its own, so

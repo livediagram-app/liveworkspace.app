@@ -197,12 +197,14 @@ describe('DiagramCheckTool', () => {
     expect(await screen.findByText('Nothing to suggest')).toBeTruthy();
   });
 
-  it('reads All fixed once the problems it showed are gone and nothing is left', () => {
-    checkOf([reroute]);
+  it('reads All fixed once the problems it showed are gone, suggestions or not', () => {
+    checkOf([reroute], [isolated]);
     const view = render(<DiagramCheckTool actions={actionsOf()} />);
-    checkOf([]);
+    checkOf([], [isolated]);
     view.rerender(<DiagramCheckTool actions={actionsOf()} />);
     expect(screen.getByText('All fixed')).toBeTruthy();
+    expect(screen.getByText('Every problem on this tab is fixed.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Review 1 suggestion' })).toBeTruthy();
   });
 
   it('moves between the tiles with the arrow keys, Home and End', () => {

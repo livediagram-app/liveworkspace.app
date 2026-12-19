@@ -377,7 +377,7 @@ export function DiagramCheckTool({ actions }: { actions: DiagramCheckActions }) 
       return next;
     });
   const clear = check.problems.length === 0;
-  const allFixed = clear && check.suggestions.length === 0 && sawProblems;
+  const allFixed = clear && sawProblems;
 
   return (
     <div className="flex flex-col gap-2 px-3 pb-3 pt-1">
@@ -436,7 +436,9 @@ export function DiagramCheckTool({ actions }: { actions: DiagramCheckActions }) 
             <p className="max-w-[17rem] text-[13px] leading-snug text-slate-600 dark:text-slate-400">
               {tab === 'suggestions'
                 ? 'Diagram Check has no suggestions for this tab.'
-                : 'Nothing on this tab needs fixing.'}
+                : allFixed
+                  ? 'Every problem on this tab is fixed.'
+                  : 'Nothing on this tab needs fixing.'}
             </p>
             {tab === 'problems' && check.suggestions.length ? (
               <button
