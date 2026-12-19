@@ -114,6 +114,24 @@ describe('the sides', () => {
     // A notation's own tiles by prefix, even one it does not list.
     expect(shapesSideOf('uml:anything')).toBe('uml');
   });
+
+  // Work Tracker 1977: in every palette the Arrow and the Line come after the basic shapes, and Basic says so.
+  it('sort the Arrow and the Line after the shapes on Basic, whatever order a palette gives', () => {
+    const basic = shapesBySide(
+      ['tools:line', 'tools:arrow', ...SHAPES, 'tools:polygon'].map((id) => tile(id)),
+    ).find((s) => s.side === 'basic')!;
+    expect(basic.tiles.map((t) => t.id)).toEqual([
+      'shapes:square',
+      'shapes:circle',
+      'shapes:diamond',
+      'shapes:triangle',
+      'shapes:hexagon',
+      'tools:polygon',
+      'tools:arrow',
+      'tools:line',
+    ]);
+    expect(SHAPES_SIDE_DEFS[0]!.description).toMatch(/arrow and line/);
+  });
 });
 
 describe('a palette’s tiles by side', () => {

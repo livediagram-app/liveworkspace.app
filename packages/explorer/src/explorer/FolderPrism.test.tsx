@@ -12,6 +12,7 @@ import {
   PRISM_FROST_MARGIN,
   PRISM_GLOW_OPACITY,
   PRISM_MIX,
+  PrismFolder,
   mixHex,
   paperStyles,
   prismColour,
@@ -280,6 +281,41 @@ describe('a folder card on the Explorer page', () => {
     fireEvent.click(name);
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'folder', id: 'work' }, expect.any(String));
     expect(card('work').querySelector('.lw-prism-papers')).toBeTruthy();
+  });
+
+  // Work Tracker 1974: the papers the folder previews bring fade in as they arrive, rather than popping in.
+  it('fades in the papers that arrive after the card is drawn', async () => {
+    const index = createFakeIndex({
+      folders: [folder('plans')],
+      items: [makeItem(1, { folderId: 'plans' })],
+    });
+    renderFiles(index);
+    await waitFor(() =>
+      expect(card('plans').querySelectorAll('[data-prism-paper]')).toHaveLength(1),
+    );
+    expect(card('plans').querySelector('.lw-prism-papers')!.hasAttribute('data-prism-arrive')).toBe(
+      true,
+    );
+  });
+
+  it('shows at once the papers known when the card mounts', () => {
+    render(
+      <PrismFolder
+        attrs={{}}
+        name="Known"
+        tint={undefined}
+        selected={false}
+        dropOver={false}
+        onOpen={vi.fn()}
+        papers={[{ key: 'i:1', kind: 'item', style: {}, content: 'paper' }]}
+        rename={null}
+        menuButton={null}
+        count="1 plan"
+      />,
+    );
+    expect(document.querySelector('.lw-prism-papers')!.hasAttribute('data-prism-arrive')).toBe(
+      false,
+    );
   });
 
   it('draws sixty folders within budget', async () => {

@@ -38,7 +38,9 @@ type PassOutcome =
   // Failed; the next pass tries again after `retryAt`.
   | { kind: 'failed'; retryAt: number }
   // Nothing to schedule: disconnected meanwhile, or the grant needs a new consent.
-  | { kind: 'stopped' };
+  | { kind: 'stopped' }
+  // A team's mirror paused for its plan (team.ts teamGate): nothing done, checked again at the fallback interval.
+  | { kind: 'paused' };
 
 // The root folder, by id: found again by its lwRoot after a reconnect (one the person owns), made in My Drive otherwise. The first page
 // token is taken before anything is written, so every later write reads back as an echo.
@@ -139,8 +141,12 @@ export async function runPass(rt: Runtime): Promise<PassOutcome> {
   const pictureBefore = store.pictureReadMark();
   let state: PassState | null = null;
   try {
-    // A team's mirror first checks the admin who connected it still runs the team (team.ts).
-    if (rt.team && (await teamGate(rt)) === 'paused') return { kind: 'stopped' };
+    // A team's mirror first checks the admin who connected it still runs the team, and the team's plan (team.ts).
+    if (rt.team) {
+      const gate = await teamGate(rt);
+      if (gate === 'paused') return { kind: 'stopped' };
+      if (gate === 'plan') return { kind: 'paused' };
+    }
     await rt.tokens.get();
     const root = rt.team ? await ensureTeamRoot(rt, connection) : await ensureRoot(rt, connection);
     // A team's mirror reads nothing back from Drive (drive.md "One way"): no channel, no change feed.
@@ -263,6 +269,8 @@ export function nextPassAt(
 ): number | null {
   if (!connection || outcome.kind === 'stopped' || connection.status === 'needs_reconnect')
     return null;
+  // Paused for its plan: no pass ran, so the fallback check is counted from now, never from the last pass.
+  if (outcome.kind === 'paused') return roomAlarmAt(now + DRIVE_FALLBACK_CHECK_MS, now);
   const live = channelLive(connection, now);
   const base = live ? DRIVE_FALLBACK_CHECK_WATCHED_MS : DRIVE_FALLBACK_CHECK_MS;
   const candidates = [

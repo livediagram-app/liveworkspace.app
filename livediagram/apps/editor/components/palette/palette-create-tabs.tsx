@@ -78,7 +78,8 @@ export function PaletteEventStormingTab({
   );
 }
 
-// The gesture tools (docs/specs/010-palette/palette-top-level-categories.md): the three pens, Polygon, Arrow, Line. Separate
+// The gesture tools (docs/specs/010-palette/palette-top-level-categories.md): the three pens and Polygon (the Arrow and
+// the Line are Shapes' Basic, Work Tracker 1977). Separate
 // from Write because these are things you pick up and drag, not things you
 // drop and type into.
 export function PaletteDrawTab({ pendingDraw, actions, tiles }: TabProps) {

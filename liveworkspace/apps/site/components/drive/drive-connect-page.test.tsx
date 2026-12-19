@@ -182,6 +182,19 @@ describe('DriveConnectPage, a team’s Connect', () => {
     expect(document.body.textContent).toContain('Only the team’s admins can do this');
   });
 
+  // Work Tracker 1973: a team's mirror is Pro for Teams'.
+  it('says it comes with Pro for Teams, never leaving for Google, with the way back to the team', async () => {
+    state.mockResolvedValueOnce({ ok: false, status: 403, error: 'team_needs_pro' });
+    await openTeam();
+    expect(document.body.textContent).toContain(
+      'Google Drive sync for teams comes with Pro for Teams',
+    );
+    expect(document.body.textContent).toContain('This team isn’t on Pro for Teams.');
+    expect(control('Back to the team')?.getAttribute('href')).toBe(TEAM_PAGE);
+    expect(control('Try again')).toBeUndefined();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
   it('offers Try again for any other failure', async () => {
     state.mockResolvedValueOnce({ ok: false, status: 503, error: 'team_unavailable' });
     await openTeam();

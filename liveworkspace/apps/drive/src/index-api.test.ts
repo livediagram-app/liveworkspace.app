@@ -190,26 +190,32 @@ describe('a team’s mirror', () => {
 
   it('asks who runs the team, with their name for the routes, and says null when the index can’t', async () => {
     const answers: (() => Response | Promise<Response>)[] = [
-      () => Response.json({ mirrored: false, admin: true }),
-      () => Response.json({ mirrored: true, admin: false, name: 'Bo' }),
+      () => Response.json({ mirrored: false, admin: true, included: false }),
+      () => Response.json({ mirrored: true, admin: false, included: true, name: 'Bo' }),
       () => Response.json({ mirrored: true, admin: true, name: 'Ada' }),
       () => Response.json({ error: 'unavailable' }, { status: 503 }),
-      () => Response.json({ admin: 'yes', name: 7 }),
+      () => Response.json({ admin: 'yes', included: 'no', name: 7 }),
       () => {
         throw new Error('down');
       },
     ];
     const { env, calls } = recorder(() => answers.shift()!());
     const api = createIndexApi(env);
-    expect(await api.teamAdmin('team_1', 'user_ada')).toBe(true);
-    expect(await api.teamAccess('team_1', 'user_bo')).toEqual({ admin: false, name: 'Bo' });
+    // The team's tier beside it (Pro for Teams): `included`, null where the index sent none it can use.
+    expect(await api.teamStanding('team_1', 'user_ada')).toEqual({ admin: true, included: false });
+    expect(await api.teamAccess('team_1', 'user_bo')).toEqual({
+      admin: false,
+      included: true,
+      name: 'Bo',
+    });
     let charged = 0;
-    expect(await api.teamAdmin('team_1', 'user_ada', { charge: () => charged++ } as never)).toBe(
-      true,
-    );
-    expect(await api.teamAccess('team_1', 'user_ada')).toEqual({ admin: null, name: null });
-    expect(await api.teamAccess('team_1', 'user_ada')).toEqual({ admin: null, name: null });
-    expect(await api.teamAdmin('team_1', 'user_ada')).toBeNull();
+    expect(
+      await api.teamStanding('team_1', 'user_ada', { charge: () => charged++ } as never),
+    ).toEqual({ admin: true, included: null });
+    const unknown = { admin: null, included: null, name: null };
+    expect(await api.teamAccess('team_1', 'user_ada')).toEqual(unknown);
+    expect(await api.teamAccess('team_1', 'user_ada')).toEqual(unknown);
+    expect(await api.teamStanding('team_1', 'user_ada')).toEqual({ admin: null, included: null });
     expect(calls[0]!.url.pathname).toBe('/api/index/app/teams/team_1/drive');
     expect(calls[0]!.url.searchParams.get('person')).toBe('user_ada');
     expect(calls[0]!.url.searchParams.get('name')).toBeNull();

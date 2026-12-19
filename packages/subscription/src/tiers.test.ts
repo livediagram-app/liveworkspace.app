@@ -34,6 +34,7 @@ describe('the tiers', () => {
       publicRoadmaps: 0,
       publicKnowledgebases: 0,
       calendarFeeds: false,
+      teamDriveSync: false,
       readerInsights: false,
       aiCreditsPerMonth: 50,
       imageStorageBytes: 500 * MB,
@@ -54,6 +55,7 @@ describe('the tiers', () => {
       publicRoadmaps: null,
       publicKnowledgebases: null,
       calendarFeeds: true,
+      teamDriveSync: false,
       readerInsights: true,
       aiCreditsPerMonth: 500,
       imageStorageBytes: 25 * GB,
@@ -74,6 +76,7 @@ describe('the tiers', () => {
       publicRoadmaps: null,
       publicKnowledgebases: null,
       calendarFeeds: true,
+      teamDriveSync: true,
       readerInsights: true,
       aiCreditsPerMonth: 500,
       imageStorageBytes: 25 * GB,
@@ -168,6 +171,8 @@ describe('the first tier that includes a limit', () => {
     expect(firstTierWith('publicKnowledgebases')).toBe('pro');
     expect(firstTierWith('automationRules')).toBe('free');
     expect(firstTierWith('ownAiKey')).toBe('free');
+    // Only Pro for Teams has a team's Drive mirror: a person's Pro never reaches a team's work.
+    expect(firstTierWith('teamDriveSync')).toBe('team');
     expect(firstTierWith('calendarFeeds')).toBe('pro');
     expect(firstTierWith('readerInsights')).toBe('pro');
   });

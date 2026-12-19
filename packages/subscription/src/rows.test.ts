@@ -88,6 +88,10 @@ describe('the comparison', () => {
     expect(cell('calendarFeeds', 'free')).toBe('Not included');
     expect(cell('calendarFeeds', 'pro')).toBe('Included');
     expect(cell('calendarFeeds', 'team')).toBe('Included');
+    // A person's Pro never reaches a team's work: only Pro for Teams has its mirror (Work Tracker 1973).
+    expect(cell('teamDriveSync', 'free')).toBe('Not included');
+    expect(cell('teamDriveSync', 'pro')).toBe('Not included');
+    expect(cell('teamDriveSync', 'team')).toBe('Included');
     // Work Tracker 1971: every tier has the last 7 days, Pro the longer history.
     expect(cell('readerInsights', 'free')).toBe('Last 7 days');
     expect(cell('readerInsights', 'pro')).toBe('180 days');

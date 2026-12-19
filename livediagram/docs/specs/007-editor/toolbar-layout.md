@@ -48,8 +48,8 @@ under the pointer as a category is switched.
   Popular entry; the bar leaves it out (`barCategoriesFor`).
 - **Text and Draw are two categories**, each its own button, where both are offered (Diagram, Workshop). One button
   would hold more words and comments than strokes, so its name would not say what was inside. Text holds the
-  words and the notes about the canvas; Draw holds only what is made by a stroke or a drag: the pens, Polygon, Arrow
-  and Line. It was named Pen for a while (Work Tracker 1641) to keep it apart from Draw mode, and is Draw again
+  words and the notes about the canvas; Draw holds only what is made by a stroke or a drag: the pens and Polygon (the
+  Arrow and the Line are Shapes' Basic since Work Tracker 1977). It was named Pen for a while (Work Tracker 1641) to keep it apart from Draw mode, and is Draw again
   (Work Tracker 1921, owner 2026-12-18: "there's a category called pen, it really should be called draw"): the bar
   shows only in Diagram and Workshop, so the category's name never sits beside Draw mode's in the mode switch's chip,
   and every line that names both says which, "the Draw category" or "Draw mode" ([Editor modes](editor-modes.md)).
@@ -367,7 +367,7 @@ every add.
 - **Text**: Page, Text | Note, Annotation; Diagram's adds Pointer note to the notes (the Callout is a Card preset
   since 2026-11-19, owner), then Comment,
   Action as a third group, **Comments**.
-- **Draw**: Freehand, Shape Pen | Polygon | Arrow, Line.
+- **Draw**: Freehand, Shape Pen, Highlighter | Polygon. The Arrow and the Line are on Shapes' Basic side (Work Tracker 1977).
 - **Build**: Mind node, Table | Lane, Frame, Timeline.
 - **Diagrams** (Diagram; Concepts until Work Tracker 1641): Mind node, Org chart, Flowchart, Sequence | Layer stack, Pyramid, Onion | Funnel,
   Chevrons, Timeline, Sankey | Cycle, Hub and spoke, the gallery's groups **Structures**, **Layers**, **Process** and

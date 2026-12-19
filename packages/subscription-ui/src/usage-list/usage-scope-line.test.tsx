@@ -3,7 +3,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SubscriptionProvider } from '../provider';
-import { ME, serviceFetch, summary, tokenOf } from '../testing';
+import { GARDEN, ME, serviceFetch, summary, tokenOf } from '../testing';
 import { UsageList, usageScopeLine } from './UsageList';
 
 afterEach(cleanup);
@@ -69,5 +69,25 @@ describe('UsageList', () => {
     expect(row('free')).toContain('Part of Pro');
     expect(row('pro')).toContain('Included');
     expect(row('pro')).not.toContain('Part of Pro');
+  });
+
+  it('lists Team Google Drive Sync for a team only: Part of Pro on Free, Included on Pro for Teams', () => {
+    const { fetcher } = serviceFetch();
+    const row = (owner: typeof ME, tier: 'free' | 'pro' | 'team') => {
+      const { container, unmount } = render(
+        <SubscriptionProvider getToken={tokenOf(null)} fetch={fetcher} navigate={() => {}}>
+          <UsageList summary={summary(owner, tier)} />
+        </SubscriptionProvider>,
+      );
+      const found = container.querySelector('[data-usage-row="teamDriveSync"]');
+      const text = found ? (found.textContent ?? '') : null;
+      unmount();
+      return text;
+    };
+    // A person's own list never shows it: their own Pro can't reach a team's work.
+    expect(row(ME, 'free')).toBeNull();
+    expect(row(ME, 'pro')).toBeNull();
+    expect(row(GARDEN, 'free')).toContain('Part of Pro');
+    expect(row(GARDEN, 'team')).toContain('Included');
   });
 });

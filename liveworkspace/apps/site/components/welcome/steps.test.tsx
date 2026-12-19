@@ -939,6 +939,42 @@ describe('You', () => {
     fireEvent.change(screen.getByLabelText('Display Name'), { target: { value: 'Jo' } });
     expect(await press()).toBe(false);
   });
+
+  it('puts the time zone back when its save is refused', async () => {
+    const host = profileHost(false);
+    inStep(
+      <YouStep host={host as never} profile={profile as never} accountName="Sam" picture={null} />,
+    );
+    const zone = await screen.findByLabelText<HTMLSelectElement>('Time Zone');
+    fireEvent.change(zone, { target: { value: 'Asia/Tokyo' } });
+    expect((await screen.findByRole('alert')).textContent).toBe('Couldn’t save that.');
+    expect(zone.value).toBe('Europe/London');
+  });
+
+  it('shows the colour the server kept when an earlier pick is refused after a later one saved', async () => {
+    const answers: ((ok: boolean) => void)[] = [];
+    const host = {
+      ...profileHost(),
+      save: vi.fn(
+        () =>
+          new Promise((resolve) => {
+            answers.push((ok) =>
+              resolve(ok ? { ok: true, data: {} } : { ok: false, error: 'rate_limited' }),
+            );
+          }),
+      ),
+    };
+    inStep(<YouStep host={host as never} profile={null} accountName="Sam" picture={null} />);
+    await screen.findByRole('radio', { name: /^Automatic/ });
+    const first = screen.getAllByRole('radio')[1]!;
+    const second = screen.getAllByRole('radio')[2]!;
+    fireEvent.click(first);
+    fireEvent.click(second);
+    await act(async () => answers[1]!(true));
+    await act(async () => answers[0]!(false));
+    expect(second.getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });
 
 describe('The stage', () => {

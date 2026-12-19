@@ -99,11 +99,13 @@ export function BrandKitView({
   const readOnly = !answer.canEdit;
 
   const save = async () => {
-    if (!draft) return;
+    // One save at a time: a second press while one is on its way sends nothing.
+    if (!draft || saving) return;
+    const sent = draft;
     setSaving(true);
     setRefusal(null);
     const result: SettingsApiResult<BrandKitAnswer> = await source.save(
-      isEmptyBrandKit(draft) ? null : draft,
+      isEmptyBrandKit(sent) ? null : sent,
     );
     setSaving(false);
     if (!result.ok) {
@@ -111,7 +113,8 @@ export function BrandKitView({
       return;
     }
     setLoad({ state: 'ready', answer: result.data });
-    setDraft(null);
+    // An edit made while the save was on its way stays a draft, unsaved, rather than being dropped.
+    setDraft((now) => (now === sent ? null : now));
     setSavedFlash(true);
   };
 

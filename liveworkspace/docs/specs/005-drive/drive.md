@@ -518,7 +518,38 @@ a team's items and folders, with these differences.
 - **What it mirrors:** every live item of the team, in every app, and the team's whole folder tree, into the
   folder the admin set up. The team's Trash is mirrored as Drive's bin, as a person's is. Nothing outside the team:
   a member's own work, and items shared with the team's people, stay out.
-- **Free,** as Cloud Sync is: no plan gates it. A deployment without Google has no team setting either.
+- **Pro for Teams only** ([Pro for Teams](#pro-for-teams) below). A person's own Cloud Sync stays free on every
+  tier. A deployment without Google has no team setting either.
+
+### Pro for Teams
+
+Thomas, 2026-12-19 (Work Tracker 1973): "Team Google sync. Should be a pro for teams feature". A team's mirror needs
+the team on Pro for Teams ([subscription.md](../019-subscription/subscription.md#tiers-and-limits), `teamDriveSync`),
+paid by the team or by its organisation. A member's own Pro never reaches it.
+
+- **The server decides, from the team's tier now.** The index answers it beside whether the admin runs the team
+  (`GET /app/teams/:id/drive?person=` → `included`), from the team's entitlement on the subscription client's minute
+  cache: `true` with Pro off (every team keeps the mirror, as before Pro), `false` on Free, `null` while the
+  subscription service can't say and nothing is remembered. No browser sends a tier, and no D1 row holds it: the
+  pause below is read from the tier each time, and the team's object only notes that it paused
+  (`paused_reason: plan`) so the first pass back reads the whole picture.
+- **Connecting needs it.** A consent `state`, a connect and a rename of the folder (which writes to Drive) for a
+  team on Free are refused `403 team_needs_pro`, before anyone leaves for Google; while the tier can't be learnt, a
+  connect is `503 team_unavailable`.
+- **A team that drops to Free is paused, never undone.** Each pass asks first (the same call as the admin check). On
+  Free the pass stops before it reads a token, the picture or Drive: nothing more is written, and nothing in the
+  folder is deleted, binned or moved. The connection, its sealed token, its rows and the folder are all kept, and the
+  index's flag stays, so its change signals still arrive and are kept for later. The object keeps checking at the
+  fallback interval (30 minutes), and on each signal, so it resumes by itself.
+- **Back on Pro for Teams, it catches up.** The first pass that finds the tier back reads the whole picture again, so
+  every change made while paused (made, saved, renamed, moved, trashed, restored, deleted for good) reaches Drive in
+  that pass and the ones after it, as a first copy would. A Check now from the card does it at once.
+- **While the tier can't be learnt** a running mirror carries on and a paused one stays paused: an outage of the
+  subscription service changes nothing.
+- **What admins see.** `DriveTeamConnectionAnswer` carries `included` (both when connected and not), and a connected
+  mirror on Free answers `reason: 'plan'` with its status as it was. The card then shows the paused phase (below).
+- **Two reasons at once:** a mirror paused for its plan that is also revoked at Google or
+  whose admin left shows that pause instead (`needs_reconnect` wins), since an admin must act on it either way.
 
 ### The folder
 
@@ -584,6 +615,11 @@ and anyone outside see nothing: no card, no menu row). The header's ⋯ menu has
 opens People with the card ringed. The card reads `GET /api/drive/team-connection?team=<id>` when People opens; a
 deployment without Drive (`503 drive_not_configured`) draws no card at all.
 
+- **Not on Pro for Teams** (`included: false`, not connected): the card is still there, never a missing control. Its
+  title carries the outline Pro badge, and it reads "Mirror this team's files and folders into one Google Drive
+  folder. Google Drive sync for teams comes with Pro for Teams." with **Upgrade Team**, which opens the upgrade
+  dialog on A Team with this team chosen (the pricing page where no dialog is mounted). No folder field and no
+  Connect: the connect flow is never offered. The status reads "Pro for Teams".
 - **Not connected:** "Mirror this team's files and folders into one Google Drive folder. One admin connects it for
   the whole team; members don't need Google." A **Folder name** field (prefilled "<team> (liveworkspace)") and
   **Connect Google Drive**. Pressing it goes to `/drive/connect?return=<this page>&team=<id>&folder=<name>`, the
@@ -602,6 +638,10 @@ deployment without Drive (`503 drive_not_configured`) draws no card at all.
   the connection kept.
 - **Paused:** the words above, with **Reconnect** for the connecting admin (revoked) and **Disconnect** for every
   admin.
+- **Paused for the plan** (`reason: 'plan'`): the status "Paused", the outline Pro badge in the title, and "Syncing
+  is paused because this team is no longer on Pro for Teams. The folder and files already in Google Drive stay, and
+  syncing picks up where it left off once the team upgrades." with **Upgrade Team** and **Disconnect**. Rename
+  Folder waits for the upgrade.
 - **Nothing moves within a phase** (the Cloud Sync row's rule): the card reserves its status line and buttons per
   phase (not connected, connected, paused); a problem line appears below and moves nothing above it. Light and dark,
   44 px touch targets, the field and buttons full width on a phone.
@@ -614,26 +654,28 @@ team's flag: `drive_connected` (the folder's name), `drive_disconnected` (who, a
 
 ### The service's routes for a team
 
-| Route                                                      | For                                                                   |
-| ---------------------------------------------------------- | --------------------------------------------------------------------- |
-| `GET /api/drive/team-connection?team=<id>`                 | the team's connection: `DriveTeamConnectionAnswer` (admins)           |
-| `PATCH /api/drive/team-connection`                         | `{ teamId, folderName }`: rename the folder (admins)                  |
-| `DELETE /api/drive/team-connection?team=<id>`              | disconnect (admins, whoever connected it)                             |
-| `POST /api/drive/state` `{ returnTo, teamId, folderName }` | a consent `state` for the team (admins; `409 team_already_connected`) |
-| `POST /api/drive/connect`                                  | as above; a state naming a team connects the team's object            |
-| `POST /api/drive/check` `{ teamId }`                       | a pass now for the team (admins), at most every 30 s                  |
+| Route                                                      | For                                                                                         |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `GET /api/drive/team-connection?team=<id>`                 | the team's connection: `DriveTeamConnectionAnswer` (admins)                                 |
+| `PATCH /api/drive/team-connection`                         | `{ teamId, folderName }`: rename the folder (admins)                                        |
+| `DELETE /api/drive/team-connection?team=<id>`              | disconnect (admins, whoever connected it)                                                   |
+| `POST /api/drive/state` `{ returnTo, teamId, folderName }` | a consent `state` for the team (admins; `409 team_already_connected`, `403 team_needs_pro`) |
+| `POST /api/drive/connect`                                  | as above; a state naming a team connects the team's object                                  |
+| `POST /api/drive/check` `{ teamId }`                       | a pass now for the team (admins), at most every 30 s                                        |
 
-`DriveTeamConnectionAnswer` is `{ connected: false }` or `{ connected: true, status, reason, connectedBy: { id,
-name, you }, rootFolderName, rootFolderUrl, connectedAt, lastSyncedAt, syncing, progress, items }`, `reason` being
-`admin_left`, `revoked` or null. The consent `state` carries the team and the folder name, signed with the rest, so
+`DriveTeamConnectionAnswer` is `{ connected: false, included }` or `{ connected: true, included, status, reason,
+connectedBy: { id, name, you }, rootFolderName, rootFolderUrl, connectedAt, lastSyncedAt, syncing, progress, items }`,
+`included` being whether the team's tier has the mirror ([Pro for Teams](#pro-for-teams)) and `reason` `admin_left`,
+`revoked`, `plan` or null. The consent `state` carries the team and the folder name, signed with the rest, so
 a code can only connect the team it was asked for.
 
 ### The index's side
 
 - **The team's flag.** `PUT /app/teams/:id/drive` `{ actorId, folderName }`, `PATCH` the same with `from`, and
   `DELETE` `{ actorId, folderName }`, with the service's key: the `drive_teams` row set or cleared and the audit row
-  written in one batch (`204`). `GET /app/teams/:id/drive?person=<id>` answers `{ mirrored, admin }`, `admin` being
-  whether that person runs the team now (accounts' answer), or null when accounts can't say.
+  written in one batch (`204`). `GET /app/teams/:id/drive?person=<id>` answers `{ mirrored, admin, included }`,
+  `admin` being whether that person runs the team now (accounts' answer), or null when accounts can't say, and
+  `included` whether the team's tier has the mirror ([Pro for Teams](#pro-for-teams)).
 - **Acting for the team.** With `X-Index-App: drive`, `X-Index-Person: <connecting admin>` and `X-Index-Drive-Team:
 <team id>`, the index lets the service read that team's items, folders and Trash (`GET` only: any other method
   answers `404`), every list narrowed to the team's scope and an item of anyone else's answering `404`. The service

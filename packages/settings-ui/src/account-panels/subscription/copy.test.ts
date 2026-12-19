@@ -49,15 +49,32 @@ describe('lapsedChanges', () => {
     expect(what(lapsedChanges(pro, 'pro'), 'calendar')).toBeUndefined();
   });
 
+  // Work Tracker 1973.
+  it('says a team’s Google Drive sync is paused, its folder kept, and says nothing of it for a person', () => {
+    const changes = lapsedChanges(summary(GARDEN, 'free'), 'team');
+    expect(changes.find((change) => change.key === 'drive')).toEqual({
+      key: 'drive',
+      name: 'Team Google Drive Sync',
+      what: 'Nothing more is copied to the team’s Google Drive folder until Pro for Teams is back. The connection, the folder and every file in it stay.',
+      state: 'Paused',
+      waiting: false,
+    });
+    expect(what(lapsedChanges(summary(ME, 'free'), 'pro'), 'drive')).toBeUndefined();
+    expect(what(lapsedChanges(summary(GARDEN, 'team'), 'team'), 'drive')).toBeUndefined();
+  });
+
   // Work Tracker 1933, 1971: Free has the last 7 days, so it is a lower limit, not a pause.
   it('says Reader Insights shows the last 7 days, what was recorded on Pro kept, while the tier lacks the longer history', () => {
     const change = lapsedChanges(summary(ME, 'free'), 'pro').find(
       (c) => c.key === 'reader-insights',
     );
     expect(change?.what).toBe(
-      'Shared documents show readers from the last 7 days. Readers recorded on Pro are kept for 180 days and show again with Pro.',
+      'Shared documents show readers from the last 7 days. Readers recorded on Pro are kept for 180 days and show again when Pro is back.',
     );
     expect(change?.state).toBe('Lower Limit');
+    expect(what(lapsedChanges(summary(GARDEN, 'free'), 'team'), 'reader-insights')).toBe(
+      'Shared documents show readers from the last 7 days. Readers recorded on Pro for Teams are kept for 180 days and show again when Pro for Teams is back.',
+    );
     expect(what(lapsedChanges(summary(ME, 'pro'), 'pro'), 'reader-insights')).toBeUndefined();
   });
 });

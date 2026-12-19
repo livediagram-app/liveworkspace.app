@@ -10,7 +10,7 @@ import { fetchItems } from '../api/items';
 import { fetchCloudThreads } from '../api/card-threads';
 import { apiLoadProject, apiLoadTab } from '@/lib/api-client';
 import { PROJECT_CONVERSION_HEADER } from '@liveplanner/api-schema';
-import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
+import { API_BASE, ApiError, SessionTokenUnavailableError, apiDelete } from '@/lib/api/core';
 import { offlineDeleteProject, offlinePutRecord, type OfflineProjectRecord } from './offline-store';
 import { fetchAllSheets } from '../api/sheets';
 import {
@@ -167,9 +167,13 @@ export function syncFailureMessage(e: unknown): string {
     return e.reason === 'kept_changing'
       ? 'This plan kept changing while syncing. Your copy is safe: try again soon.'
       : 'The cloud copy was missing cards or sheets, so yours was kept. Try again.';
-  return e instanceof ApiError && e.status === 413
-    ? 'Too large to sync, usually a big image on a tab. Shrink it and try again.'
-    : 'Could not sync this plan. Check your connection and try again.';
+  if (e instanceof ApiError && e.status === 413)
+    return 'Too large to sync, usually a big image on a tab. Shrink it and try again.';
+  // The network is fine: the server couldn't tie the sync to anyone (a lapsed sign-in, or a guest token gone), as
+  // the autosave's 'unauthenticated' status (@liveworkspace/workbench/lib/api/save-failure).
+  if ((e instanceof ApiError && e.status === 401) || e instanceof SessionTokenUnavailableError)
+    return 'Your sign-in has lapsed, so this plan can’t sync. Sign in and try again.';
+  return 'Could not sync this plan. Check your connection and try again.';
 }
 
 // Re-exported for callers that only need to create an offline project from

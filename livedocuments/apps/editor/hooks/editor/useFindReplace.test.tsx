@@ -48,12 +48,13 @@ function setup(level: Level = 'edit', over: { standsAside?: boolean } = {}) {
   return { hook, deps, tab: () => tab, find: () => hook.result.current };
 }
 
-const chord = (key: string, shiftKey = false) =>
+// jsdom's navigator is no Apple device, so the chords take Ctrl (Cmd only on a Mac, Work Tracker 1972).
+const chord = (key: string, shiftKey = false, mod: 'ctrlKey' | 'metaKey' = 'ctrlKey') =>
   act(() => {
     fireEvent.keyDown(document.body, {
       key,
       code: `Key${key.toUpperCase()}`,
-      metaKey: true,
+      [mod]: true,
       shiftKey,
     });
   });
@@ -190,5 +191,18 @@ describe('useFindReplace', () => {
     act(() => s.find().close());
     expect(s.find().open).toBe(false);
     expect(getFindHighlights().elements.size).toBe(0);
+  });
+
+  // Work Tracker 1972: the system key with F is the system's off a Mac, and Dvorak's Cmd/Ctrl+U is not Find.
+  it('opens only on the platform’s own key, by the letter typed', () => {
+    const s = setup();
+    chord('f', false, 'metaKey');
+    expect(s.find().open).toBe(false);
+    act(() => {
+      fireEvent.keyDown(document.body, { key: 'u', code: 'KeyF', ctrlKey: true });
+    });
+    expect(s.find().open).toBe(false);
+    chord('f');
+    expect(s.find().open).toBe(true);
   });
 });

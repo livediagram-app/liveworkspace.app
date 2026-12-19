@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ICON_DND_MIME, PALETTE_DND_MIME } from '@/lib/dnd-mime';
 import type { PaletteTileDef } from './palette-tile-defs';
+import { QUICK_PICK_STARTERS, quickPickIds } from '@/lib/quick-pick';
+import { paletteCategoriesFor } from './palette-layouts';
 import { quickPickable, tileForDrag, tileForPending } from './quick-pick-use';
 
 // Which tile is being used, for Quick Pick (docs/specs/007-editor/toolbar-layout.md "Quick Pick").
@@ -71,4 +73,21 @@ describe('tileForDrag', () => {
     expect(tileForDrag([SQUARE], carrying(PALETTE_DND_MIME, 'cloud'))).toBeNull();
     expect(tileForDrag([SQUARE], null)).toBeNull();
   });
+});
+
+// Work Tracker 1977: the Arrow and the Line moved from Draw to Shapes' Basic. Quick Pick still holds each once.
+describe('Quick Pick over the real palettes', () => {
+  it.each(['diagram', 'workshop'] as const)(
+    'offers the Arrow and the Line once each in %s',
+    (mode) => {
+      const ids = quickPickable(paletteCategoriesFor(mode), true).map((t) => t.id);
+      for (const id of ['tools:arrow', 'tools:line'])
+        expect(
+          ids.filter((x) => x === id),
+          id,
+        ).toHaveLength(1);
+      const slots = quickPickIds(['tools:arrow'], QUICK_PICK_STARTERS[mode], new Set(ids));
+      expect(slots.filter((x) => x === 'tools:arrow')).toHaveLength(1);
+    },
+  );
 });

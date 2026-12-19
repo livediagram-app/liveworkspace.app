@@ -253,6 +253,32 @@ describe('rankTiles', () => {
   });
 });
 
+// Work Tracker 1977: the Arrow and the Line are Shapes' Basic now, not Draw's; a search lists each once, as this mode's.
+describe('the Arrow and the Line in Search', () => {
+  it.each(['diagram', 'workshop'] as const)('lists each once in %s', (mode) => {
+    for (const [query, id] of [
+      ['arrow', 'tools:arrow'],
+      ['line', 'tools:line'],
+    ] as const) {
+      const { here, elsewhere } = searchElementTiles({ query, mode, hasImage: true });
+      expect(
+        ids(here).filter((x) => x === id),
+        `${mode} ${query}`,
+      ).toHaveLength(1);
+      expect(ids(elsewhere)).not.toContain(id);
+    }
+  });
+
+  // Draw's names (Draw, and Pen before it) find its own tiles; the Arrow and the Line are no longer among them.
+  it('no longer finds them by Draw or Pen', () => {
+    const found = (query: string) =>
+      ids(searchElementTiles({ query, mode: 'diagram', hasImage: true }).here);
+    expect(found('draw')).not.toContain('tools:arrow');
+    expect(found('pen')).not.toContain('tools:arrow');
+    expect(found('draw')).not.toContain('tools:line');
+  });
+});
+
 // docs/specs/010-palette/palette-top-level-categories.md "Names that say what is inside": a renamed category's tiles
 // are still found by the name it used to wear.
 describe("a renamed category's old name", () => {
@@ -265,7 +291,7 @@ describe("a renamed category's old name", () => {
     ['layout', 'tools:lane'],
     ['write', 'tools:sticky'],
     ['pen', 'tools:pencil'],
-    ['pen', 'tools:arrow'],
+    ['pen', 'tools:polygon'],
   ])('finds %s by its old name: %s', (query, tile) => {
     expect(found(query)).toContain(tile);
   });

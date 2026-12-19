@@ -61,8 +61,12 @@ export interface PersonIndex {
   ownItem(id: string): Promise<{ app: string } | null>;
 }
 
-/** Whether a person runs a team now (null: the index couldn't say), and their name now. */
-export type TeamAccess = { admin: boolean | null; name: string | null };
+/** Whether a person runs a team now, and whether the team's tier has its mirror (Pro for Teams, drive.md "Pro for
+ *  Teams"): null where the index couldn't say. */
+export type TeamStanding = { admin: boolean | null; included: boolean | null };
+
+/** The standing, with the person's name now. */
+export type TeamAccess = TeamStanding & { name: string | null };
 
 /** A change to a team's mirror, for its audit row: who, and the folder's name (and before a rename). */
 export type TeamDriveAudit = { actorId: string; folderName: string; from?: string };
@@ -72,8 +76,9 @@ export interface IndexApi {
   forPerson(personId: string, meter?: Charge): PersonIndex;
   // A team's work, read as the admin who connected its mirror: the picture's reads; the writes answer 404.
   forTeam(teamId: string, adminId: string, meter?: Charge): PersonIndex;
-  // Whether the person runs the team now (accounts' answer through the index), or null when it can't say.
-  teamAdmin(teamId: string, personId: string, meter?: Charge): Promise<boolean | null>;
+  // Whether the person runs the team now (accounts' answer through the index) and whether the team's tier has the
+  // mirror, each null when it can't say: a pass's gate.
+  teamStanding(teamId: string, personId: string, meter?: Charge): Promise<TeamStanding>;
   // The same, with their name now (null when accounts doesn't know it): the team routes' check.
   teamAccess(teamId: string, personId: string): Promise<TeamAccess>;
   // The team's flag set (connected), noted (folder renamed) or cleared (disconnected), each with its audit row.
@@ -273,7 +278,7 @@ export function createIndexApi(env: Env): IndexApi {
     meter?: Charge,
   ): Promise<TeamAccess> {
     const read = meter ? meteredFetch(doFetch, meter) : doFetch;
-    const unknown: TeamAccess = { admin: null, name: null };
+    const unknown: TeamAccess = { admin: null, included: null, name: null };
     try {
       const query = `?person=${encodeURIComponent(personId)}${named ? '&name=1' : ''}`;
       const res = await read(`${teamFlagUrl(teamId)}${query}`, {
@@ -283,9 +288,10 @@ export function createIndexApi(env: Env): IndexApi {
         await res.body?.cancel();
         return unknown;
       }
-      const body = (await res.json()) as { admin?: unknown; name?: unknown };
+      const body = (await res.json()) as { admin?: unknown; included?: unknown; name?: unknown };
       return {
         admin: typeof body.admin === 'boolean' ? body.admin : null,
+        included: typeof body.included === 'boolean' ? body.included : null,
         name: typeof body.name === 'string' ? body.name : null,
       };
     } catch {
@@ -297,8 +303,9 @@ export function createIndexApi(env: Env): IndexApi {
     forPerson: (personId, meter) => scoped(personId, null, meter),
     forTeam: (teamId, adminId, meter) => scoped(adminId, teamId, meter),
 
-    async teamAdmin(teamId, personId, meter) {
-      return (await teamAccessOf(teamId, personId, false, meter)).admin;
+    async teamStanding(teamId, personId, meter) {
+      const { admin, included } = await teamAccessOf(teamId, personId, false, meter);
+      return { admin, included };
     },
 
     teamAccess: (teamId, personId) => teamAccessOf(teamId, personId, true),

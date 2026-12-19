@@ -81,7 +81,10 @@ painters: a ProseMirror plugin in the writing and a ring overlay on the canvas. 
   (`anyModalOpen`), nothing presents, not an embed, and the target is not a typing target (`isTypingTarget`) or is
   inside the writing (`.article-flow`) or the bar itself: `preventDefault`, open (focus and select the field, seeded
   from a writing selection of one line up to `FIND_SEED_MAX`). Cmd/Ctrl+Shift+H, same conditions: open with
-  `replaceOpen = can.replace !== false`. Every other case is left to the browser.
+  `replaceOpen = can.replace !== false`. Every other case is left to the browser. The chord is `findChordOf(e, ctx)`
+  (`packages/workbench/src/hooks/editor/find-shortcut.ts`), over `isCommandLetter(e, letter, apple)`: Meta without
+  Ctrl when `apple` (`isApplePlatform()`, `@liveworkspace/workbench/lib/key-label`), Ctrl without Meta otherwise, no
+  Alt, and `key` is the letter, or `code` is its key when `key` is no Latin letter (Work Tracker 1972).
 - The search panel's `find` and `find-replace` commands (`lib/editor-commands.ts`, view-safe; `find-replace` only
   with `CommandContext.canReplace`) call `FindView.openBar(withReplace)`, the chords' own open.
 - Close: `open = false`, highlights cleared, focus to the canvas (`canvasMainRef`). Query, options and `replaceOpen`
@@ -207,20 +210,20 @@ are.` when any held (`1 match ... was left as it is.`).
 
 ## Testing
 
-| Rule                                                                    | Test                                                                                                  |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Case, whole word, no overlaps, linear worst case                        | `packages/workbench/src/lib/find/find-text.test.ts`                                                   |
-| Order, fields searched, held by lock and role                           | `lib/find/find-targets.test.ts`                                                                       |
-| Replace keeps formatting, label and richText agree, one tab             | `lib/find/find-replace.test.ts`                                                                       |
-| Roles: Editor anything, Participant text (guard passes), Viewer nothing | `lib/find/find-roles.test.ts`, `lib/editor-capabilities.test.ts`                                      |
-| 100-page article budget                                                 | `lib/find/find-performance.test.ts`                                                                   |
-| Bar: count, steps, toggles, Replace row by role, Escape                 | `components/find/FindBar.test.tsx`                                                                    |
-| Writing highlights                                                      | `lib/article/article-find-plugin.test.ts`                                                             |
-| Cmd+F where the browser keeps it                                        | `packages/workbench/src/hooks/editor/find-shortcut.test.ts`                                           |
-| Hook end to end: debounce, steps, Replace, Replace All, each role       | `hooks/editor/useFindReplace.test.tsx`                                                                |
-| Typing in the bar re-renders the bar alone; the editor's door opens it  | `components/find/FindHost.test.tsx`                                                                   |
-| Never over a page title bar, following it as the canvas moves           | `../packages/workbench/src/components/find/find-bar-top.test.ts`, `components/find/FindHost.test.tsx` |
-| Shortcut list                                                           | `components/dialogs/shortcut-sections.test.ts`                                                        |
+| Rule                                                                                | Test                                                                                                  |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Case, whole word, no overlaps, linear worst case                                    | `packages/workbench/src/lib/find/find-text.test.ts`                                                   |
+| Order, fields searched, held by lock and role                                       | `lib/find/find-targets.test.ts`                                                                       |
+| Replace keeps formatting, label and richText agree, one tab                         | `lib/find/find-replace.test.ts`                                                                       |
+| Roles: Editor anything, Participant text (guard passes), Viewer nothing             | `lib/find/find-roles.test.ts`, `lib/editor-capabilities.test.ts`                                      |
+| 100-page article budget                                                             | `lib/find/find-performance.test.ts`                                                                   |
+| Bar: count, steps, toggles, Replace row by role, Escape                             | `components/find/FindBar.test.tsx`                                                                    |
+| Writing highlights                                                                  | `lib/article/article-find-plugin.test.ts`                                                             |
+| Cmd+F where the browser keeps it; Cmd on a Mac, Ctrl elsewhere, by the letter typed | `packages/workbench/src/hooks/editor/find-shortcut.test.ts`                                           |
+| Hook end to end: debounce, steps, Replace, Replace All, each role                   | `hooks/editor/useFindReplace.test.tsx`                                                                |
+| Typing in the bar re-renders the bar alone; the editor's door opens it              | `components/find/FindHost.test.tsx`                                                                   |
+| Never over a page title bar, following it as the canvas moves                       | `../packages/workbench/src/components/find/find-bar-top.test.ts`, `components/find/FindHost.test.tsx` |
+| Shortcut list                                                                       | `components/dialogs/shortcut-sections.test.ts`                                                        |
 
 ## Defaults ledger
 

@@ -121,6 +121,11 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
     const amount = formatAmount(limitRow(key), value);
     return had === 'team' && isPerMemberLimit(key) ? `${amount} a member` : amount;
   };
+  // A team's card speaks of the team, and of Pro for Teams as the way back.
+  const team = had === 'team';
+  const whose = team ? 'the team’s' : 'your';
+  const under = team ? 'the team is under' : 'you are under';
+  const back = `${TIER_NAMES[had]} is back`;
   const stored = summary.usage.imageStorageBytes?.used ?? 0;
   const room = summary.limits.imageStorageBytes;
   const over = room !== null && stored >= room && stored > 0;
@@ -128,14 +133,14 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
     {
       key: 'runs',
       name: 'Automation Runs',
-      what: `${now('automationRunsPerMonth')} a month across all your items again, down from ${before('automationRunsPerMonth')}. Rules that send to Slack, Teams or a webhook stay on.`,
+      what: `${now('automationRunsPerMonth')} a month across all ${whose} items again, down from ${before('automationRunsPerMonth')}. Rules that send to Slack, Teams or a webhook stay on.`,
       state: 'Lower Limit',
       waiting: false,
     },
     {
       key: 'rules',
       name: 'Automation Rules',
-      what: `${now('automationRules')} across all your items, down from ${before('automationRules')}. Every rule stays; new ones wait until you are under.`,
+      what: `${now('automationRules')} across all ${whose} items, down from ${before('automationRules')}. Every rule stays; new ones wait until ${under}.`,
       state: 'Lower Limit',
       waiting: false,
     },
@@ -143,7 +148,7 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
       ? {
           key: 'images',
           name: 'Image Storage',
-          what: `${formatAmount(limitRow('imageStorageBytes'), stored)} of ${now('imageStorageBytes')}. Every image stays; uploads pause until you are under.`,
+          what: `${formatAmount(limitRow('imageStorageBytes'), stored)} of ${now('imageStorageBytes')}. Every image stays; uploads pause until ${under}.`,
           state: 'Uploads Paused',
           waiting: true,
         }
@@ -180,20 +185,32 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
           {
             key: 'calendar',
             name: 'Subscribe to Calendar',
-            what: 'Calendar links show no cards until Pro is back. Every link stays, with its options.',
+            what: `Calendar links show no cards until ${back}. Every link stays, with its options.`,
             state: 'Paused' as const,
             waiting: false,
           },
         ]
       : []),
-    // Work Tracker 1933: shared documents record no readers until Pro is back. Left out where the tier still has it.
+    // Work Tracker 1973: a team that had Pro for Teams keeps its Drive connection and folder; copying waits.
+    ...(had === 'team' && summary.limits.teamDriveSync === false
+      ? [
+          {
+            key: 'drive',
+            name: 'Team Google Drive Sync',
+            what: 'Nothing more is copied to the team’s Google Drive folder until Pro for Teams is back. The connection, the folder and every file in it stay.',
+            state: 'Paused' as const,
+            waiting: false,
+          },
+        ]
+      : []),
+    // Work Tracker 1933, 1971: every plan shows the last 7 days; what was recorded on the paid tier keeps to its 180
+    // days, hidden past 7 until it is back. Left out where the tier still has the longer history.
     ...(summary.limits.readerInsights === false
       ? [
           {
             key: 'reader-insights',
             name: 'Reader Insights',
-            // Work Tracker 1971: every plan shows the last 7 days; what was recorded on Pro keeps to its 180 days.
-            what: 'Shared documents show readers from the last 7 days. Readers recorded on Pro are kept for 180 days and show again with Pro.',
+            what: `Shared documents show readers from the last 7 days. Readers recorded on ${TIER_NAMES[had]} are kept for 180 days and show again when ${back}.`,
             state: 'Lower Limit' as const,
             waiting: false,
           },

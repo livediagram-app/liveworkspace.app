@@ -17,7 +17,8 @@ import { isApplePlatform } from '@liveworkspace/workbench/lib/key-label';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
-import { isFindKey, isFindReplaceChord } from './find-replace-shortcut';
+import { isFindKey } from '@liveworkspace/workbench/hooks/editor/find-shortcut';
+import { isFindReplaceChord } from './find-replace-shortcut';
 import { readFindReplace, setFindReplace, useFindReplacePeek } from './find-replace-state';
 
 /** Two lines and a curved arrow swapping them (Lucide's `replace`). */

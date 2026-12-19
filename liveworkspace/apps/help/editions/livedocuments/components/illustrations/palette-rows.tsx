@@ -24,8 +24,6 @@ const CATEGORY_ROWS: Record<string, Row[]> = {
     { caption: 'Shape Pen', blurb: 'Rough shapes come out neat', key: '6' },
     { caption: 'Highlighter', blurb: 'A wide translucent marker stroke' },
     { caption: 'Polygon', blurb: 'Straight edges, point by point' },
-    { caption: 'Arrow', blurb: 'A connector you place by hand', key: 'A' },
-    { caption: 'Line', blurb: 'A plain line, no pointers' },
   ],
   Build: [
     { caption: 'Table', blurb: 'An editable grid of cells' },

@@ -287,9 +287,12 @@ describe('BulkCreateToolView', () => {
   it('peeks at the template on a phone: connects the element pressed, steps the preview, and comes back', async () => {
     const { rerender } = render(<Harness initial={template()} sheet />);
     await useCsv(CSV);
+    focusPage.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Show on Template' }));
     const bar = await screen.findByRole('region', { name: 'Bulk Create' });
     expect(bulkCreatePeek()).toBe(true);
+    // The template is framed, whatever page the view was on.
+    expect(focusPage).toHaveBeenCalledWith('p1');
     expect(
       within(bar).getByText('Press a text or a picture on the template to connect it.'),
     ).toBeTruthy();

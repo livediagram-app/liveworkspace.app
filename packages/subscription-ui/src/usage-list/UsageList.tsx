@@ -4,7 +4,8 @@
 // limit from the contract's rows, grouped as the comparison groups them, each with its app's logo. A limit that is
 // counted shows a meter; one that is not shows what the tier allows in words; a feature the tier does not include says
 // it is part of Pro. On Free each row also says what the next tier allows: Pro for a person, Pro for Teams for a team.
-// One list for Settings' Your Usage and a team page's Usage tab.
+// One list for Settings' Your Usage and a team page's Usage tab. A team's own row (Team Google Drive Sync) is left out
+// of a person's list.
 
 import {
   formatTierLimit,
@@ -54,6 +55,7 @@ export function UsageList({
   /** What stands above the first group, a sibling of the groups (Settings' Show Usage For), so a card's slots line up. */
   before?: ReactNode;
 }) {
+  const team = parseOwnerScope(summary.owner)?.kind === 'team';
   return (
     <div className="flex flex-col" data-usage-list={summary.owner}>
       {before}
@@ -63,7 +65,7 @@ export function UsageList({
             {group}
           </h4>
           <ul className="flex flex-col">
-            {rows.map((row) => (
+            {(team ? rows : rows.filter((row) => !row.teamOnly)).map((row) => (
               <UsageRow key={row.key} row={row} summary={summary} />
             ))}
           </ul>

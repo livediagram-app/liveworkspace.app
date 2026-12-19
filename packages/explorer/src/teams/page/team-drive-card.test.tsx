@@ -11,6 +11,7 @@ import { createFakeIndex, makeItem } from '../../test/fakeClient';
 import type { ExplorerView } from '../../views';
 import { Explorer } from '../../explorer/Explorer';
 import type { ExplorerDriveHost, TeamDriveClient } from '../../drive/useDriveMarks';
+import { setProForTests } from '@liveworkspace/subscription-ui/testing';
 import { TeamDriveCard } from './TeamDriveCard';
 
 const ok = <T,>(data: T): DriveResult<T> => ({ ok: true, data });
@@ -19,6 +20,7 @@ const refused = (status: number, error: string): DriveResult<never> =>
 
 const CONNECTED: Extract<DriveTeamConnectionAnswer, { connected: true }> = {
   connected: true,
+  included: true,
   status: 'ok',
   reason: null,
   connectedBy: { id: 'user_ann', name: 'Ann Lee', you: false },
@@ -31,7 +33,9 @@ const CONNECTED: Extract<DriveTeamConnectionAnswer, { connected: true }> = {
   items: 4,
 };
 
-function teamClient(answer: DriveResult<DriveTeamConnectionAnswer> = ok({ connected: false })) {
+function teamClient(
+  answer: DriveResult<DriveTeamConnectionAnswer> = ok({ connected: false, included: true }),
+) {
   const client = {
     teamConnection: vi.fn(async () => answer),
     checkTeam: vi.fn(async () => answer),
@@ -149,6 +153,80 @@ describe('the card’s states', () => {
     expect(screen.getByRole('button', { name: 'Disconnect' })).toBeTruthy();
   });
 
+  // Work Tracker 1973 (drive.md "Pro for Teams").
+  describe('on a team without Pro for Teams', () => {
+    beforeEach(() => setProForTests(true));
+    afterEach(() => setProForTests(false));
+
+    it('keeps the card, with the Pro badge and Upgrade Team, and never the connect flow', async () => {
+      const el = card(teamClient(ok({ connected: false, included: false })));
+      expect(
+        await screen.findByText(/Google Drive sync for teams comes with Pro for Teams\./),
+      ).toBeTruthy();
+      expect(el()!.getAttribute('data-team-drive')).toBe('pro');
+      expect(screen.getByRole('img', { name: 'Part of Pro for Teams' })).toBeTruthy();
+      expect(screen.getAllByText('Pro for Teams').length).toBeGreaterThan(0);
+      expect(screen.queryByRole('textbox', { name: 'Folder name' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Connect Google Drive' })).toBeNull();
+      // No upgrade dialog mounted here: Upgrade Team goes to the pricing page.
+      fireEvent.click(screen.getByRole('button', { name: 'Upgrade Team' }));
+      expect(assign).toHaveBeenCalledTimes(1);
+      expect(String(assign.mock.calls[0]![0])).toMatch(/\/pricing/);
+    });
+
+    it('shows a mirror its team dropped off Pro for Teams paused, its folder kept, with Upgrade Team and Disconnect', async () => {
+      const el = card(
+        teamClient(
+          ok({
+            ...CONNECTED,
+            included: false,
+            reason: 'plan',
+            connectedBy: { id: 'user_me', name: 'Sam', you: true },
+          }),
+        ),
+      );
+      expect(
+        await screen.findByText(
+          'Syncing is paused because this team is no longer on Pro for Teams. The folder and files already in Google Drive stay, and syncing picks up where it left off once the team upgrades.',
+        ),
+      ).toBeTruthy();
+      expect(el()!.getAttribute('data-team-drive')).toBe('paused');
+      expect(screen.getAllByText('Paused').length).toBeGreaterThan(0);
+      expect(screen.getByRole('link', { name: /Design \(liveworkspace\)/ })).toBeTruthy();
+      expect(screen.getByRole('img', { name: 'Part of Pro for Teams' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Disconnect' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Rename Folder' })).toBeNull();
+    });
+
+    it('offers the upgrade once a mirror paused for another reason on a team off Pro for Teams is disconnected', async () => {
+      // needs_reconnect wins over the plan's pause (drive.md "Two reasons at once"), so `reason` is revoked.
+      const client = teamClient(
+        ok({ ...CONNECTED, included: false, status: 'needs_reconnect', reason: 'revoked' }),
+      );
+      card(client);
+      fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+      fireEvent.click(
+        within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' }),
+      );
+      expect(await screen.findByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Connect Google Drive' })).toBeNull();
+    });
+
+    it('offers the upgrade, not Connect, once a paused mirror is disconnected', async () => {
+      const client = teamClient(ok({ ...CONNECTED, included: false, reason: 'plan' }));
+      card(client);
+      fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+      fireEvent.click(
+        within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' }),
+      );
+      expect(await screen.findByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Connect Google Drive' })).toBeNull();
+      expect(client.disconnectTeam).toHaveBeenCalledWith('t1');
+    });
+  });
+
   it('pauses when the admin who connected it left: why, and Disconnect only', async () => {
     const el = card(
       teamClient(ok({ ...CONNECTED, status: 'needs_reconnect', reason: 'admin_left' })),
@@ -260,6 +338,16 @@ describe('the card’s states', () => {
     const client = teamClient(refused(404, 'not_connected'));
     card(client);
     expect(await screen.findByRole('button', { name: 'Connect Google Drive' })).toBeTruthy();
+  });
+});
+
+describe('a team without a connection', () => {
+  it('asks the plain read for the plan when Check now says not connected, so Free shows Upgrade Team', async () => {
+    const client = teamClient(ok({ connected: false, included: false }));
+    client.checkTeam.mockResolvedValue(refused(404, 'not_connected'));
+    card(client);
+    expect(await screen.findByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Connect Google Drive' })).toBeNull();
   });
 });
 

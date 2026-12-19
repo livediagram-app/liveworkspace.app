@@ -48,12 +48,13 @@ function setup(level: Level = 'edit', over: { standsAside?: boolean } = {}) {
   return { hook, deps, tab: () => tab, find: () => hook.result.current };
 }
 
+// jsdom's navigator is no Apple device, so the chords take Ctrl (Cmd only on a Mac, Work Tracker 1972).
 const chord = (key: string, shiftKey = false) =>
   act(() => {
     fireEvent.keyDown(document.body, {
       key,
       code: `Key${key.toUpperCase()}`,
-      metaKey: true,
+      ctrlKey: true,
       shiftKey,
     });
   });

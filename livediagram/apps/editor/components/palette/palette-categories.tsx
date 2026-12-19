@@ -80,8 +80,10 @@ export const PALETTE_CATEGORIES: {
     id: 'shapes',
     label: 'Shapes',
     group: 0,
-    // A gallery with a side switch (ShapesCategoryTab, Work Tracker 1918): Basic, Flowchart, BPMN and Other.
-    description: 'The basic shapes, the flowchart and BPMN notations, and more, a side each.',
+    // A gallery with a side switch (ShapesCategoryTab, Work Tracker 1918): Basic (with the Arrow and the Line since
+    // Work Tracker 1977), Flowchart, BPMN, the other notations and Other.
+    description:
+      'The basic shapes with arrows and lines, the flowchart and BPMN notations, and more, a side each.',
     icon: <ShapesTabIcon />,
   },
   {
@@ -111,7 +113,7 @@ export const PALETTE_CATEGORIES: {
     label: 'Draw',
     aliases: 'Pen',
     group: 0,
-    description: 'Draw by hand: the pencil, shape pen, highlighter, polygon, arrows and lines.',
+    description: 'Draw by hand: the pencil, shape pen, highlighter and polygon.',
     icon: <DrawTabIcon />,
   },
   {

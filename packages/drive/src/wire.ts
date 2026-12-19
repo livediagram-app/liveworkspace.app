@@ -43,17 +43,20 @@ export type DriveConnectionAnswer =
       pendingSwitchUntil: number | null;
     };
 
-/** Why a team's mirror stopped (drive.md "When the connecting admin leaves or revokes access"): the admin who
- *  connected it no longer runs the team, or Google refused their grant. */
-export type DriveTeamPauseReason = 'admin_left' | 'revoked';
+/** Why a team's mirror stopped (drive.md "When the connecting admin leaves or revokes access", "Pro for Teams"): the
+ *  admin who connected it no longer runs the team, Google refused their grant, or the team is no longer on Pro for
+ *  Teams (`plan`: its status is left as it was, and it resumes by itself on an upgrade). */
+export type DriveTeamPauseReason = 'admin_left' | 'revoked' | 'plan';
 
 /** GET /api/drive/team-connection?team=<id>: the team's one connection, for its admins (drive.md "A team's mirror"). */
 export type DriveTeamConnectionAnswer =
-  | { connected: false }
+  // `included`: whether the team's tier has the mirror (drive.md "Pro for Teams"); always true with Pro off.
+  | { connected: false; included: boolean }
   | {
       connected: true;
+      included: boolean;
       status: DriveStatus;
-      // Set while paused (`status` needs_reconnect): why.
+      // Set while paused: why (`status` needs_reconnect for admin_left and revoked, as it was for plan).
       reason: DriveTeamPauseReason | null;
       // Who connected it: their name when they connected, and whether it is the reader.
       connectedBy: { id: string; name: string; you: boolean };
@@ -151,6 +154,8 @@ export type DriveErrorCode =
   | 'team_already_connected'
   | 'not_team_admin'
   | 'team_unavailable'
+  // A team's connect while the team isn't on Pro for Teams (403, drive.md "Pro for Teams").
+  | 'team_needs_pro'
   // Any request that threw (liveworkspace/docs/specs/002-architecture/architecture.md "When a request fails"): a
   // mirror's storage failing on its side (503 with Retry-After), or anything else (500).
   | 'storage_unavailable'
