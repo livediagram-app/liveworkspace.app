@@ -89,7 +89,7 @@ Derived from [bulk-create.md](../bulk-create.md). Paths are relative to `livedes
   `downloadImage` gives one (cached per URL for the session). Off, on unmount and on any input change:
   `clearLocalPreview()` when the overlay is still ours (`quiet`).
 - **Peek** (`bulk-create-open.ts` `setBulkCreatePeek`, `useBulkCreatePeek`): a module flag. The Tools row's
-  `stepAside` is it; the view, given `sheet` by the Tools view context, offers Show on Template in a drawer and draws
+  `stepAside` is it; the view, given `sheet` by the Tools view context, offers Show on Template in a drawer (pressing it also calls `pagesMode.focusPage(templateId)`) and draws
   `BulkPeekBar` (a portalled bar, `role="region"` named "Bulk Create") while it is set, with `BulkPreviewStepper` (shared
   with the view) while previewing. It clears on unmount and when `sheet` turns false. Findings carry `elementId` and
   `label`, drawn "Row N · Column (label)".
