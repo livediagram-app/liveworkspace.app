@@ -59,6 +59,9 @@ Steps `email` → `code` → `name` (only when the account has no name) → `don
    path on this site (`returnPath`).
 5. Google: `POST /sign-in/social`; a mark in the tab's `sessionStorage` (`liveworkspace:google`) tells the return trip.
 
+The email step ends with `TermsConsent` (`@liveworkspace/subscription-ui/terms-consent`) under its button, on both
+pages: the Terms of Use and Privacy Policy, linked on liveworkspace.app (`workspaceOriginFor`), opening in a new tab.
+
 `busy` is set at the press and cleared only on a failure, on the `done` step, or on `pageshow` with `persisted`
 (Back into a page the browser kept); steps 3 and 4 and the navigation run under the same busy label.
 

@@ -50,6 +50,7 @@ export {
   type ImageStorage,
 } from './images/image-limits';
 export { RowAppLogo, rowAppName } from './RowAppLogo';
+export { PRIVACY_LABEL, TermsConsent } from './TermsConsent';
 export {
   ComparisonGrid,
   COMPARISON_PHONE_QUERY,

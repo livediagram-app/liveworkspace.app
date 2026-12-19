@@ -234,6 +234,10 @@ describe('the pricing page, signed in', () => {
     expect(
       within(card('free')).getByRole('link', { name: 'Compare the Limits' }).getAttribute('href'),
     ).toBe('#compare');
+    // What Get Pro agrees to, under the cards, before the checkout (Work Tracker 1953).
+    expect(document.querySelector('[data-terms-consent]')?.textContent).toBe(
+      'By continuing you agree to the Terms of Use and Privacy Policy.',
+    );
     fireEvent.click(within(card('pro')).getByRole('button', { name: 'Get Pro' }));
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(navigate.mock.calls[0]![0]).toContain('/subscription/checkout?session=c1');
@@ -280,6 +284,13 @@ describe('the pricing page, signed in', () => {
       `1 member, so ${TEAM_SEATS_MIN} seats, ${gbp(PRICES.GBP.team * TEAM_SEATS_MIN)} a month`,
     );
     expect(navigate).not.toHaveBeenCalled();
+    // The modal covers the page's own line, so it says the terms by its button too.
+    expect(dialog.querySelector('[data-terms-consent]')?.textContent).toBe(
+      'By continuing you agree to the Terms of Use and Privacy Policy.',
+    );
+    expect(within(dialog).getByRole('link', { name: 'Terms of Use' }).getAttribute('href')).toMatch(
+      /\/terms$/,
+    );
     fireEvent.click(within(dialog).getByRole('button', { name: 'Get Pro for Teams' }));
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(calls.find((call) => call.path === '/checkout')!.body).toMatchObject({
@@ -355,6 +366,8 @@ describe('the pricing page, signed in', () => {
     expect(dialog.querySelector('[data-team-action]')?.textContent).toBe(
       'Choir already has Pro for Teams.',
     );
+    // Nothing to pay for here: no terms line in the modal.
+    expect(dialog.querySelector('[data-terms-consent]')).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(document.querySelector('[data-team-choices]')).toBeNull());
   });
