@@ -128,6 +128,23 @@ describe('the Files tab’s count', () => {
     expect(room(files)).toBeNull();
   });
 
+  it('keeps the badge’s room, with no badge yet, while the folder tree is loading', async () => {
+    const index = seed();
+    index.hold.add('listFolders');
+    page({ kind: 'folder', id: 'shop' }, index);
+    const files = await filesTab();
+    // The root's items are read, but the root's folders are not known yet: the count waits for both.
+    await waitFor(() => expect(index.count('listItems')).toBeGreaterThan(0));
+    await act(async () => {});
+    expect(room(files)?.className).toContain('invisible');
+    // Only the unseen room: no badge that shows.
+    expect(files.querySelectorAll('span.rounded-full:not(.invisible)')).toHaveLength(0);
+    act(() => index.release());
+    index.hold.clear();
+    await waitFor(() => expect(files.textContent).toMatch(/Files\s*3/));
+    expect(room(files)).toBeNull();
+  });
+
   it('reads the root once, however many folders and tabs the page then moves through', async () => {
     const index = seed();
     const { redraw } = page({ kind: 'folder', id: 'shop' }, index);
