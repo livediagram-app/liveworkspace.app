@@ -117,6 +117,20 @@ describe('Comments Here', () => {
     expect(within(card).getByRole('link', { name: /Comments/ })).toBeTruthy();
   });
 
+  // The collab push's tabName is optional (one-explorer-contracts.md), so most products' rows carry none.
+  it('leaves an empty tab name out of the line, never two dots in a row', async () => {
+    const index = createFakeIndex({ items: [makeItem(1)] });
+    index.inbox.threads = [thread({ tabName: '' })];
+    index.inbox.actions.push(action({ tabName: '' }));
+    panel(index, { main: ['comments-here'], side: [] });
+    await screen.findByText('Book the room');
+    const card = screen.getByRole('region', { name: 'Comments Here' });
+    const rows = within(card).getAllByRole('listitem');
+    expect(rows[0]!.textContent).toContain('Action for you · ');
+    expect(rows[1]!.textContent).toContain('Priya · ');
+    for (const row of rows) expect(row.textContent).not.toMatch(/·\s*·/);
+  });
+
   it('says so when nothing is open on the item', async () => {
     const index = createFakeIndex({ items: [makeItem(1)] });
     panel(index, { main: ['comments-here'], side: [] });

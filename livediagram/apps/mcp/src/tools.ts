@@ -39,6 +39,7 @@ import {
 import { createdFolderLabel } from '@liveworkspace/mcp-kit/created-folder';
 import { createdTabRev } from '@liveworkspace/mcp-kit/app-view-step';
 import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api';
+import { READ_ONLY_TOKEN_CODE } from '@liveworkspace/api-client';
 import { readDocument } from './read-document';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { deleteRefusal, searchDocuments } from '@livediagram/agent-verbs';
@@ -110,6 +111,15 @@ import {
 const TEMPLATE_OR_GRAPH =
   'Provide "template" or a "graph" / "mermaid", not both: a template builds its own boxes and arrows. Start ' +
   'from the template and change it with update_document, or give the graph alone.';
+
+// The delete door's refusals the api names by code, said in the shared words (apiRefusalOf through registerTool)
+// rather than by status: an archived document's 409 is not the last tab's, nor a read-only token's 403 a Viewer's.
+const NAMED_REFUSALS: ReadonlySet<string> = new Set([
+  'archived',
+  'trashed',
+  'not_owner',
+  READ_ONLY_TOKEN_CODE,
+]);
 
 // A new tab in the finish and font of its look (docs/specs/008-canvas/finish.md); its theme is painted as it is built.
 function dressed(tab: Tab, look: TabLook): Tab {
@@ -700,6 +710,12 @@ export function registerTools(server: McpServer, env: Env): void {
       // A 5xx is a real failure worth surfacing on the Exceptions dashboard;
       // a 4xx (bad id, last tab) is model-correctable and not reported.
       if (res.status >= 500) reportApiFailure(env, `Http${res.status}`);
+      // A refusal the api names (an archived document, a read-only token) is worded as every other tool words it
+      // (mcp-server.md §4.9b, §4.18), so it is never mistaken for the last tab's 409 or a plain 403.
+      if (res.status < 500) {
+        const refused = new ApiError(res.status, await res.text().catch(() => ''));
+        if (refused.code && NAMED_REFUSALS.has(refused.code)) throw refused;
+      }
       return errorResult(
         `Could not delete (${res.status}). ${deleteRefusal(res.status, Boolean(args.tabId))}`,
       );
