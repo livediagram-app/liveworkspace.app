@@ -891,23 +891,23 @@ code or status: a document in the Trash, a view-only grant, an id that names not
 (a tab id the document lacks names its tabs, `rename_document`, `change_pages` and `write_article` included, whose tab routes answer a bare 404 that would otherwise read as "no such document"); only a 5xx or a network failure throws. A deleted tab's refusal
 says why by its status (no such tab, view only, the last tab).
 
-| Tool                 | Result object                                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `find_documents`     | `count`, `documents[]` of `{ id, name, updatedAt, library, url, archived? }`                                  |
-| `read_document`      | `id`, `name`, `tab { id, name, rev, ... }`, `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`  |
-| `list_templates`     | `categories[]` of `{ id, label, description }`, `templates[]` of `{ kind, title, description, category }`     |
-| `list_layouts`       | `kind`, `category`, `label`, `job`, `layouts[]` of `{ id, label, whenToUse }`                                 |
-| `create_document`    | `id` and `documentId` (the same), `name`, `tabCount`, `tabIds[]`, `rev` (the first tab's), `folder`, `url`    |
-| `add_tab`            | `documentId`, `tabId`, `name`, `folder` when given, `url`, `note` when a template has more tabs than it added |
-| `change_tabs`        | `applied[]` (one line per change), `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`           |
-| `update_document`    | `id` and `documentId` (the same), `tabId`, `url`                                                              |
-| `share_document`     | `url`, `role`, `expiresAt` (ms epoch, or null for never), `documentUrl`                                       |
-| `rename_document`    | `renamed` (`document` or `tab`), `name`, then `id` + `url` for a document or `tabId` for a tab                |
-| `delete_document`    | `deleted` (`document` or `tab`), `documentId`, then `trashed` + `restorableForDays` or `tabId`                |
-| `list_trash`         | `trash[]` of `{ id, name, library, reason, deletedAt, purgeAt }` (ISO timestamps)                             |
-| `restore_document`   | `restored`, `id`, `name` (null when the api omits it), `url`                                                  |
-| `archive_document`   | `archived`, `id`, `name`                                                                                      |
-| `unarchive_document` | `unarchived`, `id`, `name`, `library`, `url`                                                                  |
+| Tool                 | Result object                                                                                                        |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `find_documents`     | `count` (the documents listed, at most `limit`), `documents[]` of `{ id, name, updatedAt, library, url, archived? }` |
+| `read_document`      | `id`, `name`, `tab { id, name, rev, ... }`, `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`         |
+| `list_templates`     | `categories[]` of `{ id, label, description }`, `templates[]` of `{ kind, title, description, category }`            |
+| `list_layouts`       | `kind`, `category`, `label`, `job`, `layouts[]` of `{ id, label, whenToUse }`                                        |
+| `create_document`    | `id` and `documentId` (the same), `name`, `tabCount`, `tabIds[]`, `rev` (the first tab's), `folder`, `url`           |
+| `add_tab`            | `documentId`, `tabId`, `name`, `folder` when given, `url`, `note` when a template has more tabs than it added        |
+| `change_tabs`        | `applied[]` (one line per change), `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`                  |
+| `update_document`    | `id` and `documentId` (the same), `tabId`, `url`                                                                     |
+| `share_document`     | `url`, `role`, `expiresAt` (ms epoch, or null for never), `documentUrl`                                              |
+| `rename_document`    | `renamed` (`document` or `tab`), `name`, then `id` + `url` for a document or `tabId` for a tab                       |
+| `delete_document`    | `deleted` (`document` or `tab`), `documentId`, then `trashed` + `restorableForDays` or `tabId`                       |
+| `list_trash`         | `trash[]` of `{ id, name, library, reason, deletedAt, purgeAt }` (ISO timestamps)                                    |
+| `restore_document`   | `restored`, `id`, `name` (null when the api omits it), `url`                                                         |
+| `archive_document`   | `archived`, `id`, `name`                                                                                             |
+| `unarchive_document` | `unarchived`, `id`, `name`, `library`, `url`                                                                         |
 
 **The schema and the result can't drift.** Each tool is a verb in the shared catalogue
 (`packages/agent-verbs/src/verbs/mcp-tools.ts`, [CLI](cli.md#one-catalogue-for-the-cli-and-the-mcp)) holding its
