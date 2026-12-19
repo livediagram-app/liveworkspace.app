@@ -20,7 +20,6 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  CountBadge,
   HeaderCloseWell,
   closeDialogSlot,
   openDialogSlot,
@@ -51,6 +50,15 @@ import { ToolPinButton, ToolPinLine } from './ToolPin';
 import { toolName } from './tool-pins';
 import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
 import { GateDoor, openSignInGate } from '../gate/gate-door';
+import { ToolCountBadge, toolCountText, type ToolCount } from './tool-count';
+
+export {
+  TOOL_COUNT_MAX,
+  ToolCountBadge,
+  toolCountLabel,
+  toolCountText,
+  type ToolCount,
+} from './tool-count';
 
 /** The groups a tool names (its `group`), in the order they show. Tools differ by app and mode, so each tool says
  *  where it belongs; the popover sorts them into TOOL_CATEGORIES. */
@@ -160,55 +168,6 @@ export type ChromeToolsItem = {
 
 /** What a tool's own pinned button is handed: a hairline before it after the first, and the press, with the button. */
 export type PinnedButtonProps = { divided: boolean; onPress: (button: HTMLElement) => void };
-
-/** A tool's count (footer-tools-menu.md "Marks on an icon"; Work Tracker 1675): the figure, what one and many of
- *  them are called for its spoken label ("1 rule", "12 rules"), the most its read returns (Meetings' 20, shown "20+"),
- *  and amber for one with a fault in it (a paused rule). */
-export type ToolCount = {
-  value: number;
-  one: string;
-  many: string;
-  cap?: number;
-  tone?: 'brand' | 'amber';
-};
-
-/** Past this a count reads "99+", as a phone's badge does. */
-export const TOOL_COUNT_MAX = 99;
-
-/** What the badge shows: null at 0 (no badge), "<cap>+" at its read's cap, "99+" past 99, else the figure. */
-export function toolCountText({ value, cap }: Pick<ToolCount, 'value' | 'cap'>): string | null {
-  if (!(value > 0)) return null;
-  if (cap !== undefined && value >= cap && cap <= TOOL_COUNT_MAX) return `${cap}+`;
-  if (value > TOOL_COUNT_MAX) return `${TOOL_COUNT_MAX}+`;
-  return String(value);
-}
-
-/** What the badge says: "12 rules", "1 meeting", "20+ meetings"; empty at 0. */
-export function toolCountLabel(count: ToolCount): string {
-  const text = toolCountText(count);
-  if (text === null) return '';
-  return `${text} ${text === '1' ? count.one : count.many}`;
-}
-
-/** The one count badge every tool's icon wears (footer-tools-menu.md "Marks on an icon"): a brand pill (amber for a
- *  fault), its figure capped, its label spoken. Nothing at 0. */
-export function ToolCountBadge({ count, id }: { count: ToolCount; id?: string }) {
-  const text = toolCountText(count);
-  if (text === null) return null;
-  return (
-    <span
-      id={id}
-      role="img"
-      aria-label={toolCountLabel(count)}
-      data-tools-count=""
-      className="flex"
-    >
-      <CountBadge size="md" tone={count.tone ?? 'brand'}>
-        {text}
-      </CountBadge>
-    </span>
-  );
-}
 
 // Wide enough for the header's line to sit clear of its art, which stands 108px in from the right edge. The list and
 // every tool inside it share it.
