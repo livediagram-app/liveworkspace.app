@@ -146,7 +146,8 @@ The view shows what the run made, in place of the fields:
 ## On a phone
 
 Tools is a drawer over the canvas, so it hides the template. Under the fields, **Show on Template** steps the view
-aside (Tools stays open, its view kept, as footer-tools-menu.md "Stepping aside") and a bar at the screen's foot holds:
+aside (Tools stays open, its view kept, as footer-tools-menu.md "Stepping aside"), frames the template page on the
+canvas (the view may be on another page, such as the first made page after a run), and a bar at the screen's foot holds:
 
 - while Preview is on, its row stepper ("Row 2 of 3"), so each row is seen on the template;
 - else the element pressed on the template, with its columns as `{Column}` chips to connect it ("Press a text or a
