@@ -271,7 +271,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       team={view.team ?? null}
       mode={trashMode ?? 'list'}
       items={state.items}
-      hasMore={state.hasMore && !state.moreFailed}
+      hasMore={state.hasMore}
+      moreFailed={state.moreFailed}
       loadingMore={state.loadingMore}
       onLoadMore={state.loadMore}
     />

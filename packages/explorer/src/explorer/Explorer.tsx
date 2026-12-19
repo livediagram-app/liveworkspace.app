@@ -56,7 +56,7 @@ import {
 } from './lazy-panes';
 import { SpacePage } from './space-tabs/SpacePage';
 import { useOwnUsage } from './space-tabs/own-usage';
-import { spaceTabOfView } from './space-tabs/space';
+import { moveFilesCount, spaceTabOfView } from './space-tabs/space';
 import { useSteadyTabSwitch } from './space-tabs/steady';
 import { SearchField } from './SearchField';
 import { HeaderScope } from './HeaderScope';
@@ -80,6 +80,7 @@ const DriveReconnectBanner = lazy(() =>
 import { useDriveMarks } from '../drive/useDriveMarks';
 import { DriveSyncProvider, LazyDriveSyncButton } from '../drive/drive-context';
 import { quoted } from '../quoted';
+import { moveTrashCount, trashKeyOfItem } from '../data/trash-count';
 import { useHeroHidden } from './explorer-prefs';
 import type { ExplorerProps } from './explorer-props';
 export { type ExplorerProps } from './explorer-props';
@@ -413,9 +414,13 @@ function ArrivalUndo({ trashed }: { trashed: { id: string; title: string | null 
         label: 'Undo',
         run: () =>
           void client.restoreItem(trashed.id).then(
-            () => {
+            ({ item }) => {
+              // Out of its space's Trash and back in its Files, as the Explorer's own Restore moves them: the
+              // Trash tab, counted from a read made after the editor's delete, goes once it is empty again.
+              moveTrashCount(client, trashKeyOfItem(item), -1);
+              moveFilesCount(client, item, 1);
               reloadLists();
-              toast.show(`Restored ${quoted(name)}.`, { tone: 'success' });
+              toast.show(`${quoted(name)} restored.`, { tone: 'success' });
             },
             () => toast.error(`Couldn’t restore ${quoted(name)}. It is in the Trash.`),
           ),

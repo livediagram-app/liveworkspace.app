@@ -225,13 +225,17 @@ export function TrashPane({
   mode = 'list',
   items,
   hasMore,
+  moreFailed = false,
   loadingMore,
   onLoadMore,
 }: {
   team: string | null;
   mode?: 'card' | 'list';
   items: ShownItem[];
+  // More pages wait: the counts say "+" and the header none, even while a failed page offers Try Again below.
   hasMore: boolean;
+  // The next page failed: Try Again (drawn below the pane) stands in for Show more.
+  moreFailed?: boolean;
   loadingMore: boolean;
   onLoadMore: () => void;
 }) {
@@ -300,7 +304,7 @@ export function TrashPane({
           </ul>
         )}
       </section>
-      {hasMore ? (
+      {hasMore && !moreFailed ? (
         <div className="flex justify-center">
           <Button variant="secondary" size="sm" onClick={onLoadMore} busy={loadingMore}>
             {loadingMore ? 'Loading…' : 'Show more'}
