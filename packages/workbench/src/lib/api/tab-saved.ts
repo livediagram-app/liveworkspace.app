@@ -2,7 +2,12 @@
 // copy"): the revision it wrote and the digest of what is stored at it, when this editor holds that copy. Every
 // editor's saveTabAndRelay calls it after relaying the save's element ops on the same socket, so every peer has
 // applied them first, and before the save settles, so the tab's next save cannot relay its ops in between.
-import { ZERO_DIGEST, type TabSavedOp } from '@liveworkspace/api-schema/tab-delta';
+import {
+  ROOM_RELAY_MAX_CHARS,
+  ZERO_DIGEST,
+  type TabSavedOp,
+} from '@liveworkspace/api-schema/tab-delta';
+import { debugLog } from '../debug-log';
 
 type AnnounceRoom = { send: (msg: { kind: 'op'; op: TabSavedOp }) => void };
 
@@ -34,4 +39,21 @@ export async function announceTabSave(
   } catch {
     // Nothing announced.
   }
+}
+
+/** The ops that fit a room frame, and whether any did not. An op over ROOM_RELAY_MAX_CHARS (a whole-tab op after a
+ *  large import or paste) would be dropped unread by the room, so it is kept out, and the save's `tab-saved` is sent
+ *  with `refetch` instead (each product's delta-saves.md "A save asking for a refetch"). */
+export function opsWithinRelay<Op extends { kind: string }>(
+  ops: Op[],
+): { ops: Op[]; refetch: boolean } {
+  let refetch = false;
+  const kept = ops.filter((op) => {
+    const chars = JSON.stringify({ kind: 'op', op }).length;
+    if (chars <= ROOM_RELAY_MAX_CHARS) return true;
+    refetch = true;
+    debugLog('[autosave] relay too large', { kind: op.kind, chars });
+    return false;
+  });
+  return { ops: refetch ? kept : ops, refetch };
 }
