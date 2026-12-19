@@ -861,3 +861,11 @@ describe('PlantUML hidden links and short-form note targets', () => {
     expect(read.skipped).toEqual([]);
   });
 });
+
+describe('PlantUML sequence participant order', () => {
+  it('lines participants up in the order a reversed arrow names them', () => {
+    const read = readPlantUml(['@startuml', 'Alice <- Bob : hi', '@enduml'].join('\n'));
+    if (!read.ok) throw new Error(read.error);
+    expect(read.graph.sequence!.participants.map((p) => p.id)).toEqual(['Alice', 'Bob']);
+  });
+});

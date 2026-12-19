@@ -323,6 +323,8 @@ export function readPlantUmlSequence(lines: readonly string[]): PlantUmlSequence
     }
     const message = readMessage(line);
     if (message) {
+      // Met in the order the line names them, as PlantUML lines them up: `Alice <- Bob` puts Alice first.
+      if (message.arrow.reversed) meet(message.to);
       const from = meet(message.from);
       const to = meet(message.to);
       items.push({

@@ -51,7 +51,8 @@ A sequence drawn as a Mermaid sequence is ([Mermaid](mermaid.md#sequence-diagram
 
 - Participants: `participant`, `actor` (a stick figure), `boundary`, `control`, `entity`, `database`, `collections`,
   `queue`, with `as` aliases either way round and quoted names; colours, `order` and stereotypes dropped. `create`
-  declares one.
+  declares one. They line up in the order the text first names them, a turned-round arrow's too (`Alice <- Bob`: Alice
+  first).
 - Messages: `->` a call, `-->` a reply (dashed), `->>`, `-\`, `-/` async, `->x` a call, `<-` turned round, `<->` a
   head at each end, `-[#red]>` its colour dropped; `++` after the target activates it, `--` deactivates the sender;
   `: text` the label, `\n` a line break.
