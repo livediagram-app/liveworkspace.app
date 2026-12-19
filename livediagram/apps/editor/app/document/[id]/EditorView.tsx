@@ -289,14 +289,12 @@ export function EditorView() {
     signedIn: !!accountUserId,
     sync: isOffline ? ctx.syncToCloud : null,
   });
-  // Find & Replace (docs/specs/007-editor/find-and-replace.md "Share roles"): its Tools row and Alt+Shift+F for an
-  // Editor alone; never a Participant, a Viewer, the Community or an embed (which has no footer Tools).
+  // Find & Replace (docs/specs/007-editor/find-and-replace.md "Share roles"): Tools row and Alt+Shift+F, Editors alone.
   useFindReplaceTool({
     offered: appChrome && sessionCommunity === null && ctx.can.level === 'edit' && !isReadOnly,
     shortcuts: ctx.shortcutsEnabled && ctx.slideDeck.presentingAt === null,
   });
-  // Diagram Check (docs/specs/008-canvas/diagram-check.md "Share roles"): its Tools row for an Editor of the whole
-  // canvas in Diagram mode; never in an embed, the Community or a one-tab link.
+  // Diagram Check (docs/specs/008-canvas/diagram-check.md "Share roles"): an Editor of the whole canvas, Diagram mode.
   useDiagramCheckTool({
     offered:
       !!documentId &&
