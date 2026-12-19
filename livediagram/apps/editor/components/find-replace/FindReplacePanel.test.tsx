@@ -48,6 +48,22 @@ vi.mock('@/lib/text-hug', () => ({
     (el.label ?? '').trim() === '' ? null : { ...el, width: (el.label ?? '').length * 10 },
 }));
 
+// The view as the panel hands it its props, kept so a test can reach a handler the find-only view never draws a control for.
+const drawn = vi.hoisted(() => ({
+  props: null as null | { onReplace: () => void; onReplaceAll: () => void },
+}));
+vi.mock('./FindReplaceView', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./FindReplaceView')>();
+  const { createElement } = await import('react');
+  return {
+    ...real,
+    FindReplaceView: (props: Parameters<typeof real.FindReplaceView>[0]) => {
+      drawn.props = props;
+      return createElement(real.FindReplaceView, props);
+    },
+  };
+});
+
 import { resetFindReplace, setFindReplace, readFindReplace } from './find-replace-state';
 import { FindReplacePanel } from './FindReplacePanel';
 
@@ -408,6 +424,18 @@ describe('FindReplacePanel: find-only', () => {
     const find = screen.getByRole('textbox', { name: 'Find' });
     fireEvent.keyDown(find, { key: 'Enter', altKey: true });
     fireEvent.keyDown(find, { key: 'Enter' });
+    expect(commits).toBe(0);
+    expect(label('t1', 'a')).toBe('Payment API');
+  });
+
+  it('refuses Replace and Replace All reached past the view', async () => {
+    setFindReplace({ query: 'pay', replacement: 'bill', scope: 'all' });
+    mount(DIAGRAM(), { findOnly: true });
+    await screen.findByRole('button', { name: /Square on People/ });
+    act(() => {
+      drawn.props!.onReplace();
+      drawn.props!.onReplaceAll();
+    });
     expect(commits).toBe(0);
     expect(label('t1', 'a')).toBe('Payment API');
   });
