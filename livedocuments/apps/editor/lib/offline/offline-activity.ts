@@ -8,7 +8,11 @@ import {
   type ActivityAction,
   type ActivityThread,
 } from '@livedocuments/api-schema';
-import { collabIndexRowsFromElements } from '@livedocuments/document';
+import {
+  articlesOf,
+  collabIndexRowsFromElements,
+  withNoteRowQuotes,
+} from '@livedocuments/document';
 import { offlineBackend } from './offline-backend';
 import { offlineIdCount } from './offline-ids';
 import type { OfflineDocumentRecord } from './offline-store';
@@ -81,7 +85,10 @@ function collector(reader: OfflineReader) {
     const place = placeOf(rec);
     rec.tabs.forEach((tab) => {
       const elements = tab.elements ?? [];
-      const rows = collabIndexRowsFromElements(elements);
+      // A margin note's rows are titled by its words, as the server's are (document-outbox.ts tabCollabRows).
+      const rows = withNoteRowQuotes(collabIndexRowsFromElements(elements), elements, () =>
+        articlesOf(tab),
+      );
       const tabPlace = { ...place, tabId: tab.id, tabName: tab.name };
       for (const a of rows.actions) {
         if (a.status !== 'open') continue;

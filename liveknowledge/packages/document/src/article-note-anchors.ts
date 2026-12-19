@@ -8,8 +8,12 @@ import { elementActions } from './element-action';
 import type { CommentThread } from './comments';
 import type { Element } from './index';
 
-/** The most of a note's words an anchor quotes (the MCP's `anchor.text`, the Comments list). */
-export const NOTE_ANCHOR_MAX = 280;
+// A note's words, shared with livedocuments (`@liveworkspace/article/article-note-quotes`).
+export {
+  NOTE_ANCHOR_MAX,
+  noteAnchorTexts,
+  withNoteQuotes as withNoteRowQuotes,
+} from '@liveworkspace/article/article-note-quotes';
 
 type Articles = Readonly<Record<string, { blocks: readonly unknown[] }>>;
 type Run = { text?: string; note?: string; nk?: string };
@@ -43,20 +47,6 @@ export function detachedNoteIds(tab: NotesTab): Set<string> {
     anchored ??= articleNoteIds(articlesOf(tab));
     if (!anchored.has(el.id)) out.add(el.id);
   }
-  return out;
-}
-
-/** Every note's words in the writing, in the writing's order, each cut to NOTE_ANCHOR_MAX. One pass. */
-export function noteAnchorTexts(articles: Articles): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const doc of Object.values(articles))
-    for (const b of doc.blocks as { runs?: Run[] }[])
-      for (const r of b.runs ?? []) {
-        if (!r.note || !r.text) continue;
-        const was = out.get(r.note) ?? '';
-        if (was.length >= NOTE_ANCHOR_MAX) continue;
-        out.set(r.note, (was + r.text).slice(0, NOTE_ANCHOR_MAX));
-      }
   return out;
 }
 
