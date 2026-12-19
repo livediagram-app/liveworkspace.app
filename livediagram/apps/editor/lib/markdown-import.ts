@@ -204,8 +204,14 @@ export function parseMarkdown(markdown: string): ParsedMarkdown {
     // Horizontal rule (---, ***, ___). Skip.
     if (/^([-*_])(\s*\1){2,}$/.test(trimmed)) continue;
 
-    // GFM table: a row with pipes immediately followed by a delimiter row.
-    if (trimmed.includes('|') && i + 1 < lines.length && isDelimiterRow(lines[i + 1]!)) {
+    // GFM table: a row with pipes immediately followed by a delimiter row of as many cells. A line with a
+    // pipe over a lone `---` rule is prose and a rule, never a one-row table that drops the line from the tree.
+    if (
+      trimmed.includes('|') &&
+      i + 1 < lines.length &&
+      isDelimiterRow(lines[i + 1]!) &&
+      pipeCells(lines[i + 1]!).length === pipeCells(trimmed).length
+    ) {
       const headers = splitTableRow(trimmed);
       const rows: string[][] = [];
       let j = i + 2;
