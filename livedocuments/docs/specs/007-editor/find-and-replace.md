@@ -31,6 +31,12 @@ missing.
   dialog is open, while a deck presents, and in an embed.
 - **Cmd/Ctrl+Shift+H** opens the bar with the Replace row, for someone who may replace; for a
   Viewer it opens Find alone.
+- **Cmd on a Mac, Ctrl elsewhere, never the other** (Work Tracker 1972): on a Mac Ctrl+F moves the caret one letter
+  forward in the writing (the system's Emacs keys) and stays so; elsewhere the system key with F is the system's. Both
+  chords go by the letter the key types, as the browser's own find does, so on Dvorak Cmd+U (the key where QWERTY has
+  F) is left alone; only where the layout types no Latin letter there (Cyrillic, Greek) do they go by the key's place.
+  One matcher, `isCommandLetter` in `packages/workbench/src/hooks/editor/find-shortcut.ts`, shared with livediagram's
+  Cmd/Ctrl+F.
 - **The search panel's commands** open it too: **Find in Tab** for everyone and **Find and
   Replace** for someone who may replace ([Command palette](command-palette.md)). On a touch screen
   with no keyboard, this is the way in. The **chevron** at the bar's left shows or hides the Replace row

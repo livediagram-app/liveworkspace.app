@@ -66,9 +66,11 @@ cutEnd }` with line breaks as spaces and cuts at a word within 8 characters of t
   identity) when nothing changed, and untouched tabs and elements keep their identity.
 - `components/find-replace/find-replace-words.ts`: `matchesSummary`, `replacedSummary`, `rowName`, `emptyLine`.
 - `components/find-replace/find-replace-shortcut.ts`: `isFindReplaceChord(e)`: `altKey && shiftKey && code === 'KeyF'`,
-  no Meta, no Ctrl, not AltGraph; `isFindKey(e, apple)` (Work Tracker 1969): no Alt, no Shift, Meta without Ctrl when
-  `apple`, Ctrl without Meta otherwise, and `key` is `f` or `F`, or `code === 'KeyF'` when `key` is no Latin letter.
-  `apple` is `isApplePlatform()` from `@liveworkspace/workbench/lib/key-label` (the one Mac test the key labels use).
+  no Meta, no Ctrl, not AltGraph. Cmd/Ctrl+F is `isFindKey(e, apple)` (Work Tracker 1969), the one matcher livedocuments and
+  liveknowledge use too (Work Tracker 1972), in `packages/workbench/src/hooks/editor/find-shortcut.ts`: no Shift,
+  then `isCommandLetter(e, 'f', apple)`: no Alt, Meta without Ctrl when `apple`, Ctrl without Meta otherwise, and
+  `key` is `f` or `F`, or `code === 'KeyF'` when `key` is no Latin letter. `apple` is `isApplePlatform()` from
+  `@liveworkspace/workbench/lib/key-label` (the one Mac test the key labels use).
 - `components/find-replace/useFindReplaceTool.tsx`: `useFindReplaceTool({ offered, canReplace, shortcuts, presenting })`
   publishes the row (find-only when `canReplace` is false: the line "Find text on this tab or every tab.", the panel
   given `findOnly`) and listens in the capture phase (so the canvas's own key handler, which skips a key already
