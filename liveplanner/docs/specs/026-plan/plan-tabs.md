@@ -208,8 +208,8 @@ it holds, `add_board` and `add_sheet` take any tab, and a changeset may add one 
   motion). No line of description: a side that cannot be used stays dashed and dimmed, its tooltip (and its accessible
   description) saying why (the row holds four slots, the dashboard twelve rows, or what is here would be too small:
   What fits), and the cog closes once one is added; then an Editor's **Change Chart** or **Change Source** (a chart or
-  a figure from a Sheet) as compact action buttons. The slot's own actions are a **toolbar** of icon buttons (each named
-  in its tooltip) across the top of whichever cog the slot shows, above every section: **Open Tab** (a slot showing a
+  a figure from a Sheet) as compact action buttons. The slot's own actions are a **toolbar** of labelled buttons (an icon and
+  its word, the full name in its tooltip; Configure's **Slot Actions** group) across the top of whichever cog the slot shows, above every section: **Open Tab** (a slot showing a
   tab, for anyone), then an Editor's **Move Up** and **Move Down** (stacked on a phone only: On a phone), **Duplicate Slot**, **Clear Slot** and **Remove Slot** (its span goes to its
   neighbour; a row's last slot takes the row with it). **Duplicate Slot** puts a copy just right of the slot, its
   space split as Add Slot to the Right splits it, or in a new row of one below its row when the row is full (or the

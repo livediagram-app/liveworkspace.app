@@ -24,7 +24,10 @@ make it look nice like configure with some easy presets and fine tuning").
   a press outside or Escape closes the popover alone. On a phone the controls rise as a bottom sheet over Configure's
   own, headed by the part's name. Three tiles a row, two at medium widths, one on a phone.
 - **In a Dashboard slot**: the slot's toolbar (Open Tab, Duplicate, Clear, Remove) heads the panel as its own group,
-  **This Slot**, above the presets.
+  **Slot Actions** (not "This Slot", which the Add a Slot drawing's centre says), above the presets: one bordered
+  card fitted to its buttons, each an icon and its word, no line inside it.
+- **The hero's corner piece** stays low in the band, at most 96 by 30 and drawn from 8px down its box, so even at
+  the top of its bob it stays clear of Help and the close above it, on every Configure.
 - **One piece, shared**: the dialog shell, the hero, the preset row and its cards, the tiles and their popovers are
   one set of parts (`components/plan/configure/`), the board's too. A section of settings written once
   (`BoardSettingsSection`) is a Fine-Tune tile inside Configure; the panels that hold the sections (a Sheet's, a
