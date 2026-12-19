@@ -2,19 +2,19 @@
 
 Derived from [Container shapes](../container-shapes.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 
-| File                                                                                                       | Role                                                                                                                      |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `../packages/element-model/src/containment.ts`                                                             | `CONTAINER_CAPABLE_KINDS`, `takesContainerSwitch`, `holdsAsContainer`, `withContainer`, `isContainer`, `withHeldContents` |
-| `../packages/element-model/src/element.ts`, `packages/document/src/element-types.ts`, `element-fields.ts`  | `container?: boolean` on `ShapeElement`, a shape field                                                                    |
-| `packages/document/src/layers.ts`                                                                          | `paintTier`: a holding shape is tier 0 with the frames, the larger first                                                  |
-| `../packages/workbench/src/components/palette/ActsAsRows.tsx`                                              | The Shape and Container switch rows                                                                                       |
-| `apps/editor/components/palette/EditorContextMenu.tsx`, `MultiPlacementSections.tsx`                       | Acts As shown for `isShapeModeIcon` or `takesContainerSwitch`; `ActsAsMenuIcon`                                           |
-| `apps/editor/hooks/canvas/useStylePreview.ts`, `lib/style-presets.ts`                                      | `commitContainer` over `applyContainerToEl` in one `commitStyle` ('Container')                                            |
-| `apps/editor/hooks/canvas/useClipboard.ts`, `useElementDuplication.ts`, `useElementSelectionActions.ts`    | Copy, cut, duplicate and delete widen the ids through `withHeldContents`                                                  |
-| `apps/editor/lib/container-drop-preview.ts`                                                                | The drop-target store, `containerDropTargetOf`, `paletteDropTargetOf`                                                     |
-| `apps/editor/hooks/canvas/editor-drag-boxed-move.ts`, `editor-drag-listeners.ts`, `editor-drag-release.ts` | Publish the drop target per drag frame, clear it on every end                                                             |
-| `apps/editor/components/canvas/ContainerHoldOverlay.tsx`, `app/globals.css`                                | Held rings and the drop halo (`[data-container-drop]`)                                                                    |
-| `packages/document-views/src/attributes.ts`, `packages/edit-operations/src/element-format.ts`              | The `container` flag in views; `container` in every closed kind's agent fields                                            |
+| File                                                                                                                          | Role                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `../packages/element-model/src/containment.ts`                                                                                | `CONTAINER_CAPABLE_KINDS`, `takesContainerSwitch`, `holdsAsContainer`, `withContainer`, `isContainer`, `withHeldContents` |
+| `../packages/element-model/src/element.ts`, `packages/document/src/element-types.ts`, `element-fields.ts`                     | `container?: boolean` on `ShapeElement`, a shape field                                                                    |
+| `packages/document/src/layers.ts`                                                                                             | `paintTier`: a holding shape is tier 0 with the frames, the larger first                                                  |
+| `../packages/workbench/src/components/palette/ActsAsRows.tsx`                                                                 | The Shape and Container switch rows                                                                                       |
+| `apps/editor/components/palette/EditorContextMenu.tsx`, `MultiPlacementSections.tsx`                                          | Acts As shown for `isShapeModeIcon` or `takesContainerSwitch`; `ActsAsMenuIcon`                                           |
+| `apps/editor/hooks/canvas/useStylePreview.ts`, `lib/style-presets.ts`                                                         | `commitContainer` over `applyContainerToEl` in one `commitStyle` ('Container')                                            |
+| `apps/editor/hooks/canvas/useClipboard.ts`, `useElementDuplication.ts`, `useElementSelectionActions.ts`                       | Copy, cut, duplicate and delete widen the ids through `withHeldContents`                                                  |
+| `../packages/workbench/src/lib/container-drop-preview.ts`                                                                     | The drop-target store, `containerDropTargetOf`, `paletteDropTargetOf`, shared with livedesign and livedocuments           |
+| `apps/editor/hooks/canvas/editor-drag-boxed-move.ts`, `editor-drag-listeners.ts`, `editor-drag-release.ts`                    | Publish the drop target per drag frame, clear it on every end                                                             |
+| `../packages/workbench/src/components/canvas/ContainerHoldOverlay.tsx`, `../packages/workbench/src/styles/container-drop.css` | Held rings and the drop halo (`[data-container-drop]`), in the product's `SELECTION_BOX_FALLBACK` colour                  |
+| `packages/document-views/src/attributes.ts`, `packages/edit-operations/src/element-format.ts`                                 | The `container` flag in views; `container` in every closed kind's agent fields                                            |
 
 ## Domain and naming
 
@@ -68,7 +68,7 @@ export function withHeldContents(
   stays?: (el: Element) => boolean,
 ): ReadonlySet<ElementId>;
 
-// apps/editor/lib/container-drop-preview.ts
+// packages/workbench/src/lib/container-drop-preview.ts (@liveworkspace/workbench/lib/container-drop-preview)
 export function setContainerDropTarget(id: string | null): void;
 export function useContainerDropTarget(): string | null;
 export function containerDropTargetOf(
@@ -142,7 +142,7 @@ The switch is a style commit named 'Container' (undo label). No new telemetry ev
 | Copy, cut, duplicate, delete | `useClipboard.container-copy.test.tsx`, `useElementDuplication.test.tsx`, `useElementSelectionActions.test.ts` |
 | Paint order                  | `layers.test.ts`                                                                                               |
 | Menu                         | `EditorContextMenu.acts-as.test.tsx`, `ActsAsRows.test.tsx`                                                    |
-| Rings and halo               | `ContainerHoldOverlay.test.tsx`, `container-drop-preview.test.ts`                                              |
+| Rings and halo               | workbench `ContainerHoldOverlay.test.tsx`, `container-drop-preview.test.ts`                                    |
 | Agents                       | `attributes.test.ts`, `element-format.test.ts`                                                                 |
 | Scale                        | `containment.perf.test.ts`                                                                                     |
 

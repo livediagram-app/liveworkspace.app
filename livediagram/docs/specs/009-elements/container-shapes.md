@@ -66,15 +66,18 @@ Design 1A, Quiet Outline:
   the shape's own outline (a folder's tab, a circle's curve). Frames, lanes, boundaries and stacks light the same way,
   by the same path, from the canvas and from the palette ([Drag preview](../008-canvas/drag-preview.md) "Dropping into
   a container").
-- Light and dark canvases use the selection's own blue (the brand on light paper, blue-500 on dark), and reduced
-  motion changes nothing: the ring and the halo appear and go without a transition.
+- Light and dark canvases use the selection's own colour (in livediagram the brand blue on light paper, blue-500 on
+  dark; livedesign and livedocuments their own selection colour), and reduced motion changes nothing: the ring and the halo appear and go without a transition.
 
 ## In the other editors
 
 The rule is shared (`@liveworkspace/element-model`), so livedesign and livedocuments, which carry containment for their
 frames and stacks, take the same Container switch on their closed shapes in their menus' Acts As category, with the
 same carry and paint order (their canvas-and-palette specs, "A closed shape can hold things too"). The held rings and
-drop halo are livediagram's alone for now. liveknowledge has no containment and no switch.
+the drop halo are shared too (`@liveworkspace/workbench`, Work Tracker 1967): a selected container shape rings what it
+holds, and a drag from the canvas or the palette lights the container it would drop into, by the same path and the
+same rule ([Drag preview](../008-canvas/drag-preview.md) "Dropping into a container", and each editor's own
+drag-preview spec). Each editor lights it in its own selection colour. liveknowledge has no containment and no switch.
 
 ## Peers and exports
 
