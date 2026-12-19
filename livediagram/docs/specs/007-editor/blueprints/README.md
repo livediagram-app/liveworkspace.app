@@ -9,5 +9,6 @@ Follow the references below only as needed; never upfront.
 - ./share-visibility.md - when implementing or changing the Share button's visibility colours, an item that is several at once (Team and Shared, Shared and Public) or the hover legend's marked stops
 - ./ui-scale.md - when implementing or changing the UI scale preference, its resolver, or how a scaled surface converts screen px
 - ./quick-pick.md - when implementing or changing Quick Pick on the category bar: its picks, starters, the use it counts, its storage or its slots
+- ./find-and-replace.md - when implementing or changing Find & Replace: its targets, matching, the replace that keeps formatting, the one commit, the Tools row, the shortcut and the panel
 - ./DEFAULTS.md - when an editor blueprint applies a default the spec leaves open
 - ./COMPLETENESS.md - when checking which completeness categories an editor blueprint covers
