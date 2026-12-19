@@ -122,7 +122,7 @@ describe('Add a Tab from a Template', () => {
   it('adds the tab as New Tab makes it, last in order, named by the rule, and tells the room', async () => {
     const w = await started();
     const rule = await w.rule({
-      steps: [{ kind: 'add_tab', template: 'blank-logo', name: 'Retro {{now.date}}' }],
+      steps: [{ kind: 'add_tab', template: 'blank-wireframe-browser', name: 'Retro {{now.date}}' }],
     });
     const watcher = w.connect('edit', 'Ana');
     watcher.sent.length = 0;
@@ -143,7 +143,7 @@ describe('Add a Tab from a Template', () => {
     const w = await started();
     await w.rule({ name: 'Hears tabs', trigger: { kind: 'tab_added' } });
     const quiet = await w.rule({
-      steps: [{ kind: 'add_tab', template: 'blank-logo', name: 'Quiet' }],
+      steps: [{ kind: 'add_tab', template: 'blank-wireframe-browser', name: 'Quiet' }],
     });
     await w.send('POST', `${BASE}/automations/${quiet.id}/run`, {});
     await w.alarm();
@@ -153,7 +153,7 @@ describe('Add a Tab from a Template', () => {
     ]);
     const loud = await w.rule({
       chain: true,
-      steps: [{ kind: 'add_tab', template: 'blank-logo', name: 'Loud' }],
+      steps: [{ kind: 'add_tab', template: 'blank-wireframe-browser', name: 'Loud' }],
     });
     await w.send('POST', `${BASE}/automations/${loud.id}/run`, {});
     await w.alarm();
@@ -185,7 +185,7 @@ describe('Add a Tab from a Template', () => {
         .run(DOC, `x${i}`, 10 + i, now);
     }
     const full = await w.rule({
-      steps: [{ kind: 'add_tab', template: 'blank-logo', name: 'One more' }],
+      steps: [{ kind: 'add_tab', template: 'blank-wireframe-browser', name: 'One more' }],
     });
     const refused = await runNow(w, full.id);
     expect(refused.result).toBe('failed');

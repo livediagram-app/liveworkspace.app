@@ -192,8 +192,6 @@ function testDesignRooms(
             version: savedAt,
           };
     },
-    heldBlobs: async (_designId: string, tabId: string, ids: string[]) =>
-      (await import('./db/photo-blobs')).heldBlobs(env, tabId, ids),
     servesImage: async (designId: string, imageId: string, onlyTabId: string | null) =>
       (await import('./db/image-grants')).designServesImage(env, designId, imageId, onlyTabId),
     retainedImages: async (designId: string, ids: string[]) =>

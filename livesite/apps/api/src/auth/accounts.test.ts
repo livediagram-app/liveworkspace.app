@@ -196,9 +196,10 @@ describe('getPersonIdentity (the Explorer’s reads)', () => {
       'https://livediagram.app/api',
       'https://liveplanner.app/api',
       'https://livedocuments.app/api',
-      'https://livesite.app/api',
+      'https://livedesign.app/api',
       'https://livehuddle.app/api',
       'https://liveknowledge.app/api',
+      'https://livesite.app/api',
     ]);
   });
 

@@ -22,17 +22,13 @@ export type InternalRoom = {
 
 // The room ops the worker originates through /mutation: a view-role visitor's comment, an agent
 // changeset, a tab rename (docs/specs/024-agents/agent-changesets.md), a main of the component library as stored
-// (docs/specs/009-elements/components.md), an agent's photo page added or duplicated
-// (docs/specs/024-agents/pages-for-agents.md "The route").
+// (docs/specs/009-elements/components.md).
 const WORKER_MUTATION_KINDS = new Set([
   'el-delta',
   'changeset',
   'tab-meta',
   'design-meta',
   'component',
-  'photo',
-  // An agent's model page added, duplicated or its parts set (docs/specs/032-model/model-pages.md "Agents").
-  'model',
 ]);
 
 /** Answer an internal endpoint, or null when the request is none of them. */

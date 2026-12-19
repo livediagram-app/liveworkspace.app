@@ -104,9 +104,6 @@ export const ROOT_TYPES = [
   'AutomationSecretResponse',
   'AutomationHookRequest',
   'AutomationHookAccepted',
-  // Model AI (docs/specs/032-model/model-ai.md): the request and its answer.
-  'ModelAiRequest',
-  'ModelAiResponse',
 ];
 
 // Code names that differ from the published component name. The design's TypeScript type is

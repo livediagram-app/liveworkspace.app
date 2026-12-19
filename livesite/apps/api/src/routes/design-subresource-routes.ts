@@ -1,4 +1,4 @@
-// /api/designs/<id>/... inside the design's Durable Object: per-tab content, pages, photo blobs, comments, agent
+// /api/designs/<id>/... inside the design's Durable Object: per-tab content, pages, comments, agent
 // presence and changesets.
 
 import { redactTabForCommunity } from '@liveworkspace/community/app';
@@ -8,7 +8,6 @@ import { deleteTabRow, getDesign, getDesignForSave, getTab } from '../db';
 import { indexFor } from '../index-service';
 import { conflict, forbidden, json, missingAuth, noContent, notFound } from '../responses';
 import { tabEtag } from '@livesite/api-schema';
-import { handlePhotoBlobRoutes } from './photo-blob-routes';
 import { handleTabPut, refuseTokenTabPut } from './tab-put-route';
 import { handleTabDelta } from './tab-delta-route';
 import { TAB_DELTA_SEGMENT } from '@liveworkspace/api-schema/tab-delta';
@@ -50,9 +49,6 @@ export async function handleDesignSubresources(ctx: DesignRouteContext): Promise
   // The component library (docs/specs/009-elements/components.md).
   const components = await handleComponentRoutes(ctx);
   if (components) return components;
-  // /api/designs/<id>/tabs/<tabId>/photo-blobs[-held|-adopt][/<blob>] (docs/specs/031-photo/photo-store.md "The routes").
-  const photoBlobs = await handlePhotoBlobRoutes(ctx);
-  if (photoBlobs) return photoBlobs;
   // /api/designs/<id>/tabs/<tabId>
   //   GET    — full tab payload. READ access: owner or ANY valid
   //            share code (view OR edit) for this design, so

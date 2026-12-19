@@ -55,7 +55,7 @@ export function accountDeletedEmail(env: Env): RenderedEmail {
         'This confirms that your livesite designs and your liveworkspace account have been permanently removed, as you requested. The account is closed for every liveworkspace app. There’s nothing left for you to do.',
       outro:
         'If this wasn’t you, or you change your mind, you’re always welcome back. The canvas is free and needs no account to start.',
-      ctaText: 'Start a new design',
+      ctaText: 'Start a new site',
       ctaHref: `${base}/new`,
       footer:
         'This is a one-time confirmation of your account deletion. We won’t send any further email to this address.',
@@ -75,21 +75,21 @@ export function designJoinedEmail(
 ): RenderedEmail {
   const base = appBaseUrl(env);
   const who = joinerName && joinerName.trim() ? escapeHtml(joinerName.trim()) : 'Someone';
-  const named = designName && designName.trim() ? escapeHtml(designName.trim()) : 'your design';
+  const named = designName && designName.trim() ? escapeHtml(designName.trim()) : 'your site';
   const whoText = joinerName && joinerName.trim() ? escapeText(joinerName.trim()) : 'Someone';
   return {
     kind: 'DesignJoined',
-    subject: `${whoText} opened one of your designs`,
+    subject: `${whoText} opened one of your sites`,
     html: shell(env, {
-      heading: 'Someone joined your design',
-      intro: `<strong>${who}</strong> just opened <strong>${named}</strong>, a design you shared. They can collaborate on it with the access you granted.`,
+      heading: 'Someone joined your site',
+      intro: `<strong>${who}</strong> just opened <strong>${named}</strong>, a site you shared. They can collaborate on it with the access you granted.`,
       outro:
-        'Join notifications are on by default for designs you share. You can turn them off any time in your notification settings.',
-      ctaText: 'Open the design',
+        'Join notifications are on by default for sites you share. You can turn them off any time in your notification settings.',
+      ctaText: 'Open the site',
       ctaHref: `${base}/explorer`,
       footer: manageNotificationsFooter(
         env,
-        'You’re receiving this because someone opened a design you shared.',
+        'You’re receiving this because someone opened a site you shared.',
       ),
     }),
     unsubscribeUrl: profilePath(env),
@@ -119,7 +119,7 @@ export function actionAssignedEmail(
   const who = assignerName && assignerName.trim() ? escapeHtml(assignerName.trim()) : 'A teammate';
   const whoText =
     assignerName && assignerName.trim() ? escapeText(assignerName.trim()) : 'A teammate';
-  const liveDoc = design && design.name.trim() ? escapeHtml(design.name.trim()) : 'a shared design';
+  const liveDoc = design && design.name.trim() ? escapeHtml(design.name.trim()) : 'a shared site';
   const action = escapeHtml(actionName.trim());
   const detail = description?.trim()
     ? escapeHtml(
@@ -132,7 +132,7 @@ export function actionAssignedEmail(
   const dueText = dueDay ? `, due <strong>${dueDay}</strong>` : '';
   const intro = design
     ? `<strong>${who}</strong> assigned you an action on <strong>${liveDoc}</strong>: <strong>${action}</strong>${dueText}.`
-    : `<strong>${who}</strong> assigned you an action: <strong>${action}</strong>${dueText}. You can’t open its design yet, so ask them to share it with you.`;
+    : `<strong>${who}</strong> assigned you an action: <strong>${action}</strong>${dueText}. You can’t open its site yet, so ask them to share it with you.`;
   return {
     kind: 'ActionAssigned',
     subject: `${whoText} assigned you an action`,
@@ -142,7 +142,7 @@ export function actionAssignedEmail(
       ...(detail ? { outro: detail } : {}),
       ...(design
         ? {
-            ctaText: 'Open the design',
+            ctaText: 'Open the site',
             ctaHref: `${base}/design/${encodeURIComponent(design.id)}`,
           }
         : { ctaText: 'Open livesite', ctaHref: `${base}/explorer` }),
@@ -166,8 +166,8 @@ export function approvalRequestedEmail(env: Env, input: ApprovalEmailInput): Ren
   const who = name ? escapeHtml(name) : 'A teammate';
   const whoText = name ? escapeText(name) : 'A teammate';
   const title = input.item.name.trim();
-  const item = title ? escapeHtml(title) : 'a shared design';
-  const itemText = title ? escapeText(title) : 'a design';
+  const item = title ? escapeHtml(title) : 'a shared site';
+  const itemText = title ? escapeText(title) : 'a site';
   const due = input.due ? APPROVAL_DUE.format(new Date(`${input.due}T00:00:00Z`)) : null;
   const note = input.note?.trim()
     ? escapeHtml(
@@ -183,7 +183,7 @@ export function approvalRequestedEmail(env: Env, input: ApprovalEmailInput): Ren
       heading: 'Your approval is requested',
       intro: `<strong>${who}</strong> asked you to approve <strong>${item}</strong>${due ? ` by <strong>${due}</strong>` : ''}. Open it to approve it or request changes.`,
       ...(note ? { outro: note } : {}),
-      ctaText: 'Review the design',
+      ctaText: 'Review the site',
       ctaHref: `${base}/design/${encodeURIComponent(input.item.id)}`,
       footer: manageNotificationsFooter(
         env,
@@ -213,9 +213,8 @@ export function mentionedEmail(
   const docHref = `${base}/design/${encodeURIComponent(designId)}`;
   const who = authorName && authorName.trim() ? escapeHtml(authorName.trim()) : 'A teammate';
   const whoText = authorName && authorName.trim() ? escapeText(authorName.trim()) : 'A teammate';
-  const liveDoc =
-    designName && designName.trim() ? escapeHtml(designName.trim()) : 'a shared design';
-  const designText = designName && designName.trim() ? escapeText(designName.trim()) : 'a design';
+  const liveDoc = designName && designName.trim() ? escapeHtml(designName.trim()) : 'a shared site';
+  const designText = designName && designName.trim() ? escapeText(designName.trim()) : 'a site';
   return {
     kind: 'Mentioned',
     subject: `${whoText} mentioned you in ${designText}`,
@@ -223,7 +222,7 @@ export function mentionedEmail(
       heading: 'You were mentioned',
       intro: `<strong>${who}</strong> mentioned you in a comment on <strong>${liveDoc}</strong>:`,
       outro: `“${escapeHtml(mentionQuote(commentText))}”`,
-      ctaText: 'Open the design',
+      ctaText: 'Open the site',
       ctaHref: docHref,
       footer: manageNotificationsFooter(
         env,
@@ -255,20 +254,20 @@ export function commentNotificationEmail(
   const base = appBaseUrl(env);
   const whoText =
     commenterName && commenterName.trim() ? escapeText(commenterName.trim()) : 'Someone';
-  const nameText = designName && designName.trim() ? escapeText(designName.trim()) : 'your design';
+  const nameText = designName && designName.trim() ? escapeText(designName.trim()) : 'your site';
   const who = commenterName && commenterName.trim() ? escapeHtml(commenterName.trim()) : 'Someone';
-  const name = designName && designName.trim() ? escapeHtml(designName.trim()) : 'your design';
+  const name = designName && designName.trim() ? escapeHtml(designName.trim()) : 'your site';
   return {
     kind: 'CommentNotification',
     subject: `${whoText} commented on ${nameText}${ai ? ' (Generated by AI)' : ''}`,
     html: shell(env, {
-      heading: 'New comment on your design',
-      intro: `<strong>${who}</strong> left a comment on <strong>${name}</strong>. ${ai ? 'The comment is marked <strong>Generated by AI</strong>: an AI assistant wrote it with their access. ' : ''}Open the design to read it and reply.`,
-      ctaText: 'Open the design',
+      heading: 'New comment on your site',
+      intro: `<strong>${who}</strong> left a comment on <strong>${name}</strong>. ${ai ? 'The comment is marked <strong>Generated by AI</strong>: an AI assistant wrote it with their access. ' : ''}Open the site to read it and reply.`,
+      ctaText: 'Open the site',
       ctaHref: `${base}/design/${encodeURIComponent(designId)}`,
       footer: manageNotificationsFooter(
         env,
-        'You’re receiving this because someone commented on a design you own.',
+        'You’re receiving this because someone commented on a site you own.',
       ),
     }),
     unsubscribeUrl: profilePath(env),
@@ -281,10 +280,10 @@ export function milestoneEmail(env: Env, count: number): RenderedEmail {
   const base = appBaseUrl(env);
   return {
     kind: 'Milestone',
-    subject: `You’ve made ${count} designs on livesite`,
+    subject: `You’ve made ${count} sites on livesite`,
     html: shell(env, {
-      heading: `That’s ${count} designs`,
-      intro: `Nice work, you’ve created <strong>${count}</strong> designs on livesite. Thanks for building with us.`,
+      heading: `That’s ${count} sites`,
+      intro: `Nice work, you’ve created <strong>${count}</strong> sites on livesite. Thanks for building with us.`,
       outro: 'Here’s to the next one.',
       ctaText: 'Open your Explorer',
       ctaHref: `${base}/explorer`,
@@ -303,12 +302,12 @@ export function firstShareEmail(env: Env): RenderedEmail {
   const base = appBaseUrl(env);
   return {
     kind: 'FirstShare',
-    subject: 'You shared your first design',
+    subject: 'You shared your first site',
     html: shell(env, {
-      heading: 'Your first shared design',
+      heading: 'Your first shared site',
       preheader: 'Anyone with the link can open it now, and you stay in control.',
       intro:
-        'Nice work, you just shared a design for the first time. Anyone with the link can open it, and you stay in control:',
+        'Nice work, you just shared a site for the first time. Anyone with the link can open it, and you stay in control:',
       points: [
         'Hand out a <strong>view-only</strong> or an <strong>editor</strong> link, whichever fits.',
         'Set a link to <strong>expire</strong> after a week, a month, or six months.',
@@ -330,7 +329,7 @@ export function firstShareEmail(env: Env): RenderedEmail {
 // Request Access (liveworkspace/docs/specs/004-index/request-access.md "The emails"), worded once
 // (@liveworkspace/email/access-request) in this app's look: someone asked for access to a design the recipient manages
 // (opt-out with the join switch), and a manager shared it with the person who asked (no switch: they asked for it).
-const ACCESS_WORDS = { noun: 'design', escape: xmlEscape };
+const ACCESS_WORDS = { noun: 'site', escape: xmlEscape };
 
 export function accessRequestedEmail(env: Env, input: AccessRequestedEmailInput): RenderedEmail {
   const inbox = `${appBaseUrl(env)}/explorer/inbox?at=${encodeURIComponent(`r:${input.requestId}`)}`;

@@ -33,7 +33,6 @@ import {
 import { MAX_BODY_BYTES } from './limits';
 import { withCappedBody } from '@liveworkspace/api-kit/request-body';
 import { imageGateBytes, leavesImageUploadUnread } from '@liveworkspace/api-kit/image-upload';
-import { PHOTO_BATCH_BYTES } from '@livesite/photo-engine';
 import { handleAccount } from './routes/account';
 import { handleCatalogues } from './routes/catalogues';
 import { handleCapabilities } from './routes/capabilities';
@@ -50,7 +49,6 @@ import { handleTeams } from './routes/teams';
 import { handleLibrary } from './routes/library';
 import { handleTrash } from './routes/trash';
 import { handleAsk } from './routes/ask';
-import { handleModelAi } from './routes/model-ai';
 import { resolveWorkbenchSession } from './auth/workbench-session';
 import { workbenchRefusal } from './auth/workbench-confinement';
 import { routeToWorkspace, WORKBENCH_ROUTE } from '@liveworkspace/sites/workspace-proxy';
@@ -205,15 +203,7 @@ async function routeApiRequest(
     const len = Number(request.headers.get('content-length'));
     // Image uploads carry raw bytes with their own, larger cap (docs/specs/009-elements/images.md);
     // the route re-checks it and answers with file_too_large + limitBytes.
-    // A photo blob batch has its own, larger cap (docs/specs/031-photo/photo-store.md "Limits").
-    const photoBatch =
-      segments[1] === 'designs' && segments.length === 6 && segments[5] === 'photo-blobs';
-    const cap =
-      segments[1] === 'images'
-        ? imageGateBytes(env)
-        : photoBatch
-          ? PHOTO_BATCH_BYTES
-          : MAX_BODY_BYTES;
+    const cap = segments[1] === 'images' ? imageGateBytes(env) : MAX_BODY_BYTES;
     if (Number.isFinite(len) && len > cap) {
       return payloadTooLarge();
     }
@@ -342,9 +332,6 @@ async function routeApiRequest(
     // Ask AI (liveworkspace/docs/specs/020-ask/ask.md): a question answered from the open item's own words.
     case 'ask':
       return await handleAsk(ctx);
-    // Model AI (docs/specs/032-model/model-ai.md): a question about a model page, or a change to it, answered.
-    case 'model-ai':
-      return await handleModelAi(ctx);
     case 'preferences':
       return await handlePreferences(ctx);
     case 'participants':
@@ -411,7 +398,7 @@ const worker = {
   },
 
   // Scheduled handler (wrangler.toml's one cron). The Trash, its purge and the empty-design sweep are the index's
-  // (liveworkspace/docs/specs/004-index/index-service.md); a design's changesets and photo blobs are kept by the design's own Durable
+  // (liveworkspace/docs/specs/004-index/index-service.md); a design's changesets are kept by the design's own Durable
   // Object, swept by its daily upkeep alarm (design-room.ts `maintain`); its images' references go to the media
   // service from its outbox (design-outbox.ts); a person's workbench is liveworkspace's. What is
   // left is the daily announce that this app's set of image references is complete, so a quiet day never holds the

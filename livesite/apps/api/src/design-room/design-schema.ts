@@ -24,11 +24,7 @@ import {
   automationSchemaStep,
   itemAutomationSchemaSteps,
 } from '@liveworkspace/automations/room';
-import {
-  snapshotImagesSchema,
-  snapshotRecordSchema,
-} from '@liveworkspace/api-kit/snapshot-image-refs';
-import { SNAPSHOT_PHOTO_BLOBS_TABLE } from '../db/photo-blob-snapshots';
+import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
 import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 
 // Elements live in one JSON row per tab (`tabs.data`), capped at MAX_TAB_BYTES (limits.ts), under the 2 MB a
@@ -146,19 +142,6 @@ CREATE TABLE IF NOT EXISTS image_grants (
   image_id   TEXT    PRIMARY KEY,
   created_at INTEGER NOT NULL
 ) WITHOUT ROWID;
-
--- The photo blobs a tab may read (docs/specs/031-photo/photo-store.md): it uploaded the bytes, or a copy
--- carried them. The bytes are PHOTO_BLOBS' (db/photo-blobs.ts), shared between designs by content; what each
--- blob is (type, size) is kept on its refs, for the read and the tab's cap.
-CREATE TABLE IF NOT EXISTS photo_blob_refs (
-  tab_id       TEXT    NOT NULL,
-  blob_id      TEXT    NOT NULL,
-  created_at   INTEGER NOT NULL,
-  content_type TEXT    NOT NULL,
-  byte_size    INTEGER NOT NULL,
-  PRIMARY KEY (tab_id, blob_id)
-) WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS photo_blob_refs_blob ON photo_blob_refs (blob_id);
 
 -- What the design owes the index (design-outbox.ts): a key per thing whose derived rows changed, filled by the
 -- triggers below so no write path can forget it, drained by the room's alarm.
@@ -363,15 +346,10 @@ const V21 =
     { table: 'design', key: 'id' },
   );
 
-// Step 22: the photo blobs each kept snapshot names (docs/specs/031-photo/photo-store.md "Retention"), so the daily
-// photo sweep keeps a blob a revert can bring back. Filled by that sweep, never on a take; a row goes with its
-// snapshot.
-const V22 = snapshotRecordSchema(SNAPSHOT_PHOTO_BLOBS_TABLE);
-
 // The outbox's parked keys bounded and let back in (@liveworkspace/index-app outbox-parked.ts;
 // liveworkspace/docs/specs/004-index/one-explorer-contracts.md "When a push fails"), as every other room has them:
 // `parked_at` and the `(attempts, retry_at)` index. Asks before its ALTER, so it is safe on any room.
-const V23 = (exec: Exec) => outboxParkingStep(exec);
+const V22 = (exec: Exec) => outboxParkingStep(exec);
 
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
@@ -388,7 +366,6 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V20,
   V21,
   V22,
-  V23,
 ];
 
 export const DESIGN_SCHEMA_VERSION = STEPS.length;

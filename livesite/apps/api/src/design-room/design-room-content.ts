@@ -13,7 +13,6 @@ import { DESIGN_TRASHED_CLOSE } from '@livesite/api-schema';
 import { disarmRoomAlarm } from '@liveworkspace/api-kit/room-alarm';
 import { CHANGESET_RETENTION_MS } from '@livesite/api-schema';
 import { deleteOldChangesets } from '../db/changesets';
-import { designBlobIds, releaseBlobs, sweepDesignPhotoBlobs } from '../db/photo-blobs';
 import { forgetDesignMediaRefs } from '../media';
 import { designShares } from './tab-shares';
 import { designRoom } from '../design-client';
@@ -32,7 +31,7 @@ import { forgetRoomAutomations, restoreRoomAutomations } from '@liveworkspace/au
 import type { DesignRoom } from './design-room';
 import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 
-// The design's own daily upkeep: unnamed photo blobs go, old changesets go.
+// The design's own daily upkeep: old changesets go.
 export const MAINTENANCE_EVERY_MS = 24 * 60 * 60 * 1000;
 
 export const MAINTENANCE_KEY = 'maintenance-at';
@@ -150,8 +149,7 @@ export async function drainIndex(room: DesignRoom): Promise<void> {
     room.flushAt = nextOutboxFlushAt(room.state.storage.sql, Date.now(), room.lastFlushAt);
 }
 
-// The design's daily upkeep, once a day per design with content: photo blob refs its tabs no longer name go,
-// and the blobs it no longer holds are released (db/photo-blobs.ts); changesets past their retention go (CS28).
+// The design's daily upkeep, once a day per design with content: changesets past their retention go (CS28).
 export async function maintain(room: DesignRoom, now: number): Promise<void> {
   const env = room.roomEnv;
   const designId = room.designId;
@@ -160,8 +158,6 @@ export async function maintain(room: DesignRoom, now: number): Promise<void> {
   await keepLedger(room, now);
   if (!env || !designId || !room.schemaReady) return;
   try {
-    const photos = await sweepDesignPhotoBlobs(env, designId, now);
-    if (photos.refs > 0) console.info('[photo-blobs] sweep', { designId, ...photos });
     const gone = await deleteOldChangesets(env, now - CHANGESET_RETENTION_MS);
     if (gone > 0) console.info('[changeset] retention', { designId, deleted: gone });
     // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
@@ -244,15 +240,12 @@ export async function purge(room: DesignRoom, designId?: string): Promise<void> 
   // Its rules leave its owner's total (019 "Meters": item counts). Nothing with Pro off.
   if (room.designId !== null && room.storedSchema()) await leaveRuleCount(room.tier, room.designId);
   await room.ledger.settled();
-  // What the design holds outside its own storage: its photo blobs' markers (and the blobs no other design
-  // holds), and its images' references at the media service.
+  // What the design holds outside its own storage: its images' references at the media service.
   const env = room.roomEnv;
   const id = room.designId;
-  const blobs = env && room.schemaReady ? await designBlobIds(env) : [];
   await disarmRoomAlarm(room.state.storage);
   await room.state.storage.deleteAll();
   if (env && id) {
-    await releaseBlobs(env, id, blobs);
     await forgetDesignMediaRefs(env, id);
   }
   room.schemaReady = false;

@@ -255,19 +255,19 @@ describe('submitChangeset: a template replace on a tab that exists', () => {
   it('stores and relays the pages along with the changeset', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const { db, sent } = await recordingSetUp([box('a'), box('b')]);
-    const res = await replaceWith(db, 'blank-logo');
+    const res = await replaceWith(db, 'blank-wireframe-browser');
     expect(res.status).toBe(200);
     const tab = stored(db);
-    expect(tab.pages?.map((p) => p.kind)).toEqual(['logo']);
+    expect(tab.pages?.map((p) => p.kind)).toEqual(['wireframe']);
     expect(sent.some((body) => body.includes('"kind":"tab-meta"'))).toBe(true);
   });
 
   it('writes them even when no element changed, recording no changeset', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const { db, sent } = await recordingSetUp([]);
-    const res = await replaceWith(db, 'blank-logo');
+    const res = await replaceWith(db, 'blank-wireframe-browser');
     expect(res).toMatchObject({ status: 200, body: { changeset: null } });
-    expect(stored(db).pages?.map((p) => p.kind)).toEqual(['logo']);
+    expect(stored(db).pages?.map((p) => p.kind)).toEqual(['wireframe']);
     expect(db.sql.prepare('SELECT COUNT(*) AS n FROM agent_changesets').get()!.n).toBe(0);
     expect(sent.some((body) => body.includes('"kind":"tab-meta"'))).toBe(true);
   });

@@ -12,9 +12,9 @@ const post = (op: unknown) =>
   new Request('https://room/mutation', { method: 'POST', body: JSON.stringify({ op }) });
 
 describe('the room’s /mutation', () => {
-  it('sequences the photo of a page an agent added or duplicated', async () => {
+  it('sequences the pages an agent changed', async () => {
     const r = room();
-    const op = { kind: 'photo', tabId: 't', pageId: 'p', ops: [] };
+    const op = { kind: 'tab-meta', tabId: 't', patch: { pages: [] } };
     const res = await answerInternal(r.room, post(op), new URL('https://room/mutation'));
     expect(res?.status).toBe(204);
     expect(r.sequenceMutation).toHaveBeenCalledWith('system', op);

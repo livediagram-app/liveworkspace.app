@@ -7,7 +7,6 @@
 
 import type { ItemStanding, SourceChange } from '@liveworkspace/index-client';
 import type { HookAnswer, HookCall } from '@liveworkspace/automations/room';
-import type { PhotoBlobMeta } from './db/photo-blobs';
 import type { AccessLevel, CommunityShareInfo } from '@livesite/api-schema';
 import type { DesignCopy, DesignOutline } from './design-room/design-content';
 import type { DesignFileImport } from './design-room/design-file';
@@ -60,9 +59,6 @@ type DesignRoomClient = {
   addConnectedTab(write: ConnectedTabWrite): Promise<ConnectedTabOutcome>;
   // Connect as tabs: a linked tab whose pair was removed in the other file (connected-tab.ts).
   removeConnectedTab(connectionId: string): Promise<DisconnectedTabOutcome>;
-  // Of `ids`, the photo blobs this tab holds, with what they are: the source side of an adoption into another
-  // design (routes/photo-blob-routes.ts). The caller has checked the reader's grant on this design.
-  heldBlobs(tabId: string, ids: string[]): Promise<PhotoBlobMeta[]>;
   // Whether the design places image `imageId` (on `onlyTabId`, for a tab-scoped reader) and may serve it
   // (db/image-grants.ts designServesImage). The caller has checked the reader's grant on this design.
   servesImage(imageId: string, onlyTabId: string | null): Promise<boolean>;
@@ -129,7 +125,6 @@ export function designRoom(env: Pick<Env, 'DESIGN_ROOM'>, designId: string): Des
     hasTab: (tabId) => room.hasTab(designId, tabId),
     addConnectedTab: (write) => room.addConnectedTab(designId, write),
     removeConnectedTab: (connectionId) => room.removeConnectedTab(designId, connectionId),
-    heldBlobs: (tabId, ids) => room.heldBlobs(designId, tabId, ids),
     servesImage: (imageId, onlyTabId) => room.servesImage(designId, imageId, onlyTabId),
     retainedImages: (ids) => room.retainedImages(designId, ids),
     grantOwnImages: (ids, personId) => room.grantOwnImages(designId, ids, personId),
@@ -167,7 +162,6 @@ type DesignRoomRpc = {
   hasTab(designId: string, tabId: string): Promise<boolean>;
   addConnectedTab(designId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome>;
   removeConnectedTab(designId: string, connectionId: string): Promise<DisconnectedTabOutcome>;
-  heldBlobs(designId: string, tabId: string, ids: string[]): Promise<PhotoBlobMeta[]>;
   servesImage(designId: string, imageId: string, onlyTabId: string | null): Promise<boolean>;
   retainedImages(designId: string, ids: string[]): Promise<string[]>;
   grantOwnImages(designId: string, ids: string[], personId: string): Promise<number>;

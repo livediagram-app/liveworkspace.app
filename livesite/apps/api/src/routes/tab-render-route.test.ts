@@ -60,12 +60,15 @@ describe('the tab render route', () => {
   });
 
   it('draws one page of a Pages tab with ?page= (place, id or name), and 404s a page it does not hold', async () => {
-    const seed = compileSeededTabs([{ id: 't5', name: 'Logos', template: 'blank-logo' }], 'd1') as {
+    const seed = compileSeededTabs(
+      [{ id: 't5', name: 'Pages', template: 'blank-wireframe-browser' }],
+      'd1',
+    ) as {
       tabs: { pages: { id: string }[] }[];
     };
     const [tab] = seed.tabs;
     sql.sql.exec(
-      `INSERT INTO tabs (id, name, data, updated_at) VALUES ('t5', 'Logos', '${JSON.stringify(tab).replace(/'/g, "''")}', 1)`,
+      `INSERT INTO tabs (id, name, data, updated_at) VALUES ('t5', 'Pages', '${JSON.stringify(tab).replace(/'/g, "''")}', 1)`,
     );
     sql.sql.exec(
       `INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES ('d1', 't5', 4, 1)`,

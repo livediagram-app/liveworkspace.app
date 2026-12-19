@@ -55,15 +55,6 @@ EMAIL_FROM = "livesite <hello@livesite.app>"
 [[send_email]]
 name = "EMAIL"
 
-# R2 bucket holding photo pages' pixels: tiles, sources and previews, by content
-# (docs/specs/031-photo/photo-store.md "The photo blob store"). Photo blobs are a tab's working data, not
-# someone's pictures (those, and every design's previews, are the media service's: MEDIA_KEY below,
-# liveworkspace/docs/specs/006-media/previews.md). Create with `wrangler r2 bucket create livesite-photo-blobs`.
-# Absent, every photo blob route answers 503 photos_unavailable.
-[[r2_buckets]]
-binding = "PHOTO_BLOBS"
-bucket_name = "livesite-photo-blobs"
-
 # Per-owner rate limiter (Cloudflare Workers Rate Limiting API).
 # Caps writes at 300 / 60s per owner: a generous ceiling for normal
 # editing (autosave + comment posts + log appends) but well below
@@ -326,12 +317,6 @@ OAUTH_ISSUER = "https://mcp-staging.liveworkspace.app"
 # Email Service, restated because bindings don't inherit (see the top-level [[send_email]]).
 [[env.staging.send_email]]
 name = "EMAIL"
-
-# Own bucket: `wrangler r2 bucket create livesite-photo-blobs-staging`. Sharing production's would let staging
-# overwrite or delete real photo blobs.
-[[env.staging.r2_buckets]]
-binding = "PHOTO_BLOBS"
-bucket_name = "livesite-photo-blobs-staging"
 
 # Rate limiters. Namespace ids deliberately MATCH production's: Cloudflare
 # scopes a namespace per script, and `livesite-api-staging` is a different

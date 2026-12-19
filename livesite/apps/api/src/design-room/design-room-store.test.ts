@@ -550,7 +550,7 @@ describe("an API client's create, made in the index by the worker", () => {
         creates.push(body);
         if (answer === 'exists') return Response.json({ error: 'item_exists' }, { status: 409 });
         return Response.json({
-          item: { id: body.id, folderId: 'folder_logos', teamId: null },
+          item: { id: body.id, folderId: 'folder_sites', teamId: null },
           grant: { grant: grantOf(String(body.id)), expiresAt: 9e9 },
         });
       }
@@ -569,18 +569,18 @@ describe("an API client's create, made in the index by the worker", () => {
       '/api/designs',
       {
         id: 'C',
-        name: 'Logo',
+        name: 'Home',
         source: 'mcp',
-        tabs: [{ id: 't1', name: 'Board', template: 'blank-logo' }],
+        tabs: [{ id: 't1', name: 'Board', template: 'blank-wireframe-browser' }],
       },
       { 'X-Index-Grant': '' },
     );
     expect(creates).toEqual([
-      { id: 'C', app: 'livesite', title: 'Logo', intent: 'pages:diagram', source: 'ai' },
+      { id: 'C', app: 'livesite', title: 'Home', intent: 'pages:diagram', source: 'ai' },
     ]);
     expect(res.status).toBe(201);
     const { design } = await res.json<{ design: { folderId: string | null } }>();
-    expect(design.folderId).toBe('folder_logos');
+    expect(design.folderId).toBe('folder_sites');
   });
 
   it('names the folder and team it is given, and a refused intent makes nothing', async () => {
@@ -1374,45 +1374,6 @@ describe('a tab shared between designs', () => {
     ]);
     expect(await b.room.servesImage('B', 'img-1', 't1')).toBe(true);
     expect(await b.room.servesImage('B', 'img-3', 't1')).toBe(false);
-  });
-
-  it('carries the photo blobs the tab names and its sender holds, and those an edit adds', async () => {
-    const w = await two();
-    const held = 'h'.repeat(22);
-    const later = 'l'.repeat(22);
-    const strange = 's'.repeat(22);
-    const a = w.designs.get('A')!;
-    const ref = (blob: string) =>
-      a.db
-        .prepare(
-          "INSERT INTO photo_blob_refs (tab_id, blob_id, created_at, content_type, byte_size) VALUES ('t1', ?, 1, 'image/webp', 10)",
-        )
-        .run(blob);
-    const withPhoto = (preview: string) => ({
-      id: 't1',
-      name: 'Board',
-      elements: [box('a', 'From A')],
-      photos: { pg1: { width: 10, height: 10, layers: [], preview } },
-    });
-    // A's tab names a blob it holds; it also holds one the tab no longer names.
-    ref(held);
-    ref(strange);
-    expect((await w.send('PUT', '/api/designs/A/tabs/t1', withPhoto(held))).status).toBe(200);
-    expect((await link(w, 'B', 't1', 'A')).status).toBe(200);
-    const blobsOfB = () =>
-      w.designs
-        .get('B')!
-        .db.prepare("SELECT blob_id FROM photo_blob_refs WHERE tab_id = 't1' ORDER BY blob_id")
-        .all()
-        .map((r) => r.blob_id);
-    expect(blobsOfB()).toEqual([held]);
-    // An edit in A naming a blob A was just sent reaches B with its ref.
-    ref(later);
-    await drain(w, 'A', 'B');
-    await new Promise((r) => setTimeout(r, 2));
-    expect((await w.send('PUT', '/api/designs/A/tabs/t1', withPhoto(later))).status).toBe(200);
-    await drain(w, 'A');
-    expect(blobsOfB()).toEqual([held, later]);
   });
 
   it('drops a holder that no longer has the tab when it says so', async () => {

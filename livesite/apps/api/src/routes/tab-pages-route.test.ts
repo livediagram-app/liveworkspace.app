@@ -82,16 +82,16 @@ describe('page changes', () => {
     const { db, room } = await setUp();
     const res = await call(db, {
       pages: [
-        { op: 'add', kind: 'logo' },
-        { op: 'add', kind: 'logo', name: 'Two' },
+        { op: 'add', kind: 'wireframe', device: 'browser' },
+        { op: 'add', kind: 'wireframe', device: 'browser', name: 'Two' },
       ],
     });
     expect(res.status).toBe(200);
     const body = await res.json<PagesAnswer>();
-    expect(body.lines[0]).toBe('Added page 1 (logo, 1024 x 1024).');
+    expect(body.lines[0]).toBe('Added page 1 (wireframe, Browser): device browser.');
     expect(body.pages.map((p) => [p.place, p.kind, p.name])).toEqual([
-      [1, 'logo', null],
-      [2, 'logo', 'Two'],
+      [1, 'wireframe', null],
+      [2, 'wireframe', 'Two'],
     ]);
     expect(body.changesetId).toBeNull();
     const tab = stored(db);
@@ -108,8 +108,10 @@ describe('page changes', () => {
   it('lands a layout’s elements as a changeset, relayed before the pages', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const { db, room } = await setUp();
-    const layout = layoutCatalogueFor('logo').layouts[0]!.id;
-    const res = await call(db, { pages: [{ op: 'add', kind: 'logo', layout }] });
+    const layout = layoutCatalogueFor('wireframe', 'computer').layouts[0]!.id;
+    const res = await call(db, {
+      pages: [{ op: 'add', kind: 'wireframe', device: 'browser', layout }],
+    });
     const body = await res.json<PagesAnswer>();
     expect(body.changesetId).toMatch(/^cs_/);
     expect(body.pages[0]!.elements).toBeGreaterThan(0);
@@ -173,13 +175,19 @@ describe('page changes', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const { db } = await setUp();
     expect(
-      (await call(db, { pages: [{ op: 'add', kind: 'logo' }] }, { owner: 'user_x' })).status,
+      (
+        await call(
+          db,
+          { pages: [{ op: 'add', kind: 'wireframe', device: 'browser' }] },
+          { owner: 'user_x' },
+        )
+      ).status,
     ).toBe(403);
     expect(
       (
         await call(
           db,
-          { pages: [{ op: 'add', kind: 'logo' }] },
+          { pages: [{ op: 'add', kind: 'wireframe', device: 'browser' }] },
           { path: '/api/designs/D/tabs/nope/pages' },
         )
       ).status,
@@ -188,7 +196,7 @@ describe('page changes', () => {
       (
         await call(
           db,
-          { pages: [{ op: 'add', kind: 'logo' }] },
+          { pages: [{ op: 'add', kind: 'wireframe', device: 'browser' }] },
           { path: '/api/designs/Z/tabs/t1/pages' },
         )
       ).status,
@@ -199,7 +207,7 @@ describe('page changes', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { db } = await setUp(500);
-    const res = await call(db, { pages: [{ op: 'add', kind: 'logo' }] });
+    const res = await call(db, { pages: [{ op: 'add', kind: 'wireframe', device: 'browser' }] });
     expect(res.status).toBe(200);
     expect(stored(db).pages).toHaveLength(1);
     expect(warn).toHaveBeenCalledWith(
@@ -250,22 +258,5 @@ describe('the room ops', () => {
         patch: { theme: 'forest', backgroundColor: '#f0fdf4', finish: 'sketch' },
       },
     ]);
-  });
-
-  // An open editor drops `photos` from a tab-meta: a photo page an agent added or duplicated reached it
-  // blank, and its next save wrote the photo away.
-  it('sends the photo of a photo page added, after the pages', () => {
-    const photo = { width: 640, height: 480, layers: [] };
-    const before = { id: 't', name: 'T', elements: [], pages: [] };
-    const after = {
-      id: 't',
-      name: 'T',
-      elements: [],
-      pages: [{ id: 'p2', kind: 'photo' }],
-      photos: { p2: photo },
-    } as never;
-    const ops = pagesRoomOps(before, after);
-    expect(ops.map((o) => o.kind)).toEqual(['tab-meta', 'photo']);
-    expect(ops[1]).toMatchObject({ kind: 'photo', tabId: 't', pageId: 'p2' });
   });
 });

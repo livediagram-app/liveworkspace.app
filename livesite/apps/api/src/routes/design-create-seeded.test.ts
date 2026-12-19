@@ -33,7 +33,7 @@ afterEach(() => {
 
 describe('seeded tabs compiled on create', () => {
   it('records the CLI as the source of a seeded create', async () => {
-    const res = await create([{ id: 't1', name: 'Logo', template: 'blank-logo' }], {
+    const res = await create([{ id: 't1', name: 'Home', template: 'blank-wireframe-browser' }], {
       source: 'cli',
     });
     expect(res.status).toBe(201);
@@ -47,14 +47,16 @@ describe('seeded tabs compiled on create', () => {
   });
 
   it('builds a template tab and derives the intent from it when none is given', async () => {
-    expect((await create([{ id: 't1', name: 'Logo', template: 'blank-logo' }])).status).toBe(201);
+    expect(
+      (await create([{ id: 't1', name: 'Home', template: 'blank-wireframe-browser' }])).status,
+    ).toBe(201);
     expect((await getTab(db.env, 'd1', 't1'))?.pages?.length).toBeGreaterThan(0);
     const summary = await getDesign(db.env, 'd1');
     expect(summary).toMatchObject({ opensIn: 'pages', tabKind: 'diagram' });
   });
 
   it('keeps an intent the create gives', async () => {
-    await create([{ id: 't1', name: 'Logo', template: 'blank-logo' }], {
+    await create([{ id: 't1', name: 'Home', template: 'blank-wireframe-browser' }], {
       intent: { mode: 'pages' },
     });
     const summary = await getDesign(db.env, 'd1');
@@ -108,7 +110,7 @@ describe("a seeded tab marked compile (the CLI's)", () => {
         {
           id: 't1',
           name: 'Logo',
-          template: 'blank-logo',
+          template: 'blank-wireframe-browser',
           elements: [el],
           layout: 'auto',
           compile: true,
@@ -126,10 +128,16 @@ describe("a seeded tab marked compile (the CLI's)", () => {
   it('builds a template alone, an empty tab from nothing, and lays elements out when asked', () => {
     const out = compileSeededTabs(
       [
-        { id: 't1', name: 'Logo', template: 'blank-logo', elements: [], compile: true },
+        {
+          id: 't1',
+          name: 'Home',
+          template: 'blank-wireframe-browser',
+          elements: [],
+          compile: true,
+        },
         { id: 't2', name: 'Empty', compile: true },
         { id: 't3', name: 'Laid', elements: [el], layout: 'preserve', compile: true },
-        { id: 't4', name: 'Bare', template: 'blank-logo', compile: true },
+        { id: 't4', name: 'Bare', template: 'blank-wireframe-browser', compile: true },
       ],
       'd1',
     ) as { tabs: Tab[] };
@@ -153,8 +161,8 @@ describe('compileSeededTabs', () => {
   it('passes through what is not a template seed: elements, a template beside elements, no id, not a tab', () => {
     const tabs = [
       { id: 'a', name: 'A', elements: [] },
-      { id: 'b', name: 'B', elements: [], template: 'blank-logo' },
-      { name: 'C', template: 'blank-logo' },
+      { id: 'b', name: 'B', elements: [], template: 'blank-wireframe-browser' },
+      { name: 'C', template: 'blank-wireframe-browser' },
       'not a tab',
     ];
     expect(compileSeededTabs(tabs, 'd1')).toEqual({ tabs, intent: null });
@@ -165,7 +173,7 @@ describe('compileSeededTabs', () => {
       [
         {
           id: 't1',
-          template: 'blank-logo',
+          template: 'blank-wireframe-browser',
           theme: 'ocean',
           background: 'dots',
         },

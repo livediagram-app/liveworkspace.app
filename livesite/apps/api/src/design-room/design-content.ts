@@ -21,7 +21,6 @@ import {
 } from '../db/components';
 import { servableImageIds } from '../db/image-grants';
 import { imageRefAddStatements } from '../db/image-refs';
-import { blobRefsOfTabs, markBlobsHeld, type PhotoBlobMeta } from '../db/photo-blobs';
 import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
 import { imageRefIdsFromData } from '@liveworkspace/api-kit/image-refs';
 import { rowToTabSummary, type TabRow } from '../tab-row';
@@ -254,8 +253,7 @@ export async function claimCommentNotify(
 
 // A design's content as one Durable Object hands it to another for a copy (docs/specs/015-api/api.md "Copies"):
 // tabs under fresh ids (their links re-pointed), the images the source may serve that the copy
-// carries (as placement grants, docs/specs/009-elements/images.md "Placement grants"), and the photo blobs the
-// copied tabs hold. Sent as one RPC message, so a design past the 32 MiB a message may carry cannot be copied this
+// carries (as placement grants, docs/specs/009-elements/images.md "Placement grants"). Sent as one RPC message, so a design past the 32 MiB a message may carry cannot be copied this
 // way (the follow-up is to stream it in pages).
 export type DesignCopy = {
   // The copy's name, the index's title for it (internal-items.ts); absent from an index that does not send one,
@@ -281,8 +279,6 @@ export type DesignCopy = {
   grants: string[];
   // Whose the copied bodies' images are, as the source learned them (image_owners), so the copy need not ask.
   owners: [id: string, owner: string][];
-  // Photo blobs the copied tabs hold, by the copy's tab id.
-  blobs: (PhotoBlobMeta & { tabId: string })[];
   // The component library (docs/specs/009-elements/components.md): every main, or for a one-tab copy the mains its
   // instances use. Absent from a copy of a design without one.
   components?: DesignComponent[];
@@ -377,10 +373,6 @@ export async function exportDesignCopy(
   )
     .bind(JSON.stringify(placed))
     .all<{ id: string; owner_id: string }>();
-  const blobs = (await blobRefsOfTabs(env, [...tabIdMap.keys()])).map((b) => ({
-    ...b,
-    tabId: tabIdMap.get(b.tabId)!,
-  }));
   // Mains keep their ids (the copied instances name them), redacted for the copier as the tabs are.
   const mains = await readComponents(env, onlyTabId === null ? {} : { tabIds: [onlyTabId] });
   const components = mainsForReader(mains, { community, redactFor: redactAuthorsFor });
@@ -391,7 +383,6 @@ export async function exportDesignCopy(
     tabs,
     grants,
     owners: owners.results.map((r): [string, string] => [r.id, r.owner_id]),
-    blobs,
     ...(components.length > 0 ? { components } : {}),
     ...(rules ? { automations: rules } : {}),
   };
@@ -412,7 +403,7 @@ function remapTabDataLinks(data: string, tabIdMap: Map<string, string>): string 
 }
 
 // The target side of a copy: the design's row and everything the export carried, in one transaction, so a copy
-// lands whole or not at all. The photo blobs' markers go first (db/photo-blobs.ts). The collaboration index,
+// lands whole or not at all. The collaboration index,
 // listing summary and media references follow from the outbox.
 export async function importDesignCopy(
   env: DesignEnv,
@@ -428,7 +419,6 @@ export async function importDesignCopy(
     .bind(designId)
     .first<{ held: number }>();
   if (held?.held) throw new Error('design_not_empty');
-  await markBlobsHeld(env, designId, [...new Set(copy.blobs.map((b) => b.id))]);
   const stmts: D1PreparedStatement[] = [
     db
       .prepare(
@@ -488,17 +478,6 @@ export async function importDesignCopy(
           'INSERT OR IGNORE INTO image_grants (image_id, created_at) SELECT value, ? FROM json_each(?)',
         )
         .bind(now, JSON.stringify(copy.grants)),
-    );
-  }
-  if (copy.blobs.length > 0) {
-    stmts.push(
-      db
-        .prepare(
-          `INSERT OR IGNORE INTO photo_blob_refs (tab_id, blob_id, created_at, content_type, byte_size)
-           SELECT value ->> '$.tabId', value ->> '$.id', ?1, value ->> '$.type', value ->> '$.size'
-             FROM json_each(?2)`,
-        )
-        .bind(now, JSON.stringify(copy.blobs)),
     );
   }
   // Its rules, turned off, in the same transaction (@liveworkspace/automations/room rules-file.ts). All off, so

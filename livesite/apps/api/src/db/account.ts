@@ -26,6 +26,6 @@ export async function deleteAccount(env: Env, ownerId: string): Promise<{ images
   await communityService.forgetCopier(env, ownerId);
   // agent_changesets (docs/specs/024-agents/agent-changesets.md, CS27) they wrote on other people's designs are in
   // those designs' own stores (each design's Durable Object), out of reach of one statement; they age out with the
-  // 30-day changeset retention there. Their photo blobs go with each design's purge (db/photo-blobs.ts).
+  // 30-day changeset retention there.
   return { images };
 }

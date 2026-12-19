@@ -78,7 +78,6 @@ vi.mock('../index-service', async (importOriginal) => {
 
 import { checkCommunityPost } from '../design-room/community-post';
 import { readDesignMeta } from '../design-room/design-content';
-import { photoBlobKey, recordBlobs } from '../db/photo-blobs';
 import { makeTestRouteContext } from './test-route-context';
 import { handleCommunityOwnerRoutes } from './community-owner-routes';
 import { handleCommunity } from './community';
@@ -172,10 +171,10 @@ function indexDoors(env: unknown, caller: GrantCaller): IndexClient | null {
 }
 
 const body = {
-  title: 'Harbour logo',
-  description: 'A mark for a seaside cafe, in three colourways.',
-  category: 'branding',
-  tags: ['Branding'],
+  title: 'Harbour Studio site',
+  description: 'A portfolio site for a seaside design studio.',
+  category: 'portfolio',
+  tags: ['Portfolio'],
   anonymous: false,
 };
 
@@ -289,80 +288,6 @@ function setFirstTab(designId: string, count: number, at = 0) {
     .run(designId, tabId);
 }
 
-// The design's first tab as one 3D model page holding `parts` boxes (docs/specs/032-model/model-pages.md).
-function setFirstModel(designId: string, parts: number) {
-  const tabId = `tab-${designId}`;
-  db.sql.prepare('DELETE FROM design_tabs WHERE design_id = ?').run(designId);
-  db.sql.prepare('DELETE FROM tabs WHERE id = ?').run(tabId);
-  const data = {
-    elements: [],
-    pages: [{ id: 'p1', orientation: 'landscape', kind: 'model', size: 'model' }],
-    models: {
-      p1: {
-        parts: Array.from({ length: parts }, (_, i) => ({
-          id: `b${i}`,
-          shape: 'box',
-          size: [20, 20, 20],
-          at: [i * 30, 0, 0],
-          colour: '#3b82f6',
-        })),
-      },
-    },
-  };
-  db.sql
-    .prepare(
-      "INSERT INTO tabs (id, name, data, updated_at, element_count, rev) VALUES (?, 'Tab', ?, 1, 0, 1)",
-    )
-    .run(tabId, JSON.stringify(data));
-  db.sql
-    .prepare(
-      'INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES (?, ?, 0, 1)',
-    )
-    .run(designId, tabId);
-}
-
-// The design's first tab as one photo page and no elements, its picture holding `layers` pixel layers
-// (docs/specs/031-photo/photo-pages.md "A photo page").
-function setFirstPhoto(designId: string, layers: number) {
-  const tabId = `tab-${designId}`;
-  db.sql.prepare('DELETE FROM design_tabs WHERE design_id = ?').run(designId);
-  db.sql.prepare('DELETE FROM tabs WHERE id = ?').run(tabId);
-  const data = {
-    elements: [],
-    pages: [
-      {
-        id: 'p1',
-        orientation: 'landscape',
-        kind: 'photo',
-        size: 'photo',
-        fit: { width: 400, height: 300 },
-      },
-    ],
-    photos: {
-      p1: {
-        width: 400,
-        height: 300,
-        layers: Array.from({ length: layers }, (_, i) => ({
-          id: `ly-0000000${i}`,
-          name: 'Photo',
-          layerKind: 'pixel',
-          pixels: { tiles: {} },
-        })),
-      },
-    },
-  };
-  db.sql
-    .prepare(
-      "INSERT INTO tabs (id, name, data, updated_at, element_count, rev) VALUES (?, 'Tab', ?, 1, 0, 1)",
-    )
-    .run(tabId, JSON.stringify(data));
-  db.sql
-    .prepare(
-      'INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES (?, ?, 0, 1)',
-    )
-    .run(designId, tabId);
-}
-
 beforeEach(() => {
   index.trashed.clear();
   index.password.clear();
@@ -401,9 +326,9 @@ describe('owner routes', () => {
     expect(read).toMatchObject({
       post: {
         id: post.id,
-        title: 'Harbour logo',
-        category: 'branding',
-        tags: ['branding'],
+        title: 'Harbour Studio site',
+        category: 'portfolio',
+        tags: ['portfolio'],
         state: 'listed',
         author: { name: 'Ada', color: '#f97316' },
       },
@@ -447,23 +372,6 @@ describe('owner routes', () => {
     const offPage = await community('PUT', { body });
     expect([offPage.status, await offPage.json()]).toEqual([409, { error: 'empty_document' }]);
     expect(count('SELECT COUNT(*) AS n FROM test_share_links')).toBe(0);
-  });
-
-  // A photo is something to show on a photo page that holds no element (docs/specs/025-community/community.md
-  // "Publishing"); an empty picture is not.
-  it('publishes a first page that holds a photo and nothing else, and refuses an empty picture', async () => {
-    setFirstPhoto('d1', 0);
-    const blank = await community('PUT', { body });
-    expect([blank.status, await blank.json()]).toEqual([409, { error: 'empty_document' }]);
-    setFirstPhoto('d1', 1);
-    expect((await community('PUT', { body })).status).toBe(201);
-  });
-
-  it('publishes a first model page with a part, and refuses an empty plate', async () => {
-    setFirstModel('d1', 0);
-    expect((await community('PUT', { body })).status).toBe(409);
-    setFirstModel('d1', 2);
-    expect((await community('PUT', { body })).status).toBe(201);
   });
 
   it('refuses a first tab that does not parse, or has no tab at all', async () => {
@@ -671,36 +579,14 @@ describe('the community link', () => {
     for (const secret of [AUTHOR, 'adder-of-jo']) expect(text).not.toContain(secret);
   });
 
-  // A photo's pixels are the design's content; writing them is not a Viewer's.
-  it("reads a photo's pixels, and nothing it would write", async () => {
-    const blobId = 'abcdefghijklmnopqrstuv';
-    const stored = new Map([[photoBlobKey(blobId), new Uint8Array([1, 2, 3])]]);
-    env.PHOTO_BLOBS = {
-      get: async (key: string) =>
-        stored.has(key) ? { body: stored.get(key), httpMetadata: {} } : null,
-      put: async () => {},
-    } as never;
-    await recordBlobs(env as Env & DesignEnv, 'd1', 'tab-d1', [
-      { id: blobId, type: 'image/png', size: 3 },
-    ]);
-    const post = await publish();
-    const read = await visitor(
-      'GET',
-      `/api/designs/d1/tabs/tab-d1/photo-blobs/${blobId}`,
-      post.shareCode,
-    );
-    expect(read.status).toBe(200);
-    expect(read.headers.get('Content-Type')).toBe('image/png');
-    const upload = await visitor('POST', '/api/designs/d1/tabs/tab-d1/photo-blobs', post.shareCode);
-    expect(upload.status).toBe(403);
-  });
-
   it('counts a copy taken through it once per person, and names the copy after the post', async () => {
     const post = await publish();
     const copy = () => visitor('POST', '/api/designs/d1/copy', post.shareCode, { body: {} });
     const first = await copy();
     expect(first.status).toBe(201);
-    expect((await first.json<{ design: { name: string } }>()).design.name).toBe('Harbour logo');
+    expect((await first.json<{ design: { name: string } }>()).design.name).toBe(
+      'Harbour Studio site',
+    );
     await copy();
     await vi.waitFor(() =>
       expect(service.sql.prepare('SELECT copy_count FROM posts').get()).toEqual({ copy_count: 1 }),

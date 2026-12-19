@@ -113,7 +113,7 @@ export function bodyExceedsCap(request: Request, body: unknown, cap: number): bo
 // Returns null when the string is missing, blank, non-numeric, or
 // not strictly positive, so callers treat "unset" and "0" and
 // "garbage" identically as "no cap" (the default when unset per
-// docs/specs/009-elements/images.md, docs/specs/031-photo/photo-store.md "Limits").
+// docs/specs/009-elements/images.md).
 export function parsePositiveCap(raw: string | undefined): number | null {
   if (!raw) return null;
   const n = Number.parseInt(raw, 10);

@@ -21,78 +21,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "AdjustmentId": {
-    "enum": [
-      "brightness",
-      "levels",
-      "curves",
-      "exposure",
-      "vibrance",
-      "hue-saturation",
-      "colour-balance",
-      "white-balance",
-      "black-white",
-      "photo-filter",
-      "channel-mixer",
-      "selective-colour",
-      "gradient-map",
-      "invert",
-      "posterize",
-      "threshold",
-      "shadows-highlights",
-      "desaturate",
-      "equalize"
-    ],
-    "type": "string"
-  },
-  "AdjustmentLayer": {
-    "additionalProperties": false,
-    "properties": {
-      "adjustment": {
-        "$ref": "#/components/schemas/PhotoAdjustment"
-      },
-      "blend": {
-        "$ref": "#/components/schemas/BlendMode"
-      },
-      "clip": {
-        "const": true,
-        "type": "boolean"
-      },
-      "id": {
-        "type": "string"
-      },
-      "layerKind": {
-        "const": "adjustment",
-        "type": "string"
-      },
-      "locks": {
-        "$ref": "#/components/schemas/LayerLocks"
-      },
-      "mask": {
-        "$ref": "#/components/schemas/LayerMask"
-      },
-      "name": {
-        "type": "string"
-      },
-      "opacity": {
-        "type": "number"
-      },
-      "parent": {
-        "type": "string"
-      },
-      "visible": {
-        "const": false,
-        "type": "boolean"
-      }
-    },
-    "required": [
-      "adjustment",
-      "id",
-      "layerKind",
-      "name"
-    ],
-    "type": "object"
-  },
   "AgentPresenceResult": {
     "additionalProperties": false,
     "properties": {
@@ -1389,43 +1317,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "BlendMode": {
-    "enum": [
-      "normal",
-      "dissolve",
-      "darken",
-      "multiply",
-      "colour-burn",
-      "linear-burn",
-      "darker-colour",
-      "lighten",
-      "screen",
-      "colour-dodge",
-      "linear-dodge",
-      "lighter-colour",
-      "overlay",
-      "soft-light",
-      "hard-light",
-      "vivid-light",
-      "linear-light",
-      "pin-light",
-      "hard-mix",
-      "difference",
-      "exclusion",
-      "subtract",
-      "divide",
-      "hue",
-      "saturation",
-      "colour",
-      "luminosity",
-      "pass-through"
-    ],
-    "type": "string"
-  },
-  "BlobId": {
-    "description": "A blob's name: the first 16 bytes of the SHA-256 of its bytes, base64url (22 characters).",
-    "type": "string"
-  },
   "BorderRadius": {
     "enum": [
       "none",
@@ -2116,22 +2007,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "ColourStop": {
-    "additionalProperties": false,
-    "properties": {
-      "at": {
-        "type": "number"
-      },
-      "colour": {
-        "$ref": "#/components/schemas/Hex"
-      }
-    },
-    "required": [
-      "at",
-      "colour"
-    ],
-    "type": "object"
-  },
   "Comment": {
     "additionalProperties": false,
     "properties": {
@@ -2351,9 +2226,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "livediagram.app",
       "liveplanner.app",
       "livedocuments.app",
-      "livesite.app",
+      "livedesign.app",
       "livehuddle.app",
-      "liveknowledge.app"
+      "liveknowledge.app",
+      "livesite.app"
     ],
     "type": "string"
   },
@@ -2382,7 +2258,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "CommunityCategory": {
     "enum": [
+      "blog",
       "branding",
+      "business",
       "campus",
       "careers",
       "decisions",
@@ -2398,6 +2276,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "home",
       "homes",
       "ideas",
+      "landing",
       "learning",
       "marketing",
       "media",
@@ -2412,6 +2291,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "pitches",
       "planning",
       "plans",
+      "portfolio",
       "printing",
       "processes",
       "product",
@@ -3734,61 +3614,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "FillLayer": {
-    "additionalProperties": false,
-    "properties": {
-      "blend": {
-        "$ref": "#/components/schemas/BlendMode"
-      },
-      "clip": {
-        "const": true,
-        "type": "boolean"
-      },
-      "fill": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/SolidFill"
-          },
-          {
-            "$ref": "#/components/schemas/GradientFill"
-          }
-        ]
-      },
-      "id": {
-        "type": "string"
-      },
-      "layerKind": {
-        "const": "fill",
-        "type": "string"
-      },
-      "locks": {
-        "$ref": "#/components/schemas/LayerLocks"
-      },
-      "mask": {
-        "$ref": "#/components/schemas/LayerMask"
-      },
-      "name": {
-        "type": "string"
-      },
-      "opacity": {
-        "type": "number"
-      },
-      "parent": {
-        "type": "string"
-      },
-      "visible": {
-        "const": false,
-        "type": "boolean"
-      }
-    },
-    "required": [
-      "fill",
-      "id",
-      "layerKind",
-      "name"
-    ],
-    "type": "object"
-  },
   "FindField": {
     "enum": [
       "label",
@@ -3866,14 +3691,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "professional",
       "sketch",
       "marker"
-    ],
-    "type": "string"
-  },
-  "FinishPlace": {
-    "description": "Where a finish goes: the part's walls, or its top.",
-    "enum": [
-      "sides",
-      "top"
     ],
     "type": "string"
   },
@@ -4098,99 +3915,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "GlowEffect": {
-    "additionalProperties": false,
-    "properties": {
-      "colour": {
-        "$ref": "#/components/schemas/Hex"
-      },
-      "enabled": {
-        "const": false,
-        "type": "boolean"
-      },
-      "opacity": {
-        "type": "number"
-      },
-      "size": {
-        "type": "number"
-      },
-      "spread": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "colour",
-      "opacity",
-      "size",
-      "spread"
-    ],
-    "type": "object"
-  },
-  "Gradient": {
-    "additionalProperties": false,
-    "properties": {
-      "colours": {
-        "items": {
-          "$ref": "#/components/schemas/ColourStop"
-        },
-        "type": "array"
-      },
-      "opacities": {
-        "items": {
-          "$ref": "#/components/schemas/OpacityStop"
-        },
-        "type": "array"
-      }
-    },
-    "required": [
-      "colours",
-      "opacities"
-    ],
-    "type": "object"
-  },
-  "GradientFill": {
-    "additionalProperties": false,
-    "properties": {
-      "angle": {
-        "type": "number"
-      },
-      "gradient": {
-        "$ref": "#/components/schemas/Gradient"
-      },
-      "kind": {
-        "const": "gradient",
-        "type": "string"
-      },
-      "reverse": {
-        "const": true,
-        "type": "boolean"
-      },
-      "scale": {
-        "type": "number"
-      },
-      "style": {
-        "$ref": "#/components/schemas/GradientStyle"
-      }
-    },
-    "required": [
-      "kind",
-      "gradient",
-      "style",
-      "angle",
-      "scale"
-    ],
-    "type": "object"
-  },
-  "GradientStyle": {
-    "enum": [
-      "linear",
-      "radial",
-      "angle",
-      "reflected",
-      "diamond"
-    ],
-    "type": "string"
-  },
   "GraphView": {
     "additionalProperties": false,
     "properties": {
@@ -4245,54 +3969,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "GroupLayer": {
-    "additionalProperties": false,
-    "properties": {
-      "blend": {
-        "$ref": "#/components/schemas/BlendMode"
-      },
-      "clip": {
-        "const": true,
-        "type": "boolean"
-      },
-      "collapsed": {
-        "const": true,
-        "type": "boolean"
-      },
-      "id": {
-        "type": "string"
-      },
-      "layerKind": {
-        "const": "group",
-        "type": "string"
-      },
-      "locks": {
-        "$ref": "#/components/schemas/LayerLocks"
-      },
-      "mask": {
-        "$ref": "#/components/schemas/LayerMask"
-      },
-      "name": {
-        "type": "string"
-      },
-      "opacity": {
-        "type": "number"
-      },
-      "parent": {
-        "type": "string"
-      },
-      "visible": {
-        "const": false,
-        "type": "boolean"
-      }
-    },
-    "required": [
-      "id",
-      "layerKind",
-      "name"
-    ],
-    "type": "object"
-  },
   "HeroCaption": {
     "additionalProperties": false,
     "properties": {
@@ -4308,10 +3984,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "subtitle"
     ],
     "type": "object"
-  },
-  "Hex": {
-    "description": "A colour as `#rrggbb`.",
-    "type": "string"
   },
   "HuedPenColourName": {
     "description": "The eight hued stock colours, each tuned per board.",
@@ -4865,84 +4537,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "LayerEffects": {
-    "additionalProperties": false,
-    "properties": {
-      "glow": {
-        "$ref": "#/components/schemas/GlowEffect"
-      },
-      "overlay": {
-        "$ref": "#/components/schemas/OverlayEffect"
-      },
-      "shadow": {
-        "$ref": "#/components/schemas/ShadowEffect"
-      },
-      "stroke": {
-        "$ref": "#/components/schemas/StrokeEffect"
-      }
-    },
-    "type": "object"
-  },
-  "LayerLocks": {
-    "additionalProperties": false,
-    "properties": {
-      "all": {
-        "const": true,
-        "type": "boolean"
-      },
-      "pixels": {
-        "const": true,
-        "type": "boolean"
-      },
-      "position": {
-        "const": true,
-        "type": "boolean"
-      },
-      "transparency": {
-        "const": true,
-        "type": "boolean"
-      }
-    },
-    "type": "object"
-  },
-  "LayerMask": {
-    "additionalProperties": false,
-    "properties": {
-      "enabled": {
-        "const": false,
-        "type": "boolean"
-      },
-      "linked": {
-        "const": false,
-        "type": "boolean"
-      },
-      "offset": {
-        "$ref": "#/components/schemas/Point"
-      },
-      "pixels": {
-        "$ref": "#/components/schemas/LayerPixels"
-      }
-    },
-    "required": [
-      "pixels"
-    ],
-    "type": "object"
-  },
-  "LayerPixels": {
-    "additionalProperties": false,
-    "properties": {
-      "source": {
-        "$ref": "#/components/schemas/PixelSource"
-      },
-      "tiles": {
-        "$ref": "#/components/schemas/TileMap"
-      }
-    },
-    "required": [
-      "tiles"
-    ],
-    "type": "object"
-  },
   "LayoutText": {
     "additionalProperties": false,
     "description": "What a change gives a layout's slots: a slot left out keeps the layout's sample.",
@@ -5444,7 +5038,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "livediagram",
       "liveplanner",
       "livedocuments",
-      "livesite",
+      "livedesign",
       "liveknowledge"
     ],
     "type": "string"
@@ -5494,337 +5088,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "sheen"
     ],
     "type": "string"
-  },
-  "Model": {
-    "additionalProperties": false,
-    "properties": {
-      "parts": {
-        "items": {
-          "$ref": "#/components/schemas/Part"
-        },
-        "type": "array"
-      },
-      "plate": {
-        "$ref": "#/components/schemas/PlateId"
-      },
-      "surface": {
-        "$ref": "#/components/schemas/SurfaceId"
-      }
-    },
-    "required": [
-      "parts"
-    ],
-    "type": "object"
-  },
-  "ModelAiChange": {
-    "additionalProperties": false,
-    "description": "The change the AI asked for, as read: the whole parts list when it set them, and the plate and surface when it set them. A drawing it kept by its id comes without its outline, for the editor to keep its own.",
-    "properties": {
-      "parts": {
-        "items": {
-          "$ref": "#/components/schemas/Part"
-        },
-        "type": "array"
-      },
-      "plate": {
-        "$ref": "#/components/schemas/PlateId"
-      },
-      "surface": {
-        "$ref": "#/components/schemas/SurfaceId"
-      }
-    },
-    "type": "object"
-  },
-  "ModelAiModel": {
-    "additionalProperties": false,
-    "description": "The model as it is sent: its plate, its surface when it names one, its parts.",
-    "properties": {
-      "parts": {
-        "items": {
-          "$ref": "#/components/schemas/ModelAiPart"
-        },
-        "type": "array"
-      },
-      "plate": {
-        "$ref": "#/components/schemas/PlateId"
-      },
-      "surface": {
-        "$ref": "#/components/schemas/SurfaceId"
-      }
-    },
-    "required": [
-      "plate",
-      "parts"
-    ],
-    "type": "object"
-  },
-  "ModelAiPart": {
-    "additionalProperties": false,
-    "description": "A part as it is sent: what an agent reads, with a text part's face and an imported model's mesh.",
-    "properties": {
-      "at": {
-        "$ref": "#/components/schemas/Vec3"
-      },
-      "colour": {
-        "type": "string"
-      },
-      "font": {
-        "type": "string"
-      },
-      "group": {
-        "type": "string"
-      },
-      "hole": {
-        "const": true,
-        "type": "boolean"
-      },
-      "id": {
-        "type": "string"
-      },
-      "mesh": {
-        "type": "string"
-      },
-      "name": {
-        "type": "string"
-      },
-      "radius": {
-        "type": "number"
-      },
-      "shape": {
-        "$ref": "#/components/schemas/PartShape"
-      },
-      "sides": {
-        "type": "number"
-      },
-      "size": {
-        "$ref": "#/components/schemas/Vec3"
-      },
-      "text": {
-        "type": "string"
-      },
-      "thickness": {
-        "type": "number"
-      },
-      "top": {
-        "type": "number"
-      },
-      "turn": {
-        "$ref": "#/components/schemas/Vec3"
-      },
-      "wall": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "at",
-      "colour",
-      "id",
-      "shape",
-      "size"
-    ],
-    "type": "object"
-  },
-  "ModelAiRequest": {
-    "additionalProperties": false,
-    "properties": {
-      "ai": {
-        "const": "built-in",
-        "type": "string"
-      },
-      "designId": {
-        "type": "string"
-      },
-      "instruction": {
-        "type": "string"
-      },
-      "model": {
-        "$ref": "#/components/schemas/ModelAiModel"
-      },
-      "teamId": {
-        "type": "string"
-      },
-      "turns": {
-        "items": {
-          "$ref": "#/components/schemas/ModelAiTurn"
-        },
-        "type": "array"
-      }
-    },
-    "required": [
-      "designId",
-      "instruction",
-      "model"
-    ],
-    "type": "object"
-  },
-  "ModelAiResponse": {
-    "additionalProperties": false,
-    "properties": {
-      "change": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/ModelAiChange"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "dropped": {
-        "type": "boolean"
-      },
-      "provider": {
-        "type": "string"
-      },
-      "reply": {
-        "type": "string"
-      },
-      "role": {
-        "$ref": "#/components/schemas/ModelAiRole"
-      }
-    },
-    "required": [
-      "reply",
-      "change",
-      "dropped",
-      "provider",
-      "role"
-    ],
-    "type": "object"
-  },
-  "ModelAiRole": {
-    "description": "Who is asking, by the design's grant: an Editor's change is made, anyone else's is not.",
-    "enum": [
-      "edit",
-      "participate",
-      "view"
-    ],
-    "type": "string"
-  },
-  "ModelAiTurn": {
-    "additionalProperties": false,
-    "description": "One earlier turn, as sent.",
-    "properties": {
-      "instruction": {
-        "type": "string"
-      },
-      "reply": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "instruction",
-      "reply"
-    ],
-    "type": "object"
-  },
-  "ModelPartSummary": {
-    "additionalProperties": false,
-    "description": "A model page's part as an agent reads it.",
-    "properties": {
-      "at": {
-        "$ref": "#/components/schemas/Vec3"
-      },
-      "colour": {
-        "type": "string"
-      },
-      "group": {
-        "type": "string"
-      },
-      "hole": {
-        "const": true,
-        "type": "boolean"
-      },
-      "id": {
-        "type": "string"
-      },
-      "name": {
-        "type": "string"
-      },
-      "radius": {
-        "type": "number"
-      },
-      "shape": {
-        "$ref": "#/components/schemas/PartShape"
-      },
-      "sides": {
-        "type": "number"
-      },
-      "size": {
-        "$ref": "#/components/schemas/Vec3"
-      },
-      "text": {
-        "type": "string"
-      },
-      "thickness": {
-        "type": "number"
-      },
-      "top": {
-        "type": "number"
-      },
-      "turn": {
-        "$ref": "#/components/schemas/Vec3"
-      },
-      "wall": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "at",
-      "colour",
-      "id",
-      "shape",
-      "size"
-    ],
-    "type": "object"
-  },
-  "OpacityStop": {
-    "additionalProperties": false,
-    "properties": {
-      "at": {
-        "type": "number"
-      },
-      "opacity": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "at",
-      "opacity"
-    ],
-    "type": "object"
-  },
-  "Outline": {
-    "additionalProperties": false,
-    "description": "A flat outline: closed contours of [x, y] points, in the part's own unit square (0 to 1 on each side, y up), filled by `fill`. Text and pasted drawings keep theirs here, so every peer builds the same solid.",
-    "properties": {
-      "contours": {
-        "items": {
-          "items": {
-            "items": {
-              "type": "number"
-            },
-            "maxItems": 2,
-            "minItems": 2,
-            "type": "array"
-          },
-          "type": "array"
-        },
-        "type": "array"
-      },
-      "fill": {
-        "enum": [
-          "nonzero",
-          "evenodd"
-        ],
-        "type": "string"
-      }
-    },
-    "required": [
-      "contours",
-      "fill"
-    ],
-    "type": "object"
   },
   "OutlineNode": {
     "additionalProperties": false,
@@ -5933,30 +5196,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "OverlayEffect": {
-    "additionalProperties": false,
-    "properties": {
-      "blend": {
-        "$ref": "#/components/schemas/BlendMode"
-      },
-      "colour": {
-        "$ref": "#/components/schemas/Hex"
-      },
-      "enabled": {
-        "const": false,
-        "type": "boolean"
-      },
-      "opacity": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "colour",
-      "opacity",
-      "blend"
-    ],
-    "type": "object"
-  },
   "OverviewTab": {
     "anyOf": [
       {
@@ -6018,15 +5257,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
               "kinds": {
                 "additionalProperties": false,
                 "properties": {
-                  "logo": {
-                    "type": "number"
-                  },
-                  "model": {
-                    "type": "number"
-                  },
-                  "photo": {
-                    "type": "number"
-                  },
                   "wireframe": {
                     "type": "number"
                   }
@@ -6283,9 +5513,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "frameLook": {
             "$ref": "#/components/schemas/WireframeFrameLook"
           },
-          "height": {
-            "type": "number"
-          },
           "kind": {
             "$ref": "#/components/schemas/PageKind"
           },
@@ -6310,9 +5537,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           },
           "text": {
             "$ref": "#/components/schemas/LayoutText"
-          },
-          "width": {
-            "type": "number"
           }
         },
         "required": [
@@ -6430,35 +5654,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           },
           "page": {
             "$ref": "#/components/schemas/PageRef"
-          }
-        },
-        "required": [
-          "op",
-          "page"
-        ],
-        "type": "object"
-      },
-      {
-        "additionalProperties": false,
-        "properties": {
-          "op": {
-            "const": "model",
-            "type": "string"
-          },
-          "page": {
-            "$ref": "#/components/schemas/PageRef"
-          },
-          "parts": {
-            "items": {
-              "$ref": "#/components/schemas/Part"
-            },
-            "type": "array"
-          },
-          "plate": {
-            "$ref": "#/components/schemas/PlateId"
-          },
-          "surface": {
-            "$ref": "#/components/schemas/SurfaceId"
           }
         },
         "required": [
@@ -6641,12 +5836,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "type": "string"
   },
   "PageKind": {
-    "enum": [
-      "logo",
-      "wireframe",
-      "photo",
-      "model"
-    ],
+    "const": "wireframe",
     "type": "string"
   },
   "PageLink": {
@@ -6770,10 +5960,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "PageSizeId": {
     "enum": [
       "a4",
-      "logo",
       "device",
-      "photo",
-      "model",
       "fit"
     ],
     "type": "string"
@@ -6828,37 +6015,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           }
         ]
       },
-      "parts": {
-        "items": {
-          "$ref": "#/components/schemas/ModelPartSummary"
-        },
-        "type": "array"
-      },
       "place": {
         "type": "number"
-      },
-      "plate": {
-        "$ref": "#/components/schemas/PlateId"
-      },
-      "plateSize": {
-        "additionalProperties": false,
-        "properties": {
-          "depth": {
-            "type": "number"
-          },
-          "label": {
-            "type": "string"
-          },
-          "width": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "label",
-          "width",
-          "depth"
-        ],
-        "type": "object"
       },
       "rect": {
         "$ref": "#/components/schemas/PageRect"
@@ -6868,9 +6026,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "size": {
         "$ref": "#/components/schemas/PageSizeId"
-      },
-      "surface": {
-        "$ref": "#/components/schemas/SurfaceId"
       },
       "systemBars": {
         "type": "boolean"
@@ -7083,37 +6238,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
                 }
               ]
             },
-            "parts": {
-              "items": {
-                "$ref": "#/components/schemas/ModelPartSummary"
-              },
-              "type": "array"
-            },
             "place": {
               "type": "number"
-            },
-            "plate": {
-              "$ref": "#/components/schemas/PlateId"
-            },
-            "plateSize": {
-              "additionalProperties": false,
-              "properties": {
-                "depth": {
-                  "type": "number"
-                },
-                "label": {
-                  "type": "string"
-                },
-                "width": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "label",
-                "width",
-                "depth"
-              ],
-              "type": "object"
             },
             "rect": {
               "$ref": "#/components/schemas/PageRect"
@@ -7129,9 +6255,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             },
             "size": {
               "$ref": "#/components/schemas/PageSizeId"
-            },
-            "surface": {
-              "$ref": "#/components/schemas/SurfaceId"
             },
             "systemBars": {
               "type": "boolean"
@@ -7179,145 +6302,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "approved",
       "declined",
       "expired"
-    ],
-    "type": "string"
-  },
-  "Part": {
-    "additionalProperties": false,
-    "properties": {
-      "at": {
-        "$ref": "#/components/schemas/Vec3"
-      },
-      "colour": {
-        "type": "string"
-      },
-      "finishes": {
-        "items": {
-          "$ref": "#/components/schemas/PartFinish"
-        },
-        "type": "array"
-      },
-      "flip": {
-        "const": true,
-        "type": "boolean"
-      },
-      "font": {
-        "type": "string"
-      },
-      "group": {
-        "type": "string"
-      },
-      "hole": {
-        "const": true,
-        "type": "boolean"
-      },
-      "id": {
-        "type": "string"
-      },
-      "locked": {
-        "const": true,
-        "type": "boolean"
-      },
-      "mesh": {
-        "type": "string"
-      },
-      "name": {
-        "type": "string"
-      },
-      "outline": {
-        "$ref": "#/components/schemas/Outline"
-      },
-      "radius": {
-        "type": "number"
-      },
-      "shape": {
-        "$ref": "#/components/schemas/PartShape"
-      },
-      "sides": {
-        "type": "number"
-      },
-      "size": {
-        "$ref": "#/components/schemas/Vec3"
-      },
-      "text": {
-        "type": "string"
-      },
-      "thickness": {
-        "type": "number"
-      },
-      "top": {
-        "type": "number"
-      },
-      "turn": {
-        "$ref": "#/components/schemas/Vec3"
-      },
-      "wall": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "id",
-      "shape",
-      "size",
-      "at",
-      "colour"
-    ],
-    "type": "object"
-  },
-  "PartFinish": {
-    "additionalProperties": false,
-    "description": "One finish on a part: a texture, where it goes, how deep its grooves are and how far apart (mm; absent is the texture's own, finishSettings), and which way they run (upright when absent; level; slanted).",
-    "properties": {
-      "depth": {
-        "type": "number"
-      },
-      "direction": {
-        "enum": [
-          "level",
-          "slant"
-        ],
-        "type": "string"
-      },
-      "kind": {
-        "enum": [
-          "ribbed",
-          "fluted",
-          "wavy",
-          "ridged",
-          "knurled",
-          "twisted",
-          "waffle",
-          "stepped",
-          "dimpled"
-        ],
-        "type": "string"
-      },
-      "on": {
-        "$ref": "#/components/schemas/FinishPlace"
-      },
-      "spacing": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "kind",
-      "on"
-    ],
-    "type": "object"
-  },
-  "PartShape": {
-    "enum": [
-      "box",
-      "cylinder",
-      "sphere",
-      "cone",
-      "pyramid",
-      "wedge",
-      "torus",
-      "tube",
-      "text",
-      "outline",
-      "mesh"
     ],
     "type": "string"
   },
@@ -7568,72 +6552,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     ]
   },
-  "Photo": {
-    "additionalProperties": false,
-    "properties": {
-      "height": {
-        "type": "number"
-      },
-      "layers": {
-        "items": {
-          "$ref": "#/components/schemas/PhotoLayer"
-        },
-        "type": "array"
-      },
-      "preview": {
-        "$ref": "#/components/schemas/BlobId"
-      },
-      "rev": {
-        "type": "number"
-      },
-      "width": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "width",
-      "height",
-      "layers"
-    ],
-    "type": "object"
-  },
-  "PhotoAdjustment": {
-    "additionalProperties": false,
-    "description": "An adjustment and its settings; the settings' shape is the catalogue's (adjust/catalogue.ts).",
-    "properties": {
-      "id": {
-        "$ref": "#/components/schemas/AdjustmentId"
-      },
-      "params": {
-        "additionalProperties": {},
-        "type": "object"
-      }
-    },
-    "required": [
-      "id",
-      "params"
-    ],
-    "type": "object"
-  },
-  "PhotoLayer": {
-    "anyOf": [
-      {
-        "$ref": "#/components/schemas/PixelLayer"
-      },
-      {
-        "$ref": "#/components/schemas/AdjustmentLayer"
-      },
-      {
-        "$ref": "#/components/schemas/FillLayer"
-      },
-      {
-        "$ref": "#/components/schemas/TextLayer"
-      },
-      {
-        "$ref": "#/components/schemas/GroupLayer"
-      }
-    ]
-  },
   "PieAnim": {
     "enum": [
       "grow",
@@ -7659,106 +6577,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "required": [
       "label",
       "value"
-    ],
-    "type": "object"
-  },
-  "PixelLayer": {
-    "additionalProperties": false,
-    "properties": {
-      "blend": {
-        "$ref": "#/components/schemas/BlendMode"
-      },
-      "clip": {
-        "const": true,
-        "type": "boolean"
-      },
-      "effects": {
-        "$ref": "#/components/schemas/LayerEffects"
-      },
-      "id": {
-        "type": "string"
-      },
-      "layerKind": {
-        "const": "pixel",
-        "type": "string"
-      },
-      "locks": {
-        "$ref": "#/components/schemas/LayerLocks"
-      },
-      "mask": {
-        "$ref": "#/components/schemas/LayerMask"
-      },
-      "name": {
-        "type": "string"
-      },
-      "offset": {
-        "$ref": "#/components/schemas/Point"
-      },
-      "opacity": {
-        "type": "number"
-      },
-      "parent": {
-        "type": "string"
-      },
-      "pixels": {
-        "$ref": "#/components/schemas/LayerPixels"
-      },
-      "visible": {
-        "const": false,
-        "type": "boolean"
-      }
-    },
-    "required": [
-      "id",
-      "layerKind",
-      "name",
-      "pixels"
-    ],
-    "type": "object"
-  },
-  "PixelSource": {
-    "additionalProperties": false,
-    "description": "A whole picture under a layer's tiles (the picture a photo was opened from).",
-    "properties": {
-      "blob": {
-        "$ref": "#/components/schemas/BlobId"
-      },
-      "height": {
-        "type": "number"
-      },
-      "width": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "blob",
-      "width",
-      "height"
-    ],
-    "type": "object"
-  },
-  "PlateId": {
-    "enum": [
-      "a1mini",
-      "bambu",
-      "h2d",
-      "mk4"
-    ],
-    "type": "string"
-  },
-  "Point": {
-    "additionalProperties": false,
-    "properties": {
-      "x": {
-        "type": "number"
-      },
-      "y": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "x",
-      "y"
     ],
     "type": "object"
   },
@@ -8308,42 +7126,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/BackLink"
       }
     ]
-  },
-  "ShadowEffect": {
-    "additionalProperties": false,
-    "properties": {
-      "angle": {
-        "type": "number"
-      },
-      "colour": {
-        "$ref": "#/components/schemas/Hex"
-      },
-      "distance": {
-        "type": "number"
-      },
-      "enabled": {
-        "const": false,
-        "type": "boolean"
-      },
-      "opacity": {
-        "type": "number"
-      },
-      "size": {
-        "type": "number"
-      },
-      "spread": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "colour",
-      "opacity",
-      "angle",
-      "distance",
-      "size",
-      "spread"
-    ],
-    "type": "object"
   },
   "ShapeAnimation": {
     "enum": [
@@ -9157,23 +7939,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "SolidFill": {
-    "additionalProperties": false,
-    "properties": {
-      "colour": {
-        "$ref": "#/components/schemas/Hex"
-      },
-      "kind": {
-        "const": "solid",
-        "type": "string"
-      }
-    },
-    "required": [
-      "kind",
-      "colour"
-    ],
-    "type": "object"
-  },
   "StackAlign": {
     "enum": [
       "start",
@@ -9371,48 +8136,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "StrokeEffect": {
-    "additionalProperties": false,
-    "properties": {
-      "colour": {
-        "$ref": "#/components/schemas/Hex"
-      },
-      "enabled": {
-        "const": false,
-        "type": "boolean"
-      },
-      "position": {
-        "enum": [
-          "outside",
-          "inside",
-          "centre"
-        ],
-        "type": "string"
-      },
-      "size": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "colour",
-      "size",
-      "position"
-    ],
-    "type": "object"
-  },
-  "SurfaceId": {
-    "enum": [
-      "textured-pei",
-      "smooth-pei",
-      "cool",
-      "supertack",
-      "engineering",
-      "prusa-satin",
-      "prusa-smooth",
-      "prusa-textured"
-    ],
-    "type": "string"
-  },
   "Tab": {
     "additionalProperties": false,
     "properties": {
@@ -9476,12 +8199,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "locked": {
         "type": "boolean"
       },
-      "models": {
-        "additionalProperties": {
-          "$ref": "#/components/schemas/Model"
-        },
-        "type": "object"
-      },
       "name": {
         "type": "string"
       },
@@ -9502,12 +8219,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "patternColor": {
         "type": "string"
-      },
-      "photos": {
-        "additionalProperties": {
-          "$ref": "#/components/schemas/Photo"
-        },
-        "type": "object"
       },
       "tagColours": {
         "items": {
@@ -9537,9 +8248,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "livediagram",
       "liveplanner",
       "livedocuments",
-      "livesite",
+      "livedesign",
       "livehuddle",
-      "liveknowledge"
+      "liveknowledge",
+      "livesite"
     ],
     "type": "string"
   },
@@ -9639,12 +8351,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "locked": {
         "type": "boolean"
       },
-      "models": {
-        "additionalProperties": {
-          "$ref": "#/components/schemas/Model"
-        },
-        "type": "object"
-      },
       "name": {
         "type": "string"
       },
@@ -9668,12 +8374,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "patternColor": {
         "type": "string"
-      },
-      "photos": {
-        "additionalProperties": {
-          "$ref": "#/components/schemas/Photo"
-        },
-        "type": "object"
       },
       "rev": {
         "type": "number"
@@ -10263,14 +8963,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "TextAlign": {
-    "enum": [
-      "left",
-      "centre",
-      "right"
-    ],
-    "type": "string"
-  },
   "TextAlignX": {
     "enum": [
       "left",
@@ -10484,57 +9176,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "TextLayer": {
-    "additionalProperties": false,
-    "properties": {
-      "blend": {
-        "$ref": "#/components/schemas/BlendMode"
-      },
-      "clip": {
-        "const": true,
-        "type": "boolean"
-      },
-      "effects": {
-        "$ref": "#/components/schemas/LayerEffects"
-      },
-      "id": {
-        "type": "string"
-      },
-      "layerKind": {
-        "const": "text",
-        "type": "string"
-      },
-      "locks": {
-        "$ref": "#/components/schemas/LayerLocks"
-      },
-      "mask": {
-        "$ref": "#/components/schemas/LayerMask"
-      },
-      "name": {
-        "type": "string"
-      },
-      "opacity": {
-        "type": "number"
-      },
-      "parent": {
-        "type": "string"
-      },
-      "text": {
-        "$ref": "#/components/schemas/TextSpec"
-      },
-      "visible": {
-        "const": false,
-        "type": "boolean"
-      }
-    },
-    "required": [
-      "id",
-      "layerKind",
-      "name",
-      "text"
-    ],
-    "type": "object"
-  },
   "TextRun": {
     "additionalProperties": false,
     "properties": {
@@ -10605,70 +9246,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "wrap"
     ],
     "type": "string"
-  },
-  "TextSpec": {
-    "additionalProperties": false,
-    "properties": {
-      "align": {
-        "$ref": "#/components/schemas/TextAlign"
-      },
-      "at": {
-        "$ref": "#/components/schemas/Point"
-      },
-      "boxWidth": {
-        "type": "number"
-      },
-      "colour": {
-        "$ref": "#/components/schemas/Hex"
-      },
-      "font": {
-        "type": "string"
-      },
-      "italic": {
-        "const": true,
-        "type": "boolean"
-      },
-      "lineHeight": {
-        "type": "number"
-      },
-      "size": {
-        "type": "number"
-      },
-      "text": {
-        "type": "string"
-      },
-      "tracking": {
-        "type": "number"
-      },
-      "weight": {
-        "enum": [
-          400,
-          500,
-          700
-        ],
-        "type": "number"
-      }
-    },
-    "required": [
-      "text",
-      "font",
-      "size",
-      "weight",
-      "colour",
-      "align",
-      "at"
-    ],
-    "type": "object"
-  },
-  "TileMap": {
-    "additionalProperties": {
-      "$ref": "#/components/schemas/BlobId"
-    },
-    "description": "A layer's or a mask's tiles by place; an empty string is a cleared tile (transparent; a mask's black).",
-    "propertyNames": {
-      "description": "A tile's place in its layer: `\"col.row\"`, each counted in tiles from the layer's origin."
-    },
-    "type": "object"
   },
   "TrashReason": {
     "enum": [
@@ -10745,14 +9322,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "url"
     ],
     "type": "object"
-  },
-  "Vec3": {
-    "items": {
-      "type": "number"
-    },
-    "maxItems": 3,
-    "minItems": 3,
-    "type": "array"
   },
   "VideoElement": {
     "additionalProperties": false,
@@ -11044,15 +9613,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "kinds": {
             "additionalProperties": false,
             "properties": {
-              "logo": {
-                "type": "number"
-              },
-              "model": {
-                "type": "number"
-              },
-              "photo": {
-                "type": "number"
-              },
               "wireframe": {
                 "type": "number"
               }

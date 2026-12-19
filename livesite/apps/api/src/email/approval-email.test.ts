@@ -31,8 +31,8 @@ describe('approvalRequestedEmail', () => {
       note: 'x'.repeat(300),
       due: null,
     });
-    expect(email.subject).toBe('A teammate asked you to approve a design');
-    expect(email.html).toContain('<strong>a shared design</strong>. Open it');
+    expect(email.subject).toBe('A teammate asked you to approve a site');
+    expect(email.html).toContain('<strong>a shared site</strong>. Open it');
     expect(email.html).toContain(`${'x'.repeat(200)}…`);
     const bare = approvalRequestedEmail(env, {
       requesterName: ' ',

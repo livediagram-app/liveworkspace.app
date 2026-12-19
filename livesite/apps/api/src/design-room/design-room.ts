@@ -26,8 +26,6 @@ import { createRoomElementGate } from '@liveworkspace/api-kit/room-element-ops';
 import { type InternalRoom } from '../room-internal';
 import { readSessionAttachment, type SessionAttachment } from '../room-session';
 import { designHasTab } from '../db/tabs';
-import { PHOTO_ADOPT_MAX_IDS } from '@livesite/photo-engine';
-import { heldBlobs, type PhotoBlobMeta } from '../db/photo-blobs';
 import type { ExportCommentsResult, ExportQuery, ExportResult } from '@liveworkspace/index-app';
 import {
   designShares,
@@ -127,8 +125,8 @@ import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 // One SQLite-backed Durable Object per design id (docs/specs/015-api/api.md "Storage" and "Realtime model"). It is
 // two things at once:
 //
-//   - The design's content: tabs (with their stats), image references and grants, photo blob
-//     refs and the changeset log, in its own SQLite (design-schema.ts), which the content modules reach as
+//   - The design's content: tabs (with their stats), image references and grants
+//     and the changeset log, in its own SQLite (design-schema.ts), which the content modules reach as
 //     `env.DESIGN_DB` (index-app item-db.ts). Every API request about the design runs here (`route`,
 //     design-route.ts), so a save is one call to this object and one SQLite transaction. What the index's cross-design reads need (the
 //     Inbox, the listing summary, History) and the media service's references are pushed from the outbox on
@@ -439,11 +437,6 @@ export class DesignRoom extends DurableObject<Env> {
   async grantOwnImages(designId: string, ids: string[], personId: string): Promise<number> {
     this.bindDesign(designId);
     return grantOwnImages(this.requireEnv(), ids, personId, Date.now());
-  }
-
-  async heldBlobs(designId: string, tabId: string, ids: string[]): Promise<PhotoBlobMeta[]> {
-    this.bindDesign(designId);
-    return heldBlobs(this.requireEnv(), tabId, ids.slice(0, PHOTO_ADOPT_MAX_IDS));
   }
 
   exportCopy(

@@ -171,23 +171,23 @@ function operationFor(route: RouteSpec): Record<string, unknown> {
 }
 
 const TAGS = [
-  { name: 'Designs', description: 'Create, read, update, and delete designs and their tabs.' },
+  { name: 'Designs', description: 'Create, read, update, and delete sites and their tabs.' },
   {
     name: 'Changesets',
     description:
       'How scripts and agents change a tab: atomic, live for everyone with it open, credited and revertable.',
   },
-  { name: 'Sharing', description: 'Share links, passwords, and the designs shared with you.' },
+  { name: 'Sharing', description: 'Share links, passwords, and the sites shared with you.' },
   {
     name: 'Automations',
     description:
-      'Rules a design runs on its own: when something happens, if some conditions hold, then do these steps.',
+      'Rules a site runs on its own: when something happens, if some conditions hold, then do these steps.',
   },
-  { name: 'Folders', description: 'Organise designs into a personal or team folder tree.' },
+  { name: 'Folders', description: 'Organise sites into a personal or team folder tree.' },
   {
     name: 'Trash',
     description:
-      "Deleted designs, each restorable until its purgeAt: 7 days on Free or 30 on Pro after deletion, by the plan of the space's owner.",
+      "Deleted sites, each restorable until its purgeAt: 7 days on Free or 30 on Pro after deletion, by the plan of the space's owner.",
   },
   { name: 'Images', description: 'Upload, list, and reference image assets.' },
   {
@@ -203,7 +203,7 @@ const TAGS = [
   {
     name: 'Workbench',
     description:
-      'Open a design signed in inside a paired developer tool: pairing, tickets and workbench sessions.',
+      'Open a site signed in inside a paired developer tool: pairing, tickets and workbench sessions.',
   },
   { name: 'Teams', description: 'Teams, members, invites, and shared libraries.' },
   { name: 'Participants', description: 'Display name and colour for a collaborator.' },

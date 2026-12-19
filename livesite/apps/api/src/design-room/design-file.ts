@@ -83,7 +83,7 @@ export function exportDesignFile(
 // ---------- Import ------------------------------------------------------------------------------------------------
 
 // What a new design is made of: its tabs as a copy carries them (fresh ids, links re-pointed). No placement
-// grants, image owners or photo blobs travel: the file names images, it holds no right to serve them.
+// grants or image owners travel: the file names images, it holds no right to serve them.
 export type DesignFileContent = { copy: DesignCopy };
 
 type DesignFileRead =
@@ -124,7 +124,6 @@ export function readDesignFile(text: string, opts: { keepIds?: boolean } = {}): 
         tabs: copied,
         grants: [],
         owners: [],
-        blobs: [],
         ...(components.length > 0 ? { components } : {}),
         ...(automations ? { automations } : {}),
       },

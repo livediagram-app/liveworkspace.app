@@ -111,9 +111,6 @@ export type Env = {
   // PUT /api/internal/items/:id/migration and nothing else. A secret set only while the migration runs (wrangler
   // secret put MIGRATION_KEY), removed after; unset, the door takes INDEX_KEY alone (the index's handoff).
   MIGRATION_KEY?: string;
-  // R2 bucket holding photo pages' blobs (docs/specs/031-photo/photo-store.md "The photo blob store"),
-  // a tab's working data, not someone's pictures. Unbound, every photo blob route answers 503 photos_unavailable.
-  PHOTO_BLOBS?: R2Bucket;
   // Cloudflare Workers Rate Limiting API binding. Caps per-owner
   // writes (POST / PUT / DELETE) at the configured limit/period in
   // wrangler.toml. Optional so deployments without the
@@ -167,10 +164,6 @@ export type Env = {
   API_TOKEN_READ_RATE_LIMITER?: {
     limit: (input: { key: string }) => Promise<{ success: boolean }>;
   };
-  // The most bytes of photo blobs one tab may hold (docs/specs/031-photo/photo-store.md "Limits").
-  // Unset, blank or non-positive = no limit (the default when unset). Hosted livesite.app sets
-  // "536870912" (512 MB).
-  PHOTO_MAX_BYTES_PER_TAB?: string;
   // Workers AI, for Automations' Summarise with AI and Describe a Rule (docs/specs/013-workspace/automations.md;
   // liveworkspace/docs/specs/018-automations/automations.md "AI"). Absent, both answer "AI isn't set up here" and
   // nothing else changes. AI_GATEWAY (unset by default) routes the calls through an AI Gateway of that id.

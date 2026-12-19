@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { parsePositiveCap } from './limits';
 
 // The hosted profile (docs/specs/016-platform/deployment.md "Hosted profile"):
 // the vars livesite.app's deploys add, and a fork's do not. Two promises
@@ -51,7 +50,6 @@ describe('hosted profile', () => {
     expect(environments.staging.COMMUNITY_URL).toBe(
       'https://staging.liveworkspace.app/api/community',
     );
-    expect(parsePositiveCap(shared.PHOTO_MAX_BYTES_PER_TAB)).toBe(512 * 1024 * 1024);
   });
 
   it('names only vars the worker reads', async () => {

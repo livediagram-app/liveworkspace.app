@@ -143,7 +143,7 @@ describe('the tenth design (milestone)', () => {
       expect.objectContaining({
         to: 'owner@x.test',
         kind: 'Milestone',
-        subject: 'You’ve made 10 designs on livesite',
+        subject: 'You’ve made 10 sites on livesite',
       }),
     ]);
     // Asked only up to the milestone, however many designs they have.
@@ -200,7 +200,7 @@ describe('someone joined my design', () => {
       expect.objectContaining({
         to: 'owner@x.test',
         kind: 'DesignJoined',
-        subject: 'Bob opened one of your designs',
+        subject: 'Bob opened one of your sites',
       }),
     ]);
     expect(sent()[0]!.html).toContain('Roadmap');
@@ -249,7 +249,7 @@ describe('an action assigned', () => {
     });
     expect(res.status).toBe(202);
     expect(sent()[0]!.html).not.toContain('Solo');
-    expect(sent()[0]!.html).toContain('You can’t open its design yet');
+    expect(sent()[0]!.html).toContain('You can’t open its site yet');
   });
 
   it('respects the assignee’s switch', async () => {

@@ -67,17 +67,17 @@ const FIXTURES: Record<string, unknown[][]> = {
 };
 
 const EXPECTED: Record<string, string> = {
-  accessRequestedEmail: '7de757ae6e968d16b56988526358b37a5e9d55a60726504af90ba7fa839f4a09',
-  accessGrantedEmail: 'a7d83430e446c6635a4fbcf95cf5c3550593169cb55bb240a7b165b3b0a15e10',
-  approvalRequestedEmail: '3ae78264c5d4dffa081e274b4641229fa873f608f6d1795a7df706170b6cb1a2',
-  accountDeletedEmail: '4ce0910a35c300a161568447d49348301607cbfdc25c57b9ceef59808743665b',
-  actionAssignedEmail: 'e8a719c8e1792c3cfeb8b662920d281c0819f08b7c11a11a36b33ca9aff58cbe',
-  commentNotificationEmail: '0ffa42d594ef62c8c941b0f06933a8f16aa428ee77a22df3a99f1c6e4f6531b5',
-  designJoinedEmail: '224b75f60e33eff2d8354707fd2b0d88de0171071f4af66a66e12c7795fcb182',
-  firstShareEmail: 'fbcc4fbc8e609c3856840f3f037ed3ee2ed4d2ad3d89e59573f2413faf53e9fd',
   mentionQuote: '8d3f68955246da293e50ef5ebbe33ecdd4a4b7e9d61945db180b8771a547ead9',
-  mentionedEmail: '952d4b2596dbd7cad4fd61ef7ea4fb0b7de1dbb6abc46159075c1e2b86163b11',
-  milestoneEmail: 'a097164db81ed12dd4657c0b9e4175756a77c16b85af51fc277c27de450347aa',
+  accountDeletedEmail: '47ba398b5073aa80060ccbec318b1ade512a46548f3f1ebefd2cf38f2c85a31d',
+  designJoinedEmail: '4ac2f5661c4e9fd4a4ae793cb405a929d1d25501cd7e9ee31d6bd6700bcbe5e6',
+  actionAssignedEmail: '0d5f4ef6e3d364f5236e21708e7a23580b2dd1ebf7997baa1b5ff9b967ddd669',
+  approvalRequestedEmail: '1094a0360008af8a7577ac23c75ae024db2d9c9eadeb452f1575107eff11362d',
+  mentionedEmail: '4c785726a585022673fd2acfc7e6aa76a28a4a0f251091fcdf2e77a8281be419',
+  commentNotificationEmail: '56d8e084e8c8d8b9d3f6724a51996acbc2b691b2c5cef5d41766f58aeeedf04e',
+  milestoneEmail: 'a4f5f8bf1979600b8aba95f34fc9441e43ce89ebfc831b46ecaee6526cdd9275',
+  firstShareEmail: 'a0dd60407bb8ce33a460ee57a59eb10bf3bb37766533b97717e3fdd423bd6e9b',
+  accessRequestedEmail: '27fb6a642081bde5df49816c1fb86b7c6fb8edf8a8cc2a6f0954e067a0cb72ae',
+  accessGrantedEmail: 'a88d640f2d2bba3709d86686419c405545e32e9c04882801f581622c3e63abf3',
 };
 
 function renders(): Record<string, string> {

@@ -1,6 +1,5 @@
 {
   "TELEMETRY_ENABLED": "true",
-  "PHOTO_MAX_BYTES_PER_TAB": "536870912",
   "environments": {
     "production": {
       "APP_BASE_URL": "https://www.livesite.app",

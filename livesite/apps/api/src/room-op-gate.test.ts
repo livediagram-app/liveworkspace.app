@@ -36,22 +36,13 @@ describe('gateClientOp', () => {
     expect(gateClientOp({ kind: 'tab', tabId: 't', tab: { id: 't' } }, as('admin'))).toEqual(DROP);
   });
 
-  it('relays a photo page\'s layer changes from an editor alone (docs/specs/031-photo/photo-pages.md "Share roles")', () => {
-    const op = { kind: 'photo', tabId: 't', pageId: 'p', ops: [] };
-    expect(gateClientOp(op, as('edit'))).toEqual(relay(false));
-    expect(gateClientOp(op, as('participate'))).toEqual(DROP);
-    expect(gateClientOp(op, as('view'))).toEqual(DROP);
-    expect(gateClientOp(op, as('edit', { tabScope: 'other' }))).toEqual(DROP);
-    expect(gateClientOp(op, as('edit', { tabScope: 't' }))).toEqual(relay(false));
-  });
-
   // docs/specs/013-workspace/tab-scoped-share-links.md: a receiving editor takes the id inside a whole tab, or a
   // tab-meta patch's fields, as its tab's own, so a payload naming another tab would rewrite that tab through a peer.
   it('drops a tab op whose payload reaches past the tab it names, from anyone', () => {
     for (const sender of [as('edit'), as('edit', { tabScope: 't1' })]) {
       expect(gateClientOp({ kind: 'tab', tabId: 't1', tab: { id: 't2' } }, sender)).toEqual(DROP);
       expect(gateClientOp({ kind: 'tab', tabId: 't1' }, sender)).toEqual(DROP);
-      for (const key of ['id', 'elements', 'photos']) {
+      for (const key of ['id', 'elements']) {
         const op = { kind: 'tab-meta', tabId: 't1', patch: { [key]: 't2' } };
         expect(gateClientOp(op, sender), key).toEqual(DROP);
       }

@@ -23,7 +23,7 @@ const layout = createEmailLayout({
   // `pnpm icons:brand` writes it into the marketing app's public/email/. 64px, 2x the slot.
   logoPath: '/email/livesite-mark-64.png',
   wordmarkTail: 'design',
-  tagline: 'Design logos and wireframes together, live. Free and open source.',
+  tagline: 'Build websites together, live. Free and open source.',
   accountFooter:
     'You’re receiving this because you have a livesite account. The editor is free and open source.',
 });

@@ -18,14 +18,14 @@ describe('GET /api/templates', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe(CATALOGUE_CACHE_CONTROL);
     const body = await res.json<{ categories: unknown[]; templates: { kind: string }[] }>();
-    expect(body.templates.some((t) => t.kind === 'logo-design')).toBe(true);
+    expect(body.templates.some((t) => t.kind === 'wireframe-website')).toBe(true);
     expect(logs).toEqual(['[catalogues] templates 200']);
   });
 
   it('shows one template as an outline, or its JSON', async () => {
-    const text = await get('/api/templates/logo-design').text();
-    expect(text).toMatch(/^tab logo-design "Logo[^"]*" · \d+ elements/);
-    const json = await get('/api/templates/logo-design?json=1').json<{
+    const text = await get('/api/templates/wireframe-website').text();
+    expect(text).toMatch(/^tab wireframe-website "Product Site" · \d+ elements/);
+    const json = await get('/api/templates/wireframe-website?json=1').json<{
       elements?: unknown[];
     }>();
     expect(json).toBeTypeOf('object');
@@ -36,9 +36,9 @@ describe('GET /api/templates', () => {
     expect(res.status).toBe(404);
     expect(await res.json()).toMatchObject({
       error: 'unknown_template',
-      kinds: expect.arrayContaining(['logo-design']),
+      kinds: expect.arrayContaining(['wireframe-website']),
     });
-    expect(get('/api/templates/logo-design/x').status).toBe(404);
+    expect(get('/api/templates/wireframe-website/x').status).toBe(404);
   });
 
   it('answers a malformed percent-escape as an unknown template, never a 500', async () => {

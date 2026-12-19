@@ -286,7 +286,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      "List the caller's designs (metadata only, no tab contents); archived=1 lists their Archived instead.",
+      "List the caller's sites (metadata only, no tab contents); archived=1 lists their Archived instead.",
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: {
@@ -302,7 +302,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      'Create a design, optionally seeding it with tabs and filing it in a team and/or folder. ' +
+      'Create a site, optionally seeding it with tabs and filing it in a team and/or folder. ' +
       'An invalid placement refuses the whole create by name (placement_invalid, team_forbidden, ' +
       'folder_not_found, folder_scope_mismatch) or a malformed intent (intent_invalid); nothing is ' +
       'written.',
@@ -355,8 +355,8 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         intent: {
           type: ['object', 'null'],
           description:
-            'What the new design is made as, recorded on it (opensIn, tabKind). ' +
-            "With no choice of place, the design lands in the caller's default folder for its " +
+            'What the new site is made as, recorded on it (opensIn, tabKind). ' +
+            "With no choice of place, the site lands in the caller's default folder for its " +
             'mode, else the root of My Work. Malformed: intent_invalid (400).',
           properties: {
             mode: ref('EditorMode'),
@@ -371,8 +371,8 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         markUsed: {
           type: 'boolean',
           description:
-            'Whether making the design counts as a use of it for the caller, so it joins their ' +
-            'Most Used and Recent at once. Default true; send false when making many designs in one go ' +
+            'Whether making the site counts as a use of it for the caller, so it joins their ' +
+            'Most Used and Recent at once. Default true; send false when making many sites in one go ' +
             '(the editor does for an import of more than one), so they wait until opened. Not a ' +
             'boolean: 400 invalid markUsed.',
         },
@@ -388,12 +388,12 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      'Get a design (metadata + tab summaries; tab contents fetched separately), or with `view=overview` one line per tab.',
+      'Get a site (metadata + tab summaries; tab contents fetched separately), or with `view=overview` one line per tab.',
     auth: 'guest-or-account',
     tokenUsable: true,
     query: DESIGN_VIEW_QUERY,
     responseSchema: wrap('design', 'Design'),
-    textResponse: { description: 'With `view=overview`: the design and one line per tab.' },
+    textResponse: { description: 'With `view=overview`: the site and one line per tab.' },
     statuses: [200, 400, 401, 404, 410],
   },
   {
@@ -401,7 +401,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/designs/{id}',
     segment: 'designs',
     tag: 'Designs',
-    summary: 'Update a design name and/or tab order.',
+    summary: 'Update a site name and/or tab order.',
     auth: 'guest-or-account',
     tokenUsable: true,
     requestSchema: {
@@ -420,7 +420,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      "Move a design to the Trash, restorable for 7 days on Free or 30 on Pro (the plan of the space's owner); the 204 names the purge date in X-Trash-Purge-At (epoch ms). With permanent=true, delete it for good. 410 when it is already in the Trash (without permanent).",
+      "Move a site to the Trash, restorable for 7 days on Free or 30 on Pro (the plan of the space's owner); the 204 names the purge date in X-Trash-Purge-At (epoch ms). With permanent=true, delete it for good. 410 when it is already in the Trash (without permanent).",
     auth: 'guest-or-account',
     tokenUsable: true,
     query: [
@@ -428,7 +428,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         name: 'permanent',
         required: false,
         description:
-          '"true" deletes the design for good instead of moving it to the Trash; also purges one already in the Trash.',
+          '"true" deletes the site for good instead of moving it to the Trash; also purges one already in the Trash.',
       },
     ],
     statuses: [204, 401, 403, 404, 410],
@@ -450,7 +450,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      'Add to Design: share a tab another of your designs holds (`from`) with this one. Both keep the tab, and an edit in either reaches the other.',
+      'Add to Design: share a tab another of your sites holds (`from`) with this one. Both keep the tab, and an edit in either reaches the other.',
     auth: 'guest-or-account',
     requestSchema: {
       type: 'object',
@@ -465,7 +465,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/designs/{id}/copy',
     segment: 'designs',
     tag: 'Designs',
-    summary: "Duplicate a design into the caller's files.",
+    summary: "Duplicate a site into the caller's files.",
     auth: 'guest-or-account',
     tokenUsable: true,
     requestSchema: { type: 'object', properties: { name: nameField } },
@@ -478,7 +478,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      'Move a design the caller owns to their Archived: out of every list, its share links ended, its Recent and Inbox entries removed for everyone.',
+      'Move a site the caller owns to their Archived: out of every list, its share links ended, its Recent and Inbox entries removed for everyone.',
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: wrap('design', 'DesignSummary'),
@@ -490,7 +490,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      'Move an archived design out of Archived: to the top of My Work, or the folder (folderId) or team (teamId) named.',
+      'Move an archived site out of Archived: to the top of My Work, or the folder (folderId) or team (teamId) named.',
     auth: 'guest-or-account',
     tokenUsable: true,
     requestSchema: {
@@ -542,7 +542,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Changesets',
     summary:
-      'Change one tab with a changeset: ordered edit operations or one replace, applied atomically, shown live to everyone with the tab open, credited to you and revertable. Pass the base you read (rev and element fingerprints) to refuse a write over a change made since. A whole-tab replace on a tab id the design lacks creates that tab.',
+      'Change one tab with a changeset: ordered edit operations or one replace, applied atomically, shown live to everyone with the tab open, credited to you and revertable. Pass the base you read (rev and element fingerprints) to refuse a write over a change made since. A whole-tab replace on a tab id the site lacks creates that tab.',
     auth: 'guest-or-account',
     tokenUsable: true,
     query: [
@@ -557,7 +557,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/designs/{id}/changesets',
     segment: 'designs',
     tag: 'Changesets',
-    summary: "A design's changesets, newest first.",
+    summary: "A site's changesets, newest first.",
     auth: 'guest-or-account',
     tokenUsable: true,
     query: [
@@ -596,7 +596,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Components',
     summary:
-      "The design's component library: every main (a component's own elements in its frame), archived ones included, which the instances on its tabs (`shape: 'instance'`, `componentId`) draw. A link confined to one tab gets only the mains that tab uses.",
+      "The site's component library: every main (a component's own elements in its frame), archived ones included, which the instances on its tabs (`shape: 'instance'`, `componentId`) draw. A link confined to one tab gets only the mains that tab uses.",
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: 'ComponentsResponse',
@@ -607,7 +607,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/designs/{id}/components/{componentId}',
     segment: 'designs',
     tag: 'Components',
-    summary: `Make (or replace) one main. The body's \`id\` must be the path's; \`updatedAt\` is set by the server. At most ${MAX_COMPONENTS} mains per design (409 \`too_many_components\`), ${MAX_COMPONENT_ELEMENTS} elements and ${MAX_COMPONENT_BYTES / 1024} KB each (413). Everyone with the design open sees it at once.`,
+    summary: `Make (or replace) one main. The body's \`id\` must be the path's; \`updatedAt\` is set by the server. At most ${MAX_COMPONENTS} mains per site (409 \`too_many_components\`), ${MAX_COMPONENT_ELEMENTS} elements and ${MAX_COMPONENT_BYTES / 1024} KB each (413). Everyone with the site open sees it at once.`,
     auth: 'guest-or-account',
     tokenUsable: true,
     requestSchema: ref('DesignComponent'),
@@ -620,7 +620,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Components',
     summary:
-      'Change one main element by element: elements upserted and removed by id, their order, its name, archived. Applied to the main as stored, so two changes to different elements both land; every instance redraws. 404 for a main the design does not have.',
+      'Change one main element by element: elements upserted and removed by id, their order, its name, archived. Applied to the main as stored, so two changes to different elements both land; every instance redraws. 404 for a main the site does not have.',
     auth: 'guest-or-account',
     tokenUsable: true,
     requestSchema: {
@@ -642,7 +642,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/designs/{id}/tabs/{tabId}/name',
     segment: 'designs',
     tag: 'Designs',
-    summary: `Rename one tab. Advances the tab's revision and reaches everyone with the design open. Stored shortened to ${NAME_MAX_LENGTH} characters.`,
+    summary: `Rename one tab. Advances the tab's revision and reaches everyone with the site open. Stored shortened to ${NAME_MAX_LENGTH} characters.`,
     auth: 'guest-or-account',
     tokenUsable: true,
     requestSchema: { type: 'object', properties: { name: nameField }, required: ['name'] },
@@ -655,7 +655,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      'Change the pages of a tab (add, set, lay out, move, duplicate, delete; up to 50, as one edit). Switches the tab into Pages and reaches everyone with the design open. Answers each page with its rectangle on the canvas.',
+      'Change the pages of a tab (add, set, lay out, move, duplicate, delete; up to 50, as one edit). Switches the tab into Pages and reaches everyone with the site open. Answers each page with its rectangle on the canvas.',
     auth: 'guest-or-account',
     tokenUsable: true,
     requestSchema: ref('PagesRequest'),
@@ -808,7 +808,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      "The comment threads across the design, in tab and outline order, with each element's ref and label. status=open (default), resolved or all.",
+      "The comment threads across the site, in tab and outline order, with each element's ref and label. status=open (default), resolved or all.",
     auth: 'guest-or-account',
     tokenUsable: true,
     query: [{ name: 'status', required: false, description: 'open (default), resolved or all.' }],
@@ -821,7 +821,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      "Email a teammate that an action on this design was assigned to them (docs/specs/012-collaboration/assigned-actions.md). The caller has joined the team and can open the design; the assignee is one of the team's joined or invited people. Best-effort; the assignee may have turned these emails off.",
+      "Email a teammate that an action on this site was assigned to them (docs/specs/012-collaboration/assigned-actions.md). The caller has joined the team and can open the site; the assignee is one of the team's joined or invited people. Best-effort; the assignee may have turned these emails off.",
     auth: 'account',
     requestSchema: {
       type: 'object',
@@ -835,75 +835,6 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
       required: ['teamId', 'actionName'],
     },
     statuses: [202, 400, 401, 403, 404],
-  },
-  // ---- Photo blobs (docs/specs/031-photo/photo-store.md "The routes") ----
-  {
-    method: 'POST',
-    path: '/designs/{id}/tabs/{tabId}/photo-blobs-held',
-    segment: 'designs',
-    tag: 'Designs',
-    summary:
-      'Which of the given photo blob ids (`{ ids }`, at most 500) this tab already holds a ref to. Edit access; not for tokens.',
-    auth: 'guest-or-account',
-    requestSchema: {
-      type: 'object',
-      properties: { ids: { type: 'array', items: { type: 'string' }, maxItems: 500 } },
-      required: ['ids'],
-    },
-    responseSchema: {
-      type: 'object',
-      properties: { has: { type: 'array', items: { type: 'string' } } },
-    },
-    statuses: [200, 400, 403, 404, 503],
-  },
-  {
-    method: 'POST',
-    path: '/designs/{id}/tabs/{tabId}/photo-blobs',
-    segment: 'designs',
-    tag: 'Designs',
-    summary:
-      "Store a batch of photo blobs (a photo page's tiles, sources and previews) for this tab: a 4-byte length, a JSON index `[{ id, type, size }]`, then the bytes. Each id is checked against its bytes; PNG, JPEG or WebP only. 403 photo_full past the tab's cap. Edit access; not for tokens.",
-    auth: 'guest-or-account',
-    requestSchema: { type: 'string', format: 'binary' },
-    responseSchema: {
-      type: 'object',
-      properties: { stored: { type: 'array', items: { type: 'string' } } },
-    },
-    statuses: [200, 400, 403, 404, 413, 415, 503],
-  },
-  {
-    method: 'POST',
-    path: '/designs/{id}/tabs/{tabId}/photo-blobs-adopt',
-    segment: 'designs',
-    tag: 'Designs',
-    summary:
-      'Give this tab refs to the photo blobs another tab holds (`{ fromDesign, fromTab, ids }`), where the caller may read that tab now. For duplicated tabs and layers pasted between tabs. Edit access; not for tokens.',
-    auth: 'guest-or-account',
-    requestSchema: {
-      type: 'object',
-      properties: {
-        fromDesign: { type: 'string' },
-        fromTab: { type: 'string' },
-        ids: { type: 'array', items: { type: 'string' }, maxItems: 2000 },
-      },
-      required: ['fromDesign', 'fromTab', 'ids'],
-    },
-    responseSchema: {
-      type: 'object',
-      properties: { adopted: { type: 'array', items: { type: 'string' } } },
-    },
-    statuses: [200, 400, 403, 404, 503],
-  },
-  {
-    method: 'GET',
-    path: '/designs/{id}/tabs/{tabId}/photo-blobs/{blobId}',
-    segment: 'designs',
-    tag: 'Designs',
-    summary:
-      "A photo blob's bytes, through a tab the caller may read that holds a ref to it. Named by content, so cached for good.",
-    auth: 'guest-or-account',
-    responseSchema: { type: 'string', format: 'binary' },
-    statuses: [200, 404, 503],
   },
   {
     method: 'POST',
@@ -931,7 +862,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      "The design's tabs alone, in order: id, name and kind (the editor mode it is drawn in), without their content. Read-gated like GET /designs/{id}; a tab's share link sees its own tab alone. What the Share dialog's tab picker reads.",
+      "The site's tabs alone, in order: id, name and kind (the editor mode it is drawn in), without their content. Read-gated like GET /designs/{id}; a tab's share link sees its own tab alone. What the Share dialog's tab picker reads.",
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: {
@@ -959,7 +890,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/designs/{id}/community',
     segment: 'designs',
     tag: 'Community',
-    summary: "The design's Community post, in any state, or null (owner only).",
+    summary: "The site's Community post, in any state, or null (owner only).",
     auth: 'guest-or-account',
     responseSchema: {
       type: 'object',
@@ -974,7 +905,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Community',
     summary:
-      'Publish the design to Community, or save its listing (signed-in owner; not a team design, not password protected).',
+      'Publish the site to Community, or save its listing (signed-in owner; not a team site, not password protected).',
     auth: 'account',
     requestSchema: ref('CommunityPostInput'),
     responseSchema: wrap('post', 'CommunityOwnPost'),
@@ -985,7 +916,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/designs/{id}/community',
     segment: 'designs',
     tag: 'Community',
-    summary: 'Remove the design from Community (owner only).',
+    summary: 'Remove the site from Community (owner only).',
     auth: 'guest-or-account',
     statuses: [204, 400, 401, 403, 404, 409, 410, 502],
   },
@@ -1017,7 +948,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
           type: 'string',
           enum: ['view', 'participate', 'edit'],
           description:
-            'A view-only ticket: your own level on the design (always view for a read-only token). The ticket still admits at view.',
+            'A view-only ticket: your own level on the site (always view for a read-only token). The ticket still admits at view.',
         },
       },
       required: ['ticket'],
@@ -1035,7 +966,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     query: [
       { name: 's', required: false, description: 'Share code, for non-owner collaborators.' },
       { name: 'o', required: false, description: 'Owner id (guest path).' },
-      { name: 'p', required: false, description: 'Share password, when the design is gated.' },
+      { name: 'p', required: false, description: 'Share password, when the site is gated.' },
     ],
     statuses: [101, 403, 404],
   },
@@ -1153,14 +1084,14 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'images',
     tag: 'Images',
     summary:
-      "Which of the caller's own images nothing but one design uses, in any app: no other item, Library item or unconfirmed reference.",
+      "Which of the caller's own images nothing but one site uses, in any app: no other item, Library item or unconfirmed reference.",
     auth: 'account',
     tokenUsable: false,
     query: [
       {
         name: 'd',
         required: true,
-        description: 'The design asking (its own reference is left out).',
+        description: 'The site asking (its own reference is left out).',
       },
       { name: 'ids', required: true, description: 'Up to 50 image ids, comma-separated.' },
     ],
@@ -1177,10 +1108,10 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'images',
     tag: 'Images',
     summary:
-      "Let a design serve the caller's own images they place in it (a Participant's placement claim).",
+      "Let a site serve the caller's own images they place in it (a Participant's placement claim).",
     auth: 'guest-or-account',
     tokenUsable: true,
-    query: [{ name: 'd', required: true, description: 'The design the images are placed in.' }],
+    query: [{ name: 'd', required: true, description: 'The site the images are placed in.' }],
     requestSchema: {
       type: 'object',
       properties: { ids: { type: 'array', items: { type: 'string' } } },
@@ -1201,7 +1132,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     summary: 'Download an image (owner, or a share-code reader).',
     auth: 'guest-or-account',
     tokenUsable: true,
-    query: [{ name: 'd', required: false, description: 'Design id, for share-code readers.' }],
+    query: [{ name: 'd', required: false, description: 'Site id, for share-code readers.' }],
     responseSchema: { type: 'string', format: 'binary' },
     statuses: [200, 404, 503],
   },
@@ -1324,7 +1255,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/share/{code}',
     segment: 'share',
     tag: 'Sharing',
-    summary: 'Resolve a share code to a design and the granted role.',
+    summary: 'Resolve a share code to a site and the granted role.',
     auth: 'public',
     query: [{ name: 'password', required: false, description: 'Required when the link is gated.' }],
     responseSchema: {
@@ -1379,10 +1310,10 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/walkthroughs',
     segment: 'walkthroughs',
     tag: 'Walkthroughs',
-    summary: "The design's walkthroughs, newest first, and whether the caller may record one.",
+    summary: "The site's walkthroughs, newest first, and whether the caller may record one.",
     auth: 'guest-or-account',
     tokenUsable: false,
-    query: [{ name: 'd', required: true, description: 'The design the walkthroughs belong to.' }],
+    query: [{ name: 'd', required: true, description: 'The site the walkthroughs belong to.' }],
     statuses: [200, 400, 404, 503],
   },
   {
@@ -1394,7 +1325,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
       "Start a walkthrough: its title and events, and its media's type and size (an Editor).",
     auth: 'guest-or-account',
     tokenUsable: false,
-    query: [{ name: 'd', required: true, description: 'The design the walkthroughs belong to.' }],
+    query: [{ name: 'd', required: true, description: 'The site the walkthroughs belong to.' }],
     statuses: [201, 400, 403, 404, 413, 415, 503],
   },
   {
@@ -1405,7 +1336,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     summary: 'One walkthrough with its events.',
     auth: 'guest-or-account',
     tokenUsable: false,
-    query: [{ name: 'd', required: true, description: 'The design the walkthroughs belong to.' }],
+    query: [{ name: 'd', required: true, description: 'The site the walkthroughs belong to.' }],
     statuses: [200, 400, 404, 503],
   },
   {
@@ -1413,10 +1344,10 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/walkthroughs/{id}',
     segment: 'walkthroughs',
     tag: 'Walkthroughs',
-    summary: 'Delete a walkthrough (its recorder, or an Editor of the design).',
+    summary: 'Delete a walkthrough (its recorder, or an Editor of the site).',
     auth: 'guest-or-account',
     tokenUsable: false,
-    query: [{ name: 'd', required: true, description: 'The design the walkthroughs belong to.' }],
+    query: [{ name: 'd', required: true, description: 'The site the walkthroughs belong to.' }],
     statuses: [200, 400, 403, 404, 503],
   },
   {
@@ -1427,7 +1358,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     summary: 'Rename a walkthrough: { title } (its recorder, or an Editor).',
     auth: 'guest-or-account',
     tokenUsable: false,
-    query: [{ name: 'd', required: true, description: 'The design the walkthroughs belong to.' }],
+    query: [{ name: 'd', required: true, description: 'The site the walkthroughs belong to.' }],
     statuses: [200, 400, 403, 404, 503],
   },
   {
@@ -1438,7 +1369,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     summary: "A walkthrough's recording.",
     auth: 'guest-or-account',
     tokenUsable: false,
-    query: [{ name: 'd', required: true, description: 'The design the walkthroughs belong to.' }],
+    query: [{ name: 'd', required: true, description: 'The site the walkthroughs belong to.' }],
     responseSchema: { type: 'string', format: 'binary' },
     responseMediaType: 'video/webm',
     statuses: [200, 400, 404, 503],
@@ -1451,7 +1382,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     summary: "A started walkthrough's recording, streamed (the Editor who started it).",
     auth: 'guest-or-account',
     tokenUsable: false,
-    query: [{ name: 'd', required: true, description: 'The design the walkthroughs belong to.' }],
+    query: [{ name: 'd', required: true, description: 'The site the walkthroughs belong to.' }],
     requestSchema: { type: 'string', format: 'binary' },
     statuses: [200, 400, 403, 404, 409, 413, 415, 503],
   },
@@ -1464,7 +1395,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
       "A screen recording's poster frame, the JPEG the Walkthroughs list shows as its preview.",
     auth: 'guest-or-account',
     tokenUsable: false,
-    query: [{ name: 'd', required: true, description: 'The design the walkthroughs belong to.' }],
+    query: [{ name: 'd', required: true, description: 'The site the walkthroughs belong to.' }],
     responseSchema: { type: 'string', format: 'binary' },
     responseMediaType: 'image/jpeg',
     statuses: [200, 400, 404, 503],
@@ -1478,7 +1409,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
       "A ready screen recording's poster frame, one JPEG of at most 256 KiB (the Editor who recorded it).",
     auth: 'guest-or-account',
     tokenUsable: false,
-    query: [{ name: 'd', required: true, description: 'The design the walkthroughs belong to.' }],
+    query: [{ name: 'd', required: true, description: 'The site the walkthroughs belong to.' }],
     requestSchema: { type: 'string', format: 'binary' },
     statuses: [200, 400, 403, 404, 409, 413, 415, 503],
   },
@@ -1490,21 +1421,9 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'ask',
     tag: 'Designs',
     summary:
-      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open design that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
+      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open site that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
     auth: 'account',
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
-  },
-  {
-    method: 'POST',
-    path: '/model-ai',
-    segment: 'model-ai',
-    tag: 'Designs',
-    summary:
-      'Model AI: a question about a model page, or something to build or change on it (up to 1,000 characters), answered from the model the editor sends (its plate, surface and parts, at most 40,000 characters of JSON): words, and for an Editor of the design at most one change, the whole parts list (and plate or surface) read as `change_pages`’ `model` op reads it. Nothing is saved: the editor makes the change. Signed in only; runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI, one of the 30 questions a day Ask AI counts. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
-    auth: 'account',
-    requestSchema: ref('ModelAiRequest'),
-    responseSchema: ref('ModelAiResponse'),
-    statuses: [200, 400, 401, 403, 404, 405, 413, 422, 429, 502, 503],
   },
   {
     method: 'GET',
@@ -1540,7 +1459,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'trash',
     tag: 'Trash',
     summary:
-      'The designs the caller may restore: their personal Trash and every joined team Trash, newest first.',
+      'The sites the caller may restore: their personal Trash and every joined team Trash, newest first.',
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: listOf('trash', 'TrashedDesign'),
@@ -1552,7 +1471,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'trash',
     tag: 'Trash',
     summary:
-      'Restore a design from the Trash to its folder, or the root of its space when that folder is gone.',
+      'Restore a site from the Trash to its folder, or the root of its space when that folder is gone.',
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: wrap('design', 'Design'),
@@ -1563,7 +1482,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/trash/{id}',
     segment: 'trash',
     tag: 'Trash',
-    summary: 'Delete a design in the Trash for good.',
+    summary: 'Delete a site in the Trash for good.',
     auth: 'guest-or-account',
     tokenUsable: true,
     statuses: [204, 400, 401, 404, 409],
@@ -1587,7 +1506,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'account',
     tag: 'Account',
     summary:
-      'With the code emailed to it, delete the signed-in account and all of its data (designs, tokens, ...).',
+      'With the code emailed to it, delete the signed-in account and all of its data (sites, tokens, ...).',
     auth: 'account',
     requestSchema: {
       type: 'object',
@@ -1656,7 +1575,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/teams/{id}/library',
     segment: 'teams',
     tag: 'Teams',
-    summary: "Get a team's shared folder tree and designs (joined member).",
+    summary: "Get a team's shared folder tree and sites (joined member).",
     auth: 'account',
     tokenUsable: true,
     responseSchema: {
@@ -1718,7 +1637,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'workbench',
     tag: 'Workbench',
     summary:
-      "Mint a single-use, one-minute ticket that opens a design, or the person's whole workspace (scope workspace, on Home or a folder), in a paired developer tool. An origin the token is not paired with for that scope answers 428 with the pairing URL.",
+      "Mint a single-use, one-minute ticket that opens a site, or the person's whole workspace (scope workspace, on Home or a folder), in a paired developer tool. An origin the token is not paired with for that scope answers 428 with the pairing URL.",
     auth: 'account',
     tokenUsable: true,
     requestSchema: 'WorkbenchTicketRequest',
@@ -1733,7 +1652,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'workbench',
     tag: 'Workbench',
     summary:
-      "Redeem a ticket for a workbench session: the person's editor on that one design, or in their workspace. The ticket is the credential.",
+      "Redeem a ticket for a workbench session: the person's editor on that one site, or in their workspace. The ticket is the credential.",
     auth: 'public',
     requestSchema: 'WorkbenchSessionRequest',
     responseSchema: 'WorkbenchSessionResponse',

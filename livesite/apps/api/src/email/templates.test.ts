@@ -63,7 +63,7 @@ describe('email templates', () => {
   it('design-joined falls back to "Someone" / "your design" when unknown', () => {
     const e = designJoinedEmail(env, '', null);
     expect(e.subject).toMatch(/Someone/);
-    expect(e.html).toContain('your design');
+    expect(e.html).toContain('your site');
   });
 
   it('design-joined escapes a malicious design name', () => {
@@ -86,7 +86,7 @@ describe('mentionedEmail (docs/specs/012-collaboration/comment-mentions.md)', ()
   });
 
   it('opens the design', () => {
-    expect(mentionedEmail(env, 'Sam', 'Roadmap', 'd1', 'hi').html).toContain('Open the design');
+    expect(mentionedEmail(env, 'Sam', 'Roadmap', 'd1', 'hi').html).toContain('Open the site');
   });
 
   it('falls back to "A teammate" without an author name', () => {

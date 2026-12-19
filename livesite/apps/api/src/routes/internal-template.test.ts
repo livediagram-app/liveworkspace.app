@@ -34,7 +34,14 @@ import { templateDesignFile } from './internal-template';
 
 const KEY = 'index-key';
 const OWNER = 'user_ada';
-const PARTS = kitPartsOf('livesite');
+// The kit parts livesite makes, and the site templates the apps' door is asked for beside them, so the checks below
+// hold whether or not a kit names livesite yet.
+const PARTS = [
+  ...kitPartsOf('livesite'),
+  { template: 'wireframe-website', name: 'Site' },
+  { template: 'wireframe-portfolio', name: 'Portfolio' },
+  { template: 'wireframe-blog', name: 'Blog' },
+];
 
 beforeEach(() => {
   made.length = 0;
@@ -80,7 +87,7 @@ describe('the template file', () => {
   // Its first tab is named as /new names it (kits.md "The apps' door"), never the blank tab's "Tab 1".
   it('names its first tab after the template, as /new does', () => {
     expect(tabsOf(templateDesignFile('wireframe-website', 'Apollo')!)[0]!.name).toBe(
-      'Website Wireframe',
+      'Product Site',
     );
     for (const part of PARTS) {
       expect(tabsOf(templateDesignFile(part.template, 'Apollo')!)[0]!.name, part.template).not.toBe(
