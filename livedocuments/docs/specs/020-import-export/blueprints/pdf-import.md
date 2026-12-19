@@ -71,7 +71,8 @@ handed (the real one by default), so every other module runs in Node under Vites
 { width: w, height: h })` without awaiting; when three stores are in flight drawing waits for one. Each store's
    settling bumps `done`. Between pages the loop yields a macrotask (`setTimeout(0)`), so input is handled.
    A page that fails to draw or read is `{ ok: false, failure: 'unsupported' }` (D79): the import goes on.
-8. `buildPdfTab(pictures, kind, tabName)`; its saved size over `MAX_TAB_BYTES` (cloud only) → `too-large-for-tab`.
+8. A page that would not open has no size: it takes the first opened page's, which also decides the kind (D81).
+   `buildPdfTab(pictures, kind, tabName)`; its saved size over `MAX_TAB_BYTES` (cloud only) → `too-large-for-tab`.
 9. Always: `source.destroy()` (terminates the workers) in a `finally`.
 10. `{ ok: true, tab, summary: pdfImportSummary(n), failures: pdfImportReport(outcomes) }`.
 
@@ -99,7 +100,7 @@ last space before `IMAGE_ALT_MAX - 1` characters (or at that length when no spac
 
 ### pdfjs.ts
 
-- Loads `pdfjs-dist/legacy/build/pdf.mjs` (D80) by dynamic import, once.
+- Loads the legacy build of PDF.js (D80) by dynamic import, once.
 - Per document: `workerPort = new Worker(new URL('./pdf.worker.ts', import.meta.url), { type: 'module' })`; where
   `OffscreenCanvas` exists, `rendererPorts = [new Worker(new URL('./pdf-renderer.worker.ts', …))]`, else `[]` (PDF.js
   then draws on the page). Both are terminated by `destroy()`.
