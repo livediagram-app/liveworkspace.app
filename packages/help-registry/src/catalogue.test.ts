@@ -130,4 +130,9 @@ describe('the Explorer’s every-app articles', () => {
       expect([...article!.apps], path).toEqual([...APP_ORDER]);
     }
   });
+
+  it('and Walkthroughs in every app that records them (all but livehuddle, whose calls are never recorded)', () => {
+    const article = allArticles.find((a) => articlePath(a) === 'collaboration/walkthroughs');
+    expect([...article!.apps]).toEqual(APP_ORDER.filter((app) => app !== 'livehuddle'));
+  });
 });
