@@ -972,6 +972,8 @@ Each entry is **tagged** by how it was made:
 - The [flow charts](plan-views.md#flow-charts) read history too, across the plan: the moves of each card that moved
   within their range, back as far as its history goes, to work out when it started and finished. They answer days
   and counts, never an entry's author or values.
+- [Catch Up](catch-up.md) reads it across the plan too: every entry since a time (at most 30 days back, the newest
+  5,000), by anyone but the reader, an author by name and colour as here, a tab-scoped link only its tab's cards.
 - **Grouped**: entries one person makes with the same tag within a minute of the first of them read as one entry,
   each field once at its latest value ("Sam moved this from To Do to Review and set Priority to High"). A move
   there and back, a flag on and off, or a trash and restore within the minute drops out; a group with nothing left

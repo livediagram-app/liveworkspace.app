@@ -378,6 +378,18 @@ export const articles: Article[] = [
     apps: ['liveplanner'],
   },
   {
+    slug: 'catch-up',
+    title: 'Catch Up on a Plan',
+    description:
+      'What other people changed on a plan since you last looked, grouped: finished, new, moved back, overdue, discussed.',
+    keywords:
+      'catch up catchup what changed changes since last visit away holiday vacation back from leave summary digest recap news what happened updates finished new moved back blocked overdue discussed comments mark all seen badge count tools collaborate ai summary summarise summarize',
+    category: 'Plan',
+    categorySlug: 'plan',
+    group: 'Boards and Cards',
+    apps: ['liveplanner'],
+  },
+  {
     slug: 'card-activity',
     title: 'Card Activity',
     description:

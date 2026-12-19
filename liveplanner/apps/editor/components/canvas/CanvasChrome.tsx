@@ -30,6 +30,7 @@ const BoardConfigureDialog = dynamic(
 
 import { OffscreenContentHint } from '@liveworkspace/workbench/components/canvas/OffscreenContentHint';
 import { ToolbarExplorerButton } from '@/components/chrome/ToolbarExplorerButton';
+import { CatchUpToolsPublisher } from '@/components/catch-up/catch-up-tools-item';
 import {
   TrashDropTarget,
   usePlanCardDragging,
@@ -482,6 +483,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
         {welcomeOpen ? null : (
           <>
             {offscreenContent ? <OffscreenContentHint onBringBack={onFitToScreen} /> : null}
+            {/* Catch Up, leading Tools' Collaborate (docs/specs/026-plan/catch-up.md "The badge"). */}
+            <CatchUpToolsPublisher />
             {/* Undo / Redo: see UndoRedoClusterStrip. A Participant undoes its own changes too
               (docs/specs/013-workspace/share-roles.md). */}
             {!zenMode && !onSessionTab && (!readOnly || !!props.participantPalette) ? (

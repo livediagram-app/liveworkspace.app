@@ -80,6 +80,7 @@ export const ORDER: readonly string[] = [
   'plan/select-cards',
   'plan/merge-cards',
   'plan/card-activity',
+  'plan/catch-up',
   'plan/bring-everyone-here',
   'plan/session-tabs',
   'plan/session-tabs/set-up-a-session',

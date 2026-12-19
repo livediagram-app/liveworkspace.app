@@ -48,7 +48,7 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
     its pencil with a small star kept apart from Ask AI's sparkle.
   - **Automate**: Automations, then livediagram's Draw with AI, liveplanner's Email to Board and livedesign's Bulk
     Create.
-  - **Collaborate**: Timer, Vote and Poll where a session offers them, livediagram's Slide Deck, Walkthroughs,
+  - **Collaborate**: liveplanner's Catch Up, then Timer, Vote and Poll where a session offers them, livediagram's Slide Deck, Walkthroughs,
     liveplanner's Publish Roadmap and Subscribe to Calendar, then Meetings, then Collaborate (the comments and actions
     panel, where the tab has any).
   - **Organise**: the corner's tools that work on what is on screen ("The corner's buttons are tools", below:
@@ -64,13 +64,13 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   Clear Example Content is not in Tools (owner, 2026-11-17): the palette's example tray offers it.
 
 - **Marks on an icon.** A tool's count sits on its icon's top right corner, as a phone's badge does, ringed in white
-  (Work Tracker 1675: "how many of those things I might have configured already"). Five tools count, all through one
+  (Work Tracker 1675: "how many of those things I might have configured already"). Six tools count, all through one
   shared count badge, so every count looks the same: **Automations** the rules set up, on or off, amber while one is
   paused; **Walkthroughs** this item's recorded walkthroughs; **Meetings** the item's meetings, "20+" at the read's cap
-  (`ITEM_CALLS_READ_MAX`); livediagram's **Slide Deck** the deck's slides; livediagram's **Diagram Check** the drawing
+  (`ITEM_CALLS_READ_MAX`); livediagram's **Slide Deck** the deck's slides; liveplanner's **Catch Up** the cards others changed since the reader's last visit; livediagram's **Diagram Check** the drawing
   problems on the tab on show (errors and warnings, never its suggestions), amber. None at 0, "99+" past 99. Each count is
-  worked out from what the tool already holds, so it fetches nothing, and its spoken label names what it counts ("12
-  rules", "3 meetings"), read with the icon's line. Other marks keep their own look (Subscribe to Calendar's Pro mark,
+  worked out from what the tool already holds, so opening Tools fetches nothing (Catch Up's is read once as the plan opens), and its spoken label names what it counts ("12
+  rules", "3 meetings", "5 cards changed"), read with the icon's line. Other marks keep their own look (Subscribe to Calendar's Pro mark,
   below). What a tool needs first (Sign In,
   Sync <Item>: "Always there", below) is not drawn on its icon (Thomas, 2026-12-09: the badges cluttered the icons):
   opening the tool says what is missing.
@@ -92,6 +92,7 @@ Which tools each app offers:
 | **Automations**    | liveplanner                                         | as its button was ([Automations](../../../../liveplanner/docs/specs/026-plan/automations.md) "The footer button")                                                                                        | the Automations screen, widened                                                        |
 | **Walkthroughs**   | livediagram, livedocuments, liveplanner, livedesign | walkthroughs fit and there is one to play or the person may record ([Walkthroughs](../../../../livediagram/docs/specs/012-collaboration/walkthroughs.md) "In Tools")                                     | the list to play, and Record Walkthrough                                               |
 | **Meetings**       | every app but livehuddle                            | the item is in the cloud and the reader can read its calls ([Start a Call Here](./item-calls.md) "Meetings")                                                                                             | the item's calls, live first, each opening in place; Start New Meeting                 |
+| **Catch Up**       | liveplanner                                         | the plan's cards are loaded, for everyone who can see the plan ([Catch Up](../../../../liveplanner/docs/specs/026-plan/catch-up.md))                                                                     | what others changed since the last visit, grouped; Mark All Seen                       |
 | **Edit with AI**   | liveplanner                                         | as its AI button was ([Plan AI](../../../../liveplanner/docs/specs/026-plan/plan-ai.md) "In Tools"): a Board, Sheet, Form or Dashboard tab, AI on                                                        | Plan AI, its thread and question box, each turn's Undo                                 |
 | **Edit with AI**   | livedesign                                          | as its Ask AI button was ([Model AI](../../../../livedesign/docs/specs/032-model/model-ai.md) "In Tools"): a model tab, AI on                                                                            | Model AI, its thread and question box, each turn's Undo                                |
 | **Bulk Create**    | livedesign                                          | an Editor on a tab of logo, wireframe or blank pages, not locked ([Bulk Create](../../../../livedesign/docs/specs/007-editor/bulk-create.md) "Who may use it")                                           | one page per row of a Sheet or CSV from one template page, kept open beside the canvas |
@@ -110,6 +111,10 @@ Which tools each app offers:
   button ([Start a Call Here](./item-calls.md) "Meetings"): opening Tools reads nothing. At the read's cap (20) it
   reads "20+", as there may be more. No dot on Tools.
 - **Slide Deck** (livediagram) counts the deck's slides (none at 0). No dot on Tools.
+- **Catch Up** (liveplanner) counts the cards other people changed since the reader's last visit to the plan on this
+  device (none at 0, none on a first visit), read once as the plan opens
+  ([catch-up.md](../../../../liveplanner/docs/specs/026-plan/catch-up.md) "The badge"). No dot on Tools: it is news
+  to read when wanted, not a fault.
 - **Diagram Check** (livediagram, Diagram mode, an Editor's; [Diagram Check](../../../../livediagram/docs/specs/008-canvas/diagram-check.md))
   counts the drawing problems on the tab on show, amber (none at 0); its suggestions never count. Worked out in the
   browser from the tab the editor holds, so it fetches nothing. No dot on Tools: a problem is there to fix when

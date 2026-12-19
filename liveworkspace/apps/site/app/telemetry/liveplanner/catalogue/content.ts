@@ -874,6 +874,24 @@ export const PLAN_CARD_ACTIVITY = chart(
   { types: ['ActivityOn'], rising: 'neutral' },
 );
 
+// Catch Up (docs/specs/026-plan/catch-up.md "Telemetry", in the liveplanner folder): Mark All Seen pressed, and an AI
+// summary of a range asked for. Never the plan, its cards or the summary.
+export const PLAN_CATCH_UP_SEEN = chart(
+  'Plan',
+  'Used',
+  'Catch Up Marked Seen',
+  'Mark All Seen pressed in Catch Up: the last visit moved to now, so the changes others made are cleared.',
+  { types: ['CatchUpSeen'], rising: 'neutral' },
+);
+
+export const PLAN_CATCH_UP_SUMMARIES = chart(
+  'Plan',
+  'Ran',
+  'Catch Up AI Summaries',
+  'Summarise with AI pressed in Catch Up: two sentences on what others changed in the range.',
+  { types: ['CatchUpSummary'] },
+);
+
 export const PLAN_CARD_REPEATS = chart(
   'Plan',
   'Toggled',
@@ -1797,6 +1815,8 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_FOCUSED,
   PLAN_FILL_TAB,
   PLAN_CARD_ACTIVITY,
+  PLAN_CATCH_UP_SEEN,
+  PLAN_CATCH_UP_SUMMARIES,
   PLAN_CARD_REPEATS,
   PLAN_AUTOMATION_RULES,
   PLAN_AUTOMATIONS_TOGGLED,

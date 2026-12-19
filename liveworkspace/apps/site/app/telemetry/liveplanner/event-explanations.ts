@@ -1015,6 +1015,12 @@ export const EXACT: Readonly<Record<string, string>> = {
     'A facilitator committed a card into the sprint in a Sprint Planning session, moving it on to its next stage.',
   'Plan|Used|SessionAccepted':
     'A facilitator accepted a bug in a Bug Triage session, moving it on to its accept stage.',
+  'UI|Opened|CatchUp':
+    'Someone opened Catch Up in Tools, to see what other people changed on a plan since their last visit.',
+  'Plan|Used|CatchUpSeen':
+    'Someone pressed Mark All Seen in Catch Up, moving their last visit on the plan to now.',
+  'Plan|Ran|CatchUpSummary':
+    'Someone asked AI for a two-sentence summary of what others changed on a plan, in Catch Up.',
   'Plan|Used|SessionClosed':
     'A facilitator closed a bug with a reason in a Bug Triage session, moving it to its close stage.',
   'Plan|Used|SessionReviewed':
