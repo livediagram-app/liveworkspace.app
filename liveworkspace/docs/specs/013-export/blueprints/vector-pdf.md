@@ -161,7 +161,7 @@ the embedded faces. No telemetry.
 
 ## Assets and external resources
 
-fontkit 3.0.0 (with dfa 2.0.0 and brotli 2.1.0), lazy. fontkit ships its own LICENSE; dfa and brotli ship none, so
+fontkit 3.1.1 (with dfa 2.0.0 and brotli 2.2.0), lazy. fontkit ships its own LICENSE; dfa and brotli ship none, so
 their licence texts are `VECTOR_EXPORT_OVERRIDES` in `packages/licences/src/tables.ts`, spread into every product's
 overrides. Inter from Google Fonts through each product's
 `embeddedFontFaceCss`.

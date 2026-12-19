@@ -150,6 +150,7 @@ export class ItemEngine
   settlers: ItemSettler[] = [];
   readonly direct = new Set<string>();
   // Whether a rule that is on hears a kind the SQL triggers feed.
+  // oxlint-disable-next-line eslint/no-unused-private-class-members -- read through `self.engine` in the constructor's closures, which the rule does not follow
   private fed = false;
   private readonly live: () => boolean;
   private readonly armRoom: () => void;

@@ -104,7 +104,7 @@ export class SheetWatches {
       .toArray();
     if (live.length === 0) return;
     this.pending.add(sheetId);
-    this.timer ??= setTimeout(() => void this.flush(), this.settleMs);
+    if (this.timer === null) this.timer = setTimeout(() => void this.flush(), this.settleMs);
   }
 
   // Tell the index about the gathered Sheets, once; forget the watchers it answers gone.

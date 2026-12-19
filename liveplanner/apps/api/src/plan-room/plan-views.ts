@@ -130,7 +130,7 @@ export class PlanViews {
       this.any = !!sql && this.rows(sql).length > 0;
     }
     if (!this.any) return;
-    this.timer ??= setTimeout(() => void this.flush(), this.settleMs);
+    if (this.timer === null) this.timer = setTimeout(() => void this.flush(), this.settleMs);
   }
 
   // Draw each view again; send the index those whose graph changed; forget the ones it says are gone.

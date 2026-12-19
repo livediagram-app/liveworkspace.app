@@ -57,11 +57,11 @@ export const VECTOR_EXPORT_OVERRIDES: readonly Override[] = [
   },
   {
     package: 'brotli',
-    version: '2.1.0',
+    version: '2.2.0',
     texts: [
       {
-        label: 'LICENSE (brotli.js 2.1.0 readme, dec/ header and Apache 2.0)',
-        file: 'brotli-2.1.0-LICENSE.txt',
+        label: 'LICENSE (brotli.js 2.2.0 readme, dec/ header and Apache 2.0)',
+        file: 'brotli-2.2.0-LICENSE.txt',
       },
     ],
   },

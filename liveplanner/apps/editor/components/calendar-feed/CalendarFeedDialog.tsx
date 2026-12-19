@@ -135,6 +135,7 @@ export function CalendarFeedDialog({
   }, [target]);
   // A fetch from the api: its state lands after the await, never synchronously.
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- read's setState calls run after its await, not in the effect
     void read();
   }, [read]);
   // With Pro on (spec "Tiers"): the owner the api named, and the feed read again when their tier changes or the window
