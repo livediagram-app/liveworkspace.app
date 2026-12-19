@@ -162,7 +162,9 @@ export function SlotToolbar({
   const down = stacked && canEdit ? swapWith('next') : null;
   return (
     <div>
-      <div role="toolbar" aria-label="Slot" className="flex flex-wrap items-center gap-1">
+      {/* Each run of buttons wraps as one: the move pair, then the slot's own verbs, set apart by space alone, so a
+          narrow row never strands a divider or a lone verb. */}
+      <div role="toolbar" aria-label="Slot" className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {tabId ? (
           <ToolButton
             label="Open Tab"
@@ -174,7 +176,12 @@ export function SlotToolbar({
           />
         ) : null}
         {canEdit && stacked ? (
-          <>
+          <div
+            role="group"
+            aria-label="Move"
+            data-toolbar-moves
+            className="flex items-center gap-1"
+          >
             <ToolButton
               label="Move Up"
               icon={<UpGlyph />}
@@ -189,26 +196,20 @@ export function SlotToolbar({
               why="Nothing below to swap with"
               onClick={() => down && move(down)}
             />
-            {/* Moving is set apart from the slot's own verbs. */}
-            <span
-              aria-hidden
-              data-toolbar-separator
-              className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-700"
-            />
-          </>
-        ) : null}
-        {canEdit && content?.type === 'embed' ? (
-          <ToolButton
-            label="Change File"
-            icon={<ChangeFileGlyph />}
-            onClick={() => {
-              onClose();
-              askEmbedFile(slot.id);
-            }}
-          />
+          </div>
         ) : null}
         {canEdit ? (
-          <>
+          <div data-toolbar-verbs className="flex flex-wrap items-center gap-1">
+            {content?.type === 'embed' ? (
+              <ToolButton
+                label="Change File"
+                icon={<ChangeFileGlyph />}
+                onClick={() => {
+                  onClose();
+                  askEmbedFile(slot.id);
+                }}
+              />
+            ) : null}
             <ToolButton
               label="Duplicate Slot"
               text="Duplicate"
@@ -234,7 +235,7 @@ export function SlotToolbar({
               icon={<RemoveGlyph />}
               onClick={() => start('remove')}
             />
-          </>
+          </div>
         ) : null}
       </div>
       {pending && also ? (
