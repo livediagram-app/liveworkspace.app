@@ -179,6 +179,36 @@ menu and cluster (`packages/workbench`).
   AI, a mode or a document that does not offer it). A hidden tool stays pinned: it is back where it was when it is
   offered again.
 
+### A running tool shows until it ends
+
+Thomas, 2026-12-18 (Work Tracker 1966): "when timer isnt pinned but I start one, I have no way of seeing how long is
+left, same with stopwatch or vote or poll, so when I start one, always show it in the pinned area until it is ended".
+
+- **What.** A tool that runs for the room (livediagram's Timer, Vote and Poll, liveplanner's Timer and Vote; the Timer
+  is the stopwatch too) shows in the pinned bar while it runs, pinned or not. A tool says it is running through
+  `usePublishRunningTools`; the bar adds each running tool Tools offers here that is not pinned in this mode, after the
+  pins and their +N, as a **running entry**.
+- **Its face** is the tool's own button, the one it wears pinned: the Timer's live clock and drain (the countdown's
+  time left, the stopwatch's time so far), the Vote's dots left or live dot, the Poll's live dot. So the entry reads as
+  running at a glance, with nothing added. Only that face ticks; the bar around it does not redraw each second.
+- **Everyone sees it.** Running is read from the session's shared state (the tab's timer and vote, the room's poll),
+  which reaches every person on the tab, so each of them gets the entry, a Participant and a Viewer included (a Viewer
+  gets the tools that run and nothing else, as before). The Poll's entry shows to whoever its results are for (the
+  host, and anyone once they have answered, [live-poll.md](../../../../livediagram/docs/specs/012-collaboration/live-poll.md));
+  before that the poll's own prompt is on their screen.
+- **When it leaves.** When the tool ends: the timer is ended (End), the vote is closed or cleared, the poll is ended
+  by its host. A countdown whose time is up keeps its pulsing 0:00 for 10 seconds (`TIME_UP_HOLD_MS`), so the room sees
+  time run out, then leaves; a paused timer has not ended and stays. An entry whose tool is open in Tools from it stays
+  until Tools closes, so an open tool never hangs from a button that went.
+- **Never a pin.** The entry writes nothing to the person's pins: it comes and goes with the session. Its right-click
+  or long-press menu offers **Open <tool>**, **Pin <tool>** (which keeps it in the bar for good, where it sits) and
+  **Choose Pinned Tools…**. A tool the person pinned is drawn as a pin, in its place, before, during and after it
+  runs; it never shows twice.
+- **Room.** Running entries never fold into +N. The pins make room for them: the strip's room less one per running
+  entry (at least one button), the default pins still never folding.
+- **Where the tool is not offered** (livediagram's Draw mode, a liveplanner tab whose strip is absent, Zen for a tool
+  that does not ask to stay), there is no entry, as there is no tool.
+
 ### Defaults and what stays fixed
 
 - **Tools that were buttons.** livediagram's Session strip (Timer, Vote, Poll) and liveplanner's (Timer, Vote) are
