@@ -108,7 +108,10 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
     case 'button':
     case 'link': {
       const href = hrefOf(p.link, ctx);
-      const cls = node.type === 'button' ? `ls-btn ls-btn-${p.variant ?? 'primary'}` : 'ls-link';
+      const cls =
+        node.type === 'button'
+          ? `ls-btn ls-btn-${p.variant ?? 'primary'}`
+          : `ls-link${p.variant === 'ghost' ? ' ls-plain' : ''}`;
       const style = p.textStyle ? ` ls-t-${p.textStyle}` : '';
       const label = escapeHtml(p.text ?? '');
       return href

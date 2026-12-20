@@ -35,6 +35,7 @@ const SPACE: Readonly<Record<SpaceToken, readonly [number, number, number]>> = {
 
 const SECTION_SPACE: Readonly<Record<SectionSpacing, readonly [number, number, number]>> = {
   none: [0, 0, 0],
+  tight: [20, 18, 14],
   compact: [40, 32, 28],
   normal: [96, 72, 56],
   roomy: [144, 112, 80],
@@ -116,7 +117,7 @@ function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): 
     out['grid-template-columns'] = 'none';
     out['overflow-x'] = 'auto';
     out['scroll-snap-type'] = 'x mandatory';
-    out['scrollbar-width'] = 'thin';
+    out['scrollbar-width'] = 'none';
   } else {
     out.display = 'flex';
     out['flex-direction'] = direction;
@@ -126,9 +127,16 @@ function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): 
   }
   out.gap = gap;
   // A row that became a column on a phone keeps its children's full width (cards stay cards).
-  const align = p.align ?? ((p.direction ?? 'column') === 'column' ? 'start' : 'stretch');
+  // Its main axis turns, so its sideways placement (justify) becomes the column's: a centred row of buttons stays
+  // centred, any other fills the width (full-width buttons and cards on a phone).
+  const turned = p.direction === 'row' && direction === 'column';
+  const align = turned
+    ? p.justify === 'center'
+      ? 'center'
+      : 'stretch'
+    : (p.align ?? ((p.direction ?? 'column') === 'column' ? 'start' : 'stretch'));
   out['align-items'] = ALIGN[align] ?? 'stretch';
-  out['justify-content'] = JUSTIFY[p.justify ?? 'start'] ?? 'flex-start';
+  out['justify-content'] = turned ? 'flex-start' : (JUSTIFY[p.justify ?? 'start'] ?? 'flex-start');
   if (direction === 'column')
     out['text-align'] = align === 'center' ? 'center' : align === 'end' ? 'end' : 'start';
 }
@@ -143,6 +151,16 @@ function boxDecls(p: NodeProps, bp: Breakpoint, out: Decls, kind: 'box' | 'leaf'
   if (p.radius === 'theme') out['border-radius'] = 'var(--ls-r)';
   else if (p.radius === 'pill') out['border-radius'] = '999px';
   else if (p.radius === 'none') out['border-radius'] = '0';
+  // A rounded box keeps what it holds inside its corners (a picture at its edge); a sideways row scrolls instead.
+  if (
+    kind === 'box' &&
+    (p.radius === 'theme' || p.radius === 'pill') &&
+    out['overflow-x'] !== 'auto'
+  ) {
+    // Clip, not hidden: a hidden x with a visible y would compute to a scrolling box.
+    delete out['overflow-x'];
+    out.overflow = 'clip';
+  }
   if (kind === 'box' && p.padding) out.padding = `${spacePx(p.padding, bp)}px`;
   if (p.grow !== undefined) out.flex = `${p.grow} 1 0`;
   if (p.hidden) out.display = 'none';
@@ -173,6 +191,12 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
       boxDecls(p, bp, out, 'box');
       break;
     case 'text': {
+      // A style changed at this breakpoint: its declarations, since the element's class is the Desktop one's.
+      if (bp !== 'desktop' && p.textStyle && p.textStyle !== node.props.textStyle)
+        for (const decl of textStyleDecls(p.textStyle).split(';')) {
+          const [k, val] = decl.split(':');
+          out[k!] = val!;
+        }
       if (p.textAlign) out['text-align'] = p.textAlign === 'center' ? 'center' : p.textAlign;
       if (p.measure) out['max-width'] = `${p.measure}ch`;
       if (p.textAlign === 'center' && p.measure) out['margin-inline'] = 'auto';
@@ -194,14 +218,19 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
       boxDecls(p, bp, out, node.type === 'icon' ? 'box' : 'leaf');
       break;
   }
+  // Grow shares a row's width; in a column or a grid it would squash a picture's height to nothing.
+  if (parentDirection !== 'row') delete out.flex;
   // A child of a column that is a box (a card, a picture) fills the column's width.
   if (parentDirection === 'column' && (node.type === 'stack' || node.type === 'image'))
     out['align-self'] = out['align-self'] ?? 'stretch';
   return out;
 }
 
+// Shorthands go first, so a longhand in the same rule (overflow-x after overflow) is not reset by them.
+const SHORTHANDS = new Set(['overflow', 'border', 'flex', 'padding', 'background', 'margin']);
 const declString = (d: Decls) =>
   Object.entries(d)
+    .sort(([a], [b]) => Number(SHORTHANDS.has(b)) - Number(SHORTHANDS.has(a)))
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
 
@@ -245,11 +274,19 @@ export function sectionCss(root: SiteNode): string {
   return css;
 }
 
+/** A text style's declarations, from the variables textStylesCss sets. */
+function textStyleDecls(id: string): string {
+  const v = `--ls-t-${id}`;
+  return `font-family:var(${v}-ff);font-size:var(${v}-fs);line-height:var(${v}-lh);font-weight:var(${v}-fw);letter-spacing:var(${v}-ls);text-transform:var(${v}-tt)`;
+}
+
 /** The theme's text styles as classes (`.ls-t-h1`), fluid between their Phone and Desktop sizes. */
 export function textStylesCss(theme: SiteTheme): string {
   const rules = TEXT_STYLES.map((id) => {
     const s = textStyleSpec(theme, id);
-    return `.${ROOT_CLASS} .ls-t-${id}{font-family:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});font-size:${fluidSize(s.phone, s.desktop)};line-height:${s.lineHeight};font-weight:${s.weight};letter-spacing:${s.tracking}em;text-transform:${s.upper ? 'uppercase' : 'none'}}`;
+    // As variables too, so a node whose style changes at Tablet or Phone takes that style there (textStyleDecls).
+    const v = `--ls-t-${id}`;
+    return `.${ROOT_CLASS}{${v}-ff:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});${v}-fs:${fluidSize(s.phone, s.desktop)};${v}-lh:${s.lineHeight};${v}-fw:${s.weight};${v}-ls:${s.tracking}em;${v}-tt:${s.upper ? 'uppercase' : 'none'}}\n.${ROOT_CLASS} .ls-t-${id}{${textStyleDecls(id)}}`;
   });
   return `@layer ${BASE_LAYER}{${rules.join('\n')}}`;
 }
@@ -267,13 +304,14 @@ export function baseCss(options: { motion: boolean }): string {
     `${R} .ls-sec.ls-w-narrow{--ls-max:720px}${R} .ls-sec.ls-w-wide{--ls-max:1280px}${R} .ls-sec.ls-w-full{--ls-max:none;padding-inline:0}`,
     `${R} .ls-stack{min-width:0}`,
     `${R} .ls-stack>*{min-width:0;scroll-snap-align:start}`,
-    `${R} .ls-text{white-space:pre-line}`,
+    `${R} .ls-text{white-space:pre-line;overflow-wrap:anywhere}`,
     `${R} a{color:inherit}`,
     `${R} .ls-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:var(--ls-r-btn);font:600 16px/1.2 var(--ls-body-font);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform var(--ls-hover) var(--ls-ease),background-color var(--ls-hover),color var(--ls-hover),border-color var(--ls-hover)}`,
     `${R} .ls-btn-primary{background:var(--ls-accent);color:var(--ls-accent-ink)}`,
     `${R} .ls-btn-secondary{border-color:currentColor;color:inherit;background:transparent}`,
     `${R} .ls-btn-ghost{padding-inline:0;min-height:40px;color:inherit;text-decoration:underline;text-underline-offset:4px}`,
     `${R} .ls-link{color:var(--ls-accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}`,
+    `${R} .ls-link.ls-plain{color:inherit;text-decoration:none}`,
     `${R} .ls-img{position:relative;overflow:hidden;background:var(--ls-surface);aspect-ratio:4 / 3;min-height:0}`,
     `${R} .ls-img>img,${R} .ls-img>svg{display:block;width:100%;height:100%;object-fit:cover}`,
     `${R} .ls-img.ls-fit-contain>img{object-fit:contain}`,

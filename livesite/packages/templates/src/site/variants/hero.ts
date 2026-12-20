@@ -1,0 +1,100 @@
+// Hero sections (docs/specs/030-site/section-library.md "Hero"): the first thing a page says.
+import { SLOTS, button, buttons, image, row, section, stack, text } from '../section-kit';
+import type { SectionVariant } from '../section-variant';
+
+export const HERO_VARIANTS: readonly SectionVariant[] = [
+  {
+    id: 'hero.split',
+    kind: 'hero',
+    label: 'Split',
+    build: (c) =>
+      section({ spacing: 'roomy', width: 'wide' }, [
+        row({ gap: '3xl', align: 'center' }, [
+          stack({ gap: 'lg', grow: 1 }, [
+            text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
+            text(SLOTS.heading, c.heading, 'display', { measure: 14 }),
+            text(SLOTS.body, c.body, 'lead', { color: { token: 'muted' }, measure: 46 }),
+            buttons([button(c.buttons?.[0]), button(c.buttons?.[1], 'secondary')], {
+              padding: 'none',
+            }),
+          ]),
+          image(c.image, { grow: 1, aspect: '4/5' }, SLOTS.image, { phone: { aspect: '4/3' } }),
+        ]),
+      ]),
+  },
+  {
+    id: 'hero.centred',
+    kind: 'hero',
+    label: 'Centred',
+    build: (c) =>
+      section({ spacing: 'roomy', align: 'center' }, [
+        stack({ gap: 'lg', align: 'center' }, [
+          text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
+            color: { token: 'accent' },
+            textAlign: 'center',
+          }),
+          text(SLOTS.heading, c.heading, 'display', { textAlign: 'center', measure: 16 }),
+          text(SLOTS.body, c.body, 'lead', {
+            color: { token: 'muted' },
+            textAlign: 'center',
+            measure: 52,
+          }),
+          buttons([button(c.buttons?.[0]), button(c.buttons?.[1], 'secondary')], {
+            justify: 'center',
+          }),
+        ]),
+        image(c.image, { aspect: '21/9' }, SLOTS.image, { phone: { aspect: '4/3' } }),
+      ]),
+  },
+  {
+    id: 'hero.statement',
+    kind: 'hero',
+    label: 'Statement',
+    build: (c) =>
+      section(
+        {
+          spacing: 'roomy',
+          width: 'wide',
+          background: { token: 'text' },
+          color: { token: 'background' },
+        },
+        [
+          text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
+          text(SLOTS.heading, c.heading, 'display', { measure: 18 }),
+          row({ gap: '2xl', align: 'end', justify: 'between' }, [
+            text(SLOTS.body, c.body, 'lead', { measure: 44, grow: 1 }),
+            buttons([button(c.buttons?.[0]), button(c.buttons?.[1], 'ghost')]),
+          ]),
+          image(c.image, { aspect: '21/9' }, SLOTS.image, { phone: { aspect: '1/1' } }),
+        ],
+      ),
+  },
+  {
+    id: 'hero.panel',
+    kind: 'hero',
+    label: 'Panel',
+    build: (c) =>
+      section({ spacing: 'normal', width: 'wide' }, [
+        row(
+          { gap: 'none', align: 'stretch', background: { token: 'surface' }, radius: 'theme' },
+          [
+            stack(
+              { gap: 'lg', grow: 1, padding: '3xl', justify: 'center' },
+              [
+                text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
+                text(SLOTS.heading, c.heading, 'h1', { measure: 16 }),
+                text(SLOTS.body, c.body, 'body', { color: { token: 'muted' }, measure: 44 }),
+                buttons([button(c.buttons?.[0]), button(c.buttons?.[1], 'ghost')]),
+              ],
+              undefined,
+              { phone: { padding: 'xl' } },
+            ),
+            image(c.image, { grow: 1, aspect: '1/1', radius: 'none' }, SLOTS.image, {
+              phone: { aspect: '4/3' },
+            }),
+          ],
+          undefined,
+        ),
+      ]),
+  },
+];

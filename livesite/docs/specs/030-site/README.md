@@ -7,3 +7,4 @@ Theme, and the libraries a site is built from.
 
 - ./site-model.md - when reading or writing a site's data: pages, routes, sections, nodes, overrides, theme tokens, settings, the renderer
 - ./theme-studio.md - when working on Theme Studio: presets, type, palette (locks, From a Photo, the contrast check), shape, motion, Shuffle and Remix
+- ./section-library.md - when working on the Section Library: kinds, variants, content slots, Swap Layout, Describe a New One, and the site templates

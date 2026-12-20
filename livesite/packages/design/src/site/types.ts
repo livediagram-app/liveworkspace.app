@@ -114,7 +114,7 @@ export const SPACE_TOKENS = [
 export type SpaceToken = (typeof SPACE_TOKENS)[number];
 
 /** A section's vertical padding. */
-export const SECTION_SPACINGS = ['none', 'compact', 'normal', 'roomy'] as const;
+export const SECTION_SPACINGS = ['none', 'tight', 'compact', 'normal', 'roomy'] as const;
 export type SectionSpacing = (typeof SECTION_SPACINGS)[number];
 
 /** How wide a section's content runs. */
