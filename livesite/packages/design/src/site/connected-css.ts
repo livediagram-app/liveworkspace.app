@@ -41,6 +41,17 @@ const PROSE = [
   `${R} .ls-prose .toc{padding:16px 20px;background:var(--ls-surface);border-radius:var(--ls-r-sm)}`,
   `${R} .ls-prose .footnotes{font-size:.9em;color:var(--ls-muted);border-top:1px solid var(--ls-border);padding-top:1em}`,
   `${R} .ls-prose img{max-width:100%;height:auto}`,
+  // Pictures in the writing (figures.ts): full width, inset at their own width, or beside the writing.
+  `${R} .ls-prose .zone{margin-inline:0;display:flex;flex-direction:column;gap:10px;max-width:min(100%,var(--fig-w,100%))}`,
+  `${R} .ls-prose .zone-full{width:100%}${R} .ls-prose .zone:not(.zone-full){width:var(--fig-w,auto)}`,
+  `${R} .ls-prose .zone.align-center{margin-inline:auto}${R} .ls-prose .zone.align-right{margin-inline-start:auto}`,
+  `${R} .ls-prose .zone .pic{display:block;overflow:hidden;border-radius:var(--ls-r-sm);background:var(--ls-surface)}`,
+  `${R} .ls-prose .zone .pic img{display:block;width:100%;height:100%;object-fit:contain}${R} .ls-prose .zone .pic img.fit-cover{object-fit:cover}`,
+  `${R} .ls-prose .zone .pics{display:flex;gap:12px}${R} .ls-prose .zone .pics .pic{flex:1 1 0;min-width:0}`,
+  `${R} .ls-prose .zone figcaption{font-size:.875em;line-height:1.5;color:var(--ls-muted)}${R} .ls-prose .zone figcaption strong{color:var(--ls-text);font-weight:600}${R} .ls-prose .zone .credit a{color:inherit}`,
+  `${R} .ls-prose .wrap-left{float:left;margin:.35em 1.5em 1em 0}${R} .ls-prose .wrap-right{float:right;margin:.35em 0 1em 1.5em}`,
+  `${R} .ls-prose :where(h2,h3,h4,hr,.zone-full){clear:both}`,
+  `${PHONE}{${R} .ls-prose :where(.wrap-left,.wrap-right){float:none;width:100%;max-width:100%;margin:1.1em 0 0}${R} .ls-prose .zone .pics{flex-direction:column}${R} .ls-prose .zone:not(.zone-full){width:100%}}`,
 ];
 
 const BLOCKS: Readonly<Record<ConnectedSectionKind, readonly string[]>> = {

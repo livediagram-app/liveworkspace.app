@@ -10506,6 +10506,9 @@ importers:
       '@liveworkspace/media':
         specifier: workspace:*
         version: link:../media
+      '@liveworkspace/model-core':
+        specifier: workspace:^
+        version: link:../model-core
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*

@@ -9,7 +9,8 @@ Derived from [Connected content](../connected-content.md) "Reading a source" and
 | File          | Exports                                                                                         |
 | ------------- | ----------------------------------------------------------------------------------------------- |
 | `types.ts`    | `ConnectedContent` and its parts, `SourceRef`, `ListedSource`, `ReadFailure`                    |
-| `reader.ts`   | `connectedReader(deps)`: `list`, `forms`, `designPages`, `read`                                 |
+| `reader.ts`   | `connectedReader(deps)`: `list`, `forms`, `designPages`, `read`, `pictureIds`                   |
+| `figures.ts`  | A writing's zones of pictures as figures (`zoneFiguresOf`, `figureHtml`)                        |
 | `grant.ts`    | `grantFor(deps, itemId)`: the person's grant from the index, by item                            |
 | `articles.ts` | A document tab to `ConnectedArticle` (first article page's writing, `articleHtml`, cover, slug) |
 | `docs.ts`     | A knowledgebase's tree and tabs to `ConnectedDocsPage[]`                                        |
@@ -43,14 +44,14 @@ A grant is asked once per item a read, kept for its lifetime less a minute. A re
 Answered in the Worker before any design's Durable Object, with the person's own bearer (`ctx.bearer`); an API
 token, a workbench session, a guest and a link visitor are `401 signed_out` ("Sign in to connect content.").
 
-| Method and path                                   | Answers                                                                              |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `GET  /api/connected/items?kind=&q=&folder=`      | `{ items: ListedSource[] }`                                                          |
-| `GET  /api/connected/forms?planId=`               | `{ forms: { tabId, name, code, open }[] }`                                           |
-| `GET  /api/connected/design-pages?designId=`      | `{ tabId, pages: { id, name, kind }[] }`                                             |
-| `GET  /api/connected/wireframe?designId=&pageId=` | `{ elements }`: Start a Site's wireframe page (030-site/site-ai.md)                  |
-| `GET  /api/connected/picture?item=&image=`        | An article's cover bytes for the editor: only the picture that article's cover names |
-| `POST /api/connected/read` `{ source }`           | `{ content: ConnectedContent }`, or `{ error, message }` with its status             |
+| Method and path                                   | Answers                                                                                                                                      |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET  /api/connected/items?kind=&q=&folder=`      | `{ items: ListedSource[] }`                                                                                                                  |
+| `GET  /api/connected/forms?planId=`               | `{ forms: { tabId, name, code, open }[] }`                                                                                                   |
+| `GET  /api/connected/design-pages?designId=`      | `{ tabId, pages: { id, name, kind }[] }`                                                                                                     |
+| `GET  /api/connected/wireframe?designId=&pageId=` | `{ elements }`: Start a Site's wireframe page (030-site/site-ai.md)                                                                          |
+| `GET  /api/connected/picture?item=&image=[&tab=]` | A picture's bytes for the editor: only one the article (or the knowledgebase's page `tab`) places, its cover or its writing's (`pictureIds`) |
+| `POST /api/connected/read` `{ source }`           | `{ content: ConnectedContent }`, or `{ error, message }` with its status                                                                     |
 
 - The index is reached through the `INDEX` binding, the apps through their bindings when present
   (`LIVEDOCUMENTS_API`, `LIVEKNOWLEDGE_API`, `LIVEPLANNER_API`, `LIVEDESIGN_API`), else their public origins
@@ -68,8 +69,9 @@ Worker's request, so the bearer is passed into the Durable Object as `X-Publish-
 
 - A failure stops the publish: `422 checks_failed` with one `connected_unreadable` problem per section, naming its
   page and source; nothing is uploaded.
-- Covers and design pages become the build's pictures: a cover is `/api/images/<id>` with its id added to the
-  publish's `placed` set (the read proved the publisher may see it); a design page's SVG is stored once by its hash
+- Covers, the pictures in an article's or docs page's writing (`pictures`) and design pages become the build's
+  pictures: a cover or a writing's picture is `/api/images/<id>` with its id added to the publish's `placed` set (the
+  read proved the publisher may see it), fetched through the media service and rewritten as every site picture is; a design page's SVG is stored once by its hash
   (`sites/<siteId>/media/<sha>`) and named `connected:design/<itemId>/<pageId>`.
 - `BuildInput.connected` carries the content by section id; the build never reads.
 - The live build's manifest records `connected: Record<sectionId, version>`; `publishStatus` counts a source whose

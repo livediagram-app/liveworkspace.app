@@ -4,11 +4,12 @@
 // person's own (their grant from the index); a caller without their own token is asked to sign in. Nothing is kept.
 import {
   CONNECTED_KIND_LIST,
+  fixturePicture,
   ReadFailure,
   type ConnectedKind,
   type SourceRef,
 } from '@liveworkspace/connected-content';
-import { readerFor } from '../connected/reader-env';
+import { connectedFixturesOn, readerFor } from '../connected/reader-env';
 import { wireframeElements } from '../connected/wireframe';
 import { mediaClient } from '../media';
 import { CORS_HEADERS, json, methodNotAllowed, notFound } from '../responses';
@@ -50,6 +51,12 @@ export function sourceOf(v: unknown): (SourceRef & { name?: string }) | null {
     default:
       return null;
   }
+}
+
+/** A fixed source's picture, in a local run with CONNECTED_FIXTURES. */
+async function fixtureObject(image: string) {
+  const bytes = await fixturePicture(image);
+  return bytes ? { body: bytes, contentType: 'image/png' } : null;
 }
 
 async function bodyOf(request: Request): Promise<unknown> {
@@ -103,15 +110,20 @@ export async function handleConnected(ctx: RouteContext): Promise<Response> {
           return refuse(404, 'gone', "That page isn't in the design any more. Choose another.");
         return answer({ elements });
       }
-      // An article's cover for the editor's canvas: only the picture the article's own cover names, read with the
-      // person's grant on the article. The published site serves its own copy (publish-connected.ts).
+      // A picture for the editor's canvas: only one the article places (its cover or its writing's), or the
+      // knowledgebase's page `tab`, read with the person's grant on it. The published site serves its own copy
+      // (publish-connected.ts).
       case 'picture': {
         if (request.method !== 'GET') return methodNotAllowed();
         const item = idOf(url.searchParams.get('item'));
         const image = idOf(url.searchParams.get('image'));
-        if (!item || !image) return refuse(400, 'invalid', 'Name the article and its picture.');
-        if ((await reader.coverImage(item)) !== image) return notFound();
-        const object = await mediaClient(env)?.bytes(image);
+        const tab = url.searchParams.has('tab') ? idOf(url.searchParams.get('tab')) : undefined;
+        if (!item || !image || tab === null)
+          return refuse(400, 'invalid', 'Name the article and its picture.');
+        if (!(await reader.pictureIds(item, tab)).includes(image)) return notFound();
+        const object = connectedFixturesOn(env)
+          ? await fixtureObject(image)
+          : await mediaClient(env)?.bytes(image);
         if (!object?.body) return notFound();
         const headers = new Headers(CORS_HEADERS);
         headers.set('Content-Type', object.contentType);

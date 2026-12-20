@@ -1,8 +1,9 @@
 // Reading another app's item for display, as the person (reads-and-publish.md "The reader"): the person's own grant
 // from the index, then the item's app's existing reads with that grant. Everything it reaches is passed in, so a
 // Worker binds the index and the apps, and tests pass fakes. It never holds a key of another app.
-import { articleOf, coverOf, type ArticleItem } from './articles';
+import { articleFlowOf, articleOf, coverOf, type ArticleItem } from './articles';
 import { docsPagesOf, docsTree, type TreeRow } from './docs';
+import { zoneFiguresOf } from './figures';
 import { formOf, type PublicFormAnswer } from './forms';
 import {
   CONNECTED_APPS,
@@ -39,9 +40,9 @@ export type ConnectedReader = {
   /** A design's first tab as stored (its pages and elements), for Start a Site's From a livedesign Wireframe. */
   designTab(designId: string): Promise<{ tabId: string; tab: object }>;
   read(source: SourceRef & { name?: string }): Promise<ConnectedContent>;
-  /** The picture id of an article's cover, read with the person's grant, or null when it has none: what the editor
-   *  may show of the media service for that article. */
-  coverImage(itemId: string): Promise<string | null>;
+  /** The gallery ids an article places (its cover and its writing's pictures), or with `tabId` a knowledgebase page's
+   *  writing's, read with the person's grant: what the editor may show of the media service for that item. */
+  pictureIds(itemId: string, tabId?: string): Promise<string[]>;
 };
 
 type IndexItem = {
@@ -283,7 +284,12 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
         if (err instanceof ReadFailure && err.code === 'unavailable') throw err;
       }
     });
-    const content = { kind: 'docs' as const, name, pages: docsPagesOf(tree, tabs), version: '' };
+    const content = {
+      kind: 'docs' as const,
+      name,
+      pages: docsPagesOf(tree, tabs, itemId),
+      version: '',
+    };
     content.version = contentVersion(content);
     return content;
   }
@@ -454,15 +460,22 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
 
     designTab: async (designId) => designTabWith(designId, await grantFor(designId, 'design')),
 
-    async coverImage(itemId) {
-      const grant = await grantFor(itemId, 'article');
-      const first = (await itemTabs('livedocuments', itemId, grant, 'article'))[0];
-      if (!first) return null;
-      const cover = coverOf(
-        await tabOf('livedocuments', itemId, first.id, grant, 'article'),
-        itemId,
-      );
-      return cover ? (/\/api\/images\/([^/?#]+)/.exec(cover.src)?.[1] ?? null) : null;
+    async pictureIds(itemId, tabId) {
+      const ids = new Set<string>();
+      const app: ConnectedApp = tabId ? 'liveknowledge' : 'livedocuments';
+      const noun = tabId ? 'page' : 'article';
+      const grant = await grantFor(itemId, tabId ? 'knowledgebase' : 'article');
+      const tabIdOf = tabId ?? (await itemTabs(app, itemId, grant, noun))[0]?.id;
+      if (!tabIdOf) return [];
+      const tab = await tabOf(app, itemId, tabIdOf, grant, noun);
+      const cover = tabId ? null : coverOf(tab, itemId);
+      const coverId = cover ? /\/api\/images\/([^/?#]+)/.exec(cover.src)?.[1] : undefined;
+      if (coverId) ids.add(coverId);
+      const flow = articleFlowOf(tab);
+      if (flow)
+        for (const fig of zoneFiguresOf(tab, flow).values())
+          for (const p of fig.pictures) ids.add(p.imageId);
+      return [...ids];
     },
 
     async read(source) {

@@ -22,7 +22,7 @@ import { byteLength } from '../hash';
 import { scanTags } from '../html';
 import { bakeryInput } from '../testing/build-input';
 import { bakerySite } from '../testing/fixture-site';
-import type { BuildInput } from '../types';
+import type { BuildInput, ImageAsset } from '../types';
 
 const COVER = FIXTURE_COVER;
 const FORM_CODE = 'AbCdEfGhIjKlMnOpQrStUv';
@@ -102,14 +102,36 @@ async function readAll(): Promise<Record<string, ConnectedContent>> {
   };
 }
 
+/** The pictures the fixed articles' writing places (and the one whose cover is in its writing), as the api fetched
+ *  them: each its own sha. */
+function writingPictures(content: Record<string, ConnectedContent>) {
+  const images: Record<string, ImageAsset> = {};
+  let n = 0;
+  for (const c of Object.values(content))
+    if (c.kind === 'articles')
+      for (const a of c.articles)
+        for (const src of [...(a.pictures ?? []), ...(a.cover ? [a.cover.src] : [])])
+          if (src !== COVER && !images[src])
+            images[src] = {
+              sha: String(++n).padStart(64, 'a'),
+              width: 1600,
+              height: 1068,
+              contentType: 'image/png',
+              bytes: 180_000,
+            };
+  return images;
+}
+
 async function input(over: Partial<BuildInput> = {}, site = connectedSite()): Promise<BuildInput> {
   const base = bakeryInput({ render: (s, id, extras) => renderSitePage(s, id, extras) }, site);
+  const connected = await readAll();
   return {
     ...base,
     assets: {
       ...base.assets,
       images: {
         ...base.assets.images,
+        ...writingPictures(connected),
         [COVER]: {
           sha: 'c'.repeat(64),
           width: 1600,
@@ -119,7 +141,7 @@ async function input(over: Partial<BuildInput> = {}, site = connectedSite()): Pr
         },
       },
     },
-    connected: await readAll(),
+    connected,
     ...over,
   };
 }
@@ -172,6 +194,43 @@ describe('a build with connected content', () => {
     expect(feed).toContain(
       '<link>https://harbour-and-hearth.livesite.app/journal/meet-the-new-oven</link>',
     );
+  });
+
+  it('draws the pictures in a post where its writing places them, served by the site at their widths', async () => {
+    const { files, manifest } = await buildSite(await input());
+    const post = files.find(
+      (f) => f.path === 'journal/what-we-are-baking-this-winter/index.html',
+    )!.body;
+    const imgs = scanTags(post).filter((t) => t.name === 'img');
+    // The cover, then the writing's three: full width, beside the writing, inset.
+    expect(imgs.map((t) => t.attrs.get('alt'))).toEqual([
+      'Loaves cooling on a rack',
+      'Three dark rye loaves cooling on the bench',
+      'A baker shaping spelt dough on a floured bench',
+      'A tray of six cardamom buns',
+    ]);
+    const [cover, full, side, inset] = imgs;
+    // The cover is the post's hero: eager, first, preloaded; the writing's pictures load lazily.
+    expect(cover!.attrs.get('fetchpriority')).toBe('high');
+    expect(post).toContain('<link rel="preload" as="image" href="/_media/' + 'c'.repeat(64));
+    for (const t of [full!, side!, inset!]) {
+      expect(t.attrs.get('loading')).toBe('lazy');
+      expect(t.attrs.get('src')).toMatch(/^\/_media\/a+\d+\/1080$/);
+      expect(t.attrs.get('srcset')).toContain(' 480w, ');
+      expect(t.attrs.get('width')).toBe('1600');
+      expect(t.attrs.get('height')).toBe('1068');
+    }
+    expect(full!.attrs.get('sizes')).toBe('(max-width: 768px) 100vw, 720px');
+    expect(side!.attrs.get('sizes')).toBe('(max-width: 639px) 100vw, 240px');
+    expect(post).toContain('class="zone zone-picture align-center zone-full"');
+    expect(post).toContain('<figcaption><strong>Three days in the making</strong>');
+    expect(post).toContain('wrap-right');
+    expect(post.indexOf('The Loaves')).toBeLessThan(post.indexOf('A baker shaping'));
+    // A cover in a row of the writing is drawn there, once.
+    const oven = files.find((f) => f.path === 'journal/meet-the-new-oven/index.html')!.body;
+    expect(oven).not.toContain('ls-cx-cover-lg');
+    expect(oven).toContain('<span class="pics">');
+    expect(manifest.images.length).toBeGreaterThanOrEqual(6);
   });
 
   it('adds each script only where it is used, each under 2 KB gzipped', async () => {
@@ -234,9 +293,12 @@ describe('a build with connected content', () => {
     const { connected } = await input();
     const articles = connected!.sn as ConnectedArticles;
     const para = `<p>${'Rye loves a long, cool ferment, and the crumb repays the patience with a deep, gentle sourness. '.repeat(6)}</p>`;
+    // Its writing's own figures, six times over between the paragraphs.
+    const figures = articles.articles[0]!.html.match(/<figure[\s\S]*?<\/figure>/g)!;
+    expect(figures).toHaveLength(3);
     const long = {
       ...articles.articles[0]!,
-      html: `<h2>The Loaves</h2>${para.repeat(40)}`,
+      html: `<h2>The Loaves</h2>${Array.from({ length: 40 }, (_, i) => para + (i % 7 === 3 ? figures[i % 3] : '')).join('')}`,
       words: 4400,
       minutes: 19,
     };

@@ -2,7 +2,7 @@
 // pictures served from the site's own address, links that run code dropped, its inline styles moved into rules, and
 // what its checks find. Pure.
 
-import type { Site, SitePage } from '@livesite/design/site';
+import { articlesForPostPage, type Site, type SitePage } from '@livesite/design/site';
 import { checkLinksAndHeadings, pageWords, UNSAFE_HREF } from './checks/pages';
 import { connectedKindsOn, type DrawTarget } from './connected/plan';
 import { hoistInlineStyles } from './css';
@@ -111,7 +111,12 @@ export function drawPage(
   const sections = sectionRanges(ranges);
   const ordered = [...sections.entries()].sort(([, a], [, b]) => a.tag.start - b.tag.start);
   const headerRange = ordered.find(([id]) => roles.get(id) === 'header')?.[1] ?? null;
-  const heroRange = ordered.find(([id]) => roles.get(id) === 'page')?.[1] ?? null;
+  // A post's hero is in the post itself (its cover), drawn before the post page's own sections.
+  const post =
+    target.item && articlesForPostPage(site, target.pageId)?.id === target.item.sectionId
+      ? sections.get(target.item.sectionId)
+      : undefined;
+  const heroRange = post ?? ordered.find(([id]) => roles.get(id) === 'page')?.[1] ?? null;
   const imgTags = ranges.map((r) => r.tag).filter((t) => t.name === 'img');
   const pictures = rewritePictures(html, imgTags, assets, sizes, heroRange, headerRange);
   const safe = withoutUnsafeLinks(pictures.html, scanTags(pictures.html));

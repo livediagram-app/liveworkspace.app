@@ -110,7 +110,25 @@ connected section's **Change Source**.
 - **A post** (`<route>/<slug>`): the site's header, then the article (title as the page's one `<h1>`, the date,
   the author, the reading time "4 min read", the cover, the body), then the post page's own sections, then the
   footer. The body is the article's writing in the site's theme typography: headings, paragraphs, lists, quotes,
-  code, tables, contents and footnotes.
+  code, tables, contents, footnotes and its pictures.
+- **Pictures in the writing**: each zone of the article that holds pictures and nothing else (livedocuments'
+  article-pages.md "Zones") is a figure in the post, where the writing places it, laid out as livedocuments lays it:
+  - **Full width**: an In Line zone at the text's full width (nine tenths of an A4 page's text width or more) runs
+    the post's column.
+  - **Inset**: a narrower In Line zone keeps its width, never wider than the column, aligned left, centre or right
+    as the zone is.
+  - **Side by side**: a Wrap Left or Wrap Right zone floats at that side of the writing, which runs down beside it,
+    at most half the column; on a phone it stands on its own line at full width. A zone holding several pictures
+    draws them in a row, left to right as they stand, stacked on a phone.
+  - **Captions**: a picture's hero caption (its title and line) and its credit (a picture from Image search: its
+    words, linked to its source) are the figure's caption. A picture with neither has no caption.
+  - Each is served as the site's own pictures are (publishing.md "Pictures"): read through the media service at
+    publish, as the person publishing may see it in that article, offered at its widths with `srcset` and `sizes`,
+    its width and height written so nothing shifts, loaded lazily (the cover is the post's one eager picture), and
+    its words the picture's own description in the article (no description: the build's "has no description"
+    warning). The shape the article shows it in (a crop to its box) is kept. A zone holding anything but pictures
+    (a chart, a drawing, shapes) is left out, as is a picture of no gallery.
+  - A docs page's pictures are drawn the same way.
 - **The slug** is made from the title (`Spring Menu Notes` -> `spring-menu-notes`), unique among the section's
   posts (`-2`, `-3`); it changes when the title does.
 - **Date** is when the article was first made; **author** is its owner's name as the platform shows it;
@@ -183,7 +201,7 @@ connected section's **Change Source**.
 
 A post and a docs page stay under 60 KB of HTML and CSS together, as every page does
 ([Publishing](../040-publishing/publishing.md) "Budgets"); the build's tests hold a long article and a 64-page
-knowledgebase's page under it. The docs search and form scripts are each under 2 KB gzipped, on the pages that use
+knowledgebase's page under it, and a post with six pictures in its writing. The docs search and form scripts are each under 2 KB gzipped, on the pages that use
 them only.
 
 ## Share roles
@@ -197,8 +215,8 @@ them only.
 ## Not yet
 
 - **Shown on <site>** in the source app: an index table of `(source item, site)` pairs, written at publish.
-- **Pictures inside an article's writing**: a zone's picture needs the source app's page layout to find; the post
-  shows the cover, and the follow-up is a source-app read that answers a zone's pictures.
+- **Charts and drawings inside an article's writing**: a zone holding anything but pictures needs the source app's
+  renderer; the post leaves it out.
 - **Tags**: livedocuments articles carry none, so the list filters by folder only.
 - **Republish when the source changes**: a publish takes the current content; changes are counted, not pushed.
 - **Sheets as data** (a chart's numbers from a liveplanner sheet, the approved desktop's Data tab "Bars From"): live

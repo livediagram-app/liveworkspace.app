@@ -1482,7 +1482,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'connected',
     tag: 'Designs',
     summary:
-      'An article’s cover picture for the editor (`item`, `image`): only the picture the article’s own cover names, read with the caller’s grant on the article. Signed in only.',
+      'A picture of connected content for the editor (`item`, `image`, and `tab` for a knowledgebase page): only one the article places (its cover or a picture in its writing), or the knowledgebase page’s writing, read with the caller’s grant on the item. Signed in only.',
     auth: 'account',
     statuses: [200, 400, 401, 403, 404, 405, 503],
   },

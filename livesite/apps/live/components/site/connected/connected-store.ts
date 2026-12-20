@@ -1,7 +1,8 @@
 // The editor's reads of connected sources (docs/specs/050-connected-content/connected-content.md "On the canvas"):
 // one read per source, kept for the page load and shared by every frame and section that shows it. Refresh reads
-// again; a tab that comes back into view after 5 minutes reads its sources again. An article's cover is fetched with
-// the person's token and drawn from a blob address. Local to this tab, never saved.
+// again; a tab that comes back into view after 5 minutes reads its sources again. An article's cover and the pictures in
+// its writing (and a docs page's) are fetched with the person's token and drawn from blob addresses. Local to this tab,
+// never saved.
 import { useEffect, useSyncExternalStore } from 'react';
 import {
   isConnected,
@@ -72,15 +73,60 @@ function emit(): void {
   for (const l of listeners) l();
 }
 
-/** An article's covers, fetched with the person's token: `/api/images/<id>?d=<item>` becomes a blob address. */
-async function withCovers(ownerId: string, content: ConnectedContent): Promise<ConnectedContent> {
+const PICTURE = /^\/api\/images\/([^?]+)\?d=([^&]+)(?:&t=([^&]+))?$/;
+
+/** A picture address of the content (`/api/images/<id>?d=<item>[&t=<tab>]`) as a blob address, fetched once with the
+ *  person's token; null when it can't be. */
+function pictureFetcher(ownerId: string) {
+  const kept = new Map<string, Promise<string | null>>();
+  return (address: string): Promise<string | null> => {
+    const m = PICTURE.exec(address);
+    if (!m) return Promise.resolve(null);
+    let got = kept.get(address);
+    if (!got) {
+      const tab = m[3] ? decodeURIComponent(m[3]) : undefined;
+      got = connectedPictureUrl(ownerId, decodeURIComponent(m[2]!), m[1]!, tab);
+      kept.set(address, got);
+    }
+    return got;
+  };
+}
+
+/** A writing's `<img src>` swapped for the blob addresses fetched; a picture that couldn't be is left out. */
+async function swapPictures(
+  html: string,
+  pictures: readonly string[] | undefined,
+  fetchPicture: (address: string) => Promise<string | null>,
+): Promise<string> {
+  if (!pictures?.length) return html;
+  let out = html;
+  for (const address of pictures) {
+    const blob = await fetchPicture(address);
+    const attr = `src="${address.replaceAll('&', '&amp;')}"`;
+    out = blob ? out.replaceAll(attr, `src="${blob}"`) : out.replaceAll(attr, 'src="" hidden');
+  }
+  return out;
+}
+
+/** An article's cover and writing's pictures, and a docs page's, fetched with the person's token. */
+async function withPictures(ownerId: string, content: ConnectedContent): Promise<ConnectedContent> {
+  const fetchPicture = pictureFetcher(ownerId);
+  if (content.kind === 'docs') {
+    const pages = await Promise.all(
+      content.pages.map(async (p) => ({
+        ...p,
+        html: await swapPictures(p.html, p.pictures, fetchPicture),
+      })),
+    );
+    return { ...content, pages };
+  }
   if (content.kind !== 'articles') return content;
   const articles = await Promise.all(
     content.articles.map(async (a) => {
-      const m = a.cover ? /^\/api\/images\/([^?]+)\?d=(.+)$/.exec(a.cover.src) : null;
-      if (!a.cover || !m) return a;
-      const src = await connectedPictureUrl(ownerId, decodeURIComponent(m[2]!), m[1]!);
-      return { ...a, cover: src ? { ...a.cover, src } : null };
+      const html = await swapPictures(a.html, a.pictures, fetchPicture);
+      if (!a.cover || !PICTURE.test(a.cover.src)) return { ...a, html };
+      const src = await fetchPicture(a.cover.src);
+      return { ...a, html, cover: src ? { ...a.cover, src } : null };
     }),
   );
   return { ...content, articles };
@@ -97,7 +143,7 @@ function read(key: string, source: SectionSource): void {
   emit();
   void connectedApi
     .read(ownerId, sourceRef(source))
-    .then((content) => withCovers(ownerId, content))
+    .then((content) => withPictures(ownerId, content))
     .then(
       (content) => {
         if (entries.get(key)?.run !== run) return;

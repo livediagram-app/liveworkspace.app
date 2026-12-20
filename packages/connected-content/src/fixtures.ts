@@ -1,8 +1,10 @@
 // Fixed sources, read through the real normalisers (reads-and-publish.md "The api's doors" `CONNECTED_FIXTURES`): the
 // answers a local run and the tests draw when no other app is running. Never bound in a deployed Worker. Their words
 // belong to one believable studio, never lorem ipsum.
-import type { ArticleBlock } from '@liveworkspace/article';
+import type { ArticleBlock, ArticleZoneBlock } from '@liveworkspace/article';
 import { articleOf } from './articles';
+import { zoneFiguresOf } from './figures';
+import { fixturePictureSize } from './fixture-pictures';
 import { docsPagesOf, docsTree, type TreeRow } from './docs';
 import { formOf } from './forms';
 import type { ConnectedReader } from './reader';
@@ -24,20 +26,135 @@ const li = (text: string): ArticleBlock => ({
   runs: [{ text }],
 });
 
-const tabOf = (blocks: ArticleBlock[], cover?: string) => ({
+// An A4 page alone, centred on the origin, as livedocuments lays one out; its writing starts inside a 56 px margin.
+const PAGE = { x: -397, y: -561.5, margin: 56 };
+type FixturePicture = { id: string; alt: string; x?: number; y?: number; w: number; h: number } & {
+  credit?: { text: string; sourceUrl: string };
+  heroCaption?: { title: string; subtitle: string };
+};
+
+/** A zone of pictures in the writing, its block and its image elements standing in it (`y`: where the writing laid it
+ *  on the page). */
+function zone(
+  y: number,
+  size: { w: number; h: number },
+  pictures: FixturePicture[],
+  look: Pick<ArticleZoneBlock, 'wrap' | 'align'> = {},
+): { block: ArticleBlock; elements: object[] } {
+  const at = { page: 'p1', x: PAGE.margin, y };
+  const block: ArticleZoneBlock = {
+    id: id(),
+    type: 'zone',
+    zone: pictures.length > 1 ? 'drawing' : 'object',
+    ...look,
+    width: size.w,
+    height: size.h,
+    at,
+  };
+  const elements = pictures.map((pic) => ({
+    id: id(),
+    type: 'image',
+    imageId: pic.id,
+    alt: pic.alt,
+    x: PAGE.x + at.x + (pic.x ?? 0),
+    y: PAGE.y + at.y + (pic.y ?? 0),
+    width: pic.w,
+    height: pic.h,
+    naturalWidth: fixturePictureSize(pic.id)?.width,
+    naturalHeight: fixturePictureSize(pic.id)?.height,
+    ...(pic.credit ? { credit: pic.credit } : {}),
+    ...(pic.heroCaption ? { heroCaption: pic.heroCaption } : {}),
+  }));
+  return { block, elements };
+}
+
+const tabOf = (blocks: ArticleBlock[], cover?: string, elements: object[] = []) => ({
   id: 'tab',
   name: 'Article',
   pages: [{ id: 'p1', kind: 'article', flow: 'f1', orientation: 'portrait' }],
   articles: { f1: { blocks } },
-  elements: cover
-    ? [{ id: 'img', type: 'image', imageId: cover, alt: 'Loaves cooling on a rack', x: 0, y: 0 }]
-    : [],
+  // The cover stands above the page, in no zone of the writing.
+  elements: [
+    ...(cover
+      ? [
+          {
+            id: 'img',
+            type: 'image',
+            imageId: cover,
+            alt: 'Loaves cooling on a rack',
+            x: 0,
+            y: -2000,
+          },
+        ]
+      : []),
+    ...elements,
+  ],
 });
+
+const RYE = zone(160, { w: 682, h: 455 }, [
+  {
+    id: 'fx_rye',
+    alt: 'Three dark rye loaves cooling on the bench',
+    w: 682,
+    h: 455,
+    heroCaption: {
+      title: 'Three days in the making',
+      subtitle: 'Dark rye, out of the oven at 6am.',
+    },
+  },
+]);
+const BAKER = zone(
+  720,
+  { w: 240, h: 320 },
+  [{ id: 'fx_baker', alt: 'A baker shaping spelt dough on a floured bench', w: 240, h: 320 }],
+  { wrap: 'right' },
+);
+const BUNS = zone(
+  1100,
+  { w: 420, h: 315 },
+  [
+    {
+      id: 'fx_buns',
+      alt: 'A tray of six cardamom buns',
+      w: 420,
+      h: 315,
+      credit: {
+        text: '"Cardamom buns" by Mara Okafor, CC BY 4.0',
+        sourceUrl: 'https://openverse.org/',
+      },
+    },
+  ],
+  { align: 'center' },
+);
+const OVEN = zone(200, { w: 682, h: 256 }, [
+  {
+    id: 'fx_oven_door',
+    alt: 'The new oven, its door open and glowing',
+    x: 0,
+    y: 4,
+    w: 330,
+    h: 248,
+  },
+  {
+    id: 'fx_oven_loaves',
+    alt: 'The first loaves out of the new oven',
+    x: 352,
+    y: 4,
+    w: 330,
+    h: 248,
+  },
+]);
 
 const DAY = 86_400_000;
 const BASE = Date.UTC(2026, 11, 1, 9);
 
-type FixtureArticle = { id: string; title: string; at: number; blocks: ArticleBlock[] };
+type FixtureArticle = {
+  id: string;
+  title: string;
+  at: number;
+  blocks: ArticleBlock[];
+  elements?: object[];
+};
 
 const ARTICLES: FixtureArticle[] = [
   {
@@ -49,7 +166,9 @@ const ARTICLES: FixtureArticle[] = [
       p(
         'The ovens run hotter in December, and the menu follows. This winter we are leaning into rye, slow ferments and the spices that make a kitchen smell like the season.',
       ),
+      RYE.block,
       p('The Loaves', 'h1'),
+      BAKER.block,
       p(
         'Our dark rye now rests for three days before it is baked, which gives it a deeper, gentler sourness. The seeded spelt is back by popular demand, and a new chestnut sourdough joins it on Fridays.',
       ),
@@ -60,11 +179,13 @@ const ARTICLES: FixtureArticle[] = [
       p(
         'Cardamom buns are on every morning until they run out, usually by eleven. The clementine and almond cake is gluten free, and we bake it in small batches so it is never more than a day old.',
       ),
+      BUNS.block,
       p('Good bread takes time, and winter gives us more of it.', 'quote'),
       p(
         'Come and say hello. The bench by the window gets the morning sun, and the coffee is on from seven.',
       ),
     ],
+    elements: [...RYE.elements, ...BAKER.elements, ...BUNS.elements],
   },
   {
     id: 'doc_new_oven',
@@ -75,11 +196,13 @@ const ARTICLES: FixtureArticle[] = [
       p(
         'After eleven years our old deck oven has retired. Its replacement holds four decks of steam-injected stone, which means crisper crusts and room for twice as many loaves before the doors open.',
       ),
+      OVEN.block,
       p('Why It Matters', 'h1'),
       p(
         'More room means fewer early sell-outs. It also means we can bake the long-fermented loaves later in the morning, so they are still warm when the lunchtime queue arrives.',
       ),
     ],
+    elements: OVEN.elements,
   },
   {
     id: 'doc_classes',
@@ -107,12 +230,16 @@ function fixtureArticles(): ConnectedArticle[] {
   return ARTICLES.map((a, i) =>
     articleOf(
       { id: a.id, title: a.title, createdAt: a.at, updatedAt: a.at + DAY, author: 'Mara Okafor' },
-      tabOf(a.blocks, i === 0 ? 'img_fixture_cover' : undefined),
+      tabOf(a.blocks, i === 0 ? 'img_fixture_cover' : undefined, a.elements),
       taken,
     ),
   )
     .filter((a): a is ConnectedArticle => a !== null)
-    .map((a) => (a.cover ? { ...a, cover: { ...a.cover, src: FIXTURE_COVER } } : a));
+    .map((a) =>
+      a.cover?.src.includes('img_fixture_cover')
+        ? { ...a, cover: { ...a.cover, src: FIXTURE_COVER } }
+        : a,
+    );
 }
 
 const DOCS: { row: TreeRow; blocks: ArticleBlock[] }[] = [
@@ -317,9 +444,15 @@ export function fixtureReader(
         pages: DESIGN_PAGES.map((pg) => ({ id: pg.id, name: pg.name, kind: null })),
       };
     },
-    async coverImage() {
+    async pictureIds(itemId) {
       fail();
-      return null;
+      const a = ARTICLES.find((x) => x.id === itemId);
+      if (!a) return [];
+      const tab = tabOf(a.blocks, undefined, a.elements);
+      const ids: string[] = [];
+      for (const fig of zoneFiguresOf(tab, { blocks: a.blocks }).values())
+        for (const pic of fig.pictures) ids.push(pic.imageId);
+      return ids;
     },
     async designTab() {
       fail();
@@ -337,7 +470,12 @@ export function fixtureReader(
         case 'docs': {
           const tree = docsTree(DOCS.map((d) => d.row));
           const tabs = new Map(DOCS.map((d) => [d.row.tab, tabOf(d.blocks)] as const));
-          const c = { kind: 'docs' as const, name, pages: docsPagesOf(tree, tabs), version: '' };
+          const c = {
+            kind: 'docs' as const,
+            name,
+            pages: docsPagesOf(tree, tabs, source.itemId),
+            version: '',
+          };
           return { ...c, version: contentVersion(c) };
         }
         case 'form': {

@@ -92,12 +92,13 @@ export async function connectedPictureUrl(
   ownerId: string,
   item: string,
   image: string,
+  tab?: string,
 ): Promise<string | null> {
   try {
-    const res = await apiFetch(
-      `${API_BASE}/connected/picture?${new URLSearchParams({ item, image }).toString()}`,
-      { headers: await apiHeaders(ownerId) },
-    );
+    const query = new URLSearchParams({ item, image, ...(tab ? { tab } : {}) });
+    const res = await apiFetch(`${API_BASE}/connected/picture?${query.toString()}`, {
+      headers: await apiHeaders(ownerId),
+    });
     if (!res.ok) return null;
     return shownUrl(await res.blob());
   } catch {

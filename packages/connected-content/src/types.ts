@@ -67,6 +67,10 @@ export type ConnectedArticle = {
   updatedAt: number;
   author: string | null;
   cover: { src: string; alt: string } | null;
+  /** The picture addresses its writing's figures draw (figures.ts), when it has any. */
+  pictures?: string[];
+  /** The cover is one of a row of pictures in the writing: the post draws it there, not again above. */
+  coverInBody?: true;
 };
 
 export type ConnectedDocsPage = {
@@ -82,6 +86,8 @@ export type ConnectedDocsPage = {
   text: string;
   description: string;
   updatedAt: number;
+  /** The picture addresses its writing's figures draw, when it has any. */
+  pictures?: string[];
 };
 
 /** The question types the site draws natively; anything else is listed in `skipped`. */

@@ -26,8 +26,9 @@ Code: `apps/live/components/site/connected/`.
   Refresh, Change Source and Disconnect (`useConnectedActions.ts`).
 - The Live badge is the frame's own rule on `[data-live]` (the source's app), an attribute the render writes only
   with `editor: true`.
-- Covers: a read's article covers (`/api/images/<id>?d=<item>`) are fetched through `GET /api/connected/picture`
-  with the person's token and drawn from blob addresses (`connectedSrc` allows `blob:` in the editor only).
+- Pictures: a read's article covers and the pictures in its writing, and a docs page's (`/api/images/<id>?d=<item>`),
+  are fetched through `GET /api/connected/picture` with the person's token and drawn from blob addresses
+  (`connectedSrc` allows `blob:` in the editor only; the writing's `<img src>` are swapped in its HTML).
 - Changes to Publish: `usePublishStatus()` adds `connectedChanges(site, status.connected)`, the connected sections
   whose last read's version differs from the live build's, to the api's count.
 - Start a Site's From a livedesign Wireframe (`start/WireframeStart.tsx`) reuses `SourceList` for the designs and

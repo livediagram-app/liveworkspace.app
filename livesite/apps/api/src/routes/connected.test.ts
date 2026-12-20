@@ -66,6 +66,22 @@ describe('/api/connected', () => {
     expect(bad.status).toBe(400);
   });
 
+  it('serves a picture only an article places, for the editor', async () => {
+    const ok = await call('GET', '/api/connected/picture?item=doc_winter_menu&image=fx_buns');
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get('Content-Type')).toBe('image/png');
+    expect(ok.headers.get('Cache-Control')).toBe('private, max-age=3600');
+    // A picture of another article, or none at all, is not this article's to show.
+    expect(
+      (await call('GET', '/api/connected/picture?item=doc_winter_menu&image=fx_oven_door')).status,
+    ).toBe(404);
+    expect((await call('GET', '/api/connected/picture?item=doc_winter_menu')).status).toBe(400);
+    expect(
+      (await call('GET', '/api/connected/picture?item=doc_winter_menu&image=fx_buns&tab=%20'))
+        .status,
+    ).toBe(400);
+  });
+
   it('answers a wireframe page as the elements the conversion reads', async () => {
     const res = await call(
       'GET',
