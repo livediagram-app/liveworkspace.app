@@ -64,7 +64,7 @@ export function cloneTree(node: SiteNode): SiteNode {
     ...structuredClone({ ...node, children: undefined }),
     id: siteId(),
     ...(node.children ? { children: node.children.map(cloneTree) } : {}),
-  } as SiteNode;
+  };
 }
 
 export function countNodes(node: SiteNode): number {
@@ -375,7 +375,7 @@ export function addPage(
 export function updatePage(site: Site, pageId: string, patch: Partial<Omit<SitePage, 'id'>>): Site {
   const i = site.pages.findIndex((p) => p.id === pageId);
   if (i < 0) return site;
-  const page = { ...site.pages[i]!, ...patch } as SitePage;
+  const page: SitePage = { ...site.pages[i]!, ...patch };
   if (patch.nav === undefined && 'nav' in patch) delete page.nav;
   if (patch.seo && !Object.keys(patch.seo).length) delete page.seo;
   if (JSON.stringify(page) === JSON.stringify(site.pages[i])) return site;

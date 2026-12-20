@@ -84,7 +84,7 @@ export function setPropsAt<N extends Pick<SiteNode, 'props' | 'overrides'>>(
       if (v === undefined) delete props[k];
       else props[k] = v;
     }
-    return dropRedundant({ ...node, props: props as NodeProps });
+    return dropRedundant({ ...node, props });
   }
   const inherited = inheritedProps(node, bp) as Record<string, unknown>;
   const own = { ...(node.overrides?.[bp] ?? {}) } as Record<string, unknown>;
@@ -126,7 +126,7 @@ export function dropRedundant<N extends Pick<SiteNode, 'props' | 'overrides'>>(n
       if (v === undefined || same(base[k], v)) changed = true;
       else kept[k] = v;
     }
-    next[bp] = kept as NodeProps;
+    next[bp] = kept;
   }
   if (!changed) return node;
   return withOverrides(node, next);

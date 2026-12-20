@@ -326,6 +326,10 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: TEMPLATES,
     open: TEMPLATE_WHY,
   },
+  // Start a Site (livesite/docs/specs/004-interface-design/site-editor.md): the way in, START_TELEMETRY's values.
+  'apps/live/components/site/StartSiteDialog.tsx Template·Used': {
+    values: ['SiteTemplate', 'SiteDescribed', 'SiteBlank'],
+  },
   'apps/live/app/design/[id]/useDesignTrashed.ts Trash·Restored': { values: TRASH_TYPES },
   // Home's first-run welcome, through the Explorer's welcome host, and a card picked from Most Used or Recent (or See
   // More followed) and a failed read of Home retried, through its onHome prop (@liveworkspace/explorer).

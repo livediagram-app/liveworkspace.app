@@ -13,6 +13,10 @@ export type RenderOptions = {
   pageId?: string;
   /** A page link's address; absent is its route. Return null to leave the link out. */
   linkFor?: (link: SiteLink) => string | null;
+  /** Whether this section may hold the page's one `<h1>` (its first Display or Heading 1 text); every other one is
+   *  an `<h2>`, styled the same. A page gives it to its first section after the header (renderSitePage). Default
+   *  true, for a section drawn on its own. */
+  h1?: boolean;
 };
 
 const ESC: Record<string, string> = {
@@ -46,6 +50,8 @@ type Ctx = {
   site: Site;
   options: RenderOptions;
   pages: Map<string, SitePage>;
+  /** How many `<h1>`s this section may still write: one page, one `<h1>`. */
+  h1Left: number;
 };
 
 function hrefOf(link: SiteLink | undefined, ctx: Ctx): string | null {
@@ -102,7 +108,11 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       return `<div ${attrs(node, 'ls-stack', ctx)}>${kids()}</div>`;
     case 'text': {
       const style = p.textStyle ?? 'body';
-      const tag = TEXT_TAG[style] ?? 'p';
+      let tag = TEXT_TAG[style] ?? 'p';
+      if (tag === 'h1') {
+        if (ctx.h1Left > 0) ctx.h1Left -= 1;
+        else tag = 'h2';
+      }
       return `<${tag} ${attrs(node, `ls-text ls-t-${style}`, ctx)}>${escapeHtml(p.text ?? '')}</${tag}>`;
     }
     case 'button':
@@ -157,7 +167,12 @@ export function sectionRoot(site: Pick<Site, 'components'>, section: SiteSection
 }
 
 function ctxOf(site: Site, options: RenderOptions): Ctx {
-  return { site, options, pages: new Map(site.pages.map((p) => [p.id, p])) };
+  return {
+    site,
+    options,
+    pages: new Map(site.pages.map((p) => [p.id, p])),
+    h1Left: options.h1 === false ? 0 : 1,
+  };
 }
 
 /** One section as HTML. */

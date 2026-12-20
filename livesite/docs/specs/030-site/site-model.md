@@ -68,7 +68,7 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 
 ## The Theme
 
-- **Type**: a heading face and a body face (`SITE_FONTS`, Google Fonts under the OFL), the heading's weight, case and
+- **Type**: a heading face and a body face (`SITE_FONTS`, open fonts under the OFL), the heading's weight, case and
   tracking, the **contrast scale** (1.125 to 1.75: the ratio each style steps up from the body) and the body size.
   The text styles (`display`, `h1`, `h2`, `h3`, `lead`, `body`, `small`, `eyebrow`) are derived from these.
 - **Palette**: one `#rrggbb` for each role, `background`, `surface`, `text`, `muted`, `accent` and `accent-ink`
@@ -97,8 +97,15 @@ editor shows is what publishes (`site/render-page.ts`):
 
 - `renderSitePage(site, pageId, options?)` returns `{ html, css, fonts, title, description }`: the page's body
   (header, its sections, footer) inside one root element (`.ls-site`, a size container), the CSS for the theme and
-  every node (overrides as container queries), the Google Fonts families to load, and the page's title and
-  description.
+  every node (overrides as container queries, each repeated declaration block written once by `compactNodeCss`),
+  the font families the theme uses, and the page's title and description. A page has one `<h1>`: the first Display
+  or Heading 1 text of its first section after the header; any other renders as `<h2>`, styled the same.
+- **Fonts are self-hosted.** A published site serves its theme's font files from its own host, never from Google, for
+  speed (no third-party connection before first paint) and privacy (no visitor's address sent to Google). The editor's
+  frames and Theme Studio's previews may load the same families from Google Fonts (`fontsHref`), as they are not a
+  visitor's page.
+- **The page budget.** Every page of every template stays under 60 KB of HTML and CSS together (with its self-hosted
+  font CSS, as the static build measures); `sites.test.ts` holds each template's pages under it.
 - `renderSectionHtml(site, section, options?)` and `sectionCss(site, section)` render one section, which the editor
   uses to redraw only the sections that changed.
 - Links to pages render as their route (`href="/menu"`); `options.linkFor` may change that (the editor keeps them

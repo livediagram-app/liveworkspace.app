@@ -6,6 +6,8 @@ import {
   contrastRatio,
   dropRedundant,
   fixContrast,
+  compactNodeCss,
+  sectionCss,
   fixPalette,
   makeHomePage,
   overriddenKeys,
@@ -266,5 +268,28 @@ describe('From a Photo', () => {
   });
   it('gives null for a picture with nothing opaque', () => {
     expect(paletteFromPixels([0, 0, 0, 0], defaultSiteTheme().palette)).toBeNull();
+  });
+});
+
+describe('page CSS', () => {
+  it('writes a repeated block once and keeps overrides after every base rule, wider first', () => {
+    const css = [
+      '.n-a{gap:8px}',
+      '@container ls-page (max-width: 639px){.n-a{gap:4px}}',
+      '.n-b{gap:8px}',
+      '@container ls-page (max-width: 1023px){.n-b{gap:6px}}',
+    ].join('\n');
+    expect(compactNodeCss(css)).toBe(
+      '.n-a,.n-b{gap:8px}\n@container ls-page (max-width: 1023px){.n-b{gap:6px}}\n@container ls-page (max-width: 639px){.n-a{gap:4px}}',
+    );
+  });
+  it('keeps a nowrap text on one line', () => {
+    const css = sectionCss({
+      id: 's',
+      type: 'section',
+      props: {},
+      children: [{ id: 'p', type: 'text', props: { text: '£5.20', nowrap: true } }],
+    });
+    expect(css).toContain('white-space:nowrap');
   });
 });

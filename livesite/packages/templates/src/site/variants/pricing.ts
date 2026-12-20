@@ -76,7 +76,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
               [
                 stack({ gap: 'sm' }, [
                   text(SLOTS.itemTitle, item.title, 'h3'),
-                  text(SLOTS.itemMeta, item.meta, 'h1'),
+                  text(SLOTS.itemMeta, item.meta, 'h1', { nowrap: true }),
                   text(SLOTS.itemText, item.text, 'small', muted(on)),
                 ]),
                 points(item, on),
@@ -125,7 +125,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
                       { phone: { direction: 'row', gap: 'md' } },
                     ),
                   ]),
-                  text(SLOTS.itemMeta, item.meta, 'h2'),
+                  text(SLOTS.itemMeta, item.meta, 'h2', { nowrap: true }),
                   button(item.button, 'secondary', {}, SLOTS.itemButton),
                 ],
                 SLOTS.item,
@@ -163,7 +163,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
                         text(SLOTS.itemTitle, item.title, 'h3'),
                         text(SLOTS.itemText, item.text, 'small', { color: { token: 'muted' } }),
                       ]),
-                      text(SLOTS.itemMeta, item.meta, 'h2'),
+                      text(SLOTS.itemMeta, item.meta, 'h2', { nowrap: true }),
                     ]),
                     row({ gap: 'lg', align: 'end', justify: 'between', wrap: true }, [
                       points(item),

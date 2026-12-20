@@ -19,6 +19,9 @@ describeTrustedTypesSinks({
     'apps/live/components/canvas/layout-render-thumb.tsx',
     'apps/live/components/canvas/wireframe/DeviceMiniature.tsx',
     'apps/live/components/dialogs/TabStylePreview.tsx',
+    // A site's page as the site renderer builds it (@livesite/design/site renderSectionHtml): every word, address
+    // and colour escaped or checked by the renderer, the same markup the published site serves.
+    'apps/live/components/site/SiteFrame.tsx',
     'apps/live/lib/stale-html-guard.ts',
     'packages/ui/src/appearance/appearance-storage.ts',
   ],

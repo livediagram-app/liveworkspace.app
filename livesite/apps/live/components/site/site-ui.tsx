@@ -3,7 +3,8 @@
 // and the panel shell, built from the toolbar surface and the phone drawer every editor uses, so the site's panels
 // look and behave as the other editors' do (a floating card on a desktop, a bottom sheet on a phone).
 import type { ReactNode } from 'react';
-import { CloseIcon, HoverCard } from '@livesite/ui';
+import { HoverCard } from '@livesite/ui';
+import { DialogCloseButton } from '@liveworkspace/ui';
 import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/PhoneDrawer';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import {
@@ -72,19 +73,12 @@ export function SitePanel({
 }) {
   const phone = useIsMobileViewport();
   const header = (
-    <div className="flex shrink-0 items-center gap-2 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+    <div className="flex shrink-0 items-center gap-2 border-b border-slate-100 py-1.5 pl-4 pr-1.5 dark:border-slate-800">
       <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
         {title}
       </h2>
       {actions}
-      <button
-        type="button"
-        aria-label={`Close ${title}`}
-        onClick={onClose}
-        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-      >
-        <CloseIcon size={16} />
-      </button>
+      <DialogCloseButton label={`Close ${title}`} onClick={onClose} />
     </div>
   );
   if (phone) {
