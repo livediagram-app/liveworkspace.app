@@ -3,22 +3,21 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createImage, createShape, type Element } from '@livesite/design';
 
-// The recent-images read (docs/specs/009-elements/images.md), and the workbench that never makes it
-// (docs/specs/013-workspace/blueprints/workbench-embeds.md, Surface table: upload only).
+// The editor's images (docs/specs/009-elements/images.md): no gallery read until a picker opens ("The gallery is read
+// when it is shown"), the picker's offer, the picture commit and the crop.
 
 const { apiListImages } = vi.hoisted(() => ({ apiListImages: vi.fn(async () => []) }));
 vi.mock('@/lib/api-client', () => ({ apiListImages, apiFetchImageDataUrl: vi.fn() }));
 
 const { useEditorImages } = await import('./useEditorImages');
 
-function mount(galleryHidden?: boolean, ownerId = 'user_1', editsBlocked = false) {
+function mount(ownerId = 'user_1', editsBlocked = false) {
   return renderHook(
     ({ owner }: { owner: string }) =>
       useEditorImages({
         editsBlocked,
         isReadOnly: false,
         embedMode: false,
-        galleryHidden,
         getViewportCenter: () => ({ x: 0, y: 0 }),
         commit: vi.fn(),
         setSelectedId: vi.fn(),
@@ -33,30 +32,17 @@ function mount(galleryHidden?: boolean, ownerId = 'user_1', editsBlocked = false
 afterEach(() => apiListImages.mockClear());
 
 describe('useEditorImages', () => {
-  it('reads the recent images of an editable design', () => {
-    mount();
-    expect(apiListImages).toHaveBeenCalledWith('user_1');
-  });
-
-  it('never reads the gallery in a workbench', () => {
-    mount(true);
-    expect(apiListImages).not.toHaveBeenCalled();
-  });
-
-  // docs/specs/006-design/offline-mode.md "Instant open": the placeholder reader has no gallery, and
-  // the read follows once the reader is known.
-  it("waits for the reader when the design opened under the 'self' placeholder", () => {
-    const hook = mount(false, 'self');
-    expect(apiListImages).not.toHaveBeenCalled();
+  it('reads no gallery as the editor opens, nor when the reader becomes known', () => {
+    const hook = mount('self');
     hook.rerender({ owner: 'guest-1' });
-    expect(apiListImages).toHaveBeenCalledExactlyOnceWith('guest-1');
+    expect(apiListImages).not.toHaveBeenCalled();
   });
 
   // docs/specs/009-elements/images.md "Placeholder rendering": the Select Image button is offered only
   // where the picker opens, so a session whose edits cannot land shows none.
   it('offers the picker only while edits can land', () => {
     expect(mount().result.current.imageContext?.onOpenPicker).toBeTypeOf('function');
-    expect(mount(false, 'user_1', true).result.current.imageContext?.onOpenPicker).toBeUndefined();
+    expect(mount('user_1', true).result.current.imageContext?.onOpenPicker).toBeUndefined();
   });
 });
 
@@ -71,7 +57,6 @@ describe('an image on a locked tab', () => {
         editsBlocked: true,
         isReadOnly: false,
         embedMode: false,
-        galleryHidden: true,
         getViewportCenter: () => ({ x: 0, y: 0 }),
         commit,
         setSelectedId: vi.fn(),

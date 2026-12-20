@@ -109,7 +109,6 @@ export function EditorElementDialogs() {
     removeImageFromElement,
     applyImageToElement,
     closeImagePicker,
-    refreshRecentImages,
     workbenchMode,
     can,
   } = useEditorContext();
@@ -387,9 +386,6 @@ export function EditorElementDialogs() {
             } else {
               closeImagePicker();
             }
-            // Refresh the Current Tab → Images accordion so the
-            // just-uploaded image surfaces without a design reload.
-            refreshRecentImages(selfParticipant.id);
           }}
           onClose={closeImagePicker}
         />
