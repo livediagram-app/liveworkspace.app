@@ -13,7 +13,12 @@ const documentId = z.string().describe('The document id.');
 const tabId = z.string().describe('The tab id.');
 
 export const findDocumentsOutput = {
-  count: z.number().int().describe('How many documents matched.'),
+  count: z
+    .number()
+    .int()
+    .describe(
+      'How many documents are listed: at most the limit, so a full page may mean more match; narrow the query to see them.',
+    ),
   documents: z
     .array(
       z.object({

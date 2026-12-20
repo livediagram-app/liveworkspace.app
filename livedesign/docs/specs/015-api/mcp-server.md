@@ -372,8 +372,9 @@ Both modes submit one [changeset](../024-agents/agent-changesets.md); the api
 applies, validates and lays out, relays it live to anyone with the tab open, and
 keeps it through their next save. `ops` mode sends its ops as
 [edit operations](../024-agents/edit-operations.md) based on the revision
-`read_design` returned, so nothing a person saved in between is overwritten: a
-touched element that changed is a conflict, an element a person has selected is
+`read_design` returned, so nothing a person saved in between is erased: their change is kept on every field the
+ops do not set, a field the ops set takes the ops' value (the base is the tool's own read at call time,
+[Agent changesets](../024-agents/agent-changesets.md#the-mcp-server)), and an element a person has selected is
 refused as held. Both return the changeset's result lines, its [lint](../024-agents/page-lint.md) summary line
 (also as its own text block; `create_design` carries one per created tab) and
 the rendered PNG of the result. The model picks the mode: rebuild → `replace`;
@@ -1196,7 +1197,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,000 since 3D model pages, Work Tracker 1575); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,100 since update_design's `rev` and find_designs' `count` say what they really do); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 129,584 before
   the element format moved and output schemas went shallow (2026-11-21), 93,104 after.
 - **A tab by its name.** Where a tool reads a tab (`read_design`, `update_design`, the tools that load a tab the same way,

@@ -3,15 +3,28 @@
 // (liveworkspace/docs/specs/003-accounts/organisations.md "Importing people from a CSV") and livedesign's Bulk Create
 // (livedesign/docs/specs/007-editor/bulk-create.md "Data").
 
-/** The separator the header row (the first line, quotes skipped) holds most of: `,` unless `;` or a tab outnumbers it. */
+/**
+ * The separator the header row (the first line, quoted fields skipped) holds most of: `,` unless `;` or a tab outnumbers
+ * it. Quotes are read as parseCsv reads them: one opens a quoted field only at a field's start (the text's, after a byte
+ * order mark, or just after a `,`, `;` or tab, any of which may be the separator), and a doubled one inside it is one
+ * quote; one inside a field (`Screen 5"`) is text, so it never hides the rest of the header's separators.
+ */
 function separatorOf(text: string): string {
   const counts = { ',': 0, ';': 0, '\t': 0 };
   let quoted = false;
-  for (let i = 0; i < text.length; i++) {
+  let fieldStart = true;
+  for (let i = text.charCodeAt(0) === 0xfeff ? 1 : 0; i < text.length; i++) {
     const ch = text[i]!;
-    if (ch === '"') quoted = !quoted;
-    else if (!quoted && (ch === '\n' || ch === '\r')) break;
-    else if (!quoted && (ch === ',' || ch === ';' || ch === '\t')) counts[ch]++;
+    if (quoted) {
+      if (ch !== '"') continue;
+      if (text[i + 1] === '"') i++;
+      else quoted = false;
+      continue;
+    }
+    if (ch === '\n' || ch === '\r') break;
+    if (ch === '"' && fieldStart) quoted = true;
+    else if (ch === ',' || ch === ';' || ch === '\t') counts[ch]++;
+    fieldStart = ch === ',' || ch === ';' || ch === '\t';
   }
   const most = Math.max(counts[';'], counts['\t']);
   if (counts[','] >= most) return ',';

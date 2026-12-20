@@ -113,6 +113,25 @@ describe('parsePathData', () => {
     expect(c!.segments[0]!.line).toBe(true);
   });
 
+  it('reads a comma between repeated argument sets', () => {
+    // A circle as icon sets write it: the arguments of each repeat run on after a comma.
+    const [circle] = parsePathData(
+      'M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10,10-4.48,10-10S17.52,2,12,2Z',
+    );
+    expect(circle!.segments).toHaveLength(4);
+    expect(circle!.closed).toBe(true);
+    expect(ends(parsePathData('M0,0 L10,0,10,10')[0]!)).toEqual([
+      [0, 0],
+      [10, 0],
+      [10, 10],
+    ]);
+    expect(ends(parsePathData('M0,0,10,0 , 10,10')[0]!)).toEqual([
+      [0, 0],
+      [10, 0],
+      [10, 10],
+    ]);
+  });
+
   it('stops at an error and keeps what came before', () => {
     expect(ends(parsePathData('M0 0 L10 0 L10 # 20 20')[0]!)).toEqual([
       [0, 0],

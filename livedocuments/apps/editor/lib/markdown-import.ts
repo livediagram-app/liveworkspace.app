@@ -18,6 +18,7 @@ import {
   type ArticleBlock,
   type Tab,
 } from '@livedocuments/document';
+import { closesFence, fenceOpening } from '@liveworkspace/article/article-markdown';
 
 type MarkdownImportResult = { ok: true; tab: Tab } | { ok: false; error: string };
 
@@ -71,7 +72,7 @@ export function buildTabFromMarkdown(
 
 // An image (`![alt](address)`) read as a link named by its alt text, the address when it has none
 // (docs/specs/020-import-export/markdown-import.md "What it reads"): the reader takes `!` as text, which left a
-// stray `!` before a link. Code (a fence, or an inline span) is left as written. Only the import reads it so.
+// stray `!` before a link. Code (a fence of backticks or tildes, or an inline span) is left as written. Only the import reads it so.
 // Its address may hold parentheses balanced one deep (`…/Mercury_(planet).jpg`), as a link's may, and a title after
 // it (`"title"` or `'title'`) is dropped. An image that is itself a link (a README badge, `[![alt](image)](address)`)
 // is one link to the outer address. Linear: the alt text stops at a `[`, the address at its first unbalanced `(` and a
@@ -88,16 +89,14 @@ export function imagesAsLinks(markdown: string): string {
   return markdown
     .split('\n')
     .map((line) => {
-      // A line whose backticks are followed by another holds inline code, never a fence (CommonMark).
-      const open = /^\s*(`{3,})(?!`)(?!.*`)/.exec(line);
+      // A fence of backticks or tildes, read as the article reader reads it: a line whose backticks are followed by
+      // another holds inline code, never a fence (CommonMark), and only a run of the fence's own character closes it.
       if (fence) {
-        if (open && open[1]!.length >= fence && line.trim() === open[1]) fence = 0;
+        if (closesFence(line, fence)) fence = 0;
         return line;
       }
-      if (open) {
-        fence = open[1]!.length;
-        return line;
-      }
+      fence = fenceOpening(line);
+      if (fence) return line;
       return lineImagesAsLinks(line);
     })
     .join('\n');
