@@ -248,7 +248,7 @@ describe('what the frames read', () => {
     store.ensureConnected(DOCS);
     await waitFor(() => expect(store.peekConnected(DOCS)).toBeDefined());
     renderHook(() => store.useConnectedRevisit(site));
-    const show = (state: DocumentVisibilityState) => {
+    const show = (state: 'visible' | 'hidden') => {
       vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
       document.dispatchEvent(new Event('visibilitychange'));
     };
