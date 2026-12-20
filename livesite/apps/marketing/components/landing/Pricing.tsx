@@ -34,7 +34,7 @@ function Points({ items }: { items: string[] }) {
           <CheckIcon
             size={18}
             aria-hidden
-            className="mt-0.5 shrink-0 text-brand-600 dark:text-brand-400"
+            className="mt-0.5 shrink-0 text-brand-700 dark:text-brand-400"
           />
           <span>{item}</span>
         </li>
