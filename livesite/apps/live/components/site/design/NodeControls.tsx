@@ -2,7 +2,9 @@
 // The Design panel's settings for one node at one breakpoint (site-editor.md "Design panel"): only those that apply to
 // its type. Each row shows a dot and Reset to Desktop when the shown breakpoint has its own value. Colours are the
 // site's palette roles, sizes its text styles and space steps, so a site stays on its theme.
-import type { ReactNode } from 'react';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   ART_KINDS,
   PALETTE_ROLES,
@@ -98,6 +100,87 @@ function Segments<T extends string | number | boolean>({
   );
 }
 
+const FIELD =
+  'w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
+
+/** A typed setting that changes the canvas as it is typed and is one undo step for the whole edit
+ *  (PropEditor.live): Escape puts it back, Enter in a one-line field ends it. It follows a change made elsewhere (an
+ *  undo, a peer, the canvas's own typing) while it is not being typed into. */
+function LiveText({
+  value,
+  field,
+  editor,
+  base,
+  rows,
+  label,
+  placeholder,
+  toValue,
+  inputMode,
+}: {
+  value: string;
+  field: keyof NodeProps;
+  editor: PropEditor;
+  base?: boolean;
+  rows?: number;
+  label: string;
+  placeholder?: string;
+  toValue?: (typed: string) => NodeProps;
+  inputMode?: 'numeric';
+}) {
+  const [draft, setDraft] = useState(value);
+  const typing = useRef<{ start: string; draft: string } | null>(null);
+  useEffect(() => {
+    if (!typing.current) setDraft(value);
+  }, [value]);
+  // A field taken away mid-edit (the selection moved on) ends its edit as it stands.
+  const end = useLatest(editor.live.end);
+  useEffect(
+    () => () => {
+      const t = typing.current;
+      if (t) end.current(field, t.draft === t.start);
+    },
+    [field, end],
+  );
+  const common = {
+    'aria-label': label,
+    value: draft,
+    placeholder,
+    inputMode,
+    className: rows ? `${FIELD} resize-y` : FIELD,
+    onFocus: () => {
+      typing.current = { start: value, draft: value };
+    },
+    onChange: (e: { currentTarget: { value: string } }) => {
+      const next = e.currentTarget.value;
+      setDraft(next);
+      typing.current = { start: typing.current?.start ?? value, draft: next };
+      editor.live.set(field, toValue ? toValue(next) : { [field]: next }, base);
+    },
+    onBlur: () => {
+      const t = typing.current;
+      typing.current = null;
+      if (t) editor.live.end(field, t.draft === t.start);
+    },
+    onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
+      if (isComposingKey(e.nativeEvent)) return;
+      if (e.key === 'Escape') {
+        // Back to how it was when typing began, and out of the field: one Escape, nothing left behind.
+        e.stopPropagation();
+        const t = typing.current;
+        typing.current = null;
+        if (t) {
+          setDraft(t.start);
+          editor.live.cancel(field);
+        }
+        e.currentTarget.blur();
+      } else if (e.key === 'Enter' && !rows) {
+        e.currentTarget.blur();
+      }
+    },
+  };
+  return rows ? <textarea rows={rows} {...common} /> : <input {...common} />;
+}
+
 const SELECT =
   'w-full cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
 
@@ -163,7 +246,29 @@ const ALIGN: Choice<'start' | 'center' | 'end'>[] = [
   { value: 'end', label: 'End' },
 ];
 
-export function NodeControls({ editor }: { editor: PropEditor }) {
+/** On Phone (a row's or grid's layout on a phone): Stack, Swipe Row or Two Up. `title` names the row a whole
+ *  section's setting is for. */
+function OnPhone({ editor, title }: { editor: PropEditor; title?: string }) {
+  return (
+    <Row label="On Phone" k="phoneLayout" editor={editor}>
+      {title ? (
+        <p className="-mt-1 mb-1.5 text-xs text-slate-500 dark:text-slate-400">{title}</p>
+      ) : null}
+      <Segments
+        label="On Phone"
+        value={editor.props.phoneLayout ?? 'stack'}
+        options={[
+          { value: 'stack', label: 'Stack' },
+          { value: 'swipe', label: 'Swipe Row' },
+          { value: 'two-up', label: 'Two Up' },
+        ]}
+        onChange={(v) => editor.set({ phoneLayout: v })}
+      />
+    </Row>
+  );
+}
+
+export function NodeControls({ editor, main }: { editor: PropEditor; main?: PropEditor | null }) {
   const { node, props: p, set } = editor;
   const box = node.type === 'stack' || node.type === 'section';
   return (
@@ -171,15 +276,15 @@ export function NodeControls({ editor }: { editor: PropEditor }) {
       {node.type === 'text' || node.type === 'button' || node.type === 'link' ? (
         <PanelSection title="Words">
           <Row label="Text" k="text" editor={editor}>
-            <textarea
-              key={`${node.id}:${p.text}`}
-              defaultValue={p.text ?? ''}
+            {/* Words are the page's at every size: they go to Desktop's base, never an override. */}
+            <LiveText
+              key={node.id}
+              label="Text"
+              field="text"
+              base
+              value={node.props.text ?? ''}
               rows={node.type === 'text' ? 3 : 1}
-              className="w-full resize-y rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-              onBlur={(e) => {
-                const text = e.currentTarget.value;
-                if (text !== (node.props.text ?? '')) editor.set({ text });
-              }}
+              editor={editor}
             />
           </Row>
           {node.type === 'text' ? (
@@ -233,24 +338,25 @@ export function NodeControls({ editor }: { editor: PropEditor }) {
       {node.type === 'image' ? (
         <PanelSection title="Picture">
           <Row label="Picture Address" k="src" editor={editor}>
-            <input
-              key={`${node.id}:${p.src ?? ''}`}
-              defaultValue={p.src ?? ''}
+            <LiveText
+              key={`${node.id}:${editor.bp}`}
+              label="Picture Address"
+              field="src"
+              value={p.src ?? ''}
               placeholder="https://"
-              className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-              onBlur={(e) => {
-                const src = e.currentTarget.value.trim();
-                if (src !== (node.props.src ?? '')) set({ src: src || undefined });
-              }}
+              editor={editor}
+              toValue={(v) => ({ src: v.trim() || undefined })}
             />
           </Row>
           <Row label="Description" k="alt" editor={editor}>
-            <input
-              key={`${node.id}:alt:${p.alt ?? ''}`}
-              defaultValue={p.alt ?? ''}
+            <LiveText
+              key={`${node.id}:${editor.bp}`}
+              label="Description"
+              field="alt"
+              value={p.alt ?? ''}
               placeholder="What the picture shows"
-              className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-              onBlur={(e) => set({ alt: e.currentTarget.value.trim() || undefined })}
+              editor={editor}
+              toValue={(v) => ({ alt: v.trim() ? v : undefined })}
             />
           </Row>
           {!p.src ? (
@@ -268,11 +374,53 @@ export function NodeControls({ editor }: { editor: PropEditor }) {
               </select>
             </Row>
           ) : null}
+          <Row label="Size" k="fit" editor={editor}>
+            <Segments
+              label="Size"
+              value={p.fit ?? 'cover'}
+              options={[
+                { value: 'cover', label: 'Fill' },
+                { value: 'contain', label: 'Fit' },
+              ]}
+              onChange={(v) => set({ fit: v })}
+            />
+          </Row>
+          <Row label="Width" k="imageWidth" editor={editor}>
+            <Segments
+              label="Width"
+              value={p.imageWidth ? 'fixed' : 'full'}
+              options={[
+                { value: 'full', label: 'Full Width' },
+                { value: 'fixed', label: 'Fixed' },
+              ]}
+              onChange={(v) =>
+                set({ imageWidth: v === 'fixed' ? (p.imageWidth ?? 320) : undefined })
+              }
+            />
+            {p.imageWidth ? (
+              <label className="mt-1.5 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <span className="shrink-0">Width in Pixels</span>
+                <LiveText
+                  key={`${node.id}:${editor.bp}`}
+                  label="Width in Pixels"
+                  field="imageWidth"
+                  value={String(p.imageWidth)}
+                  editor={editor}
+                  inputMode="numeric"
+                  toValue={(v) => {
+                    const n = Math.round(Number(v));
+                    return Number.isFinite(n) && n >= 24 ? { imageWidth: Math.min(1280, n) } : {};
+                  }}
+                />
+              </label>
+            ) : null}
+          </Row>
           <Row label="Shape" k="aspect" editor={editor}>
             <Segments
               label="Shape"
               value={p.aspect ?? '4/3'}
               options={[
+                { value: 'auto', label: 'Original' },
                 { value: '1/1', label: 'Square' },
                 { value: '4/3', label: '4:3' },
                 { value: '4/5', label: 'Tall' },
@@ -312,19 +460,40 @@ export function NodeControls({ editor }: { editor: PropEditor }) {
               />
             </Row>
           ) : null}
-          {node.type === 'stack' && p.direction !== 'column' && editor.bp === 'phone' ? (
-            <Row label="On Phone" k="phoneLayout" editor={editor}>
+          {node.type === 'stack' && p.direction === 'row' ? (
+            <Row label="Order" k="reverse" editor={editor}>
               <Segments
-                label="On Phone"
-                value={p.phoneLayout ?? 'stack'}
+                label="Order"
+                value={p.reverse === true}
                 options={[
-                  { value: 'stack', label: 'Stack' },
-                  { value: 'swipe', label: 'Swipe Row' },
-                  { value: 'two-up', label: 'Two Up' },
+                  { value: false, label: 'As Listed' },
+                  { value: true, label: 'Reversed' },
                 ]}
-                onChange={(v) => set({ phoneLayout: v })}
+                onChange={(v) => set({ reverse: v || undefined })}
               />
             </Row>
+          ) : null}
+          {node.type === 'stack' && p.direction !== 'column' ? (
+            <Row label="Heights" k="equalHeight" editor={editor}>
+              <Segments
+                label="Heights"
+                value={p.equalHeight === true}
+                options={[
+                  { value: false, label: 'Natural' },
+                  { value: true, label: 'Equal' },
+                ]}
+                onChange={(v) => set({ equalHeight: v || undefined })}
+              />
+            </Row>
+          ) : null}
+          {node.type === 'stack' && p.direction !== 'column' && editor.bp === 'phone' ? (
+            <OnPhone editor={editor} />
+          ) : null}
+          {node.type === 'section' && main && editor.bp === 'phone' ? (
+            <OnPhone
+              editor={main}
+              title={`Lays out its ${(main.node.name ?? 'row').toLowerCase()} on a phone.`}
+            />
           ) : null}
           <Row label="Gap" k="gap" editor={editor}>
             <Segments

@@ -183,6 +183,11 @@ export function editorView({
     canvasPointerRef: inputSlice.canvasPointerRef,
     // The commit choke point, for the site editor (docs/specs/030-site/site-model.md "Where it lives").
     commitTabs: designSlice.commitTabs,
+    // A field typed into live, one undo step for the whole edit (the site Design panel's words): the step is marked
+    // once, each keystroke ticks the present, and an edit that ends where it began takes its step back.
+    tickTabs: designSlice.tickTabs,
+    markCheckpoint: designSlice.markCheckpoint,
+    cancelToCheckpoint: designSlice.cancelToCheckpoint,
     canRedo: historySlice.canRedo,
     canUndo: historySlice.canUndo,
     // A linked chart's live values saved quietly (@liveworkspace/workbench components/sheet-links/).
