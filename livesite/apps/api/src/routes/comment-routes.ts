@@ -44,7 +44,9 @@ import {
   notFound,
   payloadTooLarge,
 } from '../responses';
-import { relayElementDelta } from '../room-client';
+import { relayElementDelta, relayPages } from '../room-client';
+import { newSectionThreadHost, sectionOfThreadId } from '@livesite/design/site';
+import { kindLabel } from '@livesite/templates/site';
 import type { TabDTO } from '../types';
 import {
   deniedOnTab,
@@ -81,7 +83,9 @@ async function participant(
 }
 
 // What a verb does to the tab it read: new elements and the delta the room hears, nothing to write, or a refusal.
-type Change = { elements: Element[]; elementId: string; delta: ElementDelta };
+// `host` is a section's thread host the change made (docs/specs/030-site/section-comments.md "Starting a thread"):
+// the room hears it, without its thread, before the delta.
+type Change = { elements: Element[]; elementId: string; delta: ElementDelta; host?: Element };
 type Mutation = Change | 'unchanged' | Response;
 
 // Reads the tab, applies `mutate` and writes at the revision read; a lost race re-reads and repeats once, then
@@ -107,10 +111,33 @@ async function writeTab(
       console.info('[comments] lost race', { designId: id, tabId, attempt });
       continue;
     }
-    ctx.waitUntil?.(relayElementDelta(ctx.env, id, tabId, change.elementId, change.delta));
+    ctx.waitUntil?.(relayChange(ctx, id, tabId, change));
     return { tab, change };
   }
   return json({ error: 'tab_busy', message: 'the tab kept changing; try again' }, { status: 409 });
+}
+
+// The room hears a written change: a host the change made first (bare, so a screen that started the same thread
+// meanwhile keeps its own comment when the two merge), then the delta.
+async function relayChange(
+  ctx: DesignRouteContext,
+  id: string,
+  tabId: string,
+  change: Change,
+): Promise<void> {
+  if (change.host) {
+    const { commentThread: _thread, ...bare } = change.host as Element & {
+      commentThread?: unknown;
+    };
+    const at = change.elements.findIndex((el) => el.id === change.host!.id);
+    await relayPages(
+      ctx.env,
+      id,
+      [{ kind: 'el', tabId, op: { kind: 'add', element: bare as Element, at } }],
+      '[comments]',
+    );
+  }
+  await relayElementDelta(ctx.env, id, tabId, change.elementId, change.delta);
 }
 
 // A new comment from the caller, its author fields server-stamped (and the token id, for an agent: PR23).
@@ -148,15 +175,35 @@ async function newComment(
 // Which comment route a path of this many segments is; a thread verb names itself (its last segment).
 const COMMENT_ROUTE_NAMES: Record<number, string> = { 4: 'list', 6: 'add', 7: 'own' };
 
-// Appends `comment` to the thread of `elementId`, as the editor does (it unresolves a resolved thread).
+// A section's thread host for `elementId` when the tab is a site's and holds that section, and has no such element
+// yet (docs/specs/030-site/section-comments.md "Starting a thread"); null otherwise.
+function newSectionHost(tab: TabDTO, elementId: string): Element | null {
+  const sectionId = sectionOfThreadId(elementId);
+  if (!sectionId || !tab.site) return null;
+  return newSectionThreadHost(tab.site, sectionId, kindLabel);
+}
+
+// Appends `comment` to the thread of `elementId`, as the editor does (it unresolves a resolved thread). On a site
+// tab, the first comment on a section makes its thread host.
 function appended(tab: TabDTO, elementId: string, comment: Comment): Mutation {
-  const target = tab.elements.find((el) => el.id === elementId);
+  const stored = tab.elements.find((el) => el.id === elementId);
+  const host = stored ? null : newSectionHost(tab, elementId);
+  const target = stored ?? host;
   if (!target || target.type === 'arrow') return notFound();
   const { authorId: _a, tokenId: _t, ...publicComment } = comment;
   const next = applyElementDelta(target, { kind: 'comment-add', comment });
   // A thread at the cap takes no more (COMMENTS_MAX): said, never answered 201 for a comment nobody stored, nor
   // written, relayed or emailed about.
   if (next === target) return json({ error: 'thread_full' }, { status: 409 });
+  if (host) {
+    console.info('[comments] section thread started', { tabId: tab.id, elementId });
+    return {
+      elements: [...tab.elements, next],
+      elementId,
+      delta: { kind: 'comment-add', comment: publicComment },
+      host,
+    };
+  }
   return {
     elements: tab.elements.map((el) => (el.id === elementId ? next : el)),
     elementId,
