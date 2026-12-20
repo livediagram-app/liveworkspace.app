@@ -107,7 +107,7 @@ function variantOf(id: unknown) {
   const v = typeof id === 'string' ? sectionVariant(id) : undefined;
   if (v) return v;
   const text = typeof id === 'string' ? id : '';
-  const kind = text.split('.')[0] ?? '';
+  const kind = text.split('.')[0]!;
   const same = kind ? variantsOf(kind as SiteSection['kind']) : [];
   throw new SiteRefused(
     'variant_unknown',
@@ -254,7 +254,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
           settings: { ...site.settings, name: c.name.trim().slice(0, SITE_LIMITS.nameLength) },
         };
       state.site = site;
-      added.page = site.pages[0]?.id ?? null;
+      added.page = site.pages[0]!.id;
       lines.push(
         `+ site ${said} "${site.settings.name}": ${site.pages.length} pages, ${site.sections.length} sections`,
       );
@@ -501,7 +501,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       const patch = propsOf(site, c.props, added);
       state.site = setNodeProps(site, section.id, node.id, at, patch);
       lines.push(
-        `~ node ${node.id} in ${section.id}${at === 'desktop' ? '' : ` at ${at}`}: ${Object.keys(patch).join(', ')}${state.site === site ? ' (as it was)' : ''}`,
+        `~ node ${node.id} in ${section.id}${at === 'desktop' ? '' : ` at ${at}`}: ${Object.keys(patch).join(', ')}`,
       );
       return;
     }
@@ -602,9 +602,7 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
         throw new SiteRefused('not_allowed', `Section ${section.id} is not connected to anything.`);
       state.site = disconnectSection(site, section.id, null, state.links);
       const now = state.site.sections.find((s) => s.id === section.id)!;
-      lines.push(
-        `~ section ${section.id} disconnected: now ${now.variant ?? now.kind}, holding its own words`,
-      );
+      lines.push(`~ section ${section.id} disconnected: now ${now.variant}, holding its own words`);
       return;
     }
     default:

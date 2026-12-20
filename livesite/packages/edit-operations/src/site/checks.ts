@@ -7,8 +7,8 @@ const ratio = (r: number) => `${(Math.floor(r * 10) / 10).toFixed(1)}:1`;
 export function siteChecks(site: Site): string[] {
   const out: string[] = [];
   for (const [id, problem] of checkRoutes(site.pages)) {
-    const page = site.pages.find((p) => p.id === id);
-    out.push(`route ${page?.route ?? id}: ${ROUTE_PROBLEM_TEXT[problem]}`);
+    const page = site.pages.find((p) => p.id === id)!;
+    out.push(`route ${page.route}: ${ROUTE_PROBLEM_TEXT[problem]}`);
   }
   for (const r of checkPalette(site.theme.palette))
     if (!r.pass)
