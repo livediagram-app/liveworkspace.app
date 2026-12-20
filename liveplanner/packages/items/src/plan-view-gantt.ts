@@ -2,7 +2,8 @@
 // card types (Project by default) with its dates, its children's progress, and the time axis they sit on. Pure; the editor
 // draws it with the row fractions this gives.
 import type { Item, ItemFieldValue } from './item';
-import { dayParts, MONTH_SHORT, monthStart, todayNumber } from './plan-view-dates';
+import { dayKey, dayParts, MONTH_SHORT, monthStart, todayNumber } from './plan-view-dates';
+import { dayLabel } from './card-text';
 import { liveCards, phaseOf, type StatusPhase } from './plan-views';
 import { inLane, laneGroups, type LaneHead, type SwimlaneBy } from './board';
 import type { ItemTypeDef } from './item-types';
@@ -69,8 +70,8 @@ function ticksFor(from: number, to: number): { day: number; label: string }[] {
     // Mondays.
     let day = from + ((7 - dayParts(from).weekday) % 7);
     for (; day <= to; day += 7) {
-      const p = dayParts(day);
-      ticks.push({ day, label: `${p.date} ${MONTH_SHORT[p.month]}` });
+      // In the person's own date style, as a card's dates read: "3 Nov" ("Nov 3" in the US).
+      ticks.push({ day, label: dayLabel(dayKey(day)) });
     }
     return ticks;
   }

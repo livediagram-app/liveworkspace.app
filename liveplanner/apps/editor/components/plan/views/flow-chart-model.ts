@@ -5,8 +5,8 @@ import { mixHex } from '@liveplanner/project';
 import {
   DAY_MS,
   FLOW_NO_STATUS,
-  MONTH_SHORT,
-  dayParts,
+  dayKey,
+  dayLabel,
   type FlowCounts,
   type StatusPhase,
   type Throughput,
@@ -61,10 +61,10 @@ export function niceTicks(max: number, count = 4): { top: number; ticks: number[
   return { top, ticks };
 }
 
-// A flow day as the charts name it: "3 Nov" (days are UTC days, as the counts are kept).
+// A flow day as the charts name it, in the person's own date style as a card's dates read: "3 Nov" ("Nov 3" in the
+// US). Days are UTC days, as the counts are kept; `dayKey` turns one back into its calendar date.
 export function flowDayLabel(day: number): string {
-  const { date, month } = dayParts(day);
-  return `${date} ${MONTH_SHORT[month]}`;
+  return dayLabel(dayKey(day));
 }
 
 // The days to label along a foot `widthPx` wide from `fromDay` to `toDay`: evenly spaced, at least

@@ -6,8 +6,8 @@
 // card as before; Escape or a cancelled pointer drops the drag.
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
-  MONTH_SHORT,
-  dayParts,
+  dayKey,
+  dayLabel,
   ganttDayShift,
   ganttDrag,
   type ViewDates,
@@ -50,9 +50,9 @@ export function swallowNextClick(): void {
   window.addEventListener('click', onClick, true);
 }
 
+// A dragged day in the person's own date style, as a card's dates read: "3 Nov" ("Nov 3" in the US).
 export function ganttDayLabel(day: number): string {
-  const p = dayParts(day);
-  return `${p.date} ${MONTH_SHORT[p.month]}`;
+  return dayLabel(dayKey(day));
 }
 
 // What a drag's label says: the day the end lands on, or a moved bar's two days.

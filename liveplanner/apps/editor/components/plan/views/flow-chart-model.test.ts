@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAY_MS, flowCountsOf, type FlowCountRow } from '@liveplanner/items';
+import { DAY_MS, dayLabel, flowCountsOf, type FlowCountRow } from '@liveplanner/items';
 import { PHASE_COLOURS } from '@liveplanner/plan-art';
 import {
   FLOW_DAY_LABEL_HALF_PX,
@@ -35,7 +35,7 @@ describe('flow chart geometry', () => {
   });
 
   it('names days in UTC and labels the foot evenly, today always', () => {
-    expect(flowDayLabel(MON)).toBe(`${new Date(MON * DAY_MS).getUTCDate()} Nov`);
+    expect(flowDayLabel(MON)).toBe(dayLabel(new Date(MON * DAY_MS).toISOString().slice(0, 10)));
     const ticks = flowDayTicks(100, 129, 200);
     expect(ticks.at(-1)).toBe(129);
     expect(ticks.length).toBeLessThanOrEqual(Math.floor(200 / 44));
@@ -64,8 +64,8 @@ describe('flow chart geometry', () => {
     expect(throughputSummary({ period: 'day', periods: [], average: null })).toBe(
       'No whole day yet',
     );
-    expect(periodLabel(MON, 'week')).toMatch(/^Week of \d+ Nov$/);
-    expect(periodLabel(MON, 'day')).toMatch(/^\d+ Nov$/);
+    expect(periodLabel(MON, 'week')).toBe(`Week of ${flowDayLabel(MON)}`);
+    expect(periodLabel(MON, 'day')).toBe(flowDayLabel(MON));
   });
 });
 
