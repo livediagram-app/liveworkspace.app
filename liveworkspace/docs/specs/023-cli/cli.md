@@ -14,21 +14,23 @@ this spec owns what they share: the package, the entry, sign-in, the config, upd
 
 ## Commands
 
-| Command                                    | Runs                                                                                                     |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `liveworkspace <app> <words…>`             | That app's CLI with the rest of the words, exactly as its own spec says                                  |
-| `livediagram <words…>`                     | `liveworkspace diagram <words…>`; likewise `liveplanner`, `livedocuments`, `livedesign`, `liveknowledge` |
-| `liveworkspace --help`                     | The apps, one line each, and how to sign in                                                              |
-| `liveworkspace help <app> [words…]`        | That app's help for those words, as `liveworkspace <app> <words…> --help`                                |
-| `liveworkspace --version`                  | The package's version                                                                                    |
-| `liveworkspace auth login\|status\|logout` | Sign-in for every app at once (below)                                                                    |
-| `liveworkspace skill install [--to <dir>]` | Every app's agent skill into that skills directory                                                       |
-| `liveworkspace find <words…> [--kind <k>]` | Every app's files whose names match, one ref a row (below), as the MCP's `find_items`                    |
-| `liveworkspace image get <item> [picture]` | One picture any app's item holds, saved to a file ([Pictures](#pictures)), by that app's CLI             |
+| Command                                    | Runs                                                                                                                 |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace <app> <words…>`             | That app's CLI with the rest of the words, exactly as its own spec says                                              |
+| `livediagram <words…>`                     | `liveworkspace diagram <words…>`; likewise `liveplanner`, `livedocuments`, `livedesign`, `liveknowledge`, `livesite` |
+| `liveworkspace --help`                     | The apps, one line each, and how to sign in                                                                          |
+| `liveworkspace help <app> [words…]`        | That app's help for those words, as `liveworkspace <app> <words…> --help`                                            |
+| `liveworkspace --version`                  | The package's version                                                                                                |
+| `liveworkspace auth login\|status\|logout` | Sign-in for every app at once (below)                                                                                |
+| `liveworkspace skill install [--to <dir>]` | Every app's agent skill into that skills directory                                                                   |
+| `liveworkspace find <words…> [--kind <k>]` | Every app's files whose names match, one ref a row (below), as the MCP's `find_items`                                |
+| `liveworkspace image get <item> [picture]` | One picture any app's item holds, saved to a file ([Pictures](#pictures)), by that app's CLI                         |
 
-`<app>` is `diagram`, `plan`, `doc`, `design` or `knowledge`, the one MCP's kinds (`knowledgebase` and `kb` are
-accepted for `knowledge`, `document` and `docs` for `doc`, `planner` for `plan`). An unknown app is a usage error
-(exit 2) naming the five. Flags may come before the app word (`liveworkspace --profile local diagram document ls`):
+`<app>` is `diagram`, `plan`, `doc`, `design`, `knowledge` or `site`, the one MCP's kinds (`knowledgebase` and `kb`
+are accepted for `knowledge`, `document` and `docs` for `doc`, `planner` for `plan`, `sites`, `website` and
+`websites` for `site`). livesite joined at its launch ([livesite's registration](../../../../livesite/docs/specs/016-platform/platform-registration.md#launch));
+its commands are livedesign's fork, so a site is still the `design` noun inside them (`livesite design ls`). An
+unknown app is a usage error (exit 2) naming the six. Flags may come before the app word (`liveworkspace --profile local diagram document ls`):
 they are handed on to the app, `--host` and `--profile` with their values. Flags alone print the suite help, or the
 version with `--version`. In any app a leading `help` word is `--help` (`livediagram help tab view`).
 
@@ -39,7 +41,7 @@ An app that fails prints its error and the rest still print; the exit code is th
 commands take a ref of their own kind wherever they take a file, so a ref from `find` or the MCP pastes straight in;
 a ref of another kind is a usage error naming its app.
 
-The package installs all six commands. The app-named ones are shortcuts, so every example in an app's help, guides
+The package installs all seven commands. The app-named ones are shortcuts, so every example in an app's help, guides
 and skill (`livediagram tab view …`) runs unchanged.
 
 ## Pictures
@@ -56,7 +58,7 @@ the profile's is a usage error naming the host (`--host`), so a token is never s
 
 `liveworkspace image get <item> [picture]` takes a ref (`plan:<id>`, as `find` and the MCP answer) or a picture's
 link, and runs that app's `image get` with it, so one command reaches any app's item on that app's host; anything
-else is a usage error naming the five forms (`liveworkspace <app> image get`).
+else is a usage error naming the six forms (`liveworkspace <app> image get`).
 
 ## Sign-in
 
