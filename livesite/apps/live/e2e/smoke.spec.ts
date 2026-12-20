@@ -85,7 +85,7 @@ test('Start a Site put away makes the Blank Site: add a section, and it survives
   await expect(page).toHaveURL(/\/design\/[0-9a-f-]{36}/);
   await expect.poll(() => frameSections(page)).toBe(2);
 
-  // A section from the Section Library, drawn in the frame between the header and the footer.
+  // A section from a gallery, drawn in the frame between the header and the footer.
   const saved = page.waitForResponse(
     (r) => r.request().method() === 'PUT' && /\/api\/designs\/[^/]+\/tabs\//.test(r.url()),
   );

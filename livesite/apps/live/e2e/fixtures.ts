@@ -344,7 +344,7 @@ export async function pageOwnerHeaders(
   return { ...headers, ...extra };
 }
 
-// The page's frame on the canvas (the Section Library's and Style's previews draw frames of their own).
+// The page's frame on the canvas (the galleries' and Style's previews draw frames of their own).
 export const canvasFrame = (page: Page): Locator =>
   page.locator('[data-site-page] [data-site-frame]').first();
 
@@ -355,14 +355,14 @@ export function frameSections(page: Page): Promise<number> {
     .evaluateAll((els) => new Set(els.map((el) => el.getAttribute('data-section'))).size);
 }
 
-// One edit an Editor makes: the Section Library's first section inserted into the page, the library closed again.
+// One edit an Editor makes: a section added from a gallery on the category bar.
 export async function addSection(page: Page): Promise<void> {
-  await page.getByTestId('site-add-section').click();
-  const library = page.getByRole('region', { name: 'Section Library' });
-  await library
-    .getByRole('button', { name: /^Insert / })
-    .first()
+  // The Content gallery on the category bar (site-editor.md "The category bar"): its first kind's first layout.
+  await page
+    .getByRole('toolbar', { name: 'Site' })
+    .getByRole('button', { name: 'Content', exact: true })
     .click();
-  await page.getByRole('button', { name: 'Close Section Library', exact: true }).click();
-  await library.waitFor({ state: 'detached' });
+  const gallery = page.locator('[data-category-flyout]');
+  await gallery.locator('[data-flyout-item]').first().click();
+  await gallery.waitFor({ state: 'detached' });
 }

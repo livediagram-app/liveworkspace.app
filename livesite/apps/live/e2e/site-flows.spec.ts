@@ -64,9 +64,7 @@ async function addFromBar(page: Page, gallery: string, kind?: string) {
 }
 // The device selector at the toolbar's far left: opens it and picks a device by its id (devices.ts).
 async function pickDevice(page: Page, id: string) {
-  await toolbar(page)
-    .getByRole('button', { name: /^Device: / })
-    .click();
+  await page.getByRole('button', { name: /^Device: / }).click();
   await page.locator(`[role="option"][data-option-id="${id}"]`).click();
 }
 const onPage = (site: Site, pageId: string) => site.sections.filter((s) => s.pageId === pageId);
@@ -206,10 +204,16 @@ test.describe('a site', () => {
     await expect(editing).toHaveAttribute('data-site-editing', 'phone');
     await expect(editing).toContainText('Changes here override Desktop.');
     // Spacing at Phone: an override, never the section's own (Desktop) value.
-    const spacing = design.getByRole('radiogroup', { name: 'Spacing' });
+    // Spacing is a slider over its named steps (None, Tight, Compact, Normal, Roomy).
+    const spacing = design.getByRole('slider', { name: 'Spacing' });
     const desktopSpacing = hero.root.props.spacing ?? 'normal';
     const pick = desktopSpacing === 'tight' ? 'Roomy' : 'Tight';
-    await spacing.getByRole('radio', { name: pick, exact: true }).click();
+    await spacing.focus();
+    if (pick === 'Roomy') await page.keyboard.press('End');
+    else {
+      await page.keyboard.press('Home');
+      await page.keyboard.press('ArrowRight');
+    }
     const after = await saved(page, (s) => {
       const section = s.sections.find((x) => x.id === hero.id);
       return !!section?.root.overrides?.phone?.spacing;
@@ -222,12 +226,10 @@ test.describe('a site', () => {
     await expect(editing.getByRole('button', { name: 'Reset to Desktop' })).toBeVisible();
     await pickDevice(page, 'desktop');
     await expect(editing).toHaveAttribute('data-site-editing', 'desktop');
-    await expect(
-      spacing.getByRole('radio', {
-        name: desktopSpacing[0]!.toUpperCase() + desktopSpacing.slice(1),
-        exact: true,
-      }),
-    ).toHaveAttribute('aria-checked', 'true');
+    await expect(spacing).toHaveAttribute(
+      'aria-valuetext',
+      new RegExp(`^${desktopSpacing[0]!.toUpperCase() + desktopSpacing.slice(1)}, `),
+    );
     expectNoPageErrors(pageErrors);
   });
 
@@ -373,12 +375,38 @@ test.describe('a site', () => {
     expectNoPageErrors(pageErrors);
   });
 
+  test('zooms a new device to its width, never past 100%, its top at the top', async ({
+    page,
+    pageErrors,
+  }) => {
+    await startSite(page, { template: 'bakery' });
+    const frame = page.locator('[data-site-page] [data-site-frame]');
+    const room = page.viewportSize()!.width;
+    // Scrolled down and zoomed in, then a device picked: the frame fits its width again.
+    await page.mouse.move(700, 500);
+    await page.mouse.wheel(0, 900);
+    await pickDevice(page, 'widescreen');
+    await expect.poll(async () => (await frame.boundingBox())!.width).toBeLessThan(room);
+    const wide = (await frame.boundingBox())!;
+    expect(wide.width).toBeLessThan(1920);
+    expect(wide.y).toBeLessThan(200);
+    // A small phone is drawn at 100% and centred, not blown up.
+    await pickDevice(page, 'iphone-se');
+    await expect.poll(async () => Math.round((await frame.boundingBox())!.width)).toBe(375);
+    // The keys too.
+    await page.keyboard.press('1');
+    await expect
+      .poll(async () => Math.round((await frame.boundingBox())!.width))
+      .toBeLessThan(1440);
+    expectNoPageErrors(pageErrors);
+  });
+
   test('remembers the device per site across a reload, and the selector names it', async ({
     page,
     pageErrors,
   }) => {
     await startSite(page, { blank: true });
-    const device = toolbar(page).getByRole('button', { name: /^Device: / });
+    const device = page.getByRole('button', { name: /^Device: / });
     await pickDevice(page, 'ipad');
     await expect(device).toHaveAccessibleName('Device: iPad, 820 by 1180, Tablet');
     await expect(page.locator('[data-site-page] [data-site-frame="tablet"]')).toBeVisible();

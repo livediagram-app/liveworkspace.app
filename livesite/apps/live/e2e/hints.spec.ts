@@ -52,10 +52,7 @@ test.describe('Hover card', () => {
   }) => {
     await openEditor(page);
     await parkPointer(page);
-    await page
-      .getByRole('toolbar', { name: 'Site' })
-      .getByRole('button', { name: /^Device: / })
-      .hover();
+    await page.getByRole('button', { name: /^Device: / }).hover();
     const card = page.locator(HOVER_CARD);
     await expect(card).toBeVisible({ timeout: INSTANT_MS });
     await expect(card).toContainText('Desktop 1440');

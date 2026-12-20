@@ -103,7 +103,7 @@ async function tourTheChrome(page: Page): Promise<void> {
   );
   await openAndClose(
     page,
-    () => bar.getByRole('button', { name: /^Device: / }).click(),
+    () => page.getByRole('button', { name: /^Device: / }).click(),
     undefined,
     page.getByRole('dialog', { name: /^Device: / }),
   );
