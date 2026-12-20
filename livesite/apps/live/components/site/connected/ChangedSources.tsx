@@ -29,7 +29,7 @@ export function ChangedSources({ sources }: { sources: readonly ChangedSource[] 
                 <p className="truncate font-medium text-slate-900 dark:text-slate-100">
                   {c.source.name || app}
                 </p>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {updatedWords(c.source.kind)}
                   {c.sectionIds.length > 1 ? ` · ${c.sectionIds.length} sections` : ''}
                 </p>

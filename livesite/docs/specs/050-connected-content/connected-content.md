@@ -214,7 +214,7 @@ connected section's **Change Source**.
   - The Publish sheet lists them under **Updated Since You Published**: each source's app logo, its name, "Updated in
     livedocuments since you published" (and how many sections show it, when more than one), and **Show**, which
     closes the sheet and selects the section on the canvas.
-  - On the canvas each such section carries a second pill under its Live badge, amber: "Updated in livedocuments
+  - On the canvas each such section carries a second pill beside its Live badge, amber: "Updated in livedocuments
     since you published" (the source's own app). The Design panel's From says the same, with **Publish to Show
     It**, which opens the Publish sheet.
   - After the publish, the live build's versions match the reads, and all three go.
