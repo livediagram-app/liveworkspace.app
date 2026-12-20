@@ -2752,6 +2752,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "DarkMode": {
+    "enum": [
+      "off",
+      "system",
+      "always"
+    ],
+    "type": "string"
+  },
   "Design": {
     "additionalProperties": false,
     "properties": {
@@ -5176,7 +5184,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/ArtKind"
       },
       "aspect": {
-        "description": "Width over height ('16/9', '4/3', '1/1', '3/4', '21/9'); absent keeps the picture's own.",
+        "description": "Width over height ('16/9', '4/3', '1/1', '3/4', '21/9'), or 'auto' for the picture's own; absent is 4:3.",
         "type": "string"
       },
       "background": {
@@ -5200,6 +5208,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         ],
         "type": "string"
       },
+      "equalHeight": {
+        "description": "A row's or grid's children all as tall as the tallest, each one's last button or link at its foot.",
+        "type": "boolean"
+      },
       "fieldKind": {
         "enum": [
           "text",
@@ -5210,6 +5222,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "string"
       },
       "fit": {
+        "description": "`cover` fills the frame, cropping the picture (Fill); `contain` shows all of it (Fit). Absent is cover.",
         "enum": [
           "cover",
           "contain"
@@ -5229,6 +5242,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "icon": {
         "type": "string"
+      },
+      "imageWidth": {
+        "description": "A fixed width in px (at most the space it sits in); absent fills the width it is given.",
+        "type": "number"
       },
       "justify": {
         "enum": [
@@ -5276,6 +5293,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "none"
         ],
         "type": "string"
+      },
+      "reverse": {
+        "description": "A row drawn right to left: its last child first (alternating feature rows). A row that becomes a column on a phone stacks in its own order, so the words still come before or after the picture the same way each time.",
+        "type": "boolean"
       },
       "spacing": {
         "$ref": "#/components/schemas/SectionSpacing"
@@ -8546,6 +8567,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "SiteTheme": {
     "additionalProperties": false,
     "properties": {
+      "dark": {
+        "$ref": "#/components/schemas/ThemePalette",
+        "description": "The dark palette, when the theme has its own (a preset's dark pair, or one chosen by hand); absent derives one from `palette` (darkPalette in ./theme.ts)."
+      },
+      "darkMode": {
+        "$ref": "#/components/schemas/DarkMode",
+        "description": "Dark Mode for Visitors; absent is off."
+      },
       "locks": {
         "description": "The palette roles Shuffle and Remix keep.",
         "items": {
