@@ -212,16 +212,15 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
       );
     }
   }
-  // Within each band: boxed elements first, then arrows on top (same
-  // z-order as the canvas); bands stack bottom -> top with frame
-  // sections behind their band-mates (docs/specs/006-document/layers.md + docs/specs/008-canvas/canvas-and-palette.md).
+  // Within each band, one pass in the canvas's paint order (docs/specs/006-document/layers.md): arrows and boxes
+  // interleave by array order, so an arrow sent behind a box stays behind it, as the PNG path draws it. Bands stack
+  // bottom -> top with frame sections behind their band-mates (docs/specs/008-canvas/canvas-and-palette.md).
   const resolveImageHref = opts.images ? (id: string) => opts.images!.get(id)?.href : undefined;
   for (const band of bands) {
-    const inner: string[] = [];
-    for (const el of band.elements) {
-      if (el.type !== 'arrow')
-        inner.push(
-          svgBoxed(el, {
+    const inner = band.elements.map((el) =>
+      el.type === 'arrow'
+        ? svgArrow(el, tab.elements, surface, tab.font, labels, undefined, els, paper, tab.finish)
+        : svgBoxed(el, {
             resolveImageHref,
             resolveIconArt: resolveIconArtLoaded,
             resolveStickerArt: resolveStickerArtLoaded,
@@ -229,16 +228,11 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
             tabFinish: tab.finish,
             sketchBackdrop: backdrops.has(el.id),
             surface,
+            // A Page's turned corner shows the paper under it, as on the canvas.
+            paper,
             ...chartInk,
           }),
-        );
-    }
-    for (const el of band.elements) {
-      if (el.type === 'arrow')
-        inner.push(
-          svgArrow(el, tab.elements, surface, tab.font, labels, undefined, els, paper, tab.finish),
-        );
-    }
+    );
     parts.push(wrapBand(layerOpacityOf(band.layer), inner));
   }
   if (iso) parts.push('</g>');
