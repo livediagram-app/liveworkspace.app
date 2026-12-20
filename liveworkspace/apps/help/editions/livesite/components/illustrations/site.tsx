@@ -245,55 +245,82 @@ export function OverridesScene() {
   );
 }
 
-const KINDS = ['Hero', 'Features', 'Work', 'Gallery', 'Team', 'Pricing'];
-const CONNECTED = ['Articles', 'Docs', 'Forms', 'Designs'];
+const BAR_KINDS = ['Hero', 'Features', 'Pricing', 'Quotes', 'More'];
+const PRICING_CARDS = ['Cards', 'Rows'];
 
-/** The Section Library: each kind previewed in the site's theme, and a Pricing section being added under the hero. */
+/** The category bar: Pricing's flyout open under it, its layouts as cards, and a Pricing section added under the
+ *  hero. */
 export function SectionLibraryScene() {
   return (
     <Scene>
-      <Card x={14} y={14} w={178} h={212} r={10}>
-        <Label x={26} y={30} size={9} weight={700} tone="muted">
-          SECTION LIBRARY
-        </Label>
-        {KINDS.map((k, i) => {
-          const x = 22 + (i % 2) * 84;
-          const y = 40 + Math.floor(i / 2) * 44;
+      <Card x={14} y={14} w={206} h={28} r={9}>
+        {BAR_KINDS.map((k, i) => {
           const on = k === 'Pricing';
           return (
             <g key={k}>
-              <rect
-                x={x}
-                y={y}
-                width={78}
-                height={38}
-                rx={6}
-                className={on ? 'fill-brand-50 stroke-brand-400' : 'fill-slate-50 stroke-slate-200'}
-                strokeWidth={on ? 1.4 : 0.75}
-              />
-              <rect x={x + 6} y={y + 6} width={30} height={4} rx={2} className="fill-slate-600" />
-              <rect
-                x={x + 6}
-                y={y + 13}
-                width={44}
-                height={3}
-                rx={1.5}
-                className="fill-slate-300"
-              />
-              <Label x={x + 6} y={y + 29} size={8} weight={600} tone={on ? 'accent' : 'body'}>
+              {on ? (
+                <rect
+                  x={20 + i * 40}
+                  y={19}
+                  width={38}
+                  height={18}
+                  rx={5}
+                  className="fill-brand-50 stroke-brand-300"
+                  strokeWidth={0.75}
+                />
+              ) : null}
+              <Label
+                x={39 + i * 40}
+                y={31}
+                anchor="middle"
+                size={8}
+                weight={600}
+                tone={on ? 'accent' : 'body'}
+              >
                 {k}
               </Label>
             </g>
           );
         })}
-        <Label x={26} y={180} size={8} weight={700} tone="muted">
-          CONNECTED
-        </Label>
-        {CONNECTED.map((c, i) => (
-          <Chip key={c} x={22 + i * 42} y={190} label={c} tone="violet" h={16} size={7} w={39} />
-        ))}
       </Card>
-      <Arrow from={[184, 140]} to={[226, 116]} kind="elbow" />
+      <Card x={74} y={48} w={146} h={150} r={10}>
+        <Label x={86} y={64} size={8} weight={700} tone="muted">
+          PRICING SECTIONS
+        </Label>
+        {PRICING_CARDS.map((c, i) => {
+          const y = 72 + i * 58;
+          const on = i === 0;
+          return (
+            <g key={c}>
+              <rect
+                x={82}
+                y={y}
+                width={130}
+                height={52}
+                rx={6}
+                className={on ? 'fill-brand-50 stroke-brand-400' : 'fill-slate-50 stroke-slate-200'}
+                strokeWidth={on ? 1.4 : 0.75}
+              />
+              {[0, 1, 2].map((n) => (
+                <rect
+                  key={n}
+                  x={90 + n * 40}
+                  y={y + 8}
+                  width={34}
+                  height={22}
+                  rx={3}
+                  className="fill-white stroke-slate-300"
+                  strokeWidth={0.6}
+                />
+              ))}
+              <Label x={90} y={y + 43} size={8} weight={600} tone={on ? 'accent' : 'body'}>
+                {c}
+              </Label>
+            </g>
+          );
+        })}
+      </Card>
+      <Arrow from={[212, 100]} to={[226, 116]} kind="elbow" />
       <SitePage x={230} y={20} w={156} h={200} at="desktop" />
       <rect
         x={230}

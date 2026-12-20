@@ -5,45 +5,49 @@ import { SectionLibraryScene } from '@/editions/livesite/components/illustration
 export const metadata = helpMetadata({
   title: 'Sections and the Section Library',
   description:
-    'Build a livesite page from sections drawn in your own theme: Hero, Features, Work, Gallery, Pricing, FAQ, Contact and more, plus connected content.',
+    'Build a livesite page from sections drawn in your own theme, added from the bar along the top: Hero, Features, Pricing, FAQ and more.',
   path: '/help/site/section-library/',
 });
 
-<ArticleLayout path="site/section-library" title="Sections and the Section Library" description="Build a page from sections, each drawn in your site’s own theme: Hero, Features, Work, Gallery and more." categoryTitle="Your Site" categorySlug="site">
+<ArticleLayout path="site/section-library" title="Sections and the Section Library" description="Build a page from sections, each drawn in your site’s own theme, added from the bar along the top." categoryTitle="Your Site" categorySlug="site">
 
 A page is a run of **sections**: full-width bands from top to bottom, such as a hero, a gallery or a pricing table. Inside a section, its contents are laid out with auto layout in rows, columns and grids, so a section stays tidy at every [breakpoint](/help/site/breakpoints-and-overrides/).
 
-<Figure caption="The Section Library, each kind previewed in the site's theme, and a Pricing section being added under the hero.">
+<Figure caption="Pricing open on the bar, its layouts as cards, and a Pricing section being added under the hero.">
   <SectionLibraryScene />
 </Figure>
 
-## The Section Library
+## The Bar Along the Top
 
-Open the **Section Library** from the left rail; on a phone it opens as a sheet from the bottom. On the left are the kinds of section, each with how many layouts it has:
+Every kind of section has its own button on the bar at the top of the canvas, the most used first:
 
-**Hero**, **Features**, **Work**, **Text**, **Gallery**, **Testimonials**, **Team**, **Pricing**, **FAQ**, **Contact**, **Call to Action**, **Logos** and **Stats**, then **Header** and **Footer**.
+**Hero**, **Features**, **Pricing**, **Quotes** (testimonials), **Action** (a call to action), **Contact**, **FAQ**, **Gallery**, **Text**, **Work**, **Team**, **Logos** and **Stats**, then **Header** and **Footer**.
 
-Choose a kind and its layouts show on the right, each drawn live in your site's own theme, never as a grey placeholder. A layout already on the page says **In Use**. A new section starts with real sentences for you to replace, never lorem ipsum.
+When the window is too narrow for them all, the last ones move into **More Categories** at the bar's end. On a tablet the buttons show their pictures without names, and on a phone you swipe the bar sideways. **More Categories** also holds the **Connected** kinds and your **Saved** components.
 
-Under **Connected**: **Articles**, **Docs**, **Forms** and **Designs**, filled from your other apps. A connected kind asks what to connect first. See [Connected Content](/help/site/connected-content/).
+Press a kind and its layouts open under it as cards, each with a line saying what it holds. Point at a card and a preview beside it draws the section in your site's own theme, never as a grey placeholder. A layout already on the page says **In Use**. A new section starts with real sentences for you to replace, never lorem ipsum.
+
+Under **Connected** in More Categories: **Articles**, **Docs**, **Forms** and **Designs**, filled from your other apps. A connected kind asks what to connect first. See [Connected Content](/help/site/connected-content/).
 
 ## Adding a Section
 
-- **Press** a layout to add it after the selected section, or at the end of the page (above the footer) when nothing is selected. It is selected and scrolled to, and the library stays open for the next.
-- **Drag** a layout onto a page: a line shows between sections where it will land.
-- Between sections on the canvas, **Add Section** opens the library aimed at that place.
-- **Describe a New One**: write a line, such as "a menu with prices in two columns", and Ask AI picks a kind and a layout and writes its words. It shows only when you have AI access.
+- **Press** a card to add it after the selected section, or at the end of the page (above the footer) when nothing is selected. The line under the cards says where it will go. It is added to the page named in the menu card at the top left, then selected and scrolled to.
+- **Drag** a card onto a page: a line between sections says where it will land, such as **Drops Before Features**.
+- Between sections on the canvas, **Add Section** lists the kinds; choose one and its cards open, aimed at that place.
+- **Describe a New One**, in More Categories: write a line, such as "a menu with prices in two columns", and Ask AI picks a kind and a layout and writes its words. It shows only when you have AI access.
+
+With the keyboard, move along the bar with the arrow keys, press **Enter** to open a kind, and **Escape** to close it.
 
 ## Swap Layout
 
-Each kind comes in several layouts, such as a hero with its picture beside the words or behind them. **Swap Layout**, on the section's toolbar, rebuilds the section as the kind's next layout and keeps its words and pictures, as one undo step. [Theme Studio](/help/site/theme-studio/)'s Shuffle can do the same for every section at once.
+Each kind comes in several layouts, such as a hero with its picture beside the words or behind them. **Swap Layout**, on the section's toolbar, rebuilds the section as the kind's next layout and keeps its words and pictures, as one undo step. **Shuffle**, at the end of the bar, gives the whole site a fresh look at once; see [Theme Studio](/help/site/theme-studio/#shuffle-and-remix).
 
 ## The Header and Footer
 
-A site has one **header** and one **footer**, shown on every page: edit them once and every page shows the change. Choosing a Header or Footer layout from the library replaces the site's own and keeps its words.
+A site has one **header** and one **footer**, shown on every page: edit them once and every page shows the change. Choosing a layout under **Header** or **Footer** replaces the site's own and keeps its words.
 
 ## Making Your Own
 
-A section you build and want to reuse can become a [component](/help/site/components/), placed on any page and changed in one place.
+A section you build and want to reuse can become a [component](/help/site/components/), placed on any page and changed in one place. Your components are under **Saved** in More Categories.
 
 </ArticleLayout>
