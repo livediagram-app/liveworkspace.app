@@ -1,4 +1,4 @@
-# Local development only (docs/specs/040-publishing/hosting.md "Local development"). Copy to .dev.vars.
+# Local development only (docs/specs/040-publishing/hosting.md "Local development"). `pnpm dev` copies it to .dev.vars when there is none.
 # ?site=<name> (remembered in a cookie) and <name>.localhost:3820 pick a site; never set in a deployed Worker.
 LOCAL_HOSTS=true
 # The local api, which takes reports (`corepack pnpm --filter @livesite/api dev`).
