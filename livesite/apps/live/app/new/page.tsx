@@ -245,12 +245,14 @@ export default function NewDesignPage() {
         debugLog(`[new] background identity failed: ${String(err)}`),
       );
     }
-    // The template's tabs, or one blank tab: its start open unless a blank was asked for (new-design-content.ts).
+    // The template's tabs, or one blank tab: its start open unless a blank was asked for, which opens on the Blank
+    // Site (new-design-content.ts).
     const { tabs, tab } = await newDesignContent({
       templateKind,
       themeId,
       tabId,
       templateChosen: templateKind !== null || startsBlank,
+      ...(startsBlank ? { blankSite: { name: designName } } : {}),
     });
     try {
       if (offline) {

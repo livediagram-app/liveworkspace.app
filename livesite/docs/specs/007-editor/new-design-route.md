@@ -211,9 +211,11 @@ Every answer a creation step could ask (name, store, folder, theme) has a later,
 ## Start Blank
 
 **Start Blank** is the name of the `?blank=1` link (Explorer Home's first-run blanks) and of the public sites'
-`/new?start=blank` ([Marketing site](../019-marketing/marketing-site.md#start-blank)). Both make a blank design whose
-start is already closed (`newDesignStartsBlank`, `closeStartForBlank`), so whoever asked for a blank is not shown
-templates.
+`/new?start=blank` ([Marketing site](../019-marketing/marketing-site.md#start-blank)). Both make a site whose first tab
+already holds the Blank Site, the one Start a Site's **Blank Site** makes (one empty Home page, a header and a footer,
+in the default theme; `newDesignContent`'s `blankSite`), with its start closed (`newDesignStartsBlank`,
+`closeStartForBlank`), so whoever asked for a blank opens on an empty site and is not shown templates or Start a Site
+([Site editor](../004-interface-design/site-editor.md)).
 
 - The placement context params compose with it (`/new?blank=1&folder=<id>`, `/new?blank=1&team=<id>`), so a caller
   can Start Blank straight into a folder or team.
@@ -311,7 +313,7 @@ create into a team has succeeded, never on a refused one ([Telemetry](../017-tel
 - `/design/shared?s=<code>` (visitor) → the editor and the name prompt.
 - An unknown address → Page Not Found, no API call; a missing design → Design Not Found.
 - `/new` → created at once, Offline for a guest, filed in the signed-in person's default folder for it.
-- `/new?blank=1` → a blank design, its start closed; `/new?blank=1&folder=<id>` files it into that folder.
+- `/new?blank=1` → a site on the Blank Site, its start closed; `/new?blank=1&folder=<id>` files it into that folder.
 - `/new?template=not-a-kind` → a design that opens on its start.
 - `/new?q=logo` → the new design's start opens with its search reading "logo".
 - A refused placement → the Placement refused card; Choose another place → `/new` without the placement.

@@ -56,7 +56,10 @@ The chrome is the platform's, in the same places as every editor:
 | Bottom       | The tab strip                                                                                                                                                          |
 | Bottom right | Undo and Redo, Tools, Zoom                                                                                                                                             |
 
-A tab with no site yet shows **Start a Site** (an Editor's) in place of the toolbar's work.
+A tab with no site yet shows **Start a Site** (an Editor's) in place of the toolbar's work. A Start Blank (`/new?blank=1`,
+`/new?start=blank`) never does: it opens on the Blank Site already made ([New design route](../007-editor/new-design-route.md)
+"Start Blank"). **Cancel** puts Start a Site away until the tab is opened again, leaving the tab's wireframe pages and
+the palette.
 
 ### Pages
 

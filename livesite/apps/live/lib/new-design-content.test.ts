@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { newDesignContent } from './new-design-content';
+
+// Start Blank (docs/specs/007-editor/new-design-route.md "Start Blank"): whoever asked for a blank opens on the Blank
+// Site, never on Start a Site's templates; every other new design opens with no site, so Start a Site offers them.
+describe('new design content', () => {
+  it('puts the Blank Site on the first tab of a Start Blank', async () => {
+    const { tabs, tab } = await newDesignContent({
+      templateKind: 'blank',
+      themeId: 'brand',
+      tabId: 't1',
+      templateChosen: true,
+      blankSite: { name: 'Untitled site' },
+    });
+    expect(tab.id).toBe('t1');
+    expect(tab.site?.settings.name).toBe('Untitled Site');
+    expect(tab.site?.pages.map((p) => p.route)).toEqual(['/']);
+    expect(tabs?.[0]).toBe(tab);
+  });
+
+  it('names the Blank Site after a named design', async () => {
+    const { tab } = await newDesignContent({
+      templateKind: null,
+      themeId: 'brand',
+      tabId: 't1',
+      blankSite: { name: 'Corner Bakery' },
+    });
+    expect(tab.site?.settings.name).toBe('Corner Bakery');
+  });
+
+  it('makes no site for a design that opens on Start a Site', async () => {
+    const { tab } = await newDesignContent({
+      templateKind: null,
+      themeId: 'brand',
+      tabId: 't1',
+      templateChosen: false,
+    });
+    expect(tab.site).toBeUndefined();
+  });
+
+  // Start a Site's Cancel leaves the tab's wireframe pages: livesite never makes a page-less board.
+  it('opens a design with no template in Pages, its start still to come', async () => {
+    const { tabs, tab } = await newDesignContent({
+      templateKind: null,
+      themeId: 'brand',
+      tabId: 't1',
+      templateChosen: false,
+    });
+    expect(tabs).toBeNull();
+    expect(tab).toMatchObject({ id: 't1', name: 'Tab 1', opensIn: 'pages', elements: [] });
+    expect(tab.templateChosen).toBeUndefined();
+  });
+});
