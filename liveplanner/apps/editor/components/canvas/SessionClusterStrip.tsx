@@ -309,7 +309,7 @@ function TimerClockSegment({
 }) {
   const now = useNow(timer.running);
   const done = timerDone(timer, now);
-  const clock = formatTimerClock(timerDisplayMs(timer, now));
+  const clock = formatTimerClock(timerDisplayMs(timer, now), timer.mode);
   const kind = timer.mode === 'countdown' ? 'Timer' : 'Stopwatch';
   const button = (
     <button

@@ -54,8 +54,11 @@ export function timerDone(timer: TabTimer, now: number): boolean {
 // m:ss readout for a timer's display ms — the one formatting rule the
 // Session strip's Timer button (live ticking clock) and the Session tools
 // section (static snapshot) share; each used to carry its own copy.
-export function formatTimerClock(ms: number): string {
-  const s = Math.round(ms / 1000);
+// A countdown rounds up and a stopwatch down, as clocks do: rounded to the
+// nearest second, a countdown read 0:00 for its last half second while still
+// running (no flash, no "Time's up"), and a stopwatch read 0:01 at half a second.
+export function formatTimerClock(ms: number, mode: TimerMode = 'countdown'): string {
+  const s = mode === 'countdown' ? Math.ceil(ms / 1000) : Math.floor(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 

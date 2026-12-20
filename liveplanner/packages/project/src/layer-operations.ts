@@ -4,6 +4,7 @@ import { arrowReferencesAny } from './arrow-rebind';
 import {
   DEFAULT_LAYER_ID,
   DEFAULT_LAYER_NAME,
+  isLayerLocked,
   isLayerVisible,
   layerElementCounts,
   resolveLayerId,
@@ -239,7 +240,12 @@ function layerEdgeMove(tab: Tab, ids: ReadonlySet<ElementId>, edge: 'front' | 'b
   let ls = t.layers!;
   const edgeLayer = edge === 'front' ? ls[ls.length - 1]! : ls[0]!;
   const edgeBand = t.elements.filter((el) => resolveLayerId(el.layerId, ls) === edgeLayer.id);
-  const edgeIsForeign = edgeBand.some((el) => !selected.has(el.id));
+  // A hidden or locked edge layer is never the target, empty or not: the selection would vanish from view or be
+  // frozen there (docs/specs/006-project/layers.md). A fresh layer beyond it takes the selection instead.
+  const edgeIsForeign =
+    !isLayerVisible(edgeLayer) ||
+    isLayerLocked(edgeLayer) ||
+    edgeBand.some((el) => !selected.has(el.id));
   const allOnEdge = t.elements.every(
     (el) => !selected.has(el.id) || resolveLayerId(el.layerId, ls) === edgeLayer.id,
   );

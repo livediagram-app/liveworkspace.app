@@ -204,6 +204,25 @@ describe('bring to front / send to back as layer moves', () => {
     expect((out.elements.find((e) => e.id === 'b') as ShapeElement).layerId).toBe('empty-top');
   });
 
+  it('never moves the selection onto an empty edge layer that is hidden or locked', () => {
+    const hidden = tab(
+      [box('a'), box('b')],
+      [L(DEFAULT_LAYER_ID), { ...L('shut'), visible: false }],
+    );
+    const front = bringElementsToFrontLayer(hidden, new Set(['a']));
+    expect(layerIds(front).slice(0, 2)).toEqual([DEFAULT_LAYER_ID, 'shut']);
+    expect(front.layers!.length).toBe(3);
+    expect((front.elements.find((e) => e.id === 'a') as ShapeElement).layerId).toBe(
+      front.layers![2]!.id,
+    );
+    const locked = tab([box('a'), box('b')], [{ ...L('shut'), locked: true }, L(DEFAULT_LAYER_ID)]);
+    const back = sendElementsToBackLayer(locked, new Set(['a']));
+    expect(back.layers!.length).toBe(3);
+    expect((back.elements.find((e) => e.id === 'a') as ShapeElement).layerId).toBe(
+      back.layers![0]!.id,
+    );
+  });
+
   it('is a no-op when the selection is already alone on the edge layer', () => {
     const t = tab([box('a'), box('b', { layerId: 'top' })], [L(DEFAULT_LAYER_ID), L('top')]);
     expect(bringElementsToFrontLayer(t, new Set(['b']))).toBe(t);

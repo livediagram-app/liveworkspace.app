@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeElement } from './index';
 import {
+  formatTimerClock,
   canCastVote,
   isVotable,
   isVotableInVote,
@@ -463,5 +464,19 @@ describe('voteResultsOf', () => {
       { id: 'a', votes: 1 },
       { id: 'item:i2', votes: 1 },
     ]);
+  });
+});
+
+describe('formatTimerClock', () => {
+  it('rounds a countdown up, so it reads 0:00 only once it is done', () => {
+    expect(formatTimerClock(400)).toBe('0:01');
+    expect(formatTimerClock(0)).toBe('0:00');
+    expect(formatTimerClock(299_600)).toBe('5:00');
+    expect(formatTimerClock(299_000)).toBe('4:59');
+  });
+
+  it('rounds a stopwatch down, so it reads 0:01 only after a second', () => {
+    expect(formatTimerClock(600, 'stopwatch')).toBe('0:00');
+    expect(formatTimerClock(61_900, 'stopwatch')).toBe('1:01');
   });
 });

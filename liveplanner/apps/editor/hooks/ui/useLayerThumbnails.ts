@@ -12,6 +12,7 @@ import {
   svgArrow,
   sketchBackdropIds,
   svgBoxed,
+  type BoxedExportOptions,
   type Element,
   type Layer,
 } from '@liveplanner/project';
@@ -46,65 +47,77 @@ export function useLayerThumbnails(
   const chartPalette = useCanvasChartPalette();
   // The tab's finish (docs/specs/008-canvas/finish.md), so a sketched layer previews sketched.
   const tabFinish = useTabFinish();
-  return useMemo(() => {
-    // The resolvers find nothing until the catalogues land; gating them on the
-    // flag makes the rebuild on landing a real input of this memo.
-    const art = iconsLoaded
-      ? { resolveIconArt: resolveIconArtLoaded, resolveStickerArt: resolveStickerArtLoaded }
-      : {};
-    if (elements.length === 0) {
-      return { thumbMarkup: new Map<string, string>(), thumbViewBox: null };
+  return useMemo(
+    () =>
+      layerThumbnailMarkup(elements, layers, {
+        // The resolvers find nothing until the catalogues land; gating them on the
+        // flag makes the rebuild on landing a real input of this memo.
+        ...(iconsLoaded
+          ? { resolveIconArt: resolveIconArtLoaded, resolveStickerArt: resolveStickerArtLoaded }
+          : {}),
+        tabFont,
+        tabFinish,
+        surface,
+        chartPalette,
+      }),
+    [elements, layers, tabFont, tabFinish, iconsLoaded, surface, chartPalette],
+  );
+}
+
+type ThumbnailOptions = Pick<
+  BoxedExportOptions,
+  'resolveIconArt' | 'resolveStickerArt' | 'tabFont' | 'tabFinish' | 'surface' | 'chartPalette'
+>;
+
+// The markup behind useLayerThumbnails, one string per layer. Within a layer, one pass in the canvas's paint order
+// (docs/specs/006-project/layers.md): arrows and boxes interleave by array order, so an arrow sent behind a box shows
+// behind it in the row's preview too, as on the canvas and in every export.
+export function layerThumbnailMarkup(
+  elements: Element[],
+  layers: Layer[],
+  opts: ThumbnailOptions,
+): { thumbMarkup: Map<string, string>; thumbViewBox: string | null } {
+  if (elements.length === 0) {
+    return { thumbMarkup: new Map<string, string>(), thumbViewBox: null };
+  }
+  const { tabFont, tabFinish, surface } = opts;
+  const markup = new Map<string, string>();
+  const labels = arrowLabelPass(elements, {
+    fontFamilyOf: (a) => arrowLabelFontStack(a, tabFont, tabFinish),
+  });
+  // Shapes something sits on keep a solid fill under Sketch, as on the canvas (sketch-backdrop.ts).
+  const backdrops = sketchBackdropIds(elements, tabFinish);
+  for (const band of layerBands(elements, layers, { includeHidden: true })) {
+    const parts: string[] = [];
+    for (const el of band.elements) {
+      if (el.type === 'arrow')
+        parts.push(
+          // Breaks only around this layer's own boxes, the ones drawn here.
+          svgArrow(
+            el,
+            elements,
+            surface,
+            tabFont,
+            labels,
+            `lvd-layer-${band.layer.id}-ko-`,
+            band.elements,
+            undefined,
+            tabFinish,
+          ),
+        );
+      else if (isBoxed(el))
+        parts.push(svgBoxed(el, { ...opts, sketchBackdrop: backdrops.has(el.id) }));
     }
-    const markup = new Map<string, string>();
-    const labels = arrowLabelPass(elements, {
-      fontFamilyOf: (a) => arrowLabelFontStack(a, tabFont, tabFinish),
-    });
-    // Shapes something sits on keep a solid fill under Sketch, as on the canvas (sketch-backdrop.ts).
-    const backdrops = sketchBackdropIds(elements, tabFinish);
-    for (const band of layerBands(elements, layers, { includeHidden: true })) {
-      const parts: string[] = [];
-      for (const el of band.elements) {
-        if (el.type !== 'arrow' && isBoxed(el)) {
-          parts.push(
-            svgBoxed(el, {
-              ...art,
-              tabFont,
-              tabFinish,
-              sketchBackdrop: backdrops.has(el.id),
-              surface,
-              chartPalette,
-            }),
-          );
-        }
-      }
-      for (const el of band.elements) {
-        if (el.type === 'arrow')
-          parts.push(
-            // Breaks only around this layer's own boxes, the ones drawn here.
-            svgArrow(
-              el,
-              elements,
-              surface,
-              tabFont,
-              labels,
-              `lvd-layer-${band.layer.id}-ko-`,
-              band.elements,
-              undefined,
-              tabFinish,
-            ),
-          );
-      }
-      const opacity = layerOpacityOf(band.layer);
-      markup.set(
-        band.layer.id,
-        opacity < 1 ? `<g opacity="${r2(opacity)}">${parts.join('')}</g>` : parts.join(''),
-      );
-    }
-    const b = contentBounds(elements);
-    const pad = 8;
-    return {
-      thumbMarkup: markup,
-      thumbViewBox: `${r2(b.x - pad)} ${r2(b.y - pad)} ${r2(b.w + pad * 2)} ${r2(b.h + pad * 2)}`,
-    };
-  }, [elements, layers, tabFont, tabFinish, iconsLoaded, surface, chartPalette]);
+    const opacity = layerOpacityOf(band.layer);
+    markup.set(
+      band.layer.id,
+      opacity < 1 ? `<g opacity="${r2(opacity)}">${parts.join('')}</g>` : parts.join(''),
+    );
+  }
+  const b = contentBounds(elements);
+  const pad = 8;
+  return {
+    thumbMarkup: markup,
+    thumbViewBox: `${r2(b.x - pad)} ${r2(b.y - pad)} ${r2(b.w + pad * 2)} ${r2(b.h + pad * 2)}`,
+  };
 }
