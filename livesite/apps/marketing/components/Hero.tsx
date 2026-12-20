@@ -1,17 +1,17 @@
 import { RAIL_CLEAR_PADDING } from '@livesite/ui';
 
-import { HeroBoard } from './HeroBoard';
 import { HeroConnectors } from './HeroConnectors';
 import { HeroFan } from './HeroFan';
-import { HeroStartBoardCard, HeroStartCard } from './HeroStartCard';
+import { HeroStartCard } from './HeroStartCard';
 import { HeroSearch } from './HeroSearch';
+import { SiteScene } from './site-scene/SiteScene';
 
-// The landing page's hero (docs/specs/019-marketing/marketing-site.md "Hero"), intent-led: it asks
-// what the visitor is making and takes them straight to a starting point, so it grows with the product
-// instead of naming one kind of page. A band in the brand mark's colours (@livesite/ui hero-band.css, shared with the help centre): the promise
-// badge, the question, the template search, then a fan along its foot:
-// templates dealt every few seconds, for every visitor. From `xl` it is a moodboard instead: plain blush, the
-// copy on a clean card in the middle and a collage of templates round it (HeroBoard), the fan, dots and arrow hidden.
+// The landing page's hero (docs/specs/019-marketing/marketing-site.md "Hero"), intent-led: it asks what the visitor
+// is building and takes them straight to a starting point. A band in the brand mark's colours (@livesite/ui
+// hero-band.css, shared with the help centre): the promise badges, the question, the template search, then, below
+// `lg`, the template fan along its foot, and from `lg` a real site being built: the editor laying out a bakery's
+// home page at Desktop, Tablet and Phone, section by section, and publishing it (SiteScene), its foot running off
+// the band.
 const BADGE =
   'inline-flex items-center gap-2 rounded-full border border-(--hero-chip-border) bg-(--hero-chip-bg) px-3.5 py-1.5 text-sm font-medium text-(--hero-chip-text)';
 
@@ -19,20 +19,17 @@ export function Hero() {
   return (
     // From `sm` it fills the first screen under the header, up to a cap (hero-tall.css in
     // @liveworkspace/marketing-site), the extra shared above and below the copy; on a phone it fills the
-    // screen under the header, the fan along its foot.
-    // The band clips its sides (overflow-x), so the fan along its foot never makes a phone scroll sideways;
-    // the fan clips only its foot, the two kept apart for Safari (HeroFan.tsx).
-    <section className="hero-band hero-tall relative overflow-x-clip bg-(--hero-bg) text-(--hero-ink) max-sm:flex max-sm:min-h-[calc(100svh-72px)] max-sm:flex-col xl:[--hero-tall-floor:47.5rem] xl:[--hero-tall-above:6] xl:[--hero-tall-below:5] xl:bg-[#fdeef0] xl:dark:bg-[#0c0507]">
-      <div aria-hidden className="hero-band-dots pointer-events-none absolute inset-0 xl:hidden" />
-      {/* From `xl` this row spans the collage's cards, so only the card in it takes the pointer. */}
+    // screen under the header, the fan along its foot. The band clips its sides (overflow-x), so neither the fan
+    // nor the scene ever makes a page scroll sideways; the fan clips only its own foot (HeroFan.tsx).
+    <section className="hero-band hero-tall relative overflow-x-clip bg-(--hero-bg) text-(--hero-ink) max-sm:flex max-sm:min-h-[calc(100svh-72px)] max-sm:flex-col lg:[--hero-tall-above:1] lg:[--hero-tall-below:0.35]">
+      <div aria-hidden className="hero-band-dots pointer-events-none absolute inset-0" />
       <div
-        className={`hero-tall-copy relative z-10 mx-auto flex w-full max-w-6xl flex-col 2xl:max-w-7xl ${RAIL_CLEAR_PADDING} max-sm:flex-1 max-sm:justify-center pt-16 text-center sm:pt-36 lg:pt-44 xl:pointer-events-none xl:pt-[7.5rem] xl:pb-[6.25rem]`}
+        className={`hero-tall-copy relative z-10 mx-auto flex w-full max-w-6xl flex-col ${RAIL_CLEAR_PADDING} max-sm:flex-1 max-sm:justify-center pt-16 text-center sm:pt-36 lg:pt-16`}
       >
-        {/* The card from `xl`; plain below. */}
-        <div className="relative flex flex-col xl:pointer-events-auto xl:mx-auto xl:min-h-[33.75rem] xl:w-full xl:max-w-[42.5rem] 2xl:max-w-[50rem] xl:justify-center xl:rounded-[1.75rem] xl:border xl:border-cyan-100 xl:bg-white/95 xl:px-[3.75rem] xl:py-10 xl:shadow-[0_30px_60px_-30px_var(--hero-card-shadow)] xl:dark:border-slate-700 xl:dark:bg-slate-900/95">
-          {/* An arrow drawn on load from the end of the question down onto the search; the card has no room for it. */}
-          <HeroConnectors wide={false} />
-          {/* Two promises, each its own badge and each true today (free, MIT, no account needed). A
+        <div className="relative flex flex-col">
+          {/* An arrow drawn on load from the end of the question down onto the search. */}
+          <HeroConnectors />
+          {/* Two promises, each its own badge and each true today (free, MIT, no account needed to build). A
             phone keeps the first only, so the row stays one line. */}
           <ul aria-label="Our promises" className="flex justify-center gap-2.5">
             <li className={BADGE}>
@@ -40,32 +37,43 @@ export function Hero() {
               Free and open source
             </li>
             <li className={`${BADGE} max-sm:hidden`}>
-              <span aria-hidden className="h-2 w-2 rounded-full bg-cyan-500" />
+              <span aria-hidden className="h-2 w-2 rounded-full bg-brand-500" />
               No sign-up to start
             </li>
           </ul>
           <h1
             data-hero-anchor="title"
-            className="mx-auto mt-7 max-w-4xl text-balance sm:mt-8 text-[clamp(2.5rem,7vw,5rem)] font-semibold xl:text-[4.25rem] 2xl:text-[4.75rem] leading-[1.02] tracking-tight"
+            className="mx-auto mt-7 max-w-4xl text-balance sm:mt-8 text-[clamp(2.5rem,7vw,5rem)] font-semibold leading-[1.02] tracking-tight"
           >
             What are you building today?
           </h1>
           <p
             data-hero-anchor="lead"
-            className="mx-auto mt-6 sm:mt-7 max-w-2xl text-pretty xl:max-w-[35rem] 2xl:max-w-[40rem] text-lg leading-relaxed text-(--hero-muted) sm:text-xl"
+            className="mx-auto mt-6 sm:mt-7 max-w-2xl text-pretty text-lg leading-relaxed text-(--hero-muted) sm:text-xl"
           >
-            Pick a starting point and lay out every page of your site, at desktop, tablet and phone
-            sizes, then share one link and finish it together.
+            Lay out every page of your website at desktop, tablet and phone, give it a look that is
+            yours, fill it from the work your team already keeps, and publish it at a free address.
           </p>
           <HeroSearch />
         </div>
       </div>
-      {/* The fan below `xl`; hidden, it never swaps (it holds off screen). */}
-      <div className="xl:hidden">
+      {/* Below `lg`, the template fan; hidden, it never swaps (it holds off screen). */}
+      <div className="lg:hidden">
         <HeroFan start={<HeroStartCard />} />
       </div>
-      {/* Last in the tree, so its shuffle runs after the fan's; it sits behind the copy (z-10). */}
-      <HeroBoard start={<HeroStartBoardCard />} />
+      {/* From `lg`, the site being built, its top half showing and the rest running off the band. */}
+      <div
+        className={`relative z-0 mx-auto hidden w-full max-w-6xl lg:block ${RAIL_CLEAR_PADDING} 2xl:max-w-7xl`}
+      >
+        <div className="relative h-[clamp(20rem,36vw,32rem)] overflow-hidden rounded-t-2xl">
+          <SiteScene scene="hero" play="load" />
+          {/* The window runs off the band: its foot fades into the page below rather than stopping on a cut. */}
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 bg-linear-to-b from-transparent to-slate-50 dark:to-slate-950`}
+          />
+        </div>
+      </div>
     </section>
   );
 }

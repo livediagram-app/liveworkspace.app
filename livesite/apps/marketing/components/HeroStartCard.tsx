@@ -1,8 +1,6 @@
 import { ctaHref } from '@livesite/api-schema';
 import { templateCreateHref } from '@livesite/templates';
-import type { CSSProperties } from 'react';
 import { createLabelPrefix } from '@/lib/create-label';
-import { BOARD_CARD, boardX, boardY } from './hero-board-card';
 
 // The blank site's card in the hero's fan (docs/specs/019-marketing/marketing-site.md "Hero"): a card among the
 // template cards, held still in the middle, that opens a new site on its first page at the three sizes it is laid out
@@ -55,33 +53,6 @@ export function HeroStartCard() {
       </span>
       <span className="block h-20 overflow-hidden rounded-lg bg-slate-50 p-2 sm:h-32 sm:rounded-xl sm:p-3">
         <Breakpoints className="h-full" />
-      </span>
-    </a>
-  );
-}
-
-// The same card pinned to the moodboard from `xl` (HeroBoard): a white card, the drawing over its title.
-export function HeroStartBoardCard() {
-  return (
-    <a
-      href={ctaHref(templateCreateHref(BLANK_SITE), 'Home.HeroBlank')}
-      className={BOARD_CARD}
-      // Top right of the board, where a template card was (HeroBoard's SLOTS).
-      style={
-        {
-          left: boardX(25, 1.5),
-          top: boardY(2.5, 0.1),
-          width: '12.5rem',
-          '--tilt': '0deg',
-        } as CSSProperties
-      }
-    >
-      <span className="block aspect-[8/5] overflow-hidden rounded-[0.5625rem] bg-slate-50 p-3">
-        <Breakpoints className="h-full" />
-      </span>
-      <span className="truncate px-1 pb-0.5 text-[0.8125rem] font-semibold">
-        <span className="sr-only">{createLabelPrefix(TITLE)}</span>
-        {TITLE}
       </span>
     </a>
   );

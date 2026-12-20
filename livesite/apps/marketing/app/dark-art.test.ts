@@ -107,10 +107,10 @@ describe('mock-up palette, dark half', () => {
 describe('hero window veil', () => {
   it('fades to the dark page colour in dark appearance', () => {
     const pageDark = read('app/layout.tsx').match(/<body[^>]*\b(dark:bg-slate-\d+)/)?.[1];
-    const veil = read('components/hero-editor-window.tsx').match(
-      /className=\{`pointer-events-none absolute inset-0 z-20 ([^`$]*)/,
+    const veil = read('components/Hero.tsx').match(
+      /className=\{`pointer-events-none absolute inset-x-0 bottom-0 z-20 ([^`$]*)/,
     )?.[1];
     expect(pageDark).toBeTruthy();
-    expect(veil?.split(' ')).toContain(pageDark);
+    expect(veil?.split(' ')).toContain(pageDark?.replace('bg-', 'to-'));
   });
 });
