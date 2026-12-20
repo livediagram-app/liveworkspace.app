@@ -6,6 +6,7 @@ import {
   applyAlpha,
   safeCssColor,
   scaleBackgroundSize,
+  surroundPatternScale,
   svgTileUrl,
 } from '@liveworkspace/workbench/lib/canvas-backgrounds';
 
@@ -29,10 +30,15 @@ export function tabBackgroundStyle(
   patternColor: string,
   backgroundOpacity = 1,
   patternScale = 1,
+  // Given by a canvas drawing its floor in world space: the tiles scale with it and grow in whole doublings at a
+  // far zoom rather than crowd (surroundPatternScale). A floor or motif has no dot to keep in place, so unlike
+  // the shared grid it needs no shift.
+  zoom?: number,
 ): React.CSSProperties {
   const style = patternStyleFor(pattern, offset, backgroundColor, patternColor, backgroundOpacity);
-  if (patternScale !== 1 && typeof style.backgroundSize === 'string') {
-    style.backgroundSize = scaleBackgroundSize(style.backgroundSize, patternScale);
+  const scale = zoom === undefined ? patternScale : surroundPatternScale(patternScale, zoom);
+  if (scale !== 1 && typeof style.backgroundSize === 'string') {
+    style.backgroundSize = scaleBackgroundSize(style.backgroundSize, scale);
   }
   return style;
 }

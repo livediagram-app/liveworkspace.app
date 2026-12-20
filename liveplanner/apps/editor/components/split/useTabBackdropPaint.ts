@@ -23,7 +23,8 @@ export function useTabBackdropPaint(tab: Tab): TabBackdropPaint {
         backdrop.backgroundColor,
         backdrop.patternColor,
         backdrop.backgroundOpacity ?? 1,
-        scale * k,
+        scale,
+        k,
       ),
     [backdrop, scale],
   );
