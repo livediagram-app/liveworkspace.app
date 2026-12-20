@@ -3,6 +3,7 @@
 Follow the references below only as needed; never upfront.
 
 - ./design-principles.md - before designing any screen: the principles every interface decision answers to
+- ./device-preview.md - when choosing which device the site editor draws a page on, its sizes and sources, or the device selector
 - ./site-editor.md - when working on the site editor's layout: pages as routes at three breakpoints, the panels, Theme Studio, the Section Library, Connect Content, Publish, and the editor on desktop, tablet and phone
 - ./appearance.md - when touching light / dark / system: one origin-wide setting, the no-flash boot script, the header toggle
 - ./color-scheme.md - when working on Theme: Brand color and visual design tokens

@@ -1,7 +1,7 @@
 # The Section Library
 
-Where a page's sections come from: the **kinds** of section, each one category of the editor's category bar, and each
-kind's **variants**, cards in its flyout with a live preview in the site's own theme
+Where a page's sections come from: the **kinds** of section, gathered into five galleries on the editor's category
+bar, and each kind's **variants**, cards in its gallery, each always showing a live preview in the site's own theme
 ([Site editor](../004-interface-design/site-editor.md) "The category bar"). One press inserts one; a drag drops it
 where the pointer lets go. Code: `packages/templates/src/site/`.
 
@@ -67,20 +67,26 @@ The library has no panel of its own: the category bar is the library ([Site edit
 "The category bar"). The Section Library panel the toolbar's Add Section used to open is retired; everything it did
 is in the bar, so nothing keeps it reachable.
 
-- **A kind's flyout**: its variants as cards (glyph, name, **In Use** when the current page shows it, blurb). Pointing
-  at a card draws it beside the flyout, a live render of the variant at Desktop width in the site's theme, the same
-  render the tiles drew (`previewRender`, cached per variant and theme). The preview's code loads only when a
-  preview is first shown.
+- **The galleries**: Heroes (Hero, Header), Content (Features, Text, Gallery, Work, Team, FAQ), Proof (Testimonials,
+  Logos, Stats), Conversion (Pricing, Call to Action, Contact) and Footers (Footer) on the bar, and Connected
+  (Articles, Docs, Forms, Designs) in More (`SITE_GALLERIES`, `apps/live/components/site/bar/site-galleries.ts`).
+  Every kind is in exactly one gallery.
+- **A gallery's flyout**: its kinds down the side, the open kind's variants as cards two across. Each card always
+  shows its preview over its name, **In Use** when the current page shows it, and its blurb: a live render of the
+  variant at Desktop width in the site's theme (`previewRender`, cached per variant and theme), drawn only for the
+  open kind, so opening a gallery renders its first kind's few variants and no more. The preview's code loads with the
+  first gallery opened.
 - **Press** a card: the section goes at the aimed place (an Add Section line's), else after the selected section on
   the current page, else at the end of the current page (before the footer) (`placementFor`); it is selected and the
   flyout closes. **Drag** a card onto the page's frame: it lands before the section whose middle is below the
   pointer, else at the end, and while it is over the frame a line there reads **Drops Before &lt;Kind&gt;** or **Drops
   at the End**.
 - Each page's **Add Section** line opens a menu of the kinds at its pill, aimed at that place; choosing a kind opens
-  its flyout.
-- **Saved**, in More with its count: the site's saved components as cards, inserted the same way (not draggable).
-- **Connected**, in More: Articles, Docs, Forms and Designs; a card's preview draws sample content, and inserting
-  one opens Connect Content.
+  its gallery with that kind open.
+- **Saved**, in More with its count: the site's saved components as preview cards, grouped down the side by kind,
+  inserted the same way (not draggable).
+- **Connected**, in More: a gallery of Articles, Docs, Forms and Designs; a card's preview draws sample content, and
+  inserting one opens Connect Content.
 - **Describe a New One**, in More where AI can be reached: its flyout holds the line of words ("a menu with prices in
   two columns") sent through AI with the kinds and variants as context ([Describing with AI](site-ai.md)); the answer
   names a kind, a variant and content, and is inserted like a card. Only an Editor sees it.

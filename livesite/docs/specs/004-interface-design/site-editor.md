@@ -8,22 +8,26 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 
 ## The canvas
 
-- The canvas draws **one page at one breakpoint**: the current page (the one picked in the Pages sidebar) in one
-  frame, **Desktop 1440**, **Tablet 834** or **Phone 402**, never all three at once (Thomas, 2026-12-20: "one at a time
-  and a way for the user to switch what they look at"). Desktop is 1440, the common desktop and laptop CSS width, so
-  the frame is representative of what most visitors see.
-- **The breakpoint switch** is in the site toolbar: Desktop, Tablet and Phone as a segmented control with a device
-  icon each (`SiteFrameSwitch`). The keys **1**, **2** and **3** pick them, and the command palette has **Show
+- The canvas draws **one page on one device**: the current page (the one picked in the Pages sidebar) in one frame,
+  never several at once (Thomas, 2026-12-20: "one at a time and a way for the user to switch what they look at"). It
+  opens on **Desktop 1440**, the common desktop and laptop CSS width, so the frame is representative of what most
+  visitors see.
+- **The device selector** is the first thing on the site toolbar, at its far left: one dropdown of devices (Desktop,
+  Widescreen, Ultrawide, Laptop, iPads, iPhones including the iPhone Duo folded and open, Pixel, Galaxy), grouped by
+  the breakpoint each falls in, with Portrait and Landscape and a Custom size ([Device preview](device-preview.md)).
+  The keys **1**, **2** and **3** show Desktop 1440, iPad Pro 11" and iPhone 17, and the command palette has **Show
   Desktop**, **Show Tablet** and **Show Phone**. The choice is remembered per person per site, in this browser
-  (`livesite:frame:<site id>`); a phone opens on Phone whatever it remembers, with the same switch.
-- **The breakpoint shown is the breakpoint edited**: the Design panel's Desktop, Tablet and Phone tabs and the switch
-  are one setting, so choosing either moves both. Switching keeps the selected section in view (its top brought just
-  under the chrome); with nothing selected the page is framed afresh.
+  (`livesite:frame:<site id>`); a phone opens on iPhone 17 unless it remembers a phone.
+- **The breakpoint shown is the breakpoint edited**: the selector is the one place that chooses it. The right panel
+  edits whichever of Desktop, Tablet and Phone the device shown falls in, and says which in one quiet line ("Right
+  panel" below). Changing device keeps the selected section in view (its top brought just under the chrome); with
+  nothing selected the page is framed afresh.
 - The frame is a live render of the page: the same HTML and CSS the published site gets
   ([The site model](../030-site/site-model.md) "Rendering"), in a shadow root so the editor's styles and the site's
-  never meet, as tall as the page. Links in it never navigate. Over it, at screen size, a quiet line names the page,
-  the breakpoint and its width ("Home · Desktop 1440"); the route is in the Pages sidebar.
-- A screen reader reads the page as a region named for it ("Home at Desktop Width"). The page's links, buttons and
+  never meet, as tall as the page, the device's height marked on it as the fold. Links in it never navigate. Over it,
+  at screen size, a quiet line names the page, the device and the breakpoint with its width ("Home · iPhone 17 · Phone
+  402"); the route is in the Pages sidebar.
+- A screen reader reads the page as a region named for it ("Home at Phone Width, on iPhone 17"). The page's links, buttons and
   fields take no Tab stop in the frame: Tab moves through the editor.
 - A press selects a node (or, on a section's own space, the section), outlined. A double press on words (a text, a
   button, a link) types into them in place; Enter (Shift+Enter for a new line in a paragraph) or a press elsewhere
@@ -40,13 +44,13 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
   (the toolbar, the corner cards and a standing tray under the toolbar), measured as drawn (`topClearance`), and clear
   of the Pages sidebar at the left and the right panel at the right (`siteSideInsets`).
 - **A selected section's toolbar is clear of the chrome too.** The section toolbar sits above its section, so a
-  section brought into view by selection (a press on it in the Pages sidebar, or a switch of breakpoint) comes to
+  section brought into view by selection (a press on it in the Pages sidebar, or a change of device) comes to
   below the top chrome by the toolbar's own height and gap as well (`sectionToolbarRoom`, measured from the toolbar as
   drawn, 46 px before it is): the toolbar's top never sits under the site's top toolbar. A comment's thread does not
   add it, as its popover is placed by `topClearance` alone.
 - Export draws the site's pages, not the canvas: each page at Desktop, Tablet or Phone as PNG or PDF, the same render
   the frame draws ([Exporting a site](../020-import-export/site-export.md)).
-- Performance: the canvas draws one frame, so a page change, a breakpoint switch or an edit renders one page once. A
+- Performance: the canvas draws one frame, so a page change, a device change or an edit renders one page once. A
   frame patches only the sections whose HTML changed; a section's render is cached on its object, so an edit renders
   one section and a theme change renders none (the theme is CSS variables). Each section render is measured as
   `livesite:render-section`, and a breakpoint switch as `livesite:switch-frame`.
@@ -56,7 +60,7 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 - Hovering a section draws the **Add Section** line under it (over the header: at the top of the page; over the
   footer: at its end), a dashed line across the frame with an Add Section pill. The pill aims the next section at
   that place and opens a menu of every kind at the pill, the same rows as the bar's More (the kinds, then Connected,
-  then Saved): choosing one opens that kind's flyout under the category bar, still aimed there, so a press on a card
+  then Saved): choosing one opens the gallery that holds that kind, with it open, still aimed there, so a press on a card
   inserts at the line and the flyout's footer names the place ("Click to add it before Features"). Closing the
   flyout or the menu drops the aim. Leaving the frame puts the line away, and it shows only over a frame at least 160 px wide on
   screen (`ADD_LINE_MIN_FRAME_PX`): zoomed further out, its screen-sized pill would cover the frame.
@@ -81,14 +85,14 @@ One page preview in the middle, a **Pages sidebar** down the left and the **righ
 pair around the frame (Thomas, 2026-12-20). There is no bottom bar and no tab strip: a livesite item is one site
 ("One site, one tab" below).
 
-| Where        | What                                                                                                                                                                                                        |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Top left     | The brand mark, the site's name (press to rename) and the menu, heading the Pages sidebar as its top row                                                                                                    |
-| Left         | The Pages sidebar, full height: the site map, Add Page, and at its foot the editor's own controls (Learn, Tools, Settings, Send Feedback, notifications, Light and Dark)                                    |
-| Top centre   | The site toolbar, centred over the frame: the **category bar** (the section kinds, More), then the Desktop, Tablet and Phone switch and Preview Dark while the theme's Dark Mode for Visitors is not Always |
-| Top right    | Who is here (presence avatars), Publish, Share and the account, heading the right panel as its top row while it is open, a card of their own while it is not                                                |
-| Right        | The right panel while something is selected (Design) or Style is open                                                                                                                                       |
-| Bottom right | Undo and Redo, the pinned tools, **Style**, Zoom                                                                                                                                                            |
+| Where        | What                                                                                                                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Top left     | The brand mark, the site's name (press to rename) and the menu, heading the Pages sidebar as its top row                                                                                                                  |
+| Left         | The Pages sidebar, full height: the site map, Add Page, and at its foot the editor's own controls (Learn, Tools, Settings, Send Feedback, notifications, Light and Dark)                                                  |
+| Top centre   | The site toolbar, centred over the frame: the **device selector** at its far left, then the **category bar** (five galleries of sections, More), then Preview Dark while the theme's Dark Mode for Visitors is not Always |
+| Top right    | Who is here (presence avatars), Publish, Share and the account, heading the right panel as its top row while it is open, a card of their own while it is not                                                              |
+| Right        | The right panel while something is selected (Design) or Style is open                                                                                                                                                     |
+| Bottom right | Undo and Redo, the pinned tools, **Style**, Zoom                                                                                                                                                                          |
 
 A tab with no site yet shows **Start a Site** (an Editor's) in place of the toolbar's work. A Start Blank (`/new?blank=1`,
 `/new?start=blank`) never does: it opens on the Blank Site already made ([New design route](../007-editor/new-design-route.md)
@@ -99,39 +103,45 @@ Cancel never leaves a tab there. One Undo takes the Blank Site back off, and Sta
 ### The category bar
 
 livediagram's category bar (`CategoryBarButtons`, `CategoryBarFlyout` and `CategoryBarMore` in
-`@liveworkspace/workbench/components/palette`), with the section kinds as its categories. It is how sections are
-added: the Section Library's kinds and variants, each kind one category ([The Section Library](../030-site/section-library.md)).
+`@liveworkspace/workbench/components/palette`), with the Section Library's kinds gathered into five **galleries**
+(Thomas, 2026-12-20: "In palette categories always show the preview, like we do in livediagrams diagram category,
+then consolidate similar categories into a gallery view with the sub categories on the side"). It is how sections are
+added ([The Section Library](../030-site/section-library.md)).
 
-- **Names.** Each kind's button has its glyph and a one-word **short name**: Hero, Features, Work, Text, Gallery,
-  Quotes (Testimonials), Team, Pricing, FAQ, Contact, Action (Call to Action), Logos, Stats, Header, Footer. Its full
-  name is its accessible name and its flyout's title ("Testimonials Sections").
-- **Order.** Most used first: Hero, Features, Pricing, Quotes, Action, Contact, FAQ, Gallery, Text, Work, Team, Logos,
-  Stats, Header, Footer (`SITE_BAR_ORDER`).
-- **Fold.** The bar shows as many kinds as fit and folds the rest into **More** (`siteBarFold`, measured from the
-  bar's real widths with one ResizeObserver, as `useBarFold` is). Named while at least three named kinds fit beside
-  More, the breakpoint switch and Preview Dark (a desktop at 1280 and wider); otherwise glyphs alone, as many as fit
-  (a tablet). On a phone every kind shows named and the bar swipes sideways, Pages before it and the switch after.
-- **More** (named "More Categories" while the bar is named) lists the folded kinds, then a **Connected** group
-  (Articles, Docs, Forms, Designs), then **Saved** with its count when the site has saved components, then
-  **Describe a New One** where AI can be reached. They are never on the bar itself.
-- **A kind's flyout.** Resting on or pressing a kind opens its flyout under it, as in livediagram: its full name
-  ("Features Sections"), a line on what the kind is for, its count, then its variants as cards, each with a glyph,
-  its name, **In Use** when the current page shows it, and a one-line description. Pointing at a card (or focusing
-  it) opens a **preview** beside the flyout after a beat: the real section renderer drawing that variant at Desktop
-  width in the site's look ("Features at Desktop Width, in Your Clean SaaS Style"), with "Keeps your words when you
-  swap to it later from the section's Swap Layout." under it. On a touch screen there is no preview: a tap inserts.
-  The footer names what a press does and where: "Click to add it after Logos, or drag it onto the page."
+- **The galleries**, in the bar's order, each one word, its kinds its sub-categories (`SITE_GALLERIES`):
+
+  | Gallery    | Its kinds, down the side                 |
+  | ---------- | ---------------------------------------- |
+  | Heroes     | Hero, Header                             |
+  | Content    | Features, Text, Gallery, Work, Team, FAQ |
+  | Proof      | Testimonials, Logos, Stats               |
+  | Conversion | Pricing, Call to Action, Contact         |
+  | Footers    | Footer                                   |
+
+- **More** (named "More Categories" while the bar is named) holds **Connected** (Articles, Docs, Forms, Designs, the
+  same gallery), then **Saved** with its count when the site has saved components, then **Describe a New One** where
+  AI can be reached. A gallery the bar has no room for folds into More above them (`siteBarFold`, measured from the
+  bar's real widths with one ResizeObserver). Named while at least three galleries fit beside More and Preview Dark;
+  otherwise glyphs alone (a tablet). On a phone every gallery shows named and the bar swipes sideways, Pages before it.
+- **A gallery's flyout** is livediagram's Diagrams gallery (`PreviewGalleryTab`, 45rem): its kinds down a rail on
+  the left, each with its glyph and how many layouts it has (a row of chips on a phone), and the open kind's layouts on
+  the right as cards two across. **Every card always shows its preview**: the real section renderer drawing that
+  layout at Desktop width in the site's own style, scaled to the card, over its name, **In Use** when the current page
+  shows it, and its one-line blurb. A search at the top ("Search sections…") looks through every kind in the gallery,
+  its hits in labelled groups. The kind last opened in each gallery is remembered in this browser; the footer names the
+  pointed-at card and where a press puts it: "Click to add it after Logos, or drag it onto the page."
 - **Press** a card: the section goes where the Section Library puts it (after the selected section, else at the end
   of the current page before the footer, or at an Add Section line's place), is selected, and the flyout closes.
   **Drag** a card onto the page: the flyout fades and lets presses through, and a line across it reads
   **Drops Before Features** (or **Drops at the End**) where it will land.
-- **Closing the bar**: the Desktop, Tablet and Phone switch and Preview Dark, as before. The look is Style's, at the
-  bottom right ([Style](#style)); it is not on the bar.
-- **Keyboard and motion** are the bar's: Left and Right walk the bar and More, Down or Enter opens a kind with its
-  first card focused, the arrows move through the cards, Escape closes the flyout and hands focus back. Hover intent
-  waits 120 ms to open and 300 ms to close. Under reduced motion the flyout appears without sliding.
-- **Roles.** An Editor has all of it. A Participant browses the kinds and their previews, the cards disabled ("Only
-  an Editor can add sections"). A Viewer's bar holds the switch and Preview Dark alone.
+- **Asked for a kind** (an Add Section line's menu, the command palette's Add Section), the bar opens the gallery that
+  holds it with that kind open on the rail.
+- **Keyboard and motion** are the bar's: Left and Right walk the bar and More, Down or Enter opens a gallery with its
+  search focused, Tab reaches the rail and the cards, the arrows move through the cards, Escape closes the flyout and
+  hands focus back. Hover intent waits 120 ms to open and 300 ms to close. Under reduced motion the flyout appears
+  without sliding and the cards without their cascade.
+- **Roles.** An Editor has all of it. A Participant browses the galleries and their previews, the cards disabled
+  ("Only an Editor can add sections"). A Viewer's bar holds the device selector and Preview Dark alone.
 
 ### Joined to the corners
 
@@ -158,20 +168,26 @@ Pages button.
 
 - **A site map by route**: Home at the top with a house, then each page in the order of the site's pages, a page
   nested under the page whose route is its parent path (`/services/repairs` under `/services`; `siteMap`,
-  `packages/design/src/site/site-map.ts`). Each row shows the page's title and its path, and the current page (the one
-  in the frame) is highlighted. A page with no parent page among the site's stands at the top level.
-- **The navigation, in order**: a page in the header's navigation carries its place in it as a small number
-  (1, 2, 3 ...; the header lists the site's pages in this order); a page left out of the navigation shows an eye with
-  a line through it and its title in a quieter tone ("Hidden from Navigation" to a screen reader). A collection page
-  (`/journal/[slug]`) is never in the navigation and says so.
+  `packages/design/src/site/site-map.ts`). A page with no parent page among the site's stands at the top level.
+- **A quiet row** (Thomas, 2026-12-20: "the left sidebar with pages needs to look way better"): one line, 32 px, its
+  page glyph (the house on Home), its title, and at its right end its address's last part in a quiet tone ("/menu",
+  "/repairs" under /services; "/" on Home); the full address is in the row's hover card and its name to a screen
+  reader. The current page (the one in the frame) sits on a soft brand tint with its title in semibold and its glyph in
+  the brand colour. Rows share one left edge: a nested page steps in 16 px with a hairline guide down from its parent.
+- **The navigation**: the header lists the site's pages in the site map's order, so a row needs no number. A page left
+  out of the navigation shows an eye with a line through it in place of its address's tone, its title quieter
+  ("Hidden from Navigation" to a screen reader, its hover card saying the page is live at its address). A collection
+  page (`/journal/[slug]`) is never in the navigation and says so.
 - **Pressing a row shows that page** in the frame (and Fit frames it). The keyboard moves through the rows as a tree
   (Up and Down, Home and End, Enter shows the page).
-- **A page's sections**: a page with sections of its own has a chevron before its icon ("Show Sections of Menu"), and
-  Right and Left on its row do the same: open, it lists the page's sections in order under the row, each named by its
-  kind (Hero, Features ...), the selected one highlighted. Pressing one shows its page, selects the section and brings
+- **A page's sections**: a page with sections of its own has a small chevron before its glyph ("Show Sections of
+  Menu"), and Right and Left on its row do the same: open, it lists the page's sections in order under the row, each a
+  28 px row with its kind's glyph and name (Hero, Features ...), on the parent's guide line, the selected one
+  highlighted. Pressing one shows its page, selects the section and brings
   it into view in the frame, as a press on the frame would. The header and footer are the site's, not a page's, so
   they are not listed. Which pages are open is kept while the editor is open, not saved.
-- **Actions in place**, an Editor's, from the row's **More** menu (also a right-click on the row) and keys on the
+- **Actions in place**, an Editor's, from the row's **More** menu (its ⋯ takes the address's place while the row is
+  pointed at, focused or current, and always on a touch screen; also a right-click on the row) and keys on the
   focused row: **Page Settings** (Title, Address checked as typed with the reason when it cannot be used, Search
   Description; opens inline under the row; the current page's row has its cog), **Add Page Inside** (a child page,
   its address under this page's, starting out of the navigation because the header lists pages in one row), **Rename** (F2), **Set as Home Page**, **Duplicate Page**, **Show in Navigation** or
@@ -191,9 +207,13 @@ Pages button.
   (`livesite:pages-sidebar`). Collapsed, the menu card stands alone and Fit uses the room the sidebar gave back.
 - **Width**: 248 px at the panels' UI scale, wider on wide windows and resizable by its edge as livedocuments'
   Contents is ([Sidebar width](../../../../liveworkspace/docs/specs/011-workbench/sidebar-width.md)).
-- **Its foot** holds Add Page and the Publish line (when the site was last published, and whether there is more to publish), then the
-  editor's own controls the bottom bar held: Learn (while a tour is on offer),
-  Tools, Settings, Send Feedback, the notifications bell and Light and Dark.
+- **The head** reads **Pages** with the count beside it in a quieter tone, then Add Page and Collapse Pages, each a
+  28 px icon button with its hover card. **Add Page** also closes the list, a quiet row like the pages'.
+- **Its foot** holds the Publish line (when the site was last published, and whether there is more to publish), then
+  the editor's own controls the bottom bar held: Learn (while a tour is on offer), Tools, Settings, Send Feedback, the
+  notifications bell and Light and Dark, each a 32 px icon button, spread **evenly** across the sidebar's width with
+  the same space between every two (Thomas, 2026-12-20: "the icons are randomly spaced"), the first lined up with
+  the rows' glyphs. The bell and Light and Dark are each their own place in the row, not a pair.
 - **Phone**: no sidebar; the toolbar's **Pages** button opens the same site map as a bottom sheet
   (`SitePagesSheet`), its foot holding Add Page and the editor's controls.
 - **Participant and Viewer** see the site map read-only and move between pages with it; no More menu, no drag, no
@@ -205,11 +225,12 @@ Down the canvas's right on a desktop, joined to the corner card ("Joined to the 
 scale. It holds one thing at a time:
 
 - **Design**, while something is selected (an Editor's): titled with what is selected ("Heading in Hero", "Hero
-  Section"). At its top the **breakpoint switch**, Desktop, Tablet, Phone, the same setting as the toolbar's switch,
-  with a dot on one that holds overrides for the selection, and a line saying what an edit there does: Desktop sets
-  the base; Tablet and Phone write overrides that cascade down, and the line names what that breakpoint has of its
-  own with **Reset to Desktop**. Each setting overridden at the shown breakpoint has a dot and its own Reset to
-  Desktop.
+  Section"). It has **no Desktop, Tablet and Phone tabs** (Thomas, 2026-12-20: "I don't like how I can select desktop
+  tablet phone in the right sidebar"): it edits the breakpoint the device shown falls in, and its first line says which,
+  read only: the breakpoint as a small chip with its glyph, then what an edit there does. **Desktop**: "The base for
+  every size." **Tablet** or **Phone** with nothing of its own: "Changes here override Desktop." With overrides: a dot,
+  what it has of its own ("Own alignment and spacing") and **Reset to Desktop**. Each setting overridden at the shown
+  breakpoint keeps its dot and its own Reset to Desktop. To edit another breakpoint, choose a device in it.
 - **Style**, while it is open from the bottom-right Style button (an Editor's): see [Style](#style) below. Opening
   Style shows it in the panel's place; closing it (its X, Escape, or the Style button again) brings back Design if
   something is still selected.
@@ -217,7 +238,7 @@ scale. It holds one thing at a time:
   flyouts, which open under the bar and leave the right panel as it is: the new section is selected, so the panel
   shows its Design.
 
-Below Design's switch, only what applies: a section's **Look** (its kind's variants; choosing one swaps the layout,
+Below that line, only what applies: a section's **Look** (its kind's variants; choosing one swaps the layout,
 words kept); **Words** (text, style with how many places use it, alignment; a button's look and where it goes: a
 page, a web address or an email); **Picture** (address, description, generated art, **Size**: Fill or Fit,
 **Width**: Full Width or Fixed with its pixels, **Shape** including Original); **Layout** (Stack, Rows or Grid; every
@@ -269,7 +290,8 @@ multiple tabs"). The storage keeps the platform's shape (an item holds tabs), bu
 
 ## Keyboard
 
-**1**, **2** and **3** show Desktop, Tablet and Phone (anyone, any role). Escape steps out (words, then a node to its
+**1**, **2** and **3** show Desktop 1440, iPad Pro 11" and iPhone 17, unless the device shown is already in that
+breakpoint (anyone, any role; [Device preview](device-preview.md)). Escape steps out (words, then a node to its
 section, then nothing; it also ends Compare and closes Style). Enter types into the
 selected words. Delete removes the selected section. Alt+Up and Alt+Down move it. Mod+D duplicates it. Shift+S
 shuffles the look. **C** opens the selected section's comment thread, or with nothing selected starts comment mode
@@ -334,9 +356,9 @@ The editor is used on desktop, tablet and phone, as every liveworkspace editor i
   remembered), and the right panel floats over the frame's right side rather than keeping a lane, so the frame keeps
   a useful size.
 - **Phone** (under 640): the platform's phone chrome. The canvas draws the current page at Phone by default, the
-  toolbar holding **Pages** (the site map sheet), the category bar (every kind named; the bar swipes sideways), the
-  Desktop, Tablet and Phone switch (icons) and **Design** (the selection's settings as a bottom sheet: Look, Words,
-  Layout with On Phone). A kind's flyout lies under the bar across the screen, its cards in one column. The bottom-right
+  toolbar holding the device selector (its glyph), **Pages** (the site map sheet), the category bar (every gallery
+  named; the bar swipes sideways) and **Design** (the selection's settings as a bottom sheet: Look, Words,
+  Layout with On Phone). A gallery's flyout lies under the bar across the screen, its kinds as a row of chips over its cards, two across. The bottom-right
   cluster holds Undo and Redo, Style and Fit; Style opens as a bottom sheet. Editing words, swapping looks, adding
   sections and changing the look all work on a phone.
 
