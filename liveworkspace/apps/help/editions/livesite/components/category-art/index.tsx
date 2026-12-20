@@ -6,13 +6,10 @@ import { CollaborationArt } from './collaboration';
 import { DevelopersArt } from './developers';
 import { ExplorerArt } from './explorer';
 import { GettingStartedArt } from './getting-started';
-import { PagesArt } from './pages';
-import { PaletteArt } from './palette';
 import { PoliciesArt } from '@liveworkspace/help-site/art/scenes/policies';
 import { PrivacyAndSecurityArt } from './privacy-and-security';
 import { PublishingArt } from './publishing';
 import { SearchPanelArt } from './search-panel';
-import { SelectionModesArt } from './selection-modes';
 import { SiteArt } from './site';
 import { SupportedDevicesArt } from './supported-devices';
 import { TabsArt } from './tabs';
@@ -31,13 +28,10 @@ export const CATEGORY_ART: Record<string, ComponentType> = {
   developers: DevelopersArt,
   explorer: ExplorerArt,
   'getting-started': GettingStartedArt,
-  pages: PagesArt,
-  palette: PaletteArt,
   policies: PoliciesArt,
   'privacy-and-security': PrivacyAndSecurityArt,
   publishing: PublishingArt,
   'search-panel': SearchPanelArt,
-  'selection-modes': SelectionModesArt,
   site: SiteArt,
   'supported-devices': SupportedDevicesArt,
   tabs: TabsArt,

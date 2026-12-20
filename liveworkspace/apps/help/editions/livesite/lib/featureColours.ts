@@ -206,14 +206,11 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
 export const FEATURE_CATEGORY_HEX: Record<string, string> = {
   site: '#0e7490',
   publishing: '#4f46e5',
-  pages: '#e11d48',
   'user-interface': '#6366f1',
   canvas: '#0ea5e9',
-  palette: '#ec4899',
   tabs: '#3b82f6',
   explorer: '#64748b',
   collaboration: '#f59e0b',
   tools: '#475569',
   'search-panel': '#0891b2',
-  'selection-modes': '#8b5cf6',
 };

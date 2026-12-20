@@ -1399,14 +1399,6 @@ export const FEATURE_CATEGORY_ICONS: Record<string, ReactNode> = {
       <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
     </Glyph>
   ),
-  // Two pages, one laid over the other, the front one with a heading and lines of text.
-  pages: (
-    <Glyph>
-      <path d="M8 3h9.5A1.5 1.5 0 0 1 19 4.5V17" />
-      <rect x="5" y="6" width="11" height="15" rx="1.5" />
-      <path d="M8 10h5M8 13.5h5M8 17h3" />
-    </Glyph>
-  ),
   // A window with a title bar: the chrome around everything else.
   'user-interface': (
     <Glyph>
@@ -1419,15 +1411,6 @@ export const FEATURE_CATEGORY_ICONS: Record<string, ReactNode> = {
       <rect x="3" y="4" width="18" height="16" rx="2" />
       <rect x="6.5" y="8" width="5" height="4" rx="1" />
       <circle cx="16" cy="14.5" r="2.5" />
-    </Glyph>
-  ),
-  // Stacked swatches: the palette is a catalogue you pick from.
-  palette: (
-    <Glyph>
-      <rect x="3.5" y="4" width="8" height="6" rx="1.5" />
-      <rect x="12.5" y="4" width="8" height="6" rx="1.5" />
-      <rect x="3.5" y="14" width="8" height="6" rx="1.5" />
-      <rect x="12.5" y="14" width="8" height="6" rx="1.5" />
     </Glyph>
   ),
   // Two sheets behind a front one.
@@ -1463,14 +1446,6 @@ export const FEATURE_CATEGORY_ICONS: Record<string, ReactNode> = {
       <path d="M14 4v16" />
       <circle cx="8" cy="10.5" r="2.5" />
       <path d="M9.9 12.4L12 14.5" />
-    </Glyph>
-  ),
-  // A marquee with a pointer: choosing things is the whole category.
-  'selection-modes': (
-    <Glyph>
-      <path d="M4 7V5.5A1.5 1.5 0 015.5 4H8M16 4h2.5A1.5 1.5 0 0120 5.5V7M20 15v3.5a1.5 1.5 0 01-1.5 1.5H16" />
-      <path d="M4 12v3" />
-      <path d="M9 11l6.5 3-2.7 1 1.6 3-1.6.8-1.6-3-1.9 1.9z" />
     </Glyph>
   ),
 };
