@@ -158,9 +158,13 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
                     direction: 'grid',
                     columns: Math.min(3, more.length),
                     gap: 'lg',
-                    phoneLayout: 'two-up',
+                    ...(more.length > 1 ? { phoneLayout: 'two-up' as const } : {}),
                   },
-                  more.map((item, k) => figure(item, k + 5, more.length === 1 ? '21/9' : '4/3')),
+                  more.map((item, k) =>
+                    more.length === 1
+                      ? figure(item, k + 5, '3/1', {}, { phone: { aspect: '16/9' } })
+                      : figure(item, k + 5, '4/3'),
+                  ),
                   undefined,
                   { phone: { gap: 'sm' } },
                 )
