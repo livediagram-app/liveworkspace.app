@@ -138,35 +138,6 @@ export type SettingsToggleRowSpec = RowBase & {
   event: { category: TelemetryCategory; on: string; off: string };
 };
 
-// One switch inside a toggle group: its own preference and telemetry, like a toggle row, drawn as a
-// tile in the group's grid under the group's heading and description.
-type SettingsToggleOptionSpec = {
-  key: string;
-  label: string;
-  // Linked from the group's description by this switch's label.
-  helpArticle?: HelpArticleKey;
-  read: (prefs: UserPreferences) => boolean;
-  write: (prefs: UserPreferences, next: boolean) => UserPreferences;
-  event: { category: TelemetryCategory; on: string; off: string };
-};
-
-// Several related switches as one control (the guided tours): one heading and one description over a
-// grid of switch tiles, where separate rows would repeat the same paragraph each time.
-export type SettingsToggleGroupRowSpec = RowBase & {
-  kind: 'toggleGroup';
-  toggles: SettingsToggleOptionSpec[];
-};
-
-export type SettingsChoiceRowSpec = RowBase & {
-  kind: 'choice';
-  options: { id: string; label: string }[];
-  read: (prefs: UserPreferences) => string;
-  write: (prefs: UserPreferences, next: string) => UserPreferences;
-  // Choices fire one 'Changed' event naming the setting, not the value ,
-  // matching what the Map popover already emits.
-  event: { category: TelemetryCategory; changed: string };
-};
-
 export type SettingsSliderRowSpec = RowBase & {
   kind: 'slider';
   min: number;
@@ -236,8 +207,6 @@ export type SettingsCookieChoiceRowSpec = RowBase & { kind: 'cookieChoice' };
 
 export type SettingsRowSpec =
   | SettingsToggleRowSpec
-  | SettingsToggleGroupRowSpec
-  | SettingsChoiceRowSpec
   | SettingsSliderRowSpec
   | SettingsAppearanceRowSpec
   | SettingsTokensRowSpec
@@ -265,9 +234,6 @@ export type SettingsCategorySpec = {
   // A line under a section's heading, for what every row in it shares (the Explorer's Default Folders,
   // the Tours' "offer again"), said once rather than under each row.
   sectionNotes?: Record<string, { note: string; helpArticle?: HelpArticleKey }>;
-  // Sections drawn as a closed accordion, for rows people rarely look for (the Tours' Element Tours): the heading
-  // opens them, and Settings opened on one of their rows opens them itself.
-  collapsedSections?: readonly string[];
   rows: SettingsRowSpec[];
 };
 

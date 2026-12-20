@@ -646,12 +646,12 @@ and the dialog stays as the one complete, browsable index of them.
   repeated under each row. A row reused outside a group (`SettingsRow`) draws the same cell inside a card of its
   own.
 
-  Row kinds: `toggle`, `choice` (a segmented control, e.g.
-  the theme and the minimap size), `slider` (panel opacity, UI scale, committing on
-  release so one drag is not one PUT per pixel), `toggleGroup` (several
-  switches as one row of chips, see **Toggle groups** below), `appearance` (the one row
-  backed by the device-local store, not `UserPreferences`), and `tokens` (the
-  API token manager).
+  Row kinds in livesite's catalogue: `toggle`, `slider` (UI scale, committing on
+  release so one drag is not one PUT per pixel), `appearance` (the one row
+  backed by the device-local store, not `UserPreferences`, drawn as the shared package's segmented choice), `tokens`
+  (the API token manager), and the account, shortcut, cookie and note rows. The shared Settings view also draws
+  `choice` and `toggleGroup` rows for other apps; livesite's catalogue has none, so it declares neither kind, nor
+  `collapsedSections`.
   A toggle row's control is `@liveworkspace/ui`'s `Switch` at its `sm` size
   (a 20 x 36 px track, the compact look Settings has always had), named by the
   label (`aria-labelledby`) and described by the description. It is drawn with
@@ -669,8 +669,7 @@ and the dialog stays as the one complete, browsable index of them.
   (`settings-choice-illustrations.tsx`): **Theme** (Light / Dark / System, the
   last drawn half light and half dark). Theme's pictures are drawn in their
   own fixed colours and are never dimmed, since their colour is the point: a
-  dimmed light editor reads grey on a dark dialog. A test holds every
-  illustrated choice row to drawing exactly its options.
+  dimmed light editor reads grey on a dark dialog. A test holds Theme's drawing to its three options.
 
   **Clicking a picture picks it.** Clicking the drawing of the state you
   want is the obvious move, so each state of an illustration is a click
@@ -691,16 +690,8 @@ and the dialog stays as the one complete, browsable index of them.
   **Suggestions** section). The fork's tours (Pages Tours over its Wireframe, Logo and Photo tracks, and the closed
   **Show Me** section of element tours with Show Me on Every Element over a switch per element) are not offered: they
   tour a design's pages and elements and start from the footer's Learn button, and a site tab has none of those. With
-  them went the category's **Offer Again** section note and its closed section, so no livesite category uses
-  `collapsedSections` today. The tour preferences (`pagesTourSeen`, `pagesTourKinds`, `elementToursSeen`,
+  them went the category's **Offer Again** section note and its closed section. The tour preferences (`pagesTourSeen`, `pagesTourKinds`, `elementToursSeen`,
   `elementTourKinds`) stay in the data model, unread by Settings.
-
-  **Toggle groups.** Several related switches that share one description are
-  one `toggleGroup` row: the label and description over a row of **chips**, one
-  per switch, ticked and tinted while on, each its own preference with its own
-  telemetry. Chips rather than a grid of switches, so short names fit without
-  truncating. livesite has none today: the fork's one, **Guides Shown** (one chip per logo guide), belongs to logo
-  pages, which a site tab does not have.
 
   **Button Labels** (Appearance › Interface, `dockButtonNames`, on by default)
   names the editor's bottom buttons beside their icons: the footer bar's Tools (Settings

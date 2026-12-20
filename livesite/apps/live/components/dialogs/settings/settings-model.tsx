@@ -109,7 +109,6 @@ export function settingsModel(
     ...(category.parent ? { parent: category.parent } : {}),
     ...(category.aliases ? { aliases: category.aliases } : {}),
     ...(category.sectionNotes ? { sectionNotes: category.sectionNotes } : {}),
-    ...(category.collapsedSections ? { collapsedSections: category.collapsedSections } : {}),
     rows: category.rows.map(modelRow),
   }));
 }

@@ -7,9 +7,6 @@ import type { UserPreferences } from '@/lib/user-preferences';
 
 const ALL_ROWS = SETTINGS_CATEGORIES.flatMap((c) => c.rows);
 const TOGGLES = ALL_ROWS.filter((r) => r.kind === 'toggle');
-// The switches inside toggle groups, if any: each its own preference, checked like a toggle row's.
-const GROUP_TOGGLES = ALL_ROWS.flatMap((r) => (r.kind === 'toggleGroup' ? r.toggles : []));
-const CHOICES = ALL_ROWS.filter((r) => r.kind === 'choice');
 const SLIDERS = ALL_ROWS.filter((r) => r.kind === 'slider');
 const BOTH_CONTEXTS = [
   { emailEnabled: true, signedIn: true },
@@ -19,11 +16,11 @@ const BOTH_CONTEXTS = [
 ];
 
 // Every row that reads and writes a preference, whatever its control.
-const PREF_BACKED = [...TOGGLES, ...CHOICES, ...SLIDERS];
+const PREF_BACKED = [...TOGGLES, ...SLIDERS];
 
 function tokensOf(row: SettingsRowSpec): string[] {
   if (row.kind === 'toggle') return [row.event.on, row.event.off];
-  if (row.kind === 'choice' || row.kind === 'slider') return [row.event.changed];
+  if (row.kind === 'slider') return [row.event.changed];
   return [];
 }
 
@@ -52,7 +49,7 @@ describe('settings catalogue', () => {
       'pagesTourSeen',
       'elementToursSeen',
     ];
-    const keys = [...ALL_ROWS.map((r) => r.key), ...GROUP_TOGGLES.map((t) => t.key)];
+    const keys = ALL_ROWS.map((r) => r.key);
     for (const key of removed) expect(keys, key).not.toContain(key);
   });
 
@@ -68,12 +65,7 @@ describe('settings catalogue', () => {
     }
   });
 
-  it('round-trips every choice and slider too', () => {
-    for (const row of CHOICES) {
-      for (const option of row.options) {
-        expect(row.read(row.write({}, option.id)), row.key).toBe(option.id);
-      }
-    }
+  it('round-trips every slider too', () => {
     for (const row of SLIDERS) {
       for (const value of [row.min, row.max]) {
         expect(row.read(row.write({}, value)), row.key).toBe(value);
@@ -93,7 +85,6 @@ describe('settings catalogue', () => {
     if (row.kind !== 'toggle') throw new Error('Suggest Other Apps is not a toggle');
     expect([row.event.on, row.event.off]).toEqual(['SuggestionsOn', 'SuggestionsOff']);
     expect(tours.sectionNotes).toBeUndefined();
-    expect(tours.collapsedSections).toBeUndefined();
   });
 
   // A phone has no middle button: the Mouse section's row is inert there.
@@ -117,24 +108,7 @@ describe('settings catalogue', () => {
     expect(row.event).toMatchObject({ on: 'DockButtonNamesOn', off: 'DockButtonNamesOff' });
   });
 
-  it('gives every grouped switch telemetry tokens the schema accepts, and a round trip', () => {
-    for (const toggle of GROUP_TOGGLES) {
-      expect(TELEMETRY_TYPE_PATTERN.test(toggle.event.on), toggle.key).toBe(true);
-      expect(TELEMETRY_TYPE_PATTERN.test(toggle.event.off), toggle.key).toBe(true);
-      for (const value of [true, false]) {
-        expect(toggle.read(toggle.write({}, value)), toggle.key).toBe(value);
-      }
-    }
-  });
-
-  it('defaults every slider and choice to a value it actually offers', () => {
-    for (const row of CHOICES) {
-      const fallback = row.read({});
-      expect(
-        row.options.map((o) => o.id),
-        row.key,
-      ).toContain(fallback);
-    }
+  it('defaults every slider to a value it actually offers', () => {
     for (const row of SLIDERS) {
       const fallback = row.read({});
       expect(fallback, row.key).toBeGreaterThanOrEqual(row.min);
