@@ -96,7 +96,7 @@ Worker's request, so the bearer is passed into the Durable Object as `X-Publish-
 - `POST /_form/<code>` (`apps/host/src/forms.ts`): the code must be in the live build's `/_host/forms.json`, else
   `404`. Reads the form post (`application/x-www-form-urlencoded`, 64 KB at most), refuses a filled honeypot with a
   success answer (as liveplanner does), refuses a stamp under 3 s, maps fields to `{ answers, website }` and posts to
-  `${FORMS_API_ORIGIN}/api/forms/<code>/responses` (the `PLANNER_API` binding when bound) with the visitor's
+  `/api/forms/<code>/responses` through the `PLANNER_API` binding (or `FORMS_API_ORIGIN`, which wins when set and is set only locally) with the visitor's
   `CF-Connecting-IP` as `X-Forwarded-For`.
 - With `Accept: application/json` (the script) it answers liveplanner's status and body; else `303` to
   `<referring page>#form-sent-<sectionId>` or `#form-error-<sectionId>`.

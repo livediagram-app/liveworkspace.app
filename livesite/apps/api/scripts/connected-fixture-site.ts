@@ -47,12 +47,14 @@ const SOURCES: Record<
 
 export function withConnectedSections(site: Site): Site {
   const post = { id: siteId('p'), route: '/journal/[slug]', title: 'Journal Post', nav: false };
+  // A template that already has the page (the bakery's Journal) gains the section on it; the others are added.
   const pages = [
-    { id: siteId('p'), route: '/journal', title: 'Journal', kind: 'articles' as const },
-    { id: siteId('p'), route: '/help', title: 'Help', kind: 'docs' as const },
-    { id: siteId('p'), route: '/classes', title: 'Classes', kind: 'form' as const },
-    { id: siteId('p'), route: '/work', title: 'Work', kind: 'design' as const },
-  ];
+    { route: '/journal', title: 'Journal', kind: 'articles' as const },
+    { route: '/help', title: 'Help', kind: 'docs' as const },
+    { route: '/classes', title: 'Classes', kind: 'form' as const },
+    { route: '/work', title: 'Work', kind: 'design' as const },
+  ].map((p) => ({ ...p, id: site.pages.find((x) => x.route === p.route)?.id ?? siteId('p') }));
+  const added = pages.filter((p) => !site.pages.some((x) => x.id === p.id));
   const sections: SiteSection[] = pages.map((p) => ({
     ...buildSection(`${p.kind}.connected`),
     pageId: p.id,
@@ -60,7 +62,7 @@ export function withConnectedSections(site: Site): Site {
   }));
   return {
     ...site,
-    pages: [...site.pages, ...pages.map(({ kind: _k, ...p }) => p), post],
+    pages: [...site.pages, ...added.map(({ kind: _k, ...p }) => p), post],
     sections: [...site.sections, ...sections],
   };
 }

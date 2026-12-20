@@ -129,7 +129,7 @@ A connected form posts to its own site's address, `POST /_form/<code>` ([Connect
 the honeypot and the time trap, and passes the answers on to liveplanner's public response route with the visitor's
 address, so the site stays static and its Content Security Policy keeps `form-action 'self'` and `connect-src 'self'`.
 A script's post gets liveplanner's answer as JSON; a plain post is sent back to the page at the form's success or
-error message. `FORMS_API_ORIGIN` names liveplanner's api (the `PLANNER_API` binding when bound).
+error message. Answers go through the `PLANNER_API` binding; `FORMS_API_ORIGIN`, set only in local development, names liveplanner's api instead and wins when set.
 
 ## Local development
 

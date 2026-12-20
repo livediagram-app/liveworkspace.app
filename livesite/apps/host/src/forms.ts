@@ -103,10 +103,11 @@ async function passOn(
   const path = `/api/forms/${code}/responses`;
   let res: Response;
   try {
-    if (env.PLANNER_API)
-      res = await env.PLANNER_API.fetch(new Request(`https://planner.internal${path}`, init));
-    else if (env.FORMS_API_ORIGIN)
+    // A set origin wins: it is only ever set in local development, where the binding may name another stack.
+    if (env.FORMS_API_ORIGIN)
       res = await fetch(`${env.FORMS_API_ORIGIN.replace(/\/$/, '')}${path}`, init);
+    else if (env.PLANNER_API)
+      res = await env.PLANNER_API.fetch(new Request(`https://planner.internal${path}`, init));
     else {
       console.warn('[host] form not passed on', { reason: 'no_planner' });
       return { ok: false, status: 503, message: FORM_WORDS.failed };
