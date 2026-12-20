@@ -105,7 +105,7 @@ function SitePageCanvas({
     switched.current = breakpoint;
     const sel = selectionNow();
     const frame = requestAnimationFrame(() => {
-      if (sel && pageId) view.section(pageId, sel, breakpoint);
+      if (sel && pageId) view.section(pageId, sel, breakpoint, true);
       else view.fit(pageId);
       if (typeof performance !== 'undefined') {
         try {

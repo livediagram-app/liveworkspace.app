@@ -69,7 +69,7 @@ export function usePageActions() {
         // After go's Fit (two frames), so the section is placed in the frame as it will stay.
         requestAnimationFrame(() =>
           requestAnimationFrame(() =>
-            requestAnimationFrame(() => view.section(pageId, sectionId, breakpoint)),
+            requestAnimationFrame(() => view.section(pageId, sectionId, breakpoint, true)),
           ),
         );
       },

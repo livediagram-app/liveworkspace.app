@@ -31,6 +31,21 @@ export function topClearance(canvas: Pick<DOMRect, 'top' | 'height'>): number {
   return bottom > 0 ? bottom + CHROME_GAP : TOP;
 }
 
+/** The room a selected section's own toolbar needs above the section, in screen px, until the toolbar is drawn to
+ *  measure: its height and the gap between it and the section. */
+export const SECTION_TOOLBAR_ROOM = 46;
+const TOOLBAR_GAP = 6;
+
+/** The room the section toolbar takes above its section, in screen px: measured from the toolbar when it is drawn
+ *  (it is drawn at screen size whatever the zoom), else SECTION_TOOLBAR_ROOM. */
+export function sectionToolbarRoom(): number {
+  if (typeof document === 'undefined') return SECTION_TOOLBAR_ROOM;
+  const height =
+    document.querySelector<HTMLElement>('[data-section-toolbar]')?.getBoundingClientRect().height ??
+    0;
+  return height > 0 ? Math.ceil(height) + TOOLBAR_GAP : SECTION_TOOLBAR_ROOM;
+}
+
 // The room kept between the frame and the chrome at its sides, in screen px.
 const SIDE_GAP = 24;
 
@@ -139,9 +154,11 @@ export function useSiteView() {
   );
   /** A section brought into view, the zoom kept (docs/specs/030-site/section-comments.md "On the canvas"): its top
    *  near the canvas's top in the frame named, and that frame across the canvas when it is off to a side. Without a
-   *  section (a detached thread), the page's row at the top. Again a moment later, after a tab's first framing. */
+   *  section (a detached thread), the page's row at the top. Again a moment later, after a tab's first framing.
+   *  `selected` is for a section that has been selected, whose toolbar sits above it: the section then comes to
+   *  below the top chrome by the toolbar's own height too, so the toolbar is clear of the chrome as well. */
   const section = useCallback(
-    (pageId: string, sectionId: string | null, frame: Breakpoint) => {
+    (pageId: string, sectionId: string | null, frame: Breakpoint, selected = false) => {
       const place = () => {
         const rect = main?.current?.getBoundingClientRect();
         if (!rect || !setOffset || !viewport) return;
@@ -160,7 +177,8 @@ export function useSiteView() {
         const { zoom, offset } = viewport.get();
         const frameBox = (host ?? row)!.getBoundingClientRect();
         const clear = topClearance(rect);
-        const dy = row ? sectionShift(box.top, rowTextTop(row), rect, clear) / zoom : 0;
+        const room = selected && sectionId ? sectionToolbarRoom() : 0;
+        const dy = row ? sectionShift(box.top, rowTextTop(row), rect, clear, room) / zoom : 0;
         let dx = 0;
         const side = siteSideInsets(rect);
         const roomLeft = rect.left + side.left;
@@ -220,14 +238,17 @@ function settle(
 
 /** How far, in screen px, to move a section into view (section-comments.md "On the canvas"). A section whose top is
  *  already between the top chrome and the canvas's middle stays, its page's title and labels brought out from under
- *  the chrome if that keeps it above the middle; any other comes to just under the chrome. */
+ *  the chrome if that keeps it above the middle; any other comes to just under the chrome. `toolbar` is the room a
+ *  selected section's toolbar takes above it (sectionToolbarRoom): the section's top then stays that far below the
+ *  chrome as well, so the toolbar above it never sits under the chrome. */
 export function sectionShift(
   sectionTop: number,
   textTop: number,
   canvas: Pick<DOMRect, 'top' | 'height'>,
   clearance: number,
+  toolbar = 0,
 ): number {
-  const least = canvas.top + clearance;
+  const least = canvas.top + clearance + toolbar;
   const middle = canvas.top + canvas.height / 2;
   if (sectionTop < least || sectionTop > middle) return least - sectionTop;
   const uncover = clearShift(textTop, canvas.top, clearance);

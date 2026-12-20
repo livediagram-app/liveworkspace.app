@@ -15,7 +15,13 @@ import { kindLabel } from '@livesite/templates/site';
 import { applyRoomOpToTabs } from '@/app/design/[id]/room-op-apply';
 import { tabBroadcastOps } from '@/app/design/[id]/tab-broadcast-ops';
 import { commentKeyStep, escapeStep } from '../site-keys';
-import { clearShift, sectionShift, textAboveAt } from '../site-view';
+import {
+  SECTION_TOOLBAR_ROOM,
+  clearShift,
+  sectionShift,
+  sectionToolbarRoom,
+  textAboveAt,
+} from '../site-view';
 import { commentPopoverBox } from '@/components/panels/CommentThreadPopover';
 import { resetSiteEditorForTests, setSiteEditor, siteEditorState } from '../site-editor-store';
 import { commentRoles, openCount, threadPlace } from './useSectionThreads';
@@ -245,6 +251,35 @@ describe('clear of the top chrome', () => {
   it('brings any other section to just under the chrome, from above or below', () => {
     expect(sectionShift(60, 20, canvas, 126)).toBe(66);
     expect(sectionShift(1400, 20, canvas, 126)).toBe(126 - 1400);
+  });
+  it("keeps a selected section's toolbar, which sits above it, clear of the chrome too", () => {
+    const room = 46;
+    // A section just under the chrome has no room above it for its toolbar: it comes down by the toolbar's height.
+    expect(sectionShift(130, 20, canvas, 126, room)).toBe(126 + room - 130);
+    // Already clear of the chrome and the toolbar: it stays.
+    expect(sectionShift(300, 200, canvas, 126, room)).toBe(0);
+    // Any other comes to the chrome plus the toolbar, so the toolbar's own top meets the chrome's foot.
+    expect(sectionShift(60, 20, canvas, 126, room)).toBe(126 + room - 60);
+    expect(sectionShift(1400, 20, canvas, 126, room)).toBe(126 + room - 1400);
+  });
+  it("never leaves a selected section's toolbar under the chrome, wherever the section was", () => {
+    const room = 46;
+    for (let top = -400; top <= 1600; top += 37) {
+      const after = top + sectionShift(top, top - 30, canvas, 126, room);
+      expect(after - room, `a section at ${top}`).toBeGreaterThanOrEqual(canvas.top + 126);
+    }
+  });
+  it("measures the toolbar's room from the toolbar once it is drawn, else uses its allowance", () => {
+    expect(sectionToolbarRoom()).toBe(SECTION_TOOLBAR_ROOM);
+    const bar = document.createElement('div');
+    bar.setAttribute('data-section-toolbar', '');
+    bar.getBoundingClientRect = () => ({ height: 31.2 }) as DOMRect;
+    document.body.append(bar);
+    try {
+      expect(sectionToolbarRoom()).toBe(32 + 6);
+    } finally {
+      bar.remove();
+    }
   });
   it("knows where a row's screen-size text lands at another zoom: the band scales, the words do not", () => {
     // At 50%: a 40 px band (80 world px) and words 60 px tall above its foot, so 20 px above the row's top.

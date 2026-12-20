@@ -71,7 +71,8 @@ come back (an Undo), the thread is on it again.
   is at least the chrome's bottom (`topClearance`), and a guest's name tray yields its place under the toolbar while a
   thread or the section menu is open. Opening a thread from the panel, the Inbox or a link leaves a section already
   between the chrome and the canvas's middle where it is; any other comes to just under the chrome
-  (`sectionShift`).
+  (`sectionShift`); a section selected from the Pages sidebar comes to under the chrome plus its toolbar's room
+  (site-editor.md "Fit, choosing a page and a section").
 - **The section toolbar** ([Site editor](../004-interface-design/site-editor.md#sections)) has **Comment** (with the
   open thread's count) for an Editor, after Delete's divider. A Participant's toolbar holds **Comment** alone; a
   Viewer has no toolbar.

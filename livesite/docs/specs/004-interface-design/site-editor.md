@@ -39,6 +39,11 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 - Fit, choosing a page and a section brought into view leave the frame's line clear of the floating top chrome
   (the toolbar, the corner cards and a standing tray under the toolbar), measured as drawn (`topClearance`), and clear
   of the Pages sidebar at the left and the right panel at the right (`siteSideInsets`).
+- **A selected section's toolbar is clear of the chrome too.** The section toolbar sits above its section, so a
+  section brought into view by selection (a press on it in the Pages sidebar, or a switch of breakpoint) comes to
+  below the top chrome by the toolbar's own height and gap as well (`sectionToolbarRoom`, measured from the toolbar as
+  drawn, 46 px before it is): the toolbar's top never sits under the site's top toolbar. A comment's thread does not
+  add it, as its popover is placed by `topClearance` alone.
 - Export draws the site's pages, not the canvas: each page at Desktop, Tablet or Phone as PNG or PDF, the same render
   the frame draws ([Exporting a site](../020-import-export/site-export.md)).
 - Performance: the canvas draws one frame, so a page change, a breakpoint switch or an edit renders one page once. A
