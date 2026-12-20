@@ -3,6 +3,7 @@
 // checked by the model's own reader. A link names a page by its ref; words past the model's limits are refused, never
 // cut silently.
 import {
+  BUILT_IN_IMAGES,
   SITE_LIMITS,
   parseProps,
   safeSrc,
@@ -45,12 +46,22 @@ function words(
 
 function picture(v: unknown, field: string): ImageContent | undefined {
   if (v === undefined || v === null) return undefined;
-  if (!isRecord(v)) throw new SiteRefused('invalid_change', `${field} is { src, alt }.`);
+  if (!isRecord(v)) throw new SiteRefused('invalid_change', `${field} is { src, alt, art }.`);
   const src = words(v.src, `${field}.src`, 2000);
   if (src !== undefined && src !== '' && !safeSrc(src))
     throw new SiteRefused('invalid_change', `${field}.src is an https address of a picture.`);
   const alt = words(v.alt, `${field}.alt`, 300);
-  return { ...(src ? { src } : {}), ...(alt ? { alt } : {}) };
+  // A built-in picture by its id (site-model.md "Sections and nodes"), shown while there is no src.
+  const art =
+    v.art === undefined || v.art === null
+      ? undefined
+      : BUILT_IN_IMAGES.find((b) => b.id === v.art)?.id;
+  if (v.art !== undefined && v.art !== null && !art)
+    throw new SiteRefused(
+      'invalid_change',
+      `${field}.art is a built-in picture: ${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}.`,
+    );
+  return { ...(src ? { src } : {}), ...(alt ? { alt } : {}), ...(art ? { art } : {}) };
 }
 
 /** A link as an agent names it: `{ page }`, `{ url }`, `{ email }` or `{ section }`, or the model's own shape. */
@@ -212,9 +223,9 @@ const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
   nowrap: 'true or false',
   variant: 'primary, secondary or ghost',
   link: '{ "page": <page ref> }, { "url" }, { "email" } or { "section": <id> }',
-  src: 'an https address of a picture',
+  src: 'an https address of a picture, or a gallery picture /api/images/<id>?d=<site>',
   alt: 'words describing the picture',
-  art: 'arches, sun, waves, grid, blob, stripes, rings, stack, portrait, plate, leaf or peaks',
+  art: `a built-in picture: ${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}`,
   aspect: '"16/9", "4/3", "1/1", "3/4", "21/9" (any w/h) or "auto"',
   fit: 'cover or contain',
   imageWidth: 'px, 24 to 1280',

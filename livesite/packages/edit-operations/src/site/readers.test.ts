@@ -105,6 +105,15 @@ describe('contentOf', () => {
     );
   });
 
+  it('keeps a built-in picture named by its id, and a gallery picture address, refusing an unknown id', () => {
+    expect(
+      contentOf(site, { image: { src: '/api/images/img1?d=site1', art: 'peaks' } }, none),
+    ).toEqual({ image: { src: '/api/images/img1?d=site1', art: 'peaks' } });
+    expect(refusal(() => contentOf(site, { image: { art: 'meadow' } }, none)).message).toMatch(
+      /^content\.image\.art is a built-in picture: arches, /,
+    );
+  });
+
   it('refuses a list that is not a list or is too long, and an entry that is not an object', () => {
     expect(refusal(() => contentOf(site, { buttons: 'Menu' }, none)).code).toBe('invalid_change');
     expect(
@@ -234,7 +243,8 @@ describe('propsOf', () => {
     ).toBe('too_long');
     expect(refusal(() => propsOf(site, { src: 'javascript:alert(1)' }, none))).toEqual({
       code: 'prop_invalid',
-      message: 'src takes an https address of a picture.',
+      message:
+        'src takes an https address of a picture, or a gallery picture /api/images/<id>?d=<site>.',
     });
     expect(refusal(() => propsOf(site, { src: 5 }, none)).code).toBe('prop_invalid');
     expect(refusal(() => propsOf(site, { columns: 9 }, none)).message).toBe(

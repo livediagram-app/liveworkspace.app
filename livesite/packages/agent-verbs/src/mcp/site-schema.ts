@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { SITE_CHANGE_OPS, SITE_CHANGES_MAX } from '@livesite/api-schema';
 import {
   BASE_SIZE_MAX,
+  BUILT_IN_IMAGES,
   BASE_SIZE_MIN,
   DARK_MODES,
   PALETTE_ROLES,
@@ -31,7 +32,7 @@ const section = z
 const content = z
   .record(z.string(), z.unknown())
   .describe(
-    'Words and pictures by role: eyebrow, heading, body, note, brand, image {src, alt}, buttons [{text, page|url|email}], ' +
+    `Words and pictures by role: eyebrow, heading, body, note, brand, image {src, alt, art: a built-in picture (${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}) shown while there is no src}, buttons [{text, page|url|email}], ` +
       'items [{title, text, meta, image, icon, points, button}], fields [{title, meta}]. Left out keeps what is there.',
   );
 
@@ -63,7 +64,7 @@ const siteChange = z
       .record(z.string(), z.unknown())
       .optional()
       .describe(
-        'set_node: Design props (text, textStyle, color, background, padding, gap, align, columns, src, alt, link, hidden...); null clears one.',
+        'set_node: Design props (text, textStyle, color, background, padding, gap, align, columns, src, alt, art, link, hidden...); null clears one. src is a picture address (https://, or /api/images/<id>?d=<site> for a gallery picture); art names a built-in picture by id.',
       ),
     source: z
       .record(z.string(), z.unknown())
