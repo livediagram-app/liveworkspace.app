@@ -1,34 +1,46 @@
 # Site editor chrome
 
-How [Site editor](../site-editor.md) "The canvas" and "The chrome" are built: one frame, the Pages sidebar, the right
-panel joined to the corner card, Style in the bottom-right cluster, and no tab bar.
+How [Site editor](../site-editor.md) "The canvas" and "The chrome" are built: one frame on one device
+([Device preview](../device-preview.md)), the Pages sidebar, the category bar's galleries, the right panel joined to
+the corner card, Style in the bottom-right cluster, and no tab bar.
 
 ## State
 
 `components/site/site-editor-store.ts` holds the site editor's local state. What changed for the one-frame chrome:
 
-| Field            | Meaning                                                                                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `breakpoint`     | The frame shown and the breakpoint edited, one value (the old `tablet` flag is gone)                                                                   |
-| `panel`          | `'style'` (the right panel's Style), `'pages'` (a phone's site map sheet), `'sections'`, `'design'` (a phone's sheet), `'remix'`, `'connect'`, or null |
-| `styleView`      | Which Fine Tune part Style shows (`'type'`, `'colours'`, `'dark'`, `'shape'`) or null for its home                                                     |
-| `pagesCollapsed` | The sidebar as the rail; read from and written to `localStorage['livesite:pages-sidebar']`                                                             |
+| Field            | Meaning                                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `frame`          | The device shown (`FrameDevice`: a device id from `devices.ts` or `custom`, `landscape`, and Custom's width and height)                  |
+| `breakpoint`     | The breakpoint edited: always `frameBreakpoint(frame)`, the band the frame's width falls in, written with it by `setFrame`               |
+| `panel`          | `'style'` (the right panel's Style), `'pages'` (a phone's site map sheet), `'design'` (a phone's sheet), `'remix'`, `'connect'`, or null |
+| `styleView`      | Which Fine Tune part Style shows (`'type'`, `'colours'`, `'dark'`, `'shape'`) or null for its home                                       |
+| `pagesCollapsed` | The sidebar as the rail; read from and written to `localStorage['livesite:pages-sidebar']`                                               |
 
-The breakpoint is remembered per site in `localStorage['livesite:frame:<design id>']` (`site-frame.ts`, which also holds `switchFrame` and the labels),
-written on every switch and read when the site opens; a phone always opens on Phone.
+The device is remembered per site in `localStorage['livesite:frame:<design id>']` as JSON (`site-frame.ts`, which also
+holds `setFrame`, `switchFrame` and the labels), written on every change and read when the site opens
+(`openingFrame`); the old values `desktop`, `tablet` and `phone` read as those breakpoints' default devices. A phone
+opens on iPhone 17 unless it remembers a phone.
+
+`components/site/devices.ts` is the device list and its arithmetic: `DEVICES` (id, label, CSS width and height, kind,
+whether it turns), `DEFAULT_DEVICE` per breakpoint (Desktop, iPad Pro 11", iPhone 17: the `BREAKPOINT_WIDTHS`),
+`breakpointOfWidth` (by `BREAKPOINT_MAX_WIDTH`, the container queries' own edges), `devicesIn(band, landscape)`,
+`frameSize`, `clampCustom` (320 to 3840 wide, 320 to 4000 tall) and `parseFrame`.
 
 ## Layout and Fit
 
-- `SiteCanvas` renders one `PageFrame` for the current page at `breakpoint`, with `data-site-page` on its wrapper
-  (the line over the frame inside it as `data-site-page-label`) so `site-view.ts` measures it as it did a row.
+- `SiteCanvas` renders one `PageFrame` for the current page at `frameSize(frame).width`, with `data-site-page` on its
+  wrapper (the line over the frame inside it as `data-site-page-label`, the device's name in `data-site-frame-device`
+  unless it is the breakpoint's own) so `site-view.ts` measures it as it did a row. `FoldLine` draws the device's
+  height as a dashed line across the frame, its number at the frame's right edge at screen scale.
 - `site-view.ts` `fit()` takes the room between `siteSideInsets(canvas)`: the left is the docked sidebar's resting
   right edge (`[data-site-pages-sidebar]`, through `restingRect`) or the rail's (`[data-site-pages-rail]`), plus 24 px;
   the right is the right panel's lane (`SITE_RIGHT_PANEL_WIDTH` at the panels' UI scale, plus 24 px) while the panel
   keeps a lane (an Editor on a window 1200 px and wider), else the open panel's left edge, else 24 px. The zoom is
   `min(1, room / frame width)` and the frame is centred in the room, its line `topClearance` under the top.
 - `section()` brings a section into view in the one frame, the same insets kept.
-- A switch of breakpoint (`switchFrame`) renders the new frame, then either brings the selected section into view
-  or fits; it is wrapped in `performance.mark`/`measure` as `livesite:switch-frame`.
+- A change of width (`setFrame` from the selector, `switchFrame` from 1, 2 and 3) renders the new frame, then either
+  brings the selected section into view or fits; it is wrapped in `performance.mark`/`measure` as
+  `livesite:switch-frame`. `switchFrame(bp)` does nothing when the device shown is already in `bp`.
 
 ## The pieces
 
@@ -38,11 +50,13 @@ written on every switch and read when the site opens; a phone always opens on Ph
 | Corner card joined        | `EditorCornerActions`' `joinedWidth` (`packages/workbench/src/components/chrome/EditorCornerActions.tsx`): the card's own frame goes (`MENU_CARD_JOINED`), its width is the panel's less the insets, its frame eases (`MENU_CARD_FRAME_MOTION`)                                                                                   |
 | `SiteCornerActions`       | `components/site/chrome/SiteCornerActions.tsx`: reads the store and the panel's width, hands `joinedWidth` and the presence avatars (`SitePresence`) to the card                                                                                                                                                                  |
 | `SitePagesSidebar`        | `components/site/pages/SitePagesSidebar.tsx`, `SitePagesRail.tsx`, `SitePagesSheet.tsx`, all over `SiteMapList.tsx` (rows, keys, drag, the More menu, a page's sections: `usePageActions().showSection`) and `PageSettingsForm.tsx`                                                                                               |
-| `siteMap`, `reparentPage` | `packages/design/src/site/site-map.ts`: the tree by route, nav order numbers, and a move into or out of a page with its children                                                                                                                                                                                                  |
+| `siteMap`, `reparentPage` | `packages/design/src/site/site-map.ts`: the tree by route and a move into or out of a page with its children (the rows no longer show the nav order)                                                                                                                                                                              |
 | `SiteRightPanel`          | `components/site/chrome/SiteRightPanel.tsx`: the right `DockedSidebar` holding `SiteDesignPanel`'s body or `StylePanel`                                                                                                                                                                                                           |
 | `StylePanel`              | `components/site/style/StylePanel.tsx` (home: presets, Keep chips, Fine Tune rows), `PresetPreview.tsx`, `FineTuneRow.tsx`; the Theme Studio sections are reused as they are                                                                                                                                                      |
-| `SiteFrameSwitch`         | `components/site/SiteFrameSwitch.tsx`: the segmented Desktop, Tablet and Phone control (`role="radiogroup"`)                                                                                                                                                                                                                      |
-| `SiteChromeControls`      | The sidebar's foot: Publish line, Learn, Tools, Settings, Feedback, the bell and Light and Dark (the tab bar's `ChromeControls`, unchanged)                                                                                                                                                                                       |
+| `DeviceSelector`          | `components/site/DeviceSelector.tsx`: the workbench `PaletteDropdown` (the selection mode's control) at the toolbar's far left; options banded by breakpoint (`groupLabels`, `groupDetails`), each with its size as `detail`; its `footer` Portrait and Landscape (`Orientation`) or Custom's Width and Height (`CustomSize`)     |
+| `EditingLine`             | `components/site/design/EditingLine.tsx`: the Design panel's first line, `role="status"`: the breakpoint's chip, its words, Reset to Desktop                                                                                                                                                                                      |
+| Galleries                 | `components/site/bar/site-galleries.ts` (`SITE_GALLERIES`, `CONNECTED_GALLERY`, `galleryOfKind`), `site-bar-categories.tsx` (the bar's categories, each a gallery), `SectionGallery.tsx` (the workbench `createPreviewGalleryTab` over `PaletteCategoryBrowser`, kinds down the side, a card per layout), `SectionThumb.tsx`      |
+| `SiteChromeControls`      | The sidebar's foot: Publish line, Learn, Tools, Settings, Feedback, the bell and Light and Dark (the tab bar's `ChromeControls`); `spread` lays every control, the pair's two included (`data-chrome-pair` as `contents`), 32 px square and evenly apart                                                                          |
 
 The tab bar (`editorViewFooter`) returns null on a site item; `CanvasChrome` hands the site its sidebar in Contents'
 place (`useContentsChrome` returns the site's sidebar), so the menu join, the toast start and the corner stacks follow
@@ -50,16 +64,19 @@ it as they follow Contents.
 
 ## Telemetry
 
-| Event                                                                  | When                                      |
-| ---------------------------------------------------------------------- | ----------------------------------------- |
-| `UI / Changed / SiteFrameDesktop`, `SiteFrameTablet`, `SiteFramePhone` | The breakpoint switch, by any of its ways |
-| `UI / Opened / SiteStyle`                                              | Style opened                              |
-| `UI / Opened / SiteStyleType` (and `Colours`, `Dark`, `Shape`)         | A Fine Tune row opened                    |
-| `UI / Changed / SitePagesCollapsed`, `SitePagesExpanded`               | The sidebar collapsed or expanded         |
-| `Element / Reordered / SitePage`                                       | A drag or Move Up and Down (kept)         |
-| `Element / Moved / SitePageInside`, `SitePageOut`                      | A page moved into another or out          |
-| `Element / Added / SitePage`, `SiteChildPage`                          | Add Page, Add Page Inside                 |
-| `Theme / Changed / SitePreset`                                         | A preset applied (kept)                   |
+| Event                                                                  | When                                     |
+| ---------------------------------------------------------------------- | ---------------------------------------- |
+| `UI / Changed / SiteFrameDesktop`, `SiteFrameTablet`, `SiteFramePhone` | The breakpoint shown changed, by any way |
+| `UI / Changed / SiteDevice`, `SiteDeviceCustom`                        | Another device in the same breakpoint    |
+| `UI / Changed / SiteDeviceLandscape`, `SiteDevicePortrait`             | The device turned                        |
+| `UI / Opened / SiteGalleryKind`, `UI / Searched / SiteGallerySearch`   | A gallery's kind chosen, or searched     |
+| `UI / Opened / SiteStyle`                                              | Style opened                             |
+| `UI / Opened / SiteStyleType` (and `Colours`, `Dark`, `Shape`)         | A Fine Tune row opened                   |
+| `UI / Changed / SitePagesCollapsed`, `SitePagesExpanded`               | The sidebar collapsed or expanded        |
+| `Element / Reordered / SitePage`                                       | A drag or Move Up and Down (kept)        |
+| `Element / Moved / SitePageInside`, `SitePageOut`                      | A page moved into another or out         |
+| `Element / Added / SitePage`, `SiteChildPage`                          | Add Page, Add Page Inside                |
+| `Theme / Changed / SitePreset`                                         | A preset applied (kept)                  |
 
 `SiteThemeStudio` (Opened) and `SiteTablet` (Changed) are retired; the livesite telemetry dashboard's charts read the
 new names (liveworkspace/apps/telemetry `dashboards`).
