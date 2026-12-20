@@ -115,6 +115,14 @@ function splitDelimited(line: string, sep: string): string[] {
 
 function readLine(line: string): SankeyFlow | null {
   if (line.length > SANKEY_LINE_MAX) return null;
+  // A line opening on a quoted field is a CSV row first: sankeyFlowsToText writes one for a name the bracket form
+  // would misread (`"Phase [1]","Phase [2]",40`), and its own brackets must not be taken for the amount.
+  if (line.startsWith('"')) {
+    const cells = splitDelimited(line, ',');
+    const quoted =
+      cells.length >= 3 ? flowOf(cells[0]!, cells[1]!, cells.slice(2).join(',')) : null;
+    if (quoted) return quoted;
+  }
   const bracket = readBracket(line);
   if (bracket) return flowOf(...bracket);
   const arrow = readArrow(line);
@@ -146,7 +154,8 @@ export function parseSankeyText(text: string): SankeyTextResult {
     if (!line || line.startsWith('//') || line.startsWith("'")) return;
     const flow = readLine(line);
     if (flow && flows.length < SANKEY_MAX_FLOWS) flows.push(flow);
-    else if (!flow && !(i === 0 && isHeader(line))) unread.push(i + 1);
+    // A flow past the limit is named with the unread lines, so an import never says less than it dropped.
+    else if (flow || !(i === 0 && isHeader(line))) unread.push(i + 1);
   });
   return { flows, unread };
 }
@@ -157,9 +166,23 @@ function isHeader(line: string): boolean {
   return cells.length >= 3 && !Number.isFinite(readSankeyNumber(cells[2]!));
 }
 
-/** Flows written back out in the SankeyMATIC form, one per line, so text round-trips. */
+// A name the SankeyMATIC form would misread: a bracket in it (`Phase [1]` reads as the amount), or a start the reader
+// skips as a comment (`'90s hits`, `// notes`) or takes for a quoted CSV field.
+const misreads = (name: string) =>
+  name.includes('[') || name.startsWith("'") || name.startsWith('//') || name.startsWith('"');
+const csvField = (name: string) => `"${name.replace(/"/g, '""')}"`;
+
+/**
+ * Flows written back out in the SankeyMATIC form, one per line, so text round-trips. A flow naming a node that form
+ * would misread is written as a quoted CSV row instead, which reads back exactly.
+ */
 export function sankeyFlowsToText(flows: readonly SankeyFlow[] | undefined): string {
   return (flows ?? [])
-    .map((f) => `${f.from} [${Number.isFinite(f.value) ? f.value : 0}] ${f.to}`)
+    .map((f) => {
+      const value = Number.isFinite(f.value) ? f.value : 0;
+      return misreads(f.from) || misreads(f.to)
+        ? `${csvField(f.from)},${csvField(f.to)},${value}`
+        : `${f.from} [${value}] ${f.to}`;
+    })
     .join('\n');
 }
