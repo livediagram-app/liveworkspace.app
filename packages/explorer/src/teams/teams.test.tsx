@@ -190,6 +190,28 @@ describe('a team’s view', () => {
     expect(screen.queryByText('Item 1')).toBeNull();
   });
 
+  it('fills a wide screen as the Trash does: no cap, its rows in columns by the Trash’s rule (Work Tracker 1997)', async () => {
+    page({ kind: 'team', id: 't1', tab: 'people' }, fakeHost());
+    await screen.findByRole('heading', { name: 'Waiting to Join' });
+    const people = document.querySelector<HTMLElement>('[data-team-people]')!;
+    expect(people.className).not.toMatch(/max-w/);
+    // The members and Waiting to Join share the Trash's ROW_COLUMNS, sized by the list's own frame.
+    for (const rows of ['[data-team-member-rows]', '[data-team-waiting-rows]']) {
+      const list = document.querySelector<HTMLElement>(rows)!;
+      expect(list.className.split(' ')).toEqual(
+        expect.arrayContaining(['@[80rem]/rows:grid-cols-2', '@[130rem]/rows:grid-cols-3']),
+      );
+      expect(list.closest('.\\@container\\/rows')).toBeTruthy();
+      expect(list.querySelector('li')!.className).toContain('border-l border-t');
+    }
+    // The column heads stand over each column: the second and third show as those columns appear.
+    const heads = [...document.querySelectorAll<HTMLElement>('[data-team-heads] > div > div')];
+    expect(heads.map((h) => h.className.split(' ')[0])).toEqual(['grid', 'hidden', 'hidden']);
+    expect(heads[1]!.className).toContain('@[80rem]/rows:grid');
+    expect(heads[2]!.className).toContain('@[130rem]/rows:grid');
+    expect(document.querySelector('[data-team-heads]')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
   it('shows the list on its Files tab, with the toolbar in place of a title', async () => {
     page({ kind: 'team', id: 't1', tab: 'files' }, fakeHost());
     expect(await screen.findByText('Item 1')).toBeTruthy();

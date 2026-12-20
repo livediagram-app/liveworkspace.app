@@ -42,7 +42,7 @@ import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
 import type { TeamDetails, TeamMember } from '../../data/teams';
 import { DEFAULT_TEAM_TAB, teamFilesView, viewLens, withLens } from '../../views';
 
-import { FOCUS_RING, MUTED, READABLE } from '../../ui/classes';
+import { FOCUS_RING, MUTED, ROW_COLUMNS_FRAME } from '../../ui/classes';
 import {
   CloudIcon,
   HelpMarkIcon,
@@ -569,7 +569,12 @@ function PeopleTab({
   const nothing = joined.length === 0 && waiting.length === 0;
   const drive = useDriveHost();
   return (
-    <div className={`grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] ${READABLE}`}>
+    // The pane's whole width (Work Tracker 1997, as the Trash since Work Tracker 1913): the list takes all but the side
+    // cards' 18rem, and its rows stand in columns once it is wide (ROW_COLUMNS, in PeopleList).
+    <div
+      data-team-people=""
+      className="grid w-full grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]"
+    >
       <div className="flex min-w-0 flex-col gap-4">
         {actions.admin ? (
           <InviteComposer ref={composer} teamId={details.team.id} onInvited={reload} />
@@ -617,10 +622,11 @@ function PeopleTab({
               {query ? `No one matches “${query.trim()}”.` : 'No one here yet.'}
             </p>
           ) : (
-            <>
+            // The list's own size container: its rows turn columns by its width, not the pane's.
+            <div className={ROW_COLUMNS_FRAME}>
               {joined.length > 0 ? <MemberTable members={joined} actions={actions} /> : null}
               <WaitingList invites={waiting} actions={actions} />
-            </>
+            </div>
           )}
         </section>
       </div>

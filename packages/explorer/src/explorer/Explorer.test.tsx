@@ -593,12 +593,16 @@ describe('<Explorer>', () => {
     expect(
       within(document.querySelector<HTMLElement>('[data-trash-group="mine"]')!).getByText('3'),
     ).toBeTruthy();
-    // The Trash runs the pane's whole width: no cap, and its rows stand in two columns from an 80rem pane and three
+    // The Trash runs the pane's whole width: no cap, and its rows stand in two columns from an 80rem list and three
     // from 130rem, so a wide screen shows more of them (Work Tracker 1913).
     const group = document.querySelector('[data-trash-group="mine"]')!;
     expect(group.parentElement!.className).not.toMatch(/max-w/);
-    const rows = group.querySelector('[data-trash-rows]')!.className.split(' ');
-    expect(rows).toEqual(expect.arrayContaining(['@[80rem]:grid-cols-2', '@[130rem]:grid-cols-3']));
+    // The rule is the one a team's People uses (ROW_COLUMNS, Work Tracker 1997), sized by the list's own frame.
+    const rowList = group.querySelector('[data-trash-rows]')!;
+    expect(rowList.className.split(' ')).toEqual(
+      expect.arrayContaining(['@[80rem]/rows:grid-cols-2', '@[130rem]/rows:grid-cols-3']),
+    );
+    expect(rowList.parentElement!.className.split(' ')).toContain('@container/rows');
     // Delete Forever asks first, then deletes for good.
     fireEvent.click(screen.getByRole('button', { name: 'Delete Forever: Item 3' }));
     const confirm = await screen.findByRole('dialog');
