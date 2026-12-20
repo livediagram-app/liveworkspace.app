@@ -64,6 +64,11 @@ theme preset, a header, a footer and pages of library sections with their own wo
 an architecture studio, an event, a writer's journal and a personal site). Building one gives every page, section and
 node a fresh id; links between its pages are written by page key and pointed at the built ids.
 
+They are the only templates livesite offers anywhere: the marketing site's gallery, hero, template pages and feature
+pages list exactly these, by the same ids ([Marketing site](../019-marketing/marketing-site.md) "Template pages"),
+and `/new?template=<id>` builds one straight into a new site, skipping Start a Site
+([New design route](../007-editor/new-design-route.md)). `siteTemplateCreateHref(id)` spells that link.
+
 ## Share roles
 
 | Role        | May                                 |

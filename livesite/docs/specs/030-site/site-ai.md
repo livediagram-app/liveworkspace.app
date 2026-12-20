@@ -32,7 +32,8 @@ Two places let an Editor describe what they want in words and have AI make it:
 | Participant | Nothing: the field and the card are not drawn; the api 403s |
 | Viewer      | Nothing, as a Participant                                   |
 
-A guest is told it needs an account. The role is the index's grant on the site; a site kept in this browser only
+A guest is told it needs an account ("Describing with AI needs an account."), with a **Sign In** button beside the
+words that signs in and comes back to the same site. The role is the index's grant on the site; a site kept in this browser only
 (no grant) is the caller's own.
 
 ## From a livedesign Wireframe

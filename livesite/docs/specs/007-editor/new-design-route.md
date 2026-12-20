@@ -174,7 +174,7 @@ logging `[new] restored, back out <target>` (`../packages/workbench/src/hooks/ui
 
 ## What `/new` makes
 
-- **Which design:** the template `?template=<kind>` names (`newDesignKind`), the Blank Site for `?blank=1` (Start
+- **Which design:** a site template's id in `?template=<id>` (`newDesignSiteTemplate`, [Site templates](../030-site/section-library.md#site-templates)) makes one tab already holding that site, built by `buildSiteFromTemplate` as Start a Site's From a Template builds it, the design named after the site ("Harbour & Hearth"), so it opens on the site with no Start a Site; otherwise the template `?template=<kind>` names (`newDesignKind`), the Blank Site for `?blank=1` (Start
   Blank below), else one tab with an empty wireframe page and no site yet, which an Editor opens on **Start a Site**
   ([Site editor](../004-interface-design/site-editor.md) "The chrome"); put away, it leaves that wireframe page, asking
   What Is This Page For? at once (`newDesignContent`). An unknown template kind is ignored rather than guessed, so a stale link makes a
@@ -217,8 +217,11 @@ in the default theme; `newDesignContent`'s `blankSite`), with its start closed (
 
 ### The other parameters
 
-- **`/new?template=<kind>`** makes that template. This is the URL the marketing site's template gallery links every
-  card to ([Marketing site](../019-marketing/marketing-site.md)); it fires `UI / Used / TemplateLink`.
+- **`/new?template=<id>`** with a site template's id (`bakery`, `event`) makes that site: the URL the marketing
+  site's Use this template, hero and feature pages link to ([Marketing site](../019-marketing/marketing-site.md)). It
+  fires `UI / Used / TemplateLink` and `Template / Used / SiteTemplate`, as Start a Site's From a Template does.
+  `?blank=1` and `?start=blank` still win over it.
+- **`/new?template=<kind>`** with a template kind makes that template (a wireframe page, for an agent or a kit).
 - **`/new?q=<words>`** (trimmed, at most 60 characters, `SEARCH_PRESET_MAX`) is handed to the new design's start as
   its search ([Template start](start-diagramming.md) "Search handed over"). An empty `q` is ignored.
 - **`/new?via=<Surface>.<Slot>`**: the landing funnel's source ([Landing funnel](../019-marketing/landing-funnel.md)),
@@ -308,5 +311,6 @@ create into a team has succeeded, never on a refused one ([Telemetry](../017-tel
 - `/new` → created at once, Offline for a guest, filed in the signed-in person's default folder for it.
 - `/new?blank=1` → a site on the Blank Site, its start closed; `/new?blank=1&folder=<id>` files it into that folder.
 - `/new?template=not-a-kind` → a design that opens on its start.
+- `/new?template=bakery` → a design named Harbour & Hearth holding the bakery site, Start a Site not shown.
 - `/new?q=logo` → the new design's start opens with its search reading "logo".
 - A refused placement → the Placement refused card; Choose another place → `/new` without the placement.
