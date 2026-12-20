@@ -1,4 +1,13 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { ChevronDownIcon, HoverCard, Portal } from '@liveworkspace/ui';
 import { VIEWPORT_EDGE_MARGIN as EDGE } from '../../lib/clamp-to-viewport';
 
@@ -30,6 +39,8 @@ export type PaletteDropdownOption = {
   // option that belongs above the bands rather than inside one (docs/specs/010-palette/palette-top-level-categories.md —
   // Popular is every category at once, so it has no band of its own).
   fullWidth?: boolean;
+  // List layout only: a quiet second value at the row's right end (livesite's device sizes, "402 × 874").
+  detail?: string;
 };
 
 // The Toolbar layout's strip (docs/specs/007-editor/toolbar-layout.md) sets its dropdown-style controls (the
@@ -96,6 +107,10 @@ export function PaletteDropdown({
   openOnHover = false,
   open: openProp,
   onOpenChange,
+  triggerLabel,
+  groupDetails,
+  footer,
+  comfortable = false,
 }: {
   value: string;
   options: PaletteDropdownOption[];
@@ -158,6 +173,15 @@ export function PaletteDropdown({
   // category opens (docs/specs/007-editor/toolbar-layout.md "One popover at a time"). Its own state otherwise.
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  // What the trigger shows in place of the selected option's label (livesite's device and its width).
+  triggerLabel?: ReactNode;
+  // List layout: a quiet line at the right of a band's title, keyed like groupLabels ("1024 and wider").
+  groupDetails?: Record<number, string>;
+  // Controls under the options, outside the listbox (livesite's device menu: Portrait and Landscape, a custom size).
+  footer?: ReactNode;
+  // List layout: rows at the text size of the strip's labels, rounded inside the menu's padding, for a long list read
+  // by name (livesite's devices); the compact rows otherwise.
+  comfortable?: boolean;
 }) {
   const [localOpen, setLocalOpen] = useState(false);
   const controlled = openProp !== undefined;
@@ -229,6 +253,51 @@ export function PaletteDropdown({
     return () => document.removeEventListener('pointerdown', onDown, true);
   }, [open, setOpen]);
 
+  // The keyboard in the open menu (docs/specs/004-interface-design/menus.md): the arrows walk the enabled options,
+  // Home and End go to the ends, Escape closes and hands the focus back to the trigger. Opened from the keyboard, the
+  // focus goes to the selected option.
+  const openedByKey = useRef(false);
+  useEffect(() => {
+    if (!open || !openedByKey.current) return;
+    openedByKey.current = false;
+    const raf = requestAnimationFrame(() => {
+      const menu = menuRef.current;
+      const pick =
+        menu?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]:not(:disabled)') ??
+        menu?.querySelector<HTMLElement>('[role="option"]:not(:disabled)');
+      pick?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [open]);
+  const onMenuKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      triggerRef.current?.querySelector<HTMLElement>('button')?.focus();
+      return;
+    }
+    const target = e.target as HTMLElement;
+    if (target.getAttribute('role') !== 'option') return;
+    const all = [
+      ...(menuRef.current?.querySelectorAll<HTMLElement>('[role="option"]:not(:disabled)') ?? []),
+    ];
+    const at = all.indexOf(target);
+    const next =
+      e.key === 'ArrowDown' || (grid && e.key === 'ArrowRight')
+        ? all[Math.min(all.length - 1, at + 1)]
+        : e.key === 'ArrowUp' || (grid && e.key === 'ArrowLeft')
+          ? all[Math.max(0, at - 1)]
+          : e.key === 'Home'
+            ? all[0]
+            : e.key === 'End'
+              ? all[all.length - 1]
+              : undefined;
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+  };
+
   // Position the menu while open, re-running on scroll / resize so it tracks
   // the trigger (the palette is a draggable panel). Measures the menu's own
   // height to decide whether to open downward or flip above.
@@ -288,6 +357,12 @@ export function PaletteDropdown({
       }}
       aria-haspopup="listbox"
       aria-expanded={open}
+      onKeyDown={(e) => {
+        if (open || (e.key !== 'ArrowDown' && e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        openedByKey.current = true;
+        setOpen(true);
+      }}
       aria-label={ariaLabel}
       data-tour-id={dataTourId}
       className={`flex min-w-0 items-center gap-1.5 ${shape} ${variant === 'bordered' ? 'text-[11px]' : 'text-xs'} font-medium transition ${
@@ -305,10 +380,222 @@ export function PaletteDropdown({
     >
       {triggerLeading}
       {selected?.icon ? <span className={ICON_WRAP}>{selected.icon}</span> : null}
-      {iconOnly ? null : <span className="truncate">{selected?.label}</span>}
+      {iconOnly ? null : (
+        <span className="flex min-w-0 items-baseline gap-1.5 truncate">
+          {triggerLabel ?? selected?.label}
+        </span>
+      )}
       {/* Experiment (no header bar): no caret on a phone, where the strip has no room to spare. */}
       <ChevronDownIcon className="shrink-0 phone:hidden" />
     </button>
+  );
+  // The options, as tiles or rows; in the menu itself, or in its own listbox above a footer.
+  const optionList = () => (
+    <>
+      {grid
+        ? // Tile grid. The group index still separates bands, but as a
+          // full-width rule between rows rather than between items.
+          options.map((opt, i, visible) => {
+            const prev = visible[i - 1];
+            // Compared against `prev?.group` rather than requiring both
+            // to be defined, so an UNGROUPED option sitting above the
+            // first band (Popular) still lets that band open with its
+            // own heading.
+            const divide = i > 0 && opt.group !== prev?.group;
+            // A header opens each band, including the first — which has
+            // no divider before it, so `divide` alone would skip it.
+            const heading =
+              opt.group !== undefined && (i === 0 || divide) ? groupLabels?.[opt.group] : undefined;
+            return (
+              <Fragment key={opt.id}>
+                {divide && !heading ? (
+                  <div
+                    role="separator"
+                    className="col-span-full mx-1 my-0.5 border-t border-slate-200 dark:border-slate-700"
+                  />
+                ) : null}
+                {heading ? (
+                  // The title replaces the rule rather than sitting under
+                  // it: a band that is named does not also need a line to
+                  // say it started.
+                  <div
+                    role="presentation"
+                    // A tour can ring one band: its heading through its last tile (the
+                    // Workshop tour's Collaborate step).
+                    data-tour-id={`band-${heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                    className={`col-span-full px-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 ${bandTint(opt.group)} ${
+                      i === 0
+                        ? 'pt-0.5'
+                        : 'mt-1 border-t border-slate-200 pt-1.5 dark:border-slate-700'
+                    }`}
+                  >
+                    {heading}
+                  </div>
+                ) : null}
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={opt.id === value}
+                  data-option-id={opt.id}
+                  data-tour-id={`option-${opt.id}`}
+                  disabled={opt.disabled}
+                  onClick={() => {
+                    if (opt.disabled) return;
+                    onChange(opt.id);
+                    setOpen(false);
+                  }}
+                  className={`relative flex cursor-pointer items-center rounded-md text-[11px] font-medium leading-tight transition ${
+                    // A full-width tile reads as a banner, not a tall
+                    // one-column card stretched sideways, so it lays its
+                    // glyph BESIDE the label rather than above it.
+                    opt.fullWidth
+                      ? 'col-span-full justify-center gap-2 px-2 py-1.5 text-left'
+                      : 'flex-col justify-start gap-1.5 px-1.5 py-2 text-center'
+                  } ${
+                    // The band tint is DROPPED on the selected tile.
+                    // Both set a background, and which one wins is
+                    // stylesheet order rather than class order — so the
+                    // untinted first band showed its selection and the
+                    // tinted ones silently did not.
+                    opt.id === value ? '' : bandTint(opt.group)
+                  } ${
+                    opt.disabled
+                      ? 'cursor-not-allowed text-slate-700 opacity-40 dark:text-slate-200'
+                      : opt.id === value
+                        ? 'rounded-md bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100'
+                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {opt.icon ? (
+                    <span
+                      // The glyph lifts and grows on hover (the rule is
+                      // in globals.css). The TILE is the hover target, so
+                      // the whole row reacts to being pointed at rather
+                      // than only the 18px glyph — and it is the glyph
+                      // that moves, because a tile that moved would shift
+                      // its own label.
+                      className={`lvd-opt-glyph ${
+                        opt.id === value ? '' : 'text-slate-400 dark:text-slate-400'
+                      }`}
+                    >
+                      {opt.icon}
+                    </span>
+                  ) : null}
+                  <span className={opt.fullWidth ? 'truncate' : 'w-full truncate'}>
+                    {opt.label}
+                  </span>
+                  {/* Kept, but tucked into the corner: the shortcut is
+                              worth discovering and worth nothing at the cost of
+                              the label's line. */}
+                  {opt.shortcut ? (
+                    <kbd className="inline-flex items-center absolute right-0.5 top-0.5 rounded-[3px] px-0.5 text-[8px] font-semibold leading-[1.4] text-slate-400 pointer-coarse:hidden dark:text-slate-400">
+                      <span className="text-optical-line text-optical-caps [--optical-tracking:0em]">
+                        {opt.shortcut}
+                      </span>
+                    </kbd>
+                  ) : null}
+                </button>
+              </Fragment>
+            );
+          })
+        : options.map((opt, i, visible) => {
+            const prev = visible[i - 1];
+            const divide =
+              i > 0 && opt.group !== undefined && prev?.group !== undefined
+                ? opt.group !== prev.group
+                : false;
+            // A band's title, where the host names its groups: in place of the rule, and over the first band too.
+            const heading =
+              opt.group !== undefined && (i === 0 || divide) ? groupLabels?.[opt.group] : undefined;
+            const headingDetail =
+              heading && opt.group !== undefined ? groupDetails?.[opt.group] : undefined;
+            return (
+              <div key={opt.id} role="presentation">
+                {divide && !heading ? (
+                  <div
+                    role="separator"
+                    className="mx-2 my-1 border-t border-slate-200 dark:border-slate-700"
+                  />
+                ) : null}
+                {heading ? (
+                  <div
+                    role="presentation"
+                    className={`flex items-baseline justify-between gap-3 px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 ${
+                      i === 0
+                        ? 'pt-1.5'
+                        : 'mt-1 border-t border-slate-200 pt-2.5 dark:border-slate-700'
+                    }`}
+                  >
+                    <span>{heading}</span>
+                    {headingDetail ? (
+                      <span className="text-[10.5px] font-medium normal-case tracking-normal text-slate-500 dark:text-slate-400">
+                        {headingDetail}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={opt.id === value}
+                  // Stable per-option hook for the tour (and tests) to
+                  // click a specific option, e.g. the Tools category.
+                  data-option-id={opt.id}
+                  disabled={opt.disabled}
+                  onClick={() => {
+                    if (opt.disabled) return;
+                    onChange(opt.id);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full items-center gap-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 ${
+                    opt.disabled
+                      ? 'cursor-not-allowed text-slate-600 opacity-40 dark:text-slate-300'
+                      : opt.id === value
+                        ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100'
+                        : 'text-slate-600 hover:bg-slate-100 active:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 dark:active:bg-slate-700'
+                  } ${
+                    // Match the trigger's sizing so the options read as the
+                    // same control AND are the same height as the selected
+                    // item (`py-3`), which is an easier tap target on touch.
+                    // Flush pickers are roomier than the compact filter pills.
+                    connected
+                      ? 'px-3.5 py-3 text-xs'
+                      : comfortable
+                        ? 'touch-target-y min-h-8 rounded-md px-2.5 py-1.5 text-[12.5px]'
+                        : 'px-2.5 py-1.5 text-[11px]'
+                  }`}
+                >
+                  {opt.icon ? (
+                    <span
+                      className={`${ICON_WRAP} ${comfortable && opt.id !== value ? 'text-slate-400 dark:text-slate-400' : ''}`}
+                    >
+                      {opt.icon}
+                    </span>
+                  ) : null}
+                  <span className="flex-1 truncate">{opt.label}</span>
+                  {opt.detail ? (
+                    <span
+                      className={`shrink-0 text-[11.5px] tabular-nums ${
+                        opt.id === value
+                          ? 'text-brand-700/80 dark:text-brand-100/80'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      {opt.detail}
+                    </span>
+                  ) : null}
+                  {opt.shortcut ? (
+                    <kbd className="inline-flex items-center rounded-[3px] border border-slate-300 bg-white px-1 text-[8px] font-semibold leading-[1.4] text-slate-500 pointer-coarse:hidden dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400">
+                      <span className="text-optical-line text-optical-caps [--optical-tracking:0em]">
+                        {opt.shortcut}
+                      </span>
+                    </kbd>
+                  ) : null}
+                </button>
+              </div>
+            );
+          })}
+    </>
   );
   return (
     <div className="relative min-w-0" ref={triggerRef} {...hoverProps}>
@@ -327,7 +614,8 @@ export function PaletteDropdown({
           <div
             ref={menuRef}
             {...hoverProps}
-            role="listbox"
+            onKeyDown={onMenuKey}
+            role={footer ? 'dialog' : 'listbox'}
             // The trigger's name: an unnamed listbox reads as "list box" alone.
             aria-label={ariaLabel}
             data-palette-dropdown-menu
@@ -336,7 +624,7 @@ export function PaletteDropdown({
             // (dropdown-down below it, dropdown-up when flipped), so opening
             // reads as motion rather than a pop — including when the editor
             // tour opens these programmatically (the editor tour).
-            className={`fixed z-[var(--z-overlay)] w-max border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900 ${
+            className={`fixed z-[var(--z-overlay)] w-max border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900 ${footer ? 'flex flex-col' : ''} ${
               // The grid needs its own columns + a floor width; the list keeps
               // hugging its content as before.
               grid ? 'grid min-w-[13rem] grid-cols-3 gap-1 px-1.5 pb-1.5 pt-1.5' : ''
@@ -374,6 +662,10 @@ export function PaletteDropdown({
               // labels — clamping to the trigger width truncated names like
               // "Eraser" to "Er...".
               ...(connected && coords ? { minWidth: coords.width } : {}),
+              // A menu with a footer keeps inside the window, its options scrolling (the footer stays in view).
+              ...(footer && coords && !coords.flipUp
+                ? { maxHeight: window.innerHeight - coords.top - EDGE }
+                : {}),
             }}
           >
             {/* The trigger already shows the current option, so the menu lists
@@ -383,168 +675,24 @@ export function PaletteDropdown({
                 the trigger alone, and the positions shift as you switch. */}
             {/* A divider sits before an option whose group differs from the
                 previous one (never at the top, so no stray leading rule). */}
-            {grid
-              ? // Tile grid. The group index still separates bands, but as a
-                // full-width rule between rows rather than between items.
-                options.map((opt, i, visible) => {
-                  const prev = visible[i - 1];
-                  // Compared against `prev?.group` rather than requiring both
-                  // to be defined, so an UNGROUPED option sitting above the
-                  // first band (Popular) still lets that band open with its
-                  // own heading.
-                  const divide = i > 0 && opt.group !== prev?.group;
-                  // A header opens each band, including the first — which has
-                  // no divider before it, so `divide` alone would skip it.
-                  const heading =
-                    opt.group !== undefined && (i === 0 || divide)
-                      ? groupLabels?.[opt.group]
-                      : undefined;
-                  return (
-                    <Fragment key={opt.id}>
-                      {divide && !heading ? (
-                        <div
-                          role="separator"
-                          className="col-span-full mx-1 my-0.5 border-t border-slate-200 dark:border-slate-700"
-                        />
-                      ) : null}
-                      {heading ? (
-                        // The title replaces the rule rather than sitting under
-                        // it: a band that is named does not also need a line to
-                        // say it started.
-                        <div
-                          role="presentation"
-                          // A tour can ring one band: its heading through its last tile (the
-                          // Workshop tour's Collaborate step).
-                          data-tour-id={`band-${heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                          className={`col-span-full px-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 ${bandTint(opt.group)} ${
-                            i === 0
-                              ? 'pt-0.5'
-                              : 'mt-1 border-t border-slate-200 pt-1.5 dark:border-slate-700'
-                          }`}
-                        >
-                          {heading}
-                        </div>
-                      ) : null}
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected={opt.id === value}
-                        data-option-id={opt.id}
-                        data-tour-id={`option-${opt.id}`}
-                        disabled={opt.disabled}
-                        onClick={() => {
-                          if (opt.disabled) return;
-                          onChange(opt.id);
-                          setOpen(false);
-                        }}
-                        className={`relative flex cursor-pointer items-center rounded-md text-[11px] font-medium leading-tight transition ${
-                          // A full-width tile reads as a banner, not a tall
-                          // one-column card stretched sideways, so it lays its
-                          // glyph BESIDE the label rather than above it.
-                          opt.fullWidth
-                            ? 'col-span-full justify-center gap-2 px-2 py-1.5 text-left'
-                            : 'flex-col justify-start gap-1.5 px-1.5 py-2 text-center'
-                        } ${
-                          // The band tint is DROPPED on the selected tile.
-                          // Both set a background, and which one wins is
-                          // stylesheet order rather than class order — so the
-                          // untinted first band showed its selection and the
-                          // tinted ones silently did not.
-                          opt.id === value ? '' : bandTint(opt.group)
-                        } ${
-                          opt.disabled
-                            ? 'cursor-not-allowed text-slate-700 opacity-40 dark:text-slate-200'
-                            : opt.id === value
-                              ? 'rounded-md bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100'
-                              : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
-                        }`}
-                      >
-                        {opt.icon ? (
-                          <span
-                            // The glyph lifts and grows on hover (the rule is
-                            // in globals.css). The TILE is the hover target, so
-                            // the whole row reacts to being pointed at rather
-                            // than only the 18px glyph — and it is the glyph
-                            // that moves, because a tile that moved would shift
-                            // its own label.
-                            className={`lvd-opt-glyph ${
-                              opt.id === value ? '' : 'text-slate-400 dark:text-slate-400'
-                            }`}
-                          >
-                            {opt.icon}
-                          </span>
-                        ) : null}
-                        <span className={opt.fullWidth ? 'truncate' : 'w-full truncate'}>
-                          {opt.label}
-                        </span>
-                        {/* Kept, but tucked into the corner: the shortcut is
-                              worth discovering and worth nothing at the cost of
-                              the label's line. */}
-                        {opt.shortcut ? (
-                          <kbd className="inline-flex items-center absolute right-0.5 top-0.5 rounded-[3px] px-0.5 text-[8px] font-semibold leading-[1.4] text-slate-400 pointer-coarse:hidden dark:text-slate-400">
-                            <span className="text-optical-line text-optical-caps [--optical-tracking:0em]">
-                              {opt.shortcut}
-                            </span>
-                          </kbd>
-                        ) : null}
-                      </button>
-                    </Fragment>
-                  );
-                })
-              : options.map((opt, i, visible) => {
-                  const prev = visible[i - 1];
-                  const divide =
-                    i > 0 && opt.group !== undefined && prev?.group !== undefined
-                      ? opt.group !== prev.group
-                      : false;
-                  return (
-                    <div key={opt.id}>
-                      {divide ? (
-                        <div
-                          role="separator"
-                          className="mx-2 my-1 border-t border-slate-200 dark:border-slate-700"
-                        />
-                      ) : null}
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected={opt.id === value}
-                        // Stable per-option hook for the tour (and tests) to
-                        // click a specific option, e.g. the Tools category.
-                        data-option-id={opt.id}
-                        disabled={opt.disabled}
-                        onClick={() => {
-                          if (opt.disabled) return;
-                          onChange(opt.id);
-                          setOpen(false);
-                        }}
-                        className={`flex w-full items-center gap-2 text-left ${
-                          opt.disabled
-                            ? 'cursor-not-allowed text-slate-600 opacity-40 dark:text-slate-300'
-                            : opt.id === value
-                              ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100'
-                              : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                        } ${
-                          // Match the trigger's sizing so the options read as the
-                          // same control AND are the same height as the selected
-                          // item (`py-3`), which is an easier tap target on touch.
-                          // Flush pickers are roomier than the compact filter pills.
-                          connected ? 'px-3.5 py-3 text-xs' : 'px-2.5 py-1.5 text-[11px]'
-                        }`}
-                      >
-                        {opt.icon ? <span className={ICON_WRAP}>{opt.icon}</span> : null}
-                        <span className="flex-1 truncate">{opt.label}</span>
-                        {opt.shortcut ? (
-                          <kbd className="inline-flex items-center rounded-[3px] border border-slate-300 bg-white px-1 text-[8px] font-semibold leading-[1.4] text-slate-500 pointer-coarse:hidden dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400">
-                            <span className="text-optical-line text-optical-caps [--optical-tracking:0em]">
-                              {opt.shortcut}
-                            </span>
-                          </kbd>
-                        ) : null}
-                      </button>
-                    </div>
-                  );
-                })}
+            {footer ? (
+              // With controls under them, the options are their own listbox in the menu, scrolling within the room
+              // the window gives; the controls stay in view below.
+              <>
+                <div
+                  role="listbox"
+                  aria-label={ariaLabel}
+                  className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1"
+                >
+                  {optionList()}
+                </div>
+                <div className="shrink-0 border-t border-slate-200 px-1.5 pb-0.5 pt-1.5 dark:border-slate-700">
+                  {footer}
+                </div>
+              </>
+            ) : (
+              optionList()
+            )}
           </div>
         </Portal>
       ) : null}
