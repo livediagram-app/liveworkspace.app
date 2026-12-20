@@ -40,13 +40,17 @@ describe('pickTourPage', () => {
 
   it('passes over a kind already toured', () => {
     drawPage('a', 'wireframe', [0, 0, 800, 450]);
-    drawPage('b', 'logo', [820, 0, 100, 140]);
-    expect(pickTourPage((kind) => kind !== 'wireframe')).toEqual({ pageId: 'b', kind: 'logo' });
+    expect(pickTourPage((kind) => kind !== 'wireframe')).toBeNull();
+  });
+
+  it('passes over a page whose kind is not chosen yet', () => {
+    drawPage('a', '', [0, 0, 800, 450]);
+    expect(pickTourPage(all)).toBeNull();
   });
 
   it('passes over a locked page and one too small to show its cog', () => {
     drawPage('a', 'wireframe', [0, 0, 800, 450], { locked: true });
-    drawPage('b', 'logo', [0, 0, 300, 300], { cog: false });
+    drawPage('b', 'wireframe', [0, 0, 300, 300], { cog: false });
     expect(pickTourPage(all)).toBeNull();
   });
 

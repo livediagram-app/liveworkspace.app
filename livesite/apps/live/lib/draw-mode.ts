@@ -76,7 +76,7 @@ export type PendingDraw =
   // to check before every stroke. It is now which pen you picked, so the
   // answer is the tile you clicked.
   | { type: 'freehand'; variant?: 'shape-pen' }
-  // A marker (docs/specs/023-draw-mode/drawing-tools.md "Markers"), picked up from a logo page's
+  // A marker (docs/specs/023-draw-mode/drawing-tools.md "Markers"), picked up from the palette's
   // Draw or the Toolbar strip's Search: the marker's colour (null = the canvas ink) and width in px.
   | {
       type: 'freehand';
@@ -85,8 +85,7 @@ export type PendingDraw =
       width: number;
       // Which of the three markers this is, so two set alike never both read as held.
       penId?: import('./whiteboard-prefs').WhiteboardPenId;
-      // Picked up for one stroke (the Logo palette, docs/specs/007-editor/logo-pages.md "The Logo
-      // palette"): put down once it lands, as the pencil is. Absent: held until put down.
+      // Picked up for one stroke: put down once it lands, as the pencil is. Absent: held until put down.
       once?: boolean;
     }
   // Polygon tool (docs/specs/008-canvas/polygon-tool.md): click-to-place vertices rather than a
@@ -94,7 +93,7 @@ export type PendingDraw =
   // the start vertex or double-click / Enter commits a
   // straight-edged FreehandElement.
   | { type: 'polygon' }
-  // The Path tool (docs/specs/023-draw-mode/path-tool.md): a logo page's Pen, held in the hand. Clicks
+  // The Path tool (docs/specs/023-draw-mode/path-tool.md): the Pen, held in the hand. Clicks
   // place corner nodes and drags pull out curves; the canvas keeps the path being drawn
   // (usePathDrawGesture) and the tool stays in hand after each path lands.
   | { type: 'path' }

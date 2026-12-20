@@ -41,7 +41,7 @@ export function useDesignTrashed(opts: {
         debugLog('[trash] own delete, leaving for the Explorer');
         return;
       }
-      if (next) debugLog('[trash] open design is in the Trash');
+      if (next) debugLog('[trash] open site is in the Trash');
       setTrashed(next);
     },
     [designId],

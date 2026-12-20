@@ -167,7 +167,7 @@ describe('createStockColourProjector on a page with its own fill', () => {
 
 // docs/specs/011-theme/light-and-dark.md "A theme never sinks a label into what is behind it": the plain paper is
 // white as stored and printed and slate in the dark editor, so a template's dark words on it (a wireframe's heading,
-// a logo's wordmark) are re-inked in the view; words on a page with a fill of its own are drawn for that page.
+// a site's wordmark) are re-inked in the view; words on a page with a fill of its own are drawn for that page.
 describe('labels on the plain paper', () => {
   const words = (id: string, textColor: string): Element =>
     ({

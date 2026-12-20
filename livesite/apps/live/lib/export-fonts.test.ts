@@ -88,7 +88,7 @@ describe('embeddedFontFaceCss', () => {
   });
 });
 
-// docs/specs/007-editor/logo-pages.md "Outlined text": the Logo Kit needs to know which face did not come.
+// A caller that needs every face can say which one did not come.
 describe('embeddedFontFaces', () => {
   it('names nothing missing when every face came', async () => {
     const faces = await embeddedFontFaces(['permanent-marker', 'unknown-id'], stubFetch());

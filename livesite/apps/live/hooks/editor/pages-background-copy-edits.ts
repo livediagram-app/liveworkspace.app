@@ -3,7 +3,6 @@
 // tool painting one page's background onto another. Each is one tab edit (one undo step, synced),
 // the pages it reaches re-inked as a pick on each would; the pure edits are the design package's.
 import {
-  backgroundPatchFor,
   pageBackgroundCopied,
   pageBackgroundSpread,
   pageKindOf,
@@ -28,10 +27,7 @@ export type BackgroundCopyEdits = {
 
 /** The pages of a kind, as Apply to All names them in its button and its notice. */
 const KIND_PAGES: Record<PageKind, { one: string; many: string }> = {
-  logo: { one: 'logo page', many: 'Logo Pages' },
   wireframe: { one: 'wireframe page', many: 'Wireframe Pages' },
-  photo: { one: 'photo page', many: 'Photo Pages' },
-  model: { one: 'model page', many: 'Model Pages' },
 };
 
 /** The pages of a kind in words; a page whose kind is not chosen yet is a blank page. */
@@ -106,11 +102,6 @@ export function backgroundCopyEdits({
       const named = toastName(to.name) ?? `Page ${current.indexOf(to) + 1}`;
       toastInfo(`${named} is locked. Unlock it to change its background.`);
       debugLog('[page] paint refused: page locked', { tabId, toPageId });
-      return false;
-    }
-    if (!backgroundPatchFor(to, from.background)) {
-      toastInfo('A logo page takes no picture background.');
-      debugLog('[page] paint refused: picture on a logo page', { tabId, toPageId });
       return false;
     }
     track('Tab', 'Changed', 'PageBackgroundPainted');

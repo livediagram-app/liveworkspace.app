@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FONTS, type Element, type Tab } from '@livesite/design';
 import { PATTERNS } from '@/components/palette/palette-patterns';
 import { resolveTheme } from '@/lib/themes';
-import {
-  LOOKS_PER_PAGE,
-  TAB_LOOKS,
-  activeLookId,
-  suitsFinishedArt,
-  tabLookById,
-  withLookApplied,
-} from './tab-looks';
+import { LOOKS_PER_PAGE, TAB_LOOKS, activeLookId, tabLookById, withLookApplied } from './tab-looks';
 import { withThemeApplied } from './tab-theme-apply';
 
 // Looks (docs/specs/011-theme/canvas-and-theme-dialog.md "Looks"): shortcuts over a tab's existing settings.
@@ -91,15 +84,14 @@ describe('TAB_LOOKS', () => {
       }
   });
 
-  // Every finish is offered; the hand-drawn ones (Sketch, Marker) stay off a logo or a photo page.
-  it('offers every finish, one look each drawn by hand, and leaves those off finished art', () => {
+  // Every finish is offered, with one look each drawn by hand (Sketch, Marker).
+  it('offers every finish, one look each drawn by hand', () => {
     expect(new Set(TAB_LOOKS.map((l) => l.finish))).toEqual(
       new Set(['flexible', 'professional', 'sketch', 'marker']),
     );
-    expect(TAB_LOOKS.filter((l) => !suitsFinishedArt(l)).map((l) => l.id)).toEqual([
-      'wireframe',
-      'workshop',
-    ]);
+    expect(
+      TAB_LOOKS.filter((l) => l.finish === 'sketch' || l.finish === 'marker').map((l) => l.id),
+    ).toEqual(['wireframe', 'workshop']);
     expect(TAB_LOOKS.map((l) => l.theme)).not.toContain('uml');
   });
 

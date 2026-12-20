@@ -1,39 +1,22 @@
 // A page's title bar buttons (CanvasPages, PageTitleBar): the page kind's own tools in one group, then the
 // lock and the cog that opens its panel (PagePanel).
 import type { ReactNode } from 'react';
-import dynamic from 'next/dynamic';
 import { PageLockButton } from '@/components/canvas/PageLockButton';
 import type { LaidOutPage } from '@livesite/design';
 import type { PageEdits, PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { QuickStylePhoneRows } from '@/lib/quick-style-bar-slots';
 import type { setPageBackgroundPreview } from '@/lib/page-background-preview';
-import { LogoTitleBar } from './LogoTitleBar';
 import { PageBackgroundButton } from './PageBackgroundButton';
 import { appearanceRows, PageAppearanceButton } from './PageAppearanceButton';
 import { PageLayoutsButton } from './PageLayoutsButton';
 import { PageDeviceButton } from './wireframe/PageDeviceButton';
 import type { pageChromeLayout } from './page-chrome-layout';
 
-// A photo page's menus: the photo editor's code, fetched only for a tab with a photo page.
-const PhotoTitleBar = dynamic(
-  () => import('@/components/photo/PhotoTitleBar').then((m) => m.PhotoTitleBar),
-  { ssr: false },
-);
-
 export function pageTitleBarGroups({
   page,
   view,
   edit,
-  layout: {
-    locked,
-    pageButtons,
-    deviceButton,
-    logoButtons,
-    photoButtons,
-    buttons,
-    labelled,
-    appearanceLabelled,
-  },
+  layout: { locked, pageButtons, deviceButton, buttons, labelled, appearanceLabelled },
   mobile,
   quickStylePhone,
   cog,
@@ -55,14 +38,6 @@ export function pageTitleBarGroups({
 }): readonly (readonly ReactNode[])[] {
   return [
     [
-      // A logo page's Tidy Up, Mirror and Guides (LogoTitleBar).
-      logoButtons && view.logo ? (
-        <LogoTitleBar key="logo" pageId={page.id} tools={view.logo} labelled={labelled} />
-      ) : null,
-      // A photo page's Image, Select and Filter menus (PhotoTitleBar).
-      photoButtons && view.photo ? (
-        <PhotoTitleBar key="photo" pageId={page.id} photo={view.photo} labelled={labelled} />
-      ) : null,
       // On a phone a wireframe page's looks gather under Appearance, their own
       // controls mounted headless.
       mobile ? (

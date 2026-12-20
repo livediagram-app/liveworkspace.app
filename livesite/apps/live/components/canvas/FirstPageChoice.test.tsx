@@ -7,25 +7,16 @@ import { FirstPageChoice } from './FirstPageChoice';
 afterEach(() => cleanup());
 
 describe('FirstPageChoice', () => {
-  it('moves between the four cards with the arrow keys, two by two', () => {
-    const onChoose = vi.fn();
-    render(<FirstPageChoice zoom={1} onChoose={onChoose} />);
+  it('offers the Wireframe card alone, the arrow keys keeping focus on it', () => {
+    render(<FirstPageChoice zoom={1} onChoose={vi.fn()} />);
     const cards = screen.getAllByRole('button');
-    expect(cards).toHaveLength(4);
+    expect(cards).toHaveLength(1);
+    expect(cards[0]!.textContent).toContain('Wireframe');
     cards[0]!.focus();
-    fireEvent.keyDown(cards[0]!, { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(cards[1]);
-    // Two a row: down from the second card is the fourth (3D Model), and right from it wraps to the first.
-    fireEvent.keyDown(cards[1]!, { key: 'ArrowDown' });
-    expect(document.activeElement).toBe(cards[3]);
-    fireEvent.keyDown(cards[3]!, { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(cards[0]);
-    fireEvent.click(cards[0]!);
-    expect(onChoose).toHaveBeenCalledWith('logo');
-    fireEvent.click(cards[2]!);
-    expect(onChoose).toHaveBeenCalledWith('photo');
-    fireEvent.click(cards[3]!);
-    expect(onChoose).toHaveBeenCalledWith('model');
+    for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
+      fireEvent.keyDown(cards[0]!, { key });
+      expect(document.activeElement).toBe(cards[0]);
+    }
   });
 
   it('turns to Choose a Device for a wireframe, and back', () => {

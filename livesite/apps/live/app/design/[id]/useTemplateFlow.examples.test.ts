@@ -35,14 +35,15 @@ function flow(start: Tab) {
 }
 
 const empty: Tab = { id: 't1', name: '', elements: [], theme: 'slate' };
-const notes = (tab: Tab) =>
-  tab.elements.filter((e) => e.type === 'sticky').map((e) => e.label ?? '');
+// The texts on the pages: a blog's sample posts are example copy, its headings are not.
+const texts = (tab: Tab) => tab.elements.filter((e) => e.type === 'text').map((e) => e.label ?? '');
+const emptied = (tab: Tab) => texts(tab).filter((t) => t === '').length;
 
 describe('template example content in the editor', () => {
-  it('lands marked, and Clear Example Content empties the chart in one commit', async () => {
+  it('lands marked, and Clear Example Content empties the sample copy in one commit', async () => {
     const f = flow(empty);
     await act(async () => {
-      await f.result.current.chooseTemplate('wireframe-dashboard');
+      await f.result.current.chooseTemplate('wireframe-blog');
     });
     const landed = f.tab();
     expect(hasUntouchedExamples(landed.elements)).toBe(true);
@@ -50,20 +51,21 @@ describe('template example content in the editor', () => {
     const g = flow(landed);
     act(() => g.result.current.clearExampleContent());
     expect(g.commitTabs).toHaveBeenCalledTimes(1);
-    expect(notes(g.tab()).every((t) => t === '')).toBe(true);
+    expect(emptied(g.tab())).toBeGreaterThan(emptied(landed));
+    expect(texts(g.tab()).some((t) => t !== '')).toBe(true);
     expect(g.tab().elements).toHaveLength(landed.elements.length);
   });
 
-  it('Keep It keeps the chart in one commit', async () => {
+  it('Keep It keeps the sample copy in one commit', async () => {
     const f = flow(empty);
     await act(async () => {
-      await f.result.current.chooseTemplate('wireframe-dashboard');
+      await f.result.current.chooseTemplate('wireframe-blog');
     });
     const landed = f.tab();
     const g = flow(landed);
     act(() => g.result.current.keepExampleContent());
     expect(g.commitTabs).toHaveBeenCalledTimes(1);
-    expect(notes(g.tab())).toEqual(notes(landed));
+    expect(texts(g.tab())).toEqual(texts(landed));
     expect(hasUntouchedExamples(g.tab().elements)).toBe(false);
   });
 });

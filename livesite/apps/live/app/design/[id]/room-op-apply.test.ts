@@ -77,16 +77,15 @@ describe('applyRoomOpToTabs', () => {
 
   // docs/specs/013-workspace/tab-scoped-share-links.md: a peer on one tab must never be able to turn it
   // into another tab, which our next save would then write with our access.
-  it('never takes a tab id, elements or photos from inside an op', () => {
+  it('never takes a tab id or elements from inside an op', () => {
     const tabs = [tab(), tab({ id: 't2', name: 'Pricing' })];
     const meta = applyRoomOpToTabs(tabs, {
       kind: 'tab-meta',
       tabId: 't1',
-      patch: { id: 't2', elements: [], photos: {}, name: 'Renamed' } as Partial<Tab>,
+      patch: { id: 't2', elements: [], name: 'Renamed' } as Partial<Tab>,
     });
     expect(meta.map((t) => t.id)).toEqual(['t1', 't2']);
     expect(meta[0]!.elements).toBe(tabs[0]!.elements);
-    expect(meta[0]!).not.toHaveProperty('photos');
     expect(meta[0]!.name).toBe('Renamed');
     const whole = applyRoomOpToTabs(tabs, {
       kind: 'tab',

@@ -33,7 +33,7 @@ function describeCard(
     case 'url':
       return { title: meta?.title ?? hostOf(link.url), destination: link.url };
     case 'design':
-      return { title: 'Design', destination: link.name };
+      return { title: 'Site', destination: link.name };
     // A screen link plays in Prototype mode (docs/specs/007-editor/wireframe-pages.md "Clickable prototypes").
     case 'page':
     case 'back':
@@ -46,7 +46,7 @@ function describeCard(
       const name = tabs?.find((t) => t.id === link.tabId)?.name?.trim();
       return {
         title: link.kind === 'element' ? 'Element' : 'Tab',
-        destination: name ? name : 'this design',
+        destination: name ? name : 'this site',
       };
     }
   }

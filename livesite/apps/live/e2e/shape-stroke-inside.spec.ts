@@ -102,8 +102,8 @@ test('a shape drawn to its box edge paints no stroke outside it', async ({ page,
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 1280, height: 720 });
   await openBlankPage(page);
-  // Three to a row, 60px apart: wider than both margins, so no neighbour is in the ring. All on the Logo page,
-  // which is centred on the canvas origin (1024 x 1024): a shape past a page's edge is clipped by it, and content
+  // Three to a row, 60px apart: wider than both margins, so no neighbour is in the ring. All on the browser page,
+  // which is centred on the canvas origin: a shape past a page's edge is clipped by it, and content
   // off every page is put onto a new page that fits it, which moves and rescales the view mid-measurement.
   await seedTab(
     page,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Element, TextElement } from '@livesite/design';
 import { applyWordmarkToEl } from './style-presets';
 
-// docs/specs/007-editor/logo-pages.md "Wordmark type": the patch the Wordmark section commits.
+// docs/specs/009-elements/type-and-shape-tools.md "Wordmark type": the patch the Wordmark section commits.
 describe('applyWordmarkToEl', () => {
   const text: TextElement = { id: 't', type: 'text', x: 0, y: 0, width: 10, height: 10 };
 

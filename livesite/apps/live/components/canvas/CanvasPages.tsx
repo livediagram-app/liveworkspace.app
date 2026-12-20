@@ -6,10 +6,7 @@ import { layoutCardShows, layoutInviteShows, type LayoutCardContext } from './pa
 import { EmptyPageLayouts } from './EmptyPageLayouts';
 import { EmptyPageInvite } from '@liveworkspace/workbench/components/canvas/EmptyPageInvite';
 import { LayoutGalleryDialog } from './LayoutGalleryDialog';
-import { LogoGuidesSvg, showsLogoGuides } from './LogoPageGuides';
-import { usePhotoBoxOpen } from '@/lib/photo-editor/photo-box-open';
 import { PageCog, PageTitleBar } from '@liveworkspace/workbench/components/canvas/PageTitleBar';
-import { LayoutInvite } from './LayoutInvite';
 import { LABEL_MIN } from './page-title-bar-room';
 import { pageChromeLayout } from './page-chrome-layout';
 import { pageTitleBarGroups } from './page-title-bar-groups';
@@ -27,7 +24,6 @@ import {
 } from '@livesite/design';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
-import { useLogoPaletteSwitch } from '@/hooks/canvas/useLogoPaletteSwitch';
 import { PageSheet } from './PageSheet';
 import { usePageImageSources } from './page-image-access';
 import { PagePanel, type PagePanelTab } from './PagePanel';
@@ -96,13 +92,6 @@ export function CanvasPages({
       ...was,
       [`${pageId}:${row}`]: (was[`${pageId}:${row}`] ?? 0) + 1,
     }));
-  // Being on a logo page (opened on one, adding one, going to one, pressing into one) turns the
-  // palette to its kind (lib/palette-kind.ts).
-  const logoPalette = useLogoPaletteSwitch(pages, !!edit && !bare);
-  const goToPage = (page: (typeof pages)[number]) => {
-    focusPage(page.id);
-    logoPalette.pageShown(page);
-  };
   // A background hovered in a page's panel: a shared preview (page-background-preview), so the
   // writing and the elements on the page take its ink too.
   const preview = usePageBackgroundPreview();
@@ -137,10 +126,9 @@ export function CanvasPages({
   // A tour opens a page's panel on the tab a step is about, afresh, or closes it (lib/page-panel-request.ts).
   useFollowPagePanelRequests(setOpened);
   // The empty page's own invitation opens its panel on Layouts.
-  const openLayouts = (id: string) => setOpened({ id, tab: 'layouts' });
   // The pages whose in-page layout card was hidden, until the tab is next opened.
   const [layoutsHidden, setLayoutsHidden] = useState<ReadonlySet<string>>(() => new Set());
-  // An empty logo or wireframe page shows its layouts inside itself (EmptyPageLayouts): never on the first
+  // An empty wireframe page shows its layouts inside itself (EmptyPageLayouts): never on the first
   // page while it offers its kind, under its open panel, while a palette tile is armed to place something on it, or
   // on a page too small on screen to hold the card.
   const layoutCardContext = (page: LaidOutPage): LayoutCardContext => ({
@@ -159,8 +147,6 @@ export function CanvasPages({
   const galleryPage = galleryFor ? pages.find((p) => p.id === galleryFor) : undefined;
   const showsLayoutInvite = (page: LaidOutPage) => layoutInviteShows(page, layoutCardContext(page));
   const anchorOf = useCallback((id: string) => cogs.current.get(id), []);
-  // A photo page with a crop or Free Transform box open: its title bar steps away (photo-pages.md).
-  const boxOpenOn = usePhotoBoxOpen();
   return (
     <>
       {pages.map((page) => {
@@ -172,15 +158,13 @@ export function CanvasPages({
           mobile,
           quickStylePhone,
         });
-        // No "Page n": the page navigator under the page says which it is. A photo page names its
-        // pixel size (docs/specs/031-photo/photo-pages.md "A photo page").
-        const photoSize = page.kind === 'photo' ? view.photo?.photos[page.id] : undefined;
-        const label = pageLabel(page, page.index, 1, photoSize);
+        // No "Page n": the page navigator under the page says which it is.
+        const label = pageLabel(page, page.index, 1);
         // The name (when the page has one) and the rest (its size and kind), as pageLabel joins them.
         const labelParts = page.name
           ? { name: page.name, rest: label.slice(page.name.length + 3) }
           : { name: '', rest: label };
-        const { locked, choosing, invite, device, labelRoom } = layout;
+        const { locked, choosing, device, labelRoom } = layout;
         return (
           <PageSheet
             key={page.id}
@@ -235,23 +219,10 @@ export function CanvasPages({
                 height={page.rect.height}
               />
             ) : null}
-            {/* An empty logo page's guides, under its own cards (LogoPageGuides draws them over
-                the artwork once the page has some). */}
-            {page.kind === 'logo' &&
-            edit &&
-            edit.contentCount(page.id) === 0 &&
-            showsLogoGuides(view, bare, page.id) ? (
-              <div
-                className="pointer-events-none absolute"
-                style={{ left: -page.rect.x, top: -page.rect.y }}
-              >
-                <LogoGuidesSvg page={page} tools={view.logo!} />
-              </div>
-            ) : null}
             <div
               // As tall as the title bar beside it, so the two sit on one line.
               // None on a phone ("Beside the cog"): the name is in Contents and the cog sheet.
-              className={`absolute left-0 flex h-[34px] items-center ${labelRoom < LABEL_MIN || bare || mobile ? 'hidden' : ''} ${boxOpenOn === page.id ? 'invisible' : ''}`}
+              className={`absolute left-0 flex h-[34px] items-center ${labelRoom < LABEL_MIN || bare || mobile ? 'hidden' : ''}`}
               style={{
                 bottom: '100%',
                 marginBottom: 6 / zoom,
@@ -263,17 +234,14 @@ export function CanvasPages({
                 label={label}
                 name={labelParts.name}
                 rest={labelParts.rest}
-                onClick={() => goToPage(page)}
+                onClick={() => focusPage(page.id)}
               />
             </div>
             {edit ? (
               <div
-                className={`absolute right-0 flex items-center gap-2 ${boxOpenOn === page.id ? 'invisible' : ''}`}
+                className="absolute right-0 flex items-center gap-2"
                 style={{ bottom: '100%', marginBottom: 6 / zoom, ...steady(zoom, 'bottom right') }}
               >
-                {invite && openId !== page.id ? (
-                  <LayoutInvite wide={invite === 'wide'} onOpen={() => openLayouts(page.id)} />
-                ) : null}
                 {/* On a phone the Quick Style rows sit in Appearance; their sheets mount here, headless. */}
                 <QuickStyleBarSlot pageId={page.id} />
                 {/* The page's own controls, one toolbar card (PageTitleBar): the page kind's tools,
@@ -344,10 +312,6 @@ export function CanvasPages({
                   track('UI', 'Closed', 'EmptyPageLayouts');
                   setLayoutsHidden((hidden) => new Set(hidden).add(page.id));
                 }}
-                onBlank={() => {
-                  track('UI', 'Closed', 'EmptyPageLayoutsBlank');
-                  edit.startBlank(page.id);
-                }}
               />
             </div>
           ))
@@ -385,18 +349,12 @@ export function CanvasPages({
       ) : null}
       {open && opened && edit ? (
         <PagePanel
-          // One panel per page: switching cogs starts the next page's panel afresh, its pending
-          // Replace and previews going with the last one.
+          // One panel per page: switching cogs starts the next page's panel afresh.
           key={`${open.id}:${opened.seq ?? 0}`}
           page={open}
           count={pages.length}
           getAnchor={() => anchorOf(open.id)}
-          initialTab={opened.tab}
-          themeBackgrounds={view.themeBackgrounds}
           edit={edit}
-          onPreview={setPreview}
-          // The hovered layout drawn on its page by the canvas, exactly as a press lands it (page-layout-place.ts).
-          onLayoutPreview={(layout, how) => edit.previewLayout(open.id, layout, how)}
           onClose={close}
           // A locked page has nothing to show: its controls are held (pages-mode.md "Locking a page").
           // A page whose kind is not chosen yet has no track to show either.
@@ -407,7 +365,6 @@ export function CanvasPages({
                   button: (
                     <PageShowMeButton
                       tour={pageTour.tour}
-                      kind={openKind}
                       onStart={() => pageTour.freeze(open.id, openKind)}
                     />
                   ),

@@ -42,10 +42,6 @@ const panel = (page: Page, edit = edits()) =>
       count={1}
       getAnchor={() => undefined}
       edit={edit}
-      initialTab="page"
-      themeBackgrounds={[]}
-      onPreview={vi.fn()}
-      onLayoutPreview={vi.fn()}
       onClose={vi.fn()}
     />,
   );

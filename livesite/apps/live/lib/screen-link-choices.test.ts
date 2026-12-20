@@ -50,7 +50,7 @@ describe('screenLinkChoices', () => {
 describe('wireframeTabPages', () => {
   it('is true for a wireframe tab only', () => {
     expect(wireframeTabPages(pages)).toBe(true);
-    expect(wireframeTabPages([{ kind: 'logo' }])).toBe(false);
+    expect(wireframeTabPages([{}])).toBe(false);
     expect(wireframeTabPages([])).toBe(false);
   });
 });
@@ -134,15 +134,16 @@ describe('showsScreenLinkHandle', () => {
     const can = editor.linkScreens;
     expect(showsScreenLinkHandle({ ...base(el, can), pages: laid.slice(0, 1) })).toBe(false);
     expect(showsScreenLinkHandle({ ...base(el, can), pages: null })).toBe(false);
-    const logo = layOutPages([
-      { id: 'l1', orientation: 'portrait', kind: 'logo' },
-      { id: 'l2', orientation: 'portrait', kind: 'logo' },
+    // Pages whose kind is not chosen yet are not screens.
+    const blank = layOutPages([
+      { id: 'b1', orientation: 'portrait' },
+      { id: 'b2', orientation: 'portrait' },
     ]);
-    const onLogo = {
-      ...createShape('square', logo[0]!.rect.x + 5, logo[0]!.rect.y + 5),
+    const onBlank = {
+      ...createShape('square', blank[0]!.rect.x + 5, blank[0]!.rect.y + 5),
       id: 'x',
     } as Element;
-    expect(showsScreenLinkHandle({ ...base(onLogo, can), pages: logo })).toBe(false);
+    expect(showsScreenLinkHandle({ ...base(onBlank, can), pages: blank })).toBe(false);
     const off = { ...createShape('square', -5000, -5000), id: 'off' } as Element;
     expect(showsScreenLinkHandle(base(off, can))).toBe(false);
     const arrow = {

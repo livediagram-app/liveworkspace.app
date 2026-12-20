@@ -190,7 +190,7 @@ export async function apiCreateDesign(
         title: d.name,
         ...(d.teamId ? { teamId: d.teamId } : {}),
         ...(d.folderId !== undefined ? { folderId: d.folderId } : {}),
-        // The index keeps the intent as a word for filters and defaults: "logo:diagram", "photo:diagram".
+        // The index keeps the intent as a word for filters and defaults: "pages:diagram".
         ...(d.intent ? { intent: intentWord(d.intent) } : {}),
       },
       designGrant,
@@ -228,7 +228,7 @@ export async function apiCreateDesign(
   return liveDoc;
 }
 
-/** The intent as the index keeps it, one word for filters and defaults: "pages:logo". */
+/** The intent as the index keeps it, one word for filters and defaults: "pages:diagram". */
 export function intentWord(intent: CreationIntent): string {
   return [intent.mode, intent.tabKind].filter(Boolean).join(':');
 }

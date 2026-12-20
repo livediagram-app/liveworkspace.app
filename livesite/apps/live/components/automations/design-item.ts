@@ -11,6 +11,7 @@ import { createContext, use, useCallback, useMemo } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 // A type alone: the editor's first load reaches nothing of the item kit (design-automations-lazy.test.ts).
 import type { ItemView } from '@liveworkspace/automations-ui/item';
+import { UNTITLED_DESIGN_NAME } from '@livesite/templates';
 
 type Named = { id: string; name: string };
 
@@ -48,7 +49,7 @@ export type DesignItemInput = {
 /** The ItemView, the same object while nothing in it changed. Null without a design. */
 export function useDesignItemView(input: DesignItemInput): ItemView | null {
   const { designId, activeId, shareCode, self } = input;
-  const name = input.designName?.trim() || 'Untitled design';
+  const name = input.designName?.trim() || UNTITLED_DESIGN_NAME;
   // Held by their ids and names: a new list with the same ones answers the same list.
   const tabsKey = keyOf(input.tabs);
   const peopleKey = keyOf(peopleOf(self, input.team));

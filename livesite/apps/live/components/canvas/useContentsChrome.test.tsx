@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 const slide = (id: string) =>
-  ({ id, orientation: 'landscape', kind: 'logo', size: 'logo' }) as const;
+  ({ id, orientation: 'portrait', kind: 'wireframe', size: 'device', device: 'iphone' }) as const;
 const pagesMode = {
   pages: layOutPages([slide('p1'), slide('p2')]),
   focusPage: () => {},

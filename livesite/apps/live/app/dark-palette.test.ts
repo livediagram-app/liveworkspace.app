@@ -49,31 +49,31 @@ function block(css: string, selector: string): Record<string, string> {
 }
 
 const STEEL: Record<string, string> = {
-  '50': '#faeef0',
-  '100': '#f4dbdf',
-  '200': '#eabcc4',
-  '300': '#de9ba6',
-  '400': '#e08f9d',
-  '500': '#bf5b6c',
-  '600': '#993a4a',
-  '700': '#842f3e',
-  '800': '#6b2632',
-  '900': '#531d26',
-  '950': '#38141a',
+  '50': '#e7f5f8',
+  '100': '#cceaf0',
+  '200': '#a0d7e1',
+  '300': '#72c2d1',
+  '400': '#57bed0',
+  '500': '#3d8f9d',
+  '600': '#2d6c77',
+  '700': '#245a64',
+  '800': '#1d4951',
+  '900': '#16393f',
+  '950': '#10272c',
 };
-// Light mode's ramp, which the dark palette must not touch (light-palette.test.ts guards its fills).
-const ROSE: Record<string, string> = {
-  '50': '#fff1f2',
-  '100': '#ffe4e6',
-  '200': '#fecdd3',
-  '300': '#fda4af',
-  '400': '#fb7185',
-  '500': '#f43f5e',
-  '600': '#e11d48',
-  '700': '#be123c',
-  '800': '#9f1239',
-  '900': '#881337',
-  '950': '#4c0519',
+// Light mode's ramp, livesite's cyan, which the dark palette must not touch (light-palette.test.ts guards its fills).
+const CYAN: Record<string, string> = {
+  '50': '#ecfeff',
+  '100': '#cffafe',
+  '200': '#a5f3fc',
+  '300': '#67e8f9',
+  '400': '#22d3ee',
+  '500': '#06b6d4',
+  '600': '#0e7490',
+  '700': '#155e75',
+  '800': '#164e63',
+  '900': '#0f4054',
+  '950': '#083344',
 };
 
 describe('the dark palette tokens', () => {
@@ -93,7 +93,7 @@ describe('the dark palette tokens', () => {
 
   it('leaves the light ramp exactly as it was', () => {
     const light = block(THEME_CSS, '@theme');
-    for (const [stop, hex] of Object.entries(ROSE)) {
+    for (const [stop, hex] of Object.entries(CYAN)) {
       expect(light[`--color-brand-${stop}`], `brand-${stop}`).toBe(hex);
     }
   });
@@ -157,9 +157,9 @@ describe('the wordmark', () => {
   // Every app's wordmark classes live in the shared logo package (packages/brand/src/apps.ts).
   const brand = readFileSync(`${REPO}../packages/brand/src/apps.ts`, 'utf8');
 
-  it('lights its "live" half rose in dark mode, and is brand-700 in light (#74)', () => {
+  it('lights its "live" half cyan in dark mode, and is brand-700 in light (#74)', () => {
     expect(brand).toMatch(
-      /livesite: \{(?:(?!\n  live)[\s\S])*?liveClass: 'text-brand-700 dark:text-rose-400'/,
+      /livesite: \{(?:(?!\n  live)[\s\S])*?liveClass: 'text-brand-700 dark:text-cyan-400'/,
     );
   });
 });

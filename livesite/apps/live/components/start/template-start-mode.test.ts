@@ -21,7 +21,7 @@ describe('templateStartMode', () => {
 
   it('offers none once the tab has content, or its page a kind or company', () => {
     expect(templateStartMode({ ...base, elementCount: 1 })).toBeNull();
-    expect(templateStartMode({ ...base, pages: [{ kind: 'logo' }] })).toBeNull();
+    expect(templateStartMode({ ...base, pages: [{ kind: 'wireframe' }] })).toBeNull();
     expect(templateStartMode({ ...base, pages: [{}, {}] })).toBeNull();
   });
 

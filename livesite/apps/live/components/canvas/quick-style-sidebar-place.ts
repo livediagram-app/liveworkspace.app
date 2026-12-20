@@ -8,13 +8,6 @@ export const QUICK_STYLE_SIDEBAR_PADDING = 12;
 // never wraps and every row lines up under the widest.
 export const QUICK_STYLE_SIDEBAR_WIDTH =
   QUICK_ROW_TARGETS * QUICK_TARGET_PX + 2 * QUICK_STYLE_SIDEBAR_PADDING + 2;
-// On a model page in focus, where the Part panel is the sidebar: room for its colour picker (276 px) inside its padding.
-export const MODEL_PART_SIDEBAR_WIDTH = 328;
-
-/** The sidebar's design width: the Part panel's on a model page in focus, else a colour row's. */
-export function quickStyleSidebarWidth(modelFocused: boolean): number {
-  return modelFocused ? MODEL_PART_SIDEBAR_WIDTH : QUICK_STYLE_SIDEBAR_WIDTH;
-}
 /** Screen px from the canvas's left: flush against a docked Contents (its width live), else against the edge. */
 export function quickStyleSidebarLeft(
   contentsDocked: boolean,
@@ -37,7 +30,7 @@ export function quickStyleLaneLeft(
 const QUICK_STYLE_CORNER_GAP = 12;
 
 /** What a sidebar drawn at the panels' scale (`zoom`) spreads on to fill its place: its design width, and the place's
- *  height undone by the zoom (zooms multiply). The Quick Style rows and a model page's Part panel both wear it. */
+ *  height undone by the zoom (zooms multiply). The Quick Style rows wear it. */
 export function quickStyleSidebarFill(
   panelScale: number,
   width: number = QUICK_STYLE_SIDEBAR_WIDTH,

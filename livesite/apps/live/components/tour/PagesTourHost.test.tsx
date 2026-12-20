@@ -147,22 +147,6 @@ describe('PagesTourHost offer', () => {
     expect(tourOffer()?.name).toBe('Pages');
   });
 
-  it('stays on the button while another kind on the tab is owed', () => {
-    editor({
-      activeTab: {
-        id: 'tab1',
-        locked: false,
-        pages: [
-          { id: 'p1', orientation: 'landscape', kind: 'wireframe' },
-          { id: 'p2', orientation: 'portrait', kind: 'logo' },
-        ],
-      },
-      userPreferences: { pagesTourKinds: ['wireframe'] },
-    });
-    render(<PagesTourHost />);
-    expect(tourOffer()?.name).toBe('Pages');
-  });
-
   it('records the kind taken as a press starts it', async () => {
     editor();
     render(<PagesTourHost />);
@@ -214,7 +198,7 @@ describe('PagesTourHost offer', () => {
   });
 
   it('reruns from Settings in Pages', async () => {
-    editor({ userPreferences: { pagesTourKinds: ['wireframe', 'logo'] } });
+    editor({ userPreferences: { pagesTourKinds: ['wireframe'] } });
     render(<PagesTourHost />);
     act(() => requestPagesTourRelaunch());
     await act(async () => vi.advanceTimersByTimeAsync(0));
@@ -274,15 +258,15 @@ describe('PagesTourHost end', () => {
   });
 
   it('runs the track of the tour page’s kind', async () => {
-    dom.page = { pageId: 'p2', kind: 'logo' };
+    dom.page = { pageId: 'p2', kind: 'wireframe' };
     await start({
       activeTab: {
         id: 'tab1',
         locked: false,
-        pages: [{ id: 'p2', orientation: 'portrait', kind: 'logo', size: 'logo' }],
+        pages: [{ id: 'p2', orientation: 'portrait', kind: 'wireframe' }],
       },
     });
-    expect(stage.helpHref).toBe('/help/pages/logo-pages/');
+    expect(stage.helpHref).toBe('/help/pages/wireframe-pages/');
   });
 
   it('counts the page’s steps on screen', async () => {

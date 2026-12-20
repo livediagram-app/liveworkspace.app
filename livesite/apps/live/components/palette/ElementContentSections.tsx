@@ -41,17 +41,12 @@ import { inkSwatch, shownColour } from '@liveworkspace/workbench/components/pale
 type Scaffold = ReturnType<typeof useContextMenuScaffold>;
 
 // The Image section's tiles for a picture: Change and Remove, Crop unless locked, Remove Background or Restore
-// Original where the picture may change, Edit as Photo where offered.
+// Original where the picture may change.
 function imageTileCount(
   target: Extract<Element, { type: 'image' }>,
-  props: Pick<EditorContextMenuProps, 'onEditAsPhoto' | 'onRemoveBackground' | 'onRestoreOriginal'>,
+  props: Pick<EditorContextMenuProps, 'onRemoveBackground' | 'onRestoreOriginal'>,
 ): number {
-  return (
-    2 +
-    (target.locked ? 0 : 1) +
-    (hasRemoveBackgroundTile(target, props) ? 1 : 0) +
-    (props.onEditAsPhoto && target.imageId ? 1 : 0)
-  );
+  return 2 + (target.locked ? 0 : 1) + (hasRemoveBackgroundTile(target, props) ? 1 : 0);
 }
 
 // The lower, content / metadata sections of the single-element context menu:
@@ -153,21 +148,6 @@ export function ElementContentSections({
           ) : null}
         </MenuAccordionSection>
       ) : null}
-      {/* Photo: the element painted into the photo it sits on (docs/specs/031-photo/photo-pages.md). */}
-      {props.onRasterizeIntoLayer ? (
-        <MenuAccordionSection title="Photo" icon={<ImageGlyph />} {...sectionProps('photo')}>
-          <div className="px-2 py-1.5">
-            <MenuTile
-              icon={<ImageGlyph />}
-              label="Rasterize Into Layer"
-              onClick={() => {
-                props.onRasterizeIntoLayer!(target.id);
-                onClose();
-              }}
-            />
-          </div>
-        </MenuAccordionSection>
-      ) : null}
       {/* Image — pick / change / clear the bitmap (docs/specs/009-elements/images.md). */}
       {target.type === 'image' ? (
         <MenuAccordionSection title="Image" icon={<ImageGlyph />} {...sectionProps('image')}>
@@ -209,19 +189,6 @@ export function ElementContentSections({
                   onClose();
                 }}
               />
-              {props.onEditAsPhoto && target.imageId ? (
-                <MenuTile
-                  icon={<ImageGlyph />}
-                  label="Edit as Photo"
-                  onClick={() => {
-                    props.onEditAsPhoto!(target.imageId!, {
-                      x: target.x + target.width / 2,
-                      y: target.y + target.height / 2,
-                    });
-                    onClose();
-                  }}
-                />
-              ) : null}
             </MenuTileGrid>
           ) : (
             <div className="px-2 py-1.5">

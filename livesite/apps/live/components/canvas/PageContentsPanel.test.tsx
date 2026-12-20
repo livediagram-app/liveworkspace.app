@@ -23,7 +23,7 @@ const pages = (n: number) =>
     Array.from({ length: n }, (_, i): Page => ({
       id: `p${i + 1}`,
       orientation: 'portrait',
-      ...(i % 2 ? { kind: 'logo', size: 'logo' } : {}),
+      ...(i % 2 ? { kind: 'wireframe', size: 'device', device: 'iphone' } : {}),
     })),
   );
 

@@ -32,9 +32,7 @@ function toastAfter(status: SaveStatus): string[] {
 
 describe('useEditorPersistence save toast', () => {
   it('blames the connection only for a failed save', () => {
-    expect(toastAfter('error')).toEqual([
-      'Couldn’t save “Untitled design”. Check your connection.',
-    ]);
+    expect(toastAfter('error')).toEqual(['Couldn’t save “Untitled site”. Check your connection.']);
   });
 
   it('names the sign-in, not the connection, for an unauthenticated save', () => {

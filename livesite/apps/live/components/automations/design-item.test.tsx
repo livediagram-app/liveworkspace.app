@@ -57,7 +57,7 @@ describe('useDesignItemView', () => {
     expect(result.current).not.toBe(second);
     expect(result.current!.currentTabId).toBe('t2');
     rerender(base({ designName: '  ' }));
-    expect(result.current!.name).toBe('Untitled design');
+    expect(result.current!.name).toBe('Untitled site');
   });
 
   it('opens a tab through the newest handler', () => {

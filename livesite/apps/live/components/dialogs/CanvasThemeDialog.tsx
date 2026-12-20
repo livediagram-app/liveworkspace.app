@@ -40,13 +40,11 @@ export function CanvasThemeDialog({
   const options = pages.keepElementColours ? { keepElementColours: true } : undefined;
   const summary = useMemo(
     () =>
-      pages.kind === 'photo' || pages.kind === 'model'
-        ? 'Around the pages'
-        : newPageBackgroundLabel(
-            pages.newPageBackground,
-            themeBackgroundPresets(getTheme(pages.themeId, appearance)),
-          ),
-    [pages.kind, pages.newPageBackground, pages.themeId, appearance],
+      newPageBackgroundLabel(
+        pages.newPageBackground,
+        themeBackgroundPresets(getTheme(pages.themeId, appearance)),
+      ),
+    [pages.newPageBackground, pages.themeId, appearance],
   );
   return (
     <TabStylePagesContext.Provider value={pages}>

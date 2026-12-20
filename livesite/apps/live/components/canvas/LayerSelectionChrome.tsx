@@ -5,7 +5,7 @@
 // the store, so a selection change re-renders this and not the element layer around it.
 
 import type { ComponentProps } from 'react';
-import { logoPageAt, type Element, type LaidOutPage } from '@livesite/design';
+import type { Element, LaidOutPage } from '@livesite/design';
 import { UnionResizeHandles } from '@/components/canvas/element-parts';
 import { QuickConnectPluses } from '@/components/canvas/QuickConnectPluses';
 import { ScreenLinkHandle } from '@/components/canvas/ScreenLinkHandle';
@@ -24,14 +24,6 @@ const multiSelected = (s: Selection) => s.multiSelectedIds.size > 0;
 
 type PlusesProps = ComponentProps<typeof QuickConnectPluses>;
 
-/** Whether a selection's centre sits on a logo page: no quick-connect pluses there. */
-export function onLogoPage(
-  pages: readonly LaidOutPage[] | null | undefined,
-  b: { x: number; y: number; width: number; height: number },
-): boolean {
-  return !!pages && !!logoPageAt(pages, { x: b.x + b.width / 2, y: b.y + b.height / 2 });
-}
-
 export function LayerSelectionChrome({
   selectionInput,
   tabId,
@@ -47,8 +39,7 @@ export function LayerSelectionChrome({
   elements: Element[];
   pluses: Omit<PlusesProps, 'selectedElement' | 'bounds' | 'zoom'>;
   onBeginDrag: ComponentProps<typeof UnionResizeHandles>['onBeginDrag'];
-  // The pages: a selection on a logo page shows no quick-connect pluses
-  // (docs/specs/007-editor/logo-pages.md "A logo page"), a mark not a diagram.
+  // The pages, for the screen link handle.
   pages?: readonly LaidOutPage[] | null;
   // Linking screens from the handle (docs/specs/007-editor/wireframe-pages.md "Setting a link"); absent, no handle.
   screenLink?: {
@@ -83,7 +74,7 @@ export function LayerSelectionChrome({
   const zoom = useCanvasZoom();
   return (
     <>
-      {showPlus && selectionBounds && !onLogoPage(pages, selectionBounds) ? (
+      {showPlus && selectionBounds ? (
         <QuickConnectPluses
           {...pluses}
           selectedElement={selectedElement}

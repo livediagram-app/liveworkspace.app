@@ -78,15 +78,6 @@ export type EditorKeyboardShortcutsDeps = {
   addSticky: () => void;
   addArrow: (ends?: import('@livesite/design').ArrowEnds) => void;
   onAddImage: (() => void) | null;
-  // F enters the one-shot pencil (freehand) draw mode, mirroring the
-  // palette's Pencil button. Distinct from the element-add shortcuts
-  // above because the pencil is gestural (no element drops without a
-  // drag), but it lives next to them in the keyboard surface so the
-  // user reaches for the same row of letters for every tool.
-  onBeginFreehand: () => void;
-  // S arms the shape pen — the same gesture as the pencil, but the stroke is
-  // run through shape recognition on release (docs/specs/008-canvas/two-pens.md).
-  onBeginShapePen: () => void;
   // Cmd/Ctrl+Shift+L: toggle lock on the current selection (single or
   // multi). On Shift+L rather than plain Cmd+L so it never fights the
   // browser's "focus the address bar" binding.
@@ -187,14 +178,8 @@ export const VIEW_TOOL_KEYS: Record<string, ShortcutAction> = {
 export const EDIT_KEYS: Record<string, ShortcutAction> = {
   e: (l) => l.setCanvasTool('eraser'),
   '0': (l) => l.setCanvasTool('eraser'),
-  p: (l) => l.onBeginFreehand(), // Pencil (P is free now Hand owns H)
-  '7': (l) => l.onBeginFreehand(),
-  // Shape pen (docs/specs/008-canvas/two-pens.md): the same stroke as the pencil, recognised on
-  // release. A number rather than a letter because `s` is still the legacy
-  // Select alias, and 6 is the one gap in the numeric tool row — right beside
-  // the pencil's 7.
-  '6': (l) => l.onBeginShapePen(),
-  f: (l) => l.addShape('frame'), // Frame (was a pencil alias; P owns Pencil)
+  // No pencil or shape pen on P, 7 or 6: a site has no Draw category (docs/specs/002-project-scope/not-in-livesite.md).
+  f: (l) => l.addShape('frame'),
   r: (l) => l.addShape('square'),
   '2': (l) => l.addShape('square'),
   o: (l) => l.addShape('circle'),

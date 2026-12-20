@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // docs/specs/013-workspace/automations.md "Share roles": the footer's Automations row is there for an Editor of the
-// whole design and for nobody else; a guest Editor's opens Sign In, a design kept Offline's opens Sync Design.
+// whole design and for nobody else; a guest Editor's opens Sign In, a site kept Offline's opens Sync Site.
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAutomationsToolsItem } from '@liveworkspace/automations-ui/automations-tools-item';
@@ -114,13 +114,13 @@ describe('who sees Automations', () => {
     expect(await screen.findByRole('link', { name: 'Sign In or Create Account' })).toBeTruthy();
   });
 
-  it('asks a design kept Offline to sync first, and the row opens that gate', async () => {
+  it('asks a site kept Offline to sync first, and the row opens that gate', async () => {
     const a = door(ctx(), true);
     expect(a.scope).toBeNull();
-    expect(a.gate).toMatchObject({ kind: 'sync', ready: true, badges: ['Sync Design'] });
+    expect(a.gate).toMatchObject({ kind: 'sync', ready: true, badges: ['Sync Site'] });
     withRow(a);
     act(() => screen.getByRole('button', { name: 'Automations…' }).click());
-    expect(await screen.findByRole('button', { name: 'Sync Design' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Sync Site' })).toBeTruthy();
   });
 
   it('keeps the scope and the item the same object from render to render', () => {

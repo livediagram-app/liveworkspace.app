@@ -37,7 +37,7 @@ beforeEach(() => {
   state.takeOffline.mockClear();
 });
 
-describe("The panel's Take Offline and Sync Design", () => {
+describe("The panel's Take Offline and Sync Site", () => {
   it('offers nothing before there is a person', () => {
     expect(renderHook(() => useOfflineItemMenu(null)).result.current).toBeUndefined();
   });
@@ -50,11 +50,11 @@ describe("The panel's Take Offline and Sync Design", () => {
     expect(state.takeOffline).toHaveBeenCalledWith({ id: 'design-1', name: 'Plan' });
   });
 
-  it('offers Sync Design on a design this browser holds', () => {
+  it('offers Sync Site on a design this browser holds', () => {
     state.offline.add('design-1');
     const menu = renderHook(() => useOfflineItemMenu('user_ada')).result.current;
     const [verb] = menu!(item());
-    expect(verb!.label).toBe('Sync Design');
+    expect(verb!.label).toBe('Sync Site');
     void verb!.onSelect();
     expect(state.sync).toHaveBeenCalledWith({ id: 'design-1', name: 'Plan' });
   });

@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   layOutPages,
-  newLogoPage,
+  newWireframePage,
   type Element,
   type LaidOutPage,
   type Tab,
@@ -14,7 +14,7 @@ import { useArrowConnect } from './useArrowConnect';
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 // docs/specs/007-editor/pages-mode.md "Arrows stay on one page": Connect never joins two pages.
-const pages = layOutPages([newLogoPage('a'), newLogoPage('b')]);
+const pages = layOutPages([newWireframePage('a'), newWireframePage('b')]);
 const box = (id: string, page: number) => {
   const r = pages[page]!.rect;
   return {

@@ -30,11 +30,11 @@ describe('DesignLoading', () => {
   // docs/specs/007-editor/new-design-route.md "The opening screen": only the label changes between stages.
   it('names a design at both stages', () => {
     const { unmount } = render(<DesignLoading stage="creating" />);
-    expect(screen.getByText('Creating your design')).toBeTruthy();
+    expect(screen.getByText('Creating your site')).toBeTruthy();
     expect(screen.getByText('Setting up a fresh canvas')).toBeTruthy();
     unmount();
     render(<DesignLoading />);
-    expect(screen.getByText('Opening your design')).toBeTruthy();
+    expect(screen.getByText('Opening your site')).toBeTruthy();
     expect(screen.getByText('Getting everything in place')).toBeTruthy();
   });
 

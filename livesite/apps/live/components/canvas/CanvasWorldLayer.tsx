@@ -1,6 +1,5 @@
-import dynamic from 'next/dynamic';
 import type { RefObject } from 'react';
-import { imageBackingInsetAttribute, tabPageKind, type Page } from '@livesite/design';
+import { imageBackingInsetAttribute } from '@livesite/design';
 import { drawIntentCursor, isWhiteboardPenIntent } from '@/lib/draw-mode';
 import { WhiteboardPenPreview } from '@/components/canvas/whiteboard/WhiteboardPenPreview';
 import {
@@ -19,26 +18,10 @@ import { readElementIndicatorStyle } from '@liveworkspace/workbench/lib/element-
 import { CanvasArrivalProvider } from '@liveworkspace/workbench/components/canvas/CanvasArrivalContext';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { PathDraftLayer } from '@/components/canvas/path/PathDraftLayer';
-import { LogoCanvasOverlays } from '@/components/canvas/LogoCanvasOverlays';
 import { PathEditLayer } from '@/components/canvas/path/PathEditLayer';
 import type { useCanvasSurfaceGestures } from '@/hooks/canvas/useCanvasSurfaceGestures';
-import {
-  CanvasPages,
-  loadPhotoCanvasOverlays,
-  loadPhotoPagesLayer,
-  loadModelPagesLayer,
-  loadModelCanvasOverlay,
-} from '@/lib/editor-deferred-code';
+import { CanvasPages } from '@/lib/editor-deferred-code';
 import type { useCanvasDrawTools } from './useCanvasDrawTools';
-
-// Pages mode's pages draw only on a tab that has pages, so their code loads on demand
-// (lib/editor-deferred-code.ts fetches it as the editor mounts; the pages, also before a warm paint).
-const PhotoPagesLayer = dynamic(loadPhotoPagesLayer, { ssr: false });
-const PhotoCanvasOverlays = dynamic(loadPhotoCanvasOverlays, { ssr: false });
-const ModelPagesLayer = dynamic(loadModelPagesLayer, { ssr: false });
-// A model tab's one model fills the editor (ModelStage, in Canvas) instead of sitting on its sheet here.
-const isModelTab = (pages: readonly Pick<Page, 'kind'>[]) => tabPageKind(pages) === 'model';
-const ModelCanvasOverlay = dynamic(loadModelCanvasOverlay, { ssr: false });
 
 type DrawTools = ReturnType<typeof useCanvasDrawTools>;
 type SurfaceGestures = ReturnType<typeof useCanvasSurfaceGestures>;
@@ -68,7 +51,6 @@ type CanvasWorldLayerProps = Pick<
   penStroke: DrawTools['penStroke'];
   // Inspect's press selects to read, so the elements take no in-place edits.
   inspecting: boolean;
-  spaceHeld: boolean;
   cursorClass: string;
   viewportZoom: number;
   viewportOffset: { x: number; y: number };
@@ -86,7 +68,6 @@ export function CanvasWorldLayer({
   pathTool,
   penStroke,
   inspecting,
-  spaceHeld,
   cursorClass,
   viewportZoom,
   viewportOffset,
@@ -106,7 +87,7 @@ export function CanvasWorldLayer({
   return (
     <div
       ref={wrapperRef}
-      // The pages and elements, as against the chrome over them (useLogoPaletteSwitch).
+      // The pages and elements, as against the chrome over them (useDoubleTapZoom).
       data-canvas-content=""
       onPointerDown={surface.onWrapperPointerDown}
       onDoubleClick={(e) => {
@@ -172,20 +153,6 @@ export function CanvasWorldLayer({
           placing={!!pendingDraw}
         />
       ) : null}
-      {/* Photo pages' pictures on their sheets: the page in focus live, the rest their
-    previews (PhotoPagesLayer). */}
-      {props.pagesMode?.photo?.hasPhotoPage ? (
-        <PhotoPagesLayer
-          pages={props.pagesMode.pages}
-          photo={props.pagesMode.photo}
-          zoom={viewportZoom}
-          viewKey={viewportOffset}
-        />
-      ) : null}
-      {/* Model pages' 3D views on their sheets: the page in focus live, the rest their pictures (ModelPagesLayer). */}
-      {props.pagesMode?.model?.hasModelPage && !isModelTab(props.pagesMode.pages) ? (
-        <ModelPagesLayer pages={props.pagesMode.pages} model={props.pagesMode.model} />
-      ) : null}
       <CanvasArrivalProvider
         tabId={props.activeTabId ?? ''}
         loaded={props.activeTabLoaded ?? true}
@@ -235,7 +202,7 @@ export function CanvasWorldLayer({
           zoom={viewportZoom}
         />
       ) : null}
-      {/* Drafts and the logo page's guides. */}
+      {/* Drafts: the marker stroke and the path being drawn or edited. */}
       <>
         {/* The whiteboard pen's stroke being drawn (docs/specs/023-draw-mode/drawing-tools.md "Markers"):
     in this transformed layer, after the elements, laid out as the stroke it lands as, so
@@ -250,38 +217,6 @@ export function CanvasWorldLayer({
         ) : null}
         {/* The path being drawn (docs/specs/023-draw-mode/path-tool.md), in the same layer. */}
         {pathTool.draftView ? <PathDraftLayer {...pathTool.draftView} /> : null}
-        {/* A logo page's guides, its snap points and Mirror's live twins (LogoCanvasOverlays). */}
-        {props.pagesMode ? (
-          <LogoCanvasOverlays
-            view={props.pagesMode}
-            bare={props.zenMode === true}
-            pendingDraw={pendingDraw}
-            penStroke={penStroke}
-            pathDraft={pathTool.draftView}
-            ink={props.whiteboardInk ?? 'currentColor'}
-            wrapperRef={wrapperRef}
-            zoom={viewportZoom}
-          />
-        ) : null}
-        {/* A photo page's tools: the press, the ants, the crop box, floating pixels and
-    the text being typed (PhotoCanvasOverlays). */}
-        {props.pagesMode?.photo?.hasPhotoPage ? (
-          <PhotoCanvasOverlays
-            pages={props.pagesMode.pages}
-            photo={props.pagesMode.photo}
-            zoom={viewportZoom}
-            spaceHeld={spaceHeld}
-          />
-        ) : null}
-        {/* A model page's viewport: its presses, keys and pastes (ModelCanvasOverlay). */}
-        {props.pagesMode?.model?.hasModelPage && !isModelTab(props.pagesMode.pages) ? (
-          <ModelCanvasOverlay
-            pages={props.pagesMode.pages}
-            model={props.pagesMode.model}
-            zoom={viewportZoom}
-            spaceHeld={spaceHeld}
-          />
-        ) : null}
         {pathTool.editView ? <PathEditLayer {...pathTool.editView} /> : null}
       </>
     </div>

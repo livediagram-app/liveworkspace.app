@@ -1,7 +1,6 @@
 import type { ElementStyleOps } from '@/lib/element-style-ops';
 import type { RowsEditorKind } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
 import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
-import type { CombineOp } from '@/lib/combine/combine';
 import type { WordmarkPatch } from '@/lib/style-presets';
 import type {
   AnimationSpeed,
@@ -92,12 +91,6 @@ export type EditorContextMenuProps = {
   // where the picture may not change (a Participant, a Viewer, an embed), so their tile is not drawn.
   onRemoveBackground?: (elementId: string) => void;
   onRestoreOriginal?: (elementId: string) => void;
-  // Edit as Photo (docs/specs/031-photo/photo-pages.md "Making a photo page"): a new photo page
-  // started from the image's picture. Present in Pages mode for someone who may add pages.
-  onEditAsPhoto?: (imageId: string, at: { x: number; y: number }) => void;
-  // Rasterize Into Layer: the element drawn into a new layer of the photo it sits on, and removed.
-  // Present for an element on the photo page in focus, for someone who may edit it.
-  onRasterizeIntoLayer?: (elementId: string) => void;
   // Clear the link off the selected element (docs/specs/009-elements/link-cards.md link-card "Remove Link").
   onRemoveLink: () => void;
   onBringToFront: () => void;
@@ -282,15 +275,8 @@ export type EditorContextMenuProps = {
   onPreviewFont: (font: string | null) => void;
   onSetPadding: (padding: Padding) => void;
   onPreviewPadding: (padding: Padding) => void;
-  // Wordmark type (docs/specs/007-editor/logo-pages.md "Wordmark type"): offered for a text
-  // element on a logo page; tiles and sliders preview, a press or a let-go commits.
-  wordmarkOffered?: boolean;
-  // Combine (docs/specs/007-editor/logo-pages.md "Combine"): present only while the selection is
-  // combinable shapes on one logo page.
-  onCombine?: (op: CombineOp) => void;
-  // Mirror Copy (docs/specs/007-editor/logo-pages.md "Mirror"): present only while the selection
-  // has an element on a logo page to reflect.
-  onMirrorCopy?: () => void;
+  // Wordmark type (docs/specs/009-elements/type-and-shape-tools.md "Wordmark type"): offered for every text
+  // element; tiles and sliders preview, a press or a let-go commits.
   // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md "Where it is"): present while the selection
   // may be aligned, two or more elements, or one on a page (`alignToPage`, its menu's Align to Page). Distribute
   // (`alignDistribute`) with three or more.

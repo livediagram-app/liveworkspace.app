@@ -58,7 +58,6 @@ const TAGLINES: Readonly<Record<string, string>> = {
   brands: 'The SaaS tools your team works in.',
   media: 'Pictures and people.',
   data: 'Charts and meters that read at a glance.',
-  logo: 'The tools a logo is made with.',
   components: 'Ready-made blocks that follow the theme.',
 };
 
@@ -74,13 +73,6 @@ export function flyoutTagline(categoryId: string, fallback: string): string {
 const GROUP_NAMES: Readonly<Record<string, string>> = {
   'tools:text-title': 'Text',
   'tools:sticky': 'Notes',
-  'tools:pencil': 'Pens',
-  // Logo's Draw (palette-layouts PAGES_LOGO): the Pen first, then each person's markers as a group.
-  'logo:pen': 'Pens',
-  'draw:marker-main': 'Markers',
-  // Then the Fill tool (FillToolRow, useLogoFillTool).
-  'logo:fill': 'Fill',
-  'tools:polygon': 'Outlines',
   'tools:table': 'Tables',
   'tools:stack': 'Layout',
   'components:hero': 'Layout',

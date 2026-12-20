@@ -2,11 +2,7 @@
 // (@liveworkspace/workbench/hooks/editor/usePagesMode: the row, framing a page, the rest snap, the page you were last
 // on, a page just added coming into view) bound to this editor's pages through its kit, with what is its own added to
 // the view: the theme's backgrounds and accent, and the edits to the pages (page-edits).
-import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
-import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
-import type { LogoToolsView } from './useLogoTools';
-import { useState, type RefObject } from 'react';
-import { createStateStore, type StateStore } from '@liveworkspace/workbench/lib/state-store';
+import type { RefObject } from 'react';
 import {
   pageFitBox,
   pagesOf,
@@ -158,21 +154,8 @@ export type PagesModeView = {
   // The tab theme's colours a wireframe page's frame is drawn in (docs/specs/007-editor/
   // wireframe-pages.md "Choosing the device").
   frameTheme: WireframeFrameTheme;
-  // A logo page's own tools, each person's (docs/specs/007-editor/logo-pages.md): composed in by
-  // the editor.
-  logo?: LogoToolsView;
-  // A photo page's editing (docs/specs/031-photo/photo-pages.md): the page in focus, its session and
-  // its tools, composed in by the editor.
-  photo?: PhotoEditorView;
-  // A model page's viewport and 3D tools (docs/specs/032-model/model-pages.md): the page in focus and its model,
-  // composed in by the editor.
-  model?: ModelEditorView;
   // Absent where the viewer may not change the pages (a view role, a locked tab).
   edit?: PageEdits;
-  // The page last gone to (a Contents row, the page keys, a page just added) or pressed: a photo or model page in
-  // focus is this one while it is in view (docs/specs/031-photo/photo-pages.md "Working on a photo page"), so going
-  // to a page wins over an earlier press. Kept outside React: a go-to re-renders only what reads the focus.
-  chosenPage?: StateStore<string | null>;
 };
 
 export function usePagesMode(deps: {
@@ -202,22 +185,11 @@ export function usePagesMode(deps: {
   const { activeTab, canEdit, commitTabs } = deps;
   const tabId = activeTab.id;
   const core = useSharedPagesMode(KIT, { ...deps, itemId: deps.designId });
-  const [chosenPage] = useState(() => createStateStore<string | null>(null));
   const theme = getTheme(activeTab.theme, appearance);
   const shared = {
     pages: core.pages,
-    focusPage: (pageId: string) => {
-      chosenPage.set(pageId);
-      core.focusPage(pageId);
-    },
-    chosenPage,
-    // Fit goes to the page it frames, so a photo or model page it lands on is the one in focus (photo-pages.md
-    // "Working on a photo page"), not one pressed earlier that still peeks in at the side.
-    fitPageInView: () => {
-      const id = core.fitPageInView();
-      if (id) chosenPage.set(id);
-      return id;
-    },
+    focusPage: core.focusPage,
+    fitPageInView: core.fitPageInView,
     themeBackgrounds: themeBackgroundPresets(theme),
     themeAccent: themeAccent(theme),
     frameTheme: tabWireframeFrameTheme(activeTab),
@@ -232,10 +204,7 @@ export function usePagesMode(deps: {
       elements: activeTab.elements,
       layers: activeTab.layers,
       commitTabs,
-      onGoTo: (pageId: string) => {
-        chosenPage.set(pageId);
-        core.goToPage(pageId);
-      },
+      onGoTo: core.goToPage,
       onLayoutPlaced: deps.clearSelection,
       mayEdit: core.mayEdit,
       toastInfo: deps.toastInfo,

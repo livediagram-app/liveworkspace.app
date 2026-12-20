@@ -46,8 +46,8 @@ export async function embeddedFontFaceCss(
   return (await embeddedFontFaces(fontIds, fetchImpl)).css;
 }
 
-/** As `embeddedFontFaceCss`, also naming each face it couldn't fetch (docs/specs/007-editor/logo-pages.md
- *  "Outlined text": the Logo Kit can't outline a face it holds no file of). */
+/** As `embeddedFontFaceCss`, also naming each face it couldn't fetch, so a caller can say which face did not
+ *  come. */
 export async function embeddedFontFaces(
   fontIds: readonly string[],
   fetchImpl?: FetchLike,

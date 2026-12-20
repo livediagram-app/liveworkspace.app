@@ -1,6 +1,6 @@
 // The global SearchPanel's results (docs/specs/008-canvas/canvas-and-palette.md "Search panel"): this editor's
 // binding of the shared search (@liveworkspace/workbench/lib/editor-search), with its own nouns
-// ("Designs", "Untitled design"), its element types and what a palette pick adds; a table with no label is
+// ("Sites", "Untitled site"), its element types and what a palette pick adds; a table with no label is
 // found by the first of its cells that matches. The matcher, caps and section order are the shared module's.
 //
 // Lives in lib/ rather than next to the component so the test suite can import it directly without the 'use client'
@@ -16,6 +16,7 @@ import type {
   PaletteSearchItem as SharedPaletteSearchItem,
 } from '@liveworkspace/workbench/lib/editor-search/types';
 import type { ShapeKind, Tab } from '@livesite/design';
+import { UNTITLED_DESIGN_NAME } from '@livesite/templates';
 
 export type {
   CommandSearchItem,
@@ -62,7 +63,7 @@ export type SearchResultItem = EditorSearchItem<'design', ElementType, PaletteAd
 export type SearchGroup = EditorSearchGroup<'designs', SearchResultItem>;
 
 const SEARCH: EditorSearchConfig<'design', 'designs'> = {
-  library: { kind: 'design', key: 'designs', label: 'Designs', untitled: 'Untitled design' },
+  library: { kind: 'design', key: 'designs', label: 'Sites', untitled: UNTITLED_DESIGN_NAME },
   tableCells: true,
 };
 

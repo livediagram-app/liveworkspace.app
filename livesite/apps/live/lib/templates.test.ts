@@ -3,7 +3,6 @@ import { buildTemplate, buildTemplatedTab } from './template-builders';
 import {
   BLANK_TEMPLATE_FOR_MODE,
   isBlankTemplate,
-  isModelTemplate,
   templateEditorMode,
   TEMPLATES,
   TEMPLATE_CATEGORIES,
@@ -13,15 +12,15 @@ import {
   templateCategory,
   templateLayers,
   untitledNameForTemplate,
+  UNTITLED_DESIGN_NAME,
   type TemplateKind,
 } from '@livesite/templates';
 import { getTheme } from './themes';
-import { modelOfPage } from '@livesite/design';
 
 // `buildTemplatedTab` is the seam between /live/new (the welcome
 // flow) and the editor: a freshly chosen template + theme has to
 // land in the editor as a fully styled tab, or the user opens an
-// "Untitled" design that doesn't match the option they picked.
+// "Untitled" site that doesn't match the option they picked.
 // The theming is the bit most likely to silently drift, so the
 // tests below pin each element type's recolouring contract.
 
@@ -36,50 +35,17 @@ describe('TEMPLATES catalogue', () => {
   // either direction.
   const ALL_KINDS: TemplateKind[] = [
     'blank',
-    'blank-logo',
-    'blank-wireframe-phone',
-    'blank-wireframe-tablet',
     'blank-wireframe-browser',
     'blank-wireframe-laptop',
-    'blank-wireframe-watch',
-    'photo-edit',
-    'blank-model',
-    'model-keyring',
-    'model-door-sign',
-    'model-coaster',
-    'model-phone-stand',
-    'model-cable-tidy',
-    'model-wall-hook',
-    'model-pen-pot',
-    'model-plant-label',
-    'logo-design',
-    'wireframe-mobile-app',
+    'blank-wireframe-tablet',
+    'blank-wireframe-phone',
     'wireframe-website',
-    'wireframe-dashboard',
-    'wireframe-tablet-app',
-    'wireframe-watch-app',
-    'logo-lockups',
-    'logo-wordmarks',
-    'logo-emblems',
-    'logo-marks',
-    'wireframe-social-app',
-    'wireframe-delivery-app',
-    'wireframe-travel-app',
-    'wireframe-ride-app',
-    'wireframe-music-app',
-    'wireframe-app-onboarding',
-    'wireframe-online-store',
-    'wireframe-blog',
-    'wireframe-company-site',
-    'wireframe-project-tool',
-    'wireframe-team-inbox',
-    'wireframe-video-app',
-    'wireframe-fitness-watch',
-    'wireframe-watch-music',
     'wireframe-launch-site',
-    'wireframe-account-settings',
-    'wireframe-class-booking',
-    'logo-brand-board',
+    'wireframe-company-site',
+    'wireframe-online-store',
+    'wireframe-portfolio',
+    'wireframe-event-site',
+    'wireframe-blog',
   ];
 
   // Hidden templates are buildable but never listed, so every user-facing
@@ -87,15 +53,15 @@ describe('TEMPLATES catalogue', () => {
   // The mechanism is generic; nothing ships hidden today.
   const listed = TEMPLATES.filter((t) => !t.hidden);
 
-  it('lists exactly 45 templates (1 default + 44 extra)', () => {
-    expect(listed).toHaveLength(45);
+  it('lists exactly 12 templates (1 default + 11 extra)', () => {
+    expect(listed).toHaveLength(12);
   });
 
-  it('splits cleanly into 1 default + 44 extra (`extra` is catalogue metadata; the picker browses by category)', () => {
+  it('splits cleanly into 1 default + 11 extra (`extra` is catalogue metadata; the picker browses by category)', () => {
     const defaults = listed.filter((t) => !t.extra);
     const extras = listed.filter((t) => t.extra);
     expect(defaults).toHaveLength(1);
-    expect(extras).toHaveLength(44);
+    expect(extras).toHaveLength(11);
   });
 
   it('ships no hidden templates', () => {
@@ -127,38 +93,20 @@ describe('TEMPLATES catalogue', () => {
   it('every kind builds without throwing (the buildTemplate switch handles every union member)', () => {
     for (const kind of ALL_KINDS) {
       const tab = buildTemplatedTab(kind, 'brand', `tab-${kind}`, 'name');
-      // The blanks are intentionally empty (docs/specs/007-editor/new-design-route.md): Blank Tab and Blank
-      // Illustration are one empty page that asks what it is for, a blank of a page kind one empty page of its kind.
-      // Photo Edit is one unstarted photo page (docs/specs/031-photo/photo-pages.md). Every other kind seeds
-      // content. Either way the switch must handle the union member.
-      // A 3D Printing template's content is its model page's parts, not board elements (model-templates.ts).
-      const model = isModelTemplate(kind);
-      const empty = isBlankTemplate(kind) || kind === 'photo-edit' || model;
-      expect(tab.elements.length).toBeGreaterThan(empty ? -1 : 0);
-      if (model) {
-        const page = tab.pages!.find((p) => p.kind === 'model')!;
-        expect(modelOfPage(tab, page.id).parts.length, kind).toBeGreaterThan(0);
-      }
+      // The blanks are intentionally empty (docs/specs/007-editor/new-design-route.md): Blank Tab is one empty page
+      // that asks what it is for, a blank of a device one empty wireframe page. Every site template seeds content.
+      // Either way the switch must handle the union member.
+      expect(tab.elements.length).toBeGreaterThan(isBlankTemplate(kind) ? -1 : 0);
     }
   });
 });
 
 describe('templateCanvasOverrides', () => {
-  it('opens the logo exploration on Logo pages', () => {
-    const o = templateCanvasOverrides('logo-design');
-    expect(o).toMatchObject({ backgroundPattern: 'blank', opensIn: 'pages' });
-    // Six lockup artboards, then the palette.
-    expect(o.pages?.map((p) => p.name)).toEqual([
-      'Horizontal',
-      'Stacked',
-      'App Icon',
-      'Horizontal + Tagline',
-      'Stacked + Tagline',
-      'One Colour',
-      'Palette',
-    ]);
-    // Each lockup and the palette on the logo artboard.
-    expect(o.pages!.every((p) => p.size === 'logo' && p.kind === 'logo')).toBe(true);
+  it('opens a site template on its wireframe pages, one per route', () => {
+    const o = templateCanvasOverrides('wireframe-website');
+    expect(o.opensIn).toBe('pages');
+    expect(o.pages?.length).toBeGreaterThan(0);
+    expect(o.pages!.every((p) => p.kind === 'wireframe')).toBe(true);
   });
 
   it('leaves the blank template to inherit the theme backdrop, opening in Pages', () => {
@@ -289,13 +237,14 @@ describe('buildTemplatedTab', () => {
 });
 
 describe('untitledNameForTemplate', () => {
-  it('names a templated design in title case after its template title', () => {
-    expect(untitledNameForTemplate('logo-design')).toBe('Untitled Logo Design');
-    expect(untitledNameForTemplate('wireframe-website')).toBe('Untitled Website Wireframe');
+  it('names a templated site in title case after its template title', () => {
+    expect(untitledNameForTemplate('wireframe-portfolio')).toBe('Untitled Portfolio');
+    expect(untitledNameForTemplate('wireframe-website')).toBe('Untitled Product Site');
+    expect(untitledNameForTemplate('blank-wireframe-browser')).toBe('Untitled Desktop Page');
   });
-  it('keeps "Untitled design" for blank or no template', () => {
-    expect(untitledNameForTemplate('blank')).toBe('Untitled design');
-    expect(untitledNameForTemplate(null)).toBe('Untitled design');
+  it('keeps the plain untitled name for blank or no template', () => {
+    expect(untitledNameForTemplate('blank')).toBe(UNTITLED_DESIGN_NAME);
+    expect(untitledNameForTemplate(null)).toBe(UNTITLED_DESIGN_NAME);
   });
 });
 

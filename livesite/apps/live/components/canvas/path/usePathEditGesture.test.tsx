@@ -20,10 +20,7 @@ afterEach(() => vi.restoreAllMocks());
 
 type Mods = { alt?: boolean; shift?: boolean };
 
-type Extra = Pick<
-  Parameters<typeof usePathEditGesture>[0],
-  'snapOthers' | 'snapToPage' | 'onEmptyPress'
->;
+type Extra = Pick<Parameters<typeof usePathEditGesture>[0], 'snapOthers' | 'onEmptyPress'>;
 
 function setup(el: PathElement | null, selectedPathId: string | null = null, extra: Extra = {}) {
   const wrapper = document.createElement('div');
@@ -392,7 +389,7 @@ describe('usePathEditGesture', () => {
     expect(s.press(0, 0)).toBe(false);
   });
 
-  // docs/specs/023-draw-mode/path-tool.md "Combined paths" and "Snapping to the page".
+  // docs/specs/023-draw-mode/path-tool.md "Combined paths".
   it('snaps a dragged node to another contour’s nodes', () => {
     const s = setup(open(), null, { snapOthers: [{ x: 500, y: 500 }] });
     s.press(300, 300);
@@ -400,25 +397,6 @@ describe('usePathEditGesture', () => {
     expect(s.hook.result.current.draft![2]).toMatchObject({ x: 500, y: 330 });
     expect(s.hook.result.current.guides).toEqual({ x: 500 });
     s.up(497, 330);
-  });
-
-  it('snaps a node that met no node to the page’s guides, an unrotated path only', () => {
-    const snapToPage = vi.fn((p: { x: number; y: number }) => ({
-      x: Math.round(p.x / 50) * 50,
-      y: p.y,
-    }));
-    const s = setup(open(), null, { snapToPage });
-    s.press(300, 300);
-    s.move(420, 330);
-    expect(s.hook.result.current.draft![2]).toMatchObject({ x: 400, y: 330 });
-    expect(s.hook.result.current.guides).toBeNull();
-    s.up(420, 330);
-    const turned = setup({ ...open(), rotation: 30 }, null, { snapToPage });
-    snapToPage.mockClear();
-    turned.press(300, 300);
-    turned.move(420, 330);
-    expect(snapToPage).not.toHaveBeenCalled();
-    turned.up(420, 330);
   });
 
   it('hands a press on nothing to another contour first, and starts afresh on a switch', () => {

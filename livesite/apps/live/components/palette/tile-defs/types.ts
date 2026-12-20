@@ -16,8 +16,6 @@ export type PaletteTileSection =
   // scattered across Write, Draw, Data and Components, filed by what they look
   // like; what they have in common is that they hold other work.
   | 'build'
-  // A logo page's drawing tools (docs/specs/007-editor/logo-pages.md "The Logo palette").
-  | 'logo'
   // A screen's parts (docs/specs/007-editor/wireframe-pages.md "The Elements palette").
   | 'wireframe'
   | 'tools'
@@ -52,12 +50,6 @@ type PaletteTileAction =
   | { type: 'video'; provider?: EmbedProvider }
   | { type: 'sticker'; stickerId: string }
   | { type: 'polygon' }
-  // The Path tool (docs/specs/023-draw-mode/path-tool.md): a logo page's Pen (logo-pages.md).
-  | { type: 'path' }
-  // The Fill tool (docs/specs/023-draw-mode/drawing-tools.md "The Fill tool"): a logo page's paint
-  // bucket, carrying the colour it pours. Never in PALETTE_TILES: it is made from this browser's
-  // colour (fillToolTile), as its row and the category flyout show it.
-  | { type: 'fill'; fill: string }
   | { type: 'sticky' }
   | { type: 'table' }
   | { type: 'image' }
@@ -65,23 +57,21 @@ type PaletteTileAction =
   | { type: 'component'; kind: ComponentKind }
   // Dynamic icon tiles (palette-dynamic-tiles.tsx): a single line-art catalogue entry as a tile.
   | { type: 'icon'; iconId: string }
-  // One of the markers (docs/specs/023-draw-mode/drawing-tools.md "Markers"), offered by a logo
-  // page's Draw and the Toolbar strip's Search (palette-marker-tiles.tsx), in its colour and width. Never in PALETTE_TILES: a marker's colour and width are
+  // One of the markers (docs/specs/023-draw-mode/drawing-tools.md "Markers"), offered by the Toolbar strip's
+  // Search (palette-marker-tiles.tsx), in its colour and width. Never in PALETTE_TILES: a marker's colour and width are
   // the person's own, read when the Search opens.
   | {
       type: 'marker';
       penId: WhiteboardPenId;
       colour: PenColour | null;
       width: number;
-      // Picked up for one stroke (a logo page's palette), as the pencil is.
-      once?: true;
     };
 
 // Themed sub-groups within the Tools section (docs/specs/008-canvas/canvas-and-palette.md "Sub-categories"):
 // the Tools tab renders one labelled grid per group instead of a flat
 // sixteen-tile wall. Group membership is metadata on the tile — ids stay
 // stable, so palette layouts and search are untouched.
-export type ToolGroupId = 'write' | 'draw';
+export type ToolGroupId = 'write';
 
 // Display order, headings, and a one-line "what's in here" for the Tools tab's
 // groups. The description is what the category tile's hover card says: a count
@@ -95,13 +85,6 @@ export const TOOL_GROUPS: { id: ToolGroupId; label: string }[] = [
   {
     id: 'write',
     label: 'Write',
-  },
-  {
-    // Split back out from a combined "Write & Draw" (docs/specs/010-palette/palette-top-level-categories.md): once both were
-    // one click from the category picker rather than two inside Tools, the
-    // pairing bought nothing and the combined list ran to eight rows.
-    id: 'draw',
-    label: 'Draw',
   },
 ];
 

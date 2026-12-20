@@ -49,7 +49,6 @@ function fullAccount(): UserPreferences {
       },
     } as UserPreferences),
     quickSwatchOverrides: { brand: { fill: ['#112233', null, '#445566'] } } as never,
-    logoGuidesHidden: ['centre', 'keylines', 'safe', 'grid'],
     // Stored by older clients and kept (docs/specs/004-interface-design/colour-picker.md).
     customSwatches: Array.from({ length: 220 }, (_, i) => `#${String(i).padStart(6, '0')}`),
     telemetryEnabled: false,
@@ -98,7 +97,7 @@ describe('fitPreferences', () => {
     const fitted = fitPreferences(prefs);
     expect(preferencesBodyLength(fitted)).toBeLessThanOrEqual(PREFERENCES_BODY_MAX);
     expect('recentExcludedIds' in fitted).toBe(false);
-    expect(fitted.logoGuidesHidden).toEqual(prefs.logoGuidesHidden);
+    expect(fitted.quickSwatchOverrides).toEqual(prefs.quickSwatchOverrides);
   });
 
   it('stays fast on the largest blob it can be handed', () => {

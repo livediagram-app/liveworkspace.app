@@ -2,9 +2,8 @@
 
 // Tab Style's New Page Background panel (docs/specs/011-theme/canvas-and-theme-dialog.md "New Page Background"), in
 // the Canvas panel's place: what every new page of the tab starts on (Like the Page Before, or a background of its
-// own from the page panel's own Background section, less pictures; on a logo page without a pattern, as there), Apply to Every
-// Page under it, and a small Around the Pages section for the surround: its colour and a calm pattern. On a photo
-// page, which is its picture and takes no background, the panel says so and keeps Around the Pages.
+// own from the page panel's own Background section, less pictures), Apply to Every Page under it, and a small Around
+// the Pages section for the surround: its colour and a calm pattern.
 import { useMemo } from 'react';
 import { SegmentedToggle } from '@liveworkspace/ui';
 import { Button, HoverCard } from '@livesite/ui';
@@ -60,18 +59,6 @@ export function NewPageBackgroundPanel({
     kind: pages.kind ?? 'wireframe',
     ...(own && (own.fill || own.pattern) ? { background: own } : {}),
   };
-  if (pages.kind === 'photo' || pages.kind === 'model')
-    return (
-      <div className="mt-3 flex flex-col gap-3" data-new-page-background="">
-        <p className="px-3 text-[11px] text-slate-500 dark:text-slate-400">
-          {pages.kind === 'photo'
-            ? 'A photo page is its picture, so it takes no background.'
-            : 'A 3D model page is its 3D view, so it takes no background.'}{' '}
-          The pages of a tab are all one kind.
-        </p>
-        <AroundThePages canvas={canvas} />
-      </div>
-    );
   return (
     <div className="mt-3 flex flex-col gap-3" data-new-page-background="">
       <div className="flex flex-col gap-2 px-3">

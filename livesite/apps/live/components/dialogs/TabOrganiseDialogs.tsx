@@ -13,6 +13,7 @@ import { DesignThumbnail } from '@/components/panels/DesignThumbnail';
 import { CompactEmptyState, NoMatches } from '@livesite/ui';
 import { DesignIcon } from '@/components/primitives/explorer-icons';
 import { matches } from '@liveworkspace/icons';
+import { UNTITLED_DESIGN_NAME } from '@livesite/templates';
 
 // A destination-design tile: the design's snapshot preview (docs/specs/006-design/design-snapshots.md) over
 // its name, so the user picks by recognising the canvas rather than parsing
@@ -41,7 +42,7 @@ function DesignPickCard({
         className="h-16 w-full rounded border border-slate-100 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40"
       />
       <span className="w-full truncate text-xs font-medium text-slate-700 dark:text-slate-200">
-        {liveDoc.name || 'Untitled design'}
+        {liveDoc.name || UNTITLED_DESIGN_NAME}
       </span>
     </button>
   );
@@ -64,13 +65,13 @@ export function AddTabToDesignDialog({
 }) {
   const [query, setQuery] = useState('');
   const visible = otherDesigns.filter(
-    (d) => !query.trim() || matches(query, d.name || 'Untitled design'),
+    (d) => !query.trim() || matches(query, d.name || UNTITLED_DESIGN_NAME),
   );
   return (
     <OrganiseDialogFrame
       art={addToAnotherHeroArt}
-      title="Add to Design"
-      sub="Link this tab into another design. It stays one live tab: edits show in both places."
+      title="Add to Site"
+      sub="Link this tab into another site. It stays one live tab: edits show in both places."
       help={<HelpArticleLink article="addTabToAnother" variant="header" />}
       onClose={onClose}
     >
@@ -78,8 +79,8 @@ export function AddTabToDesignDialog({
         autoFocus
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Filter designs…"
-        aria-label="Filter designs"
+        placeholder="Filter sites…"
+        aria-label="Filter sites"
         className="mb-3 w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-brand-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
       />
       {visible.length === 0 ? (
@@ -87,7 +88,7 @@ export function AddTabToDesignDialog({
           <NoMatches
             size="regular"
             className="py-8"
-            things="designs"
+            things="sites"
             query={query}
             onClear={() => setQuery('')}
           />
@@ -95,8 +96,8 @@ export function AddTabToDesignDialog({
           <CompactEmptyState
             className="py-8"
             icon={<DesignIcon />}
-            title="No other designs yet"
-            description="Make another design to add this tab to it."
+            title="No Other Sites Yet"
+            description="Make another site to add this tab to it."
           />
         )
       ) : (

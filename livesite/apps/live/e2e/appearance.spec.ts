@@ -66,7 +66,7 @@ async function canvasColour(page: import('@playwright/test').Page): Promise<stri
 test.describe('Appearance', () => {
   test('opens on the device setting, then cycles', async ({ page, pageErrors }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    // Its page chosen a Logo, so the square below has a page to land on (fixtures openBlankPage).
+    // Its page chosen a Wireframe, so the square below has a page to land on (fixtures openBlankPage).
     await openBlankPage(page);
 
     // A first-time visitor on a dark machine lands dark: System is the default

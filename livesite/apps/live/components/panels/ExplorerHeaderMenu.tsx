@@ -52,7 +52,7 @@ export function ExplorerHeaderMenu({
             key="new"
             plain
             icon={<PlusIcon />}
-            label="New Design"
+            label="New Site"
             onClick={run(onNewDesign)}
           />
         ) : null,

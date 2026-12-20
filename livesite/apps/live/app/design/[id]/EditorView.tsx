@@ -88,6 +88,7 @@ import {
   apiFetch as itemApiFetch,
   apiHeaders as itemApiHeaders,
 } from '@/lib/api/core';
+import { UNTITLED_DESIGN_NAME } from '@livesite/templates';
 
 // Loaded when first drawn (docs/specs/016-platform/web-performance.md): search while it is open. Its code is
 // fetched once the editor is idle (EDITOR_SURFACE_CODE), so opening it does not wait.
@@ -292,7 +293,8 @@ export function EditorView() {
     !sessionCommunity &&
     offlineOwnerId &&
     designId
-      ? () => void takeOffline({ id: designId, name: ctx.designName?.trim() || 'Untitled design' })
+      ? () =>
+          void takeOffline({ id: designId, name: ctx.designName?.trim() || UNTITLED_DESIGN_NAME })
       : undefined;
   // Its other stops (useVisibilityActions), for the same person: Private syncs an offline design, Team opens the
   // Explorer panel's Change Folder on it, Everyone opens Share on the Community tab (Passes where the Community is off).
@@ -304,7 +306,8 @@ export function EditorView() {
     team: !!ctx.designTeamId,
     community: !!headerCommunity,
     sync: designId
-      ? () => void syncToCloud({ id: designId, name: ctx.designName?.trim() || 'Untitled design' })
+      ? () =>
+          void syncToCloud({ id: designId, name: ctx.designName?.trim() || UNTITLED_DESIGN_NAME })
       : undefined,
     openShare: () => ctx.setShareDialogOpen(true),
     openCommunity: () => ctx.openShareOn('app'),
@@ -356,7 +359,7 @@ export function EditorView() {
                 app="livesite"
                 itemId={ctx.authLoaded && hydrated ? designId : null}
                 tabId={activeId}
-                title={ctx.designName?.trim() || 'Untitled design'}
+                title={ctx.designName?.trim() || UNTITLED_DESIGN_NAME}
                 share={
                   sessionShareCode
                     ? { code: sessionShareCode, password: getSessionSharePassword() }
@@ -381,7 +384,7 @@ export function EditorView() {
               <ItemCallHost
                 app="livesite"
                 itemId={ctx.authLoaded && hydrated ? designId : null}
-                title={ctx.designName?.trim() || 'Untitled design'}
+                title={ctx.designName?.trim() || UNTITLED_DESIGN_NAME}
                 share={
                   sessionShareCode
                     ? { code: sessionShareCode, password: getSessionSharePassword() }

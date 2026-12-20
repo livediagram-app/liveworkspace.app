@@ -21,7 +21,7 @@ export function DeleteAccountDialog(props: {
     <SharedDeleteAccountDialog
       {...props}
       appName="livesite"
-      localItems="Designs"
+      localItems="Sites"
       sendCode={apiSendDeletionCode}
       deleteAccount={apiDeleteAccount}
       onDataDeleted={trackDeleted}

@@ -28,18 +28,15 @@ export const TOOLBAR_SEARCH_SELECTOR = '[data-toolbar-search], [data-toolbar-sea
 export function ToolbarSearchButton({
   open,
   onToggle,
-  label = 'Search Elements',
 }: {
   open: boolean;
   onToggle: (button: HTMLElement) => void;
-  // What it finds, where that is not every element (a model tab's Search 3D Parts).
-  label?: string | undefined;
 }) {
   const button = (
     <button
       type="button"
       data-toolbar-search-button=""
-      aria-label={label === 'Search Elements' ? 'Search elements' : label}
+      aria-label="Search elements"
       aria-keyshortcuts="S"
       aria-expanded={open}
       onClick={(e) => onToggle(e.currentTarget)}
@@ -59,12 +56,8 @@ export function ToolbarSearchButton({
   return (
     <HoverCard
       disabled={open}
-      title={label}
-      description={
-        label === 'Search Elements'
-          ? 'Find any element by name, from every category. Shortcut: S.'
-          : `${label}: find one by name. Shortcut: S.`
-      }
+      title="Search Elements"
+      description="Find any element by name, from every category. Shortcut: S."
     >
       {button}
     </HoverCard>

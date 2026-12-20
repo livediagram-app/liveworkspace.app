@@ -2,9 +2,7 @@
 
 // The first page's own choice (docs/specs/007-editor/pages-mode.md "Page kinds"): while a tab's
 // only page is unchosen and empty, it offers the kinds of page inside itself, and the kind chosen is
-// the whole tab's ("One kind a tab"). Logo turns it into the 1024 artboard; Wireframe asks for its device; Photo makes
-// it a photo page, its Start a Photo card asking for a picture. Held at one screen size, centred on
-// the page.
+// the whole tab's ("One kind a tab"). Wireframe asks for its device. Held at one screen size, centred on the page.
 import type { PageKind, WireframeDeviceId } from '@livesite/design';
 import { useRef, useState } from 'react';
 import { rememberWireframeDevice } from '@/lib/wireframe-device-memory';

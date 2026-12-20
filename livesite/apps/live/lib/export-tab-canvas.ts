@@ -1,7 +1,6 @@
 // The PNG / PDF path (export-tab.ts): a tab drawn onto a canvas, rasterising through the SVG export's own markup
 // what the canvas drawers cannot draw. Split out of export-tab.ts, which re-exports renderTabToCanvas.
 
-import { photoImageKey } from './export-tab-images';
 import {
   arrowLabelFontStack,
   arrowLabelPass,
@@ -94,12 +93,8 @@ export async function renderTabToCanvas(
   const tab = expandForExport(source);
   const frame = opts.page
     ? pageExportFrame(opts.page, {
-        transparentPaper: opts.transparentPaper,
         imageHref: (id) => opts.images?.get(id)?.href,
         frameTheme: tabWireframeFrameTheme(tab),
-        // A photo page draws its photo's preview (loadTabImages), as the SVG export does: without it
-        // the PNG and PDF showed the empty-photo placeholder.
-        photoHref: (pageId) => opts.images?.get(photoImageKey(pageId))?.href,
       })
     : null;
   const chartInk = exportChartInk(tab, opts.page);

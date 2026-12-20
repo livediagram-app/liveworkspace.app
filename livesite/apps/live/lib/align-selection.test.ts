@@ -15,7 +15,7 @@ const sq = (id: string, x: number, y: number, extra: Partial<Element> = {}): Ele
 
 describe('alignHeldIds', () => {
   it('holds locked elements, a locked layer, a locked page and what a stack lays out', () => {
-    const page: Page = { id: 'p1', orientation: 'portrait', kind: 'logo', locked: true };
+    const page: Page = { id: 'p1', orientation: 'portrait', locked: true };
     const pages = layOutPages(pagesOf({ pages: [page] }));
     const r = pages[0]!.rect;
     const els: Element[] = [

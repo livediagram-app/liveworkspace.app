@@ -34,7 +34,7 @@ async function openAs(
         'livesite:user-preferences:v1',
         JSON.stringify({
           pagesTourSeen: true,
-          pagesTourKinds: ['wireframe', 'logo', 'photo', 'model'],
+          pagesTourKinds: ['wireframe'],
         }),
       );
     },

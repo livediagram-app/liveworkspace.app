@@ -53,7 +53,7 @@ describe('useTemplateStartShown', () => {
     ctx.value.activeTab = {
       id: 't',
       elements: [],
-      pages: [{ id: 'p', orientation: 'portrait', kind: 'logo' }],
+      pages: [{ id: 'p', orientation: 'portrait', kind: 'wireframe' }],
     };
     expect(renderHook(() => useTemplateStartShown()).result.current).toBeNull();
     ctx.value = fresh();
@@ -74,7 +74,7 @@ describe('useTemplateStartOpen', () => {
   it('is not open once the start is closed for that tab alone', () => {
     ctx.value.activeTab = { id: 'blank-tab', elements: [], pages: undefined };
     expect(renderHook(() => useTemplateStartOpen()).result.current).toBe(true);
-    expect(closeStartForBlank('blank-tab', 'blank-logo')).toBe(true);
+    expect(closeStartForBlank('blank-tab', 'blank-wireframe-browser')).toBe(true);
     expect(renderHook(() => useTemplateStartOpen()).result.current).toBe(false);
     expect(renderHook(() => useTemplateStartShown()).result.current).toBe('pages');
     ctx.value.activeTab = { id: 'other-tab', elements: [], pages: undefined };

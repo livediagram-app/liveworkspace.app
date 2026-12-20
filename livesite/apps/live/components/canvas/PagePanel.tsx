@@ -2,23 +2,18 @@
 
 // A page's panel (docs/specs/007-editor/pages-mode.md "page panel"): opened from the cog
 // above the page's top-right corner, in screen space so it reads at one size whatever the zoom.
-// Its name, then its tabs: Page (size, orientation; absent where the page has neither), Background
-// (every hover over a swatch previews on the page itself) and a logo page's Layouts; then the page's
-// actions. It closes on an outside press, Escape, or the canvas panning or zooming under it (it
+// Its name, then its one section: Device on a wireframe page, else Page (size, orientation); then the
+// page's actions. It closes on an outside press, Escape, or the canvas panning or zooming under it (it
 // would no longer sit by its cog).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { isComposingKey } from '@liveworkspace/ui';
 import {
   PAGE_NAME_MAX,
   pageHasOrientation,
-  pageKindOf,
   pageSizeChoices,
   type LaidOutPage,
-  type PageBackground,
 } from '@livesite/design';
 import {
-  ACTIVE_SEGMENT,
-  SEGMENT_TRACK,
   ChevronLeftIcon,
   ChevronRightIcon,
   DuplicateIcon,
@@ -31,19 +26,12 @@ import {
   lucideGlyph,
 } from '@livesite/ui';
 import { lucideLock, lucideLockOpen } from '@liveworkspace/icons/lucide';
-import { SegmentSlider } from '@liveworkspace/workbench/components/primitives/SegmentSlider';
 import { BottomSheet } from '@liveworkspace/workbench/components/primitives/BottomSheet';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { VIEWPORT_EDGE_MARGIN as EDGE } from '@liveworkspace/workbench/lib/clamp-to-viewport';
 import type { PageEdits } from '@/hooks/editor/usePagesMode';
-import type { ThemeBackgroundPreset } from '@/lib/page-paint';
-import type { PageLayoutId } from '@livesite/templates';
-import type { LayoutPreviewAsk } from '@liveworkspace/workbench/lib/layout-preview-settle';
-import { LayoutsSection } from './page-layouts-section';
 import { WireframeDeviceSettings } from './wireframe/WireframeDeviceSettings';
 import { OrientationSection, SizeSection } from './page-panel-sections';
-import { ApplyBackgroundToAll } from './page-background-apply-all';
-import { BackgroundSection } from './page-background-section';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import type { HelpArticleKey } from '@/lib/help-articles';
 import { Callout } from '@liveworkspace/ui/callout';
@@ -56,41 +44,21 @@ const GAP = 6;
 // The sheets' own ease (CanvasPages).
 const PAGE_EASE_MS = 200;
 
-type PagePreview = { pageId: string; patch: Partial<PageBackground> } | null;
-export type PagePanelTab = 'page' | 'device' | 'background' | 'layouts';
+export type PagePanelTab = 'page' | 'device';
 
-const TAB_LABEL: Record<PagePanelTab, string> = {
-  page: 'Page',
-  device: 'Device',
-  background: 'Background',
-  layouts: 'Layouts',
-};
-
-// The page's tabs: Page while it has a size or orientation to choose (a logo page has neither),
-// Background, then a logo page's Layouts (a wireframe page's Background and Layouts sit beside its
-// cog).
-export function pagePanelTabs(page: LaidOutPage): PagePanelTab[] {
-  // A wireframe page's size is its device (docs/specs/007-editor/wireframe-pages.md); its
-  // Background and Layouts sit beside its cog.
-  if (page.kind === 'wireframe') return ['device'];
-  const hasPage = pageSizeChoices(page).length > 1 || pageHasOrientation(page);
-  // A logo page's Background and Layouts are here; a page whose kind is not chosen yet has its Page alone.
-  const kind = pageKindOf(page);
-  return [
-    ...(hasPage ? (['page'] as const) : []),
-    ...(kind === 'logo' ? (['background', 'layouts'] as const) : []),
-  ];
+// The page's one section: Device on a wireframe page (its Background and Layouts sit beside its cog), else Page
+// while it has a size or orientation to choose; null where there is neither.
+export function pagePanelSection(page: LaidOutPage): PagePanelTab | null {
+  // A wireframe page's size is its device (docs/specs/007-editor/wireframe-pages.md).
+  if (page.kind === 'wireframe') return 'device';
+  return pageSizeChoices(page).length > 1 || pageHasOrientation(page) ? 'page' : null;
 }
 
 export function PagePanel({
   page,
   count,
   getAnchor,
-  initialTab,
-  themeBackgrounds,
   edit,
-  onPreview,
-  onLayoutPreview,
   onClose,
   showMe,
 }: {
@@ -101,20 +69,12 @@ export function PagePanel({
   count: number;
   // The cog the panel hangs from, looked up when placed.
   getAnchor: () => HTMLElement | undefined;
-  initialTab: PagePanelTab;
-  themeBackgrounds: ThemeBackgroundPreset[];
   edit: PageEdits;
-  onPreview: (preview: PagePreview) => void;
-  // A layout shown on the page while its tile is hovered or focused, exactly as a press lands it
-  // (page-layout-place.ts); null clears.
-  onLayoutPreview: (layout: PageLayoutId | null, how?: LayoutPreviewAsk) => void;
   onClose: (restoreFocus: boolean) => void;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const mobile = useIsMobileViewport();
-  const tabs = pagePanelTabs(page);
-  // A tab a page of this kind lacks (Layouts on an article page) opens as its first.
-  const [tab, setTab] = useState<PagePanelTab>(tabs.includes(initialTab) ? initialTab : tabs[0]!);
+  const section = pagePanelSection(page);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
 
   // The anchor lookup is a fresh closure each render: read through a ref so placing stays stable.
@@ -181,17 +141,6 @@ export function PagePanel({
     window.addEventListener('wheel', onWheel, { capture: true, passive: true });
     return () => window.removeEventListener('wheel', onWheel, { capture: true });
   }, [onClose]);
-  // The previews are the panel's: closing it puts the page back.
-  useEffect(() => () => onPreview(null), [onPreview]);
-  // Only on close: the callback is a fresh closure each render, so it is read through a ref.
-  const clearLayoutPreview = useRef(onLayoutPreview);
-  useEffect(() => {
-    clearLayoutPreview.current = onLayoutPreview;
-  });
-  useEffect(() => () => clearLayoutPreview.current(null), []);
-
-  const preview = (patch: Partial<PageBackground> | null) =>
-    onPreview(patch ? { pageId: page.id, patch } : null);
   const placeLabel = `Page ${page.index + 1}`;
   const title = page.name ?? (count > 1 ? placeLabel : 'Page');
   // A locked page's panel says so, its name and sections unavailable (docs/specs/007-editor/
@@ -219,28 +168,14 @@ export function PagePanel({
           placeholder={count > 1 ? placeLabel : 'Untitled page'}
           onRename={(name) => edit.rename(page.id, name)}
         />
-        {/* One tab needs no switch. */}
-        {tabs.length > 1 ? (
-          <PanelTabs
-            tab={tab}
-            tabs={tabs}
-            onTab={(next) => {
-              // Leaving Layouts takes its preview (a pending Replace's too) off the page.
-              if (next !== 'layouts') onLayoutPreview(null);
-              // Leaving Background takes a hovered swatch's preview off the page.
-              if (next !== 'background') onPreview(null);
-              setTab(next);
-            }}
-          />
-        ) : null}
-        {tab === 'device' ? (
+        {section === 'device' ? (
           <div className="px-3 py-2">
             <WireframeDeviceSettings
               page={page}
               onDevice={(patch) => edit.setDevice(page.id, patch)}
             />
           </div>
-        ) : tab === 'page' ? (
+        ) : section === 'page' ? (
           <>
             <SizeSection page={page} onSize={(size) => edit.setSize(page.id, size)} />
             <OrientationSection
@@ -248,36 +183,6 @@ export function PagePanel({
               onOrientation={(o) => edit.setOrientation(page.id, o)}
             />
           </>
-        ) : tab === 'background' ? (
-          <>
-            <BackgroundSection
-              page={page}
-              themePresets={themeBackgrounds}
-              onBackground={(patch) => {
-                edit.setBackground(page.id, patch);
-                onPreview(null);
-              }}
-              onPreview={preview}
-            />
-            <ApplyBackgroundToAll
-              page={page}
-              reach={edit.applyToAllReach(page.id)}
-              onApply={() => {
-                onPreview(null);
-                edit.applyBackgroundToAll(page.id);
-              }}
-            />
-          </>
-        ) : tab === 'layouts' ? (
-          <LayoutsSection
-            page={page}
-            // The press lands what the hover shows, so the preview is left for the apply to take over.
-            onApply={(layout) => {
-              void edit.applyLayout(page.id, layout);
-              onClose(false);
-            }}
-            onPreview={onLayoutPreview}
-          />
         ) : null}
       </div>
       <PageActions
@@ -327,45 +232,6 @@ export function PagePanel({
         {body}
       </div>
     </Portal>
-  );
-}
-
-// The page's tabs (pagePanelTabs): the shared segmented control, its highlight sliding between them.
-const GRID_COLS = ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'];
-function PanelTabs({
-  tab,
-  tabs,
-  onTab,
-}: {
-  tab: PagePanelTab;
-  tabs: PagePanelTab[];
-  onTab: (t: PagePanelTab) => void;
-}) {
-  return (
-    <div className="px-3 pt-2">
-      <div
-        role="group"
-        aria-label="Page panel section"
-        className={`relative grid ${GRID_COLS[tabs.length - 1]} rounded-lg p-0.5 ${SEGMENT_TRACK}`}
-      >
-        <SegmentSlider count={tabs.length} index={tabs.indexOf(tab)} className={ACTIVE_SEGMENT} />
-        {tabs.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={tab === id}
-            onClick={() => onTab(id)}
-            className={`relative z-10 rounded-md py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand-600 ${
-              tab === id
-                ? 'text-white'
-                : 'text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-            }`}
-          >
-            {TAB_LABEL[id]}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }
 

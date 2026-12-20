@@ -17,8 +17,6 @@ function spyLive() {
   const live = {
     setCanvasTool: (t: string) => calls.push(`tool:${t}`),
     onToggleZen: () => calls.push('zen'),
-    onBeginFreehand: () => calls.push('pencil'),
-    onBeginShapePen: () => calls.push('shape-pen'),
     addShape: (k: string) => calls.push(`shape:${k}`),
     addText: () => calls.push('text'),
     addSticky: () => calls.push('sticky'),
@@ -62,10 +60,9 @@ describe('VIEW_TOOL_KEYS (non-mutating tools)', () => {
 });
 
 describe('EDIT_KEYS (mutating tools / element adds)', () => {
-  it('binds Pencil to P and number 7, and Frame to F', () => {
-    expect(fired(EDIT_KEYS, 'p')).toBe('pencil');
-    expect(fired(EDIT_KEYS, '7')).toBe('pencil');
+  it('binds Frame to F, and no pencil or shape pen (a site has no Draw category)', () => {
     expect(fired(EDIT_KEYS, 'f')).toBe('shape:frame');
+    for (const key of ['p', '7', '6']) expect(EDIT_KEYS[key]).toBeUndefined();
   });
 
   it('binds Eraser to E and number 0', () => {

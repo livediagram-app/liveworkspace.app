@@ -11,27 +11,16 @@ import { lucideSparkles } from '@liveworkspace/icons/lucide';
 import { pageDeviceClass, pageKindOf, type LaidOutPage } from '@livesite/design';
 import { layoutCatalogueFor, type PageLayoutId } from '@livesite/templates';
 import { CloseIcon, lucideGlyph } from '@livesite/ui';
-import { DashedAddButton } from '@liveworkspace/workbench/components/primitives/DashedAddButton';
 import { LayoutGallery } from './layout-gallery/LayoutGallery';
 import { layoutCardSize } from './page-layout-card';
 
 const SparklesIcon = lucideGlyph(lucideSparkles, 18);
 
-// The card's header, search and chips (and a logo page's Start From Scratch): what the gallery's
-// scrolling area leaves of the card's height.
+// The card's header, search and chips: what the gallery's scrolling area leaves of the card's height.
 const CARD_CHROME_HEIGHT = 168;
-const LOGO_SCRATCH_HEIGHT = 48;
 // Wide enough to read each tile's description under its name, and for the header's badge beside
 // its title (narrower, the title takes the room).
 const DESCRIBED_MIN_WIDTH = 520;
-
-// What the card calls a page's layouts, by its kind.
-const KIND_NOUN = {
-  logo: 'logo',
-  wireframe: 'screen',
-  photo: 'photo',
-  model: 'model',
-} as const;
 
 /** Hides the card and hands the keyboard focus to the canvas it sat on (docs/specs/007-editor/pages-mode.md "An empty
  *  page offers its layouts"): the card's focused control goes with it, and left to the browser the focus fell to the
@@ -47,19 +36,15 @@ export function EmptyPageLayouts({
   zoom,
   onApply,
   onHide,
-  onBlank,
 }: {
   page: LaidOutPage;
   zoom: number;
   onApply: (layout: PageLayoutId) => void;
   onHide: () => void;
-  // Start From Scratch: the page starts from nothing, and the card is not offered on it again.
-  onBlank: () => void;
 }) {
   const { width, height } = layoutCardSize(page, zoom);
   const kind = pageKindOf(page);
   const count = layoutCatalogueFor(kind, pageDeviceClass(page)).layouts.length;
-  const logo = page.kind === 'logo';
   // A page whose kind is not chosen yet has no layouts to offer.
   if (!kind || count === 0) return null;
   return (
@@ -110,7 +95,7 @@ export function EmptyPageLayouts({
                 Start From a Layout
               </p>
               <p className="line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
-                {count} {KIND_NOUN[kind]} layouts in your theme. Pick one, then make it yours.
+                {count} screen layouts in your theme. Pick one, then make it yours.
               </p>
             </div>
           </div>
@@ -131,14 +116,9 @@ export function EmptyPageLayouts({
             onApply={onApply}
             onPreview={() => {}}
             described={width >= DESCRIBED_MIN_WIDTH}
-            maxHeight={`${Math.max(160, height - CARD_CHROME_HEIGHT - (logo ? LOGO_SCRATCH_HEIGHT : 0))}px`}
+            maxHeight={`${Math.max(160, height - CARD_CHROME_HEIGHT)}px`}
           />
         </div>
-        {/* A logo page can start from nothing: the card goes for good on that page, its layouts
-            still in its panel (docs/specs/007-editor/logo-pages.md "Logo layouts"). */}
-        {logo ? (
-          <DashedAddButton label="Start From Scratch" className="mt-2" onClick={onBlank} />
-        ) : null}
       </div>
     </div>
   );

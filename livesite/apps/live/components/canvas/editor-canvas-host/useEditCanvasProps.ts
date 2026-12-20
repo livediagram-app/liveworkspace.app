@@ -57,8 +57,6 @@ export function useEditCanvasProps({
     deleteMultiSelected,
     deleteSelected,
     duplicateMultiSelected,
-    canCombine,
-    combineSelected,
     duplicateSelected,
     stackSelectedFront,
     stackSelectedBack,
@@ -113,8 +111,6 @@ export function useEditCanvasProps({
   };
   return {
     onDuplicateMultiSelected: duplicateMultiSelected,
-    canCombine: canCombine,
-    onCombine: (op) => void combineSelected(op),
     onDeleteMultiSelected: deleteMultiSelected,
     onToggleLockMultiSelected: toggleLockMultiSelected,
     onFilterMultiSelected: narrowMultiSelection,
@@ -133,7 +129,7 @@ export function useEditCanvasProps({
             // A brush whose page has gone is emptied as the page goes (useDeadPageBrush), so this
             // press arms the pressed page at once.
             const press = pagePaintPress(formatSourceId, pageId, formatConfig.mode === 'keep');
-            // A refused paint (a locked page, a picture onto a logo page) keeps the brush:
+            // A refused paint (a locked page) keeps the brush:
             // only a paint empties a Paint once brush.
             if (press.paint && !pagesMode.edit?.copyBackground(press.paint.from, press.paint.to))
               return;

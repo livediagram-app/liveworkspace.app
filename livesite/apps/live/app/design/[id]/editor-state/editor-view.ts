@@ -74,13 +74,7 @@ export function editorView({
     agentFocusByElement: commentsSlice.agentFocusByElement,
     // The person's editor mode on the active tab, for the mode switch and the canvas.
     editorMode: collaborationSlice.editorMode,
-    pagesMode: elementsSlice.modelEditor.view,
-    canCombine: elementsSlice.canCombine,
-    combineSelected: elementsSlice.combineSelected,
-    canTidyUp: elementsSlice.canTidyUp,
-    tidyUpSelected: elementsSlice.tidyUpSelected,
-    // Arms a draw tool: the Logo palette's markers, from the live pen (PaletteLogoTab).
-    beginDraw: elementsSlice.beginDraw,
+    pagesMode: pagesSlice.pagesMode,
     markerPens: elementsSlice.markerPens,
     // Whether anything edited is still unsaved: the new version prompt reloads only once it is not
     // (docs/specs/016-platform/new-version-prompt.md).

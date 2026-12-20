@@ -70,7 +70,7 @@ async function markModeToursSeen(context: BrowserContext): Promise<void> {
           JSON.stringify({
             ...prefs,
             pagesTourSeen: true,
-            pagesTourKinds: ['wireframe', 'logo', 'photo', 'model'],
+            pagesTourKinds: ['wireframe'],
             // Element tours (docs/specs/007-editor/element-tours.md): the offer beside a Sankey's toolbar.
             elementTourKinds: [
               'sankey',
@@ -159,7 +159,7 @@ export async function startBlankDesign(page: Page): Promise<void> {
   await openStartBlank(page);
 }
 
-// A blank design on livesite whose page is chosen as a Logo, so the page's choice is put away and the page takes
+// A blank site whose page is chosen as a Wireframe in a browser, so the page's choice is put away and the page takes
 // elements: for a spec that places elements by hand (onPage). The choice (What Is This Page For?,
 // docs/specs/007-editor/pages-mode.md "Page kinds") is centred on the unchosen page at one screen size, so on a
 // laptop-sized window it covers the whole page and a click meant for the page lands on it. On the server, because
@@ -167,13 +167,16 @@ export async function startBlankDesign(page: Page): Promise<void> {
 export async function openBlankPage(page: Page): Promise<void> {
   await openStartBlank(page);
   const choice = page.locator('[data-first-page-choice]');
-  const logo = choice.getByRole('button', { name: /^Logo/ });
-  await untilHydrated(logo);
+  const wireframe = choice.getByRole('button', { name: /^Wireframe/ });
+  await untilHydrated(wireframe);
+  await wireframe.click();
+  // Wireframe asks for its device (Choose a Device): the browser, a desktop page.
+  const browser = choice.getByRole('button', { name: /^Browser/ });
   // The choice is an edit: wait for its autosave, or a spec's own write (seedTab) races it and loses.
   const saved = page.waitForResponse(
     (r) => r.request().method() === 'PUT' && /\/api\/designs\/[^/]+\/tabs\//.test(r.url()),
   );
-  await logo.click();
+  await browser.click();
   await choice.waitFor({ state: 'detached' });
   await saved;
 }

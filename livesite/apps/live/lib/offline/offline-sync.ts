@@ -12,7 +12,6 @@ import { apiCreateDesign } from '@/lib/api-client';
 import { cloudPutComponent } from '@/lib/api/components';
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { uploadEmbeddedImages } from './offline-images';
-import { uploadTabBlobs } from './offline-blob-moves';
 import {
   offlineDeleteIfUnchanged,
   offlineGetRecord,
@@ -87,16 +86,6 @@ async function upload(rec: OfflineDesignRecord, ownerId: string): Promise<Map<st
       await cloudPutComponent(ownerId, rec.id, component, null);
   } catch (err) {
     console.warn('[offline-sync] library-short, local copy kept');
-    await takeBackCloudCopy(rec.id, ownerId);
-    throw err;
-  }
-  // And the photo and model blobs its tabs name (docs/specs/031-photo/photo-store.md "Offline Mode designs"):
-  // they live only in this browser, so the cloud tabs would draw blank without them. Same rule: a blob that
-  // fails to go up takes the cloud copy back.
-  try {
-    await uploadTabBlobs(ownerId, rec.id, rec.tabs);
-  } catch (err) {
-    console.warn('[offline-sync] blobs-short, local copy kept');
     await takeBackCloudCopy(rec.id, ownerId);
     throw err;
   }

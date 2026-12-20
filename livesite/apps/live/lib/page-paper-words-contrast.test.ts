@@ -13,13 +13,13 @@ const words = (id: string, y: number, textColor: string) =>
 const made = {
   id: 't',
   name: 't',
-  kind: 'logo',
   pages: [
     {
       id: 'p1',
-      size: 'logo',
-      kind: 'logo',
-      orientation: 'portrait',
+      size: 'device',
+      kind: 'wireframe',
+      device: 'browser',
+      orientation: 'landscape',
       background: { fill: { kind: 'solid', color: PAGE } },
     },
   ],

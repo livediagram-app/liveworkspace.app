@@ -3,7 +3,6 @@ import { usePeerEditReveals } from '@liveworkspace/workbench/hooks/collab/usePee
 import { elementBounds } from '@livesite/design';
 import { isPeerDragging } from '@/hooks/collab/peer-drag-previews';
 import { leaveArchivedElsewhere } from '@liveworkspace/workbench/lib/archived';
-import { usePhotoPresence } from '@/hooks/editor/usePhotoPresence';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { Element } from '@livesite/design';
 import { useCommentMentions } from '@/hooks/collab/useCommentMentions';
@@ -56,7 +55,7 @@ const NO_ELEMENTS: Element[] = [];
 const COMPONENT_SAVE_FAILED =
   'Your component change could not be saved. Check your connection and try again.';
 
-// The room: in-place resync, the agent changeset feed, the selection-lock release, photo presence and the component
+// The room: in-place resync, the agent changeset feed, the selection-lock release and the component
 // library, the WebSocket room and presence broadcast, the lazy per-tab load, teams and comment mentions, the active
 // tab, comment reactions, the editor mode, the outbound cursor / laser / drag broadcasts, and the
 // stranded-active-tab repair.
@@ -110,7 +109,6 @@ export function useEditorCollaboration({
     mentionNotifyRef,
     toast,
     setDesignName,
-    livePresence,
     setLivePresence,
     setLiveAgents,
     lastSeenRef,
@@ -222,13 +220,6 @@ export function useEditorCollaboration({
     [setSelectedId, setEditingId, setMultiSelectedIds, toast],
   );
 
-  // Who is on which layer of a photo page (docs/specs/031-photo/photo-pages.md "Collaboration").
-  const photoPresence = usePhotoPresence({
-    activeTabId: activeId,
-    peers: livePresence,
-    send: (op) => roomRef.current?.send({ kind: 'op', op }),
-  });
-
   // The design's component library (docs/specs/009-elements/components.md "The library"), kept live by the room.
   const componentLibrary = useComponentLibrary({
     hydrated,
@@ -305,11 +296,8 @@ export function useEditorCollaboration({
       void apiAdoptPeerSave(designId, tab, rev, digest);
     },
     receiveComponent: componentLibrary.receiveComponent,
-    receivePhotoPresence: photoPresence.receive,
     onRoomJoined: () => {
       void changesetFeed.checkSinceLoad();
-      // A rejoined connection has a new presence id, which carries no hold until it is said again.
-      photoPresence.reannounce();
     },
   });
 
@@ -453,7 +441,6 @@ export function useEditorCollaboration({
     revealChangesetRef,
     changesetFeed,
     releaseSelectionLock,
-    photoPresence,
     componentLibrary,
     loadAllTabs,
     teams,

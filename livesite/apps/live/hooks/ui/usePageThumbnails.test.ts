@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createImage, createShape, layOutPages, type Element, type Page } from '@livesite/design';
+import {
+  createImage,
+  createShape,
+  layOutPages,
+  newWireframePage,
+  type Element,
+  type Page,
+} from '@livesite/design';
 import { createElement, type ReactNode } from 'react';
 import * as pageThumb from '@/lib/page-thumb';
 import {
@@ -33,12 +40,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const pages: Page[] = ['p1', 'p2', 'p3'].map((id) => ({
-  id,
-  orientation: 'landscape',
-  kind: 'logo',
-  size: 'logo',
-}));
+const pages: Page[] = ['p1', 'p2', 'p3'].map((id) => newWireframePage(id, 'iphone'));
 const laid = layOutPages(pages);
 const boxOn = (i: number, id: string, label = id): Element => ({
   ...createShape('square', laid[i]!.rect.x + 50, laid[i]!.rect.y + 50),

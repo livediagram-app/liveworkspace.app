@@ -41,6 +41,7 @@ import { designIdFromPath, isEditorPath } from '@/lib/legacy-editor-path';
 import { designGrantRefusal } from '@/lib/api/design-grants';
 import { archivedByIndex, archivedChangeFolderHref } from '@liveworkspace/workbench/lib/archived';
 import { useArchivedAddress } from '@liveworkspace/workbench/lib/useArchivedAddress';
+import { UNTITLED_DESIGN_NAME } from '@livesite/templates';
 
 const NotFound = dynamic(() => import('@/components/chrome/NotFound').then((m) => m.NotFound), {
   ssr: false,
@@ -108,7 +109,7 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   // "Loading | livesite" until the load (or a warm open) names it, never the Untitled placeholder.
   useBrowserTabTitle(
     editorTabTitle(
-      state.designName?.trim() || 'Untitled design',
+      state.designName?.trim() || UNTITLED_DESIGN_NAME,
       state.activeTab?.name,
       'livesite',
       { loading: state.loadingDesign },

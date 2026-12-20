@@ -23,7 +23,7 @@ export function describeLink(
     case 'tab':
     case 'element': {
       const name = tabs?.find((t) => t.id === link.tabId)?.name?.trim();
-      const where = name ? `tab "${name}"` : 'a tab in this design';
+      const where = name ? `tab "${name}"` : 'a tab in this site';
       return link.kind === 'element' ? `An element on ${where}` : `Goes to ${where}`;
     }
   }

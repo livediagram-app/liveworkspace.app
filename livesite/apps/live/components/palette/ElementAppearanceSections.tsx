@@ -364,14 +364,14 @@ export function ElementAppearanceSections({
                   onPreviewPadding={props.onPreviewPadding}
                   onPreviewEnd={props.onPreviewStyleEnd}
                   sectionProps={sectionProps}
-                  // A text on a logo page also takes a display face (docs/specs/007-editor/logo-pages.md).
-                  displayFontsOffered={target.type === 'text' && !!props.wordmarkOffered}
+                  // A text element also takes a display face (docs/specs/009-elements/type-and-shape-tools.md
+                  // "Display faces").
+                  displayFontsOffered={target.type === 'text'}
                 />
               ) : null}
-              {/* Wordmark type on a logo page (docs/specs/007-editor/logo-pages.md). */}
+              {/* Wordmark type on any text element (docs/specs/009-elements/type-and-shape-tools.md). */}
               {showAlignment &&
               target.type === 'text' &&
-              props.wordmarkOffered &&
               props.onSetWordmark &&
               props.onPreviewWordmark ? (
                 <WordmarkSection

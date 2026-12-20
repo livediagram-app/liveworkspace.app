@@ -6,12 +6,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setQuickStyleLane, useQuickStyleSidebarSlot } from '@/lib/quick-style-bar-slots';
 import { QuickStyleSidebarSlot } from './QuickStyleSidebarSlot';
 import {
-  MODEL_PART_SIDEBAR_WIDTH,
   QUICK_STYLE_SIDEBAR_WIDTH,
   quickStyleLaneLeft,
   quickStyleSidebarFill,
   quickStyleSidebarLeft,
-  quickStyleSidebarWidth,
 } from './quick-style-sidebar-place';
 
 afterEach(cleanup);
@@ -24,11 +22,9 @@ describe('quickStyleSidebarLeft', () => {
   });
 });
 
-describe('quickStyleSidebarWidth', () => {
-  it('is a colour row wide, and the Part panel wide on a model page in focus', () => {
+describe('QUICK_STYLE_SIDEBAR_WIDTH', () => {
+  it('is a colour row wide', () => {
     expect(QUICK_STYLE_SIDEBAR_WIDTH).toBe(266);
-    expect(quickStyleSidebarWidth(false)).toBe(QUICK_STYLE_SIDEBAR_WIDTH);
-    expect(quickStyleSidebarWidth(true)).toBe(MODEL_PART_SIDEBAR_WIDTH);
   });
 });
 

@@ -1,5 +1,4 @@
 import { useCallback, useId, useMemo, useState } from 'react';
-import dynamic from 'next/dynamic';
 import {
   exportTabDialogFrame,
   useExportPreviewImages,
@@ -7,7 +6,6 @@ import {
 import { FormatIcon } from './export-format-icons';
 import { TextExportPanel } from '@liveworkspace/workbench/components/dialogs/TextExportPanel';
 import { ImageExportPanel } from './ImageExportPanel';
-import { LogoKitPanel } from './LogoKitPanel';
 import { type LaidOutPage, type Tab, tabToJsonText, tabWindowNames } from '@livesite/design';
 import {
   downloadBlob,
@@ -28,14 +26,7 @@ import { ExportPagePicker } from './ExportPagePicker';
 import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
 import { track } from '@/lib/telemetry';
 import { currentPageIdNow } from '@/lib/current-page-kind';
-import { modelUi } from '@/lib/model-editor/model-ui';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
-
-// A photo page's formats (PNG, JPEG, WebP, PSD) and their encoders load only once Photo is picked.
-const PhotoExportPanel = dynamic(
-  () => import('@/components/photo/PhotoExportPanel').then((m) => m.PhotoExportPanel),
-  { ssr: false },
-);
 
 // Telemetry (docs/specs/017-telemetry/telemetry.md): map the internal format key to the public label
 // the dashboard shows. 'file' is the portable .json export.
@@ -44,11 +35,6 @@ const EXPORT_LABEL: Record<Format, string> = {
   png: 'PNG',
   svg: 'SVG',
   pdf: 'PDF',
-  'logo-kit': 'LogoKit',
-  // The Photo card's own telemetry names each file it writes (PhotoExportPanel).
-  photo: 'Photo',
-  // The 3D Print card opens the model's own dialog, which counts its file (Model3mf, ModelStl).
-  model: 'Model',
 };
 
 // A text format taken (downloaded or copied) counts as the design's export.
@@ -103,10 +89,8 @@ type ExportTabDialogProps = {
 
 const NO_DESIGN_TABS: readonly Tab[] = [];
 
-// The format keys ('file' is the livesite .json): 'logo-kit' is a logo page's kit
-// (docs/specs/007-editor/logo-pages.md "Export"), while the tab has one; 'photo' a photo page's
-// files (docs/specs/031-photo/photo-pages.md "Exports and other views"), while the tab has one.
-export type Format = 'pdf' | 'png' | 'svg' | 'file' | 'logo-kit' | 'photo' | 'model';
+// The format keys ('file' is the livesite .json).
+export type Format = 'pdf' | 'png' | 'svg' | 'file';
 
 // The two text formats each open a view/edit/copy panel; the three image
 // formats each open an options-and-download panel (docs/specs/010-palette/style-presets.md / 73).
@@ -141,21 +125,6 @@ const CARDS: { kind: Format; title: string; description: string }[] = [
     kind: 'pdf',
     title: 'PDF',
     description: 'A single-page PDF of this tab, ready to print or share.',
-  },
-  {
-    kind: 'logo-kit',
-    title: 'Logo Kit',
-    description: 'An SVG, PNGs from 16 to 1024 px and a favicon.ico, in one .zip.',
-  },
-  {
-    kind: 'photo',
-    title: 'Photo',
-    description: 'A photo page as PNG, JPEG, WebP or PSD, or each layer as a file.',
-  },
-  {
-    kind: 'model',
-    title: '3D Print',
-    description: 'A 3D model page as a 3MF for Bambu Studio and other slicers, or an STL.',
   },
 ];
 
@@ -209,24 +178,12 @@ export function ExportTabDialog({
   // All pages or One page, per format: each starts where DEFAULT_PAGE_SCOPE puts it.
   const [scopes, setScopes] = useState<Partial<Record<ImageFormat, PageScope>>>({});
   const scopeOf = (format: ImageFormat) => scopes[format] ?? DEFAULT_PAGE_SCOPE[format];
-  // The Logo Kit card shows while the tab has a logo page (docs/specs/007-editor/logo-pages.md).
-  const hasLogoPage = !!pages?.some((p) => p.kind === 'logo');
-  // The Photo card shows while the tab has a photo page (docs/specs/031-photo/photo-pages.md).
-  const hasPhotoPage = !!pages?.some((p) => p.kind === 'photo');
-  // The 3D Print card while it has a model page (docs/specs/032-model/model-pages.md "Exports").
-  const hasModelPage = !!pages?.some((p) => p.kind === 'model');
   const cards = pages
-    ? [
-        ...PAGES_FORMATS,
-        ...(hasLogoPage ? (['logo-kit'] as const) : []),
-        ...(hasPhotoPage ? (['photo'] as const) : []),
-        ...(hasModelPage ? (['model'] as const) : []),
-      ].map((kind) => {
+    ? PAGES_FORMATS.map((kind) => {
         const card = CARDS.find((c) => c.kind === kind)!;
         return { ...card, description: PAGES_CARD_COPY[kind] ?? card.description };
       })
-    : // A selection has no pages, so no logo or photo page: never the Logo Kit nor the Photo card.
-      CARDS.filter((c) => c.kind !== 'logo-kit' && c.kind !== 'photo' && c.kind !== 'model');
+    : CARDS;
 
   const isSelection = scope === 'selection';
   const baseName = tabExportBaseName(designName, tab.name, isSelection);
@@ -248,9 +205,6 @@ export function ExportTabDialog({
     [active, tab],
   );
 
-  // A page's PNG and SVG leave a logo page's plain paper see-through (exportPages), so their
-  // preview does too, over a checkerboard; a PDF page always has its paper.
-  const seeThrough = !!page && (active === 'png' || active === 'svg');
   // Build the preview SVG for the current options — the same SVG the .svg
   // export produces, which PNG / PDF rasterise, so it faithfully previews all
   // three. Stable across renders so the panel can memoise on the toggles.
@@ -265,10 +219,9 @@ export function ExportTabDialog({
         ...opts,
         images: previewImages,
         page,
-        ...(seeThrough ? { transparentPaper: true } : {}),
         ...windowOpts,
       }),
-    [tab, previewImages, page, seeThrough, windowOpts],
+    [tab, previewImages, page, windowOpts],
   );
 
   // Render + download an image format with the chosen options (docs/specs/010-palette/style-presets.md).
@@ -327,11 +280,9 @@ export function ExportTabDialog({
 
   const activeCard = active ? CARDS.find((c) => c.kind === active) : null;
   const subtitle = activeCard
-    ? active === 'logo-kit'
-      ? 'Download a logo page as an SVG, PNGs and a favicon.'
-      : isTextFormat(active!)
-        ? `Copy this tab as ${activeCard.title}, or download a file.`
-        : `Set the image options for ${activeCard.title}, then download.`
+    ? isTextFormat(active!)
+      ? `Copy this tab as ${activeCard.title}, or download a file.`
+      : `Set the image options for ${activeCard.title}, then download.`
     : isSelection
       ? 'Pick a format to export the selected elements.'
       : pages
@@ -359,26 +310,6 @@ export function ExportTabDialog({
           onCopied={() => trackTextExport(active)}
           onBack={() => setActive(null)}
         />
-      ) : active === 'logo-kit' && pages ? (
-        <LogoKitPanel
-          tab={tab}
-          pages={pages}
-          designName={designName}
-          images={previewImages}
-          imagesReady={previewReady}
-          imageContext={imageContext}
-          onDone={onClose}
-          onBack={() => setActive(null)}
-        />
-      ) : active === 'photo' && pages ? (
-        <PhotoExportPanel
-          tab={tab}
-          pages={pages}
-          designName={designName}
-          imageContext={imageContext}
-          onDone={onClose}
-          onBack={() => setActive(null)}
-        />
       ) : active ? (
         <ImageExportPanel
           pagePicker={
@@ -398,7 +329,6 @@ export function ExportTabDialog({
           pageExport={!!pages}
           busy={busy}
           error={error}
-          checkerboard={seeThrough && page?.kind === 'logo'}
           renderPreview={renderPreview}
           previewReady={previewReady}
           onExport={(opts) => void runImageExport(active as ImageFormat, opts)}
@@ -410,12 +340,6 @@ export function ExportTabDialog({
       ) : null,
     cards,
     onPick: (kind) => {
-      // 3D Print is the model page's own Export for 3D Printing dialog, in this one's place.
-      if (kind === 'model') {
-        onClose();
-        modelUi.openDialog('export');
-        return;
-      }
       setError(null);
       setActive(kind);
     },

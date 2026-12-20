@@ -1,6 +1,6 @@
 // The edits to a Pages tab's pages (docs/specs/007-editor/pages-mode.md): the shared ones (lock, turn, resize, rename,
 // paint, move and delete a page; @liveworkspace/workbench/hooks/editor/page-edits) bound to this editor's page model,
-// with what is its own added: a logo, wireframe, photo or model page added or chosen, a wireframe's device, Duplicate,
+// with what is its own added: a wireframe page added or chosen, a wireframe's device, Duplicate,
 // Split Into Pages, a layout and Start Blank. Each is one tab edit (one undo step, synced to everyone) that moves the
 // content of every page it shifts along with it (withPages), re-reading the tab at commit time so two quick edits
 // compose.
@@ -77,9 +77,9 @@ const MODEL: PageEditsModel<Tab, Page, LaidOutPage, InkMemory> = {
   pageRemoved,
   // No pages, no elements: Start Designing opens again (docs/specs/007-editor/start-diagramming.md).
   emptied: (t) => ({ ...t, elements: [], pages: [] }),
-  // A page without a turn: a logo's artboard, a device's screen.
+  // A page without a turn: a device's screen.
   pageHasOrientation,
-  // A logo page keeps its artboard, the artboard being the logo kind's alone.
+  // A page offers the sizes of its kind.
   sizeOffered: (page, size) => pageSizesFor(pageKindOf(page)).includes(size),
   kindOf: pageKindOf,
   nameMax: PAGE_NAME_MAX,
@@ -100,23 +100,14 @@ const MODEL: PageEditsModel<Tab, Page, LaidOutPage, InkMemory> = {
   },
   startClosedKey: (tabId) => startClosedKey(tabId, 'pages'),
   track,
-  // A logo page takes no pattern (docs/specs/007-editor/logo-pages.md "A logo page").
-  refusesBackground: (page, patch) =>
-    page.kind === 'logo' && 'pattern' in patch ? '[page] pattern refused: a logo page' : null,
 };
 
 // Telemetry for a kind chosen on the first page, and for a page of a kind added.
 const KIND_CHOSEN_EVENT: Record<PageKind, string> = {
-  logo: 'PageKindLogo',
   wireframe: 'PageKindWireframe',
-  photo: 'PageKindPhoto',
-  model: 'PageKindModel',
 };
 const KIND_ADDED_EVENT: Record<PageKind, string> = {
-  logo: 'LogoPageAdded',
   wireframe: 'WireframePageAdded',
-  photo: 'PhotoPageAdded',
-  model: 'ModelPageAdded',
 };
 
 // Telemetry for a wireframe page's device and frame look (docs/specs/007-editor/wireframe-pages.md).
@@ -186,7 +177,7 @@ export function pageEdits({
     onGoTo,
     mayEdit,
   });
-  const { edited, commitTab, takesEdits, page, refusedLocked, unitIndexOf } = base;
+  const { edited, commitTab, takesEdits, page, refusedLocked } = base;
   // A change to the page list alone (content follows its page).
   const commitPages = (change: (pages: Page[]) => Page[] | null) =>
     commitTab((t) => {
@@ -201,7 +192,7 @@ export function pageEdits({
     patchPage(pageId, (p) => ({ ...p, startedBlank: true }));
     debugLog('[page] started blank', { tabId, pageId });
   };
-  // A new logo page is the 1024 artboard; a new wireframe page the last wireframe's device. Both on the plain paper.
+  // A new wireframe page takes the last wireframe's device, on the plain paper.
   const choosePageKind = (pageId: string, kind: PageKind, device?: WireframeDeviceId) => {
     if (refusedLocked(pageId, 'kind')) return;
     track('Tab', 'Changed', KIND_CHOSEN_EVENT[kind]);
@@ -227,7 +218,7 @@ export function pageEdits({
     if (kind === 'wireframe' && chosen) track('Tab', 'Changed', WIREFRAME_DEVICE_EVENT[chosen]);
     const id = nextPageId(current);
     const after = currentPage() ?? undefined;
-    commitTab((t) => edited(t, pageAdded(t, kind, id, device, undefined, after)));
+    commitTab((t) => edited(t, pageAdded(t, kind, id, device, after)));
     onGoTo(id);
     debugLog('[page] page added', { tabId, count: current.length + 1 });
   };
@@ -257,20 +248,6 @@ export function pageEdits({
     commitTab((t) => edited(t, pageAddedLike(t, pageId, id, after)));
     onGoTo(id);
     debugLog('[page] page added like another', { tabId, from: pageId, kind });
-  };
-  const addPhotoPage = (after: string | null, size?: { width: number; height: number }) => {
-    if (!takesEdits()) return null;
-    const id = nextPageId(current);
-    const at = after ? unitIndexOf(after) : -1;
-    track('Tab', 'Changed', 'PhotoPageAdded');
-    commitTab((t) => {
-      const added = edited(t, pageAdded(t, 'photo', id, undefined, size));
-      if (!added || at < 0) return added;
-      // Right after the page it came from.
-      return edited(added, pageMovedTo(added, id, at + 1)) ?? added;
-    });
-    onGoTo(id);
-    return id;
   };
   const duplicatePage = (pageId: string) => {
     if (!takesEdits()) return;
@@ -334,13 +311,10 @@ export function pageEdits({
     ...backgroundCopyEdits({ tabId, current, commitTab, toastInfo, mayEdit }),
     addPage: room ? addPage : undefined,
     addPageLike: room ? addPageLike : undefined,
-    // Edit as Photo adds a photo page, so only a photo tab offers it ("One kind a tab").
-    addPhotoPage: room && tabPageKind(current) === 'photo' ? addPhotoPage : undefined,
     choosePageKind,
     setDevice,
     duplicatePage: room ? duplicatePage : undefined,
-    // A model tab holds its one model ("One model a tab"), so its page has no Duplicate.
-    canDuplicate: () => current.length + 1 <= MAX_PAGES && tabPageKind(current) !== 'model',
+    canDuplicate: () => current.length + 1 <= MAX_PAGES,
     splitPage,
     applyLayout,
     previewLayout,

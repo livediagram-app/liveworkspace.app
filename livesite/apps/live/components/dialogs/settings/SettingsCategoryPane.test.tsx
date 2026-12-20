@@ -112,19 +112,16 @@ describe('SettingsCategoryPane: targeting a section', () => {
 describe('SettingsCategoryPane tours', () => {
   const TOURS = SETTINGS_CATEGORIES.find((c) => c.id === 'tours')!;
 
-  it('turns the Wireframe tour back on alone, leaving the Logo tour answered', () => {
+  it('turns the Wireframe tour back on', () => {
     const onChange = vi.fn();
     render(
       <SettingsCategoryPane
         category={TOURS}
-        settings={{ pagesTourSeen: true, pagesTourKinds: ['wireframe', 'logo'] }}
+        settings={{ pagesTourSeen: true, pagesTourKinds: ['wireframe'] }}
         onChange={onChange}
       />,
     );
     const wireframe = screen.getByRole('switch', { name: 'Wireframe Tour' });
-    expect(screen.getByRole('switch', { name: 'Logo Tour' }).getAttribute('aria-checked')).toBe(
-      'false',
-    );
     expect(wireframe.getAttribute('aria-checked')).toBe('false');
     // The shared explanation sits once, under the section heading.
     expect(screen.getByRole('heading', { name: 'Offer Again' })).toBeTruthy();
@@ -133,7 +130,7 @@ describe('SettingsCategoryPane tours', () => {
     expect(track).toHaveBeenCalledWith('UI', 'Toggled', 'WireframeTourSeenOff');
     expect(onChange).toHaveBeenCalledWith({
       pagesTourSeen: false,
-      pagesTourKinds: ['logo'],
+      pagesTourKinds: [],
     });
   });
 });

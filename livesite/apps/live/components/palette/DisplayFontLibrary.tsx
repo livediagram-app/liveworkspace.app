@@ -1,6 +1,6 @@
 'use client';
 
-// The display library in a logo page text's Font section (docs/specs/007-editor/logo-pages.md "Display faces"): a
+// The display library in a text element's Font section (docs/specs/009-elements/type-and-shape-tools.md "Display faces"): a
 // search, the category chips and a list of the faces, each named in its own face. A hover previews the face on the
 // element, a press sets it. Rows preview from a few letters of each face, and a row scrolled out of view fetches
 // nothing (content-visibility), so opening the library costs a handful of small files.

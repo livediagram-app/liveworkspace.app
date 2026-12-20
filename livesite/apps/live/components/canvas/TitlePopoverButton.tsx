@@ -1,7 +1,6 @@
 'use client';
 
-// A page's title-bar control that opens a popover: a logo page's Guides and Mirror
-// (docs/specs/007-editor/logo-pages.md "Beside the cog") and a wireframe page's
+// A page's title-bar control that opens a popover: a wireframe page's
 // Background and Layouts (pages-mode.md "Beside the cog"). Pressed while its tool is on for
 // the page (or, with no `on`, tinted while its popover is open), named beside its icon on a
 // desktop, the popover anchored under it; on a phone it opens as a bottom sheet instead.
@@ -137,7 +136,7 @@ function TitleSheet({
   children,
 }: {
   name: string;
-  // As the popover's: a body without padding of its own (Device, Layouts, the logo's Guides) sits in from the sheet's
+  // As the popover's: a body without padding of its own (Device, Layouts) sits in from the sheet's
   // sides, under its name, never flush with the sheet's edge.
   padded: boolean;
   onClose: () => void;

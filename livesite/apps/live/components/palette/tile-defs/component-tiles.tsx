@@ -33,7 +33,7 @@ export const COMPONENT_TILES: PaletteTileDef[] = [
     section: 'components',
     label: 'Add Callout',
     description:
-      'Callout. A soft note box with an icon badge, a heading, and a body for annotating a design. Click to drop or drag to size; double-click to edit the body.',
+      'Callout. A soft note box with an icon badge, a heading, and a body for annotating a page. Click to drop or drag to size; double-click to edit the body.',
     noTint: true,
     action: { type: 'component', kind: 'callout' },
     icon: (

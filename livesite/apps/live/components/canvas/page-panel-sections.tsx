@@ -30,10 +30,7 @@ export function PanelSection({ title, children }: { title: string; children: Rea
 // Short tile names: the full name is the tile's tooltip and the page label.
 const SIZE_TILE: Record<PageSizeId, { label: string; hint: string }> = {
   a4: { label: 'A4', hint: 'A4 paper, for print' },
-  logo: { label: 'Logo', hint: 'Logo artboard (1024 x 1024)' },
   device: { label: 'Device', hint: 'A wireframe page is its device' },
-  photo: { label: 'Photo', hint: "The picture's own size" },
-  model: { label: '3D Model', hint: 'A model page is its 3D view' },
   fit: { label: 'Fit', hint: 'Sized around the board it was made for' },
 };
 
@@ -69,8 +66,7 @@ export const tileClass = (active: boolean) =>
 
 export function SizeSection({ page, onSize }: { page: Page; onSize: (size: PageSizeId) => void }) {
   const current = page.size ?? 'a4';
-  // The tiles sit four to a row. A logo page has its one artboard, so no choice to show. Fit to Content is offered only on a page already in it,
-  // first, and no two tiles share a shape (docs/specs/007-editor/pages-mode.md "Sizes").
+  // The tiles sit four to a row. Fit to Content is offered only on a page already in it, first, and no two tiles share a shape (docs/specs/007-editor/pages-mode.md "Sizes").
   const sizes = pageSizeChoices(page);
   if (sizes.length < 2) return null;
   return (

@@ -43,23 +43,20 @@ const offered = (over: Partial<Parameters<typeof bulkCreateOffered>[0]> = {}) =>
   });
 
 describe('bulkCreateOffered', () => {
-  it('offers it to an Editor on a tab of blank, logo or wireframe pages', () => {
+  it('offers it to an Editor on a tab of blank or wireframe pages', () => {
     expect(offered()).toBe(true);
-    expect(offered({ pages: [{ ...a4, kind: 'logo', size: 'logo' }] })).toBe(true);
     expect(
       offered({ pages: [{ ...a4, kind: 'wireframe', size: 'device', device: 'iphone' }] }),
     ).toBe(true);
   });
 
-  it('never to anyone who may not change the pages, nor on a locked, connected, photo or model tab', () => {
+  it('never to anyone who may not change the pages, nor on a locked or connected tab', () => {
     expect(offered({ canEdit: false })).toBe(false);
     expect(offered({ structureReadOnly: true })).toBe(false);
     expect(offered({ editable: false })).toBe(false);
     expect(offered({ tabLocked: true })).toBe(false);
     expect(offered({ tabConnected: true })).toBe(false);
     expect(offered({ pages: [] })).toBe(false);
-    expect(offered({ pages: [{ ...a4, kind: 'photo', size: 'photo' }] })).toBe(false);
-    expect(offered({ pages: [{ ...a4, kind: 'model', size: 'model' }] })).toBe(false);
   });
 });
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// The Wordmark section (docs/specs/007-editor/logo-pages.md "Wordmark type"): tiles commit on a
+// The Wordmark section (docs/specs/009-elements/type-and-shape-tools.md "Wordmark type"): tiles commit on a
 // press, sliders preview as they move and commit once when let go.
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';

@@ -53,7 +53,7 @@ async function serveNewerFormat(page: Page, { failSaves = false } = {}) {
 async function openBlank(page: Page) {
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.emulateMedia({ colorScheme: 'dark' });
-  // Its page chosen a Logo, so the squares below have a page to land on (fixtures openBlankPage).
+  // Its page chosen a Wireframe, so the squares below have a page to land on (fixtures openBlankPage).
   await openBlankPage(page);
 }
 

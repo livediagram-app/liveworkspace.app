@@ -23,8 +23,8 @@ import { startVisibleTimer } from '@liveworkspace/workbench/lib/visible-timer';
 type DesignLoadingStage = 'creating' | 'opening';
 
 const COPY: Record<DesignLoadingStage, { title: string; detail: string }> = {
-  creating: { title: 'Creating your design', detail: 'Setting up a fresh canvas' },
-  opening: { title: 'Opening your design', detail: 'Getting everything in place' },
+  creating: { title: 'Creating your site', detail: 'Setting up a fresh canvas' },
+  opening: { title: 'Opening your site', detail: 'Getting everything in place' },
 };
 
 const SLOW_AFTER_MS = 10_000;

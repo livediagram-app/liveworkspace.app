@@ -116,7 +116,7 @@ describe('palette layouts', () => {
   // tile no page kind's palette holds could never be added at all.
   it("offers every catalogue tile from some page kind's palette", () => {
     const offered = new Set(
-      (['design', 'wireframe', 'logo'] as const).flatMap((kind) =>
+      (['design', 'wireframe'] as const).flatMap((kind) =>
         paletteOffer('pages', { pagesKind: kind }).tiles.map((t) => t.id),
       ),
     );
@@ -134,7 +134,7 @@ describe('palette layouts', () => {
     expect(ids).toContain('devices:phone');
     expect(ids).not.toContain('components:devices');
     // The Icons category's four sides, on every page kind (Work Tracker 1910).
-    for (const pagesKind of ['design', 'wireframe', 'logo'] as const)
+    for (const pagesKind of ['design', 'wireframe'] as const)
       expect([...paletteOffer('pages', { pagesKind }).catalogues], pagesKind).toEqual([
         'icons',
         'stickers',
@@ -148,7 +148,7 @@ describe('palette layouts', () => {
   it('has no Technology or Brands category, and offers both as sides of Icons in every page kind', () => {
     expect(PALETTE_CATEGORIES.map((c) => c.id)).not.toContain('technology');
     expect(PALETTE_CATEGORIES.map((c) => c.id)).not.toContain('brands');
-    for (const pagesKind of ['design', 'wireframe', 'logo'] as const) {
+    for (const pagesKind of ['design', 'wireframe'] as const) {
       expect(paletteCategoryOffered('pages', 'technology', { pagesKind }), pagesKind).toBe(true);
       expect(paletteCategoryOffered('pages', 'brands', { pagesKind }), pagesKind).toBe(true);
     }
@@ -163,38 +163,6 @@ describe('palette layouts', () => {
         .flatMap((c) => (c.tiles ?? []).map((t) => t.id)),
     );
     for (const id of popular) expect(reachable.has(id), id).toBe(true);
-  });
-
-  it('gives a logo page its own palette: Draw, Shapes, Write, Icons, Media (logo-pages.md)', () => {
-    const logo = paletteCategoriesFor('pages', { pagesKind: 'logo' });
-    expect(logo.map((c) => c.id)).toEqual([
-      'popular',
-      'draw',
-      'shapes',
-      'write',
-      'icons',
-      'library',
-      'media',
-    ]);
-    // A logo's Icons has all four sides, as every palette's (Work Tracker 1910).
-    expect(paletteCategoryOffered('pages', 'stickers', { pagesKind: 'logo' })).toBe(true);
-    expect(paletteCategoryOffered('pages', 'technology', { pagesKind: 'logo' })).toBe(true);
-    const tilesOf = (id: string) => logo.find((c) => c.id === id)!.tiles!.map((t) => t.id);
-    expect(tilesOf('draw')).toEqual([
-      'logo:pen',
-      'tools:pencil',
-      'tools:shape-pen',
-      'tools:polygon',
-    ]);
-    // A Title for the wordmark, a Subtitle for its tagline.
-    expect(tilesOf('write')).toEqual(['tools:text-title', 'tools:text-subtitle', 'tools:sticky']);
-    expect(tilesOf('popular')).toContain('tools:text-title');
-    expect(tilesOf('media')).toEqual(['tools:image']);
-    // No Logo category anywhere: its tools are Draw's.
-    for (const kind of ['design', 'wireframe', 'logo'] as const)
-      expect(paletteCategoriesFor('pages', { pagesKind: kind }).map((c) => c.id)).not.toContain(
-        'logo',
-      );
   });
 });
 
@@ -222,7 +190,7 @@ describe('the Pages kinds', () => {
     expect(tileIds('components')).toContain('components:card');
   });
 
-  it.each(['design', 'wireframe', 'logo'] as const)(
+  it.each(['design', 'wireframe'] as const)(
     'shares no tile between two categories in %s, Popular aside',
     (kind) => {
       const seen = new Map<string, string>();
@@ -237,7 +205,7 @@ describe('the Pages kinds', () => {
   );
 
   it('fills each kind’s Popular from its own categories', () => {
-    for (const kind of ['design', 'wireframe', 'logo'] as const) {
+    for (const kind of ['design', 'wireframe'] as const) {
       const cats = paletteCategoriesFor('pages', { pagesKind: kind });
       const popular = cats.find((c) => c.id === 'popular')!.tiles!.map((t) => t.id);
       const rest = new Set(

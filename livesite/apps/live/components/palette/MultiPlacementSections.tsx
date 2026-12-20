@@ -1,5 +1,3 @@
-import { CombineOpGlyph, CombineTiles } from '@/components/canvas/CombineMenu';
-import { MirrorCopyGlyph } from '@/components/canvas/logo-glyphs';
 import { AlignLeftGlyph, AlignRows } from '@liveworkspace/workbench/components/canvas/AlignMenu';
 import {
   holdsAsContainer,
@@ -26,7 +24,6 @@ import {
 import {
   MenuAccordionSection,
   MenuActionButton,
-  MenuActionRow,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { OpacityRow } from '@/components/palette/context-menu-rows';
@@ -82,32 +79,6 @@ export function MultiPlacementSections({
             }}
           />
         </MenuAccordionSection>
-      ) : null}
-      {/* Combine (docs/specs/007-editor/logo-pages.md "Combine"): shapes on a logo page into one. */}
-      {props.onCombine ? (
-        <MenuAccordionSection
-          title="Combine"
-          icon={<CombineOpGlyph op="unite" size={16} />}
-          {...sectionProps('m-combine')}
-        >
-          <CombineTiles
-            onCombine={(op) => {
-              onClose();
-              props.onCombine!(op);
-            }}
-          />
-        </MenuAccordionSection>
-      ) : null}
-      {/* Mirror Copy on a logo page (docs/specs/007-editor/logo-pages.md "Mirror"). */}
-      {props.onMirrorCopy ? (
-        <MenuActionRow
-          icon={<MirrorCopyGlyph />}
-          label="Mirror Copy"
-          onClick={() => {
-            onClose();
-            props.onMirrorCopy!();
-          }}
-        />
       ) : null}
       {/* Layer — front/back, opacity and (for boxed members) the
                   aspect-ratio lock, selection-wide, mirroring the single

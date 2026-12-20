@@ -55,13 +55,6 @@ export function PaletteWriteTab({ pendingDraw, actions, tiles }: TabProps) {
   return <PaletteToolRows tiles={tiles} actions={actions} pendingDraw={pendingDraw} />;
 }
 
-// The gesture tools (docs/specs/010-palette/palette-top-level-categories.md): the three pens, Polygon, Arrow, Line. Separate
-// from Write because these are things you pick up and drag, not things you
-// drop and type into.
-export function PaletteDrawTab({ pendingDraw, actions, tiles }: TabProps) {
-  return <PaletteToolRows tiles={tiles} actions={actions} pendingDraw={pendingDraw} />;
-}
-
 // Charts, meters and tables (docs/specs/009-elements/pie-chart.md, docs/specs/010-palette/palette-top-level-categories.md): pie / bar / line charts,
 // progress bars and rings, ratings, and the editable grid. Rows with a blurb,
 // like Build: "Pie" and "Donut" name the picture but not the job, and

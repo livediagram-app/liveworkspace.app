@@ -1,7 +1,6 @@
 // The DOM a page's tour steps point at (docs/specs/007-editor/pages-tour.md "The steps"): the tour page and its
 // title-bar controls, held by that page rather than the first page, and its title-bar popovers (Layout, Background),
 // opened once by pressing their real button and closed again on leaving the step.
-import { clearCombineDemo } from './logo-combine-demo';
 import { waitForSelector } from '@liveworkspace/workbench/components/tour/tour-dom';
 
 /** The tour page's sheet. */
@@ -68,7 +67,6 @@ export function pageOrPopover(pageId: string, name: string): string {
 export function tidyPageTour(pageId: string): void {
   closeTitlePopover(pageId, 'Layout');
   closeTitlePopover(pageId, 'Background');
-  clearCombineDemo();
 }
 
 /** Forgets what an earlier tour opened (one that ended with its page unmounted under it): each run starts clean. */

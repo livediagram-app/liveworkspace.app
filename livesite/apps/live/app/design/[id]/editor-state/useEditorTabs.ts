@@ -122,7 +122,7 @@ export function useEditorTabs({
   // tab, the host's grant for opening one, and Connect Again.
   const connectedTabs = useConnectedTabActions({
     tabs,
-    hostKind: 'design',
+    hostKind: 'site',
     hostId: designId,
     // The share code and its password, as the room asks with: a renewal without the password is refused.
     grantFor: async (id) =>

@@ -39,7 +39,7 @@ export function useConnectHost(): ConnectHost | undefined {
     return undefined;
   return {
     hostId: designId,
-    hostKind: 'design',
+    hostKind: 'site',
     // The wizard's suggestion, and a new file's name ("<host> Deck").
     hostApp: 'livesite',
     hostTitle: ctx.designName ?? undefined,

@@ -6,7 +6,6 @@ import {
   DEFAULT_BACKGROUND_COLOR,
   DEFAULT_PATTERN_COLOR,
   newPageBackgroundOf,
-  pageKindOf,
   pagesOf,
 } from '@livesite/design';
 
@@ -69,7 +68,7 @@ export function EditorModals() {
       kind: pageKind,
       newPageBackground: newPageBackgroundOf(activeTab),
       themeId: activeTab.theme ?? 'brand',
-      units: pagesOf(activeTab).filter((p) => pageKindOf(p) !== 'photo').length,
+      units: pagesOf(activeTab).length,
       onSet: setNewPageBackground,
       onApplyToEveryPage: applyNewPageBackgroundToEveryPage,
       // Element Colours, the tab's own (docs/specs/011-theme/canvas-and-theme-dialog.md "Element colours").

@@ -12,8 +12,6 @@ const DIRS = ['app', 'components', 'hooks', 'lib', 'src'];
 const ALLOW = new Set([
   // The document's shortcut listener, which leaves a key typed into a field alone.
   'hooks/canvas/useEditorKeyboardShortcuts.ts',
-  // The start card's Escape, on the card itself.
-  'components/photo/StartPhotoCard.tsx',
 ]);
 
 describe("a key that confirms a word is the input method's", () => {

@@ -35,8 +35,6 @@ function editor(over: Record<string, unknown> = {}) {
   return {
     isReadOnly: false,
     canShareDesign: true,
-    canCombine: () => false,
-    combineSelected: vi.fn(),
     designId: 'd1',
     activeTab: { id: 't1', elements: [] },
     editorMode: { mode: 'diagram', setMode: vi.fn(), canSwitch: true },

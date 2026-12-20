@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The Pages tour's tracks (docs/specs/007-editor/pages-tour.md "The steps"): one per page kind, as Show Me
+// The Pages tour's track (docs/specs/007-editor/pages-tour.md "The steps"): the wireframe page's, as Show Me
 // runs them, left without a control that is not on screen.
 import { describe, expect, it } from 'vitest';
 import type { PageTourApi } from './page-tour-api';
@@ -26,29 +26,8 @@ describe('the tracks', () => {
     expect(device.body).toMatch(/device/);
   });
 
-  it('3D Model: shapes, the viewport, holes, the handles, then Export', () => {
-    const steps = pageTourSteps('model');
-    expect(ids(steps)).toEqual(['shapes', 'viewport', 'holes', 'gizmo', 'outro']);
-    expect(steps.find((s) => s.id === 'viewport')!.selector!(api)).toBe('[data-model-page="p1"]');
-    expect(steps.find((s) => s.id === 'holes')!.selector!(api)).toBe(
-      '[aria-label="3D Tools"] button[aria-label^="Holes"]',
-    );
-  });
-
-  it('Logo: the logo page’s Show Me steps', () => {
-    expect(ids(pageTourSteps('logo'))).toEqual([
-      'layouts',
-      'guides',
-      'mirror',
-      'combine',
-      'combine-menu',
-      'combine-unite',
-      'outro',
-    ]);
-  });
-
   it('holds every control to the tour page, never the first page', () => {
-    for (const kind of ['wireframe', 'logo'] as const) {
+    for (const kind of ['wireframe'] as const) {
       for (const step of pageTourSteps(kind)) {
         const selectors = [step.requires?.(api), step.selector?.(api)].filter(Boolean) as string[];
         for (const sel of selectors) {
@@ -62,7 +41,7 @@ describe('the tracks', () => {
 
 describe('what the tour starts with', () => {
   it('opens on the track’s first step, its last card closing it', () => {
-    const steps = shownPageTourSteps('logo', api, everything);
+    const steps = shownPageTourSteps('wireframe', api, everything);
     expect(steps[0]!.card).toBeUndefined();
     expect(steps.at(-1)!.card).toBe('outro');
   });
@@ -91,7 +70,9 @@ describe('what the tour starts with', () => {
 
 describe('telemetry', () => {
   it('names the track in each step view', () => {
-    expect(pagesTourStepTelemetryType('logo', 'add-page')).toBe('PagesTourStepLogoAddPage');
+    expect(pagesTourStepTelemetryType('wireframe', 'add-page')).toBe(
+      'PagesTourStepWireframeAddPage',
+    );
     expect(pagesTourStepTelemetryType('wireframe', 'page-size')).toBe(
       'PagesTourStepWireframePageSize',
     );

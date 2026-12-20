@@ -109,7 +109,7 @@ const PAGES: PaletteLayout = {
 };
 
 // The Pages palette by its kind (docs/specs/007-editor/pages-mode.md "The palette's kind"): Design is PAGES; a
-// wireframe and a logo page each have their own, offering what that page is made of and nothing it has no use for.
+// wireframe page has its own, offering what that page is made of and nothing it has no use for.
 // Every tile is in one category (Popular aside, a pick from across them).
 
 // A wireframe (docs/specs/007-editor/wireframe-pages.md "The Elements palette"): Components and Elements first, in a
@@ -164,47 +164,9 @@ const PAGES_WIREFRAME: PaletteLayout = {
   ],
 };
 
-// A logo (docs/specs/007-editor/logo-pages.md "The Logo palette"): what a mark is drawn and set with. Draw (the Pen,
-// the Pencil, the Shape Pen, the Polygon, then each person's markers, useLogoMarkerTiles), Shapes, Write, glyphs to
-// start from (Icons, with its four sides as every palette's), the Library, and a picture to trace; no charts, blocks,
-// frames or embeds.
-const PAGES_LOGO: PaletteLayout = {
-  landing: 'draw',
-  categories: [
-    {
-      id: 'popular',
-      description: 'What a mark is most often drawn with: the pen, the pencil, text and shapes.',
-      tiles: [
-        'logo:pen',
-        'tools:pencil',
-        'tools:text-title',
-        'shapes:square',
-        'shapes:circle',
-        'shapes:triangle',
-        'shapes:hexagon',
-        'shapes:star',
-      ],
-    },
-    {
-      id: 'draw',
-      description: 'The pen, the pencil, the shape pen and outlines, then your markers.',
-      tiles: ['logo:pen', 'tools:pencil', 'tools:shape-pen', DIVIDE, 'tools:polygon'],
-    },
-    { id: 'shapes' },
-    // A Title for a wordmark and a Subtitle for its tagline (the text styles a mark is set in), and a sticky note
-    // for a comment on the design.
-    { id: 'write', tiles: ['tools:text-title', 'tools:text-subtitle', DIVIDE, 'tools:sticky'] },
-    { id: 'icons' },
-    { id: 'library' },
-    // A picture to trace or to set the mark beside.
-    { id: 'media', tiles: ['tools:image'] },
-  ],
-};
-
 const PAGES_BY_KIND: Readonly<Record<PaletteKind, PaletteLayout>> = {
   design: PAGES,
   wireframe: PAGES_WIREFRAME,
-  logo: PAGES_LOGO,
 };
 
 export const PALETTE_LAYOUTS = {

@@ -3,14 +3,10 @@
 // framed on screen centres below.
 import { topStripInset as sharedTopStripInset } from '@liveworkspace/workbench/lib/top-strip-inset';
 
-// A photo page keeps a strip's height of room under the strip (docs/specs/031-photo/photo-pages.md "The options
-// flyout"): the page centres below it too.
-const UNDER_STRIP_SELECTOR = '[data-photo-options]';
-
 /** How far a top strip laid over the canvas, and what stands under it, reaches down into it, in screen px.
  *  `settling`: a page settling as the view rests keeps the tray's room it was framed with. */
 export function topStripInset(canvas: HTMLElement, settling = false): number {
-  return sharedTopStripInset(canvas, { under: [UNDER_STRIP_SELECTOR], settling });
+  return sharedTopStripInset(canvas, { settling });
 }
 
 // The bottom-right controls (undo, the pages strip, zoom: CanvasChrome's cluster).

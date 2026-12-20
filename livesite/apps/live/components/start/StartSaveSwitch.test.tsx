@@ -2,8 +2,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// docs/specs/006-design/save-locations.md "On the start screen": the start's Sync Design to Server switch shows on
-// a fresh design that is the reader's alone, reflects where it is, and moves it with the editor's in-place moves.
+// docs/specs/006-design/save-locations.md "On the start screen": the start's Sync Site to Server switch shows on
+// a fresh site that is the reader's alone, reflects where it is, and moves it with the editor's in-place moves.
 
 const { state, toast } = vi.hoisted(() => ({
   state: { ctx: null as Record<string, unknown> | null, offline: false },
@@ -62,9 +62,9 @@ afterEach(() => vi.clearAllMocks());
 const view = () => render(<StartSaveSwitch palette={PALETTE} />);
 
 describe('StartSaveSwitch', () => {
-  it('names the switch for a document and shows it on, on the server, for a signed-in owner', () => {
+  it('names the switch for a site and shows it on, on the server, for a signed-in owner', () => {
     view();
-    const sw = screen.getByRole('switch', { name: 'Sync Design to Server' });
+    const sw = screen.getByRole('switch', { name: 'Sync Site to Server' });
     expect(sw.getAttribute('aria-checked')).toBe('true');
     expect(screen.getByText('Saved to your account, on every device.')).toBeTruthy();
   });
@@ -125,7 +125,7 @@ describe('StartSaveSwitch', () => {
     view();
     await act(async () => fireEvent.click(screen.getByRole('switch')));
     expect(toast.error).toHaveBeenCalledWith(
-      'Couldn’t move this design to this browser. It’s safe on the server.',
+      'Couldn’t move this site to this browser. It’s safe on the server.',
     );
     expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true');
   });

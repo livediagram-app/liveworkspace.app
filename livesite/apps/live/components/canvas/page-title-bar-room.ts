@@ -1,8 +1,6 @@
 // The room a page's title bar takes on screen (docs/specs/007-editor/pages-mode.md "Beside the
 // cog", "The label fits its page"): its fixed buttons, named or as icons, and whether they can be
-// named at all, so the page's label and an empty logo page's invite share what is left.
-import { photoTitleBarRoom } from '@/components/photo/photo-title-bar-room';
-import { logoTitleBarRoom } from './LogoTitleBar';
+// named at all, so the page's label has what is left.
 import { pageBackgroundRoom } from './PageBackgroundButton';
 import { pageLayoutsRoom } from './PageLayoutsButton';
 import { pageLockRoom } from '@/components/canvas/PageLockButton';
@@ -23,9 +21,6 @@ type TitleBarButtons = {
   // Someone may edit: the cog and the lock show.
   edit: boolean;
   locked: boolean;
-  logo: boolean;
-  // A photo page's Image, Select and Filter menus.
-  photo?: boolean;
   // A wireframe page's Layout and Background.
   page: boolean;
   // A wireframe page's Device.
@@ -39,28 +34,20 @@ type TitleBarButtons = {
  *  (PageTitleBar: its edges, gaps and the divider between its two groups). */
 export function titleBarFixedRoom(b: TitleBarButtons, named: boolean, phone = false): number {
   if (!b.edit) return 0;
-  // A phone's bar ("Beside the cog", "On a phone"): a wireframe page's looks under Appearance (named when `named`), a
-  // logo page's Mirror and Guides with no Tidy, a photo page's menus, the cog; no lock, the rest their icons alone.
+  // A phone's bar ("Beside the cog", "On a phone"): a wireframe page's looks under Appearance (named when `named`)
+  // and the cog; no lock.
   if (phone) {
     const appearance = appearanceRows(b).length > 0 || b.selected ? 1 : 0;
-    const tools = appearance + (b.logo ? 2 : 0) + (b.photo ? 3 : 0);
-    const buttons =
-      COG_ROOM +
-      appearance * pageAppearanceRoom(named) +
-      (b.logo ? logoTitleBarRoom(false, false) : 0) +
-      (b.photo ? photoTitleBarRoom(false) : 0);
-    return buttons + titleBarChromeRoom(tools + 1, tools ? 2 : 1) + LABEL_GAP;
+    const buttons = COG_ROOM + appearance * pageAppearanceRoom(named);
+    return buttons + titleBarChromeRoom(appearance + 1, appearance ? 2 : 1) + LABEL_GAP;
   }
   // An upright tablet's Appearance, holding the selection's Quick Style rows alone.
   const selected = b.selected ? 1 : 0;
-  const tools =
-    (b.logo ? 3 : 0) + (b.photo ? 3 : 0) + (b.page ? 2 : 0) + (b.device ? 1 : 0) + selected;
+  const tools = (b.page ? 2 : 0) + (b.device ? 1 : 0) + selected;
   const buttons =
     COG_ROOM +
     selected * pageAppearanceRoom(named) +
     pageLockRoom(b.locked, named) +
-    (b.logo ? logoTitleBarRoom(true, named) : 0) +
-    (b.photo ? photoTitleBarRoom(named) : 0) +
     (b.page ? pageLayoutsRoom(named) + pageBackgroundRoom(named) : 0) +
     (b.device ? pageDeviceRoom(named) : 0);
   return buttons + titleBarChromeRoom(tools + 2, tools ? 2 : 1) + LABEL_GAP;

@@ -148,7 +148,7 @@ describe('Component Changed’s panel', () => {
   it('offers Try Again when the read fails, and reads again', async () => {
     read.mockRejectedValueOnce(new Error('offline'));
     await shown({ kind: 'component_changed' });
-    expect(screen.getByText(/Couldn’t load this design’s components/)).toBeTruthy();
+    expect(screen.getByText(/Couldn’t load this site’s components/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     await act(async () => {});
     expect(read).toHaveBeenCalledTimes(2);

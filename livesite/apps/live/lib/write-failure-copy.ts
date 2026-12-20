@@ -18,8 +18,8 @@ export const FOLDER_FAILURE = {
 } as const satisfies Record<string, FailureCopy>;
 
 export const DESIGN_FAILURE = {
-  rename: failure('rename', 'the design'),
-  move: failure('move', 'the design'),
-  delete: failure('delete', 'the design'),
-  duplicate: failure('duplicate', 'the design'),
+  rename: failure('rename', 'the site'),
+  move: failure('move', 'the site'),
+  delete: failure('delete', 'the site'),
+  duplicate: failure('duplicate', 'the site'),
 } as const satisfies Record<string, FailureCopy>;

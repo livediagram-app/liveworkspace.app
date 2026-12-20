@@ -59,8 +59,7 @@ describe('Apply to All', () => {
       screen('s2'),
       screen('s3'),
       { id: 'i1', orientation: 'portrait' },
-      { id: 'l1', orientation: 'portrait', kind: 'logo', size: 'logo' },
-      { id: 'l2', orientation: 'portrait', kind: 'logo', size: 'logo' },
+      { id: 'i2', orientation: 'portrait' },
     ];
     const h = harness(pages);
     const laid = pagesOf({ elements: [], pages } as unknown as Tab);
@@ -69,8 +68,7 @@ describe('Apply to All', () => {
       expect(h.edits().applyToAllReach(p.id), p.id).toBe(direct);
     }
     expect(h.edits().applyToAllReach('s1')).toBe(2);
-    expect(h.edits().applyToAllReach('l1')).toBe(1);
-    expect(h.edits().applyToAllReach('i1')).toBe(0);
+    expect(h.edits().applyToAllReach('i1')).toBe(1);
   });
 
   it('says and counts nothing for someone who may no longer edit', () => {
@@ -126,15 +124,6 @@ describe('painting one page from another', () => {
     );
   });
 
-  it('refuses a picture onto a logo page', () => {
-    const h = harness([
-      screen('a', { background: { fill: { kind: 'image', imageId: 'img-1' } } }),
-      { id: 'l', orientation: 'portrait', kind: 'logo', size: 'logo' },
-    ]);
-    expect(h.edits().copyBackground('a', 'l')).toBe(false);
-    expect(h.toastInfo).toHaveBeenCalledWith('A logo page takes no picture background.');
-  });
-
   it('is no edit onto the source itself', () => {
     const h = harness([screen('a', { background: { fill: dusk } })]);
     expect(h.edits().copyBackground('a', 'a')).toBe(false);
@@ -144,13 +133,15 @@ describe('painting one page from another', () => {
 
 describe('appliedToAllMessage', () => {
   it('counts in the kind’s own words', () => {
-    expect(appliedToAllMessage('logo', 35, 0)).toBe('Background applied to 35 logo pages.');
-    expect(appliedToAllMessage(null, 1, 0)).toBe('Background applied to 1 blank page.');
-    expect(appliedToAllMessage('logo', 3, 2)).toBe(
-      'Background applied to 3 logo pages. 2 locked logo pages kept their own.',
+    expect(appliedToAllMessage('wireframe', 35, 0)).toBe(
+      'Background applied to 35 wireframe pages.',
     );
-    expect(appliedToAllMessage('logo', 0, 2)).toBe(
-      'Every other logo page is locked: 2 locked logo pages kept their own.',
+    expect(appliedToAllMessage(null, 1, 0)).toBe('Background applied to 1 blank page.');
+    expect(appliedToAllMessage('wireframe', 3, 2)).toBe(
+      'Background applied to 3 wireframe pages. 2 locked wireframe pages kept their own.',
+    );
+    expect(appliedToAllMessage('wireframe', 0, 2)).toBe(
+      'Every other wireframe page is locked: 2 locked wireframe pages kept their own.',
     );
   });
 });

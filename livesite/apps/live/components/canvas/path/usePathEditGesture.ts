@@ -28,7 +28,6 @@ import {
   dragNodes,
   insertNodeAt,
   moveHandle,
-  moveNodes,
   nodesInBox,
   pathEditCursor,
   pathEditHit,
@@ -82,7 +81,6 @@ export function usePathEditGesture({
   onBeginEdit,
   contour = 0,
   snapOthers,
-  snapToPage,
   onEmptyPress,
 }: {
   // The path in its edit mode, or null.
@@ -103,8 +101,6 @@ export function usePathEditGesture({
   contour?: number;
   // Further nodes a dragged node snaps to, in the path's frame: a combined path's other contours.
   snapOthers?: readonly Point[];
-  // Where a dragged node lands near the page's guides, in canvas px (null: no guide near).
-  snapToPage?: (p: Point) => Point | null;
   // A press on no node, handle or segment: true when it was taken (another contour picked).
   onEmptyPress?: (world: Point, touch: boolean) => boolean;
 }) {
@@ -132,7 +128,6 @@ export function usePathEditGesture({
   const deselectRef = useLatest(onDeselect);
   const beginEditRef = useLatest(onBeginEdit);
   const snapOthersRef = useLatest(snapOthers);
-  const snapToPageRef = useLatest(snapToPage);
 
   // A new path or contour in edit mode (or none) starts with no nodes selected and no gesture.
   const sessionKey = editingId === null ? null : `${editingId}:${contour}`;
@@ -212,10 +207,7 @@ export function usePathEditGesture({
           snapOthersRef.current,
         );
         setGuides(step.guides);
-        hold(
-          g,
-          step.guides || ev.shiftKey ? step.anchors : (onPage(g, step.anchors) ?? step.anchors),
-        );
+        hold(g, step.anchors);
         return;
       }
       case 'handle':
@@ -228,17 +220,6 @@ export function usePathEditGesture({
         setBox({ from: g.startWorld, to: world });
         return;
     }
-  };
-
-  // A node that snapped to no node snaps to the page's guides (an unrotated path only, whose
-  // frame is the canvas's): every moving node shifts by what the pressed one did.
-  const onPage = (g: Gesture & { kind: 'nodes' }, anchors: PathAnchor[]): PathAnchor[] | null => {
-    const snap = snapToPageRef.current;
-    if (!snap || (g.el.rotation ?? 0) % 360 !== 0) return null;
-    const p = anchors[g.pressed];
-    const to = p ? snap(p) : null;
-    if (!p || !to || (to.x === p.x && to.y === p.y)) return null;
-    return moveNodes(anchors, selectedRef.current, to.x - p.x, to.y - p.y);
   };
 
   const onUp = (ev: PointerEvent) => {

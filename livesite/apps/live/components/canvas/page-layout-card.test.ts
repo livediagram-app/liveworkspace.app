@@ -12,7 +12,6 @@ import {
 const page = (over: Partial<LaidOutPage> = {}) =>
   ({
     id: 'p1',
-    kind: 'logo',
     rect: { x: 0, y: 0, width: 1200, height: 900 },
     ...over,
   }) as LaidOutPage;
@@ -27,7 +26,7 @@ const ok: LayoutCardContext = {
 };
 
 describe('layoutCardShows', () => {
-  it('shows on an empty logo page someone may edit', () => {
+  it('shows on an empty page whose kind is not chosen yet, someone may edit', () => {
     expect(layoutCardShows(page(), ok)).toBe(true);
   });
 
@@ -71,10 +70,10 @@ describe('layoutInviteShows', () => {
     expect(layoutCardShows(page(), { ...ok, zoom: 0.3 })).toBe(false);
   });
 
-  it('never shows on a photo page, which has no layouts, at any size on screen', () => {
+  it('never shows on a wireframe page, whose layouts are its Layout button’s, at any size on screen', () => {
     for (const zoom of [0.1, 0.3, 1]) {
-      expect(layoutInviteShows(page({ kind: 'photo' }), { ...ok, zoom })).toBe(false);
-      expect(layoutCardShows(page({ kind: 'photo' }), { ...ok, zoom })).toBe(false);
+      expect(layoutInviteShows(page({ kind: 'wireframe' }), { ...ok, zoom })).toBe(false);
+      expect(layoutCardShows(page({ kind: 'wireframe' }), { ...ok, zoom })).toBe(false);
     }
   });
 

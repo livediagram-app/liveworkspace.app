@@ -73,7 +73,7 @@ export function useOfflineConversions(ownerId: string | null) {
       // reports for itself.
       if (e instanceof ConversionInProgressError) return;
       toast.error(
-        `Couldn’t take ${toastName(liveDoc.name) ?? 'this design'} offline. It’s safe on the server.`,
+        `Couldn’t take ${toastName(liveDoc.name) ?? 'this site'} offline. It’s safe on the server.`,
       );
     }
   };

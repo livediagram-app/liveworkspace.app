@@ -13,8 +13,6 @@ import { API_BASE, ApiError, SessionTokenUnavailableError, apiDelete } from '@/l
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
 import { offlineDeleteDesign, offlinePutRecord, type OfflineDesignRecord } from './offline-store';
-import { offlinePutBlobs } from '../photo-editor/offline-blobs';
-import { downloadTabBlobs } from './offline-blob-moves';
 import {
   OfflineSyncIncompleteError,
   syncOfflineDesign,
@@ -110,9 +108,6 @@ async function downloadAndRemoveCloudCopy(
   // The library comes along (docs/specs/009-elements/components.md "Offline"). A failed read aborts before the
   // server copy goes, like a tab that would not load.
   const components = await apiLoadComponents(ownerId, designId, shareCode);
-  // The photo and model blobs too (docs/specs/031-photo/photo-store.md "Offline Mode designs"): the server delete
-  // releases them, so every one comes down into this browser first, or the move is refused.
-  await offlinePutBlobs(await downloadTabBlobs({ ownerId, designId, shareCode }, tabs));
   const now = Date.now();
   const rec: OfflineDesignRecord = {
     id: liveDoc.id,
@@ -156,7 +151,7 @@ async function downloadAndRemoveCloudCopy(
 // SYNC_SAVE_WAIT_MS (app/design/[id]/useSyncInPlace.ts): refused rather than racing it.
 export class SyncStillSavingError extends Error {
   constructor() {
-    super('Still saving this design. Try again in a moment.');
+    super('Still saving this site. Try again in a moment.');
     this.name = 'SyncStillSavingError';
   }
 }
@@ -168,7 +163,7 @@ export function syncFailureMessage(e: unknown, name?: string | null): string {
   if (e instanceof SyncStillSavingError) return e.message;
   const named = toastName(name);
   if (e instanceof OfflineSyncIncompleteError)
-    return 'This design kept changing while syncing. Your copy is safe: try again soon.';
+    return 'This site kept changing while syncing. Your copy is safe: try again soon.';
   if (e instanceof ApiError && e.status === 413)
     return named
       ? `${named} is too large to sync. Shrink a big image and try again.`
@@ -176,8 +171,8 @@ export function syncFailureMessage(e: unknown, name?: string | null): string {
   // The network is fine: the server couldn't tie the sync to anyone (a lapsed sign-in, or a guest token gone), as
   // the autosave's 'unauthenticated' status (@liveworkspace/workbench/lib/api/save-failure).
   if ((e instanceof ApiError && e.status === 401) || e instanceof SessionTokenUnavailableError)
-    return `Your sign-in has lapsed, so ${named ?? 'this design'} can’t sync. Sign in and try again.`;
-  return `Could not sync ${named ?? 'this design'}. Check your connection and try again.`;
+    return `Your sign-in has lapsed, so ${named ?? 'this site'} can’t sync. Sign in and try again.`;
+  return `Could not sync ${named ?? 'this site'}. Check your connection and try again.`;
 }
 
 // Re-exported for callers that only need to create an offline design from

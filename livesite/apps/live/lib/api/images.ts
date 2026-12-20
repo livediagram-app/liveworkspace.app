@@ -228,8 +228,7 @@ export async function apiFetchImageDataUrl(
   return blobToDataUrl(await res.blob());
 }
 
-// The original bytes of one image (a photo page opens a picture whole, docs/specs/031-photo/
-// photo-pages.md "Making a photo page"), or null on any non-ok status.
+// The original bytes of one image (Remove Background works on the picture whole), or null on any non-ok status.
 export async function apiFetchImageBlob(
   ownerId: string,
   imageId: string,

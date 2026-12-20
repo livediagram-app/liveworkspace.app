@@ -43,10 +43,9 @@ type Laid = {
 };
 type Pass = {
   resolveImageHref: (imageId: string) => string | undefined;
-  photoHrefs: ReadonlyMap<string, string>;
   labels: () => ReturnType<typeof tabArrowLabels> | undefined;
 };
-// A page's own inputs. `hrefs`: its pictures' URLs as drawn (a photo page's own last), so a picture arriving redraws
+// A page's own inputs. `hrefs`: its pictures' URLs as drawn, so a picture arriving redraws
 // only the pages that show it.
 type Inputs = {
   page: LaidOutPage;
@@ -57,7 +56,6 @@ type Ctx = {
   iconsLoaded: boolean;
   surface: ReturnType<typeof useCanvasSurface>;
   lookup: NonNullable<ReturnType<typeof useComponentFaces>>['lookup'] | undefined;
-  photoHrefs: ReadonlyMap<string, string>;
 };
 
 const KIT: PageThumbnailKit<PageThumbTab, Laid, Pass, Inputs, PageThumb, Ctx> = {
@@ -81,12 +79,11 @@ const KIT: PageThumbnailKit<PageThumbTab, Laid, Pass, Inputs, PageThumb, Ctx> = 
     ctx.iconsLoaded,
     ctx.surface,
   ],
-  pass: ({ tab }, _pageIds, imageSource, { photoHrefs }) => {
+  pass: ({ tab }, _pageIds, imageSource) => {
     let labels: ReturnType<typeof tabArrowLabels> | undefined;
     let laidLabels = false;
     return {
       resolveImageHref: thumbImageHref(imageSource),
-      photoHrefs,
       // Arrow labels laid out once for the tab, and only when a page with an arrow redraws.
       labels: () => {
         if (!laidLabels && tab.elements.some((e) => e.type === 'arrow'))
@@ -103,11 +100,7 @@ const KIT: PageThumbnailKit<PageThumbTab, Laid, Pass, Inputs, PageThumb, Ctx> = 
     return {
       page,
       elements,
-      hrefs: [
-        ...thumbImageIds(elements, page).map(pass.resolveImageHref),
-        // A photo page's picture arriving (or changing) redraws that page.
-        pass.photoHrefs.get(pageId),
-      ],
+      hrefs: thumbImageIds(elements, page).map(pass.resolveImageHref),
     };
   },
   same: (a, b) =>
@@ -121,7 +114,6 @@ const KIT: PageThumbnailKit<PageThumbTab, Laid, Pass, Inputs, PageThumb, Ctx> = 
         iconsLoaded: ctx.iconsLoaded,
         surface: ctx.surface,
         resolveImageHref: pass.resolveImageHref,
-        photoHref: (id) => pass.photoHrefs.get(id),
         ...(labels ? { labels } : {}),
       },
     );
@@ -132,19 +124,12 @@ export function usePageThumbnails(
   tab: PageThumbTab,
   pageIds: readonly string[],
   settleMs = 0,
-  // Each photo page's picture by page id (usePhotoThumbHrefs): a photo page is its picture.
-  photoHrefs: ReadonlyMap<string, string> = NO_PHOTOS,
 ): Map<string, PageThumb> {
   const iconsLoaded = useIconCatalogs();
   // The canvas's surface: a page with no fill is pictured on the paper as the canvas shows it.
   const surface = useCanvasSurface();
   // The design's library, where the editor provides it: a library change redraws only the pages with instances.
   const lookup = useComponentFaces()?.lookup;
-  const ctx = useMemo(
-    () => ({ iconsLoaded, surface, lookup, photoHrefs }),
-    [iconsLoaded, surface, lookup, photoHrefs],
-  );
+  const ctx = useMemo(() => ({ iconsLoaded, surface, lookup }), [iconsLoaded, surface, lookup]);
   return useSharedPageThumbnails(KIT, tab, pageIds, settleMs, ctx);
 }
-
-const NO_PHOTOS: ReadonlyMap<string, string> = new Map();

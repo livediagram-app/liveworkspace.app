@@ -50,7 +50,7 @@ describe('SearchPanel', () => {
       <SearchPanel designs={[]} folders={[]} onSelectDesign={vi.fn()} onClose={vi.fn()} />,
     );
     expect(screen.getByRole('dialog', { name: 'Search' }).getAttribute('aria-modal')).toBe('true');
-    expect(document.activeElement).toBe(screen.getByPlaceholderText(/Search designs/));
+    expect(document.activeElement).toBe(screen.getByPlaceholderText(/Search sites/));
     unmount();
     expect(document.activeElement).toBe(opener);
     opener.remove();

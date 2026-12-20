@@ -16,9 +16,9 @@ const COPY: Record<
   { opening: string; refusedHeading: string; refusedBody: string }
 > = {
   design: {
-    opening: 'Opening your design…',
-    refusedHeading: 'Open this design from your workbench',
-    refusedBody: 'This link works once, for a minute. Open the design again from your workbench.',
+    opening: 'Opening your site…',
+    refusedHeading: 'Open this site from your workbench',
+    refusedBody: 'This link works once, for a minute. Open the site again from your workbench.',
   },
   workspace: {
     opening: 'Opening your workspace…',

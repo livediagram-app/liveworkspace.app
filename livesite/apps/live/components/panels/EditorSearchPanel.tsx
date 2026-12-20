@@ -13,7 +13,7 @@ import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalo
 import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
 import { tileHandler } from '@/components/palette/PaletteTileGrid';
 import { paletteOffer } from '@/components/palette/palette-layouts';
-import { useSearchPaletteKind } from '@/lib/palette-kind';
+import { usePaletteKind } from '@/lib/palette-kind';
 import { useEditorModeState } from '@/components/chrome/editor-mode/editor-mode-context';
 import { DEFAULT_EDITOR_MODE } from '@livesite/design';
 import { useEditorTileActions } from '@/components/palette/useEditorTileActions';
@@ -67,11 +67,10 @@ export function EditorSearchPanel() {
   const brandsLoaded = useBrandIcons(!isReadOnly);
 
   // "Add to canvas" offers what the palette on screen offers (palette-layouts' paletteOffer): the current tab's kind's
-  // layout, so Search never adds what that palette does not. A model tab's strip holds the 3D tools in place of the
-  // palette (docs/specs/032-model/model-pages.md "The 3D tools"), so there it offers nothing to add (null).
+  // layout, so Search never adds what that palette does not.
   const editorMode = useEditorModeState()?.mode ?? DEFAULT_EDITOR_MODE;
-  const paletteKind = useSearchPaletteKind(tabs.find((t) => t.id === activeId)?.pages);
-  const offer = paletteKind === null ? null : paletteOffer(editorMode, { pagesKind: paletteKind });
+  const paletteKind = usePaletteKind(tabs.find((t) => t.id === activeId)?.pages);
+  const offer = paletteOffer(editorMode, { pagesKind: paletteKind });
 
   // Less the Hide Participant Cursors row on a tab that draws no cursors (collaborator-enhancements.md).
   const settingItems = useOfferedSettingItems(SETTINGS_SEARCH_ITEMS);
@@ -117,7 +116,7 @@ export function EditorSearchPanel() {
         setSelectedId(elementId);
       }}
       paletteItems={
-        isReadOnly || !offer
+        isReadOnly
           ? undefined
           : buildPaletteSearchItems({
               offer,
@@ -127,7 +126,7 @@ export function EditorSearchPanel() {
             })
       }
       onAddPaletteItem={
-        isReadOnly || !offer
+        isReadOnly
           ? undefined
           : (add) => {
               if (add.type === 'shape') addShape(add.shapeKind, { variant: add.variant });

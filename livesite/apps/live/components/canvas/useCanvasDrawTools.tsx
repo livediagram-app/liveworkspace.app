@@ -91,8 +91,6 @@ export function useCanvasDrawTools({
     onDeselect,
     onBeginEdit: props.onBeginEdit,
     onCancelDraw: props.onCancelDraw,
-    // A logo page's shown guides take a click near them (docs/specs/007-editor/logo-pages.md).
-    snapPoint: (p) => props.pagesMode?.logo?.snapPoint?.(p, viewportZoom) ?? null,
   });
   // The Format tool's press on a page's paper arms or paints its background (docs/specs/007-editor/
   // pages-mode.md "Copying a background"); off every page it stays an empty-canvas press.

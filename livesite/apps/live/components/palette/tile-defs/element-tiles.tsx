@@ -211,7 +211,7 @@ export const ELEMENT_TILES: PaletteTileDef[] = [
     section: 'components',
     label: 'Add Step Number',
     description:
-      'Step number. A numbered disc for walking through a design in order; each new one takes the next number.',
+      'Step number. A numbered disc for walking through a page in order; each new one takes the next number.',
     filled: true,
     action: { type: 'shape', kind: 'step' },
     icon: (

@@ -12,30 +12,31 @@ function contents(over: Partial<PageContents> = {}): PageContents {
     canAdd: true,
     add: vi.fn(),
     addLike: vi.fn(),
-    lastPage: { id: 'p', kind: 'logo' },
+    lastPage: { id: 'p', kind: 'wireframe', device: 'iphone' },
     full: false,
     ...over,
   } as unknown as PageContents;
 }
 
 describe('ContentsAddPage', () => {
-  it('adds another page like the last, named for it (Add Logo Page)', () => {
+  it('adds another page like the last, named for it (Add Screen: Add iPhone Screen)', () => {
     const c = contents();
     render(<ContentsAddPage contents={c} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Add Logo Page/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Add Screen/ }));
     expect(c.addLike).toHaveBeenCalled();
   });
 
   it('offers no other kind: the tab holds one (One kind a tab)', () => {
     render(<ContentsAddPage contents={contents()} />);
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Add Screen: Add iPhone Screen',
+      'Add a Screen of Another Device',
+    ]);
     expect(screen.queryByRole('button', { name: 'Add a Page of Any Kind' })).toBeNull();
   });
 
   it('adds a screen of another device on a wireframe tab', () => {
-    const c = contents({
-      lastPage: { id: 'p', kind: 'wireframe', device: 'iphone' },
-    } as unknown as Partial<PageContents>);
+    const c = contents();
     render(<ContentsAddPage contents={c} />);
     fireEvent.click(screen.getByRole('button', { name: 'Add a Screen of Another Device' }));
     const chooser = screen.getByRole('dialog', { name: 'Choose a Device' });
@@ -48,9 +49,7 @@ describe('ContentsAddPage', () => {
 
   it('is disabled at the page limit, and shows nothing to a Participant, a Viewer or a blank tab', () => {
     render(<ContentsAddPage contents={contents({ full: true })} />);
-    expect(screen.getByRole('button', { name: /^Add Logo Page/ }).hasAttribute('disabled')).toBe(
-      true,
-    );
+    expect(screen.getByRole('button', { name: /^Add Screen/ }).hasAttribute('disabled')).toBe(true);
     cleanup();
     const { container } = render(<ContentsAddPage contents={contents({ canAdd: false })} />);
     expect(container.innerHTML).toBe('');
@@ -59,10 +58,10 @@ describe('ContentsAddPage', () => {
     expect(blank.container.innerHTML).toBe('');
   });
 
-  // packages/ui Tooltip: a tooltip repeats its control's name. Add Page's said "Add Logo Page" while the button
-  // was named "Add Page", and hovering it warned "[tooltip] label is not the accessible name".
+  // packages/ui Tooltip: a tooltip repeats its control's name. Add Page's said what it adds while the button was
+  // named "Add Page", and hovering it warned "[tooltip] label is not the accessible name".
   it('is named with what its tooltip says it adds', () => {
     render(<ContentsAddPage contents={contents()} />);
-    expect(screen.getByRole('button', { name: 'Add Logo Page' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add Screen: Add iPhone Screen' })).toBeTruthy();
   });
 });

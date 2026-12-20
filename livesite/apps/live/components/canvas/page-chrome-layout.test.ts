@@ -7,10 +7,7 @@ import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import { pageChromeLayout } from './page-chrome-layout';
 import { LABEL_MIN, titleBarFixedRoom } from './page-title-bar-room';
 
-const named = titleBarFixedRoom(
-  { edit: true, locked: false, logo: false, page: true, device: true },
-  true,
-);
+const named = titleBarFixedRoom({ edit: true, locked: false, page: true, device: true }, true);
 
 const pageOf = (width: number) =>
   ({

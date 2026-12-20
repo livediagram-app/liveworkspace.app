@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-// The page panel's tabs (docs/specs/007-editor/pages-mode.md "page panel"): Page while there is a size
-// or orientation to choose, Background beside it, then the kind's own.
+// The page panel's section (docs/specs/007-editor/pages-mode.md "page panel"): Device on a wireframe page, else
+// Page while there is a size or orientation to choose.
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { layOutPages, type Page } from '@livesite/design';
 import type { PageEdits } from '@/hooks/editor/usePagesMode';
-import { PagePanel, pagePanelTabs, type PagePanelTab } from './PagePanel';
+import { PagePanel, pagePanelSection } from './PagePanel';
 
 afterEach(cleanup);
 
@@ -38,73 +38,44 @@ const edits = (): PageEdits => ({
   removePage: vi.fn(),
 });
 
-function renderPanel(page: Page, initialTab: PagePanelTab, onPreview = vi.fn()) {
+function renderPanel(page: Page) {
   render(
     <PagePanel
       page={laidOut(page)}
       count={1}
       getAnchor={() => undefined}
-      initialTab={initialTab}
-      themeBackgrounds={[]}
       edit={edits()}
-      onPreview={onPreview}
-      onLayoutPreview={vi.fn()}
       onClose={vi.fn()}
     />,
   );
-  return onPreview;
 }
 
-describe('pagePanelTabs', () => {
-  it('gives a page whose kind is not chosen yet its Page alone', () => {
-    expect(pagePanelTabs(laidOut({ id: 'p', orientation: 'portrait' }))).toEqual(['page']);
+describe('pagePanelSection', () => {
+  it('gives a page whose kind is not chosen yet its Page', () => {
+    expect(pagePanelSection(laidOut({ id: 'p', orientation: 'portrait' }))).toBe('page');
   });
 
-  it('gives a wireframe page its Device alone, its Background and Layouts beside the cog', () => {
+  it('gives a wireframe page its Device, its Background and Layouts beside the cog', () => {
     expect(
-      pagePanelTabs(
+      pagePanelSection(
         laidOut({ id: 'p', orientation: 'portrait', kind: 'wireframe', device: 'iphone' }),
       ),
-    ).toEqual(['device']);
-  });
-
-  it('drops Page from a logo page, which has no size or orientation to choose', () => {
-    expect(
-      pagePanelTabs(laidOut({ id: 'p', orientation: 'portrait', kind: 'logo', size: 'logo' })),
-    ).toEqual(['background', 'layouts']);
+    ).toBe('device');
   });
 });
 
-describe('the Background tab', () => {
-  it('opens a page whose kind is not chosen asked for Background on Page, with no tab switch', () => {
-    renderPanel({ id: 'p', orientation: 'portrait' }, 'background');
+describe('the panel', () => {
+  it('shows its one section with no section switch', () => {
+    renderPanel({ id: 'p', orientation: 'portrait' });
     expect(screen.queryByRole('group', { name: 'Page panel section' })).toBeNull();
     expect(screen.getByRole('radiogroup', { name: 'Orientation' })).toBeTruthy();
-  });
-
-  it('opens a logo page on Background, its first tab', () => {
-    renderPanel({ id: 'p', orientation: 'portrait', kind: 'logo', size: 'logo' }, 'page');
-    expect(screen.queryByRole('button', { name: 'Page' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Background' }).getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-  });
-
-  it('takes a hovered preview off the page when leaving it', () => {
-    const onPreview = renderPanel(
-      { id: 'p', orientation: 'portrait', kind: 'logo', size: 'logo' },
-      'background',
-    );
-    onPreview.mockClear();
-    fireEvent.click(screen.getByRole('button', { name: 'Layouts' }));
-    expect(onPreview).toHaveBeenCalledWith(null);
   });
 });
 
 // docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
 describe('the page name and an input method', () => {
   it('stays in the field on the Enter that picks a composed word, and leaves on a plain one', () => {
-    renderPanel({ id: 'p', orientation: 'portrait' }, 'page');
+    renderPanel({ id: 'p', orientation: 'portrait' });
     const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Page name' });
     field.focus();
     fireEvent.keyDown(field, { key: 'Enter', isComposing: true });

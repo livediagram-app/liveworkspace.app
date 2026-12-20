@@ -15,7 +15,7 @@ describe('closeStartForBlank', () => {
   });
 
   it('leaves a template and no template alone', () => {
-    expect(closeStartForBlank('t', 'wireframe-mobile-app')).toBe(false);
+    expect(closeStartForBlank('t', 'wireframe-website')).toBe(false);
     expect(closeStartForBlank('t', null)).toBe(false);
     expect(emptyCardDismissed('t:pages')).toBe(false);
   });

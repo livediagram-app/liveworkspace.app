@@ -8,7 +8,6 @@
 // context menu / toolbar / header calls), so behaviour + telemetry can't
 // drift between entry points.
 
-import type { CombineOp } from './combine/combine';
 import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import {
   AUTO_LAYOUT_CHOICES,
@@ -47,11 +46,6 @@ export type CommandContext = {
   // True when the single selection can be rotated (`supportsRotation`): boxed, minus an
   // annotation marker (docs/specs/009-elements/blueprints/annotations.md). Gates the Rotate commands.
   singleRotates: boolean;
-  // True when the selection is combinable shapes on one logo page
-  // (docs/specs/007-editor/logo-pages.md "Combine"). Gates the four Combine commands.
-  canCombine?: boolean;
-  // True when the selection has an element on a logo page to reflect (Mirror Copy).
-  canMirrorCopy?: boolean;
   // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md): Align with two or more selected, or one on
   // a page (`alignToPage`, named "to Page"); Distribute with three or more.
   canAlign?: boolean;
@@ -105,8 +99,6 @@ export type CommandHandlers = {
   bringToFront: () => void;
   sendToBack: () => void;
   rotate: (deg: number) => void;
-  combine: (op: CombineOp) => void;
-  mirrorCopy: () => void;
   align: (action: AlignAction) => void;
   clearAnimation: () => void;
   setMarker: (marker: ShapeMarker | null) => void;

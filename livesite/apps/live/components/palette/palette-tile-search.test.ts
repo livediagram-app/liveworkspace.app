@@ -34,18 +34,17 @@ describe('searchableElementTiles', () => {
 
   // docs/specs/007-editor/pages-mode.md "The palette's kind": Search finds what the kind's palette offers.
   it("lists the page kind's palette alone", () => {
-    const logo = ids(modeElementTiles('pages', 'logo'));
-    expect(logo).toContain('logo:pen');
-    expect(logo).not.toContain('data:pie');
-    expect(ids(modeElementTiles('pages', 'wireframe'))).toContain('wireframe:button');
+    const wireframe = ids(modeElementTiles('pages', 'wireframe'));
+    expect(wireframe).toContain('wireframe:button');
+    expect(wireframe).not.toContain('concepts:onion');
     expect(ids(modeElementTiles('pages'))).not.toContain('wireframe:button');
     const found = searchElementTiles({
-      query: 'pie',
+      query: 'onion',
       mode: 'pages',
-      pagesKind: 'logo',
+      pagesKind: 'wireframe',
       hasImage: true,
     });
-    expect(ids(found)).not.toContain('data:pie');
+    expect(ids(found)).not.toContain('concepts:onion');
   });
 
   it('leaves out the image-upload tiles where the editor has none', () => {
@@ -129,9 +128,6 @@ describe('tile and element signatures', () => {
 
   it('tell apart the choices an element records', () => {
     expect(elementSignature(el({ type: 'sticky' }))).toBe(sigOf('tools:sticky'));
-    expect(elementSignature(el({ type: 'freehand', pen: 'highlighter' }))).not.toBe(
-      sigOf('tools:pencil'),
-    );
     expect(elementSignature(el({ type: 'video', embedProvider: 'youtube' }))).toBe(
       sigOf('media:embed-youtube'),
     );

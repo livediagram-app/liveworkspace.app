@@ -76,7 +76,7 @@ describe('community api client', () => {
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).code).toBe('share_password_set');
     expect(communityErrorMessage(err, words)).toBe(
-      'This design has a share password. Remove the password to share it to the Community.',
+      'This site has a share password. Remove the password to share it to the Community.',
     );
   });
 

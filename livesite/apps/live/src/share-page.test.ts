@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from './worker';
-import { isSharePagePath, SHARE_PITCH } from './share-page';
+import { UNTITLED_DESIGN_NAME } from '@livesite/templates';
+import { isSharePagePath, SHARE_PITCH, UNTITLED_SITE } from './share-page';
 
 // The share page's head (docs/specs/013-workspace/share-link-previews.md "The share page's head"): the live worker
 // hands its share page to liveworkspace's (@liveworkspace/media createSharePage, tested there) with livesite's
@@ -97,5 +98,11 @@ describe('live worker: the share page', () => {
     const { env } = makeEnv();
     expect(await (await get('/design/abc?s=C', env)).text()).toBe(SHELL);
     expect(asked).toEqual([]);
+  });
+});
+
+describe("the share page's untitled name", () => {
+  it('is the name the editor gives a site no one has named', () => {
+    expect(UNTITLED_SITE).toBe(UNTITLED_DESIGN_NAME);
   });
 });

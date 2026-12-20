@@ -74,7 +74,7 @@ type Mode = LinkPickerMode;
 const MODES: { id: Mode; label: string }[] = [
   { id: 'url', label: 'External URL' },
   { id: 'tab', label: 'Tab' },
-  { id: 'design', label: 'Design' },
+  { id: 'design', label: 'Site' },
 ];
 const SCREEN_MODE: { id: Mode; label: string } = { id: 'screen', label: 'Screen' };
 
@@ -162,8 +162,8 @@ export function LinkPickerDialog({
             : onlyScreens
               ? 'Pick the screen pressing this element goes to in Prototype mode.'
               : hasScreens
-                ? 'Go to another screen, jump to a tab, open another design, or go to a web address.'
-                : 'Jump to a tab, open another design, or go to a web address.'
+                ? 'Go to another screen, jump to a tab, open another site, or go to a web address.'
+                : 'Jump to a tab, open another site, or go to a web address.'
         }
         // A URL-restricted picker is an embed's link dialog (docs/specs/009-elements/embed-providers.md), so it
         // points at the embed article rather than the generic links one: "which links work here" is the question.
@@ -227,8 +227,8 @@ export function LinkPickerDialog({
             <CompactEmptyState
               className="py-10"
               icon={<DesignGlyph />}
-              title="No other designs yet"
-              description="Make another design to link to it."
+              title="No Other Sites Yet"
+              description="Make another site to link to it."
             />
           ) : (
             <ul className="flex flex-col gap-1">

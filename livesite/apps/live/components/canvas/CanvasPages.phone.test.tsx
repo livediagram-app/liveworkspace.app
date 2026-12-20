@@ -81,12 +81,13 @@ describe("a wireframe page's title bar on a phone", () => {
 
 // docs/specs/008-canvas/quick-style-panel.md "On a phone, in Appearance".
 describe("a phone's Appearance for a selection", () => {
-  const logoPages = layOutPages([{ id: 'l', orientation: 'portrait', kind: 'logo' }]);
-  const logoView: PagesModeView = { ...view(true), pages: logoPages };
+  // A page whose kind is not chosen yet: Appearance shows for the selection on any page, not only a wireframe.
+  const blankPages = layOutPages([{ id: 'l', orientation: 'portrait' }]);
+  const blankView: PagesModeView = { ...view(true), pages: blankPages };
   afterEach(() => setQuickStylePhoneRows('l', null));
 
   it('shows on any page while something on it is styled, its rows under Selected Element', () => {
-    render(<CanvasPages view={logoView} zoom={1} />);
+    render(<CanvasPages view={blankView} zoom={1} />);
     expect(screen.queryByRole('button', { name: 'Appearance' })).toBeNull();
     const open = vi.fn();
     act(() =>

@@ -6,7 +6,6 @@ import { LABEL_MIN, titleBarFixedRoom, titleBarNamed } from './page-title-bar-ro
 const wireframe = {
   edit: true,
   locked: false,
-  logo: false,
   page: true,
 };
 
@@ -29,9 +28,9 @@ describe('the title bar', () => {
 
   // docs/specs/008-canvas/quick-style-panel.md "On a phone, in Appearance": any page gains Appearance for a selection.
   it("counts a phone's Appearance on any page while something on it is styled", () => {
-    const logo = { edit: true, locked: false, logo: true, page: false };
-    expect(titleBarFixedRoom({ ...logo, selected: true }, false, true)).toBeGreaterThan(
-      titleBarFixedRoom(logo, false, true),
+    const blank = { edit: true, locked: false, page: false };
+    expect(titleBarFixedRoom({ ...blank, selected: true }, false, true)).toBeGreaterThan(
+      titleBarFixedRoom(blank, false, true),
     );
     // A wireframe page has it anyway.
     expect(titleBarFixedRoom({ ...wireframe, selected: true }, false, true)).toBe(

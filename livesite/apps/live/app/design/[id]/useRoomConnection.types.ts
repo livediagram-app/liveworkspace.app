@@ -112,11 +112,6 @@ export type RoomConnectionOptions = {
   // A main stored in the design's component library (docs/specs/009-elements/components.md "Sharing, collaboration
   // and storage"), announced by the worker to every session that may see it.
   receiveComponent?: (op: ComponentRoomOp) => void;
-  // A peer's active layer on a photo page (docs/specs/031-photo/photo-pages.md "Collaboration"). Presence.
-  receivePhotoPresence: (
-    from: string,
-    op: { tabId: string; pageId: string; layerId: string | null },
-  ) => void;
   // The room has greeted this connection (its first presence list): what was relayed before it
   // joined is caught up through the api (useChangesetFeed's checkSinceLoad).
   onRoomJoined: () => void;

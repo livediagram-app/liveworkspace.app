@@ -26,7 +26,7 @@ import {
   type Rect,
 } from '@livesite/design';
 import { pageExportFrame } from '@/lib/export-page';
-import { framesFirst, ZOOM_MIN, zoomMax } from '@/lib/canvas';
+import { framesFirst, ZOOM_MAX, ZOOM_MIN } from '@/lib/canvas';
 import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,
@@ -327,7 +327,7 @@ export function Minimap({
         setViewportOffset={setViewportOffset}
         setViewportZoom={setViewportZoom}
         zoomMin={ZOOM_MIN}
-        zoomMax={zoomMax()}
+        zoomMax={ZOOM_MAX}
         mainSize={mainSize}
         paperColor={paperColor}
         dimOutside={dimOutside}

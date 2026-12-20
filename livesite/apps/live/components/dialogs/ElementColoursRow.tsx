@@ -19,7 +19,7 @@ const CHOICES = [
   {
     value: 'keep' as const,
     label: 'Keep as They Are',
-    description: 'Nothing on the design changes colour; new work takes the new theme.',
+    description: 'Nothing on the site changes colour; new work takes the new theme.',
   },
 ];
 
@@ -40,7 +40,7 @@ export function ElementColoursRow() {
         </h3>
         <p className="text-[11px] text-slate-500 dark:text-slate-400">
           {keepElementColours
-            ? 'Looks and themes leave the design’s colours as they are.'
+            ? 'Looks and themes leave the site’s colours as they are.'
             : 'Looks and themes recolour what is on the theme’s colours.'}
         </p>
       </div>

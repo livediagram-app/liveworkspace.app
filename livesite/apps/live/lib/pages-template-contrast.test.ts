@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  TEMPLATES,
-  buildTemplate,
-  isLogoExplorationKind,
-  templateCanvasOverrides,
-} from '@livesite/templates';
+import { TEMPLATES, buildTemplate, templateCanvasOverrides } from '@livesite/templates';
 import {
   LABEL_BACKDROP_CONTRAST,
   THEMES,
@@ -25,8 +20,7 @@ import { withThemeApplied } from './tab-theme-apply';
 import { createStockColourProjector, pageViewOf, plainPaper } from './stock-colour-projector';
 
 // docs/specs/011-theme/light-and-dark.md "Words on the plain paper keep the contrast they were made with" and
-// docs/specs/007-editor/wireframe-pages.md "Wireframe layouts" (Work Item 445): every Wireframes template, the
-// Logo Design template (Sunny Side) and the four logo explorations (Lockups, Wordmarks, Emblems, Marks) read at
+// docs/specs/007-editor/wireframe-pages.md "Wireframe layouts" (Work Item 445): every site template reads at
 // 4.5:1 in the light and the dark editor, as the canvas draws them, and at 3:1 under every theme picked in either
 // half (as template-overlay-contrast holds the other templates). Each label is held to what is drawn behind it: its own fill, else the card or block it sits on, else the sheet (the
 // plain paper, white in the light editor and slate in the dark, or the page's own fill). template-overlay-contrast
@@ -42,13 +36,11 @@ const nudged = (hex: string) => {
   return `${hex.slice(0, 5)}${(blue === 255 ? 254 : blue + 1).toString(16).padStart(2, '0')}`;
 };
 
-/** Every Wireframes template with content, Sunny Side's Logo Design and the logo explorations. */
+/** Every site template with content. */
 const CHECKED = TEMPLATES.map((t) => t.kind).filter(
   (kind) =>
-    kind === 'logo-design' ||
-    isLogoExplorationKind(kind) ||
-    (!kind.startsWith('blank') &&
-      (templateCanvasOverrides(kind).pages ?? []).some((p) => p.kind === 'wireframe')),
+    !kind.startsWith('blank') &&
+    (templateCanvasOverrides(kind).pages ?? []).some((p) => p.kind === 'wireframe'),
 );
 
 /** Each label below 4.5:1 against what the canvas draws behind it, and each ink mark on the dark paper below 3:1,
@@ -113,12 +105,8 @@ function shortLabels(
 }
 
 describe('Pages templates read at 4.5:1 on their sheets in the light and the dark editor', () => {
-  it('checks every Wireframes template, Sunny Side and the four logo explorations', () => {
-    const logos = ['logo-design', 'logo-lockups', 'logo-wordmarks', 'logo-emblems', 'logo-marks'];
-    expect(CHECKED).toEqual(expect.arrayContaining(logos));
-    expect(CHECKED.length).toBe(
-      TEMPLATES.filter((t) => t.kind.startsWith('wireframe-')).length + logos.length,
-    );
+  it('checks every site template', () => {
+    expect(CHECKED.length).toBe(TEMPLATES.filter((t) => t.kind.startsWith('wireframe-')).length);
   });
 
   for (const kind of CHECKED)

@@ -4,6 +4,7 @@ type CreateDesign = typeof import('@/lib/api-client').apiCreateDesign;
 const api = vi.hoisted(() => ({ apiCreateDesign: vi.fn<CreateDesign>() }));
 vi.mock('@/lib/api-client', () => api);
 
+import { UNTITLED_DESIGN_NAME } from '@livesite/templates';
 import { createDesignInPlace, createInPlaceOf } from './create-in-place';
 
 const ORIGIN = 'https://live.test';
@@ -11,10 +12,10 @@ const HOME = { kind: 'explorer', node: { kind: 'home' } } as const;
 
 describe('createInPlaceOf', () => {
   it('takes the wizard href’s place and template first', () => {
-    expect(createInPlaceOf('/new?folder=f1&template=wireframe-mobile-app', ORIGIN, HOME)).toEqual({
+    expect(createInPlaceOf('/new?folder=f1&template=wireframe-portfolio', ORIGIN, HOME)).toEqual({
       folderId: 'f1',
       teamId: null,
-      templateKind: 'wireframe-mobile-app',
+      templateKind: 'wireframe-portfolio',
     });
     expect(createInPlaceOf('/new?team=t1', ORIGIN, HOME)).toEqual({
       folderId: undefined,
@@ -56,7 +57,7 @@ describe('createDesignInPlace', () => {
 
     const [owner, made] = api.apiCreateDesign.mock.calls[0]!;
     expect(owner).toBe('user_1');
-    expect(made).toMatchObject({ id, name: 'Untitled design', folderId: 'f1', teamId: null });
+    expect(made).toMatchObject({ id, name: UNTITLED_DESIGN_NAME, folderId: 'f1', teamId: null });
     expect(made.tabs).toHaveLength(1);
     expect(made.tabs?.[0]?.templateChosen).toBeUndefined();
     expect(made.tabs?.[0]?.elements).toEqual([]);
@@ -66,11 +67,11 @@ describe('createDesignInPlace', () => {
     await createDesignInPlace('user_1', {
       folderId: undefined,
       teamId: null,
-      templateKind: 'wireframe-mobile-app',
+      templateKind: 'wireframe-website',
     });
 
     const [, made] = api.apiCreateDesign.mock.calls[0]!;
-    expect(made.name).not.toBe('Untitled design');
+    expect(made.name).not.toBe(UNTITLED_DESIGN_NAME);
     expect(made.tabs?.[0]?.templateChosen).toBe(true);
     expect(made.intent).toBeDefined();
   });

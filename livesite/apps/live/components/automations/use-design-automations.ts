@@ -46,10 +46,10 @@ export type DesignAutomations = {
   item: ItemView | null;
 };
 
-/** The badges the Tools row wears while a gate stands, in History's words: Sign In, then Sync Design. */
+/** The badges the Tools row wears while a gate stands, in History's words: Sign In, then Sync Site. */
 const automationsBadges = (signedIn: boolean, offline: boolean): readonly string[] => [
   ...(signedIn ? [] : ['Sign In']),
-  ...(offline ? ['Sync Design'] : []),
+  ...(offline ? ['Sync Site'] : []),
 ];
 
 export function useDesignAutomations(

@@ -1,6 +1,5 @@
-// The three markers as palette tiles (docs/specs/023-draw-mode/drawing-tools.md "Markers"), for a
-// logo page's Draw and the Toolbar strip's Search (docs/specs/007-editor/toolbar-layout.md "Search:
-// every element type"), each with the colour and width this person gave it. A tile is that marker
+// The three markers as palette tiles (docs/specs/023-draw-mode/drawing-tools.md "Markers"), for the
+// Toolbar strip's Search (docs/specs/007-editor/toolbar-layout.md "Search: every element type"), each with the colour and width this person gave it. A tile is that marker
 // as it is now, picked up through onBeginMarker.
 import { penColourCss, type CanvasSurface } from '@livesite/design';
 import { PenGlyph } from '@/components/canvas/whiteboard/whiteboard-icons';
@@ -23,7 +22,6 @@ export function markerTiles(prefs: WhiteboardPrefs, surface: CanvasSurface): Pal
     return {
       id: `draw:marker-${pen.id}`,
       section: 'tools',
-      toolGroup: 'draw',
       label: name,
       caption: name,
       // "marker pen" so the words someone brings find it.

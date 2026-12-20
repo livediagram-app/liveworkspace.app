@@ -83,7 +83,7 @@ describe('landTemplateOnTab', () => {
     // A collaborator chose the page's kind (and wrote on it) while the builders loaded: the start's own
     // emptiness rule says the tab is taken (docs/specs/007-editor/start-diagramming.md "When it shows").
     const chosen = tab('a', {
-      pages: pagesOf(undefined).map((p) => ({ ...p, kind: 'logo' as const })),
+      pages: pagesOf(undefined).map((p) => ({ ...p, kind: 'wireframe' as const })),
     });
     const out = landTemplateOnTab([chosen, tab('b')], 'a', build);
     expect(out).toEqual([chosen, tab('b')]);

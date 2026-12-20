@@ -55,26 +55,6 @@ describe('resolveEditorCapabilities', () => {
     for (const can of [editor, participant, viewer]) expect(can.playPrototype).toBe(true);
   });
 
-  it('gives photo pages to an Editor, a closer look to a Participant, nothing to a Viewer', () => {
-    const editor = resolveEditorCapabilities({ level: 'edit', adderKey: null });
-    const participant = resolveEditorCapabilities({ level: 'participate', adderKey: ME });
-    const viewer = resolveEditorCapabilities({ level: 'view', adderKey: ME });
-    expect([editor.photoEdit, editor.photoInspect]).toEqual([true, true]);
-    expect([participant.photoEdit, participant.photoInspect]).toEqual([false, true]);
-    expect([viewer.photoEdit, viewer.photoInspect]).toEqual([false, false]);
-  });
-
-  it('gives model pages to an Editor alone: a Participant and a Viewer turn the view and export', () => {
-    const editor = resolveEditorCapabilities({ level: 'edit', adderKey: null });
-    const participant = resolveEditorCapabilities({ level: 'participate', adderKey: ME });
-    const viewer = resolveEditorCapabilities({ level: 'view', adderKey: ME });
-    expect([editor.modelEdit, participant.modelEdit, viewer.modelEdit]).toEqual([
-      true,
-      false,
-      false,
-    ]);
-  });
-
   it('gives a Viewer nothing', () => {
     const can = resolveEditorCapabilities({ level: 'view', adderKey: ME });
     expect(can.takePart || can.addContent || can.planCards || can.sheetCells).toBe(false);

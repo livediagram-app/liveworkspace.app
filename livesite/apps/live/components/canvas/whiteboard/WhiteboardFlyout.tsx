@@ -75,7 +75,7 @@ export function WhiteboardFlyout({
   // The opener's data-dock-item: the flyout is placed against it and points at it.
   anchor: string;
   onClose: (returnFocus: boolean) => void;
-  // The toolbar its opener sits in: a logo page's Draw, or a marker's tile.
+  // The toolbar its opener sits in, such as a marker's tile.
   scope: string;
   children: ReactNode;
 }) {

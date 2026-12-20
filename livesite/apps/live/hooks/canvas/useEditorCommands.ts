@@ -39,8 +39,6 @@ const INERT_HANDLERS: CommandHandlers = {
   bringToFront: noop,
   sendToBack: noop,
   rotate: noop,
-  combine: noop,
-  mirrorCopy: noop,
   align: noop,
   clearAnimation: noop,
   renumberSteps: noop,
@@ -124,8 +122,6 @@ export function useEditorCommands(open: boolean): {
     canvasTool,
     setCanvasTool,
     workbenchMode,
-    canCombine,
-    combineSelected,
     pagesMode,
     alignSelection,
   } = ctx;
@@ -146,8 +142,6 @@ export function useEditorCommands(open: boolean): {
   const singleIsBoxed = single ? isBoxed(single) : false;
   const singleIsShape = single?.type === 'shape';
   const singleRotates = single ? supportsRotation(single) : false;
-  const combinable = isMulti && canCombine();
-  const mirrorable = selectionCount > 0 && !!pagesMode?.logo?.canMirrorCopy();
   // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md): one unlocked element aligns to its page.
   const singleOnPage =
     !!single && single.locked !== true && alignPageTarget(single, pagesMode?.pages ?? []) !== null;
@@ -177,8 +171,6 @@ export function useEditorCommands(open: boolean): {
       selectionCount,
       singleIsBoxed,
       singleRotates,
-      canCombine: combinable,
-      canMirrorCopy: mirrorable,
       canAlign: align.align,
       canDistribute: align.distribute,
       alignToPage: align.toPage,
@@ -207,8 +199,6 @@ export function useEditorCommands(open: boolean): {
       selectionCount,
       singleIsBoxed,
       singleRotates,
-      combinable,
-      mirrorable,
       align.align,
       align.distribute,
       align.toPage,
@@ -238,8 +228,6 @@ export function useEditorCommands(open: boolean): {
     bringToFront: bringSelectedToFront,
     sendToBack: sendSelectedToBack,
     rotate: setRotationSelected,
-    combine: (op) => void combineSelected(op),
-    mirrorCopy: () => pagesMode?.logo?.mirrorCopy(),
     align: (action) => void alignSelection(action),
     clearAnimation: () =>
       single?.type === 'arrow' ? setArrowFlowSelected(null) : clearAnimationsSelected(),
@@ -311,10 +299,6 @@ export function useEditorCommands(open: boolean): {
     setTool: (tool) => setCanvasTool(tool as CanvasTool),
   };
 
-  // A photo page in focus adds its own commands (docs/specs/031-photo/photo-pages.md "The title bar").
-  // They come with the photo editor's lazily loaded runtime, there whenever a session is.
-  const photoRuntime =
-    pagesMode?.photo?.session && pagesMode.photo.canEdit ? pagesMode.photo.runtime : null;
   // The searchable catalogue changes only with the gating inputs.
   const commandItems = useMemo(() => {
     const commands = buildEditorCommands(cmdCtx, INERT_HANDLERS).map(({ id, name, keywords }) => ({
@@ -322,23 +306,19 @@ export function useEditorCommands(open: boolean): {
       name,
       keywords,
     }));
-    const all = photoRuntime ? [...commands, ...photoRuntime.photoCommandItems()] : commands;
-    return all.length ? all : undefined;
-  }, [cmdCtx, photoRuntime]);
-  const livePhoto = useLatest(pagesMode?.photo);
+    return commands.length ? commands : undefined;
+  }, [cmdCtx]);
 
   // Running one builds the commands from the context and handlers as they are now.
   const liveCtx = useLatest(cmdCtx);
   const liveHandlers = useLatest(handlers);
   const runCommand = useCallback(
     (id: string) => {
-      const photo = livePhoto.current;
-      if (photo?.runtime?.runPhotoCommand(id, photo)) return;
       buildEditorCommands(liveCtx.current, liveHandlers.current)
         .find((c) => c.id === id)
         ?.run();
     },
-    [liveCtx, liveHandlers, livePhoto],
+    [liveCtx, liveHandlers],
   );
 
   return { commandItems, runCommand };

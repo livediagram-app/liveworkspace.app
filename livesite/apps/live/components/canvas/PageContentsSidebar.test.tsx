@@ -31,9 +31,10 @@ beforeAll(() => {
 const laid = layOutPages(
   Array.from({ length: 3 }, (_, i): Page => ({
     id: `p${i + 1}`,
-    orientation: 'landscape',
-    kind: 'logo',
-    size: 'logo',
+    orientation: 'portrait',
+    kind: 'wireframe',
+    size: 'device',
+    device: 'iphone',
   })),
 );
 
@@ -112,13 +113,13 @@ describe('PageContentsSidebar', () => {
     const foot = minimise.closest('div.border-t')!;
     const buttons = [...foot.querySelectorAll('button')];
     expect(buttons.at(-1)).toBe(minimise);
-    // Named for the tab's kind ("Add Logo Page").
-    expect(buttons[0]!.textContent).toMatch(/Add (\w+ )?Page/);
+    // Named for the tab's kind ("Add Screen").
+    expect(buttons[0]!.textContent).toBe('Add Screen');
   });
 
   it('keeps Contents Options at a Viewer’s foot, with no Add Page', () => {
     show({ canEdit: false });
-    expect(screen.queryByRole('button', { name: /^Add (\w+ )?Page/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Add Screen/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Contents Options' })).toBeTruthy();
   });
 
@@ -213,16 +214,16 @@ describe('PageContentsSidebar', () => {
 
   it('offers Add Page to an Editor alone', () => {
     const h = show();
-    // One kind a tab: no chooser of another kind, and a logo tab has no device chooser either.
+    // One kind a tab: no chooser of another kind, only a screen of another device.
     expect(screen.queryByRole('button', { name: 'Add a Page of Any Kind' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Add a Screen of Another Device' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /^Add (\w+ )?Page/ }));
+    expect(screen.getByRole('button', { name: 'Add a Screen of Another Device' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Add Screen/ }));
     // Like the last page, added after the page here (p1).
     expect(h.addPageLike).toHaveBeenCalledWith('p3', 'p1');
     expect(h.addPage).not.toHaveBeenCalled();
     cleanup();
     show({ canEdit: false });
-    expect(screen.queryByRole('button', { name: /^Add (\w+ )?Page/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Add Screen/ })).toBeNull();
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 });

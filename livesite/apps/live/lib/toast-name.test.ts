@@ -36,7 +36,7 @@ describe('the toasts that name a design or folder', () => {
   const longest = 'W'.repeat(200);
 
   it('fall back to a generic word when the name is unknown', () => {
-    expect(DESIGN_FAILURE.move()).toBe('Could not move the design. Try again.');
+    expect(DESIGN_FAILURE.move()).toBe('Could not move the site. Try again.');
     expect(FOLDER_FAILURE.delete(null)).toBe('Could not delete the folder. Try again.');
   });
 

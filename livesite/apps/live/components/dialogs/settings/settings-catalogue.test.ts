@@ -29,23 +29,6 @@ function tokensOf(row: SettingsRowSpec): string[] {
 }
 
 describe('settings catalogue', () => {
-  it("points the logo guide rows at a logo page's Guides button, where they live, not its panel", () => {
-    // docs/specs/007-editor/logo-pages.md: the guides moved out of the page panel into the Guides popover.
-    // The master switch says so once; the strength and the guides nest under it, so they do not repeat it.
-    const editor = SETTINGS_CATEGORIES.find((c) => c.id === 'editor')!;
-    expect(editor.rows.find((r) => r.key === 'logoGuides')!.alsoIn).toBe(
-      "a logo page's Guides button",
-    );
-    expect(
-      editor.rows
-        .filter((r) => r.section === 'Logo Pages' && r.key !== 'logoGuides')
-        .map((r) => [r.key, r.parent]),
-    ).toEqual([
-      ['logoGuideStrength', 'logoGuides'],
-      ['logoGuideParts', 'logoGuides'],
-    ]);
-  });
-
   it('shows Auto-Attach Arrows in the state the editor actually runs', () => {
     // A fresh profile has the feature OFF; the switch has to say so, or the
     // first click flips a switch that looked on to the off it already was.
@@ -99,32 +82,30 @@ describe('settings catalogue', () => {
     }
   });
 
-  it('gives each Pages tour track its own row, named for itself', () => {
+  it('gives the Pages tour track its own row, named for itself', () => {
     // docs/specs/007-editor/pages-tour.md: each kind of page its own tour, never "Pages Tour".
     const wireframe = SWITCHES.find((r) => r.key === 'pagesTourSeen-wireframe')!;
-    const logo = SWITCHES.find((r) => r.key === 'pagesTourSeen-logo')!;
-    expect([wireframe.label, logo.label]).toEqual(['Wireframe Tour', 'Logo Tour']);
+    expect(wireframe.label).toBe('Wireframe Tour');
     expect(wireframe.read({ pagesTourKinds: ['wireframe'] })).toBe(false);
-    expect(logo.read({ pagesTourKinds: ['wireframe'] })).toBe(true);
-    // On forgets this track alone; off answers it alone.
-    expect(wireframe.write({ pagesTourKinds: ['wireframe', 'logo'] }, true)).toEqual({
+    expect(wireframe.read({})).toBe(true);
+    // On forgets the track; off answers it.
+    expect(wireframe.write({ pagesTourKinds: ['wireframe'] }, true)).toEqual({
       pagesTourSeen: false,
-      pagesTourKinds: ['logo'],
+      pagesTourKinds: [],
     });
-    expect(logo.write({}, false)).toEqual({ pagesTourSeen: false, pagesTourKinds: ['logo'] });
+    expect(wireframe.write({}, false)).toEqual({
+      pagesTourSeen: false,
+      pagesTourKinds: ['wireframe'],
+    });
     expect(wireframe.event.on).toBe('WireframeTourSeenOff');
-    expect(logo.event.off).toBe('LogoTourSeenOn');
   });
 
-  it('keeps every track answered for someone who had Power user mode on, so one back on leaves the others', () => {
+  it('keeps the track answered for someone who had Power user mode on, until it is back on', () => {
     // docs/specs/007-editor/power-user-mode.md "What happens to stored preferences": the blob as it is read.
     const power = upgradeLegacyPreferences({ powerUserMode: true, pagesTourSeen: true });
     const wireframe = SWITCHES.find((r) => r.key === 'pagesTourSeen-wireframe')!;
-    const logo = SWITCHES.find((r) => r.key === 'pagesTourSeen-logo')!;
     expect(wireframe.read(power)).toBe(false);
-    const next = wireframe.write(power, true);
-    expect(wireframe.read(next)).toBe(true);
-    expect(logo.read(next)).toBe(false);
+    expect(wireframe.read(wireframe.write(power, true))).toBe(true);
   });
 
   // docs/specs/007-editor/user-preferences.md "Getting Started": a category of its own, one switch per tour in
@@ -135,9 +116,6 @@ describe('settings catalogue', () => {
       // A tour of several tracks: one switch over them all, then each track's own row beneath it.
       ['pagesTourSeen', 'toggle', 'Pages Tours', 'pagesTour'],
       ['pagesTourSeen-wireframe', 'toggle', 'Wireframe Tour', 'pagesTour'],
-      ['pagesTourSeen-logo', 'toggle', 'Logo Tour', 'pagesTour'],
-      ['pagesTourSeen-photo', 'toggle', 'Photo Tour', 'pagesTour'],
-      ['pagesTourSeen-model', 'toggle', '3D Model Tour', 'pagesTour'],
       // Element tours (docs/specs/007-editor/element-tours.md): one switch over them all, then one per element,
       // linking that element's article.
       ['elementToursSeen', 'toggle', 'Show Me on Every Element', undefined],
@@ -166,9 +144,6 @@ describe('settings catalogue', () => {
       [
         ['PagesTourSeenOff', 'PagesTourSeenOn'],
         ['WireframeTourSeenOff', 'WireframeTourSeenOn'],
-        ['LogoTourSeenOff', 'LogoTourSeenOn'],
-        ['PhotoTourSeenOff', 'PhotoTourSeenOn'],
-        ['ModelTourSeenOff', 'ModelTourSeenOn'],
         ['ElementToursSeenOff', 'ElementToursSeenOn'],
         ['SankeyTourSeenOff', 'SankeyTourSeenOn'],
         ['LayerStackTourSeenOff', 'LayerStackTourSeenOn'],
@@ -239,9 +214,6 @@ describe('settings catalogue', () => {
       // A tour track's row writes the answered list and clears the tour's single flag (lib/tour-tracks.ts).
       pagesTourSeen: ['pagesTourSeen', 'pagesTourKinds'],
       'pagesTourSeen-wireframe': ['pagesTourSeen', 'pagesTourKinds'],
-      'pagesTourSeen-logo': ['pagesTourSeen', 'pagesTourKinds'],
-      'pagesTourSeen-photo': ['pagesTourSeen', 'pagesTourKinds'],
-      'pagesTourSeen-model': ['pagesTourSeen', 'pagesTourKinds'],
       elementToursSeen: ['elementToursSeen', 'elementTourKinds'],
       // One element's tour writes the answered list alone (lib/element-tours.ts).
       'elementTour-sankey': ['elementTourKinds'],
@@ -263,22 +235,6 @@ describe('settings catalogue', () => {
       );
       expect(changed, row.key).toEqual(own[row.key] ?? [row.key]);
     }
-  });
-
-  // docs/specs/007-editor/pages-tour.md "Where it appears": one switch over every page kind's track.
-  it('gives each kind of page its own tour row, turned back on alone', () => {
-    // docs/specs/007-editor/pages-tour.md: Wireframe Tour, Logo Tour.
-    const wireframe = TOGGLES.find((r) => r.key === 'pagesTourSeen-wireframe')!;
-    const logo = TOGGLES.find((r) => r.key === 'pagesTourSeen-logo')!;
-    const seen: UserPreferences = { pagesTourKinds: ['wireframe', 'logo'] };
-    expect(wireframe.read(seen)).toBe(false);
-    const next = wireframe.write(seen, true);
-    expect(next).toEqual({
-      pagesTourSeen: false,
-      pagesTourKinds: ['logo'],
-    });
-    expect(wireframe.read(next)).toBe(true);
-    expect(logo.read(next)).toBe(false);
   });
 
   it('keeps row keys and telemetry tokens unique', () => {
@@ -421,7 +377,7 @@ describe('settings sub-categories', () => {
     expect(SETTINGS_CATEGORIES.some((c) => (c.id as string) === 'presenting')).toBe(false);
   });
 
-  it("keeps Editor's settings on Editor, Pages mode's own in its Pages and Logo Pages sections", () => {
+  it("keeps Editor's settings on Editor, Pages mode's own in its Pages section", () => {
     const rows = SETTINGS_CATEGORIES.find((c) => c.id === 'editor')!.rows;
     expect(rows.map((r) => [r.key, r.section])).toEqual([
       ['alignmentGuides', 'Canvas'],
@@ -431,9 +387,6 @@ describe('settings sub-categories', () => {
       ['quickAddOnHover', 'Mouse'],
       ['middleMousePan', 'Mouse'],
       ['contentsPlacement', 'Pages'],
-      ['logoGuides', 'Logo Pages'],
-      ['logoGuideStrength', 'Logo Pages'],
-      ['logoGuideParts', 'Logo Pages'],
     ]);
   });
 

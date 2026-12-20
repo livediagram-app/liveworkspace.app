@@ -24,7 +24,7 @@ export function CommunityBar({
   return (
     <SharedCommunityBar
       community={community}
-      own={id ? { href: ownHref(id), label: 'Edit Your Design' } : null}
+      own={id ? { href: ownHref(id), label: 'Edit Your Site' } : null}
       onMakeCopy={onMakeCopy}
       copying={copying}
     />

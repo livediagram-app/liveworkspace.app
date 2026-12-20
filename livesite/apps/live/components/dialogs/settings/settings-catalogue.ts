@@ -52,31 +52,6 @@ import {
   type ContentsPlacement,
 } from '@/lib/contents-placement';
 import type { SettingsIllustrationId } from '@liveworkspace/workbench/components/dialogs/settings/settings-illustrations';
-import {
-  LOGO_GUIDE_PARTS,
-  readLogoGuideParts,
-  readLogoGuideStrength,
-  withLogoGuidePart,
-  type LogoGuidePart,
-  type LogoGuideStrength,
-} from '@/lib/logo-guide-prefs';
-
-// One logo guide's switch (docs/specs/007-editor/logo-pages.md "Construction guides"): a tile in
-// Settings > Editor's Logo Pages section's Guides Shown grid, as in a logo page's Guides popover. The token
-// is written out per guide so the telemetry dashboard reads it.
-function logoGuidePart(
-  part: LogoGuidePart,
-  event: SettingsToggleOptionSpec['event'],
-): SettingsToggleOptionSpec {
-  return {
-    key: `logoGuide-${part}`,
-    label: LOGO_GUIDE_PARTS.find((p) => p.id === part)!.label,
-    read: (p) => readLogoGuideParts(p).has(part),
-    write: (p, v) => withLogoGuidePart(p, part, v),
-    event,
-  };
-}
-
 // One email notification switch (docs/specs/014-identity/profile-and-email-notifications.md): only
 // where the deployment sends email AND the reader is signed in, since a guest has no address.
 type EmailKey =
@@ -317,7 +292,7 @@ export type SettingsCategorySpec = {
   // Old ids of categories folded into this one (Editor's `draw`, `pages`), so a remembered category or a
   // `?settings=` deep link to one still lands here.
   aliases?: readonly string[];
-  // A line under a section's heading, for what every row in it shares (Designs' Default Folders,
+  // A line under a section's heading, for what every row in it shares (the Explorer's Default Folders,
   // the Tours' "offer again"), said once rather than under each row.
   sectionNotes?: Record<string, { note: string; helpArticle?: HelpArticleKey }>;
   // Sections drawn as a closed accordion, for rows people rarely look for (the Tours' Element Tours): the heading
@@ -428,7 +403,7 @@ const ELEMENT_TOURS_SECTION = 'Show Me';
 
 // One page kind's track of the Pages tour (lib/tour-tracks.ts), as its own row nested under Pages Tours, the switch
 // over every kind (docs/specs/007-editor/user-preferences.md "Getting Started"). On while the track is owed; off answers it, on
-// forgets its answer. Each track is named for itself ("Logo Tour"). The tour's single seen flag is cleared, so only the
+// forgets its answer. Each track is named for itself ("Wireframe Tour"). The tour's single seen flag is cleared, so only the
 // answered list speaks for the tracks.
 function pagesTourTrackSwitch(
   kind: PageKind,
@@ -479,7 +454,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
   {
     id: 'editor',
     label: 'Editor',
-    // Pages was its own sub-category (Editor › Pages) until its rows became Editor's Pages and Logo Pages sections:
+    // Pages was its own sub-category (Editor › Pages) until its rows became Editor's Pages section:
     // its old id still lands here (docs/specs/007-editor/user-preferences.md).
     aliases: ['pages'],
     rows: [
@@ -580,9 +555,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         event: { category: 'UI', on: 'MiddleMousePanOn', off: 'MiddleMousePanOff' },
       },
       {
-        // Pages mode's own settings, in Editor's Pages and Logo Pages sections (docs/specs/007-editor/logo-pages.md
-        // "Construction guides"): the master switch, then how strong and which guides, nested under it.
-        // docs/specs/007-editor/pages-mode.md "Contents": the sidebar's minimise and the
+        // Pages mode's own settings, in Editor's Pages section. docs/specs/007-editor/pages-mode.md "Contents": the sidebar's minimise and the
         // popover's dock button write the same choice.
         kind: 'choice',
         key: 'contentsPlacement',
@@ -599,77 +572,6 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         read: readContentsPlacement,
         write: (p, v) => withContentsPlacement(p, v as ContentsPlacement),
         event: { category: 'UI', changed: 'ContentsPlacement' },
-      },
-      {
-        kind: 'toggle',
-        key: 'logoGuides',
-        keywords: 'logo guides construction grid keylines safe area centre lines snap artboard',
-        section: 'Logo Pages',
-        label: 'Logo Guides',
-        description:
-          'Draws centre lines, keylines, the safe area and a grid over a logo page; the keylines snap. A page you set on its own keeps its choice.',
-        helpArticle: 'logoPages',
-        alsoIn: "a logo page's Guides button",
-        read: (p) => p.logoGuides !== false,
-        write: (p, v) => ({ ...p, logoGuides: v }),
-        event: { category: 'UI', on: 'LogoGuidesOn', off: 'LogoGuidesOff' },
-      },
-      {
-        kind: 'choice',
-        key: 'logoGuideStrength',
-        keywords: 'logo guides strength opacity faint strong contrast',
-        section: 'Logo Pages',
-        parent: 'logoGuides',
-        label: 'Logo Guide Strength',
-        description: 'How strongly the guides show over the artwork.',
-        options: [
-          { id: 'faint', label: 'Faint' },
-          { id: 'medium', label: 'Medium' },
-          { id: 'strong', label: 'Strong' },
-        ],
-        read: readLogoGuideStrength,
-        write: (p, v) => ({ ...p, logoGuideStrength: v as LogoGuideStrength }),
-        event: { category: 'UI', changed: 'LogoGuideStrength' },
-      },
-      {
-        // One switch per guide (docs/specs/007-editor/logo-pages.md "Construction guides") as one
-        // grid; each event written out, so the telemetry dashboard reads its tokens.
-        kind: 'toggleGroup',
-        key: 'logoGuideParts',
-        keywords:
-          'logo guides centre lines diagonals safe area circles square grid construction keylines',
-        section: 'Logo Pages',
-        parent: 'logoGuides',
-        label: 'Guides Shown',
-        description: 'Which guides draw while they are on.',
-        toggles: [
-          logoGuidePart('centre', {
-            category: 'UI',
-            on: 'LogoGuideCentreLinesOn',
-            off: 'LogoGuideCentreLinesOff',
-          }),
-          logoGuidePart('diagonals', {
-            category: 'UI',
-            on: 'LogoGuideDiagonalsOn',
-            off: 'LogoGuideDiagonalsOff',
-          }),
-          logoGuidePart('safe', {
-            category: 'UI',
-            on: 'LogoGuideSafeAreaOn',
-            off: 'LogoGuideSafeAreaOff',
-          }),
-          logoGuidePart('circles', {
-            category: 'UI',
-            on: 'LogoGuideCirclesOn',
-            off: 'LogoGuideCirclesOff',
-          }),
-          logoGuidePart('square', {
-            category: 'UI',
-            on: 'LogoGuideSquareOn',
-            off: 'LogoGuideSquareOff',
-          }),
-          logoGuidePart('grid', { category: 'UI', on: 'LogoGuideGridOn', off: 'LogoGuideGridOff' }),
-        ],
       },
     ],
   },
@@ -902,7 +804,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
   },
   {
     // The guided tours (docs/specs/007-editor/user-preferences.md "Getting Started"), a tour of several tracks one switch per
-    // track ("Logo Tour"). A tour starts from the footer's Start Tour button
+    // track ("Wireframe Tour"). A tour starts from the footer's Start Tour button
     // (docs/specs/007-editor/pages-tour.md "Where it appears"), and its switch turns itself off once taken.
     id: 'tours',
     label: 'Getting Started',
@@ -928,9 +830,8 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         {
           label: 'Pages Tours',
           event: { category: 'UI', on: 'PagesTourSeenOff', off: 'PagesTourSeenOn' },
-          keywords:
-            'tour walkthrough onboarding tutorial pages wireframe logo photo 3d model all replay',
-          description: 'Every Pages tour at once: wireframes, logos, photos and 3D models.',
+          keywords: 'tour walkthrough onboarding tutorial pages wireframe site all replay',
+          description: 'Every Pages tour at once: the tours of a site’s pages.',
           helpArticle: 'pagesTour',
         },
       ),
@@ -939,27 +840,6 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         event: { category: 'UI', on: 'WireframeTourSeenOff', off: 'WireframeTourSeenOn' },
         keywords: 'tour walkthrough onboarding tutorial pages wireframe screen layout replay',
         description: 'On a wireframe page: layouts, backgrounds and device.',
-        helpArticle: 'pagesTour',
-      }),
-      pagesTourTrackSwitch('logo', {
-        label: 'Logo Tour',
-        event: { category: 'UI', on: 'LogoTourSeenOff', off: 'LogoTourSeenOn' },
-        keywords: 'tour walkthrough onboarding tutorial pages logo artboard brand replay',
-        description: 'On a logo artboard: layouts, guides, mirroring and combining shapes.',
-        helpArticle: 'pagesTour',
-      }),
-      pagesTourTrackSwitch('photo', {
-        label: 'Photo Tour',
-        event: { category: 'UI', on: 'PhotoTourSeenOff', off: 'PhotoTourSeenOn' },
-        keywords: 'tour walkthrough onboarding tutorial pages photo picture layers filters replay',
-        description: 'On a photo page: the tools, layers, adjustments and filters.',
-        helpArticle: 'pagesTour',
-      }),
-      pagesTourTrackSwitch('model', {
-        label: '3D Model Tour',
-        event: { category: 'UI', on: 'ModelTourSeenOff', off: 'ModelTourSeenOn' },
-        keywords: 'tour walkthrough onboarding tutorial pages 3d model print shapes holes replay',
-        description: 'On a 3D model page, Watch It Built: the basics, a keyring and icons.',
         helpArticle: 'pagesTour',
       }),
       // Element tours (docs/specs/007-editor/element-tours.md "Settings"): their own closed section, one switch for
@@ -1079,7 +959,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
   {
     id: 'designs',
     label: 'Explorer',
-    // Was its own category (Settings › Designs) beside the Explorer's: its old place in the panel still lands here.
+    // Was its own category (Settings, Designs) beside the Explorer's: its old place in the panel still lands here.
     aliases: ['/designs'],
     rows: [
       {
@@ -1113,11 +993,10 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         kind: 'defaultFolders',
         key: 'defaultFolders',
         section: 'Default Folders',
-        label: 'Where New Designs Go',
+        label: 'Where New Sites Go',
         keywords:
-          'default folder where new designs go save location place file automatically always save placement designs kanban retrospective template',
-        description:
-          'New designs you make without choosing a place are saved in these folders. Kanban and Retrospective designs can have their own.',
+          'default folder where new sites go save location place file automatically always save placement sites template',
+        description: 'New sites you make without choosing a place are saved in these folders.',
       },
     ],
   },
@@ -1132,7 +1011,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         label: 'Guest',
         keywords: 'account profile identity name email signed in sign in avatar joined',
         description:
-          'Your name and email come from your account. Signed out, your designs belong to this browser.',
+          'Your name and email come from your account. Signed out, your sites belong to this browser.',
         helpArticle: 'guestVsAccount',
       },
       {
@@ -1151,7 +1030,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         label: 'Delete Account',
         keywords: 'delete account remove wipe erase close cancel data gdpr',
         description:
-          'Removes your livesite designs, folders and settings, then signs you out. There is no undo.',
+          'Removes your livesite sites, folders and settings, then signs you out. There is no undo.',
       },
     ],
   },
@@ -1167,7 +1046,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         section: 'In the Editor',
         label: 'In-Editor Notifications',
         description:
-          'A brief note when something happens off screen, like moving a design to a folder. Errors and warnings always show.',
+          'A brief note when something happens off screen, like moving a site to a folder. Errors and warnings always show.',
         read: (p) => p.notificationsEnabled !== false,
         write: (p, v) => ({ ...p, notificationsEnabled: v }),
         event: { category: 'UI', on: 'NotificationsOn', off: 'NotificationsOff' },
@@ -1184,14 +1063,14 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         note: 'Sign in to choose which emails you get.',
         signIn: true,
         description:
-          'We can email you when someone joins one of your designs, comments on it, assigns you an action, and for a few other moments. Which ones is an account setting.',
+          'We can email you when someone joins one of your sites, comments on it, assigns you an action, and for a few other moments. Which ones is an account setting.',
         available: (ctx) => ctx.emailEnabled && !ctx.signedIn,
       },
       emailSwitch('notifyComments', {
         event: { category: 'UI', on: 'NotifyCommentsOn', off: 'NotifyCommentsOff' },
         keywords: 'email comment reply feedback',
-        label: 'Someone Comments on My Design',
-        description: 'Someone leaves a comment on a design you own.',
+        label: 'Someone Comments on My Site',
+        description: 'Someone leaves a comment on a site you own.',
       }),
       emailSwitch('notifyMentions', {
         event: { category: 'UI', on: 'NotifyMentionsOn', off: 'NotifyMentionsOff' },
@@ -1214,8 +1093,8 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
       emailSwitch('notifyDesignJoin', {
         event: { category: 'UI', on: 'NotifyDesignJoinOn', off: 'NotifyDesignJoinOff' },
         keywords: 'email join collaborator opened',
-        label: 'Someone Joins My Design',
-        description: 'A new person opens one of your shared designs.',
+        label: 'Someone Joins My Site',
+        description: 'A new person opens one of your shared sites.',
       }),
       emailSwitch('notifyTips', {
         event: { category: 'UI', on: 'NotifyTipsOn', off: 'NotifyTipsOff' },

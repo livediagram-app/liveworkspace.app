@@ -15,7 +15,7 @@ describe('rowSharedAcrossApps', () => {
   });
 
   it('leaves a setting livesite keeps for itself unmarked', () => {
-    expect(rowSharedAcrossApps('logoGuides')).toBe(false);
+    expect(rowSharedAcrossApps('pagesTourSeen')).toBe(false);
     expect(rowSharedAcrossApps('notifyDesignJoin')).toBe(false);
   });
 

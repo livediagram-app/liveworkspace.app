@@ -13,7 +13,6 @@ import {
   ConceptsTabIcon,
   ComponentsTabIcon,
   DataTabIcon,
-  DrawTabIcon,
   PopularTabIcon,
   IconsTabIcon,
   MediaTabIcon,
@@ -100,13 +99,6 @@ export const PALETTE_CATEGORIES: {
     description:
       'The parts a screen is wireframed from: buttons, fields, badges, pictures, avatars, cards and lists.',
     icon: <WireframeTabIcon />,
-  },
-  {
-    id: 'draw',
-    label: 'Draw',
-    group: 0,
-    description: 'The gesture tools: pencil, shape pen and polygon.',
-    icon: <DrawTabIcon />,
   },
   {
     id: 'build',

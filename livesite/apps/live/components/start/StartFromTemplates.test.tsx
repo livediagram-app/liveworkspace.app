@@ -48,13 +48,13 @@ describe('StartFromTemplates', () => {
   it('lands a chosen template', () => {
     const onTemplate = vi.fn();
     mount(onTemplate);
-    fireEvent.click(document.querySelector('[data-start-card="logo-design"]')!);
-    expect(onTemplate).toHaveBeenCalledWith('logo-design');
+    fireEvent.click(document.querySelector('[data-start-card="wireframe-portfolio"]')!);
+    expect(onTemplate).toHaveBeenCalledWith('wireframe-portfolio');
   });
 
   it('stays open for a template that lands content', () => {
     mount();
-    fireEvent.click(document.querySelector('[data-start-card="logo-design"]')!);
+    fireEvent.click(document.querySelector('[data-start-card="wireframe-portfolio"]')!);
     expect(screen.getByRole('heading', { name: 'Start Designing' })).toBeTruthy();
   });
 
@@ -117,14 +117,14 @@ describe('StartFromTemplates, switching category', () => {
     mount();
     const scroller = document.querySelector('[data-start-card]')!.closest('.overflow-y-auto')!;
     scroller.scrollTop = 300;
-    fireEvent.click(document.querySelector('[data-rail="websites"]')!);
+    fireEvent.click(document.querySelector('[data-rail="landing"]')!);
     expect(scroller.scrollTop).toBe(0);
   });
 });
 
 // docs/specs/007-editor/start-diagramming.md "From the Community".
 describe('StartFromTemplates, from the Community', () => {
-  const tile = (id: string, title: string, category = 'websites'): CommunityStartPost => ({
+  const tile = (id: string, title: string, category = 'landing'): CommunityStartPost => ({
     id,
     app: 'livesite.app',
     title,
@@ -143,9 +143,9 @@ describe('StartFromTemplates, from the Community', () => {
   const hasCommunity = () => cardIds().some((id) => id!.startsWith('community:'));
 
   it("follows a category's templates with its Community tiles, badged, the rail counting templates only", async () => {
-    startTiles = { websites: [tile('w1', 'Bakery Landing'), tile('w2', 'Help Centre')] };
+    startTiles = { landing: [tile('w1', 'Bakery Landing'), tile('w2', 'Help Centre')] };
     mount();
-    const rail = document.querySelector<HTMLElement>('[data-rail="websites"]')!;
+    const rail = document.querySelector<HTMLElement>('[data-rail="landing"]')!;
     const count = rail.textContent;
     fireEvent.click(rail);
     const first = await screen.findByRole('button', { name: /^Bakery Landing from the Community/ });
@@ -166,11 +166,11 @@ describe('StartFromTemplates, from the Community', () => {
   });
 
   it("opens the person's own copy of a chosen tile, counted as a copy", async () => {
-    startTiles = { websites: [tile('w1', 'Bakery Landing')] };
+    startTiles = { landing: [tile('w1', 'Bakery Landing')] };
     const onTemplate = vi.fn();
     const leave = vi.fn();
     mount(onTemplate, 't1', leave);
-    fireEvent.click(document.querySelector('[data-rail="websites"]')!);
+    fireEvent.click(document.querySelector('[data-rail="landing"]')!);
     fireEvent.click(
       await screen.findByRole('button', { name: /^Bakery Landing from the Community/ }),
     );
@@ -180,7 +180,7 @@ describe('StartFromTemplates, from the Community', () => {
   });
 
   it('finds a tile by its title in a search, after the templates of its category', async () => {
-    startTiles = { websites: [tile('w1', 'Bakery Landing')] };
+    startTiles = { landing: [tile('w1', 'Bakery Landing')] };
     mount();
     const search = screen.getByRole('textbox', { name: 'Find a template' });
     fireEvent.change(search, { target: { value: 'bakery landing' } });
@@ -192,7 +192,7 @@ describe('StartFromTemplates, from the Community', () => {
   });
 
   it('shows only templates when the Community is off', async () => {
-    startTiles = { websites: [tile('w1', 'Bakery Landing')] };
+    startTiles = { landing: [tile('w1', 'Bakery Landing')] };
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) =>
@@ -202,7 +202,7 @@ describe('StartFromTemplates, from the Community', () => {
       ),
     );
     mount();
-    fireEvent.click(document.querySelector('[data-rail="websites"]')!);
+    fireEvent.click(document.querySelector('[data-rail="landing"]')!);
     await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(screen.queryByRole('button', { name: /from the Community/ })).toBeNull();
@@ -225,10 +225,10 @@ describe('the start header band', () => {
   it("draws the app's own band and title mark behind the header, hidden from screen readers", () => {
     mount();
     const band = document.querySelector('header [data-start-band]');
-    expect(band?.getAttribute('data-start-band')).toBe('shapes');
+    expect(band?.getAttribute('data-start-band')).toBe('columns');
     expect(band?.getAttribute('aria-hidden')).toBe('true');
     const mark = document.querySelector('header [data-start-title-mark]');
-    expect(mark?.getAttribute('data-start-title-mark')).toBe('shapes');
+    expect(mark?.getAttribute('data-start-title-mark')).toBe('columns');
     // The title in the hero's face: serif for the Typesetter alone.
     const title = document.querySelector('header h2')!;
     expect(title.className.includes('font-serif')).toBe(false);
@@ -271,9 +271,9 @@ describe('StartFromTemplates, by page type', () => {
       for (const k of kinds) expect(templatePageKind(k), k).toBe('wireframe');
     }
     fireEvent.change(screen.getByRole('textbox', { name: 'Find a template' }), {
-      target: { value: 'logo design' },
+      target: { value: 'portfolio' },
     });
-    expect(shownKinds()).not.toContain('logo-design');
+    expect(shownKinds()).toContain('wireframe-portfolio');
     for (const k of shownKinds()) expect(templatePageKind(k), k).toBe('wireframe');
   });
 });

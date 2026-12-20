@@ -17,7 +17,7 @@ const ctxWith = (over: Record<string, unknown>): Ctx =>
     embedMode: false,
     hydrated: true,
     designId: 'd1',
-    designName: 'Logo',
+    designName: 'Harbour Bakery',
     designShareable: true,
     designTeamId: null,
     sessionCommunity: null,

@@ -182,7 +182,7 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
   // paint — re-render this layer once they are in so every fitted label
   // re-measures in its real face (see useFontEpoch).
   const fontEpoch = useFontEpoch();
-  // A logo page's display faces, linked as the elements take them (docs/specs/004-interface-design/fonts.md).
+  // The display faces, linked as the elements take them (docs/specs/009-elements/type-and-shape-tools.md "Display faces").
   useDisplayFonts(elements);
   // What the tab's stacks hold, for the reflow glide (docs/specs/009-elements/stack.md "Animation").
   const stackedIds = useMemo(() => stackedElementIds(elements), [elements]);

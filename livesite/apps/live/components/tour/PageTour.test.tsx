@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Show Me on a page (docs/specs/007-editor/pages-tour.md, show-me.md, logo-pages.md "Show Me"): every page's panel
+// Show Me on a page (docs/specs/007-editor/pages-tour.md, show-me.md): every page's panel
 // runs its kind's track on that page, opening the real controls a step is about and closing them again.
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
@@ -10,7 +10,6 @@ import { useFollowPagePanelRequests } from '@/lib/page-panel-request';
 import { track } from '@/lib/telemetry';
 import { PagePanel, type PagePanelTab } from '@/components/canvas/PagePanel';
 import { PAGE_TOUR_HELP, PageShowMeButton, PageTourStage, usePageTour } from './PageTour';
-import { registerCombineDemo } from './logo-combine-demo';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 // jsdom lays nothing out, so "on screen" is just "in the design" here.
@@ -21,7 +20,6 @@ vi.mock('@liveworkspace/workbench/components/tour/tour-dom', async (actual) => (
 }));
 afterEach(() => {
   cleanup();
-  registerCombineDemo(null);
   vi.mocked(track).mockClear();
 });
 
@@ -29,7 +27,6 @@ const page = (kind: Page['kind'], over: Partial<Page> = {}): Page => ({
   id: `${kind}-1`,
   orientation: 'portrait',
   kind,
-  ...(kind === 'logo' ? { size: 'logo' as const } : {}),
   ...over,
 });
 
@@ -72,7 +69,7 @@ function TitlePopover({ name }: { name: string }) {
 function Page({ of, deleted = false }: { of: Page; deleted?: boolean }) {
   const [opened, setOpened] = useState<{ id: string; tab: PagePanelTab; seq?: number } | null>({
     id: of.id,
-    tab: of.kind === 'logo' ? 'background' : 'page',
+    tab: 'page',
   });
   useFollowPagePanelRequests(setOpened);
   const { tour, kind, freeze } = usePageTour((id) => id === of.id && !deleted);
@@ -90,10 +87,6 @@ function Page({ of, deleted = false }: { of: Page; deleted?: boolean }) {
           <TitlePopover name="Style" />
           <TitlePopover name="Text" />
           <button type="button" data-tour-id="page-cog" aria-label="Page settings" />
-          <div data-logo-title-bar={of.id}>
-            <button type="button" aria-label="Mirror" />
-            <button type="button" aria-label="Guides" />
-          </div>
         </div>
       )}
       <button type="button" data-tour-id="add-page" aria-label="Add Page" />
@@ -103,16 +96,10 @@ function Page({ of, deleted = false }: { of: Page; deleted?: boolean }) {
           page={laid}
           count={1}
           getAnchor={() => undefined}
-          initialTab={opened.tab}
-          themeBackgrounds={[]}
           edit={edits()}
-          onPreview={vi.fn()}
-          onLayoutPreview={vi.fn()}
           onClose={() => setOpened(null)}
           showMe={{
-            button: (
-              <PageShowMeButton tour={tour} kind={ofKind} onStart={() => freeze(of.id, ofKind)} />
-            ),
+            button: <PageShowMeButton tour={tour} onStart={() => freeze(of.id, ofKind)} />,
             article: PAGE_TOUR_HELP[ofKind].article,
           }}
         />
@@ -144,14 +131,11 @@ const stepDialog = (title: RegExp) => screen.getByRole('dialog', { name: title }
 const shows = (check: () => void) => waitFor(check);
 
 describe('Show Me on every page', () => {
-  it.each([
-    ['wireframe', '/help/pages/wireframe-pages/'],
-    ['logo', '/help/pages/logo-pages/'],
-  ] as const)('heads a %s page’s panel beside its own Help', (kind, href) => {
-    render(<Page of={page(kind)} />);
+  it('heads a wireframe page’s panel beside its own Help', () => {
+    render(<Page of={page('wireframe')} />);
     expect(screen.getByRole('button', { name: 'Show Me' })).toBeTruthy();
     const help = document.querySelector<HTMLAnchorElement>('[data-page-panel] a[href]');
-    expect(help?.getAttribute('href')).toBe(href);
+    expect(help?.getAttribute('href')).toBe('/help/pages/wireframe-pages/');
   });
 });
 
@@ -172,66 +156,13 @@ describe('a wireframe page’s Show Me', () => {
   });
 });
 
-describe('a logo page’s Show Me', () => {
-  it('reopens the panel on Layouts, then closes it for the title bar’s steps', async () => {
-    // The editor's side of the Combine demonstration, cut down: placing shows Combine, uniting leaves one shape.
-    const placed: HTMLElement[] = [];
-    const add = (el: HTMLElement) => (placed.push(el), document.body.append(el));
-    let shape: string | null = null;
-    const clear = vi.fn(() => {
-      for (const el of placed.splice(0)) el.remove();
-      shape = null;
-    });
-    registerCombineDemo({
-      place: async () => {
-        const combine = document.createElement('button');
-        combine.setAttribute('aria-label', 'Combine shapes');
-        add(combine);
-        return true;
-      },
-      unite: async () => {
-        const united = document.createElement('div');
-        united.setAttribute('data-element-id', 'united');
-        add(united);
-        shape = 'united';
-        return true;
-      },
-      clear,
-      shape: () => shape,
-    });
-    render(<Page of={page('logo')} />);
-    await showMe();
-    expect(track).toHaveBeenCalledWith('UI', 'Started', 'LogoTour');
-    await shows(() =>
-      expect(stepDialog(/^Show Me step 1 of 6: Start From a Logo Layout/)).toBeTruthy(),
-    );
-    expect(screen.getByRole('button', { name: 'Layouts' }).getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-    await next();
-    expect(screen.queryByRole('textbox', { name: 'Page name' })).toBeNull();
-    await shows(() => expect(stepDialog(/Draw on Guides/)).toBeTruthy());
-    await next();
-    await shows(() => expect(stepDialog(/Mirror As You Draw/)).toBeTruthy());
-    await next();
-    await shows(() => expect(stepDialog(/Combine Shapes/)).toBeTruthy());
-    await next();
-    await shows(() => expect(stepDialog(/Four Ways to Combine/)).toBeTruthy());
-    await next();
-    await shows(() => expect(stepDialog(/One Shape/)).toBeTruthy());
-    await next();
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(track).toHaveBeenCalledWith('UI', 'Ended', 'LogoTourCompleted');
-    // What the demonstration placed goes with the tour.
-    expect(clear).toHaveBeenCalled();
-  });
-
+describe('a page’s Show Me ending', () => {
   it('ends with its page, sending no Ended event', async () => {
-    const { rerender } = render(<Page of={page('logo')} />);
+    const { rerender } = render(<Page of={page('wireframe')} />);
     await showMe();
-    await next(); // Guides
-    await shows(() => expect(stepDialog(/Draw on Guides/)).toBeTruthy());
-    rerender(<Page of={page('logo')} deleted />);
+    await next(); // Layout
+    await shows(() => expect(stepDialog(/^Show Me step 2/)).toBeTruthy());
+    rerender(<Page of={page('wireframe')} deleted />);
     await settle();
     expect(screen.queryByRole('dialog', { name: /^Show Me step/ })).toBeNull();
     expect(track).not.toHaveBeenCalledWith('UI', 'Ended', expect.anything());

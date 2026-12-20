@@ -7,7 +7,7 @@ import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import { endImageCrop, imageCropId } from '@liveworkspace/workbench/lib/image-crop-store';
 
 // docs/specs/009-elements/picture-crop-and-mask.md: the livesite Image section's Crop Image, Mask and Greyscale,
-// beside Change Image, Remove Image and Edit as Photo.
+// beside Change Image and Remove Image.
 beforeAll(() => {
   globalThis.ResizeObserver ??= class {
     observe() {}
@@ -60,9 +60,9 @@ describe('the Image section’s crop, mask and greyscale', () => {
     expect(screen.getByRole('button', { name: 'Circle' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Greyscale/ })).toBeTruthy();
   });
-  it('keeps Edit as Photo beside the crop', () => {
+  it('keeps Change Image and Remove Image beside the crop', () => {
     open(picture());
-    for (const name of ['Change Image', 'Crop Image', 'Remove Image', 'Edit as Photo'])
+    for (const name of ['Change Image', 'Crop Image', 'Remove Image'])
       expect(screen.getByRole('button', { name })).toBeTruthy();
   });
 });

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createShape, laidOutPagesOf, type Tab } from '@livesite/design';
+import { createShape, laidOutPagesOf, newWireframePage, type Tab } from '@livesite/design';
 import { firstPageLooksEmpty } from './community-first-page';
 
 // docs/specs/025-community/community.md "Something to show": the first page is the Community card's picture.
 
-const page = (id: string, kind = 'logo') => ({ id, orientation: 'portrait', size: 'a4', kind });
+const page = (id: string) => newWireframePage(id);
 
 function tab(pages: object[] | undefined, elements: Tab['elements'] = []): Tab {
   return pages
@@ -27,10 +27,6 @@ describe('firstPageLooksEmpty', () => {
 
   it('has something to show once an element sits on the first page', () => {
     expect(firstPageLooksEmpty(tab(pages, [on(0, 'first')] as Tab['elements']))).toBe(false);
-  });
-
-  it('leaves a photo page to the server, which counts its layers', () => {
-    expect(firstPageLooksEmpty(tab([page('p', 'photo')]))).toBe(false);
   });
 
   it('counts the elements of a tab with no pages', () => {

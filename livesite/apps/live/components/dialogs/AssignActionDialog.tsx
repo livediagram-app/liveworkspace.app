@@ -319,14 +319,14 @@ export function AssignActionDialog({
                 // invite acceptance, no owner action needed.
                 <>
                   {assignee?.name} hasn&apos;t accepted the team invite yet; they&apos;ll get access
-                  to this design when they join.
+                  to this site when they join.
                 </>
               ) : (
                 <>
                   {assignee?.name}{' '}
                   {assigneeAccess === 'no'
-                    ? "can't open this design yet"
-                    : 'may not be able to open this design'}
+                    ? "can't open this site yet"
+                    : 'may not be able to open this site'}
                   : share it or move it to the team library.
                 </>
               )}

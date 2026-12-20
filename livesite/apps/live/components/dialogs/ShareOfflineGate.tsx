@@ -20,7 +20,7 @@ export function ShareOfflineGate({
   return (
     <SyncGateDialog
       app="livesite"
-      tool="Share This Design"
+      tool="Share This Site"
       onSyncToCloud={onSyncToCloud}
       ready={ready}
       describeFailure={syncFailureMessage}

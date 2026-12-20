@@ -16,15 +16,6 @@ import {
   withPeerPageSteps,
   type Tab,
 } from '@livesite/design';
-import { applyPhotoOps, isPhotoPageId, parsePhotoOps, type Photo } from '@livesite/photo-engine';
-import { blankPhoto, pagesOf, photosOf } from '@livesite/design';
-import {
-  applyModelOps,
-  emptyModel,
-  modelsOf,
-  parseModelOps,
-  type Model,
-} from '@livesite/model-engine';
 import type { RoomOp } from '@livesite/api-schema';
 import { META_SKIP, mergeRemoteTab } from './tab-broadcast-ops';
 
@@ -83,7 +74,7 @@ export function applyRoomOpToTabs(tabs: Tab[], op: RoomOp): Tab[] {
       // Non-element fields (docs/specs/012-collaboration/realtime-conflict-resolution.md). `folder` stays owned by design-meta
       // (docs/specs/006-design/tab-folders.md).
       return updateTab(tabs, op.tabId, (tab) => {
-        // Never a field a patch can't carry (its id, elements, photos): a peer's patch naming them would
+        // Never a field a patch can't carry (its id, its elements): a peer's patch naming them would
         // turn this tab into another or replace its elements wholesale.
         const patch = Object.fromEntries(
           Object.entries(op.patch).filter(([key]) => !META_SKIP.has(key)),
@@ -99,54 +90,6 @@ export function applyRoomOpToTabs(tabs: Tab[], op: RoomOp): Tab[] {
         }
         // A peer's patch is untrusted like any incoming tab: its raw-read fields are settled.
         return settleTabFields(merged);
-      });
-    case 'photo':
-      // ONE photo page's layers, applied by layer id (docs/specs/031-photo/photo-store.md "Live
-      // sync"): different layers merge, the later commit wins on the same one.
-      return updateTab(tabs, op.tabId, (tab) => {
-        if (!isPhotoPageId(op.pageId)) return tab;
-        const raw: Record<string, Photo> = tab.photos ?? {};
-        if ('removed' in op) {
-          if (!Object.hasOwn(raw, op.pageId)) return tab;
-          const { [op.pageId]: _gone, ...rest } = raw;
-          void _gone;
-          if (Object.keys(rest).length > 0) return { ...tab, photos: rest };
-          const { photos: _drop, ...noPhotos } = tab;
-          void _drop;
-          return noPhotos;
-        }
-        const ops = parsePhotoOps(op.ops);
-        if (!ops) return tab;
-        // A photo this tab has no page for (deleted while the peer painted) is dropped.
-        if (!pagesOf(tab).some((p) => p.id === op.pageId && p.kind === 'photo')) return tab;
-        const current = photosOf(tab)[op.pageId] ?? blankPhoto();
-        const next = applyPhotoOps(current, ops);
-        if (next === current) return tab;
-        return { ...tab, photos: { ...raw, [op.pageId]: next } };
-      });
-    case 'model':
-      // ONE model page's parts, applied by part id (docs/specs/032-model/model-pages.md "Collaboration"):
-      // different parts merge, the later edit wins on the same one.
-      return updateTab(tabs, op.tabId, (tab) => {
-        const raw: Record<string, Model> = tab.models ?? {};
-        if ('removed' in op) {
-          if (!Object.hasOwn(raw, op.pageId)) return tab;
-          const { [op.pageId]: _gone, ...rest } = raw;
-          void _gone;
-          if (Object.keys(rest).length > 0) return { ...tab, models: rest };
-          const { models: _drop, ...noModels } = tab;
-          void _drop;
-          return noModels;
-        }
-        const ops = parseModelOps(op.ops);
-        if (!ops) return tab;
-        // A model this tab has no page for (deleted while the peer built) is dropped.
-        if (!pagesOf(tab).some((p) => p.id === op.pageId && p.kind === 'model')) return tab;
-        const had = Object.hasOwn(raw, op.pageId);
-        const current = modelsOf(tab)[op.pageId] ?? emptyModel();
-        const next = applyModelOps(current, ops);
-        if (next === current && had) return tab;
-        return { ...tab, models: { ...raw, [op.pageId]: next } };
       });
     case 'design-meta': {
       // Rename / reorder / add / delete. Reorder to match; a new id lands as a

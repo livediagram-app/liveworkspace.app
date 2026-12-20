@@ -72,7 +72,7 @@ export function TypographySections({
   onPreviewSize?: (size: TextSize) => void;
   onPreviewPadding?: (padding: Padding) => void;
   onPreviewEnd?: () => void;
-  // A text on a logo page: the display library under the eleven (docs/specs/007-editor/logo-pages.md "Display faces").
+  // A text element: the display library under the eleven (docs/specs/009-elements/type-and-shape-tools.md "Display faces").
   displayFontsOffered?: boolean;
 }) {
   // Build the mouse-only hover handlers for a tile, or undefined when no

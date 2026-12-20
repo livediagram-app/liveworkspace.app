@@ -32,7 +32,7 @@ export async function copyFlaggedViewLink(input: CopyFlaggedViewLinkInput): Prom
       const { links } = await input.listShareLinks(input.designId);
       code = inspectViewLink(links, input.tabId, input.now ?? Date.now())?.code ?? null;
     } catch {
-      input.toast.error('Couldn’t read the design’s links. Try again.');
+      input.toast.error('Couldn’t read the site’s links. Try again.');
       return false;
     }
     if (code === null) {

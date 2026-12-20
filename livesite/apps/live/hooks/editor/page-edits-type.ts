@@ -19,13 +19,6 @@ export type PageEdits = SharedPageEdits<Page> &
     // wireframe page's device and frame too. Absent at the page limit.
     // Right after `after` (Contents' page here) when given, else right after `pageId`.
     addPageLike?: (pageId: string, after?: string) => void;
-    // A photo page added after a page (else at the end), of a picture's size, gone to: answers its id
-    // (Edit as Photo, docs/specs/031-photo/photo-pages.md "Making a photo page"). Absent at the page
-    // limit and on a tab not of photos ("One kind a tab").
-    addPhotoPage?: (
-      after: string | null,
-      size?: { width: number; height: number },
-    ) => string | null;
     // The first page's kind chosen while it is the only page and empty (its own choice cards).
     choosePageKind: (pageId: string, kind: PageKind, device?: WireframeDeviceId) => void;
     // A wireframe page's orientation, frame look or system bars; its device is fixed once made

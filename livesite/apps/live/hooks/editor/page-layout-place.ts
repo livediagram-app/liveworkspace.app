@@ -48,15 +48,18 @@ export function layoutPlacedTab(
   return 'tab' in out ? out.tab : null;
 }
 
-// Every page layout set, loaded on the first hover or press, kept out of the editor's first load.
-export const {
-  showLayout,
-  useShownLayoutElements,
-  shownLayoutElements,
-  shownLayoutFor,
-  pageLayoutEdits,
-} = createPageLayoutPreview<Tab, PageLayoutId, LayoutBuild>({
+// Every page layout set, loaded on the first hover or press, kept out of the editor's first load. Typed by name: the
+// layout ids are the templates package's, which an inferred export could not name.
+type PageLayoutPreview = ReturnType<typeof createPageLayoutPreview<Tab, PageLayoutId, LayoutBuild>>;
+const preview: PageLayoutPreview = createPageLayoutPreview<Tab, PageLayoutId, LayoutBuild>({
   load: () => import('@livesite/templates/page-layout-build').then((m) => m.buildPageLayoutOver),
   place: layoutPlacedTab,
   onPlace: () => track('Tab', 'Changed', 'PageLayout'),
 });
+export const showLayout: PageLayoutPreview['showLayout'] = preview.showLayout;
+export const useShownLayoutElements: PageLayoutPreview['useShownLayoutElements'] =
+  preview.useShownLayoutElements;
+export const shownLayoutElements: PageLayoutPreview['shownLayoutElements'] =
+  preview.shownLayoutElements;
+export const shownLayoutFor: PageLayoutPreview['shownLayoutFor'] = preview.shownLayoutFor;
+export const pageLayoutEdits: PageLayoutPreview['pageLayoutEdits'] = preview.pageLayoutEdits;

@@ -54,7 +54,7 @@ export function ComponentChangedPanel({ trigger, onChange, outline }: Props) {
     return (
       <div className="flex flex-col gap-2">
         <PanelNote>
-          Couldn’t load this design’s components. Check your connection and try again.
+          Couldn’t load this site’s components. Check your connection and try again.
         </PanelNote>
         <Button variant="secondary" size="xs" className="self-start" onClick={retry}>
           Try Again

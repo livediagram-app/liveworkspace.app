@@ -16,8 +16,7 @@ import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/use
 import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import { EditorContext } from '@/app/design/[id]/EditorContext';
 
-// docs/specs/023-draw-mode/path-tool.md "Combined paths" and "Freehand strokes": Edit Points on a
-// combined path, and on a stroke (tidied into a path first).
+// docs/specs/023-draw-mode/path-tool.md "Combined paths": Edit Points on a combined path, and never on a stroke.
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 afterEach(cleanup);
@@ -33,11 +32,9 @@ const stroke: Element = {
   closed: false,
   ...packFreehandPoints(Array.from({ length: 12 }, (_, i) => ({ x: i * 10, y: Math.sin(i) }))),
 };
-const highlight = { ...stroke, id: 'hi', pen: 'highlighter' } as Element;
 
-function renderFor(el: Element, tidied = true) {
+function renderFor(el: Element) {
   const onBeginEdit = vi.fn();
-  const tidyUpSelected = vi.fn(() => tidied);
   const props = {
     elements: [el, createShape('square', 300, 100)],
     readOnly: false,
@@ -48,7 +45,7 @@ function renderFor(el: Element, tidied = true) {
   const store = createSelectionStore();
   store.setSelectedId(el.id);
   render(
-    <EditorContext.Provider value={{ tidyUpSelected } as never}>
+    <EditorContext.Provider value={{} as never}>
       <SelectionStoreProvider store={store}>
         <ViewportStoreProvider store={createViewportStore(1)}>
           <CanvasSelectionToolbars
@@ -66,7 +63,7 @@ function renderFor(el: Element, tidied = true) {
       </SelectionStoreProvider>
     </EditorContext.Provider>,
   );
-  return { onBeginEdit, tidyUpSelected };
+  return { onBeginEdit };
 }
 
 const editPoints = () => screen.queryByRole('button', { name: /^Edit Points/ });
@@ -76,24 +73,10 @@ describe('Edit Points beyond a drawn path', () => {
     const s = renderFor(combined);
     fireEvent.click(editPoints()!);
     expect(s.onBeginEdit).toHaveBeenCalledWith('ring');
-    expect(s.tidyUpSelected).not.toHaveBeenCalled();
   });
 
-  it('tidies a stroke into a path, then opens it', () => {
-    const s = renderFor(stroke);
-    fireEvent.click(editPoints()!);
-    expect(s.tidyUpSelected).toHaveBeenCalled();
-    expect(s.onBeginEdit).toHaveBeenCalledWith('stroke');
-  });
-
-  it('opens nothing when the tidy made nothing', () => {
-    const s = renderFor(stroke, false);
-    fireEvent.click(editPoints()!);
-    expect(s.onBeginEdit).not.toHaveBeenCalled();
-  });
-
-  it('is not offered on a stroke Tidy cannot take', () => {
-    renderFor(highlight);
+  it('is not offered on a drawn stroke', () => {
+    renderFor(stroke);
     expect(editPoints()).toBeNull();
   });
 });

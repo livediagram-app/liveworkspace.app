@@ -72,7 +72,6 @@ export function usePathDrawGesture({
   activeTabId,
   onCommitPath,
   onStartPath,
-  snapPoint,
 }: {
   pendingDraw: PendingDraw | null;
   elements: readonly Element[];
@@ -83,9 +82,6 @@ export function usePathDrawGesture({
   onCommitPath: (commit: PathCommit) => void;
   // A new path's first node: the path that landed before it is no longer the selection.
   onStartPath?: () => void;
-  // Where a click lands instead, when something is near enough to snap to (a logo page's shown
-  // guides, docs/specs/007-editor/logo-pages.md "Construction guides"); null to place as pressed.
-  snapPoint?: (p: Point) => Point | null;
 }) {
   const armed = pendingDraw?.type === 'path';
   const [draft, setDraftState] = useState<PathDraft | null>(null);
@@ -122,9 +118,6 @@ export function usePathDrawGesture({
     const rect = wrapperRef.current?.getBoundingClientRect();
     return rect ? pointerToCanvas(clientX, clientY, rect, zoomRef.current) : null;
   };
-  const snapRef = useLatest(snapPoint);
-  // A point a click would place a node at: onto what it snaps to, if anything.
-  const snapped = (p: Point): Point => snapRef.current?.(p) ?? p;
 
   const land = (closed: boolean) => {
     const d = draftRef.current;
@@ -219,10 +212,8 @@ export function usePathDrawGesture({
   /** A primary press with the Path tool in hand. True when it claimed the press. */
   const beginPathPress = (e: React.PointerEvent): boolean => {
     if (!armed || e.button !== 0 || spaceRef.current) return false;
-    const raw = toCanvas(e.clientX, e.clientY);
-    if (!raw) return false;
-    // The edit pointer picks what is under it; a node is placed where it snaps.
-    const p = e.ctrlKey || e.metaKey ? raw : snapped(raw);
+    const p = toCanvas(e.clientX, e.clientY);
+    if (!p) return false;
     const d = draftRef.current;
     const now = performance.now();
     const touch = e.pointerType === 'touch';
@@ -331,12 +322,10 @@ export function usePathDrawGesture({
     dropOnTabSwitch();
   }, [activeTabId]);
 
-  // Where the pointer is on the canvas, snapped as a click would place it: read as it moves, never a reason to listen
-  // again.
-  const pointerAt = useEffectEvent((e: PointerEvent): Point | null => {
-    const p = toCanvas(e.clientX, e.clientY);
-    return p ? snapped(p) : null;
-  });
+  // Where the pointer is on the canvas: read as it moves, never a reason to listen again.
+  const pointerAt = useEffectEvent((e: PointerEvent): Point | null =>
+    toCanvas(e.clientX, e.clientY),
+  );
   // The rubber band and the rings follow the pointer, one render per frame.
   useEffect(() => {
     if (!armed) return;

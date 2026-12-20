@@ -1,9 +1,8 @@
 'use client';
 
-// Show Me on a page (docs/specs/007-editor/show-me.md; pages-tour.md "Where it appears"; logo-pages.md "Show
-// Me"): the page kind's track of the Pages tour, run on demand from the page's panel and drawn over the page.
-// Never offered: only the button in the page panel runs it. Each kind sends its own literal telemetry, so the
-// dashboard's emitter scan reads every event.
+// Show Me on a page (docs/specs/007-editor/show-me.md; pages-tour.md "Where it appears"): the page kind's track of the Pages tour, run on demand from the page's panel and drawn over the page.
+// Never offered: only the button in the page panel runs it. It sends literal telemetry, so the dashboard's emitter
+// scan reads every event.
 import { useEffect, useState } from 'react';
 import type { PageKind } from '@livesite/design';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -17,7 +16,6 @@ import {
   useTourEngine,
   type TourEngine,
 } from '@liveworkspace/workbench/components/tour/useTourEngine';
-import { clearCombineDemo } from './logo-combine-demo';
 
 /** The page's panel, opened on a tab or closed, through the request CanvasPages follows. */
 export const PAGE_PANEL: Pick<PageTourApi, 'openPanel' | 'closePanel'> = {
@@ -27,14 +25,12 @@ export const PAGE_PANEL: Pick<PageTourApi, 'openPanel' | 'closePanel'> = {
 
 type Frozen = { pageId: string; kind: PageKind };
 
-function trackStarted(kind: PageKind) {
-  if (kind === 'logo') track('UI', 'Started', 'LogoTour');
-  else track('UI', 'Started', 'WireframeTour');
+function trackStarted() {
+  track('UI', 'Started', 'WireframeTour');
 }
 
-function trackEnded(kind: PageKind, completed: boolean) {
-  if (kind === 'logo') track('UI', 'Ended', completed ? 'LogoTourCompleted' : 'LogoTourSkipped');
-  else track('UI', 'Ended', completed ? 'WireframeTourCompleted' : 'WireframeTourSkipped');
+function trackEnded(completed: boolean) {
+  track('UI', 'Ended', completed ? 'WireframeTourCompleted' : 'WireframeTourSkipped');
 }
 
 // The tour, and `freeze`, which fixes its page, kind and steps when Show Me is pressed. The steps load at the press,
@@ -53,11 +49,7 @@ export function usePageTour(editable: (pageId: string) => boolean): {
     steps,
     apiRef,
     onStepView: () => {},
-    onFinish: (outcome) => {
-      // What a step placed to show something (the Logo track's Combine shapes) goes however Show Me ended.
-      clearCombineDemo();
-      trackEnded(frozen.kind, outcome === 'completed');
-    },
+    onFinish: (outcome) => trackEnded(outcome === 'completed'),
   });
   const gone = tour.active && !editable(frozen.pageId);
   const { stop } = tour;
@@ -84,18 +76,16 @@ export function usePageTour(editable: (pageId: string) => boolean): {
 
 export function PageShowMeButton({
   tour,
-  kind,
   onStart,
 }: {
   tour: TourEngine<PageTourApi>;
-  kind: PageKind;
   onStart: () => Promise<void>;
 }) {
   return (
     <ShowMeButton
       tour={tour}
       onStart={() => {
-        trackStarted(kind);
+        trackStarted();
         return onStart();
       }}
     />
@@ -104,10 +94,7 @@ export function PageShowMeButton({
 
 // Each kind's help article, linked beside Show Me and from the tour's closing card.
 export const PAGE_TOUR_HELP: Record<PageKind, { article: HelpArticleKey }> = {
-  logo: { article: 'logoPages' },
   wireframe: { article: 'wireframePages' },
-  photo: { article: 'photoPages' },
-  model: { article: 'modelPages' },
 };
 
 export function PageTourStage({ tour, kind }: { tour: TourEngine<PageTourApi>; kind: PageKind }) {

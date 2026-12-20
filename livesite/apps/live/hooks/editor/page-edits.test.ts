@@ -38,13 +38,10 @@ function harness(tab: Tab, currentPage: () => string | null = () => null) {
   return { edits, tab: () => tabs[0]!, commitTabs, onGoTo, onLayoutPlaced, toastInfo };
 }
 
-// Two logo artboards, a box at each one's centre: a page whose kind is chosen takes layouts.
-const twoLogos = (): Tab => {
-  const pages = [
-    { id: 'page-1', orientation: 'portrait', size: 'logo', kind: 'logo' },
-    { id: 'page-2', orientation: 'portrait', size: 'logo', kind: 'logo' },
-  ] as const;
-  const [one, two] = layOutPages([...pages]);
+// Two phone screens, a box at each one's centre: a page whose kind is chosen takes layouts.
+const twoScreens = (): Tab => {
+  const pages = [newWireframePage('page-1', 'iphone'), newWireframePage('page-2', 'iphone')];
+  const [one, two] = layOutPages(pages);
   const at = (id: string, r: { x: number; width: number }) => box(id, r.x + r.width / 2);
   return {
     id: 't',
@@ -53,7 +50,7 @@ const twoLogos = (): Tab => {
       { ...at('a', one!.rect), y: one!.rect.y + one!.rect.height / 2 - 10 },
       { ...at('b', two!.rect), y: two!.rect.y + two!.rect.height / 2 - 10 },
     ],
-    pages: [...pages],
+    pages,
   } as unknown as Tab;
 };
 
@@ -71,17 +68,17 @@ const twoPages = (): Tab =>
 describe('Page edits', () => {
   // pages-mode.md "Adding a page": right after the page someone is on, or after the page whose + was pressed.
   it('adds right after the page someone is on, and after the page whose + was pressed', () => {
-    const on = harness(twoLogos(), () => 'page-1');
-    on.edits().addPage!('logo');
+    const on = harness(twoScreens(), () => 'page-1');
+    on.edits().addPage!('wireframe');
     const ids = pagesOf(on.tab()).map((p) => p.id);
     expect([ids[0], ids[2]]).toEqual(['page-1', 'page-2']);
     expect(on.onGoTo).toHaveBeenLastCalledWith(ids[1]);
-    const beside = harness(twoLogos(), () => 'page-2');
+    const beside = harness(twoScreens(), () => 'page-2');
     beside.edits().addPageLike!('page-1');
     const besideIds = pagesOf(beside.tab()).map((p) => p.id);
     expect([besideIds[0], besideIds[2]]).toEqual(['page-1', 'page-2']);
-    const none = harness(twoLogos());
-    none.edits().addPage!('logo');
+    const none = harness(twoScreens());
+    none.edits().addPage!('wireframe');
     const noneIds = pagesOf(none.tab()).map((p) => p.id);
     expect(noneIds.slice(0, 2)).toEqual(['page-1', 'page-2']);
   });
@@ -98,7 +95,7 @@ describe('Page edits', () => {
     const h = harness(twoPages());
     h.edits().setSize('page-1', 'a4');
     // A page whose kind is not chosen yet is A4 alone.
-    h.edits().setSize('page-1', 'logo');
+    h.edits().setSize('page-1', 'device');
     expect(h.commitTabs).not.toHaveBeenCalled();
     expect('size' in pagesOf(h.tab())[0]!).toBe(false);
   });
@@ -215,9 +212,9 @@ describe('Page edits', () => {
   });
 
   it('replaces a page with a layout inside its margins, leaving other pages alone', async () => {
-    const h = harness(twoLogos());
+    const h = harness(twoScreens());
     expect(h.edits().contentCount('page-1')).toBe(1);
-    await h.edits().applyLayout('page-1', 'logo-icon-above');
+    await h.edits().applyLayout('page-1', 'wf-sign-in');
     const els = h.tab().elements;
     expect(els.some((e) => e.id === 'a')).toBe(false);
     expect(els.some((e) => e.id === 'b')).toBe(true);
@@ -226,19 +223,17 @@ describe('Page edits', () => {
   });
 
   it('carries what was written on the page into the new layout', async () => {
-    const h = harness(twoLogos());
-    await h.edits().applyLayout('page-1', 'logo-icon-above');
+    const h = harness(twoScreens());
+    await h.edits().applyLayout('page-1', 'wf-sign-in');
     const written = h
       .tab()
       .elements.map((e) =>
-        e.type === 'text' && e.label === 'Brand' ? { ...e, label: 'Acme' } : e,
+        e.type === 'text' && e.label === 'Welcome Back' ? { ...e, label: 'Hello Again' } : e,
       );
     h.commitTabs((ts) => [{ ...ts[0]!, elements: written }]);
-    await h.edits().applyLayout('page-1', 'logo-stacked');
+    await h.edits().applyLayout('page-1', 'wf-onboarding');
     const labels = h.tab().elements.flatMap((e) => (e.type === 'text' ? [e.label] : []));
-    expect(labels).toContain('Acme');
-    // The stacked lockup's own placeholder name gave its place up.
-    expect(labels).not.toContain('Brand');
+    expect(labels).toContain('Hello Again');
     // The other page's content stays where it is.
     expect(h.tab().elements.some((e) => e.id === 'b')).toBe(true);
   });
@@ -281,10 +276,9 @@ describe('Page edits', () => {
   });
 });
 
-// docs/specs/007-editor/logo-pages.md "A logo page": a logo page is the artboard, keeps it, takes
-// no pattern, and no other page takes the artboard.
-describe('logo page edits', () => {
-  const logoTab = (): Tab =>
+// docs/specs/007-editor/pages-mode.md "One kind a tab": a wireframe tab adds wireframe pages, on the last one's device.
+describe('wireframe page edits', () => {
+  const screens = (): Tab =>
     ({
       id: 't',
       name: 'T',
@@ -297,63 +291,20 @@ describe('logo page edits', () => {
           kind: 'wireframe',
           device: 'ipad',
         },
-        { id: 'l1', orientation: 'portrait', size: 'logo', kind: 'logo' },
       ],
     }) as unknown as Tab;
 
-  const logos = (): Tab =>
-    ({
-      id: 't',
-      name: 'T',
-      elements: [],
-      pages: [{ id: 'l1', orientation: 'portrait', size: 'logo', kind: 'logo' }],
-    }) as unknown as Tab;
-
-  it('adds the artboard to a logo tab, and no page of another kind', async () => {
+  it('adds a wireframe page on the last one’s device', async () => {
     const { track } = await import('@/lib/telemetry');
-    const h = harness(logos());
-    h.edits().addPage!('logo');
-    expect(track).toHaveBeenLastCalledWith('Tab', 'Changed', 'LogoPageAdded');
+    const h = harness(screens());
     h.edits().addPage!('wireframe');
-    h.edits().addPage!('photo');
+    expect(track).toHaveBeenLastCalledWith('Tab', 'Changed', 'WireframePageAdded');
     const pages = pagesOf(h.tab());
     expect(pages).toHaveLength(2);
-    expect(pages[1]).toMatchObject({ size: 'logo', kind: 'logo' });
-    // Edit as Photo adds a photo page: only a photo tab offers it.
-    expect(h.edits().addPhotoPage).toBeUndefined();
+    expect(pages[1]).toMatchObject({ kind: 'wireframe', device: 'ipad' });
   });
 
-  // A tab stored before one kind a tab (docs/specs/007-editor/pages-mode.md): its first page's
-  // kind is the one it takes.
-  it('one kind a tab: a stored mixed tab adds its first page’s kind, on the last one’s device', () => {
-    const h = harness(logoTab());
-    h.edits().addPage!('logo');
-    expect(pagesOf(h.tab())).toHaveLength(2);
-    h.edits().addPage!('wireframe');
-    const pages = pagesOf(h.tab());
-    expect(pages).toHaveLength(3);
-    expect(pages[2]).toMatchObject({ kind: 'wireframe', device: 'ipad' });
-  });
-
-  it('keeps the artboard: no other size, no turn, no pattern', () => {
-    const h = harness(logoTab());
-    h.edits().setSize('l1', 'a4');
-    h.edits().setOrientation('l1', 'landscape');
-    h.edits().setBackground('l1', { pattern: 'dots' });
-    expect(h.commitTabs).not.toHaveBeenCalled();
-    h.edits().setBackground('l1', { fill: { kind: 'solid', color: '#101010' } });
-    expect(pagesOf(h.tab())[1]!.background).toEqual({
-      fill: { kind: 'solid', color: '#101010' },
-    });
-  });
-
-  it('never gives the artboard to another page', () => {
-    const h = harness(logoTab());
-    h.edits().setSize('page-1', 'logo');
-    expect(h.commitTabs).not.toHaveBeenCalled();
-  });
-
-  it('chooses Logo for the only, empty page', async () => {
+  it('chooses Wireframe for the only, empty page', async () => {
     const { track } = await import('@/lib/telemetry');
     const h = harness({
       id: 't',
@@ -361,9 +312,9 @@ describe('logo page edits', () => {
       elements: [],
       pages: [{ id: 'page-1', orientation: 'portrait' }],
     } as unknown as Tab);
-    h.edits().choosePageKind('page-1', 'logo');
-    expect(track).toHaveBeenLastCalledWith('Tab', 'Changed', 'PageKindLogo');
-    expect(pagesOf(h.tab())[0]).toMatchObject({ kind: 'logo', size: 'logo' });
+    h.edits().choosePageKind('page-1', 'wireframe', 'iphone');
+    expect(track).toHaveBeenCalledWith('Tab', 'Changed', 'PageKindWireframe');
+    expect(pagesOf(h.tab())[0]).toMatchObject({ kind: 'wireframe', size: 'device' });
   });
 });
 
@@ -383,9 +334,9 @@ describe('locking a page (docs/specs/007-editor/pages-mode.md "Locking a page")'
     const before = h.tab();
     h.edits().rename('page-1', 'New');
     h.edits().setOrientation('page-1', 'landscape');
-    h.edits().setSize('page-1', 'logo');
+    h.edits().setSize('page-1', 'device');
     h.edits().setBackground('page-1', { fill: { kind: 'solid', color: '#000000' } });
-    await h.edits().applyLayout('page-1', 'logo-stacked');
+    await h.edits().applyLayout('page-1', 'wf-sign-in');
     h.edits().removePage?.('page-1');
     expect(h.tab()).toBe(before);
     h.edits().duplicatePage?.('page-1');
@@ -429,7 +380,6 @@ describe('locking a page (docs/specs/007-editor/pages-mode.md "Locking a page")'
       elements: [],
       pages: [{ id: 'd1', orientation: 'portrait' }],
     } as unknown as Tab);
-    h.edits().setSize('d1', 'logo');
     h.edits().setSize('d1', 'device');
     expect(h.commitTabs).not.toHaveBeenCalled();
   });
@@ -519,7 +469,7 @@ describe('Fit to Content page edits', () => {
       });
       edits.splitPage('f');
       edits.duplicatePage?.('f');
-      edits.addPage?.('logo');
+      edits.addPage?.('wireframe');
       expect(toastInfo).not.toHaveBeenCalled();
       expect(onGoTo).not.toHaveBeenCalled();
       expect(commitTabs).not.toHaveBeenCalled();
@@ -536,7 +486,7 @@ describe('Fit to Content page edits', () => {
 
   it('adds nothing after a Fit to Content page, a blank page with no kind (one kind a tab)', () => {
     const h = harness(fitTab([box('a', 0)]));
-    h.edits().addPage!('logo');
+    h.edits().addPage!('wireframe');
     expect(h.commitTabs).not.toHaveBeenCalled();
     expect(pagesOf(h.tab())).toHaveLength(1);
   });

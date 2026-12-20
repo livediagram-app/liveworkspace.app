@@ -3,7 +3,7 @@
 // before anything renders.
 import { configureWorkbench } from '@liveworkspace/workbench/bindings';
 import { apiFetch, apiHeaders, currentBearer, expectOk, expectOkVoid } from './api/core';
-import { zoomMax } from './canvas';
+import { ZOOM_MAX } from './canvas';
 import { PANEL_LAYOUT_CHANGED_EVENT } from './panel-layout';
 import { runningStaleBuild } from './server-release';
 import { track } from './telemetry';
@@ -33,8 +33,7 @@ export function bindWorkbench(): void {
     appRecoveryFlag: APP_RECOVERY_FLAG,
     runningStaleBuild,
     readPreferences: readUserPreferences,
-    // Raised while a photo page is in focus (docs/specs/031-photo/photo-pages.md "Navigating").
-    zoomMax,
+    zoomMax: () => ZOOM_MAX,
     api: { fetch: apiFetch, headers: apiHeaders, expectOk, expectOkVoid, currentBearer },
     formatLogScope: 'design-format',
     panelLayoutEvent: PANEL_LAYOUT_CHANGED_EVENT,

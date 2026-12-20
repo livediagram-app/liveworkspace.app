@@ -9,14 +9,19 @@ afterEach(cleanup);
 
 const rect = { x: 0, y: 0, width: 800, height: 840 };
 const last = { rect };
-const like = (extra: Partial<Page> = {}) => ({ id: 'p1', kind: 'logo' as const, ...extra });
+const like = (extra: Partial<Page> = {}) => ({
+  id: 'p1',
+  kind: 'wireframe' as const,
+  device: 'iphone' as const,
+  ...extra,
+});
 
 // docs/specs/007-editor/pages-mode.md "Adding a page", "One kind a tab".
 describe('AddPageButton', () => {
   it('sits level with the last page’s middle', () => {
     render(<AddPageButton last={last} like={like()} zoom={1} onAddLike={vi.fn()} />);
     const holder = screen
-      .getByRole('button', { name: 'Add Logo Page' })
+      .getByRole('button', { name: 'Add iPhone Screen' })
       .closest('div[style]') as HTMLElement;
     expect(holder.style.top).toBe('420px');
   });
@@ -37,15 +42,7 @@ describe('AddPageButton', () => {
   });
 
   it('offers no other kind: the tab holds one (One kind a tab)', () => {
-    render(
-      <AddPageButton
-        last={last}
-        like={like()}
-        zoom={1}
-        onAddLike={vi.fn()}
-        onAddDevice={vi.fn()}
-      />,
-    );
+    render(<AddPageButton last={last} like={like()} zoom={1} onAddLike={vi.fn()} />);
     expect(screen.getAllByRole('button')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Add a Page of Any Kind' })).toBeNull();
   });
@@ -55,7 +52,7 @@ describe('AddPageButton', () => {
     render(
       <AddPageButton
         last={last}
-        like={like({ kind: 'wireframe', device: 'iphone' })}
+        like={like()}
         zoom={1}
         onAddLike={vi.fn()}
         onAddDevice={onAddDevice}
@@ -76,7 +73,6 @@ describe('AddPageButton', () => {
 describe('addAnotherLabel', () => {
   it('names each kind, a wireframe by its device', () => {
     expect(addAnotherLabel({})).toBe('Add Page');
-    expect(addAnotherLabel({ kind: 'logo' })).toBe('Add Logo Page');
     expect(addAnotherLabel({ kind: 'wireframe', device: 'iphone-duo' })).toBe(
       'Add iPhone Duo Screen',
     );

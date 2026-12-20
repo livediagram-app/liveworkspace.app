@@ -16,7 +16,7 @@ import { SHAPE_KEYWORDS } from '@/lib/palette-tile-keywords';
 // screen offers (paletteOffer, docs/specs/008-canvas/canvas-and-palette.md "Search panel"), and these tests exist so
 // that stays true.
 
-const KINDS = ['design', 'wireframe', 'logo'] as const satisfies readonly PaletteKind[];
+const KINDS = ['design', 'wireframe'] as const satisfies readonly PaletteKind[];
 const offerFor = (pagesKind: PaletteKind) => paletteOffer('pages', { pagesKind });
 const itemsFor = (pagesKind: PaletteKind = 'design', opts: { hasImage?: boolean } = {}) =>
   buildPaletteSearchItems({ offer: offerFor(pagesKind), ...opts });
@@ -45,15 +45,11 @@ describe('buildPaletteSearchItems', () => {
   });
 
   it('offers a tile only on the page kinds whose palette offers it', () => {
-    // A chart is a Design page's (Data), never a logo's.
+    // A chart is a Design page's (Data).
     expect(idsFor('design')).toContain('shape:bar-chart');
-    expect(idsFor('logo')).not.toContain('shape:bar-chart');
     // A wireframe's Elements are its own.
     expect(idsFor('wireframe')).toContain('shape:square:wf-button');
     expect(idsFor('design')).not.toContain('shape:square:wf-button');
-    // The Pen is a logo's Draw.
-    expect(idsFor('logo')).toContain('tile:logo:pen');
-    expect(idsFor('design')).not.toContain('tile:logo:pen');
     // The Devices row is swapped for the frames it gathers, and never offered as a row that only opens.
     expect(idsFor('design')).toContain('shape:phone');
     expect(idsFor('design')).not.toContain('tile:components:devices');

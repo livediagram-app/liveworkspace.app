@@ -171,16 +171,6 @@ describe('CanvasThemeDialog home', () => {
     ).toBe('true');
   });
 
-  it('leaves the hand-drawn looks off a logo or a photo page', () => {
-    for (const kind of ['logo', 'photo'] as const) {
-      const { unmount } = home({ surface: kind, pages: { ...props.pages, kind } });
-      expect(lookCard('Wireframe'), kind).toBeNull();
-      expect(lookCard('Workshop'), kind).toBeNull();
-      expect(lookCard('Boardroom'), kind).not.toBeNull();
-      unmount();
-    }
-  });
-
   it('shows only the looks, with no Current card for the tab’s own mix', () => {
     home({ themeId: 'rose', finish: 'sketch', font: 'lora', backgroundPattern: 'lines' });
     expect(screen.queryByRole('button', { name: /^Current/ })).toBeNull();
@@ -206,7 +196,7 @@ describe('CanvasThemeDialog home', () => {
     rerender(
       <CanvasThemeDialog {...props} tab="looks" pages={{ ...pages, keepElementColours: true }} />,
     );
-    expect(row.textContent).toContain('leave the design’s colours as they are');
+    expect(row.textContent).toContain('leave the site’s colours as they are');
   });
 
   it('applies looks and themes keeping the element colours while the tab keeps them', () => {
@@ -323,13 +313,6 @@ describe('CanvasThemeDialog New Page Background', () => {
     expect(screen.getByText(/Gives the 2 pages this background/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Like the Page Before/ }));
     expect(pages.onSet).toHaveBeenCalledWith(null);
-  });
-
-  it('on a photo page offers only Around the Pages', () => {
-    panel({ kind: 'photo' });
-    expect(screen.getByText(/takes no background/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Choose One/ })).toBeNull();
-    expect(screen.getByRole('group', { name: 'Pattern around the pages' })).toBeTruthy();
   });
 
   it('sets the surround’s colour pattern from Around the Pages', () => {

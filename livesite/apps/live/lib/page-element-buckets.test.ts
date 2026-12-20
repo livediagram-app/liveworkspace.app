@@ -19,8 +19,7 @@ function deck(pageCount: number, perPage: number): Tab {
   const pages = Array.from({ length: pageCount }, (_, i): Page => ({
     id: `p${i}`,
     orientation: 'landscape',
-    kind: 'logo',
-    size: 'logo',
+    size: 'a4',
   }));
   const laid = layOutPages(pages);
   const elements: Element[] = [];

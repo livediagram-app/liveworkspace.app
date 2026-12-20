@@ -68,7 +68,7 @@ describe('the tab menu', () => {
       'Lock Tab',
       'Delete',
       'Organise in Tab Folder',
-      'Add to Design',
+      'Add to Site',
       'Import',
       'Export',
       'Clear',
@@ -78,7 +78,7 @@ describe('the tab menu', () => {
   it('adds the tab to another design through its picker', async () => {
     const onCopyTo = vi.fn();
     render(<TabMenu {...props({ onCopyTo })} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Add to Design' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to Site' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Pick as me' }));
     expect(onCopyTo).toHaveBeenCalledWith('d2');
   });

@@ -1,6 +1,6 @@
 'use client';
 
-// The Components category's In This Design band (docs/specs/009-elements/components.md "The library"): every main
+// The Components category's In This Site band (docs/specs/009-elements/components.md "The library"): every main
 // in the design's library not removed from it, newest first, each drawn as it is and placed at the view's centre on
 // a click. Shown to Editors only (placing is theirs), with a line saying how to make one while the library is empty.
 import { sanitizedHtml } from '@liveworkspace/trusted-types/sanitize';
@@ -36,14 +36,14 @@ export function DesignComponentsBand({ variant = 'band' }: { variant?: 'band' | 
     ) : null;
   return (
     <section
-      aria-label="In This Design"
+      aria-label="In This Site"
       className={flyout ? 'flex flex-col' : 'flex flex-col gap-1 pb-1'}
       data-design-components=""
     >
       {flyout ? (
         // The category flyout's own group heading (workbench's CategoryFlyout), so the band reads as its first group.
         <h4 className="mb-1.5 flex items-center gap-2 px-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-          In This Design
+          In This Site
           {count}
           <span aria-hidden className="h-px flex-1 bg-slate-100 dark:bg-slate-800" />
         </h4>
@@ -53,7 +53,7 @@ export function DesignComponentsBand({ variant = 'band' }: { variant?: 'band' | 
             <ComponentIcon />
           </span>
           <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-            In This Design
+            In This Site
           </span>
           {count}
         </div>

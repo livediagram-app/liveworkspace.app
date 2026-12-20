@@ -4,7 +4,7 @@ import { builtMarkup, htmlProps } from '@livesite/ui';
 
 // The frame the Tab Style panels preview their setting on (docs/specs/011-theme/canvas-and-theme-dialog.md
 // "Previews"): a small UI frame (lib/frame-preview.ts) on the background new pages start on (the paper when the tab
-// has none, and on a photo page, which takes no background), drawn by the page exporter in the tab's theme, finish
+// has none), drawn by the page exporter in the tab's theme, finish
 // and font, over the tab's surround. Rebuilt only when one of those changes.
 
 import { useMemo } from 'react';
@@ -49,8 +49,7 @@ export function TabStylePreview({
     : surface === 'dark'
       ? DARK_CANVAS_BACKGROUND_COLOR
       : DEFAULT_BACKGROUND_COLOR;
-  const background =
-    pages.kind === 'photo' || pages.kind === 'model' ? undefined : pages.newPageBackground;
+  const background = pages.newPageBackground;
   const markup = useMemo(
     () =>
       framePreviewSvg({

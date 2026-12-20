@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// The display library (docs/specs/007-editor/logo-pages.md "Display faces"): searched, filtered by category, each
-// face named in its own face; a hover previews, a press sets, and only a text on a logo page offers it.
+// The display library (docs/specs/009-elements/type-and-shape-tools.md "Display faces"): searched, filtered by category, each
+// face named in its own face; a hover previews, a press sets, and only a text element offers it.
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
@@ -158,7 +158,7 @@ describe('the Font section', () => {
       />,
     );
 
-  it('offers the display library only when asked (a text on a logo page)', () => {
+  it('offers the display library only when asked (a text element)', () => {
     renderSections(true);
     expect(screen.getByText('Display Library')).toBeTruthy();
     cleanup();

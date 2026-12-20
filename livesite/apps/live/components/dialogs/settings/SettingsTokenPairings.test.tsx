@@ -70,7 +70,7 @@ describe('SettingsTokenPairings', () => {
     );
     const { first, second } = rows(screen.getByRole('list', { name: 'Paired workbenches' }));
 
-    expect(within(first).getByText('One design at a time')).toBeTruthy();
+    expect(within(first).getByText('One site at a time')).toBeTruthy();
     expect(within(second).getByText('Whole workspace')).toBeTruthy();
   });
 
@@ -93,7 +93,7 @@ describe('SettingsTokenPairings', () => {
     expect(
       screen.getByRole('alertdialog', {
         name: 'Unpair Acme Editor?',
-        description: 'Its open designs stop editing until you allow it again.',
+        description: 'Its open sites stop editing until you allow it again.',
       }),
     ).toBeTruthy();
 
@@ -108,7 +108,7 @@ describe('SettingsTokenPairings', () => {
     expect(
       screen.getByRole('alertdialog', {
         name: 'Unpair Unnamed workbench?',
-        description: 'Its open designs stop editing until you allow it again.',
+        description: 'Its open sites stop editing until you allow it again.',
       }),
     ).toBeTruthy();
   });

@@ -27,7 +27,6 @@ export type PaletteTileActions = {
   beginFreehand: () => void;
   beginShapePen: () => void;
   beginPolygon: () => void;
-  beginPath: () => void;
   addSticky: () => void;
   addTable: () => void;
   addImage: () => void;
@@ -38,11 +37,8 @@ export type PaletteTileActions = {
   // Dynamic icon tiles (palette-dynamic-tiles, the Toolbar strip): drop a single line-art
   // catalogue icon, the same handler the Icons tab uses.
   addIcon: (iconId: string) => void;
-  // Picks up one of the markers (a logo page's Draw, the Toolbar strip's Search, palette-marker-tiles).
-  beginMarker: (penId: WhiteboardPenId, once?: boolean) => void;
-  // Picks up the Fill tool in a colour (a logo page's Draw in the category flyout); absent outside an
-  // editor, where its tile does nothing.
-  beginFill?: (fill: string) => void;
+  // Picks up one of the markers (the Toolbar strip's Search, palette-marker-tiles).
+  beginMarker: (penId: WhiteboardPenId) => void;
   // Puts the armed tool down (its tile pressed again).
   cancelDraw?: () => void;
   // Whether image uploads are available (the editor supplied onAddImage);
@@ -79,13 +75,6 @@ export function tileHandler(
       return actions.beginShapePen;
     case 'polygon':
       return actions.beginPolygon;
-    case 'path':
-      return actions.beginPath;
-    case 'fill': {
-      // Picked up in the colour the tile carries (FillToolRow's row presses itself).
-      const begin = actions.beginFill;
-      return begin ? () => begin(a.fill) : () => {};
-    }
     case 'sticky':
       return () => actions.addSticky();
     case 'table':
@@ -103,7 +92,7 @@ export function tileHandler(
     case 'icon':
       return () => actions.addIcon(a.iconId);
     case 'marker':
-      return () => (a.once ? actions.beginMarker(a.penId, true) : actions.beginMarker(a.penId));
+      return () => actions.beginMarker(a.penId);
   }
 }
 

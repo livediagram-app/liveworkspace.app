@@ -94,7 +94,6 @@ const TILES_PER_CATEGORY: Record<string, number> = {
   shapes: 13,
   build: 3,
   write: 9,
-  draw: 3,
   // A screen's parts (docs/specs/007-editor/wireframe-pages.md "The Elements palette"); the layout
   // adds the Badge, the Card and the Checklist.
   wireframe: 8,

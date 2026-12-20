@@ -27,7 +27,7 @@ function ElementGlyph({ el }: { el: Element }) {
   if (el.type === 'arrow') return null;
   const { x, y, width: w, height: h } = el;
   if (el.type === 'text' && el.textArc) {
-    // Arched text (a logo's badge or seal): a bar along its arc.
+    // Arched text (a badge or a seal): a bar along its arc.
     const px = labelFontPx(el.textSize) * (el.textScale ?? 1);
     const { d } = arcGeometry({ width: w, height: h }, el.textArc, px);
     return (
@@ -44,7 +44,7 @@ function ElementGlyph({ el }: { el: Element }) {
     );
   }
   if (el.type === 'text' && hasWordmarkType(el)) {
-    // Wordmark type (a logo's name): a bar as long and as tall as the words would set, placed by
+    // Wordmark type (a site's name set as a mark): a bar as long and as tall as the words would set, placed by
     // the text's alignment, so a short name in a large box stays a short name.
     const px = labelFontPx(el.textSize) * (el.textScale ?? 1);
     const chars = (el.label ?? '').length;
@@ -86,8 +86,7 @@ function ElementGlyph({ el }: { el: Element }) {
   if (el.type === 'shape' && el.shape === 'icon') {
     return <circle cx={x + w / 2} cy={y + h / 2} r={Math.min(w, h) / 2.4} fill="var(--accent)" />;
   }
-  // A shape's own outline where it has a simple one (a logo is made of rings, discs and
-  // diamonds); an outlined shape (no fill) drawn as its line alone.
+  // A shape's own outline where it has a simple one (rings, discs and diamonds); an outlined shape (no fill) drawn as its line alone.
   const outlined = el.type === 'shape' && el.fillColor === 'transparent';
   const paint = {
     fill: 'var(--accent)',

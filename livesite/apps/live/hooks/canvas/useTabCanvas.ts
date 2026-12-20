@@ -8,7 +8,6 @@
 // `checkpointBurst` (see useBurstCheckpoint).
 
 import {
-  pageKindOf,
   pageLockRefuses,
   pagesGivenNewPageBackground,
   pagesOf,
@@ -255,13 +254,12 @@ export function useTabCanvas(deps: TabCanvasDeps) {
     track('Tab', 'Changed', patch === null ? 'NewPageBackgroundCarried' : 'NewPageBackground');
   };
 
-  // Apply to All: every page of the tab but a photo page given that background, re-inked, as one undo step; a
-  // locked page keeps its own, and a notice says what it did.
+  // Apply to All: every page of the tab given that background, re-inked, as one undo step; a locked page keeps its
+  // own, and a notice says what it did.
   const applyNewPageBackgroundToEveryPage = () => {
     if (editsBlocked) return;
     const pages = pagesOf(activeTab);
-    const painted = pages.filter((p) => pageKindOf(p) !== 'photo');
-    const kept = painted.filter((p) => pageLockRefuses(pages, p.id)).length;
+    const kept = pages.filter((p) => pageLockRefuses(pages, p.id)).length;
     track('Tab', 'Changed', 'NewPageBackgroundToEveryPage');
     commitTabs((ts) =>
       ts.map((t) => {
@@ -271,7 +269,7 @@ export function useTabCanvas(deps: TabCanvasDeps) {
         return out.tab;
       }),
     );
-    notify?.(everyPageMessage(painted.length - kept, kept));
+    notify?.(everyPageMessage(pages.length - kept, kept));
   };
 
   return {

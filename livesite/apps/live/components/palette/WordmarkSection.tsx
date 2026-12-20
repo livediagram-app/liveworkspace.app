@@ -1,7 +1,7 @@
 'use client';
 
-// The Wordmark section of a text element's Text flyout on a logo page (docs/specs/007-editor/
-// logo-pages.md "Wordmark type"): Tracking, Weight, Case and Arc. Tiles hover-preview and commit on
+// The Wordmark section of a text element's Text flyout (docs/specs/009-elements/type-and-shape-tools.md
+// "Wordmark type"): Tracking, Weight, Case and Arc. Tiles hover-preview and commit on
 // a press; the sliders preview as they move and commit once when let go, so a drag is one undo step.
 import type { ReactNode } from 'react';
 import {

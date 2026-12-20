@@ -90,14 +90,9 @@ describe('EditorSearchPanel', () => {
       render(<EditorSearchPanel />);
       return (panelProps.current?.paletteItems as { id: string }[] | undefined)?.map((i) => i.id);
     };
-    const logo = itemIds('logo');
-    expect(logo).toContain('tile:logo:pen');
-    expect(logo).not.toContain('shape:bar-chart');
     const wireframe = itemIds('wireframe');
     expect(wireframe).toContain('shape:square:wf-button');
-    expect(wireframe).not.toContain('tile:logo:pen');
-    // A model tab's strip holds the 3D tools in place of the palette: nothing from it to add.
-    expect(itemIds('model')).toBeUndefined();
-    expect(panelProps.current?.onAddPaletteItem).toBeUndefined();
+    expect(wireframe).not.toContain('tile:concepts:onion');
+    expect(panelProps.current?.onAddPaletteItem).toBeDefined();
   });
 });

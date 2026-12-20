@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The Component menu section, Make Component and the In This Design band (docs/specs/009-elements/components.md),
+// The Component menu section, Make Component and the In This Site band (docs/specs/009-elements/components.md),
 // and the share roles on each: only an Editor makes, places, overrides, detaches or edits.
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -225,11 +225,11 @@ describe('Make Component', () => {
   });
 });
 
-describe('In This Design', () => {
-  it("shows the design's mains to an Editor and places one on a click", () => {
+describe('In This Site', () => {
+  it("shows the site's mains to an Editor and places one on a click", () => {
     const a = withEditor(true, [main, { ...main, id: 'gone', name: 'Old', archived: true }]);
     render(<DesignComponentsBand />);
-    expect(screen.getByText('In This Design')).toBeTruthy();
+    expect(screen.getByText('In This Site')).toBeTruthy();
     expect(screen.queryByText('Old')).toBeNull();
     fireEvent.click(screen.getByText('Header'));
     expect(a.placeInstance).toHaveBeenCalledWith('m');
@@ -238,7 +238,7 @@ describe('In This Design', () => {
   it("heads the category flyout as its first group, the flyout's own heading", () => {
     const a = withEditor(true, [main]);
     render(<DesignComponentsBand variant="flyout" />);
-    const heading = screen.getByRole('heading', { name: /In This Design/ });
+    const heading = screen.getByRole('heading', { name: /In This Site/ });
     expect(heading.tagName).toBe('H4');
     expect(heading.textContent).toContain('1');
     fireEvent.click(screen.getByText('Header'));

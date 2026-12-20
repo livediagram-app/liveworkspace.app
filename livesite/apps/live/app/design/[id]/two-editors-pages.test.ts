@@ -10,7 +10,7 @@ import { prepareTabSave } from './tab-save-flow';
 // the room hands each the other's ops, and the store takes both saves in either order. Every screen and the store
 // must end holding both pages.
 
-const logo = (id: string): Page => ({ id, orientation: 'landscape' });
+const page = (id: string): Page => ({ id, orientation: 'landscape' });
 const box = (id: string): Element => ({
   id,
   type: 'shape',
@@ -20,7 +20,7 @@ const box = (id: string): Element => ({
   width: 10,
   height: 10,
 });
-const tab = (over: Partial<Tab>): Tab => ({ id: 't1', name: 'Logos', elements: [], ...over });
+const tab = (over: Partial<Tab>): Tab => ({ id: 't1', name: 'Pages', elements: [], ...over });
 
 type Editor = { screen: Tab[]; baseline: Tab[] };
 
@@ -61,11 +61,11 @@ const pageIds = (t: Tab) => (t.pages ?? []).map((p) => p.id);
 
 describe('two Editors at once (#669)', () => {
   it('adding a page each keep both pages, live and after a reload, in one order', () => {
-    const base = tab({ pages: [logo('p1'), logo('p2')] });
+    const base = tab({ pages: [page('p1'), page('p2')] });
     const out = race(
       base,
-      tab({ pages: [logo('p1'), logo('p2'), logo('pA')] }),
-      tab({ pages: [logo('p1'), logo('p2'), logo('pB')] }),
+      tab({ pages: [page('p1'), page('p2'), page('pA')] }),
+      tab({ pages: [page('p1'), page('p2'), page('pB')] }),
     );
     const both = ['p1', 'p2', 'pA', 'pB'];
     expect(pageIds(out.gwen)).toEqual(both);
@@ -76,30 +76,30 @@ describe('two Editors at once (#669)', () => {
   });
 
   it('keep both pages when one add rides a whole-tab op (a page with many elements)', () => {
-    const base = tab({ pages: [logo('p1')] });
+    const base = tab({ pages: [page('p1')] });
     const many = Array.from({ length: EL_OP_BROADCAST_LIMIT + 1 }, (_, i) => box(`e${i}`));
     const out = race(
       base,
-      tab({ pages: [logo('p1'), logo('pA')], elements: many }),
-      tab({ pages: [logo('p1'), logo('pB')] }),
+      tab({ pages: [page('p1'), page('pA')], elements: many }),
+      tab({ pages: [page('p1'), page('pB')] }),
     );
     expect(pageIds(out.hugo)).toEqual(['p1', 'pA', 'pB']);
     expect(pageIds(out.gwen)).toEqual(['p1', 'pA', 'pB']);
   });
 
   it("take an older sender's page list whole, as before the steps", () => {
-    const mine = tab({ pages: [logo('p1'), logo('pA')] });
+    const mine = tab({ pages: [page('p1'), page('pA')] });
     const op: RoomOp = {
       kind: 'tab-meta',
       tabId: 't1',
-      patch: { pages: [logo('p1'), logo('pB')] },
+      patch: { pages: [page('p1'), page('pB')] },
     };
     expect(pageIds(applyRoomOpToTabs([mine], op)[0]!)).toEqual(['p1', 'pB']);
   });
 
   it('a page added and deleted across two quick saves stays deleted for the store', () => {
-    const base = tab({ pages: [logo('p1')] });
-    const first = tab({ pages: [logo('p1'), logo('pX')] });
+    const base = tab({ pages: [page('p1')] });
+    const first = tab({ pages: [page('p1'), page('pX')] });
     const second = prepareTabSave(base, base, undefined, first);
     const stored = mergeSaveOverStored(first, base, readTabSaveChanges(second.changes)!);
     expect(pageIds(stored)).toEqual(['p1']);

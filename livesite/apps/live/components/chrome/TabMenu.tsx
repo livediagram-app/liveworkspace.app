@@ -25,7 +25,7 @@ export function TabMenu({
       words={{ item: 'tab', holder: 'design' }}
       split={split}
       copyTo={{
-        label: 'Add to Design',
+        label: 'Add to Site',
         disabled: otherDesigns.length === 0,
         picker: (close) => (
           <AddTabToDesignDialog

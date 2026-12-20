@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { createText, layOutPages, type Element, type Page } from '@livesite/design';
 import { usePageView } from './usePageView';
 
-const page: Page = { id: 's', orientation: 'landscape', kind: 'logo', size: 'logo' };
+const page: Page = { id: 's', orientation: 'landscape', size: 'a4' };
 const plain = layOutPages([page]);
 const filled = layOutPages([
   { ...page, background: { fill: { kind: 'solid', color: '#ffffff' } } },

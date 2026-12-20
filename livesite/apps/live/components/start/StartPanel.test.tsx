@@ -43,15 +43,15 @@ describe('a start search, best match first', () => {
 
   it('leads with the template whose name is what was typed, and lists it once', () => {
     const { search } = pages();
-    fireEvent.change(search, { target: { value: 'logo' } });
+    fireEvent.change(search, { target: { value: 'portfolio' } });
     const best = screen.getByRole('region', { name: 'Best Match' });
     const first = best.querySelector('[data-start-card]')!.getAttribute('data-start-card');
-    expect(first).toBe('logo-design');
-    expect(document.querySelectorAll('[data-start-card="logo-design"]')).toHaveLength(1);
-    // Before the groups, Branding's logo explorations among them.
-    expect(sections().indexOf('Best Match')).toBeLessThan(sections().indexOf('Branding'));
+    expect(first).toBe('wireframe-portfolio');
+    expect(document.querySelectorAll('[data-start-card="wireframe-portfolio"]')).toHaveLength(1);
+    // Before any group: the one portfolio template is in Best Match, so no group repeats it.
+    expect(sections()[0]).toBe('Best Match');
     fireEvent.keyDown(search, { key: 'ArrowDown' });
-    expect(document.activeElement?.getAttribute('data-start-card')).toBe('logo-design');
+    expect(document.activeElement?.getAttribute('data-start-card')).toBe('wireframe-portfolio');
   });
 
   it('has no Best Match when no name begins with the words', () => {
@@ -119,8 +119,6 @@ describe('the chosen rail count', () => {
     expect(badge.style.color).toBe(`rgb(${r}, ${g}, ${b})`);
     const pill = over(over(palette.card, palette.focus, 0.14), palette.focus, 0.22);
     expect(contrastRatio(palette.text, pill)).toBeGreaterThanOrEqual(4.5);
-    // The accent it replaced, for the record: under AA on the same pill.
-    expect(contrastRatio(palette.focus, pill)).toBeLessThan(4.5);
   });
 
   // The chosen row's name: the accent on its 14% tint over the card. Brand blue there read 3.4:1 in light.

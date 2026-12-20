@@ -15,7 +15,7 @@ const pages = layOutPages([
     device: 'iphone',
     locked: true,
   },
-  { id: 'd', orientation: 'portrait', kind: 'logo', size: 'logo' },
+  { id: 'd', orientation: 'landscape', kind: 'wireframe', size: 'device', device: 'browser' },
 ] as Page[]);
 
 describe('the Contents list', () => {
@@ -26,7 +26,7 @@ describe('the Contents list', () => {
       [1, 'Cover', 'Page · A4 Portrait'],
       [2, 'Page 2', 'Page · A4 Landscape'],
       [3, 'Page 3', 'Wireframe · iPhone'],
-      [4, 'Page 4', 'Logo'],
+      [4, 'Page 4', 'Wireframe · Browser'],
     ]);
     expect(rows[2]!.locked).toBe(true);
     expect(rows[1]!.aspect).toBeGreaterThan(1.4);

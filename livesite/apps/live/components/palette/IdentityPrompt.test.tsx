@@ -25,7 +25,7 @@ describe('IdentityPrompt', () => {
     expect(screen.getByRole('heading', { name: "Welcome to 'API sketch'" })).toBeTruthy();
     cleanup();
     prompt();
-    expect(screen.getByRole('heading', { name: 'Welcome to this design' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Welcome to this site' })).toBeTruthy();
   });
 
   // A Viewer was told its name would show on its comments, which it can never write.

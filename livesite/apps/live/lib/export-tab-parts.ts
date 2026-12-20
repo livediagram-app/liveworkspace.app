@@ -10,7 +10,7 @@ import type { MotionFrameCache } from './page-motion-canvas';
 // Shared options for the image exports (PNG / SVG / PDF). `pattern` paints the tab's backdrop pattern (grid / dots /
 // …); on by default, the user can switch it off in the Export dialog.
 // `images` carries pre-loaded bitmaps (keyed by imageId) so image / avatar
-// elements embed their photo instead of a placeholder; absent ids (or no map)
+// elements embed their picture instead of a placeholder; absent ids (or no map)
 // fall back to the placeholder. Build it with loadTabImages (export-tab-images).
 // `hiddenLayers` INCLUDES layers the user has hidden (docs/specs/006-design/layers.md); off by default
 // so the export matches what the canvas shows.
@@ -30,9 +30,6 @@ export type ImageExportOpts = {
   // frame becomes exactly its sheet, painted with its background; the tab's own
   // backdrop does not apply.
   page?: LaidOutPage;
-  // A logo page's plain paper left see-through (docs/specs/007-editor/logo-pages.md "Export"):
-  // PNG and SVG pass it, PDF never does.
-  transparentPaper?: boolean;
   // Slides' animated backgrounds painted so far in this export, so a background repeated across a
   // deck is painted once (lib/page-motion-canvas.ts). Absent, each page paints its own.
   motionFrames?: MotionFrameCache;
@@ -51,10 +48,6 @@ export type ImageExportOpts = {
   padding?: number;
   transparent?: boolean;
   surface?: CanvasSurface;
-  // A photo page's elements alone (docs/specs/031-photo/photo-pages.md "Elements on top"): the page's own paint (its
-  // picture's preview, or the checkerboard while there is none) left out, as a Photo export draws them over the
-  // photo's full-size composite. Only a photo page passes it: a device's paint holds its screen's clip.
-  elementsOnly?: boolean;
   // A picture's URL by image id, in place of `images` (the SVG alone): Prototype mode draws a screen from the canvas's
   // own image sources rather than loading every picture's bytes (docs/specs/007-editor/wireframe-pages.md "Prototype
   // mode").

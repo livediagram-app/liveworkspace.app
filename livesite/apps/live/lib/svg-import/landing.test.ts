@@ -8,11 +8,9 @@ import { svgAwareImporters } from './dialog-runners';
 import { landingBox, landingPage } from './landing';
 import { emptySvgReport, svgReportLines, svgReportToast } from './report';
 
-const pages = layOutPages([
-  { id: 'a', size: 'logo' } as Page,
-  { id: 'b', size: 'logo' } as Page,
-  { id: 'c', size: 'logo' } as Page,
-]);
+const pages = layOutPages(
+  ['a', 'b', 'c'].map((id): Page => ({ id, orientation: 'portrait', size: 'a4' })),
+);
 
 describe('landingPage', () => {
   it('takes the page under the drop point first', () => {
@@ -56,7 +54,7 @@ describe('landingBox', () => {
 
 describe('detect', () => {
   it('tells an SVG file by its type or name', () => {
-    expect(isSvgFile({ name: 'logo.SVG', type: '' })).toBe(true);
+    expect(isSvgFile({ name: 'mark.SVG', type: '' })).toBe(true);
     expect(isSvgFile({ name: 'x', type: 'image/svg+xml' })).toBe(true);
     expect(isSvgFile({ name: 'x.png', type: 'image/png' })).toBe(false);
   });

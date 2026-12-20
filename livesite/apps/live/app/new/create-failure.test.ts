@@ -4,7 +4,7 @@ import { createFailureCopy, createIdsFor } from './create-failure';
 
 // The card a failed create on /new shows (docs/specs/007-editor/new-design-route.md "Placement
 // rides the create"): a refused placement will not clear on a retry, so it says why and offers
-// another place; anything else keeps the connection copy and Try again.
+// another place; anything else keeps the connection copy and Try Again.
 
 const refused = (code: string, status = 400) => new ApiError('create design', status, code);
 
@@ -13,10 +13,10 @@ describe('createFailureCopy', () => {
     expect(createFailureCopy(new TypeError('Failed to fetch'))).toEqual({
       action: 'retry',
       eyebrow: 'Connection error',
-      title: 'Couldn’t create the design',
+      title: 'Couldn’t create the site',
       message:
-        'We couldn’t reach the server to create your design. Check your connection and try again.',
-      actionLabel: 'Try again',
+        'We couldn’t reach the server to create your site. Check your connection and try again.',
+      actionLabel: 'Try Again',
     });
   });
 
@@ -28,7 +28,7 @@ describe('createFailureCopy', () => {
     [
       'team_forbidden',
       403,
-      'You’re not a member of that team, so the design can’t be filed in its library.',
+      'You’re not a member of that team, so the site can’t be filed in its library.',
     ],
     ['folder_not_found', 404, 'That folder no longer exists, or isn’t yours.'],
     [
@@ -36,14 +36,14 @@ describe('createFailureCopy', () => {
       400,
       'That folder belongs to a different space from the one you chose.',
     ],
-    ['placement_invalid', 400, 'That isn’t a place a design can be filed.'],
+    ['placement_invalid', 400, 'That isn’t a place a site can be filed.'],
   ])('says why a %s placement was refused', (code, status, message) => {
     expect(createFailureCopy(refused(code, status))).toEqual({
       action: 'choose',
       eyebrow: 'Placement refused',
-      title: 'Couldn’t file the design there',
+      title: 'Couldn’t file the site there',
       message,
-      actionLabel: 'Choose another place',
+      actionLabel: 'Choose Another Place',
     });
   });
 });

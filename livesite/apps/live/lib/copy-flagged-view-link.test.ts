@@ -62,7 +62,7 @@ describe('copyFlaggedViewLink', () => {
   it('says so when the links cannot be read or the clipboard refuses', async () => {
     const unread = input({ listShareLinks: vi.fn(async () => Promise.reject(new Error('x'))) });
     expect(await copyFlaggedViewLink(unread)).toBe(false);
-    expect(unread.toast.error).toHaveBeenCalledWith('Couldn’t read the design’s links. Try again.');
+    expect(unread.toast.error).toHaveBeenCalledWith('Couldn’t read the site’s links. Try again.');
 
     const refused = input({
       sessionShareCode: 'visit',

@@ -10,9 +10,6 @@ import { useMarkerPens } from '@/hooks/canvas/useMarkerPens';
 import { usePathCommits } from '@/hooks/canvas/usePathCommits';
 import { useCanvasEraser } from '@/hooks/canvas/useCanvasEraser';
 import { checklistDeltaFor } from '@livesite/design';
-import { usePhotoEditor } from '@/hooks/editor/usePhotoEditor';
-import { useModelEditor } from '@/hooks/editor/useModelEditor';
-import { useLogoEditor } from '@/hooks/editor/useLogoEditor';
 import { useCellLinkPicker } from '@/hooks/canvas/useCellLinkPicker';
 import { useEditorImages } from '@/hooks/canvas/useEditorImages';
 import { useEditorNotes } from '@/hooks/canvas/useEditorNotes';
@@ -34,8 +31,8 @@ import type { EditorHistory } from './useEditorUndoState';
 import type { EditorPersistence } from './useEditorPersistence';
 import type { EditorTabs } from './useEditorTabs';
 
-// Making and changing elements: the selection and placement helpers, the checklist tick, images, notes, logo and
-// photo pages, drawing and the Path tool, palette creation, inline icons, table cell links, the structural
+// Making and changing elements: the selection and placement helpers, the checklist tick, images, notes,
+// drawing and the Path tool, palette creation, inline icons, table cell links, the structural
 // selection actions, and the marker pens and eraser.
 //
 // One slice of useEditorState (../useEditorState.ts), which calls the slices in order and passes each the ones
@@ -67,18 +64,7 @@ export function useEditorElements({
   tabsSlice: EditorTabs;
   persistenceSlice: EditorPersistence;
 }) {
-  const {
-    embedMode,
-    workbenchMode,
-    historyDepth,
-    historyBranch,
-    undoHistory,
-    redoHistory,
-    tickTabs,
-    commitTabs,
-    markCheckpoint,
-    cancelToCheckpoint,
-  } = designSlice;
+  const { embedMode, workbenchMode, commitTabs, markCheckpoint } = designSlice;
   const {
     activeId,
     readSelection,
@@ -95,13 +81,12 @@ export function useEditorElements({
     applyElementDelta,
     userPreferences,
     setUserPreferences,
-    toast,
     designId,
     isReadOnly,
     participant,
   } = sessionSlice;
-  const { photoPresence, activeTab } = collaborationSlice;
-  const { viewport, zoomRef, getViewportCenter, getViewportCanvasRect } = viewportSlice;
+  const { activeTab } = collaborationSlice;
+  const { zoomRef, getViewportCenter } = viewportSlice;
   const { lockedByOther } = commentsSlice;
   const { pagesMode, editsBlocked, pictureBlocked, structureBlocked, commit } = pagesSlice;
   const { styleMemory, layerLockedIds, layerInertIds, createBlocked, structureCreateBlocked } =
@@ -215,62 +200,6 @@ export function useEditorElements({
   // commit handlers). beginDrawIfEnabled short-circuits the palette
   // adds below into draw mode; the rest is consumed by the Canvas +
   // keyboard hook. See useShapeDrawing.
-  // Logo pages (docs/specs/007-editor/logo-pages.md): the mirror-aware draw commit, the logo tools,
-  // previews, Combine and the keyline snaps. See useLogoEditor.
-  const logo = useLogoEditor({
-    pagesModeView: pagesMode,
-    pages: pagesMode.pages,
-    activeTab,
-    commit,
-    currentSelectionIds,
-    setSelectedId,
-    setMultiSelectedIds,
-    prefs: userPreferences,
-    setPrefs: setUserPreferences,
-    selfId: selfParticipant.id,
-    toast,
-    readOnly: isReadOnly,
-    getZoom: () => zoomRef.current,
-  });
-  const { canCombine, combineSelected, canTidyUp, tidyUpSelected } = logo;
-  // Photo pages (docs/specs/031-photo/photo-pages.md): the page in focus, its editing session, the
-  // History and the previews. See usePhotoEditor.
-  const photoEditor = usePhotoEditor({
-    pagesModeView: logo.view,
-    pages: pagesMode?.pages ?? null,
-    activeTab,
-    commitTabs,
-    tickTabs,
-    markCheckpoint,
-    cancelToCheckpoint,
-    undo: undoHistory,
-    redo: redoHistory,
-    depth: historyDepth,
-    branch: historyBranch,
-    visibleRect: getViewportCanvasRect,
-    viewport,
-    scope: imageContext ?? null,
-    canEdit: participant.can.photoEdit && !isReadOnly,
-    canInspect: participant.can.photoInspect,
-    presence: photoPresence.presence,
-    toast,
-    requestFit: viewportSlice.requestFit,
-  });
-  // Model pages (docs/specs/032-model/model-pages.md): the page in focus, the 3D runtime and its edits. See
-  // useModelEditor.
-  const modelEditor = useModelEditor({
-    scope: imageContext ?? null,
-    pagesModeView: photoEditor.view,
-    pages: pagesMode?.pages ?? null,
-    activeTab,
-    commitTabs,
-    tickTabs,
-    markCheckpoint,
-    visibleRect: getViewportCanvasRect,
-    viewport,
-    canEdit: participant.can.modelEdit && !isReadOnly,
-    toast: (m: string, kind?: 'done') => (kind === 'done' ? toast.success(m) : toast.warning(m)),
-  });
   const {
     pendingDraw,
     beginDraw,
@@ -289,7 +218,7 @@ export function useEditorElements({
     canvasTool,
     setCanvasTool,
     activeTab,
-    commit: logo.drawCommit,
+    commit,
     setSelectedId,
     setMultiSelectedIds,
     setEditingId,
@@ -307,7 +236,7 @@ export function useEditorElements({
   // The Path tool (docs/specs/023-draw-mode/path-tool.md): a drawn path, a continued one, an edit.
   const { commitPath, commitPathEdit } = usePathCommits({
     editsBlocked: structureCreateBlocked,
-    commit: logo.drawCommit,
+    commit,
     elements: () => activeTab.elements,
     styleNewElement: styleMemory.styleNewElement,
     setSelectedId,
@@ -414,7 +343,7 @@ export function useEditorElements({
   });
 
   // The three markers' colours and widths (docs/specs/023-draw-mode/drawing-tools.md "Markers"),
-  // device-local, for a logo page's Draw and the Quick Style bar's marker rows.
+  // device-local, for the Quick Style bar's marker rows.
   const markerPens = useMarkerPens();
 
   // Eraser canvas tool (docs/specs/008-canvas/canvas-and-palette.md): press / drag to delete any element the
@@ -450,13 +379,6 @@ export function useEditorElements({
     openNote,
     closeNote,
     setNote,
-    logo,
-    canCombine,
-    combineSelected,
-    canTidyUp,
-    tidyUpSelected,
-    photoEditor,
-    modelEditor,
     pendingDraw,
     beginDraw,
     commitDraw,

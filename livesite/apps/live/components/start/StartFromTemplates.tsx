@@ -9,19 +9,13 @@ import { DeviceGlyph } from '@/components/canvas/wireframe/DeviceGlyph';
 import { useEffect, useMemo, useState } from 'react';
 import { lucideGlyph } from '@livesite/ui';
 import {
-  lucideHeartPulse,
-  lucideImage,
+  lucideBriefcase,
   lucideLightbulb,
-  lucideMessageCircle,
-  lucideMusic,
-  lucidePackage,
-  lucidePlane,
-  lucideRocket,
-  lucideShapes,
-  lucideShoppingBag,
+  lucideNewspaper,
+  lucidePalette,
   lucideSquareDashed,
-  lucideSquareKanban,
   lucideStar,
+  lucideTicket,
 } from '@liveworkspace/icons/lucide';
 import type { EditorMode } from '@livesite/design';
 import type { TemplateKind } from '@livesite/templates';
@@ -62,23 +56,16 @@ const glyph = (icon: Parameters<typeof lucideGlyph>[0]) => lucideGlyph(icon, 16)
 const RAIL_ICONS: Readonly<Record<string, ReturnType<typeof lucideGlyph>>> = {
   recommended: glyph(lucideStar),
   'blank-pages': glyph(lucideSquareDashed),
-  branding: glyph(lucideShapes),
-  health: glyph(lucideHeartPulse),
-  media: glyph(lucideMusic),
-  onboarding: glyph(lucideRocket),
-  photos: glyph(lucideImage),
-  // A cube: a thing made in 3D.
-  printing: glyph(lucidePackage),
-  shopping: glyph(lucideShoppingBag),
-  social: glyph(lucideMessageCircle),
-  travel: glyph(lucidePlane),
-  // A browser window, the device a website is for (docs/specs/007-editor/wireframe-pages.md).
-  websites: WebsitesIcon,
-  work: glyph(lucideSquareKanban),
+  business: glyph(lucideBriefcase),
+  portfolio: glyph(lucidePalette),
+  events: glyph(lucideTicket),
+  blog: glyph(lucideNewspaper),
+  // A browser window, the device a landing page is for (docs/specs/007-editor/wireframe-pages.md).
+  landing: LandingIcon,
 };
 const FALLBACK_ICON = glyph(lucideLightbulb);
 
-function WebsitesIcon() {
+function LandingIcon() {
   return <DeviceGlyph device="browser" size={16} />;
 }
 

@@ -20,7 +20,7 @@ type El = Record<string, unknown> & { id: string; type: string; shape?: string }
 
 async function openBoard(page: Page): Promise<void> {
   await page.emulateMedia({ colorScheme: 'dark' });
-  // Its page chosen a Logo: elements are drawn only on a page (fixtures openBlankPage).
+  // Its page chosen a Wireframe: elements are drawn only on a page (fixtures openBlankPage).
   await openBlankPage(page);
 }
 
@@ -233,7 +233,7 @@ test.describe('quick style bar', () => {
     pageErrors,
   }) => {
     await openBoard(page);
-    // A logo page's Draw holds the markers (docs/specs/007-editor/logo-pages.md "The Logo palette").
+    // The palette's Draw holds the markers (docs/specs/023-draw-mode/drawing-tools.md "Markers").
     await (await paletteTile(page, 'Marker 2', 'Draw')).click();
     const bar = quickBar(page);
     await expect(bar).toBeVisible();

@@ -36,8 +36,8 @@ const EditorPage = dynamic(() => import('../../design/[id]/editor-page'), {
   loading: () => <WorkbenchStatus phase={{ phase: 'reading' }} scope="workspace" />,
 });
 
-const CREATE_FAILED = 'Couldn’t create the design. Try again.';
-const DESIGN_TRASHED = 'That design is in the Trash.';
+const CREATE_FAILED = 'Couldn’t create the site. Try again.';
+const DESIGN_TRASHED = 'That site is in the Trash.';
 
 // The place `livesite:open` asks for.
 function placeOfOpen(to: WorkbenchOpenTarget): WorkspacePlace {

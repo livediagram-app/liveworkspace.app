@@ -76,7 +76,6 @@ import type { ToolbarPaletteProps } from './toolbar-palette-props';
 
 export function ToolbarPalette(props: ToolbarPaletteProps) {
   const { canvasTool, themeTint, pendingDraw, leading, besideWidth } = props;
-  const photoInPlace = !!props.photoTools?.inPlaceOfCategories;
   // The phone's row: the strip at the left gutter, beside the menu card when there is one.
   const phoneRow = leading !== undefined;
   const hidden = props.hidden;
@@ -135,7 +134,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
     options: canvasToolOptions,
     value: canvasTool,
     onChange: onCanvasToolChange,
-    offered: props.photoTools?.id !== 'model-tools',
+    offered: true,
     actions: ['zen'],
   });
   // The Library leaves the categories for its own button beside Search.
@@ -194,12 +193,9 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
   // The category bar names its categories while the strip has room for the names (useBarLabels); on a phone,
   // where the bar swipes sideways, always (owner, 2026-11-09: "on mobile, show the labels on the palette categories, its okay, we can scroll"; livehuddle
   // has since 2026-11-07).
-  // A photo page's tool categories in their place name themselves the same way (PhotoToolCategories).
   const fittedLabels = useBarLabels(cardRef, {
-    enabled: (categoryBar || photoInPlace) && !isMobile,
-    categoriesKey: photoInPlace
-      ? (props.photoTools?.id ?? 'photo-tools')
-      : barCategories.map((c) => c.label).join('|'),
+    enabled: categoryBar && !isMobile,
+    categoriesKey: barCategories.map((c) => c.label).join('|'),
     scale,
   });
   const leadingRef = useRef<HTMLDivElement>(null);
@@ -229,16 +225,15 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
   const swipe = phoneRow;
   // The Library's button (libraries.md). On a phone it ends the category row and swipes with it, rather than taking
   // room beside Search for good.
-  const libraryButton =
-    libraryTab && props.photoTools?.library !== false ? (
-      <ToolbarLibraryButton
-        open={library.open}
-        onToggle={toggleLibrary}
-        icon={libraryTab.icon}
-        description={libraryTab.description}
-      />
-    ) : null;
-  const libraryInBar = swipe && categoryBar && !photoInPlace;
+  const libraryButton = libraryTab ? (
+    <ToolbarLibraryButton
+      open={library.open}
+      onToggle={toggleLibrary}
+      icon={libraryTab.icon}
+      description={libraryTab.description}
+    />
+  ) : null;
+  const libraryInBar = swipe && categoryBar;
   const tileLimit = swipe ? Infinity : stripLimit;
   const categoryTiles = category?.tiles;
   const fitted = stripTilesFor(category?.id ?? defaultId, {
@@ -434,9 +429,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                 >
                   {
                     <>
-                      {/* A model tab's 3D view covers the board: the pointer is the view's, so it has no selection
-                          mode (docs/specs/032-model/model-pages.md "One model a tab"). */}
-                      {props.photoTools?.id === 'model-tools' || selectionInDrawer ? null : (
+                      {selectionInDrawer ? null : (
                         <PaletteDropdown
                           ariaLabel="Selection mode"
                           open={selectionModeOpen}
@@ -455,15 +448,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                           options={canvasToolOptions}
                         />
                       )}
-                      {photoInPlace ? (
-                        // Glyphs alone while the strip has no room for the names (useBarLabels).
-                        <span
-                          className="contents"
-                          data-strip-glyphs={fittedLabels ? undefined : ''}
-                        >
-                          {props.photoTools!.node}
-                        </span>
-                      ) : categoryBar ? (
+                      {categoryBar ? (
                         <CategoryBarButtons
                           bar={bar}
                           categories={barCategories}
@@ -504,10 +489,10 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                         </>
                       )}
                       {/* The bar ends on its last category: no divider before the Library and Search, whose colour sets them apart. */}
-                      {categoryBar || photoInPlace ? null : <Divider />}
+                      {categoryBar ? null : <Divider />}
                     </>
                   }
-                  {categoryBar || photoInPlace ? null : (
+                  {categoryBar ? null : (
                     <>
                       <ToolbarStripRail
                         scrollable={swipe}
@@ -550,23 +535,13 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                       ) : null}
                     </>
                   )}
-                  {props.photoTools && !photoInPlace ? (
-                    <>
-                      <Divider />
-                      {props.photoTools.node}
-                    </>
-                  ) : null}
                   {/* Search, last: any element type, this mode's and the others' (docs/specs/007-editor/toolbar-layout.md
                   "Search: every element type"). */}
                   {participant ? null : (
                     <>
                       {libraryInBar ? null : libraryButton}
                       <div ref={searchButtonRef} className="flex">
-                        <ToolbarSearchButton
-                          open={search.open}
-                          onToggle={toggleSearch}
-                          label={photoInPlace ? props.photoTools?.searchLabel : undefined}
-                        />
+                        <ToolbarSearchButton open={search.open} onToggle={toggleSearch} />
                       </div>
                     </>
                   )}
@@ -614,20 +589,16 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                 right={search.right}
                 isMobile={isMobile}
                 scale={scale}
-                label={(photoInPlace && props.photoTools?.searchLabel) || 'Search Elements'}
+                label="Search Elements"
                 dataAttr="data-toolbar-search"
               >
-                {photoInPlace && props.photoTools?.search ? (
-                  props.photoTools.search(() => search.setOpen(false))
-                ) : (
-                  <ToolbarSearchPanel
-                    mode={editorMode}
-                    pagesKind={paletteKind}
-                    actions={tileActions}
-                    pendingDraw={pendingDraw}
-                    tabElements={props.tabElements ?? []}
-                  />
-                )}
+                <ToolbarSearchPanel
+                  mode={editorMode}
+                  pagesKind={paletteKind}
+                  actions={tileActions}
+                  pendingDraw={pendingDraw}
+                  tabElements={props.tabElements ?? []}
+                />
               </StripPopover>
             ) : null}
             {library.open && libraryTab ? (

@@ -5,24 +5,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ShareOfflineGate } from './ShareOfflineGate';
 
 // docs/specs/006-design/offline-mode.md "Sharing a design kept Offline": Share shows the shared Sync screen
-// (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md) offering Sync Design; nothing syncs until it is
+// (liveworkspace/docs/specs/011-workbench/sync-and-sign-in-screens.md) offering Sync Site; nothing syncs until it is
 // pressed, nor before the reader is known; a failure says why and leaves the button to try again.
 afterEach(cleanup);
 
 const syncButton = () =>
-  screen.getByRole<HTMLButtonElement>('button', { name: /Sync Design|Syncing/ });
+  screen.getByRole<HTMLButtonElement>('button', { name: /Sync Site|Syncing/ });
 
 describe('ShareOfflineGate', () => {
   it('shows the Sync screen, naming Share, and syncs nothing by itself', async () => {
     const sync = vi.fn(async () => {});
     render(<ShareOfflineGate onSyncToCloud={sync} onClose={vi.fn()} />);
     await act(async () => {});
-    expect(screen.getByRole('dialog', { name: 'Sync This Design' })).toBeTruthy();
-    expect(screen.getByText('Share This Design')).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Sync This Site' })).toBeTruthy();
+    expect(screen.getByText('Share This Site')).toBeTruthy();
     expect(sync).not.toHaveBeenCalled();
   });
 
-  it('syncs on Sync Design, staying busy until Share swaps the screen out', async () => {
+  it('syncs on Sync Site, staying busy until Share swaps the screen out', async () => {
     let finish!: () => void;
     const sync = vi.fn(() => new Promise<void>((r) => (finish = r)));
     render(<ShareOfflineGate onSyncToCloud={sync} onClose={vi.fn()} />);

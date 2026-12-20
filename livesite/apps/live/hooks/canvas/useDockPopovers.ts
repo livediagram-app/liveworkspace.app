@@ -5,7 +5,7 @@ import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-sca
 
 // The panels that open as popovers off a button: the Toolbar layout's
 // Explorer, from its menu button (docs/specs/007-editor/toolbar-layout.md), and Contents /
-// Collaborate / the Photo panel, from their bottom-right cluster buttons (docs/specs/007-editor/live-app.md). One is open
+// Collaborate, from their bottom-right cluster buttons (docs/specs/007-editor/live-app.md). One is open
 // at a time. This hook owns which (if any), the resolved popover anchor, and
 // the toggle handler. The anchor math is the pure computeDockAnchor (tested
 // in lib/canvas-chrome.test.ts); the DOM-rect reads stay here.
@@ -18,8 +18,6 @@ const POPOVER_WIDTH = 256;
 export const POPOVER_WIDTHS: Partial<Record<string, number>> = {
   // The Contents popover's `w-[380px]` (docs/specs/007-editor/pages-mode.md "Contents").
   contents: 380,
-  // The Photo panel's `w-[360px]` (docs/specs/031-photo/photo-pages.md "The Photo panel").
-  'photo-panel': 360,
   // The Explorer's `w-[60rem]`: its rail beside a pane (docs/specs/013-workspace/explorer-structure.md).
   explorer: 960,
 };
@@ -28,9 +26,7 @@ export type DockPanel =
   | 'explorer'
   | 'collaborate'
   // Pages mode's Contents (docs/specs/007-editor/pages-mode.md "Contents").
-  | 'contents'
-  // A photo page's Photo panel over its button in the Pages strip (docs/specs/031-photo/photo-pages.md "The Photo panel").
-  | 'photo-panel';
+  | 'contents';
 
 export type { DockAnchor };
 
@@ -40,7 +36,6 @@ export type { DockAnchor };
 function trackDockPanelOpened(id: DockPanel): void {
   if (id === 'collaborate') track('UI', 'Opened', 'Collaborate');
   else if (id === 'contents') track('UI', 'Opened', 'PageContents');
-  else if (id === 'photo-panel') track('UI', 'Opened', 'PhotoPanel');
 }
 
 export function useDockPopovers(mainRef: Ref<HTMLElement>) {

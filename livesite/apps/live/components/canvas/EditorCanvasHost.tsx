@@ -191,7 +191,7 @@ export function EditorCanvasHost() {
     themeViewMap(activeTab.theme, appearance),
     // Labels are re-inked against the plain paper (docs/specs/011-theme/light-and-dark.md "A theme never sinks a
     // label into what is behind it"): its words are made on white, the paper as stored and printed, and the dark
-    // editor draws it slate, where a template's dark words (a wireframe's heading, a logo's wordmark) would vanish.
+    // editor draws it slate, where a template's dark words (a wireframe's heading, a site's wordmark) would vanish.
     plainPaper(surface),
     pageView,
   );

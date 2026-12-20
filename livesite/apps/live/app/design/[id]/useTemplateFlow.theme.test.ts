@@ -35,7 +35,7 @@ async function land(tab: Tab): Promise<Tab> {
     }),
   );
   await act(async () => {
-    await result.current.chooseTemplate('logo-design');
+    await result.current.chooseTemplate('wireframe-portfolio');
   });
   return tabs[0]!;
 }
@@ -55,12 +55,12 @@ describe('chooseTemplate theme', () => {
   it("paints a start-panel pick in the tab's own theme", async () => {
     const landed = await land(empty);
     const expected = recolourElementsForTheme(
-      templateTabs('logo-design')[0]!.build(CENTRE.x, CENTRE.y),
+      templateTabs('wireframe-portfolio')[0]!.build(CENTRE.x, CENTRE.y),
       getTheme('slate'),
     );
     expect(strokes(landed)).toEqual(strokes({ ...empty, elements: expected }));
     expect(strokes(landed)).not.toEqual(
-      strokes({ ...empty, elements: templateTabs('logo-design')[0]!.build(0, 0) }),
+      strokes({ ...empty, elements: templateTabs('wireframe-portfolio')[0]!.build(0, 0) }),
     );
     // The backdrop stays the tab's: no theme was picked.
     expect(landed.theme).toBe('slate');

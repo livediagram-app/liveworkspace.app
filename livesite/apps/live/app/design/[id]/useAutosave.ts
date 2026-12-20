@@ -1,5 +1,4 @@
 import type { Dispatch, MutableRefObject, RefObject, SetStateAction } from 'react';
-import { photoUploads } from '@/lib/photo-editor/upload-queue';
 import type { Tab } from '@livesite/design';
 import {
   apiSavedTabDigest,
@@ -99,9 +98,6 @@ const DEPS: AutosaveDeps<
   // Each tab's save is prepared against its last one too, which may still be in flight (tab-save-flow.ts
   // PreparedTabSave), and sends its changes.
   trackPrevious: true,
-  // A photo's pixels go first: the save never names a blob the store lacks
-  // (docs/specs/031-photo/photo-store.md "Committing an edit").
-  beforeTabPut: (tabId) => (photoUploads.pending(tabId) ? photoUploads.whenSettled(tabId) : null),
   notesRevisions: true,
   // A sheet made on this tab may be waiting for it to exist on the server (@liveworkspace/workbench/lib/tab-saved.ts).
   noteTabSaved: (id, tabId) => noteTabSaved(id, tabId),

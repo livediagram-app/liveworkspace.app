@@ -9,8 +9,8 @@ vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => phone.on,
 }));
 
-// A logo page's title-bar opener (Guides, Mirror). Its tooltip repeats its name (packages/ui Tooltip): it said
-// "Guides: on" while the button was named "Guides", and hovering it warned "[tooltip] label is not the accessible
+// A page's title-bar opener (Background, Layouts). Its tooltip repeats its name (packages/ui Tooltip): it once said
+// "Layouts: on" while the button was named "Layouts", and hovering it warned "[tooltip] label is not the accessible
 // name". Whether it is on is the button's aria-pressed and pressed look.
 beforeEach(() => {
   vi.useFakeTimers();
@@ -27,7 +27,7 @@ describe('TitlePopoverButton', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
       <TitlePopoverButton
-        name="Guides"
+        name="Layouts"
         on
         labelled
         className={titleButtonClass}
@@ -37,13 +37,13 @@ describe('TitlePopoverButton', () => {
         body
       </TitlePopoverButton>,
     );
-    const button = screen.getByRole('button', { name: 'Guides' });
+    const button = screen.getByRole('button', { name: 'Layouts' });
     expect(button.getAttribute('aria-pressed')).toBe('true');
     fireEvent.pointerEnter(button, { pointerType: 'mouse' });
     act(() => {
       vi.advanceTimersByTime(1000);
     });
-    expect(screen.getByRole('tooltip').textContent).toBe('Guides');
+    expect(screen.getByRole('tooltip').textContent).toBe('Layouts');
     expect(warn).not.toHaveBeenCalledWith(
       '[tooltip] label is not the accessible name',
       expect.anything(),

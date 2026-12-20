@@ -14,7 +14,7 @@ import { QUICK_STYLE_SIDEBAR_PADDING, quickStyleSidebarFill } from './quick-styl
 const stop = (e: SyntheticEvent) => e.stopPropagation();
 
 // Docked as Contents docks (PageContentsSidebar): opaque, filling its place to the canvas's foot, flush at its left,
-// its top-right corner rounded and its right edge bordered. The Part panel on a model page wears it too.
+// its top-right corner rounded and its right edge bordered.
 export const QUICK_STYLE_SIDEBAR_CLASS =
   'pointer-events-auto flex min-h-0 cursor-default flex-col overflow-hidden rounded-tr-2xl border-r border-t border-slate-200 bg-white text-slate-900 shadow-[4px_0_16px_-8px_rgb(15_23_42/0.12)] motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:-translate-x-3 motion-safe:starting:opacity-0 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100';
 

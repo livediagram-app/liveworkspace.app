@@ -4,7 +4,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   layOutPages,
-  newLogoPage,
+  newWireframePage,
   type ArrowElement,
   type Element,
   type LaidOutPage,
@@ -95,7 +95,7 @@ describe('drawing an arrow with the palette tool', () => {
 
   // docs/specs/007-editor/pages-mode.md "Arrows stay on one page".
   it('never joins a shape on another page', () => {
-    const pages = layOutPages([newLogoPage('p1'), newLogoPage('p2')]);
+    const pages = layOutPages([newWireframePage('p1'), newWireframePage('p2')]);
     const centre = (i: number) => ({
       x: pages[i]!.rect.x + pages[i]!.rect.width / 2,
       y: pages[i]!.rect.y + pages[i]!.rect.height / 2,

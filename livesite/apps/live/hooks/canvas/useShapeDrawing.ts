@@ -294,8 +294,7 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
   // Polygon tool entry (docs/specs/008-canvas/polygon-tool.md): queues the click-to-place-vertices
   // intent. The vertex accumulation lives canvas-side
   // (useCanvasPolygonGesture); this just arms the mode.
-  // The Pen (the Path tool, docs/specs/023-draw-mode/path-tool.md) from a logo page's palette
-  // (docs/specs/007-editor/logo-pages.md "The Logo palette").
+  // The Pen (the Path tool, docs/specs/023-draw-mode/path-tool.md) from the palette.
   const beginPath = () => {
     if (editsBlocked) return;
     beginDraw({ type: 'path' });

@@ -1,7 +1,7 @@
 'use client';
 
-// A marker's palette tile (offered in a logo page's Draw and the Toolbar strip's Search:
-// docs/specs/007-editor/logo-pages.md "The Logo palette"). Pressed, it picks the marker up;
+// A marker's palette tile (offered in the Toolbar strip's Search: docs/specs/007-editor/toolbar-layout.md
+// "Search: every element type"). Pressed, it picks the marker up;
 // pressed again while held, it opens its flyout (colour and width). A change re-arms the held
 // marker, so the next stroke is in it.
 import { useContext, useState } from 'react';

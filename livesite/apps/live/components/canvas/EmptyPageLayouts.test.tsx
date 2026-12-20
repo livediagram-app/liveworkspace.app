@@ -1,47 +1,22 @@
 // @vitest-environment jsdom
 
-// An empty page's layout card (docs/specs/007-editor/pages-mode.md "Layouts"); a logo page's
-// adds Start From Scratch (docs/specs/007-editor/logo-pages.md "Logo layouts").
+// An empty page's layout card (docs/specs/007-editor/pages-mode.md "Layouts").
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { layOutPages, newLogoPage } from '@livesite/design';
+import { layOutPages, newWireframePage } from '@livesite/design';
 import { EmptyPageLayouts } from './EmptyPageLayouts';
 
 afterEach(() => cleanup());
 
 describe('EmptyPageLayouts', () => {
-  it('offers Start From Scratch on a logo page, starting it blank (not merely hiding the card)', () => {
-    const [page] = layOutPages([newLogoPage('l')]);
-    const onHide = vi.fn();
-    const onBlank = vi.fn();
-    render(
-      <EmptyPageLayouts
-        page={page!}
-        zoom={1}
-        onApply={vi.fn()}
-        onHide={onHide}
-        onBlank={onBlank}
-      />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Start From Scratch' }));
-    expect(onBlank).toHaveBeenCalled();
-    expect(onHide).not.toHaveBeenCalled();
-  });
-
   it('hides on Escape pressed inside the card, keeping the press from the canvas', () => {
-    const [page] = layOutPages([newLogoPage('l')]);
+    const [page] = layOutPages([newWireframePage('w')]);
     const onHide = vi.fn();
     const onCanvasKey = vi.fn();
     render(
       <div onKeyDown={onCanvasKey}>
-        <EmptyPageLayouts
-          page={page!}
-          zoom={1}
-          onApply={vi.fn()}
-          onHide={onHide}
-          onBlank={vi.fn()}
-        />
+        <EmptyPageLayouts page={page!} zoom={1} onApply={vi.fn()} onHide={onHide} />
       </div>,
     );
     const hide = screen.getByRole('button', { name: 'Hide' });
@@ -54,7 +29,7 @@ describe('EmptyPageLayouts', () => {
   });
 
   it('hands the focus to the canvas when Escape or Hide puts the card away', () => {
-    const [page] = layOutPages([newLogoPage('l')]);
+    const [page] = layOutPages([newWireframePage('w')]);
     // The host takes the card away once it is hidden, as CanvasPages does.
     function Host() {
       const [shown, setShown] = useState(true);
@@ -66,7 +41,6 @@ describe('EmptyPageLayouts', () => {
               zoom={1}
               onApply={vi.fn()}
               onHide={() => setShown(false)}
-              onBlank={vi.fn()}
             />
           ) : null}
         </main>
@@ -82,19 +56,5 @@ describe('EmptyPageLayouts', () => {
     render(<Host />);
     fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
     expect(document.activeElement).toBe(screen.getByRole('main', { name: 'Canvas' }));
-  });
-
-  it('offers no Start From Scratch on an infographic page', () => {
-    const [page] = layOutPages([{ id: 'i', orientation: 'portrait' }]);
-    render(
-      <EmptyPageLayouts
-        page={page!}
-        zoom={1}
-        onApply={vi.fn()}
-        onHide={vi.fn()}
-        onBlank={vi.fn()}
-      />,
-    );
-    expect(screen.queryByRole('button', { name: 'Start From Scratch' })).toBeNull();
   });
 });

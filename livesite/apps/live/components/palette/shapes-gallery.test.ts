@@ -26,7 +26,7 @@ const sidesOf = (tiles: readonly { id: string }[]) => {
 };
 
 describe('the Shapes gallery’s sides', () => {
-  it.each(['design', 'wireframe', 'logo'] as const)(
+  it.each(['design', 'wireframe'] as const)(
     'offers Basic, Flowchart and Other on a %s page',
     (kind) => {
       const shapes = paletteCategoriesFor('pages', { pagesKind: kind }).find(

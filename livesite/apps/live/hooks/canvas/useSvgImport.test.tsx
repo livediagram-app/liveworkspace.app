@@ -15,7 +15,7 @@ import {
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/telemetry', () => ({ track, titleCaseType: (s: string) => s }));
 
-const pages = layOutPages([{ id: 'p1', size: 'logo' } as Page]);
+const pages = layOutPages([{ id: 'p1', orientation: 'portrait', size: 'a4' } satisfies Page]);
 const svg = (body: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${body}</svg>`;
 const TWO = svg(

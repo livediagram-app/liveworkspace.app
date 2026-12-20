@@ -13,7 +13,7 @@ import {
 // The worker's exact 401 is replayed on the tab PUT, since no signed-in session
 // exists in the e2e stack; lifting it proves the next edit saves again.
 test('a save refused as unauthenticated says so, then recovers', async ({ page, pageErrors }) => {
-  // Its page chosen a Logo first, its save awaited, so the squares below have a page to land on.
+  // Its page chosen a Wireframe first, its save awaited, so the squares below have a page to land on.
   await openBlankPage(page);
   const canvas = page.locator('[data-canvas-a11y-root]');
   const tabWrites = '**/api/designs/*/tabs/*';

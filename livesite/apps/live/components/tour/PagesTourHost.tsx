@@ -30,20 +30,15 @@ import {
 } from '@liveworkspace/workbench/components/tour/tour-offer';
 import { useStartPanelOpen } from '@liveworkspace/workbench/components/start/start-panel-open';
 import { helpArticleHref } from '@/lib/help-articles';
-import { useLogoCombineDemo } from './useLogoCombineDemo';
-import { clearCombineDemo } from './logo-combine-demo';
 
-// The telemetry `type` of a step view, naming its track: ('logo', 'add-page') → 'PagesTourStepLogoAddPage'.
+// The telemetry `type` of a step view, naming its track: ('wireframe', 'add-page') → 'PagesTourStepWireframeAddPage'.
 export function pagesTourStepTelemetryType(kind: PageKind, stepId: string): string {
   return stepTelemetryType('PagesTourStep', `${kind}-${stepId}`);
 }
 
 // Each track's card names its page kind, never the mode.
 const EYEBROW: Record<PageKind, string> = {
-  logo: 'Logo tour',
   wireframe: 'Wireframe tour',
-  photo: 'Photo tour',
-  model: '3D Model tour',
 };
 
 // Orchestrates the Pages tour (docs/specs/007-editor/pages-tour.md). Mounted once in EditorView beside TourHost.
@@ -52,8 +47,6 @@ const EYEBROW: Record<PageKind, string> = {
 // page most on screen, a kind they have not taken first, its kind picking the track and its steps loading then. It
 // never starts or prompts on its own.
 export function PagesTourHost() {
-  // The Logo track's Combine demonstration acts on this editor (logo-combine-demo.ts).
-  useLogoCombineDemo();
   const ctx = useEditorContext();
   const [subject, setSubject] = useState<TourPage>({ pageId: '', kind: 'wireframe' });
   const apiRef = useLatest<PageTourApi>({ pageId: subject.pageId, ...PAGE_PANEL });
@@ -90,11 +83,7 @@ export function PagesTourHost() {
   // Read through pagesOf, as the canvas reads them, so a malformed stored entry is skipped rather than throwing;
   // a tab that stores no pages has no page to tour.
   const stored = ctx.activeTab.pages;
-  // A 3D model page has no tour: its tools explain themselves, and Learn stays out of the model's way.
-  const pages =
-    Array.isArray(stored) && stored.length > 0
-      ? pagesOf(ctx.activeTab).filter((p) => p.kind !== 'model')
-      : [];
+  const pages = Array.isArray(stored) && stored.length > 0 ? pagesOf(ctx.activeTab) : [];
   // A page whose kind is chosen: the first page's own kind choice is no page to tour yet.
   const anyChosen = pages.some((p) => !!p.kind);
   // Taken: every kind chosen on the tab is in the synced record its Settings rows read, so the button leaves until
@@ -112,8 +101,6 @@ export function PagesTourHost() {
   };
 
   const endTour = (outcome: TourOutcome) => {
-    // What a step placed to show something (the Logo track's Combine shapes) goes however the tour ended.
-    clearCombineDemo();
     markTaken(subject.kind);
     debugLog('[pages-tour] end', { outcome, kind: subject.kind });
     track('UI', 'Ended', outcome === 'completed' ? 'PagesTourCompleted' : 'PagesTourSkipped');

@@ -59,7 +59,6 @@ import {
 } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import {
   MenuAccordionSection,
-  MenuActionRow,
   MenuGroupSeparator,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
@@ -74,7 +73,6 @@ import { quickBarItems } from './ElementMenuQuickBar';
 import { ResourcesMenuGlyph } from '@liveworkspace/workbench/components/palette/element-resources';
 import { MenuDialogSection } from '@liveworkspace/workbench/components/primitives/MenuDialogSection';
 import { ElementAppearanceSections } from './ElementAppearanceSections';
-import { MirrorCopyGlyph } from '@/components/canvas/logo-glyphs';
 import { AlignLeftGlyph, AlignRows } from '@liveworkspace/workbench/components/canvas/AlignMenu';
 import { MultiSelectionContextMenu } from './MultiSelectionContextMenu';
 
@@ -334,14 +332,6 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
               onAlign={(action) => runAndClose(() => props.onAlign!(action))()}
             />
           </MenuAccordionSection>
-        ) : null}
-        {/* Mirror Copy on a logo page (docs/specs/007-editor/logo-pages.md "Mirror"). */}
-        {props.onMirrorCopy ? (
-          <MenuActionRow
-            icon={<MirrorCopyGlyph />}
-            label="Mirror Copy"
-            onClick={runAndClose(props.onMirrorCopy)}
-          />
         ) : null}
         {/* ── Appearance group: Presets / Progress / Animation / Colours / Border ── */}
         {

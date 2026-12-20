@@ -29,7 +29,7 @@ vi.mock('@livesite/templates/page-layout-build', async (actual) => {
 // 1507): a hover and a press take one path, and a press on the layout shown lands the very elements shown, in the
 // tab's theme. The hover once drew its own picture of the raw layout, missing the theme the press then filled in.
 
-// A themed tab of a dark logo artboard (its layout takes the theme's dark half) and a wireframe phone.
+// A themed tab of a dark phone screen (its layout takes the theme's dark half) and a light one.
 const tab = (): Tab =>
   ({
     id: 't',
@@ -38,14 +38,18 @@ const tab = (): Tab =>
     elements: [],
     pages: [
       {
-        id: 'page-1',
-        orientation: 'portrait',
-        size: 'logo',
-        kind: 'logo',
+        ...newWireframePage('page-1', 'iphone'),
         background: { fill: { kind: 'solid', color: '#0f172a' } },
       },
       { ...newWireframePage('page-2') },
     ],
+  }) as unknown as Tab;
+
+// The first page, locked.
+const lockedTab = (): Tab =>
+  ({
+    ...tab(),
+    pages: [{ ...newWireframePage('page-1', 'iphone'), locked: true }],
   }) as unknown as Tab;
 
 function harness(start: Tab) {
@@ -87,10 +91,10 @@ afterEach(() => {
 describe('layoutPlacedTab', () => {
   it("builds the layout for the page and colours it from the tab's theme for its half, as the press always did", () => {
     const t = tab();
-    const placed = layoutPlacedTab(t, 'page-1', 'logo-stacked', buildPageLayoutOver)!;
+    const placed = layoutPlacedTab(t, 'page-1', 'wf-landing-page', buildPageLayoutOver)!;
     const pages = layOutPages(pagesOf(t));
     const onPage = elementsOnPage(placed.elements, pages, 'page-1');
-    const raw = buildPageLayoutOver('logo-stacked', pages[0]!, []);
+    const raw = buildPageLayoutOver('wf-landing-page', pages[0]!, []);
     expect(withoutIds(onPage)).toEqual(withoutIds(themedForTab(raw, 'ocean', { dark: true })));
     // The theme changes what the raw layout draws: the old hover's picture of it was not what a press lands.
     expect(withoutIds(onPage)).not.toEqual(withoutIds(raw));
@@ -99,36 +103,29 @@ describe('layoutPlacedTab', () => {
   it('carries the page words into the layout', () => {
     const t = tab();
     const [page] = layOutPages(pagesOf(t));
-    const written = buildPageLayout('logo-icon-above', page!).map((el) =>
-      el.type === 'text' && el.label === 'Brand' ? { ...el, label: 'Acme' } : el,
+    const written = buildPageLayout('wf-sign-in', page!).map((el) =>
+      el.type === 'text' && el.label === 'Welcome Back' ? { ...el, label: 'Hello Again' } : el,
     );
     const placed = layoutPlacedTab(
       { ...t, elements: written },
       'page-1',
-      'logo-stacked',
+      'wf-onboarding',
       buildPageLayoutOver,
     )!;
     const labels = placed.elements.flatMap((el) => (el.type === 'text' ? [el.label] : []));
-    expect(labels).toContain('Acme');
-    expect(labels).not.toContain('Brand');
+    expect(labels).toContain('Hello Again');
   });
 
   it('places nothing on a page that is gone or locked', () => {
-    expect(layoutPlacedTab(tab(), 'nope', 'logo-stacked', buildPageLayoutOver)).toBeNull();
-    const locked = {
-      ...tab(),
-      pages: [{ id: 'page-1', orientation: 'portrait', size: 'logo', kind: 'logo', locked: true }],
-    };
-    expect(
-      layoutPlacedTab(locked as unknown as Tab, 'page-1', 'logo-stacked', buildPageLayoutOver),
-    ).toBeNull();
+    expect(layoutPlacedTab(tab(), 'nope', 'wf-sign-in', buildPageLayoutOver)).toBeNull();
+    expect(layoutPlacedTab(lockedTab(), 'page-1', 'wf-sign-in', buildPageLayoutOver)).toBeNull();
   });
 });
 
 describe('a hovered layout is what a press lands', () => {
   const cases = [
-    ['page-1', 'logo-stacked'],
-    ['page-1', 'logo-icon-above'],
+    ['page-1', 'wf-sign-in'],
+    ['page-1', 'wf-landing-page'],
     ['page-2', 'wf-onboarding'],
     ['page-2', 'wf-checkout'],
   ] as const;
@@ -193,12 +190,8 @@ describe('a hovered layout is what a press lands', () => {
   });
 
   it('previews nothing on a locked page', async () => {
-    const locked = {
-      ...tab(),
-      pages: [{ id: 'page-1', orientation: 'portrait', size: 'logo', kind: 'logo', locked: true }],
-    } as unknown as Tab;
-    const h = harness(locked);
-    h.edits().previewLayout('page-1', 'logo-stacked');
+    const h = harness(lockedTab());
+    h.edits().previewLayout('page-1', 'wf-sign-in');
     await new Promise((r) => setTimeout(r, 30));
     expect(shownNow()).toBeNull();
   });

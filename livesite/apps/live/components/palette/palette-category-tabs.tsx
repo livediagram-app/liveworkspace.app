@@ -14,12 +14,10 @@
 
 import { LibraryPaletteTab } from '@liveworkspace/workbench/components/library/LibraryPaletteTab';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
-import { PaletteLogoTab } from './PaletteLogoTab';
 import { IconsCategoryTab } from '@/components/palette/IconsCategoryTab';
 import {
   PaletteDataTab,
   PaletteMediaTab,
-  PaletteDrawTab,
   PaletteBuildTab,
   PaletteWriteTab,
   PaletteShapesTab,
@@ -98,13 +96,6 @@ export function paletteCategoryTabs(
         return <PaletteBuildTab {...tab} tiles={tiles} />;
       case 'write':
         return <PaletteWriteTab {...tab} tiles={tiles} />;
-      case 'draw':
-        // Logo's Draw holds this person's markers too, with their own flyouts (PaletteLogoTab).
-        return tiles.some((t) => t.action.type === 'marker') ? (
-          <PaletteLogoTab {...tab} tiles={tiles} />
-        ) : (
-          <PaletteDrawTab {...tab} tiles={tiles} />
-        );
       case 'media':
         return <PaletteMediaTab {...tab} tiles={tiles} />;
       case 'components':

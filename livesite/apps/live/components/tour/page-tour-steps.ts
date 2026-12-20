@@ -2,20 +2,15 @@
 // and the Pages tour run them. Loaded at the offer or the press (`import('./page-tour-steps')`),
 // so the copy stays out of the editor's first load.
 import type { PageKind } from '@livesite/design';
-import { logoTourSteps } from './logo-tour-steps';
 import { wireframeTourSteps } from './wireframe-tour-steps';
-import { photoTourSteps } from './photo-tour-steps';
-import { modelTourSteps } from './model-tour-steps';
 import type { PageTourApi, PageTourStep } from './page-tour-api';
 
 // The DOM tidy-up a page's tour needs, loaded with its steps so neither sits in the editor's first load.
 export { resetPageTour, tidyPageTour } from './page-tour-dom';
 
-/** A kind's steps. */
-export function pageTourSteps(kind: PageKind): PageTourStep[] {
-  if (kind === 'photo') return photoTourSteps();
-  if (kind === 'model') return modelTourSteps();
-  return kind === 'logo' ? logoTourSteps() : wireframeTourSteps();
+/** A kind's steps: livesite's one page kind, the wireframe, has the one track. */
+export function pageTourSteps(_kind: PageKind): PageTourStep[] {
+  return wireframeTourSteps();
 }
 
 /** Whether a step's control is on screen as the tour starts (spec "Filtering"): what it needs to open, else its own

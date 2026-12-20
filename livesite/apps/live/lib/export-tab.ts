@@ -9,7 +9,6 @@
 // omitted in the visual ones (PNG, PDF) where they have no natural
 // rendering.
 
-import { photoImageKey } from './export-tab-images';
 import {
   arrowLabelFontStack,
   arrowLabelPass,
@@ -101,12 +100,9 @@ export function renderTabToSvg(source: Tab, opts: ImageExportOpts = {}): string 
   const imageHref = opts.imageHref ?? ((id: string) => opts.images?.get(id)?.href);
   const frame = opts.page
     ? pageExportFrame(opts.page, {
-        transparentPaper: opts.transparentPaper,
         imageHref,
         ...(opts.idPrefix ? { idPrefix: opts.idPrefix } : {}),
         frameTheme: tabWireframeFrameTheme(tab),
-        // A photo page draws its photo's preview (loadTabImages).
-        photoHref: (pageId) => opts.images?.get(photoImageKey(pageId))?.href,
         overFill: opts.stillBackground ? undefined : pageMotionSvg(opts.page),
       })
     : null;
@@ -149,7 +145,7 @@ export function renderTabToSvg(source: Tab, opts: ImageExportOpts = {}): string 
     `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(vbW * size)}" height="${r2(vbH * size)}" viewBox="${r2(vbX)} ${r2(vbY)} ${r2(vbW)} ${r2(vbH)}">`,
   );
   if (frame) {
-    if (!opts.elementsOnly) parts.push(frame.backgroundSvg);
+    parts.push(frame.backgroundSvg);
   } else if (!opts.transparent)
     parts.push(
       `<rect x="${r2(vbX)}" y="${r2(vbY)}" width="${r2(vbW)}" height="${r2(vbH)}" fill="${xmlEscape(bgColor)}"/>`,

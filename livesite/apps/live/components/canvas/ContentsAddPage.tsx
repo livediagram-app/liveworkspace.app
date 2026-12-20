@@ -3,7 +3,7 @@
 // Contents' Add Page (docs/specs/007-editor/pages-mode.md "Contents"): the footer both of its homes
 // (PageContentsPanel, PageContentsSidebar) end on, the canvas's + after the last page
 // (AddPageButton) as a wide button: it adds another page like the last of the tab's kind (its
-// tooltip says what: "Add Logo Page"; a wireframe page's device and frame too), always of
+// tooltip says what: "Add iPhone Screen"; its device and frame too), always of
 // the tab's kind ("One kind a tab"). On a wireframe tab a square button beside it opens Choose a
 // Device (AddScreenPopover) for a screen of another device. At the page limit both are disabled, a
 // Tooltip naming the limit. A tab with no kind yet (a blank first page) has no Add Page. Docked, the

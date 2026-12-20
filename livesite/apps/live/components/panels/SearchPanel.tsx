@@ -127,7 +127,7 @@ type SearchPanelProps = {
 const EVERY_APP_ASK = 24;
 
 // What Ask from Search calls this app's own files.
-const ASK_LIBRARY = { kind: 'design', noun: 'Design' };
+const ASK_LIBRARY = { kind: 'design', noun: 'Site' };
 
 // Result-grouping logic (matching, capping, fallbacks) lives in
 // `lib/search.ts`; the panel just renders.
@@ -398,8 +398,8 @@ export function SearchPanel({
             {...ask.field({
               label: 'Search',
               placeholder: tabs
-                ? 'Search designs, folders, teams, tabs, elements, help...'
-                : 'Search designs, folders, teams, help...',
+                ? 'Search sites, folders, teams, tabs, elements, help...'
+                : 'Search sites, folders, teams, help...',
               controls: listId,
               expanded: flatItems.length > 0,
               activeDescendant: flatItems.length > 0 ? optionId(activeIndex) : undefined,
@@ -450,8 +450,8 @@ export function SearchPanel({
                 className="py-6"
                 things={
                   tabs
-                    ? 'designs, tabs, elements or help articles'
-                    : 'designs, folders or help articles'
+                    ? 'sites, tabs, elements or help articles'
+                    : 'sites, folders or help articles'
                 }
                 query={query}
                 onClear={() => setQuery('')}

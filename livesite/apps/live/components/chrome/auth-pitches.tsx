@@ -43,7 +43,7 @@ export const ACCOUNT_PITCH_ROWS: readonly PitchRow[] = [
   {
     tone: 'emerald',
     icon: DEVICES,
-    title: 'Your designs sync on every device',
+    title: 'Your sites sync on every device',
     line: 'Start on a laptop, pick up on a phone.',
   },
   {
@@ -56,7 +56,7 @@ export const ACCOUNT_PITCH_ROWS: readonly PitchRow[] = [
     tone: 'sky',
     icon: SPARKLE,
     title: 'Connect your AI assistant',
-    line: 'Let it find, read and draw on your designs.',
+    line: 'Let it find, read and build on your sites.',
   },
   {
     tone: 'amber',

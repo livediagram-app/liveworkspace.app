@@ -359,7 +359,7 @@ export function applyArrowPresetToEl(
   };
 }
 
-// Wordmark type (docs/specs/007-editor/logo-pages.md "Wordmark type"): a patch of tracking,
+// Wordmark type (docs/specs/009-elements/type-and-shape-tools.md "Wordmark type"): a patch of tracking,
 // weight, case and arc for text elements; `null` clears a field. Choosing a weight clears bold
 // (the weight wins while set, and the Bold button clears it back).
 export type WordmarkPatch = {

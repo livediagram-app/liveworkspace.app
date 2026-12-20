@@ -316,7 +316,7 @@ export function useStylePreview(deps: {
       commitStyle((el) => applyTextAlignToEl(el, x, y), 'TextAlign'),
     previewTextSize: (v: TextSize) => previewStyle((el) => applyTextSizeToEl(el, v)),
     commitTextSize: (v: TextSize) => commitStyle((el) => applyTextSizeToEl(el, v), 'TextSize'),
-    // Wordmark type (docs/specs/007-editor/logo-pages.md): tracking, weight, case and arc, the
+    // Wordmark type (docs/specs/009-elements/type-and-shape-tools.md): tracking, weight, case and arc, the
     // telemetry type naming the field a commit changed.
     previewWordmark: (patch: WordmarkPatch) => previewStyle((el) => applyWordmarkToEl(el, patch)),
     commitWordmark: (patch: WordmarkPatch) =>

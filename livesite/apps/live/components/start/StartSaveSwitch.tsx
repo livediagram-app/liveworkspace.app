@@ -11,7 +11,7 @@ import type { StartPalette } from './start-palette';
 
 const KIND = kindWords('livesite').one;
 
-// The start screen's Sync Design to Server switch (docs/specs/006-design/save-locations.md "On the start screen"):
+// The start screen's Sync Site to Server switch (docs/specs/006-design/save-locations.md "On the start screen"):
 // the shared row (@liveworkspace/ui SaveSwitch) fed this editor's view of the open design and its two in-place
 // moves. Reads only state the editor already holds, so it costs no request; it loads with the start's own chunk.
 // Outside an editor (a start rendered on its own) it is not there.
@@ -45,7 +45,7 @@ export function StartSaveSwitch({ palette }: { palette: StartPalette }) {
         toast.error(
           move === 'server'
             ? syncFailureMessage(e, ctx.designName)
-            : `Couldn’t move ${toastName(ctx.designName) ?? 'this design'} to this browser. It’s safe on the server.`,
+            : `Couldn’t move ${toastName(ctx.designName) ?? 'this site'} to this browser. It’s safe on the server.`,
         );
       }}
       ink={{

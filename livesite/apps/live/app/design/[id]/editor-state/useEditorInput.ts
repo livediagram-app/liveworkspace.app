@@ -2,7 +2,8 @@ import { zoomSmoothly } from '@liveworkspace/workbench/lib/smooth-zoom';
 import { pageStep } from '@liveworkspace/workbench/lib/page-step';
 import { useLibraryElementInsert } from '@/hooks/canvas/useLibraryElementInsert';
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
+import { pageSnapBoxes } from '@livesite/design';
 import { selectAllIds } from '@/lib/select-all-ids';
 import { currentPageIdNow } from '@/lib/current-page-kind';
 import { useClipboard } from '@/hooks/canvas/useClipboard';
@@ -113,11 +114,8 @@ export function useEditorInput({
     currentSelectionIds,
     applyFormatFromSource,
     addImageFromGallery,
-    logo,
     pendingDraw,
     cancelDrawShape,
-    beginFreehand,
-    beginShapePen,
     addShape,
     addImage,
     addText,
@@ -233,6 +231,9 @@ export function useEditorInput({
     autoRebindArrowsRef,
   });
 
+  // Every page's edges, centre and margin, the boxes a drag snaps to.
+  const snapBoxes = useMemo(() => pageSnapBoxes(pagesMode.pages), [pagesMode.pages]);
+
   // Drag state machine + its global pointer-move / pointer-up
   // listeners live in useEditorDrag (see apps/live/hooks/useEditorDrag.ts).
   // The hook owns the drag state and the four `begin*` dispatchers.
@@ -284,8 +285,7 @@ export function useEditorInput({
     autoRebindArrowsRef,
     styleNewElement: styleMemory.styleNewElement,
     alignmentGuidesRef,
-    // Every page's edges and margin, and a logo page's keylines (useLogoEditor).
-    pageSnapBoxes: logo.snapBoxes,
+    pageSnapBoxes: snapBoxes,
     pagesMode: pagesMode.pages,
     isPinchingRef,
   });
@@ -394,8 +394,6 @@ export function useEditorInput({
     addSticky,
     addArrow,
     onAddImage: addImage ?? null,
-    onBeginFreehand: beginFreehand,
-    onBeginShapePen: beginShapePen,
     onBeginEditSelected: beginEdit,
     onNudgeSelection: nudgeSelection,
     onAlignSelection: alignSelection.run,

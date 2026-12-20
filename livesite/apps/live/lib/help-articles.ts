@@ -23,7 +23,6 @@ export const HELP_ARTICLES = {
   shareLinkExpiry: 'collaboration/sharing/share-link-expiry',
   sharePasswords: 'collaboration/sharing/share-passwords',
   requestApproval: 'collaboration/sharing/request-approval',
-  makeSizes: 'pages/photo-pages/make-sizes',
   // The Community's own help map holds the path (the public sites link it too).
   community: COMMUNITY_HELP.sharing.path,
   // Palette behaviour
@@ -91,12 +90,9 @@ export const HELP_ARTICLES = {
   automations: 'tools/automations',
   // Onboarding / empty states
   templates: 'canvas/templates',
-  logoPages: 'pages/logo-pages',
   wireframePages: 'pages/wireframe-pages',
   // The Inspect panel's header (docs/specs/007-editor/wireframe-pages.md "Inspect").
   inspect: 'pages/wireframe-pages/inspect',
-  photoPages: 'pages/photo-pages',
-  modelPages: 'pages/model-pages',
   // Each page kind's Show Me links its own article (docs/specs/007-editor/pages-tour.md).
   keyboardShortcuts: 'tips-and-tricks/keyboard-shortcuts',
   // The Contents panel's Help: Working with Pages, where Contents is told.
@@ -139,7 +135,7 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   },
   automations: {
     title: 'Learn about Automations',
-    description: 'Rules a design runs on its own: triggers, steps, templates and the Audit Trail.',
+    description: 'Rules a site runs on its own: triggers, steps, templates and the Audit Trail.',
   },
   pagesTour: {
     title: 'Learn about the Pages Tour',
@@ -161,13 +157,9 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about requesting approval',
     description: 'Who can approve, what they see and how answers come back.',
   },
-  makeSizes: {
-    title: 'Learn about Make Sizes',
-    description: 'Turn one photo page into every social size at once.',
-  },
   community: {
     title: 'Learn about the Community',
-    description: 'Sharing a design publicly, and how people find and copy it.',
+    description: 'Sharing a site publicly, and how people find and copy it.',
   },
   autoAttachArrows: {
     title: 'Learn about auto-attach arrows',
@@ -191,7 +183,7 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   },
   laser: {
     title: 'Learn about the Laser',
-    description: 'Tips for pointing things out to the room without touching the design.',
+    description: 'Tips for pointing things out to the room without touching the site.',
   },
   spotlight: {
     title: 'Learn about the Spotlight',
@@ -212,7 +204,7 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   },
   connectAiTool: {
     title: 'Learn about connecting AI tools',
-    description: 'Drive your designs from Claude, Cursor, and other AI tools over MCP.',
+    description: 'Drive your sites from Claude, Cursor, and other AI tools over MCP.',
   },
   exportingDiagrams: {
     title: 'Learn about exporting',
@@ -224,11 +216,11 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   },
   trash: {
     title: 'Learn about the Trash',
-    description: 'How long deleted designs wait, and how to restore one.',
+    description: 'How long deleted sites wait, and how to restore one.',
   },
   addTabToAnother: {
     title: 'Learn about Add to Design',
-    description: 'Link this tab into another design, one live tab in both.',
+    description: 'Link this tab into another site, one live tab in both.',
   },
   importTabs: {
     title: 'Learn about importing tabs',
@@ -256,11 +248,11 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   },
   links: {
     title: 'Learn about links',
-    description: 'Linking elements to tabs, designs, and web addresses.',
+    description: 'Linking elements to tabs, sites, and web addresses.',
   },
   comments: {
     title: 'Learn about comments',
-    description: 'Tips and tricks for discussing a design right on the canvas.',
+    description: 'Tips and tricks for discussing a site right on the canvas.',
   },
   assignedActions: {
     title: 'Learn about assigned actions',
@@ -288,31 +280,31 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   },
   recentDesigns: {
     title: 'Learn about Recent',
-    description: 'Your most recently opened designs, personal and team, in one list.',
+    description: 'Your most recently opened sites, personal and team, in one list.',
   },
   sharedWithYou: {
     title: 'Learn about Shared With Me',
-    description: 'Designs other people have shared with you, collected here.',
+    description: 'Sites other people have shared with you, collected here.',
   },
   folders: {
     title: 'Learn about folders',
-    description: 'Tips for organising designs into a nestable tree of folders.',
+    description: 'Tips for organising sites into a nestable tree of folders.',
   },
   myWork: {
     title: 'Learn about My Work',
-    description: 'Every design you made, in folders or none.',
+    description: 'Every site you made, in folders or none.',
   },
   teamSpaces: {
     title: 'Learn about team spaces',
-    description: 'The designs and folders a team shares.',
+    description: 'The sites and folders a team shares.',
   },
   explorerPage: {
     title: 'Learn about the Explorer',
-    description: 'Find, open and organise every design.',
+    description: 'Find, open and organise every site.',
   },
   defaultFolders: {
     title: 'Learn about default folders',
-    description: 'Where new designs land when you pick no place.',
+    description: 'Where new sites land when you pick no place.',
   },
   explorerFilters: {
     title: 'Learn about search and filters',
@@ -347,26 +339,14 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about templates',
     description: 'How templates give you a themed starting point.',
   },
-  logoPages: {
-    title: 'Learn about logo pages',
-    description: 'Guides, mirror drawing, wordmarks, combining shapes and the logo kit.',
-  },
   wireframePages: {
     title: 'Learn about wireframe pages',
     description: 'Device frames, ready-made screens, the Elements palette and mockup export.',
   },
-  photoPages: {
-    title: 'Learn about photo pages',
-    description: 'Layers, brushes, selections, adjustments, filters and photo export.',
-  },
-  modelPages: {
-    title: 'Learn about 3D model pages',
-    description: 'Shapes, holes, groups, sizes in mm and exporting for your 3D printer.',
-  },
 
   livePresence: {
     title: 'Learn about live presence',
-    description: 'Who is in the design, where they are, and following them.',
+    description: 'Who is in the site, where they are, and following them.',
   },
   keyboardShortcuts: {
     title: 'Learn about keyboard shortcuts',
@@ -378,7 +358,7 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   },
   designNotLoading: {
     title: 'Learn about loading problems',
-    description: 'Steps to try when a design will not open.',
+    description: 'Steps to try when a site will not open.',
   },
 };
 

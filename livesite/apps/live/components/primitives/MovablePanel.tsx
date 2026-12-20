@@ -15,6 +15,6 @@ export const MovablePanel: (props: MovablePanelProps) => React.JSX.Element | nul
   createMovablePanel<HelpArticleKey>({
     HelpArticleLink,
     usePopoverTopClearance,
-    // The popover arrow sits under the panel's contents, clear of the Photo panel's New Layer button.
+    // The popover arrow sits under the panel's contents, clear of the buttons along its top.
     arrowUnderContents: true,
   });

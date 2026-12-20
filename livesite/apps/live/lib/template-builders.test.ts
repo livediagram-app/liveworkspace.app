@@ -19,53 +19,20 @@ import { buildTemplate, buildTemplatedTab } from './template-builders';
 //     fails to compile when that set is non-empty.
 // The previous wording claimed `satisfies` alone enforced
 // exhaustiveness, which was wrong: `satisfies` only checks the
-// other direction. `logo-design` slipped past the check that way.
+// other direction.
 const ALL_KINDS = [
   'blank',
-  'blank-logo',
-  'blank-wireframe-phone',
-  'blank-wireframe-tablet',
   'blank-wireframe-browser',
   'blank-wireframe-laptop',
-  'blank-wireframe-watch',
-  'photo-edit',
-  'blank-model',
-  'logo-design',
-  'wireframe-mobile-app',
+  'blank-wireframe-tablet',
+  'blank-wireframe-phone',
   'wireframe-website',
-  'wireframe-dashboard',
-  'wireframe-tablet-app',
-  'wireframe-watch-app',
-  'logo-lockups',
-  'logo-wordmarks',
-  'logo-emblems',
-  'logo-marks',
-  'wireframe-social-app',
-  'wireframe-delivery-app',
-  'wireframe-travel-app',
-  'wireframe-ride-app',
-  'wireframe-music-app',
-  'wireframe-app-onboarding',
-  'wireframe-online-store',
-  'wireframe-blog',
-  'wireframe-company-site',
-  'wireframe-project-tool',
-  'wireframe-team-inbox',
-  'wireframe-video-app',
-  'wireframe-fitness-watch',
-  'wireframe-watch-music',
   'wireframe-launch-site',
-  'wireframe-account-settings',
-  'wireframe-class-booking',
-  'logo-brand-board',
-  'model-keyring',
-  'model-door-sign',
-  'model-coaster',
-  'model-phone-stand',
-  'model-cable-tidy',
-  'model-wall-hook',
-  'model-pen-pot',
-  'model-plant-label',
+  'wireframe-company-site',
+  'wireframe-online-store',
+  'wireframe-portfolio',
+  'wireframe-event-site',
+  'wireframe-blog',
 ] as const satisfies readonly TemplateKind[];
 
 // Real exhaustiveness check: any TemplateKind missing from
@@ -96,34 +63,13 @@ function coordsOf(el: Element): { x: number; y: number }[] {
 // The templates that open in Pages on pages of their own (canvas-and-palette.md "Templates
 // on pages").
 const PAGED_KINDS = [
-  'logo-design',
-  'wireframe-mobile-app',
   'wireframe-website',
-  'wireframe-dashboard',
-  'wireframe-tablet-app',
-  'wireframe-watch-app',
-  'logo-lockups',
-  'logo-wordmarks',
-  'logo-emblems',
-  'logo-marks',
-  'wireframe-social-app',
-  'wireframe-delivery-app',
-  'wireframe-travel-app',
-  'wireframe-ride-app',
-  'wireframe-music-app',
-  'wireframe-app-onboarding',
-  'wireframe-online-store',
-  'wireframe-blog',
-  'wireframe-company-site',
-  'wireframe-project-tool',
-  'wireframe-team-inbox',
-  'wireframe-video-app',
-  'wireframe-fitness-watch',
-  'wireframe-watch-music',
   'wireframe-launch-site',
-  'wireframe-account-settings',
-  'wireframe-class-booking',
-  'logo-brand-board',
+  'wireframe-company-site',
+  'wireframe-online-store',
+  'wireframe-portfolio',
+  'wireframe-event-site',
+  'wireframe-blog',
 ] as const;
 
 // An element's centre, from its box or, for an arrow, its free endpoints' midpoint.
@@ -141,14 +87,12 @@ function centreOf(el: Element): { x: number; y: number } | undefined {
 }
 
 describe('templates on pages', () => {
-  // The logo exploration is built of logo pages, a wireframe flow of wireframe pages: a chosen kind
-  // either way, so the first page's kind choice is never offered.
-  it.each(PAGED_KINDS)('%s: opens in Pages on pages of its kind', (kind) => {
+  // A site template is built of wireframe pages, a chosen kind, so the first page's kind choice is never offered.
+  it.each(PAGED_KINDS)('%s: opens in Pages on wireframe pages', (kind) => {
     const o = templateCanvasOverrides(kind);
     expect(o.opensIn).toBe('pages');
     expect(o.pages?.length).toBeGreaterThan(0);
-    const want = kind.startsWith('logo-') ? 'logo' : 'wireframe';
-    expect(o.pages!.every((p) => p.kind === want)).toBe(true);
+    expect(o.pages!.every((p) => p.kind === 'wireframe')).toBe(true);
     expect(new Set(o.pages!.map((p) => p.id)).size).toBe(o.pages!.length);
   });
 
@@ -198,9 +142,9 @@ describe('buildTemplate', () => {
 
 describe('buildTemplatedTab', () => {
   it('stamps the tab id, name, theme, and templateChosen flag', () => {
-    const tab = buildTemplatedTab('logo-design', 'slate', 'tab-xyz', 'My logo');
+    const tab = buildTemplatedTab('wireframe-website', 'slate', 'tab-xyz', 'My site');
     expect(tab.id).toBe('tab-xyz');
-    expect(tab.name).toBe('My logo');
+    expect(tab.name).toBe('My site');
     expect(tab.theme).toBe('slate');
     // templateChosen tracks "the user has explicitly picked a
     // template for this tab" so the picker doesn't pop again on a
@@ -213,8 +157,8 @@ describe('buildTemplatedTab', () => {
   it('carries the template’s canvas overrides: its mode and its pages', () => {
     // Catches the regression where the templateCanvasOverrides spread stops reaching the returned tab, or the
     // theme's defaults overwrite it.
-    const tab = buildTemplatedTab('logo-design', 'slate', 'tab-1', 'logo');
-    const o = templateCanvasOverrides('logo-design');
+    const tab = buildTemplatedTab('wireframe-website', 'slate', 'tab-1', 'site');
+    const o = templateCanvasOverrides('wireframe-website');
     expect(tab.opensIn).toBe('pages');
     expect(tab.pages).toEqual(o.pages);
   });

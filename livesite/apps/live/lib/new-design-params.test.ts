@@ -17,8 +17,8 @@ describe('newDesignKind (docs/specs/007-editor/new-design-route.md)', () => {
   });
 
   it('reads ?template=<kind> for a catalogue kind', () => {
-    expect(newDesignKind('?template=wireframe-mobile-app')).toBe('wireframe-mobile-app');
-    expect(newDesignKind('?team=t1&template=logo-design')).toBe('logo-design');
+    expect(newDesignKind('?template=wireframe-website')).toBe('wireframe-website');
+    expect(newDesignKind('?team=t1&template=wireframe-portfolio')).toBe('wireframe-portfolio');
   });
 
   it('opens a retired template’s replacement (a stale link)', () => {
@@ -33,12 +33,12 @@ describe('newDesignKind (docs/specs/007-editor/new-design-route.md)', () => {
   });
 
   it('lets blank win when both are present', () => {
-    expect(newDesignKind('?template=wireframe-mobile-app&blank=1')).toBe('blank');
+    expect(newDesignKind('?template=wireframe-website&blank=1')).toBe('blank');
   });
 
   it('reads back the link the templates package builds for the gallery', () => {
-    expect(newDesignKind(templateCreateHref('logo-design').slice('/new'.length))).toBe(
-      'logo-design',
+    expect(newDesignKind(templateCreateHref('wireframe-portfolio').slice('/new'.length))).toBe(
+      'wireframe-portfolio',
     );
   });
 });
@@ -54,14 +54,14 @@ describe('newDesignStartsBlank (docs/specs/007-editor/new-design-route.md "Start
     expect(newDesignStartsBlank('')).toBe(false);
     expect(newDesignStartsBlank('?start')).toBe(false);
     expect(newDesignStartsBlank('?start=templates')).toBe(false);
-    expect(newDesignStartsBlank('?template=logo-design')).toBe(false);
+    expect(newDesignStartsBlank('?template=wireframe-portfolio')).toBe(false);
   });
 });
 
 describe('newDesignQuery', () => {
   it('reads the words, trimmed and capped, and ignores none', () => {
     expect(newDesignQuery('?q=slide%20deck')).toBe('slide deck');
-    expect(newDesignQuery('?q=%20%20logo-design%20')).toBe('logo-design');
+    expect(newDesignQuery('?q=%20%20wireframe-portfolio%20')).toBe('wireframe-portfolio');
     expect(newDesignQuery(`?q=${'x'.repeat(80)}`)).toHaveLength(SEARCH_PRESET_MAX);
     expect(newDesignQuery('?q=%20')).toBeNull();
     expect(newDesignQuery('?folder=f1')).toBeNull();
@@ -74,8 +74,8 @@ describe('choosePlacementAgainUrl (docs/specs/007-editor/new-design-route.md)', 
   });
 
   it('keeps every other param', () => {
-    expect(choosePlacementAgainUrl('?template=logo-design&folder=f1&cta=hero')).toBe(
-      '/new?template=logo-design&cta=hero',
+    expect(choosePlacementAgainUrl('?template=wireframe-portfolio&folder=f1&cta=hero')).toBe(
+      '/new?template=wireframe-portfolio&cta=hero',
     );
   });
 

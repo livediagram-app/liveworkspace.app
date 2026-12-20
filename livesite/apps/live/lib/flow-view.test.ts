@@ -475,7 +475,7 @@ describe('showsFlowView', () => {
     expect(showsFlowView(true, pages, false)).toBe(true);
     expect(showsFlowView(false, pages, false)).toBe(false);
     expect(showsFlowView(true, pages, true)).toBe(false);
-    expect(showsFlowView(true, [{ kind: 'logo' }], undefined)).toBe(false);
+    expect(showsFlowView(true, [{}], undefined)).toBe(false);
     expect(showsFlowView(true, undefined, undefined)).toBe(false);
   });
 });

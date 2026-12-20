@@ -77,7 +77,7 @@ test('create a blank design, add a shape, and it survives a reload', async ({
   page,
   pageErrors,
 }) => {
-  // Its page chosen a Logo first: the unchosen page's What Is This Page For? covers it at this window size.
+  // Its page chosen a Wireframe first: the unchosen page's What Is This Page For? covers it at this window size.
   await openBlankPage(page);
   // /new created a real design and routed to it.
   await expect(page).toHaveURL(/\/design\/[0-9a-f-]{36}/);

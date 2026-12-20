@@ -45,7 +45,7 @@ export function IdentityPrompt({
   }, [participant.name, nameLocked]);
   useEscape(onCancel);
   const effectiveName = name.trim() || participant.name;
-  const title = designName?.trim() ? `Welcome to '${designName.trim()}'` : 'Welcome to this design';
+  const title = designName?.trim() ? `Welcome to '${designName.trim()}'` : 'Welcome to this site';
   return (
     <CanvasModalCard label="Confirm your name" width="sm:w-[26rem]">
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-6 pb-5 pt-6 dark:border-slate-800">
@@ -55,8 +55,8 @@ export function IdentityPrompt({
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-300">
             {nameLocked
-              ? 'This is the name from your account; others will see it on this design.'
-              : 'Pick the name people will see while you collaborate on this design.'}
+              ? 'This is the name from your account; others will see it on this site.'
+              : 'Pick the name people will see while you collaborate on this site.'}
           </p>
         </div>
         {/* Help and the close, one pill, pulled 8px up and down: its 44px centres on the title's 28px line. */}

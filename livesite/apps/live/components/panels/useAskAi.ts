@@ -7,7 +7,7 @@ import { useAskTool } from '@liveworkspace/ask/use-ask-tool';
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
 
 const SUGGESTIONS = [
-  'Summarise this design',
+  'Summarise this site',
   'What does the copy say?',
   'Which pages mention a price or a date?',
 ] as const;

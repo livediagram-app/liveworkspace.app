@@ -43,7 +43,8 @@ import './globals.css';
 const TRUSTED_TYPES_BOOT = trustedTypesBootScript('/live');
 
 const TITLE = 'livesite';
-const DESCRIPTION = 'Logos, wireframes and photos, designed together. Multiplayer canvas.';
+const DESCRIPTION =
+  'A real-time website builder: every page of a site at Desktop, Tablet and Phone, made together and published.';
 
 export const metadata: Metadata = {
   title: TITLE,

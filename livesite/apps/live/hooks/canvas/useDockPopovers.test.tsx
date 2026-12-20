@@ -44,7 +44,7 @@ describe('useDockPopovers panel-open telemetry', () => {
 });
 
 // A popover's width here is what its anchor clamps against, so it must be the width the panel draws, or a panel
-// wider than the table says runs off the right edge (the Photo panel did, at 360 px against 280).
+// wider than the table says runs off the right edge.
 describe('the popover width table', () => {
   it('matches each panel’s drawn width', async () => {
     const { readFileSync } = await import('node:fs');
@@ -55,7 +55,6 @@ describe('the popover width table', () => {
       const src = readFileSync(join(process.cwd(), 'components', file), 'utf8');
       return Number(/popoverWidth="w-\[(\d+)px\]"/.exec(src)?.[1]);
     };
-    expect(POPOVER_WIDTHS['photo-panel']).toBe(drawn('photo/PhotoPanel.tsx'));
     expect(POPOVER_WIDTHS.contents).toBe(drawn('canvas/PageContentsPanel.tsx'));
   });
 });

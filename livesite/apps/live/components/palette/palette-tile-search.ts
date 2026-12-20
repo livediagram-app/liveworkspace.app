@@ -147,8 +147,8 @@ export function searchableElementTiles({
   // Pages mode's palette kind (lib/palette-kind.ts): its layout's tiles alone.
   pagesKind?: PaletteKind | undefined;
   hasImage: boolean;
-  // This person's markers (palette-marker-tiles): no layout holds them (the Logo palette adds
-  // them itself, useLogoMarkerTiles), so they follow the mode's own tiles.
+  // This person's markers (palette-marker-tiles): no layout holds them, so they follow the mode's
+  // own tiles.
   drawTiles?: readonly PaletteTileDef[];
 }): PaletteTileDef[] {
   return unique([...modeElementTiles(mode, pagesKind), ...drawTiles]).filter(

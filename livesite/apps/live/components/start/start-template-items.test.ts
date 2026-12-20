@@ -40,8 +40,8 @@ describe('the Pages template start', () => {
   it('searches the catalogue, each match once, and nothing for a blank query', () => {
     expect(start.search('  ')).toEqual([]);
     expect(start.search('zzzqqq')).toEqual([]);
-    const kinds = start.search('logo').flatMap((g) => g.kinds);
-    expect(kinds).toContain('logo-design');
+    const kinds = start.search('portfolio').flatMap((g) => g.kinds);
+    expect(kinds).toContain('wireframe-portfolio');
     expect(new Set(kinds).size).toBe(kinds.length);
   });
 });
@@ -68,7 +68,7 @@ describe('Start Designing', () => {
 // docs/specs/007-editor/start-diagramming.md "Page type"
 describe('the start by page type', () => {
   const listed = TEMPLATES.filter((t) => !t.hidden && t.kind !== 'blank').map((t) => t.kind);
-  const TYPES = ['logo', 'wireframe', 'photo', 'model'] as const;
+  const TYPES = ['wireframe'] as const;
 
   it('is the whole start under All Pages', () => {
     expect(templateStartFor('pages', 'all')).toBe(TEMPLATE_STARTS.pages);
@@ -98,9 +98,9 @@ describe('the start by page type', () => {
 
   it('searches only within the page type', () => {
     const kinds = templateStartFor('pages', 'wireframe')
-      .search('logo')
+      .search('portfolio')
       .flatMap((g) => g.kinds);
-    expect(kinds).not.toContain('logo-design');
+    expect(kinds).toContain('wireframe-portfolio');
     for (const k of kinds) expect(templatePageKind(k), k).toBe('wireframe');
   });
 });

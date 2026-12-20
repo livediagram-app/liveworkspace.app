@@ -57,7 +57,7 @@ const BINDING: EditorSettingsBinding<ReturnType<typeof visibleCategories>, UserP
     track('UI', 'Opened', `Settings${id.charAt(0).toUpperCase()}${id.slice(1)}`),
 };
 
-// Tours › "Wireframe Tour", "Logo Tour" and "Photo Tour" (docs/specs/007-editor/pages-tour.md): turning a kind's row on
+// Tours › "Wireframe Tour" (docs/specs/007-editor/pages-tour.md): turning its row on
 // from off reruns the Pages tour in place when it is on the footer's Start Tour button.
 export function relaunchTours(opened: UserPreferences, now: UserPreferences): void {
   const owed = (prefs: UserPreferences) => PAGES_TOUR_KINDS.filter((k) => !pagesKindSeen(prefs, k));

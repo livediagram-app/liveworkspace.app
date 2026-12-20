@@ -174,7 +174,7 @@ describe('Copy Prototype Link', () => {
 
 describe('the header’s Prototype', () => {
   const wireTab = { pages: [{ id: 'p1', kind: 'wireframe', orientation: 'portrait' }] } as Tab;
-  const logoTab = { pages: [{ id: 'p1', kind: 'logo', orientation: 'portrait' }] } as Tab;
+  const blankTab = { pages: [{ id: 'p1', orientation: 'portrait' }] } as Tab;
 
   it('is every role’s on a wireframe tab: Editor, Participant and Viewer', () => {
     for (const level of ['edit', 'participate', 'view'] as const) {
@@ -183,9 +183,9 @@ describe('the header’s Prototype', () => {
     }
   });
 
-  it('is not offered on another kind of tab', () => {
+  it('is not offered on a tab whose page kind is not chosen yet', () => {
     const can = resolveEditorCapabilities({ level: 'edit', adderKey: null });
-    expect(offersPrototype(can, logoTab)).toBe(false);
+    expect(offersPrototype(can, blankTab)).toBe(false);
     expect(offersPrototype({ playPrototype: false }, wireTab)).toBe(false);
   });
 

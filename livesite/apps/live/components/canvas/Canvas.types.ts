@@ -2,7 +2,6 @@ import type { ReadableStore } from '@liveworkspace/workbench/lib/state-store';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import type { PenInk } from '@/hooks/canvas/commit-freehand';
 import type { SnapGuideStore } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
-import type { CombineOp } from '@/lib/combine/combine';
 import type { RemoteSelector } from '@/lib/presence-rows';
 import type { Dispatch, SetStateAction } from 'react';
 // Prop contract for the Canvas component, split out of Canvas.tsx
@@ -90,7 +89,7 @@ export type CanvasProps = {
   editorMode?: EditorMode;
   // The tab's pages and their edits (docs/specs/007-editor/pages-mode.md "The pages").
   pagesMode?: import('@/hooks/editor/usePagesMode').PagesModeView | null;
-  // The canvas ink for this appearance: what a marker's stroke and the logo page's guides draw in.
+  // The canvas ink for this appearance: what a marker's stroke draws in.
   whiteboardInk?: string;
   // Element ids on a hidden or locked layer (docs/specs/006-design/layers.md) — inert to every
   // selection surface, including the right-click context menu.
@@ -177,10 +176,6 @@ export type CanvasProps = {
     target?: EventTarget | null,
   ) => void;
   onDuplicateMultiSelected: () => void;
-  // Combine (docs/specs/007-editor/logo-pages.md "Combine"): offered while the multi-selection
-  // is combinable shapes on one logo page.
-  canCombine?: () => boolean;
-  onCombine?: (op: CombineOp) => void;
   onDeleteMultiSelected: () => void;
   onToggleLockMultiSelected: () => void;
   // Narrows the multi-selection to just `ids` (Filter Selection menu).
@@ -229,12 +224,12 @@ export type CanvasProps = {
   // selection frame stands down until the drag ends (docs/specs/008-canvas/arrow-bending.md).
   reshapingArrowId?: string | null;
   onBeginFreehand: () => void;
-  // One of the markers, picked up from a logo page's Draw or the Toolbar strip's Search.
-  // `once`: picked up for one stroke (a logo page's palette), else held until put down.
+  // One of the markers, picked up from the Toolbar strip's Search.
+  // `once`: picked up for one stroke, else held until put down.
   onBeginMarker: (penId: import('@/lib/whiteboard-prefs').WhiteboardPenId, once?: boolean) => void;
   onBeginShapePen: () => void;
   onBeginPolygon: () => void;
-  // The Path tool (docs/specs/023-draw-mode/path-tool.md), a logo page's Pen in the palette.
+  // The Path tool (docs/specs/023-draw-mode/path-tool.md).
   onBeginPath: () => void;
   // Draw-to-size mode. Picking any palette element except the annotation
   // (docs/specs/008-canvas/canvas-and-palette.md "Placement on add") stashes the intent here; the canvas then

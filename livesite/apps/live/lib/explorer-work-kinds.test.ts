@@ -10,31 +10,52 @@ import {
 } from '@liveworkspace/explorer';
 import { TEMPLATE_STARTS } from '@/components/start/start-template-items';
 import { describe, expect, it } from 'vitest';
+import type { TemplateKind } from '@livesite/templates';
 import { startFirstCard } from '@liveworkspace/workbench/components/start/start-first';
 import { newDesignKind, newDesignStartFirst } from './new-design-params';
 
-// The template each tile pictures and lands on, found in its category.
-const PICTURED = ['blank-logo', 'blank-wireframe-phone', 'blank-wireframe-browser', 'photo-edit'];
+// The template each kind stands for: a blank website first, then a site template for each of what people most often
+// build (livesite/docs/specs/016-platform/platform-registration.md "Explorer").
+const STANDS_FOR: Readonly<Record<string, TemplateKind>> = {
+  website: 'blank-wireframe-browser',
+  'landing-page': 'wireframe-website',
+  portfolio: 'wireframe-portfolio',
+  blog: 'wireframe-blog',
+};
 
 describe("livesite's kinds on Home's hero", () => {
-  it.each(WORK_KINDS.livesite.map((k, i) => [k.label, k, PICTURED[i]!] as const))(
-    '%s opens the start on the category holding it, through /new',
-    (_label, kind, pictured) => {
+  it('are Website, Landing Page, Portfolio and Blog, in that order', () => {
+    expect(WORK_KINDS.livesite.map((k) => k.label)).toEqual([
+      'Website',
+      'Landing Page',
+      'Portfolio',
+      'Blog',
+    ]);
+    expect(WORK_KINDS.livesite.map((k) => k.id)).toEqual(Object.keys(STANDS_FOR));
+  });
+
+  it.each(WORK_KINDS.livesite.map((k) => [k.label, k, STANDS_FOR[k.id]!] as const))(
+    '%s opens the start on the category holding its template, through /new',
+    (_label, kind, template) => {
       expect(kind.mode).toBeUndefined();
       const href = defaultStartHref('livesite')('livesite', workKindQuery(kind))!;
       const url = new URL(href, 'https://www.livesite.app');
       expect(url.pathname).toBe('/new');
       expect(newDesignStartFirst(url.search)).toBe(kind.category);
       const group = TEMPLATE_STARTS.pages.groups.find((g) => g.id === kind.category);
-      expect(group?.kinds).toContain(pictured);
-      // The tile lands on its own card there, pointed out (Work Tracker 1831): two kinds on one category never land alike.
-      expect(kind.card).toBe(pictured);
-      expect(startFirstCard(url.search)).toBe(pictured);
+      expect(group?.kinds).toContain(template);
+      // A kind that names a card lands on it there, pointed out (Work Tracker 1831), and it is the kind's own template.
+      if (kind.card !== undefined) {
+        expect(kind.card).toBe(template);
+        expect(startFirstCard(url.search)).toBe(template);
+      }
     },
   );
 
   it('makes at once where the link says what: a template or a blank', () => {
-    expect(newDesignStartFirst('?template=blank-logo&category=blank-pages')).toBeNull();
+    expect(
+      newDesignStartFirst('?template=blank-wireframe-browser&category=blank-pages'),
+    ).toBeNull();
     expect(newDesignStartFirst('?start=blank&category=blank-pages')).toBeNull();
     expect(newDesignStartFirst('')).toBeNull();
   });
@@ -53,6 +74,8 @@ describe('the kind the welcome opens, made at once', () => {
       expect(url.pathname).toBe('/new');
       const made = kind.makes!;
       expect(newDesignKind(url.search)).toBe('template' in made ? made.template : null);
+      // What it makes is the template the kind stands for.
+      expect('template' in made ? made.template : null).toBe(STANDS_FOR[kind.id]);
       expect(newDesignStartFirst(url.search)).toBeNull();
     },
   );

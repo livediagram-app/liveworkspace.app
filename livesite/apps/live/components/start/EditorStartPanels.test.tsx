@@ -38,8 +38,10 @@ vi.mock('next/dynamic', () => ({
     function Start(props: { onTemplate: (kind: TemplateKind) => void }): ReactNode {
       return (
         <>
-          <button onClick={() => props.onTemplate('blank-logo')}>Blank Logo</button>
-          <button onClick={() => props.onTemplate('logo-design')}>Logo Design</button>
+          <button onClick={() => props.onTemplate('blank-wireframe-browser')}>
+            Blank Desktop Page
+          </button>
+          <button onClick={() => props.onTemplate('wireframe-portfolio')}>Portfolio</button>
         </>
       );
     },
@@ -54,15 +56,15 @@ afterEach(() => {
 describe('EditorStartPanels picking a template', () => {
   it('a blank closes the start and still applies the pick', () => {
     render(<EditorStartPanels />);
-    fireEvent.click(screen.getByText('Blank Logo'));
+    fireEvent.click(screen.getByText('Blank Desktop Page'));
     expect(emptyCardDismissed('t1:pages')).toBe(true);
-    expect(chooseTemplate).toHaveBeenCalledWith('blank-logo');
+    expect(chooseTemplate).toHaveBeenCalledWith('blank-wireframe-browser');
   });
 
   it('a template with content leaves the start open, for its content to close', () => {
     render(<EditorStartPanels />);
-    fireEvent.click(screen.getByText('Logo Design'));
+    fireEvent.click(screen.getByText('Portfolio'));
     expect(emptyCardDismissed('t1:pages')).toBe(false);
-    expect(chooseTemplate).toHaveBeenCalledWith('logo-design');
+    expect(chooseTemplate).toHaveBeenCalledWith('wireframe-portfolio');
   });
 });

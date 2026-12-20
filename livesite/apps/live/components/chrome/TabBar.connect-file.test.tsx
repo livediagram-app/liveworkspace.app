@@ -86,7 +86,7 @@ describe('Connect a File on the tab bar', () => {
       hostManaged: boolean;
     }>;
     expect(isValidElement(dialog)).toBe(true);
-    expect(dialog.props).toMatchObject({ hostKind: 'design', hostManaged: true });
+    expect(dialog.props).toMatchObject({ hostKind: 'site', hostManaged: true });
     const { newTabId, onOpenExplorer } = dialog.props as unknown as {
       newTabId: () => string;
       onOpenExplorer: () => void;
@@ -218,7 +218,7 @@ describe("Connect File's wizard from the tab bar (Work Tracker 1814)", () => {
       />,
     );
     const create = screen.getByRole('button', { name: 'Create Something New' });
-    expect(create.textContent).toContain('Suggested: Slide Deck');
+    expect(create.textContent).toContain('Suggested: Article');
     fireEvent.click(create);
     fireEvent.click(await screen.findByRole('button', { name: /^Plan, / }));
     const name = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Name' });

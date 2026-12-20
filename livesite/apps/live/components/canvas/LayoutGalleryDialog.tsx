@@ -41,13 +41,8 @@ export function LayoutGalleryDialog({
         titleId={titleId}
         title="Start From a Layout"
         subtitle={`${count} layouts in your theme. Pick one, then make it yours.`}
-        // Help opens the page kind's article, where its layouts are told: a logo page's or a wireframe's.
-        help={
-          <HelpArticleLink
-            article={kind === 'logo' ? 'logoPages' : 'wireframePages'}
-            variant="header"
-          />
-        }
+        // Help opens the wireframe pages' article, where their layouts are told.
+        help={<HelpArticleLink article="wireframePages" variant="header" />}
         onClose={onClose}
         underHandle
       />

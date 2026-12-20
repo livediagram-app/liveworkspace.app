@@ -19,7 +19,7 @@ import {
 import { useAutomationsToolsItem } from '@liveworkspace/automations-ui/automations-tools-item';
 
 // Learn's line under its title: this app's curriculum, first step to last (liveworkspace/docs/specs/011-workbench/learn.md).
-const LEARN = { subtitle: 'From your first design to pages and 3D models.' };
+const LEARN = { subtitle: 'From your first page to a whole site.' };
 
 // The right-hand control cluster shared by the editor's bottom tab bar and
 // the Explorer's bottom bar (docs/specs/007-editor/live-app.md): search, the open-source GitHub
@@ -58,7 +58,7 @@ export function ChromeControls({
         group: 'find',
         // The ellipsis: it opens outside Tools (footer-tools-menu.md "Opening a tool inside Tools").
         label: 'Search…',
-        description: 'Find designs, tabs and elements.',
+        description: 'Find sites, tabs and elements.',
         icon: <SearchGlyph />,
         onSelect: () => onOpenSearch(),
       }

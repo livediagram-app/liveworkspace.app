@@ -4,11 +4,6 @@ import { Button, htmlProps, Switch, BackBar } from '@livesite/ui';
 import { track } from '@/lib/telemetry';
 import { Callout } from '@liveworkspace/ui/callout';
 
-// A checkerboard under a preview, so see-through paper reads as see-through (a logo page's PNG and
-// SVG, docs/specs/007-editor/logo-pages.md "Export").
-export const PREVIEW_CHECKER =
-  'repeating-conic-gradient(rgb(226 232 240) 0% 25%, white 0% 50%) 50% / 16px 16px';
-
 // The options-and-download second screen for an image export format
 // (PNG / SVG / PDF). The background-pattern toggle used to sit
 // permanently on the main export grid; it only affects image formats, so
@@ -25,7 +20,6 @@ export function ImageExportPanel({
   onBack,
   pageExport = false,
   pagePicker,
-  checkerboard = false,
 }: {
   // The picked format's display name, e.g. 'PNG'.
   label: string;
@@ -46,8 +40,6 @@ export function ImageExportPanel({
   pageExport?: boolean;
   // The page choice (ExportPagePicker), under the back bar and above the preview.
   pagePicker?: ReactNode;
-  // The preview sits on a checkerboard: its paper is see-through.
-  checkerboard?: boolean;
 }) {
   // Backdrop pattern (docs/specs/010-palette/style-presets.md): paint the tab's grid / dots / … pattern. On by
   // default so the export matches the canvas; switch off for a clean backdrop.
@@ -80,7 +72,6 @@ export function ImageExportPanel({
             role="img"
             aria-label={pageExport ? 'The page as it will download' : 'The tab as it will download'}
             className="flex max-h-full max-w-full items-center justify-center [&>svg]:max-h-[176px] [&>svg]:w-auto [&>svg]:max-w-full"
-            style={checkerboard ? { background: PREVIEW_CHECKER } : undefined}
             {...htmlProps(sanitizedHtml(previewSvg))}
           />
         ) : (

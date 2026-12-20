@@ -1,4 +1,3 @@
-import type { PaletteTileDef } from './palette-tile-defs';
 import { libraryLast } from '@liveworkspace/workbench/components/palette/library-last';
 import { useLibraryHasItems } from '@liveworkspace/workbench/components/library/useLibraryHasItems';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
@@ -15,8 +14,6 @@ import type { CanvasTool, PaletteProps } from './palette.types';
 import { buildCanvasToolOptions } from './canvas-tool-options';
 import { paletteCategoryTabs } from './palette-category-tabs';
 import type { PaletteAddHandlers } from './palette-add-handlers';
-import { useLogoMarkerTiles } from './PaletteLogoTab';
-import { useLogoFillTool } from './FillToolRow';
 import {
   paletteCategoriesFor,
   participantPaletteCategories,
@@ -72,7 +69,6 @@ export function usePaletteCatalogue({
   onCancelDraw,
   onBeginShapePen,
   onBeginPolygon,
-  onBeginPath,
   pendingDraw,
   onTileUsed,
   participant = false,
@@ -118,13 +114,9 @@ export function usePaletteCatalogue({
   const addLinkCard = armed(onAddLinkCard);
   const addVideo = (provider?: EmbedProvider) => armed(() => onAddVideo(provider))();
   const beginFreehand = armed(onBeginFreehand);
-  const beginMarker = (penId: WhiteboardPenId, once?: boolean) =>
-    armed(() => (once ? onBeginMarker(penId, true) : onBeginMarker(penId)))();
+  const beginMarker = (penId: WhiteboardPenId) => armed(() => onBeginMarker(penId))();
   const beginShapePen = armed(onBeginShapePen);
   const beginPolygon = armed(onBeginPolygon);
-  const beginPath = armed(onBeginPath);
-  // The Fill tool (a logo page's Draw, after the markers): its tile in this browser's colour.
-  const { tile: fillTile, begin: beginFillTool } = useLogoFillTool();
   const addImage = armed(() => onAddImage?.());
   // One handler per composite-component kind, so the tile catalogue can
   // address them by kind (see PaletteTileGrid).
@@ -150,7 +142,6 @@ export function usePaletteCatalogue({
     beginMarker,
     beginShapePen,
     beginPolygon,
-    beginPath,
     addSticky,
     addTable,
     addImage,
@@ -159,7 +150,6 @@ export function usePaletteCatalogue({
     addSticker,
     addComponent,
     addIcon,
-    beginFill: beginFillTool ? (fill) => armed(() => beginFillTool(fill))() : undefined,
     cancelDraw: onCancelDraw,
     hasImage: !!onAddImage,
   };
@@ -199,8 +189,6 @@ export function usePaletteCatalogue({
   // In Pages mode, the palette's kind (lib/palette-kind.ts): the tab's. Each kind is its own layout
   // (palette-layouts.ts).
   const pages = editorMode === 'pages';
-  // Logo's Draw takes this person's markers, as tiles in their colours and widths (useLogoMarkerTiles).
-  const markers = useLogoMarkerTiles(pages && paletteKind === 'logo');
   // The Library (liveworkspace/docs/specs/006-media/libraries.md "Only when something is saved") only where the editor
   // has one, and only once it holds an item this app can place (Work Tracker 1920).
   const hasLibrary = useLibraryHasItems();
@@ -208,19 +196,9 @@ export function usePaletteCatalogue({
   const categories = libraryLast(
     participant
       ? participantPaletteCategories()
-      : paletteCategoriesFor(editorMode, pages ? { pagesKind: paletteKind } : {})
-          .filter((c) => hasLibrary || c.id !== 'library')
-          .map((c) =>
-            c.id === 'draw' && markers.length
-              ? {
-                  ...c,
-                  tiles: [
-                    ...withGroupEnd(c.tiles ?? []),
-                    ...(fillTile ? [...withGroupEnd(markers), fillTile] : markers),
-                  ],
-                }
-              : c,
-          ),
+      : paletteCategoriesFor(editorMode, pages ? { pagesKind: paletteKind } : {}).filter(
+          (c) => hasLibrary || c.id !== 'library',
+        ),
     'library',
   );
   const tabs = paletteCategoryTabs({
@@ -263,12 +241,4 @@ export function usePaletteCatalogue({
     onCanvasToolChange,
     iconCatalogsLoaded,
   };
-}
-
-// `tiles` with its last ending a group, so what is added after it (Logo's markers) is a group of its own.
-function withGroupEnd(tiles: readonly PaletteTileDef[]): PaletteTileDef[] {
-  const last = tiles.at(-1);
-  return last && !last.dividerAfter
-    ? [...tiles.slice(0, -1), { ...last, dividerAfter: true }]
-    : [...tiles];
 }

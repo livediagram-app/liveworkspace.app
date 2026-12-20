@@ -85,10 +85,10 @@ describe('SettingsDialog tours on close', () => {
   it('reruns the Pages tour only when a kind is owed again', async () => {
     const { requestPagesTourRelaunch } = await import('@/lib/pages-tour');
     const { relaunchTours } = await import('./SettingsDialog');
-    const all = { pagesTourKinds: ['wireframe', 'logo', 'photo', 'model'] } as never;
+    const all = { pagesTourKinds: ['wireframe'] } as never;
     relaunchTours(all, all);
     expect(requestPagesTourRelaunch).not.toHaveBeenCalled();
-    relaunchTours(all, { pagesTourKinds: ['logo'] } as never);
+    relaunchTours(all, { pagesTourKinds: [] } as never);
     expect(requestPagesTourRelaunch).toHaveBeenCalledOnce();
   });
 });

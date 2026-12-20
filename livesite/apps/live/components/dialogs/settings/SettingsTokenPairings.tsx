@@ -12,7 +12,7 @@ const UNNAMED = 'Unnamed workbench';
 
 // What each pairing may reach, in the row's words.
 const SCOPE_LABELS: Record<WorkbenchScope, string> = {
-  design: 'One design at a time',
+  design: 'One site at a time',
   workspace: 'Whole workspace',
 };
 
@@ -74,7 +74,7 @@ export function SettingsTokenPairings({
       {confirm ? (
         <ConfirmPopover
           anchor={confirm.anchor}
-          message={`Unpair ${confirm.pairing.name ?? UNNAMED}? Its open designs stop editing until you allow it again.`}
+          message={`Unpair ${confirm.pairing.name ?? UNNAMED}? Its open sites stop editing until you allow it again.`}
           confirmLabel="Unpair"
           onConfirm={() => {
             onUnpair(confirm.pairing.id);

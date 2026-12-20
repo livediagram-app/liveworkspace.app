@@ -21,6 +21,6 @@ export function upgradeStores(db: IDBDatabase, tx: IDBTransaction, store: string
       return;
     }
     db.deleteObjectStore(LEGACY_STORE);
-    debugLog('[offline-store] moved', moved, 'offline designs to the', store, 'store');
+    debugLog('[offline-store] moved', moved, 'offline sites to the', store, 'store');
   };
 }

@@ -15,19 +15,18 @@ export type CreateFailure = {
 };
 
 const PLACEMENT_MESSAGES: Record<PlacementRejection, string> = {
-  team_forbidden: 'You’re not a member of that team, so the design can’t be filed in its library.',
+  team_forbidden: 'You’re not a member of that team, so the site can’t be filed in its library.',
   folder_not_found: 'That folder no longer exists, or isn’t yours.',
   folder_scope_mismatch: 'That folder belongs to a different space from the one you chose.',
-  placement_invalid: 'That isn’t a place a design can be filed.',
+  placement_invalid: 'That isn’t a place a site can be filed.',
 };
 
 const CONNECTION_FAILURE: CreateFailure = {
   action: 'retry',
   eyebrow: 'Connection error',
-  title: 'Couldn’t create the design',
-  message:
-    'We couldn’t reach the server to create your design. Check your connection and try again.',
-  actionLabel: 'Try again',
+  title: 'Couldn’t create the site',
+  message: 'We couldn’t reach the server to create your site. Check your connection and try again.',
+  actionLabel: 'Try Again',
 };
 
 export function createFailureCopy(error: unknown): CreateFailure {
@@ -36,9 +35,9 @@ export function createFailureCopy(error: unknown): CreateFailure {
   return {
     action: 'choose',
     eyebrow: 'Placement refused',
-    title: 'Couldn’t file the design there',
+    title: 'Couldn’t file the site there',
     message: PLACEMENT_MESSAGES[code],
-    actionLabel: 'Choose another place',
+    actionLabel: 'Choose Another Place',
   };
 }
 

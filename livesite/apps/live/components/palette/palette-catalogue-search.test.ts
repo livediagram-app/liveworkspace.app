@@ -30,14 +30,20 @@ describe('searchCatalogueTiles', () => {
     );
   });
 
-  // A logo's Icons has all four sides, as every palette's (Work Tracker 1910).
-  it("searches every side of the page kind's Icons, a logo's too", () => {
+  // A wireframe's Icons has all four sides, as every palette's (Work Tracker 1910).
+  it("searches every side of the page kind's Icons, a wireframe's too", () => {
     const sticker = getStickerCatalog()[0]!;
-    const logo = searchCatalogueTiles({ query: sticker.label, mode: 'pages', pagesKind: 'logo' });
-    expect(from(logo, 'sticker:')).toEqual([`sticker:${sticker.id}`]);
+    const wireframe = searchCatalogueTiles({
+      query: sticker.label,
+      mode: 'pages',
+      pagesKind: 'wireframe',
+    });
+    expect(from(wireframe, 'sticker:')).toEqual([`sticker:${sticker.id}`]);
     expect(
-      from(searchCatalogueTiles({ query: 'database', mode: 'pages', pagesKind: 'logo' }), 'icon:')
-        .length,
+      from(
+        searchCatalogueTiles({ query: 'database', mode: 'pages', pagesKind: 'wireframe' }),
+        'icon:',
+      ).length,
     ).toBeGreaterThan(0);
   });
 

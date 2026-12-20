@@ -37,7 +37,7 @@ const DeleteAccountDialog = dynamic(
 // own-picture store, as the header's account control draws it, whatever Show My Google Picture says.
 export function SettingsIdentityRow({ row }: { row: SettingsIdentityRowSpec }) {
   const { picture } = useOwnPicture();
-  return <SharedSettingsIdentityRow row={row} things="designs" picture={picture} />;
+  return <SharedSettingsIdentityRow row={row} things="sites" picture={picture} />;
 }
 
 // Reset All Settings, directly above Delete Account (docs/specs/007-editor/user-preferences.md; the row is the shared

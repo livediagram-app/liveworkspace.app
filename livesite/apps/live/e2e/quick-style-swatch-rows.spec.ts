@@ -46,7 +46,7 @@ async function fitOf(page: Page, title: QuickRowTitle) {
 test.describe('swatch rows', () => {
   test('a diagram’s colour rows sit on one line, unclipped', async ({ page, pageErrors }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    // Its page chosen a Logo: a circle is drawn only on a page (fixtures openBlankPage).
+    // Its page chosen a Wireframe: a circle is drawn only on a page (fixtures openBlankPage).
     await openBlankPage(page);
     const at = await pagePoint(page, 0.4, 0.45);
     await page.keyboard.press('Escape');

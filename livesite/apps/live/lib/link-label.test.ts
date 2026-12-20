@@ -22,8 +22,8 @@ describe('describeLink', () => {
   });
 
   it('falls back to a generic phrase when the tab is not found', () => {
-    expect(describeLink({ kind: 'tab', tabId: 'gone' }, tabs)).toBe('Goes to a tab in this design');
-    expect(describeLink({ kind: 'tab', tabId: 't1' })).toBe('Goes to a tab in this design');
+    expect(describeLink({ kind: 'tab', tabId: 'gone' }, tabs)).toBe('Goes to a tab in this site');
+    expect(describeLink({ kind: 'tab', tabId: 't1' })).toBe('Goes to a tab in this site');
   });
 
   it('describes an element link with the resolved tab name', () => {
@@ -34,13 +34,13 @@ describe('describeLink', () => {
 
   it('falls back generically for an element link with no matching tab', () => {
     expect(describeLink({ kind: 'element', tabId: 'gone', elementId: 'e1' }, tabs)).toBe(
-      'An element on a tab in this design',
+      'An element on a tab in this site',
     );
   });
 
   it('treats a whitespace-only tab name as no name', () => {
     const blank: { id: string; name: string }[] = [{ id: 't1', name: '   ' }];
-    expect(describeLink({ kind: 'tab', tabId: 't1' }, blank)).toBe('Goes to a tab in this design');
+    expect(describeLink({ kind: 'tab', tabId: 't1' }, blank)).toBe('Goes to a tab in this site');
   });
 
   // docs/specs/007-editor/wireframe-pages.md "A link to a deleted page".

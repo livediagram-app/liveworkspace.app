@@ -45,13 +45,6 @@ export type TabLook = {
   season?: Season;
 };
 
-/** The finishes that read as drawn by hand: a wireframe's sketch, not a logo's or a photo's finished art. */
-const HAND_DRAWN_FINISHES: readonly Finish[] = ['sketch', 'marker'];
-
-/** Whether a look suits a logo or a photo page: no hand-drawn finish (Tab Style's look filter there). */
-export const suitsFinishedArt = (look: Pick<TabLook, 'finish'>): boolean =>
-  !HAND_DRAWN_FINISHES.includes(look.finish);
-
 /** The looks, in the order the dialog shows them after the Mashup card: with it, two carousel pages of six. Suited to
  *  wireframes and presentation pages: clean faces, quiet surrounds, a low-fidelity Wireframe and a Blueprint grid.
  *  Everyday stays first; the rest are in a fixed, interleaved order (never shuffled at runtime) that puts one or two

@@ -5,7 +5,6 @@ import { getTheme, recolourElementsForTheme } from '@/lib/themes';
 import type { TemplateKind } from '@livesite/templates';
 import { templateTabName } from '@/lib/template-tab-name';
 import type { Participant } from '@/lib/identity';
-import { askForPhotoEditSample } from '@/lib/photo-template/photo-edit-sample-apply';
 import { landTemplateOnTab, tabTakesTemplate, templateFollowerTabs } from './template-tab-set';
 import {
   clearTabExamples,
@@ -148,15 +147,13 @@ export function useTemplateFlow(opts: {
         return { landed, followers: templateFollowerTabs(landed, followers, overrides) };
       }),
     );
-    // The first tab's template names a design still on a default name ("Untitled Flowchart"); a
+    // The first tab's template names a site still on a default name ("Untitled Portfolio"); a
     // name someone gave it stays.
     if (tabs[0]?.id === activeId && isDefaultDesignName(designName)) {
       const named = untitledNameForTemplate(kind);
       if (named !== designName) nameDesign(named);
     }
     for (const f of followers) markTabLoaded(f.id);
-    // Photo Edit opens on its sample, set once its files are stored (usePhotoEditSample).
-    if (kind === 'photo-edit') askForPhotoEditSample(activeId);
     // The scaffold replaced the tab's content, so frame it. Blank leaves the view where it is.
     // It also turns the tab into one with content, which opens on Select: a pen picked up for the empty tab is
     // put down, so its style panel doesn't sit over the board and the first click selects.

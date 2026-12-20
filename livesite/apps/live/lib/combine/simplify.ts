@@ -1,7 +1,6 @@
-// A combined outline's rings tidied (docs/specs/007-editor/logo-pages.md "Combine"): the closing
-// repeat dropped, and points that sit on the straight run between their neighbours (within
-// COMBINE_MERGE_PX) merged away, so a combined square keeps four corners while a circle keeps the
-// points its curve needs.
+// An outline's rings tidied after the boolean engine (an imported SVG's nonzero fill, an outlined stroke): the
+// closing repeat dropped, and points that sit on the straight run between their neighbours (within COMBINE_MERGE_PX)
+// merged away, so a square keeps four corners while a circle keeps the points its curve needs.
 import type { Ring } from './outline';
 
 // Points closer than this to the line through their neighbours are merged away, in canvas px.

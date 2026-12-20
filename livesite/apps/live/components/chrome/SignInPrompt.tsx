@@ -125,7 +125,7 @@ export function SignInPrompt({ fallback, bar = false }: SignInPromptProps) {
       body={
         bar
           ? 'A free account saves it across devices.'
-          : 'A free account keeps your designs and content across sessions and devices.'
+          : 'A free account keeps your sites and content across sessions and devices.'
       }
       onDismiss={dismiss}
       action={

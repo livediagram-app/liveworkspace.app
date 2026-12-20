@@ -1,11 +1,7 @@
 import { layerSnapTargets } from '@livesite/design';
 import type { CanvasChromeProps } from './CanvasChrome.types';
-import { mirroredLogoPages } from '@/hooks/editor/useLogoTools';
 import { useViewportStore } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { ViewZoomControls } from '@/components/canvas/view-readers';
-import { tabPageKind } from '@livesite/design';
-import { liveViewport } from '@/lib/model-editor/live-canvas';
-import { modelUi } from '@/lib/model-editor/model-ui';
 import { computeDrawGuides, drawnArrowNow } from '@/components/canvas/canvas-draw-guides';
 import { CanvasGuideOverlay } from '@/components/canvas/CanvasGuideOverlay';
 import { CanvasDrawPreview } from '@/components/canvas/CanvasDrawPreview';
@@ -21,7 +17,6 @@ const IdentityPrompt = dynamic(
 );
 // The name tray a guest visitor sees instead of the card (liveworkspace/docs/specs/011-workbench/first-edit.md), loaded
 // only when it shows.
-const ModelViewStrip = dynamic(loadModelViewStrip, { ssr: false });
 const NameTray = dynamic(
   () => import('@liveworkspace/workbench/components/chrome/NameTray').then((m) => m.NameTray),
   { ssr: false },
@@ -40,14 +35,13 @@ import {
 import { QuickStyleSidebarSlot } from './QuickStyleSidebarSlot';
 import {
   quickStyleLaneLeft,
-  quickStyleSidebarWidth,
+  QUICK_STYLE_SIDEBAR_WIDTH,
   quickStyleSidebarLeft,
 } from './quick-style-sidebar-place';
 import { useQuickStyleLane } from '@/lib/quick-style-bar-slots';
 import { useContentsSidebarWidth } from '@liveworkspace/workbench/hooks/ui/useContentsSidebarWidth';
 import { contentsClusterTool } from '@liveworkspace/workbench/components/canvas/ContentsClusterSegment';
 import { usePublishClusterTools } from '@liveworkspace/workbench/components/chrome/cluster-tools';
-import { photoClusterTool } from './PhotoClusterSegment';
 import { inspectClusterTool } from './inspect/InspectClusterSegment';
 import { useFlowClusterTool } from './FlowClusterSegment';
 import { PageNavigatorClusterStrip } from './PageNavigatorClusterStrip';
@@ -72,19 +66,10 @@ import { useSnapHaptic } from '@liveworkspace/workbench/hooks/canvas/useSnapHapt
 import { collaborateClusterTool } from '@liveworkspace/workbench/components/canvas/CollaborateClusterButton';
 import { kindCounts } from '@liveworkspace/workbench/components/panels/collaborate/collaborate-model';
 import { panelEnabled } from '@/lib/user-preferences';
-import { loadModelChrome, loadModelViewStrip, loadPhotoChrome } from '@/lib/editor-deferred-code';
-import { ModelAiToolsPublisher } from '@/components/model/model-ai/model-ai-tools-item';
 import { BulkCreateToolsPublisher } from '@/components/bulk-create/bulk-create-tools-item';
-import { usePhotoStripTools } from './usePhotoStripTools';
-import { useModelStripTools } from './useModelStripTools';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { toSurfacePx, uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
 import { useSnapGuides } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
-
-// A photo page's chrome shows only while one is in focus, so its code loads on demand
-// (lib/editor-deferred-code.ts).
-const PhotoChrome = dynamic(loadPhotoChrome, { ssr: false });
-const ModelChrome = dynamic(loadModelChrome, { ssr: false });
 
 export type { CanvasChromeProps };
 
@@ -156,7 +141,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
     zenMode,
     onToggleZen,
   } = props;
-  const modelTab = !!props.pagesMode && tabPageKind(props.pagesMode.pages) === 'model';
   // The view is not a prop here: the parts that show it read it from the viewport store, so a pan or
   // zoom renders them and not this chrome or its panels (docs/specs/008-canvas/blueprints/viewport-store.md).
   const viewport = useViewportStore();
@@ -211,17 +195,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // above a strip that needs the whole top row). A read-only visitor has no
   // strip, so it keeps the corner there.
   const menuInStrip = isMobile && paletteShown;
-  const modelStrip = useModelStripTools({
-    model: props.pagesMode?.model,
-    isMobile,
-    chromeHidden,
-  });
-  const photoStrip = usePhotoStripTools({
-    photo: props.pagesMode?.photo,
-    isMobile,
-    chromeHidden,
-    onSetCanvasTool: props.onSetCanvasTool,
-  });
   // Rename <Kind> from the search opens the Explorer panel from its menu button, on the open item's name
   // field (liveworkspace/docs/specs/004-index/one-explorer.md "Rename from the search").
   const explorerButtonRef = useRef<HTMLButtonElement>(null);
@@ -240,8 +213,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
     explorerEl,
     collaborateEl,
     contentsPopoverEl,
-    photoPanelOffered,
-    photoPopoverEl,
     contentsSidebarEl,
     contentsDocked,
     menuJoined,
@@ -292,8 +263,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
   const cornerScale = useUiScale('cornerButtons');
   // The Quick Style sidebar's lane is kept on a desktop: the left corner panels sit beside it.
   const quickStyleLaneKept = useQuickStyleLane() && !isMobile && !chromeHidden;
-  // A model page in focus: its Part panel is the sidebar, wider for its colour picker.
-  const modelFocused = !!props.pagesMode?.model?.focusId;
   // Beside Pages mode's Contents sidebar, never under it (useContentsChrome): short of it, where the cluster wraps
   // upward instead (contentsClusterLeft).
   const clusterLeft = contentsClusterLeft(!isMobile && contentsDocked, panelScale, contentsWidth);
@@ -308,9 +277,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
   const stripSpansTop = stripShown && (isMobile || topBarCrowds);
   // The corner's buttons as tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The corner's buttons are
   // tools"; Work Tracker 1845), each offered, and pinned by default, where and when its button showed: in Pages mode
-  // Contents (docs/specs/007-editor/pages-mode.md "Contents"; not while docked, nor on a model tab, its one model
-  // filling the editor), Photo while a photo page is in focus (docs/specs/031-photo/photo-pages.md "The Photo panel"),
-  // and on a wireframe tab Inspect and Flow (docs/specs/007-editor/wireframe-pages.md); Collaborate while the tab has a
+  // Contents (docs/specs/007-editor/pages-mode.md "Contents"; not while docked), and on a wireframe tab Inspect and Flow (docs/specs/007-editor/wireframe-pages.md); Collaborate while the tab has a
   // thread or an action (a view-role visitor too, docs/specs/012-collaboration/assigned-actions.md §5). Zen hides
   // them with the rest of the bar.
   const wireframeTab = props.pagesMode?.pages[0]?.kind === 'wireframe';
@@ -318,16 +285,9 @@ export function CanvasChrome(props: CanvasChromeProps) {
   usePublishClusterTools('corner-tools', [
     !!props.pagesMode &&
       !contentsDocked &&
-      !modelTab &&
       contentsClusterTool({
         open: activeDockPanel === 'contents',
         onToggle: (button) => handleDockButtonClick('contents', button, true),
-      }),
-    !!props.pagesMode &&
-      photoPanelOffered &&
-      photoClusterTool({
-        open: activeDockPanel === 'photo-panel',
-        onToggle: (button) => handleDockButtonClick('photo-panel', button, true),
       }),
     !!props.pagesMode &&
       wireframeTab &&
@@ -383,7 +343,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
                     left: quickStyleLaneLeft(
                       quickStyleSidebarLeft(contentsDocked, panelScale, contentsWidth),
                       panelScale,
-                      quickStyleSidebarWidth(modelFocused),
+                      QUICK_STYLE_SIDEBAR_WIDTH,
                     ),
                   }
                 : contentsDocked && corner.endsWith('left')
@@ -455,9 +415,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
         polygonVertices={polygonVertices}
         polygonCursor={polygonCursor}
         pendingDraw={pendingDraw}
-        mirrorPages={
-          props.pagesMode ? mirroredLogoPages(props.pagesMode.pages, props.pagesMode.logo) : null
-        }
         wrapperRef={wrapperRef}
         mainSize={props.mainSize}
       />
@@ -479,11 +436,10 @@ export function CanvasChrome(props: CanvasChromeProps) {
         <QuickStyleSidebarSlot
           left={quickStyleSidebarLeft(contentsDocked, panelScale, contentsWidth)}
           top={toolbarTopClearancePx(toolbarScale)}
-          width={quickStyleSidebarWidth(modelFocused) * panelScale}
+          width={QUICK_STYLE_SIDEBAR_WIDTH * panelScale}
         />
       )}
       {contentsPopoverEl}
-      {photoPopoverEl}
       {paletteShown ? (
         <ToolbarPalette
           key={readOnly ? 'participant' : 'standard'}
@@ -492,8 +448,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
           // so the chosen category lasts the page load.
           hidden={chromeHidden}
           canvasTool={canvasTool}
-          onSetCanvasTool={photoStrip.onSetCanvasTool}
-          photoTools={photoStrip.stripTools ?? modelStrip}
+          onSetCanvasTool={props.onSetCanvasTool}
           onToggleZen={onToggleZen}
           canvasEmpty={elements.length === 0}
           {...pickPaletteAddHandlers(props)}
@@ -505,25 +460,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
           tabPages={props.pagesMode?.pages}
         />
       ) : null}
-
-      {/* A photo page's options flyout while it is in focus, and a phone's tools row (PhotoChrome). */}
-      {chromeHidden || !props.pagesMode?.photo?.hasPhotoPage ? null : (
-        <PhotoChrome
-          photo={props.pagesMode?.photo}
-          scale={toolbarScale}
-          // Beside a Contents sidebar docked on the left, never under it.
-          left={contentsDocked ? contentsSidebarClearancePx(panelScale, contentsWidth) : 12}
-        />
-      )}
-
-      {/* A model page's Part panel and dialogs while it is in focus, and a phone's tools row (ModelChrome). */}
-      {chromeHidden || !props.pagesMode?.model?.hasModelPage ? null : (
-        <ModelChrome
-          model={props.pagesMode.model}
-          pages={props.pagesMode.pages}
-          designName={designName ?? ''}
-        />
-      )}
 
       {/* Corner panels (docs/specs/007-editor/panel-docking.md). Distributed into per-corner stack
           containers (with a free layer + snap guides) by `dockedLayer`; in zen they render inline.
@@ -544,8 +480,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
       )}
 
       {/* Bottom-right cluster. Order, left to right: the Undo / Redo
-          strip, the page navigator, the pinned bar (by default Edit with AI on a model tab, Contents, Photo, Inspect,
-          Flow, Collaborate), the Theme & Canvas strip (a model tab's camera views), then the Zoom controls. The buttons open their panels as popovers
+          strip, the page navigator, the pinned bar (by default Contents, Inspect, Flow,
+          Collaborate), the Theme & Canvas strip, then the Zoom controls. The buttons open their panels as popovers
           above them (docs/specs/007-editor/live-app.md). */}
       <div
         data-zoom-cluster=""
@@ -598,39 +534,17 @@ export function CanvasChrome(props: CanvasChromeProps) {
         {/* The pinned bar (liveworkspace/docs/specs/004-index/footer-tools-menu.md "The pinned bar"): the tools pinned in Tools,
                 right of Undo / Redo. */}
         {zenMode ? null : <PinnedToolsStrip />}
-        {/* Model AI (docs/specs/032-model/model-ai.md "In Tools"): Edit with AI in Tools on a model tab, pinned by
-                default to the bar just left, where its own button was; its Undo presses the editor's. */}
-        {!zenMode && modelTab ? (
-          <ModelAiToolsPublisher model={props.pagesMode?.model} onUndo={onUndo} />
-        ) : null}
         {/* Bulk Create (docs/specs/007-editor/bulk-create.md "In Tools"): in Tools > Automate on a pages tab an Editor
                 may change; the row decides the rest. */}
-        {!zenMode && props.pagesMode && !modelTab ? <BulkCreateToolsPublisher /> : null}
+        {!zenMode && props.pagesMode ? <BulkCreateToolsPublisher /> : null}
         {/* The Theme & Canvas brush (docs/specs/011-theme/canvas-and-theme-dialog.md, its one entry point;
                 read-only sessions pass no handler): see ThemeStrip. */}
-        {/* A model tab's 3D view covers the canvas, so its theme and background have nothing to show on. */}
-        {/* A model tab has no theme: its camera views stand there instead (ModelViewStrip). */}
-        {zenMode ? null : modelTab ? (
-          <ModelViewStrip model={props.pagesMode?.model} />
-        ) : (
-          <ThemeStrip onOpenTheme={onOpenCanvasTheme} />
-        )}
+        {zenMode ? null : <ThemeStrip onOpenTheme={onOpenCanvasTheme} />}
         <ViewZoomControls
-          // A model tab's 3D view fills the canvas: the buttons move its camera (ModelStage).
-          {...(modelTab
-            ? {
-                onZoomIn: () => liveViewport.get()?.dolly(0.8),
-                onZoomOut: () => liveViewport.get()?.dolly(1.25),
-                onSetZoom: () => {},
-                onFitToScreen: () => modelUi.view('home'),
-                zoomScope: 'model' as const,
-              }
-            : {
-                onZoomIn: handleZoomIn,
-                onZoomOut: handleZoomOut,
-                onSetZoom: handleSetZoom,
-                onFitToScreen,
-              })}
+          onZoomIn={handleZoomIn}
+          onZoomOut={handleZoomOut}
+          onSetZoom={handleSetZoom}
+          onFitToScreen={onFitToScreen}
           onToggleZen={onToggleZen}
           zenActive={zenMode}
           // View-only visitors have no palette (so no canvas-tool

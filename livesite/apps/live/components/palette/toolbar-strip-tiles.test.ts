@@ -68,7 +68,6 @@ describe('stripTilesFor', () => {
   it.each([
     ['shapes', ['shapes:diamond', 'shapes:stadium']],
     ['write', ['tools:text-caption']],
-    ['draw', ['tools:shape-pen']],
     ['devices', ['devices:laptop']],
     ['media', ['tools:image', 'media:embed-live']],
     ['data', ['data:legend']],

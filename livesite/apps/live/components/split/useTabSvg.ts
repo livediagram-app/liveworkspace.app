@@ -24,7 +24,7 @@ type TabSvg = {
 };
 
 // A tab drawn as the editor would show it (docs/specs/007-editor/split-view.md "The right pane"):
-// the export renderer's SVG, in the viewer's appearance, with the tab's photos. Re-rendered when the tab changes (an edit, a collaborator's op) at a deferred
+// the export renderer's SVG, in the viewer's appearance, with the tab's images. Re-rendered when the tab changes (an edit, a collaborator's op) at a deferred
 // priority, so a burst of remote edits never competes with the editor beside it.
 //
 // Drawn by renderTabDrawingSvg: a Pages tab as its pages, as the export draws it.
@@ -32,7 +32,7 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
   const { imageContext, tabs } = useEditorContext();
   // A stored tab window inside this tab (docs/specs/009-elements/tab-window.md, retired) is named for its tab, as the
   // export names it. Keyed on the tabs' names, not the
-  // tabs, so an edit anywhere in the design does not redraw this one.
+  // tabs, so an edit anywhere in the site does not redraw this one.
   const nameKey = tabs.map((t) => `${t.id}\u0000${t.name}`).join('\u0001');
   // oxlint-disable-next-line react/exhaustive-deps -- keyed on the tabs' names, not the tabs
   const windowNames = useMemo(() => tabWindowNames(tabs), [nameKey]);
@@ -59,7 +59,7 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
     return () => {
       live = false;
     };
-    // oxlint-disable-next-line react/exhaustive-deps -- keyed on the ids, not the tab: the bitmaps only change when the set of photos does
+    // oxlint-disable-next-line react/exhaustive-deps -- keyed on the ids, not the tab: the bitmaps only change when the set of images does
   }, [wantedImages, imageContext]);
 
   return useMemo(() => {

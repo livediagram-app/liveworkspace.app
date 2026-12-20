@@ -55,9 +55,6 @@ export function useEditorDesign(opts: { surface?: EditorSurface } = {}) {
     applyRemoteOp,
     undo: tabUndo,
     redo: tabRedo,
-    // The history's place, which a photo page's History reads (docs/specs/031-photo/photo-pages.md).
-    depth: historyDepth,
-    branch: historyBranch,
   } = useDesignHistory(initialTabs);
   const canHistoryUndo = canTabUndo;
   const canHistoryRedo = canTabRedo;
@@ -209,8 +206,6 @@ export function useEditorDesign(opts: { surface?: EditorSurface } = {}) {
     tabs,
     applyRemoteTabs,
     applyRemoteOp,
-    historyDepth,
-    historyBranch,
     canHistoryUndo,
     canHistoryRedo,
     undoHistory,

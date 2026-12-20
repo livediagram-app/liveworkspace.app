@@ -86,7 +86,7 @@ export function editorViewHeader(
         onTakeOffline={view.onTakeOffline}
         visibilityActions={view.visibilityActions}
         copying={copying}
-        copyDescription="Duplicate this design into your own files."
+        copyDescription="Duplicate this site into your own files."
         onOpenAccount={() => openSettingsOn('account')}
         onOpenShare={() => {
           setShareDialogOpen(true);

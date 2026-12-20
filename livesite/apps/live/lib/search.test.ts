@@ -38,7 +38,7 @@ describe('buildSearchResults', () => {
   const liveDocs = [
     { id: 'd1', name: 'Flowchart' },
     { id: 'd2', name: 'Mind map' },
-    { id: 'd3', name: '' }, // untitled, falls back to "Untitled design"
+    { id: 'd3', name: '' }, // untitled, falls back to "Untitled site"
   ];
   const folders = [
     { id: 'f1', name: 'Projects' },
@@ -81,7 +81,7 @@ describe('buildSearchResults', () => {
     expect(out).toEqual([]);
   });
 
-  it('falls back to "Untitled design" for designs with empty names', () => {
+  it('falls back to "Untitled site" for sites with empty names', () => {
     const out = buildSearchResults({
       query: 'untitled',
       designs: liveDocs,
@@ -92,7 +92,7 @@ describe('buildSearchResults', () => {
     expect(designGroup.items[0]).toMatchObject({
       kind: 'design',
       id: 'd3',
-      name: 'Untitled design',
+      name: 'Untitled site',
     });
   });
 

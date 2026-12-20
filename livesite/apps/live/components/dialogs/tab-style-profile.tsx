@@ -3,8 +3,7 @@
 // livesite's Tab Style profile (docs/specs/011-theme/canvas-and-theme-dialog.md "One dialog, this editor's
 // profile"; liveworkspace/docs/specs/011-workbench/tab-style.md "The profile"): the parts only this editor knows (its
 // looks, themes, finishes, patterns, Text Size control, Show Me and help) and what each surface shows. Every surface
-// shows every panel, the New Page Background in the Canvas panel's place and Element Colours on the home; a logo or a
-// photo page leaves out the hand-drawn looks.
+// shows every panel, the New Page Background in the Canvas panel's place and Element Colours on the home.
 // Imported only by CanvasThemeDialog, so it loads with the dialog.
 
 import type { BackgroundPattern } from '@livesite/design';
@@ -12,7 +11,6 @@ import {
   TAB_STYLE_PANELS,
   tabStyleCopy,
   type TabStyleProfile,
-  type TabStyleSurfaceChanges,
 } from '@liveworkspace/workbench/components/dialogs/tab-style/tab-style-profile';
 import { seasonalLooksFor } from '@liveworkspace/workbench/lib/seasonal-looks';
 import {
@@ -28,13 +26,7 @@ import * as tour from '@/components/tour/TabStyleTour';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { rollMashup } from '@/lib/look-mashup';
 import { lookPreviewSvg, lookPreviewTab } from '@/lib/look-preview';
-import {
-  TAB_LOOKS,
-  activeLookId,
-  lookMatches,
-  suitsFinishedArt,
-  type TabLook,
-} from '@/lib/tab-looks';
+import { TAB_LOOKS, activeLookId, lookMatches, type TabLook } from '@/lib/tab-looks';
 import { getTheme } from '@/lib/themes';
 import { ElementColoursRow } from './ElementColoursRow';
 import { NewPageBackgroundPanel } from './NewPageBackgroundPanel';
@@ -43,12 +35,6 @@ import { TabStylePreview } from './TabStylePreview';
 function useViewerAppearance() {
   return useAppearance().appearance;
 }
-
-// A logo's or a photo's art is finished work: the looks drawn by hand (Sketch, Marker) are left out there
-// (docs/specs/011-theme/canvas-and-theme-dialog.md "One dialog, this editor's profile").
-const finishedArt: TabStyleSurfaceChanges<TabLook, BackgroundPattern> = {
-  lookFilter: suitsFinishedArt,
-};
 
 export const TAB_STYLE_PROFILE: TabStyleProfile<TabLook, BackgroundPattern> = {
   looks: {
@@ -101,5 +87,4 @@ export const TAB_STYLE_PROFILE: TabStyleProfile<TabLook, BackgroundPattern> = {
       panelTitles: { canvas: 'New Page Background' },
     }),
   },
-  surfaces: { logo: finishedArt, photo: finishedArt },
 };

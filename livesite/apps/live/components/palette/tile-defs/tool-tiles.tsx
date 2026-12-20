@@ -1,4 +1,3 @@
-import { ShapePenIcon } from '@/components/palette/palette-icons';
 import {
   lucideStickyNote,
   lucideTable,
@@ -127,79 +126,6 @@ export const TOOL_TILES: PaletteTileDef[] = [
         <rect x="3" y="3" width="18" height="12" rx="2" />
         <path d="m3 13 5-4.5 4 3.5 3-2.5 6 4.5" />
         <path d="M6 19.5h12" />
-      </Glyph>
-    ),
-  },
-  // The Path tool as a logo page's Pen (docs/specs/007-editor/logo-pages.md "The Logo palette",
-  // docs/specs/023-draw-mode/path-tool.md), in a logo page's Draw only.
-  {
-    id: 'logo:pen',
-    blurb: 'Click for corners, drag for curves',
-    section: 'logo',
-    caption: 'Pen',
-    label: 'Pen',
-    description:
-      'Draw a precise path: click to place corners, drag to pull out curves, and close it on its first point.',
-    action: { type: 'path' },
-    icon: <ShapePenIcon size={TILE_GLYPH_PX} />,
-  },
-  {
-    id: 'tools:pencil',
-    blurb: 'Sketch a stroke, left as drawn',
-    section: 'tools',
-    toolGroup: 'draw',
-    caption: 'Freehand',
-    label: 'Freehand Pencil',
-    description:
-      'Sketch a freehand stroke, kept exactly as you drew it. Drag to draw; release near the start to close the shape.',
-    shortcut: 'P',
-    action: { type: 'freehand' },
-    icon: (
-      <Glyph size={18} units={18}>
-        {/* Diagonal pencil. Body angled bottom-left to top-right, with a
-            separated tip + eraser segment so the silhouette reads as
-            "pencil" even at the 18 px palette size. Pairs with the cursor
-            glyph (also a diagonal nib) so the tool's two visual surfaces
-            stay in sync. */}
-        <path d="M2 16 L6 12" />
-        <path d="M5 13 L12 6 L14 8 L7 15 Z" />
-        <path d="M12 6 L15 3 L17 5 L14 8" />
-        <path d="M2 16 L5 13" />
-      </Glyph>
-    ),
-  },
-  {
-    id: 'tools:shape-pen',
-    blurb: 'Rough shapes come out neat',
-    section: 'tools',
-    toolGroup: 'draw',
-    caption: 'Shape Pen',
-    label: 'Shape Pen',
-    description:
-      'Draw a rough circle, square, triangle or line and it converts to the real shape on release.',
-    shortcut: '6',
-    // Ends the Pens group, before the Outlines.
-    dividerAfter: true,
-    action: { type: 'shape-pen' },
-    icon: <ShapePenIcon size={TILE_GLYPH_PX} />,
-  },
-  {
-    id: 'tools:polygon',
-    blurb: 'Straight edges, point by point',
-    section: 'tools',
-    toolGroup: 'draw',
-    label: 'Polygon',
-    description: 'Click to place points. Click the start to close, double-click to finish a line.',
-    dividerAfter: true,
-    action: { type: 'polygon' },
-    icon: (
-      <Glyph size={TILE_GLYPH_PX} units={18}>
-        {/* Irregular polygon with visible vertex dots: reads as
-            "place points", distinct from the fixed shape tiles. */}
-        <path d="M4 14 L5.5 6 L12.5 4 L15 10 L10 15 Z" />
-        <circle cx="5.5" cy="6" r="1.4" fill="currentColor" stroke="none" />
-        <circle cx="12.5" cy="4" r="1.4" fill="currentColor" stroke="none" />
-        <circle cx="10" cy="15" r="1.4" fill="currentColor" stroke="none" />
       </Glyph>
     ),
   },

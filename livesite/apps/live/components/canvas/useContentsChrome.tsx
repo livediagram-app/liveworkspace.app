@@ -5,7 +5,6 @@
 // over its cluster button (a bottom sheet on a phone, which never has the sidebar). Where it sits is
 // the person's own choice, in their synced preferences (lib/contents-placement.ts).
 import dynamic from 'next/dynamic';
-import { tabPageKind } from '@livesite/design';
 import { useCallback, useEffect, type ReactNode } from 'react';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
@@ -57,9 +56,7 @@ export function useContentsChrome({
   const { activeDockPanel, activeDockAnchor, pagesMode, userPreferences, selfParticipant } = props;
   const toolbarScale = useUiScale('toolbar');
   const placement = readContentsPlacement(userPreferences);
-  // A model tab is its one model filling the editor ("One model a tab"): no pages to find your way round.
-  const modelTab = !!pagesMode && tabPageKind(pagesMode.pages) === 'model';
-  const shown = !!pagesMode && !chromeHidden && !props.zenMode && !modelTab;
+  const shown = !!pagesMode && !chromeHidden && !props.zenMode;
   // A single page keeps the button: there is nothing to find your way round.
   const contentsDocked =
     shown &&

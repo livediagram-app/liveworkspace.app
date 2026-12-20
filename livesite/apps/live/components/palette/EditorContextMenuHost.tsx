@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/selection-store';
 import dynamic from 'next/dynamic';
-import { logoPageAt, tagColoursOf, type TextPresetId } from '@livesite/design';
+import { tagColoursOf, type TextPresetId } from '@livesite/design';
 import { restyleTextAs } from '@/lib/text-style';
 import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
 import { alignPageTarget } from '@/lib/align-selection';
@@ -164,8 +164,6 @@ export function EditorContextMenuHost() {
     commitWordmark,
     previewWordmark,
     pagesMode,
-    canCombine,
-    combineSelected,
     alignSelection,
     commitFont,
     previewFont,
@@ -228,16 +226,6 @@ export function EditorContextMenuHost() {
         }
       : undefined;
 
-  // Wordmark type is offered for a text element whose centre is on a logo page
-  // (docs/specs/007-editor/logo-pages.md "Wordmark type").
-  const wordmarkOffered =
-    !!pagesMode &&
-    ctxSelectedEl?.type === 'text' &&
-    !!logoPageAt(pagesMode.pages, {
-      x: ctxSelectedEl.x + ctxSelectedEl.width / 2,
-      y: ctxSelectedEl.y + ctxSelectedEl.height / 2,
-    });
-
   // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md "Where it is"): two or more selected, or one
   // unlocked element on a page (Align to Page).
   const align = alignChoices(
@@ -272,26 +260,6 @@ export function EditorContextMenuHost() {
       onRemoveImage={removeImageFromElement}
       onRemoveBackground={removeBackground}
       onRestoreOriginal={restoreOriginal}
-      onEditAsPhoto={pagesMode?.photo?.editAsPhoto}
-      onRasterizeIntoLayer={(() => {
-        // Only for an element on the photo page in focus.
-        const photo = pagesMode?.photo;
-        const page = pagesMode?.pages.find((p) => p.id === photo?.session?.pageId);
-        const el =
-          contextMenu.mode === 'element'
-            ? activeTab.elements.find((e) => e.id === contextMenu.elementId)
-            : undefined;
-        if (!photo?.rasterizeElement || !page || !el || !('x' in el) || !('width' in el))
-          return undefined;
-        const cx = el.x + el.width / 2;
-        const cy = el.y + el.height / 2;
-        const on =
-          cx >= page.rect.x &&
-          cx < page.rect.x + page.rect.width &&
-          cy >= page.rect.y &&
-          cy < page.rect.y + page.rect.height;
-        return on ? photo.rasterizeElement : undefined;
-      })()}
       onRemoveLink={() => applyElementLink(null)}
       onSetIconPosition={commitInlineIcon}
       onPreviewIconPosition={previewInlineIcon}
@@ -421,9 +389,6 @@ export function EditorContextMenuHost() {
       onToggleTextStrikethrough={() => toggleTextStyleSelected('textStrikethrough')}
       onSetTextSize={commitTextSize}
       onPreviewTextSize={previewTextSize}
-      wordmarkOffered={wordmarkOffered}
-      onCombine={canCombine() ? (op) => void combineSelected(op) : undefined}
-      onMirrorCopy={pagesMode?.logo?.canMirrorCopy() ? pagesMode.logo.mirrorCopy : undefined}
       onAlign={align.align ? (action) => void alignSelection(action) : undefined}
       alignDistribute={align.distribute}
       alignToPage={align.toPage}

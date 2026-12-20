@@ -3,7 +3,7 @@
 import type { ViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import { useEffect, useRef, type RefObject } from 'react';
 import { clamp } from '@livesite/design';
-import { ZOOM_MIN, zoomCeilingRaised, zoomMax } from '@/lib/canvas';
+import { ZOOM_MAX, ZOOM_MIN } from '@/lib/canvas';
 import { WHEEL_SETTLE_MS, beginCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { smoothZoomFor, wheelZoom } from '@liveworkspace/workbench/lib/smooth-zoom';
@@ -84,7 +84,7 @@ export function useCanvasPinchZoom(deps: Deps): Api {
     const zoomAtFocal = (newZoom: number, focalX: number, focalY: number, instant: boolean) => {
       const { wCX, wCY } = wrapperCenter();
       smoothZoomFor(depsRef.current.viewport).zoomTo(
-        clamp(newZoom, ZOOM_MIN, zoomMax()),
+        clamp(newZoom, ZOOM_MIN, ZOOM_MAX),
         { x: focalX - wCX, y: focalY - wCY },
         instant,
       );
@@ -142,7 +142,7 @@ export function useCanvasPinchZoom(deps: Deps): Api {
       const at = pendingPinch;
       pendingPinch = null;
       if (!pinch || !at) return;
-      const zoom = clamp(pinch.startZoom * (at.dist / pinch.startDist), ZOOM_MIN, zoomMax());
+      const zoom = clamp(pinch.startZoom * (at.dist / pinch.startDist), ZOOM_MIN, ZOOM_MAX);
       depsRef.current.viewport.setView({
         zoom,
         offset: pinchOffset(pinch, zoom, at.midX, at.midY),
@@ -219,8 +219,7 @@ export function useCanvasPinchZoom(deps: Deps): Api {
       // Ctrl covers trackpad pinch (synthesised ctrlKey) and the Windows /
       // Linux zoom modifier; Cmd (metaKey) is the Mac mouse-wheel modifier. Checked before the scrollable
       // bail below: a Ctrl or Cmd wheel never scrolls an element, so it zooms the canvas wherever the cursor is.
-      // Alt and the wheel zoom too while a photo page is in focus (photo-pages.md "Navigating").
-      if (e.ctrlKey || e.metaKey || (e.altKey && zoomCeilingRaised())) {
+      if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         noteWheel('zoom');
         // A pan still waiting for its frame lands first: flushed after the zoom, it would write back an offset

@@ -1,7 +1,7 @@
 'use client';
 
 // Bulk Create in the footer's Tools (docs/specs/007-editor/bulk-create.md "In Tools"; Work Tracker 1936): under
-// Automate, for an Editor on a tab of logo, wireframe or blank pages that is neither locked nor connected. It opens
+// Automate, for an Editor on a tab of wireframe or blank pages that is neither locked nor connected. It opens
 // inside Tools and stays open while the canvas is used, since pressing an element on the template is how a field is
 // connected. This module is the row alone: the view loads when it is first opened.
 import { lazy, Suspense, useMemo } from 'react';
@@ -9,7 +9,7 @@ import { BulkCreateIcon } from '@liveworkspace/ui';
 import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { usePublishToolsItems } from '@liveworkspace/workbench/components/chrome/tools-door';
-import { tabPageKind, type Page } from '@livesite/design';
+import type { Page } from '@livesite/design';
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { useBulkCreatePeek } from './bulk-create-open';
@@ -21,7 +21,7 @@ const BulkCreateToolView = lazy(() =>
 );
 
 /** Whether Bulk Create is offered: an Editor (may change the structure) on an unlocked, unconnected tab of pages that
- *  can be copied (not a photo or model tab). */
+ *  can be copied. */
 export function bulkCreateOffered({
   canEdit,
   structureReadOnly,
@@ -38,9 +38,7 @@ export function bulkCreateOffered({
   editable: boolean;
 }): boolean {
   if (!canEdit || structureReadOnly || tabLocked || tabConnected || !editable) return false;
-  if (!pages || pages.length === 0) return false;
-  const kind = tabPageKind(pages);
-  return kind !== 'photo' && kind !== 'model';
+  return !!pages && pages.length > 0;
 }
 
 /** The row, or null where Bulk Create is not offered. */

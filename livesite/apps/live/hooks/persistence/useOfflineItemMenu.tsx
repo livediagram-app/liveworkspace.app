@@ -33,7 +33,7 @@ function offlineVerbs(item: Item, conversions: Conversions) {
     return [
       {
         id: 'sync-design',
-        label: 'Sync Design',
+        label: 'Sync Site',
         icon: <SyncIcon />,
         onSelect: () => conversions.current.syncToCloud(doc),
       },

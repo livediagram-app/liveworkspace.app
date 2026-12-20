@@ -47,7 +47,6 @@ export function receiveRoomOp(
     receiveChangeset,
     receiveTabSaved,
     receiveComponent,
-    receivePhotoPresence,
   } = opts;
   // Any op from a peer counts as "they're still here". Bumps
   // the idle timer used by the away/offline status
@@ -59,13 +58,11 @@ export function receiveRoomOp(
     op.kind === 'el' ||
     op.kind === 'el-delta' ||
     op.kind === 'tab-meta' ||
-    op.kind === 'photo' ||
-    op.kind === 'model' ||
     op.kind === 'design-meta'
   ) {
     // A design change from a peer: a whole tab, one element (docs/specs/012-collaboration/realtime-conflict-resolution.md),
     // one tick / comment (docs/specs/012-collaboration/collab-race-hardening.md),
-    // non-element tab fields, a photo page's layers (docs/specs/031-photo/photo-store.md), or the design's name
+    // non-element tab fields, or the design's name
     // and tab list. One pure function applies each (room-op-apply.ts),
     // to the tabs on screen AND to the autosave's baseline, so the
     // change is known to be the peer's and is never saved or broadcast
@@ -188,8 +185,6 @@ export function receiveRoomOp(
   } else if (op.kind === 'component') {
     // System-only, like the changeset: the worker announces a main once it is stored.
     if (from === 'system') receiveComponent?.(op);
-  } else if (op.kind === 'photo-presence') {
-    receivePhotoPresence(from, op);
   } else if (op.kind === 'design-trashed') {
     // The design went to the Trash. System-only, like the share ops:
     // the room refuses it from a client socket.
