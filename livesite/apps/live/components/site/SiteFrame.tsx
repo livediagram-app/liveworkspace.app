@@ -10,6 +10,8 @@ import { builtMarkup, setHtml, useAppearance } from '@livesite/ui';
 import type { Breakpoint } from '@livesite/design/site';
 import type { EditorPageRender } from './site-render-cache';
 import { liveBadgeCss, updatedBadgeCss, type UpdatedSection } from './connected/live-badge';
+import { deferPictures, fillPictures } from './pictures/site-pictures';
+import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
 
 export type FramePick = {
   sectionId: string;
@@ -157,8 +159,10 @@ function SiteFrameImpl(props: Props) {
     };
   }, []);
 
-  // The page: the root again when the theme's variables changed, else only the sections that changed.
+  // The page: the root again when the theme's variables changed, else only the sections that changed. The site's own
+  // pictures are fetched with the person's token (site-pictures.ts), never asked for bare.
   const { render } = props;
+  const ownerId = useOptionalEditorContext()?.selfParticipant?.id ?? null;
   useLayoutEffect(() => {
     const p = parts.current;
     if (!p) return;
@@ -180,8 +184,9 @@ function SiteFrameImpl(props: Props) {
       if (had && had.html === s.html) el = had.el;
       else {
         const tmp = document.createElement('div');
-        setHtml(tmp, builtMarkup(s.html));
+        setHtml(tmp, builtMarkup(deferPictures(s.html)));
         el = tmp.firstElementChild ?? tmp;
+        fillPictures(el, ownerId);
         if (had) had.el.replaceWith(el);
       }
       els.push(el);
@@ -194,7 +199,7 @@ function SiteFrameImpl(props: Props) {
     while (root.children.length > els.length) root.lastElementChild!.remove();
     for (const [id, d] of next) if (p.drawn.get(id)?.el !== d.el) quietFocus(d.el);
     p.drawn = next;
-  }, [render]);
+  }, [render, ownerId]);
 
   const { appearance } = useAppearance();
   useLayoutEffect(() => {

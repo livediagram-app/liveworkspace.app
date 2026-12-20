@@ -1,9 +1,32 @@
 'use client';
-// Where a button or link goes (site-editor.md "Design panel"): one of the site's pages, a web address or an email.
+// Where a button or link goes (site-editor.md "Right panel", Link): None, a Page of the site, a Website or an Email,
+// as segments, then the page or the address. A website typed without its scheme gets `https://` when the field is
+// left; an email says when it isn't one. The address is saved when the field is left or Enter is pressed; Escape
+// puts it back.
+import { useId, useState } from 'react';
+import { isComposingKey, Select } from '@livesite/ui';
 import type { Site, SiteLink } from '@livesite/design/site';
+import { SegmentedRadio } from '@liveworkspace/workbench/components/primitives/SegmentedRadio';
+import { INPUT } from './fields';
 
-const FIELD =
-  'w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
+type Kind = 'none' | 'page' | 'url' | 'email';
+
+const KINDS: { id: Kind; label: string }[] = [
+  { id: 'none', label: 'None' },
+  { id: 'page', label: 'Page' },
+  { id: 'url', label: 'Website' },
+  { id: 'email', label: 'Email' },
+];
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** A typed web address as one a visitor's browser opens: `https://` added when it has no scheme. */
+export function normaliseUrl(typed: string): string {
+  const t = typed.trim();
+  if (!t) return '';
+  if (/^[a-z][a-z0-9+.-]*:/i.test(t) || t.startsWith('/') || t.startsWith('#')) return t;
+  return `https://${t}`;
+}
 
 export function LinkField({
   site,
@@ -14,43 +37,111 @@ export function LinkField({
   value: SiteLink | undefined;
   onChange: (link: SiteLink | undefined) => void;
 }) {
-  const kind = value?.kind ?? 'none';
+  const kind: Kind =
+    value?.kind === 'page' || value?.kind === 'url' || value?.kind === 'email'
+      ? value.kind
+      : 'none';
+  const pageId = useId();
   return (
-    <div className="space-y-1.5">
-      <select
-        aria-label="Link Kind"
-        className={`${FIELD} cursor-pointer`}
-        value={kind === 'page' ? `page:${(value as { pageId: string }).pageId}` : kind}
-        onChange={(e) => {
-          const v = e.currentTarget.value;
-          if (v === 'none') onChange(undefined);
-          else if (v.startsWith('page:')) onChange({ kind: 'page', pageId: v.slice(5) });
-          else if (v === 'url') onChange({ kind: 'url', url: 'https://' });
-          else if (v === 'email') onChange({ kind: 'email', email: '' });
+    <div className="space-y-2">
+      <SegmentedRadio<Kind>
+        label="Goes To"
+        options={KINDS}
+        value={kind}
+        onChange={(next) => {
+          if (next === kind) return;
+          if (next === 'none') onChange(undefined);
+          else if (next === 'page') onChange({ kind: 'page', pageId: site.pages[0]?.id ?? '' });
+          else if (next === 'url') onChange({ kind: 'url', url: '' });
+          else onChange({ kind: 'email', email: '' });
         }}
-      >
-        <option value="none">Nowhere</option>
-        <optgroup label="Pages">
+      />
+      {value?.kind === 'page' ? (
+        <Select
+          id={pageId}
+          aria-label="Page"
+          size="md"
+          value={value.pageId}
+          onChange={(e) => onChange({ kind: 'page', pageId: e.currentTarget.value })}
+          className="w-full"
+          selectClassName="h-8 w-full text-[13px]"
+        >
           {site.pages.map((p) => (
-            <option key={p.id} value={`page:${p.id}`}>
+            <option key={p.id} value={p.id}>
               {p.title} ({p.route})
             </option>
           ))}
-        </optgroup>
-        <option value="url">A Web Address</option>
-        <option value="email">An Email</option>
-      </select>
+        </Select>
+      ) : null}
       {value?.kind === 'url' || value?.kind === 'email' ? (
-        <input
+        <AddressInput
           key={value.kind}
-          className={FIELD}
-          defaultValue={value.kind === 'url' ? value.url : value.email}
-          placeholder={value.kind === 'url' ? 'https://example.com' : 'hello@example.com'}
-          onBlur={(e) => {
-            const v = e.currentTarget.value.trim();
-            onChange(value.kind === 'url' ? { kind: 'url', url: v } : { kind: 'email', email: v });
-          }}
+          kind={value.kind}
+          value={value.kind === 'url' ? value.url : value.email}
+          onCommit={(typed) =>
+            onChange(
+              value.kind === 'url'
+                ? { kind: 'url', url: normaliseUrl(typed) }
+                : { kind: 'email', email: typed.trim() },
+            )
+          }
         />
+      ) : null}
+    </div>
+  );
+}
+
+function AddressInput({
+  kind,
+  value,
+  onCommit,
+}: {
+  kind: 'url' | 'email';
+  value: string;
+  onCommit: (typed: string) => void;
+}) {
+  // What is typed while the field has focus; out of it, the saved address (which a change elsewhere may move).
+  const [typed, setTyped] = useState<string | null>(null);
+  const draft = typed ?? value;
+  const setDraft = (next: string) => setTyped(next);
+  const hint = useId();
+  const bad = kind === 'email' && draft.trim() !== '' && !EMAIL.test(draft.trim());
+  return (
+    <div>
+      <input
+        type={kind === 'url' ? 'url' : 'email'}
+        inputMode={kind}
+        aria-label={kind === 'url' ? 'Web Address' : 'Email Address'}
+        aria-invalid={bad || undefined}
+        aria-describedby={bad ? hint : undefined}
+        autoFocus={value === ''}
+        className={`${INPUT} ${bad ? 'border-amber-500 focus:border-amber-500 focus:ring-amber-500/25 dark:border-amber-400' : ''}`}
+        value={draft}
+        placeholder={kind === 'url' ? 'example.com' : 'hello@example.com'}
+        spellCheck={false}
+        autoCapitalize="off"
+        autoCorrect="off"
+        onFocus={() => setTyped(value)}
+        onChange={(e) => setDraft(e.currentTarget.value)}
+        onBlur={() => {
+          setTyped(null);
+          if (draft !== value) onCommit(draft);
+        }}
+        onKeyDown={(e) => {
+          if (isComposingKey(e.nativeEvent)) return;
+          if (e.key === 'Enter') e.currentTarget.blur();
+          else if (e.key === 'Escape') {
+            e.stopPropagation();
+            setDraft(value);
+            // The draft is put back before the blur reads it.
+            requestAnimationFrame(() => (e.target as HTMLInputElement).blur());
+          }
+        }}
+      />
+      {bad ? (
+        <p id={hint} className="mt-1 text-[11px] text-amber-700 dark:text-amber-300">
+          That doesn’t look like an email address yet.
+        </p>
       ) : null}
     </div>
   );

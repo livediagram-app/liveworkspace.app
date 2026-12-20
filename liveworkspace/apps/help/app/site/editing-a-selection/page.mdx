@@ -1,0 +1,58 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Editing a Selection',
+  description:
+    'Change what you select on a livesite page: its words, link, picture, layout, colours and visibility, each in plain words with a picture of every choice.',
+  path: '/help/site/editing-a-selection/',
+});
+
+<ArticleLayout path="site/editing-a-selection" title="Editing a Selection" description="Change the words, link, picture, layout and colours of what you select." categoryTitle="Your Site" categorySlug="site">
+
+Select anything on the page, a whole section or one heading, button or picture in it, and the **Design** panel on the right shows its settings. On a phone, press **Design** in the toolbar and they open as a sheet. Only what applies to your selection is shown, in groups: **Content**, **Link**, **Image** and **Frame**, **Layout**, **Colour** and **Visibility**.
+
+Every setting has the same shape: its name on the left, what it is set to on the right of that line, and the control below. A choice you can see is picked by its picture: alignment, direction, how a picture fits and its shape, and a button's look. The panel edits the breakpoint of the device shown; see [Breakpoints and Overrides](/help/site/breakpoints-and-overrides/).
+
+## Content
+
+- **Text**: the words, changing on the page as you type. **Escape** puts them back; **Enter** ends a button's or link's one line.
+- **Style**: your site's text styles, each drawn in its own face and size, with how many places use the one chosen. Changing a style itself, for every place at once, happens in [Style](/help/site/style/).
+- **Align**: left, centre or right.
+- A button's **Look**: **Filled**, **Outline** or **Plain**, each drawn as your site draws it.
+
+## Link
+
+**Goes To** is **None**, **Page**, **Website** or **Email**. Pick a page from the list, or type an address: a website typed without `https://` gets it when you leave the field, and an email address that isn't one yet says so.
+
+## Image
+
+A picture shows as a thumbnail with **Replace** and **Remove**. **Replace** (or a press on the thumbnail) opens the image picker the other liveworkspace editors use:
+
+- **Upload**: choose a file, drop it in or paste it.
+- **Gallery**: the pictures you, or your team, have uploaded before.
+- **Search**: openly licensed pictures, credited for you.
+- **Built In**: livesite's own pictures, drawn in your site's colours. Templates start with these, and you can always swap back to one.
+
+**Remove** takes the picture away and shows the built-in one again, so a picture is never left empty. **Use a Link**, under the thumbnail, takes the address of a picture on another site instead. **Alt Text** describes the picture for people who can't see it.
+
+**Frame** sets how the picture sits: **Fit** (**Fill** crops it to the frame, **Fit** shows all of it), **Shape** (Original, Square, 4:3, Tall, Wide or Banner) and **Width**, from **Column** (as wide as the space it is in) to a fixed width.
+
+## Layout
+
+For a section or a group inside one:
+
+- **Direction**: **Stack** (one above another), **Side by Side** or **Grid**, with **Columns** for a grid.
+- **Gap**, **Padding**, a section's **Spacing** and **Width**, and **Corners** are sliders: each snaps to its steps and says the step and its size.
+- **More Layout** holds **Reverse Order** (a row drawn last item first) and **Equal Heights** (every item as tall as the tallest).
+- At Phone, **On Phone** lays a row out as a **Stack**, a **Swipe Row** or **Two Up**.
+
+## Colour
+
+**Background** and **Text** are your site's colours, so a change of style carries through. **Auto**, the slashed circle, leaves the colour to the section. Rest on a swatch to see its name.
+
+## Visibility
+
+**Show at Desktop** (or Tablet, or Phone) is a switch. Turn it off to hide the selection at that breakpoint only.
+
+</ArticleLayout>

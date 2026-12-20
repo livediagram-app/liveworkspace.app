@@ -14,7 +14,7 @@ import { capElementActions, componentRefIds, drawnCount, type Tab } from '@lives
 import { rowToTab, type TabRow } from '../tab-row';
 import { MAX_TAB_BYTES, TabTooLargeError, byteLength, logTabRefused } from '../limits';
 import type { DesignEnv, TabDTO } from '../types';
-import { imageRefIds } from '@liveworkspace/api-kit/image-refs';
+import { tabImageRefIds } from './site-image-refs';
 import { tabStatsOf, tabStatsStatement, type TabStats } from './tab-stats';
 import {
   imageRefAddStatements,
@@ -92,11 +92,11 @@ export const {
   statsOf: tabStatsOf,
   statsStatement: tabStatsStatement,
   refsOnWrite: (env, tab) => [
-    ...imageRefReplaceStatements(env, tab.id, imageRefIds(tab.elements, tab.pages)),
+    ...imageRefReplaceStatements(env, tab.id, tabImageRefIds(tab)),
     ...componentRefReplaceStatements(env, tab.id, componentRefIds(tab.elements)),
   ],
   refsOnSwap: (env, tabId, body) => [
-    ...imageRefAddStatements(env, tabId, imageRefIds(body.elements, body.pages)),
+    ...imageRefAddStatements(env, tabId, tabImageRefIds(body)),
     ...componentRefAddStatements(env, tabId, componentRefIds(body.elements)),
   ],
   onDelete: {

@@ -60,6 +60,17 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M5 18h5" />
     </Glyph>
   ),
+  // A panel of settings: a slider and a row of swatches beside a selection.
+  'editing-a-selection': (
+    <Glyph>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M7 8h10M7 12.5h4" />
+      <circle cx="14" cy="12.5" r="1.5" />
+      <circle cx="8" cy="17" r="1.25" />
+      <circle cx="12" cy="17" r="1.25" />
+      <circle cx="16" cy="17" r="1.25" />
+    </Glyph>
+  ),
   // Stacked bands of a page, one picked out.
   'section-library': (
     <Glyph>

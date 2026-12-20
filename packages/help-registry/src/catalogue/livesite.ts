@@ -214,6 +214,17 @@ export const articles: Article[] = [
     apps: ['livesite'],
   },
   {
+    slug: 'editing-a-selection',
+    title: 'Editing a Selection',
+    description: 'Change the words, link, picture, layout and colours of what you select.',
+    keywords:
+      'design panel right panel inspector properties settings edit selection text words style align button look link goes to page website email image picture photo replace remove upload gallery built in alt text fit fill shape aspect width layout direction stack grid columns gap padding spacing corners reverse equal heights colour color background swatch visibility hide show',
+    category: 'Your Site',
+    categorySlug: 'site',
+    group: 'Pages and Layout',
+    apps: ['livesite'],
+  },
+  {
     slug: 'section-library',
     title: 'Sections and the Section Library',
     description:

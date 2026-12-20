@@ -69,6 +69,7 @@ export const ORDER: readonly string[] = [
   'canvas/follow-along',
   'site/pages-and-routes',
   'site/breakpoints-and-overrides',
+  'site/editing-a-selection',
   'site/section-library',
   'site/components',
   'site/style',

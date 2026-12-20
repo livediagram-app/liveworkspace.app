@@ -9,7 +9,6 @@ import {
   resetNodeProp,
   resolveProps,
   setNodeProps,
-  textStyleUses,
   type Breakpoint,
   type NodeProps,
   type Site,
@@ -19,7 +18,7 @@ import {
 import { findNode, sectionRoot } from '@livesite/design/site';
 import { kindLabel } from '@livesite/templates/site';
 import { setSiteEditor, useSiteEditor } from './site-editor-store';
-import { PanelSection, SitePanel } from './site-ui';
+import { SitePanel } from './site-ui';
 import { useSite } from './useSite';
 import { useLiveSiteEdit } from './useLiveSiteEdit';
 import { EditingLine } from './design/EditingLine';
@@ -118,14 +117,6 @@ export function SiteDesignPanel() {
         <ConnectedFrom key={`${section.id}:${section.source?.itemId ?? ''}`} section={section} />
       ) : null}
       {node === root ? <SectionLooks section={section} /> : null}
-      {node.type === 'text' && node.props.textStyle ? (
-        <PanelSection title="Text Style">
-          <p className="-mt-1 mb-2 text-xs text-slate-500 dark:text-slate-400">
-            Used in {textStyleUses(site, node.props.textStyle)} places. Theme Studio changes them
-            all.
-          </p>
-        </PanelSection>
-      ) : null}
       <NodeControls editor={editor} main={main ? editorFor(main) : null} />
     </SitePanel>
   );

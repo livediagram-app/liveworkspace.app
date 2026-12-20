@@ -57,6 +57,13 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
     (`fit: 'contain'`: all of it shows); a **Fixed Width** in px (`imageWidth`, never wider than the space it sits
     in; absent, it fills the width it is given); and its **Shape** (`aspect`: Original keeps the picture's own, else
     1:1, 4:3, 4:5, 16:9 or 21:9).
+- A picture (`image`) shows its **picture** (`src`) or, while it has none, a **built-in picture** (`art`): one of
+  the built-in pictures livesite ships, drawn in the theme's colours (`BUILT_IN_IMAGES` in
+  `packages/design/src/site/built-in-images.ts`, the one registry of their ids and names). A built-in picture is
+  stored by its id, never as a path; an id that is no longer in the registry draws the default built-in picture
+  (`blob`), never nothing. `src` is a picture address: one of the editor's own (`/api/images/<id>?d=<site>`, from
+  the image picker), a web address (`https://`), or, on an Offline site, the picture itself (`data:`). Removing the
+  picture shows the built-in one again.
 - A section showing a saved **component** (`componentId`) draws the component's tree; editing it edits the
   component, so every page that shows it changes. Save as Component copies a section into `site.components`.
 - A **connected section** (kind `articles`, `docs`, `form` or `design`) carries its **link**, `source`: the source

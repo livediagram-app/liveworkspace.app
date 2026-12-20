@@ -107,9 +107,10 @@ batch and nothing is written; the answer names the change (1 first) and why.
   the kind's variants when the kind is right, else the kinds. A connected kind's variant (`articles.*`) adds the
   section drawn with sample content until `connect` links it.
 - **Content** (`content`, `fill_section`, `add_section`): the Section Library's `SectionContent`: `eyebrow`,
-  `heading`, `body`, `note`, `brand`, `image {src, alt}`, `buttons [{text, page | url | email}]`, `items [{title,
+  `heading`, `body`, `note`, `brand`, `image {src, alt, art}`, `buttons [{text, page | url | email}]`, `items [{title,
 text, meta, image, icon, points, button}]`, `fields [{title, meta}]`. A button's `page` is a page ref and becomes
-  a link to that page; `url` an https address; a picture's `src` an https address. Words over the model's limits are
+  a link to that page; `url` an https address; a picture's `src` an https address or a gallery picture's address (`/api/images/<id>?d=<site>`), and its `art` a
+  built-in picture by id (`BUILT_IN_IMAGES`: shown while there is no `src`; the tool's description lists the ids). Words over the model's limits are
   refused (`too_long`), never cut silently.
 - **Props** (`set_node`): the node props of the model (`NodeProps`), checked by its own reader (`parseProps`): a key
   the model does not know, or a value its reader would drop, is refused (`prop_invalid`) naming the key and what it

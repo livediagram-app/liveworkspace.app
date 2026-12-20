@@ -67,7 +67,13 @@ describe('words', () => {
     render(<NodeControls editor={editorFor(node('text', { text: 'Hello' }))} />);
     expect(screen.getByRole('textbox', { name: 'Text' }).tagName).toBe('TEXTAREA');
     expect(screen.queryByText('Goes To')).toBeNull();
-    fireEvent.change(screen.getByDisplayValue('Body'), { target: { value: 'h1' } });
+    // Style is a list of the site's text styles, each drawn in its own face.
+    fireEvent.click(screen.getByRole('button', { name: 'Body' }));
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Text Style' })).getByRole('option', {
+        name: 'Heading 1',
+      }),
+    );
     expect(set).toHaveBeenCalledWith({ textStyle: 'h1' });
     expect(pressEach(screen.getByRole('radiogroup', { name: 'Align' }))).toEqual([
       { textAlign: 'start' },
@@ -78,22 +84,26 @@ describe('words', () => {
 
   it('shows a button’s look and where it goes', () => {
     render(<NodeControls editor={editorFor(node('button', { text: 'Book' }))} />);
-    expect(screen.getByRole('textbox', { name: 'Text' }).tagName).toBe('TEXTAREA');
+    // A button's words are one line.
+    expect(screen.getByRole('textbox', { name: 'Text' }).tagName).toBe('INPUT');
     expect(pressEach(screen.getByRole('radiogroup', { name: 'Look' }))).toEqual([
       { variant: 'primary' },
       { variant: 'secondary' },
       { variant: 'ghost' },
     ]);
-    fireEvent.change(screen.getByRole('combobox', { name: 'Link Kind' }), {
-      target: { value: 'url' },
-    });
-    expect(set).toHaveBeenCalledWith({ link: { kind: 'url', url: 'https://' } });
+    const goesTo = screen.getByRole('radiogroup', { name: 'Goes To' });
+    fireEvent.click(within(goesTo).getByRole('radio', { name: 'Website' }));
+    expect(set).toHaveBeenLastCalledWith({ link: { kind: 'url', url: '' } });
+    fireEvent.click(within(goesTo).getByRole('radio', { name: 'Page' }));
+    expect(set).toHaveBeenLastCalledWith({ link: { kind: 'page', pageId: expect.any(String) } });
+    fireEvent.click(within(goesTo).getByRole('radio', { name: 'Email' }));
+    expect(set).toHaveBeenLastCalledWith({ link: { kind: 'email', email: '' } });
   });
 
   it('shows a link its words and where it goes, not a look', () => {
     render(<NodeControls editor={editorFor(node('link', { text: 'More' }))} />);
     expect(screen.queryByRole('radiogroup', { name: 'Look' })).toBeNull();
-    expect(screen.getByRole('combobox', { name: 'Link Kind' })).toBeTruthy();
+    expect(screen.getByRole('radiogroup', { name: 'Goes To' })).toBeTruthy();
   });
 });
 
@@ -124,8 +134,8 @@ describe('typing words', () => {
   });
 
   it('leaves a one-line field on Enter, but not while a word is being composed', () => {
-    render(<NodeControls editor={editorFor(node('image'))} />);
-    const field = screen.getByRole('textbox', { name: 'Picture Address' });
+    render(<NodeControls editor={editorFor(node('button', { text: 'Book' }))} />);
+    const field = screen.getByRole('textbox', { name: 'Text' });
     field.focus();
     fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
     expect(document.activeElement).toBe(field);
@@ -154,61 +164,72 @@ describe('typing words', () => {
 });
 
 describe('a picture', () => {
-  it('offers art while it has no address, and its size, width and shape', () => {
-    render(<NodeControls editor={editorFor(node('image'))} />);
-    fireEvent.change(screen.getByDisplayValue('Blob'), { target: { value: 'rings' } });
-    expect(set).toHaveBeenCalledWith({ art: 'rings' });
-    expect(pressEach(screen.getByRole('radiogroup', { name: 'Size' }))).toEqual([
+  it('shows its built-in picture with Replace, its alt text, fit, shape and width', () => {
+    render(<NodeControls editor={editorFor(node('image', { art: 'rings' }))} />);
+    expect(screen.getByText('Built In')).toBeTruthy();
+    expect(screen.getByText('Rings')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Replace' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+    expect(pressEach(screen.getByRole('radiogroup', { name: 'Fit' }))).toEqual([
       { fit: 'cover' },
       { fit: 'contain' },
     ]);
-    expect(pressEach(screen.getByRole('radiogroup', { name: 'Width' }))).toEqual([
-      { imageWidth: undefined },
-      { imageWidth: 320 },
-    ]);
     expect(pressEach(screen.getByRole('radiogroup', { name: 'Shape' }))).toHaveLength(6);
-    const address = screen.getByRole('textbox', { name: 'Picture Address' });
-    fireEvent.change(address, { target: { value: '  https://x/p.png ' } });
-    expect(live.set).toHaveBeenCalledWith('src', { src: 'https://x/p.png' }, undefined);
-    fireEvent.change(address, { target: { value: '   ' } });
-    expect(live.set).toHaveBeenLastCalledWith('src', { src: undefined }, undefined);
-    fireEvent.change(screen.getByRole('textbox', { name: 'Description' }), {
+    const widths = slideEach(screen.getByRole('slider', { name: 'Width' }));
+    expect(widths[0]).toEqual({ imageWidth: undefined });
+    expect(widths.at(-1)).toEqual({ imageWidth: 1280 });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Alt Text' }), {
       target: { value: 'A loaf' },
     });
     expect(live.set).toHaveBeenLastCalledWith('alt', { alt: 'A loaf' }, undefined);
-    fireEvent.change(screen.getByRole('textbox', { name: 'Description' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: 'Alt Text' }), {
       target: { value: ' ' },
     });
     expect(live.set).toHaveBeenLastCalledWith('alt', { alt: undefined }, undefined);
   });
 
-  it('hides art once it has an address, and sets a fixed width in whole pixels within bounds', () => {
+  it('names a built-in picture no longer in the registry by the default, never nothing', () => {
+    render(<NodeControls editor={editorFor(node('image', { art: 'retired' as never }))} />);
+    expect(screen.getByText('Shapes')).toBeTruthy();
+  });
+
+  it('takes a web address under Use a Link, and removes a picture back to its built-in one', () => {
     render(
       <NodeControls
-        editor={editorFor(node('image', { src: 'https://x/p.png', imageWidth: 400 }))}
+        editor={editorFor(node('image', { src: 'https://x/p.png', imageWidth: 300 }))}
       />,
     );
-    expect(screen.queryByDisplayValue('Blob')).toBeNull();
-    const width = screen.getByRole('textbox', { name: 'Width in Pixels' });
-    for (const [typed, patch] of [
-      ['500.4', { imageWidth: 500 }],
-      ['9999', { imageWidth: 1280 }],
-      ['10', {}],
-      ['abc', {}],
-    ] as const) {
-      fireEvent.change(width, { target: { value: typed } });
-      expect(live.set).toHaveBeenLastCalledWith('imageWidth', patch, undefined);
-    }
+    expect(screen.getByText('From a Link')).toBeTruthy();
+    // A width that is not a step reads as the nearest one.
+    expect(screen.getByRole('slider', { name: 'Width' }).getAttribute('aria-valuetext')).toBe(
+      '320, px',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Use a Link' }));
+    const address = screen.getByRole('textbox', { name: 'Picture Link' });
+    fireEvent.change(address, { target: { value: '  https://x/q.png ' } });
+    expect(live.set).toHaveBeenLastCalledWith('src', { src: 'https://x/q.png' }, undefined);
+    fireEvent.change(address, { target: { value: '   ' } });
+    expect(live.set).toHaveBeenLastCalledWith('src', { src: undefined }, undefined);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(set).toHaveBeenLastCalledWith({ src: undefined });
   });
 });
 
 describe('a stack and a section', () => {
-  it('labels a stack’s directions with words of four letters or more, which the optical audit reads by their advance', () => {
+  it('draws a stack’s directions as pictures, named for a screen reader and in the label row', () => {
     render(<NodeControls editor={editorFor(node('stack', { direction: 'row' }))} />);
-    const labels = within(screen.getByRole('radiogroup', { name: 'Direction' }))
-      .getAllByRole('radio')
-      .map((r) => r.textContent);
-    expect(labels).toEqual(['Stack', 'Rows', 'Grid']);
+    const radios = within(screen.getByRole('radiogroup', { name: 'Direction' })).getAllByRole(
+      'radio',
+    );
+    expect(radios.map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Stack',
+      'Side by Side',
+      'Grid',
+    ]);
+    expect(radios.map((r) => r.textContent)).toEqual(['', '', '']);
+    expect(
+      document.querySelector('[data-field="Direction"] [data-field-readout]')!.textContent,
+    ).toBe('Side by Side');
   });
 
   it('sets a stack’s direction, with three columns when it becomes a grid', () => {
@@ -219,7 +240,7 @@ describe('a stack and a section', () => {
       { direction: 'grid', columns: 3 },
     ]);
     expect(screen.queryByRole('slider', { name: 'Columns' })).toBeNull();
-    expect(screen.queryByRole('radiogroup', { name: 'Heights' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'More Layout' })).toBeNull();
   });
 
   it('keeps a grid’s own columns, and offers its columns and heights', () => {
@@ -228,18 +249,18 @@ describe('a stack and a section', () => {
       direction: 'grid',
     });
     expect(slideEach(screen.getByRole('slider', { name: 'Columns' }))).toHaveLength(6);
-    expect(pressEach(screen.getByRole('radiogroup', { name: 'Heights' }))).toEqual([
-      { equalHeight: undefined },
-      { equalHeight: true },
-    ]);
+    // Equal Heights waits under More Layout; a grid has no Reverse Order.
+    fireEvent.click(screen.getByRole('button', { name: 'More Layout' }));
+    expect(screen.queryByRole('switch', { name: 'Reverse Order' })).toBeNull();
+    fireEvent.click(screen.getByRole('switch', { name: 'Equal Heights' }));
+    expect(set).toHaveBeenLastCalledWith({ equalHeight: true });
   });
 
   it('offers a row its order and, on Phone, its layout', () => {
     render(<NodeControls editor={editorFor(node('stack', { direction: 'row' }), 'phone')} />);
-    expect(pressEach(screen.getByRole('radiogroup', { name: 'Order' }))).toEqual([
-      { reverse: undefined },
-      { reverse: true },
-    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'More Layout' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Reverse Order' }));
+    expect(set).toHaveBeenLastCalledWith({ reverse: true });
     expect(pressEach(screen.getByRole('radiogroup', { name: 'On Phone' }))).toEqual([
       { phoneLayout: 'stack' },
       { phoneLayout: 'swipe' },
@@ -302,18 +323,16 @@ describe('colour and visibility', () => {
 
   it('hides at Desktop with nothing left behind when shown again, and at another size keeps the false', () => {
     const { unmount } = render(<NodeControls editor={editorFor(node('text'))} />);
-    expect(screen.getByText('Show')).toBeTruthy();
-    expect(pressEach(screen.getByRole('radiogroup', { name: 'Show' }))).toEqual([
-      { hidden: undefined },
-      { hidden: true },
-    ]);
+    fireEvent.click(screen.getByRole('switch', { name: 'Show at Desktop' }));
+    expect(set).toHaveBeenLastCalledWith({ hidden: true });
     unmount();
-    render(<NodeControls editor={editorFor(node('text'), 'tablet')} />);
-    expect(screen.getByText('Show at Tablet')).toBeTruthy();
-    expect(pressEach(screen.getByRole('radiogroup', { name: 'Show' }))).toEqual([
-      { hidden: false },
-      { hidden: true },
-    ]);
+    render(<NodeControls editor={editorFor(node('text', { hidden: true }))} />);
+    fireEvent.click(screen.getByRole('switch', { name: 'Show at Desktop' }));
+    expect(set).toHaveBeenLastCalledWith({ hidden: undefined });
+    cleanup();
+    render(<NodeControls editor={editorFor(node('text', { hidden: true }), 'tablet')} />);
+    fireEvent.click(screen.getByRole('switch', { name: 'Show at Tablet' }));
+    expect(set).toHaveBeenLastCalledWith({ hidden: false });
   });
 
   it('marks a setting that has its own value here, and resets it to Desktop', () => {
