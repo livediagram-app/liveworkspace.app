@@ -1,5 +1,6 @@
 'use client';
 
+import { canvasPagesMode } from './canvas-pages-mode';
 import { TagColoursProvider } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
 import { usePointerNoteSetters } from '@/hooks/canvas/usePointerNoteSetters';
 import { pastePointer } from '@liveworkspace/workbench/lib/canvas-pointer';
@@ -305,7 +306,11 @@ export function EditorCanvasHost() {
               editorMode={editorMode.mode}
               // No page while Start Designing is open (docs/specs/007-editor/start-diagramming.md "Start Designing"):
               // the tab's first page is drawn only once a template is picked or the panel closed, so nothing waits behind it.
-              pagesMode={startPanelOpen || !pagesMode ? null : pagesMode}
+              // Nor on a site tab, for any role (canvas-pages-mode.ts).
+              pagesMode={canvasPagesMode(pagesMode, {
+                startOpen: startPanelOpen,
+                siteTab: activeTab.site !== undefined,
+              })}
               whiteboardInk={PEN_INK[surface]}
               previewDrawnArrow={(intent, startX, startY, endX, endY) =>
                 drawnArrowAsShown(intent, startX, startY, endX, endY, {
