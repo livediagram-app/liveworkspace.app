@@ -177,7 +177,10 @@ describe('read and unread', () => {
     // u reads it again.
     fireEvent.keyDown(list(), { key: 'u' });
     expect(options()[0]!.hasAttribute('data-inbox-unread')).toBe(false);
-    expect(marks(index).at(-1)).toEqual({ read: [{ key: threadKey(t), at: t.latestAt }] });
+    // Sent once the Mark Unread before it has landed, so the index keeps them in the order made.
+    await waitFor(() =>
+      expect(marks(index).at(-1)).toEqual({ read: [{ key: threadKey(t), at: t.latestAt }] }),
+    );
     expect(onTelemetry).toHaveBeenCalledWith('Changed', 'Read');
   });
 

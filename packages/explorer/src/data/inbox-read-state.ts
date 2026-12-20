@@ -107,6 +107,11 @@ export function useInboxReadMarks(
   const [heldFrom, setHeldFrom] = useState(0);
   // The changes whose send failed, oldest first: sent again, in order, ahead of the next change.
   const failed = useRef<Change[]>([]);
+  // Each send waits for the one before it: the index keeps the last change it is given (an Undo deletes the row a
+  // Done set; a read gives way to nothing older but overrides a held unread), so they must land in the order made.
+  // `pending`: sends queued or on their way; with none, the next starts at once.
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const pending = useRef(0);
   // A newer read than every kept mark: its answer is the truth, and this page's marks go. A guest's marks are kept by
   // nobody else, so they stay.
   if (
@@ -126,23 +131,27 @@ export function useInboxReadMarks(
       const made = Date.now();
       setSent((was) => ({ ...was, made, inFlight: was.inFlight + (keeps ? 1 : 0) }));
       if (!keeps) return;
-      const changes = [...failed.current, change];
-      failed.current = [];
-      void (async () => {
+      const run = async () => {
+        const changes = [...failed.current, change];
+        failed.current = [];
         for (let i = 0; i < changes.length; i++) {
           try {
             await client.markInbox(changes[i]!);
           } catch (e: unknown) {
             console.warn('[explorer] inbox-read-failed', e);
-            // Kept, in order, for the next change (a later one sent meanwhile may already be queued behind).
-            failed.current = [...changes.slice(i), ...failed.current];
+            // Kept, in order, for the next change, which is sent after this one settles.
+            failed.current = changes.slice(i);
             break;
           }
         }
         const settled = Date.now();
         const held = failed.current.length > 0;
         setSent((was) => ({ ...was, settled, held, inFlight: was.inFlight - 1 }));
-      })();
+        pending.current -= 1;
+      };
+      const idle = pending.current === 0;
+      pending.current += 1;
+      queue.current = idle ? run() : queue.current.then(run);
     },
     [client, keeps],
   );
