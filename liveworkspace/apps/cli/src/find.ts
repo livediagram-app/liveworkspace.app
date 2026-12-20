@@ -15,8 +15,8 @@ export const FIND_KINDS: Readonly<Record<string, { kind: string; noun: string }>
   doc: { kind: 'doc', noun: 'document' },
   design: { kind: 'design', noun: 'design' },
   knowledge: { kind: 'knowledgebase', noun: 'document' },
-  // livesite's commands are livedesign's fork: a site is the `design` noun inside them.
-  site: { kind: 'site', noun: 'design' },
+  // livesite's list is `site ls` (its api keeps the fork's `design` noun, its CLI says site).
+  site: { kind: 'site', noun: 'site' },
 };
 
 export type Found = { ref: string; kind: string; name: string; app: string };

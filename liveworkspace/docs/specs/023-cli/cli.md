@@ -29,7 +29,7 @@ this spec owns what they share: the package, the entry, sign-in, the config, upd
 `<app>` is `diagram`, `plan`, `doc`, `design`, `knowledge` or `site`, the one MCP's kinds (`knowledgebase` and `kb`
 are accepted for `knowledge`, `document` and `docs` for `doc`, `planner` for `plan`, `sites`, `website` and
 `websites` for `site`). livesite joined at its launch ([livesite's registration](../../../../livesite/docs/specs/016-platform/platform-registration.md#launch));
-its commands are livedesign's fork, so a site is still the `design` noun inside them (`livesite design ls`). An
+its commands are livedesign's fork, their resource named for a site (`liveworkspace site site ls`, `livesite site ls`; the fork's `design` and `doc` still reach it), and `find` lists sites with `site ls`. An
 unknown app is a usage error (exit 2) naming the six. Flags may come before the app word (`liveworkspace --profile local diagram document ls`):
 they are handed on to the app, `--host` and `--profile` with their values. Flags alone print the suite help, or the
 version with `--version`. In any app a leading `help` word is `--help` (`livediagram help tab view`).

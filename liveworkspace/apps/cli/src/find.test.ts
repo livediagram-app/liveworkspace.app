@@ -57,7 +57,7 @@ describe('liveworkspace find', () => {
       ['document', 'ls', 'auth', '--trash', '--json'],
       ['design', 'ls', 'auth', '--trash', '--json'],
       ['document', 'ls', 'auth', '--trash', '--json'],
-      ['design', 'ls', 'auth', '--trash', '--json'],
+      ['site', 'ls', 'auth', '--trash', '--json'],
     ]);
     expect(out).toBe(
       `diagram:${ID(1)}  "Auth flow"  livediagram\nplan:${ID(2)}     "Auth roadmap"  liveplanner\n`,
@@ -85,7 +85,7 @@ describe('liveworkspace find', () => {
     expect((await run(['--kind', 'design'], { design: { designs: [{ id: ID(3) }] } })).out).toBe(
       `design:${ID(3)}  ""  livedesign\n`,
     );
-    // livesite's list is livedesign's fork: its designs are sites.
+    // livesite's list answers the api's `designs`: its sites.
     expect(
       (await run(['--kind', 'site'], { site: { designs: [{ id: ID(4), name: 'Bakery' }] } })).out,
     ).toBe(`site:${ID(4)}  "Bakery"  livesite\n`);

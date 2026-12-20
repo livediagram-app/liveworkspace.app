@@ -61,8 +61,8 @@ describe('the one CLI', () => {
       { app: 'knowledge', words: ['search', 'Wiki', 'deploys'] },
     ]);
     for (const word of ['site', 'website', 'livesite'])
-      expect((await suite([word, 'design', 'ls'])).ran).toEqual([
-        { app: 'site', words: ['design', 'ls'] },
+      expect((await suite([word, 'site', 'ls'])).ran).toEqual([
+        { app: 'site', words: ['site', 'ls'] },
       ]);
   });
 
