@@ -58,7 +58,8 @@ export function rootOpenTag(theme: SiteTheme, extraClass = '', lang = 'en-GB'): 
  *  `html .ls-site`: one step more specific than the hoisted class, they win wherever it lands in the sheet. */
 export function darkModeCss(theme: SiteTheme, options: { editor?: boolean } = {}): string {
   const mode = theme.darkMode ?? 'off';
-  if (mode === 'off') return '';
+  // An editor frame can preview the dark palette before visitors get it (theme-studio.md "Preview").
+  if (mode === 'off' && !options.editor) return '';
   const decls = `${Object.entries(paletteVariables(darkPalette(theme)))
     .map(([k, v]) => `${k}:${v}!important`)
     .join(';')};color-scheme:dark`;

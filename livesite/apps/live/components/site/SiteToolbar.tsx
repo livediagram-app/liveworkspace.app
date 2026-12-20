@@ -56,9 +56,10 @@ export function SiteToolbar({ hidden, leading }: { hidden: boolean; leading?: Re
   const phone = useIsMobileViewport();
   const { canEdit, site } = useSite();
   const scheme = useSiteEditor((s) => s.scheme);
-  // The dark preview, while the theme follows the visitor's system (with Always the frames are dark already). On a
-  // phone there is no room in the toolbar: Theme Studio's Dark Mode for Visitors has the same switch.
-  const darkPreview = site?.theme.darkMode === 'system' && !phone;
+  // The dark preview, unless the site is Always dark (its frames are dark already). On a phone there is no room in
+  // the toolbar: Theme Studio's Dark Mode for Visitors has the same switch.
+  const darkPreview = !!site && site.theme.darkMode !== 'always' && !phone;
+  const darkOff = (site?.theme.darkMode ?? 'off') === 'off';
   const panel = useSiteEditor((s) => s.panel);
   const tablet = useSiteEditor((s) => s.tablet);
   const breakpoint = useSiteEditor((s) => s.breakpoint);
@@ -139,7 +140,11 @@ export function SiteToolbar({ hidden, leading }: { hidden: boolean; leading?: Re
           {darkPreview ? (
             <ToolButton
               label="Preview Dark"
-              description="Draw the frames in the site's dark palette, as a visitor whose device is set to dark sees it. Changes nothing on the site."
+              description={
+                darkOff
+                  ? "Draw the frames in the site's dark palette. Visitors see it once Dark Mode for Visitors is on in Theme. Changes nothing on the site."
+                  : "Draw the frames in the site's dark palette, as a visitor whose device is set to dark sees it. Changes nothing on the site."
+              }
               icon={<DarkIcon />}
               pressed={scheme === 'dark'}
               onClick={() => setSiteEditor({ scheme: scheme === 'dark' ? 'light' : 'dark' })}

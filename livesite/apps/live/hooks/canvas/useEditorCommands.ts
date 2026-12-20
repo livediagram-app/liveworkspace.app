@@ -192,7 +192,7 @@ export function useEditorCommands(open: boolean): {
             pages: site.pages,
             currentPageId: sitePageId ?? site.pages[0]?.id ?? null,
             pageSectionSelected: !!selectedSection && !isChromeSlot(selectedSection.pageId),
-            darkPreview: site.theme.darkMode === 'system' && !isMobile,
+            darkPreview: site.theme.darkMode !== 'always' && !isMobile,
             scheme: siteScheme,
             tablet: siteTablet,
             phone: isMobile,

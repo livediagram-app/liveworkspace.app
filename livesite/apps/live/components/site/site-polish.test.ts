@@ -97,8 +97,9 @@ describe('the dark preview', () => {
     theme: { ...site.theme, darkMode },
   });
 
-  it('draws the frames dark for Always, and for Follow System when the switch says Dark', () => {
-    expect(framesDark(withMode('off').theme, 'dark')).toBe(false);
+  it('draws the frames dark for Always, and for Off or Follow System when the switch says Dark', () => {
+    expect(framesDark(withMode('off').theme, 'light')).toBe(false);
+    expect(framesDark(withMode('off').theme, 'dark')).toBe(true);
     expect(framesDark(withMode('system').theme, 'light')).toBe(false);
     expect(framesDark(withMode('system').theme, 'dark')).toBe(true);
     expect(framesDark(withMode('always').theme, 'light')).toBe(true);
@@ -112,8 +113,10 @@ describe('the dark preview', () => {
     expect(renderEditorPage(s, pageId, undefined, 'light').shared).toContain(
       `.ls-site.${DARK_CLASS}`,
     );
-    expect(renderEditorPage(withMode('off'), pageId, undefined, 'dark').shared).not.toContain(
-      DARK_CLASS,
+    // With Off the frames can still preview the palette visitors would get (theme-studio.md "Preview").
+    expect(renderEditorPage(withMode('off'), pageId, undefined, 'dark').open).toContain(DARK_CLASS);
+    expect(renderEditorPage(withMode('off'), pageId, undefined, 'dark').shared).toContain(
+      `.ls-site.${DARK_CLASS}`,
     );
   });
 });

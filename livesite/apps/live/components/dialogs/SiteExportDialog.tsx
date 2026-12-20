@@ -316,6 +316,7 @@ export function SiteExportDialog({
 
   return exportTabDialogFrame({
     isSelection: false,
+    title: 'Export Site',
     titleId,
     subtitle,
     help: <HelpArticleLink article="exportingDiagrams" variant="header" />,

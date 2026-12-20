@@ -9,7 +9,10 @@ import { describe, expect, it, vi } from 'vitest';
 // the editor's state, and a command runs the editor's action as it is when it runs.
 
 let ctx: Record<string, unknown> = {};
-vi.mock('@/app/design/[id]/EditorContext', () => ({ useEditorContext: () => ctx }));
+vi.mock('@/app/design/[id]/EditorContext', () => ({
+  useEditorContext: () => ctx,
+  useOptionalEditorContext: () => ctx,
+}));
 vi.mock('@/hooks/persistence/useIsOfflineDesign', () => ({ useIsOfflineDesign: () => false }));
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => false,
@@ -34,6 +37,8 @@ const run = (open = true) => {
 function editor(over: Record<string, unknown> = {}) {
   return {
     isReadOnly: false,
+    hydrated: true,
+    can: { level: 'edit' },
     canShareDesign: true,
     designId: 'd1',
     activeTab: { id: 't1', elements: [] },

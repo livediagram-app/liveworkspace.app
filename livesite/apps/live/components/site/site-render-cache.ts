@@ -89,11 +89,10 @@ const sharedCache = new WeakMap<Site['theme'], string>();
 
 const ALL_CONNECTED = Object.keys(CONNECTED_KINDS) as ConnectedSectionKind[];
 
-/** Whether the frames draw the dark palette: the theme has Dark Mode for Visitors, and it is Always or the preview's
- *  switch is on Dark. */
+/** Whether the frames draw the dark palette: Dark Mode for Visitors is Always, or the preview's switch is on Dark
+ *  (with Off too, to see the palette before visitors get it). */
 export function framesDark(theme: Site['theme'], scheme: 'light' | 'dark'): boolean {
-  const mode = theme.darkMode ?? 'off';
-  return mode === 'always' || (mode === 'system' && scheme === 'dark');
+  return theme.darkMode === 'always' || scheme === 'dark';
 }
 
 /** A page as the editor draws it: header, the page's sections, footer; on a post page, its first post after the

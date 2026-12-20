@@ -58,15 +58,19 @@ export function DarkModeSection({
         }}
         options={MODES}
       />
-      {mode === 'system' ? (
+      {mode !== 'always' && !alreadyDark ? (
         <Switch
           label="Preview Dark"
-          description="Draw the frames in the dark palette, as a visitor whose device is set to dark sees it. Changes nothing on the site."
+          description={
+            mode === 'off'
+              ? 'Draw the frames in the dark palette Follow System or Always would give. Changes nothing on the site.'
+              : 'Draw the frames in the dark palette, as a visitor whose device is set to dark sees it. Changes nothing on the site.'
+          }
           on={scheme === 'dark'}
           onChange={(on) => setSiteEditor({ scheme: on ? 'dark' : 'light' })}
         />
       ) : null}
-      {mode === 'off' ? (
+      {mode === 'off' && scheme !== 'dark' ? (
         <p className="text-[11px] text-slate-500 dark:text-slate-400">
           Visitors always see the light palette.
         </p>
@@ -80,6 +84,9 @@ export function DarkModeSection({
             {theme.dark
               ? "The theme's own dark palette."
               : 'A dark palette made from the light one.'}
+            {mode === 'off'
+              ? ' Visitors see the light palette until Follow System or Always is on.'
+              : ''}
           </p>
           <ul aria-label="Dark Palette" className="flex gap-1.5">
             {PALETTE_ROLES.map((role) => (
