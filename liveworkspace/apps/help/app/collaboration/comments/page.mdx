@@ -24,9 +24,41 @@ Comments let you have a conversation about the work without changing it. Leave a
 
 A comment is attached to the thing it is about, so the reader sees exactly what you are talking about.
 
-<ForApps app="livediagram,livedocuments,livedesign,livesite">
+<ForApps app="livesite">
 
-Because a thread lives on the element rather than inside its content, you can leave feedback on a draft without <Per livesite="changing the page" all="nudging anyone's shapes or arrows out of place" />.
+On a site, a thread lives on a **section** of a page: the hero, the pricing table, the header. It sits beside the site rather than inside it, so a reviewer can leave feedback without changing the page, and it never appears on the published site. Editors and Participants can comment; someone on a **Viewer** link can read the threads but not add to them.
+
+<Step n={1}>
+  Select a section and press the **Comment** button at the end of its toolbar (on a Participant
+  link it is the toolbar's only button). Or right-click the section (long-press it on a touch
+  screen) and choose **Add Comment**, which reads **View Comments** once the section has a thread.
+  You can also press **C**: with a section selected it opens that section's thread; with nothing
+  selected it starts comment mode, where the next section you click opens its thread. **C** again or
+  **Esc** ends comment mode.
+</Step>
+
+<Step n={2}>
+  Type your note in the **Comments** popover and press **Comment** (or **Ctrl+Enter**, **Cmd+Enter**
+  on a Mac). A pin in the colour of the latest comment's author appears on the right edge of the
+  section, in each breakpoint frame (Desktop, Tablet and Phone), with a count once there is more than
+  one comment. On a phone it sits just inside the frame's edge.
+</Step>
+
+<Step n={3}>
+  Press the pin any time to reopen the thread and read or reply. **Esc** or the close button shuts
+  the popover.
+</Step>
+
+If a section is deleted, its thread stays. The Collaborate panel lists it as, say, **Hero on Home
+(Section Deleted)**, and it opens beside its page's title, so it can still be read, answered and
+resolved. Undo never takes a conversation away: undoing the change that added a section keeps any
+thread already on it.
+
+</ForApps>
+
+<ForApps app="livediagram,livedocuments,livedesign">
+
+Because a thread lives on the element rather than inside its content, you can leave feedback on a draft without nudging anyone's shapes or arrows out of place.
 
 <Step n={1}>
   Right-click the element (or long-press it on a touch screen), open **Resources** (
@@ -34,15 +66,14 @@ Because a thread lives on the element rather than inside its content, you can le
     livediagram="at the foot of its menu"
     livedocuments="at the foot of its menu"
     livedesign="the last category of its menu"
-    livesite="the last category of its menu"
     all="at the foot of its menu"
   />
   ) and press **Add Comment**
-  <ForApps app="livedesign,livesite">
+  <ForApps app="livedesign">
     {' '}
     (once the element has a thread, the row shows its comment count and opens it)
   </ForApps>
-  .<NotFor app="livesite"> Every boxed element can carry a thread; arrows cannot.</NotFor> On a Participant link, the right-click
+  . Every boxed element can carry a thread; arrows cannot. On a Participant link, the right-click
   menu is a short list with **Add Comment** in it
   <ForApps app="livediagram,livedocuments">
     {' '}
@@ -56,9 +87,9 @@ Because a thread lives on the element rather than inside its content, you can le
 
 <Step n={2}>
   Type your note in the **Comments** popover and press **Comment** (or **Ctrl+Enter**, **Cmd+Enter**
-  on a Mac). The element shows a small comment icon with the count near its top<NotFor app="livesite"> (or along its bottom
+  on a Mac). The element shows a small comment icon with the count near its top (or along its bottom
   edge, if you chose **Footer** for **Element Indicators** in Settings › Editor; **Off** hides it).
-  See [Element Indicators](/help/canvas/element-indicators/)</NotFor>.
+  See [Element Indicators](/help/canvas/element-indicators/).
 </Step>
 
 <Step n={3}>
@@ -183,6 +214,11 @@ A mention does two things for the person you tag:
   The thread on their Inbox is marked **Mentioned you**.
 </AppNote>
 
+<AppNote app="livesite">
+  On their Inbox the thread is named by its section and page, and opening it scrolls the site to that
+  section with its thread open, as a phone notification about it does.
+</AppNote>
+
 <AppNote app="liveplanner">For a card, the email's button opens that card.</AppNote>
 
 You can mention the members of the team whose library holds the <Noun />, as long as you are a member of that team too, including people who have been invited but not joined yet. On a personal <Noun /> there is nobody to mention; move it into a team library first. You need to be signed in to mention anyone.
@@ -193,9 +229,9 @@ Once a comment has been actioned, resolve its thread to clear it from the workin
 
 <ForApps app="livediagram,livedocuments,livedesign,livesite">
 
-Every open thread on a tab is also listed in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel), the **Collaborate** button in the bottom-right corner with a count of what is still open. Its **Resolved** view holds the threads you have resolved.
+Every open thread on a tab is also listed in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel), the **Collaborate** button in the bottom-right corner with a count of what is still open.<ForApps app="livesite"> Each row is named by its section and page, such as **Pricing on Home**; press it to scroll to the section and open its thread.</ForApps> Its **Resolved** view holds the threads you have resolved.
 
-Press **Resolve** at the top of the thread. It becomes a green **Resolved** badge, the reply box is hidden, and the element's comment icon goes away. To reopen the thread, find it under **Resolved** in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel) and press **Reopen** beside the badge. Resolving keeps the <Noun /> focused on what still needs attention rather than on questions that are already settled.
+Press **Resolve** at the top of the thread. It becomes a green **Resolved** badge, the reply box is hidden, and the <Per livesite="section's pin" all="element's comment icon" /> goes away. To reopen the thread, find it under **Resolved** in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel) and press **Reopen** beside the badge. Resolving keeps the <Noun /> focused on what still needs attention rather than on questions that are already settled.
 
 </ForApps>
 
