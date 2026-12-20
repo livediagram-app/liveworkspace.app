@@ -4,7 +4,25 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { blankSite, buildSection } from '@livesite/templates/site';
 import { insertSection } from '@livesite/design/site';
 import { resetSiteEditorForTests, setSiteEditor, siteEditorState } from './site-editor-store';
-import { readFrame, switchFrame, writeFrame, frameSiteKey } from './site-frame';
+import {
+  openingFrame,
+  readFrame,
+  setFrame,
+  switchFrame,
+  writeFrame,
+  frameSiteKey,
+} from './site-frame';
+import {
+  DEFAULT_FRAME,
+  DEVICES,
+  breakpointOfWidth,
+  clampCustom,
+  devicesIn,
+  frameBreakpoint,
+  frameSize,
+  parseFrame,
+} from './devices';
+import { BREAKPOINT_WIDTHS } from '@livesite/design/site';
 import { escapeStep, frameForKey } from './site-keys';
 import { themeToastText } from './useShuffle';
 import { renderEditorPage } from './site-render-cache';
@@ -33,14 +51,34 @@ describe('the one frame', () => {
     localStorage.clear();
     frameSiteKey.current = 'site-1';
   });
-  it('shows one breakpoint at a time, Desktop first, and remembers the switch per site', () => {
+  it('shows one device at a time, Desktop first, and remembers it per site', () => {
     expect(siteEditorState().breakpoint).toBe('desktop');
     switchFrame('tablet');
     expect(siteEditorState().breakpoint).toBe('tablet');
-    expect(readFrame('site-1')).toBe('tablet');
+    expect(siteEditorState().frame.device).toBe('ipad-pro-11');
+    expect(readFrame('site-1')?.device).toBe('ipad-pro-11');
     expect(readFrame('site-2')).toBeNull();
-    writeFrame('site-2', 'phone');
-    expect(readFrame('site-2')).toBe('phone');
+    writeFrame('site-2', { ...DEFAULT_FRAME, device: 'pixel-10', landscape: true });
+    expect(readFrame('site-2')).toMatchObject({ device: 'pixel-10', landscape: true });
+  });
+  it('edits the breakpoint the device falls in, and a key leaves a device already in its breakpoint', () => {
+    setFrame({ ...DEFAULT_FRAME, device: 'galaxy-s25' });
+    expect(siteEditorState().breakpoint).toBe('phone');
+    switchFrame('phone');
+    expect(siteEditorState().frame.device).toBe('galaxy-s25');
+    // Turned, a phone 874 wide is Tablet's.
+    setFrame({ ...siteEditorState().frame, device: 'iphone-17', landscape: true });
+    expect(siteEditorState().breakpoint).toBe('tablet');
+    expect(frameSize(siteEditorState().frame)).toEqual({ width: 874, height: 402 });
+    // A monitor does not turn.
+    expect(frameSize({ ...DEFAULT_FRAME, landscape: true })).toEqual({ width: 1440, height: 900 });
+  });
+  it('opens a phone on iPhone 17 unless it remembers a phone', () => {
+    writeFrame('site-1', { ...DEFAULT_FRAME, device: 'widescreen' });
+    expect(openingFrame('site-1', false).device).toBe('widescreen');
+    expect(openingFrame('site-1', true).device).toBe('iphone-17');
+    writeFrame('site-1', { ...DEFAULT_FRAME, device: 'iphone-se' });
+    expect(openingFrame('site-1', true).device).toBe('iphone-se');
   });
   it('stops typing and closes the section menu on a switch', () => {
     setSiteEditor({ editing: { sectionId: 's', nodeId: 'n' } });
@@ -59,6 +97,45 @@ describe('the one frame', () => {
       });
     expect([key('1'), key('2'), key('3'), key('4')]).toEqual(['desktop', 'tablet', 'phone', null]);
     expect(key('1', { metaKey: true })).toBeNull();
+  });
+});
+
+describe('the devices', () => {
+  it('reads widths as the container queries do', () => {
+    expect([
+      breakpointOfWidth(1024),
+      breakpointOfWidth(1023),
+      breakpointOfWidth(640),
+      breakpointOfWidth(639),
+    ]).toEqual(['desktop', 'tablet', 'tablet', 'phone']);
+  });
+  it('keeps the three defaults at the breakpoints own widths', () => {
+    for (const bp of ['desktop', 'tablet', 'phone'] as const) {
+      const f = parseFrame(bp)!;
+      expect(frameSize(f).width).toBe(BREAKPOINT_WIDTHS[bp]);
+      expect(frameBreakpoint(f)).toBe(bp);
+    }
+  });
+  it('bands every device once, widest first, and offers the iPhone Duo folded and open', () => {
+    const banded = (['desktop', 'tablet', 'phone'] as const).flatMap((bp) => devicesIn(bp, false));
+    expect(banded).toHaveLength(DEVICES.length);
+    for (const bp of ['desktop', 'tablet', 'phone'] as const) {
+      const widths = devicesIn(bp, false).map((d) => d.width);
+      expect(widths).toEqual([...widths].sort((a, b) => b - a));
+    }
+    expect(devicesIn('tablet', false).map((d) => d.id)).toContain('iphone-duo-open');
+    expect(devicesIn('phone', false).map((d) => d.id)).toContain('iphone-duo-folded');
+    expect(new Set(DEVICES.map((d) => d.id)).size).toBe(DEVICES.length);
+  });
+  it('keeps a custom size in bounds and reads a stored frame defensively', () => {
+    expect(clampCustom({ width: 10, height: 99999 })).toEqual({ width: 320, height: 4000 });
+    expect(parseFrame('{"device":"nope"}')).toBeNull();
+    expect(parseFrame('not json')).toBeNull();
+    expect(parseFrame(null)).toBeNull();
+    expect(parseFrame('{"device":"custom","custom":{"width":5000,"height":700}}')).toMatchObject({
+      device: 'custom',
+      custom: { width: 3840, height: 700 },
+    });
   });
 });
 

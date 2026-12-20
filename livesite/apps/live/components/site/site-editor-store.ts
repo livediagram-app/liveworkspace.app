@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Breakpoint, Site } from '@livesite/design/site';
 import type { ShuffleKeep } from '@livesite/design/site';
+import { DEFAULT_FRAME, type FrameDevice } from './devices';
 
 // `style`: the right panel's Style (a bottom sheet on a phone); `pages`: a phone's site map sheet (a desktop has the
 // sidebar always); `design`: a phone's settings sheet (a desktop shows Design whenever something is selected). Sections
@@ -29,6 +30,9 @@ export type SiteEditorState = {
   /** The frame the canvas draws and the breakpoint edits write to (one setting): Desktop the base, Tablet and Phone
    *  overrides. */
   breakpoint: Breakpoint;
+  /** The device the frame is drawn on (device-preview.md); `breakpoint` is the one its width falls in, set with it
+   *  (switchFrame, setFrame). */
+  frame: FrameDevice;
   panel: SitePanel;
   /** Style's Fine Tune part, or null for its home. */
   styleView: StyleView | null;
@@ -101,6 +105,7 @@ function readKeep(): ShuffleKeep {
 const initial = (): SiteEditorState => ({
   selection: null,
   breakpoint: 'desktop',
+  frame: DEFAULT_FRAME,
   panel: null,
   styleView: null,
   pagesCollapsed: readPagesCollapsed(),

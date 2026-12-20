@@ -20,7 +20,6 @@ const keys = {
   view: vi.fn<(on: boolean) => void>(),
   comment: vi.fn<(on: boolean) => void>(),
 };
-const frame = { read: null as string | null };
 
 const stub = (name: string) => () => <div data-stub={name} />;
 vi.mock('./useSite', () => ({ useSite: () => ctx }));
@@ -38,10 +37,6 @@ vi.mock('@/app/design/[id]/EditorContext', () => ({
 vi.mock('./site-view', () => ({
   useSiteView: () => view,
   siteFitRef: { current: null as null | (() => void) },
-}));
-vi.mock('./site-frame', () => ({
-  frameSiteKey: { current: null },
-  readFrame: () => frame.read,
 }));
 vi.mock('./useSiteKeys', () => ({
   useSiteKeys: (on: boolean) => keys.site(on),
@@ -80,7 +75,7 @@ beforeEach(() => {
   ctx.canEdit = true;
   state.phone = false;
   state.lane = false;
-  frame.read = null;
+  localStorage.clear();
   threads.canComment = true;
 });
 afterEach(() => {
@@ -161,8 +156,9 @@ describe('a phone', () => {
 });
 
 describe('opening a site', () => {
-  it('opens on the breakpoint it was left at, framed to its first page, twice', () => {
-    frame.read = 'tablet';
+  it('opens on the device it was left at, framed to its first page, twice', () => {
+    // The design's remembered device (site-frame.ts writeFrame, keyed by its id).
+    localStorage.setItem('livesite:frame:d1', '{"device":"ipad","landscape":false}');
     vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
       cb(0);
       return 1;
@@ -170,6 +166,7 @@ describe('opening a site', () => {
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
     render(<SitePanels />);
     expect(siteEditorState().breakpoint).toBe('tablet');
+    expect(siteEditorState().frame.device).toBe('ipad');
     expect(view.fit).toHaveBeenCalledTimes(1);
     act(() => void vi.advanceTimersByTime(400));
     expect(view.fit).toHaveBeenCalledTimes(2);

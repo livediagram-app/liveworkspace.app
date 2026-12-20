@@ -15,7 +15,8 @@ import {
 import { useSite } from './useSite';
 import { SitePagesSheet } from './pages/SitePagesSheet';
 import { StylePanel } from './style/StylePanel';
-import { frameSiteKey, readFrame } from './site-frame';
+import { frameSiteKey, openingFrame } from './site-frame';
+import { frameBreakpoint } from './devices';
 import { rightPanelContent, useSiteRightPanel } from './chrome/right-panel';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
 import { useOneSiteTab } from './chrome/useOneSiteTab';
@@ -47,11 +48,12 @@ export function SitePanels() {
   const { fit } = useSiteView();
   const hasSite = site !== null;
   const designId = useOptionalEditorContext()?.designId ?? null;
-  // A site opens with nothing selected, on the breakpoint it was left at (a phone on Phone), framed to its first page.
+  // A site opens with nothing selected, on the device it was left at (a phone on a phone), framed to its first page.
   useEffect(() => {
     resetSiteEditor();
     frameSiteKey.current = designId ?? tabId;
-    setSiteEditor({ breakpoint: phone ? 'phone' : (readFrame(frameSiteKey.current) ?? 'desktop') });
+    const opening = openingFrame(frameSiteKey.current, phone);
+    setSiteEditor({ frame: opening, breakpoint: frameBreakpoint(opening) });
     if (!hasSite) return;
     // Twice: once the rows are laid out, and again after the canvas's own first framing of a new tab has run.
     const frame = requestAnimationFrame(() => requestAnimationFrame(() => fit()));

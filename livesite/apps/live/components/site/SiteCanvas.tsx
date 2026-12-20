@@ -1,12 +1,11 @@
 'use client';
 // The site on the canvas (docs/specs/004-interface-design/site-editor.md "The canvas"): the current page in ONE frame,
-// at the breakpoint the toolbar's switch shows (Desktop 1440, Tablet 834 or Phone 402), a live render in the canvas's
-// world so pan, zoom and Fit work as on every tab. A press selects; a double press types into words. The selected
-// section's toolbar and the Add Section line sit over the frame, drawn at screen size whatever the zoom. A switch of
-// breakpoint keeps the selected section in view, or frames the page afresh.
+// at the width of the device the toolbar's selector shows (device-preview.md), its height marked as the fold, a live
+// render in the canvas's world so pan, zoom and Fit work as on every tab. A press selects; a double press types into
+// words. The selected section's toolbar and the Add Section line sit over the frame, drawn at screen size whatever
+// the zoom. A change of device keeps the selected section in view, or frames the page afresh.
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  BREAKPOINT_WIDTHS,
   SITE_FOOTER,
   SITE_HEADER,
   googleFontsHref,
@@ -34,6 +33,7 @@ import { SectionThreadPins } from './comments/SectionThreadPins';
 import { useSectionThreads } from './comments/useSectionThreads';
 import type { SectionThreadHost } from '@livesite/design/site';
 import { FRAME_LABEL } from './site-frame';
+import { frameDeviceLabel, frameSize } from './devices';
 import { useSiteView } from './site-view';
 
 /** World layout: a label band above the frame, room under it to scroll past the page's end. */
@@ -64,6 +64,9 @@ function SitePageCanvas({
   commit: (fn: (s: Site) => Site) => void;
 }) {
   const breakpoint = useSiteEditor((s) => s.breakpoint);
+  const device = useSiteEditor((s) => s.frame);
+  const size = frameSize(device);
+  const deviceName = frameDeviceLabel(device);
   const selection = useSiteEditor((s) => s.selection);
   const editing = useSiteEditor((s) => s.editing);
   const currentPage = useSiteEditor((s) => s.pageId);
@@ -86,12 +89,12 @@ function SitePageCanvas({
   const page = site.pages.find((p) => p.id === currentPage) ?? site.pages[0];
   const pageId = page?.id ?? null;
 
-  // A switch of breakpoint (site-frame.ts): the selected section kept in view, else the page framed afresh. Read once
-  // the new frame has laid out, so its height and the section's place are the new breakpoint's.
-  const switched = useRef(breakpoint);
+  // A change of device (site-frame.ts): the selected section kept in view, else the page framed afresh. Read once
+  // the new frame has laid out, so its height and the section's place are the new width's.
+  const switched = useRef(size.width);
   useLayoutEffect(() => {
-    if (switched.current === breakpoint) return;
-    switched.current = breakpoint;
+    if (switched.current === size.width) return;
+    switched.current = size.width;
     const sel = selectionNow();
     const frame = requestAnimationFrame(() => {
       if (sel && pageId) view.section(pageId, sel, breakpoint, true);
@@ -105,7 +108,7 @@ function SitePageCanvas({
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [breakpoint, pageId, view]);
+  }, [size.width, breakpoint, pageId, view]);
 
   const openThread = threads.open;
   const onPick = useCallback(
@@ -157,16 +160,15 @@ function SitePageCanvas({
 
   if (!page) return null;
   return (
-    <div
-      data-site-canvas=""
-      className="absolute left-0 top-0"
-      style={{ width: BREAKPOINT_WIDTHS[breakpoint] }}
-    >
+    <div data-site-canvas="" className="absolute left-0 top-0" style={{ width: size.width }}>
       <PageFrame
         site={site}
         connected={connected}
         pageId={page.id}
         frame={breakpoint}
+        width={size.width}
+        fold={size.height}
+        device={deviceName}
         zoom={zoom}
         canEdit={canEdit}
         canComment={canComment}
@@ -209,6 +211,11 @@ function PageFrame(props: {
   connected: ConnectedReads;
   pageId: string;
   frame: Breakpoint;
+  /** The device's CSS size: the frame's width, and the fold's height. */
+  width: number;
+  fold: number;
+  /** The device's name, for the line over the frame. */
+  device: string;
   zoom: number;
   canEdit: boolean;
   canComment: boolean;
@@ -249,7 +256,9 @@ function PageFrame(props: {
   // The line over the frame is drawn at screen size whatever the zoom (at most 6x).
   const label = Math.min(1 / zoom, 6);
   const title = page.title || 'Untitled Page';
-  const width = BREAKPOINT_WIDTHS[bp];
+  const width = props.width;
+  // The line names the device too, unless it is the breakpoint's own name ("Home · Desktop 1440").
+  const deviceWords = props.device === FRAME_LABEL[bp] ? '' : props.device;
   // A card dragged from the category bar over the frame: where it would land.
   const [drop, setDrop] = useState<DropPlace | null>(null);
   return (
@@ -264,7 +273,15 @@ function PageFrame(props: {
             {title}
           </span>
           <span aria-hidden>·</span>
-          <span data-site-frame-label={bp} className="text-xs font-medium">
+          {deviceWords ? (
+            <>
+              <span data-site-frame-device="" className="text-xs font-medium">
+                {deviceWords}
+              </span>
+              <span aria-hidden>·</span>
+            </>
+          ) : null}
+          <span data-site-frame-label={bp} className="text-xs font-medium tabular-nums">
             {FRAME_LABEL[bp]} {width}
           </span>
         </div>
@@ -317,7 +334,7 @@ function PageFrame(props: {
             selectedNode={props.selection?.nodeId ?? null}
             editingNode={props.editing}
             interactive
-            label={`${title} at ${FRAME_LABEL[bp]} Width`}
+            label={`${title} at ${FRAME_LABEL[bp]} Width${deviceWords ? `, on ${deviceWords}` : ''}`}
             commenting={props.commenting && props.canComment}
             onPick={(pick) => props.onPick(pageId, pick)}
             onMenu={(pick, at) => props.onMenu(pageId, pick, at)}
@@ -327,6 +344,7 @@ function PageFrame(props: {
             onTextEdited={props.onTextEdited}
           />
         </div>
+        <FoldLine height={props.fold} zoom={zoom} />
         {props.canRead ? (
           <SectionThreadPins
             site={site}
@@ -360,6 +378,38 @@ function PageFrame(props: {
           />
         ) : null}
       </div>
+    </div>
+  );
+}
+
+/** The device's height on the frame (device-preview.md "The frame"): what a visitor sees before scrolling. A quiet
+ *  dashed line, its number at the frame's right edge at screen size; clipped away on a page shorter than the device. */
+function FoldLine({ height, zoom }: { height: number; zoom: number }) {
+  // Screen px are `screen` world px; the number's room beside the frame is 56 screen px.
+  const screen = Math.min(1 / zoom, 6);
+  const room = 56 * screen;
+  return (
+    <div
+      aria-hidden
+      data-site-fold={height}
+      className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden"
+      style={{ right: -room }}
+    >
+      <div
+        className="absolute left-0 border-dashed border-brand-500/60 dark:border-brand-300/50"
+        style={{ top: height, right: room, borderTopWidth: screen }}
+      />
+      <span
+        className="absolute rounded bg-brand-50 px-1 text-[10px] font-semibold tabular-nums leading-4 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200"
+        style={{
+          top: height,
+          left: `calc(100% - ${room}px)`,
+          transform: `translateX(${6 * screen}px) translateY(-50%) scale(${screen})`,
+          transformOrigin: 'left center',
+        }}
+      >
+        {height}
+      </span>
     </div>
   );
 }
