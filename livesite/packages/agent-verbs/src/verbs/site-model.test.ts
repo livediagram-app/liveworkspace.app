@@ -1,0 +1,159 @@
+import { describe, expect, it } from 'vitest';
+import type { SiteChangesAnswer } from '@livesite/api-schema';
+import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesite/templates/site';
+import { VerbRefusal } from '../define';
+import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
+import { siteChange, siteOutline, sitePublish, siteStart } from './site-model';
+
+// The site verbs and calls (docs/specs/024-agents/site-for-agents.md "The front doors").
+const ONE = 'tab-one-0000';
+const DESIGN = `/designs/${DOC_A}`;
+const TAB = `${DESIGN}/tabs/${ONE}`;
+const site = buildSiteFromTemplate(SITE_TEMPLATES.find((t) => t.id === 'bakery')!);
+const ANSWER: SiteChangesAnswer = {
+  tab: { id: ONE, rev: 5 },
+  lines: ['+ page p9 /menu "Menu"'],
+  pages: [{ place: 1, id: 'p1', route: '/', title: 'Home', sections: 4, home: true }],
+  checks: [],
+};
+const STATUS = {
+  state: 'live',
+  address: { url: 'https://harbour.livesite.app' },
+  changes: 1,
+  can: { publish: true, manage: true, signedIn: true },
+};
+const refusal = (run: Promise<unknown>) => run.catch((e: unknown) => e);
+
+function setUp(input = '', extra: Record<string, unknown> = {}) {
+  const sent: { path: string; body: unknown }[] = [];
+  const record = (path: string, answer: unknown) => async (r: Request) => {
+    const text = await r.clone().text();
+    sent.push({ path, body: text ? (JSON.parse(text) as unknown) : null });
+    return typeof answer === 'function' ? (answer as () => Response)() : Response.json(answer);
+  };
+  const routes: Record<string, unknown> = {
+    ...library,
+    ...tabsOfA,
+    [TAB]: { tab: { id: ONE, rev: 4, elements: [], site } },
+    [`${DESIGN}/publish`]: (r: Request) =>
+      r.method === 'POST'
+        ? record('publish', { type: 'done', status: STATUS, warnings: [] })(r)
+        : Response.json(STATUS),
+    [`${DESIGN}/publish/unpublish`]: record('unpublish', { ...STATUS, state: 'unpublished' }),
+    [`${TAB}/site`]: record('site', ANSWER),
+    '/site-ai': record('site-ai', { reply: '{"pages":[]}', provider: 'test' }),
+    ...extra,
+  };
+  const api = fakeApi(routes);
+  return { sent, ctx: contextOf(api, [], [], { readInput: async () => input }) };
+}
+
+describe('site outline', () => {
+  it('prints the site view of the first tab, with the publish state', async () => {
+    const { ctx } = setUp();
+    const out = await siteOutline.run!(ctx, siteOutline.input.parse({ site: 'Auth flow' }));
+    expect(out.text).toMatch(/^site "Harbour/);
+    expect(out.text).toContain(
+      'publishing: live at https://harbour.livesite.app, 1 change not yet live',
+    );
+  });
+
+  it('refuses a ref that names nothing, naming the pages', async () => {
+    const { ctx } = setUp();
+    const e = await refusal(
+      siteOutline.run!(ctx, siteOutline.input.parse({ site: 'Auth flow', ref: '/nowhere' })),
+    );
+    expect(e).toBeInstanceOf(VerbRefusal);
+    expect((e as VerbRefusal).message).toContain('No page or section "/nowhere"');
+  });
+});
+
+describe('site change and start', () => {
+  it('sends --changes as one batch, and --preset as a theme change', async () => {
+    const { ctx, sent } = setUp('[{"op":"add_page","title":"Menu"}]');
+    const done = await siteChange.run!(
+      ctx,
+      siteChange.input.parse({ site: 'Auth flow', changes: '-' }),
+    );
+    expect(sent).toEqual([
+      { path: 'site', body: { changes: [{ op: 'add_page', title: 'Menu' }] } },
+    ]);
+    expect(siteChange.text!(done)[0]).toBe('+ page p9 /menu "Menu"');
+    await siteChange.run!(ctx, siteChange.input.parse({ site: 'Auth flow', preset: 'night' }));
+    expect(sent[1]!.body).toEqual({ changes: [{ op: 'theme', preset: 'night' }] });
+  });
+
+  it('refuses a change with no known op before any call', async () => {
+    const { ctx, sent } = setUp('[{"op":"paint"}]');
+    const e = await refusal(
+      siteChange.run!(ctx, siteChange.input.parse({ site: 'Auth flow', changes: '-' })),
+    );
+    expect((e as VerbRefusal).message).toMatch(/^change 1 op:/);
+    expect(sent).toEqual([]);
+  });
+
+  it('starts a described site through Describe It, then sends its reply', async () => {
+    const { ctx, sent } = setUp();
+    await siteStart.run!(
+      ctx,
+      siteStart.input.parse({ site: 'Auth flow', describe: 'A pottery studio' }),
+    );
+    expect(sent[0]).toEqual({
+      path: 'site-ai',
+      body: { designId: DOC_A, purpose: 'site', words: 'A pottery studio' },
+    });
+    expect(sent[1]).toEqual({
+      path: 'site',
+      body: { changes: [{ op: 'start', described: '{"pages":[]}' }] },
+    });
+    const e = await refusal(siteStart.run!(ctx, siteStart.input.parse({ site: 'Auth flow' })));
+    expect((e as VerbRefusal).code).toBe('usage');
+  });
+
+  it('names the change the api refused', async () => {
+    const { ctx } = setUp('[{"op":"remove_page","page":"/x"}]', {
+      [`${TAB}/site`]: () =>
+        Response.json(
+          { error: 'page_unknown', message: 'No page "/x".', change: 0 },
+          { status: 400 },
+        ),
+    });
+    const e = await refusal(
+      siteChange.run!(ctx, siteChange.input.parse({ site: 'Auth flow', changes: '-' })),
+    );
+    expect((e as VerbRefusal).message).toBe('change 1: No page "/x".');
+  });
+});
+
+describe('site publish', () => {
+  it('publishes with a name, and unpublishes', async () => {
+    const { ctx, sent } = setUp();
+    const out = await sitePublish.run!(
+      ctx,
+      sitePublish.input.parse({ site: 'Auth flow', name: 'harbour' }),
+    );
+    expect(sent[0]).toEqual({ path: 'publish', body: { name: 'harbour' } });
+    expect(sitePublish.text!(out)).toEqual(['live  https://harbour.livesite.app']);
+    const down = await sitePublish.run!(
+      ctx,
+      sitePublish.input.parse({ site: 'Auth flow', unpublish: true }),
+    );
+    expect(down.state).toBe('unpublished');
+  });
+
+  it('says why a publish was refused, naming its problems', async () => {
+    const { ctx } = setUp('', {
+      [`${DESIGN}/publish`]: () =>
+        Response.json(
+          {
+            error: 'site_has_problems',
+            message: 'Fix these first.',
+            problems: [{ route: '/menu', message: 'Two pages share /menu.' }],
+          },
+          { status: 422 },
+        ),
+    });
+    const e = await refusal(sitePublish.run!(ctx, sitePublish.input.parse({ site: 'Auth flow' })));
+    expect((e as VerbRefusal).message).toBe('Fix these first. /menu: Two pages share /menu.');
+  });
+});

@@ -33,6 +33,8 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   // Most of what change_components does (a main's name, elements, archive) is `component set`; `component make` and
   // `element detach` do the rest.
   change_components: 'component set',
+  change_site: 'site change',
+  publish_site: 'site publish',
 };
 
 // read_design with a view: the views with commands of their own name those, the rest `tab view --view`.
@@ -40,6 +42,7 @@ const COMMAND_OF_VIEW: Readonly<Record<string, string>> = {
   components: 'component ls',
   pages: 'page ls',
   overview: 'site view',
+  site: 'site outline',
 };
 const READ_VIEW = /\bread_design (?:with )?view "(\w+)"/g;
 
