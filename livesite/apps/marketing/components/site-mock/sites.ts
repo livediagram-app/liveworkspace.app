@@ -61,7 +61,7 @@ export type ExampleSite = {
   cards: SiteCard[];
   band: { title: string; body: string; button: string };
   theme: SiteTheme;
-  /** Where Theme Studio takes it: a second look for the same words. */
+  /** Where Style takes it: a second look for the same words. */
   remix: SiteTheme;
   /** The pages it has, by route, for the Pages list. */
   routes: { title: string; route: string; connected?: 'livedocuments' | 'liveknowledge' }[];

@@ -22,7 +22,7 @@ describe('LANDING_SECTION_IDS', () => {
 
 describe('LANDING_SECTIONS', () => {
   // One beat per core feature of the app (docs/specs/019-marketing/marketing-site.md "Story beats").
-  it('tells the story in pages, Theme Studio, sections, connected content, publishing, working together and AI', () => {
+  it('tells the story in pages, Style, sections, connected content, publishing, working together and AI', () => {
     expect(LANDING_SECTION_IDS).toEqual([
       'pages',
       'theme',

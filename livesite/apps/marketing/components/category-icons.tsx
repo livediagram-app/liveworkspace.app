@@ -26,7 +26,7 @@ export const CATEGORY_ICONS: Record<string, Icon> = {
       <path d="M4.5 8.5h7M4.5 11h4" />
     </>,
   ),
-  // Theme Studio: a palette, its wells of colour.
+  // Style: a palette, its wells of colour.
   theme: glyph(
     <>
       <path d="M8 1.75a6.25 6.25 0 1 0 0 12.5c.9 0 1.4-.6 1.4-1.3 0-.9-.8-1.2-.8-2 0-.7.6-1.2 1.3-1.2h1.6a3.25 3.25 0 0 0 3.25-3.25C14.75 3.9 11.75 1.75 8 1.75Z" />

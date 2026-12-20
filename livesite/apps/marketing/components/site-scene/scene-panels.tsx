@@ -1,8 +1,11 @@
 // The site editor's panels, drawn for the marketing scenes from livesite/docs/specs/004-interface-design/
-// site-editor.md: Pages (with Components and Started From), Theme Studio and the Section Library on the left; the
-// Design panel, Connect Content and Publish on the right. Each a fixed size on the scene's stage.
+// site-editor.md: the Pages sidebar's site map on the left; in the right panel, one at a time, Design (with its
+// breakpoint switch), Style, the Section Library, Connect Content, Publish and Ask AI. Each is drawn in its own
+// coordinates: the site map from under the menu card's row, a right panel from under the corner card's row, LANE.w
+// wide.
 
-import type { ExampleSite, SiteTheme } from '../site-mock/sites';
+import type { ReactNode } from 'react';
+import { ARCHITECTS, SOFTWARE, type ExampleSite, type SiteTheme } from '../site-mock/sites';
 import {
   at,
   BRAND,
@@ -12,12 +15,24 @@ import {
   FAINT,
   HAIRLINE,
   INK,
+  LANE,
   MUTED,
-  Panel,
+  SIDEBAR,
 } from './scene-chrome';
 
-export const LEFT = { x: 16, y: 70, w: 210 };
-export const RIGHT = { x: 974, y: 70, w: 210 };
+const W = LANE.w;
+
+/** A right panel's title, under the corner card's row; its contents below. */
+function Body({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <g>
+      <text x={16} y={30} fontSize={13.5} fontWeight={650} className={INK}>
+        {title}
+      </text>
+      {children}
+    </g>
+  );
+}
 
 // Each connected app's colour, for the small mark a connected route or section carries.
 export const APP_COLOUR = {
@@ -59,129 +74,80 @@ function Heading({ y, label }: { y: number; label: string }) {
   );
 }
 
-/** Pages: the site's routes in nav order, then its Components and what it was Started From. */
-export function PagesPanel({
-  site,
-  active = 0,
-  h = 470,
-}: {
-  site: ExampleSite;
-  active?: number;
-  h?: number;
-}) {
+/**
+ * The Pages sidebar's site map (site-editor.md "Pages sidebar"): Home with its house, then each page by route, a
+ * page nested under the page whose route is its parent path; each page in the header's navigation carries its place
+ * in it as a small number, one left out shows an eye struck through and a quieter title. The current page is
+ * highlighted.
+ */
+export function SiteMap({ site, active = 0 }: { site: ExampleSite; active?: number }) {
+  const routes = new Set(site.routes.map((r) => r.route));
+  const parentOf = (route: string) => route.slice(0, route.lastIndexOf('/')) || '/';
   return (
-    <Panel {...LEFT} h={h} title="Pages">
-      <text x={LEFT.w - 22} y={28} fontSize={16} className={MUTED}>
-        +
+    <g transform={`translate(0 ${SIDEBAR.row})`}>
+      <text x={16} y={32} fontSize={10.5} fontWeight={650} letterSpacing={0.6} className={MUTED}>
+        PAGES
       </text>
-      {site.routes.map((r, i) => (
-        <g key={r.route} transform={`translate(8 ${44 + i * 30})`}>
-          {i === active ? (
-            <rect width={LEFT.w - 16} height={26} rx={7} className={BRAND_SOFT} />
-          ) : null}
-          <text
-            x={10}
-            y={17}
-            fontSize={12}
-            fontWeight={i === active ? 650 : 500}
-            className={i === active ? BRAND_INK : INK}
-          >
-            {r.title}
-          </text>
-          {r.connected ? <AppDot x={LEFT.w - 104} y={8} app={r.connected} /> : null}
-          <text x={LEFT.w - 26} y={17} fontSize={11} textAnchor="end" className={MUTED}>
-            {r.route}
-          </text>
-        </g>
-      ))}
-      <line x1={16} x2={LEFT.w - 16} y1={210} y2={210} className={HAIRLINE} />
-      <Heading y={234} label="Components" />
-      {['Header', 'Card', 'Footer'].map((name, i) => (
-        <g key={name} transform={`translate(16 ${246 + i * 30})`}>
-          <rect width={34} height={22} rx={4} className={FAINT} />
-          <rect
-            x={5}
-            y={6}
-            width={18}
-            height={3}
-            rx={1.5}
-            className="fill-slate-300 dark:fill-slate-600"
-          />
-          <rect
-            x={5}
-            y={13}
-            width={24}
-            height={3}
-            rx={1.5}
-            className="fill-slate-300 dark:fill-slate-600"
-          />
-          <text x={44} y={15} fontSize={12} className={INK}>
-            {name}
-          </text>
-        </g>
-      ))}
-      <line x1={16} x2={LEFT.w - 16} y1={350} y2={350} className={HAIRLINE} />
-      <Heading y={374} label="Started From" />
-      <g transform="translate(16 386)">
-        <rect width={LEFT.w - 32} height={44} rx={9} className={FAINT} />
-        <AppDot x={10} y={10} app="livedesign" />
-        <text x={28} y={19} fontSize={12} fontWeight={600} className={INK}>
-          {`${site.name} wireframe`}
-        </text>
-        <text x={28} y={35} fontSize={11} className={MUTED}>
-          livedesign · Open
-        </text>
-      </g>
-    </Panel>
-  );
-}
-
-function Swatch({
-  x,
-  y,
-  colour,
-  locked,
-}: {
-  x: number;
-  y: number;
-  colour: string;
-  locked?: boolean;
-}) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect
-        width={30}
-        height={30}
-        rx={8}
-        fill={colour}
-        className="stroke-slate-200 dark:stroke-slate-700"
-        strokeWidth={1}
-      />
-      {locked ? (
-        <g transform="translate(19 -5)">
-          <circle
-            cx={6}
-            cy={6}
-            r={7}
-            className="fill-white stroke-slate-300 dark:fill-slate-800 dark:stroke-slate-600"
-            strokeWidth={1}
-          />
-          <rect
-            x={3}
-            y={5.5}
-            width={6}
-            height={4.5}
-            rx={1}
-            className="fill-slate-600 dark:fill-slate-300"
-          />
-          <path
-            d="M4.2 5.5 v-1.4 a1.8 1.8 0 0 1 3.6 0 v1.4"
-            fill="none"
-            className="stroke-slate-600 dark:stroke-slate-300"
-            strokeWidth={1}
-          />
-        </g>
-      ) : null}
+      {site.routes.map((r, i) => {
+        const nested =
+          r.route !== '/' && parentOf(r.route) !== '/' && routes.has(parentOf(r.route));
+        const navAt = site.nav.indexOf(r.title);
+        const indent = nested ? 18 : 0;
+        const on = i === active;
+        const hidden = i > 0 && navAt < 0;
+        return (
+          <g key={r.route} transform={`translate(8 ${44 + i * 34})`}>
+            {on ? <rect width={SIDEBAR.w - 16} height={30} rx={8} className={BRAND_SOFT} /> : null}
+            <g transform={`translate(${12 + indent} 8)`}>
+              {i === 0 ? (
+                <path
+                  d="M1 7 L7 1.8 L13 7 V13 H1 Z"
+                  fill="none"
+                  strokeWidth={1.5}
+                  strokeLinejoin="round"
+                  className={on ? 'stroke-brand-700 dark:stroke-brand-300' : 'stroke-slate-500'}
+                />
+              ) : navAt >= 0 ? (
+                <text
+                  x={7}
+                  y={11}
+                  fontSize={11}
+                  fontWeight={650}
+                  textAnchor="middle"
+                  className={MUTED}
+                >
+                  {navAt + 1}
+                </text>
+              ) : (
+                <g
+                  fill="none"
+                  strokeWidth={1.3}
+                  strokeLinecap="round"
+                  className="stroke-slate-400 dark:stroke-slate-500"
+                >
+                  <path d="M1 7 Q7 1 13 7 Q7 13 1 7 Z" />
+                  <path d="M2 12 L12 2" />
+                </g>
+              )}
+            </g>
+            <text
+              x={36 + indent}
+              y={19.5}
+              fontSize={12.5}
+              fontWeight={on ? 650 : 500}
+              className={on ? BRAND_INK : hidden ? MUTED : INK}
+            >
+              {r.title}
+            </text>
+            {r.connected ? (
+              <AppDot x={SIDEBAR.w - 44 - r.route.length * 6.2} y={10} app={r.connected} />
+            ) : null}
+            <text x={SIDEBAR.w - 28} y={19.5} fontSize={11} textAnchor="end" className={MUTED}>
+              {r.route}
+            </text>
+          </g>
+        );
+      })}
     </g>
   );
 }
@@ -191,16 +157,19 @@ function Segmented({
   options,
   on,
   delay,
+  dot,
 }: {
   y: number;
   options: string[];
   on: number;
   delay?: number;
+  /** A dot on the option holding overrides, popping in at `delay`. */
+  dot?: { at: number; delay: number };
 }) {
-  const w = (LEFT.w - 32) / options.length;
+  const w = (W - 32) / options.length;
   return (
     <g transform={`translate(16 ${y})`}>
-      <rect width={LEFT.w - 32} height={26} rx={8} className={FAINT} />
+      <rect width={W - 32} height={26} rx={8} className={FAINT} />
       <rect
         x={on * w + 2}
         y={2}
@@ -223,99 +192,263 @@ function Segmented({
           {o}
         </text>
       ))}
+      {dot ? (
+        <circle
+          cx={dot.at * w + w / 2 + 24}
+          cy={9}
+          r={3}
+          className="ss-a ss-pop fill-brand-500"
+          style={at(dot.delay)}
+        />
+      ) : null}
     </g>
   );
 }
 
-/** Theme Studio: presets, the type pairing, the palette with its locks, shape, motion, Shuffle and Remix. */
-export function ThemePanel({
+/** A preset's live mini preview: this site's header and first section in that preset's type, palette and shape. */
+function PresetPreview({
+  x,
+  y,
+  theme,
+  name,
+}: {
+  x: number;
+  y: number;
+  theme: SiteTheme;
+  name: string;
+}) {
+  const w = (W - 44) / 2;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <rect
+        width={w}
+        height={60}
+        rx={9}
+        fill={theme.bg}
+        className="stroke-slate-200 dark:stroke-slate-700"
+        strokeWidth={1}
+      />
+      <text
+        x={10}
+        y={16}
+        fontSize={7.5}
+        fontFamily={theme.heading}
+        fontWeight={theme.headingWeight}
+        fill={theme.ink}
+      >
+        {name}
+      </text>
+      <rect
+        x={w - 34}
+        y={10}
+        width={24}
+        height={7}
+        rx={Math.min(3.5, theme.radius)}
+        fill={theme.accent}
+      />
+      <text
+        x={10}
+        y={38}
+        fontSize={15}
+        fontFamily={theme.heading}
+        fontWeight={theme.headingWeight}
+        fill={theme.ink}
+      >
+        Aa
+      </text>
+      <rect x={38} y={29} width={w - 52} height={4} rx={2} fill={theme.ink} opacity={0.75} />
+      <rect
+        x={38}
+        y={37}
+        width={(w - 52) * 0.7}
+        height={3}
+        rx={1.5}
+        fill={theme.muted}
+        opacity={0.6}
+      />
+      <rect
+        x={10}
+        y={46}
+        width={30}
+        height={7}
+        rx={Math.min(3.5, theme.radius)}
+        fill={theme.accent}
+      />
+    </g>
+  );
+}
+
+/**
+ * Style (site-editor.md "Style"), in the right panel: Shuffle in its header, the twelve presets on top (six shown,
+ * each a live preview of this site, the one in use ringed), Keep While Shuffling, then Fine Tune's rows for Type,
+ * Colours, Dark Mode for Visitors and Shape and Motion, each with a picture of the site's own setting.
+ */
+export function StylePanel({
+  name,
   from,
   to,
   shuffle,
 }: {
+  name: string;
   from: SiteTheme;
   to: SiteTheme;
   shuffle: number;
 }) {
+  const tile = (W - 44) / 2;
+  const presets: SiteTheme[] = [
+    from,
+    to,
+    SOFTWARE.theme,
+    ARCHITECTS.theme,
+    SOFTWARE.remix,
+    ARCHITECTS.remix,
+  ];
+  const ring = (i: number, className: string, delay: number) => (
+    <rect
+      x={16 + (i % 2) * (tile + 12) - 3}
+      y={74 + Math.floor(i / 2) * 84 - 3}
+      width={tile + 6}
+      height={66}
+      rx={11}
+      fill="none"
+      strokeWidth={2}
+      className={`${BRAND_LINE} ss-a ${className}`}
+      style={at(delay)}
+    />
+  );
   return (
-    <Panel {...LEFT} h={520} title="Theme Studio">
-      <Heading y={54} label="Presets" />
-      {[from, to].map((t, i) => (
-        <g key={t.name} transform={`translate(${16 + i * 92} 64)`}>
-          <rect
-            width={84}
-            height={50}
-            rx={9}
-            fill={t.bg}
-            className={i === 1 ? BRAND_LINE : 'stroke-slate-200 dark:stroke-slate-700'}
-            strokeWidth={i === 1 ? 2 : 1}
-          />
-          <text
-            x={10}
-            y={24}
-            fontSize={13}
-            fontFamily={t.heading}
-            fontWeight={t.headingWeight}
-            fill={t.ink}
-          >
-            Aa
-          </text>
-          <rect x={10} y={32} width={30} height={8} rx={Math.min(4, t.radius)} fill={t.accent} />
-          <text x={42} y={66} fontSize={10.5} textAnchor="middle" className={MUTED}>
-            {t.name}
-          </text>
-        </g>
-      ))}
-      <Heading y={152} label="Type" />
-      <g transform="translate(16 162)">
-        <rect width={LEFT.w - 32} height={40} rx={9} className={FAINT} />
-        <text
-          x={12}
-          y={26}
-          fontSize={17}
-          fontFamily={to.heading}
-          fontWeight={to.headingWeight}
-          className={INK}
-        >
-          Aa
-        </text>
-        <text x={44} y={18} fontSize={11} fontWeight={600} className={INK}>
-          Heading and body
-        </text>
-        <text x={44} y={32} fontSize={10.5} className={MUTED}>
-          Contrast Between Sizes 1.33
-        </text>
-      </g>
-      <Heading y={226} label="Palette" />
-      {[to.bg, to.ink, to.accent, to.band, to.surface].map((c, i) => (
-        <Swatch key={i} x={16 + i * 36} y={236} colour={c} locked={i === 2} />
-      ))}
-      <text x={16} y={290} fontSize={11} className={BRAND_INK} fontWeight={600}>
-        From a Photo
-      </text>
-      <Tick x={LEFT.w - 70} y={286} />
-      <text x={LEFT.w - 58} y={290} fontSize={11} className={MUTED}>
-        AA passes
-      </text>
-      <Heading y={320} label="Corners" />
-      <Segmented y={330} options={['Square', 'Soft', 'Round']} on={to.radius >= 10 ? 1 : 0} />
-      <Heading y={382} label="Motion" />
-      <Segmented y={392} options={['None', 'Calm', 'Lively', 'Snappy']} on={1} />
-      <g transform="translate(16 450)">
+    <Body title="Style">
+      <g transform={`translate(${W - 100} 12)`}>
         <g className="ss-a ss-press" style={at(shuffle)}>
-          <rect width={84} height={32} rx={16} className={BRAND} />
-          <text x={42} y={21} fontSize={12} fontWeight={650} fill="#ffffff" textAnchor="middle">
+          <rect width={84} height={28} rx={14} className={BRAND} />
+          <text x={42} y={18.5} fontSize={12} fontWeight={650} fill="#ffffff" textAnchor="middle">
             Shuffle
           </text>
         </g>
       </g>
-      <g transform="translate(108 450)">
-        <rect width={86} height={32} rx={16} className={`${FAINT} ${HAIRLINE}`} strokeWidth={1} />
-        <text x={43} y={21} fontSize={12} fontWeight={600} textAnchor="middle" className={INK}>
-          Remix
-        </text>
-      </g>
-    </Panel>
+      <Heading y={62} label="Presets" />
+      {presets.map((t, i) => (
+        <g key={`${t.name}-${i}`}>
+          <PresetPreview
+            x={16 + (i % 2) * (tile + 12)}
+            y={74 + Math.floor(i / 2) * 84}
+            theme={t}
+            name={name}
+          />
+          <text
+            x={16 + (i % 2) * (tile + 12) + tile / 2}
+            y={74 + Math.floor(i / 2) * 84 + 76}
+            fontSize={10.5}
+            textAnchor="middle"
+            className={MUTED}
+          >
+            {t.name}
+          </text>
+        </g>
+      ))}
+      {ring(0, 'ss-xout', shuffle + 0.2)}
+      {ring(1, 'ss-fade', shuffle + 0.2)}
+      <Heading y={344} label="Keep While Shuffling" />
+      {['Type', 'Colours', 'Shape', 'Layouts'].map((k, i) => {
+        const x = [16, 70, 140, 198][i]!;
+        const w = [48, 64, 52, 42][i]! + 0;
+        return (
+          <g key={k} transform={`translate(${x} 354)`}>
+            <rect width={w} height={24} rx={12} className={i === 1 ? BRAND_SOFT : `${FAINT}`} />
+            <text
+              x={w / 2}
+              y={16}
+              fontSize={11}
+              fontWeight={i === 1 ? 650 : 500}
+              textAnchor="middle"
+              className={i === 1 ? BRAND_INK : INK}
+            >
+              {k}
+            </text>
+          </g>
+        );
+      })}
+      <Heading y={406} label="Fine Tune" />
+      {(
+        [
+          ['Type', `${to.name} pairing, 1.33 steps`],
+          ['Colours', 'Five colours, one locked'],
+          ['Dark Mode for Visitors', 'Follows their device'],
+          ['Shape and Motion', 'Soft corners, Calm'],
+        ] as const
+      ).map(([k, v], i) => (
+        <g key={k} transform={`translate(16 ${416 + i * 52})`}>
+          <rect width={W - 32} height={44} rx={9} className={FAINT} />
+          <g transform="translate(10 8)">
+            {i === 0 ? (
+              <text
+                x={0}
+                y={21}
+                fontSize={19}
+                fontFamily={to.heading}
+                fontWeight={to.headingWeight}
+                className={INK}
+              >
+                Aa
+              </text>
+            ) : i === 1 ? (
+              [to.bg, to.ink, to.accent].map((c, j) => (
+                <rect
+                  key={j}
+                  x={j * 9}
+                  y={4}
+                  width={14}
+                  height={20}
+                  rx={4}
+                  fill={c}
+                  className="stroke-slate-200 dark:stroke-slate-700"
+                  strokeWidth={1}
+                />
+              ))
+            ) : i === 2 ? (
+              <g>
+                <rect
+                  x={0}
+                  y={4}
+                  width={16}
+                  height={20}
+                  rx={4}
+                  fill={to.bg}
+                  className="stroke-slate-200 dark:stroke-slate-700"
+                  strokeWidth={1}
+                />
+                <rect x={14} y={4} width={16} height={20} rx={4} fill="#0f172a" />
+              </g>
+            ) : (
+              <rect
+                x={2}
+                y={5}
+                width={26}
+                height={18}
+                rx={Math.min(9, to.radius)}
+                fill="none"
+                strokeWidth={1.6}
+                className="stroke-slate-500 dark:stroke-slate-400"
+              />
+            )}
+          </g>
+          <text x={52} y={19} fontSize={12} fontWeight={600} className={INK}>
+            {k}
+          </text>
+          <text x={52} y={34} fontSize={10.5} className={MUTED}>
+            {v}
+          </text>
+          <path
+            d={`M${W - 52} 17 l5 5 l-5 5`}
+            fill="none"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="stroke-slate-400"
+          />
+        </g>
+      ))}
+    </Body>
   );
 }
 
@@ -329,46 +462,70 @@ const CONNECTED: { name: string; app: ConnectedApp }[] = [
 
 /** The Section Library: each kind a small preview in the site's own Theme; the connected kinds below. */
 export function SectionsPanel({ theme, picked }: { theme: SiteTheme; picked: number }) {
+  const tw = (W - 44) / 2;
   const tile = (x: number, y: number, name: string, i: number, app?: ConnectedApp) => (
     <g key={name} transform={`translate(${x} ${y})`}>
       <rect
-        width={84}
-        height={56}
+        width={tw}
+        height={58}
         rx={9}
         fill={theme.bg}
         className={i === picked ? BRAND_LINE : 'stroke-slate-200 dark:stroke-slate-700'}
         strokeWidth={i === picked ? 2 : 1}
       />
-      <rect x={8} y={9} width={34} height={5} rx={2} fill={theme.ink} />
-      <rect x={8} y={18} width={52} height={3} rx={1.5} fill={theme.muted} opacity={0.5} />
-      <rect x={8} y={26} width={22} height={8} rx={Math.min(4, theme.radius)} fill={theme.accent} />
-      {app ? <AppDot x={68} y={8} app={app} /> : null}
-      <text x={42} y={72} fontSize={10.5} textAnchor="middle" className={MUTED}>
+      <rect x={10} y={10} width={44} height={6} rx={2} fill={theme.ink} />
+      <rect x={10} y={21} width={70} height={3} rx={1.5} fill={theme.muted} opacity={0.5} />
+      <rect x={10} y={29} width={52} height={3} rx={1.5} fill={theme.muted} opacity={0.5} />
+      <rect
+        x={10}
+        y={39}
+        width={26}
+        height={9}
+        rx={Math.min(4.5, theme.radius)}
+        fill={theme.accent}
+      />
+      {app ? <AppDot x={tw - 20} y={10} app={app} /> : null}
+      <text x={tw / 2} y={74} fontSize={10.5} textAnchor="middle" className={MUTED}>
         {name}
       </text>
     </g>
   );
   return (
-    <Panel {...LEFT} h={560} title="Section Library">
-      {KINDS.map((k, i) => tile(16 + (i % 2) * 94, 46 + Math.floor(i / 2) * 84, k, i))}
-      <Heading y={316} label="Connected" />
+    <Body title="Section Library">
+      {KINDS.map((k, i) => tile(16 + (i % 2) * (tw + 12), 48 + Math.floor(i / 2) * 86, k, i))}
+      <Heading y={322} label="Connected" />
       {CONNECTED.map((c, i) =>
-        tile(16 + (i % 2) * 94, 328 + Math.floor(i / 2) * 84, c.name, KINDS.length + i, c.app),
+        tile(
+          16 + (i % 2) * (tw + 12),
+          334 + Math.floor(i / 2) * 86,
+          c.name,
+          KINDS.length + i,
+          c.app,
+        ),
       )}
-    </Panel>
+    </Body>
   );
 }
 
-/** The Design panel: the breakpoint switch at its top, then the selection's text style with an override's dot. */
+/**
+ * The Design panel: the breakpoint switch at its top (the same setting as the toolbar's, a dot on Phone for the
+ * override it holds), a line saying what Phone has of its own, then the selection's text style, the size overridden
+ * at Phone with its dot and its own Reset to Desktop.
+ */
 export function DesignPanel({ dot }: { dot: number }) {
   return (
-    <Panel {...RIGHT} h={330} title="Heading 1 in Hero">
-      <Segmented y={44} options={['Desktop', 'Tablet', 'Phone']} on={2} />
+    <Body title="Heading in Hero">
+      <Segmented
+        y={44}
+        options={['Desktop', 'Tablet', 'Phone']}
+        on={2}
+        dot={{ at: 2, delay: dot }}
+      />
       <text x={16} y={92} fontSize={10.5} className={MUTED}>
-        Phone has its own size.
+        Edits here apply to Phone only.
       </text>
       <text x={16} y={106} fontSize={10.5} className={MUTED}>
-        Everything else follows Desktop.
+        Phone has its own size.
       </text>
       {[
         ['Font', 'Georgia'],
@@ -376,36 +533,39 @@ export function DesignPanel({ dot }: { dot: number }) {
         ['Size', '42'],
         ['Line', '0.98'],
       ].map(([k, v], i) => (
-        <g key={k} transform={`translate(16 ${128 + i * 34})`}>
-          <rect width={RIGHT.w - 32} height={28} rx={7} className={FAINT} />
+        <g key={k} transform={`translate(16 ${128 + i * 34 + (i > 2 ? 18 : 0)})`}>
+          <rect width={W - 32} height={28} rx={7} className={FAINT} />
           <text x={10} y={18} fontSize={11.5} className={MUTED}>
             {k}
           </text>
-          <text
-            x={RIGHT.w - 54}
-            y={18}
-            fontSize={11.5}
-            fontWeight={600}
-            textAnchor="end"
-            className={INK}
-          >
+          <text x={W - 54} y={18} fontSize={11.5} fontWeight={600} textAnchor="end" className={INK}>
             {v}
           </text>
           {k === 'Size' ? (
             <circle
-              cx={RIGHT.w - 44}
+              cx={W - 44}
               cy={14}
               r={4}
               className="ss-a ss-pop fill-brand-500"
               style={at(dot)}
             />
           ) : null}
+          {k === 'Size' ? (
+            <text
+              x={W - 32}
+              y={44}
+              fontSize={10.5}
+              fontWeight={600}
+              textAnchor="end"
+              className={`${BRAND_INK} ss-a ss-fade`}
+              style={at(dot)}
+            >
+              Reset to Desktop
+            </text>
+          ) : null}
         </g>
       ))}
-      <text x={16} y={286} fontSize={11.5} fontWeight={600} className={BRAND_INK}>
-        Clear Override
-      </text>
-    </Panel>
+    </Body>
   );
 }
 
@@ -413,12 +573,12 @@ export function DesignPanel({ dot }: { dot: number }) {
 export function ConnectPanel({ start }: { start: number }) {
   const apps: ConnectedApp[] = ['livedocuments', 'liveknowledge', 'liveplanner', 'livedesign'];
   return (
-    <Panel {...RIGHT} h={420} title="Connect Content">
+    <Body title="Connect Content">
       {apps.map((app, i) => (
         <g key={app} transform={`translate(12 ${44 + i * 32})`}>
           {i === 0 ? (
             <rect
-              width={RIGHT.w - 24}
+              width={W - 24}
               height={28}
               rx={7}
               className={`${BRAND_SOFT} ss-a ss-fade`}
@@ -431,7 +591,7 @@ export function ConnectPanel({ start }: { start: number }) {
           </text>
         </g>
       ))}
-      <line x1={16} x2={RIGHT.w - 16} y1={180} y2={180} className={HAIRLINE} />
+      <line x1={16} x2={W - 16} y1={180} y2={180} className={HAIRLINE} />
       <text x={16} y={204} fontSize={12} fontWeight={650} className={INK}>
         Journal articles
       </text>
@@ -450,9 +610,9 @@ export function ConnectPanel({ start }: { start: number }) {
         Each its own page at /journal/*
       </text>
       <g transform={`translate(16 ${362})`}>
-        <rect width={RIGHT.w - 32} height={36} rx={18} className={BRAND} />
+        <rect width={W - 32} height={36} rx={18} className={BRAND} />
         <text
-          x={(RIGHT.w - 32) / 2}
+          x={(W - 32) / 2}
           y={23}
           fontSize={12.5}
           fontWeight={650}
@@ -462,7 +622,7 @@ export function ConnectPanel({ start }: { start: number }) {
           Connect
         </text>
       </g>
-    </Panel>
+    </Body>
   );
 }
 
@@ -471,7 +631,7 @@ export function PublishPanel({ site, start }: { site: ExampleSite; start: number
   const steps = ['Building', 'Checking', 'Publishing'];
   const domain = site.address.replace('.livesite.app', '.com');
   return (
-    <Panel {...RIGHT} h={470} title="Publish">
+    <Body title="Publish">
       {steps.map((s, i) => (
         <g key={s} transform={`translate(16 ${44 + i * 28})`}>
           <Tick x={9} y={9} delay={start + i * 0.5} />
@@ -480,10 +640,10 @@ export function PublishPanel({ site, start }: { site: ExampleSite; start: number
           </text>
         </g>
       ))}
-      <line x1={16} x2={RIGHT.w - 16} y1={136} y2={136} className={HAIRLINE} />
+      <line x1={16} x2={W - 16} y1={136} y2={136} className={HAIRLINE} />
       <Heading y={158} label="Addresses" />
       <g transform="translate(16 168)">
-        <rect width={RIGHT.w - 32} height={44} rx={9} className={FAINT} />
+        <rect width={W - 32} height={44} rx={9} className={FAINT} />
         <text x={10} y={19} fontSize={11.5} fontWeight={600} className={INK}>
           {site.address}
         </text>
@@ -500,12 +660,12 @@ export function PublishPanel({ site, start }: { site: ExampleSite; start: number
         </text>
       </g>
       <g transform="translate(16 220)">
-        <rect width={RIGHT.w - 32} height={70} rx={9} className={FAINT} />
+        <rect width={W - 32} height={70} rx={9} className={FAINT} />
         <text x={10} y={19} fontSize={11.5} fontWeight={600} className={INK}>
           {domain}
         </text>
         <rect
-          x={RIGHT.w - 66}
+          x={W - 66}
           y={7}
           width={24}
           height={14}
@@ -513,7 +673,7 @@ export function PublishPanel({ site, start }: { site: ExampleSite; start: number
           className="fill-amber-100 dark:fill-amber-500/20"
         />
         <text
-          x={RIGHT.w - 54}
+          x={W - 54}
           y={17.5}
           fontSize={8.5}
           fontWeight={700}
@@ -536,7 +696,7 @@ export function PublishPanel({ site, start }: { site: ExampleSite; start: number
           CNAME www → {site.address.split('.')[0]}…
         </text>
       </g>
-      <line x1={16} x2={RIGHT.w - 16} y1={306} y2={306} className={HAIRLINE} />
+      <line x1={16} x2={W - 16} y1={306} y2={306} className={HAIRLINE} />
       <Heading y={328} label="Speed" />
       {[
         ['Largest paint', '0.8 s'],
@@ -549,28 +709,21 @@ export function PublishPanel({ site, start }: { site: ExampleSite; start: number
           <text x={18} y={12} fontSize={11.5} className={INK}>
             {k}
           </text>
-          <text
-            x={RIGHT.w - 32}
-            y={12}
-            fontSize={11.5}
-            fontWeight={600}
-            textAnchor="end"
-            className={INK}
-          >
+          <text x={W - 32} y={12} fontSize={11.5} fontWeight={600} textAnchor="end" className={INK}>
             {v}
           </text>
         </g>
       ))}
-    </Panel>
+    </Body>
   );
 }
 
 /** Ask AI: a question about the site and an answer that names the pages it read. */
 export function AskPanel({ start }: { start: number }) {
   return (
-    <Panel {...RIGHT} h={330} title="Ask AI">
+    <Body title="Ask AI">
       <g transform="translate(40 44)">
-        <rect width={RIGHT.w - 56} height={46} rx={12} className={BRAND} />
+        <rect width={W - 56} height={46} rx={12} className={BRAND} />
         <text x={12} y={19} fontSize={11.5} fill="#ffffff">
           Which pages still say
         </text>
@@ -580,7 +733,7 @@ export function AskPanel({ start }: { start: number }) {
       </g>
       <g transform="translate(16 104)">
         <g className="ss-a ss-rise" style={at(start)}>
-          <rect width={RIGHT.w - 48} height={120} rx={12} className={FAINT} />
+          <rect width={W - 48} height={120} rx={12} className={FAINT} />
           {[
             'Two: the Product page and',
             'the Pricing page. The docs',
@@ -610,7 +763,7 @@ export function AskPanel({ start }: { start: number }) {
       </g>
       <g transform="translate(16 280)">
         <rect
-          width={RIGHT.w - 32}
+          width={W - 32}
           height={32}
           rx={16}
           className={`${FAINT} ${HAIRLINE}`}
@@ -620,6 +773,6 @@ export function AskPanel({ start }: { start: number }) {
           Ask about this site
         </text>
       </g>
-    </Panel>
+    </Body>
   );
 }

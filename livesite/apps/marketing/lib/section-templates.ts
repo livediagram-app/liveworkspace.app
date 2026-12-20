@@ -11,7 +11,7 @@ export const SECTION_TEMPLATES_MAX = 6;
 export const SECTION_TEMPLATE_IDS: Readonly<Record<string, readonly string[]>> = {
   // Every page at every breakpoint: the sites with the most pages to lay out.
   pages: ['saas', 'bakery', 'event', 'architect', 'journal', 'personal'],
-  // Theme Studio: the looks furthest apart.
+  // Style: the looks furthest apart.
   theme: ['event', 'architect', 'bakery', 'personal', 'journal', 'saas'],
   // Sections: the widest spread of the Section Library.
   sections: ['saas', 'bakery', 'event'],

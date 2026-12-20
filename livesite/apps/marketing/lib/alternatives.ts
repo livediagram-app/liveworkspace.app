@@ -25,7 +25,7 @@ const LIST: Alternative[] = [
     description:
       'A free, open-source Webflow alternative: build a site live with your team, every page at three sizes, and publish what you already write.',
     h1: 'A free, open-source Webflow alternative for building sites together',
-    lede: 'Webflow is a professional visual site builder, with a CMS, hosting and the control a web designer wants. livesite is a site builder for a team: every page at three sizes on one canvas, edited live, filled from the articles, docs and forms the team already keeps.',
+    lede: 'Webflow is a professional visual site builder, with a CMS, hosting and the control a web designer wants. livesite is a site builder for a team: every page at three sizes, one switch apart, edited live, filled from the articles, docs and forms the team already keeps.',
     rows: [
       row(
         'Price',
@@ -67,9 +67,9 @@ const LIST: Alternative[] = [
       'Clean code export, for a site that has to leave the platform one day.',
     ],
     usBest: [
-      'Every page of the site on one canvas at Desktop, Tablet and Phone side by side, each edit reflowed in all three at once.',
+      'Every page of the site in one site map, each at Desktop, Tablet or Phone with 1, 2 and 3 to switch, and a Desktop edit cascading to the smaller sizes.',
       'Articles from livedocuments, help from liveknowledge and forms from liveplanner, connected, so the site changes when they do.',
-      'Theme Studio gives the whole site its type, palette, corners and motion in one place, with a contrast check and Shuffle for a fresh take.',
+      'Style gives the whole site its type, palette, corners and motion in one place, with a contrast check and Shuffle for a fresh take.',
       'Live cursors, comments and Follow Me for anyone with the link, no account needed to start.',
       'A free livesite.app address to publish to, with your own domain on Pro.',
       'Free and MIT-licensed, part of one liveworkspace account with diagrams, plans, decks and articles, designs, Spaces and knowledgebases.',
@@ -107,10 +107,10 @@ const LIST: Alternative[] = [
   {
     slug: 'framer',
     name: 'Framer',
-    highlights: ['Three sizes side by side', 'Theme Studio', 'Connected content'],
+    highlights: ['Three sizes, one switch', 'Style', 'Connected content'],
     title: 'Framer alternative for team websites · livesite',
     description:
-      'A free, open-source Framer alternative: a site’s pages at three sizes side by side, one theme for the whole site, and content from the apps you use.',
+      'A free, open-source Framer alternative: a site’s pages at three sizes, one switch apart, one theme for the whole site, and content from the apps you use.',
     h1: 'A free, open-source Framer alternative for team websites',
     lede: 'Framer is a design-led site builder, loved for polished pages and motion. livesite shares the canvas and the live editing, and is built around a team’s own content: the articles, docs and forms it already keeps, connected to the site.',
     rows: [
@@ -157,7 +157,7 @@ const LIST: Alternative[] = [
       'AI agents that lay out pages, fill the CMS and write custom code from a description.',
     ],
     usBest: [
-      'Every page laid out at Desktop, Tablet and Phone side by side, with each override marked where it is set and one click to clear it.',
+      'Every page laid out at Desktop, Tablet and Phone, one switch apart, with each override marked where it is set and one click to clear it.',
       'A Theme for the whole site: type and the contrast between sizes, a palette with locks and a WCAG contrast check, corners and motion, with Shuffle and Remix.',
       'A Section Library whose every kind is previewed in your own theme, never a grey placeholder.',
       'Blog posts from livedocuments, help from liveknowledge and forms from liveplanner, connected rather than copied.',
@@ -168,7 +168,7 @@ const LIST: Alternative[] = [
       {
         heading: 'A theme for the whole site',
         paragraphs: [
-          'Framer lets a designer shape every page by hand, and its sites show it. livesite puts the look in one place: Theme Studio sets the site’s type, the contrast between its sizes, its palette, its corners (Square, Soft or Round) and its motion (None, Calm, Lively or Snappy), and every section follows. Lock the colours you want to keep and Shuffle draws a new take around them; Remix shows six fresh takes to choose from.',
+          'Framer lets a designer shape every page by hand, and its sites show it. livesite puts the look in one place: Style sets the site’s type, the contrast between its sizes, its palette, its corners (Square, Soft or Round) and its motion (None, Calm, Lively or Snappy), and every section follows. Lock the colours you want to keep and Shuffle draws a new take around them; Remix shows six fresh takes to choose from.',
           'The contrast check marks any pair of text and background under WCAG AA and offers the nearest pass, so a site can be bold and still readable.',
         ],
       },
@@ -222,9 +222,9 @@ const LIST: Alternative[] = [
     ],
     usBest: [
       'Build the site together, live: cursors, comments and Follow Me, with each person’s changes merged as they make them.',
-      'Every page at Desktop, Tablet and Phone side by side, so the phone layout is seen while the desktop one is made.',
+      'Every page at Desktop, Tablet and Phone, a press of 1, 2 or 3 apart, so the phone layout is checked while the desktop one is made.',
       'A blog from livedocuments, help from liveknowledge and forms whose answers land in a liveplanner sheet, connected rather than copied.',
-      'Theme Studio for a site that looks like yours: twelve presets, type, a palette from a photo, corners and motion, with a contrast check.',
+      'Style for a site that looks like yours: twelve presets, type, a palette from a photo, corners and motion, with a contrast check.',
       'Free to build and to publish at a livesite.app address, with no trial; your own domain on Pro.',
       'Open the editor and start with no account; MIT-licensed open source.',
     ],
@@ -259,12 +259,12 @@ const LIST: Alternative[] = [
   {
     slug: 'wix',
     name: 'Wix',
-    highlights: ['Three sizes side by side', 'Open source', 'Connected content'],
+    highlights: ['Three sizes, one switch', 'Open source', 'Connected content'],
     title: 'Wix alternative for team websites · livesite',
     description:
       'A free, open-source Wix alternative: every page at three sizes, built live with your team, and published from the content your team already keeps.',
     h1: 'A free, open-source Wix alternative for team websites',
-    lede: 'Wix is an all-in-one website builder with a large app market, a shop, bookings and an editor for every level of skill. livesite does less, on purpose: a site a team builds together on one canvas, at three sizes, from the work it already does.',
+    lede: 'Wix is an all-in-one website builder with a large app market, a shop, bookings and an editor for every level of skill. livesite does less, on purpose: a site a team builds together, at three sizes, from the work it already does.',
     rows: [
       row('Price', US.price, 'A free plan with Wix branding on a Wix address, then paid plans'),
       row('Open source', US.open, 'No, proprietary'),
@@ -297,10 +297,10 @@ const LIST: Alternative[] = [
       'A long record of hosting small business sites, with support and a large community of agencies.',
     ],
     usBest: [
-      'Every page at Desktop, Tablet and Phone side by side on one canvas, each override marked with a dot.',
+      'Every page at Desktop, Tablet and Phone, switched with 1, 2 and 3, each override marked with a dot.',
       'Live editing for the whole team, on any site, with cursors, comments and Follow Me.',
       'Articles from livedocuments, help from liveknowledge and forms from liveplanner, connected, so the site changes when they do.',
-      'Theme Studio: one theme for the whole site, with Shuffle and Remix for a fresh take and a contrast check that keeps it readable.',
+      'Style: one theme for the whole site, with Shuffle and Remix for a fresh take and a contrast check that keeps it readable.',
       'Fast, plain published pages with no editor code in them, and a speed check for every page.',
       'Free and MIT-licensed, with a free livesite.app address and no ads on your site; your own domain on Pro.',
     ],
@@ -308,7 +308,7 @@ const LIST: Alternative[] = [
       {
         heading: 'Less to choose from, more that is yours',
         paragraphs: [
-          'Wix offers an app or a template for almost anything. livesite starts from fewer, whole-site templates and leans on the Theme: change the type, palette, shape or motion in Theme Studio and the whole site follows, so two sites from the same start soon look nothing alike.',
+          'Wix offers an app or a template for almost anything. livesite starts from fewer, whole-site templates and leans on the Theme: change the type, palette, shape or motion in Style and the whole site follows, so two sites from the same start soon look nothing alike.',
           'If a site needs a booking calendar, a members’ area or an app from a market, Wix has them and livesite does not.',
         ],
       },

@@ -23,7 +23,7 @@ export function TemplateCard({
     <a href={href} className={`group flex h-full flex-col p-3 ${BAND_CARD} ${BAND_CONTROL_HOVER}`}>
       <span className="block aspect-[8/5] overflow-hidden rounded-xl bg-white ring-1 ring-slate-900/10 dark:ring-white/10">
         <img
-          src={templateShot(template.id, 'desktop-640')}
+          src={templateShot(template.id, 'desktop-720')}
           srcSet={templateShotSrcSet(template.id)}
           sizes="(min-width: 1024px) 22rem, (min-width: 640px) 50vw, 100vw"
           alt=""

@@ -11,7 +11,7 @@ import { proOn } from '@liveworkspace/subscription-ui/flag';
 // could drift. A build with Pro off has no Pro (subscription.md "The flag"): the band is not drawn at all.
 
 const FREE = [
-  'Every feature of the editor, Theme Studio and the Section Library',
+  'Every feature of the editor, Style and the Section Library',
   'Publish at your own name.livesite.app address',
   'Connected articles, docs, forms and designs',
   'Real-time collaboration, no account needed to build',

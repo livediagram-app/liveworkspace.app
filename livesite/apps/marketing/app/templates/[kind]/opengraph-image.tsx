@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 
 import { cardSubtitle, renderSocialCard } from '@livesite/ui';
@@ -19,11 +20,18 @@ export function generateStaticParams() {
   return TEMPLATE_PAGES.map((p) => ({ kind: p.kind }));
 }
 
-/** The template's Desktop picture as a data URI, for the card's renderer, which reads no files of its own. */
+/**
+ * The template's Desktop picture as a data URI, for the card's renderer, which reads no files of its own. Read from
+ * the app's public/ by the build's working directory (the app's own, as for the licences manifest): a
+ * `new URL(..., import.meta.url)` with a computed name is rewritten by the bundler and read back something that is
+ * not the JPEG ("Invalid JPEG" at prerender).
+ */
 function pictureUri(id: string): string {
-  const file = new URL(
-    `../../../public/${TEMPLATE_SHOTS_DIR}/${templateShotFile(id, 'desktop-640')}`,
-    import.meta.url,
+  const file = join(
+    process.cwd(),
+    'public',
+    TEMPLATE_SHOTS_DIR,
+    templateShotFile(id, 'desktop-720'),
   );
   return `data:image/jpeg;base64,${readFileSync(file).toString('base64')}`;
 }

@@ -40,9 +40,9 @@ describe('livesite template pages', () => {
 
   it('pictures every template with its own home page', () => {
     for (const p of TEMPLATE_PAGES) {
-      expect(templatePicture(p.kind).src).toBe(`/template-shots/${p.kind}-desktop-640.jpg`);
+      expect(templatePicture(p.kind).src).toBe(`/template-shots/${p.kind}-desktop-720.jpg`);
       expect(templatePicture(p.kind).srcSet).toContain(
-        `/template-shots/${p.kind}-desktop.jpg 1280w`,
+        `/template-shots/${p.kind}-desktop.jpg 1440w`,
       );
     }
   });

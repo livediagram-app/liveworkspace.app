@@ -12,8 +12,8 @@ export const US = {
   together:
     'Live cursors, per-element merge and Follow Me, comments on anything, and Editor, Participant and Viewer links',
   breakpoints:
-    'Every page at Desktop, Tablet and Phone side by side. A style cascades to the smaller sizes, and an override is marked where it is set',
-  look: 'Theme Studio: twelve presets, type, a palette with locks and a contrast check, colours from a photo, corners and motion, then Shuffle and Remix',
+    'Every page at Desktop, Tablet or Phone, one at a time, switched with 1, 2 and 3. A style cascades to the smaller sizes, and an override is marked where it is set',
+  look: 'Style: twelve presets, type, a palette with locks and a contrast check, colours from a photo, corners and motion, then Shuffle and Remix',
   sections:
     'A Section Library previewed in your own theme, and components changed once for every page',
   content:
@@ -55,9 +55,9 @@ export const CONNECTED_SECTION = {
 
 /** Breakpoints, said the same way on every page. */
 export const BREAKPOINTS_SECTION = {
-  heading: 'Every page at three sizes, side by side',
+  heading: 'Every page at three sizes, one switch away',
   paragraphs: [
-    'Each of a site’s pages is drawn on the canvas at Desktop 1440, Tablet 834 or Phone 402, one at a time with a switch between them, so a heading that breaks badly on a phone is one press away while it is being written.',
-    'A style set at a larger size cascades down to the smaller ones. Set it at a smaller size instead and it overrides there and below, marked with a dot; Clear Override returns it to the cascade.',
+    'Each of a site’s pages is drawn at Desktop 1440, Tablet 834 or Phone 402, one at a time, with a switch (or 1, 2 and 3) between them, so a heading that breaks badly on a phone is one press away while it is being written.',
+    'A style set at a larger size cascades down to the smaller ones. Set it at a smaller size instead and it overrides there and below, marked with a dot; Reset to Desktop returns it to the cascade.',
   ],
 };

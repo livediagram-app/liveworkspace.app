@@ -1,5 +1,5 @@
-// The Pages beat's card art (lib/landing-content.tsx "pages"): a site's pages as routes, a page at its three
-// breakpoints, an override's dot, and a site started from a livedesign wireframe.
+// The Pages beat's card art (lib/landing-content.tsx "pages"): the Pages sidebar's site map, a page at one breakpoint
+// with the switch between them, an override's dot, and a site started from a livedesign wireframe.
 
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';
 import { at } from '@liveworkspace/marketing-site/components/feature-art/page-kit';
@@ -17,7 +17,11 @@ import {
   WELL,
 } from './site-kit';
 
-/** Pages: the site's routes in nav order, one dragged to a new place, a connected route marked with its app. */
+/**
+ * Pages: the Pages sidebar's site map. Home with its house, the pages by route, a page nested under the one its
+ * address sits in, each one in the menu numbered in its order, and a collection page out of it (an eye struck
+ * through); the header's menu follows those numbers.
+ */
 export function RoutesArt() {
   const rows = BAKERY.routes;
   return (
@@ -27,44 +31,85 @@ export function RoutesArt() {
         <text x={28} y={20} fontSize={7} fontWeight={700} className={TEXT}>
           Pages
         </text>
-        {rows.map((r, i) => (
-          <g key={r.route} transform={`translate(24 ${25 + i * 12})`}>
-            {i === 0 ? (
-              <rect width={112} height={11} rx={3} className="fill-brand-50 dark:fill-brand-950" />
-            ) : null}
-            <text
-              x={5}
-              y={7.8}
-              fontSize={6}
-              fontWeight={i === 0 ? 700 : 500}
-              className={i === 0 ? CYAN_TEXT : TEXT}
-            >
-              {r.title}
-            </text>
-            {r.connected ? <AppMark x={66} y={2.5} app={r.connected} size={6} /> : null}
-            <text x={108} y={7.8} fontSize={5.6} textAnchor="end" className={SOFT}>
-              {r.route}
-            </text>
-          </g>
-        ))}
-        {/* The site's nav follows the list's order. */}
+        {rows.map((r, i) => {
+          const nested = r.route.split('/').filter(Boolean).length > 1;
+          const navAt = BAKERY.nav.indexOf(r.title);
+          const indent = nested ? 9 : 0;
+          return (
+            <g key={r.route} transform={`translate(24 ${25 + i * 12})`}>
+              {i === 0 ? (
+                <rect
+                  width={112}
+                  height={11}
+                  rx={3}
+                  className="fill-brand-50 dark:fill-brand-950"
+                />
+              ) : null}
+              {i === 0 ? (
+                <path
+                  d="M4.6 6 L7.6 3.4 L10.6 6 V8.6 H4.6 Z"
+                  fill="none"
+                  strokeWidth={0.8}
+                  strokeLinejoin="round"
+                  className="stroke-brand-700 dark:stroke-brand-300"
+                />
+              ) : navAt >= 0 ? (
+                <text
+                  x={7.6}
+                  y={7.8}
+                  fontSize={5}
+                  fontWeight={700}
+                  textAnchor="middle"
+                  className={SOFT}
+                >
+                  {navAt + 1}
+                </text>
+              ) : (
+                <g
+                  transform={`translate(${indent + 4.6} 3.2)`}
+                  fill="none"
+                  strokeWidth={0.7}
+                  strokeLinecap="round"
+                  className="stroke-slate-400 dark:stroke-slate-500"
+                >
+                  <path d="M0 2.4 Q3 -0.6 6 2.4 Q3 5.4 0 2.4 Z" />
+                  <path d="M0.4 4.6 L5.6 0.2" />
+                </g>
+              )}
+              <text
+                x={13 + indent}
+                y={7.8}
+                fontSize={6}
+                fontWeight={i === 0 ? 700 : 500}
+                className={i === 0 ? CYAN_TEXT : navAt < 0 && i > 0 ? SOFT : TEXT}
+              >
+                {r.title}
+              </text>
+              {r.connected ? <AppMark x={70} y={2.5} app={r.connected} size={6} /> : null}
+              <text x={108} y={7.8} fontSize={5.6} textAnchor="end" className={SOFT}>
+                {r.route}
+              </text>
+            </g>
+          );
+        })}
+        {/* The site's menu follows the numbers. */}
         <Flow x1={148} x2={170} y={48} />
         <g className="fa-e-pop" style={at(0.6)}>
           <rect
-            x={176}
+            x={172}
             y={34}
-            width={104}
+            width={116}
             height={28}
             rx={4}
             fill="#F6EFE4"
             className="stroke-slate-300 dark:stroke-slate-600"
             strokeWidth={0.6}
           />
-          <text x={182} y={51} fontSize={6.4} fontFamily="Georgia, serif" fill="#2B1D14">
+          <text x={177} y={51} fontSize={6} fontFamily="Georgia, serif" fill="#2B1D14">
             Harbour &amp; Hearth
           </text>
           {['Menu', 'Visit', 'Journal'].map((n, i) => (
-            <text key={n} x={232 + i * 15} y={51} fontSize={4.6} fill="#5A4636">
+            <text key={n} x={235 + i * 15} y={51} fontSize={4.6} fill="#5A4636">
               {n}
             </text>
           ))}
@@ -74,35 +119,78 @@ export function RoutesArt() {
   );
 }
 
-/** Breakpoints: one page at Desktop, Tablet and Phone side by side, top aligned. */
+/**
+ * Breakpoints: the editor shows one page at one breakpoint. The switch (Desktop, Tablet, Phone, or the keys 1, 2
+ * and 3) sits over the frame, on Tablet here, and the frame below is the page at Tablet 834 with its label.
+ */
 export function BreakpointsArt() {
+  const options = ['Desktop', 'Tablet', 'Phone'] as const;
+  const on = 1;
+  const seg = 136 / options.length;
   return (
     <Frame canvas>
       <svg viewBox="0 0 300 96" className="absolute inset-0 h-full w-full">
-        {[
-          { bp: 'desktop' as const, x: 22, w: 128, label: 'Desktop · 1440' },
-          { bp: 'tablet' as const, x: 160, w: 84, label: 'Tablet · 834' },
-          { bp: 'phone' as const, x: 254, w: 39, label: 'Phone · 402' },
-        ].map((f) => (
-          <g key={f.bp}>
+        <g transform="translate(76 6)">
+          <rect width={136} height={15} rx={4.5} className={CHROME} strokeWidth={0.7} />
+          <rect
+            x={on * seg + 1.5}
+            y={1.5}
+            width={seg - 3}
+            height={12}
+            rx={3.5}
+            className="fill-brand-50 dark:fill-brand-950"
+          />
+          {options.map((name, i) => (
             <text
-              x={f.x}
-              y={12}
-              fontSize={5.4}
-              fontWeight={600}
-              className={f.bp === 'desktop' ? CYAN_TEXT : SOFT}
+              key={name}
+              x={i * seg + seg / 2}
+              y={9.9}
+              fontSize={5.6}
+              fontWeight={i === on ? 700 : 500}
+              textAnchor="middle"
+              className={i === on ? CYAN_TEXT : SOFT}
             >
-              {f.label}
+              {name}
             </text>
-            <MiniSite x={f.x} y={16} w={f.w} h={74} bp={f.bp} />
+          ))}
+        </g>
+        {/* The keys that pick them. */}
+        {['1', '2', '3'].map((key, i) => (
+          <g key={key} transform={`translate(${220 + i * 13} 8)`}>
+            <rect
+              width={10}
+              height={10}
+              rx={2.5}
+              className={i === on ? 'fill-brand-50 stroke-brand-400 dark:fill-brand-950' : CHROME}
+              strokeWidth={0.7}
+            />
+            <text
+              x={5}
+              y={7.1}
+              fontSize={5.6}
+              fontWeight={700}
+              textAnchor="middle"
+              className={i === on ? CYAN_TEXT : SOFT}
+            >
+              {key}
+            </text>
           </g>
         ))}
+        <text x={102} y={31} fontSize={5.2} className={SOFT}>
+          <tspan fontWeight={700} className={TEXT}>
+            Home
+          </tspan>
+          <tspan dx={3} fontWeight={600} className={CYAN_TEXT}>
+            · Tablet 834
+          </tspan>
+        </text>
+        <MiniSite x={102} y={34} w={96} h={56} bp="tablet" />
       </svg>
     </Frame>
   );
 }
 
-/** Overrides: the breakpoint switch on Phone, and a size set there marked with a dot, Clear Override beside it. */
+/** Overrides: the breakpoint switch on Phone, and a size set there marked with a dot, Reset to Desktop beside it. */
 export function OverrideArt() {
   return (
     <Frame canvas>
@@ -151,9 +239,9 @@ export function OverrideArt() {
             </text>
           </g>
         ))}
-        <circle cx={166} cy={44} r={2.4} fill={CYAN} className="fa-e-pop" style={at(0.5)} />
+        <circle cx={240} cy={44} r={2.4} fill={CYAN} className="fa-e-pop" style={at(0.5)} />
         <text x={94} y={81} fontSize={5.8} fontWeight={700} className={CYAN_TEXT}>
-          Clear Override
+          Reset to Desktop
         </text>
       </svg>
     </Frame>

@@ -38,7 +38,7 @@ export const TEMPLATE_PAGES: readonly TemplatePage[] = templatePages(
 
 /** Every template's picture: its home page at Desktop, a photograph (never re-lit in dark). */
 export const templatePicture: TemplatePictureOf = (id) => ({
-  src: templateShot(id, 'desktop-640'),
+  src: templateShot(id, 'desktop-720'),
   srcSet: templateShotSrcSet(id),
   ...TEMPLATE_SHOT_SIZE.desktop,
 });

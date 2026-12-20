@@ -27,8 +27,8 @@ export function ExampleSites() {
             Three sites, one builder
           </h2>
           <p className={BAND_LEAD}>
-            Example sites we made to show the range: the same pages, sections and Theme Studio,
-            three looks that share nothing but how they were built.
+            Example sites we made to show the range: the same pages, sections and Style, three looks
+            that share nothing but how they were built.
           </p>
         </div>
         <ul className="mt-12 grid gap-8 lg:grid-cols-3">
@@ -43,7 +43,7 @@ export function ExampleSites() {
                     site={site}
                     bp="desktop"
                     crop={900}
-                    className="block aspect-[1280/900] w-full"
+                    className="block aspect-[8/5] w-full"
                   />
                 </BrowserWindow>
                 {/* Its Phone page, standing in front of the window's corner. */}
