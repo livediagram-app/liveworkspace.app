@@ -28,9 +28,9 @@ const TOOLBAR_X = FRAME_X + FRAME_W / 2 - TOOLBAR_W / 2;
 const CLUSTER_Y = EH - 6 - 20;
 
 // User Interface: the site editor laid out (Panel Layout), with numbered callouts on its parts: 1 the Pages sidebar
-// headed by the mark, the site's name and the menu, 2 the site toolbar with the Desktop, Tablet and Phone switch,
-// 3 Share and Sign In at the top right, and 4 Undo and Redo, Style and the zoom at the bottom right, round the one
-// page shown at Desktop 1440.
+// headed by the mark, the site's name and the menu, 2 the site toolbar with the device selector at its left and the
+// section galleries, 3 Share and Sign In at the top right, and 4 Undo and Redo, Style and the zoom at the bottom right,
+// round the one page shown on Desktop.
 export function UserInterfaceArt() {
   const clip = `ui-art-${useId().replace(/:/g, '')}`;
   const [c1x, c1y] = at(SIDEBAR_W + 2, 160);

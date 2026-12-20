@@ -250,8 +250,15 @@ export function SitePage({
   );
 }
 
-/** The label over a breakpoint's frame, as the canvas writes it: the route, then the breakpoint and its width. The
- *  breakpoint being edited is in the brand colour. */
+/** The device each breakpoint opens on: Desktop, iPad Pro 11" and iPhone 17 (device-preview.md, keys 1 to 3). */
+export const DEVICE_NAME: Record<Breakpoint, string> = {
+  desktop: 'Desktop',
+  tablet: 'iPad Pro 11"',
+  phone: 'iPhone 17',
+};
+
+/** The label over a frame, as the canvas writes it: the route, then the device's name, no size. The frame being edited
+ *  is in the brand colour. */
 export function FrameLabel({
   x,
   y,
@@ -265,16 +272,15 @@ export function FrameLabel({
   at: Breakpoint;
   active?: boolean;
 }) {
-  const bp = BREAKPOINTS.find((b) => b.id === at)!;
   return (
     <Label x={x} y={y} size={8} weight={600} tone={active ? 'accent' : 'muted'}>
       {route ? `${route}  ·  ` : ''}
-      {bp.name} {bp.width}
+      {DEVICE_NAME[at]}
     </Label>
   );
 }
 
-/** A segmented control: the Design panel's breakpoint switch, Style's Corners and Motion. `active` is the chosen one. */
+/** A segmented control: Style's Corners and Motion. `active` is the chosen one. */
 export function Segmented({
   x,
   y,

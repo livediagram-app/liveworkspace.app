@@ -1,9 +1,10 @@
 // livesite's editor chrome as the help draws it (livesite/docs/specs/004-interface-design/site-editor.md "The chrome",
 // built as livesite/docs/specs/004-interface-design/blueprints/site-editor-chrome.md says): one page at one breakpoint
-// in the middle; the Pages sidebar down the left, headed by the mark, the site's name and the menu, its foot holding
-// Tools, Settings, Send Feedback, the bell and Light and Dark; the site toolbar centred at the top (Add Section, the
-// Desktop, Tablet and Phone switch, Preview Dark); Share and Sign In at the top right, heading the right panel while it
-// is open; and Undo and Redo, Style and the zoom at the bottom right. No tab bar and no bottom bar: a site has one tab.
+// in the middle; the Pages sidebar down the left, headed by the mark, the site's name and the menu, the site map its
+// body, Add Page and Collapse Pages pinned in a row under it, then Tools, Settings, Send Feedback, the bell and Light
+// and Dark; the site toolbar centred at the top (the device selector at its left, the section galleries, More,
+// Describe's wand and Preview Dark); Share and Sign In at the top right, heading the right panel while it is open; and
+// Undo and Redo, Style and the zoom at the bottom right. No tab bar and no bottom bar: a site has one tab.
 //
 // Drawn in base units about a third of the real editor's CSS pixels (a 1440 x 900 window is about 470 x 225 with the
 // words nudged up to stay legible); a scene scales a piece up as it needs. Built from the shared help-site kit and
@@ -24,7 +25,9 @@ import {
   LogoCube,
   type GlyphName,
 } from '@/editions/livedesign/components/illustrations/editor-glyphs';
-import { BREAKPOINTS, type Breakpoint } from './site-art';
+import { DEVICE_NAME, type Breakpoint } from './site-art';
+
+export { DEVICE_NAME };
 
 /** The height of the top row's cards (the toolbar, the corner card) and of the sidebars' joined first row. */
 export const ROW_H = 22;
@@ -46,7 +49,12 @@ type SiteGlyphName =
   | 'phone'
   | 'shuffle'
   | 'close'
-  | 'chevron';
+  | 'chevron'
+  | 'chevronDown'
+  | 'sparkles'
+  | 'layers'
+  | 'quote'
+  | 'wand';
 
 /** One of livesite's own chrome glyphs (lucide in apps/live), centred at (x, y), about 10 units across at s = 1. */
 export function SiteGlyph({
@@ -139,6 +147,41 @@ export function SiteGlyph({
     case 'chevron':
       body = <path d="M-1.5 -3 L1.5 0 L-1.5 3" {...p} />;
       break;
+    case 'chevronDown':
+      body = <path d="M-2.6 -1.3 L0 1.3 L2.6 -1.3" {...p} />;
+      break;
+    case 'sparkles':
+      body = (
+        <path
+          d="M-1 -4.5 L0 -1.5 L3 -0.5 L0 0.5 L-1 3.5 L-2 0.5 L-5 -0.5 L-2 -1.5 Z M3.5 -4.5 V-2.5 M2.5 -3.5 H4.5 M3.5 2.5 V4.5 M2.5 3.5 H4.5"
+          {...p}
+        />
+      );
+      break;
+    case 'layers':
+      body = (
+        <path
+          d="M0 -4.5 L4.8 -2 L0 0.5 L-4.8 -2 Z M-4.8 0.6 L0 3.1 L4.8 0.6 M-4.8 3 L0 5.5 L4.8 3"
+          {...p}
+        />
+      );
+      break;
+    case 'quote':
+      body = (
+        <path
+          d="M-4.5 -2.8 H-1.2 V0.4 Q-1.2 3.2 -3.8 3.8 M1.2 -2.8 H4.5 V0.4 Q4.5 3.2 1.9 3.8"
+          {...p}
+        />
+      );
+      break;
+    case 'wand':
+      body = (
+        <path
+          d="M-4.5 4.5 L2.2 -2.2 M0.8 -0.8 L2.2 0.6 M-1 -4.5 V-2.5 M-2 -3.5 H0 M3.8 -4.6 L4.2 -3.6 L5 -3.2 L4.2 -2.8 L3.8 -1.8 L3.4 -2.8 L2.6 -3.2 L3.4 -3.6 Z M3.5 2 V4 M2.5 3 H4.5"
+          {...p}
+        />
+      );
+      break;
     default:
       return <Glyph name={name} x={x} y={y} s={s} brand={brand} />;
   }
@@ -167,6 +210,16 @@ export const HARBOUR_PAGES: MapPage[] = [
 ];
 
 const ROW = 17;
+
+/** The last part of a page's address, as the editor's rows show it (SiteMapList's routeTail): "/specials" for
+ *  /menu/specials, "/journal/*" for a collection's /journal/[slug]. */
+function routeTail(route: string): string {
+  const parts = route.split('/').filter(Boolean);
+  const last = parts[parts.length - 1];
+  if (!last) return '/';
+  if (last.startsWith('[') && parts.length > 1) return `/${parts[parts.length - 2]}/*`;
+  return `/${last}`;
+}
 const MONO = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' };
 
 /** The sidebar's joined first row: the mark, the site's name and the menu button, a hairline under it. */
@@ -190,8 +243,9 @@ function SidebarHead({ x, y, w, site }: { x: number; y: number; w: number; site:
   );
 }
 
-/** One row of the site map: the house or a page, the title over its route, and the navigation number or the
- *  struck eye. `current` is the page in the frame: the pale brand ground, the title in the accent, and its More. */
+/** One row of the site map: the house or a page glyph, the title, and its route quiet at the right, as the editor's
+ *  rows have it (no navigation marks). `current` is the page in the frame: the pale brand ground, the title in the
+ *  accent, and its More where the route was. */
 function MapRow({
   x,
   y,
@@ -207,70 +261,63 @@ function MapRow({
 }) {
   const ind = (page.depth ?? 0) * 8;
   const home = page.route === '/';
-  const right = x + w - (current ? 18 : 12);
   return (
     <g>
       {current && (
-        <rect x={x + 3} y={y} width={w - 6} height={ROW - 1} rx={4} className="fill-brand-50" />
+        <rect x={x + 3} y={y} width={w - 6} height={ROW - 2} rx={4} className="fill-brand-50" />
       )}
       {ind > 0 && (
         <line
           x1={x + 8}
           y1={y + 1}
           x2={x + 8}
-          y2={y + ROW - 2}
+          y2={y + ROW - 3}
           className="stroke-slate-200"
           strokeWidth={HAIR}
         />
       )}
       {page.connected ? (
-        <circle cx={x + 12 + ind} cy={y + ROW / 2 - 0.5} r={2.8} className="fill-violet-400" />
+        <circle cx={x + 12 + ind} cy={y + ROW / 2 - 1} r={2.8} className="fill-violet-400" />
       ) : (
         <SiteGlyph
           name={home ? 'house' : 'page'}
           x={x + 12 + ind}
-          y={y + ROW / 2 - 0.5}
+          y={y + ROW / 2 - 1}
           s={0.72}
-          brand={home || current}
+          brand={current}
         />
       )}
       <Label
         x={x + 20 + ind}
-        y={y + 5.5}
+        y={y + ROW / 2 - 0.5}
         size={6.5}
-        weight={600}
-        tone={current ? 'accent' : page.nav ? 'strong' : 'body'}
+        weight={current ? 600 : 500}
+        tone={current ? 'accent' : 'strong'}
       >
         {page.title}
       </Label>
-      <text
-        x={x + 20 + ind}
-        y={y + 11.8}
-        fontSize={5}
-        dominantBaseline="middle"
-        className="fill-slate-500"
-        style={MONO}
-      >
-        {page.route}
-      </text>
-      {page.nav ? (
-        <g>
-          <circle cx={right} cy={y + ROW / 2 - 0.5} r={3.6} className="fill-slate-100" />
-          <Label x={right} y={y + ROW / 2} size={4.8} weight={600} anchor="middle" tone="body">
-            {String(page.nav)}
-          </Label>
-        </g>
-      ) : (
-        <SiteGlyph name="eyeOff" x={right} y={y + ROW / 2 - 0.5} s={0.6} />
+      {current ? (
+        <SiteGlyph name="dots" x={x + w - 11} y={y + ROW / 2 - 1} s={0.7} />
+      ) : home ? null : (
+        <text
+          x={x + w - 8}
+          y={y + ROW / 2 - 0.5}
+          fontSize={5}
+          textAnchor="end"
+          dominantBaseline="middle"
+          className="fill-slate-500"
+          style={MONO}
+        >
+          {routeTail(page.route)}
+        </text>
       )}
-      {current && <SiteGlyph name="dots" x={x + w - 9} y={y + ROW / 2 - 0.5} s={0.7} />}
     </g>
   );
 }
 
 /** The Pages sidebar, full height from (x, y): its outer corner square against the window, its inner top corner
- *  rounded. The site map lists `pages`, `current` (an index) highlighted; Add Page under them; the editor's own
- *  controls at its foot. */
+ *  rounded. The site map lists `pages`, `current` (an index) highlighted; Add Page and Collapse Pages pinned in a row
+ *  under the list; the editor's own controls at its foot. */
 export function PagesSidebar({
   x = 0,
   y = 0,
@@ -288,12 +335,13 @@ export function PagesSidebar({
   site?: string;
   pages?: MapPage[];
   current?: number;
-  /** Draw the foot's controls (Tools, Settings, Send Feedback, the bell, Light and Dark). */
+  /** Draw the foot: the Add Page row and the controls (Tools, Settings, Send Feedback, the bell, Light and Dark). */
   foot?: boolean;
 }) {
   const listY = y + 45;
-  const addY = listY + pages.length * ROW + 3;
   const footY = y + h - 17;
+  const rowY = footY - 20;
+  const addW = w - 12 - 4 - 13;
   return (
     <g>
       <Lift x={x} y={y} w={w} h={h} r={10} />
@@ -303,11 +351,12 @@ export function PagesSidebar({
         strokeWidth={HAIR}
       />
       <SidebarHead x={x} y={y} w={w} site={site} />
-      <Label x={x + 8} y={y + 37} size={5.5} weight={700} tone="muted">
-        {`PAGES · ${pages.length}`}
+      <Label x={x + 8} y={y + 37} size={6} weight={700} tone="strong">
+        Pages
       </Label>
-      <SiteGlyph name="plus" x={x + w - 22} y={y + 37} s={0.62} />
-      <SiteGlyph name="collapse" x={x + w - 10} y={y + 37} s={0.62} />
+      <Label x={x + 8 + textW('Pages', 6) + 9} y={y + 37} size={5.5} weight={500} tone="muted">
+        {String(pages.length)}
+      </Label>
       {pages.map((page, i) => (
         <MapRow
           key={page.route}
@@ -318,12 +367,51 @@ export function PagesSidebar({
           current={i === current}
         />
       ))}
-      <SiteGlyph name="plus" x={x + 12} y={addY + 5} s={0.62} />
-      <Label x={x + 20} y={addY + 5.5} size={6.5} weight={500} tone="body">
-        Add Page
-      </Label>
       {foot && (
         <g>
+          <line
+            x1={x}
+            y1={rowY}
+            x2={x + w}
+            y2={rowY}
+            className="stroke-slate-200"
+            strokeWidth={HAIR}
+          />
+          <rect
+            x={x + 6}
+            y={rowY + 4}
+            width={addW}
+            height={13}
+            rx={3.5}
+            className="fill-white stroke-slate-200"
+            strokeWidth={0.6}
+          />
+          <SiteGlyph
+            name="plus"
+            x={x + 6 + addW / 2 - textW('Add Page', 6) / 2 - 4}
+            y={rowY + 10.5}
+            s={0.55}
+          />
+          <Label
+            x={x + 6 + addW / 2 + 3}
+            y={rowY + 11}
+            size={6}
+            weight={500}
+            anchor="middle"
+            tone="strong"
+          >
+            Add Page
+          </Label>
+          <rect
+            x={x + w - 6 - 13}
+            y={rowY + 4}
+            width={13}
+            height={13}
+            rx={3.5}
+            className="fill-white stroke-slate-200"
+            strokeWidth={0.6}
+          />
+          <SiteGlyph name="collapse" x={x + w - 6 - 6.5} y={rowY + 10.5} s={0.58} />
           <line
             x1={x}
             y1={footY}
@@ -344,75 +432,61 @@ export function PagesSidebar({
 // --- The top row ----------------------------------------------------------------------------------------------------
 
 const TOOL_SIZE = 6.5;
-const SEG_ITEMS: { name: string; glyph: SiteGlyphName | GlyphName }[] = [
-  { name: 'Desktop', glyph: 'monitor' },
-  { name: 'Tablet', glyph: 'tablet' },
-  { name: 'Phone', glyph: 'phone' },
+
+const DEVICE_GLYPH: Record<Breakpoint, SiteGlyphName | GlyphName> = {
+  desktop: 'monitor',
+  tablet: 'tablet',
+  phone: 'phone',
+};
+/** The galleries a window this size shows by name; the rest fold into More, as the editor's bar folds them. */
+const GALLERIES: { name: string; glyph: SiteGlyphName | GlyphName }[] = [
+  { name: 'Heroes', glyph: 'sparkles' },
+  { name: 'Content', glyph: 'layers' },
 ];
-const segW = (name: string) => Math.round(6 + 7 + 3 + textW(name, TOOL_SIZE) + 5);
-const ADD_W = Math.round(6 + 7 + 3 + textW('Add Section', TOOL_SIZE) + 5);
+const itemW = (name: string) => Math.round(5 + 7 + 3 + textW(name, TOOL_SIZE) + 5);
+/** The device selector: one width whichever device it shows (the longest name's), its caret at its right end. */
+const DEVICE_W = Math.round(5 + 7 + 3 + textW(DEVICE_NAME.tablet, TOOL_SIZE) * 1.12 + 4 + 5 + 4);
+const GALLERIES_W = GALLERIES.reduce((a, g) => a + itemW(g.name), 0);
+/** More, Describe's wand and Preview Dark, each a square. */
+const SQUARE = 16;
 
-/** The site toolbar's width: Add Section, a divider, the switch, a divider and Preview Dark. */
-export const TOOLBAR_W =
-  3 + ADD_W + 5 + SEG_ITEMS.reduce((a, s) => a + segW(s.name), 0) + 4 + 5 + 18 + 3;
+/** The site toolbar's width: the device selector, the galleries and More, Describe and Preview Dark. */
+export const TOOLBAR_W = 3 + DEVICE_W + 5 + GALLERIES_W + SQUARE + 5 + SQUARE * 2 + 2 + 3;
 
-/** The site toolbar, top-left at (x, y): Add Section, the Desktop, Tablet and Phone switch (`at` chosen) and
- *  Preview Dark. */
+/** The site toolbar, top-left at (x, y): the device selector at its far left (`at`'s default device, on the brand
+ *  tint, its name alone and a caret), the section galleries and More (its dots, as a narrower bar has it), then
+ *  Describe's wand and Preview Dark. */
 export function SiteToolbar({ x, y, at = 'desktop' }: { x: number; y: number; at?: Breakpoint }) {
   const mid = y + ROW_H / 2;
-  const segX = x + 3 + ADD_W + 5;
-  const lefts = SEG_ITEMS.map(
-    (_, i) => segX + 2 + SEG_ITEMS.slice(0, i).reduce((a, s) => a + segW(s.name), 0),
-  );
-  const segEnd = segX + 4 + SEG_ITEMS.reduce((a, s) => a + segW(s.name), 0);
-  const active = BREAKPOINTS.findIndex((b) => b.id === at);
+  const dw = DEVICE_W;
+  const galX = x + 3 + DEVICE_W + 5;
+  const moreX = galX + GALLERIES_W;
+  const tailX = moreX + SQUARE + 5;
   return (
     <g>
       <Card x={x} y={y} w={TOOLBAR_W} h={ROW_H} r={7} />
-      <SiteGlyph name="plus" x={x + 3 + 9} y={mid} s={0.68} />
-      <Label x={x + 3 + 16} y={mid + 0.5} size={TOOL_SIZE} weight={500} tone="strong">
-        Add Section
+      <rect x={x + 3} y={y + 3} width={dw} height={ROW_H - 6} rx={4} className="fill-brand-50" />
+      <SiteGlyph name={DEVICE_GLYPH[at]} x={x + 3 + 9} y={mid} s={0.62} brand />
+      <Label x={x + 3 + 16} y={mid + 0.5} size={TOOL_SIZE} weight={600} tone="accent">
+        {DEVICE_NAME[at]}
       </Label>
-      <VDivider x={segX - 2.5} y={y + 6} h={ROW_H - 12} />
-      <rect
-        x={segX}
-        y={y + 3}
-        width={segEnd - segX}
-        height={ROW_H - 6}
-        rx={4}
-        className="fill-slate-100"
-      />
-      {SEG_ITEMS.map((s, i) => {
-        const left = lefts[i] ?? segX;
-        const on = i === active;
+      <SiteGlyph name="chevronDown" x={x + 3 + dw - 6} y={mid} s={0.6} brand />
+      <VDivider x={galX - 2.5} y={y + 6} h={ROW_H - 12} />
+      {GALLERIES.map((g, i) => {
+        const left = galX + GALLERIES.slice(0, i).reduce((a, s) => a + itemW(s.name), 0);
         return (
-          <g key={s.name}>
-            {on && (
-              <rect
-                x={left}
-                y={y + 4.5}
-                width={segW(s.name)}
-                height={ROW_H - 9}
-                rx={3.5}
-                className="fill-white stroke-slate-200"
-                strokeWidth={0.5}
-              />
-            )}
-            <SiteGlyph name={s.glyph} x={left + 9} y={mid} s={0.62} />
-            <Label
-              x={left + 16}
-              y={mid + 0.5}
-              size={TOOL_SIZE}
-              weight={on ? 600 : 500}
-              tone={on ? 'strong' : 'body'}
-            >
-              {s.name}
+          <g key={g.name}>
+            <SiteGlyph name={g.glyph} x={left + 9} y={mid} s={0.62} />
+            <Label x={left + 16} y={mid + 0.5} size={TOOL_SIZE} weight={500} tone="strong">
+              {g.name}
             </Label>
           </g>
         );
       })}
-      <VDivider x={segEnd + 2.5} y={y + 6} h={ROW_H - 12} />
-      <SiteGlyph name="previewDark" x={segEnd + 14} y={mid} s={0.7} />
+      <SiteGlyph name="dots" x={moreX + SQUARE / 2} y={mid} s={0.68} />
+      <VDivider x={tailX - 2.5} y={y + 6} h={ROW_H - 12} />
+      <SiteGlyph name="wand" x={tailX + SQUARE / 2} y={mid} s={0.68} />
+      <SiteGlyph name="previewDark" x={tailX + SQUARE + 2 + SQUARE / 2} y={mid} s={0.7} />
     </g>
   );
 }
@@ -543,21 +617,23 @@ export { PRESETS, StylePanel } from './site-chrome-style';
 
 // --- The frame --------------------------------------------------------------------------------------------------
 
-/** The quiet line over the frame: the page in ink, then the breakpoint and its width ("Home · Desktop 1440"). */
+/** The quiet line over the frame: the page in ink, then the device's name, no size ("Home · iPhone 17"). `device`
+ *  defaults to `at`'s default device. */
 export function PageLine({
   x,
   y,
   page,
   at = 'desktop',
+  device,
   size = 6.5,
 }: {
   x: number;
   y: number;
   page: string;
   at?: Breakpoint;
+  device?: string;
   size?: number;
 }) {
-  const bp = BREAKPOINTS.find((b) => b.id === at)!;
   return (
     <text
       x={x}
@@ -570,7 +646,7 @@ export function PageLine({
         {page}
       </tspan>
       <tspan className="fill-slate-500" fontWeight={500}>
-        {`  ·  ${bp.name} ${bp.width}`}
+        {`  ·  ${device ?? DEVICE_NAME[at]}`}
       </tspan>
     </text>
   );

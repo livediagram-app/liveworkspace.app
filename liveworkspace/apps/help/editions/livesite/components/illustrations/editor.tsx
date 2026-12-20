@@ -67,7 +67,10 @@ export function SiteEditorWindow({
   const lane = BASE_W - SIDEBAR_W;
   const pw = PAGE_W[at];
   const fx = SIDEBAR_W + (lane - pw) / 2;
-  const toolbarX = SIDEBAR_W + (lane - TOOLBAR_W) / 2;
+  // Centred in the gap between the sidebar and the corner card (and who else is here, left of it), as the editor's
+  // strip is (STRIP_BETWEEN).
+  const presenceW = presence.length ? presence.length * 11 + 6 : 0;
+  const toolbarX = SIDEBAR_W + 6 + (lane - 12 - CORNER_W - 6 - presenceW - TOOLBAR_W) / 2;
   const clusterY = bh - 6 - 20;
   const pageY = 44;
   const pageH = Math.max(60, clusterY - pageY - 8);
@@ -349,64 +352,37 @@ export function SiteTabletEditor() {
   );
 }
 
-/** On a phone: the page at Phone, Pages and the Desktop, Tablet and Phone switch across the top, Style at the bottom
- *  right. */
+/** On a phone: the page on iPhone 17; across the top the device selector's glyph alone, Pages, the first gallery and
+ *  Describe's wand; Style at the bottom right. */
 export function SitePhoneEditor() {
   const x = 150;
   const y = 10;
   const w = 120;
   const h = 236;
-  const items = ['Desktop', 'Tablet', 'Phone'];
-  const sw = (w - 36) / 3;
   return (
     <Scene w={420} h={256} bg="plain">
       <rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} rx={20} className="fill-slate-800" />
       <rect x={x} y={y} width={w} height={h} rx={14} className="fill-slate-50" />
       <rect x={x + w / 2 - 16} y={y + 4} width={32} height={6} rx={3} className="fill-slate-800" />
-      {/* The top row: Pages, then the breakpoint switch. */}
+      {/* The top row: one card, the device selector (its glyph, on the brand tint), Pages, Heroes and the wand. */}
       <rect
         x={x + 5}
         y={y + 16}
-        width={17}
+        width={w - 10}
         height={17}
         rx={4}
         className="fill-white stroke-slate-200"
         strokeWidth={HAIR}
       />
-      <SiteGlyph name="page" x={x + 13.5} y={y + 24.5} s={0.8} />
-      <rect
-        x={x + 25}
-        y={y + 16}
-        width={w - 30}
-        height={17}
-        rx={4}
-        className="fill-white stroke-slate-200"
-        strokeWidth={HAIR}
-      />
-      {items.map((t, i) => (
-        <g key={t}>
-          {t === 'Phone' && (
-            <rect
-              x={x + 28 + i * sw}
-              y={y + 18}
-              width={sw - 1}
-              height={13}
-              rx={3}
-              className="fill-brand-50"
-            />
-          )}
-          <Label
-            x={x + 28 + i * sw + (sw - 1) / 2}
-            y={y + 25}
-            size={5.5}
-            weight={t === 'Phone' ? 700 : 500}
-            anchor="middle"
-            tone={t === 'Phone' ? 'accent' : 'body'}
-          >
-            {t}
-          </Label>
-        </g>
-      ))}
+      <rect x={x + 7} y={y + 18} width={13} height={13} rx={3} className="fill-brand-50" />
+      <SiteGlyph name="phone" x={x + 13.5} y={y + 24.5} s={0.62} brand />
+      <rect x={x + 22} y={y + 18} width={13} height={13} rx={3} className="fill-brand-50" />
+      <SiteGlyph name="page" x={x + 28.5} y={y + 24.5} s={0.62} brand />
+      <SiteGlyph name="sparkles" x={x + 44} y={y + 24.5} s={0.55} />
+      <Label x={x + 50} y={y + 25} size={5.5} weight={500} tone="strong">
+        Heroes
+      </Label>
+      <SiteGlyph name="wand" x={x + w - 14} y={y + 24.5} s={0.6} />
       <PageLine x={x + 8} y={y + 46} page="Home" at="phone" size={6} />
       <SitePage x={x + 8} y={y + 52} w={w - 16} h={h - 52 - 34} at="phone" />
       {/* Style, bottom right. */}

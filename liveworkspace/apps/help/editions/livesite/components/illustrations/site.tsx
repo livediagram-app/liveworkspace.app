@@ -12,7 +12,7 @@ import {
   MiniPortfolio,
   MiniWireframe,
 } from '@liveworkspace/help-site/art/work';
-import { FrameLabel, Segmented, SitePage } from '../site-art';
+import { FrameLabel, SitePage } from '../site-art';
 import {
   PANEL_W,
   PageLine,
@@ -145,8 +145,8 @@ const SITE_MAP: MapPage[] = [
   { title: 'Journal', route: '/journal/[slug]', connected: true },
 ];
 
-/** Pages and Routes: the Pages sidebar down the left, the site map by route with a page inside another and Add Page
- *  under them, and the page picked in it on the canvas at Desktop. */
+/** Pages and Routes: the Pages sidebar down the left, the site map by route with a page inside another, Add Page and
+ *  Collapse Pages pinned at its foot, and the page picked in it on the canvas at Desktop. */
 export function PagesAndRoutesScene() {
   const k = 1.42;
   return (
@@ -160,8 +160,9 @@ export function PagesAndRoutesScene() {
   );
 }
 
-/** Breakpoints: one page at a time, the switch in the toolbar on Tablet, the cards two across, and the other two
- *  sizes as small ghosts of what one press away shows (four across at Desktop, one column at Phone). */
+/** Breakpoints: one page at a time, the device selector at the toolbar's left on iPad Pro 11" (Tablet), the cards two
+ *  across, and the other two breakpoints' default devices as small ghosts of what one pick away shows (four across on
+ *  Desktop, one column on iPhone 17). */
 export function BreakpointsScene() {
   const k = 1.2;
   const toolbarX = (400 - TOOLBAR_W * k) / 2;
@@ -174,11 +175,11 @@ export function BreakpointsScene() {
       <SitePage x={146} y={64} w={108} h={150} at="tablet" pick="cards" />
       <g opacity={0.7}>
         <Label x={14} y={104} size={7.5} weight={600} tone="muted">
-          Desktop 1440
+          Desktop
         </Label>
         <SitePage x={14} y={110} w={112} h={72} at="desktop" pick="cards" ghost />
         <Label x={342} y={104} size={7.5} weight={600} tone="muted">
-          Phone 402
+          iPhone 17
         </Label>
         <SitePage x={342} y={110} w={44} h={96} at="phone" pick="cards" ghost />
       </g>
@@ -189,7 +190,8 @@ export function BreakpointsScene() {
   );
 }
 
-/** Overrides: the Design panel at Phone, a dot beside the property set here, and its menu's Clear Override. */
+/** Overrides: the Design panel on iPhone 17, its Editing line (the Phone chip, what is set here, Reset to Desktop), a
+ *  dot beside each property set at Phone, and a property's menu's Clear Override. */
 export function OverridesScene() {
   const rows = [
     { name: 'Font Size', value: '32', dot: true },
@@ -205,59 +207,73 @@ export function OverridesScene() {
         <Label x={136} y={38} size={9} weight={700} tone="muted">
           DESIGN
         </Label>
-        <Segmented x={134} y={48} w={144} items={['Desktop', 'Tablet', 'Phone']} active={2} />
+        {/* The Editing line: which breakpoint an edit goes to, as the device selector chose it; no switch. */}
+        <rect x={134} y={49} width={30} height={14} rx={7} className="fill-slate-100" />
+        <Label x={149} y={56.5} anchor="middle" size={7.5} weight={700} tone="strong">
+          Phone
+        </Label>
+        <circle cx={170} cy={56} r={2} className="fill-brand-500" />
+        <Label x={176} y={56.5} size={7.5} tone="body">
+          Own size, alignment
+        </Label>
+        <Label x={278} y={70.5} anchor="end" size={7.5} weight={700} tone="accent">
+          Reset to Desktop
+        </Label>
         {rows.map((r, i) => (
           <g key={r.name}>
-            {r.dot && <circle cx={140} cy={88 + i * 24} r={3} className="fill-brand-500" />}
-            <Label x={148} y={88.5 + i * 24} size={9} weight={600} tone="strong">
+            {r.dot && <circle cx={140} cy={96 + i * 24} r={3} className="fill-brand-500" />}
+            <Label x={148} y={96.5 + i * 24} size={9} weight={600} tone="strong">
               {r.name}
             </Label>
             <rect
               x={226}
-              y={80 + i * 24}
+              y={88 + i * 24}
               width={52}
               height={17}
               rx={5}
               className="fill-slate-50 stroke-slate-200"
               strokeWidth={0.5}
             />
-            <Label x={232} y={88.5 + i * 24} size={8.5} tone="body">
+            <Label x={232} y={96.5 + i * 24} size={8.5} tone="body">
               {r.value}
             </Label>
           </g>
         ))}
       </Card>
-      <Card x={296} y={70} w={96} h={48} r={8}>
-        <Label x={306} y={86} size={8.5} weight={700} tone="accent">
+      <Card x={296} y={78} w={96} h={48} r={8}>
+        <Label x={306} y={94} size={8.5} weight={700} tone="accent">
           Clear Override
         </Label>
-        <Label x={306} y={104} size={8} tone="muted">
+        <Label x={306} y={112} size={8} tone="muted">
           Back to Tablet
         </Label>
       </Card>
-      <Arrow from={[278, 88]} to={[296, 88]} kind="elbow" />
+      <Arrow from={[278, 96]} to={[296, 96]} kind="elbow" />
     </Scene>
   );
 }
 
-const BAR_KINDS = ['Hero', 'Features', 'Pricing', 'Quotes', 'More'];
-const PRICING_CARDS = ['Cards', 'Rows'];
+const GALLERIES = ['Heroes', 'Content', 'Proof', 'Conversion', 'More'];
+const CONVERSION_KINDS = ['Pricing', 'CTA', 'Contact'];
 
-/** The category bar: Pricing's flyout open under it, its layouts as cards, and a Pricing section added under the
- *  hero. */
+/** The category bar's galleries: Conversion's flyout open under it, its kinds down the side (Pricing chosen) and
+ *  Pricing's layouts as cards, each a preview; one dragged into the page under the hero. */
 export function SectionLibraryScene() {
+  const barW = 214;
+  const each = barW / GALLERIES.length;
   return (
     <Scene>
-      <Card x={14} y={14} w={206} h={28} r={9}>
-        {BAR_KINDS.map((k, i) => {
-          const on = k === 'Pricing';
+      <Card x={10} y={14} w={barW + 8} h={26} r={9}>
+        {GALLERIES.map((g, i) => {
+          const on = g === 'Conversion';
+          const cx = 14 + i * each + each / 2;
           return (
-            <g key={k}>
+            <g key={g}>
               {on ? (
                 <rect
-                  x={20 + i * 40}
-                  y={19}
-                  width={38}
+                  x={14 + i * each + 1}
+                  y={18}
+                  width={each - 2}
                   height={18}
                   rx={5}
                   className="fill-brand-50 stroke-brand-300"
@@ -265,11 +281,39 @@ export function SectionLibraryScene() {
                 />
               ) : null}
               <Label
-                x={39 + i * 40}
-                y={31}
+                x={cx}
+                y={27.5}
                 anchor="middle"
-                size={8}
+                size={7.5}
                 weight={600}
+                tone={on ? 'accent' : 'body'}
+              >
+                {g}
+              </Label>
+            </g>
+          );
+        })}
+      </Card>
+      <Card x={10} y={46} w={214} h={178} r={10}>
+        {CONVERSION_KINDS.map((k, i) => {
+          const on = i === 0;
+          return (
+            <g key={k}>
+              {on ? (
+                <rect
+                  x={16}
+                  y={54 + i * 20}
+                  width={52}
+                  height={16}
+                  rx={4}
+                  className="fill-brand-50"
+                />
+              ) : null}
+              <Label
+                x={22}
+                y={62.5 + i * 20}
+                size={7.5}
+                weight={on ? 700 : 500}
                 tone={on ? 'accent' : 'body'}
               >
                 {k}
@@ -277,45 +321,52 @@ export function SectionLibraryScene() {
             </g>
           );
         })}
-      </Card>
-      <Card x={74} y={48} w={146} h={150} r={10}>
-        <Label x={86} y={64} size={8} weight={700} tone="muted">
-          PRICING SECTIONS
-        </Label>
-        {PRICING_CARDS.map((c, i) => {
-          const y = 72 + i * 58;
-          const on = i === 0;
+        <line x1={74} y1={54} x2={74} y2={216} className="stroke-slate-200" strokeWidth={0.6} />
+        {[0, 1, 2, 3, 4, 5].map((n) => {
+          const col = n % 2;
+          const row = Math.floor(n / 2);
+          const x = 82 + col * 70;
+          const y = 54 + row * 54;
+          const on = n === 0;
           return (
-            <g key={c}>
+            <g key={n}>
               <rect
-                x={82}
+                x={x}
                 y={y}
-                width={130}
-                height={52}
-                rx={6}
-                className={on ? 'fill-brand-50 stroke-brand-400' : 'fill-slate-50 stroke-slate-200'}
+                width={64}
+                height={40}
+                rx={5}
+                className={on ? 'fill-white stroke-brand-400' : 'fill-white stroke-slate-200'}
                 strokeWidth={on ? 1.4 : 0.75}
               />
-              {[0, 1, 2].map((n) => (
+              {[0, 1, 2].map((c) => (
                 <rect
-                  key={n}
-                  x={90 + n * 40}
-                  y={y + 8}
-                  width={34}
-                  height={22}
-                  rx={3}
-                  className="fill-white stroke-slate-300"
-                  strokeWidth={0.6}
+                  key={c}
+                  x={x + 5 + c * 19}
+                  y={y + 12 + (c === 1 ? -3 : 0)}
+                  width={16}
+                  height={c === 1 ? 24 : 20}
+                  rx={2}
+                  className={
+                    c === 1 ? 'fill-brand-100 stroke-brand-300' : 'fill-slate-50 stroke-slate-300'
+                  }
+                  strokeWidth={0.5}
                 />
               ))}
-              <Label x={90} y={y + 43} size={8} weight={600} tone={on ? 'accent' : 'body'}>
-                {c}
-              </Label>
+              <rect
+                x={x + 18}
+                y={y + 5}
+                width={28}
+                height={3}
+                rx={1.5}
+                className="fill-slate-300"
+              />
+              <rect x={x} y={y + 42} width={30} height={3.5} rx={1.75} className="fill-slate-300" />
             </g>
           );
         })}
       </Card>
-      <Arrow from={[212, 100]} to={[226, 116]} kind="elbow" />
+      <Arrow from={[146, 74]} to={[226, 116]} kind="elbow" />
       <SitePage x={230} y={20} w={156} h={200} at="desktop" />
       <rect
         x={230}
