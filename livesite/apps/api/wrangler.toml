@@ -314,6 +314,25 @@ service = "liveworkspace-community"
 binding = "TELEMETRY"
 service = "liveworkspace-telemetry"
 
+# Connected content's source apps (docs/specs/050-connected-content/blueprints/reads-and-publish.md): their existing
+# reads, asked with the person's own grant from the index (X-Index-Grant), never a key of theirs. The public origins
+# (LIVEDOCUMENTS_API_ORIGIN and the rest, .dev.vars locally) are the fallback.
+[[services]]
+binding = "LIVEDOCUMENTS_API"
+service = "livedocuments-api"
+
+[[services]]
+binding = "LIVEKNOWLEDGE_API"
+service = "liveknowledge-api"
+
+[[services]]
+binding = "LIVEPLANNER_API"
+service = "liveplanner-api"
+
+[[services]]
+binding = "LIVEDESIGN_API"
+service = "livedesign-api"
+
 # ---------------------------------------------------------------------------
 # Staging (docs/specs/016-platform/staging-environment.md). Deploys as `livesite-api-staging` via
 # `wrangler deploy --env staging`.
@@ -484,3 +503,20 @@ service = "liveworkspace-community-staging"
 [[env.staging.services]]
 binding = "TELEMETRY"
 service = "liveworkspace-telemetry-staging"
+
+# Connected content's source apps, restated because bindings don't inherit.
+[[env.staging.services]]
+binding = "LIVEDOCUMENTS_API"
+service = "livedocuments-api-staging"
+
+[[env.staging.services]]
+binding = "LIVEKNOWLEDGE_API"
+service = "liveknowledge-api-staging"
+
+[[env.staging.services]]
+binding = "LIVEPLANNER_API"
+service = "liveplanner-api-staging"
+
+[[env.staging.services]]
+binding = "LIVEDESIGN_API"
+service = "livedesign-api-staging"

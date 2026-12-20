@@ -29,6 +29,10 @@ export type DrawTarget = {
 
 export type ExtraFile = { path: string; contentType: string; body: string };
 
+/** What the host needs of a form to pass its answers on (`_host/forms.json`, hosting.md "Form answers"): which
+ *  questions take several answers, a number, or a tick. Never served. */
+export type HostForm = { multi: string[]; numbers: string[]; ticks: string[] };
+
 const join = (base: string, slug: string) => `${base === '/' ? '' : base}/${slug}`;
 
 /** Which connected sections a site page holds, by kind. */
@@ -112,7 +116,7 @@ export async function connectedPlan(
   const versions: Record<string, string> = {};
   const routes = new Set(pages.map((p) => p.route));
   const byId = new Map(site.pages.map((p) => [p.id, p] as const));
-  const forms: string[] = [];
+  const forms: Record<string, HostForm> = {};
   const onPages = new Set(pages.map((p) => p.id));
   const sections = site.sections.filter(
     (s): s is ConnectedSection => isConnected(s) && onPages.has(s.pageId),
@@ -215,14 +219,20 @@ export async function connectedPlan(
         }),
       });
     } else if (content.kind === 'form' && content.open) {
-      forms.push(content.code);
+      const ids = (types: readonly string[]) =>
+        content.fields.filter((f) => types.includes(f.type)).map((f) => f.id);
+      forms[content.code] = {
+        multi: ids(['multi']),
+        numbers: ids(['number', 'rating']),
+        ticks: ids(['checkbox']),
+      };
     }
   }
-  if (forms.length)
+  if (Object.keys(forms).length)
     files.push({
       path: '_host/forms.json',
       contentType: 'application/json; charset=utf-8',
-      body: JSON.stringify({ codes: [...new Set(forms)].sort() }),
+      body: JSON.stringify({ forms: Object.fromEntries(Object.entries(forms).sort()) }),
     });
   return { connected, targets, files, feeds, problems, versions };
 }

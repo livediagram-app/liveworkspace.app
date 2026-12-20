@@ -45,6 +45,8 @@ export const API_ROUTE_RESOURCES: ReadonlySet<string> = new Set([
   'ask',
   // Describing with AI (docs/specs/030-site/site-ai.md).
   'site-ai',
+  // Connected content (docs/specs/050-connected-content).
+  'connected',
   'preferences',
   'participants',
   // The item's recorded walkthroughs (liveworkspace/docs/specs/006-media/walkthroughs.md "Each app's door").

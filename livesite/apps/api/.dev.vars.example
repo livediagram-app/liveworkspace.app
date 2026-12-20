@@ -32,3 +32,11 @@ SITES_DEV_ORIGIN=http://localhost:3820/?site={name}
 # MODERATION_TOKEN=dev-livesite-moderation
 # Custom domains call Cloudflare for real: leave them off locally.
 # CLOUDFLARE_SAAS_TOKEN=
+
+# Connected content (docs/specs/050-connected-content): each source app's api origin when its Worker isn't bound
+# locally, and CONNECTED_FIXTURES=true to answer every connected read from fixed sources instead (never deployed).
+# LIVEDOCUMENTS_API_ORIGIN=http://localhost:8987
+# LIVEKNOWLEDGE_API_ORIGIN=http://localhost:9287
+# LIVEPLANNER_API_ORIGIN=http://localhost:8887
+# LIVEDESIGN_API_ORIGIN=http://localhost:8989
+# CONNECTED_FIXTURES=true

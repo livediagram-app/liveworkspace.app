@@ -10,6 +10,7 @@ import { lookupHost, lookupSite } from './lookup';
 import { serveFont, serveMedia } from './media';
 import { HOST_CSS, noSitePage, reportPage, unavailablePage, unpublishedPage } from './pages';
 import { resolvePath } from './paths';
+import { submitForm } from './forms';
 import { forwardReport } from './report';
 import { answer, serveBuildFile } from './serve';
 
@@ -56,7 +57,8 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
   const plain = securityHeaders(null, free, secure);
   const path = resolvePath(url.pathname);
   const isReportPost = request.method === 'POST' && path.kind === 'report';
-  if (request.method !== 'GET' && request.method !== 'HEAD' && !isReportPost) {
+  const isFormPost = request.method === 'POST' && path.kind === 'form';
+  if (request.method !== 'GET' && request.method !== 'HEAD' && !isReportPost && !isFormPost) {
     const headers = new Headers(plain);
     headers.set('Allow', 'GET, HEAD');
     return new Response(null, { status: 405, headers });
@@ -116,6 +118,12 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
   }
 
   switch (path.kind) {
+    case 'form':
+      if (isFormPost)
+        return submitForm(request, env, { siteId, buildId: site.buildId }, path.code, security);
+      break;
+    case 'hidden':
+      break;
     case 'bad':
       log(400, 'bad_path', siteId);
       return hostPage(noSitePage(), 400, security);

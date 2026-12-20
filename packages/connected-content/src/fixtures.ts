@@ -98,6 +98,10 @@ const ARTICLES: FixtureArticle[] = [
   },
 ];
 
+/** The first article's cover: three loaves on a bench, small enough to travel inline in a test or a local run. */
+export const FIXTURE_COVER =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAEsCAIAAACUnPcNAAAKiUlEQVR42u3d+ZMcZR3A4f5HcpNNuCEJV3ElAbkEgQQCIh7c9yH3fd9nTgIh5IAkkARCUEuLSxBQUFBQEAVRFEVR/COcqpRbW2Sz+85uT/e3+32qnh9n3rffd2Y/tTXT013898MfABBQ8eXvnwMgIIEGEGgABBpAoAEQaID8Ar0ZgICKLz/YDEBAAg0g0AB0Fej/fLAZgIAEGiBuoJ8FICCBBhBoALoL9PvPAhCQQAMINABdBnoTAAEJNEDUQP/7/U0ABCTQAGED/btNAAQk0ABxA/0MAAEJNIBAAyDQAAINgEAD5BboL377NAABCTSAQAMg0AACDYBAA+QX6I0ABFR88d5GAAISaACBBqCrQP/rvY0ABCTQAHEDvQGAgAQaQKAB6C7Q724AICCBBhBoALoM9HoAAhJogKiB/ue76wEISKABwgb6N+sBCEigAeIG+ikAAhJoAIEGQKABBBoAgQbILdCf//pJAAISaACBBkCgAQQaAIEGyC/Q6wAIqPj8nXUABCTQAAINQFeB/sc76wAISKAB4gZ6LQABCTSAQAPQXaDfXgtAQAININAAdBnoNQAEJNAAUQP997fXABCQQAOEDfSv1gAQkEADxA30EwAEJNAAAg2AQAMINAACDZBboD/75eMABCTQAAINgEADCDQAAg2QX6BXAxBQ8dlbqwEISKABBBqArgL9t7dWAxCQQAPEDfQqAAISaACBBqC7QL+5CoCABBpAoAHoMtArAQhIoAGiBvqvb64EICCBBggb6F+sBCAggQaIG+gVAAQk0AACDYBAAwg0AAINkFugP/35YwAEJNAAAg2AQAMINAACDZBfoJcDEFDx6RvLAQhIoAEEGoCuAv2XN5YDEJBAA8QN9KMABCTQAAINQHeBfv1RAAISaACBBqDLQC+D5nroxKm9Y3upl0Ajx5JN1ED/+fVlEFbtRR6aF4ieEmhEWawJG+jXlkHtGhrlbcbaa0oZBBpdVmriBvoRqFjruzxYqb3udE2gkWaZRqCRZmQaga7L5gtnVE+XlRqBpuYQNy7c+ivTCLQch0u25so05QT6k589zNZaE+Vt6d3WSe2I+bvjKwQ6lyJX0GuFlWkEWpfDlfrGIyYKazsy/cZtB1dJggValHsb606d+wlrUxpdcYiFW6B1uepSD0yzTEfOdPAcS3a+gZbXHpV6W3XW6AiNbkGR9XpLoJe20pJv79QhqT0ydJ1lugeNHv493/oobzvWS9uq+OTVpS2zJc39xLRcA6sh01VnerA3fLZdHqTUratZ0eI0y3RP66zRNTZaizOJdRsC3QnHEGmW6d7VWaYrJru5lbr406tLm2tgPjS6rjrLtDTH19DEFe2os0zXXmeN7oV1F+8zkM7mVupOoB9qnGGDItO11Fmme5dmjS47081oXdGyNGt07XWW6V50WabzLHXRvjTLdIQ6a/RoPmWWaZn+f6BfeSi+UYZGpusKtEyP+AtAja4h0/HSV7Q7zRpde51lejTnZsh05pkucqizTNdeZ40ezZlzMp1tozuBXhJT7+oj07XUWaZHc1KzRteR6fozWGSVZo2OEOjMMz2aZMh0bo0uPn5lSShVlkim66pzno0uqxoyXbEae1hkW2eZrrfOuWW63GRodCaNLj7+6ZIgagyTRtcY6NZnunfVkOmqM115FQt1luna69ziRldQDZlucaM7gV5cu1CdyjbTQYrWpkxXVg2NrrbR1bWxUGeNjlPnNmW6+nDIdPsaXaizTAcMdNMbXWM7ZLpNjRZomQ4a6OZmuvZ2aHRrGl2os0bH/zC3QZmOkw+ZbkGjC3WW6UZ84daIRgcsiEw3utHFRy8vqkVD/9lsZaYbdNZa5EyHLYhG91rvOlmoc+aNbuJPP2JmOnhEZFqgswh0yzLd0F9OR2t0U1Ii081qdKHOmWe60Re4CJLpZqVEoxvUaIHOvdEtuEpc7ZluYk1kWqDbX+cWZLodV/KssdGNbopMB290J9ALq9Tuq8E1MdNtuhZ+LZluelM0utRAlxzM4qOXFlap9VfsbFyj23fLkioz3ZqyyHRpjS41mIU6Z57pVt70r7JGtywuMi3QM2Q6VKZbfG/WCjLdvr5odKxA//GlhZXJ8Aas8Ru9+IQp7XbDERNSjGDkFldGpkejxGYKdO6ZXjRvSutdf/iEFN0O2/rQyHSEQC+oTLaBjpzphfOmZOK6wyekSB8wh9Zo9IgCXVozBTr3Ri84vi8r1x02IUXKUPkUR6YFWqbryfT84/tyc+1h41MMO05u3ZHpOgL94oLKbLpgOv0Wn7xjil4fxoPH9eXpmkPHpxhihAzTo9FJgS6vmZUG+pnzpzPQopN3TNHTY3hgbl/Orj50fIpBn5ttgGS6nYF++rxpbG3ht3ZM0aPZ7587OXNXHTI+xdZPfO2Wg3K29qJ9UmS4M+UGen5lNpw7jW1ZcNIOKXox9X1zJnPlIeNSDHzKqzfPztyaC/dOkdu2lNjMSgO9/pxpDGH+STukKH3ee+dMZosrvjYuxZYHv3LTbDoev2DvFPlsSJmB/sOL8yvz1Dm7M6wHv7lDihJnvOfYyfRLbHTnkS/fOIt+q8/fO0UOW1FiMysNdMeTZ+9OivtP3D5FWdPdfcx2DHT5weOG9dINsxho1Xl7pWj9PpQa6BfmV2ntWbuR6L4Tt09Rylx3HbMdW7vs4HFDeOH6mWxtxbl7pWjxDpQYzKoDvebM3ejKvSdsn2KUs9x59HYM6tKDxg7h+etmMqjHzt0zRfsWXm4wO4F+sGJPnLEb3bpn3tQUo5nijqMnsS2XHDR2UD+59kC2Zfk5e6Zo2arLrWUNgV59xq6MwN3zpqYY8fi3f2MSQ/v+7LFf8eNrDmRoy87eI0Vr1tv4QHesOn1XRuau46emGNngtx01iaFdPHvsV/zo6gMY1iNn7ZGi6cssPZX1BHrlabsyGnceNzVFt8PeetQkUlw8a0y/H151ACkePnNGikavsSWB7lhx6i6Mxh1zp6TodthbjpxIootmjdniuSv3J9HSM2akaOLSetHJ2gK9/JRdGL3b505J0dWYNx85kUQXzhzTsfmK/enKktOnp2jWonoS6A+ff6Auj56yM6W4bc6UFImj3fT1iXTlgpljNl2+H11ZfNr0FE1ZTo8iWWegO5Z9b2dKceuxfSkSR0u8HzYDPXPZfnRr0WnTUwRfRe8KWXOgH/7uzpTo5mP7UqQMlXgzbPptvHRfRmbBqdNShD3+1ga6Y+l3dqJcNx3Tl2LYcRJvhk2/DZfsy8jMP2VaioBH3tM81h9oAAYP9FVzZgAQkEADCDQAAg0g0AAINIBAAyDQAAg0gEADINAAAg2AQAMg0AACDYBAAwg0AAININAACDQAAg0g0AAINIBAAyDQAAg0gEADINAAAg2AQAMINAACDYBAAwg0AAININAACDQAAg0g0AAINIBAAyDQAAJtCwAEGgCBBhBoAAQaQKABEGgABBpAoAEQaACBBkCgARBoAIEGQKABBBoAgQYQaAAEGgCBBhBoAAQaQKABEGgABBpAoAEQaACBBkCgAQQaAIEGQKABBBoAgQYQaAAEGgCBBhBoAAQaQKABEGgAgbYLACH9D2orVaGvtFS8AAAAAElFTkSuQmCC';
+
 function fixtureArticles(): ConnectedArticle[] {
   const taken = new Set<string>();
   return ARTICLES.map((a, i) =>
@@ -106,7 +110,9 @@ function fixtureArticles(): ConnectedArticle[] {
       tabOf(a.blocks, i === 0 ? 'img_fixture_cover' : undefined),
       taken,
     ),
-  ).filter((a): a is ConnectedArticle => a !== null);
+  )
+    .filter((a): a is ConnectedArticle => a !== null)
+    .map((a) => (a.cover ? { ...a, cover: { ...a.cover, src: FIXTURE_COVER } } : a));
 }
 
 const DOCS: { row: TreeRow; blocks: ArticleBlock[] }[] = [
@@ -311,6 +317,10 @@ export function fixtureReader(
         pages: DESIGN_PAGES.map((pg) => ({ id: pg.id, name: pg.name, kind: null })),
       };
     },
+    async coverImage() {
+      fail();
+      return null;
+    },
     async designTab() {
       fail();
       return { tabId: WIREFRAME_TAB.id, tab: wireframeTab() };
@@ -370,7 +380,7 @@ function wireframeTab(): object {
     id: eid,
     type: 'text',
     label,
-    fontSize,
+    textSize: fontSize,
     ...box,
   });
   const shape = (eid: string, label: string, box: ReturnType<typeof at>) => ({
@@ -378,7 +388,7 @@ function wireframeTab(): object {
     type: 'shape',
     shape: 'rectangle',
     label,
-    fontSize: 18,
+    textSize: 18,
     ...box,
   });
   return {

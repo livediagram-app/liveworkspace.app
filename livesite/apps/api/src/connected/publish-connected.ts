@@ -1,0 +1,83 @@
+// A publish's connected content (docs/specs/050-connected-content/connected-content.md "Publishing", blueprint
+// publish-api.md step 3): every connected source on a published page read again, as the person publishing, before
+// anything is built. A source that can't be read stops the publish with the section's page and the reason; nothing
+// goes live. The covers it read are pictures the site may publish, as the design's own placed pictures are.
+import {
+  isConnected,
+  isCollectionRoute,
+  type ConnectedSection,
+  type Site,
+} from '@livesite/design/site';
+import {
+  CONNECTED_LIMITS,
+  mapLimit,
+  ReadFailure,
+  type ConnectedContent,
+  type ConnectedReader,
+} from '@liveworkspace/connected-content';
+import type { PublishProblem } from '@livesite/api-schema/publish';
+
+const KIND_LABEL: Readonly<Record<ConnectedSection['kind'], string>> = {
+  articles: 'Articles',
+  docs: 'Docs',
+  form: 'Form',
+  design: 'Designs',
+  // The rest of the section kinds never carry a source.
+} as Readonly<Record<string, string>>;
+
+/** The connected sections a publish reads: those on a page it writes (never a collection page's own). */
+export function publishedConnected(site: Site): ConnectedSection[] {
+  const written = new Set(site.pages.filter((p) => !isCollectionRoute(p.route)).map((p) => p.id));
+  return site.sections.filter(
+    (s): s is ConnectedSection => isConnected(s) && written.has(s.pageId),
+  );
+}
+
+export type ConnectedRead = {
+  content: Record<string, ConnectedContent>;
+  problems: PublishProblem[];
+  /** The picture addresses the content draws (article covers). */
+  pictures: string[];
+};
+
+export async function readConnected(
+  site: Site,
+  reader: ConnectedReader | null,
+): Promise<ConnectedRead> {
+  const sections = publishedConnected(site);
+  const content: Record<string, ConnectedContent> = {};
+  const problems: PublishProblem[] = [];
+  const pictures = new Set<string>();
+  if (!sections.length) return { content, problems, pictures: [] };
+  const routeOf = new Map(site.pages.map((p) => [p.id, p.route] as const));
+  await mapLimit(sections, CONNECTED_LIMITS.concurrency, async (section) => {
+    const route = routeOf.get(section.pageId) ?? null;
+    const where = route === '/' ? 'the home page' : (route ?? 'a page');
+    const name = section.source.name || 'its source';
+    const stop = (reason: string) =>
+      problems.push({
+        code: 'connected_unreadable',
+        route,
+        message: `The ${KIND_LABEL[section.kind]} section on ${where} couldn't read ${name}. ${reason}`,
+        blocking: true,
+      });
+    if (!reader) {
+      stop('Sign in to publish connected content.');
+      return;
+    }
+    try {
+      const read = await reader.read({ ...section.source, name: section.source.name });
+      content[section.id] = read;
+      if (read.kind === 'articles')
+        for (const a of read.articles)
+          if (a.cover && !a.cover.src.startsWith('data:')) pictures.add(a.cover.src);
+    } catch (err) {
+      stop(
+        err instanceof ReadFailure
+          ? `${err.message} Open it, or disconnect the section.`
+          : 'Try again.',
+      );
+    }
+  });
+  return { content, problems, pictures: [...pictures] };
+}

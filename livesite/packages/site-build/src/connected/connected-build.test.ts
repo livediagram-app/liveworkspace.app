@@ -147,7 +147,7 @@ describe('a build with connected content', () => {
       expect.arrayContaining(['journal/feed.xml', 'help/search.json', '_host/forms.json']),
     );
     expect(JSON.parse(files.find((f) => f.path === '_host/forms.json')!.body)).toEqual({
-      codes: [FORM_CODE],
+      forms: { [FORM_CODE]: { multi: [], numbers: [], ticks: ['q_terms'] } },
     });
     expect(Object.keys(manifest.connected ?? {}).sort()).toEqual(['sd', 'sf', 'sg', 'sn']);
     const sitemap = files.find((f) => f.path === 'sitemap.xml')!.body;

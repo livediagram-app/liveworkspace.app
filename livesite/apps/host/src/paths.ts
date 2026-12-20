@@ -6,6 +6,8 @@ export type Resolved =
   | { kind: 'font'; sha: string }
   | { kind: 'report' }
   | { kind: 'host-css' }
+  | { kind: 'form'; code: string }
+  | { kind: 'hidden' }
   | { kind: 'redirect'; to: string }
   | { kind: 'bad' };
 
@@ -24,6 +26,10 @@ export function resolvePath(pathname: string): Resolved {
   if (segments.some((s) => s === '..' || s === '.')) return { kind: 'bad' };
   if (path === '/.well-known/report') return { kind: 'report' };
   if (path === '/_host/host.css') return { kind: 'host-css' };
+  // The host's own files in a build (the forms it may pass on) are never served.
+  if (path.startsWith('/_host/')) return { kind: 'hidden' };
+  const form = /^\/_form\/([A-Za-z0-9]{1,64})$/.exec(path);
+  if (form) return { kind: 'form', code: form[1]! };
   const media = /^\/_media\/([0-9a-f]{64})(?:\/(\d{1,4}))?$/.exec(path);
   if (media) return { kind: 'media', sha: media[1]!, width: media[2] ? Number(media[2]) : null };
   const font = /^\/_fonts\/([0-9a-f]{64})\.woff2$/.exec(path);

@@ -1435,6 +1435,72 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     auth: 'account',
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },
+  // ---- Connected content (docs/specs/050-connected-content) ----
+  {
+    method: 'GET',
+    path: '/connected/items',
+    segment: 'connected',
+    tag: 'Designs',
+    summary:
+      'The caller’s items another app holds, of one kind (`kind`: `articles`, `docs`, `form` or `design`), most recent first, through the index’s own list and search (`q`, `folder`): each with its app, name and what it holds. Articles also list the folders that hold them. Signed in only.',
+    auth: 'account',
+    statuses: [200, 400, 401, 403, 405, 503],
+  },
+  {
+    method: 'GET',
+    path: '/connected/forms',
+    segment: 'connected',
+    tag: 'Designs',
+    summary:
+      'A liveplanner plan’s forms (`planId`), each with its public code and whether it takes answers, read with the caller’s own grant. Signed in only.',
+    auth: 'account',
+    statuses: [200, 400, 401, 403, 404, 405, 503],
+  },
+  {
+    method: 'GET',
+    path: '/connected/design-pages',
+    segment: 'connected',
+    tag: 'Designs',
+    summary:
+      'A livedesign design’s pages (`designId`), by id, name and kind, read with the caller’s own grant. Signed in only.',
+    auth: 'account',
+    statuses: [200, 400, 401, 403, 404, 405, 503],
+  },
+  {
+    method: 'GET',
+    path: '/connected/wireframe',
+    segment: 'connected',
+    tag: 'Designs',
+    summary:
+      'One livedesign wireframe page’s elements (`designId`, `pageId`) as Start a Site’s From a livedesign Wireframe reads them: each element’s box, words and their size. Signed in only.',
+    auth: 'account',
+    statuses: [200, 400, 401, 403, 404, 405, 503],
+  },
+  {
+    method: 'GET',
+    path: '/connected/picture',
+    segment: 'connected',
+    tag: 'Designs',
+    summary:
+      'An article’s cover picture for the editor (`item`, `image`): only the picture the article’s own cover names, read with the caller’s grant on the article. Signed in only.',
+    auth: 'account',
+    statuses: [200, 400, 401, 403, 404, 405, 503],
+  },
+  {
+    method: 'POST',
+    path: '/connected/read',
+    segment: 'connected',
+    tag: 'Designs',
+    summary:
+      'Reads one source as the caller (`source`: its kind, item and, for a form or a design, which part) and answers it shaped for drawing: an article’s title, date, author, cover, reading time and body; a knowledgebase’s pages; a form’s questions; a design’s pages as SVG pictures. Nothing is kept. Signed in only.',
+    auth: 'account',
+    requestSchema: {
+      type: 'object',
+      properties: { source: { type: 'object' } },
+      required: ['source'],
+    },
+    statuses: [200, 400, 401, 403, 404, 405, 409, 503],
+  },
   {
     method: 'GET',
     path: '/preferences',

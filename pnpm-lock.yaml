@@ -7125,6 +7125,9 @@ importers:
       '@liveworkspace/community':
         specifier: workspace:^
         version: link:../../../packages/community
+      '@liveworkspace/connected-content':
+        specifier: workspace:^
+        version: link:../../../packages/connected-content
       '@liveworkspace/drive':
         specifier: workspace:*
         version: link:../../../packages/drive

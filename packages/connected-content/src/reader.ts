@@ -1,7 +1,7 @@
 // Reading another app's item for display, as the person (reads-and-publish.md "The reader"): the person's own grant
 // from the index, then the item's app's existing reads with that grant. Everything it reaches is passed in, so a
 // Worker binds the index and the apps, and tests pass fakes. It never holds a key of another app.
-import { articleOf, type ArticleItem } from './articles';
+import { articleOf, coverOf, type ArticleItem } from './articles';
 import { docsPagesOf, docsTree, type TreeRow } from './docs';
 import { formOf, type PublicFormAnswer } from './forms';
 import {
@@ -39,6 +39,9 @@ export type ConnectedReader = {
   /** A design's first tab as stored (its pages and elements), for Start a Site's From a livedesign Wireframe. */
   designTab(designId: string): Promise<{ tabId: string; tab: object }>;
   read(source: SourceRef & { name?: string }): Promise<ConnectedContent>;
+  /** The picture id of an article's cover, read with the person's grant, or null when it has none: what the editor
+   *  may show of the media service for that article. */
+  coverImage(itemId: string): Promise<string | null>;
 };
 
 type IndexItem = {
@@ -450,6 +453,17 @@ export function connectedReader(deps: ReaderDeps): ConnectedReader {
     },
 
     designTab: async (designId) => designTabWith(designId, await grantFor(designId, 'design')),
+
+    async coverImage(itemId) {
+      const grant = await grantFor(itemId, 'article');
+      const first = (await itemTabs('livedocuments', itemId, grant, 'article'))[0];
+      if (!first) return null;
+      const cover = coverOf(
+        await tabOf('livedocuments', itemId, first.id, grant, 'article'),
+        itemId,
+      );
+      return cover ? (/\/api\/images\/([^/?#]+)/.exec(cover.src)?.[1] ?? null) : null;
+    },
 
     async read(source) {
       const name = source.name ?? '';

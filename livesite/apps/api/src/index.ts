@@ -52,6 +52,7 @@ import { handleTeams } from './routes/teams';
 import { handleLibrary } from './routes/library';
 import { handleTrash } from './routes/trash';
 import { handleAsk } from './routes/ask';
+import { handleConnected } from './routes/connected';
 import { handleSiteAi } from './routes/site-ai';
 import { resolveWorkbenchSession } from './auth/workbench-session';
 import { workbenchRefusal } from './auth/workbench-confinement';
@@ -348,6 +349,9 @@ async function routeApiRequest(
     // Describing with AI (docs/specs/030-site/site-ai.md): a section or a first site from the person's words.
     case 'site-ai':
       return await handleSiteAi(ctx);
+    // Connected content (docs/specs/050-connected-content): another app's item read for a site, as the person.
+    case 'connected':
+      return await handleConnected(ctx);
     case 'preferences':
       return await handlePreferences(ctx);
     case 'participants':

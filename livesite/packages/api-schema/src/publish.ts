@@ -161,6 +161,9 @@ export type PublishStatus = {
   sitesDomain: string;
   /** Pages left out until connected content fills them. */
   skipped: string[];
+  /** The live build's connected sections and the version of what each drew (docs/specs/050-connected-content
+   *  "Publishing"): the editor counts each whose source has changed since as one more change to publish. */
+  connected?: Record<string, string>;
 };
 
 export type PublishProblem = {
