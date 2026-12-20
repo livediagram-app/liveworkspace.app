@@ -48,7 +48,7 @@ describe('createDesignInPlace', () => {
     api.apiCreateDesign.mockResolvedValue({} as never);
   });
 
-  it('makes a blank that opens on the editor’s start, in the asked folder', async () => {
+  it('makes a tab with an empty wireframe page and no site, which opens on Start a Site, in the asked folder', async () => {
     const id = await createDesignInPlace('user_1', {
       folderId: 'f1',
       teamId: null,
@@ -59,8 +59,10 @@ describe('createDesignInPlace', () => {
     expect(owner).toBe('user_1');
     expect(made).toMatchObject({ id, name: UNTITLED_DESIGN_NAME, folderId: 'f1', teamId: null });
     expect(made.tabs).toHaveLength(1);
-    expect(made.tabs?.[0]?.templateChosen).toBeUndefined();
+    // The fork's own start is decided (new-design-route.md "What /new makes"): Start a Site asks instead.
+    expect(made.tabs?.[0]?.templateChosen).toBe(true);
     expect(made.tabs?.[0]?.elements).toEqual([]);
+    expect(made.tabs?.[0]?.site).toBeUndefined();
   });
 
   it('makes the asked template as /new makes it', async () => {
