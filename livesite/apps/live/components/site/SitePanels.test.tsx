@@ -54,7 +54,6 @@ vi.mock('./comments/useSiteCommentKeys', () => ({
 vi.mock('./pages/SitePagesSheet', () => ({ SitePagesSheet: stub('pages-sheet') }));
 vi.mock('./style/StylePanel', () => ({ StylePanel: stub('style') }));
 vi.mock('./RemixSheet', () => ({ RemixSheet: stub('remix') }));
-vi.mock('./SectionLibraryPanel', () => ({ SectionLibraryPanel: stub('sections') }));
 vi.mock('./SiteDesignPanel', () => ({ SiteDesignPanel: stub('design') }));
 vi.mock('./CompareBar', () => ({ CompareBar: stub('compare') }));
 vi.mock('./connected/ConnectContentSheet', () => ({ ConnectContentSheet: stub('connect') }));
@@ -112,7 +111,6 @@ describe('the right panel', () => {
     expect(has('design')).toBe(false);
     for (const [panel, stubName] of [
       ['style', 'style'],
-      ['sections', 'sections'],
       ['connect', 'connect'],
     ] as const) {
       act(() => setSiteEditor({ panel, selection: null }));
@@ -129,7 +127,7 @@ describe('the right panel', () => {
     ctx.canEdit = false;
     setSiteEditor({ panel: 'style', selection: { sectionId: 's1' } });
     render(<SitePanels />);
-    for (const n of ['style', 'sections', 'connect', 'design']) expect(has(n)).toBe(false);
+    for (const n of ['style', 'connect', 'design']) expect(has(n)).toBe(false);
   });
 
   it('keeps the lane free on a wide window, and shows Compare while it is held', () => {
