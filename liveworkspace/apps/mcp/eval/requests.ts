@@ -341,7 +341,27 @@ export const REQUESTS: readonly EvalRequest[] = [
   {
     id: 'edit-site',
     ask: 'Add a Contact page to the Bakery website.',
-    expect: [e('livesite', 'change_pages', BAKERY)],
+    expect: [e('livesite', 'change_site', BAKERY)],
+  },
+  {
+    id: 'site-section',
+    ask: 'Put a testimonials section under the hero on the Bakery website’s home page.',
+    expect: [e('livesite', 'change_site', BAKERY)],
+  },
+  {
+    id: 'site-theme',
+    ask: 'Give the Bakery website a darker theme with rounder corners.',
+    expect: [e('livesite', 'change_site', BAKERY)],
+  },
+  {
+    id: 'site-read',
+    ask: 'What pages does the Bakery website have, and is it live?',
+    expect: [e('livesite', 'read_design', BAKERY)],
+  },
+  {
+    id: 'site-publish',
+    ask: 'Publish the Bakery website.',
+    expect: [e('livesite', 'publish_site', BAKERY)],
   },
   {
     id: 'kb-write',

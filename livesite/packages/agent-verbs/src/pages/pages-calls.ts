@@ -21,7 +21,7 @@ type PagesDoor = 'mcp' | 'cli';
 
 const designPath = (id: string) => `/designs/${encodeURIComponent(id)}`;
 
-const refusedBy = (err: unknown): PagesRefused => {
+export const refusedBy = (err: unknown): PagesRefused => {
   if (err instanceof ApiError && err.status < 500) {
     let body: { message?: unknown; change?: unknown } = {};
     try {

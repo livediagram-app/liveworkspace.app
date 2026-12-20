@@ -4,7 +4,9 @@
 // here, with the new number and why, rather than in silence. Raised to 101,000 for 3D model pages (Work Tracker 1575:
 // change_pages' model change and its parts, 100,838 after trimming their descriptions). livedesign raised
 // its own to 101,100 when update_design's rev and find_designs' count were reworded; livesite, without model
-// pages, stays well within 101,000 after the same rewording.
+// pages, stays well within 101,000 after the same rewording. Raised to 104,000 for the site tools (change_site and
+// publish_site, the site view and create_design's site; docs/specs/024-agents/site-for-agents.md): 103,680 after
+// folding change_site's per-op fields into one line on its op rather than a field each.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -15,7 +17,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 101_000;
+export const TOOL_LIST_BUDGET_BYTES = 104_000;
 const SCHEMA_RESOURCE = 'livesite://schema/elements';
 
 type Listed = {

@@ -8,18 +8,19 @@ import {
   type TabResponse,
   type TabViewName,
 } from '@livesite/api-schema';
-import { ApiError, apiJson, apiText } from './api';
+import { ApiError, apiJson, apiText, clientFor } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { tabPreview } from './image-result';
 import { laidOutPagesOf, type LaidOutPage, type Tab } from '@livesite/design';
 import { resolvePage } from '@livesite/edit-operations';
 import { READ_DESIGN_DEFAULT_BUDGET, listedTabsOf } from '@livesite/agent-verbs/mcp';
+import { siteViewOf } from '@livesite/agent-verbs';
 import { deepLink, errorResult, textResult, viewResult, type ToolResult } from './tool-helpers';
 
 type ReadDesignArgs = {
   designId: string;
   tabId?: string;
-  view?: TabViewName | 'components';
+  view?: TabViewName | 'components' | 'site';
   budget?: number;
   only?: string;
   ref?: string;
@@ -79,11 +80,10 @@ export async function readDesign(
   token: string,
   args: ReadDesignArgs,
 ): Promise<ToolResult> {
-  const view = args.view ?? 'outline';
   const budget = args.budget ?? READ_DESIGN_DEFAULT_BUDGET;
   const asJson = args.format === 'json';
   console.info('[mcp] read_design', {
-    view: asJson ? 'json' : view,
+    view: asJson ? 'json' : (args.view ?? 'default'),
     image: args.image === true,
     budget,
   });
@@ -107,12 +107,41 @@ export async function readDesign(
     return errorResult(
       `No tab "${tabId}" in this site. Tabs: ${tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`,
     );
-  if (view === 'components') return componentsResult(env, token, design, tabs, budget);
+  if (args.view === 'components') return componentsResult(env, token, design, tabs, budget);
   const tabPath = `/designs/${encodeURIComponent(design.id)}/tabs/${encodeURIComponent(tabId)}`;
   const auth = { env, token, designId: design.id };
 
+  // The site view (docs/specs/024-agents/site-for-agents.md "The site view"): asked for, or the default on a tab
+  // holding a site. Read from the plain tab, which the preview reuses.
+  let held: TabResponse | null = null;
+  if (args.view === 'site' || (args.view === undefined && !asJson)) {
+    held = await apiJson<TabResponse>(env, token, tabPath);
+    if (held.tab.site || args.view === 'site') {
+      const read = await siteViewOf(clientFor(env, token), design.id, held.tab, {
+        budget,
+        ...(args.ref !== undefined ? { ref: args.ref } : {}),
+      });
+      if (!read.ok) return errorResult(read.message);
+      const result = viewResult(read.text, {
+        id: design.id,
+        name: design.name,
+        tab: { id: tabId, name: summary.name, rev: read.rev, view: 'site' },
+        tabs,
+        url: deepLink(env, design.id),
+      });
+      if (!args.image) return result;
+      const page = pageAsked(held.tab, args.page);
+      if (typeof page === 'string') return errorResult(page);
+      return {
+        ...result,
+        content: [...result.content, ...(await tabPreview(held.tab, auth, page))],
+      };
+    }
+  }
+  const view: TabViewName = args.view ?? 'outline';
+
   if (asJson) {
-    const { tab } = await apiJson<TabResponse>(env, token, tabPath);
+    const { tab } = held ?? (await apiJson<TabResponse>(env, token, tabPath));
     const result = textResult({
       id: design.id,
       name: design.name,
@@ -132,7 +161,7 @@ export async function readDesign(
     // The view and, for the preview, the plain tab, in parallel (VW48).
     [read, plain] = await Promise.all([
       apiText(env, token, `${tabPath}?${viewQuery(args, view, budget)}`),
-      args.image ? apiJson<TabResponse>(env, token, tabPath) : null,
+      args.image ? (held ?? apiJson<TabResponse>(env, token, tabPath)) : null,
     ]);
   } catch (err) {
     const refused = refusedView(err);

@@ -13,5 +13,6 @@ changes and discusses a design, alone or beside people editing it live. The fron
 - ./design-views.md - when an agent reads a tab as text: refs, the outline and the other views, budgets
 - ./edit-operations.md - when an agent edits elements: the operation vocabulary, selectors, placement, errors
 - ./pages-for-agents.md - when an agent reads or makes pages (logo, wireframe, photo)
+- ./site-for-agents.md - when an agent reads or changes a site's model: the site view, change_site, publish_site
 - ./page-lint.md - when checking a tab's text fits without looking at it: the findings, their codes and output
 - ./blueprints/README.md - when implementing an agents spec from its blueprint

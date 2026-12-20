@@ -99,6 +99,22 @@ function okResponse(request: Request): Response {
       changesetId: null,
     });
   }
+  // A site edit and the Publish panel's status (docs/specs/024-agents/site-for-agents.md).
+  if (path.endsWith('/site'))
+    return json({ tab: { id: 't_1', rev: 2 }, lines: [], pages: [], checks: [] });
+  if (path.includes('/publish')) {
+    const status = {
+      state: 'live',
+      address: null,
+      changes: 0,
+      can: { publish: true, manage: true, signedIn: true },
+    };
+    return json(
+      path.endsWith('/publish') && request.method === 'POST'
+        ? { type: 'done', status, warnings: [] }
+        : status,
+    );
+  }
   // Tab writes are changesets and the tab name route (docs/specs/024-agents/agent-changesets.md).
   if (path.endsWith('/changesets')) {
     return json({
@@ -190,7 +206,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('registerTools', () => {
-  it('registers the twenty-seven documented tools, each with a description', () => {
+  it('registers the twenty-nine documented tools, each with a description', () => {
     const { registered } = harness();
     expect(registered.map((r) => r.name).sort()).toEqual([
       'add_tab',
@@ -198,6 +214,7 @@ describe('registerTools', () => {
       'change_components',
       'change_pages',
       'change_rules',
+      'change_site',
       'change_tabs',
       'change_threads',
       'create_design',
@@ -209,6 +226,7 @@ describe('registerTools', () => {
       'list_templates',
       'list_threads',
       'list_trash',
+      'publish_site',
       'read_design',
       'rename_design',
       'restore_design',
@@ -348,6 +366,10 @@ describe('tool annotations', () => {
     change_pages: 'destructive',
     // docs/specs/015-api/mcp-server.md §4.9e: a make removes elements, a patch rewrites every instance.
     change_components: 'destructive',
+    // docs/specs/024-agents/site-for-agents.md: change_site removes pages and sections; publish_site replaces what
+    // visitors see, and unpublish takes it down.
+    change_site: 'destructive',
+    publish_site: 'destructive',
   };
 
   it('gives every tool one of the three documented presets', () => {
@@ -428,9 +450,11 @@ describe('tool annotations', () => {
       'change_components',
       'change_pages',
       'change_rules',
+      'change_site',
       'change_threads',
       'delete_design',
       'delete_image',
+      'publish_site',
       'share_design',
       'update_design',
     ]);

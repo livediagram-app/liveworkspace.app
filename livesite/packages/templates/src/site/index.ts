@@ -7,3 +7,7 @@ export * from './section-library';
 export * from './section-samples';
 export * from './site-template';
 export * from './sites';
+export * from './connect-actions';
+export * from './disconnect';
+export * from './library-edits';
+export * from './site-start';

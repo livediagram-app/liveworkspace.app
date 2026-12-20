@@ -11,6 +11,7 @@ vi.mock('./image-result', () => ({
 }));
 
 import type { Env } from '@liveworkspace/mcp-kit/env';
+import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesite/templates/site';
 import { readDesign, revFromEtag } from './read-design';
 
 // read_design reads a view (docs/specs/015-api/mcp-server.md §4.2; docs/specs/024-agents/
@@ -29,7 +30,7 @@ const OUTLINE = 'tab t1 "Plan" · 1 element: 1 box · rev 41\ntext a';
 
 type Answer = Response | (() => Response);
 
-function api(answers: { view?: Answer; doc?: unknown } = {}) {
+function api(answers: { view?: Answer; doc?: unknown; tab?: unknown; publish?: Answer } = {}) {
   const requests: URL[] = [];
   const env = {
     API: {
@@ -40,7 +41,11 @@ function api(answers: { view?: Answer; doc?: unknown } = {}) {
           const view = answers.view ?? new Response(OUTLINE, { headers: { ETag: 'W/"41"' } });
           return typeof view === 'function' ? view() : view;
         }
-        if (/\/tabs\/[^/]+$/.test(url.pathname)) return Response.json({ tab: TAB });
+        if (url.pathname.endsWith('/publish')) {
+          const p = answers.publish ?? Response.json({}, { status: 503 });
+          return typeof p === 'function' ? p() : p;
+        }
+        if (/\/tabs\/[^/]+$/.test(url.pathname)) return Response.json({ tab: answers.tab ?? TAB });
         return Response.json({ design: answers.doc ?? LIVE_DOC });
       },
     },
@@ -76,9 +81,10 @@ describe('readDesign', () => {
       tabs: LIVE_DOC.tabs,
       url: 'https://www.livesite.app/design/d1',
     });
+    // One plain read, to see whether the tab holds a site (whose view is the default there, site-for-agents.md).
     expect(
-      requests.some((r) => /\/tabs\/t1$/.test(r.pathname) && !r.searchParams.has('view')),
-    ).toBe(false);
+      requests.filter((r) => /\/tabs\/t1$/.test(r.pathname) && !r.searchParams.has('view')),
+    ).toHaveLength(1);
   });
 
   it('passes the view and its arguments through', async () => {
@@ -290,5 +296,45 @@ describe('readDesign view components', () => {
     await expect(
       readDesign(down.env, 'tok', { designId: 'd1', view: 'components' }),
     ).rejects.toThrow();
+  });
+});
+
+// The site view (docs/specs/024-agents/site-for-agents.md "The site view").
+describe('readDesign, a site', () => {
+  const site = buildSiteFromTemplate(SITE_TEMPLATES.find((t) => t.id === 'bakery')!);
+  const SITE_TAB = { ...TAB, site };
+  const STATUS = {
+    state: 'live',
+    address: { url: 'https://harbour.livesite.app' },
+    changes: 0,
+    can: { publish: true, manage: true, signedIn: true },
+  };
+
+  it('reads a tab holding a site as its site view by default, with the publish state', async () => {
+    quiet();
+    const { env, requests } = api({ tab: SITE_TAB, publish: () => Response.json(STATUS) });
+    const result = await readDesign(env, 'tok', { designId: 'd1' });
+    expect(requests.some((r) => r.searchParams.has('view'))).toBe(false);
+    const text = (result.content[0] as { text: string }).text;
+    expect(text).toMatch(/^site "Harbour/);
+    expect(text).toContain('publishing: live at https://harbour.livesite.app');
+    expect(result.structuredContent).toMatchObject({ tab: { id: 't1', rev: 41, view: 'site' } });
+  });
+
+  it('reads one page by ref, and names the pages when a ref names none', async () => {
+    quiet();
+    const { env } = api({ tab: SITE_TAB });
+    const page = await readDesign(env, 'tok', { designId: 'd1', view: 'site', ref: '/' });
+    expect((page.content[0] as { text: string }).text).toMatch(/^page 1 /);
+    const none = await readDesign(env, 'tok', { designId: 'd1', view: 'site', ref: '/nowhere' });
+    expect(none.isError).toBe(true);
+    expect((none.content[0] as { text: string }).text).toContain('No page or section "/nowhere"');
+  });
+
+  it('says how to start one on a tab with no site', async () => {
+    quiet();
+    const { env } = api();
+    const result = await readDesign(env, 'tok', { designId: 'd1', view: 'site' });
+    expect((result.content[0] as { text: string }).text).toContain('This tab has no site yet.');
   });
 });

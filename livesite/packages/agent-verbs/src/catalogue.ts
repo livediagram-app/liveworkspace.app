@@ -49,6 +49,7 @@ import { tabLint, tabLs, tabView } from './verbs/tab';
 import { tabFolder } from './verbs/tab-folder';
 import { tabStyle } from './verbs/tab-style';
 import { pagesVerbs } from './verbs/pages';
+import { siteModelVerbs } from './verbs/site-model';
 import { workbenchOpen, workbenchPair } from './verbs/workbench';
 import { folderCreate, folderLs } from './verbs/folder';
 import { ruleVerbs } from './rules';
@@ -64,6 +65,7 @@ export const VERBS: readonly Verb[] = [
   designRestore,
   designArchive,
   designUnarchive,
+  ...siteModelVerbs,
   tabLs,
   tabView,
   tabLint,
@@ -122,7 +124,7 @@ export const VERBS: readonly Verb[] = [
 export const RESOURCES: readonly { name: string; alias?: string; summary: string }[] = [
   {
     name: 'site',
-    summary: 'Sites: find, read, create, rename, share, archive and remove them',
+    summary: 'Sites: find, read, change, publish, create, share and remove them',
   },
   { name: 'folder', summary: 'Folders: their paths and ids, and a new one' },
   { name: 'tab', summary: 'Tabs: their views, their lint, and what changed' },

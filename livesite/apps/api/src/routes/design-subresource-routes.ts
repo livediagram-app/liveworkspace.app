@@ -13,6 +13,7 @@ import { handleTabDelta } from './tab-delta-route';
 import { TAB_DELTA_SEGMENT } from '@liveworkspace/api-schema/tab-delta';
 import { handleTabRename } from './tab-name-route';
 import { handleTabPages } from './tab-pages-route';
+import { handleTabSite } from './tab-site-route';
 import { authorOf, handleChangesetRoutes, refreshAfterRead } from './changesets';
 import { SOMEONE, asTabWriter, writerOf } from '@liveworkspace/automations/room';
 import { handleAutomationRoutes } from './automation-routes';
@@ -72,6 +73,15 @@ export async function handleDesignSubresources(ctx: DesignRouteContext): Promise
     ctx.request.method === 'POST'
   ) {
     return handleTabPages(ctx, segments[2]!, segments[4]!);
+  }
+  // /api/designs/<id>/tabs/<tabId>/site: an agent's site changes (docs/specs/024-agents/site-for-agents.md).
+  if (
+    segments.length === 6 &&
+    segments[3] === 'tabs' &&
+    segments[5] === 'site' &&
+    ctx.request.method === 'POST'
+  ) {
+    return handleTabSite(ctx, segments[2]!, segments[4]!);
   }
   if (
     segments.length === 6 &&

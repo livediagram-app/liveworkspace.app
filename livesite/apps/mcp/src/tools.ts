@@ -64,6 +64,8 @@ import {
   mcpShareDesign,
 } from '@livesite/agent-verbs/mcp';
 import { registerTabTools } from './tab-tools';
+import { registerSiteTools, siteRefusalText } from './site-tools';
+import { changeSiteTab } from '@livesite/agent-verbs';
 import { registerStyleTools } from './style-tools';
 import { registerViewTool, VIEW_TOOL_META } from './view-tab';
 import { changesetErrorText, isChangesetRefusal } from './changeset-client';
@@ -73,6 +75,8 @@ export function registerTools(server: McpServer, env: Env): void {
   registerPagesTools(server, env);
   // The design's component library (docs/specs/015-api/mcp-server.md §4.9e).
   registerComponentsTools(server, env);
+  // A site's model, its pages, sections, theme and publishing (docs/specs/015-api/mcp-server.md §4.9h).
+  registerSiteTools(server, env);
   // The user's image gallery, for image elements (docs/specs/015-api/mcp-server.md §4.5b).
   registerImageTools(server, env);
   registerTool(server, env, mcpFindDesigns, async (args, extra) => {
@@ -112,6 +116,8 @@ export function registerTools(server: McpServer, env: Env): void {
     mcpCreateDesign,
     async (args, extra) => {
       const token = requireToken(extra);
+      // A website (docs/specs/024-agents/site-for-agents.md "Make"): one tab, its site started as Start a Site does.
+      if (args.site) return createSite(env, token, args.name, args.site, args.markUsed);
       // An imageId names a picture in the caller's gallery (docs/specs/009-elements/images.md "Agents").
       const imageIssue = await imageIdIssue(env, token, args);
       if (imageIssue) return errorResult(imageIssue);
@@ -411,4 +417,49 @@ export function registerTools(server: McpServer, env: Env): void {
 
   // The interactive view's own call (docs/specs/015-api/mcp-server.md "Interactive view (MCP Apps)").
   registerViewTool(server, env);
+}
+
+// create_design with `site`: a new item of one tab, then change_site's start on it (a template, blank, or described),
+// so a site is made the one way the editor's Start a Site makes it.
+async function createSite(
+  env: Env,
+  token: string,
+  name: string,
+  site: { template?: string; blank?: true; describe?: string },
+  markUsed: boolean | undefined,
+) {
+  const ways = [site.template !== undefined, site.blank === true, site.describe !== undefined];
+  if (ways.filter(Boolean).length !== 1)
+    return errorResult('site takes one of template, blank or describe.');
+  const id = crypto.randomUUID();
+  const tab = buildTab(crypto.randomUUID(), 'Site', [], undefined, undefined);
+  const { design: created } = await apiJson<{ design?: LiveDoc }>(env, token, '/designs', {
+    method: 'POST',
+    body: JSON.stringify({
+      id,
+      name,
+      tabs: [tab],
+      source: 'mcp',
+      intent: creationIntentOf(tab),
+      ...(markUsed !== undefined ? { markUsed } : {}),
+    }),
+  });
+  const api = clientFor(env, token);
+  const done = await changeSiteTab(api, id, tab.id, [{ op: 'start', ...site, name }], 'mcp');
+  if (!done.ok)
+    return errorResult(
+      `The site was made (${id}), but starting it was refused: ${siteRefusalText(done)} Start it with change_site.`,
+    );
+  return textResult({
+    id,
+    designId: id,
+    name,
+    tabCount: 1,
+    tabIds: [tab.id],
+    folder: await createdFolderLabel(api, created, 'create_design'),
+    rev: done.tab.rev,
+    url: deepLink(env, id),
+    lint: [],
+    site: { lines: [...done.lines, ...done.checks], pages: done.pages },
+  });
 }

@@ -54,6 +54,19 @@ const PAGES = {
   ],
   changesetId: null,
 };
+// What the site route answers (docs/specs/024-agents/site-for-agents.md), and the Publish panel's status.
+const SITE = {
+  tab: { id: 't1', rev: 4 },
+  lines: ['+ page p2 /menu "Menu"'],
+  pages: [{ place: 1, id: 'p1', route: '/', title: 'Home', sections: 3, home: true }],
+  checks: [],
+};
+const STATUS = {
+  state: 'live',
+  address: { url: 'https://harbour.livesite.app' },
+  changes: 0,
+  can: { publish: true, manage: true, signedIn: true },
+};
 const LIVE_DOC = {
   id: 'd1',
   name: 'Roadmap',
@@ -202,6 +215,13 @@ async function api(request: Request): Promise<Response> {
   if (path.endsWith('/share'))
     return json({ link: { code: 'abc', role: 'view', expiresAt: null } });
   if (path.endsWith('/pages')) return json(PAGES);
+  if (path.endsWith('/site')) return json(SITE);
+  if (path.endsWith('/publish') || path.endsWith('/publish/unpublish'))
+    return json(
+      request.method === 'POST' && path.endsWith('/publish')
+        ? { type: 'done', status: STATUS, warnings: [] }
+        : STATUS,
+    );
   if (path.endsWith('/changesets')) return json(CHANGESET);
   if (path.endsWith('/name')) return json({ tab: { id: 't1', name: 'Renamed', orderIndex: 0 } });
   if (path.endsWith('/components')) return json({ components: [MAIN] });
@@ -295,6 +315,19 @@ const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, 
     args: { designId: 'd1', changes: [{ op: 'add', kind: 'wireframe', layout: 'title' }] },
   },
   { tool: 'read_design', output: 'readDesignOutput', args: { designId: 'd1', view: 'components' } },
+  { tool: 'read_design', output: 'readDesignOutput', args: { designId: 'd1', view: 'site' } },
+  {
+    tool: 'change_site',
+    output: 'changeSiteOutput',
+    args: { designId: 'd1', changes: [{ op: 'add_page', title: 'Menu' }] },
+  },
+  {
+    tool: 'create_design',
+    output: 'createDesignOutput',
+    args: { name: 'Bakery', site: { template: 'bakery' } },
+  },
+  { tool: 'publish_site', output: 'publishSiteOutput', args: { designId: 'd1', name: 'harbour' } },
+  { tool: 'publish_site', output: 'publishSiteOutput', args: { designId: 'd1', unpublish: true } },
   {
     tool: 'change_components',
     output: 'changeComponentsOutput',
@@ -389,9 +422,10 @@ describe('tool output schemas', () => {
       } else if (view.success) {
         const { tab, ...rest } = structured as { tab: { text: string; view: string } };
         const { text, view: _view, ...tabMeta } = tab;
-        const [viewText, line, ...extra] = first!.text.split('\n');
-        expect([viewText, extra]).toEqual([text, []]);
-        expect(JSON.parse(line!)).toEqual({ ...rest, tab: tabMeta });
+        // The view's text may run over lines (the site view does); the meta is the last line.
+        const at = first!.text.lastIndexOf('\n');
+        expect(first!.text.slice(0, at)).toBe(text);
+        expect(JSON.parse(first!.text.slice(at + 1))).toEqual({ ...rest, tab: tabMeta });
       } else if (tool === 'view_live') {
         // Its one line never carries the ticket (docs/specs/015-api/mcp-server.md "Live updates").
         expect(first!.text).toBe('Opened live updates for the interactive view.');

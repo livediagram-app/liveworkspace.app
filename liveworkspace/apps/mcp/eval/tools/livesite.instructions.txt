@@ -1,4 +1,8 @@
 Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livesite sites. A site is one website: its pages laid out at three breakpoints, Desktop, Tablet and Phone, in a theme. An archived site is its owner's alone: it can't be read or changed until unarchive_design moves it out, and find_designs lists archived sites only with archived true.
+A website is the site model on a tab: its pages (routes), each a stack of sections from the Section Library, a header
+and a footer, a Theme Studio theme, connected content and publishing. create_design with site {template, blank or
+describe} makes one; read_design reads it as its site view (the default on such a tab; ref one page or section for its
+node ids); change_site changes it as the editor does, many changes as one edit; publish_site publishes or unpublishes it.
 A site holds tabs, and each tab holds its pages as wireframe pages, each framed as the device of a breakpoint: browser
 for Desktop, ipad for Tablet, iphone for Phone. change_pages adds, changes, lays out (from a ready-made layout), moves,
 copies and deletes them and answers each page's rectangle on the canvas, where update_design puts elements. A new site

@@ -8118,6 +8118,9 @@ importers:
       '@livesite/design':
         specifier: workspace:*
         version: link:../design
+      '@liveworkspace/connected-content':
+        specifier: workspace:^
+        version: link:../../../packages/connected-content
       '@liveworkspace/template-previews':
         specifier: workspace:*
         version: link:../../../packages/template-previews

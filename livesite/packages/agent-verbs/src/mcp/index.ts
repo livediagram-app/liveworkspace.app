@@ -11,3 +11,4 @@ export * from './thread-tools';
 export * from './rule-tools';
 export * from './view-tool';
 export * from '../verbs/mcp-tools';
+export * from './site-schema';

@@ -10,11 +10,9 @@ import {
   isChromeSlot,
   isConnectedKind,
   moveSection,
-  replaceSection,
   saveAsComponent,
   sectionRoot,
   sectionsOf,
-  updateSectionTree,
   type SiteSection,
   siteId,
 } from '@livesite/design/site';
@@ -24,6 +22,7 @@ import {
   kindLabel,
   sectionVariant,
   swapLayout,
+  swapSectionLayout,
   type SectionContent,
 } from '@livesite/templates/site';
 import { track } from '@/lib/telemetry';
@@ -70,27 +69,7 @@ export function useSectionActions() {
         track('Element', 'Duplicated', 'SiteSection');
       },
       swap(id: string, variantId?: string) {
-        commit((s) => {
-          const section = s.sections.find((x) => x.id === id);
-          if (!section) return s;
-          if (section.componentId) {
-            // A component's sections share one tree: the layout changes on every page that shows it.
-            let variant = section.variant;
-            const next = updateSectionTree(s, id, (root) => {
-              const out = swapLayout({ ...section, root }, variantId);
-              variant = out?.variant;
-              return out?.root ?? root;
-            });
-            return {
-              ...next,
-              sections: next.sections.map((x) =>
-                x.componentId === section.componentId ? { ...x, variant } : x,
-              ),
-            };
-          }
-          const out = swapLayout(section, variantId);
-          return out ? replaceSection(s, id, out) : s;
-        });
+        commit((s) => swapSectionLayout(s, id, variantId));
         setSiteEditor({ selection: { sectionId: id } });
         track('Element', 'Changed', 'SiteSwapLayout');
         // The new layout has no place for some of the content: it is kept, hidden, and the person is told so.
