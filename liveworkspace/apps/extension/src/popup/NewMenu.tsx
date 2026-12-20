@@ -1,4 +1,4 @@
-// New File (extension.md "Toolbar popup"): one button at the popup's foot that opens a menu of the six apps, each
+// New File (extension.md "Toolbar popup"): one button at the popup's foot that opens a menu of the seven apps, each
 // with its mark, what it makes and its name, so the foot stays calm until someone wants to make something.
 import { useEffect, useRef, useState } from 'react';
 import type { AppName } from '@liveworkspace/sites';

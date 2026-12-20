@@ -13,9 +13,10 @@ describe('env', () => {
 });
 
 describe('apps', () => {
-  it('lists the six apps with their words and nouns', () => {
-    expect(APPS).toHaveLength(6);
+  it('lists the seven apps with their words and nouns', () => {
+    expect(APPS).toHaveLength(7);
     expect(appWord('livediagram')).toBe('diagram');
+    expect(appWord('livesite')).toBe('site');
     expect(typeof appNoun('liveplanner')).toBe('string');
   });
 

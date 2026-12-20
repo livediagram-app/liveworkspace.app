@@ -36,7 +36,7 @@ How [extension.md](../extension.md) is built: the package `@liveworkspace/extens
 ## EXT-S1 Manifest and permissions
 
 - `permissions`: `storage`, `alarms`, `sidePanel`, `contextMenus`, `scripting`, `activeTab`, `notifications`, `search`.
-- `host_permissions`: liveworkspace and the six apps' sites (`www.` and bare) in production; `http://localhost/*` and
+- `host_permissions`: liveworkspace and the seven apps' sites (`www.` and bare) in production; `http://localhost/*` and
   `http://127.0.0.1/*` in a development build, named "liveworkspace (local)".
 - `optional_host_permissions`: `<all_urls>`, asked for only when Live links is turned on and given back when it is turned
   off.
