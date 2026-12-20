@@ -480,7 +480,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "latest",
       "grid",
       "list",
-      "featured"
+      "featured",
+      "index",
+      "carousel",
+      "magazine"
     ],
     "type": "string"
   },
@@ -3021,7 +3024,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "DesignShow": {
     "enum": [
       "gallery",
-      "showcase"
+      "showcase",
+      "filmstrip",
+      "browser",
+      "stack",
+      "mosaic"
     ],
     "type": "string"
   },
@@ -3232,6 +3239,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "elision"
     ],
     "type": "object"
+  },
+  "DocsShow": {
+    "enum": [
+      "sidebar",
+      "rail",
+      "focus",
+      "cards",
+      "help",
+      "contents"
+    ],
+    "type": "string"
   },
   "DrawingAnimation": {
     "enum": [
@@ -3814,6 +3832,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "updatedAt"
     ],
     "type": "object"
+  },
+  "FormShow": {
+    "enum": [
+      "stacked",
+      "columns",
+      "card",
+      "split",
+      "inline",
+      "underlined"
+    ],
+    "type": "string"
   },
   "FreehandElement": {
     "additionalProperties": false,
@@ -7516,6 +7545,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "name": {
             "type": "string"
           },
+          "show": {
+            "$ref": "#/components/schemas/DocsShow",
+            "description": "Its layout; absent is `sidebar`."
+          },
           "startTab": {
             "type": "string"
           }
@@ -7548,6 +7581,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           },
           "name": {
             "type": "string"
+          },
+          "show": {
+            "$ref": "#/components/schemas/FormShow",
+            "description": "Its layout; absent is `stacked`."
           },
           "submit": {
             "description": "The button's words; absent is the form's own (\"Send\").",
