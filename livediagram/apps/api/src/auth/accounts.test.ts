@@ -216,6 +216,7 @@ describe('getPersonIdentity (the Explorer’s reads)', () => {
       'https://livedesign.app/api',
       'https://livehuddle.app/api',
       'https://liveknowledge.app/api',
+      'https://livesite.app/api',
     ]);
   });
 
