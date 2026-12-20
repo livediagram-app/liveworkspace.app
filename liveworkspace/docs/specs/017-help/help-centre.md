@@ -502,12 +502,13 @@ is its **pages**, one per **route**, and copy never calls a site a design or a d
   About and Your First Design (livesite has its own) and the livedesign CLI's own commands. livedesign's app notes
   and figures name livesite too, except those about logo, photo or 3D model pages. An article that was livedesign's
   alone and now lists both moved into the shared catalogue (`catalogue/shared/b7-livedesign-livesite.ts`).
-- **The MCP server and the CLI**: liveworkspace's one MCP server and one CLI fold livesite in at launch
+- **The MCP server and the CLI**: liveworkspace's one MCP server and one CLI have held livesite since its launch
   ([livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md)
-  "Launch"). Until then the shared article about connecting an AI tool carries a livesite note saying so, and these
-  leave livesite out: the CLI's articles, AI Clients, livedesign's own CLI commands, the workbench articles (a
-  workbench opens work through the CLI's sign-in), and Working with Designs with its Edit Operations and Images and
-  Pages (their examples use the CLI and logo and photo pages). They fold back in when livesite joins the CLI.
+  "Launch"). The article about connecting an AI tool tells livesite's readers what its tools do for a site, and the
+  CLI's articles, AI Clients and the workbench articles list livesite, with its own examples where livedesign has
+  them, and its own **livesite CLI Commands** (`developers/cli/livesite-commands`: a site's pages, components and
+  the page lint) in place of livedesign's. Working with Designs with its Edit Operations and Images and Pages stay
+  livedesign's alone: their worked examples draw logo and photo pages.
 - **The workbench's help links** (`WorkbenchHelp.tsx`) list livesite in the apps of every article whose catalogue
   entry does; there is no stand-in app any more.
 - **`livesite.app/help`** is served from the livesite build: its router sends `x-help-app: livesite`, and its bare

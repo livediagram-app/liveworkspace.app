@@ -24,23 +24,21 @@ describe('livesite’s help slice', () => {
     expect(site.articles.filter((a) => !a.apps.includes('livesite'))).toEqual([]);
   });
 
-  // The CLI, the AI clients' setup, workbenches (which open a site through the CLI's sign-in) and the worked API
-  // examples (written against livedesign's address and CLI) wait for livesite to
-  // join the one MCP and CLI at launch (livesite/docs/specs/005-project-roadmap/build-plan.md step 12).
-  it('shows every article livedesign’s help does, but what a site does not have and what waits for the CLI', () => {
+  // The worked API examples (Working with Designs and its two children) stay livedesign's: they draw logo and photo
+  // pages. Since launch the CLI, the AI clients' setup and workbenches list livesite like every app
+  // (livesite/docs/specs/005-project-roadmap/build-plan.md step 12), and livesite has its own CLI Commands.
+  it('shows every article livedesign’s help does, but what a site does not have and the worked API examples', () => {
     const shown = new Set(site.articles.map(pathOf));
     const missing = design.articles
       .map(pathOf)
       .filter((p) => !shown.has(p))
-      .filter((p) => !CUT.includes(p) && !p.startsWith('developers/cli'));
+      .filter((p) => !CUT.includes(p));
     expect(missing).toEqual([
-      'account-and-data/connect-ai-mcp/ai-clients',
       'developers/working-with-designs',
       'developers/working-with-designs/edit-operations',
       'developers/working-with-designs/images-and-pages',
-      'developers/workbenches',
-      'developers/workbenches/building-a-workbench',
     ]);
+    expect(shown.has('developers/cli/livesite-commands')).toBe(true);
     expect(CUT.filter((p) => shown.has(p))).toEqual([]);
   });
 

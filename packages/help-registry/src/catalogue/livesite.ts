@@ -46,7 +46,7 @@ export const categories: Category[] = [
     slug: 'developers',
     title: 'Developers',
     description:
-      'Call the livesite REST API from your own scripts: authentication, worked examples, developer tools, errors and limits.',
+      'Call the livesite REST API from your own scripts or the command line: authentication, the CLI and developer tools, errors and limits.',
     articleCount: 8,
   },
   {
@@ -349,6 +349,18 @@ export const articles: Article[] = [
       'report reporting abuse phishing spam scam malware takedown take down taken down moderation unsafe illegal content report link',
     category: 'Publishing',
     categorySlug: 'publishing',
+    apps: ['livesite'],
+  },
+  {
+    slug: 'livesite-commands',
+    title: 'livesite CLI Commands',
+    description:
+      "What only livesite's CLI does: a site's pages, components and their instances, the image gallery and the page lint.",
+    keywords:
+      'cli page pages route wireframe desktop tablet phone browser layout component main instance detach background locked changes render one page image gallery upload lint',
+    category: 'Developers',
+    categorySlug: 'developers/cli',
+    parentSlug: 'cli',
     apps: ['livesite'],
   },
 ];

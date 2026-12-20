@@ -60,6 +60,16 @@ livedesign push docs/shop.livedesign.json          # send back each tab whose el
 
 </AppNote>
 
+<AppNote app="livesite">
+
+```bash
+livesite pull "Shop" --to docs --svg      # docs/shop.livesite.json, plus an SVG per tab
+# edit the file however you like
+livesite push docs/shop.livesite.json     # send back each tab whose elements changed
+```
+
+</AppNote>
+
 A pull file holds the <Noun />, its tabs and each tab's revision, in the format the editor imports. Without `--to` it goes in the current folder, and `--svg` adds a drawing of each tab. You can also [read a pull file offline](/help/developers/cli/finding-and-reading/) with the read commands. You will not lose work:
 
 - `pull` never overwrites a file holding changes you have not pushed yet: push them first, or add `--force` to drop them.
@@ -109,6 +119,14 @@ livedocuments export --all --to backup --format json,svg,png,md
 
 ```bash
 livedesign export --all --to backup --format json,svg,png
+```
+
+</AppNote>
+
+<AppNote app="livesite">
+
+```bash
+livesite export --all --to backup --format json,svg,png
 ```
 
 </AppNote>
@@ -163,6 +181,16 @@ livedesign tab render "Brand kit" --page 2 --png logo.png   # one page on its ow
 
 </AppNote>
 
+<AppNote app="livesite">
+
+```bash
+livesite tab render "Harbour Studio" --png site.png
+livesite tab render "Harbour Studio" --svg site.svg
+livesite tab render "Harbour Studio" --page 2 --png about.png   # one page on its own
+```
+
+</AppNote>
+
 `tab render` takes one of `--png` or `--svg`, writes the file, and prints its path, its size in pixels and in KB, never the image bytes. It is drawn by the same renderer as the AI connector, so it looks the same.
 
 <AppNote app="livedocuments">
@@ -171,7 +199,7 @@ livedesign tab render "Brand kit" --page 2 --png logo.png   # one page on its ow
 
 </AppNote>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
 
 `--page` draws one page of a Pages tab on its own, at its own size, named by its place, id or name. Without `--page`, `tab render` draws the whole tab.
 
