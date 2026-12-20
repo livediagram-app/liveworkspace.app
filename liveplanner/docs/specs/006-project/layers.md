@@ -36,8 +36,9 @@ is hidden never silently refuses every create.
   it lands on top of its layer.
 - **Bring to Front / Send to Back are layer moves** (`bringElementsToFrontLayer`, `sendElementsToBackLayer` in
   `layer-operations.ts`, from the element menu through `useElementStyle`). Bring to Front moves the selection onto the
-  top layer, at the top of that band; when the top layer holds anything outside the selection, a new top layer is made
-  ("Layer N") and the selection moves there. Send to Back mirrors it at the bottom. A layer either move empties is
+  top layer, at the top of that band; when the top layer holds anything outside the selection, or is hidden or locked
+  (even empty), a new top layer is made ("Layer N") and the selection moves there, so the selection never lands where
+  it can't be seen or touched. Send to Back mirrors it at the bottom. A layer either move empties is
   deleted; no other operation prunes. The selection toolbar's own Bring to Front restacks within the band.
 
 ## Rules every surface keeps
