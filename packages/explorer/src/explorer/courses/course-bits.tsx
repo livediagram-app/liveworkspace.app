@@ -4,6 +4,7 @@
 // and the classes the tab's parts share.
 
 import { courseTintOf } from '@liveworkspace/ui/course-tint';
+import { DAY_MONTH, DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 import type { ReactNode } from 'react';
 import type { SpaceCourse, SpaceCourseCounts } from '@liveworkspace/index-client';
 import { MUTED } from '../../ui/classes';
@@ -25,14 +26,10 @@ export function statusOf(c: SpaceCourse, now: number): Status | null {
   return m.startedAt !== undefined || m.done > 0 ? 'started' : 'none';
 }
 
-export function shortDate(at: number, now: number): string {
-  const d = new Date(at);
-  const sameYear = d.getFullYear() === new Date(now).getFullYear();
-  return d.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    ...(sameYear ? {} : { year: 'numeric' }),
-  });
+/** "3 Nov", with the year when it is not this one, in the reader's locale (one-explorer.md "Dates"). */
+export function shortDate(at: number, now: number, locale?: string): string {
+  const sameYear = new Date(at).getFullYear() === new Date(now).getFullYear();
+  return (sameYear ? DAY_MONTH : DAY_MONTH_YEAR).format(at, locale);
 }
 
 export const share = (c: SpaceCourseCounts) =>
