@@ -13,7 +13,10 @@ import {
 import { ApiError } from '@liveworkspace/api-client';
 import type { DocumentResponse } from '@livedocuments/api-schema';
 import {
+  articleTabMarkdown,
   documentToEnvelopeText,
+  pagesOf,
+  tabPageKind,
   tabToMarkdownText,
   type EnvelopeTab,
   type Tab,
@@ -86,6 +89,15 @@ function uniqueSlugs(items: readonly { id: string; name: string }[]): Map<string
   );
 }
 
+// A tab's Markdown as the editor's Export writes it (docs/specs/020-import-export/markdown-import.md "Markdown
+// export"): an article's writing, any other tab's outline. The outline of an article holds none of its words.
+function tabMarkdown(tab: Tab): string {
+  const pages = pagesOf(tab);
+  return pages.length > 0 && tabPageKind(pages) === 'article'
+    ? articleTabMarkdown(tab).markdown
+    : tabToMarkdownText(tab);
+}
+
 const joinPath = (dir: string, name: string) => `${withoutTrailingSlashes(dir)}/${name}`;
 
 const TAB_FILES: Record<Exclude<ExportFormat, 'json'>, string> = {
@@ -143,7 +155,7 @@ async function exportDocument(
           const { writePicture } = await import('../render/png');
           written.push((await writePicture(io, path, body, 'png')).path);
         }
-      } else await write(path, tabToMarkdownText(tab));
+      } else await write(path, tabMarkdown(tab));
     }
   }
   return written;

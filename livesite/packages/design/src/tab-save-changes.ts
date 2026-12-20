@@ -14,8 +14,11 @@ import {
 import { pagesOf, type Page } from './page';
 import { MAX_PAGES } from './page-sizes';
 import type { Tab } from './index';
+import { mergeSite, parseSiteSteps, siteStepsOf, type SiteSteps } from './site/site-steps';
 
-export type TabSaveChanges = { pages?: IdListStep[] };
+// `site`: the steps the save made to its site's pages and sections, by id (docs/specs/030-site/site-model.md "Where it
+// lives"), so two Editors changing different sections at once both keep theirs in the stored tab.
+export type TabSaveChanges = { pages?: IdListStep[]; site?: SiteSteps };
 
 const readPages = (tab: { pages?: unknown } | undefined) => pagesOf(tab);
 
@@ -40,14 +43,21 @@ export function withPeerPageSteps(local: Tab, steps: unknown, sent: unknown): Pa
 /** The changes from `before` (the save baseline) to `after` (the tab saved). `previous` is this editor's last save
  *  of the tab while it may still be in flight: a page it held that `after` lacks is removed too. */
 export function tabSaveChanges(before: Tab, after: Tab, previous?: Tab): TabSaveChanges {
-  return { pages: pageStepsOf(before, after, previous) };
+  const site = siteStepsOf(before.site, after.site);
+  return {
+    pages: pageStepsOf(before, after, previous),
+    // Sent even when empty: the stored site's pages and sections then stay as they are, a peer's included.
+    ...(site ? { site } : {}),
+  };
 }
 
 /** A request's changes read defensively; null when nothing is readable (the tab is then stored as sent). */
 export function parseTabSaveChanges(v: Record<string, unknown> | null): TabSaveChanges | null {
   if (!v) return null;
   const pages = parsePageSteps(v.pages);
-  return pages ? { pages } : null;
+  const site = v.site === undefined ? null : parseSiteSteps(v.site);
+  if (!pages) return null;
+  return site ? { pages, site } : { pages };
 }
 
 /** The tab a save stores: `saved` as sent, with its pages merged over `stored` by the save's page steps and held to
@@ -58,5 +68,10 @@ export function mergeSaveOverStored(stored: Tab, saved: Tab, changes: TabSaveCha
   const pages = savedPagesOver(stored, saved, changes.pages, readPages, PAGE_CAPS);
   if (pages === undefined) delete out.pages;
   else out.pages = pages as Tab['pages'];
+  // The site's pages and sections by the save's steps over the stored site; without steps, the site as sent.
+  if (changes.site && stored.site && saved.site) {
+    const site = mergeSite(stored.site, saved.site, changes.site);
+    if (site) out.site = site;
+  }
   return out;
 }

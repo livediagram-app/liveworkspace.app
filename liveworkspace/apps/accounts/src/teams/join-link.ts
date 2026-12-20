@@ -5,8 +5,10 @@ import { base64url, randomSecret, sha256 } from './tokens.ts';
 import {
   type Actor,
   BUMP,
+  closeLapsed,
   fail,
   INVITE_LINK_TTL_MS,
+  isLapsed,
   isUniqueClash,
   MAX_MEMBERS_PER_TEAM,
   MAX_TEAMS_PER_ACCOUNT,
@@ -195,12 +197,20 @@ export async function joinByInviteLink(
   if ((await joinedTeamCount(db, actor.id)) >= MAX_TEAMS_PER_ACCOUNT) {
     return fail(409, 'team_limit_reached');
   }
-  const pending = actor.email
+  let pending = actor.email
     ? await db
-        .prepare(`SELECT id FROM team_member WHERE teamId = ? AND email = ? AND status = 'invited'`)
+        .prepare(
+          `SELECT id, clockStartedAt FROM team_member WHERE teamId = ? AND email = ? AND status = 'invited'`,
+        )
         .bind(team.id, actor.email)
-        .first<{ id: string }>()
+        .first<{ id: string; clockStartedAt: number | null }>()
     : null;
+  // An invitation past its 28 days is closed, never taken up (accounts.md "Reminders and expiry"): they join by the
+  // link as a member, whatever role it offered.
+  if (pending && isLapsed(pending.clockStartedAt, now)) {
+    await db.batch(closeLapsed(db, pending.id, now));
+    pending = null;
+  }
   if (pending) {
     const [, accepted] = await db.batch([
       db.prepare(BUMP),

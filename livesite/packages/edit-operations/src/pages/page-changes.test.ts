@@ -577,6 +577,13 @@ describe('wireframe pages', () => {
     expect(lookOnly.lines.join(' ')).not.toContain('system bars');
   });
 
+  it('refuses a device on a page added with no kind, since a device is a wireframe page’s alone', () => {
+    const why = refusal(tabOf({ pages: [page('p1')] }), [
+      { op: 'add', device: 'iphone' } as unknown as PageChange,
+    ]);
+    expect(why.code).toBe('not_a_wireframe');
+  });
+
   it('refuses a frame look on a page that is not a wireframe', () => {
     expect(
       refusal(tabOf({ pages: [page('p1')] }), [{ op: 'set', page: 1, frameLook: 'dark' }]).code,

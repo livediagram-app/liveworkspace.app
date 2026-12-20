@@ -284,8 +284,8 @@ export const updateDocumentShape = {
     .min(0)
     .optional()
     .describe(
-      'ops mode: the tab revision read_document returned. An element a person changed since is then a ' +
-        'conflict, never silently overwritten; read again and redo the edit.',
+      "ops mode: the tab revision read_document returned. A person's change since then is kept on every " +
+        'field the ops do not set; a field the ops set takes their value, so read again first when it may have changed.',
     ),
   elements: elementArray
     .optional()

@@ -275,6 +275,13 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <circle cx="12" cy="13.3" r="3.2" />
     </Glyph>
   ),
+  // A play button in a ring: a recorded tour, played back.
+  walkthroughs: (
+    <Glyph>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M10.2 8.8v6.4l5-3.2z" />
+    </Glyph>
+  ),
   teams: (
     <Glyph>
       <Prims prims={lucideUsers} />

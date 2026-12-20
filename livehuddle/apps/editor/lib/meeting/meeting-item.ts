@@ -16,9 +16,10 @@ export type MeetingItem = {
 let item: MeetingItem | null = null;
 const listeners = createListeners();
 
-/** The call's item, or null: a Space that is no call, or an item no live embed shows (a Space is never one). */
+/** The call's item, or null: a Space that is no call, or an item no live embed shows (a Space is never one, nor,
+ *  until live embeds reach it, a site). */
 export function meetingItemOf(call: Pick<SpaceCall, 'item'> | null): MeetingItem | null {
-  if (!call || call.item.app === 'livehuddle') return null;
+  if (!call || call.item.app === 'livehuddle' || call.item.app === 'livesite') return null;
   return {
     live: { app: call.item.app, itemId: call.item.id },
     title: call.item.title.trim() || 'Untitled',

@@ -326,8 +326,9 @@ owner keeps 30. With `PRO_ENABLED` off there are no tiers and every Trash keeps 
   only items trashed after it get Free's 7 days.
 - **Every item says its date.** The index's item carries `purgeAt` (epoch ms) while it is in the Trash, null
   otherwise; the Explorer, the editors' deleted card and each app's `GET /api/trash` read it rather than adding a
-  fixed 30 days. Moving an item into the Trash answers `200 { purgeAt }` (still `204` for a purge), and each app's
-  delete door for API clients answers its `204` with the date in `X-Trash-Purge-At` (epoch ms), which the MCP's
+  fixed 30 days. Moving an item into the Trash answers `204` with the date in `X-Trash-Purge-At` (epoch ms), so a
+  caller that reads no body keeps working (a purge is a plain `204`), and each app's delete door for API clients
+  answers its `204` with the same header, which the MCP's
   `delete_<noun>` and the CLI's `rm` turn into the days they report.
 - **Offline (This Browser)** keeps its own Trash in the browser for 30 days, on every tier: nothing there knows a
   tier, and nothing in it is the index's to purge.

@@ -11,6 +11,7 @@ import {
   SERVER_INSTRUCTIONS,
   updateDocumentShape,
 } from './schema';
+import { findDocumentsOutput } from './output-schema';
 import { resolveTemplate } from '@livedocuments/templates';
 
 describe('elementSchemaDoc', () => {
@@ -164,5 +165,25 @@ describe('SERVER_INSTRUCTIONS template examples', () => {
     const blanks = [...SERVER_INSTRUCTIONS.matchAll(/"(blank-[a-z-]+)"/g)].map((m) => m[1]!);
     expect(blanks.length).toBeGreaterThanOrEqual(3);
     for (const kind of blanks) expect(resolveTemplate(kind), kind).not.toBeNull();
+  });
+});
+
+// docs/specs/024-agents/agent-changesets.md "The MCP server": the base's fingerprints come from the tool's own read at
+// call time, so a person's change since read_document is overwritten on the fields the ops set. The description the
+// model reads must say so, never promise a conflict that is not raised.
+describe('update_document rev', () => {
+  it('says what a stale rev does, without promising a conflict', () => {
+    const text = updateDocumentShape.rev.description ?? '';
+    expect(text).not.toMatch(/conflict/i);
+    expect(text).toMatch(/kept on every field the ops do not set/);
+  });
+});
+
+// find_documents answers one page of at most `limit`, so its count is the page's, never every match.
+describe('find_documents count', () => {
+  it('says it counts the page, not every match', () => {
+    const text = findDocumentsOutput.count.description ?? '';
+    expect(text).not.toBe('How many documents matched.');
+    expect(text).toMatch(/at most the limit/);
   });
 });

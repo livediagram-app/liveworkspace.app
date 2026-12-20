@@ -113,6 +113,8 @@ const IMAGE_EXTENSIONS: Record<string, string> = {
   'image/webp': 'webp',
   'image/svg+xml': 'svg',
   'image/avif': 'avif',
+  // A PDF is stored as a picture is (006-media/media.md "PDFs") and listed with them.
+  'application/pdf': 'pdf',
 };
 
 /** An image's file name: its id, then the name it was uploaded with, with its type's extension. */

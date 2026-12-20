@@ -7,6 +7,8 @@ import {
   type Actor,
   BUMP,
   fail,
+  closeLapsed,
+  isLapsed,
   isUniqueClash,
   MAX_MEMBERS_PER_TEAM,
   MAX_TEAMS_PER_ACCOUNT,
@@ -582,10 +584,17 @@ async function addJoinedMember(
   if ((await joinedTeamCount(db, person.id)) >= MAX_TEAMS_PER_ACCOUNT)
     return fail(409, 'team_limit_reached');
   const email = person.email ?? `${person.id}@account.invalid`;
-  const pending = await db
-    .prepare(`SELECT id FROM team_member WHERE teamId = ? AND email = ? AND status = 'invited'`)
+  let pending = await db
+    .prepare(
+      `SELECT id, clockStartedAt FROM team_member WHERE teamId = ? AND email = ? AND status = 'invited'`,
+    )
     .bind(team.id, email)
-    .first<{ id: string }>();
+    .first<{ id: string; clockStartedAt: number | null }>();
+  // An invitation past its 28 days is closed, never taken up, role and all (accounts.md "Reminders and expiry").
+  if (pending && isLapsed(pending.clockStartedAt, now)) {
+    await db.batch(closeLapsed(db, pending.id, now));
+    pending = null;
+  }
   const memberId = pending?.id ?? crypto.randomUUID();
   const joinedEvent = teamEvent(
     db,

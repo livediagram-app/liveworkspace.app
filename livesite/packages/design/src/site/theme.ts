@@ -1,0 +1,183 @@
+// Theme tokens (docs/specs/030-site/site-model.md "The Theme"): the text styles a theme's type derives, the radii its
+// shape gives, its motion's timings, and the CSS custom properties every page's CSS reads them through, so a theme
+// change restyles a page by changing its root's variables alone.
+import { mix } from './colour';
+import { siteFont, snapWeight } from './fonts';
+import type {
+  ColourRef,
+  PaletteRole,
+  SiteTheme,
+  TextStyleId,
+  ThemeMotion,
+  ThemeShape,
+} from './types';
+
+export const SCALE_MIN = 1.125;
+export const SCALE_MAX = 1.75;
+export const BASE_SIZE_MIN = 15;
+export const BASE_SIZE_MAX = 20;
+
+/** How each text style is built: its step up the scale, the share of its Desktop size it keeps at Phone, its line
+ *  height, and whether it is set in the heading face. */
+const STYLE_RULES: Readonly<
+  Record<TextStyleId, { step: number; phone: number; line: number; heading: boolean }>
+> = {
+  display: { step: 5, phone: 0.52, line: 1.0, heading: true },
+  h1: { step: 4, phone: 0.6, line: 1.05, heading: true },
+  h2: { step: 3, phone: 0.7, line: 1.1, heading: true },
+  h3: { step: 2, phone: 0.85, line: 1.2, heading: true },
+  lead: { step: 1, phone: 0.92, line: 1.45, heading: false },
+  body: { step: 0, phone: 1, line: 1.55, heading: false },
+  small: { step: -0.6, phone: 1, line: 1.5, heading: false },
+  eyebrow: { step: -0.8, phone: 1, line: 1.3, heading: false },
+};
+
+/** The largest a text style is drawn, whatever the scale. */
+const MAX_SIZE = 132;
+
+export type TextStyleSpec = {
+  id: TextStyleId;
+  /** Size at Desktop and at Phone, px; between them it scales with the page's width. */
+  desktop: number;
+  phone: number;
+  lineHeight: number;
+  heading: boolean;
+  weight: number;
+  /** Letter spacing in em. */
+  tracking: number;
+  upper: boolean;
+};
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+export function textStyleSpec(theme: SiteTheme, id: TextStyleId): TextStyleSpec {
+  const rule = STYLE_RULES[id];
+  const { type } = theme;
+  const desktop = Math.min(MAX_SIZE, type.baseSize * type.scale ** rule.step);
+  const phone = Math.max(Math.min(desktop, type.baseSize * 0.85), desktop * rule.phone);
+  const eyebrow = id === 'eyebrow';
+  return {
+    id,
+    desktop: round1(desktop),
+    phone: round1(Math.min(desktop, phone)),
+    lineHeight: rule.line,
+    heading: rule.heading,
+    weight: rule.heading
+      ? snapWeight(type.heading, type.headingWeight)
+      : eyebrow
+        ? snapWeight(type.body, 600)
+        : snapWeight(type.body, 400),
+    tracking: rule.heading
+      ? // Big type tightens further than small headings.
+        type.headingTracking * (rule.step >= 3 ? 1 : 0.5)
+      : eyebrow
+        ? 0.12
+        : 0,
+    upper: eyebrow || (rule.heading && !!type.headingUpper),
+  };
+}
+
+export const TEXT_STYLE_LABELS: Readonly<Record<TextStyleId, string>> = {
+  display: 'Display',
+  h1: 'Heading 1',
+  h2: 'Heading 2',
+  h3: 'Heading 3',
+  lead: 'Lead',
+  body: 'Body',
+  small: 'Small',
+  eyebrow: 'Eyebrow',
+};
+
+/** A CSS size that is `phone` px at 390 wide, `desktop` px at 1280 and in between in proportion, read against the
+ *  page root's width (container query units). */
+export function fluidSize(phone: number, desktop: number): string {
+  if (Math.abs(desktop - phone) < 0.25) return `${desktop}px`;
+  const slope = (desktop - phone) / (1280 - 390);
+  const intercept = phone - slope * 390;
+  return `clamp(${phone}px, ${round1(intercept)}px + ${(slope * 100).toFixed(3)}cqi, ${desktop}px)`;
+}
+
+/** Radii a shape gives: for cards and pictures, and for buttons. */
+export const SHAPE_RADII: Readonly<
+  Record<ThemeShape, { box: number; small: number; button: number }>
+> = {
+  square: { box: 0, small: 0, button: 0 },
+  soft: { box: 14, small: 8, button: 10 },
+  round: { box: 28, small: 14, button: 999 },
+};
+
+export const SHAPE_LABELS: Readonly<Record<ThemeShape, string>> = {
+  square: 'Square',
+  soft: 'Soft',
+  round: 'Round',
+};
+
+/** A motion's reveal and hover: duration in ms, the reveal's rise in px, and its easing. */
+export const MOTION_SPECS: Readonly<
+  Record<ThemeMotion, { duration: number; rise: number; easing: string; hover: number }>
+> = {
+  none: { duration: 0, rise: 0, easing: 'linear', hover: 0 },
+  calm: { duration: 700, rise: 14, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', hover: 200 },
+  lively: { duration: 620, rise: 28, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)', hover: 160 },
+  snappy: { duration: 240, rise: 10, easing: 'cubic-bezier(0.2, 0, 0, 1)', hover: 90 },
+};
+
+export const MOTION_LABELS: Readonly<Record<ThemeMotion, string>> = {
+  none: 'None',
+  calm: 'Calm',
+  lively: 'Lively',
+  snappy: 'Snappy',
+};
+
+export const PALETTE_ROLE_LABELS: Readonly<Record<PaletteRole, string>> = {
+  background: 'Background',
+  surface: 'Surface',
+  text: 'Text',
+  muted: 'Muted',
+  accent: 'Accent',
+  'accent-ink': 'Accent Ink',
+};
+
+/** The CSS variable a palette role is read through. */
+export const roleVar = (role: PaletteRole) => `var(--ls-${role})`;
+
+/** A colour reference as CSS: a role's variable, or the raw colour. */
+export function colourCss(ref: ColourRef | undefined): string | undefined {
+  if (!ref) return undefined;
+  return 'token' in ref ? roleVar(ref.token) : ref.hex;
+}
+
+/** The colour a reference resolves to under `theme` (for checks and previews; the page itself uses variables). */
+export function resolveColour(theme: SiteTheme, ref: ColourRef): string {
+  return 'token' in ref ? theme.palette[ref.token] : ref.hex;
+}
+
+/** The theme as CSS custom properties, for the page root's style. */
+export function themeVariables(theme: SiteTheme): Record<string, string> {
+  const p = theme.palette;
+  const r = SHAPE_RADII[theme.shape];
+  const m = MOTION_SPECS[theme.motion];
+  return {
+    '--ls-background': p.background,
+    '--ls-surface': p.surface,
+    '--ls-text': p.text,
+    '--ls-muted': p.muted,
+    '--ls-accent': p.accent,
+    '--ls-accent-ink': p['accent-ink'],
+    '--ls-border': mix(p.background, p.text, 0.16),
+    '--ls-heading-font': siteFont(theme.type.heading).stack,
+    '--ls-body-font': siteFont(theme.type.body).stack,
+    '--ls-r': `${r.box}px`,
+    '--ls-r-sm': `${r.small}px`,
+    '--ls-r-btn': `${r.button}px`,
+    '--ls-motion': `${m.duration}ms`,
+    '--ls-hover': `${m.hover}ms`,
+    '--ls-rise': `${m.rise}px`,
+    '--ls-ease': m.easing,
+  };
+}
+
+/** The faces a theme uses, for loading. */
+export function themeFonts(theme: SiteTheme): string[] {
+  return [...new Set([theme.type.heading, theme.type.body])];
+}

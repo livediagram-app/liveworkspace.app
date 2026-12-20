@@ -5,6 +5,7 @@ import type { PageChange } from '@livesite/api-schema';
 import { slotsInWords } from '@liveworkspace/edit-operations/layout-slots';
 import type { Tab } from '@livesite/design';
 import { layoutCatalogueFor } from '@livesite/templates';
+import { layoutTextOf } from './layout-text';
 import { applyPageChanges } from './page-changes';
 import { pageSummaries, pagesTextsLeftOut } from './summary';
 
@@ -136,5 +137,29 @@ describe('a layout written by slot', () => {
       pages: summaries,
     });
     expect(answer.length).toBeLessThan(150_000);
+  });
+});
+
+describe('a laid-out text’s size', () => {
+  // A headline fitted to its box is large type scaled up (textScale): the scale counts, so it is the title even
+  // beside a text of the same size unscaled.
+  it('reads a text’s scale as well as its size', () => {
+    const text = (id: string, label: string, extra: Record<string, unknown> = {}) =>
+      ({
+        id,
+        type: 'text',
+        x: 0,
+        y: 0,
+        width: 200,
+        height: 40,
+        label,
+        textSize: 'md',
+        ...extra,
+      }) as never;
+    const { slots } = layoutTextOf(
+      [text('a', 'Opening hours'), text('b', 'Harbour Café', { textScale: 3 })],
+      undefined,
+    );
+    expect(slots.find((s) => s.slot === 'title')?.id).toBe('b');
   });
 });

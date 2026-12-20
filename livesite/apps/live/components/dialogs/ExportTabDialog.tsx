@@ -317,9 +317,9 @@ export function ExportTabDialog({
               <ExportPagePicker
                 pages={pages}
                 page={page}
-                scope={scopeOf(active as ImageFormat)}
-                format={active as ImageFormat}
-                onScope={(next) => setScopes((s) => ({ ...s, [active as ImageFormat]: next }))}
+                scope={scopeOf(active)}
+                format={active}
+                onScope={(next) => setScopes((s) => ({ ...s, [active]: next }))}
                 onPick={setPageIndex}
               />
             ) : undefined
@@ -331,7 +331,7 @@ export function ExportTabDialog({
           error={error}
           renderPreview={renderPreview}
           previewReady={previewReady}
-          onExport={(opts) => void runImageExport(active as ImageFormat, opts)}
+          onExport={(opts) => void runImageExport(active, opts)}
           onBack={() => {
             setError(null);
             setActive(null);

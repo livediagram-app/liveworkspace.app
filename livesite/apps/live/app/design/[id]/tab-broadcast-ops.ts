@@ -7,6 +7,7 @@ import {
   type Tab,
 } from '@livesite/design';
 import type { RoomOp } from '@livesite/api-schema';
+import { mergeSite, siteStepsOf } from '@livesite/design/site';
 
 // Turn the before/after of an autosaved tab into the realtime ops to
 // broadcast (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 0). The room used to send the whole `Tab` on
@@ -30,7 +31,14 @@ export const META_SKIP: ReadonlySet<string> = new Set(['id', 'elements', 'folder
 // A whole tab as one op. With a `before`, the pages' steps ride along, so a receiver keeps a page it added meanwhile (pageSteps).
 function wholeTabOp(tab: Tab, before?: Tab, previous?: Tab): RoomOp {
   const steps = before ? pageStepsOf(before, tab, previous) : [];
-  return { kind: 'tab', tabId: tab.id, tab, ...(steps.length ? { pageSteps: steps } : {}) };
+  const siteSteps = before ? siteStepsOf(before.site, tab.site) : null;
+  return {
+    kind: 'tab',
+    tabId: tab.id,
+    tab,
+    ...(steps.length ? { pageSteps: steps } : {}),
+    ...(siteSteps ? { siteSteps } : {}),
+  };
 }
 
 function tabMetaPatch(before: Tab, after: Tab): Partial<Omit<Tab, 'elements'>> {
@@ -88,12 +96,16 @@ export function tabBroadcastOps(before: Tab | undefined, after: Tab, previous?: 
     // A page list goes with its steps (docs/specs/012-collaboration/collab-race-hardening.md "Pages"): a receiver
     // applies them over its own pages by id, and an older one takes the list whole, as it always did.
     const pageSteps = 'pages' in patch ? pageStepsOf(before, after, previous) : [];
+    // A site goes with its steps too (docs/specs/030-site/site-model.md "Where it lives"): a receiver applies them over
+    // its own site's pages and sections, so a section a peer changed meanwhile stays theirs.
+    const siteSteps = 'site' in patch ? siteStepsOf(before.site, after.site) : null;
     ops.push({
       kind: 'tab-meta',
       tabId: after.id,
       patch: patch,
       ...(clear.length ? { clear } : {}),
       ...(pageSteps.length ? { pageSteps } : {}),
+      ...(siteSteps ? { siteSteps } : {}),
     });
   }
   for (const op of elOps) ops.push({ kind: 'el', tabId: after.id, op });
@@ -111,8 +123,14 @@ export function tabBroadcastOps(before: Tab | undefined, after: Tab, previous?: 
 // autosave.
 //
 // The pages are merged by the sender's `pageSteps` when it sent them, so a page added here meanwhile stays.
-export function mergeRemoteTab(local: Tab, incoming: Tab, pageSteps?: unknown): Tab {
+export function mergeRemoteTab(
+  local: Tab,
+  incoming: Tab,
+  pageSteps?: unknown,
+  siteSteps?: unknown,
+): Tab {
   const pages = withPeerPageSteps(local, pageSteps, incoming.pages);
+  const site = incoming.site ? mergeSite(local.site, incoming.site, siteSteps) : undefined;
   const localById = new Map(local.elements.map((e) => [e.id, e]));
   const elements = incoming.elements.map((el) => {
     const mine = localById.get(el.id);
@@ -126,6 +144,7 @@ export function mergeRemoteTab(local: Tab, incoming: Tab, pageSteps?: unknown): 
     name: typeof incoming.name === 'string' ? incoming.name : local.name,
     elements,
     ...(pages ? { pages } : {}),
+    ...(site ? { site } : {}),
     folder: local.folder,
     folderColor: local.folderColor,
   };

@@ -138,4 +138,8 @@ not sent), alongside the existing `Comment · Added`.
 
 - Mentioning people outside the project's team, or everyone (`@here`).
 - In-app notifications beyond the Inbox.
-- Editing a comment's mentions after sending (comments are not editable).
+- Mentioning someone new by editing a comment. A Plan card's comment is edited by its author ([Items](../026-plan/items.md)
+  "Comments"): **Edit** in the thread keeps the mentions whose `@handle` is still in the words and has no picker, so
+  a handle typed there is plain text, and a mention taken out stops listing the thread in that person's Inbox. A
+  `PUT` on the comment replaces its mentions with the ones it sends, but an edit emails nobody, not even a person it
+  newly mentions. A comment on a board's element has no edit.

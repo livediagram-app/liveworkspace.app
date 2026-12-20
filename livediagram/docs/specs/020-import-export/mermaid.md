@@ -176,10 +176,10 @@ hours` or `state "Working hours" as Active` beside `state Active { … }`) keeps
 'entity'`), the canvas's own record box: the entity name is the title and
   each attribute (`CUSTOMER { string name PK "comment" }`) is a field row,
   `name` with its type as the row's type text. Key markers become the field's
-  key (`PK` primary, `FK` foreign, both `PK FK`, `UK` unique; [The entity](../009-elements/entity.md)
-  "Keys"), drawn in the key gutter as the ER template's are; comments are dropped. A block may sit on one line
+  key (`PK` primary, `FK` foreign, both `PK FK`, `UK` unique, and a name starting `*` primary, as Mermaid's docs allow
+  (`string *id`); [The entity](../009-elements/entity.md) "Keys"), drawn in the key gutter as the ER template's are; comments are dropped. A block may sit on one line
   (`CUSTOMER { string name int id PK }`) or close on an attribute's line, as Mermaid reads it, and a type may be
-  generic (`List~string~ tags`). The box is sized to its rows (a title band plus a row
+  generic (`List~string~ tags`) or hold a hyphen (`string-ish`). The box is sized to its rows (a title band plus a row
   each). This replaced square boxes whose label held the name and every
   attribute on its own line, which read as a paragraph and did not survive a
   label cap (the MCP's, [MCP server](../015-api/mcp-server.md) §4.7, flattened

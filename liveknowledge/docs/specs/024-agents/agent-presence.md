@@ -74,6 +74,8 @@ presence as that person's agent, and comments are how people and agents talk on 
   own comment (its author id is the caller's) and stamps `editedAt`, relayed as a `comment-edit` delta. An API token
   edits and deletes only comments marked `ai`: a comment its person wrote by hand is refused 403, so an assistant
   never rewrites or removes a person's words, even its own person's.
+  The new text takes up to 5,000 characters (`COMMENT_MAX_TEXT`, the room's own bound on a comment), not the add
+  route's 2,000, so a long comment posted in the room can still be edited.
 - **The MCP's thread tools** ([MCP server](../015-api/mcp-server.md) "Comment threads"): `list_threads` and
   `change_threads` work these endpoints by element ref, declared once for every product
   (`@liveworkspace/agent-verbs/mcp/thread-tools`). Bursts are bounded by the per-token write limiter every token

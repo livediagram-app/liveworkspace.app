@@ -201,7 +201,10 @@ Worker's hourly cron (`17 * * * *`, `sweepInvitations` in `src/teams.ts`):
    when it was sent): it becomes `declined` with `expiredAt` stamped, shown to the admins as
    expired. Nobody is emailed. At most 500 a run, oldest first, whether or not email is set up.
    An invitation past its 28 days is closed before the sweep marks it: the invited person's list leaves it out, and
-   accepting or declining it answers `404`.
+   accepting or declining it answers `404`. Its email's Decline link reads it as `expired` (no address) and records
+   nothing; a join link or an organisation's join never takes it up (the person joins as a member, whatever role it
+   offered); and inviting the address again starts a new invitation. A join or a new invitation closes it as the
+   sweep would.
 2. **Reminds** the rest at 1, 7 and 21 days. The windows don't overlap, so an invitation hears at
    most one email a run: the latest it is due, with any it skipped stamped `0`. Each reminder
    carries a fresh decline token. A reminder waits for the [send window](#the-send-window) of the

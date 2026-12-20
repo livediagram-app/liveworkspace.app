@@ -619,6 +619,10 @@ it('names an image by its id, name and type', () => {
     'images/i1 Holiday.jpg',
   );
   expect(imageName({ ref: 'i2', name: '', contentType: null })).toBe('images/i2 image.bin');
+  // A PDF mailed to a board is in the media library too: it keeps its .pdf.
+  expect(imageName({ ref: 'i3', name: 'Invoice.pdf', contentType: 'application/pdf' })).toBe(
+    'images/i3 Invoice.pdf',
+  );
 });
 
 describe('a realistic account (measured)', () => {
