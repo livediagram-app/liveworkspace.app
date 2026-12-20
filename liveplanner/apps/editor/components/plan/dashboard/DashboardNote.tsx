@@ -28,7 +28,7 @@ export function DashboardNote({
   };
   if (!canEdit)
     return (
-      <div className="flex h-full flex-col gap-1.5 overflow-y-auto p-4">
+      <div className="flex h-full flex-col gap-1.5 overflow-y-auto p-4 pl-[var(--slot-grip,1rem)]">
         <h3
           style={PLAN_HEADING_STYLE}
           className="text-[15px] font-semibold text-slate-800 dark:text-slate-100"
@@ -41,7 +41,7 @@ export function DashboardNote({
       </div>
     );
   return (
-    <div className="flex h-full flex-col gap-1.5 p-4 pr-11">
+    <div className="flex h-full flex-col gap-1.5 p-4 pl-[var(--slot-grip,1rem)] pr-11">
       <input
         aria-label="Note heading"
         value={title}

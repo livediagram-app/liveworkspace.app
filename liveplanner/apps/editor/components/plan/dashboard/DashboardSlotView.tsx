@@ -25,6 +25,8 @@ import { isDashboardStyledType } from '@liveplanner/project';
 import { useCardStyle } from './useCardStyle';
 import { CardStyleSections } from './CardStyleSections';
 import { cardFrameStyle, cardInkClass, cardInkStyle } from './card-look';
+import { GRIP_BOX, SLOT_GRIP_GUTTER, SLOT_GRIP_VAR, type GripBand } from './slot-grip';
+import { isTileView } from '@liveplanner/items';
 
 const SlotGlyph = lucideGlyph(lucideLayoutGrid, 18);
 const GripGlyph = () => (
@@ -35,15 +37,6 @@ const GripGlyph = () => (
 const GripRaw = lucideGlyph(lucideGripVertical, 14);
 
 const GAP = DASHBOARD_GAP_PX;
-// Where the grip sits (plan-tabs.md "Moving a slot"). A slot with a header of its own: in the header's left padding,
-// before the title, the header's height, so it never lands on the header's controls (a narrow slot brought a Gantt's
-// Today to the middle, where the grip sat) nor on the row's resize handle in the gap above.
-const GRIP_IN_HEADER = 'left-0 top-0 h-10 w-3';
-// Any other slot: a pill just inside the middle of its top edge; on a touch screen, where it always shows, at its top
-// left corner straddling the edge, clear of a metric's glyph (the cog holds the right).
-const GRIP_ON_TOP =
-  'left-1/2 top-1.5 h-5 w-9 -translate-x-1/2 rounded-full border border-slate-900/10 bg-white shadow-sm dark:border-white/[0.06] dark:bg-slate-800 [@media(hover:none)]:left-3 [@media(hover:none)]:top-0 [@media(hover:none)]:h-4 [@media(hover:none)]:translate-x-0 [@media(hover:none)]:-translate-y-1/2';
-
 const SLOT_CARD =
   'overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white/[0.72] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-16px_rgba(15,23,42,0.22)] transition duration-micro hover:-translate-y-px hover:shadow-[0_1px_2px_rgba(15,23,42,0.05),0_16px_40px_-16px_rgba(15,23,42,0.3)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-white/[0.08] dark:bg-slate-900/60 dark:shadow-[0_1px_2px_rgba(0,0,0,0.3),0_12px_32px_-16px_rgba(0,0,0,0.6)]';
 
@@ -81,7 +74,7 @@ export function DashboardSlotView({
     content?.type === 'tab' ||
     el?.shape === 'plan-board' ||
     el?.shape === 'plan-sheet' ||
-    (!!el?.planView && !el.planView.view?.startsWith('metric:'));
+    (!!el?.planView && !isTileView(el.planView.view));
   // An Editor's whole Slot section; anyone else's only Open Tab, so a slot showing no tab offers them nothing.
   const hasMenu = canEdit || !!tabId;
   // A Utility's style (plan-tabs.md "Card style"): drawn on its card, changed from its cog's Style row by an Editor.
@@ -93,6 +86,16 @@ export function DashboardSlotView({
     content?.type === 'title' ||
     el?.shape === 'plan-board' ||
     el?.shape === 'plan-sheet';
+  // The grip's header row (slot-grip.ts): a board's, a Sheet's or a chart's header, a Title's line, else a tile's top row.
+  const band: GripBand =
+    content?.type === 'title'
+      ? 'title'
+      : (content?.type === 'tab' && content.of !== 'sheet') || el?.shape === 'plan-board'
+        ? 'board'
+        : headed
+          ? 'header'
+          : 'tile';
+  const grip = !!beginMove && !phone;
   // The slot's settings (slot-menu.ts): its Slot section, folded into the cog of what it shows, or its own cog.
   const { slot: atSlot, row: atRow, slots: atSlots } = at;
   // Stacked on a phone, where no grip carries it: its toolbar moves it up and down the stack instead.
@@ -125,14 +128,16 @@ export function DashboardSlotView({
       // to hide.
       data-dashboard-widget={slot.content ? slot.id : undefined}
       className={`group/slot relative min-w-0 ${phone ? '' : 'transition-[flex-basis] duration-short ease-out motion-reduce:transition-none'}`}
-      style={
-        phone ??
+      style={{
+        ...(phone ??
           // Its twelfths of the row, less its share of the gaps; eased as the span changes.
-          { flex: `0 0 calc((100% + ${GAP}px) * ${span / DASHBOARD_SPANS} - ${GAP}px)` }
-      }
+          { flex: `0 0 calc((100% + ${GAP}px) * ${span / DASHBOARD_SPANS} - ${GAP}px)` }),
+        // The grip's gutter, which the content's header row keeps clear (slot-grip.ts); none without a grip.
+        ...(grip ? { [SLOT_GRIP_VAR]: SLOT_GRIP_GUTTER } : {}),
+      }}
     >
-      {beginMove && !phone ? (
-        // The grip a slot is carried by (plan-tabs.md "Moving a slot"): GRIP_IN_HEADER or GRIP_ON_TOP.
+      {grip ? (
+        // The grip a slot is carried by (plan-tabs.md "Moving a slot"): inside the slot, level with its header row.
         <button
           type="button"
           aria-label="Move Slot"
@@ -166,7 +171,8 @@ export function DashboardSlotView({
           }}
           // touch-none: a finger on the grip carries the slot rather than scrolling the page under it. A touch screen
           // has no hover to reveal it: there it is always shown, quietly, with a finger's tap area.
-          className={`touch-target absolute z-30 flex cursor-grab touch-none items-center justify-center text-slate-500 opacity-0 scale-75 transition-[opacity,scale,color] duration-micro ease-out hover:text-brand-700 focus-visible:scale-100 focus-visible:opacity-100 active:cursor-grabbing group-hover/slot:scale-100 group-hover/slot:opacity-70 group-data-[tour-reveal]/slot:scale-100 group-data-[tour-reveal]/slot:opacity-100 hover:!opacity-100 motion-reduce:scale-100 motion-reduce:transition-none dark:text-slate-400 dark:group-hover/slot:opacity-50 dark:hover:text-brand-300 [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-70 ${headed ? GRIP_IN_HEADER : GRIP_ON_TOP}`}
+          data-grip-band={band}
+          className={`touch-target absolute z-30 flex cursor-grab touch-none items-center justify-center rounded-md text-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 opacity-0 scale-75 transition-[opacity,scale,color] duration-micro ease-out hover:text-brand-700 focus-visible:scale-100 focus-visible:opacity-100 active:cursor-grabbing group-hover/slot:scale-100 group-hover/slot:opacity-70 group-data-[tour-reveal]/slot:scale-100 group-data-[tour-reveal]/slot:opacity-100 hover:!opacity-100 motion-reduce:scale-100 motion-reduce:transition-none dark:text-slate-400 dark:group-hover/slot:opacity-50 dark:hover:text-brand-300 [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-70 ${GRIP_BOX[band]}`}
         >
           <GripGlyph />
         </button>

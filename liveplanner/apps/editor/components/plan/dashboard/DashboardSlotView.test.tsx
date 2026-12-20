@@ -89,29 +89,100 @@ describe('share roles', () => {
   });
 });
 
-// plan-tabs.md "Moving a slot" (on a touch screen): the grip waits for no hover, has a finger's tap area, and sits in
-// the top left corner of a slot with no header of its own.
-describe('the grip on a touch screen', () => {
-  it('is always shown there, with a finger’s tap area, in an unheaded slot’s corner', () => {
-    show({ id: 's', span: 6 }, { beginMove: vi.fn() });
-    const grip = screen.getByRole('button', { name: 'Move Slot' }).className;
-    expect(grip).toMatch(/\btouch-target\b/);
-    expect(grip).toContain('[@media(hover:none)]:opacity-70');
-    // At the corner, straddling the top edge, clear of a metric's glyph.
-    expect(grip).toContain('[@media(hover:none)]:left-3');
-    expect(grip).toContain('[@media(hover:none)]:-translate-y-1/2');
+// plan-tabs.md "Moving a slot" (Work Tracker 1996): the grip sits inside every slot, level with its header row, in a
+// gutter its content keeps; never over the slot's border or the gap between slots.
+describe('where the grip sits', () => {
+  const gripOf = () => screen.getByRole('button', { name: 'Move Slot' });
+  const cell = () => document.querySelector<HTMLElement>('[data-dashboard-slot]')!;
+
+  // No negative offset, no translate out of the slot, nothing at its very edge: inside, 4 px in.
+  const inside = (grip: HTMLElement) => {
+    const c = grip.className;
+    expect(c).not.toMatch(/(^|\s)(\[[^\]]*\]:)?-(translate|top|left|right|bottom|m[trblxy]?)-/);
+    expect(c).not.toMatch(/\bleft-0\b|\bleft-1\/2\b/);
+    expect(c).toMatch(/\bleft-1\b/);
+    expect(c).toMatch(/\bw-5\b/);
+  };
+
+  it.each([
+    [
+      'a board tab, on its 52 px header',
+      { type: 'tab', tabId: 't', of: 'board' },
+      'board',
+      'h-[52px]',
+    ],
+    [
+      'a sheet tab, on its 40 px header',
+      { type: 'tab', tabId: 't', of: 'sheet' },
+      'header',
+      'h-10',
+    ],
+    ['a note, on its heading', { type: 'note', title: 'N', text: '' }, 'tile', 'top-4 h-7'],
+    ['a title, on its line', { type: 'title', text: 'Q4' }, 'title', 'inset-y-0'],
+    [
+      'a status card, on its heading',
+      { type: 'status', state: 'on-track', text: '' },
+      'tile',
+      'top-4 h-7',
+    ],
+  ] as const)('sits inside %s', (_, content, band, box) => {
+    show({ id: 's', span: 6, content: content as never }, { beginMove: vi.fn(), tabs: [] });
+    const grip = gripOf();
+    inside(grip);
+    expect(grip.getAttribute('data-grip-band')).toBe(band);
+    expect(grip.className).toContain(box);
   });
 
-  // A narrow slot brought a Gantt's Today under the middle of its top edge, where the grip sat.
-  it('sits in a headed slot’s header padding, before its title, clear of its controls', () => {
-    show(
-      { id: 's', span: 6, content: { type: 'tab', tabId: 't' } },
-      { beginMove: vi.fn(), tabs: [] },
+  it('sits inside an empty slot, where a metric’s glyph row is', () => {
+    show({ id: 's', span: 6 }, { beginMove: vi.fn() });
+    inside(gripOf());
+    expect(gripOf().getAttribute('data-grip-band')).toBe('tile');
+  });
+
+  it('sits on a chart’s header and a metric’s glyph row, a field metric’s too', () => {
+    const elements = new Map([
+      ['g', { id: 'g', type: 'shape', shape: 'plan-view', planView: { view: 'gantt' } }],
+      ['m', { id: 'm', type: 'shape', shape: 'plan-view', planView: { view: 'metric:count' } }],
+      ['f', { id: 'f', type: 'shape', shape: 'plan-view', planView: { view: 'field:sum:f-cost' } }],
+      ['b', { id: 'b', type: 'shape', shape: 'plan-board' }],
+    ]) as never;
+    for (const [id, band] of [
+      ['g', 'header'],
+      ['m', 'tile'],
+      ['f', 'tile'],
+      ['b', 'board'],
+    ] as const) {
+      show(
+        { id: 's', span: 6, content: { type: 'element', elementId: id } },
+        {
+          beginMove: vi.fn(),
+          elements,
+        },
+      );
+      inside(gripOf());
+      expect(gripOf().getAttribute('data-grip-band')).toBe(band);
+      cleanup();
+    }
+  });
+
+  it('keeps its gutter on the slot only while it is drawn', () => {
+    show({ id: 's', span: 6 }, { beginMove: vi.fn() });
+    expect(cell().style.getPropertyValue('--slot-grip')).toBe('1.75rem');
+    cleanup();
+    show({ id: 's', span: 6 });
+    expect(cell().style.getPropertyValue('--slot-grip')).toBe('');
+  });
+
+  it('keeps its place on hover, focus and a carry, with a visible focus ring and a finger’s tap area', () => {
+    show({ id: 's', span: 6 }, { beginMove: vi.fn() });
+    const c = gripOf().className;
+    expect(c).toMatch(/\btouch-target\b/);
+    expect(c).toContain('focus-visible:ring-2');
+    expect(c).toContain('[@media(hover:none)]:opacity-70');
+    // Only its look changes with a state, never where it is.
+    expect(c).not.toMatch(
+      /(hover|focus-visible|active|\[@media\(hover:none\)\]):(left|top|translate|-translate|h-|w-)/,
     );
-    const grip = screen.getByRole('button', { name: 'Move Slot' }).className;
-    expect(grip).toContain('[@media(hover:none)]:opacity-70');
-    expect(grip).toContain('left-0 top-0 h-10 w-3');
-    expect(grip).not.toContain('left-1/2');
   });
 });
 

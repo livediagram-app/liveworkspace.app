@@ -151,7 +151,7 @@ export function SheetHeader({
       ) : null}
       <div
         // In a header band (maximised, MaximisedPlanLayer's --plan-band-*), as tall as the top row, after the menu.
-        className={`flex h-[var(--plan-band-h,40px)] shrink-0 items-center gap-1.5 border-b pl-[var(--plan-band-left,0.75rem)] pr-3 ${BAND_HEADER_END}`}
+        className={`flex h-[var(--plan-band-h,40px)] shrink-0 items-center gap-1.5 border-b pl-[var(--plan-band-left,var(--slot-grip,0.75rem))] pr-3 ${BAND_HEADER_END}`}
         style={{ borderColor: c.palette.cardBorder }}
         onDoubleClick={(e) => {
           // As a board's: a double-click on the title or the header's empty space renames, never on its buttons.

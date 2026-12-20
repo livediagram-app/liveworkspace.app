@@ -140,7 +140,7 @@ function SheetMetricBody({
     <div
       role="group"
       aria-label={`${content.name ?? shown.label}: ${shown.hero}${shown.progress ? ` of ${shown.progress.of}` : ''}`}
-      className="relative flex h-full flex-col gap-2 overflow-hidden p-4"
+      className="relative flex h-full flex-col gap-2 overflow-hidden p-4 pl-[var(--slot-grip,1rem)]"
     >
       <div className="flex min-w-0 items-center gap-2 pr-10">
         <span
