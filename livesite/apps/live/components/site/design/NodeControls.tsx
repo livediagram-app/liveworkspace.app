@@ -441,7 +441,7 @@ export function NodeControls({ editor, main }: { editor: PropEditor; main?: Prop
                 value={p.direction ?? 'column'}
                 options={[
                   { value: 'column', label: 'Stack' },
-                  { value: 'row', label: 'Row' },
+                  { value: 'row', label: 'Rows' },
                   { value: 'grid', label: 'Grid' },
                 ]}
                 onChange={(v) =>

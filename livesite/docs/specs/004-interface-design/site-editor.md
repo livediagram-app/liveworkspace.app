@@ -180,7 +180,9 @@ scale. It holds one thing at a time:
 Below Design's switch, only what applies: a section's **Look** (its kind's variants; choosing one swaps the layout,
 words kept); **Words** (text, style with how many places use it, alignment; a button's look and where it goes: a
 page, a web address or an email); **Picture** (address, description, generated art, **Size**: Fill or Fit,
-**Width**: Full Width or Fixed with its pixels, **Shape** including Original); **Layout** (Stack, Row or Grid,
+**Width**: Full Width or Fixed with its pixels, **Shape** including Original); **Layout** (Stack, Rows or Grid; every
+segment label is four or more letters, because the optical audit reads a one to three letter label by its ink, and a
+label's ink is never as centred as its advance,
 columns, **Order**: As Listed or Reversed for a row, **Heights**: Natural or Equal for a row or grid, **On Phone**:
 Stack, Swipe Row or Two Up, gap, padding, a section's spacing and width, background from the palette, corners);
 **Colour** (from the palette); **Visibility** at this breakpoint. With a whole section selected at Phone, **On
