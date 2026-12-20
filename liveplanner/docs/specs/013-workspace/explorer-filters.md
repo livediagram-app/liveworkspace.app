@@ -161,8 +161,8 @@ they search nothing inline. Words and tokens typed in the panel reach a list thr
 
 - **Filter This List by "<words>"**, on a list that takes a lens (My Work, a folder, a team, Recent, Shared With Me,
   Offline, Search results): the list on screen with `?q=<words>`, read by the same grammar, so
-  `made-by:ai edited:7d` lights those chips. A token the view cannot apply (Space on a scoped view) is muted on its
-  chip and says why.
+  `made-by:ai edited:7d` lights those chips. A team's list is its Files tab: from any other tab of the team it opens
+  Files with the words. A token the view cannot apply (Space on a scoped view) is muted on its chip and says why.
 - **All Results for "<words>"**, everywhere: Search results with `?q=<words>`.
 
 The chip row is the lens's control on screen: each chip writes its token, **Clear** empties the lens, and the words
