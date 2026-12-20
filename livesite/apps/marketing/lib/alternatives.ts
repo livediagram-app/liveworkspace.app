@@ -72,7 +72,7 @@ const LIST: Alternative[] = [
       'Theme Studio gives the whole site its type, palette, corners and motion in one place, with a contrast check and Shuffle for a fresh take.',
       'Live cursors, comments and Follow Me for anyone with the link, no account needed to start.',
       'A free livesite.app address to publish to, with your own domain on Pro.',
-      'Free and MIT-licensed, part of one liveworkspace account with diagrams, plans, documents, designs, Spaces and knowledgebases.',
+      'Free and MIT-licensed, part of one liveworkspace account with diagrams, plans, decks and articles, designs, Spaces and knowledgebases.',
     ],
     sections: [
       {
