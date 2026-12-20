@@ -46,6 +46,10 @@ const BP_INDEX: Readonly<Record<Breakpoint, number>> = { desktop: 0, tablet: 1, 
 export const spacePx = (t: SpaceToken | undefined, bp: Breakpoint) =>
   SPACE[t ?? 'none']?.[BP_INDEX[bp]] ?? 0;
 
+/** A section's top and bottom space at `bp`, in px: what the Design panel's Spacing slider reads out. */
+export const sectionSpacingPx = (s: SectionSpacing | undefined, bp: Breakpoint) =>
+  SECTION_SPACE[s ?? 'normal']?.[BP_INDEX[bp]] ?? 0;
+
 /** The class that carries a node's rules. Ids are kept to `[A-Za-z0-9_-]` by parseSite. */
 export const nodeClass = (id: string) => `n-${id}`;
 

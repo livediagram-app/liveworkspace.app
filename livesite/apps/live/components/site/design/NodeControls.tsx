@@ -11,6 +11,9 @@ import {
   PALETTE_ROLE_LABELS,
   SECTION_SPACINGS,
   TEXT_STYLE_OPTIONS,
+  sectionSpacingPx,
+  spacePx,
+  type Breakpoint,
   type ColourRef,
   type NodeProps,
 } from '@livesite/design/site';
@@ -99,6 +102,61 @@ function Segments<T extends string | number | boolean>({
     </div>
   );
 }
+
+/** A size picked from named steps, as a slider (Thomas, 2026-12-20: "always use sliders for things like that which
+ *  involve a size"): it snaps to the steps, which stay the stored values, and reads out the step's name and its size
+ *  at the breakpoint shown. Arrow keys, Home and End step through them; each step is one change (one undo). */
+export function StepSlider<T extends string | number>({
+  label,
+  value,
+  steps,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  steps: readonly { value: T; label: string; detail?: string }[];
+  onChange: (v: T) => void;
+}) {
+  const at = Math.max(
+    0,
+    steps.findIndex((s) => s.value === value),
+  );
+  const step = steps[at]!;
+  const words = step.detail ? `${step.label}, ${step.detail}` : step.label;
+  return (
+    <div data-step-slider={label} className="flex items-center gap-3">
+      <div className="relative flex flex-1 items-center">
+        <input
+          type="range"
+          min={0}
+          max={steps.length - 1}
+          step={1}
+          value={at}
+          aria-label={label}
+          aria-valuetext={words}
+          onChange={(e) => {
+            const next = steps[Number(e.currentTarget.value)];
+            if (next) onChange(next.value);
+          }}
+          className="touch-target-y relative h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-brand-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500 dark:bg-slate-700 dark:accent-brand-400"
+        />
+      </div>
+      <span
+        aria-hidden
+        className="flex min-w-[5.5rem] shrink-0 items-baseline justify-end gap-1 text-xs tabular-nums"
+      >
+        <span className="font-medium text-slate-700 dark:text-slate-200">{step.label}</span>
+        {step.detail ? (
+          <span className="text-slate-500 dark:text-slate-400">{step.detail}</span>
+        ) : null}
+      </span>
+    </div>
+  );
+}
+
+/** The space steps with their px at `bp`. */
+const spaceSteps = (bp: Breakpoint) =>
+  SPACES.map((s) => ({ ...s, detail: `${spacePx(s.value, bp)}px` }));
 
 const FIELD =
   'w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
@@ -239,6 +297,19 @@ const SPACES: Choice<NonNullable<NodeProps['gap']>>[] = [
   { value: 'xl', label: 'XL' },
   { value: '2xl', label: '2XL' },
 ];
+
+const CONTENT_WIDTH_STEPS = [
+  { value: 'narrow', label: 'Narrow', detail: '720px' },
+  { value: 'normal', label: 'Normal', detail: '1120px' },
+  { value: 'wide', label: 'Wide', detail: '1280px' },
+  { value: 'full', label: 'Full', detail: 'Edge' },
+] as const;
+
+const CORNER_STEPS = [
+  { value: 'none', label: 'Square' },
+  { value: 'theme', label: 'Theme' },
+  { value: 'pill', label: 'Pill' },
+] as const;
 
 const ALIGN: Choice<'start' | 'center' | 'end'>[] = [
   { value: 'start', label: 'Start' },
@@ -452,10 +523,10 @@ export function NodeControls({ editor, main }: { editor: PropEditor; main?: Prop
           ) : null}
           {node.type === 'stack' && p.direction === 'grid' ? (
             <Row label="Columns" k="columns" editor={editor}>
-              <Segments
+              <StepSlider
                 label="Columns"
                 value={p.columns ?? 3}
-                options={[1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: String(n) }))}
+                steps={[1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: String(n) }))}
                 onChange={(v) => set({ columns: v })}
               />
             </Row>
@@ -496,46 +567,42 @@ export function NodeControls({ editor, main }: { editor: PropEditor; main?: Prop
             />
           ) : null}
           <Row label="Gap" k="gap" editor={editor}>
-            <Segments
+            <StepSlider
               label="Gap"
               value={p.gap ?? (node.type === 'section' ? 'xl' : 'md')}
-              options={SPACES}
+              steps={spaceSteps(editor.bp)}
               onChange={(v) => set({ gap: v })}
             />
           </Row>
           {node.type === 'section' ? (
             <>
               <Row label="Spacing" k="spacing" editor={editor}>
-                <Segments
+                <StepSlider
                   label="Spacing"
                   value={p.spacing ?? 'normal'}
-                  options={SECTION_SPACINGS.map((v) => ({
+                  steps={SECTION_SPACINGS.map((v) => ({
                     value: v,
                     label: v[0]!.toUpperCase() + v.slice(1),
+                    detail: `${sectionSpacingPx(v, editor.bp)}px`,
                   }))}
                   onChange={(v) => set({ spacing: v })}
                 />
               </Row>
               <Row label="Width" k="width" editor={editor}>
-                <Segments
+                <StepSlider
                   label="Width"
                   value={p.width ?? 'normal'}
-                  options={[
-                    { value: 'narrow', label: 'Narrow' },
-                    { value: 'normal', label: 'Normal' },
-                    { value: 'wide', label: 'Wide' },
-                    { value: 'full', label: 'Full' },
-                  ]}
+                  steps={CONTENT_WIDTH_STEPS}
                   onChange={(v) => set({ width: v })}
                 />
               </Row>
             </>
           ) : (
             <Row label="Padding" k="padding" editor={editor}>
-              <Segments
+              <StepSlider
                 label="Padding"
                 value={p.padding ?? 'none'}
-                options={SPACES}
+                steps={spaceSteps(editor.bp)}
                 onChange={(v) => set({ padding: v })}
               />
             </Row>
@@ -549,14 +616,10 @@ export function NodeControls({ editor, main }: { editor: PropEditor; main?: Prop
             />
           </Row>
           <Row label="Corners" k="radius" editor={editor}>
-            <Segments
+            <StepSlider
               label="Corners"
               value={p.radius ?? 'none'}
-              options={[
-                { value: 'none', label: 'Square' },
-                { value: 'theme', label: 'Theme' },
-                { value: 'pill', label: 'Pill' },
-              ]}
+              steps={CORNER_STEPS}
               onChange={(v) => set({ radius: v })}
             />
           </Row>

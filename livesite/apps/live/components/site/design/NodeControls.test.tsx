@@ -38,6 +38,20 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
 /** Presses each choice of a group, returning what `set` heard for each. */
+/** Each step of a size slider, from its first to its last: what each one sets. */
+function slideEach(slider: HTMLElement) {
+  const heard: unknown[] = [];
+  const max = Number((slider as HTMLInputElement).max);
+  for (let i = 0; i <= max; i++) {
+    set.mockClear();
+    // The input's own value moves away first, so a change to step i is a change even where i is the step shown.
+    (slider as HTMLInputElement).value = String(i === 0 ? max : 0);
+    fireEvent.change(slider, { target: { value: String(i) } });
+    heard.push(set.mock.calls[0]?.[0]);
+  }
+  return heard;
+}
+
 function pressEach(group: HTMLElement) {
   const heard: unknown[] = [];
   for (const radio of within(group).getAllByRole('radio')) {
@@ -204,7 +218,7 @@ describe('a stack and a section', () => {
       { direction: 'row' },
       { direction: 'grid', columns: 3 },
     ]);
-    expect(screen.queryByRole('radiogroup', { name: 'Columns' })).toBeNull();
+    expect(screen.queryByRole('slider', { name: 'Columns' })).toBeNull();
     expect(screen.queryByRole('radiogroup', { name: 'Heights' })).toBeNull();
   });
 
@@ -213,7 +227,7 @@ describe('a stack and a section', () => {
     expect(pressEach(screen.getByRole('radiogroup', { name: 'Direction' }))[2]).toEqual({
       direction: 'grid',
     });
-    expect(pressEach(screen.getByRole('radiogroup', { name: 'Columns' }))).toHaveLength(6);
+    expect(slideEach(screen.getByRole('slider', { name: 'Columns' }))).toHaveLength(6);
     expect(pressEach(screen.getByRole('radiogroup', { name: 'Heights' }))).toEqual([
       { equalHeight: undefined },
       { equalHeight: true },
@@ -235,9 +249,9 @@ describe('a stack and a section', () => {
 
   it('gives a stack gap, padding, background and corners', () => {
     render(<NodeControls editor={editorFor(node('stack'))} />);
-    expect(pressEach(screen.getByRole('radiogroup', { name: 'Gap' }))).toHaveLength(7);
-    expect(pressEach(screen.getByRole('radiogroup', { name: 'Padding' }))).toHaveLength(7);
-    expect(pressEach(screen.getByRole('radiogroup', { name: 'Corners' }))).toEqual([
+    expect(slideEach(screen.getByRole('slider', { name: 'Gap' }))).toHaveLength(7);
+    expect(slideEach(screen.getByRole('slider', { name: 'Padding' }))).toHaveLength(7);
+    expect(slideEach(screen.getByRole('slider', { name: 'Corners' }))).toEqual([
       { radius: 'none' },
       { radius: 'theme' },
       { radius: 'pill' },
@@ -252,11 +266,9 @@ describe('a stack and a section', () => {
   it('gives a section spacing and width in place of padding, and its main row’s phone layout', () => {
     const main = editorFor(node('stack', { direction: 'row' }, { name: 'Cards' }), 'phone');
     render(<NodeControls editor={editorFor(node('section'), 'phone')} main={main} />);
-    expect(screen.queryByRole('radiogroup', { name: 'Padding' })).toBeNull();
-    expect(pressEach(screen.getByRole('radiogroup', { name: 'Spacing' })).length).toBeGreaterThan(
-      1,
-    );
-    expect(pressEach(screen.getByRole('radiogroup', { name: 'Width' }))).toEqual([
+    expect(screen.queryByRole('slider', { name: 'Padding' })).toBeNull();
+    expect(slideEach(screen.getByRole('slider', { name: 'Spacing' })).length).toBeGreaterThan(1);
+    expect(slideEach(screen.getByRole('slider', { name: 'Width' }))).toEqual([
       { width: 'narrow' },
       { width: 'normal' },
       { width: 'wide' },
