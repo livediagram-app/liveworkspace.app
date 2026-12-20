@@ -13,6 +13,11 @@
 // rather than one article. A key pointing at a path that resolves to no
 // help page is a bug, the same way an unregistered help article is - keep
 // these in sync with @livesite/help-registry.
+//
+// livesite's help shows a site's own articles, not the fork's canvas, palette and wireframe ones (they answer
+// livesite's address with a redirect away). The keys the fork's surfaces still carry point at the nearest article
+// livesite does show: the tab style's type, colour and finish at Theme Studio, the element tours at the Section
+// Library, the link picker at Pages and Routes, templates at Start a Site.
 
 import { COMMUNITY_HELP } from '@livesite/help-registry/community';
 import { helpPathTelemetryId } from '@livesite/help-registry/telemetry';
@@ -26,47 +31,44 @@ export const HELP_ARTICLES = {
   // The Community's own help map holds the path (the public sites link it too).
   community: COMMUNITY_HELP.sharing.path,
   // Palette behaviour
-  autoAttachArrows: 'palette/auto-attach-arrows',
   // The embed's article is linked from the link picker, when it is restricted to a URL
   // (docs/specs/009-elements/embed-providers.md).
-  embedElements: 'palette/embed-elements',
-  alignmentGuides: 'palette/alignment-guides',
-  panelOpacity: 'palette/panel-opacity',
-  quickAddOnHover: 'palette/quick-add-on-hover',
+  embedElements: 'site/pages-and-routes',
+  alignmentGuides: 'user-interface/settings',
+  panelOpacity: 'user-interface/settings',
   // One key per tool panel, so every mode's panel can point at the article
   // that explains it (docs/specs/018-help/contextual-help-links.md). Each of these resolves to a real page: a key
   // pointing at nothing is a bug, the same way an unregistered article is.
-  laser: 'selection-modes/laser',
-  spotlight: 'selection-modes/spotlight',
-  eraser: 'selection-modes/eraser',
-  formatPainter: 'selection-modes/format-painter',
+  laser: 'canvas/follow-along',
+  spotlight: 'canvas/follow-along',
+  eraser: 'user-interface/panel-layout',
+  formatPainter: 'site/theme-studio',
   // AI
   connectAiTool: 'account-and-data/connect-ai-mcp',
   // Tabs / import-export
   exportingDiagrams: 'account-and-data/exporting-designs',
   apiTokens: 'account-and-data/api-tokens',
   trash: 'account-and-data/trash',
-  importTabs: 'tabs/import-tabs',
+  importTabs: 'tabs/using-tabs',
   // The tab menu's Add to Another picker (components/dialogs/TabOrganiseDialogs.tsx).
   addTabToAnother: 'tabs/add-to-design',
-  linkingTabs: 'tabs/linking-tabs',
+  linkingTabs: 'site/pages-and-routes',
   // Teams
   // Canvas / themes
-  changingTheBackground: 'canvas/the-canvas/changing-the-background',
-  changingTheme: 'canvas/themes/changing-theme',
-  choosingAFinish: 'canvas/finish',
-  choosingFonts: 'canvas/text-and-fonts/choosing-fonts',
+  changingTheBackground: 'site/theme-studio',
+  changingTheme: 'site/theme-studio',
+  choosingAFinish: 'site/theme-studio',
+  choosingFonts: 'site/theme-studio',
   // Links / activity / comments
-  pagesTour: 'pages/pages-tour',
-  links: 'canvas/links',
+  links: 'site/pages-and-routes',
   comments: 'collaboration/comments',
   livePresence: 'collaboration/live-presence',
   assignedActions: 'collaboration/assigned-actions',
   // Explorer / data
   // Standing panels.
   explorerPanel: 'explorer/explorer-panel',
-  layers: 'canvas/layers',
-  minimap: 'user-interface/minimap',
+  layers: 'site/section-library',
+  minimap: 'user-interface/zoom-controls',
   home: 'explorer/home',
   // The Inbox's article keeps the slug it had as Activity, so links already out there keep working.
   inbox: 'explorer/activity',
@@ -79,28 +81,28 @@ export const HELP_ARTICLES = {
   myWork: 'explorer/personal-space',
   teamSpaces: 'explorer/team-spaces',
   explorerPage: 'explorer/explorer-page',
-  dataElements: 'palette/tools/data-elements',
-  sankeyDiagram: 'palette/concept-graphics/sankey-diagram',
+  dataElements: 'site/connected-content',
+  sankeyDiagram: 'site/section-library',
   // The round-two element tours' closing cards (docs/specs/007-editor/element-tours.md).
-  stacks: 'palette/stacks',
-  conceptGraphics: 'palette/concept-graphics',
-  palette: 'palette',
+  stacks: 'site/section-library',
+  conceptGraphics: 'site/section-library',
+  palette: 'user-interface/panel-layout',
   whatWeCollect: 'privacy-and-security/what-we-collect',
   // The Automations screen's How Rules Work and its gate (docs/specs/013-workspace/automations.md "The screen").
   automations: 'tools/automations',
   // Onboarding / empty states
-  templates: 'canvas/templates',
-  wireframePages: 'pages/wireframe-pages',
+  templates: 'getting-started/start-a-site',
+  wireframePages: 'site/pages-and-routes',
   // The Inspect panel's header (docs/specs/007-editor/wireframe-pages.md "Inspect").
-  inspect: 'pages/wireframe-pages/inspect',
+  inspect: 'site/breakpoints-and-overrides',
   // Each page kind's Show Me links its own article (docs/specs/007-editor/pages-tour.md).
-  keyboardShortcuts: 'tips-and-tricks/keyboard-shortcuts',
+  keyboardShortcuts: 'getting-started/keyboard-essentials',
   // The Contents panel's Help: Working with Pages, where Contents is told.
-  workingWithPages: 'pages/working-with-pages',
+  workingWithPages: 'site/pages-and-routes',
   // Bulk Create's Help in Tools (docs/specs/007-editor/bulk-create.md).
-  bulkCreate: 'pages/bulk-create',
+  bulkCreate: 'site/pages-and-routes',
   // The Image dialog's Help (the palette's Image tool and every image picker).
-  images: 'palette/tools/images',
+  images: 'site/section-library',
   // The name prompt a guest sees before joining in.
   guestIdentity: 'account-and-data/guest-identity',
   guestVsAccount: 'getting-started/guest-vs-account',
@@ -137,10 +139,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about Automations',
     description: 'Rules a site runs on its own: triggers, steps, templates and the Audit Trail.',
   },
-  pagesTour: {
-    title: 'Learn about the Pages Tour',
-    description: 'What the tour shows you and how replaying works.',
-  },
   sharing: {
     title: 'Learn about sharing',
     description: 'Roles, live collaboration, and how share links work.',
@@ -161,10 +159,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about the Community',
     description: 'Sharing a site publicly, and how people find and copy it.',
   },
-  autoAttachArrows: {
-    title: 'Learn about auto-attach arrows',
-    description: 'How arrows re-pin to shapes as they move.',
-  },
   embedElements: {
     title: 'Learn about embeds',
     description: 'Which services can be embedded, and how they load.',
@@ -176,10 +170,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   panelOpacity: {
     title: 'Learn about panel opacity',
     description: 'Make the panels translucent so the canvas shows through.',
-  },
-  quickAddOnHover: {
-    title: 'Learn about quick-add on hover',
-    description: 'Open the element + menu by hovering instead of clicking.',
   },
   laser: {
     title: 'Learn about the Laser',
