@@ -142,7 +142,7 @@ const VARIANT_GLYPHS: Readonly<Record<string, Glyph>> = {
   'text.letter': g(lucideStickyNote),
   'gallery.grid': g(lucideGrid3x3),
   'gallery.mosaic': g(lucideLayoutTemplate),
-  'gallery.strip': g(lucideColumns3),
+  'gallery.strip': g(lucideFilm),
   'gallery.feature': g(lucideImages),
   'gallery.story': g(lucideListOrdered),
   'gallery.framed': g(lucideScan),

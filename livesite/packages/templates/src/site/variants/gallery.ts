@@ -1,6 +1,6 @@
 // Gallery sections (docs/specs/030-site/section-library.md "Variants"): pictures first, a caption under each.
 import type { ArtKind, SiteNode } from '@livesite/design/site';
-import { SLOTS, image, intro, row, section, stack, text } from '../section-kit';
+import { SLOTS, divider, grid, image, intro, row, section, stack, text } from '../section-kit';
 import type { ItemContent } from '../section-content';
 import type { SectionVariant } from '../section-variant';
 
@@ -104,16 +104,41 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
   {
     id: 'gallery.strip',
     kind: 'gallery',
-    label: 'Strip',
-    blurb: 'A row of tall pictures side by side.',
+    label: 'Filmstrip',
+    blurb: 'Tall pictures edge to edge on an accent strip.',
+    // The intro keeps the page's gutter; the strip runs from edge to edge on a band in the accent, like a run of film,
+    // its captions in the accent's ink. Three across from Tablet; a row to swipe on a phone.
     build: (c) =>
-      section({ gap: '2xl', width: 'wide' }, [
-        intro(c, { measure: 20 }),
-        row(
-          { gap: 'md', align: 'start', phoneLayout: 'swipe' },
-          (c.items ?? []).map((item, i) => figure(item, i, '3/4', { grow: 1 })),
+      section({ spacing: 'compact', width: 'full', gap: 'none' }, [
+        stack({ gap: 'none', padding: '3xl' }, [intro(c, { measure: 20 })], undefined, {
+          tablet: { padding: '2xl' },
+          phone: { padding: 'lg' },
+        }),
+        // Up to six frames a strip; more start a second strip under it.
+        grid(
+          Math.max(1, Math.min(6, c.items?.length ?? 0)),
+          {
+            gap: 'none',
+            align: 'start',
+            padding: 'xs',
+            phoneLayout: 'swipe',
+            background: { token: 'accent' },
+            color: { token: 'accent-ink' },
+          },
+          (c.items ?? []).map((item, i) =>
+            // Each frame keeps a margin of the strip round it, at the strip's ends too (where a swipe row snaps).
+            stack(
+              { gap: 'xs', padding: 'xs' },
+              [
+                image(pictureOf(item, i), { aspect: '3/4', radius: 'none' }, SLOTS.itemImage),
+                text(SLOTS.itemTitle, item.title, 'small'),
+                text(SLOTS.itemText, item.text, 'small'),
+              ],
+              SLOTS.item,
+            ),
+          ),
           SLOTS.items,
-          { tablet: { direction: 'grid', columns: 3 } },
+          { tablet: { columns: 3 } },
         ),
       ]),
   },
@@ -179,36 +204,47 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
     id: 'gallery.story',
     kind: 'gallery',
     label: 'Story',
-    blurb: 'Numbered pictures with their captions beside, in turns.',
+    blurb: 'Numbered pictures in order, each caption at its side.',
+    // A run read top to bottom: each picture wide at the right, its large number and caption in a narrow column at
+    // its left, a rule between. The same side every time, so the numbers make one column down the page.
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
-        intro(c, { align: 'center', measure: 20 }),
+        intro(c, { measure: 20 }),
         stack(
-          { gap: '3xl' },
-          (c.items ?? []).map((item, i) =>
-            row(
-              { gap: '3xl', align: 'center', ...(i % 2 ? { reverse: true } : {}) },
-              [
-                image(pictureOf(item, i), { grow: 3, aspect: '3/2' }, SLOTS.itemImage, {
-                  phone: { aspect: '4/3' },
-                }),
-                stack({ gap: 'sm', grow: 2 }, [
-                  text('Number', String(i + 1).padStart(2, '0'), 'h1', {
-                    color: { token: 'accent' },
+          { gap: '2xl' },
+          [
+            ...(c.items ?? []).flatMap((item, i) => [
+              divider(),
+              row(
+                { gap: '3xl', align: 'start' },
+                [
+                  stack({ gap: 'sm', grow: 2 }, [
+                    text(
+                      'Number',
+                      String(i + 1).padStart(2, '0'),
+                      'display',
+                      {
+                        color: { token: 'accent' },
+                      },
+                      { phone: { textStyle: 'h1' } },
+                    ),
+                    text(SLOTS.itemTitle, item.title, 'h3', { measure: 24 }),
+                    text(SLOTS.itemText, item.text, 'body', {
+                      color: { token: 'muted' },
+                      measure: 36,
+                    }),
+                  ]),
+                  image(pictureOf(item, i), { grow: 5, aspect: '16/9' }, SLOTS.itemImage, {
+                    phone: { aspect: '4/3' },
                   }),
-                  text(SLOTS.itemTitle, item.title, 'h3', { measure: 24 }),
-                  text(SLOTS.itemText, item.text, 'body', {
-                    color: { token: 'muted' },
-                    measure: 40,
-                  }),
-                ]),
-              ],
-              SLOTS.item,
-              { tablet: { gap: 'xl' } },
-            ),
-          ),
+                ],
+                SLOTS.item,
+                { tablet: { gap: 'xl' }, phone: { gap: 'lg' } },
+              ),
+            ]),
+          ],
           SLOTS.items,
-          { phone: { gap: '2xl' } },
+          { phone: { gap: 'xl' } },
         ),
       ]),
   },
