@@ -66,7 +66,7 @@ export function PublishProgress({
         className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
       >
         <span
-          className={`block h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none ${
+          className={`block h-full rounded-full transition-[width] duration-200 ease-out motion-reduce:transition-none ${
             run.outcome === 'done' ? 'bg-emerald-500' : 'bg-brand-600 dark:bg-brand-400'
           }`}
           style={{ width: `${run.percent}%` }}

@@ -161,9 +161,15 @@ describe('the publish doors', () => {
       .trim()
       .split('\n')
       .map((l) => JSON.parse(l) as PublishEvent);
-    expect(
-      events.filter((e) => e.type === 'step').map((e) => (e as { step: string }).step),
-    ).toEqual(['snapshot', 'pictures', 'build', 'check', 'upload', 'live']);
+    const steps = events.filter((e) => e.type === 'step').map((e) => (e as { step: string }).step);
+    expect([...new Set(steps)]).toEqual([
+      'snapshot',
+      'pictures',
+      'build',
+      'check',
+      'upload',
+      'live',
+    ]);
     expect(events.at(-1)).toMatchObject({ type: 'done', status: { state: 'live' } });
   });
 

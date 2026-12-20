@@ -321,6 +321,8 @@ export async function publishSite(
   emit({ type: 'step', step: 'snapshot', detail: 'Reading the saved site' });
   const site = await savedSite(pc.db, pc.siteId);
   if (!site) throw new PublishFailure('not_a_site', 'This design has no site to publish.', 409);
+  // Each step is sent as it starts and again with what it came to, which the panel ticks.
+  emit({ type: 'step', step: 'snapshot', detail: 'Saved site read' });
 
   emit({ type: 'step', step: 'pictures', detail: 'Preparing pictures and fonts' });
   const addresses = pictureAddresses(site);
@@ -335,6 +337,14 @@ export async function publishSite(
     ),
     ensureFonts(pc.db, pc.bucket, googleFontsHref(themeFonts(site.theme)), pc.fetch),
   ]);
+  emit({
+    type: 'step',
+    step: 'pictures',
+    detail:
+      addresses.length === 0
+        ? 'Fonts ready, no pictures to resize'
+        : `${plural(addresses.length, 'picture')} ready at five sizes`,
+  });
 
   emit({
     type: 'step',
@@ -356,6 +366,11 @@ export async function publishSite(
     render: pc.render ?? ((s, pageId) => renderSitePage(s, pageId)),
   });
 
+  emit({
+    type: 'step',
+    step: 'build',
+    detail: `${plural(result.manifest.routes.length, 'page')} built, no editor code sent to visitors`,
+  });
   emit({ type: 'step', step: 'check', detail: 'Checking links, pictures and forms' });
   const blocking = result.problems.filter((p) => p.blocking);
   if (blocking.length) {
@@ -378,6 +393,14 @@ export async function publishSite(
       blocking: false,
     });
 
+  emit({
+    type: 'step',
+    step: 'check',
+    detail: warnings.length
+      ? `Every link checked, ${plural(warnings.length, 'thing')} worth a look`
+      : 'Every link checked, none broken',
+  });
+
   const buildId = newBuildId();
   emit({ type: 'step', step: 'upload', detail: `Uploading ${result.files.length} files` });
   for (let i = 0; i < result.files.length; i += UPLOAD_BATCH) {
@@ -397,6 +420,11 @@ export async function publishSite(
     );
   }
 
+  emit({
+    type: 'step',
+    step: 'upload',
+    detail: `${plural(result.files.length, 'file')} sent to 300 cities worldwide`,
+  });
   emit({ type: 'step', step: 'live', detail: 'Going live' });
   const live = await pc.registry.goLive({
     siteId: pc.siteId,
@@ -510,3 +538,5 @@ export async function rollBack(
     .bind(newBuildId('r_'), now, input.by, input.byName, row.id, row.pages, row.bytes)
     .run();
 }
+
+const plural = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`;

@@ -146,21 +146,21 @@ sentence. Tests replace `fetch`; nothing calls Cloudflare unless `CUSTOM_DOMAINS
 
 ## Bindings and secrets
 
-| Name                    | Kind           | Notes                                                               |
-| ----------------------- | -------------- | ------------------------------------------------------------------- |
-| `SITES_BUCKET`          | R2             | `livesite-sites` (`livesite-sites-staging`); owner creates          |
-| `SITES_KV`              | KV             | `livesite-sites` (and staging); owner creates, ids into both tomls  |
-| `SITE_REGISTRY`         | Durable Object | class `SiteRegistry`, migration tag `v3`                            |
-| `PUBLISH_RATE_LIMITER`  | ratelimit      | namespace `1007`, 10 / 60 s                                         |
-| `REPORT_RATE_LIMITER`   | ratelimit      | namespace `1008`, 5 / 60 s (the hourly count is the registry's)     |
-| `SITES_DOMAIN`          | var            | `livesite.app`, staging `staging.livesite.app`                      |
-| `SITES_CNAME_TARGET`    | var            | `sites.livesite.app`, staging `sites-staging.livesite.app`          |
-| `CUSTOM_DOMAINS`        | var            | `false` until the owner sets Cloudflare for SaaS up                 |
-| `SAAS_ZONE_ID`          | var            | the `livesite.app` zone's id                                        |
-| `CLOUDFLARE_SAAS_TOKEN` | secret         | owner only, `SSL and Certificates: Edit` on the zone                |
-| `MODERATION_TOKEN`      | secret         | owner only                                                          |
-| `ABUSE_EMAIL`           | var            | where reports are sent; unset sends none                            |
-| `SITES_DEV_ORIGIN`      | var (dev)      | `http://{name}.localhost:3820`: the address the panel opens locally |
+| Name                    | Kind           | Notes                                                                     |
+| ----------------------- | -------------- | ------------------------------------------------------------------------- |
+| `SITES_BUCKET`          | R2             | `livesite-sites` (`livesite-sites-staging`); owner creates                |
+| `SITES_KV`              | KV             | `livesite-sites` (and staging); owner creates, ids into both tomls        |
+| `SITE_REGISTRY`         | Durable Object | class `SiteRegistry`, migration tag `v3`                                  |
+| `PUBLISH_RATE_LIMITER`  | ratelimit      | namespace `1007`, 10 / 60 s                                               |
+| `REPORT_RATE_LIMITER`   | ratelimit      | namespace `1008`, 5 / 60 s (the hourly count is the registry's)           |
+| `SITES_DOMAIN`          | var            | `livesite.app`, staging `staging.livesite.app`                            |
+| `SITES_CNAME_TARGET`    | var            | `sites.livesite.app`, staging `sites-staging.livesite.app`                |
+| `CUSTOM_DOMAINS`        | var            | `false` until the owner sets Cloudflare for SaaS up                       |
+| `SAAS_ZONE_ID`          | var            | the `livesite.app` zone's id                                              |
+| `CLOUDFLARE_SAAS_TOKEN` | secret         | owner only, `SSL and Certificates: Edit` on the zone                      |
+| `MODERATION_TOKEN`      | secret         | owner only                                                                |
+| `ABUSE_EMAIL`           | var            | where reports are sent; unset sends none                                  |
+| `SITES_DEV_ORIGIN`      | var (dev)      | `http://localhost:3820/?site={name}`: the address the panel opens locally |
 
 ## Tests
 

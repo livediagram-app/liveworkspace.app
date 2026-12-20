@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { handle } from './index';
+import worker, { handle } from './index';
 import { clearLookupCache } from './lookup';
 import { resolvePath } from './paths';
 import { ctx, testEnv, type Stored } from './testing';
@@ -252,5 +252,28 @@ describe('the host', () => {
     expect(await byParam.text()).toBe('<p>Menu</p>');
     const off = await get('http://localhost:3820/?site=bakery');
     expect(off.status).toBe(404);
+    expect(off.headers.has('set-cookie')).toBe(false);
+  });
+
+  it('remembers a ?site= pick in a cookie, locally only, for the pages its links lead to', async () => {
+    const local = { LOCAL_HOSTS: 'true' };
+    const picked = await worker.fetch(
+      new Request('http://localhost:3820/?site=bakery'),
+      testEnv(KV, FILES, local),
+      ctx as unknown as ExecutionContext,
+    );
+    const cookie = picked.headers.get('set-cookie') ?? '';
+    expect(cookie).toMatch(/^livesite_dev_site=bakery; Path=\/; SameSite=Lax; HttpOnly$/);
+    const next = await get(
+      'http://localhost:3820/menu',
+      { headers: { cookie: 'livesite_dev_site=bakery' } },
+      testEnv(KV, FILES, local),
+    );
+    expect(await next.text()).toBe('<p>Menu</p>');
+    // A deployed Worker never reads it.
+    const prod = await get('https://localhost/menu', {
+      headers: { cookie: 'livesite_dev_site=bakery' },
+    });
+    expect(prod.status).toBe(404);
   });
 });

@@ -169,7 +169,7 @@ function PublishBody({ onUpgrade }: { onUpgrade: () => void }) {
 
 function Loading({ busy }: { busy: boolean }) {
   return (
-    <div aria-busy={busy} className="flex flex-col gap-3 pt-2" aria-label="Loading">
+    <div role="status" aria-busy={busy} className="flex flex-col gap-3 pt-2" aria-label="Loading">
       {[0, 1, 2].map((i) => (
         <div
           key={i}

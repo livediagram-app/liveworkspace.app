@@ -5,7 +5,7 @@
 import type { SiteRecord } from '@livesite/api-schema/publish';
 import { localHostsOn, type Env } from './env';
 import { securityHeaders } from './headers';
-import { isFreeAddress, siteHostOf } from './hostname';
+import { devSiteCookie, isFreeAddress, siteHostOf } from './hostname';
 import { lookupHost, lookupSite } from './lookup';
 import { serveFont, serveMedia } from './media';
 import { HOST_CSS, noSitePage, reportPage, unavailablePage, unpublishedPage } from './pages';
@@ -28,9 +28,10 @@ function hostPage(
   return new Response(html, { status, headers });
 }
 
-function log(status: number, reason: string, siteId: string | null) {
-  // One line per answer outside 2xx and 3xx: the site, never the visitor or the query.
-  console.info(`[host] ${status} ${reason}`, siteId ? { siteId } : {});
+function log(status: number, reason: string, siteId: string | null, host?: string) {
+  // One line per answer outside 2xx and 3xx: the site (or the hostname nothing answers), never the visitor or the
+  // query.
+  console.info(`[host] ${status} ${reason}`, siteId ? { siteId } : host ? { host } : {});
 }
 
 /** The page for a site that is not live, by its state. */
@@ -76,7 +77,7 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
 
   const hostRecord = await lookupHost(env.SITES_KV, host);
   if (!hostRecord) {
-    log(404, 'no_site', null);
+    log(404, 'no_site', null, host);
     return hostPage(noSitePage(), 404, plain);
   }
   if ('redirect' in hostRecord) {
@@ -169,12 +170,20 @@ export async function handle(request: Request, env: Env, ctx: Ctx): Promise<Resp
 
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    return handle(request, env, ctx).catch((err: unknown) => {
-      console.error('[host] 500 crashed', { reason: String(err) });
-      return new Response('This site is having trouble. Try again in a moment.', {
-        status: 500,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+    const cookie = devSiteCookie(request, env);
+    return handle(request, env, ctx)
+      .then((res) => {
+        if (!cookie) return res;
+        const remembered = new Response(res.body, res);
+        remembered.headers.append('Set-Cookie', cookie);
+        return remembered;
+      })
+      .catch((err: unknown) => {
+        console.error('[host] 500 crashed', { reason: String(err) });
+        return new Response('This site is having trouble. Try again in a moment.', {
+          status: 500,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+        });
       });
-    });
   },
 } satisfies ExportedHandler<Env>;

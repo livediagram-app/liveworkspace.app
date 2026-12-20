@@ -76,7 +76,7 @@ export function AddressField({
           refused ? 'border-red-400 dark:border-red-500' : 'border-slate-300 dark:border-slate-600'
         }`}
       >
-        <span className="pl-3 text-slate-400 dark:text-slate-500">https://</span>
+        <span className="pl-3 text-slate-400 dark:text-slate-400">https://</span>
         <input
           id={id}
           value={value}

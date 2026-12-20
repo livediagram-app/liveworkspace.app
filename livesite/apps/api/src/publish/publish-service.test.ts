@@ -89,7 +89,16 @@ describe('publishing a site', () => {
         if (e.type === 'step') steps.push(e.step);
       },
     );
-    expect(steps).toEqual(['snapshot', 'pictures', 'build', 'check', 'upload', 'live']);
+    // Each step as it starts, then again with what it came to.
+    expect([...new Set(steps)]).toEqual([
+      'snapshot',
+      'pictures',
+      'build',
+      'check',
+      'upload',
+      'live',
+    ]);
+    expect(steps.filter((s) => s === 'build')).toHaveLength(2);
     const keys = [...objects.keys()];
     expect(keys).toContain(`sites/site-1/${done.buildId}/index.html`);
     expect(keys).toContain(`sites/site-1/${done.buildId}/menu/index.html`);

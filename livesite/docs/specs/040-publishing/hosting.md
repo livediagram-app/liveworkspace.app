@@ -25,11 +25,11 @@ These names are never a site's, because the platform uses them or they would mis
 
 ### Environments
 
-| Environment | Free addresses                 | Custom domains' target       |
-| ----------- | ------------------------------ | ---------------------------- |
-| Production  | `<name>.livesite.app`          | `sites.livesite.app`         |
-| Staging     | `<name>.staging.livesite.app`  | `sites-staging.livesite.app` |
-| Local       | `http://<name>.localhost:3820` | none                         |
+| Environment | Free addresses                       | Custom domains' target       |
+| ----------- | ------------------------------------ | ---------------------------- |
+| Production  | `<name>.livesite.app`                | `sites.livesite.app`         |
+| Staging     | `<name>.staging.livesite.app`        | `sites-staging.livesite.app` |
+| Local       | `http://localhost:3820/?site=<name>` | none                         |
 
 - `www`, `staging` and `mcp` under `livesite.app` are the platform's own Worker custom domains, which Cloudflare
   answers before any route, so the host's `*.livesite.app/*` route never sees them.
@@ -128,12 +128,16 @@ a site"), served by the host, whatever the site's build holds at that path. The 
 shared with the api's `wrangler dev` (the same `--persist-to` folder, `livesite/.wrangler-sites`), so a publish from
 a local editor is served at once.
 
-- `http://<name>.localhost:3820` serves the site named `<name>`: browsers send `*.localhost` to this machine, and the
-  host reads `<name>.localhost` as `<name>.<SITES_DOMAIN>`. Only when `LOCAL_HOSTS` is on (it is in
-  `.dev.vars.example`, never in a deployed Worker).
-- `http://localhost:3820/?site=<name>` serves that one page of the site (the brief's check and scripts); links
-  inside it lead to `localhost:3820` without the parameter, so browse with the `.localhost` form. Also only with
-  `LOCAL_HOSTS` on.
+- `http://localhost:3820/?site=<name>` serves the site named `<name>` and remembers the pick in a local-only cookie
+  (`livesite_dev_site`, `HttpOnly`, `SameSite=Lax`), so the site's own links keep serving it. This is the form to
+  browse with: `wrangler dev` rewrites every request's `Host` to the routes' zone, so the hostname the browser sent
+  never reaches the Worker. Only when `LOCAL_HOSTS` is on (it is in `.dev.vars.example`, never in a deployed
+  Worker).
+- `http://<name>.localhost:3820` is read as `<name>.<SITES_DOMAIN>` where the Host arrives as sent (the tests, a
+  plain `workerd`), with `LOCAL_HOSTS` on too.
+- `node --import ../../../scripts/ts-source-hooks.mjs scripts/publish-local.ts [template] [name]` in `apps/api`
+  publishes a site template into this local state through the real publish (fonts from Google Fonts), for checking
+  the host and the built pages without the editor.
 - A request's `Host` header (curl's `-H 'Host: harbour.livesite.app'`) is read as any hostname is.
 
 ## Logs

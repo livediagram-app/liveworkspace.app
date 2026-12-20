@@ -30,8 +30,8 @@ export function fontFaceCss(files: readonly FontFile[]): string {
     .join('');
 }
 
-/** The file to preload: the heading face at the heading's weight (else its nearest), in the first subset listed for
- *  it (the api lists Latin first), or null when there is no file for the family. */
+/** The file to preload: the heading face at the heading's weight (else its nearest), in the subset that holds basic
+ *  Latin (`U+0000-00FF`; Google lists Latin Extended first), or null when there is no file for the family. */
 export function preloadFont(
   files: readonly FontFile[],
   headingFamily: string | null,
@@ -40,9 +40,10 @@ export function preloadFont(
   if (!headingFamily) return null;
   const family = files.filter((f) => f.family === headingFamily && f.style === 'normal');
   if (family.length === 0) return null;
-  // A stable sort keeps the api's order (Latin first) among files of the same weight.
+  // Nearest weight first, then the basic Latin subset; a stable sort keeps the api's order after that.
+  const latin = (f: FontFile) => (/U\+0000-00FF/i.test(f.unicodeRange ?? '') ? 0 : 1);
   const byWeight = [...family].sort(
-    (a, b) => Math.abs(a.weight - weight) - Math.abs(b.weight - weight),
+    (a, b) => Math.abs(a.weight - weight) - Math.abs(b.weight - weight) || latin(a) - latin(b),
   );
   return byWeight[0] ?? null;
 }
