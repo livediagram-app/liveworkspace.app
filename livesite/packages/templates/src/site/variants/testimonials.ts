@@ -142,7 +142,7 @@ export const TESTIMONIALS_VARIANTS: readonly SectionVariant[] = [
     id: 'testimonials.columns',
     kind: 'testimonials',
     label: 'Columns',
-    blurb: 'Two quotes side by side, divided by a rule.',
+    blurb: 'Quotes side by side, each under a rule.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         intro(c, { measure: 20 }),

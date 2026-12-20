@@ -124,7 +124,8 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
             radius: 'pill',
           },
           [
-            brand(c),
+            // Inset from the bar's rounded end, so the brand clears its curve.
+            stack({ gap: 'none', padding: 'xs' }, [brand(c)], 'Start'),
             row({ gap: 'xl', align: 'center' }, [nav(), barButton(c)], 'Actions', {
               tablet: { gap: 'md' },
               phone: { direction: 'row', gap: 'sm' },
@@ -330,7 +331,8 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
                   brand(c),
                   text(SLOTS.body, c.body, 'small', { measure: 36 }),
                 ]),
-                row({ gap: '2xl', wrap: true }, columns(c, true), SLOTS.items, {
+                // The columns share the row with the brand and wrap, however many there are.
+                row({ gap: '2xl', wrap: true, grow: 2 }, columns(c, true), SLOTS.items, {
                   phone: { direction: 'column', gap: 'lg' },
                 }),
               ],
