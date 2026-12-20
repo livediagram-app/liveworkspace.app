@@ -78,9 +78,14 @@ controls (below) in the same panel with **Back** to Style at the top; Escape goe
 ## Shuffle and Remix
 
 - **Shuffle** (Style's header button, and `Shift+S` in the editor) draws a fresh theme (`shuffleTheme`): a type
-  pairing from the curated pairings, a palette (a preset's or one made around a hue, the locked roles kept and the
-  rest built around them), and a shape and motion, all passing the contrast check. Each press is one undo step; Undo
-  walks back through earlier looks.
+  pairing from the curated pairings with its scale nudged within 1.25 to 1.7, a palette (mostly one made around a
+  random hue, a preset's about one time in seven, the locked roles kept and the rest built around them), and a shape
+  and motion, all passing the contrast check. **Every press is a new random look, never a fixed sequence** (Thomas,
+  2026-12-20: "shuffle is meant to randomise the presets, not fixed all the time"): each press takes a fresh seed from
+  the browser's crypto source (`shuffleSeedSource`, which tests replace), the seed is hashed before the generator
+  starts so neighbouring seeds land far apart, and a draw equal to the look shown is drawn again. A given seed still
+  gives one look, so the commit, an undo and a peer agree. Each press is one undo step; Undo walks back through
+  earlier looks.
 - **Keep While Shuffling**: four chips, **Type**, **Colours**, **Shape** and **Layout**, pressed to keep that part
   as it is. Layout is kept by default; unpressed, Shuffle also moves each section to another of its kind's variants
   (its words and pictures kept, [Section Library](section-library.md) "Swap Layout"). The chips are remembered in
