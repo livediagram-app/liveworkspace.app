@@ -114,4 +114,119 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
         ),
       ]),
   },
+  {
+    id: 'stats.band',
+    kind: 'stats',
+    label: 'Accent Band',
+    blurb: 'The numbers large on an accent band.',
+    build: (c) =>
+      section(
+        {
+          spacing: 'normal',
+          width: 'wide',
+          gap: '2xl',
+          background: { token: 'accent' },
+          color: { token: 'accent-ink' },
+        },
+        [
+          intro(c, { measure: 22 }),
+          grid(
+            Math.min(4, Math.max(1, items(c).length)),
+            { gap: '2xl', phoneLayout: 'two-up' },
+            items(c).map((item) =>
+              stack(
+                { gap: 'xs' },
+                [
+                  text(SLOTS.itemTitle, item.title, 'display'),
+                  text(SLOTS.itemText, item.text, 'body', { measure: 22 }),
+                ],
+                SLOTS.item,
+              ),
+            ),
+            SLOTS.items,
+            { tablet: { gap: 'xl' }, phone: { gap: 'lg' } },
+          ),
+        ],
+      ),
+  },
+  {
+    id: 'stats.ledger',
+    kind: 'stats',
+    label: 'Ledger',
+    blurb: 'Each number on its own ruled line, label beside.',
+    build: (c) =>
+      section({ spacing: 'normal', width: 'normal', gap: '2xl' }, [
+        intro(c, { measure: 20 }),
+        stack(
+          { gap: 'none' },
+          items(c).map((item) =>
+            stack(
+              { gap: 'md' },
+              [
+                divider(),
+                row(
+                  { gap: 'xl', align: 'end', justify: 'between', padding: 'xs' },
+                  [
+                    text(SLOTS.itemTitle, item.title, 'h1', { color: { token: 'accent' } }),
+                    text(SLOTS.itemText, item.text, 'lead', {
+                      color: { token: 'muted' },
+                      measure: 28,
+                      textAlign: 'end',
+                    }),
+                  ],
+                  undefined,
+                  { phone: { direction: 'column', align: 'start', gap: 'xs' } },
+                ),
+              ],
+              SLOTS.item,
+            ),
+          ),
+          SLOTS.items,
+        ),
+      ]),
+  },
+  {
+    id: 'stats.spotlight',
+    kind: 'stats',
+    label: 'Spotlight',
+    blurb: 'One headline number, the rest beside it.',
+    build: (c) =>
+      section({ spacing: 'normal', width: 'wide', gap: '2xl' }, [
+        intro(c, { measure: 22 }),
+        grid(
+          Math.min(4, Math.max(1, items(c).length)),
+          { gap: 'xl', align: 'stretch', phoneLayout: 'stack' },
+          items(c).map((item, i) =>
+            // The first number leads, on a card of its own; the rest sit beside it on their rules.
+            i === 0
+              ? stack(
+                  {
+                    gap: 'sm',
+                    padding: '2xl',
+                    background: { token: 'surface' },
+                    radius: 'theme',
+                    justify: 'end',
+                  },
+                  [
+                    text(SLOTS.itemTitle, item.title, 'display', { color: { token: 'accent' } }),
+                    text(SLOTS.itemText, item.text, 'lead', { measure: 26 }),
+                  ],
+                  SLOTS.item,
+                  { phone: { padding: 'xl' } },
+                )
+              : stack(
+                  { gap: 'xs', justify: 'end' },
+                  [
+                    divider(),
+                    text(SLOTS.itemTitle, item.title, 'h2'),
+                    text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
+                  ],
+                  SLOTS.item,
+                ),
+          ),
+          SLOTS.items,
+          { tablet: { gap: 'lg' } },
+        ),
+      ]),
+  },
 ];

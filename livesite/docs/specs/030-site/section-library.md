@@ -18,7 +18,13 @@ with sample content, and inserting one opens Connect Content for it
 
 ## Variants
 
-Every kind has at least three (`SECTION_VARIANTS`, 45 or more in all), each with a one-line **blurb** saying how it
+Every kind has at least three (`SECTION_VARIANTS`, 48 or more in all), and is being brought to **at least six**
+genuinely distinct layouts (Thomas, 2026-12-20: "Each sub category or category in the palette should have at LEAST 6
+impressive options, no less"). **Stats** has six: Big Numbers, Cards, With Intro, **Accent Band** (the numbers in
+the display style on an accent band, words in its ink), **Ledger** (each number on its own ruled line with its label
+beside it, stacked under it on a phone) and **Spotlight** (the first number leading on a card of its own in the
+display style, the rest beside it on their rules). The rest of the kinds follow (the count per kind is in the
+round's report and the build plan). each with a one-line **blurb** saying how it
 lays its content out ("Three to six points in a grid, each with an icon."), shown on its card; a blurb is one
 sentence of at most 60 characters. A variant is a builder: content in, a section
 tree out (`SectionVariant.build`), an auto-layout tree whose colours are theme tokens and whose sizes are text styles
