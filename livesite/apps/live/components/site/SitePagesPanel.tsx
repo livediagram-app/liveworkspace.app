@@ -7,6 +7,11 @@
 import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import {
+  useRowReorderDrag,
+  rowDropIndex,
+} from '@liveworkspace/workbench/hooks/ui/useRowReorderDrag';
+import { DropCaret } from '@liveworkspace/workbench/components/primitives/DropCaret';
+import {
   lucideArrowDown,
   lucideArrowUp,
   lucideCopy,
@@ -60,8 +65,25 @@ export function SitePagesPanel() {
   const { site, canEdit, commit } = useSite();
   const current = useSiteEditor((s) => s.pageId);
   const { focus } = useSiteView();
-  const [drag, setDrag] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  // Rows reorder by drag as every editor's lists do (useRowReorderDrag): a caret shows where the row lands and the
+  // move commits on release; a mouse or pen drags the row's head, a finger its grip, so the panel still scrolls.
+  const reorder = useRowReorderDrag({
+    slot: 'site-page-slot',
+    count: site?.pages.length ?? 0,
+    disabled: !canEdit,
+    onDrop: (id, drop) => {
+      if (!site) return;
+      const to = rowDropIndex(
+        site.pages.findIndex((p) => p.id === id),
+        drop,
+        site.pages.length,
+      );
+      if (to === null) return;
+      commit((s) => movePage(s, id, to));
+      track('Element', 'Reordered', 'SitePage');
+    },
+  });
   if (!site) return null;
   const currentId = current ?? site.pages[0]?.id;
   const go = (id: string) => {
@@ -107,39 +129,44 @@ export function SitePagesPanel() {
         ) : null
       }
     >
-      <ol className="p-2" aria-label="Pages">
+      <ol
+        className="p-2"
+        aria-label="Pages"
+        onPointerMove={reorder.moveDrag}
+        onPointerUp={reorder.endDrag}
+        onPointerCancel={reorder.endDrag}
+      >
         {site.pages.map((page, i) => (
           <li
             key={page.id}
-            draggable={canEdit}
-            onDragStart={(e) => {
-              setDrag(page.id);
-              e.dataTransfer.effectAllowed = 'move';
-            }}
-            onDragOver={(e) => {
-              if (drag) e.preventDefault();
-            }}
-            onDrop={() => {
-              if (drag && drag !== page.id) {
-                commit((s) => movePage(s, drag, i));
-                track('Element', 'Reordered', 'SitePage');
-              }
-              setDrag(null);
-            }}
-            onDragEnd={() => setDrag(null)}
-            className={drag === page.id ? 'opacity-40' : ''}
+            data-site-page-slot={i}
+            className={reorder.moving && reorder.draggingId === page.id ? 'opacity-40' : ''}
           >
+            {reorder.caretBefore(i) ? <DropCaret /> : null}
             <PageRow
               site={site}
               page={page}
               index={i}
               open={page.id === currentId}
               canEdit={canEdit}
-              onOpen={() => go(page.id)}
+              onOpen={(at) => {
+                // The click a drag's release sends is the drag's, not a press of the row.
+                if (!reorder.consumeDragClick(at)) go(page.id);
+              }}
+              onHeadPointerDown={(e) => {
+                // Not from a field or a button's own press: those keep their clicks and their text selection.
+                if (e.pointerType === 'touch') return;
+                if ((e.target as Element).closest('input, textarea, select')) return;
+                reorder.beginDrag(e, page.id);
+              }}
+              onGripPointerDown={(e) => {
+                if (e.pointerType === 'touch') reorder.beginDrag(e, page.id);
+              }}
               commit={commit}
             />
           </li>
         ))}
+        {reorder.caretAfterLast ? <DropCaret /> : null}
       </ol>
     </SitePanel>
   );
@@ -152,6 +179,8 @@ function PageRow({
   open,
   canEdit,
   onOpen,
+  onHeadPointerDown,
+  onGripPointerDown,
   commit,
 }: {
   site: Site;
@@ -159,7 +188,9 @@ function PageRow({
   index: number;
   open: boolean;
   canEdit: boolean;
-  onOpen: () => void;
+  onOpen: (at: number) => void;
+  onHeadPointerDown: (e: React.PointerEvent) => void;
+  onGripPointerDown: (e: React.PointerEvent) => void;
   commit: (fn: (s: Site) => Site) => void;
 }) {
   const home = page.route === HOME_ROUTE;
@@ -168,11 +199,15 @@ function PageRow({
     <div
       className={`rounded-lg ${open ? 'bg-slate-50 ring-1 ring-slate-200 dark:bg-slate-800/60 dark:ring-slate-700' : ''}`}
     >
-      <div className="flex items-center gap-1 pr-1">
+      <div
+        className={`flex items-center gap-1 pr-1 ${canEdit ? 'cursor-grab active:cursor-grabbing' : ''}`}
+        onPointerDown={canEdit ? onHeadPointerDown : undefined}
+      >
         {canEdit ? (
           <span
-            className="flex w-5 shrink-0 cursor-grab justify-center text-slate-300 dark:text-slate-600"
+            className="flex h-10 w-6 shrink-0 cursor-grab touch-none items-center justify-center text-slate-400 dark:text-slate-500"
             aria-hidden
+            onPointerDown={onGripPointerDown}
           >
             <Grip />
           </span>
@@ -180,7 +215,7 @@ function PageRow({
         <button
           type="button"
           aria-current={open ? 'page' : undefined}
-          onClick={onOpen}
+          onClick={(e) => onOpen(e.timeStamp)}
           className="flex min-w-0 flex-1 cursor-pointer flex-col items-start rounded-md px-1.5 py-2 text-left"
         >
           <span className="flex max-w-full items-center gap-1.5 text-sm font-medium text-slate-900 dark:text-slate-100">
