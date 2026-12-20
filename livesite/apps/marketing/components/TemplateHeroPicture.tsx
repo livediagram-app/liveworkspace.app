@@ -44,7 +44,7 @@ export function TemplateHeroPicture({ kind }: { kind: string }) {
           alt=""
           width={TEMPLATE_SHOT_SIZE.phone.width}
           height={TEMPLATE_SHOT_SIZE.phone.height}
-          className="block aspect-[390/600] w-full rounded-[0.7rem] bg-white object-cover object-top sm:rounded-[1rem]"
+          className="block aspect-[402/600] w-full rounded-[0.7rem] bg-white object-cover object-top sm:rounded-[1rem]"
         />
       </span>
     </span>

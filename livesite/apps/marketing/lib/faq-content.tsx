@@ -185,14 +185,14 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             Yes. Each page is a route, such as /menu or /journal/*, drawn at Desktop 1280, Tablet
-            834 and Phone 390 in one row. Edit any of the three and the others follow; a style set
+            834 and Phone 402 in one row. Edit any of the three and the others follow; a style set
             at a smaller breakpoint stays there, marked with a dot, until you clear it. See{' '}
             <a href="/help/site/pages-and-routes/">pages and routes</a> and{' '}
             <a href="/help/site/breakpoints-and-overrides/">breakpoints and overrides</a>.
           </>
         ),
         aText:
-          'Yes. Each page is a route, such as /menu or /journal/*, drawn at Desktop 1280, Tablet 834 and Phone 390 in one row. Edit any of the three and the others follow; a style set at a smaller breakpoint stays there, marked with a dot, until you clear it. See pages and routes and breakpoints and overrides.',
+          'Yes. Each page is a route, such as /menu or /journal/*, drawn at Desktop 1280, Tablet 834 and Phone 402 in one row. Edit any of the three and the others follow; a style set at a smaller breakpoint stays there, marked with a dot, until you clear it. See pages and routes and breakpoints and overrides.',
       },
       {
         q: 'Can I fill a site from my other apps?',

@@ -109,7 +109,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Pages and routes',
         title: 'Three breakpoints side by side',
         description:
-          'Every page is drawn at Desktop 1280, Tablet 834 and Phone 390, top aligned in one row. The three frames are one page: select a heading in one and it is selected in all three, and an edit reflows in the others as you make it.',
+          'Every page is drawn at Desktop 1280, Tablet 834 and Phone 402, top aligned in one row. The three frames are one page: select a heading in one and it is selected in all three, and an edit reflows in the others as you make it.',
       },
       {
         art: <OverrideArt />,

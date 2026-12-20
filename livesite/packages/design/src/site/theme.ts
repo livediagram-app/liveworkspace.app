@@ -13,6 +13,7 @@ import type {
   ThemePalette,
   ThemeShape,
 } from './types';
+import { BREAKPOINT_WIDTHS } from './types';
 
 export const SCALE_MIN = 1.125;
 export const SCALE_MAX = 1.75;
@@ -90,12 +91,13 @@ export const TEXT_STYLE_LABELS: Readonly<Record<TextStyleId, string>> = {
   eyebrow: 'Eyebrow',
 };
 
-/** A CSS size that is `phone` px at 390 wide, `desktop` px at 1280 and in between in proportion, read against the
+/** A CSS size that is `phone` px at Phone's width, `desktop` px at Desktop's and in between in proportion, read against the
  *  page root's width (container query units). */
 export function fluidSize(phone: number, desktop: number): string {
   if (Math.abs(desktop - phone) < 0.25) return `${desktop}px`;
-  const slope = (desktop - phone) / (1280 - 390);
-  const intercept = phone - slope * 390;
+  const { phone: narrow, desktop: wide } = BREAKPOINT_WIDTHS;
+  const slope = (desktop - phone) / (wide - narrow);
+  const intercept = phone - slope * narrow;
   return `clamp(${phone}px, ${round1(intercept)}px + ${(slope * 100).toFixed(3)}cqi, ${desktop}px)`;
 }
 

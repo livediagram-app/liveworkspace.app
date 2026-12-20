@@ -82,7 +82,7 @@ export function BreakpointsArt() {
         {[
           { bp: 'desktop' as const, x: 22, w: 128, label: 'Desktop · 1280' },
           { bp: 'tablet' as const, x: 160, w: 84, label: 'Tablet · 834' },
-          { bp: 'phone' as const, x: 254, w: 39, label: 'Phone · 390' },
+          { bp: 'phone' as const, x: 254, w: 39, label: 'Phone · 402' },
         ].map((f) => (
           <g key={f.bp}>
             <text

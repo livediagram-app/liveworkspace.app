@@ -31,7 +31,7 @@ describe('the canvas layout', () => {
     expect(framesShown(true, false, 'desktop')).toEqual(['desktop', 'tablet', 'phone']);
     expect(framesShown(false, false, 'desktop')).toEqual(['desktop', 'phone']);
     expect(framesShown(true, true, 'tablet')).toEqual(['tablet']);
-    expect(rowWidth(['desktop', 'tablet', 'phone'])).toBe(1280 + 834 + 390 + 240);
+    expect(rowWidth(['desktop', 'tablet', 'phone'])).toBe(1280 + 834 + 402 + 240);
   });
 });
 

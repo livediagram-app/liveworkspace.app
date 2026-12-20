@@ -19,7 +19,8 @@ export const OVERRIDE_BREAKPOINTS: readonly OverrideBreakpoint[] = ['tablet', 'p
 export const BREAKPOINT_WIDTHS: Readonly<Record<Breakpoint, number>> = {
   desktop: 1280,
   tablet: 834,
-  phone: 390,
+  // The most popular phone's width: iPhone 17, 402 x 874 CSS px (Counterpoint Q2 2026; site-model.md).
+  phone: 402,
 };
 
 /** The widest a page may be for a breakpoint's overrides to apply: Tablet below 1024, Phone below 640. A published

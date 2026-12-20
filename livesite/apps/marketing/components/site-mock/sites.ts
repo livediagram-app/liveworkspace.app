@@ -9,7 +9,7 @@ export type Breakpoint = 'desktop' | 'tablet' | 'phone';
 export const BREAKPOINT_WIDTH: Readonly<Record<Breakpoint, number>> = {
   desktop: 1280,
   tablet: 834,
-  phone: 390,
+  phone: 402,
 };
 
 export const BREAKPOINT_LABEL: Readonly<Record<Breakpoint, string>> = {

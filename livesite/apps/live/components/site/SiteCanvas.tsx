@@ -1,6 +1,6 @@
 'use client';
 // The site on the canvas (docs/specs/004-interface-design/site-editor.md "The canvas"): every page as a row of frames,
-// Desktop 1280, Tablet 834 (hidden or shown) and Phone 390, each a live render of the same page, in the canvas's world
+// Desktop 1280, Tablet 834 (hidden or shown) and Phone 402, each a live render of the same page, in the canvas's world
 // so pan, zoom and Fit work as they do on every other tab. A press in any frame selects in all of them and aims edits
 // at that frame's breakpoint; a double press types into words. The selected section's toolbar and the Add Section
 // line sit over the frame the selection was made in, drawn at screen size whatever the zoom.

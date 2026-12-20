@@ -55,7 +55,7 @@ export function ExampleSites() {
                     site={site}
                     bp="phone"
                     crop={640}
-                    className="block aspect-[390/640] w-full"
+                    className="block aspect-[402/640] w-full"
                   />
                 </div>
               </div>

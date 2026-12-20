@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 // its navigation's links and its button each stay on one line, nothing in it touches, and it never scrolls sideways.
 // Rendered straight into the page (no stack needed): the editor's frames and a published site share these rules.
 
-const WIDTHS = { Desktop: 1280, Tablet: 834, Phone: 390 } as const;
+const WIDTHS = { Desktop: 1280, Tablet: 834, Phone: 402 } as const;
 const HEADERS = variantsOf('header').map((v) => v.id);
 
 /** A template's home page with its header swapped for `variant`, as a whole document. */

@@ -13,8 +13,8 @@ export const TEMPLATE_SHOT_SIZE: Readonly<
 > = {
   desktop: { width: 1280, height: 800 },
   'desktop-640': { width: 640, height: 400 },
-  // Phone's 390 by 844 page at one and a half times, sharp in the fan's tall cards.
-  phone: { width: 585, height: 1266 },
+  // Phone's 402 by 874 page (iPhone 17) at one and a half times, sharp in the fan's tall cards.
+  phone: { width: 603, height: 1311 },
 };
 
 /** A picture's file name in public/template-shots/. */

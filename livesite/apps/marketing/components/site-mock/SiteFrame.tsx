@@ -1,6 +1,6 @@
 // One example site's home page drawn at one breakpoint (docs/specs/019-marketing/marketing-site.md "Example
 // sites"): its header, hero, a section of cards, a band and its footer, laid out the way a page reflows from Desktop
-// to Tablet to Phone. Drawn in the page's own units (1280, 834 or 390 wide), so a frame scales to any size, and set
+// to Tablet to Phone. Drawn in the page's own units (1280, 834 or 402 wide), so a frame scales to any size, and set
 // in the site's Theme. With `build`, each section rises in turn (app/hero-scenes/site.css), the way a page fills
 // as its sections are added.
 

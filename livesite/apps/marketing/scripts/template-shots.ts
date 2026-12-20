@@ -33,7 +33,7 @@ const SHOTS: readonly { kind: TemplateShotKind; width: number; scale: number; mo
   [
     { kind: 'desktop', width: 1280, scale: 1, mobile: false },
     { kind: 'desktop-640', width: 1280, scale: 0.5, mobile: false },
-    { kind: 'phone', width: 390, scale: 1.5, mobile: true },
+    { kind: 'phone', width: 402, scale: 1.5, mobile: true },
   ];
 
 async function shoot(browser: Browser, html: string, id: string) {

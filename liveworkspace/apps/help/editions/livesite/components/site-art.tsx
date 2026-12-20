@@ -12,7 +12,7 @@ export type Breakpoint = 'desktop' | 'tablet' | 'phone';
 export const BREAKPOINTS: { id: Breakpoint; name: string; width: number }[] = [
   { id: 'desktop', name: 'Desktop', width: 1280 },
   { id: 'tablet', name: 'Tablet', width: 834 },
-  { id: 'phone', name: 'Phone', width: 390 },
+  { id: 'phone', name: 'Phone', width: 402 },
 ];
 
 /** Which part of a page is picked out: outlined in the brand colour. */

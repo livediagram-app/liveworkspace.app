@@ -45,7 +45,7 @@ export function AiChatArt() {
               bp="phone"
               crop={620}
               build={0.3}
-              className="block aspect-[390/620] w-full"
+              className="block aspect-[402/620] w-full"
             />
           </div>
         </div>
