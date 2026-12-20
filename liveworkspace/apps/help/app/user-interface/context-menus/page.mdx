@@ -22,7 +22,7 @@ export const metadata = helpMetadata({
 A **context menu** is the menu you get by right-clicking, or by pressing and holding for half a second on touch. Each one is scoped to whatever you clicked, so it only ever offers what makes sense there. On a phone the menus open as a sheet from the bottom of the screen.
 
 <Figure
-  app="livedesign,livediagram,livesite"
+  app="livedesign,livediagram"
   caption="Right-clicking a shape opens its menu: collapsible sections for layer, size, shape, rotation, appearance, animation, text and more."
 >
   <ElementContextMenu />
@@ -40,6 +40,21 @@ A **context menu** is the menu you get by right-clicking, or by pressing and hol
 >
   <LivehuddleElementContextMenu />
 </Figure>
+
+<ForApps app="livesite">
+
+## On a section
+
+Right-click a section of a page (a long press on a touch screen) for the **section menu**, headed with the section's kind, such as "Hero":
+
+- **Add Comment**, or **View Comments** once the section has a thread. See [Comments](/help/collaboration/comments/).
+- Then, for an Editor, **Move Up**, **Move Down**, **Duplicate**, **Swap Layout** and **Delete**. A header or footer offers **Swap Layout** alone of these.
+
+A Participant's section menu holds the comment row alone, and a Viewer's holds **View Comments** on a section that has a thread. Everything else about a section, its look, words, layout and background, is in the **Design** panel on the right while it is selected; see [Breakpoints and Overrides](/help/site/breakpoints-and-overrides/).
+
+</ForApps>
+
+<NotFor app="livesite">
 
 ## On an element
 
@@ -110,6 +125,8 @@ On a desktop pointer, the style controls **preview on hover**: rest the pointer 
 
 </NotFor>
 
+</NotFor>
+
 ## On empty canvas
 
 Right-click empty canvas and you get the **tab menu** (below) with a labelled **Paste** row straight under the quick actions, since a right-click on empty space is usually "paste what I copied". Pasted elements land just offset from where they were copied, selected and ready to drag into place.
@@ -137,11 +154,12 @@ Right-click a tab in the [tab bar](/help/user-interface/tab-bar/), or use its **
   and **Remove Tab**, plus **Connect Again** when the file it shows can no longer be opened.
 </AppNote>
 
+<NotFor app="livesite">
+
 <Per
   livediagram="The layout tidiers, Auto Layout and Auto-align, are"
   livedocuments="The layout tidiers, Auto Layout and Auto-align, are"
   livedesign="The layout tidiers, Auto Layout and Auto-align, are"
-  livesite="The layout tidiers, Auto Layout and Auto-align, are"
   livehuddle="Auto-align, the layout tidier, is"
   all="The layout tidiers are"
 />
@@ -154,9 +172,16 @@ menu.
 </ForApps>
 See [Layout Cleanup](/help/tools/layout-cleanup/).
 
-<NotFor app="livehuddle">
+</NotFor>
 
-A tab's theme and canvas background are not in this menu: they are behind <Per livediagram="the Theme & Canvas button in the bottom-right corner" livedesign="the Theme & Canvas button in the bottom-right corner" livesite="the Theme & Canvas button in the bottom-right corner" livedocuments="the Style button on each page's title bar" />. See [Themes](/help/canvas/themes/).
+<AppNote app="livesite">
+  A site's theme is not in this menu: it is **Theme** in the site toolbar at the top. See [Theme
+  Studio](/help/site/theme-studio/).
+</AppNote>
+
+<NotFor app="livehuddle,livesite">
+
+A tab's theme and canvas background are not in this menu: they are behind <Per livediagram="the Theme & Canvas button in the bottom-right corner" livedesign="the Theme & Canvas button in the bottom-right corner" livedocuments="the Style button on each page's title bar" />. See [Themes](/help/canvas/themes/).
 
 </NotFor>
 
@@ -172,9 +197,16 @@ A tab's theme and canvas background are not in this menu: they are behind <Per l
 
 ## On a Participant or view-only link
 
-<NotFor app="livehuddle">
+<AppNote app="livesite">
+  Right-click a section (a long press on a touch screen) and you get the section menu with only what
+  your link lets you do: **Add Comment** (or **View Comments**) on a Participant link, **View
+  Comments** on a view-only link where the section already has a thread. There is no tab menu on
+  these links.
+</AppNote>
 
-Right-click an element (a long press on a touch screen) and you get a short menu with only what your link lets you do: **Add Comment** (or **View Comments**) and **Edit Text** on a Participant link, **Show Comments** on a view-only link where the element already has comments, and <Per livediagram={<><strong>Open Link</strong>, <strong>View Note</strong> and <strong>Copy Text</strong> wherever the element has them</>} livedesign={<><strong>Open Link</strong>, <strong>View Note</strong> and <strong>Copy Text</strong> wherever the element has them</>} livesite={<><strong>Open Link</strong>, <strong>View Note</strong> and <strong>Copy Text</strong> wherever the element has them</>} livedocuments={<><strong>Open Link</strong> on a link card or a video, and <strong>Copy Text</strong> wherever the element has words</>} all={<><strong>Open Link</strong> and <strong>Copy Text</strong> wherever the element has them</>} />. There is no tab menu on these links.
+<NotFor app="livehuddle,livesite">
+
+Right-click an element (a long press on a touch screen) and you get a short menu with only what your link lets you do: **Add Comment** (or **View Comments**) and **Edit Text** on a Participant link, **Show Comments** on a view-only link where the element already has comments, and <Per livediagram={<><strong>Open Link</strong>, <strong>View Note</strong> and <strong>Copy Text</strong> wherever the element has them</>} livedesign={<><strong>Open Link</strong>, <strong>View Note</strong> and <strong>Copy Text</strong> wherever the element has them</>} livedocuments={<><strong>Open Link</strong> on a link card or a video, and <strong>Copy Text</strong> wherever the element has words</>} all={<><strong>Open Link</strong> and <strong>Copy Text</strong> wherever the element has them</>} />. There is no tab menu on these links.
 
 </NotFor>
 

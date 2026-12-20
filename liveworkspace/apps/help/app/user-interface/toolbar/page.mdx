@@ -25,6 +25,29 @@ export const metadata = helpMetadata({
   categorySlug="user-interface"
 >
 
+<ForApps app="livesite">
+
+Select a section of a page and a **toolbar** appears at its top right corner, in the frame you picked it in, with the section's kind and look named beside it, such as "Hero · Split". It sits just above the section when that covers none of its words, buttons or pictures, and otherwise inside its top corner or below it, so it never hides what you are working on.
+
+## The section toolbar
+
+From left to right:
+
+- **Move Up** and **Move Down**: move the section past its neighbour on the page.
+- **Duplicate**: put a copy of the section straight under it.
+- **Swap Layout**: try the section's other looks, drawn in your theme. See [the Section Library](/help/site/section-library/).
+- **Save as Component**: keep the section to place again on other pages. See [Components on a Site](/help/site/components/).
+- **Delete**: remove the section, with **Undo** in the message that follows.
+- **Comment**: open the section's comment thread, with its count on the button. See [Comments](/help/collaboration/comments/).
+
+A header or footer offers **Swap Layout** and **Comment** alone. On a Participant link the toolbar holds **Comment** alone, labelled with the thread's count; on a view-only link there is no toolbar, and a section's pin opens its thread to read.
+
+Everything else about the section, and about a heading, a button or a picture inside it, is in the **Design** panel on the right while it is selected. Right-click a section for the same verbs in its [section menu](/help/user-interface/context-menus/#on-a-section).
+
+</ForApps>
+
+<NotFor app="livesite">
+
 <NotFor app="livedocuments">
 
 Select something on the canvas and a **toolbar** appears next to it, holding the quick actions for what you have selected. It is contextual: it shows up only when there is a selection, and its contents change to match. A small caption above it names the selection, for example "Selected Square".
@@ -38,7 +61,7 @@ Select several elements on the canvas and a **toolbar** floats over them, holdin
 </AppNote>
 
 <Figure
-  app="livedesign,livediagram,livesite"
+  app="livedesign,livediagram"
   caption="With one shape selected, the toolbar floats beside it with More, Add Text, Duplicate, layer order, Lock and Delete."
 >
   <ContextualToolbar />
@@ -123,7 +146,7 @@ Drag a marquee or Shift-click to select several, and <Per livedocuments="a toolb
 To take the selection to a plan, a knowledgebase, a slide deck or an infographic, open **More** and choose **Send To** ([Send To](/help/collaboration/send-to/)).
 
 <Figure
-  app="livedesign,livediagram,livesite"
+  app="livedesign,livediagram"
   caption="Select a mix of elements and the toolbar switches to More, Filter Selection, Duplicate, Export, Lock and Delete."
 >
   <MultiSelectToolbar />
@@ -162,6 +185,8 @@ While you drag, resize or reshape the selection it steps aside, and comes back a
   To copy one element's look onto others, use the **Format** tool in the Palette's selection-mode
   dropdown (see [Format Painter](/help/selection-modes/format-painter/)).
 </Tip>
+
+</NotFor>
 
 </NotFor>
 
