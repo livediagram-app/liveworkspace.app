@@ -119,14 +119,15 @@ function messageFor(why: PageEditRefusal, tab: Tab, page: Pick<Page, 'kind'>): s
     page_limit: 'A tab holds at most 100 pages: delete one first.',
     last_page: "That is the tab's only page: add another before deleting it.",
     not_a_wireframe: `${aKind} page has no device: device, frameLook and systemBars are a wireframe page's.`,
-    kind_not_offered: kindNotOffered(tab, kindWord(kind)),
+    kind_not_offered: kindNotOffered(tab),
   };
   return words[why];
 }
 
-/** Why a page of `kind` cannot join the tab (docs/specs/007-editor/pages-mode.md "One kind a tab"). */
-function kindNotOffered(tab: Tab, kind: string): string {
-  return `This tab holds ${kindWord(tabPageKind(pagesOf(tab)))} pages: every page of a tab is one kind. Put ${kind} pages in a tab of their own (add_tab).`;
+/** Why a page of another kind cannot join the tab (docs/specs/007-editor/pages-mode.md "One kind a tab"): a site has one
+ * tab, so there is no other tab to put it in. */
+function kindNotOffered(tab: Tab): string {
+  return `This tab holds ${kindWord(tabPageKind(pagesOf(tab)))} pages: every page of a tab is one kind, and a site has one tab.`;
 }
 
 export function applyPageChanges(

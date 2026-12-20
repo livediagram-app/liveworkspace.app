@@ -40,6 +40,7 @@ export {
   countedVerbs,
   RESOURCE_ALIASES,
   RESOURCES,
+  RETIRED_VERBS,
   TOP_LEVEL,
   VERBS,
   verbById,

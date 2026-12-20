@@ -8,7 +8,6 @@
 import { z } from 'zod';
 import { SITE_DESCRIBE_MAX } from '@livesite/templates/site/describe';
 import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
-import { addTabFolder } from './tab-folder-tools';
 import { findArchived } from './archive-tools';
 import {
   FIND_QUERY_MAX_LENGTH,
@@ -198,11 +197,10 @@ export const createDesignShape = {
   tabs: z
     .array(createDesignTab)
     .min(1)
-    .max(20)
+    .max(1)
     .optional()
     .describe(
-      'One or more tabs, each with its own pages. Preferred: pass several to create a multi-tab ' +
-        'site in one call (e.g. its desktop pages and their phone versions).',
+      'The site\u2019s one tab, which holds its pages (a site has one tab; change_pages adds pages to it).',
     ),
   // The alias is checked against the tab shape by the tool, not listed here a second time: the shape carries the
   // whole element format, and a definition twice its size is one a client's tool search ranks out of sight.
@@ -239,17 +237,6 @@ export const createDesignShape = {
         'at once. Default true. Pass false when making many sites in one go, so a batch ' +
         "never pushes the user's own work out of reach.",
     ),
-};
-
-export const addTabShape = {
-  designId: z.string().describe('The site to add a tab to (from find_designs / read_design).'),
-  name: nameField('Name of the new tab.'),
-  folder: addTabFolder,
-  elements: elementArray.optional(),
-  template: templateField,
-  layout: layoutField,
-  theme: themeField,
-  finish: finishField,
 };
 
 export const updateDesignShape = {
@@ -354,14 +341,6 @@ export const shareDesignShape = {
 
 export const deleteDesignShape = {
   designId: z.string().describe('The site to delete (from find_designs / read_design).'),
-  tabId: z
-    .string()
-    .optional()
-    .describe(
-      'Delete only this ONE tab instead of the whole site. A site must keep at ' +
-        'least one tab, so deleting the last remaining tab is refused. A tab is deleted ' +
-        'outright; it does not go to the Trash.',
-    ),
 };
 
 // The Trash (docs/specs/013-workspace/trash.md): restore one design by id.
@@ -375,10 +354,6 @@ export const listTrashShape = {};
 export const renameDesignShape = {
   designId: z.string().describe('The site to rename (from find_designs / read_design).'),
   name: nameField('The new name.', z.string().min(1)),
-  tabId: z
-    .string()
-    .optional()
-    .describe('Rename this tab within the site instead of the site itself.'),
 };
 
 // Restyling tabs that exist (docs/specs/015-api/mcp-server.md §4.9g): each id checked as create_design's theme is, so

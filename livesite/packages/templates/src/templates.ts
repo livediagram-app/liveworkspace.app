@@ -4,7 +4,7 @@ import { UNTITLED_DESIGN_NAME, isUntitledDesignName } from './legacy-untitled';
 // The Pages templates (docs/specs/008-canvas/canvas-and-palette.md "Templates"): every template opens in Pages,
 // on pages of its own.
 export type TemplateKind =
-  // Blank Tab: an empty tab, made by name (an agent's add_tab, a `/new?blank` link); in no category.
+  // Blank Tab: an empty tab, made by name (a `/new?blank` link); in no category.
   | 'blank'
   // The blanks of a device (docs/specs/007-editor/start-diagramming.md "Recommended and groups"): one empty wireframe
   // page in its device (blank-page-templates.ts), so it never asks what it is for. Desktop first, as a site is

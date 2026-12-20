@@ -223,8 +223,8 @@ export function elementSchemaDoc(): string {
 A tab is { name, elements: Element[] }, and its pages (wireframe pages, each a
 page of the site in its device, and blank pages) sit on its canvas; an element
 is on the page whose rectangle holds it. Every element needs a unique string
-"id". A site has one or more tabs. create_design makes a site with one or more
-tabs at once; add_tab appends another tab to an existing site. change_pages answers each
+"id". A site has one tab, which holds its page tree: create_design makes it, and
+change_pages adds pages to it (there is no add_tab). change_pages answers each
 page's rectangle, so elements can be placed on it.
 
 ## Element types
@@ -282,7 +282,7 @@ YOU decide the layout; the server does not override a real arrangement.
   describes, not in a loose pile.
 
 ## Themes (the look)
-Set "theme" on create_design / add_tab to one of these presets and the server
+Set "theme" on create_design (or style_design) to one of these presets and the server
 paints the pages and their elements with it (you still omit per-element colours):
   ${themeIds}
 Defaults to "brand", the Default scheme: the plain, un-themed canvas, which
@@ -324,7 +324,7 @@ A website is the site model on a tab: its pages (routes), each a stack of sectio
 and a footer, a Theme Studio theme, connected content and publishing. create_design with site {template, blank or
 describe} makes one; read_design reads it as its site view (the default on such a tab; ref one page or section for its
 node ids); change_site changes it as the editor does, many changes as one edit; publish_site publishes or unpublishes it.
-A tab's "template" on create_design or add_tab makes a site too: a site template's id as list_templates lists them
+A tab's "template" on create_design makes a site too: a site template's id as list_templates lists them
 (blank the Blank Site), or one of the older wireframe template kinds as an alias for the site template closest to it
 (wireframe-website makes saas, wireframe-blog journal, wireframe-portfolio architect, a blank kind the Blank Site); no
 template makes wireframe pages, and elements beside a template are refused. An older tab may still hold wireframe pages, each framed as a breakpoint's device; change_pages

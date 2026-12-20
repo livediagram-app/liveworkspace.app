@@ -12,6 +12,7 @@ import {
   SERVER_INSTRUCTIONS,
 } from '@livesite/agent-verbs/mcp';
 import { LISTING } from './listing';
+import { refuseRetiredTools } from './retired-tools';
 import { registerTools } from './tools';
 import { registerViewPage } from './view-tab';
 import { registerShowMyPrompt } from '@liveworkspace/mcp-kit/prompts';
@@ -39,6 +40,8 @@ export function buildServer(env: Env): McpServer {
   registerTools(server, env);
   // A key a tool does not take is refused, never dropped (docs/specs/015-api/mcp-server.md "Unknown arguments refused").
   refuseUnknownKeys(server);
+  // A tab tool a site no longer has, or a tab argument a tool no longer takes, is refused in words (§4.3a).
+  refuseRetiredTools(server);
   // The one prompt (docs/specs/015-api/mcp-server.md §4.10): show_my_design.
   registerShowMyPrompt(server, {
     product: 'livesite',

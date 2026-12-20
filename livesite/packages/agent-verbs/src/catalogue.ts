@@ -40,13 +40,9 @@ import {
   designRestore,
   designRm,
   designShare,
-  tabAdd,
-  tabRename,
-  tabRm,
 } from './verbs/lifecycle';
 import { designArchive, designUnarchive } from './verbs/archive';
 import { tabLint, tabLs, tabView } from './verbs/tab';
-import { tabFolder } from './verbs/tab-folder';
 import { tabStyle } from './verbs/tab-style';
 import { pagesVerbs } from './verbs/pages';
 import { siteModelVerbs } from './verbs/site-model';
@@ -71,11 +67,7 @@ export const VERBS: readonly Verb[] = [
   tabLint,
   tabRender,
   tabDiff,
-  tabAdd,
-  tabRename,
   tabStyle,
-  tabFolder,
-  tabRm,
   ...elementVerbs,
   ...componentVerbs,
   ...pagesVerbs,
@@ -155,6 +147,28 @@ export const RESOURCE_ALIASES: Readonly<Record<string, string>> = {
   design: 'site',
   doc: 'site',
   el: 'element',
+};
+
+// The verbs a site no longer has (docs/specs/015-api/cli.md "One tab"): a site has one page tree in one tab, so no
+// command makes, renames, files or deletes a tab. Run anyway, each is refused in these words, never "unknown verb".
+const ONE_TAB = 'A livesite site has one page tree in one tab';
+export const RETIRED_VERBS: Readonly<Record<string, { message: string; hint: string }>> = {
+  'tab.add': {
+    message: `${ONE_TAB}; add a page with livesite page set instead.`,
+    hint: 'livesite page --help',
+  },
+  'tab.rename': {
+    message: `${ONE_TAB}, so a tab is never renamed on its own; rename the site with livesite site rename.`,
+    hint: 'livesite site rename <site> <name>',
+  },
+  'tab.rm': {
+    message: `${ONE_TAB}, so a tab is never deleted on its own; delete a page with livesite page set, or the site with livesite site rm.`,
+    hint: 'livesite page --help',
+  },
+  'tab.folder': {
+    message: `${ONE_TAB}, so it has no tab folders to change.`,
+    hint: 'livesite tab --help',
+  },
 };
 
 // Command words that name one verb directly.

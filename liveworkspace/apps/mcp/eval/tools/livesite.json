@@ -2,7 +2,7 @@
   {
     "name": "change_pages",
     "title": "Change pages",
-    "description": "Build the pages of a site: change the pages of a tab, in order, as one edit. Each change is an object with its \"op\" (never a bare string): add {kind, device, layout, ...} a wireframe page, set {page, name, size, orientation, background, locked}, layout {page, layout}, move {page, to}, duplicate {page}, delete {page}, apply_background_to_all {page} (every other page of its kind takes that page's background). The answer gives every page with its rectangle in canvas coordinates, the same as an element's x and y in update_design (the layout view prints positions from the content's corner instead). A layout fills a page with sample text; its \"text\" replaces it by slot in the same change ({\"op\": \"add\", \"kind\": ..., \"layout\": ..., \"text\": {\"title\": ..., \"bullets\": [...], \"figures\": [...]}}), and each page a change lays out answers its texts, each with its ref (for update_design), slot and words. A layout's colours are the tab's theme (create_design's and add_tab's theme: mocha, ocean, forest...), a page’s background its own. Everyone with the site open sees it at once.",
+    "description": "Build the pages of a site: change the pages of a tab, in order, as one edit. Each change is an object with its \"op\" (never a bare string): add {kind, device, layout, ...} a wireframe page, set {page, name, size, orientation, background, locked}, layout {page, layout}, move {page, to}, duplicate {page}, delete {page}, apply_background_to_all {page} (every other page of its kind takes that page's background). The answer gives every page with its rectangle in canvas coordinates, the same as an element's x and y in update_design (the layout view prints positions from the content's corner instead). A layout fills a page with sample text; its \"text\" replaces it by slot in the same change ({\"op\": \"add\", \"kind\": ..., \"layout\": ..., \"text\": {\"title\": ..., \"bullets\": [...], \"figures\": [...]}}), and each page a change lays out answers its texts, each with its ref (for update_design), slot and words. A layout's colours are the tab's theme (create_design's theme, or style_design's: mocha, ocean, forest...), a page’s background its own. Everyone with the site open sees it at once.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -697,7 +697,7 @@
   {
     "name": "list_templates",
     "title": "List templates",
-    "description": "Browse the site templates Start a Site offers: whole sites with sample words and pictures for a business, a product, a portfolio, an event, a blog or a person, and the Blank Site. Returns categories plus { kind, title, description, category } per template. Pass a kind as \"template\" on create_design / add_tab (or as start’s template on change_site) to start a site from it, then fill in real content with change_site.",
+    "description": "Browse the site templates Start a Site offers: whole sites with sample words and pictures for a business, a product, a portfolio, an event, a blog or a person, and the Blank Site. Returns categories plus { kind, title, description, category } per template. Pass a kind as \"template\" on create_design (or as start’s template on change_site) to start a site from it, then fill in real content with change_site.",
     "inputSchema": {
       "type": "object",
       "properties": {},
@@ -733,7 +733,7 @@
   {
     "name": "create_design",
     "title": "Create a site",
-    "description": "Create a new site of pages: a tab from a \"blank-wireframe-\" template (browser for desktop, tablet, phone), then change_pages adds its pages, or a tab from a whole-site template. A new tab's first page is centred on (0, 0): \"blank-wireframe-browser\" a browser window 1442 x 953 from (-721, -476.5), \"blank-wireframe-laptop\" a laptop screen 1536 x 974 from (-768, -487), \"blank-wireframe-tablet\" a tablet screen 864 x 1224 from (-432, -612), \"blank-wireframe-phone\" a phone screen 423 x 876 from (-211.5, -438); a page's elements go inside its rectangle. Each tab holds pages; a tab may start from a \"template\" (a kind from list_templates: a whole site with sample text) or take \"elements\" for its first page (the format in brief on the \"tabs\" argument below). Pass one tab, or several to build a multi-tab site in one call. The server validates, lays out each tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), files it at the root of the user's My Work (or in their default folder for what that site is made as, when they have set one), and returns the link, the folder, and an inline PNG of the first tab.",
+    "description": "Create a new site of pages: a tab from a \"blank-wireframe-\" template (browser for desktop, tablet, phone), then change_pages adds its pages, or a tab from a whole-site template. A new tab's first page is centred on (0, 0): \"blank-wireframe-browser\" a browser window 1442 x 953 from (-721, -476.5), \"blank-wireframe-laptop\" a laptop screen 1536 x 974 from (-768, -487), \"blank-wireframe-tablet\" a tablet screen 864 x 1224 from (-432, -612), \"blank-wireframe-phone\" a phone screen 423 x 876 from (-211.5, -438); a page's elements go inside its rectangle. A site has one tab, which holds its pages; it may start from a \"template\" (a kind from list_templates: a whole site with sample text) or take \"elements\" for its first page (the format in brief on the \"tabs\" argument below). Pages are added to it with change_pages. The server validates, lays out the tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), files it at the root of the user's My Work (or in their default folder for what that site is made as, when they have set one), and returns the link, the folder, and an inline PNG of the first tab.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -742,9 +742,9 @@
           "description": "Name for the new site. Keep it short: at most 60 characters. A longer name is shortened at a word boundary with an ellipsis."
         },
         "tabs": {
-          "description": "One or more tabs, each with its own pages. Preferred: pass several to create a multi-tab site in one call (e.g. its desktop pages and their phone versions).",
+          "description": "The site’s one tab, which holds its pages (a site has one tab; change_pages adds pages to it).",
           "minItems": 1,
-          "maxItems": 20,
+          "maxItems": 1,
           "type": "array",
           "items": {
             "type": "object",
@@ -812,60 +812,6 @@
         }
       },
       "required": ["name"],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    },
-    "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false }
-  },
-  {
-    "name": "add_tab",
-    "title": "Add a tab to a site",
-    "description": "Add a NEW tab (its own pages) to an existing site, e.g. the phone versions of its pages or another set of pages. Pass \"template\" (a kind from list_templates) to start a site from it, or produce the elements like create_design; the server validates, lays out per the layout arg, appends the tab, and returns an inline PNG. Run read_design first to see the site and its existing tabs.",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "designId": {
-          "type": "string",
-          "description": "The site to add a tab to (from find_designs / read_design)."
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the new tab. Keep it short: at most 60 characters. A longer name is shortened at a word boundary with an ellipsis."
-        },
-        "folder": {
-          "description": "A tab folder to put the new tab in: an existing name adds it as the folder’s last tab, a new name starts a folder. Without it the tab goes at the end, in no folder.",
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 60
-        },
-        "elements": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "propertyNames": { "type": "string" },
-            "additionalProperties": {}
-          },
-          "description": "An array of element objects. Each element: { \"id\": a unique string, \"type\", \"x\", \"y\", \"width\", \"height\", and optional \"label\" }. type \"shape\" is a NODE (a labelled box) and also needs \"shape\", one of square, circle, diamond, cylinder, parallelogram, hexagon, document, page, banner, callout, card, badge, step, pointer-note, stack, layer-stack, pyramid, cycle, hub, onion, chevrons, stat-row, process, site-header, instance, stadium, cloud, triangle, trapezoid, star, speech-bubble, frame, browser, monitor, laptop, phone, tablet, foldable, smartwatch, progress-bar, progress-ring, timeline-rail, rating, pie-chart, bar-chart, line-chart, code-block, checklist, legend, sankey, icon, sticker. The default box is \"square\" (there is NO \"rectangle\"); use \"diamond\" for a decision, \"cylinder\" for a datastore, \"stadium\" for start/end. type \"text\" is BARE text with no box; use it only for a title, caption, or legend, never for a node; it is centred in its box, so a left-aligned heading or caption sets \"textAlignX\": \"left\". Set a text in the palette's text styles by \"textSize\" in px with \"textBold\" or \"textItalic\" true: Title 40 bold, Subtitle 24, Heading 32 bold, Subheading 20 bold, Paragraph 16, Quote 20 italic, Caption 12. type \"freehand\" is a HAND-DRAWN stroke: give \"points\" as canvas coordinates, [[x, y], ...] in drawing order (the box is taken from them), with \"closed\" true to close and fill the shape, and \"penColour\" (ink, grey, blue, red, orange, yellow, green, teal, violet, pink): underline a heading, ring a word or draw a doodle with a few strokes, a point every 10 to 20 px along a curve; an arrow between boxes stays a pinned \"arrow\", which a \"sketch\" finish draws by hand and which stays attached. Any box may carry \"rotation\" in degrees, a small tilt (-4 to 4) reading as placed by hand. type \"arrow\" needs \"from\" and \"to\" endpoints, each either { \"kind\": \"pinned\", \"elementId\", \"anchor\" } (anchors: n, nne, ne, ene, e, ese, se, sse, s, ssw, sw, wsw, w, wnw, nw, nnw; preferred, so arrows track their shapes) or { \"kind\": \"free\", \"x\", \"y\" }; an arrow may carry a \"label\". The theme owns fill, stroke, and text colour on every element except a sticky. Any element may carry \"finish\" (\"flexible\", \"professional\", \"sketch\" or \"marker\") to be drawn differently from its tab. Style fields: \"textSize\" (sm, md, lg, scale), \"textAlignX\" (left, center, right), \"textAlignY\" (top, middle, bottom), \"iconPosition\" (left, right, above, below), \"arrowStyle\" (straight, angled, curved), \"arrowEnds\" (to, from, both, none), \"arrowheadShape\", \"arrowheadStartShape\", \"strokeStyle\" (solid, dashed, dotted, long-dash, dash-dot, dash-dot-dot), \"borderRadius\" (none, sm, md, lg, full), \"accentEdge\" (left, top, bottom), \"cardMedia\" (badge, tile, initial), \"chipLook\" (solid, ink, outline, tinted, quiet), \"attachAt\", \"pointerAnchor\", \"pyramidVariant\" (pyramid, inverted, funnel), \"stackDirection\" (row, column, grid), \"stackAlign\" (start, center, end), \"iconWeight\" (thin, regular, bold), \"font\"; \"textBold\", \"textItalic\" (true/false), \"colorPreset\" (a look from the theme), \"iconId\" (an id from search_icons). Kinds that carry content, by their main fields: type \"sticky\" (\"label\" its text; it keeps its own \"fillColor\" and \"textColor\"); type \"image\" (\"imageId\" from list_images, \"objectFit\" contain or cover, \"alt\", \"crop\", \"mask\", \"greyscale\"); type \"table\" (\"cells\" rows of strings, \"headerRow\", \"headerColumn\", \"zebra\"); shape \"code-block\" (\"code\", \"codeLanguage\", \"codeTheme\"); shape \"bar-chart\" and \"pie-chart\" (each its data in \"pieSlices\" [{ \"label\", \"value\" }]) and \"line-chart\" (\"lineCategories\", \"lineSeries\" [{ \"name\", \"values\" }]), with \"chartVariant\", \"chartValues\", \"chartLegend\", \"chartAxis\"; shape \"sankey\" (\"sankeyFlows\" [{ \"from\", \"to\", \"value\" }] by node name); shape \"card\" (\"pageTitle\", \"pageSubtitle\", \"label\" the body, \"tags\"); shape \"badge\" / \"step\" (\"label\", with \"attachedTo\" and \"attachAt\" to sit on a node); shape \"layer-stack\", \"pyramid\", \"cycle\", \"hub\", \"onion\", \"chevrons\" or \"timeline-rail\" (\"conceptRows\" [{ \"label\", \"note\"? }], drawn as one element); shape \"pointer-note\" (\"pointerTip\" or \"attachedTo\"); shape \"stack\" (lines up the elements inside it); shape \"instance\" (\"componentId\" of a main from read_design view \"components\", \"componentOverrides\"); \"checklist\" (\"checklistItems\"), a stat row (\"stats\"), \"sticker\" (\"stickerId\"); on a wireframe tab any element may carry \"link\" { \"kind\": \"page\", \"pageId\" } or { \"kind\": \"back\" }, followed in Prototype mode. Every option of these kinds, and the values of the style fields named without them, are in the schema resource livesite://schema/elements. A field a kind does not have, or a value off its list, is refused naming what it takes."
-        },
-        "template": {
-          "description": "Start the tab as a site instead of providing elements: a site template’s id from list_templates (\"bakery\", \"saas\", \"architect\", \"event\", \"journal\", \"personal\", or \"blank\" for the Blank Site), or an older wireframe template kind as an alias for the site template closest to it (\"wireframe-blog\" makes \"journal\"). No template makes wireframe pages. Elements are refused beside a template: change the site with change_site once it is made.",
-          "type": "string"
-        },
-        "layout": {
-          "description": "How to position elements. \"preserve\" keeps the exact x/y you give. Use it for a deliberate shape (a cycle as a ring, a tree, a grid). \"auto\" arranges a clean directed graph for you. Omit to auto-detect: a real arrangement is kept; nodes left piled at one point get laid out. Supporting text is always kept in place either way.",
-          "type": "string",
-          "enum": ["auto", "preserve"]
-        },
-        "theme": {
-          "description": "Preset theme id that paints the pages and their elements. One of: brand, slate, forest, sunset, lavender, mono, ocean, sky, midnight, cream, rose, sand, olive, indigo, pine, steel, mocha, plum, abyss, espresso, teal, rainbow, pastel, tropical, sparkle, spring, pumpkin, yuletide, frost, evergreen. Omit per-element colours and let the theme own them. Defaults to \"brand\".",
-          "type": "string"
-        },
-        "finish": {
-          "description": "How the tab is drawn (docs/specs/008-canvas/finish.md): \"flexible\" (the default), \"professional\" (crisp corners, thin lines, no shadows), \"sketch\" (hand-drawn pencil lines, hatched fills, a handwriting font) or \"marker\" (bold felt-tip lines, coloured-in fills, marker lettering). An element can carry its own \"finish\" too.",
-          "type": "string",
-          "enum": ["flexible", "professional", "sketch", "marker"]
-        }
-      },
-      "required": ["designId", "name"],
       "$schema": "http://json-schema.org/draft-07/schema#"
     },
     "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false }
@@ -1007,8 +953,8 @@
   },
   {
     "name": "rename_design",
-    "title": "Rename a site or tab",
-    "description": "Rename a site, or (with tabId) one of its tabs. Non-destructive; returns the updated name.",
+    "title": "Rename a site",
+    "description": "Rename a site. Non-destructive; returns the updated name.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1020,10 +966,6 @@
           "type": "string",
           "minLength": 1,
           "description": "The new name. Keep it short: at most 60 characters. A longer name is shortened at a word boundary with an ellipsis."
-        },
-        "tabId": {
-          "description": "Rename this tab within the site instead of the site itself.",
-          "type": "string"
         }
       },
       "required": ["designId", "name"],
@@ -1032,96 +974,15 @@
     "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false }
   },
   {
-    "name": "change_tabs",
-    "title": "Organise tabs in tab folders",
-    "description": "Put a site's tabs in tab folders (named groups on its tab bar), as the editor's Organise in Tab Folder does: move a tab into a folder (an existing name joins it, a new name starts one) or out of its folder, rename a folder, or ungroup one. read_design shows each tab's folder. No other tab changes place, and everyone with the site open sees the change. Only an Editor can change folders.",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "designId": { "type": "string", "description": "The site (from find_designs)." },
-        "changes": {
-          "minItems": 1,
-          "maxItems": 50,
-          "type": "array",
-          "items": {
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "op": { "type": "string", "const": "move" },
-                  "tab": {
-                    "type": "string",
-                    "description": "The tab, by its id or a name one tab alone has (read_design lists them)."
-                  },
-                  "folder": {
-                    "anyOf": [
-                      { "type": "string", "minLength": 1, "maxLength": 60 },
-                      { "type": "null" }
-                    ],
-                    "description": "The folder to put it in: an existing name joins that folder as its last tab, a new name starts one where the tab stands. null takes it out of its folder."
-                  }
-                },
-                "required": ["op", "tab", "folder"],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "op": { "type": "string", "const": "rename_folder" },
-                  "folder": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 60,
-                    "description": "The folder to rename."
-                  },
-                  "to": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 60,
-                    "description": "Its new name, for every tab in it. A name another folder has joins the two."
-                  }
-                },
-                "required": ["op", "folder", "to"],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "op": { "type": "string", "const": "ungroup" },
-                  "folder": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 60,
-                    "description": "The folder to empty: every tab in it stays where it is, in no folder."
-                  }
-                },
-                "required": ["op", "folder"],
-                "additionalProperties": false
-              }
-            ]
-          },
-          "description": "Up to 50 changes, applied in order, each seeing the ones before it."
-        }
-      },
-      "required": ["designId", "changes"],
-      "$schema": "http://json-schema.org/draft-07/schema#"
-    },
-    "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false }
-  },
-  {
     "name": "delete_design",
-    "title": "Delete a site or tab",
-    "description": "Delete a site by moving it to the Trash, where it can be restored for 7 days on Free, 30 on Pro (with restore_design, or from the Explorer's Trash) before it is purged. With tabId, delete just one of its tabs, outright: tabs have no Trash. Confirm with the user first. A site must keep at least one tab.",
+    "title": "Delete a site",
+    "description": "Delete a site by moving it to the Trash, where it can be restored for 7 days on Free, 30 on Pro (with restore_design, or from the Explorer's Trash) before it is purged. Confirm with the user first.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "designId": {
           "type": "string",
           "description": "The site to delete (from find_designs / read_design)."
-        },
-        "tabId": {
-          "description": "Delete only this ONE tab instead of the whole site. A site must keep at least one tab, so deleting the last remaining tab is refused. A tab is deleted outright; it does not go to the Trash.",
-          "type": "string"
         }
       },
       "required": ["designId"],
@@ -1438,7 +1299,7 @@
                           "required": ["kind"],
                           "additionalProperties": {}
                         },
-                        "description": "Up to 20 actions, run in order: {\"kind\":\"take_snapshot\",\"name\":1 to 120 characters, values allowed}; {\"kind\":\"revert_snapshot\",\"snapshot\":a snapshot’s id,\"name\"?:its name} (the rule’s last step; only a person saves it, never an API token); {\"kind\":\"email\",\"to\":{\"owner\":true} or {\"trigger\":true} (whoever started it) or {\"person\":person} or {\"addresses\":[1 to 10 emails]},\"subject\":1 to 200 characters,\"body\":1 to 2000 characters} (values allowed in both); {\"kind\":\"add_tab\",\"template\":a template’s id,\"name\":1 to 120 characters, values allowed}; {\"kind\":\"notify\",\"via\":\"slack\"|\"teams\"|\"webhook\",\"webhook\":a connection’s id,\"text\":1 to 2000 characters, values allowed}; {\"kind\":\"ai\",\"task\":\"summarise\",\"tab\"?:\"run\" (the run’s tab) or a tab’s id} (makes {{summary}} for the steps after it; top level only); {\"kind\":\"wait\",\"hours\":1 to 720} (the steps after it run later; top level only); {\"kind\":\"if\",\"conditions\":[conditions, at least one],\"then\":[actions],\"else\":[actions]} (top level only; its lists hold actions, never a wait, an ai, a notify or another if); {\"kind\":\"plan_card\",\"target\":{\"app\":\"liveplanner\",\"item\":the item's id,\"title\":its title},\"board\":a Board tab's id,\"column\":a column's name,\"title\":1 to 200 characters,\"description\"?:text,\"assignee\"?:a person's id or a value,\"dueDays\"?:0 to 365,\"linkBack\"?:true,\"skipIfOpen\"?:false} (values allowed; top level only); {\"kind\":\"kb_page\",\"target\":{\"app\":\"liveknowledge\",\"item\":the item's id,\"title\":its title},\"parent\"?:a page's id,\"title\":1 to 200 characters,\"body\":Markdown, 1 to 20000 characters} (values allowed; top level only); {\"kind\":\"space_post\",\"target\":{\"app\":\"livehuddle\",\"item\":the item's id,\"title\":its title},\"spaceTab\":the Space's tab id,\"text\":1 to 2000 characters} (values allowed; top level only); {\"kind\":\"doc_tab\",\"target\":{\"app\":\"livedocuments\" or \"livediagram\",\"item\":the item's id,\"title\":its title},\"docTemplate\":a template of that app,\"name\":1 to 200 characters} (values allowed; top level only); {\"kind\":\"inbox_notice\",\"to\":[1 to 10 of {\"person\":person} or {\"value\":a value naming one}],\"text\":1 to 2000 characters} (values allowed; top level only). A step's text may hold values: {{item.name}}, {{item.url}}, {{tab.name}}, {{tab.url}}, {{comment}} (only under comment_added), {{summary}} (only after an ai step), {{person}}, {{now.date}}, {{rule}}, {{now}}, {{now + Nd}} and {{now - Nd}} (a day N days from today)."
+                        "description": "Up to 20 actions, run in order: {\"kind\":\"take_snapshot\",\"name\":1 to 120 characters, values allowed}; {\"kind\":\"revert_snapshot\",\"snapshot\":a snapshot’s id,\"name\"?:its name} (the rule’s last step; only a person saves it, never an API token); {\"kind\":\"email\",\"to\":{\"owner\":true} or {\"trigger\":true} (whoever started it) or {\"person\":person} or {\"addresses\":[1 to 10 emails]},\"subject\":1 to 200 characters,\"body\":1 to 2000 characters} (values allowed in both); {\"kind\":\"notify\",\"via\":\"slack\"|\"teams\"|\"webhook\",\"webhook\":a connection’s id,\"text\":1 to 2000 characters, values allowed}; {\"kind\":\"ai\",\"task\":\"summarise\",\"tab\"?:\"run\" (the run’s tab) or a tab’s id} (makes {{summary}} for the steps after it; top level only); {\"kind\":\"wait\",\"hours\":1 to 720} (the steps after it run later; top level only); {\"kind\":\"if\",\"conditions\":[conditions, at least one],\"then\":[actions],\"else\":[actions]} (top level only; its lists hold actions, never a wait, an ai, a notify or another if); {\"kind\":\"plan_card\",\"target\":{\"app\":\"liveplanner\",\"item\":the item's id,\"title\":its title},\"board\":a Board tab's id,\"column\":a column's name,\"title\":1 to 200 characters,\"description\"?:text,\"assignee\"?:a person's id or a value,\"dueDays\"?:0 to 365,\"linkBack\"?:true,\"skipIfOpen\"?:false} (values allowed; top level only); {\"kind\":\"kb_page\",\"target\":{\"app\":\"liveknowledge\",\"item\":the item's id,\"title\":its title},\"parent\"?:a page's id,\"title\":1 to 200 characters,\"body\":Markdown, 1 to 20000 characters} (values allowed; top level only); {\"kind\":\"space_post\",\"target\":{\"app\":\"livehuddle\",\"item\":the item's id,\"title\":its title},\"spaceTab\":the Space's tab id,\"text\":1 to 2000 characters} (values allowed; top level only); {\"kind\":\"doc_tab\",\"target\":{\"app\":\"livedocuments\" or \"livediagram\",\"item\":the item's id,\"title\":its title},\"docTemplate\":a template of that app,\"name\":1 to 200 characters} (values allowed; top level only); {\"kind\":\"inbox_notice\",\"to\":[1 to 10 of {\"person\":person} or {\"value\":a value naming one}],\"text\":1 to 2000 characters} (values allowed; top level only). A step's text may hold values: {{item.name}}, {{item.url}}, {{tab.name}}, {{tab.url}}, {{comment}} (only under comment_added), {{summary}} (only after an ai step), {{person}}, {{now.date}}, {{rule}}, {{now}}, {{now + Nd}} and {{now - Nd}} (a day N days from today)."
                       },
                       "chain": {
                         "type": "boolean",

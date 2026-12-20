@@ -1,6 +1,6 @@
 // Whole elements checked before they are written (docs/specs/015-api/mcp-server.md §4.4 "Values checked"): the
 // fields an edit operation's `set` refuses, refused the same way when the model sends a whole element
-// (create_design, add_tab, update_design's replace and its ops `add`). A field the element type does not have,
+// (create_design, update_design's replace and its ops `add`). A field the element type does not have,
 // a text size off the scale and an icon id that names no icon all used to be stored and drawn wrong in silence
 // (a question mark for the icon, tiny text for the size).
 
@@ -79,7 +79,7 @@ export function elementsIssue(elements: readonly unknown[], name?: string): stri
 
 // Why a tab's finished elements are not a valid tab, as a sentence naming the element and the field; null when they
 // are. create_design said only that "every element needs id/type/x/y/width/height" whatever was wrong (a card's
-// seventh tag, an id given twice), where add_tab and update_design name the field.
+// seventh tag, an id given twice), where update_design names the field.
 export function tabElementsIssue(elements: readonly unknown[]): string | null {
   const seen = new Set<string>();
   for (const [i, el] of elements.entries()) {
