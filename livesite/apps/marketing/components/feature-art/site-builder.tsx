@@ -80,7 +80,7 @@ export function BreakpointsArt() {
     <Frame canvas>
       <svg viewBox="0 0 300 96" className="absolute inset-0 h-full w-full">
         {[
-          { bp: 'desktop' as const, x: 22, w: 128, label: 'Desktop · 1280' },
+          { bp: 'desktop' as const, x: 22, w: 128, label: 'Desktop · 1440' },
           { bp: 'tablet' as const, x: 160, w: 84, label: 'Tablet · 834' },
           { bp: 'phone' as const, x: 254, w: 39, label: 'Phone · 402' },
         ].map((f) => (

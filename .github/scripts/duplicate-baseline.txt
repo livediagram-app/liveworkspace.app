@@ -78,7 +78,6 @@ livedesign/apps/live/components/panels/search-panel-sources.ts	livesite/apps/liv
 livedesign/apps/live/components/prototype/usePrototypeHost.ts	livesite/apps/live/components/prototype/usePrototypeHost.ts
 livedesign/apps/live/components/prototype/useViewportFitCover.ts	livesite/apps/live/components/prototype/useViewportFitCover.ts
 livedesign/apps/live/components/split/SplitViewContext.tsx	livediagram/apps/editor/components/split/SplitViewContext.tsx	livedocuments/apps/editor/components/split/SplitViewContext.tsx	livehuddle/apps/editor/components/split/SplitViewContext.tsx	liveknowledge/apps/editor/components/split/SplitViewContext.tsx	liveplanner/apps/editor/components/split/SplitViewContext.tsx	livesite/apps/live/components/split/SplitViewContext.tsx
-livedesign/apps/live/components/split/SplitViewFrame.tsx	livesite/apps/live/components/split/SplitViewFrame.tsx
 livedesign/apps/live/components/start/EditorStartPanels.tsx	livesite/apps/live/components/start/EditorStartPanels.tsx
 livedesign/apps/live/components/tour/EditorTours.tsx	livedocuments/apps/editor/components/tour/EditorTours.tsx	livesite/apps/live/components/tour/EditorTours.tsx
 livedesign/apps/live/components/tour/TourStage.tsx	livedocuments/apps/editor/components/tour/TourStage.tsx	liveknowledge/apps/editor/components/tour/TourStage.tsx	livesite/apps/live/components/tour/TourStage.tsx
@@ -218,7 +217,6 @@ livedesign/packages/design/src/svg-render-body.ts	livesite/packages/design/src/s
 livedesign/packages/design/src/svg-render-boxed.ts	livesite/packages/design/src/svg-render-boxed.ts
 livedesign/packages/design/src/svg-render-shapes.ts	livesite/packages/design/src/svg-render-shapes.ts
 livedesign/packages/design/src/svg-render-wordmark.ts	livesite/packages/design/src/svg-render-wordmark.ts
-livedesign/packages/design/src/tab-stats.ts	livesite/packages/design/src/tab-stats.ts
 livedesign/packages/design/src/tab-theme-apply.ts	livesite/packages/design/src/tab-theme-apply.ts
 livedesign/packages/design/src/text-cut.ts	livesite/packages/design/src/text-cut.ts
 livedesign/packages/design/src/text-presets.ts	livesite/packages/design/src/text-presets.ts

@@ -61,7 +61,7 @@ export const articles: Article[] = [
     category: 'Search Panel',
     categorySlug: 'search-panel/the-search-panel',
     parentSlug: 'the-search-panel',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
   },
   {
     slug: 'search-documents',
@@ -559,7 +559,7 @@ export const articles: Article[] = [
       'tabs boards pages switch bottom bar sheets dashboards forms add rename reorder menu project document',
     category: 'User Interface',
     categorySlug: 'user-interface',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
   },
   {
     slug: 'title-bar',

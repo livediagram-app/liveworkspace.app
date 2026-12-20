@@ -2,7 +2,7 @@
 // Publish (docs/specs/040-publishing/blueprints/publish-panel.md "Wiring"): an Editor on a cloud site gets the pill in
 // the corner card's lead actions, the host beside it and the strip's line in the tab bar; a Participant, a Viewer and
 // an Offline site get none of them.
-import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { Children, isValidElement, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { PublishHost } from '@/components/publish/PublishHost';
 import { PublishPill } from '@/components/publish/PublishPill';
@@ -67,8 +67,8 @@ describe('Publish in the editor bars', () => {
     const head = typesIn(editorViewHeader(ctxAs('edit'), header(false)));
     expect(head).toContain(PublishPill);
     expect(head).toContain(PublishHost);
-    const foot = editorViewFooter(ctxAs('edit'), footer(false)) as ReactElement;
-    expect(typesIn(foot)).toContain(PublishStatusLine);
+    // No bottom bar: where the site is live sits at the Pages sidebar's foot (SiteChromeControls).
+    expect(editorViewFooter(ctxAs('edit'), footer(false))).toBeNull();
   });
 
   for (const level of ['participate', 'view']) {

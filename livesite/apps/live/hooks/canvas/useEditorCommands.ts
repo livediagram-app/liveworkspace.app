@@ -40,6 +40,8 @@ import { defaultKind } from '@/components/site/library/library-model';
 import { useSectionActions } from '@/components/site/useSectionActions';
 import { useShuffle } from '@/components/site/useShuffle';
 import { useSiteView } from '@/components/site/site-view';
+import { switchFrame } from '@/components/site/site-frame';
+import { pagesRail } from '@/components/site/pages/pages-rail';
 import { openPublish } from '@/components/publish/publish-store';
 
 // What the catalogue is built with: which commands exist, and their words, depend on the context
@@ -183,7 +185,7 @@ export function useEditorCommands(open: boolean): {
   const sitePageId = useSiteEditor((s) => s.pageId);
   const siteSelection = useSiteEditor((s) => s.selection);
   const siteScheme = useSiteEditor((s) => s.scheme);
-  const siteTablet = useSiteEditor((s) => s.tablet);
+  const sitePagesCollapsed = useSiteEditor((s) => s.pagesCollapsed);
   const siteBreakpoint = useSiteEditor((s) => s.breakpoint);
   const sectionActions = useSectionActions();
   const shuffle = useShuffle();
@@ -200,7 +202,7 @@ export function useEditorCommands(open: boolean): {
             pageSectionSelected: !!selectedSection && !isChromeSlot(selectedSection.pageId),
             darkPreview: site.theme.darkMode !== 'always' && !isMobile,
             scheme: siteScheme,
-            tablet: siteTablet,
+            pagesCollapsed: sitePagesCollapsed ?? false,
             phone: isMobile,
             breakpoint: siteBreakpoint,
             // As the Publish pill shows (editor-view-bars.tsx offersPublish).
@@ -213,7 +215,7 @@ export function useEditorCommands(open: boolean): {
       selectedSection,
       isMobile,
       siteScheme,
-      siteTablet,
+      sitePagesCollapsed,
       siteBreakpoint,
       ctx.hydrated,
       designId,
@@ -225,15 +227,23 @@ export function useEditorCommands(open: boolean): {
     const sectionId = siteEditorState().selection?.sectionId;
     if (typeof action === 'object') {
       if ('page' in action) {
-        // As a press on the Pages panel's row: its frames come to the top.
-        setSiteEditor({ pageId: action.page });
+        // As a press on the site map's row: the page shows, framed afresh.
+        setSiteEditor({ pageId: action.page, selection: null });
         requestAnimationFrame(() => focusSitePage(action.page));
-      } else setSiteEditor({ breakpoint: action.breakpoint });
+      } else switchFrame(action.breakpoint);
       return;
     }
     switch (action) {
       case 'pages':
         return setSiteEditor({ panel: 'pages', insertAt: null });
+      case 'pages-collapse':
+        return setSiteEditor({ pagesCollapsed: !pagesRail() });
+      case 'add-page':
+        return setSiteEditor({
+          addingPage: { parentId: null },
+          pagesCollapsed: isMobile ? siteEditorState().pagesCollapsed : false,
+          panel: isMobile ? 'pages' : siteEditorState().panel,
+        });
       case 'add-section':
         // The category bar's flyout of the selected section's kind, else Hero's, as from the keyboard
         // (command-palette.md).
@@ -242,16 +252,16 @@ export function useEditorCommands(open: boolean): {
           site ? defaultKind(site, siteEditorState().selection) : 'hero',
           true,
         );
-      case 'theme':
-        return setSiteEditor({ panel: isMobile ? 'remix' : 'theme', insertAt: null });
+      case 'style':
+        return setSiteEditor({ panel: 'style', styleView: null, insertAt: null });
+      case 'remix':
+        return setSiteEditor({ panel: 'remix', insertAt: null });
       case 'shuffle':
         return shuffle();
       case 'publish':
         return openPublish();
       case 'preview-dark':
         return setSiteEditor({ scheme: siteEditorState().scheme === 'dark' ? 'light' : 'dark' });
-      case 'tablet':
-        return setSiteEditor({ tablet: !siteEditorState().tablet });
       case 'section-up':
         return sectionId ? sectionActions.move(sectionId, -1) : undefined;
       case 'section-down':

@@ -12,7 +12,6 @@ import { PublishingArt } from './publishing';
 import { SearchPanelArt } from './search-panel';
 import { SiteArt } from './site';
 import { SupportedDevicesArt } from './supported-devices';
-import { TabsArt } from './tabs';
 import { TipsAndTricksArt } from './tips-and-tricks';
 import { ToolsArt } from './tools';
 import { TroubleshootingArt } from './troubleshooting';
@@ -34,7 +33,6 @@ export const CATEGORY_ART: Record<string, ComponentType> = {
   'search-panel': SearchPanelArt,
   site: SiteArt,
   'supported-devices': SupportedDevicesArt,
-  tabs: TabsArt,
   'tips-and-tricks': TipsAndTricksArt,
   tools: ToolsArt,
   troubleshooting: TroubleshootingArt,

@@ -184,15 +184,16 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: 'Can I lay out every page of a site?',
         a: (
           <>
-            Yes. Each page is a route, such as /menu or /journal/*, drawn at Desktop 1280, Tablet
-            834 and Phone 402 in one row. Edit any of the three and the others follow; a style set
-            at a smaller breakpoint stays there, marked with a dot, until you clear it. See{' '}
+            Yes. Each page is a route, such as /menu or /journal/*, in the Pages sidebar&rsquo;s
+            site map, drawn at Desktop 1440, Tablet 834 or Phone 402 with a switch between them.
+            Edit at any of the three and the others follow; a style set at a smaller breakpoint
+            stays there, marked with a dot, until you clear it. See{' '}
             <a href="/help/site/pages-and-routes/">pages and routes</a> and{' '}
             <a href="/help/site/breakpoints-and-overrides/">breakpoints and overrides</a>.
           </>
         ),
         aText:
-          'Yes. Each page is a route, such as /menu or /journal/*, drawn at Desktop 1280, Tablet 834 and Phone 402 in one row. Edit any of the three and the others follow; a style set at a smaller breakpoint stays there, marked with a dot, until you clear it. See pages and routes and breakpoints and overrides.',
+          'Yes. Each page is a route, such as /menu or /journal/*, in the Pages sidebar’s site map, drawn at Desktop 1440, Tablet 834 or Phone 402 with a switch between them. Edit at any of the three and the others follow; a style set at a smaller breakpoint stays there, marked with a dot, until you clear it. See pages and routes and breakpoints and overrides.',
       },
       {
         q: 'Can I fill a site from my other apps?',
@@ -343,40 +344,28 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: 'Can I follow what someone else is looking at?',
         a: (
           <>
-            Yes. Open Collaborators from the avatars on the tab bar and press Follow beside a
+            Yes. Open Collaborators from the avatars beside Share and press Follow beside a
             teammate: your view goes wherever theirs goes, until you move away yourself. See{' '}
             <a href="/help/canvas/follow-along/">following along</a>.
           </>
         ),
         aText:
-          'Yes. Open Collaborators from the avatars on the tab bar and press Follow beside a teammate: your view goes wherever theirs goes, until you move away yourself. See following along.',
-      },
-      {
-        q: 'Can I stop a finished tab being changed?',
-        a: (
-          <>
-            Yes. Lock it from the tab’s menu and every page on it becomes read-only until someone
-            unlocks it, with a padlock beside its name. You can also lock single elements or whole
-            layers. See <a href="/help/tabs/locking-tabs/">locking a tab</a>.
-          </>
-        ),
-        aText:
-          'Yes. Lock it from the tab’s menu and every page on it becomes read-only until someone unlocks it, with a padlock beside its name. You can also lock single elements or whole layers. See locking a tab.',
+          'Yes. Open Collaborators from the avatars beside Share and press Follow beside a teammate: your view goes wherever theirs goes, until you move away yourself. See following along.',
       },
       {
         q: 'Does it work with my other liveworkspace apps?',
         a: (
           <>
-            Yes. Connect a plan, a canvas, a Space or a file from livedocuments as a tab of the
-            site, or embed one live on a page. Send a review comment or a sticky to a liveplanner
-            plan as a card, and press Call to start a livehuddle video call about the site. See{' '}
-            <a href="/help/tabs/connected-files/">connected files</a>,{' '}
+            Yes. Bring a plan, a document or a knowledgebase into a page as a live section, or embed
+            one live on a page. Send a review comment or a sticky to a liveplanner plan as a card,
+            and press Call to start a livehuddle video call about the site. See{' '}
+            <a href="/help/site/connected-content/">connected content</a>,{' '}
             <a href="/help/collaboration/send-to-plan/">Send to Plan</a> and{' '}
             <a href="/help/collaboration/start-a-call/">Start a Call Here</a>.
           </>
         ),
         aText:
-          'Yes. Connect a plan, a canvas, a Space or a file from livedocuments as a tab of the site, or embed one live on a page. Send a review comment or a sticky to a liveplanner plan as a card, and press Call to start a livehuddle video call about the site. See connected files, Send to Plan and Start a Call Here.',
+          'Yes. Bring a plan, a document or a knowledgebase into a page as a live section, or embed one live on a page. Send a review comment or a sticky to a liveplanner plan as a card, and press Call to start a livehuddle video call about the site. See connected content, Send to Plan and Start a Call Here.',
       },
       {
         q: 'Can routine steps happen on their own?',
@@ -421,18 +410,6 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: 'Yes. Add a password in the Share dialog and every link to that site asks for it before opening.',
       },
       {
-        q: 'Can I share just one tab?',
-        a: (
-          <>
-            Yes. When a site has more than one tab, the Share dialog lets a link open a single tab,
-            in any role, and the rest of the site stays private. See{' '}
-            <a href="/help/collaboration/sharing/one-tab/">sharing one tab</a>.
-          </>
-        ),
-        aText:
-          'Yes. When a site has more than one tab, the Share dialog lets a link open a single tab, in any role, and the rest of the site stays private. See sharing one tab.',
-      },
-      {
         q: 'Can I embed a site in my docs or wiki?',
         a: 'Yes. Any share link can be embedded as a live-updating iframe: an Editor pass embeds an editable site, and a Viewer or Participant pass a read-only one. Copy the snippet from the Share dialog and paste it into Notion, Confluence, a wiki or any page that allows iframes; it always shows the current state of the pages.',
       },
@@ -463,13 +440,13 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
             Yes. Connect a compatible AI tool to liveworkspace&apos;s MCP server at
             mcp.liveworkspace.app, one connection for every liveworkspace app. After a one-time
             authorisation, it can find, read, create and edit the sites in your account, including
-            laying out their pages. Its changes appear live for anyone on the tab, outlined so you
+            laying out their pages. Its changes appear live for anyone on the site, outlined so you
             can see them and undo them. <a href="/ai">Build with AI</a> walks you through connecting
             Claude, ChatGPT, Cursor and more.
           </>
         ),
         aText:
-          "Yes. Connect a compatible AI tool to liveworkspace's MCP server at mcp.liveworkspace.app, one connection for every liveworkspace app. After a one-time authorisation, it can find, read, create and edit the sites in your account, including laying out their pages. Its changes appear live for anyone on the tab, outlined so you can see them and undo them. Build with AI walks you through connecting Claude, ChatGPT, Cursor and more.",
+          "Yes. Connect a compatible AI tool to liveworkspace's MCP server at mcp.liveworkspace.app, one connection for every liveworkspace app. After a one-time authorisation, it can find, read, create and edit the sites in your account, including laying out their pages. Its changes appear live for anyone on the site, outlined so you can see them and undo them. Build with AI walks you through connecting Claude, ChatGPT, Cursor and more.",
       },
       {
         q: 'Can AI answer questions about my site?',

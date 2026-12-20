@@ -41,7 +41,6 @@ export type SectionCardActions = { insert: (card: SectionCard) => void };
 
 export const SAVED_CATEGORY = 'saved';
 export const DESCRIBE_CATEGORY = 'describe';
-export const THEME_CATEGORY = 'theme';
 
 const NOT_EDITOR = { reason: 'Only an Editor can add sections.' };
 const IN_USE = 'In Use';

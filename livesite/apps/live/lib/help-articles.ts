@@ -49,9 +49,9 @@ export const HELP_ARTICLES = {
   exportingDiagrams: 'account-and-data/exporting-designs',
   apiTokens: 'account-and-data/api-tokens',
   trash: 'account-and-data/trash',
-  importTabs: 'tabs/using-tabs',
-  // The tab menu's Add to Another picker (components/dialogs/TabOrganiseDialogs.tsx).
-  addTabToAnother: 'tabs/add-to-design',
+  importTabs: 'account-and-data/exporting-designs',
+  // The Add to Another picker (components/dialogs/TabOrganiseDialogs.tsx); a site has one tab and no tab guides.
+  addTabToAnother: 'user-interface/panel-layout',
   linkingTabs: 'site/pages-and-routes',
   // Teams
   // Canvas / themes

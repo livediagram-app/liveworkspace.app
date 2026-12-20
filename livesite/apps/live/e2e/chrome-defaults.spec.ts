@@ -7,7 +7,8 @@ test.use({ colorScheme: 'dark' });
 const PREFS_KEY = 'livesite:user-preferences:v1';
 
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
-const tabBar = (page: Page) => page.locator('[data-editor-tabbar]');
+// A site has no bottom bar: Tools, Settings and the appearance switch sit at the Pages sidebar's foot.
+const tabBar = (page: Page) => page.locator('[data-site-chrome-controls]');
 const tools = (page: Page) => tabBar(page).getByRole('button', { name: /^Tools/ });
 
 async function openEditor(page: Page) {
@@ -95,8 +96,8 @@ test.describe('Retired power user keys', () => {
     }, PREFS_KEY);
     await openEditor(page);
 
-    // The default chrome: labelled status bar controls, a cycling Appearance control.
-    await expect(tabBar(page).getByText('Tools', { exact: true })).toBeVisible();
+    // The default chrome: the sidebar foot's named controls, a cycling Appearance control.
+    await expect(tools(page)).toBeVisible();
     await expect(tabBar(page).getByRole('button', { name: /^Appearance: / })).toHaveAccessibleName(
       'Appearance: System. Switch to Light.',
     );

@@ -63,12 +63,15 @@ const base: CommandContext = {
 
 const ids = (ctx: CommandContext) => buildEditorCommands(ctx, handlers()).map((c) => c.id);
 
-describe('buildEditorCommands: design/tab commands', () => {
+describe('buildEditorCommands: design commands', () => {
+  it('offers no tab verbs and no Import: a site has one tab (site-editor.md "One site, one tab")', () => {
+    for (const gone of ['create-tab', 'rename-tab', 'import'])
+      expect(ids(base)).not.toContain(gone);
+  });
+
   it('always offers the in-design commands regardless of selection', () => {
     expect(ids(base)).toEqual(
       expect.arrayContaining([
-        'create-tab',
-        'rename-tab',
         'rename-design',
         'delete-design',
         'open-theme',
@@ -129,7 +132,7 @@ describe('buildEditorCommands: selection commands', () => {
 
   it('ranks selection commands ahead of the design/tab commands', () => {
     const out = ids({ ...base, selectionCount: 1, singleIsBoxed: true });
-    expect(out.indexOf('delete')).toBeLessThan(out.indexOf('create-tab'));
+    expect(out.indexOf('delete')).toBeLessThan(out.indexOf('rename-design'));
   });
 
   it('offers rotate/note/comment for a single boxed element', () => {
@@ -234,7 +237,6 @@ describe('buildEditorCommands: app-level commands (docs/specs/007-editor/command
         'export',
         'auto-layout',
         'auto-align',
-        'import',
         'settings',
         'shortcuts',
       ]),
@@ -395,7 +397,7 @@ describe('buildEditorCommands: locked tab and Plan mode', () => {
     expect(got).not.toContain('tool:eraser');
     expect(got).not.toContain('tool:format');
     // The design and the view stay workable.
-    expect(got).toEqual(expect.arrayContaining(['create-tab', 'rename-design', 'fit-to-screen']));
+    expect(got).toEqual(expect.arrayContaining(['rename-design', 'fit-to-screen']));
   });
 
   it('keeps them on an unlocked tab', () => {
@@ -461,8 +463,8 @@ describe('buildEditorCommands: a site tab', () => {
     pageSectionSelected: false,
     darkPreview: false,
     scheme: 'light' as const,
-    tablet: true,
     phone: false,
+    pagesCollapsed: false,
     breakpoint: 'desktop' as const,
     canPublish: true,
   };
@@ -483,14 +485,16 @@ describe('buildEditorCommands: a site tab', () => {
     expect(got.some((id) => id.startsWith('auto-layout') || id.startsWith('rotate'))).toBe(false);
   });
 
-  it("offers the site's own: pages, other pages, Tablet, Add Section, Theme Studio, Shuffle and Publish", () => {
+  it("offers the site's own: pages, other pages, the other breakpoints, Add Page, Add Section, Style, Shuffle and Publish", () => {
     expect(ids(siteCtx)).toEqual(
       expect.arrayContaining([
         'site:pages',
         'site:page:menu',
-        'site:tablet',
+        'site:width:tablet',
+        'site:width:phone',
+        'site:add-page',
         'site:add-section',
-        'site:theme',
+        'site:style',
         'site:shuffle',
         'site:publish',
         'fit-to-screen',
@@ -498,6 +502,13 @@ describe('buildEditorCommands: a site tab', () => {
       ]),
     );
     expect(ids(siteCtx)).not.toContain('site:page:home');
+    expect(ids(siteCtx)).not.toContain('site:width:desktop');
+    expect(ids(siteCtx)).not.toContain('site:tablet');
+    const names = buildEditorCommands(siteCtx, handlers()).map((c) => c.name);
+    expect(names).toEqual(
+      expect.arrayContaining(['Show Tablet', 'Show Phone', 'Collapse Pages', 'Style']),
+    );
+    expect(names).not.toContain('Open Theme Studio');
   });
 
   it("offers the selected section's moves only for a page's section", () => {
@@ -522,17 +533,22 @@ describe('buildEditorCommands: a site tab', () => {
     expect(dark?.name).toBe('Preview Light');
   });
 
-  it('steps the width on a phone, and keeps Remix the Look in place of Theme Studio and Shuffle', () => {
+  it('switches the breakpoint on a phone too, and adds Remix the Look beside Style there', () => {
     const phone = buildEditorCommands(
       { ...siteCtx, isMobile: true, site: { ...site, phone: true, breakpoint: 'phone' } },
       handlers(),
     );
     const names = phone.map((c) => c.name);
     expect(names).toEqual(
-      expect.arrayContaining(['Show Desktop Width', 'Show Tablet Width', 'Remix the Look']),
+      expect.arrayContaining([
+        'Show Desktop',
+        'Show Tablet',
+        'Open Pages',
+        'Style',
+        'Remix the Look',
+      ]),
     );
     expect(phone.map((c) => c.id)).not.toContain('site:shuffle');
-    expect(phone.map((c) => c.id)).not.toContain('site:tablet');
   });
 
   it("keeps a visitor to the view's commands, and runs the site's action", () => {

@@ -172,10 +172,10 @@ export function RemixSheet() {
         <div className="mt-3 px-4 text-center">
           <button
             type="button"
-            onClick={() => setSiteEditor({ panel: 'theme' })}
+            onClick={() => setSiteEditor({ panel: 'style', styleView: null })}
             className="min-h-11 cursor-pointer text-xs font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
           >
-            Open Theme Studio
+            Open Style
           </button>
         </div>
       </div>

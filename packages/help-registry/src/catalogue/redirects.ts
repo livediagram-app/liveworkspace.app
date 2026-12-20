@@ -129,9 +129,22 @@ export const HELP_REDIRECTS: readonly HelpRedirect[] = [
   },
   { from: 'about/what-is-livedesign', to: 'about/what-is-livesite', apps: ['livesite'] },
   { from: 'about/why-livedesign', to: 'about/why-livesite', apps: ['livesite'] },
-  // A site tab has no Lock Tab (livesite docs/specs/004-interface-design/site-editor.md): the article's livesite
-  // address lands on Using Tabs.
-  { from: 'tabs/locking-tabs', to: 'tabs/using-tabs', apps: ['livesite'] },
+  // A livesite site has one tab, no tab bar and nothing beside it (livesite docs/specs/004-interface-design/site-editor.md
+  // "One site, one tab"): the tab guides' livesite addresses land on what a site has instead.
+  { from: 'tabs/locking-tabs', to: 'site/pages-and-routes', apps: ['livesite'] },
+  { from: 'tabs/using-tabs', to: 'site/pages-and-routes', apps: ['livesite'] },
+  { from: 'tabs/tab-folders', to: 'site/pages-and-routes', apps: ['livesite'] },
+  { from: 'tabs/side-by-side', to: 'user-interface/panel-layout', apps: ['livesite'] },
+  { from: 'user-interface/tab-bar', to: 'user-interface/panel-layout', apps: ['livesite'] },
+  { from: 'tabs/connected-files', to: 'site/connected-content', apps: ['livesite'] },
+  { from: 'tabs/add-to-design', to: 'account-and-data/exporting-designs', apps: ['livesite'] },
+  { from: 'tabs/export-tabs', to: 'account-and-data/exporting-designs', apps: ['livesite'] },
+  { from: 'collaboration/sharing/one-tab', to: 'collaboration/sharing', apps: ['livesite'] },
+  {
+    from: 'search-panel/the-search-panel/search-create-tab',
+    to: 'search-panel/the-search-panel',
+    apps: ['livesite'],
+  },
   // A site tab holds no loose elements, templates are whole sites, and Pages are a site's routes (livesite
   // docs/specs/002-project-scope/not-in-livesite.md): the livedesign guides about layers, shapes and arrows, the
   // Quick Style panel, multi-select, design templates and the Pages category left livesite's help, and their old

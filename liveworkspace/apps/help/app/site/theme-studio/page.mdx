@@ -3,28 +3,32 @@ import { helpMetadata } from '@/lib/seo';
 import { ThemeStudioScene } from '@/editions/livesite/components/illustrations/site';
 
 export const metadata = helpMetadata({
-  title: 'Theme Studio',
+  title: 'Style',
   description:
-    'Give a livesite site its look in one place: twelve presets, type, a palette with locks and a contrast check, corners, motion, dark mode, Shuffle and Remix.',
+    'Give a livesite site its look in Style: twelve one-click presets, then fine tune its type, colours, corners, motion and dark mode, or Shuffle and Remix.',
   path: '/help/site/theme-studio/',
 });
 
-<ArticleLayout path="site/theme-studio" title="Theme Studio" description="Give the whole site its type, colour, corners and motion, with presets, locks, Shuffle and Remix." categoryTitle="Your Site" categorySlug="site">
+<ArticleLayout path="site/theme-studio" title="Style" description="Give the whole site its type, colour, corners and motion, with one-click presets, fine tuning, locks, Shuffle and Remix." categoryTitle="Your Site" categorySlug="site">
 
-**Theme Studio** is one place for your site's whole look: its type, its colours, its corners and how it moves. Change the theme and every page follows at once, because sections use the theme's colours and text styles rather than fixed values. **Theme**, at the end of the bar along the top, opens the twelve presets to pick from, then **Fine-Tune**: **Type**, **Palette**, **Shape** and **Motion**, each showing what it is now and opening Theme Studio at that part. On a phone there is no room for the panel, so Fine-Tune also offers [Remix the Look](#shuffle-and-remix).
+**Style** is one place for your site's whole look: its type, its colours, its corners and how it moves. Change it and every page follows at once, because sections use the theme's colours and text styles rather than fixed values. Open it with **Style** at the bottom right, beside Undo and the zoom. It opens on the right: one-click **presets** first, then **Fine Tune** for each part. On a phone it opens as a sheet from the bottom, with [Remix the Look](#shuffle-and-remix). Only editors see Style.
 
-<Figure caption="Theme Studio: presets, the type, the palette with a lock, Corners and Motion, Shuffle and Remix, and the site in the theme beside it.">
+<Figure caption="Style: presets, the type, the palette with a lock, Corners and Motion, Shuffle and Remix, and the site in the theme beside it.">
   <ThemeStudioScene />
 </Figure>
 
 ## Presets
 
-Twelve **presets**, each a complete theme drawn in its own type and colours: **Warm Craft**, **Brutal**, **Gallery**, **Broadsheet**, **Soft**, **Studio**, **Night**, **Clean SaaS**, **Botanical**, **Coastal**, **Playful** and **Terminal**.
+Twelve **presets**, each shown as a small live picture of your own site in that look: **Warm Craft**, **Brutal**, **Gallery**, **Broadsheet**, **Soft**, **Studio**, **Night**, **Clean SaaS**, **Botanical**, **Coastal**, **Playful** and **Terminal**.
 
 - Press one to apply its type, palette, corners and motion together, as one undo step. A message says what changed, such as "Brutal theme on 7 pages and 31 sections", with **Compare** and **Undo**.
 - Hold **Compare** to see the site before and after side by side; let go to return.
 - The preset in use has a ring. Change the theme after applying it and the ring goes.
 - Colours you have locked stay as they are.
+
+## Fine Tune
+
+Under the presets, **Fine Tune** lists each part of the look with a small picture of it as it is now: **Type**, **Colours**, **Dark Mode for Visitors** and **Shape and Motion**. Press one to open it, and **Back** (or Escape) to return. Each change is one undo step.
 
 ## Type
 
@@ -53,7 +57,7 @@ Under the palette, **Dark Mode for Visitors** says whether the published site ha
 
 The dark palette is the theme's own dark pair where it has one (Warm Craft, Clean SaaS, Botanical and Coastal do), otherwise one derived from your light colours. Either way every pair passes the contrast check, and the panel shows the dark palette with its own **All Text Passes Contrast** line. A theme that is already dark needs no dark pair, and the panel says so. Presets and Shuffle keep your choice; changing a palette colour by hand makes the dark palette follow it.
 
-**Preview Dark**, beside the zoom at the bottom right, draws every frame in the dark palette, as a visitor whose device is set to dark sees it. It changes nothing on the site. With **Off** it shows the dark palette visitors will get once you turn dark mode on; with **Always** the frames are dark already, so it is not there.
+With **Follow System**, **Preview Dark** in the toolbar draws the page in the dark palette, as a visitor whose device is set to dark sees it. It changes nothing on the site. With **Always** the frames are dark already, and with **Off** there is nothing to preview.
 
 ## Corners and Motion
 
@@ -62,7 +66,7 @@ The dark palette is the theme's own dark pair where it has one (Warm Craft, Clea
 
 ## Shuffle and Remix
 
-- **Shuffle** (at the end of the bar along the top, at the top of the panel, or **Shift+S** in the editor) draws a fresh theme around your locks, every pair passing the contrast check. Each press is one undo step, so **Undo** walks back through earlier looks.
+- **Shuffle** (the button at the top of Style, or **Shift+S** in the editor) draws a fresh theme around your locks, every pair passing the contrast check. Each press is one undo step, so **Undo** walks back through earlier looks.
 - **Keep While Shuffling**: press **Type**, **Colours**, **Shape** or **Layout** to keep that part as it is. Layout is kept to begin with; let it go and Shuffle also moves each section to another layout of its kind, its words and pictures kept.
 - **Remix** (on a phone, **Remix the Look**) shows six fresh takes on your home page side by side. Swipe between them, press **Keep** for the one you want, or **Shuffle** for six more.
 

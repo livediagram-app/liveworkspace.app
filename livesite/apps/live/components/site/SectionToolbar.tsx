@@ -20,7 +20,7 @@ import {
   lucideTrash2,
   lucideUnlink,
 } from '@liveworkspace/icons/lucide';
-import { lucideGlyph } from '@livesite/ui';
+import { CountBadge, lucideGlyph } from '@livesite/ui';
 import {
   TOOLBAR_CARD,
   TOOLBAR_DIVIDER,
@@ -59,11 +59,8 @@ function CommentGlyph({ count }: { count: number }) {
     <span className="relative flex">
       <Bubble />
       {count > 0 ? (
-        <span
-          aria-hidden
-          className="absolute -right-2 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-cyan-700 px-0.5 text-[9px] font-semibold leading-none text-white"
-        >
-          {count}
+        <span aria-hidden className="absolute -right-2 -top-1.5 flex">
+          <CountBadge count={count} tone="brand" />
         </span>
       ) : null}
     </span>
@@ -118,7 +115,8 @@ export function SectionToolbar({
   // count on the glyph; a Participant's only one, labelled, its count in the label.
   const comment = threads.canComment ? (
     <ToolButton
-      label={count > 0 ? `Comment (${count})` : 'Comment'}
+      label="Comment"
+      badge={!canEdit && count > 0 ? count : undefined}
       description="Leave feedback on this section. Everyone on the site sees it here, and anyone you mention in their Inbox."
       icon={<CommentGlyph count={canEdit ? count : 0} />}
       showLabel={!canEdit}

@@ -126,3 +126,25 @@ describe('the corner card’s compact call', () => {
     }
   });
 });
+
+describe('the corner card joined to a right panel (livesite site-editor.md "Joined to the corners")', () => {
+  it('stands alone with nothing beneath it, and heads the panel at its width once joined', () => {
+    const { container, rerender } = render(card(false));
+    const own = container.querySelector<HTMLElement>('[data-corner-actions]')!;
+    expect(own.hasAttribute('data-corner-joined')).toBe(false);
+    rerender(
+      <EditorCornerActions
+        showShare
+        shareable={false}
+        onOpenShare={() => {}}
+        copyDescription="Copy it."
+        joinedWidth={300}
+        presence={<span data-testid="who">TM</span>}
+      />,
+    );
+    const joined = container.querySelector<HTMLElement>('[data-corner-actions]')!;
+    expect(joined.hasAttribute('data-corner-joined')).toBe(true);
+    expect(joined.style.width).not.toBe('');
+    expect(screen.getByTestId('who')).toBeTruthy();
+  });
+});

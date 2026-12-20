@@ -3,11 +3,11 @@
 // variant drawn by the editor's own render at Desktop width, scaled to the panel, in the site's theme. Loaded only when
 // a preview is first shown (SectionPreviewLazy), so the bar's first paint carries none of it.
 import { useMemo } from 'react';
-import type { Site } from '@livesite/design/site';
+import { BREAKPOINT_WIDTHS, type Site } from '@livesite/design/site';
 import { SiteFrame } from '../SiteFrame';
 import { previewRender } from '../library/library-preview';
 
-const DESKTOP = 1280;
+const DESKTOP = BREAKPOINT_WIDTHS.desktop;
 // The side panel's inner width (CategoryFlyoutSide's 19rem, less its padding).
 const PREVIEW_PX = 280;
 const noop = () => {};

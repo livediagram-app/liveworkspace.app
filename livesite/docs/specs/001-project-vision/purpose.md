@@ -23,7 +23,7 @@ for it.
 ## What it is
 
 A multiplayer site builder in the browser. A **Site** holds its **pages**, one per **route** (`/`, `/menu`,
-`/journal/*`). Each page is a wireframe page on the canvas, shown side by side at three **breakpoints** (Desktop 1280,
+`/journal/*`). Each page is drawn on the canvas at one of three **breakpoints** at a time (Desktop 1440,
 Tablet 834, Phone 402), built from **sections** and the components a team already keeps, and edited in place
 ([Domain language](../003-system-architecture/domain-language.md),
 [Site editor](../004-interface-design/site-editor.md)). A **Theme** gives the whole site its type, colour, shape and

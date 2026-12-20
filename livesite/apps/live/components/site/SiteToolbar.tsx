@@ -4,10 +4,17 @@
 // kinds as its categories. The kinds fold into More by the room there is (useSiteBarFold), named on a desktop and as
 // glyphs on a tablet; a phone names them all and swipes. More also keeps Connected, Saved and Describe a New One.
 // A kind's flyout shows its variants as cards, a press inserting (useSiteBarInsert), a drag dropping on a frame, and
-// pointing at one draws it beside the flyout (SectionPreviewLazy). Theme and Shuffle close the bar. Pages is the
-// menu card's page chip; Show Tablet and Preview Dark are in the bottom-right cluster (SiteViewControls).
+// pointing at one draws it beside the flyout (SectionPreviewLazy). The breakpoint switch and Preview Dark close the
+// bar; on a phone it also holds Pages (the site map sheet, as there is no sidebar) and Design (the selection's
+// settings sheet). The site's look is Style, at the bottom right; its pages are the Pages sidebar.
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { themePreset, type SectionKind } from '@livesite/design/site';
+import {
+  lucideListTree,
+  lucideSlidersHorizontal,
+  lucideSunMoon,
+} from '@liveworkspace/icons/lucide';
+import { lucideGlyph } from '@livesite/ui';
 import { kindLabel } from '@livesite/templates/site';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
@@ -25,32 +32,30 @@ import {
 import { CARD_CLASS, StripRow } from '@/components/palette/ToolbarStripRow';
 import { Divider } from '@/components/palette/strip-rail-items';
 import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-store';
-import { useShuffle } from './useShuffle';
+import { ToolButton } from './site-ui';
+import { SiteFrameSwitch } from './SiteFrameSwitch';
 import { useSite } from './useSite';
 import { useSectionThreads } from './comments/useSectionThreads';
 import { currentPageId, inUseOn } from './library/library-model';
 import { DescribeNewOne } from './library/DescribeNewOne';
 import { useDescribeSender } from './library/describe-client';
 import {
-  OWN_BODY_FLYOUT_PX,
-  THEME_CATEGORY,
   sectionFlyoutKit,
   siteBarCategories,
   type SiteBarCategory,
 } from './bar/site-bar-categories';
-import { kindGlyph } from './bar/kind-icons';
 import { placementWords } from './bar/site-bar-model';
 import { useSiteBarFold } from './bar/useSiteBarFold';
 import { useSiteBarInsert } from './bar/useSiteBarInsert';
-import { SiteBarTrailing } from './bar/SiteBarTrailing';
-import { ThemeFlyout } from './bar/ThemeFlyout';
 import { SectionPreviewLazy } from './bar/SectionPreviewLazy';
 
+const PagesIcon = lucideGlyph(lucideListTree, 18);
+const DesignIcon = lucideGlyph(lucideSlidersHorizontal, 18);
+const DarkIcon = lucideGlyph(lucideSunMoon, 18);
+
 export function SiteToolbar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) {
-  const { site, canEdit } = useSite();
-  const canComment = useSectionThreads().canComment;
-  // A Viewer has no bar: what it held for them (Pages, the frames) is the page chip's and the cluster's.
-  if (!site || (!canEdit && !canComment)) return null;
+  const { site } = useSite();
+  if (!site) return null;
   return <SiteBar hidden={hidden} leading={leading} />;
 }
 
@@ -62,7 +67,11 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
   const leadingRef = useRef<HTMLDivElement>(null);
   const phone = useIsMobileViewport();
   const scale = useUiScale('toolbar');
-  const shuffle = useShuffle();
+  // A Viewer adds nothing: the bar holds only the breakpoint switch (and Preview Dark) for them.
+  const canComment = useSectionThreads().canComment;
+  const sections = canEdit || canComment;
+  const scheme = useSiteEditor((s) => s.scheme);
+  const panel = useSiteEditor((s) => s.panel);
   const { insertCard, insertVariant } = useSiteBarInsert();
   const storePage = useSiteEditor((s) => s.pageId);
   const selection = useSiteEditor((s) => s.selection);
@@ -95,28 +104,17 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
     () => siteBarCategories({ site, inUse, canEdit, describe: !!describeSender }),
     [site, inUse, canEdit, describeSender],
   );
-  const theme: SiteBarCategory = {
-    id: THEME_CATEGORY,
-    label: 'Theme',
-    description: 'Type, colour, corners and motion for every page at once.',
-    icon: kindGlyph('palette'),
-    tiles: null,
-    content: (
-      <ThemeFlyout site={site} canEdit={canEdit} phone={phone} onDone={() => close(false)} />
-    ),
-    width: OWN_BODY_FLYOUT_PX,
-  };
   // Describe a New One's body is drawn here, where its insert is, rather than in the memoised categories.
   const withBodies = moreOnly.map((c) =>
     c.tiles === null && describe ? { ...c, content: describe } : c,
   );
-  const onBar = [...kinds, ...withBodies];
-  const all = [...onBar, theme];
+  const onBar = sections ? [...kinds, ...withBodies] : [];
+  const all = onBar;
 
   // Measured once with every kind named; then as many as fit, named or as glyphs (none of it on a phone, which swipes).
   const fold = useSiteBarFold(cardRef, {
     enabled: !phone,
-    key: `${kinds.map((k) => k.id).join('|')}@${scale}`,
+    key: `${onBar.map((k) => k.id).join('|')}@${scale}`,
   });
   const labels = phone || (fold?.labels ?? true);
   const shown = phone ? kinds.length : (fold?.shown ?? kinds.length);
@@ -150,13 +148,40 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
     }),
     [insertCard, close],
   );
+  // The dark preview, unless the site is Always dark (its frame is dark already). On a phone there is no room: Style's
+  // Dark Mode for Visitors has the same switch.
+  const darkMode = site.theme.darkMode ?? 'off';
+  const toggle = (p: 'pages' | 'design') =>
+    setSiteEditor({ panel: panel === p ? null : p, insertAt: null });
+  // The breakpoint switch and Preview Dark close the bar, Design a phone's; measured with it as its trailing width.
   const trailing = (
-    <SiteBarTrailing
-      bar={bar}
-      theme={theme}
-      labels={labels}
-      onShuffle={canEdit && !phone ? shuffle : undefined}
-    />
+    <div data-site-bar-trailing="" className="flex shrink-0 items-center gap-1">
+      <SiteFrameSwitch labelled={!phone && labels} />
+      {!phone && darkMode !== 'always' ? (
+        <ToolButton
+          label="Preview Dark"
+          description={
+            darkMode === 'off'
+              ? "Draw the page in the site's dark palette. Visitors see it once Dark Mode for Visitors is on in Style. Changes nothing on the site."
+              : "Draw the page in the site's dark palette, as a visitor whose device is set to dark sees it. Changes nothing on the site."
+          }
+          icon={<DarkIcon />}
+          pressed={scheme === 'dark'}
+          onClick={() => setSiteEditor({ scheme: scheme === 'dark' ? 'light' : 'dark' })}
+          testId="site-preview-dark"
+        />
+      ) : null}
+      {/* Design while something is selected: with nothing to set, a phone's row keeps the room. */}
+      {phone && canEdit && selection ? (
+        <ToolButton
+          label="Design"
+          description="Settings for what is selected."
+          icon={<DesignIcon />}
+          pressed={panel === 'design'}
+          onClick={() => toggle('design')}
+        />
+      ) : null}
+    </div>
   );
   return (
     <div
@@ -195,6 +220,16 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
               : `${CARD_CLASS} shrink-0`
           }
         >
+          {phone ? (
+            <ToolButton
+              label="Pages"
+              description="The site's pages as a site map: go to one, add one, change its address."
+              icon={<PagesIcon />}
+              pressed={panel === 'pages'}
+              onClick={() => toggle('pages')}
+              testId="site-pages"
+            />
+          ) : null}
           <CategoryBarButtons
             bar={bar}
             categories={onBar}
@@ -202,7 +237,7 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
             shown={shown}
             scrollable={phone}
             moreLabel={labels && !phone}
-            ariaLabel="Sections"
+            ariaLabel="Site"
             tourAnchors={false}
             divider={<Divider />}
             trailing={
@@ -226,7 +261,7 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
         isMobile={phone}
         scale={scale}
         preview={(card) => ({
-          tagline: `${kindLabel(card.kind)} at Desktop Width, in Your ${themeName} Theme`,
+          tagline: `${kindLabel(card.kind)} at Desktop Width, in Your ${themeName} Style`,
           body: <SectionPreviewLazy site={site} previewKey={card.previewKey} />,
         })}
       />

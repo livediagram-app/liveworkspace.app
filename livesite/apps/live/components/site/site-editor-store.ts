@@ -6,10 +6,13 @@ import { useSyncExternalStore } from 'react';
 import type { Breakpoint, Site } from '@livesite/design/site';
 import type { ShuffleKeep } from '@livesite/design/site';
 
-export type SitePanel = 'pages' | 'theme' | 'design' | 'remix' | 'connect' | null;
+// `style`: the right panel's Style (a bottom sheet on a phone); `pages`: a phone's site map sheet (a desktop has the
+// sidebar always); `design`: a phone's settings sheet (a desktop shows Design whenever something is selected). Sections
+// are added from the category bar, which has no panel.
+export type SitePanel = 'pages' | 'style' | 'design' | 'remix' | 'connect' | null;
 
-/** A part of Theme Studio the Theme flyout's Fine-Tune opens it at (docs/specs/030-site/theme-studio.md). */
-export type ThemePart = 'type' | 'palette' | 'shape' | 'motion';
+/** The part of the look Style shows past its home (theme-studio.md "Fine Tune"). */
+export type StyleView = 'type' | 'colours' | 'dark' | 'shape';
 
 /** A category bar flyout asked for from outside the bar (an Add Section line's menu, the command palette): the
  *  category's id, opened as from the keyboard when `keyboard`. `n` makes each ask new. */
@@ -23,11 +26,17 @@ export type SiteSelection = {
 
 export type SiteEditorState = {
   selection: SiteSelection | null;
-  /** The breakpoint edits write to: Desktop the base, Tablet and Phone overrides. */
+  /** The frame the canvas draws and the breakpoint edits write to (one setting): Desktop the base, Tablet and Phone
+   *  overrides. */
   breakpoint: Breakpoint;
-  /** Whether the canvas draws the Tablet frame. */
-  tablet: boolean;
   panel: SitePanel;
+  /** Style's Fine Tune part, or null for its home. */
+  styleView: StyleView | null;
+  /** The Pages sidebar folded to its rail, remembered in this browser; null until the person chooses, when the window
+   *  decides (a rail under 1200 px). */
+  pagesCollapsed: boolean | null;
+  /** Add Page's name field is open: at the top level (parentId null) or inside a page. */
+  addingPage: { parentId: string | null } | null;
   /** The page the Pages panel and a new section aim at. */
   pageId: string | null;
   /** Where the category bar's next section goes (an Add Section line's place): a page and an index among its
@@ -50,8 +59,6 @@ export type SiteEditorState = {
   commenting: boolean;
   /** The section menu a right-click or a long press opened, at a screen point. */
   menu: { sectionId: string; pageId: string; frame: Breakpoint; x: number; y: number } | null;
-  /** The part Theme Studio scrolls to as it opens, then null. */
-  themePart: ThemePart | null;
   /** A flyout for the category bar to open. */
   barRequest: BarRequest | null;
   /** The Add Section line's menu of kinds, open at a screen point (its pill's foot). */
@@ -61,6 +68,18 @@ export type SiteEditorState = {
 export type SiteThreadOpen = { sectionId: string; pageId: string; frame: Breakpoint };
 
 const KEEP_KEY = 'livesite:shuffle-keep';
+const PAGES_KEY = 'livesite:pages-sidebar';
+
+/** Whether this browser keeps the Pages sidebar as the rail; null when the person never chose (the window decides). */
+export function readPagesCollapsed(): boolean | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(PAGES_KEY);
+    return raw === 'rail' ? true : raw === 'sidebar' ? false : null;
+  } catch {
+    return null;
+  }
+}
 
 function readKeep(): ShuffleKeep {
   const fallback: ShuffleKeep = { type: false, colours: false, shape: false, layout: true };
@@ -82,8 +101,10 @@ function readKeep(): ShuffleKeep {
 const initial = (): SiteEditorState => ({
   selection: null,
   breakpoint: 'desktop',
-  tablet: true,
   panel: null,
+  styleView: null,
+  pagesCollapsed: readPagesCollapsed(),
+  addingPage: null,
   pageId: null,
   insertAt: null,
   editing: null,
@@ -94,7 +115,6 @@ const initial = (): SiteEditorState => ({
   thread: null,
   commenting: false,
   menu: null,
-  themePart: null,
   barRequest: null,
   addMenu: null,
 });
@@ -113,6 +133,13 @@ export function setSiteEditor(patch: Partial<SiteEditorState>): void {
   }
   if (!changed) return;
   state = { ...state, ...patch };
+  if (typeof patch.pagesCollapsed === 'boolean' && typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(PAGES_KEY, patch.pagesCollapsed ? 'rail' : 'sidebar');
+    } catch {
+      // Private browsing: the sidebar's state lasts the page load.
+    }
+  }
   if (patch.keep && typeof localStorage !== 'undefined') {
     try {
       localStorage.setItem(KEEP_KEY, JSON.stringify(patch.keep));
@@ -134,7 +161,8 @@ export function resetSiteEditor(): void {
     thread: null,
     commenting: false,
     menu: null,
-    themePart: null,
+    addingPage: null,
+    styleView: null,
     barRequest: null,
     addMenu: null,
   });

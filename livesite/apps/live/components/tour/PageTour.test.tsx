@@ -135,7 +135,7 @@ describe('Show Me on every page', () => {
     render(<Page of={page('wireframe')} />);
     expect(screen.getByRole('button', { name: 'Show Me' })).toBeTruthy();
     const help = document.querySelector<HTMLAnchorElement>('[data-page-panel] a[href]');
-    expect(help?.getAttribute('href')).toBe('/help/pages/wireframe-pages/');
+    expect(help?.getAttribute('href')).toBe('/help/site/pages-and-routes/');
   });
 });
 

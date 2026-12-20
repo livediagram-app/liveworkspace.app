@@ -13,7 +13,7 @@ const sheet = (page: Page) => page.getByRole('region', { name: 'Connect Content'
 async function insertArticles(page: Page) {
   // Articles lives in the category bar's More, under Connected.
   await page
-    .getByRole('toolbar', { name: 'Sections' })
+    .getByRole('toolbar', { name: 'Site' })
     .getByRole('button', { name: 'More Categories' })
     .click();
   await page.getByRole('menuitem', { name: 'Articles' }).click();

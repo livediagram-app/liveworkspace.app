@@ -5,23 +5,23 @@ import { BreakpointsScene, OverridesScene } from '@/editions/livesite/components
 export const metadata = helpMetadata({
   title: 'Breakpoints and Overrides',
   description:
-    'Lay out a livesite page at Desktop, Tablet and Phone at once, see what changes on smaller screens without any work, and override a style at one breakpoint only.',
+    'Switch a livesite page between Desktop, Tablet and Phone, see what changes on smaller screens without any work, and override a style at one breakpoint only.',
   path: '/help/site/breakpoints-and-overrides/',
 });
 
-<ArticleLayout path="site/breakpoints-and-overrides" title="Breakpoints and Overrides" description="Lay a page out at Desktop, Tablet and Phone at once, and change one breakpoint without the others." categoryTitle="Your Site" categorySlug="site">
+<ArticleLayout path="site/breakpoints-and-overrides" title="Breakpoints and Overrides" description="Show a page at Desktop, Tablet or Phone, and change one breakpoint without the others." categoryTitle="Your Site" categorySlug="site">
 
-Every page of a site is laid out at three **breakpoints**, side by side on the canvas: **Desktop** at 1280 pixels wide, **Tablet** at 834 and **Phone** at 390. The three frames are one page: an edit in one shows in the others at once, reflowed for their width.
+Every page of a site is laid out at three **breakpoints**: **Desktop** at 1440 pixels wide, **Tablet** at 834 and **Phone** at 402. The canvas shows one at a time, as large as the room between the sidebars allows. Switch with **Desktop**, **Tablet** and **Phone** in the toolbar at the top, or press **1**, **2** or **3**. Your choice is remembered for each site; on a phone the editor starts at Phone.
 
-<Figure caption="One page at Desktop, Tablet and Phone, its row of four cards becoming two across, then one column.">
+<Figure caption="The same page at Desktop, Tablet and Phone, its row of four cards becoming two across, then one column.">
   <BreakpointsScene />
 </Figure>
 
 ## Which Breakpoint You Are Editing
 
-The breakpoint you are editing is the frame you last clicked; its label turns the brand colour. Selecting an element selects it in all three frames: outlined in the one you are editing, faint in the other two.
+The breakpoint you see is the one you edit. Switching keeps what you selected, and keeps it in view.
 
-The **Design** panel shows the same choice at its top, as **Desktop**, **Tablet** and **Phone**. Choosing one there scrolls the canvas to that frame.
+The **Design** panel shows the same choice at its top, as **Desktop**, **Tablet** and **Phone**. Choosing one there switches the canvas too.
 
 ## How Styles Cascade
 
@@ -53,6 +53,6 @@ Change a style while you are editing Tablet or Phone and it becomes an **overrid
 
 ## On the Published Site
 
-A published page follows the same rules at the same widths: Tablet below 1024 pixels wide and Phone below 640, measured on the page itself. What you see in the editor's frames is what visitors get.
+A published page follows the same rules at the same widths: Tablet below 1024 pixels wide and Phone below 640, measured on the page itself. What you see in the editor's frame is what visitors get.
 
 </ArticleLayout>

@@ -63,7 +63,10 @@ test('publish a site, count a change, roll back and unpublish', async ({ page, p
   await expect(sheet(page)).toHaveCount(0);
 
   // One change: the home page's title, in the Pages panel. The pill counts it.
-  await page.locator('[data-site-page-chip]').click();
+  await page
+    .getByRole('toolbar', { name: 'Site' })
+    .getByRole('button', { name: 'Pages', exact: true })
+    .click();
   const pages = page.getByRole('region', { name: 'Pages' });
   await pages
     .getByRole('button', { name: /^Home Page/ })

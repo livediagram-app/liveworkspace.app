@@ -2,13 +2,14 @@
 
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { ExplorerMenuButtons } from '@liveworkspace/workbench/components/chrome/phone-apps/ExplorerMenuButtons';
-import type { ReactNode, Ref } from 'react';
+import type { Ref } from 'react';
 
 import { Brand } from '@livesite/ui';
 import { explorerItemHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { useEditorInbox } from '@liveworkspace/workbench/components/chrome/useEditorInbox';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
 import { ToolbarMenuCard } from '@liveworkspace/workbench/components/chrome/ToolbarMenuCard';
+import { SiteNameButton } from '@/components/site/chrome/SiteNameButton';
 
 // The Toolbar layout's menu button (docs/specs/007-editor/toolbar-layout.md), top-left of the canvas where
 // the Explorer panel would float. It toggles that same Explorer panel open as
@@ -29,15 +30,14 @@ export function ToolbarExplorerButton({
   buttonRef,
   inline = false,
   joinedWidth,
-  trailing,
+  siteName = false,
 }: {
-  // After the menu button, in the same card (a site tab's page chip, docs/specs/004-interface-design/site-editor.md
-  // "The page chip").
-  trailing?: ReactNode;
   open: boolean;
   inline?: boolean;
-  // Heading Pages mode's docked Contents sidebar (ToolbarMenuCard).
+  // Heading Pages mode's docked Contents sidebar, or a site's Pages sidebar (ToolbarMenuCard).
   joinedWidth?: number;
+  // A site's name beside the logo (site-editor.md "The chrome"), the logo then its mark alone.
+  siteName?: boolean;
   // Given the button itself, which the popover anchors to.
   onToggle: (button: HTMLElement) => void;
   // The button itself: the Rename command opens the panel from it (useRenameCurrentRequest).
@@ -66,7 +66,17 @@ export function ToolbarExplorerButton({
         tourId="dock-explorer"
         {...(joinedWidth === undefined ? {} : { joinedWidth })}
         logo={
-          phone ? undefined : (
+          phone ? undefined : siteName ? (
+            <span className="flex min-w-0 items-center gap-1">
+              <Brand
+                href={explorerItemHref(itemId)}
+                size="sm"
+                wordmarkClassName="hidden"
+                className="relative touch-target"
+              />
+              <SiteNameButton />
+            </span>
+          ) : (
             <Brand
               href={explorerItemHref(itemId)}
               size="sm"
@@ -79,7 +89,6 @@ export function ToolbarExplorerButton({
       >
         {/* No hover card: it got in the way of switching apps, and the aria-label names it. */}
         {button}
-        {trailing}
       </ToolbarMenuCard>
       {inbox.notices}
     </>

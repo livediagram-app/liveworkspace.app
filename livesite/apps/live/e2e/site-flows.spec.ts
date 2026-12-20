@@ -12,7 +12,7 @@ import {
 import type { StoredDesign, StoredTab } from './stored';
 
 // A site's own flows end to end (docs/specs/004-interface-design/site-editor.md, docs/specs/030-site): Start a Site
-// from a template and blank, Theme Studio, the category bar's section flyouts, a breakpoint's own setting and the Pages panel's
+// from a template and blank, Style, the category bar's section flyouts, a breakpoint's own setting and the Pages sidebar's
 // order. Each is read back from the api, so what is checked is what was saved, not only what is drawn.
 
 // The site the design's first tab holds, as saved.
@@ -45,12 +45,15 @@ async function saved(page: Page, ok: (site: Site) => boolean): Promise<Site> {
   return last!;
 }
 
+// The canvas shows one page at one breakpoint (site-editor.md "The canvas"); the Pages sidebar is the site map.
 const pageRows = (page: Page) => page.locator('[data-site-page]');
-const bar = (page: Page) => page.getByRole('toolbar', { name: 'Sections' });
+const siteMap = (page: Page) => page.getByRole('list', { name: 'Site Map' });
+const mapRows = (page: Page) => siteMap(page).locator('[data-site-map-row]');
+const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Site' });
 const flyout = (page: Page) => page.locator('[data-category-flyout]');
 // A kind's flyout on the category bar, then its first card: added after the selection, else at the page's end.
 async function addFromBar(page: Page, kind: string) {
-  await bar(page).getByRole('button', { name: kind, exact: true }).click();
+  await toolbar(page).getByRole('button', { name: kind, exact: true }).click();
   await flyout(page).locator('[data-flyout-item]').first().click();
 }
 const onPage = (site: Site, pageId: string) => site.sections.filter((s) => s.pageId === pageId);
@@ -81,11 +84,12 @@ test.describe('a site', () => {
     const site = await saved(page, (s) => s.pages.length > 1);
     expect(site.pages[0]!.route).toBe('/');
     expect(site.settings.name).toBe('Harbour & Hearth');
-    // Every page is a row of frames, Desktop and Phone side by side (Tablet hidden by default).
-    await expect(pageRows(page)).toHaveCount(site.pages.length);
+    // One page at one breakpoint, Desktop on a computer; the site map lists every page.
+    await expect(pageRows(page)).toHaveCount(1);
+    await expect(mapRows(page)).toHaveCount(site.pages.length);
     const home = pageRows(page).first();
     await expect(home.locator('[data-site-frame="desktop"]')).toBeVisible();
-    await expect(home.locator('[data-site-frame="phone"]')).toBeVisible();
+    await expect(home.locator('[data-site-frame="phone"]')).toHaveCount(0);
     // The frame draws the template's own words, in its shadow root.
     await expect(
       home
@@ -95,7 +99,7 @@ test.describe('a site', () => {
     ).toBeVisible();
 
     await page.reload();
-    await expect(pageRows(page)).toHaveCount(site.pages.length);
+    await expect(mapRows(page)).toHaveCount(site.pages.length);
     await expect(startSiteDialog(page)).toHaveCount(0);
     expectNoPageErrors(pageErrors);
   });
@@ -126,21 +130,16 @@ test.describe('a site', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test('switches theme from the Theme flyout as one undo step', async ({ page, pageErrors }) => {
+  test('switches the look in Style as one undo step', async ({ page, pageErrors }) => {
     await startSite(page, { blank: true });
     const before = await saved(page, () => true);
     await expect.poll(() => frameBackground(page)).toBe(hexToRgb(before.theme.palette.background));
-    const theme = bar(page).getByRole('button', { name: 'Theme', exact: true });
-    await theme.click();
-    await flyout(page)
-      .getByRole('button', { name: /^Night:/ })
-      .click();
-    // A preset applied closes the flyout; open again, Night is the one pressed.
-    await expect(flyout(page)).toHaveCount(0);
-    await theme.click();
-    const night = flyout(page).getByRole('button', { name: /^Night:/ });
+    await page.getByRole('button', { name: 'Style', exact: true }).click();
+    const studio = page.locator('[data-site-right-panel]');
+    await expect(studio).toBeVisible();
+    const night = studio.getByRole('button', { name: /^Night:/ });
+    await night.click();
     await expect(night).toHaveAttribute('aria-pressed', 'true');
-    await page.keyboard.press('Escape');
     const after = await saved(page, (s) => s.theme.preset === 'night');
     expect(after.theme.palette.background).not.toBe(before.theme.palette.background);
     // The frames take the new palette: the site's root in the frame paints the theme's background.
@@ -150,16 +149,7 @@ test.describe('a site', () => {
     await page.getByLabel('Undo', { exact: true }).click();
     await saved(page, (s) => s.theme.preset === before.theme.preset);
     await expect.poll(() => frameBackground(page)).toBe(hexToRgb(before.theme.palette.background));
-    await theme.click();
-    await expect(flyout(page).getByRole('button', { name: /^Night:/ })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    // Fine-Tune's Palette opens Theme Studio at its Palette.
-    await flyout(page)
-      .getByRole('button', { name: /^Palette:/ })
-      .click();
-    await expect(page.getByRole('region', { name: 'Theme Studio' })).toBeVisible();
+    await expect(night).toHaveAttribute('aria-pressed', 'false');
     expectNoPageErrors(pageErrors);
   });
 
@@ -170,25 +160,20 @@ test.describe('a site', () => {
     await startSite(page, { blank: true });
     const before = await saved(page, () => true);
     const home = before.pages[0]!.id;
-    // The page chip names the page new sections land on.
-    await expect(page.locator('[data-site-page-chip]')).toHaveAttribute(
-      'aria-label',
-      /^Pages, on /,
-    );
     await addFromBar(page, 'Hero');
-    await expect(flyout(page)).toHaveCount(0);
     const after = await saved(
       page,
       (s) => onPage(s, home).length === onPage(before, home).length + 1,
     );
     const added = onPage(after, home).at(-1)!;
     expect(added.kind).toBe('hero');
-    // Drawn in every frame and selected: its toolbar and the Design panel are up.
+    // Drawn in the frame and selected: the flyout closes, its toolbar is up and the right panel shows its Design.
     await expect(
       pageRows(page).first().locator(`[data-site-frame="desktop"] [data-section="${added.id}"]`),
     ).toBeVisible();
+    await expect(flyout(page)).toHaveCount(0);
     await expect(page.getByRole('toolbar', { name: 'Section' })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Design' })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Design' })).toBeVisible();
     expectNoPageErrors(pageErrors);
   });
 
@@ -201,7 +186,7 @@ test.describe('a site', () => {
     await addFromBar(page, 'Hero');
     const withHero = await saved(page, (s) => onPage(s, home).length === 1);
     const hero = onPage(withHero, home)[0]!;
-    const design = page.getByRole('region', { name: 'Design' });
+    const design = page.getByRole('complementary', { name: 'Design' });
     const editAt = design.getByRole('radiogroup', { name: 'Edit At' });
     await editAt.getByRole('radio', { name: /^Phone/ }).click();
     await expect(editAt.getByRole('radio', { name: /^Phone/ })).toHaveAttribute(
@@ -236,7 +221,7 @@ test.describe('a site', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test('reorders pages in the Pages panel, and the order is saved', async ({
+  test('reorders pages in the Pages sidebar, and the order is saved', async ({
     page,
     pageErrors,
   }) => {
@@ -244,20 +229,36 @@ test.describe('a site', () => {
     const before = await saved(page, (s) => s.pages.length > 2);
     const second = before.pages[1]!;
     const third = before.pages[2]!;
-    await page.locator('[data-site-page-chip]').click();
-    const panel = page.getByRole('region', { name: 'Pages' });
-    await expect(panel).toBeVisible();
-    // Open the second page's settings and move it down one.
-    await panel
-      .getByRole('button', { name: new RegExp(`^${second.title}`) })
-      .first()
-      .click();
-    await panel.getByRole('button', { name: 'Move Down', exact: true }).click();
+    const map = siteMap(page);
+    await expect(map).toBeVisible();
+    // Move the second page down one from its More menu.
+    await map.getByRole('button', { name: `More for ${second.title}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Move Down', exact: true }).click();
     const after = await saved(page, (s) => s.pages[2]?.id === second.id);
     expect(after.pages[1]!.id).toBe(third.id);
-    // The canvas draws the rows in the new order.
-    await expect(pageRows(page).nth(1)).toHaveAttribute('data-site-page', third.id);
-    await expect(pageRows(page).nth(2)).toHaveAttribute('data-site-page', second.id);
+    // The site map lists the pages in the new order, and pressing one shows it.
+    const items = mapRows(page);
+    await expect(items.nth(1)).toHaveAccessibleName(new RegExp(`^${third.title}`));
+    await expect(items.nth(2)).toHaveAccessibleName(new RegExp(`^${second.title}`));
+    await items.nth(2).click();
+    await expect(pageRows(page).first()).toHaveAttribute('data-site-page', second.id);
+    expectNoPageErrors(pageErrors);
+  });
+
+  test('switches breakpoint with 1, 2 and 3, one frame at a time', async ({ page, pageErrors }) => {
+    await startSite(page, { blank: true });
+    await expect(page.locator('[data-site-frame="desktop"]')).toBeVisible();
+    await page.locator('[data-site-frame="desktop"]').click({ position: { x: 4, y: 4 } });
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('2');
+    await expect(page.locator('[data-site-frame="tablet"]')).toBeVisible();
+    await expect(page.locator('[data-site-frame]')).toHaveCount(1);
+    await page.keyboard.press('3');
+    await expect(page.locator('[data-site-frame="phone"]')).toBeVisible();
+    await toolbar(page)
+      .getByRole('radio', { name: /^Desktop/ })
+      .click();
+    await expect(page.locator('[data-site-frame="desktop"]')).toBeVisible();
     expectNoPageErrors(pageErrors);
   });
 });

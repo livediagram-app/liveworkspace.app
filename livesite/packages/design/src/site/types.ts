@@ -17,7 +17,7 @@ export const OVERRIDE_BREAKPOINTS: readonly OverrideBreakpoint[] = ['tablet', 'p
 
 /** The width each breakpoint's frame is drawn at in the editor, in CSS px. */
 export const BREAKPOINT_WIDTHS: Readonly<Record<Breakpoint, number>> = {
-  desktop: 1280,
+  desktop: 1440,
   tablet: 834,
   // The most popular phone's width: iPhone 17, 402 x 874 CSS px (Counterpoint Q2 2026; site-model.md).
   phone: 402,

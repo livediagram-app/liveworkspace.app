@@ -1,16 +1,16 @@
 # Theme Studio
 
-One place for a site's whole look: a panel on the left (a bottom sheet on a phone) that edits the site's
-**Theme** ([The site model](site-model.md) "The Theme"). It opens from the category bar's **Theme** flyout
-([Site editor](../004-interface-design/site-editor.md) "The category bar"): the flyout holds the presets for a quick
-try, and its **Fine-Tune** rows (Type, Palette, Shape, Motion) open the panel scrolled to that part, Shape and Motion
-both to Shape and Motion. Every change restyles every page at once, because sections
+One place for a site's whole look, opened as **Style** from the bottom-right Style button: in the right panel on a
+desktop, a bottom sheet on a phone ([Site editor](../004-interface-design/site-editor.md) "Style"). People read
+"Style"; "Theme Studio" names the controls in these specs and the code. It edits the site's
+**Theme** ([The site model](site-model.md) "The Theme"). Every change restyles every page at once, because sections
 name the theme's tokens rather than colours and sizes of their own.
 
 ## Presets
 
-- A grid of preset tiles (`THEME_PRESETS`, `packages/design/src/site/presets.ts`), each drawn in its own type and
-  palette: its name set in its heading face over its background, an accent swatch and a line on what it suits.
+- A grid of preset tiles (`THEME_PRESETS`, `packages/design/src/site/presets.ts`), first in Style, each a **live
+  mini preview of this site**: its header and first section drawn by the site renderer in that preset's type,
+  palette and shape (`PresetPreview`), the preset's name under it and, in its hover card, a line on what it suits.
   Twelve: **Warm Craft**, **Brutal**, **Gallery**, **Broadsheet**, **Soft**, **Studio**, **Night**, **Clean SaaS**,
   **Botanical**, **Coastal**, **Playful** and **Terminal**. Every preset passes the contrast check
   (`presets.test.ts`).
@@ -20,6 +20,14 @@ name the theme's tokens rather than colours and sizes of their own.
 - **Compare** shows the site before and after side by side for as long as it is held (a press and hold on a phone),
   then returns.
 - The tile of the theme in use is ringed; a theme changed since it was applied shows no ring.
+
+## Fine Tune
+
+Under the presets, Style lists the parts of the look as rows, as livedocuments' Style does: **Type**, **Colours**,
+**Dark Mode for Visitors** and **Shape and Motion**, each with a small picture of the site's own setting (its heading
+face, its palette's swatches, light beside dark, a card in its corners) and a line naming it now ("Fraunces and
+Inter", "Warm Craft colours, 2 locked", "Follow System", "Soft corners, Calm motion"). A row opens that part's
+controls (below) in the same panel with **Back** to Style at the top; Escape goes back, then closes.
 
 ## Type
 
@@ -53,8 +61,8 @@ name the theme's tokens rather than colours and sizes of their own.
   "All Text Passes Contrast" line. A theme already dark needs no dark pair: the panel says so.
 - Applying a preset keeps the choice and takes the preset's dark pair; Shuffle keeps the choice too, and a palette
   colour changed by hand drops a dark pair made for the old palette, so it is derived afresh.
-- **Preview**: with Off or Follow System the bottom-right cluster, beside Zoom (on a phone, where it has no room, the
-  panel itself), shows **Preview Dark**, a pressed-or-not switch that draws every frame in the dark palette, as a visitor whose
+- **Preview**: with Off or Follow System the site toolbar (on a phone, where it has no room, Style's Dark Mode for Visitors itself)
+  shows **Preview Dark**, a pressed-or-not switch that draws every frame in the dark palette, as a visitor whose
   device is set to dark sees it; choosing Follow System turns it on, so the dark palette is seen straight away. It
   changes nothing on the site: with Off it shows what Follow System or Always would give, and the panel says
   visitors see the light palette until one of them is chosen. With **Always** the frames are dark and the switch is
@@ -69,7 +77,7 @@ name the theme's tokens rather than colours and sizes of their own.
 
 ## Shuffle and Remix
 
-- **Shuffle** (the panel's header button, and `Shift+S` in the editor) draws a fresh theme (`shuffleTheme`): a type
+- **Shuffle** (Style's header button, and `Shift+S` in the editor) draws a fresh theme (`shuffleTheme`): a type
   pairing from the curated pairings, a palette (a preset's or one made around a hue, the locked roles kept and the
   rest built around them), and a shape and motion, all passing the contrast check. Each press is one undo step; Undo
   walks back through earlier looks.
@@ -77,7 +85,7 @@ name the theme's tokens rather than colours and sizes of their own.
   as it is. Layout is kept by default; unpressed, Shuffle also moves each section to another of its kind's variants
   (its words and pictures kept, [Section Library](section-library.md) "Swap Layout"). The chips are remembered in
   this browser.
-- **Remix** (on a phone, the **Remix the Look** screen, from the Theme flyout's Fine-Tune): a carousel of six fresh takes (`remixCandidates`), each
+- **Remix** (on a phone, Style's **Remix** button beside Shuffle, and the command palette's **Remix the Look**): a carousel of six fresh takes (`remixCandidates`), each
   drawn as the site's home page at Phone width in that theme with its name; swiping moves between them, **Keep**
   applies the one in view, **Shuffle** draws six more. The chips sit under the carousel.
 
@@ -86,7 +94,7 @@ name the theme's tokens rather than colours and sizes of their own.
 | Role        | May                         |
 | ----------- | --------------------------- |
 | Editor      | Everything here             |
-| Participant | Look at the theme; no edits |
+| Participant | Not shown (no Style button) |
 | Viewer      | Not shown                   |
 
 ## Copy

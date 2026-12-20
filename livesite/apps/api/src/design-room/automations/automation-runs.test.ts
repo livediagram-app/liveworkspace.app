@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SNAPSHOT_REVERTED_CLOSE } from '@livesite/api-schema';
 import { readGeneration } from '@liveworkspace/snapshots/server';
 import type { Env } from '../../types';
-import { RULE_TABS_MAX, TEMPLATE_GONE, tabLimitWords } from '@liveworkspace/automations/room';
 import { box, DOC, roomWorld, type RoomWorld } from './test-automation-world';
 
 // A design's rules run end to end in its real room, on its alarm (docs/specs/013-workspace/automations.md; blueprint
@@ -118,94 +117,15 @@ describe('Revert to Snapshot', () => {
   });
 });
 
+// A site has one tab (docs/specs/013-workspace/automations.md "Steps of its own"), so livesite's kinds offer no Add a
+// Tab from a Template, and a rule naming it is refused when it is saved.
 describe('Add a Tab from a Template', () => {
-  it('adds the tab as New Tab makes it, last in order, named by the rule, and tells the room', async () => {
+  it('is not a step of a site: a rule naming it is refused', async () => {
     const w = await started();
-    const rule = await w.rule({
-      steps: [{ kind: 'add_tab', template: 'blank-wireframe-browser', name: 'Retro {{now.date}}' }],
-    });
-    const watcher = w.connect('edit', 'Ana');
-    watcher.sent.length = 0;
-    expect((await runNow(w, rule.id)).result).toBe('done');
-    const tabs = w.rows(
-      'SELECT t.id, t.name, t.element_count, dt.order_index FROM tabs t JOIN design_tabs dt ON dt.tab_id = t.id ORDER BY dt.order_index',
-    );
-    expect(tabs).toHaveLength(3);
-    expect(String(tabs[2]!['name'])).toMatch(/^Retro \d{1,2} \w{3} \d{4}$/);
-    expect(
-      String(w.rows('SELECT data FROM tabs WHERE id = ?', String(tabs[2]!['id']))[0]!['data']),
-    ).toContain('"pages"');
-    // Everyone with the design open sees it arrive.
-    expect(watcher.sent.join('\n')).toContain('design-meta');
-  });
-
-  it("makes a site template's site, and takes a fork kind as its alias", async () => {
-    const w = await started();
-    for (const template of ['bakery', 'wireframe-online-store']) {
-      const rule = await w.rule({ steps: [{ kind: 'add_tab', template, name: template }] });
-      expect((await runNow(w, rule.id)).result, template).toBe('done');
-    }
-    const datas = w
-      .rows(
-        'SELECT t.data FROM tabs t JOIN design_tabs dt ON dt.tab_id = t.id ORDER BY dt.order_index',
-      )
-      .slice(-2)
-      .map((r) => String(r['data']));
-    for (const data of datas) expect(data).toContain('Harbour & Hearth');
-  });
-
-  it('starts a Tab Added rule by Automation only when the rule lets its changes start others', async () => {
-    const w = await started();
-    await w.rule({ name: 'Hears tabs', trigger: { kind: 'tab_added' } });
-    const quiet = await w.rule({
-      steps: [{ kind: 'add_tab', template: 'blank-wireframe-browser', name: 'Quiet' }],
-    });
-    await w.send('POST', `${BASE}/automations/${quiet.id}/run`, {});
-    await w.alarm();
-    // The rule keeps its changes to itself: the other rule's run is Skipped, and says why.
-    expect(w.runs().filter((r) => r['ruleName'] === 'Hears tabs')).toMatchObject([
-      { result: 'skipped' },
-    ]);
-    const loud = await w.rule({
-      chain: true,
-      steps: [{ kind: 'add_tab', template: 'blank-wireframe-browser', name: 'Loud' }],
-    });
-    await w.send('POST', `${BASE}/automations/${loud.id}/run`, {});
-    await w.alarm();
-    expect(
-      w
-        .runs()
-        .filter((r) => r['ruleName'] === 'Hears tabs')
-        .map((r) => r['result'])
-        .sort(),
-    ).toEqual(['done', 'skipped']);
-  });
-
-  it('fails the step at the tab limit, and for a template that is gone', async () => {
-    const w = await started();
-    const gone = await w.rule({ steps: [{ kind: 'add_tab', template: 'no-such', name: 'X' }] });
-    expect(await runNow(w, gone.id)).toMatchObject({ result: 'failed' });
-    expect((await runNow(w, gone.id)).said).toContain(TEMPLATE_GONE);
-    const now = Date.now();
-    for (let i = 0; i < RULE_TABS_MAX; i += 1) {
-      w.db
-        .prepare(
-          'INSERT INTO tabs (id, name, data, updated_at, element_count, rev) VALUES (?, ?, ?, ?, 0, 1)',
-        )
-        .run(`x${i}`, `X ${i}`, '{"elements":[]}', now);
-      w.db
-        .prepare(
-          'INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES (?, ?, ?, ?)',
-        )
-        .run(DOC, `x${i}`, 10 + i, now);
-    }
-    const full = await w.rule({
-      steps: [{ kind: 'add_tab', template: 'blank-wireframe-browser', name: 'One more' }],
-    });
-    const refused = await runNow(w, full.id);
-    expect(refused.result).toBe('failed');
-    expect(refused.said).toContain(tabLimitWords('design'));
-    expect(w.rows('SELECT COUNT(*) AS n FROM design_tabs')[0]!['n']).toBe(RULE_TABS_MAX + 2);
+    await expect(
+      w.rule({ steps: [{ kind: 'add_tab', template: 'bakery', name: 'Another' }] }),
+    ).rejects.toThrow(/steps\.0\.kind is not a step/);
+    expect(w.rows('SELECT tab_id FROM design_tabs')).toHaveLength(2);
   });
 });
 

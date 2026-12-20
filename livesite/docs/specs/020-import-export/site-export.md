@@ -21,7 +21,7 @@ publishes."
 
 Behind a PNG or PDF card, above the preview:
 
-- **Size**: Desktop (1280, the default), Tablet (834) or Phone (402), the canvas's breakpoints, as a segmented
+- **Size**: Desktop (1440, the default), Tablet (834) or Phone (402), the canvas's breakpoints, as a segmented
   switch. The page is drawn at that width; its height is the page's own.
 - **Pages**: All Pages or One Page, and the page (by title, then route) for One Page, or for the preview with All
   Pages. It starts on the page the editor is on. A line says what the download will be ("4 pages, one PDF.", "A .zip

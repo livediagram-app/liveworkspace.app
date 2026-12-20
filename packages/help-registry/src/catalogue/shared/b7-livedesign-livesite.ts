@@ -56,21 +56,6 @@ export const articles: Article[] = [
     },
   },
   {
-    slug: 'add-to-design',
-    title: 'Add a Tab to Another Design',
-    description: 'Add the active tab to another design you own; both share the same live tab.',
-    keywords: 'reuse share tab sync across designs diagrams move copy live',
-    category: 'Tabs',
-    categorySlug: 'tabs',
-    apps: ['livedesign', 'livesite'],
-    byApp: {
-      livesite: {
-        title: 'Add a Tab to Another Site',
-        description: 'Add the active tab to another site you own; both share the same live tab.',
-      },
-    },
-  },
-  {
     slug: 'history',
     title: 'History',
     description: 'Who changed the design and when, with its snapshots on the same timeline.',

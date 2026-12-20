@@ -58,10 +58,10 @@ const sentence = (body: ItemRuleBody) => sentenceText(itemRuleSentence(stored(bo
 
 const ANA = { id: 'user_ana', name: 'Ana Costa', color: '#111' };
 describe('KINDS', () => {
-  it('is a design’s registry: its word, comment threads and tab templates, and no reference of its own', () => {
+  it('is a design’s registry: its word and comment threads, no tab templates (one tab a site) and no reference of its own', () => {
     expect(KINDS.itemWord).toBe('design');
     expect(KINDS.collab).toBe(true);
-    expect(KINDS.tabTemplates).toBe(true);
+    expect(KINDS.tabTemplates).toBe(false);
     expect(KINDS.ownRefs).toBeUndefined();
     expect(AUTOMATIONS_TELEMETRY_CATEGORY).toBe('Document');
   });
@@ -71,7 +71,7 @@ describe('KINDS', () => {
     const format = itemRuleFormat(KINDS);
     expect(format.trigger).toContain(`"kind":"${AGENT_CHANGED_EVENT}"`);
     expect(format.trigger).not.toContain('component_changed');
-    expect(format.steps).toContain('"kind":"add_tab"');
+    expect(format.steps).not.toContain('"kind":"add_tab"');
   });
 
   it('holds the shared kinds, the comment and action triggers, and its own', () => {
@@ -80,7 +80,7 @@ describe('KINDS', () => {
       expect(kinds).toContain(kind);
     expect(DESIGN_TRIGGERS.map((t) => t.name)).toEqual(['Agent Made Changes']);
     expect(KINDS.values.map((v) => v.name)).not.toContain('component.name');
-    expect(KINDS.action('add_tab')?.name).toBe('Add a Tab from a Template');
+    expect(KINDS.action('add_tab')).toBeUndefined();
     expect(KINDS.actions.map((a) => a.kind)).not.toContain('name_version');
   });
 });

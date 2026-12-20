@@ -545,7 +545,7 @@ export const articles: Article[] = [
       'boards pages multiple sheets add rename reorder switch delete duplicate tab menu new quick start document project tabs making attendance',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
   },
   {
     slug: 'add-to-document',
@@ -571,7 +571,7 @@ export const articles: Article[] = [
       'connect connected file tab liveplanner livedocuments livedesign livehuddle other app project link share both ways role editor viewer participant remove again livediagram canvas design start a kit kits software product launch team workshop website build folder knowledgebase ask cited by ask back to the answer liveknowledge',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
   },
   {
     slug: 'export-tabs',
@@ -582,7 +582,7 @@ export const articles: Article[] = [
       'export download save png svg pdf gif animated json mermaid markdown excalidraw image picture csv print printer pages powerpoint pptx word docx logo kit photo jpeg webp psd layers vector selectable text searchable',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
   },
   {
     slug: 'import-tabs',
@@ -623,7 +623,7 @@ export const articles: Article[] = [
       'split view screen two tabs compare beside next to dual pane panes side-by-side drag tab right edge reference resize divider close',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
   },
   {
     slug: 'tab-cleanup',
@@ -643,6 +643,6 @@ export const articles: Article[] = [
     keywords: 'group tabs organise organize collapse nest sections fan chip',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
   },
 ];

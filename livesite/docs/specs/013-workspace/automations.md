@@ -43,9 +43,9 @@ The [blueprint](blueprints/automations.md) holds how livesite wires the platform
 
 ## Steps of its own
 
-| Step                          | Does                                                                          |
-| ----------------------------- | ----------------------------------------------------------------------------- |
-| **Add a Tab from a Template** | adds a tab holding a site made from a chosen site template, named by the rule |
+None. A site has one tab (the [site editor](../004-interface-design/site-editor.md#one-site-one-tab)), so the
+platform's **Add a Tab from a Template** is not offered (`tabTemplates: false` in its kinds): not in the step picker,
+the templates or the agents' rule format.
 
 ## Values of its own
 
@@ -82,7 +82,7 @@ No starter of its own uses them yet.
 
 `list_rules` and `change_rules` in the MCP server and `rule` in the CLI, as the platform spec says
 ([Agents](../../../../liveworkspace/docs/specs/018-automations/automations.md#agents)); the tools' contract is
-[MCP server §4.9e](../015-api/mcp-server.md#49e-automations-rules-list_rules-and-change_rules). Its own kinds (Agent Made Changes, Add a Tab from a Template) are in the format, and a template is named by its id, as the step's own template list names it (`automationTabTemplates`): a site template's id or `blank`, as `list_templates` lists them. A rule saved naming one of the fork's kinds still reads and runs: the kind is an alias for the site it stands for (`siteStartOf`), shown by that site's name, and never listed.
+[MCP server §4.9e](../015-api/mcp-server.md#49e-automations-rules-list_rules-and-change_rules). Its own kind (Agent Made Changes) is in the format. A rule saved naming one of the fork's kinds still reads and runs: the kind is an alias for the site it stands for (`siteStartOf`), shown by that site's name, and never listed.
 
 - **What an API token may do**: list rules and the Audit Trail (a read-only token too), and add, change, turn on and
   off, duplicate, delete, test and run them when its person is an Editor of the whole design. It never saves a rule
@@ -101,8 +101,6 @@ over this app's kinds, with pictures of its own in the pickers:
 | ---------------------- | --------------------------------------------------------------- | ------------------------ |
 | **Agent Made Changes** | an agent's cursor dragging a block into a frame, with a sparkle | the tab (Any Tab or one) |
 
-- **Add a Tab from a Template** offers the site templates, then the Blank Site, as Start a Site and `list_templates`
-  do; the fork's wireframe kinds are aliases only.
 - The Templates gallery holds the table above in four sections: **Feedback and Handoff** (Feedback to Slack, Feedback
   Addressed, Ready for Build), **Stay in the Loop** (Tell Slack When This Changes, Weekly Summary by Email, Access
   Requests to Slack), **Keep It Safe** (Snapshot Every Friday, Is This Still Current?) and **Agents** (Tell Me

@@ -7,7 +7,7 @@ export type Breakpoint = 'desktop' | 'tablet' | 'phone';
 
 /** The three widths a page is laid out at (livesite/docs/specs/003-system-architecture/domain-language.md). */
 export const BREAKPOINT_WIDTH: Readonly<Record<Breakpoint, number>> = {
-  desktop: 1280,
+  desktop: 1440,
   tablet: 834,
   phone: 402,
 };

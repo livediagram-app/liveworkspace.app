@@ -25,10 +25,16 @@ const NameTray = dynamic(
 import { OffscreenContentHint } from '@liveworkspace/workbench/components/canvas/OffscreenContentHint';
 import { ToolbarPalette } from '@/components/palette/ToolbarPalette';
 import { SiteToolbar } from '@/components/site/SiteToolbar';
-import { SitePageChip } from '@/components/site/SitePageChip';
-import { SiteViewControls } from '@/components/site/SiteViewControls';
 import { useSite } from '@/components/site/useSite';
-import { useSiteEditor } from '@/components/site/site-editor-store';
+import { setSiteEditor, useSiteEditor } from '@/components/site/site-editor-store';
+import {
+  SITE_PAGES_RAIL_WIDTH,
+  SitePagesRail,
+  SitePagesSidebar,
+  useSitePagesWidth,
+} from '@/components/site/pages/SitePagesSidebar';
+import { usePagesRail } from '@/components/site/pages/pages-rail';
+import { useSiteRightPanel } from '@/components/site/chrome/right-panel';
 import { pickPaletteAddHandlers } from '@/components/palette/palette-add-handlers';
 import { ToolbarExplorerButton } from '@/components/chrome/ToolbarExplorerButton';
 import { WorkbenchBackButton } from '@/components/chrome/WorkbenchChrome';
@@ -193,10 +199,15 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // The palette strip: an editor's (not read-only), or a Participant's
   // (docs/specs/013-workspace/share-roles.md).
   const paletteShown = !readOnly || !!props.participantPalette;
-  const siteTab = useSite().site !== null;
+  const siteApi = useSite();
+  const siteTab = siteApi.site !== null;
   // A site's comment thread or section menu open: the name tray yields its place under the toolbar, so the popover
   // and the section's pin are never under it (section-comments.md "On the canvas").
   const siteOverlayOpen = useSiteEditor((s) => s.thread !== null || s.menu !== null);
+  const siteStyleOpen = useSiteEditor((s) => s.panel === 'style');
+  // The site's right panel runs to the canvas's foot: the cluster stands left of it (site-editor.md "The chrome").
+  const siteRight = useSiteRightPanel(siteApi.canEdit);
+  const clusterRight = siteTab && siteRight.content !== null ? siteRight.width + 16 : 16;
   // The strip only renders with the chrome up.
   const stripShown = paletteShown && !chromeHidden;
   // The Explorer menu button: top-left on desktop; on a phone, its own card at
@@ -245,11 +256,22 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // bottom-right cluster are drawn at it, so the clearances around them follow.
   const toolbarScale = useUiScale('toolbar');
   const panelScale = useUiScale('panels');
+  // A site's Pages sidebar (docs/specs/004-interface-design/site-editor.md "Pages sidebar"): always there on a desktop,
+  // in Contents' place, the menu box heading it; folded, the rail under the menu box.
+  const sitePagesRail = usePagesRail();
+  const sitePagesWidth = useSitePagesWidth().width;
+  const sitePagesShown = siteTab && !isMobile && !chromeHidden && !zenMode;
+  const sitePagesDocked = sitePagesShown && !sitePagesRail;
   // Contents' live width: stepped up on wide windows, or dragged (liveworkspace/docs/specs/011-workbench/sidebar-width.md).
-  const contentsWidth = useContentsSidebarWidth().width;
-  // Heading Pages mode's Contents sidebar while it is docked beneath it (docs/specs/007-editor/pages-mode.md "Joined
-  // to the menu box"); never from the strip's row, where a phone (which has no sidebar) puts it.
-  const menuJoin = menuJoined && !menuInStrip ? { joinedWidth: contentsWidth * panelScale } : {};
+  const pagesContentsWidth = useContentsSidebarWidth().width;
+  const contentsWidth = sitePagesDocked ? sitePagesWidth : pagesContentsWidth;
+  // Heading Pages mode's Contents sidebar, or a site's Pages sidebar, while it is docked beneath it
+  // (docs/specs/007-editor/pages-mode.md "Joined to the menu box"); never from the strip's row, where a phone (which
+  // has no sidebar) puts it.
+  const menuJoin =
+    (menuJoined || sitePagesDocked) && !menuInStrip
+      ? { joinedWidth: contentsWidth * panelScale }
+      : {};
   // A workspace frame puts its Back in the menu button's place (WB59), held sideways too: it is the frame's way out.
   const { workbenchBack } = props;
   const explorerMenuButton = workbenchBack ? (
@@ -265,7 +287,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
       onToggle={(button) => handleDockButtonClick('explorer', button)}
       buttonRef={explorerButtonRef}
       inline={menuInStrip}
-      trailing={siteTab ? <SitePageChip /> : undefined}
+      siteName={siteTab}
       {...menuJoin}
     />
   );
@@ -275,7 +297,11 @@ export function CanvasChrome(props: CanvasChromeProps) {
   const quickStyleLaneKept = useQuickStyleLane() && !isMobile && !chromeHidden;
   // Beside Pages mode's Contents sidebar, never under it (useContentsChrome): short of it, where the cluster wraps
   // upward instead (contentsClusterLeft).
-  const clusterLeft = contentsClusterLeft(!isMobile && contentsDocked, panelScale, contentsWidth);
+  const clusterLeft = sitePagesShown
+    ? sitePagesRail
+      ? (12 + SITE_PAGES_RAIL_WIDTH) * panelScale + 16
+      : contentsClusterLeft(true, panelScale, sitePagesWidth)
+    : contentsClusterLeft(!isMobile && contentsDocked, panelScale, contentsWidth);
   // The bar across the top that the top corners give way to: the strip.
   const topBar = !isMobile && stripShown ? STRIP_SELECTOR : null;
   const topBarCrowds = useStripCrowdsCorners(
@@ -440,6 +466,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
           against the canvas, so it renders outside the corner layer. */}
       {zenMode ? null : collaborateEl}
       {contentsSidebarEl}
+      {sitePagesShown ? sitePagesRail ? <SitePagesRail /> : <SitePagesSidebar /> : null}
       {/* The Quick Style sidebar's place on a desktop (docs/specs/008-canvas/quick-style-panel.md "Where it sits"):
           beside a docked Contents, under the dock layer so a corner panel or the Explorer lies over it. */}
       {isMobile || chromeHidden ? null : (
@@ -503,12 +530,12 @@ export function CanvasChrome(props: CanvasChromeProps) {
         style={
           cornerScale === 1
             ? {
-                right: atLeastInset('16px', 'right'),
+                right: atLeastInset(`${clusterRight}px`, 'right'),
                 ...(clusterLeft === null ? {} : { left: clusterLeft }),
               }
             : {
                 ...uiScaleStyle(cornerScale),
-                right: atLeastInset(`${toSurfacePx(16, cornerScale)}px`, 'right'),
+                right: atLeastInset(`${toSurfacePx(clusterRight, cornerScale)}px`, 'right'),
                 ...(clusterLeft === null ? {} : { left: toSurfacePx(clusterLeft, cornerScale) }),
                 bottom: toSurfacePx(16, cornerScale),
               }
@@ -551,11 +578,26 @@ export function CanvasChrome(props: CanvasChromeProps) {
                 may change; the row decides the rest. */}
         {!zenMode && props.pagesMode ? <BulkCreateToolsPublisher /> : null}
         {/* The Theme & Canvas brush (docs/specs/011-theme/canvas-and-theme-dialog.md, its one entry point;
-                read-only sessions pass no handler): see ThemeStrip. A site tab has Theme Studio in its toolbar instead. */}
-        {zenMode || siteTab ? null : <ThemeStrip onOpenTheme={onOpenCanvasTheme} />}
-        {/* A site tab's frame switches (docs/specs/004-interface-design/site-editor.md "The chrome"): Show Tablet and
-                Preview Dark beside Zoom; on a phone the width drawn, and Design for the selection. */}
-        {siteTab && !zenMode ? <SiteViewControls /> : null}
+                read-only sessions pass no handler): see ThemeStrip. A site's is Style (site-editor.md "Style"), an
+                Editor's alone, opening the right panel's Style (a sheet on a phone), as livedocuments' Style does. */}
+        {zenMode ? null : siteTab ? (
+          siteApi.canEdit ? (
+            <ThemeStrip
+              title="Style"
+              description="One-click presets and fine tuning for the whole site's look."
+              open={siteStyleOpen}
+              onOpenTheme={() =>
+                setSiteEditor({
+                  panel: siteStyleOpen ? null : 'style',
+                  styleView: null,
+                  insertAt: null,
+                })
+              }
+            />
+          ) : null
+        ) : (
+          <ThemeStrip onOpenTheme={onOpenCanvasTheme} />
+        )}
         <ViewZoomControls
           onZoomIn={handleZoomIn}
           onZoomOut={handleZoomOut}

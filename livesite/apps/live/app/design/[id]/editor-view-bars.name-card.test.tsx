@@ -61,14 +61,15 @@ const footerView = {
 
 describe("a guest's name card", () => {
   for (const open of [false, true]) {
-    it(`leaves the header and the tab bar as they are (card ${open ? 'open' : 'closed'})`, () => {
+    it(`leaves the header as it is, with no bottom bar (card ${open ? 'open' : 'closed'})`, () => {
       const card = { identityOnlyScreenOpen: open, anyWelcomeOpen: open };
       // A visitor: Make a Copy rather than Share, and Prototype on a wireframe tab.
       const visitor = ctxWith({ ...card, canShareDesign: false });
       const corner = cornerProps(editorViewHeader(visitor, headerView));
       expect(typeof corner.onMakeCopy).toBe('function');
       expect(corner.leadAction).toBeTruthy();
-      expect(editorViewFooter(visitor, footerView)).not.toBeNull();
+      // A site has no editor bottom bar (site-editor.md "One site, one tab").
+      expect(editorViewFooter(visitor, footerView)).toBeNull();
       // An Editor on a share link: Share.
       const editor = ctxWith({ ...card, canShareDesign: true });
       expect(cornerProps(editorViewHeader(editor, headerView)).showShare).toBe(true);

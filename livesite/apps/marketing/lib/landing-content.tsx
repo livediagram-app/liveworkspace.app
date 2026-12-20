@@ -90,7 +90,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
       'Lay out every page of a website at desktop, tablet and phone side by side, with overrides you can see and pages started from your wireframes.',
     highlights: [
       'Pages are routes',
-      'Three breakpoints side by side',
+      'Three breakpoints, one switch',
       'Overrides you can see',
       'Start from your wireframes',
     ],
@@ -107,9 +107,9 @@ export const LANDING_SECTIONS: LandingSection[] = [
         art: <BreakpointsArt />,
         href: '/help/site/breakpoints-and-overrides/',
         group: 'Pages and routes',
-        title: 'Three breakpoints side by side',
+        title: 'Three breakpoints, one switch',
         description:
-          'Every page is drawn at Desktop 1280, Tablet 834 and Phone 402, top aligned in one row. The three frames are one page: select a heading in one and it is selected in all three, and an edit reflows in the others as you make it.',
+          'Every page is drawn at Desktop 1440, Tablet 834 or Phone 402, one at a time and as wide as your screen allows. Switch with a press or 1, 2 and 3: the selection comes with you, and an edit at Desktop flows down to the others.',
       },
       {
         art: <OverrideArt />,

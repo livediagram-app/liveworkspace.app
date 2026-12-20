@@ -6,17 +6,21 @@
 import type { SiteEditorState } from './site-editor-store';
 
 /** What Escape changes, in order: the section menu, the open Connect Content sheet, the open comment thread, comment
- *  mode, then Compare, then a node to its section, then the selection. Null when there is nothing to step out of, so
+ *  mode, then Compare, then Style (a part back to its home, then closed), then a node to its section, then the
+ *  selection. Null when there is nothing to step out of, so
  *  the key goes on to the rest of the editor. */
 export function escapeStep(
   s: Pick<SiteEditorState, 'connectFor' | 'compare' | 'selection'> &
-    Partial<Pick<SiteEditorState, 'thread' | 'commenting' | 'menu'>>,
+    Partial<Pick<SiteEditorState, 'thread' | 'commenting' | 'menu' | 'panel' | 'styleView'>>,
 ): Partial<SiteEditorState> | null {
   if (s.menu) return { menu: null };
   if (s.connectFor) return { panel: null, connectFor: null };
   if (s.thread) return { thread: null };
   if (s.commenting) return { commenting: false };
   if (s.compare) return { compare: null };
+  // Style: a Fine Tune part back to Style's home, then Style closed (site-editor.md "Keyboard").
+  if (s.panel === 'style' && s.styleView) return { styleView: null };
+  if (s.panel === 'style') return { panel: null };
   if (s.selection?.nodeId) return { selection: { sectionId: s.selection.sectionId } };
   if (s.selection) return { selection: null };
   return null;
@@ -39,4 +43,12 @@ export function commentKeyStep(
 ): { open: string } | { commenting: boolean } {
   if (s.selection && !s.commenting) return { open: s.selection.sectionId };
   return { commenting: !s.commenting };
+}
+
+/** The breakpoint a key shows (site-editor.md "Keyboard"): 1 Desktop, 2 Tablet, 3 Phone, with no modifier. */
+export function frameForKey(
+  e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey'>,
+) {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return null;
+  return e.key === '1' ? 'desktop' : e.key === '2' ? 'tablet' : e.key === '3' ? 'phone' : null;
 }

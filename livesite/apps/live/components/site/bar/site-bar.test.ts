@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { THEME_PRESETS, type Site } from '@livesite/design/site';
+import type { Site } from '@livesite/design/site';
 import {
   CONNECTED_LIBRARY_KINDS,
   LIBRARY_KINDS,
@@ -24,13 +24,6 @@ import {
   cardDrags,
   siteBarCategories,
 } from './site-bar-categories';
-import {
-  colourWord,
-  motionSummary,
-  paletteSummary,
-  shapeSummary,
-  typeSummary,
-} from './theme-summary';
 
 // Fifteen kinds, each named button 90 px with an 8 px gap from x = 10.
 const measure = (over: Partial<SiteBarMeasure> = {}): SiteBarMeasure => ({
@@ -218,25 +211,5 @@ describe('kind-icons', () => {
       (v) => !CONNECTED_LIBRARY_KINDS.some((k) => k.kind === v.kind),
     );
     for (const v of pageVariants) expect(VARIANT_GLYPH_IDS).toContain(v.id);
-  });
-});
-
-describe('theme-summary', () => {
-  it('puts every preset in words', () => {
-    for (const p of THEME_PRESETS) {
-      expect(typeSummary(p.theme)).toMatch(/^[A-Z].+, [A-Z]/);
-      expect(paletteSummary(p.theme)).toMatch(/ on (Light|Dark)$/);
-      expect(shapeSummary(p.theme)).toMatch(/ Corners$/);
-      expect(motionSummary(p.theme)).toMatch(/^[A-Z]/);
-    }
-  });
-
-  it('names a colour by its hue, or as Grey, Black or White', () => {
-    expect(colourWord('#4f46e5')).toBe('Indigo');
-    expect(colourWord('#dc2626')).toBe('Red');
-    expect(colourWord('#16a34a')).toBe('Green');
-    expect(colourWord('#000000')).toBe('Black');
-    expect(colourWord('#ffffff')).toBe('White');
-    expect(colourWord('#808080')).toBe('Grey');
   });
 });

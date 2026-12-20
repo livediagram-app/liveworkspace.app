@@ -57,7 +57,7 @@ export const CONNECTED_SECTION = {
 export const BREAKPOINTS_SECTION = {
   heading: 'Every page at three sizes, side by side',
   paragraphs: [
-    'Each of a site’s pages is one row on the canvas, laid out at Desktop 1280, Tablet 834 and Phone 402 next to each other. An edit in one frame shows in the others at once, reflowed, so a heading that breaks badly on a phone is seen while it is being written.',
+    'Each of a site’s pages is drawn on the canvas at Desktop 1440, Tablet 834 or Phone 402, one at a time with a switch between them, so a heading that breaks badly on a phone is one press away while it is being written.',
     'A style set at a larger size cascades down to the smaller ones. Set it at a smaller size instead and it overrides there and below, marked with a dot; Clear Override returns it to the cascade.',
   ],
 };

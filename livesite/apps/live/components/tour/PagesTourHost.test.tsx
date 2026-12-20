@@ -133,7 +133,7 @@ describe('PagesTourHost offer', () => {
     await press();
     expect(startedTour()).toBe(true);
     expect(stage.engine?.active).toBe(true);
-    expect(stage.helpHref).toBe('/help/pages/wireframe-pages/');
+    expect(stage.helpHref).toBe('/help/site/pages-and-routes/');
   });
 
   // Work Tracker #177: once every kind on the tab is taken the button leaves; a kind's Settings row (clearing it from
@@ -266,7 +266,7 @@ describe('PagesTourHost end', () => {
         pages: [{ id: 'p2', orientation: 'portrait', kind: 'wireframe' }],
       },
     });
-    expect(stage.helpHref).toBe('/help/pages/wireframe-pages/');
+    expect(stage.helpHref).toBe('/help/site/pages-and-routes/');
   });
 
   it('counts the page’s steps on screen', async () => {

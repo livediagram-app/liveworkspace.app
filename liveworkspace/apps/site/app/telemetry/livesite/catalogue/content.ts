@@ -635,6 +635,16 @@ export const KEYBOARD_SELECTIONS = chart(
   'Elements selected from the keyboard, or by selecting everything matching a filter.',
 );
 
+// A site's pages moved into another page or out of one, from the Pages sidebar's site map (livesite
+// docs/specs/004-interface-design/site-editor.md "Pages sidebar").
+export const SITE_PAGES_NESTED = chart(
+  'Element',
+  'Moved',
+  'Site Pages Nested',
+  'A page moved inside another page, or out of one, in the Pages sidebar: by drag, the More menu or Alt and the arrows.',
+  { types: ['SitePageInside', 'SitePageOut'] },
+);
+
 export const ELEMENT_EDITING: MetricStack = {
   stack: true,
   title: 'Element Editing',
@@ -656,6 +666,7 @@ export const ELEMENT_EDITING: MetricStack = {
     KEYBOARD_SELECTIONS,
     LINKS_ADDED,
     LINKS_REMOVED,
+    SITE_PAGES_NESTED,
   ],
   seeAlso: { tab: 'editing', label: 'See Each Formatting Control on the Editing Tab' },
 };
