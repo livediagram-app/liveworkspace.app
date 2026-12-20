@@ -10,7 +10,7 @@ import { articles } from '@/lib/articles';
 // Help telemetry (docs/specs/017-telemetry/telemetry.md) names an article by its telemetry id: `Help·View`,
 // `Help·Helpful` / `Help·Unhelpful` here, and the editor's help-link
 // `UI·Opened`. Two articles with one id report one merged number, which is
-// what happened to the two Format Painter and the two Palette articles while
+// what happened to the two Format Painter and the two Palette articles in livediagram's help while
 // the id was the bare last path segment. Nothing at runtime notices, so this
 // suite is the guard: a new article that reuses a slug fails here until it is
 // given an explicit token in TELEMETRY_ID_OVERRIDES.
@@ -42,12 +42,10 @@ describe('article telemetry ids', () => {
   });
 
   it('keeps the plain slug for the feature articles and splits off the Tips copies', () => {
-    expect(helpPathTelemetryId('/selection-modes/format-painter/')).toBe('format-painter');
-    expect(helpPathTelemetryId('/tips-and-tricks/format-painter/')).toBe('tips-format-painter');
     expect(helpPathTelemetryId('search-panel/the-search-panel/command-palette')).toBe(
       'command-palette',
     );
-    expect(helpPathTelemetryId('/tips-and-tricks/command-palette/')).toBe('tips-command-palette');
+    expect(helpPathTelemetryId('/site/components/')).toBe('site-components');
   });
 
   it('resolves every article’s path to its id without looking the article up', () => {

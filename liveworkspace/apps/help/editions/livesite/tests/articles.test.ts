@@ -87,13 +87,11 @@ describe('searchArticles', () => {
   });
 
   it('finds articles by keyword synonym, not just title (the "opacity" report)', () => {
-    // "transparency" appears in no title or description; keywords carry it to
-    // both opacity articles.
-    const slugs = searchArticles('transparency').map((a) => a.slug);
-    expect(slugs).toContain('layer-order');
-    expect(slugs).toContain('panel-opacity');
-    // "hotkey" -> the keyboard-shortcuts article.
-    expect(searchArticles('hotkey').map((a) => a.slug)).toContain('keyboard-shortcuts');
+    // "dark" appears in no title; keywords carry it to the Theme Studio guide's Dark Mode for Visitors.
+    const slugs = searchArticles('prefers-color-scheme').map((a) => a.slug);
+    expect(slugs).toContain('theme-studio');
+    // "hotkey" -> the keyboard guide: a site's keys are in Keyboard Essentials.
+    expect(searchArticles('hotkey').map((a) => a.slug)).toContain('keyboard-essentials');
   });
 
   it('ranks title matches ahead of description and keyword matches (liveworkspace/docs/specs/017-help/help-centre.md "Search")', () => {

@@ -26,7 +26,13 @@ Only <Per livediagram="the canvas" livedesign="the canvas" livesite="the canvas"
 
 ## What It Hides and Keeps
 
-<ForApps app="livediagram,livedesign,livedocuments,livesite">
+<ForApps app="livesite">
+
+When zen mode is on, the editor hides the Share and account card at the top right, the tab bar, the site toolbar, the menu button, the Design panel and the other panels (Pages, Theme Studio, the Section Library, the Collaborate panel and your role badge) and the undo and redo buttons.
+
+</ForApps>
+
+<ForApps app="livediagram,livedesign,livedocuments">
 
 When zen mode is on, the editor hides the Share and account card at the top right, the tab bar, <ForApps app="livedesign,livesite">Pages mode's Contents, </ForApps>the palette strip, the menu button, the inspector and the panels such as <Per livediagram="Layers and the minimap, the Explorer, the Collaborate panel, your role badge" livedesign="the minimap, the Explorer, the Collaborate panel, your role badge" livesite="the minimap, the Explorer, the Collaborate panel, your role badge" livedocuments="the Explorer and the Collaborate panel" all="the minimap, the Explorer and the Collaborate panel" />, the empty-canvas prompt, and <Per livediagram="the undo/redo dock" livedesign="the undo/redo dock" livesite="the undo/redo dock" livedocuments="the bottom-right buttons beside the zoom controls (Undo and Redo, the page navigator, Contents and Collaborate)" all="the undo and redo buttons" />.
 
@@ -48,7 +54,7 @@ When zen mode is on, the editor hides the Share and account card at the top righ
 </Figure>
 
 <Figure
-  app="livedesign,livesite"
+  app="livedesign"
   caption="Outside zen mode the canvas is framed by the Pages rail, the palette strip, the corner controls and the bottom bar."
 >
   <DesignZenBefore />
@@ -69,7 +75,7 @@ When zen mode is on, the editor hides the Share and account card at the top righ
 </Figure>
 
 <Figure
-  app="livedesign,livesite"
+  app="livedesign"
   caption="Zen hides every panel and leaves just your pages and a lone zoom card whose Exit leaves zen."
 >
   <DesignZenAfter />
@@ -84,7 +90,15 @@ When zen mode is on, the editor hides the Share and account card at the top righ
 
 What stays is the part you came for:
 
-<ForApps app="livediagram,livedesign,livedocuments,livesite">
+<ForApps app="livesite">
+
+- the **canvas and your pages on it**, with selection and remote cursors working as normal,
+- the **zoom controls** in the bottom-right, so you can still zoom and fit,
+- an **Exit zen mode button on those controls**, shown while you are in zen mode, so there is always a visible way out.
+
+</ForApps>
+
+<ForApps app="livediagram,livedesign,livedocuments">
 
 - the **canvas and everything on it**, with selection, alignment guides, laser trails, and remote cursors all working as normal,
 - the **zoom controls** in the bottom-right, so you can still zoom and fit,
@@ -110,7 +124,7 @@ You can turn zen mode on from the keyboard or the command palette:
 - **The keyboard.** Press **Z**. It never fires while you are typing into a label or text field, and it is listed under Tools in the shortcut reference (the **Keyboard** category in **Settings**). If you have switched keyboard shortcuts off there, use the command palette instead.
 - **The command palette.** Press ⌘K (Ctrl+K on Windows and Linux) and run "Enter zen mode". See [The Command Palette](/help/search-panel/the-search-panel/command-palette/).
 
-<ForApps app="livediagram,livedesign,livedocuments,livesite">
+<ForApps app="livediagram,livedesign,livedocuments">
 
 A third way is **the canvas-tool dropdown**: open the **Selection Mode** picker at the left of the toolbar and choose **Zen**, in the Preview group<ForApps app="livediagram"> under Isometric</ForApps>. It acts immediately and leaves your current tool selected. Viewers and Participants also have a Zen button on the zoom controls.<ForApps app="livediagram"> On a Draw tab and on an Event Storming board there is no picker, so use **Z** or the command palette.</ForApps>
 
@@ -129,7 +143,7 @@ The button is <Per livediagram="the compress icon on the zoom controls" livedesi
   distract from what you are showing.
 </Tip>
 
-<ForApps app="livediagram,livedesign,livedocuments,livesite">
+<ForApps app="livediagram,livedesign,livedocuments">
 
 <FeatureGrid>
   <Feature slug="laser" title="Laser Pointer">

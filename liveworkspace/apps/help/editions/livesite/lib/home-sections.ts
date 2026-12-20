@@ -14,10 +14,7 @@ const sections: HomeSection[] = [
     categories: [
       'site',
       'publishing',
-      'pages',
       'canvas',
-      'palette',
-      'selection-modes',
       'tabs',
       'collaboration',
       'explorer',
@@ -65,7 +62,7 @@ const popular: HelpHomeLayout['popular'] = [
   { label: 'Theme Studio', path: 'site/theme-studio' },
   { label: 'Publishing', path: 'publishing/publish-your-site' },
   { label: 'Custom Domains', path: 'publishing/custom-domains' },
-  { label: 'Keyboard Shortcuts', path: 'tips-and-tricks/keyboard-shortcuts' },
+  { label: 'Keyboard Essentials', path: 'getting-started/keyboard-essentials' },
 ];
 
 export const HOME: HelpHomeLayout = { sections, startHere, stillStuck, popular };

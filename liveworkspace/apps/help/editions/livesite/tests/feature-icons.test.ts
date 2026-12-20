@@ -51,16 +51,20 @@ describe('featureIcon / featureColour', () => {
   });
 
   it('falls back to the top-level category for an unregistered slug', () => {
-    expect(featureIcon('no-such-feature', 'palette')).toBe(FEATURE_CATEGORY_ICONS['palette']);
-    expect(featureColour('no-such-feature', 'palette')).toBe(FEATURE_CATEGORY_HEX['palette']);
+    expect(featureIcon('no-such-feature', 'collaboration')).toBe(
+      FEATURE_CATEGORY_ICONS['collaboration'],
+    );
+    expect(featureColour('no-such-feature', 'collaboration')).toBe(
+      FEATURE_CATEGORY_HEX['collaboration'],
+    );
   });
 
   it('reads a NESTED category slug down to its first segment', () => {
-    expect(featureIcon('no-such-feature', 'palette/tools/data-elements')).toBe(
-      FEATURE_CATEGORY_ICONS['palette'],
+    expect(featureIcon('no-such-feature', 'collaboration/teams/audit-log')).toBe(
+      FEATURE_CATEGORY_ICONS['collaboration'],
     );
-    expect(featureColour('no-such-feature', 'palette/tools/data-elements')).toBe(
-      FEATURE_CATEGORY_HEX['palette'],
+    expect(featureColour('no-such-feature', 'collaboration/teams/audit-log')).toBe(
+      FEATURE_CATEGORY_HEX['collaboration'],
     );
   });
 

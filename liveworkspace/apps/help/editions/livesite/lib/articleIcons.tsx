@@ -127,24 +127,6 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
       <path d="M6 6.25h.01M8.5 6.25h.01" />
     </Glyph>
   ),
-  // ---- Tips ----
-  // Two of the same thing plus a plus: another one of these. `shadows` is an
-  // offset FILLED copy and `panel-opacity` is two panels showing through.
-  'duplicating-elements': (
-    <Glyph>
-      <rect x="3" y="3.5" width="11" height="9" rx="1.5" />
-      <rect x="10" y="11.5" width="11" height="9" rx="1.5" />
-      <path d="M15.5 14.5v3M14 16h3" />
-    </Glyph>
-  ),
-  // A clipboard, which is literally what the article is about.
-  'copy-and-paste': (
-    <Glyph>
-      <rect x="4.5" y="4.5" width="15" height="17" rx="2" />
-      <path d="M9 4.5V3.5a1.5 1.5 0 011.5-1.5h3A1.5 1.5 0 0115 3.5v1" />
-      <path d="M8 11h8M8 15h5" />
-    </Glyph>
-  ),
   // ---- Privacy ----
   // A cloud with a line through it: the design never leaves the browser.
   'offline-mode': (
@@ -154,6 +136,12 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
     </Glyph>
   ),
   // ---- Getting Started ----
+  'keyboard-essentials': (
+    <Glyph>
+      <rect x="2.5" y="6" width="19" height="12" rx="2" />
+      <path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8" />
+    </Glyph>
+  ),
   // A page framed in its window with a plus: a new site.
   'start-a-site': (
     <Glyph>
@@ -191,32 +179,11 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
     </Glyph>
   ),
 
-  // ---- Tips and Tricks ----
-  'keyboard-shortcuts': (
-    <Glyph>
-      <rect x="2.5" y="6" width="19" height="12" rx="2" />
-      <path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8" />
-    </Glyph>
-  ),
   'command-palette': (
     <Glyph>
       <rect x="3" y="4" width="18" height="16" rx="2" />
       <path d="M3 8.5h18" />
       <path d="M7 13h.01M11 13h.01M15 13h.01" />
-    </Glyph>
-  ),
-  'fast-theming': (
-    <Glyph>
-      <path d="M12 3.5l1.6 4.4L18 9.5l-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z" />
-      <path d="M18 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
-    </Glyph>
-  ),
-  'presenting-well': (
-    <Glyph>
-      <rect x="3" y="4" width="18" height="12" rx="1.5" />
-      <path d="M12 16v4M8.5 20h7" />
-      <path d="M6.5 12.5c2-3 4.5-3.5 7-2" />
-      <circle cx="15.5" cy="10" r="1.25" />
     </Glyph>
   ),
 

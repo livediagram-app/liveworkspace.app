@@ -97,7 +97,7 @@ Actions, settings and help articles also match on related words, and when you ty
 - **<Per livedesign={<a href="/help/search-panel/the-search-panel/search-designs/">Designs</a>} livesite={<a href="/help/search-panel/the-search-panel/search-designs/">Sites</a>} liveplanner={<a href="/help/search-panel/the-search-panel/search-projects/">Plans</a>} all={<a href="/help/search-panel/the-search-panel/search-documents/"><Noun plural capital /></a>} />**: your <Noun plural /><NotFor app="livediagram,liveplanner"> and your teams'</NotFor>, by name.
 - **[Teams](/help/search-panel/the-search-panel/search-teams/)**: the teams you belong to, when you are signed in.
 - **Every App**: once you type, what you can open anywhere in liveworkspace that the groups above miss, such as a <Noun /> shared with you<Per livediagram=", your teams' canvases" all="" /> or work in another app. Each is marked with its app's logo and name in the app's colour, and picking one opens it in its own app.
-- **[<Per liveplanner="Tabs, Boards and Cards" all="Tabs and Elements" />](/help/search-panel/the-search-panel/search-tabs-and-elements/)** of the <Noun /> you have open<Per liveplanner={<>: a card by its number (<code>12</code>, <code>#12</code> or <code>WI-12</code>), its card type's prefix (<code>WI</code>) or the words of its title</>} livehuddle="" all=", including text inside table cells" />.
+- **<NotFor app="livesite">[<Per liveplanner="Tabs, Boards and Cards" all="Tabs and Elements" />](/help/search-panel/the-search-panel/search-tabs-and-elements/)</NotFor><ForApps app="livesite">Tabs</ForApps>** of the <Noun /> you have open<Per liveplanner={<>: a card by its number (<code>12</code>, <code>#12</code> or <code>WI-12</code>), its card type's prefix (<code>WI</code>) or the words of its title</>} livehuddle="" all=", including text inside table cells" />.
 - Then **Actions**, <NotFor app="liveplanner">**Add to canvas**, </NotFor>**Settings** and **Help** (see below).
 
 The results come in this order: **<Noun plural capital />**, **Teams**, **Every App**, **Tabs**, <Per liveplanner={<><strong>Boards</strong>, <strong>Cards</strong></>} all={<strong>Elements</strong>} />, then **Actions**, <Per liveplanner="" all={<><strong>Add to canvas</strong>, </>} />**Settings** and **Help**.
@@ -132,7 +132,7 @@ either place: find them under **Offline** in the Explorer.
 
 In the editor the panel does more than jump around:
 
-<NotFor app="liveknowledge,liveplanner">
+<NotFor app="liveknowledge,liveplanner,livesite">
 
 - **[Add to the canvas](/help/search-panel/the-search-panel/search-add-to-canvas/):** search the palette and drop a shape or icon straight onto the canvas.
 

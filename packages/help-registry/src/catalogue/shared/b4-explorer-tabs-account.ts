@@ -593,7 +593,7 @@ export const articles: Article[] = [
       'import json mermaid markdown excalidraw drawio visio vsdx lucidchart lucid wrangler toml docker compose yaml terraform tf hcl kubernetes k8s manifest update re-run refresh sources infrastructure architecture cloudflare workers services draw.io diagrams.net mxfile pages file files paste upload load convert migrate png svg image images picture photo gallery placeholder embedded scene copy clipboard ctrl v cmd drag drop whiteboard new document explorer from canvas csv restore backup replace tab export round trip trello asana jira linear board move logo icon vector shapes paths editable undo space spaces',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
   },
   {
     slug: 'linking-tabs',
@@ -603,7 +603,7 @@ export const articles: Article[] = [
     keywords: 'jump navigation cross reference hyperlink go to connect boards document',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'livedesign', 'livesite'],
+    apps: ['livediagram', 'livedesign'],
   },
   {
     slug: 'locking-tabs',
@@ -633,7 +633,7 @@ export const articles: Article[] = [
     keywords: 'tidy auto layout snap grid arrange organise organize align command palette cleanup',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
   },
   {
     slug: 'tab-folders',

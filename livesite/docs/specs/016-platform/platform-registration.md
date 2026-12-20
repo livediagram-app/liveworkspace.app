@@ -131,10 +131,16 @@ livesite is a **help scope** of the one help centre
 (`liveworkspace/apps/help/editions/livesite/`), catalogue (`packages/help-registry/src/catalogue/livesite.ts`) and
 reading order, its slice (`packages/help-registry/src/slice/livesite.ts`, read by its editor, CLI and MCP through
 `@livesite/help-registry`), its bindings and scope module, and the help centre's eighth static build. Its own
-categories are **Your Site** (`site`) and **Publishing** (`publishing`); every article livedesign's help shows also
-lists livesite, at the same path, except those about the page kinds livesite does not have, livedesign's About and
-Your First Design, and the livedesign CLI's own commands. `livesite.app/help` is answered by the livesite build (the
-router sends `x-help-app: livesite`).
+categories are **Your Site** (`site`) and **Publishing** (`publishing`). An article of livedesign's lists livesite,
+at the same path, only where it is true of a site editor: the platform's guides (account and data, privacy,
+sharing, collaboration, the Explorer, tabs, Ask AI, Automations, the search panel, the CLI and the MCP server) and the
+guides about what a site tab has (undo and redo, zoom, Zen mode, Settings). The guides about what the fork cut (the
+palette's shapes, arrows and stickers, the pointer modes Eraser, Laser and Spotlight, styling and arranging
+elements, wireframe, logo, photo and 3D model pages, Bulk Create, Inspect and prototypes) do not list livesite, and
+the Pages, Palette and Selection Modes categories are not in its help; a shared guide with steps only a design has
+gives livesite its own wording. See [One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)
+"livesite". `livesite.app/help` is answered by the livesite build (the router sends `x-help-app: livesite`); an
+address livesite's help does not show answers with a `308` to the page's canonical address.
 
 ## Port block 3700 to 3799
 

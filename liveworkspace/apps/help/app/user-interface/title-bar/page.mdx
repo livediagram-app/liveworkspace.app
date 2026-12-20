@@ -22,16 +22,16 @@ export const metadata = helpMetadata({
 >
 <NotFor app="liveknowledge">
 
-The editor has **no title bar**: the <Per livediagram="canvas" livedocuments="canvas" livedesign="canvas" livesite="canvas" livehuddle="canvas" liveplanner="board, sheet, dashboard or form" all="work" /> gets the whole height of the window, and the few controls a title bar would hold float over it in the top corners, in line with the [palette strip](/help/palette/toolbar-layout/).
+The editor has **no title bar**: the <Per livediagram="canvas" livedocuments="canvas" livedesign="canvas" livesite="canvas" livehuddle="canvas" liveplanner="board, sheet, dashboard or form" all="work" /> gets the whole height of the window, and the few controls a title bar would hold float over it in the top corners, in line with the <Per livesite="site toolbar" all={<a href="/help/palette/toolbar-layout/">palette strip</a>} />.
 
 </NotFor>
 
 <AppNote app="livedesign,livesite">
   The <Noun />
-  's main actions float in a small card at the **top right** of the canvas, level with the palette
-  strip and the menu button at the top left. Reading from left to right, it holds **Call**, then
-  **Prototype** on a wireframe tab, then **Share** if the <Noun /> is yours or **Copy** if it is
-  someone else's, and your account at the end.
+  's main actions float in a small card at the **top right** of the canvas, level with the
+  <Per livesite="site toolbar" all="palette strip" /> and the menu button at the top left. Reading
+  from left to right, it holds **Call**, then
+  <ForApps app="livedesign">**Prototype** on a wireframe tab, then </ForApps>**Share** if the <Noun /> is yours or **Copy** if it is someone else's, and your account at the end.
 </AppNote>
 
 <AppNote app="livediagram">
@@ -129,7 +129,7 @@ On a computer each button in the card shows its name beside its icon. When <Per 
 
 </ForApps>
 
-<AppNote app="livedesign,livesite">
+<AppNote app="livedesign">
   **Prototype.** On a [wireframe tab](/help/pages/wireframe-pages/), **Prototype** comes after
   **Call** in the card, for every role, and plays the screens as a clickable prototype.
 </AppNote>
@@ -218,7 +218,7 @@ On a site from the [Community](/help/collaboration/sharing/community/), Copy is 
 
 ## On a Phone
 
-On a phone the actions at the top right are not drawn, so the palette strip gets more of the row. At the top left are the <AppName /> logo, which opens the [Explorer panel](/help/explorer/explorer-panel/), and **Apps** (nine dots). **Apps** opens a drawer from the bottom of the screen:
+On a phone the actions at the top right are not drawn, so the <Per livesite="toolbar" all="palette strip" /> gets more of the row. At the top left are the <AppName /> logo, which opens the [Explorer panel](/help/explorer/explorer-panel/), and **Apps** (nine dots). **Apps** opens a drawer from the bottom of the screen:
 
 - At the top, the <Noun />'s name, with <AppName /> and who can see it.
 - A grid of tiles, each only when it applies to you: **Explorer**, **Call**, **Share**, **Present**, **Copy Link**, **Make a Copy** and **Inbox** (with a count of unread items).

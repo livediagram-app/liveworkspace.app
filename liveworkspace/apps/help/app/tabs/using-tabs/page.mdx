@@ -34,7 +34,7 @@ Each tab has its own
 <Per
   livedocuments="pages, elements"
   livedesign="pages, elements"
-  livesite="pages, elements"
+  livesite="pages, sections"
   all="elements"
 />
 , layout, theme, and background.
@@ -54,8 +54,13 @@ Each tab is a self-contained <Noun /> inside the <Noun />. A tab carries its own
 - One tab per system, team, or phase of a project.
 - A scratch tab for ideas you are not ready to file yet.
 
-<AppNote app="livedocuments,livedesign,livesite">
+<AppNote app="livedocuments,livedesign">
   Each tab is a self-contained row of [pages](/help/pages/working-with-pages/) inside the <Noun />.
+</AppNote>
+
+<AppNote app="livesite">
+  Most sites have one tab, which holds the site: its pages, their sections and its theme. Add a tab
+  when a site needs more, such as a second site in the same file or a tab of notes for the team.
 </AppNote>
 
 <AppNote app="liveplanner">
@@ -114,7 +119,7 @@ Press the **+** button at the end of the tab bar, or run **Create New Tab** from
 
 - is named `Tab 2`, `Tab 3` and so on, after the number of tabs in the <Noun />;
 - takes the theme, background and font of the tab you were on, so it matches the work around it;
-- starts on its own start<ForApps app="livedocuments,livedesign,livesite"> (**<Per livedocuments="Start Making Pages" livedesign="Start Designing" livesite="Start Designing" />**)</ForApps>, so you can begin from a template or close it to keep the tab blank.
+- starts on its own start<ForApps app="livedocuments,livedesign,livesite"> (**<Per livedocuments="Start Making Pages" livedesign="Start Designing" livesite="Start a Site" />**)</ForApps>, so you can begin from a template or close it to keep the tab blank.
 
 <AppNote app="livediagram">
   It opens in the same mode as the tab you were on: made from a Workshop tab it is a Workshop tab,
@@ -200,7 +205,7 @@ Along the top sits a row of quick actions: **Rename**, **Duplicate**, **Paste** 
   ([View As Diagram](/help/collaboration/view-as-diagram/)).
 </AppNote>
 
-<NotFor app="liveplanner">
+<NotFor app="liveplanner,livesite">
 
 To tidy a tab's layout, search for **Auto Layout** or **Auto-align** in the [command palette](/help/search-panel/the-search-panel/command-palette/). See [Cleaning Up a Tab](/help/tabs/tab-cleanup/).<ForApps app="livediagram"> In Diagram mode you can also press **Tidy** in the bottom-right corner.</ForApps>
 
@@ -293,15 +298,15 @@ Each tab also carries its own menu of actions, covered in their own guides:
 - **[Tab Folders](/help/tabs/tab-folders/)** group related tabs under one named chip so a long tab bar stays readable.
 - **[Side by Side Tabs](/help/tabs/side-by-side/)** puts two tabs on screen at once, each live, with the toolbars following you between them.
 - **[Connected Files](/help/tabs/connected-files/)** adds a tab that opens a file from any liveworkspace app: a plan, a document, a design or another <Noun />.
-- **[Importing](/help/tabs/import-tabs/)** and **[Exporting](/help/tabs/export-tabs/)** move a tab's contents in and out as a file.
+- <NotFor app="livesite">**[Importing](/help/tabs/import-tabs/)** and </NotFor>**[Exporting](/help/tabs/export-tabs/)** move a tab's contents in and out as a file.
 
-<NotFor app="liveplanner">
+<NotFor app="liveplanner,livesite">
 
 **[Cleaning Up a Tab](/help/tabs/tab-cleanup/)** tidies a tab's layout in one click.
 
 </NotFor>
 
-<ForApps app="livediagram,livedesign,livesite">
+<ForApps app="livediagram,livedesign">
 
 **[Linking Across Tabs](/help/tabs/linking-tabs/)** turns any element into a jump point to another tab.
 

@@ -1,8 +1,9 @@
 // The livesite help catalogue: its categories and the articles only livesite has
-// (liveworkspace/docs/specs/017-help/help-centre.md "livesite"). livesite was forked from livedesign and cut down to
-// wireframe pages, so most of its help is shared: the articles every app has in ./shared/, and those only livedesign
-// and livesite have in ./shared/b7-livedesign-livesite.ts. What is a site's alone is here: its About, Start a Site,
-// and two feature categories of its own, Your Site and Publishing.
+// (liveworkspace/docs/specs/017-help/help-centre.md "livesite"). livesite was forked from livedesign, but its editor is
+// a site editor, so its help lists a shared article only where it is true of a site: the platform's guides in
+// ./shared/, and the few only livedesign and livesite have in ./shared/b7-livedesign-livesite.ts. What is a site's
+// alone is here: its About, Start a Site, and two feature categories of its own, Your Site and Publishing. The palette,
+// the pointer modes and the wireframe page kinds are livedesign's: those articles do not list livesite.
 
 import type { Article, Category } from '../types';
 
@@ -100,15 +101,6 @@ export const categories: Category[] = [
     kind: 'feature',
   },
   {
-    slug: 'pages',
-    title: 'Pages',
-    description:
-      'Every page of a site is a wireframe page on the canvas: frames, prototypes, Inspect, Bulk Create and exports.',
-    articleCount: 6,
-    kind: 'feature',
-    groups: ['Basics', 'Wireframe Pages'],
-  },
-  {
     slug: 'user-interface',
     title: 'User Interface',
     description:
@@ -126,30 +118,12 @@ export const categories: Category[] = [
     groups: ['Your Library', 'Activity', 'Assets and Imports'],
   },
   {
-    slug: 'selection-modes',
-    title: 'Selection Modes',
-    description:
-      'The pointer modes at the top of the palette: Select, Hand, Eraser, Format Painter, Laser and Spotlight.',
-    articleCount: 6,
-    kind: 'feature',
-  },
-  {
-    slug: 'palette',
-    title: 'Palette',
-    description:
-      'Your launchpad for everything on a page: every element, your saved Library and every palette setting explained.',
-    articleCount: 22,
-    kind: 'feature',
-    groups: ['Everyday Elements', 'Page Blocks', 'Palette Settings'],
-  },
-  {
     slug: 'canvas',
     title: 'Canvas',
     description:
-      'Work with what is on your pages: place, select, link, layer, rotate, animate, lock and theme elements, undo changes, and start from templates.',
-    articleCount: 23,
+      'Move around a site with others and take back a change: follow a teammate, undo and redo.',
+    articleCount: 3,
     kind: 'feature',
-    groups: ['Basics', 'Text and Notes', 'Styling Elements', 'Layers and Locking'],
   },
   {
     slug: 'tabs',
@@ -277,7 +251,7 @@ export const articles: Article[] = [
     description:
       'Give the whole site its type, colour, corners and motion, with presets, locks, Shuffle and Remix.',
     keywords:
-      'theme themes theme studio look style brand fonts type pairing typography contrast between sizes scale palette colours colors lock from a photo contrast check fix accessibility wcag corners shape square soft round motion none calm lively snappy shuffle remix compare preset presets warm craft brutal night clean saas',
+      'theme themes theme studio look style brand fonts type pairing typography contrast between sizes scale palette colours colors lock from a photo contrast check fix accessibility wcag corners shape square soft round motion none calm lively snappy dark mode for visitors preview dark follow system always dark palette prefers-color-scheme shuffle remix compare preset presets warm craft brutal night clean saas',
     category: 'Your Site',
     categorySlug: 'site',
     group: 'Look and Content',
