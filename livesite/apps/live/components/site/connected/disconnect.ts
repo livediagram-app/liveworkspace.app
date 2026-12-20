@@ -125,7 +125,8 @@ function formSection(
     root: built('text.prose', {
       ...own,
       body: [own.body, said, 'Fill it in on its own page.'].filter(Boolean).join(' '),
-      buttons: [{ text: section.source.submit || content?.submit || 'Open the Form', link: href }],
+      // A link to the form's own page, never its Send: the note does not send anything.
+      buttons: [{ text: 'Open the Form', link: href }],
     }),
   };
 }

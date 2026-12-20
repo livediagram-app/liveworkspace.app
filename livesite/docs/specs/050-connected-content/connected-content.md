@@ -102,8 +102,8 @@ connected section's **Change Source**.
     pictures stay the article's.
   - **Docs**: the page tree as links, each top-level page a heading-sized link with the pages under it beneath. A
     link points nowhere yet (the docs pages went with the source) until the person points it at a page.
-  - **Forms**: a note with the form's heading and words, "Fill it in on its own page.", and a button (the section's
-    words, else the form's, else "Open the Form") to the form's public link in liveplanner (`/form/<code>`).
+  - **Forms**: a note with the form's heading and words, "Fill it in on its own page.", and an **Open the Form**
+    button to the form's public link in liveplanner (`/form/<code>`).
   - **Designs**: a gallery of the design's pages by name, each a frame to put a picture in.
   - A section whose source was never read (or whose read failed) keeps its own words alone.
   - A toast says so, naming the source ("“Journal” disconnected. Its posts are cards you can edit."), with **Undo**.
