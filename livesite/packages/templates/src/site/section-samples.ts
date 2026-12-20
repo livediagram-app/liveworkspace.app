@@ -137,21 +137,21 @@ export const SECTION_SAMPLES: Partial<Record<SectionKind, SectionContent>> = {
     items: [
       {
         title: 'Starter',
-        meta: 'Your price',
+        meta: 'Price',
         text: 'What the first option includes.',
         points: ['One thing it includes', 'Another thing it includes', 'A third thing'],
         button: { text: 'Choose Starter' },
       },
       {
         title: 'Standard',
-        meta: 'Your price',
+        meta: 'Price',
         text: 'What most people choose, and why.',
         points: ['Everything in Starter', 'One thing it adds', 'Another thing it adds'],
         button: { text: 'Choose Standard' },
       },
       {
         title: 'Complete',
-        meta: 'Your price',
+        meta: 'Price',
         text: 'Everything, for the biggest jobs.',
         points: ['Everything in Standard', 'One thing it adds', 'Another thing it adds'],
         button: { text: 'Choose Complete' },
