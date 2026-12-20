@@ -2,6 +2,7 @@ import type { TabConnectionWire } from '@liveworkspace/api-schema/tab-connection
 import type { TabSavedOp } from '@liveworkspace/api-schema/tab-delta';
 import type { AgentPresence } from '@liveworkspace/api-schema/agent-presence';
 import type { DesignComponent, ElementDelta, RoomElementOp, Tab } from '@livesite/design';
+import type { SiteSteps } from '@livesite/design/site';
 import type { ParticipantPresence } from './index';
 import type { DragPreviewPatch } from './drag-preview';
 import type { ChangesetRoomOp } from './changesets';
@@ -278,7 +279,9 @@ export type RoomOp =
   // `pageSteps` (on this and on `tab-meta`): how the sender's change moved its pages, by id
   // (docs/specs/012-collaboration/collab-race-hardening.md "Pages"). A receiver applies them over its own pages, so
   // two Editors adding a page at once both keep it; absent (an older sender), the sent pages stand whole.
-  | { kind: 'tab'; tabId: string; tab: Tab; pageSteps?: IdListStep[] }
+  // `siteSteps` (on this and on `tab-meta`): how the sender's change moved its site's pages and sections, by id
+  // (docs/specs/030-site/site-model.md "Where it lives"); absent, the sent site stands whole.
+  | { kind: 'tab'; tabId: string; tab: Tab; pageSteps?: IdListStep[]; siteSteps?: SiteSteps }
   // A single element on a tab changed (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 0): add / update /
   // remove / reorder, applied by id so a peer editing a DIFFERENT element
   // on the same tab merges instead of overwriting the whole tab. `op`
@@ -297,6 +300,7 @@ export type RoomOp =
       patch: Partial<Omit<Tab, 'elements'>>;
       clear?: string[];
       pageSteps?: IdListStep[];
+      siteSteps?: SiteSteps;
     }
   // ONE change to a field many people write at once: a checklist tick, a comment
   // (docs/specs/012-collaboration/collab-race-hardening.md). It carries the CHANGE rather than the state: a
