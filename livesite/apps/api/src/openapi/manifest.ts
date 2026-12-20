@@ -222,7 +222,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'templates',
     tag: 'Catalogues',
     summary:
-      'The template library: its categories and one entry a template, as list_templates gives them.',
+      'The site templates: their categories and one entry a template, as list_templates gives them.',
     auth: 'public',
     responseSchema: 'TemplateCatalogueResponse',
     statuses: [200, 405],
@@ -233,9 +233,9 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'templates',
     tag: 'Catalogues',
     summary:
-      'One template, built and read as an outline view; json=1 for the view as JSON. Unknown: 404 unknown_template with the kinds.',
+      'One site template, read as the site view of the site it builds (one of the fork kinds as its alias); json=1 for { kind, title, site }. Unknown: 404 unknown_template with the ids.',
     auth: 'public',
-    query: [{ name: 'json', required: false, description: '1 for the outline as JSON.' }],
+    query: [{ name: 'json', required: false, description: '1 for the site as JSON.' }],
     responseMediaType: 'text/plain',
     responseSchema: { type: 'string' },
     statuses: [200, 404, 405],

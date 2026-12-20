@@ -42,6 +42,14 @@ describe('start', () => {
     expect(replaced.site.pages).toHaveLength(1);
   });
 
+  it('takes the Blank Site by its listed id, and the fork kinds as aliases', () => {
+    const blank = run([{ op: 'start', template: 'blank', name: 'Harbour Lights' }]);
+    expect(blank.lines[0]).toMatch(/^\+ site blank "Harbour Lights"/);
+    expect(blank.site.pages).toHaveLength(1);
+    const blog = run([{ op: 'start', template: 'wireframe-blog' }]);
+    expect(blog.lines[0]).toMatch(/^\+ site from template journal/);
+  });
+
   it('names the templates for an unknown one, and needs a site for every other change', () => {
     const out = applySiteChanges(blankTab(), [{ op: 'start', template: 'zoo' }], { links });
     expect(out).toMatchObject({ refusal: { code: 'template_unknown' } });

@@ -4,9 +4,6 @@ import {
   buildTemplateTab,
   buildTemplateTabs,
   resolveTemplate,
-  closestTemplateKinds,
-  closestTemplatesHint,
-  CLOSEST_TEMPLATES_MAX,
   templateTabName,
   validTemplateKinds,
 } from './template-tab';
@@ -80,29 +77,5 @@ describe('templateTabName', () => {
     expect(templateTabName('Pitch', 'wireframe-portfolio')).toBe('Pitch');
     expect(templateTabName(undefined, 'wireframe-portfolio')).toBe('Tab 1');
     expect(templateTabName('  ', 'wireframe-website')).toBe('Tab 1');
-  });
-});
-
-// docs/specs/015-api/mcp-server.md §4.5: an unknown kind is refused with the ones it most likely meant.
-describe('closestTemplateKinds', () => {
-  it('offers the kinds with a word starting with a word of it', () => {
-    expect(closestTemplateKinds('wireframe').slice(0, 4)).toEqual([
-      'blank-wireframe-browser',
-      'blank-wireframe-laptop',
-      'blank-wireframe-tablet',
-      'blank-wireframe-phone',
-    ]);
-    expect(closestTemplateKinds('Portfolio Site')).toContain('wireframe-portfolio');
-    expect(closestTemplatesHint('event')).toBe('Closest: wireframe-event-site. ');
-  });
-
-  it('offers nothing for a word under 3 letters or one no template has', () => {
-    expect(closestTemplateKinds('ab')).toEqual([]);
-    expect(closestTemplateKinds('zzzq')).toEqual([]);
-    expect(closestTemplatesHint('zzzq')).toBe('');
-  });
-
-  it('offers at most CLOSEST_TEMPLATES_MAX', () => {
-    expect(closestTemplateKinds('blank')).toHaveLength(CLOSEST_TEMPLATES_MAX);
   });
 });

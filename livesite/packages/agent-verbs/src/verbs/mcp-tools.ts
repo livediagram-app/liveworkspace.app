@@ -83,10 +83,11 @@ export const mcpListTemplates = mcpTool('list_templates', {
   behaviour: 'read',
   title: 'List templates',
   description:
-    'Browse the template library: the same ready-made pages the editor\u2019s Quick Start offers ' +
-    '(whole sites for a business, a portfolio, an event, a blog or a landing page). Returns categories ' +
+    'Browse the site templates Start a Site offers: whole sites with sample words and pictures for a ' +
+    'business, a product, a portfolio, an event, a blog or a person, and the Blank Site. Returns categories ' +
     'plus { kind, title, description, category } per template. Pass a kind as "template" on ' +
-    'create_design / add_tab to start from it, then replace its sample text with update_design.',
+    'create_design / add_tab (or as start\u2019s template on change_site) to start a site from it, then fill in ' +
+    'real content with change_site.',
   inputSchema: {},
   outputSchema: listTemplatesOutput,
 });
@@ -112,7 +113,7 @@ export const mcpCreateDesign = mcpTool('create_design', {
     'phone), then change_pages adds its pages, or a tab from a whole-site template. ' +
     firstPagesBrief() +
     ' Each tab holds pages; a tab may start from a "template" (a ' +
-    'kind from list_templates: ready-made pages with sample text) or take "elements" for its first page (the ' +
+    'kind from list_templates: a whole site with sample text) or take "elements" for its first page (the ' +
     'format in brief on the "tabs" argument below). Pass one tab, or several to build a ' +
     'multi-tab site in one call. The server validates, lays ' +
     "out each tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), " +
@@ -128,7 +129,7 @@ export const mcpAddTab = mcpTool('add_tab', {
   title: 'Add a tab to a site',
   description:
     'Add a NEW tab (its own pages) to an existing site, e.g. the phone versions of its pages or another set of pages. Pass "template" (a ' +
-    'kind from list_templates) to start from ready-made pages, or produce the elements like create_design; the ' +
+    'kind from list_templates) to start a site from it, or produce the elements like create_design; the ' +
     'server validates, lays out per the layout arg, appends the tab, and returns an ' +
     'inline PNG. Run read_design first to see the site and its existing tabs.',
   inputSchema: addTabShape,

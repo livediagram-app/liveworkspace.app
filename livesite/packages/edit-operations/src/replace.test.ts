@@ -220,7 +220,10 @@ describe('applyReplace refusals', () => {
   it('names the templates for an unknown one', () => {
     const rejection = refusal({ template: 'nope' });
     expect(rejection.details).toEqual(['template="nope": not a template']);
-    expect(rejection.hint).toContain('wireframe-portfolio');
+    expect(rejection.hint).toBe(
+      'templates: bakery, saas, architect, event, journal, personal, blank',
+    );
+    expect(refusal({ template: 'cafe' }).hint).toMatch(/^Closest: bakery\. templates: bakery/);
     expect(refusal({ template: 7 }).code).toBe('invalid_value');
   });
 

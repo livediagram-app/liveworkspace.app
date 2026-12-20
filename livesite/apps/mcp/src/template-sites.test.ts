@@ -129,3 +129,54 @@ describe('add_tab with a template', () => {
     expect(changesets).toHaveLength(0);
   });
 });
+
+// docs/specs/015-api/mcp-server.md §4.5: the site templates, the fork's kinds no longer listed but still taken.
+describe('list_templates', () => {
+  it('lists the site templates and the Blank Site, no wireframe kind', async () => {
+    const { call } = harness();
+    const result = await call('list_templates', {});
+    const { templates, categories } = result.structuredContent as {
+      templates: { kind: string; title: string; category: string }[];
+      categories: { id: string }[];
+    };
+    expect(templates.map((t) => t.kind)).toEqual([
+      'bakery',
+      'saas',
+      'architect',
+      'event',
+      'journal',
+      'personal',
+      'blank',
+    ]);
+    expect(templates[0]).toMatchObject({ title: 'Harbour & Hearth', category: 'business' });
+    for (const t of templates) expect(categories.some((c) => c.id === t.category)).toBe(true);
+  });
+});
+
+describe('an unknown template', () => {
+  it('is refused naming the closest site templates and every listed id', async () => {
+    const { call, changesets, created } = harness();
+    const added = await call('add_tab', { designId: 'd', name: 'T', template: 'cafe' });
+    expect(added.isError).toBe(true);
+    expect(added.content![0]!.text).toBe(
+      'Unknown template "cafe". Closest: bakery. Templates: bakery, saas, architect, event, journal, personal, blank.',
+    );
+    const made = await call('create_design', {
+      name: 'Site',
+      tabs: [{ name: 'Home', template: 'zzzq' }],
+    });
+    expect(made.isError).toBe(true);
+    expect(made.content![0]!.text).toMatch(
+      /^Tab "Home": Unknown template "zzzq"\. Templates: bakery/,
+    );
+    expect(changesets).toHaveLength(0);
+    expect(created).toHaveLength(0);
+  });
+
+  it('takes a listed site template id on add_tab', async () => {
+    const { call, changesets } = harness();
+    const result = await call('add_tab', { designId: 'd', name: 'T', template: 'bakery' });
+    expect(result.isError).toBeFalsy();
+    expect(changesets[0]!.body.replace).toEqual(expect.objectContaining({ template: 'bakery' }));
+  });
+});

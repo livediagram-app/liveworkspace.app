@@ -19,13 +19,13 @@ import {
   type Element,
   type Tab,
 } from '@livesite/design';
+import { buildTemplateTab, templateOntoTab } from '@livesite/templates';
 import {
-  buildTemplateTab,
-  closestTemplatesHint,
-  templateOntoTab,
-  validTemplateKinds,
-} from '@livesite/templates';
-import { siteOfStart, siteStartOf } from '@livesite/templates/site';
+  closestSiteTemplates,
+  siteOfStart,
+  siteStartOf,
+  validSiteTemplateIds,
+} from '@livesite/templates/site';
 import { tabRejection } from './finalise';
 import { invalidResult, tabLocked } from './rejections';
 import { addedLine, lineNaming, removedLine } from './results';
@@ -91,11 +91,13 @@ function build(
     case 'template': {
       const { template } = body as { template: unknown };
       const start = siteStartOf(template);
-      if (!start)
+      if (!start) {
+        const closest = typeof template === 'string' ? closestSiteTemplates(template) : [];
         return invalidBody(
           `template=${JSON.stringify(template)}: not a template`,
-          `${typeof template === 'string' ? closestTemplatesHint(template) : ''}templates: ${validTemplateKinds()}`,
+          `${closest.length ? `Closest: ${closest.join(', ')}. ` : ''}templates: ${validSiteTemplateIds()}`,
         );
+      }
       return {
         onto: (tab) => ({
           ...templateOntoTab(tab, 'blank', themeId),

@@ -324,10 +324,10 @@ A website is the site model on a tab: its pages (routes), each a stack of sectio
 and a footer, a Theme Studio theme, connected content and publishing. create_design with site {template, blank or
 describe} makes one; read_design reads it as its site view (the default on such a tab; ref one page or section for its
 node ids); change_site changes it as the editor does, many changes as one edit; publish_site publishes or unpublishes it.
-A tab's "template" on create_design or add_tab makes a site too: a site template's id, or a template kind from
-list_templates, which makes the site template closest to it (wireframe-website makes saas, wireframe-blog journal,
-wireframe-portfolio architect, a blank kind the Blank Site); no template makes wireframe pages, and elements beside a
-template are refused. An older tab may still hold wireframe pages, each framed as a breakpoint's device; change_pages
+A tab's "template" on create_design or add_tab makes a site too: a site template's id as list_templates lists them
+(blank the Blank Site), or one of the older wireframe template kinds as an alias for the site template closest to it
+(wireframe-website makes saas, wireframe-blog journal, wireframe-portfolio architect, a blank kind the Blank Site); no
+template makes wireframe pages, and elements beside a template are refused. An older tab may still hold wireframe pages, each framed as a breakpoint's device; change_pages
 changes those and answers each page's rectangle on the canvas, where update_design puts elements. style_design changes a tab's theme; change_components makes the parts every page shares (a
 header, a footer, a card) into components changed in one place.
 The calling model produces the elements on a page AND decides their layout; this server validates, persists, and

@@ -48,7 +48,9 @@ import {
   makeStartSite,
   postsRouteProblem,
   sectionVariant,
+  siteStartOf,
   swapSectionLayout,
+  unknownSiteTemplateText,
   variantsOf,
   type DisconnectLinks,
   type SectionContent,
@@ -224,20 +226,27 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
             'described_unreadable',
             'The description could not be made into a site. Try other words.',
           );
-        site = siteFromDescription(c.described, c.template ?? SITE_TEMPLATES[0]!.id);
+        const base = c.template === undefined ? null : siteStartOf(c.template);
+        site = siteFromDescription(
+          c.described,
+          base && 'template' in base ? base.template.id : SITE_TEMPLATES[0]!.id,
+        );
         said = 'described';
       } else if (c.blank) {
         site = makeStartSite('blank', null, typeof c.name === 'string' ? c.name : tab.name);
         said = 'blank';
       } else {
-        const t = SITE_TEMPLATES.find((x) => x.id === c.template);
-        if (!t)
-          throw new SiteRefused(
-            'template_unknown',
-            `No site template "${String(c.template)}". Templates: ${SITE_TEMPLATES.map((x) => `${x.id} (${x.name})`).join(', ')}.`,
-          );
-        site = makeStartSite('template', t.id, null);
-        said = `from template ${t.id}`;
+        // A site template's id, the Blank Site's, or one of the fork's kinds as its alias (mcp-server.md §4.5).
+        const start = siteStartOf(c.template);
+        if (!start)
+          throw new SiteRefused('template_unknown', unknownSiteTemplateText(String(c.template)));
+        if ('blank' in start) {
+          site = makeStartSite('blank', null, typeof c.name === 'string' ? c.name : tab.name);
+          said = 'blank';
+        } else {
+          site = makeStartSite('template', start.template.id, null);
+          said = `from template ${start.template.id}`;
+        }
       }
       if (typeof c.name === 'string' && c.name.trim())
         site = {

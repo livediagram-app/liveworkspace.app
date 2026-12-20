@@ -3,10 +3,16 @@
 // only, cached five minutes; each answer logs `[catalogues] <segment> <status>`.
 
 import type { IconSearchResponse, TemplateCatalogueResponse } from '@livesite/api-schema';
-import { renderView } from '@livesite/design-views';
+import { siteView } from '@livesite/design-views';
 import { addableKinds, elementFormatText, elementKindsText } from '@livesite/edit-operations';
 import { ICON_QUERY_MAX, ICON_SEARCH_MAX_LIMIT, searchIcons } from '@liveworkspace/icons/search';
-import { buildTemplateTab, templateCatalogue, templateKindOf } from '@livesite/templates';
+import {
+  BLANK_SITE_ID,
+  siteOfStart,
+  siteStartName,
+  siteStartOf,
+  siteTemplateCatalogue,
+} from '@livesite/templates/site';
 import { json, methodNotAllowed, notFound, textPlain } from '../responses';
 import type { RouteContext } from './context';
 
@@ -30,25 +36,35 @@ function answered(segment: string, res: Response): Response {
   return res;
 }
 
+// One template read whole: a site view as long as its longest site.
+const TEMPLATE_VIEW_BUDGET = 20_000;
+
+// The site templates (docs/specs/015-api/mcp-server.md §4.5): the list, or one as the site view of the site it builds.
+// A template id is a site template's, the Blank Site's, or one of the fork's kinds as its alias (siteStartOf).
 function templates(ctx: RouteContext): Response {
   const kind = ctx.segments[2];
   if (kind === undefined)
-    return json(templateCatalogue() satisfies TemplateCatalogueResponse, { headers: cached });
+    return json(siteTemplateCatalogue() satisfies TemplateCatalogueResponse, { headers: cached });
   if (ctx.segments.length > 3) return notFound();
   const segment = decodedSegment(kind);
-  const decoded = segment === null ? null : templateKindOf(segment);
-  if (!decoded)
+  const start = segment === null ? null : siteStartOf(segment);
+  if (!start)
     return json(
-      { error: 'unknown_template', kinds: templateCatalogue().templates.map((t) => t.kind) },
+      { error: 'unknown_template', kinds: siteTemplateCatalogue().templates.map((t) => t.kind) },
       { status: 404 },
     );
-  const title = templateCatalogue().templates.find((t) => t.kind === decoded)?.title ?? decoded;
-  const tab = buildTemplateTab(decoded, title, decoded);
-  const view = renderView({ view: 'outline', door: 'cli' }, tab);
-  if (!view.ok) return json({ error: 'view_failed' }, { status: 500 });
-  return ctx.url.searchParams.get('json') === '1'
-    ? json(view.json, { headers: cached })
-    : textPlain(view.text, { headers: cached });
+  // An alias answers as the template it makes.
+  const id = 'template' in start ? start.template.id : BLANK_SITE_ID;
+  const title = siteStartName(
+    start,
+    siteTemplateCatalogue().templates.find((t) => t.kind === id)?.title ?? 'Blank Site',
+  );
+  const site = siteOfStart(start, title);
+  if (ctx.url.searchParams.get('json') === '1')
+    return json({ kind: id, title, site }, { headers: cached });
+  const view = siteView(site, { budget: TEMPLATE_VIEW_BUDGET });
+  if ('unknownRef' in view) return json({ error: 'view_failed' }, { status: 500 });
+  return textPlain(view.text, { headers: cached });
 }
 
 function icons(ctx: RouteContext): Response {

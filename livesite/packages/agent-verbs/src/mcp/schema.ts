@@ -39,17 +39,15 @@ const layoutField = z
     'How to position elements. "preserve" keeps the exact x/y you give. Use it for a deliberate shape (a cycle as a ring, a tree, a grid). "auto" arranges a clean directed graph for you. Omit to auto-detect: a real arrangement is kept; nodes left piled at one point get laid out. Supporting text is always kept in place either way.',
   );
 
-// Template kinds are validated at runtime against the shared catalogue
-// (@livesite/templates) rather than a z.enum, so a new template is one
-// catalogue entry with no schema churn; list_templates is the discovery
-// surface.
+// Template ids are validated at runtime (siteStartOf, @livesite/templates/site) rather than a z.enum, so a new site
+// template is one catalogue entry with no schema churn; list_templates is the discovery surface.
 const templateField = z
   .string()
   .optional()
   .describe(
-    'Start the tab as a site instead of providing elements: a site template\u2019s id ("bakery", "saas", ' +
-      '"architect", "event", "journal", "personal"), or a template kind from list_templates, which makes the site ' +
-      'template closest to it ("wireframe-blog" makes "journal", a "blank" kind the Blank Site). No template makes ' +
+    'Start the tab as a site instead of providing elements: a site template\u2019s id from list_templates ("bakery", ' +
+      '"saas", "architect", "event", "journal", "personal", or "blank" for the Blank Site), or an older wireframe ' +
+      'template kind as an alias for the site template closest to it ("wireframe-blog" makes "journal"). No template makes ' +
       'wireframe pages. Elements are refused beside a template: change the site with change_site once it is made.',
   );
 

@@ -5,8 +5,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { ChangesetRequest, TabResponse } from '@livesite/api-schema';
 import { contentOrigin } from '@livesite/design';
-import { validTemplateKinds, closestTemplatesHint } from '@livesite/templates';
-import { siteStartOf } from '@livesite/templates/site';
+import { siteStartOf, unknownSiteTemplateText } from '@livesite/templates/site';
 import { apiJson } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { deepLink, errorResult, loadTab, requireToken } from './tool-helpers';
@@ -45,9 +44,7 @@ export function registerTabTools(server: McpServer, env: Env): void {
       // Template tab (docs/specs/015-api/mcp-server.md §4.5): resolved up front so an unknown kind
       // fails before any network round trip.
       if (args.template && !siteStartOf(args.template)) {
-        return errorResult(
-          `Unknown template "${args.template}". ${closestTemplatesHint(args.template)}Valid kinds: ${validTemplateKinds()}.`,
-        );
+        return errorResult(unknownSiteTemplateText(args.template));
       }
       // A template makes a site (docs/specs/030-site/section-library.md "The fork's template kinds"), which takes no
       // elements beside it: its pages and sections change with change_site.
@@ -58,7 +55,7 @@ export function registerTabTools(server: McpServer, env: Env): void {
         );
       if (!args.template && !args.elements) {
         return errorResult(
-          'Invalid input. Provide "elements", or a "template" kind from list_templates. Check the ' +
+          'Invalid input. Provide "elements", or a "template" from list_templates. Check the ' +
             'livesite://schema/elements resource.',
         );
       }

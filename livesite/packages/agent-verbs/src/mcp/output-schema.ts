@@ -89,13 +89,17 @@ export const listTemplatesOutput = {
   templates: z
     .array(
       z.object({
-        kind: z.string().describe('Pass as "template" on create_design / add_tab.'),
-        title: z.string().describe('The template display name.'),
-        description: z.string().describe('What the template scaffolds.'),
+        kind: z
+          .string()
+          .describe(
+            'The site template\'s id: pass as "template" on create_design / add_tab, or start\'s template on change_site.',
+          ),
+        title: z.string().describe('The name of the site it makes.'),
+        description: z.string().describe('What the site is for and what it holds.'),
         category: z.string().describe('The id of the category it belongs to.'),
       }),
     )
-    .describe('Every template in the library.'),
+    .describe("Every site template, in the Start a Site gallery's order, then the Blank Site."),
 };
 
 export const createDesignOutput = {

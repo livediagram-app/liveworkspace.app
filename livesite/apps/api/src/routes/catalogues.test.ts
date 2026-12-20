@@ -13,32 +13,52 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('GET /api/templates', () => {
-  it('lists the library with caching, no identity needed', async () => {
+  it('lists the site templates with caching, no identity needed', async () => {
     const res = get('/api/templates');
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe(CATALOGUE_CACHE_CONTROL);
     const body = await res.json<{ categories: unknown[]; templates: { kind: string }[] }>();
-    expect(body.templates.some((t) => t.kind === 'wireframe-website')).toBe(true);
+    expect(body.templates.map((t) => t.kind)).toEqual([
+      'bakery',
+      'saas',
+      'architect',
+      'event',
+      'journal',
+      'personal',
+      'blank',
+    ]);
     expect(logs).toEqual(['[catalogues] templates 200']);
   });
 
-  it('shows one template as an outline, or its JSON', async () => {
-    const text = await get('/api/templates/wireframe-website').text();
-    expect(text).toMatch(/^tab wireframe-website "Product Site" · \d+ elements/);
-    const json = await get('/api/templates/wireframe-website?json=1').json<{
-      elements?: unknown[];
+  it('shows one template as the site view of the site it builds, or the site as JSON', async () => {
+    const text = await get('/api/templates/bakery').text();
+    expect(text).toMatch(/^site "Harbour & Hearth": \d+ pages, \d+ sections/);
+    const json = await get('/api/templates/bakery?json=1').json<{
+      kind: string;
+      title: string;
+      site: { pages: unknown[] };
     }>();
-    expect(json).toBeTypeOf('object');
+    expect(json).toMatchObject({ kind: 'bakery', title: 'Harbour & Hearth' });
+    expect(json.site.pages.length).toBeGreaterThan(1);
+    expect(await get('/api/templates/blank').text()).toMatch(/^site "Blank Site": 1 page/);
   });
 
-  it('refuses an unknown template naming the kinds, and a deeper path', async () => {
+  it('takes one of the fork kinds as an alias for the site it makes', async () => {
+    const json = await get('/api/templates/wireframe-blog?json=1').json<{ kind: string }>();
+    expect(json.kind).toBe('journal');
+    expect(
+      await get('/api/templates/blank-wireframe-phone?json=1').json<{ kind: string }>(),
+    ).toMatchObject({ kind: 'blank', title: 'Blank Site' });
+  });
+
+  it('refuses an unknown template naming the listed ids, and a deeper path', async () => {
     const res = get('/api/templates/nope');
     expect(res.status).toBe(404);
     expect(await res.json()).toMatchObject({
       error: 'unknown_template',
-      kinds: expect.arrayContaining(['wireframe-website']),
+      kinds: expect.arrayContaining(['bakery', 'blank']),
     });
-    expect(get('/api/templates/wireframe-website/x').status).toBe(404);
+    expect(get('/api/templates/bakery/x').status).toBe(404);
   });
 
   it('answers a malformed percent-escape as an unknown template, never a 500', async () => {

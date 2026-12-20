@@ -410,11 +410,11 @@ seventh tag, an id given twice) as `add_tab` does, before the general "every ele
 
 Browse the site templates: the same ones Start a Site offers ([Section library](../030-site/section-library.md)
 "Site templates"), `SITE_TEMPLATES` from the shared `@livesite/templates/site`, so the worker, the api and the editor
-can't drift (`siteTemplateCatalogue`). No input. Returns the categories (the Start a Site gallery's groups, then
-Blank) plus one row per template, in the gallery's order, and the Blank Site last:
+can't drift (`siteTemplateCatalogue`). No input. Returns the categories (the Start a Site gallery's groups as `business`,
+`products`, ..., then `blanks`) plus one row per template, in the gallery's order, and the Blank Site last:
 `{ kind, title, description, category }`, where `kind` is the site template's id (`bakery`, `saas`, `architect`,
 `event`, `journal`, `personal`, and `blank` for the Blank Site), `title` the site's name, `description` what it is
-for and what it holds, and `category` its group's id. The model passes a `kind` as `template` on `create_design` /
+for (its label) and what it holds (its blurb), and `category` its group's id (`blanks` for the Blank Site). The model passes a `kind` as `template` on `create_design` /
 `add_tab` ([§4.3](#43-create_design)), or as `start`'s `template` on `change_site` ([§4.9h](#49h-the-site-tools)).
 Deliberately metadata-only (no pages or sections): the site is built server-side, so the model never has to re-emit
 (or accidentally mangle) a curated site. The recommended flow for "make me a site for my bakery"-style asks:

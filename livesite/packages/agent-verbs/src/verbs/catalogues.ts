@@ -55,7 +55,7 @@ export const ICON_SEARCH_MAX_LIMIT = 50;
 export const templateLs = defineVerb({
   id: 'template.ls',
   summary: 'The template library',
-  description: 'Lists the templates a site or tab can start from: kind, title and category.',
+  description: 'Lists the site templates a site can start from: kind, title and category.',
   behaviour: 'read',
   input: z.object({}),
   output: z.object({
@@ -78,9 +78,9 @@ export const templateLs = defineVerb({
 
 export const templateView = defineVerb({
   id: 'template.view',
-  summary: 'One template, as an outline',
+  summary: 'One template, as a site view',
   description:
-    'Prints a template as the outline view of the tab it builds, before using it with --template.',
+    'Prints a site template as the site view of the site it builds, before using it with --template.',
   behaviour: 'read',
   input: z.object({ kind: z.string().describe('A template kind, from template ls') }),
   output: z.object({ text: z.string() }),
@@ -96,11 +96,8 @@ export const templateView = defineVerb({
   text: ({ text }) => [text],
   cli: {
     positionals: ['kind'],
-    examples: [
-      'livesite template view blank-wireframe-phone',
-      'livesite template view wireframe-portfolio',
-    ],
-    prints: 'the outline of the tab the template builds',
+    examples: ['livesite template view bakery', 'livesite template view blank'],
+    prints: 'the site view of the site the template builds',
   },
 });
 

@@ -6,13 +6,14 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { DesignResponse, ShareLinkResponse } from '@livesite/api-schema';
 import { buildTab, isValidTab, normaliseElements, type Tab } from '@livesite/design';
+import { buildTemplateTabs } from '@livesite/templates';
 import {
-  buildTemplateTabs,
-  templateCatalogue,
-  validTemplateKinds,
-  closestTemplatesHint,
-} from '@livesite/templates';
-import { siteOfStart, siteStartName, siteStartOf } from '@livesite/templates/site';
+  siteOfStart,
+  siteStartName,
+  siteStartOf,
+  siteTemplateCatalogue,
+  unknownSiteTemplateText,
+} from '@livesite/templates/site';
 import {
   DEFAULT_MCP_SHARE_LEVEL,
   restorableDaysOf,
@@ -99,7 +100,7 @@ export function registerTools(server: McpServer, env: Env): void {
 
   registerTool(server, env, mcpListTemplates, async (_args, extra) => {
     requireToken(extra);
-    return textResult(templateCatalogue());
+    return textResult(siteTemplateCatalogue());
   });
 
   // The icon catalogue is bundled, so a search needs no api call (docs/specs/015-api/mcp-server.md §4.5a).
@@ -146,10 +147,7 @@ export function registerTools(server: McpServer, env: Env): void {
         };
         if (t.template) {
           if (!start) {
-            return errorResult(
-              `Unknown template "${t.template}" in tab "${t.name}". ${closestTemplatesHint(t.template)}` +
-                `Valid kinds: ${validTemplateKinds()}.`,
-            );
+            return errorResult(`Tab "${t.name}": ${unknownSiteTemplateText(t.template)}`);
           }
           if (t.elements?.length)
             return errorResult(
@@ -178,7 +176,7 @@ export function registerTools(server: McpServer, env: Env): void {
         if (shapeIssue) return errorResult(`Tab "${t.name}": ${shapeIssue}`);
         if (!t.elements || !isValidTab(candidate)) {
           return errorResult(
-            `Invalid elements in tab "${t.name}". Provide "elements" (or a "template" kind ` +
+            `Invalid elements in tab "${t.name}". Provide "elements" (or a "template" ` +
               'from list_templates). Check the livesite://schema/elements resource: every ' +
               'element needs id/type/x/y/width/height (arrows need from/to), and arrays must ' +
               'be well-formed.',
