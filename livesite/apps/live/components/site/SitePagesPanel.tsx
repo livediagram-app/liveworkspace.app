@@ -205,7 +205,7 @@ function PageRow({
       >
         {canEdit ? (
           <span
-            className="flex h-10 w-6 shrink-0 cursor-grab touch-none items-center justify-center text-slate-400 dark:text-slate-500"
+            className="flex h-10 w-6 shrink-0 cursor-grab touch-none items-center justify-center text-slate-400"
             aria-hidden
             onPointerDown={onGripPointerDown}
           >
