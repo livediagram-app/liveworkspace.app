@@ -1,0 +1,250 @@
+// The editor's reads of connected sources (docs/specs/050-connected-content/connected-content.md "On the canvas"):
+// one read per source, kept for the page load and shared by every frame and section that shows it. Refresh reads
+// again; a tab that comes back into view after 5 minutes reads its sources again. An article's cover is fetched with
+// the person's token and drawn from a blob address. Local to this tab, never saved.
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import {
+  isConnected,
+  type ConnectedState,
+  type SectionSource,
+  type Site,
+} from '@livesite/design/site';
+import type { ConnectedContent, SourceRef } from '@liveworkspace/connected-content';
+import { connectedApi, connectedPictureUrl, ConnectedError } from '@/lib/api/connected';
+
+/** How long a read is fresh when the tab comes back into view. */
+export const REVISIT_MS = 5 * 60 * 1000;
+
+/** What a read names (the parts of a link that change what is read, not how it shows). */
+export function sourceRef(source: SectionSource): SourceRef & { name: string } {
+  switch (source.kind) {
+    case 'articles':
+      return {
+        kind: 'articles',
+        itemId: source.itemId,
+        ...(source.folder ? { folder: true } : {}),
+        name: source.name,
+      };
+    case 'docs':
+      return { kind: 'docs', itemId: source.itemId, name: source.name };
+    case 'form':
+      return {
+        kind: 'form',
+        itemId: source.itemId,
+        tabId: source.tabId,
+        code: source.code,
+        name: source.name,
+      };
+    case 'design':
+      return {
+        kind: 'design',
+        itemId: source.itemId,
+        tabId: source.tabId,
+        pages: source.pages,
+        name: source.name,
+      };
+  }
+}
+
+/** One key per read: two sections showing the same source share it. */
+export function sourceKey(source: SectionSource | SourceRef): string {
+  switch (source.kind) {
+    case 'articles':
+      return `articles:${source.itemId}:${source.folder ? 'folder' : 'one'}`;
+    case 'docs':
+      return `docs:${source.itemId}`;
+    case 'form':
+      return `form:${source.itemId}:${source.tabId}:${source.code}`;
+    case 'design':
+      return `design:${source.itemId}:${source.tabId}:${source.pages.join(',')}`;
+  }
+}
+
+type Entry = { state: ConnectedState; at: number; run: number };
+
+const entries = new Map<string, Entry>();
+const listeners = new Set<() => void>();
+let version = 0;
+let owner: string | null = null;
+
+function emit(): void {
+  version += 1;
+  for (const l of listeners) l();
+}
+
+/** An article's covers, fetched with the person's token: `/api/images/<id>?d=<item>` becomes a blob address. */
+async function withCovers(ownerId: string, content: ConnectedContent): Promise<ConnectedContent> {
+  if (content.kind !== 'articles') return content;
+  const articles = await Promise.all(
+    content.articles.map(async (a) => {
+      const m = a.cover ? /^\/api\/images\/([^?]+)\?d=(.+)$/.exec(a.cover.src) : null;
+      if (!a.cover || !m) return a;
+      const src = await connectedPictureUrl(ownerId, decodeURIComponent(m[2]!), m[1]!);
+      return { ...a, cover: src ? { ...a.cover, src } : null };
+    }),
+  );
+  return { ...content, articles };
+}
+
+function read(key: string, source: SectionSource): void {
+  const ownerId = owner;
+  if (!ownerId) return;
+  const prev = entries.get(key);
+  const run = (prev?.run ?? 0) + 1;
+  // A read again keeps what it drew until the new one lands.
+  const keep = prev && typeof prev.state === 'object' && 'kind' in prev.state;
+  entries.set(key, { state: keep ? prev.state : 'loading', at: Date.now(), run });
+  emit();
+  void connectedApi
+    .read(ownerId, sourceRef(source))
+    .then((content) => withCovers(ownerId, content))
+    .then(
+      (content) => {
+        if (entries.get(key)?.run !== run) return;
+        entries.set(key, { state: content, at: Date.now(), run });
+        emit();
+      },
+      (err: unknown) => {
+        if (entries.get(key)?.run !== run) return;
+        const message =
+          err instanceof ConnectedError ? err.message : "Couldn't read it. Try again.";
+        entries.set(key, { state: { error: message }, at: Date.now(), run });
+        emit();
+      },
+    );
+}
+
+/** Who reads: the editor's own participant. Changing it forgets every read. */
+export function setConnectedOwner(ownerId: string | null): void {
+  if (owner === ownerId) return;
+  owner = ownerId;
+  entries.clear();
+  emit();
+}
+
+/** Reads a source unless it was read already (or is being read). */
+export function ensureConnected(source: SectionSource): void {
+  const key = sourceKey(source);
+  if (!entries.has(key)) read(key, source);
+}
+
+/** Read a source again (Refresh). */
+export function refreshConnected(source: SectionSource): void {
+  read(sourceKey(source), source);
+}
+
+/** The last read of a source, without reading it. */
+export function peekConnected(source: SectionSource): ConnectedState | undefined {
+  return entries.get(sourceKey(source))?.state;
+}
+
+/** Sets a read the sheet already made, so Connect draws at once. */
+export function primeConnected(source: SectionSource, content: ConnectedContent): void {
+  const key = sourceKey(source);
+  entries.set(key, { state: content, at: Date.now(), run: (entries.get(key)?.run ?? 0) + 1 });
+  emit();
+}
+
+/** The versions the editor last read, by source key: what Changes to Publish compares with the live build. */
+export function readVersions(): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [key, e] of entries) {
+    if (typeof e.state === 'object' && 'version' in e.state) out.set(key, e.state.version);
+  }
+  return out;
+}
+
+function subscribe(l: () => void): () => void {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+function useVersion(): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => version,
+    () => version,
+  );
+}
+
+/** What each connected section of the site draws, by section id, starting the reads it lacks. */
+export type ConnectedReadsMap = Readonly<Record<string, ConnectedState>>;
+
+export function useConnected(site: Site | null): ConnectedReadsMap {
+  const v = useVersion();
+  const sections = site?.sections;
+  const map = useMemo(() => {
+    const out: Record<string, ConnectedState> = {};
+    if (!sections || v < 0) return out;
+    for (const s of sections)
+      if (isConnected(s)) out[s.id] = entries.get(sourceKey(s.source))?.state ?? 'loading';
+    return out;
+  }, [sections, v]);
+  // Reads start after the render that needed them: a read's first emit never lands mid-render.
+  useEffect(() => {
+    if (!sections) return;
+    for (const s of sections) if (isConnected(s)) ensureConnected(s.source);
+  }, [sections, v]);
+  return map;
+}
+
+/** Reads every source again when the tab comes back into view after REVISIT_MS. */
+export function useConnectedRevisit(site: Site | null): void {
+  useEffect(() => {
+    if (!site) return;
+    const onShow = () => {
+      if (document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      for (const s of site.sections) {
+        if (!isConnected(s)) continue;
+        const e = entries.get(sourceKey(s.source));
+        if (e && now - e.at > REVISIT_MS) refreshConnected(s.source);
+      }
+    };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, [site]);
+}
+
+/** Test seam. */
+export function resetConnectedForTests(): void {
+  entries.clear();
+  owner = null;
+  emit();
+}
+
+/** What one source draws now, reading it when it hasn't been: the sheet's preview. */
+export function useSourceState(source: SectionSource | null): ConnectedState | null {
+  const v = useVersion();
+  useEffect(() => {
+    if (source) ensureConnected(source);
+  }, [source, v]);
+  return source ? (entries.get(sourceKey(source))?.state ?? 'loading') : null;
+}
+
+/** How many connected sections read a version other than the live build's (`PublishStatus.connected`, by section
+ *  id): what Changes to Publish adds for sources changed since the last publish. A section the live build lacks is
+ *  already a change to the site itself. */
+export function connectedChanges(
+  site: Pick<Site, 'sections'> | null,
+  live: Readonly<Record<string, string>> | undefined,
+): number {
+  if (!site || !live) return 0;
+  let n = 0;
+  for (const s of site.sections) {
+    if (!isConnected(s) || !(s.id in live)) continue;
+    const state = entries.get(sourceKey(s.source))?.state;
+    if (state && typeof state === 'object' && 'version' in state && state.version !== live[s.id])
+      n += 1;
+  }
+  return n;
+}
+
+/** connectedChanges, redrawn as reads land. */
+export function useConnectedChanges(
+  site: Pick<Site, 'sections'> | null,
+  live: Readonly<Record<string, string>> | undefined,
+): number {
+  useVersion();
+  return connectedChanges(site, live);
+}

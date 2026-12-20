@@ -57,6 +57,8 @@ const isoDate = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 /** A picture address a connected section may write: the site's own checks, and a design page's SVG in the editor. */
 export function connectedSrc(src: string, editor: boolean): string | null {
   if (editor && /^data:image\/svg\+xml;base64,[a-z0-9+/=]+$/i.test(src)) return src;
+  // An article's cover the editor fetched with the person's token (`/api/connected/picture`).
+  if (editor && /^blob:/.test(src)) return src;
   return safeSrc(src);
 }
 

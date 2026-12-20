@@ -1,9 +1,18 @@
 // The editor's render of a page, section by section (docs/specs/030-site/site-model.md "Rendering"): the same HTML and
 // CSS the published site gets, cached per section so an edit renders only the section it changed and a theme change
 // renders none (sections name the theme's variables, so its new values restyle them). Each render is measured
-// (`performance.measure('livesite:render-section')`) so a slow section shows in a profile.
+// (`performance.measure('livesite:render-section')`) so a slow section shows in a profile. A connected section also
+// keys on what its source read (docs/specs/050-connected-content/blueprints/editor.md), so a read redraws only it; a
+// post page draws its first post where the published site draws each one.
 import {
+  articlesForPostPage,
+  CONNECTED_KINDS,
+  connectedCss,
   pageSections,
+  postHtml,
+  postsBase,
+  type ConnectedState,
+  type ConnectedSectionKind,
   renderSectionHtml,
   rootOpenTag,
   sectionCss,
@@ -19,18 +28,29 @@ type Entry = {
   pages: Site['pages'];
   components: Site['components'];
   pageId: string;
+  content: ConnectedState | undefined;
   out: RenderedSection;
 };
+
+export type ConnectedReads = Readonly<Record<string, ConnectedState>>;
+const NO_READS: ConnectedReads = {};
 
 const cache = new WeakMap<SiteSection, Entry>();
 const OPTIONS = { editor: true } as const;
 
-function renderSection(site: Site, section: SiteSection, pageId: string): RenderedSection {
+function renderSection(
+  site: Site,
+  section: SiteSection,
+  pageId: string,
+  connected: ConnectedReads,
+): RenderedSection {
   const hit = cache.get(section);
+  const content = connected[section.id];
   // A header's links and a section's page links read the site's pages; a component's tree is the site's.
   if (
     hit &&
     hit.pageId === pageId &&
+    hit.content === content &&
     hit.pages === site.pages &&
     hit.components === site.components
   )
@@ -40,11 +60,11 @@ function renderSection(site: Site, section: SiteSection, pageId: string): Render
   const out: RenderedSection = {
     id: section.id,
     kind: section.kind,
-    html: renderSectionHtml(site, section, { ...OPTIONS, pageId }),
+    html: renderSectionHtml(site, section, { ...OPTIONS, pageId, connected }),
     css: sectionCss(root),
   };
   measure(t0);
-  cache.set(section, { pages: site.pages, components: site.components, pageId, out });
+  cache.set(section, { pages: site.pages, components: site.components, pageId, content, out });
   return out;
 }
 
@@ -66,16 +86,48 @@ export type EditorPageRender = {
 
 const sharedCache = new WeakMap<Site['theme'], string>();
 
-/** A page as the editor draws it: header, the page's sections, footer. */
-export function renderEditorPage(site: Site, pageId: string): EditorPageRender {
+const ALL_CONNECTED = Object.keys(CONNECTED_KINDS) as ConnectedSectionKind[];
+
+/** A page as the editor draws it: header, the page's sections, footer; on a post page, its first post after the
+ *  header. */
+export function renderEditorPage(
+  site: Site,
+  pageId: string,
+  connected: ConnectedReads = NO_READS,
+): EditorPageRender {
   let shared = sharedCache.get(site.theme);
   if (shared === undefined) {
-    shared = siteSharedCss(site, { motion: false });
+    // Every connected kind's rules: small, and a section connected later draws without a new sheet.
+    shared = `${siteSharedCss(site, { motion: false })}\n${connectedCss(ALL_CONNECTED)}`;
     sharedCache.set(site.theme, shared);
   }
-  return {
-    open: rootOpenTag(site.theme),
-    shared,
-    sections: pageSections(site, pageId).map((s) => renderSection(site, s, pageId)),
+  const sections = pageSections(site, pageId).map((s) => renderSection(site, s, pageId, connected));
+  const post = postOf(site, pageId, connected);
+  if (post) sections.splice(sections[0]?.kind === 'header' ? 1 : 0, 0, post);
+  return { open: rootOpenTag(site.theme), shared, sections };
+}
+
+const postCache = new WeakMap<object, RenderedSection>();
+
+/** The first post of the Articles section a post page holds, as the editor shows it: real, and not edited here. */
+function postOf(site: Site, pageId: string, connected: ConnectedReads): RenderedSection | null {
+  const section = articlesForPostPage(site, pageId);
+  const content = section ? connected[section.id] : undefined;
+  if (!section || typeof content !== 'object' || !('kind' in content)) return null;
+  if (content.kind !== 'articles' || !content.articles[0]) return null;
+  const hit = postCache.get(content);
+  if (hit) return hit;
+  const list = site.pages.find((p) => p.id === section.pageId);
+  const out: RenderedSection = {
+    id: `post-${section.id}`,
+    kind: 'articles',
+    html: postHtml(section, content.articles[0], {
+      editor: true,
+      postsBase: postsBase(site, section),
+      listHref: list?.route ?? null,
+    }),
+    css: '',
   };
+  postCache.set(content, out);
+  return out;
 }

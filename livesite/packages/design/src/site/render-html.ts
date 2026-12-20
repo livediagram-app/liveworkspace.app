@@ -108,8 +108,14 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       const sid = section
         ? ` id="s-${escapeHtml(section.id)}" data-section="${escapeHtml(section.id)}"`
         : '';
-      if (section && section.kind in CONNECTED_CLASS)
-        return `<${tag} ${attrs(node, `ls-sec${width} ls-cx ls-cx-${section.kind}`, ctx)}${sid} data-connected="${section.kind}"><div class="ls-in">${kids()}${connectedBlock(section, ctx)}</div></${tag}>`;
+      if (section && section.kind in CONNECTED_CLASS) {
+        // The editor's Live badge (connected-content.md "On the canvas") reads `data-live`: the app it reads.
+        const live =
+          ctx.options.editor && isConnected(section)
+            ? ` data-live="${escapeHtml(section.source.app)}"`
+            : '';
+        return `<${tag} ${attrs(node, `ls-sec${width} ls-cx ls-cx-${section.kind}`, ctx)}${sid} data-connected="${section.kind}"${live}><div class="ls-in">${kids()}${connectedBlock(section, ctx)}</div></${tag}>`;
+      }
       return `<${tag} ${attrs(node, `ls-sec${width}`, ctx)}${sid}><div class="ls-in">${kids()}</div></${tag}>`;
     }
     case 'stack':

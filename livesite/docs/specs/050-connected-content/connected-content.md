@@ -74,22 +74,28 @@ connected section's **Change Source**.
 - **Empty**: "No articles yet" with **Write One in livedocuments** (opens livedocuments in a new tab); likewise "No
   knowledgebases yet" (liveknowledge), "No published forms yet" ("Publish a form in liveplanner and it shows here"),
   "No designs yet" (livedesign).
-- **Errors**: a list or read that fails says so in words with **Try Again**; a form that is not published says
-  "This form isn't published. Publish it in liveplanner first." with **Open in liveplanner**.
-- Keyboard: the list is a listbox (arrow keys move, Enter picks), the sheet traps focus and returns it to the
-  section, Escape closes it with nothing changed.
+- **Errors**: a list or read that fails says so in words with **Try Again**; a plan with no published form says
+  "This plan has no published form. Publish one in liveplanner first."; a form that is closed says so under its
+  choices, and the site draws it closed.
+- Keyboard: the search field leads; the list is a listbox driven from it (arrow keys move, Enter picks), and Escape
+  closes the sheet with nothing changed. On a phone the bottom sheet is the editor's own (the phone drawer), which
+  holds focus while open.
 
 ## On the canvas
 
 - A connected section draws its **real content**, read live as the person looking can read it, in the site's theme,
   at every breakpoint. While the first read runs it draws skeleton blocks of the same shape.
-- It carries a **Live** badge (the source app's logo and "Live", in the section's top-left corner on the canvas
-  only) and is **not edited in place**: a double press on its words does nothing, and the section toolbar offers
-  **Edit in livedocuments** (the source, a new tab), **Refresh**, **Change Source** and **Disconnect**.
-- The Design panel's **Data** tab shows **From**: the source's logo, its name and **Live** in green (a failed read:
-  "Couldn't read" in amber, with Try Again), then the kind's own choices, the same as the sheet's.
-- **Disconnect** turns the section back into an ordinary one showing what it last drew as a plain list (its titles
-  and links kept), one undo step; the post page stays until removed.
+- It carries a **Live** badge ("Live · livedocuments" with a green dot, in the section's top-left corner, drawn by
+  the editor's frame only). What it read is **not edited in place** (it has no nodes to type into); its own heading
+  is the person's and is edited as any words are. The section toolbar offers **Edit in livedocuments** (the source,
+  a new tab), **Refresh**, **Change Source** and **Disconnect** in place of Swap Layout and Save as Component.
+- The Design panel shows **From** for a connected section: the source's logo, its name and **Live** in green (a
+  failed read: "Couldn't Read" in amber, with the reason and Try Again), then the kind's own choices (the same as
+  the sheet's, each written at once), and Edit in, Refresh, Change Source and Disconnect.
+- **Disconnect** takes the link off, one undo step: the section stays, saying it isn't connected, until it is
+  connected again or deleted; the post page stays until removed.
+- A post page (`/journal/[slug]`) draws the section's newest post on the canvas, between the header and the page's
+  own sections, where each post goes when published.
 - A read is kept for the page load and shared by every frame and section with the same source. **Refresh** reads
   again; an open editor also reads again when its tab comes back into view after 5 minutes.
 

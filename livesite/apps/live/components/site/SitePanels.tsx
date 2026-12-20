@@ -18,6 +18,7 @@ import { RemixSheet } from './RemixSheet';
 import { SectionLibraryPanel } from './SectionLibraryPanel';
 import { SiteDesignPanel } from './SiteDesignPanel';
 import { CompareBar } from './CompareBar';
+import { ConnectContentSheet } from './connected/ConnectContentSheet';
 import { StartSiteDialog } from './StartSiteDialog';
 import { useSiteKeys } from './useSiteKeys';
 import { siteFitRef, useSiteView } from './site-view';
@@ -63,7 +64,8 @@ export function SitePanels() {
       {panel === 'theme' && canEdit ? <ThemeStudioPanel /> : null}
       {panel === 'remix' && canEdit ? <RemixSheet /> : null}
       {panel === 'sections' && canEdit ? <SectionLibraryPanel /> : null}
-      {design && !(phone && panel !== 'design') ? <SiteDesignPanel /> : null}
+      {panel === 'connect' && canEdit ? <ConnectContentSheet /> : null}
+      {design && panel !== 'connect' && !(phone && panel !== 'design') ? <SiteDesignPanel /> : null}
       {compare ? <CompareBar /> : null}
     </>
   );

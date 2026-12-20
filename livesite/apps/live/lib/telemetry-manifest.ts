@@ -81,6 +81,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Element·Duplicated',
   'Element·Linked',
   'Element·Locked',
+  'Element·Removed',
   'Element·Reordered',
   // A search submitted in the image picker (docs/specs/009-elements/image-search.md).
   'Element·Searched',

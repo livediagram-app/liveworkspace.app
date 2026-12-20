@@ -41,21 +41,24 @@ A grant is asked once per item a read, kept for its lifetime less a minute. A re
 ## The api's doors (`apps/api/src/connected/`)
 
 Answered in the Worker before any design's Durable Object, with the person's own bearer (`ctx.bearer`); an API
-token, a guest and a link visitor are `401 sign_in_required`.
+token, a workbench session, a guest and a link visitor are `401 signed_out` ("Sign in to connect content.").
 
-| Method and path                              | Answers                                                     |
-| -------------------------------------------- | ----------------------------------------------------------- |
-| `GET  /api/connected/items?kind=&q=&folder=` | `{ items: ListedSource[] }`                                 |
-| `GET  /api/connected/forms?plan=`            | `{ forms: { tabId, name, code, open }[] }`                  |
-| `GET  /api/connected/design-pages?design=`   | `{ tabId, pages: { id, name }[] }`                          |
-| `POST /api/connected/read` `{ source }`      | `ConnectedContent`, or `{ error, message }` with its status |
+| Method and path                                   | Answers                                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `GET  /api/connected/items?kind=&q=&folder=`      | `{ items: ListedSource[] }`                                                          |
+| `GET  /api/connected/forms?planId=`               | `{ forms: { tabId, name, code, open }[] }`                                           |
+| `GET  /api/connected/design-pages?designId=`      | `{ tabId, pages: { id, name, kind }[] }`                                             |
+| `GET  /api/connected/wireframe?designId=&pageId=` | `{ elements }`: Start a Site's wireframe page (030-site/site-ai.md)                  |
+| `GET  /api/connected/picture?item=&image=`        | An article's cover bytes for the editor: only the picture that article's cover names |
+| `POST /api/connected/read` `{ source }`           | `{ content: ConnectedContent }`, or `{ error, message }` with its status             |
 
 - The index is reached through the `INDEX` binding, the apps through their bindings when present
   (`LIVEDOCUMENTS_API`, `LIVEKNOWLEDGE_API`, `LIVEPLANNER_API`, `LIVEDESIGN_API`), else their public origins
   (`*_API_ORIGIN` vars, production's by default).
 - `CONNECTED_FIXTURES = "true"` (local only, never in a deployed toml) answers every door from `fixtureReader()`
   without a bearer, so the editor's sheet and canvas can be driven with no other app running.
-- Limited by `WRITE_RATE_LIMITER`'s per-person key (reads count as writes here: each fans out to another app).
+- Limited by `WRITE_RATE_LIMITER`: `POST read` on the person's write key, the GETs on `connected:<person>` (each
+  fans out to another app).
 
 ## Publishing
 

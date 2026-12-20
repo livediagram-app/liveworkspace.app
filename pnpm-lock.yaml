@@ -7332,12 +7332,18 @@ importers:
       '@liveworkspace/automations-ui':
         specifier: workspace:^
         version: link:../../../packages/automations-ui
+      '@liveworkspace/brand':
+        specifier: workspace:^
+        version: link:../../../packages/brand
       '@liveworkspace/capture':
         specifier: workspace:*
         version: link:../../../packages/capture
       '@liveworkspace/community-ui':
         specifier: workspace:*
         version: link:../../../packages/community-ui
+      '@liveworkspace/connected-content':
+        specifier: workspace:^
+        version: link:../../../packages/connected-content
       '@liveworkspace/explorer':
         specifier: workspace:*
         version: link:../../../packages/explorer

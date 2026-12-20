@@ -261,6 +261,12 @@ async function routeApiRequest(
         : (resolveOwner() ?? `anonymous:${clientRateKey(request)}`);
     if (await isWriteRateLimited(env, key)) return rateLimited();
   }
+  // Connected content's reads each fan out to the index and another app (docs/specs/050-connected-content/blueprints/
+  // reads-and-publish.md "The api's doors"): a GET counts on the person's write budget too, under its own key.
+  if (!isWrite && segments[1] === 'connected') {
+    const key = resolveOwner() ?? `anonymous:${clientRateKey(request)}`;
+    if (await isWriteRateLimited(env, `connected:${key}`)) return rateLimited();
+  }
   // Token-authed READS (docs/specs/015-api/public-api-and-tokens.md §3.5): GETs under a token aren't covered by
   // the write limiter, so an external integration's reads get their own
   // per-token throttle. Optional binding → allow when absent (when unbound).

@@ -11,12 +11,13 @@ import {
 } from '@liveworkspace/workbench/components/chrome/EditorCornerActions';
 import { HeaderGlyph } from '@liveworkspace/workbench/components/chrome/header-action';
 import { openPublish, usePublishState } from './publish-store';
+import { usePublishStatus } from './usePublishStatus';
 import { changesWords, pillDescription, pillLabel } from './publish-words';
 
 const GlobeIcon = lucideGlyph(lucideGlobe, 14);
 
 export function PublishPill() {
-  const status = usePublishState((s) => s.status);
+  const status = usePublishStatus();
   const run = usePublishState((s) => s.run);
   const open = usePublishState((s) => s.open);
   const running = !!run && run.outcome === null;

@@ -25,6 +25,7 @@ import { useSite } from './useSite';
 import { BreakpointSwitch } from './design/BreakpointSwitch';
 import { NodeControls } from './design/NodeControls';
 import { SectionLooks } from './design/SectionLooks';
+import { ConnectedFrom } from './connected/ConnectedFrom';
 
 const NODE_LABEL: Record<SiteNode['type'], string> = {
   section: 'Section',
@@ -92,6 +93,9 @@ export function SiteDesignPanel() {
         />
         <BreakpointNote editor={editor} onResetAll={() => resetAll(commit, section, node, bp)} />
       </div>
+      {node === root ? (
+        <ConnectedFrom key={`${section.id}:${section.source?.itemId ?? ''}`} section={section} />
+      ) : null}
       {node === root ? <SectionLooks section={section} /> : null}
       {node.type === 'text' && node.props.textStyle ? (
         <PanelSection title="Text Style">
