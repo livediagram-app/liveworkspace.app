@@ -848,8 +848,11 @@ Publish, as [Sites for agents](../024-agents/site-for-agents.md) defines it, ove
   Answers `{ designId, tabId, rev, lines, pages, checks, url }`. A refusal names the change and writes nothing.
 - **`publish_site`** (destructive: it makes the site public, or takes it down): `{ designId, name?, unpublish? }`
   through the Publish panel's routes; answers the publish state and address.
-- **`create_design`** takes `site` (`{ template? , blank?, describe? }`): the new site's first tab is started as
-  `change_site`'s `start` starts one.
+- **`create_design`** takes `site` (`{ template }`, `{ blank: true }` or `{ describe }`, up to 600 characters): an item
+  of one tab named Site, started as `change_site`'s `start` starts one; the answer adds the site's pages.
+- **The schema**: one change object, its `op` and the fields most changes take (`page`, `section`, `variant`,
+  `content`, `props`, `source`) declared, the rest open, and each op's fields said once in the `op`'s description, so
+  the tool list stays small; the api reads every change strictly and refuses one naming its field.
 - Under the one MCP these are `read_site`, `change_site`, `publish_site` and `create_site`: the names already say
   site, so the fold leaves them as they are.
 
@@ -1239,7 +1242,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,100 since update_design's `rev` and find_designs' `count` say what they really do); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,100 since update_design's `rev` and find_designs' `count` say what they really do; livesite's 104,000 since its site tools, §4.9h, with `change_site`'s per-op fields said once on its `op`); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 129,584 before
   the element format moved and output schemas went shallow (2026-11-21), 93,104 after.
 - **A tab by its name.** Where a tool reads a tab (`read_design`, `update_design`, the tools that load a tab the same way,
