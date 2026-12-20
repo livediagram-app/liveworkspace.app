@@ -101,6 +101,29 @@ describe('createCanvasBackgrounds', () => {
     expect(style.backgroundPosition).toBe('0px 4px, 3px 0px');
   });
 
+  // Bricks drew as repeating gradients whose stops and stagger were fixed px, so a pattern size or a zoom
+  // shrank the tile but not the courses, and the second course never sat half a brick along.
+  it('draws bricks as one staggered tile that scales with the size and the zoom', () => {
+    const style = withIso.tabBackgroundStyle('bricks', OFF, '#fff', '#000');
+    const tile = withIso.backgroundPatternTile('bricks', '#000');
+    expect(style.backgroundSize).toBe('36px 36px');
+    expect(style.backgroundPosition).toBe('3px 4px');
+    // One layer, the same running bond the export draws: a joint at 0 in the top course, at 18.5 below.
+    expect(style.backgroundImage).toContain('M0.5 0 V18 M18.5 18 V36');
+    expect(tile?.content).toContain('M0.5 0 V18 M18.5 18 V36');
+    expect(tile).toMatchObject({ width: 36, height: 36 });
+    expect(withIso.tabBackgroundStyle('bricks', OFF, '#fff', '#000', 1, 1.5).backgroundSize).toBe(
+      '54px 54px',
+    );
+    expect(
+      withIso.tabBackgroundStyle('bricks', OFF, '#fff', '#000', 1, 1, 0.5).backgroundSize,
+    ).toBe('18px 18px');
+    // 10% would draw it at 3.6px; it doubles three times instead.
+    expect(
+      withIso.tabBackgroundStyle('bricks', OFF, '#fff', '#000', 1, 1, 0.1).backgroundSize,
+    ).toBe(`${36 * 0.8}px ${36 * 0.8}px`);
+  });
+
   it('scales the tile content with the pattern size', () => {
     expect(withIso.backgroundPatternTile('lines', '#000', 1, 2)?.content).toMatch(
       /^<g transform='scale\(2\)'>/,

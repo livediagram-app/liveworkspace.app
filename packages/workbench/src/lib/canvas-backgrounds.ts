@@ -169,6 +169,19 @@ function crosshatchBg(stroke: string): string {
   );
 }
 
+// Running-bond bricks: two courses 18 high, a joint at the left of the top course and half a brick
+// along in the bottom one. Lines sit half a pixel in so the 1px strokes draw crisp, as the export's do.
+const BRICKS_PATH = 'M0 0.5 H36 M0 18.5 H36 M0.5 0 V18 M18.5 18 V36';
+
+function bricksBg(stroke: string): string {
+  const enc = stroke.replace(/#/g, '%23');
+  return (
+    "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'>" +
+    `<path d='${BRICKS_PATH}' stroke='${enc}' stroke-width='1' fill='none'/>` +
+    '</svg>")'
+  );
+}
+
 function wavesBg(stroke: string): string {
   const enc = stroke.replace(/#/g, '%23');
   // Sine wave tile: quadratic peaks/troughs across a 48-wide span
@@ -356,17 +369,15 @@ export function createCanvasBackgrounds<P extends string>({
           backgroundPosition: `${px}px ${py}px`,
         };
       case 'bricks':
-        // Staggered horizontal lines + alternating vertical separators
-        // give a brick masonry impression without an SVG. Even rows
-        // use full-cell separators; we fake the staggered offset by
-        // tiling at 2x the cell height.
+        // Running-bond bricks: one SVG tile two courses high (36x36), the
+        // second course's joints half a brick along, the same tile the
+        // export draws (backgroundPatternTile). Being one tile, it scales
+        // with the pattern size and the zoom, and thins like the rest.
         return {
           ...base,
-          backgroundImage:
-            `repeating-linear-gradient(0deg, ${fadedPatternColor} 0 1px, transparent 1px 18px), ` +
-            `repeating-linear-gradient(90deg, ${fadedPatternColor} 0 1px, transparent 1px 36px)`,
-          backgroundSize: '36px 18px',
-          backgroundPosition: `${px}px ${py}px, ${(px + 18) % 36}px ${py}px`,
+          backgroundImage: bricksBg(fadedPatternColor),
+          backgroundSize: '36px 36px',
+          backgroundPosition: `${px}px ${py}px`,
         };
       case 'isometric':
         // Isometric rhombi: two ~30° diagonals corner-to-corner in a
@@ -513,7 +524,7 @@ export function createCanvasBackgrounds<P extends string>({
           return {
             w: 36,
             h: 36,
-            inner: `<path d='M0 0.5 H36 M0 18.5 H36 M0.5 0 V18 M18.5 18 V36' stroke='${c}' stroke-width='1' fill='none'/>`,
+            inner: `<path d='${BRICKS_PATH}' stroke='${c}' stroke-width='1' fill='none'/>`,
           };
         case 'engineering':
           // Fine 24px minor grid (lighter) + a bolder major line every 120px.
