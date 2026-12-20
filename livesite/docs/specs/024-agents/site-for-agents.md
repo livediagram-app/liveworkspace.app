@@ -1,0 +1,167 @@
+# Sites for agents
+
+How an agent (the MCP tools and the CLI's verbs, [Agents](README.md)) reads and changes a site's model: its pages
+and routes, the sections on them, the header and footer, breakpoint overrides, the Theme, connected content and
+Publish ([The site model](../030-site/site-model.md)). Whatever a person does to a site in the editor, an agent can
+do through these, with the same rules, and the people with the site open see it arrive at once.
+
+The bar: an agent asked to "make a site for my bakery with a menu page, in a dark theme, and publish it" does it in
+three or four calls, never told a change worked when the site does not show it.
+
+## Domain language
+
+| Term            | Means                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| **site view**   | The compact text an agent reads a site as: pages with routes, sections, theme, connected sources, publishing |
+| **site change** | One entry of a `change_site` call (`add_page`, `add_section`, `theme`, ...), applied to the site in order    |
+| **page ref**    | How a change names a page: its id, its route (`/menu`), its title (case aside) or its place (`2`)            |
+| **section ref** | How a change names a section: its id, or `header` / `footer` for the site-wide ones                          |
+| **node**        | One node of a section's tree (`SiteNode`), named by its id as the detailed site view prints it               |
+
+Words: every text an agent reads calls the item a **site**, a route's page a **page**, never a design or a document
+([MCP server](../015-api/mcp-server.md#415a-words-a-site)).
+
+## The front doors
+
+- **MCP**: `read_design` with `view: "site"` (the default for a tab that holds a site), `change_site` and
+  `publish_site` ([MCP server](../015-api/mcp-server.md#49h-the-site-tools)); `create_design` takes `site` to start
+  the new site from a template, blank or a description. The one MCP lists them as `read_site` (its view `site`),
+  `change_site`, `publish_site` and `create_site`.
+- **CLI**: `site outline`, `site change`, `site start` and `site publish` ([CLI](../015-api/cli.md)).
+- Both read the stored tab (`GET /api/designs/:id/tabs/:tabId`), change it through one api route,
+  `POST /api/designs/:id/tabs/:tabId/site`, and publish through the Publish panel's own routes
+  (`/api/designs/:id/publish`). The route runs one pure engine (`@livesite/edit-operations` `applySiteChanges`)
+  over the model's own edit functions, the same ones the editor calls (`@livesite/design/site` `edit.ts` and
+  `theme-edit.ts`, `@livesite/templates/site` for the Section Library, templates and Connect Content). There is no
+  second copy of an edit.
+
+## Which tab
+
+A site rides on its tab (`Tab.site`), and a site's first tab is its site. Each call takes an optional `tabId` (an id,
+or a name one tab alone has); absent, the first tab. A tab with no site answers `no_site` on every change but
+`start`, naming `start`.
+
+## The site view
+
+`read_design` `view: "site"` and `site outline` print the site as text, fitted to `budget` tokens (8,000 by
+default, as every view). Built from the stored tab by `siteView` (`@livesite/design-views`), with the publish state
+beside it.
+
+- **Head**: the site's name, its page and section counts, the theme (preset, heading and body faces, weight,
+  scale, body size, the six palette colours, shape, motion, Dark Mode for Visitors) and whether every contrast pair
+  passes, else each failing pair with its ratio.
+- **Publishing**: the state (`never`, `live`, `unpublished`, `suspended`, `taken-down`), the address, how many
+  changes the live site is behind, and whether the caller may publish and manage; `publishing off` where the
+  deployment has none, and nothing for a Viewer (the status is a Participant's).
+- **Header and footer**: each with its section id, variant and wordmark.
+- **Pages**, in order: place, id, route, title, `home`, `nav: off`, `noindex`, then each section on one line: its
+  place, id, `kind.variant` (or `custom`), its key text (the heading, else the first words, cut to 60 characters),
+  how many items it holds, `component` for a component's use, `connected <app> "<name>"` for a connected section, and
+  `overrides` when any node holds a Tablet or Phone override.
+- **Checks**: route problems (`checkRoutes`), and the variants an agent may add, by kind, once (`hero.split`,
+  `hero.centered`, ...), so a first `add_section` needs no other read.
+- **Detail**: `ref` names a page (a page ref) or a section (a section ref): that part alone, each section's node tree
+  one node a line, indented: id, type, slot name, its words or picture address, its text style, and each override as
+  `tablet {...}` / `phone {...}`. The ids are what `set_node` takes.
+- **Budget**: past it, the sections' key text goes first, then pages are summarised (`… 12 more pages`), and a line
+  says how to read the rest (`ref`). A detail is cut by its nodes in order, with the same line.
+- A `ref` that names nothing answers an error naming the pages and the header and footer.
+
+## `change_site`
+
+Up to **50** site changes in order, each to the site as the ones before it left it, written as **one** edit: the
+tab is written once at the revision read and the room is sent one `tab-meta` op carrying the site and its
+`siteSteps`, so the people with the site open see the whole batch at once, and a section one of them changed
+meanwhile stays theirs ([The site model](../030-site/site-model.md) "Where it lives"). A refused change stops the
+batch and nothing is written; the answer names the change (1 first) and why.
+
+| Change              | Fields                                                                                                                                                       | Does, as the editor does it                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `start`             | `template?`, `blank?`, `describe?`, `name?`, `replace?`                                                                                                      | Start a Site: a template's site, a blank one, or one described in words (through Describe It); on a tab with a site only with `replace: true` |
+| `add_page`          | `title`, `route?`, `at?`, `nav?`, `sections?`                                                                                                                | A page after the last (or at place `at`), its route from its title unless given; `sections` its first sections, as `add_section` takes them   |
+| `set_page`          | `page`, `title?`, `route?`, `home?`, `nav?`, `description?`, `noIndex?`                                                                                      | The Pages panel's and Page Settings' edits; `home: true` makes it the home page (`/`), the old home page taking a route from its title        |
+| `move_page`         | `page`, `to`                                                                                                                                                 | The page to place `to` (1 first): the Pages panel's and the navigation's order                                                                |
+| `duplicate_page`    | `page`                                                                                                                                                       | A copy after it, every section copied                                                                                                         |
+| `remove_page`       | `page`                                                                                                                                                       | The page and its sections; never the last page; a removed home page hands `/` to the first                                                    |
+| `add_section`       | `page`, `variant`, `content?`, `at?`                                                                                                                         | A Section Library section on the page (at place `at`, else the end); a header or footer variant replaces the site's own, its words kept       |
+| `move_section`      | `section`, `to`, `page?`                                                                                                                                     | The section to place `to` among its page's (or `page`'s) sections                                                                             |
+| `duplicate_section` | `section`                                                                                                                                                    | A copy after it                                                                                                                               |
+| `remove_section`    | `section`                                                                                                                                                    | The section gone (the header or footer too)                                                                                                   |
+| `swap_section`      | `section`, `variant?`                                                                                                                                        | Swap Layout: its kind's next variant, or the one named, keeping every word and picture (what the layout has no place for kept hidden)         |
+| `fill_section`      | `section`, `content`                                                                                                                                         | Its words and pictures by role (heading, body, items, ...), laid over what it holds and built again in its own variant                        |
+| `set_node`          | `section`, `node`, `props`, `at?`                                                                                                                            | The Design panel: `props` written at Desktop (the base), or as an override at `tablet` or `phone`; a `null` clears one                        |
+| `reset_node`        | `section`, `node`, `at`, `keys`                                                                                                                              | Reset to Desktop: each key's override at `tablet` or `phone` removed                                                                          |
+| `theme`             | `preset?`, `heading?`, `body?`, `headingWeight?`, `capitals?`, `scale?`, `baseSize?`, `palette?`, `locks?`, `shape?`, `motion?`, `darkMode?`, `fixContrast?` | Theme Studio: a preset first (locked roles kept, Dark Mode kept), then each field as its control sets it; `fixContrast` is Fix All            |
+| `settings`          | `name?`, `description?`, `language?`                                                                                                                         | The site's settings                                                                                                                           |
+| `connect`           | `section`, `source`, `postsUnder?`                                                                                                                           | Connect Content: the link written onto a connected section of the same kind; an Articles link with `postsUnder` gets its post page            |
+| `disconnect`        | `section`                                                                                                                                                    | Disconnect: the link taken off; the section becomes an ordinary one of the site's own kinds holding its own words                             |
+
+- **Naming**: a page ref reads an id first, then a route, then a place, then a title; a section ref an id, then
+  `header` or `footer`. An unknown one is refused (`page_unknown`, `section_unknown`, `node_unknown`) naming what is
+  there. A page or section a change in the same call added is named by the id its line answered, or by the
+  `"@new"` of the latest added (`"page": "@new"`), so a page and its sections are made in one call.
+- **Variants**: ids from the Section Library (`hero.split`); an unknown one is refused (`variant_unknown`) naming
+  the kind's variants when the kind is right, else the kinds. A connected kind's variant (`articles.*`) adds the
+  section drawn with sample content until `connect` links it.
+- **Content** (`content`, `fill_section`, `add_section`): the Section Library's `SectionContent`: `eyebrow`,
+  `heading`, `body`, `note`, `brand`, `image {src, alt}`, `buttons [{text, page | url | email}]`, `items [{title,
+text, meta, image, icon, points, button}]`, `fields [{title, meta}]`. A button's `page` is a page ref and becomes
+  a link to that page; `url` an https address; a picture's `src` an https address. Words over the model's limits are
+  refused (`too_long`), never cut silently.
+- **Props** (`set_node`): the node props of the model (`NodeProps`), checked by its own reader (`parseProps`): a key
+  the model does not know, or a value its reader would drop, is refused (`prop_invalid`) naming the key and what it
+  takes. Colours are a palette role (`{"token": "accent"}`) or `{"hex": "#rrggbb"}`; a link is `{"page": <page
+ref>}`, `{"url"}`, `{"email"}` or `{"section": <id>}`. A section showing a component edits the component, so
+  every page that shows it changes, as in the editor.
+- **Routes**: `route` is checked by the model's rules (`checkRoute`), refused (`route_invalid`) with the rule's own
+  words; the home page keeps `/` (only `home` moves it).
+- **Theme**: `preset` an id from `THEME_PRESETS` (`warm-craft`, `night`, ...); `heading`/`body` a `SITE_FONTS` id;
+  `headingWeight` one the face has; `scale` 1.125 to 1.75; `baseSize` 15 to 20; `palette` some of the six roles as
+  `#rrggbb`; `locks` the roles Shuffle keeps; `shape` `square|soft|round`; `motion` `none|calm|lively|snappy`;
+  `darkMode` `off|system|always`. A value off its list is refused (`theme_invalid`) naming the list. After a theme
+  change the answer says whether every pair passes, and names each pair that does not, with its ratio.
+- **Connect**: `source` is `{ kind, itemId, name, ... }` as the section's link stores it (`parseSource`): an
+  Articles source `show` and `count`, a Form source `tabId` and `code`, a Designs source `tabId` and `pages`; the item
+  is found with the source app's own tools (the one MCP's `find_items`). The link is written as Connect Content
+  writes it; the content is read when the site is drawn and when it is published, with the reader's own access.
+- **Start**: `template` one of `SITE_TEMPLATES` (`bakery`, `saas`, `architect`, `event`, `journal`, `personal`); `describe` up to 600 characters, sent
+  through `POST /api/site-ai` (purpose `site`) by the tool, whose reply the route reads with the same reader the
+  editor uses (`parseDescribedSite`) and builds (`siteFromDescription`): the same AI rules, credits and refusals
+  as Describe It. `name` names a blank site (else the site's own name).
+- **Limits**: the model's (`SITE_LIMITS`: 60 pages, 600 sections, 400 nodes a section): a change past one is refused
+  (`limit`), never silently skipped.
+
+The answer: `{ tabId, rev, lines, pages, checks, url }`: a line a change (`+ page p3k… /menu "Menu"`, `+ section s9…
+hero.split on /`, `~ theme Night`, `- section s2…`), every page with its id, route, title and section count, and the
+checks (route problems, contrast).
+
+## `publish_site`
+
+`{ designId, name?, unpublish? }`. Publishes the site as the Publish panel's **Publish** does
+(`POST /api/designs/:id/publish`, `name` the address's name on a first publish, else the suggested one), or with
+`unpublish: true` takes it down (`POST …/publish/unpublish`). The answer is the publish state: `state`, the
+`address` (`https://<name>.livesite.app`), the changes behind, and any warnings; a publish the checks stop answers
+its problems (each route and why). The publish reads a connected section's source as the person publishing, so a
+site with connected sections publishes only from the editor while an API token cannot read another app's items
+(the index's delegated reads stop at the app's own items); the problem says so.
+
+## Share roles
+
+| Role                  | May                                                                        |
+| --------------------- | -------------------------------------------------------------------------- |
+| Editor                | Read the site view; every change; publish (signed in)                      |
+| Editor, owner or team | Unpublish too (the Publish panel's **manage**: a grant with no share code) |
+| Participant           | Read the site view and the publish state; no change (`403`)                |
+| Viewer                | Read the site view; no publish state, no change (`403`)                    |
+| Read-only token       | Read only: every change and publish is refused (`read_only_token`)         |
+
+The route gates as the Pages route does (`gateEdit` on the tab, the index's grant); the publish routes keep their
+own gates. Role tests: `apps/api/src/routes/tab-site-route.test.ts`.
+
+## Performance and limits
+
+- One change call is one read of the tab, one write at its revision (a lost race repeats once from the read, then
+  answers `tab_busy`), and one room op.
+- The site view and every answer stay within their budgets: the answer lists pages, never section trees.
+- Parsing is defensive and bounded: the body is capped as every api body, the changes at 50, every string at the
+  model's limits; no regular expression with a nested repeat reads typed text.

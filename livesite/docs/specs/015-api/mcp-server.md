@@ -226,7 +226,8 @@ browser. The api reports the one MCP as its `oauthIssuer` (`OAUTH_ISSUER` in `ap
 ## 4. Tools
 
 Seventeen tools: fifteen for sites and their gallery, one for pages ([§4.9d](#49d-the-pages-tools)) and one for components
-([§4.9e](#49e-the-components-tool)). The search/view capability is two tools (find, then read); create,
+([§4.9e](#49e-the-components-tool)), and the two site tools that change a site's model and publish it
+([§4.9h](#49h-the-site-tools)). The search/view capability is two tools (find, then read); create,
 add_tab, and update are separate because their inputs and intent differ;
 list_templates exposes the template catalogue ([§4.5](#45-list_templates)), search_icons the icon catalogue
 ([§4.5a](#45a-search_icons)), list_images the user's image gallery ([§4.5b](#45b-list_images)), and
@@ -832,6 +833,26 @@ this is how a tab's theme changes later (`update_design` keeps the tab's theme).
 - Answers `{ designId, tabs: [{ tabId, name, rev }], lines, url }`, a line a tab (`Restyled tab "Logos": theme forest,
 finish sketch.`). A tab refused stops the call, naming it; the tabs before it stay restyled and are listed.
 
+### 4.9h The site tools
+
+A site's model, its pages and routes, sections, header and footer, breakpoint overrides, Theme, connected content and
+Publish, as [Sites for agents](../024-agents/site-for-agents.md) defines it, over `packages/agent-verbs/src/site/`
+(the calls both doors share) and `apps/mcp/src/site-tools.ts`.
+
+- **Reading**: `read_design` with `view: "site"` prints the site view (its `ref` names one page or section for its
+  node tree); a tab that holds a site reads as it by default. Read-only, any role that may open the site.
+- **`change_site`** (destructive, as it removes pages and sections): `{ designId, tabId?, changes }`, up to 50 site
+  changes in order as one edit (`start`, `add_page`, `set_page`, `move_page`, `duplicate_page`, `remove_page`,
+  `add_section`, `move_section`, `duplicate_section`, `remove_section`, `swap_section`, `fill_section`, `set_node`,
+  `reset_node`, `theme`, `settings`, `connect`, `disconnect`), through `POST /api/designs/:id/tabs/:tabId/site`.
+  Answers `{ designId, tabId, rev, lines, pages, checks, url }`. A refusal names the change and writes nothing.
+- **`publish_site`** (destructive: it makes the site public, or takes it down): `{ designId, name?, unpublish? }`
+  through the Publish panel's routes; answers the publish state and address.
+- **`create_design`** takes `site` (`{ template? , blank?, describe? }`): the new site's first tab is started as
+  `change_site`'s `start` starts one.
+- Under the one MCP these are `read_site`, `change_site`, `publish_site` and `create_site`: the names already say
+  site, so the fold leaves them as they are.
+
 ### 4.10 Prompts (discoverability)
 
 Registered MCP **prompts**: pre-canned templates a client surfaces as slash
@@ -972,8 +993,8 @@ output field's description, refusals and hints) calls the item a **site** and de
 work on: a site's tabs hold its pages, wireframe pages framed as the device of a breakpoint (Desktop a browser,
 Tablet a tablet, Phone a phone), in the tab's theme, built from elements and components. What livesite cut (logo,
 photo and 3D model pages, slides) is never offered. A site's routes, its sections from the Section Library, its
-Theme Studio theme, connected content and Publish are the editor's: no tool reads or writes them yet, and the
-instructions say so rather than describe them as tools.
+Theme Studio theme, connected content and Publish are read with `read_design`'s `site` view and changed with
+`change_site` and `publish_site` ([§4.9h](#49h-the-site-tools)).
 
 The contract keeps the fork's noun: tool **names** (`create_design`, `find_designs`, `read_design`), the `designId`
 parameter, JSON fields (`{ design }`, `archived: "design"`) and the api's `/api/designs` paths. The package does not

@@ -153,6 +153,14 @@ editor shows is what publishes (`site/render-page.ts`):
 characters, titles of 80, a text of 4,000. `parseSite` (`site/parse.ts`) reads a stored site defensively: an unknown
 node type, a malformed colour or an out-of-range number is dropped to its default, never thrown.
 
+## Agents
+
+An agent reads the whole model as the site view and changes it through `change_site`, one batch of the editor's own
+edits written as one room op; it publishes through the Publish panel's routes
+([Sites for agents](../024-agents/site-for-agents.md)). The edit functions the editor and the agents share live in
+this package (`site/edit.ts`, `site/theme-edit.ts`) and in `@livesite/templates/site` (the Section Library,
+templates, Connect Content and Disconnect), never in an app.
+
 ## Share roles
 
 | Role        | May                                                                         |
