@@ -141,12 +141,15 @@ export function postHtml(
   const back = ctx.listHref
     ? `<p class="ls-cx-back"><a href="${escapeHtml(ctx.listHref)}">All Posts</a></p>`
     : '';
-  const cover = coverHtml(
-    article,
-    'ls-cx-cover ls-cx-cover-lg',
-    { ...ctx, sectionId: section.id, docsBase: '', docsFront: '', h1: false },
-    true,
-  );
+  // A cover the writing draws in a row of pictures isn't drawn again above it.
+  const cover = article.coverInBody
+    ? ''
+    : coverHtml(
+        article,
+        'ls-cx-cover ls-cx-cover-lg',
+        { ...ctx, sectionId: section.id, docsBase: '', docsFront: '', h1: false },
+        true,
+      );
   return `<article class="ls-sec ls-cx-post" id="s-${escapeHtml(section.id)}" data-section="${escapeHtml(section.id)}" data-connected="articles"><div class="ls-in">${back}<header class="ls-cx-post-head"><h1 class="ls-text ls-t-h1">${escapeHtml(article.title)}</h1>${metaHtml(article, true)}</header>${cover}<div class="ls-prose">${article.html}</div></div></article>`;
 }
 

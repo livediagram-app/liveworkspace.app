@@ -78,22 +78,36 @@ connected section's **Change Source**.
   "This plan has no published form. Publish one in liveplanner first."; a form that is closed says so under its
   choices, and the site draws it closed.
 - Keyboard: the search field leads; the list is a listbox driven from it (arrow keys move, Enter picks), and Escape
-  closes the sheet with nothing changed. On a phone the bottom sheet is the editor's own (the phone drawer), which
+  closes the sheet with nothing changed wherever focus is: in the sheet, on the canvas, or nowhere after a click on
+  its preview. The press is the sheet's alone (the shared `useEscape`, in the capture phase), so it never also clears
+  the canvas selection, and an input method choosing a word keeps it open. On a phone the bottom sheet is the editor's own (the phone drawer), which
   holds focus while open.
 
 ## On the canvas
 
 - A connected section draws its **real content**, read live as the person looking can read it, in the site's theme,
   at every breakpoint. While the first read runs it draws skeleton blocks of the same shape.
-- It carries a **Live** badge ("Live · livedocuments" with a green dot, in the section's top-left corner, drawn by
-  the editor's frame only). What it read is **not edited in place** (it has no nodes to type into); its own heading
+- It carries a **Live** badge in the section's top-left corner, drawn by the editor's frame only: a pill with the
+  source app's logo (the shared Living Prism), a green dot and **Live**, as a live embed's name row shows its app's
+  logo and Live. It is white with green words in the light appearance and slate with mint words in the dark one. What it read is **not edited in place** (it has no nodes to type into); its own heading
   is the person's and is edited as any words are. The section toolbar offers **Edit in livedocuments** (the source,
   a new tab), **Refresh**, **Change Source** and **Disconnect** in place of Swap Layout and Save as Component.
 - The Design panel shows **From** for a connected section: the source's logo, its name and **Live** in green (a
   failed read: "Couldn't Read" in amber, with the reason and Try Again), then the kind's own choices (the same as
   the sheet's, each written at once), and Edit in, Refresh, Change Source and Disconnect.
-- **Disconnect** takes the link off, one undo step: the section stays, saying it isn't connected, until it is
-  connected again or deleted; the post page stays until removed.
+- **Disconnect** takes the link off, one undo step, and turns the section into an ordinary section of the site holding
+  what it last showed, ready to edit: its id, page, heading and look (background, colours, border, spacing) stay.
+  - **Articles**: the posts it listed as cards (Grid for Latest 3, Grid and Featured and List, Index Rows for List),
+    each with its title, date and author, and first words. Each card keeps a picture frame to fill: an article's
+    pictures stay the article's.
+  - **Docs**: the page tree as links, each top-level page a heading-sized link with the pages under it beneath. A
+    link points nowhere yet (the docs pages went with the source) until the person points it at a page.
+  - **Forms**: a note with the form's heading and words, "Fill it in on its own page.", and an **Open the Form**
+    button to the form's public link in liveplanner (`/form/<code>`).
+  - **Designs**: a gallery of the design's pages by name, each a frame to put a picture in.
+  - A section whose source was never read (or whose read failed) keeps its own words alone.
+  - A toast says so, naming the source ("“Journal” disconnected. Its posts are cards you can edit."), with **Undo**.
+  - The post page stays until removed; with no posts to fill it, a publish leaves it out with a note.
 - A post page (`/journal/[slug]`) draws the section's newest post on the canvas, between the header and the page's
   own sections, where each post goes when published.
 - A read is kept for the page load and shared by every frame and section with the same source. **Refresh** reads
@@ -110,7 +124,25 @@ connected section's **Change Source**.
 - **A post** (`<route>/<slug>`): the site's header, then the article (title as the page's one `<h1>`, the date,
   the author, the reading time "4 min read", the cover, the body), then the post page's own sections, then the
   footer. The body is the article's writing in the site's theme typography: headings, paragraphs, lists, quotes,
-  code, tables, contents and footnotes.
+  code, tables, contents, footnotes and its pictures.
+- **Pictures in the writing**: each zone of the article that holds pictures and nothing else (livedocuments'
+  article-pages.md "Zones") is a figure in the post, where the writing places it, laid out as livedocuments lays it:
+  - **Full width**: an In Line zone at the text's full width (nine tenths of an A4 page's text width or more) runs
+    the post's column.
+  - **Inset**: a narrower In Line zone keeps its width, never wider than the column, aligned left, centre or right
+    as the zone is.
+  - **Side by side**: a Wrap Left or Wrap Right zone floats at that side of the writing, which runs down beside it,
+    at most half the column; on a phone it stands on its own line at full width. A zone holding several pictures
+    draws them in a row, left to right as they stand, stacked on a phone.
+  - **Captions**: a picture's hero caption (its title and line) and its credit (a picture from Image search: its
+    words, linked to its source) are the figure's caption. A picture with neither has no caption.
+  - Each is served as the site's own pictures are (publishing.md "Pictures"): read through the media service at
+    publish, as the person publishing may see it in that article, offered at its widths with `srcset` and `sizes`,
+    its width and height written so nothing shifts, loaded lazily (the cover is the post's one eager picture), and
+    its words the picture's own description in the article (no description: the build's "has no description"
+    warning). The shape the article shows it in (a crop to its box) is kept. A zone holding anything but pictures
+    (a chart, a drawing, shapes) is left out, as is a picture of no gallery.
+  - A docs page's pictures are drawn the same way.
 - **The slug** is made from the title (`Spring Menu Notes` -> `spring-menu-notes`), unique among the section's
   posts (`-2`, `-3`); it changes when the title does.
 - **Date** is when the article was first made; **author** is its owner's name as the platform shows it;
@@ -172,8 +204,20 @@ connected section's **Change Source**.
   (blueprint reads-and-publish.md).
 - A source that can't be read stops the publish with the section's page and words ("The Journal section on
   /journal couldn't read Changelog. Open it, or disconnect the section."), and nothing goes live.
-- **Changes to publish** counts each connected source whose content changed since the live build once, beside the
-  site's own changes ([Publishing](../040-publishing/publishing.md) "Changes to publish").
+- A change in a source reaches the site only when the site is published: the site's owner chooses when their site
+  changes. The editor makes a waiting change plain, by comparing what it reads now with the version each section's
+  source had in the live build (`PublishStatus.connected`, by section id); a source not read yet is not known to have
+  changed.
+  - **Changes to publish** (the Publish pill's dot and count, and the status line) counts each connected source whose
+    content changed since the live build once, however many sections show it, beside the site's own changes
+    ([Publishing](../040-publishing/publishing.md) "Changes to publish").
+  - The Publish sheet lists them under **Updated Since You Published**: each source's app logo, its name, "Updated in
+    livedocuments since you published" (and how many sections show it, when more than one), and **Show**, which
+    closes the sheet and selects the section on the canvas.
+  - On the canvas each such section carries a second pill beside its Live badge, amber: "Updated in livedocuments
+    since you published" (the source's own app). The Design panel's From says the same, with **Publish to Show
+    It**, which opens the Publish sheet.
+  - After the publish, the live build's versions match the reads, and all three go.
 - Publishing makes what a connected section shows public at every address of the site. Connecting says so
   ("Publishing makes it public" above).
 - **Shown on**: the source app does not yet show "Shown on <site>". Recording the back reference needs a new table
@@ -183,7 +227,7 @@ connected section's **Change Source**.
 
 A post and a docs page stay under 60 KB of HTML and CSS together, as every page does
 ([Publishing](../040-publishing/publishing.md) "Budgets"); the build's tests hold a long article and a 64-page
-knowledgebase's page under it. The docs search and form scripts are each under 2 KB gzipped, on the pages that use
+knowledgebase's page under it, and a post with six pictures in its writing. The docs search and form scripts are each under 2 KB gzipped, on the pages that use
 them only.
 
 ## Share roles
@@ -197,8 +241,8 @@ them only.
 ## Not yet
 
 - **Shown on <site>** in the source app: an index table of `(source item, site)` pairs, written at publish.
-- **Pictures inside an article's writing**: a zone's picture needs the source app's page layout to find; the post
-  shows the cover, and the follow-up is a source-app read that answers a zone's pictures.
+- **Charts and drawings inside an article's writing**: a zone holding anything but pictures needs the source app's
+  renderer; the post leaves it out.
 - **Tags**: livedocuments articles carry none, so the list filters by folder only.
 - **Republish when the source changes**: a publish takes the current content; changes are counted, not pushed.
 - **Sheets as data** (a chart's numbers from a liveplanner sheet, the approved desktop's Data tab "Bars From"): live

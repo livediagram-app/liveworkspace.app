@@ -16,6 +16,9 @@ import { useSite } from '../useSite';
 import { connectSection, postsRouteProblem, postsUnderOf } from './connect-actions';
 import { draftFrom, draftSource, type ConnectDraft } from './connect-draft';
 import { useSourceState } from './connected-store';
+import { updatedWords } from './connected-words';
+import { openPublish } from '@/components/publish/publish-store';
+import { useChangedSourcesToPublish } from '@/components/publish/usePublishStatus';
 import { ShowOptions } from './ShowOptions';
 import { useConnectedActions } from './useConnectedActions';
 
@@ -54,6 +57,7 @@ function Linked({
   const { site, commit } = useSite();
   const state = useSourceState(source);
   const failed = !!state && typeof state === 'object' && 'error' in state;
+  const updated = useChangedSourcesToPublish().some((c) => c.sectionIds.includes(section.id));
   const postsUnder = site ? (postsUnderOf(site, source) ?? '/journal') : '/journal';
   const [draft, setDraft] = useState<ConnectDraft>(() => draftFrom(source, postsUnder));
   if (!site) return null;
@@ -98,6 +102,14 @@ function Linked({
           {failed ? state.error : null}{' '}
           <button type="button" onClick={actions.refresh} className={LINK}>
             Try Again
+          </button>
+        </p>
+      ) : null}
+      {updated && !failed ? (
+        <p className="mb-3 text-xs text-amber-800 dark:text-amber-200">
+          {updatedWords(kind)}.{' '}
+          <button type="button" onClick={() => openPublish()} className={LINK}>
+            Publish to Show It
           </button>
         </p>
       ) : null}

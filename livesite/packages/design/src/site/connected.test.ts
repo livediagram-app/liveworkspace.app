@@ -172,6 +172,21 @@ describe('drawing', () => {
     expect(post.title).toBe('What We Are Baking This Winter | Harbour & Hearth');
     expect(post.description).toMatch(/^The ovens run hotter/);
     expect(post.css).toContain('.ls-prose');
+    // The writing's pictures, laid out by the prose rules; the cover drawn once above them.
+    expect(post.html).toContain('class="zone zone-picture align-center wrap-right"');
+    expect(post.html.match(/ls-cx-cover-lg/g)).toHaveLength(1);
+    expect(post.css).toContain('.ls-prose .wrap-right{float:right');
+    // On a phone a picture beside the writing goes full width under it, outranking its float and its own width.
+    expect(post.css).toMatch(
+      /@container [^{]+\(max-width: \d+px\)\{[^]*\.ls-prose \.zone:is\(\.wrap-left,\.wrap-right\)\{float:none;width:100%;max-width:100%/,
+    );
+    const oven = renderSitePage(s, 'post', {
+      connected: { sa: content },
+      item: { sectionId: 'sa', itemId: 'doc_new_oven' },
+    });
+    // Its cover is the first of a row of pictures in its writing: drawn there, not again above.
+    expect(oven.html).not.toContain('ls-cx-cover-lg');
+    expect(oven.html).toContain('<span class="pics">');
   });
 
   for (const show of ['latest', 'list', 'featured'] as const) {

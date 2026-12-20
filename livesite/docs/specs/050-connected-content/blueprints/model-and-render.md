@@ -63,6 +63,7 @@ type ConnectedArticle = {
   updatedAt;
   author: string | null;
   cover: { src: string; alt: string } | null;
+  pictures?: string[]; // the addresses its writing's figures draw, when it has any
 };
 type ConnectedDocsPage = {
   id;
@@ -124,6 +125,16 @@ type ConnectedContent =
 
 `version` is a short hash of what the content draws (`contentVersion`), which the changes count compares. HTML in
 `html` is `articleHtml`'s: every text escaped, every attribute its own, links only to web addresses.
+
+A zone of pictures is drawn by `figures.ts` (`zoneFiguresOf(tab, flow)`, `figureHtml`), handed to `articleHtml` as its
+`ZoneFigure`. A zone's elements are those whose centre stands in it, as livedocuments reads them; the reader has no
+page layout, so each page's place on the canvas is found from its object zones, whose one element stands exactly
+where the zone does. The figure uses the platform's published-figure vocabulary (liveknowledge's
+`published-media.ts`): `<figure class="zone zone-picture align-<left|center|right> [zone-full] [wrap-<left|right>]">`
+(`zone-pictures` for several), each picture `<span class="pic" style="aspect-ratio:w/h">` around its `<img>`
+(`/api/images/<id>?d=<item>`, plus `&t=<tab>` for a knowledgebase page; `alt`, `width`, `height`, `sizes`,
+`loading="lazy"`), then a `<figcaption>` of the hero caption and the credit. An inset or wrapped figure carries its
+width as `--fig-w`. `.ls-prose` (connected-css.ts) lays them out.
 
 ## Drawing (`renderSitePage`, `renderSectionHtml`)
 

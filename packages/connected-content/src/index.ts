@@ -7,4 +7,6 @@ export * from './docs';
 export * from './forms';
 export * from './slug';
 export * from './version';
+export * from './figures';
 export { FIXTURE_COVER, fixtureReader } from './fixtures';
+export { fixturePicture, FIXTURE_PICTURE_IDS } from './fixture-pictures';

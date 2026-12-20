@@ -158,6 +158,15 @@ describe('the reader', () => {
     expect(c.version).toMatch(/^[0-9a-f]{8}$/);
   });
 
+  it('answers the pictures an article or a knowledgebase page places, read with the grant', async () => {
+    const { reader, calls } = world();
+    expect(await reader.pictureIds('doc1')).toEqual(['img_abcdefghij']);
+    // A knowledgebase page has no cover: only its writing's pictures, and this one has none.
+    expect(await reader.pictureIds('kb', 'a')).toEqual([]);
+    const page = calls.find((x) => x.path === '/api/documents/kb/tabs/a')!;
+    expect(new Headers(page.init?.headers).get('X-Index-Grant')).toBe('g-kb');
+  });
+
   it('lists article documents and the folders that hold them, leaving out the Trash and other pages', async () => {
     const { reader } = world();
     const rows = await reader.list('articles');

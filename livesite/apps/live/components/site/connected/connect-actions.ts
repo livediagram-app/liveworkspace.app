@@ -5,6 +5,7 @@ import {
   HOME_ROUTE,
   SITE_LIMITS,
   checkRoute,
+  isConnected,
   isConnectedKind,
   replaceSection,
   siteId,
@@ -13,6 +14,8 @@ import {
   type Site,
   type SitePage,
 } from '@livesite/design/site';
+import type { ConnectedContent } from '@liveworkspace/connected-content';
+import { disconnectedSection, type DisconnectLinks } from './disconnect';
 
 /** The route an Articles section's posts go under by default: its own page's, or `/journal` on the home page. */
 export function defaultPostsRoute(site: Pick<Site, 'pages'>, pageId: string): string {
@@ -70,12 +73,17 @@ export function connectSection(
   return replaceSection(next, sectionId, { ...section, source: link });
 }
 
-/** The link taken off: the section stays, saying it isn't connected, and the post page stays until removed. */
-export function disconnectSection(site: Site, sectionId: string): Site {
+/** The link taken off: the section becomes an ordinary one holding `content`, what it last showed
+ *  (disconnect.ts), and the post page stays until removed. */
+export function disconnectSection(
+  site: Site,
+  sectionId: string,
+  content: ConnectedContent | null,
+  links: DisconnectLinks,
+): Site {
   const section = site.sections.find((s) => s.id === sectionId);
-  if (!section?.source) return site;
-  const { source: _gone, ...rest } = section;
-  return replaceSection(site, sectionId, rest);
+  if (!section || !isConnected(section)) return site;
+  return replaceSection(site, sectionId, disconnectedSection(section, content, links));
 }
 
 /** The posts route a section's link names now, or null. */

@@ -12,7 +12,7 @@ import { sqliteD1 } from '../src/test-sqlite-d1';
 import { RegistryCore } from '../src/publish/registry-core';
 import { nodeRegistrySql } from '../src/publish/testing';
 import { publishSite, publishStatus, type RegistryApi } from '../src/publish/publish-service';
-import { fixtureReader } from '@liveworkspace/connected-content';
+import { fixturePicture, fixtureReader } from '@liveworkspace/connected-content';
 import { withConnectedSections } from './connected-fixture-site';
 
 const connected = process.argv.includes('--connected');
@@ -74,7 +74,11 @@ try {
     now: Date.now,
     fetch: globalThis.fetch.bind(globalThis),
     pictures: {
-      media: async () => null,
+      // The fixed sources' pictures (an article's writing), as the media service would answer them.
+      media: async (id: string) => {
+        const bytes = connected ? await fixturePicture(id) : null;
+        return bytes ? { owner: 'user_local', bytes } : null;
+      },
       owners: new Set(['user_local']),
       placed: new Set<string>(),
     },

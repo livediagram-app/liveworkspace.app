@@ -4,7 +4,11 @@
 // (docs/specs/050-connected-content/connected-content.md "Publishing"), read from the editor's own live reads.
 import { useMemo } from 'react';
 import type { PublishStatus } from '@livesite/api-schema';
-import { useConnectedChanges } from '../site/connected/connected-store';
+import {
+  useChangedSources,
+  useConnectedChanges,
+  type ChangedSource,
+} from '../site/connected/connected-store';
 import { useSite } from '../site/useSite';
 import { usePublishState } from './publish-store';
 
@@ -20,3 +24,13 @@ export function usePublishStatus(): PublishStatus | null {
     [status, sources],
   );
 }
+
+/** The connected sources changed since the last publish, while the site is live: what the Publish sheet lists. */
+export function useChangedSourcesToPublish(): readonly ChangedSource[] {
+  const status = usePublishState((s) => s.status);
+  const { site } = useSite();
+  const list = useChangedSources(site, status?.connected);
+  return status?.state === 'live' ? list : NONE;
+}
+
+const NONE: readonly ChangedSource[] = [];

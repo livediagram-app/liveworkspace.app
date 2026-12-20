@@ -19,6 +19,8 @@ import {
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { renderEditorPage, type ConnectedReads } from './site-render-cache';
 import { useConnectedReads } from './connected/useConnectedReads';
+import type { UpdatedSection } from './connected/live-badge';
+import { useChangedSourcesToPublish } from '../publish/usePublishStatus';
 import { SiteFrame, loadSiteFonts, type FramePick } from './SiteFrame';
 import { setSiteEditor, useSiteEditor } from './site-editor-store';
 import { useSite } from './useSite';
@@ -197,6 +199,13 @@ function PageRow(props: {
   const { site, pageId, frames, zoom, connected } = props;
   const page = site.pages.find((p) => p.id === pageId)!;
   const scheme = useSiteEditor((s) => s.scheme);
+  // Sections whose source changed since the last publish say so on the canvas (connected-content.md "Publishing").
+  const changed = useChangedSourcesToPublish();
+  const updated = useMemo<UpdatedSection[]>(
+    () =>
+      changed.flatMap((c) => c.sectionIds.map((sectionId) => ({ sectionId, kind: c.source.kind }))),
+    [changed],
+  );
   const render = useMemo(
     () => renderEditorPage(site, pageId, connected, scheme),
     [site, pageId, connected, scheme],
@@ -258,6 +267,7 @@ function PageRow(props: {
                 render={render}
                 breakpoint={bp}
                 width={BREAKPOINT_WIDTHS[bp]}
+                updated={updated}
                 selectedSection={props.selection?.sectionId ?? null}
                 selectedNode={props.selection?.nodeId ?? null}
                 editingNode={bp === props.pickedFrame ? props.editing : null}

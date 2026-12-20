@@ -3,6 +3,7 @@
 // hands in the tree and the tabs it read.
 import { articleHtml } from '@liveworkspace/article/article-html';
 import { articleFlowOf } from './articles';
+import { pictureSrc, writingFigures } from './figures';
 import { slugOf } from './slug';
 import { CONNECTED_LIMITS, type ConnectedDocsPage } from './types';
 
@@ -34,10 +35,12 @@ export function docsTree(rows: readonly TreeRow[]): TreeRow[] {
   return out;
 }
 
-/** Each page with its writing. A page whose tab couldn't be read draws with no words. */
+/** Each page with its writing and its pictures (read as the knowledgebase `itemId`'s). A page whose tab couldn't be
+ *  read draws with no words. */
 export function docsPagesOf(
   rows: readonly TreeRow[],
   tabs: ReadonlyMap<string, object>,
+  itemId: string,
 ): ConnectedDocsPage[] {
   const taken = new Set<string>();
   const slugs = new Map<string, string>();
@@ -49,12 +52,18 @@ export function docsPagesOf(
   return rows.map((row) => {
     const tab = tabs.get(row.tab);
     const flow = tab ? articleFlowOf(tab) : null;
+    const figures =
+      tab && flow ? writingFigures(tab, flow, (id) => pictureSrc(id, itemId, row.tab)) : null;
     // A page link goes to that page's docs page when it is one of the site's, else its words stay.
     const writing = flow
-      ? articleHtml(flow.blocks, (tabId) => {
-          const slug = slugs.get(tabId);
-          return slug ? `${DOCS_LINK_BASE}${slug}` : null;
-        })
+      ? articleHtml(
+          flow.blocks,
+          (tabId) => {
+            const slug = slugs.get(tabId);
+            return slug ? `${DOCS_LINK_BASE}${slug}` : null;
+          },
+          figures?.figure,
+        )
       : { html: '', text: '', description: '' };
     return {
       id: row.tab,
@@ -66,6 +75,7 @@ export function docsPagesOf(
       text: writing.text,
       description: writing.description,
       updatedAt: typeof row.updatedAt === 'number' ? row.updatedAt : 0,
+      ...(figures?.pictures.length ? { pictures: [...new Set(figures.pictures)] } : {}),
     };
   });
 }

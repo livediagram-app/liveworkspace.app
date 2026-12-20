@@ -5,6 +5,7 @@
 // public, then Connect: the link (and an Articles section's post page) as one undo step.
 import { useEffect, useMemo, useState } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
+import { useEscape } from '@liveworkspace/ui';
 import { isConnectedKind, type Site, type SiteSection } from '@livesite/design/site';
 import { kindLabel } from '@livesite/templates/site';
 import type { ListedSource } from '@liveworkspace/connected-content';
@@ -58,6 +59,9 @@ function Sheet({
   const [answered, setAnswered] = useState<{ key: string; error: string | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const patch = (p: Partial<ConnectDraft>) => setDraft((d) => ({ ...d, ...p }));
+  // Escape closes the sheet wherever focus is: in it, on the canvas, or nowhere after a click on its preview. It is
+  // the sheet's alone, ahead of the editor's own Escape (which would clear the selection), as a popover's is.
+  useEscape(onClose, { capture: true, stopPropagation: true });
 
   // A plan's forms or a design's pages, once one is picked.
   const pickedId = draft.picked?.itemId ?? null;
@@ -167,12 +171,7 @@ function Sheet({
         </div>
       }
     >
-      <div
-        className="flex flex-col gap-4 px-4 py-4"
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') onClose();
-        }}
-      >
+      <div className="flex flex-col gap-4 px-4 py-4">
         <div className="flex items-start gap-3">
           <BrandMark app={KIND_APP[kind]} className="mt-0.5 size-6 shrink-0" />
           <p className="text-sm text-slate-600 dark:text-slate-300">

@@ -296,9 +296,20 @@ describe('publishing connected content', () => {
     };
   };
 
-  it('reads each source as the person publishing and builds its posts', async () => {
+  it('reads each source as the person publishing and builds its posts, pictures and all', async () => {
     const { pc, objects, status } = setUp(withJournal());
     pc.connected = fixtureReader();
+    // The articles' pictures are their author's, not the site owner's: the read proved the publisher may show them.
+    const fetched: string[] = [];
+    const own = pc.pictures.media;
+    pc.pictures = {
+      ...pc.pictures,
+      media: async (id) => {
+        if (!id.startsWith('fx_')) return own(id);
+        fetched.push(id);
+        return { owner: 'user_author', bytes: pngHeader(1600, 1068) };
+      },
+    };
     const steps: string[] = [];
     const done = await publishSite(
       pc,
@@ -311,6 +322,19 @@ describe('publishing connected content', () => {
     const keys = [...objects.keys()].filter((k) => k.includes(done.buildId));
     expect(keys.some((k) => k.endsWith('/journal/meet-the-new-oven/index.html'))).toBe(true);
     expect(keys.some((k) => k.endsWith('/journal/feed.xml'))).toBe(true);
+    expect(fetched.sort()).toEqual([
+      'fx_baker',
+      'fx_buns',
+      'fx_oven_door',
+      'fx_oven_loaves',
+      'fx_rye',
+    ]);
+    const post = keys.find((k) =>
+      k.endsWith('/journal/what-we-are-baking-this-winter/index.html'),
+    )!;
+    const html = new TextDecoder().decode(objects.get(post)!.body);
+    expect(html).toContain('alt="A tray of six cardamom buns"');
+    expect(html).not.toContain('/api/images/');
     const after = await status();
     expect(Object.keys(after.connected ?? {})).toEqual(['sn']);
   });

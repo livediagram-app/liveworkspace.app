@@ -196,7 +196,8 @@ export function rewritePictures(
     const widths = widthsFor(asset);
     const srcWidth = widths.includes(SRC_WIDTH) ? SRC_WIDTH : widths[widths.length - 1]!;
     const srcset = widths.map((w) => `${mediaPath(asset.sha, w)} ${w}w`).join(', ');
-    const size = (nodeId && sizes.get(nodeId)) || '100vw';
+    // A node's place in its section's layout, else the renderer's own `sizes` (a picture in an article's writing).
+    const size = (nodeId && sizes.get(nodeId)) || tag.attrs.get('sizes') || '100vw';
     const href = mediaPath(asset.sha, srcWidth);
     if (hero) preload = { srcset, sizes: size, href };
     // Keep the renderer's own attributes (class, data-node, alt) and replace the ones a picture's loading sets.

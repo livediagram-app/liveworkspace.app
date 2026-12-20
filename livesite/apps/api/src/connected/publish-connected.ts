@@ -1,7 +1,8 @@
 // A publish's connected content (docs/specs/050-connected-content/connected-content.md "Publishing", blueprint
 // publish-api.md step 3): every connected source on a published page read again, as the person publishing, before
 // anything is built. A source that can't be read stops the publish with the section's page and the reason; nothing
-// goes live. The covers it read are pictures the site may publish, as the design's own placed pictures are.
+// goes live. The covers and the writing's pictures it read are pictures the site may publish, as the design's own
+// placed pictures are.
 import {
   isConnected,
   isCollectionRoute,
@@ -36,7 +37,7 @@ export function publishedConnected(site: Site): ConnectedSection[] {
 export type ConnectedRead = {
   content: Record<string, ConnectedContent>;
   problems: PublishProblem[];
-  /** The picture addresses the content draws (article covers). */
+  /** The picture addresses the content draws: article covers, and the pictures in articles' and docs pages' writing. */
   pictures: string[];
 };
 
@@ -68,9 +69,16 @@ export async function readConnected(
     try {
       const read = await reader.read({ ...section.source, name: section.source.name });
       content[section.id] = read;
+      const add = (src: string) => {
+        if (!src.startsWith('data:')) pictures.add(src);
+      };
       if (read.kind === 'articles')
-        for (const a of read.articles)
-          if (a.cover && !a.cover.src.startsWith('data:')) pictures.add(a.cover.src);
+        for (const a of read.articles) {
+          if (a.cover) add(a.cover.src);
+          for (const src of a.pictures ?? []) add(src);
+        }
+      if (read.kind === 'docs')
+        for (const p of read.pages) for (const src of p.pictures ?? []) add(src);
     } catch (err) {
       stop(
         err instanceof ReadFailure

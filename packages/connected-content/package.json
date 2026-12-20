@@ -19,7 +19,8 @@
   },
   "dependencies": {
     "@liveworkspace/article": "workspace:*",
-    "@liveworkspace/media": "workspace:*"
+    "@liveworkspace/media": "workspace:*",
+    "@liveworkspace/model-core": "workspace:^"
   },
   "devDependencies": {
     "@liveworkspace/oxlint-config": "workspace:*",

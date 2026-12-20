@@ -68,6 +68,26 @@ export function publicSentence(source: Pick<SectionSource, 'kind'> & { folder?: 
   return `Publishing shows ${what} to anyone who visits the site.`;
 }
 
+/** A source changed since the last publish, as the canvas and the Publish sheet say it. */
+export function updatedWords(kind: ConnectedSectionKind): string {
+  return `Updated in ${KIND_APP[kind]} since you published`;
+}
+
+/** The toast Disconnect shows: the source by name, and what the section became. */
+export function disconnectToast(source: Pick<SectionSource, 'kind' | 'name'>): string {
+  const name = source.name.trim();
+  const shown = name.length > 40 ? `${name.slice(0, 39).trimEnd()}…` : name;
+  const what =
+    source.kind === 'articles'
+      ? 'Its posts are cards you can edit.'
+      : source.kind === 'docs'
+        ? 'Its pages are links you can edit.'
+        : source.kind === 'form'
+          ? 'It points to the form’s own page.'
+          : 'Its pages are a gallery to fill.';
+  return `${shown ? `“${shown}”` : 'The section'} disconnected. ${what}`;
+}
+
 /** The app's own address here (its live, staging or local origin). */
 export function appHome(kind: ConnectedSectionKind): string {
   return siteUrlHere(siteOfApp(KIND_APP[kind]));
