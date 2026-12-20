@@ -13,7 +13,7 @@ export const metadata = helpMetadata({
 
 A site holds its pages, and each page has a **route**: the path it is served at on the published site. `/` is the home page, `/menu` the menu, `/our-story` the story.
 
-The canvas shows one page at a time, the one you pick in the **Pages** sidebar, at the breakpoint you choose (see [Breakpoints and Overrides](/help/site/breakpoints-and-overrides/)).
+The canvas shows one page at a time, the one you pick in the **Pages** sidebar, on the device you choose (see [Breakpoints and Overrides](/help/site/breakpoints-and-overrides/)).
 
 <Figure caption="The Pages sidebar: the site map by route, a page inside another under it, and Add Page under them.">
   <PagesAndRoutesScene />
@@ -21,9 +21,9 @@ The canvas shows one page at a time, the one you pick in the **Pages** sidebar, 
 
 ## The Pages Sidebar
 
-The **Pages** sidebar down the left of the editor is your site's map. **Home** is at the top, and a page sits inside the page its route starts with: `/services/repairs` under `/services`. Each row shows the page's title and route, a small number for its place in the header's navigation, or a struck-through eye when it is left out. Press a page to show it.
+The **Pages** sidebar down the left of the editor is your site's map. **Home** is at the top, and a page sits inside the page its route starts with: `/services/repairs` under `/services`. Each row is one line: the page's icon, its title and the last part of its route in a quieter tone (`/repairs`), with the full route when you point at it. The header's navigation lists the pages in this order; a page left out of it shows a struck-through eye in place of its route. Press a page to show it. The sidebar's head reads **Pages** with how many there are, then **Add Page** and **Collapse Pages**.
 
-- **Add Page**, under the list, asks for a title and suggests a route from it: **Our Story** becomes `/our-story`, and `-2`, `-3` are added when that route is taken. **Add Page Inside**, in a page's **More** menu, adds one inside it.
+- **Add Page**, at the top of the sidebar and under the list, asks for a title and suggests a route from it: **Our Story** becomes `/our-story`, and `-2`, `-3` are added when that route is taken. **Add Page Inside**, in a page's **More** menu, adds one inside it.
 - **Reorder** by dragging a page up or down among the pages beside it, or with **Move Up** and **Move Down** (Alt and the arrow keys). The order is the navigation's order.
 - **Nest** by dropping a page on the middle of another, or with **Move Into Page Above** and **Move Out** (Alt and the right or left arrow). Its route, and those of the pages inside it, change to match.
 - **More** also holds **Page Settings** (title, route and search description), **Rename** (F2), **Set as Home Page**, **Duplicate**, **Hide from Navigation** and **Delete**, which you can undo from the message that follows.
