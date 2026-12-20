@@ -4,7 +4,7 @@
 // look and behave as the other editors' do (a floating card on a desktop, a bottom sheet on a phone).
 import type { ReactNode } from 'react';
 import { HoverCard } from '@livesite/ui';
-import { DialogCloseButton } from '@liveworkspace/ui';
+import { HeaderCloseWell } from '@liveworkspace/ui';
 import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/PhoneDrawer';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import {
@@ -78,7 +78,7 @@ export function SitePanel({
         {title}
       </h2>
       {actions}
-      <DialogCloseButton label={`Close ${title}`} onClick={onClose} />
+      <HeaderCloseWell closeLabel={`Close ${title}`} onClose={onClose} />
     </div>
   );
   if (phone) {

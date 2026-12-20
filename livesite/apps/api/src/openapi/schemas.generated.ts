@@ -5246,6 +5246,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "description": "Longest line, in characters (a readable measure).",
         "type": "number"
       },
+      "nowrap": {
+        "description": "Kept on one line, never broken (a price, a date, a short label beside a title).",
+        "type": "boolean"
+      },
       "padding": {
         "$ref": "#/components/schemas/SpaceToken"
       },
