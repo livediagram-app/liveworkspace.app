@@ -9,7 +9,7 @@ editor: it runs in the api's Durable Object and in Vitest alike.
 | File                 | Exports                                                                                                             |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `src/types.ts`       | `BuildInput`, `BuildAssets`, `ImageAsset`, `FontFile`, `BuildFile`, `BuildManifest`, `BuildProblem`, `SiteRenderer` |
-| `src/build.ts`       | `buildSite(input): Promise<BuildResult>`: the pages in their documents, the site files, each page measured          |
+| `src/build.ts`       | `buildSite(input): Promise<BuildResult>`: each page as its HTML file, the site files, each page measured            |
 | `src/draw.ts`        | Pages: each drawn by the renderer, pictures rewritten, unsafe links dropped, styles hoisted, and its checks         |
 | `src/assets.ts`      | Assets: the site sheet and each page's own, the favicon, the heading face's preload, the social card                |
 | `src/files.ts`       | A build file's types and cache classes                                                                              |
