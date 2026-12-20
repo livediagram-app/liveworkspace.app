@@ -12,7 +12,7 @@ import {
 import type { StoredDesign, StoredTab } from './stored';
 
 // A site's own flows end to end (docs/specs/004-interface-design/site-editor.md, docs/specs/030-site): Start a Site
-// from a template and blank, Theme Studio, the Section Library, a breakpoint's own setting and the Pages panel's
+// from a template and blank, Theme Studio, the category bar's section flyouts, a breakpoint's own setting and the Pages panel's
 // order. Each is read back from the api, so what is checked is what was saved, not only what is drawn.
 
 // The site the design's first tab holds, as saved.
@@ -46,7 +46,13 @@ async function saved(page: Page, ok: (site: Site) => boolean): Promise<Site> {
 }
 
 const pageRows = (page: Page) => page.locator('[data-site-page]');
-const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Site' });
+const bar = (page: Page) => page.getByRole('toolbar', { name: 'Sections' });
+const flyout = (page: Page) => page.locator('[data-category-flyout]');
+// A kind's flyout on the category bar, then its first card: added after the selection, else at the page's end.
+async function addFromBar(page: Page, kind: string) {
+  await bar(page).getByRole('button', { name: kind, exact: true }).click();
+  await flyout(page).locator('[data-flyout-item]').first().click();
+}
 const onPage = (site: Site, pageId: string) => site.sections.filter((s) => s.pageId === pageId);
 
 // The background the first page's Desktop frame paints: its site root's, inside the frame's shadow root.
@@ -120,16 +126,21 @@ test.describe('a site', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test('switches theme in Theme Studio as one undo step', async ({ page, pageErrors }) => {
+  test('switches theme from the Theme flyout as one undo step', async ({ page, pageErrors }) => {
     await startSite(page, { blank: true });
     const before = await saved(page, () => true);
     await expect.poll(() => frameBackground(page)).toBe(hexToRgb(before.theme.palette.background));
-    await toolbar(page).getByRole('button', { name: 'Theme', exact: true }).click();
-    const studio = page.getByRole('region', { name: 'Theme Studio' });
-    await expect(studio).toBeVisible();
-    const night = studio.getByRole('button', { name: /^Night:/ });
-    await night.click();
+    const theme = bar(page).getByRole('button', { name: 'Theme', exact: true });
+    await theme.click();
+    await flyout(page)
+      .getByRole('button', { name: /^Night:/ })
+      .click();
+    // A preset applied closes the flyout; open again, Night is the one pressed.
+    await expect(flyout(page)).toHaveCount(0);
+    await theme.click();
+    const night = flyout(page).getByRole('button', { name: /^Night:/ });
     await expect(night).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
     const after = await saved(page, (s) => s.theme.preset === 'night');
     expect(after.theme.palette.background).not.toBe(before.theme.palette.background);
     // The frames take the new palette: the site's root in the frame paints the theme's background.
@@ -139,20 +150,33 @@ test.describe('a site', () => {
     await page.getByLabel('Undo', { exact: true }).click();
     await saved(page, (s) => s.theme.preset === before.theme.preset);
     await expect.poll(() => frameBackground(page)).toBe(hexToRgb(before.theme.palette.background));
-    await expect(night).toHaveAttribute('aria-pressed', 'false');
+    await theme.click();
+    await expect(flyout(page).getByRole('button', { name: /^Night:/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    // Fine-Tune's Palette opens Theme Studio at its Palette.
+    await flyout(page)
+      .getByRole('button', { name: /^Palette:/ })
+      .click();
+    await expect(page.getByRole('region', { name: 'Theme Studio' })).toBeVisible();
     expectNoPageErrors(pageErrors);
   });
 
-  test('adds a section from the Section Library and selects it', async ({ page, pageErrors }) => {
+  test("adds a section from the category bar's flyout and selects it", async ({
+    page,
+    pageErrors,
+  }) => {
     await startSite(page, { blank: true });
     const before = await saved(page, () => true);
     const home = before.pages[0]!.id;
-    await page.getByTestId('site-add-section').click();
-    const library = page.getByRole('region', { name: 'Section Library' });
-    await expect(library).toBeVisible();
-    // It opens on Hero; every tile is drawn in the site's own theme.
-    const tile = library.getByRole('button', { name: /^Insert / }).first();
-    await tile.click();
+    // The page chip names the page new sections land on.
+    await expect(page.locator('[data-site-page-chip]')).toHaveAttribute(
+      'aria-label',
+      /^Pages, on /,
+    );
+    await addFromBar(page, 'Hero');
+    await expect(flyout(page)).toHaveCount(0);
     const after = await saved(
       page,
       (s) => onPage(s, home).length === onPage(before, home).length + 1,
@@ -174,12 +198,7 @@ test.describe('a site', () => {
   }) => {
     await startSite(page, { blank: true });
     const home = (await saved(page, () => true)).pages[0]!.id;
-    await page.getByTestId('site-add-section').click();
-    await page
-      .getByRole('region', { name: 'Section Library' })
-      .getByRole('button', { name: /^Insert / })
-      .first()
-      .click();
+    await addFromBar(page, 'Hero');
     const withHero = await saved(page, (s) => onPage(s, home).length === 1);
     const hero = onPage(withHero, home)[0]!;
     const design = page.getByRole('region', { name: 'Design' });
@@ -225,7 +244,7 @@ test.describe('a site', () => {
     const before = await saved(page, (s) => s.pages.length > 2);
     const second = before.pages[1]!;
     const third = before.pages[2]!;
-    await toolbar(page).getByRole('button', { name: 'Pages', exact: true }).click();
+    await page.locator('[data-site-page-chip]').click();
     const panel = page.getByRole('region', { name: 'Pages' });
     await expect(panel).toBeVisible();
     // Open the second page's settings and move it down one.

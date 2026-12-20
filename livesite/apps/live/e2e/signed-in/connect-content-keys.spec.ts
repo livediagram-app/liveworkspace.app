@@ -11,13 +11,13 @@ import { freshUserId, installSession } from './session';
 const sheet = (page: Page) => page.getByRole('region', { name: 'Connect Content' });
 
 async function insertArticles(page: Page) {
-  await page.getByTestId('site-add-section').click();
-  const library = page.getByRole('region', { name: 'Section Library' });
-  await library.getByRole('tab', { name: /^Articles/ }).click();
-  await library
-    .getByRole('button', { name: /^Insert / })
-    .first()
+  // Articles lives in the category bar's More, under Connected.
+  await page
+    .getByRole('toolbar', { name: 'Sections' })
+    .getByRole('button', { name: 'More Categories' })
     .click();
+  await page.getByRole('menuitem', { name: 'Articles' }).click();
+  await page.locator('[data-category-flyout] [data-flyout-item]').first().click();
   await expect(sheet(page)).toBeVisible();
 }
 
