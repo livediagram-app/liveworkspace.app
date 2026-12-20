@@ -6,6 +6,7 @@ import {
   PresenceSelection,
 } from '@liveworkspace/help-site/art/illustrations/collaboration';
 import { ReleaseHold } from '@liveworkspace/help-site/art/illustrations/release-hold';
+import { SiteLiveCursors } from '@/editions/livesite/components/illustrations/editor';
 import {
   LiveCursors as DesignLiveCursors,
   PresenceSelection as DesignPresenceSelection,
@@ -79,7 +80,7 @@ If a cursor or its name is in the way of what you want to see, move your pointer
   app="livesite"
   caption="Everyone in a site sees each other's live cursors on its pages, and each tab shows the initials of who is on it."
 >
-  <DesignLiveCursors />
+  <SiteLiveCursors />
 </Figure>
 
 <Figure
@@ -105,17 +106,21 @@ If a cursor or its name is in the way of what you want to see, move your pointer
 
 ## Moving Things Together
 
-When someone moves something, you see it move as they do, and it settles where they let go.<NotFor app="liveplanner"> The same goes for dragging, resizing or reshaping<NotFor app="livehuddle">, with any arrows attached to it following along</NotFor>. If they press Escape halfway, it simply goes back.</NotFor><ForApps app="liveplanner"> Cards they move and fields they change update on your screen as they go.</ForApps>
+<NotFor app="livesite">When someone moves something, you see it move as they do, and it settles where they let go.</NotFor><ForApps app="livesite">When someone changes the site, you see it as they do: the words they type, a section they add, move or swap and a theme change show at once, in every frame of every page.</ForApps><NotFor app="liveplanner,livesite"> The same goes for dragging, resizing or reshaping<NotFor app="livehuddle">, with any arrows attached to it following along</NotFor>. If they press Escape halfway, it simply goes back.</NotFor><ForApps app="liveplanner"> Cards they move and fields they change update on your screen as they go.</ForApps>
 
-<AppNote app="livediagram,livedesign,livesite">
+<AppNote app="livediagram,livedesign">
   Editors can move anything, Participants any{' '}
   <Per
     livediagram="sticky note, image or mind-map node"
     livedesign="sticky or image"
-    livesite="sticky or image"
     all="sticky note, image or mind-map node"
   />{' '}
   plus what they added themselves, and Viewers nothing.
+</AppNote>
+
+<AppNote app="livesite">
+  Only Editors change a site: Participants and Viewers look at every page and breakpoint, and
+  Participants can comment.
 </AppNote>
 
 <AppNote app="livedocuments,livehuddle">
@@ -180,6 +185,8 @@ Desktop notifications need your browser's permission, which is only ever asked w
 
 </AppNote>
 
+<NotFor app="livesite">
+
 ## Seeing What Others Are Working On
 
 When someone selects something, you can tell, and it is gently locked for everyone else, so two people can't fight over the same thing at once.
@@ -196,7 +203,7 @@ A small disc with their initials appears on the element's top-left corner, so yo
 </Figure>
 
 <Figure
-  app="livedesign,livesite"
+  app="livedesign"
   caption="A teammate's selection is outlined in their colour and badged with their initials while they edit it."
 >
   <DesignPresenceSelection />
@@ -257,7 +264,7 @@ When that happens, it can be freed:
 <Step n={3}>Choose that row. The element frees up for everyone straight away.</Step>
 
 <Figure
-  app="livediagram,livedesign,liveplanner,all,livesite"
+  app="livediagram,livedesign,liveplanner,all"
   caption="Right-clicking an element a teammate is holding opens the In use menu, naming whose hold you would release."
 >
   <ReleaseHold />
@@ -295,6 +302,16 @@ When that happens, it can be freed:
   else holds it.
 </AppNote>
 
+</NotFor>
+
+<ForApps app="livesite">
+
+## Selecting Together
+
+A teammate's selection isn't shown on a site and nothing is locked while someone edits: two people can work on the same page at once, and each change shows at once, in every frame of every page. If two of you change the very same words, the later change wins, so look the page over after a busy session.
+
+</ForApps>
+
 ## Agents at Work
 
 An AI agent or a script working on a <Noun /> with an [API token](/help/account-and-data/api-tokens/) can show itself while it works. It appears as an avatar of its own, named after its owner ("Webber's Agent") in their colour and marked with a small star, on the tab it last read or changed:
@@ -304,11 +321,17 @@ An AI agent or a script working on a <Noun /> with an [API token](/help/account-
 
 Agents are listed in Collaborators, but they are not counted as people.
 
-<NotFor app="liveplanner,liveknowledge">
+<NotFor app="liveplanner,liveknowledge,livesite">
 
 **What it is looking at** is outlined with a thin ring in its owner's colour. The ring never locks anything: you can keep working on those elements. Agents can't be followed<ForApps app="livediagram,livehuddle">, and never hold the facilitator role</ForApps>.
 
 </NotFor>
+
+<ForApps app="livesite">
+
+Agents can't be followed.
+
+</ForApps>
 
 <ForApps app="livediagram,livedocuments,livedesign">
 

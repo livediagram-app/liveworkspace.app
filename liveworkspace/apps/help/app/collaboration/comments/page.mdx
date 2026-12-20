@@ -26,7 +26,7 @@ A comment is attached to the thing it is about, so the reader sees exactly what 
 
 <ForApps app="livediagram,livedocuments,livedesign,livesite">
 
-Because a thread lives on the element rather than inside its content, you can leave feedback on a draft without nudging anyone's shapes or arrows out of place.
+Because a thread lives on the element rather than inside its content, you can leave feedback on a draft without <Per livesite="changing the page" all="nudging anyone's shapes or arrows out of place" />.
 
 <Step n={1}>
   Right-click the element (or long-press it on a touch screen), open **Resources** (
@@ -42,13 +42,13 @@ Because a thread lives on the element rather than inside its content, you can le
     {' '}
     (once the element has a thread, the row shows its comment count and opens it)
   </ForApps>
-  . Every boxed element can carry a thread; arrows cannot. On a Participant link, the right-click
+  .<NotFor app="livesite"> Every boxed element can carry a thread; arrows cannot.</NotFor> On a Participant link, the right-click
   menu is a short list with **Add Comment** in it
   <ForApps app="livediagram,livedocuments">
     {' '}
     (it reads **View Comments** once the element has a thread)
   </ForApps>
-  <ForApps app="livediagram,livedesign,livesite">
+  <ForApps app="livediagram,livedesign">
     , or select the element and press **Add Comment** on its toolbar
   </ForApps>
   .
@@ -56,9 +56,9 @@ Because a thread lives on the element rather than inside its content, you can le
 
 <Step n={2}>
   Type your note in the **Comments** popover and press **Comment** (or **Ctrl+Enter**, **Cmd+Enter**
-  on a Mac). The element shows a small comment icon with the count near its top (or along its bottom
+  on a Mac). The element shows a small comment icon with the count near its top<NotFor app="livesite"> (or along its bottom
   edge, if you chose **Footer** for **Element Indicators** in Settings › Editor; **Off** hides it).
-  <NotFor app="livesite">See [Element Indicators](/help/canvas/element-indicators/).</NotFor>
+  See [Element Indicators](/help/canvas/element-indicators/)</NotFor>.
 </Step>
 
 <Step n={3}>

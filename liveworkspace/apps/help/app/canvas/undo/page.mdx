@@ -3,6 +3,7 @@ import { getSubArticles } from '@/lib/articles';
 import { helpMetadata } from '@/lib/seo';
 import { UndoStep } from '@liveworkspace/help-site/art/illustrations/undo-redo';
 import { UndoStep as DiagramUndoStep } from '@/editions/livediagram/components/illustrations/undo-redo';
+import { SiteUndoStep } from '@/editions/livesite/components/illustrations/editor';
 import { UndoStep as DesignUndoStep } from '@/editions/livedesign/components/illustrations/undo-redo';
 import { UndoStep as DocumentsUndoStep } from '@/editions/livedocuments/components/illustrations/history';
 import { UndoStep as HuddleUndoStep } from '@/editions/livehuddle/components/illustrations/floor-edits';
@@ -31,7 +32,7 @@ Undo takes back your most recent change. You can:
 - Click the **Undo** button at the left of the controls in the bottom-right corner of the canvas. It is greyed out when there is nothing to undo.
 - Open the search palette (**Cmd+K** or **Cmd+.**, **Ctrl** on Windows and Linux) and type **undo**. It is listed only when there is something to undo.
 
-A whole drag counts as a single step, so one undo takes you all the way back to before you started dragging. A slider drag, such as opacity or a shadow's blur, is one step too. Selecting something is not a change, so it never uses up a step.
+A whole drag counts as a single step, so one undo takes you all the way back to before you started dragging. <Per livesite="Typing into a field in the Design panel is one step too: your first keystroke marks it and leaving the field ends it, so one Undo takes back everything you typed there." all="A slider drag, such as opacity or a shadow's blur, is one step too." /> Selecting something is not a change, so it never uses up a step.
 
 <Figure
   app="liveplanner,all"
@@ -48,10 +49,17 @@ A whole drag counts as a single step, so one undo takes you all the way back to 
 </Figure>
 
 <Figure
-  app="livedesign,livesite"
+  app="livedesign"
   caption="Undo (Cmd or Ctrl plus Z) steps back your most recent change; the Undo button sits in the bottom-right corner."
 >
   <DesignUndoStep />
+</Figure>
+
+<Figure
+  app="livesite"
+  caption="Undo (Cmd or Ctrl plus Z) steps back your most recent change, here the Pricing section just added; the Undo button sits in the bottom-right corner."
+>
+  <SiteUndoStep />
 </Figure>
 
 <Figure
@@ -97,7 +105,7 @@ Viewers can't undo: the buttons are hidden and the shortcuts leave the <Noun /> 
 
 <NotFor app="livehuddle">
 
-Participants undo their own <Per livedocuments="text changes" all="changes" /> with the shortcuts and the buttons, though Undo is not in their search palette. In zen mode the buttons are hidden too, but the shortcuts still work. On a [locked tab](/help/tabs/locking-tabs/), Undo and Redo are off until the tab is unlocked.
+Participants undo their own <Per livedocuments="text changes" all="changes" /> with the shortcuts and the buttons, though Undo is not in their search palette. In zen mode the buttons are hidden too, but the shortcuts still work. <NotFor app="livesite">On a [locked tab](/help/tabs/locking-tabs/), Undo and Redo are off until the tab is unlocked.</NotFor>
 
 </NotFor>
 

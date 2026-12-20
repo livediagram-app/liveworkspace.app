@@ -2,6 +2,7 @@ import { ArticleLayout } from '@/components/ArticleLayout';
 import { helpMetadata } from '@/lib/seo';
 import { TabletLandscape as DocumentsTabletLandscape } from '@/editions/livedocuments/components/illustrations/devices';
 import { TabletEditor } from '@/editions/livediagram/components/illustrations/devices';
+import { SiteTabletEditor } from '@/editions/livesite/components/illustrations/editor';
 import { TabletLandscape as DesignTabletLandscape } from '@/editions/livedesign/components/illustrations/devices';
 import { TabletLandscape as HuddleTabletLandscape } from '@/editions/livehuddle/components/illustrations/devices';
 
@@ -72,10 +73,17 @@ strip](/help/palette/toolbar-layout/)'s tiles swipe sideways.
 </Figure>
 
 <Figure
-  app="livedesign,livesite"
+  app="livedesign"
   caption="A tablet has room for the full layout: the same Pages rail, palette strip and controls as a computer."
 >
   <DesignTabletLandscape />
+</Figure>
+
+<Figure
+  app="livesite"
+  caption="A tablet has room for the full layout: the same site toolbar, pages and corner controls as a computer."
+>
+  <SiteTabletEditor />
 </Figure>
 
 <Figure app="livehuddle" caption="A tablet held landscape gets the same layout as a computer.">
@@ -96,7 +104,7 @@ strip](/help/palette/toolbar-layout/)'s tiles swipe sideways.
   menu, and tap **Edit** to write. Rows in the tree are tall enough for a finger.
 </AppNote>
 
-<NotFor app="liveplanner,liveknowledge">
+<NotFor app="liveplanner,liveknowledge,livesite">
 
 However the tablet is held, pinch to zoom, tap to select, drag an element to move it, and press and hold for its menu. Drag handles get extra padding on touch so they are easy to hit.
 
@@ -135,11 +143,17 @@ Touch has no hover, so hover previews don't appear: a tap applies the change, an
 
 Pair a keyboard with your tablet and the <Per liveknowledge={<>keyboard shortcuts (listed under <strong>Keyboard</strong> in Settings)</>} all={<a href="/help/getting-started/keyboard-essentials/">keyboard shortcuts</a>} /> come back. Without a keyboard you can still do all of this with the on-screen controls; a keyboard just adds the faster way.
 
-<NotFor app="liveplanner,liveknowledge">
+<NotFor app="liveplanner,liveknowledge,livesite">
 
 A few things are built for a physical keyboard: **keyboard shortcuts** for tools and actions like undo, copy, and duplicate, and **held-key shortcuts**, like Shift to keep an element's proportions while resizing, or to add to a selection.
 
 </NotFor>
+
+<ForApps app="livesite">
+
+A few things are built for a physical keyboard: **keyboard shortcuts** such as **Alt+Up** and **Alt+Down** to move a section, **Cmd/Ctrl+D** to duplicate it and **Shift+S** to shuffle the look.
+
+</ForApps>
 
 <AppNote app="liveplanner">
   The shortcuts that come back are undo and redo, search, moving cards with the arrow keys, and the

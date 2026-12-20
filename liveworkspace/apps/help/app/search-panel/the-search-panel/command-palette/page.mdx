@@ -1,5 +1,6 @@
 import { ArticleLayout } from '@/components/ArticleLayout';
 import { helpMetadata } from '@/lib/seo';
+import { SiteCommandPalette } from '@/editions/livesite/components/illustrations/editor';
 import { SearchCommandPalette } from '@/editions/livediagram/components/illustrations/search-panel';
 import { SearchCommandPalette as LivedocumentsSearchCommandPalette } from '@/editions/livedocuments/components/illustrations/search-panel';
 import { SearchCommandPalette as LivehuddleSearchCommandPalette } from '@/editions/livehuddle/components/illustrations/search-panel';
@@ -35,8 +36,12 @@ The palette and search are one surface, so you can find a <Noun /> and run a com
 
 Start typing and matching commands appear in an **Actions** group, below any <Noun plural />, tabs or elements that also match. Click the one you want, or arrow down to it and press `Enter`. Commands match on their name and on a few related words. At most 10 actions show at once, so type a little more to narrow a long list.<ForApps app="livediagram"> Type several words and each one only has to appear somewhere: "export png" finds Export….</ForApps>
 
-<AppNote app="livedesign,livediagram,livedocuments,livesite">
+<AppNote app="livedesign,livediagram,livedocuments">
   "tidy" finds Auto Layout and "front" finds Bring to Front.
+</AppNote>
+
+<AppNote app="livesite">
+  "fit" finds Fit to Screen and "theme" finds Open Theme.
 </AppNote>
 
 <AppNote app="livehuddle">
@@ -57,7 +62,13 @@ Because the Actions group sits below the navigation groups, the preselected firs
 </NotFor>
 
 <Figure
-  app="livedesign,livediagram,livesite"
+  app="livesite"
+  caption="Typing a verb lists the matching actions; the first is preselected when nothing else matches."
+>
+  <SiteCommandPalette />
+</Figure>
+<Figure
+  app="livedesign,livediagram"
   caption="Typing a verb lists the matching actions; the first is preselected when nothing else matches."
 >
   <SearchCommandPalette />
@@ -102,7 +113,7 @@ On a <Per livedocuments={<a href="/help/canvas/locking/">locked tab</a>} all={<a
 </ForApps><ForApps app="livesite">
 
 - **History:** Undo and Redo, shown only when there's something to undo or redo.
-- **<Noun capital /> and tab:** Create New Tab, Rename Tab, Rename <Noun capital />, Delete <Noun capital />, Share <Noun capital /> (for the owner <Per livediagram="and the canvas's team members" livesite="or a member of the team whose library holds the site" livedocuments="or a member of the team whose library holds the document" all="or a member of its team" />, and not for a <Noun /> saved only in this browser)<ForApps app="livesite">, plus Renumber Steps when the tab holds <NotFor app="livesite">[step numbers](/help/palette/badges-and-step-numbers/)</NotFor><ForApps app="livesite">step numbers</ForApps></ForApps>.
+- **<Noun capital /> and tab:** Create New Tab, Rename Tab, Rename <Noun capital />, Delete <Noun capital />, Share <Noun capital /> (for the owner <Per livediagram="and the canvas's team members" livesite="or a member of the team whose library holds the site" livedocuments="or a member of the team whose library holds the document" all="or a member of its team" />, and not for a <Noun /> saved only in this browser).
 - **Dialogs:** Export…, Import…, Open Settings, and Keyboard Shortcuts.
 - **View:** Enter (or Exit) zen mode, Fit to Screen, and Collaborators, which opens the [list of people in the <Noun />](/help/collaboration/live-presence/#collaborators).
 
@@ -161,7 +172,7 @@ The palette still offers Enter or Exit zen mode, Fit to Screen, <ForApps app="li
 
 <Tip>
   Forgotten a shortcut? Open the palette with `⌘K`, type the first few letters of what you want to
-  do (like "export" or "layout"), and run it, no need to remember where it lives.
+  do (like "export" or <Per livesite={<>&quot;fit&quot;</>} all={<>&quot;layout&quot;</>} />), and run it, no need to remember where it lives.
 </Tip>
 
 </ArticleLayout>

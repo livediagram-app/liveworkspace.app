@@ -9,6 +9,7 @@ import {
   DesktopShortcuts as DocumentsDesktopShortcuts,
 } from '@/editions/livedocuments/components/illustrations/devices';
 import { DesktopEditor as DiagramDesktopEditor } from '@/editions/livediagram/components/illustrations/devices';
+import { SiteDesktopEditor } from '@/editions/livesite/components/illustrations/editor';
 import { DesktopEditor as DesignDesktopEditor } from '@/editions/livedesign/components/illustrations/devices';
 import { DesktopEditor as HuddleDesktopEditor } from '@/editions/livehuddle/components/illustrations/devices';
 
@@ -75,10 +76,17 @@ Columns show side by side, cards show at the size the board is set to, and a das
 </Figure>
 
 <Figure
-  app="livedesign,livesite"
+  app="livedesign"
   caption="On a computer the whole editor is on screen at once: the Pages rail, the palette strip, your pages, the corner controls and the bottom bar."
 >
   <DesignDesktopEditor />
+</Figure>
+
+<Figure
+  app="livesite"
+  caption="On a computer the whole editor is on screen at once: the site toolbar, your pages at Desktop, Tablet and Phone, the corner controls and the tab bar."
+>
+  <SiteDesktopEditor />
 </Figure>
 
 <Figure app="livehuddle" caption="On a computer: the full editor, every card and bar in its place.">
@@ -105,11 +113,18 @@ A mouse and keyboard unlock the fastest ways to work:
     a **Keyboard** category that lists every shortcut.
   </ForApps>
 
-<ForApps app="livediagram,livedesign,livedocuments,livehuddle,livesite">
+<ForApps app="livediagram,livedesign,livedocuments,livehuddle">
 
 - **Hold Shift** while resizing to keep an element's proportions, and **Shift-click** to add or remove elements from a selection.
 - **Drag a box** across empty canvas to select several elements at once.
 - **Hold Space and drag**, drag with the middle mouse button, or scroll (two fingers on a trackpad) to move around; hold Ctrl (or Cmd) and scroll, or pinch on a trackpad, to zoom.
+
+</ForApps>
+
+<ForApps app="livesite">
+
+- **Hold Space and drag**, drag with the middle mouse button, or scroll (two fingers on a trackpad) to move around; hold Ctrl (or Cmd) and scroll, or pinch on a trackpad, to zoom.
+- **Drag a page** in the **Pages** panel to a new place in the list, and press **Alt+Up** or **Alt+Down** to move the selected section.
 
 </ForApps>
 
@@ -122,7 +137,7 @@ A mouse and keyboard unlock the fastest ways to work:
 </AppNote>
 
 <Figure
-  app="livediagram,livedesign,livehuddle,livesite"
+  app="livediagram,livedesign,livehuddle"
   caption="A keyboard gives you the quickest controls, with shortcuts for common actions and held keys for resizing and selecting."
 >
   <DesktopShortcuts />
@@ -137,7 +152,7 @@ A mouse and keyboard unlock the fastest ways to work:
 
 ## Right-Click and Hover
 
-Right-click <NotFor app="liveknowledge">any element, tab, or empty space</NotFor><ForApps app="liveknowledge">a page in the page tree</ForApps> to open its menu of formatting and actions. Resting the pointer on a button for half a second shows a tooltip naming it; some controls explain themselves at once with a hover card. Keyboard focus shows either straight away, and Escape hides it.
+Right-click <NotFor app="liveknowledge,livesite">any element, tab, or empty space</NotFor><ForApps app="liveknowledge">a page in the page tree</ForApps><ForApps app="livesite">a tab in the tab bar</ForApps> to open its menu<NotFor app="livesite"> of formatting and actions</NotFor>. Resting the pointer on a button for half a second shows a tooltip naming it; some controls explain themselves at once with a hover card. Keyboard focus shows either straight away, and Escape hides it.
 
 <ForApps app="livediagram,livedocuments,livedesign,livehuddle">
 

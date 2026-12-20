@@ -28,7 +28,7 @@ The **search panel** is the fastest way to get anywhere in <AppName />. It is on
 
 <NotFor app="livediagram,liveknowledge">
 
-The same panel finds a <Noun /> from the Explorer and <Per liveplanner="a tab inside the plan you have open" all="an element on the canvas" />.<ForApps app="livedesign,livedocuments,livehuddle,livesite"> In the editor it can act on the canvas too.</ForApps>
+The same panel finds a <Noun /> from the Explorer and <Per liveplanner="a tab inside the plan you have open" livesite="a tab inside the site you have open" all="an element on the canvas" />.<ForApps app="livedesign,livedocuments,livehuddle"> In the editor it can act on the canvas too.</ForApps><ForApps app="livesite"> In the editor it can run commands too.</ForApps>
 
 </NotFor>
 
@@ -97,12 +97,12 @@ Actions, settings and help articles also match on related words, and when you ty
 - **<Per livedesign={<a href="/help/search-panel/the-search-panel/search-designs/">Designs</a>} livesite={<a href="/help/search-panel/the-search-panel/search-designs/">Sites</a>} liveplanner={<a href="/help/search-panel/the-search-panel/search-projects/">Plans</a>} all={<a href="/help/search-panel/the-search-panel/search-documents/"><Noun plural capital /></a>} />**: your <Noun plural /><NotFor app="livediagram,liveplanner"> and your teams'</NotFor>, by name.
 - **[Teams](/help/search-panel/the-search-panel/search-teams/)**: the teams you belong to, when you are signed in.
 - **Every App**: once you type, what you can open anywhere in liveworkspace that the groups above miss, such as a <Noun /> shared with you<Per livediagram=", your teams' canvases" all="" /> or work in another app. Each is marked with its app's logo and name in the app's colour, and picking one opens it in its own app.
-- **<NotFor app="livesite">[<Per liveplanner="Tabs, Boards and Cards" all="Tabs and Elements" />](/help/search-panel/the-search-panel/search-tabs-and-elements/)</NotFor><ForApps app="livesite">Tabs</ForApps>** of the <Noun /> you have open<Per liveplanner={<>: a card by its number (<code>12</code>, <code>#12</code> or <code>WI-12</code>), its card type's prefix (<code>WI</code>) or the words of its title</>} livehuddle="" all=", including text inside table cells" />.
-- Then **Actions**, <NotFor app="liveplanner">**Add to canvas**, </NotFor>**Settings** and **Help** (see below).
+- **<NotFor app="livesite">[<Per liveplanner="Tabs, Boards and Cards" all="Tabs and Elements" />](/help/search-panel/the-search-panel/search-tabs-and-elements/)</NotFor><ForApps app="livesite">Tabs</ForApps>** of the <Noun /> you have open<Per liveplanner={<>: a card by its number (<code>12</code>, <code>#12</code> or <code>WI-12</code>), its card type's prefix (<code>WI</code>) or the words of its title</>} livehuddle="" livesite="" all=", including text inside table cells" />.
+- Then **Actions**, <NotFor app="liveplanner,livesite">**Add to canvas**, </NotFor>**Settings** and **Help** (see below).
 
-The results come in this order: **<Noun plural capital />**, **Teams**, **Every App**, **Tabs**, <Per liveplanner={<><strong>Boards</strong>, <strong>Cards</strong></>} all={<strong>Elements</strong>} />, then **Actions**, <Per liveplanner="" all={<><strong>Add to canvas</strong>, </>} />**Settings** and **Help**.
+The results come in this order: **<Noun plural capital />**, **Teams**, **Every App**, **Tabs**<Per liveplanner={<>, <strong>Boards</strong>, <strong>Cards</strong></>} livesite="" all={<>, <strong>Elements</strong></>} />, then **Actions**, <Per liveplanner="" livesite="" all={<><strong>Add to canvas</strong>, </>} />**Settings** and **Help**.
 
-With an empty box, the panel lists what it can browse (your <Noun plural />, your teams, and the <Noun />'s tabs<NotFor app="liveplanner"> and labelled elements</NotFor>), so you can open it and arrow straight to something. Most groups show at most 8 results (<Per liveplanner="10 for Actions" all="12 for Elements, 10 for Actions and Add to canvas" />, 6 for Settings and Help), so keep typing to narrow a long list.
+With an empty box, the panel lists what it can browse (your <Noun plural />, your teams, and the <Noun />'s tabs<NotFor app="liveplanner,livesite"> and labelled elements</NotFor>), so you can open it and arrow straight to something. Most groups show at most 8 results (<Per liveplanner="10 for Actions" livesite="10 for Actions" all="12 for Elements, 10 for Actions and Add to canvas" />, 6 for Settings and Help), so keep typing to narrow a long list.
 
 </NotFor>
 
@@ -143,7 +143,7 @@ In the editor the panel does more than jump around:
 - **[Create a new tab](/help/search-panel/the-search-panel/search-create-tab/):** an action result that <Per liveplanner="adds a fresh tab and opens Start Planning on it" all="spins up a fresh tab" />.
 - **[Run <Per liveplanner="a command" all="any command" />](/help/search-panel/the-search-panel/command-palette/):** type an action's name (undo, <ForApps app="liveplanner">rename, </ForApps>export, settings) and run it. The panel doubles as a command palette on `⌘K`.
 
-These only appear once you have typed something, and only inside a <Noun />.<NotFor app="liveplanner"> Commands include <Per livehuddle="auto-align" all="auto layout" />, and you can also <Per livehuddle="switch between Edit and Walk" all="pick up a canvas tool" />.</NotFor>
+These only appear once you have typed something, and only inside a <Noun />.<NotFor app="liveplanner,livesite"> Commands include <Per livehuddle="auto-align" all="auto layout" />, and you can also <Per livehuddle="switch between Edit and Walk" all="pick up a canvas tool" />.</NotFor>
 
 </NotFor>
 
@@ -225,9 +225,9 @@ If there is no AI to ask, the Ask AI row says why, for example **Sign in to ask 
 
 ## Read-only views
 
-Search only navigates, so it works in a view-only <Noun /> too: you can still find and jump to tabs<NotFor app="liveknowledge,liveplanner"> and elements</NotFor>. The command palette keeps only the actions that do not change the <Noun />.<NotFor app="liveknowledge,liveplanner"> **Add to canvas** results are not offered there.</NotFor><NotFor app="liveknowledge"> See [The Command Palette](/help/search-panel/the-search-panel/command-palette/#in-read-only-views).</NotFor>
+Search only navigates, so it works in a view-only <Noun /> too: you can still find and jump to tabs<NotFor app="liveknowledge,liveplanner,livesite"> and elements</NotFor>. The command palette keeps only the actions that do not change the <Noun />.<NotFor app="liveknowledge,liveplanner,livesite"> **Add to canvas** results are not offered there.</NotFor><NotFor app="liveknowledge"> See [The Command Palette](/help/search-panel/the-search-panel/command-palette/#in-read-only-views).</NotFor>
 
-<NotFor app="liveknowledge,liveplanner">
+<NotFor app="liveknowledge,liveplanner,livesite">
 
 <Tip>
   Looking for <Per livediagram="a node" livehuddle="an element" all="something" /> buried deep in a{' '}
@@ -238,9 +238,9 @@ Search only navigates, so it works in a view-only <Noun /> too: you can still fi
 
 </NotFor>
 
-<AppNote app="liveplanner">
+<AppNote app="liveplanner,livesite">
   <Tip>
-    A plan with lots of tabs? Press `⌘K`, type part of a tab's name and press `Enter` to switch to
+    A <Per livesite="site" liveplanner="plan" all="work" /> with lots of tabs? Press `⌘K`, type part of a tab's name and press `Enter` to switch to
     it, quicker than scanning the tab bar.
   </Tip>
 </AppNote>
