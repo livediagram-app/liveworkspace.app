@@ -1,5 +1,5 @@
-// Theme Studio's card art (lib/landing-content.tsx "theme"): presets shown on the site's own page, a type pairing
-// and its contrast between sizes, a palette with locks, colours from a photo, the contrast check, shape and motion, and
+// Style's card art (lib/landing-content.tsx "theme"; Theme Studio's controls, named Style in the editor): presets
+// shown on the site's own page, a type pairing and its contrast between sizes, a palette with locks, colours from a photo, the contrast check, shape and motion, and
 // Shuffle and Remix.
 
 import type { CSSProperties } from 'react';

@@ -36,7 +36,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'What is livesite?',
-        a: 'A free, real-time website builder. Every page of a site sits on one canvas at Desktop, Tablet and Phone side by side, Theme Studio gives it a look of its own, and Publish puts it live at a free address. Your team can build it with you live.',
+        a: 'A free, real-time website builder. Every page of a site sits in one site map, shown at Desktop, Tablet or Phone with a press of 1, 2 or 3, Style gives it a look of its own, and Publish puts it live at a free address. Your team can build it with you live.',
       },
       {
         q: 'Do I need an account to use livesite?',
@@ -83,26 +83,27 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             Plenty. Cmd-Z (or Ctrl-Z) undoes and Cmd-Shift-Z redoes, Cmd-K opens search and
-            commands, and single keys pick tools and add elements: V selects, H pans, K is the laser
-            pointer, T adds text. The{' '}
+            commands, 1, 2 and 3 show Desktop, Tablet and Phone, Shift-1 fits the page to the
+            screen, Shift-S shuffles the look and C comments on a section. The{' '}
             <a href="/help/getting-started/keyboard-essentials/">keyboard essentials</a> guide lists
             the ones worth learning.
           </>
         ),
         aText:
-          'Plenty. Cmd-Z (or Ctrl-Z) undoes and Cmd-Shift-Z redoes, Cmd-K opens search and commands, and single keys pick tools and add elements: V selects, H pans, K is the laser pointer, T adds text. The keyboard essentials guide lists the ones worth learning.',
+          'Plenty. Cmd-Z (or Ctrl-Z) undoes and Cmd-Shift-Z redoes, Cmd-K opens search and commands, 1, 2 and 3 show Desktop, Tablet and Phone, Shift-1 fits the page to the screen, Shift-S shuffles the look and C comments on a section. The keyboard essentials guide lists the ones worth learning.',
       },
       {
         q: 'Can I use it with a keyboard or a screen reader?',
         a: (
           <>
-            Yes. The canvas is a stop in the Tab order: move through its elements and edit them with
-            the keyboard, and screen readers announce what is selected. See{' '}
+            Yes. Tab moves through the editor, the Pages sidebar&rsquo;s site map moves with the
+            arrow keys, 1, 2 and 3 switch the breakpoint, and a screen reader reads the page shown
+            as a region named for it. See{' '}
             <a href="/help/getting-started/accessibility/">accessibility</a>.
           </>
         ),
         aText:
-          'Yes. The canvas is a stop in the Tab order: move through its elements and edit them with the keyboard, and screen readers announce what is selected. See accessibility.',
+          'Yes. Tab moves through the editor, the Pages sidebar’s site map moves with the arrow keys, 1, 2 and 3 switch the breakpoint, and a screen reader reads the page shown as a region named for it. See accessibility.',
       },
       {
         q: 'Is there a dark mode?',
@@ -159,13 +160,13 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           <>
             {TEMPLATE_COUNT} whole-site templates across {TEMPLATE_CATEGORY_COUNT} kinds of site (a
             business, a product, a portfolio, an event, a blog and a personal site), each with its
-            own pages, words and theme. The look is yours in Theme Studio: start from a preset shown
-            on your own home page, pair the type, lock the colours you love and Shuffle the rest,
-            and a contrast check keeps every word readable. See{' '}
-            <a href="/help/site/theme-studio/">Theme Studio</a>.
+            own pages, words and theme. The look is yours in Style: start from a preset shown on
+            your own home page, pair the type, lock the colours you love and Shuffle the rest, and a
+            contrast check keeps every word readable. See{' '}
+            <a href="/help/site/theme-studio/">Style</a>.
           </>
         ),
-        aText: `${TEMPLATE_COUNT} whole-site templates across ${TEMPLATE_CATEGORY_COUNT} kinds of site (a business, a product, a portfolio, an event, a blog and a personal site), each with its own pages, words and theme. The look is yours in Theme Studio: start from a preset shown on your own home page, pair the type, lock the colours you love and Shuffle the rest, and a contrast check keeps every word readable. See Theme Studio.`,
+        aText: `${TEMPLATE_COUNT} whole-site templates across ${TEMPLATE_CATEGORY_COUNT} kinds of site (a business, a product, a portfolio, an event, a blog and a personal site), each with its own pages, words and theme. The look is yours in Style: start from a preset shown on your own home page, pair the type, lock the colours you love and Shuffle the rest, and a contrast check keeps every word readable. See Style.`,
       },
       {
         q: 'Can I walk people through a site?',
@@ -211,7 +212,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Can I organise a big site?',
-        a: 'Yes. A site holds as many tabs as you need, which you can group into folders, and a Contents sidebar lists every page with a picture of it. Your sites live in nested folders in the Explorer, shown as a list, as cards or as a sortable Details table, with search and filters to find them again. Drag a site onto a folder to file it.',
+        a: 'Yes. The Pages sidebar is the site’s map: pages nest under the page their address sits in, three levels deep, and drag into place, with the order of the menu numbered beside them. Your sites live in nested folders in the Explorer, shown as a list, as cards or as a sortable Details table, with search and filters to find them again. Drag a site onto a folder to file it.',
       },
       {
         q: 'Can I add pictures?',
@@ -326,7 +327,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'Can I work with my team in real time?',
-        a: 'Yes, that is the point. Share a link and teammates join the same site in real time, with live cursors, selection rings, presence on each tab, comments and a laser pointer. If you have not signed in, a new site starts in your browser, and the first Share syncs it in one step.',
+        a: 'Yes, that is the point. Share a link and teammates join the same site in real time, with live cursors, selection rings, who is here at the top right, comments and Follow Me. If you have not signed in, a new site starts in your browser, and the first Share syncs it in one step.',
       },
       {
         q: 'What happens if two people edit the same thing at once?',
@@ -357,14 +358,14 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             Yes. Bring a plan, a document or a knowledgebase into a page as a live section, or embed
-            one live on a page. Send a review comment or a sticky to a liveplanner plan as a card,
-            and press Call to start a livehuddle video call about the site. See{' '}
+            one live on a page. Send a review comment to a liveplanner plan as a card, and press
+            Call to start a livehuddle video call about the site. See{' '}
             <a href="/help/site/connected-content/">connected content</a> and{' '}
             <a href="/help/collaboration/start-a-call/">Start a Call Here</a>.
           </>
         ),
         aText:
-          'Yes. Bring a plan, a document or a knowledgebase into a page as a live section, or embed one live on a page. Send a review comment or a sticky to a liveplanner plan as a card, and press Call to start a livehuddle video call about the site. See connected content and Start a Call Here.',
+          'Yes. Bring a plan, a document or a knowledgebase into a page as a live section, or embed one live on a page. Send a review comment to a liveplanner plan as a card, and press Call to start a livehuddle video call about the site. See connected content and Start a Call Here.',
       },
       {
         q: 'Can routine steps happen on their own?',
@@ -489,7 +490,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'Can I export my work?',
-        a: 'Yes. Export pages as PNG, SVG or one print-ready PDF, and any tab as a portable JSON file to import back with full fidelity. Hidden layers stay out of image exports unless you switch them on.',
+        a: 'Yes. Export any page at Desktop, Tablet or Phone as PNG or one print-ready PDF, and the whole site as a portable JSON file to import back with full fidelity.',
       },
     ],
   },

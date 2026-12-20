@@ -56,7 +56,7 @@ import type { FeatureProps } from '@liveworkspace/marketing-site/components/Sect
  */
 export type LandingSection = {
   id: string;
-  /** The plain name of the feature, shown beside the beat's glyph (e.g. "Theme Studio"). */
+  /** The plain name of the feature, shown beside the beat's glyph (e.g. "Style"). */
   label: string;
   /** The headline: the beat's title on the landing page and the category page's h1. */
   title: string;
@@ -85,9 +85,9 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore pages and breakpoints',
     title: 'Every page, at every breakpoint',
     description:
-      'A site’s pages sit on the canvas one row each, by route, every one laid out at Desktop, Tablet and Phone side by side. Edit any of the three and the others follow at once. Set a style on Phone and it stays on Phone, marked with a dot, until you clear it.',
+      'A site’s pages sit in the Pages sidebar as a site map, by route, and the canvas shows one of them at Desktop, Tablet or Phone: press 1, 2 or 3 to switch. A style set at Desktop cascades to the smaller sizes. Set one on Phone and it stays on Phone, marked with a dot, until you clear it.',
     metaDescription:
-      'Lay out every page of a website at desktop, tablet and phone side by side, with overrides you can see and pages started from your wireframes.',
+      'Lay out every page of a website at desktop, tablet and phone, one switch apart, in a site map, with overrides you can see and pages from your wireframes.',
     highlights: [
       'Pages are routes',
       'Three breakpoints, one switch',
@@ -101,7 +101,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Pages and routes',
         title: 'Pages are routes',
         description:
-          'Each page is a route of the site: /, /menu, /journal/*. The Pages list is the site’s nav, so dragging a page there reorders the menu, and New Page suggests a route from the title you give it.',
+          'Each page is a route of the site: /, /menu, /journal/*. The Pages sidebar is the site map, a page nested under the one its address sits in, and the numbers beside them are the order of the menu: drag a page to reorder it, or Add Page and see the address it gets.',
       },
       {
         art: <BreakpointsArt />,
@@ -117,7 +117,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Pages and routes',
         title: 'Overrides you can see',
         description:
-          'A style set at Desktop cascades to Tablet and Phone. Set it at a smaller breakpoint and it applies there and below, with a dot beside it in the Design panel; Clear Override hands it back to the cascade.',
+          'A style set at Desktop cascades to Tablet and Phone. Set it at a smaller breakpoint and it applies there and below, with a dot beside it in the Design panel; Reset to Desktop hands it back to the cascade.',
       },
       {
         art: <StartedFromArt />,
@@ -160,14 +160,14 @@ export const LANDING_SECTIONS: LandingSection[] = [
   },
   {
     id: 'theme',
-    label: 'Theme Studio',
+    label: 'Style',
     scene: 'theme',
-    cta: 'Explore Theme Studio',
+    cta: 'Explore Style',
     title: 'A look that is yours, not a template’s',
     description:
-      'Theme Studio is one place for the whole site’s look: its type, palette, corners and motion. Start from one of twelve presets, lock the colours you love, Shuffle for a fresh take around them or Remix through six, and the contrast check keeps every word readable.',
+      'Style is one place for the whole site’s look: its type, palette, corners and motion. Start from one of twelve presets, lock the colours you love, Shuffle for a fresh take around them or Remix through six, and the contrast check keeps every word readable.',
     metaDescription:
-      'Give a website its own look in Theme Studio: twelve presets, type, a palette with locks and colours from a photo, a contrast check, Shuffle and Remix.',
+      'Give a website its own look in Style: twelve presets, type, a palette with locks and colours from a photo, a contrast check, Shuffle and Remix.',
     highlights: [
       'Twelve presets, one press',
       'A palette with locks',
@@ -181,7 +181,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Type and colour',
         title: 'Twelve presets, one press',
         description:
-          'Warm Craft, Brutal, Night, Clean SaaS and eight more, each a complete Theme of type, palette, corners and motion. One press restyles every page as one undo step, and Compare holds the site before and after side by side.',
+          'Warm Craft, Brutal, Night, Clean SaaS and eight more, each a complete Theme of type, palette, corners and motion. One press restyles every page as one undo step, and Compare shows the site before and after.',
       },
       {
         art: <TypePairArt />,
@@ -432,7 +432,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Work together live',
         title: 'Live presence',
         description:
-          'See who is in the site from the avatars on each tab, and follow their cursors across the pages as they work.',
+          'See who is in the site from the avatars at the top right, each with a status, and follow one to see the page they are on as they work.',
       },
       {
         art: <RealtimeArt />,

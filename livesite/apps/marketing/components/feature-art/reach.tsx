@@ -18,15 +18,15 @@ import {
 import { Cursor, Frame, MONO } from '@liveworkspace/marketing-site/components/feature-art/shared';
 import { MiniPage } from './page-tiles';
 
-// The search panel: "theme" typed after ⌘K, one hit in each of its groups in their order (Sites, Tabs, Actions,
-// Help; packages/workbench/src/lib/editor-search/build-search-results.ts): a site, a tab, Theme Studio highlighted
-// to open on Enter, and the Theme Studio article.
+// The search panel: "phone" typed after ⌘K, one hit in each of its groups in their order (Sites, Actions, Help;
+// packages/workbench/src/lib/editor-search/build-search-results.ts): a site, Show Phone highlighted to run on Enter
+// (the command palette's breakpoint switch, apps/live/lib/editor-commands-site.ts), and the breakpoints article. A
+// site has one tab, so no Tabs group.
 export function SearchPaletteArt() {
   const rows = [
-    { group: 'Sites', label: 'Harbour & Hearth', hint: '' },
-    { group: 'Tabs', label: 'Theme Options', hint: '' },
-    { group: 'Actions', label: 'Open Theme Studio', hint: '↵', active: true },
-    { group: 'Help', label: 'Theme Studio', hint: '' },
+    { group: 'Sites', label: 'Phone Repair Co', hint: '' },
+    { group: 'Actions', label: 'Show Phone', hint: '↵', active: true },
+    { group: 'Help', label: 'Breakpoints and Overrides', hint: '' },
   ];
   return (
     <Frame canvas>
@@ -38,7 +38,7 @@ export function SearchPaletteArt() {
         <circle className="stroke-slate-400" cx="66" cy="18" r="3.2" fill="none" strokeWidth="1" />
         <path className="stroke-slate-400" d="M68.4 20.4 l2.4 2.4" strokeWidth="1" />
         <text className={TEXT_STRONG} x="76" y="20.4" fontSize="7">
-          theme
+          phone
         </text>
         <Caret x={97} y={13} h={9} />
         <rect
@@ -61,7 +61,7 @@ export function SearchPaletteArt() {
         </text>
         <line className={HAIRLINE} x1="54" x2="246" y1="28" y2="28" strokeWidth="0.8" />
         {rows.map((r, i) => {
-          const y = 38 + i * 14;
+          const y = 40 + i * 16;
           return (
             <g key={r.label}>
               {r.group ? (

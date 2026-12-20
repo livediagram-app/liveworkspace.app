@@ -8,36 +8,30 @@ import { BrowserWindow, workAddress } from '@liveworkspace/marketing-site/compon
 import type { ReactNode } from 'react';
 import { ARCHITECTS, BAKERY, SOFTWARE, type ExampleSite } from '../site-mock/sites';
 import { at, Avatar, INK, MUTED, PANEL, SceneChrome, STAGE_H, STAGE_W } from './scene-chrome';
-import { frameLayout, PageFrames } from './scene-frames';
+import { fitFrame, PageFrame } from './scene-frames';
 import {
   AskPanel,
   ConnectPanel,
   DesignPanel,
-  LEFT,
-  PagesPanel,
   PublishPanel,
-  RIGHT,
   SectionsPanel,
-  ThemePanel,
+  SiteMap,
+  StylePanel,
 } from './scene-panels';
 import { ScenePlayer } from './ScenePlayer';
 
 export type SceneKey =
   'hero' | 'pages' | 'theme' | 'sections' | 'connected' | 'publish' | 'together' | 'ai';
 
-// The frames' band on the stage: right of a left panel, and left of a right one when there is one.
-const TOP = 96;
-const FRAMES_LEFT = LEFT.x + LEFT.w + 22;
-const FRAMES_H = STAGE_H - TOP - 64;
-const wide = () => frameLayout(FRAMES_LEFT, TOP, STAGE_W - FRAMES_LEFT - 16, FRAMES_H);
-const narrow = () => frameLayout(FRAMES_LEFT, TOP, RIGHT.x - FRAMES_LEFT - 18, FRAMES_H);
+// Every scene's frame is where the editor's Fit sets it: Desktop at the largest zoom across the room, Phone at 100%.
+const DESKTOP_ZOOM = fitFrame('desktop').scale;
 
 /** What each scene shows, in a line: its text alternative, as the window is one picture to assistive tech. */
 export const SCENE_LABELS: Readonly<Record<SceneKey, string>> = {
-  hero: 'The livesite editor building a bakery’s home page at desktop, tablet and phone widths, then publishing it',
+  hero: 'The livesite editor building a bakery’s home page section by section at desktop width, its pages in the sidebar, then publishing it',
   pages:
-    'A site’s pages listed by route, and a heading given its own size on Phone, marked as an override',
-  theme: 'Theme Studio changing a whole site’s type, palette and shape in one step',
+    'A site’s pages as a site map by route, the page switched from Desktop to Phone, and a heading given its own size on Phone, marked as an override',
+  theme: 'Style changing a whole site’s type, palette and shape in one step',
   sections:
     'The Section Library, each kind previewed in the site’s theme, and a new section added to a page',
   connected: 'Connect Content filling a site’s journal with articles from livedocuments',
@@ -118,58 +112,84 @@ function Scene({ scene }: { scene: SceneKey }): ReactNode {
   switch (scene) {
     case 'hero':
       return (
-        <SceneChrome siteName={BAKERY.name} publish={{ press: 3.4 }}>
-          <PageFrames id="ss-hero" site={BAKERY} layout={wide()} build={0.4} />
-          <PagesPanel site={BAKERY} />
+        <SceneChrome
+          siteName={BAKERY.name}
+          pages={<SiteMap site={BAKERY} />}
+          bp="desktop"
+          zoom={DESKTOP_ZOOM}
+          publish={{ press: 3.4 }}
+        >
+          <PageFrame id="ss-hero" site={BAKERY} build={0.4} />
           <Toast x={STAGE_W - 16} y={64} text={`Live at ${BAKERY.address}`} delay={4} />
         </SceneChrome>
       );
     case 'pages':
+      // 3 shows Phone; the heading is selected and given its own size there, the dot appearing in Design.
       return (
-        <SceneChrome siteName={BAKERY.name}>
-          <PageFrames
+        <SceneChrome
+          siteName={BAKERY.name}
+          pages={<SiteMap site={BAKERY} />}
+          bp="phone"
+          from={{ bp: 'desktop', at: 0.8 }}
+          zoom={1}
+          fromZoom={DESKTOP_ZOOM}
+          right={{ panel: <DesignPanel dot={2.2} />, appear: 1.5 }}
+        >
+          <PageFrame
             id="ss-pages"
             site={BAKERY}
-            layout={narrow()}
-            editing="phone"
-            overlay={(frame) =>
-              frame.bp === 'phone' ? (
-                <rect
-                  x={18}
-                  y={96}
-                  width={354}
-                  height={150}
-                  fill="none"
-                  className="stroke-brand-500"
-                  strokeWidth={4}
-                />
-              ) : null
-            }
+            bp="phone"
+            from={{ bp: 'desktop', at: 0.8 }}
+            overlay={() => (
+              <rect
+                x={18}
+                y={96}
+                width={366}
+                height={150}
+                fill="none"
+                className="ss-a ss-pop stroke-brand-500"
+                strokeWidth={3}
+                style={at(1.5)}
+              />
+            )}
           />
-          <PagesPanel site={BAKERY} />
-          <DesignPanel dot={1.2} />
         </SceneChrome>
       );
     case 'theme':
       return (
-        <SceneChrome siteName={BAKERY.name}>
-          <PageFrames
+        <SceneChrome
+          siteName={BAKERY.name}
+          pages={<SiteMap site={BAKERY} />}
+          bp="desktop"
+          zoom={DESKTOP_ZOOM}
+          style
+          right={{
+            panel: (
+              <StylePanel name={BAKERY.name} from={BAKERY.theme} to={BAKERY.remix} shuffle={1.2} />
+            ),
+          }}
+        >
+          <PageFrame
             id="ss-theme"
             site={BAKERY}
-            layout={wide()}
             theme={BAKERY.theme}
             under={{ theme: BAKERY.remix, topClassName: 'ss-a ss-xout', delay: 1.6 }}
           />
-          <ThemePanel from={BAKERY.theme} to={BAKERY.remix} shuffle={1.2} />
         </SceneChrome>
       );
     case 'sections':
       return (
-        <SceneChrome siteName={ARCHITECTS.name} tool="Section">
-          <PageFrames
+        <SceneChrome
+          siteName={ARCHITECTS.name}
+          pages={<SiteMap site={ARCHITECTS} />}
+          bp="desktop"
+          zoom={DESKTOP_ZOOM}
+          addSection
+          right={{ panel: <SectionsPanel theme={ARCHITECTS.theme} picked={1} /> }}
+        >
+          <PageFrame
             id="ss-sections"
             site={ARCHITECTS}
-            layout={wide()}
             overlay={(frame, anchors) => (
               <g className="ss-a ss-pop" style={at(1)}>
                 <line
@@ -184,35 +204,47 @@ function Scene({ scene }: { scene: SceneKey }): ReactNode {
               </g>
             )}
           />
-          <SectionsPanel theme={ARCHITECTS.theme} picked={1} />
         </SceneChrome>
       );
     case 'connected':
       return (
-        <SceneChrome siteName={BAKERY.name}>
-          <PageFrames id="ss-connected" site={JOURNAL} route="Home" layout={narrow()} />
-          <PagesPanel site={BAKERY} active={3} />
-          <ConnectPanel start={0.6} />
+        <SceneChrome
+          siteName={BAKERY.name}
+          pages={<SiteMap site={BAKERY} />}
+          bp="desktop"
+          zoom={DESKTOP_ZOOM}
+          right={{ panel: <ConnectPanel start={0.6} /> }}
+        >
+          <PageFrame id="ss-connected" site={JOURNAL} />
         </SceneChrome>
       );
     case 'publish':
       return (
-        <SceneChrome siteName={SOFTWARE.name} publish={{ press: 0.3 }}>
-          <PageFrames id="ss-publish" site={SOFTWARE} layout={narrow()} />
-          <PagesPanel site={SOFTWARE} />
-          <PublishPanel site={SOFTWARE} start={0.8} />
+        <SceneChrome
+          siteName={SOFTWARE.name}
+          pages={<SiteMap site={SOFTWARE} />}
+          bp="desktop"
+          zoom={DESKTOP_ZOOM}
+          publish={{ press: 0.3 }}
+          right={{ panel: <PublishPanel site={SOFTWARE} start={0.8} /> }}
+        >
+          <PageFrame id="ss-publish" site={SOFTWARE} />
         </SceneChrome>
       );
     case 'together':
       return (
-        <SceneChrome siteName={ARCHITECTS.name} tool="Comment">
-          <PageFrames id="ss-together" site={ARCHITECTS} layout={wide()} />
-          <PagesPanel site={ARCHITECTS} />
+        <SceneChrome
+          siteName={ARCHITECTS.name}
+          pages={<SiteMap site={ARCHITECTS} />}
+          bp="desktop"
+          zoom={DESKTOP_ZOOM}
+        >
+          <PageFrame id="ss-together" site={ARCHITECTS} />
           <Cursor x={420} y={250} name="Priya" color="#d97706" delay={0.4} />
-          <Cursor x={880} y={420} name="Sam" color="#7c3aed" delay={0.9} />
+          <Cursor x={800} y={420} name="Sam" color="#7c3aed" delay={0.9} />
           <g className="ss-a ss-pop" style={at(1.6)}>
-            <Avatar x={640} y={330} initials="RH" color="#7c3aed" r={14} />
-            <g transform="translate(662 300)">
+            <Avatar x={560} y={330} initials="RH" color="#7c3aed" r={14} />
+            <g transform="translate(582 300)">
               <rect
                 width={232}
                 height={66}
@@ -236,10 +268,14 @@ function Scene({ scene }: { scene: SceneKey }): ReactNode {
       );
     case 'ai':
       return (
-        <SceneChrome siteName={SOFTWARE.name}>
-          <PageFrames id="ss-ai" site={SOFTWARE} layout={narrow()} />
-          <PagesPanel site={SOFTWARE} />
-          <AskPanel start={0.8} />
+        <SceneChrome
+          siteName={SOFTWARE.name}
+          pages={<SiteMap site={SOFTWARE} />}
+          bp="desktop"
+          zoom={DESKTOP_ZOOM}
+          right={{ panel: <AskPanel start={0.8} /> }}
+        >
+          <PageFrame id="ss-ai" site={SOFTWARE} />
         </SceneChrome>
       );
   }

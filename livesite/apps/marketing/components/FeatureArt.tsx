@@ -23,7 +23,7 @@ export * from './feature-art/history';
 export * from './feature-art/library';
 // The other apps: Ask AI, Send to Plan, Start a Call Here and Connect a File.
 export * from './feature-art/other-apps';
-// livesite's own: pages and breakpoints, Theme Studio, the Section Library, connected content and publishing.
+// livesite's own: pages and breakpoints, Style, the Section Library, connected content and publishing.
 export * from './feature-art/site-builder';
 export * from './feature-art/theme-studio';
 export * from './feature-art/sections';

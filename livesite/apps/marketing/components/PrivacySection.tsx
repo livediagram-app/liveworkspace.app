@@ -6,7 +6,7 @@ import { PrivacySection as Section } from '@liveworkspace/marketing-site/compone
 
 const PROMISES = privacyPromises({
   noun: 'site',
-  exports: 'any page to PNG, SVG or PDF, or any tab as portable JSON',
+  exports: 'any page to PNG or PDF, or the whole site as portable JSON',
 });
 
 export function PrivacySection() {
