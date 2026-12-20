@@ -342,7 +342,6 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
     ],
     byApp: {
       liveknowledge: {

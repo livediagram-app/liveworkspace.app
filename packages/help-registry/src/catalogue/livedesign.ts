@@ -165,6 +165,15 @@ export const categories: Category[] = [
 ];
 
 export const articles: Article[] = [
+  {
+    slug: 'add-to-design',
+    title: 'Add a Tab to Another Design',
+    description: 'Add the active tab to another design you own; both share the same live tab.',
+    keywords: 'reuse share tab sync across designs diagrams move copy live',
+    category: 'Tabs',
+    categorySlug: 'tabs',
+    apps: ['livedesign'],
+  },
   // ---- About ----
   {
     slug: 'what-is-livedesign',

@@ -101,8 +101,9 @@ describe('the help Worker', () => {
   });
 
   it("moves an article livesite dropped on livesite's address, from the real catalogue", () => {
-    // livesite has no Lock Tab (livesite docs/specs/004-interface-design/site-editor.md), so Locking a Tab left its
-    // help, and HELP_REDIRECTS sends the old address to Using Tabs there (the Worker answers a redirect with a 308).
+    // A livesite site has one tab and no tab bar (livesite docs/specs/004-interface-design/site-editor.md "One site, one
+    // tab"), so Locking a Tab left its help, and HELP_REDIRECTS sends the old address to Pages and Routes there (the
+    // Worker answers a redirect with a 308).
     const real: HelpManifest = {
       ...manifest,
       articles: Object.fromEntries(
@@ -117,7 +118,7 @@ describe('the help Worker', () => {
     expect(real.articles['tabs/locking-tabs']).not.toContain('livesite');
     expect(answer(real, 'livesite', '/tabs/locking-tabs/', '?q=lock')).toEqual({
       kind: 'redirect',
-      location: '/tabs/using-tabs/?q=lock',
+      location: '/site/pages-and-routes/?q=lock',
     });
     // The apps that keep the article still get its page.
     expect(answer(real, 'livedesign', '/tabs/locking-tabs/', '')).toEqual({

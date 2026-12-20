@@ -1413,12 +1413,6 @@ export const FEATURE_CATEGORY_ICONS: Record<string, ReactNode> = {
       <circle cx="16" cy="14.5" r="2.5" />
     </Glyph>
   ),
-  // Two sheets behind a front one.
-  tabs: (
-    <Glyph>
-      <Prims prims={lucidePanelsTopLeft} />
-    </Glyph>
-  ),
   // A folder tree.
   explorer: (
     <Glyph>

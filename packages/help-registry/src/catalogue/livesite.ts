@@ -126,14 +126,6 @@ export const categories: Category[] = [
     kind: 'feature',
   },
   {
-    slug: 'tabs',
-    title: 'Tabs',
-    description:
-      'Most sites have one tab; organise, link, and move between tabs when a site needs more.',
-    articleCount: 10,
-    kind: 'feature',
-  },
-  {
     slug: 'collaboration',
     title: 'Collaboration',
     description:

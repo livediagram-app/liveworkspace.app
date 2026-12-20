@@ -15,7 +15,6 @@ const sections: HomeSection[] = [
       'site',
       'publishing',
       'canvas',
-      'tabs',
       'collaboration',
       'explorer',
       'user-interface',
@@ -59,7 +58,7 @@ const stillStuck = { category: 'troubleshooting', contact: 'contact' } as const;
 const popular: HelpHomeLayout['popular'] = [
   { label: 'Start a Site', path: 'getting-started/start-a-site' },
   { label: 'Breakpoints', path: 'site/breakpoints-and-overrides' },
-  { label: 'Theme Studio', path: 'site/theme-studio' },
+  { label: 'Style', path: 'site/theme-studio' },
   { label: 'Publishing', path: 'publishing/publish-your-site' },
   { label: 'Custom Domains', path: 'publishing/custom-domains' },
   { label: 'Keyboard Essentials', path: 'getting-started/keyboard-essentials' },

@@ -452,7 +452,7 @@ One rule for every public page, shared with the marketing sites' SEO rules; an a
 - **livedocuments**: Pages first (it is what the app is for), User Interface, Explorer, Selection Modes, Palette
   (including The Library), Canvas, Tabs, Collaboration, Tools, Search Panel.
 - **livedesign**: as livedocuments, with Pages for logos, wireframes, photos and 3D models; no slide deck and no isometric view.
-- **livesite**: Your Site and Publishing first, then the editor guides a site has: User Interface, Explorer, Canvas (follow, undo and redo), Tabs, Collaboration, Tools and Search Panel. No Pages, Palette or Selection Modes.
+- **livesite**: Your Site and Publishing first, then the editor guides a site has: User Interface, Explorer, Canvas (follow, undo and redo), Collaboration, Tools and Search Panel. No Pages, Tabs, Palette or Selection Modes.
 - **livehuddle**: Spaces, the boards (tabs) a Space holds, Avatar mode and the Spaces templates, the meeting palette
   (its groups: Everyday Elements, Layout Kits, Workshop Kits, Palette Settings) and session tools, and meeting
   together live. Its Calls have two articles under Collaboration, Proximity Audio and Cameras and Screen Sharing,
@@ -491,9 +491,9 @@ is its **pages**, one per **route**, and copy never calls a site a design or a d
 ([livesite's domain language](../../../../livesite/docs/specs/003-system-architecture/domain-language.md)).
 
 - **Its own categories**: **Your Site** (`site`: pages and routes, breakpoints and overrides, the Section Library,
-  components, Theme Studio and connected content) and **Publishing** (`publishing`: publishing at your free
+  components, Style and connected content) and **Publishing** (`publishing`: publishing at your free
   address, custom domains with Pro and their DNS steps, speed, SEO, and reporting a site), first among its feature
-  categories, then the editor guides a site has (User Interface, Explorer, Canvas, Tabs, Collaboration, Tools and Search
+  categories, then the editor guides a site has (User Interface, Explorer, Canvas, Collaboration, Tools and Search
   Panel). Getting Started opens on **Start a Site**, and About carries **What is livesite?** and **Why Use
   livesite?**. Every own article has at least one drawn figure.
 - **What it shares, and what it does not**: livesite was forked from livedesign, but its editor is a site editor
@@ -503,9 +503,12 @@ is its **pages**, one per **route**, and copy never calls a site a design or a d
   arrows, stickers, icons, technology and brand marks, the Library), the pointer modes (Select, Hand, Eraser, Format
   Painter, Laser, Spotlight), styling and arranging elements, layout cleanup, Send To and the wireframe page kinds
   (wireframe pages, Bulk Create, Inspect, prototypes, with logo, photo and 3D model pages) do not list livesite, and
-  neither do the Pages, Palette and Selection Modes categories. What a site shares with every app stays: Getting
+  neither do the Pages, Palette and Selection Modes categories. A site has one tab and no tab bar (livesite's [site
+  editor](../../../../livesite/docs/specs/004-interface-design/site-editor.md) "One site, one tab"), so the Tabs
+  category, the Tab Bar, One Tab sharing and Search and Create Tab leave its help too, and their old addresses land on
+  Pages and Routes, Panel Layout, Connected Content, Exporting, Sharing or the Search Panel. What a site shares with every app stays: Getting
   Started, About, account and data, privacy, troubleshooting, supported devices, policies, contact, the Explorer,
-  tabs and their folders, side by side and export, collaboration (comments, sharing and passes, teams, snapshots,
+  collaboration (comments, sharing and passes, teams, snapshots,
   history, calls, Community), Ask AI, Automations, Zen mode, appearance, the search panel and its command palette, and
   the developer guides (the API, the CLI, the MCP server). The keyboard guide for a site is Keyboard Essentials,
   which has the site's own keys; the full list is Settings, Keyboard. A guide that is mostly true of a site but

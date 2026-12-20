@@ -208,7 +208,6 @@ export const FEATURE_CATEGORY_HEX: Record<string, string> = {
   publishing: '#4f46e5',
   'user-interface': '#6366f1',
   canvas: '#0ea5e9',
-  tabs: '#3b82f6',
   explorer: '#64748b',
   collaboration: '#f59e0b',
   tools: '#475569',
