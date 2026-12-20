@@ -240,16 +240,12 @@ livesite site create "Shop" -f home.json                          # from an elem
 livesite site create "Bakery site" --template bakery             # a whole site from a site template
 livesite site rename "Bakery site" "Crumb & Co"
 livesite site share "Crumb & Co" --role edit --expiry week
-livesite tab add "Crumb & Co" Details -f detail.json             # a new tab, empty, from a file or --template
-livesite tab rename "Crumb & Co" Details "Detail view"
-livesite tab folder "Crumb & Co" --tab Details --folder Drafts    # into a tab folder; --loose, --rename, --ungroup
-livesite tab rm "Crumb & Co" Scratch                             # delete one tab; the others stay
 livesite folder create Clients                                   # a folder in My Work; --in for inside another
 ```
 
 </AppNote>
 
-A create the server refuses (an unknown `--template`, for example) leaves nothing behind in your lists. `tab add` prints the `tab rm` that undoes it.
+A create the server refuses (an unknown `--template`, for example) leaves nothing behind in your lists.<NotFor app="livesite"> `tab add` prints the `tab rm` that undoes it.</NotFor>
 
 <Per livediagram={<code>document share</code>} all={<code>share</code>} /> makes a share link: `participate` unless you give `--role view` or `--role edit`, lasting for ever unless you give `--expiry week`, `month` or `sixMonths`. `--require-sign-in` keeps guests out of the <Noun />'s links (`--no-require-sign-in` lets them in again), and `--domains` lets in only accounts at the email domains you name (one rule for every link).
 
@@ -316,9 +312,7 @@ livedesign tab style "Coffee app" --theme forest --font lora       # every tab
 
 ```bash
 livesite site create "Bakery site" --template bakery --theme forest --finish sketch
-livesite site create "Harbour Studio" --tabs tabs.json           # up to 20 tabs from one JSON list
-livesite tab add "Bakery site" Checkout -f checkout.json --layout preserve
-livesite tab style "Bakery site" --theme forest --font lora       # every tab
+livesite tab style "Bakery site" --theme forest --font lora       # the whole look
 ```
 
 </AppNote>

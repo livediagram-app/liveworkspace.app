@@ -159,7 +159,9 @@ export const HELP_REDIRECTS: readonly HelpRedirect[] = [
     to: 'site/section-library',
     apps: ['livesite'],
   },
-  { from: 'canvas/quick-style-panel', to: 'site/theme-studio', apps: ['livesite'] },
+  { from: 'canvas/quick-style-panel', to: 'site/style', apps: ['livesite'] },
+  // Style was Theme Studio in livesite's help until the editor's panel was named Style (site-editor.md "Style").
+  { from: 'site/theme-studio', to: 'site/style', apps: ['livesite'] },
   { from: 'canvas/templates', to: 'getting-started/start-a-site', apps: ['livesite'] },
   { from: 'pages/exporting-pages', to: 'publishing/publish-your-site', apps: ['livesite'] },
   { from: 'pages/*', to: 'site/pages-and-routes', apps: ['livesite'] },

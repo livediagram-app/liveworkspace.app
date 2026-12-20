@@ -69,7 +69,7 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
     </Glyph>
   ),
   // A palette's swatches with a type sample.
-  'theme-studio': (
+  style: (
     <Glyph>
       <path d="M4 18 8 6l4 12M5.5 14h5" />
       <circle cx="16" cy="7" r="2.5" />

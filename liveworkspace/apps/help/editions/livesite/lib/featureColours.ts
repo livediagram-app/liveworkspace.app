@@ -9,7 +9,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'pages-and-routes': '#0e7490',
   'breakpoints-and-overrides': '#2563eb',
   'section-library': '#7c3aed',
-  'theme-studio': '#db2777',
+  style: '#db2777',
   'connected-content': '#0d9488',
   'publish-your-site': '#0891b2',
   'custom-domains': '#4f46e5',

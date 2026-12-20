@@ -604,6 +604,12 @@ export const articles: Article[] = [
       'liveknowledge',
       'livesite',
     ],
+    byApp: {
+      livesite: {
+        description:
+          'The always-available Tools (with Search), Settings, Send Feedback, notifications and appearance controls at the foot of the Pages sidebar.',
+      },
+    },
   },
   {
     slug: 'panel-layout',

@@ -11,7 +11,7 @@ describe("a site's own articles are searchable from the editor", () => {
       ['subdomain', 'Publishing Your Site'],
       ['cname', 'Custom Domains'],
       ['pricing', 'Sections and the Section Library'],
-      ['typography', 'Theme Studio'],
+      ['typography', 'Style'],
       ['blog', 'Connected Content'],
     ] as const) {
       expect(find(q), q).toContain(want);

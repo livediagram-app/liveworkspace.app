@@ -238,8 +238,8 @@ export const articles: Article[] = [
     apps: ['livesite'],
   },
   {
-    slug: 'theme-studio',
-    title: 'Theme Studio',
+    slug: 'style',
+    title: 'Style',
     description:
       'Give the whole site its type, colour, corners and motion, with presets, locks, Shuffle and Remix.',
     keywords:

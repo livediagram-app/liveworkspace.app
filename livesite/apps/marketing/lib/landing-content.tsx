@@ -177,7 +177,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     items: [
       {
         art: <ThemePresetsArt />,
-        href: '/help/site/theme-studio/',
+        href: '/help/site/style/',
         group: 'Type and colour',
         title: 'Twelve presets, one press',
         description:
@@ -185,7 +185,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
       },
       {
         art: <TypePairArt />,
-        href: '/help/site/theme-studio/',
+        href: '/help/site/style/',
         group: 'Type and colour',
         title: 'Type, and the contrast between sizes',
         description:
@@ -193,7 +193,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
       },
       {
         art: <PaletteLocksArt />,
-        href: '/help/site/theme-studio/',
+        href: '/help/site/style/',
         group: 'Type and colour',
         title: 'A palette with locks',
         description:
@@ -201,7 +201,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
       },
       {
         art: <PhotoPaletteArt />,
-        href: '/help/site/theme-studio/',
+        href: '/help/site/style/',
         group: 'Type and colour',
         title: 'Colours from a photo',
         description:
@@ -209,7 +209,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
       },
       {
         art: <ContrastCheckArt />,
-        href: '/help/site/theme-studio/',
+        href: '/help/site/style/',
         group: 'Type and colour',
         title: 'A contrast check that fixes',
         description:
@@ -217,7 +217,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
       },
       {
         art: <ShapeMotionArt />,
-        href: '/help/site/theme-studio/',
+        href: '/help/site/style/',
         group: 'Corners and motion',
         title: 'Corners and motion',
         description:
@@ -225,7 +225,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
       },
       {
         art: <ShuffleRemixArt />,
-        href: '/help/site/theme-studio/',
+        href: '/help/site/style/',
         group: 'Corners and motion',
         title: 'Shuffle and Remix',
         description:

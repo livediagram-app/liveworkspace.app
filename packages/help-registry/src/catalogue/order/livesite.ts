@@ -71,7 +71,7 @@ export const ORDER: readonly string[] = [
   'site/breakpoints-and-overrides',
   'site/section-library',
   'site/components',
-  'site/theme-studio',
+  'site/style',
   'site/connected-content',
   'publishing/publish-your-site',
   'publishing/custom-domains',

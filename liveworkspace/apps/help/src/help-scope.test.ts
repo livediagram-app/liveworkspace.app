@@ -146,7 +146,7 @@ describe('the help Worker', () => {
       ['/canvas/layer-order/', '/site/section-library/'],
       ['/canvas/multi-select/', '/site/section-library/'],
       ['/getting-started/adding-shapes-and-arrows/', '/site/section-library/'],
-      ['/canvas/quick-style-panel/', '/site/theme-studio/'],
+      ['/canvas/quick-style-panel/', '/site/style/'],
       ['/canvas/templates/', '/getting-started/start-a-site/'],
       ['/pages/working-with-pages/', '/site/pages-and-routes/'],
       ['/pages/wireframe-pages/inspect/', '/site/pages-and-routes/'],

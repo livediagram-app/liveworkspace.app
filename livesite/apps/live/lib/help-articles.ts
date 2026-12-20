@@ -42,7 +42,7 @@ export const HELP_ARTICLES = {
   laser: 'canvas/follow-along',
   spotlight: 'canvas/follow-along',
   eraser: 'user-interface/panel-layout',
-  formatPainter: 'site/theme-studio',
+  formatPainter: 'site/style',
   // AI
   connectAiTool: 'account-and-data/connect-ai-mcp',
   // Tabs / import-export
@@ -51,14 +51,13 @@ export const HELP_ARTICLES = {
   trash: 'account-and-data/trash',
   importTabs: 'account-and-data/exporting-designs',
   // The Add to Another picker (components/dialogs/TabOrganiseDialogs.tsx); a site has one tab and no tab guides.
-  addTabToAnother: 'user-interface/panel-layout',
   linkingTabs: 'site/pages-and-routes',
   // Teams
   // Canvas / themes
-  changingTheBackground: 'site/theme-studio',
-  changingTheme: 'site/theme-studio',
-  choosingAFinish: 'site/theme-studio',
-  choosingFonts: 'site/theme-studio',
+  changingTheBackground: 'site/style',
+  changingTheme: 'site/style',
+  choosingAFinish: 'site/style',
+  choosingFonts: 'site/style',
   // Links / activity / comments
   links: 'site/pages-and-routes',
   comments: 'collaboration/comments',
@@ -207,10 +206,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   trash: {
     title: 'Learn about the Trash',
     description: 'How long deleted sites wait, and how to restore one.',
-  },
-  addTabToAnother: {
-    title: 'Learn about Add to Design',
-    description: 'Link this tab into another site, one live tab in both.',
   },
   importTabs: {
     title: 'Learn about importing tabs',

@@ -45,7 +45,7 @@ const startHere = {
   steps: [
     'getting-started/start-a-site',
     'site/section-library',
-    'site/theme-studio',
+    'site/style',
     'publishing/publish-your-site',
   ],
   beside: ['about', 'tips-and-tricks'],
@@ -58,7 +58,7 @@ const stillStuck = { category: 'troubleshooting', contact: 'contact' } as const;
 const popular: HelpHomeLayout['popular'] = [
   { label: 'Start a Site', path: 'getting-started/start-a-site' },
   { label: 'Breakpoints', path: 'site/breakpoints-and-overrides' },
-  { label: 'Style', path: 'site/theme-studio' },
+  { label: 'Style', path: 'site/style' },
   { label: 'Publishing', path: 'publishing/publish-your-site' },
   { label: 'Custom Domains', path: 'publishing/custom-domains' },
   { label: 'Keyboard Essentials', path: 'getting-started/keyboard-essentials' },

@@ -162,8 +162,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
             business, a product, a portfolio, an event, a blog and a personal site), each with its
             own pages, words and theme. The look is yours in Style: start from a preset shown on
             your own home page, pair the type, lock the colours you love and Shuffle the rest, and a
-            contrast check keeps every word readable. See{' '}
-            <a href="/help/site/theme-studio/">Style</a>.
+            contrast check keeps every word readable. See <a href="/help/site/style/">Style</a>.
           </>
         ),
         aText: `${TEMPLATE_COUNT} whole-site templates across ${TEMPLATE_CATEGORY_COUNT} kinds of site (a business, a product, a portfolio, an event, a blog and a personal site), each with its own pages, words and theme. The look is yours in Style: start from a preset shown on your own home page, pair the type, lock the colours you love and Shuffle the rest, and a contrast check keeps every word readable. See Style.`,

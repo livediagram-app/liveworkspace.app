@@ -87,9 +87,9 @@ describe('searchArticles', () => {
   });
 
   it('finds articles by keyword synonym, not just title (the "opacity" report)', () => {
-    // "dark" appears in no title; keywords carry it to the Theme Studio guide's Dark Mode for Visitors.
+    // "dark" appears in no title; keywords carry it to the Style guide's Dark Mode for Visitors.
     const slugs = searchArticles('prefers-color-scheme').map((a) => a.slug);
-    expect(slugs).toContain('theme-studio');
+    expect(slugs).toContain('style');
     // "hotkey" -> the keyboard guide: a site's keys are in Keyboard Essentials.
     expect(searchArticles('hotkey').map((a) => a.slug)).toContain('keyboard-essentials');
   });
