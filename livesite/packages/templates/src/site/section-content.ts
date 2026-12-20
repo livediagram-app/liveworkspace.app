@@ -1,0 +1,130 @@
+// A section's words and pictures apart from its layout (docs/specs/030-site/section-library.md "Content"): what every
+// variant of a kind is built from, and what is read back out of a section by its slots, so Swap Layout and Shuffle keep
+// what a person wrote.
+import type { SiteLink, SiteNode } from '@livesite/design/site';
+import { SLOTS, type ButtonContent, type ImageContent } from './section-kit';
+
+export type ItemContent = {
+  title?: string;
+  text?: string;
+  /** A small line: a role, a date, a price, a label. */
+  meta?: string;
+  image?: ImageContent;
+  icon?: string;
+  link?: SiteLink;
+  /** A list inside an item (a plan's features). */
+  points?: string[];
+  button?: ButtonContent;
+};
+
+export type SectionContent = {
+  eyebrow?: string;
+  heading?: string;
+  body?: string;
+  /** Small print under the section (a footnote, an address line). */
+  note?: string;
+  image?: ImageContent;
+  buttons?: ButtonContent[];
+  items?: ItemContent[];
+  /** A header's or footer's wordmark. */
+  brand?: string;
+  /** A form's fields: each item's title is the label, its meta the kind (`email`, `textarea`). */
+  fields?: ItemContent[];
+};
+
+const textOf = (n: SiteNode) => n.props.text ?? '';
+const imageOf = (n: SiteNode): ImageContent => ({
+  ...(n.props.src ? { src: n.props.src } : {}),
+  ...(n.props.alt ? { alt: n.props.alt } : {}),
+  ...(n.props.art ? { art: n.props.art } : {}),
+});
+const buttonOf = (n: SiteNode): ButtonContent => ({
+  text: textOf(n),
+  ...(n.props.link ? { link: n.props.link } : {}),
+});
+
+function itemOf(item: SiteNode): ItemContent {
+  const out: ItemContent = {};
+  const walk = (n: SiteNode) => {
+    switch (n.name) {
+      case SLOTS.itemTitle:
+        out.title ??= textOf(n);
+        break;
+      case SLOTS.itemText:
+        out.text ??= textOf(n);
+        break;
+      case SLOTS.itemMeta:
+        out.meta ??= textOf(n);
+        break;
+      case SLOTS.itemImage:
+        out.image ??= imageOf(n);
+        break;
+      case SLOTS.itemIcon:
+        out.icon ??= n.props.icon;
+        break;
+      case SLOTS.itemPoint:
+        (out.points ??= []).push(textOf(n));
+        break;
+      case SLOTS.itemButton:
+        out.button ??= buttonOf(n);
+        break;
+    }
+    if (n.type === 'link' && n.name === SLOTS.item && n.props.link) out.link = n.props.link;
+    for (const c of n.children ?? []) walk(c);
+  };
+  walk(item);
+  if (item.props.link) out.link = item.props.link;
+  return out;
+}
+
+/** The content a section holds, read from its slots. */
+export function extractContent(root: SiteNode): SectionContent {
+  const out: SectionContent = {};
+  const walk = (n: SiteNode) => {
+    switch (n.name) {
+      case SLOTS.item:
+        (out.items ??= []).push(itemOf(n));
+        return;
+      case SLOTS.field:
+        (out.fields ??= []).push({
+          title: textOf(n),
+          meta: n.props.fieldKind ?? 'text',
+          ...(n.props.placeholder ? { text: n.props.placeholder } : {}),
+        });
+        return;
+      case SLOTS.eyebrow:
+        out.eyebrow ??= textOf(n);
+        break;
+      case SLOTS.heading:
+        out.heading ??= textOf(n);
+        break;
+      case SLOTS.body:
+        out.body ??= textOf(n);
+        break;
+      case SLOTS.note:
+        out.note ??= textOf(n);
+        break;
+      case SLOTS.brand:
+        out.brand ??= textOf(n);
+        break;
+      case SLOTS.image:
+        out.image ??= imageOf(n);
+        break;
+      case SLOTS.button:
+        (out.buttons ??= []).push(buttonOf(n));
+        break;
+    }
+    for (const c of n.children ?? []) walk(c);
+  };
+  walk(root);
+  return out;
+}
+
+/** Content laid over a kind's sample: what the section has wins, the sample fills what it lacks (a heading-only AI
+ *  section still gets pictures). Items are taken whole from whichever has them. */
+export function withSample(content: SectionContent, sample: SectionContent): SectionContent {
+  return {
+    ...sample,
+    ...Object.fromEntries(Object.entries(content).filter(([, v]) => v !== undefined && v !== '')),
+  };
+}
