@@ -294,7 +294,7 @@ function PublishAgain({ status, running }: { status: PublishStatus; running: boo
     : !live
       ? 'Publish Again'
       : changes > 0
-        ? `Publish ${changesWords(changes)}`
+        ? `Publish ${changes} ${changes === 1 ? 'Change' : 'Changes'}`
         : 'Publish Again';
   return (
     <div className="flex items-center gap-3">

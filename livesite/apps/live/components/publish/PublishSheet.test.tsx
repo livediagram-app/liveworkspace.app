@@ -125,7 +125,7 @@ describe('the Publish sheet', () => {
         },
       }),
     );
-    expect(screen.getByRole('button', { name: 'Publish 3 changes' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Publish 3 Changes' })).toBeTruthy();
     expect(screen.getByText('harbour-and-hearth.livesite.app')).toBeTruthy();
     expect(screen.getByText('Live · free address')).toBeTruthy();
     expect(screen.getByText('0.9 s')).toBeTruthy();
@@ -138,7 +138,7 @@ describe('the Publish sheet', () => {
 
   it('keeps an Editor who is not the owner to Publish and Roll Back', () => {
     show(liveStatus({ can: { publish: true, manage: false, signedIn: true } }));
-    expect(screen.getByRole('button', { name: 'Publish 3 changes' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Publish 3 Changes' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Change Address' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Unpublish' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Add Domain' })).toBeNull();
