@@ -38,10 +38,11 @@ export function swapSectionLayout(site: Site, sectionId: string, variantId?: str
   return out ? replaceSection(site, sectionId, out) : site;
 }
 
-/** A new header or footer keeps the words of the site's own: its content, read from its tree. */
+/** A new header or footer keeps the words of the site's own: its content, read from its tree. A site with none
+ *  gives its name and no buttons, so a new header never links to a page the site doesn't have. */
 export function chromeContent(site: Site, kind: SectionKind): SectionContent | undefined {
   if (kind !== 'header' && kind !== 'footer') return undefined;
   const slot = kind === 'header' ? SITE_HEADER : SITE_FOOTER;
   const own = site.sections.find((s) => s.pageId === slot);
-  return own ? extractContent(sectionRoot(site, own)) : undefined;
+  return own ? extractContent(sectionRoot(site, own)) : { brand: site.settings.name, buttons: [] };
 }

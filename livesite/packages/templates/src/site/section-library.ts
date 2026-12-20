@@ -105,6 +105,16 @@ export function sampleContent(kind: SectionKind): SectionContent {
   return SECTION_SAMPLES[kind] ?? {};
 }
 
+/** Content laid over its kind's sample for a section on a site. A header or footer takes the sample's words but never
+ *  its buttons: the sample's Get in Touch names /contact, a page a site may not have, so a header with no button keeps
+ *  none and a Blank Site stays publishable through any swap, shuffle or new header. */
+export function fillFromSample(kind: SectionKind, content: SectionContent): SectionContent {
+  const sample = sampleContent(kind);
+  if (kind !== 'header' && kind !== 'footer') return withSample(content, sample);
+  const { buttons: _, ...words } = sample;
+  return withSample(content, words);
+}
+
 /** A new section from a variant: the given content, or the kind's sample. */
 export function buildSection(
   variantId: string,
@@ -112,7 +122,7 @@ export function buildSection(
 ): Omit<SiteSection, 'pageId'> {
   const v = BY_ID.get(variantId);
   if (!v) throw new Error(`Unknown section variant ${variantId}`);
-  const c = content ? withSample(content, sampleContent(v.kind)) : sampleContent(v.kind);
+  const c = content ? fillFromSample(v.kind, content) : sampleContent(v.kind);
   return { id: siteId('s'), kind: v.kind, variant: v.id, root: v.build(c) };
 }
 
@@ -125,7 +135,7 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
   const next = variantId ? BY_ID.get(variantId) : options[(at + 1) % options.length];
   if (!next || next.kind !== section.kind) return null;
   const content = extractContent(section.root);
-  const built = next.build(withSample(content, sampleContent(next.kind)));
+  const built = next.build(fillFromSample(next.kind, content));
   // Whatever the new layout has no place for is kept in the section, hidden, for a later swap (./section-keep.ts).
   return {
     ...section,

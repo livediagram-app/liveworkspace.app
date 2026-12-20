@@ -154,11 +154,14 @@ describe('inUseOn', () => {
 });
 
 describe('chromeContent', () => {
-  it("reads the site's header and footer words for a new one, and nothing for other kinds", () => {
+  it("reads the site's header and footer words for a new one, its name and no button with none, and nothing for other kinds", () => {
     const { site } = siteWith();
     expect(chromeContent(site, 'header')?.brand).toBe('Bakery');
     expect(chromeContent(site, 'footer')?.brand).toBe('Bakery');
     expect(chromeContent(site, 'hero')).toBeUndefined();
-    expect(chromeContent({ ...site, sections: [] }, 'header')).toBeUndefined();
+    expect(chromeContent({ ...site, sections: [] }, 'header')).toEqual({
+      brand: site.settings.name,
+      buttons: [],
+    });
   });
 });

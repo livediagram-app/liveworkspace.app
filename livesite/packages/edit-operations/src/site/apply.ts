@@ -43,14 +43,13 @@ import {
   connectSection,
   disconnectSection,
   extractContent,
+  fillFromSample,
   keepLeftovers,
   makeStartSite,
   postsRouteProblem,
-  sampleContent,
   sectionVariant,
   swapSectionLayout,
   variantsOf,
-  withSample,
   type DisconnectLinks,
   type SectionContent,
 } from '@livesite/templates/site';
@@ -156,7 +155,7 @@ function filled(site: Site, section: SiteSection, content: SectionContent): Site
   return updateSectionTree(site, section.id, (root) => {
     const own = extractContent(root);
     const merged: SectionContent = { ...own, ...content };
-    const built = v.build(withSample(merged, sampleContent(v.kind)));
+    const built = v.build(fillFromSample(v.kind, merged));
     const kept = keepLeftovers(built, merged, extractContent(built));
     const look = Object.fromEntries(
       LOOK.filter((k) => root.props[k] !== undefined).map((k) => [k, root.props[k]]),
