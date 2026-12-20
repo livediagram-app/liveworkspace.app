@@ -132,8 +132,9 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
     [site, inUse, canEdit, describeSender, insertCard, close, where],
   );
   // Describe a New One's body is drawn here, where its insert is, rather than in the memoised categories.
+  // Only Describe's: Connected and Saved are galleries with no tiles too, and keep their own bodies.
   const withBodies = moreOnly.map((c) =>
-    c.tiles === null && describe ? { ...c, content: describe } : c,
+    c.id === DESCRIBE_CATEGORY && describe ? { ...c, content: describe } : c,
   );
   // Describe a New One is never folded into More (Thomas, 2026-12-20: "describe should always be visible to left of
   // the light dark mode in the palette"): its own button closes the bar, left of Preview Dark, and opens its flyout.

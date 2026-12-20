@@ -188,6 +188,31 @@ test.describe('a site', () => {
     expectNoPageErrors(pageErrors);
   });
 
+  test("adds a connected section from More's Connected gallery on that card's Look, and opens Connect Content", async ({
+    page,
+    pageErrors,
+  }) => {
+    await startSite(page, { blank: true });
+    const before = await saved(page, () => true);
+    const home = before.pages[0]!.id;
+    await toolbar(page).getByRole('button', { name: 'More Categories' }).click();
+    await page.getByRole('menuitem', { name: /^Connected/ }).click();
+    // The gallery holds its own cards (it once showed Describe a New One's body instead): its kinds down the side.
+    for (const kind of ['Articles', 'Docs', 'Forms', 'Designs'])
+      await expect(
+        flyout(page).getByRole('button', { name: new RegExp(`^${kind}`) }),
+      ).toBeVisible();
+    await flyout(page).getByRole('button', { name: 'List', exact: true }).first().click();
+    const after = await saved(
+      page,
+      (s) => onPage(s, home).length === onPage(before, home).length + 1,
+    );
+    const added = onPage(after, home).at(-1)!;
+    expect(added).toMatchObject({ kind: 'articles', variant: 'articles.list' });
+    await expect(page.getByRole('heading', { name: 'Connect Content' })).toBeVisible();
+    expectNoPageErrors(pageErrors);
+  });
+
   test('a setting changed at Phone is the Phone’s own and leaves Desktop as it was', async ({
     page,
     pageErrors,
