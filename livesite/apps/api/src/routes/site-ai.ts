@@ -46,7 +46,8 @@ type ModelRequest = Parameters<AiDraft['ask']>[0];
 const ID_MAX = 200;
 // The first ask, and one more when its reply does not read.
 const ASKS_MAX = 2;
-const BUILT_IN_TIMEOUT_MS = 30_000;
+// Built-in AI's wait for one answer: a section's is short; a whole site's every word is longer (site-ai.md "The route").
+const BUILT_IN_TIMEOUT_MS = { section: 30_000, site: 60_000 } as const;
 
 const CODES: AiDraftCodes<Exclude<SiteAiError, AiDraftSharedCode>> = {
   unavailable: 'site_ai_unavailable',
@@ -104,7 +105,7 @@ export function siteAiRequest(
         'That reply could not be read. Answer again with the JSON alone, in the shape asked for, using only the ids listed.',
     });
   }
-  return { system, messages, maxTokens: purpose === 'section' ? 1_500 : 6_000, effort: 'low' };
+  return { system, messages, maxTokens: purpose === 'section' ? 1_500 : 8_000, effort: 'low' };
 }
 
 /** Whether a reply reads for its purpose. */
@@ -166,7 +167,8 @@ export async function handleSiteAi(ctx: RouteContext): Promise<Response> {
   );
   if ('refused' in ai) return ai.refused;
 
-  const timeoutMs = ai.provider === 'built-in' ? BUILT_IN_TIMEOUT_MS : AUTOMATION_KEYED_TIMEOUT_MS;
+  const timeoutMs =
+    ai.provider === 'built-in' ? BUILT_IN_TIMEOUT_MS[purpose] : AUTOMATION_KEYED_TIMEOUT_MS;
   const started = Date.now();
   let asks = 0;
   // The purpose, the answer, the asks and the time: never the words or a reply.

@@ -115,14 +115,20 @@ export function fillFromSample(kind: SectionKind, content: SectionContent): Sect
   return withSample(content, words);
 }
 
-/** A new section from a variant: the given content, or the kind's sample. */
+/** A new section from a variant: the given content, or the kind's sample. With `sample: false` the content is built
+ *  as given, its gaps left empty (Describe It: site-ai.md "Describe It's site"). */
 export function buildSection(
   variantId: string,
   content?: SectionContent,
+  opts: { sample?: boolean } = {},
 ): Omit<SiteSection, 'pageId'> {
   const v = BY_ID.get(variantId);
   if (!v) throw new Error(`Unknown section variant ${variantId}`);
-  const c = content ? fillFromSample(v.kind, content) : sampleContent(v.kind);
+  const c = !content
+    ? sampleContent(v.kind)
+    : opts.sample === false
+      ? content
+      : fillFromSample(v.kind, content);
   return { id: siteId('s'), kind: v.kind, variant: v.id, root: v.build(c) };
 }
 

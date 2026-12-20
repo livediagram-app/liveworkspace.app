@@ -71,8 +71,9 @@ function relink<T>(value: T, ids: Map<string, string>): T {
   return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, relink(v, ids)])) as T;
 }
 
-/** The site a template makes: its theme, pages, header, footer and sections, every id fresh. */
-export function buildSiteFromTemplate(t: SiteTemplate): Site {
+/** The site a template makes: its theme, pages, header, footer and sections, every id fresh. With `sample: false`
+ *  no section takes its kind's sample words for what it leaves out. */
+export function buildSiteFromTemplate(t: SiteTemplate, opts: { sample?: boolean } = {}): Site {
   const ids = new Map(t.pages.map((p) => [p.key, siteId('p')]));
   const pages: SitePage[] = t.pages.map((p) => ({
     id: ids.get(p.key)!,
@@ -82,7 +83,7 @@ export function buildSiteFromTemplate(t: SiteTemplate): Site {
     ...(p.hidden ? { nav: false as const } : {}),
   }));
   const build = (s: TemplateSection, pageId: string): SiteSection => ({
-    ...buildSection(s.variant, relink(s.content, ids)),
+    ...buildSection(s.variant, relink(s.content, ids), opts),
     pageId,
   });
   const sections: SiteSection[] = [

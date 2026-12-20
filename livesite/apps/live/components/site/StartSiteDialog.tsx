@@ -101,7 +101,7 @@ export function StartSiteDialog() {
     setError(null);
     try {
       const reply = await send(text, controller.signal);
-      replace(siteFromDescription(reply, templateId));
+      replace(siteFromDescription(reply, templateId, { description: text }));
       track('Template', 'Used', START_TELEMETRY.describe);
     } catch (e) {
       if (!controller.signal.aborted)
