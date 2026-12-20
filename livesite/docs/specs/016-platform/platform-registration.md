@@ -156,11 +156,13 @@ Through CI only, never by hand (docs/ci.md "Deploys"), to the liveworkspace Clou
 pins, once the hold lifts:
 
 - First tier: `livesite-api` (Durable Objects and their migrations).
-- Second tier: `livesite-live`, `livesite-marketing`.
+- Second tier: `livesite-live`, `livesite-marketing`, `livesite-host` (published sites,
+  [Hosting](../040-publishing/hosting.md)).
 - Third tier: `livesite-router`.
 
 Staging is `staging.livesite.app`; production is `www.livesite.app`, with the bare domain redirecting to `www.` as
-every product's does. Published sites are served from `<name>.livesite.app`, which the publishing step adds.
+every product's does. Published sites are served from `<name>.livesite.app` by `livesite-host`
+([Hosting](../040-publishing/hosting.md)).
 
 The platform's own Workers deploy with the registration, hold or no hold: accounts and the index apply
 `0033_livesite.sql` and `0045_items_livesite.sql` then.
@@ -187,8 +189,18 @@ None of these can be done by an agent.
 - **Google:** `application/vnd.livesite+json` (`.livesite`) added to the Google Cloud project's Drive UI MIME types,
   and the new domain among the Google sign-in origins.
 - **Any third-party keys** the fork carries over (Turnstile), added for the new domain.
-- **Cloudflare for SaaS**, later: custom hostnames for Pro sites' own domains, with automatic HTTPS. New
-  infrastructure, specified with the publishing step.
+- **Publishing storage** ([Publishing blueprint](../040-publishing/blueprints/publish-api.md) "Bindings and
+  secrets"): the R2 buckets `livesite-sites` and `livesite-sites-staging`; the KV namespaces `livesite-sites` and
+  `livesite-sites-staging`, their ids put in place of the placeholders in `apps/api/wrangler.toml` and
+  `apps/host/wrangler.toml`; the Images binding enabled on the account (Cloudflare Images, for resized pictures).
+- **Published sites' routes**: the host's `*.livesite.app/*` route (it is in `apps/host/wrangler.toml`), an
+  Advanced Certificate for `*.staging.livesite.app` for staging's sites, and HSTS preload for `livesite.app` only
+  once the zone is ready for it.
+- **Moderation:** `MODERATION_TOKEN` on the api (`wrangler secret put`, production and staging), and `ABUSE_EMAIL`
+  (a var) where reports should arrive.
+- **Cloudflare for SaaS** for Pro sites' own domains ([Custom domains](../040-publishing/custom-domains.md) "Setting
+  it up"): the subscription on the zone, the fallback origin `sites.livesite.app` (and `sites-staging.livesite.app`),
+  the host's `*/*` route, the API token as `CLOUDFLARE_SAAS_TOKEN`, `SAAS_ZONE_ID`, then `CUSTOM_DOMAINS = "true"`.
 - **The hold**: lifted by setting `held: false` (or removing it) in `ci-plan.mjs`, once the domain and client exist.
 - **Billing:** Durable Object requests and duration, KV and R2 for a seventh product on the account's Workers paid
   plan, and the published sites' traffic.
