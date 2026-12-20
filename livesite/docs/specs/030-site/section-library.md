@@ -82,6 +82,27 @@ pages list exactly these, by the same ids ([Marketing site](../019-marketing/mar
 and `/new?template=<id>` builds one straight into a new site, skipping Start a Site
 ([New design route](../007-editor/new-design-route.md)). `siteTemplateCreateHref(id)` spells that link.
 
+### The fork's template kinds
+
+livedesign's template kinds (`wireframe-website`, `blank-wireframe-browser`, the retired `browser-wireframe`, ...)
+still arrive from outside: old links, agents' `create_design` and `add_tab`, the CLI's `--template`, an automation's
+Add a Tab from a Template, kits and Connect File. None of them makes a wireframe tab in livesite. Each names the
+closest site template, or the Blank Site, and makes that site (`siteStartOf`, `siteOfStart`,
+`@livesite/templates/site`):
+
+| Kind                                                                   | Makes                                              |
+| ---------------------------------------------------------------------- | -------------------------------------------------- |
+| `wireframe-website`, `wireframe-launch-site`, `wireframe-company-site` | `saas` (Shiftwell)                                 |
+| `wireframe-online-store`                                               | `bakery` (Harbour & Hearth: orders for collection) |
+| `wireframe-portfolio`                                                  | `architect` (Quarry & Lane)                        |
+| `wireframe-event-site`                                                 | `event` (Offcut 2027)                              |
+| `wireframe-blog`                                                       | `journal` (Weather Permitting)                     |
+| `blank`, `blank-wireframe-browser`, `-laptop`, `-tablet`, `-phone`     | the Blank Site, named as the tab or site is        |
+
+A site template's own id answers itself, and an id that is neither is still refused (or ignored by `/new`). The kinds
+stay valid input, so no link or agent breaks; the table is a `Record` over every kind, so a new kind can't be added
+without its site.
+
 ## Share roles
 
 | Role        | May                                 |

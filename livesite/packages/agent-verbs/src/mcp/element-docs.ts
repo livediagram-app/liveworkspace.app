@@ -309,9 +309,9 @@ tabs in a create_design call.
 - Give every element an id and a short, clear label.
 - A part every page repeats (a header, a footer) is a component: make it once
   with change_components and place an instance on each page.
-- For a whole site (a portfolio, a shop, a blog, an event) or a ready-made page,
-  list_templates has ready-made pages to pass as "template", then replace their
-  sample text with update_design.
+- For a whole site (a portfolio, a shop, a blog, an event), create_design with
+  site {template} makes one from a site template; change_site then changes its
+  words and sections.
 `;
 }
 
@@ -324,16 +324,11 @@ A website is the site model on a tab: its pages (routes), each a stack of sectio
 and a footer, a Theme Studio theme, connected content and publishing. create_design with site {template, blank or
 describe} makes one; read_design reads it as its site view (the default on such a tab; ref one page or section for its
 node ids); change_site changes it as the editor does, many changes as one edit; publish_site publishes or unpublishes it.
-A site holds tabs, and each tab holds its pages as wireframe pages, each framed as the device of a breakpoint: browser
-for Desktop, ipad for Tablet, iphone for Phone. change_pages adds, changes, lays out (from a ready-made layout), moves,
-copies and deletes them and answers each page's rectangle on the canvas, where update_design puts elements. A new site
-starts with create_design and one tab whose template is "blank-wireframe-browser" for a Desktop page (change_pages
-adds the rest, each change an object such as {"op": "add", "kind": "wireframe", "device": "iphone", "layout": ...}),
-"blank-wireframe-tablet" or "blank-wireframe-phone" for the smaller breakpoints, or "blank" (one empty page that asks
-what it is for) otherwise; the other templates (wireframe-website, wireframe-portfolio, wireframe-blog,
-wireframe-online-store, ...) start from a whole site's ready-made pages, and list_templates lists them all. A layout's
-elements hold sample text: read_design with view "pages" lists each page's elements with their refs and text, to
-replace with update_design. style_design changes a tab's theme; change_components makes the parts every page shares (a
+A tab's "template" on create_design or add_tab makes a site too: a site template's id, or a template kind from
+list_templates, which makes the site template closest to it (wireframe-website makes saas, wireframe-blog journal,
+wireframe-portfolio architect, a blank kind the Blank Site); no template makes wireframe pages, and elements beside a
+template are refused. An older tab may still hold wireframe pages, each framed as a breakpoint's device; change_pages
+changes those and answers each page's rectangle on the canvas, where update_design puts elements. style_design changes a tab's theme; change_components makes the parts every page shares (a
 header, a footer, a card) into components changed in one place.
 The calling model produces the elements on a page AND decides their layout; this server validates, persists, and
 renders them, and only auto-arranges elements when you ask it to (or leave them unplaced). Each tool's element argument

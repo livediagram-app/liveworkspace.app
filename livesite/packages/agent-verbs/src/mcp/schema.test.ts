@@ -1,3 +1,4 @@
+import { siteStartOf } from '@livesite/templates/site';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { NAME_MAX_LENGTH } from '@livesite/design';
@@ -179,18 +180,18 @@ describe('name fields', () => {
 
 // The benchmark's F1: the instructions once gave "retro" as an example, and models passed it as a template kind.
 describe('SERVER_INSTRUCTIONS template examples', () => {
-  it('names only kinds create_design takes', () => {
-    const list = /the other templates \(([^)]*)\)/.exec(SERVER_INSTRUCTIONS)?.[1] ?? '';
-    const examples = list
-      .split(/,\s*/)
-      .map((s) => s.trim())
-      .filter((s) => s && s !== '...');
-    expect(examples.length).toBeGreaterThan(3);
-    for (const kind of examples) expect(resolveTemplate(kind), kind).not.toBeNull();
-    // The blank templates it starts each kind of design from, the plain "blank" tab among them.
-    const blanks = [...SERVER_INSTRUCTIONS.matchAll(/"(blank(?:-[a-z-]+)?)"/g)].map((m) => m[1]!);
-    expect(blanks.length).toBeGreaterThan(3);
-    for (const kind of blanks) expect(resolveTemplate(kind), kind).not.toBeNull();
+  // A template makes a site (docs/specs/030-site/section-library.md "The fork's template kinds"): each "<kind> makes
+  // <site>" it names is a kind create_design takes, mapped to that site.
+  it('names only kinds create_design takes, each with the site it makes', () => {
+    const pairs = [
+      ...SERVER_INSTRUCTIONS.matchAll(/(wireframe-[a-z-]+) (?:makes )?([a-z]+)[,;)]/g),
+    ];
+    expect(pairs.length).toBeGreaterThan(2);
+    for (const [, kind, site] of pairs) {
+      expect(resolveTemplate(kind!), kind).not.toBeNull();
+      const start = siteStartOf(kind);
+      expect(start && 'template' in start ? start.template.id : null, kind).toBe(site);
+    }
   });
 });
 

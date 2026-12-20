@@ -6,7 +6,11 @@ import { creationIntentOf } from '@livesite/api-schema';
 import { untitledNameForTemplate, type TemplateKind } from '@livesite/templates';
 import { apiCreateDesign } from '@/lib/api-client';
 import { NEW_DESIGN_THEME_ID, newDesignContent } from '@/lib/new-design-content';
-import { newDesignKind } from '@/lib/new-design-params';
+import {
+  newDesignKind,
+  newDesignSiteTemplate,
+  newDesignStartsBlank,
+} from '@/lib/new-design-params';
 import type { WorkspacePlace } from '@/lib/workbench/workspace-place';
 
 type CreateInPlace = {
@@ -15,6 +19,9 @@ type CreateInPlace = {
   teamId: string | null;
   // The template the href names; null makes a blank that opens on the editor's start, with the templates.
   templateKind: TemplateKind | null;
+  // The site it starts, as /new reads it (new-design-params.ts): a site template's id (a fork kind's mapped one), or
+  // the Blank Site. Absent: the tab opens on Start a Site.
+  site?: { template: string; name: string } | { blank: true };
 };
 
 export function createInPlaceOf(
@@ -23,15 +30,25 @@ export function createInPlaceOf(
   place: WorkspacePlace,
 ): CreateInPlace {
   const search = new URL(href, origin).searchParams;
-  const templateKind = newDesignKind(search.toString());
+  const query = search.toString();
+  const templateKind = newDesignKind(query);
+  const template = newDesignSiteTemplate(query);
+  const what = {
+    templateKind,
+    ...(template
+      ? { site: { template: template.id, name: template.name } }
+      : newDesignStartsBlank(query)
+        ? { site: { blank: true as const } }
+        : {}),
+  };
   const folder = search.get('folder');
   const team = search.get('team');
-  if (folder || team) return { folderId: folder ?? undefined, teamId: team, templateKind };
+  if (folder || team) return { folderId: folder ?? undefined, teamId: team, ...what };
   if (place.kind === 'explorer' && place.node.kind === 'folder')
-    return { folderId: place.node.id, teamId: null, templateKind };
+    return { folderId: place.node.id, teamId: null, ...what };
   if (place.kind === 'explorer' && place.node.kind === 'team')
-    return { folderId: null, teamId: place.node.id, templateKind };
-  return { folderId: undefined, teamId: null, templateKind };
+    return { folderId: null, teamId: place.node.id, ...what };
+  return { folderId: undefined, teamId: null, ...what };
 }
 
 // Makes the design and answers its id; throws when the api refuses or cannot be reached.
@@ -39,17 +56,21 @@ export async function createDesignInPlace(
   ownerId: string,
   request: CreateInPlace,
 ): Promise<string> {
-  const { templateKind } = request;
+  const { templateKind, site } = request;
   const designId = crypto.randomUUID();
   const tabId = crypto.randomUUID();
+  const name =
+    site && 'template' in site ? site.name : untitledNameForTemplate(site ? 'blank' : templateKind);
   const { tabs, tab } = await newDesignContent({
     templateKind,
     themeId: NEW_DESIGN_THEME_ID,
     tabId,
+    ...(site && 'template' in site ? { siteTemplateId: site.template } : {}),
+    ...(site && 'blank' in site ? { blankSite: { name } } : {}),
   });
   await apiCreateDesign(ownerId, {
     id: designId,
-    name: untitledNameForTemplate(templateKind),
+    name,
     tabs: tabs ?? [tab],
     teamId: request.teamId,
     folderId: request.folderId,

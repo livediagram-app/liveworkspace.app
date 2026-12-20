@@ -79,7 +79,11 @@ describe('the template file', () => {
       // Its scaffold, not a blank tab: an article keeps its words beside the elements, and a plan its cards beside
       // its board, so the file is measured whole.
       expect(tabs[0]!.templateChosen, part.template).toBe(true);
-      // A site template's part opens as that site (kits.md "The catalogue"), never on Start a Site.
+      // Every part opens as a site (kits.md "The catalogue"), never on Start a Site or a wireframe tab: a fork kind
+      // makes its closest site (section-library.md "The fork's template kinds").
+      expect(tabs, part.template).toHaveLength(1);
+      expect(tabs[0]!.site?.pages.length, part.template).toBeGreaterThan(0);
+      expect(tabs[0]!.elements, part.template).toEqual([]);
       if (part.template === 'saas') expect(tabs[0]!.site?.settings.template).toBe('saas');
       expect(file!.length, part.template).toBeGreaterThan(1500);
       expect(readDesignFile(file!).ok, part.template).toBe(true);
@@ -88,9 +92,10 @@ describe('the template file', () => {
 
   // Its first tab is named as /new names it (kits.md "The apps' door"), never the blank tab's "Tab 1".
   it('names its first tab after the template, as /new does', () => {
-    expect(tabsOf(templateDesignFile('wireframe-website', 'Apollo')!)[0]!.name).toBe(
-      'Product Site',
-    );
+    expect(tabsOf(templateDesignFile('wireframe-website', 'Apollo')!)[0]!.name).toBe('Shiftwell');
+    const blank = tabsOf(templateDesignFile('blank-wireframe-browser', 'Apollo Site')!)[0]!;
+    expect(blank.name).toBe('Apollo Site');
+    expect(blank.site?.settings.name).toBe('Apollo Site');
     for (const part of PARTS) {
       expect(tabsOf(templateDesignFile(part.template, 'Apollo')!)[0]!.name, part.template).not.toBe(
         'Tab 1',

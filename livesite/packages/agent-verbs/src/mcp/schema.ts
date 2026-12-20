@@ -47,12 +47,10 @@ const templateField = z
   .string()
   .optional()
   .describe(
-    'Start from a template\u2019s ready-made pages instead of providing elements: a template ' +
-      'kind from list_templates (e.g. "blank-wireframe-browser", "wireframe-portfolio", "wireframe-blog"). The server ' +
-      'builds its pages ("layout" is ignored for a template tab) and paints ' +
-      'them with the chosen theme. Replace the sample text afterwards with ' +
-      'update_design mode "ops". Elements given with a template are added to its first page, in canvas coordinates ' +
-      'as update_design would add them (read_design view "pages" shows where each page sits).',
+    'Start the tab as a site instead of providing elements: a site template\u2019s id ("bakery", "saas", ' +
+      '"architect", "event", "journal", "personal"), or a template kind from list_templates, which makes the site ' +
+      'template closest to it ("wireframe-blog" makes "journal", a "blank" kind the Blank Site). No template makes ' +
+      'wireframe pages. Elements are refused beside a template: change the site with change_site once it is made.',
   );
 
 const themeId = themeIdSchema(THEMES);

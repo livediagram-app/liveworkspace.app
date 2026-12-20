@@ -17,6 +17,18 @@ describe('new design content', () => {
     expect(tabs?.[0]).toBe(tab);
   });
 
+  it("builds no wireframe tab beside a site: a fork kind's site takes the design alone", async () => {
+    const { tabs, tab } = await newDesignContent({
+      templateKind: 'wireframe-website',
+      themeId: 'brand',
+      tabId: 't1',
+      siteTemplateId: 'saas',
+    });
+    expect(tabs).toEqual([tab]);
+    expect(tab.site?.settings.template).toBe('saas');
+    expect(tab.elements).toEqual([]);
+  });
+
   it('names the Blank Site after a named design', async () => {
     const { tab } = await newDesignContent({
       templateKind: null,

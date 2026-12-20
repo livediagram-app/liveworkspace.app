@@ -207,7 +207,9 @@ export default function NewDesignPage() {
     lastCreateArgs.current = { kind: templateKind, settings, ids: { designId, tabId } };
     // Named after its template ("Untitled Diagram"); renamed in the editor.
     // A site template's design is named after its site ("Harbour & Hearth"), as Start a Site names it.
-    const designName = siteTemplate?.name ?? untitledNameForTemplate(templateKind);
+    // A blank kind (`?template=blank-wireframe-phone`) makes the Blank Site, named as any blank is.
+    const designName =
+      siteTemplate?.name ?? untitledNameForTemplate(startsBlank ? 'blank' : templateKind);
     markNameConfirmed();
     // Never create as the 'pending' placeholder: see resolveSelf above.
     const settleIdentity = resolveSelf;

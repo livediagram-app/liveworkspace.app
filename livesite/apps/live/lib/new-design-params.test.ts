@@ -117,8 +117,24 @@ describe('newDesignSiteTemplate (docs/specs/007-editor/new-design-route.md)', ()
     );
   });
 
-  it('is none for a kind, an unknown id or no template', () => {
-    expect(newDesignSiteTemplate('?template=wireframe-website')).toBeNull();
+  it('maps the fork\'s template kinds to their closest site (section-library.md "The fork\'s template kinds")', () => {
+    expect(newDesignSiteTemplate('?template=wireframe-website')?.id).toBe('saas');
+    expect(newDesignSiteTemplate('?template=wireframe-portfolio')?.id).toBe('architect');
+    expect(newDesignSiteTemplate('?template=wireframe-blog')?.id).toBe('journal');
+    expect(newDesignSiteTemplate('?template=wireframe-online-store')?.id).toBe('bakery');
+    expect(newDesignSiteTemplate('?template=wireframe-event-site')?.id).toBe('event');
+    // A retired kind follows its replacement.
+    expect(newDesignSiteTemplate('?template=browser-wireframe')?.id).toBe('saas');
+  });
+
+  it('starts a blank kind on the Blank Site, its start closed', () => {
+    for (const kind of ['blank', 'blank-wireframe-browser', 'blank-wireframe-phone']) {
+      expect(newDesignSiteTemplate(`?template=${kind}`), kind).toBeNull();
+      expect(newDesignStartsBlank(`?template=${kind}`), kind).toBe(true);
+    }
+  });
+
+  it('is none for an unknown id or no template', () => {
     expect(newDesignSiteTemplate('?template=nope')).toBeNull();
     expect(newDesignSiteTemplate('')).toBeNull();
   });

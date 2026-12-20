@@ -50,9 +50,9 @@ describe('seeded tabs compiled on create', () => {
     expect(
       (await create([{ id: 't1', name: 'Home', template: 'blank-wireframe-browser' }])).status,
     ).toBe(201);
-    expect((await getTab(db.env, 'd1', 't1'))?.pages?.length).toBeGreaterThan(0);
-    const summary = await getDesign(db.env, 'd1');
-    expect(summary).toMatchObject({ opensIn: 'pages', tabKind: 'diagram' });
+    // A template makes a site (docs/specs/030-site/section-library.md "The fork's template kinds").
+    expect((await getTab(db.env, 'd1', 't1'))?.site?.pages).toHaveLength(1);
+    expect(await getDesign(db.env, 'd1')).toMatchObject({ opensIn: 'pages' });
   });
 
   it('keeps an intent the create gives', async () => {
@@ -104,7 +104,7 @@ describe("a seeded tab marked compile (the CLI's)", () => {
     expect(tab).not.toHaveProperty('compile');
   });
 
-  it('builds its template and adds its elements onto it, keeping the layout off the stored tab', () => {
+  it('refuses elements beside a template, whose site takes none', () => {
     const out = compileSeededTabs(
       [
         {
@@ -118,9 +118,16 @@ describe("a seeded tab marked compile (the CLI's)", () => {
       ],
       'd1',
     );
+    expect(out).toHaveProperty('refusal');
+  });
+
+  it('builds a template as its site, keeping the layout and the template off the stored tab', () => {
+    const out = compileSeededTabs(
+      [{ id: 't1', name: 'Blog', template: 'wireframe-blog', layout: 'auto', compile: true }],
+      'd1',
+    );
     const [tab] = (out as { tabs: Tab[] }).tabs;
-    expect(tab!.pages?.length).toBeGreaterThan(0);
-    expect(tab!.elements.some((e) => e.id === 'n1')).toBe(true);
+    expect(tab!.site?.settings.template).toBe('journal');
     expect(tab).not.toHaveProperty('layout');
     expect(tab).not.toHaveProperty('template');
   });
@@ -141,10 +148,10 @@ describe("a seeded tab marked compile (the CLI's)", () => {
       ],
       'd1',
     ) as { tabs: Tab[] };
-    expect(out.tabs[0]!.pages?.length).toBeGreaterThan(0);
+    expect(out.tabs[0]!.site?.pages).toHaveLength(1);
     expect(out.tabs[1]!.elements).toEqual([]);
     expect(out.tabs[2]!.elements[0]).toMatchObject({ id: 'n1', x: 0, y: 0 });
-    expect(out.tabs[3]!.pages?.length).toBeGreaterThan(0);
+    expect(out.tabs[3]!.site?.pages).toHaveLength(1);
   });
 
   it('refuses the create when its elements are refused, or its template is unknown', async () => {

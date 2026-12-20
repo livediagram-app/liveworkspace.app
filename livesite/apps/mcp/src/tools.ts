@@ -7,13 +7,12 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { DesignResponse, ShareLinkResponse } from '@livesite/api-schema';
 import { buildTab, isValidTab, normaliseElements, type Tab } from '@livesite/design';
 import {
-  templateTabName,
-  resolveTemplate,
   buildTemplateTabs,
   templateCatalogue,
   validTemplateKinds,
   closestTemplatesHint,
 } from '@livesite/templates';
+import { siteOfStart, siteStartName, siteStartOf } from '@livesite/templates/site';
 import {
   DEFAULT_MCP_SHARE_LEVEL,
   restorableDaysOf,
@@ -68,8 +67,7 @@ import { registerSiteTools, siteRefusalText } from './site-tools';
 import { changeSiteTab } from '@livesite/agent-verbs';
 import { registerStyleTools } from './style-tools';
 import { registerViewTool, VIEW_TOOL_META } from './view-tab';
-import { changesetErrorText, isChangesetRefusal } from './changeset-client';
-import { addOperationsFor, addToTemplateTab, getTab } from './template-elements';
+import { getTab } from './get-tab';
 
 export function registerTools(server: McpServer, env: Env): void {
   registerPagesTools(server, env);
@@ -134,38 +132,37 @@ export function registerTools(server: McpServer, env: Env): void {
         return errorResult('Provide "tabs": an array of { name, elements } (or a single "tab").');
       }
       const tabs: Tab[] = [];
-      // Elements given beside a template, added to its first tab once the design exists.
-      const withTemplate: { tab: Tab; operations: unknown[] }[] = [];
       for (const [index, given] of inputTabs.entries()) {
         const tabId = crypto.randomUUID();
-        // A template tab's name follows the templates' rule; any other unnamed tab is "Tab n".
-        const kindOf = given.template ? resolveTemplate(given.template) : null;
+        // A template makes a site (docs/specs/030-site/section-library.md "The fork's template kinds"): a site
+        // template's id its site, one of the fork's kinds the site it maps to or the Blank Site, never a wireframe tab.
+        const start = given.template ? siteStartOf(given.template) : null;
+        // A template tab is named after its site unless named; any other unnamed tab is "Tab n".
         const t = {
           ...given,
-          name: kindOf ? templateTabName(given.name, kindOf) : (given.name ?? `Tab ${index + 1}`),
+          name:
+            given.name?.trim() ||
+            (start ? siteStartName(start, args.name) : (given.name ?? `Tab ${index + 1}`)),
         };
-        // Template tab (docs/specs/015-api/mcp-server.md §4.5): materialise the curated scaffold
-        // instead of expecting elements.
         if (t.template) {
-          const kind = resolveTemplate(t.template);
-          if (!kind) {
+          if (!start) {
             return errorResult(
               `Unknown template "${t.template}" in tab "${t.name}". ${closestTemplatesHint(t.template)}` +
                 `Valid kinds: ${validTemplateKinds()}.`,
             );
           }
-          const built = buildTemplateTabs(
+          if (t.elements?.length)
+            return errorResult(
+              `Tab "${t.name}": a template makes a site, which takes no elements beside it. ` +
+                'Change its pages and sections with change_site once it is made.',
+            );
+          const [base] = buildTemplateTabs(
             { id: tabId, name: t.name },
-            kind,
+            'blank',
             () => crypto.randomUUID(),
             t.theme ?? args.theme,
           );
-          if (t.elements?.length && built[0]) {
-            const added = addOperationsFor(t.elements, built[0]);
-            if ('error' in added) return errorResult(`Tab "${t.name}": ${added.error}`);
-            withTemplate.push({ tab: built[0], operations: added.operations });
-          }
-          tabs.push(...built);
+          tabs.push({ ...base!, site: siteOfStart(start, t.name) });
           continue;
         }
         const drawn = packFreehandPoints(t.elements ?? []);
@@ -209,22 +206,7 @@ export function registerTools(server: McpServer, env: Env): void {
           ...(args.markUsed !== undefined ? { markUsed: args.markUsed } : {}),
         }),
       });
-      // The elements given beside a template go onto its first tab as update_design's add ops would
-      // (docs/specs/015-api/mcp-server.md §4.3), so a page template holds them rather than dropping them.
-      let shown: Tab = tabs[0]!;
-      for (const { tab, operations } of withTemplate) {
-        const stored = await getTab(env, token, id, tab.id);
-        try {
-          await addToTemplateTab(env, token, id, tab.id, stored, operations);
-        } catch (err) {
-          if (isChangesetRefusal(err))
-            return errorResult(
-              `The site was made (${id}), but its elements for tab "${tab.name}" were refused: ${changesetErrorText(err)}`,
-            );
-          throw err;
-        }
-        if (tab.id === shown.id) shown = await getTab(env, token, id, tab.id);
-      }
+      const shown: Tab = tabs[0]!;
       const tabIds = tabs.map((t) => t.id);
       const reports = await lintReportsOf(env, token, id, tabIds);
       const lint = reports.map(lintLineOf);

@@ -16,6 +16,12 @@ describe('createInPlaceOf', () => {
       folderId: 'f1',
       teamId: null,
       templateKind: 'wireframe-portfolio',
+      // The fork's kind makes its closest site (section-library.md "The fork's template kinds").
+      site: { template: 'architect', name: 'Quarry & Lane' },
+    });
+    expect(createInPlaceOf('/new?template=saas', ORIGIN, HOME).site).toEqual({
+      template: 'saas',
+      name: 'Shiftwell',
     });
     expect(createInPlaceOf('/new?team=t1', ORIGIN, HOME)).toEqual({
       folderId: undefined,
@@ -33,7 +39,7 @@ describe('createInPlaceOf', () => {
         kind: 'explorer',
         node: { kind: 'team', id: 't2' },
       }),
-    ).toEqual({ folderId: null, teamId: 't2', templateKind: 'blank' });
+    ).toEqual({ folderId: null, teamId: 't2', templateKind: 'blank', site: { blank: true } });
     expect(createInPlaceOf('/new?q=roadmap', ORIGIN, HOME)).toEqual({
       folderId: undefined,
       teamId: null,
@@ -65,17 +71,30 @@ describe('createDesignInPlace', () => {
     expect(made.tabs?.[0]?.site).toBeUndefined();
   });
 
-  it('makes the asked template as /new makes it', async () => {
-    await createDesignInPlace('user_1', {
-      folderId: undefined,
-      teamId: null,
-      templateKind: 'wireframe-website',
-    });
+  it('makes the asked template as /new makes it: a fork kind lands on its site, never a wireframe tab', async () => {
+    await createDesignInPlace(
+      'user_1',
+      createInPlaceOf('/new?template=wireframe-website', ORIGIN, HOME),
+    );
 
     const [, made] = api.apiCreateDesign.mock.calls[0]!;
-    expect(made.name).not.toBe(UNTITLED_DESIGN_NAME);
-    expect(made.tabs?.[0]?.templateChosen).toBe(true);
+    expect(made.name).toBe('Shiftwell');
+    expect(made.tabs).toHaveLength(1);
+    expect(made.tabs?.[0]?.site?.settings.template).toBe('saas');
+    expect(made.tabs?.[0]?.elements).toEqual([]);
     expect(made.intent).toBeDefined();
+  });
+
+  it('makes a blank kind the Blank Site', async () => {
+    await createDesignInPlace(
+      'user_1',
+      createInPlaceOf('/new?template=blank-wireframe-browser', ORIGIN, HOME),
+    );
+
+    const [, made] = api.apiCreateDesign.mock.calls[0]!;
+    expect(made.name).toBe(UNTITLED_DESIGN_NAME);
+    expect(made.tabs?.[0]?.site?.pages).toHaveLength(1);
+    expect(made.tabs?.[0]?.elements).toEqual([]);
   });
 
   it('lets a refused create through to the caller', async () => {

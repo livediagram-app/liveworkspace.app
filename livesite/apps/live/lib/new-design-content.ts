@@ -31,7 +31,10 @@ export async function newDesignContent(input: {
   blankSite?: { name: string };
   siteTemplateId?: string;
 }): Promise<NewDesignContent> {
-  const made = newDesignTabs(input);
+  // A site decided here (a blank or a site template, a fork kind mapped to one included) takes the tab alone: the kind's
+  // wireframe tabs are never built beside it.
+  const decided = !!(input.blankSite || input.siteTemplateId);
+  const made = newDesignTabs(decided ? { ...input, templateKind: null } : input);
   const site = input.blankSite
     ? makeStartSite('blank', null, input.blankSite.name)
     : input.siteTemplateId
@@ -39,7 +42,7 @@ export async function newDesignContent(input: {
       : null;
   if (!site) return made;
   const tab: Tab = { ...made.tab, site };
-  return { tabs: made.tabs ? [tab, ...made.tabs.slice(1)] : null, tab };
+  return { tabs: [tab], tab };
 }
 
 function newDesignTabs(input: {

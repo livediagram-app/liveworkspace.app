@@ -292,17 +292,12 @@ Its `tabs` list gives each tab in a [tab folder](../006-design/tab-folders.md#ag
 Create a new design from elements the model produced. Input: `name`, `tabs:
 [{ name, elements: Element[] }]` (one tab, or several to build a **multi-tab**
 design in one call: an overview plus a detail tab per subsystem), the
-optional `layout`, and the optional `markUsed` (boolean, default `true`). Each tab may instead pass `template: TemplateKind` in place
-of `elements`; the server materialises the hand-tuned scaffold from
-`@livesite/templates` ([§4.5](#45-list_templates)), keeping its curated
-layout (`layout` is ignored for a template tab) and applying that template's
-canvas overrides; the model then personalises labels via `update_design`'s
-`ops` mode. A template tab may also carry `elements`: once the design exists they
-are added to the template's first tab as `update_design`'s `add` ops would add
-them, in canvas coordinates, so they land on its pages beside the template's own
-(an arrow may pin to one of its elements), never silently dropped. They are
-checked like any other tab's elements before anything is written; if the api
-then refuses them the answer says the design was made and why. `add_tab` does
+optional `layout`, and the optional `markUsed` (boolean, default `true`). Each tab may instead pass `template` in place
+of `elements`: a site template's id (`bakery`, `saas`, ...) or a template kind from `@livesite/templates`
+([§4.5](#45-list_templates)). Either makes a site, never wireframe pages: a kind makes the site template closest to
+it, a blank kind the Blank Site ([The fork's template kinds](../030-site/section-library.md#the-forks-template-kinds)),
+on the blank tab every site sits on, named after the site unless the tab is named. A template tab carrying `elements`
+is refused before anything is written (a site takes none; `change_site` changes it once made). `add_tab` does
 the same. A `theme` (the design's or a tab's) must be one of the
 theme ids the description lists; an unknown one is refused by the input check
 rather than taken silently as the Default scheme. The MCP:
@@ -421,8 +416,10 @@ No input. Returns the categories plus one row per template:
 `kind` and pass it as `template` on `create_design` / `add_tab`. Deliberately
 metadata-only (no elements): the scaffold materialises server-side on create,
 so the model never has to re-emit (or accidentally mangle) a curated layout.
-The recommended flow for "make me a site for my bakery"-style asks: `list_templates`
-→ create with `template` → `update_design` (`ops`) to fill in real content.
+A kind passed as `template` makes the site it maps to, not its wireframe pages
+([§4.3](#43-create_design)); the rows still describe the fork's scaffolds, so the site templates
+(`create_design`'s `site.template`) are the better catalogue. The recommended flow for "make me a site for my
+bakery"-style asks: `create_design` with `site` → `change_site` to fill in real content.
 
 A `template` that names no kind is refused before anything is written, offering the kinds it most likely meant first:
 those whose kind or title has a word starting with a word of it of 3 letters or more (`closestTemplateKinds`, at most

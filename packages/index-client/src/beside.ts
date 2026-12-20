@@ -176,11 +176,13 @@ export const BESIDE_KINDS: Readonly<Record<BesideKindId, BesideKind>> = {
     noun: 'Site',
     hint: 'Publish it as a website',
     templates: [
-      { id: 'blank-wireframe-browser', title: 'Blank' },
-      { id: 'wireframe-website', title: 'Product Site' },
-      { id: 'wireframe-portfolio', title: 'Portfolio' },
-      { id: 'wireframe-blog', title: 'Blog' },
-      { id: 'wireframe-online-store', title: 'Online Store' },
+      // livesite's own site templates (its docs/specs/030-site/section-library.md "Site templates"); `blank` makes the
+      // Blank Site.
+      { id: 'blank', title: 'Blank' },
+      { id: 'saas', title: 'Software Product' },
+      { id: 'architect', title: 'Studio Portfolio' },
+      { id: 'journal', title: 'Blog or Newsletter' },
+      { id: 'bakery', title: 'Bakery or Cafe' },
     ],
   },
 };

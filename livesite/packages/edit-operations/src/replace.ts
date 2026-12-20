@@ -22,10 +22,10 @@ import {
 import {
   buildTemplateTab,
   closestTemplatesHint,
-  resolveTemplate,
   templateOntoTab,
   validTemplateKinds,
 } from '@livesite/templates';
+import { siteOfStart, siteStartOf } from '@livesite/templates/site';
 import { tabRejection } from './finalise';
 import { invalidResult, tabLocked } from './rejections';
 import { addedLine, lineNaming, removedLine } from './results';
@@ -85,17 +85,26 @@ function build(
   switch (source) {
     // The elements a replace writes onto an existing tab are built exactly as a new tab's are, themed included: a
     // template's presets are colour presets the theme resolves, and an existing tab took them unresolved.
+    // A template makes a site (docs/specs/030-site/section-library.md "The fork's template kinds"): a site template's id
+    // its site, one of the fork's kinds the site it maps to or the Blank Site, on the blank tab every site sits on, so
+    // no agent, CLI or automation lands on a wireframe tab.
     case 'template': {
       const { template } = body as { template: unknown };
-      const kind = typeof template === 'string' ? resolveTemplate(template) : null;
-      if (!kind)
+      const start = siteStartOf(template);
+      if (!start)
         return invalidBody(
           `template=${JSON.stringify(template)}: not a template`,
           `${typeof template === 'string' ? closestTemplatesHint(template) : ''}templates: ${validTemplateKinds()}`,
         );
       return {
-        onto: (tab) => templateOntoTab(tab, kind, themeId),
-        tab: (tabId, name) => buildTemplateTab(tabId, name, kind, themeId),
+        onto: (tab) => ({
+          ...templateOntoTab(tab, 'blank', themeId),
+          site: siteOfStart(start, tab.name),
+        }),
+        tab: (tabId, name) => ({
+          ...buildTemplateTab(tabId, name, 'blank', themeId),
+          site: siteOfStart(start, name),
+        }),
       };
     }
     case 'elements': {

@@ -174,7 +174,9 @@ logging `[new] restored, back out <target>` (`../packages/workbench/src/hooks/ui
 
 ## What `/new` makes
 
-- **Which design:** a site template's id in `?template=<id>` (`newDesignSiteTemplate`, [Site templates](../030-site/section-library.md#site-templates)) makes one tab already holding that site, built by `buildSiteFromTemplate` as Start a Site's From a Template builds it, the design named after the site ("Harbour & Hearth"), so it opens on the site with no Start a Site; otherwise the template `?template=<kind>` names (`newDesignKind`), the Blank Site for `?blank=1` (Start
+- **Which design:** a site template's id in `?template=<id>` (`newDesignSiteTemplate`, [Site templates](../030-site/section-library.md#site-templates)) makes one tab already holding that site, built by `buildSiteFromTemplate` as Start a Site's From a Template builds it, the design named after the site ("Harbour & Hearth"), so it opens on the site with no Start a Site; a template kind of the fork's in `?template=<kind>` makes the site it
+  maps to the same way, or the Blank Site for a blank kind ([The fork's template kinds](../030-site/section-library.md#the-forks-template-kinds)),
+  so no `/new` link makes a wireframe tab; the Blank Site for `?blank=1` (Start
   Blank below), else one tab with an empty wireframe page and no site yet, which an Editor opens on **Start a Site**
   ([Site editor](../004-interface-design/site-editor.md) "The chrome"); its Cancel makes the Blank Site there, so the
   wireframe page is never left on screen (`newDesignContent`). An unknown template kind is ignored rather than guessed, so a stale link makes a
@@ -221,7 +223,10 @@ in the default theme; `newDesignContent`'s `blankSite`), with its start closed (
   site's Use this template, hero and feature pages link to ([Marketing site](../019-marketing/marketing-site.md)). It
   fires `UI / Used / TemplateLink` and `Template / Used / SiteTemplate`, as Start a Site's From a Template does.
   `?blank=1` and `?start=blank` still win over it.
-- **`/new?template=<kind>`** with a template kind makes that template (a wireframe page, for an agent or a kit).
+- **`/new?template=<kind>`** with one of the fork's template kinds (`wireframe-website`, `blank-wireframe-browser`)
+  makes the site template it maps to, named after that site, or the Blank Site with its start closed for a blank kind
+  ([The fork's template kinds](../030-site/section-library.md#the-forks-template-kinds)). The workspace frame's New
+  design in place reads it the same way (`createInPlaceOf`).
 - **`/new?q=<words>`** (trimmed, at most 60 characters, `SEARCH_PRESET_MAX`) is handed to the new design's start as
   its search ([Template start](start-diagramming.md) "Search handed over"). An empty `q` is ignored.
 - **`/new?via=<Surface>.<Slot>`**: the landing funnel's source ([Landing funnel](../019-marketing/landing-funnel.md)),
@@ -312,5 +317,7 @@ create into a team has succeeded, never on a refused one ([Telemetry](../017-tel
 - `/new?blank=1` → a site on the Blank Site, its start closed; `/new?blank=1&folder=<id>` files it into that folder.
 - `/new?template=not-a-kind` → a design that opens on its start.
 - `/new?template=bakery` → a design named Harbour & Hearth holding the bakery site, Start a Site not shown.
+- `/new?template=wireframe-website` → a design named Shiftwell holding the saas site; `/new?template=blank-wireframe-phone`
+  → the Blank Site, its start closed. Neither shows a wireframe page.
 - `/new?q=logo` → the new design's start opens with its search reading "logo".
 - A refused placement → the Placement refused card; Choose another place → `/new` without the placement.

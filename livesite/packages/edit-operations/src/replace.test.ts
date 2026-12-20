@@ -96,29 +96,33 @@ describe('applyReplace on an existing tab', () => {
     expect(applyElementOps(next.elements, inverse)).toEqual(tab.elements);
   });
 
-  // docs/specs/024-agents/edit-operations.md "replace": a template lands on a tab that exists as the editor's start
-  // lands it; before, only its elements did, placed on pages the tab did not have.
-  it('lands a template whole on the tab: its pages and the mode it opens in, the tab keeping its own theme', () => {
+  // docs/specs/024-agents/edit-operations.md "replace": a template lands on a tab that exists as a site, the one it
+  // maps to (livesite docs/specs/030-site/section-library.md "The fork's template kinds"), on the blank tab every site
+  // sits on, the tab keeping its own name and theme. No wireframe page is left.
+  it("lands a fork kind's site on the tab, the tab keeping its own name and theme", () => {
     const { tab: next } = applied(
       applyReplace(themed('ocean'), { template: 'wireframe-portfolio' }, options),
     );
-    const made = buildTemplateTab('x', 'x', 'wireframe-portfolio', 'ocean');
+    const blank = buildTemplateTab('x', 'x', 'blank', 'ocean');
     expect(next).toMatchObject({
       id: 'main',
       name: 'Checkout flow',
       theme: 'ocean',
       templateChosen: true,
     });
-    expect(next.pages).toEqual(made.pages);
-    expect(next.opensIn).toEqual(made.opensIn);
+    expect(next.site?.settings.template).toBe('architect');
+    expect(next.elements).toEqual(blank.elements);
+    expect(next.pages).toEqual(blank.pages);
   });
 
-  it('builds a template with the tab theme', () => {
-    const { tab } = applied(
-      applyReplace(themed('ocean'), { template: 'wireframe-online-store' }, options),
-    );
-    expect(tab.elements.length).toBeGreaterThan(0);
-    expect(tab.name).toBe('Checkout flow');
+  it("lands a site template's own id, and a blank kind's Blank Site named after the tab", () => {
+    const own = applied(applyReplace(themed('ocean'), { template: 'bakery' }, options)).tab;
+    expect(own.site?.settings.template).toBe('bakery');
+    const blank = applied(
+      applyReplace(themed('ocean'), { template: 'blank-wireframe-phone' }, options),
+    ).tab;
+    expect(blank.site?.settings.name).toBe('Checkout flow');
+    expect(blank.site?.pages).toHaveLength(1);
   });
 
   it('takes raw elements, normalised and laid out when asked', () => {
@@ -168,10 +172,11 @@ describe('applyReplace for a new tab', () => {
     expect(tab.theme).toBe('ocean');
   });
 
-  it('builds a template tab whole, with its pages', () => {
+  it('builds a template tab whole, as the site the template maps to', () => {
     const { tab } = applied(applyReplace(null, { template: 'wireframe-portfolio' }, options));
     expect(tab).toMatchObject({ id: 'new-tab', templateChosen: true });
-    expect(tab.pages?.length).toBeGreaterThan(0);
+    expect(tab.site?.settings.template).toBe('architect');
+    expect(tab.site?.pages.length).toBeGreaterThan(1);
   });
 
   it('builds an elements tab as add_tab does, themed', () => {

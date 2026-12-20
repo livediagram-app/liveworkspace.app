@@ -114,7 +114,7 @@ closes the dialog from any step, and closing leaves nothing behind.
    each its picture in its app's colours, its name, its app and a one-line hint. The kinds, and the suggestion for
    each host app, are data (`BESIDE_KINDS`, `BESIDE_SUGGESTED`, below): Slide Deck, Article and Infographic
    (livedocuments), Diagram (livediagram), Plan (liveplanner), Design (livedesign), Knowledgebase (liveknowledge) and
-   Site (livesite, "Publish it as a website", its one template a blank website). A plan suggests a Slide Deck, a
+   Site (livesite, "Publish it as a website": the Blank Site, then its site templates Software Product, Studio Portfolio, Blog or Newsletter and Bakery or Cafe, each a whole website). A plan suggests a Slide Deck, a
    diagram a Plan, a document a Plan, a design a Slide Deck, a knowledgebase a Diagram and a site an Article (its next
    post); a host whose template offers a file beside it ([below](#a-file-made-beside-it)) suggests that kind and
    starts on its offered template. livehuddle's Spaces are not in the gallery: livehuddle has no Connect File yet.

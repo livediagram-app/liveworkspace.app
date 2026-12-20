@@ -57,7 +57,7 @@ export function pagesRoomOps(
 }
 
 // What a template brings to a tab that exists beyond the page fields above (templateOntoTab), sent the same way.
-export const TEMPLATE_TAB_FIELDS: readonly (keyof Tab)[] = [];
+export const TEMPLATE_TAB_FIELDS: readonly (keyof Tab)[] = ['site'];
 
 export type TabWrite = { kind: 'written'; rev: number } | { kind: 'stale' } | { kind: 'too_large' };
 

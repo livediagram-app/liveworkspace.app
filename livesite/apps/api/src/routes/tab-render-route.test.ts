@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDesigns } from './designs';
-import { compileSeededTabs } from './design-seed';
+import { buildTemplateTab } from '@livesite/templates';
 
 // GET /api/designs/:id/tabs/:tabId/render.svg (docs/specs/015-api/api.md): one tab drawn by the shared renderer.
 
@@ -60,13 +60,10 @@ describe('the tab render route', () => {
   });
 
   it('draws one page of a Pages tab with ?page= (place, id or name), and 404s a page it does not hold', async () => {
-    const seed = compileSeededTabs(
-      [{ id: 't5', name: 'Pages', template: 'blank-wireframe-browser' }],
-      'd1',
-    ) as {
-      tabs: { pages: { id: string }[] }[];
+    // A tab of wireframe pages as the fork made them (a template now makes a site): built straight from the scaffold.
+    const tab = buildTemplateTab('t5', 'Pages', 'blank-wireframe-browser') as {
+      pages: { id: string }[];
     };
-    const [tab] = seed.tabs;
     sql.sql.exec(
       `INSERT INTO tabs (id, name, data, updated_at) VALUES ('t5', 'Pages', '${JSON.stringify(tab).replace(/'/g, "''")}', 1)`,
     );
