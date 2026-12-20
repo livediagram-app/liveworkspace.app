@@ -12,6 +12,7 @@ describe('new design content', () => {
       blankSite: { name: 'Untitled site' },
     });
     expect(tab.id).toBe('t1');
+    expect(tab.name).toBe('Untitled site');
     expect(tab.site?.settings.name).toBe('Untitled Site');
     expect(tab.site?.pages.map((p) => p.route)).toEqual(['/']);
     expect(tabs?.[0]).toBe(tab);
@@ -25,6 +26,7 @@ describe('new design content', () => {
       siteTemplateId: 'saas',
     });
     expect(tabs).toEqual([tab]);
+    expect(tab.name).toBe('Shiftwell');
     expect(tab.site?.settings.template).toBe('saas');
     expect(tab.elements).toEqual([]);
   });
@@ -37,6 +39,7 @@ describe('new design content', () => {
       blankSite: { name: 'Corner Bakery' },
     });
     expect(tab.site?.settings.name).toBe('Corner Bakery');
+    expect(tab.name).toBe('Corner Bakery');
   });
 
   // `?template=<site id>` (new-design-route.md): the site template's whole site, so Start a Site never shows.
@@ -48,6 +51,8 @@ describe('new design content', () => {
       siteTemplateId: 'event',
     });
     expect(tab.id).toBe('t1');
+    // Named after the site, as the kits' template door names its tab, never "Tab 1".
+    expect(tab.name).toBe('Offcut 2027');
     expect(tab.site?.settings).toMatchObject({ name: 'Offcut 2027', template: 'event' });
     expect(tab.site?.pages.length).toBeGreaterThan(1);
   });

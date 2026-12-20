@@ -8,6 +8,7 @@ import type { TemplateKind } from '@livesite/templates';
 import { buildTemplatedTabs } from '@/lib/template-builders';
 import { templateTabName } from '@/lib/template-tab-name';
 import { makeStartSite } from '@/components/site/start/start-site';
+import { siteStartName, siteTemplate } from '@livesite/templates/site';
 
 // The theme every new design starts in.
 export const NEW_DESIGN_THEME_ID = 'brand';
@@ -23,7 +24,8 @@ type NewDesignContent = {
 // itself on any tab with no site). `blankSite` (Start Blank: `?blank=1`, `?start=blank`) puts the Blank Site on the
 // first tab, the same site Start a Site's Blank Site makes, so whoever asked for a blank opens on an empty site and is
 // shown no templates (new-design-route.md "Start Blank"). `siteTemplateId` (`?template=<site id>`) puts that site
-// template's site there, built as Start a Site's From a Template builds it, so it opens on the site itself.
+// template's site there, built as Start a Site's From a Template builds it, so it opens on the site itself. Either
+// tab is named after its site, never "Tab 1".
 export async function newDesignContent(input: {
   templateKind: TemplateKind | null;
   themeId: string;
@@ -41,7 +43,14 @@ export async function newDesignContent(input: {
       ? makeStartSite('template', input.siteTemplateId, null)
       : null;
   if (!site) return made;
-  const tab: Tab = { ...made.tab, site };
+  // Named after its site, as the kits' template door (apps/api internal-template.ts) names its tab: the template's
+  // site's name, or the Blank Site's, the design's name.
+  const template = input.siteTemplateId ? siteTemplate(input.siteTemplateId) : undefined;
+  const name = siteStartName(
+    template ? { template } : { blank: true },
+    input.blankSite?.name ?? site.settings.name,
+  );
+  const tab: Tab = { ...made.tab, name, site };
   return { tabs: [tab], tab };
 }
 
