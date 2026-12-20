@@ -16,12 +16,13 @@ export const metadata = helpMetadata({
   categorySlug="developers"
 >
 
-`livesite` (or `liveworkspace site`) has the commands every app's CLI shares ([The livesite CLI](/help/developers/cli/)), with a site's resource called `design` (`doc` for short), and these of its own.
+`livesite` (or `liveworkspace site`) has the commands every app's CLI shares ([The livesite CLI](/help/developers/cli/)), with a site's resource called `site` (`livesite site ls`; the older `design` and `doc` still work), and these of its own.
 
 ## Pages
 
 ```bash
 livesite page ls "Harbour Studio"                                          # each page, its refs and layouts
+livesite page set "Harbour Studio" --add wireframe --device iphone          # a page at Phone; ipad is Tablet, browser Desktop
 livesite page set "Harbour Studio" --add wireframe --layout wf-landing-page  # add, lay out, move, copy or delete pages
 livesite page set "Harbour Studio" --page 2 --background paper --locked     # its background, and lock it (--no-locked unlocks)
 livesite page set "Harbour Studio" --changes pages.json                     # up to 50 changes from a JSON list
@@ -29,7 +30,7 @@ livesite page set "Harbour Studio" --page 3 --delete                        # a 
 livesite tab render "Harbour Studio" --page 2 --png home.png                # one page on its own, at its own size
 ```
 
-`page set` makes one change from its flags, or up to 50 from a JSON list with `--changes` (or `-` for stdin), such as `[{"op":"set","page":1,"locked":true}]`, checked before anything is sent. Every page of a site is a wireframe page, so `--add` takes `wireframe`. `--page` names a page by id, place or name, and `--name`, `--size`, `--orientation`, `--layout`, `--move`, `--duplicate`, `--background` (a hex colour or `paper`), `--locked` or `--no-locked`, `--background-to-all` and `--delete` change it. Flags that would make two changes at once, or flags with `--changes`, are refused rather than one of them dropped. A page you delete goes with what is on it, and the CLI cannot bring it back. `tab view --view pages` shows a tab's pages too.
+`page set` makes one change from its flags, or up to 50 from a JSON list with `--changes` (or `-` for stdin), such as `[{"op":"set","page":1,"locked":true}]`, checked before anything is sent. Every page of a site is a wireframe page, so `--add` takes `wireframe`, and `--device` puts it at a breakpoint: `browser` for Desktop, `ipad` for Tablet, `iphone` for Phone (another device goes in a `--changes` list). `--page` names a page by id, place or name, and `--name`, `--size`, `--orientation`, `--layout`, `--move`, `--duplicate`, `--background` (a hex colour or `paper`), `--locked` or `--no-locked`, `--background-to-all` and `--delete` change it. Flags that would make two changes at once, or flags with `--changes`, are refused rather than one of them dropped. A page you delete goes with what is on it, and the CLI cannot bring it back. `tab view --view pages` shows a tab's pages too.
 
 `tab render --page` draws one page on its own, at its own size, named by its place, id or name. Without it, `tab render` draws the whole tab.
 
@@ -39,7 +40,7 @@ A site's components (a main, and instances of it that redraw when it changes) ha
 
 ```bash
 livesite component ls "Shop"                                  # each main and the elements an instance overrides
-livesite component make "Shop" logo menu cart --name "Nav bar"  # these elements become a main, and one instance takes their place
+livesite component make "Shop" brand menu cart --name "Nav bar" # these elements become a main, and one instance takes their place
 livesite component set "Shop" "Nav bar" --name "Top bar"      # rename, --archived, --restore, or --patch a JSON file
 livesite element detach "Shop" nav-bar                        # an instance back into plain elements
 ```
@@ -49,6 +50,8 @@ livesite element detach "Shop" nav-bar                        # an instance back
 ## Lint
 
 `tab lint` checks a page: a label or text that needs more room than its box, or text printed over other text. Each finding ends with the edit that fixes it, and the command exits `1` when a finding is an error.
+
+A site's routes, its sections, its Theme Studio theme, connected content and publishing are set in the editor; the CLI reads and changes its pages, elements, components, each tab's theme (`tab style`) and comments.
 
 The image gallery your sites draw from is in [Making Changes with the CLI](/help/developers/cli/making-changes/#pictures).
 

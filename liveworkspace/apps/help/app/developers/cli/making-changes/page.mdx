@@ -236,10 +236,10 @@ livedesign folder create Brands                              # a folder in My Wo
 <AppNote app="livesite">
 
 ```bash
-livesite design create "Shop" -f home.json                        # from an elements file
-livesite design create "Bakery site" --template wireframe-website
-livesite design rename "Bakery site" "Crumb & Co"
-livesite design share "Crumb & Co" --role edit --expiry week
+livesite site create "Shop" -f home.json                          # from an elements file
+livesite site create "Bakery site" --template wireframe-website
+livesite site rename "Bakery site" "Crumb & Co"
+livesite site share "Crumb & Co" --role edit --expiry week
 livesite tab add "Crumb & Co" Details -f detail.json             # a new tab, empty, from a file or --template
 livesite tab rename "Crumb & Co" Details "Detail view"
 livesite tab folder "Crumb & Co" --tab Details --folder Drafts    # into a tab folder; --loose, --rename, --ungroup
@@ -315,8 +315,8 @@ livedesign tab style "Coffee app" --theme forest --font lora       # every tab
 <AppNote app="livesite">
 
 ```bash
-livesite design create "Bakery site" --template wireframe-website -f extra.json --theme forest --finish sketch
-livesite design create "Harbour Studio" --tabs tabs.json         # up to 20 tabs from one JSON list
+livesite site create "Bakery site" --template wireframe-website -f extra.json --theme forest --finish sketch
+livesite site create "Harbour Studio" --tabs tabs.json           # up to 20 tabs from one JSON list
 livesite tab add "Bakery site" Checkout -f checkout.json --layout preserve
 livesite tab style "Bakery site" --theme forest --font lora       # every tab
 ```
