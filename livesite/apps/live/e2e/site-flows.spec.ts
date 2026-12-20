@@ -233,6 +233,43 @@ test.describe('a site', () => {
     expectNoPageErrors(pageErrors);
   });
 
+  test("swaps a picture to a built-in one from the image picker's Built In tab", async ({
+    page,
+    pageErrors,
+  }) => {
+    await startSite(page, { template: 'bakery' });
+    const before = await saved(page, () => true);
+    // The first picture on the page, selected in the frame.
+    const picture = pageRows(page).first().locator('[data-site-frame="desktop"] .ls-img').first();
+    await picture.click();
+    const design = page.getByRole('complementary', { name: 'Design' });
+    const nodeId = await picture.getAttribute('data-node');
+    await expect(design.locator('[data-image-field]')).toContainText('Built In');
+    await design.getByRole('button', { name: 'Replace', exact: true }).click();
+    const picker = page
+      .getByRole('dialog')
+      .filter({ has: page.getByRole('button', { name: 'Built In' }) });
+    await picker.getByRole('button', { name: 'Built In', exact: true }).click();
+    // The one in use is pressed; another is chosen by its name.
+    const tiles = picker.getByRole('list', { name: 'Built In Pictures' }).getByRole('button');
+    await expect(tiles.and(page.locator('[aria-pressed="true"]'))).toHaveCount(1);
+    const current = (await tiles.and(page.locator('[aria-pressed="true"]')).textContent())!.trim();
+    const next = current === 'Peaks' ? 'Waves' : 'Peaks';
+    await picker.getByRole('button', { name: next, exact: true }).click();
+    await expect(picker).toHaveCount(0);
+    await expect(design.locator('[data-image-field]')).toContainText(next);
+    // Stored by its id, never as an address.
+    const find = (site: Site) => {
+      const walk = (n: Site['sections'][number]['root']): typeof n | undefined =>
+        n.id === nodeId ? n : (n.children ?? []).map(walk).find(Boolean);
+      return site.sections.map((x) => walk(x.root)).find(Boolean);
+    };
+    expect(find(before)).toBeTruthy();
+    const after = await saved(page, (s) => find(s)?.props.art === next.toLowerCase());
+    expect(find(after)?.props.src).toBeUndefined();
+    expectNoPageErrors(pageErrors);
+  });
+
   test('reorders pages in the Pages sidebar, and the order is saved', async ({
     page,
     pageErrors,
