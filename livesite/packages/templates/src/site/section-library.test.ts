@@ -40,6 +40,17 @@ describe('the section library', () => {
       expect(buildSection(v.id).root.props.width, v.id).not.toBe('full');
   });
 
+  it("hides the Classic and Bar headers' button at Phone, where the brand needs the row", () => {
+    const find = (n: SiteNode, type: string): SiteNode | undefined =>
+      n.type === type ? n : n.children?.map((c) => find(c, type)).find(Boolean);
+    for (const id of ['header.classic', 'header.bar']) {
+      const root = buildSection(id, { brand: 'Brand', buttons: [{ text: 'Go' }] }).root;
+      expect(find(root, 'button')?.overrides?.phone?.hidden, id).toBe(true);
+      expect(find(root, 'button')?.props.hidden, id).toBeUndefined();
+      expect(find(root, 'nav'), id).toBeDefined();
+    }
+  });
+
   it.each(SECTION_VARIANTS.map((v) => [v.id]))(
     '%s builds from its sample with theme colours only',
     (id) => {

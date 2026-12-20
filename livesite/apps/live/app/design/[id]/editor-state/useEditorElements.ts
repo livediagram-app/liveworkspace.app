@@ -141,7 +141,6 @@ export function useEditorElements({
     addImageFromGallery,
     applyImageToElement,
     removeImageFromElement,
-    refreshRecentImages,
     closeImagePicker,
   } = useEditorImages({
     // A Participant places images and swaps their pictures (docs/specs/013-workspace/share-roles.md).
@@ -153,8 +152,6 @@ export function useEditorElements({
     }),
     isReadOnly: isReadOnly && !(participant.participating && participant.can.addContent),
     embedMode,
-    // Upload only in a workbench: no gallery read.
-    galleryHidden: workbenchMode,
     // A locked tab still takes a picture swap (docs/specs/009-elements/images.md "Locked images").
     pictureBlocked: contentAddBlocked({
       participating: participant.participating,
@@ -373,7 +370,6 @@ export function useEditorElements({
     removeImageFromElement,
     removeBackground,
     restoreOriginal,
-    refreshRecentImages,
     closeImagePicker,
     noteOpenId,
     openNote,

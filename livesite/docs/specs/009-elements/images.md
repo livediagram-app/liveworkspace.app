@@ -96,6 +96,12 @@ Extends the routes in [API app](../015-api/api.md). All JSON except where noted.
 
 ## Frontend wiring
 
+### The gallery is read when it is shown
+
+The editor reads no gallery as it opens: `GET /api/images` goes out only when a surface that shows the gallery opens
+(the image picker's gallery tab, the Explorer's Image Gallery). Opening a site makes no image request of its own, so
+a deployment without a media service (which answers 503) logs nothing on an ordinary load.
+
 ### Palette
 
 The **Image** entry (`tools:image`) in the Palette's **Media** section (see [Canvas and palette](../008-canvas/canvas-and-palette.md)). Like the other draw-capable tools, picking it arms the draw-to-size gesture: a tap drops a default-size `ImageElement` (`imageId: null`) and a drag sizes it. The new image lands selected as its empty placeholder; no picker opens on its own. Its **Select Image** button, or a double-click, opens the picker when the person is ready (below).

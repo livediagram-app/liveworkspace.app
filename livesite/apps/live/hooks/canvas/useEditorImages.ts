@@ -11,10 +11,10 @@
 //   `forElementId: null` when the "Add image" gesture is fresh and
 //   the picker will place a new element on commit. Drives the
 //   <ImagePicker> JSX gate in the page.
-// - `recentImages`: the owner's recent uploads for the Current Tab
-//   "Images" accordion. Empty when R2 is unbound (apiListImages
-//   returns null) or the owner has no uploads yet. Loaded on mount
-//   and refreshed after a successful picker upload.
+// - No gallery read of its own: the picker lists the gallery when it
+//   opens (useImageGallery). livesite has no Images accordion to fill,
+//   so a read on every editor load only cost a request (and, with no
+//   media service, a 503 in the console on every load).
 // - `imageContext`: memoised so BoxedElementView's React.memo
 //   (commit e8e34f9) doesn't see a fresh object identity every
 //   editor-page render. Without the memo the parent passed a new
@@ -27,9 +27,9 @@
 // CRUD; this hook only relocates the code, it doesn't change that
 // contract.
 
-import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { createImage, isBoxed, type Element } from '@livesite/design';
-import { apiFetchImageDataUrl, apiListImages, type ImageSummary } from '@/lib/api-client';
+import { apiFetchImageDataUrl } from '@/lib/api-client';
 import { isDataImageId } from '@/lib/offline/offline-images';
 import { isOfflineIdSync } from '@/lib/offline/offline-store';
 import { track } from '@/lib/telemetry';
@@ -49,7 +49,7 @@ type EditorImagesDeps = {
   // out, editsBlocked.
   pictureBlocked?: boolean;
   // Whether the current viewer is a view-only visitor. Gates the
-  // recent-images fetch + the onOpenPicker handle on imageContext.
+  // onOpenPicker handle on imageContext.
   isReadOnly: boolean;
   // Read-only embed chrome is gone (docs/specs/013-workspace/embeds.md: edit-role embeds are editable),
   // but IMAGE UPLOADS stay off in embeds: the upload endpoint authorises by
@@ -57,9 +57,6 @@ type EditorImagesDeps = {
   // throwaway per-partition guest: uploads would land in an un-owned
   // gallery nobody can manage. Everything else in the embed stays editable.
   embedMode: boolean;
-  // The editor in a workbench uploads but never reads the person's gallery
-  // (docs/specs/013-workspace/blueprints/workbench-embeds.md, Surface table): no recent-images fetch.
-  galleryHidden?: boolean;
   // Viewport centre in canvas coordinates, where freshly placed
   // images land.
   getViewportCenter: () => { x: number; y: number };
@@ -85,33 +82,11 @@ export function useEditorImages(deps: EditorImagesDeps) {
   const { editsBlocked, isReadOnly, embedMode, getViewportCenter, commit, setSelectedId } = deps;
   const pictureBlocked = deps.pictureBlocked ?? editsBlocked;
   const commitPicture = deps.commitPicture ?? commit;
-  const { designId, ownerId, sessionShareCode, galleryHidden = false } = deps;
+  const { designId, ownerId, sessionShareCode } = deps;
 
   const [imagePickerOpenFor, setImagePickerOpenFor] = useState<{
     forElementId: string | null;
   } | null>(null);
-  const [recentImages, setRecentImages] = useState<ImageSummary[]>([]);
-
-  const refreshRecentImages = useCallback((owner: string) => {
-    apiListImages(owner)
-      .then((list) => setRecentImages(list ?? []))
-      .catch(() => setRecentImages([]));
-  }, []);
-
-  // Loads once on designId mount; refreshed manually by
-  // refreshRecentImages after a successful picker upload so a
-  // newly-uploaded image surfaces without a design reload. View-
-  // role visitors skip the fetch (the accordion is hidden for them
-  // anyway via the !isReadOnly gate at the call site).
-  // The owner is a trigger too: a design kept Offline opens under the 'self' placeholder and learns
-  // who is reading afterwards (docs/specs/006-design/offline-mode.md "Instant open"), and the
-  // placeholder is nobody's gallery.
-  const loadRecentImages = useEffectEvent(() => refreshRecentImages(ownerId));
-  useEffect(() => {
-    if (!designId || isReadOnly || embedMode || galleryHidden || ownerId === 'self') return;
-    loadRecentImages();
-  }, [designId, isReadOnly, embedMode, galleryHidden, ownerId]);
-
   // Placing a NEW image lives in useElementCreation.addImage: it arms the
   // tap-or-drag draw gesture (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/images.md) rather than dropping a
   // placeholder at the viewport centre, and arming needs `beginDraw` from
@@ -300,13 +275,11 @@ export function useEditorImages(deps: EditorImagesDeps) {
 
   return {
     imagePickerOpenFor,
-    recentImages,
     imageContext,
     addImageFromGallery,
     openImagePickerFor,
     applyImageToElement,
     removeImageFromElement,
-    refreshRecentImages,
     closeImagePicker,
   };
 }

@@ -288,7 +288,6 @@ export function editorView({
     participantsByTab: commentsSlice.participantsByTab,
     pendingDraw: elementsSlice.pendingDraw,
     redo: historySlice.redo,
-    refreshRecentImages: elementsSlice.refreshRecentImages,
     remoteCursorRows: commentsSlice.remoteCursorRows,
     remoteSelectionsByElement: commentsSlice.remoteSelectionsByElement,
     removeImageFromElement: elementsSlice.removeImageFromElement,

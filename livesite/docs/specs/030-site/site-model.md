@@ -76,6 +76,9 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
     is 4 or more.
   - Text styles are fluid: each size scales with the page's width between its Phone and Desktop sizes.
   - Section spacing steps down at Tablet and again at Phone.
+  - The navigation folds into its menu button at Phone. A navigation that shares a row with other things (beside
+    the brand and a button, as the Classic and Bar headers have it) folds already at Tablet, where its links would
+    otherwise wrap and crowd the brand; one on a line of its own (Centred) keeps its links until Phone.
 - Overrides apply on a published page through container queries on the page's root, so the editor's frames and the
   published site follow the same rules at the same widths (Tablet below 1024, Phone below 640).
 

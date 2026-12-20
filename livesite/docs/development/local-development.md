@@ -60,7 +60,10 @@ The editor works in pure-guest mode without any auth setup: `pnpm dev` and open 
 
 The host Worker serves published sites (`apps/host`, [Hosting](../specs/040-publishing/hosting.md)):
 `corepack pnpm --filter @livesite/host dev` runs it on **3820**, sharing its local bucket and KV with the api in
-`livesite/.wrangler-sites`. Open a site at `http://localhost:3820/?site=<name>`; the pick is remembered in a cookie so
+`livesite/.wrangler-sites`. Its `dev` script makes `apps/host/.dev.vars` from `apps/host/.dev.vars.example` when there
+is none, as the api's does (`LOCAL_HOSTS=true`, and the local api and liveplanner api origins); an existing
+`.dev.vars` is never changed, only given keys the example gained since. Without `LOCAL_HOSTS` every `?site=` answers
+404 `no_site`. Open a site at `http://localhost:3820/?site=<name>`; the pick is remembered in a cookie so
 its links keep working (`wrangler dev` rewrites the `Host` header, so `<name>.localhost` does not reach it). To put a
 site there without the editor, publish a site template through the real publish:
 

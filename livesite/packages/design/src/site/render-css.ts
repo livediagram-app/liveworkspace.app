@@ -242,11 +242,20 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
       if (!out['border-radius']) out['border-radius'] = '0';
       break;
     }
+    case 'nav':
+      // A navigation sharing a row (beside the brand and a button) folds into its menu from Tablet, where its links
+      // would wrap and crowd the row; one on a line of its own keeps its links until Phone (site-model.md
+      // "Responsive with no work"). The base rules read these two properties.
+      if (bp !== 'desktop' && parentDirection === 'row') {
+        out['--ls-nav-links'] = 'none';
+        out['--ls-nav-menu'] = 'block';
+      }
+      boxDecls(p, bp, out, 'leaf');
+      break;
     case 'button':
     case 'link':
     case 'icon':
     case 'divider':
-    case 'nav':
     case 'field':
       boxDecls(p, bp, out, node.type === 'icon' ? 'box' : 'leaf');
       break;
@@ -379,16 +388,16 @@ export function baseCss(options: { motion: boolean }): string {
     `${R} .ls-icon>svg{width:28px;height:28px}`,
     `${R} .ls-rule{border:0;border-top:1px solid var(--ls-border);width:100%;margin:0}`,
     `${R} .ls-nav{display:flex;align-items:center;gap:28px;font-weight:500}`,
-    `${R} .ls-nav-links{display:flex;flex-wrap:wrap;align-items:center;gap:inherit}`,
+    `${R} .ls-nav-links{display:var(--ls-nav-links,flex);flex-wrap:wrap;align-items:center;gap:inherit}`,
     `${R} .ls-nav a{text-decoration:none}`,
     `${R} .ls-nav a[aria-current="page"]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}`,
-    `${R} .ls-menu{display:none;position:relative}`,
+    `${R} .ls-menu{display:var(--ls-nav-menu,none);position:relative}`,
     `${R} .ls-menu>summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--ls-r-sm);border:1px solid var(--ls-border)}`,
     `${R} .ls-menu>summary::-webkit-details-marker{display:none}`,
     `${R} .ls-menu>summary svg{width:22px;height:22px}`,
-    `${R} .ls-menu-links{position:absolute;right:0;top:52px;z-index:5;min-width:200px;display:flex;flex-direction:column;padding:8px;background:var(--ls-background);border:1px solid var(--ls-border);border-radius:var(--ls-r);box-shadow:0 12px 32px rgb(0 0 0 / 0.14)}`,
+    `${R} .ls-menu-links{position:absolute;right:0;top:52px;z-index:5;min-width:200px;display:flex;flex-direction:column;padding:8px;background:var(--ls-background);color:var(--ls-text);border:1px solid var(--ls-border);border-radius:var(--ls-r);box-shadow:0 12px 32px rgb(0 0 0 / 0.14)}`,
     `${R} .ls-menu-links a{padding:12px;text-decoration:none;border-radius:var(--ls-r-sm)}`,
-    `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px){${R} .ls-nav-links{display:none}${R} .ls-menu{display:block}}`,
+    `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px){${R} .ls-nav{--ls-nav-links:none;--ls-nav-menu:block}}`,
     `${R} .ls-field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;width:100%}`,
     `${R} .ls-field :where(input,textarea,select){font:400 16px/1.4 var(--ls-body-font);padding:13px 16px;border:1px solid var(--ls-border);border-radius:var(--ls-r-sm);background:var(--ls-background);color:var(--ls-text);width:100%}`,
     `${R} .ls-field textarea{min-height:120px;resize:vertical}`,
