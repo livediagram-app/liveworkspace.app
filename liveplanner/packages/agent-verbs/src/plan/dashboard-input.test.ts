@@ -13,8 +13,12 @@ const BUG: ItemTypeDef = {
   ...ITEM_TYPES[1],
   id: 'bug',
   label: 'Bug',
-  fields: ['title', 'status', 'f-sev'],
-  custom: [{ id: 'f-sev', label: 'Severity', kind: 'choice', options: ['S1'] }],
+  fields: ['title', 'status', 'f-sev', 'f-cost', 'f-notes'],
+  custom: [
+    { id: 'f-sev', label: 'Severity', kind: 'choice', options: ['S1'] },
+    { id: 'f-cost', label: 'Total Cost', kind: 'currency', currency: 'GBP' },
+    { id: 'f-notes', label: 'Notes', kind: 'text' },
+  ],
 };
 const types = [...ITEM_TYPES, BUG];
 
@@ -180,6 +184,40 @@ describe('flow charts', () => {
       ok: false,
       message:
         "rangeDays is a flow chart's range (cycle-time, throughput, cumulative-flow), not gantt's.",
+    });
+  });
+
+  // docs/specs/026-plan/plan-agents.md "Making a dashboard": `fields` by the names change_board takes.
+  describe('field metrics', () => {
+    it('names a field metric by its field and view, or its field alone for its first view', () => {
+      const r = resolveDashboardInput(
+        { fields: ['Total Cost Sum', 'severity', 'total cost average', 'Total Cost Sum'] },
+        TABS,
+        types,
+      );
+      expect(r).toEqual({
+        ok: true,
+        spec: { fields: ['field:sum:f-cost', 'field:breakdown:f-sev', 'field:average:f-cost'] },
+      });
+    });
+
+    it('refuses a built-in widget, a field no widget reads and an unknown name, naming the fields', () => {
+      for (const name of ['count', 'Notes', 'Budget Sum', 'Severity Sum']) {
+        const r = resolveDashboardInput({ fields: [name] }, TABS, types);
+        expect(r.ok).toBe(false);
+        if (r.ok) continue;
+        expect(r.message).toContain(`No field metric "${name}"`);
+        expect(r.message).toContain('Total Cost (Sum, Average, Range, Spread)');
+      }
+    });
+
+    it('says when the card types have no field a widget reads', () => {
+      const r = resolveDashboardInput({ fields: ['Total Cost'] }, TABS, ITEM_TYPES);
+      expect(r).toEqual({
+        ok: false,
+        message:
+          'No field metric "Total Cost". The card types have no custom field a widget reads.',
+      });
     });
   });
 });

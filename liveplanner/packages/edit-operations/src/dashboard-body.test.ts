@@ -142,4 +142,23 @@ describe('dashboard replace, refused', () => {
     });
     expect('errors' in out && JSON.stringify(out.errors)).toMatch(/dashboard: expected an object/);
   });
+
+  // docs/specs/026-plan/plan-views.md "Field metrics": a replace's `fields` are field widget ids.
+  it('takes field metrics by id, refusing anything else', () => {
+    expect(dashboardSpecIssue({ fields: ['field:sum:f-cost'] })).toBeNull();
+    expect(dashboardSpecIssue({ fields: 'field:sum:f-cost' })).toBe(
+      'dashboard.fields: expected an array',
+    );
+    expect(dashboardSpecIssue({ fields: ['Total Cost Sum'] })).toContain('is not a field metric');
+    expect(dashboardSpecIssue({ fields: ['field:nope:f-cost'] })).toContain(
+      'is not a field metric',
+    );
+    expect(dashboardSpecIssue({ fields: [3] })).toContain('is not a field metric');
+    const out = applyReplace(null, { dashboard: { fields: ['field:sum:f-cost'] } } as ReplaceBody, {
+      tabId: 't1',
+      name: 'Overview',
+    });
+    if ('errors' in out) throw new Error(JSON.stringify(out.errors));
+    expect(out.tab.elements).toMatchObject([{ planView: { view: 'field:sum:f-cost' } }]);
+  });
 });

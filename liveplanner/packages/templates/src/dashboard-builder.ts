@@ -23,6 +23,7 @@ import {
   PLAN_VISUALISATIONS,
   PLAN_CHART_SIZE,
   PLAN_METRIC_SIZE,
+  type FieldWidgetKey,
   type MetricKind,
   type PlanViewId,
   type PlanVisualisation,
@@ -61,6 +62,9 @@ export type DashboardSpec = {
   // The Board and Sheet tabs it shows, by id, each with what it holds.
   tabs?: readonly { tabId: string; of: 'board' | 'sheet' }[];
   metrics?: readonly MetricKind[];
+  // Field metrics by their field widget ids (docs/specs/026-plan/plan-views.md "Field metrics"), after the metrics in
+  // their rows.
+  fields?: readonly FieldWidgetKey[];
   // Figures from the plan's Form tabs, by id (docs/specs/026-plan/plan-tabs.md "Form Metrics"), each after the metrics.
   forms?: readonly { formTabId: string; metric: FormMetricKind }[];
   charts?: readonly DashboardChartSpec[];
@@ -88,15 +92,20 @@ function planViewElement(
   };
 }
 
-// The view elements a spec's metrics and charts make, in its order.
+// The view elements a spec's metrics (then its field metrics) and charts make, in its order.
 export function dashboardViewElements(spec: DashboardSpec): {
   metrics: ShapeElement[];
   charts: ShapeElement[];
 } {
   return {
-    metrics: (spec.metrics ?? []).map((m) =>
-      planViewElement(`metric:${m}`, PLAN_METRIC_SIZE.width, PLAN_METRIC_SIZE.height),
-    ),
+    metrics: [
+      ...(spec.metrics ?? []).map((m) =>
+        planViewElement(`metric:${m}`, PLAN_METRIC_SIZE.width, PLAN_METRIC_SIZE.height),
+      ),
+      ...(spec.fields ?? []).map((f) =>
+        planViewElement(f, PLAN_METRIC_SIZE.width, PLAN_METRIC_SIZE.height),
+      ),
+    ],
     charts: (spec.charts ?? []).map((c) =>
       planViewElement(
         c.view,

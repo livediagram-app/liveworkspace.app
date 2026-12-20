@@ -174,6 +174,15 @@ const dashboardField = z
         'Metric tiles, four to a row: count (cards), progress (percent done), people, types, priorities, due ' +
           '(overdue and due soon), unassigned, points (estimates), top-voted, stale.',
       ),
+    fields: z
+      .array(z.string().min(1).max(200))
+      .max(48)
+      .optional()
+      .describe(
+        'Field metric tiles over every card, after the metrics, four to a row: a custom field by its name and view, ' +
+          'as change_board names a field widget ("Total Cost Sum", "Severity Breakdown", "Launch Date Upcoming"); ' +
+          'the field name alone takes its first view (Sum for a Number or Currency).',
+      ),
     charts: z
       .array(
         z.object({

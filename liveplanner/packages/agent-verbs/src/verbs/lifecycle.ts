@@ -409,7 +409,7 @@ export const tabAdd = defineVerb({
     dashboard: z
       .string()
       .optional()
-      .describe('A Dashboard JSON file: tabs, metrics, charts, notes'),
+      .describe('A Dashboard JSON file: tabs, metrics, fields, charts, notes'),
     ...lookFlags,
     ...writeFlags,
   }),
