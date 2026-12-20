@@ -23,7 +23,7 @@ export function useConnectedActions(section: SiteSection | undefined) {
       change: () => setSiteEditor({ panel: 'connect', connectFor: id }),
       disconnect: () => {
         commit((s) => disconnectSection(s, id));
-        track('Element', 'Removed', 'SiteConnected');
+        track('Element', 'Unlinked', 'SiteConnected');
       },
     };
   }, [section, commit]);

@@ -209,10 +209,12 @@ apps/
   api/          # Cloudflare Worker REST + WebSocket API (Durable Objects + R2, no database of its own, /api)
   mcp/          # MCP package (tools for AI tools); liveworkspace/apps/mcp runs it in process, no Worker of its own
   router/       # Cloudflare Worker stitching the apps under one hostname
+  host/         # Cloudflare Worker serving published sites from R2 (<name>.livesite.app and custom domains), and a Form section's answers
   cli/          # the livesite command line for agents and scripts (Node, one esbuild bundle)
 packages/
   ui/             # this product's own UI (Brand, SiteHeader, Select, chrome icons), re-exporting @liveworkspace/ui
   design/       # the site's data model (Tab, Element types + element helpers) over @liveworkspace/model-core
+  site-build/   # the static build: a site snapshot and its connected content in, a published site's files out (pure)
   templates/      # template catalogue + pure element builders (editor template starts + MCP)
   template-previews/ # per-template preview SVGs (editor template starts + marketing template gallery)
   help-registry/  # livesite's slice of the one help catalogue (@liveworkspace/help-registry), for the editor's search, CLI and MCP

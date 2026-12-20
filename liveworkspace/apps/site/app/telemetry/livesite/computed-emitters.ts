@@ -330,6 +330,15 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   'apps/live/components/site/StartSiteDialog.tsx Template·Used': {
     values: ['SiteTemplate', 'SiteDescribed', 'SiteBlank'],
   },
+  // A section connected to another app's item (livesite/docs/specs/050-connected-content): one value per kind.
+  'apps/live/components/site/connected/ConnectContentSheet.tsx Element·Added': {
+    values: [
+      'SiteConnectedArticle',
+      'SiteConnectedDoc',
+      'SiteConnectedForm',
+      'SiteConnectedDesign',
+    ],
+  },
   'apps/live/app/design/[id]/useDesignTrashed.ts Trash·Restored': { values: TRASH_TYPES },
   // Home's first-run welcome, through the Explorer's welcome host, and a card picked from Most Used or Recent (or See
   // More followed) and a failed read of Home retried, through its onHome prop (@liveworkspace/explorer).
