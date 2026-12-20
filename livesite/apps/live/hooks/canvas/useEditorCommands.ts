@@ -28,6 +28,13 @@ import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
 import { alignPageTarget } from '@/lib/align-selection';
 import { toggleFlowView, useFlowView } from '@/lib/flow-view-store';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { isChromeSlot } from '@livesite/design/site';
+import type { SiteCommandAction, SiteCommandContext } from '@/lib/editor-commands-site';
+import { setSiteEditor, siteEditorState, useSiteEditor } from '@/components/site/site-editor-store';
+import { useSectionActions } from '@/components/site/useSectionActions';
+import { useShuffle } from '@/components/site/useShuffle';
+import { useSiteView } from '@/components/site/site-view';
+import { openPublish } from '@/components/publish/publish-store';
 
 // What the catalogue is built with: which commands exist, and their words, depend on the context
 // alone, never on the handlers, so the searchable list needs none.
@@ -65,6 +72,7 @@ const INERT_HANDLERS: CommandHandlers = {
   openSettings: noop,
   openShortcuts: noop,
   setTool: noop,
+  site: noop,
 };
 
 // `open`: the search is showing. Only then does the catalogue follow the selection, so a closed search
@@ -162,6 +170,87 @@ export function useEditorCommands(open: boolean): {
   // One kind a tab: its first page says whether it is a wireframe tab.
   const wireframeTab = pagesMode?.pages[0]?.kind === 'wireframe';
   const flowView = useFlowView();
+
+  // A site tab's own commands (docs/specs/007-editor/command-palette.md "On a site tab"), read from the site editor's
+  // store as its toolbar and panels read it.
+  const site = activeTab.site;
+  const sitePageId = useSiteEditor((s) => s.pageId);
+  const siteSelection = useSiteEditor((s) => s.selection);
+  const siteScheme = useSiteEditor((s) => s.scheme);
+  const siteTablet = useSiteEditor((s) => s.tablet);
+  const siteBreakpoint = useSiteEditor((s) => s.breakpoint);
+  const sectionActions = useSectionActions();
+  const shuffle = useShuffle();
+  const { focus: focusSitePage } = useSiteView();
+  const selectedSection = siteSelection
+    ? site?.sections.find((sec) => sec.id === siteSelection.sectionId)
+    : undefined;
+  const siteCtx = useMemo<SiteCommandContext | undefined>(
+    () =>
+      site
+        ? {
+            pages: site.pages,
+            currentPageId: sitePageId ?? site.pages[0]?.id ?? null,
+            pageSectionSelected: !!selectedSection && !isChromeSlot(selectedSection.pageId),
+            darkPreview: site.theme.darkMode === 'system' && !isMobile,
+            scheme: siteScheme,
+            tablet: siteTablet,
+            phone: isMobile,
+            breakpoint: siteBreakpoint,
+            // As the Publish pill shows (editor-view-bars.tsx offersPublish).
+            canPublish: ctx.hydrated && !!designId && !isOffline && ctx.can.level === 'edit',
+          }
+        : undefined,
+    [
+      site,
+      sitePageId,
+      selectedSection,
+      isMobile,
+      siteScheme,
+      siteTablet,
+      siteBreakpoint,
+      ctx.hydrated,
+      designId,
+      isOffline,
+      ctx.can.level,
+    ],
+  );
+  const runSite = (action: SiteCommandAction) => {
+    const sectionId = siteEditorState().selection?.sectionId;
+    if (typeof action === 'object') {
+      if ('page' in action) {
+        // As a press on the Pages panel's row: its frames come to the top.
+        setSiteEditor({ pageId: action.page });
+        requestAnimationFrame(() => focusSitePage(action.page));
+      } else setSiteEditor({ breakpoint: action.breakpoint });
+      return;
+    }
+    switch (action) {
+      case 'pages':
+        return setSiteEditor({ panel: 'pages', insertAt: null });
+      case 'add-section':
+        return setSiteEditor({ panel: 'sections', insertAt: null });
+      case 'theme':
+        return setSiteEditor({ panel: isMobile ? 'remix' : 'theme', insertAt: null });
+      case 'shuffle':
+        return shuffle();
+      case 'publish':
+        return openPublish();
+      case 'preview-dark':
+        return setSiteEditor({ scheme: siteEditorState().scheme === 'dark' ? 'light' : 'dark' });
+      case 'tablet':
+        return setSiteEditor({ tablet: !siteEditorState().tablet });
+      case 'section-up':
+        return sectionId ? sectionActions.move(sectionId, -1) : undefined;
+      case 'section-down':
+        return sectionId ? sectionActions.move(sectionId, 1) : undefined;
+      case 'section-duplicate':
+        return sectionId ? sectionActions.duplicate(sectionId) : undefined;
+      case 'section-delete':
+        return sectionId ? sectionActions.remove(sectionId) : undefined;
+    }
+  };
+
   const cmdCtx = useMemo<CommandContext>(
     () => ({
       isReadOnly,
@@ -190,6 +279,7 @@ export function useEditorCommands(open: boolean): {
       tabLocked,
       wireframeTab,
       flowView,
+      site: siteCtx,
     }),
     [
       isReadOnly,
@@ -215,6 +305,7 @@ export function useEditorCommands(open: boolean): {
       tabLocked,
       wireframeTab,
       flowView,
+      siteCtx,
     ],
   );
 
@@ -297,6 +388,7 @@ export function useEditorCommands(open: boolean): {
     // The context's setter, not the raw one: it carries the pressed-state
     // and telemetry the dropdown's onChange relies on.
     setTool: (tool) => setCanvasTool(tool as CanvasTool),
+    site: runSite,
   };
 
   // The searchable catalogue changes only with the gating inputs.

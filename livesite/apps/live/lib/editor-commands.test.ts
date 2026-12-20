@@ -37,6 +37,7 @@ function handlers(): CommandHandlers {
     openSettings: vi.fn(),
     openShortcuts: vi.fn(),
     setTool: vi.fn(),
+    site: vi.fn(),
   };
 }
 
@@ -445,5 +446,106 @@ describe('buildEditorCommands: Align and Distribute', () => {
     expect(ids({ ...base, selectionCount: 2, canAlign: true, tabLocked: true })).not.toContain(
       'align-left',
     );
+  });
+});
+
+// A site tab (docs/specs/007-editor/command-palette.md "On a site tab"): the site editor's commands, never the fork's
+// canvas tools, element verbs, layout cleanup or canvas options.
+describe('buildEditorCommands: a site tab', () => {
+  const site = {
+    pages: [
+      { id: 'home', title: 'Home', route: '/' },
+      { id: 'menu', title: 'Menu', route: '/menu' },
+    ],
+    currentPageId: 'home',
+    pageSectionSelected: false,
+    darkPreview: false,
+    scheme: 'light' as const,
+    tablet: true,
+    phone: false,
+    breakpoint: 'desktop' as const,
+    canPublish: true,
+  };
+  const siteCtx: CommandContext = { ...base, site, selectionCount: 1, singleIsBoxed: true };
+
+  it('offers no fork tool, element verb, cleanup or canvas option', () => {
+    const got = ids(siteCtx);
+    expect(got.filter((id) => id.startsWith('tool:'))).toEqual([]);
+    for (const gone of [
+      'delete',
+      'duplicate',
+      'auto-align',
+      'auto-layout',
+      'open-canvas',
+      'open-theme',
+    ])
+      expect(got).not.toContain(gone);
+    expect(got.some((id) => id.startsWith('auto-layout') || id.startsWith('rotate'))).toBe(false);
+  });
+
+  it("offers the site's own: pages, other pages, Tablet, Add Section, Theme Studio, Shuffle and Publish", () => {
+    expect(ids(siteCtx)).toEqual(
+      expect.arrayContaining([
+        'site:pages',
+        'site:page:menu',
+        'site:tablet',
+        'site:add-section',
+        'site:theme',
+        'site:shuffle',
+        'site:publish',
+        'fit-to-screen',
+        'export',
+      ]),
+    );
+    expect(ids(siteCtx)).not.toContain('site:page:home');
+  });
+
+  it("offers the selected section's moves only for a page's section", () => {
+    expect(ids(siteCtx)).not.toContain('site:section-delete');
+    const picked = ids({ ...siteCtx, site: { ...site, pageSectionSelected: true } });
+    expect(picked).toEqual(
+      expect.arrayContaining([
+        'site:section-up',
+        'site:section-down',
+        'site:section-duplicate',
+        'site:section-delete',
+      ]),
+    );
+  });
+
+  it('names Preview Dark by what it does, while the theme follows the system', () => {
+    expect(ids(siteCtx)).not.toContain('site:preview-dark');
+    const dark = buildEditorCommands(
+      { ...siteCtx, site: { ...site, darkPreview: true, scheme: 'dark' } },
+      handlers(),
+    ).find((c) => c.id === 'site:preview-dark');
+    expect(dark?.name).toBe('Preview Light');
+  });
+
+  it('steps the width on a phone, and keeps Remix the Look in place of Theme Studio and Shuffle', () => {
+    const phone = buildEditorCommands(
+      { ...siteCtx, isMobile: true, site: { ...site, phone: true, breakpoint: 'phone' } },
+      handlers(),
+    );
+    const names = phone.map((c) => c.name);
+    expect(names).toEqual(
+      expect.arrayContaining(['Show Desktop Width', 'Show Tablet Width', 'Remix the Look']),
+    );
+    expect(phone.map((c) => c.id)).not.toContain('site:shuffle');
+    expect(phone.map((c) => c.id)).not.toContain('site:tablet');
+  });
+
+  it("keeps a visitor to the view's commands, and runs the site's action", () => {
+    const h = handlers();
+    const view = buildEditorCommands({ ...siteCtx, isReadOnly: true }, h);
+    expect(view.map((c) => c.id)).toEqual(expect.arrayContaining(['site:pages', 'site:page:menu']));
+    expect(view.map((c) => c.id)).not.toContain('site:add-section');
+    expect(view.map((c) => c.id)).not.toContain('site:publish');
+    view.find((c) => c.id === 'site:page:menu')!.run();
+    expect(h.site).toHaveBeenCalledWith({ page: 'menu' });
+  });
+
+  it('withholds Publish where the pill does not show', () => {
+    expect(ids({ ...siteCtx, site: { ...site, canPublish: false } })).not.toContain('site:publish');
   });
 });

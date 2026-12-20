@@ -18,6 +18,12 @@ import type { ShapeMarker } from '@livesite/design';
 import type { CommandSearchItem } from './search';
 import { selectionCommands } from './editor-commands-selection';
 import { itemCommandNames } from '@liveworkspace/workbench/lib/item-command-names';
+import {
+  siteEditCommands,
+  siteViewCommands,
+  type SiteCommandAction,
+  type SiteCommandContext,
+} from './editor-commands-site';
 
 // Share, Rename and Delete in this app's noun, named as every editor names them
 // (liveworkspace/docs/specs/022-interface-design/action-parity.md "The rule").
@@ -88,6 +94,9 @@ export type CommandContext = {
   // A locked tab (docs/specs/008-canvas/canvas-and-palette.md "Locking") refuses every element edit, so search
   // offers none of them: no selection verbs, no layout cleanup, no Eraser or Format.
   tabLocked?: boolean;
+  // A site tab (docs/specs/007-editor/command-palette.md "On a site tab"): the site editor's commands in place of the
+  // canvas tools, element verbs, layout cleanup and canvas options, which act on elements it has none of.
+  site?: SiteCommandContext;
 };
 
 // The handlers the commands call. Injected by useEditorCommands; each is the
@@ -129,6 +138,8 @@ export type CommandHandlers = {
   // Switches the canvas tool: the same setter the palette's tool dropdown
   // calls, so the pressed state and telemetry are identical either way.
   setTool: (tool: string) => void;
+  // The site editor's own actions, on a site tab.
+  site: (action: SiteCommandAction) => void;
 };
 
 // The canvas tools reachable from search, in the tool dropdown's own order.
@@ -247,9 +258,9 @@ export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): Ed
         'collaborators people who is here participants presence roster online avatars following follow session',
       run: h.openCollaborators,
     },
-    ...toolCommands(ctx, h),
+    ...(ctx.site ? siteViewCommands(ctx.site, h.site) : toolCommands(ctx, h)),
     // Every role's, on a wireframe tab: it draws over the canvas and writes nothing.
-    ...(ctx.wireframeTab
+    ...(ctx.wireframeTab && !ctx.site
       ? [
           {
             id: 'flow-view',
@@ -265,7 +276,8 @@ export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): Ed
 
   const out: EditorCommand[] = [];
 
-  if (!ctx.tabLocked) out.push(...selectionCommands(ctx, h));
+  if (ctx.site) out.push(...siteEditCommands(ctx.site, h.site));
+  else if (!ctx.tabLocked) out.push(...selectionCommands(ctx, h));
 
   // History. Offered only when there's actually something to un/redo, so
   // the palette never lists a dead verb.
@@ -319,18 +331,21 @@ export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): Ed
       run: h.deleteDesign,
     });
   }
-  out.push({
-    id: 'open-theme',
-    name: 'Open Theme',
-    keywords: 'theme colour color scheme style appearance palette',
-    run: h.openTheme,
-  });
-  out.push({
-    id: 'open-canvas',
-    name: 'Open Canvas Options',
-    keywords: 'canvas background pattern grid options style backdrop',
-    run: h.openCanvasOptions,
-  });
+  // A site's look is Theme Studio's (above), and its canvas is the site's frames: neither fork panel applies.
+  if (!ctx.site) {
+    out.push({
+      id: 'open-theme',
+      name: 'Open Theme',
+      keywords: 'theme colour color scheme style appearance palette',
+      run: h.openTheme,
+    });
+    out.push({
+      id: 'open-canvas',
+      name: 'Open Canvas Options',
+      keywords: 'canvas background pattern grid options style backdrop',
+      run: h.openCanvasOptions,
+    });
+  }
   if (ctx.canShare && !ctx.isOffline && !ctx.workbench) {
     out.push({
       id: 'share',
@@ -343,8 +358,8 @@ export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): Ed
   // Layout cleanup (docs/specs/008-canvas/layout-cleanup.md, here and nowhere else) + the app-level dialogs, then the
   // view-safe verbs last so selection / design commands keep the better
   // ranks for ambiguous queries.
-  // Layout cleanup moves the tab's elements, so a locked tab offers none of it.
-  if (!ctx.tabLocked) {
+  // Layout cleanup moves the tab's elements, so a locked tab, and a site tab with none, offers none of it.
+  if (!ctx.tabLocked && !ctx.site) {
     out.push({
       id: 'auto-layout',
       name: AUTO_LAYOUT_CHOICES.smart.commandName,

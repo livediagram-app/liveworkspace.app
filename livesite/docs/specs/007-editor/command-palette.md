@@ -45,6 +45,25 @@ The palette offers only what would do something. On a **locked tab** (`tabLocked
 verbs, layout cleanup and the Format tool are withheld, since the tab refuses every element edit;
 the design, tab and view commands stay.
 
+## On a site tab
+
+A site tab has no canvas elements, so the commands that act on them are not offered there: the canvas tool switches
+(Select, Hand, Eraser, Format Painter, Laser Pointer, Spotlight, Inspect), the selection's element verbs, Auto Layout,
+Auto-align, Renumber Steps, Show Flow View, and the fork's Open Theme and Open Canvas Options. In their place come
+the site editor's own commands (`lib/editor-commands-site.ts`), each the action its button runs
+([Site editor](../004-interface-design/site-editor.md)):
+
+- **Every role:** Open Pages; **Go to &lt;Page&gt;** for each other page (its row comes to the top, as a press on
+  the Pages panel's row does); **Show Tablet** / **Hide Tablet** (on a phone, **Show Desktop Width**, **Show Tablet
+  Width**, **Show Phone Width** for the widths not drawn); **Preview Dark** / **Preview Light** while the theme's
+  Dark Mode for Visitors follows the system (not on a phone, as the toolbar).
+- **Editors:** with a page's section selected (not the header or footer), **Move Section Up**, **Move Section
+  Down**, **Duplicate Section** and **Delete Section**; **Add Section**; **Open Theme Studio** (**Remix the Look** on
+  a phone); **Shuffle the Look** (not on a phone); **Publish…** where the Publish pill shows (an Editor, a site saved
+  to the cloud).
+- Zen, Fit to Screen (the site's Fit), Export… (the site's export), Collaborators, Undo, Redo, the tab and design
+  commands, Share, Import…, Settings and Keyboard Shortcuts stay as on every tab.
+
 ## Unchanged on purpose
 
 - Commands still match only on a **non-empty query**: an empty palette lists
