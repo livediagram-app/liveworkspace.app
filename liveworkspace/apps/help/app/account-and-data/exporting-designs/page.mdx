@@ -28,7 +28,7 @@ Pick a format, then **All pages** or **One page**:
 
 - **PDF** to print or attach: every page in one PDF, in order, each at its own size, so an A4 page comes out a true A4 page. Or just the page you pick.
 - **PNG** or **SVG** for a picture: PNG to paste into docs and chat, SVG to stay sharp at any size. One page gives you that page's image; all pages give you a **.zip** with one image per page.
-- **JSON** for a `.livedesign-tab.json` file that [imports](/help/tabs/import-tabs/) back into <AppName /> with everything intact. This is the one to keep as a backup.
+- **JSON** for a <Per livedesign={<code>.livedesign-tab.json</code>} livesite={<code>.livesite-tab.json</code>} all={<code>-tab.json</code>} /> file that <NotFor app="livesite">[imports](/help/tabs/import-tabs/)</NotFor><ForApps app="livesite">imports</ForApps> back into <AppName /> with everything intact. This is the one to keep as a backup.
 
 <AppNote app="livedesign">
 
@@ -42,9 +42,9 @@ A tab with a [photo page](/help/pages/photo-pages/) also offers **Photo**: the p
 
 </AppNote>
 
-To export only part of a page, select two or more elements and press **Export** on the toolbar above them: it offers the same JSON, PNG, SVG and PDF, of just those elements.
+<NotFor app="livesite">To export only part of a page, select two or more elements and press **Export** on the toolbar above them: it offers the same JSON, PNG, SVG and PDF, of just those elements.</NotFor>
 
-Each page exports exactly its sheet: its size, its background and what is on it, cut off at its edges just as the editor shows it. [Exporting Pages](/help/pages/exporting-pages/) covers every format and option in detail.
+Each page exports exactly its sheet: its size, its background and what is on it, cut off at its edges just as the editor shows it. <NotFor app="livesite">[Exporting Pages](/help/pages/exporting-pages/) covers every format and option in detail.</NotFor>
 
 An export is the right choice when you need a fixed snapshot: a handout, a report, an attachment, or a printout.
 
