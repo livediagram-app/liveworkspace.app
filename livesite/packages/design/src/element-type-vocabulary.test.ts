@@ -4,15 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { ELEMENT_TYPES, isValidElement, isValidTab } from './validate';
 
 // The element vocabulary exists twice, like the shape vocabulary next door
-// (shape-kind.test.ts): as the `Element` union — nine boxed interfaces in
+// (shape-kind.test.ts): as the `Element` union (nine boxed interfaces in
 // element-types.ts plus `ArrowElement` in arrow-types.ts, each with a literal
-// `type` discriminant — and as the runtime `ELEMENT_TYPES` set in validate.ts.
+// `type` discriminant) and as the runtime `ELEMENT_TYPES` set in validate.ts.
 //
 // This one is worth MORE than the shape guard, because the failure is bigger.
 // A shape kind missing from SHAPE_KINDS is coerced to a square: wrong, visible,
 // recoverable. An element type missing from ELEMENT_TYPES makes
 // `isValidElement` reject it, and `isValidTab` rejects a tab if ANY element
-// fails — so `POST/PUT /api/designs/:id[/tabs/:tabId]` answers
+// fails, so `POST/PUT /api/designs/:id[/tabs/:tabId]` answers
 // `400 invalid tab` and the tab stops persisting entirely. Every save of a tab
 // holding one of those elements fails, and the MCP's create_design / add_tab /
 // update_design refuse it too. Add an element type, wire it through the
@@ -83,7 +83,7 @@ describe('the element vocabulary', () => {
 });
 
 // The source scan above proves the two LISTS agree. It cannot prove the
-// validator actually handles each type — a branch demanding a field the editor
+// validator actually handles each type: a branch demanding a field the editor
 // never sets would pass every check above and still 400 every save. So each
 // type is exercised through the real validator, with the minimum its branch
 // asks for.

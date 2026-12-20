@@ -14,7 +14,7 @@
 // resized relative to its neighbours. It can
 // only tighten an already-roughly-aligned layout, never relocate or homogenise
 // it. An earlier version also unified same-type element SIZES and pulled edges
-// up to 24 px onto shared lines; that overreached — it resized deliberately
+// up to 24 px onto shared lines; that overreached: it resized deliberately
 // varied elements and shuffled rows, so a tidy intent often came out worse.
 // Structural re-layout (reading the arrow graph, relocating freely) is the
 // separate **Auto Layout** / Tidy up pass (`packages/design/auto-layout.ts`).

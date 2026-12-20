@@ -1,7 +1,8 @@
 // Theme tokens (docs/specs/030-site/site-model.md "The Theme"): the text styles a theme's type derives, the radii its
 // shape gives, its motion's timings, and the CSS custom properties every page's CSS reads them through, so a theme
 // change restyles a page by changing its root's variables alone.
-import { mix } from './colour';
+import { contrastRatio, hexToOklch, isDark, mix, oklchToHex, type Oklch } from './colour';
+import { fixPalette, nearestPassing } from './contrast';
 import { siteFont, snapWeight } from './fonts';
 import type {
   ColourRef,
@@ -9,6 +10,7 @@ import type {
   SiteTheme,
   TextStyleId,
   ThemeMotion,
+  ThemePalette,
   ThemeShape,
 } from './types';
 
@@ -152,11 +154,8 @@ export function resolveColour(theme: SiteTheme, ref: ColourRef): string {
   return 'token' in ref ? theme.palette[ref.token] : ref.hex;
 }
 
-/** The theme as CSS custom properties, for the page root's style. */
-export function themeVariables(theme: SiteTheme): Record<string, string> {
-  const p = theme.palette;
-  const r = SHAPE_RADII[theme.shape];
-  const m = MOTION_SPECS[theme.motion];
+/** A palette as the CSS custom properties a page reads its colours through, the rule colour included. */
+export function paletteVariables(p: ThemePalette): Record<string, string> {
   return {
     '--ls-background': p.background,
     '--ls-surface': p.surface,
@@ -165,6 +164,27 @@ export function themeVariables(theme: SiteTheme): Record<string, string> {
     '--ls-accent': p.accent,
     '--ls-accent-ink': p['accent-ink'],
     '--ls-border': mix(p.background, p.text, 0.16),
+    ...bandAccent(p),
+  };
+}
+
+/** The accent a band in the text colour (a dark hero on a light page) draws its buttons, links and eyebrows in: the
+ *  accent where it stands out from the band (3:1, as large text and controls need), else the page's background
+ *  colour with the text colour as its ink, so a primary button never melts into its band. */
+export function bandAccent(p: ThemePalette): Record<string, string> {
+  const shows = contrastRatio(p.accent, p.text) >= 3;
+  return {
+    '--ls-band-accent': shows ? p.accent : p.background,
+    '--ls-band-accent-ink': shows ? p['accent-ink'] : p.text,
+  };
+}
+
+/** The theme as CSS custom properties, for the page root's style. */
+export function themeVariables(theme: SiteTheme): Record<string, string> {
+  const r = SHAPE_RADII[theme.shape];
+  const m = MOTION_SPECS[theme.motion];
+  return {
+    ...paletteVariables(theme.palette),
     '--ls-heading-font': siteFont(theme.type.heading).stack,
     '--ls-body-font': siteFont(theme.type.body).stack,
     '--ls-r': `${r.box}px`,
@@ -180,4 +200,39 @@ export function themeVariables(theme: SiteTheme): Record<string, string> {
 /** The faces a theme uses, for loading. */
 export function themeFonts(theme: SiteTheme): string[] {
   return [...new Set([theme.type.heading, theme.type.body])];
+}
+
+// --- Dark Mode for Visitors --------------------------------------------------------------------------------------
+
+const hueOf = (o: Oklch) => (Number.isFinite(o.h) ? o.h : 0);
+/** A colour at lightness `l` with `from`'s hue and at most `chroma` of its colourfulness. */
+const tone = (from: string, l: number, chroma: number) => {
+  const o = hexToOklch(from);
+  return oklchToHex({ l, c: Math.min(o.c, chroma), h: hueOf(o) });
+};
+
+/** A dark palette made from a light one (docs/specs/030-site/theme-studio.md "Dark Mode for Visitors"): the page and
+ *  surfaces go deep in the background's own hue, the text near white, the muted text a soft grey of the text's hue,
+ *  and the accent keeps its hue and colourfulness, lifted until it reads on the dark page. Then every pair is held to
+ *  the contrast check (fixPalette). A palette already dark is its own dark palette. */
+export function deriveDarkPalette(light: ThemePalette): ThemePalette {
+  if (isDark(light.background)) return light;
+  const background = tone(light.background, 0.19, 0.02);
+  const surface = tone(light.background, 0.24, 0.025);
+  const text = tone(light.background, 0.95, 0.012);
+  const muted = tone(light.text, 0.78, 0.03);
+  // The accent reads as a mark on both page colours; lifted in lightness only, so it stays the brand's colour.
+  const onPage = nearestPassing(light.accent, surface, 3, [1]) ?? light.accent;
+  const accent = contrastRatio(onPage, background) >= 3 ? onPage : light.accent;
+  // Button text: the light theme's own when it still reads on the accent, else the dark page, else white or black.
+  const ink =
+    [light['accent-ink'], background, '#ffffff', '#000000'].find(
+      (c) => contrastRatio(c, accent) >= 4.5,
+    ) ?? light['accent-ink'];
+  return fixPalette({ background, surface, text, muted, accent, 'accent-ink': ink });
+}
+
+/** The palette a theme draws in the dark: its own dark pair when it has one, else one made from its light palette. */
+export function darkPalette(theme: Pick<SiteTheme, 'palette' | 'dark'>): ThemePalette {
+  return theme.dark ?? deriveDarkPalette(theme.palette);
 }

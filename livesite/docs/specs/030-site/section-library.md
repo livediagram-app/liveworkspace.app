@@ -29,6 +29,14 @@ fields) live in its nodes, each named by its **slot** (Heading, Body, Item, Item
 
 - **Swap Layout** (the section toolbar) rebuilds the section as its kind's next variant from its own content. The
   section keeps its id, page and place; one undo step.
+- **Swap Layout keeps everything.** Content moves across by its role (eyebrow, heading, body, note, picture,
+  buttons, items, fields), and nothing is ever dropped. What the new layout has no place for (a Big Quote shows one
+  quote, a Pull Quote no picture) stays in the section as hidden nodes named by their slots
+  (`section-keep.ts`): the section's own in a hidden group, **Kept From Another Layout**, at its end, and an item's
+  own (a portrait a layout leaves out) hidden inside that item. A node hidden at every breakpoint is not drawn or
+  published ([The site model](site-model.md) "Rendering"), but `extractContent` reads it back, so the next swap to a
+  layout with room shows it again. The swap's toast says what is kept ("Big Quote keeps 2 quotes hidden. Swap again
+  to show them."), and each kept node can be shown from the Design panel's Visibility too.
 - **Shuffle** with Layout unkept ([Theme Studio](theme-studio.md)) swaps each section to a random other variant the
   same way.
 - A fresh section shows its kind's **sample** (`SECTION_SAMPLES`): real sentences for one believable studio, never

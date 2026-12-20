@@ -13,7 +13,7 @@ import {
   type ShapeKind,
 } from '@livesite/design';
 
-// Display kind for an element — capitalised, no article. Shapes
+// Display kind for an element: capitalised, no article. Shapes
 // surface their concrete sub-kind ('Square', 'Diamond'…) so a name
 // reads as "Square" rather than the abstract "Shape".
 export function kindLabel(el: Element): string {
@@ -52,7 +52,7 @@ export function article(label: string): 'a' | 'an' {
 }
 
 function pluralise(label: string): string {
-  // 'Text' as a count noun ("2 texts") is awkward — promote to
+  // 'Text' as a count noun ("2 texts") is awkward, so promote to
   // "Text elements". Everything else: append 's'. Good enough for
   // V1; refine if a shape kind ends up needing irregular plural.
   if (label === 'Text') return 'Text elements';
@@ -118,7 +118,7 @@ export function describeMany(elements: Element[]): string {
 }
 
 // The aria-label an element view carries (docs/specs/004-interface-design/canvas-accessibility.md): the kind plus the
-// quoted label when one exists — 'Square "Login"', 'Sticky note',
+// quoted label when one exists: 'Square "Login"', 'Sticky note',
 // 'Arrow "yes"'. Unlike describeOne this always leads with the kind,
 // so a screen-reader user hears WHAT the thing is before its text.
 export function elementAriaLabel(el: Element): string {

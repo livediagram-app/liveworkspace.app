@@ -48,8 +48,8 @@ type LinkPickerDialogProps = {
   // The Screen mode alone, no switcher: a Participant's, on its own element.
   screenOnly?: boolean;
   // Restricts the dialog to the URL mode, with caller-supplied copy and
-  // validation. For an element whose link IS its content — a video's YouTube
-  // URL (docs/specs/009-elements/youtube-video.md) — the tab and design modes are not a narrower choice, they
+  // validation. For an element whose link IS its content, a video's YouTube
+  // URL (docs/specs/009-elements/youtube-video.md), the tab and design modes are not a narrower choice, they
   // are a meaningless one: a video pointed at a tab has nothing to play.
   urlOnly?: UrlOnlyConfig;
   onCommit: (link: ElementLink | null) => void;
@@ -176,7 +176,7 @@ export function LinkPickerDialog({
         onClose={onClose}
       />
 
-      {/* Mode switcher — hidden entirely when the caller restricts to a URL:
+      {/* Mode switcher, hidden entirely when the caller restricts to a URL:
           a one-button switcher is a control that can't do anything. */}
       {urlOnly || onlyScreens ? null : (
         <div className="flex gap-1 border-b border-slate-100 px-6 py-3 dark:border-slate-800">

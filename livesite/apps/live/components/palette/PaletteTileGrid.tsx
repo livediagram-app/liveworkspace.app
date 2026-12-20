@@ -116,7 +116,7 @@ export function tileActive(
     case 'component':
       return pendingDraw.type === 'component' && pendingDraw.kind === a.kind;
     // The pens share the freehand intent, split by the variant
-    // payload — each tile lights only for its own arm (docs/specs/008-canvas/two-pens.md).
+    // payload: each tile lights only for its own arm (docs/specs/008-canvas/two-pens.md).
     case 'freehand':
       return pendingDraw.type === 'freehand' && pendingDraw.variant === undefined;
     case 'shape-pen':
@@ -260,7 +260,7 @@ export function PaletteTileGrid({
     // pack into even rows; overflow-x-hidden absorbs the few-px slack when
     // fixed tiles slightly exceed the cell width.
     //
-    // py-px is load-bearing: `overflow-x: hidden` cannot exist alone — the
+    // py-px is load-bearing: `overflow-x: hidden` cannot exist alone, the
     // spec makes the other axis compute to `auto`, so this box clips
     // VERTICALLY too, flush against the first row. That took a pixel off the
     // top border of every tile in row one (and the bottom of the last row).

@@ -5,7 +5,7 @@
 // Adornments scale WITH the canvas zoom (they render in canvas units, no
 // counter-scaling): they used to hold their on-screen size, which at low
 // zoom left a full-size pill squatting over a thumbnail-sized element.
-// Below ADORNMENT_MIN_ZOOM they hide entirely — too small to read or hit,
+// Below ADORNMENT_MIN_ZOOM they hide entirely: too small to read or hit,
 // and an overview zoom is for shape, not affordances. Resize handles are
 // deliberately NOT treated this way (element-parts.tsx): interaction
 // grips need a constant hit size.

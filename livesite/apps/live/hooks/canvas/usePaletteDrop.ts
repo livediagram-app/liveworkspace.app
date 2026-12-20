@@ -59,7 +59,7 @@ export function usePaletteDrop({
     // not turn its accepted drop into a no-drop and cancel it.
     if (e.defaultPrevented) return;
     // A drag back over a floating panel (the Palette itself) is a "changed my
-    // mind" — show no-drop and don't let the drop below add anything. The
+    // mind": show no-drop and don't let the drop below add anything. The
     // dragover events still bubble here from the panel, so check the target,
     // not just the MIME type.
     if (overFloatingPanel(e.target)) {
@@ -88,11 +88,11 @@ export function usePaletteDrop({
   const onDrop = (e: ReactDragEvent<HTMLElement>) => {
     // Handled by a target inside the canvas (as above).
     if (e.defaultPrevented) return;
-    // Dropped back onto a floating panel (the Palette) — cancel: the drop event
+    // Dropped back onto a floating panel (the Palette): cancel: the drop event
     // bubbles up from the panel to this canvas handler, so without this guard a
     // drop over the Palette would still add an element behind it.
     if (overFloatingPanel(e.target)) return;
-    // `kind` or `kind|choice` — the creation-time variant a split tile
+    // `kind` or `kind|choice`: the creation-time variant a split tile
     // carries. Without parsing it back out, a dragged Funnel tile dropped a pyramid.
     const file = onDropFile ? e.dataTransfer.files?.[0] : undefined;
     if (file) {

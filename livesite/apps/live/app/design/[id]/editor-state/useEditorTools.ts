@@ -29,7 +29,7 @@ export function useEditorTools({
   // `applyFormatFromSource` and the rest of the drag dependencies
   // exist).
   // Panel layout (positions + open/visible flags) is one
-  // cohesive slice — see usePanelLayout. Spread wholesale into the
+  // cohesive slice: see usePanelLayout. Spread wholesale into the
   // returned view-model (see the return below).
   const panelLayout = usePanelLayout();
   const dialogs = useEditorDialogs();
@@ -67,7 +67,7 @@ export function useEditorTools({
   // the raw setCanvasTool and are unaffected.
   const pickCanvasTool = (tool: CanvasTool) => {
     // Eraser / Format / Laser / Spotlight all act on existing
-    // content, so they're unavailable on an empty canvas — the palette greys
+    // content, so they're unavailable on an empty canvas, the palette greys
     // them out, and this guards the keyboard-shortcut path to match. Select +
     // Hand stay available.
     const tabForTool = tabs.find((t) => t.id === activeId) ?? tabs[0];

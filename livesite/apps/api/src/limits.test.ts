@@ -8,7 +8,7 @@ import { MAX_BODY_BYTES, MAX_IMAGE_BYTES, bodyExceedsCap, declaredBodyBytes } fr
 // this worker's enforcement, the editor's pre-upload gate, docs/specs/009-elements/images.md, and the
 // help article. The first two now share the constant from
 // @livesite/api-schema, so they cannot disagree. Prose cannot import, so it
-// is checked here — this is the app that enforces the cap, so it is the one
+// is checked here: this is the app that enforces the cap, so it is the one
 // that should fail when the documentation stops describing what it enforces.
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url).href);
 
@@ -67,7 +67,7 @@ describe('bodyExceedsCap', () => {
   });
 
   it('trusts a usable declared length without measuring', () => {
-    // A tiny body that declares itself huge is rejected on the declaration —
+    // A tiny body that declares itself huge is rejected on the declaration:
     // that is the fast path the hot autosave PUT relies on.
     expect(bodyExceedsCap(req({ 'Content-Length': '9999' }), { s: 'x' }, 1000)).toBe(true);
     expect(bodyExceedsCap(req({ 'Content-Length': '10' }), { s: 'x' }, 1000)).toBe(false);

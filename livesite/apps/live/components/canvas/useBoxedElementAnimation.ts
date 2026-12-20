@@ -85,7 +85,7 @@ export function useBoxedElementAnimation(element: BoxedElement, textColor: strin
   // A STICKER has the same problem for the same reason, one step further on: it
   // is a die-cut shape that paints its own art, so a box-shadow would ring its
   // bounding rectangle. It also counts as SVG-rendered, which made the wrapper
-  // drop the class on the assumption ShapeSvgOverlay would paint it — and the
+  // drop the class on the assumption ShapeSvgOverlay would paint it, and the
   // overlay never renders for a sticker, so glow and pulse did nothing at all.
   // Routing it down this same filter path is what makes them appear.
   const silhouetteAnim =
@@ -120,9 +120,9 @@ export function useBoxedElementAnimation(element: BoxedElement, textColor: strin
   // inside ShapeSvgOverlay, so the wrapper must NOT also paint its
   // bounding-box version (pulse / glow as a box-shadow would ring the
   // rectangle, not the shape; trace / gradient would double up). Every other
-  // animation — and these four on CSS-rendered shapes (circle / stadium /
+  // animation (and these four on CSS-rendered shapes (circle / stadium /
   // square / browser, where the wrapper's border-radius already matches the
-  // outline) and non-shape boxed elements — stays a wrapper class.
+  // outline) and non-shape boxed elements) stays a wrapper class.
   const svgAnim =
     animation === 'trace' ||
     animation === 'gradient' ||
@@ -136,7 +136,7 @@ export function useBoxedElementAnimation(element: BoxedElement, textColor: strin
     element.type === 'shape' && drawsShapeSvgOverlay(element.shape) && svgAnim !== undefined;
   // The pop-in entry animation must drop off the wrapper once it has run:
   // CSS animations RESTART when a node is moved in the DOM, and layer
-  // reorders (bring to front / send to back) move every keyed sibling — so
+  // reorders (bring to front / send to back) move every keyed sibling, so
   // a lingering pop-in class made unrelated elements visibly re-enter.
   // An element that never pops starts entered and arms nothing: one the board arrives with
   // (docs/specs/008-canvas/canvas-and-palette.md "Motion and animations").

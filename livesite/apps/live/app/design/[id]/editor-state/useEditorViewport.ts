@@ -66,7 +66,7 @@ export function useEditorViewport({
   useSheetAvoidance({ canvasMainRef, viewport });
 
   // Publish where WE are looking, on change (docs/specs/012-collaboration/follow-me-viewport.md). Unsolicited by design
-  // — see the RoomOp comment — and throttled to ~10 Hz inside the broadcaster,
+  // (see the RoomOp comment) and throttled to ~10 Hz inside the broadcaster,
   // so an idle participant sends nothing at all.
   // `broadcastViewport` is re-created every render, so it is called through an effect event. It follows
   // the viewport store (a pan or zoom renders no part of the editor) and sends again on a tab switch.
@@ -88,7 +88,7 @@ export function useEditorViewport({
 
   // Follow-me viewport (docs/specs/012-collaboration/follow-me-viewport.md): pin our pan / zoom / tab to a peer's until
   // we take the canvas back. View-role visitors can both follow and be
-  // followed — it mutates nothing, and the audience on a view link is exactly
+  // followed: it mutates nothing, and the audience on a view link is exactly
   // who most needs it.
   // A tab we are about to land on already aimed, so the tab-entry fit-to-screen leaves it alone (it runs a frame
   // later and would otherwise snap the view straight back off where it was aimed).

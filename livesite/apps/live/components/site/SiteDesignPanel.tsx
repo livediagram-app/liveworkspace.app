@@ -22,6 +22,7 @@ import { kindLabel } from '@livesite/templates/site';
 import { setSiteEditor, useSiteEditor } from './site-editor-store';
 import { PanelSection, SitePanel } from './site-ui';
 import { useSite } from './useSite';
+import { useLiveSiteEdit } from './useLiveSiteEdit';
 import { BreakpointSwitch } from './design/BreakpointSwitch';
 import { NodeControls } from './design/NodeControls';
 import { SectionLooks } from './design/SectionLooks';
@@ -48,10 +49,18 @@ export type PropEditor = {
   set: (patch: NodeProps) => void;
   reset: (key: keyof NodeProps) => void;
   site: Site;
+  /** A typed field's edit, live on the canvas and one undo step (useLiveSiteEdit). `base` writes Desktop's value
+   *  whatever breakpoint is shown (words are the page's at every size). */
+  live: {
+    set: (field: keyof NodeProps, patch: NodeProps, base?: boolean) => void;
+    end: (field: keyof NodeProps, unchanged: boolean) => void;
+    cancel: (field: keyof NodeProps) => void;
+  };
 };
 
 export function SiteDesignPanel() {
   const { site, commit } = useSite();
+  const live = useLiveSiteEdit();
   const selection = useSiteEditor((s) => s.selection);
   const bp = useSiteEditor((s) => s.breakpoint);
   if (!site || !selection) return null;
@@ -60,16 +69,35 @@ export function SiteDesignPanel() {
   const root = sectionRoot(site, section);
   const node = selection.nodeId ? findNode(root, selection.nodeId) : root;
   if (!node) return null;
-  const editor: PropEditor = {
-    node,
-    props: resolveProps(node, bp),
+  const editorFor = (target: SiteNode): PropEditor => ({
+    node: target,
+    props: resolveProps(target, bp),
     bp,
-    overridden: overriddenKeys(node, bp),
-    set: (patch) => commit((s) => setNodeProps(s, section.id, node.id, bp, patch)),
+    overridden: overriddenKeys(target, bp),
+    set: (patch) => commit((s) => setNodeProps(s, section.id, target.id, bp, patch)),
     reset: (key) =>
-      bp === 'desktop' ? undefined : commit((s) => resetNodeProp(s, section.id, node.id, bp, key)),
+      bp === 'desktop'
+        ? undefined
+        : commit((s) => resetNodeProp(s, section.id, target.id, bp, key)),
     site,
-  };
+    live: {
+      set: (field, patch, base) =>
+        live.change(`${target.id}:${field}:${base ? 'desktop' : bp}`, (s) =>
+          setNodeProps(s, section.id, target.id, base ? 'desktop' : bp, patch),
+        ),
+      end: (field, unchanged) => {
+        live.end(`${target.id}:${field}:desktop`, unchanged);
+        live.end(`${target.id}:${field}:${bp}`, unchanged);
+      },
+      cancel: (field) => {
+        live.cancel(`${target.id}:${field}:desktop`);
+        live.cancel(`${target.id}:${field}:${bp}`);
+      },
+    },
+  });
+  const editor = editorFor(node);
+  // A whole section on a phone offers On Phone for its main row or grid (its cards, people, plans), as o1-phone draws.
+  const main = node === root ? mainRowOf(root) : null;
   const dots = Object.fromEntries(
     OVERRIDE_BREAKPOINTS.map((b) => [b, overriddenKeys(node, b).size > 0]),
   ) as Record<OverrideBreakpoint, boolean>;
@@ -105,9 +133,25 @@ export function SiteDesignPanel() {
           </p>
         </PanelSection>
       ) : null}
-      <NodeControls editor={editor} />
+      <NodeControls editor={editor} main={main ? editorFor(main) : null} />
     </SitePanel>
   );
+}
+
+/** A section's main row or grid: its Items when it has them, else the first row or grid of two or more, searched
+ *  breadth first so the outermost wins. Null when it has none (a hero of words alone). */
+export function mainRowOf(root: SiteNode): SiteNode | null {
+  const queue = [...(root.children ?? [])];
+  let first: SiteNode | null = null;
+  while (queue.length) {
+    const n = queue.shift()!;
+    const many =
+      n.type === 'stack' && n.props.direction !== 'column' && (n.children?.length ?? 0) >= 2;
+    if (many && n.name === 'Items') return n;
+    if (many && !n.props.hidden) first ??= n;
+    queue.push(...(n.children ?? []));
+  }
+  return first;
 }
 
 function BreakpointNote({ editor, onResetAll }: { editor: PropEditor; onResetAll: () => void }) {
@@ -148,6 +192,11 @@ const WORDS: Partial<Record<keyof NodeProps, string>> = {
   textAlign: 'alignment',
   phoneLayout: 'phone layout',
   hidden: 'visibility',
+  fit: 'picture size',
+  imageWidth: 'width',
+  aspect: 'shape',
+  reverse: 'order',
+  equalHeight: 'heights',
 };
 export function propWord(key: keyof NodeProps): string {
   return WORDS[key] ?? String(key).replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`);

@@ -100,7 +100,7 @@ describe('applyShiftDuplicateSwap', () => {
     expect(state.ghostIds?.has('b1')).toBe(false);
   });
 
-  it('is idempotent — a replayed updater must not append a second clone set', () => {
+  it('is idempotent: a replayed updater must not append a second clone set', () => {
     // React may re-run a state updater (StrictMode, batched replays). The
     // clones are built once, outside the mapper, precisely so the mapper
     // can no-op when they're already present.

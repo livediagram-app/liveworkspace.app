@@ -33,7 +33,7 @@ export type PaletteProps = {
   // catalogue id at the viewport centre. Picked from the Icons
   // accordion's searchable grid.
   onAddIcon: (iconId: string) => void;
-  // Sticker (docs/specs/010-palette/stickers.md) — its own element kind, so its own handler: unlike an
+  // Sticker (docs/specs/010-palette/stickers.md): its own element kind, so its own handler: unlike an
   // icon it never folds into the selected shape.
   onAddSticker: (stickerId: string) => void;
   // Places an item from the Library (liveworkspace/docs/specs/006-media/libraries.md).

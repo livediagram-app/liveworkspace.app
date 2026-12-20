@@ -14,6 +14,7 @@ import {
   lucideShuffle,
   lucideSmartphone,
   lucideSlidersHorizontal,
+  lucideSunMoon,
   lucideTablet,
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@livesite/ui';
@@ -32,6 +33,7 @@ const ThemeIcon = lucideGlyph(lucidePalette, 18);
 const ShuffleIcon = lucideGlyph(lucideShuffle, 18);
 const DesignIcon = lucideGlyph(lucideSlidersHorizontal, 18);
 const LayersIcon = lucideGlyph(lucideLayers, 18);
+const DarkIcon = lucideGlyph(lucideSunMoon, 18);
 const FRAME_ICONS: Record<Breakpoint, ReturnType<typeof lucideGlyph>> = {
   desktop: lucideGlyph(lucideMonitor, 18),
   tablet: lucideGlyph(lucideTablet, 18),
@@ -52,7 +54,11 @@ const NEXT_FRAME: Record<Breakpoint, Breakpoint> = {
 export function SiteToolbar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) {
   const leadingRef = useRef<HTMLDivElement>(null);
   const phone = useIsMobileViewport();
-  const { canEdit } = useSite();
+  const { canEdit, site } = useSite();
+  const scheme = useSiteEditor((s) => s.scheme);
+  // The dark preview, while the theme follows the visitor's system (with Always the frames are dark already). On a
+  // phone there is no room in the toolbar: Theme Studio's Dark Mode for Visitors has the same switch.
+  const darkPreview = site?.theme.darkMode === 'system' && !phone;
   const panel = useSiteEditor((s) => s.panel);
   const tablet = useSiteEditor((s) => s.tablet);
   const breakpoint = useSiteEditor((s) => s.breakpoint);
@@ -130,6 +136,16 @@ export function SiteToolbar({ hidden, leading }: { hidden: boolean; leading?: Re
               onClick={() => setSiteEditor({ tablet: !tablet })}
             />
           )}
+          {darkPreview ? (
+            <ToolButton
+              label="Preview Dark"
+              description="Draw the frames in the site's dark palette, as a visitor whose device is set to dark sees it. Changes nothing on the site."
+              icon={<DarkIcon />}
+              pressed={scheme === 'dark'}
+              onClick={() => setSiteEditor({ scheme: scheme === 'dark' ? 'light' : 'dark' })}
+              testId="site-preview-dark"
+            />
+          ) : null}
           {phone && canEdit ? (
             <ToolButton
               label="Design"

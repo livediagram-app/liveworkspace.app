@@ -5,12 +5,12 @@ import type { Element } from '@livesite/design';
 import { useEditModeContextMenu } from './useEditModeContextMenu';
 
 // The auto-open-menu-on-edit behaviour (docs/specs/008-canvas/canvas-and-palette.md): entering text-edit mode on
-// a boxed element opens the element menu beside it. Stickies opt out — a
+// a boxed element opens the element menu beside it. Stickies opt out: a
 // sticky's double-click means "type a note", and a menu popping open beside
 // every note is noise (the user asked for exactly this); right-click still
 // opens the menu deliberately. The DOM-measuring path needs a rendered
 // element node, so these tests pin the EARLY exits (the sticky opt-out and
-// the read-only guard) — the paths that decide whether a menu opens at all.
+// the read-only guard): the paths that decide whether a menu opens at all.
 describe('useEditModeContextMenu', () => {
   const sticky: Element = {
     id: 's1',
@@ -46,7 +46,7 @@ describe('useEditModeContextMenu', () => {
   it('still tries to open for a shape (falls through to the measuring path)', () => {
     const setContextMenu = vi.fn();
     // No DOM node exists for q1 in this test, so the hook exits at the
-    // querySelector guard WITHOUT calling the setter — the point here is
+    // querySelector guard WITHOUT calling the setter: the point here is
     // that the sticky exit fires BEFORE measurement while shapes proceed.
     // Give the shape a node and the setter is called.
     const node = document.createElement('div');

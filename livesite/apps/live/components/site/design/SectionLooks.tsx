@@ -1,15 +1,14 @@
 'use client';
 // A section's Look (site-editor.md "Design panel"; on a phone, the sheet's Look row): its kind's variants as chips,
-// the one in use pressed. Choosing one is Swap Layout to that variant: its words and pictures kept.
-import { replaceSection } from '@livesite/design/site';
+// the one in use pressed. Choosing one is Swap Layout to that variant (useSectionActions.swap): everything kept, and
+// what the new layout has no place for kept hidden, which its toast says.
 import type { SiteSection } from '@livesite/design/site';
-import { swapLayout, variantsOf } from '@livesite/templates/site';
-import { track } from '@/lib/telemetry';
+import { variantsOf } from '@livesite/templates/site';
 import { PanelSection } from '../site-ui';
-import { useSite } from '../useSite';
+import { useSectionActions } from '../useSectionActions';
 
 export function SectionLooks({ section }: { section: SiteSection }) {
-  const { commit } = useSite();
+  const actions = useSectionActions();
   const variants = variantsOf(section.kind);
   if (variants.length < 2 || section.componentId) return null;
   return (
@@ -23,13 +22,7 @@ export function SectionLooks({ section }: { section: SiteSection }) {
               type="button"
               aria-pressed={on}
               onClick={() => {
-                if (on) return;
-                commit((s) => {
-                  const cur = s.sections.find((x) => x.id === section.id);
-                  const next = cur && swapLayout(cur, v.id);
-                  return next ? replaceSection(s, section.id, next) : s;
-                });
-                track('Element', 'Changed', 'SiteSwapLayout');
+                if (!on) actions.swap(section.id, v.id);
               }}
               className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-micro ${
                 on

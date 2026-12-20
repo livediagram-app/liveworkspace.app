@@ -24,7 +24,7 @@ import type { PaletteTileDef } from './palette-tile-defs';
 //
 // `shapeColors` carries a per-shape-kind override (docs/specs/011-theme/canvas-and-theme-dialog.md Formal /
 // UML): a tile whose `dragKind` has an entry previews
-// THAT kind's colour instead of the base — so a UML diamond tile shows
+// THAT kind's colour instead of the base, so a UML diamond tile shows
 // amber, a cylinder purple, etc., matching what the shape becomes when
 // added. Kinds without an entry fall back to stroke/fill.
 export type PaletteTint = {
@@ -116,7 +116,7 @@ type IconButtonProps = {
   // tiles (shapes / devices / annotation); line-art tools + icons leave it
   // off and just take the stroke tint. No-op under the Default theme.
   filled?: boolean;
-  // Opt out of the theme tint entirely — for tiles whose colours are fixed
+  // Opt out of the theme tint entirely: for tiles whose colours are fixed
   // regardless of theme: the sticky note (always amber), the image
   // placeholder + link card (neutral chrome), and the component previews.
   noTint?: boolean;
@@ -208,7 +208,7 @@ export function IconButton({
     plain: !!active || !!disabled,
     finishAction,
   });
-  // Short caption under the icon (see tileCaption — shared with the Tools
+  // Short caption under the icon (see tileCaption: shared with the Tools
   // tab's rows so the same tool is never named two ways).
   const caption = tileCaption(label, captionOverride);
   const button = (

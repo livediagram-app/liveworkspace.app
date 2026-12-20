@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 // Appearance (docs/specs/007-editor/live-app.md) is only as good as its least-converted screen, and the
-// screens that get missed are never the editor — they are the ones a user is
+// screens that get missed are never the editor: they are the ones a user is
 // only ever in for a second: the design loading placeholder, the illustrative
 // tiles in the New Design dialog. Nothing failed when those stayed light. The
 // build was green, the types were fine, and the only symptom was a white flash

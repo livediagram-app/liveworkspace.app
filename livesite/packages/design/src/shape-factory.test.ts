@@ -9,7 +9,7 @@ import type { ShapeKind } from './shape-kind';
 // Twenty of the fifty-one kinds appear in some test somewhere; the rest have
 // never been through the factory at all.
 //
-// Rather than seed-check each kind — which would restate the ladder — these
+// Rather than seed-check each kind, which would restate the ladder, these
 // walk the whole vocabulary and hold the properties every created shape owes
 // its consumers, whichever branch made it.
 //
@@ -17,7 +17,7 @@ import type { ShapeKind } from './shape-kind';
 // makes elements; the validator guards untrusted ones arriving from the MCP
 // server. If a branch ever seeds a field the validator
 // rejects, the editor would create an element that its own API refuses to
-// take back — and nothing else in the suite compares the two.
+// take back, and nothing else in the suite compares the two.
 
 const ALL = [...SHAPE_KINDS] as ShapeKind[];
 
@@ -61,7 +61,7 @@ describe('createShape, across the whole vocabulary', () => {
 
   it('never seeds a label onto a shape that cannot show one', () => {
     // The self-drawing kinds have no editable label (elementSupportsText is
-    // false for them), so a seeded `label` would be invisible and uneditable —
+    // false for them), so a seeded `label` would be invisible and uneditable:
     // present in the model, gone from the UI.
     const bad = ALL.filter((k) => {
       const el = createShape(k, 0, 0);

@@ -64,7 +64,7 @@ export function useEditorComponents({
   });
 
   // Tab-level history commit scoped to the ACTIVE tab, for mutations
-  // that touch more than the elements array — the layer ops and the
+  // that touch more than the elements array: the layer ops and the
   // layer-aware Bring to Front / Send to Back also restack
   // `tab.layers`. Reads the LIVE tab (same rationale as `commit`).
   const commitActiveTab = (mapTab: (t: Tab) => Tab) => {

@@ -72,7 +72,7 @@ export function useBoxedElementGestures({
     if (isEditing) return;
     // Secondary / middle button: not a select, not a drag. The right button
     // belongs to the context-menu gesture (armed here, opened on release),
-    // and the middle one to canvas pan — so we fall through WITHOUT
+    // and the middle one to canvas pan, so we fall through WITHOUT
     // swallowing the press. Selecting on a right press also flashed the
     // selection popover while the button was still held, which is a left
     // click's job. PointerEvent.button is 0 for touch / pen contact, so
@@ -161,19 +161,19 @@ export function useBoxedElementGestures({
     // Tables edit per-cell (TableView handles the cell double-click),
     // so the element-level label editor never applies.
     if (element.type === 'table') return;
-    // Neither a link card nor a video has an inline label — double-click
+    // Neither a link card nor a video has an inline label: double-click
     // opens the link picker to set / change its URL (docs/specs/009-elements/link-cards.md, docs/specs/009-elements/youtube-video.md).
     if (element.type === 'link-card' || element.type === 'video') {
       onEditLink?.(element.id);
       return;
     }
-    // An annotation has no inline label either — double-click opens its note
+    // An annotation has no inline label either: double-click opens its note
     // editor (docs/specs/009-elements/annotations.md). A single click just selects it now.
     if (isAnnotation) {
       onOpenNote?.(element.id);
       return;
     }
-    // A code block and a Sankey have no inline label — double-click opens their edit
+    // A code block and a Sankey have no inline label: double-click opens their edit
     // dialog (docs/specs/009-elements/code-block.md, sankey.md), the way a link
     // card opens the link picker.
     if (
@@ -188,7 +188,7 @@ export function useBoxedElementGestures({
     }
     // The self-drawing data components (progress / rail / rating / charts /
     // checklist) draw their own content and have no editable text label, so
-    // double-click never enters text-edit mode for them — it would pop an
+    // double-click never enters text-edit mode for them: it would pop an
     // empty, confusing editor. (beginEdit also guards this; belt-and-braces
     // so no entry point slips through.)
     if (element.type === 'shape' && isSelfDrawingShape(element.shape)) {
@@ -230,9 +230,9 @@ export function useBoxedElementGestures({
   const handleContextMenu = (e: React.MouseEvent) => {
     // While editing the label, right-click surfaces the browser's native
     // TEXT context menu (cut / copy / paste / select all) so it acts on the
-    // text being edited. We stop propagation — otherwise the canvas's own
+    // text being edited. We stop propagation, otherwise the canvas's own
     // onContextMenu hijacks the right-click and opens the tab / element menu
-    // instead — but deliberately do NOT preventDefault, so the native menu
+    // instead, but deliberately do NOT preventDefault, so the native menu
     // still opens.
     if (isEditing) {
       e.stopPropagation();

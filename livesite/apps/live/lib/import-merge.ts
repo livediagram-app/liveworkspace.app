@@ -3,8 +3,8 @@ import { migrateStoredTab, type Tab } from '@livesite/design';
 // How an imported tab lands on top of the tab receiving it (docs/specs/020-import-export/README.md).
 //
 // Pulled out of useTabImport so the merge RULE is testable on its own: what
-// the import brings, what the receiving tab keeps, and — the part that was
-// silently wrong — what must travel or the round trip loses meaning.
+// the import brings, what the receiving tab keeps, and (the part that was
+// silently wrong) what must travel or the round trip loses meaning.
 //
 // `kind` and `layers` are in that last group. An exported tab re-imported without its kind came back as
 // another kind of tab. Without `layers`, every imported

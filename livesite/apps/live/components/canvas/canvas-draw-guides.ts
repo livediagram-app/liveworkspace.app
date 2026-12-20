@@ -87,7 +87,7 @@ function drawnArrowZones(
 // Merge the active gesture's guides/snap-targets with the ones a draw-to-size
 // box / freehand stroke / new arrow produces as it's being drawn, so the
 // single guide + dot overlay in CanvasChrome reads from one pair of arrays.
-// Pure: no DOM, no refs — extracted from CanvasChrome so the geometry can be
+// Pure: no DOM, no refs. Extracted from CanvasChrome so the geometry can be
 // reasoned about (and tested) on its own.
 export function computeDrawGuides({
   drawDrag,
@@ -104,7 +104,7 @@ export function computeDrawGuides({
   dropHighlights: ArrowDropHighlight[];
 } {
   // Alignment guides for the in-progress draw-to-size box, so the user
-  // sees which neighbour edges / centres it latched onto — the same faint
+  // sees which neighbour edges / centres it latched onto: the same faint
   // lines a move / resize shows. Box intents only (arrows are a line,
   // freehand a stroke). drawDrag's start + current are already the
   // SNAPPED points, so alignmentGuides reports a line exactly when a snap
@@ -114,7 +114,7 @@ export function computeDrawGuides({
   const drawBoxGuides =
     drawDrag && pendingDraw && pendingDraw.type !== 'arrow' && pendingDraw.type !== 'freehand'
       ? alignmentGuides(
-          // The box that will COMMIT, not the raw drag — an embed is fitted
+          // The box that will COMMIT, not the raw drag: an embed is fitted
           // to 16:9 inside it (docs/specs/009-elements/youtube-video.md), and guiding off the un-fitted
           // rectangle would promise the user an alignment the element then
           // doesn't have. Same helper the preview + commit use.
@@ -141,7 +141,7 @@ export function computeDrawGuides({
       )
     : [];
   // Freehand: guide off the live stroke's bounding box so its edges /
-  // centre line up with neighbours as you draw — combined with the
+  // centre line up with neighbours as you draw. Combined with the
   // pre-press start snap, that lets a sketch match a nearby element's
   // width / height (draw until the far edge latches the neighbour's edge).
   const penBox = penPoints && penPoints.length > 0 ? boundingBoxOf(penPoints) : null;
@@ -151,7 +151,7 @@ export function computeDrawGuides({
       ? [...snapGuides, ...drawBoxGuides, ...drawHoverGuides, ...drawPenGuides]
       : snapGuides;
   // While drawing a NEW arrow near another arrow, reveal that arrow's snap
-  // points (docs/specs/008-canvas/arrow-to-arrow.md) — the same dots the reposition drag shows — so the user
+  // points (docs/specs/008-canvas/arrow-to-arrow.md), the same dots the reposition drag shows, so the user
   // can line the new endpoint up as they draw, not only after dropping it.
   const drawArrowSnaps: SnapTarget[] = (() => {
     if (!drawDrag || !pendingDraw || pendingDraw.type !== 'arrow') return [];

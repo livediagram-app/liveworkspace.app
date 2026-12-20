@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 // `./image-result` reaches the resvg WASM renderer, which cannot load in the
-// plain-node test environment — the reason that file exists as its own module in
+// plain-node test environment, the reason that file exists as its own module in
 // the first place (see its header). Stubbing it is what makes tools.ts
 // importable at all; rasterising is render.ts's concern, not this suite's.
 vi.mock('./image-result', () => ({
@@ -21,7 +21,7 @@ import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
 // runtime signal when that stops being true: telemetry is fire-and-forget and
 // the public dashboard only renders what ARRIVED, so a tool nobody instrumented
 // is indistinguishable from a tool nobody used. docs/specs/017-telemetry/telemetry.md records this exact
-// failure from the editor side — `Video` had no telemetry bucket, so from the
+// failure from the editor side: `Video` had no telemetry bucket, so from the
 // day embeds shipped their adds were counted nowhere and every test passed.
 //
 // This drives the real `registerTools`, capturing registrations through a stub

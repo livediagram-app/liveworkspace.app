@@ -46,7 +46,7 @@ export const ZOOM_OFF_REASON = 'Zoom is off while a board, view or sheet fills t
 
 // Floating zoom controls, bottom-right of the canvas. Three
 // controls: -10% / current % (click to fit, hover for the preset-level
-// popover — see ZoomMenu) / +10%. Below `sm` the percentage button is
+// popover, see ZoomMenu) / +10%. Below `sm` the percentage button is
 // hidden (and touch has no hover), so a plain Fit button stands in
 // there. In zen mode it also carries the exit-zen button.
 export function ZoomControls({

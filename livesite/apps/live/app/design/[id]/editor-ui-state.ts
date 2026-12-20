@@ -9,7 +9,7 @@ import { OUT_OF_SCOPE_MESSAGE, isTabOutOfScope } from '@liveworkspace/workbench/
 // element, the marquee multi-selection bag, and the two transient
 // picker flags. A self-contained slice (no design-data or persistence
 // coupling) lifted out of useEditorState so the view-model is composed
-// from domain slices rather than one flat bag of useState calls — same
+// from domain slices rather than one flat bag of useState calls: same
 // pattern as usePanelLayout / useEditorDialogs / usePresenceState.
 //
 // The setters are threaded into the editor's many action hooks; the

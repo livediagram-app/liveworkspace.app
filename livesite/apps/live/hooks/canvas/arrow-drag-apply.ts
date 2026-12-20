@@ -1,6 +1,6 @@
 // Applies one pointer-move tick of an ARROW-handle drag (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/008-canvas/arrow-to-arrow.md).
 //
-// The arrow drag kinds — curve, elbow, label, bend, scale, translate, endpoint —
+// The arrow drag kinds (curve, elbow, label, bend, scale, translate, endpoint)
 // are siblings: each takes the gesture's canvas-space delta, asks a
 // `resolve*` helper for the new geometry, and writes it back through a
 // single element mapper. Their bodies lived inline in `useEditorDrag`'s
@@ -14,7 +14,7 @@
 // hands the preference to its resolver and schedules whatever comes back),
 // and endpoint-as-fall-through are all preserved exactly.
 //
-// Not a hook: no React state, no listeners — just the delta in, a mapper
+// Not a hook: no React state, no listeners, just the delta in, a mapper
 // out through the caller's `tick`. Its callers own the checkpoint/log
 // semantics that `tick` carries, and the once-per-gesture guard behind
 // `onArrowConnected`.
@@ -64,7 +64,7 @@ export type ArrowDragMoveArgs = {
   scheduleGuides: (align: AlignmentGuide[], dist?: DistributionGuide[]) => void;
   scheduleSnapTargets: (targets: SnapTarget[]) => void;
   // Fired when an endpoint lands on another arrow. The caller guards this
-  // to once per gesture — it's a telemetry event, not a per-tick signal.
+  // to once per gesture: it's a telemetry event, not a per-tick signal.
   onArrowConnected: () => void;
 };
 

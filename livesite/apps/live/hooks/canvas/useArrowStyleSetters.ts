@@ -88,8 +88,8 @@ export function useArrowStyleSetters({ currentSelectionIds, commit }: ArrowStyle
   const setArrowExactStartSelected = (exactStart: boolean) =>
     setArrowFieldSelected({ exactStart }, 'ArrowExactStart');
 
-  // Arrow style presets (docs/specs/010-palette/style-presets.md). A one-click line look — pattern + thickness
-  // + optional flow animation — applied in a single step. A preset without a
+  // Arrow style presets (docs/specs/010-palette/style-presets.md). A one-click line look, pattern + thickness
+  // + optional flow animation, applied in a single step. A preset without a
   // `flow` clears any existing animation; one with a flow defaults its speed to
   // normal when the arrow had none. Arrows only.
   const applyArrowPresetSelected = (preset: {

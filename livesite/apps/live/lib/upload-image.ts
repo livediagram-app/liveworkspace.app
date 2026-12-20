@@ -22,7 +22,7 @@ import {
 // Map the api worker's upload error tokens (responses.ts / images.ts)
 // to messages safe to render inline in the picker. The client-side
 // gate below already pre-rejects bad type / oversize files, so these
-// fire on the races it can't see — most importantly `gallery_full`,
+// fire on the races it can't see: most importantly `gallery_full`,
 // the per-owner cap that only the server knows about (docs/specs/009-elements/images.md).
 const UPLOAD_ERROR_MESSAGES: Record<string, string> = {
   gallery_full: 'Your image gallery is full. Delete some images and try again.',

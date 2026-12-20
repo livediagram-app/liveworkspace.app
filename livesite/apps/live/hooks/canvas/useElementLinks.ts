@@ -9,7 +9,7 @@
 // - `applyElementLink`: write a chosen link (tab / design / element /
 //   url) onto the current selection, or remove it when passed null.
 //   History-committed.
-// - `followLink`: navigate — switch tab for tab/element links, full
+// - `followLink`: navigate, switch tab for tab/element links, full
 //   page-load to another design, or open an external URL in a new tab.
 
 import { useState } from 'react';
@@ -31,7 +31,7 @@ type ElementLinksDeps = {
   currentSelectionIds: () => Set<string>;
   // History-aware element mutator (snapshots + emits the log).
   commit: (mapElements: (els: Element[]) => Element[]) => void;
-  // Open tabs — followLink only switches to a tab that still exists.
+  // Open tabs: followLink only switches to a tab that still exists.
   tabs: Tab[];
   setActiveId: (id: string) => void;
   setSelectedId: (id: string | null) => void;
@@ -89,7 +89,7 @@ export function useElementLinks(deps: ElementLinksDeps) {
     );
     // Link-card unfurl (docs/specs/009-elements/link-cards.md): when a URL lands on a link-card, fetch its
     // preview ONCE here (the setter) and cache it on the element; peers get
-    // it via the normal tab sync. Fails soft — the card shows the bare URL. Only a link card draws a preview,
+    // it via the normal tab sync. Fails soft: the card shows the bare URL. Only a link card draws a preview,
     // so a URL linked from any other element is never sent to the unfurl endpoint.
     const linksACard =
       link?.kind === 'url' &&
@@ -105,11 +105,11 @@ export function useElementLinks(deps: ElementLinksDeps) {
             el.link?.kind === 'url' &&
             el.link.url === url
               ? // Key the cached meta to the REQUESTED url (the one on the
-                // element's link), not the server's final post-redirect url —
+                // element's link), not the server's final post-redirect url,
                 // otherwise a redirect (trailing slash / https / www, which is
                 // most URLs) makes meta.url !== link.url and LinkCardView
                 // discards the preview, so the card looks like it lost its link.
-                // Cache ONLY the rendered fields — the unfurl response
+                // Cache ONLY the rendered fields: the unfurl response
                 // also carries siteName/description the card never draws,
                 // and spreading them here persisted them into every design.
                 {

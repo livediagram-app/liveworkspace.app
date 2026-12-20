@@ -54,7 +54,7 @@
  * border, so the box-shadow / ring / background versions above would animate an
  * invisible bounding rectangle around the words. These variants ride the
  * rendered glyphs instead and are applied to the label content node (not the
- * wrapper) for text elements — see isTextNativeAnim in BoxedElementView. The
+ * wrapper) for text elements: see isTextNativeAnim in BoxedElementView. The
  * content node has a transparent background, so a drop-shadow filter follows the
  * text's alpha and the halo hugs each letter shape; the gradient is clipped to
  * the text. Colour + speed inherit the wrapper's --lvd-anim-* custom properties;
@@ -78,7 +78,7 @@
     var(--lvd-anim-iter, infinite);
 }
 
-/* Pulse — a rhythmic emphasis: the letters swell a touch and flash a halo, like
+/* Pulse: a rhythmic emphasis: the letters swell a touch and flash a halo, like
  * a heartbeat, then settle. transform-origin keeps the swell centred. */
 @keyframes lvd-text-pulse {
   0% {
@@ -102,7 +102,7 @@
     var(--lvd-anim-iter, infinite);
 }
 
-/* Trace — the box version runs a light around the outline; on text a coloured
+/* Trace: the box version runs a light around the outline; on text a coloured
  * drop-shadow orbits the glyphs (offset sweeps around the clock) so the same
  * "light travelling the edge" reads on the letters themselves. */
 @keyframes lvd-text-trace {
@@ -138,7 +138,7 @@
 }
 
 /* Gradient on a STICKER: its own colours cycle, rather than a background
- * clipped to glyphs it doesn't have. Same idea — a colour that moves — on a
+ * clipped to glyphs it doesn't have. Same idea (a colour that moves) on a
  * surface that actually has one. Follows the speed / repeat variables the
  * other animations use, so the speed control works on it too. */
 .lvd-anim-sticker-gradient {
@@ -315,7 +315,7 @@
   animation: lvd-arrow-strobe calc(0.9s * var(--lvd-flow-speed, 1)) steps(1, end)
     var(--lvd-flow-iter, infinite);
 }
-/* Wind: fast, sparse long dashes marching toward the head — motion / speed
+/* Wind: fast, sparse long dashes marching toward the head: motion / speed
  * lines. The long-dash pattern (set inline in ArrowView) distinguishes it from
  * the denser even dashes; period 26 → -26 loops seamlessly. */
 @keyframes lvd-arrow-wind {
@@ -354,7 +354,7 @@
   animation: lvd-arrow-heartbeat calc(1.8s * var(--lvd-flow-speed, 1)) ease-in-out
     var(--lvd-flow-iter, infinite);
 }
-/* Breathe: a slow gentle width + opacity swell — calmer than grow (smaller
+/* Breathe: a slow gentle width + opacity swell, calmer than grow (smaller
  * amplitude, longer period). */
 @keyframes lvd-arrow-breathe {
   0%,
@@ -371,7 +371,7 @@
   animation: lvd-arrow-breathe calc(2.8s * var(--lvd-flow-speed, 1)) ease-in-out
     var(--lvd-flow-iter, infinite);
 }
-/* Shimmer: an occasional quick glint — brightness + a soft tinted halo
+/* Shimmer: an occasional quick glint, brightness + a soft tinted halo
  * (--lvd-flow-color, the arrow's stroke) with a long rest, vs strobe's
  * constant hard blink. Base keyframe carries a zero-size shadow so the
  * filter list interpolates instead of snapping. */
@@ -390,7 +390,7 @@
     var(--lvd-flow-iter, infinite);
 }
 /* Signal: one discrete packet (a single long dash, pattern "14 66" set
- * inline — period 80 → -80 loops seamlessly) travelling the path toward the
+ * inline, period 80 → -80 loops seamlessly) travelling the path toward the
  * head. A calmer, "one message at a time" cousin of wind's stream. */
 @keyframes lvd-arrow-signal {
   to {

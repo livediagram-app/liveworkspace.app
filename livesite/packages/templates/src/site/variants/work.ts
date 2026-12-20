@@ -19,8 +19,16 @@ import type { SectionVariant } from '../section-variant';
 const ART: readonly ArtKind[] = ['arches', 'peaks', 'grid', 'stripes', 'waves', 'sun'];
 const pictureOf = (item: ItemContent, i: number) => item.image ?? { art: ART[i % ART.length]! };
 
+// A lead project's big title steps down to Heading 3 on a phone, where a big type scale's longest word (a place's
+// name, which no browser hyphenates) would not fit the column whole.
 const title = (item: ItemContent, style: 'h2' | 'h3' = 'h3') =>
-  text(SLOTS.itemTitle, item.title, style);
+  text(
+    SLOTS.itemTitle,
+    item.title,
+    style,
+    {},
+    style === 'h2' ? { phone: { textStyle: 'h3' } } : undefined,
+  );
 const meta = (item: ItemContent) =>
   text(SLOTS.itemMeta, item.meta, 'small', { color: { token: 'muted' } });
 const blurb = (item: ItemContent, style: 'body' | 'small' = 'body') =>
@@ -131,15 +139,22 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
                       ],
                       SLOTS.item,
                     ),
+                    // At Tablet a side column is too narrow for a heading's words in a big type scale: the side
+                    // projects go under the lead, two up, and stack again on a phone.
                     side.length
                       ? stack(
                           { gap: 'xl', grow: 2 },
                           side.map((item, i) => small(item, i + 1)),
+                          undefined,
+                          {
+                            tablet: { direction: 'row', gap: 'lg', equalHeight: true },
+                            phone: { direction: 'column', gap: 'xl' },
+                          },
                         )
                       : null,
                   ],
                   undefined,
-                  { tablet: { gap: 'lg' } },
+                  { tablet: { gap: 'xl', direction: 'column' } },
                 )
               : null,
             rest.length

@@ -220,7 +220,7 @@ describe('recogniseShape', () => {
     expect(result!.kind).toBe('star');
     // A point-up star's bbox centre sits below its geometric centre, so
     // the bbox-fit idealised star is slightly offset and a "clean" star
-    // tops out around 0.68 — still comfortably over the caller's 0.40
+    // tops out around 0.68: still comfortably over the caller's 0.40
     // commit threshold.
     expect(result!.confidence).toBeGreaterThan(0.6);
   });

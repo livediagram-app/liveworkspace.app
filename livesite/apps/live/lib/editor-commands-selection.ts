@@ -11,7 +11,7 @@ import { alignCommands } from '@liveworkspace/workbench/lib/align-actions';
 // markers.
 //
 // It needs nothing from the rest of that function beyond the context and the
-// handlers — the two flags it used (`hasSelection`, `isSingle`) are one
+// handlers: the two flags it used (`hasSelection`, `isSingle`) are one
 // comparison each on ctx, so they are derived here rather than threaded in.
 
 // Human-readable marker names for the "Add … marker" commands. The raw ids
@@ -106,7 +106,7 @@ export function selectionCommands(ctx: CommandContext, h: CommandHandlers): Edit
     });
   }
 
-  // Clear animation works for any single animated element — a boxed
+  // Clear animation works for any single animated element: a boxed
   // `animation` or an arrow's `flow` (so it sits outside the boxed-only
   // block above). Offered only when the element actually has one.
   if (isSingle && ctx.hasAnimation) {

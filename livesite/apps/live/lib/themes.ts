@@ -3,7 +3,7 @@
 // themes tabs identically to the editor. This file re-exports it and adds
 // the LIVE-ONLY layer: resolution in the viewer's appearance and the
 // new-element colour derivation that depends on it. The ~120 `@/lib/themes`
-// consumers are unchanged — every symbol they imported is still exported here.
+// consumers are unchanged: every symbol they imported is still exported here.
 import {
   getBuiltInTheme,
   isDefaultSchemeBackdrop,
@@ -80,7 +80,7 @@ export function themeViewMap(
 // `appearance` defaults to the CURRENT VIEWER's (the module-level appearance
 // store, no React needed), so every one of the ~120 existing callers gets the
 // right half of Default without passing anything. Callers rendering for
-// someone else — an export, a thumbnail, a preview card pinned to one half —
+// someone else (an export, a thumbnail, a preview card pinned to one half)
 // pass it explicitly.
 export function getTheme(
   id: string | undefined,
@@ -93,7 +93,7 @@ export function getTheme(
 // stores. A tab whose canvas is still its scheme's own (nobody has hand-picked a colour) follows the viewer's
 // appearance instead: the scheme's light half in light chrome, its dark half in dark
 // (docs/specs/011-theme/light-and-dark.md). The viewer's canvas lays the surround's pattern over it
-// in resolveViewBackdrop. Nothing is written back —
+// in resolveViewBackdrop. Nothing is written back:
 // the design keeps whichever half was current when the scheme was applied,
 // and every other viewer resolves it to their own.
 //
@@ -146,7 +146,7 @@ export function deriveNewBoxedColours(
   // its whole trick is that an element carries no colour, so it can read as
   // dark ink to one viewer and light ink to another (docs/specs/007-editor/live-app.md). Deriving from
   // the dark half's canvas here would bake one viewer's chrome into the
-  // design for everybody. A canvas the USER coloured still derives normally —
+  // design for everybody. A canvas the USER coloured still derives normally:
   // that is their choice, and it is stored.
   if (
     (tab.theme === undefined || tab.theme === DEFAULT_SCHEME_ID) &&
@@ -161,7 +161,7 @@ export function deriveNewBoxedColours(
   if (base.type === 'shape' && base.shape === 'page') return colours;
   if (base.type === 'shape' || base.type === 'annotation') {
     // Annotation markers derive fill + stroke from the backdrop like a shape
-    // does (text isn't used — the note is plain). See docs/specs/009-elements/annotations.md.
+    // does (text isn't used: the note is plain). See docs/specs/009-elements/annotations.md.
     const derived = deriveShapeColours(patternColor, bg);
     if (derived) {
       colours.fillColor = derived.fill;

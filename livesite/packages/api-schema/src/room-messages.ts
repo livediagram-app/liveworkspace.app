@@ -27,7 +27,7 @@ import type {
 // comparing them. That is how `viewport` shipped absent from here (see its note
 // below): the mutation branch is the fall-through, so a presence kind nobody
 // classified silently becomes a logged, ordered, replayed mutation. The
-// dangerous direction is worse — a MUTATION kind added to this list hands
+// dangerous direction is worse: a MUTATION kind added to this list hands
 // view-role visitors a write path, because the role gate only stops non-presence
 // ops. So the whole vocabulary lives here now, in the package both ends already
 // import, split into exactly three kinds with no room for a fourth.
@@ -39,7 +39,7 @@ export const PRESENCE_OP_KINDS = [
   // Where the sender is looking, for anyone following them (docs/specs/012-collaboration/follow-me-viewport.md). Its
   // own wire contract calls it "ephemeral presence exactly like cursor /
   // laser: throttled, never logged, never ordered (no `seq`), never
-  // replayed to a reconnecting client" — and while it was missing from this
+  // replayed to a reconnecting client", and while it was missing from this
   // set it was all four of those things, because the mutation branch is the
   // fall-through.
   //
@@ -47,7 +47,7 @@ export const PRESENCE_OP_KINDS = [
   // seconds of one editor navigating filled all 256 slots of the catch-up log
   // with camera positions and pushed `floor` past every real mutation. The
   // next peer whose socket blipped then failed the `lastSeq + 1 >= floor`
-  // check and was sent `resync`, re-hydrating every loaded tab from D1 —
+  // check and was sent `resync`, re-hydrating every loaded tab from D1:
   // exactly the storm the comment below this block says was hunted down once
   // already, reopened by somebody merely scrolling. It also cost a
   // `storage.put` per frame, 10 a second per navigating editor.
@@ -152,7 +152,7 @@ export type FacilitatorAction = { action: 'unlock'; target: string; elementId: s
 // `presence` is the full participant list refreshed on join / leave;
 // `op` is an arbitrary design change rebroadcast from another client.
 // `op` is intentionally `unknown` so the room itself stays agnostic
-// of the client's op union — clients narrow it via their own
+// of the client's op union: clients narrow it via their own
 // `RoomOp` type and ignore frames they don't recognise.
 export type ServerMessage =
   // `agents`: agent presence, apart from `participants` so no session reader counts one (agent-presence PR14).
@@ -160,7 +160,7 @@ export type ServerMessage =
   // `seq`/`epoch` ride mutation ops only (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 1): the room
   // assigns each mutation a monotonic sequence within an `epoch` (a random
   // id minted per DO instantiation) so a reconnecting client can ask what
-  // it missed. Presence ops (cursor/select/laser/tab-focus) carry neither —
+  // it missed. Presence ops (cursor/select/laser/tab-focus) carry neither:
   // they're ephemeral and unordered. Both fields absent = an older room or
   // a presence op; clients treat that as "no ordering info", unchanged.
   | { kind: 'op'; from: string; op: unknown; seq?: number; epoch?: string }
@@ -242,7 +242,7 @@ export type ClientMessage =
   // Ask the room to free an element somebody else holds (FacilitatorAction).
   | ({ kind: 'facilitator' } & FacilitatorAction)
   // Sent right after re-connecting (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 1): "here's the last
-  // epoch+seq I applied — tell me what I missed, or that I must re-hydrate".
+  // epoch+seq I applied: tell me what I missed, or that I must re-hydrate".
   // `epoch` is null on a client that hasn't seen an ordered op yet.
   | { kind: 'sync'; epoch: string | null; lastSeq: number }
   // An identity update over an open socket (liveworkspace/docs/specs/003-accounts/accounts.md "Profile pictures"): the same
@@ -252,16 +252,16 @@ export type ClientMessage =
   | GrantMessage;
 
 // ---------------------------------------------------------------------
-// Realtime room — op vocabulary (client view)
+// Realtime room: op vocabulary (client view)
 // ---------------------------------------------------------------------
 
 // The set of `op` kinds the live editor knows how to send + receive
 // inside the room's `op` envelopes. The api worker's view
 // (`ClientMessage` / `ServerMessage` above) keeps `op` as `unknown`
-// so the Durable Object stays agnostic of editor evolution — it just
+// so the Durable Object stays agnostic of editor evolution: it just
 // rebroadcasts. The union below is what the editor narrows to on the
 // receive side, and what it constructs on the send side. New op
-// kinds grow this union (and matching handlers in the editor) —
+// kinds grow this union (and matching handlers in the editor):
 // nothing in the api worker changes.
 export type RoomOp =
   // The sender just switched to (or initially focused) a tab. Drives
@@ -271,7 +271,7 @@ export type RoomOp =
   // (docs/specs/007-editor/split-view.md "Presence"); absent or null with no split.
   | { kind: 'tab-focus'; tabId: string; besideTabId?: string | null }
   // A single tab's content changed. The post-refactor replacement for
-  // the heavyweight `tabs` op below — sender ships only the one tab
+  // the heavyweight `tabs` op below: sender ships only the one tab
   // they edited. Receivers merge by id. Kept as a fallback for bulk
   // changes and older peers; the granular `el` op (docs/specs/012-collaboration/realtime-conflict-resolution.md) supersedes it
   // for the common single-element edit so concurrent different-element
@@ -287,7 +287,7 @@ export type RoomOp =
   // on the same tab merges instead of overwriting the whole tab. `op`
   // carries the element payload (see @livesite/design ElementOp).
   | { kind: 'el'; tabId: string; op: RoomElementOp }
-  // A tab's non-element metadata changed (name, background, font, …) —
+  // A tab's non-element metadata changed (name, background, font, …):
   // the element array is untouched, so this rides alongside `el` ops
   // without shipping the whole tab.
   //
@@ -323,7 +323,7 @@ export type RoomOp =
       added?: string[];
       removed?: string[];
       // `folder` (docs/specs/006-design/tab-folders.md) is the per-design folder name, optional so
-      // an older peer that omits it is treated as loose — no parse break.
+      // an older peer that omits it is treated as loose: no parse break.
       // `outOfScope` marks a tab outside a tab-scoped session's scope
       // (docs/specs/013-workspace/tab-scoped-share-links.md): its name is blanked by the room.
       // `connection`: a connected tab's (liveworkspace/docs/specs/004-index/connected-tabs.md), as the room sends when
@@ -341,8 +341,8 @@ export type RoomOp =
     }
   // `tabId` scopes the selection to the tab it lives on: element ids
   // are only unique per tab in older designs (tab duplication used to
-  // copy ids verbatim), so an unscoped selection rendered — and, via
-  // the docs/specs/007-editor/live-app.md concurrent-selection lock, LOCKED — the same-id element
+  // copy ids verbatim), so an unscoped selection rendered (and, via
+  // the docs/specs/007-editor/live-app.md concurrent-selection lock, LOCKED) the same-id element
   // on every other tab too. Optional for wire compatibility: a frame
   // without it is treated as tab-unknown and shown everywhere (the old
   // behaviour).
@@ -360,7 +360,7 @@ export type RoomOp =
   // One sample of the sender's laser-pointer trail (canvas-coords).
   // Sent on every pointer move while the sender is in laser tool
   // mode, throttled like cursor. Receivers append to a per-
-  // participant buffer and fade the trail out over ~1 s — see
+  // participant buffer and fade the trail out over ~1 s: see
   // LaserOverlay. The active tab id scopes the rendering so peers on
   // a different tab don't see the laser.
   | {
@@ -393,8 +393,8 @@ export type RoomOp =
   // cursor / laser: throttled, never logged, never ordered (no
   // `seq`), never replayed to a reconnecting client.
   //
-  // Sent by everyone on change rather than on request. The alternative — a
-  // follower asks, the presenter starts publishing — needs a second op kind, a
+  // Sent by everyone on change rather than on request. The alternative (a
+  // follower asks, the presenter starts publishing) needs a second op kind, a
   // re-request on every reconnect, and a rule for what happens when the
   // presenter reloads mid-follow, all for three numbers on an
   // already-throttled channel. The cost is accepted and written down: a room
@@ -438,7 +438,7 @@ export type ComponentRoomOp = { kind: 'component'; component: DesignComponent; t
 
 // Client-side narrowings of `ClientMessage` / `ServerMessage` that
 // pin `op` to `RoomOp` for type-safe send/receive in the editor.
-// The room itself still operates on `op: unknown` — the agnosticism
+// The room itself still operates on `op: unknown`: the agnosticism
 // stays at the worker boundary.
 export type RoomOutgoing =
   | { kind: 'hello'; participant: ParticipantPresence }
@@ -458,7 +458,7 @@ export type RoomIncoming =
       ops: { from: string; op: RoomOp; seq: number }[];
       resync: boolean;
     }
-  // Addressed by being sent at all — see ServerMessage above.
+  // Addressed by being sent at all: see ServerMessage above.
   | { kind: 'selection-released'; elementId: string; by: string }
   | { kind: 'followers'; ids: string[] }
   | {

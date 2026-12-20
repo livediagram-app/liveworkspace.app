@@ -162,8 +162,8 @@ export function useTemplateFlow(opts: {
       putToolDown();
     }
     // Auto-select when a template produces a single element so the user can
-    // immediately rename or edit it. Multi-element templates — and the now
-    // truly-empty Blank template (zero elements) — leave the selection cleared.
+    // immediately rename or edit it. Multi-element templates, and the now
+    // truly-empty Blank template (zero elements), leave the selection cleared.
     setSelectedId(elements.length === 1 ? elements[0]!.id : null);
     setEditingId(null);
   };

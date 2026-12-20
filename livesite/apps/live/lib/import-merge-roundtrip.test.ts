@@ -4,7 +4,7 @@ import { parseImportedTab } from './import-tab';
 import { mergeImportedTab } from './import-merge';
 
 // The whole journey a Plan tab takes when someone mails it to a colleague: export to JSON, import into a
-// fresh tab, and it must STILL be that kind of tab. This is the end-to-end pin for the merge rule — each half
+// fresh tab, and it must STILL be that kind of tab. This is the end-to-end pin for the merge rule: each half
 // was correct on its own while the join quietly dropped the kind.
 describe('export -> import round trip', () => {
   const board = (): Tab =>

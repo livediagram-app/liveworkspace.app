@@ -97,9 +97,9 @@ export function duplicateElements(
   // its target's duplicate if that duplicate's id is already known when
   // the endpoint is remapped. (Minting inline at push time left idMap
   // arrow-less, so every copied arrow-on-arrow connection stayed pinned
-  // to the ORIGINAL arrow — or, cross-tab, to a dangling id.)
+  // to the ORIGINAL arrow or, cross-tab, to a dangling id.)
   // An arrow copies when it's explicitly in the duplicated set, OR when
-  // both endpoints pin to elements that were duplicated — so a connector
+  // both endpoints pin to elements that were duplicated, so a connector
   // between two copied elements rides along even if the marquee didn't
   // catch the arrow itself.
   let arrowsToCopy: ArrowElement[] = [];
@@ -119,7 +119,7 @@ export function duplicateElements(
   // whose endpoint can't resolve (its pin target neither copies nor
   // exists) is dropped, and dropping it can strand another copied
   // arrow's on-arrow endpoint (docs/specs/008-canvas/arrow-to-arrow.md) that had already resolved to its
-  // duplicate — which would commit an endpoint pointing at an arrow that
+  // duplicate, which would commit an endpoint pointing at an arrow that
   // never gets created (rendered at the canvas origin, then persisted).
   // Repeat until no arrow drops, so every surviving remap is final.
   const endpointResolvable = (end: ArrowElement['from']): boolean => {
@@ -163,7 +163,7 @@ export function duplicateElements(
   for (const el of arrowsToCopy) {
     const from = remapEndpoint(el.from);
     const to = remapEndpoint(el.to);
-    // A dropped arrow must leave idMap too — callers use the map to
+    // A dropped arrow must leave idMap too: callers use the map to
     // select / wire the duplicates, and a phantom id would dangle.
     if (!from || !to) {
       idMap.delete(el.id);

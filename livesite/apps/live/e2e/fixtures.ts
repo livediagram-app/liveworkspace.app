@@ -9,15 +9,15 @@ import type { StoredDesign, StoredTab } from './stored';
 import { DEBUG_STORAGE_KEY } from '../lib/workbench-keys';
 
 // Shared fixture (docs/specs/003-system-architecture/e2e-smoke.md): every smoke test fails on an uncaught
-// exception or unhandled rejection surfaced to the page — the class the
+// exception or unhandled rejection surfaced to the page: the class the
 // "maximum update depth" pan-loop bug was in, which the per-test UI
 // checks merely exercise. `pageErrors` collects them; assert it stays
 // empty (directly, or via expectNoPageErrors in an afterEach-style
 // check at the end of a test).
 //
 // Deliberately narrow: we listen to `pageerror` (real uncaught
-// throws / rejections) and `console.error`. Expected-benign noise —
-// a favicon 404, React's dev double-invoke notices — is filtered so a
+// throws / rejections) and `console.error`. Expected-benign noise
+// (a favicon 404, React's dev double-invoke notices) is filtered so a
 // green run means "no real error", not "no output".
 const IGNORED_ERROR_PATTERNS: RegExp[] = [
   /favicon/i,
@@ -27,7 +27,7 @@ const IGNORED_ERROR_PATTERNS: RegExp[] = [
   /\[Fast Refresh\]/i,
   /Download the React DevTools/i,
   // Chromium logs every non-2xx fetch/XHR to the console as a generic
-  // "Failed to load resource" line — browser chrome, not app logic,
+  // "Failed to load resource" line: browser chrome, not app logic,
   // and never carries the URL. Expected app flows probe endpoints that
   // 404 (a fresh guest's participant is looked-up-then-created). Real
   // failures surface as uncaught throws via `pageerror`, which we do

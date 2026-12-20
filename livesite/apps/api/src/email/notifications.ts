@@ -4,7 +4,7 @@
 // Every app sends the last five the same way, so they are @liveworkspace/index-app's createNotifier with this app's
 // templates and accounts; the rest are this app's own.
 //
-// Like every docs/specs/014-identity/transactional-email.md send these never throw — sendEmail swallows failures — so
+// Like every docs/specs/014-identity/transactional-email.md send these never throw (sendEmail swallows failures), so
 // a notification problem can't break the request that triggered it.
 
 import { accountsAllowance, createNotifier } from '@liveworkspace/index-app';

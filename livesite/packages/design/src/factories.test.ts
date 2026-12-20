@@ -268,7 +268,7 @@ describe('duplicateElements', () => {
   it('re-points an on-arrow endpoint at the ORIGINAL when its target arrow gets dropped mid-copy', () => {
     // B pins to an element that neither copies nor exists, so B is
     // dropped; A (earlier in the array) must NOT keep a remap to the
-    // never-created dup(B) — that endpoint would resolve to the canvas
+    // never-created dup(B): that endpoint would resolve to the canvas
     // origin. The droppability fixpoint settles before any remap.
     const messageA: ArrowElement = {
       id: 'A',
@@ -395,7 +395,7 @@ describe('comment helpers', () => {
 const _typecheck: Element = createShape('square', 0, 0);
 void _typecheck;
 
-describe('duplicateElements — rotation', () => {
+describe('duplicateElements: rotation', () => {
   const note = {
     id: 'n1',
     type: 'sticky',

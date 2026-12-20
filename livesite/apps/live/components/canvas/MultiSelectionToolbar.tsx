@@ -16,7 +16,7 @@ type MultiSelectionToolbarProps = {
   // fully locked selection (anything unlocked, and it locks them all). Delete protects locked members and
   // removes the rest, so it only goes fully dead when nothing's deletable.
   allLocked: boolean;
-  // The elements in the multi-selection — drives the Filter Selection menu's
+  // The elements in the multi-selection, which drives the Filter Selection menu's
   // per-kind buckets.
   selectedElements: Element[];
   onDuplicate: () => void;
@@ -53,7 +53,7 @@ export function MultiSelectionToolbar({
   onOpenContextMenu,
 }: MultiSelectionToolbarProps) {
   // SelectionFilterMenu renders nothing for a single-kind selection, so its
-  // trailing divider must share the SAME predicate — gating on `onFilter`
+  // trailing divider must share the SAME predicate, gating on `onFilter`
   // alone leaves a stray divider when the funnel button self-hides.
   const filterable = !!onFilter && buildFilterGroups(selectedElements).length >= 2;
   return (
@@ -81,7 +81,7 @@ export function MultiSelectionToolbar({
         <>
           <SelectionFilterMenu selectedElements={selectedElements} onFilter={onFilter} />
           {/* Filter narrows WHAT is selected; everything after acts on the
-              selection — the divider marks that boundary. */}
+              selection: the divider marks that boundary. */}
           <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
         </>
       ) : null}
@@ -107,7 +107,7 @@ export function MultiSelectionToolbar({
         />
       ) : null}
       {/* Duplicate copies the selection; everything after acts ON it
-          (export, then lock / delete) — the divider marks that
+          (export, then lock / delete): the divider marks that
           boundary, same as the one after More above. */}
       <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
       {/* Lock sits with Delete, past the last divider: they are the two that

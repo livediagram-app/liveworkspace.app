@@ -16,9 +16,9 @@ import {
 // Bounded undo/redo over the tabs array. See docs/specs/008-canvas/canvas-and-palette.md ("Undo / Redo").
 //
 // Three primitives:
-//   commit(mapTabs)         — push current to past, replace present, clear future
-//   tick(mapTabs)            — update present only (no history change; for drags)
-//   markCheckpoint()         — push current to past without changing present
+//   commit(mapTabs):           push current to past, replace present, clear future
+//   tick(mapTabs):             update present only (no history change; for drags)
+//   markCheckpoint():          push current to past without changing present
 //                              (use at drag start so undo returns to pre-drag state)
 //
 // All keep the past stack capped to HISTORY_LIMIT.
@@ -42,7 +42,7 @@ export type History = RebasingHistory<Tab[]> & {
 const depthOf = (h: History) => h.depth ?? 0;
 const branchOf = (h: History) => h.branch ?? 0;
 
-// Pure transitions on a History value — exported for unit tests.
+// Pure transitions on a History value: exported for unit tests.
 // The hook wraps them with `setHistory((h) => transition(h, ...))`.
 
 /** True when two objects hold the same values one level down: what a setter that rebuilt an object without
@@ -106,7 +106,7 @@ function historyClearRedo(h: History): History {
 }
 
 // Undo / redo re-graft the LIVE non-undoable state onto the restored
-// snapshot: comment threads (docs/specs/008-canvas/canvas-and-palette.md — typing a comment then Ctrl+Z
+// snapshot: comment threads (docs/specs/008-canvas/canvas-and-palette.md, typing a comment then Ctrl+Z
 // mustn't wipe it) and the other live element fields (graftLiveTabState). Restoring a snapshot verbatim
 // silently dropped them (then
 // autosave persisted + broadcast the stripped tab to every peer).
@@ -144,7 +144,7 @@ export function historyUndo(h: History): History {
 
 // Abort an in-flight gesture: restore the newest snapshot (the
 // checkpoint its first mutation pushed) into the present and DISCARD
-// that step — unlike undo, nothing lands on the redo side, because a
+// that step: unlike undo, nothing lands on the redo side, because a
 // cancelled drag never happened. Live comment/session state grafts on
 // exactly as undo does.
 export function historyCancel(h: History): History {

@@ -39,7 +39,7 @@ function buildAll(
     { id: 'select', label: 'Select', shortcut: 'V', icon: <SelectIcon />, group: 0 },
     { id: 'pan', label: 'Hand', shortcut: 'H', icon: <PanIcon />, group: 0 },
     // Eraser / Format / Laser / Spotlight all act on
-    // existing content, so they're disabled on an empty canvas —
+    // existing content, so they're disabled on an empty canvas,
     // only Select + Hand stay available until something's drawn.
     {
       id: 'eraser',

@@ -15,7 +15,7 @@
 // (addShape / addText / addSticky / addArrow) can short-circuit into
 // draw mode; everything else (pendingDraw, commitDraw, cancelDrawShape,
 // beginFreehand, commitFreehand) is consumed by the Canvas + keyboard
-// hook. Verbatim relocation — no behaviour change.
+// hook. Verbatim relocation: no behaviour change.
 
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useRef, useState } from 'react';
@@ -50,7 +50,7 @@ type ShapeDrawingDeps = {
   setSelectedId: (id: string | null) => void;
   setMultiSelectedIds: (ids: Set<string>) => void;
   setEditingId: (id: string | null) => void;
-  // Live viewport zoom — scales the freehand simplification tolerance.
+  // Live viewport zoom: scales the freehand simplification tolerance.
   zoomRef: React.RefObject<number>;
   // Style memory (docs/specs/008-canvas/quick-style-panel.md): dresses every user-drawn shape and arrow in
   // the remembered style of its kind. Identity for anything memory does not know.
@@ -97,7 +97,7 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
   // Shared "arm draw mode" path for every palette add. Tap-to-drop and
   // drag-to-draw are one combined gesture now (no setting): picking an
   // element stashes the intent, and the canvas resolves the next pointer
-  // gesture — a tap drops it at its inherited / default size, a drag sizes
+  // gesture: a tap drops it at its inherited / default size, a drag sizes
   // it (see commitDraw). Clears the current selection so the popover
   // doesn't float over the about-to-be-drawn box, and puts down a tool that acts on a press (putDownPressTool).
   const beginDraw = (intent: PendingDraw): void => {
@@ -308,7 +308,7 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     setPendingDraw({ type: 'polygon' });
   };
 
-  // Canvas-driven commit for the pen gesture — see makeCommitFreehand.
+  // Canvas-driven commit for the pen gesture: see makeCommitFreehand.
   const commitFreehand = makeCommitFreehand({
     editsBlocked,
     activeTab,
@@ -321,7 +321,7 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
   });
 
   // Canvas-driven commit for the polygon tool (docs/specs/008-canvas/polygon-tool.md). Receives the
-  // deliberately placed vertices (no RDP simplification — the user
+  // deliberately placed vertices (no RDP simplification: the user
   // chose every point) and whether the loop closed on the start
   // vertex. Under-specified gestures (one stray click, or a 2-vertex
   // "close") cancel rather than minting a degenerate element.

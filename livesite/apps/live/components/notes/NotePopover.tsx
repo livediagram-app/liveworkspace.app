@@ -21,7 +21,7 @@ import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 // document.body with `position: fixed`. The previous implementation took
 // canvas-space `bounds` from the editor state and used `position: absolute`
 // on a body-portaled node, which placed the popover wherever `(target.x,
-// target.y)` happened to be in viewport pixels — almost never where the user
+// target.y)` happened to be in viewport pixels, almost never where the user
 // could see it once the canvas was panned or zoomed.
 
 const WIDTH = 416; // matches w-[26rem]. Used for the right-edge flip.

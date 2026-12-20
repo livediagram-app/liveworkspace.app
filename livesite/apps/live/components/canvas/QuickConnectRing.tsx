@@ -25,8 +25,8 @@ const RING_CLOSE_DELAY_MS = 160;
 
 // Quick add + connect (docs/specs/008-canvas/canvas-and-palette.md). One of these floats on each edge of the
 // selected element. The plus is a click *trigger*: clicking it unfolds a
-// single connected menu strip of five quick actions out of the plus —
-// Duplicate / Arrow / Square / Pencil / Text — each acting on this edge.
+// single connected menu strip of five quick actions out of the plus
+// (Duplicate / Arrow / Square / Pencil / Text), each acting on this edge.
 // Clicking the plus again (now an ×) or anywhere outside closes it. Open
 // state is owned by the parent (Canvas) so only one ring opens at a time
 // and the selection toolbar can hide while it's open.
@@ -65,7 +65,7 @@ type QuickConnectRingProps = {
   // appends one more stat / step / link, labelled with what it adds.
   webRow?: { label: string; description: string; onAdd: () => void };
   // Table variant (docs/specs/008-canvas/canvas-and-palette.md): the ring slims down to Arrow plus the
-  // structural add for this side — Add Row on the bottom plus, Add Column
+  // structural add for this side, Add Row on the bottom plus, Add Column
   // on the right one. Duplicate / Pencil / Text don't apply to a grid.
   variant?: 'default' | 'table';
   onAddTableRow?: () => void;
@@ -154,7 +154,7 @@ export function QuickConnectRing({
   onAddTableColumn,
 }: QuickConnectRingProps) {
   // The table variant slims to Arrow + this side's structural add (Add Row
-  // below, Add Column on the right — docs/specs/008-canvas/canvas-and-palette.md): Duplicate / Pencil / Text
+  // below, Add Column on the right, docs/specs/008-canvas/canvas-and-palette.md): Duplicate / Pencil / Text
   // don't apply to a grid.
   const options =
     variant === 'table'

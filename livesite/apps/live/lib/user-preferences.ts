@@ -128,7 +128,7 @@ export type UserPreferences = {
   notificationsEnabled?: boolean;
   // Middle-mouse pan. When `false`, holding the middle button no longer
   // drags the canvas in both axes (the browser's own middle-drag behaviour
-  // takes over instead). Missing / undefined / true === on, the default —
+  // takes over instead). Missing / undefined / true === on, the default:
   // it mirrors Figma, and the pan works from anywhere on the canvas
   // regardless of the active tool. Lives in the Controls group.
   middleMousePan?: boolean;
@@ -212,7 +212,7 @@ export type UserPreferences = {
 // Re-exported under this module's own name because everything here reads it
 // as "the preferences key". It's DEFINED in telemetry-client because the help
 // centre reads the telemetry field out of this same blob and must never get
-// the string wrong — see the note there.
+// the string wrong: see the note there.
 export const STORAGE_KEY = USER_PREFERENCES_STORAGE_KEY;
 export { PREFERENCES_CHANGED_EVENT } from './preferences-sync';
 

@@ -84,7 +84,7 @@ export function useEditorPersistence({
   // Per-tab autosave. The previous snapshot lives in a ref so we can
   // diff: any tab whose object reference changed since last save is
   // ours to PUT; tab order / design rename hit the metadata PUT.
-  // Debounced 600ms — feels responsive without hammering the API.
+  // Debounced 600ms: feels responsive without hammering the API.
   // docs/specs/006-design/per-tab-storage.md has the design.
   const lastSavedTabsRef = useRef<Tab[]>([]);
   const lastSavedNameRef = useRef<string>('');
@@ -98,7 +98,7 @@ export function useEditorPersistence({
 
   // True while a hover-preview is on screen (set by useStylePreview). Style
   // previews mutate `tabs` via tickTabs so they render live, but they must
-  // never be persisted — only the click-commit should. Autosave reads this
+  // never be persisted: only the click-commit should. Autosave reads this
   // ref to skip the debounced save while a preview is showing.
   const previewingRef = useRef(false);
 

@@ -273,7 +273,7 @@ describe('renderElementsToSvg', () => {
       expect(svg).toContain('<style');
       expect(svg).toContain('fonts.googleapis.com');
       expect(svg).toContain('Lora');
-      // Only what it used — an export shouldn't pull eleven families.
+      // Only what it used: an export shouldn't pull eleven families.
       expect(svg).not.toContain('Shantell+Sans:wght@700');
     });
 
@@ -531,7 +531,7 @@ describe('renderElementsToSvg', () => {
         strokeColor: '#fde047',
       } as Tab['elements'][number];
       const svg = renderElementsToSvg(tab([el]));
-      // Fixed wide translucent multiply stroke, never filled — the
+      // Fixed wide translucent multiply stroke, never filled: the
       // border presets don't apply to the marker.
       expect(svg).toContain('stroke-width="14"');
       expect(svg).toContain('stroke-opacity="0.45"');
@@ -566,7 +566,7 @@ describe('renderElementsToSvg', () => {
   describe('label fidelity (docs/specs/008-canvas/canvas-and-palette.md)', () => {
     it('anchors a top-aligned label at the element top, not its vertical centre', () => {
       // A frame-style label (top + right): the text must export at the
-      // frame's top edge — it floated at the vertical centre before.
+      // frame's top edge; it floated at the vertical centre before.
       const svg = renderElementsToSvg(
         tab([
           shape('fr', {
@@ -678,7 +678,7 @@ describe('renderElementsToSvg', () => {
 
     it('scales a captioned glyph into the band opposite the label (docs/specs/010-palette/technology-icons.md bands)', () => {
       // Bottom caption (the default): the glyph band is the top 6%..64% of
-      // the 48px box — y = 48*0.06, height = 48*0.58.
+      // the 48px box: y = 48*0.06, height = 48*0.58.
       const svg = renderElementsToSvg(tab([icon({ label: 'API' })]), {
         resolveIconArt: () => ({ markup: '<path d="M1 2"/>', colored: false }),
       });
@@ -784,7 +784,7 @@ describe('renderElementsToSvg', () => {
     it('centres a side caption on the glyph row and wraps it at its half (docs/specs/010-palette/technology-icons.md)', () => {
       const art = () => ({ markup: '<circle/>', colored: true });
       // Left caption on the top row: both the mark and the caption sit on the
-      // 6..64% row — the caption vertically centred on it (y = 6 + 58/2 = 35)
+      // 6..64% row, the caption vertically centred on it (y = 6 + 58/2 = 35)
       // instead of hugging the box's top edge.
       const svg = renderElementsToSvg(
         tab([
@@ -824,7 +824,7 @@ describe('renderElementsToSvg', () => {
 // Element drop shadows (docs/specs/008-canvas/element-shadows.md): a shadowed element references a shared
 // feDropShadow def; shadow-less designs carry no <defs> so their output
 // stays byte-identical to before the feature.
-describe('renderElementsToSvg — element shadows (docs/specs/008-canvas/element-shadows.md)', () => {
+describe('renderElementsToSvg: element shadows (docs/specs/008-canvas/element-shadows.md)', () => {
   const shadow = { offsetX: 0, offsetY: 4, blur: 12, opacity: 0.25 };
 
   it('emits one filter def per unique shadow and references it from the element group', () => {

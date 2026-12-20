@@ -9,7 +9,7 @@ import { ICON_DND_MIME } from '@/lib/dnd-mime';
 // the side of the text nearest the cursor. `dropSide` drives the live
 // IconDropPreview below. Lifted out of BoxedElementView as one cohesive
 // slice; the existing inline icon is deliberately NOT draggable to
-// reposition — the context menu's Icon position section is the one way
+// reposition: the context menu's Icon position section is the one way
 // to move it.
 export function useIconDropTarget(
   element: Element,

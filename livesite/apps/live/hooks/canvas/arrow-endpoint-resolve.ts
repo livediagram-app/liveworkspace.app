@@ -54,9 +54,9 @@ function reachableFrom(
 // Resolve one arrow-endpoint drag frame (docs/specs/008-canvas/canvas-and-palette.md arrows + docs/specs/008-canvas/arrow-to-arrow.md
 // arrow-to-arrow): pin to an element anchor if the cursor is close,
 // else connect onto another arrow's line, else free with the 45°
-// angle lock and alignment snapping. Pure — the drag hook feeds the
+// angle lock and alignment snapping. Pure: the drag hook feeds the
 // cursor + live elements in and applies the returned endpoint /
-// guides / snap markers itself — so the snap ladder is one readable
+// guides / snap markers itself, so the snap ladder is one readable
 // unit instead of 150 lines inside the pointermove switch.
 //
 // Priority order matters and is deliberate: an element anchor is the
@@ -89,7 +89,7 @@ export function resolveArrowEndpointDrag({
   endpoint: Endpoint;
   guides: AlignmentGuide[];
   snapTargets: SnapTarget[];
-  // True when this frame connected onto another arrow's line (docs/specs/008-canvas/arrow-to-arrow.md) —
+  // True when this frame connected onto another arrow's line (docs/specs/008-canvas/arrow-to-arrow.md):
   // the caller emits the once-per-drag telemetry.
   arrowConnected: boolean;
 } {

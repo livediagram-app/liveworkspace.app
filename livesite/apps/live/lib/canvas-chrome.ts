@@ -1,7 +1,7 @@
 // Small pure helpers for the canvas chrome, lifted out of Canvas.tsx so
 // they're unit-testable: the button-popover anchor math and the
-// cursor-class decision. Both are referentially transparent — geometry
-// / flags in, value out — with no React or DOM dependency.
+// cursor-class decision. Both are referentially transparent (geometry
+// / flags in, value out) with no React or DOM dependency.
 
 // Where a popover opened from a button hangs, canvas-relative. It hangs from
 // the button's own left edge, kept on the canvas (8px in from either side),

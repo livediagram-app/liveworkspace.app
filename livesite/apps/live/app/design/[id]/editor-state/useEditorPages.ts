@@ -113,17 +113,17 @@ export function useEditorPages({
   const activeTabConnected = connectionOf(activeTab) !== null;
   // Lazy per-tab load gate (docs/specs/006-design/per-tab-storage.md). Until the active tab's content has
   // landed it's an empty placeholder, NOT its real server row. The canvas
-  // shows a blocking overlay over this state — but that overlay only
+  // shows a blocking overlay over this state, but that overlay only
   // captures POINTER events; window/design keyboard + paste listeners
   // (shape shortcuts, Cmd+V) sail past it. So an edit could land on the
   // placeholder, which then (a) makes the lazy fetch discard the real
   // server content as "user already edited" and (b) re-arms the autosave
-  // to PUT the near-empty body over the real row — wiping it. Folding the
+  // to PUT the near-empty body over the real row: wiping it. Folding the
   // load state into editsBlocked blocks EVERY commit-based mutator
   // (keyboard, paste, import, clear) at one chokepoint, not just the
   // pointer paths the overlay covers. 'ready' is the only editable state
   // (a loaded tab, a locally-created/peer-delivered tab with content, or
-  // a dismissed template picker — see deriveTabLoadState).
+  // a dismissed template picker: see deriveTabLoadState).
   const activeTabLoadState = deriveTabLoadState({
     hydrated,
     hasDesign: !!designId,
@@ -177,8 +177,8 @@ export function useEditorPages({
     if (opts?.picture ? pictureBlocked : editsBlocked) return;
     // Read the LIVE elements (via tabsRef), not the render-time `activeTab`
     // closure. A deferred caller can run long after the render that created
-    // this `commit` — e.g. the link-card unfurl resolves a few seconds
-    // after the URL is set — and mapping over the stale snapshot would
+    // this `commit`, e.g. the link-card unfurl resolves a few seconds
+    // after the URL is set, and mapping over the stale snapshot would
     // write the element back as it was BEFORE the in-between edit, silently
     // dropping it (the bug where a link-card reset to "Add a link" once its
     // preview fetch landed).

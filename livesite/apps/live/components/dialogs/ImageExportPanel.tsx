@@ -57,11 +57,11 @@ export function ImageExportPanel({
     <div>
       {/* The shared two-level "back to the overview" bar (docs/specs/018-help/contextual-help-links.md house
           style), the same control the New Design wizard's location step
-          uses — not a small text link buried in the footer beside the
+          uses, not a small text link buried in the footer beside the
           commit button, where the way back sat next to the way forward. */}
       <BackBar label="All Formats" current={label} onClick={onBack} disabled={busy} />
       {pagePicker ? <div className="mt-3">{pagePicker}</div> : null}
-      {/* Live preview — exactly what Download produces under the current
+      {/* Live preview, exactly what Download produces under the current
           options. The injected SVG is our own export output (no external
           content); CSS fits it inside the frame. */}
       <div className="mb-4 flex h-48 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900">

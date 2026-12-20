@@ -233,8 +233,8 @@ export const remoteSelectionOf = (op: {
 }): RemoteSelection => readRemoteSelection(op, MAX_SELECTION_IDS);
 
 // Per-element map of which remote participants have it selected (for the
-// on-element badges). Drops self + null (deselected) entries, and — like
-// cursors and lasers — entries scoped to a DIFFERENT tab: element ids
+// on-element badges). Drops self + null (deselected) entries, and, like
+// cursors and lasers, entries scoped to a DIFFERENT tab: element ids
 // aren't unique across tabs in older designs (tab duplication used to
 // copy them verbatim), so an unscoped badge also LOCKED the same-id
 // element on other tabs via the docs/specs/007-editor/live-app.md selection lock.

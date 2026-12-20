@@ -18,7 +18,7 @@ import { readUserPreferences } from './user-preferences';
 // the module per case through the resetModules dance, which re-transformed the
 // whole telemetry -> telemetry-client -> api-schema chain four more times. Under
 // coverage instrumentation on a two-core CI runner that first re-import took
-// 5.2s and tripped the 5s default timeout — a failure that only ever appeared
+// 5.2s and tripped the 5s default timeout: a failure that only ever appeared
 // where nobody could reproduce it.
 import { titleCaseType } from './telemetry';
 const mockedReadPrefs = vi.mocked(readUserPreferences);

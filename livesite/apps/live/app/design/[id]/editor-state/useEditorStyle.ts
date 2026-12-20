@@ -192,7 +192,7 @@ export function useEditorStyle({
 
   // Hover-to-preview for the style-preset tiles (docs/specs/010-palette/style-presets.md): hovering a preset on
   // a desktop pointer shows it live; the change only sticks on click. See
-  // useStylePreview — preview/revert go through tickTabs (no history), the
+  // useStylePreview: preview/revert go through tickTabs (no history), the
   // commit restores the original first so undo snapshots the true pre-hover
   // state.
   const {

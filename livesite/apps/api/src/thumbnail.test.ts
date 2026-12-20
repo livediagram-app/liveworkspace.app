@@ -78,7 +78,7 @@ function liveDoc(over: Partial<DesignDTO> = {}): DesignDTO {
 }
 
 // A one-shape first tab, in the on-disk `tabs.data` shape (body minus
-// id + name — see db/tabs.ts upsertTab).
+// id + name: see db/tabs.ts upsertTab).
 const TAB_DATA = JSON.stringify({
   elements: [{ id: 'e1', type: 'shape', shape: 'square', x: 0, y: 0, width: 100, height: 80 }],
 });

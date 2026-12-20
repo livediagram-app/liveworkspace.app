@@ -42,7 +42,7 @@ export function describeVariant(
   remoteBorderColor: string | null,
   // The paper the element sits on, for the colours it doesn't carry itself
   // (docs/specs/007-editor/live-app.md). A parameter rather than a context read because this is a pure
-  // function the view calls — the view is where the context lives.
+  // function the view calls: the view is where the context lives.
   surface: CanvasSurface = 'light',
   // The drawing style (docs/specs/008-canvas/finish.md): Professional drops the default shadows and thins and
   // sharpens unset borders; Sketch hands the body to the SketchOverlay, so the wrapper draws none.
@@ -70,7 +70,7 @@ export function describeVariant(
   // cheap; the inline value overrides the cosmetic shadow-sm/md classes
   // since both drive the same property); drop-shadow() follows the drawn
   // alpha instead, needed when the wrapper is transparent and the visible
-  // body is an inner SVG / bitmap — a box-shadow there would draw a
+  // body is an inner SVG / bitmap: a box-shadow there would draw a
   // floating rectangle around nothing.
   const shadow = supportsShadow(element) ? element.shadow : undefined;
   const boxShadow: CSSProperties = shadow ? { boxShadow: shadowBoxCss(shadow) } : {};
@@ -91,11 +91,11 @@ export function describeVariant(
       }
       // Timeline rail (docs/specs/009-elements/timeline-rail.md) + rating (docs/specs/009-elements/rating.md) + charts (docs/specs/009-elements/pie-chart.md) +
       // code block (docs/specs/009-elements/code-block.md) + checklist (docs/specs/009-elements/checklist.md) paint their own content,
-      // so the wrapper carries no box border / background — just the
+      // so the wrapper carries no box border / background, just the
       // selection ring.
       // SELF_PAINTING_SHAPES (@livesite/design) is the single list of
       // kinds that draw their own body. The menu reads the same set to decide
-      // whether to offer Border at all — they used to keep separate lists and
+      // whether to offer Border at all: they used to keep separate lists and
       // drifted, leaving dead Border controls on a code block, a checklist, a
       // portal and a reveal. `actor` / `icon` are in the set too but reach
       // this branch already handled above, so including them changes nothing.
@@ -155,7 +155,7 @@ export function describeVariant(
       };
     }
     case 'text': {
-      // Unselected text has no border / outline — it reads as plain text on
+      // Unselected text has no border / outline, it reads as plain text on
       // the canvas; the selection ring only appears on select.
       const ring = isMultiSelected
         ? multiRing
@@ -172,7 +172,7 @@ export function describeVariant(
     }
     case 'sticky': {
       const ring = `${singleRing('ring-2 ring-brand-200')} ${multiRing}`.trim();
-      // Borderless paper by default — the sheet's edge against its peel
+      // Borderless paper by default: the sheet's edge against its peel
       // shadow IS the border. Two explicit choices still draw one: a peer's
       // remote-selection highlight, and a user-set strokeColor (the Border
       // swatch stays functional, docs/specs/008-canvas/canvas-and-palette.md Colours).
@@ -184,10 +184,10 @@ export function describeVariant(
       return {
         // Square corners (a real sticky is die-cut paper) and the paper-peel
         // instead of the uniform shadow-md halo: .lvd-sticky-peel
-        // (globals.css) hangs a gradient-fill caster behind the note — no
-        // mask, no clip, so no hard shadow edge exists — while the note
+        // (globals.css) hangs a gradient-fill caster behind the note (no
+        // mask, no clip, so no hard shadow edge exists) while the note
         // itself never changes shape. A user-set shadow (docs/specs/008-canvas/element-shadows.md) replaces
-        // the peel outright — an explicit choice wins, so the class is
+        // the peel outright: an explicit choice wins, so the class is
         // dropped with it.
         className:
           `text-amber-950 ${shadow || !finishDrawsDefaultShadow(finish) || sketched ? '' : 'lvd-sticky-peel'} ${ring}`.trim(),

@@ -58,7 +58,7 @@ export function layerOpacityOf(layer: Layer): number {
 // Which layer an element belongs to, against a NORMALISED (non-empty)
 // layers array: its own `layerId` when that layer exists, else the
 // default layer, else the bottom of the stack (a foreign / stale id can
-// appear via concurrent edits — never let it strand an element).
+// appear via concurrent edits; never let it strand an element).
 export function resolveLayerId(layerId: string | undefined, layers: Layer[]): string {
   if (layerId !== undefined && layers.some((l) => l.id === layerId)) return layerId;
   return (layers.find((l) => l.id === DEFAULT_LAYER_ID) ?? layers[0]!).id;
@@ -102,7 +102,7 @@ function paintOrderIn(elements: Element[]): Element[] {
     .map((x) => x.el);
 }
 
-// The same paint order, kept grouped per layer — for renderers that wrap
+// The same paint order, kept grouped per layer, for renderers that wrap
 // each band (e.g. in a <g opacity> for per-layer opacity). Bands are
 // bottom -> top, each band's elements in paint order (see paintTier).
 // Hidden layers' bands are dropped unless `includeHidden`.
@@ -138,7 +138,7 @@ function bandsOf(elements: Element[], layers: Layer[]): Element[][] {
 }
 
 // The tab's elements minus hidden layers, in ARRAY order (not band
-// order) — for bounds, exports, and any "what exists" filter
+// order), for bounds, exports, and any "what exists" filter
 // where paint order doesn't matter. Returns the input array unchanged
 // when nothing is hidden.
 export function visibleLayerElements(elements: Element[], layers: Layer[] | undefined): Element[] {
@@ -169,7 +169,7 @@ function hiddenLayerIds(layers: Layer[]): Set<string> {
   return new Set(layers.filter((l) => !isLayerVisible(l)).map((l) => l.id));
 }
 
-// Element ids sitting on a hidden layer — the set the canvas drops from
+// Element ids sitting on a hidden layer: the set the canvas drops from
 // hit-testing, marquee, select-all, and keyboard traversal (docs/specs/004-interface-design/canvas-accessibility.md).
 export function hiddenLayerElementIds(
   elements: Element[],
@@ -178,7 +178,7 @@ export function hiddenLayerElementIds(
   return elementIdsWhere(elements, layers, (l) => !isLayerVisible(l));
 }
 
-// Element ids sitting on a locked layer — combined with per-element
+// Element ids sitting on a locked layer: combined with per-element
 // `locked` at every existing lock gate (drag, edit, delete, marquee).
 export function lockedLayerElementIds(
   elements: Element[],
@@ -214,7 +214,7 @@ export function layerElementCounts(tab: Pick<Tab, 'elements' | 'layers'>): Map<s
 
 // The active layer for a tab given the user's remembered choice: the
 // remembered layer when it still exists, else the TOP layer (docs/specs/006-design/layers.md's
-// default). Session-scoped UI state — never persisted.
+// default). Session-scoped UI state, never persisted.
 export function resolveActiveLayerId(
   layers: Layer[] | undefined,
   requested: string | null | undefined,
@@ -224,7 +224,7 @@ export function resolveActiveLayerId(
   // layer you are ON is a deliberate act, and the editor toasts why creation
   // is paused rather than moving you somewhere you didn't ask to be.
   if (requested != null && ls.some((l) => l.id === requested)) return requested;
-  // The FALLBACK is different — nobody chose it, so it must land somewhere
+  // The FALLBACK is different: nobody chose it, so it must land somewhere
   // you can actually work. Taking the top layer blindly stranded any canvas
   // whose top layer was hidden or locked: every create path silently
   // no-opped, and no toast could explain it because the user had done
@@ -242,7 +242,7 @@ export function isDefaultLayerName(name: string): boolean {
 // a valid layer (docs/specs/006-design/layers.md: "every new element lands on the active layer").
 // Called at the editor's single commit choke point so no individual
 // creation path (draw, paste, AI, template, import) carries layer
-// logic. A tab that has never materialised `layers` is left untouched —
+// logic. A tab that has never materialised `layers` is left untouched:
 // everything there is implicitly on the one default layer. Elements that
 // already carry a KNOWN layerId (duplicates, cross-tab paste from a tab
 // sharing layer ids) keep it.

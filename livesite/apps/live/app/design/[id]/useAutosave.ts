@@ -121,7 +121,7 @@ export function useAutosave(opts: {
   lastSavedNameRef: MutableRefObject<string>;
   // The set of tabs whose content is authoritative in memory (hydrated /
   // fetched / locally-created). Gates the content-write diff so a never-
-  // opened placeholder can't be PUT back as empty — see computeTabSaveDiff.
+  // opened placeholder can't be PUT back as empty: see computeTabSaveDiff.
   loadedTabIdsRef: MutableRefObject<Set<string>>;
   // Peer ops that arrive while a save is in flight, so the save's success
   // doesn't roll the baseline back to before them (docs/specs/012-collaboration/collab-race-hardening.md, save-baseline.ts).

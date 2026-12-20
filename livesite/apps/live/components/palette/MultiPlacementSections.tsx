@@ -40,7 +40,7 @@ type Scaffold = ReturnType<typeof useContextMenuScaffold>;
 // The multi-selection menu's placement group (Layer / Shape / Rotation),
 // split out of MultiSelectionContextMenu: front/back + opacity + the
 // aspect lock, the morph-to-a-common-kind grid, and the snap-angle
-// rotation tiles — each reading its display value off the first
+// rotation tiles, each reading its display value off the first
 // matching member and writing selection-wide, like the host's other
 // section files.
 export function MultiPlacementSections({
@@ -80,7 +80,7 @@ export function MultiPlacementSections({
           />
         </MenuAccordionSection>
       ) : null}
-      {/* Layer — front/back, opacity and (for boxed members) the
+      {/* Layer: front/back, opacity and (for boxed members) the
                   aspect-ratio lock, selection-wide, mirroring the single
                   menu's pinned-first Layer section. */}
       <MenuAccordionSection title="Layer" icon={<LayersGlyph />} {...sectionProps('m-layer')}>
@@ -113,7 +113,7 @@ export function MultiPlacementSections({
           </>
         ) : null}
       </MenuAccordionSection>
-      {/* Shape — morph every morphable member to a common kind. */}
+      {/* Shape: morph every morphable member to a common kind. */}
       {morphSrc ? (
         <MenuAccordionSection title="Shape" icon={<SquareMenuIcon />} {...sectionProps('m-shape')}>
           <div className="grid grid-cols-4 gap-1 px-2 py-1.5">
@@ -154,7 +154,7 @@ export function MultiPlacementSections({
           />
         </MenuAccordionSection>
       ) : null}
-      {/* Rotation — snap angles for every boxed member. */}
+      {/* Rotation: snap angles for every boxed member. */}
       {turnable.length ? (
         <MenuAccordionSection
           title="Rotation"

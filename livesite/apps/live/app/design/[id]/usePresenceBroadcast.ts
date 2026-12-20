@@ -42,7 +42,7 @@ export function usePresenceBroadcast({
   // Sends the selection once the room is open, then on every change of it (including to nothing).
   // Peers learn the initial selection state via their own `select` ops when they happen, not from a
   // snapshot. Carries the active tab so peers scope the badge (and the docs/specs/007-editor/live-app.md
-  // selection lock) to the right tab — element ids alone aren't unique across tabs in older
+  // selection lock) to the right tab: element ids alone aren't unique across tabs in older
   // designs. The store notifies only on a real change.
   //
   // An element we let go of while our change to it has not landed stays in `elementIds` until it has

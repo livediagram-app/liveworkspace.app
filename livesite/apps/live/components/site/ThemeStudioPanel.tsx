@@ -16,6 +16,7 @@ import { KeepChips } from './theme/theme-ui';
 import { PresetGrid } from './theme/PresetGrid';
 import { TypeSection } from './theme/TypeSection';
 import { PaletteSection } from './theme/PaletteSection';
+import { DarkModeSection } from './theme/DarkModeSection';
 import { ShapeMotionSection } from './theme/ShapeMotionSection';
 
 const ShuffleIcon = lucideGlyph(lucideShuffle, 16);
@@ -67,6 +68,9 @@ export function ThemeStudioPanel() {
         </PanelSection>
         <PanelSection title="Palette">
           <PaletteSection theme={theme} setTheme={edit} />
+        </PanelSection>
+        <PanelSection title="Dark Mode for Visitors">
+          <DarkModeSection theme={theme} setTheme={edit} />
         </PanelSection>
         <PanelSection title="Shape and Motion">
           <ShapeMotionSection theme={theme} setTheme={edit} />

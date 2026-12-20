@@ -18,6 +18,7 @@ import {
   ratioText,
   scaleWord,
   setCapitals,
+  setDarkMode,
   smallSize,
   takeName,
   toggleLock,
@@ -102,5 +103,23 @@ describe('labels and small sums', () => {
     expect(cardInView(0, 252, 6)).toBe(0);
     expect(cardInView(260, 252, 6)).toBe(1);
     expect(cardInView(9999, 252, 6)).toBe(5);
+  });
+});
+
+describe('Dark Mode for Visitors', () => {
+  const warm = THEME_PRESETS.find((p) => p.id === 'warm-craft')!;
+  it('sets and clears the mode, leaving the look alone', () => {
+    const on = setDarkMode(warm.theme, 'system');
+    expect(on.darkMode).toBe('system');
+    expect(on.palette).toBe(warm.theme.palette);
+    expect('darkMode' in setDarkMode(on, 'off')).toBe(false);
+  });
+  it('keeps the mode through a preset and drops a dark pair a colour edit outdates', () => {
+    const on = setDarkMode(applyPreset(warm.theme, warm), 'always');
+    expect(on.dark).toBeDefined();
+    const other = THEME_PRESETS.find((p) => p.id !== 'warm-craft')!;
+    expect(applyPreset(on, other).darkMode).toBe('always');
+    expect(editColour(on, 'accent', '#112233').dark).toBeUndefined();
+    expect(applyPreset({ ...on, locks: ['accent'] }, warm).dark).toBeUndefined();
   });
 });

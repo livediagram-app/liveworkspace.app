@@ -17,19 +17,19 @@ import type { ParticipantPresence } from './types';
 //
 //   - `presenceId`: the server-assigned ephemeral presence id
 //     (docs/specs/015-api/public-api-and-tokens.md §6), minted once at upgrade time.
-//   - `verifiedRole`: the server-resolved role from X-Verified-Role —
+//   - `verifiedRole`: the server-resolved role from X-Verified-Role,
 //     the trust boundary. It must never be re-derivable from anything
 //     the client sends, so it's captured at the upgrade and pinned here.
 //   - `presence`: the participant identity published via `hello` (with
 //     id / role force-stamped from the two fields above), including the
 //     `tabId` updated on every tab-focus op. `null` means "connected
-//     but hasn't said hello yet" — those clients receive presence but
+//     but hasn't said hello yet": those clients receive presence but
 //     aren't included in the presence list.
 //
 // Size: serializeAttachment enforces a small per-socket limit (2 KB
 // historically). Worst case here is presenceId (36) + role (4) + a
 // name clamped to MAX_PARTICIPANT_NAME_LEN (120) + a color clamped to
-// MAX_COLOR_LEN (64) + a tabId clamped to MAX_TAB_ID_LEN (128) — a few
+// MAX_COLOR_LEN (64) + a tabId clamped to MAX_TAB_ID_LEN (128): a few
 // hundred bytes, comfortably under the limit. The clamps are what make
 // that bound hold: hello payloads arrive straight off the wire, so
 // without them a hostile frame could make serializeAttachment throw.

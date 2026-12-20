@@ -10,7 +10,7 @@
 // fields: a `category` (the parent: Design, Element, …), an `action`
 // (the verb: Created, Added, …), and an optional `type` (one
 // app-defined reference value: 'Square', 'Edit', a template id …).
-// NEVER carries user-generated content — no names, ids, or element
+// NEVER carries user-generated content: no names, ids, or element
 // text. Shared here so the live editor's emitter and the api worker's
 // ingest validator use exactly one definition (and the public
 // dashboard can only ever surface values from this closed vocabulary).
@@ -51,7 +51,7 @@ export const TELEMETRY_CATEGORIES = [
   // Assigned actions (docs/specs/012-collaboration/assigned-actions.md): assign / complete / reopen / edit / delete
   // on an element's action, plus the popover open. `type` carries the
   // email-checkbox state on create ('EmailOn'/'EmailOff') and the edit
-  // flavour on change ('Reassigned'/'Edited') — never action content.
+  // flavour on change ('Reassigned'/'Edited'), never action content.
   'Action',
   'Search',
   'UI',
@@ -91,16 +91,16 @@ export const TELEMETRY_CATEGORIES = [
   'Cli',
   // Transactional + lifecycle email (apps/api, docs/specs/014-identity/transactional-email.md): 'Sent' with `type`
   // the template kind ('Welcome', 'TeamInvite', ...). Written server-side by
-  // the api worker, which is the only place that knows a send happened —
+  // the api worker, which is the only place that knows a send happened:
   // nothing reaches a browser, so without this the whole onboarding series
   // was unmeasurable and a broken sender was invisible. Never an
   // address, a name, or a count of recipients: the kind and nothing else.
   'Email',
   // Error tracking (docs/specs/017-telemetry/telemetry.md): generic failure counts. The action slot
   // carries the SOURCE ('Api' | 'Client', or 'Warning' for a degradation
-  // the author was carried through — deliberate nouns in the verb slot);
+  // the author was carried through: deliberate nouns in the verb slot);
   // `type` is a fixed kind or status token ('Http500', 'Internal',
-  // 'Uncaught', 'UnhandledRejection', 'AiQuota.BrowserReader') — never a
+  // 'Uncaught', 'UnhandledRejection', 'AiQuota.BrowserReader'), never a
   // message, stack, or URL.
   'Error',
   // Timeline: the Explorer's retired feed (docs/specs/013-workspace/history.md). Nothing sends it since
@@ -191,7 +191,7 @@ export const TELEMETRY_ACTIONS = [
   'Joined',
   // Team invites (docs/specs/013-workspace/teams.md): the recipient turned one down. The counterpart to
   // 'Joined' rather than a flavour of 'Removed', because the two answer
-  // different questions — an admin withdrawing an invitation is a change of
+  // different questions: an admin withdrawing an invitation is a change of
   // mind about the invite, a recipient declining is an answer to it, and only
   // the accepted-vs-declined pair says whether invitations are landing.
   'Declined',
@@ -221,7 +221,7 @@ export const TELEMETRY_ACTIONS = [
   'Cleared',
   // Design / Tab (docs/specs/017-telemetry/telemetry.md): an existing design was opened, or a tab's
   // content was fetched for viewing (incl. switching to it). Fires on
-  // every open, the counterpart to 'Created' — an engagement/opens signal.
+  // every open, the counterpart to 'Created': an engagement/opens signal.
   'Loaded',
   'Opened',
   'Searched',
@@ -269,7 +269,7 @@ export const TELEMETRY_ACTIONS = [
   // the provider. Only ever paired with the 'Email' category.
   'Sent',
   // Error source (docs/specs/017-telemetry/telemetry.md): the nouns the 'Error' category uses in the
-  // action slot — API failures vs client-side exceptions, and warnings: a
+  // action slot: API failures vs client-side exceptions, and warnings, meaning a
   // degradation the author was carried through (a spent AI budget that
   // failed over to the in-browser reader) rather than stopped by.
   'Api',
@@ -331,7 +331,7 @@ export const isValidTelemetryEvent: (value: unknown) => value is TelemetryEvent 
 // Shared here, rather than hand-mirrored in the dashboard, because both
 // ends of this have to agree exactly: the editor picks the token when it
 // emits, the dashboard buckets by it when it renders, and a token in one
-// but not the other is invisible in the worst way — the event is emitted,
+// but not the other is invisible in the worst way: the event is emitted,
 // validated, and stored, and simply never appears on the page. That had
 // already happened once: the dashboard still expected `Code-block` long
 // after the editor settled on `CodeBlock`, so every code block anyone
@@ -412,12 +412,12 @@ export const PALETTE_TELEMETRY_TYPES = {
   icons: ['Icon', 'TechIcon', 'Sticker'],
 } as const satisfies Record<string, readonly string[]>;
 
-// Every palette token, flattened — the set an emitter can be checked against.
+// Every palette token, flattened: the set an emitter can be checked against.
 export const ALL_PALETTE_TELEMETRY_TYPES: readonly string[] =
   Object.values(PALETTE_TELEMETRY_TYPES).flat();
 
 // -----
-// Unfurl (docs/specs/009-elements/link-cards.md) — link-card preview metadata extracted server-side by
+// Unfurl (docs/specs/009-elements/link-cards.md): link-card preview metadata extracted server-side by
 // GET /api/unfurl?url=… (the static client can't read cross-origin page
 // HTML). Every field is optional: an unfurl that finds nothing still
 // returns 200 with the resolved url, and the card falls back to the bare

@@ -10,7 +10,10 @@ import {
   sampleContent,
   swapLayout,
   variantsOf,
+  keptWords,
+  KEPT_GROUP,
 } from './index';
+import type { SectionContent } from './section-content';
 
 const colours = (root: SiteNode) => {
   const out: unknown[] = [];
@@ -76,4 +79,98 @@ describe('the section library', () => {
     const section = { ...buildSection('hero.split'), pageId: 'p' };
     expect(swapLayout(section)!.variant).toBe(variantsOf('hero')[1]!.id);
   });
+});
+
+// Content compared without the sample's fill: what a person had, by role.
+const roles = (c: SectionContent) => ({
+  eyebrow: c.eyebrow,
+  heading: c.heading,
+  body: c.body,
+  note: c.note,
+  image: c.image?.src ?? c.image?.alt,
+  buttons: c.buttons?.map((b) => b.text),
+  items: c.items?.map((i) =>
+    [i.title, i.text, i.meta, i.image?.alt, ...(i.points ?? [])].join('|'),
+  ),
+  fields: c.fields?.map((f) => f.title),
+});
+
+describe('Swap Layout keeps everything', () => {
+  const quotes: SectionContent = {
+    eyebrow: 'Kind Words',
+    heading: 'What clients say',
+    items: [
+      {
+        text: 'Calm to be in.',
+        title: 'Ada',
+        meta: 'Client',
+        image: { alt: 'Ada', art: 'portrait' },
+      },
+      {
+        text: 'Built to last.',
+        title: 'Bo',
+        meta: 'Client',
+        image: { alt: 'Bo', art: 'portrait' },
+      },
+      {
+        text: 'Light everywhere.',
+        title: 'Cy',
+        meta: 'Client',
+        image: { alt: 'Cy', art: 'portrait' },
+      },
+    ],
+  };
+
+  it('keeps the quotes a Big Quote has no room for, hidden, and brings them back', () => {
+    const cards = { ...buildSection('testimonials.cards', quotes), pageId: 'p' };
+    const single = swapLayout(cards, 'testimonials.single')!;
+    // One quote shows; the other two are in the section's hidden group, never drawn.
+    const html = renderSectionHtml(blankSite(), single, { editor: true });
+    expect(html).toContain('Calm to be in.');
+    expect(html).not.toContain('Built to last.');
+    expect(single.root.children!.at(-1)!.name).toBe(KEPT_GROUP);
+    expect(keptWords('testimonials', single.root)).toBe('2 quotes');
+    // Swapped back, every quote shows again, in order.
+    const back = swapLayout(single, 'testimonials.cards')!;
+    expect(roles(extractContent(back.root))).toEqual(roles(extractContent(cards.root)));
+    expect(back.root.children!.some((c) => c.name === KEPT_GROUP)).toBe(false);
+    expect(keptWords('testimonials', back.root)).toBeNull();
+  });
+
+  it('keeps a picture and a second button a Pull Quote cannot show', () => {
+    const own: SectionContent = {
+      heading: 'Our story',
+      body: 'Forty years of stone.',
+      image: { src: 'https://example.com/a.jpg', alt: 'The studio' },
+      buttons: [{ text: 'About Us' }, { text: 'Contact' }],
+    };
+    const prose = { ...buildSection('text.prose', own), pageId: 'p' };
+    const quote = swapLayout(prose, 'text.quote')!;
+    const html = renderSectionHtml(blankSite(), quote, { editor: true });
+    expect(html).not.toContain('example.com/a.jpg');
+    expect(keptWords('text', quote.root)).toBe('2 details');
+    const back = swapLayout(quote, 'text.prose')!;
+    expect(roles(extractContent(back.root))).toEqual(roles(extractContent(prose.root)));
+  });
+
+  it.each(SECTION_VARIANTS.map((v) => [v.id]))(
+    '%s loses nothing through a swap to each other layout of its kind and back',
+    (id) => {
+      const v = SECTION_VARIANTS.find((x) => x.id === id)!;
+      const start = { ...buildSection(id), pageId: 'p' };
+      const had = roles(extractContent(start.root));
+      for (const other of variantsOf(v.kind)) {
+        if (other.id === id) continue;
+        const there = swapLayout(start, other.id)!;
+        const back = swapLayout(there, id)!;
+        // Everything it had comes back as it was (a layout may add its sample where the section had nothing).
+        const got = roles(extractContent(back.root));
+        for (const [role, value] of Object.entries(had))
+          if (value !== undefined)
+            expect(got[role as keyof typeof got], `${id} -> ${other.id} -> back: ${role}`).toEqual(
+              value,
+            );
+      }
+    },
+  );
 });

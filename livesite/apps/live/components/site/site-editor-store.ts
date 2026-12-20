@@ -32,6 +32,9 @@ export type SiteEditorState = {
   keep: ShuffleKeep;
   /** The section Connect Content links (panel `connect`). */
   connectFor: string | null;
+  /** Which palette the frames draw while the theme has Dark Mode for Visitors: the preview's Light and Dark switch.
+   *  It changes nothing on the site. */
+  scheme: 'light' | 'dark';
 };
 
 const KEEP_KEY = 'livesite:shuffle-keep';
@@ -64,6 +67,7 @@ const initial = (): SiteEditorState => ({
   compare: null,
   keep: readKeep(),
   connectFor: null,
+  scheme: 'light',
 });
 
 let state: SiteEditorState = initial();

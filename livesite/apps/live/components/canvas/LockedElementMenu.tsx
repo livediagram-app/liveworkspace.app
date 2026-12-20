@@ -5,7 +5,7 @@
 //
 // Its own menu rather than a row in the element's real context menu, because
 // the element is still LOCKED. Every other row in that menu edits something,
-// and the lock's whole job is to stop two people doing that at once — so a
+// and the lock's whole job is to stop two people doing that at once, so a
 // menu that offered them would be a menu of dead options with one live one.
 // Right-clicking a locked element used to open nothing at all; this is the
 // narrow exception, and it stays narrow.
@@ -36,7 +36,7 @@ export function LockedElementMenu({
 }: {
   /** Viewport coordinates of the right-click. */
   at: { x: number; y: number };
-  /** Who is holding this element. Never empty — the host only opens it then. */
+  /** Who is holding this element. Never empty: the host only opens it then. */
   holders: readonly LockHolder[];
   /** Free this person's hold. */
   onRelease: (presenceId: string) => void;
@@ -73,7 +73,7 @@ export function LockedElementMenu({
             aria-describedby={noteId}
             // The canvas reads a press as select-and-maybe-drag, and a portal's
             // events still bubble up the REACT tree to the canvas that rendered
-            // this — the same trap ElementEllipsisMenu designs.
+            // this: the same trap ElementEllipsisMenu designs.
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
             onDoubleClick={(e) => e.stopPropagation()}

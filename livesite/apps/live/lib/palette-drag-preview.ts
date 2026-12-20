@@ -6,7 +6,7 @@ import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 // Shared, transient state for the palette drag-to-add ghost (docs/specs/010-palette/palette-drag-ghost.md). A
 // palette tile publishes what it's dragging on `dragstart` so the canvas's
-// PaletteDragGhost can preview it — `dataTransfer.getData()` is unreadable
+// PaletteDragGhost can preview it: `dataTransfer.getData()` is unreadable
 // during `dragover` (browser security), so the source has to hand it over.
 // Module-level because a drag is global, single-at-a-time, and transient; it
 // would be awkward to thread through the editor's prop tree.

@@ -74,8 +74,8 @@ export function useCanvasDrawGesture({
   // Snap a draw gesture's START point to nearby element edge / centre
   // lines the same way the moving corner snaps: a 0×0 candidate snaps
   // each axis independently to the nearest line within the same
-  // 6-screen-px halo, so a drawn shape's first corner — or an arrow's
-  // first endpoint — can latch onto a neighbour instead of landing a
+  // 6-screen-px halo, so a drawn shape's first corner, or an arrow's
+  // first endpoint, can latch onto a neighbour instead of landing a
   // pixel off.
   const snapDrawStart = (px: number, py: number): { x: number; y: number } => {
     const snap = snapToAlignment(

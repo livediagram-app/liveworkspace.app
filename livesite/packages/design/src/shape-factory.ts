@@ -29,7 +29,7 @@ import type { ShapeElement, ShapeKind } from './index';
 // Default size per shape kind. Uniform 120 for square / circle / diamond,
 // natural aspect ratios for the flowchart-vocabulary shapes (cylinder
 // taller than wide, parallelogram + hexagon + design wider than tall).
-// Exported so the editor can offer "reset to default aspect ratio" — the
+// Exported so the editor can offer "reset to default aspect ratio": the
 // width:height proportion here is each shape's canonical look.
 export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: number }> = {
   square: { width: 120, height: 120 },
@@ -42,7 +42,7 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   // Design (docs/specs/009-elements/page-element.md): 420x594 is the A-series root-2 ratio, at a size that
   // reads as a page beside a 120px square without swallowing the canvas.
   page: { width: 420, height: 594 },
-  // Stadium / pill — the conventional flowchart "Start / End" terminator
+  // Stadium / pill, the conventional flowchart "Start / End" terminator
   // shape. Wider than tall by default; the CSS `border-radius: 9999px`
   // render path means the ends stay perfectly semicircular at any
   // aspect ratio the user resizes to.
@@ -162,7 +162,7 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       textAlignX: 'left',
       textAlignY: 'top',
       // Paper, explicitly, rather than whatever fill the tab theme gives
-      // every other box — a page tinted like the shapes around it stops
+      // every other box: a page tinted like the shapes around it stops
       // reading as a page. Set as ELEMENT colours (not a theme entry), so
       // they behave like any user-picked colour and can be changed from the
       // menu; a theme with per-shape overrides can still claim the kind.
@@ -173,7 +173,7 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       shadow: { offsetX: 0, offsetY: 2, blur: 8, opacity: 0.18 },
       // Body text wants reading size, not the label size a shape defaults to.
       textSize: 'sm',
-      // A generous margin, like a word processor's — text running to the
+      // A generous margin, like a word processor's: text running to the
       // edge of a page is the other half of "this isn't paper".
       padding: 'lg',
     };
@@ -185,7 +185,7 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
   }
   // Stickers (docs/specs/010-palette/stickers.md): aspect-locked, because the plate + its content are
   // one drawn object and stretching it is never what anyone wants. No label
-  // at all — a sticker says what it says in its own art, and the caption band
+  // at all: a sticker says what it says in its own art, and the caption band
   // an icon carries would undo the die-cut look.
   if (kind === 'sticker') {
     return { ...base, aspectLocked: true };
@@ -201,7 +201,7 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
   }
   // Progress ring is drawn as a donut, so lock the aspect ratio to keep it
   // circular. Both progress kinds start half-filled so the fill is visible the
-  // moment they're dropped, and default to the `fill` animation — which plays
+  // moment they're dropped, and default to the `fill` animation, which plays
   // once on drop and holds the filled state (it doesn't loop), so a freshly
   // dropped progress element animates in and stays done.
   if (kind === 'progress-ring') {

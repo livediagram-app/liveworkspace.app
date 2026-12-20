@@ -4,7 +4,7 @@
 // The label toolbar (RichTextToolbar) and the note toolbar (NoteFormatToolbar)
 // already share their block-type dropdown, for the reason ToolbarDropdown
 // states: a second copy would drift on the first behaviour fix. These three
-// pieces had drifted the other way — they were copied, and the note toolbar's
+// pieces had drifted the other way: they were copied, and the note toolbar's
 // own comment said so ("Same h-8 w-8 button as the label toolbar so the two
 // read as one system"). A comment promising two files stay alike is a job for
 // one file.

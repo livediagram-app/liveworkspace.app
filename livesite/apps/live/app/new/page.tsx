@@ -189,11 +189,11 @@ export default function NewDesignPage() {
   }, [selfId, seed, accountUserId, accountDisplayName]);
   // Identity for the commit path. The session's chunk loads deferred, so a fast
   // click-through (or an e2e robot) can reach Create while `self` is still
-  // the 'pending' placeholder — the identity bootstrap above hasn't run.
+  // the 'pending' placeholder: the identity bootstrap above hasn't run.
   // Creating then would file the design under the literal owner "pending":
   // a shared id every raced visitor collides on, and one the editor route
   // (fetching with the real id) 404s. So the commit resolves identity
-  // itself: wait out the bootstrap (bounded — authLoaded flips by the
+  // itself: wait out the bootstrap (bounded: authLoaded flips by the
   // 5 s auth timeout at the latest), then fall back to the guest id.
   const { resolveSelf } = useResolveSelf(self, setSelf, ensureGuestIdentity);
 
@@ -230,7 +230,7 @@ export default function NewDesignPage() {
     // Named after its template ("Untitled Diagram"); renamed in the editor.
     const designName = untitledNameForTemplate(templateKind);
     markNameConfirmed();
-    // Never create as the 'pending' placeholder — see resolveSelf above.
+    // Never create as the 'pending' placeholder: see resolveSelf above.
     const settleIdentity = resolveSelf;
     // A design kept Offline has no owner on the server to wait for (docs/specs/006-design/offline-mode.md
     // "Instant open"): identity settles in the background while it opens. A cloud create needs the owner.
@@ -295,7 +295,7 @@ export default function NewDesignPage() {
       return;
     }
     // Anonymous telemetry (docs/specs/017-telemetry/telemetry.md): a design was created. No id or name is
-    // sent — the `type` records only whether it's an Offline or Cloud design
+    // sent: the `type` records only whether it's an Offline or Cloud design
     // (docs/specs/006-design/offline-mode.md). The chosen theme is recorded separately below.
     track('Document', 'Created', offline ? 'Offline' : 'Cloud');
     track('Theme', 'Changed', themeTelemetryLabel(themeId));

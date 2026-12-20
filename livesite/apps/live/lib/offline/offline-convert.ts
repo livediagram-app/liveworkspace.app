@@ -3,7 +3,7 @@
 //
 // Ordering is chosen so a failure never loses the design: the destination is
 // written before the source is removed. Taking a cloud design offline is
-// destructive on the server (the whole point — it must leave the account and
+// destructive on the server (the whole point: it must leave the account and
 // every other device), so the UI gates it behind a confirmation.
 
 import { apiLoadDesign, apiLoadTab } from '@/lib/api-client';
@@ -78,9 +78,9 @@ async function downloadAndRemoveCloudCopy(
       liveDoc.tabs.map((s) => apiLoadTab(ownerId, designId, s.id, shareCode).catch(() => null)),
     )
   ).filter((t): t is NonNullable<typeof t> => t !== null);
-  // EVERY tab, or nothing. A tab can come back null from two directions — a
+  // EVERY tab, or nothing. A tab can come back null from two directions (a
   // thrown request caught above, or a 404 that `expectOkOrNull` turns into a
-  // null without throwing — and either way filtering the gap away and carrying
+  // null without throwing) and either way filtering the gap away and carrying
   // on would write an offline record missing that tab, then DELETE the server
   // copy below. That is the one failure in this file that isn't recoverable:
   // the tab's elements would exist nowhere, and the user would be told the
@@ -122,7 +122,7 @@ async function downloadAndRemoveCloudCopy(
     ...(components.length > 0 ? { components } : {}),
   };
   await offlinePutRecord(rec);
-  // Raw server delete — the id is now in the offline index, so the dispatching
+  // Raw server delete: the id is now in the offline index, so the dispatching
   // apiDeleteDesign would target the local store instead of the server.
   try {
     // Declare the conversion: this DELETE is indistinguishable from a real

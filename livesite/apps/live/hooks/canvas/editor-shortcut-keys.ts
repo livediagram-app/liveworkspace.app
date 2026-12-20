@@ -232,7 +232,7 @@ function hasPageTextSelection(): boolean {
 export function runModShortcut(e: KeyboardEvent, live: EditorKeyboardShortcutsDeps): boolean {
   const key = e.key;
   const lower = key.toLowerCase();
-  // Zoom: allowed for view-role visitors — doesn't change the design.
+  // Zoom: allowed for view-role visitors: it doesn't change the design.
   // + / = zoom in (= is the unshifted + key), - zooms out, 0 resets.
   if (key === '=' || key === '+') {
     e.preventDefault();
@@ -259,7 +259,7 @@ export function runModShortcut(e: KeyboardEvent, live: EditorKeyboardShortcutsDe
     return true;
   }
   // Cmd/Ctrl+. and Cmd/Ctrl+K: open the global search panel.
-  // Before the read-only gate — search only navigates. ('.'
+  // Before the read-only gate: search only navigates. ('.'
   // instead of 'T' because browsers reserve Cmd/Ctrl+T for "new
   // tab" and won't let the page intercept it; 'K' is the
   // command-palette convention, docs/specs/007-editor/command-palette.md.)

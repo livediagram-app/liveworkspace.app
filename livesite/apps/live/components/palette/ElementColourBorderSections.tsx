@@ -89,7 +89,7 @@ export function ElementColourBorderSections({
 }) {
   // A swatch shows the colour the element is ACTUALLY drawn in, so an element
   // that carries no colour of its own must read the canvas's ink here too
-  // (docs/specs/007-editor/live-app.md) — otherwise the menu offers a light-canvas blue beside a grey
+  // (docs/specs/007-editor/live-app.md), otherwise the menu offers a light-canvas blue beside a grey
   // shape.
   const surface = useCanvasSurface();
   // Whether the text reads where it sits, judged only while the Text row's picker is open.
@@ -105,8 +105,8 @@ export function ElementColourBorderSections({
     <>
       {/* Arrow Colours: the line colour swatch. Arrows lived in the old
           editor side panel's Colours accordion via their strokeColor; the
-          menu rewrite gated Colours on `boxed`, silently dropping them —
-          this restores the control (label colour stays in the content Text
+          menu rewrite gated Colours on `boxed`, silently dropping them.
+          This restores the control (label colour stays in the content Text
           section, which needs a label to exist). */}
       {target.type === 'arrow' ? (
         <MenuAccordionSection
@@ -230,7 +230,7 @@ export function ElementColourBorderSections({
           </MenuAccordionSection>
         </>
       ) : null}
-      {/* Border — strength / pattern / radius. Pie charts have no box border
+      {/* Border: strength / pattern / radius. Pie charts have no box border
             to style, so they're excluded. */}
       {borderable && !isChart ? (
         <>
@@ -263,7 +263,7 @@ export function ElementColourBorderSections({
           </MenuAccordionSection>
         </>
       ) : null}
-      {/* Shadow (docs/specs/008-canvas/element-shadows.md) — presets + sliders, for the body-drawing boxed
+      {/* Shadow (docs/specs/008-canvas/element-shadows.md): presets + sliders, for the body-drawing boxed
           types. Sits after Border in the style band. */}
       {supportsShadow(target) ? (
         <ShadowSection

@@ -1,7 +1,7 @@
 // Single source of truth for the browser-local identity state that
 // guests rely on (docs/specs/014-identity/auth-and-guest-access.md). The key strings used to be inlined at
 // every read/write site across editor-page, the new-design page and
-// the account bootstrap hook — renaming the namespace or evolving the
+// the account bootstrap hook: renaming the namespace or evolving the
 // schema needed a grep + sweep across several files. Centralising
 // them here means a v3 migration is a one-line edit and the intent
 // of each piece of state is documented once.
@@ -12,7 +12,7 @@
 // without crashing the static export build.
 //
 // Namespace prefix: `livesite:v2:`. The `v2` tag survives a
-// future schema break — if the shape of a stored value changes
+// future schema break: if the shape of a stored value changes
 // incompatibly we'll bump to `v3:` and drop the old keys at read
 // time so a returning guest doesn't end up with mixed-version state.
 
@@ -30,7 +30,7 @@ const KEYS = {
   // The guest's id is its token's (lib/guest-token.ts, liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Guests"),
   // kept by the token module; it is listed here so a browser repair keeps it.
   guestToken: GUEST_TOKEN_STORAGE_KEY,
-  // Boolean flag — '1' once the user has confirmed their display
+  // Boolean flag: '1' once the user has confirmed their display
   // name via the welcome modal at least once. Used to suppress the
   // identity prompt on subsequent design opens. Only meaningful
   // for guests; signed-in users derive their name from the account.

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeTestRouteContext } from './test-route-context';
 
 // The telemetry relay (docs/specs/017-telemetry/telemetry.md "The relay"). Everything here answers
-// 204 whatever happens — telemetry must never surface an error to the caller — so the assertions are
+// 204 whatever happens: telemetry must never surface an error to the caller, so the assertions are
 // about what was passed on to the liveworkspace service, not the status code.
 
 const { sent } = vi.hoisted(() => ({ sent: { reportServerEvents: vi.fn() } }));

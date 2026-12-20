@@ -9,9 +9,9 @@
 //
 // Lifted out of useEditorDrag's pointer-move listener, where it was ~125
 // lines nested three deep inside the boxed-move branch of a ~700-line
-// effect. It's the subtlest logic in that effect — idempotent cloning,
+// effect. It's the subtlest logic in that effect (idempotent cloning,
 // boundary-arrow re-pinning, and snapshot restore each exist because of a
-// specific bug — and none of that is about pointer-move plumbing, which is
+// specific bug) and none of that is about pointer-move plumbing, which is
 // all the surrounding code does.
 //
 // Not a hook: no state of its own. The ref, the ghost-id setState and the
@@ -86,7 +86,7 @@ export function applyShiftDuplicateSwap(args: ShiftDuplicateSwapArgs): boolean {
     // re-run an updater (StrictMode, batched replays), and a mapper
     // that mints fresh ids per run appends a new clone set each
     // time. With the elements fixed up front the mapper below is
-    // idempotent — it only appends when the clones aren't there.
+    // idempotent: it only appends when the clones aren't there.
     // Zero offset: the clones spawn exactly where the dragged set
     // currently sits and keep following the cursor from there.
     const { newElements, idMap } = duplicateElements(elements, dupIds, 0, 0);
@@ -123,8 +123,8 @@ export function applyShiftDuplicateSwap(args: ShiftDuplicateSwapArgs): boolean {
       origMultiIds: new Set(multiSelectedIds),
     });
     setGhostIds(cloneIds);
-    // Park the originals by RESTORING them — plus every arrow
-    // connected to them — from the grab-time snapshot, not by a
+    // Park the originals by RESTORING them, plus every arrow
+    // connected to them, from the grab-time snapshot, not by a
     // plain position translate: the frames before this swap were
     // a normal move, whose auto-rebind pass may have re-picked
     // anchor faces on arrows spanning to shapes that never moved.

@@ -4,7 +4,7 @@
 // this product by @livesite/telemetry-client (shared with the help centre); this
 // wrapper owns the editor's policy: the build-time
 // NEXT_PUBLIC_TELEMETRY_ENABLED gate and the cached docs/specs/007-editor/user-preferences.md per-user
-// opt-out. See the package for the privacy rules — `type` is always a
+// opt-out. See the package for the privacy rules: `type` is always a
 // closed-vocabulary token, never user content.
 
 import { telemetryServiceUrl } from '@liveworkspace/telemetry-client';

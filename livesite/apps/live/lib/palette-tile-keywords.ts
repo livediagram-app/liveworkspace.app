@@ -10,7 +10,7 @@ import type { PaletteTileDef } from '@/components/palette/palette-tile-defs';
 
 // Search synonyms per shape: the words somebody types when they don't know
 // what we called it ("database" for the cylinder, "legend" for the key).
-// Only the extra vocabulary lives here — the NAME and the description come
+// Only the extra vocabulary lives here: the NAME and the description come
 // from the shared tile catalogue, so a new element type shows up in search the
 // moment its tile exists, with or without an entry below.
 //

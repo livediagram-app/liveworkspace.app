@@ -18,15 +18,15 @@ describe('legibleColor', () => {
 
   it('leaves a non-hex colour untouched on either surface', () => {
     // The transform only parses #rrggbb. Anything else passes through, which is
-    // why nothing the app supplies may be written in another notation — see the
+    // why nothing the app supplies may be written in another notation: see the
     // default accent below.
     expect(legibleColor('rgb(2 132 199)', false)).toBe('rgb(2 132 199)');
     expect(legibleColor('rgb(2 132 199)', true)).toBe('rgb(2 132 199)');
   });
 });
 
-// A tab on a theme that paints no stroke — Default, and any unthemed
-// tab, which between them are most tabs — falls back to the palette accent.
+// A tab on a theme that paints no stroke (Default, and any unthemed
+// tab, which between them are most tabs) falls back to the palette accent.
 // That fallback used to be written `rgb(2 132 199)`, which the transform above
 // cannot parse, so it skipped the ONE accent almost every pill uses: on the
 // dark bar it sat at 3.6:1 against the pill surface, under the 4.5 AA needs,

@@ -15,6 +15,9 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 - Each frame is a live render of the page: the same HTML and CSS the published site gets
   ([The site model](../030-site/site-model.md) "Rendering"), in a shadow root so the editor's styles and the site's
   never meet, as tall as the page. Links in it never navigate.
+- A screen reader reads each page once, in its first frame, a region named for it ("Home at Desktop Width"); the
+  other frames are the same words and are hidden from it. The page's links, buttons and fields take no Tab stop in
+  the frames: Tab moves through the editor.
 - The three frames of a page are one page: an edit in one shows in the others at once, reflowed. A press selects a
   node (or, on a section's own space, the section) in all three frames, outlined in each. The frame pressed sets the
   **breakpoint being edited**, which the Design panel's switch shows.
@@ -31,21 +34,27 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 - Hovering a section draws the **Add Section** line under it (over the header: at the top of the page; over the
   footer: at its end), a dashed line across the frame with an Add Section pill that opens the Section Library aimed
   at that place.
-- The selected section has its **toolbar** over its top right corner in the frame it was picked in, with its kind and
+- The selected section has its **toolbar** at its top right corner in the frame it was picked in, with its kind and
   look named beside it: **Move Up**, **Move Down**, **Duplicate**, **Swap Layout**, **Save as Component**,
   **Delete** (with Undo in its toast). A header or footer offers Swap Layout alone.
+- **The toolbar never covers the page's content**, following every editor's selection toolbar (livedesign's
+  "Selection popover"): it sits just above the section when that covers no words, button, picture or link (the
+  section above's own padding, or the canvas over a header); else it flips inside the section's top corner, then
+  below the section, then inside its foot, at the right first and then the left. It never covers the selected node
+  or the editor's floating chrome, and stays on screen. Only when every place covers something does it take the one
+  covering least (`placeSectionToolbar`).
 
 ## The chrome
 
 The chrome is the platform's, in the same places as every editor:
 
-| Where        | What                                                                                     |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| Top left     | The brand pill (the livesite mark and word) and the menu                                 |
-| Top centre   | The site toolbar, in the palette's card: Pages, Add Section, Theme, Shuffle, Show Tablet |
-| Top right    | Share and the account                                                                    |
-| Bottom       | The tab strip                                                                            |
-| Bottom right | Undo and Redo, Tools, Zoom                                                               |
+| Where        | What                                                                                                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Top left     | The brand pill (the livesite mark and word) and the menu                                                                                                               |
+| Top centre   | The site toolbar, in the palette's card: Pages, Add Section, Theme, Shuffle, Show Tablet, and Preview Dark while the theme's Dark Mode for Visitors follows the system |
+| Top right    | Share and the account                                                                                                                                                  |
+| Bottom       | The tab strip                                                                                                                                                          |
+| Bottom right | Undo and Redo, Tools, Zoom                                                                                                                                             |
 
 A tab with no site yet shows **Start a Site** (an Editor's) in place of the toolbar's work.
 
@@ -55,7 +64,10 @@ A floating panel on the left (a bottom sheet on a phone): the site's pages by ro
 with a house, each with an eye for whether it shows in the header's navigation. Pressing a row brings its frames to
 the top and opens its settings: **Title**, **Address** (checked as typed against the route rules, with the reason
 when it cannot be used; the home page is always `/`), **Search Description**, **Make Home Page**, **Move Up**,
-**Move Down**, **Duplicate Page** and **Delete Page**. Rows also reorder by drag. **Add Page** asks for a name and
+**Move Down**, **Duplicate Page** and **Delete Page**. Rows also reorder by drag, as every editor's lists do
+(`useRowReorderDrag`): a mouse or pen drags a row by its head, a finger by its grip (so the panel still scrolls
+under a finger), a caret shows where it will land, the row dims while it moves, and the move commits on release as
+one undo step; the release's own click never opens the row. **Add Page** asks for a name and
 shows the address it will get.
 
 ### Design panel
@@ -68,9 +80,16 @@ Tablet and Phone write overrides that cascade down, and the line names what that
 
 Below it, only what applies: a section's **Look** (its kind's variants; choosing one swaps the layout, words kept);
 **Words** (text, style with how many places use it, alignment; a button's look and where it goes: a page, a web
-address or an email); **Picture** (address, description, generated art, shape); **Layout** (Stack, Row or Grid,
-columns, **On Phone**: Stack, Swipe Row or Two Up, gap, padding, a section's spacing and width, background from the
-palette, corners); **Colour** (from the palette); **Visibility** at this breakpoint.
+address or an email); **Picture** (address, description, generated art, **Size**: Fill or Fit, **Width**: Full
+Width or Fixed with its pixels, **Shape** including Original); **Layout** (Stack, Row or Grid, columns, **Order**:
+As Listed or Reversed for a row, **Heights**: Natural or Equal for a row or grid, **On Phone**: Stack, Swipe Row or
+Two Up, gap, padding, a section's spacing and width, background from the palette, corners); **Colour** (from the
+palette); **Visibility** at this breakpoint. With a whole section selected at Phone, **On Phone** sets the section's
+main row or grid (its Items, else its first row of two or more), so the choice o1-phone shows is one tap away.
+
+Text fields change the canvas as they are typed into, as every editor's inspector does, and one field's edit is one
+undo step: the first keystroke marks the step and the rest change the present only; leaving the field ends it, a
+field left as it was takes no step, Enter ends a one-line field and Escape puts the field back.
 
 ## Keyboard
 

@@ -38,7 +38,7 @@ const from = { x: 0, y: 50 };
 const to = { x: 600, y: 50 };
 
 describe('arrowRoutesBehind', () => {
-  it('is on unless explicitly turned off — absent means the default', () => {
+  it('is on unless explicitly turned off: absent means the default', () => {
     expect(arrowRoutesBehind(arrow())).toBe(true);
     expect(arrowRoutesBehind(arrow({ routeBehind: true }))).toBe(true);
     expect(arrowRoutesBehind(arrow({ routeBehind: false }))).toBe(false);
@@ -87,7 +87,7 @@ describe('routeBehindHoles', () => {
     expect(holes).toEqual([]);
   });
 
-  it('never cuts a box the arrow merely stops SHORT of — that would eat the arrowhead', () => {
+  it('never cuts a box the arrow merely stops SHORT of, as that would eat the arrowhead', () => {
     // The endpoint sits in the margin ring rather than inside the box: an
     // unpinned arrow ending a few units shy of it. The arrowhead lives at
     // that endpoint, so punching the hole erased the head and left the
@@ -103,7 +103,7 @@ describe('routeBehindHoles', () => {
     expect(routeBehindHoles(arrow(), from, to, [wellPast])).toEqual([]);
   });
 
-  it('ignores frames — a section backdrop must never break the arrows inside it', () => {
+  it('ignores frames: a section backdrop must never break the arrows inside it', () => {
     const holes = routeBehindHoles(arrow(), from, to, [
       box('section', -100, -100, { shape: 'frame', width: 800, height: 400 }),
     ]);
@@ -124,7 +124,7 @@ describe('routeBehindHoles', () => {
     expect(routeBehindHoles(arrow(), from, to, [text, note])).toEqual([]);
   });
 
-  it('cuts stickies, images and tables — they are opaque boxes', () => {
+  it('cuts stickies, images and tables, as they are opaque boxes', () => {
     const sticky: Element = { id: 's', type: 'sticky', x: 150, y: 0, width: 80, height: 80 };
     const image: Element = {
       id: 'i',
@@ -143,7 +143,7 @@ describe('routeBehindHoles', () => {
     expect(holes).toEqual([]);
   });
 
-  it('ignores arrows and freehand — neither is a box', () => {
+  it('ignores arrows and freehand, as neither is a box', () => {
     const other: Element = {
       id: 'a2',
       type: 'arrow',

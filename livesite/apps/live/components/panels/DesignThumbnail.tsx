@@ -54,7 +54,7 @@ export function DesignThumbnail({
   fallback,
 }: {
   // Viewer identity for the authenticated fetch. Null while a guest id
-  // is still resolving — we just hold the placeholder until it lands.
+  // is still resolving: we just hold the placeholder until it lands.
   ownerId: string | null;
   designId: string;
   // The design's savedAt, forwarded as the cache-bust version so an

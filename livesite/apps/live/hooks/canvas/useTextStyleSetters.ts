@@ -23,7 +23,7 @@ type TextStyleSetterDeps = {
 // The selection-wide label text setters (size / font / alignment + the
 // bold / italic / underline / strikethrough toggles). All resolve the
 // current selection and commit through the shared handles, so they live
-// together off the main useElementStyle hook — the same split as
+// together off the main useElementStyle hook: the same split as
 // useArrowStyleSetters / useShapeStyleSetters.
 export function useTextStyleSetters({
   currentSelectionIds,
@@ -105,7 +105,7 @@ export function useTextStyleSetters({
       ),
     );
     // Telemetry type is the style name (Bold / Italic / Underline /
-    // Strikethrough) — `field` minus its 'text' prefix, title-cased.
+    // Strikethrough): `field` minus its 'text' prefix, title-cased.
     track('Element', 'Toggled', field.replace(/^text/, ''));
   };
   return {

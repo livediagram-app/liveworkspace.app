@@ -19,7 +19,7 @@ import {
 
 const baseBounds: ShapeBounds = { x: 100, y: 200, width: 80, height: 40 };
 
-describe('nextBounds — move', () => {
+describe('nextBounds: move', () => {
   it('translates the box by the cursor delta and leaves dimensions untouched', () => {
     const out = nextBounds(baseBounds, 'move', 50, -25, false);
     expect(out).toEqual({ x: 150, y: 175, width: 80, height: 40 });
@@ -31,7 +31,7 @@ describe('nextBounds — move', () => {
   });
 });
 
-describe('nextBounds — free corner resize', () => {
+describe('nextBounds: free corner resize', () => {
   it('grows SE corner outward, leaving x/y pinned to the NW corner', () => {
     const out = nextBounds(baseBounds, 'resize-se', 20, 10, false);
     expect(out).toEqual({ x: 100, y: 200, width: 100, height: 50 });
@@ -63,7 +63,7 @@ describe('nextBounds — free corner resize', () => {
   });
 });
 
-describe('nextBounds — aspect-locked corner resize', () => {
+describe('nextBounds: aspect-locked corner resize', () => {
   it('lets the dominant axis (x here) drive both dimensions', () => {
     // baseBounds is 80×40 (ratio 2:1). dx=40 > dy=5, so width wins.
     const out = nextBounds(baseBounds, 'resize-se', 40, 5, true);
@@ -274,7 +274,7 @@ describe('unionResizeMember', () => {
     const newSE = unionResizeMember(memberAtSE, unionStart, unionNext, 'nw');
     // NW member halves and slides toward the SE anchor.
     expect(newNW).toEqual({ x: 50, y: 50, width: 20, height: 20 });
-    // SE member's bottom-right was AT the anchor — it stays put at the
+    // SE member's bottom-right was AT the anchor: it stays put at the
     // anchor and halves its size.
     expect(newSE.x).toBeCloseTo(80);
     expect(newSE.y).toBeCloseTo(80);

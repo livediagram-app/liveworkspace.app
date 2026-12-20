@@ -1,6 +1,6 @@
 // Runtime structural validation for Element + Tab. The TypeScript types are
 // compile-time only; this is the runtime guard for data crossing a trust
-// boundary — chiefly the API worker accepting tabs / designs from
+// boundary: chiefly the API worker accepting tabs / designs from
 // (eventually untrusted, token-authenticated) callers, but reusable by AI
 // ingest and import paths too. One source so the API and the app agree on
 // "what a valid tab is".
@@ -10,7 +10,7 @@
 // anchor), and BOUNDS on every array so a single payload can't blow up memory
 // or a downstream O(n) pass. It is intentionally LENIENT on cosmetic optionals
 // (colours, text styling, animation, shape KIND): a bad value there is
-// harmless — the renderer defaults / falls back — and pinning every field
+// harmless (the renderer defaults / falls back) and pinning every field
 // would be brittle against forward-compatible model additions. Pair this with
 // the byte-size caps at the API layer (a structurally valid tab can still be
 // too big).
@@ -112,7 +112,7 @@ export const ELEMENT_TYPES = new Set([
 export const ANCHORS = new Set<string>(ALL_ANCHORS);
 
 // Every valid ShapeKind, as a runtime set. The editor renders only these; an
-// off-vocabulary kind (e.g. a model emitting "rectangle", which is NOT a kind —
+// off-vocabulary kind (e.g. a model emitting "rectangle", which is NOT a kind:
 // the rectangular box is "square") draws no box, so callers crossing a trust
 // boundary (the MCP, AI ingest) coerce through `coerceShapeKind`. Keep in sync
 // with the ShapeKind union in index.ts.

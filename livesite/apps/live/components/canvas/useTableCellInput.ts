@@ -15,7 +15,7 @@ import { composedWithAlt } from '@liveworkspace/workbench/lib/composed-key';
 // off the end, Enter / F2 / type-to-edit open the editor, Backspace
 // clears every selected cell, Escape peels back to the table selection)
 // plus the capture-phase paste that fills the grid from the selected
-// cell. Extracted from TableView as one cohesive slice — everything
+// cell. Extracted from TableView as one cohesive slice: everything
 // about keys / clipboard aimed at the selected cell lives here.
 export function useTableCellInput({
   element,
@@ -44,7 +44,7 @@ export function useTableCellInput({
   setExtraCells: (cells: Set<string>) => void;
   editing: { r: number; c: number } | null;
   setEditing: (cell: { r: number; c: number } | null) => void;
-  // True while the cell context menu is open — it owns the keyboard (its
+  // True while the cell context menu is open: it owns the keyboard (its
   // own Escape closes it), so this layer stands down.
   suspended: boolean;
   readOnly: boolean;
@@ -102,7 +102,7 @@ export function useTableCellInput({
         return;
       }
       if (e.key === 'Escape') {
-        // Step out of the cell, keep the table selected — one Escape peels
+        // Step out of the cell, keep the table selected: one Escape peels
         // one layer (the canvas ladder then handles the next press).
         handled();
         setSelectedCell(null);

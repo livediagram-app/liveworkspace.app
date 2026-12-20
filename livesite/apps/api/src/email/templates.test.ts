@@ -45,7 +45,7 @@ describe('email templates', () => {
   it('account-deleted confirms the deletion', () =>
     expect(accountDeletedEmail(env).subject).toMatch(/deleted/i));
 
-  // docs/specs/014-identity/profile-and-email-notifications.md — someone joined my design
+  // docs/specs/014-identity/profile-and-email-notifications.md: someone joined my design
   it('design-joined names the design + joiner and CTAs to the explorer', () => {
     const e = designJoinedEmail(env, 'Roadmap', 'Anna');
     expect(e.subject).toMatch(/Anna/);

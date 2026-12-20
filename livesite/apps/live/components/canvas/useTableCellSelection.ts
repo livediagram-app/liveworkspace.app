@@ -44,7 +44,7 @@ export function useTableCellSelection({
   const [extraCells, setExtraCells] = useState<Set<string>>(new Set());
   // The per-cell CONTEXT MENU (docs/specs/008-canvas/canvas-and-palette.md): right-click a cell on desktop,
   // long-press on touch, opens the accordion menu at the pointer (screen
-  // coords — it portals out of the transformed canvas). A plain click only
+  // coords, it portals out of the transformed canvas). A plain click only
   // selects the cell.
   const [cellMenuPos, setCellMenuPos] = useState<{ x: number; y: number } | null>(null);
 
@@ -91,7 +91,7 @@ export function useTableCellSelection({
     return { x: Math.max(8, x), y: Math.max(8, top) };
   };
 
-  // Every selected cell — the anchor first, then the shift-clicked extras
+  // Every selected cell: the anchor first, then the shift-clicked extras
   // (docs/specs/008-canvas/canvas-and-palette.md multi-cell selection). The keyboard clear, the context menu's
   // styling, and Clear Cells all act on this set.
   const selectionCells = (): { r: number; c: number }[] => {
@@ -129,7 +129,7 @@ export function useTableCellSelection({
   // each compares against the input it last saw, kept in state.
   //
   // After a row/column delete a stale selection can point past the
-  // grid — the per-cell toolbar would then float over a non-existent
+  // grid: the per-cell toolbar would then float over a non-existent
   // CSS track and target an out-of-range cell. Clamp it (which also
   // hides the toolbar) so it can't act on a cell that no longer exists.
   const [seenGrid, setSeenGrid] = useState({ rows, cols });
@@ -147,7 +147,7 @@ export function useTableCellSelection({
 
   // The cell menu belongs to its opening gesture: editing or losing the
   // anchor closes it rather than leaving it over a stale cell. Editing also
-  // collapses the shift-click extras — a double-click edit targets one cell.
+  // collapses the shift-click extras: a double-click edit targets one cell.
   const [seenAnchor, setSeenAnchor] = useState({ selectedCell, editing });
   if (seenAnchor.selectedCell !== selectedCell || seenAnchor.editing !== editing) {
     setSeenAnchor({ selectedCell, editing });
@@ -166,7 +166,7 @@ export function useTableCellSelection({
     }
   }
 
-  // Apply one style patch to EVERY selected cell in a single commit —
+  // Apply one style patch to EVERY selected cell in a single commit:
   // sequential commits would each read the same stale element and clobber
   // one another.
   const applyStyleToSelection = (patch: Partial<TableCellStyle>) => {

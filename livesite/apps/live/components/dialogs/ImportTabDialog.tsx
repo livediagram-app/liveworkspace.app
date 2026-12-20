@@ -11,7 +11,7 @@ import { importHeroArt } from '@liveworkspace/ui/dialog-hero-art/import';
 import { Callout } from '@liveworkspace/ui/callout';
 
 type ImportTabDialogProps = {
-  // The active tab's name — shown in the warning so it's clear which
+  // The active tab's name: shown in the warning so it's clear which
   // tab is about to be overwritten.
   tabName: string;
   // Runs a file import for the chosen format: opens the file picker,

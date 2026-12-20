@@ -34,7 +34,7 @@ export const HELP_ARTICLES = {
   panelOpacity: 'palette/panel-opacity',
   quickAddOnHover: 'palette/quick-add-on-hover',
   // One key per tool panel, so every mode's panel can point at the article
-  // that explains it (docs/specs/018-help/contextual-help-links.md). Each of these resolves to a real page — a key
+  // that explains it (docs/specs/018-help/contextual-help-links.md). Each of these resolves to a real page: a key
   // pointing at nothing is a bug, the same way an unregistered article is.
   laser: 'selection-modes/laser',
   spotlight: 'selection-modes/spotlight',

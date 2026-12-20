@@ -6,7 +6,7 @@ import { useHoverCloseTimer } from '@liveworkspace/workbench/hooks/ui/useHoverCl
 import { TOOLBAR_CONTROL_REST } from '@liveworkspace/workbench/components/chrome/toolbar-surface';
 
 // The zoom-percentage button in the middle of the ZoomControls dock
-// (desktop only — it's hidden below `sm`, like the readout it replaced).
+// (desktop only: it's hidden below `sm`, like the readout it replaced).
 // Clicking it fits the tab's content to the screen; hovering it opens a
 // popover above with the preset zoom levels + Fit, so the dock itself
 // stays down to three buttons. Options live in a popover rather than
@@ -211,7 +211,7 @@ function ZoomPresets({
   );
 }
 
-// A frame with inset corners — the same fit-to-screen glyph the dock's
+// A frame with inset corners: the same fit-to-screen glyph the dock's
 // standalone Fit button used to carry.
 function FitGlyph() {
   return (

@@ -292,7 +292,7 @@ export function ElementFaceRouter({
         // A Page stacks a fixed masthead over its body (docs/specs/009-elements/page-element.md). The body
         // node positions itself `absolute inset-0`, so it gets a `relative`
         // region of its own that starts under the rule rather than the whole
-        // box — that is what stops the prose from running up into the title.
+        // box: that is what stops the prose from running up into the title.
         <div
           className="absolute inset-0 flex flex-col"
           style={{ padding: PADDING_PX[element.padding ?? defaultPadding(element)] }}

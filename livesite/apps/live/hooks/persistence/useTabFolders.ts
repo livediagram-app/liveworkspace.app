@@ -2,7 +2,7 @@
 // remove it, rename a folder, and set a folder's colour. Kept out of the already-busy
 // useTabActions so the folder concern has its own focused home.
 //
-// Membership is menu-only — dragging never changes it (that lives in
+// Membership is menu-only: dragging never changes it (that lives in
 // useTabActions.reorderTabs). Every mutation re-normalizes the order
 // so each folder stays one contiguous run, and bundles into a single
 // commitTabs call so undo restores membership + order together.
@@ -32,7 +32,7 @@ type TabFoldersDeps = {
 export function useTabFolders(deps: TabFoldersDeps) {
   const { tabs, commitTabs } = deps;
 
-  // Move a tab into a folder by name. Handles both menu paths — picking
+  // Move a tab into a folder by name. Handles both menu paths: picking
   // an existing folder and typing a brand-new name (same name = same
   // folder). Empty / whitespace names are a no-op. Telemetry
   // distinguishes a freshly-created folder from a move into an existing

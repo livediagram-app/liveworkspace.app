@@ -8,12 +8,12 @@ import type { TabLoadState } from './editor-page-helpers';
 // Consumes the element deep link an Inbox row opens the editor with
 // (docs/specs/013-workspace/inbox.md §1): `#t=<tab>&el=<element>&open=action|comments`. Once the
 // pinned tab's elements have loaded, select the element, bring it into
-// view, and open the named popover — exactly what a Collaborate Panel
+// view, and open the named popover: exactly what a Collaborate Panel
 // row click does in-editor.
 //
 // Two hooks because of WHEN the fragment can be read. useTabEntryEffects
 // rewrites the hash to the plain `#t=` pin on the hydration commit, so
-// the link has to be captured before that effect runs — which means an
+// the link has to be captured before that effect runs, which means an
 // effect declared EARLIER in useEditorState (effects run in declaration
 // order). And it cannot be read during the first render either: on a
 // client-side navigation from the Explorer, Next commits the new URL

@@ -67,7 +67,7 @@ export type BoxedElementViewProps = {
   // Open the element's assigned-action popover (docs/specs/012-collaboration/assigned-actions.md). The badge only
   // renders while the element carries an OPEN action; everyone (including
   // view-role visitors) may open the popover, so this is not optional the
-  // way onOpenNote is — mutations are gated inside the popover instead.
+  // way onOpenNote is: mutations are gated inside the popover instead.
   onOpenAction: (id: string) => void;
   // Image element context: the editor passes these so the inner
   // ImageElementView can fetch the bitmap with the right

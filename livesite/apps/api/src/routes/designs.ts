@@ -397,7 +397,7 @@ export async function handleDesignRequest(ctx: DesignRouteContext): Promise<Resp
       });
       // Seed tabs if the caller provided them. The live app's
       // welcome flow uses this when it commits a fresh design
-      // id — it ships the templated tab inline so the very
+      // id: it ships the templated tab inline so the very
       // first per-tab fetch already has data.
       if (seeded) {
         try {
@@ -499,7 +499,7 @@ export async function handleDesignRequest(ctx: DesignRouteContext): Promise<Resp
     if (communityResp) return communityResp;
   }
 
-  // /api/designs/<id>/shared-tabs — what a delete leaves behind in other
+  // /api/designs/<id>/shared-tabs: what a delete leaves behind in other
   // designs (docs/specs/006-design/tab-design-many-to-many.md).
   {
     const sharedTabsResp = await handleDesignSharedTabs(ctx);

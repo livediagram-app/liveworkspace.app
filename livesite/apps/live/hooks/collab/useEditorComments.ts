@@ -78,7 +78,7 @@ type EditorCommentsApi = {
     persist?: PersistAdd,
     mentions?: CommentMention[],
   ) => string;
-  // Swap a comment's id in place — the view-role persist path gets the
+  // Swap a comment's id in place: the view-role persist path gets the
   // authoritative id back from POST /comments, and without adopting it
   // the visitor's own delete sends an id the server doesn't have (the
   // comment resurrects on refresh).

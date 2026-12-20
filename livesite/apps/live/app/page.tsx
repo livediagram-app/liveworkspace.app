@@ -7,8 +7,8 @@ import { useLayoutEffect } from 'react';
 // welcome / create-new flow. Anyone landing on bare `/live` gets
 // redirected to `/new` so they start in the right place.
 //
-// Visitor `?s=<code>` URLs are exempt — that scheme stays a query
-// param because the code is the lookup key, not a path id — so we
+// Visitor `?s=<code>` URLs are exempt (that scheme stays a query
+// param because the code is the lookup key, not a path id) so we
 // forward those into the editor (which still reads `?s=` via the
 // path under `/design/placeholder` thanks to the worker rewrite).
 export default function LiveIndex() {

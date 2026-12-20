@@ -5,7 +5,7 @@
 // clicked: a single-element menu (link / layer order / note /
 // comment) or a whole-selection 'multi' menu. The canvas (empty-space)
 // right-click opens the tab menu with its canvas sections folded in,
-// rendered by the TabBar — not here. Duplicate lives in the selection
+// rendered by the TabBar, not here. Duplicate lives in the selection
 // toolbar (SelectionPopover), not here.
 //
 // Purely presentational: every action is a callback prop, and each
@@ -89,13 +89,13 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
   const { menu, elements, onClose } = props;
   const position = { x: menu.x, y: menu.y };
   // Revert any in-flight swatch / border / rotation hover preview if the menu
-  // unmounts mid-hover (dismissed by click-away or Escape) — pointerleave won't
+  // unmounts mid-hover (dismissed by click-away or Escape): pointerleave won't
   // fire on unmount. The inline tiles below share this single safety net; the
   // preset rows + ColourRow also revert on their own pointerleave.
   useRevertOnUnmount(props.onPreviewStyleEnd);
   // Grow UPWARD when the menu is opened in the bottom fifth of the
   // viewport, so the tall collapsible-category menu opens above the
-  // cursor instead of running off-screen — matching the tab menu.
+  // cursor instead of running off-screen: matching the tab menu.
   const viewportHeight = useViewportHeight();
   const anchorBottom = menu.y > viewportHeight * 0.8;
   // Accordion + colour-row scaffolding, shared with the multi-selection branch.
@@ -212,7 +212,7 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
         flush
         anchorBottom={anchorBottom}
       >
-        {/* Layer — pinned FIRST in the menu (before the type-specific
+        {/* Layer: pinned FIRST in the menu (before the type-specific
             categories, which render conditionally and so would otherwise
             shuffle Layer's position around). Groups front/back + opacity +
             (for boxed elements) the aspect-ratio lock. */}
@@ -228,18 +228,18 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
             <MenuTile icon={<LayerDownIcon />} label="Send to Back" onClick={props.onSendToBack} />
           </MenuTileGrid>
           <ContextMenuDivider />
-          {/* Opacity slider — a non-closing row (dragging stays inside the
+          {/* Opacity slider: a non-closing row (dragging stays inside the
             menu, so the outside-click guard leaves it open). */}
           <OpacityRow
             value={(target as { opacity?: number }).opacity ?? 1}
             onChange={props.onSetOpacity}
           />
         </MenuAccordionSection>
-        {/* Size — the exact box (docs/specs/008-canvas/element-size.md). Gathers the three controls that
+        {/* Size: the exact box (docs/specs/008-canvas/element-size.md). Gathers the three controls that
             all answer "how big is this": the width / height boxes, the aspect
             lock (which lived in Layer) and the reset (which lived in Shape,
             so it only appeared for morphable kinds). */}
-        {/* Fixed-size elements (a badge, docs/specs/009-elements/badge.md) have no size to edit — offering the boxes would advertise
+        {/* Fixed-size elements (a badge, docs/specs/009-elements/badge.md) have no size to edit: offering the boxes would advertise
             a resize the drag paths deliberately ignore. */}
         {boxed && !isFixedSizeElement(target) ? (
           <MenuAccordionSection title="Size" icon={<SizeMenuIcon />} {...sectionProps('size')}>
@@ -257,7 +257,7 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
             />
           </MenuAccordionSection>
         ) : null}
-        {/* Shape — morph to another common kind, preserving size + colour. */}
+        {/* Shape: morph to another common kind, preserving size + colour. */}
         {morphable ? (
           <MenuAccordionSection title="Shape" icon={<SquareMenuIcon />} {...sectionProps('shape')}>
             <div className="grid grid-cols-4 gap-1 px-2 py-1.5">
@@ -290,7 +290,7 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
             />
           </MenuAccordionSection>
         ) : null}
-        {/* Rotation — fixed snap angles. Each tile previews the orientation
+        {/* Rotation: fixed snap angles. Each tile previews the orientation
             (an upright marker rotated by the angle) so the effect is legible
             before clicking; 0° resets to upright. Not on an annotation marker
             (docs/specs/009-elements/blueprints/annotations.md [QD8]). */}
@@ -351,7 +351,7 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
           />
         }
         {showContentGroup ? <MenuGroupSeparator /> : null}
-        {/* Line + Pointer — arrow stroke + arrowhead controls (shared
+        {/* Line + Pointer: arrow stroke + arrowhead controls (shared
             ArrowLine/PointerControls). */}
         {target.type === 'arrow' ? (
           <>

@@ -84,6 +84,10 @@ export type ThemeType = {
 
 export type ThemePalette = Record<PaletteRole, string>;
 
+/** Dark Mode for Visitors: whether the published site turns dark, never, with the visitor's system, or always. */
+export const DARK_MODES = ['off', 'system', 'always'] as const;
+export type DarkMode = (typeof DARK_MODES)[number];
+
 export type SiteTheme = {
   /** The preset this theme was last applied from or shuffled near (a label, not a link: the theme is a copy). */
   preset?: string;
@@ -94,6 +98,11 @@ export type SiteTheme = {
   locks?: PaletteRole[];
   shape: ThemeShape;
   motion: ThemeMotion;
+  /** Dark Mode for Visitors; absent is off. */
+  darkMode?: DarkMode;
+  /** The dark palette, when the theme has its own (a preset's dark pair, or one chosen by hand); absent derives one
+   *  from `palette` (darkPalette in ./theme.ts). */
+  dark?: ThemePalette;
 };
 
 // --- Spacing ------------------------------------------------------------------------------------------------------
@@ -194,6 +203,11 @@ export type NodeProps = {
   phoneLayout?: PhoneLayout;
   /** A child's share of its row (1 is equal; 2 takes twice the room). */
   grow?: number;
+  /** A row drawn right to left: its last child first (alternating feature rows). A row that becomes a column on a
+   *  phone stacks in its own order, so the words still come before or after the picture the same way each time. */
+  reverse?: boolean;
+  /** A row's or grid's children all as tall as the tallest, each one's last button or link at its foot. */
+  equalHeight?: boolean;
   // Section
   spacing?: SectionSpacing;
   width?: ContentWidth;
@@ -222,9 +236,12 @@ export type NodeProps = {
   src?: string;
   alt?: string;
   art?: ArtKind;
-  /** Width over height ('16/9', '4/3', '1/1', '3/4', '21/9'); absent keeps the picture's own. */
+  /** Width over height ('16/9', '4/3', '1/1', '3/4', '21/9'), or 'auto' for the picture's own; absent is 4:3. */
   aspect?: string;
+  /** `cover` fills the frame, cropping the picture (Fill); `contain` shows all of it (Fit). Absent is cover. */
   fit?: 'cover' | 'contain';
+  /** A fixed width in px (at most the space it sits in); absent fills the width it is given. */
+  imageWidth?: number;
   // Icon
   icon?: string;
   // Field

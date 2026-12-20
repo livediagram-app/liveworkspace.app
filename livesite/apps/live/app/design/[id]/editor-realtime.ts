@@ -13,7 +13,7 @@ import type { ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
 // the WebSocket room runs, the owner-vs-visitor identity + owner badge
 // info, the share-link list + password, the granted session role +
 // session share code, and the room ref. A cohesive slice
-// lifted out of useEditorState — same pattern as usePanelLayout /
+// lifted out of useEditorState: same pattern as usePanelLayout /
 // usePresenceState.
 //
 // The room-presence VALUES (cursors, selections, laser trails) live in
@@ -68,7 +68,7 @@ export function useEditorRealtime() {
   // Owner display info from the design fetch (api worker joins
   // participants on design.ownerId). Lets the top-middle Owner badge
   // render for visitors even when the owner isn't currently in the
-  // realtime room — livePresence would otherwise be empty, and the
+  // realtime room: livePresence would otherwise be empty, and the
   // badge would hide.
   const [designOwnerName, setDesignOwnerName] = useState<string | null>(null);
   // Visitor-side "Make a copy" loading flag. Header button disables
@@ -90,7 +90,7 @@ export function useEditorRealtime() {
   // Visitors are admitted via a share code in the URL (?s=<code>).
   // Owners arrive via ?d=<id> with no share code. Write endpoints
   // accept the code as a fallback authorisation so edit visitors can
-  // persist their changes; null means "owner — owner check
+  // persist their changes; null means "owner, owner check
   // suffices". Tracked separately from `designShareCode` (which is
   // the design's primary code surfaced for sharing) because a
   // design can have many active codes.

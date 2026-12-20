@@ -433,7 +433,7 @@ export {
 
 // The curated typefaces (docs/specs/004-interface-design/fonts.md): the catalogue, the id -> CSS stack
 // resolver, and the Google Fonts stylesheet href. Lives here rather than in
-// apps/live because the EXPORTS need it too — the SVG / PNG renderers have
+// apps/live because the EXPORTS need it too: the SVG / PNG renderers have
 // to paint a label in the face the canvas painted it in, and they run in the
 // MCP as well as the browser.
 export * from './fonts';

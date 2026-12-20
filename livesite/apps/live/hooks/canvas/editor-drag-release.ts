@@ -56,7 +56,7 @@ export function createDragRelease({
 }: DragReleaseContext) {
   // Shift-chaining (docs/specs/008-canvas/canvas-and-palette.md quick-connect): landing a NEW arrow's endpoint
   // with Shift held immediately starts ANOTHER arrow from the same source
-  // end, endpoint following the cursor — a hub fans out to several targets
+  // end, endpoint following the cursor: a hub fans out to several targets
   // in one flow without reopening the ring. Only for freshly drawn arrows
   // (never a reposition of an existing endpoint) whose source is pinned.
   // Returns true when the chain took over the gesture.
@@ -106,7 +106,7 @@ export function createDragRelease({
     setContainerDropTarget(null);
     // Quick-connect arrow "click to place": if the arrow was started by a
     // click (clickToPlace) and this release ends a gesture that never
-    // really moved, don't commit — flip into `following` so the endpoint
+    // really moved, don't commit: flip into `following` so the endpoint
     // trails the cursor and the NEXT click (handled in capture below)
     // places it. A real press-drag (moved past the threshold) falls
     // through and commits like any anchor drag.
@@ -121,7 +121,7 @@ export function createDragRelease({
     }
     // Follow mode rides THROUGH pointer-ups: after a shift-chained
     // placing click, the release of that same click arrives here with the
-    // fresh arrow already following — committing now would land it where
+    // fresh arrow already following: committing now would land it where
     // it spawned. The gesture ends at the NEXT placing click, not on up.
     if (drag?.kind === 'arrow-endpoint' && drag.following) return;
     // A freshly DRAWN arrow (never a reposition) gets the one-shot collision-avoiding bow
@@ -150,7 +150,7 @@ export function createDragRelease({
     // Touch quick-connect tap (docs/specs/008-canvas/canvas-and-palette.md): the gesture entered a real drag so
     // a finger CAN drag to a target, but this release never moved. Attach
     // the far end to whatever sits on that side, or fall back to the short
-    // free stub when there's nothing there — either way the user gets a
+    // free stub when there's nothing there: either way the user gets a
     // usable arrow from one tap instead of a stub they must then place by
     // hand on the device least suited to it.
     if (drag?.kind === 'arrow-endpoint' && drag.tapPlace && !drag.following) {
@@ -202,7 +202,7 @@ export function createDragRelease({
     // Shift-duplicate finalisation (docs/specs/008-canvas/shift-drag-duplicate.md). The identity swap already
     // happened during the move (originals parked with their arrows, a
     // clone set on the cursor); this either keeps the clones at the drop
-    // point (a real shift-drop — they stay selected) or dissolves them
+    // point (a real shift-drop: they stay selected) or dissolves them
     // and finishes as a plain move of the originals (no displacement, or
     // Shift released exactly at the up with no intervening move event).
     // All inside the gesture's single undo step.
@@ -250,9 +250,9 @@ export function createDragRelease({
     // dragged element is a line-art 'icon' shape, and only when the
     // element directly beneath the cursor (skipping the dragged icon
     // itself) is a non-icon shape. Technology icons (docs/specs/010-palette/technology-icons.md) reuse the
-    // 'icon' shape but are ALWAYS standalone — a coloured brand tile
+    // 'icon' shape but are ALWAYS standalone: a coloured brand tile
     // folded beside a shape's text isn't meaningful and the inline-icon
-    // renderer only knows line-art prims — so they're excluded here.
+    // renderer only knows line-art prims, so they're excluded here.
     if (drag?.kind === 'boxed' && drag.mode === 'move' && d.onIconElementDroppedOnShape) {
       const moved = Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY) > 4;
       const dragged = d.activeTab.elements.find((el) => el.id === drag.primaryId);
@@ -260,7 +260,7 @@ export function createDragRelease({
         for (const { id, host } of elementHostsAtPoint(e.clientX, e.clientY)) {
           if (id === drag.primaryId) continue;
           // First real element beneath the icon. Fold in only if it's a
-          // shape that hosts inline icons (regular shapes — not an icon or
+          // shape that hosts inline icons (regular shapes, not an icon or
           // a frame); otherwise leave the icon as a plain move, so an icon
           // dropped on a frame lands inside it as a standalone element.
           const target = d.activeTab.elements.find((el) => el.id === id);
@@ -289,7 +289,7 @@ export function createDragRelease({
       }
     }
     // Annotations open their note on DOUBLE-click now (handled in
-    // BoxedElementView), so a plain click just selects — no note-open here.
+    // BoxedElementView), so a plain click just selects: no note-open here.
     setDrag(null);
     scheduleGuides([]);
     scheduleSnapTargets([]);

@@ -71,8 +71,8 @@ type ArrowViewProps = {
   // label was seeded by the first typed character.
   editCursorAtEnd?: boolean;
   // True when the whole tab is locked (toggled from the tab ellipsis
-  // menu). Treated the same as a per-arrow `arrow.locked === true`
-  // — endpoint handles disabled, body drag suppressed, double-click
+  // menu). Treated the same as a per-arrow `arrow.locked === true`:
+  // endpoint handles disabled, body drag suppressed, double-click
   // edit suppressed. Mirrors how BoxedElementView handles it.
   tabLocked: boolean;
   // View-only session. Suppresses every editing affordance the
@@ -168,7 +168,7 @@ function ArrowViewImpl({
   // Touch long-press opens the arrow's context menu (touch has no
   // right-click); a press that moves becomes a select / drag instead.
   const longPress = useLongPress(contextSelectBeside);
-  // Endpoints / path / midpoint / handle points / label placement — the
+  // Endpoints / path / midpoint / handle points / label placement: the
   // pure per-render frame, resolved in arrow-view-frame.ts.
   const { from, to, pathD, dashOffset, curveAnchors, curveControl, elbowPoint } = frame;
   // While editing, the label follows the draft text: laid out live so the
@@ -197,7 +197,7 @@ function ArrowViewImpl({
   // path keeps its dash pattern, its flow animation class, and its markers,
   // and N holes cost the same as one. The holes come in from the layer (arrowViewGeometry).
   const behindHoles = holes;
-  // Only mint a mask when something actually cuts this arrow — the common
+  // Only mint a mask when something actually cuts this arrow: the common
   // case is nothing in the way, and an empty mask is pure overhead.
   const maskHoles = [
     ...behindHoles.map((h) => ({ ...h, rx: ROUTE_BEHIND_MARGIN })),

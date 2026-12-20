@@ -102,7 +102,7 @@ export function renderLabel(
   const richText = (element as { richText?: TextRun[] }).richText;
 
   // Auto-fit: on a multi-line label (sticky) 'scale' means FILL
-  // THE NOTE — measured here once, then handed to whichever of the two
+  // THE NOTE, measured here once, then handed to whichever of the two
   // surfaces renders (label or editor), so they can never disagree and
   // double-clicking never shifts the text.
   const fitBox =
@@ -243,7 +243,7 @@ export function renderLabel(
         padding={padding}
         style={textStyle}
         // The gradient relies on background-clip:text, which can't paint an SVG
-        // <text> fill — withhold it here so the glyphs don't vanish; glow /
+        // <text> fill, withhold it here so the glyphs don't vanish; glow /
         // pulse / trace ride the SVG drop-shadow fine.
         animClass={labelAnimClass === 'lvd-anim-text-gradient' ? undefined : labelAnimClass}
         textAnim={textAnim}

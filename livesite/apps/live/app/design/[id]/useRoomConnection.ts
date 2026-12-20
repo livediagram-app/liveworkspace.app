@@ -32,7 +32,7 @@ import {
 } from '@liveworkspace/workbench/lib/pre-room-outbox';
 
 // Realtime room: one WebSocket per design, opened for every design saved on
-// the server (docs/specs/024-agents/agent-changesets.md "Rooms for personal designs"). Lifted out of editor-page.tsx verbatim — the
+// the server (docs/specs/024-agents/agent-changesets.md "Rooms for personal designs"). Lifted out of editor-page.tsx verbatim: the
 // presence reconciliation (unique-colour, idle seeding, leaver cleanup)
 // and the onOp application (tab / design-meta / select / cursor /
 // laser / tab-focus / log / share-revoked) are unchanged. All the state
@@ -219,7 +219,7 @@ export function useRoomConnection(opts: RoomConnectionOptions) {
     }
     joinedRef.current = false;
     // Batched cursor / laser presence, committed one Map update
-    // per animation frame instead of one per packet — see the coalescer.
+    // per animation frame instead of one per packet: see the coalescer.
     // Created per effect run, so a reconnect starts with empty buffers.
     const presence = createPresenceCoalescer({
       setRemoteCursors,

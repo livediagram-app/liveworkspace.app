@@ -183,7 +183,7 @@ describe('exportTabAsSvg', () => {
     );
     expect(svg).toContain('<style type="text/css">@font-face');
     expect(svg).toContain('data:font/woff2;base64');
-    // The declaration-only fallback isn't ALSO emitted — one source of truth
+    // The declaration-only fallback isn't ALSO emitted: one source of truth
     // for the face, and no pointless network hop for an offline reader.
     expect(svg).not.toContain('@import');
   });

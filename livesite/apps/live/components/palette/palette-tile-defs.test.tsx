@@ -11,8 +11,8 @@ import {
 } from './palette-tile-defs';
 
 // The shared tile catalogue feeds the category tabs, the palette layouts
-// (which address tiles by id), the search panel, and — since
-// the Tools tab grew grouped sub-sections (docs/specs/008-canvas/canvas-and-palette.md "Sub-categories") — the
+// (which address tiles by id), the search panel, and, since
+// the Tools tab grew grouped sub-sections (docs/specs/008-canvas/canvas-and-palette.md "Sub-categories"), the
 // TOOL_GROUPS render loop. These invariants pin the contracts those
 // surfaces rely on; none of them surface as errors during a normal render
 // (an ungrouped tools tile just silently vanishes from the Tools tab).
@@ -40,7 +40,7 @@ describe('PALETTE_TILES catalogue', () => {
 
 describe('tool blurbs', () => {
   // Most categories render a row per tile with a one-line explanation under
-  // the name (see PaletteToolRows) — every one whose glyph cannot say what the
+  // the name (see PaletteToolRows): every one whose glyph cannot say what the
   // thing does. A tile without a blurb leaves a bare row, so this is the same
   // kind of registration rule the help centre has. Only Shapes and Icons are
   // exempt: there the picture IS the explanation.
@@ -78,7 +78,7 @@ describe('tool blurbs', () => {
 // went stale: Behaviour named five of its eight elements for three releases,
 // and Collaborate dropped the comment pin the day it shipped.
 //
-// Text cannot be checked mechanically here — some blurbs enumerate ("estimate
+// Text cannot be checked mechanically here: some blurbs enumerate ("estimate
 // cards, temperature checks, ...") while others are deliberately illustrative
 // ("Square, circle, diamond, and the flowchart shape vocabulary"), and no rule
 // separates them. So this pins the COUNT instead. Adding or removing a tile

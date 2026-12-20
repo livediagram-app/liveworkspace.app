@@ -70,7 +70,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       // A menu holding focus owns the keyboard (docs/specs/004-interface-design/menus.md).
       if (isInMenuSurface(e.target)) return;
       // A closer handler already claimed this keystroke (e.g. the table's
-      // selected-cell layer) — don't double-act on it.
+      // selected-cell layer): don't double-act on it.
       if (e.defaultPrevented) return;
       if (e.key === 'Escape') {
         const live = liveRef.current;
@@ -114,7 +114,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       // While focus is inside a menu of either kind the canvas stands down: an arrow there never
       // nudges, Delete never deletes (docs/specs/004-interface-design/menus.md).
       if (isInMenuSurface(e.target)) return;
-      // A closer handler already claimed this keystroke — the table's
+      // A closer handler already claimed this keystroke: the table's
       // selected-cell layer prevents default on the keys it consumes
       // (arrows / Backspace / Escape / type-to-edit), and acting on them
       // again here nudged or even deleted the whole table mid-cell-edit.
@@ -138,7 +138,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       // Escape leaves zen mode. Only when actually in zen, not mid-
       // edit / typing (there Escape cancels the label edit instead),
       // and with nothing MORE transient to peel first: an active mode
-      // (format / draw — the narrow effect above
+      // (format / draw; the narrow effect above
       // owns those) or a live selection each take their own Escape, so
       // one press exits exactly one layer instead of snapping the whole
       // stack back at once.
@@ -287,7 +287,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       // --- Type-to-edit (docs/specs/008-canvas/canvas-and-palette.md Labels) ---
       // A printable key on a single selected, label-bearing element
       // opens its label editor seeded with that character, INSTEAD of
-      // firing the tool / add shortcuts below — the user kept selecting
+      // firing the tool / add shortcuts below: the user kept selecting
       // a shape, typing, and accidentally dropping new elements. Space
       // is excluded (it stays the pan / tap-to-edit modifier). View-role
       // never types (so viewers keep V / H / K). A non-labelable selection

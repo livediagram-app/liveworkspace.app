@@ -50,7 +50,7 @@ describe('supportsBorderControls', () => {
   // Two lists describe "this shape draws its own body": isSelfDrawingShape
   // (which suppresses markers, label editing and morphing) and
   // SELF_PAINTING_SHAPES (which suppresses the border CONTROLS). They must
-  // agree, and they silently didn't — progress-bar / progress-ring were added
+  // agree, and they silently didn't: progress-bar / progress-ring were added
   // to the first and not the second, so the Border accordion went on offering
   // Strength and Pattern on a shape whose renderer has a hardcoded arc stroke
   // and never reads either field. The picks were committed, autosaved

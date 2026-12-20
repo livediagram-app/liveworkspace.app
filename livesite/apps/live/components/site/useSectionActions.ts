@@ -12,12 +12,20 @@ import {
   moveSection,
   replaceSection,
   saveAsComponent,
+  sectionRoot,
   sectionsOf,
   updateSectionTree,
   type SiteSection,
   siteId,
 } from '@livesite/design/site';
-import { buildSection, kindLabel, swapLayout, type SectionContent } from '@livesite/templates/site';
+import {
+  buildSection,
+  keptWords,
+  kindLabel,
+  sectionVariant,
+  swapLayout,
+  type SectionContent,
+} from '@livesite/templates/site';
 import { track } from '@/lib/telemetry';
 import { useToast } from '@/hooks/ui/useToast';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
@@ -61,7 +69,7 @@ export function useSectionActions() {
         setSiteEditor({ selection: { sectionId: copy } });
         track('Element', 'Duplicated', 'SiteSection');
       },
-      swap(id: string) {
+      swap(id: string, variantId?: string) {
         commit((s) => {
           const section = s.sections.find((x) => x.id === id);
           if (!section) return s;
@@ -69,7 +77,7 @@ export function useSectionActions() {
             // A component's sections share one tree: the layout changes on every page that shows it.
             let variant = section.variant;
             const next = updateSectionTree(s, id, (root) => {
-              const out = swapLayout({ ...section, root });
+              const out = swapLayout({ ...section, root }, variantId);
               variant = out?.variant;
               return out?.root ?? root;
             });
@@ -80,11 +88,19 @@ export function useSectionActions() {
               ),
             };
           }
-          const out = swapLayout(section);
+          const out = swapLayout(section, variantId);
           return out ? replaceSection(s, id, out) : s;
         });
         setSiteEditor({ selection: { sectionId: id } });
         track('Element', 'Changed', 'SiteSwapLayout');
+        // The new layout has no place for some of the content: it is kept, hidden, and the person is told so.
+        const section = find(id);
+        const next =
+          section && site
+            ? swapLayout({ ...section, root: sectionRoot(site, section) }, variantId)
+            : null;
+        const text = next ? swapToastText(next) : null;
+        if (text) toast.info(text);
       },
       saveAsComponent(id: string) {
         const section = find(id);
@@ -114,4 +130,12 @@ export function useSectionActions() {
       },
     };
   }, [commit, site, toast, undo]);
+}
+
+/** What a swapped-to layout keeps hidden, said in a toast, or null when it shows everything
+ *  (docs/specs/030-site/section-library.md "Swap Layout keeps everything"). */
+export function swapToastText(next: Pick<SiteSection, 'kind' | 'variant' | 'root'>): string | null {
+  const kept = keptWords(next.kind, next.root);
+  if (!kept) return null;
+  return `${sectionVariant(next.variant)?.label ?? 'This layout'} keeps ${kept} hidden. Swap again to show them.`;
 }

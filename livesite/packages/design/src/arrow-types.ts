@@ -65,7 +65,7 @@ export const ALL_ANCHORS: readonly Anchor[] = [
 export type Endpoint =
   | { kind: 'free'; x: number; y: number }
   | { kind: 'pinned'; elementId: ElementId; anchor: Anchor }
-  // Connected to a point ALONG another arrow's line (docs/specs/008-canvas/arrow-to-arrow.md) — `t` is the
+  // Connected to a point ALONG another arrow's line (docs/specs/008-canvas/arrow-to-arrow.md): `t` is the
   // parametric position (0 = the target arrow's `from`, 1 = its `to`). The
   // position resolves dynamically from the target arrow's centreline, so it
   // tracks the target as it moves / reshapes (e.g. sequence-diagram messages
@@ -74,14 +74,14 @@ export type Endpoint =
 
 // Which endpoint(s) of an arrow get an arrowhead marker. 'to' (default)
 // is the conventional one-way arrow; 'from' flips it; 'both' makes a
-// two-headed connector. There's no 'none' yet — a line with no
+// two-headed connector. There's no 'none' yet: a line with no
 // direction is rare enough to defer.
 export type ArrowEnds = 'from' | 'to' | 'both' | 'none';
 
 export type ArrowElement = {
   id: ElementId;
   type: 'arrow';
-  // Layer membership (docs/specs/006-design/layers.md) — see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;

@@ -1,4 +1,4 @@
-// Central input limits for the API — the byte/length bounds that harden the
+// Central input limits for the API: the byte/length bounds that harden the
 // worker against hostile or accidental oversized payloads (important ahead of
 // opening the API to external token callers). One place so the caps stay
 // consistent and tunable. Structural validity of tabs/elements lives in
@@ -14,7 +14,7 @@
 export const MAX_BODY_BYTES = 8 * 1024 * 1024; // 8 MB
 
 // A single uploaded image's raw bytes (docs/specs/009-elements/images.md). Larger than MAX_BODY_BYTES,
-// so the pre-dispatch gate must use THIS cap on the image-upload route — an
+// so the pre-dispatch gate must use THIS cap on the image-upload route: an
 // 8 MB outer bound would silently make the documented 10 MB image limit
 // unreachable (and return the generic payload_too_large instead of the image
 // route's file_too_large + limitBytes envelope).
@@ -80,7 +80,7 @@ export function byteLength(s: string): number {
  *     if (Number.isFinite(len) && len > CAP) reject();
  *
  * `headers.get` returns `null` for an absent header, `Number(null)` is `0`,
- * and `0` IS finite — so a chunked or streamed body measured as zero bytes
+ * and `0` IS finite, so a chunked or streamed body measured as zero bytes
  * and sailed through. Empty and malformed headers coerce to `0` / `NaN` and
  * belong on the same side of the fence, so the check is "finite and > 0", and
  * everything else reads as "the client didn't tell us".
@@ -94,7 +94,7 @@ export function declaredBodyBytes(request: Request): number | null {
  * Whether an already-parsed JSON body exceeds `cap` bytes.
  *
  * Prefers the declared length, which is the exact byte count when the body IS
- * the JSON and costs nothing to read — worth having on the hot autosave path,
+ * the JSON and costs nothing to read: worth having on the hot autosave path,
  * one PUT per ~600ms per editor. Falls back to measuring the parsed body when
  * there's no usable header, so the cap holds for every request shape rather
  * than only the well-behaved ones.
@@ -102,7 +102,7 @@ export function declaredBodyBytes(request: Request): number | null {
  * Trusting a present header is sound here: a client that under-declares gets
  * its body truncated by the runtime (and then fails structural validation),
  * and one that over-declares only trips its own 413. Callers handling raw
- * bytes rather than JSON should re-check after buffering instead — see the
+ * bytes rather than JSON should re-check after buffering instead: see the
  * image route, which does exactly that.
  */
 export function bodyExceedsCap(request: Request, body: unknown, cap: number): boolean {

@@ -153,7 +153,7 @@ export function ShapeContentRouter({
     );
   return element.type === 'shape' && element.shape === 'sticker' ? (
     // Sticker (docs/specs/010-palette/stickers.md): its own die-cut art, drawn edge to edge. Takes no
-    // element colours and gets no caption band — a sticker says what it says
+    // element colours and gets no caption band: a sticker says what it says
     // in its own artwork.
     // `animClass` carries the filter-based glow / pulse / trace (docs/specs/010-palette/stickers.md):
     // a sticker's silhouette needs a drop-shadow, not the wrapper's
@@ -243,7 +243,7 @@ export function ShapeContentRouter({
     </>
   ) : element.type === 'shape' && isCodeBlockShape(element.shape) ? (
     // Code block (docs/specs/009-elements/code-block.md): the fixed dark editor card. Deliberately takes
-    // no theme colours — the dark card is its identity.
+    // no theme colours: the dark card is its identity.
     <CodeBlockView element={element} />
   ) : element.type === 'shape' && isLegendShape(element.shape) ? (
     // Legend (docs/specs/009-elements/pie-chart.md): a key card of colour-coded rows, edited from the

@@ -34,7 +34,7 @@ import {
 
 // Screen-pixel distance the pointer must travel before a body drag
 // actually starts moving the element. Below this a press (even one that
-// wobbles a few pixels) just selects / opens the element for editing —
+// wobbles a few pixels) just selects / opens the element for editing:
 // it never nudges it. Distance-based, not time-based: a fast flick still
 // covers far more than this, so real drags engage immediately. Resize /
 // rotate / arrow-endpoint grabs are deliberate handle pulls and aren't
@@ -42,7 +42,7 @@ import {
 const DRAG_ENGAGE_PX = 4;
 
 // Everything the move handler reads off a pointer event. Structural rather
-// than `PointerEvent` so a pending move can outlive its event — a real PointerEvent keeps
+// than `PointerEvent` so a pending move can outlive its event: a real PointerEvent keeps
 // its fields on the prototype and so can't be copied with a spread.
 type MovePointer = {
   clientX: number;
@@ -102,7 +102,7 @@ export function attachDragListeners({
   if (!dragWaitsToEngage(drag)) engageGesture();
   // Cancel the drag (mirroring onUp's full cleanup: snap dots gone,
   // armed checkpoint + log flag disarmed so they can't leak into the
-  // next gesture — once drag is null this effect tears down and onUp
+  // next gesture: once drag is null this effect tears down and onUp
   // never runs for this gesture).
   const cancelDrag = () => {
     cancelPreview();
@@ -131,7 +131,7 @@ export function attachDragListeners({
     if (drag?.kind === 'arrow-endpoint' && drag.following) return;
     cancelDrag();
   };
-  // Cancel the drag immediately when a second touch finger lands — that
+  // Cancel the drag immediately when a second touch finger lands: that
   // signals a pinch gesture, not a solo drag.
   const onSecondTouch = (e: PointerEvent) => {
     if (e.pointerType === 'touch' && !e.isPrimary) {
@@ -158,7 +158,7 @@ export function attachDragListeners({
     if (drag.kind === 'boxed') {
       if (drag.mode === 'move') {
         // Drag-engage threshold: until the pointer has travelled past
-        // DRAG_ENGAGE_PX (screen space), treat the press as a click —
+        // DRAG_ENGAGE_PX (screen space), treat the press as a click:
         // select / open-to-edit without moving anything. Once engaged it
         // tracks the full delta from the start, so there's no jump.
         if (!dragEngagedRef.current) {
@@ -346,7 +346,7 @@ export function attachDragListeners({
   });
   // Escape aborts the gesture (docs/specs/008-canvas/canvas-and-palette.md). Capture phase + swallow so
   // the editor-wide Escape handlers (deselect / zen exit) don't ALSO
-  // fire on the same press — one Escape does exactly one thing.
+  // fire on the same press: one Escape does exactly one thing.
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || !drag) return;
     e.preventDefault();

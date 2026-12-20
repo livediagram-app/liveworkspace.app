@@ -246,7 +246,7 @@ export function findCommentHost(
 // guest owner id of whoever posted the comment; exposing other people's
 // ids to a visitor would re-open the observe-then-claim vector that
 // `redactOwner` closes for the design owner id. A visitor still sees
-// their OWN author id (which they already know — it's their own id), so
+// their OWN author id (which they already know: it's their own id), so
 // the client can light up a delete button on their own comments. Pass
 // the design owner's id as `viewerId` to no-op (the owner sees all).
 export function redactCommentAuthorIds(elements: Element[], viewerId: string | null): Element[] {

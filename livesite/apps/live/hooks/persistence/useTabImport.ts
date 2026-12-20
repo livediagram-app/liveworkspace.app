@@ -62,7 +62,7 @@ export function useTabImport({
   requestFit,
   noteImport,
 }: TabImportDeps) {
-  // Replace the ACTIVE tab's content with an imported tab — its
+  // Replace the ACTIVE tab's content with an imported tab: its
   // elements + theme/background, keeping the tab's own id and name.
   // Goes through `commitTabs` so the whole replace is a single undo
   // step (the warning in the Import dialog promises this). Selection /
@@ -86,7 +86,7 @@ export function useTabImport({
   // Import TEXT of a given format into the active tab (docs/specs/020-import-export/README.md). Shared by
   // the Import dialog's paste-editor path and the file path (which reads the file then hands the text here), so both
   // routes run the exact same parse + replace. The parsers are lazy-loaded so their code stays out of the editor's
-  // initial bundle. Never throws — returns the outcome the dialog renders (close / stay / show error).
+  // initial bundle. Never throws: returns the outcome the dialog renders (close / stay / show error).
   const importTextIntoActiveTab = async (
     // JSON is the one format: the dialog still names it, so a second can join without new wiring.
     _format: ImportFormat,

@@ -35,7 +35,7 @@ describe('eraserSamplePoints', () => {
     const points = eraserSamplePoints(0, 0, 40);
     expect(points[0]).toEqual({ x: 0, y: 0 });
     expect(points).toHaveLength(25);
-    // Every sample lands inside the brush, and the furthest reach its edge —
+    // Every sample lands inside the brush, and the furthest reach its edge:
     // a ring beyond the radius would erase things the user can't see it over.
     const distances = points.map((p) => Math.hypot(p.x, p.y));
     expect(Math.max(...distances)).toBeCloseTo(40);

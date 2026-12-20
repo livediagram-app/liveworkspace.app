@@ -40,7 +40,7 @@ describe('canvas silhouettes survive the headless export', () => {
 
   it('exports every overlay-drawn kind as more than a plain box', () => {
     // Two legitimate ways to be drawn, and asserting only the first would have
-    // been a false alarm — my initial version of this test failed frame /
+    // been a false alarm: my initial version of this test failed frame /
     // phone / tablet / smartwatch, which are drawn correctly:
     //
     //  1. A silhouette: `svg-render-shapes` emits a `<g data-silhouette>`

@@ -7,7 +7,7 @@ type DoneOutcome = Extract<ImportOutcome, { status: 'done' }>;
 
 // The paste-or-file sub-view for a text import format (docs/specs/020-import-export/README.md).
 // A textarea to paste/write the content, an Import button, and a "pick a
-// file instead" escape hatch. Format-agnostic — the parent supplies the
+// file instead" escape hatch. Format-agnostic: the parent supplies the
 // placeholder example and the two runners (text vs file). Owns its own
 // text / busy / error so the format grid stays simple.
 export function TextImportPanel({
@@ -54,7 +54,7 @@ export function TextImportPanel({
     <div>
       {/* The shared two-level "back to the overview" bar (docs/specs/018-help/contextual-help-links.md house
           style), the same control the New Design wizard's location step
-          uses — not a small text link buried in the footer beside the
+          uses, not a small text link buried in the footer beside the
           commit button, where the way back sat next to the way forward. */}
       {onBack ? (
         <BackBar label="All Formats" current={formatTitle} onClick={onBack} disabled={busy} />

@@ -2,8 +2,8 @@
 //
 // Creation paths that build an element from scratch each derive this token
 // inline from the thing they're about to build (a draw intent, a palette
-// pick). The paths that copy an EXISTING element — duplicate, paste,
-// shift-drag — have no intent to read, only the element itself, and there
+// pick). The paths that copy an EXISTING element (duplicate, paste,
+// shift-drag) have no intent to read, only the element itself, and there
 // are five of them. Hence one shared mapper rather than five near-copies
 // that would drift the moment a new element kind lands.
 //
@@ -16,7 +16,7 @@ import { RETIRED_SHAPE_KINDS, type ComponentKind, type Element } from '@livesite
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { titleCaseType, track } from '@/lib/telemetry';
 
-// Telemetry for a copy gesture — duplicate, paste, shift-drag (docs/specs/017-telemetry/telemetry.md).
+// Telemetry for a copy gesture: duplicate, paste, shift-drag (docs/specs/017-telemetry/telemetry.md).
 //
 // Two events, deliberately, because they answer two different questions:
 //
@@ -25,8 +25,8 @@ import { titleCaseType, track } from '@/lib/telemetry';
 //   canvases?"
 //
 // Copy paths used to emit only the first, so duplicating twelve shapes
-// logged a single untyped event and `Element·Added` — the census behind
-// the dashboard's Palette ranking — never saw twelve squares at all. Any
+// logged a single untyped event and `Element·Added`, the census behind
+// the dashboard's Palette ranking, never saw twelve squares at all. Any
 // element born by copying was invisible to it, which under-counted exactly
 // the shapes people like enough to reuse.
 //
@@ -36,7 +36,7 @@ import { titleCaseType, track } from '@/lib/telemetry';
 // happened. An empty list emits nothing at all.
 // `gestureType` names the gesture when there's more than one way to copy
 // (shift-drag vs the menu), and is left off when there isn't. It goes on
-// the single Duplicated event, never on the per-element Added ones — those
+// the single Duplicated event, never on the per-element Added ones: those
 // have to stay comparable with the from-scratch creation paths.
 export function trackDuplicated(created: Element[], gestureType?: string): void {
   if (created.length === 0) return;

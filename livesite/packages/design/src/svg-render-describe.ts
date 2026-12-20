@@ -1,6 +1,6 @@
 // The export descriptor layer of the headless SVG renderer (docs/specs/015-api/mcp-server.md
 // §5), split out of svg-render.ts: the export constants, the
-// ExportShape / resolver types, and describeBoxedExport — the pure
+// ExportShape / resolver types, and describeBoxedExport, the pure
 // element -> shape + label descriptor both the per-element emitters and
 // the in-app canvas drawer consume. The emitters stay in svg-render.ts.
 
@@ -77,7 +77,7 @@ export type {
 type BoxedExport = { opacity: number; shape: ExportShape; label: ExportLabel | null };
 
 // What an export needs from its caller beyond the element itself: the three
-// art resolvers, and the tab's default font (docs/specs/004-interface-design/fonts.md) — an element without
+// art resolvers, and the tab's default font (docs/specs/004-interface-design/fonts.md): an element without
 // its own face inherits the tab's, so a renderer that doesn't pass it paints
 // the wrong typeface for the whole canvas.
 export type BoxedExportOptions = {
@@ -111,7 +111,7 @@ export type BoxedExportOptions = {
 };
 
 // The face a label paints in: the author's own choice, else the tab default. The
-// same ladder the canvas walks — an export that resolved it differently
+// same ladder the canvas walks: an export that resolved it differently
 // would hand out a picture of a canvas nobody has.
 // Under the Sketch finish an element without a face of its own writes in the handwriting font, whatever
 // the tab's (docs/specs/008-canvas/finish.md).
@@ -132,7 +132,7 @@ export function finishOf(el: object): Finish | undefined {
   return isFinish(own) ? own : undefined;
 }
 
-// Every font id an export of these elements will paint with — what they
+// Every font id an export of these elements will paint with: what they
 // chose and what the tab defaults to. The list a file's embedded (or declared) webfaces come
 // from, so an export ships exactly the faces it uses.
 export function exportFontIds(
@@ -183,7 +183,7 @@ export function describeBoxedExport(
       opacity,
       shape: { kind: 'image', href, objectFit, radius },
       // Only paint the alt-text placeholder label when the bitmap ISN'T
-      // embedded — an inlined image shouldn't have "Image" text over it.
+      // embedded: an inlined image shouldn't have "Image" text over it.
       label: href
         ? null
         : {
@@ -224,7 +224,7 @@ export function describeBoxedExport(
   // a caller supplies the glyph resolver AND the id resolves, export the real
   // art with the caption in the bottom band (mirroring IconGlyph /
   // TechIconGlyph's glyph-above-caption layout). Otherwise fall through to
-  // the generic rect branch — the historical box-with-label output — so a
+  // the generic rect branch, the historical box-with-label output, so a
   // resolver-less caller renders exactly what it always did.
   const iconArt =
     el.type === 'shape' && el.shape === 'icon' && el.iconId
@@ -232,8 +232,8 @@ export function describeBoxedExport(
       : undefined;
   if (iconArt) {
     const baseSize = fontSizeFor(el.textSize) * labelTextScale(el);
-    // The caption lives in its own band — the complement of the glyph band
-    // (iconCaptionBand, docs/specs/010-palette/technology-icons.md) — so it can never stack over the art: a
+    // The caption lives in its own band, the complement of the glyph band
+    // (iconCaptionBand, docs/specs/010-palette/technology-icons.md), so it can never stack over the art: a
     // centre caption takes the vertical band the glyph doesn't, a left/right
     // caption its half of the box, centred on the glyph's row. Mirrors the
     // editor's captionBandClass exactly.
@@ -327,7 +327,7 @@ export function describeBoxedExport(
     : undefined;
   // Mirror the editor's label layout: alignment defaults per element type
   // (sticky notes are top-left), the padding preset as the inset, and the
-  // vertical anchor following textAlignY — a top-aligned frame label must
+  // vertical anchor following textAlignY: a top-aligned frame label must
   // export at the frame's top, not float at its vertical centre.
   const defaults = defaultTextAlign(el);
   const alignX = el.textAlignX ?? defaults.x;

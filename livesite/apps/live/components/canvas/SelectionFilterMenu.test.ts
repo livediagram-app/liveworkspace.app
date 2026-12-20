@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Element } from '@livesite/design';
 import { buildFilterGroups } from './SelectionFilterMenu';
 
-// Minimal element stubs — buildFilterGroups only reads `id`, `type`, `shape`.
+// Minimal element stubs: buildFilterGroups only reads `id`, `type`, `shape`.
 function shape(id: string, kind: string): Element {
   return { id, type: 'shape', shape: kind, x: 0, y: 0, width: 1, height: 1 } as Element;
 }

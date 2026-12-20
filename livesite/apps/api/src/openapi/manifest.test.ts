@@ -257,7 +257,7 @@ describe('generated component schemas are up to date', () => {
     const fresh = mod.generateComponentSchemas();
     expect(
       fresh,
-      'schemas.generated.ts is stale — run: pnpm --filter @livesite/api gen:openapi',
+      'schemas.generated.ts is stale. Run: pnpm --filter @livesite/api gen:openapi',
     ).toEqual(COMPONENT_SCHEMAS);
     // Generous timeout: this dynamically imports the heavy schema generator
     // (kept out of the worker bundle) and builds a TypeScript program of

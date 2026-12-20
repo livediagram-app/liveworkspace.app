@@ -83,7 +83,7 @@ export function ChromeControls({
           external <a>, not a callback, so it needs no wiring.
 
           Hidden below sm: the bottom bar is tight on a phone and this is the
-          one control here that leaves the app entirely — the others (search,
+          one control here that leaves the app entirely; the others (search,
           settings, dark mode) are things you reach for mid-edit.
           Still reachable from the marketing site and the help centre. */}
           {/* A wrapper, not the HoverCard's className: the HoverCard's own

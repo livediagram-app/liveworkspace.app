@@ -14,7 +14,7 @@ import { googleFontsHref } from './fonts';
 import { baseCss, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
 import { escapeHtml, renderSectionHtml, sectionRoot, type RenderOptions } from './render-html';
 import { HOME_ROUTE } from './routes';
-import { themeFonts, themeVariables } from './theme';
+import { darkPalette, paletteVariables, themeFonts, themeVariables } from './theme';
 import { SITE_FOOTER, SITE_HEADER, type Site, type SiteSection, type SiteTheme } from './types';
 
 export type RenderedPage = {
@@ -38,17 +38,40 @@ export function pageSections(site: Pick<Site, 'sections'>, pageId: string): Site
   return [...header.slice(0, 1), ...own, ...footer.slice(0, 1)];
 }
 
-/** The page root's opening tag, its theme as custom properties on it. */
-export function rootOpenTag(theme: SiteTheme, extraClass = ''): string {
+/** The class an editor frame's root takes to draw the site's dark palette (the frames' light and dark switch). */
+export const DARK_CLASS = 'ls-dark';
+
+/** The page root's opening tag, its theme as custom properties on it, in the site's language (`lang`, so the browser
+ *  hyphenates its words by that language's rules). */
+export function rootOpenTag(theme: SiteTheme, extraClass = '', lang = 'en-GB'): string {
   const vars = Object.entries(themeVariables(theme))
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
-  return `<div class="${ROOT_CLASS}${extraClass ? ` ${extraClass}` : ''}" style="${escapeHtml(vars)}">`;
+  return `<div class="${ROOT_CLASS}${extraClass ? ` ${extraClass}` : ''}" lang="${escapeHtml(lang)}" style="${escapeHtml(vars)}">`;
 }
 
-/** The rules every page of `site` shares (base and text styles). */
-export function siteSharedCss(site: Pick<Site, 'theme'>, options: { motion: boolean }): string {
-  return `${baseCss(options)}\n${textStylesCss(site.theme)}\n.${ROOT_CLASS}{--ls-body-size:${site.theme.type.baseSize}px}`;
+/** Dark Mode for Visitors (docs/specs/030-site/theme-studio.md): the dark palette's variables over the root's own. A
+ *  published page follows the visitor's system (`prefers-color-scheme`) or is always dark; an editor frame draws it
+ *  only while its root has DARK_CLASS, whatever the editor's own scheme. Empty when the theme's dark mode is off. The
+ *  root's light variables are inline, so these are `!important` to win over them. */
+export function darkModeCss(theme: SiteTheme, options: { editor?: boolean } = {}): string {
+  const mode = theme.darkMode ?? 'off';
+  if (mode === 'off') return '';
+  const decls = `${Object.entries(paletteVariables(darkPalette(theme)))
+    .map(([k, v]) => `${k}:${v}!important`)
+    .join(';')};color-scheme:dark`;
+  if (options.editor) return `.${ROOT_CLASS}.${DARK_CLASS}{${decls}}`;
+  if (mode === 'always') return `.${ROOT_CLASS}{${decls}}`;
+  return `.${ROOT_CLASS}{color-scheme:light dark}@media (prefers-color-scheme: dark){.${ROOT_CLASS}{${decls}}}`;
+}
+
+/** The rules every page of `site` shares (base, text styles and the dark palette). */
+export function siteSharedCss(
+  site: Pick<Site, 'theme'>,
+  options: { motion: boolean; editor?: boolean },
+): string {
+  const dark = darkModeCss(site.theme, { editor: options.editor });
+  return `${baseCss(options)}\n${textStylesCss(site.theme)}\n.${ROOT_CLASS}{--ls-body-size:${site.theme.type.baseSize}px}${dark ? `\n${dark}` : ''}`;
 }
 
 const NODE_RULE = /^(\.n-[\w-]+)\{([^{}]*)\}$/;
@@ -158,7 +181,10 @@ export function renderSitePage(
   }
   const body = drawn.join('');
   const seen = new Set<string>();
-  const shared = siteSharedCss(site, { motion: !options.editor && site.theme.motion !== 'none' });
+  const shared = siteSharedCss(site, {
+    motion: !options.editor && site.theme.motion !== 'none',
+    editor: options.editor,
+  });
   const own: string[] = [];
   const kinds = new Set<ConnectedSectionKind>(post ? ['articles'] : []);
   for (const s of sections) {
@@ -179,7 +205,7 @@ export function renderSitePage(
       ? ownTitle || name
       : `${ownTitle} | ${name}`;
   return {
-    html: `${rootOpenTag(site.theme)}${body}</div>`,
+    html: `${rootOpenTag(site.theme, '', site.settings.language)}${body}</div>`,
     css: css.join('\n'),
     fonts,
     fontsHref: googleFontsHref(fonts),

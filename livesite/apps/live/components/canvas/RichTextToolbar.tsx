@@ -124,7 +124,7 @@ export function RichTextToolbar({
         onApplyTitleCaption={onApplyTitleCaption}
       />
       {TOOLBAR_DIVIDER}
-      {/* Alignment — the shared 3×3 grid, reused. The trigger is the
+      {/* Alignment: the shared 3×3 grid, reused. The trigger is the
           familiar word-processor glyph (stacked lines whose ends follow the
           horizontal alignment), not the positional box-dot the grid cells
           use, so the control reads as "alignment" at a glance. */}

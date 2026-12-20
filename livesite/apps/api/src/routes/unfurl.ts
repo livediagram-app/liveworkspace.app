@@ -1,4 +1,4 @@
-// GET /api/unfurl?url=<encoded> — server-side link "unfurl" for the link-card
+// GET /api/unfurl?url=<encoded>: server-side link "unfurl" for the link-card
 // element (docs/specs/009-elements/link-cards.md). The fetch, its SSRF guard and its bounds are @liveworkspace/api-kit's
 // (unfurl.ts, unfurl-fetch.ts); this route keeps the routing, the per-IP throttle and this product's User-Agent.
 // Always returns 200 with at least the resolved url (the card falls back to the bare URL on a miss).

@@ -23,7 +23,7 @@ export default defineProject({
   // throws "React is not defined" at render time.
   oxc: { jsx: { runtime: 'automatic' } },
   // The e2e/ Playwright smoke suite (docs/specs/003-system-architecture/e2e-smoke.md) uses the same `.spec.ts`
-  // extension but runs under Playwright, not Vitest — keep it out of
+  // extension but runs under Playwright, not Vitest: keep it out of
   // the unit run (it has its own `test:e2e` script).
   test: {
     // Playwright's specs run under Playwright; pure helpers beside them (e2e/perf) keep unit tests here.
@@ -45,7 +45,7 @@ export default defineProject({
     // One React, shared with the workspace packages. `packages/ui` peers
     // react (correctly) but carries its own copy for its own tests, so a
     // hook test here that renders a `@livesite/ui` hook resolved TWO
-    // Reacts — the renderer's and the package's — and every useState threw
+    // Reacts (the renderer's and the package's) and every useState threw
     // "Cannot read properties of null". Next's bundler dedupes for real
     // builds; the test resolver has to be told.
     dedupe: ['react', 'react-dom'],

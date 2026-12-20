@@ -1,4 +1,4 @@
-// A design's ownerId is a credential, not a label — for a guest owner it IS
+// A design's ownerId is a credential, not a label, for a guest owner it IS
 // the X-Owner-Id bearer value, and /api/migrate will move that owner's entire
 // workspace to whoever presents it. So "who gets to see it" is a security
 // rule, and it gets a suite of its own rather than living inside one route's.
@@ -30,7 +30,7 @@ describe('redactDesignForReader', () => {
   it('blanks it for a share-link visitor', () => {
     const out = redactDesignForReader(liveDoc, 'some-other-guest');
     expect(out.ownerId).toBe('');
-    // Everything else survives — the visitor still needs the design.
+    // Everything else survives: the visitor still needs the design.
     expect(out.id).toBe('d1');
     expect(out.name).toBe('Plan');
   });

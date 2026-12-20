@@ -143,7 +143,7 @@ import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 // `webSocketMessage` / `webSocketClose` / `webSocketError` handlers
 // instead of per-socket `addEventListener`. That lets the runtime evict
 // the DO from memory between messages while keeping every client's
-// WebSocket open — an idle room (people connected, nobody moving a
+// WebSocket open: an idle room (people connected, nobody moving a
 // cursor) stops accruing duration billing instead of pinning the DO
 // for the life of the longest session. The trade-offs this forces:
 //
@@ -152,7 +152,7 @@ import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 //     not in an in-memory Map keyed by socket.
 //   - Anything left in memory silently resets when the DO hibernates
 //     and wakes (the constructor re-runs). Only `opRates` lives there,
-//     and that reset is deliberately acceptable — see its comment.
+//     and that reset is deliberately acceptable: see its comment.
 //   - The keepalive is a `setWebSocketAutoResponse` pair (ROOM_PING answered
 //     with ROOM_PONG, room-messages.ts): the runtime answers it without waking
 //     the DO, so a client can learn its socket is still alive (or find out it
@@ -178,7 +178,7 @@ export class DesignRoom extends DurableObject<Env> {
   // disconnect, so a brief burst just thins rather than kicking the peer.
   //
   // Deliberately in-memory (NOT in the attachment): hibernation resets it,
-  // which merely re-opens a fresh 1s window on wake — the cap is a flood
+  // which merely re-opens a fresh 1s window on wake: the cap is a flood
   // gate, not an accounting ledger, and a flood keeps the DO awake anyway
   // so the window never resets mid-flood. Persisting it would add an
   // attachment write per frame for nothing. Entries are cleaned on
@@ -191,8 +191,8 @@ export class DesignRoom extends DurableObject<Env> {
   // `epoch` + `seq` are PERSISTED (docs/specs/012-collaboration/resync-without-reload.md); `opLog` is not. This split used
   // to be "all three in memory", on the reasoning that a hibernation wake
   // only ever forces a resync, which is safe and rare. The first half held;
-  // the second didn't. Hibernation is routine — it's the whole point of the
-  // WebSocket Hibernation API — so every wake minted a fresh epoch, and any
+  // the second didn't. Hibernation is routine (it's the whole point of the
+  // WebSocket Hibernation API), so every wake minted a fresh epoch, and any
   // client that reconnected afterwards mismatched and resynced. Live
   // telemetry had `RealtimeResync` as the single most common client error.
   //
@@ -204,7 +204,7 @@ export class DesignRoom extends DurableObject<Env> {
   // `opLog` stays in memory: it's a replay buffer, and a client that fell
   // behind across a wake genuinely did miss ops it can no longer be sent.
   // `floor` in sendCatchup already reports an empty log honestly, so that
-  // client still resyncs — correctly, and now only when it really must.
+  // client still resyncs, correctly, and now only when it really must.
   seq = 0;
   opLog: LoggedOp[] = [];
   // Stable for the life of the room, not per DO instantiation. Scopes seq

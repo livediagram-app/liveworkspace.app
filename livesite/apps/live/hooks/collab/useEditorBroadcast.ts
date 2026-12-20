@@ -114,7 +114,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   // filter, but a fresh laser session shouldn't start from the prior
   // session's tail. Cleared during render, so the stale trail never
   // paints a frame. Unconditional: a tab switch with the laser tool
-  // still active must clear too — the local trail carries no tabId, so
+  // still active must clear too: the local trail carries no tabId, so
   // the overlay would ghost the old tab's path onto the new one for the
   // buffer TTL.
   const [trailFor, setTrailFor] = useState({ tool: canvasTool, tab: activeId });
@@ -167,7 +167,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   const broadcastLaser = (x: number, y: number, look?: LaserConfig) => {
     const now = performance.now();
     // Throttle the LOCAL trail append (the setState) as well as the
-    // network send — both at ~30 Hz. Beyond matching the wire rate, this
+    // network send: both at ~30 Hz. Beyond matching the wire rate, this
     // is the safety rail against a setState storm / render loop: if
     // broadcastLaser is somehow re-entered before the clock advances
     // (Maximum update depth), the throttle short-circuits every call
@@ -186,7 +186,7 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   };
 
   // Viewport (docs/specs/012-collaboration/follow-me-viewport.md): where we are looking. Same presence gate as the
-  // cursor — no room, no publish — on its own slower throttle.
+  // cursor (no room, no publish) on its own slower throttle.
   const broadcastViewport = (
     pan: { x: number; y: number },
     zoom: number,

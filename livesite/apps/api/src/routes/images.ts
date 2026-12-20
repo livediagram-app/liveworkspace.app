@@ -1,4 +1,4 @@
-// /api/images — the gallery, uploads and the auth-gated byte read (docs/specs/009-elements/images.md). The
+// /api/images: the gallery, uploads and the auth-gated byte read (docs/specs/009-elements/images.md). The
 // images live in liveworkspace's media service (liveworkspace/docs/specs/006-media/media.md, src/media.ts): this route keeps
 // who may do what, and the service keeps the bytes, the dedupe and the caps.
 

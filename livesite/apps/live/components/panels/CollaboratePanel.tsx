@@ -77,7 +77,7 @@ export type ActionRow = {
   assigneeName: string;
   // The assignee's colour (presenceColourOf): their row avatar wears it.
   assigneeColor: string;
-  // Whether the action is assigned to the CURRENT user — sorts first
+  // Whether the action is assigned to the CURRENT user: sorts first
   // and renders as "You" (docs/specs/012-collaboration/assigned-actions.md §5: the panel's first job is "what's
   // mine here").
   mine: boolean;
@@ -86,7 +86,7 @@ export type ActionRow = {
 
 type CollaboratePanelProps = {
   // Every comment thread (unresolved AND resolved) + every action (open
-  // AND done) on the tab — the panel splits Open / Resolved itself. The
+  // AND done) on the tab: the panel splits Open / Resolved itself. The
   // caller doesn't mount the panel at all when both lists are empty.
   commentRows: CommentRow[];
   actionRows: ActionRow[];

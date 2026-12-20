@@ -18,7 +18,7 @@ export { TILE_GLYPH_PX, TOOL_GROUPS } from './tile-defs/types';
 export type { PaletteTileDef, PaletteTileSection, ToolGroupId } from './tile-defs/types';
 
 // The shared palette tile catalogue: every creation tile across the categories as one data
-// entry — label, glyph, tinting flags, and an action descriptor that PaletteTileGrid maps to the
+// entry: label, glyph, tinting flags, and an action descriptor that PaletteTileGrid maps to the
 // editor's add-handlers. Every category body, Popular, the Toolbar strip and the Search panel
 // render from this one catalogue (arranged per mode by palette-layouts.ts), so a tile is defined
 // once and can never drift between the places it shows.
@@ -73,7 +73,7 @@ export function tileDisplayName(def: PaletteTileDef): string {
  * since-removed Edit Favourites dialog did exactly that and dropped all three).
  *
  * Returns [] for the open-ended catalogues (Icons / Stickers),
- * whose contents are async data rather than fixed tiles — callers handle
+ * whose contents are async data rather than fixed tiles: callers handle
  * those through their own search.
  */
 export function tilesForCategory(categoryId: string): PaletteTileDef[] {

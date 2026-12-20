@@ -49,7 +49,7 @@ export function shapeSupportsPresets(el: Element): el is ShapeElement {
   return el.shape !== 'icon' && !takesChartPalette(el.shape);
 }
 
-// Presets (docs/specs/010-palette/style-presets.md) — one-click theme-colour + border looks for a shape, plus a
+// Presets (docs/specs/010-palette/style-presets.md): one-click theme-colour + border looks for a shape, plus a
 // reset to the theme default.
 export function ShapePresetsSection({
   shape,
@@ -100,7 +100,7 @@ export function ShapePresetsSection({
   );
 }
 
-// Presets (docs/specs/010-palette/style-presets.md) — one-click line looks for an arrow (pattern / thickness /
+// Presets (docs/specs/010-palette/style-presets.md): one-click line looks for an arrow (pattern / thickness /
 // optional flow animation), plus a reset.
 export function ArrowPresetsSection({
   current,

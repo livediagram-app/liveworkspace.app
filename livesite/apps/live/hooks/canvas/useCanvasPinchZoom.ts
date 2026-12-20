@@ -22,7 +22,7 @@ import { smoothZoomFor, wheelZoom } from '@liveworkspace/workbench/lib/smooth-zo
 // at call time and guard with canvasEl.contains(e.target) so events
 // outside the canvas are ignored.
 //
-// Zoom formula — the canvas transform is:
+// Zoom formula: the canvas transform is:
 //   scale(z) translate(tx, ty)  with transform-origin: center
 // which places canvas point (cx, cy) at:
 //   screen_x = rect.left + cx * z   (rect = post-transform getBCR of wrapper)
@@ -201,7 +201,7 @@ export function useCanvasPinchZoom(deps: Deps): Api {
       const canvasEl = depsRef.current.canvasMainRef.current;
       if (!canvasEl || !canvasEl.contains(e.target as Node)) return;
       // Floating panels (palette, etc.) render over the canvas but own
-      // their own scroll — don't hijack their wheel to pan/zoom the canvas
+      // their own scroll: don't hijack their wheel to pan/zoom the canvas
       // (the canvas pointer handlers guard the same way).
       if ((e.target as Element | null)?.closest?.('[data-floating-panel]')) return;
       // A surface with a camera of its own (a model page's viewport, docs/specs/032-model/model-pages.md "The
@@ -274,7 +274,7 @@ export function useCanvasPinchZoom(deps: Deps): Api {
       document.removeEventListener('touchcancel', onTouchEnd);
       document.removeEventListener('wheel', onWheel, { capture: true });
     };
-  }, [depsRef]); // stable — all mutable state read through depsRef at call time
+  }, [depsRef]); // stable: all mutable state read through depsRef at call time
 
   return { isPinchingRef };
 }

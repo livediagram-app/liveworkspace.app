@@ -1,7 +1,7 @@
 // API-worker type surface. The wire-format DTOs are now defined in
 // `@livesite/api-schema` so the api worker and the live editor
 // share the same source of truth (no more parallel type definitions
-// drifting between them — see AGENTS.md's reuse-over-duplication
+// drifting between them: see AGENTS.md's reuse-over-duplication
 // rule). This file re-exports the canonical names under the
 // historical `*DTO` aliases the worker code already uses, and adds
 // the worker-only `Env` binding shape that has nowhere else to live.
@@ -140,13 +140,13 @@ export type Env = {
   // password / share-code guessing. Keyed on CF-Connecting-IP. Optional:
   // absent (when unbound) → "allow".
   SHARE_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
-  // Per-IP throttle for GET /api/unfurl (docs/specs/009-elements/link-cards.md) — an unauthenticated
+  // Per-IP throttle for GET /api/unfurl (docs/specs/009-elements/link-cards.md): an unauthenticated
   // outbound page fetch, so bound abuse. Keyed on CF-Connecting-IP. Optional:
   // absent (when unbound) → "allow".
   UNFURL_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
   // Telemetry on/off switch (docs/specs/017-telemetry/telemetry.md) for this worker's own events. A plain
   // wrangler.toml [vars] string; only the literal "true" enables it.
-  // Absent/anything-else keeps telemetry fully off — the
+  // Absent/anything-else keeps telemetry fully off: the
   // default, so a deployment never sends analytics unless they opt in.
   TELEMETRY_ENABLED?: string;
   // liveworkspace's central telemetry service (liveworkspace/docs/specs/008-telemetry/telemetry.md). Unset means

@@ -89,7 +89,7 @@ export function LinkCardView({
   // `pointer-events-auto` + stopping pointer-down keeps it from starting a
   // drag / selection, so the lower half acts purely as a link while the top
   // half stays draggable / double-clickable to edit.
-  // The bottom info row IS the link hotspot (only it — not a fixed bottom
+  // The bottom info row IS the link hotspot (only it, not a fixed bottom
   // half, which bled into the banner). Stops pointer-down so a click follows
   // the link instead of dragging; the banner above stays draggable.
   const rowInner = (

@@ -7,7 +7,7 @@
 //
 // It used to be in-app only: the snapshot lived in React state and the OS
 // clipboard got a sentinel string, written purely to displace a lingering
-// image. That works within one editor instance and nowhere else — component
+// image. That works within one editor instance and nowhere else: component
 // state cannot cross a browser tab, a second window, or a reload, which is
 // where "copy this and put it in that design" actually happens. The real
 // elements go on the clipboard now.
@@ -17,14 +17,14 @@
 // and permission can be denied outright), and a copy that silently did
 // nothing would be much worse than one that still pastes in the tab you are
 // in. So copy writes both, and paste prefers what is actually on the
-// clipboard — which is the newer of the two whenever they disagree, because
+// clipboard, which is the newer of the two whenever they disagree, because
 // it is the one another window could have written since.
 //
 // Three sources compete on paste, in this order: an image file (a screenshot
 // on the system clipboard), our own serialised elements, then the in-app
 // buffer. Ordinary text is left to the browser.
 //
-// Only `copySelection` is returned — it's wired into the keyboard
+// Only `copySelection` is returned: it's wired into the keyboard
 // shortcut hook. Paste is driven entirely by the native `paste` event
 // the hook registers, so `pasteFromClipboard` / `pasteImageFile` stay
 // internal.
@@ -94,7 +94,7 @@ type ClipboardDeps = {
   // A paste is a deliberate keystroke with nothing on screen to show it was
   // ignored, so unlike the palette gates it explains itself every time.
   explainCreateBlocked?: () => void;
-  // Editable embeds (docs/specs/013-workspace/embeds.md) still don't paste-upload images — see
+  // Editable embeds (docs/specs/013-workspace/embeds.md) still don't paste-upload images: see
   // pasteImageFile.
   embedMode: boolean;
   // Read when a copy runs (docs/specs/008-canvas/blueprints/selection-store.md).
@@ -113,7 +113,7 @@ type ClipboardDeps = {
   // useEditorImages; undefined when image support is unavailable (no
   // design id / read-only), in which case image paste is a no-op.
   addImageFromGallery?: (image: ImageDescriptor, at?: { x: number; y: number }) => void;
-  // The local participant id — owner of uploaded paste images.
+  // The local participant id: owner of uploaded paste images.
   ownerId: string;
   // The current design id (null before hydration). Offline designs embed
   // pasted images locally instead of uploading (docs/specs/006-design/offline-mode.md).
@@ -222,7 +222,7 @@ export function useClipboard(deps: ClipboardDeps) {
     //
     // Best-effort by necessity: writeText rejects when the design isn't
     // focused or permission is denied, and there is nothing useful to say to
-    // the user about it — the in-app buffer above still pastes in this
+    // the user about it, the in-app buffer above still pastes in this
     // window, which is what they were about to do anyway.
     //
     // A selection too large for the system clipboard writes a marker instead,
@@ -262,7 +262,7 @@ export function useClipboard(deps: ClipboardDeps) {
     // Temporarily merge them in so duplicateElements can do
     // its id-remap + arrow-rewire. Only the freshly-minted copies
     // get committed back, not the merged sources. The SNAPSHOT copy
-    // wins over a live element with the same id — copied must
+    // wins over a live element with the same id: copied must
     // reproduce what was copied, not the element as it has since
     // been edited (that's what the copy-time deep clone is for).
     const merged = [...activeTab.elements.filter((el) => !clipIds.has(el.id)), ...copied];
@@ -398,11 +398,11 @@ export function useClipboard(deps: ClipboardDeps) {
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const onPaste = (e: ClipboardEvent) => {
-      // A modal dialog owns paste while open — Cmd+V with a dialog up
+      // A modal dialog owns paste while open, Cmd+V with a dialog up
       // must not drop elements on the canvas behind it.
       if (anyModalOpen()) return;
       // A closer handler already claimed the paste (the table's
-      // selected-cell paste runs in the capture phase) — don't also drop
+      // selected-cell paste runs in the capture phase): don't also drop
       // the element clipboard on the canvas.
       if (e.defaultPrevented) return;
       if (primaryPaste.current?.isPrimarySelectionPaste()) return;
@@ -502,7 +502,7 @@ export function useClipboard(deps: ClipboardDeps) {
       //
       // Left to the browser, which does nothing with text outside an input.
       // Turning that text into a text element is the obvious next step and is
-      // deliberately not done here — it needs the viewport centre in canvas
+      // deliberately not done here: it needs the viewport centre in canvas
       // coordinates, which lives in Canvas rather than in this hook.
       if (text.trim().length > 0 && osWriteOk.current) return;
       // Nothing readable on the system clipboard (or our write was refused,
@@ -516,7 +516,7 @@ export function useClipboard(deps: ClipboardDeps) {
 
   // Copied ELEMENTS pasted while a label on the canvas is open for typing. The
   // clipboard carries them as JSON text, and every label editor pastes plain
-  // text — so without this the JSON was typed into the note. Claimed in the
+  // text, so without this the JSON was typed into the note. Claimed in the
   // CAPTURE phase, before the editor sees it: typing ends and the elements
   // land on the canvas, exactly as if the note had not been open.
   useEffect(() => {
@@ -543,8 +543,8 @@ export function useClipboard(deps: ClipboardDeps) {
   }, [isReadOnly, editingId, setEditingId, pasteRef]);
 
   // `hasClipboard` backs the canvas menu's Paste row (docs/specs/008-canvas/canvas-and-palette.md): the row is
-  // always THERE — a menu that changes shape with invisible state is a menu
-  // you can't learn — and greys out when the buffer is empty. It reports the
+  // always THERE (a menu that changes shape with invisible state is a menu
+  // you can't learn) and greys out when the buffer is empty. It reports the
   // in-app buffer only; a copy made in another window lives on the OS
   // clipboard, which can't be read synchronously while rendering a menu, and
   // Cmd+V still pastes it.

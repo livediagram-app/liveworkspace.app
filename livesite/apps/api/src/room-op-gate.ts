@@ -55,7 +55,7 @@ export function reactsAsSelf(op: unknown, key: string | undefined): boolean {
 
 export function gateClientOp(op: unknown, sender: GateSender): OpGate {
   // Presence ops (cursor / select / laser / tab-focus) are ephemeral
-  // and mutate nothing, so they relay from ANY connected session —
+  // and mutate nothing, so they relay from ANY connected session,
   // that's how a view-only visitor still shows their cursor, current
   // selection, and which tab they're on to everyone else. Mutation
   // ops (tab content, design-meta) stay edit-role-only:

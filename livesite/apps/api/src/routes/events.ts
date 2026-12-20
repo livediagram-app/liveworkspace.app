@@ -1,4 +1,4 @@
-// /api/events — the relay for clients that can't reach the liveworkspace telemetry service
+// /api/events: the relay for clients that can't reach the liveworkspace telemetry service
 // themselves (docs/specs/017-telemetry/telemetry.md "The relay").
 
 import { isServerEmittedEvent, isValidTelemetryEvent } from '@livesite/api-schema';
@@ -13,7 +13,7 @@ import type { RouteContext } from './context';
 // batch only from one of livesite.app's pages or from a Worker holding livesite's key. The CLI
 // is neither: it runs on somebody's machine and posts to its profile's api, so the api passes its
 // anonymous counts on under its own key. Batched POST of { events }; no auth, no stored identity;
-// only the closed vocabulary goes on. Off unless TELEMETRY_ENABLED. Always 204 — telemetry must
+// only the closed vocabulary goes on. Off unless TELEMETRY_ENABLED. Always 204: telemetry must
 // never surface an error to the caller.
 
 export async function handleEvents(ctx: RouteContext): Promise<Response> {
@@ -24,7 +24,7 @@ export async function handleEvents(ctx: RouteContext): Promise<Response> {
   if (env.TELEMETRY_ENABLED !== 'true') return noop;
   // Abuse controls (docs/specs/017-telemetry/telemetry.md). The endpoint is anonymous +
   // unauthenticated, so guard it WITHOUT identifying users:
-  //   (1) Same-origin only — drop a request whose Origin header is
+  //   (1) Same-origin only: drop a request whose Origin header is
   //       present and isn't this site. Stops casual cross-origin /
   //       drive-by posting; spoofable by curl, which (2) then
   //       catches.
@@ -35,7 +35,7 @@ export async function handleEvents(ctx: RouteContext): Promise<Response> {
   //       stored or passed on. Both degrade to "allow" when unconfigured, so
   //       deployments without it still work. Cloudflare's edge DDoS
   //       + an optional WAF rate-limit rule on /api/events sit in
-  //       front of all this (see docs/specs/017-telemetry/telemetry.md). Always 204 — telemetry
+  //       front of all this (see docs/specs/017-telemetry/telemetry.md). Always 204: telemetry
   //       must never surface an error.
   const origin = request.headers.get('Origin');
   if (origin && origin !== url.origin && !isLocalhostPair(origin, url.origin)) return noop;

@@ -153,7 +153,7 @@ const TEXT_PANELS: Record<
 // Welcome-style overlay: export options as a card grid. Text formats (JSON /
 // Markdown) open an editable view/copy panel; image formats
 // (PNG / SVG / PDF) open an options-and-download panel with the
-// background-pattern toggle. The main grid stays clean — no format-specific
+// background-pattern toggle. The main grid stays clean: no format-specific
 // options bleed onto it.
 export function ExportTabDialog({
   tab,
@@ -205,7 +205,7 @@ export function ExportTabDialog({
     [active, tab],
   );
 
-  // Build the preview SVG for the current options — the same SVG the .svg
+  // Build the preview SVG for the current options: the same SVG the .svg
   // export produces, which PNG / PDF rasterise, so it faithfully previews all
   // three. Stable across renders so the panel can memoise on the toggles.
   // A stored tab window draws as its frame named for its tab, as on the canvas (docs/specs/009-elements/tab-window.md).

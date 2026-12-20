@@ -76,7 +76,7 @@ export function usePaletteCatalogue({
 }: Deps & { paletteKind: PaletteKind }) {
   // Spotlight (docs/specs/008-canvas/canvas-and-palette.md) is desktop-only: it relies on hover-tracking the
   // cursor and on left/right-click to resize the light, none of which map to
-  // touch — so drop it from the tool picker on mobile viewports. Reactive
+  // touch, so drop it from the tool picker on mobile viewports. Reactive
   // (the shared useIsMobileViewport, as MovablePanel uses) so the option
   // appears / disappears as the viewport crosses the breakpoint; a client
   // mount reads it synchronously, so there's no flicker.
@@ -162,7 +162,7 @@ export function usePaletteCatalogue({
   // they're empty and the picker tabs show a brief "Loading icons" note
   // (via `iconCatalogsLoaded`) instead of a false "no matches".
   const iconCatalogsLoaded = useIconCatalogs();
-  // Search hits across the WHOLE line-art catalogue — the tab browses by
+  // Search hits across the WHOLE line-art catalogue: the tab browses by
   // category (docs/specs/010-palette/palette-category-browse.md) rather than filtering by one, so narrowing here would
   // make a search silently miss the categories you weren't looking at. It is
   // the line-art half specifically: stickers share the catalogue but have

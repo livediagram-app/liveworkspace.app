@@ -4,9 +4,9 @@ import { paletteDragSnapAt } from './palette-drag-snap';
 
 // Alignment help BEFORE the drop (docs/specs/010-palette/palette-drag-ghost.md): while a palette tile is dragged
 // over the canvas, the ghost snaps to its neighbours' edges / centres and the
-// same faint guide lines a move shows appear. The geometry is pure — the
+// same faint guide lines a move shows appear. The geometry is pure (the
 // cursor's canvas point + the footprint that will land, against the tab's
-// elements — so it can be reasoned about here rather than through a drag.
+// elements) so it can be reasoned about here rather than through a drag.
 describe('paletteDragSnapAt', () => {
   const neighbour = {
     id: 'n1',
@@ -60,7 +60,7 @@ describe('paletteDragSnapAt', () => {
   // move: they fill the axes alignment didn't already claim, so a dragged-in
   // note lands evenly spaced in a row rather than merely edge-aligned.
   it('snaps to equal spacing between two neighbours, and reports its guide', () => {
-    // Two 200-wide notes at x=0 and x=600 (gap 400 — 200 clear between
+    // Two 200-wide notes at x=0 and x=600 (gap 400: 200 clear between
     // them). A third dropped between them is evenly spaced when its box
     // sits at x=300. Aim the centre 4px off that.
     const a = { id: 'a', type: 'sticky', x: 0, y: 0, width: 200, height: 200 } as Element;
@@ -91,7 +91,7 @@ describe('paletteDragSnapAt', () => {
 
   it('reports guides for the SNAPPED box, not the raw cursor box', () => {
     // A 4px-off box produces no guide of its own; only after the snap do
-    // the shared edges line up — so a guide proves the snapped geometry
+    // the shared edges line up, so a guide proves the snapped geometry
     // was measured.
     const { guides } = paletteDragSnapAt({
       canvasX: 204,

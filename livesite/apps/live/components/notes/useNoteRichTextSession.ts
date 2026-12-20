@@ -50,8 +50,8 @@ export function useNoteRichTextSession({
   });
   const { editorRef, runsRef, paintRuns, placeCaretAtEnd, refreshActive, syncFromDom } = doc;
 
-  // Report the current value up. Every mutation path — typing, a format
-  // apply — leaves `runsRef` authoritative before this runs (syncFromDom
+  // Report the current value up. Every mutation path (typing, a format
+  // apply) leaves `runsRef` authoritative before this runs (syncFromDom
   // reads the DOM back into it; a format action assigns it synchronously
   // and only the repaint is deferred), so there's no DOM read here.
   const report = () => onChange(runsPlainText(runsRef.current), runsRef.current);

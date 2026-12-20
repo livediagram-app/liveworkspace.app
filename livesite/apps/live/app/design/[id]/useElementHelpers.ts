@@ -68,7 +68,7 @@ export function useElementHelpers(opts: {
   // Drag-from-palette drop: a new boxed element centred on an explicit canvas point (the drop
   // position), at its own default size, in the tab's backdrop and theme colours.
   // `edit` puts the new element straight into label editing. Dropping a
-  // sticky is the start of writing on it, not an end in itself — the drag
+  // sticky is the start of writing on it, not an end in itself: the drag
   // said WHERE and WHAT, and the only thing left is the words, so making the
   // user double-click their own fresh note is a step that answers nothing.
   const addBoxedAt = <T extends BoxedElement>(
@@ -137,7 +137,7 @@ export function useElementHelpers(opts: {
 
   // First element in `activeTab.elements` (DOM/z-order) that's in
   // the current selection. Used as the "primary" for toggle setters
-  // (lock, bold, etc.) — read its current value, apply the inverse
+  // (lock, bold, etc.): read its current value, apply the inverse
   // to every selected element. Returns null when nothing is selected.
   const selectionPrimary = (): Element | null => {
     const ids = currentSelectionIds();

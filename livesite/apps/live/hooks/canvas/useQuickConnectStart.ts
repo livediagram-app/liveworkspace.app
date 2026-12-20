@@ -6,7 +6,7 @@ import type { EditorDragApi } from './useEditorDrag.types';
 
 // Quick add + connect Arrow starter (docs/specs/008-canvas/canvas-and-palette.md), lifted out of
 // EditorCanvasHost. Desktop (mouse / pen): make a pinned→free arrow
-// from the picked side's anchor in click-to-place mode — a plain click
+// from the picked side's anchor in click-to-place mode: a plain click
 // then has the endpoint trail the cursor until the next click lands it
 // (a press-drag still works too). Touch: no hover, so it starts a real
 // drag from the picked side's anchor (drop on a shape to connect); a plain
@@ -30,7 +30,7 @@ export function useQuickConnectStart({
     if (e.pointerType === 'touch') {
       // Touch enters a REAL drag, like the desktop press-drag: drag from the +
       // onto another shape and the arrow connects to it. It used to commit a
-      // 50px free stub and return, so a drag had nothing to drag — the arrow
+      // 50px free stub and return, so a drag had nothing to drag: the arrow
       // was already placed before the finger moved.
       //
       // A plain TAP still has to mean something, so the gesture carries a

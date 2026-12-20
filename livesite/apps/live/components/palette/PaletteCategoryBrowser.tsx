@@ -58,7 +58,7 @@ export function useBrowseMemory(): BrowseMemory {
 export const BrowseLayoutContext = createContext<'grid' | 'rail'>('grid');
 
 type Props<T> = {
-  // Breadcrumb root — the tab's own name, so "Icons › People" reads true.
+  // Breadcrumb root: the tab's own name, so "Icons › People" reads true.
   root: string;
   categories: BrowserCategory<T>[];
   // Cross-category search. Owned by the caller because a tool matches on its
@@ -139,7 +139,7 @@ export function PaletteCategoryBrowser<T>({
   // The rail shows the host's group; the drill-in grid starts there and keeps its own, so its breadcrumb can go back
   // to the groups.
   const openId = layout === 'rail' && hostOpenId !== undefined ? hostOpenId : ownOpenId;
-  // One 'Searched' event per mount, on the first keystroke — the same
+  // One 'Searched' event per mount, on the first keystroke: the same
   // engagement-signal pattern as the editor's Search panel.
   const searchedRef = useRef(false);
   const q = query.trim();
@@ -198,7 +198,7 @@ export function PaletteCategoryBrowser<T>({
         </p>
       ) : matches ? (
         // Searching cuts across categories, so it replaces the whole
-        // navigation with one flat grid of hits — a breadcrumb would be lying
+        // navigation with one flat grid of hits: a breadcrumb would be lying
         // about where the results came from.
         matches.length > 0 ? (
           renderItems(matches)

@@ -6,8 +6,8 @@ import { DESIGN_CONVERSION_HEADER } from '@livesite/api-schema';
 // design. The module's header states the rules; nothing checked them.
 //
 // These mock the collaborators on purpose. The assertions are about SEQUENCE
-// and ROLLBACK — did the destination get written before the source was removed,
-// does a failure leave the surviving copy alone — which is what a mock can
+// and ROLLBACK (did the destination get written before the source was removed,
+// does a failure leave the surviving copy alone) which is what a mock can
 // actually prove. Nothing here asserts what a mock returns.
 
 const calls: string[] = [];
@@ -353,8 +353,8 @@ describe('takeCloudOffline (cloud -> offline)', () => {
   });
 
   it('aborts when a tab fails to load, leaving the server copy intact', async () => {
-    // This used to assert the opposite — that the conversion carried on and
-    // deleted the server design — under the name "keeps going … rather than
+    // This used to assert the opposite, that the conversion carried on and
+    // deleted the server design, under the name "keeps going … rather than
     // losing the rest". Carrying on is what loses: the offline record is
     // written from the tabs that survived, the server copy is deleted, and the
     // failed tab's elements exist nowhere. Nothing is recoverable and the user
@@ -377,7 +377,7 @@ describe('takeCloudOffline (cloud -> offline)', () => {
 
 describe('conversions declare themselves to the worker', () => {
   // Both conversions reuse ordinary endpoints, so the worker cannot tell them
-  // from a real delete / a real create unless the request says so — and
+  // from a real delete / a real create unless the request says so, and
   // undeclared it recorded exactly that, telling the owner in danger red that a
   // design they had just moved into this browser was deleted (docs/specs/006-design/offline-mode.md +
   // docs/specs/013-workspace/history.md).

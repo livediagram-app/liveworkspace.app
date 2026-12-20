@@ -30,7 +30,7 @@ const OP_RATE_CAP = 240;
 // which owns the clamp it applies to a hello frame's tabId.
 
 // Hibernation event handler: one inbound frame from one socket. The DO
-// may have just been re-materialized from cold — everything this needs
+// may have just been re-materialized from cold: everything this needs
 // beyond flood control comes from the socket's attachment.
 export function webSocketMessage(
   room: DesignRoom,
@@ -75,7 +75,7 @@ export function webSocketMessage(
     // the Viewer / Editor lie-defence. Both come from the attachment, the
     // only per-session store that survives hibernation. Fields are built
     // explicitly (not spread) and length-clamped so a hostile hello can't
-    // smuggle arbitrary keys or oversize strings into the attachment —
+    // smuggle arbitrary keys or oversize strings into the attachment:
     // see the size note on SessionAttachment.
     const presence = helloPresence(msg.participant, session);
     ws.serializeAttachment({ ...session, presence } satisfies SessionAttachment);
@@ -143,7 +143,7 @@ export function webSocketMessage(
     // Remember the sender's current tab so a future joiner learns it
     // from the presence list (tab-focus ops only fire on a switch, so
     // they're invisible to anyone who joins afterwards). Persisted to
-    // the attachment — in-memory-only would forget everyone's tab on
+    // the attachment: in-memory-only would forget everyone's tab on
     // the next hibernation and mis-place peers for every later joiner.
     // The live relay below still drives real-time updates for peers
     // already connected.

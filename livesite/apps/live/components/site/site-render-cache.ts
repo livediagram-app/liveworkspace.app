@@ -8,6 +8,7 @@ import {
   articlesForPostPage,
   CONNECTED_KINDS,
   connectedCss,
+  DARK_CLASS,
   pageSections,
   postHtml,
   postsBase,
@@ -88,23 +89,39 @@ const sharedCache = new WeakMap<Site['theme'], string>();
 
 const ALL_CONNECTED = Object.keys(CONNECTED_KINDS) as ConnectedSectionKind[];
 
+/** Whether the frames draw the dark palette: the theme has Dark Mode for Visitors, and it is Always or the preview's
+ *  switch is on Dark. */
+export function framesDark(theme: Site['theme'], scheme: 'light' | 'dark'): boolean {
+  const mode = theme.darkMode ?? 'off';
+  return mode === 'always' || (mode === 'system' && scheme === 'dark');
+}
+
 /** A page as the editor draws it: header, the page's sections, footer; on a post page, its first post after the
  *  header. */
 export function renderEditorPage(
   site: Site,
   pageId: string,
   connected: ConnectedReads = NO_READS,
+  scheme: 'light' | 'dark' = 'light',
 ): EditorPageRender {
   let shared = sharedCache.get(site.theme);
   if (shared === undefined) {
     // Every connected kind's rules: small, and a section connected later draws without a new sheet.
-    shared = `${siteSharedCss(site, { motion: false })}\n${connectedCss(ALL_CONNECTED)}`;
+    shared = `${siteSharedCss(site, { motion: false, editor: true })}\n${connectedCss(ALL_CONNECTED)}`;
     sharedCache.set(site.theme, shared);
   }
   const sections = pageSections(site, pageId).map((s) => renderSection(site, s, pageId, connected));
   const post = postOf(site, pageId, connected);
   if (post) sections.splice(sections[0]?.kind === 'header' ? 1 : 0, 0, post);
-  return { open: rootOpenTag(site.theme), shared, sections };
+  return {
+    open: rootOpenTag(
+      site.theme,
+      framesDark(site.theme, scheme) ? DARK_CLASS : '',
+      site.settings.language,
+    ),
+    shared,
+    sections,
+  };
 }
 
 const postCache = new WeakMap<object, RenderedSection>();

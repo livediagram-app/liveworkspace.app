@@ -34,7 +34,7 @@ describe('HELP_ARTICLES deep links resolve to a real help page', () => {
 
 describe('every key earns its place', () => {
   // docs/specs/018-help/contextual-help-links.md pairs the two halves: "new placements reuse HelpArticleLink + a
-  // HELP_ARTICLES key". A key with no surface is half a placement — it looks
+  // HELP_ARTICLES key". A key with no surface is half a placement: it looks
   // like the editor links that article when nothing does, and the existing
   // test above passes happily because the PATH is fine.
   //
@@ -46,8 +46,8 @@ describe('every key earns its place', () => {
   // constants went.
   //
   // Matching on the key as a QUOTED STRING is deliberate. Surfaces spell it
-  // three ways — `article="x"`, `article: 'x'` in the Explorer's pane config,
-  // and `article={cond ? 'x' : 'y'}` — so keying off the prop name would miss
+  // three ways: `article="x"`, `article: 'x'` in the Explorer's pane config,
+  // and `article={cond ? 'x' : 'y'}`, so keying off the prop name would miss
   // one, and matching a bare identifier lets an unrelated word vouch for a
   // key: `lanes` is also a palette category id, which is exactly how it sat
   // here unused. A coincidental quoted string elsewhere could still vouch for

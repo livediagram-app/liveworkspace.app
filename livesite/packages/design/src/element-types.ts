@@ -94,7 +94,7 @@ export type ShapeElement = {
   // Acts As > Container (livediagram/docs/specs/009-elements/container-shapes.md): a closed shape that holds what sits inside it,
   // as a frame does. Absent = off. Read through `holdsAsContainer`.
   container?: boolean;
-  // Registry key for a `sticker` shape's art (docs/specs/010-palette/stickers.md) — e.g.
+  // Registry key for a `sticker` shape's art (docs/specs/010-palette/stickers.md), e.g.
   // 'emoji-thumbs-up', 'badge-blocked'. Only meaningful when
   // `shape === 'sticker'`; the entry resolves in the sticker catalogue
   // (@liveworkspace/icons), and an unknown key renders nothing rather than
@@ -163,7 +163,7 @@ export type ShapeElement = {
   textItalic?: boolean;
   textUnderline?: boolean;
   textStrikethrough?: boolean;
-  // Font-family id (see ../packages/model-core/src/fonts.ts — e.g. 'inter', 'caveat').
+  // Font-family id (see ../packages/model-core/src/fonts.ts, e.g. 'inter', 'caveat').
   // Unset = inherit the tab's font (Tab.font), which itself falls back to
   // the editor default. Stored as a stable id and mapped to a CSS stack
   // at render time so saved designs round-trip independent of the
@@ -191,7 +191,7 @@ export type ShapeElement = {
   // shape's `fillColor` alone, so an intrinsic fill survives a theme
   // change the way a sticky note keeps its amber. Used by template
   // scaffolds whose fills carry meaning that a single theme element-fill
-  // would erase — e.g. the Gantt chart's per-milestone bar colours,
+  // would erase, e.g. the Gantt chart's per-milestone bar colours,
   // which must stay distinct so the timeline reads as separate tasks.
   // Stroke + text still theme normally.
   themeLockFill?: boolean;
@@ -310,7 +310,7 @@ export type ShapeElement = {
   codeWrap?: boolean;
   // Page masthead (docs/specs/009-elements/page-element.md): the fixed heading + subtitle above the body.
   // Meaningful on the 'page' kind, and reused by two web components
-  // (docs/specs/009-elements/web-components-and-no-groups.md) for the same job — a single-line heading beside the
+  // (docs/specs/009-elements/web-components-and-no-groups.md) for the same job: a single-line heading beside the
   // multi-line label: a banner's subtitle (`pageSubtitle`) and a callout's
   // heading (`pageTitle`). Bounded in validate.ts.
   //
@@ -429,7 +429,7 @@ export type TextElement = {
   // Who added it, when a Participant did (docs/specs/013-workspace/share-roles.md "What a Participant changes"):
   // the server-derived adder key the room stamped. Absent on everything an Editor added. Never set by a client.
   addedBy?: string;
-  // Layer membership (docs/specs/006-design/layers.md) — see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -450,7 +450,7 @@ export type TextElement = {
   textItalic?: boolean;
   textUnderline?: boolean;
   textStrikethrough?: boolean;
-  // Font-family id (see ../packages/model-core/src/fonts.ts — e.g. 'inter', 'caveat').
+  // Font-family id (see ../packages/model-core/src/fonts.ts, e.g. 'inter', 'caveat').
   // Unset = inherit the tab's font (Tab.font), which itself falls back to
   // the editor default. Stored as a stable id and mapped to a CSS stack
   // at render time so saved designs round-trip independent of the
@@ -566,7 +566,7 @@ export type TableCellStyle = {
 export type TableElement = {
   id: ElementId;
   type: 'table';
-  // Layer membership (docs/specs/006-design/layers.md) — see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -585,7 +585,7 @@ export type TableElement = {
   zebra?: boolean;
   // The table look this was painted with (docs/specs/010-palette/style-presets.md), if any: the id of a
   // `tableColorPresets` entry. Stored for the same reason a shape stores
-  // `colorPreset` — the colours below are resolved values, so without the id a
+  // `colorPreset`: the colours below are resolved values, so without the id a
   // theme change cannot tell "the theme's Banded" from four hand-picked
   // colours, and the table strands on the old theme. Cleared the moment any of
   // those colours (or the banding) is set by hand.
@@ -616,7 +616,7 @@ export type TableElement = {
   label?: string;
   locked?: boolean;
   // Text controls apply to every cell uniformly (a table is one styled
-  // grid, not per-cell formatting — that can come later).
+  // grid, not per-cell formatting: that can come later).
   textSize?: TextSize;
   textAlignX?: TextAlignX;
   textAlignY?: TextAlignY;
@@ -624,7 +624,7 @@ export type TableElement = {
   textItalic?: boolean;
   textUnderline?: boolean;
   textStrikethrough?: boolean;
-  // Font-family id (see ../packages/model-core/src/fonts.ts — e.g. 'inter', 'caveat').
+  // Font-family id (see ../packages/model-core/src/fonts.ts, e.g. 'inter', 'caveat').
   // Unset = inherit the tab's font (Tab.font), which itself falls back to
   // the editor default. Stored as a stable id and mapped to a CSS stack
   // at render time so saved designs round-trip independent of the
@@ -684,7 +684,7 @@ export type StickyElement = {
   type: 'sticky';
   // Who added it, when a Participant did: see TextElement.addedBy.
   addedBy?: string;
-  // Layer membership (docs/specs/006-design/layers.md) — see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -694,7 +694,7 @@ export type StickyElement = {
   height: number;
   label?: string;
   locked?: boolean;
-  // One size for life — see ShapeElement.fixedSize / isFixedSizeElement.
+  // One size for life: see ShapeElement.fixedSize / isFixedSizeElement.
   fixedSize?: boolean;
   textSize?: TextSize;
   textAlignX?: TextAlignX;
@@ -707,7 +707,7 @@ export type StickyElement = {
   textItalic?: boolean;
   textUnderline?: boolean;
   textStrikethrough?: boolean;
-  // Font-family id (see ../packages/model-core/src/fonts.ts — e.g. 'inter', 'caveat').
+  // Font-family id (see ../packages/model-core/src/fonts.ts, e.g. 'inter', 'caveat').
   // Unset = inherit the tab's font (Tab.font), which itself falls back to
   // the editor default. Stored as a stable id and mapped to a CSS stack
   // at render time so saved designs round-trip independent of the
@@ -781,7 +781,7 @@ export type StickyElement = {
 export type ImageElement = {
   id: ElementId;
   type: 'image';
-  // Layer membership (docs/specs/006-design/layers.md) — see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -800,7 +800,7 @@ export type ImageElement = {
   naturalHeight?: number;
   // How the bitmap fills its box. Defaults to 'contain' (the whole image
   // shows, letterboxed) which suits screenshots / diagrams. 'cover' fills the
-  // box (cropping) — used by the hero + avatar (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/web-components-and-no-groups.md) so a
+  // box (cropping): used by the hero + avatar (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/web-components-and-no-groups.md) so a
   // photo fills the area / circle rather than letterboxing.
   objectFit?: 'cover' | 'contain';
   // Where the empty frame's face (No image yet and its Select Image button) sits, as fractions of the box: set by a
@@ -847,7 +847,7 @@ export type ImageElement = {
   textItalic?: boolean;
   textUnderline?: boolean;
   textStrikethrough?: boolean;
-  // Font-family id (see ../packages/model-core/src/fonts.ts — e.g. 'inter', 'caveat').
+  // Font-family id (see ../packages/model-core/src/fonts.ts, e.g. 'inter', 'caveat').
   // Unset = inherit the tab's font (Tab.font), which itself falls back to
   // the editor default. Stored as a stable id and mapped to a CSS stack
   // at render time so saved designs round-trip independent of the
@@ -900,7 +900,7 @@ export type ImageElement = {
 export type FreehandElement = {
   id: ElementId;
   type: 'freehand';
-  // Layer membership (docs/specs/006-design/layers.md) — see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -919,7 +919,7 @@ export type FreehandElement = {
   // renderer adds `Z` + a fill; open paths render stroke-only.
   closed: boolean;
   // Highlighter strokes (docs/specs/008-canvas/highlighter.md): the renderers swap the border
-  // presets for the marker recipe — a wide round stroke, translucent
+  // presets for the marker recipe, a wide round stroke, translucent
   // multiply blend, never filled. The stroke colour stays
   // user-overridable; the recipe owns translucency.
   pen?: 'highlighter';
@@ -955,7 +955,7 @@ export type FreehandElement = {
   textItalic?: boolean;
   textUnderline?: boolean;
   textStrikethrough?: boolean;
-  // Font-family id (see ../packages/model-core/src/fonts.ts — e.g. 'inter', 'caveat').
+  // Font-family id (see ../packages/model-core/src/fonts.ts, e.g. 'inter', 'caveat').
   // Unset = inherit the tab's font (Tab.font), which itself falls back to
   // the editor default. Stored as a stable id and mapped to a CSS stack
   // at render time so saved designs round-trip independent of the
@@ -1022,7 +1022,7 @@ export type PathNode = PathPoint & {
 export type PathElement = {
   id: ElementId;
   type: 'path';
-  // Layer membership (docs/specs/006-design/layers.md) — see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -1082,14 +1082,14 @@ export type PathElement = {
 // glyph: hover it to read its `note` floating above the canvas, click it to
 // edit the note. It is a boxed element so it flows through every generic
 // path (selection, drag, layering, lock, group, link, colours, comments,
-// the note feature), but it does NOT resize (no handles) — it stays a tidy
+// the note feature), but it does NOT resize (no handles): it stays a tidy
 // marker. There is no inline label; the content lives entirely in `note`.
 // The shared boxed fields are declared (mostly always-undefined here) so the
 // union code paths compile without per-type guards, mirroring ImageElement.
 export type AnnotationElement = {
   id: ElementId;
   type: 'annotation';
-  // Layer membership (docs/specs/006-design/layers.md) — see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -1130,7 +1130,7 @@ export type AnnotationElement = {
   action?: ElementAction;
   // Shared boxed-element fields that the generic union code paths (format
   // painter, geometry, search) read uniformly. An annotation doesn't expose
-  // UI for these — it's a fixed, non-rotating marker with no inline text —
+  // UI for these (it's a fixed, non-rotating marker with no inline text)
   // so they stay undefined in practice; declared for parity the same way
   // ImageElement / TableElement declare their always-undefined text fields.
   rotation?: number;
@@ -1167,7 +1167,7 @@ export type AnnotationElement = {
 // The unfurl endpoint also returns siteName + description, but nothing
 // draws them, so they aren't cached onto the element or persisted.
 export type LinkCardMeta = {
-  // The URL this metadata was fetched for — guards against showing stale
+  // The URL this metadata was fetched for: guards against showing stale
   // preview after the link changes.
   url: string;
   title?: string;
@@ -1178,7 +1178,7 @@ export type LinkCardMeta = {
 export type LinkCardElement = {
   id: ElementId;
   type: 'link-card';
-  // Layer membership (docs/specs/006-design/layers.md) — see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -1229,7 +1229,7 @@ export type LinkCardElement = {
   // renders exactly as it always did.
   noteRich?: TextRun[];
   // Declared for the generic union code paths (format painter, geometry,
-  // search), unused by the card UI — mirrors AnnotationElement.
+  // search), unused by the card UI: mirrors AnnotationElement.
   padding?: Padding;
   textSize?: TextSize;
   textAlignX?: TextAlignX;
@@ -1249,11 +1249,11 @@ export type LinkCardElement = {
 // sets the link with the normal element-link UI.
 //
 // Aspect-locked to 16:9 on resize (`aspectLocked` defaults true from
-// createVideo) — a stretched video frame is never what anyone wants.
+// createVideo): a stretched video frame is never what anyone wants.
 export type VideoElement = {
   id: ElementId;
   type: 'video';
-  // Layer membership (docs/specs/006-design/layers.md) — see ShapeElement.layerId.
+  // Layer membership (docs/specs/006-design/layers.md): see ShapeElement.layerId.
   layerId?: string;
   // An element of an open component edit session (docs/specs/009-elements/components.md "Editing the main").
   componentMember?: ComponentMember;
@@ -1264,7 +1264,7 @@ export type VideoElement = {
   // Which provider this embed was created FOR (docs/specs/009-elements/embed-providers.md). A creation-time
   // hint only: it names the empty state and the link dialog, so a Figma embed
   // says "Add a Figma link" rather than something generic. The link itself
-  // stays authoritative — paste a Vimeo URL into one made from the Figma tile
+  // stays authoritative: paste a Vimeo URL into one made from the Figma tile
   // and it renders Vimeo, because refusing a link that plainly works would be
   // pedantry.
   embedProvider?: EmbedProvider;
@@ -1324,7 +1324,7 @@ export type VideoElement = {
   // renders exactly as it always did.
   noteRich?: TextRun[];
   // Declared for the generic union code paths (format painter, geometry,
-  // search), unused by the card UI — mirrors AnnotationElement.
+  // search), unused by the card UI: mirrors AnnotationElement.
   padding?: Padding;
   textSize?: TextSize;
   textAlignX?: TextAlignX;
@@ -1336,7 +1336,7 @@ export type VideoElement = {
   font?: string;
 };
 
-// Does this element take a TYPED label — i.e. is dropping one an invitation
+// Does this element take a TYPED label, i.e. is dropping one an invitation
 // to start writing? True for the paper-and-text kinds (sticky, shape, text,
 // icon), false for the ones whose face is a picture or a control the user
 // configures instead of writes: a sticker is artwork, so opening a text caret

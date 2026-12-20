@@ -8,7 +8,7 @@ import {
 
 // These tests run in the `node` environment (no `window`), which is
 // exactly the static-export / SSR code path. Every accessor must
-// degrade to a safe no-op rather than throwing — that's the contract
+// degrade to a safe no-op rather than throwing: that's the contract
 // `safeLocalStorage()` exists to guarantee (see the module header).
 describe('local-identity SSR-safety (no window)', () => {
   it('getGuestSelfId returns null when storage is unavailable', () => {

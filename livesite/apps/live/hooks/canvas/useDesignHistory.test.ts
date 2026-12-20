@@ -219,7 +219,7 @@ describe('historyCancel (Escape aborts an in-flight gesture)', () => {
     const out = historyCancel(start);
     expect(out.present[0]!.name).toBe('before');
     expect(out.past).toEqual([]);
-    // Unlike undo, nothing lands on the redo side — and the existing
+    // Unlike undo, nothing lands on the redo side, and the existing
     // redo stack survives (the checkpoint never cleared it... it did,
     // but cancel itself must not invent entries).
     expect(out.future).toEqual([t('redoable')]);

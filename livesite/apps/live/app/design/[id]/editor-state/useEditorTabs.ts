@@ -169,7 +169,7 @@ export function useEditorTabs({
     sessionShareCode,
   });
 
-  // Mark the participant's name as "confirmed" — they explicitly
+  // Mark the participant's name as "confirmed": they explicitly
   // dismissed at least one modal that prompted for it. Persisted in
   // localStorage so a returning visitor isn't re-prompted, and clears
   // the in-memory flag so the modal closes immediately.

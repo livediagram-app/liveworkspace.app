@@ -40,7 +40,7 @@ export type EditorDragDeps = {
   canMove?: (el: Element) => boolean;
   canResize?: (el: Element) => boolean;
   // Elements on a hidden or locked layer (docs/specs/006-design/layers.md): every gesture
-  // starter treats them as inert — no select, no drag, no new arrow.
+  // starter treats them as inert, no select, no drag, no new arrow.
   layerInertIds: Set<string>;
   // Modal interaction state. When format-painter is active, a click
   // on an element applies the format instead of dragging. The drag
@@ -49,7 +49,7 @@ export type EditorDragDeps = {
   applyFormatFromSource: (targetId: string) => void;
   // The persistent Format canvas tool is active. A click on an element
   // picks it as the paint source (first click) or paints the armed
-  // source's style onto it and stays armed (subsequent clicks) — instead
+  // source's style onto it and stays armed (subsequent clicks), instead
   // of selecting / dragging. `setFormatSourceId` arms the source.
   formatToolActive: boolean;
   setFormatSourceId: (id: string | null) => void;

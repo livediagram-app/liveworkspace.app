@@ -14,7 +14,7 @@ import {
 // (ephemeral: unordered, no seq, allowed from a view-role sender) or mutation
 // (sequenced, logged for reconnect catch-up, edit-role only). The mutation
 // branch is the FALL-THROUGH, so an op kind nobody classified is silently
-// treated as a mutation — and that is not a hypothetical: `viewport` shipped
+// treated as a mutation, and that is not a hypothetical: `viewport` shipped
 // missing from the presence list, and because the editor publishes it on every
 // pan at 10 Hz, about 26 seconds of one person scrolling filled all 256 slots of
 // the catch-up log with camera positions and pushed the replay floor past every
@@ -25,7 +25,7 @@ import {
 // The room's own suite can only check the dangerous direction (no mutation kind
 // sitting in the presence set) because both lists are its own. This checks the
 // direction that let `viewport` through, which needs the third list: the kinds
-// the EDITOR actually speaks. Reading them off the source is deliberate — the
+// the EDITOR actually speaks. Reading them off the source is deliberate: the
 // alternative is another hand-kept list, and a copy can only prove it agrees
 // with itself.
 
@@ -75,7 +75,7 @@ describe('room op vocabulary', () => {
     // `share-revoked` arrives from the worker's /broadcast and the room refuses
     // it from a client socket (a peer could otherwise force-redirect everyone
     // out of the session). So the editor must listen for it and must not emit
-    // it — an emit would be a dropped frame at best and a forgery attempt at
+    // it: an emit would be a dropped frame at best and a forgery attempt at
     // worst.
     const source = handlerSource();
     for (const kind of SYSTEM_OP_KINDS) {

@@ -12,7 +12,7 @@ import { track } from '@/lib/telemetry';
 //     shared installClientErrorTracking (`Uncaught.<Page>.<ErrorName>`,
 //     capped per type per page load);
 //   - the api-client's failure choke points, via setApiErrorReporter
-//     (lib/api can't import lib/telemetry itself — import cycle — so the
+//     (lib/api can't import lib/telemetry itself (import cycle), so the
 //     wiring happens here, mirroring setTokenProvider). The api client
 //     builds the type (`Http<status>.<Action>`, `Network.<Method>.<Route>`;
 //     see lib/api/error-report.ts), capped per type per page load the same way.

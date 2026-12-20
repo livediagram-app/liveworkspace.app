@@ -38,12 +38,12 @@ import {
 //     and the user's border-radius control would do nothing.
 export function isSvgRenderedShape(kind: ShapeKind): boolean {
   // An unknown / off-vocabulary kind (e.g. a stray "rectangle" from an external
-  // source — the ShapeSvgOverlay has no case for it and would draw nothing) is
+  // source; the ShapeSvgOverlay has no case for it and would draw nothing) is
   // routed to the plain HTML box path instead, so it renders a square box rather
   // than an invisible node. Valid kinds keep their existing routing.
   if (!SHAPE_KINDS.has(kind)) return false;
   // A page (docs/specs/009-elements/page-element.md) is a plain rectangle with a fill and a border, so it
-  // belongs on the CSS box path with square — the SVG overlay has no case for
+  // belongs on the CSS box path with square: the SVG overlay has no case for
   // it and would draw an invisible element. This predicate is allow-BY-DEFAULT,
   // so a new CSS-drawn kind left off it renders as a transparent nothing.
   return (
@@ -91,7 +91,7 @@ export function ShapeSvgOverlay({
   // wrapper. Undefined for the draw preview and unanimated elements.
   animation?: ShapeSvgAnimation;
 }) {
-  // Gradient / trace / pulse-glow plumbing (docs/specs/008-canvas/canvas-and-palette.md) — see
+  // Gradient / trace / pulse-glow plumbing (docs/specs/008-canvas/canvas-and-palette.md): see
   // useShapeSvgAnimation.
   const { effectiveFill, gradientDefs, effect } = useShapeSvgAnimation(animation, fill);
   // The geometry lives in the shared table (@livesite/design

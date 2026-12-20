@@ -38,7 +38,7 @@ import { textResult, type StructuredValue, type ToolResult } from './tool-helper
 // Prefetch the bytes of every image element on the tab and return a
 // resolveImageHref that inlines them as data URIs, so the render shows the real
 // picture instead of a placeholder (docs/specs/015-api/mcp-server.md §5). resvg (WASM) can't fetch, so
-// the bytes must be inlined. Owner-authed via the caller's token — the same
+// the bytes must be inlined. Owner-authed via the caller's token: the same
 // GET /api/images/:id the app uses. The shared embedder reads them in document
 // order within the preview's budget (./preview-budget.ts); any failure
 // (missing, too big, past the budget, error) skips that image and the

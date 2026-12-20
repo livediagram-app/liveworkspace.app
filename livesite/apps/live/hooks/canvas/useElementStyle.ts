@@ -1,15 +1,15 @@
 // Element styling / layering actions, lifted out of editor-page.tsx.
 // Every handler here mutates a field (or fields) on the *current
-// selection* — single-selected element or the whole multi-select
+// selection*: single-selected element or the whole multi-select
 // bag, resolved through `currentSelectionIds`. They share one shape:
 // read the selection ids, bail when empty, then `commit` (or, for the
 // debounced colour / opacity edits, `commitTabs` + a scheduled log
 // entry).
 //
 // What's deliberately NOT here:
-// - Structural ops (duplicate, group, delete, marquee) — those touch
+// - Structural ops (duplicate, group, delete, marquee): those touch
 //   selection-mode state + navigation and stay in the page.
-// - Link actions + followLink — link picker domain.
+// - Link actions + followLink: link picker domain.
 //
 // Colour + opacity setters bypass `commit` on purpose: they fire on
 // every drag tick of a colour / slider control, so they write via
@@ -49,7 +49,7 @@ type EditorElementStyleDeps = {
   // selection expands to its group members; multi-select returns the
   // marquee bag). Empty set = nothing selected.
   currentSelectionIds: () => Set<string>;
-  // The "primary" element of the selection — the one whose current
+  // The "primary" element of the selection: the one whose current
   // value the toggles read to decide the next state (so a partially
   // applied group all jumps the same way).
   selectionPrimary: () => Element | null;
@@ -58,7 +58,7 @@ type EditorElementStyleDeps = {
   // directly.
   // Read when a setter runs (docs/specs/008-canvas/blueprints/selection-store.md).
   readSelection: () => Selection;
-  // The active tab — read for its theme (resetColors) and id.
+  // The active tab: read for its theme (resetColors) and id.
   activeTab: Tab;
   activeId: string;
   // True when edits are disallowed (read-only role / locked tab). The
@@ -120,7 +120,7 @@ export function useElementStyle(deps: EditorElementStyleDeps) {
     activeTab,
   });
 
-  // The debounced colour / opacity policy + Reset-to-theme — see
+  // The debounced colour / opacity policy + Reset-to-theme: see
   // useColorStyleSetters (the fifth setter sibling).
   const colorStyle = useColorStyleSetters({
     currentSelectionIds,
@@ -242,7 +242,7 @@ export function useElementStyle(deps: EditorElementStyleDeps) {
     commit((els) => els.map((el) => (ids.has(el.id) ? withoutAnimations(el) : el)));
     track('Element', 'Changed', 'Animation');
   };
-  // Per-icon glyph animation (docs/specs/008-canvas/canvas-and-palette.md), gated to icon shapes — its own set
+  // Per-icon glyph animation (docs/specs/008-canvas/canvas-and-palette.md), gated to icon shapes: its own set
   // instead of the boxed-element animation. The animation + its loop speed
   // differ only in the patched field, so they share one body.
   const setIconFieldSelected = (patch: Partial<ShapeElement>) => {

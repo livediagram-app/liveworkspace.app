@@ -24,7 +24,7 @@ describe('shareUrl', () => {
 
   it('escapes the code rather than pasting it into the query raw', () => {
     // Share codes are minted server-side, so this is defence rather than a
-    // live bug — but the value lands in a URL a model may hand to a user, and
+    // live bug, but the value lands in a URL a model may hand to a user, and
     // an unescaped `&` would silently truncate the code.
     expect(shareUrl({}, 'a&b=c')).toBe('https://www.livesite.app/design/shared?s=a%26b%3Dc');
     expect(shareUrl({}, 'a b')).toBe('https://www.livesite.app/design/shared?s=a%20b');
