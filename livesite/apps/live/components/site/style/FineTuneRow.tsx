@@ -39,7 +39,7 @@ export function FineTuneRow({
       </span>
       <span
         aria-hidden
-        className="text-slate-400 transition-transform duration-micro group-hover/row:translate-x-0.5 motion-reduce:transition-none dark:text-slate-500"
+        className="text-slate-400 transition-transform duration-micro group-hover/row:translate-x-0.5 motion-reduce:transition-none dark:text-slate-400"
       >
         <Chevron />
       </span>

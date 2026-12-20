@@ -336,7 +336,7 @@ function PageRow({
       >
         <span
           aria-hidden
-          className={`flex shrink-0 ${open ? 'text-cyan-700 dark:text-cyan-300' : home ? 'text-cyan-700 dark:text-cyan-300' : 'text-slate-400 dark:text-slate-500'}`}
+          className={`flex shrink-0 ${open ? 'text-cyan-700 dark:text-cyan-300' : home ? 'text-cyan-700 dark:text-cyan-300' : 'text-slate-400 dark:text-slate-400'}`}
         >
           <Icon />
         </span>
@@ -381,7 +381,7 @@ function RowState({ hidden, navIndex }: { hidden: boolean; navIndex: number | nu
       >
         <span
           data-row-hidden=""
-          className="flex size-6 shrink-0 items-center justify-center text-slate-400 dark:text-slate-500"
+          className="flex size-6 shrink-0 items-center justify-center text-slate-400 dark:text-slate-400"
         >
           <EyeOff />
         </span>
