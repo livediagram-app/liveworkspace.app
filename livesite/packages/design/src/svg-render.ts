@@ -58,6 +58,7 @@ export {
 } from '@liveworkspace/element-model/svg-render-arrows';
 import type { BoxedElement, Element, Tab } from './index';
 import { layerBands, layerOpacityOf, visibleLayerElements } from './layers';
+import { isSectionThreadHost } from './site/section-threads';
 // Element drop shadows (docs/specs/008-canvas/element-shadows.md): gate + deterministic filter defs.
 import {
   shadowFilterId,
@@ -257,8 +258,9 @@ export function renderElementsToSvg(
 ): string {
   const frame = opts.frame;
   const padding = frame ? 0 : (opts.padding ?? EXPORT_PADDING);
+  // A section's comment host is never drawn (docs/specs/006-design/design-snapshots.md "Site tabs").
   const visible = visibleLayerElements(tab.elements, tab.layers).filter(
-    (el) => !frame || frame.reaches(el, tab.elements),
+    (el) => !isSectionThreadHost(el) && (!frame || frame.reaches(el, tab.elements)),
   );
   // Shapes something sits on keep a solid fill under Sketch (sketch-backdrop.ts), as on the canvas.
   const backdrops = sketchBackdropIds(visible, tab.finish);
@@ -304,9 +306,9 @@ export function renderElementsToSvg(
   // A wireframe page's elements are cut to its screen, its system bars over them (withinPageFrame).
   const bandsStart = parts.length;
   for (const band of layerBands(tab.elements, tab.layers)) {
-    const shown = frame
-      ? band.elements.filter((el) => frame.reaches(el, tab.elements))
-      : band.elements;
+    const shown = band.elements.filter(
+      (el) => !isSectionThreadHost(el) && (!frame || frame.reaches(el, tab.elements)),
+    );
     const inner = shown.map((el) =>
       el.type === 'arrow'
         ? svgArrow(el, tab.elements, surface, tab.font, labels, undefined, visible, bg, tab.finish)

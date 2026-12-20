@@ -1,6 +1,7 @@
 // Tab stats (docs/specs/013-workspace/explorer-details-view.md "Where the numbers come from"): what
 // the Explorer's Details view sums over a design, counted the same way by the api (every tab
 // write, the backfill) and by the browser (designs saved only in this browser).
+import { drawnCount } from './drawn-count';
 import { opensInOf, type EditorMode } from './editor-mode';
 
 export type TabStats = {
@@ -12,6 +13,8 @@ export type TabStats = {
 
 // The parts of a stored tab body the stats read.
 type TabStatsBody = {
+  form?: unknown;
+  site?: unknown;
   kind?: string;
   opensIn?: string;
   layers?: unknown;
@@ -42,7 +45,8 @@ export function tabStatsOf(body: TabStatsBody, data: string): TabStats {
   }
   return {
     mode: opensInOf(body),
-    elementCount: elements.length,
+    // What it draws, as `tabs.element_count` counts it (a swap writes this as the tab's count): a site tab's sections.
+    elementCount: drawnCount(body),
     commentCount,
     dataBytes: encoder.encode(data).length,
   };

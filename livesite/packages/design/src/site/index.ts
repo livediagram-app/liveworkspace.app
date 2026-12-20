@@ -19,6 +19,7 @@ export * from './render-art';
 export * from './render-css';
 export * from './render-html';
 export * from './render-page';
+export * from './site-thumbnail';
 export * from './connected';
 export * from './connected-html';
 export * from './connected-docs';

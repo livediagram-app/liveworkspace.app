@@ -34,6 +34,10 @@ import { imageRefIds } from '@liveworkspace/api-kit/image-refs';
 import { redactTabForCommunity } from '@liveworkspace/community/app';
 import { readComponentsById } from './db/components';
 import { resolvePage } from '@livesite/edit-operations';
+import { siteThumbnailSvg, type Site } from '@livesite/design/site';
+import { pictureAddresses } from '@livesite/site-build';
+import { bytesToBase64 } from '@livesite/api-schema';
+import { parsePictureAddress } from '@liveworkspace/media';
 import { mediaClient } from './media';
 import type { DesignEnv } from './types';
 
@@ -173,6 +177,18 @@ async function renderTabBodyToSvg(
   } catch {
     return null;
   }
+  // A site tab draws its home page, whatever elements (its comment hosts) it holds (design-snapshots.md "Site tabs").
+  if (parsed.site && typeof parsed.site === 'object') {
+    const site = parsed.site;
+    try {
+      const pictures = await loadSitePictures(env, liveDoc.id, site);
+      return siteThumbnailSvg(site, { resolvePicture: (src) => pictures.get(src) });
+    } catch (error) {
+      // A stored site the renderer can't draw is nothing to draw: the Explorer shows the item's icon.
+      console.warn('[thumbnail] site unreadable', { designId: liveDoc.id, error: String(error) });
+      return null;
+    }
+  }
   if (!Array.isArray(parsed.elements)) return null;
   await stampUnknownCount(env, body, drawnCount(parsed), opts);
   if (parsed.elements.length === 0) return null;
@@ -212,6 +228,42 @@ async function renderTabBodyToSvg(
     resolveStickerArt,
   };
   return firstPage ? renderPageToSvg(tab, firstPage, drawWith) : renderElementsToSvg(tab, drawWith);
+}
+
+// A site's own uploaded pictures (`/api/images/<id>` addresses) as data URLs, keyed by address, for its picture: only
+// those the design may serve, in the site's order, under the same budget as image elements. Any other address (the
+// web's) is left out and draws as its art.
+async function loadSitePictures(
+  env: DesignEnv,
+  designId: string,
+  site: Site,
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const media = mediaClient(env);
+  if (!media) return out;
+  let addresses: string[];
+  try {
+    addresses = pictureAddresses(site);
+  } catch {
+    return out;
+  }
+  const own = addresses
+    .filter((a) => a.startsWith('/') && a.includes('/api/images/'))
+    .map((address) => ({ address, id: parsePictureAddress(address)?.imageId ?? null }))
+    .filter((p): p is { address: string; id: string } => !!p.id);
+  if (own.length === 0) return out;
+  const servable = await servableImageIds(env, designId, [...new Set(own.map((p) => p.id))]);
+  let spent = 0;
+  for (const { address, id } of own) {
+    if (!servable.has(id)) continue;
+    const object = await media.bytes(id).catch(() => null);
+    if (!object?.body) continue;
+    const bytes = new Uint8Array(await new Response(object.body).arrayBuffer());
+    if (spent + bytes.byteLength > IMAGE_EMBED_BUDGET_BYTES) break;
+    spent += bytes.byteLength;
+    out.set(address, `data:${object.contentType};base64,${bytesToBase64(bytes)}`);
+  }
+  return out;
 }
 
 // Read each image element's bytes from the media service and return them keyed by imageId
