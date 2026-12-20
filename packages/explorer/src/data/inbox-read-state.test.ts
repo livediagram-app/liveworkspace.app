@@ -71,4 +71,34 @@ describe('useInboxReadMarks', () => {
       { read: [{ key: 'b', at: 20 }] },
     ]);
   });
+
+  // The index keeps the last change it is given (Undo deletes the row a Done set), so a Done then Undo must reach it
+  // in that order even when the first send is slower than the second.
+  it('sends each change only after the one before it has landed', async () => {
+    const landed: unknown[] = [];
+    const releases: (() => void)[] = [];
+    const markInbox = vi.fn(
+      (change: unknown) =>
+        new Promise<void>((resolve) => {
+          releases.push(() => {
+            landed.push(change);
+            resolve();
+          });
+        }),
+    );
+    const client = { markInbox } as never;
+    const index = { before: 0, at: {} };
+    const { result } = renderHook(() => useInboxReadMarks(client, index, true, 1));
+    act(() => result.current.markDone([{ key: 'a', at: 10 }]));
+    act(() => result.current.markUndone(['a']));
+    await waitFor(() => expect(markInbox).toHaveBeenCalledTimes(1));
+    // The Undo is not sent while the Done is still on its way.
+    await new Promise((r) => setTimeout(r, 5));
+    expect(markInbox).toHaveBeenCalledTimes(1);
+    releases[0]!();
+    await waitFor(() => expect(markInbox).toHaveBeenCalledTimes(2));
+    releases[1]!();
+    await waitFor(() => expect(landed).toHaveLength(2));
+    expect(landed).toEqual([{ done: [{ key: 'a', at: 10 }] }, { undone: ['a'] }]);
+  });
 });

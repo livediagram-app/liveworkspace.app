@@ -109,6 +109,9 @@ steps, the saver's time zone, and whether its changes may start other rules. An 
 - **Scheduled** reads its time as a clock ("at 9:00", "at 17:30"), and its two named times as words: "at
   Midnight" for 0:00 and "at Noon" for 12:00.
 - **Not Edited For** fires once each time the item goes that long untouched, not daily while it stays untouched.
+- A step panel's whole-number field (Not Edited For's days, a date's Today ± days) keeps what is typed: a cleared
+  field stays clear and a minus typed first stays, a number past its range is held at the end, and leaving the field
+  shows the saved number again.
 - **Incoming Webhook** calls prove the rule's secret one of two ways ([the call](#an-incoming-webhook-call)).
 - **Scheduled**, **Not Edited For** and **Incoming Webhook** have nobody of the item behind them: Who Did It reads
   nothing, and the builder leaves it out.

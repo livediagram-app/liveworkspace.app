@@ -215,7 +215,8 @@ on coming back to the tab).
   filter, on the page and in the panel; disabled while nothing is unread. Every row listed or not becomes read; what
   arrives after is unread.
 - Each change shows at once (the page holds it until the next read agrees) and is sent to the index in the
-  background; a failed send keeps the change on this page and is tried again with the next change.
+  background, one after another in the order made (a Done then its Undo, or Mark Unread then Mark Read, land as made);
+  a failed send keeps the change on this page and is tried again with the next change.
 - **The count** ([inbox-notices.md "The count"](inbox-notices.md#the-count)) is the rows that wait on the reader and
   are unread: Mark All Read clears the badge, and new work raises it again. A thread whose latest comment is the
   reader's own reads as read, so it is never counted: a mention they answered in the app leaves the badge as it
