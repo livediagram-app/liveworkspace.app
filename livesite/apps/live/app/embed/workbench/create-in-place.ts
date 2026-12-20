@@ -46,8 +46,6 @@ export async function createDesignInPlace(
     templateKind,
     themeId: NEW_DESIGN_THEME_ID,
     tabId,
-    // No template asked for: the editor opens on its start, where the templates are.
-    templateChosen: templateKind !== null,
   });
   await apiCreateDesign(ownerId, {
     id: designId,

@@ -9,7 +9,6 @@ describe('new design content', () => {
       templateKind: 'blank',
       themeId: 'brand',
       tabId: 't1',
-      templateChosen: true,
       blankSite: { name: 'Untitled site' },
     });
     expect(tab.id).toBe('t1');
@@ -33,21 +32,19 @@ describe('new design content', () => {
       templateKind: null,
       themeId: 'brand',
       tabId: 't1',
-      templateChosen: false,
     });
     expect(tab.site).toBeUndefined();
   });
 
   // Start a Site's Cancel leaves the tab's wireframe pages: livesite never makes a page-less board.
-  it('opens a design with no template in Pages, its start still to come', async () => {
+  it('opens a design with no template on a wireframe page for Start a Site to leave', async () => {
     const { tabs, tab } = await newDesignContent({
       templateKind: null,
       themeId: 'brand',
       tabId: 't1',
-      templateChosen: false,
     });
     expect(tabs).toBeNull();
     expect(tab).toMatchObject({ id: 't1', name: 'Tab 1', opensIn: 'pages', elements: [] });
-    expect(tab.templateChosen).toBeUndefined();
+    expect(tab.templateChosen).toBe(true);
   });
 });

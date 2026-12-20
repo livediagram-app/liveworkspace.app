@@ -165,6 +165,8 @@ adding another.
 - The name card is a modal over the canvas and nothing more: the layout stays as it is while it shows and after
   Join or Cancel, so the header's Share or Make a Copy, the tab bar and the canvas's floating chrome stay up (Work
   Tracker 1522). Its state (`anyWelcomeOpen`) only holds the tours while it is open.
+- **A tab with no site:** an Editor, a share link's visitor with Edit included, is offered Start a Site first, over
+  the name tray, and puts it away (Cancel) before anything else on the tab.
 - **Empty tab:** an Editor sees the template start in the middle of the canvas
   ([Template start](start-diagramming.md)); a Participant or Viewer sees the empty-canvas card instead, since the start is
   never offered to a read-only session (`templateStartMode`; `useEmptyCardShown`, [From new to first edit](../../../../liveworkspace/docs/specs/011-workbench/first-edit.md) "The empty-canvas card"): a Viewer reads that the owner can build it out, a Participant that they can add a sticky, text or an image from the Palette.
@@ -183,8 +185,10 @@ logging `[new] restored, back out <target>` (`../packages/workbench/src/hooks/ui
 
 ## What `/new` makes
 
-- **Which design:** the template `?template=<kind>` names (`newDesignKind`), a blank for `?blank=1`, else one empty
-  tab that opens on its start. An unknown template kind is ignored rather than guessed, so a stale link makes a
+- **Which design:** the template `?template=<kind>` names (`newDesignKind`), the Blank Site for `?blank=1` (Start
+  Blank below), else one tab with an empty wireframe page and no site yet, which an Editor opens on **Start a Site**
+  ([Site editor](../004-interface-design/site-editor.md) "The chrome"); put away, it leaves that wireframe page, asking
+  What Is This Page For? at once (`newDesignContent`). An unknown template kind is ignored rather than guessed, so a stale link makes a
   design, not a 404; a retired kind opens its replacement (`templateKindOf`). `blank` wins when both are present.
 - **Stored** where [Save Locations → The default depends on who is creating](../006-design/save-locations.md#the-default-depends-on-who-is-creating)
   says: Offline for a guest, livesite for a signed-in person. Decided at commit by `resolveSaveLocation`

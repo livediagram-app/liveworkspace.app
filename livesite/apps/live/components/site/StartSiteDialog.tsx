@@ -22,6 +22,7 @@ import { SITE_TEMPLATES, type SiteTemplate } from '@livesite/templates/site';
 import { SITE_DESCRIBE_MAX, siteFromDescription } from '@livesite/templates/site/describe';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
+import { closeStartForBlank } from '@/components/start/close-start-for-blank';
 import { track } from '@/lib/telemetry';
 import { useSite } from './useSite';
 import { useDescribeSender } from './library/describe-client';
@@ -72,8 +73,11 @@ export function StartSiteDialog() {
   useEffect(() => () => abort.current?.abort(), []);
   if (!tabId || closedFor === tabId) return null;
 
+  // Cancel leaves the tab's wireframe page: the fork's own start, which holds the first page back while it is up, is
+  // closed for the tab too, so What Is This Page For? asks at once (site-editor.md "The chrome").
   const close = () => {
     abort.current?.abort();
+    closeStartForBlank(tabId, 'blank');
     setClosedFor(tabId);
   };
   const describe = async () => {

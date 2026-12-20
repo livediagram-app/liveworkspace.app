@@ -251,7 +251,6 @@ export default function NewDesignPage() {
       templateKind,
       themeId,
       tabId,
-      templateChosen: templateKind !== null || startsBlank,
       ...(startsBlank ? { blankSite: { name: designName } } : {}),
     });
     try {
