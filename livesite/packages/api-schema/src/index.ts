@@ -345,3 +345,5 @@ export { upgradeLegacyPreferences } from './legacy-preferences';
 
 // Automations on the wire (./automations.ts): a design's rules, their runs and the Incoming Webhook door.
 export * from './automations';
+// Publishing (docs/specs/040-publishing/blueprints/publish-api.md): the Publish panel's DTOs and the host's records.
+export * from './publish';

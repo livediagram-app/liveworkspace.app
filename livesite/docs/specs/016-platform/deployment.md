@@ -14,6 +14,7 @@ There is a second environment, **staging**, which does deploy on its own: every 
 | `apps/api`                | `livesite-api`                         | Worker (Durable Objects + R2; no database of its own).                                                                                                          |
 | `apps/mcp`                | none (a package)                       | The MCP tools; liveworkspace's one MCP runs them in process ([MCP server](../015-api/mcp-server.md)), so livesite has no MCP Worker.                            |
 | `apps/router`             | `livesite-router`                      | Worker (service bindings to marketing, live, api and help).                                                                                                     |
+| `apps/host`               | `livesite-host`                        | Worker serving published sites at `*.livesite.app` and custom domains, from R2 and KV the api writes ([Hosting](../040-publishing/hosting.md)).                 |
 
 The marketing worker serves files from `apps/marketing/out/` (`output: 'export'`). The live worker serves files from `apps/live/out/` plus a small worker (`apps/live/src/worker.ts`) that rewrites every `/design/<id>` request to the single statically-built `/design/placeholder/` page ([New design route](../007-editor/new-design-route.md)). `/help` is liveworkspace's one help centre: the router's `HELP` binding goes to `liveworkspace-help` (staging `liveworkspace-help-staging`) with `x-help-app: livesite` ([One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)). The api worker holds the REST + WebSocket layer ([API](../015-api/api.md)). The AI tools are served by liveworkspace's one MCP at `mcp.liveworkspace.app` (it binds to the api worker, not the router; [MCP server](../015-api/mcp-server.md)). The router holds **no application logic**: only `MARKETING`, `LIVE`, `HELP` and `API` service bindings that forward requests to the right downstream worker.
 
@@ -77,7 +78,7 @@ moves only when every tier succeeded, so a failed Worker is retried
 next time.
 
 **Order.** Three tiers, each waiting for the one before: the services and apis (`livesite-api`), then the sites
-(`livesite-marketing`, `livesite-live`; liveworkspace's one MCP, which binds the api, deploys in the same tier), then the router in front (`livesite-router`, which binds to all four). A failing tier stops the ones after it.
+(`livesite-marketing`, `livesite-live`, and `livesite-host`, which binds the api for reports; liveworkspace's one MCP, which binds the api, deploys in the same tier), then the router in front (`livesite-router`, which binds to all four). A failing tier stops the ones after it.
 
 **One Worker** (the root `deploy-group.mjs`, run by `deploy-group.yml` for each group of Workers: the api with the
 other services and apis, livesite's sites in a job of their own, and the router with the other routers,
@@ -126,6 +127,8 @@ Production lives at **`https://www.livesite.app`**. Only the router has a hostna
 | ------------------------- | ---------------------------------- |
 | `livesite-router`         | `livesite.app`, `www.livesite.app` |
 | `livesite-router-staging` | `staging.livesite.app`             |
+
+Published sites are the exception: `livesite-host` takes the zone routes `*.livesite.app/*` and `*/*` (custom domains through Cloudflare for SaaS), and staging's `*.staging.livesite.app/*`. Routes, unlike custom domains, never outrank a Worker's custom domain, so the router's hostnames stay the router's ([Hosting](../040-publishing/hosting.md), [Custom domains](../040-publishing/custom-domains.md)).
 
 `wrangler deploy` attaches each one, and Cloudflare creates its DNS record and certificate, so no hostname is a dashboard step and none can be forgotten. `www.livesite.app` is attached because it is the canonical origin links are built from (`APP_BASE_URL`, [Hosted profile](#hosted-profile)). Changing a hostname needs **Zone → Workers Routes → Edit** on `livesite.app` for the deploy token; a deploy that leaves them as they are needs only the Workers permission. The other workers have no hostname: they are reached only over the router's service bindings (and the api, also over liveworkspace's one MCP's). From the router:
 

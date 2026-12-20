@@ -1,0 +1,237 @@
+// Publishing's wire shapes (docs/specs/040-publishing/blueprints/publish-api.md "Doors", "Where things live"): what the
+// api answers the editor about a site's publishing, and the records the api writes for the host Worker to read. Types
+// and small pure readers only, so the host can import this alone (`@livesite/api-schema/publish`).
+
+// --- What the host reads (KV) --------------------------------------------------------------------------------------
+
+/** The KV key for a hostname: `host:<hostname>`. */
+export const hostKey = (hostname: string) => `host:${hostname}`;
+/** The KV key for a site: `site:<siteId>`. */
+export const siteKey = (siteId: string) => `site:${siteId}`;
+
+/** A hostname's record: the site it serves, or a name moved elsewhere for 30 days. */
+export type HostRecord = { siteId: string } | { redirect: string };
+
+export const SITE_STATES = ['live', 'unpublished', 'suspended', 'taken-down'] as const;
+export type SiteState = (typeof SITE_STATES)[number];
+
+/** A site's record: which build is live and how to serve it. */
+export type SiteRecord = {
+  state: SiteState;
+  /** The live build (kept while unpublished, so publishing again can roll back). */
+  buildId: string | null;
+  /** The primary address (`www.example.com` while a custom domain is Live, else the free one). */
+  primary: string;
+  /** Which HSTS a free address gets (`includeSubDomains; preload`), and a custom domain. */
+  hsts: 'free' | 'custom';
+  /** Origins a connected section embeds (CSP `frame-src`). */
+  frameOrigins?: string[];
+};
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/** A host record read from KV, or null for anything malformed. */
+export function readHostRecord(value: unknown): HostRecord | null {
+  if (!isObject(value)) return null;
+  if (typeof value.siteId === 'string' && value.siteId) return { siteId: value.siteId };
+  if (typeof value.redirect === 'string' && value.redirect) return { redirect: value.redirect };
+  return null;
+}
+
+/** A site record read from KV, or null for anything malformed. */
+export function readSiteRecord(value: unknown): SiteRecord | null {
+  if (!isObject(value)) return null;
+  const state = SITE_STATES.find((s) => s === value.state);
+  if (!state || typeof value.primary !== 'string') return null;
+  return {
+    state,
+    buildId: typeof value.buildId === 'string' ? value.buildId : null,
+    primary: value.primary,
+    hsts: value.hsts === 'custom' ? 'custom' : 'free',
+    ...(Array.isArray(value.frameOrigins)
+      ? {
+          frameOrigins: value.frameOrigins.filter(
+            (o): o is string => typeof o === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(o),
+          ),
+        }
+      : {}),
+  };
+}
+
+// --- What the editor reads -----------------------------------------------------------------------------------------
+
+export type Rating = 'good' | 'needs-work' | 'poor';
+
+export type PageSpeed = {
+  route: string;
+  title: string;
+  /** HTML, CSS, script and the preloaded font, in bytes. */
+  bytes: number;
+  imageCount: number;
+  imageBytesPhone: number;
+  lcpMs: number;
+  cls: number;
+  inpMs: number;
+  ratings: { lcp: Rating; cls: Rating; inp: Rating };
+  fixes: string[];
+};
+
+export type BuildSummary = {
+  id: string;
+  /** Epoch ms. */
+  at: number;
+  /** Who published it: their display name, or null when unknown. */
+  by: string | null;
+  kind: 'publish' | 'rollback';
+  /** For a rollback, the build it went back to. */
+  ofBuild: string | null;
+  pages: number;
+  /** Every file of the build, in bytes, pictures not included. */
+  bytes: number;
+  /** Whether its files are still kept (Roll Back can reach it). */
+  kept: boolean;
+  /** Estimated vitals and weights per page; the home page first. */
+  speed: PageSpeed[];
+};
+
+export const DOMAIN_STATES = [
+  'waiting_dns',
+  'issuing',
+  'live',
+  'dns_error',
+  'certificate_error',
+] as const;
+export type DomainState = (typeof DOMAIN_STATES)[number];
+
+export type DnsRecord = { type: 'CNAME' | 'TXT'; name: string; value: string };
+
+export type DomainStatus = {
+  hostname: string;
+  state: DomainState;
+  /** The sentence for an error state, in livesite's words. */
+  detail: string | null;
+  /** The records to add at the DNS provider: the CNAME, and a TXT when Cloudflare asks for ownership proof. */
+  records: DnsRecord[];
+  /** Epoch ms of the last check, or null. */
+  checkedAt: number | null;
+};
+
+export type PublishAddress = {
+  /** The free name (`harbour-and-hearth`). */
+  name: string;
+  /** Its hostname (`harbour-and-hearth.livesite.app`). */
+  host: string;
+  /** The site's primary address, `https://…`, which the panel opens and copies. */
+  url: string;
+};
+
+export type PublishState = 'never' | SiteState;
+
+export type PublishStatus = {
+  state: PublishState;
+  address: PublishAddress | null;
+  liveBuild: BuildSummary | null;
+  /** How many changes the live site is behind the saved site; null before a first publish. */
+  changes: number | null;
+  /** Newest first, at most 20. */
+  history: BuildSummary[];
+  domain: DomainStatus | null;
+  customDomains: {
+    /** Set up on this deployment (CUSTOM_DOMAINS on, with its token and zone). */
+    available: boolean;
+    /** The owner's tier includes them; null with Pro off (included). */
+    included: boolean | null;
+  };
+  can: {
+    /** Publish and Roll Back. */
+    publish: boolean;
+    /** Address, Unpublish and custom domains (the owner). */
+    manage: boolean;
+    /** Signed in (a guest may not publish). */
+    signedIn: boolean;
+  };
+  /** A free name suggested from the site's name, for the first publish. */
+  suggestion: string;
+  /** The domain addresses use (`livesite.app`). */
+  sitesDomain: string;
+  /** Pages left out until connected content fills them. */
+  skipped: string[];
+};
+
+export type PublishProblem = {
+  code: string;
+  route: string | null;
+  nodeId?: string;
+  message: string;
+  blocking: boolean;
+};
+
+export const PUBLISH_STEPS = ['snapshot', 'pictures', 'build', 'check', 'upload', 'live'] as const;
+export type PublishStep = (typeof PUBLISH_STEPS)[number];
+
+/** One line of a publish's NDJSON progress. */
+export type PublishEvent =
+  | { type: 'step'; step: PublishStep; detail: string }
+  | { type: 'done'; status: PublishStatus; warnings: PublishProblem[] }
+  | {
+      type: 'failed';
+      error: PublishError;
+      message: string;
+      problems?: PublishProblem[];
+      retryAfter?: number;
+    };
+
+export const PUBLISH_ERRORS = [
+  'name_invalid',
+  'domain_invalid',
+  'sign_in_required',
+  'forbidden',
+  'custom_domain_needs_pro',
+  'taken_down',
+  'not_found',
+  'name_taken',
+  'domain_taken',
+  'not_published',
+  'not_a_site',
+  'publish_running',
+  'checks_failed',
+  'publish_limited',
+  'cloudflare_failed',
+  'publishing_off',
+  'publish_failed',
+] as const;
+export type PublishError = (typeof PUBLISH_ERRORS)[number];
+
+/** The body of a refused publishing request. */
+export type PublishRefusal = {
+  error: PublishError;
+  message: string;
+  reason?: string;
+  problems?: PublishProblem[];
+  retryAfter?: number;
+  owner?: string;
+};
+
+/** The NDJSON content type a publish streams its progress in. */
+export const PUBLISH_EVENTS_TYPE = 'application/x-ndjson';
+
+/** Report reasons on the Report This Site page (docs/specs/040-publishing/abuse.md "Reporting a site"). */
+export const REPORT_REASONS = [
+  { id: 'phishing', label: 'Phishing or Fraud', serious: true },
+  { id: 'malware', label: 'Malware', serious: true },
+  { id: 'spam', label: 'Spam', serious: false },
+  { id: 'hate', label: 'Hate or Harassment', serious: false },
+  { id: 'sexual', label: 'Sexual Content', serious: false },
+  { id: 'impersonation', label: 'Impersonation', serious: false },
+  { id: 'copyright', label: 'Copyright', serious: false },
+  { id: 'other', label: 'Something Else', serious: false },
+] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number]['id'];
+
+export function isReportReason(v: unknown): v is ReportReason {
+  return REPORT_REASONS.some((r) => r.id === v);
+}
+
+export const REPORT_NOTE_MAX = 500;
