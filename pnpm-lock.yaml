@@ -7095,6 +7095,9 @@ importers:
       '@livesite/page-lint':
         specifier: workspace:*
         version: link:../../packages/page-lint
+      '@livesite/site-build':
+        specifier: workspace:*
+        version: link:../../packages/site-build
       '@livesite/templates':
         specifier: workspace:*
         version: link:../../packages/templates

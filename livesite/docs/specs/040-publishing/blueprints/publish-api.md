@@ -13,25 +13,36 @@ Derived from [Publishing](../publishing.md), [Custom domains](../custom-domains.
 | Fonts                                                    | `SITES_BUCKET`: `fonts/<sha>.woff2`                                                                                                                                                            |
 
 No D1 database: the api still has none (root AGENTS.md); the registry's uniqueness comes from its single instance
-and its SQLite primary keys.
+and its SQLite primary keys. A site's id is its design's id: one design, one site.
+
+The registry's logic is `src/publish/registry-core.ts` over a small SQL interface, wrapped by the Durable Object
+(`site-registry.ts`); every check and write runs synchronously on its SQLite before the first await, so two calls
+never interleave inside one, and the KV is written after from what the SQLite says then, again while a `version`
+counter moved under it, so the KV always ends on the latest state (a takedown racing a publish ends taken down).
 
 ### `SiteRegistry` tables
 
 - `names (name TEXT PRIMARY KEY, site_id TEXT NOT NULL, state TEXT NOT NULL CHECK (state IN ('active','held')), held_until INTEGER, redirect_to TEXT)`:
   an active name, or one held for 30 days after Change Address or Unpublish.
-- `domains (hostname TEXT PRIMARY KEY, site_id TEXT NOT NULL UNIQUE, cf_id TEXT, status TEXT NOT NULL, detail TEXT, checked_at INTEGER)`.
-- `sites (site_id TEXT PRIMARY KEY, owner TEXT NOT NULL, state TEXT NOT NULL, build_id TEXT, name TEXT, primary_host TEXT, free INTEGER NOT NULL, show_badge INTEGER NOT NULL, updated_at INTEGER NOT NULL, unpublished_at INTEGER)`.
+- `domains (hostname TEXT PRIMARY KEY, site_id TEXT NOT NULL UNIQUE, cf_id TEXT, status TEXT NOT NULL, detail TEXT, records TEXT, checked_at INTEGER)`:
+  `records` the DNS records to show, as JSON.
+- `sites (site_id TEXT PRIMARY KEY, owner TEXT NOT NULL, state TEXT NOT NULL, build_id TEXT, name TEXT, primary_host TEXT, free INTEGER NOT NULL, show_badge INTEGER NOT NULL, frame_origins TEXT, version INTEGER NOT NULL, updated_at INTEGER NOT NULL, unpublished_at INTEGER)`.
 - `reports (id TEXT PRIMARY KEY, site_id TEXT NOT NULL, reason TEXT NOT NULL, note TEXT, email TEXT, network TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (site_id, network))`.
 - `moderation (id INTEGER PRIMARY KEY, site_id TEXT NOT NULL, action TEXT NOT NULL, reason TEXT, by TEXT NOT NULL, at INTEGER NOT NULL)`.
 
 KV values: `host:<h>` is `{"siteId":"…"}` or `{"redirect":"<name>.<SITES_DOMAIN>"}`; `site:<id>` is
-`{"state":"live"|"unpublished"|"suspended"|"taken-down","buildId":"…","primary":"<host>","hsts":"free"|"custom","badge":true,"frameOrigins":[…]}`.
+`{"state":"live"|"unpublished"|"suspended"|"taken-down","buildId":"…","primary":"<host>","hsts":"free"|"custom","frameOrigins":[…]}`
+(`readSiteRecord` and `readHostRecord` in `@livesite/api-schema/publish` read them on the host's side).
 
 ### Design Durable Object tables
 
-- `publish_builds (id TEXT PRIMARY KEY, at INTEGER NOT NULL, by TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('publish','rollback')), of_build TEXT, pages INTEGER NOT NULL, bytes INTEGER NOT NULL, manifest TEXT NOT NULL, kept INTEGER NOT NULL)`.
-- `publish_pictures (image_id TEXT PRIMARY KEY, sha TEXT NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL, content_type TEXT NOT NULL, bytes INTEGER NOT NULL)`.
-- `publish_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`: `live_build`, `hour_window` (the per-site hourly count).
+- `publish_builds (id TEXT PRIMARY KEY, at INTEGER NOT NULL, by TEXT NOT NULL, by_name TEXT, kind TEXT NOT NULL CHECK (kind IN ('publish','rollback')), of_build TEXT, pages INTEGER NOT NULL, bytes INTEGER NOT NULL, manifest TEXT NOT NULL, kept INTEGER NOT NULL)`:
+  the manifest carries the build's fingerprints (for the changes count), its page weights and vitals, and whether it
+  showed the badge. The hourly count is a count of these rows.
+- `publish_pictures (address TEXT PRIMARY KEY, sha TEXT NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL, content_type TEXT NOT NULL, bytes INTEGER NOT NULL)`:
+  by the address a node names, so a publish after the first reads no picture again.
+- `publish_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`: `fonts:<stylesheet>`, the font files a Theme's faces
+  came to.
 
 A build id is `b_` and 20 base32 characters from `crypto.getRandomValues`.
 
@@ -51,15 +62,19 @@ All under `/api/designs/<id>/publish`, answered inside the design's Durable Obje
 | `POST .../publish/domain`        | manage, Pro   | `{ hostname }` | `PublishStatus`                                                                |
 | `POST .../publish/domain/check`  | participate   |                | `PublishStatus` (asks Cloudflare, 10 s floor)                                  |
 | `DELETE .../publish/domain`      | manage        |                | `PublishStatus`                                                                |
+| `PUT  .../publish/badge`         | manage, Pro   | `{ show }`     | `PublishStatus` (takes effect at the next publish)                             |
 
 - **participate**: `gateParticipate`. **edit**: `gateEdit`. **account**: `ctx.verifiedUserId` (a guest is
   `403 sign_in_required`). **manage**: edit, an account, and a grant with no share code (the owner, or a team member
   through the team).
-- `PublishStatus`: `{ state, address, liveBuild, changes, history, domain, customDomains, can, suggestion, hold }`.
+- `PublishStatus`: `{ state, address, liveBuild, changes, history, domain, customDomains, can, badge, suggestion, sitesDomain, skipped }`.
   `changes` is null before a first publish. `customDomains` is `{ available, included }`: `available` false when
   `CUSTOM_DOMAINS` is off; `included` from the owner's entitlement (`customDomains`), null with Pro off (included).
-- `PublishEvent`: `{ type: 'step', step: 'snapshot'|'build'|'check'|'pictures'|'upload'|'live', detail }`, then
-  one `{ type: 'done', result }` or `{ type: 'failed', error, problems? }`.
+- `PublishEvent`: `{ type: 'step', step: 'snapshot'|'pictures'|'build'|'check'|'upload'|'live', detail }`, then
+  one `{ type: 'done', status, warnings }` or `{ type: 'failed', error, message, problems?, retryAfter? }`.
+- The modules: `publish-routes.ts` (the doors and who may use them), `publish-service.ts` (the publish, Roll Back
+  and the status, with everything it reaches passed in), `pictures.ts`, `fonts.ts`, `cloudflare-saas.ts`,
+  `site-reports.ts`, `moderation.ts`, `publish-schema.ts`, `publish-env.ts`, `constants.ts`.
 
 ### Errors
 
@@ -116,6 +131,8 @@ sentence. Tests replace `fetch`; nothing calls Cloudflare unless `CUSTOM_DOMAINS
 
 - `POST /api/site-reports` (public, `REPORT_RATE_LIMITER` per network: 5 an hour, kept in the registry): form or JSON
   `{ host, reason, note?, email? }`. Always `204` (or a thank-you page for a form post) so it reveals nothing.
+- `POST /api/site-reports` and `/api/moderation/*` are answered before identity in `src/index.ts`, beside the
+  other doors that carry no person.
 - `POST /api/moderation/sites/<siteId>` with `Authorization: Bearer <MODERATION_TOKEN>` and `{ action: 'hold' |
 'restore' | 'take-down', reason }`; `GET /api/moderation/reports?since=<ms>` and `GET /api/moderation/sites?host=`.
   Without `MODERATION_TOKEN` the doors answer `404`.
@@ -129,20 +146,21 @@ sentence. Tests replace `fetch`; nothing calls Cloudflare unless `CUSTOM_DOMAINS
 
 ## Bindings and secrets
 
-| Name                    | Kind           | Notes                                                              |
-| ----------------------- | -------------- | ------------------------------------------------------------------ |
-| `SITES_BUCKET`          | R2             | `livesite-sites` (`livesite-sites-staging`); owner creates         |
-| `SITES_KV`              | KV             | `livesite-sites` (and staging); owner creates, ids into both tomls |
-| `SITE_REGISTRY`         | Durable Object | class `SiteRegistry`, migration tag `v3`                           |
-| `PUBLISH_RATE_LIMITER`  | ratelimit      | namespace `1007`, 10 / 60 s                                        |
-| `REPORT_RATE_LIMITER`   | ratelimit      | namespace `1008`, 5 / 60 s (the hourly count is the registry's)    |
-| `SITES_DOMAIN`          | var            | `livesite.app`, staging `staging.livesite.app`                     |
-| `SITES_CNAME_TARGET`    | var            | `sites.livesite.app`, staging `sites-staging.livesite.app`         |
-| `CUSTOM_DOMAINS`        | var            | `false` until the owner sets Cloudflare for SaaS up                |
-| `SAAS_ZONE_ID`          | var            | the `livesite.app` zone's id                                       |
-| `CLOUDFLARE_SAAS_TOKEN` | secret         | owner only, `SSL and Certificates: Edit` on the zone               |
-| `MODERATION_TOKEN`      | secret         | owner only                                                         |
-| `ABUSE_EMAIL`           | var            | where reports are sent; unset sends none                           |
+| Name                    | Kind           | Notes                                                               |
+| ----------------------- | -------------- | ------------------------------------------------------------------- |
+| `SITES_BUCKET`          | R2             | `livesite-sites` (`livesite-sites-staging`); owner creates          |
+| `SITES_KV`              | KV             | `livesite-sites` (and staging); owner creates, ids into both tomls  |
+| `SITE_REGISTRY`         | Durable Object | class `SiteRegistry`, migration tag `v3`                            |
+| `PUBLISH_RATE_LIMITER`  | ratelimit      | namespace `1007`, 10 / 60 s                                         |
+| `REPORT_RATE_LIMITER`   | ratelimit      | namespace `1008`, 5 / 60 s (the hourly count is the registry's)     |
+| `SITES_DOMAIN`          | var            | `livesite.app`, staging `staging.livesite.app`                      |
+| `SITES_CNAME_TARGET`    | var            | `sites.livesite.app`, staging `sites-staging.livesite.app`          |
+| `CUSTOM_DOMAINS`        | var            | `false` until the owner sets Cloudflare for SaaS up                 |
+| `SAAS_ZONE_ID`          | var            | the `livesite.app` zone's id                                        |
+| `CLOUDFLARE_SAAS_TOKEN` | secret         | owner only, `SSL and Certificates: Edit` on the zone                |
+| `MODERATION_TOKEN`      | secret         | owner only                                                          |
+| `ABUSE_EMAIL`           | var            | where reports are sent; unset sends none                            |
+| `SITES_DEV_ORIGIN`      | var (dev)      | `http://{name}.localhost:3820`: the address the panel opens locally |
 
 ## Tests
 

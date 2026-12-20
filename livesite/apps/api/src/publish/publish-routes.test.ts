@@ -1,0 +1,386 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { bakerySite } from '@livesite/site-build/testing';
+import type { Site, SiteNode } from '@livesite/design/site';
+import type { PublishEvent, PublishStatus } from '@livesite/api-schema/publish';
+import { makeTestRouteContext } from '../routes/test-route-context';
+import { handleDesigns } from '../routes/designs';
+import { sqliteD1 } from '../test-sqlite-d1';
+import type { DesignGrant } from '../index-service';
+import type { Env } from '../types';
+import { handleModeration } from './moderation';
+import { handleSiteReports } from './site-reports';
+import { fontsFetch, memoryBucket, memoryKv, testRegistry } from './testing';
+
+/** The bakery without pictures: the media service isn't in these tests. */
+function plainSite(): Site {
+  const site = bakerySite();
+  const strip = (n: SiteNode): SiteNode => ({
+    ...n,
+    children: n.children?.filter((c) => c.type !== 'image').map(strip),
+  });
+  site.sections = site.sections.map((s) => ({ ...s, root: strip(s.root) }));
+  delete site.settings.socialImage;
+  return site;
+}
+
+type Who = 'owner' | 'editor-link' | 'participant' | 'viewer' | 'guest-editor';
+
+function grantFor(who: Who): DesignGrant {
+  const base = { item: 'D', tab: null, team: null, exp: 9e9, token: 't' };
+  switch (who) {
+    case 'owner':
+      return { ...base, level: 'edit', sub: 'user_o', shareCode: null };
+    case 'editor-link':
+      return { ...base, level: 'edit', sub: 'user_e', shareCode: 'code-e' };
+    case 'participant':
+      return { ...base, level: 'participate', sub: 'user_p', shareCode: 'code-p' };
+    case 'viewer':
+      return { ...base, level: 'view', sub: 'user_v', shareCode: 'code-v' };
+    case 'guest-editor':
+      return { ...base, level: 'edit', sub: 'guest_g', shareCode: 'code-e' };
+  }
+}
+
+const ids: Record<Who, string | null> = {
+  owner: 'user_o',
+  'editor-link': 'user_e',
+  participant: 'user_p',
+  viewer: 'user_v',
+  'guest-editor': null,
+};
+
+async function setUp(extra: Partial<Env> = {}) {
+  const registry = testRegistry();
+  const { bucket } = memoryBucket();
+  const kv = memoryKv();
+  const stub = {
+    ...registry.api,
+    report: (i: Parameters<typeof registry.core.report>[0]) => registry.core.report(i),
+    moderate: (...a: Parameters<typeof registry.core.moderate>) => registry.core.moderate(...a),
+    reportsSince: async (s: number) => registry.core.reportsSince(s),
+    moderationOf: async (s: string) => registry.core.moderationOf(s),
+  };
+  const env = {
+    SITES_BUCKET: bucket,
+    SITES_KV: kv.kv,
+    SITE_REGISTRY: { idFromName: () => 'registry', get: () => stub },
+    ...extra,
+  } as unknown as Partial<Env>;
+  const db = sqliteD1(env);
+  await handleDesigns(
+    makeTestRouteContext('POST', '/api/designs', {
+      env: db.env,
+      owner: 'user_o',
+      accountUserId: 'user_o',
+      body: { id: 'D', name: 'Bakery', tabs: [{ id: 't1', name: 'Site', elements: [] }] },
+    }),
+  );
+  db.sql
+    .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'")
+    .run(JSON.stringify({ id: 't1', name: 'Site', elements: [], site: plainSite() }));
+  const call = (
+    who: Who,
+    method: string,
+    path: string,
+    body?: unknown,
+    headers?: Record<string, string>,
+  ) =>
+    handleDesigns(
+      makeTestRouteContext(method, `/api/designs/D/publish${path}`, {
+        env: db.env,
+        owner: ids[who] ?? 'guest_g',
+        accountUserId: ids[who],
+        verifiedUserId: ids[who],
+        grant: grantFor(who),
+        body,
+        ...(headers ? { headers } : {}),
+      }),
+    );
+  return { db, registry, call };
+}
+
+const fonts = fontsFetch();
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('the publish doors', () => {
+  it('lets the owner publish and everyone with a share read the panel', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call } = await setUp();
+    const first = await (await call('participant', 'GET', '')).json<PublishStatus>();
+    expect(first).toMatchObject({
+      state: 'never',
+      can: { publish: false, manage: false, signedIn: true },
+      customDomains: { available: false, included: null },
+    });
+    const res = await call('owner', 'POST', '', { name: 'harbour-and-hearth' });
+    expect(res.status).toBe(200);
+    const done = await res.json<{ status: PublishStatus }>();
+    expect(done.status).toMatchObject({
+      state: 'live',
+      changes: 0,
+      can: { publish: true, manage: true },
+    });
+    expect((await call('viewer', 'GET', '')).status).toBe(404);
+  });
+
+  it('lets an Editor through a link publish and roll back, but not change the address or unpublish', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call } = await setUp();
+    await call('owner', 'POST', '', { name: 'shared-bakery' });
+    const res = await call('editor-link', 'POST', '');
+    expect(res.status).toBe(200);
+    const status = (await res.json<{ status: PublishStatus }>()).status;
+    expect(status.can).toEqual({ publish: true, manage: false, signedIn: true });
+    expect((await call('editor-link', 'PUT', '/address', { name: 'mine-now' })).status).toBe(403);
+    expect((await call('editor-link', 'POST', '/unpublish')).status).toBe(403);
+    const back = await call('editor-link', 'POST', '/rollback', { buildId: status.history[1]!.id });
+    expect(back.status).toBe(200);
+    expect((await call('participant', 'POST', '')).status).toBe(403);
+  });
+
+  it('asks a guest to sign in', async () => {
+    const { call } = await setUp();
+    const res = await call('guest-editor', 'POST', '', { name: 'guest-site' });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ error: 'sign_in_required' });
+  });
+
+  it('streams the steps as NDJSON, ending in done', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call } = await setUp();
+    const res = await call(
+      'owner',
+      'POST',
+      '',
+      { name: 'streamed' },
+      { Accept: 'application/x-ndjson' },
+    );
+    expect(res.headers.get('content-type')).toContain('application/x-ndjson');
+    const events = (await res.text())
+      .trim()
+      .split('\n')
+      .map((l) => JSON.parse(l) as PublishEvent);
+    expect(
+      events.filter((e) => e.type === 'step').map((e) => (e as { step: string }).step),
+    ).toEqual(['snapshot', 'pictures', 'build', 'check', 'upload', 'live']);
+    expect(events.at(-1)).toMatchObject({ type: 'done', status: { state: 'live' } });
+  });
+
+  it('streams a refusal as failed, with its problems', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call } = await setUp();
+    const res = await call(
+      'owner',
+      'POST',
+      '',
+      { name: 'www' },
+      { Accept: 'application/x-ndjson' },
+    );
+    const events = (await res.text())
+      .trim()
+      .split('\n')
+      .map((l) => JSON.parse(l) as PublishEvent);
+    expect(events.at(-1)).toMatchObject({ type: 'failed', error: 'name_invalid' });
+  });
+
+  it('checks and changes the address, the old one redirecting', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call, registry } = await setUp();
+    expect(await (await call('editor-link', 'GET', '/address?name=www')).json()).toMatchObject({
+      ok: false,
+      reason: 'reserved',
+    });
+    await call('owner', 'POST', '', { name: 'first-name' });
+    const res = await call('owner', 'PUT', '/address', { name: 'second-name' });
+    expect((await res.json<PublishStatus>()).address?.name).toBe('second-name');
+    expect(registry.kv.read('host:first-name.livesite.app')).toEqual({
+      redirect: 'second-name.livesite.app',
+    });
+    expect((await call('owner', 'PUT', '/address', { name: 'Bad Name' })).status).toBe(400);
+  });
+
+  it('unpublishes for the owner', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call } = await setUp();
+    expect((await call('owner', 'POST', '/unpublish')).status).toBe(409);
+    await call('owner', 'POST', '', { name: 'to-go' });
+    const res = await call('owner', 'POST', '/unpublish');
+    expect((await res.json<PublishStatus>()).state).toBe('unpublished');
+  });
+
+  it('answers 503 where publishing is not set up', async () => {
+    const { call } = await setUp({ SITES_BUCKET: undefined });
+    expect(await (await call('owner', 'GET', '')).json()).toMatchObject({
+      error: 'publishing_off',
+    });
+  });
+});
+
+describe('custom domains', () => {
+  const SAAS = {
+    CUSTOM_DOMAINS: 'true',
+    SAAS_ZONE_ID: 'zone',
+    CLOUDFLARE_SAAS_TOKEN: 'tok',
+  } as Partial<Env>;
+
+  function cloudflare(states: { status: string; ssl: string }[]) {
+    const calls: { method: string; url: string }[] = [];
+    let at = 0;
+    const fetchFn = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (!url.startsWith('https://api.cloudflare.com/')) return fonts.fetch(input, init);
+      calls.push({ method: init?.method ?? 'GET', url });
+      const s = states[Math.min(at, states.length - 1)]!;
+      if (init?.method === 'POST') at++;
+      return new Response(
+        JSON.stringify({
+          success: true,
+          result: {
+            id: 'cf1',
+            hostname: 'www.bakery.co.uk',
+            status: s.status,
+            ssl: { status: s.ssl },
+          },
+        }),
+      );
+    }) as typeof fetch;
+    return { fetch: fetchFn, calls };
+  }
+
+  it('is not offered until Cloudflare for SaaS is set up', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call } = await setUp();
+    await call('owner', 'POST', '', { name: 'no-domains' });
+    expect((await call('owner', 'POST', '/domain', { hostname: 'www.bakery.co.uk' })).status).toBe(
+      404,
+    );
+  });
+
+  it('adds a domain, shows the record, and goes Live through Check Again', async () => {
+    const cf = cloudflare([
+      { status: 'pending', ssl: 'initializing' },
+      { status: 'active', ssl: 'active' },
+    ]);
+    vi.stubGlobal('fetch', cf.fetch);
+    const { call } = await setUp(SAAS);
+    expect((await call('owner', 'POST', '/domain', { hostname: 'www.bakery.co.uk' })).status).toBe(
+      409,
+    );
+    await call('owner', 'POST', '', { name: 'bakery-uk' });
+    expect(
+      await (await call('owner', 'POST', '/domain', { hostname: 'bakery.co.uk' })).json(),
+    ).toMatchObject({
+      error: 'domain_invalid',
+      reason: 'apex',
+    });
+    const added = await (
+      await call('owner', 'POST', '/domain', { hostname: 'https://WWW.bakery.co.uk/' })
+    ).json<PublishStatus>();
+    expect(added.domain).toMatchObject({
+      hostname: 'www.bakery.co.uk',
+      state: 'waiting_dns',
+      records: [{ type: 'CNAME', name: 'www', value: 'sites.livesite.app' }],
+    });
+    // Check Again waits 10 s between asks.
+    const soon = await call('participant', 'POST', '/domain/check');
+    expect(soon.headers.get('retry-after')).not.toBeNull();
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
+    const checked = await (
+      await call('participant', 'POST', '/domain/check')
+    ).json<PublishStatus>();
+    expect(checked.domain?.state).toBe('live');
+    expect(checked.address?.url).toBe('https://www.bakery.co.uk');
+    expect(cf.calls.some((c) => c.method === 'PATCH')).toBe(true);
+    expect((await call('editor-link', 'DELETE', '/domain')).status).toBe(403);
+    const removed = await (await call('owner', 'DELETE', '/domain')).json<PublishStatus>();
+    expect(removed.domain).toBeNull();
+    expect(cf.calls.at(-1)?.method).toBe('DELETE');
+  });
+
+  it("is Pro's: a Free owner is refused", async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const subscription: Env['SUBSCRIPTION'] = {
+      fetch: async () =>
+        new Response(
+          JSON.stringify({
+            owner: 'p:user_o',
+            tier: 'free',
+            seats: 1,
+            limits: { customDomains: false },
+          }),
+          { headers: { 'Content-Type': 'application/json' } },
+        ),
+    };
+    const { call } = await setUp({
+      ...SAAS,
+      PRO_ENABLED: 'true',
+      SUBSCRIPTION_KEY: 'k',
+      SUBSCRIPTION: subscription,
+    });
+    await call('owner', 'POST', '', { name: 'free-owner' });
+    const res = await call('owner', 'POST', '/domain', { hostname: 'www.free.com' });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ error: 'custom_domain_needs_pro' });
+  });
+});
+
+describe('reports and moderation', () => {
+  it('keeps a report and always answers 204', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call, registry, db } = await setUp();
+    await call('owner', 'POST', '', { name: 'reported' });
+    const send = (body: unknown, ip = '203.0.113.1') =>
+      handleSiteReports(
+        new Request('https://api.test/api/site-reports', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
+          body: JSON.stringify(body),
+        }),
+        db.env,
+        () => {},
+      );
+    expect(
+      (await send({ host: 'reported.livesite.app', reason: 'phishing', note: 'Bank login' }))
+        .status,
+    ).toBe(204);
+    expect((await send({ host: 'reported.livesite.app', reason: 'nonsense' })).status).toBe(204);
+    expect((await send({ host: 'nobody.livesite.app', reason: 'spam' })).status).toBe(204);
+    const reports = registry.core.reportsSince(0);
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatchObject({
+      siteId: 'D',
+      reason: 'phishing',
+      note: 'Bank login',
+      host: 'reported.livesite.app',
+    });
+  });
+
+  it('takes a site down through the moderation door, and is a 404 without its token', async () => {
+    vi.stubGlobal('fetch', fonts.fetch);
+    const { call, registry, db } = await setUp({ MODERATION_TOKEN: 'secret-token' });
+    await call('owner', 'POST', '', { name: 'bad-site' });
+    const door = (path: string, init: RequestInit = {}, token = 'secret-token') =>
+      handleModeration(
+        new Request(`https://api.test${path}`, {
+          ...init,
+          headers: { Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+        }),
+        db.env,
+      );
+    expect(
+      (await door('/api/moderation/sites?host=bad-site.livesite.app', {}, 'wrong')).status,
+    ).toBe(404);
+    expect(
+      await (await door('/api/moderation/sites?host=bad-site.livesite.app')).json(),
+    ).toMatchObject({ site: { siteId: 'D' } });
+    const res = await door('/api/moderation/sites/D', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'take-down', reason: 'phishing' }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    expect(res.status).toBe(200);
+    expect(registry.kv.read('site:D')).toMatchObject({ state: 'taken-down' });
+    expect(await (await call('owner', 'POST', '')).json()).toMatchObject({ error: 'taken_down' });
+  });
+});

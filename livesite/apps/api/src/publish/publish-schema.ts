@@ -1,0 +1,78 @@
+// A design's publishing tables (docs/specs/040-publishing/blueprints/publish-api.md "Design Durable Object tables"),
+// in the design's own SQLite beside its content, versioned by `_publish_schema` apart from `_design_schema` so the
+// two never step on each other. Made on a design's first publishing call; a later change adds a step, never edits
+// one.
+
+const STEPS: readonly string[] = [
+  `CREATE TABLE IF NOT EXISTS publish_builds (
+     id       TEXT PRIMARY KEY,
+     at       INTEGER NOT NULL,
+     by       TEXT NOT NULL,
+     by_name  TEXT,
+     kind     TEXT NOT NULL CHECK (kind IN ('publish', 'rollback')),
+     of_build TEXT,
+     pages    INTEGER NOT NULL,
+     bytes    INTEGER NOT NULL,
+     manifest TEXT NOT NULL,
+     kept     INTEGER NOT NULL
+   )`,
+  'CREATE INDEX IF NOT EXISTS publish_builds_by_at ON publish_builds (at)',
+  `CREATE TABLE IF NOT EXISTS publish_pictures (
+     address      TEXT PRIMARY KEY,
+     sha          TEXT NOT NULL,
+     width        INTEGER NOT NULL,
+     height       INTEGER NOT NULL,
+     content_type TEXT NOT NULL,
+     bytes        INTEGER NOT NULL
+   )`,
+  'CREATE TABLE IF NOT EXISTS publish_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+];
+
+const ready = new WeakSet<D1Database>();
+
+export async function ensurePublishSchema(db: D1Database): Promise<void> {
+  if (ready.has(db)) return;
+  await db.prepare('CREATE TABLE IF NOT EXISTS _publish_schema (version INTEGER NOT NULL)').run();
+  const row = await db
+    .prepare('SELECT version FROM _publish_schema LIMIT 1')
+    .first<{ version: number }>();
+  const at = row?.version ?? 0;
+  if (at < STEPS.length) {
+    for (let step = at; step < STEPS.length; step++) await db.prepare(STEPS[step]!).run();
+    await db.batch([
+      db.prepare('DELETE FROM _publish_schema'),
+      db.prepare('INSERT INTO _publish_schema (version) VALUES (?)').bind(STEPS.length),
+    ]);
+  }
+  ready.add(db);
+}
+
+export async function metaGet(db: D1Database, key: string): Promise<string | null> {
+  const row = await db
+    .prepare('SELECT value FROM publish_meta WHERE key = ?')
+    .bind(key)
+    .first<{ value: string }>();
+  return row?.value ?? null;
+}
+
+export async function metaSet(db: D1Database, key: string, value: string): Promise<void> {
+  await db
+    .prepare(
+      'INSERT INTO publish_meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
+    )
+    .bind(key, value)
+    .run();
+}
+
+export type BuildRow = {
+  id: string;
+  at: number;
+  by: string;
+  by_name: string | null;
+  kind: 'publish' | 'rollback';
+  of_build: string | null;
+  pages: number;
+  bytes: number;
+  manifest: string;
+  kept: number;
+};

@@ -40,9 +40,10 @@ A site on a custom domain is not held to this: the domain itself shows whose it 
 
 ## Reporting a site
 
-- Every published page on a free address has a small **Report** link at the very end of its footer, in the footer's
-  own muted colour and size, after the site's own footer content: "Made with livesite · Report". A Pro site may turn
-  it off (**Show "Made with livesite"** in the site's settings); a free site may not.
+- Every published page has a small **Report** link at the very end of its footer, in the footer's own muted colour
+  and size, after the site's own footer content: "Made with livesite · Report". A Pro owner may turn it off (**Show
+  "Made with livesite"** in the Publish panel, taking effect at the next publish; with Pro off, everyone may); a Free
+  owner may not.
 - Every address answers `/.well-known/report` with the **Report This Site** page, whether or not the link is shown,
   so a report never depends on the site's own footer ([Hosting](hosting.md) "The Report path").
 - The page asks why (Phishing or Fraud, Malware, Spam, Hate or Harassment, Sexual Content, Impersonation, Copyright,

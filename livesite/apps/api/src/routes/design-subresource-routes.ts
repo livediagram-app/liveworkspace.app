@@ -16,6 +16,7 @@ import { handleTabPages } from './tab-pages-route';
 import { authorOf, handleChangesetRoutes, refreshAfterRead } from './changesets';
 import { SOMEONE, asTabWriter, writerOf } from '@liveworkspace/automations/room';
 import { handleAutomationRoutes } from './automation-routes';
+import { handlePublishRoutes } from '../publish/publish-routes';
 import { handleCommentRoutes } from './comment-routes';
 import { handleComponentRoutes } from './component-routes';
 import { handleNotifyAction } from './notify-action-route';
@@ -40,6 +41,9 @@ import { answerTabView, parseViewQuery } from './design-views-route';
 // null to let the main dispatcher fall through to the remaining routes.
 export async function handleDesignSubresources(ctx: DesignRouteContext): Promise<Response | null> {
   const { request, env, segments } = ctx;
+  // Publishing the design's site (docs/specs/040-publishing/blueprints/publish-api.md "Doors").
+  const publish = await handlePublishRoutes(ctx);
+  if (publish) return publish;
   // The design's Automations (docs/specs/013-workspace/automations.md).
   const automations = await handleAutomationRoutes(ctx);
   if (automations) return automations;
