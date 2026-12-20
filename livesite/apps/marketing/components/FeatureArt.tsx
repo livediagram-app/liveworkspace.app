@@ -8,18 +8,12 @@
 // The scenes live in ./feature-art/*, one file per subject; shared primitives (Frame and the colour
 // constants) live in ./feature-art/shared. This barrel re-exports them so callers keep importing
 // from '@/components/FeatureArt'.
-export * from './feature-art/canvas';
 export * from './feature-art/together';
 export * from './feature-art/sharing';
 export * from './feature-art/foundations';
 // Undo and redo, on this product's own surface.
-export * from './feature-art/undo';
 export * from './feature-art/reach';
-export * from './feature-art/versatility-more';
 // Pages (docs/specs/007-editor/pages-mode.md): pages, backgrounds, export.
-export * from './feature-art/pages';
-export * from './feature-art/pages-export';
-export * from './feature-art/pages-more';
 // Site pages in their device frames.
 export * from './feature-art/site-pages';
 export * from './feature-art/prototype';
@@ -27,6 +21,11 @@ export * from './feature-art/wireframe-more';
 // Keeping and handing over the work, and what travels between apps.
 export * from './feature-art/history';
 export * from './feature-art/library';
-export * from './feature-art/automations';
 // The other apps: Ask AI, Send to Plan, Start a Call Here and Connect a File.
 export * from './feature-art/other-apps';
+// livesite's own: pages and breakpoints, Theme Studio, the Section Library, connected content and publishing.
+export * from './feature-art/site-builder';
+export * from './feature-art/theme-studio';
+export * from './feature-art/sections';
+export * from './feature-art/connected';
+export * from './feature-art/publishing';

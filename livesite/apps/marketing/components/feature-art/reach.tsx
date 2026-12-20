@@ -1,5 +1,5 @@
 // Feature illustrations for getting around and getting it out: the search panel that doubles as a
-// command palette, following a teammate's view, and a design shown live somewhere else (an embed
+// command palette, following a teammate's view, and a site shown live somewhere else (an embed
 // or a live image in a README). Panels use the editor's floating chrome; shapes the Default ink.
 
 import type { CSSProperties } from 'react';
@@ -18,15 +18,15 @@ import {
 import { Cursor, Frame, MONO } from '@liveworkspace/marketing-site/components/feature-art/shared';
 import { MiniPage } from './page-tiles';
 
-// The search panel: "logo" typed after ⌘K, one hit in each of its groups in their order (Designs, Tabs,
-// Actions, Help; packages/workbench/src/lib/editor-search/build-search-results.ts): a design, a tab, Mirror Copy
-// (its keywords take "logo" on a logo page's selection) highlighted to run on Enter, and the Logo Pages article.
+// The search panel: "theme" typed after ⌘K, one hit in each of its groups in their order (Sites, Tabs, Actions,
+// Help; packages/workbench/src/lib/editor-search/build-search-results.ts): a site, a tab, Theme Studio highlighted
+// to open on Enter, and the Theme Studio article.
 export function SearchPaletteArt() {
   const rows = [
-    { group: 'Designs', label: 'Bloom Logo', hint: '' },
-    { group: 'Tabs', label: 'Logo Concepts', hint: '' },
-    { group: 'Actions', label: 'Mirror Copy', hint: '↵', active: true },
-    { group: 'Help', label: 'Logo Pages', hint: '' },
+    { group: 'Sites', label: 'Harbour & Hearth', hint: '' },
+    { group: 'Tabs', label: 'Theme Options', hint: '' },
+    { group: 'Actions', label: 'Open Theme Studio', hint: '↵', active: true },
+    { group: 'Help', label: 'Theme Studio', hint: '' },
   ];
   return (
     <Frame canvas>
@@ -38,9 +38,9 @@ export function SearchPaletteArt() {
         <circle className="stroke-slate-400" cx="66" cy="18" r="3.2" fill="none" strokeWidth="1" />
         <path className="stroke-slate-400" d="M68.4 20.4 l2.4 2.4" strokeWidth="1" />
         <text className={TEXT_STRONG} x="76" y="20.4" fontSize="7">
-          logo
+          theme
         </text>
-        <Caret x={92} y={13} h={9} />
+        <Caret x={97} y={13} h={9} />
         <rect
           className="fill-slate-100 dark:fill-slate-800"
           x="216"
@@ -108,10 +108,10 @@ export function FollowAlongArt() {
   return (
     <Frame canvas>
       <Scene>
-        <MiniPage x={24} y={36} w={36} h={36} kind="logo" />
-        <MiniPage x={92} y={30} w={28} h={50} kind="phone" title="Sign in" />
-        <MiniPage x={146} y={30} w={28} h={50} kind="phone" title="Home" />
-        <MiniPage x={198} y={40} w={30} h={44} kind="phone" title="Verify" />
+        <MiniPage x={24} y={36} w={36} h={36} kind="home" />
+        <MiniPage x={92} y={30} w={28} h={50} kind="phone" title="Menu" />
+        <MiniPage x={146} y={30} w={28} h={50} kind="phone" title="Visit" />
+        <MiniPage x={198} y={40} w={30} h={44} kind="phone" title="Journal" />
         {/* Your view, following theirs across the canvas. */}
         <g className="fa-d-move" style={{ '--fx': '-150px', '--fy': '-14px' } as CSSProperties}>
           <rect
@@ -156,7 +156,7 @@ export function FollowAlongArt() {
 }
 
 // A live image in a README: the Markdown the Share dialog copies, pasted on the left, and the rendered
-// README on the right showing the design as it is now, the dark logo added after the latest save.
+// README on the right showing the site as it is now, the dark home page added after the latest save.
 export function LiveImageArt() {
   return (
     <Frame>
@@ -173,7 +173,7 @@ export function LiveImageArt() {
           ## Brand
         </text>
         <text className={TEXT_BODY} x="18" y="52" fontSize="5" fontFamily={MONO}>
-          ![design](https://www.
+          ![site](https://www.
         </text>
         <text className={TEXT_BODY} x="18" y="60" fontSize="5" fontFamily={MONO}>
           livesite.app/api/share/
@@ -190,7 +190,7 @@ export function LiveImageArt() {
           rx="2"
           strokeWidth="0.8"
         />
-        {/* The rendered README: the heading, then the live image of the design as it is now. */}
+        {/* The rendered README: the heading, then the live image of the site as it is now. */}
         <g className={SHADOW}>
           <rect className={PANEL} x="140" y="10" width="150" height="76" rx="4" strokeWidth="0.8" />
         </g>
@@ -206,7 +206,7 @@ export function LiveImageArt() {
           className="fill-(--art-paper) stroke-slate-200 dark:stroke-slate-700"
           strokeWidth="0.6"
         />
-        <MiniPage x={156} y={35} w={38} h={38} kind="logo" />
+        <MiniPage x={156} y={35} w={38} h={38} kind="home" />
         <MiniPage x={202} y={33} w={24} h={42} kind="phone" />
         {/* The page added after the latest save, already in the image. */}
         <g className="fa-d-land" style={{ animationDelay: '0.8s' }}>

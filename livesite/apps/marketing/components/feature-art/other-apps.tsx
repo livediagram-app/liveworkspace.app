@@ -1,4 +1,4 @@
-// Feature illustrations for the work a design hands to the other liveworkspace apps, the Collaborate category's
+// Feature illustrations for the work a site hands to the other liveworkspace apps, the Collaborate category's
 // "Your other apps" cards: Ask AI in Tools answering from the design's words, Send to Plan turning a review comment
 // into a liveplanner card, Start a Call Here opening a livehuddle call, and Connect a File adding another app's file
 // as a tab.
@@ -132,7 +132,7 @@ function Lines({
   );
 }
 
-/** Ask AI: a question about the design, answered from the words on its screens, each source a chip that opens it. */
+/** Ask AI: a question about the site, answered from the words on its screens, each source a chip that opens it. */
 export function AskAiArt() {
   return (
     <Scene>
@@ -180,7 +180,7 @@ export function AskAiArt() {
         <Pill x={206} y={62} w={46} label="Sign In" tone="slate" />
       </g>
       <text className={MUTED} x="156" y="82" fontSize="4.2">
-        From the words on this design
+        From the words on this site
       </text>
     </Scene>
   );
@@ -249,13 +249,13 @@ export function SendToPlanArt() {
   );
 }
 
-/** Start a Call Here: a livehuddle call about the design, joined from its In Call pill, wrapped up into a summary. */
+/** Start a Call Here: a livehuddle call about the site, joined from its In Call pill, wrapped up into a summary. */
 export function CallHereArt() {
   return (
     <Scene>
       <Phone x={24} y={8} button="Next" />
       <Phone x={80} y={8} button="Done" />
-      {/* The In Call pill everyone with the design open sees, with Join. */}
+      {/* The In Call pill everyone with the site open sees, with Join. */}
       <g className="fa-a-pop" style={at(0.4)}>
         <rect
           className="fill-emerald-100 dark:fill-emerald-500/25"
@@ -310,10 +310,10 @@ export function ConnectFileArt() {
   ];
   return (
     <Scene>
-      {/* The tab bar: two design tabs, then the connected one, then + and Connect a File. */}
+      {/* The tab bar: two site tabs, then the connected one, then + and Connect a File. */}
       {(
         [
-          ['Logo', 16, 40],
+          ['Home', 16, 40],
           ['Screens', 60, 36],
         ] as const
       ).map(([name, x, w]) => (
