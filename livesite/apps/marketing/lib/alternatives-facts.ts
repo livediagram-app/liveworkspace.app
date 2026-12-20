@@ -13,7 +13,7 @@ export const US = {
     'Live cursors, per-element merge and Follow Me, comments on anything, and Editor, Participant and Viewer links',
   breakpoints:
     'Every page at Desktop, Tablet and Phone side by side. A style cascades to the smaller sizes, and an override is marked where it is set',
-  look: 'Theme Studio: presets, type pairings, a palette with locks and a contrast check, colours from a photo, shape and motion, then Shuffle and Remix',
+  look: 'Theme Studio: twelve presets, type, a palette with locks and a contrast check, colours from a photo, corners and motion, then Shuffle and Remix',
   sections:
     'A Section Library previewed in your own theme, and components changed once for every page',
   content:

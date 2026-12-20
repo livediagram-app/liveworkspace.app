@@ -69,7 +69,7 @@ const LIST: Alternative[] = [
     usBest: [
       'Every page of the site on one canvas at Desktop, Tablet and Phone side by side, each edit reflowed in all three at once.',
       'Articles from livedocuments, help from liveknowledge and forms from liveplanner, connected, so the site changes when they do.',
-      'Theme Studio gives the whole site its type, palette, shape and motion in one place, with a contrast check and Shuffle for a fresh take.',
+      'Theme Studio gives the whole site its type, palette, corners and motion in one place, with a contrast check and Shuffle for a fresh take.',
       'Live cursors, comments and Follow Me for anyone with the link, no account needed to start.',
       'A free livesite.app address to publish to, with your own domain on Pro.',
       'Free and MIT-licensed, part of one liveworkspace account with diagrams, plans, documents, designs, Spaces and knowledgebases.',
@@ -158,7 +158,7 @@ const LIST: Alternative[] = [
     ],
     usBest: [
       'Every page laid out at Desktop, Tablet and Phone side by side, with each override marked where it is set and one click to clear it.',
-      'A Theme for the whole site: type pairing and contrast scale, a palette with locks and a WCAG contrast check, shape and motion, with Shuffle and Remix.',
+      'A Theme for the whole site: type and the contrast between sizes, a palette with locks and a WCAG contrast check, corners and motion, with Shuffle and Remix.',
       'A Section Library whose every kind is previewed in your own theme, never a grey placeholder.',
       'Blog posts from livedocuments, help from liveknowledge and forms from liveplanner, connected rather than copied.',
       'Start building with no account, and share a link to edit live with anyone.',
@@ -183,7 +183,7 @@ const LIST: Alternative[] = [
       MOVE_FAQ('Framer'),
       {
         q: 'Does livesite have animation?',
-        a: 'Yes, kept to the theme: Calm, Lively or Snappy motion for every reveal and hover the theme governs, and an element’s own reveal where it needs one. It is not a motion design tool, and Framer’s effects go much further.',
+        a: 'Yes, kept to the theme: None, Calm, Lively or Snappy sets how the whole published site moves, and it stays still for a visitor who asks for less motion. It is not a motion design tool, and Framer’s effects go much further.',
       },
       FREE_FAQ,
     ],
@@ -224,7 +224,7 @@ const LIST: Alternative[] = [
       'Build the site together, live: cursors, comments and Follow Me, with each person’s changes merged as they make them.',
       'Every page at Desktop, Tablet and Phone side by side, so the phone layout is seen while the desktop one is made.',
       'A blog from livedocuments, help from liveknowledge and forms whose answers land in a liveplanner sheet, connected rather than copied.',
-      'Theme Studio for a site that looks like yours: presets, type pairings, a palette from a photo, shape and motion, with a contrast check.',
+      'Theme Studio for a site that looks like yours: twelve presets, type, a palette from a photo, corners and motion, with a contrast check.',
       'Free to build and to publish at a livesite.app address, with no trial; your own domain on Pro.',
       'Open the editor and start with no account; MIT-licensed open source.',
     ],
