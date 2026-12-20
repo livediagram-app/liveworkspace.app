@@ -1,7 +1,12 @@
 // The Section Library (docs/specs/030-site/section-library.md): the kinds a page's sections come in, each with sample
 // content in its own words, and the variants each kind's content can be laid out in. A section is built from a variant
 // and content; Swap Layout reads its content back and builds the kind's next variant from it.
-import { siteId, type SectionKind, type SiteSection } from '@livesite/design/site';
+import {
+  siteId,
+  type SectionKind,
+  type SectionSource,
+  type SiteSection,
+} from '@livesite/design/site';
 import { extractContent, withSample, type SectionContent } from './section-content';
 import { keepLeftovers } from './section-keep';
 import { HERO_VARIANTS } from './variants/hero';
@@ -18,7 +23,7 @@ import { CONTACT_VARIANTS } from './variants/contact';
 import { CTA_VARIANTS } from './variants/cta';
 import { LOGOS_VARIANTS } from './variants/logos';
 import { STATS_VARIANTS } from './variants/stats';
-import { CONNECTED_VARIANTS } from './variants/connected';
+import { CONNECTED_VARIANTS, connectedShowOf } from './variants/connected';
 import { SECTION_SAMPLES } from './section-samples';
 import type { SectionVariant } from './section-variant';
 
@@ -239,9 +244,14 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
   if (!next || next.kind !== section.kind) return null;
   const content = extractContent(section.root);
   const built = next.build(fillFromSample(next.kind, content));
+  // A connected section's Look is its link's Show (connected-content.md "Layouts"): the two move together.
+  const show = connectedShowOf(next.id);
+  const source =
+    section.source && show ? ({ ...section.source, show } as SectionSource) : section.source;
   // Whatever the new layout has no place for is kept in the section, hidden, for a later swap (./section-keep.ts).
   return {
     ...section,
+    ...(source ? { source } : {}),
     variant: next.id,
     root: keepLeftovers(built, content, extractContent(built)),
   };

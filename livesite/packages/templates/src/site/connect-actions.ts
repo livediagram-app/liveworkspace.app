@@ -16,6 +16,8 @@ import {
 } from '@livesite/design/site';
 import type { ConnectedContent } from '@liveworkspace/connected-content';
 import { disconnectedSection, type DisconnectLinks } from './disconnect';
+import { swapLayout } from './section-library';
+import { connectedVariantOf } from './variants/connected';
 
 /** The route an Articles section's posts go under by default: its own page's, or `/journal` on the home page. */
 export function defaultPostsRoute(site: Pick<Site, 'pages'>, pageId: string): string {
@@ -70,7 +72,14 @@ export function connectSection(
       if (page) link = { ...rest, postPageId: page.id };
     }
   }
-  return replaceSection(next, sectionId, { ...section, source: link });
+  // The section's Look follows the link's Show (connected-content.md "Layouts"); Grid has no card, so keeps its own.
+  const linked = { ...section, source: link };
+  const variant = connectedVariantOf(
+    section.kind,
+    link.show ?? (link.kind === 'docs' ? 'sidebar' : link.kind === 'form' ? 'stacked' : undefined),
+  );
+  const moved = variant && variant !== section.variant ? swapLayout(linked, variant) : null;
+  return replaceSection(next, sectionId, moved ?? linked);
 }
 
 /** The link taken off: the section becomes an ordinary one holding `content`, what it last showed
