@@ -74,8 +74,10 @@ change with its tab, so the fork's Component Changed (which hears the library's 
 
 - **Agent Made Changes** is the platform's `agentChangedTrigger` (shared with livediagram and livedocuments). A
   token's write to a main carries no tab, so only a rule with no tab pick hears it.
-- Add a Tab from a Template's templates are `automationTabTemplates()`, the agent library (`templateCatalogue`),
-  `id` the template's kind.
+- Add a Tab from a Template's templates are `automationTabTemplates()`, the site templates as the agent front doors
+  list them (`siteTemplateCatalogue`), `id` the site template's id or `blank`. `automationTabTemplateNames()` also
+  names each fork kind (`siteKindAliases`) as the site it makes, so an old rule's chip reads true; the kit's `addTab`
+  takes any id `siteStartOf` knows and the seed compiles it into a site.
 
 ## Schema
 
