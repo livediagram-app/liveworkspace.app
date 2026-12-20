@@ -26,7 +26,7 @@ describe('the device selector', () => {
     // No widths or sizes in the rows or the band headings (Thomas, 2026-12-20: "iPhone SE, not iPhone SE 375").
     // (A default device's shortcut key, 1 to 3, closes its row.)
     for (const o of screen.getAllByRole('option'))
-      expect(o.textContent!.replace(/[123]$/, '')).not.toMatch(/×|\d{3}/);
+      expect(o.textContent.replace(/[123]$/, '')).not.toMatch(/×|\d{3}/);
     expect(screen.getByRole('option', { name: /^iPhone SE/ }).textContent).not.toMatch(/375/);
   });
 
