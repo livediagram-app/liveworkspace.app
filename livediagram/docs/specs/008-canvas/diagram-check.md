@@ -148,8 +148,8 @@ Save. Nothing is written until Save; Save is one undo step and syncs.
   (`POST /api/documents/:id/tabs/:tabId/ai-alt-text`), on Ask's rules for which AI answers, its day and its credit
   (`AI_CREDIT_COSTS.diagramAltText`, 1, spent only once the words are in hand): for a picture the browser sends the
   picture scaled to at most `ALT_PICTURE_MAX_EDGE` (768 px) as a JPEG; for the tab the api reads the stored tab's
-  outline. The answer is one or two plain sentences, at most 250 characters. Only an Editor of the canvas is answered;
-  nothing asked or answered is logged.
+  outline. The answer is one or two plain sentences, at most 250 characters. Only an Editor of the whole canvas is
+  answered: a one-tab link is refused (403), even one that may edit its tab. Nothing asked or answered is logged.
 - While it works the button reads "Writing…" and the field waits; a refusal says its fixed words under the field
   (No AI, today's limit, credits used, a key that failed, AI not set up).
 
@@ -157,7 +157,8 @@ Save. Nothing is written until Save; Save is one undo step and syncs.
 
 - **Editor**: everything above.
 - **Participant**, **Viewer**, a Community visitor, an embed, a one-tab link's frame: not offered (the tool, its count
-  and its pinned button). The api's alt-text route answers an Editor of the canvas only (403 otherwise).
+  and its pinned button). The api's alt-text route answers an Editor of the whole canvas only and refuses everyone
+  else (403), a one-tab link with edit rights included: hiding the tool is not the gate, the route is.
 
 ## Keyboard and screen readers
 

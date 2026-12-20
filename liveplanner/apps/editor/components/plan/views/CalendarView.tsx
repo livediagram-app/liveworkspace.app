@@ -9,11 +9,12 @@ import { cardRefIn } from '../card-ref';
 import { useToday } from '@/hooks/ui/useToday';
 import {
   ITEM_TYPES,
-  MONTH_LONG,
   WEEKDAY_SHORT,
   calendarFieldOf,
   calendarModel,
   calendarMove,
+  dayKey,
+  dayLabel,
   dayParts,
   itemTitle,
   shiftMonth,
@@ -64,10 +65,9 @@ const CALENDAR_COPY: Record<
   },
 };
 
-const dayLabel = (day: number) => {
-  const p = dayParts(day);
-  return `${p.date} ${MONTH_LONG[p.month]}`;
-};
+// The day a move lands on, in the person's own date style with its year: "14 October 2026" ("October 14, 2026" in
+// the US).
+export const movedDayLabel = (day: number) => dayLabel(dayKey(day), 'long');
 
 export function CalendarView({
   plan,
@@ -125,7 +125,7 @@ export function CalendarView({
     const other = dates[field === 'due' ? 'start' : 'due'];
     const carried = m.carried ? `, its ${viewDateName(types, other)} too` : '';
     plan.announce(
-      `Moved ${cardRefIn(types)(item)} ${itemTitle(item)} to ${dayLabel(toDay)}${carried}`,
+      `Moved ${cardRefIn(types)(item)} ${itemTitle(item)} to ${movedDayLabel(toDay)}${carried}`,
     );
     return true;
   };

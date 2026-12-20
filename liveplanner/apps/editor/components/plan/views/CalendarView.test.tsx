@@ -2,11 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createShape, type ShapeElement } from '@liveplanner/project';
-import { ITEM_TYPES, type Item, type PlanViewId } from '@liveplanner/items';
+import { ITEM_TYPES, dayLabel, type Item, type PlanViewId } from '@liveplanner/items';
 import { PlanProvider, type PlanContextValue } from '../PlanContext';
 import { PlanViewView } from './PlanViewView';
 import { calendarDayAt } from './useCalendarDrag';
 
+// A move's day in the person's own date style, with its year (plan-views.md "Dates").
+const OCT_14 = dayLabel('2026-10-14', 'long');
+const OCT_7 = dayLabel('2026-10-07', 'long');
 const track = vi.fn<typeof import('@/lib/telemetry').track>();
 vi.mock('@/lib/telemetry', () => ({ track: (...a: Parameters<typeof track>) => track(...a) }));
 
@@ -113,7 +116,7 @@ describe('moving a card on the Due Calendar', () => {
     fireEvent.pointerUp(window, AT_14_OCT);
     expect(plan.patchItem).toHaveBeenCalledTimes(1);
     expect(plan.patchItem).toHaveBeenCalledWith(card.id, { set: { due: '2026-10-14' } });
-    expect(plan.announce).toHaveBeenCalledWith(`Moved T-${card.key} Ship it to 14 October`);
+    expect(plan.announce).toHaveBeenCalledWith(`Moved T-${card.key} Ship it to ${OCT_14}`);
     expect(track).toHaveBeenCalledWith('Plan', 'Changed', 'CalendarDue');
     expect(document.querySelector('[data-calendar-ghost]')).toBeNull();
     // The click the release makes never opens the card.
@@ -130,7 +133,7 @@ describe('moving a card on the Due Calendar', () => {
       set: { due: '2026-10-14', start: '2026-10-12' },
     });
     expect(plan.announce).toHaveBeenCalledWith(
-      `Moved T-${card.key} Ship it to 14 October, its Start too`,
+      `Moved T-${card.key} Ship it to ${OCT_14}, its Start too`,
     );
   });
 
@@ -181,7 +184,7 @@ describe('moving a card on the Due Calendar', () => {
     expect(plan.patchItem).toHaveBeenLastCalledWith(card.id, { set: { due: '2026-10-15' } });
     fireEvent.keyDown(entry(/Ship it/), { key: 'ArrowUp', altKey: true });
     expect(plan.patchItem).toHaveBeenLastCalledWith(card.id, { set: { due: '2026-10-07' } });
-    expect(plan.announce).toHaveBeenLastCalledWith(`Moved T-${card.key} Ship it to 7 October`);
+    expect(plan.announce).toHaveBeenLastCalledWith(`Moved T-${card.key} Ship it to ${OCT_7}`);
     // Without Alt an arrow is left alone.
     fireEvent.keyDown(entry(/Ship it/), { key: 'ArrowLeft' });
     expect(plan.patchItem).toHaveBeenCalledTimes(2);

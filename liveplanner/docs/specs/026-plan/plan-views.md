@@ -338,6 +338,11 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
 - Everything the chart does reads and writes the picked fields: its bars, the calendar's days, a drag or Alt+Arrow
   move, the other date carried along, Add Card's first dates, the counts and an image of the chart. A type must
   offer the picked fields to be listed under Card Types.
+- **Days in words**: every day a view writes reads in the person's own date style, as a card's dates do
+  ([date-fields.md "Showing a date"](../004-interface-design/date-fields.md#showing-a-date)): "3 Nov" in the UK and
+  "Nov 3" in the US. That is the Gantt's week ticks and its drag labels, the flow charts' feet, hover cards and spoken
+  summaries, and a calendar's move announcement ("14 October 2026", with its year). A month on the Gantt's axis names
+  the month alone ("Jan 2027").
 - **Times and ranges** ([Date and Time](item-types.md#date-and-time-fields), [Date Range](item-types.md#date-range-fields)):
   - A Date and Time is on the day it falls on in the viewer's own time zone, so a card due 00:30 on Saturday in
     Tokyo is on Friday for a viewer in London. A plain Date is always its own day, whatever the viewer's zone.
@@ -388,7 +393,7 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
   jumps to the card later when it shows.
 - **Cost**: a pointer move inside one day re-renders only the lifted copy; the days re-render only when the day under
   the pointer changes (the one left and the one entered), so a full month (42 days, 150 cards) drags smoothly.
-- Every move is announced: "Moved #12 Launch to 14 October", ending ", its Start too" (or ", its Due too") when the
+- Every move is announced: "Moved #12 Launch to 14 October 2026", ending ", its Start too" (or ", its Due too") when the
   other date moved with it. Telemetry: `Plan` · `Changed` · `CalendarDue` (`CalendarStart` on a Start Calendar).
 
 ### Start Calendar
@@ -508,7 +513,7 @@ time the charts arrive.
   counted once, in the period of its last finish; a dashed line at the average per period, named in the summary line
   ("8 a week on average", "2.5 a day on average"; with no whole period yet, "No whole week yet"). A period still
   running (this week) is drawn lighter. Each bar's count sits on it where there is room; hovering a bar names its
-  period and count ("Week of 3 Nov: 8 cards, still running").
+  period and count ("Week of 3 Nov: 8 cards, still running", its day in the person's own date style, as [Dates](#dates) says).
 - **Cumulative Flow**: a stacked area, a band per status the chart's card types hold, ordered as the project's boards
   name them with the Done phase at the bottom and the first column on top, each in its phase's colour family. It reads
   the daily [flow counts](items.md#flow-counts): a card in the Trash is never counted, and an archived card still

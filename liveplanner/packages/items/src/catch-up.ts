@@ -6,7 +6,8 @@ import { isArchived, isTrashed, type PlanBoardSetup } from './board-model';
 import { doneColumnsOf } from './done-columns';
 import { itemStatus, type Item } from './item';
 import type { ItemHistoryChange, ItemHistoryTag } from './item-history';
-import { dayNumber, todayNumber } from './plan-view-dates';
+import { dayKey, dayNumber, todayNumber } from './plan-view-dates';
+import { dayLabel } from './card-text';
 import type { StatusPhase } from './plan-views';
 
 const DAY_MS = 86_400_000;
@@ -328,10 +329,9 @@ export function catchUpSince(
 }
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** The range's start in words: "09:14" today, "yesterday", a weekday within the week, else "3 Dec" (with the year
- *  when it is not this one). */
+ *  when it is not this one), in the person's own date style as a card's dates read ("Dec 3" in the US). */
 export function catchUpStartWords(since: number, now: number): string {
   const s = new Date(since);
   const days = todayNumber(new Date(now)) - todayNumber(s);
@@ -339,8 +339,8 @@ export function catchUpStartWords(since: number, now: number): string {
     return `${String(s.getHours()).padStart(2, '0')}:${String(s.getMinutes()).padStart(2, '0')}`;
   if (days === 1) return 'yesterday';
   if (days < 7) return WEEKDAYS[s.getDay()]!;
-  const year = s.getFullYear() === new Date(now).getFullYear() ? '' : ` ${s.getFullYear()}`;
-  return `${s.getDate()} ${MONTHS[s.getMonth()]}${year}`;
+  const thisYear = s.getFullYear() === new Date(now).getFullYear();
+  return dayLabel(dayKey(todayNumber(s)), thisYear ? 'short' : 'medium');
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

@@ -1,6 +1,6 @@
 // docs/specs/026-plan/forecast.md "The answers", "The history": the words the tool and its widget say.
 import { describe, expect, it } from 'vitest';
-import { todayNumber } from '@liveplanner/items';
+import { dayLabel, todayNumber } from '@liveplanner/items';
 import {
   dayIso,
   defaultByDay,
@@ -15,11 +15,15 @@ import {
 
 // Friday 18 December 2026.
 const TODAY = todayNumber(new Date(2026, 11, 18));
+// In the person's own date style, as a card's dates read: "25 Dec" and "1 Jan 2027" in the UK.
+const DEC_25 = dayLabel('2026-12-25');
+const JAN_1 = dayLabel('2027-01-01', 'medium');
+const JAN_15 = dayLabel('2027-01-15', 'medium');
 
 describe('forecast words', () => {
   it('names a day, with its year only when it is not this year', () => {
-    expect(forecastDayLabel(TODAY + 7, TODAY)).toBe('25 Dec');
-    expect(forecastDayLabel(TODAY + 14, TODAY)).toBe('1 Jan 2027');
+    expect(forecastDayLabel(TODAY + 7, TODAY)).toBe(DEC_25);
+    expect(forecastDayLabel(TODAY + 14, TODAY)).toBe(JAN_1);
     expect(dayIso(TODAY)).toBe('2026-12-18');
     expect(weekEndDay(TODAY, 2)).toBe(TODAY + 14);
   });
@@ -33,9 +37,9 @@ describe('forecast words', () => {
   it('says When, and more than 10 years past the cap', () => {
     const w = whenWords({ kind: 'when', p50: 1, p85: 2, beyond: 0, likelihood: [] }, TODAY);
     expect(w).toEqual({
-      strong: '85% likely by 1 Jan 2027',
-      soft: '50% likely by 25 Dec',
-      short: '85% likely by 1 Jan 2027 · 50% by 25 Dec',
+      strong: `85% likely by ${JAN_1}`,
+      soft: `50% likely by ${DEC_25}`,
+      short: `85% likely by ${JAN_1} · 50% by ${DEC_25}`,
     });
     const far = whenWords({ kind: 'when', p50: null, p85: null, beyond: 1, likelihood: [] }, TODAY);
     expect(far.strong).toBe('More than 10 years at this pace');
@@ -44,10 +48,10 @@ describe('forecast words', () => {
   });
 
   it('says How Many, never past what is left', () => {
-    expect(howManyWords({ kind: 'how-many', p85: 4, p50: 9 }, 12, '15 Jan')).toEqual({
+    expect(howManyWords({ kind: 'how-many', p85: 4, p50: 9 }, 12, JAN_15)).toEqual({
       strong: '85% likely: at least 4 cards',
       soft: '50% likely: at least 9 cards',
-      short: '85% likely: at least 4 · 50%: 9 by 15 Jan',
+      short: `85% likely: at least 4 · 50%: 9 by ${JAN_15}`,
     });
     expect(howManyWords({ kind: 'how-many', p85: 12, p50: 12 }, 12, '').strong).toBe(
       '85% likely: all 12 cards',
@@ -65,6 +69,6 @@ describe('forecast words', () => {
     expect(thinWords(90, 1).line).toBe(
       'Forecast needs at least 3 weeks with a finished card in the last 90 days; this plan has 1.',
     );
-    expect(likelihoodLabel(1, 0.856, TODAY)).toBe('By 25 Dec: 86% likely');
+    expect(likelihoodLabel(1, 0.856, TODAY)).toBe(`By ${DEC_25}: 86% likely`);
   });
 });

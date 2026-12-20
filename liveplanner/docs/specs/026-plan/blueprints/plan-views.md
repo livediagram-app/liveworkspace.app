@@ -311,7 +311,7 @@ createdAt, since, moves: FlowStep[] }` (`since`: its oldest kept history entry; 
     labels, placed by `placeFootLabels` (clamped `FLOW_DAY_LABEL_HALF_PX` inside the plot, centred, walked back from today dropping any nearer than `FLOW_DAY_LABEL_PX` to the next). `FlowTip` is the hover card (flipped left past 60% of the width, opening upward below half the height). `plotPoint` maps a pointer into the svg
     whatever the zoom.
   - Geometry (`apps/editor/components/plan/views/flow-chart-model.ts`): `niceTicks(max)` (1, 2, 5 × 10ⁿ steps, top at least 1),
-    `flowDayLabel` ("3 Nov", UTC), `flowX`, `cumulativeFlowModel(counts, phases, statusNames, surface)` (bands bottom
+    `flowDayLabel` (a UTC day through `dayLabel`: "3 Nov", "Nov 3" in the US), `flowX`, `cumulativeFlowModel(counts, phases, statusNames, surface)` (bands bottom
     to top: phase rank done, doing, todo, then the boards' order backwards; `''` is "No status" at the top; colour
     `bandColour(phase, i / (n - 1), surface)` inside a phase: on a light surface `mixHex(PHASE_COLOURS[phase], surface, 1 - t × 0.55)`, on a dark one (`isDarkSurface`, luminance under 0.18) along `DARK_RAMPS` (doing `#60a5fa` to `#93c5fd`, done `#22c55e` to `#15803d`, todo `#64748b` to `#7b8aa0`), so In Progress reads strongest; `tops` stacked; `inProgress` and
     `done` on the last day), `cycleTimeSummary`, `throughputSummary`, `periodLabel`, `daysText`.

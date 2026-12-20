@@ -19,7 +19,8 @@ import {
   ganttTodayFrom,
   ganttWindow,
 } from './plan-view-gantt';
-import { dayNumber, dayParts, todayNumber } from './plan-view-dates';
+import { dayKey, dayNumber, dayParts, todayNumber } from './plan-view-dates';
+import { dayLabel } from './card-text';
 import { item } from './test-items';
 
 const phases = new Map([
@@ -84,7 +85,8 @@ describe('gantt model', () => {
     expect(m.to - m.from + 1).toBe(GANTT_MIN_DAYS);
     expect(m.ticks.length).toBeGreaterThanOrEqual(4);
     for (const t of m.ticks) expect(dayParts(t.day).weekday).toBe(0);
-    expect(m.ticks[0]!.label).toBe('28 Sep');
+    expect(m.ticks[0]!.label).toBe(dayLabel(dayKey(m.ticks[0]!.day)));
+    expect(dayKey(m.ticks[0]!.day)).toBe('2026-09-28');
     expect(ganttAt(m, m.from)).toBe(0);
     expect(ganttAt(m, m.to + 1)).toBe(1);
   });

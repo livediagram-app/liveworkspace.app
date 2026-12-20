@@ -3,7 +3,8 @@
 //                                                        the browser, scaled down) or the tab (its stored outline).
 // Writes nothing: the editor fills its field with the words for the person to read, change and save. Which AI answers
 // is Ask's rule (@liveworkspace/ask/server openAiDraft), its day counted and, with Pro on, one credit spent once the
-// words are in hand. Only an Editor of the canvas is answered. The picture, the tab and the words are never logged.
+// words are in hand. Only an Editor of the whole canvas is answered, never a one-tab link. The picture, the tab and
+// the words are never logged.
 import {
   ASK_CREDITS_WORDS,
   ASK_WORDS,
@@ -29,9 +30,15 @@ import { accountCredentials } from '../auth/accounts';
 import { outlineOf } from '../ai-draw/plan';
 import { readStoredTab } from '../changesets/stored-tab';
 import { getDocument } from '../db';
-import { json, notFound, signInRequired } from '../responses';
+import { forbidden, json, notFound, signInRequired } from '../responses';
 import { reportServerEvent } from '../server-telemetry';
-import { deniedEdit, gateEdit, missingDocument, type DocumentRouteContext } from './context';
+import {
+  deniedEdit,
+  gateEdit,
+  grantOn,
+  missingDocument,
+  type DocumentRouteContext,
+} from './context';
 import { resolveDocumentGrant } from './document-grant';
 
 const ID_MAX = 200;
@@ -145,6 +152,9 @@ export async function handleAiAltTextRoute(ctx: DocumentRouteContext): Promise<R
   // Only an Editor: Diagram Check is an Editor's tool, and a description is the Editor's to write.
   if (!(await gateEdit(ctx, document.id, document.ownerId, document.teamId, tabId)))
     return deniedEdit(ctx, document.id, tabId);
+  // An Editor of the whole canvas: a one-tab link is never offered the tool, so it is refused here too, even one
+  // that may edit its tab (diagram-check.md "Share roles"), as the tab-name route refuses one.
+  if (grantOn(ctx, document.id)?.tabScope != null) return forbidden();
   const body = await bodyOf(request);
   if (!body) return refuse(400, 'alt_text_invalid', AI_ALT_TEXT_WORDS.invalid);
   let ask: ModelRequest;

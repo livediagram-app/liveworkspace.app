@@ -117,8 +117,9 @@ fixed, writeWithAi }`;
 
 ## Security and trust
 
-- The route answers an Editor of the canvas only: a token caller is 403 `alt_text_forbidden`; a guest is asked to sign
-  in; a Viewer or Participant share code is refused by `gateEdit`.
+- The route answers an Editor of the whole canvas only: a token caller is 403 `alt_text_forbidden`; a guest is asked to sign
+  in; a Viewer or Participant share code is refused by `gateEdit`; a one-tab link is refused 403 (`forbidden`) after
+  it, by its grant's `tabScope`, as the tab-name route refuses one (a link scoped to another tab stays a 404).
 - The body is bounded before it is read; the picture is checked character by character as base64, with no pattern
   that can backtrack. The answer is cut at `AI_ALT_TEXT_MAX` and stripped of wrapping quotes.
 - No picture, outline or answer is logged: the log line carries the target, provider, a status word and the time.
