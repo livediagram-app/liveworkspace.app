@@ -40,10 +40,11 @@ describe('the design’s Automations plumbing', () => {
     expect(track).toHaveBeenCalledExactlyOnceWith(...said);
   });
 
-  it('hands the track to the screen, with the design’s words', () => {
+  it('hands the track to the screen, with the site’s words', () => {
     DESIGN_AUTOMATIONS_PLUMBING.track('rule_run');
     expect(track).toHaveBeenCalledWith('Document', 'Ran', 'AutomationManual');
-    expect(DESIGN_AUTOMATIONS_PLUMBING.words.toolLine).toBeTruthy();
+    // The item is a Site in every word a person reads (not-in-livesite.md "Identifiers").
+    expect(DESIGN_AUTOMATIONS_PLUMBING.words.toolLine).toBe('Rules this site runs on its own.');
   });
 
   it('names a design’s rules under its own address', () => {
