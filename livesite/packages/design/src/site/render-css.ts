@@ -1,0 +1,309 @@
+// The CSS a site renders with (docs/specs/030-site/site-model.md "Rendering"): the base stylesheet every site shares,
+// the theme's text styles, and each node's rules at Desktop, then what changes at Tablet and Phone as container
+// queries on the page root, so an editor frame and a published page follow the same rules at the same widths.
+import { resolveProps } from './breakpoints';
+import { colourCss, fluidSize, TEXT_STYLE_LABELS, textStyleSpec } from './theme';
+import {
+  BREAKPOINT_MAX_WIDTH,
+  TEXT_STYLES,
+  type Breakpoint,
+  type NodeProps,
+  type SectionSpacing,
+  type SiteNode,
+  type SiteTheme,
+  type SpaceToken,
+} from './types';
+
+export const ROOT_CLASS = 'ls-site';
+export const CONTAINER_NAME = 'ls-page';
+/** The cascade layer the shared rules and text styles sit in, under every node's own rules. */
+export const BASE_LAYER = 'ls-base';
+
+/** px per space token at Desktop, Tablet and Phone. The large ones step down on smaller pages. */
+const SPACE: Readonly<Record<SpaceToken, readonly [number, number, number]>> = {
+  none: [0, 0, 0],
+  '2xs': [4, 4, 4],
+  xs: [8, 8, 8],
+  sm: [12, 12, 12],
+  md: [16, 16, 16],
+  lg: [24, 24, 20],
+  xl: [32, 28, 24],
+  '2xl': [48, 40, 32],
+  '3xl': [64, 48, 40],
+  '4xl': [96, 72, 48],
+};
+
+const SECTION_SPACE: Readonly<Record<SectionSpacing, readonly [number, number, number]>> = {
+  none: [0, 0, 0],
+  compact: [40, 32, 28],
+  normal: [96, 72, 56],
+  roomy: [144, 112, 80],
+};
+
+const BP_INDEX: Readonly<Record<Breakpoint, number>> = { desktop: 0, tablet: 1, phone: 2 };
+
+export const spacePx = (t: SpaceToken | undefined, bp: Breakpoint) =>
+  SPACE[t ?? 'none']?.[BP_INDEX[bp]] ?? 0;
+
+/** The class that carries a node's rules. Ids are kept to `[A-Za-z0-9_-]` by parseSite. */
+export const nodeClass = (id: string) => `n-${id}`;
+
+type Decls = Record<string, string>;
+
+/** How many columns a grid has at `bp` when nothing overrides them (site-model.md "Responsive with no work"). */
+export function derivedColumns(desktop: number, bp: Breakpoint, phoneLayout?: string): number {
+  if (bp === 'desktop') return desktop;
+  if (bp === 'tablet') return desktop >= 4 ? 2 : Math.min(desktop, 3);
+  return phoneLayout === 'two-up' ? Math.min(desktop, 2) : 1;
+}
+
+/** A stack's effective arrangement at `bp`, after the default reflow. */
+export function effectiveLayout(
+  node: Pick<SiteNode, 'props' | 'overrides'>,
+  bp: Breakpoint,
+): { direction: 'row' | 'column' | 'grid' | 'swipe'; columns: number } {
+  const p = resolveProps(node, bp);
+  const direction = p.direction ?? 'column';
+  const desktopCols = Math.max(1, Math.min(6, node.props.columns ?? p.columns ?? 2));
+  const ownCols = bp === 'desktop' ? undefined : node.overrides?.[bp]?.columns;
+  const tabletCols = node.overrides?.tablet?.columns;
+  if (bp === 'phone' && direction !== 'column') {
+    const explicitDirection = node.overrides?.phone?.direction !== undefined;
+    if (p.phoneLayout === 'swipe') return { direction: 'swipe', columns: 1 };
+    if (direction === 'grid' || (direction === 'row' && !explicitDirection)) {
+      if (ownCols !== undefined) return { direction: 'grid', columns: ownCols };
+      if (p.phoneLayout === 'two-up') return { direction: 'grid', columns: 2 };
+      if (direction === 'row') return { direction: 'column', columns: 1 };
+      return { direction: 'grid', columns: 1 };
+    }
+  }
+  if (direction === 'grid') {
+    const cols =
+      ownCols ??
+      (bp === 'phone' && tabletCols !== undefined
+        ? Math.min(tabletCols, derivedColumns(desktopCols, 'phone', p.phoneLayout))
+        : derivedColumns(desktopCols, bp, p.phoneLayout));
+    return { direction: 'grid', columns: Math.max(1, Math.min(6, cols)) };
+  }
+  return { direction, columns: 1 };
+}
+
+const ALIGN: Readonly<Record<string, string>> = {
+  start: 'flex-start',
+  center: 'center',
+  end: 'flex-end',
+  stretch: 'stretch',
+};
+const JUSTIFY: Readonly<Record<string, string>> = {
+  start: 'flex-start',
+  center: 'center',
+  end: 'flex-end',
+  between: 'space-between',
+};
+
+function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): void {
+  const { direction, columns } = effectiveLayout(node, bp);
+  const gap = `${spacePx(p.gap ?? 'md', bp)}px`;
+  if (direction === 'grid') {
+    out.display = 'grid';
+    out['grid-template-columns'] = `repeat(${columns}, minmax(0, 1fr))`;
+    out['flex-direction'] = 'initial';
+    out['overflow-x'] = 'visible';
+  } else if (direction === 'swipe') {
+    out.display = 'grid';
+    out['grid-auto-flow'] = 'column';
+    out['grid-auto-columns'] = '80%';
+    out['grid-template-columns'] = 'none';
+    out['overflow-x'] = 'auto';
+    out['scroll-snap-type'] = 'x mandatory';
+    out['scrollbar-width'] = 'thin';
+  } else {
+    out.display = 'flex';
+    out['flex-direction'] = direction;
+    out['grid-template-columns'] = 'none';
+    out['overflow-x'] = 'visible';
+    out['flex-wrap'] = direction === 'row' && p.wrap ? 'wrap' : 'nowrap';
+  }
+  out.gap = gap;
+  // A row that became a column on a phone keeps its children's full width (cards stay cards).
+  const align = p.align ?? ((p.direction ?? 'column') === 'column' ? 'start' : 'stretch');
+  out['align-items'] = ALIGN[align] ?? 'stretch';
+  out['justify-content'] = JUSTIFY[p.justify ?? 'start'] ?? 'flex-start';
+  if (direction === 'column')
+    out['text-align'] = align === 'center' ? 'center' : align === 'end' ? 'end' : 'start';
+}
+
+function boxDecls(p: NodeProps, bp: Breakpoint, out: Decls, kind: 'box' | 'leaf'): void {
+  const bg = colourCss(p.background);
+  if (bg) out.background = bg;
+  const fg = colourCss(p.color);
+  if (fg) out.color = fg;
+  const border = colourCss(p.border);
+  if (border) out.border = `1px solid ${border}`;
+  if (p.radius === 'theme') out['border-radius'] = 'var(--ls-r)';
+  else if (p.radius === 'pill') out['border-radius'] = '999px';
+  else if (p.radius === 'none') out['border-radius'] = '0';
+  if (kind === 'box' && p.padding) out.padding = `${spacePx(p.padding, bp)}px`;
+  if (p.grow !== undefined) out.flex = `${p.grow} 1 0`;
+  if (p.hidden) out.display = 'none';
+}
+
+/** A node's declarations at one breakpoint. */
+export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: string): Decls {
+  const p = resolveProps(node, bp);
+  const out: Decls = {};
+  switch (node.type) {
+    case 'section': {
+      const pad = SECTION_SPACE[p.spacing ?? 'normal'][BP_INDEX[bp]];
+      out['padding-block'] = `${pad}px`;
+      if (p.tall)
+        out['min-height'] = bp === 'phone' ? '560px' : bp === 'tablet' ? '640px' : '760px';
+      if (p.tall) out.display = 'flex';
+      if (p.tall) out['align-items'] = 'center';
+      out['--ls-gap'] = `${spacePx(p.gap ?? 'xl', bp)}px`;
+      if (p.align && p.align !== 'stretch') {
+        out['--ls-align'] = ALIGN[p.align]!;
+        out['--ls-talign'] = p.align === 'center' ? 'center' : p.align === 'end' ? 'end' : 'start';
+      }
+      boxDecls({ ...p, padding: undefined }, bp, out, 'box');
+      break;
+    }
+    case 'stack':
+      layoutDecls(node, p, bp, out);
+      boxDecls(p, bp, out, 'box');
+      break;
+    case 'text': {
+      if (p.textAlign) out['text-align'] = p.textAlign === 'center' ? 'center' : p.textAlign;
+      if (p.measure) out['max-width'] = `${p.measure}ch`;
+      if (p.textAlign === 'center' && p.measure) out['margin-inline'] = 'auto';
+      boxDecls(p, bp, out, 'leaf');
+      break;
+    }
+    case 'image': {
+      if (p.aspect) out['aspect-ratio'] = p.aspect.replace('/', ' / ');
+      boxDecls(p, bp, out, 'leaf');
+      if (!out['border-radius']) out['border-radius'] = '0';
+      break;
+    }
+    case 'button':
+    case 'link':
+    case 'icon':
+    case 'divider':
+    case 'nav':
+    case 'field':
+      boxDecls(p, bp, out, node.type === 'icon' ? 'box' : 'leaf');
+      break;
+  }
+  // A child of a column that is a box (a card, a picture) fills the column's width.
+  if (parentDirection === 'column' && (node.type === 'stack' || node.type === 'image'))
+    out['align-self'] = out['align-self'] ?? 'stretch';
+  return out;
+}
+
+const declString = (d: Decls) =>
+  Object.entries(d)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';');
+
+function diff(prev: Decls, next: Decls): Decls {
+  const out: Decls = {};
+  for (const [k, v] of Object.entries(next)) if (prev[k] !== v) out[k] = v;
+  // A declaration that stops applying goes back to the shared stylesheet's value: the base rules sit in a cascade
+  // layer (baseCss), so revert-layer in a node's rule returns to them.
+  for (const k of Object.keys(prev)) if (!(k in next)) out[k] = 'revert-layer';
+  return out;
+}
+
+/** Every rule of a section's tree: Desktop rules, then Tablet's and Phone's changes as container queries. */
+export function sectionCss(root: SiteNode): string {
+  const base: string[] = [];
+  const tablet: string[] = [];
+  const phone: string[] = [];
+  const walk = (node: SiteNode, parentDirection: Partial<Record<Breakpoint, string>>) => {
+    const sel = `.${nodeClass(node.id)}`;
+    const d = nodeDecls(node, 'desktop', parentDirection.desktop);
+    const t = nodeDecls(node, 'tablet', parentDirection.tablet);
+    const ph = nodeDecls(node, 'phone', parentDirection.phone);
+    if (Object.keys(d).length) base.push(`${sel}{${declString(d)}}`);
+    const dt = diff(d, t);
+    if (Object.keys(dt).length) tablet.push(`${sel}{${declString(dt)}}`);
+    const tp = diff(t, ph);
+    if (Object.keys(tp).length) phone.push(`${sel}{${declString(tp)}}`);
+    if (node.children?.length) {
+      const dir = (bp: Breakpoint) =>
+        node.type === 'section' ? 'column' : effectiveLayout(node, bp).direction;
+      const next = { desktop: dir('desktop'), tablet: dir('tablet'), phone: dir('phone') };
+      for (const c of node.children) walk(c, next);
+    }
+  };
+  walk(root, {});
+  let css = base.join('\n');
+  if (tablet.length)
+    css += `\n@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.tablet}px){${tablet.join('')}}`;
+  if (phone.length)
+    css += `\n@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px){${phone.join('')}}`;
+  return css;
+}
+
+/** The theme's text styles as classes (`.ls-t-h1`), fluid between their Phone and Desktop sizes. */
+export function textStylesCss(theme: SiteTheme): string {
+  const rules = TEXT_STYLES.map((id) => {
+    const s = textStyleSpec(theme, id);
+    return `.${ROOT_CLASS} .ls-t-${id}{font-family:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});font-size:${fluidSize(s.phone, s.desktop)};line-height:${s.lineHeight};font-weight:${s.weight};letter-spacing:${s.tracking}em;text-transform:${s.upper ? 'uppercase' : 'none'}}`;
+  });
+  return `@layer ${BASE_LAYER}{${rules.join('\n')}}`;
+}
+
+/** The rules every site shares: the root, sections, stacks and leaves, buttons, the nav and its phone menu, fields,
+ *  pictures, and motion (only where motion is wanted and allowed). */
+export function baseCss(options: { motion: boolean }): string {
+  const R = `.${ROOT_CLASS}`;
+  const rules = [
+    `${R}{container:${CONTAINER_NAME}/inline-size;background:var(--ls-background);color:var(--ls-text);font-family:var(--ls-body-font);font-size:var(--ls-body-size,17px);line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word}`,
+    `${R} *,${R} *::before,${R} *::after{box-sizing:border-box}`,
+    `${R} :where(h1,h2,h3,p,figure,ul){margin:0}`,
+    `${R} .ls-sec{position:relative;padding-inline:clamp(20px,5cqi,64px)}`,
+    `${R} .ls-sec>.ls-in{margin-inline:auto;width:100%;max-width:var(--ls-max,1120px);display:flex;flex-direction:column;gap:var(--ls-gap,32px);align-items:var(--ls-align,stretch);text-align:var(--ls-talign,start)}`,
+    `${R} .ls-sec.ls-w-narrow{--ls-max:720px}${R} .ls-sec.ls-w-wide{--ls-max:1280px}${R} .ls-sec.ls-w-full{--ls-max:none;padding-inline:0}`,
+    `${R} .ls-stack{min-width:0}`,
+    `${R} .ls-stack>*{min-width:0;scroll-snap-align:start}`,
+    `${R} .ls-text{white-space:pre-line}`,
+    `${R} a{color:inherit}`,
+    `${R} .ls-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:var(--ls-r-btn);font:600 16px/1.2 var(--ls-body-font);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform var(--ls-hover) var(--ls-ease),background-color var(--ls-hover),color var(--ls-hover),border-color var(--ls-hover)}`,
+    `${R} .ls-btn-primary{background:var(--ls-accent);color:var(--ls-accent-ink)}`,
+    `${R} .ls-btn-secondary{border-color:currentColor;color:inherit;background:transparent}`,
+    `${R} .ls-btn-ghost{padding-inline:0;min-height:40px;color:inherit;text-decoration:underline;text-underline-offset:4px}`,
+    `${R} .ls-link{color:var(--ls-accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}`,
+    `${R} .ls-img{position:relative;overflow:hidden;background:var(--ls-surface);aspect-ratio:4 / 3;min-height:0}`,
+    `${R} .ls-img>img,${R} .ls-img>svg{display:block;width:100%;height:100%;object-fit:cover}`,
+    `${R} .ls-img.ls-fit-contain>img{object-fit:contain}`,
+    `${R} .ls-icon{display:inline-grid;place-items:center;width:fit-content;color:var(--ls-accent)}`,
+    `${R} .ls-icon>svg{width:28px;height:28px}`,
+    `${R} .ls-rule{border:0;border-top:1px solid var(--ls-border);width:100%;margin:0}`,
+    `${R} .ls-nav{display:flex;align-items:center;gap:28px;font-weight:500}`,
+    `${R} .ls-nav-links{display:flex;flex-wrap:wrap;align-items:center;gap:inherit}`,
+    `${R} .ls-nav a{text-decoration:none}`,
+    `${R} .ls-nav a[aria-current="page"]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}`,
+    `${R} .ls-menu{display:none;position:relative}`,
+    `${R} .ls-menu>summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--ls-r-sm);border:1px solid var(--ls-border)}`,
+    `${R} .ls-menu>summary::-webkit-details-marker{display:none}`,
+    `${R} .ls-menu>summary svg{width:22px;height:22px}`,
+    `${R} .ls-menu-links{position:absolute;right:0;top:52px;z-index:5;min-width:200px;display:flex;flex-direction:column;padding:8px;background:var(--ls-background);border:1px solid var(--ls-border);border-radius:var(--ls-r);box-shadow:0 12px 32px rgb(0 0 0 / 0.14)}`,
+    `${R} .ls-menu-links a{padding:12px;text-decoration:none;border-radius:var(--ls-r-sm)}`,
+    `@container ${CONTAINER_NAME} (max-width: ${BREAKPOINT_MAX_WIDTH.phone}px){${R} .ls-nav-links{display:none}${R} .ls-menu{display:block}}`,
+    `${R} .ls-field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;width:100%}`,
+    `${R} .ls-field :where(input,textarea,select){font:400 16px/1.4 var(--ls-body-font);padding:13px 16px;border:1px solid var(--ls-border);border-radius:var(--ls-r-sm);background:var(--ls-background);color:var(--ls-text);width:100%}`,
+    `${R} .ls-field textarea{min-height:120px;resize:vertical}`,
+    `${R} .ls-wordmark{text-decoration:none}`,
+  ];
+  if (options.motion) {
+    rules.push(
+      `@media (prefers-reduced-motion: no-preference){${R} .ls-btn:hover{transform:translateY(-2px)}@supports (animation-timeline: view()){${R} .ls-reveal{animation:ls-rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}}`,
+      `@keyframes ls-rise{from{opacity:0;transform:translateY(var(--ls-rise))}to{opacity:1;transform:none}}`,
+    );
+  }
+  return `@layer ${BASE_LAYER}{${rules.join('\n')}}`;
+}
+
+/** Labels of the text styles in their order, for pickers. */
+export const TEXT_STYLE_OPTIONS = TEXT_STYLES.map((id) => ({ id, label: TEXT_STYLE_LABELS[id] }));

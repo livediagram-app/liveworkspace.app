@@ -1,0 +1,276 @@
+// Theme presets (docs/specs/030-site/theme-studio.md "Presets"): complete themes, each a considered pairing of type,
+// palette, shape and motion, every one passing the contrast check (presets.test.ts holds them to it). Pure data.
+import type { SiteTheme, ThemeType } from './types';
+
+export type ThemePreset = {
+  id: string;
+  label: string;
+  /** One line on what it suits, under its name. */
+  blurb: string;
+  theme: SiteTheme;
+};
+
+const type = (
+  heading: string,
+  body: string,
+  headingWeight: number,
+  scale: number,
+  extra: Partial<ThemeType> = {},
+): ThemeType => ({
+  heading,
+  body,
+  headingWeight,
+  headingTracking: -0.02,
+  scale,
+  baseSize: 17,
+  ...extra,
+});
+
+export const THEME_PRESETS: readonly ThemePreset[] = [
+  {
+    id: 'warm-craft',
+    label: 'Warm Craft',
+    blurb: 'Bakeries, cafes, makers',
+    theme: {
+      preset: 'warm-craft',
+      type: type('fraunces', 'inter', 400, 1.5, { headingTracking: -0.035 }),
+      palette: {
+        background: '#f6efe4',
+        surface: '#fbf7f0',
+        text: '#2b1d14',
+        muted: '#5a4636',
+        accent: '#a84a24',
+        'accent-ink': '#fff8ee',
+      },
+      shape: 'round',
+      motion: 'calm',
+    },
+  },
+  {
+    id: 'brutal',
+    label: 'Brutal',
+    blurb: 'Studios, architects, loud launches',
+    theme: {
+      preset: 'brutal',
+      type: type('archivo', 'archivo', 900, 1.62, {
+        headingUpper: true,
+        headingTracking: -0.03,
+        baseSize: 17,
+      }),
+      palette: {
+        background: '#edede8',
+        surface: '#ffffff',
+        text: '#111111',
+        muted: '#47473f',
+        accent: '#c8250f',
+        'accent-ink': '#ffffff',
+      },
+      shape: 'square',
+      motion: 'snappy',
+    },
+  },
+  {
+    id: 'gallery',
+    label: 'Gallery',
+    blurb: 'Portfolios, photographers, artists',
+    theme: {
+      preset: 'gallery',
+      type: type('instrument-serif', 'inter', 400, 1.55, { headingTracking: -0.02 }),
+      palette: {
+        background: '#ffffff',
+        surface: '#f3f3f1',
+        text: '#141414',
+        muted: '#5c5c58',
+        accent: '#141414',
+        'accent-ink': '#ffffff',
+      },
+      shape: 'square',
+      motion: 'calm',
+    },
+  },
+  {
+    id: 'broadsheet',
+    label: 'Broadsheet',
+    blurb: 'Journals, magazines, long reads',
+    theme: {
+      preset: 'broadsheet',
+      type: type('playfair-display', 'source-serif-4', 700, 1.42, {
+        headingTracking: -0.015,
+        baseSize: 18,
+      }),
+      palette: {
+        background: '#f8f5ee',
+        surface: '#efe9dc',
+        text: '#1a1a1a',
+        muted: '#514c44',
+        accent: '#9b1c1c',
+        'accent-ink': '#ffffff',
+      },
+      shape: 'square',
+      motion: 'none',
+    },
+  },
+  {
+    id: 'soft',
+    label: 'Soft',
+    blurb: 'Wellbeing, coaching, community',
+    theme: {
+      preset: 'soft',
+      type: type('outfit', 'dm-sans', 600, 1.3, { headingTracking: -0.02 }),
+      palette: {
+        background: '#fbf8f6',
+        surface: '#f1ebf6',
+        text: '#2a2433',
+        muted: '#5f5670',
+        accent: '#6d4fc2',
+        'accent-ink': '#ffffff',
+      },
+      shape: 'round',
+      motion: 'calm',
+    },
+  },
+  {
+    id: 'studio',
+    label: 'Studio',
+    blurb: 'Agencies, design studios, freelancers',
+    theme: {
+      preset: 'studio',
+      type: type('space-grotesk', 'ibm-plex-sans', 700, 1.38, { headingTracking: -0.04 }),
+      palette: {
+        background: '#f4f4f0',
+        surface: '#ffffff',
+        text: '#0d0d0d',
+        muted: '#52524c',
+        accent: '#2f55e4',
+        'accent-ink': '#ffffff',
+      },
+      shape: 'soft',
+      motion: 'snappy',
+    },
+  },
+  {
+    id: 'night',
+    label: 'Night',
+    blurb: 'Events, music, after dark',
+    theme: {
+      preset: 'night',
+      type: type('syne', 'manrope', 700, 1.45, { headingTracking: -0.03 }),
+      palette: {
+        background: '#0b0f14',
+        surface: '#151b23',
+        text: '#e6edf3',
+        muted: '#9eabb8',
+        accent: '#6b96ff',
+        'accent-ink': '#0b0f14',
+      },
+      shape: 'soft',
+      motion: 'lively',
+    },
+  },
+  {
+    id: 'clean-saas',
+    label: 'Clean SaaS',
+    blurb: 'Products, apps, start-ups',
+    theme: {
+      preset: 'clean-saas',
+      type: type('inter', 'inter', 700, 1.28, { headingTracking: -0.035, baseSize: 17 }),
+      palette: {
+        background: '#ffffff',
+        surface: '#f5f7fb',
+        text: '#0f172a',
+        muted: '#475569',
+        accent: '#4f46e5',
+        'accent-ink': '#ffffff',
+      },
+      shape: 'soft',
+      motion: 'calm',
+    },
+  },
+  {
+    id: 'botanical',
+    label: 'Botanical',
+    blurb: 'Florists, gardens, weddings',
+    theme: {
+      preset: 'botanical',
+      type: type('cormorant-garamond', 'work-sans', 600, 1.5, { headingTracking: -0.01 }),
+      palette: {
+        background: '#f1f3ec',
+        surface: '#e3e8da',
+        text: '#1f2a1f',
+        muted: '#4a5749',
+        accent: '#3d6838',
+        'accent-ink': '#ffffff',
+      },
+      shape: 'round',
+      motion: 'calm',
+    },
+  },
+  {
+    id: 'coastal',
+    label: 'Coastal',
+    blurb: 'Travel, hotels, outdoors',
+    theme: {
+      preset: 'coastal',
+      type: type('dm-serif-display', 'dm-sans', 400, 1.45, { headingTracking: -0.02 }),
+      palette: {
+        background: '#f3f7f8',
+        surface: '#e2edf0',
+        text: '#0f2a33',
+        muted: '#3c5861',
+        accent: '#0e6b85',
+        'accent-ink': '#ffffff',
+      },
+      shape: 'soft',
+      motion: 'calm',
+    },
+  },
+  {
+    id: 'playful',
+    label: 'Playful',
+    blurb: 'Kids, food trucks, festivals',
+    theme: {
+      preset: 'playful',
+      type: type('unbounded', 'outfit', 700, 1.35, { headingTracking: -0.02 }),
+      palette: {
+        background: '#fff7e6',
+        surface: '#ffe9b8',
+        text: '#1d1a2f',
+        muted: '#4c4763',
+        accent: '#d6245a',
+        'accent-ink': '#ffffff',
+      },
+      shape: 'round',
+      motion: 'lively',
+    },
+  },
+  {
+    id: 'terminal',
+    label: 'Terminal',
+    blurb: 'Developers, tools, changelogs',
+    theme: {
+      preset: 'terminal',
+      type: type('jetbrains-mono', 'ibm-plex-sans', 700, 1.3, { headingTracking: -0.02 }),
+      palette: {
+        background: '#0f1110',
+        surface: '#1a1d1b',
+        text: '#d8f3dc',
+        muted: '#9fb8a5',
+        accent: '#7ee787',
+        'accent-ink': '#0f1110',
+      },
+      shape: 'square',
+      motion: 'snappy',
+    },
+  },
+];
+
+export const DEFAULT_THEME_PRESET = 'clean-saas';
+
+export function themePreset(id: string | undefined): ThemePreset | undefined {
+  return THEME_PRESETS.find((p) => p.id === id);
+}
+
+/** The theme a site starts with when nothing else is chosen. */
+export function defaultSiteTheme(): SiteTheme {
+  return structuredClone(themePreset(DEFAULT_THEME_PRESET)!.theme);
+}

@@ -12,6 +12,18 @@ import { settleStacks } from '@liveworkspace/element-model/stack';
 import { settleTabFields } from '@liveworkspace/model-core/tab-fields';
 import type { Element, Tab } from './index';
 import { isRecord } from '@liveworkspace/model-core/is-record';
+import { parseSite } from './site/parse';
+import { defaultSiteTheme } from './site/presets';
+
+// A tab's site (docs/specs/030-site/site-model.md "Limits"), read defensively; an unreadable one is dropped.
+function settleSite<T>(tab: T): T {
+  const raw = (tab as { site?: unknown }).site;
+  if (raw === undefined) return tab;
+  const site = parseSite(raw, defaultSiteTheme());
+  if (site) return { ...tab, site };
+  const { site: _gone, ...rest } = tab as T & { site?: unknown };
+  return rest as T;
+}
 
 export function migrateStoredTab<
   T extends Pick<Tab, 'theme' | 'backgroundColor' | 'patternColor' | 'elements'>,
@@ -19,8 +31,10 @@ export function migrateStoredTab<
   // A former whiteboard (./legacy-whiteboard-tab) first: it inks the elements the rest then see.
   // Its own fields that renderers read raw (layers, the background colours) are settled before anything reads them.
   // A retired background pattern (./retired-patterns) moves onto its replacement, after the whiteboard sets one.
-  const schemed = migrateRetiredPattern(
-    migrateRetiredTheme(migrateRetiredScheme(migrateWhiteboardKind(settleTabFields(tab)))),
+  const schemed = settleSite(
+    migrateRetiredPattern(
+      migrateRetiredTheme(migrateRetiredScheme(migrateWhiteboardKind(settleTabFields(tab)))),
+    ),
   );
   if (!Array.isArray(schemed.elements)) return schemed;
   // Element links from before the design rename (./legacy-links) are upgraded here too.
