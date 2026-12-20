@@ -228,6 +228,10 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Document|Undone|': 'Someone hit Undo on a site edit.',
   'Document|Used|Multiplayer':
     'A site was open with at least one other person live in the room, counted once per site per visit. The one event that counts collaboration happening rather than being offered.',
+  'Element|Moved|SitePageInside':
+    "Someone moved a site's page inside another page in the Pages sidebar; its address and its pages' moved with it.",
+  'Element|Moved|SitePageOut':
+    "Someone moved a site's page out of the page it was inside, in the Pages sidebar; its address moved up a level.",
   'Element|Changed|IconSwapped': 'Someone dropped an icon onto another icon, swapping its glyph.',
   'Element|Changed|Animation':
     'Someone gave a selected element a looping animation, or turned it off.',
@@ -1764,6 +1768,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Element|Copied': 'Someone copied one or more selected elements to the clipboard.',
   'Element|Deleted': 'An element was removed from the canvas.',
   'Element|Duplicated': 'Someone duplicated one or more elements on the canvas.',
+  'Element|Moved': "Someone moved something to another place in the site's structure.",
   'Element|Grouped': 'A multi-selection was grouped (before groups were removed).',
   'Element|Linked':
     'Someone linked an element to something: another element, a web address, a site or a tab.',

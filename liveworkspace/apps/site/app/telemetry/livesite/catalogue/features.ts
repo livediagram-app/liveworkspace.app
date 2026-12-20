@@ -588,12 +588,30 @@ export const PROTOTYPES_PLAYED = chart(
   { types: ['Prototype'] },
 );
 
+// The site editor's view (livesite docs/specs/004-interface-design/site-editor.md "The canvas", "Pages sidebar"): the
+// breakpoint switched to, and the Pages sidebar folded to its rail or opened again.
+export const SITE_EDITOR_VIEW = chart(
+  'UI',
+  'Changed',
+  'Site Editor View',
+  'The one frame switched to Desktop, Tablet or Phone, and the Pages sidebar collapsed to its rail or expanded.',
+  {
+    types: [
+      'SiteFrameDesktop',
+      'SiteFrameTablet',
+      'SiteFramePhone',
+      'SitePagesCollapsed',
+      'SitePagesExpanded',
+    ],
+  },
+);
+
 export const CANVAS_MODES: MetricStack = {
   stack: true,
   title: 'Canvas Modes',
   blurb:
     'Ways of working on the canvas picked from the palette (and Prototype, from the header), and the options set inside them.',
-  members: [...MODE_METRICS, PROTOTYPES_PLAYED, MODE_OPTIONS],
+  members: [...MODE_METRICS, PROTOTYPES_PLAYED, MODE_OPTIONS, SITE_EDITOR_VIEW],
   // Modes switched into; tweaking an option inside one is not another use.
   headline: [...MODE_METRICS, PROTOTYPES_PLAYED],
   seeAlso: { tab: 'modes', label: 'See Each Mode on the Modes Tab' },
