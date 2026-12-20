@@ -4,6 +4,7 @@
 export * from './types';
 export * from './breakpoints';
 export * from './routes';
+export * from './site-map';
 export * from './colour';
 export * from './contrast';
 export * from './fonts';
