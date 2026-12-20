@@ -20,7 +20,8 @@ pointer exactly and can be placed or sized off-grid.
   endpoint** (both share the snap sites in `useEditorDrag`), an arrow's **curve
   and elbow handles** and a slid bend (`applyArrowDragMove`), and a **resize**: the
   dragged edge neither snaps to a neighbour's line nor matches its size, and no
-  guides draw. (A multi-selection or rotated resize never snaps anyway.) A dragged arrow endpoint over a shape's body
+  guides draw. (A multi-selection or rotated resize never snaps anyway.) A dragged free arrow end skips the 45° angle
+  lock too, so a slightly sloped line stays sloped. A dragged arrow endpoint over a shape's body
   stays free there instead of pinning to the shape's facing anchor ([Canvas and palette](canvas-and-palette.md)
   "Dropped on a shape"); an end on an anchor itself still pins.
 - **Insert between wins over it.** On an event-storming board, Alt opens an
@@ -42,7 +43,7 @@ pointer exactly and can be placed or sized off-grid.
 two `snapToAlignment` sites (boxed move + free arrow endpoint) on `!noSnap`, and
 passes it to `resolveBoxedResize`, which then keeps the raw resized bounds and draws no guides, and to
 `applyArrowDragMove`, whose curve and elbow handles (`resolveArrowControlFrame`) and slid bends skip their snap,
-and whose endpoint resolver (`resolveArrowEndpointDrag`) skips the body drop.
+and whose endpoint resolver (`resolveArrowEndpointDrag`) skips the body drop and the free end's 45° angle lock.
 Each site's existing `else` branch already clears the guides and falls back to
 the raw position, so the override needed no new clearing path. The separate
 "alignment guides off" preference (`alignmentGuidesRef`) is unrelated: it hides
