@@ -129,7 +129,16 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
           color: { token: 'accent-ink' },
         },
         [
-          intro(c, { measure: 22 }),
+          // The intro in the band's ink: an accent eyebrow would vanish into the accent.
+          stack(
+            { gap: 'md' },
+            [
+              text(SLOTS.eyebrow, c.eyebrow, 'eyebrow'),
+              text(SLOTS.heading, c.heading, 'h2', { measure: 22 }),
+              text(SLOTS.body, c.body, 'lead', { measure: 58 }),
+            ],
+            'Intro',
+          ),
           grid(
             Math.min(4, Math.max(1, items(c).length)),
             { gap: '2xl', phoneLayout: 'two-up' },

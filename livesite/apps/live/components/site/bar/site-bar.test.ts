@@ -17,7 +17,7 @@ import {
   siteBarFold,
   type SiteBarMeasure,
 } from './site-bar-model';
-import { KIND_GLYPH_NAMES, VARIANT_GLYPH_IDS } from './kind-icons';
+import { CONNECTED_GLYPH_IDS, KIND_GLYPH_NAMES, VARIANT_GLYPH_IDS } from './kind-icons';
 import {
   DESCRIBE_CATEGORY,
   SAVED_CATEGORY,
@@ -265,5 +265,13 @@ describe('kind-icons', () => {
       (v) => !CONNECTED_LIBRARY_KINDS.some((k) => k.kind === v.kind),
     );
     for (const v of pageVariants) expect(VARIANT_GLYPH_IDS).toContain(v.id);
+  });
+
+  it('draws a glyph of its own for every Connected layout', () => {
+    const connected = SECTION_VARIANTS.filter((v) =>
+      CONNECTED_LIBRARY_KINDS.some((k) => k.kind === v.kind),
+    );
+    expect(connected.length).toBeGreaterThanOrEqual(24);
+    for (const v of connected) expect(CONNECTED_GLYPH_IDS).toContain(v.id);
   });
 });

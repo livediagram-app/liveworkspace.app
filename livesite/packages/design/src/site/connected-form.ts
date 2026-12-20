@@ -40,12 +40,12 @@ function fieldHtml(f: ConnectedFormField, sid: string, ctx: ConnectedCtx): strin
       const url = f.url ? safeHref(f.url) : null;
       const words = escapeHtml(f.text ?? '');
       return url
-        ? `<p class="ls-cx-words"><a href="${escapeHtml(url)}" rel="noopener">${words}</a></p>`
-        : `<p class="ls-cx-words">${words}</p>`;
+        ? `<p class="ls-cx-words ls-cx-wide"><a href="${escapeHtml(url)}" rel="noopener">${words}</a></p>`
+        : `<p class="ls-cx-words ls-cx-wide">${words}</p>`;
     }
     case 'paragraph': {
       const ph = f.placeholder ? ` placeholder="${escapeHtml(f.placeholder)}"` : '';
-      return `<div class="ls-cx-q"><label for="${id}">${label}</label>${help}<textarea id="${id}" name="${name}" rows="5" maxlength="10000"${ph}${req}${described}${inert}></textarea></div>`;
+      return `<div class="ls-cx-q ls-cx-wide"><label for="${id}">${label}</label>${help}<textarea id="${id}" name="${name}" rows="5" maxlength="10000"${ph}${req}${described}${inert}></textarea></div>`;
     }
     case 'single':
     case 'multi':
@@ -71,10 +71,10 @@ function fieldHtml(f: ConnectedFormField, sid: string, ctx: ConnectedCtx): strin
         f.type === 'rating' && (f.lowLabel || f.highLabel)
           ? `<span class="ls-cx-ends"><span>${escapeHtml(f.lowLabel ?? '')}</span><span>${escapeHtml(f.highLabel ?? '')}</span></span>`
           : '';
-      return `<fieldset class="ls-cx-q ls-cx-group${f.type === 'rating' ? ' ls-cx-rating' : ''}"${described}><legend>${label}</legend>${help}<div class="ls-cx-opts">${items}</div>${ends}</fieldset>`;
+      return `<fieldset class="ls-cx-q ls-cx-wide ls-cx-group${f.type === 'rating' ? ' ls-cx-rating' : ''}"${described}><legend>${label}</legend>${help}<div class="ls-cx-opts">${items}</div>${ends}</fieldset>`;
     }
     case 'checkbox':
-      return `<div class="ls-cx-q"><span class="ls-cx-label" id="${id}-l">${escapeHtml(f.label)}${mark}</span>${help}<label class="ls-cx-opt"><input type="checkbox" id="${id}" name="${name}" value="true" aria-labelledby="${id}-l ${id}-c"${req}${described}${inert}><span id="${id}-c">${escapeHtml(f.checkLabel || 'Yes')}</span></label></div>`;
+      return `<div class="ls-cx-q ls-cx-wide"><span class="ls-cx-label" id="${id}-l">${escapeHtml(f.label)}${mark}</span>${help}<label class="ls-cx-opt"><input type="checkbox" id="${id}" name="${name}" value="true" aria-labelledby="${id}-l ${id}-c"${req}${described}${inert}><span id="${id}-c">${escapeHtml(f.checkLabel || 'Yes')}</span></label></div>`;
     default: {
       const type = INPUT_TYPE[f.type] ?? 'text';
       const ph = f.placeholder ? ` placeholder="${escapeHtml(f.placeholder)}"` : '';
@@ -102,11 +102,14 @@ export function formHtml(
   const intro = form.description
     ? `<p class="ls-cx-intro">${escapeHtml(form.description)}</p>`
     : '';
+  // Its layout (connected-content.md "Layouts"): absent is Stacked.
+  const wrap = `ls-cx-form-wrap ls-cx-form-${source.show ?? 'stacked'}`;
+  const head = heading || intro ? `<div class="ls-cx-form-head">${heading}${intro}</div>` : '';
   if (!form.open)
-    return `<div class="ls-cx-form-wrap">${heading}<p class="ls-cx-closed" role="note">${escapeHtml(form.closedMessage || "This form isn't taking answers right now.")}</p></div>`;
+    return `<div class="${wrap}">${head}<p class="ls-cx-closed" role="note">${escapeHtml(form.closedMessage || "This form isn't taking answers right now.")}</p></div>`;
   const fields = form.fields.map((f) => fieldHtml(f, sid, ctx)).join('');
   const submit = escapeHtml(source.submit || form.submit || 'Send');
   const action = ctx.editor ? '' : ` method="post" action="/_form/${escapeHtml(form.code)}"`;
   const hidden = `<input type="hidden" name="_section" value="${sid}"><input type="hidden" name="_ts" value=""><div class="ls-cx-hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>`;
-  return `<div class="ls-cx-form-wrap">${heading}${intro}<div class="ls-cx-sent" id="form-sent-${sid}" tabindex="-1"><p class="ls-t-lead">${escapeHtml(form.confirmation || 'Thanks, your answers were sent.')}</p></div><form class="ls-cx-form" data-form="${sid}"${action}>${hidden}${fields}<div class="ls-cx-failed" id="form-error-${sid}" role="alert"><p>Your answers couldn't be sent. Check them and try again.</p></div><button class="ls-btn ls-btn-primary" type="submit"${ctx.editor ? ' tabindex="-1"' : ''}>${submit}</button></form></div>`;
+  return `<div class="${wrap}">${head}<div class="ls-cx-form-main"><div class="ls-cx-sent" id="form-sent-${sid}" tabindex="-1"><p class="ls-t-lead">${escapeHtml(form.confirmation || 'Thanks, your answers were sent.')}</p></div><form class="ls-cx-form" data-form="${sid}"${action}>${hidden}${fields}<div class="ls-cx-failed" id="form-error-${sid}" role="alert"><p>Your answers couldn't be sent. Check them and try again.</p></div><button class="ls-btn ls-btn-primary" type="submit"${ctx.editor ? ' tabindex="-1"' : ''}>${submit}</button></form></div></div>`;
 }

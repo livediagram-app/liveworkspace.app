@@ -4,6 +4,8 @@
 // pictures. Its id, page and look stay. Pure.
 import {
   siteDate,
+  type ArticlesShow,
+  type DesignShow,
   type ConnectedSection,
   type SiteLink,
   type SiteNode,
@@ -36,6 +38,27 @@ function ownWords(section: ConnectedSection, fallback: string): SectionContent {
   };
 }
 
+/** The ordinary layout each Articles Show leaves its cards in. */
+const ARTICLE_LAYOUT: Readonly<Record<ArticlesShow, string>> = {
+  latest: 'work.grid',
+  grid: 'work.grid',
+  list: 'work.index',
+  index: 'work.index',
+  featured: 'work.feature',
+  magazine: 'work.feature',
+  carousel: 'work.carousel',
+};
+
+/** The ordinary gallery each Designs Show leaves its frames in. */
+const DESIGN_LAYOUT: Readonly<Record<DesignShow, string>> = {
+  gallery: 'gallery.grid',
+  showcase: 'gallery.grid',
+  browser: 'gallery.grid',
+  stack: 'gallery.grid',
+  mosaic: 'gallery.mosaic',
+  filmstrip: 'gallery.strip',
+};
+
 function articlesSection(
   section: ConnectedSection & { source: { kind: 'articles' } },
   content: Extract<ConnectedContent, { kind: 'articles' }>,
@@ -48,7 +71,7 @@ function articlesSection(
     meta: [siteDate(a.publishedAt), a.author].filter(Boolean).join(' · '),
     text: a.excerpt,
   }));
-  const variant = show === 'list' ? 'work.index' : 'work.grid';
+  const variant = ARTICLE_LAYOUT[show];
   return {
     kind: 'work' as const,
     variant,
@@ -124,17 +147,18 @@ function formSection(
 }
 
 function designSection(
-  section: ConnectedSection,
+  section: ConnectedSection & { source: { kind: 'design' } },
   content: Extract<ConnectedContent, { kind: 'design' }>,
 ) {
   // livedesign's pages are drawn by livedesign: the gallery keeps their names, each a frame to put a picture in.
   const items: ItemContent[] = content.pages
     .slice(0, DISCONNECT_MAX_ITEMS)
     .map((p) => ({ title: p.name, image: { alt: p.name } }));
+  const variant = DESIGN_LAYOUT[section.source.show];
   return {
     kind: 'gallery' as const,
-    variant: 'gallery.grid',
-    root: built('gallery.grid', { ...ownWords(section, content.name), items }),
+    variant,
+    root: built(variant, { ...ownWords(section, content.name), items }),
   };
 }
 
@@ -159,7 +183,7 @@ export function disconnectedSection(
         : read?.kind === 'docs'
           ? docsSection(section, read)
           : read?.kind === 'design'
-            ? designSection(section, read)
+            ? designSection(section as ConnectedSection & { source: { kind: 'design' } }, read)
             : {
                 kind: 'text' as const,
                 variant: 'text.prose',

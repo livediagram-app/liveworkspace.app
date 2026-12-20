@@ -1,15 +1,19 @@
 'use client';
 // How a connected section shows (docs/specs/050-connected-content/connected-content.md "Choose how it shows"): each
-// kind's own choices, shared by Connect Content and the Design panel's From. Articles: the show, how many and A Page
-// per Article with its route. Forms: which form and the button's words. Designs: which pages and the show.
+// kind's own choices, shared by Connect Content and the Design panel's From. Every kind: its Show, the layout.
+// Articles: how many and A Page per Article with its route. Forms: which form and the button's words. Designs: which
+// pages.
 import type { ReactNode } from 'react';
 import { SegmentedToggle } from '@liveworkspace/ui';
-import type { ArticlesShow, ConnectedSectionKind, DesignShow } from '@livesite/design/site';
+import type { ConnectedSectionKind } from '@livesite/design/site';
 import {
   ARTICLE_COUNTS,
   ARTICLE_SHOWS,
   DESIGN_SHOW_CHOICES,
+  DOCS_SHOW_CHOICES,
+  FORM_SHOW_CHOICES,
   type ConnectDraft,
+  type ShowChoice,
 } from './connect-draft';
 
 const SELECT =
@@ -53,19 +57,11 @@ export function ShowOptions({
   if (kind === 'articles')
     return (
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Show</span>
-          <SegmentedToggle<ArticlesShow>
-            label="Show"
-            value={draft.show}
-            onChange={(show) => onChange({ show })}
-            options={ARTICLE_SHOWS.map((o) => ({
-              value: o.id,
-              label: o.label,
-              description: SHOW_WORDS[o.id],
-            }))}
-          />
-        </div>
+        <ShowToggle
+          choices={ARTICLE_SHOWS}
+          value={draft.show}
+          onChange={(show) => onChange({ show })}
+        />
         {draft.show === 'latest' ? null : (
           <Field label="How Many">
             <select
@@ -107,6 +103,11 @@ export function ShowOptions({
     if (loadingChoices) return <ChoiceSkeleton />;
     return (
       <div className="flex flex-col gap-3">
+        <ShowToggle
+          choices={FORM_SHOW_CHOICES}
+          value={draft.formShow}
+          onChange={(formShow) => onChange({ formShow })}
+        />
         {draft.formChoices.length > 1 ? (
           <Field label="Form">
             <select
@@ -148,22 +149,11 @@ export function ShowOptions({
     const all = draft.pages.length === 0;
     return (
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Show</span>
-          <SegmentedToggle<DesignShow>
-            label="Show"
-            value={draft.designShow}
-            onChange={(designShow) => onChange({ designShow })}
-            options={DESIGN_SHOW_CHOICES.map((o) => ({
-              value: o.id,
-              label: o.label,
-              description:
-                o.id === 'gallery'
-                  ? 'The pages side by side, each with its name.'
-                  : 'One page large at a time, the rest beside it.',
-            }))}
-          />
-        </div>
+        <ShowToggle
+          choices={DESIGN_SHOW_CHOICES}
+          value={draft.designShow}
+          onChange={(designShow) => onChange({ designShow })}
+        />
         <fieldset className="flex flex-col gap-1.5">
           <legend className="mb-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
             Pages
@@ -203,15 +193,39 @@ export function ShowOptions({
       </div>
     );
   }
+  if (kind === 'docs')
+    return (
+      <ShowToggle
+        choices={DOCS_SHOW_CHOICES}
+        value={draft.docsShow}
+        onChange={(docsShow) => onChange({ docsShow })}
+      />
+    );
   return null;
 }
 
-const SHOW_WORDS: Record<ArticlesShow, string> = {
-  latest: 'The three newest as cards in a row.',
-  grid: 'Cards three across.',
-  list: 'One article to a row.',
-  featured: 'The newest large, the rest as rows beside it.',
-};
+/** A kind's Show: its layouts as segments, each with its line in a hover card. */
+function ShowToggle<T extends string>({
+  choices,
+  value,
+  onChange,
+}: {
+  choices: ShowChoice<T>[];
+  value: T;
+  onChange: (next: T) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Show</span>
+      <SegmentedToggle<T>
+        label="Show"
+        value={value}
+        onChange={onChange}
+        options={choices.map((o) => ({ value: o.id, label: o.label, description: o.words }))}
+      />
+    </div>
+  );
+}
 
 function ChoiceSkeleton() {
   return (

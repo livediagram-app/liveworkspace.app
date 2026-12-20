@@ -1,5 +1,5 @@
 // Hero sections (docs/specs/030-site/section-library.md "Hero"): the first thing a page says.
-import { SLOTS, button, buttons, image, row, section, stack, text } from '../section-kit';
+import { SLOTS, button, buttons, divider, image, row, section, stack, text } from '../section-kit';
 import type { SectionVariant } from '../section-variant';
 
 export const HERO_VARIANTS: readonly SectionVariant[] = [
@@ -98,6 +98,62 @@ export const HERO_VARIANTS: readonly SectionVariant[] = [
             }),
           ],
           undefined,
+        ),
+      ]),
+  },
+  {
+    id: 'hero.editorial',
+    kind: 'hero',
+    label: 'Editorial',
+    blurb: 'A headline across the page, a rule, words and a picture.',
+    build: (c) =>
+      section({ spacing: 'roomy', width: 'wide', gap: '3xl' }, [
+        stack({ gap: 'lg' }, [
+          text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
+          text(SLOTS.heading, c.heading, 'display', { measure: 22 }),
+        ]),
+        divider(),
+        row(
+          { gap: '4xl', align: 'start' },
+          [
+            stack({ gap: 'xl', grow: 2 }, [
+              text(SLOTS.body, c.body, 'lead', { color: { token: 'muted' }, measure: 40 }),
+              buttons([button(c.buttons?.[0]), button(c.buttons?.[1], 'ghost')]),
+            ]),
+            image(c.image, { grow: 3, aspect: '16/10' }, SLOTS.image, {
+              phone: { aspect: '4/3' },
+            }),
+          ],
+          undefined,
+          { tablet: { gap: '2xl' } },
+        ),
+      ]),
+  },
+  {
+    id: 'hero.cover',
+    kind: 'hero',
+    label: 'Cover',
+    blurb: 'A wide picture first, the headline under it.',
+    build: (c) =>
+      section({ spacing: 'normal', width: 'wide', gap: '2xl' }, [
+        image(c.image, { aspect: '21/9' }, SLOTS.image, {
+          tablet: { aspect: '16/9' },
+          phone: { aspect: '4/5' },
+        }),
+        row(
+          { gap: '3xl', align: 'end', justify: 'between' },
+          [
+            stack({ gap: 'md', grow: 3 }, [
+              text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
+              text(SLOTS.heading, c.heading, 'display', { measure: 16 }),
+            ]),
+            stack({ gap: 'lg', grow: 2 }, [
+              text(SLOTS.body, c.body, 'lead', { color: { token: 'muted' }, measure: 40 }),
+              buttons([button(c.buttons?.[0]), button(c.buttons?.[1], 'secondary')]),
+            ]),
+          ],
+          undefined,
+          { tablet: { direction: 'column', align: 'start', gap: 'xl' } },
         ),
       ]),
   },

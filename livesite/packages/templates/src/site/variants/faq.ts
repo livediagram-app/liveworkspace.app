@@ -6,6 +6,7 @@ import {
   divider,
   grid,
   intro,
+  node,
   row,
   section,
   stack,
@@ -113,6 +114,142 @@ export const FAQ_VARIANTS: readonly SectionVariant[] = [
           SLOTS.items,
         ),
         buttons([button(c.buttons?.[0], 'secondary')], { justify: 'center' }),
+      ]),
+  },
+  {
+    id: 'faq.numbered',
+    kind: 'faq',
+    label: 'Numbered',
+    blurb: 'Each question numbered large on its own ruled line.',
+    build: (c) =>
+      section({ spacing: 'normal', width: 'wide', gap: '3xl' }, [
+        row({ gap: '2xl', align: 'end', justify: 'between' }, [
+          intro(c, { measure: 18 }),
+          buttons([button(c.buttons?.[0], 'secondary')]),
+        ]),
+        stack(
+          { gap: 'xl' },
+          [
+            ...items(c).flatMap((item, i) => [
+              divider(),
+              row(
+                { gap: '2xl', align: 'start' },
+                [
+                  stack({ gap: 'none', grow: 1 }, [
+                    text('Number', String(i + 1).padStart(2, '0'), 'h2', {
+                      color: { token: 'accent' },
+                    }),
+                  ]),
+                  stack({ gap: 'sm', grow: 5 }, [
+                    text(SLOTS.itemTitle, item.title, 'h3', { measure: 40 }),
+                    text(SLOTS.itemText, item.text, 'body', {
+                      color: { token: 'muted' },
+                      measure: 64,
+                    }),
+                  ]),
+                ],
+                SLOTS.item,
+                { phone: { direction: 'row', gap: 'md' } },
+              ),
+            ]),
+            divider(),
+          ],
+          SLOTS.items,
+        ),
+      ]),
+  },
+  {
+    id: 'faq.tiles',
+    kind: 'faq',
+    label: 'Tiles',
+    blurb: 'Questions in tiles three across, each with a mark.',
+    build: (c) =>
+      section({ spacing: 'normal', width: 'wide', gap: '2xl' }, [
+        intro(c, { align: 'center', measure: 20 }),
+        grid(
+          items(c).length % 3 === 0 || items(c).length > 4 ? 3 : 2,
+          { gap: 'lg' },
+          items(c).map((item) =>
+            stack(
+              { gap: 'lg', padding: '2xl', background: { token: 'surface' }, radius: 'theme' },
+              [
+                node('icon', undefined, {
+                  icon: 'message',
+                  padding: 'sm',
+                  radius: 'pill',
+                  background: { token: 'background' },
+                }),
+                stack({ gap: 'xs' }, [
+                  text(SLOTS.itemTitle, item.title, 'h3'),
+                  text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
+                ]),
+              ],
+              SLOTS.item,
+              { tablet: { padding: 'xl' }, phone: { padding: 'lg' } },
+            ),
+          ),
+          SLOTS.items,
+        ),
+        buttons([button(c.buttons?.[0], 'secondary')], { justify: 'center' }),
+      ]),
+  },
+  {
+    id: 'faq.panel',
+    kind: 'faq',
+    label: 'Accent Panel',
+    blurb: 'The intro on an accent panel, the answers beside it.',
+    build: (c) =>
+      section({ spacing: 'normal', width: 'wide' }, [
+        row(
+          { gap: '3xl', align: 'start' },
+          [
+            stack(
+              {
+                gap: 'xl',
+                grow: 2,
+                padding: '3xl',
+                justify: 'between',
+                background: { token: 'accent' },
+                color: { token: 'accent-ink' },
+                radius: 'theme',
+              },
+              [
+                stack({ gap: 'md' }, [
+                  text(SLOTS.eyebrow, c.eyebrow, 'eyebrow'),
+                  text(SLOTS.heading, c.heading, 'h2', { measure: 14 }),
+                  text(SLOTS.body, c.body, 'body', { measure: 40 }),
+                ]),
+                buttons([
+                  button(c.buttons?.[0], 'primary', {
+                    background: { token: 'accent-ink' },
+                    color: { token: 'accent' },
+                  }),
+                ]),
+              ],
+              undefined,
+              { tablet: { padding: '2xl' }, phone: { padding: 'xl' } },
+            ),
+            stack(
+              { gap: '2xl', grow: 3, justify: 'center' },
+              items(c).map((item) =>
+                stack(
+                  { gap: 'xs' },
+                  [
+                    text(SLOTS.itemTitle, item.title, 'h3', { measure: 40 }),
+                    text(SLOTS.itemText, item.text, 'body', {
+                      color: { token: 'muted' },
+                      measure: 60,
+                    }),
+                  ],
+                  SLOTS.item,
+                ),
+              ),
+              SLOTS.items,
+            ),
+          ],
+          undefined,
+          { tablet: { direction: 'column', gap: '2xl' } },
+        ),
       ]),
   },
 ];

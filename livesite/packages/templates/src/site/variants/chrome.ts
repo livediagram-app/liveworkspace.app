@@ -5,10 +5,10 @@ import type { SectionVariant } from '../section-variant';
 import type { SectionContent } from '../section-content';
 
 const home = { kind: 'url' as const, url: '/' };
-const brand = (c: SectionContent, style: 'h3' | 'display' = 'h3') =>
+const brand = (c: SectionContent, style: 'h3' | 'display' = 'h3', oneLine = false) =>
   link(
     { text: c.brand || 'Your Site', link: home },
-    { variant: 'ghost', textStyle: style },
+    { variant: 'ghost', textStyle: style, ...(oneLine ? { nowrap: true } : {}) },
     SLOTS.brand,
   );
 const nav = () => node('nav', 'Navigation', {});
@@ -71,6 +71,97 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
         },
         [brandBar(c)],
       ),
+  },
+  {
+    id: 'header.split',
+    kind: 'header',
+    label: 'Centred Links',
+    blurb: 'The brand at the left, links centred, a button right.',
+    // The brand and the button take equal shares, so the links sit at the page's true centre. From Tablet the links
+    // fold into their menu at the right, and the button (whose page is in the menu) steps out: the brand needs the row.
+    build: (c) =>
+      section({ spacing: 'tight', width: 'wide' }, [
+        row(
+          { gap: 'lg', align: 'center', justify: 'between', padding: 'none' },
+          [
+            // From Tablet the brand takes the row and the menu only what it needs.
+            row({ gap: 'none', align: 'center', grow: 2 }, [brand(c, 'h3', true)], 'Start', {
+              tablet: { grow: 6 },
+              phone: { direction: 'row' },
+            }),
+            row({ gap: 'none', align: 'center', justify: 'center', grow: 3 }, [nav()], 'Links', {
+              tablet: { justify: 'end', grow: 1 },
+              phone: { direction: 'row' },
+            }),
+            row(
+              { gap: 'none', align: 'center', justify: 'end', grow: 2 },
+              [barButton(c)],
+              'Actions',
+              {
+                tablet: { hidden: true },
+              },
+            ),
+          ],
+          'Bar',
+          { phone: { direction: 'row', padding: 'none' } },
+        ),
+      ]),
+  },
+  {
+    id: 'header.pill',
+    kind: 'header',
+    label: 'Floating Pill',
+    blurb: 'Brand, links and a button on a rounded floating bar.',
+    build: (c) =>
+      section({ spacing: 'tight', width: 'wide' }, [
+        row(
+          {
+            gap: 'lg',
+            align: 'center',
+            justify: 'between',
+            padding: 'sm',
+            background: { token: 'surface' },
+            radius: 'pill',
+          },
+          [
+            brand(c),
+            row({ gap: 'xl', align: 'center' }, [nav(), barButton(c)], 'Actions', {
+              tablet: { gap: 'md' },
+              phone: { direction: 'row', gap: 'sm' },
+            }),
+          ],
+          'Bar',
+          { phone: { direction: 'row', padding: 'xs' } },
+        ),
+      ]),
+  },
+  {
+    id: 'header.stacked',
+    kind: 'header',
+    label: 'Two Rows',
+    blurb: 'The brand and a button over a full row of links.',
+    // The links have a line of their own, so they stay out of the menu until a phone, where the bar folds back into
+    // one row: the brand, then the menu.
+    build: (c) => {
+      const b = button(c.buttons?.[0], 'secondary');
+      return section({ spacing: 'tight', width: 'wide' }, [
+        stack(
+          { gap: 'md', padding: 'none' },
+          [
+            row(
+              { gap: 'lg', align: 'center', justify: 'between' },
+              [brand(c), b && { ...b, overrides: { phone: { hidden: true } } }],
+              'Top',
+              { phone: { direction: 'row' } },
+            ),
+            node('divider', undefined, {}, { overrides: { phone: { hidden: true } } }),
+            nav(),
+          ],
+          'Bar',
+          { phone: { direction: 'row', justify: 'between', align: 'center' } },
+        ),
+      ]);
+    },
   },
 ];
 
@@ -147,5 +238,111 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
           text(SLOTS.note, c.note, 'small'),
         ],
       ),
+  },
+  {
+    id: 'footer.centred',
+    kind: 'footer',
+    label: 'Centred',
+    blurb: 'Everything centred: brand, a line, links, small print.',
+    build: (c) =>
+      section({ spacing: 'normal', width: 'wide', align: 'center', gap: '2xl' }, [
+        stack({ gap: 'sm', align: 'center' }, [
+          brand(c),
+          text(SLOTS.body, c.body, 'small', {
+            color: { token: 'muted' },
+            textAlign: 'center',
+            measure: 48,
+          }),
+        ]),
+        row(
+          { gap: '3xl', justify: 'center', wrap: true },
+          (c.items ?? []).map((item) =>
+            stack(
+              { gap: 'xs', align: 'center' },
+              [
+                text(SLOTS.itemTitle, item.title, 'eyebrow', { textAlign: 'center' }),
+                text(SLOTS.itemText, item.text, 'small', {
+                  color: { token: 'muted' },
+                  textAlign: 'center',
+                }),
+              ],
+              SLOTS.item,
+            ),
+          ),
+          SLOTS.items,
+          { phone: { direction: 'column', gap: 'lg', align: 'center' } },
+        ),
+        node('divider', undefined, {}),
+        text(SLOTS.note, c.note, 'small', { color: { token: 'muted' }, textAlign: 'center' }),
+      ]),
+  },
+  {
+    id: 'footer.statement',
+    kind: 'footer',
+    label: 'Statement',
+    blurb: 'A line set large beside the columns, the name below.',
+    build: (c) =>
+      section({ spacing: 'roomy', width: 'wide', gap: '3xl' }, [
+        row(
+          { gap: '4xl', align: 'start' },
+          [
+            stack({ gap: 'none', grow: 1 }, [text(SLOTS.body, c.body, 'h2', { measure: 24 })]),
+            grid(
+              Math.max(1, Math.min(3, c.items?.length ?? 0)),
+              { gap: 'xl', grow: 1, phoneLayout: 'two-up' },
+              columns(c),
+              SLOTS.items,
+              { tablet: { columns: 3 } },
+            ),
+          ],
+          undefined,
+          { tablet: { direction: 'column', gap: '2xl' } },
+        ),
+        node('divider', undefined, {}),
+        row(
+          { gap: 'xl', align: 'center', justify: 'between', wrap: true },
+          [brand(c), text(SLOTS.note, c.note, 'small', { color: { token: 'muted' } })],
+          undefined,
+          { phone: { align: 'start', gap: 'sm' } },
+        ),
+      ]),
+  },
+  {
+    id: 'footer.card',
+    kind: 'footer',
+    label: 'Accent Card',
+    blurb: 'The footer on an accent card inset from the edges.',
+    build: (c) =>
+      section({ spacing: 'compact', width: 'wide' }, [
+        stack(
+          {
+            gap: '2xl',
+            padding: '3xl',
+            background: { token: 'accent' },
+            color: { token: 'accent-ink' },
+            radius: 'theme',
+          },
+          [
+            row(
+              { gap: '3xl', align: 'start', justify: 'between' },
+              [
+                stack({ gap: 'sm', grow: 1 }, [
+                  brand(c),
+                  text(SLOTS.body, c.body, 'small', { measure: 36 }),
+                ]),
+                row({ gap: '2xl', wrap: true }, columns(c, true), SLOTS.items, {
+                  phone: { direction: 'column', gap: 'lg' },
+                }),
+              ],
+              undefined,
+              { tablet: { direction: 'column', gap: 'xl' } },
+            ),
+            node('divider', undefined, {}),
+            text(SLOTS.note, c.note, 'small'),
+          ],
+          undefined,
+          { tablet: { padding: '2xl' }, phone: { padding: 'xl' } },
+        ),
+      ]),
   },
 ];

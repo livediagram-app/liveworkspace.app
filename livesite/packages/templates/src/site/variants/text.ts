@@ -1,5 +1,16 @@
 // Text sections (docs/specs/030-site/section-library.md "Variants"): a story, an introduction, a few paragraphs.
-import { SLOTS, button, buttons, image, node, row, section, stack, text } from '../section-kit';
+import {
+  SLOTS,
+  button,
+  buttons,
+  divider,
+  image,
+  node,
+  row,
+  section,
+  stack,
+  text,
+} from '../section-kit';
 import type { SectionVariant } from '../section-variant';
 
 export const TEXT_VARIANTS: readonly SectionVariant[] = [
@@ -83,6 +94,75 @@ export const TEXT_VARIANTS: readonly SectionVariant[] = [
           text(SLOTS.heading, c.heading, 'body', { color: { token: 'muted' }, measure: 60 }),
           buttons([button(c.buttons?.[0], 'ghost')]),
         ]),
+      ]),
+  },
+  {
+    id: 'text.statement',
+    kind: 'text',
+    label: 'Statement',
+    blurb: 'A small heading beside the words set large.',
+    build: (c) =>
+      section({ spacing: 'roomy', width: 'wide' }, [
+        row(
+          { gap: '4xl', align: 'start' },
+          [
+            stack({ gap: 'sm', grow: 1 }, [
+              text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
+              text(SLOTS.heading, c.heading, 'body', { color: { token: 'muted' }, measure: 30 }),
+            ]),
+            stack({ gap: '2xl', grow: 3 }, [
+              text(SLOTS.body, c.body, 'h3', { measure: 46 }),
+              row(
+                { gap: 'xl', align: 'center' },
+                [
+                  image(c.image, { imageWidth: 64, aspect: '1/1', radius: 'pill' }),
+                  buttons([button(c.buttons?.[0], 'secondary'), button(c.buttons?.[1], 'ghost')]),
+                ],
+                undefined,
+                { phone: { direction: 'row', gap: 'md' } },
+              ),
+            ]),
+          ],
+          undefined,
+          { tablet: { direction: 'column', gap: 'xl' } },
+        ),
+      ]),
+  },
+  {
+    id: 'text.letter',
+    kind: 'text',
+    label: 'Letter',
+    blurb: 'The words on a sheet laid on a tinted band.',
+    build: (c) =>
+      section({ spacing: 'roomy', width: 'normal', background: { token: 'surface' } }, [
+        stack(
+          {
+            gap: 'xl',
+            padding: '4xl',
+            background: { token: 'background' },
+            radius: 'theme',
+          },
+          [
+            stack({ gap: 'md' }, [
+              text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
+              text(SLOTS.heading, c.heading, 'h2', { measure: 24 }),
+            ]),
+            divider(),
+            text(SLOTS.body, c.body, 'lead', { measure: 60 }),
+            // Signed off: the portrait small and round beside the button.
+            row(
+              { gap: 'lg', align: 'center' },
+              [
+                image(c.image, { imageWidth: 56, aspect: '1/1', radius: 'pill' }),
+                buttons([button(c.buttons?.[0], 'secondary'), button(c.buttons?.[1], 'ghost')]),
+              ],
+              undefined,
+              { phone: { direction: 'row', gap: 'md' } },
+            ),
+          ],
+          undefined,
+          { tablet: { padding: '3xl' }, phone: { padding: 'xl' } },
+        ),
       ]),
   },
 ];

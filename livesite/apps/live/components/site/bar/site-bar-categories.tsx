@@ -16,7 +16,7 @@ import type {
 } from '@liveworkspace/workbench/components/palette/category-flyout-kit';
 import { BrowseLayoutContext } from '@/components/palette/PaletteCategoryBrowser';
 import { componentKey } from '../library/library-preview';
-import { appGlyph, kindGlyph, variantGlyph } from './kind-icons';
+import { appGlyph, connectedVariantGlyph, kindGlyph, variantGlyph } from './kind-icons';
 import { CONNECTED_GALLERY, SITE_GALLERIES, type SiteGallery } from './site-galleries';
 
 /** A card in a kind's flyout: a variant, or one of the site's saved components. */
@@ -97,7 +97,9 @@ export function siteBarCategories({
       id: kind,
       label: lib?.label ?? connected?.label ?? kind,
       icon,
-      items: variantsOf(kind).map((v) => card(kind, lib ? variantGlyph(v.id, lib.icon) : icon, v)),
+      items: variantsOf(kind).map((v) =>
+        card(kind, lib ? variantGlyph(v.id, lib.icon) : (connectedVariantGlyph(v.id) ?? icon), v),
+      ),
     };
   };
   const asCategory = (g: SiteGallery, section?: string): SiteBarCategory => {

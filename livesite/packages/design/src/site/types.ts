@@ -297,10 +297,31 @@ export type SectionKind = (typeof SECTION_KINDS)[number];
 // --- Connected sections (docs/specs/050-connected-content) -----------------------------------------------------------
 
 /** How an Articles section lists its posts. */
-export const ARTICLES_SHOWS = ['latest', 'grid', 'list', 'featured'] as const;
+export const ARTICLES_SHOWS = [
+  'latest',
+  'grid',
+  'list',
+  'featured',
+  'index',
+  'carousel',
+  'magazine',
+] as const;
 export type ArticlesShow = (typeof ARTICLES_SHOWS)[number];
+/** How a Docs section lays its pages out; a link with none is `sidebar`. */
+export const DOCS_SHOWS = ['sidebar', 'rail', 'focus', 'cards', 'help', 'contents'] as const;
+export type DocsShow = (typeof DOCS_SHOWS)[number];
+/** How a Forms section lays its questions out; a link with none is `stacked`. */
+export const FORM_SHOWS = ['stacked', 'columns', 'card', 'split', 'inline', 'underlined'] as const;
+export type FormShow = (typeof FORM_SHOWS)[number];
 /** How a Designs section lays its pages out. */
-export const DESIGN_SHOWS = ['gallery', 'showcase'] as const;
+export const DESIGN_SHOWS = [
+  'gallery',
+  'showcase',
+  'filmstrip',
+  'browser',
+  'stack',
+  'mosaic',
+] as const;
 export type DesignShow = (typeof DESIGN_SHOWS)[number];
 
 /** A connected section's link to its source: the source app's item and how it shows. What it draws is read from the
@@ -319,7 +340,15 @@ export type SectionSource =
       /** The collection page (`/journal/[slug]`) each article fills: its posts. Absent: no posts. */
       postPageId?: string;
     }
-  | { kind: 'docs'; app: 'liveknowledge'; itemId: string; name: string; startTab?: string }
+  | {
+      kind: 'docs';
+      app: 'liveknowledge';
+      itemId: string;
+      name: string;
+      startTab?: string;
+      /** Its layout; absent is `sidebar`. */
+      show?: DocsShow;
+    }
   | {
       kind: 'form';
       app: 'liveplanner';
@@ -330,6 +359,8 @@ export type SectionSource =
       code: string;
       /** The button's words; absent is the form's own ("Send"). */
       submit?: string;
+      /** Its layout; absent is `stacked`. */
+      show?: FormShow;
     }
   | {
       kind: 'design';

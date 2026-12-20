@@ -14,7 +14,7 @@ import {
 import { PanelSection } from '../site-ui';
 import { useSite } from '../useSite';
 import { connectSection, postsRouteProblem, postsUnderOf } from './connect-actions';
-import { draftFrom, draftSource, type ConnectDraft } from './connect-draft';
+import { draftFrom, draftSource, linkShows, type ConnectDraft } from './connect-draft';
 import { useSourceState } from './connected-store';
 import { updatedWords } from './connected-words';
 import { openPublish } from '@/components/publish/publish-store';
@@ -59,7 +59,8 @@ function Linked({
   const failed = !!state && typeof state === 'object' && 'error' in state;
   const updated = useChangedSourcesToPublish().some((c) => c.sectionIds.includes(section.id));
   const postsUnder = site ? (postsUnderOf(site, source) ?? '/journal') : '/journal';
-  const [draft, setDraft] = useState<ConnectDraft>(() => draftFrom(source, postsUnder));
+  const [own, setDraft] = useState<ConnectDraft>(() => draftFrom(source, postsUnder));
+  const draft = { ...own, ...linkShows(source) };
   if (!site) return null;
   const kind = source.kind;
   const routeProblem =

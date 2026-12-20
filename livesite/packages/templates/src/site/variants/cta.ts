@@ -1,5 +1,16 @@
 // Call to action sections (docs/specs/030-site/section-library.md "Call to Action"): one clear next step.
-import { SLOTS, button, buttons, image, row, section, stack, text } from '../section-kit';
+import {
+  SLOTS,
+  button,
+  buttons,
+  divider,
+  image,
+  node,
+  row,
+  section,
+  stack,
+  text,
+} from '../section-kit';
 import type { SectionVariant } from '../section-variant';
 
 export const CTA_VARIANTS: readonly SectionVariant[] = [
@@ -83,6 +94,94 @@ export const CTA_VARIANTS: readonly SectionVariant[] = [
             { tablet: { padding: '2xl' }, phone: { padding: 'xl' } },
           ),
         ]),
+      ]),
+  },
+  {
+    id: 'cta.type',
+    kind: 'cta',
+    label: 'Big Type',
+    blurb: 'The ask set very large, a rule, then the buttons.',
+    build: (c) =>
+      section({ spacing: 'roomy', width: 'wide', gap: '2xl' }, [
+        text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
+        text(SLOTS.heading, c.heading, 'display', { measure: 18 }, { phone: { textStyle: 'h1' } }),
+        divider(),
+        row(
+          { gap: '3xl', align: 'center', justify: 'between' },
+          [
+            text(SLOTS.body, c.body, 'lead', { color: { token: 'muted' }, measure: 44, grow: 1 }),
+            buttons([button(c.buttons?.[0]), button(c.buttons?.[1], 'secondary')]),
+          ],
+          undefined,
+          { tablet: { direction: 'column', align: 'start', gap: 'xl' } },
+        ),
+      ]),
+  },
+  {
+    id: 'cta.card',
+    kind: 'cta',
+    label: 'Inset Card',
+    blurb: 'A dark card held in the page, centred.',
+    build: (c) =>
+      section({ spacing: 'normal', width: 'normal' }, [
+        stack(
+          {
+            gap: 'xl',
+            align: 'center',
+            padding: '4xl',
+            background: { token: 'text' },
+            color: { token: 'background' },
+            radius: 'theme',
+          },
+          [
+            text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
+              color: { token: 'accent' },
+              textAlign: 'center',
+            }),
+            text(SLOTS.heading, c.heading, 'h1', { textAlign: 'center', measure: 18 }),
+            text(SLOTS.body, c.body, 'lead', { textAlign: 'center', measure: 44 }),
+            buttons([button(c.buttons?.[0]), button(c.buttons?.[1], 'ghost')], {
+              justify: 'center',
+            }),
+          ],
+          undefined,
+          { tablet: { padding: '3xl' }, phone: { padding: 'xl' } },
+        ),
+      ]),
+  },
+  {
+    id: 'cta.bar',
+    kind: 'cta',
+    label: 'Slim Bar',
+    blurb: 'A short line and a button in one slim tinted strip.',
+    build: (c) =>
+      section({ spacing: 'compact', width: 'wide' }, [
+        row(
+          {
+            gap: 'xl',
+            align: 'center',
+            padding: 'xl',
+            background: { token: 'surface' },
+            radius: 'theme',
+          },
+          [
+            node('icon', undefined, {
+              icon: 'sparkles',
+              padding: 'sm',
+              radius: 'pill',
+              background: { token: 'accent' },
+              color: { token: 'accent-ink' },
+            }),
+            stack({ gap: '2xs', grow: 1 }, [
+              text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
+              text(SLOTS.heading, c.heading, 'h3', { measure: 40 }),
+              text(SLOTS.body, c.body, 'body', { color: { token: 'muted' }, measure: 60 }),
+            ]),
+            buttons([button(c.buttons?.[0]), button(c.buttons?.[1], 'ghost')]),
+          ],
+          undefined,
+          { phone: { align: 'start', gap: 'lg', padding: 'lg' } },
+        ),
       ]),
   },
 ];

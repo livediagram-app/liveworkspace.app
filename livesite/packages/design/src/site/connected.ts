@@ -4,6 +4,8 @@ import { COLLECTION_SEGMENT, HOME_ROUTE } from './routes';
 import {
   ARTICLES_SHOWS,
   DESIGN_SHOWS,
+  DOCS_SHOWS,
+  FORM_SHOWS,
   type SectionKind,
   type SectionSource,
   type Site,
@@ -70,6 +72,9 @@ export function parseSource(kind: SectionKind, v: unknown): SectionSource | unde
         ...(typeof v.startTab === 'string' && ITEM_ID.test(v.startTab)
           ? { startTab: v.startTab }
           : {}),
+        ...(DOCS_SHOWS.includes(v.show as never)
+          ? { show: v.show as (typeof DOCS_SHOWS)[number] }
+          : {}),
       };
     case 'form': {
       if (typeof v.tabId !== 'string' || !ITEM_ID.test(v.tabId)) return undefined;
@@ -83,6 +88,9 @@ export function parseSource(kind: SectionKind, v: unknown): SectionSource | unde
         tabId: v.tabId,
         code: v.code,
         ...(submit ? { submit } : {}),
+        ...(FORM_SHOWS.includes(v.show as never)
+          ? { show: v.show as (typeof FORM_SHOWS)[number] }
+          : {}),
       };
     }
     case 'design': {

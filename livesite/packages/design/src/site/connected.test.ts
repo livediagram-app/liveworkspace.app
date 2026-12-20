@@ -2,6 +2,10 @@
 import { fixtureReader } from '@liveworkspace/connected-content';
 import { describe, expect, it } from 'vitest';
 import {
+  ARTICLES_SHOWS,
+  DESIGN_SHOWS,
+  DOCS_SHOWS,
+  FORM_SHOWS,
   defaultSiteTheme,
   docsBase,
   parseSite,
@@ -59,9 +63,31 @@ describe('the link', () => {
     expect(parseSource('articles', { ...articles, app: 'livedesign' })).toBeUndefined();
     expect(parseSource('articles', { ...articles, itemId: '../x' })).toBeUndefined();
     expect(parseSource('articles', { ...articles, count: 900 })).toMatchObject({ count: 60 });
-    expect(parseSource('articles', { ...articles, show: 'carousel' })).toMatchObject({
+    expect(parseSource('articles', { ...articles, show: 'slideshow' })).toMatchObject({
       show: 'latest',
     });
+    expect(parseSource('articles', { ...articles, show: 'carousel' })).toMatchObject({
+      show: 'carousel',
+    });
+  });
+
+  it('keeps a Docs or Forms Show it knows, and leaves out one it does not', () => {
+    const docs = { kind: 'docs', app: 'liveknowledge', itemId: 'kb', name: 'H' };
+    expect(parseSource('docs', { ...docs, show: 'help' })).toMatchObject({ show: 'help' });
+    expect(parseSource('docs', { ...docs, show: 'wiki' })).not.toHaveProperty('show');
+    const form = {
+      kind: 'form',
+      app: 'liveplanner',
+      itemId: 'p',
+      name: 'F',
+      tabId: 't',
+      code: 'AbCdEfGhIjKlMnOpQrStUv',
+    };
+    expect(parseSource('form', { ...form, show: 'split' })).toMatchObject({ show: 'split' });
+    expect(parseSource('form', { ...form, show: 'wizard' })).not.toHaveProperty('show');
+    const design = { ...form, kind: 'design', app: 'livedesign', pages: [] };
+    expect(parseSource('design', { ...design, show: 'mosaic' })).toMatchObject({ show: 'mosaic' });
+    expect(parseSource('design', { ...design, show: 'deck' })).toMatchObject({ show: 'gallery' });
   });
 
   it('keeps a form source only with a real form code', () => {
@@ -189,14 +215,112 @@ describe('drawing', () => {
     expect(oven.html).toContain('<span class="pics">');
   });
 
-  for (const show of ['latest', 'list', 'featured'] as const) {
+  for (const show of ARTICLES_SHOWS) {
     it(`draws Show ${show}`, async () => {
       const src = { ...articles, show } as SectionSource;
       const s = site([
         { id: 'sa', pageId: 'journal', kind: 'articles', root: root('ra'), source: src },
       ]);
-      const html = renderSitePage(s, 'journal', { connected: { sa: await read(src) } }).html;
-      expect(html).toContain(`ls-cx-${show}`);
+      const page = renderSitePage(s, 'journal', { connected: { sa: await read(src) } });
+      expect(page.html).toContain(`ls-cx-${show}`);
+      // Each Show past the cards three across has rules of its own.
+      if (show !== 'latest' && show !== 'grid') expect(page.css).toContain(`.ls-cx-${show}`);
+    });
+  }
+
+  it('draws Index as dates and titles with no first words, and Carousel as a scrolling row', async () => {
+    const at = async (show: 'index' | 'carousel') => {
+      const src = { ...articles, show } as SectionSource;
+      const s = site([
+        { id: 'sa', pageId: 'journal', kind: 'articles', root: root('ra'), source: src },
+      ]);
+      return renderSitePage(s, 'journal', { connected: { sa: await read(src) } }).html;
+    };
+    const index = await at('index');
+    expect(index).toContain('class="ls-cx-ix-date"');
+    expect(index).not.toContain('ls-cx-excerpt');
+    expect(await at('carousel')).toMatch(
+      /class="ls-cx-carousel" role="group" aria-label="Journal" tabindex="0"/,
+    );
+  });
+
+  for (const show of DOCS_SHOWS) {
+    it(`draws Docs Show ${show}, its front page and an inner page`, async () => {
+      const src: SectionSource = {
+        kind: 'docs',
+        app: 'liveknowledge',
+        itemId: 'kb',
+        name: 'Help',
+        show,
+      };
+      const content = await read(src);
+      const s = site([{ id: 'sd', pageId: 'help', kind: 'docs', root: root('rd'), source: src }]);
+      const front = renderSitePage(s, 'help', { connected: { sd: content } }).html;
+      const index = show === 'cards' || show === 'help' || show === 'contents';
+      expect(front).toContain(index ? `ls-cx-docs-${show}` : 'ls-cx-tree');
+      expect(front.match(/<h1/g)).toHaveLength(1);
+      if (content.kind !== 'docs') throw new Error('kind');
+      const inner = renderSitePage(s, 'help', {
+        connected: { sd: content },
+        item: { sectionId: 'sd', itemId: content.pages[1]!.id },
+      }).html;
+      // Past the front page every Show reads with its tree.
+      expect(inner).toContain('ls-cx-tree');
+      expect(inner).toContain('rel="prev"');
+    });
+  }
+
+  it('draws a Docs link with no Show as Sidebar, Focus with its tree folded', async () => {
+    const base = { kind: 'docs', app: 'liveknowledge', itemId: 'kb', name: 'H' } as const;
+    const draw = async (src: SectionSource) => {
+      const s = site([{ id: 'sd', pageId: 'help', kind: 'docs', root: root('rd'), source: src }]);
+      return renderSitePage(s, 'help', { connected: { sd: await read(src) } }).html;
+    };
+    expect(await draw(base)).toContain('<div class="ls-cx-docs"><aside');
+    expect(await draw({ ...base, show: 'focus' })).toContain('class="ls-cx-tree ls-cx-fold"');
+    expect(await draw({ ...base, show: 'rail' })).toMatch(/ls-cx-docs-rail"><article[^]*<aside/);
+  });
+
+  for (const show of FORM_SHOWS) {
+    it(`draws Forms Show ${show}`, async () => {
+      const src: SectionSource = {
+        kind: 'form',
+        app: 'liveplanner',
+        itemId: 'plan_classes',
+        name: 'Classes',
+        tabId: 'tab_form',
+        code: 'AbCdEfGhIjKlMnOpQrStUv',
+        show,
+      };
+      const s = site([
+        { id: 'sf', pageId: 'contact', kind: 'form', root: root('rf'), source: src },
+      ]);
+      const page = renderSitePage(s, 'contact', { connected: { sf: await read(src) } });
+      expect(page.html).toContain(`class="ls-cx-form-wrap ls-cx-form-${show}"`);
+      expect(page.html).toContain('action="/_form/AbCdEfGhIjKlMnOpQrStUv"');
+      if (show !== 'stacked') expect(page.css).toContain(`.ls-cx-form-${show}`);
+    });
+  }
+
+  for (const show of DESIGN_SHOWS) {
+    it(`draws Designs Show ${show}`, async () => {
+      const src: SectionSource = {
+        kind: 'design',
+        app: 'livedesign',
+        itemId: 'design_brand',
+        name: 'Brand',
+        tabId: 't',
+        pages: [],
+        show,
+      };
+      const s = site([{ id: 'sg', pageId: 'home', kind: 'design', root: root('rg'), source: src }]);
+      // The fixture's pages are inline SVG, drawn only in the editor.
+      const page = renderSitePage(s, 'home', { editor: true, connected: { sg: await read(src) } });
+      expect(page.html).toContain(`ls-cx-design ls-cx-${show}`);
+      if (show !== 'gallery') expect(page.css).toContain(`.ls-cx-${show}`);
+      if (show === 'browser') expect(page.html).toContain('ls-cx-window-bar');
+      if (show === 'stack')
+        expect(page.html).toContain('<span class="ls-cx-num" aria-hidden="true">01</span>');
     });
   }
 

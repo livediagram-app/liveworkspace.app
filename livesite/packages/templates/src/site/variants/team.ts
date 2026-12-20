@@ -122,4 +122,143 @@ export const TEAM_VARIANTS: readonly SectionVariant[] = [
         ),
       ]),
   },
+  {
+    id: 'team.circles',
+    kind: 'team',
+    label: 'Circles',
+    blurb: 'Round portraits, names centred underneath.',
+    build: (c) =>
+      section({ gap: '3xl', width: 'wide' }, [
+        intro(c, { align: 'center', measure: 20 }),
+        stack(
+          {
+            direction: 'grid',
+            columns: Math.max(2, Math.min(4, c.items?.length ?? 0)),
+            gap: '2xl',
+            phoneLayout: 'two-up',
+          },
+          (c.items ?? []).map((item) =>
+            stack(
+              { gap: 'lg', align: 'center' },
+              [
+                image(portraitOf(item), { aspect: '1/1', radius: 'pill' }, SLOTS.itemImage),
+                stack({ gap: '2xs', align: 'center' }, [
+                  text(
+                    SLOTS.itemTitle,
+                    item.title,
+                    'h3',
+                    { textAlign: 'center' },
+                    { tablet: { textStyle: 'lead' }, phone: { textStyle: 'body' } },
+                  ),
+                  text(SLOTS.itemMeta, item.meta, 'small', {
+                    color: { token: 'muted' },
+                    textAlign: 'center',
+                  }),
+                  text(SLOTS.itemText, item.text, 'small', {
+                    color: { token: 'muted' },
+                    textAlign: 'center',
+                    measure: 36,
+                  }),
+                ]),
+              ],
+              SLOTS.item,
+            ),
+          ),
+          SLOTS.items,
+          { tablet: { columns: 4, gap: 'lg' }, phone: { gap: 'lg' } },
+        ),
+      ]),
+  },
+  {
+    id: 'team.split',
+    kind: 'team',
+    label: 'Side Intro',
+    blurb: 'An intro on the left, portraits two across beside it.',
+    build: (c) =>
+      section({ width: 'wide' }, [
+        row(
+          { gap: '4xl', align: 'start' },
+          [
+            stack({ gap: 'xl', grow: 2 }, [intro(c, { measure: 16 })]),
+            stack(
+              { direction: 'grid', columns: 2, gap: 'xl', grow: 3, phoneLayout: 'two-up' },
+              (c.items ?? []).map((item) =>
+                stack(
+                  { gap: 'md' },
+                  [
+                    image(portraitOf(item), { aspect: '1/1' }, SLOTS.itemImage),
+                    stack({ gap: '2xs' }, [name(item), role(item), bio(item)]),
+                  ],
+                  SLOTS.item,
+                ),
+              ),
+              SLOTS.items,
+              { phone: { gap: 'md' } },
+            ),
+          ],
+          undefined,
+          { tablet: { direction: 'column', gap: '2xl' } },
+        ),
+      ]),
+  },
+  {
+    id: 'team.feature',
+    kind: 'team',
+    label: 'Lead and List',
+    blurb: 'One person large, the rest listed beside them.',
+    build: (c) => {
+      const [lead, ...rest] = c.items ?? [];
+      return section({ gap: '3xl', width: 'wide' }, [
+        intro(c, { measure: 20 }),
+        // The list sits at the foot of the lead's portrait, level with their name.
+        row(
+          { gap: '4xl', align: 'stretch' },
+          [
+            lead
+              ? stack(
+                  { gap: 'md', grow: 2 },
+                  [
+                    image(portraitOf(lead), { aspect: '4/5' }, SLOTS.itemImage, {
+                      phone: { aspect: '1/1' },
+                    }),
+                    stack({ gap: '2xs' }, [
+                      text(SLOTS.itemTitle, lead.title, 'h2'),
+                      role(lead),
+                      bio(lead),
+                    ]),
+                  ],
+                  SLOTS.item,
+                )
+              : null,
+            rest.length
+              ? stack({ gap: 'lg', grow: 3, justify: 'end' }, [
+                  ...rest.flatMap((item) => [
+                    divider(),
+                    row(
+                      { gap: 'lg', align: 'center' },
+                      [
+                        image(
+                          portraitOf(item),
+                          { imageWidth: 88, aspect: '1/1', radius: 'pill' },
+                          SLOTS.itemImage,
+                          {
+                            phone: { imageWidth: 56 },
+                          },
+                        ),
+                        stack({ gap: '2xs', grow: 1 }, [name(item), role(item), bio(item)]),
+                      ],
+                      SLOTS.item,
+                      { phone: { direction: 'row', gap: 'md' } },
+                    ),
+                  ]),
+                  divider(),
+                ])
+              : null,
+          ],
+          SLOTS.items,
+          { tablet: { gap: '2xl' } },
+        ),
+      ]);
+    },
+  },
 ];

@@ -14,11 +14,18 @@ type SectionSource =
       itemId: string;
       name: string;
       folder?: true;
-      show: 'latest' | 'grid' | 'list' | 'featured';
+      show: 'latest' | 'grid' | 'list' | 'featured' | 'index' | 'carousel' | 'magazine';
       count: number /* 0 = all */;
       postPageId?: string;
     }
-  | { kind: 'docs'; app: 'liveknowledge'; itemId: string; name: string; startTab?: string }
+  | {
+      kind: 'docs';
+      app: 'liveknowledge';
+      itemId: string;
+      name: string;
+      startTab?: string;
+      show?: 'sidebar' | 'rail' | 'focus' | 'cards' | 'help' | 'contents' /* absent = sidebar */;
+    }
   | {
       kind: 'form';
       app: 'liveplanner';
@@ -27,6 +34,8 @@ type SectionSource =
       tabId: string;
       code: string;
       submit?: string;
+      show?:
+        'stacked' | 'columns' | 'card' | 'split' | 'inline' | 'underlined' /* absent = stacked */;
     }
   | {
       kind: 'design';
@@ -35,14 +44,14 @@ type SectionSource =
       name: string;
       tabId: string;
       pages: string[];
-      show: 'gallery' | 'showcase';
+      show: 'gallery' | 'showcase' | 'filmstrip' | 'browser' | 'stack' | 'mosaic';
     };
 ```
 
 - `SECTION_KINDS` gains `articles`, `docs`, `form` and `design`; `CONNECTED_KINDS` lists them with their app.
 - `parseSite` keeps a `source` only on a section of the matching kind, with ids of at most 100 characters, a name of
   at most 80, `count` in 0 to 60, a form code of 22 base-62 characters (liveplanner's `FORM_CODE_PATTERN`), at most
-  12 design pages; anything else drops the `source` (the section then draws as not connected).
+  12 design pages; an unknown `show` falls back to the kind's first (a Docs or Forms one is left out); anything else drops the `source` (the section then draws as not connected).
 - `postPageId` names the collection page (`/journal/[slug]`) the posts fill; the posts' route is its route without
   `/[slug]`. Without one there are no posts: the list's cards link nowhere.
 - Docs pages go under the section's page's route (`/docs` on the home page): `docsBase(site, section)`.

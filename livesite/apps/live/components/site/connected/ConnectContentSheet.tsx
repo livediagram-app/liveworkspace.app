@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import { useEscape } from '@liveworkspace/ui';
 import { isConnectedKind, type Site, type SiteSection } from '@livesite/design/site';
-import { kindLabel } from '@livesite/templates/site';
+import { connectedShowOf, kindLabel } from '@livesite/templates/site';
 import type { ListedSource } from '@liveworkspace/connected-content';
 import { connectedApi, ConnectedError } from '@/lib/api/connected';
 import { track } from '@/lib/telemetry';
@@ -54,6 +54,8 @@ function Sheet({
     draftFrom(
       section.source,
       postsUnderOf(site, section.source) ?? defaultPostsRoute(site, section.pageId),
+      // A section inserted from a gallery card opens on that card's Show.
+      connectedShowOf(section.variant),
     ),
   );
   const [answered, setAnswered] = useState<{ key: string; error: string | null } | null>(null);
