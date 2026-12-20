@@ -15,16 +15,27 @@ export type SiteFont = {
   readonly stack: string;
   /** The family's name in the Google Fonts CSS API. */
   readonly family: string;
+  /** A text face: drawn for paragraphs at 16px and up it stays easy to read, so it may be a theme's body face. A face
+   *  without it (display, condensed, hairline-contrast or monospaced) is for headings only. */
+  readonly text: boolean;
 };
 
 const SERIF = 'ui-serif, Georgia, serif';
 const SANS = 'ui-sans-serif, system-ui, sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
-function font(id: string, label: string, category: SiteFontCategory, weights: number[]): SiteFont {
+function font(
+  id: string,
+  label: string,
+  category: SiteFontCategory,
+  weights: number[],
+  text = false,
+): SiteFont {
   const fallback = category === 'serif' ? SERIF : category === 'mono' ? MONO : SANS;
-  return { id, label, category, weights, stack: `'${label}', ${fallback}`, family: label };
+  return { id, label, category, weights, stack: `'${label}', ${fallback}`, family: label, text };
 }
+
+const TEXT = true;
 
 export const SITE_FONTS: readonly SiteFont[] = [
   font('fraunces', 'Fraunces', 'serif', [400, 500, 600, 700]),
@@ -32,20 +43,20 @@ export const SITE_FONTS: readonly SiteFont[] = [
   font('dm-serif-display', 'DM Serif Display', 'serif', [400]),
   font('instrument-serif', 'Instrument Serif', 'serif', [400]),
   font('cormorant-garamond', 'Cormorant Garamond', 'serif', [400, 500, 600, 700]),
-  font('newsreader', 'Newsreader', 'serif', [400, 500, 600, 700]),
+  font('newsreader', 'Newsreader', 'serif', [400, 500, 600, 700], TEXT),
   font('eb-garamond', 'EB Garamond', 'serif', [400, 500, 600, 700]),
-  font('source-serif-4', 'Source Serif 4', 'serif', [400, 600, 700]),
-  font('lora', 'Lora', 'serif', [400, 500, 600, 700]),
-  font('libre-caslon-text', 'Libre Caslon Text', 'serif', [400, 700]),
-  font('inter', 'Inter', 'sans', [400, 500, 600, 700, 800]),
-  font('dm-sans', 'DM Sans', 'sans', [400, 500, 700]),
-  font('manrope', 'Manrope', 'sans', [400, 500, 600, 700, 800]),
+  font('source-serif-4', 'Source Serif 4', 'serif', [400, 600, 700], TEXT),
+  font('lora', 'Lora', 'serif', [400, 500, 600, 700], TEXT),
+  font('libre-caslon-text', 'Libre Caslon Text', 'serif', [400, 700], TEXT),
+  font('inter', 'Inter', 'sans', [400, 500, 600, 700, 800], TEXT),
+  font('dm-sans', 'DM Sans', 'sans', [400, 500, 700], TEXT),
+  font('manrope', 'Manrope', 'sans', [400, 500, 600, 700, 800], TEXT),
   font('space-grotesk', 'Space Grotesk', 'sans', [400, 500, 700]),
-  font('archivo', 'Archivo', 'sans', [400, 500, 700, 800, 900]),
-  font('ibm-plex-sans', 'IBM Plex Sans', 'sans', [400, 500, 600, 700]),
-  font('work-sans', 'Work Sans', 'sans', [400, 500, 600, 700]),
-  font('outfit', 'Outfit', 'sans', [400, 500, 600, 700]),
-  font('plus-jakarta-sans', 'Plus Jakarta Sans', 'sans', [400, 500, 600, 700, 800]),
+  font('archivo', 'Archivo', 'sans', [400, 500, 700, 800, 900], TEXT),
+  font('ibm-plex-sans', 'IBM Plex Sans', 'sans', [400, 500, 600, 700], TEXT),
+  font('work-sans', 'Work Sans', 'sans', [400, 500, 600, 700], TEXT),
+  font('outfit', 'Outfit', 'sans', [400, 500, 600, 700], TEXT),
+  font('plus-jakarta-sans', 'Plus Jakarta Sans', 'sans', [400, 500, 600, 700, 800], TEXT),
   font('bricolage-grotesque', 'Bricolage Grotesque', 'display', [400, 500, 700, 800]),
   font('syne', 'Syne', 'display', [400, 600, 700, 800]),
   font('unbounded', 'Unbounded', 'display', [400, 600, 700, 800]),
@@ -65,6 +76,20 @@ export function siteFont(id: string | undefined): SiteFont {
 
 export function isSiteFont(id: unknown): id is string {
   return typeof id === 'string' && BY_ID.has(id);
+}
+
+/** The faces a theme's body may use: the text faces, each readable for paragraphs (theme-studio.md "Readable type"). */
+export const BODY_FONTS: readonly SiteFont[] = SITE_FONTS.filter((f) => f.text);
+
+export function isBodyFont(id: unknown): id is string {
+  return typeof id === 'string' && !!BY_ID.get(id)?.text;
+}
+
+/** The face a body set in `id` is drawn in: `id` when it is a text face, else the text face of the same character
+ *  (a serif for a serif, Inter for the rest), so a display, condensed or monospaced face never sets paragraphs. */
+export function bodyFontId(id: string | undefined): string {
+  if (isBodyFont(id)) return id;
+  return siteFont(id).category === 'serif' ? 'source-serif-4' : DEFAULT_SITE_FONT;
 }
 
 /** The loaded weight nearest `weight`. */

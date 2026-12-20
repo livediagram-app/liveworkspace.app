@@ -362,7 +362,7 @@ export function textStylesCss(theme: SiteTheme): string {
 export function baseCss(options: { motion: boolean }): string {
   const R = `.${ROOT_CLASS}`;
   const rules = [
-    `${R}{container:${CONTAINER_NAME}/inline-size;background:var(--ls-background);color:var(--ls-text);font-family:var(--ls-body-font);font-size:var(--ls-body-size,17px);line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word;hyphenate-limit-chars:7 3 3}`,
+    `${R}{container:${CONTAINER_NAME}/inline-size;background:var(--ls-background);color:var(--ls-text);font-family:var(--ls-body-font);font-size:var(--ls-body-size,17px);line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word;hyphenate-limit-chars:7 3 3}`,
     `${R} *,${R} *::before,${R} *::after{box-sizing:border-box}`,
     `${R} :where(h1,h2,h3,p,figure,ul){margin:0}`,
     `${R} .ls-sec{position:relative;padding-inline:clamp(20px,5cqi,64px)}`,

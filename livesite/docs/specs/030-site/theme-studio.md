@@ -31,14 +31,36 @@ controls (below) in the same panel with **Back** to Style at the top; Escape goe
 
 ## Type
 
-- **Heading** and **Body**: each a row showing the face's name in that face, opening a picker of `SITE_FONTS` by
-  category (Serif, Sans, Display, Mono), each face's name set in it.
+- **Heading** and **Body**: each a row showing the face's name in that face, opening a picker of faces by category,
+  each face's name set in it. Heading offers every face in `SITE_FONTS` (Serif, Sans, Display, Mono); **Body offers
+  the text faces alone** (`BODY_FONTS`, Serif and Sans), see "Readable type".
 - **Weight** for headings, from the face's weights; **Capitals** for headings.
 - **Contrast Between Sizes**: a slider from 1.125 to 1.75, the ratio each text style steps up from the body. Its
   value shows as a word as well (Gentle, Balanced, Bold, Dramatic).
-- **Body Size**: 15 to 20 px.
+- **Body Size**: 16 to 20 px.
 - The text styles (Display, Heading 1 to 3, Lead, Body, Small, Eyebrow) show beneath as a ladder of samples at
   their Desktop sizes, each with how many places use it.
+
+### Readable type
+
+Every look the editor hands out stays easy to read (Thomas, 2026-12-20: "a lot of the fonts seem to be producing hard
+to read results, investigate and fix"). The rules live in the type system, not in single presets
+(`READABLE_TYPE`, `textStyleSpec`; `readable-type.test.ts` holds every preset, every pairing Shuffle draws from and
+120 shuffled themes to them, with AA contrast in light and dark):
+
+- **Paragraphs are set in text faces only.** A face is a text face (`SiteFont.text`) when it stays readable for
+  paragraphs at 16 px: Newsreader, Source Serif 4, Lora, Libre Caslon Text, Inter, DM Sans, Manrope, Archivo, IBM
+  Plex Sans, Work Sans, Outfit and Plus Jakarta Sans. Display faces (Anton, Bebas Neue, Syne, Unbounded, Bricolage
+  Grotesque), the hairline display serifs (Fraunces, Playfair Display, DM Serif Display, Instrument Serif, Cormorant
+  Garamond, EB Garamond), Space Grotesk and the monospaced faces set headings only. A body in any of them (an older
+  document, an agent's change, a pasted theme) is drawn, parsed and edited as the text face of its character
+  (`bodyFontId`: Source Serif 4 for a serif, Inter otherwise); an agent asking for one is refused, naming the list.
+- **Body** at 16 px or more, weight 400, line height 1.6; **Lead** 1.5; **Small** (card text, captions, meta) never
+  under 15 px at line height 1.55; an **Eyebrow**'s capitals never under 13 px. A steep scale no longer shrinks them.
+- **Headings are capped where a steep scale made them unreadable**: Heading 3 (a card's title) at most 1.9 times the
+  body at Desktop, and at Phone Display 56, Heading 1 48, Heading 2 38 and Heading 3 28 px, so a heading never breaks
+  a word or two to a line on a phone. Capitals at Heading 3 are never tracked tighter than 0.01 em.
+- **Shuffle draws only from the vetted pairings** (`TYPE_PAIRINGS`), each held to these rules.
 
 ## Palette
 

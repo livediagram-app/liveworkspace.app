@@ -3,7 +3,7 @@
 // change restyles a page by changing its root's variables alone.
 import { contrastRatio, hexToOklch, isDark, mix, oklchToHex, type Oklch } from './colour';
 import { fixPalette, nearestPassing } from './contrast';
-import { siteFont, snapWeight } from './fonts';
+import { bodyFontId, siteFont, snapWeight } from './fonts';
 import type {
   ColourRef,
   PaletteRole,
@@ -17,7 +17,8 @@ import { BREAKPOINT_WIDTHS } from './types';
 
 export const SCALE_MIN = 1.125;
 export const SCALE_MAX = 1.75;
-export const BASE_SIZE_MIN = 15;
+/** Body text is never under 16px (theme-studio.md "Readable type"). */
+export const BASE_SIZE_MIN = 16;
 export const BASE_SIZE_MAX = 20;
 
 /** How each text style is built: its step up the scale, the share of its Desktop size it keeps at Phone, its line
@@ -29,14 +30,31 @@ const STYLE_RULES: Readonly<
   h1: { step: 4, phone: 0.6, line: 1.05, heading: true },
   h2: { step: 3, phone: 0.7, line: 1.1, heading: true },
   h3: { step: 2, phone: 0.85, line: 1.2, heading: true },
-  lead: { step: 1, phone: 0.92, line: 1.45, heading: false },
-  body: { step: 0, phone: 1, line: 1.55, heading: false },
-  small: { step: -0.6, phone: 1, line: 1.5, heading: false },
+  lead: { step: 1, phone: 0.92, line: 1.5, heading: false },
+  body: { step: 0, phone: 1, line: 1.6, heading: false },
+  small: { step: -0.6, phone: 1, line: 1.55, heading: false },
   eyebrow: { step: -0.8, phone: 1, line: 1.3, heading: false },
 };
 
 /** The largest a text style is drawn, whatever the scale. */
 const MAX_SIZE = 132;
+
+/** Readable type (theme-studio.md "Readable type"): the least a small style is drawn, so a steep scale never shrinks
+ *  card text, captions or labels below easy reading, and the most a heading is drawn, so a steep scale never sets a
+ *  card's title like a headline or breaks a phone's heading a letter or two to the line. */
+export const READABLE_TYPE = {
+  /** Body text: at least this size, line height and weight. */
+  bodyMin: 16,
+  bodyLine: [1.5, 1.7] as const,
+  bodyWeight: 400,
+  /** Small text (card text, captions, meta) and the capitals of an eyebrow. */
+  smallMin: 15,
+  eyebrowMin: 13,
+  /** A Heading 3 (a card's title) at Desktop, in base sizes. */
+  h3MaxRatio: 1.9,
+  /** Each heading's largest at Phone, px. */
+  phoneMax: { display: 56, h1: 48, h2: 38, h3: 28 } as Partial<Record<TextStyleId, number>>,
+} as const;
 
 export type TextStyleSpec = {
   id: TextStyleId;
@@ -56,9 +74,20 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 export function textStyleSpec(theme: SiteTheme, id: TextStyleId): TextStyleSpec {
   const rule = STYLE_RULES[id];
   const { type } = theme;
-  const desktop = Math.min(MAX_SIZE, type.baseSize * type.scale ** rule.step);
-  const phone = Math.max(Math.min(desktop, type.baseSize * 0.85), desktop * rule.phone);
+  const base = Math.max(BASE_SIZE_MIN, type.baseSize);
+  const body = bodyFontId(type.body);
+  const floor =
+    id === 'small' ? READABLE_TYPE.smallMin : id === 'eyebrow' ? READABLE_TYPE.eyebrowMin : 0;
+  const ceiling = id === 'h3' ? base * READABLE_TYPE.h3MaxRatio : MAX_SIZE;
+  const desktop = Math.max(floor, Math.min(ceiling, base * type.scale ** rule.step));
+  const phone = Math.min(
+    READABLE_TYPE.phoneMax[id] ?? Infinity,
+    Math.max(Math.min(desktop, base * 0.85), desktop * rule.phone),
+  );
   const eyebrow = id === 'eyebrow';
+  const upper = eyebrow || (rule.heading && !!type.headingUpper);
+  // Big type tightens further than small headings; capitals at a small heading's size never close up.
+  const headingTracking = type.headingTracking * (rule.step >= 3 ? 1 : 0.5);
   return {
     id,
     desktop: round1(desktop),
@@ -68,15 +97,16 @@ export function textStyleSpec(theme: SiteTheme, id: TextStyleId): TextStyleSpec 
     weight: rule.heading
       ? snapWeight(type.heading, type.headingWeight)
       : eyebrow
-        ? snapWeight(type.body, 600)
-        : snapWeight(type.body, 400),
+        ? snapWeight(body, 600)
+        : snapWeight(body, 400),
     tracking: rule.heading
-      ? // Big type tightens further than small headings.
-        type.headingTracking * (rule.step >= 3 ? 1 : 0.5)
+      ? upper && rule.step < 3
+        ? Math.max(0.01, headingTracking)
+        : headingTracking
       : eyebrow
         ? 0.12
         : 0,
-    upper: eyebrow || (rule.heading && !!type.headingUpper),
+    upper,
   };
 }
 
@@ -188,7 +218,7 @@ export function themeVariables(theme: SiteTheme): Record<string, string> {
   return {
     ...paletteVariables(theme.palette),
     '--ls-heading-font': siteFont(theme.type.heading).stack,
-    '--ls-body-font': siteFont(theme.type.body).stack,
+    '--ls-body-font': siteFont(bodyFontId(theme.type.body)).stack,
     '--ls-r': `${r.box}px`,
     '--ls-r-sm': `${r.small}px`,
     '--ls-r-btn': `${r.button}px`,
@@ -201,7 +231,7 @@ export function themeVariables(theme: SiteTheme): Record<string, string> {
 
 /** The faces a theme uses, for loading. */
 export function themeFonts(theme: SiteTheme): string[] {
-  return [...new Set([theme.type.heading, theme.type.body])];
+  return [...new Set([theme.type.heading, bodyFontId(theme.type.body)])];
 }
 
 // --- Dark Mode for Visitors --------------------------------------------------------------------------------------

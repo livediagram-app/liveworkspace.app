@@ -2,6 +2,7 @@
 // stale dark pair, Dark Mode for Visitors, a lock, and a preset laid over the locked roles. Pure, one commit each; the
 // editor's Theme Studio and agents' change_site share them (docs/specs/024-agents/site-for-agents.md).
 import { fixPalette } from './contrast';
+import { bodyFontId } from './fonts';
 import type { DarkMode, PaletteRole, SiteTheme, ThemePalette, ThemeType } from './types';
 import type { ThemePreset } from './presets';
 
@@ -11,12 +12,14 @@ export function editTheme(theme: SiteTheme, patch: Partial<Omit<SiteTheme, 'pres
   return { ...rest, ...patch };
 }
 
-/** The theme with its type changed. */
+/** The theme with its type changed. A body face that is not a text face becomes the text face of its character, so
+ *  no edit sets paragraphs in a display face (theme-studio.md "Readable type"). */
 export function editType(
   theme: SiteTheme,
   patch: Partial<Omit<ThemeType, 'headingUpper'>>,
 ): SiteTheme {
-  return editTheme(theme, { type: { ...theme.type, ...patch } });
+  const type = { ...theme.type, ...patch };
+  return editTheme(theme, { type: { ...type, body: bodyFontId(type.body) } });
 }
 
 /** Headings in capitals, or not. */

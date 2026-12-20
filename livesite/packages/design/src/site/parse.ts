@@ -3,7 +3,7 @@
 // through here before anything draws it.
 import { parseSource } from './connected';
 import { normaliseHex } from './colour';
-import { isSiteFont, DEFAULT_SITE_FONT } from './fonts';
+import { bodyFontId, isSiteFont, DEFAULT_SITE_FONT } from './fonts';
 import { SCALE_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN, darkPalette } from './theme';
 import {
   ART_KINDS,
@@ -176,7 +176,8 @@ export function parseTheme(v: unknown, fallback: SiteTheme): SiteTheme {
   const theme: SiteTheme = {
     type: {
       heading: isSiteFont(t.heading) ? t.heading : (fallback.type.heading ?? DEFAULT_SITE_FONT),
-      body: isSiteFont(t.body) ? t.body : (fallback.type.body ?? DEFAULT_SITE_FONT),
+      // A display, condensed or monospaced body becomes the text face of its character (theme-studio.md "Readable type").
+      body: bodyFontId(isSiteFont(t.body) ? t.body : (fallback.type.body ?? DEFAULT_SITE_FONT)),
       headingWeight: num(t.headingWeight, 300, 900) ?? fallback.type.headingWeight,
       headingTracking: num(t.headingTracking, -0.08, 0.15) ?? fallback.type.headingTracking,
       scale: num(t.scale, SCALE_MIN, SCALE_MAX) ?? fallback.type.scale,
