@@ -788,7 +788,7 @@
             "describe": {
               "description": "What the site is for; AI drafts it.",
               "type": "string",
-              "maxLength": 2000
+              "maxLength": 600
             }
           }
         },

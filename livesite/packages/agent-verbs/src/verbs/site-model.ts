@@ -2,6 +2,7 @@
 // `site change` (change_site), `site start` (change_site's start) and `site publish` (publish_site), over the calls
 // the MCP's tools share.
 import { z } from 'zod';
+import { SITE_DESCRIBE_MAX } from '@livesite/templates/site/describe';
 import { SITE_CHANGES_MAX } from '@livesite/api-schema';
 import { THEME_PRESETS } from '@livesite/design/site';
 import { SITE_TEMPLATES } from '@livesite/templates/site';
@@ -170,7 +171,11 @@ export const siteStart = defineVerb({
       .optional()
       .describe(`A template: ${SITE_TEMPLATES.map((t) => t.id).join(', ')}`),
     blank: z.boolean().optional().describe('An empty site'),
-    describe: z.string().max(2000).optional().describe('What the site is for, in words'),
+    describe: z
+      .string()
+      .max(SITE_DESCRIBE_MAX)
+      .optional()
+      .describe('What the site is for, in words'),
     replace: z.boolean().optional().describe('Replace the site already on the tab'),
   }),
   output: doneOutput,

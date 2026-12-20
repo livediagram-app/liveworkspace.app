@@ -6,6 +6,7 @@
 // It states facts about the tools, never rules for the caller (§4.15). isValidTab in the design package stays
 // the runtime guard: this string is guidance, not a second validator.
 import { z } from 'zod';
+import { SITE_DESCRIBE_MAX } from '@livesite/templates/site/describe';
 import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { addTabFolder } from './tab-folder-tools';
 import { findArchived } from './archive-tools';
@@ -220,7 +221,11 @@ export const createDesignShape = {
         .optional()
         .describe('A site template id (change_site start lists them).'),
       blank: z.literal(true).optional().describe('An empty site.'),
-      describe: z.string().max(2000).optional().describe('What the site is for; AI drafts it.'),
+      describe: z
+        .string()
+        .max(SITE_DESCRIBE_MAX)
+        .optional()
+        .describe('What the site is for; AI drafts it.'),
     })
     .optional()
     .describe(
