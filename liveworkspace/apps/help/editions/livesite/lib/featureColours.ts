@@ -8,6 +8,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   // Your Site and Publishing, livesite's own.
   'pages-and-routes': '#0e7490',
   'breakpoints-and-overrides': '#2563eb',
+  'editing-a-selection': '#0284c7',
   'section-library': '#7c3aed',
   style: '#db2777',
   'connected-content': '#0d9488',

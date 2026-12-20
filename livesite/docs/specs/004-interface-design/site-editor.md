@@ -276,7 +276,7 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   itself, made small enough to keep); Remove goes back to the built-in art. **Alt Text** under it ("Describe it for
   people who can't see it"). **Use a Link**, a disclosure under the card, takes a web address instead.
   **Frame**: **Fit** (Fill or Fit, each a glyph), **Shape** (Original, Square, 4:3, Tall, Wide, Banner, each a small
-  frame of that shape) and **Width** (a slider from 120 px to 1280 px with **Column** at its left end, which is no
+  frame of that shape) and **Width** (a slider from 160 px to 1280 px with **Column** at its left end, which is no
   fixed width).
 - **Layout** (a group or section): **Direction** (Stack, Row, Grid, each a glyph); **Columns** for a grid; **Gap**;
   **Padding** for a group, a section's **Spacing** and **Width**; **Corners**. Under **More Layout**, closed at first:
