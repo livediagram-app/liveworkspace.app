@@ -3,12 +3,12 @@
 // per page load, the first time its card comes near the view, and drawn by the canvas's own frame at Desktop width,
 // scaled down to the card and clipped to its top. The frame is a picture here: it takes no presses and no focus.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { googleFontsHref, themeFonts } from '@livesite/design/site';
+import { BREAKPOINT_WIDTHS, googleFontsHref, themeFonts } from '@livesite/design/site';
 import { buildSiteFromTemplate, type SiteTemplate } from '@livesite/templates/site';
 import { SiteFrame, loadSiteFonts } from '../SiteFrame';
 import { renderEditorPage, type EditorPageRender } from '../site-render-cache';
 
-const FRAME_WIDTH = 1280;
+const FRAME_WIDTH = BREAKPOINT_WIDTHS.desktop;
 const NO_PICK = () => {};
 
 const renders = new Map<string, EditorPageRender>();

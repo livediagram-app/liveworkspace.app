@@ -4,14 +4,14 @@
 // carries the variant's id for a frame to drop. The picture is drawn only once the tile scrolls into view, so opening
 // the panel draws only what shows.
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import type { Site } from '@livesite/design/site';
+import { BREAKPOINT_WIDTHS, type Site } from '@livesite/design/site';
 import { SiteFrame } from '../SiteFrame';
 import { previewRender } from './library-preview';
 
 /** The drag's data type: a library variant's id. */
 export const VARIANT_DRAG_TYPE = 'application/x-livesite-variant';
 
-const DESKTOP = 1280;
+const DESKTOP = BREAKPOINT_WIDTHS.desktop;
 const noop = () => {};
 
 function TilePreview({ site, previewKey }: { site: Site; previewKey: string }) {

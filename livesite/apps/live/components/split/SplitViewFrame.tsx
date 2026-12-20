@@ -12,7 +12,6 @@ import {
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
 import { useSelectTab } from '@/app/design/[id]/useSelectTab';
 import { useBodyEndAnchor } from '@liveworkspace/workbench/hooks/ui/useBodyEndAnchor';
-import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useSplitView } from '@/hooks/ui/useSplitView';
 import { useViewportWidth } from '@liveworkspace/workbench/hooks/ui/useViewportWidth';
 import {
@@ -71,16 +70,12 @@ export function SplitViewFrame({
     hydrated,
     loadedTabIds,
     loadAllTabs,
-    zenMode,
-    embedMode,
-    appChrome,
     viewport,
     canvasMainRef,
     skipTabFitRef,
     fitToScreen,
   } = ctx;
   const selectTab = useSelectTab();
-  const isMobile = useIsMobileViewport();
   const viewportWidth = useViewportWidth();
   const split = useSplitView({
     tabs,
@@ -90,8 +85,9 @@ export function SplitViewFrame({
     hydrated,
     loadedTabIds,
     loadTabs: loadAllTabs,
-    // Embeds and the workbench frame (no app chrome) keep one tab, like a phone.
-    suspended: isMobile || zenMode || embedMode || !appChrome,
+    // Always: a livesite site has one tab, so nothing goes beside it (docs/specs/004-interface-design/site-editor.md
+    // "One site, one tab"), and a pair kept from before stays closed.
+    suspended: true,
   });
   const { pair, editorSide } = split;
   const staticId = pair ? (editorSide === 'left' ? pair.rightId : pair.leftId) : null;

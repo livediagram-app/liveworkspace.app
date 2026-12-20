@@ -301,18 +301,8 @@ export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): Ed
   // --- Design / tab commands. Always available in-design (independent of
   // the selection), so someone at the keyboard can share / rename / theme without first
   // clearing what's selected.
-  out.push({
-    id: 'create-tab',
-    name: 'Create New Tab',
-    keywords: 'new tab create add page',
-    run: h.createTab,
-  });
-  out.push({
-    id: 'rename-tab',
-    name: 'Rename Tab',
-    keywords: 'rename tab title name relabel',
-    run: h.renameTab,
-  });
+  // No tab verbs: a livesite site has one tab, its pages its structure (docs/specs/004-interface-design/site-editor.md
+  // "One site, one tab"). Add Page is the site's (siteEditCommands).
   // It renames in the Explorer panel (liveworkspace/docs/specs/004-index/one-explorer.md "Rename from the
   // search"), which neither Zen mode nor a workspace frame shows.
   if (!ctx.zenMode && !ctx.workbench) {
@@ -391,12 +381,6 @@ export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): Ed
       });
     }
   }
-  out.push({
-    id: 'import',
-    name: 'Import…',
-    keywords: 'import markdown upload load open file',
-    run: h.openImport,
-  });
   out.push({
     id: 'settings',
     name: 'Open Settings',

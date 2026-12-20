@@ -81,6 +81,8 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Element·Duplicated',
   'Element·Linked',
   'Element·Locked',
+  // A site's page moved inside another or out of one (docs/specs/004-interface-design/site-editor.md "Pages sidebar").
+  'Element·Moved',
   'Element·Reordered',
   // A search submitted in the image picker (docs/specs/009-elements/image-search.md).
   'Element·Searched',

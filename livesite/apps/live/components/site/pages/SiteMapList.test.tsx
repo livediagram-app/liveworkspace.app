@@ -1,0 +1,123 @@
+// @vitest-environment jsdom
+// The site map in the Pages sidebar (docs/specs/004-interface-design/site-editor.md "Pages sidebar"), for each role:
+// an Editor's rows carry More and the keys that move pages; a Participant's and a Viewer's read and move round it.
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Site } from '@livesite/design/site';
+import { resetSiteEditorForTests, siteEditorState } from '../site-editor-store';
+import { SiteMapList, ordinal } from './SiteMapList';
+import type { PageActions } from './usePageActions';
+
+const site = {
+  pages: [
+    { id: 'home', title: 'Home', route: '/' },
+    { id: 'services', title: 'Services', route: '/services' },
+    { id: 'repairs', title: 'Repairs', route: '/services/repairs' },
+    { id: 'visit', title: 'Visit', route: '/visit', nav: false },
+  ],
+  sections: [],
+} as unknown as Site;
+
+function actions(): PageActions {
+  return {
+    go: vi.fn(),
+    full: false,
+    add: vi.fn(),
+    rename: vi.fn(),
+    setHome: vi.fn(),
+    duplicate: vi.fn(),
+    toggleNav: vi.fn(),
+    move: vi.fn(),
+    indent: vi.fn(),
+    outdent: vi.fn(),
+    drop: vi.fn(),
+    remove: vi.fn(),
+  };
+}
+
+beforeEach(() => resetSiteEditorForTests());
+afterEach(cleanup);
+
+describe('the site map', () => {
+  it('draws Home first, a page inside another under it, its nav place, and a hidden page struck through', () => {
+    render(<SiteMapList site={site} canEdit={false} actions={actions()} commit={() => {}} />);
+    const rows = screen.getAllByRole('listitem');
+    expect(rows.map((r) => r.getAttribute('data-depth'))).toEqual(['0', '0', '1', '0']);
+    expect(
+      screen.getByRole('button', { name: /^Home, \/, home page, 1st in the navigation/ }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /^Repairs, \/services\/repairs, 3rd in the navigation/ }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /^Visit, \/visit, hidden from the navigation/ }),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Home/ }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('gives a Viewer and a Participant no More and no moves, only a way round it', () => {
+    const a = actions();
+    render(<SiteMapList site={site} canEdit={false} actions={a} commit={() => {}} />);
+    expect(screen.queryByRole('button', { name: /^More for/ })).toBeNull();
+    const services = screen.getByRole('button', { name: /^Services/ });
+    fireEvent.keyDown(services, { key: 'ArrowUp', altKey: true });
+    fireEvent.keyDown(services, { key: 'F2' });
+    expect(a.move).not.toHaveBeenCalled();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(services);
+    expect(a.go).toHaveBeenCalledWith('services');
+  });
+
+  it('gives an Editor More, the keys that move a page, and F2 to rename', () => {
+    const a = actions();
+    render(<SiteMapList site={site} canEdit actions={a} commit={() => {}} />);
+    const services = screen.getByRole('button', { name: /^Services/ });
+    fireEvent.keyDown(services, { key: 'ArrowDown', altKey: true });
+    fireEvent.keyDown(services, { key: 'ArrowRight', altKey: true });
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Repairs/ }), {
+      key: 'ArrowLeft',
+      altKey: true,
+    });
+    expect(a.move).toHaveBeenCalledWith('services', 1);
+    expect(a.indent).toHaveBeenCalledWith('services');
+    expect(a.outdent).toHaveBeenCalledWith('repairs');
+    fireEvent.keyDown(services, { key: 'F2' });
+    const field = screen.getByRole('textbox', { name: 'Rename Services' });
+    fireEvent.change(field, { target: { value: 'What We Do' } });
+    fireEvent.blur(field);
+    expect(a.rename).toHaveBeenCalledWith('services', 'What We Do');
+  });
+
+  it("opens More with the page's verbs, Home's own greyed where they cannot apply", () => {
+    const a = actions();
+    render(<SiteMapList site={site} canEdit actions={a} commit={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'More for Home' }));
+    const menu = screen.getByRole('menu');
+    for (const name of ['Page Settings', 'Rename', 'Duplicate', 'Hide from Navigation', 'Delete'])
+      expect(within(menu).getByText(name)).toBeTruthy();
+    fireEvent.click(within(menu).getByText('Add Page Inside'));
+    expect(siteEditorState().addingPage).toBeNull();
+  });
+
+  it('starts Add Page Inside from a page, and adds it there', () => {
+    const a = actions();
+    render(<SiteMapList site={site} canEdit actions={a} commit={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'More for Services' }));
+    fireEvent.click(within(screen.getByRole('menu')).getByText('Add Page Inside'));
+    expect(siteEditorState().addingPage).toEqual({ parentId: 'services' });
+  });
+
+  it('reads the navigation place aloud as an ordinal', () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22].map(ordinal)).toEqual([
+      '1st',
+      '2nd',
+      '3rd',
+      '4th',
+      '11th',
+      '12th',
+      '13th',
+      '21st',
+      '22nd',
+    ]);
+  });
+});

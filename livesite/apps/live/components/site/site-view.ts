@@ -1,11 +1,12 @@
 'use client';
-// Moving the canvas to the site (docs/specs/004-interface-design/site-editor.md "The canvas"): Fit frames a page's row
-// of frames across the canvas's width, and choosing a page in the Pages panel brings its row to the top. The world's
+// Moving the canvas to the site (docs/specs/004-interface-design/site-editor.md "The canvas"): Fit sets the one frame
+// across the room between the Pages sidebar and the right panel's lane, and choosing a page brings it to the top. The world's
 // transform is `scale(zoom) translate(offset)` about the canvas's centre c, so a world point p sits on screen at
 // c + (p + offset - c) * zoom, and the offset that puts p at screen point s is (s - c) / zoom + c - p.
 import { useCallback } from 'react';
 import type { Breakpoint } from '@livesite/design/site';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { restingRect } from '@liveworkspace/workbench/lib/contents-sidebar';
 
 const PAD = 48;
 const TOP = 88;
@@ -28,6 +29,38 @@ export function topClearance(canvas: Pick<DOMRect, 'top' | 'height'>): number {
     bottom = Math.max(bottom, box.bottom - canvas.top);
   }
   return bottom > 0 ? bottom + CHROME_GAP : TOP;
+}
+
+// The room kept between the frame and the chrome at its sides, in screen px.
+const SIDE_GAP = 24;
+
+/** What covers the canvas's sides (site-editor-chrome.md "Layout and Fit"), in screen px from each edge: the docked
+ *  Pages sidebar or its rail at the left, the right panel (or the lane an Editor's Fit keeps for it) at the right, each
+ *  with the frame's gap; a phone's canvas has neither. */
+export function siteSideInsets(canvas: Pick<DOMRect, 'left' | 'right' | 'width'>): {
+  left: number;
+  right: number;
+} {
+  if (typeof document === 'undefined' || canvas.width < 640) return { left: 12, right: 12 };
+  let left = PAD;
+  const side = document.querySelector<HTMLElement>(
+    '[data-site-pages-sidebar], [data-site-pages-rail]',
+  );
+  if (side) left = Math.max(left, restingRect(side).right - canvas.left + SIDE_GAP);
+  let right = PAD;
+  const panel = document.querySelector<HTMLElement>('[data-site-right-panel]');
+  const lane = document.querySelector<HTMLElement>('[data-site-right-lane]');
+  if (panel && panel.dataset.floating === undefined)
+    right = Math.max(right, canvas.right - restingRect(panel).left + SIDE_GAP);
+  if (lane) right = Math.max(right, lane.getBoundingClientRect().width + SIDE_GAP);
+  // Never so much that nothing is left for the frame.
+  const most = canvas.width * 0.7;
+  if (left + right > most) {
+    const k = most / (left + right);
+    left *= k;
+    right *= k;
+  }
+  return { left, right };
 }
 
 /** The topmost of a row's words drawn above its frames (the page's title, each frame's label), on screen. */
@@ -67,23 +100,23 @@ export function useSiteView() {
   const setZoom = ctx?.setViewportZoom;
   const setOffset = ctx?.setViewportOffset;
   const viewport = ctx?.viewport;
-  /** The page's row across the canvas, at no more than 100%. */
+  /** The page's frame across the room beside the sidebars, at no more than 100%. */
   const fit = useCallback(
     (pageId?: string | null) => {
       const row = rowOf(pageId);
       const rect = main?.current?.getBoundingClientRect();
       if (!row || !rect || !setZoom || !setOffset) return;
       const width = row.offsetWidth;
-      // A phone's canvas gives the one frame nearly its whole width.
-      const pad = rect.width < 640 ? 12 : PAD;
-      const zoom = Math.max(0.08, Math.min(1, (rect.width - pad * 2) / width));
+      const side = siteSideInsets(rect);
+      const room = rect.width - side.left - side.right;
+      const zoom = Math.max(0.08, Math.min(1, room / width));
       const now = rowNow(row, viewport?.get().zoom ?? zoom);
       // The row's top at TOP, then lower if its text would sit under the top chrome.
       const textTop = rect.top + TOP - textAboveAt(now, zoom);
       const top = TOP + clearShift(textTop, rect.top, topClearance(rect));
       setZoom(zoom);
       setOffset({
-        x: offsetFor((rect.width - width * zoom) / 2, rect.width / 2, zoom, row.offsetLeft),
+        x: offsetFor(side.left + (room - width * zoom) / 2, rect.width / 2, zoom, row.offsetLeft),
         y: offsetFor(top, rect.height / 2, zoom, row.offsetTop),
       });
       settle(row, main?.current ?? null, viewport, setOffset);
@@ -113,7 +146,10 @@ export function useSiteView() {
         const rect = main?.current?.getBoundingClientRect();
         if (!rect || !setOffset || !viewport) return;
         const row = rowOf(pageId);
-        const host = row?.querySelector<HTMLElement>(`[data-site-frame="${frame}"]`) ?? null;
+        const host =
+          row?.querySelector<HTMLElement>(`[data-site-frame="${frame}"]`) ??
+          row?.querySelector<HTMLElement>('[data-site-frame]') ??
+          null;
         const target = sectionId
           ? host?.shadowRoot?.querySelector<HTMLElement>(
               `[data-section="${CSS.escape(sectionId)}"]`,
@@ -126,9 +162,12 @@ export function useSiteView() {
         const clear = topClearance(rect);
         const dy = row ? sectionShift(box.top, rowTextTop(row), rect, clear) / zoom : 0;
         let dx = 0;
-        if (frameBox.left < rect.left || frameBox.right > rect.right) {
-          const room = rect.width - frameBox.width;
-          const left = room > PAD * 2 ? rect.left + room / 2 : rect.left + PAD;
+        const side = siteSideInsets(rect);
+        const roomLeft = rect.left + side.left;
+        const roomRight = rect.right - side.right;
+        if (frameBox.left < roomLeft - 1 || frameBox.right > roomRight + 1) {
+          const room = roomRight - roomLeft - frameBox.width;
+          const left = room > 0 ? roomLeft + room / 2 : roomLeft;
           dx = (left - frameBox.left) / zoom;
         }
         setOffset({ x: offset.x + dx, y: offset.y + dy });

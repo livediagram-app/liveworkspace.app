@@ -14,9 +14,10 @@ export type SiteCommandContext = {
   /** The theme's Dark Mode for Visitors follows the system, so the frames can preview dark. */
   darkPreview: boolean;
   scheme: 'light' | 'dark';
-  tablet: boolean;
-  /** A phone's canvas, which draws one width at a time. */
+  /** A phone's canvas: Pages is a sheet there, and Style offers Remix the Look. */
   phone: boolean;
+  /** The Pages sidebar is a slim rail (a desktop's). */
+  pagesCollapsed: boolean;
   breakpoint: Breakpoint;
   /** An Editor, on a site saved to the cloud: the Publish pill shows. */
   canPublish: boolean;
@@ -24,12 +25,14 @@ export type SiteCommandContext = {
 
 export type SiteCommandAction =
   | 'pages'
+  | 'pages-collapse'
+  | 'add-page'
   | 'add-section'
-  | 'theme'
+  | 'style'
+  | 'remix'
   | 'shuffle'
   | 'publish'
   | 'preview-dark'
-  | 'tablet'
   | 'section-up'
   | 'section-down'
   | 'section-duplicate'
@@ -49,12 +52,19 @@ export function siteViewCommands(
   run: (action: SiteCommandAction) => void,
 ): EditorCommand[] {
   const out: EditorCommand[] = [
-    {
-      id: 'site:pages',
-      name: 'Open Pages',
-      keywords: 'pages panel routes addresses navigation menu site list',
-      run: () => run('pages'),
-    },
+    ctx.phone
+      ? {
+          id: 'site:pages',
+          name: 'Open Pages',
+          keywords: 'pages sidebar site map routes addresses navigation menu site list tree',
+          run: () => run('pages'),
+        }
+      : {
+          id: 'site:pages',
+          name: ctx.pagesCollapsed ? 'Expand Pages' : 'Collapse Pages',
+          keywords: 'pages sidebar site map rail collapse expand hide show tree',
+          run: () => run('pages-collapse'),
+        },
   ];
   for (const page of ctx.pages) {
     if (page.id === ctx.currentPageId) continue;
@@ -65,22 +75,14 @@ export function siteViewCommands(
       run: () => run({ page: page.id }),
     });
   }
-  if (ctx.phone) {
-    for (const bp of ['desktop', 'tablet', 'phone'] as const) {
-      if (bp === ctx.breakpoint) continue;
-      out.push({
-        id: `site:width:${bp}`,
-        name: `Show ${WIDTH_NAMES[bp]} Width`,
-        keywords: `breakpoint width size frame device responsive ${bp}`,
-        run: () => run({ breakpoint: bp }),
-      });
-    }
-  } else {
+  // One breakpoint shows at a time (site-editor.md "The canvas"): keys 1, 2 and 3, and these.
+  for (const bp of ['desktop', 'tablet', 'phone'] as const) {
+    if (bp === ctx.breakpoint) continue;
     out.push({
-      id: 'site:tablet',
-      name: ctx.tablet ? 'Hide Tablet' : 'Show Tablet',
-      keywords: 'tablet frame breakpoint width ipad responsive middle',
-      run: () => run('tablet'),
+      id: `site:width:${bp}`,
+      name: `Show ${WIDTH_NAMES[bp]}`,
+      keywords: `breakpoint width size frame device responsive switch ${bp}`,
+      run: () => run({ breakpoint: bp }),
     });
   }
   if (ctx.darkPreview) {
@@ -136,12 +138,27 @@ export function siteEditCommands(
       run: () => run('add-section'),
     },
     {
-      id: 'site:theme',
-      name: ctx.phone ? 'Remix the Look' : 'Open Theme Studio',
-      keywords: 'theme studio look type fonts colour color palette corners motion style remix',
-      run: () => run('theme'),
+      id: 'site:add-page',
+      name: 'Add Page',
+      keywords: 'add page new route address site map child',
+      run: () => run('add-page'),
+    },
+    {
+      id: 'site:style',
+      name: 'Style',
+      keywords:
+        'style theme studio look presets fine tune type fonts colour color palette corners motion',
+      run: () => run('style'),
     },
   );
+  if (ctx.phone) {
+    out.push({
+      id: 'site:remix',
+      name: 'Remix the Look',
+      keywords: 'remix look style theme carousel try new presets',
+      run: () => run('remix'),
+    });
+  }
   if (!ctx.phone) {
     out.push({
       id: 'site:shuffle',

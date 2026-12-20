@@ -45,7 +45,7 @@ describe('the design’s kit', () => {
   it('offers its own triggers in the pickers, each with its panel', () => {
     const { kinds } = DESIGN_AUTOMATIONS_KIT;
     for (const kind of TRIGGERS) expect(kinds.triggers[kind]?.Panel, kind).toBeTruthy();
-    // Add a Tab from a Template is the shared step, offered with the app's templates.
-    expect(kinds.actions['add_tab']?.Panel).toBeTruthy();
+    // No Add a Tab from a Template: a site has one tab (site-editor.md "One site, one tab").
+    expect(kinds.actions['add_tab']).toBeUndefined();
   });
 });

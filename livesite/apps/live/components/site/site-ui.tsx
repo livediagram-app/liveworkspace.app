@@ -1,11 +1,17 @@
 'use client';
-// The site editor's small shared parts (docs/specs/004-interface-design/site-editor.md "Chrome"): a toolbar button
-// and the panel shell, built from the toolbar surface and the phone drawer every editor uses, so the site's panels
-// look and behave as the other editors' do (a floating card on a desktop, a bottom sheet on a phone).
+// The site editor's small shared parts (docs/specs/004-interface-design/site-editor.md "The chrome"): a toolbar button
+// and the panel shell, built from the toolbar surface, the docked sidebar and the phone drawer every editor uses. On a
+// desktop a panel is the right panel, docked down the canvas's right and joined to the Share card above it
+// ("Joined to the corners"); on a phone, a bottom sheet.
 import type { ReactNode } from 'react';
 import { CountBadge, HoverCard } from '@livesite/ui';
 import { HeaderCloseWell } from '@liveworkspace/ui';
 import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/PhoneDrawer';
+import { DockedSidebar } from '@liveworkspace/workbench/components/canvas/DockedSidebar';
+import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
+import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
+import { SITE_RIGHT_PANEL_WIDTH, useSiteRightPanel } from './chrome/right-panel';
+import { useSite } from './useSite';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import {
   TOOLBAR_CONTROL_PRESSED,
@@ -55,29 +61,36 @@ export function ToolButton({
   );
 }
 
-/** A panel: a floating card at the canvas's left or right on a desktop, a bottom sheet on a phone. */
+/** A panel: the right panel on a desktop (docked, joined to the Share card), a bottom sheet on a phone. `side` is kept
+ *  for the phone sheets' names; every desktop panel docks at the right. */
 export function SitePanel({
   name,
   title,
-  side,
-  width = 320,
   onClose,
   actions,
+  leading,
   children,
   footer,
 }: {
   name: string;
   title: string;
-  side: 'left' | 'right';
+  side?: 'left' | 'right';
   width?: number;
   onClose: () => void;
   actions?: ReactNode;
+  // Before the title: Style's Back from a Fine Tune part.
+  leading?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
 }) {
   const phone = useIsMobileViewport();
+  const { canEdit } = useSite();
+  const right = useSiteRightPanel(canEdit);
+  const toolbarScale = useUiScale('toolbar');
+  const panelScale = useUiScale('panels');
   const header = (
-    <div className="flex shrink-0 items-center gap-2 border-b border-slate-100 py-1.5 pl-4 pr-1.5 dark:border-slate-800">
+    <div className="flex min-h-12 shrink-0 items-center gap-1 border-b border-slate-100 py-1.5 pl-4 pr-1.5 dark:border-slate-800 [&:has(>[data-panel-back])]:pl-1.5">
+      {leading}
       <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
         {title}
       </h2>
@@ -97,20 +110,29 @@ export function SitePanel({
     );
   }
   return (
-    <section
-      aria-label={name}
-      data-floating-panel=""
-      onPointerDown={(e) => e.stopPropagation()}
-      onWheel={(e) => e.stopPropagation()}
-      style={{ width: `min(${width}px, calc(100vw - 24px))` }}
-      className={`pointer-events-auto absolute bottom-28 top-16 z-[var(--z-panel)] flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/50 ${
-        side === 'left' ? 'left-3' : 'right-3'
-      }`}
+    <DockedSidebar
+      side="right"
+      label={name}
+      top={toolbarTopClearancePx(toolbarScale)}
+      width={SITE_RIGHT_PANEL_WIDTH}
+      scale={panelScale}
+      joined
+      data={{
+        'data-site-right-panel': '',
+        'data-floating-panel': '',
+        ...(right.lane ? {} : { 'data-floating': '' }),
+      }}
     >
-      {header}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
-      {footer}
-    </section>
+      <section
+        aria-label={title}
+        className="flex min-h-0 flex-1 flex-col"
+        onWheel={(e) => e.stopPropagation()}
+      >
+        {header}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        {footer}
+      </section>
+    </DockedSidebar>
   );
 }
 

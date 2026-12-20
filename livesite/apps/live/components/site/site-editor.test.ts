@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { blankSite, buildSection } from '@livesite/templates/site';
 import { insertSection } from '@livesite/design/site';
 import { resetSiteEditorForTests, setSiteEditor, siteEditorState } from './site-editor-store';
-import { framesShown, rowWidth } from './SiteCanvas';
+import { readFrame, switchFrame, writeFrame, frameSiteKey } from './site-frame';
+import { escapeStep, frameForKey } from './site-keys';
 import { themeToastText } from './useShuffle';
 import { renderEditorPage } from './site-render-cache';
 import { propWord } from './SiteDesignPanel';
@@ -26,12 +27,56 @@ describe('the site editor store', () => {
   });
 });
 
-describe('the canvas layout', () => {
-  it('draws Desktop, Tablet and Phone, or one frame on a phone', () => {
-    expect(framesShown(true, false, 'desktop')).toEqual(['desktop', 'tablet', 'phone']);
-    expect(framesShown(false, false, 'desktop')).toEqual(['desktop', 'phone']);
-    expect(framesShown(true, true, 'tablet')).toEqual(['tablet']);
-    expect(rowWidth(['desktop', 'tablet', 'phone'])).toBe(1280 + 834 + 402 + 240);
+describe('the one frame', () => {
+  beforeEach(() => {
+    resetSiteEditorForTests();
+    localStorage.clear();
+    frameSiteKey.current = 'site-1';
+  });
+  it('shows one breakpoint at a time, Desktop first, and remembers the switch per site', () => {
+    expect(siteEditorState().breakpoint).toBe('desktop');
+    switchFrame('tablet');
+    expect(siteEditorState().breakpoint).toBe('tablet');
+    expect(readFrame('site-1')).toBe('tablet');
+    expect(readFrame('site-2')).toBeNull();
+    writeFrame('site-2', 'phone');
+    expect(readFrame('site-2')).toBe('phone');
+  });
+  it('stops typing and closes the section menu on a switch', () => {
+    setSiteEditor({ editing: { sectionId: 's', nodeId: 'n' } });
+    switchFrame('phone');
+    expect(siteEditorState().editing).toBeNull();
+  });
+  it('reads 1, 2 and 3 as Desktop, Tablet and Phone, never with a modifier', () => {
+    const key = (k: string, mods = {}) =>
+      frameForKey({
+        key: k,
+        metaKey: false,
+        ctrlKey: false,
+        altKey: false,
+        shiftKey: false,
+        ...mods,
+      });
+    expect([key('1'), key('2'), key('3'), key('4')]).toEqual(['desktop', 'tablet', 'phone', null]);
+    expect(key('1', { metaKey: true })).toBeNull();
+  });
+});
+
+describe('the pages sidebar and Style', () => {
+  beforeEach(() => {
+    resetSiteEditorForTests();
+    localStorage.clear();
+  });
+  it('lets the window decide the rail until the person chooses, then remembers it', () => {
+    expect(siteEditorState().pagesCollapsed).toBeNull();
+    setSiteEditor({ pagesCollapsed: true });
+    expect(localStorage.getItem('livesite:pages-sidebar')).toBe('rail');
+  });
+  it('steps Escape out of a Fine Tune part, then out of Style, before the selection', () => {
+    const base = { connectFor: null, compare: null, selection: { sectionId: 's' } };
+    expect(escapeStep({ ...base, panel: 'style', styleView: 'type' })).toEqual({ styleView: null });
+    expect(escapeStep({ ...base, panel: 'style', styleView: null })).toEqual({ panel: null });
+    expect(escapeStep({ ...base, panel: null })).toEqual({ selection: null });
   });
 });
 

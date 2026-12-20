@@ -108,7 +108,7 @@ The two sidebars join the cards at the top corners the way livedocuments' Conten
 ### Pages sidebar
 
 The site's structure, always there on a desktop (Thomas, 2026-12-20: "a permanent left sidebar, for pages ... to
-show a website structure, rather than a documents flowing pages"). It replaces the Pages pop-over and the toolbar's
+show a website structure", rather than a document's pages flowing one after another). It replaces the Pages pop-over and the toolbar's
 Pages button.
 
 - **A site map by route**: Home at the top with a house, then each page in the order of the site's pages, a page
