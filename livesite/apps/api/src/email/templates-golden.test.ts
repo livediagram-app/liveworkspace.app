@@ -54,8 +54,9 @@ const FIXTURES: Record<string, unknown[][]> = {
   mentionedEmail: [
     ['Al', 'Name <1>', 'id/1', 'hi <b>there</b>'],
     [null, '', 'x', 'word '.repeat(100)],
-    ['Al', 'P', 'p1', 't', 'card1/thr2'],
-    ['Al', 'P', 'p1', 't', 'card1'],
+    // A site's section thread: the button opens it (section-comments.md "Inbox and notifications").
+    ['Al', 'P', 'p1', 't', { tabId: 't1', elementId: 'section-thread-a' }],
+    ['Al', 'P', 'p1', 't', null],
   ],
   commentNotificationEmail: [
     ['N\nline <x>', 'i d', 'C & D'],
@@ -72,7 +73,7 @@ const EXPECTED: Record<string, string> = {
   designJoinedEmail: '4ac2f5661c4e9fd4a4ae793cb405a929d1d25501cd7e9ee31d6bd6700bcbe5e6',
   actionAssignedEmail: '0d5f4ef6e3d364f5236e21708e7a23580b2dd1ebf7997baa1b5ff9b967ddd669',
   approvalRequestedEmail: '1094a0360008af8a7577ac23c75ae024db2d9c9eadeb452f1575107eff11362d',
-  mentionedEmail: '4c785726a585022673fd2acfc7e6aa76a28a4a0f251091fcdf2e77a8281be419',
+  mentionedEmail: '116fe59a54f69ca717cb86c65ccd07d27a920c1c0b1edfee4d504ecee876cf4f',
   commentNotificationEmail: '56d8e084e8c8d8b9d3f6724a51996acbc2b691b2c5cef5d41766f58aeeedf04e',
   milestoneEmail: 'a4f5f8bf1979600b8aba95f34fc9441e43ce89ebfc831b46ecaee6526cdd9275',
   firstShareEmail: 'a0dd60407bb8ce33a460ee57a59eb10bf3bb37766533b97717e3fdd423bd6e9b',

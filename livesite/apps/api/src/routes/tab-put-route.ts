@@ -283,6 +283,7 @@ export async function writeTabSave(
           authorId: owner,
           authorFallbackName: ctx.accountEmail,
           comments: fresh,
+          at: { tabId, elements: sanitised.elements },
         }),
       );
     }

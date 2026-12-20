@@ -213,7 +213,12 @@ function appended(tab: TabDTO, elementId: string, comment: Comment): Mutation {
 
 // The emails a posted comment sends (add and reply alike): the owner's new-comment email, and on a team design one to each teammate it @-mentions
 // (docs/specs/012-collaboration/comment-mentions.md), for a signed-in person's comment (never an API token's).
-function afterCommentPosted(ctx: DesignRouteContext, caller: Caller, comment: Comment): void {
+function afterCommentPosted(
+  ctx: DesignRouteContext,
+  caller: Caller,
+  comment: Comment,
+  at: { tabId: string; elements: readonly Element[] },
+): void {
   const { doc, owner } = caller;
   if (!emailEnabled(ctx.env)) return;
   if (owner !== doc.ownerId)
@@ -232,6 +237,7 @@ function afterCommentPosted(ctx: DesignRouteContext, caller: Caller, comment: Co
         authorId: owner,
         authorFallbackName: ctx.accountEmail,
         comments: [comment],
+        at,
       }),
     );
 }
@@ -269,7 +275,7 @@ async function addComment(ctx: DesignRouteContext, id: string, tabId: string): P
   if (comment instanceof Response) return comment;
   const written = await writeTab(ctx, id, tabId, (tab) => appended(tab, elementId, comment));
   if (written instanceof Response) return written;
-  afterCommentPosted(ctx, caller, comment);
+  afterCommentPosted(ctx, caller, comment, { tabId, elements: written.tab.elements });
   pushPosted(ctx, caller, comment, tabId, written);
   console.info('[comments] added', {
     designId: id,
@@ -387,7 +393,7 @@ async function threadVerb(
       return host ? appended(tab, host.elementId, comment) : notFound();
     });
     if (written instanceof Response) return written;
-    afterCommentPosted(ctx, caller, comment);
+    afterCommentPosted(ctx, caller, comment, { tabId, elements: written.tab.elements });
     pushPosted(ctx, caller, comment, tabId, written);
     console.info('[comments] replied', { designId: id, tabId, agent: ctx.token !== null });
     return json({ comment }, { status: 201 });

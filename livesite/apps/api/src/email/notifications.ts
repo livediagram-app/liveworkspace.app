@@ -14,7 +14,8 @@ import type {
   AccessRequestedNotice,
   ApprovalNotice,
 } from '@liveworkspace/index-client';
-import { MENTIONS_MAX, type Comment } from '@livesite/design';
+import { MENTIONS_MAX, type Comment, type Element } from '@livesite/design';
+import { findCommentHost } from '../comments';
 import { emailOf } from '../accounts/people';
 import {
   claimOwnerMilestone,
@@ -97,8 +98,8 @@ const notifier = createNotifier<Env, RenderedEmail>({
     accessRequested: accessRequestedEmail,
     accessGranted: accessGrantedEmail,
     approvalRequested: approvalRequestedEmail,
-    mentioned: (env, authorName, design, text) =>
-      mentionedEmail(env, authorName, design.name, design.id, text),
+    mentioned: (env, authorName, design, text, partId) =>
+      mentionedEmail(env, authorName, design.name, design.id, text, threadOfPart(partId)),
   },
 });
 
@@ -170,8 +171,28 @@ export function notifyMentions(
     // Who signs the email when the author has no profile name (their verified address).
     authorFallbackName?: string | null;
     comments: readonly Comment[];
+    // The tab the comments were written on, as written: each email's button opens its comment's thread there (a
+    // site's section thread, docs/specs/030-site/section-comments.md "Inbox and notifications").
+    at?: { tabId: string; elements: readonly Element[] };
   },
 ): Promise<void> {
-  const { design, ...rest } = input;
-  return notifier.notifyMentions(env, { ...rest, item: design, mentionsMax: MENTIONS_MAX });
+  const { design, at, ...rest } = input;
+  return notifier.notifyMentions(env, {
+    ...rest,
+    item: design,
+    mentionsMax: MENTIONS_MAX,
+    ...(at ? { partOf: (c: { id: string }) => partOfComment(at, c.id) } : {}),
+  });
+}
+
+// A mention's part is the thread it sits in, "<tabId>/<elementId>" (a tab id never holds a slash).
+function partOfComment(at: { tabId: string; elements: readonly Element[] }, commentId: string) {
+  const host = findCommentHost(at.elements as Element[], commentId);
+  return host ? `${at.tabId}/${host.elementId}` : null;
+}
+
+function threadOfPart(partId: string | null): { tabId: string; elementId: string } | null {
+  const slash = partId?.indexOf('/') ?? -1;
+  if (!partId || slash <= 0 || slash === partId.length - 1) return null;
+  return { tabId: partId.slice(0, slash), elementId: partId.slice(slash + 1) };
 }

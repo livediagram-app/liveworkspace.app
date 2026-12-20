@@ -71,6 +71,7 @@ async function run(
         design: { id: w.design.id, name: w.design.name, teamId: w.design.teamId },
         authorId: w.author.id,
         comments: fresh,
+        at: { tabId: w.next.id, elements: w.next.elements },
       }),
     );
   }

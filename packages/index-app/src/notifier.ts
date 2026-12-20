@@ -155,6 +155,9 @@ export type MentionsInput = {
   mentionsMax: number;
   /** A part of the item the comments sit on (a plan's card), when it is not the item itself. */
   partId?: string | null;
+  /** The part each comment sits on, when one save's comments sit on several (a site's section threads); before
+   *  `partId`. */
+  partOf?: (comment: NotifierComment) => string | null;
 };
 
 export type MentionedInput = {
@@ -355,18 +358,25 @@ export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
         deps.nameOf(env, authorId),
       ]);
       const authorName = name ?? input.authorFallbackName ?? null;
-      const pending: { to: string; comment: NotifierComment; parts: (string | null)[] }[] = [];
+      const pending: {
+        to: string;
+        comment: NotifierComment;
+        partId: string | null;
+        parts: (string | null)[];
+      }[] = [];
       for (const { comment, to: recipients } of sends) {
+        const partId = input.partOf?.(comment) ?? input.partId ?? null;
         for (const person of recipients) {
           const to = addresses.get(person.id);
           if (!to) continue;
           pending.push({
             to,
             comment,
+            partId,
             parts: [
               'mention',
               item.id,
-              input.partId ?? null,
+              partId,
               person.userId ?? `mail:${to}`,
               `comment:${comment.id}`,
             ],
@@ -382,9 +392,9 @@ export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
       await Promise.all(
         pending
           .filter((_, i) => allowed[i])
-          .map(({ to, comment }) =>
+          .map(({ to, comment, partId }) =>
             deps.send(env, {
-              ...deps.emails.mentioned(env, authorName, item, comment.text, input.partId ?? null),
+              ...deps.emails.mentioned(env, authorName, item, comment.text, partId),
               to,
             }),
           ),

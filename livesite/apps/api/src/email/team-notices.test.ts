@@ -330,6 +330,34 @@ describe('a mention', () => {
     expect(sent()).toEqual([expect.objectContaining({ to: 'bob@x.test', kind: 'Mentioned' })]);
   });
 
+  it("links the email to the comment's thread: a site's section thread opens at its section", async () => {
+    const comment = {
+      id: 'c9',
+      text: 'can you check this hero @bob',
+      createdAt: Date.now(),
+      authorName: 'Owen',
+      authorColor: '#000',
+      authorId: OWNER,
+      mentions: [mention(BOB)],
+    } as Comment;
+    const host = {
+      id: 'section-thread-hero1',
+      type: 'annotation',
+      commentThread: { comments: [comment], resolved: false },
+    } as unknown as Element;
+    await notifyMentions(db.env, {
+      design: { id: 'd1', name: 'Roadmap', teamId: TEAM },
+      authorId: OWNER,
+      comments: [comment],
+      at: { tabId: 't1', elements: [host] },
+    });
+    expect(sent()).toHaveLength(1);
+    expect(sent()[0]!.html).toContain(
+      'https://app.test/design/d1#t=t1&el=section-thread-hero1&open=comments',
+    );
+    expect(sent()[0]!.html).toContain('Open the Comment');
+  });
+
   it('only from a joined member of the design’s own team, and only to its people', async () => {
     const c = {
       id: 'c',

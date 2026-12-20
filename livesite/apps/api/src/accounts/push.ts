@@ -67,8 +67,13 @@ function elementLink(
   return `${designUrl(env, designId)}#t=${enc(tabId)}&el=${enc(elementId)}&open=${open}`;
 }
 
-/** The link to an element's comment thread. */
-function elementThreadUrl(env: Env, designId: string, tabId: string, elementId: string): string {
+/** The link to an element's comment thread: a phone notification's, and a mention email's button. */
+export function elementThreadUrl(
+  env: Env,
+  designId: string,
+  tabId: string,
+  elementId: string,
+): string {
   return elementLink(env, designId, tabId, elementId, 'comments');
 }
 

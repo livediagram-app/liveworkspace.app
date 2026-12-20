@@ -14,6 +14,7 @@ import type {
 } from '@liveworkspace/index-app';
 import type { Env } from '../types';
 import { appBaseUrl } from './client';
+import { elementThreadUrl } from '../accounts/push';
 import { manageNotificationsFooter, profilePath, shell } from './email-shell';
 
 export { MENTION_QUOTE_CHARS, mentionQuote } from '@liveworkspace/email/layout';
@@ -208,9 +209,13 @@ export function mentionedEmail(
   designName: string,
   designId: string,
   commentText: string,
+  // The thread the comment is in (a site's section thread), for the button; null opens the site.
+  at: { tabId: string; elementId: string } | null = null,
 ): RenderedEmail {
   const base = appBaseUrl(env);
-  const docHref = `${base}/design/${encodeURIComponent(designId)}`;
+  const docHref = at
+    ? elementThreadUrl(env, designId, at.tabId, at.elementId)
+    : `${base}/design/${encodeURIComponent(designId)}`;
   const who = authorName && authorName.trim() ? escapeHtml(authorName.trim()) : 'A teammate';
   const whoText = authorName && authorName.trim() ? escapeText(authorName.trim()) : 'A teammate';
   const liveDoc = designName && designName.trim() ? escapeHtml(designName.trim()) : 'a shared site';
@@ -222,7 +227,7 @@ export function mentionedEmail(
       heading: 'You were mentioned',
       intro: `<strong>${who}</strong> mentioned you in a comment on <strong>${liveDoc}</strong>:`,
       outro: `“${escapeHtml(mentionQuote(commentText))}”`,
-      ctaText: 'Open the site',
+      ctaText: at ? 'Open the Comment' : 'Open the site',
       ctaHref: docHref,
       footer: manageNotificationsFooter(
         env,
