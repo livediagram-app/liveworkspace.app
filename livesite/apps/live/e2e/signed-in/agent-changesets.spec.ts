@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures';
+import { addSection, expect, test } from '../fixtures';
 import { arrange, open, WEBBER } from './agent-session';
 import { freshUserId, installSession } from './session';
 
@@ -32,12 +32,7 @@ test("an agent's site change reaches the open editor live, and the person's next
   await expect(map.getByRole('button', { name: /^Payments, \/payments/ })).toBeVisible();
 
   // The person adds a section: their autosave writes the site with the agent's page still in it.
-  await page.getByTestId('site-add-section').click();
-  await page
-    .getByRole('region', { name: 'Section Library' })
-    .getByRole('button', { name: /^Insert / })
-    .first()
-    .click();
+  await addSection(page);
   const stored = async () => {
     const res = await page.request.get(`/api/designs/${s.id}/tabs/${s.tabId}`, {
       headers: { Authorization: `Bearer ${s.token}` },
