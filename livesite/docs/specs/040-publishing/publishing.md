@@ -17,7 +17,9 @@ A publish is one **build** of the site's latest saved content, made in one go an
    never a mix.
 2. **Build.** A pure function (`@livesite/site-build`) turns the snapshot into files: one HTML page per route, the site's
    stylesheet and each page's own, a few bytes of script only where a feature needs it, the 404 page, `sitemap.xml`, `robots.txt`, the
-   favicon and the social card. The same snapshot always builds the same bytes.
+   favicon and the social card. The same snapshot always builds the same bytes. Connected sections' content is read
+   before the build, as the person publishing, and is part of the snapshot
+   ([Connected content](../050-connected-content/connected-content.md) "Publishing").
 3. **Check.** The build is checked before it goes anywhere: every internal link resolves to a page of the build, every
    picture can be fetched, the pages fit their budgets, and nothing a free address may not carry is in it
    ([Abuse](abuse.md) "Checks before a publish"). A failed check stops the publish and says what to change and on
@@ -86,8 +88,8 @@ After 30 days unpublished, the address is released and the builds are deleted.
 The editor shows how many **changes** the live site is behind the saved site: "3 changes to publish".
 
 - A change is one page added, removed or edited (its sections, its route, its title or its SEO), the site-wide
-  header or footer changed, the Theme changed, or the site's settings changed. Each counts once
-  however many edits it took.
+  header or footer changed, the Theme changed, the site's settings changed, or a connected source's content changed
+  since the live build. Each counts once however many edits it took.
 - It is worked out by comparing each page's content fingerprint, and the Theme's and the settings', with the ones the
   live build recorded. Nothing is counted on the client.
 - A site never published shows "Not published yet"; a site whose live build matches shows "Up to date".
@@ -115,20 +117,24 @@ website ... no editor code in it").
 
 ### Files
 
-| Path                       | What                                                                                                                                                    | Caching    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `/index.html`              | The home page (`/`)                                                                                                                                     | revalidate |
-| `/<route>/index.html`      | Every other page, served at `/<route>` (no trailing slash)                                                                                              | revalidate |
-|                            | A collection route (`/journal/[slug]`) publishes one page per connected item; until connected content fills it, it is left out and the progress says so |            |
-| `/404.html`                | The site's own 404 page, in its theme, with its nav                                                                                                     | revalidate |
-| `/_assets/site.<hash>.css` | The site's stylesheet: the base, the faces, the Theme's tokens, the header and footer, the breakpoints they use                                         | immutable  |
-| `/_assets/page.<hash>.css` | A page's own stylesheet: its sections' styles and their breakpoints                                                                                     | immutable  |
-| `/_media/<sha>/...`        | The site's pictures, resized ([Hosting](hosting.md) "Pictures")                                                                                         | immutable  |
-| `/_fonts/<sha>.woff2`      | The Theme's two faces, self-hosted                                                                                                                      | immutable  |
-| `/sitemap.xml`             | Every page, canonical addresses                                                                                                                         | revalidate |
-| `/robots.txt`              | Allows everything, names the sitemap                                                                                                                    | revalidate |
-| `/favicon.svg`, `.ico`     | The site's favicon (its own, else its initial on the Theme's accent)                                                                                    | revalidate |
-| `/_social/card.png`        | The social card, when the site has a social picture                                                                                                     | immutable  |
+| Path                         | What                                                                                                                                                       | Caching    |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `/index.html`                | The home page (`/`)                                                                                                                                        | revalidate |
+| `/<route>/index.html`        | Every other page, served at `/<route>` (no trailing slash)                                                                                                 | revalidate |
+|                              | A collection route (`/journal/[slug]`) publishes one page per connected article; until connected content fills it, it is left out and the progress says so |            |
+| `/<route>/<slug>/index.html` | A post, or a docs page ([Connected content](../050-connected-content/connected-content.md))                                                                | revalidate |
+| `/<route>/feed.xml`          | An Articles section's RSS feed                                                                                                                             | revalidate |
+| `/<route>/search.json`       | A Docs section's search index                                                                                                                              | revalidate |
+| `/_assets/*.<hash>.js`       | The docs search and the form scripts, on the pages that use them only                                                                                      | immutable  |
+| `/404.html`                  | The site's own 404 page, in its theme, with its nav                                                                                                        | revalidate |
+| `/_assets/site.<hash>.css`   | The site's stylesheet: the base, the faces, the Theme's tokens, the header and footer, the breakpoints they use                                            | immutable  |
+| `/_assets/page.<hash>.css`   | A page's own stylesheet: its sections' styles and their breakpoints                                                                                        | immutable  |
+| `/_media/<sha>/...`          | The site's pictures, resized ([Hosting](hosting.md) "Pictures")                                                                                            | immutable  |
+| `/_fonts/<sha>.woff2`        | The Theme's two faces, self-hosted                                                                                                                         | immutable  |
+| `/sitemap.xml`               | Every page, canonical addresses                                                                                                                            | revalidate |
+| `/robots.txt`                | Allows everything, names the sitemap                                                                                                                       | revalidate |
+| `/favicon.svg`, `.ico`       | The site's favicon (its own, else its initial on the Theme's accent)                                                                                       | revalidate |
+| `/_social/card.png`          | The social card, when the site has a social picture                                                                                                        | immutable  |
 
 ### Pages
 
@@ -197,10 +203,11 @@ shows is what publishes. The build wraps what it draws in the page around it and
 
 ### Script
 
-A published page carries **no script**. The phone menu is the renderer's `<details>` element and motion is CSS
-under `prefers-reduced-motion: no-preference` ([The site model](../030-site/site-model.md) "Rendering"), so nothing
-needs one. A feature that one day needs script adds one small file, only to the pages that use it, within the
-budget below, and works without it.
+A published page carries **no script** unless a connected section needs one. The phone menu is the renderer's
+`<details>` element and motion is CSS under `prefers-reduced-motion: no-preference`
+([The site model](../030-site/site-model.md) "Rendering"). Two features add one small file each, only to the pages
+that use them, within the budget below, and work without it: the docs search and a connected form
+([Connected content](../050-connected-content/connected-content.md)).
 
 ### Budgets
 

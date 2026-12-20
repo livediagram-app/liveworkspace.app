@@ -103,20 +103,23 @@ All under `/api/designs/<id>/publish`, answered inside the design's Durable Obje
    critical section at a time with `blockConcurrencyWhile` around the go-live write), within the limits
    (`PUBLISH_RATE_LIMITER` per account, 10 a minute; the site's 60 an hour in `publish_meta`).
 2. Read the tabs; `siteOfTabs` finds the site tab's `Site` (a design with no site tab is `409 not_a_site`).
-3. Pictures: for each `imageId` used, `publish_pictures` or, the first time, the media service's `get` and `bytes`,
+3. Connected content: every connected section's source is read as the publisher
+   ([Connected content blueprint](../../050-connected-content/blueprints/reads-and-publish.md) "Publishing"); a
+   source that can't be read answers `422 checks_failed`.
+4. Pictures: for each `imageId` used, `publish_pictures` or, the first time, the media service's `get` and `bytes`,
    hashed and written to `sites/<siteId>/media/<sha>` (`httpMetadata.contentType`). Fonts: `ensureFonts` reads the
    Google Fonts CSS for the Theme's faces with a WOFF2-capable user agent, keeps the `latin` and `latin-ext` faces,
    writes each `fonts/<sha>.woff2` once (a `head` first).
-4. `buildSite`; any blocking problem answers `422 checks_failed`.
-5. Upload every file to `sites/<siteId>/<buildId>/<path>` (`Promise.all` in batches of 8), with its content type and
+5. `buildSite`; any blocking problem answers `422 checks_failed`.
+6. Upload every file to `sites/<siteId>/<buildId>/<path>` (`Promise.all` in batches of 8), with its content type and
    `Cache-Control` in `httpMetadata`.
-6. `registry.goLive({ siteId, buildId, owner, name, … })`: refuses a taken-down site; claims the name on a first
+7. `registry.goLive({ siteId, buildId, owner, name, … })`: refuses a taken-down site; claims the name on a first
    publish; writes `site:<siteId>` (and `host:<name>.<SITES_DOMAIN>` on a claim). Only after it answers is the build
    recorded as live in `publish_builds` and `publish_meta.live_build`.
-7. Prune: builds past the newest 10 lose their files (`list` by prefix, `delete` in batches of 1000), `kept = 0`.
-8. Answer. The editor records `Document·Exported·Publish` once a publish goes live and `UI·Opened·Publish` when the sheet opens (the closed vocabulary already holds both; no site, name or address is ever sent).
+8. Prune: builds past the newest 10 lose their files (`list` by prefix, `delete` in batches of 1000), `kept = 0`.
+9. Answer. The editor records `Document·Exported·Publish` once a publish goes live and `UI·Opened·Publish` when the sheet opens (the closed vocabulary already holds both; no site, name or address is ever sent).
 
-Roll Back is steps 1 and 6 with the chosen build's id; Unpublish is `registry.unpublish(siteId)`.
+Roll Back is steps 1 and 7 with the chosen build's id; Unpublish is `registry.unpublish(siteId)`.
 
 ## Custom domains
 

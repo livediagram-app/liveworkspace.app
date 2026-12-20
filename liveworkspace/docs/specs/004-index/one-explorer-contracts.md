@@ -292,6 +292,14 @@ title the create asked for, so the content's create carries on. Any other refusa
 at all, throws the index's error as before. The index itself changes nothing: an id taken by someone else still
 never gives its taker a way in.
 
+**A grant asked by another app's api, for its person.** An app's api may ask `POST /items/:id/grant` with the
+person's own token, as it arrived from their browser (its audience is one of `INDEX_AUDIENCES`), to read another
+app's item for them: livesite's connected content does, to show an article, a knowledgebase, a form or a design on a
+site ([livesite's Connected content](../../../../livesite/docs/specs/050-connected-content/connected-content.md)). The
+answer is the person's own grant, at their own level, for that item's app alone, for its usual ten minutes; it opens
+only that app's reads that take a grant. An API token, a delegate and a link visitor get no more than they would
+from the browser. The index changes nothing for it.
+
 **The Trash's doors.** The Explorer's and the editors' restore is idempotent: a second click, or the Drive mirror
 restoring what is already back, answers `{item}` unchanged. Each app's REST Trash doors (`POST /api/trash/:id/restore`,
 `DELETE /api/trash/:id`) and the MCP and CLI verbs over them speak for the Trash alone, so they ask with

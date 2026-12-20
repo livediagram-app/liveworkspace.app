@@ -9,8 +9,9 @@ inserts one; a drag drops it where the pointer lets go. Code: `packages/template
 Hero, Features, Work, Text, Gallery, Testimonials, Team, Pricing, FAQ, Contact, Call to Action, Logos and Stats, then
 Header and Footer (`LIBRARY_KINDS`). A site has one header and one footer, shown on every page
 ([The site model](site-model.md) "Sections"): choosing a Header or Footer variant replaces the site's own, its words
-kept. The **Connected** kinds (Articles, Docs, Forms, Designs) arrive with build-plan step 8 and are not listed until
-then.
+kept. Then the **Connected** group, Articles, Docs, Forms and Designs (`CONNECTED_LIBRARY_KINDS`): each tile is drawn
+with sample content, and inserting one opens Connect Content for it
+([Connected content](../050-connected-content/connected-content.md)).
 
 ## Variants
 

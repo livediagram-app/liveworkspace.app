@@ -34,6 +34,7 @@ Specs live in numbered category folders: the reserved `001`–`005` first (visio
 - ./028-animation/README.md - when working on element animations: the animation set each element takes (Shape, Text, Sticky, Drawing, Media, Table), the per-set menu categories, reveals, loops and the quality bar
 - ./030-site/README.md - when working on a site's data (pages, routes, sections, overrides, the Theme) or how it renders
 - ./040-publishing/README.md - when working on Publish: the static build, hosting at `<name>.livesite.app`, the Publish panel, speed checks, custom domains (Pro), reports and takedown
+- ./050-connected-content/README.md - when working on connected sections: Articles from livedocuments, Docs from liveknowledge, Forms from liveplanner, Designs from livedesign, Connect Content and how they publish
 
 ## Workflow
 

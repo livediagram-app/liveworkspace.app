@@ -1,0 +1,199 @@
+# Connected content
+
+A **connected section** shows work from another liveworkspace app, read from that app at the time it is shown: in the
+editor, as the person editing can read it; on the published site, as it was when the site was last published. The
+site never holds a second copy to edit. Four kinds, the Section Library's **Connected** group
+([The Section Library](../030-site/section-library.md)):
+
+| Kind         | From                                    | Shows on the site                                                                     |
+| ------------ | --------------------------------------- | ------------------------------------------------------------------------------------- |
+| **Articles** | livedocuments documents with an article | A blog or news list, and a page per article under a route (`/journal/<slug>`), a feed |
+| **Docs**     | a liveknowledge knowledgebase           | `/docs/...` pages with the page tree as side navigation, search and Previous and Next |
+| **Forms**    | a liveplanner plan's published form     | The form's questions as the site's own form; answers land where the form sends them   |
+| **Designs**  | a livedesign design's pages             | A gallery or a showcase of the chosen pages as pictures                               |
+
+## Names
+
+- The **source** is the item a section reads: an article document, a folder of them, a knowledgebase, a plan's form,
+  a design. Its app is the **source app**.
+- The **link** is what the section keeps (`SiteSection.source`, [The site model](../030-site/site-model.md)): the
+  source app, the item, its name when connected, and how it shows. Nothing in it is secret except as the source
+  already makes it public (a form's public code), and it opens nothing by itself.
+- The **content** is what a read of the source answers, already shaped for display (`ConnectedContent`): an
+  article's title, date, author, cover, reading time and body; a knowledgebase's page tree and pages; a form's
+  questions; a design's pages as pictures. It holds only what the site draws.
+- A **post** is an article's own page on the site; a **docs page** is a knowledgebase page's.
+
+## Reading a source
+
+Every read is the reading person's own: the same rule as live embeds and sheet sources
+(liveworkspace/docs/specs/004-index/live-embeds.md "Each reader's own access").
+
+- livesite's api asks the index for the person's grant on the item (`POST /api/index/items/:id/grant`, with the
+  person's own token) and reads the item from its app with that grant (`X-Index-Grant`), through the app's existing
+  reads: a document's tab, a knowledgebase's tabs, a plan's form link and its public form, a design's page as SVG.
+  No new door is added to any app, and no key of another app is held.
+- A person who cannot open the item gets nothing: the index refuses the grant, and the section says "You can't open
+  this article any more" with **Open in livedocuments**.
+- Only a signed-in person reads sources: a guest, a link visitor and an API token are refused (`401`, "Sign in to
+  connect content"). Connecting is an Editor's; drawing a connected section on the canvas reads as whoever is
+  looking, and someone who cannot read the source sees its last name and "Connected to Changelog" in place of its
+  content.
+- Reads are bounded: 60 articles a section, 200 knowledgebase pages, 12 design pages, 64 questions, each body cut at
+  200 KB; a read that takes longer than 15 seconds fails with "livedocuments didn't answer. Try again."
+- The reader names no product: it is `@liveworkspace/connected-content`, which any app may use to show another app's
+  item for display. The article body is drawn by `@liveworkspace/article`'s `articleHtml`, the same writer
+  liveknowledge's Publish to the Web uses, so an article reads the same wherever the platform draws it.
+
+## Connect Content
+
+The sheet that links a section. It opens when a Connected kind is inserted from the Section Library, and from a
+connected section's **Change Source**.
+
+- **Where**: a side sheet on the right on a desktop or tablet (440 px), a bottom sheet on a phone, in the editor's
+  appearance (light, dark, Steel, Midnight). Titled **Connect Content**, with the line "Fill this section from your
+  other apps. It updates when the source changes."
+- **Pick**: the person's items of the kind's app, through the index's own list and search, most recent first, each a
+  row with the source app's logo, its name and what it holds ("livedocuments · Article", "liveknowledge · 64 pages",
+  "liveplanner · Form · Answers go to a sheet", "livedesign · 6 pages"). Articles also list folders that hold
+  articles ("livedocuments folder · 18 articles"). A search field filters as the person types.
+- **Choose how it shows**, under the list once an item is picked:
+  - **Articles**: Show (**Latest 3**, **Grid**, **List**, **Featured and List**), how many (3, 6, 9, 12, all), and
+    **A Page per Article** (on by default) with its route (`/journal`).
+  - **Docs**: the route the pages go under (`/docs`), and the page the section opens on (the first by default).
+  - **Forms**: the form (a plan may hold several Form tabs), and the button's words (the form's own by default).
+  - **Designs**: which pages (all, or chosen), and Show (**Gallery** or **Showcase**).
+- **Preview**: the section as it will draw, in the site's theme, from the real content, at the sheet's width. While
+  it loads, skeleton rows pulse in its place (`aria-busy`).
+- **Publishing makes it public**: under the preview, always, one plain sentence: "Publishing shows this article to
+  anyone who visits the site." (knowledgebase pages, this form, these design pages). A source already public says
+  the same: the sentence is about the site.
+- **Connect**: writes the link onto the section as one undo step and closes the sheet. With A Page per Article on and
+  no page at that route yet, it also adds the post page (`/journal/[slug]`, titled "Journal Post", left out of the
+  navigation) in the same step.
+- **Empty**: "No articles yet" with **Write One in livedocuments** (opens livedocuments in a new tab); likewise "No
+  knowledgebases yet" (liveknowledge), "No published forms yet" ("Publish a form in liveplanner and it shows here"),
+  "No designs yet" (livedesign).
+- **Errors**: a list or read that fails says so in words with **Try Again**; a form that is not published says
+  "This form isn't published. Publish it in liveplanner first." with **Open in liveplanner**.
+- Keyboard: the list is a listbox (arrow keys move, Enter picks), the sheet traps focus and returns it to the
+  section, Escape closes it with nothing changed.
+
+## On the canvas
+
+- A connected section draws its **real content**, read live as the person looking can read it, in the site's theme,
+  at every breakpoint. While the first read runs it draws skeleton blocks of the same shape.
+- It carries a **Live** badge (the source app's logo and "Live", in the section's top-left corner on the canvas
+  only) and is **not edited in place**: a double press on its words does nothing, and the section toolbar offers
+  **Edit in livedocuments** (the source, a new tab), **Refresh**, **Change Source** and **Disconnect**.
+- The Design panel's **Data** tab shows **From**: the source's logo, its name and **Live** in green (a failed read:
+  "Couldn't read" in amber, with Try Again), then the kind's own choices, the same as the sheet's.
+- **Disconnect** turns the section back into an ordinary one showing what it last drew as a plain list (its titles
+  and links kept), one undo step; the post page stays until removed.
+- A read is kept for the page load and shared by every frame and section with the same source. **Refresh** reads
+  again; an open editor also reads again when its tab comes back into view after 5 minutes.
+
+## Articles: a blog
+
+- **Which articles**: the chosen documents, or every article document in the chosen folder, newest first by when
+  they were last changed. A document's article is its first article page's writing. An article with no words is left
+  out.
+- **The list** draws each as a card or a row: cover (when it has one), title, date, author and the first words; each
+  links to its post. Latest 3 is three cards in a row; Grid is cards three across; List is rows; Featured and List
+  is the newest large, the rest as rows beside it. Each reflows at Tablet and Phone as every section does.
+- **A post** (`<route>/<slug>`): the site's header, then the article (title as the page's one `<h1>`, the date,
+  the author, the reading time "4 min read", the cover, the body), then the post page's own sections, then the
+  footer. The body is the article's writing in the site's theme typography: headings, paragraphs, lists, quotes,
+  code, tables, contents and footnotes.
+- **The slug** is made from the title (`Spring Menu Notes` -> `spring-menu-notes`), unique among the section's
+  posts (`-2`, `-3`); it changes when the title does.
+- **Date** is when the article was first made; **author** is its owner's name as the platform shows it;
+  **reading time** is its words at 230 a minute, at least 1.
+- **Cover**: the article's first picture, served through the site's own pictures (resized, `srcset`).
+- **Feed**: `<route>/feed.xml`, RSS 2.0, the 20 newest, each with its title, link, date and first words; every blog
+  page names it (`<link rel="alternate" type="application/rss+xml">`).
+- **Sitemap**: every post.
+
+## Docs: a knowledgebase
+
+- The section's page holds the knowledgebase's front page; each other page is at `<route>/<slug>` (the section's
+  page's route, or `/docs` when the section is on the home page). Pages that are drafts, archived or connected files
+  are left out, as liveknowledge's own Publish to the Web leaves them.
+- **Every docs page** draws the knowledgebase's page tree as side navigation (the current page marked, its branch
+  open; on a phone a **Pages** disclosure above the page), the page's writing, and **Previous** and **Next** in the
+  tree's reading order.
+- **Search**: a field above the navigation, answered in the browser from a small prebuilt index
+  (`<route>/search.json`: each page's title, address and its first 300 characters of words), by one small script
+  file (under 2 KB gzipped) loaded only on docs pages. Without the script the field is hidden and the navigation is
+  the way round. No third-party script.
+- **Sitemap**: every docs page.
+
+## Forms
+
+- The form's questions drawn natively in the site's theme: each with its visible label, its help, required marked
+  with words ("Required") as well as a sign, and the input its type asks for (short and long answers, email, phone,
+  link, number, date, a choice of one as radio buttons or a select, a choice of several as checkboxes, a rating as
+  radio buttons, a checkbox). A question type the site cannot draw (a duration, a colour, a date range) is left out
+  and the sheet says which. A content block (text, a callout, a link) draws as words.
+- **Where answers go**: the form posts to the site's own address (`/_form/<code>`); the host passes it on to
+  liveplanner's public response route (`POST /api/forms/<code>/responses`), and the answer lands where the form
+  sends it, a sheet or a board, as liveplanner already does. The site keeps nothing. A site never posts a form to an
+  address the author typed ([Abuse](../040-publishing/abuse.md)).
+- **Validation**: the browser's own (required, email, number ranges, URL) before sending, and liveplanner's after;
+  its refusals are shown beside their questions.
+- **Spam**: a hidden honeypot field (liveplanner's `website`, dropped silently when filled), and a time trap: the
+  form's small script stamps when the page loaded, and the host refuses a post made less than 3 seconds after it
+  ("That was quick. Wait a moment and send it again."). A post with no stamp (the script didn't run) is held to the
+  honeypot and liveplanner's own limits (60 a minute per network, 500 answers an hour per form). Turnstile is not
+  used: the platform has none configured.
+- **Success and errors**, in the theme: the form's own confirmation ("Thanks, we'll be in touch") replaces the form;
+  an error says what happened ("This form isn't taking answers right now.") and keeps the answers typed. With the
+  script, without leaving the page; without it, the host answers by sending the visitor back to the page at the
+  form's success or error message (`#form-sent-<id>`, `#form-error-<id>`), which the page shows with no script.
+- **Abuse**: a form question that asks for a password or card details stops a publish on a free address, as the
+  site's own fields do ([Abuse](../040-publishing/abuse.md) "Checks before a publish").
+
+## Designs
+
+- The chosen pages of a livedesign design, each drawn by livedesign's own SVG export at publish and served as a
+  picture from the site's address (never inline), with its page name as its words.
+- **Gallery**: a grid of the pages, two or three across; **Showcase**: one large with the rest in a row under it.
+
+## Publishing
+
+- A publish reads every connected source again, as the person publishing, and builds with what it reads: the
+  published site always shows the source as it was at that publish. The api reads; the build only draws
+  (blueprint reads-and-publish.md).
+- A source that can't be read stops the publish with the section's page and words ("The Journal section on
+  /journal couldn't read Changelog. Open it, or disconnect the section."), and nothing goes live.
+- **Changes to publish** counts each connected source whose content changed since the live build once, beside the
+  site's own changes ([Publishing](../040-publishing/publishing.md) "Changes to publish").
+- Publishing makes what a connected section shows public at every address of the site. Connecting says so
+  ("Publishing makes it public" above).
+- **Shown on**: the source app does not yet show "Shown on <site>". Recording the back reference needs a new table
+  in the index's D1 database, so it is a follow-up ("Not yet" below).
+
+## Page weight
+
+A post and a docs page stay under 60 KB of HTML and CSS together, as every page does
+([Publishing](../040-publishing/publishing.md) "Budgets"); the build's tests hold a long article and a 64-page
+knowledgebase's page under it. The docs search and form scripts are each under 2 KB gzipped, on the pages that use
+them only.
+
+## Share roles
+
+| Role        | May                                                                     |
+| ----------- | ----------------------------------------------------------------------- |
+| Editor      | Connect, Change Source, Refresh, Disconnect; the sheet and the Data tab |
+| Participant | See connected sections with their own access; Refresh                   |
+| Viewer      | See connected sections with their own access                            |
+
+## Not yet
+
+- **Shown on <site>** in the source app: an index table of `(source item, site)` pairs, written at publish.
+- **Pictures inside an article's writing**: a zone's picture needs the source app's page layout to find; the post
+  shows the cover, and the follow-up is a source-app read that answers a zone's pictures.
+- **Tags**: livedocuments articles carry none, so the list filters by folder only.
+- **Republish when the source changes**: a publish takes the current content; changes are counted, not pushed.
+- **Sheets as data** (a chart's numbers from a liveplanner sheet, the approved desktop's Data tab "Bars From"): live
+  data for site sections is a later step.
