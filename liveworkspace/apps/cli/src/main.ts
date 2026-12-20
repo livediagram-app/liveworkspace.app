@@ -97,13 +97,15 @@ export async function runSuite(argv: readonly string[], deps: SuiteDeps): Promis
     }
     // `help` alone is the suite's help; `help <app> …` is that app's.
     if (HELP_WORDS.has(first)) {
-      const named = rest.find((w) => !w.startsWith('-'));
+      // The app it names is the first word that is no flag's value (`--profile local help diagram`).
+      const namedAt = firstWordAt(rest);
+      const named = rest[namedAt];
       const helped = named === undefined ? null : appOf(named, apps);
       if (!helped) {
         deps.io.stdout(topHelp(apps));
         return EXIT.done;
       }
-      const after = rest.filter((_, i) => i !== rest.indexOf(named!));
+      const after = rest.filter((_, i) => i !== namedAt);
       return await runApp(helped, [...after, '--help'], deps);
     }
     const app = appOf(first, apps);
