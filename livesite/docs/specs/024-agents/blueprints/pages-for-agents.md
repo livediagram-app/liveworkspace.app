@@ -11,7 +11,7 @@ function and a test here; nothing here adds design.
 | page ref        | `PageRef = string \| number` (id, place, or name)                                                                                                                                             | `packages/api-schema/src/pages.ts`                                            |
 | page summary    | `PageSummary` `{ place, id, name, kind, size, orientation, rect, background?, locked?, elements }`                                                                                            | `packages/api-schema/src/pages.ts`                                            |
 | refusal         | `PagesRefusal` `{ code: PagesRefusalCode, message, change? }`                                                                                                                                 | `packages/api-schema/src/pages.ts`                                            |
-| the engine      | `applyPageChanges(tab, changes, ctx)`                                                                                                                                                         | `packages/edit-operations/src/pages/`                                         |
+| the engine      | `applyPageChanges(tab, changes, ids)`                                                                                                                                                         | `packages/edit-operations/src/pages/`                                         |
 | pure page edits | `pageAdded`, `pageRenamed`, `pageResized`, `pageTurned`, `pageBackgroundSet`, `pageLockSet`, `pageLaidOut`, `pageMovedTo`, `pageDuplicated`, `pageRemoved`; `pagesSharing`, `pageLockRefuses` | `packages/design/src/pages-edits.ts`                                          |
 | layout build    | `buildPageLayout(layout, page)` (moved)                                                                                                                                                       | `packages/templates/src/page-layout-build.ts`                                 |
 | page paint      | `withBackgroundPatch`, `sameFill`, `PAGE_GRADIENT_ANGLE` (moved)                                                                                                                              | `packages/design/src/page-paint.ts`                                           |
@@ -39,26 +39,26 @@ Banned synonyms: "slide deck" for a tab of pages (it is a tab of pages),
    draws.
 3. The tab transforms inside `apps/live/hooks/editor/page-edits.ts` became pure functions in
    `packages/design/src/pages-edits.ts`. Each takes the tab and answers `{ tab } | { refused: PageEditRefusal }`
-   (`PageEditRefusal = 'locked' | 'no_orientation' | 'size_not_offered' | 'pattern_not_offered' | 'background_not_offered' | 'page_limit' |
-'last_page' | 'unknown_page' | 'kind_not_offered'`; `pageAdded` answers `kind_not_offered` when the kind is not
+   (`PageEditRefusal = 'unknown_page' | 'locked' | 'no_orientation' | 'size_not_offered' | 'page_limit' | 'last_page' |
+'not_a_wireframe' | 'kind_not_offered'`; `pageAdded` answers `kind_not_offered` when the kind is not
    `tabPageKind(pages)`, a blank first page's `null` included); the hook keeps telemetry, toasts, `onGoTo` and debug
    logs, and calls them inside `commitTab`. The lock rule (`refusedLocked` with `shared`) and `sharing` move with
    them. Existing editor tests stay green unchanged; new unit tests cover each function.
 
 ### The engine (`packages/edit-operations/src/pages/`)
 
-`page-changes.ts` `applyPageChanges(tab, changes, { themeId, newId })`:
+`page-changes.ts` `applyPageChanges(tab, changes, ids)` (`PagesIds = { page?: () => string }`, fresh page ids, injectable for tests):
 
 1. A locked tab → `tab_locked`.
 2. For each change `i` in order, against the current `tab`:
    - resolve `page` (`resolvePage`: id, then integer place 1..n, then name by `nameKey`) else `page_unknown` listing
      `1 Sign In (wireframe), 2 (wireframe)`;
-   - `add`: if the only page is unchosen and empty
-     (`offersPageKindChoice`) → `withPageKindChosen`; else if the only page is of `kind`, unnamed and empty (no
-     elements; a wireframe of the `device` asked, if any; a photo whose `photoOfPage` has no layers, given
-     `blankPhoto(width, height)` when sized) → that page; else `pageAdded(tab, kind, newId(), device)` (`kind_not_offered` when `kind` is not the tab's,
-     `This tab holds logo pages: every page of a tab is one kind. Put wireframe pages in a tab of their own
-(add_tab).`, `blank` for a tab whose first page has no kind); then
+   - `add`: a `device` on a kind other than `wireframe` → `not_a_wireframe`; if the only page is unchosen and empty
+     (`offersPageKindChoice`) → `withPageKindChosen`; else if the only page is of `kind`, not added earlier in this
+     call, unnamed and empty (no elements; of the `device` asked, if any) → that page; else
+     `pageAdded(tab, kind, newId(), device)` (`kind_not_offered` when `kind` is not the tab's,
+     `This tab holds blank pages: every page of a tab is one kind. Put wireframe pages in a tab of their own
+(add_tab).` for a tab whose first page has no kind); then
      `name`, `size`, `orientation`, `background` through `pageRenamed`, `pageResized`, `pageTurned`,
      `pageBackgroundSet`, `at` through `pageMovedTo`, `layout` through `pageLaidOut`. Line:
      `Added page 3 (wireframe, iPhone) from layout Sign In: name "Sign In".`;
@@ -92,7 +92,7 @@ which change 1 made the page it added; nothing deleted.`; otherwise `pageRemoved
 `PageChange` (strict, unknown keys refused `invalid_value`):
 
 ```ts
-| { op: 'add'; kind: 'logo' | 'wireframe' | 'photo'; size?: PageSizeId; orientation?: PageOrientation;
+| { op: 'add'; kind: 'wireframe'; size?: PageSizeId; orientation?: PageOrientation;
     name?: string; background?: PageBackgroundInput; layout?: string; text?: LayoutText; at?: number }
 | { op: 'set'; page: PageRef; name?: string; size?: PageSizeId; orientation?: PageOrientation;
     background?: PageBackgroundInput; locked?: boolean }
@@ -141,9 +141,9 @@ ids (all `@livesite/design`), each refusal `invalid_value` naming the ids. Appli
 and the style fields (`theme`, `backgroundColor`, `backgroundPattern`, `patternColor`, `backgroundOpacity`,
 `newPageBackground`, `finish`, `font`) that changed, clearing one the change removed.
 
-`PagesRefusalCode`: `invalid_body`, `invalid_value`, `tab_locked`, `tab_kind`, `page_unknown`,
-`size_not_offered`, `no_orientation`, `pattern_not_offered`, `background_not_offered`, `no_other_pages`, `layout_unknown`, `page_locked`,
-`page_limit`, `last_page`, `kind_not_offered`.
+`PagesRefusalCode`: `invalid_body`, `invalid_value`, `tab_locked`, `page_unknown`, `size_not_offered`,
+`no_orientation`, `not_a_wireframe`, `no_other_pages`, `layout_unknown`, `page_locked`, `page_limit`, `last_page`,
+`kind_not_offered`.
 
 ### MCP
 
@@ -155,9 +155,10 @@ and the style fields (`theme`, `backgroundColor`, `backgroundPattern`, `patternC
 - Every input and output property `.describe()`d; layout ids described by kind in `change_pages`'s `layout`
   description, generated from `layoutCatalogueFor`.
 - `read_design` `view` enum gains `pages`.
-- The server instructions (`packages/agent-verbs/src/mcp/schema.ts`) gain a paragraph: what Pages tabs hold,
-  which page makes what (a logo → a logo page, a screen → a wireframe page, a picture to edit → a photo page), how a design
-  for pages starts (`create_design` with a blank of the page kind, or template `blank` when the kind is not known yet), and that a layout's sample text is
+- The server instructions (`SERVER_INSTRUCTIONS`, `packages/agent-verbs/src/mcp/element-docs.ts`, re-exported by
+  `schema.ts`) gain a paragraph: a tab holds wireframe pages, each framed as its device (browser, iPad, iPhone), what
+  `change_pages` does, how a site starts (`create_design` with template `blank-wireframe-browser`,
+  `blank-wireframe-tablet` or `blank-wireframe-phone`, or `blank` otherwise), and that a layout's sample text is
   found in the `pages` view and replaced with `update_design`.
 
 ### CLI
@@ -171,10 +172,9 @@ and the style fields (`theme`, `backgroundColor`, `backgroundPattern`, `patternC
 
 ## Data and persistence
 
-- Stored fields touched: `Tab.pages`, `Tab.elements`, `Tab.photos` (a photo page added, duplicated or deleted). No
-  new field, no migration.
-- Room ops (`pagesRoomOps`): the `tab-meta` patch, then `tabPhotoOps(before, after)`; the room's `/mutation`
-  accepts `photo` from the worker (`WORKER_MUTATION_KINDS`).
+- Stored fields touched: `Tab.pages`, `Tab.elements`, and a `tab_style`'s style fields. No new field, no migration.
+- Room ops (`pagesRoomOps`): the `tab-meta` patch; the room's `/mutation` accepts it from the worker
+  (`WORKER_MUTATION_KINDS`).
 - One write per call: `writeChangeset` when the elements changed (its batch writes the whole next tab, pages
   included, and records and relays the element ops), else `upsertTabAtRev`. The tab passes
   `withServerRules` first, as a changeset's does.
@@ -183,26 +183,25 @@ and the style fields (`theme`, `backgroundColor`, `backgroundPattern`, `patternC
 
 ## Errors and edge cases
 
-| Case                                                           | Handling                                                             |
-| -------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Fresh tab whose only page is unchosen and empty                | first `add` takes that page                                          |
-| Only page already of the kind added, unnamed and empty         | first `add` of that kind takes that page (its fields and layout set) |
-| `add` of a kind other than the tab's (a blank tab's included)  | `kind_not_offered` naming the tab's kind, pointing to `add_tab`      |
-| Size not offered / `fit`                                       | `size_not_offered` with the kind's sizes                             |
-| Turn a logo page                                               | `no_orientation`                                                     |
-| Pattern on a logo page                                         | `pattern_not_offered`                                                |
-| Background on, or `apply_background_to_all` from, a photo page | `background_not_offered`                                             |
-| `apply_background_to_all` with no other page of the kind       | `no_other_pages`                                                     |
-| Layout of another kind                                         | `layout_unknown` with the kind's layouts                             |
-| Delete, in the same call, the page an `add` took as its blank  | nothing deleted, line says the empty page became the added one       |
-| Delete the only unit                                           | `last_page`                                                          |
-| 101st page                                                     | `page_limit`                                                         |
-| Locked page                                                    | `page_locked`                                                        |
-| Page place out of range, name not found                        | `page_unknown` with the pages                                        |
-| Tab bytes over `MAX_TAB_BYTES` after the edit                  | `413 tab_too_large`                                                  |
-| Revision moved twice                                           | `409 tab_busy`                                                       |
-| Relay fails                                                    | logged `[pages-agent] relay-missed`, the write stands                |
-| An `iconId` that names no icon (any edit operation)            | `invalid_value` "is not an icon", hint: icons like it (`iconsLike`)  |
+| Case                                                          | Handling                                                             |
+| ------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Fresh tab whose only page is unchosen and empty               | first `add` takes that page                                          |
+| Only page already of the kind added, unnamed and empty        | first `add` of that kind takes that page (its fields and layout set) |
+| `add` of a kind other than the tab's (a blank tab's included) | `kind_not_offered` naming the tab's kind, pointing to `add_tab`      |
+| Size not offered / `fit`                                      | `size_not_offered` with the kind's sizes                             |
+| Turn a page whose device decides its shape (a browser page)   | `no_orientation`                                                     |
+| `device`, `frameLook` or `systemBars` on a non-wireframe page | `not_a_wireframe`                                                    |
+| `apply_background_to_all` with no other page of the kind      | `no_other_pages`                                                     |
+| Layout of another kind                                        | `layout_unknown` with the kind's layouts                             |
+| Delete, in the same call, the page an `add` took as its blank | nothing deleted, line says the empty page became the added one       |
+| Delete the only unit                                          | `last_page`                                                          |
+| 101st page                                                    | `page_limit`                                                         |
+| Locked page                                                   | `page_locked`                                                        |
+| Page place out of range, name not found                       | `page_unknown` with the pages                                        |
+| Tab bytes over `MAX_TAB_BYTES` after the edit                 | `413 tab_too_large`                                                  |
+| Revision moved twice                                          | `409 tab_busy`                                                       |
+| Relay fails                                                   | logged `[pages-agent] relay-missed`, the write stands                |
+| An `iconId` that names no icon (any edit operation)           | `invalid_value` "is not an icon", hint: icons like it (`iconsLike`)  |
 
 ## Security and trust
 
@@ -234,7 +233,7 @@ and the style fields (`theme`, `backgroundColor`, `backgroundPattern`, `patternC
 | Spec rule                                     | Test                                                                                  |
 | --------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Request read strictly, each refusal by name   | `packages/edit-operations/src/pages/parse.test.ts`                                    |
-| Which tab, switch, locked tab                 | `packages/edit-operations/src/pages/page-changes.test.ts` "which tab"                 |
+| Which tab, locked tab                         | `packages/edit-operations/src/pages/page-changes.test.ts` "which tab"                 |
 | Naming a page (id, place, name, order)        | `page-changes.test.ts` "naming a page", `summary.test.ts`                             |
 | Each change and each refusal, the fresh tab   | `page-changes.test.ts`                                                                |
 | Pure edits match the editor                   | `packages/design/src/pages-edits.test.ts`, the editor's own page-edit tests           |

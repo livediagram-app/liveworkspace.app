@@ -1,0 +1,58 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { BreakpointsScene, OverridesScene } from '@/editions/livesite/components/illustrations/site';
+
+export const metadata = helpMetadata({
+  title: 'Breakpoints and Overrides',
+  description:
+    'Lay out a livesite page at Desktop, Tablet and Phone at once, see what changes on smaller screens without any work, and override a style at one breakpoint only.',
+  path: '/help/site/breakpoints-and-overrides/',
+});
+
+<ArticleLayout path="site/breakpoints-and-overrides" title="Breakpoints and Overrides" description="Lay a page out at Desktop, Tablet and Phone at once, and change one breakpoint without the others." categoryTitle="Your Site" categorySlug="site">
+
+Every page of a site is laid out at three **breakpoints**, side by side on the canvas: **Desktop** at 1280 pixels wide, **Tablet** at 834 and **Phone** at 390. The three frames are one page: an edit in one shows in the others at once, reflowed for their width.
+
+<Figure caption="One page at Desktop, Tablet and Phone, its row of four cards becoming two across, then one column.">
+  <BreakpointsScene />
+</Figure>
+
+## Which Breakpoint You Are Editing
+
+The breakpoint you are editing is the frame you last clicked; its label turns the brand colour. Selecting an element selects it in all three frames: outlined in the one you are editing, faint in the other two.
+
+The **Design** panel shows the same choice at its top, as **Desktop**, **Tablet** and **Phone**. Choosing one there scrolls the canvas to that frame.
+
+## How Styles Cascade
+
+What you set at Desktop holds everywhere unless a smaller breakpoint changes it.
+
+- **Tablet** reads Desktop, then its own changes.
+- **Phone** reads Desktop, then Tablet's changes, then its own. So a size set at Tablet also holds at Phone until you change it there.
+
+## Responsive Without Any Work
+
+Much of what a smaller screen needs happens by itself:
+
+- A **row** of things becomes a column at Phone, and stays a row at Tablet.
+- A **grid** keeps up to three columns at Tablet (two when it has four or more), and at Phone shows two across, one column, or a row you swipe sideways, whichever the section is set to.
+- **Text** sizes scale smoothly with the page's width between their Phone and Desktop sizes.
+- **Spacing** between sections steps down at Tablet and again at Phone.
+
+## Overrides
+
+Change a style while you are editing Tablet or Phone and it becomes an **override**: it applies at that breakpoint (and, from Tablet, at Phone too) and leaves Desktop as it was. A dot beside a property in the Design panel marks an override set at this breakpoint.
+
+<Figure caption="The Design panel at Phone: dots beside Font Size and Alignment, set here, and the property's menu with Clear Override.">
+  <OverridesScene />
+</Figure>
+
+- **Clear Override**, in the property's menu, removes it, and the property follows the larger breakpoint again.
+- An override that matches what the cascade already gives is dropped, so you never keep one that changes nothing.
+- **Visible** is one of the properties: hide an element at Phone only, for example, and it stays at Desktop and Tablet.
+
+## On the Published Site
+
+A published page follows the same rules at the same widths: Tablet below 1024 pixels wide and Phone below 640, measured on the page itself. What you see in the editor's frames is what visitors get.
+
+</ArticleLayout>

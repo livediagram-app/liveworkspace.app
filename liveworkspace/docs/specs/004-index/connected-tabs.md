@@ -87,8 +87,9 @@ header leaves), under the same hero header; from the second step on the header's
 closes the dialog from any step, and closing leaves nothing behind.
 
 1. **Two doors.** Two large choices side by side (stacked on a phone), each a real button with a picture above its
-   words: **Create Something New**, chosen by default and focused first ("A deck, diagram, design or more, made beside
-   this <host kind> and connected in one go."), with a chip naming the suggested kind ("Suggested: Slide Deck"); and
+   words: **Create Something New**, chosen by default and focused first ("A deck, diagram, design, site or more, made beside
+   this <host kind> and connected in one go.": four of deck, diagram, design, site and plan, in that order, the host's
+   own kind left out), with a chip naming the suggested kind ("Suggested: Slide Deck"); and
    **Connect an Existing File** ("Pick from your recent files across every app, or find one by name."), its picture
    three file rows drawn with other apps' logos (no names: Recent is read only once that door is taken). The arrow keys move between them, Enter or Continue goes on, and a click on a door goes
    on at once.

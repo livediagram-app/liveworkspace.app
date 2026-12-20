@@ -48,7 +48,12 @@ export const COMPARED_TOOLS: Record<ComparingApp, readonly ComparedTool[]> = {
     { slug: 'gitbook', name: 'GitBook', job: 'Documentation' },
     { slug: 'outline', name: 'Outline', job: 'Open team wiki' },
   ],
-  livesite: [{ slug: 'figma', name: 'Figma', job: 'Website layouts' }],
+  livesite: [
+    { slug: 'webflow', name: 'Webflow', job: 'Visual site builder' },
+    { slug: 'framer', name: 'Framer', job: 'Design-led site builder' },
+    { slug: 'squarespace', name: 'Squarespace', job: 'All-in-one site builder' },
+    { slug: 'wix', name: 'Wix', job: 'All-in-one site builder' },
+  ],
 };
 
 // An app's row (null for one with no comparisons) by its brand name ('livediagram').

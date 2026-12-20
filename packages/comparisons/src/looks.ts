@@ -1,6 +1,7 @@
 import {
   AppWindowIcon,
   ArmchairIcon,
+  BlocksIcon,
   BookOpenIcon,
   CircleCheckIcon,
   DatabaseIcon,
@@ -9,7 +10,9 @@ import {
   GitBranchIcon,
   HighlighterIcon,
   type Icon,
+  LayersIcon,
   LayoutGridIcon,
+  LayoutTemplateIcon,
   LibraryIcon,
   ListChecksIcon,
   ListTodoIcon,
@@ -23,6 +26,7 @@ import {
   ShieldCheckIcon,
   SquareKanbanIcon,
   StickyNoteIcon,
+  StoreIcon,
   TableIcon,
   WorkflowIcon,
 } from './icons';
@@ -180,6 +184,30 @@ export const COMPETITOR_LOOK: Record<string, CompetitorLook> = {
     icon: FolderIcon,
     panel: 'from-indigo-100 to-violet-50 dark:from-indigo-500/15 dark:to-violet-500/5',
     glyph: 'text-indigo-700 dark:text-indigo-300',
+  },
+
+  // livesite's: site builders, each drawn as what it is (building blocks for a visual builder with a CMS, layers for
+  // a design-led builder, a page template for an all-in-one builder that starts from one, a shop front for an
+  // all-in-one builder with commerce and an app market).
+  webflow: {
+    icon: BlocksIcon,
+    panel: 'from-sky-100 to-blue-50 dark:from-sky-500/15 dark:to-blue-500/5',
+    glyph: 'text-sky-700 dark:text-sky-300',
+  },
+  framer: {
+    icon: LayersIcon,
+    panel: 'from-purple-100 to-fuchsia-50 dark:from-purple-500/15 dark:to-fuchsia-500/5',
+    glyph: 'text-purple-700 dark:text-purple-300',
+  },
+  squarespace: {
+    icon: LayoutTemplateIcon,
+    panel: 'from-neutral-100 to-zinc-50 dark:from-neutral-500/15 dark:to-zinc-500/5',
+    glyph: 'text-neutral-700 dark:text-neutral-300',
+  },
+  wix: {
+    icon: StoreIcon,
+    panel: 'from-orange-100 to-rose-50 dark:from-orange-500/15 dark:to-rose-500/5',
+    glyph: 'text-orange-700 dark:text-orange-300',
   },
 };
 

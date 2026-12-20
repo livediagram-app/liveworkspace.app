@@ -38,7 +38,7 @@ change: it updated [liveworkspace/docs/specs](../../../../liveworkspace/docs/spe
 | [Community](../../../../liveworkspace/docs/specs/007-community/community.md#adding-an-app) | `livesite.app` in `COMMUNITY_APPS` with its categories (below)                                                                                                                              |
 | [Drive](../../../../liveworkspace/docs/specs/005-drive/drive.md)                           | A Site as a `.livesite` file (`application/vnd.livesite+json`, its `livesite.design` envelope)                                                                                              |
 | [Data export](../../../../liveworkspace/docs/specs/003-accounts/data-export.md)            | A `livesite/` folder in the zip                                                                                                                                                             |
-| [Help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)                | Not a scope yet: an interim slice (below)                                                                                                                                                   |
+| [Help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md)                | Its own help scope (below)                                                                                                                                                                  |
 
 ## Registration, by service
 
@@ -82,8 +82,7 @@ change: it updated [liveworkspace/docs/specs](../../../../liveworkspace/docs/spe
     Website, Landing Page, Portfolio and Blog, the **Columns** backdrop, All Apps' seven tiles three over three with
     the seventh centred), `packages/ui` (the work art's landing page, portfolio and blog pictures),
     `packages/workbench` (the start header's columns band and title mark, Connect File's fan and its Site tile, the
-    Sync and Sign In screens' AI line, the Delete Account dialog's list, workbench help read from livedesign's
-    articles until livesite is a help scope), `liveworkspace/packages/help-site` (the art's app and sample names).
+    Sync and Sign In screens' AI line, the Delete Account dialog's list, workbench help from livesite's own scope), `liveworkspace/packages/help-site` (the art's app and sample names).
 13. **liveworkspace.app.** `liveworkspace/apps/site`: the front door (its section and window, its place round the
     hub, its Explorer card), the privacy policy and terms (a published site is its owner's public content, and can be
     reported and taken down), the manifest and description, the Explorer's and the Community's colours, its appearance
@@ -126,10 +125,15 @@ product's generated OpenAPI schema gained the new ids (`blog`, `business`, `land
 
 ### Help centre
 
-livesite is **not a help scope yet**. Its editor, CLI and MCP read an interim slice
-(`packages/help-registry/src/slice/livesite.ts`): livedesign's articles under livesite's name, without the ones about
-logo, photo and model pages, the Pen and Make Sizes, and with a design as the item read as a site. Its own scope comes
-with the marketing and help step of the build plan.
+livesite is a **help scope** of the one help centre
+([One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md) "livesite"): its own edition in cyan
+(`liveworkspace/apps/help/editions/livesite/`), catalogue (`packages/help-registry/src/catalogue/livesite.ts`) and
+reading order, its slice (`packages/help-registry/src/slice/livesite.ts`, read by its editor, CLI and MCP through
+`@livesite/help-registry`), its bindings and scope module, and the help centre's eighth static build. Its own
+categories are **Your Site** (`site`) and **Publishing** (`publishing`); every article livedesign's help shows also
+lists livesite, at the same path, except those about the page kinds livesite does not have, livedesign's About and
+Your First Design, and the livedesign CLI's own commands. `livesite.app/help` is answered by the livesite build (the
+router sends `x-help-app: livesite`).
 
 ## Port block 3700 to 3799
 
@@ -209,4 +213,6 @@ None of these can be done by an agent.
 
 When the hold lifts, in one change: the one MCP folds in `@livesite/mcp` (`liveworkspace/apps/mcp`: `apps.ts`,
 `app-workers.ts`, the `LIVESITE_API` binding and `LIVESITE_BASE_URL`, and the `mcp.livesite.app` custom domain), the
-one CLI folds in `@livesite/cli`, and livesite becomes a help scope with its own articles.
+one CLI folds in `@livesite/cli` (livesite's help scope is already its own), and the help centre's livesite notes on
+connecting an AI tool, which say the MCP server and the CLI come at launch, give way to livesite in their `apps` like
+every app's.

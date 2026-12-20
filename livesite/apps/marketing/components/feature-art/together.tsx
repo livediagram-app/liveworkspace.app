@@ -30,13 +30,13 @@ import {
 } from './canvas-parts';
 import { MiniPage, type PageSpec } from './page-tiles';
 
-// The four pages the selection, laser and spotlight cards talk through: a logo, two phone screens and a
-// photo, each centred on a stop of the spotlight's tour (.fa-a-tour: 39, 112, 186 and 260 across).
+// The four pages the selection, laser and spotlight cards talk through: the home page, two pages at Phone and
+// a gallery picture, each centred on a stop of the spotlight's tour (.fa-a-tour: 39, 112, 186 and 260 across).
 const ROW: PageSpec[] = [
-  { x: 19, y: 28, w: 40, h: 40, kind: 'logo' },
-  { x: 98, y: 23, w: 28, h: 50, kind: 'phone', title: 'Sign in' },
-  { x: 172, y: 23, w: 28, h: 50, kind: 'phone', title: 'Home' },
-  { x: 234, y: 30, w: 52, h: 36, kind: 'photo' },
+  { x: 19, y: 28, w: 40, h: 40, kind: 'home' },
+  { x: 98, y: 23, w: 28, h: 50, kind: 'phone', title: 'Menu' },
+  { x: 172, y: 23, w: 28, h: 50, kind: 'phone', title: 'Visit' },
+  { x: 234, y: 30, w: 52, h: 36, kind: 'picture' },
 ];
 
 function Pages({ pages }: { pages: PageSpec[] }) {
@@ -85,11 +85,11 @@ export function PresenceArt() {
   return (
     <Scene>
       <Panel x={12} y={22} w={276} h={38} />
-      {/* Photos: Sam. */}
-      <Tab x={16} w={58} name="Photos" color={SAM} y={33} />
+      {/* Journal: Sam. */}
+      <Tab x={16} w={58} name="Journal" color={SAM} y={33} />
       <Avatar cx={69} cy={41} r={5.5} color={SAM} initials="S" />
       <Status cx={73.2} cy={45} color={SAM} />
-      {/* Screens, the active tab: you, and Jordan arriving. */}
+      {/* Home, the active tab: you, and Jordan arriving. */}
       <rect
         className="fill-sky-50 dark:fill-sky-500/15"
         x="82"
@@ -98,19 +98,19 @@ export function PresenceArt() {
         height="24"
         rx="5"
       />
-      <Tab x={84} w={40} name="Screens" color={YOU} y={33} />
+      <Tab x={84} w={40} name="Home" color={YOU} y={33} />
       <Avatar cx={133} cy={41} r={5.5} color={YOU} initials="TM" />
       <g className="fa-a-pop" style={at(0.8)}>
         <Avatar cx={147} cy={41} r={5.5} color={JORDAN} initials="JR" />
         <Status cx={151.2} cy={45} color={SAM} />
       </g>
-      {/* Data: Alex, stepping away. */}
-      <Tab x={168} w={30} name="Logo" color={ALEX} y={33} />
+      {/* Menu: Alex, stepping away. */}
+      <Tab x={168} w={30} name="Menu" color={ALEX} y={33} />
       <Avatar cx={208} cy={41} r={5.5} color={ALEX} initials="A" />
       <Status cx={212.2} cy={45} color={SAM} className="fa-a-out" style={at(0.6)} />
       <Status cx={212.2} cy={45} color={AWAY} className="fa-a-late" style={at(0.6)} />
-      {/* Docs: someone who left it open and wandered off. */}
-      <Tab x={222} w={34} name="Brand" color={JORDAN} y={33} />
+      {/* Visit: someone who left it open and wandered off. */}
+      <Tab x={222} w={34} name="Visit" color={JORDAN} y={33} />
       <Avatar cx={268} cy={41} r={5.5} color="#64748b" initials="R" />
       <Status cx={272.2} cy={45} color={IDLE} />
       {/* The legend. */}
@@ -132,7 +132,7 @@ export function PresenceArt() {
   );
 }
 
-/** Edits land live: recolour the logo in your window and Jordan's copy recolours a beat later. */
+/** Edits land live: recolour the site's mark in your window and Jordan's copy recolours a beat later. */
 export function RealtimeArt() {
   const pane = (x: number, name: string, color: string, initials: string, lag: number) => (
     <g>
@@ -143,7 +143,7 @@ export function RealtimeArt() {
       </text>
       <path className={RULE} d={`M${x} 31.5 H ${x + 112}`} strokeWidth="1" />
       <rect className="fill-(--art-paper)" x={x + 1} y="32" width="110" height="51" rx="5" />
-      <MiniPage x={x + 18} y={37} w={40} h={40} kind="logo" />
+      <MiniPage x={x + 18} y={37} w={40} h={40} kind="home" />
       {/* The mark's ring, sky until the change lands, then emerald. */}
       <circle
         className="fa-a-late"
@@ -232,14 +232,14 @@ export function SelectionGlowArt() {
       </text>
     </g>
   );
-  const [logo, signIn, , photo] = ROW;
+  const [home, menu, , picture] = ROW;
   return (
     <Scene>
       <Pages pages={ROW} />
-      {glow(logo!, YOU, 'TM')}
-      {glow(photo!, ALEX, 'A')}
+      {glow(home!, YOU, 'TM')}
+      {glow(picture!, ALEX, 'A')}
       <g className="fa-a-pop" style={at(1.7)}>
-        {glow(signIn!, JORDAN, 'JR')}
+        {glow(menu!, JORDAN, 'JR')}
       </g>
       <Pointer
         x={118}
@@ -422,7 +422,7 @@ export function SpotlightArt() {
 
 /** The laser pointer: a glowing trail that follows your cursor and fades behind it. */
 export function LaserArt() {
-  // The trail sweeps from the logo, under the Sign in button and on to the photo's sun.
+  // The trail sweeps from the home page's mark, under the Menu page's button and on to the picture's sun.
   const path = 'M30 48 C 60 64, 90 72, 112 66 S 200 30, 274 42';
   const streak = (dash: string): CSSProperties =>
     ({ '--dash': dash, '--len': '275px' }) as CSSProperties;

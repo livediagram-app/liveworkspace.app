@@ -1,13 +1,12 @@
-// Small pages on the canvas for the Collaborate and canvas cards: a logo artboard, a phone screen or a
-// photo, the three page kinds a livesite tab is made of (docs/specs/003-system-architecture/domain-language.md
-// "Page kind"). The collaboration cards point, glow, comment and follow on these, so the scene reads as
-// a design's pages rather than a diagram's boxes. Plain SVG in the cards' 300 by 96 viewBox: paper as
-// page-kit draws it (white in light, a lifted slate sheet in dark), wireframe blocks in slate, and a
-// photo in its own fixed colours, the same in both appearances, as a picture is.
+// Small pages on the canvas for the Collaborate cards: a site's home page with its mark and name, a page at
+// Phone, or a gallery picture. The collaboration cards point, glow, comment and follow on these, so the scene
+// reads as a site's pages rather than a diagram's boxes. Plain SVG in the cards' 300 by 96 viewBox: paper as
+// page-kit draws it (white in light, a lifted slate sheet in dark), blocks in slate, and a picture in its own
+// fixed colours, the same in both appearances, as a picture is.
 
 import { SKY, VIOLET } from '@liveworkspace/marketing-site/components/feature-art/shared';
 
-export type PageKind = 'logo' | 'phone' | 'photo';
+export type PageKind = 'home' | 'phone' | 'picture';
 
 export type PageSpec = {
   x: number;
@@ -27,8 +26,8 @@ const BLOCK = 'fill-slate-200 dark:fill-slate-600';
 const INK = 'fill-slate-800 dark:fill-slate-100';
 const LABEL = 'fill-slate-500 dark:fill-slate-400';
 
-/** A photo's sky, sun and hills filling a box. Fixed colours: it is a picture, not chrome. */
-function PhotoFill({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+/** A picture's sky, sun and hills filling a box. Fixed colours: it is a picture, not chrome. */
+function PictureFill({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx="1" fill="#bae6fd" />
@@ -46,7 +45,7 @@ function PhotoFill({ x, y, w, h }: { x: number; y: number; w: number; h: number 
   );
 }
 
-/** One page on the canvas, drawn as its kind: a logo, a phone wireframe or a photo. */
+/** One page on the canvas, drawn as its kind: a home page, a page at Phone or a picture. */
 export function MiniPage({ x, y, w, h, kind, label, title }: PageSpec) {
   const rx = kind === 'phone' ? Math.min(5, w * 0.16) : 1.6;
   return (
@@ -57,24 +56,32 @@ export function MiniPage({ x, y, w, h, kind, label, title }: PageSpec) {
         </text>
       ) : null}
       <rect className={SHADE} x={x + 0.8} y={y + 1.6} width={w} height={h} rx={rx} />
-      {kind === 'photo' ? (
-        <PhotoFill x={x} y={y} w={w} h={h} />
+      {kind === 'picture' ? (
+        <PictureFill x={x} y={y} w={w} h={h} />
       ) : (
         <rect className={PAPER} x={x} y={y} width={w} height={h} rx={rx} strokeWidth="0.8" />
       )}
-      {kind === 'logo' ? <LogoMark x={x} y={y} w={w} h={h} /> : null}
+      {kind === 'home' ? <HomeMark x={x} y={y} w={w} h={h} /> : null}
       {kind === 'phone' ? <PhoneScreen x={x} y={y} w={w} h={h} title={title} /> : null}
     </g>
   );
 }
 
-/** The Bloom mark and its wordmark, centred on a square artboard. */
-function LogoMark({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+/** A home page's hero: its nav line, the site's ring mark and its name, centred. */
+function HomeMark({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
   const s = Math.min(w, h);
   const cx = x + w / 2;
   const cy = y + h * 0.42;
   return (
     <g>
+      <rect
+        className={BLOCK}
+        x={x + w * 0.1}
+        y={y + h * 0.08}
+        width={w * 0.8}
+        height={s * 0.05}
+        rx={s * 0.025}
+      />
       <circle cx={cx} cy={cy} r={s * 0.19} fill="none" stroke={SKY} strokeWidth={s * 0.075} />
       <circle cx={cx} cy={cy} r={s * 0.075} fill={VIOLET} />
       <text
@@ -86,13 +93,13 @@ function LogoMark({ x, y, w, h }: { x: number; y: number; w: number; h: number }
         textAnchor="middle"
         fill="#1e293b"
       >
-        Bloom
+        Harbour
       </text>
     </g>
   );
 }
 
-/** A phone wireframe: the notch, a heading, a picture, two lines and the button. */
+/** A page at Phone: the notch, a heading, a picture, two lines and the button. */
 function PhoneScreen({
   x,
   y,

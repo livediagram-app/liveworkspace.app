@@ -19,7 +19,7 @@ export const metadata = helpMetadata({
 
 Dragging a handle is the quick way to size an element, and for most work it is the only way you need. When you want two boxes to match exactly, or an element to be a precise size, the **Size** category in the element menu lets you type the numbers instead.
 
-Right-click any element and open **Size**.<ForApps app="livediagram,livedesign,livehuddle"> You can also use the **⋯** button on its selection toolbar.</ForApps><ForApps app="livedocuments"> On a touch screen, use a long press.</ForApps>
+Right-click any element and open **Size**.<ForApps app="livediagram,livedesign,livehuddle,livesite"> You can also use the **⋯** button on its selection toolbar.</ForApps><ForApps app="livedocuments"> On a touch screen, use a long press.</ForApps>
 
 <Figure caption="The Size category: Width and Height in pixels, the aspect-ratio lock and Reset Aspect Ratio.">
   <SizeCategory />
@@ -44,7 +44,7 @@ With **Lock Aspect Ratio** on, changing one dimension carries the other, so the 
 
 Because the lock carries the other dimension every time, you cannot set the two boxes to an unrelated pair while it is on: typing the height after the width resizes the width again to keep the ratio. To set both freely, switch the lock off first, type both numbers, and switch it back on if you want to keep the new proportion.
 
-<NotFor app="livedesign">
+<NotFor app="livedesign,livesite">
 
 The lock sits in Size, with the other two controls that answer "how big is this".
 
@@ -56,7 +56,7 @@ The lock sits in Size, with the other two controls that answer "how big is this"
 
 It holds the **centre** rather than the top-left, because changing a proportion is not a layout act: holding an edge would make the shape drift sideways as it un-warps.
 
-The button appears only for shapes that have a natural proportion to return to. With several shapes selected, the same button sits in the multi-selection menu and resets each of them. <ForApps app="livediagram,livedesign,livedocuments">The set is the same one the **Shape** category offers to morph between. </ForApps>The multi-selection button sits in the menu's <Per livehuddle={<><strong>Arrange</strong> section</>} all={<><strong>Shape</strong> category</>} />.
+The button appears only for shapes that have a natural proportion to return to. With several shapes selected, the same button sits in the multi-selection menu and resets each of them. <ForApps app="livediagram,livedesign,livedocuments,livesite">The set is the same one the **Shape** category offers to morph between. </ForApps>The multi-selection button sits in the menu's <Per livehuddle={<><strong>Arrange</strong> section</>} all={<><strong>Shape</strong> category</>} />.
 
 ## What Has a Size
 
@@ -80,8 +80,8 @@ Shapes and tables are boxed elements too<Per livediagram=", and so are frames" l
   Pieces that are placed rather than sized keep their own size, so they have no Size category and no
   resize handles: chairs and the other seats, most furniture, Avatar Pads, portals, doors and
   windows, Room Signs, Timers, Stopwatches and the [Avatar
-  Button](/help/palette/behaviour/mode-buttons/). Screens, TVs, Posters and the app boards take their
-  size from the **Type** section instead, so they have no Size category either, though you can
+  Button](/help/palette/behaviour/mode-buttons/). Screens, TVs, Posters and the app boards take
+  their size from the **Type** section instead, so they have no Size category either, though you can
   still drag their handles. Rooms, corridors, walls, fences, rugs, stages, paths, roads, rivers,
   grass, ponds, pools and a Long Table can all be sized.
 </AppNote>

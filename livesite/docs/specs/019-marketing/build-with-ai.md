@@ -2,7 +2,7 @@
 
 Status: shipped
 
-`/ai` is the marketing page that gets a visitor from "I use an AI tool" to "my AI just made a logo in livesite" in the fewest possible steps. It is the front door to the [MCP server](../015-api/mcp-server.md): one address, one approval, then a prompt. The [help article](../../../../liveworkspace/apps/help/app/account-and-data/connect-ai-mcp/ai-clients/page.mdx) stays the reference; this page is the guided path, and links to it for everything past the first connection.
+`/ai` is the marketing page that gets a visitor from "I use an AI tool" to "my AI just laid out my site in livesite" in the fewest possible steps. It is the front door to the [MCP server](../015-api/mcp-server.md): one address, one approval, then a prompt. The [help article](../../../../liveworkspace/apps/help/app/account-and-data/connect-ai-mcp/ai-clients/page.mdx) stays the reference; this page is the guided path, and links to it for everything past the first connection.
 
 ## Entry points
 
@@ -13,10 +13,10 @@ Status: shipped
 ## The page, top to bottom
 
 1. **Hero.** Eyebrow "Build with AI", headline "Your AI, building in livesite", a lede saying it works with the AI tool you already use, then the **address card**: `https://mcp.liveworkspace.app/mcp` (liveworkspace's one MCP, which serves livesite among the apps; [the app MCPs fold in](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#the-app-mcps-fold-in)) in a monospace field with a Copy button (the one thing every tool needs). Beside it on wide screens, a chat illustration (`AiChatArt`): a request bubble, a tool-call chip naming the livesite tool, and the first page building itself from a layout. Reduced motion shows the finished picture.
-2. **Three steps** (`#how-it-works`), one row: **Add liveworkspace** (paste the one address into your tool), **Approve** (a liveworkspace page opens: sign in or create a free account, keep livesite ticked, check where access goes, Connect), **Ask** (request a logo, a wireframe or a screen flow; it lands in your account).
+2. **Three steps** (`#how-it-works`), one row: **Add liveworkspace** (paste the one address into your tool), **Approve** (a liveworkspace page opens: sign in or create a free account, keep livesite ticked, check where access goes, Connect), **Ask** (ask it to lay out a site, add a page or write its words; it lands in your account).
 3. **Pick your tool** (`#connect`): a tab list of clients, grouped Chat apps, Coding agents, Editors, Anything else. Selecting one shows its steps. The choice is mirrored into the URL hash (`/ai#cursor`) with `history.replaceState`, and a hash on arrival selects that client, so a link can open straight onto one tool. Every panel is in the HTML (inactive ones `hidden`), so the instructions are indexable and work before hydration (the first client shows until then).
 4. **Try it** (`#prompts`): starter prompts, each a card with a Copy button, each mapped to a shipped MCP tool. Under them, **Prompts That Cross Apps** links to liveworkspace.app's own Build with AI page (`https://www.liveworkspace.app/ai#prompts`, [site.md](../../../../liveworkspace/docs/specs/010-site/site.md) "Build with AI"), whose prompts start in one app and finish in another.
-5. **What it can do**: a grid of the MCP's capabilities in plain words (logos and wireframes, templates, find and read with a picture, share links, live changes on an open design with Undo).
+5. **What it can do**: a grid of the MCP's capabilities in plain words (a site's pages at every breakpoint, its words, templates, find and read with a picture, share links, live changes on an open site with Undo). livesite's tools join the one MCP at launch ([build plan](../005-project-roadmap/build-plan.md) step 12); the page goes live with them.
 6. **In your control**: account needed (free), the approval page shows where access goes, Read-only access, revoke from Settings › API Tokens, six-month tokens, livesite runs no AI model of its own.
 7. **If it doesn't connect**: the three failure lines from the help article (expired request, token limit, keeps asking to sign in) and a link to the full help article.
 

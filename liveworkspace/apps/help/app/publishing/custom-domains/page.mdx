@@ -1,0 +1,71 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { CustomDomainScene } from '@/editions/livesite/components/illustrations/publishing';
+
+export const metadata = helpMetadata({
+  title: 'Custom Domains',
+  description:
+    'Serve a livesite site at your own domain with Pro: add one CNAME record, follow it to Live with automatic HTTPS, and fix a DNS error.',
+  path: '/help/publishing/custom-domains/',
+});
+
+<ArticleLayout path="publishing/custom-domains" title="Custom Domains" description="Serve a site at your own domain with Pro, with automatic HTTPS, and fix a DNS error step by step." categoryTitle="Publishing" categorySlug="publishing">
+
+With **Pro**, a published site can also be served at your own domain, such as `www.harbourandhearth.co.uk`. HTTPS turns on by itself: there is no certificate to buy or renew.
+
+<Figure caption="The CNAME record to add, and a domain moving from Waiting for DNS through Issuing Certificate to Live.">
+  <CustomDomainScene />
+</Figure>
+
+## Before You Start
+
+- A custom domain is a **Pro** feature. For your own site it follows your plan; for a team's site, the team's.
+- The site must be **published** first, because the domain serves the live site.
+- Only the site's **owner** can add or remove a domain.
+- A site has one custom domain beside its free address.
+
+## Add Your Domain
+
+<Step n={1}>
+  Open **Publish** and, under **Addresses**, add your domain. Use the full name with its `www`
+  (or another subdomain), such as `www.example.com`.
+</Step>
+
+<Step n={2}>
+  At your domain provider's DNS settings, add the record the panel shows: a **CNAME** with the
+  name `www` (the part before your domain) and the value `sites.livesite.app`. **Copy Record**
+  copies the whole record as text.
+</Step>
+
+<Step n={3}>
+  Wait while the panel checks. It looks again every 30 seconds while it is open, or press **Check
+  Again**. Most providers take a few minutes; some take longer.
+</Step>
+
+Sometimes the panel also asks for a **TXT** record, to prove the domain is yours. It shows the name and value to add under the CNAME, and says why.
+
+## A Bare Domain
+
+A domain with nothing before it, such as `example.com`, can't be added. Add `www.example.com` instead, and set `example.com` to forward to it in your domain provider's settings.
+
+## The States
+
+| State                   | What it means                                                  | What to do                                         |
+| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------- |
+| **Waiting for DNS**     | The record can't be seen yet                                   | Check the record at your provider, then wait       |
+| **Issuing Certificate** | The record is found and HTTPS is being turned on               | Nothing: it usually takes a few minutes            |
+| **Live**                | Your domain serves the site over HTTPS                         | Open it                                            |
+| **DNS Error**           | The record is wrong, for example pointing somewhere else       | Change what the panel names, then **Check Again**  |
+| **Certificate Error**   | HTTPS couldn't be turned on                                    | Read the reason, then **Try Again**                |
+
+A DNS error says exactly what is wrong and what to change, for example: "The record points to example.net, not sites.livesite.app. Change its value to sites.livesite.app."
+
+## Your Main Address
+
+Once the domain is **Live**, it becomes the site's main address: search engines and shared links name it, and the free `livesite.app` address forwards to it. The switch happens at your next publish, which the panel offers.
+
+## Removing a Domain
+
+**Remove Domain** disconnects it and frees it at once. The free address is the main one again straight away, and links follow at the next publish. A domain can be connected to only one livesite site at a time.
+
+</ArticleLayout>

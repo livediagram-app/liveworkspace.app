@@ -1,0 +1,45 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { SeoScene } from '@/editions/livesite/components/illustrations/publishing';
+
+export const metadata = helpMetadata({
+  title: 'Search and Social Sharing',
+  description:
+    'How a published livesite site is found and shared: page titles and descriptions, social pictures, noIndex, the sitemap and robots.txt.',
+  path: '/help/publishing/seo/',
+});
+
+<ArticleLayout path="publishing/seo" title="Search and Social Sharing" description="Page titles, descriptions, a sitemap and social cards, so a published site is found and shared well." categoryTitle="Publishing" categorySlug="publishing">
+
+Every published page is built to be found and shared well, with no setup. A few choices of your own make it better.
+
+<Figure caption="A page as a search result and as a shared link's card, both made from its title, description and social picture.">
+  <SeoScene />
+</Figure>
+
+## Titles and Descriptions
+
+Each page has a **title**, and optionally a **description** and a **social picture**, set with the page. A page's browser title reads "Menu · Harbour & Hearth"; the home page uses the site's name alone. The site's settings hold a default description and social picture for pages without their own.
+
+## Shared Links
+
+When someone shares a page, the link shows its title, description and picture, with a large card when it has a social picture.
+
+## Sitemap and robots.txt
+
+Every publish writes a `sitemap.xml` listing each page at the site's main address, and a `robots.txt` that allows search engines and names the sitemap. With a [custom domain](/help/publishing/custom-domains/) Live, both name your domain.
+
+## Hiding a Page From Search
+
+Turn on **noIndex** for a page, such as a thank-you page, and search engines are asked not to list it, and it is left out of the sitemap. It is still published.
+
+## Headings and Pictures
+
+- Each page should have one **main heading**. With none, the publish adds the page title as a hidden one; with more than one, the panel names the page so you can make one smaller.
+- Every picture needs words for people who can't see it: its alt text, or marked as decorative. A picture with neither stops the publish and is named, with **Show Me**.
+
+## Structured Data
+
+Each page also tells search engines it belongs to your site, and the home page names your organisation with its links, so results can show your site's name.
+
+</ArticleLayout>

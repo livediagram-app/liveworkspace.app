@@ -69,6 +69,7 @@ describe('ClosingCta', () => {
     ['violet', 'rgb(124_58_237', 'text-violet-300'],
     ['amber', 'rgb(217_119_6', 'text-amber-300'],
     ['rose', 'rgb(225_29_72', 'text-rose-300'],
+    ['cyan', 'rgb(8_145_178', 'text-cyan-300'],
     ['emerald', 'rgb(16_185_129', 'text-emerald-300'],
     ['lime', 'rgb(101_163_13', 'text-brand-300'],
   ] as const)('lights the %s band in its own colour', (tone, glow, eyebrow) => {

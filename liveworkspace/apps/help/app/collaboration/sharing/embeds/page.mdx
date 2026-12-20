@@ -37,8 +37,18 @@ An embed places a live copy of a <Noun /> inside another page, like a wiki, a do
   </Figure>
 </AppNote>
 
+<AppNote app="livesite">
+  <Figure app="livediagram,livedocuments,liveplanner,livehuddle,all" caption="A site sits inside a host page, with the copy-paste iframe snippet that embeds it.">
+    <EmbeddedWork product="livesite" />
+  </Figure>
+
+  <Figure app="livesite" caption="A site's pages sit inside a host page, with the copy-paste iframe snippet that embeds them.">
+    <DesignEmbeddedWork />
+  </Figure>
+</AppNote>
+
 <AppNote app="livedocuments">
-  <Figure app="livediagram,livedesign,liveplanner,livehuddle,all" caption="A document sits inside a host page, with the copy-paste iframe snippet that embeds it.">
+  <Figure app="livediagram,livedesign,liveplanner,livehuddle,all,livesite" caption="A document sits inside a host page, with the copy-paste iframe snippet that embeds it.">
     <EmbeddedWork product="livedocuments" />
   </Figure>
 
@@ -48,7 +58,7 @@ An embed places a live copy of a <Noun /> inside another page, like a wiki, a do
 </AppNote>
 
 <AppNote app="livehuddle">
-  <Figure app="livediagram,livedesign,livedocuments,liveplanner,all" caption="A space sits inside a host page, with the copy-paste iframe snippet that embeds it.">
+  <Figure app="livediagram,livedesign,livedocuments,liveplanner,all,livesite" caption="A space sits inside a host page, with the copy-paste iframe snippet that embeds it.">
     <EmbeddedWork product="livehuddle" />
   </Figure>
 
@@ -70,14 +80,14 @@ A <Per livehuddle={<><strong>Participant</strong> pass (or a legacy <strong>View
 Inside the frame, the embed:
 
 - hides the header and the tab bar, leaving a clean view,
-- keeps a small **Open in <Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" livehuddle="livehuddle" liveknowledge="liveknowledge" />** badge that opens the full share view in a new tab,
+- keeps a small **Open in <Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" livesite="livesite" livehuddle="livehuddle" liveknowledge="liveknowledge" />** badge that opens the full share view in a new tab,
 - stays in the same realtime room as any viewer, so it **live-updates**: when the <Noun /> changes, the embedded view follows along.
 
 <NotFor app="liveplanner,liveknowledge">
 
 The embed shows the <Noun /> with pan, zoom, and pinch, and hides the palette and every floating panel, leaving just the zoom controls in the bottom-right corner. It defaults to the hand (pan) tool, so a drag pans the view; an editable embed still selects and edits on click, and right-click menus work. The badge sits in the bottom-left corner. When the <Noun /> has more than one tab, a compact tab switcher beside the badge shows the current tab's name and opens a list of the tabs. It skips the "what's your name" prompt: readers join under <Per livehuddle="a guest name, the same one each time in that browser" all="a random guest name" />.
 
-One editing feature stays off inside the frame: image uploads are unavailable in an embed, so adding pictures still happens in the full editor.<ForApps app="livediagram"> An embed never shows the Session strip (Timer, Vote and Poll) either, even on an editable embed of a Workshop tab: a session is run from the full editor.</ForApps><ForApps app="livediagram,livedocuments,livedesign"> An embed also draws no [element indicators](/help/canvas/element-indicators/) (the small link, note, action and comment icons on elements): they are editor chrome, so the picture stays clean.</ForApps><ForApps app="livehuddle"> A [Timer or Stopwatch](/help/collaboration/session-tools/timer/) in an embed shows its time but no buttons: it is run from the full editor.</ForApps>
+One editing feature stays off inside the frame: image uploads are unavailable in an embed, so adding pictures still happens in the full editor.<ForApps app="livediagram"> An embed never shows the Session strip (Timer, Vote and Poll) either, even on an editable embed of a Workshop tab: a session is run from the full editor.</ForApps><ForApps app="livediagram,livedocuments,livedesign,livesite"> An embed also draws no [element indicators](/help/canvas/element-indicators/) (the small link, note, action and comment icons on elements): they are editor chrome, so the picture stays clean.</ForApps><ForApps app="livehuddle"> A [Timer or Stopwatch](/help/collaboration/session-tools/timer/) in an embed shows its time but no buttons: it is run from the full editor.</ForApps>
 
 </NotFor>
 
@@ -105,7 +115,7 @@ One editing feature stays off inside the frame: image uploads are unavailable in
   </Figure>
 </AppNote>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
   <Figure caption="Each pass's Embed menu copies either the bare embed URL or a ready-made iframe snippet.">
     <DesignShareEmbedMenu />
   </Figure>
@@ -144,7 +154,7 @@ An embed lives exactly as long as its share link. If you revoke the link, or it 
 
 ## Privacy
 
-An embed only exposes what the share link exposes: a read-only link's embed is a read-only view, and only an Editor link's embed can change the <Noun />. Anyone who can read the host page's source can also see the embed URL, so treat an editable embed like handing out the edit link itself.<ForApps app="livediagram,livedesign,livehuddle"> An embed has no way to put a name on what someone adds.</ForApps><ForApps app="livehuddle"> In livehuddle, only a Participant (or legacy Viewer) pass's embed is read-only.</ForApps>
+An embed only exposes what the share link exposes: a read-only link's embed is a read-only view, and only an Editor link's embed can change the <Noun />. Anyone who can read the host page's source can also see the embed URL, so treat an editable embed like handing out the edit link itself.<ForApps app="livediagram,livedesign,livehuddle,livesite"> An embed has no way to put a name on what someone adds.</ForApps><ForApps app="livehuddle"> In livehuddle, only a Participant (or legacy Viewer) pass's embed is read-only.</ForApps>
 
 <Tip>
   Embedding several <Noun plural /> across a wiki is a tidy way to keep them beside the docs that

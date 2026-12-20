@@ -2,6 +2,7 @@ import { AI_CREDITS_ALLOWANCE } from '@liveworkspace/marketing-site/lib/ai-credi
 import {
   lucideArrowUpDown,
   lucideGift,
+  lucideGlobe,
   lucideMessagesSquare,
   lucideShapes,
   lucideShare2,
@@ -35,7 +36,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'What is livesite?',
-        a: 'A free, real-time website builder: every page of a site laid out on one canvas, each framed by the browser, tablet or phone it is for, exported as PDF, PNG or SVG. Every site is a stack of tabs, each holding its pages, and your team can work on any of them with you live.',
+        a: 'A free, real-time website builder. Every page of a site sits on one canvas at Desktop, Tablet and Phone side by side, Theme Studio gives it a look of its own, and Publish puts it live at a free address. Your team can build it with you live.',
       },
       {
         q: 'Do I need an account to use livesite?',
@@ -44,16 +45,25 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
             No. Open the editor and start straight away, with no sign-up. Your work saves in your
             browser as you go, and pressing Share puts it online for others to join. Signing in
             (also free, with a liveworkspace account and an emailed code) keeps your sites with you
-            across devices and unlocks teams, API tokens and the AI connection. See{' '}
+            across devices, unlocks teams and API tokens, and is needed to publish a site at a
+            lasting address, so every published site has an owner. See{' '}
             <a href="/help/getting-started/guest-vs-account/">guest vs account</a>.
           </>
         ),
         aText:
-          'No. Open the editor and start straight away, with no sign-up. Your work saves in your browser as you go, and pressing Share puts it online for others to join. Signing in (also free, with a liveworkspace account and an emailed code) keeps your sites with you across devices and unlocks teams, API tokens and the AI connection. See guest vs account.',
+          'No. Open the editor and start straight away, with no sign-up. Your work saves in your browser as you go, and pressing Share puts it online for others to join. Signing in (also free, with a liveworkspace account and an emailed code) keeps your sites with you across devices, unlocks teams and API tokens, and is needed to publish a site at a lasting address, so every published site has an owner. See guest vs account.',
       },
       {
         q: 'How do I start my first site?',
-        a: `Press Start and choose what you are making: a landing page, a portfolio, a blog, a business site or an event. Begin from a blank page or one of ${TEMPLATE_COUNT} templates, and a short tour offers to show you round.`,
+        a: (
+          <>
+            Press Start a Site and choose where to begin: a blank page, one of {TEMPLATE_COUNT}{' '}
+            templates, or a livedesign wireframe whose pages become the site’s. Pick a Theme, and
+            its pages open at Desktop, Tablet and Phone. See{' '}
+            <a href="/help/getting-started/start-a-site/">start a site</a>.
+          </>
+        ),
+        aText: `Press Start a Site and choose where to begin: a blank page, one of ${TEMPLATE_COUNT} templates, or a livedesign wireframe whose pages become the site’s. Pick a Theme, and its pages open at Desktop, Tablet and Phone. See start a site.`,
       },
       {
         q: 'Does it work on my phone or tablet?',
@@ -115,7 +125,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'Is it really free?',
-        a: 'Yes. Every feature works on the free plan, with no trial and no card. Paid plans raise a few limits.',
+        a: 'Yes. Every feature of the editor works on the free plan, with no trial and no card, and a site publishes free at its own livesite.app address. Pro, the one subscription across liveworkspace, adds your own domains and raises a few limits.',
       },
       {
         q: 'Is the code open source?',
@@ -141,11 +151,20 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'What can I make with it?',
-        a: 'Websites: landing pages, portfolios, blogs, business sites and event sites, each page framed by the browser, laptop, tablet or phone it is for. Pages hold shapes, text, pictures, icons, tables and charts, and every page exports as a PDF, PNG or SVG.',
+        a: 'Websites: product and launch sites, portfolios, blogs and news, business sites, event sites and docs. A page is made of sections, a hero, your work, text, a gallery, your team or pricing, each laid out at Desktop, Tablet and Phone, and the site publishes as fast static pages.',
       },
       {
         q: 'How many templates and themes are there?',
-        a: `${TEMPLATE_COUNT} starter templates across ${TEMPLATE_CATEGORY_COUNT} categories, grouped by what you are making (landing pages, portfolios, blogs, business and events), and twenty-four themes that recolour every page in one click, including dark and multi-colour schemes. You can also build and save a colour scheme of your own.`,
+        a: (
+          <>
+            {TEMPLATE_COUNT} starter templates across {TEMPLATE_CATEGORY_COUNT} categories, grouped
+            by what you are making (landing pages, portfolios, blogs, business and events). The look
+            is yours in Theme Studio: start from a preset shown on your own home page, pair the
+            type, lock the colours you love and Shuffle the rest, and a contrast check keeps every
+            word readable. See <a href="/help/site/theme-studio/">Theme Studio</a>.
+          </>
+        ),
+        aText: `${TEMPLATE_COUNT} starter templates across ${TEMPLATE_CATEGORY_COUNT} categories, grouped by what you are making (landing pages, portfolios, blogs, business and events). The look is yours in Theme Studio: start from a preset shown on your own home page, pair the type, lock the colours you love and Shuffle the rest, and a contrast check keeps every word readable. See Theme Studio.`,
       },
       {
         q: 'Can I walk people through a site?',
@@ -164,17 +183,28 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: 'Can I lay out every page of a site?',
         a: (
           <>
-            Yes. Each page draws a browser, a laptop, a tablet or a phone round the layout you are
-            planning, and starts from a ready-made layout. Whole-site templates lay out every page,
-            from a product site to a blog. Link the pages and press Prototype to click through them,
-            or share the walk-through as a link. When it is agreed,{' '}
-            <a href="/help/pages/wireframe-pages/inspect/">Inspect</a> shows whoever builds it every
-            size, gap, colour and font, ready to copy as CSS. See{' '}
-            <a href="/help/pages/wireframe-pages/">site pages</a>.
+            Yes. Each page is a route, such as /menu or /journal/*, drawn at Desktop 1280, Tablet
+            834 and Phone 390 in one row. Edit any of the three and the others follow; a style set
+            at a smaller breakpoint stays there, marked with a dot, until you clear it. See{' '}
+            <a href="/help/site/pages-and-routes/">pages and routes</a> and{' '}
+            <a href="/help/site/breakpoints-and-overrides/">breakpoints and overrides</a>.
           </>
         ),
         aText:
-          'Yes. Each page draws a browser, a laptop, a tablet or a phone round the layout you are planning, and starts from a ready-made layout. Whole-site templates lay out every page, from a product site to a blog. Link the pages and press Prototype to click through them, or share the walk-through as a link. When it is agreed, Inspect shows whoever builds it every size, gap, colour and font, ready to copy as CSS. See site pages.',
+          'Yes. Each page is a route, such as /menu or /journal/*, drawn at Desktop 1280, Tablet 834 and Phone 390 in one row. Edit any of the three and the others follow; a style set at a smaller breakpoint stays there, marked with a dot, until you clear it. See pages and routes and breakpoints and overrides.',
+      },
+      {
+        q: 'Can I fill a site from my other apps?',
+        a: (
+          <>
+            Yes. Connect livedocuments articles as a blog or news, a liveknowledge knowledgebase as
+            the site’s docs, a liveplanner form whose answers land in its sheet, or a livedesign
+            design. Change the source and the published site follows. See{' '}
+            <a href="/help/site/connected-content/">connected content</a>.
+          </>
+        ),
+        aText:
+          'Yes. Connect livedocuments articles as a blog or news, a liveknowledge knowledgebase as the site’s docs, a liveplanner form whose answers land in its sheet, or a livedesign design. Change the source and the published site follows. See connected content.',
       },
       {
         q: 'Can I organise a big site?',
@@ -217,6 +247,76 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     ],
   },
   {
+    id: 'publishing',
+    title: 'Publishing',
+    blurb: 'Your site live, at its own address.',
+    icon: lucideGlyph(lucideGlobe, ICON),
+    items: [
+      {
+        q: 'How do I publish my site?',
+        a: (
+          <>
+            Press Publish. The panel shows it building, checking and publishing, and the site goes
+            live at its own free address on livesite.app, over HTTPS. Publish again whenever you
+            change it, or Unpublish to take it down. See{' '}
+            <a href="/help/publishing/publish-your-site/">publish your site</a>.
+          </>
+        ),
+        aText:
+          'Press Publish. The panel shows it building, checking and publishing, and the site goes live at its own free address on livesite.app, over HTTPS. Publish again whenever you change it, or Unpublish to take it down. See publish your site.',
+      },
+      {
+        q: 'Can I use my own domain?',
+        a: (
+          <>
+            Yes, with Pro. Add the domain in the Publish panel, which shows the DNS record to add at
+            your registrar. Once it points at livesite the site goes live there, with HTTPS set up
+            for you, and a wrong record is explained in plain words. See{' '}
+            <a href="/help/publishing/custom-domains/">custom domains</a>.
+          </>
+        ),
+        aText:
+          'Yes, with Pro. Add the domain in the Publish panel, which shows the DNS record to add at your registrar. Once it points at livesite the site goes live there, with HTTPS set up for you, and a wrong record is explained in plain words. See custom domains.',
+      },
+      {
+        q: 'How fast are published sites?',
+        a: (
+          <>
+            Fast by default. A published site is plain static pages served from Cloudflare, with
+            none of the editor’s code in them, and the speed checks show every page’s weight and its
+            Core Web Vitals. See <a href="/help/publishing/speed/">speed</a>.
+          </>
+        ),
+        aText:
+          'Fast by default. A published site is plain static pages served from Cloudflare, with none of the editor’s code in them, and the speed checks show every page’s weight and its Core Web Vitals. See speed.',
+      },
+      {
+        q: 'Will search engines find my site?',
+        a: (
+          <>
+            Every page has its own title and description, the site has a sitemap, and each page has
+            a social card, so a shared link shows what it is. See{' '}
+            <a href="/help/publishing/seo/">SEO</a>.
+          </>
+        ),
+        aText:
+          'Every page has its own title and description, the site has a sitemap, and each page has a social card, so a shared link shows what it is. See SEO.',
+      },
+      {
+        q: 'What if a published site breaks the rules?',
+        a: (
+          <>
+            Every published site carries a Report link. Reports reach our moderation, and a site
+            that breaks the Terms of Use is taken down. See{' '}
+            <a href="/help/publishing/reporting-a-site/">reporting a site</a>.
+          </>
+        ),
+        aText:
+          'Every published site carries a Report link. Reports reach our moderation, and a site that breaks the Terms of Use is taken down. See reporting a site.',
+      },
+    ],
+  },
+  {
     id: 'working-together',
     title: 'Working together',
     blurb: 'Real-time collaboration and teams.',
@@ -236,7 +336,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Can I set up a team with shared sites?',
-        a: 'Yes, once you sign in. Create a team from the Explorer, invite people by email or a join link, and everyone gets a shared library of designs. Teams have Admin and Member roles: admins manage people and roles from the team’s page, with an Audit Log of what changed, and everyone else just gets to work.',
+        a: 'Yes, once you sign in. Create a team from the Explorer, invite people by email or a join link, and everyone gets a shared folder of sites. Teams have Admin and Member roles: admins manage people and roles from the team’s page, with an Audit Log of what changed, and everyone else just gets to work.',
       },
       {
         q: 'Can I follow what someone else is looking at?',

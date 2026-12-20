@@ -36,6 +36,7 @@ liveworkspace/apps/help/editions/livedesign/lib/featureIcons.tsx
 liveworkspace/apps/help/editions/livediagram/lib/featureIcons.tsx
 liveworkspace/apps/help/editions/livedocuments/lib/featureIcons.tsx
 liveworkspace/apps/help/editions/livehuddle/lib/featureIcons.tsx
+liveworkspace/apps/help/editions/livesite/lib/featureIcons.tsx
 liveworkspace/apps/site/app/telemetry/livedesign/catalogue/features.ts
 liveworkspace/apps/site/app/telemetry/livedesign/event-explanations.ts
 liveworkspace/apps/site/app/telemetry/livediagram/catalogue/content.ts

@@ -13,7 +13,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Palette Settings',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'arrows',
@@ -23,7 +23,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Everyday Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'arrow-styles',
@@ -34,7 +34,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/arrows',
     parentSlug: 'arrows',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'arrow-to-arrow',
@@ -44,7 +44,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/arrows',
     parentSlug: 'arrows',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'avoiding-elements',
@@ -55,7 +55,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/arrows',
     parentSlug: 'arrows',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'curve-and-elbow-handles',
@@ -65,7 +65,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/arrows',
     parentSlug: 'arrows',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'auto-attach-arrows',
@@ -75,7 +75,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Palette Settings',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'badges-and-step-numbers',
@@ -86,7 +86,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Page Blocks',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { group: 'Workshop Kits' },
     },
@@ -127,7 +127,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Page Blocks',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { group: 'Workshop Kits' },
     },
@@ -142,7 +142,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Everyday Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'concept-graphics',
@@ -154,7 +154,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Page Blocks',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { group: 'Diagram Kits' },
     },
@@ -168,7 +168,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/concept-graphics',
     parentSlug: 'concept-graphics',
-    apps: ['livedocuments', 'livedesign'],
+    apps: ['livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'timeline-rail',
@@ -180,7 +180,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/concept-graphics',
     parentSlug: 'concept-graphics',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'devices',
@@ -191,7 +191,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Everyday Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'embed-elements',
@@ -203,7 +203,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Page Blocks',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { group: 'Workshop Kits' },
     },
@@ -218,7 +218,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/embed-elements',
     parentSlug: 'embed-elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'icons',
@@ -229,7 +229,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Everyday Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'library',
@@ -241,7 +241,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Everyday Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'panel-opacity',
@@ -251,7 +251,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Palette Settings',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'pointer-notes',
@@ -262,7 +262,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Page Blocks',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { group: 'Workshop Kits' },
     },
@@ -275,7 +275,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Palette Settings',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'shapes',
@@ -286,7 +286,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Everyday Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'shape-markers',
@@ -296,7 +296,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/shapes',
     parentSlug: 'shapes',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'style-presets',
@@ -307,7 +307,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/shapes',
     parentSlug: 'shapes',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'stacks',
@@ -318,7 +318,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Page Blocks',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { group: 'Diagram Kits' },
     },
@@ -332,7 +332,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Everyday Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'technology',
@@ -344,7 +344,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Everyday Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'brands',
@@ -356,7 +356,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Everyday Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'toolbar-layout',
@@ -367,7 +367,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Palette Settings',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'tools',
@@ -378,7 +378,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Everyday Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'checklists',
@@ -388,7 +388,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools',
     parentSlug: 'tools',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'code-blocks',
@@ -399,7 +399,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools',
     parentSlug: 'tools',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'data-elements',
@@ -410,7 +410,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools',
     parentSlug: 'tools',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'bar-and-line-charts',
@@ -422,7 +422,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools/data-elements',
     parentSlug: 'data-elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'live-data',
@@ -434,7 +434,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools/data-elements',
     parentSlug: 'data-elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'legend',
@@ -445,7 +445,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools/data-elements',
     parentSlug: 'data-elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'pie-chart',
@@ -456,7 +456,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools/data-elements',
     parentSlug: 'data-elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'progress-elements',
@@ -466,7 +466,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools/data-elements',
     parentSlug: 'data-elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'rating',
@@ -476,7 +476,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools/data-elements',
     parentSlug: 'data-elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'drawing',
@@ -488,11 +488,12 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools',
     parentSlug: 'tools',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { title: 'Drawing and Sketch' },
       livedocuments: { title: 'Drawing with the Polygon' },
       livedesign: { title: 'Drawing with the Polygon' },
+      livesite: { title: 'Drawing with the Polygon' },
     },
   },
   {
@@ -504,7 +505,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools',
     parentSlug: 'tools',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'sticky-notes',
@@ -514,7 +515,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools',
     parentSlug: 'tools',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'tables',
@@ -525,7 +526,7 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette/tools',
     parentSlug: 'tools',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'write',
@@ -537,6 +538,6 @@ export const articles: Article[] = [
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Everyday Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
 ];

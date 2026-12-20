@@ -6,10 +6,21 @@ import {
   PresenceSelection,
 } from '@liveworkspace/help-site/art/illustrations/collaboration';
 import { ReleaseHold } from '@liveworkspace/help-site/art/illustrations/release-hold';
-import { LiveCursors as DesignLiveCursors, PresenceSelection as DesignPresenceSelection } from '@/editions/livedesign/components/illustrations/collaboration';
-import { DocumentPresence, PresenceSelection as DocumentsPresenceSelection, ReleaseHold as DocumentsReleaseHold } from '@/editions/livedocuments/components/illustrations/presence';
+import {
+  LiveCursors as DesignLiveCursors,
+  PresenceSelection as DesignPresenceSelection,
+} from '@/editions/livedesign/components/illustrations/collaboration';
+import {
+  DocumentPresence,
+  PresenceSelection as DocumentsPresenceSelection,
+  ReleaseHold as DocumentsReleaseHold,
+} from '@/editions/livedocuments/components/illustrations/presence';
 import { LiveCursors as PlannerLiveCursors } from '@/editions/liveplanner/components/illustrations/presence';
-import { SpacePresence, ReleaseHold as HuddleReleaseHold, PresenceSelection as HuddlePresenceSelection } from '@/editions/livehuddle/components/illustrations/presence';
+import {
+  SpacePresence,
+  ReleaseHold as HuddleReleaseHold,
+  PresenceSelection as HuddlePresenceSelection,
+} from '@/editions/livehuddle/components/illustrations/presence';
 
 export const metadata = helpMetadata({
   title: 'Live Presence',
@@ -27,10 +38,11 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("live-presence")}
 >
 
-Open a <Noun /> with other people and it comes alive. Everyone sees each other's changes as they happen, and can tell at a glance who is around and what they are working on. Nothing needs setting up: as soon as two or more people are in a shared <Noun />, presence just appears.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> Everyone sees each other move, select, and edit in real time, so it feels like working at the same <Per livediagram="whiteboard" livedocuments="whiteboard" livedesign="desk" livehuddle="whiteboard" />.</ForApps>
+Open a <Noun /> with other people and it comes alive. Everyone sees each other's changes as they happen, and can tell at a glance who is around and what they are working on. Nothing needs setting up: as soon as two or more people are in a shared <Noun />, presence just appears.<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesite"> Everyone sees each other move, select, and edit in real time, so it feels like working at the same <Per livediagram="whiteboard" livedocuments="whiteboard" livedesign="desk" livesite="desk" livehuddle="whiteboard" />.</ForApps>
 
 <AppNote app="liveknowledge">
-  In liveknowledge, the tabs here are a Knowledgebase's pages. The initials of who is on a page sit on its row in the page tree, and **Go to Tab** in Collaborators opens that person's page.
+  In liveknowledge, the tabs here are a Knowledgebase's pages. The initials of who is on a page sit
+  on its row in the page tree, and **Go to Tab** in Collaborators opens that person's page.
 </AppNote>
 
 ## Live Cursors
@@ -49,23 +61,45 @@ If a cursor or its name is in the way of what you want to see, move your pointer
   the card rings and cell outlines described below do that job there.
 </AppNote>
 
-<Figure app="livediagram,all" caption="Live cursors carry each person's name and colour, and each tab shows the initials of who is on it.">
+<Figure
+  app="livediagram,all"
+  caption="Live cursors carry each person's name and colour, and each tab shows the initials of who is on it."
+>
   <LiveCursors />
 </Figure>
 
-<Figure app="livedesign" caption="Everyone in a design sees each other's live cursors on its pages, and each tab shows the initials of who is on it.">
+<Figure
+  app="livedesign"
+  caption="Everyone in a design sees each other's live cursors on its pages, and each tab shows the initials of who is on it."
+>
   <DesignLiveCursors />
 </Figure>
 
-<Figure app="livedocuments" caption="Live cursors, selections and the presence stack on the tab show who is in the document.">
+<Figure
+  app="livesite"
+  caption="Everyone in a site sees each other's live cursors on its pages, and each tab shows the initials of who is on it."
+>
+  <DesignLiveCursors />
+</Figure>
+
+<Figure
+  app="livedocuments"
+  caption="Live cursors, selections and the presence stack on the tab show who is in the document."
+>
   <DocumentPresence />
 </Figure>
 
-<Figure app="liveplanner" caption="Live cursors carry each person's name and colour over the board, a card someone has selected wears their colour, and the open tab shows who is on it.">
+<Figure
+  app="liveplanner"
+  caption="Live cursors carry each person's name and colour over the board, a card someone has selected wears their colour, and the open tab shows who is on it."
+>
   <PlannerLiveCursors />
 </Figure>
 
-<Figure app="livehuddle" caption="Everyone in a Space at once: Aria and Jae's cursors as they build, Mara walking in, and their faces on the Virtual Office tab.">
+<Figure
+  app="livehuddle"
+  caption="Everyone in a Space at once: Aria and Jae's cursors as they build, Mara walking in, and their faces on the Virtual Office tab."
+>
   <SpacePresence />
 </Figure>
 
@@ -73,12 +107,25 @@ If a cursor or its name is in the way of what you want to see, move your pointer
 
 When someone moves something, you see it move as they do, and it settles where they let go.<NotFor app="liveplanner"> The same goes for dragging, resizing or reshaping<NotFor app="livehuddle">, with any arrows attached to it following along</NotFor>. If they press Escape halfway, it simply goes back.</NotFor><ForApps app="liveplanner"> Cards they move and fields they change update on your screen as they go.</ForApps>
 
-<AppNote app="livediagram,livedesign">
-  Editors can move anything, Participants any <Per livediagram="sticky note, image or mind-map node" livedesign="sticky or image" all="sticky note, image or mind-map node" /> plus what they added themselves, and Viewers nothing.
+<AppNote app="livediagram,livedesign,livesite">
+  Editors can move anything, Participants any{' '}
+  <Per
+    livediagram="sticky note, image or mind-map node"
+    livedesign="sticky or image"
+    livesite="sticky or image"
+    all="sticky note, image or mind-map node"
+  />{' '}
+  plus what they added themselves, and Viewers nothing.
 </AppNote>
 
 <AppNote app="livedocuments,livehuddle">
-  Only Editors move things: Participants and Viewers <Per livedocuments="move nothing" livehuddle="walk, and use the room's pieces instead" all="move nothing" />.
+  Only Editors move things: Participants and Viewers{' '}
+  <Per
+    livedocuments="move nothing"
+    livehuddle="walk, and use the room's pieces instead"
+    all="move nothing"
+  />
+  .
 </AppNote>
 
 ## Who Is Here, and Where
@@ -98,7 +145,7 @@ Click any avatar on a tab, or the **+N** badge when a tab is busy, to open **Col
 - Each person shows their name, their role when it is known, whether they are online, away or offline, and how long ago they were last active.
 - **Hide Participant Cursors**, at the foot of Collaborators, stops showing everyone else's cursor and name on your screen, for when a busy session gets distracting. Avatars and Follow stay, and others still see your cursor. It is the same switch as in **Settings**, under **Collaborate**, and it is remembered in this browser only.
 
-<ForApps app="livediagram,livedocuments,livedesign,livehuddle">
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesite">
 
 **Follow** beside someone makes your view follow theirs (it changes to **Stop Following** while you do). See [Following someone](/help/canvas/follow-along/) for how it works.<ForApps app="livediagram,livehuddle"> The buttons to hand out the [facilitator](/help/collaboration/facilitator/) role live here too, on each person's row.</ForApps>
 
@@ -130,6 +177,7 @@ When someone nudges you:
 - If the Space is on a tab in the background, your computer shows a desktop notification, "Sam nudged you in Weekly Standup". Clicking it brings the tab back and goes to them.
 
 Desktop notifications need your browser's permission, which is only ever asked when you press something: the **Desktop Notifications** switch in **Settings** (beside **Join and Leave Sounds**), or the one-time offer the first time you nudge or are nudged. If your browser blocks notifications, Settings says so, and the sound and the note still work. On **Do Not Disturb** a nudge still shows its note, silently and with no desktop notification.
+
 </AppNote>
 
 ## Seeing What Others Are Working On
@@ -138,21 +186,33 @@ When someone selects something, you can tell, and it is gently locked for everyo
 
 <NotFor app="liveplanner,liveknowledge">
 
-A small disc with their initials appears on the element's top-left corner, so you always know what a teammate is working on. While an <Per livediagram="Editor or Participant" livedocuments="Editor or Participant" livedesign="Editor or Participant" livehuddle="Editor" all="Editor or Participant" /> has it selected, that element is locked for everyone else.<NotFor app="livehuddle"> A Viewer's selection only shows the disc.</NotFor> If they select several elements, every one of them is locked, not just the one they clicked. Letting go does not free an element quite at once: while the change they just made is still being saved (a moment, and never more than about 10 seconds if the save keeps failing) it stays locked, so nobody's edit is lost. Otherwise it frees up again as soon as they click away. When you zoom far out, the discs hide until you zoom back in.
+A small disc with their initials appears on the element's top-left corner, so you always know what a teammate is working on. While an <Per livediagram="Editor or Participant" livedocuments="Editor or Participant" livedesign="Editor or Participant" livesite="Editor or Participant" livehuddle="Editor" all="Editor or Participant" /> has it selected, that element is locked for everyone else.<NotFor app="livehuddle"> A Viewer's selection only shows the disc.</NotFor> If they select several elements, every one of them is locked, not just the one they clicked. Letting go does not free an element quite at once: while the change they just made is still being saved (a moment, and never more than about 10 seconds if the save keeps failing) it stays locked, so nobody's edit is lost. Otherwise it frees up again as soon as they click away. When you zoom far out, the discs hide until you zoom back in.
 
-<Figure app="livediagram,all" caption="A teammate's selection is badged with their initials and gently locked to them while they edit.">
+<Figure
+  app="livediagram,all"
+  caption="A teammate's selection is badged with their initials and gently locked to them while they edit."
+>
   <PresenceSelection />
 </Figure>
 
-<Figure app="livedesign" caption="A teammate's selection is outlined in their colour and badged with their initials while they edit it.">
+<Figure
+  app="livedesign,livesite"
+  caption="A teammate's selection is outlined in their colour and badged with their initials while they edit it."
+>
   <DesignPresenceSelection />
 </Figure>
 
-<Figure app="livedocuments" caption="A teammate's selection is outlined in their colour and badged with their initial.">
+<Figure
+  app="livedocuments"
+  caption="A teammate's selection is outlined in their colour and badged with their initial."
+>
   <DocumentsPresenceSelection />
 </Figure>
 
-<Figure app="livehuddle" caption="Jae has the meeting table: its outline in Jae's colour with Jae's initial, held for Jae while they work on it.">
+<Figure
+  app="livehuddle"
+  caption="Jae has the meeting table: its outline in Jae's colour with Jae's initial, held for Jae while they work on it."
+>
   <HuddlePresenceSelection />
 </Figure>
 
@@ -196,15 +256,24 @@ When that happens, it can be freed:
 </Step>
 <Step n={3}>Choose that row. The element frees up for everyone straight away.</Step>
 
-<Figure app="livediagram,livedesign,liveplanner,all" caption="Right-clicking an element a teammate is holding opens the In use menu, naming whose hold you would release.">
+<Figure
+  app="livediagram,livedesign,liveplanner,all,livesite"
+  caption="Right-clicking an element a teammate is holding opens the In use menu, naming whose hold you would release."
+>
   <ReleaseHold />
 </Figure>
 
-<Figure app="livedocuments" caption="Right-click an element someone is holding to release their hold.">
+<Figure
+  app="livedocuments"
+  caption="Right-click an element someone is holding to release their hold."
+>
   <DocumentsReleaseHold />
 </Figure>
 
-<Figure app="livehuddle" caption="Right-click a held piece and choose Release Jae's Hold to free it.">
+<Figure
+  app="livehuddle"
+  caption="Right-click a held piece and choose Release Jae's Hold to free it."
+>
   <HuddleReleaseHold />
 </Figure>
 
@@ -220,7 +289,7 @@ When that happens, it can be freed:
   holder's notification reads "The facilitator freed an element you were holding".
 </AppNote>
 
-<AppNote app="livedesign,livedocuments">
+<AppNote app="livedesign,livedocuments,livesite">
   **Who can do it.** Any Editor can. Participants and Viewers can't free a hold: for them,
   right-clicking a locked element opens their usual short menu, without **Edit Text** while someone
   else holds it.
@@ -243,7 +312,11 @@ Agents are listed in Collaborators, but they are not counted as people.
 
 <ForApps app="livediagram,livedocuments,livedesign">
 
-**Shared Laser Pointer.** The [Laser Pointer](/help/selection-modes/laser/) is built for <Per livediagram="presenting together" livedocuments="presenting together" livedesign="walking people through a design together" all="presenting together" />: when you draw with it, everyone on the same tab sees your glowing trail in real time<ForApps app="livedocuments">, drawn with the width, colour and effect you set in its **Laser** panel</ForApps>, then it fades away. It is perfect for "look over here" without changing anything on the canvas.
+**Shared Laser Pointer.** The [Laser Pointer](/help/selection-modes/laser/) is built for <Per livediagram="presenting together" livedocuments="presenting together" livedesign="walking people through a design together" livesite="walking people through a site together" all="presenting together" />: when you draw with it, everyone on the same tab sees your glowing trail in real time<ForApps app="livedocuments">, drawn with the width, colour and effect you set in its **Laser** panel</ForApps>, then it fades away. It is perfect for "look over here" without changing anything on the canvas.
+
+</ForApps><ForApps app="livesite">
+
+**Shared Laser Pointer.** The [Laser Pointer](/help/selection-modes/laser/) is built for <Per livediagram="presenting together" livedocuments="presenting together" livesite="walking people through a site together" all="presenting together" />: when you draw with it, everyone on the same tab sees your glowing trail in real time<ForApps app="livedocuments">, drawn with the width, colour and effect you set in its **Laser** panel</ForApps>, then it fades away. It is perfect for "look over here" without changing anything on the canvas.
 
 </ForApps>
 

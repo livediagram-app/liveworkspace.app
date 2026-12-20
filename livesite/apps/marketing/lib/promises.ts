@@ -19,7 +19,7 @@ export const PROMISES: readonly Promise[] = [
   {
     id: 'no-account',
     title: 'No Account Needed',
-    line: 'Open the editor and start. Sign in later, only if you want to sync.',
+    line: 'Open the editor and start building. Sign in when you publish, so your site has an owner.',
   },
   {
     id: 'open-source',

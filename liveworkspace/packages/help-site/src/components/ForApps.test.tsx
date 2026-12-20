@@ -36,7 +36,7 @@ describe('ForApps and NotFor', () => {
     expect(html('liveknowledge')).toBe('<p>Move it.</p>');
     expect(html('livediagram')).toBe('<p>Move it to another one.</p>');
     expect(html('all')).toBe(
-      '<p>Move it<span data-lens-for="livediagram liveplanner livedocuments livedesign livehuddle"> to another one</span>.</p>',
+      '<p>Move it<span data-lens-for="livediagram liveplanner livedocuments livedesign livehuddle livesite"> to another one</span>.</p>',
     );
   });
 

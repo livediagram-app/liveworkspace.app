@@ -4,7 +4,7 @@ import { capBandBaselineY } from '@liveworkspace/icons';
 import { Avatar as CanvasAvatar } from './feature-art/canvas-parts';
 import { Avatar as ModeAvatar } from './feature-art/mode-parts';
 import { CursorMark } from './hero-cursor';
-import { TogetherBoard } from './hero-together-board';
+import { Avatar as SceneAvatar } from './site-scene/scene-chrome';
 
 // The feature art's initials discs centre their letters' cap band, not a guessed offset
 // (docs/specs/004-interface-design/optical-alignment.md "SVG text centres on its cap band too"); the Sites audit read
@@ -27,22 +27,13 @@ describe('the feature art’s initials discs', () => {
     expect(textY(mode)).toBeCloseTo(capBandBaselineY(30, 4 * 0.95), 5);
   });
 
-  it('set the hero thread discs, its badge, its name tag and the cursor badges the same way', () => {
-    const svg = renderToStaticMarkup(<TogetherBoard />);
-    const disc =
-      /<circle cx="[\d.]+" cy="([\d.]+)" r="9"[^>]*><\/circle><text x="[\d.]+" y="([\d.]+)"[^>]*>(TM|JR|1)<\/text>/g;
-    const discs = [...svg.matchAll(disc)];
-    expect(discs.map((m) => m[3])).toEqual(['1', 'JR', 'TM']);
-    for (const m of discs) {
-      const size = m[3] === '1' ? 9 : 7.5;
-      expect(Number(m[2])).toBeCloseTo(capBandBaselineY(Number(m[1]), size), 5);
-    }
-    // The picture's name tag: a 12-high tag above the picture.
-    const tag =
-      /<rect x="[\d.]+" y="([\d.]+)" width="20" height="12"[^>]*><\/rect><text[^>]* y="([\d.]+)"[^>]*>JR<\/text>/.exec(
-        svg,
-      )!;
-    expect(Number(tag[2])).toBeCloseTo(capBandBaselineY(Number(tag[1]) + 6, 7.5), 5);
+  it('set the scenes’ avatar discs and the cursor badges the same way', () => {
+    const scene = renderToStaticMarkup(
+      <svg>
+        <SceneAvatar x={10} y={20} r={13} initials="SW" color="#7c3aed" />
+      </svg>,
+    );
+    expect(textY(scene)).toBeCloseTo(capBandBaselineY(0, 13 * 0.78), 5);
     for (const badge of ['initials', 'name', 'wide-name'] as const) {
       const cursor = renderToStaticMarkup(
         <svg>

@@ -1,5 +1,5 @@
-// Marketing breadcrumb bar. The trail itself — home-icon root, chevron
-// separators, truncating labels — is BreadcrumbTrail in @livesite/ui, shared
+// Marketing breadcrumb bar. The trail itself (home-icon root, chevron
+// separators, truncating labels) is BreadcrumbTrail in @livesite/ui, shared
 // with the help centre so the two surfaces read consistently. This file owns
 // the bar around it: a subtle full-width bar at marketing's own width, not
 // sticky. Structured data is emitted separately via BreadcrumbJsonLd, so this

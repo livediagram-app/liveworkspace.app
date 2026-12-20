@@ -4,23 +4,23 @@ import { MockText } from '@liveworkspace/marketing-site/components/MockText';
 import type { CSSProperties, ReactNode } from 'react';
 
 // livesite's work on the front door (liveworkspace/docs/specs/010-site/site.md "The front door"), in its section's
-// place for a tour until livesite's tour is cut: a café's site being built in the editor. The home page at two
-// breakpoints side by side, Desktop and Phone, the same sections reflowed; the hero's heading selected, with Kai
-// editing it. Drawn on a 640-wide grid in `em` (the screen's font size is a 64th of the window's width, so 1em is 10
+// place for a tour until livesite's tour is cut: a bakery's site being built in the editor, the same Harbour & Hearth
+// the livesite marketing site builds. The home page at two of its breakpoints side by side, Desktop and Phone, the
+// same sections reflowed down to the order band; the hero's heading selected, with Kai editing it. Drawn on a 640-wide grid in `em` (the screen's font size is a 64th of the window's width, so 1em is 10
 // design pixels) and scales as one picture. Decorative: the window is one image to assistive tech, named by its label,
 // and every word inside is drawn from an attribute (MockText).
 
 const SCREEN: CSSProperties = { fontSize: 'calc(100cqw / 64)' };
 
-const NAME = 'Harbour Café';
+const NAME = 'Harbour & Hearth';
 const LABEL =
-  'A café’s website being built in livesite: its home page at Desktop and Phone side by side, with Kai editing the heading';
+  'A bakery’s website being built in livesite: its home page at Desktop and Phone side by side, with Kai editing the heading';
 
 // The site's pages, in its nav.
 const NAV = ['Menu', 'Visit', 'Journal'];
 
-// The section under the hero: what the café serves.
-const DISHES = ['Breakfast', 'Lunch', 'Cakes'];
+// The section under the hero: what the bakery bakes.
+const DISHES = ['Loaves', 'Pastries', 'Coffee'];
 
 // Who else is in the site, as the bar's stack of initials.
 const PEOPLE = [
@@ -173,14 +173,14 @@ function DesktopPage() {
           ))}
         </span>
         <span className="rounded-full bg-cyan-700 px-[0.9em] py-[0.45em] text-[0.8em] leading-none font-semibold text-white dark:bg-cyan-400 dark:text-slate-950">
-          <MockText text="Book a Table" />
+          <MockText text="Order Ahead" />
         </span>
       </span>
       <span className="grid grid-cols-[1fr_1fr] items-center gap-[1.6em] px-[1.6em] pt-[2.6em] pb-[1.6em]">
         <span className="flex flex-col gap-[0.8em]">
           <Selected>
             <MockText
-              text="Coffee by the water"
+              text="Bread baked by the water"
               className="block text-[2em] leading-[1.05] font-bold tracking-tight text-slate-900 dark:text-white"
             />
           </Selected>
@@ -198,6 +198,19 @@ function DesktopPage() {
         {DISHES.map((dish) => (
           <Dish key={dish} name={dish} />
         ))}
+      </span>
+      {/* The order band, in the site's deep cyan, where the page runs off the canvas. */}
+      <span className="mx-[1.6em] mt-[1.2em] flex items-center justify-between gap-[1em] rounded-[0.6em] bg-cyan-800 px-[1.4em] py-[1.1em] dark:bg-cyan-900">
+        <span className="flex flex-col gap-[0.45em]">
+          <MockText
+            text="Order for Saturday"
+            className="text-[1.1em] leading-none font-bold text-white"
+          />
+          <span className="h-[0.4em] w-[12em] rounded-full bg-white/40" />
+        </span>
+        <span className="rounded-full bg-white px-[0.9em] py-[0.45em] text-[0.8em] leading-none font-semibold text-cyan-900">
+          <MockText text="Order Ahead" />
+        </span>
       </span>
     </span>
   );
@@ -218,12 +231,12 @@ function PhonePage() {
       <Harbour className="mx-[0.9em] h-[6.5em] rounded-[0.5em]" />
       <span className="flex flex-col gap-[0.6em] px-[0.9em] pt-[0.9em]">
         <MockText
-          text="Coffee by the water"
+          text="Bread baked by the water"
           className="block text-[1.35em] leading-[1.05] font-bold tracking-tight text-slate-900 dark:text-white"
         />
         <span className="h-[0.4em] w-full rounded-full bg-slate-200 dark:bg-slate-700" />
         <span className="rounded-full bg-cyan-700 py-[0.5em] text-center text-[0.75em] leading-none font-semibold text-white dark:bg-cyan-400 dark:text-slate-950">
-          <MockText text="Book a Table" />
+          <MockText text="Order Ahead" />
         </span>
       </span>
       <span className="flex flex-col gap-[0.6em] px-[0.9em] pt-[0.9em]">
@@ -282,7 +295,7 @@ export function SiteScene() {
               <PhonePage />
             </span>
           </span>
-          <Kai style={{ left: '31%', top: '34%' }} />
+          <Kai style={{ left: '22%', top: '37%' }} />
         </div>
       </div>
     </BrowserWindow>

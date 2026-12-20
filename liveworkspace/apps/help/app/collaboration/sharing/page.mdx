@@ -23,7 +23,7 @@ Sharing turns a <Noun /> into something other people can open. A share link lets
 
 ## Opening the Share Dialog
 
-Press **Share** at the top right of the editor. You can also reach it from the [command palette](/help/tips-and-tricks/command-palette/) or from a <Noun />'s menu in the Explorer.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> In the command palette, search "Share <Per livediagram="Canvas" livedocuments="Document" livedesign="Design" livehuddle="Space" />".</ForApps>
+Press **Share** at the top right of the editor. You can also reach it from the [command palette](/help/tips-and-tricks/command-palette/) or from a <Noun />'s menu in the Explorer.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> In the command palette, search "Share <Per livediagram="Canvas" livedocuments="Document" livedesign="Design" livesite="Site" livehuddle="Space" />".</ForApps><ForApps app="livesite"> In the command palette, search "Share <Per livediagram="Canvas" livedocuments="Document" livesite="Site" livehuddle="Space" />".</ForApps>
 
 <NotFor app="liveplanner,liveknowledge">
 
@@ -35,7 +35,7 @@ The word **Share** wears the <Noun />'s colour for who can open it: green while 
 
 <NotFor app="liveknowledge">
 
-The <Noun />'s owner, and every member of the [team](/help/collaboration/teams/) whose library holds it, manage its links.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> Someone who opened your <Noun /> through a link doesn't see **Share**; they get a **Copy** button instead, which makes their own copy (see [<Per livedesign="Share, Copy and Your Account" livehuddle="Share, Copy and Your Account" all="The Top Corners" />](/help/user-interface/title-bar/#share-or-copy)).</ForApps><ForApps app="liveplanner"> In liveplanner, someone who opened your plan through a link can't manage its links.</ForApps>
+The <Noun />'s owner, and every member of the [team](/help/collaboration/teams/) whose library holds it, manage its links.<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesite"> Someone who opened your <Noun /> through a link doesn't see **Share**; they get a **Copy** button instead, which makes their own copy (see [<Per livedesign="Share, Copy and Your Account" livesite="Share, Copy and Your Account" livehuddle="Share, Copy and Your Account" all="The Top Corners" />](/help/user-interface/title-bar/#share-or-copy)).</ForApps><ForApps app="liveplanner"> In liveplanner, someone who opened your plan through a link can't manage its links.</ForApps>
 
 </NotFor>
 
@@ -55,7 +55,7 @@ The dialog draws every link as a **pass**, a ticket that lets whoever holds it i
 
 Under **Issue a pass**, <Per livehuddle={<>the role card starts on <strong>Participant</strong>, the pass most meetings want. Press it to pick the other role it unfolds</>} all="press the role card and pick what the pass lets people do from the three roles it unfolds" />, then press **Create Pass**. The link is created and copied in one go, ready to paste. The role is printed on the coloured band across the pass's top.
 
-The line under the dialog's title always tells you who can get in right now: **Private** while only you can open it, **Shared** once <Per livediagram="a pass is live on a canvas outside a team" all="any pass is live" />, **Team** while it sits in a team's library<ForApps app="livediagram,livedesign"> (with a count of any live passes)</ForApps>, and **Public** while it is listed in the [Community](/help/collaboration/sharing/community/).
+The line under the dialog's title always tells you who can get in right now: **Private** while only you can open it, **Shared** once <Per livediagram="a pass is live on a canvas outside a team" all="any pass is live" />, **Team** while it sits in a team's library<ForApps app="livediagram,livedesign,livesite"> (with a count of any live passes)</ForApps>, and **Public** while it is listed in the [Community](/help/collaboration/sharing/community/).
 
 </NotFor>
 
@@ -69,9 +69,9 @@ A **Participant** pass lets them take part without reshaping the board. They add
 
 </AppNote>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
 
-A **Participant** pass lets them take part without reshaping the design. They add stickies, text and images, undo and redo their own changes, write on anything (a table's cells included), move and resize stickies and images, recolour stickies, swap an image's picture, [comment](/help/collaboration/comments/) and send reactions. They can delete what they added, nothing else of other people's, and they cannot add or remove tabs, or move or restyle other people's shapes. Their palette has one category, **Participate**, holding just what they can add, and the selection modes they need: Select, Hand, Laser, Spotlight and Zen. It is the pass to hand a team for a review or a retrospective.
+A **Participant** pass lets them take part without reshaping the <Noun />. They add stickies, text and images, undo and redo their own changes, write on anything (a table's cells included), move and resize stickies and images, recolour stickies, swap an image's picture, [comment](/help/collaboration/comments/) and send reactions. They can delete what they added, nothing else of other people's, and they cannot add or remove tabs, or move or restyle other people's shapes. Their palette has one category, **Participate**, holding just what they can add, and the selection modes they need: Select, Hand, Laser, Spotlight and Zen. It is the pass to hand a team for a review or a retrospective.
 
 <Figure caption="The Share dialog: choose Editor, Participant or Viewer, set how long the pass is valid, then Create Pass. Live passes are listed below.">
   <DesignSharePassesDialog />
@@ -120,7 +120,7 @@ A **Viewer** pass lets them watch, pan and zoom, follow along and point with the
 
 <NotFor app="liveknowledge">
 
-A <Noun /> can have several links at once, so you can hand out <Per livediagram="an edit link to a co-facilitator, a Participant link to your team and a view link to everyone else" liveplanner="an Editor link to a co-facilitator, a Participant link to your team and a Viewer link to everyone else" livehuddle="an edit link to a co-facilitator and a Participant link to your team and everyone else" all="an edit link to a co-author, a Participant link to your team and a view link to everyone else" />.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> Newest passes sit at the top.</ForApps> Whoever opens a link joins the same realtime room, <Per liveplanner="and" livehuddle="so people and changes appear as they happen, and" all="so cursors and changes appear as they happen, and" /> the <Noun /> lands in their [Shared With Me](/help/explorer/shared-with-you/) list for next time.
+A <Noun /> can have several links at once, so you can hand out <Per livediagram="an edit link to a co-facilitator, a Participant link to your team and a view link to everyone else" liveplanner="an Editor link to a co-facilitator, a Participant link to your team and a Viewer link to everyone else" livehuddle="an edit link to a co-facilitator and a Participant link to your team and everyone else" all="an edit link to a co-author, a Participant link to your team and a view link to everyone else" />.<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesite"> Newest passes sit at the top.</ForApps> Whoever opens a link joins the same realtime room, <Per liveplanner="and" livehuddle="so people and changes appear as they happen, and" all="so cursors and changes appear as they happen, and" /> the <Noun /> lands in their [Shared With Me](/help/explorer/shared-with-you/) list for next time.
 
 </NotFor>
 
@@ -191,23 +191,26 @@ The embed honours the link's role: an Editor pass embeds an editable <Per livehu
 <AppNote app="livediagram">
 
 <Figure caption="A canvas embedded in another page, alongside the iframe snippet that places it.">
-    <EmbeddedWork product="livediagram" />
-  </Figure>
+  <EmbeddedWork product="livediagram" />
+</Figure>
 
 </AppNote>
 
 <AppNote app="livedocuments">
 
 <Figure
-  app="livediagram,livedesign,liveplanner,livehuddle,all"
+  app="livediagram,livedesign,liveplanner,livehuddle,all,livesite"
   caption="A document embedded in another page, alongside the iframe snippet that places it."
 >
   <EmbeddedWork product="livedocuments" />
 </Figure>
 
-  <Figure app="livedocuments" caption="Paste the embed snippet into another page to show the document there.">
-    <EmbeddedDocument />
-  </Figure>
+<Figure
+  app="livedocuments"
+  caption="Paste the embed snippet into another page to show the document there."
+>
+  <EmbeddedDocument />
+</Figure>
 
 </AppNote>
 
@@ -220,24 +223,48 @@ The embed honours the link's role: an Editor pass embeds an editable <Per livehu
   <EmbeddedWork product="livedesign" />
 </Figure>
 
-  <Figure app="livedesign" caption="A design embedded in another page, alongside the iframe snippet that places it.">
-    <DesignEmbeddedWork />
-  </Figure>
+<Figure
+  app="livedesign"
+  caption="A design embedded in another page, alongside the iframe snippet that places it."
+>
+  <DesignEmbeddedWork />
+</Figure>
+
+</AppNote>
+
+<AppNote app="livesite">
+
+<Figure
+  app="livediagram,livedocuments,liveplanner,livehuddle,all"
+  caption="A site embedded in another page, alongside the iframe snippet that places it."
+>
+  <EmbeddedWork product="livesite" />
+</Figure>
+
+<Figure
+  app="livesite"
+  caption="A site embedded in another page, alongside the iframe snippet that places it."
+>
+  <DesignEmbeddedWork />
+</Figure>
 
 </AppNote>
 
 <AppNote app="livehuddle">
 
 <Figure
-  app="livediagram,livedesign,livedocuments,liveplanner,all"
+  app="livediagram,livedesign,livedocuments,liveplanner,all,livesite"
   caption="A space embedded in another page, alongside the iframe snippet that places it."
 >
   <EmbeddedWork product="livehuddle" />
 </Figure>
 
-  <Figure app="livehuddle" caption="A Space embedded in another page, beside the iframe snippet that places it.">
-    <EmbeddedSpace />
-  </Figure>
+<Figure
+  app="livehuddle"
+  caption="A Space embedded in another page, beside the iframe snippet that places it."
+>
+  <EmbeddedSpace />
+</Figure>
 
 </AppNote>
 
@@ -258,7 +285,25 @@ To stop a link working, press the bin (**Revoke link**) on its pass and confirm 
 <Note>
   A [<Noun /> kept Offline](/help/privacy-and-security/offline-mode/) lives only in your browser, so
   there is nothing on the server to share yet. Opening **Share** on one shows a gate instead of the
-  link controls, with a button that uploads it to your account first.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> The button reads **Sync <Per livediagram="Canvas" livedocuments="Document" livedesign="Design" livehuddle="Space" />**.</ForApps>
+  link controls, with a button that uploads it to your account first.
+  <ForApps app="livediagram,livedocuments,livedesign,livehuddle">
+    {' '}
+    The button reads **Sync{' '}
+    <Per
+      livediagram="Canvas"
+      livedocuments="Document"
+      livedesign="Design"
+      livesite="Site"
+      livehuddle="Space"
+    />
+    **.
+  </ForApps>
+  <ForApps app="livesite">
+    {' '}
+    The button reads **Sync{' '}
+    <Per livediagram="Canvas" livedocuments="Document" livesite="Site" livehuddle="Space" />
+    **.
+  </ForApps>
 </Note>
 
 <FeatureGrid>

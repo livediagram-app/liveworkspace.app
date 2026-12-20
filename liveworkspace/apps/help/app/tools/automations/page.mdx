@@ -70,7 +70,7 @@ An **automation rule** does the small step that always follows the same thing: e
 </Figure>
 
 <Figure
-  app="livedesign"
+  app="livedesign,livesite"
   caption="The Automations screen: three rules, each with its switch, what it does in a sentence and when it last ran."
 >
   <AutomationsScreen
@@ -191,13 +191,13 @@ The **Templates** tab, and the empty Rules list, show ready-made rules in groups
   Requests to Slack**, **Weekly Summary by Email** and **Snapshot Every Month**.
 </AppNote>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
   The groups are **Feedback and Handoff**, **Stay in the Loop**, **Keep It Safe** and **Library and
   Agents**: **Feedback to Slack**, **Feedback Addressed** (an email once every thread is resolved),
-  **Ready for Build** (run by hand: a handoff snapshot and a Slack post with the design's link),
-  **Tell Slack When This Changes**, **Library Updated** (a Slack post when a main component
-  changes), **Snapshot Every Friday**, **Weekly Summary by Email**, **Tell Me When an Agent Edits**,
-  **Is This Still Current?** and **Access Requests to Slack**.
+  **Ready for Build** (run by hand: a handoff snapshot and a Slack post with the <Noun />
+  's link), **Tell Slack When This Changes**, **Library Updated** (a Slack post when a main
+  component changes), **Snapshot Every Friday**, **Weekly Summary by Email**, **Tell Me When an
+  Agent Edits**, **Is This Still Current?** and **Access Requests to Slack**.
 </AppNote>
 
 <AppNote app="livehuddle">
@@ -271,9 +271,9 @@ Verifying a page, changing its owner and Always in Context are never edits, so t
 
 </AppNote>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
 
-- **Component Changed**: a main component of the design's library is changed, on any component or one you pick. It runs once after a burst of changes settles (2 minutes of quiet), with the component's name.
+- **Component Changed**: a main component of the <Noun />'s library is changed, on any component or one you pick. It runs once after a burst of changes settles (2 minutes of quiet), with the component's name.
 - **Agent Made Changes**: an AI agent or a script changes the canvas, its pages or a component.
 
 </AppNote>
@@ -356,7 +356,7 @@ Text a rule writes (a snapshot's name, an email, a message) can hold values fill
   a Change the **Suggestion Reason**, and Version Named or Version Restored the version's name.
 </AppNote>
 
-<AppNote app="livedesign">A Component Changed rule adds the component's name.</AppNote>
+<AppNote app="livedesign,livesite">A Component Changed rule adds the component's name.</AppNote>
 
 <AppNote app="livehuddle">
   An Everyone Left rule adds who was there (up to 20 names, in the order they came), how many and

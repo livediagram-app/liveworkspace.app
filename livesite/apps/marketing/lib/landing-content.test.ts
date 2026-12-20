@@ -22,8 +22,16 @@ describe('LANDING_SECTION_IDS', () => {
 
 describe('LANDING_SECTIONS', () => {
   // One beat per core feature of the app (docs/specs/019-marketing/marketing-site.md "Story beats").
-  it('tells the story in site pages, then working together, in order', () => {
-    expect(LANDING_SECTION_IDS).toEqual(['pages', 'collaboration']);
+  it('tells the story in pages, Theme Studio, sections, connected content, publishing, working together and AI', () => {
+    expect(LANDING_SECTION_IDS).toEqual([
+      'pages',
+      'theme',
+      'sections',
+      'connected',
+      'publishing',
+      'collaboration',
+      'ai',
+    ]);
   });
 
   it('resolves every highlight to one of its own cards', () => {
@@ -49,7 +57,8 @@ describe('LANDING_SECTIONS', () => {
 
   it('never uses an em dash in a beat', () => {
     for (const s of LANDING_SECTIONS) {
-      for (const text of [s.label, s.title, s.description, s.cta]) expect(text).not.toContain('—');
+      for (const text of [s.label, s.title, s.description, s.cta])
+        expect(text).not.toContain('\u2014');
     }
   });
 });
@@ -90,7 +99,7 @@ describe('feature card copy', () => {
   it('never uses an em dash on a card', () => {
     for (const s of LANDING_SECTIONS) {
       for (const item of s.items) {
-        expect(`${item.title} ${item.description}`, item.title).not.toContain('—');
+        expect(`${item.title} ${item.description}`, item.title).not.toContain('\u2014');
       }
     }
   });

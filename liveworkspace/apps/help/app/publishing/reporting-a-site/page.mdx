@@ -1,0 +1,46 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ReportScene } from '@/editions/livesite/components/illustrations/publishing';
+
+export const metadata = helpMetadata({
+  title: 'Reporting a Site',
+  description:
+    'Report a published livesite site for phishing, spam or abuse, see what the checks before a publish refuse, and what a takedown does.',
+  path: '/help/publishing/reporting-a-site/',
+});
+
+<ArticleLayout path="publishing/reporting-a-site" title="Reporting a Site" description="Report a published site that is phishing, spam or abuse, and what happens to a site that is taken down." categoryTitle="Publishing" categorySlug="publishing">
+
+Free publishing is open to everyone, so livesite makes abuse easy to report and quick to stop.
+
+<Figure caption="A published page's footer with Report, and the Report This Site form it opens.">
+  <ReportScene />
+</Figure>
+
+## Report a Site
+
+- Every page on a free `livesite.app` address ends with "Made with livesite · Report". Click **Report**.
+- Every address also answers at `/.well-known/report`, so you can report a site even if its footer hides the link: add that to the site's address.
+
+The **Report This Site** page asks why (**Phishing or Fraud**, **Malware**, **Spam**, **Hate or Harassment**, **Sexual Content**, **Impersonation**, **Copyright** or **Something Else**), with an optional note and an optional email for a reply. The site's owner is never told who reported it.
+
+## What Happens Next
+
+Every report is kept for 90 days and goes to livesite's moderators. A site on a free address reported from several places within a day, at least once for phishing, fraud or malware, is put on hold at once: its addresses say the site isn't available until a moderator looks. A moderator then restores it or takes it down.
+
+## If Your Site Is Held or Taken Down
+
+- A **hold** tells you by email and in the Publish panel. The site comes back if a moderator restores it.
+- A **takedown** stops the site at every address. You can still open and edit it, but publishing it is refused, and its custom domain is removed. Reply to the email to ask for a review.
+
+## Checks Before Every Publish
+
+On a free address, a publish is refused if a form asks for a password, a PIN or card details. On every address, a published form only sends its answers to the site's own form handling, no script you write runs on a published page, and links that would run code are dropped. Addresses that look like another company's sign-in page are refused.
+
+## A Pro Site's Footer
+
+On a Pro site the owner can turn off **Show "Made with livesite"**. The site can still be reported at `/.well-known/report`.
+
+The terms that cover a published site are liveworkspace's, at [liveworkspace.app/terms](https://www.liveworkspace.app/terms).
+
+</ArticleLayout>

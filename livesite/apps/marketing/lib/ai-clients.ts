@@ -20,32 +20,32 @@ export const AI_PRODUCT: AiProduct = {
 
 export const AI_CLIENTS = aiClients(AI_PRODUCT);
 
-// Each maps to a shipped MCP tool (docs/specs/015-api/mcp-server.md §4): change_design_pages for wireframe
-// and logo pages, create_item from a template, find_items + read_item, share_item.
+// Each maps to an MCP tool that joins the one MCP at launch (docs/specs/015-api/mcp-server.md §4, build plan step 12):
+// changing a site's pages, create_item from a template, find_items + read_item, share_item.
 export const STARTER_PROMPTS: readonly StarterPrompt[] = [
   {
-    title: 'Wireframe a website',
+    title: 'Lay out a site',
     prompt:
-      'Wireframe our product site as livesite website pages in a browser frame: a landing page, pricing and sign in.',
+      'Lay out a livesite site for our product: a home page, pricing and a contact page, each at desktop, tablet and phone.',
   },
   {
-    title: 'Sketch the screen',
+    title: 'Write the words',
     prompt:
-      'Wireframe the sign-up screen we just discussed as a livesite phone wireframe: the fields, the button and the error states.',
+      'Rewrite the hero and the three feature cards on my livesite home page from the notes I paste below, in plain British English.',
   },
   {
-    title: 'Sketch a logo',
+    title: 'Add a page',
     prompt:
-      'Add a livesite logo page for a bakery called Bloom: a simple symmetrical mark above the name, in warm colours.',
+      'Add an About page to my livesite site at /about, with our story, the team and a way to get in touch, in the site’s own Theme.',
   },
   {
     title: 'Start from a template',
     prompt:
-      'Start a livesite design from the template that suits an app launch, fill it in from the notes I paste below, and share a link I can send.',
+      'Start a livesite site from the template that suits an event, fill it in from the notes I paste below, and share a link I can send.',
   },
   {
     title: 'Find and improve',
     prompt:
-      'Find my livesite design about onboarding, show it to me, and suggest three ways to make it clearer. Make the changes once I agree.',
+      'Find my livesite site for the bakery, show me its home page, and suggest three ways to make it clearer. Make the changes once I agree.',
   },
 ];
