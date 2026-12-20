@@ -118,7 +118,8 @@ function postOf(site: Site, pageId: string, options: RenderOptions) {
   )
     return null;
   const article = content.articles.find((a) => a.id === options.item!.itemId);
-  return article ? { section, article, listName: content.name } : null;
+  const list = site.pages.find((p) => p.id === section.pageId);
+  return article ? { section, article, listHref: list?.route ?? null } : null;
 }
 
 export function renderSitePage(
@@ -151,7 +152,7 @@ export function renderSitePage(
       postHtml(post.section, post.article, {
         editor: !!options.editor,
         postsBase: postsBase(site, post.section),
-        listName: post.listName,
+        listHref: post.listHref,
       }),
     );
   }

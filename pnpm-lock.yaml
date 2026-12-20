@@ -8001,6 +8001,9 @@ importers:
       '@livesite/design':
         specifier: workspace:*
         version: link:../design
+      '@liveworkspace/connected-content':
+        specifier: workspace:^
+        version: link:../../../packages/connected-content
     devDependencies:
       '@livesite/templates':
         specifier: workspace:*

@@ -19,6 +19,10 @@ export type HeadInput = {
   preloads: string[];
   /** The site sheet, then the page's own when it has one. */
   stylesheets: string[];
+  /** The page's scripts (a Docs section's search, a Form section's sending), each its own file, deferred. */
+  scripts?: string[];
+  /** A blog's feed, named on its pages. */
+  feed?: { href: string; title: string } | null;
   structured: unknown;
 };
 
@@ -60,6 +64,10 @@ export function headHtml(h: HeadInput): string {
     `<link rel="icon" href="${esc(h.favicon.href)}" type="${esc(h.favicon.type)}">`,
     ...h.preloads,
     ...h.stylesheets.map((href) => `<link rel="stylesheet" href="${esc(href)}">`),
+    h.feed
+      ? `<link rel="alternate" type="application/rss+xml" title="${esc(h.feed.title)}" href="${esc(h.feed.href)}">`
+      : '',
+    ...(h.scripts ?? []).map((src) => `<script src="${esc(src)}" defer></script>`),
     `<script type="application/ld+json">${jsonLd(h.structured)}</script>`,
   ];
   return lines.filter(Boolean).join('\n');

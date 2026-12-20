@@ -23,7 +23,7 @@ const SITE_FOOTER = '@footer';
 function sectionsOf(site: Site, pageId: string): unknown[] {
   return site.sections
     .filter((s) => s.pageId === pageId)
-    .map((s) => ({ kind: s.kind, root: rootOf(site, s) }));
+    .map((s) => ({ kind: s.kind, root: rootOf(site, s), source: s.source }));
 }
 
 export function fingerprints(site: Site): Fingerprints {

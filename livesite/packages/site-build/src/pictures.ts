@@ -183,7 +183,9 @@ export function rewritePictures(
     if (alt === undefined || alt.trim() === '') unlabelled.push(nodeId);
     const asset = assets.images[src];
     if (!asset) {
-      if (src && !src.startsWith('data:')) missing.push({ src, nodeId });
+      // The build's own files (a design page's picture) are served as they are.
+      if (src && !src.startsWith('data:') && !src.startsWith('/_assets/'))
+        missing.push({ src, nodeId });
       continue;
     }
     const inHero = !!heroRange && tag.start >= heroRange.tag.start && tag.start < heroRange.close;

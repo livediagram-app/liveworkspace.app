@@ -134,10 +134,10 @@ function articlesHtml(
 export function postHtml(
   section: SiteSection,
   article: ConnectedArticle,
-  ctx: Pick<ConnectedCtx, 'editor' | 'postsBase'> & { listName: string },
+  ctx: Pick<ConnectedCtx, 'editor' | 'postsBase'> & { listHref: string | null },
 ): string {
-  const back = ctx.postsBase
-    ? `<p class="ls-cx-back"><a href="${escapeHtml(ctx.postsBase)}">All Posts</a></p>`
+  const back = ctx.listHref
+    ? `<p class="ls-cx-back"><a href="${escapeHtml(ctx.listHref)}">All Posts</a></p>`
     : '';
   const cover = coverHtml(
     article,

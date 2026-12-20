@@ -1,5 +1,5 @@
 // Connected sections in the model and the renderer (docs/specs/050-connected-content/blueprints/model-and-render.md).
-import { fixtureReader, type ConnectedContent } from '@liveworkspace/connected-content';
+import { fixtureReader } from '@liveworkspace/connected-content';
 import { describe, expect, it } from 'vitest';
 import {
   defaultSiteTheme,
@@ -50,7 +50,7 @@ function site(sections: SiteSection[], pages?: Site['pages']): Site {
 }
 
 const reader = fixtureReader();
-const read = (s: SectionSource) => reader.read(s as never);
+const read = (s: SectionSource) => reader.read(s);
 
 describe('the link', () => {
   it('keeps a well-formed source on its own kind only', () => {
@@ -124,7 +124,7 @@ describe('the link', () => {
     expect(
       postsBase(site([sa]), {
         ...sa,
-        source: { ...articles, postPageId: 'help' } as SectionSource,
+        source: { ...articles, postPageId: 'help' },
       }),
     ).toBeNull();
     expect(docsBase(site([sd]), sd)).toBe('/docs');
@@ -222,7 +222,7 @@ describe('drawing', () => {
       tabId: 'tab_form',
       code: 'AbCdEfGhIjKlMnOpQrStUv',
     };
-    const content = (await read(src)) as ConnectedContent;
+    const content = await read(src);
     const s = site([{ id: 'sf', pageId: 'contact', kind: 'form', root: root('rf'), source: src }]);
     const html = renderSitePage(s, 'contact', { connected: { sf: content } }).html;
     expect(html).toContain('action="/_form/AbCdEfGhIjKlMnOpQrStUv"');
@@ -262,7 +262,7 @@ describe('drawing', () => {
   it('writes no script and no inline handler', async () => {
     const all = await Promise.all([
       read(articles),
-      read({ kind: 'docs', app: 'liveknowledge', itemId: 'kb', name: 'H' } as SectionSource),
+      read({ kind: 'docs', app: 'liveknowledge', itemId: 'kb', name: 'H' }),
     ]);
     const s = site([
       { id: 'sa', pageId: 'journal', kind: 'articles', root: root('ra'), source: articles },
