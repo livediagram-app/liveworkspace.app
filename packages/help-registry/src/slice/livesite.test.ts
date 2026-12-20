@@ -1,45 +1,62 @@
 import { describe, expect, it } from 'vitest';
-import * as design from './livedesign';
 import * as site from './livesite';
 
 const pathOf = (a: { categorySlug: string; slug: string }) => `${a.categorySlug}/${a.slug}`;
 
-// What a site does not have (livesite/docs/specs/002-project-scope/not-in-livesite.md), and what it has its own of.
+// What a site does not have (livesite/docs/specs/002-project-scope/not-in-livesite.md): its help lists no article
+// about the pages livesite cut, nor about what the site editor has no control for. A site tab holds no loose
+// elements, so the palette, the pointer modes, the element styling guides and the wireframe page kinds are livedesign's.
 const CUT = [
   'pages/logo-pages',
-  'pages/logo-pages/pen-and-points',
   'pages/photo-pages',
-  'pages/photo-pages/make-sizes',
   'pages/model-pages',
+  'pages/wireframe-pages',
+  'pages/bulk-create',
+  'pages/wireframe-pages/inspect',
+  'pages/wireframe-pages/prototypes',
   'about/what-is-livedesign',
   'about/why-livedesign',
   'getting-started/your-first-design',
   'developers/cli/livedesign-commands',
+  'developers/working-with-designs',
+  'palette/shapes',
+  'palette/arrows',
+  'palette/stickers',
+  'selection-modes/eraser',
+  'selection-modes/laser',
+  'selection-modes/spotlight',
+  'canvas/the-canvas',
+  'tips-and-tricks/presenting-well',
 ];
+const CUT_CATEGORIES = ['palette', 'selection-modes', 'pages'];
 
 // livesite's own help scope (liveworkspace/docs/specs/017-help/help-centre.md "livesite").
 describe('livesite’s help slice', () => {
   it('holds only articles that apply to livesite', () => {
-    expect(site.articles.length).toBeGreaterThan(150);
+    expect(site.articles.length).toBeGreaterThan(110);
     expect(site.articles.filter((a) => !a.apps.includes('livesite'))).toEqual([]);
   });
 
-  // The worked API examples (Working with Designs and its two children) stay livedesign's: they draw logo and photo
-  // pages. Since launch the CLI, the AI clients' setup and workbenches list livesite like every app
+  // Since launch the CLI, the AI clients' setup and workbenches list livesite like every app
   // (livesite/docs/specs/005-project-roadmap/build-plan.md step 12), and livesite has its own CLI Commands.
-  it('shows every article livedesign’s help does, but what a site does not have and the worked API examples', () => {
+  it('shows the platform guides a site shares, and none of what a site does not have', () => {
     const shown = new Set(site.articles.map(pathOf));
-    const missing = design.articles
-      .map(pathOf)
-      .filter((p) => !shown.has(p))
-      .filter((p) => !CUT.includes(p));
-    expect(missing).toEqual([
-      'developers/working-with-designs',
-      'developers/working-with-designs/edit-operations',
-      'developers/working-with-designs/images-and-pages',
-    ]);
-    expect(shown.has('developers/cli/livesite-commands')).toBe(true);
     expect(CUT.filter((p) => shown.has(p))).toEqual([]);
+    expect(
+      site.articles.filter((a) => CUT_CATEGORIES.includes(a.categorySlug.split('/')[0]!)),
+    ).toEqual([]);
+    expect(site.categories.filter((c) => CUT_CATEGORIES.includes(c.slug))).toEqual([]);
+    for (const path of [
+      'developers/cli/livesite-commands',
+      'collaboration/comments',
+      'collaboration/sharing',
+      'account-and-data/connect-ai-mcp',
+      'explorer/explorer-page',
+      'privacy-and-security/offline-mode',
+      'canvas/undo',
+      'tools/ask-ai',
+    ])
+      expect(shown.has(path), path).toBe(true);
   });
 
   it('has its own About, Start a Site, Your Site and Publishing', () => {

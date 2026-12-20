@@ -42,7 +42,7 @@ export const articles: Article[] = [
       'send to share move copy selection element menu plan knowledge base knowledgebase slide deck presentation slides infographic ai draft new document livedocuments',
     category: 'Collaboration',
     categorySlug: 'collaboration',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'liveknowledge', 'livesite'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'liveknowledge'],
     byApp: {
       livediagram: { group: 'Other Apps' },
       // A knowledgebase's help names no decks: what it sends there is a new livedocuments document.
@@ -68,7 +68,6 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
-      'livesite',
     ],
     byApp: { livediagram: { group: 'Other Apps' } },
   },

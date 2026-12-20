@@ -304,4 +304,62 @@ export const articles: Article[] = [
     group: 'Kinds of Page',
     apps: ['livedesign'],
   },
+  {
+    slug: 'frames',
+    title: 'Frames',
+    description: 'A labelled section that draws behind its contents and moves them as one.',
+    keywords:
+      'frame section container backdrop labelled box region area cluster move together carries contents behind resize outline f key figjam section export framing nest nested centre quick connect plus fill background',
+    category: 'Palette',
+    categorySlug: 'palette',
+    group: 'Everyday Elements',
+    apps: ['livedesign'],
+  },
+  {
+    slug: 'bulk-create',
+    title: 'Bulk Create',
+    description: 'Make one page per row of a Sheet or a CSV from one template page.',
+    keywords:
+      'bulk create mail merge merge data merge batch make many pages generate pages from data spreadsheet sheet csv rows columns template name badges badge certificates certificate product cards cards place cards labels tickets automate tools fields connect column chip preview overflow pictures image urls export pdf png zip',
+    category: 'Pages',
+    categorySlug: 'pages',
+    group: 'Basics',
+    apps: ['livedesign'],
+  },
+  {
+    slug: 'wireframe-pages',
+    title: 'Wireframe Pages',
+    description:
+      'Wireframe a screen inside a phone, tablet, laptop, desktop, browser or watch frame, from ready-made screens.',
+    keywords:
+      'wireframe wireframes mockup mock up mockups prototype ui ux screen screens app design device frame phone iphone android mobile tablet ipad laptop desktop monitor browser website web page watch smartwatch status bar dynamic island notch home indicator landscape portrait safe area sign in login onboarding dashboard settings profile checkout pricing chat feed landing page button text field input search switch toggle placeholder inspect measure spacing handoff developer css',
+    category: 'Pages',
+    categorySlug: 'pages',
+    group: 'Kinds of Page',
+    apps: ['livedesign'],
+  },
+  {
+    slug: 'inspect',
+    title: 'Inspect',
+    description:
+      'Read any element’s size, spacing, colours and type off a wireframe, copy it as CSS, and export it.',
+    keywords:
+      'inspect inspector measure measurement measurements redline redlines spacing gap gaps distance padding margin size width height position developer developers dev handoff hand off hand-off build spec specs specification css copy css copy values points pt px colour color hex fill border radius corner font typography line height export element png svg 1x 2x 3x link viewer',
+    category: 'Pages',
+    categorySlug: 'pages/wireframe-pages',
+    parentSlug: 'wireframe-pages',
+    apps: ['livedesign'],
+  },
+  {
+    slug: 'prototypes',
+    title: 'Clickable Prototypes',
+    description:
+      'Link screens together, click through them in Prototype mode, share a prototype link, and see every link in the Flow view.',
+    keywords:
+      'prototype prototypes clickable click through walk through walkthrough link links linking hotspot hotspots screen screens flow flows flow view arrows map user journey navigation transition transitions slide dissolve instant back button broken link handle play preview demo test usability share link phone mobile figma invision marvel',
+    category: 'Pages',
+    categorySlug: 'pages/wireframe-pages',
+    parentSlug: 'wireframe-pages',
+    apps: ['livedesign'],
+  },
 ];

@@ -76,7 +76,7 @@ export const articles: Article[] = [
     keywords: 'add box connector line draw create insert place flowchart process flow how-to',
     category: 'Getting Started',
     categorySlug: 'getting-started',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'guest-vs-account',
@@ -157,7 +157,7 @@ export const articles: Article[] = [
     keywords: 'pan zoom navigate move around scroll basics orientation',
     category: 'Getting Started',
     categorySlug: 'getting-started',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
   },
   {
     slug: 'exporting-pages',
@@ -168,7 +168,7 @@ export const articles: Article[] = [
     category: 'Pages',
     categorySlug: 'pages',
     group: 'Basics',
-    apps: ['livedocuments', 'livedesign', 'livesite'],
+    apps: ['livedocuments', 'livedesign'],
     byApp: {
       livedocuments: { title: 'Exporting and Presenting Pages' },
     },
@@ -183,7 +183,7 @@ export const articles: Article[] = [
     category: 'Pages',
     categorySlug: 'pages',
     group: 'Basics',
-    apps: ['livedocuments', 'livedesign', 'livesite'],
+    apps: ['livedocuments', 'livedesign'],
   },
   {
     slug: 'working-with-pages',
@@ -195,7 +195,7 @@ export const articles: Article[] = [
     category: 'Pages',
     categorySlug: 'pages',
     group: 'Basics',
-    apps: ['livedocuments', 'livedesign', 'livesite'],
+    apps: ['livedocuments', 'livedesign'],
   },
   {
     slug: 'report-a-vulnerability',
@@ -433,7 +433,7 @@ export const articles: Article[] = [
     keywords: 'tidy align arrange auto grid organise organize straighten up neat layout',
     category: 'Tools',
     categorySlug: 'tools',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
   },
   {
     slug: 'auto-align',
@@ -443,7 +443,7 @@ export const articles: Article[] = [
     category: 'Tools',
     categorySlug: 'tools/layout-cleanup',
     parentSlug: 'layout-cleanup',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
   },
   {
     slug: 'auto-layout',
@@ -454,7 +454,7 @@ export const articles: Article[] = [
     category: 'Tools',
     categorySlug: 'tools/layout-cleanup',
     parentSlug: 'layout-cleanup',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'markdown-import',
