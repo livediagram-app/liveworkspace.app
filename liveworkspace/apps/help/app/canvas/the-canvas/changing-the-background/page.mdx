@@ -26,7 +26,7 @@ Each tab has its own backdrop, stored per tab. You change it from the **Tab Styl
   A backdrop is a pattern, a canvas colour, a pattern colour, an opacity and a pattern size.
 </AppNote>
 
-<AppNote app="livedesign,livedocuments">
+<AppNote app="livedesign,livedocuments,livesite">
   Pages sit on the canvas, so the backdrop is two things: the background new pages start on, and the
   colour (on most tabs, with a calm pattern) of the canvas around the pages.
 </AppNote>
@@ -35,13 +35,13 @@ Each tab has its own backdrop, stored per tab. You change it from the **Tab Styl
 
 Open the **Tab Style** dialog. It opens on its home; press **Canvas** under **Fine-tune** to open the backdrop controls, and the **Tab Style** bar across the panel's top to return. You can also run **Open Canvas Options** from the [command palette](/help/search-panel/the-search-panel/command-palette/), which opens the dialog straight on the Canvas panel.
 
-<ForApps app="livedesign,livedocuments">
+<ForApps app="livedesign,livedocuments,livesite">
 
 Here that row and panel are named **New Page Background**, and **Open Canvas Options** opens the dialog straight on it.
 
 </ForApps>
 
-<AppNote app="livediagram,livedesign">
+<AppNote app="livediagram,livedesign,livesite">
   Click the **Theme & Canvas** button in the bottom-right corner of the editor, beside the zoom
   controls (it is there on every screen size, phones included, and named **Style** on a wide
   screen).
@@ -76,7 +76,7 @@ The animated patterns are theme-matched and reduced-motion safe: if you prefer r
 
 </AppNote>
 
-<AppNote app="livedesign,livedocuments">
+<AppNote app="livedesign,livedocuments,livesite">
   The **New Page Background** panel has two parts:
 
 - **New pages start** is a switch between **Like the Page Before** (each new page wears the
@@ -88,7 +88,14 @@ The animated patterns are theme-matched and reduced-motion safe: if you prefer r
 - **Around the Pages** sets the canvas behind and between the pages: a colour, and a pattern of
   **Blank**, **Grid**, **Lines** or **Graph**.
 
-<ForApps app="livedocuments">On an article or a card tab, **Around the Pages** is the colour alone, and **Choose One** offers no pattern.</ForApps><ForApps app="livedesign">A photo page is its picture, so it takes no background: the panel says so and keeps **Around the Pages**.</ForApps>
+<ForApps app="livedocuments">
+  On an article or a card tab, **Around the Pages** is the colour alone, and **Choose One** offers
+  no pattern.
+</ForApps>
+<ForApps app="livedesign">
+  A photo page is its picture, so it takes no background: the panel says so and keeps **Around the
+  Pages**.
+</ForApps>
 
 </AppNote>
 
@@ -104,7 +111,18 @@ The animated patterns are theme-matched and reduced-motion safe: if you prefer r
 The same dialog also hosts the **Colours** panel, where every built-in theme but the seasonal ones (worn through the seasonal looks) sits in one list to recolour the whole tab. Picking a theme repaints the backdrop to match, but keeps any colour you set yourself on the backdrop, the same way it keeps hand-set element colours. Learn More in [Themes](/help/canvas/themes/). The **Text** panel sets the tab's default typeface and text size, and the **Looks** on the dialog's home set the theme, finish, font and pattern (or floor) together in one click; see [Choosing Fonts](/help/canvas/text-and-fonts/choosing-fonts/).
 
 <Tip>
-  Background style is per tab, so different tabs in one <Noun /> can carry different backdrops: for instance, <Per livediagram="a clean grid for an overview and a darker backdrop for a detail view" all="a plain surround for one tab and graph paper around the pages of another" />. A new tab starts with <Per livediagram="the pattern, colours and opacity" all="the colour and pattern around the pages" /> of the tab you added it from.
+  Background style is per tab, so different tabs in one <Noun /> can carry different backdrops: for
+  instance,{' '}
+  <Per
+    livediagram="a clean grid for an overview and a darker backdrop for a detail view"
+    all="a plain surround for one tab and graph paper around the pages of another"
+  />
+  . A new tab starts with{' '}
+  <Per
+    livediagram="the pattern, colours and opacity"
+    all="the colour and pattern around the pages"
+  />{' '}
+  of the tab you added it from.
 </Tip>
 
 </ArticleLayout>

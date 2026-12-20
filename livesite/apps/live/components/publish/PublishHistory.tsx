@@ -1,0 +1,89 @@
+'use client';
+
+// History (docs/specs/040-publishing/publishing.md "Roll Back"): the last publishes, each with when, who and its
+// weight; Roll Back on each kept build that is not the live one. Rolling back is instant: the live address points at
+// the old build's files, nothing is built again.
+import { useState } from 'react';
+import { Button } from '@livesite/ui';
+import type { BuildSummary } from '@livesite/api-schema/publish';
+import { rollBackTo } from './publish-client';
+import { PanelHeading, useNow } from './publish-ui';
+import { historyWords, whenWords } from './publish-words';
+import { usePublishAction } from './usePublishAction';
+
+/** Rows shown before Show All. */
+const FIRST_ROWS = 5;
+
+export function PublishHistory({
+  history,
+  liveBuildId,
+  canPublish,
+  locked,
+}: {
+  history: BuildSummary[];
+  liveBuildId: string | null;
+  canPublish: boolean;
+  /** A publish is running: nothing rolls back under it. */
+  locked: boolean;
+}) {
+  const [all, setAll] = useState(false);
+  const action = usePublishAction();
+  const now = useNow(60_000);
+  if (history.length === 0) return null;
+  const rows = all ? history : history.slice(0, FIRST_ROWS);
+  return (
+    <section aria-labelledby="publish-history" className="flex flex-col gap-2">
+      <PanelHeading id="publish-history">History</PanelHeading>
+      <ol className="flex flex-col">
+        {rows.map((b) => {
+          const live = b.id === liveBuildId;
+          return (
+            <li
+              key={`${b.id}-${b.at}`}
+              className="flex items-center gap-3 border-b border-slate-100 py-2 last:border-b-0 dark:border-slate-800"
+            >
+              <div className="min-w-0 flex-1 leading-snug">
+                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                  {whenWords(b.at, now)}
+                  {live ? (
+                    <span className="ml-2 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
+                      Live
+                    </span>
+                  ) : null}
+                </p>
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                  {historyWords(b)}
+                </p>
+              </div>
+              {canPublish && !live && b.kept && b.kind === 'publish' ? (
+                <Button
+                  size="xs"
+                  variant="secondary"
+                  disabled={locked || action.busy !== null}
+                  aria-label={`Roll back to the publish from ${whenWords(b.at, now).toLowerCase()}`}
+                  onClick={() => void action.run(b.id, (who, d) => rollBackTo(who, d, b.id))}
+                >
+                  {action.busy === b.id ? 'Rolling Back' : 'Roll Back'}
+                </Button>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+      {action.error ? (
+        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+          {action.error.message}
+        </p>
+      ) : null}
+      {history.length > FIRST_ROWS ? (
+        <button
+          type="button"
+          onClick={() => setAll((v) => !v)}
+          className="self-start text-sm font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
+        >
+          {all ? 'Show Fewer' : `Show All ${history.length}`}
+        </button>
+      ) : null}
+    </section>
+  );
+}

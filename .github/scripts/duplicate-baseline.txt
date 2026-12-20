@@ -151,21 +151,11 @@ livedesign/apps/live/lib/svg-import/walk.ts	livesite/apps/live/lib/svg-import/wa
 livedesign/apps/live/lib/thumbnail-cache.ts	livesite/apps/live/lib/thumbnail-cache.ts
 livedesign/apps/live/lib/workbench/workbench-frame-path.ts	livesite/apps/live/lib/workbench/workbench-frame-path.ts
 livedesign/apps/live/test/no-design-grants.ts	livesite/apps/live/test/no-design-grants.ts
-livedesign/apps/marketing/components/HeroConnectors.tsx	livesite/apps/marketing/components/HeroConnectors.tsx
 livedesign/apps/marketing/components/art-tokens.ts	livesite/apps/marketing/components/art-tokens.ts
 livedesign/apps/marketing/components/feature-art/canvas-parts.tsx	livesite/apps/marketing/components/feature-art/canvas-parts.tsx
-livedesign/apps/marketing/components/feature-art/canvas.tsx	livesite/apps/marketing/components/feature-art/canvas.tsx
-livedesign/apps/marketing/components/feature-art/history.tsx	livesite/apps/marketing/components/feature-art/history.tsx
 livedesign/apps/marketing/components/feature-art/library.tsx	livesite/apps/marketing/components/feature-art/library.tsx
 livedesign/apps/marketing/components/feature-art/mode-parts.tsx	livesite/apps/marketing/components/feature-art/mode-parts.tsx
-livedesign/apps/marketing/components/feature-art/other-apps.tsx	livesite/apps/marketing/components/feature-art/other-apps.tsx
-livedesign/apps/marketing/components/feature-art/pages-export.tsx	livesite/apps/marketing/components/feature-art/pages-export.tsx
-livedesign/apps/marketing/components/feature-art/pages-more.tsx	livesite/apps/marketing/components/feature-art/pages-more.tsx
-livedesign/apps/marketing/components/feature-art/pages.tsx	livesite/apps/marketing/components/feature-art/pages.tsx
-livedesign/apps/marketing/components/feature-art/undo.tsx	livesite/apps/marketing/components/feature-art/undo.tsx
-livedesign/apps/marketing/components/feature-art/versatility-more.tsx	livesite/apps/marketing/components/feature-art/versatility-more.tsx
 livedesign/apps/marketing/components/hero-cursor.tsx	livesite/apps/marketing/components/hero-cursor.tsx
-livedesign/apps/marketing/components/hero-together-board.tsx	livesite/apps/marketing/components/hero-together-board.tsx
 livedesign/apps/mcp/eval/bench/checks.d.mts	livesite/apps/mcp/eval/bench/checks.d.mts
 livedesign/apps/mcp/eval/bench/score.mjs	livesite/apps/mcp/eval/bench/score.mjs
 livedesign/apps/mcp/eval/bench/snapshot.mjs	livesite/apps/mcp/eval/bench/snapshot.mjs
@@ -250,7 +240,7 @@ livedesign/packages/design/src/wireframe-page.ts	livesite/packages/design/src/wi
 livedesign/packages/edit-operations/src/format-operation.ts	livesite/packages/edit-operations/src/format-operation.ts
 livedesign/packages/edit-operations/src/pages/index.ts	livesite/packages/edit-operations/src/pages/index.ts
 livedesign/packages/edit-operations/src/parse-line.ts	livesite/packages/edit-operations/src/parse-line.ts
-livedesign/packages/help-registry/src/telemetry.ts	livediagram/packages/help-registry/src/telemetry.ts	livedocuments/packages/help-registry/src/telemetry.ts	livesite/packages/help-registry/src/telemetry.ts
+livedesign/packages/help-registry/src/telemetry.ts	livediagram/packages/help-registry/src/telemetry.ts	livedocuments/packages/help-registry/src/telemetry.ts
 livedesign/packages/licences/src/apps.ts	livesite/packages/licences/src/apps.ts
 livedesign/packages/licences/src/embedded-works.ts	livesite/packages/licences/src/embedded-works.ts
 livedesign/packages/licences/src/product.ts	livediagram/packages/licences/src/product.ts	livedocuments/packages/licences/src/product.ts	liveknowledge/packages/licences/src/product.ts	liveplanner/packages/licences/src/product.ts	livesite/packages/licences/src/product.ts
@@ -268,7 +258,6 @@ livedesign/packages/templates/src/wireframe-layouts-shop.ts	livesite/packages/te
 livedesign/packages/templates/src/wireframe-layouts-site.ts	livesite/packages/templates/src/wireframe-layouts-site.ts
 livedesign/packages/templates/src/wireframe-layouts-work.ts	livesite/packages/templates/src/wireframe-layouts-work.ts
 livedesign/packages/ui/src/Brand.tsx	livediagram/packages/ui/src/Brand.tsx	livedocuments/packages/ui/src/Brand.tsx	livesite/packages/ui/src/Brand.tsx
-livedesign/packages/ui/src/SiteFooter.tsx	livesite/packages/ui/src/SiteFooter.tsx
 livedesign/packages/ui/src/SiteSwitcher.tsx	livediagram/packages/ui/src/SiteSwitcher.tsx	livedocuments/packages/ui/src/SiteSwitcher.tsx	livehuddle/packages/ui/src/SiteSwitcher.tsx	liveknowledge/packages/ui/src/SiteSwitcher.tsx	liveplanner/packages/ui/src/SiteSwitcher.tsx	livesite/packages/ui/src/SiteSwitcher.tsx
 livedesign/packages/ui/src/WebVitalsReporter.tsx	livediagram/packages/ui/src/WebVitalsReporter.tsx	livedocuments/packages/ui/src/WebVitalsReporter.tsx	livehuddle/packages/ui/src/WebVitalsReporter.tsx	liveknowledge/packages/ui/src/WebVitalsReporter.tsx	liveplanner/packages/ui/src/WebVitalsReporter.tsx	livesite/packages/ui/src/WebVitalsReporter.tsx
 livedesign/packages/ui/src/appearance/SiteAppearanceToggle.tsx	livediagram/packages/ui/src/appearance/SiteAppearanceToggle.tsx	livedocuments/packages/ui/src/appearance/SiteAppearanceToggle.tsx	livehuddle/packages/ui/src/appearance/SiteAppearanceToggle.tsx	liveknowledge/packages/ui/src/appearance/SiteAppearanceToggle.tsx	liveplanner/packages/ui/src/appearance/SiteAppearanceToggle.tsx	livesite/packages/ui/src/appearance/SiteAppearanceToggle.tsx

@@ -55,6 +55,13 @@ export const NEXT_SUFFIX = '_NEXT';
  * local run sets (wrangler [vars] and hosted-vars.json keys are read from the files themselves).
  */
 export const PLAIN = new Set([
+  // livesite's publishing (livesite/docs/specs/040-publishing): where reports are mailed, the host's local api and
+  // its local hostnames, and the Cloudflare for SaaS zone's id. Vars, never secrets.
+  'ABUSE_EMAIL',
+  'API_ORIGIN',
+  'LOCAL_HOSTS',
+  'SAAS_ZONE_ID',
+  'SITES_DEV_ORIGIN',
   'AI_BASE_URL',
   'AI_DAILY_CAP',
   'AI_DRAW_REPLAY',
@@ -302,7 +309,22 @@ const platform = [
   ].map((name) => pasted('liveplanner-api', name, "liveplanner's GitHub App")),
 ];
 
-export const SECRETS = Object.freeze([...perApp, ...platform]);
+// livesite's publishing (livesite/docs/specs/040-publishing/blueprints/publish-api.md "Bindings and secrets"): both
+// the owner's, set by hand once Cloudflare for SaaS and moderation are set up.
+const publishing = [
+  manual(
+    'livesite-api',
+    'CLOUDFLARE_SAAS_TOKEN',
+    'a Cloudflare API token with SSL and Certificates: Edit on the livesite.app zone, for custom domains',
+  ),
+  manual(
+    'livesite-api',
+    'MODERATION_TOKEN',
+    "the moderation door's bearer token, for site takedowns",
+  ),
+];
+
+export const SECRETS = Object.freeze([...perApp, ...platform, ...publishing]);
 
 /** Whether an internal secret rotates. */
 export const rotates = (secret) => secret.kind === 'internal' && !secret.keep;

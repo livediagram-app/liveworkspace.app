@@ -29,10 +29,10 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      // The live app serves at clean routes now (no `/live` prefix —
+      // The live app serves at clean routes now (no `/live` prefix:
       // docs/specs/016-platform/router-app.md), so each live route segment is Disallowed by name to
       // keep the editor + auth surfaces out of crawlers' budget. NOT a
-      // bare '/' — that would block the marketing site itself.
+      // bare '/': that would block the marketing site itself.
       disallow: [
         '/design/',
         '/explorer/',

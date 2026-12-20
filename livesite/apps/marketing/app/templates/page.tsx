@@ -13,7 +13,7 @@ import { NOUN, PRODUCT, TEMPLATE_GROUPS, TEMPLATE_PAGES } from '@/lib/template-p
 
 export const metadata = pageMetadata({
   title: templatesHubTitle(NOUN, PRODUCT),
-  description: `${TEMPLATE_PAGES.length} free design templates: app and website wireframes, logos, brand boards, photo edits and 3D prints, ready to change together.`,
+  description: `${TEMPLATE_PAGES.length} free website templates: product, launch, company, store, portfolio, event and blog sites, laid out at every breakpoint and ready to change together.`,
   path: '/templates',
   type: 'website',
 });
@@ -27,8 +27,8 @@ export default function TemplatesPage() {
       <main>
         <TemplatesHub
           groups={TEMPLATE_GROUPS}
-          title={`${TEMPLATE_PAGES.length} free design templates`}
-          lede="Every template opens as a new design already drawn, ready to change and share. Pick a category, or open one to see what it holds."
+          title={`${TEMPLATE_PAGES.length} free website templates`}
+          lede="Every template opens as a new site already laid out, ready to change and share. Pick a category, or open one to see what it holds."
         />
       </main>
       <Footer />

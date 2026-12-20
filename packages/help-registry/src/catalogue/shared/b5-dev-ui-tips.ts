@@ -20,6 +20,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -38,6 +39,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -49,7 +51,7 @@ export const articles: Article[] = [
     category: 'Search Panel',
     categorySlug: 'search-panel/the-search-panel',
     parentSlug: 'the-search-panel',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'search-create-tab',
@@ -59,7 +61,7 @@ export const articles: Article[] = [
     category: 'Search Panel',
     categorySlug: 'search-panel/the-search-panel',
     parentSlug: 'the-search-panel',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'search-documents',
@@ -86,7 +88,7 @@ export const articles: Article[] = [
     category: 'Search Panel',
     categorySlug: 'search-panel/the-search-panel',
     parentSlug: 'the-search-panel',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
     byApp: {
       liveplanner: { title: 'Finding Tabs and Cards' },
     },
@@ -107,6 +109,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -116,7 +119,7 @@ export const articles: Article[] = [
     keywords: 'delete remove rub out erase clear wipe brush size filter drawings arrows sweep tap',
     category: 'Selection Modes',
     categorySlug: 'selection-modes',
-    apps: ['livediagram', 'livedesign'],
+    apps: ['livediagram', 'livedesign', 'livesite'],
   },
   {
     slug: 'format-painter',
@@ -127,7 +130,7 @@ export const articles: Article[] = [
     category: 'Selection Modes',
     categorySlug: 'selection-modes',
     // Not livehuddle (livehuddle docs/specs/002-project-scope/not-in-livehuddle.md "Format Painter and Clear Styles").
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'hand',
@@ -136,7 +139,7 @@ export const articles: Article[] = [
     keywords: 'pan drag move canvas grab scroll navigate space middle click hand tool',
     category: 'Selection Modes',
     categorySlug: 'selection-modes',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'laser',
@@ -146,7 +149,7 @@ export const articles: Article[] = [
     keywords: 'presentation highlight trail point attention presenting red pointer pen glow comet',
     category: 'Selection Modes',
     categorySlug: 'selection-modes',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'select',
@@ -156,7 +159,7 @@ export const articles: Article[] = [
       'pointer cursor arrow tool default mode click marquee picker shift edit walk toggle switch select build footprints avatar character pan hand space drag trackpad middle delete remove erase eraser backspace selection',
     category: 'Selection Modes',
     categorySlug: 'selection-modes',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
     byApp: {
       livehuddle: { title: 'Edit and Walk', category: 'Edit or Walk' },
     },
@@ -214,7 +217,7 @@ export const articles: Article[] = [
     keywords: 'dim focus highlight presentation emphasis attention darken',
     category: 'Selection Modes',
     categorySlug: 'selection-modes',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'agent-changes',
@@ -224,7 +227,7 @@ export const articles: Article[] = [
       'changeset changesets undo revert agent ai mcp cli history review rollback toast kept diff script',
     category: 'Developers',
     categorySlug: 'developers',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'agent-comments-presence',
@@ -235,7 +238,7 @@ export const articles: Article[] = [
       'agent comments reply resolve reopen threads presence status focus ring card api cli bot read list script gone 410',
     category: 'Developers',
     categorySlug: 'developers',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'api-overview',
@@ -252,12 +255,14 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       livediagram: { title: 'The livediagram API' },
       liveplanner: { title: 'The liveplanner API' },
       livedocuments: { title: 'The livedocuments API' },
       livedesign: { title: 'The livedesign API' },
+      livesite: { title: 'The livesite API' },
       livehuddle: { title: 'The livehuddle API' },
     },
   },
@@ -275,6 +280,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -403,6 +409,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -478,7 +485,7 @@ export const articles: Article[] = [
       'minimap mini map overview navigate viewport birds eye locate where am i contents pages',
     category: 'User Interface',
     categorySlug: 'user-interface',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'context-menus',
@@ -488,7 +495,7 @@ export const articles: Article[] = [
       'right click menu long press options popup categories more appearance resources quick bar save to library',
     category: 'User Interface',
     categorySlug: 'user-interface',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'toolbar',
@@ -498,7 +505,7 @@ export const articles: Article[] = [
       'selection bar buttons floating contextual duplicate lock delete comment filter export more save to library rotate turn furniture format painter',
     category: 'User Interface',
     categorySlug: 'user-interface',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'zoom-controls',
@@ -507,7 +514,7 @@ export const articles: Article[] = [
     keywords: 'zoom in out magnify fit screen percentage scale reset view dock sheet cells',
     category: 'User Interface',
     categorySlug: 'user-interface',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'tab-bar',
@@ -517,7 +524,7 @@ export const articles: Article[] = [
       'tabs boards pages switch bottom bar sheets dashboards forms add rename reorder menu project document',
     category: 'User Interface',
     categorySlug: 'user-interface',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'title-bar',
@@ -535,10 +542,12 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       livedocuments: { title: 'The Title Bar' },
       livedesign: { title: 'Share, Copy and Your Account' },
+      livesite: { title: 'Share, Copy and Your Account' },
       livehuddle: { title: 'Share, Copy and Your Account' },
     },
   },
@@ -558,6 +567,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -575,6 +585,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -592,6 +603,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -601,7 +613,7 @@ export const articles: Article[] = [
     keywords: 'duplicate copy paste clone repeat shift drag cmd d ctrl d multiply ghost',
     category: 'Tips and Tricks',
     categorySlug: 'tips-and-tricks',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'fast-theming',
@@ -610,11 +622,12 @@ export const articles: Article[] = [
     keywords: 'restyle recolour recolor colors colours presets quick style scheme',
     category: 'Tips and Tricks',
     categorySlug: 'tips-and-tricks',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { title: 'Restyle a Diagram Fast' },
       livedocuments: { title: 'Restyle a Document Fast' },
       livedesign: { title: 'Restyle a Design Fast' },
+      livesite: { title: 'Restyle a Site Fast' },
     },
   },
   {
@@ -626,11 +639,16 @@ export const articles: Article[] = [
       'present presenting presentation demo walkthrough screen share screenshare call meeting zen laser spotlight follow point slideshow fullscreen slides',
     category: 'Tips and Tricks',
     categorySlug: 'tips-and-tricks',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { title: 'Presenting from the Canvas' },
       livedocuments: { title: 'Presenting from the Canvas' },
       livedesign: {
+        title: 'Presenting from the Canvas',
+        description:
+          'Show your work on a call with Zen mode, the laser, the spotlight, and follow along.',
+      },
+      livesite: {
         title: 'Presenting from the Canvas',
         description:
           'Show your work on a call with Zen mode, the laser, the spotlight, and follow along.',
@@ -646,7 +664,7 @@ export const articles: Article[] = [
     category: 'Tips and Tricks',
     categorySlug: 'tips-and-tricks',
     // Not livehuddle (livehuddle docs/specs/002-project-scope/not-in-livehuddle.md "Format Painter and Clear Styles").
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'copy-and-paste',
@@ -656,7 +674,7 @@ export const articles: Article[] = [
       'copy paste cut clipboard cmd c cmd v cmd x ctrl c ctrl v ctrl x between designs documents diagrams another design another document another tab second window screenshot paste image picture offset reconnect arrows system clipboard canvas space spaces excalidraw',
     category: 'Tips and Tricks',
     categorySlug: 'tips-and-tricks',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'command-palette',
@@ -667,7 +685,7 @@ export const articles: Article[] = [
       'quick add search elements toolbar strip launcher categories category bar flyout dropdown popular selection mode tiles bands edit walk toggle write rooms seats perks play garden meet travel stickers cmd k ctrl k quick actions run commands shortcut',
     category: 'Tips and Tricks',
     categorySlug: 'tips-and-tricks',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
     byApp: {
       liveplanner: {
         title: 'Run Commands with ⌘K',
@@ -684,6 +702,6 @@ export const articles: Article[] = [
       'hotkey hotkeys keybinding cheat sheet reference keys bindings number numbers digit digits tool row excalidraw muscle memory single key letter settings keyboard category draw mode pens shift d disable all',
     category: 'Tips and Tricks',
     categorySlug: 'tips-and-tricks',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
 ];

@@ -20,7 +20,27 @@ export const SECTION_TEMPLATE_KINDS: Readonly<Record<string, readonly TemplateKi
     'wireframe-event-site',
     'wireframe-launch-site',
   ],
+  theme: [
+    'wireframe-portfolio',
+    'wireframe-event-site',
+    'wireframe-launch-site',
+    'wireframe-company-site',
+  ],
+  sections: [
+    'wireframe-company-site',
+    'wireframe-website',
+    'wireframe-portfolio',
+    'wireframe-launch-site',
+  ],
+  connected: [
+    'wireframe-blog',
+    'wireframe-website',
+    'wireframe-company-site',
+    'wireframe-event-site',
+  ],
+  publishing: ['wireframe-launch-site', 'wireframe-event-site', 'wireframe-website'],
   collaboration: ['wireframe-website', 'wireframe-launch-site', 'wireframe-company-site'],
+  ai: ['wireframe-website', 'wireframe-blog', 'wireframe-company-site'],
 };
 
 const BY_KIND = new Map(TEMPLATES.map((t) => [t.kind, t]));

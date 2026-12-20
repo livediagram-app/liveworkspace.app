@@ -30,7 +30,7 @@ To add one, right-click the element, open **Resources** at the foot of its menu 
 - **Tab**: pick one of the <Noun />'s tabs. The one you are on is marked **This tab**.
 - **Files**: pick one of your recent files, from this app's own list first (your other <Noun plural />), then one list for each other product. Each list has a search box.
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
   On a wireframe tab, a link can also go to a screen, for Prototype mode. Select the element and
   drag the small round link handle at its bottom-right corner onto another screen, or press the
   handle to open the **Link element** dialog on **Screen**, listed first among its choices. There,
@@ -56,11 +56,24 @@ To change a link, open the same screen again and pick a new target; **Remove Lin
   <LinkElementDialogScene product="livedesign" />
 </Figure>
 
-<Figure app="livediagram,livedocuments,liveplanner,livehuddle,all" caption="A linked element gains a follow-link badge; clicking it jumps to the target, here another tab.">
+<Figure
+  app="livesite"
+  caption="Resources, on its Link screen: the link it has now, the places it can go (External URL, Tab, then each app's files, your sites first) and Remove Link last."
+>
+  <LinkElementDialogScene product="livesite" />
+</Figure>
+
+<Figure
+  app="livediagram,livedocuments,liveplanner,livehuddle,all"
+  caption="A linked element gains a follow-link badge; clicking it jumps to the target, here another tab."
+>
   <ElementLink />
 </Figure>
 
-<Figure app="livedesign" caption="A linked button wears a link badge; following it jumps to the page it links to, here Checkout.">
+<Figure
+  app="livedesign,livesite"
+  caption="A linked button wears a link badge; following it jumps to the page it links to, here Checkout."
+>
   <DesignElementLink />
 </Figure>
 
@@ -75,9 +88,9 @@ To change a link, open the same screen again and pick a new target; **Remove Lin
 A **link card** is a rectangular element that turns a URL into a rich preview: the page's favicon, its title, the address under it, and, when available, its preview image. It is the right choice when the link is the content, such as a reference doc, a ticket, or a related page you want visible on the canvas.
 
 <Step n={1}>
-  In [Workshop mode](/help/canvas/workshop-mode/), open the palette's **Facilitate** category and pick
-  **Link Card**, under **Navigate**; in Diagram mode, press `S` and search for it. Click the canvas
-  to drop it at its default size, or drag to draw it the size you want.
+  In [Workshop mode](/help/canvas/workshop-mode/), open the palette's **Facilitate** category and
+  pick **Link Card**, under **Navigate**; in Diagram mode, press `S` and search for it. Click the
+  canvas to drop it at its default size, or drag to draw it the size you want.
 </Step>
 
 <Step n={2}>
@@ -103,7 +116,7 @@ Both rely on the same kind of URL, so the choice is about emphasis:
 - Use an **element link** when an existing shape or node should also be clickable.
 - Use a **link card** when the bookmark itself is what you want people to see on the canvas.
 
-  <Tip>
+    <Tip>
     Drop a link card next to the part of the diagram it supports, so a reader can jump straight from
     the picture to the source without hunting for it.
   </Tip>

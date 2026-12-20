@@ -131,9 +131,9 @@ shared title, and the layout takes the shown title and description from the regi
   and Tricks cards beside it; the app's category sections, each card with its scene; and the dark Still Stuck band.
   Each app keeps its own home layout (`HelpHomeLayout`), now naming categories from the one catalogue.
 - **The All Apps home** (`www.liveworkspace.app/help`): "Help for every app", the guide count across apps, search
-  and Popular chips; **Pick an App**, a tile for each of the six apps, each with its mark on a band in its palette,
-  its line and its guide count, linking to its help, three across on a computer and two from `sm`, so the six make
-  full rows and no app sits alone on a row of its own; **New to liveworkspace?** (Start Here for the account, the Explorer, connected files
+  and Popular chips; **Pick an App**, a tile for each of the seven apps, each with its mark on a band in its palette,
+  its line and its guide count, linking to its help, three across on a computer and two from `sm`, the last tile
+  centred on its row, as the Explorer's All Apps tiles are; **New to liveworkspace?** (Start Here for the account, the Explorer, connected files
   and sharing); **Written once, for every app**, the shared categories with their scenes in slate and the five-app
   row; and Still Stuck.
 
@@ -439,7 +439,7 @@ One rule for every public page, shared with the marketing sites' SEO rules; an a
   `/privacy` stay as thin `noindex` redirects to them.
 - **Troubleshooting has one working tool**: Repair This Browser renders the shared browser-repair panel, so a person
   whose editor will not start can clear its stuck settings from the help centre, which shares the editor's origin
-  (livediagram, liveplanner, livedocuments, livedesign, liveknowledge).
+  (livediagram, liveplanner, livedocuments, livedesign, liveknowledge, livesite).
 - **Help never leaves a visible control undocumented**: an article stays while an editor offers what it documents
   (reachable from the palette, the search panel, a menu, a dialog or the Explorer), and leaves with the code that
   cuts it. A shared article drops an app from its `apps` when that app cuts the feature.
@@ -452,6 +452,7 @@ One rule for every public page, shared with the marketing sites' SEO rules; an a
 - **livedocuments**: Pages first (it is what the app is for), User Interface, Explorer, Selection Modes, Palette
   (including The Library), Canvas, Tabs, Collaboration, Tools, Search Panel.
 - **livedesign**: as livedocuments, with Pages for logos, wireframes, photos and 3D models; no slide deck and no isometric view.
+- **livesite**: Your Site and Publishing first, then livedesign's, with Pages for wireframe pages alone.
 - **livehuddle**: Spaces, the boards (tabs) a Space holds, Avatar mode and the Spaces templates, the meeting palette
   (its groups: Everyday Elements, Layout Kits, Workshop Kits, Palette Settings) and session tools, and meeting
   together live. Its Calls have two articles under Collaboration, Proximity Audio and Cameras and Screen Sharing,
@@ -483,23 +484,34 @@ holds is a **page**, never a tab.
 
 ### livesite
 
-livesite is not a help scope yet: it has no `AppId`, no edition, no articles and no build of its own
-([livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md)). Until it
-does:
+livesite is the seventh app scope: its own edition (`editions/livesite/`, cyan), catalogue and reading order, its
+slice (`packages/help-registry/src/slice/livesite.ts`, the same `createSlice` as every app's), its bindings and scope
+module, and the eighth static build. Its noun is **site** (`<Noun />` reads site, sites and Site), what a site holds
+is its **pages**, one per **route**, and copy never calls a site a design or a document
+([livesite's domain language](../../../../livesite/docs/specs/003-system-architecture/domain-language.md)).
 
-- **Its editor, CLI and MCP** read an interim slice (`packages/help-registry/src/slice/livesite.ts`): livedesign's
-  articles and categories, at the same paths and in livedesign's reading order, less the articles about the pages
-  livesite does not have (`NOT_IN_LIVESITE`: logo pages, pen and points, photo pages, make sizes and model pages),
-  with livedesign's name read as livesite's and the item, a design, as a site in the titles, descriptions, keywords
-  and category names. It was forked from livedesign and cut down to wireframe pages, so the rest is true of it today.
-- **The workbench's help links** (`WorkbenchHelp.tsx`) read livesite as livedesign (`HELP_OF`), so a surface's article
-  is the one livedesign's help holds.
-- **`livesite.app/help`** is answered from All Apps: its router names an app the Worker does not know, and the Worker
-  falls back to All Apps for it, so every path the slice links exists. Those pages name livedesign, and All Apps'
-  switch does not list livesite.
-- **Becoming a scope** is the usual list (`APP_ORDER` and `SCOPE_WORDS` with **Site**, its catalogue, reading order and
-  slice, its edition under `liveworkspace/apps/help/editions/`, its bindings and scope module, the Worker's
-  `HELP_SCOPES`, `HELP_OF` dropped, and its name in each shared article's `apps` and notes), an eighth build.
+- **Its own categories**: **Your Site** (`site`: pages and routes, breakpoints and overrides, the Section Library,
+  components, Theme Studio and connected content) and **Publishing** (`publishing`: publishing at your free
+  address, custom domains with Pro and their DNS steps, speed, SEO, and reporting a site), first among its feature
+  categories, then livedesign's (Pages, User Interface, Explorer, Selection Modes, Palette, Canvas, Tabs,
+  Collaboration, Tools and Search Panel). Getting Started opens on **Start a Site**, and About carries **What is
+  livesite?** and **Why Use livesite?**. Every own article has at least one drawn figure.
+- **What it shares with livedesign**: livesite was forked from livedesign and cut down to wireframe pages, so every
+  article livedesign's help shows also lists livesite, at the same path, except the articles about the pages livesite
+  does not have (logo pages, the Pen and Edit Points, photo pages, Make Sizes and 3D model pages), livedesign's
+  About and Your First Design (livesite has its own) and the livedesign CLI's own commands. livedesign's app notes
+  and figures name livesite too, except those about logo, photo or 3D model pages. An article that was livedesign's
+  alone and now lists both moved into the shared catalogue (`catalogue/shared/b7-livedesign-livesite.ts`).
+- **The MCP server and the CLI**: liveworkspace's one MCP server and one CLI fold livesite in at launch
+  ([livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md)
+  "Launch"). Until then the shared article about connecting an AI tool carries a livesite note saying so, and these
+  leave livesite out: the CLI's articles, AI Clients, livedesign's own CLI commands, the workbench articles (a
+  workbench opens work through the CLI's sign-in), and Working with Designs with its Edit Operations and Images and
+  Pages (their examples use the CLI and logo and photo pages). They fold back in when livesite joins the CLI.
+- **The workbench's help links** (`WorkbenchHelp.tsx`) list livesite in the apps of every article whose catalogue
+  entry does; there is no stand-in app any more.
+- **`livesite.app/help`** is served from the livesite build: its router sends `x-help-app: livesite`, and its bare
+  help paths (`/site/...` and `/publishing/...` among them) redirect under `/help` like every app's.
 
 ## Retired and renamed articles
 

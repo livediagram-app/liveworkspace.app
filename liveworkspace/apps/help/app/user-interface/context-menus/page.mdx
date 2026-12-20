@@ -22,7 +22,7 @@ export const metadata = helpMetadata({
 A **context menu** is the menu you get by right-clicking, or by pressing and holding for half a second on touch. Each one is scoped to whatever you clicked, so it only ever offers what makes sense there. On a phone the menus open as a sheet from the bottom of the screen.
 
 <Figure
-  app="livedesign,livediagram"
+  app="livedesign,livediagram,livesite"
   caption="Right-clicking a shape opens its menu: collapsible sections for layer, size, shape, rotation, appearance, animation, text and more."
 >
   <ElementContextMenu />
@@ -43,9 +43,9 @@ A **context menu** is the menu you get by right-clicking, or by pressing and hol
 
 ## On an element
 
-The element menu is where an element is **<Per livediagram="styled and described" livedocuments="styled and described" livedesign="styled and described" livehuddle="set up" />**. <Per livediagram="It is built from collapsible sections, and which ones appear" livedocuments="It is built from collapsible sections, and which ones appear" livedesign="It is built from collapsible sections, and which ones appear" livehuddle="It is short, and which rows appear" all="Which of its sections appear" /> depends on what you clicked.
+The element menu is where an element is **<Per livediagram="styled and described" livedocuments="styled and described" livedesign="styled and described" livesite="styled and described" livehuddle="set up" />**. <Per livediagram="It is built from collapsible sections, and which ones appear" livedocuments="It is built from collapsible sections, and which ones appear" livedesign="It is built from collapsible sections, and which ones appear" livesite="It is built from collapsible sections, and which ones appear" livehuddle="It is short, and which rows appear" all="Which of its sections appear" /> depends on what you clicked.
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
   Appearance and Animation (when it has text) open to the side, and **Resources** opens a dialog.
   Along its top, a slim bar holds **Clear Styles** at the right, while the element has a style to
   clear. Below it, for a shape:
@@ -71,7 +71,7 @@ The element menu is where an element is **<Per livediagram="styled and described
 - **Size**, **Shape** (change the kind of shape) and **Rotation**.
 - **Appearance**: one-click [presets](/help/palette/shapes/style-presets/), **Colours** (text, background and border, with **Reset to Theme**), **Border**, **Shadow** and, once it has text, **Text** (font, size, padding, alignment and markers).
 - **Animation**: a looping effect for the shape and, separately, for its text, with speed and repeat (see [Animations](/help/canvas/animations/)).
-- **Resources** opens a dialog for what attaches to the element: <Per livediagram={<><strong>Assign Action</strong>, <strong>Add Comment</strong>, <strong>Add Link</strong> and <strong>Add Note</strong> (each reads <strong>View</strong> or <strong>Edit</strong> once the element has one)</>} livedesign={<><strong>Assign Action</strong>, <strong>Add Comment</strong>, <strong>Add Link</strong> and <strong>Add Note</strong> (each reads <strong>View</strong> or <strong>Edit</strong> once the element has one)</>} livedocuments={<><strong>Assign Action</strong> and <strong>Add Comment</strong> (<strong>View Action</strong> and <strong>View Comments</strong> once the element has one)</>} all={<><strong>Assign Action</strong>, <strong>Add Comment</strong> and, in livediagram and livedesign, <strong>Add Link</strong> and <strong>Add Note</strong></>} />.
+- **Resources** opens a dialog for what attaches to the element: <Per livediagram={<><strong>Assign Action</strong>, <strong>Add Comment</strong>, <strong>Add Link</strong> and <strong>Add Note</strong> (each reads <strong>View</strong> or <strong>Edit</strong> once the element has one)</>} livedesign={<><strong>Assign Action</strong>, <strong>Add Comment</strong>, <strong>Add Link</strong> and <strong>Add Note</strong> (each reads <strong>View</strong> or <strong>Edit</strong> once the element has one)</>} livesite={<><strong>Assign Action</strong>, <strong>Add Comment</strong>, <strong>Add Link</strong> and <strong>Add Note</strong> (each reads <strong>View</strong> or <strong>Edit</strong> once the element has one)</>} livedocuments={<><strong>Assign Action</strong> and <strong>Add Comment</strong> (<strong>View Action</strong> and <strong>View Comments</strong> once the element has one)</>} all={<><strong>Assign Action</strong>, <strong>Add Comment</strong> and, in livediagram and livedesign, <strong>Add Link</strong> and <strong>Add Note</strong></>} />.
 - **Send To**, right after Resources, opens a dialog to take the element to a plan, a knowledgebase, a slide deck or an infographic ([Send To](/help/collaboration/send-to/)). A selection of several has it as its menu's last row.
 
 An arrow's menu has **Line** (straight, curved or angled, pattern and thickness) and **Pointer** (its arrowheads) instead of the shape sections, and images, tables, icons and data elements each add a section of their own.
@@ -91,7 +91,7 @@ Images and links add a section of their own (**Image**, **Link**). There is no c
 
 <NotFor app="livedocuments">
 
-The everyday verbs live elsewhere: <Per livediagram={<><strong>Duplicate</strong>, layer order, <strong>Lock</strong> and <strong>Delete</strong></>} livedesign={<><strong>Duplicate</strong>, layer order, <strong>Lock</strong> and <strong>Delete</strong></>} livehuddle={<><strong>Duplicate</strong> and <strong>Delete</strong></>} all={<><strong>Duplicate</strong>, layer order, <strong>Lock</strong> and <strong>Delete</strong></>} /> are on the [selection toolbar](/help/user-interface/toolbar/), and cut, copy and paste are on the keyboard (see [Copy and Paste](/help/tips-and-tricks/copy-and-paste/)). Right-click a multi-selection <Per livediagram="and you get the same kind of menu for the whole group" livedesign="and you get the same kind of menu for the whole group" livehuddle={<>for its <strong>Size</strong> and, when the piece you clicked has types, its <strong>Type</strong>, which retypes every selected piece of that kind</>} all="and you get the same kind of menu for the whole group" />.
+The everyday verbs live elsewhere: <Per livediagram={<><strong>Duplicate</strong>, layer order, <strong>Lock</strong> and <strong>Delete</strong></>} livedesign={<><strong>Duplicate</strong>, layer order, <strong>Lock</strong> and <strong>Delete</strong></>} livesite={<><strong>Duplicate</strong>, layer order, <strong>Lock</strong> and <strong>Delete</strong></>} livehuddle={<><strong>Duplicate</strong> and <strong>Delete</strong></>} all={<><strong>Duplicate</strong>, layer order, <strong>Lock</strong> and <strong>Delete</strong></>} /> are on the [selection toolbar](/help/user-interface/toolbar/), and cut, copy and paste are on the keyboard (see [Copy and Paste](/help/tips-and-tricks/copy-and-paste/)). Right-click a multi-selection <Per livediagram="and you get the same kind of menu for the whole group" livedesign="and you get the same kind of menu for the whole group" livesite="and you get the same kind of menu for the whole group" livehuddle={<>for its <strong>Size</strong> and, when the piece you clicked has types, its <strong>Type</strong>, which retypes every selected piece of that kind</>} all="and you get the same kind of menu for the whole group" />.
 
 </NotFor>
 
@@ -119,9 +119,9 @@ Right-click empty canvas and you get the **tab menu** (below) with a labelled **
 Right-click a tab in the [tab bar](/help/user-interface/tab-bar/), or use its **⋯** button, for the tab menu:
 
 - A row of quick actions: **Rename**, **Duplicate**, **Paste**, **Side by Side** (**Close Side by Side** while a split is open; not on a phone or with only one tab), <NotFor app="livehuddle">**Lock Tab** (or **Unlock Tab**), </NotFor>and **Delete**, which asks nothing, since **Undo** brings the tab back, and is unavailable <NotFor app="livehuddle">while the tab is locked or </NotFor>when it is the <Noun />'s only tab.
-- Then full-width rows, in groups split by a line: **Organise in Tab Folder** (a [tab folder](/help/tabs/tab-folders/)) and **Add to <Per livediagram="Another Canvas" livedocuments="Document" livedesign="Design" livehuddle="Another Space" />** (link it into another of your <Noun plural />, so it stays one live tab and edits show in both places); <ForApps app="livehuddle">**Attendance**, who was in the tab and when (see [Attendance](/help/collaboration/live-presence/tab-attendance/)); </ForApps>**Import**, **Export**<ForApps app="livediagram">, **Make Plan Cards** (on the open tab, when it has a shape with words)</ForApps> and **Clear**.<ForApps app="livediagram"> A tab's [editor mode](/help/canvas/editor-modes/) is not in this menu: it is the switch beside the menu button at the top left.</ForApps>
+- Then full-width rows, in groups split by a line: **Organise in Tab Folder** (a [tab folder](/help/tabs/tab-folders/)) and **Add to <Per livediagram="Another Canvas" livedocuments="Document" livedesign="Design" livesite="Site" livehuddle="Another Space" />** (link it into another of your <Noun plural />, so it stays one live tab and edits show in both places); <ForApps app="livehuddle">**Attendance**, who was in the tab and when (see [Attendance](/help/collaboration/live-presence/tab-attendance/)); </ForApps>**Import**, **Export**<ForApps app="livediagram">, **Make Plan Cards** (on the open tab, when it has a shape with words)</ForApps> and **Clear**.<ForApps app="livediagram"> A tab's [editor mode](/help/canvas/editor-modes/) is not in this menu: it is the switch beside the menu button at the top left.</ForApps>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
   A connected tab, one that stands for another item (in <AppName /> or another app) and opens it,
   has a shorter menu: **Rename**, **Organise in Tab Folder** and **Remove Tab** (the other item is
   left as it is), plus **Connect Again** when it can no longer open that item.
@@ -141,6 +141,7 @@ Right-click a tab in the [tab bar](/help/user-interface/tab-bar/), or use its **
   livediagram="The layout tidiers, Auto Layout and Auto-align, are"
   livedocuments="The layout tidiers, Auto Layout and Auto-align, are"
   livedesign="The layout tidiers, Auto Layout and Auto-align, are"
+  livesite="The layout tidiers, Auto Layout and Auto-align, are"
   livehuddle="Auto-align, the layout tidier, is"
   all="The layout tidiers are"
 />
@@ -155,7 +156,7 @@ See [Layout Cleanup](/help/tools/layout-cleanup/).
 
 <NotFor app="livehuddle">
 
-A tab's theme and canvas background are not in this menu: they are behind <Per livediagram="the Theme & Canvas button in the bottom-right corner" livedesign="the Theme & Canvas button in the bottom-right corner" livedocuments="the Style button on each page's title bar" />. See [Themes](/help/canvas/themes/).
+A tab's theme and canvas background are not in this menu: they are behind <Per livediagram="the Theme & Canvas button in the bottom-right corner" livedesign="the Theme & Canvas button in the bottom-right corner" livesite="the Theme & Canvas button in the bottom-right corner" livedocuments="the Style button on each page's title bar" />. See [Themes](/help/canvas/themes/).
 
 </NotFor>
 
@@ -173,7 +174,7 @@ A tab's theme and canvas background are not in this menu: they are behind <Per l
 
 <NotFor app="livehuddle">
 
-Right-click an element (a long press on a touch screen) and you get a short menu with only what your link lets you do: **Add Comment** (or **View Comments**) and **Edit Text** on a Participant link, **Show Comments** on a view-only link where the element already has comments, and <Per livediagram={<><strong>Open Link</strong>, <strong>View Note</strong> and <strong>Copy Text</strong> wherever the element has them</>} livedesign={<><strong>Open Link</strong>, <strong>View Note</strong> and <strong>Copy Text</strong> wherever the element has them</>} livedocuments={<><strong>Open Link</strong> on a link card or a video, and <strong>Copy Text</strong> wherever the element has words</>} all={<><strong>Open Link</strong> and <strong>Copy Text</strong> wherever the element has them</>} />. There is no tab menu on these links.
+Right-click an element (a long press on a touch screen) and you get a short menu with only what your link lets you do: **Add Comment** (or **View Comments**) and **Edit Text** on a Participant link, **Show Comments** on a view-only link where the element already has comments, and <Per livediagram={<><strong>Open Link</strong>, <strong>View Note</strong> and <strong>Copy Text</strong> wherever the element has them</>} livedesign={<><strong>Open Link</strong>, <strong>View Note</strong> and <strong>Copy Text</strong> wherever the element has them</>} livesite={<><strong>Open Link</strong>, <strong>View Note</strong> and <strong>Copy Text</strong> wherever the element has them</>} livedocuments={<><strong>Open Link</strong> on a link card or a video, and <strong>Copy Text</strong> wherever the element has words</>} all={<><strong>Open Link</strong> and <strong>Copy Text</strong> wherever the element has them</>} />. There is no tab menu on these links.
 
 </NotFor>
 

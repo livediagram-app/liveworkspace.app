@@ -1,0 +1,259 @@
+# Publishing
+
+**Publish** builds a site into static files and serves them at its addresses
+([Domain language](../003-system-architecture/domain-language.md)). This spec is what a publish is, who may do it,
+what the build makes, what is kept, and what the Publish panel shows. Where the files are served from is
+[Hosting](hosting.md); custom domains are [Custom domains](custom-domains.md); reports and takedown are
+[Abuse](abuse.md). The implementation detail is in the [blueprints](blueprints/README.md).
+
+## What a publish is
+
+A publish is one **build** of the site's latest saved content, made in one go and switched live in one step.
+
+1. **Snapshot.** The site as its room last saved it (`Tab.site` of the design's site tab,
+   [The site model](../030-site/site-model.md)): every page and route, its sections and components, the site-wide
+   header and footer, the Theme and the settings (name, description, language, favicon, social picture). Nothing unsaved in
+   anyone's browser is published. Two people pressing Publish at once publish the same snapshot or the later one,
+   never a mix.
+2. **Build.** A pure function (`@livesite/site-build`) turns the snapshot into files: one HTML page per route, the site's
+   stylesheet and each page's own, a few bytes of script only where a feature needs it, the 404 page, `sitemap.xml`, `robots.txt`, the
+   favicon and the social card. The same snapshot always builds the same bytes.
+3. **Check.** The build is checked before it goes anywhere: every internal link resolves to a page of the build, every
+   picture can be fetched, the pages fit their budgets, and nothing a free address may not carry is in it
+   ([Abuse](abuse.md) "Checks before a publish"). A failed check stops the publish and says what to change and on
+   which page; nothing is uploaded. A picture with no words (alt text, or marked decorative) is a warning shown after
+   the publish, not a stop: the site goes live, and the panel says which page to fix.
+4. **Upload.** The files go to the sites bucket under the build's own id; the site's pictures and fonts go beside them
+   once and are shared by every build that uses them.
+5. **Go live.** One write points the site at the new build. Every address the site has serves the new build from
+   that write on; no visitor ever gets a page of one build with the stylesheet of another, because a build's files
+   are named by the build.
+
+A publish that fails at any step before **Go live** leaves the live site exactly as it was.
+
+### Who may publish
+
+Publishing at a lasting address asks for an account ([Purpose](../001-project-vision/purpose.md)): a published site
+needs an owner who can be reached about it.
+
+| Action                                         | Owner (or a team member, for a team's site) | Editor through a link | Participant | Viewer |
+| ---------------------------------------------- | ------------------------------------------- | --------------------- | ----------- | ------ |
+| See the Publish panel, the address and history | yes                                         | yes                   | yes         | no     |
+| Publish, Roll Back                             | yes                                         | yes                   | no          | no     |
+| Choose or change the address, Unpublish        | yes                                         | no                    | no          | no     |
+| Add or remove a custom domain (Pro)            | yes                                         | no                    | no          | no     |
+
+- "Owner" is what the index's grant says: an Editor grant that came through the owner's own library or the team's,
+  never a share link ([Share roles](../013-workspace/share-roles.md)). A person signed in as a guest may not publish:
+  the panel says **Sign In to Publish**.
+- A Participant sees where the site is live and its history, read-only, and no buttons. A Viewer gets no Publish
+  button at all.
+- An API token may publish with its Editor grant, the same as the editor; a read-only token may only read the status.
+- The api decides every one of these on the server from the grant; the panel only hides what it would refuse.
+
+### The address
+
+Every published site has one free address, `<name>.livesite.app` ([Hosting](hosting.md) "Addresses").
+
+- The first publish asks for it, suggesting one made from the site's name (`Harbour & Hearth` suggests
+  `harbour-and-hearth`), with the next free variant (`harbour-and-hearth-2`) when it is taken.
+- A name is 3 to 63 characters of lower-case letters, digits and hyphens, starting and ending with a letter or digit,
+  never `xn--` or two hyphens in the third and fourth places. Names in the reserved list ([Hosting](hosting.md)
+  "Reserved names") and names that look like another company's ([Abuse](abuse.md) "Names that look like someone
+  else's") are refused, each with its own sentence.
+- A name is unique across livesite. Claiming one is atomic: two sites asking for the same free name at once, one gets
+  it and the other is told it was taken.
+- **Change Address** moves the site to a new name. The old name keeps redirecting to the new one for 30 days and
+  nobody else may take it meanwhile, so a link someone shared never lands on a stranger's site. Changing back within
+  the 30 days takes the old name straight back.
+
+### History and Roll Back
+
+- Every publish is kept in the site's **history**: when, who, how many pages, the page weight and the speed estimate.
+- The last **10** builds are kept whole. **Roll Back** on any of them points the site at it again in one write: no
+  build runs, so it is instant. Roll Back is itself a history entry ("Rolled back to 14 December, 10:42").
+- A build older than the last 10 has its files deleted; its history line stays, without Roll Back.
+
+### Unpublish
+
+**Unpublish** takes the site off every address at once: the address answers "This site isn't published" and search
+engines are told it is gone (`410`). The confirmation says so in those words, and that the address is kept for the
+site for 30 days so publishing again brings it back. The builds are kept, so publishing again can Roll Back.
+After 30 days unpublished, the address is released and the builds are deleted.
+
+### Changes to publish
+
+The editor shows how many **changes** the live site is behind the saved site: "3 changes to publish".
+
+- A change is one page added, removed or edited (its sections, its route, its title or its SEO), the site-wide
+  header or footer changed, the Theme changed, or the site's settings changed. Each counts once
+  however many edits it took.
+- It is worked out by comparing each page's content fingerprint, and the Theme's and the settings', with the ones the
+  live build recorded. Nothing is counted on the client.
+- A site never published shows "Not published yet"; a site whose live build matches shows "Up to date".
+
+### Limits
+
+| Limit                  | Value       | Why                                               |
+| ---------------------- | ----------- | ------------------------------------------------- |
+| Pages a site publishes | 60          | The site model's own limit (`SITE_LIMITS.pages`)  |
+| One page's HTML        | 512 KB      | A page that big is never fast                     |
+| The site's stylesheet  | 256 KB      | The same                                          |
+| Pictures in one build  | 300         | Each picture is processed once per publish        |
+| One picture            | 25 MB       | The media service's Largest Image                 |
+| Publishes, per site    | 60 an hour  | A build costs work and storage; Roll Back is free |
+| Publishes, per account | 10 a minute | Bursts from a script                              |
+| Builds kept whole      | 10          | Roll Back's reach                                 |
+
+A limit met is said in words on the panel ("This site has published 60 times in the last hour. Try again in 12
+minutes."), never as a bare error.
+
+## The static build
+
+What a published page is, whatever the site holds ([Purpose](../001-project-vision/purpose.md): "a fast, plain
+website ... no editor code in it").
+
+### Files
+
+| Path                       | What                                                                                                                                                    | Caching    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `/index.html`              | The home page (`/`)                                                                                                                                     | revalidate |
+| `/<route>/index.html`      | Every other page, served at `/<route>` (no trailing slash)                                                                                              | revalidate |
+|                            | A collection route (`/journal/[slug]`) publishes one page per connected item; until connected content fills it, it is left out and the progress says so |            |
+| `/404.html`                | The site's own 404 page, in its theme, with its nav                                                                                                     | revalidate |
+| `/_assets/site.<hash>.css` | The site's stylesheet: the base, the faces, the Theme's tokens, the header and footer, the breakpoints they use                                         | immutable  |
+| `/_assets/page.<hash>.css` | A page's own stylesheet: its sections' styles and their breakpoints                                                                                     | immutable  |
+| `/_media/<sha>/...`        | The site's pictures, resized ([Hosting](hosting.md) "Pictures")                                                                                         | immutable  |
+| `/_fonts/<sha>.woff2`      | The Theme's two faces, self-hosted                                                                                                                      | immutable  |
+| `/sitemap.xml`             | Every page, canonical addresses                                                                                                                         | revalidate |
+| `/robots.txt`              | Allows everything, names the sitemap                                                                                                                    | revalidate |
+| `/favicon.svg`, `.ico`     | The site's favicon (its own, else its initial on the Theme's accent)                                                                                    | revalidate |
+| `/_social/card.png`        | The social card, when the site has a social picture                                                                                                     | immutable  |
+
+### Pages
+
+- **Semantic HTML.** `<html lang>` from the site's language; the site-wide header section (with the `nav`) as the
+  page's `<header>`, the page's own sections inside `<main>`, the footer section as its `<footer>`; each section a
+  `<section>` labelled by its first heading. The renderer draws the sections; the build places them in these
+  landmarks and adds a **Skip to Content** link first.
+- **One `<h1>` per page.** The check counts them: none, and the build makes the page title a visually hidden `<h1>`
+  at the top of `<main>`; more than one is a problem the panel names ("/menu has 2 main headings. Make one of them
+  a smaller heading."). A skipped heading level is a warning.
+- **Every picture has its words:** its alt text, or `alt=""` when the author marked it decorative. A picture with
+  neither is drawn with `alt=""` and named as a warning ("A picture on the home page has no description").
+- **Links** between pages are relative to the site root (`/menu`), so a page reads the same at every address. A link
+  out of the site opens in the same tab and carries `rel="noopener"`; one the author marked "open in a new tab" also
+  carries `target="_blank"`.
+- **No inline style or script.** Every style is a class in the stylesheet and every script is the one file, so the
+  host's Content Security Policy needs no `unsafe-inline` ([Hosting](hosting.md) "Headers"). The one exception is
+  the JSON-LD block, which browsers never run.
+
+### SEO and social
+
+Each page's `<head>` has, in this order: charset, viewport, title (the renderer's, `<page title> | <site name>`; the
+home page the site's name alone, as search results and tabs show it), description, canonical (the site's primary address, [Custom domains](custom-domains.md) "Primary
+address"), Open Graph (`og:title`, `og:description`, `og:url`, `og:type`, `og:site_name`, `og:image` with its size,
+`og:locale`), Twitter card (`summary_large_image` with a social picture, else `summary`), the theme colour, the
+favicon links, the preloads, the stylesheet, and the JSON-LD (`WebSite` on every page; `Organization` with the
+site's name, logo and the footer's links on the home page).
+
+- `sitemap.xml` lists every page at its canonical address with the build's date as `lastmod`.
+- `robots.txt` allows everything and names the sitemap. A page whose SEO says **noIndex** carries
+  `<meta name="robots" content="noindex">` and is left out of the sitemap.
+
+### Typography, layout and breakpoints
+
+A page's body and styles are drawn by the site model's **one renderer** (`renderSitePage`,
+[The site model](../030-site/site-model.md) "Rendering"), the same that draws the editor's frames, so what the editor
+shows is what publishes. The build wraps what it draws in the page around it and never draws a section itself.
+
+- The Theme's tokens are CSS custom properties, so every section names tokens, never raw values.
+- Type is fluid between the Phone and Desktop sizes.
+- **Breakpoints** apply through container queries on the page's root: Desktop is the base, **Tablet** below 1024
+  pixels wide, **Phone** below 640, each holding only what an override changes
+  ([The site model](../030-site/site-model.md) "Breakpoints and overrides").
+- The renderer's CSS is split by where it is used: the rules every page shares (the build's base, the faces, the
+  header, the footer, the Theme) go in the site's stylesheet, cached once for every page; the rest of a page's rules
+  go in that page's own small stylesheet, so a page never downloads the others' sections.
+
+### Pictures
+
+- Every picture is served in widths it needs (`srcset` at 480, 768, 1080, 1440 and 1920 pixels, never wider than its
+  original) with `sizes` from its column, and modern formats where the visitor's browser takes them
+  ([Hosting](hosting.md) "Pictures").
+- Every `<img>` carries `width` and `height` from its original, so nothing shifts as it loads.
+- The **first picture of the first section** (the hero) loads eagerly with `fetchpriority="high"` and is preloaded;
+  every other picture is `loading="lazy"` and `decoding="async"`.
+
+### Fonts
+
+- The Theme's heading and body faces are the site's (`SITE_FONTS`, [The site model](../030-site/site-model.md) "The Theme"): the same families,
+  served from the site's own address as WOFF2 (`/_fonts/`), never from a third party at visit time. They are fetched
+  once at publish from the editor's font source and kept by their content hash.
+- Each `@font-face` has `font-display: swap`; the heading face's regular weight is preloaded. Only the weights the
+  site uses are listed, and only the Latin and Latin Extended subsets.
+- Where the font source cannot be reached at publish, the build falls back to each face's system stack and says so in
+  the progress ("Fonts couldn't be fetched, so system fonts stand in").
+
+### Script
+
+A published page carries **no script**. The phone menu is the renderer's `<details>` element and motion is CSS
+under `prefers-reduced-motion: no-preference` ([The site model](../030-site/site-model.md) "Rendering"), so nothing
+needs one. A feature that one day needs script adds one small file, only to the pages that use it, within the
+budget below, and works without it.
+
+### Budgets
+
+| Budget                                        | Value              |
+| --------------------------------------------- | ------------------ |
+| The home page's HTML and CSS, before pictures | under 60 KB        |
+| The script, when there is one                 | under 2 KB gzipped |
+| No editor code                                | none, ever         |
+
+`packages/site-build` tests hold each one: a page-weight test over a full template site, and a test that no output
+file names an editor bundle (`/_next/`, React, the editor's packages).
+
+## Speed checks
+
+The Publish panel shows how fast the published site is, honestly: what is **measured** from the build, and what is
+**estimated** from it, each named as such.
+
+- **Measured, every publish:** each page's weight (HTML, CSS, script and fonts, and its pictures at a phone's width),
+  its number of pictures, which element is its likely **largest paint** (the hero picture, else the `<h1>`), and
+  whether any picture is above the fold without a size.
+- **Estimated from the measurements:** Largest Paint (LCP), Layout Shift (CLS) and Response (INP), worked out for a
+  mid-range phone on a 4G connection from the bytes on the critical path, the number of round trips, and the script
+  on the page. Each shows Good, Needs Work or Poor by the Core Web Vitals thresholds (LCP 2.5 s and 4 s, CLS 0.1 and
+  0.25, INP 200 ms and 500 ms) and says "Estimated" beside it.
+- **What to fix** where one is not Good, in the page's words: "The hero picture on /menu is 2.4 MB at a phone's
+  width. Use a smaller picture or crop it."
+
+The estimate is not a lab test. Real visitors' numbers are not collected: livesite adds nothing to a published site
+to measure them.
+
+## The Publish panel
+
+The **Publish** button is the primary pill at the top right of the editor, in the brand colour, beside Share
+([Site editor](../004-interface-design/site-editor.md) "The chrome"). On a phone it sits at the top beside the brand
+pill. The bottom strip says where the site is live and how many changes are waiting: "Live at
+harbour-and-hearth.livesite.app · 3 changes to publish". Clicking that line opens the panel too.
+
+The panel is a sheet from the right on desktop and tablet (460 pixels wide) and a bottom sheet on a phone, titled
+**Publish &lt;site name&gt;**, with:
+
+1. **Progress** while a publish runs: a bar and the steps, each ticked as it finishes ("7 pages built, no editor code
+   sent to visitors", "23 pictures resized, 1.8 MB down to 412 KB", "Every link checked, none broken", "Going live").
+   A failed check lists what to change, each with **Show Me** that selects the element on the canvas.
+2. **Addresses:** the free address (Live, with **Copy**, **Open** and **Change Address**), and the custom domain with
+   its state ([Custom domains](custom-domains.md) "The panel").
+3. **Speed, last publish:** Largest Paint, Layout Shift and Response for the home page, each in its rating's colour,
+   with **All Pages** listing every page's weight and estimates.
+4. **History:** the last publishes, each with when, who and its weight; **Roll Back** on each kept build.
+5. **Unpublish**, at the foot, with its consequence spelt out in the confirmation.
+
+Before the first publish the panel shows the address field with the suggestion, **Publish** and a sentence on what
+happens ("Your site goes live at this address. You can change it later."). A guest sees **Sign In to Publish**.
+
+The panel follows the editor's appearance (light, dark, Steel, Midnight), every control is reachable by keyboard in
+order, the progress bar is a `progressbar` with its value, each step's result is announced politely, and the sheet
+traps focus and returns it to the Publish pill when closed.

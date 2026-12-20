@@ -152,6 +152,18 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     unit: 'included',
   },
   {
+    key: 'customDomains',
+    label: 'Custom Domains',
+    group: 'Publishing',
+    apps: ['livesite'],
+    info: [
+      'Publish a site at your own domain, such as www.example.com.',
+      'HTTPS turns on by itself once the DNS record is found.',
+      'Your free livesite address keeps working and sends visitors to it.',
+    ],
+    unit: 'included',
+  },
+  {
     key: 'readerInsights',
     label: 'Reader Insights',
     group: 'Publishing',

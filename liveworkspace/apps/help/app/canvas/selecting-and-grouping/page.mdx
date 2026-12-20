@@ -2,8 +2,14 @@ import { ArticleLayout } from '@/components/ArticleLayout';
 import { getSubArticles } from '@/lib/articles';
 import { helpMetadata } from '@/lib/seo';
 import * as DiagramCanvas from '@/editions/livediagram/components/illustrations/canvas';
-import { MultiSelect as DesignMultiSelect, FormatPainter as DesignFormatPainter } from '@/editions/livedesign/components/illustrations/canvas';
-import { MultiSelect as DocumentsMultiSelect, FormatPainter as DocumentsFormatPainter } from '@/editions/livedocuments/components/illustrations/canvas';
+import {
+  MultiSelect as DesignMultiSelect,
+  FormatPainter as DesignFormatPainter,
+} from '@/editions/livedesign/components/illustrations/canvas';
+import {
+  MultiSelect as DocumentsMultiSelect,
+  FormatPainter as DocumentsFormatPainter,
+} from '@/editions/livedocuments/components/illustrations/canvas';
 import { MultiSelect as HuddleMultiSelect } from '@/editions/livehuddle/components/illustrations/canvas';
 
 export const metadata = helpMetadata({
@@ -26,7 +32,7 @@ Elements rarely come together one at a time. Once a few elements are on the canv
 
 <NotFor app="livehuddle">
 
-You will also want to keep related pieces together, so <Per livediagram="livediagram adds frames" livedesign="it adds components" livedocuments="it adds components" all="the apps add frames or components" />.
+You will also want to keep related pieces together, so <Per livediagram="livediagram adds frames" livedesign="it adds components" livesite="it adds components" livedocuments="it adds components" all="the apps add frames or components" />.
 
 </NotFor>
 
@@ -34,13 +40,17 @@ You will also want to keep related pieces together, so <Per livediagram="livedia
 
 The quickest way to grab several elements is the marquee: drag across an empty patch of canvas and a selection rectangle picks up every element that sits entirely inside it. You can also build a selection click by click with Shift, or press `Cmd` / `Ctrl` + `A` to select everything on the tab. Either way, the selection becomes a single thing you can move, copy or restyle in one go. See [Marquee and Multi-Select](/help/canvas/selecting-and-grouping/multi-select/) for every way to gather a selection.<NotFor app="livehuddle"> The selection can be locked in one go too.</NotFor>
 
-<Figure app="livediagram"
+<Figure
+  app="livediagram"
   caption="Drag a marquee across empty canvas to gather every fully enclosed element into one selection."
 >
   <DiagramCanvas.MultiSelect />
 </Figure>
 
-<Figure app="livedesign" caption="Drag a marquee across a page to gather every fully enclosed element into one selection.">
+<Figure
+  app="livedesign,livesite"
+  caption="Drag a marquee across a page to gather every fully enclosed element into one selection."
+>
   <DesignMultiSelect />
 </Figure>
 
@@ -48,7 +58,10 @@ The quickest way to grab several elements is the marquee: drag across an empty p
   <DocumentsMultiSelect />
 </Figure>
 
-<Figure app="livehuddle" caption="Drag a box round several desks, or Shift-click them, to select them together and move them as one.">
+<Figure
+  app="livehuddle"
+  caption="Drag a box round several desks, or Shift-click them, to select them together and move them as one."
+>
   <HuddleMultiSelect />
 </Figure>
 
@@ -64,13 +77,17 @@ The quickest way to grab several elements is the marquee: drag across an empty p
 
 Once you have styled one element just right, the [format painter](/help/selection-modes/format-painter/) copies that look onto others in a couple of clicks, so a whole <Noun /> can share one consistent style without re-setting each colour and border by hand.
 
-<Figure app="livediagram"
+<Figure
+  app="livediagram"
   caption="The format painter picks up one element's look and brushes it onto another."
 >
   <DiagramCanvas.FormatPainter />
 </Figure>
 
-<Figure app="livedesign" caption="The format painter picks up one button's look and brushes it onto another.">
+<Figure
+  app="livedesign,livesite"
+  caption="The format painter picks up one button's look and brushes it onto another."
+>
   <DesignFormatPainter />
 </Figure>
 

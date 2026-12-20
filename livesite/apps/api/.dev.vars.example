@@ -23,3 +23,12 @@ MEDIA_KEY=dev-livesite-media-key
 PRO_ENABLED=true
 SUBSCRIPTION_URL=http://localhost:8794/api/subscription
 SUBSCRIPTION_KEY=dev-livesite-subscription-key
+
+# Publishing (docs/specs/040-publishing/hosting.md "Local development"): a published site opens at the host Worker
+# (`corepack pnpm --filter @livesite/host dev`, port 3820), which shares this api's local bucket and namespace when
+# both run with `--persist-to ../../.wrangler-sites`.
+SITES_DEV_ORIGIN=http://localhost:3820/?site={name}
+# The moderation door, locally.
+# MODERATION_TOKEN=dev-livesite-moderation
+# Custom domains call Cloudflare for real: leave them off locally.
+# CLOUDFLARE_SAAS_TOKEN=

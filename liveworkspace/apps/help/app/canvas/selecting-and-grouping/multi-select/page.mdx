@@ -33,7 +33,7 @@ Selecting one element is easy: you click it. The interesting part is grabbing se
 
 The marquee is a selection rectangle you drag across the canvas. Start the drag on an empty patch of background, pull a box around the elements you want, and release: every element that sits entirely inside the rectangle becomes selected together, while anything the box only clips is left out. It is the fastest way to scoop up a cluster of shapes, a row of cards, or an entire section of the <Noun />.
 
-<AppNote app="livediagram,livedesign,livedocuments">
+<AppNote app="livediagram,livedesign,livedocuments,livesite">
   Have the Select tool active first. Arrows count too, as long as both of their ends are inside the
   box.
 </AppNote>
@@ -53,7 +53,7 @@ Because the marquee starts on empty canvas, it never conflicts with dragging an 
 </Figure>
 
 <Figure
-  app="livedesign"
+  app="livedesign,livesite"
   caption="A marquee drag across a page selects every element it fully encloses."
 >
   <DesignMultiSelect />
@@ -96,6 +96,7 @@ To take everything on the tab at once, press `Cmd` / `Ctrl` + `A`.
   Shift + drag on an element drops a duplicate of it
   <Per
     livedesign=", rather than adding to the selection"
+    livesite=", rather than adding to the selection"
     livedocuments=", rather than adding to the selection"
     livehuddle=", rather than drawing a marquee"
     all=""
@@ -113,8 +114,8 @@ To take everything on the tab at once, press `Cmd` / `Ctrl` + `A`.
 However you gathered it, a multi-selection behaves as one. Press any part of it and drag, and the whole set moves together, keeping its relative spacing. A small toolbar floats above the selection with **More** (the full selection menu), a funnel that narrows the selection to one kind of element (shown only when the selection mixes kinds), **Duplicate**, **Export** and **Delete**. **More** ends with **Send To**, to take the selection to a plan, a knowledgebase, a slide deck or an infographic (see [Send To](/help/collaboration/send-to/)).
 
 <AppNote app="livediagram">
-  The toolbar also has **Align**, **Save to Library** and **Lock** (**Unlock** when every one of them is
-  locked), which sits between Export and Delete. With two or more shapes selected, Send To's
+  The toolbar also has **Align**, **Save to Library** and **Lock** (**Unlock** when every one of
+  them is locked), which sits between Export and Delete. With two or more shapes selected, Send To's
   **Plan** opens the [Make Plan Cards](/help/collaboration/make-plan-cards/) preview for them.
 </AppNote>
 
@@ -125,9 +126,9 @@ However you gathered it, a multi-selection behaves as one. Press any part of it 
 </AppNote>
 
 <AppNote app="livedocuments">
-  The toolbar also has **Align**, [**Save to Library**](/help/palette/library/) (to place the set again in any
-  document) and **Lock** (**Unlock** when every one of them is locked). A single selected element
-  has no toolbar: right-click it (or long-press on a touch screen) for its menu.
+  The toolbar also has **Align**, [**Save to Library**](/help/palette/library/) (to place the set
+  again in any document) and **Lock** (**Unlock** when every one of them is locked). A single
+  selected element has no toolbar: right-click it (or long-press on a touch screen) for its menu.
 </AppNote>
 
 <Figure
@@ -138,7 +139,7 @@ However you gathered it, a multi-selection behaves as one. Press any part of it 
 </Figure>
 
 <Figure
-  app="livedesign"
+  app="livedesign,livesite"
   caption="The multi-selection toolbar: More, the kind filter, Align, Duplicate, Export, Lock and Delete."
 >
   <DesignCanvasBasics.MultiSelectionBar />
@@ -164,7 +165,7 @@ You can also copy and paste the selection, delete it with Delete or Backspace, n
 
 <NotFor app="livehuddle">
 
-A rotated element lines up by the box round it as you see it. A locked element (or one on a locked layer<ForApps app="livedesign,livedocuments"> or page</ForApps>) stays where it is while the rest line up on the selection around it, so lock one to align the others to it. A frame brings what it holds.<ForApps app="livedesign"> Elements a stack lays out keep their places, so align the stack itself.</ForApps><ForApps app="livedesign,livedocuments"> With **one** element on a page selected, its right-click menu's **Align to Page** lines it up on the page (<Per livedesign="a wireframe's screen" livedocuments="the slide or infographic" />), and the command palette has **Align Centre to Page** and the rest.</ForApps> Each is one step: `⌘Z` puts everything back, and everyone <Per livedesign="on the design" livediagram="on the diagram" all="working with you" /> sees it at once.
+A rotated element lines up by the box round it as you see it. A locked element (or one on a locked layer<ForApps app="livedesign,livedocuments,livesite"> or page</ForApps>) stays where it is while the rest line up on the selection around it, so lock one to align the others to it. A frame brings what it holds.<ForApps app="livedesign,livesite"> Elements a stack lays out keep their places, so align the stack itself.</ForApps><ForApps app="livedesign,livedocuments,livesite"> With **one** element on a page selected, its right-click menu's **Align to Page** lines it up on the page (<Per livedesign="a wireframe's screen" livesite="a wireframe's screen" livedocuments="the slide or infographic" />), and the command palette has **Align Centre to Page** and the rest.</ForApps> Each is one step: `⌘Z` puts everything back, and everyone <Per livedesign="on the design" livesite="on the site" livediagram="on the diagram" all="working with you" /> sees it at once.
 
 </NotFor>
 

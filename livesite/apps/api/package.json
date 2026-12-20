@@ -21,6 +21,7 @@
     "@livesite/design-views": "workspace:*",
     "@livesite/edit-operations": "workspace:*",
     "@livesite/page-lint": "workspace:*",
+    "@livesite/site-build": "workspace:*",
     "@livesite/templates": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-schema": "workspace:*",

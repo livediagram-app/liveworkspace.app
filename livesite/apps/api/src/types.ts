@@ -21,6 +21,7 @@ export type {
 
 import type { AutomationsAi, ItemHost } from '@liveworkspace/automations/room';
 import type { DesignRoom } from './design-room/design-room';
+import type { SiteRegistry } from './publish/site-registry';
 import type { SubscriptionFetcher } from '@liveworkspace/subscription';
 
 // Worker bindings injected by Cloudflare at runtime. Not part of the
@@ -165,6 +166,33 @@ export type Env = {
   // nothing else changes. AI_GATEWAY (unset by default) routes the calls through an AI Gateway of that id.
   AI?: AutomationsAi;
   AI_GATEWAY?: string;
+  // Publishing (docs/specs/040-publishing/blueprints/publish-api.md "Bindings and secrets"). SITES_BUCKET holds the
+  // built files, pictures and fonts the host Worker (apps/host) serves; SITES_KV what it looks each request up in,
+  // written only by SITE_REGISTRY, the one Durable Object that holds every name, domain, live pointer, report and
+  // takedown. Any of the three unbound, publishing answers 503 publishing_off and the panel says so.
+  SITES_BUCKET?: R2Bucket;
+  SITES_KV?: KVNamespace;
+  SITE_REGISTRY?: DurableObjectNamespace<SiteRegistry>;
+  // Per account, 10 publishes a minute; per network, report bursts. Absent: allowed.
+  PUBLISH_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
+  REPORT_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
+  // The domain free addresses are under (`livesite.app`; staging `staging.livesite.app`), and the hostname custom
+  // domains point their CNAME at (`sites.livesite.app`).
+  SITES_DOMAIN?: string;
+  SITES_CNAME_TARGET?: string;
+  // Local development only: the address a free name opens at (`http://{name}.localhost:3820`, the host Worker).
+  SITES_DEV_ORIGIN?: string;
+  // Custom domains through Cloudflare for SaaS (docs/specs/040-publishing/custom-domains.md "Setting it up"): the
+  // flag (`true` turns them on), the zone and an owner-only API token with SSL and Certificates: Edit on it. Until all
+  // three are set nothing calls Cloudflare and the panel offers no domain.
+  CUSTOM_DOMAINS?: string;
+  SAAS_ZONE_ID?: string;
+  CLOUDFLARE_SAAS_TOKEN?: string;
+  // The moderation door's bearer token (docs/specs/040-publishing/abuse.md "Taking a site down"), owner-only;
+  // unset, the moderation doors answer 404.
+  MODERATION_TOKEN?: string;
+  // Where each site report is mailed (through EMAIL); unset, reports are only kept.
+  ABUSE_EMAIL?: string;
 };
 
 // The env a design's own code runs with, inside its Durable Object (src/design-room/design-room.ts): the

@@ -27,7 +27,17 @@ A <Noun /> is a collection of **tabs**. A new <Noun /> usually starts with one t
 
 <NotFor app="liveplanner">
 
-<ForApps app="livediagram,livehuddle">A <Noun /> is not a single page. </ForApps>Each tab has its own <Per livedocuments="pages, elements" livedesign="pages, elements" all="elements" />, layout, theme, and background.
+<ForApps app="livediagram,livehuddle">
+  A <Noun /> is not a single page.{' '}
+</ForApps>
+Each tab has its own
+<Per
+  livedocuments="pages, elements"
+  livedesign="pages, elements"
+  livesite="pages, elements"
+  all="elements"
+/>
+, layout, theme, and background.
 
 </NotFor>
 
@@ -44,7 +54,7 @@ Each tab is a self-contained <Noun /> inside the <Noun />. A tab carries its own
 - One tab per system, team, or phase of a project.
 - A scratch tab for ideas you are not ready to file yet.
 
-<AppNote app="livedocuments,livedesign">
+<AppNote app="livedocuments,livedesign,livesite">
   Each tab is a self-contained row of [pages](/help/pages/working-with-pages/) inside the <Noun />.
 </AppNote>
 
@@ -71,7 +81,7 @@ Each tab is a self-contained <Noun /> inside the <Noun />. A tab carries its own
 </Figure>
 
 <Figure
-  app="livedesign"
+  app="livedesign,livesite"
   caption="The tab bar runs along the bottom of the editor: the open tab raised with its ⋯ menu button, then the other tabs and +."
 >
   <TabBar />
@@ -104,7 +114,7 @@ Press the **+** button at the end of the tab bar, or run **Create New Tab** from
 
 - is named `Tab 2`, `Tab 3` and so on, after the number of tabs in the <Noun />;
 - takes the theme, background and font of the tab you were on, so it matches the work around it;
-- starts on its own start<ForApps app="livedocuments,livedesign"> (**<Per livedocuments="Start Making Pages" livedesign="Start Designing" />**)</ForApps>, so you can begin from a template or close it to keep the tab blank.
+- starts on its own start<ForApps app="livedocuments,livedesign,livesite"> (**<Per livedocuments="Start Making Pages" livedesign="Start Designing" livesite="Start Designing" />**)</ForApps>, so you can begin from a template or close it to keep the tab blank.
 
 <AppNote app="livediagram">
   It opens in the same mode as the tab you were on: made from a Workshop tab it is a Workshop tab,
@@ -175,7 +185,7 @@ Along the top sits a row of quick actions: **Rename**, **Duplicate**, **Paste** 
   [Offline](/help/privacy-and-security/offline-mode/).
 </AppNote>
 
-<AppNote app="livedocuments,livedesign">
+<AppNote app="livedocuments,livedesign,livesite">
   **Side by Side** is offered once the <Noun /> has another tab to pair it with. The row reads **Add
   to <Noun capital />
   ** rather than **Add to Another <Noun capital />
@@ -220,6 +230,12 @@ The [session tools](/help/collaboration/session-tools/)<ForApps app="livediagram
   </Figure>
 </AppNote>
 
+<AppNote app="livesite">
+  <Figure caption="The tab menu: quick actions along the top, then full-width rows for folders and sites, and content.">
+    <LivedesignTabMenu />
+  </Figure>
+</AppNote>
+
 <AppNote app="livehuddle">
   <Figure caption="The tab menu: quick actions along the top, then full-width rows for folders and spaces, and content.">
     <LivehuddleTabMenu />
@@ -251,12 +267,13 @@ A [locked tab](/help/tabs/locking-tabs/) can't be deleted until you unlock it.
   tab deletes the form's link with it, and a board or sheet that forms send their responses to stops
   them taking responses. Links on other tabs are not mentioned in liveplanner.
 
-  **Tabs in more than one plan.** A tab belongs to one plan. Tabs used to be addable to another plan
-  from the tab menu, but a plan's tabs show its cards, and a card is kept in the plan it came from,
-  so a tab carried into another plan couldn't take its cards with it. Tabs that were already shared
-  between plans stay shared: an edit in either plan shows in both, and deleting the tab in one plan
-  only removes it from that one. To reuse a tab's layout somewhere new, [export
-  it](/help/tabs/export-tabs/) and [import it](/help/tabs/import-tabs/) into the other plan.
+**Tabs in more than one plan.** A tab belongs to one plan. Tabs used to be addable to another plan
+from the tab menu, but a plan's tabs show its cards, and a card is kept in the plan it came from,
+so a tab carried into another plan couldn't take its cards with it. Tabs that were already shared
+between plans stay shared: an edit in either plan shows in both, and deleting the tab in one plan
+only removes it from that one. To reuse a tab's layout somewhere new, [export
+it](/help/tabs/export-tabs/) and [import it](/help/tabs/import-tabs/) into the other plan.
+
 </AppNote>
 
 ## Share links
@@ -284,7 +301,7 @@ Each tab also carries its own menu of actions, covered in their own guides:
 
 </NotFor>
 
-<ForApps app="livediagram,livedesign">
+<ForApps app="livediagram,livedesign,livesite">
 
 **[Linking Across Tabs](/help/tabs/linking-tabs/)** turns any element into a jump point to another tab.
 
@@ -292,7 +309,7 @@ Each tab also carries its own menu of actions, covered in their own guides:
 
 <NotFor app="liveplanner">
 
-**<Per livedesign={<a href="/help/tabs/add-to-design/">Add a Tab to Another Design</a>} all={<a href="/help/tabs/add-to-document/">Add a Tab to Another <Noun capital /></a>} />** shares a tab into a different <Noun />: it is the same tab in both places, not a copy, so edits appear everywhere it lives.
+**<Per livedesign={<a href="/help/tabs/add-to-design/">Add a Tab to Another Design</a>} livesite={<a href="/help/tabs/add-to-design/">Add a Tab to Another Site</a>} all={<a href="/help/tabs/add-to-document/">Add a Tab to Another <Noun capital /></a>} />** shares a tab into a different <Noun />: it is the same tab in both places, not a copy, so edits appear everywhere it lives.
 
 </NotFor>
 

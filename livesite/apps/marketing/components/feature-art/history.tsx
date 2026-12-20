@@ -32,7 +32,7 @@ function Camera({ x, y }: { x: number; y: number }) {
 /** History: who changed what, Take Snapshot over the timeline, a snapshot pinned on it with Revert. */
 export function SnapshotsArt() {
   const entries = [
-    { who: 'TM', colour: YOU, what: 'Moved the logo', when: '2m', y: 34 },
+    { who: 'TM', colour: YOU, what: 'Moved the header', when: '2m', y: 34 },
     { who: 'JR', colour: JORDAN, what: 'Recoloured Checkout', when: '9m', y: 50 },
   ];
   return (
@@ -120,12 +120,12 @@ export function SnapshotsArt() {
   );
 }
 
-/** Walkthroughs: the recording playing over the design, the presenter's pointer and camera bubble, the player bar. */
+/** Walkthroughs: the recording playing over the site, the presenter's pointer and camera bubble, the player bar. */
 export function WalkthroughArt() {
   return (
     <Frame canvas>
       <svg viewBox="0 0 300 96" className="absolute inset-0 h-full w-full">
-        {/* The design underneath: a logo page and a screen beside it. */}
+        {/* The site underneath: its home page and a page at Phone beside it. */}
         <Page x={40} y={8} w={64} h={64}>
           <circle cx="72" cy="34" r="12" fill={SKY} fillOpacity="0.85" />
           <rect className={LINE} x="56" y="52" width="32" height="4" rx="2" fill="#e2e8f0" />
@@ -134,7 +134,7 @@ export function WalkthroughArt() {
           <rect className={LINE} x="121" y="14" width="30" height="16" rx="2" fill="#e2e8f0" />
           <Lines x={121} y={35} w={30} count={4} gap={5} />
         </Page>
-        {/* The presenter's path across the design, and their pointer. */}
+        {/* The presenter's path across the site, and their pointer. */}
         <path
           className="fa-e-draw"
           style={{ ...at(0.3), '--e-len': 90 } as CSSProperties}
@@ -253,7 +253,7 @@ export function ApprovalArt() {
           className="fill-amber-950 dark:fill-amber-100"
           fill="#451a03"
         >
-          <tspan fontWeight="700">Ada</tspan> asked you to approve this design by{' '}
+          <tspan fontWeight="700">Ada</tspan> asked you to approve this site by{' '}
           <tspan fontWeight="700">21 Nov</tspan>.
         </text>
         <text

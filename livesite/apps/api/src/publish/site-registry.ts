@@ -1,0 +1,105 @@
+// The site registry's Durable Object (docs/specs/040-publishing/blueprints/publish-api.md "Where things live"): one
+// instance (`idFromName('registry')`) holding every site's name, domain, live pointer, reports and moderation in its
+// SQLite, and the only writer of the host's KV. Its methods are RPC; the logic is registry-core.ts.
+
+import { DurableObject } from 'cloudflare:workers';
+import type { DomainState, ReportReason } from '@livesite/api-schema/publish';
+import type { Env } from '../types';
+import { sitesDomainOf } from './publish-env';
+import {
+  RegistryCore,
+  type GoLive,
+  type ModerationAction,
+  type RegistrySql,
+} from './registry-core';
+
+function sqlOf(storage: DurableObjectStorage): RegistrySql {
+  return {
+    rows: <T>(query: string, ...bindings: unknown[]) =>
+      storage.sql.exec(query, ...bindings).toArray() as T[],
+    run: (query, ...bindings) => {
+      storage.sql.exec(query, ...bindings);
+    },
+    script: (ddl) => {
+      storage.sql.exec(ddl);
+    },
+  };
+}
+
+export class SiteRegistry extends DurableObject<Env> {
+  private readonly core: RegistryCore;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    this.core = new RegistryCore(sqlOf(ctx.storage), env.SITES_KV ?? null, sitesDomainOf(env));
+  }
+
+  site(siteId: string) {
+    return this.core.site(siteId);
+  }
+  siteOfHost(host: string) {
+    return this.core.siteOfHost(host);
+  }
+  checkName(name: string, siteId: string) {
+    return this.core.checkName(name, siteId);
+  }
+  goLive(input: GoLive) {
+    return this.core.goLive(input);
+  }
+  unpublish(siteId: string) {
+    return this.core.unpublish(siteId);
+  }
+  changeName(siteId: string, name: string) {
+    return this.core.changeName(siteId, name);
+  }
+  setDomain(
+    siteId: string,
+    domain: {
+      hostname: string;
+      cfId: string | null;
+      state: DomainState;
+      detail: string | null;
+      records: string | null;
+    },
+  ) {
+    return this.core.setDomain(siteId, domain);
+  }
+  updateDomain(
+    siteId: string,
+    update: { state: DomainState; detail: string | null; records: string | null },
+  ) {
+    return this.core.updateDomain(siteId, update);
+  }
+  removeDomain(siteId: string) {
+    return this.core.removeDomain(siteId);
+  }
+  setBadge(siteId: string, show: boolean) {
+    return this.core.setBadge(siteId, show);
+  }
+  report(input: {
+    host: string;
+    reason: ReportReason;
+    note: string | null;
+    email: string | null;
+    network: string;
+  }) {
+    return this.core.report(input);
+  }
+  moderate(siteId: string, action: ModerationAction, reason: string | null, by: string) {
+    return this.core.moderate(siteId, action, reason, by);
+  }
+  reportsSince(since: number, limit?: number) {
+    return this.core.reportsSince(since, limit);
+  }
+  moderationOf(siteId: string) {
+    return this.core.moderationOf(siteId);
+  }
+}
+
+/** The registry's one instance, or null when this deployment doesn't publish. */
+export function siteRegistry(
+  env: Pick<Env, 'SITE_REGISTRY'>,
+): DurableObjectStub<SiteRegistry> | null {
+  if (!env.SITE_REGISTRY) return null;
+  return env.SITE_REGISTRY.get(env.SITE_REGISTRY.idFromName('registry'));
+}

@@ -32,6 +32,14 @@ port = 9387
 # Pro (liveworkspace/docs/specs/019-subscription/subscription.md "The flag"): off by default, so there are no tiers and
 # nothing asks the subscription service. "true" turns it on, with SUBSCRIPTION_KEY set (wrangler secret put).
 PRO_ENABLED = "false"
+# Publishing (docs/specs/040-publishing): free addresses are <name>.SITES_DOMAIN; custom domains point a CNAME at
+# SITES_CNAME_TARGET. Custom domains stay off until the owner sets Cloudflare for SaaS up
+# (docs/specs/040-publishing/custom-domains.md "Setting it up"): CUSTOM_DOMAINS "true", SAAS_ZONE_ID the
+# livesite.app zone's id, and `wrangler secret put CLOUDFLARE_SAAS_TOKEN`. `wrangler secret put MODERATION_TOKEN`
+# opens the moderation door; ABUSE_EMAIL (unset here) is where reports are mailed.
+SITES_DOMAIN = "livesite.app"
+SITES_CNAME_TARGET = "sites.livesite.app"
+CUSTOM_DOMAINS = "false"
 
 # The central index (liveworkspace/docs/specs/004-index/one-explorer.md): where every design is filed and who may open it. The
 # grants this api checks are signed by `${INDEX_ORIGIN}/api/index/jwks`, and the design rooms push their summaries
@@ -98,6 +106,41 @@ new_sqlite_classes = ["DesignRoom", "WorkbenchStore"]
 [[migrations]]
 tag = "v2"
 deleted_classes = ["WorkbenchStore"]
+
+# Publishing (docs/specs/040-publishing/blueprints/publish-api.md "Where things live"): the one registry of published
+# sites, every free name, custom domain, live pointer, report and takedown, and the only writer of SITES_KV.
+[[durable_objects.bindings]]
+name = "SITE_REGISTRY"
+class_name = "SiteRegistry"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["SiteRegistry"]
+
+# The published sites' files, pictures and fonts, served by livesite-host (apps/host), which binds the same bucket.
+# The owner creates `livesite-sites` (docs/specs/016-platform/platform-registration.md "Publishing storage").
+[[r2_buckets]]
+binding = "SITES_BUCKET"
+bucket_name = "livesite-sites"
+
+# What the host looks each request up in: `host:<hostname>` and `site:<siteId>`, written only by SITE_REGISTRY. The
+# owner creates the namespace and puts its id here and in apps/host/wrangler.toml; the placeholder serves local dev.
+[[kv_namespaces]]
+binding = "SITES_KV"
+id = "00000000000000000000000000000000"
+
+# Publishes per account (10 a minute), and site reports per network (5 a minute; the hourly count is the registry's).
+[[unsafe.bindings]]
+name = "PUBLISH_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1007"
+simple = { limit = 10, period = 60 }
+
+[[unsafe.bindings]]
+name = "REPORT_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1008"
+simple = { limit = 5, period = 60 }
 
 # `0 3 * * *`: daily at 03:00 UTC, tell liveworkspace's media service that livesite's set of image references is
 # complete (src/media.ts announceMediaRefs), so a quiet day never holds its sweep up. Each design sends its own
@@ -302,6 +345,10 @@ preview_urls = false
 # Pro (liveworkspace/docs/specs/019-subscription/subscription.md "The flag"): off by default, so there are no tiers and
 # nothing asks the subscription service. "true" turns it on, with SUBSCRIPTION_KEY set (wrangler secret put).
 PRO_ENABLED = "false"
+# Publishing: staging's free addresses are <name>.staging.livesite.app (an Advanced Certificate, an owner step).
+SITES_DOMAIN = "staging.livesite.app"
+SITES_CNAME_TARGET = "sites-staging.livesite.app"
+CUSTOM_DOMAINS = "false"
 # Staging's own subscription service, for when Pro is on.
 SUBSCRIPTION_URL = "https://staging.liveworkspace.app/api/subscription"
 # APP_BASE_URL comes from `hosted-vars.json` per environment, so staging's email and workbench links point
@@ -370,6 +417,35 @@ new_sqlite_classes = ["DesignRoom", "WorkbenchStore"]
 [[env.staging.migrations]]
 tag = "v2"
 deleted_classes = ["WorkbenchStore"]
+
+# Publishing, restated (see the top-level blocks).
+[[env.staging.durable_objects.bindings]]
+name = "SITE_REGISTRY"
+class_name = "SiteRegistry"
+
+[[env.staging.migrations]]
+tag = "v3"
+new_sqlite_classes = ["SiteRegistry"]
+
+[[env.staging.r2_buckets]]
+binding = "SITES_BUCKET"
+bucket_name = "livesite-sites-staging"
+
+[[env.staging.kv_namespaces]]
+binding = "SITES_KV"
+id = "00000000000000000000000000000001"
+
+[[env.staging.unsafe.bindings]]
+name = "PUBLISH_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1007"
+simple = { limit = 10, period = 60 }
+
+[[env.staging.unsafe.bindings]]
+name = "REPORT_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1008"
+simple = { limit = 5, period = 60 }
 
 # The four ACCOUNTS_* / API_RESOURCE values, INDEX_KEY and
 # TELEMETRY_KEY are set once on the staging Worker with

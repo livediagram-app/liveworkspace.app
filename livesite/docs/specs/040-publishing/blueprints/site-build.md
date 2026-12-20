@@ -1,0 +1,108 @@
+# Blueprint: the static build (`@livesite/site-build`)
+
+Derived from [Publishing](../publishing.md) "The static build", "Speed checks" and [Abuse](../abuse.md) "Checks
+before a publish". `livesite/packages/site-build`, pure TypeScript, no DOM, no Node API, no dependency on the
+editor: it runs in the api's Durable Object and in Vitest alike.
+
+## Modules
+
+| File                 | Exports                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `src/types.ts`       | `BuildInput`, `BuildAssets`, `ImageAsset`, `FontFile`, `BuildFile`, `BuildManifest`, `BuildProblem`, `SiteRenderer` |
+| `src/build.ts`       | `buildSite(input): Promise<BuildResult>`                                                                            |
+| `src/site-of.ts`     | `siteOfTabs(tabs)`: the design's site tab's `Site`, and `publishablePages(site)`                                    |
+| `src/page-shell.ts`  | The document around a rendered page: head, landmarks, skip link, badge                                              |
+| `src/head.ts`        | Title, description, canonical, Open Graph, Twitter, theme colour, favicon, preloads, JSON-LD                        |
+| `src/pictures.ts`    | `pictureAddresses(site)`, and rewriting the renderer's `<img>` into sized, responsive pictures                      |
+| `src/fonts.ts`       | `fontFaceCss(files)`, and the families a site uses                                                                  |
+| `src/css.ts`         | Splitting every page's CSS into the site sheet (rules every page holds) and each page's own, rule by rule, once     |
+| `src/seo.ts`         | `sitemap.xml`, `robots.txt`, `favicon.svg`                                                                          |
+| `src/checks/*.ts`    | `checkPages` (links, headings, alt text, forms, unsafe links), `brand-names.ts`                                     |
+| `src/speed.ts`       | `measurePage`, `estimateVitals`, ratings and the fix sentences                                                      |
+| `src/fingerprint.ts` | `fingerprints(site)`: per page (its sections and SEO), header, footer, Theme and settings                           |
+| `src/address.ts`     | `normaliseName`, `validateName`, `suggestName`, `RESERVED_NAMES`                                                    |
+| `src/domain.ts`      | `normaliseHostname`, `validateCustomDomain`                                                                         |
+
+## The input
+
+The build reads the site model ([The site model](../../030-site/site-model.md)) and nothing else of the editor's.
+
+- `BuildInput`: `site` (`Site`), `siteId`, `builtAt` (ISO), `origin` (the primary address, `https://<host>`),
+  `free` (no Live custom domain), `badge` (show "Made with livesite"), `assets` (`BuildAssets`), `render`
+  (`SiteRenderer`, the model's `renderSitePage`, injected so the build has one renderer and tests may pass a stub).
+- `BuildAssets`: `images` (by the address a node's `src` names: `{ sha, width, height, contentType }`) and `fonts`
+  (`FontFile[]`: `{ family, weight, style, sha, unicodeRange }`, empty when the font source was out of reach).
+- Pages with a collection route (`[slug]`) are left out until connected content fills them, with a note.
+
+## The output
+
+`BuildResult`: `files` (`{ path, contentType, body: string, cache: 'immutable' | 'revalidate', hash }`, sorted by
+path), `manifest` (`BuildManifest`), `problems` (`BuildProblem[]`; non-empty means do not upload).
+
+`BuildManifest`: `buildVersion` (1), `routes`, `pages` (per route: `htmlBytes`, `cssBytes`, `jsBytes`,
+`fontBytes`, `imageCount`, `imageBytesPhone`, `lcp` (`{ kind: 'image' | 'text', ref }`), `vitals`), `fingerprints`,
+`images` (the `sha`s used), `fonts` (the `sha`s used), `frameOrigins` (connected content), `totalBytes`.
+
+`hash` is the first 10 hex characters of the body's SHA-256 (`crypto.subtle`, so `buildSite` is `async`). The
+stylesheets' names carry it (`site.<hash>.css`, `page.<hash>.css`; two pages with the same own rules share one).
+
+## Determinism
+
+No clock, no randomness: `builtAt` is the only time, used for `lastmod`. Pages are emitted in the site's order and
+CSS rules in the order above. The snapshot tests assert byte-identical output for the same input.
+
+## CSS
+
+- The renderer's CSS for each page is split into top-level rules (an `@media`, `@container` or `@supports` block is
+  one rule). `splitSiteCss` puts the build's own base (`@font-face`s, the landmarks, the skip link, the badge, the
+  visually hidden class), then the rules every page holds (in the first page's order), then the 404's into
+  `site.<hash>.css`; each page's remaining rules, in its order, each once, go in `page.<hash>.css`, linked after the
+  site sheet. A page with no rules of its own links only the site sheet; the 404 page links only the site sheet.
+- The budget test builds every site template with the real renderer and holds each home page's HTML with the CSS it
+  links under 60 KB (`templates.test.ts`); in the 2026-12-20 templates they weigh 35 to 51 KB.
+- Inline `style` attributes the renderer leaves are moved into the stylesheet as `[data-node="<id>"]` rules, so
+  the page needs no `unsafe-inline`.
+
+## Pictures
+
+The renderer draws a picture as `<img src="<address>" alt="…">`. The build rewrites each one whose address is in
+`assets.images` into `/_media/<sha>/<width>` with `srcset` at `PICTURE_WIDTHS = [480, 768, 1080, 1440, 1920]`
+(never wider than the original; the original's own width when it is smaller than 480), `sizes="(max-width: 639px)
+100vw, (max-width: 1023px) 100vw, 50vw"` for the first section's and `(max-width: 639px) 100vw, 33vw` elsewhere,
+`width` and `height`, and loading: the first picture of the first section after the header is eager with
+`fetchpriority="high"` and preloaded (`<link rel="preload" as="image" imagesrcset imagesizes>`), every other
+`loading="lazy" decoding="async"`. Generated art (inline SVG) is left as it is. An address not in `assets.images`
+is a problem (`picture_missing`).
+
+## Checks (`checkBuild`)
+
+| Code              | When                                                    | Blocks free  | Blocks custom |
+| ----------------- | ------------------------------------------------------- | ------------ | ------------- |
+| `link_broken`     | An internal link names no route of the build            | yes          | yes           |
+| `link_unsafe`     | `javascript:`, `data:`, `vbscript:` href (dropped)      | no (warning) | no (warning)  |
+| `alt_missing`     | A picture with no alt and not decorative                | yes          | yes           |
+| `form_password`   | A form field for a password, passcode or PIN            | yes          | no            |
+| `form_card`       | A form field for card details                           | yes          | no            |
+| `head_snippet`    | Custom Code's head has anything but meta and preconnect | yes          | yes           |
+| `page_too_large`  | A page's HTML over 512 KB                               | yes          | yes           |
+| `too_many_pages`  | Over 60 pages (`SITE_LIMITS.pages`)                     | yes          | yes           |
+| `h1_count`        | More than one `<h1>` on a page                          | no (warning) | no (warning)  |
+| `picture_missing` | A picture the build could not fetch                     | yes          | yes           |
+
+Each problem is `{ code, route, sectionId?, message }`, `message` the panel's sentence.
+
+## Speed (`estimateVitals`)
+
+A mid-range phone on 4G: `RTT_MS = 150`, `THROUGHPUT_BPS = 1_600_000 / 8` bytes a second, `EDGE_TTFB_MS = 100`,
+`CPU_SLOWDOWN = 4`. LCP = TTFB + RTT (TLS reuse assumed) + (HTML + CSS + preloaded font + LCP picture at 768 px
+wide, estimated at 0.12 bytes a pixel for AVIF/WebP) / throughput + 50 ms render; CLS = 0 when every picture has a
+size and fonts swap with matching fallbacks, else 0.05 per unsized picture above the fold; INP = 40 ms +
+(script bytes / 1000) ms x `CPU_SLOWDOWN` (40 ms, with no script). Thresholds as the spec's. The numbers are labelled estimates in every
+answer (`estimated: true`).
+
+## Tests
+
+`build.test.ts` (shape, one h1, landmarks, srcset and sizes, eager hero, lazy rest, canonical and OG),
+`build.snapshot.test.ts` (HTML and CSS snapshots of a three-page site), `no-editor-code.test.ts`,
+`page-weight.test.ts` (home under 60 KB HTML + CSS), `checks.test.ts`, `address.test.ts`, `domain.test.ts`,
+`speed.test.ts`, `fingerprint.test.ts`, `css.test.ts`, `pictures.test.ts` and `determinism.test.ts`.

@@ -1,0 +1,41 @@
+// Which site a design publishes, and which of its pages (docs/specs/040-publishing/publishing.md "What a publish is",
+// docs/specs/030-site/site-model.md "Where it lives"): the first tab that carries a site is the design's site tab.
+
+import type { Site, SitePage } from '@livesite/design/site';
+
+const COLLECTION_SEGMENT = '[slug]';
+
+/** The design's site: the `site` of its first tab that has one, or null for a design that is not a site. */
+export function siteOfTabs(tabs: readonly { site?: Site | null }[]): Site | null {
+  for (const tab of tabs) if (tab.site && typeof tab.site === 'object') return tab.site;
+  return null;
+}
+
+/** Whether a route is a collection route (`/journal/[slug]`), one page per connected item. */
+export function isCollectionRoute(route: string): boolean {
+  return route.split('/').includes(COLLECTION_SEGMENT);
+}
+
+/** The pages a build writes, in the site's order, and the routes it leaves out until connected content fills them. */
+export function publishablePages(site: Site): { pages: SitePage[]; skipped: string[] } {
+  const pages: SitePage[] = [];
+  const skipped: string[] = [];
+  const seen = new Set<string>();
+  for (const page of site.pages) {
+    if (isCollectionRoute(page.route)) {
+      skipped.push(page.route);
+      continue;
+    }
+    // Two pages on one route are the model's to prevent; the build keeps the first.
+    if (seen.has(page.route)) continue;
+    seen.add(page.route);
+    pages.push(page);
+  }
+  return { pages, skipped };
+}
+
+/** The file a route is written to: `/` is `index.html`, `/menu` is `menu/index.html`. */
+export function filePathOf(route: string): string {
+  const trimmed = route.replace(/^\/+|\/+$/g, '');
+  return trimmed ? `${trimmed}/index.html` : 'index.html';
+}

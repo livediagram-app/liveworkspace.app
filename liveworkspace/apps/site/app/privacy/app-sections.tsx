@@ -128,13 +128,33 @@ export const APP_SECTIONS: LegalSection[] = [
     id: 'livesite-published-sites',
     title: 'Published sites',
     body: (
-      <p>
-        livesite&rsquo;s sites and their pages are stored as described under{' '}
-        <a href="#what-the-apps-store">What the apps store</a>, and images you place on them are
-        images you upload, handled the same way. A site you publish is on the open web: anyone with
-        its address can read it, and search engines can index it. It handles your data in no other
-        way of its own.
-      </p>
+      <>
+        <p>
+          livesite&rsquo;s sites and their pages are stored as described under{' '}
+          <a href="#what-the-apps-store">What the apps store</a>, and images you place on them are
+          images you upload, handled the same way. A site you publish is on the open web: anyone
+          with its address can read it, and search engines can index it.
+        </p>
+        <ul>
+          <li>
+            <strong>Visitors to a published site.</strong> A published site sets no cookies, runs no
+            analytics or tracking of ours, and loads its fonts from its own address, not a third
+            party. Our servers log an error with the site it happened on, never the visitor&rsquo;s
+            address.
+          </li>
+          <li>
+            <strong>Forms on a site.</strong> A form placed on a site is a liveplanner form: what a
+            visitor sends goes into that form&rsquo;s sheet in liveplanner, handled as liveplanner
+            handles any form, and is seen by the people who can open the sheet.
+          </li>
+          <li>
+            <strong>Reports.</strong> Reporting a site sends the reason, an optional note and, only
+            if you give it, an email address for a reply. We keep a report for 90 days with a
+            one-way hash of the reporter&rsquo;s network, never their IP address, to count reports
+            fairly. The site&rsquo;s owner is not told who reported it.
+          </li>
+        </ul>
+      </>
     ),
   },
   {

@@ -19,12 +19,26 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("templates")}
 >
 
-A blank start is freeing, but sometimes you would rather start with structure already in place. Templates give you a ready-made <Noun /> as a starting point, so you can begin from something shaped roughly like what you need and adapt it, instead of building everything from nothing.<ForApps app="livediagram,livedesign,livedocuments"> Templates are filled with believable example content.</ForApps>
+A blank start is freeing, but sometimes you would rather start with structure already in place. Templates give you a ready-made <Noun /> as a starting point, so you can begin from something shaped roughly like what you need and adapt it, instead of building everything from nothing.<ForApps app="livediagram,livedesign,livedocuments,livesite"> Templates are filled with believable example content.</ForApps>
 
 <AppNote app="livehuddle">
   A meeting needs a place: rooms to walk into, a table to sit round, somewhere for everyone to
   arrive. A template gives you somewhere shaped roughly like your team, instead of building every
   room from nothing.
+</AppNote>
+
+<AppNote app="livesite">
+
+livesite's templates are whole sites, each a few wireframe pages ready to fill:
+
+- **Landing Pages**: **Product Site** (a landing page, pricing and sign in) and **Launch Site**.
+- **Business**: **Company Site** (home, the team, help pages and contact) and **Online Store** (the shop, a product, the cart and checkout, as wireframes: a site takes no payments).
+- **Portfolios**: **Portfolio** (home, the work, a case study and contact).
+- **Events**: **Event Site**.
+- **Blogs**: **Blog** (the latest posts, an article and a contact page).
+
+The blanks are **Blank Desktop Page**, **Blank Laptop Page**, **Blank Tablet Page** and **Blank Phone Page**, and **Blank Tab** is an empty tab whose one page asks what it is for.
+
 </AppNote>
 
 ## Starting from a Template
@@ -68,17 +82,17 @@ Every new tab, and every tab you empty, offers the same start. Close it with its
 
 <ForApps app="livedesign,livedocuments">
 
-To see one kind of page only, use **All Pages** at the top of the categories and choose <Per livedesign={<><strong>Logo</strong>, <strong>Wireframe</strong>, <strong>Photo</strong> or <strong>3D Model</strong></>} livedocuments={<><strong>Slide Deck</strong>, <strong>Article</strong>, <strong>Infographic</strong> or <strong>Flashcards</strong></>} all={<><strong>Logo</strong>, <strong>Wireframe</strong>, <strong>Photo</strong> or <strong>3D Model</strong></>} />. Choose <Per livedesign={<><strong>Wireframe</strong> and only the templates for app and website screens are</>} livedocuments={<><strong>Slide Deck</strong> and only the decks are</>} all={<><strong>Wireframe</strong> and only the templates for app and website screens are</>} /> left, in every category and in the search; a category with none of that kind steps out of the list. Community <Noun plural /> show only under **All Pages**. The start opens on **All Pages** every time.
+To see one kind of page only, use **All Pages** at the top of the categories and choose <Per livedesign={<><strong>Logo</strong>, <strong>Wireframe</strong>, <strong>Photo</strong> or <strong>3D Model</strong></>} livesite={<strong>Wireframe</strong>} livedocuments={<><strong>Slide Deck</strong>, <strong>Article</strong>, <strong>Infographic</strong> or <strong>Flashcards</strong></>} all={<><strong>Logo</strong>, <strong>Wireframe</strong>, <strong>Photo</strong> or <strong>3D Model</strong></>} />. Choose <Per livedesign={<><strong>Wireframe</strong> and only the templates for app and website screens are</>} livesite={<><strong>Wireframe</strong> and only the templates for app and website screens are</>} livedocuments={<><strong>Slide Deck</strong> and only the decks are</>} all={<><strong>Wireframe</strong> and only the templates for app and website screens are</>} /> left, in every category and in the search; a category with none of that kind steps out of the list. Community <Noun plural /> show only under **All Pages**. The start opens on **All Pages** every time.
 
-The search at the top of the start, **Find a template**, finds a template by its name, its description, its category, or the everyday words people use for it: try <Per livedesign={<>"logo", "brand", "dashboard", "travel" or "checkout"</>} livedocuments={<>"powerpoint", "cv", "minutes", "flyer", "school" or "rfc"</>} all={<>"logo", "brand", "dashboard", "travel" or "checkout"</>} />. Every word you type has to match, and pressing the down arrow in the search box takes you to the first card it found.
+The search at the top of the start, **Find a template**, finds a template by its name, its description, its category, or the everyday words people use for it: try <Per livedesign={<>"logo", "brand", "dashboard", "travel" or "checkout"</>} livesite={<>"portfolio", "cafe", "dashboard", "travel" or "checkout"</>} livedocuments={<>"powerpoint", "cv", "minutes", "flyer", "school" or "rfc"</>} all={<>"logo", "brand", "dashboard", "travel" or "checkout"</>} />. Every word you type has to match, and pressing the down arrow in the search box takes you to the first card it found.
 
 </ForApps>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
 
 **From the Community.**
 
-After a category's templates, **Start Designing** can show up to three designs people shared to the [Community](/help/collaboration/sharing/community/) under that category, marked **Community**: the most liked of the past month, each with at least five likes in that time, with who made it beneath. Click one and you get your own copy of that design to start from, and it opens; the shared design never changes. **Recommended** and **Blank Pages** show templates only, the counts beside each category count only its templates, and the search finds a Community design by the words of its title.
+After a category's templates, **Start Designing** can show up to three <Noun plural /> people shared to the [Community](/help/collaboration/sharing/community/) under that category, marked **Community**: the most liked of the past month, each with at least five likes in that time, with who made it beneath. Click one and you get your own copy of that <Noun /> to start from, and it opens; the shared <Noun /> never changes. **Recommended** and **Blank Pages** show templates only, the counts beside each category count only its templates, and the search finds a Community <Noun /> by the words of its title.
 
 </AppNote>
 
@@ -246,9 +260,9 @@ Each template arrives as real elements rather than a picture: a room's walls, a 
 
 ## Changing the Theme
 
-<ForApps app="livediagram,livedesign,livedocuments">
+<ForApps app="livediagram,livedesign,livedocuments,livesite">
 
-A new <Noun /> starts on the Default theme, and a template picked on a start takes the tab's current theme. Once you are on the canvas, open the **Tab Style** dialog and try a different [theme](/help/canvas/themes/): it recolours the whole template at once. Click the <Per livediagram={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (named <strong>Style</strong> on a wide screen)</>} livedesign={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (named <strong>Style</strong> on a wide screen)</>} livedocuments={<><strong>Style</strong> button on a page's title bar</>} all={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (named <strong>Style</strong> on a wide screen)</>} /> to open it.
+A new <Noun /> starts on the Default theme, and a template picked on a start takes the tab's current theme. Once you are on the canvas, open the **Tab Style** dialog and try a different [theme](/help/canvas/themes/): it recolours the whole template at once. Click the <Per livediagram={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (named <strong>Style</strong> on a wide screen)</>} livedesign={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (named <strong>Style</strong> on a wide screen)</>} livesite={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (named <strong>Style</strong> on a wide screen)</>} livedocuments={<><strong>Style</strong> button on a page's title bar</>} all={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (named <strong>Style</strong> on a wide screen)</>} /> to open it.
 
 </ForApps>
 
@@ -266,7 +280,7 @@ A new <Noun /> starts on the Default theme, and a template picked on a start tak
 
 Either one is a single step, so **Undo** brings the examples back. Only an Editor sees the bar.
 
-The examples are things like <Per livediagram="the Eisenhower Matrix's notes in each quadrant, a retro's notes and its action checklist" livedesign="the figures in the Web App Wireframe's chart and a wireframe's sample sentences" livedocuments="a Live Card's notes, the figures in a Quarterly Review's chart and a slide's or a poster's sample sentences" all="a retro's notes, the figures in a chart and a slide's sample sentences" />.<ForApps app="livediagram"> Clearing also empties the sample lines a few templates write as free text (the Fishbone's causes, the Timeline's milestone lines, the Roadmap's outcomes, the Venn's tested ideas), and keeps each element's prompts and keys.</ForApps><ForApps app="livedesign,livedocuments"> Clearing also empties the body copy written in text boxes: plain sentences, not bold titles, headings, single words or figures.<ForApps app="livedesign"> A logo's words stay too.</ForApps> Anything you have already typed, ticked or changed stays as you left it.</ForApps>
+The examples are things like <Per livediagram="the Eisenhower Matrix's notes in each quadrant, a retro's notes and its action checklist" livedesign="the figures in the Web App Wireframe's chart and a wireframe's sample sentences" livesite="the figures in the Web App Wireframe's chart and a wireframe's sample sentences" livedocuments="a Live Card's notes, the figures in a Quarterly Review's chart and a slide's or a poster's sample sentences" all="a retro's notes, the figures in a chart and a slide's sample sentences" />.<ForApps app="livediagram"> Clearing also empties the sample lines a few templates write as free text (the Fishbone's causes, the Timeline's milestone lines, the Roadmap's outcomes, the Venn's tested ideas), and keeps each element's prompts and keys.</ForApps><ForApps app="livedesign,livedocuments"> Clearing also empties the body copy written in text boxes: plain sentences, not bold titles, headings, single words or figures.<ForApps app="livedesign"> A logo's words stay too.</ForApps> Anything you have already typed, ticked or changed stays as you left it.</ForApps>
 
 </ForApps>
 
@@ -279,7 +293,7 @@ A template is just a head start, not a constraint. Everything in it is fully edi
   categories, and move the walls.
 </AppNote>
 
-<ForApps app="livediagram,livedesign,livedocuments">
+<ForApps app="livediagram,livedesign,livedocuments,livesite">
 
 <Tip>
   Templates pair naturally with themes: pick a template that fits your content, then try a few

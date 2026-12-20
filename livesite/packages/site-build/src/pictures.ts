@@ -1,0 +1,244 @@
+// Pictures on a published page (docs/specs/040-publishing/publishing.md "Pictures", blueprint site-build.md
+// "Pictures"): every `<img>` the renderer drew from an uploaded picture becomes a sized, responsive picture served
+// from the site's own address, the hero eager and first, the rest lazy. Pure.
+
+import type { Site, SiteNode, SiteSection } from '@livesite/design/site';
+import { esc, writeTag, type Tag } from './html';
+import type { Range } from './tree';
+import type { BuildAssets, ImageAsset } from './types';
+
+/** The widths every picture is offered in (blueprint DEFAULTS P4). */
+export const PICTURE_WIDTHS = [480, 768, 1080, 1440, 1920] as const;
+/** The width the `src` names when the browser reads no `srcset` (DEFAULTS P5). */
+const SRC_WIDTH = 1080;
+/** The width a phone loads, for the page-weight estimate. */
+export const PHONE_PICTURE_WIDTH = 768;
+
+/** Where a picture is served: its original, or one width of it. */
+export function mediaPath(sha: string, width?: number): string {
+  return width === undefined ? `/_media/${sha}` : `/_media/${sha}/${width}`;
+}
+
+/** The widths a picture is offered in: never wider than its original; its own width when it is under the smallest. */
+export function widthsFor(asset: Pick<ImageAsset, 'width'>): number[] {
+  const fits = PICTURE_WIDTHS.filter((w) => w <= asset.width);
+  return fits.length > 0 ? fits : [Math.max(1, Math.round(asset.width))];
+}
+
+/** Every picture address a site's nodes name (`src`, and the site's and pages' social pictures and favicon), each
+ *  once, in the order met: what the api fetches before a build. */
+export function pictureAddresses(site: Site): string[] {
+  const out = new Set<string>();
+  const add = (src: string | undefined) => {
+    if (src && !src.startsWith('data:')) out.add(src);
+  };
+  const walk = (node: SiteNode) => {
+    if (node.type === 'image') {
+      add(node.props.src);
+      add(node.overrides?.tablet?.src);
+      add(node.overrides?.phone?.src);
+    }
+    for (const child of node.children ?? []) walk(child);
+  };
+  for (const section of site.sections) walk(rootOf(site, section));
+  add(site.settings.socialImage);
+  add(site.settings.favicon);
+  for (const page of site.pages) add(page.seo?.image);
+  return [...out];
+}
+
+/** A section's tree as it is drawn: its component's, when it shows one. */
+export function rootOf(site: Site, section: SiteSection): SiteNode {
+  if (!section.componentId) return section.root;
+  return site.components?.find((c) => c.id === section.componentId)?.root ?? section.root;
+}
+
+// --- sizes --------------------------------------------------------------------------------------------------------
+
+/** How wide each content width runs at Desktop, in CSS px; `full` runs the whole window. */
+const CONTENT_PX: Record<string, number | null> = {
+  narrow: 720,
+  normal: 1120,
+  wide: 1280,
+  full: null,
+};
+
+type Share = { desktop: number; tablet: number; phone: number };
+
+function childShare(node: SiteNode, child: SiteNode, bp: 'desktop' | 'tablet' | 'phone'): number {
+  const children = node.children ?? [];
+  if (children.length === 0) return 1;
+  const direction = node.props.direction ?? (node.type === 'section' ? 'column' : 'column');
+  if (direction === 'column') return 1;
+  if (direction === 'grid') {
+    const cols = Math.max(1, Math.min(6, node.props.columns ?? children.length));
+    const at =
+      bp === 'desktop'
+        ? cols
+        : bp === 'tablet'
+          ? cols >= 4
+            ? 2
+            : Math.min(cols, 3)
+          : node.props.phoneLayout === 'two-up'
+            ? Math.min(cols, 2)
+            : node.props.phoneLayout === 'swipe'
+              ? 1 / 0.8
+              : 1;
+    return 1 / at;
+  }
+  // A row: Phone stacks it; Desktop and Tablet share by grow.
+  if (bp === 'phone') return 1;
+  const total = children.reduce((sum, c) => sum + Math.max(0.1, c.props.grow ?? 1), 0);
+  return Math.max(0.1, child.props.grow ?? 1) / total;
+}
+
+/** Each image node's `sizes`, from where it sits in its section's layout. */
+export function sizesFor(site: Site): Map<string, string> {
+  const out = new Map<string, string>();
+  const walk = (node: SiteNode, share: Share, contentPx: number | null) => {
+    if (node.type === 'image') {
+      const pct = (n: number) => `${Math.max(10, Math.min(100, Math.round(n * 100)))}vw`;
+      const desktop =
+        contentPx === null
+          ? pct(share.desktop)
+          : `min(${pct(share.desktop)}, ${Math.round(contentPx * share.desktop)}px)`;
+      out.set(
+        node.id,
+        `(max-width: 639px) ${pct(share.phone)}, (max-width: 1023px) ${pct(share.tablet)}, ${desktop}`,
+      );
+    }
+    for (const child of node.children ?? [])
+      walk(
+        child,
+        {
+          desktop: share.desktop * childShare(node, child, 'desktop'),
+          tablet: share.tablet * childShare(node, child, 'tablet'),
+          phone: share.phone * childShare(node, child, 'phone'),
+        },
+        contentPx,
+      );
+  };
+  for (const section of site.sections) {
+    const root = rootOf(site, section);
+    const width = root.props.width ?? 'normal';
+    walk(root, { desktop: 1, tablet: 1, phone: 1 }, CONTENT_PX[width] ?? 1120);
+  }
+  return out;
+}
+
+// --- rewriting ----------------------------------------------------------------------------------------------------
+
+export type PictureUse = {
+  sha: string;
+  nodeId: string | null;
+  /** The bytes a phone loads for it, estimated from its pixels. */
+  phoneBytes: number;
+  eager: boolean;
+  /** The page's first picture in its first section: preloaded, high priority, the likely largest paint. */
+  hero: boolean;
+};
+
+export type RewrittenPictures = {
+  html: string;
+  used: PictureUse[];
+  /** The hero's `srcset` and `sizes`, for its preload. */
+  preload: { srcset: string; sizes: string; href: string } | null;
+  /** The addresses an `<img>` named that the build could not serve. */
+  missing: { src: string; nodeId: string | null }[];
+  /** `<img>`s without words (`alt` absent or empty). */
+  unlabelled: (string | null)[];
+};
+
+/** Estimated bytes of a picture at `width` in a modern format: 0.12 bytes a pixel (blueprint "Speed"). */
+export function estimatedBytes(asset: ImageAsset, width: number): number {
+  const w = Math.min(width, asset.width);
+  const h = (asset.height / Math.max(1, asset.width)) * w;
+  return Math.min(asset.bytes, Math.round(w * h * 0.12));
+}
+
+/**
+ * Rewrite every `<img>` of a rendered page. `imgTags` are the page's `<img>` tags in order; `heroRange` is the first
+ * page section's element (its first picture is the hero); `headerRange` the site-wide header's (its pictures load
+ * eagerly but without priority, being above the fold and small).
+ */
+export function rewritePictures(
+  html: string,
+  imgTags: readonly Tag[],
+  assets: BuildAssets,
+  sizes: ReadonlyMap<string, string>,
+  heroRange: Range | null,
+  headerRange: Range | null,
+): RewrittenPictures {
+  const used: PictureUse[] = [];
+  const missing: RewrittenPictures['missing'] = [];
+  const unlabelled: (string | null)[] = [];
+  let preload: RewrittenPictures['preload'] = null;
+  let heroTaken = false;
+  let out = '';
+  let at = 0;
+  for (const tag of imgTags) {
+    const src = tag.attrs.get('src') ?? '';
+    const nodeId = tag.attrs.get('data-node') ?? null;
+    const alt = tag.attrs.get('alt');
+    if (alt === undefined || alt.trim() === '') unlabelled.push(nodeId);
+    const asset = assets.images[src];
+    if (!asset) {
+      if (src && !src.startsWith('data:')) missing.push({ src, nodeId });
+      continue;
+    }
+    const inHero = !!heroRange && tag.start >= heroRange.tag.start && tag.start < heroRange.close;
+    const inHeader =
+      !!headerRange && tag.start >= headerRange.tag.start && tag.start < headerRange.close;
+    const hero = inHero && !heroTaken;
+    if (hero) heroTaken = true;
+    const widths = widthsFor(asset);
+    const srcWidth = widths.includes(SRC_WIDTH) ? SRC_WIDTH : widths[widths.length - 1]!;
+    const srcset = widths.map((w) => `${mediaPath(asset.sha, w)} ${w}w`).join(', ');
+    const size = (nodeId && sizes.get(nodeId)) || '100vw';
+    const href = mediaPath(asset.sha, srcWidth);
+    if (hero) preload = { srcset, sizes: size, href };
+    // Keep the renderer's own attributes (class, data-node, alt) and replace the ones a picture's loading sets.
+    const replaced = new Set([
+      'src',
+      'srcset',
+      'sizes',
+      'width',
+      'height',
+      'loading',
+      'decoding',
+      'fetchpriority',
+      'style',
+    ]);
+    const kept: [string, string][] = [...tag.attrs].filter(([k]) => !replaced.has(k));
+    if (!tag.attrs.has('alt')) kept.push(['alt', '']);
+    const eager = hero || inHeader;
+    out +=
+      html.slice(at, tag.start) +
+      writeTag('img', [
+        ...kept,
+        ['src', href],
+        ['srcset', srcset],
+        ['sizes', size],
+        ['width', String(Math.round(asset.width))],
+        ['height', String(Math.round(asset.height))],
+        ['loading', eager ? 'eager' : 'lazy'],
+        ['decoding', hero ? 'sync' : 'async'],
+        ['fetchpriority', hero ? 'high' : null],
+      ]);
+    at = tag.end;
+    used.push({
+      sha: asset.sha,
+      nodeId,
+      phoneBytes: estimatedBytes(asset, PHONE_PICTURE_WIDTH),
+      eager,
+      hero,
+    });
+  }
+  out += html.slice(at);
+  return { html: out, used, preload, missing, unlabelled };
+}
+
+/** A picture's preload link for the head. */
+export function preloadLink(p: NonNullable<RewrittenPictures['preload']>): string {
+  return `<link rel="preload" as="image" href="${esc(p.href)}" imagesrcset="${esc(p.srcset)}" imagesizes="${esc(p.sizes)}" fetchpriority="high">`;
+}

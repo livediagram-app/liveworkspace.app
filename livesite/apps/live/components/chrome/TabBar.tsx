@@ -63,6 +63,8 @@ type TabBarProps = {
   // A workbench frame (docs/specs/013-workspace/blueprints/workbench-embeds.md, WB34): its Open in
   // livesite link at the bar's right end, and no Appearance control (the workbench sets the scheme).
   workbenchLink?: (labelled: boolean) => ReactNode;
+  // A line ahead of the right-hand controls: where the site is published (docs/specs/040-publishing/publishing.md).
+  status?: ReactNode;
   tabs: Tab[];
   activeId: string;
   // Folder membership actions (docs/specs/006-design/tab-folders.md), menu-only. Move the active tab
@@ -186,6 +188,7 @@ export function TabBar({
   onCloseCanvasMenu,
   canvasActions,
   workbenchLink,
+  status,
 }: TabBarProps) {
   // Settings > Appearance > Button Labels: the footer's names beside its icons (a phone never shows them).
   const labelled = useButtonLabelsSetting();
@@ -371,6 +374,7 @@ export function TabBar({
             lives in the Explorer panel's ⋯ menu here),
             reused by the Explorer's bottom bar (docs/specs/007-editor/live-app.md). Labelled here on
             desktop; icon-only on a phone. */}
+        {status ?? null}
         <ChromeControls
           onOpenSearch={onOpenSearch}
           onOpenSettings={onOpenSettings}

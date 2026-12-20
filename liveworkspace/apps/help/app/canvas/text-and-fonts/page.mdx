@@ -22,9 +22,6 @@ export const metadata = helpMetadata({
 
 Text is what turns a box into a step and an arrow into a relationship.
 
-
-
-
 Almost every element in <AppName /> can carry a label, and you can shape how that text reads by choosing its typeface from a curated set of eleven fonts, ranging from crisp sans-serifs to relaxed handwriting faces. Fonts can be set on a single element, and in some apps as a default for an entire tab.
 
 ## Editing Labels
@@ -37,9 +34,8 @@ Shapes, text elements and sticky notes can all carry text, so you can annotate a
 Table cells and arrows carry text too: double-click an arrow to edit its caption, or a table cell
 to edit that cell.
 
-
-- **Double-click empty canvas** to drop a <Per livediagram="new text element" livedesign="new Paragraph" livedocuments="Paragraph" all="new text element" /> right there and start typing in it. On a touch screen, a double-tap with your finger zooms in instead; use <Per livediagram="the palette's Text" livedesign="a text style from the palette's Write" livedocuments="a style from Write" all="the palette's Text or Write" /> to add text there.
-- Press `T` <Per livediagram="(or pick Text from the palette) to add a text element" livedesign={<>to add a Paragraph, or pick a text style from the palette's <strong>Write</strong> (Title, Subtitle, Heading, Subheading, Paragraph, Quote or Caption)</>} livedocuments="to add a Paragraph" all="to add a text element" />, then tap or drag on the canvas to place it.<ForApps app="livedesign"> A text's right-click **Text** menu switches it to another style under **Text Style**; see [Write Elements](/help/palette/write/).</ForApps>
+- **Double-click empty canvas** to drop a <Per livediagram="new text element" livedesign="new Paragraph" livesite="new Paragraph" livedocuments="Paragraph" all="new text element" /> right there and start typing in it. On a touch screen, a double-tap with your finger zooms in instead; use <Per livediagram="the palette's Text" livedesign="a text style from the palette's Write" livesite="a text style from the palette's Write" livedocuments="a style from Write" all="the palette's Text or Write" /> to add text there.
+- Press `T` <Per livediagram="(or pick Text from the palette) to add a text element" livedesign={<>to add a Paragraph, or pick a text style from the palette's <strong>Write</strong> (Title, Subtitle, Heading, Subheading, Paragraph, Quote or Caption)</>} livesite={<>to add a Paragraph, or pick a text style from the palette's <strong>Write</strong> (Title, Subtitle, Heading, Subheading, Paragraph, Quote or Caption)</>} livedocuments="to add a Paragraph" all="to add a text element" />, then tap or drag on the canvas to place it.<ForApps app="livedesign,livesite"> A text's right-click **Text** menu switches it to another style under **Text Style**; see [Write Elements](/help/palette/write/).</ForApps>
 
 <ForApps app="livedocuments">
 
@@ -50,7 +46,6 @@ to edit that cell.
 Labels can run over several lines: `Enter` starts a new line. Click outside the element or press Escape to finish: either keeps what you typed, and undo takes it back. While you edit, a small toolbar above the element formats the words you select (bold, italic, underline, strikethrough, headings and lists, alignment and colour); see [Formatting Label Text](/help/canvas/text-and-fonts/formatting-label-text/). Edits go through the normal history, so undo and redo cover label changes like any other edit.
 
 In an arrow caption `Enter` finishes the edit instead, and `Shift+Enter` starts a new line.<ForApps app="livediagram"> A [mind map](/help/palette/mind-maps/) node is the same, since there `Enter` adds the next node.</ForApps>
-
 
 <AppNote app="livedocuments">
   New text is always **left aligned**, the way a document reads. Change it from the right-click
@@ -74,7 +69,7 @@ interact.
 </Figure>
 
 <Figure
-  app="livedesign"
+  app="livedesign,livesite"
   caption="Right-click a labelled element, open Text, and pick a typeface from the Font tiles."
 >
   <DesignCanvasBasics.ElementFontMenu />
@@ -88,14 +83,13 @@ You can also set a default for the whole tab so every label shares the same type
 overrides it (from the **Text** panel of the **Tab Style** dialog). The tab default also covers a
 default text size for new elements, keeping a fresh canvas tidy.
 
-
 [Choosing Fonts](/help/canvas/text-and-fonts/choosing-fonts/) explains how an element falls back to the tab's font when it has none of its own.
 
 <ForApps app="livediagram,livedocuments">The **Text** section sits under **Appearance**.</ForApps>
 
 ## Text Size
 
-An element's text size lives beside its font, in the right-click menu's **Text** section<ForApps app="livediagram,livedocuments"> (under **Appearance**)</ForApps>. Drag the **Text Size** slider<Per livediagram=" to any size from 6 to 48 pixels, with marks at 6, 12, 24, 36 and 48 to guide you," livedesign=" to any size from 6 to 48 pixels, with marks at 6, 12, 24, 36 and 48 to guide you," livedocuments=" to any size from 24 to 72 pixels for a text element or a shape, with marks at 24, 36, 48, 60 and 72 to guide you (a sticky note, an arrow's caption, a table cell or a chart's key runs from 6 to 48, since those are small print)," all="," /> or press the **Scale** icon to the right of it to fit the text to the element instead. The text changes as you drag and settles when you let go, so one drag is one undo. The arrow keys move it a pixel at a time. The same slider sets an arrow's caption, a table cell, a chart's key and the tab's size for new text.<ForApps app="livedocuments"> Text that is smaller than the slider, from before or from a template, keeps its size until you move the slider.</ForApps> New elements take the tab's default size, which starts at Small on a fresh canvas<ForApps app="livedocuments">; a text style from **Write** keeps its own</ForApps>.
+An element's text size lives beside its font, in the right-click menu's **Text** section<ForApps app="livediagram,livedocuments"> (under **Appearance**)</ForApps>. Drag the **Text Size** slider<Per livediagram=" to any size from 6 to 48 pixels, with marks at 6, 12, 24, 36 and 48 to guide you," livedesign=" to any size from 6 to 48 pixels, with marks at 6, 12, 24, 36 and 48 to guide you," livesite=" to any size from 6 to 48 pixels, with marks at 6, 12, 24, 36 and 48 to guide you," livedocuments=" to any size from 24 to 72 pixels for a text element or a shape, with marks at 24, 36, 48, 60 and 72 to guide you (a sticky note, an arrow's caption, a table cell or a chart's key runs from 6 to 48, since those are small print)," all="," /> or press the **Scale** icon to the right of it to fit the text to the element instead. The text changes as you drag and settles when you let go, so one drag is one undo. The arrow keys move it a pixel at a time. The same slider sets an arrow's caption, a table cell, a chart's key and the tab's size for new text.<ForApps app="livedocuments"> Text that is smaller than the slider, from before or from a template, keeps its size until you move the slider.</ForApps> New elements take the tab's default size, which starts at Small on a fresh canvas<ForApps app="livedocuments">; a text style from **Write** keeps its own</ForApps>.
 
 ## Text Colour
 

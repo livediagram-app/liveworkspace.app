@@ -10,8 +10,8 @@ export function SiteFooter() {
   return (
     <SharedFooter
       app={BRAND_APP}
-      tagline="Free logos, wireframes, photos and 3D models for teams who make them together."
-      newLabel="New Design"
+      tagline="Free websites, laid out at every breakpoint and built together."
+      newLabel="New Site"
       community={<CommunityFooterLink className={SITE_FOOTER_LINK} />}
       repoUrl={REPO_URL}
     />

@@ -22,7 +22,7 @@ export const metadata = helpMetadata({
 
 Every element starts in your tab's [theme](/help/canvas/themes/) colours, so a new <Noun /> already looks coherent. When one element needs to stand apart (a warning in red, a dashed outline for something planned, a faded background note), its colours, border and opacity are all in its right-click menu. Open the menu by right-clicking the element (a long press on a touch screen). Colours and Border live under **Appearance**, which opens beside the menu; Opacity lives in the menu's first section.
 
-<ForApps app="livediagram,livedesign">
+<ForApps app="livediagram,livedesign,livesite">
 
 You can also open the menu with the **⋯** button on the element's selection toolbar.
 
@@ -31,10 +31,31 @@ You can also open the menu with the **⋯** button on the element's selection to
 The first section is called **Layer**, and a pill-shaped button is one of the looks a border's
 corner radius gives you.
 
-
 These controls are for Editors. Viewers and Participants can see your colours but can't change them.
 
-<Per livediagram="A Viewer's or a Participant's element menu is a short one with no Appearance or Layer" livedocuments="Their element menu has no style controls" all="Their element menu is a shorter one without them" />. <Per livediagram={<>In <a href="/help/canvas/draw-mode/">Draw mode</a> and for</>} all="For" /> quick one-click changes, the [Quick Style <Per livediagram="Panel" all="bar" />](/help/canvas/quick-style-panel/)<Per livedesign=" beside the page" livedocuments=", beside the page while something is selected," all="" /> offers the most common colours and strokes without opening a menu.
+<Per
+  livediagram="A Viewer's or a Participant's element menu is a short one with no Appearance or Layer"
+  livedocuments="Their element menu has no style controls"
+  all="Their element menu is a shorter one without them"
+/>
+.
+<Per
+  livediagram={
+    <>
+      In <a href="/help/canvas/draw-mode/">Draw mode</a> and for
+    </>
+  }
+  all="For"
+/>
+quick one-click changes, the [Quick Style <Per livediagram="Panel" all="bar" />
+](/help/canvas/quick-style-panel/)
+<Per
+  livedesign=" beside the page"
+  livesite=" beside the page"
+  livedocuments=", beside the page while something is selected,"
+  all=""
+/>
+offers the most common colours and strokes without opening a menu.
 
 ## Colours
 
@@ -49,7 +70,6 @@ Open **Appearance**, then **Colours**. Each row names the surface it paints, sho
 A [Technology](/help/palette/technology/) icon keeps its brand colours, so it has no Icon row. An
 arrow's Colours category has **Line** and **Pointer** instead, so the arrowheads can differ from
 the line ([Arrows](/help/palette/arrows/)).
-
 
 Under the rows, **Reset to Theme** puts the element's colours back to the tab theme's, as one step you can undo. It only touches colours: borders, shadows and fonts stay as they are.
 
@@ -72,13 +92,11 @@ Line and Pointer rows (on arrows) get the strong tone too, and the same warning 
 
 **Reading where it sits.** Every text colour picker (an element's **Text** row, a table cell's text and the other text rows) checks the colour against what the text sits on: the canvas or page, the shape's fill, or its cell. While you hover a swatch it judges that one, otherwise the colour in force. A colour that reads well shows its contrast quietly. One that falls short says **Hard to read** and by how much, such as "1.9:1, aim for 4.5:1" (3:1 for large text), with **Use** beside it: press it for the nearest shade of the same hue that does read. It is only a hint, never a block: you can keep the colour you picked.
 
-
 ### Ink and Colours That Adapt
 
 **Ink** is the first strong standard colour: near-black on a light canvas, near-white on a dark one. A strong standard colour you pick for a shape's text or border, a text element or a sticky note's text is stored by its name, so it is drawn in its version for the canvas you see it on and stays readable when a tab or a reader switches between light and dark. Text with no colour of its own is drawn in Ink. Any other colour is kept exactly as picked.
 
 The same goes for a strong standard colour you pick for an arrow or a pen stroke.
-
 
 ## Borders
 
@@ -91,9 +109,8 @@ Tables start at thin. A third grid, **Radius**, sets the corners: from none thro
 medium (12 px) and large (24 px) to full. Full rounds the shorter sides completely, giving a pill
 on a long box and a circle on a square.
 
-
 <Figure
-  app="livediagram,livedesign,livedocuments"
+  app="livediagram,livedesign,livedocuments,livesite"
   caption="The Border category's Strength, Pattern and Radius grids, with a thick dashed border and large corners on the selected shape."
 >
   <BorderSection />
@@ -108,7 +125,6 @@ A corner is never rounded more than a quarter of the box's shorter side, so a sm
 stays a rounded square instead of turning into a circle (Full is the exception, by design). Unset,
 a shape's corners are slightly rounded and the Radius grid highlights small.<ForApps app="livediagram"> Accent Edge takes a mind node too, and a mind node's corners start at medium.</ForApps>
 
-
 ### Which Elements Have a Border
 
 - **Strength and Pattern** are offered on shapes.
@@ -121,7 +137,6 @@ A few elements skip Colours too: images and stickers keep their own colours.
 A code block picks a colour scheme under **Presets** instead, and charts are coloured from their
 own data.
 
-
 <AppNote app="livediagram">
   A note on an [event storming board](/help/canvas/event-storming-boards/) has a short menu of its
   own with no Appearance at all, since its colour is what it means.
@@ -132,7 +147,6 @@ own data.
 Open the first section of the menu and drag the **Opacity** slider from 100% (solid) down to 0% (invisible). It fades the whole element, its fill, border, text and shadow together, and the canvas shows it live as you drag. A whole drag is one undo step. Opacity sits beside **Bring to Front** and **Send to Back**, since fading and stacking are both about how an element sits among its neighbours. Exports and snapshots show the same opacity you see.
 
 See [Layer Order](/help/canvas/layer-order/) for stacking.
-
 
 ## Styling Several Elements at Once
 
@@ -147,7 +161,6 @@ Select several elements and open the menu: its **Appearance** section has **Colo
 A selection of only arrows shows **Line** instead of Border in **Colours**, and on a mixed
 selection the Border colour recolours the arrows too. **Radius** appears when at least one
 selected element can round its corners, and sets those that can.
-
 
 <Tip>
   Use colour for meaning, not decoration. Keep most elements in the theme's colours and give one

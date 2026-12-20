@@ -22,6 +22,10 @@ import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import type { useEditorContext } from './EditorContext';
 import type { useSelectTab } from './useSelectTab';
 import { ItemCallButton } from '@liveworkspace/workbench/components/item-call/ItemCallButton';
+// Publish (docs/specs/040-publishing/blueprints/publish-panel.md "Wiring"): the pill, the strip's line and the sheet.
+import { PublishPill } from '@/components/publish/PublishPill';
+import { PublishHost } from '@/components/publish/PublishHost';
+import { PublishStatusLine } from '@/components/publish/PublishStatusLine';
 
 type EditorContextValue = ReturnType<typeof useEditorContext>;
 
@@ -59,6 +63,15 @@ export function editorViewHeader(
   } = ctx;
   // Prototype (docs/specs/007-editor/wireframe-pages.md "Prototype mode"): on a wireframe tab, for every role.
   const prototype = offersPrototype(can, activeTab) ? <PrototypeHeaderButton /> : undefined;
+  // Publish (docs/specs/040-publishing/publishing.md "The Publish panel"): an Editor's, on a site saved to the cloud.
+  const publishing = offersPublish(ctx, view.isOffline);
+  const lead =
+    prototype || publishing ? (
+      <>
+        {prototype}
+        {publishing ? <PublishPill /> : null}
+      </>
+    ) : undefined;
   // Experiment: no header bar. The name and its visibility badge are gone; Prototype, Copy, Share and the account float in a
   // card at the top right.
   return zenMode || !appChrome ? null : (
@@ -66,7 +79,7 @@ export function editorViewHeader(
       <EditorCornerActions
         approval={<ApprovalBadge corner />}
         call={<ItemCallButton />}
-        leadAction={prototype}
+        leadAction={lead}
         itemName={ctx.designName}
         showShare={canShareDesign && hydrated}
         shareable={designShareable}
@@ -93,8 +106,25 @@ export function editorViewHeader(
           track('UI', 'Opened', 'Share');
         }}
       />
+      {publishing && designId ? (
+        <PublishHost
+          designId={designId}
+          ownerId={ctx.selfParticipant.id}
+          shareCode={ctx.sessionShareCode}
+          siteName={ctx.designName}
+          editsVersion={ctx.tabs}
+          hasUnsavedChanges={ctx.hasUnsavedChanges}
+          onUpgrade={() => openSettingsOn('subscription')}
+        />
+      ) : null}
     </AreaErrorBoundary>
   );
+}
+
+// Who sees Publish: an Editor (a Participant and a Viewer never publish), on a site the cloud holds (an Offline one is
+// in this browser only), once the design has loaded.
+function offersPublish(ctx: EditorContextValue, isOffline: boolean): boolean {
+  return ctx.hydrated && !!ctx.designId && !isOffline && ctx.can.level === 'edit';
 }
 
 // The tab bar, the editor's footer. Hidden in zen mode and in embeds (a visitor's name card hides nothing).
@@ -153,6 +183,7 @@ export function editorViewFooter(
     <LandscapeBarFold shown={view.landscapeShown}>
       <AreaErrorBoundary area="TabBar" fallback="panel">
         <TabBarWithConnect
+          status={offersPublish(ctx, isOffline) ? <PublishStatusLine /> : undefined}
           workbenchLink={
             workbench && designId
               ? (labelled) => (

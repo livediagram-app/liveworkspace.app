@@ -10,18 +10,8 @@ import type { ReactNode } from 'react';
 import { HeaderHelpLink } from '@liveworkspace/ui';
 import { appOfAnyOrigin, appOfSite, type AppName } from '@liveworkspace/sites';
 
-/** An app with help of its own. livesite is not a help scope yet: its help is livedesign's articles under its name
- *  (its interim slice, @liveworkspace/help-registry/slice/livesite), so it reads livedesign's (HELP_OF). */
-export type HelpApp = Exclude<AppName, 'livesite'>;
-const HELP_OF: Readonly<Record<AppName, HelpApp>> = {
-  livediagram: 'livediagram',
-  liveplanner: 'liveplanner',
-  livedocuments: 'livedocuments',
-  livedesign: 'livedesign',
-  livehuddle: 'livehuddle',
-  liveknowledge: 'liveknowledge',
-  livesite: 'livedesign',
-};
+/** An app with help of its own: every app is a help scope (liveworkspace/docs/specs/017-help/help-centre.md). */
+export type HelpApp = AppName;
 
 export type WorkbenchHelpArticle = {
   /** The article's path under `/help`, and a heading's anchor on it where one fits. */
@@ -41,16 +31,17 @@ const ALL_APPS: readonly HelpApp[] = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
+  'livesite',
 ];
 
 const SEND_TO: WorkbenchHelpArticle = {
   path: 'collaboration/send-to',
   title: 'Learn about Send To',
   description: 'Send this work, or a part of it, on to a plan, a document or a knowledgebase.',
-  apps: ['livediagram', 'livedocuments', 'livedesign', 'liveknowledge'],
+  apps: ['livediagram', 'livedocuments', 'livedesign', 'liveknowledge', 'livesite'],
 };
 
-const CANVAS_APPS: readonly HelpApp[] = ['livediagram', 'livedocuments', 'livedesign'];
+const CANVAS_APPS: readonly HelpApp[] = ['livediagram', 'livedocuments', 'livedesign', 'livesite'];
 
 const DATA_ELEMENTS: WorkbenchHelpArticle = {
   path: 'palette/tools/data-elements',
@@ -92,7 +83,7 @@ export const WORKBENCH_HELP = {
       path: 'pages/pages-tour',
       title: 'Learn about the Pages Tour',
       description: 'The short tours of pages and what goes on them.',
-      apps: ['livedocuments', 'livedesign'],
+      apps: ['livedocuments', 'livedesign', 'livesite'],
     },
     {
       ...QUICK_CONTROLS,
@@ -164,7 +155,7 @@ export const WORKBENCH_HELP = {
       path: 'tabs/connected-files',
       title: 'Learn about connected files',
       description: 'Make a file or connect one you have, as a tab here.',
-      apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+      apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
     },
     {
       path: 'knowledgebase/embedding-from-other-apps',
@@ -179,7 +170,7 @@ export const WORKBENCH_HELP = {
       hash: 'embed-file',
       title: 'Learn about Embed File',
       description: 'Show a file from any of the apps here, live and read-only.',
-      apps: ['livediagram', 'livedocuments', 'livedesign'],
+      apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     },
     {
       path: 'plan/dashboards',
@@ -200,7 +191,7 @@ export const WORKBENCH_HELP = {
       path: 'palette/tools/data-elements/live-data',
       title: 'Learn about live data from a plan',
       description: 'Keep a chart or a table in step with a plan.',
-      apps: ['livediagram', 'livedocuments', 'livedesign'],
+      apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     },
     {
       path: 'knowledgebase/writing-on-a-page',
@@ -214,7 +205,7 @@ export const WORKBENCH_HELP = {
       path: 'palette/tools/code-blocks',
       title: 'Learn about code blocks',
       description: 'Paste or type a snippet, and pick its language.',
-      apps: ['livediagram', 'livedocuments', 'livedesign'],
+      apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     },
     {
       path: 'knowledgebase/writing-on-a-page',
@@ -228,7 +219,7 @@ export const WORKBENCH_HELP = {
       path: 'tabs/tab-folders',
       title: 'Learn about Tab Folders',
       description: 'Group related tabs under one named folder on the tab bar.',
-      apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+      apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
     },
   ],
   // An element's rows dialogs (ElementRowsDialogs): the element's own article, else data elements.
@@ -285,7 +276,7 @@ export const WORKBENCH_HELP = {
       path: 'canvas/element-indicators',
       title: 'Learn about an element’s resources',
       description: 'The links, notes, actions and comments an element carries.',
-      apps: ['livediagram', 'livedocuments', 'livedesign'],
+      apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     },
     {
       path: 'collaboration/comments',
@@ -314,8 +305,7 @@ export function workbenchHelpArticle(
 ): WorkbenchHelpArticle | null {
   const list: readonly WorkbenchHelpArticle[] = WORKBENCH_HELP[topic];
   if (!app) return list[0] ?? null;
-  const help = HELP_OF[app];
-  return list.find((a) => a.apps.includes(help)) ?? null;
+  return list.find((a) => a.apps.includes(app)) ?? null;
 }
 
 /** The address of an article in the app's own help. */

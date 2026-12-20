@@ -1,0 +1,10 @@
+# Publishing blueprints
+
+Follow the references below only as needed; never upfront.
+
+- ./site-build.md - when implementing or changing `@livesite/site-build`: the snapshot, the files, CSS, pictures, checks, speed estimates, fingerprints and the adapter
+- ./publish-api.md - when implementing or changing the api's publishing: storage, the registry, the doors, errors, the publish step by step, custom domains, reports, moderation, constants and bindings
+- ./host.md - when implementing or changing the host Worker: modules, bindings, routes, caching, the report form and local development
+- ./publish-panel.md - when implementing or changing the Publish panel in the editor
+- ./DEFAULTS.md - when a blueprint here applies a default the spec leaves open
+- ./COMPLETENESS.md - when checking which completeness categories a blueprint here covers

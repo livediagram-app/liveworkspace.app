@@ -23,10 +23,12 @@ export const metadata = helpMetadata({
 A share link normally opens the whole <Noun />, every tab of it. Sometimes you only want to show one. A link scoped to one tab does exactly that, without copying the tab into a new <Noun />.
 
 <AppNote app="liveknowledge">
-  In liveknowledge, the tabs this article talks about are a Knowledgebase's pages. **Opens** lists them, and a link scoped to one opens that page alone: nothing of the other pages, not even their names, reaches the visitor.
+  In liveknowledge, the tabs this article talks about are a Knowledgebase's pages. **Opens** lists
+  them, and a link scoped to one opens that page alone: nothing of the other pages, not even their
+  names, reaches the visitor.
 </AppNote>
 
-<ForApps app="livediagram,livedocuments,livedesign,livehuddle">
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesite">
 
 For example, <Per livehuddle="the Lobby to a visitor, but not the team's own floor next to it" all="the roadmap to a client, but not the pricing tab next to it" />.
 
@@ -38,7 +40,49 @@ When a <Noun /> has more than one tab, the **Share** dialog gains an **Opens** d
 
 <NotFor app="liveknowledge">
 
-<ForApps app="livediagram,livedocuments,livedesign,livehuddle">Tabs are listed in tab bar order. </ForApps>A one-tab link can be <Per livediagram={<>an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass</>} liveplanner={<>an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass</>} livedocuments={<>an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass</>} livedesign={<>an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass</>} livehuddle={<>an <strong>Editor</strong> or a <strong>Participant</strong> pass</>} all={<>an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass (in livehuddle, an <strong>Editor</strong> or a <strong>Participant</strong> pass)</>} />.
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesite">
+  Tabs are listed in tab bar order.{' '}
+</ForApps>
+A one-tab link can be
+<Per
+  livediagram={
+    <>
+      an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass
+    </>
+  }
+  liveplanner={
+    <>
+      an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass
+    </>
+  }
+  livedocuments={
+    <>
+      an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass
+    </>
+  }
+  livedesign={
+    <>
+      an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass
+    </>
+  }
+  livesite={
+    <>
+      an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass
+    </>
+  }
+  livehuddle={
+    <>
+      an <strong>Editor</strong> or a <strong>Participant</strong> pass
+    </>
+  }
+  all={
+    <>
+      an <strong>Editor</strong>, <strong>Participant</strong> or <strong>Viewer</strong> pass (in
+      livehuddle, an <strong>Editor</strong> or a <strong>Participant</strong> pass)
+    </>
+  }
+/>
+.
 
 </NotFor>
 
@@ -50,6 +94,12 @@ When a <Noun /> has more than one tab, the **Share** dialog gains an **Opens** d
 
 <AppNote app="livedesign">
   <Figure caption="On a design with several tabs, Opens picks which tab a new pass opens, or All tabs.">
+    <DesignShareOpensRow />
+  </Figure>
+</AppNote>
+
+<AppNote app="livesite">
+  <Figure caption="On a site with several tabs, Opens picks which tab a new pass opens, or All tabs.">
     <DesignShareOpensRow />
   </Figure>
 </AppNote>
@@ -74,27 +124,42 @@ Someone opening a one-tab link lands straight on that tab. The other tabs stay i
 
 <NotFor app="liveplanner,liveknowledge">
 
-The visitor lands on that tab whichever tab the <Noun /> was last left on<ForApps app="livehuddle">, the other tabs show as **Not shared** pills,</ForApps> and the other tabs have no folders. <Per livediagram="An element link" livedocuments="An element link" livedesign="An element link" livehuddle="A portal" all="A link to an element" />, search result or keyboard shortcut that points at another tab only shows the message "That tab isn't shared with you".
+The visitor lands on that tab whichever tab the <Noun /> was last left on<ForApps app="livehuddle">, the other tabs show as **Not shared** pills,</ForApps> and the other tabs have no folders. <Per livediagram="An element link" livedocuments="An element link" livedesign="An element link" livesite="An element link" livehuddle="A portal" all="A link to an element" />, search result or keyboard shortcut that points at another tab only shows the message "That tab isn't shared with you".
 
 </NotFor>
 
-<Figure app="livediagram,all" caption="A visitor on a one-tab link: the shared Roadmap tab, with the rest shown as Not shared tabs.">
+<Figure
+  app="livediagram,all"
+  caption="A visitor on a one-tab link: the shared Roadmap tab, with the rest shown as Not shared tabs."
+>
   <OneTabShare />
 </Figure>
 
-<Figure app="livedesign" caption="A visitor on a one-tab link sees the shared tab's pages, with the other tabs shown as Not shared.">
+<Figure
+  app="livedesign,livesite"
+  caption="A visitor on a one-tab link sees the shared tab's pages, with the other tabs shown as Not shared."
+>
   <DesignOneTabShare />
 </Figure>
 
-<Figure app="livedocuments" caption="A one-tab link opens only the shared tab; the other tabs show as Not Shared.">
+<Figure
+  app="livedocuments"
+  caption="A one-tab link opens only the shared tab; the other tabs show as Not Shared."
+>
   <DocumentsOneTabShare />
 </Figure>
 
-<Figure app="liveplanner" caption="A visitor on a one-tab link: the shared Roadmap board, with every other tab shown as Not shared.">
+<Figure
+  app="liveplanner"
+  caption="A visitor on a one-tab link: the shared Roadmap board, with every other tab shown as Not shared."
+>
   <PlannerOneTabShare />
 </Figure>
 
-<Figure app="livehuddle" caption="A one-tab link opens only the shared tab; the rest show as Not shared.">
+<Figure
+  app="livehuddle"
+  caption="A one-tab link opens only the shared tab; the rest show as Not shared."
+>
   <HuddleOneTabShare />
 </Figure>
 
@@ -102,13 +167,13 @@ The other tabs are private, not just hidden. Their content never reaches the vis
 
 <NotFor app="liveknowledge">
 
-Their <Per livediagram="shapes and comments" livedocuments="shapes and comments" livedesign="shapes and comments" livehuddle="pieces, and the people walking there," liveplanner="boards, Sheets, forms and comments" all="contents and comments" /> never reach the browser either. The visitor also can't <Per livediagram="lock tabs, use tab folders, or open the slide deck (a deck spans tabs)" livedocuments="lock tabs, use tab folders, or open the slide deck (a deck spans tabs)" livedesign="lock tabs or use tab folders" livehuddle="use tab folders" liveplanner="lock tabs" all="lock tabs or use tab folders" />.
+Their <Per livediagram="shapes and comments" livedocuments="shapes and comments" livedesign="shapes and comments" livesite="shapes and comments" livehuddle="pieces, and the people walking there," liveplanner="boards, Sheets, forms and comments" all="contents and comments" /> never reach the browser either. The visitor also can't <Per livediagram="lock tabs, use tab folders, or open the slide deck (a deck spans tabs)" livedocuments="lock tabs, use tab folders, or open the slide deck (a deck spans tabs)" livedesign="lock tabs or use tab folders" livesite="lock tabs or use tab folders" livehuddle="use tab folders" liveplanner="lock tabs" all="lock tabs or use tab folders" />.
 
 </NotFor>
 
 The scope follows the link everywhere it goes: an [embed](/help/collaboration/sharing/embeds/) of the link shows its tab only, and a [live image](/help/collaboration/sharing/live-image/) of the link always shows its tab, so its menu has no **Tab** picker.
 
-<ForApps app="livediagram,livedocuments,livedesign,livehuddle">
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesite">
 
 The **Copy** button at the top right makes the visitor a copy of their tab only.
 

@@ -24,9 +24,9 @@ export const metadata = helpMetadata({
 
 There are around 190 colour emoji and 32 word badges you can drop straight onto the canvas. They are the informal half of a <Noun />: a thumbs up on somebody's idea, a **BLOCKED** badge on the step that is stuck, an arrow pointing at the thing everyone should be looking at, or a few flowers in the corner because a <Noun /> should not look like a spreadsheet.
 
-<AppNote app="livediagram,livedesign,livedocuments">
+<AppNote app="livediagram,livedesign,livedocuments,livesite">
 
-They are on the **Stickers** side of the palette's **Icons** category, <Per livediagram="in every mode" livedesign="on the palette of every kind of page" livedocuments="on the palette strip of every infographic and slide page" />. The <Per livediagram={<a href="/help/palette/toolbar-layout/">element search</a>} all={<a href="/help/search-panel/the-search-panel/search-add-to-canvas/">search panel</a>} /> finds and places them too.
+They are on the **Stickers** side of the palette's **Icons** category, <Per livediagram="in every mode" livedesign="on the palette of every kind of page" livesite="on the palette of every kind of page" livedocuments="on the palette strip of every infographic and slide page" />. The <Per livediagram={<a href="/help/palette/toolbar-layout/">element search</a>} all={<a href="/help/search-panel/the-search-panel/search-add-to-canvas/">search panel</a>} /> finds and places them too.
 
 </AppNote>
 
@@ -62,11 +62,17 @@ Stickers are filed in eleven groups; Search looks across all of them at once.<No
 - **People**: a person, a group, someone raising a hand, a worker, a detective.
 - **Fun**: robot, alien, unicorn, cat, pizza, dice, a game controller.
 
-<Figure app="livediagram,liveplanner,all" caption="Every sticker is drawn as the sticker it is: a die-cut plate with a shadow, or a coloured word badge. What you click is what lands.">
+<Figure
+  app="livediagram,liveplanner,all"
+  caption="Every sticker is drawn as the sticker it is: a die-cut plate with a shadow, or a coloured word badge. What you click is what lands."
+>
   <StickersSheet />
 </Figure>
 
-<Figure app="livedesign" caption="Icons turned to its Stickers side: word badges and emoji, each drawn as the sticker it is.">
+<Figure
+  app="livedesign,livesite"
+  caption="Icons turned to its Stickers side: word badges and emoji, each drawn as the sticker it is."
+>
   <DesignStickersSheet />
 </Figure>
 
@@ -74,7 +80,10 @@ Stickers are filed in eleven groups; Search looks across all of them at once.<No
   <DocumentsStickersSheet />
 </Figure>
 
-<Figure app="livehuddle" caption="The Stickers flyout: search them, then click one or drag it onto the floor.">
+<Figure
+  app="livehuddle"
+  caption="The Stickers flyout: search them, then click one or drag it onto the floor."
+>
   <HuddleStickersSheet />
 </Figure>
 
@@ -86,7 +95,7 @@ Stickers turn up in the editor's searches: the palette strip's [Search](/help/pa
 
 ## Placing one
 
-<AppNote app="livediagram,livedesign,livedocuments">
+<AppNote app="livediagram,livedesign,livedocuments,livesite">
 
 <Step n={1}>
   Rest on **Icons** on the palette strip, or click it, and pick **Stickers** from the picker across

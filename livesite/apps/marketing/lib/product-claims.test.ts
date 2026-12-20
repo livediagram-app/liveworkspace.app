@@ -9,7 +9,9 @@ import { LANDING_SECTIONS } from './landing-content';
 // here was live copy, found false against the product; the test keeps it from coming back on any
 // page: the landing page, the FAQ, and every comparison and its card (packages/comparisons/README.md
 // "Golden rule").
-const FALSE_CLAIMS: { pattern: RegExp; why: string }[] = [
+// `ownOnly` claims are checked where the copy speaks for livesite alone (the landing page and the FAQ): a comparison
+// rightly says its rival has a CMS, an app market or A/B tests.
+const FALSE_CLAIMS: { pattern: RegExp; why: string; ownOnly?: true }[] = [
   {
     pattern: /read-only,? (?:live-updating )?iframe|read-only iframe embed for any share link/i,
     why: 'an editor link embeds an editable canvas (docs/specs/013-workspace/embeds.md)',
@@ -61,6 +63,58 @@ const FALSE_CLAIMS: { pattern: RegExp; why: string }[] = [
     pattern: /AI assistance|AI panel|ask and clean|clean mode|assistant in the editor/i,
     why: "the editor's only AI is Ask AI in Tools, which answers about the open item and changes nothing; AI that edits connects over MCP (liveworkspace/docs/specs/020-ask/ask.md)",
   },
+  {
+    pattern:
+      /imports? (?:a |your )?(?:site |pages )?from (?:Webflow|Squarespace|Wix|Framer)|(?:Webflow|Squarespace|Wix|Framer) importer/i,
+    why: 'livesite imports no other builder’s site (docs/specs/002-project-scope; comparisons in @liveworkspace/comparisons)',
+    ownOnly: true,
+  },
+  {
+    pattern:
+      /(?<!no |not |without (?:an? )?)(?:built-in|its own|livesite'?s?) (?:online store|checkout|payments|bookings)|sell (?:products|online) (?:in|with) livesite/i,
+    why: 'e-commerce beyond a link out is out of scope (docs/specs/002-project-scope)',
+    ownOnly: true,
+  },
+  {
+    pattern:
+      /(?<!no |not |without (?:a |an )?)(?:members'? area|visitor accounts|site members can sign in)/i,
+    why: 'visitor accounts are out of scope: a published site has no sign-in (docs/specs/002-project-scope)',
+    ownOnly: true,
+  },
+  {
+    pattern: /(?<!no |not |without (?:a |an )?)(?:CMS collections|a CMS of its own|built-in CMS)/i,
+    why: 'content comes from the team’s own apps (connected content), not a CMS in livesite',
+    ownOnly: true,
+  },
+  {
+    pattern: /(?<!no |not |without )(?:A\/B test(?:s|ing)?|built-in analytics|visitor analytics)/i,
+    why: 'livesite adds nothing to a published site to measure visitors (040-publishing "Speed")',
+    ownOnly: true,
+  },
+  {
+    pattern:
+      /(?<!no |not |without (?:an? )?)(?:app market(?:place)?|plugin store|theme marketplace)/i,
+    why: 'plugins and a theme marketplace are out of scope (docs/specs/002-project-scope)',
+    ownOnly: true,
+  },
+  {
+    pattern: /(?<!can'?t |cannot |not )export (?:the |your )?site'?s? (?:code|HTML)/i,
+    why: 'a site exports as livesite JSON and page images, never as code',
+  },
+  {
+    pattern:
+      /(?<!can'?t |cannot |not |no )self-host(?:ed|ing)? (?:your|a|the) (?:published )?site/i,
+    why: 'published sites are served by livesite’s host only',
+  },
+  {
+    pattern: /(?:in|into|to) (?:multiple|several|many) languages|localis(?:ed|ation) built in/i,
+    why: 'a site has one language; localisation is not built',
+    ownOnly: true,
+  },
+  {
+    pattern: /no paid plan|everything (?:is )?free(?!.*Pro)/i,
+    why: 'Pro is a paid plan, and custom domains need it',
+  },
 ];
 
 const copy: { where: string; text: string }[] = [
@@ -81,9 +135,12 @@ describe('product claims in marketing copy', () => {
     expect(copy.length).toBeGreaterThan(50);
   });
 
-  for (const { pattern, why } of FALSE_CLAIMS) {
+  for (const { pattern, why, ownOnly } of FALSE_CLAIMS) {
     it(`never claims ${pattern.source}: ${why}`, () => {
-      const hits = copy.filter((c) => pattern.test(c.text)).map((c) => c.where);
+      const hits = copy
+        .filter((c) => !(ownOnly && c.where.startsWith('alternatives/')))
+        .filter((c) => pattern.test(c.text))
+        .map((c) => c.where);
       expect(hits).toEqual([]);
     });
   }

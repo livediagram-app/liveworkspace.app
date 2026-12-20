@@ -18,19 +18,28 @@ export const metadata = helpMetadata({
 Auto-Align is the gentle tidier. It rounds every boxed element's size to a 10 px grid and lines elements up on the grid by the edges and centres they already (nearly) share, so elements that were almost aligned become exactly aligned and tiny drift collapses, while elements that were already lined up stay lined up. The use case is "these things are a few pixels off", not "this tab has no layout".
 
 <AppNote app="livehuddle">
-  In livehuddle that means notes, pictures, rooms and other boxed elements that were almost
-  aligned, on a board rather than a tab with no layout.
+  In livehuddle that means notes, pictures, rooms and other boxed elements that were almost aligned,
+  on a board rather than a tab with no layout.
 </AppNote>
 
-<Figure app="livediagram,liveplanner,all" caption="Elements that sit a few pixels off the grid snap onto the nearest grid lines.">
+<Figure
+  app="livediagram,liveplanner,all"
+  caption="Elements that sit a few pixels off the grid snap onto the nearest grid lines."
+>
   <AutoAlignGrid />
 </Figure>
 
-<Figure app="livedesign" caption="Blocks that sit a few pixels off the grid snap onto the nearest grid lines.">
+<Figure
+  app="livedesign,livesite"
+  caption="Blocks that sit a few pixels off the grid snap onto the nearest grid lines."
+>
   <DesignAutoAlignGrid />
 </Figure>
 
-<Figure app="livedocuments" caption="Auto-Align snaps cards that sit a few pixels off the grid onto it.">
+<Figure
+  app="livedocuments"
+  caption="Auto-Align snaps cards that sit a few pixels off the grid onto it."
+>
   <DocumentsAutoAlignGrid />
 </Figure>
 
@@ -91,7 +100,7 @@ Auto-Align is the gentle tidier. It rounds every boxed element's size to a 10 px
 
 If the result isn't what you wanted, one undo (⌘Z / Ctrl+Z) restores the previous positions exactly. Auto-Align needs edit access.<NotFor app="livehuddle"> It leaves a locked tab alone.</NotFor>
 
-<AppNote app="livediagram,livedesign,livedocuments">
+<AppNote app="livediagram,livedesign,livedocuments,livesite">
   **When to use it instead of Auto Layout.** Reach for Auto-Align when the tab already looks right and you just want it crisp: rows that should share a baseline, columns that should share an edge, shapes that should be the same size. If instead your shapes have no real layout, or you want positions computed from how shapes are connected, use [Auto Layout](/help/tools/layout-cleanup/auto-layout/) instead. Auto Layout already lands every shape's centre on the grid, so its result needs no Auto-Align afterwards.
 
 </AppNote>

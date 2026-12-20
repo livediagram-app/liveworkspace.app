@@ -24,12 +24,34 @@ Comments let you have a conversation about the work without changing it. Leave a
 
 A comment is attached to the thing it is about, so the reader sees exactly what you are talking about.
 
-<ForApps app="livediagram,livedocuments,livedesign">
+<ForApps app="livediagram,livedocuments,livedesign,livesite">
 
 Because a thread lives on the element rather than inside its content, you can leave feedback on a draft without nudging anyone's shapes or arrows out of place.
 
 <Step n={1}>
-  Right-click the element (or long-press it on a touch screen), open **Resources** (<Per livediagram="at the foot of its menu" livedocuments="at the foot of its menu" livedesign="the last category of its menu" all="at the foot of its menu" />) and press **Add Comment**<ForApps app="livedesign"> (once the element has a thread, the row shows its comment count and opens it)</ForApps>. Every boxed element can carry a thread; arrows cannot. On a Participant link, the right-click menu is a short list with **Add Comment** in it<ForApps app="livediagram,livedocuments"> (it reads **View Comments** once the element has a thread)</ForApps><ForApps app="livediagram,livedesign">, or select the element and press **Add Comment** on its toolbar</ForApps>.
+  Right-click the element (or long-press it on a touch screen), open **Resources** (
+  <Per
+    livediagram="at the foot of its menu"
+    livedocuments="at the foot of its menu"
+    livedesign="the last category of its menu"
+    livesite="the last category of its menu"
+    all="at the foot of its menu"
+  />
+  ) and press **Add Comment**
+  <ForApps app="livedesign,livesite">
+    {' '}
+    (once the element has a thread, the row shows its comment count and opens it)
+  </ForApps>
+  . Every boxed element can carry a thread; arrows cannot. On a Participant link, the right-click
+  menu is a short list with **Add Comment** in it
+  <ForApps app="livediagram,livedocuments">
+    {' '}
+    (it reads **View Comments** once the element has a thread)
+  </ForApps>
+  <ForApps app="livediagram,livedesign,livesite">
+    , or select the element and press **Add Comment** on its toolbar
+  </ForApps>
+  .
 </Step>
 
 <Step n={2}>
@@ -65,17 +87,17 @@ On an [article page](/help/pages/articles/), you can comment on words: select th
 <AppNote app="liveknowledge">
   A page takes comments in two places. **Comments** at the foot of a page hold threads about the
   page as a whole: type in the field under the heading and press **Comment** (or **Ctrl+Enter**,
-  **Cmd+Enter** on a Mac). Once a page has threads, each ends in its own **Reply…** field, and **Start
-  a New Thread** opens the field for another. To comment on words while you read, select them and
-  right-click them (or press the menu key, **Shift+F10**): the menu has **Comment** and **Add Action**
-  beside **Send to Plan**. **Comment** opens a thread on the words, **Add Action** opens **Assign
-  Action** for them. On a touch screen, long-press the words: the menu opens at the edge of the
-  screen. Selecting words alone opens nothing, so you can copy them undisturbed.
-  The keys work too: **Ctrl+Alt+M** and **Ctrl+Alt+A** (**Cmd+Option+M** and **Cmd+Option+A** on a
-  Mac). While you edit, **Comment** and **Assign Action** are in the page's toolbar. The words are
-  tinted and a marker in the margin opens the thread. Words in the Title or a table take no comment:
-  the rows show greyed there. A Viewer sees the threads at the foot only when there are some, and
-  can't add to them.
+  **Cmd+Enter** on a Mac). Once a page has threads, each ends in its own **Reply…** field, and
+  **Start a New Thread** opens the field for another. To comment on words while you read, select
+  them and right-click them (or press the menu key, **Shift+F10**): the menu has **Comment** and
+  **Add Action** beside **Send to Plan**. **Comment** opens a thread on the words, **Add Action**
+  opens **Assign Action** for them. On a touch screen, long-press the words: the menu opens at the
+  edge of the screen. Selecting words alone opens nothing, so you can copy them undisturbed. The
+  keys work too: **Ctrl+Alt+M** and **Ctrl+Alt+A** (**Cmd+Option+M** and **Cmd+Option+A** on a Mac).
+  While you edit, **Comment** and **Assign Action** are in the page's toolbar. The words are tinted
+  and a marker in the margin opens the thread. Words in the Title or a table take no comment: the
+  rows show greyed there. A Viewer sees the threads at the foot only when there are some, and can't
+  add to them.
 </AppNote>
 
 <AppNote app="liveplanner">
@@ -101,6 +123,7 @@ See [Comment Threads](/help/plan/cards/#comment-threads) for renaming threads, p
 **Commenting on a Sheet cell.** On a Sheet, a comment is about a single cell. Right-click the cell and choose **Insert Comment** (or press Ctrl+Alt+M, ⌘⌥M on a Mac), type your note and press **Comment**. The cell shows a small amber triangle in its corner while the thread is open; rest the pointer on the cell to read the first comment, and press the triangle (or **Show Comments** in the cell menu) to open the whole thread. See [Comment on a Cell](/help/plan/sheets/#comment-on-a-cell).
 
 While a tab has cell comments, a **Collaborate** button appears in the bottom-right cluster with a count of the threads still open. It lists every cell thread on the tab by its Sheet and cell, such as `Budget!B4`; switch to **Resolved** to see the ones that are settled, and press a row to go to its cell.
+
 </AppNote>
 
 Each comment shows its author's name, colour and how long ago it was posted. You can delete your own comments; people who can edit the <Noun /> can delete anyone's.
@@ -118,7 +141,7 @@ Each comment shows its author's name, colour and how long ago it was posted. You
   those. **Open the Comment** opens the page at the thread.
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign">
+<AppNote app="livediagram,livedocuments,livedesign,livesite">
   While a thread is open, the bin that appears when you hover a comment deletes it.
 </AppNote>
 
@@ -134,9 +157,9 @@ Sometimes a reply is too much: you agree, you love it, or you just want to say y
 
 Reactions appear for everyone on the <Noun /> as they are left, and stay with the comment. A resolved thread keeps its reactions but takes no new ones until it is reopened. Editors and Participants can react: someone on a **Viewer** link sees the reactions and who left them, but can't add any.
 
-<ForApps app="livediagram,livedesign">
+<ForApps app="livediagram,livedesign,livesite">
 
-The six open in a small tray<ForApps app="livedesign"> under the comment</ForApps>, and the arrow keys move along it; **Esc** closes it.<ForApps app="livedesign"> Pick one and the tray closes.</ForApps><ForApps app="livediagram"> A [comment panel](/help/palette/collaborate/comment-panels/) on the canvas shows each comment's reactions under it too.</ForApps>
+The six open in a small tray<ForApps app="livedesign,livesite"> under the comment</ForApps>, and the arrow keys move along it; **Esc** closes it.<ForApps app="livedesign,livesite"> Pick one and the tray closes.</ForApps><ForApps app="livediagram"> A [comment panel](/help/palette/collaborate/comment-panels/) on the canvas shows each comment's reactions under it too.</ForApps>
 
 </ForApps>
 
@@ -156,7 +179,9 @@ A mention does two things for the person you tag:
 - The thread appears on their [Inbox](/help/explorer/activity/), even if they never commented.
 - They get an email quoting your comment, unless they have turned off **Someone Mentions Me in a Comment** in their [email notifications](/help/account-and-data/email-notifications/).
 
-<AppNote app="livediagram,livedesign">The thread on their Inbox is marked **Mentioned you**.</AppNote>
+<AppNote app="livediagram,livedesign,livesite">
+  The thread on their Inbox is marked **Mentioned you**.
+</AppNote>
 
 <AppNote app="liveplanner">For a card, the email's button opens that card.</AppNote>
 
@@ -166,7 +191,7 @@ You can mention the members of the team whose library holds the <Noun />, as lon
 
 Once a comment has been actioned, resolve its thread to clear it from the working view while keeping the record. A resolved thread has no reply box, and **Reopen** brings it back.
 
-<ForApps app="livediagram,livedocuments,livedesign">
+<ForApps app="livediagram,livedocuments,livedesign,livesite">
 
 Every open thread on a tab is also listed in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel), the **Collaborate** button in the bottom-right corner with a count of what is still open. Its **Resolved** view holds the threads you have resolved.
 

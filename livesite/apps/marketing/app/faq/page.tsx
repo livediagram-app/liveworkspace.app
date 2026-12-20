@@ -46,7 +46,7 @@ export default function FaqPage() {
         <FaqBrowser
           eyebrow="FAQ"
           title="Questions, answered"
-          lede="Everything you might want to know about livesite, from your first design to sharing, AI and your data."
+          lede="Everything you might want to know about livesite, from your first site to publishing, sharing, AI and your data."
         />
 
         <section aria-labelledby="faq-more-title" className="mx-auto mt-20 max-w-6xl px-6">

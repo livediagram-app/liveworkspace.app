@@ -13,7 +13,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Styling Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'annotations',
@@ -23,7 +23,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Text and Notes',
-    apps: ['livediagram', 'livedesign'],
+    apps: ['livediagram', 'livedesign', 'livesite'],
   },
   {
     slug: 'colours-borders-opacity',
@@ -37,7 +37,7 @@ export const articles: Article[] = [
     group: 'Styling Elements',
     // Not livehuddle: its element menus have no Appearance or Rotation (livehuddle docs/specs/002-project-scope/
     // not-in-livehuddle.md "Element looks, layers, opacity and rotation").
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'element-indicators',
@@ -49,7 +49,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Styling Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'finish',
@@ -61,7 +61,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Styling Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'follow-along',
@@ -72,7 +72,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Basics',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'layer-order',
@@ -83,7 +83,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Layers and Locking',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
     byApp: {
       livehuddle: {
         group: 'Basics',
@@ -102,7 +102,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Layers and Locking',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'links',
@@ -114,7 +114,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Basics',
-    apps: ['livediagram', 'livedesign'],
+    apps: ['livediagram', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { title: 'Links and Link Cards' },
     },
@@ -127,7 +127,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Layers and Locking',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'notes',
@@ -139,7 +139,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Text and Notes',
-    apps: ['livediagram', 'livedesign'],
+    apps: ['livediagram', 'livedesign', 'livesite'],
   },
   {
     slug: 'quick-style-panel',
@@ -151,11 +151,12 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Styling Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { title: 'Quick Style Panel' },
       livedocuments: { title: 'Quick Style Bar' },
       livedesign: { title: 'Quick Style Bar' },
+      livesite: { title: 'Quick Style Bar' },
     },
   },
   {
@@ -166,7 +167,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Basics',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'rotation',
@@ -179,7 +180,7 @@ export const articles: Article[] = [
     group: 'Styling Elements',
     // Not livehuddle: its element menus have no Appearance or Rotation (livehuddle docs/specs/002-project-scope/
     // not-in-livehuddle.md "Element looks, layers, opacity and rotation").
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'selecting-and-grouping',
@@ -195,7 +196,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Basics',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'multi-select',
@@ -206,7 +207,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/selecting-and-grouping',
     parentSlug: 'selecting-and-grouping',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'shadows',
@@ -217,7 +218,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Styling Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'size',
@@ -228,7 +229,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Styling Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'snapping',
@@ -240,7 +241,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Basics',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'templates',
@@ -252,7 +253,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Basics',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'text-and-fonts',
@@ -262,7 +263,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Text and Notes',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'choosing-fonts',
@@ -272,7 +273,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/text-and-fonts',
     parentSlug: 'text-and-fonts',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'formatting-label-text',
@@ -283,7 +284,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/text-and-fonts',
     parentSlug: 'text-and-fonts',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'the-canvas',
@@ -293,7 +294,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Basics',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'adding-elements',
@@ -303,7 +304,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/the-canvas',
     parentSlug: 'the-canvas',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'changing-the-background',
@@ -314,12 +315,15 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/the-canvas',
     parentSlug: 'the-canvas',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livedocuments: {
         description: 'Set the background new pages start on, and the canvas around them.',
       },
       livedesign: {
+        description: 'Set the background new pages start on, and the canvas around them.',
+      },
+      livesite: {
         description: 'Set the background new pages start on, and the canvas around them.',
       },
     },
@@ -333,7 +337,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/the-canvas',
     parentSlug: 'the-canvas',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'themes',
@@ -343,7 +347,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Styling Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'changing-theme',
@@ -354,7 +358,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/themes',
     parentSlug: 'themes',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'multicolour-themes',
@@ -364,7 +368,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/themes',
     parentSlug: 'themes',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'undo',
@@ -374,6 +378,6 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Basics',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
 ];

@@ -15,7 +15,7 @@ export const metadata = helpMetadata({
 
 Home opens with a greeting across the top of the page. Under it, two pills say how many <Noun plural /> you have across My Work and your teams and whether anything waits in your **Inbox**; click one to go there.<ForApps app="liveplanner"> A pill shows once its count has arrived, so it never says "0 plans" while your plans are loading.</ForApps> The search field sits right there in the greeting, with **New <Noun capital />** inside it, so the first screen always offers a way to find something or start something. **Start a Project**, under **What you can make**, opens liveworkspace.app, where one press makes a whole project's files across the apps (a canvas and a plan, say) in a new folder, each one connected to the others.
 
-<NotFor app="livedesign,livehuddle,liveknowledge">
+<NotFor app="livedesign,livehuddle,liveknowledge,livesite">
 
 Beside the search field on a wide screen (below it on a smaller one), tiles for <Per livediagram={<>a <strong>Flowchart</strong>, a <strong>Mind Map</strong>, a <strong>Whiteboard</strong> and a <strong>Workshop</strong></>} liveplanner={<>a <strong>Board</strong>, a <strong>Sheet</strong>, a <strong>Dashboard</strong> and a <strong>Form</strong></>} livedocuments={<>an <strong>Article</strong>, a <strong>Slide Deck</strong>, an <strong>Infographic</strong> and a <strong>Poster</strong></>} all="each kind of work" /> each open <Per livediagram="the templates for that kind of canvas" liveplanner={<><strong>Start Planning</strong> on that kind</>} livedocuments="the templates for that kind of document" all="the templates for that kind" />, so you can pick <Per liveplanner="a template" all="one" /> or start blank. Nothing is made until you pick, and Back returns you to Home.<ForApps app="liveplanner"> On a wide screen a Board, a Sheet, a Dashboard and a Form fan out beside the search field: a glimpse of what a plan can hold.</ForApps>
 
@@ -24,8 +24,25 @@ Beside the search field on a wide screen (below it on a smaller one), tiles for 
 <AppNote app="livedesign,liveknowledge">
   Beside it on a wide screen (below it on a narrow one), **What you can make** shows four tiles,{' '}
   <Per
-    livedesign={<><strong>Logo</strong>, <strong>App Wireframe</strong>, <strong>Web Wireframe</strong> and <strong>Photo</strong>: click one to see the templates for that kind of design</>}
-    liveknowledge={<><strong>Company Wiki</strong>, <strong>Team Handbook</strong>, <strong>Engineering Handbook</strong> and <strong>Runbooks</strong>: click one to see the structures for that kind of knowledgebase</>}
+    livedesign={
+      <>
+        <strong>Logo</strong>, <strong>App Wireframe</strong>, <strong>Web Wireframe</strong> and{' '}
+        <strong>Photo</strong>: click one to see the templates for that kind of design
+      </>
+    }
+    livesite={
+      <>
+        <strong>Website</strong>, <strong>Landing Page</strong>, <strong>Portfolio</strong> and{' '}
+        <strong>Blog</strong>: click one to see the templates for that kind of site
+      </>
+    }
+    liveknowledge={
+      <>
+        <strong>Company Wiki</strong>, <strong>Team Handbook</strong>,{' '}
+        <strong>Engineering Handbook</strong> and <strong>Runbooks</strong>: click one to see the
+        structures for that kind of knowledgebase
+      </>
+    }
     all=""
   />{' '}
   and pick one or start blank. Nothing is made until you pick.
@@ -35,8 +52,8 @@ Beside the search field on a wide screen (below it on a smaller one), tiles for 
   Home shows one pill (how many spaces you have across My Work and your teams) rather than two,
   since livehuddle has no Inbox. **What you can make** offers a Virtual Office, a Team Pod, a
   Coworking Space and an All-Hands Hall: click one to see the spaces of that kind and pick one or
-  start blank. Nothing is made until you pick.
-  **Start a Project** under **What you can make** offers project kits: pick a kit and a single click makes everything the project needs, such as a
+  start blank. Nothing is made until you pick. **Start a Project** under **What you can make**
+  offers project kits: pick a kit and a single click makes everything the project needs, such as a
   space, a plan, a diagram and a document, together in a new folder and each linked to the others.
   See [Every App's Work](/help/explorer/explorer-page/#every-app-s-work).
 </AppNote>
@@ -49,7 +66,37 @@ Your first visit looks different. With nothing made yet, Home welcomes you and o
 
 <NotFor app="livediagram,liveknowledge">
 
-<Per liveplanner={<>The blanks under <strong>Start Blank</strong> are a Plan, a Spreadsheet and a Form</>} livedocuments={<>The blanks under <strong>Start Blank</strong> are an Illustration, a Slide Deck, an Article, an Infographic and Flashcards</>} livedesign={<>The blanks under <strong>Start Blank</strong> are a logo, and phone, tablet, website and laptop wireframes</>} livehuddle="Below the search field sit a blank and the most popular templates, each one click from a new Space" all={<>Each app has its own blanks under <strong>Start Blank</strong></>} />.
+<Per
+  liveplanner={
+    <>
+      The blanks under <strong>Start Blank</strong> are a Plan, a Spreadsheet and a Form
+    </>
+  }
+  livedocuments={
+    <>
+      The blanks under <strong>Start Blank</strong> are an Illustration, a Slide Deck, an Article,
+      an Infographic and Flashcards
+    </>
+  }
+  livedesign={
+    <>
+      The blanks under <strong>Start Blank</strong> are a logo, and phone, tablet, website and
+      laptop wireframes
+    </>
+  }
+  livesite={
+    <>
+      The blanks under <strong>Start Blank</strong> are phone, tablet, website and laptop wireframes
+    </>
+  }
+  livehuddle="Below the search field sit a blank and the most popular templates, each one click from a new Space"
+  all={
+    <>
+      Each app has its own blanks under <strong>Start Blank</strong>
+    </>
+  }
+/>
+.
 
 </NotFor>
 
@@ -142,7 +189,16 @@ Home works without an account, like the rest of <AppName />.
 The **History** item in a <Noun />'s menu opens everything that has happened to that <Noun />: created, commented on, shared, filed. History covers the **last 30 days**; anything older is no longer listed.
 
 <Tip>
-  To step back your own recent edits on a <Noun />, use Undo in the editor.<NotFor app="liveknowledge"> See <Per liveplanner={<a href="/help/user-interface/undo/">Undo</a>} all={<a href="/help/canvas/undo/">Undo</a>} />.</NotFor>
+  To step back your own recent edits on a <Noun />, use Undo in the editor.
+  <NotFor app="liveknowledge">
+    {' '}
+    See{' '}
+    <Per
+      liveplanner={<a href="/help/user-interface/undo/">Undo</a>}
+      all={<a href="/help/canvas/undo/">Undo</a>}
+    />
+    .
+  </NotFor>
 </Tip>
 
 </ArticleLayout>

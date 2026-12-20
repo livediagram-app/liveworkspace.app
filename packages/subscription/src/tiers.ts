@@ -40,6 +40,10 @@ export type Limits = {
   /** Whether the owner's liveplanner calendar feeds answer (Subscribe to Calendar, a plan's and My Work's). Pro only
    *  (owner, 2026-12-10, Work Tracker 1666): on Free a feed cannot be made, and one made before answers empty. */
   calendarFeeds: boolean;
+  /** Whether the owner's livesite sites may answer at a domain of their own (livesite/docs/specs/040-publishing/
+   *  custom-domains.md). Pro only: on Free a domain cannot be added, and one added before stays (it follows the site's
+   *  owner, and a downgrade takes no site offline). */
+  customDomains: boolean;
   /** Whether a team's one Google Drive mirror runs (liveworkspace/docs/specs/005-drive/drive.md "Pro for Teams"). Pro
    *  for Teams only (Thomas, 2026-12-19, Work Tracker 1973): a person's Pro never reaches a team's work, and a person's
    *  own Cloud Sync is free on every tier. On Free a team can't connect, and a mirror made before pauses. */
@@ -82,6 +86,7 @@ const FREE: Limits = {
   publicRoadmaps: 0,
   publicKnowledgebases: 0,
   calendarFeeds: false,
+  customDomains: false,
   teamDriveSync: false,
   readerInsights: false,
   aiCreditsPerMonth: 50,
@@ -104,6 +109,7 @@ const PRO: Limits = {
   publicRoadmaps: null,
   publicKnowledgebases: null,
   calendarFeeds: true,
+  customDomains: true,
   // A person's Pro is for their own library: a team's mirror needs the team on Pro for Teams.
   teamDriveSync: false,
   readerInsights: true,

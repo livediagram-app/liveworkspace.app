@@ -1,0 +1,43 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { WhatIsLivesiteScene, SiteKindsScene } from '@/editions/livesite/components/illustrations/site';
+
+export const metadata = helpMetadata({
+  title: 'What is livesite?',
+  description:
+    'livesite is a real-time website builder: pages at three breakpoints, your own theme, sections from your other apps, and a free address.',
+  path: '/help/about/what-is-livesite/',
+});
+
+<ArticleLayout path="about/what-is-livesite" title="What is livesite?" description="An overview of the real-time website builder that publishes from the work your team already makes." categoryTitle="About" categorySlug="about">
+
+livesite is a website builder that runs in your browser, built for teams. Several people can work on one site at once, with live cursors, and what they build is published as a fast, plain website at its own address.
+
+A site is made from the work a team already keeps. News and launch posts written in livedocuments, help kept in liveknowledge, a sign-up form in liveplanner and the screens drawn in livedesign all show on the site, connected, so the site changes when they do.
+
+<Figure caption="Articles, docs, forms and wireframes from four apps, each filling a section of one site.">
+  <WhatIsLivesiteScene />
+</Figure>
+
+## What a Site Is
+
+- **Pages and routes.** A site holds its pages, one for each address on the site: `/` for the home page, `/menu`, `/our-story`. See [Pages and Routes](/help/site/pages-and-routes/).
+- **Three breakpoints.** Every page is laid out on the canvas at **Desktop**, **Tablet** and **Phone** side by side, so you see how it reads on each while you work. See [Breakpoints and Overrides](/help/site/breakpoints-and-overrides/).
+- **Sections.** A page is a run of sections, full-width bands such as a hero, a gallery or pricing, picked from the [Section Library](/help/site/section-library/) and previewed in your site's own look.
+- **A theme.** [Theme Studio](/help/site/theme-studio/) gives the whole site its type, colours, shape and motion in one place.
+- **Connected content.** Sections can show your articles, docs, forms and designs from the other apps. See [Connected Content](/help/site/connected-content/).
+- **Publishing.** One button puts the site online at a free `<name>.livesite.app` address, and with Pro at your own domain. See [Publishing Your Site](/help/publishing/publish-your-site/).
+
+<Figure caption="A landing page, a portfolio and a blog: three of the sites people start from.">
+  <SiteKindsScene />
+</Figure>
+
+## What It Is Not
+
+livesite builds websites, so it leaves the rest to the apps that do it well. Logos, photo editing and 3D models are livedesign's; articles are written in livedocuments and help in liveknowledge; forms and their answers live in liveplanner. A site shows that work rather than holding a second copy of it. livesite publishes the sites built in it, not arbitrary files or code.
+
+## Free and Open
+
+You can build a site and share it without signing in. Publishing at a lasting address asks for an account, because a published site needs an owner who can be reached about it. See [Why Use livesite?](/help/about/why-livesite/) and [Start a Site](/help/getting-started/start-a-site/).
+
+</ArticleLayout>

@@ -43,6 +43,8 @@ const INTEGRATIONS: Record<string, string[]> = {
   'Do I need an account to use livesite?': ['liveworkspace'],
   // The one status page on liveworkspace.app checks every app's services, livesite's among them.
   'Is livesite up right now?': ['liveworkspace'],
+  // Pro is the one subscription across liveworkspace.
+  'Is it really free?': ['liveworkspace'],
   // An AI tool connects through liveworkspace's one MCP, every app's tools through one connection.
   'Can I connect my own AI assistant, like Claude?': ['liveworkspace'],
   // Every app's command line ships in one npm package, liveworkspace.
@@ -54,6 +56,14 @@ const INTEGRATIONS: Record<string, string[]> = {
     'livedocuments',
   ],
   'Can I show data, like a chart?': ['liveplanner'],
+  // A site's connected sections: livedocuments articles, a knowledgebase, a liveplanner form and its sheet.
+  'Can I fill a site from my other apps?': [
+    'livedocuments',
+    'articles',
+    'liveplanner',
+    'forms',
+    'sheets',
+  ],
   // A rule's step can make a card in a plan.
   'Can routine steps happen on their own?': ['liveplanner'],
 };

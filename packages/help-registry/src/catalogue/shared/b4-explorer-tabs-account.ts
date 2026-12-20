@@ -20,6 +20,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       livediagram: { group: 'Your Account', title: 'Phone Notifications and Installing the App' },
@@ -41,6 +42,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Data' } },
   },
@@ -59,6 +61,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'AI and Developers' } },
   },
@@ -78,6 +81,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'AI and Developers' } },
   },
@@ -96,6 +100,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Account' } },
   },
@@ -108,7 +113,7 @@ export const articles: Article[] = [
       'claude chatgpt cursor model context protocol ai integration assistant llm connector trash restore read-only document plan items project pages slides article logo wireframe photo',
     category: 'Account and Data',
     categorySlug: 'account-and-data',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
     byApp: { livediagram: { group: 'AI and Developers' } },
   },
   {
@@ -149,6 +154,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Data' } },
   },
@@ -168,6 +174,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Account' } },
   },
@@ -187,6 +194,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Account' } },
   },
@@ -206,6 +214,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Account' } },
   },
@@ -225,6 +234,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Data' } },
   },
@@ -238,7 +248,14 @@ export const articles: Article[] = [
     category: 'Explorer',
     categorySlug: 'explorer',
     group: 'Activity',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
   },
   {
     slug: 'explorer-page',
@@ -257,6 +274,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       liveknowledge: {
@@ -282,6 +300,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -301,6 +320,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       liveknowledge: { title: 'Search and Filter Knowledgebases' },
@@ -308,6 +328,7 @@ export const articles: Article[] = [
       liveplanner: { title: 'Search and Filter Plans' },
       livedocuments: { title: 'Search and Filter Documents' },
       livedesign: { title: 'Search and Filter Designs' },
+      livesite: { title: 'Search and Filter Sites' },
       livehuddle: { title: 'Search and Filter Spaces' },
     },
   },
@@ -327,6 +348,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -345,6 +367,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -364,6 +387,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -374,7 +398,7 @@ export const articles: Article[] = [
     category: 'Explorer',
     categorySlug: 'explorer',
     group: 'Assets and Imports',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'liveknowledge'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'liveknowledge', 'livesite'],
     byApp: {
       livehuddle: { group: 'Assets' },
     },
@@ -396,6 +420,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -414,6 +439,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       liveknowledge: {
@@ -439,6 +465,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -458,6 +485,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       livediagram: { title: 'Recent Canvases' },
@@ -480,6 +508,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       liveknowledge: {
@@ -504,6 +533,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -515,7 +545,7 @@ export const articles: Article[] = [
       'boards pages multiple sheets add rename reorder switch delete duplicate tab menu new quick start document project tabs making attendance',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'add-to-document',
@@ -541,7 +571,7 @@ export const articles: Article[] = [
       'connect connected file tab liveplanner livedocuments livedesign livehuddle other app project link share both ways role editor viewer participant remove again livediagram canvas design start a kit kits software product launch team workshop website build folder knowledgebase ask cited by ask back to the answer liveknowledge',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'export-tabs',
@@ -552,7 +582,7 @@ export const articles: Article[] = [
       'export download save png svg pdf gif animated json mermaid markdown excalidraw image picture csv print printer pages powerpoint pptx word docx logo kit photo jpeg webp psd layers vector selectable text searchable',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'import-tabs',
@@ -563,7 +593,7 @@ export const articles: Article[] = [
       'import json mermaid markdown excalidraw drawio visio vsdx lucidchart lucid wrangler toml docker compose yaml terraform tf hcl kubernetes k8s manifest update re-run refresh sources infrastructure architecture cloudflare workers services draw.io diagrams.net mxfile pages file files paste upload load convert migrate png svg image images picture photo gallery placeholder embedded scene copy clipboard ctrl v cmd drag drop whiteboard new document explorer from canvas csv restore backup replace tab export round trip trello asana jira linear board move logo icon vector shapes paths editable undo space spaces',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'linking-tabs',
@@ -573,7 +603,7 @@ export const articles: Article[] = [
     keywords: 'jump navigation cross reference hyperlink go to connect boards document',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'livedesign'],
+    apps: ['livediagram', 'livedesign', 'livesite'],
   },
   {
     slug: 'locking-tabs',
@@ -582,7 +612,7 @@ export const articles: Article[] = [
     keywords: 'read only protect freeze prevent editing lock board unlock padlock',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'side-by-side',
@@ -593,7 +623,7 @@ export const articles: Article[] = [
       'split view screen two tabs compare beside next to dual pane panes side-by-side drag tab right edge reference resize divider close',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'tab-cleanup',
@@ -603,7 +633,7 @@ export const articles: Article[] = [
     keywords: 'tidy auto layout snap grid arrange organise organize align command palette cleanup',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'tab-folders',
@@ -613,6 +643,6 @@ export const articles: Article[] = [
     keywords: 'group tabs organise organize collapse nest sections fan chip',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
 ];

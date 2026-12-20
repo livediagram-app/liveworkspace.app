@@ -13,8 +13,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="tips-and-tricks/keyboard-shortcuts" title="Keyboard Shortcuts" description="Work faster with shortcut keys and the shortcut reference in Settings, and switch shortcuts off whenever you need to." categoryTitle="Tips and Tricks" categorySlug="tips-and-tricks">
 
-
-Keyboard shortcuts <Per livediagram="let you switch tools and run common actions without reaching for the palette" livedocuments="let you switch tools and run common actions without reaching for the palette" livedesign="let you switch tools and run common actions without reaching for the palette" livehuddle="let you switch between editing and walking and run common actions without reaching for the palette" all="save you a trip to the mouse for the things you do most" />. <Per livediagram="The main canvas tools sit on single keys, so you can move between selecting, panning, and pointing in a single tap, and the built-in shortcut reference in Settings lists everything in one place" livedocuments="The main canvas tools sit on single keys, so you can move between selecting, panning, and pointing in a single tap, and the built-in shortcut reference in Settings lists everything in one place" livedesign="The main canvas tools sit on single keys, so you can move between selecting, panning, and pointing in a single tap, and the built-in shortcut reference in Settings lists everything in one place" livehuddle="Edit and Walk sit on single keys, so you can move between building the board and walking it in a single tap, and the built-in shortcut reference in Settings lists everything in one place" liveplanner="A few work everywhere in the editor; boards and sheets add their own keys while you are working in them" all="A few work everywhere in the editor, and each app adds keys of its own" />. `⌘` below is the Command key on a Mac; on Windows and Linux use Ctrl.
+Keyboard shortcuts <Per livediagram="let you switch tools and run common actions without reaching for the palette" livedocuments="let you switch tools and run common actions without reaching for the palette" livedesign="let you switch tools and run common actions without reaching for the palette" livesite="let you switch tools and run common actions without reaching for the palette" livehuddle="let you switch between editing and walking and run common actions without reaching for the palette" all="save you a trip to the mouse for the things you do most" />. <Per livediagram="The main canvas tools sit on single keys, so you can move between selecting, panning, and pointing in a single tap, and the built-in shortcut reference in Settings lists everything in one place" livedocuments="The main canvas tools sit on single keys, so you can move between selecting, panning, and pointing in a single tap, and the built-in shortcut reference in Settings lists everything in one place" livedesign="The main canvas tools sit on single keys, so you can move between selecting, panning, and pointing in a single tap, and the built-in shortcut reference in Settings lists everything in one place" livesite="The main canvas tools sit on single keys, so you can move between selecting, panning, and pointing in a single tap, and the built-in shortcut reference in Settings lists everything in one place" livehuddle="Edit and Walk sit on single keys, so you can move between building the board and walking it in a single tap, and the built-in shortcut reference in Settings lists everything in one place" liveplanner="A few work everywhere in the editor; boards and sheets add their own keys while you are working in them" all="A few work everywhere in the editor, and each app adds keys of its own" />. `⌘` below is the Command key on a Mac; on Windows and Linux use Ctrl.
 
 <NotFor app="liveplanner">
 
@@ -22,18 +21,30 @@ Keyboard shortcuts <Per livediagram="let you switch tools and run common actions
 
 </NotFor>
 
-<ForApps app="livedesign,livediagram,livedocuments">
+<ForApps app="livedesign,livediagram,livedocuments,livesite">
 
 The most useful canvas-tool keys are:
 
 - `V` to **Select** (the default on desktop), with `S` kept working as a legacy alias where the [palette strip](/help/palette/toolbar-layout/)'s **Search** isn't shown; where it is, `S` opens Search.
 - `H` for the **Hand** (pan) tool, the default on touch viewports.
-- `K` for the **Laser** pointer, for drawing attention while you <Per livedesign="share your screen" all="present" />.
+- `K` for the **Laser** pointer, for drawing attention while you <Per livedesign="share your screen" livesite="share your screen" all="present" />.
 - `Z` to toggle [Zen mode](/help/tools/zen-mode/) on and off. `Escape` exits it too, once nothing is selected (the first press clears the selection).
 
-<ForApps app="livedesign,livediagram">`F` draws a **Frame**, the section backdrop that carries what you draw inside it.</ForApps><ForApps app="livediagram"> `P` is for **Freehand**, to sketch a stroke that is kept as you drew it, and `E` for the **Eraser**, to delete elements by pressing or dragging over them.</ForApps>
+<ForApps app="livedesign,livediagram,livesite">
+  `F` draws a **Frame**, the section backdrop that carries what you draw inside it.
+</ForApps>
+<ForApps app="livediagram">
+  {' '}
+  `P` is for **Freehand**, to sketch a stroke that is kept as you drew it, and `E` for the
+  **Eraser**, to delete elements by pressing or dragging over them.
+</ForApps>
 
-<ForApps app="livediagram">Two more switch mode rather than tool, and have articles of their own: `M` for the [Magnifier](/help/selection-modes/magnifier/) (the wheel changes its magnification, Shift and the wheel its size) and `I` for [Isometric mode](/help/selection-modes/isometric-mode/) (hold Shift and drag to rotate its camera).</ForApps>
+<ForApps app="livediagram">
+  Two more switch mode rather than tool, and have articles of their own: `M` for the
+  [Magnifier](/help/selection-modes/magnifier/) (the wheel changes its magnification, Shift and the
+  wheel its size) and `I` for [Isometric mode](/help/selection-modes/isometric-mode/) (hold Shift
+  and drag to rotate its camera).
+</ForApps>
 
 The reference in Settings stays available in every role. On a view-only link, only the keys that change nothing still work: `V` (or `S` or `1`), `H`, `K`, <ForApps app="livediagram">`M`, `I` </ForApps>and `Z`, zoom and zoom to fit, search, `Tab` to step through elements, and `Escape`. Everything that edits is switched off. A [Participant](/help/collaboration/sharing/) sits in between: they can type into labels<ForApps app="livedocuments"> and articles</ForApps>, <NotFor app="livedocuments">delete, </NotFor>undo and redo, <Per livedocuments="but no key adds, deletes, copies, duplicates, locks, reorders or nudges anything" all={<>and of the keys that add elements only <code>N</code> (a sticky note), <code>T</code> or <code>8</code> (text) and <code>9</code> (an image) work; every other tool key stays off, and so do copy, cut, duplicate, select all, lock, layer order and nudging</>} />.
 
@@ -126,21 +137,41 @@ Each move is read out to a screen reader ("Fix login moved to In Progress, posit
 | `⌘A`           | Select everything on the tab    |
 | `Delete` / `⌫` | Delete the selection            |
 
-<ForApps app="livedesign,livediagram,livedocuments">`⌘⇧]` / `⌘⇧[` bring the selection to the front / send it to the back, and `⌘⇧L` locks or unlocks it.</ForApps><ForApps app="livediagram"> With a shape or sticky note selected, `Tab` adds the next step of a flow, joined by an arrow and open for its name (`Tab` again in its label adds the one after), and `⌘→` (or `⌘` with any arrow key) adds it on that side. A mind node, an org chart and a flowchart step keep their own `Tab`. Typing on a selected shape always types into its label, never a tool key.</ForApps><ForApps app="livedesign,livedocuments"> The chords (undo, copy, zoom and the rest) work on every kind of page.</ForApps>
+<ForApps app="livedesign,livediagram,livedocuments,livesite">
+  `⌘⇧]` / `⌘⇧[` bring the selection to the front / send it to the back, and `⌘⇧L` locks or unlocks
+  it.
+</ForApps>
+<ForApps app="livediagram">
+  {' '}
+  With a shape or sticky note selected, `Tab` adds the next step of a flow, joined by an arrow and
+  open for its name (`Tab` again in its label adds the one after), and `⌘→` (or `⌘` with any arrow
+  key) adds it on that side. A mind node, an org chart and a flowchart step keep their own `Tab`.
+  Typing on a selected shape always types into its label, never a tool key.
+</ForApps>
+<ForApps app="livedesign,livedocuments,livesite">
+  {' '}
+  The chords (undo, copy, zoom and the rest) work on every kind of page.
+</ForApps>
 
-<ForApps app="livedesign,livedocuments">**Deleting a page from Contents.** Click a page in the Contents sidebar, then press `Delete` or `⌫` to delete that page, just as its **Delete** does. Focus moves to the next page (the one before, if you deleted the last), and `⌘Z` brings the page back. The keys only act while that page is selected in Contents: typing in a box, or a selection on the canvas, is never touched. A locked page stays put, and on a link that lets you view or take part, the keys do nothing.</ForApps>
+<ForApps app="livedesign,livedocuments,livesite">
+  **Deleting a page from Contents.** Click a page in the Contents sidebar, then press `Delete` or
+  `⌫` to delete that page, just as its **Delete** does. Focus moves to the next page (the one
+  before, if you deleted the last), and `⌘Z` brings the page back. The keys only act while that page
+  is selected in Contents: typing in a box, or a selection on the canvas, is never touched. A locked
+  page stays put, and on a link that lets you view or take part, the keys do nothing.
+</ForApps>
 
 </NotFor>
 
 **Align and Distribute.** With two or more <Per livehuddle="pieces" all="elements" /> selected:
 
-| Keys               | Does                                                 |
-| ------------------ | ---------------------------------------------------- |
-| `⌥A` / `⌥H` / `⌥D` | Align the selection Left, Centre or Right            |
-| `⌥W` / `⌥V` / `⌥S` | Align the selection Top, Middle or Bottom            |
-| `⌥⇧H` / `⌥⇧V`      | Distribute three or more Horizontally or Vertically  |
+| Keys               | Does                                                |
+| ------------------ | --------------------------------------------------- |
+| `⌥A` / `⌥H` / `⌥D` | Align the selection Left, Centre or Right           |
+| `⌥W` / `⌥V` / `⌥S` | Align the selection Top, Middle or Bottom           |
+| `⌥⇧H` / `⌥⇧V`      | Distribute three or more Horizontally or Vertically |
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
   Also, in the chords that edit the selection:
 
 | Keys  | Does                                             |
@@ -190,7 +221,18 @@ Each move is read out to a screen reader ("Fix login moved to In Progress, posit
 | `Escape`       | Cancel the current mode, or clear the selection                                                           |
 | Hold `⌘`       | Show each palette tile's shortcut badge                                                                   |
 
-<ForApps app="livedesign">In livedesign `⌘A` selects everything on the page you're on (except what is on hidden or locked layers), and `⇧1` fits the page nearest the middle of the view.</ForApps><ForApps app="livedesign,livedocuments"> With nothing selected, the arrow keys go to the next or previous page, for every role.</ForApps>
+<ForApps app="livedesign">
+  In livedesign `⌘A` selects everything on the page you're on (except what is on hidden or locked
+  layers), and `⇧1` fits the page nearest the middle of the view.
+</ForApps>
+<ForApps app="livesite">
+  In livesite `⌘A` selects everything on the page you're on (except what is on hidden or locked
+  layers), and `⇧1` fits the page nearest the middle of the view.
+</ForApps>
+<ForApps app="livedesign,livedocuments,livesite">
+  {' '}
+  With nothing selected, the arrow keys go to the next or previous page, for every role.
+</ForApps>
 
 </NotFor>
 
@@ -205,12 +247,12 @@ Each move is read out to a screen reader ("Fix login moved to In Progress, posit
 
 </AppNote>
 
-<ForApps app="livedesign,livediagram,livedocuments">
+<ForApps app="livedesign,livediagram,livedocuments,livesite">
 
 **Keys that place an element.** The rest of the letters pick up an element, ready to place: click <Per livediagram="the canvas" all="a page" /> to drop it at its default size, or drag to draw it to the size you want. A <Per livediagram="diagram" all="page" /> can be built without visiting the palette at all:
 
 - `R` a **square**, `O` a **circle**, `D` a **diamond**, `C` a **cylinder**, `G` a **parallelogram**.
-- `A` an **arrow**, `T` a <Per livedesign={<><strong>Paragraph</strong> of text</>} all={<><strong>text</strong> label</>} />, `N` a **sticky note**.
+- `A` an **arrow**, `T` a <Per livedesign={<><strong>Paragraph</strong> of text</>} livesite={<><strong>Paragraph</strong> of text</>} all={<><strong>text</strong> label</>} />, `N` a **sticky note**.
 
 </ForApps>
 
@@ -246,9 +288,15 @@ Each move is read out to a screen reader ("Fix login moved to In Progress, posit
 
 </AppNote>
 
+<AppNote app="livesite">
+
+**The Eraser.** `E` (or `0`) picks up the **Eraser**, which deletes whatever it touches. A site has no pencil or Shape Pen, so `P`, `6` and `7` do nothing.
+
+</AppNote>
+
 <NotFor app="liveplanner">
 
-**The number row.**<ForApps app="livedesign,livediagram,livedocuments"> The main tools also sit on a digit, along the top of the keyboard:</ForApps>
+**The number row.**<ForApps app="livedesign,livediagram,livedocuments,livesite"> The main tools also sit on a digit, along the top of the keyboard:</ForApps>
 
 </NotFor>
 
@@ -264,9 +312,29 @@ Each move is read out to a screen reader ("Fix login moved to In Progress, posit
 | `8` | Text    |
 | `9` | Image   |
 
-<ForApps app="livedesign,livediagram">`6` is the Shape Pen, `7` the <Per livedesign="Pencil" all="Freehand" /> and `0` the Eraser.</ForApps>
+<ForApps app="livedesign,livediagram">
+  `6` is the Shape Pen, `7` the <Per livedesign="Pencil" livesite="Pencil" all="Freehand" /> and `0`
+  the Eraser.
+</ForApps>
 
 </ForApps>
+
+<AppNote app="livesite">
+
+| Key | Tool    |
+| --- | ------- |
+| `1` | Select  |
+| `2` | Square  |
+| `3` | Diamond |
+| `4` | Circle  |
+| `5` | Arrow   |
+| `8` | Text    |
+| `9` | Image   |
+| `0` | Eraser  |
+
+`9` does nothing in an embedded site, where images can't be uploaded. The digits mirror Excalidraw's tool row, so that muscle memory carries straight over.
+
+</AppNote>
 
 <AppNote app="livehuddle">
   `1` is Edit, the slot Excalidraw's tool row gives the select tool, so that muscle memory carries
@@ -304,17 +372,20 @@ The chords (undo, copy, zoom and the rest) are the same in every mode.
 
 </AppNote>
 
-
 <NotFor app="liveplanner">
 
 **Hold Shift for the power moves.** Shift is the editor's power modifier. While you hold it, a small hint bar near the top of the canvas names what Shift is doing right then, so these are easy to discover:
 
-- **Shift-click elements** to build a [multi-selection](/help/canvas/selecting-and-grouping/multi-select/); Shift-click again to remove one.<ForApps app="livedesign,livediagram,livedocuments"> **Shift-click table cells** to select several cells and style or clear them together.</ForApps>
+- **Shift-click elements** to build a [multi-selection](/help/canvas/selecting-and-grouping/multi-select/); Shift-click again to remove one.<ForApps app="livedesign,livediagram,livedocuments,livesite"> **Shift-click table cells** to select several cells and style or clear them together.</ForApps>
 - **Shift while resizing** an element (or drawing one to size) locks its proportions.
 - **Shift while move-dragging a selection** drops a duplicate: the originals stay put, a translucent ghost follows your cursor, and the copy lands where you release, <NotFor app="livehuddle">connected arrows included, </NotFor>all in one undo step.
 - **Shift + arrow keys** nudge the selection in big (10px) steps.
 
-<ForApps app="livedesign,livediagram,livedocuments">With arrows, **Shift while placing a quick-connect arrow** chains the next arrow from the same source, so a hub fans out in one flow, and **Shift-drag a selected arrow's head** splits a branch off its line, one trunk pointing at several targets. See [Arrows](/help/palette/arrows/).</ForApps>
+<ForApps app="livedesign,livediagram,livedocuments,livesite">
+  With arrows, **Shift while placing a quick-connect arrow** chains the next arrow from the same
+  source, so a hub fans out in one flow, and **Shift-drag a selected arrow's head** splits a branch
+  off its line, one trunk pointing at several targets. See [Arrows](/help/palette/arrows/).
+</ForApps>
 
 </NotFor>
 
@@ -332,7 +403,9 @@ The chords (undo, copy, zoom and the rest) are the same in every mode.
 | `L` / `S`                                      | Arm the laser / the spotlight                                             |
 | `Esc`                                          | Close what's open (jump list, notes, settings), or leave the presentation |
 
-<ForApps app="livedocuments">While the notes are open, `↑` / `↓` go to the previous or next note card.</ForApps>
+<ForApps app="livedocuments">
+  While the notes are open, `↑` / `↓` go to the previous or next note card.
+</ForApps>
 
 A click on empty slide advances; a click on an element that carries a note or comments opens them instead. Click-to-advance can be switched off in the deck's settings, and it pauses while the laser or spotlight is armed, so a click points rather than turns the page.
 
@@ -343,7 +416,7 @@ A click on empty slide advances; a click on an element that carries a note or co
 Shortcuts are handy, but they are not for everyone: if you dictate into the browser, or <Per liveplanner="use something else that needs the keys, they can get in the way" all="share it with something that needs the keys, they get in the way" />. To switch them off, open **Settings** from the <Per liveplanner="bottom bar" all="sliders icon in the editor's bottom bar" /><ForApps app="liveplanner"> (or run **Keyboard Shortcuts** from `⌘K`)</ForApps>, pick **Keyboard**, and flip the **Keyboard Shortcuts** switch at the top.
 
 <Figure
-  app="livedesign,livediagram,livedocuments,livehuddle"
+  app="livedesign,livediagram,livedocuments,livehuddle,livesite"
   caption="Flip the Keyboard Shortcuts switch in Settings so a stray key press never changes your tool."
 >
   <ShortcutsToggle />
@@ -377,7 +450,8 @@ The editor is also careful about context: even with shortcuts on, typing into a 
   full keyboard and off where you don't.
 
 <Tip>
-  New to the keyboard in liveplanner? [Keyboard Essentials](/help/getting-started/keyboard-essentials/) covers the handful worth learning first.
+  New to the keyboard in liveplanner? [Keyboard
+  Essentials](/help/getting-started/keyboard-essentials/) covers the handful worth learning first.
 </Tip>
 
 </AppNote>

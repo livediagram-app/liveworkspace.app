@@ -3,8 +3,14 @@ import { helpMetadata } from '@/lib/seo';
 import { SaveFailedToast } from '@liveworkspace/help-site/art/illustrations/troubleshooting';
 import { UndoStep } from '@liveworkspace/help-site/art/illustrations/undo-redo';
 import { PlanNewerFieldScene } from '@/editions/liveplanner/components/illustrations/plan';
-import { SaveFailedToast as DocumentsSaveFailedToast, UndoStep as DocumentsUndoStep } from '@/editions/livedocuments/components/illustrations/history';
-import { SaveFailedToast as PlannerSaveFailedToast, UndoStep as PlannerUndoStep } from '@/editions/liveplanner/components/illustrations/board-edits';
+import {
+  SaveFailedToast as DocumentsSaveFailedToast,
+  UndoStep as DocumentsUndoStep,
+} from '@/editions/livedocuments/components/illustrations/history';
+import {
+  SaveFailedToast as PlannerSaveFailedToast,
+  UndoStep as PlannerUndoStep,
+} from '@/editions/liveplanner/components/illustrations/board-edits';
 import { UndoStep as DiagramUndoStep } from '@/editions/livediagram/components/illustrations/undo-redo';
 import { UndoStep as DesignUndoStep } from '@/editions/livedesign/components/illustrations/undo-redo';
 import { UndoStep as HuddleUndoStep } from '@/editions/livehuddle/components/illustrations/floor-edits';
@@ -59,7 +65,7 @@ There is no "saved" indicator to watch, because saving is the normal state. What
 
 - **This tab is too big to save**: the connection is fine, but the tab holds more than one tab can store. Move some of it to another tab and it saves again.
 
-<ForApps app="livedesign,livedocuments,liveplanner">
+<ForApps app="livedesign,livedocuments,liveplanner,livesite">
 
 The message names the <Noun /> it couldn't save, in place of "your changes".
 
@@ -79,15 +85,24 @@ While autosave keeps trying, a banner at the top of the screen says so.
   to go ahead.
 </AppNote>
 
-<Figure app="livediagram,livedesign,livehuddle,all" caption="A save that did not reach the server shows a message at the bottom of the screen; autosave keeps retrying.">
+<Figure
+  app="livediagram,livedesign,livehuddle,all,livesite"
+  caption="A save that did not reach the server shows a message at the bottom of the screen; autosave keeps retrying."
+>
   <SaveFailedToast />
 </Figure>
 
-<Figure app="livedocuments" caption="A save that did not reach the server shows a message at the bottom of the screen.">
+<Figure
+  app="livedocuments"
+  caption="A save that did not reach the server shows a message at the bottom of the screen."
+>
   <DocumentsSaveFailedToast />
 </Figure>
 
-<Figure app="liveplanner" caption="A save that did not reach the server shows a message at the bottom of the screen; autosave keeps retrying.">
+<Figure
+  app="liveplanner"
+  caption="A save that did not reach the server shows a message at the bottom of the screen; autosave keeps retrying."
+>
   <PlannerSaveFailedToast />
 </Figure>
 
@@ -111,11 +126,17 @@ If you have just undone, moved or deleted something by mistake, Redo and Undo ar
   <UndoStep />
 </Figure>
 
-<Figure app="livediagram" caption="Undo (Cmd or Ctrl plus Z, or the corner cluster's Undo) steps back your most recent change; Redo puts it back.">
+<Figure
+  app="livediagram"
+  caption="Undo (Cmd or Ctrl plus Z, or the corner cluster's Undo) steps back your most recent change; Redo puts it back."
+>
   <DiagramUndoStep />
 </Figure>
 
-<Figure app="livedesign" caption="Undo steps back your most recent change; Redo puts it back.">
+<Figure
+  app="livedesign,livesite"
+  caption="Undo steps back your most recent change; Redo puts it back."
+>
   <DesignUndoStep />
 </Figure>
 
@@ -123,11 +144,17 @@ If you have just undone, moved or deleted something by mistake, Redo and Undo ar
   <DocumentsUndoStep />
 </Figure>
 
-<Figure app="liveplanner" caption="Undo (or ⌘Z) steps back your most recent change, here a card moved to Done; Redo puts it back.">
+<Figure
+  app="liveplanner"
+  caption="Undo (or ⌘Z) steps back your most recent change, here a card moved to Done; Redo puts it back."
+>
   <PlannerUndoStep />
 </Figure>
 
-<Figure app="livehuddle" caption="Undo steps back your last change, here the desk just added. Press Cmd or Ctrl and Z, or Undo in the bottom-right corner.">
+<Figure
+  app="livehuddle"
+  caption="Undo steps back your last change, here the desk just added. Press Cmd or Ctrl and Z, or Undo in the bottom-right corner."
+>
   <HuddleUndoStep />
 </Figure>
 
@@ -139,11 +166,11 @@ A deleted <Noun /> is not gone either: it waits in the [Trash](/help/account-and
 
 If an AI tool or a script changed the <Noun />, the note that appears with its change has an **Undo** that puts it back, separately from your own undo history.<ForApps app="livehuddle"> A script using the [API](/help/developers/api-overview/) can change the <Noun /> too, with its own undo note.</ForApps>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
   For a bigger change that went wrong, such as a clean-up, an import or a teammate's reorganisation,
-  open **Tools** in the bottom bar and press **History** (signed in, on a design saved to your
-  account). It shows who changed what and when and, for an Editor of the whole design, its
-  [snapshots](/help/collaboration/snapshots/): **Revert** to one to put the design back as it was
+  open **Tools** in the bottom bar and press **History** (signed in, on a <Noun /> saved to your
+  account). It shows who changed what and when and, for an Editor of the whole <Noun />, its
+  [snapshots](/help/collaboration/snapshots/): **Revert** to one to put the <Noun /> back as it was
   then. Take a snapshot before a big change so there is one to go back to.
 </AppNote>
 

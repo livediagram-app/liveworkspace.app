@@ -89,4 +89,11 @@ export const HELP_TELEMETRY_OVERRIDES: Readonly<Record<AppId, Readonly<Record<st
   },
   // liveknowledge shows neither Tips copy, so no two of its articles share a slug.
   liveknowledge: {},
+  // livesite shows every article livedesign's help does but the cut page kinds', so it has the same two, and Your
+  // Site's Components beside the palette's.
+  livesite: {
+    'tips-and-tricks/format-painter': 'tips-format-painter',
+    'tips-and-tricks/command-palette': 'tips-command-palette',
+    'site/components': 'site-components',
+  },
 };

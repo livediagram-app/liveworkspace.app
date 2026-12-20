@@ -13,9 +13,12 @@ import {
 } from '@livesite/api-schema';
 import { handleTokens } from './routes/tokens';
 import { DesignRoom as DesignRoomObject } from './design-room/design-room';
+import { SiteRegistry as SiteRegistryObject } from './publish/site-registry';
 import { handleInternalItems } from './routes/internal-items';
 import { handleAutomationHook } from './routes/automation-hook-route';
 import { handleEmailOptOut } from './routes/email-optout-route';
+import { handleModeration } from './publish/moderation';
+import { handleSiteReports } from './publish/site-reports';
 import { CORS_HEADERS, forbidden, json, notFound, payloadTooLarge, rateLimited } from './responses';
 import { handleEvents } from './routes/events';
 import { handleImages } from './routes/images';
@@ -61,6 +64,8 @@ import type { Env } from './types';
 // Through the service keys' wrapper (liveworkspace/docs/specs/001-platform-scope/service-keys.md): while a rotation
 // switches this Worker's senders, its handlers and Durable Objects read each key's new value.
 export const DesignRoom = serviceKeysObject(DesignRoomObject);
+// The one registry of published sites (docs/specs/040-publishing/blueprints/publish-api.md "Where things live").
+export const SiteRegistry = serviceKeysObject(SiteRegistryObject);
 
 // Per-owner write rate limit (security audit item). Returns true
 // when the caller is over the configured cap (wrangler.toml's
@@ -104,6 +109,13 @@ async function routeApiRequest(
   // A rule email's unsubscribe (routes/email-optout-route.ts): its token, never a person, so answered before
   // identity, limited per network.
   if (segments[1] === 'email-optout') return handleEmailOptOut(request, env);
+
+  // Publishing's public doors (docs/specs/040-publishing/blueprints/publish-api.md "Reports and moderation"): a
+  // visitor's report of a published site, through the host's form or straight from a browser, limited per network;
+  // and the owner's moderation door, its own bearer token. Neither is a person's identity, so both come first.
+  if (segments[1] === 'site-reports')
+    return handleSiteReports(request, env, (p) => executionCtx?.waitUntil(p));
+  if (segments[1] === 'moderation') return handleModeration(request, env);
 
   // Workbench pairing, tickets and sessions are liveworkspace's (liveworkspace/docs/specs/011-workbench/workbench.md): the router sends
   // /api/workbench/* there itself; a caller that reaches this api directly (the CLI against `wrangler dev`) is

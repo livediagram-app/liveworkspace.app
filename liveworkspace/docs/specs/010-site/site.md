@@ -231,7 +231,8 @@ moves between them, and the one account that joins them.
    it sits between the summary and the three things it does, its box reserved so nothing shifts.
    An app with no tour yet (livesite, until its own is cut) shows its scene in the same place, a figure drawn as the
    front door's browser windows are (`components/landing/SiteScene.tsx`, through `SCENES` in `Apps.tsx`): its editor
-   with one site's home page at Desktop 1280 and Phone 390, a heading selected and a collaborator's cursor, every word
+   with one site's home page at Desktop 1280 and Phone 390 (Harbour & Hearth, the bakery the livesite marketing site
+   builds too, down to its order band), a heading selected and a collaborator's cursor, every word
    drawn rather than written and the window named once for assistive tech. It has no video, transcript or
    `VideoObject`, and `apps-tours.test.tsx` holds livesite to being the one app waiting for its tour.
    Every logo is the app's own UI package `Brand`, with its hover
@@ -395,7 +396,11 @@ merchant of record), Where Your Data Is Kept (no region is pinned, so transfers 
 Your Data (the lawful bases) and Your Rights (how each is exercised, and the ICO). The terms gained Paid Plans, saying
 only what the code and [subscription.md](../019-subscription/subscription.md) do (monthly, tax included, Stripe the
 seller, cancel at the period's end, 7 days of grace, per member with 3 at least, no trial, nothing deleted on a
-downgrade but history older than the tier keeps). Where the code breaks a promise the page makes, the page keeps the
+downgrade but history older than the tier keeps). livesite's published sites (2026-12-20, from livesite/docs/specs/040-publishing: abuse.md and hosting.md) are in both:
+the terms say a published site is its owner's public content, that publishing at a lasting address needs an account,
+what a free address may not ask for, the Report page, holds and takedown; the privacy policy says a published site sets
+no cookies, runs no analytics and loads no third-party fonts, that its forms are liveplanner forms, and what a report
+keeps (90 days, a network hash, never the address). That wording is the owner's to review before launch. Where the code breaks a promise the page makes, the page keeps the
 promise and the break is a bug card, never a softer sentence. The operator's legal name, address and ICO
 registration, the refund and cancellation terms, and the vendor settings the policy relies on (AI Gateway logging,
 the Gemini key's paid tier, the providers' transfer terms) are the owner's to confirm, never guessed here. Pro stays
