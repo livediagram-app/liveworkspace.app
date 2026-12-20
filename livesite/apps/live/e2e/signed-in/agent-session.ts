@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { blankSite } from '@livesite/templates/site';
 import { expect, putStartSiteAway } from '../fixtures';
 import type { StubUser } from './session';
 
@@ -15,8 +16,14 @@ export const WEBBER: StubUser = {
 
 export type Setup = { id: string; tabId: string; token: string; session: Record<string, string> };
 
-// Webber's personal design with one square, his participant row, and an API token for his agent.
-export async function arrange(page: Page, baseURL: string, userId: string): Promise<Setup> {
+// Webber's personal design with one square (or, with `site`, a Blank Site and nothing else), his participant row,
+// and an API token for his agent.
+export async function arrange(
+  page: Page,
+  baseURL: string,
+  userId: string,
+  { site = false }: { site?: boolean } = {},
+): Promise<Setup> {
   const jwt = await (await page.request.get(`/e2e/token?sub=${userId}`)).text();
   const session = { Authorization: `Bearer ${jwt}`, Origin: new URL(baseURL).origin };
   await page.request.put(`/api/participants/${userId}`, {
@@ -34,18 +41,22 @@ export async function arrange(page: Page, baseURL: string, userId: string): Prom
         {
           id: tabId,
           name: 'Board',
-          elements: [
-            {
-              id: 'api',
-              type: 'shape',
-              shape: 'square',
-              x: 200,
-              y: 200,
-              width: 180,
-              height: 80,
-              label: 'API',
-            },
-          ],
+          ...(site
+            ? { elements: [], site: blankSite('Payments') }
+            : {
+                elements: [
+                  {
+                    id: 'api',
+                    type: 'shape',
+                    shape: 'square',
+                    x: 200,
+                    y: 200,
+                    width: 180,
+                    height: 80,
+                    label: 'API',
+                  },
+                ],
+              }),
         },
       ],
     },
@@ -78,7 +89,7 @@ export async function storedIds(page: Page, s: Setup): Promise<string[]> {
 
 // Opens the design and waits for its room to greet the editor: from then on a changeset is relayed
 // live (one that lands before is caught up by the join check, without a toast).
-export async function open(page: Page, s: Setup) {
+export async function open(page: Page, s: Setup, { site = false }: { site?: boolean } = {}) {
   await page.addInitScript(() => {
     localStorage.setItem('livesite:v2:name-confirmed', '1');
     localStorage.setItem('livesite:user-preferences:v1', JSON.stringify({ pagesTourSeen: true }));
@@ -96,7 +107,11 @@ export async function open(page: Page, s: Setup) {
   await page.goto(`/design/${s.id}`);
   await presence;
   await page.locator(CANVAS).waitFor();
-  // The seeded tab has a wireframe page and no site, so Start a Site offers itself first: put away.
+  if (site) {
+    await page.locator('[data-site-page] [data-site-frame]').first().waitFor();
+    return;
+  }
+  // The seeded tab has elements and no site, so Start a Site offers itself first: put away.
   await putStartSiteAway(page);
   // The square on the canvas: the Pages list draws each page's content too, so the bare text is there twice.
   await expect(page.getByRole('img', { name: 'Square "API"' })).toBeVisible();

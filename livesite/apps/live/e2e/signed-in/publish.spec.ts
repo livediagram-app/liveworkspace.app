@@ -50,7 +50,7 @@ test('publish a site, count a change, roll back and unpublish', async ({ page, p
   await expect(sheet(page).getByText('Published. The site is live.')).toBeVisible({
     timeout: 60_000,
   });
-  // The strip under the canvas says where.
+  // The Publish line at the Pages sidebar's foot says where.
   await expect(page.getByRole('button', { name: `Live at ${name}.livesite.app` })).toBeVisible();
   await expect.poll(async () => (await served(page, name)).status, { timeout: 15_000 }).toBe(200);
   const first = await served(page, name);
@@ -62,17 +62,11 @@ test('publish a site, count a change, roll back and unpublish', async ({ page, p
   await page.keyboard.press('Escape');
   await expect(sheet(page)).toHaveCount(0);
 
-  // One change: the home page's title, in the Pages panel. The pill counts it.
-  await page
-    .getByRole('toolbar', { name: 'Site' })
-    .getByRole('button', { name: 'Pages', exact: true })
-    .click();
-  const pages = page.getByRole('region', { name: 'Pages' });
-  await pages
-    .getByRole('button', { name: /^Home Page/ })
-    .first()
-    .click();
-  const title = pages.getByLabel('Title', { exact: true });
+  // One change: the home page renamed in the Pages sidebar (its More menu's Rename). The pill counts it.
+  const map = page.getByRole('list', { name: 'Site Map' });
+  await map.getByRole('button', { name: 'More for Home', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Rename', exact: true }).click();
+  const title = map.getByRole('textbox', { name: 'Rename Home' });
   await title.fill('Fresh Bread Daily');
   await title.press('Enter');
   await expect(pill(page)).toHaveAccessibleName(/1 change to publish/i, { timeout: 15_000 });
