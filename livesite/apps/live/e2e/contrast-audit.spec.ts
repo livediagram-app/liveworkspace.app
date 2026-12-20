@@ -1,12 +1,11 @@
 import { auditContrast, type ContrastReport } from '@liveworkspace/e2e-kit/contrast';
 import { CANVAS, darkVisitor, freshDarkPage, seedDesign, shareLink } from './audit-screens';
 import {
-  dismissQuickTour,
   expect,
   expectNoPageErrors,
   test,
   mintGuest,
-  putStartSiteAway,
+  serverNewUrl,
   startSiteDialog,
 } from './fixtures';
 
@@ -30,28 +29,50 @@ function expectAA(report: ContrastReport, screen: string): void {
   expect(lines, `${screen}: text below WCAG AA in dark mode`).toEqual([]);
 }
 
+// The site editor as an Editor opens it: the Pages sidebar with its foot, the site toolbar, the frame, the corner card
+// and the bottom-right cluster (docs/specs/004-interface-design/site-editor.md "The chrome").
+async function openSeededSite(page: import('@playwright/test').Page, baseURL: string) {
+  const owner = await mintGuest(page.request);
+  const id = await seedDesign(page, owner, new URL(baseURL).origin);
+  await darkVisitor(page, owner);
+  await page.goto(`/design/${id}`);
+  await page.locator(CANVAS).waitFor();
+  await page.locator('[data-site-frame]').first().waitFor();
+  await expect(page.getByRole('list', { name: 'Site Map' })).toBeVisible();
+}
+
 test.describe('Contrast audit, dark mode', () => {
-  test('the editor, its panels and dialogs', async ({ page, pageErrors, baseURL }) => {
-    const owner = await mintGuest(page.request);
-    const origin = new URL(baseURL!).origin;
-    const id = await seedDesign(page, owner, origin);
-    await darkVisitor(page, owner);
-    await page.goto(`/design/${id}`);
-    await page.locator(CANVAS).waitFor();
-    // What an Editor sees first on a tab with no site (docs/specs/004-interface-design/site-editor.md), then put
-    // away for the seeded wireframe's own screens.
+  test('Start a Site', async ({ page, pageErrors }) => {
+    await darkVisitor(page);
+    await page.goto(await serverNewUrl(page, '/new'));
     await startSiteDialog(page).locator('[data-start-template]').first().waitFor();
     expectAA(await auditContrast(page), 'Start a Site');
-    await putStartSiteAway(page);
-    await dismissQuickTour(page);
-    await expect(page.getByRole('img', { name: /Spinner/ }).first()).toBeVisible();
-    expectAA(await auditContrast(page), 'editor with its default panels');
+    expectNoPageErrors(pageErrors);
+  });
 
+  test('the site editor, its panels and dialogs', async ({ page, pageErrors, baseURL }) => {
+    await openSeededSite(page, baseURL!);
+    expectAA(await auditContrast(page), 'the site editor');
+
+    // A section selected: its toolbar on the frame and Design in the right panel.
     await page
-      .getByRole('img', { name: /Spinner/ })
-      .first()
-      .click();
-    expectAA(await auditContrast(page), 'editor, a shape selected');
+      .locator('[data-site-page] [data-site-frame="desktop"]')
+      .click({ position: { x: 400, y: 300 } });
+    await expect(page.getByRole('complementary', { name: 'Design' })).toBeVisible();
+    expectAA(await auditContrast(page), 'a section selected, with Design');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+
+    // Style in the right panel, and one of its Fine Tune parts.
+    await page.getByRole('button', { name: 'Style', exact: true }).click();
+    await expect(page.locator('[data-site-right-panel]')).toBeVisible();
+    expectAA(await auditContrast(page), 'Style');
+    await page.getByRole('button', { name: 'Style', exact: true }).click();
+
+    // A page's More menu in the site map.
+    await page.getByRole('button', { name: 'More for Menu', exact: true }).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    expectAA(await auditContrast(page), 'a page’s More menu');
     await page.keyboard.press('Escape');
 
     await page.getByRole('button', { name: 'Application settings' }).click();
@@ -59,8 +80,8 @@ test.describe('Contrast audit, dark mode', () => {
     expectAA(await auditContrast(page), 'Settings dialog');
     await page.keyboard.press('Escape');
 
-    // The shared Share dialog (`@liveworkspace/explorer`, ShareDialog.test.tsx): named "Share <the design>",
-    // headed "Share This Design", its composer ending in Create Pass.
+    // The shared Share dialog (`@liveworkspace/explorer`, ShareDialog.test.tsx): named "Share <the site>", headed
+    // "Share This Site", its composer ending in Create Pass.
     await page.getByRole('button', { name: /^Share, / }).click();
     const dialog = page.getByRole('dialog', { name: /^Share / });
     await dialog.getByRole('heading', { name: 'Share This Site' }).waitFor();
@@ -77,8 +98,7 @@ test.describe('Contrast audit, dark mode', () => {
     const code = await shareLink(page, owner, origin, id);
     const visitor = await freshDarkPage(browser);
     await visitor.goto(`/design/shared?s=${code}`);
-    // An edit link makes the visitor an Editor, so the seeded tab with no site offers Start a Site first: put away.
-    await putStartSiteAway(visitor);
+    await visitor.locator('[data-site-frame]').first().waitFor();
     // The name is defaulted, not asked (first-edit.md): the card opens from the name tray's Change Name.
     await visitor.getByRole('button', { name: 'Change Name' }).click();
     await visitor.getByRole('button', { name: /^join$/i }).waitFor();

@@ -92,7 +92,6 @@ livedesign/apps/live/components/tour/pyramid-tour-steps.ts	livesite/apps/live/co
 livedesign/apps/live/components/tour/stack-tour-steps.ts	livedocuments/apps/editor/components/tour/stack-tour-steps.ts	livesite/apps/live/components/tour/stack-tour-steps.ts
 livedesign/apps/live/components/tour/timeline-tour-steps.ts	livesite/apps/live/components/tour/timeline-tour-steps.ts
 livedesign/apps/live/components/tour/wireframe-tour-steps.ts	livesite/apps/live/components/tour/wireframe-tour-steps.ts
-livedesign/apps/live/e2e/quick-style-bar.ts	livesite/apps/live/e2e/quick-style-bar.ts
 livedesign/apps/live/e2e/signed-in/session.ts	livesite/apps/live/e2e/signed-in/session.ts
 livedesign/apps/live/e2e/stored.ts	livesite/apps/live/e2e/stored.ts
 livedesign/apps/live/hooks/canvas/useCanvasSurfaceGestures.ts	livesite/apps/live/hooks/canvas/useCanvasSurfaceGestures.ts

@@ -8,7 +8,11 @@ import { expect, test, dismissQuickTour, expectNoPageErrors } from './fixtures';
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
 
 async function openSettings(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Application settings' }).click();
+  // A phone has no Pages sidebar: its foot's controls are in the Pages sheet the site toolbar opens.
+  const settings = page.getByRole('button', { name: 'Application settings' });
+  if (!(await settings.isVisible()))
+    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+  await settings.click();
   await dialog(page).waitFor();
 }
 
@@ -75,7 +79,7 @@ test('Settings reopens on the last category and row, across a resize', async ({
   await dismissQuickTour(page);
 
   await openSettings(page);
-  await dialog(page).getByRole('button', { name: 'Editor', exact: true }).click();
+  await dialog(page).getByRole('button', { name: 'Appearance', exact: true }).click();
   const scroller = dialog(page)
     .locator('[data-settings-row]')
     .first()
@@ -105,8 +109,11 @@ test('Settings reopens on the last category and row, across a resize', async ({
   // short under CI's Linux fonts (and macOS's Arial, Georgia or Tahoma); 440px
   // leaves 75px or more of range under every font tried.
   await page.setViewportSize({ width: 390, height: 440 });
+  // The phone's chrome in place: the site toolbar's Pages button, the sidebar gone.
+  await expect(page.getByRole('button', { name: 'Pages', exact: true })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Pages' })).toHaveCount(0);
   await openSettings(page);
-  await expect(dialog(page).getByRole('switch', { name: 'Middle-Mouse Pan' })).toBeVisible();
+  await expect(dialog(page).locator(`[data-settings-row="${leftAt.key}"]`)).toBeVisible();
   await expect(async () => {
     const back = await topRow(scroller);
     expect(back.key).toBe(leftAt.key);
@@ -123,9 +130,9 @@ test('Settings reopens on the last category and row, across a resize', async ({
 // anchor on the first frames of that (a ResizeObserver fires on observe).
 // Rects are shrunk by the scale but scrollTop is not, so an unscaled measure
 // lands short by 4% of how far the row's top sits above the pane: several
-// pixels deep inside a tall row, such as Editor's Alignment Guides row (with its drawing), 160px
-// into it: deep, yet still the top row (it is about 200px tall). A window short enough that the
-// pane holds more below the row than that: Editor's last rows, not the window, set how far it scrolls.
+// pixels deep inside a tall row, such as Appearance's own row (its three choices drawn), 160px
+// into it: deep, yet still the top row (it is about 230px tall). A window short enough that the
+// pane holds more below the row than that: Appearance's last rows, not the window, set how far it scrolls.
 test('Settings reopens deep inside a tall row without drifting', async ({ page, pageErrors }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 1280, height: 640 });
@@ -135,14 +142,14 @@ test('Settings reopens deep inside a tall row without drifting', async ({ page, 
   await dismissQuickTour(page);
 
   await openSettings(page);
-  await dialog(page).getByRole('button', { name: 'Editor', exact: true }).click();
+  await dialog(page).getByRole('button', { name: 'Appearance', exact: true }).click();
   const scroller = dialog(page)
     .locator('[data-settings-row]')
     .first()
     .locator('xpath=ancestor::div[contains(@class, "overflow-y-auto")][1]');
-  await scrollDeepInto(page, scroller, 'alignmentGuides', 160);
+  await scrollDeepInto(page, scroller, 'appearance', 160);
   const leftAt = await topRow(scroller);
-  expect(leftAt.key).toBe('alignmentGuides');
+  expect(leftAt.key).toBe('appearance');
   expect(leftAt.offset).toBeLessThan(-120);
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();

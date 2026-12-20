@@ -93,7 +93,7 @@ describe('usePresenceBroadcast', () => {
   });
   // docs/specs/007-editor/live-app.md "Held until the holder's change lands" (Work Tracker 862): the hook hands this
   // design's tabs, save baseline and save holds to the shared broadcast; its two-client and timing cases are in
-  // @liveworkspace/workbench/lib/selection-write-hold.test.ts and e2e/realtime-peer-label.spec.ts.
+  // @liveworkspace/workbench/lib/selection-write-hold.test.ts.
   describe('an element we let go of while our change to it has not landed', () => {
     const box = (id: string, x = 0) => ({
       id,

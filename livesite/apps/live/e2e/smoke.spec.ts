@@ -2,12 +2,12 @@ import type { Page } from '@playwright/test';
 import {
   test,
   expect,
-  dismissQuickTour,
+  addSection,
   expectNoPageErrors,
-  onPage,
-  openBlankPage,
-  openStartBlank,
-  paletteTile,
+  frameSections,
+  putStartSiteAway,
+  serverNewUrl,
+  startSite,
   startSiteDialog,
 } from './fixtures';
 
@@ -74,39 +74,30 @@ test('the explorer renders for a guest', async ({ page, pageErrors }) => {
   expectNoPageErrors(pageErrors);
 });
 
-test('Start a Site put away leaves a wireframe page: add a shape, and it survives a reload', async ({
+test('Start a Site put away makes the Blank Site: add a section, and it survives a reload', async ({
   page,
   pageErrors,
 }) => {
-  // Start a Site put away through its Cancel, then the page chosen a Wireframe: the unchosen page's What Is This Page
-  // For? covers it at this window size.
-  await openBlankPage(page);
-  // /new created a real design and routed to it.
+  // Cancel makes the Blank Site (docs/specs/004-interface-design/site-editor.md "The chrome"): a tab never stays
+  // without a site.
+  await page.goto(await serverNewUrl(page, '/new'));
+  await putStartSiteAway(page);
   await expect(page).toHaveURL(/\/design\/[0-9a-f-]{36}/);
-  // The tour offer opens 800 ms after the editor is ready and its backdrop takes every click
-  // (TourHost): answer it first, or a slow runner's canvas click lands on the backdrop.
-  await dismissQuickTour(page);
+  await expect.poll(() => frameSections(page)).toBe(2);
 
-  // The palette is open by default on desktop; its shape tiles are
-  // aria-labelled ("Add Square"). Arm the Square, then drop it on the
-  // page with a single click (a press off every page places nothing). Element views carry a role=img label
-  // (docs/specs/004-interface-design/canvas-accessibility.md), so the placed square is addressable without reaching
-  // into canvas internals.
-  const canvas = page.locator('[data-canvas-a11y-root]');
-  const square = page.getByRole('img', { name: 'Square', exact: true });
-  await (await paletteTile(page, 'Square')).click();
-  await canvas.click({ position: await onPage(page, 0.3, 0.25) });
-  await expect(square).toHaveCount(1);
+  // A section from the Section Library, drawn in the frame between the header and the footer.
+  const saved = page.waitForResponse(
+    (r) => r.request().method() === 'PUT' && /\/api\/designs\/[^/]+\/tabs\//.test(r.url()),
+  );
+  await addSection(page);
+  await expect.poll(() => frameSections(page)).toBe(3);
 
-  // The autosave round-trip through the api + D1 is the part no unit
-  // test covers: reload and the shape must still be on the tab.
-  await page.waitForTimeout(1500); // let the debounced autosave flush
+  // The autosave round trip through the api and its storage is the part no unit test covers: reload and the section
+  // is still on the page, with no Start a Site over it.
+  await saved;
   await page.reload();
-  await canvas.waitFor();
-  await expect(square).toHaveCount(1);
-  // Still no site on the tab, so Start a Site offers itself again on the next visit.
-  await expect(startSiteDialog(page)).toBeVisible();
-
+  await expect.poll(() => frameSections(page)).toBe(3);
+  await expect(startSiteDialog(page)).toHaveCount(0);
   expectNoPageErrors(pageErrors);
 });
 
@@ -128,7 +119,7 @@ test.describe('mobile', () => {
   });
 
   test('the cluster keeps Undo on screen in one row', async ({ page, pageErrors }) => {
-    await openStartBlank(page);
+    await startSite(page, { blank: true });
 
     // Every cluster button is inside the viewport: nothing pushed off the left edge.
     const undo = page.getByRole('button', { name: /^undo/i });

@@ -1,15 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import {
-  dismissQuickTour,
-  expect,
-  expectNoPageErrors,
-  onPage,
-  startBlankDesign,
-  test,
-  paletteTile,
-  untilHydrated,
-} from './fixtures';
+import { expect, expectNoPageErrors, startSite, test, untilHydrated } from './fixtures';
 
 // Menus by keyboard alone (docs/specs/004-interface-design/menus.md): a command menu is a `menu` of
 // menu items with one tab stop, the arrows, typeahead, a submenu on Right / Left, and focus back
@@ -28,68 +19,63 @@ const shot = async (page: Page, name: string) => {
 test.describe('menus by keyboard', () => {
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize({ width: 1440, height: 900 });
   });
 
-  test('the element menu is a control menu that takes focus from the keyboard', async ({
+  // A command menu by keyboard (menus.md): a page's More menu in the site map opens from Enter on its button with
+  // focus on its first item, the arrows move through its items, and Escape closes it with focus back on the button.
+  test("a page's More menu is a command menu, by keyboard alone", async ({ page, pageErrors }) => {
+    await startSite(page, { template: 'bakery' });
+    const more = page.getByRole('button', { name: 'More for Menu', exact: true });
+    await expect(more).toHaveAttribute('aria-haspopup', 'menu');
+    await more.focus();
+    await page.keyboard.press('Enter');
+    // Named by its page, inside the Page menu landmark.
+    const menu = page
+      .getByRole('region', { name: 'Page menu' })
+      .getByRole('menu', { name: 'Menu' });
+    await expect(menu).toBeVisible();
+    const items = menu.getByRole('menuitem');
+    await expect(items.first()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(items.nth(1)).toBeFocused();
+    await shot(page, 'after-page-menu-focus');
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(more).toBeFocused();
+    expectNoPageErrors(pageErrors);
+  });
+
+  // The section menu (site-editor.md "Sections"): a control menu, a named non-modal dialog (menus.md). A right-click
+  // opens it at the pointer without taking focus, so neither the arrows nor Delete reach it or the section, and
+  // Escape closes it.
+  test('the section menu opens on a right-click as a control menu that leaves focus be', async ({
     page,
     pageErrors,
   }) => {
-    await startBlankDesign(page);
-    await dismissQuickTour(page);
-    await (await paletteTile(page, 'Square')).click();
-    // On the page, framed beside the Contents sidebar (docs/specs/007-editor/pages-mode.md "Contents").
-    await page.locator('[data-canvas-a11y-root]').click({ position: await onPage(page, 0.5, 0.5) });
-    const square = page.getByRole('img', { name: 'Square', exact: true });
-    await expect(square).toHaveCount(1);
-    const elementMenu = page.getByRole('dialog', { name: 'Element menu' });
-
-    // From the keyboard (the selection toolbar's More actions on the new square) focus moves in,
-    // and Escape brings it back.
-    // Exact: the Contents sidebar's rows carry More Actions for Page N.
-    const more = page.getByRole('button', { name: 'More actions', exact: true });
-    await expect(more).toHaveAttribute('aria-haspopup', 'dialog');
-    await more.focus();
-    await page.keyboard.press('Enter');
-    await expect(elementMenu).toBeVisible();
-    // Focus lands on the menu's first control: the quick bar's first button, above the categories
-    // (docs/specs/008-canvas/element-menu-quick-bar.md).
-    await expect(elementMenu.getByRole('button').first()).toBeFocused();
-    await shot(page, 'after-element-menu-focus');
-    // Arrows in the menu never nudge the element; Delete never deletes it. Measured once its entry
-    // animation has finished: mid-animation the box is still growing to its size.
-    await square.evaluate((el) =>
-      Promise.all(el.getAnimations({ subtree: true }).map((anim) => anim.finished)),
-    );
-    const before = await square.boundingBox();
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Delete');
-    await expect(square).toHaveCount(1);
-    expect(await square.boundingBox()).toEqual(before);
+    await startSite(page, { template: 'bakery' });
+    const frame = page.locator('[data-site-page] [data-site-frame="desktop"]');
+    const sections = () =>
+      frame
+        .locator('[data-section]')
+        .evaluateAll((els) => new Set(els.map((el) => el.getAttribute('data-section'))).size);
+    const before = await sections();
+    await frame.click({ position: { x: 400, y: 300 }, button: 'right' });
+    const menu = page.getByRole('dialog', { name: 'Section menu' });
+    await expect(menu).toBeVisible();
+    for (const name of ['Add Comment', 'Move Down', 'Duplicate', 'Swap Layout', 'Delete'])
+      await expect(menu.getByRole('button', { name, exact: true })).toBeVisible();
+    expect(await menu.evaluate((el) => el.contains(document.activeElement))).toBe(false);
+    await shot(page, 'after-section-menu');
     await page.keyboard.press('Escape');
-    await expect(elementMenu).toHaveCount(0);
-    await expect(square).toHaveCount(1);
-    await expect(more).toBeFocused();
-
-    // By pointer it opens beside the canvas without taking focus.
-    const box = (await square.boundingBox())!;
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' });
-    await expect(elementMenu).toBeVisible();
-    await expect(elementMenu.getByRole('menuitem')).toHaveCount(0);
-    await expect(elementMenu.getByRole('button', { name: 'Layer' })).toBeVisible();
-    // Collapsed sections are inert: their sliders are not in the tree.
-    await expect(elementMenu.getByRole('slider')).toHaveCount(0);
-    expect(await elementMenu.evaluate((el) => el.contains(document.activeElement))).toBe(false);
-    await page.keyboard.press('Escape');
-    await expect(elementMenu).toHaveCount(0);
-    await expect(square).toHaveCount(1);
+    await expect(menu).toHaveCount(0);
+    expect(await sections()).toBe(before);
     expectNoPageErrors(pageErrors);
   });
 
   // A site has no tab bar and so no tab menu (site-editor.md "One site, one tab"); the zoom presets stay.
   test('the zoom presets are a menu of one-of-a-set levels', async ({ page, pageErrors }) => {
-    await startBlankDesign(page);
-    await dismissQuickTour(page);
+    await startSite(page, { blank: true });
 
     const zoom = page.getByRole('button', { name: 'Fit to screen' }).first();
     await zoom.focus();
@@ -98,8 +84,8 @@ test.describe('menus by keyboard', () => {
     await page.keyboard.press('ArrowDown');
     const presets = page.getByRole('menu', { name: 'Zoom level' });
     await expect(presets).toBeVisible();
-    // A blank page opens fitted, between the preset levels (none checked): focus lands inside the menu, on its
-    // first item (docs/specs/004-interface-design/menus.md).
+    // The frame opens fitted, between the preset levels (none checked): focus lands inside the menu, on its first
+    // item (docs/specs/004-interface-design/menus.md).
     await expect(presets.getByRole('menuitemradio', { checked: true })).toHaveCount(0);
     await expect(presets.getByRole('menuitemradio').first()).toBeFocused();
     await page.keyboard.press('End');
@@ -117,7 +103,7 @@ test.describe('menus by keyboard', () => {
     page,
     pageErrors,
   }) => {
-    await startBlankDesign(page);
+    await startSite(page, { blank: true });
     // No header bar (experiment): the logo has a card of its own beside the menu card (MenuCardLogo).
     const header = page.locator('[data-toolbar-menu]').locator('..');
     const logo = header.getByRole('link', { name: 'livesite' });

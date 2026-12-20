@@ -264,4 +264,127 @@ test.describe('a site', () => {
     await expect(page.locator('[data-site-frame="desktop"]')).toBeVisible();
     expectNoPageErrors(pageErrors);
   });
+
+  test('nests a page inside another from its More menu, and moves it out again', async ({
+    page,
+    pageErrors,
+  }) => {
+    await startSite(page, { template: 'bakery' });
+    const before = await saved(page, (s) => s.pages.length > 2);
+    const parent = before.pages[1]!;
+    const child = before.pages[2]!;
+    const map = siteMap(page);
+    // Move Into <the page above>: the page and its address go under its parent's.
+    await map.getByRole('button', { name: `More for ${child.title}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: `Move Into ${parent.title}`, exact: true }).click();
+    const inside = await saved(page, (s) => {
+      const route = s.pages.find((p) => p.id === child.id)?.route ?? '';
+      return route.startsWith(`${parent.route}/`);
+    });
+    expect(inside.pages.find((p) => p.id === child.id)!.route).toBe(
+      `${parent.route}${child.route}`,
+    );
+    // The site map draws it one level in, under its parent.
+    const row = map.locator(`li:has([data-site-map-row="${child.id}"])`);
+    await expect(row).toHaveAttribute('data-depth', '1');
+    // Move Out takes it back to the top level, at its own address again.
+    await map.getByRole('button', { name: `More for ${child.title}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Move Out', exact: true }).click();
+    await saved(page, (s) => s.pages.find((p) => p.id === child.id)?.route === child.route);
+    await expect(row).toHaveAttribute('data-depth', '0');
+    expectNoPageErrors(pageErrors);
+  });
+
+  test("lists a page's sections in the sidebar, and pressing one selects it in the frame", async ({
+    page,
+    pageErrors,
+  }) => {
+    await startSite(page, { template: 'bakery' });
+    const site = await saved(page, (s) => s.pages.length > 1);
+    const menu = site.pages[1]!;
+    const sections = onPage(site, menu.id);
+    expect(sections.length).toBeGreaterThan(1);
+    await siteMap(page)
+      .getByRole('button', { name: `Show Sections of ${menu.title}`, exact: true })
+      .click();
+    const list = page.getByRole('list', { name: `Sections of ${menu.title}` });
+    await expect(list.getByRole('button')).toHaveCount(sections.length);
+    const last = sections.at(-1)!;
+    await list.locator(`[data-site-map-section="${last.id}"]`).click();
+    // Its page is shown, the section selected (its toolbar and Design) and brought into view.
+    await expect(pageRows(page).first()).toHaveAttribute('data-site-page', menu.id);
+    await expect(list.locator(`[data-site-map-section="${last.id}"]`)).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await expect(page.getByRole('toolbar', { name: 'Section' })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Design' })).toBeVisible();
+    await expect
+      .poll(() =>
+        pageRows(page)
+          .first()
+          .locator('[data-site-frame="desktop"]')
+          .evaluate((host, id) => {
+            const el = host.shadowRoot?.querySelector(`[data-section="${id}"]`);
+            if (!el) return false;
+            const box = el.getBoundingClientRect();
+            return box.bottom > 0 && box.top < window.innerHeight;
+          }, last.id),
+      )
+      .toBe(true);
+    expectNoPageErrors(pageErrors);
+  });
+
+  test('joins the right panel to the corner card, and the frame keeps clear of both', async ({
+    page,
+    pageErrors,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await startSite(page, { blank: true });
+    await page.getByRole('button', { name: 'Style', exact: true }).click();
+    const panel = page.locator('[data-site-right-panel]');
+    await expect(panel).toBeVisible();
+    const card = page.locator('[data-corner-actions]');
+    await expect(card).toHaveAttribute('data-corner-joined', '');
+    // The card sits on the panel as its top row: the same right edge, no gap down to it.
+    await expect
+      .poll(async () => {
+        const c = (await card.boundingBox())!;
+        const p = (await panel.boundingBox())!;
+        return Math.abs(c.x + c.width - (p.x + p.width)) <= 12 && c.y < p.y + 80;
+      })
+      .toBe(true);
+    // The frame is fitted into the room between the Pages sidebar and the panel.
+    const frame = (await pageRows(page).first().locator('[data-site-frame]').boundingBox())!;
+    const sidebar = (await page.getByRole('complementary', { name: 'Pages' }).boundingBox())!;
+    const p = (await panel.boundingBox())!;
+    expect(frame.x).toBeGreaterThanOrEqual(sidebar.x + sidebar.width);
+    expect(frame.x + frame.width).toBeLessThanOrEqual(p.x + 1);
+    // Closing Style lets the card stand alone again.
+    await page.getByRole('button', { name: 'Style', exact: true }).click();
+    await expect(panel).toHaveCount(0);
+    await expect(card).not.toHaveAttribute('data-corner-joined', '');
+    expectNoPageErrors(pageErrors);
+  });
+
+  test('remembers the breakpoint per site across a reload, and the switch names it', async ({
+    page,
+    pageErrors,
+  }) => {
+    await startSite(page, { blank: true });
+    const breakpoint = toolbar(page).getByRole('radiogroup', { name: 'Breakpoint' });
+    await breakpoint.getByRole('radio', { name: /^Tablet/ }).click();
+    await expect(breakpoint.getByRole('radio', { name: /^Tablet/ })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await expect(page.locator('[data-site-page] [data-site-frame="tablet"]')).toBeVisible();
+    await page.reload();
+    await expect(page.locator('[data-site-page] [data-site-frame="tablet"]')).toBeVisible();
+    await expect(breakpoint.getByRole('radio', { name: /^Tablet/ })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expectNoPageErrors(pageErrors);
+  });
 });

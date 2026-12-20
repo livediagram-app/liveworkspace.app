@@ -5,7 +5,6 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
-import type { StoredDesign, StoredTab } from './stored';
 import { DEBUG_STORAGE_KEY } from '../lib/workbench-keys';
 
 // Shared fixture (docs/specs/003-system-architecture/e2e-smoke.md): every smoke test fails on an uncaught
@@ -150,8 +149,8 @@ export async function dismissQuickTour(_page: Page): Promise<void> {}
 export const startSiteDialog = (page: Page): Locator =>
   page.getByRole('dialog', { name: 'Start a Site', exact: true });
 
-// Put Start a Site away through its own Cancel, leaving the tab's wireframe pages and the palette: the surface the
-// canvas specs (shapes, arrows, the Quick Style bar, Settings) exercise. It is away until the tab is opened again.
+// Put Start a Site away through its own Cancel, which makes the Blank Site (site-editor.md "The chrome": a tab never
+// stays without a site), and wait for its frame.
 export async function putStartSiteAway(page: Page): Promise<void> {
   const dialog = startSiteDialog(page);
   const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
@@ -159,6 +158,7 @@ export async function putStartSiteAway(page: Page): Promise<void> {
   await untilHydrated(cancel);
   await cancel.click();
   await dialog.waitFor({ state: 'detached' });
+  await page.locator('[data-site-frame]').first().waitFor();
 }
 
 /** What Start a Site makes: the Blank Site, or one of its templates by id (`bakery`, ...). */
@@ -192,67 +192,6 @@ export async function startSite(page: Page, start: SiteStart): Promise<void> {
   await saved;
 }
 
-// A blank wireframe tab: a new design made on livesite (serverNewUrl, so seedTab can write it) with Start a Site put
-// away. Its page is still unchosen (What Is This Page For?); openBlankPage chooses it.
-export async function openStartBlank(page: Page): Promise<void> {
-  await page.goto(await serverNewUrl(page, '/new'));
-  await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
-  await putStartSiteAway(page);
-}
-
-// The same blank wireframe tab (kept as its own name for the specs that read as "start a blank design").
-export async function startBlankDesign(page: Page): Promise<void> {
-  await openStartBlank(page);
-}
-
-// A blank site whose page is chosen as a Wireframe in a browser, so the page's choice is put away and the page takes
-// elements: for a spec that places elements by hand (onPage). The choice (What Is This Page For?,
-// docs/specs/007-editor/pages-mode.md "Page kinds") is centred on the unchosen page at one screen size, so on a
-// laptop-sized window it covers the whole page and a click meant for the page lands on it. On the server, because
-// the choice's own autosave is what it waits for, and a spec's seedTab writes after it.
-export async function openBlankPage(page: Page): Promise<void> {
-  await openStartBlank(page);
-  const choice = page.locator('[data-first-page-choice]');
-  const wireframe = choice.getByRole('button', { name: /^Wireframe/ });
-  await untilHydrated(wireframe);
-  await wireframe.click();
-  // Wireframe asks for its device (Choose a Device): the browser, a desktop page.
-  const browser = choice.getByRole('button', { name: /^Browser/ });
-  // The choice is an edit: wait for its autosave, or a spec's own write (seedTab) races it and loses.
-  const saved = page.waitForResponse(
-    (r) => r.request().method() === 'PUT' && /\/api\/designs\/[^/]+\/tabs\//.test(r.url()),
-  );
-  await browser.click();
-  await choice.waitFor({ state: 'detached' });
-  await saved;
-}
-
-// A point on the first page as a fraction of its width and height (0..1), relative to the canvas: what a canvas
-// click's `position` takes. Elements are placed only on a page (a press off every page is ignored,
-// docs/specs/007-editor/pages-mode.md "The pages"), which sits small in the middle of a blank tab.
-export async function onPage(
-  page: Page,
-  fx: number,
-  fy: number,
-): Promise<{ x: number; y: number }> {
-  const sheet = await settledBox(page.locator('[data-page-id]').first());
-  const canvas = (await page.locator('[data-canvas-a11y-root]').boundingBox())!;
-  return {
-    x: Math.round(sheet.x + sheet.width * fx - canvas.x),
-    y: Math.round(sheet.y + sheet.height * fy - canvas.y),
-  };
-}
-
-// The same point on the first page in window coordinates: what `page.mouse` takes, for a spec that draws with a tool.
-export async function pagePoint(
-  page: Page,
-  fx: number,
-  fy: number,
-): Promise<{ x: number; y: number }> {
-  const sheet = await settledBox(page.locator('[data-page-id]').first());
-  return { x: Math.round(sheet.x + sheet.width * fx), y: Math.round(sheet.y + sheet.height * fy) };
-}
-
 // A /new address that makes the design on livesite. A guest's own /new makes it Offline
 // (docs/specs/006-design/save-locations.md "The default depends on who is creating"), where the index holds no item
 // and so gives no grant (seedTab's grant request answers 404). A `?folder=` context names a place on the server, so
@@ -274,52 +213,6 @@ export async function serverNewUrl(page: Page, url = '/new'): Promise<string> {
   const at = new URL(url, 'http://e2e.invalid');
   at.searchParams.set('folder', folder.id);
   return `${at.pathname}${at.search}`;
-}
-
-type Seed = Record<string, unknown>[];
-
-// Write the seed into the new design's first tab through the api, reload.
-export async function seedTab(page: Page, elements: Seed): Promise<void> {
-  const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? '/api';
-  const designId = new URL(page.url()).pathname.split('/').filter(Boolean).pop()!;
-  const headers = await pageOwnerHeaders(page, { 'Content-Type': 'application/json' }, designId);
-  await page.evaluate(
-    async ({ base, elements, headers }) => {
-      const id = location.pathname.split('/').filter(Boolean).pop()!;
-      let tab: Record<string, unknown> | null = null;
-      let tabId = '';
-      for (let i = 0; i < 50 && !tab; i += 1) {
-        const liveDoc = (await (
-          await fetch(`${base}/designs/${id}`, { headers })
-        ).json()) as StoredDesign;
-        tabId = liveDoc.design?.tabs?.[0]?.id ?? '';
-        if (tabId) {
-          const got = (await (
-            await fetch(`${base}/designs/${id}/tabs/${tabId}`, { headers })
-          ).json()) as StoredTab;
-          tab = got.tab ?? null;
-        }
-        if (!tab) await new Promise((r) => setTimeout(r, 100));
-      }
-      if (!tab) throw new Error('the new design never saved its first tab');
-      const res = await fetch(`${base}/designs/${id}/tabs/${tabId}`, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({ ...tab, elements }),
-      });
-      if (!res.ok) throw new Error(`seeding failed: ${res.status}`);
-    },
-    { base: apiBase, elements, headers },
-  );
-  await page.reload();
-  await page.locator('[data-canvas-a11y-root]').waitFor();
-  // The seeded tab holds elements and no site, so Start a Site offers itself again: put away, as before the seed.
-  await putStartSiteAway(page);
-  await dismissQuickTour(page);
-  // The seeded elements pop in (a short scale animation) after the canvas mounts: a test that
-  // measures or drags one before it settles works from a box that is still changing.
-  const first = elements.find((el) => typeof el.id === 'string');
-  if (first) await settledBox(page.locator(`[data-element-id="${String(first.id)}"]`).first());
 }
 
 // A guest as production makes one: a guest token from liveworkspace (liveworkspace/docs/specs/003-accounts/accounts.md "Guests"), here
@@ -451,39 +344,25 @@ export async function pageOwnerHeaders(
   return { ...headers, ...extra };
 }
 
-// A box once it has stopped moving: a surface that pops in (the `pop-in` scale animation) reports a
-// smaller, then overshooting, box until it settles, so one measurement mid-animation, or two from
-// different frames, misplaces its edges.
-async function settledBox(
-  locator: Locator,
-): Promise<{ x: number; y: number; width: number; height: number }> {
-  let last = '';
-  let box: { x: number; y: number; width: number; height: number } | null = null;
-  await expect
-    .poll(async () => {
-      box = await locator.boundingBox();
-      const now = JSON.stringify(box);
-      const still = box !== null && now === last;
-      last = now;
-      return still;
-    })
-    .toBe(true);
-  return box!;
+// The page's frame on the canvas (the Section Library's and Style's previews draw frames of their own).
+export const canvasFrame = (page: Page): Locator =>
+  page.locator('[data-site-page] [data-site-frame]').first();
+
+// How many sections the canvas's frame draws, by id (a section's own nodes carry its id too).
+export function frameSections(page: Page): Promise<number> {
+  return canvasFrame(page)
+    .locator('[data-section]')
+    .evaluateAll((els) => new Set(els.map((el) => el.getAttribute('data-section'))).size);
 }
 
-/** A palette tile, from its category's flyout on the category bar (docs/specs/007-editor/toolbar-layout.md "The
- *  category bar"): opens the category (a press, so it stays open whatever the pointer does next) unless its flyout is
- *  already showing, and returns the tile. */
-export async function paletteTile(page: Page, name: string, category = 'Shapes'): Promise<Locator> {
-  const flyout = page.locator('[data-category-flyout]');
-  const button = page.locator(`[data-category-bar-button][aria-label="${category}"]`);
-  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
-  // The Shapes gallery's tiles are the Palette panel's own, named "Add Square" (canvas-and-palette.md "Shapes
-  // category"); every other flyout names a tile as it reads.
-  const tile =
-    category === 'Shapes'
-      ? flyout.getByRole('button', { name: `Add ${name}`, exact: true }).first()
-      : flyout.getByRole('button', { name, exact: true }).first();
-  await tile.waitFor();
-  return tile;
+// One edit an Editor makes: the Section Library's first section inserted into the page, the library closed again.
+export async function addSection(page: Page): Promise<void> {
+  await page.getByTestId('site-add-section').click();
+  const library = page.getByRole('region', { name: 'Section Library' });
+  await library
+    .getByRole('button', { name: /^Insert / })
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Close Section Library', exact: true }).click();
+  await library.waitFor({ state: 'detached' });
 }

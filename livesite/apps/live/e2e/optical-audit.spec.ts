@@ -1,12 +1,11 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { CANVAS, darkVisitor, freshDarkPage, seedDesign, shareLink } from './audit-screens';
 import {
-  dismissQuickTour,
   expect,
   expectNoPageErrors,
   test,
   mintGuest,
-  putStartSiteAway,
+  serverNewUrl,
   startSiteDialog,
 } from './fixtures';
 import { auditOptical, OPTICAL_TOLERANCE_PX } from '@liveworkspace/e2e-kit/optical';
@@ -35,19 +34,15 @@ async function expectCentred(page: Page, screen: string): Promise<void> {
     .toEqual([]);
 }
 
-// A seeded design open in the editor, its quick tour dismissed; returns the seeded Spinner shape.
-async function openSeededEditor(page: Page, baseURL: string): Promise<Locator> {
+// A seeded site open in the editor: the Pages sidebar, the site toolbar, the frame and the corner chrome.
+async function openSeededEditor(page: Page, baseURL: string): Promise<void> {
   const owner = await mintGuest(page.request);
   const id = await seedDesign(page, owner, new URL(baseURL).origin);
   await darkVisitor(page, owner);
   await page.goto(`/design/${id}`);
   await page.locator(CANVAS).waitFor();
-  // The seeded tab holds a wireframe and no site: Start a Site put away (its own audit is below).
-  await putStartSiteAway(page);
-  await dismissQuickTour(page);
-  const spinner = page.getByRole('img', { name: /Spinner/ }).first();
-  await expect(spinner).toBeVisible();
-  return spinner;
+  await page.locator('[data-site-frame]').first().waitFor();
+  await expect(page.getByRole('list', { name: 'Site Map' })).toBeVisible();
 }
 
 test.describe('Optical alignment audit', () => {
@@ -60,20 +55,21 @@ test.describe('Optical alignment audit', () => {
   });
 
   // What an Editor sees first on a tab with no site (docs/specs/004-interface-design/site-editor.md).
-  test('Start a Site', async ({ page, pageErrors, baseURL }) => {
-    const owner = await mintGuest(page.request);
-    const id = await seedDesign(page, owner, new URL(baseURL!).origin);
-    await darkVisitor(page, owner);
-    await page.goto(`/design/${id}`);
+  test('Start a Site', async ({ page, pageErrors }) => {
+    await darkVisitor(page);
+    await page.goto(await serverNewUrl(page, '/new'));
     await startSiteDialog(page).locator('[data-start-template]').first().waitFor();
     await expectCentred(page, 'Start a Site');
     expectNoPageErrors(pageErrors);
   });
 
-  test('the editor with a shape selected', async ({ page, pageErrors, baseURL }) => {
-    const spinner = await openSeededEditor(page, baseURL!);
-    await spinner.click();
-    await expectCentred(page, 'editor, a shape selected');
+  test('the editor with a section selected', async ({ page, pageErrors, baseURL }) => {
+    await openSeededEditor(page, baseURL!);
+    await page
+      .locator('[data-site-page] [data-site-frame="desktop"]')
+      .click({ position: { x: 400, y: 300 } });
+    await expect(page.getByRole('complementary', { name: 'Design' })).toBeVisible();
+    await expectCentred(page, 'editor, a section selected');
     expectNoPageErrors(pageErrors);
   });
 
@@ -104,8 +100,7 @@ test.describe('Optical alignment audit', () => {
     const code = await shareLink(page, owner, origin, id);
     const visitor = await freshDarkPage(browser, 4);
     await visitor.goto(`/design/shared?s=${code}`);
-    // An edit link makes the visitor an Editor, so the seeded tab with no site offers Start a Site first: put away.
-    await putStartSiteAway(visitor);
+    await visitor.locator('[data-site-frame]').first().waitFor();
     // The name is defaulted, not asked (first-edit.md): the card opens from the name tray's Change Name.
     await visitor.getByRole('button', { name: 'Change Name' }).click();
     await visitor.getByRole('button', { name: /^join$/i }).waitFor();

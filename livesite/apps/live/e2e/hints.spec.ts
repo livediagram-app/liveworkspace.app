@@ -1,37 +1,27 @@
 import type { Locator, Page } from '@playwright/test';
 import { auditContrast } from '@liveworkspace/e2e-kit/contrast';
-import { dismissQuickTour, expect, expectNoPageErrors, startBlankDesign, test } from './fixtures';
+import { expect, expectNoPageErrors, startSite, test } from './fixtures';
 
-// Tooltips and hover cards (docs/specs/004-interface-design/tooltips-hover-cards-popovers.md), in a real
-// browser: the 1 s tooltip delay, instant keyboard focus, the instant hover
-// card, Escape, and hoverability. Dark mode, so the inverse pill is checked
-// against the dark palette.
+// Hover cards (docs/specs/004-interface-design/tooltips-hover-cards-popovers.md) on the site editor's chrome, in a
+// real browser: instant on hover and on keyboard focus, Escape, hoverability, and the dark palette. The site
+// editor's controls carry hover cards (a title and what the control does); it has no captioned palette tiles, so
+// no plain tooltip pill.
 test.use({ colorScheme: 'dark' });
 
-const TOOLTIP = '[role="tooltip"][data-hint="tooltip"]';
 const HOVER_CARD = '[role="tooltip"][data-hint="hover-card"]';
-// Well under the 1 s delay, and well over a frame: "instant" means this.
+// Well under the tooltip's 1 s delay, and well over a frame: "instant" means this.
 const INSTANT_MS = 300;
 
-// A captioned Square tile, in the strip's Search popover: the category flyouts' tiles show their names, so the
-// tooltip lives on Search's captioned tiles (the palette tile grid, as More's were).
-const SEARCH = '[data-toolbar-search]';
-const squareTile = (page: Page) =>
-  page.locator(SEARCH).getByRole('button', { name: 'Add Square', exact: true });
+const styleButton = (page: Page) => page.getByRole('button', { name: 'Style', exact: true });
 
-// A blank design with the quick tour out of the way (its dialog would cover
-// the palette mid-hover), and the strip's Search open on "square".
 async function openEditor(page: Page) {
-  await startBlankDesign(page);
-  await dismissQuickTour(page);
-  await page.getByRole('button', { name: 'Search elements' }).click();
-  await page.locator(SEARCH).getByRole('textbox', { name: 'Search elements' }).fill('square');
-  await expect(squareTile(page)).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await startSite(page, { blank: true });
 }
 
 // Park the pointer on empty canvas, away from every trigger.
 async function parkPointer(page: Page) {
-  await page.mouse.move(700, 500);
+  await page.mouse.move(1300, 500);
 }
 
 // Focus a control by keyboard, so :focus-visible holds as it does for a user.
@@ -42,74 +32,55 @@ async function keyboardFocus(page: Page, target: Locator) {
   await expect(target).toBeFocused();
 }
 
-test.describe('Tooltip on a palette tile', () => {
-  test('names the tile only after an 800 ms hover', async ({ page, pageErrors }) => {
-    await openEditor(page);
-    await parkPointer(page);
-    await squareTile(page).hover();
-
-    await page.waitForTimeout(500);
-    await expect(page.locator(TOOLTIP)).toHaveCount(0);
-
-    const tooltip = page.locator(TOOLTIP);
-    await expect(tooltip).toBeVisible({ timeout: 1_500 });
-    await expect(tooltip).toHaveText('Add Square');
-    expectNoPageErrors(pageErrors);
-  });
-
-  test('opens at once on keyboard focus, and Escape dismisses it', async ({ page, pageErrors }) => {
-    await openEditor(page);
-    await parkPointer(page);
-    const tile = squareTile(page);
-    await keyboardFocus(page, tile);
-
-    const tooltip = page.locator(TOOLTIP);
-    await expect(tooltip).toBeVisible({ timeout: INSTANT_MS });
-    await expect(tooltip).toHaveText('Add Square');
-
-    await page.keyboard.press('Escape');
-    await expect(tooltip).toHaveCount(0);
-    // The press is not consumed: the Search popover the tile sits in closes on it too.
-    await expect(page.locator(SEARCH)).toHaveCount(0);
-    expectNoPageErrors(pageErrors);
-  });
-
-  test('never takes a press: it lets the pointer through, and leaving the tile closes it', async ({
-    page,
-    pageErrors,
-  }) => {
-    await openEditor(page);
-    await parkPointer(page);
-    await squareTile(page).hover();
-    const tooltip = page.locator(TOOLTIP);
-    await expect(tooltip).toBeVisible({ timeout: 1_500 });
-
-    await expect(tooltip).toHaveCSS('pointer-events', 'none');
-    const box = (await tooltip.boundingBox())!;
-    const x = box.x + box.width / 2;
-    const y = box.y + box.height / 2;
-    // A press where it sits reaches what is beneath it, never the tooltip.
-    const hit = await page.evaluate(
-      ([px, py]) => document.elementFromPoint(px, py)?.closest('[data-hint="tooltip"]') ?? null,
-      [x, y] as const,
-    );
-    expect(hit).toBeNull();
-    await parkPointer(page);
-    await expect(tooltip).toHaveCount(0);
-    expectNoPageErrors(pageErrors);
-  });
-});
-
 test.describe('Hover card', () => {
   test('opens at once on hover, with its title and description', async ({ page, pageErrors }) => {
     await openEditor(page);
     await parkPointer(page);
-    await page.getByRole('button', { name: /^Appearance: / }).hover();
-
+    await styleButton(page).hover();
     const card = page.locator(HOVER_CARD);
     await expect(card).toBeVisible({ timeout: INSTANT_MS });
-    await expect(card).toContainText('Appearance: System');
-    await expect(card).toContainText('The editor chrome follows your device setting.');
+    await expect(card).toContainText('Style');
+    await expect(card).toContainText(
+      "One-click presets and fine tuning for the whole site's look.",
+    );
+    expectNoPageErrors(pageErrors);
+  });
+
+  test('names a breakpoint and its key on the switch', async ({ page, pageErrors }) => {
+    await openEditor(page);
+    await parkPointer(page);
+    await page
+      .getByRole('toolbar', { name: 'Site' })
+      .getByRole('radio', { name: /^Tablet/ })
+      .hover();
+    const card = page.locator(HOVER_CARD);
+    await expect(card).toBeVisible({ timeout: INSTANT_MS });
+    await expect(card).toContainText('Tablet 834');
+    await expect(card).toContainText('Shortcut: 2.');
+    expectNoPageErrors(pageErrors);
+  });
+
+  test('opens on keyboard focus, and Escape dismisses it', async ({ page, pageErrors }) => {
+    await openEditor(page);
+    await parkPointer(page);
+    await keyboardFocus(page, page.getByRole('button', { name: 'Add Page', exact: true }).first());
+    const card = page.locator(HOVER_CARD);
+    await expect(card).toBeVisible({ timeout: INSTANT_MS });
+    await expect(card).toContainText('Add Page');
+    await page.keyboard.press('Escape');
+    await expect(card).toHaveCount(0);
+    expectNoPageErrors(pageErrors);
+  });
+
+  test('never takes a press, and leaving the control closes it', async ({ page, pageErrors }) => {
+    await openEditor(page);
+    await parkPointer(page);
+    await styleButton(page).hover();
+    const card = page.locator(HOVER_CARD);
+    await expect(card).toBeVisible({ timeout: INSTANT_MS });
+    await expect(card).toHaveCSS('pointer-events', 'none');
+    await parkPointer(page);
+    await expect(card).toHaveCount(0);
     expectNoPageErrors(pageErrors);
   });
 });
@@ -142,43 +113,13 @@ async function hintColours(page: Page, selector: string) {
 // Dark mode paints hints in the dark chrome's own colours (Steel), never a lighter card
 // (docs/specs/004-interface-design/tooltips-hover-cards-popovers.md, Dark mode).
 test.describe('Hints in dark mode', () => {
-  test('a tooltip is the dark chrome surface with a dark border, and reads at 4.5:1', async ({
-    page,
-    pageErrors,
-  }) => {
-    await openEditor(page);
-    expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(
-      true,
-    );
-    await parkPointer(page);
-    await squareTile(page).hover();
-    await expect(page.locator(TOOLTIP)).toBeVisible({ timeout: 1_500 });
-
-    const dark = await hintColours(page, TOOLTIP);
-    expect(dark.surface).toBe(dark.slate900);
-    expect(dark.border).toBe(dark.slate700);
-    expect(dark.borderWidth).toBe('1px');
-    const report = await auditContrast(page, TOOLTIP);
-    expect(report.measured).toBeGreaterThan(0);
-    expect(report.lowest).toBeGreaterThanOrEqual(4.5);
-
-    // The same pill without .dark is the light inverse pill: the variant is what switched.
-    await page.evaluate(() => document.documentElement.classList.remove('dark'));
-    const light = await hintColours(page, TOOLTIP);
-    expect(light.surface).toBe(light.slate900);
-    expect(light.surface).not.toBe(dark.surface);
-    expect(light.borderWidth).toBe('0px');
-    expect((await auditContrast(page, TOOLTIP)).lowest).toBeGreaterThanOrEqual(4.5);
-    expectNoPageErrors(pageErrors);
-  });
-
   test('a hover card is the dark card surface with a dark border, and reads at 4.5:1', async ({
     page,
     pageErrors,
   }) => {
     await openEditor(page);
     await parkPointer(page);
-    await page.getByRole('button', { name: /^Appearance: / }).hover();
+    await styleButton(page).hover();
     await expect(page.locator(HOVER_CARD)).toBeVisible({ timeout: INSTANT_MS });
 
     const dark = await hintColours(page, HOVER_CARD);

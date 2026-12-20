@@ -1,4 +1,5 @@
 import type { Browser, Page } from '@playwright/test';
+import { buildSiteFromTemplate, siteTemplate } from '@livesite/templates/site';
 import {
   adoptGuest,
   designHeaders,
@@ -8,7 +9,7 @@ import {
   test,
 } from './fixtures';
 
-// Screens the dark-mode audits (contrast, optical alignment) open: a seeded diagram shaped like a real one,
+// Screens the dark-mode audits (contrast, optical alignment) open: a seeded site shaped like a real one,
 // a dark visitor, a share link, and a fresh identity-less visitor.
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? '/api';
@@ -23,62 +24,18 @@ export async function darkVisitor(page: Page, owner?: string): Promise<void> {
   });
 }
 
-// A diagram shaped like a real one: an actor, boxes, and solid and dashed labelled arrows, on the
-// Default scheme, so the canvas ink is the palette's own.
+// A site shaped like a real one: the bakery template's pages, words and theme, on the tab the editor opens, so the
+// audits read the site editor as an Editor first sees it (docs/specs/004-interface-design/site-editor.md).
 export async function seedDesign(page: Page, owner: string, origin: string): Promise<string> {
-  return (await seedDrawnDesign(page, owner, origin)).id;
-}
-
-async function seedDrawnDesign(
-  page: Page,
-  owner: string,
-  origin: string,
-): Promise<{ id: string; tabId: string }> {
   const id = crypto.randomUUID();
-  const tabId = crypto.randomUUID();
-  const box = (bid: string, label: string, x: number, y: number) => ({
-    id: bid,
-    type: 'shape',
-    shape: 'square',
-    x,
-    y,
-    width: 200,
-    height: 100,
-    label,
-  });
-  const arrow = (aid: string, from: string, to: string, label: string, dashed = false) => ({
-    id: aid,
-    type: 'arrow',
-    from: { kind: 'pinned', elementId: from, anchor: 's' },
-    to: { kind: 'pinned', elementId: to, anchor: 'n' },
-    label,
-    ...(dashed ? { strokeStyle: 'dashed' } : {}),
-  });
-  const elements = [
-    {
-      id: 'actor',
-      type: 'shape',
-      shape: 'circle',
-      x: 460,
-      y: 20,
-      width: 80,
-      height: 80,
-      label: 'Webber',
-    },
-    box('a', 'Assistant', 180, 240),
-    box('s', 'Spinner', 440, 240),
-    box('r', 'Runa (Backend)', 280, 480),
-    arrow('x1', 'actor', 'a', 'UI'),
-    arrow('x2', 'actor', 's', 'UI'),
-    arrow('x3', 'a', 'r', 'Use personal assistant', true),
-  ];
+  const site = buildSiteFromTemplate(siteTemplate('bakery')!);
   const res = await createDesign(page.request, ownerHeaders(owner, { Origin: origin }), {
     id,
-    name: 'Contrast',
-    tabs: [{ id: tabId, name: 'Runa', elements }],
+    name: 'Harbour & Hearth',
+    tabs: [{ id: crypto.randomUUID(), name: 'Site', elements: [], site }],
   });
   expect(res.ok(), `seeding failed: ${res.status()}`).toBe(true);
-  return { id, tabId };
+  return id;
 }
 
 export async function shareLink(

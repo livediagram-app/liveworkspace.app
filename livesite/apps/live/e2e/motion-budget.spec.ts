@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, test, expectNoPageErrors, onPage, openStartBlank, paletteTile } from './fixtures';
+import { expect, test, expectNoPageErrors, startSite } from './fixtures';
 
 // The runtime motion guard (docs/specs/004-interface-design/motion.md "Enforcement").
 //
@@ -56,11 +56,10 @@ async function recorded(page: Page): Promise<MotionRecord[]> {
 const transitions = (all: MotionRecord[]) =>
   all.filter((m) => Number.isFinite(m.active) && m.iterations < 2);
 
+// A template's site, so the site map has pages to open a menu on and the frame sections to select.
 async function startBlank(page: Page): Promise<void> {
-  // Straight to a blank canvas: the /new?blank=1 bypass (Start Blank), made on livesite (openStartBlank). A
-  // guest's own /new keeps it Offline, which the index holds no item for, so the Explorer panel would show
-  // no Current Site card and no Site menu to open.
-  await openStartBlank(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await startSite(page, { template: 'bakery' });
 }
 
 /** Open a chrome surface, let its motion play out, and close it again. `shown` is the surface
@@ -89,30 +88,50 @@ async function toggle(page: Page, name: string): Promise<void> {
   );
 }
 
+// The site editor's chrome (docs/specs/004-interface-design/site-editor.md "The chrome"), each surface opened and
+// closed: the Section Library, a section's Design and its menu, Style and a Fine Tune part, a page's More menu, the
+// Pages sidebar folded and back, the breakpoint switch, the zoom presets, the Explorer, Settings and the Search.
 async function tourTheChrome(page: Page): Promise<void> {
-  await (await paletteTile(page, 'Square')).click();
-  // On the page, framed beside the Contents sidebar (docs/specs/007-editor/pages-mode.md "Contents").
-  await page.locator('[data-canvas-a11y-root]').click({ position: await onPage(page, 0.5, 0.5) });
-  const square = page.getByRole('img', { name: 'Square', exact: true });
-  await expect(square).toHaveCount(1);
-  await page.waitForTimeout(400);
-
-  await toggle(page, 'Selection mode');
-  // A category's flyout on the category bar (docs/specs/007-editor/toolbar-layout.md "The category bar").
-  await openAndClose(page, () =>
-    page.locator('[data-category-bar-button][aria-label="Shapes"]').click(),
+  const frame = page.locator('[data-site-page] [data-site-frame="desktop"]');
+  await openAndClose(
+    page,
+    () => page.getByTestId('site-add-section').click(),
+    () => page.getByRole('button', { name: 'Close Section Library', exact: true }).click(),
+    page.getByRole('region', { name: 'Section Library' }),
   );
-  await toggle(page, 'Fit to screen');
-  // The Explorer popover, and the Site menu on its Current Site card.
-  const explorer = page.getByRole('button', { name: 'Explorer', exact: true });
-  await explorer.click();
-  await page.waitForTimeout(400);
-  await openAndClose(page, () => page.getByRole('button', { name: 'Site menu' }).click());
-  // The scrim sits over the Explorer button while the panel is open; Escape closes it.
+  // A section selected: its toolbar and Design in the right panel; then its menu from a right-click.
+  await openAndClose(page, () => frame.click({ position: { x: 400, y: 300 } }));
+  await openAndClose(page, () => frame.click({ position: { x: 400, y: 300 }, button: 'right' }));
   await page.keyboard.press('Escape');
+  await toggle(page, 'Style');
+  await page.getByRole('button', { name: 'Style', exact: true }).click();
+  await page.waitForTimeout(400);
+  await openAndClose(page, () =>
+    page.locator('[data-site-right-panel]').getByRole('button', { name: /^Type/ }).first().click(),
+  );
+  await page.getByRole('button', { name: 'Style', exact: true }).click();
   await page.waitForTimeout(300);
-  await openAndClose(page, () => page.getByRole('button', { name: 'Tab menu' }).click());
-  await openAndClose(page, () => square.click({ button: 'right' }));
+  await openAndClose(page, () =>
+    page.getByRole('button', { name: 'More for Menu', exact: true }).click(),
+  );
+  await openAndClose(
+    page,
+    () => page.getByRole('button', { name: 'Collapse Pages', exact: true }).click(),
+    () => page.getByRole('button', { name: 'Expand Pages', exact: true }).click(),
+  );
+  await openAndClose(
+    page,
+    () => page.keyboard.press('2'),
+    () => page.keyboard.press('1'),
+  );
+  await openAndClose(page, async () => {
+    await page.getByRole('button', { name: 'Fit to screen' }).first().focus();
+    await page.keyboard.press('ArrowDown');
+  });
+  // The Explorer popover: its scrim covers the button while it is open, so Escape closes it.
+  await openAndClose(page, () =>
+    page.getByRole('button', { name: 'Explorer', exact: true }).click(),
+  );
   await openAndClose(
     page,
     () => page.getByRole('button', { name: 'Application settings' }).click(),
@@ -123,7 +142,7 @@ async function tourTheChrome(page: Page): Promise<void> {
   await openAndClose(
     page,
     async () => {
-      // Search, first in the footer's Tools (liveworkspace/docs/specs/004-index/footer-tools-menu.md).
+      // Search, first in the Tools at the Pages sidebar's foot (liveworkspace/docs/specs/004-index/footer-tools-menu.md).
       await page.locator('[data-tools-button]').click();
       await page.locator('[data-tools-item="search"]').click();
     },

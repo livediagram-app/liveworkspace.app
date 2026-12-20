@@ -71,7 +71,7 @@ test.describe('Retired power user keys', () => {
     pageErrors,
   }) => {
     // What a person who had Power user mode on carries: the mode, its baseline, Minimal chrome, the offer's latch,
-    // and the preset's values (alignment guides, auto-attach arrows, tours seen).
+    // and their other settings (Middle-Mouse Pan off, tours seen).
     await page.addInitScript((key) => {
       if (sessionStorage.getItem('seeded')) return;
       sessionStorage.setItem('seeded', '1');
@@ -89,6 +89,7 @@ test.describe('Retired power user keys', () => {
           },
           alignmentGuides: true,
           autoRebindArrows: false,
+          middleMousePan: false,
           pagesTourSeen: true,
           elementToursSeen: true,
         }),
@@ -102,16 +103,12 @@ test.describe('Retired power user keys', () => {
       'Appearance: System. Switch to Light.',
     );
 
-    // Settings: no Power User heading or rows; the preset's values stand.
+    // Settings: no Power User heading or rows; the other settings stand.
     await page.getByRole('button', { name: 'Application settings' }).click();
     await dialog(page).getByRole('button', { name: 'Editor', exact: true }).click();
     await expect(dialog(page).getByText('Power User', { exact: true })).toHaveCount(0);
     await expect(dialog(page).getByRole('switch', { name: 'Power User Mode' })).toHaveCount(0);
-    await expect(dialog(page).getByRole('switch', { name: 'Alignment Guides' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
-    await expect(dialog(page).getByRole('switch', { name: 'Auto-Attach Arrows' })).toHaveAttribute(
+    await expect(dialog(page).getByRole('switch', { name: 'Middle-Mouse Pan' })).toHaveAttribute(
       'aria-checked',
       'false',
     );

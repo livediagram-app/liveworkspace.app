@@ -1,17 +1,9 @@
 import { DARK_CANVAS_BACKGROUND_COLOR, DEFAULT_BACKGROUND_COLOR } from '@livesite/design';
-import {
-  expect,
-  test,
-  dismissQuickTour,
-  expectNoPageErrors,
-  onPage,
-  openBlankPage,
-  paletteTile,
-} from './fixtures';
+import { expect, test, dismissQuickTour, expectNoPageErrors, startSite } from './fixtures';
 
 // Appearance (docs/specs/007-editor/live-app.md) end to end: the three settings on the real control, and
-// the thing the merge was for, a tab on the Default theme repainting
-// with the viewer, canvas AND elements, without writing to the design.
+// the canvas repainting with the viewer while the site in its frame keeps its own theme, without writing to the
+// design.
 //
 // Unit tests can only say the store resolves and the helpers return the right
 // hex. Whether the canvas a reader is looking at actually changes needs the
@@ -44,13 +36,12 @@ async function setting(page: import('@playwright/test').Page): Promise<string> {
   return /^Appearance: (\w+)\./.exec(label ?? '')?.[1] ?? '';
 }
 
-/** The colours the placed square is actually DRAWN in, computed. */
-async function squareInk(
-  page: import('@playwright/test').Page,
-): Promise<{ border: string; background: string }> {
-  return page.getByRole('img', { name: 'Square', exact: true }).evaluate((el) => {
-    const s = getComputedStyle(el as HTMLElement);
-    return { border: s.borderTopColor, background: s.backgroundColor };
+/** The background the site's own frame paints: the site's theme, never the editor's appearance. */
+async function frameBackground(page: import('@playwright/test').Page): Promise<string | null> {
+  return page.locator('[data-site-page] [data-site-frame="desktop"]').evaluate((host) => {
+    const mount = [...(host.shadowRoot?.children ?? [])].find((el) => el.tagName === 'DIV');
+    const root = mount?.firstElementChild;
+    return root ? getComputedStyle(root).backgroundColor : null;
   });
 }
 
@@ -66,8 +57,7 @@ async function canvasColour(page: import('@playwright/test').Page): Promise<stri
 test.describe('Appearance', () => {
   test('opens on the device setting, then cycles', async ({ page, pageErrors }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    // Its page chosen a Wireframe, so the square below has a page to land on (fixtures openBlankPage).
-    await openBlankPage(page);
+    await startSite(page, { blank: true });
 
     // A first-time visitor on a dark machine lands dark: System is the default
     // (docs/specs/007-editor/live-app.md), and the pre-hydration script resolves it before first paint.
@@ -77,16 +67,10 @@ test.describe('Appearance', () => {
     // stored colours to contradict the viewer.
     await expect.poll(() => canvasColour(page)).toBe(rgb(DARK_CANVAS));
 
-    // Drop a shape. On the Default scheme it carries NO colours of its own, so
-    // what it is drawn in is entirely the canvas's ink: the thing the merge
-    // depends on, and the thing a unit test can't see reach a memoised view.
-    const square = page.getByRole('img', { name: 'Square', exact: true });
-    await (await paletteTile(page, 'Square')).click();
-    await page.locator(CANVAS).click({ position: await onPage(page, 0.3, 0.25) });
-    await expect(square).toHaveCount(1);
-    await expect
-      .poll(async () => (await squareInk(page)).border, { message: 'element ink follows too' })
-      .toBe(rgb('#64748b'));
+    // The site in the frame is drawn in its own theme, whatever the editor's appearance: a visitor sees the site as
+    // its theme says (site-editor.md "The canvas"), so switching the chrome never repaints it.
+    const site = await frameBackground(page);
+    expect(site).toBeTruthy();
 
     // System → Light. An explicit pick outranks the device, which is still dark.
     await appearanceButton(page).click();
@@ -95,13 +79,14 @@ test.describe('Appearance', () => {
     await expect
       .poll(() => canvasColour(page), { message: 'canvas follows the appearance' })
       .toBe(rgb(LIGHT_CANVAS));
-    await expect.poll(async () => (await squareInk(page)).border).toBe(rgb('#0ea5e9')); // brand-500, the light canvas's ink
+    expect(await frameBackground(page)).toBe(site);
 
     // Light → Dark, explicitly.
     await appearanceButton(page).click();
     expect(await setting(page)).toBe('Dark');
     await expect(page.locator('html')).toHaveClass(/dark/);
     await expect.poll(() => canvasColour(page)).toBe(rgb(DARK_CANVAS));
+    expect(await frameBackground(page)).toBe(site);
 
     // Dark → System, back to the start of the cycle.
     await appearanceButton(page).click();

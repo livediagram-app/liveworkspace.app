@@ -1,12 +1,13 @@
 import type { Page } from '@playwright/test';
-import { expect, expectNoPageErrors, test, openStartBlank } from './fixtures';
+import { expect, expectNoPageErrors, test, startSite } from './fixtures';
 
 // Scrollbars are in-theme everywhere (docs/specs/004-interface-design/scrollbars.md): no surface that
 // scrolls is left on the operating system's default, in either appearance.
 
 async function openEditor(page: Page, scheme: 'dark' | 'light'): Promise<void> {
   await page.emulateMedia({ colorScheme: scheme });
-  await openStartBlank(page);
+  // A template's site: its pages in the site map, its sections in the frame.
+  await startSite(page, { template: 'bakery' });
 }
 
 // Every element on the page that scrolls, with the thumb colour it resolves
