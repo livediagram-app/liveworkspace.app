@@ -1,0 +1,363 @@
+// The site model (docs/specs/030-site/site-model.md): what a Site is, as data. This file is the contract every reader
+// of a site shares: the editor, the room, the static build (publishing) and agents. Pure types and the closed lists
+// they name; no behaviour. A site rides on its tab as `Tab.site` and travels with it (saves, the room, offline,
+// snapshots); its pages and sections merge by id (./site-steps.ts).
+//
+// Changing a shape here is a change to the stored format: add optional fields only, and read old data defensively
+// (./parse.ts).
+
+// --- Breakpoints --------------------------------------------------------------------------------------------------
+
+/** The three widths a page is laid out at, largest first. Desktop is the base; Tablet and Phone hold overrides. */
+export const BREAKPOINTS = ['desktop', 'tablet', 'phone'] as const;
+export type Breakpoint = (typeof BREAKPOINTS)[number];
+/** A breakpoint that may hold overrides (every one but Desktop). */
+export type OverrideBreakpoint = Exclude<Breakpoint, 'desktop'>;
+export const OVERRIDE_BREAKPOINTS: readonly OverrideBreakpoint[] = ['tablet', 'phone'];
+
+/** The width each breakpoint's frame is drawn at in the editor, in CSS px. */
+export const BREAKPOINT_WIDTHS: Readonly<Record<Breakpoint, number>> = {
+  desktop: 1280,
+  tablet: 834,
+  phone: 390,
+};
+
+/** The widest a page may be for a breakpoint's overrides to apply: Tablet below 1024, Phone below 640. A published
+ *  page and an editor frame both read these through container queries on the page's root (render-css.ts). */
+export const BREAKPOINT_MAX_WIDTH: Readonly<Record<OverrideBreakpoint, number>> = {
+  tablet: 1023,
+  phone: 639,
+};
+
+// --- Theme tokens ------------------------------------------------------------------------------------------------
+
+/** The palette's roles. Every colour a section uses should name one of these. */
+export const PALETTE_ROLES = [
+  'background',
+  'surface',
+  'text',
+  'muted',
+  'accent',
+  'accent-ink',
+] as const;
+export type PaletteRole = (typeof PALETTE_ROLES)[number];
+
+/** A colour: a palette role (preferred; follows the theme) or a raw `#rrggbb` (kept when the theme changes). */
+export type ColourRef = { token: PaletteRole } | { hex: string };
+
+/** The site's named text styles, largest first. Sizes come from the theme's type scale. */
+export const TEXT_STYLES = [
+  'display',
+  'h1',
+  'h2',
+  'h3',
+  'lead',
+  'body',
+  'small',
+  'eyebrow',
+] as const;
+export type TextStyleId = (typeof TEXT_STYLES)[number];
+
+/** Corners: every radius the theme governs follows it. */
+export const THEME_SHAPES = ['square', 'soft', 'round'] as const;
+export type ThemeShape = (typeof THEME_SHAPES)[number];
+
+/** Motion: how sections reveal and controls respond. `none` is still; every preset honours prefers-reduced-motion. */
+export const THEME_MOTIONS = ['none', 'calm', 'lively', 'snappy'] as const;
+export type ThemeMotion = (typeof THEME_MOTIONS)[number];
+
+export type ThemeType = {
+  /** Heading and body faces: ids from SITE_FONTS (./fonts.ts). */
+  heading: string;
+  body: string;
+  /** Heading weight, 400 to 800. */
+  headingWeight: number;
+  /** Headings in capitals. */
+  headingUpper?: true;
+  /** Heading letter spacing, in em (-0.06 to 0.1). */
+  headingTracking: number;
+  /** The contrast scale: how far each text style steps up from the body (1.125 to 1.75). */
+  scale: number;
+  /** The body size at Desktop, px (15 to 20). */
+  baseSize: number;
+};
+
+export type ThemePalette = Record<PaletteRole, string>;
+
+export type SiteTheme = {
+  /** The preset this theme was last applied from or shuffled near (a label, not a link: the theme is a copy). */
+  preset?: string;
+  type: ThemeType;
+  /** `#rrggbb` per role. */
+  palette: ThemePalette;
+  /** The palette roles Shuffle and Remix keep. */
+  locks?: PaletteRole[];
+  shape: ThemeShape;
+  motion: ThemeMotion;
+};
+
+// --- Spacing ------------------------------------------------------------------------------------------------------
+
+/** Gaps and padding inside a section, in px at Desktop. */
+export const SPACE_TOKENS = [
+  'none',
+  '2xs',
+  'xs',
+  'sm',
+  'md',
+  'lg',
+  'xl',
+  '2xl',
+  '3xl',
+  '4xl',
+] as const;
+export type SpaceToken = (typeof SPACE_TOKENS)[number];
+
+/** A section's vertical padding. */
+export const SECTION_SPACINGS = ['none', 'compact', 'normal', 'roomy'] as const;
+export type SectionSpacing = (typeof SECTION_SPACINGS)[number];
+
+/** How wide a section's content runs. */
+export const CONTENT_WIDTHS = ['narrow', 'normal', 'wide', 'full'] as const;
+export type ContentWidth = (typeof CONTENT_WIDTHS)[number];
+
+// --- Nodes --------------------------------------------------------------------------------------------------------
+
+/**
+ * What a node is. A section's root is a `section`; inside it, `stack`s lay out their children in a row, a column or
+ * a grid (auto layout); the rest are leaves.
+ * - `text`: words in a text style (a heading's level follows its style).
+ * - `button`: a link drawn as a button.
+ * - `link`: a link drawn as text.
+ * - `image`: a picture (`src`) or, while none is chosen, generated `art` in the theme's colours.
+ * - `icon`: a glyph from the icon set.
+ * - `divider`: a rule.
+ * - `nav`: the site's navigation, the pages marked for it (`SitePage.nav`), drawn by the header.
+ * - `field`: a form field (label and input) in a contact or sign-up section; publishing decides where it posts.
+ */
+export const NODE_TYPES = [
+  'section',
+  'stack',
+  'text',
+  'button',
+  'link',
+  'image',
+  'icon',
+  'divider',
+  'nav',
+  'field',
+] as const;
+export type NodeType = (typeof NODE_TYPES)[number];
+
+/** Where a button or link goes. */
+export type SiteLink =
+  | { kind: 'page'; pageId: string }
+  | { kind: 'url'; url: string }
+  | { kind: 'email'; email: string }
+  | { kind: 'section'; sectionId: string };
+
+/** Generated art an image shows while it has no picture: shapes in the theme's colours (render-art.ts). */
+export const ART_KINDS = [
+  'arches',
+  'sun',
+  'waves',
+  'grid',
+  'blob',
+  'stripes',
+  'rings',
+  'stack',
+  'portrait',
+  'plate',
+  'leaf',
+  'peaks',
+] as const;
+export type ArtKind = (typeof ART_KINDS)[number];
+
+/** How a row of like things (cards, people, logos) lays out on a phone (the Design panel's On Phone). */
+export const PHONE_LAYOUTS = ['stack', 'swipe', 'two-up'] as const;
+export type PhoneLayout = (typeof PHONE_LAYOUTS)[number];
+
+/** Every style and content property a node may carry. One flat bag, so an override is a Partial of it. A node reads
+ *  only the props that mean something for its type; the rest are ignored. */
+export type NodeProps = {
+  // Layout (section, stack)
+  direction?: 'row' | 'column' | 'grid';
+  /** Grid columns at Desktop (1 to 6). Tablet and Phone derive theirs unless overridden. */
+  columns?: number;
+  gap?: SpaceToken;
+  padding?: SpaceToken;
+  align?: 'start' | 'center' | 'end' | 'stretch';
+  justify?: 'start' | 'center' | 'end' | 'between';
+  /** A row's children wrap onto new lines instead of shrinking. */
+  wrap?: boolean;
+  /** How a row or grid lays out on a phone. Absent is `stack` (one column). */
+  phoneLayout?: PhoneLayout;
+  /** A child's share of its row (1 is equal; 2 takes twice the room). */
+  grow?: number;
+  // Section
+  spacing?: SectionSpacing;
+  width?: ContentWidth;
+  /** The section fills the window's height (a hero). */
+  tall?: boolean;
+  // Appearance (every node)
+  background?: ColourRef;
+  color?: ColourRef;
+  border?: ColourRef;
+  /** Corners: `theme` follows the theme's shape; `pill` is fully round; `none` is square. Absent is none. */
+  radius?: 'none' | 'theme' | 'pill';
+  /** Hidden at this breakpoint (and, by the cascade, smaller ones). */
+  hidden?: boolean;
+  // Text, button, link, field
+  text?: string;
+  textStyle?: TextStyleId;
+  textAlign?: 'start' | 'center' | 'end';
+  /** Longest line, in characters (a readable measure). */
+  measure?: number;
+  // Button
+  variant?: 'primary' | 'secondary' | 'ghost';
+  link?: SiteLink;
+  // Image
+  src?: string;
+  alt?: string;
+  art?: ArtKind;
+  /** Width over height ('16/9', '4/3', '1/1', '3/4', '21/9'); absent keeps the picture's own. */
+  aspect?: string;
+  fit?: 'cover' | 'contain';
+  // Icon
+  icon?: string;
+  // Field
+  fieldKind?: 'text' | 'email' | 'textarea' | 'select';
+  placeholder?: string;
+  // Motion
+  /** The reveal as this node scrolls in: `theme` follows the theme's motion. Absent is none. */
+  reveal?: 'theme' | 'none';
+};
+
+export type NodeOverrides = Partial<Record<OverrideBreakpoint, NodeProps>>;
+
+/** One node of a section's tree. Its `props` are its Desktop values; `overrides` hold what differs at Tablet and
+ *  Phone, cascading Desktop -> Tablet -> Phone (./breakpoints.ts). */
+export type SiteNode = {
+  id: string;
+  type: NodeType;
+  /** A name for the Layers list and the Design panel's heading (`Heading`, `Bake Card`); absent uses the type's. */
+  name?: string;
+  props: NodeProps;
+  overrides?: NodeOverrides;
+  children?: SiteNode[];
+};
+
+// --- Sections, pages, components ----------------------------------------------------------------------------------
+
+/** The Section Library's kinds, and the site-wide `header` and `footer`, and `custom` for one built by hand or by AI. */
+export const SECTION_KINDS = [
+  'header',
+  'hero',
+  'features',
+  'work',
+  'text',
+  'gallery',
+  'testimonials',
+  'team',
+  'pricing',
+  'faq',
+  'contact',
+  'cta',
+  'logos',
+  'stats',
+  'footer',
+  'custom',
+] as const;
+export type SectionKind = (typeof SECTION_KINDS)[number];
+
+/** The page id site-wide sections carry: the header on top of every page, the footer under it. */
+export const SITE_HEADER = '@header';
+export const SITE_FOOTER = '@footer';
+export type ChromeSlot = typeof SITE_HEADER | typeof SITE_FOOTER;
+
+export type SiteSection = {
+  id: string;
+  /** The page it is on (`SitePage.id`), or SITE_HEADER / SITE_FOOTER for the site-wide header and footer. */
+  pageId: string;
+  kind: SectionKind;
+  /** The Section Library variant it came from (`hero.split`), which Swap Layout moves on from. */
+  variant?: string;
+  /** Its tree, whose root is a `section` node. For a component's instance this is ignored: the component's is drawn. */
+  root: SiteNode;
+  /** A saved component this section shows (`SiteComponent.id`): editing it edits every page's. */
+  componentId?: string;
+};
+
+export type SiteSeo = {
+  /** The meta description and social card text; absent uses the site's. */
+  description?: string;
+  /** The social card picture's address; absent uses the site's. */
+  image?: string;
+  /** Kept out of search engines and the sitemap. */
+  noIndex?: true;
+};
+
+export type SitePage = {
+  id: string;
+  /** Its path: `/` (the home page), `/menu`, `/journal/[slug]` (one page per connected item). ./routes.ts checks it. */
+  route: string;
+  /** Its title: the Pages panel's label, the nav link and the browser tab. */
+  title: string;
+  seo?: SiteSeo;
+  /** Left out of the header's navigation. Absent shows it there. */
+  nav?: false;
+};
+
+/** A part saved to reuse on many pages (Save as Component), changed in one place. */
+export type SiteComponent = {
+  id: string;
+  name: string;
+  kind: SectionKind;
+  root: SiteNode;
+};
+
+export type SiteSettings = {
+  /** The site's name: the header's wordmark default and the browser tab's suffix. */
+  name: string;
+  /** The default meta description and social card. */
+  description?: string;
+  socialImage?: string;
+  /** The tab icon's address; absent draws the name's first letter in the accent. */
+  favicon?: string;
+  /** The published site's language (BCP 47), `en-GB` by default. */
+  language?: string;
+  /** The livedesign design the site was made from (Started From). */
+  startedFrom?: { designId: string; name: string };
+  /** The template it was made from (a label for the Explorer and telemetry). */
+  template?: string;
+};
+
+/** A whole site: on `Tab.site`. */
+export type Site = {
+  /** The format version; 1. */
+  v: 1;
+  settings: SiteSettings;
+  theme: SiteTheme;
+  /** Its pages, in the Pages panel's and the navigation's order; exactly one has the route `/`. */
+  pages: SitePage[];
+  /** Every section, site-wide ones included; a page's sections are those with its id, in this list's order. */
+  sections: SiteSection[];
+  components?: SiteComponent[];
+};
+
+// --- Limits --------------------------------------------------------------------------------------------------------
+
+export const SITE_LIMITS = {
+  pages: 60,
+  sections: 600,
+  /** Nodes in one section's tree. */
+  nodes: 400,
+  /** Depth of a section's tree, the section included. */
+  depth: 8,
+  components: 60,
+  routeLength: 80,
+  titleLength: 80,
+  textLength: 4000,
+  descriptionLength: 300,
+  nameLength: 80,
+} as const;

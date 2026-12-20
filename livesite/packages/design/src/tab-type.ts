@@ -9,6 +9,7 @@ import type { Finish } from '@liveworkspace/element-model/finish';
 import type { TabId, TextSize } from '@liveworkspace/model-core/basics';
 import type { BackgroundPattern } from './retired-patterns';
 import type { Element } from './element-union';
+import type { Site } from './site/types';
 
 // What KIND a tab is (./tab-kind): livesite has only the general tab.
 //
@@ -109,4 +110,7 @@ export type Tab = {
   // layer; the array is materialised lazily on the first layer
   // operation (see layers.ts). Elements point in via `layerId`.
   layers?: Layer[];
+  // The site this tab is (docs/specs/030-site/site-model.md): its pages, sections, theme and settings. A tab with one
+  // is a site tab, drawn at the three breakpoints; absent on a tab drawn as the fork drew it.
+  site?: Site;
 };
