@@ -1,7 +1,7 @@
 // The pieces livesite's help art draws a site with (liveworkspace/docs/specs/017-help/help-centre.md "livesite"): a
 // page of a site as the editor's frames show it (livesite/docs/specs/004-interface-design/site-editor.md "The
 // canvas"), at Desktop, Tablet or Phone, with its header, hero, a row of cards and its footer; the label over a frame;
-// a panel row; and the swatch, lock and segmented control Theme Studio is drawn with. Built from the shared help-site
+// and a segmented control. The editor's chrome round them is ./site-chrome.tsx. Built from the shared help-site
 // kit, in its colour classes, so each reads in light and dark.
 
 import { Label } from '@liveworkspace/help-site/art/primitives';
@@ -10,7 +10,7 @@ export type Breakpoint = 'desktop' | 'tablet' | 'phone';
 
 /** The three breakpoints, their names and widths (livesite/docs/specs/030-site/site-model.md). */
 export const BREAKPOINTS: { id: Breakpoint; name: string; width: number }[] = [
-  { id: 'desktop', name: 'Desktop', width: 1280 },
+  { id: 'desktop', name: 'Desktop', width: 1440 },
   { id: 'tablet', name: 'Tablet', width: 834 },
   { id: 'phone', name: 'Phone', width: 402 },
 ];
@@ -274,7 +274,7 @@ export function FrameLabel({
   );
 }
 
-/** A segmented control: the breakpoint switch, Theme Studio's Corners and Motion. `active` is the chosen one. */
+/** A segmented control: the Design panel's breakpoint switch, Style's Corners and Motion. `active` is the chosen one. */
 export function Segmented({
   x,
   y,
@@ -318,117 +318,6 @@ export function Segmented({
           {item}
         </Label>
       ))}
-    </g>
-  );
-}
-
-/** A palette swatch with its role, and a lock when it is kept by Shuffle and Remix. */
-export function Swatch({
-  x,
-  y,
-  fill,
-  role,
-  locked = false,
-  size = 22,
-}: {
-  x: number;
-  y: number;
-  fill: string;
-  role: string;
-  locked?: boolean;
-  size?: number;
-}) {
-  return (
-    <g>
-      <rect
-        x={x}
-        y={y}
-        width={size}
-        height={size}
-        rx={5}
-        className={`${fill} stroke-slate-200 help-art-as-drawn`}
-        strokeWidth={0.75}
-      />
-      {locked && <Lock x={x + size - 4} y={y - 3} />}
-      <Label x={x + size / 2} y={y + size + 8} anchor="middle" size={7.5} tone="muted">
-        {role}
-      </Label>
-    </g>
-  );
-}
-
-/** A small closed padlock, top left at (x, y). */
-export function Lock({ x, y }: { x: number; y: number }) {
-  return (
-    <g>
-      <circle
-        cx={x + 4}
-        cy={y + 5}
-        r={6}
-        className="fill-white stroke-slate-200"
-        strokeWidth={0.75}
-      />
-      <path
-        d={`M${x + 2.2} ${y + 4.2} v-1.4 a1.8 1.8 0 0 1 3.6 0 v1.4`}
-        className="fill-none stroke-slate-700"
-        strokeWidth={1}
-      />
-      <rect x={x + 1.4} y={y + 4.2} width={5.2} height={4.2} rx={1} className="fill-slate-700" />
-    </g>
-  );
-}
-
-/** One row of a panel's list: a mark, the words and, at the right, quieter words. `on` tints it as the chosen row. */
-export function PanelRow({
-  x,
-  y,
-  w,
-  label,
-  aside,
-  on = false,
-  mark,
-  h = 20,
-}: {
-  x: number;
-  y: number;
-  w: number;
-  label: string;
-  aside?: string;
-  on?: boolean;
-  mark?: 'page' | 'connected';
-  h?: number;
-}) {
-  return (
-    <g>
-      {on && <rect x={x} y={y} width={w} height={h} rx={5} className="fill-brand-50" />}
-      {mark === 'page' && (
-        <rect
-          x={x + 6}
-          y={y + h / 2 - 5}
-          width={8}
-          height={10}
-          rx={1.5}
-          className="fill-none stroke-slate-400"
-          strokeWidth={1}
-        />
-      )}
-      {mark === 'connected' && (
-        <circle cx={x + 10} cy={y + h / 2} r={4} className="fill-violet-400" />
-      )}
-      <Label
-        x={x + (mark ? 20 : 8)}
-        y={y + h / 2 + 0.5}
-        size={9}
-        weight={on ? 700 : 600}
-        tone={on ? 'accent' : 'strong'}
-      >
-        {label}
-      </Label>
-      {aside && (
-        <Label x={x + w - 8} y={y + h / 2 + 0.5} anchor="end" size={8.5} tone="muted">
-          {aside}
-        </Label>
-      )}
     </g>
   );
 }

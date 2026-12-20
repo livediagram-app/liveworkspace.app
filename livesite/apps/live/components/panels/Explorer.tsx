@@ -81,14 +81,14 @@ function ExplorerImpl({
   const communityOn = useCommunityEnabled(API_BASE);
   const shareHost = useMemo(
     () => ({
-      ...explorerShareHost(viewerId),
+      ...explorerShareHost(),
       community: explorerCommunity(
         accountUserId ? { id: accountUserId, name: accountDisplayName } : null,
         communityOn,
         guestId ?? null,
       ),
     }),
-    [viewerId, accountUserId, accountDisplayName, communityOn, guestId],
+    [accountUserId, accountDisplayName, communityOn, guestId],
   );
   const inboxBase = useMemo(() => explorerInboxHost(viewerId), [viewerId]);
   // The Inbox's verbs: this app's threads, and an action on the open design's active tab.

@@ -1,5 +1,5 @@
 // Illustrations for livesite's own articles (liveworkspace/docs/specs/017-help/help-centre.md "livesite"): Start a
-// Site, Pages and Routes, Breakpoints and Overrides, the Section Library, Components, Theme Studio and Connected
+// Site, Pages and Routes, Breakpoints and Overrides, the Section Library, Components, Style and Connected
 // Content, each drawn from what livesite/docs/specs/004-interface-design/site-editor.md and
 // livesite/docs/specs/030-site/site-model.md describe. Composed from the shared primitives; every connector is an
 // elbow, and none crosses another.
@@ -12,7 +12,15 @@ import {
   MiniPortfolio,
   MiniWireframe,
 } from '@liveworkspace/help-site/art/work';
-import { FrameLabel, Lock, PanelRow, Segmented, SitePage, Swatch } from '../site-art';
+import { FrameLabel, Segmented, SitePage } from '../site-art';
+import {
+  PANEL_W,
+  PageLine,
+  PagesSidebar,
+  StyleCluster,
+  StylePanel,
+  type MapPage,
+} from '../site-chrome';
 
 // --- About ----------------------------------------------------------------------------------
 
@@ -125,54 +133,27 @@ export function StartASiteScene() {
 
 // --- Your Site ------------------------------------------------------------------------------
 
-const ROUTES = [
-  { route: '/', title: 'Home' },
-  { route: '/menu', title: 'Menu' },
-  { route: '/our-story', title: 'Our Story' },
-  { route: '/journal/*', title: 'Journal', connected: true },
+/** The site map the Pages and Routes article draws: Menu shown, Specials inside it and left out of the navigation,
+ *  and a page per Journal article, connected. */
+const SITE_MAP: MapPage[] = [
+  { title: 'Home', route: '/', nav: 1 },
+  { title: 'Menu', route: '/menu', nav: 2 },
+  { title: 'Specials', route: '/menu/specials', depth: 1 },
+  { title: 'Our Story', route: '/our-story', nav: 3 },
+  { title: 'Journal', route: '/journal/[slug]', connected: true },
 ];
 
-/** Pages and Routes: the Pages panel listing the routes in nav order, the chosen one's row on the canvas. */
+/** Pages and Routes: the Pages sidebar down the left, the site map by route with a page inside another and Add Page
+ *  under them, and the page picked in it on the canvas at Desktop. */
 export function PagesAndRoutesScene() {
+  const k = 1.42;
   return (
     <Scene>
-      <Card x={14} y={18} w={150} h={142} r={10}>
-        <Label x={26} y={34} size={9} weight={700} tone="muted">
-          PAGES
-        </Label>
-        {ROUTES.map((r, i) => (
-          <PanelRow
-            key={r.route}
-            x={20}
-            y={44 + i * 22}
-            w={138}
-            label={r.route}
-            aside={r.title}
-            on={i === 1}
-            mark={r.connected ? 'connected' : 'page'}
-          />
-        ))}
-        <rect
-          x={26}
-          y={136}
-          width={70}
-          height={16}
-          rx={8}
-          className="fill-slate-100 stroke-slate-200"
-          strokeWidth={0.5}
-        />
-        <Label x={61} y={144.5} anchor="middle" size={8} weight={600} tone="body">
-          New Page
-        </Label>
-      </Card>
-      <Arrow from={[158, 76]} to={[196, 104]} kind="elbow" />
-      <FrameLabel x={200} y={92} route="/menu" at="desktop" active />
-      <SitePage x={200} y={100} w={120} h={100} at="desktop" />
-      <FrameLabel x={330} y={92} at="phone" />
-      <SitePage x={330} y={100} w={50} h={100} at="phone" />
-      <Label x={89} y={186} anchor="middle" size={8} tone="muted">
-        Drag to reorder the navigation
-      </Label>
+      <g transform={`scale(${k})`}>
+        <PagesSidebar h={240 / k} pages={SITE_MAP} current={1} />
+      </g>
+      <PageLine x={176} y={22} page="Menu" size={8.5} />
+      <SitePage x={176} y={32} w={210} h={194} at="desktop" />
     </Scene>
   );
 }
@@ -369,84 +350,29 @@ export function ComponentsScene() {
   );
 }
 
-/** Theme Studio: presets, type, the palette with a lock, corners and motion, Shuffle and Remix, and the site in it. */
-export function ThemeStudioScene() {
+/** Style: opened from its button at the bottom right, in the right panel joined to Share and Sign In: the presets
+ *  with the one in use ringed, Shuffle, Keep While Shuffling and the Fine Tune rows, beside the site in that look. */
+export function StyleScene() {
+  const k = 1.3;
+  const h = 310;
+  const panelX = 400 - PANEL_W * k;
   return (
-    <Scene>
-      <Card x={12} y={10} w={200} h={220} r={10}>
-        <Label x={24} y={26} size={9} weight={700} tone="muted">
-          THEME STUDIO
-        </Label>
-        <Label x={24} y={44} size={8} weight={700} tone="strong">
-          Type
-        </Label>
-        <Label x={24} y={60} size={13} weight={700} tone="strong">
-          Aa
-        </Label>
-        <Label x={50} y={56} size={8.5} weight={600} tone="body">
-          Fraunces
-        </Label>
-        <Label x={50} y={67} size={8} tone="muted">
-          with Inter
-        </Label>
-        <Label x={24} y={86} size={8} weight={700} tone="strong">
-          Palette
-        </Label>
-        <Swatch x={24} y={94} fill="fill-cyan-700" role="Accent" locked />
-        <Swatch x={56} y={94} fill="fill-amber-50" role="Background" />
-        <Swatch x={88} y={94} fill="fill-slate-900" role="Text" />
-        <Swatch x={120} y={94} fill="fill-orange-300" role="Surface" />
-        <Label x={24} y={142} size={8} weight={700} tone="strong">
-          Corners
-        </Label>
-        <Segmented
-          x={62}
-          y={134}
-          w={140}
-          h={16}
-          items={['Square', 'Soft', 'Round']}
-          active={1}
-          size={8}
-        />
-        <Label x={24} y={166} size={8} weight={700} tone="strong">
-          Motion
-        </Label>
-        <Segmented
-          x={62}
-          y={158}
-          w={140}
-          h={16}
-          items={['None', 'Calm', 'Lively', 'Snappy']}
-          active={1}
-          size={8}
-        />
-        <rect x={24} y={190} width={80} height={24} rx={8} className="fill-brand-600" />
-        <Label x={64} y={202.5} anchor="middle" size={9} weight={700} tone="onAccent">
-          Shuffle
-        </Label>
-        <rect
-          x={112}
-          y={190}
-          width={88}
-          height={24}
-          rx={8}
-          className="fill-white stroke-slate-200"
-          strokeWidth={0.75}
-        />
-        <Label x={156} y={202.5} anchor="middle" size={9} weight={600} tone="body">
-          Remix
-        </Label>
-      </Card>
+    <Scene h={h}>
+      <PageLine x={16} y={22} page="Home" size={8.5} />
       <SitePage
-        x={226}
-        y={34}
-        w={162}
-        h={176}
+        x={16}
+        y={32}
+        w={232}
+        h={214}
         at="desktop"
-        accent="fill-cyan-700 help-art-as-drawn"
-        title="Harbour"
+        accent="fill-orange-700 help-art-as-drawn"
       />
-      <Lock x={384} y={26} />
+      <g transform={`translate(${panelX - 8} ${h - 8 - 20 * k}) scale(${k})`}>
+        <StyleCluster right={0} y={0} style />
+      </g>
+      <g transform={`translate(${panelX} 0) scale(${k})`}>
+        <StylePanel x={0} h={h / k} />
+      </g>
     </Scene>
   );
 }

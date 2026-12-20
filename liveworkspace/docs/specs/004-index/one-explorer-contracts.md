@@ -794,6 +794,13 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   nothing." ([livehuddle Share roles](../../../../livehuddle/docs/specs/013-workspace/share-roles.md#a-participant-walks)),
   and liveknowledge's "Writes and verifies pages. Can't change the style or review period." (an Editor less three
   things, [liveknowledge Share roles](../../../../liveknowledge/docs/specs/013-workspace/share-roles.md)).
+- **What a pass opens, in the Share dialog** (`packages/explorer` `ShareComposer`, `ActivePass`): the tabs are the
+  host's (`tabs`, or `loadTabs` read as the dialog opens). Only an item with two or more tabs offers a choice: the
+  composer's **Opens** row ("Tabs this link opens", or "Pages this link opens" on a knowledgebase: All tabs, then
+  each tab by name in order), each pass's **Opens** select ("Tabs this pass opens"), the Live image's tab picker and
+  Show Me's scope step. An item with one tab (or none, or tabs that failed to load) shows none of them: every pass
+  opens the whole item, and Create Pass sends no `tabId`. A host whose items show one tab whatever they store (livesite: a
+  site is one tab) hands over no tabs, from its editor and its Explorer alike.
 - `GET /share/:code`: public: `{item, level, tabId, public}` (`public`: a Community post's link); records the item under Shared for a person who
   opens it, except through a public link (no Shared entry, no "joined" notice, no visit in its History); 401
   `password_required`, 403 `password_invalid` (a public link: 404), and 401 `sign_in_required` or 403

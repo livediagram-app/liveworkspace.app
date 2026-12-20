@@ -9,35 +9,28 @@ import {
   putStartSiteAway,
 } from './fixtures';
 
-// Tab-scoped share links (docs/specs/013-workspace/tab-scoped-share-links.md), end to end: the owner scopes a
-// link to one tab in the Share dialog; a visitor on it sees that tab alone (a site shows one tab and no tab bar), and
-// not one byte of the other tabs in any response or realtime frame; rescoping to All tabs reloads the visitor.
+// Tab-scoped share links (docs/specs/013-workspace/tab-scoped-share-links.md "Owner experience"), end to end: a site
+// has one tab, so livesite hands the shared Share dialog no tabs and the dialog offers no tab choice, even for an item
+// that still stores several (old data). Every pass it makes opens the whole site.
 //
 // The Share dialog is the shared one, `@liveworkspace/explorer`'s ShareDialog (its roles and labels are pinned by
-// packages/explorer/src/dialogs/ShareDialog.test.tsx): the composer's "Tabs this link opens" select and Create
-// Pass, then each pass in the "Passes" region (an `li[data-share-link]`) with its "<Level> pass link" field and
-// its "Tabs this pass opens" select, whose every-tab option reads "All tabs".
+// packages/explorer/src/dialogs/ShareDialog.test.tsx "what a pass opens"): the composer's "Tabs this link opens"
+// select shows only for two or more tabs, as does each pass's "Tabs this pass opens".
 
-const SECRET = 'TOP SECRET PRICING';
-
-test('a tab-scoped link opens its tab and nothing else', async ({ page, browser, baseURL }) => {
+test("a site's Share dialog offers no tab choice", async ({ page, baseURL }) => {
   const owner = await mintGuest(page.request);
   const liveDoc = crypto.randomUUID();
-  const [pricing, roadmap, hiring] = [
-    crypto.randomUUID(),
-    crypto.randomUUID(),
-    crypto.randomUUID(),
-  ];
-  const box = (id: string, x: number, label: string) => ({
+  const box = (id: string, label: string) => ({
     id,
     type: 'shape',
     shape: 'rectangle',
-    x,
+    x: 200,
     y: 160,
     width: 220,
     height: 110,
     label,
   });
+  // Three stored tabs, as old data might hold: the editor shows one, and so does Share.
   const seeded = await seedDesign(
     page.request,
     ownerHeaders(owner, { Origin: new URL(baseURL!).origin }),
@@ -45,15 +38,14 @@ test('a tab-scoped link opens its tab and nothing else', async ({ page, browser,
       id: liveDoc,
       name: 'Launch plan',
       tabs: [
-        { id: pricing, name: 'Pricing', elements: [box('p1', 200, SECRET)] },
-        { id: roadmap, name: 'Roadmap', elements: [box('r1', 200, 'Q3 beta')] },
-        { id: hiring, name: 'Hiring', elements: [] },
+        { id: crypto.randomUUID(), name: 'Pricing', elements: [box('p1', 'Plans')] },
+        { id: crypto.randomUUID(), name: 'Roadmap', elements: [box('r1', 'Q3 beta')] },
+        { id: crypto.randomUUID(), name: 'Hiring', elements: [] },
       ],
     },
   );
   expect(seeded.ok()).toBe(true);
 
-  // The owner scopes a new link to Roadmap.
   await adoptGuest(page, owner);
   await page.addInitScript(() => localStorage.setItem('livesite:v2:name-confirmed', '1'));
   await page.goto(`/design/${liveDoc}`);
@@ -62,54 +54,16 @@ test('a tab-scoped link opens its tab and nothing else', async ({ page, browser,
   await page.getByRole('button', { name: /^Share, / }).click();
   // Named "Share <the site>", headed "Share This Site".
   const dialog = page.getByRole('dialog', { name: 'Share Launch plan' });
-  await dialog
-    .getByRole('region', { name: 'Issue a pass' })
-    .getByRole('combobox', { name: 'Tabs this link opens' })
-    .selectOption({ label: 'Roadmap' });
-  await dialog.getByRole('button', { name: 'Create Pass' }).click();
-  const link = dialog
+  const composer = dialog.getByRole('region', { name: 'Issue a pass' });
+  await expect(composer.getByRole('button', { name: 'Create Pass' })).toBeVisible();
+  await expect(composer.getByRole('combobox', { name: 'Tabs this link opens' })).toHaveCount(0);
+  await composer.getByRole('button', { name: 'Create Pass' }).click();
+  const pass = dialog
     .getByRole('region', { name: /^Passes/ })
     .locator('[data-share-link]')
     .first();
-  const scopeSelect = link.getByRole('combobox', { name: 'Tabs this pass opens' });
-  await expect(scopeSelect).toHaveValue(roadmap);
-  const url = (await link.getByRole('textbox', { name: /pass link$/ }).inputValue()).trim();
-
-  // A visitor opens it, with every response and frame watched.
-  const visitorContext = await browser.newContext();
-  await visitorContext.addInitScript(() => localStorage.setItem('livesite:v2:name-confirmed', '1'));
-  const visitor = await visitorContext.newPage();
-  const leaks: string[] = [];
-  visitor.on('response', async (res) => {
-    const body = await res.text().catch(() => '');
-    // The app's own bundles are public and the same for everyone; the template catalogue in them writes "Pricing"
-    // (a sitemap page, a sankey stage, a wireframe link), so only the tab's secret is looked for there.
-    const bundle = new URL(res.url()).pathname.includes('/_next/static/');
-    if (body.includes(SECRET) || (!bundle && body.includes('"Pricing"'))) leaks.push(res.url());
-  });
-  visitor.on('websocket', (ws) =>
-    ws.on('framereceived', ({ payload }) => {
-      const text = String(payload);
-      if (text.includes(SECRET) || text.includes('"Pricing"'))
-        leaks.push(`ws ${text.slice(0, 80)}`);
-    }),
-  );
-  await visitor.goto(url);
-  // A pass gives Edit by default, so the visitor is offered Start a Site on the tab too (its templates name a Pricing
-  // page): put away, as the owner did.
-  await putStartSiteAway(visitor);
-  const canvas = visitor.locator('[data-canvas-a11y-root]');
-  await expect(canvas.getByRole('img', { name: /Q3 beta/ })).toBeVisible();
-  // A site shows one tab and no tab bar (site-editor.md "One site, one tab"): the visitor sees the scoped tab alone.
-  await expect(visitor.locator('[data-tab-key]')).toHaveCount(0);
-  await expect(visitor.getByText('Pricing')).toHaveCount(0);
-  expect(leaks).toEqual([]);
-
-  // Widening the link reloads the visitor into the item, which opens on its first tab.
-  await scopeSelect.selectOption({ label: 'All tabs' });
-  await expect(canvas.getByRole('img', { name: /Q3 beta/ })).toHaveCount(0, { timeout: 15_000 });
-
-  await visitorContext.close();
+  await expect(pass.getByRole('textbox', { name: /pass link$/ })).toBeVisible();
+  await expect(pass.getByRole('combobox', { name: 'Tabs this pass opens' })).toHaveCount(0);
 });
 
 test('the owner is never scoped', async ({ page, pageErrors }) => {
