@@ -6,7 +6,7 @@
 // ordered op a blipped socket replays.
 import { isValidTab, migrateIncomingTab, type Tab } from '@livesite/design';
 import { KINDS } from '@livesite/design/automations';
-import { templateKindOf } from '@livesite/templates';
+import { siteStartOf } from '@livesite/templates/site';
 import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
 import { addTemplateTab as addItemTab } from '@liveworkspace/automations/room';
 import { upsertTab } from '../../db/tabs';
@@ -31,8 +31,9 @@ export async function addTemplateTab(
     {
       itemWord: KINDS.itemWord,
       tabCount: async () => (outline.meta ? outline.tabs.length : null),
-      // A retired template's kind makes its replacement, as everywhere a template is named.
-      kindOf: templateKindOf,
+      // A site template's id, or one of the fork's kinds as its alias (the site it stands for), as everywhere a
+      // template is named; the seed compiles either into a site.
+      kindOf: (template) => (siteStartOf(template) ? template : null),
       storedName: (given) => capStoredName(given, null, 'tab'),
       build: ({ id, name: stored, kind }) => {
         const seed = compileSeededTabs([{ id, name: stored, template: kind }], designId);

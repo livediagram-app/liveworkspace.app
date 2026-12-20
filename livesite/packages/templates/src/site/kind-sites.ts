@@ -22,6 +22,13 @@ const KIND_SITES: Readonly<Record<TemplateKind, string | null>> = {
   'wireframe-blog': 'journal',
 };
 
+/** Each of the fork's kinds with the listed id it stands for: a site template's, or the Blank Site's (`blank`). */
+export const siteKindAliases = (): readonly (readonly [TemplateKind, string])[] =>
+  (Object.entries(KIND_SITES) as [TemplateKind, string | null][]).map(([kind, id]) => [
+    kind,
+    id ?? 'blank',
+  ]);
+
 /** What a template id starts: a site template's site, or the Blank Site. */
 export type SiteStart = { template: SiteTemplate } | { blank: true };
 

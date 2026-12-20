@@ -139,6 +139,21 @@ describe('Add a Tab from a Template', () => {
     expect(watcher.sent.join('\n')).toContain('design-meta');
   });
 
+  it("makes a site template's site, and takes a fork kind as its alias", async () => {
+    const w = await started();
+    for (const template of ['bakery', 'wireframe-online-store']) {
+      const rule = await w.rule({ steps: [{ kind: 'add_tab', template, name: template }] });
+      expect((await runNow(w, rule.id)).result, template).toBe('done');
+    }
+    const datas = w
+      .rows(
+        'SELECT t.data FROM tabs t JOIN design_tabs dt ON dt.tab_id = t.id ORDER BY dt.order_index',
+      )
+      .slice(-2)
+      .map((r) => String(r['data']));
+    for (const data of datas) expect(data).toContain('Harbour & Hearth');
+  });
+
   it('starts a Tab Added rule by Automation only when the rule lets its changes start others', async () => {
     const w = await started();
     await w.rule({ name: 'Hears tabs', trigger: { kind: 'tab_added' } });
