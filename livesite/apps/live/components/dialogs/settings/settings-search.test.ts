@@ -22,7 +22,8 @@ describe('settings search', () => {
   });
 
   it('finds a setting by its label', () => {
-    expect(keysFor('minimap')).toContain('showMinimap');
+    // "opacity" is in Panel Opacity's label and nowhere in its keywords.
+    expect(keysFor('opacity')).toContain('panelOpacity');
   });
 
   it('finds a setting by a synonym it never displays', () => {
@@ -35,17 +36,17 @@ describe('settings search', () => {
   });
 
   it('finds a setting by its category or section name', () => {
-    // "panels" appears in no Map row's own words: the category name finds them.
-    const panelKeys = keysFor('panels');
-    expect(panelKeys).toContain('mapDimOutside');
-    expect(panelKeys).toContain('mapSize');
+    // "panels" appears in none of Hide Participant Cursors' own words: the category name finds it, and "collaborate"
+    // its section's.
+    expect(keysFor('panels')).toContain('hideCursors');
+    expect(keysFor('collaborate')).toContain('hideCursors');
   });
 
   it('narrows on a second term rather than widening', () => {
-    const one = keysFor('minimap');
-    const two = keysFor('minimap dim');
+    const one = keysFor('panel');
+    const two = keysFor('panel opacity');
     expect(two.length).toBeLessThan(one.length);
-    expect(two).toContain('mapDimOutside');
+    expect(two).toContain('panelOpacity');
   });
 
   it('is case-insensitive', () => {

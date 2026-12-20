@@ -129,8 +129,9 @@ where it was.
 
 ### The setting
 
-- The **Auto-Attach Arrows** setting (`autoRebindArrows`, Settings → Editor,
-  [User preferences](../007-editor/user-preferences.md)) turns the auto-rebind on or off.
+- The **Auto-Attach Arrows** setting (`autoRebindArrows`, Settings → Editor in the livedesign fork) turns the
+  auto-rebind on or off. livesite's Settings do not offer it: a site tab has no arrows
+  ([User preferences](../007-editor/user-preferences.md)).
 - It is **on by default**. When it is off, a move never changes an anchor.
 
 ### When it runs

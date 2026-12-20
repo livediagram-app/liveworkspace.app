@@ -63,14 +63,14 @@ describe('SettingsDialog', () => {
     renderDialog({
       powerUserMode: true,
       minimalChrome: true,
-      alignmentGuides: false,
+      middleMousePan: false,
     } as UserPreferences);
     fireEvent.click(screen.getByRole('button', { name: 'Editor' }));
     expect(screen.queryByText('Power User')).toBeNull();
     expect(screen.queryByRole('switch', { name: 'Power User Mode' })).toBeNull();
     expect(screen.queryByRole('switch', { name: 'Minimal Chrome' })).toBeNull();
     expect(
-      screen.getByRole('switch', { name: /Alignment Guides/ }).getAttribute('aria-checked'),
+      screen.getByRole('switch', { name: /Middle-Mouse Pan/ }).getAttribute('aria-checked'),
     ).toBe('false');
   });
 
@@ -104,7 +104,7 @@ describe('SettingsDialog', () => {
     renderDialog();
     fireEvent.click(screen.getByRole('button', { name: 'Privacy' }));
     expect(screen.getByRole('switch', { name: 'Send Anonymous Usage Events' })).toBeTruthy();
-    expect(screen.queryByRole('switch', { name: 'Quick-Add on Hover' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Middle-Mouse Pan' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Editor' })).toBeTruthy();
   });
 
@@ -112,7 +112,7 @@ describe('SettingsDialog', () => {
     setViewport(true);
     renderDialog();
     expect(screen.getByRole('button', { name: 'Editor' })).toBeTruthy();
-    expect(screen.queryByRole('switch', { name: 'Quick-Add on Hover' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Middle-Mouse Pan' })).toBeNull();
   });
 
   it('opens on a named category when one is asked for', () => {
@@ -133,22 +133,24 @@ describe('SettingsDialog', () => {
     setViewport(true);
     renderDialog();
     fireEvent.click(screen.getByRole('button', { name: 'Editor' }));
-    expect(screen.getByRole('switch', { name: 'Quick-Add on Hover' })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'Middle-Mouse Pan' })).toBeTruthy();
     // The rail is gone: a phone shows one screen at a time.
     expect(screen.queryByRole('button', { name: 'Privacy' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /^Settings./ }));
     expect(screen.getByRole('button', { name: 'Privacy' })).toBeTruthy();
-    expect(screen.queryByRole('switch', { name: 'Quick-Add on Hover' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Middle-Mouse Pan' })).toBeNull();
   });
 
-  it('shows each panel as a section of the Panels pane on a phone, with no way down', () => {
-    // Panels has no sub-categories: each panel's settings are a section of its pane.
+  it('shows the Collaborate panel as a section of the Panels pane on a phone, with no way down', () => {
+    // Panels has no sub-categories: each panel's settings are a section of its pane. A site tab has no Quick Style
+    // or Map, so Collaborate is the only one.
     setViewport(true);
     renderDialog();
     fireEvent.click(screen.getByRole('button', { name: 'Panels' }));
-    for (const name of ['Quick Style', 'Map', 'Collaborate']) {
-      expect(screen.getByRole('heading', { name })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Collaborate' })).toBeTruthy();
+    for (const name of ['Quick Style', 'Map']) {
+      expect(screen.queryByRole('heading', { name })).toBeNull();
     }
     // The Layers panel retired (docs/specs/006-design/layers.md "Retired: the Layers panel"), and its section with it.
     expect(screen.queryByRole('heading', { name: 'Layers' })).toBeNull();
@@ -161,8 +163,8 @@ describe('SettingsDialog', () => {
     setViewport(false);
     const { onChange } = renderDialog();
     fireEvent.click(screen.getByRole('button', { name: 'Editor' }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Quick-Add on Hover' }));
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ quickAddOnHover: true }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Middle-Mouse Pan' }));
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ middleMousePan: false }));
   });
 
   describe('reopening where it was left', () => {
@@ -188,7 +190,7 @@ describe('SettingsDialog', () => {
           initialCategoryId="editor"
         />,
       );
-      expect(screen.getByRole('switch', { name: 'Quick-Add on Hover' })).toBeTruthy();
+      expect(screen.getByRole('switch', { name: 'Middle-Mouse Pan' })).toBeTruthy();
     });
 
     it('reopens a phone on the pushed pane it was closed on', () => {
@@ -232,11 +234,15 @@ describe('SettingsDialog', () => {
         const top = 100 + index * 150 - pane.scrollTop;
         return { top, bottom: top + 120 } as DOMRect;
       });
-      const rows = FIRST_CATEGORY.rows;
+      // Appearance, which has rows enough to scroll (Editor holds one).
+      const category = visibleCategories({ emailEnabled: true, signedIn: false }).find(
+        (c) => c.id === 'appearance',
+      )!;
+      const rows = category.rows;
       const rowIndex = rows.length - 1;
       expect(rowIndex).toBeGreaterThan(0);
       writeSettingsView({
-        categoryId: FIRST_CATEGORY.id,
+        categoryId: category.id,
         anchor: { rowKey: rows[rowIndex]!.key, offset: 20 },
       });
 
@@ -260,10 +266,10 @@ describe('SettingsDialog', () => {
     setViewport(false);
     renderDialog();
     fireEvent.click(screen.getByRole('button', { name: 'Editor' }));
-    const sw = screen.getByRole('switch', { name: 'Alignment Guides' });
+    const sw = screen.getByRole('switch', { name: 'Middle-Mouse Pan' });
     const describedBy = sw.getAttribute('aria-describedby');
     expect(describedBy).toBeTruthy();
-    expect(document.getElementById(describedBy!)?.textContent).toMatch(/snap lines/i);
+    expect(document.getElementById(describedBy!)?.textContent).toMatch(/middle button/i);
   });
 });
 

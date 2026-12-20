@@ -171,7 +171,8 @@ The room's answer is the source; when the room cannot be reached, nothing counts
   change out of view puts the author's chip on the canvas edge, which pans there. Off the canvas the same marks
   apply: liveplanner's cards and sheet cells, and the article paragraphs of livedocuments and liveknowledge. A burst
   of changesets from one agent on a tab is one reveal. With reduced motion the ring or ghost shows still and goes.
-  Settings > Collaborate > Highlight Others' Changes governs it, as it does a person's; nothing else outlines a
+  Settings > Collaborate > Highlight Others' Changes governs it where an app offers it, as it does a person's (livesite's
+  Settings do not: a site tab has no elements to mark); nothing else outlines a
   changeset, so each change is drawn once.
 - **The toast is for a change nobody saw land.** Whether it was seen is decided once per changeset, as it arrives:
   on the tab in view, while the page is visible and live, it was seen, and gets the highlight alone, no toast and so

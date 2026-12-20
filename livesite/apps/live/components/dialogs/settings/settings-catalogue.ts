@@ -1,9 +1,4 @@
 import { DATA_EXPORT_CATEGORY, COOKIE_CHOICE_ROW_TEXT } from '@liveworkspace/settings/account';
-import {
-  readUnusedImageChoice,
-  withUnusedImageChoice,
-  type UnusedImageChoice,
-} from '@liveworkspace/workbench/lib/unused-image-choice';
 import { PLATFORM_SITE } from '@liveworkspace/sites';
 import type { HelpArticleKey } from '@/lib/help-articles';
 import {
@@ -12,27 +7,7 @@ import {
 } from '@liveworkspace/workbench/components/dialogs/HideCursorsSwitch';
 import type { SettingsCategoryId, SettingsIconId } from './settings-icons';
 import type { TelemetryCategory } from '@livesite/api-schema';
-import {
-  autoRebindArrowsEnabled,
-  panelEnabled,
-  type MapSize,
-  type PanelSwitch,
-  type UserPreferences,
-} from '@/lib/user-preferences';
-import { PAGES_TOUR_KINDS, pagesKindSeen } from '@/lib/pages-tour';
-import type { PageKind } from '@livesite/design';
-import {
-  ELEMENT_TOUR_KINDS,
-  elementTourSeen,
-  markElementTourSeen,
-  offerElementTourAgain,
-  type ElementTourKind,
-} from '@/lib/element-tours';
-import {
-  readElementIndicatorStyle,
-  withElementIndicatorStyle,
-  type ElementIndicatorStyle,
-} from '@liveworkspace/workbench/lib/element-indicator-style';
+import { panelEnabled, type PanelSwitch, type UserPreferences } from '@/lib/user-preferences';
 import {
   UI_SCALE_MAX,
   UI_SCALE_MIN,
@@ -46,11 +21,6 @@ import {
   type UiScalePart,
 } from '@liveworkspace/workbench/lib/ui-scale';
 import { setUiScalePreview } from '@liveworkspace/workbench/lib/ui-scale-preview';
-import {
-  readContentsPlacement,
-  withContentsPlacement,
-  type ContentsPlacement,
-} from '@/lib/contents-placement';
 import type { SettingsIllustrationId } from '@liveworkspace/workbench/components/dialogs/settings/settings-illustrations';
 // One email notification switch (docs/specs/014-identity/profile-and-email-notifications.md): only
 // where the deployment sends email AND the reader is signed in, since a guest has no address.
@@ -335,11 +305,7 @@ function uiScalePartRow(
   };
 }
 
-const MINIMAP_DESKTOP_ONLY =
-  'The Map is desktop only, so this has no effect on a phone. Your choice still applies on a larger screen.';
-
-// The Mouse section's rows answer a hover and a middle button, which a phone has neither of, so they are inert there
-// and share this note.
+// The Mouse section's row answers a middle button, which a phone has none of, so it is inert there with this note.
 const MOUSE_DESKTOP_ONLY =
   'A mouse setting, so it has no effect on a phone. Your choice still applies on a larger screen.';
 
@@ -360,187 +326,15 @@ function panelSwitch(
   };
 }
 
-// A tour's switch (docs/specs/007-editor/user-preferences.md "Getting Started"). INVERTED against its stored
-// preference: the switch asks "offer me this tour?", the preference records "already seen". The
-// telemetry tokens still track the PREFERENCE, not the switch, so each dashboard series keeps
-// meaning what it always has: switching ON sets `<tour>Seen` false, which is '<Tour>SeenOff'.
-function tourSwitch(
-  key: TourSeenKey,
-  row: Pick<SettingsToggleRowSpec, 'label' | 'description' | 'helpArticle' | 'keywords' | 'event'>,
-  section = 'Offer Again',
-): SettingsToggleRowSpec {
-  return {
-    kind: 'toggle',
-    key,
-    section,
-    ...row,
-    read: (p) => p[key] !== true,
-    write: (p, v) => ({ ...p, [key]: !v }),
-  };
-}
-
-// A tour of several tracks (lib/tour-tracks.ts): on while any track is still owed. Off answers every track; on
-// forgets those answered. Its telemetry tokens are its seen flag's, as above.
-// One element tour's switch (docs/specs/007-editor/element-tours.md "Settings"), nested under Element Tours: on while
-// its kind is still offered; on forgets its answer, off answers it.
-function elementTourSwitch(
-  kind: ElementTourKind,
-  row: Pick<SettingsToggleRowSpec, 'label' | 'description' | 'helpArticle' | 'keywords' | 'event'>,
-): SettingsToggleRowSpec {
-  return {
-    kind: 'toggle',
-    key: `elementTour-${kind}`,
-    section: ELEMENT_TOURS_SECTION,
-    parent: 'elementToursSeen',
-    ...row,
-    read: (p) => !elementTourSeen(p, kind),
-    write: (p, v) => (v ? offerElementTourAgain(p, kind) : markElementTourSeen(p, kind)),
-  };
-}
-
-// Element tours are called Show Me wherever a person sees them (docs/specs/007-editor/element-tours.md "Naming").
-const ELEMENT_TOURS_SECTION = 'Show Me';
-
-// One page kind's track of the Pages tour (lib/tour-tracks.ts), as its own row nested under Pages Tours, the switch
-// over every kind (docs/specs/007-editor/user-preferences.md "Getting Started"). On while the track is owed; off answers it, on
-// forgets its answer. Each track is named for itself ("Wireframe Tour"). The tour's single seen flag is cleared, so only the
-// answered list speaks for the tracks.
-function pagesTourTrackSwitch(
-  kind: PageKind,
-  row: Pick<SettingsToggleRowSpec, 'label' | 'description' | 'helpArticle' | 'keywords' | 'event'>,
-): SettingsToggleRowSpec {
-  return {
-    kind: 'toggle',
-    key: `pagesTourSeen-${kind}`,
-    section: 'Offer Again',
-    parent: 'pagesTourSeen',
-    ...row,
-    read: (p) => !pagesKindSeen(p, kind),
-    write: (p, v) => {
-      const answered = PAGES_TOUR_KINDS.filter(
-        (k) => pagesKindSeen(p, k) && (v ? k !== kind : true),
-      );
-      return {
-        ...p,
-        pagesTourSeen: false,
-        pagesTourKinds: v ? answered : [...new Set([...answered, kind])],
-      };
-    },
-  };
-}
-
-function tourTracksSwitch(
-  key: 'pagesTourSeen' | 'elementToursSeen',
-  tracksKey: 'pagesTourKinds' | 'elementTourKinds',
-  tracks: readonly string[],
-  owed: (p: UserPreferences) => boolean,
-  row: Pick<SettingsToggleRowSpec, 'label' | 'description' | 'helpArticle' | 'keywords' | 'event'>,
-  section?: string,
-): SettingsToggleRowSpec {
-  return {
-    ...tourSwitch(key, row, section),
-    read: owed,
-    write: (p, v) => {
-      if (!v) return { ...p, [key]: true, [tracksKey]: [...tracks] };
-      const { [tracksKey]: _answered, ...rest } = p;
-      return { ...rest, [key]: false };
-    },
-  };
-}
-
-type TourSeenKey = 'pagesTourSeen' | 'elementToursSeen';
-
 export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
   {
     id: 'editor',
     label: 'Editor',
-    // Pages was its own sub-category (Editor › Pages) until its rows became Editor's Pages section:
-    // its old id still lands here (docs/specs/007-editor/user-preferences.md).
+    // Pages was its own sub-category (Editor › Pages): its old id still lands here
+    // (docs/specs/007-editor/user-preferences.md). A site tab has no canvas tools, elements or Contents, so the fork's
+    // Canvas and Pages rows are not offered; only the mouse's pan is.
     aliases: ['pages'],
     rows: [
-      {
-        kind: 'toggle',
-        key: 'alignmentGuides',
-        keywords: 'snap lines smart guides align',
-        section: 'Canvas',
-        illustration: 'alignmentGuides',
-        label: 'Alignment Guides',
-        description:
-          'Snap lines while you move or resize, so elements line up with their neighbours.',
-        helpArticle: 'alignmentGuides',
-        read: (p) => p.alignmentGuides !== false,
-        write: (p, v) => ({ ...p, alignmentGuides: v }),
-        event: { category: 'UI', on: 'AlignmentGuidesOn', off: 'AlignmentGuidesOff' },
-      },
-      {
-        kind: 'toggle',
-        key: 'autoRebindArrows',
-        keywords: 'connector reattach sticky arrows connections',
-        section: 'Canvas',
-        label: 'Auto-Attach Arrows',
-        description:
-          'After a move, an arrow that cuts through its shape reattaches to the side facing its other end.',
-        helpArticle: 'autoAttachArrows',
-        // On by default (docs/specs/007-editor/user-preferences.md); the editor gates the rebind on this
-        // same helper, so the switch and the behaviour cannot disagree.
-        read: autoRebindArrowsEnabled,
-        write: (p, v) => ({ ...p, autoRebindArrows: v }),
-        event: { category: 'UI', on: 'AutoRebindOn', off: 'AutoRebindOff' },
-      },
-      {
-        // docs/specs/008-canvas/element-indicators.md: how an element shows its link, note,
-        // action and comments.
-        kind: 'choice',
-        key: 'elementIndicatorStyle',
-        keywords:
-          'badges icons note action comment link markers indicators top corner footer metadata chip hide off',
-        section: 'Canvas',
-        label: 'Element Indicators',
-        description:
-          'How an element shows it has comments, an action or other markers: quiet icons at its top, a labelled footer, or nothing.',
-        options: [
-          { id: 'top', label: 'Top' },
-          { id: 'footer', label: 'Footer' },
-          { id: 'off', label: 'Off' },
-        ],
-        read: readElementIndicatorStyle,
-        write: (p, v) => withElementIndicatorStyle(p, v as ElementIndicatorStyle),
-        event: { category: 'UI', changed: 'ElementIndicators' },
-      },
-      {
-        // docs/specs/009-elements/images.md "Deleting an unused picture": one setting in every app, also set by the
-        // offer's Remember My Choice.
-        kind: 'choice',
-        key: 'unusedImageChoice',
-        keywords:
-          'image picture photo delete remove storage gallery unused remember ask keep prompt',
-        section: 'Canvas',
-        label: 'When I Delete an Unused Image',
-        description:
-          'After you delete an image nothing else uses: ask whether to delete it from storage too, always delete it from storage, or always keep it.',
-        options: [
-          { id: 'ask', label: 'Ask Every Time' },
-          { id: 'delete', label: 'Always Delete' },
-          { id: 'keep', label: 'Always Keep' },
-        ],
-        read: readUnusedImageChoice,
-        write: (p, v) => withUnusedImageChoice(p, v as UnusedImageChoice),
-        event: { category: 'UI', changed: 'UnusedImages' },
-      },
-      {
-        kind: 'toggle',
-        key: 'quickAddOnHover',
-        keywords: 'plus menu hover add shortcut',
-        section: 'Mouse',
-        desktopOnly: MOUSE_DESKTOP_ONLY,
-        label: 'Quick-Add on Hover',
-        description:
-          "Opens the selected element's “+” menu as soon as you hover it, instead of on click.",
-        helpArticle: 'quickAddOnHover',
-        read: (p) => p.quickAddOnHover === true,
-        write: (p, v) => ({ ...p, quickAddOnHover: v }),
-        event: { category: 'UI', on: 'QuickAddHoverOn', off: 'QuickAddHoverOff' },
-      },
       {
         kind: 'toggle',
         key: 'middleMousePan',
@@ -549,29 +343,10 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         desktopOnly: MOUSE_DESKTOP_ONLY,
         label: 'Middle-Mouse Pan',
         description:
-          'Hold the middle button and drag to pan, whatever tool is active. Off leaves the button to your browser.',
+          'Hold the middle button and drag to pan the canvas. Off leaves the button to your browser.',
         read: (p) => p.middleMousePan !== false,
         write: (p, v) => ({ ...p, middleMousePan: v }),
         event: { category: 'UI', on: 'MiddleMousePanOn', off: 'MiddleMousePanOff' },
-      },
-      {
-        // Pages mode's own settings, in Editor's Pages section. docs/specs/007-editor/pages-mode.md "Contents": the sidebar's minimise and the
-        // popover's dock button write the same choice.
-        kind: 'choice',
-        key: 'contentsPlacement',
-        keywords:
-          'contents pages page list sidebar side bar left panel filmstrip navigator thumbnails minimise minimize maximise maximize dock button',
-        section: 'Pages',
-        label: 'Contents',
-        description:
-          'Where the list of pages sits on a computer: docked down the left, or tucked into its button. A phone always has the button.',
-        options: [
-          { id: 'sidebar', label: 'Sidebar' },
-          { id: 'button', label: 'Button' },
-        ],
-        read: readContentsPlacement,
-        write: (p, v) => withContentsPlacement(p, v as ContentsPlacement),
-        event: { category: 'UI', changed: 'ContentsPlacement' },
       },
     ],
   },
@@ -694,64 +469,6 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         write: (p, v) => ({ ...p, panelOpacity: v }),
         event: { category: 'UI', changed: 'PanelOpacity' },
       },
-      panelSwitch('quickStylePanelEnabled', {
-        section: 'Quick Style',
-        label: 'Enable Quick Style Sidebar',
-        keywords:
-          'quick style sidebar bar colour color stroke fill width marker highlighter panel toolbar selection enable hide show turn off',
-        description:
-          "The most-used colours, widths and alignments in a sidebar down the canvas's left, for a selected shape or arrow or a marker in hand. Off, they are all in the element's menu.",
-        event: { category: 'UI', on: 'QuickStylePanelOn', off: 'QuickStylePanelOff' },
-      }),
-      {
-        section: 'Map',
-        // The Map's switch, written out rather than a panelSwitch: it keeps its
-        // older key and telemetry tokens so stored choices and the dashboard
-        // carry over the rename from "Show Map".
-        kind: 'toggle',
-        key: 'showMinimap',
-        keywords: 'minimap overview thumbnail navigator birds eye hide show turn off enable',
-        illustration: 'showMinimap',
-        label: 'Enable Map',
-        desktopOnly: MINIMAP_DESKTOP_ONLY,
-        description:
-          'An overview of the whole canvas in the bottom-left corner, once a tab has a few elements. Drag it to move around.',
-        read: (p) => p.showMinimap !== false,
-        write: (p, v) => ({ ...p, showMinimap: v }),
-        event: { category: 'UI', on: 'MinimapOn', off: 'MinimapOff' },
-      },
-      {
-        section: 'Map',
-        kind: 'toggle',
-        key: 'mapDimOutside',
-        parent: 'showMinimap',
-        keywords: 'shade minimap viewport dim',
-        illustration: 'mapDimOutside',
-        label: 'Dim Outside the View',
-        desktopOnly: MINIMAP_DESKTOP_ONLY,
-        description: 'Shades what is off screen, so the part you are looking at stands out.',
-        read: (p) => p.mapDimOutside !== false,
-        write: (p, v) => ({ ...p, mapDimOutside: v }),
-        event: { category: 'UI', on: 'MapDimOn', off: 'MapDimOff' },
-      },
-      {
-        section: 'Map',
-        kind: 'choice',
-        key: 'mapSize',
-        parent: 'showMinimap',
-        keywords: 'minimap height short medium tall',
-        label: 'Map Size',
-        desktopOnly: MINIMAP_DESKTOP_ONLY,
-        description: 'How much of the corner the Map takes up.',
-        options: [
-          { id: 'short', label: 'Short' },
-          { id: 'medium', label: 'Medium' },
-          { id: 'tall', label: 'Tall' },
-        ],
-        read: (p) => p.mapSize ?? 'medium',
-        write: (p, v) => ({ ...p, mapSize: v as MapSize }),
-        event: { category: 'UI', changed: 'MapSize' },
-      },
       panelSwitch('collaboratePanelEnabled', {
         section: 'Collaborate',
         label: 'Enable Collaborate Panel',
@@ -769,19 +486,6 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         keywords:
           'cursors pointers names pills participants collaborators hide show busy session distracting',
         description: HIDE_CURSORS_HINT,
-      },
-      {
-        section: 'Collaborate',
-        kind: 'toggle',
-        key: 'highlightPeerChanges',
-        label: "Highlight Others' Changes",
-        keywords:
-          'highlight changes edits collaborators participants others peers flash ring outline reveal show who changed',
-        description:
-          'Briefly marks what someone else adds, changes or removes, in their colour, so you can see where they are working.',
-        read: (p) => p.highlightPeerChanges !== false,
-        write: (p, v) => ({ ...p, highlightPeerChanges: v }),
-        event: { category: 'UI', on: 'HighlightPeerChangesOn', off: 'HighlightPeerChangesOff' },
       },
     ],
   },
@@ -803,142 +507,14 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
     ],
   },
   {
-    // The guided tours (docs/specs/007-editor/user-preferences.md "Getting Started"), a tour of several tracks one switch per
-    // track ("Wireframe Tour"). A tour starts from the footer's Start Tour button
-    // (docs/specs/007-editor/pages-tour.md "Where it appears"), and its switch turns itself off once taken.
+    // Getting Started (docs/specs/007-editor/user-preferences.md "Getting Started"): livesite has no guided tours (the
+    // fork's Pages, Wireframe and Show Me tours are for its pages and elements, which a site tab has none of), so it
+    // holds Suggest Other Apps alone.
     id: 'tours',
     label: 'Getting Started',
     // Was named Tours: its old place in the panel still lands here.
     aliases: ['/tours'],
-    collapsedSections: [ELEMENT_TOURS_SECTION],
-    sectionNotes: {
-      [ELEMENT_TOURS_SECTION]: {
-        note: 'Select a complex element and press Learn in the bottom bar to see how it works. A switch is on until you have taken its tour.',
-      },
-      'Offer Again': {
-        note: 'Start a tour from the Learn button in the bottom bar, left of Tools: it offers the tour for what you are working on. A switch is on until you have taken its tour; switch one back on and close Settings to take it again now.',
-      },
-    },
     rows: [
-      // The Pages tour: one switch over every kind of page, then each kind's own row beneath it
-      // (docs/specs/007-editor/pages-tour.md).
-      tourTracksSwitch(
-        'pagesTourSeen',
-        'pagesTourKinds',
-        PAGES_TOUR_KINDS,
-        (p) => PAGES_TOUR_KINDS.some((k) => !pagesKindSeen(p, k)),
-        {
-          label: 'Pages Tours',
-          event: { category: 'UI', on: 'PagesTourSeenOff', off: 'PagesTourSeenOn' },
-          keywords: 'tour walkthrough onboarding tutorial pages wireframe site all replay',
-          description: 'Every Pages tour at once: the tours of a site’s pages.',
-          helpArticle: 'pagesTour',
-        },
-      ),
-      pagesTourTrackSwitch('wireframe', {
-        label: 'Wireframe Tour',
-        event: { category: 'UI', on: 'WireframeTourSeenOff', off: 'WireframeTourSeenOn' },
-        keywords: 'tour walkthrough onboarding tutorial pages wireframe screen layout replay',
-        description: 'On a wireframe page: layouts, backgrounds and device.',
-        helpArticle: 'pagesTour',
-      }),
-      // Element tours (docs/specs/007-editor/element-tours.md "Settings"): their own closed section, one switch for
-      // them all over one per toured kind.
-      tourTracksSwitch(
-        'elementToursSeen',
-        'elementTourKinds',
-        ELEMENT_TOUR_KINDS,
-        (p) => ELEMENT_TOUR_KINDS.some((k) => !elementTourSeen(p, k)),
-        {
-          label: 'Show Me on Every Element',
-          event: { category: 'UI', on: 'ElementToursSeenOff', off: 'ElementToursSeenOn' },
-          keywords: 'tour walkthrough tutorial element sankey how to use learn replay',
-          description: 'Every element’s Show Me at once.',
-        },
-        ELEMENT_TOURS_SECTION,
-      ),
-      elementTourSwitch('sankey', {
-        label: 'Sankey Diagram',
-        event: { category: 'UI', on: 'SankeyTourSeenOff', off: 'SankeyTourSeenOn' },
-        keywords: 'tour walkthrough tutorial sankey flows bands nodes leftover replay',
-        description: 'With a Sankey diagram selected.',
-        helpArticle: 'sankeyDiagram',
-      }),
-      elementTourSwitch('layer-stack', {
-        label: 'Layer Stack',
-        event: { category: 'UI', on: 'LayerStackTourSeenOff', off: 'LayerStackTourSeenOn' },
-        keywords: 'tour walkthrough tutorial layer stack layers bands concept rows replay',
-        description: 'With a layer stack selected.',
-        helpArticle: 'conceptGraphics',
-      }),
-      elementTourSwitch('pyramid', {
-        label: 'Pyramid',
-        event: { category: 'UI', on: 'PyramidTourSeenOff', off: 'PyramidTourSeenOn' },
-        keywords: 'tour walkthrough tutorial pyramid tiers triangle inverted concept rows replay',
-        description: 'With a pyramid selected.',
-        helpArticle: 'conceptGraphics',
-      }),
-      elementTourSwitch('funnel', {
-        label: 'Funnel',
-        event: { category: 'UI', on: 'FunnelTourSeenOff', off: 'FunnelTourSeenOn' },
-        keywords:
-          'tour walkthrough tutorial funnel conversion stages bands values concept rows replay',
-        description: 'With a funnel selected.',
-        helpArticle: 'conceptGraphics',
-      }),
-      elementTourSwitch('cycle', {
-        label: 'Cycle',
-        event: { category: 'UI', on: 'CycleTourSeenOff', off: 'CycleTourSeenOn' },
-        keywords:
-          'tour walkthrough tutorial cycle loop ring flywheel pdca steps clockwise flow concept replay',
-        description: 'With a cycle selected.',
-        helpArticle: 'conceptGraphics',
-      }),
-      elementTourSwitch('hub', {
-        label: 'Hub and Spoke',
-        event: { category: 'UI', on: 'HubTourSeenOff', off: 'HubTourSeenOn' },
-        keywords: 'tour walkthrough tutorial hub spoke satellites ecosystem centre concept replay',
-        description: 'With a hub and spoke selected.',
-        helpArticle: 'conceptGraphics',
-      }),
-      elementTourSwitch('onion', {
-        label: 'Onion',
-        event: { category: 'UI', on: 'OnionTourSeenOff', off: 'OnionTourSeenOn' },
-        keywords:
-          'tour walkthrough tutorial onion rings concentric core layers architecture concept replay',
-        description: 'With an onion selected.',
-        helpArticle: 'conceptGraphics',
-      }),
-      elementTourSwitch('chevrons', {
-        label: 'Chevrons',
-        event: { category: 'UI', on: 'ChevronsTourSeenOff', off: 'ChevronsTourSeenOn' },
-        keywords:
-          'tour walkthrough tutorial chevrons chevron process stages pipeline value chain stage bar concept replay',
-        description: 'With a chevron process selected.',
-        helpArticle: 'conceptGraphics',
-      }),
-      elementTourSwitch('timeline', {
-        label: 'Timeline',
-        event: { category: 'UI', on: 'TimelineTourSeenOff', off: 'TimelineTourSeenOn' },
-        keywords:
-          'tour walkthrough tutorial timeline milestones roadmap dates history concept replay',
-        description: 'With a timeline selected.',
-        helpArticle: 'conceptGraphics',
-      }),
-      elementTourSwitch('chart', {
-        label: 'Chart',
-        event: { category: 'UI', on: 'ChartTourSeenOff', off: 'ChartTourSeenOn' },
-        keywords: 'chart pie bar column line area scatter doughnut data graph tour',
-        description: 'With a chart selected.',
-        helpArticle: 'dataElements',
-      }),
-      elementTourSwitch('stack', {
-        label: 'Stack',
-        event: { category: 'UI', on: 'StackTourSeenOff', off: 'StackTourSeenOn' },
-        keywords: 'stack row column grid layout container reflow tour',
-        description: 'With a stack selected.',
-        helpArticle: 'stacks',
-      }),
       // Suggest Other Apps (liveworkspace/docs/specs/016-notifications/suggestions.md "One switch for all"): every
       // app's suggestions at once, the same switch in every app (the `all` scope).
       {

@@ -16,8 +16,8 @@ lets you jump the viewport anywhere with a tap or drag.
   [Contents](../007-editor/pages-mode.md#contents) to find its pages. It stacks with any other panel docked bottom-left rather than hiding
   behind it (the docking layout reflows them).
 - **Enable / disable + reset.** The map's preferences (**Enable Map**, **Dim
-  Outside the View**, **Map Size**) live in the **Settings** dialog
-  ([User preferences](../007-editor/user-preferences.md)), under Panels › Map.
+  Outside the View**, **Map Size**) live in the livedesign fork's **Settings** dialog, under Panels › Map. livesite's
+  Settings do not offer them: a site tab has no elements, so no Map ([User preferences](../007-editor/user-preferences.md)).
 - **Named "Map" everywhere a user reads it**: the panel title, the Settings
   rows and sub-category, and the help centre. "Minimap" survives only in code
   identifiers, stored preference keys (`showMinimap`), telemetry tokens, the

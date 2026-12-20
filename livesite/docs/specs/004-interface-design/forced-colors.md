@@ -15,9 +15,9 @@ opt whole screens out of it.
 A forced palette removes every colour the author chose, so anything that says something **only** with a fill, a
 gradient or a shadow says nothing. Without this spec's rule, in a dark contrast theme:
 
-- Every switch (Settings' Alignment Guides, Auto-Attach Arrows, ...) disappears: a filled track and thumb with no
+- Every switch (Settings' Middle-Mouse Pan, Reduce Motion, ...) disappears: a filled track and thumb with no
   border, both repainted as the page's own Canvas colour.
-- A segmented control (Element Indicators: Top, Footer, Off) and every pressed toggle shows no chosen option.
+- A segmented control (Theme: Light, Dark, System) and every pressed toggle shows no chosen option.
 - Every colour swatch is an empty square, so a colour cannot be picked.
 - Every template preview (the editor's template step, the Explorer, the marketing gallery) is a flat blank box: the
   dark re-lighting veil (`preview-art-tile`) is repainted black and blends the art away.

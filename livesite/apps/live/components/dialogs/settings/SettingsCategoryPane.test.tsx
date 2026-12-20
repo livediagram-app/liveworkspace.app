@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
-// Desktop-only choice options on a phone (docs/specs/007-editor/toolbar-layout.md): Floating is shown but
-// can't be picked, and a note says why. Toolbar works on a phone too. The
-// drawing under a choice row picks an option when clicked, the same rules.
-// A pick is tracked with the option in the type (docs/specs/017-telemetry/telemetry.md).
+// How the Settings pane draws its rows: a desktop-only row on a phone, a targeted section, a switch's telemetry
+// (docs/specs/017-telemetry/telemetry.md).
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -15,6 +13,7 @@ vi.mock('@/lib/telemetry', () => ({ track }));
 
 import { SETTINGS_CATEGORIES } from './settings-catalogue';
 import { SettingsCategoryPane } from './test-pane';
+import type { UserPreferences } from '@/lib/user-preferences';
 
 afterEach(() => {
   cleanup();
@@ -22,64 +21,38 @@ afterEach(() => {
   track.mockClear();
 });
 
-const PANELS = SETTINGS_CATEGORIES.find((c) => c.id === 'panels')!;
-
-function show(onChange = vi.fn(), category = PANELS) {
+function show(
+  onChange: (next: UserPreferences) => void,
+  category: (typeof SETTINGS_CATEGORIES)[number],
+) {
   render(<SettingsCategoryPane category={category} settings={{}} onChange={onChange} />);
   return onChange;
 }
 
-// A whole desktop-only row (the minimap's, docs/specs/008-canvas/minimap.md):
-// a phone never draws the minimap, so its rows are greyed and inert there,
+// A whole desktop-only row (Middle-Mouse Pan): a phone has no middle button, so the row is greyed and inert there,
 // with a note, rather than flipping to no visible effect.
 describe('SettingsCategoryPane desktop-only rows', () => {
-  // The Map's rows are Panels' Map section.
-  const MAP = PANELS;
-  const mapSwitch = () => screen.getByRole('switch', { name: /Enable Map/ });
+  const EDITOR = SETTINGS_CATEGORIES.find((c) => c.id === 'editor')!;
+  const panSwitch = () =>
+    screen.getByRole<HTMLButtonElement>('switch', { name: /Middle-Mouse Pan/ });
 
-  it('greys out Enable Map on a phone, says why, and ignores a tap', () => {
+  it('greys out Middle-Mouse Pan on a phone, says why, and ignores a tap', () => {
     mobile.value = true;
-    const onChange = show(vi.fn(), MAP);
-    expect((mapSwitch() as HTMLButtonElement).disabled).toBe(true);
-    expect(mapSwitch().getAttribute('aria-checked')).toBe('true');
+    const onChange = show(vi.fn(), EDITOR);
+    expect(panSwitch().disabled).toBe(true);
+    expect(panSwitch().getAttribute('aria-checked')).toBe('true');
     expect(
-      screen.getAllByRole('note').some((n) => /Map is desktop only/.test(n.textContent ?? '')),
+      screen.getAllByRole('note').some((n) => /A mouse setting/.test(n.textContent ?? '')),
     ).toBe(true);
-    fireEvent.click(mapSwitch());
+    fireEvent.click(panSwitch());
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('locks the other Map rows on a phone too', () => {
-    mobile.value = true;
-    render(<SettingsCategoryPane category={MAP} settings={{}} onChange={vi.fn()} />);
-    const dim = screen.getByRole<HTMLButtonElement>('switch', { name: /Dim Outside the View/ });
-    expect(dim.disabled).toBe(true);
-    const sizes = screen
-      .getByRole('radiogroup', { name: 'Map Size' })
-      .querySelectorAll<HTMLButtonElement>('[role="radio"]');
-    expect([...sizes].every((b) => b.disabled)).toBe(true);
-  });
-
-  it('leaves Enable Map working on desktop, with no note', () => {
-    const onChange = show(vi.fn(), MAP);
-    expect((mapSwitch() as HTMLButtonElement).disabled).toBe(false);
-    fireEvent.click(mapSwitch());
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ showMinimap: false }));
-  });
-});
-
-describe('SettingsCategoryPane telemetry', () => {
-  // A choice row names the option picked (docs/specs/017-telemetry/telemetry.md).
-  it('tracks which option was picked, not just that it changed', () => {
-    const category = SETTINGS_CATEGORIES.find((c) =>
-      c.rows.some((r) => r.key === 'elementIndicatorStyle'),
-    )!;
-    show(vi.fn(), category);
-    const footer = screen
-      .getByRole('radiogroup', { name: 'Element Indicators' })
-      .querySelector('[role="radio"]:nth-child(2)') as HTMLButtonElement;
-    fireEvent.click(footer);
-    expect(track).toHaveBeenCalledWith('UI', 'Changed', 'ElementIndicatorsFooter');
+  it('leaves Middle-Mouse Pan working on desktop', () => {
+    const onChange = show(vi.fn(), EDITOR);
+    expect(panSwitch().disabled).toBe(false);
+    fireEvent.click(panSwitch());
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ middleMousePan: false }));
   });
 });
 
@@ -107,30 +80,18 @@ describe('SettingsCategoryPane: targeting a section', () => {
   });
 });
 
-// Tours (docs/specs/007-editor/user-preferences.md "Getting Started"): each switch writes its own preference,
-// inverted, and sends its own token.
-describe('SettingsCategoryPane tours', () => {
+// Getting Started (docs/specs/007-editor/user-preferences.md "Getting Started"): livesite has no tours, only
+// Suggest Other Apps, whose switch writes its preference and sends its own token.
+describe('SettingsCategoryPane Getting Started', () => {
   const TOURS = SETTINGS_CATEGORIES.find((c) => c.id === 'tours')!;
 
-  it('turns the Wireframe tour back on', () => {
+  it('turns Suggest Other Apps off', () => {
     const onChange = vi.fn();
-    render(
-      <SettingsCategoryPane
-        category={TOURS}
-        settings={{ pagesTourSeen: true, pagesTourKinds: ['wireframe'] }}
-        onChange={onChange}
-      />,
-    );
-    const wireframe = screen.getByRole('switch', { name: 'Wireframe Tour' });
-    expect(wireframe.getAttribute('aria-checked')).toBe('false');
-    // The shared explanation sits once, under the section heading.
-    expect(screen.getByRole('heading', { name: 'Offer Again' })).toBeTruthy();
-    expect(screen.getAllByText(/Start a tour from the Learn button/)).toHaveLength(1);
-    fireEvent.click(wireframe);
-    expect(track).toHaveBeenCalledWith('UI', 'Toggled', 'WireframeTourSeenOff');
-    expect(onChange).toHaveBeenCalledWith({
-      pagesTourSeen: false,
-      pagesTourKinds: [],
-    });
+    render(<SettingsCategoryPane category={TOURS} settings={{}} onChange={onChange} />);
+    const suggest = screen.getByRole('switch', { name: 'Suggest Other Apps' });
+    expect(suggest.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(suggest);
+    expect(track).toHaveBeenCalledWith('UI', 'Toggled', 'SuggestionsOff');
+    expect(onChange).toHaveBeenCalledWith({ suggestNextApp: false });
   });
 });

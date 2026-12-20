@@ -520,15 +520,13 @@ and the dialog stays as the one complete, browsable index of them.
     you flip things whose effect is on the canvas behind it.
 
   **It is the central place to find every preference.** Categories:
-  **Editor** (a **Canvas** section: alignment guides, auto-attach arrows,
-  element indicators; a **Mouse** section: quick-add on hover, middle-mouse
-  pan; a **Pages** section: Contents, Sidebar or Button; then a **Logo Pages** section: Logo Guides, with Logo
-  Guide Strength and the Guides Shown chips nested under it), **Appearance** (theme, then an **Interface** section:
+  **Editor** (a **Mouse** section: Middle-Mouse Pan, its only row), **Appearance** (theme, then an **Interface** section:
   Button Labels, and UI scale with a slider per part nested under it), **Keyboard**
-  (the Keyboard Shortcuts on/off switch, then the full shortcut catalogue as
-  collapsible groups), **Panels** (panel opacity, then a section per panel: **Quick Style**, **Map** and
-  **Collaborate** (its panel switch, then the device-local Hide Participant Cursors switch, shown only while the tab draws other people's cursors, [Collaborator enhancements](../012-collaboration/collaborator-enhancements.md))),
-  **Accessibility** (reduce motion), **Getting Started** (one switch per guided tour, see **Getting Started** below),
+  (the Keyboard Shortcuts on/off switch, then the site's shortcut list as
+  collapsible groups), **Panels** (panel opacity, then one section, **Collaborate**: its panel switch, then the
+  device-local Hide Participant Cursors switch, shown only while the tab draws other people's cursors,
+  [Collaborator enhancements](../012-collaboration/collaborator-enhancements.md)),
+  **Accessibility** (reduce motion), **Getting Started** (Suggest Other Apps alone, see **Getting Started** below),
   **Explorer** (once its own **Designs** category, id kept: **Automatically Open Explorer** (`autoOpenExplorer`, common, off by default: the homepage opens the Explorer, [one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#opening-on-the-explorer)), **Show Home Banner**, then a **Default Folders** section with one row per
   [default folder](../013-workspace/default-folders.md#settings) entry, with Change and Clear; those are not a
   preference, they read and write the index's placement defaults); Show Home Banner
@@ -537,7 +535,11 @@ and the dialog stays as the one complete, browsable index of them.
   sub-categories **Notifications** (in-editor, plus the seven email preferences) and **API Tokens** (create, view and
   revoke API tokens, see [Public API and tokens §3.6](../015-api/public-api-and-tokens.md#36-management-the-settings-dialogs-api-tokens-category);
   only when sign-in is enabled on the deployment)), **Privacy** (telemetry).
-  Editor leads because it is what most
+  The livedesign fork's other editor rows are not offered: a site tab has no canvas tools or elements, no Pages-mode
+  Contents, no Map (it needs elements), no Quick Style (it needs a shape) and no Learn button, so the fork's
+  **Canvas** rows (Alignment Guides, Auto-Attach Arrows, Element Indicators, When I Delete an Unused Image), Quick-Add
+  on Hover, the **Pages** section's Contents, the **Quick Style** and **Map** sections, Highlight Others' Changes and
+  every tour switch would each be a switch that does nothing there. Editor leads because it is what most
   people came to change; Account and Privacy sit at the end, where the
   account-shaped things belong.
 
@@ -574,9 +576,7 @@ and the dialog stays as the one complete, browsable index of them.
   only here: see **UI placement** below.
 
   A category can hold **sub-categories** (`parent` on the sub-category's
-  spec). **Editor** keeps Pages mode's own settings (Contents and the logo guides) in sections of their own
-  (**Pages**, **Logo Pages**) rather than a sub-category, after the settings that act on the whole canvas (quick-add
-  on hover, alignment guides, auto-attach arrows, middle-mouse pan). (Pages was once the sub-category Editor ›
+  spec). **Editor** has none: it holds Middle-Mouse Pan alone. (Pages was once the sub-category Editor ›
   Pages; its old ids, `pages` and `livesite.app:pages`, are aliases of Editor, so a remembered category or a
   `?settings=pages` link lands on Editor.) A category with no rows is never shown. **Panels** has none either: each panel is a section of it, and the old sub-category ids (`layers`, `quickStyle`, `map`, `collaborate`) are aliases of
   Panels, so `?settings=map` still lands there (and `?settings=layers`, though Layers has no section since its panel
@@ -598,14 +598,10 @@ and the dialog stays as the one complete, browsable index of them.
   under Account (id `data`) holding one stand-in row, "Sign in to download your data." with the **Sign In** link, as
   for API Tokens. A workbench has neither.
 
-  Panels holds Panel Opacity, then a section per panel,
-  Quick Style, Map, then Collaborate. Each section opens with that panel's **Enable
-  switch** ("Enable Map",
-  "Enable Collaborate Panel", "Enable Quick Style Sidebar"; see the panel
-  switches in the data model). The panel's other rows nest beneath the
-  switch (`parent`) and are offered only while it is on: a setting for a
-  panel you have turned off has nothing to act on. The Map's switch keeps its stored key
-  (`showMinimap`) and its telemetry tokens, only its label changed. A parent's sub-categories follow it directly in the catalogue. In the
+  Panels holds Panel Opacity, then a section per panel: in livesite only Collaborate, which opens with that panel's
+  **Enable switch** ("Enable Collaborate Panel"; see the panel switches in the data model), then Hide Participant
+  Cursors. A panel row nested beneath its switch (`parent`) would be offered only while it is on, since a setting
+  for a panel you have turned off has nothing to act on; livesite has no such row now. A parent's sub-categories follow it directly in the catalogue. In the
   list the parent is an **accordion**: its sub-categories sit indented beneath
   it only while it is expanded, so they do not take up the list all the time.
   It starts collapsed. On desktop, clicking the parent opens its own pane and
@@ -646,7 +642,7 @@ and the dialog stays as the one complete, browsable index of them.
   A row nested under a parent row (`parent`) renders inside the same card,
   indented and faintly tinted, beneath it. What every row of a section shares
   is said **once**, in a **section note** under its heading (`sectionNotes` on
-  the category: Designs' Default Folders, the Tours' Offer Again), not
+  the category: Designs' Default Folders), not
   repeated under each row. A row reused outside a group (`SettingsRow`) draws the same cell inside a card of its
   own.
 
@@ -665,8 +661,8 @@ and the dialog stays as the one complete, browsable index of them.
 
   Settings whose effect is **visual** carry a small **before/after
   illustration** drawn from the real editor, which **rings the state
-  currently in force** so the picture doubles as a readout: the minimap,
-  alignment guides, and the minimap's dimming.
+  currently in force** so the picture doubles as a readout. (The fork's were the minimap, alignment guides and the
+  minimap's dimming, none of which livesite offers.)
 
   Pick-one settings whose options LOOK different draw **one picture per
   option** instead, side by side with no arrow, the one in force ringed
@@ -688,42 +684,23 @@ and the dialog stays as the one complete, browsable index of them.
   note to show). On a phone-sized viewport the row stays visible, greyed,
   showing its stored value, but its control (and its illustration) takes no
   input, and the note says why; the stored value is untouched, so it still
-  applies on a desktop. The Map's rows (Enable Map, Dim Outside the View,
-  Map Size) are desktop only: a phone never draws the Map
-  ([Minimap](../008-canvas/minimap.md)), so flipping them there did nothing
-  and read as broken. So are the Mouse section's (Quick-Add on Hover, Middle-Mouse
-  Pan): a phone has no hover and no middle button.
+  applies on a desktop. The Mouse section's Middle-Mouse Pan is desktop only: a phone has no middle button, so
+  flipping it there would do nothing and read as broken. So is Button Labels (a phone always shows icons alone).
 
-  **Getting Started** is a category of its own: **Pages Tours** (over **Wireframe Tour**, **Logo Tour** and **Photo Tour**), with a line saying where it runs and a **Learn More** to its article, under
-  one **Offer Again** section note. No tour offers itself: every tour is started from the footer's
-  **Learn** button, left of Tools, and leaves it once taken until its switch here is turned back on ([Pages tour](pages-tour.md)).
-  These rows record which tours have been taken; switching a Pages track back on and closing Settings starts the Pages
-  tour when it is on offer right now. (The note's words, and the Show Me section's, say tours offer themselves once; none
-  does.) A tour is not an accessibility setting, so the rows are not under Accessibility. Every switch is inverted: on means "not taken yet", the
-  preference records "already seen", and its telemetry tokens still describe the PREFERENCE (switching on is
-  `...SeenOff`), so each dashboard series keeps its meaning.
-
-  The Pages tour is a tour of several tracks (`../packages/workbench/src/lib/tour-tracks.ts`), one per page kind
-  ([Pages tour](pages-tour.md)): **Pages Tours** is one switch over all of them (`tourTracksSwitch`, key
-  `pagesTourSeen`: on while any track is untaken, off marks every track taken, on forgets every record), and each track
-  has its own row nested beneath it, named for itself (`tourTrackSwitch`). A track's row is on while its track is
-  untaken; off adds its kind to `pagesTourKinds`, on removes it alone, and both clear the single `pagesTourSeen`,
-  so only the list speaks for the tracks. The old single flag `pagesTourSeen` counts no track on its own.
-
-  Below the Pages tours, **Show Me** (element tours, named Show Me in the interface) is its own section, a closed
-  accordion naming how many are on ([Element tours](element-tours.md#settings)): **Show Me on Every Element**, built
-  as Pages Tours is (`tourTracksSwitch`) against `elementToursSeen` and `elementTourKinds`, with one switch per toured
-  kind nested under it, named for the element (**Sankey Diagram**). Element tours
-  need no relaunch: switched back on, the Learn button offers one whenever its element is selected. A category may mark any section
-  closed this way (`collapsedSections`); Settings opened on one of its rows opens it.
+  **Getting Started** is a category of its own, and in livesite it holds **Suggest Other Apps** alone (its
+  **Suggestions** section). The fork's tours (Pages Tours over its Wireframe, Logo and Photo tracks, and the closed
+  **Show Me** section of element tours with Show Me on Every Element over a switch per element) are not offered: they
+  tour a design's pages and elements and start from the footer's Learn button, and a site tab has none of those. With
+  them went the category's **Offer Again** section note and its closed section, so no livesite category uses
+  `collapsedSections` today. The tour preferences (`pagesTourSeen`, `pagesTourKinds`, `elementToursSeen`,
+  `elementTourKinds`) stay in the data model, unread by Settings.
 
   **Toggle groups.** Several related switches that share one description are
   one `toggleGroup` row: the label and description over a row of **chips**, one
   per switch, ticked and tinted while on, each its own preference with its own
   telemetry. Chips rather than a grid of switches, so short names fit without
-  truncating. **Guides Shown** (one chip per logo guide) is the one
-  today; six near-identical rows each saying "Shows the X among a logo page's
-  construction guides" read as clutter.
+  truncating. livesite has none today: the fork's one, **Guides Shown** (one chip per logo guide), belongs to logo
+  pages, which a site tab does not have.
 
   **Button Labels** (Appearance › Interface, `dockButtonNames`, on by default)
   names the editor's bottom buttons beside their icons: the footer bar's Tools (Settings
@@ -824,20 +801,18 @@ and the dialog stays as the one complete, browsable index of them.
   out entirely rather than becoming a row that pushes a blank pane.
 
   A row may have a **parent** row: its children render directly beneath it,
-  indented, as one group named "<parent label> settings" (Show Me on Every
-  Element's switch per kind). A child whose parent is not
+  indented, as one group named "<parent label> settings" (UI Scale's slider per part). A child whose parent is not
   among the rows shown (a search match) renders on its own.
 
   (Element add is a single always-on tap-or-drag gesture with no setting, see
   [Canvas and palette](../008-canvas/canvas-and-palette.md).) The
   **Editor** group holds `middleMousePan` (default on): holding the
-  middle mouse button drags the canvas in both axes from anywhere, over
-  empty space or elements, whatever tool is active; off leaves the middle
-  button to the browser. The
+  middle mouse button drags the canvas in both axes from anywhere; off leaves the middle
+  button to the browser. It is Editor's only row. The
   **Keyboard** group holds the **Keyboard Shortcuts** switch, which is
   per-device (localStorage, not `UserPreferences`) so shortcuts can be on at
   a full keyboard and off on a tablet. Below it, the shortcut
-  catalogue renders as collapsible groups. Its first group is **In Every App** (Search & Commands, Undo, Redo), the one section every liveworkspace editor lists word for word from `@liveworkspace/workbench/lib/shortcut-sections` ([Action parity](../../../../liveworkspace/docs/specs/022-interface-design/action-parity.md)); this app's own keys follow it. The
+  catalogue renders as collapsible groups. Its first group is **In Every App** (Search & Commands, Undo, Redo), the one section every liveworkspace editor lists word for word from `@liveworkspace/workbench/lib/shortcut-sections` ([Action parity](../../../../liveworkspace/docs/specs/022-interface-design/action-parity.md)); this app's own keys follow it: **Site** (type into the selected words, step out, delete, move up and down, duplicate the section, shuffle the look) and **Navigate** (zoom, zoom to fit, pan, Zen mode, next region), from `components/dialogs/shortcut-sections.ts`. A site tab has no canvas tools or elements, so the fork's tool, shape, align and element keys are off there and not listed. The
   Notifications group holds `notificationsEnabled`, whose description
   notes that errors are always shown regardless. The
   Accessibility group holds `reduceMotion`, noting the OS setting is

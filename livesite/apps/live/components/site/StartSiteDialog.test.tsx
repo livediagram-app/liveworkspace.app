@@ -45,7 +45,7 @@ beforeEach(() => {
   host.made = [];
   host.closed = [];
   host.send = null;
-  window.matchMedia = ((q: string) => ({
+  window.matchMedia ??= ((q: string) => ({
     matches: false,
     media: q,
     addEventListener: () => {},

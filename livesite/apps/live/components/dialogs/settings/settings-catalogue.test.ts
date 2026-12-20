@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { HELP_ARTICLES } from '@/lib/help-articles';
 import { SETTINGS_CATEGORIES, settingsCategoryPath, visibleCategories } from './settings-catalogue';
-import { TELEMETRY_TYPE_PATTERN, upgradeLegacyPreferences } from '@livesite/api-schema';
+import { TELEMETRY_TYPE_PATTERN } from '@livesite/api-schema';
 import type { SettingsRowSpec } from './settings-catalogue';
-import { autoRebindArrowsEnabled, type UserPreferences } from '@/lib/user-preferences';
+import type { UserPreferences } from '@/lib/user-preferences';
 
 const ALL_ROWS = SETTINGS_CATEGORIES.flatMap((c) => c.rows);
 const TOGGLES = ALL_ROWS.filter((r) => r.kind === 'toggle');
-// The switches inside toggle groups (the tours): each its own preference, checked like a toggle row's.
+// The switches inside toggle groups, if any: each its own preference, checked like a toggle row's.
 const GROUP_TOGGLES = ALL_ROWS.flatMap((r) => (r.kind === 'toggleGroup' ? r.toggles : []));
-const SWITCHES = [...TOGGLES, ...GROUP_TOGGLES];
 const CHOICES = ALL_ROWS.filter((r) => r.kind === 'choice');
 const SLIDERS = ALL_ROWS.filter((r) => r.kind === 'slider');
 const BOTH_CONTEXTS = [
@@ -29,32 +28,32 @@ function tokensOf(row: SettingsRowSpec): string[] {
 }
 
 describe('settings catalogue', () => {
-  it('shows Auto-Attach Arrows in the state the editor actually runs', () => {
-    // A fresh profile has the feature OFF; the switch has to say so, or the
-    // first click flips a switch that looked on to the off it already was.
-    const row = TOGGLES.find((r) => r.key === 'autoRebindArrows')!;
-    for (const prefs of [{}, { autoRebindArrows: true }, { autoRebindArrows: false }]) {
-      expect(row.read(prefs as UserPreferences)).toBe(autoRebindArrowsEnabled(prefs));
-    }
+  it("still lands Pages' old category id on Editor", () => {
+    // Pages was its own category until its rows joined Editor: a remembered category or a `?settings=pages` link
+    // still opens Editor, though a site tab offers none of the fork's Pages rows.
+    expect(SETTINGS_CATEGORIES.some((c) => (c.id as string) === 'pages')).toBe(false);
+    expect(SETTINGS_CATEGORIES.find((c) => c.id === 'editor')!.aliases).toEqual(['pages']);
   });
 
-  it("offers where Pages mode's Contents sits, the sidebar until chosen otherwise", () => {
-    // docs/specs/007-editor/pages-mode.md "Contents": the sidebar by default, the button by choice, in Editor's Pages
-    // section. Pages' old category id still lands on Editor (a remembered category, a `?settings=pages` link).
-    expect(SETTINGS_CATEGORIES.some((c) => (c.id as string) === 'pages')).toBe(false);
-    const editor = SETTINGS_CATEGORIES.find((c) => c.id === 'editor')!;
-    expect(editor.aliases).toEqual(['pages']);
-    const row = editor.rows.find((r) => r.key === 'contentsPlacement');
-    if (row?.kind !== 'choice') throw new Error('no Contents choice row');
-    expect(row.section).toBe('Pages');
-    expect(row.label).toBe('Contents');
-    expect(row.options.map((o) => [o.id, o.label])).toEqual([
-      ['sidebar', 'Sidebar'],
-      ['button', 'Button'],
-    ]);
-    expect(row.read({})).toBe('sidebar');
-    expect(row.write({}, 'button')).toEqual({ contentsPlacement: 'button' });
-    expect(row.event).toEqual({ category: 'UI', changed: 'ContentsPlacement' });
+  it('offers none of the fork rows a site tab has nothing for', () => {
+    // A site tab has no canvas tools, elements, Pages-mode Contents, Map, Quick Style or tours, so none of these rows.
+    const removed = [
+      'alignmentGuides',
+      'autoRebindArrows',
+      'elementIndicatorStyle',
+      'unusedImageChoice',
+      'quickAddOnHover',
+      'contentsPlacement',
+      'quickStylePanelEnabled',
+      'showMinimap',
+      'mapDimOutside',
+      'mapSize',
+      'highlightPeerChanges',
+      'pagesTourSeen',
+      'elementToursSeen',
+    ];
+    const keys = [...ALL_ROWS.map((r) => r.key), ...GROUP_TOGGLES.map((t) => t.key)];
+    for (const key of removed) expect(keys, key).not.toContain(key);
   });
 
   it('round-trips every toggle through read/write in both directions', () => {
@@ -82,91 +81,27 @@ describe('settings catalogue', () => {
     }
   });
 
-  it('gives the Pages tour track its own row, named for itself', () => {
-    // docs/specs/007-editor/pages-tour.md: each kind of page its own tour, never "Pages Tour".
-    const wireframe = SWITCHES.find((r) => r.key === 'pagesTourSeen-wireframe')!;
-    expect(wireframe.label).toBe('Wireframe Tour');
-    expect(wireframe.read({ pagesTourKinds: ['wireframe'] })).toBe(false);
-    expect(wireframe.read({})).toBe(true);
-    // On forgets the track; off answers it.
-    expect(wireframe.write({ pagesTourKinds: ['wireframe'] }, true)).toEqual({
-      pagesTourSeen: false,
-      pagesTourKinds: [],
-    });
-    expect(wireframe.write({}, false)).toEqual({
-      pagesTourSeen: false,
-      pagesTourKinds: ['wireframe'],
-    });
-    expect(wireframe.event.on).toBe('WireframeTourSeenOff');
-  });
-
-  it('keeps the track answered for someone who had Power user mode on, until it is back on', () => {
-    // docs/specs/007-editor/power-user-mode.md "What happens to stored preferences": the blob as it is read.
-    const power = upgradeLegacyPreferences({ powerUserMode: true, pagesTourSeen: true });
-    const wireframe = SWITCHES.find((r) => r.key === 'pagesTourSeen-wireframe')!;
-    expect(wireframe.read(power)).toBe(false);
-    expect(wireframe.read(wireframe.write(power, true))).toBe(true);
-  });
-
-  // docs/specs/007-editor/user-preferences.md "Getting Started": a category of its own, one switch per tour in
-  // the order the tours come.
-  it('gives the tours a category of their own, a switch each with its own article', () => {
+  // docs/specs/007-editor/user-preferences.md "Getting Started": livesite has no tours, so it holds Suggest Other Apps
+  // alone, with no tour section or note.
+  it('keeps Getting Started to Suggest Other Apps, tracked as it always has', () => {
     const tours = SETTINGS_CATEGORIES.find((c) => c.id === 'tours')!;
-    expect(tours.rows.map((r) => [r.key, r.kind, r.label, r.helpArticle])).toEqual([
-      // A tour of several tracks: one switch over them all, then each track's own row beneath it.
-      ['pagesTourSeen', 'toggle', 'Pages Tours', 'pagesTour'],
-      ['pagesTourSeen-wireframe', 'toggle', 'Wireframe Tour', 'pagesTour'],
-      // Element tours (docs/specs/007-editor/element-tours.md): one switch over them all, then one per element,
-      // linking that element's article.
-      ['elementToursSeen', 'toggle', 'Show Me on Every Element', undefined],
-      ['elementTour-sankey', 'toggle', 'Sankey Diagram', 'sankeyDiagram'],
-      ['elementTour-layer-stack', 'toggle', 'Layer Stack', 'conceptGraphics'],
-      ['elementTour-pyramid', 'toggle', 'Pyramid', 'conceptGraphics'],
-      ['elementTour-funnel', 'toggle', 'Funnel', 'conceptGraphics'],
-      ['elementTour-cycle', 'toggle', 'Cycle', 'conceptGraphics'],
-      ['elementTour-hub', 'toggle', 'Hub and Spoke', 'conceptGraphics'],
-      ['elementTour-onion', 'toggle', 'Onion', 'conceptGraphics'],
-      ['elementTour-chevrons', 'toggle', 'Chevrons', 'conceptGraphics'],
-      ['elementTour-timeline', 'toggle', 'Timeline', 'conceptGraphics'],
-      ['elementTour-chart', 'toggle', 'Chart', 'dataElements'],
-      ['elementTour-stack', 'toggle', 'Stack', 'stacks'],
-      ['suggestNextApp', 'toggle', 'Suggest Other Apps', undefined],
+    expect(tours.label).toBe('Getting Started');
+    expect(tours.rows.map((r) => [r.key, r.kind, r.label])).toEqual([
+      ['suggestNextApp', 'toggle', 'Suggest Other Apps'],
     ]);
-    // One shared explanation under the section heading, not one per row.
-    expect(tours.sectionNotes?.['Offer Again']?.note).toMatch(/close Settings/);
-    const accessibility = SETTINGS_CATEGORIES.find((c) => c.id === 'accessibility')!;
-    expect(accessibility.rows.some((r) => r.key.toLowerCase().includes('tour'))).toBe(false);
+    const row = tours.rows[0]!;
+    if (row.kind !== 'toggle') throw new Error('Suggest Other Apps is not a toggle');
+    expect([row.event.on, row.event.off]).toEqual(['SuggestionsOn', 'SuggestionsOff']);
+    expect(tours.sectionNotes).toBeUndefined();
+    expect(tours.collapsedSections).toBeUndefined();
   });
 
-  it('tracks each tour switch against its preference, as it always has', () => {
-    const tours = SETTINGS_CATEGORIES.find((c) => c.id === 'tours')!;
-    expect(tours.rows.map((r) => (r.kind === 'toggle' ? [r.event.on, r.event.off] : null))).toEqual(
-      [
-        ['PagesTourSeenOff', 'PagesTourSeenOn'],
-        ['WireframeTourSeenOff', 'WireframeTourSeenOn'],
-        ['ElementToursSeenOff', 'ElementToursSeenOn'],
-        ['SankeyTourSeenOff', 'SankeyTourSeenOn'],
-        ['LayerStackTourSeenOff', 'LayerStackTourSeenOn'],
-        ['PyramidTourSeenOff', 'PyramidTourSeenOn'],
-        ['FunnelTourSeenOff', 'FunnelTourSeenOn'],
-        ['CycleTourSeenOff', 'CycleTourSeenOn'],
-        ['HubTourSeenOff', 'HubTourSeenOn'],
-        ['OnionTourSeenOff', 'OnionTourSeenOn'],
-        ['ChevronsTourSeenOff', 'ChevronsTourSeenOn'],
-        ['TimelineTourSeenOff', 'TimelineTourSeenOn'],
-        ['ChartTourSeenOff', 'ChartTourSeenOn'],
-        ['StackTourSeenOff', 'StackTourSeenOn'],
-        ['SuggestionsOn', 'SuggestionsOff'],
-      ],
-    );
-  });
-
-  // A phone has no hover and no middle button: the Mouse section's rows are inert there, as the Map's are.
+  // A phone has no middle button: the Mouse section's row is inert there.
   it('makes the Mouse section desktop only', () => {
     const rows = SETTINGS_CATEGORIES.flatMap((c) => c.rows).filter(
       (r) => 'section' in r && r.section === 'Mouse',
     );
-    expect(rows.map((r) => r.key)).toEqual(['quickAddOnHover', 'middleMousePan']);
+    expect(rows.map((r) => r.key)).toEqual(['middleMousePan']);
     for (const row of rows) expect(row.desktopOnly).toMatch(/A mouse setting/);
   });
 
@@ -208,32 +143,13 @@ describe('settings catalogue', () => {
   });
 
   it('writes only its own key, so one switch never moves another', () => {
-    const before: UserPreferences = { alignmentGuides: false, telemetryEnabled: false };
-    // A tour of several tracks also writes its answered list (lib/tour-tracks.ts).
-    const own: Record<string, string[]> = {
-      // A tour track's row writes the answered list and clears the tour's single flag (lib/tour-tracks.ts).
-      pagesTourSeen: ['pagesTourSeen', 'pagesTourKinds'],
-      'pagesTourSeen-wireframe': ['pagesTourSeen', 'pagesTourKinds'],
-      elementToursSeen: ['elementToursSeen', 'elementTourKinds'],
-      // One element's tour writes the answered list alone (lib/element-tours.ts).
-      'elementTour-sankey': ['elementTourKinds'],
-      'elementTour-layer-stack': ['elementTourKinds'],
-      'elementTour-pyramid': ['elementTourKinds'],
-      'elementTour-funnel': ['elementTourKinds'],
-      'elementTour-cycle': ['elementTourKinds'],
-      'elementTour-hub': ['elementTourKinds'],
-      'elementTour-onion': ['elementTourKinds'],
-      'elementTour-timeline': ['elementTourKinds'],
-      'elementTour-chevrons': ['elementTourKinds'],
-      'elementTour-chart': ['elementTourKinds'],
-      'elementTour-stack': ['elementTourKinds'],
-    };
+    const before: UserPreferences = { middleMousePan: false, telemetryEnabled: false };
     for (const row of TOGGLES) {
       const after = row.write(before, !row.read(before));
       const changed = Object.keys({ ...before, ...after }).filter(
         (k) => before[k as keyof UserPreferences] !== after[k as keyof UserPreferences],
       );
-      expect(changed, row.key).toEqual(own[row.key] ?? [row.key]);
+      expect(changed, row.key).toEqual([row.key]);
     }
   });
 
@@ -377,57 +293,31 @@ describe('settings sub-categories', () => {
     expect(SETTINGS_CATEGORIES.some((c) => (c.id as string) === 'presenting')).toBe(false);
   });
 
-  it("keeps Editor's settings on Editor, Pages mode's own in its Pages section", () => {
+  it("keeps Editor to the mouse's pan, the one editor row a site tab uses", () => {
     const rows = SETTINGS_CATEGORIES.find((c) => c.id === 'editor')!.rows;
-    expect(rows.map((r) => [r.key, r.section])).toEqual([
-      ['alignmentGuides', 'Canvas'],
-      ['autoRebindArrows', 'Canvas'],
-      ['elementIndicatorStyle', 'Canvas'],
-      ['unusedImageChoice', 'Canvas'],
-      ['quickAddOnHover', 'Mouse'],
-      ['middleMousePan', 'Mouse'],
-      ['contentsPlacement', 'Pages'],
-    ]);
+    expect(rows.map((r) => [r.key, r.section])).toEqual([['middleMousePan', 'Mouse']]);
   });
 
   it('files each panel as a section of Panels, after Panel Opacity', () => {
     expect(SETTINGS_CATEGORIES.filter((c) => c.parent === 'panels')).toEqual([]);
     const panels = SETTINGS_CATEGORIES.find((c) => c.id === 'panels')!;
     expect(panels.rows[0]!.key).toBe('panelOpacity');
-    expect([...new Set(panels.rows.slice(1).map((r) => r.section))]).toEqual([
-      'Quick Style',
-      'Map',
-      'Collaborate',
+    expect(panels.rows.slice(1).map((r) => [r.key, r.section])).toEqual([
+      ['collaboratePanelEnabled', 'Collaborate'],
+      ['hideCursors', 'Collaborate'],
     ]);
     // Their old sub-category ids still land on Panels, the retired Layers panel's too
     // (docs/specs/006-design/layers.md "Retired: the Layers panel").
     expect(panels.aliases).toEqual(['layers', 'quickStyle', 'map', 'collaborate']);
   });
 
-  it('opens every panel section with its Enable switch, on by default', () => {
+  it('opens the Collaborate section with its Enable switch, on by default', () => {
     const panels = SETTINGS_CATEGORIES.find((c) => c.id === 'panels')!;
-    const switches: Record<string, [string, string]> = {
-      'Quick Style': ['quickStylePanelEnabled', 'Enable Quick Style Sidebar'],
-      Map: ['showMinimap', 'Enable Map'],
-      Collaborate: ['collaboratePanelEnabled', 'Enable Collaborate Panel'],
-    };
-    for (const [section, [key, label]] of Object.entries(switches)) {
-      const row = panels.rows.find((r) => r.section === section)!;
-      expect([row.key, row.label]).toEqual([key, label]);
-      if (row.kind !== 'toggle') throw new Error(`${key} is not a toggle`);
-      expect(row.read({})).toBe(true);
-      expect(row.write({}, false)).toEqual({ [key]: false });
-    }
-  });
-
-  it("offers a panel's other rows only while its Enable switch is on", () => {
-    const rows = (section: string, preferences: UserPreferences) =>
-      visibleCategories({ emailEnabled: false, signedIn: false, preferences })
-        .find((c) => c.id === 'panels')!
-        .rows.filter((r) => r.section === section)
-        .map((r) => r.key);
-    expect(rows('Map', { showMinimap: false })).toEqual(['showMinimap']);
-    expect(rows('Map', {})).toEqual(['showMinimap', 'mapDimOutside', 'mapSize']);
+    const row = panels.rows.find((r) => r.section === 'Collaborate')!;
+    expect([row.key, row.label]).toEqual(['collaboratePanelEnabled', 'Enable Collaborate Panel']);
+    if (row.kind !== 'toggle') throw new Error('collaboratePanelEnabled is not a toggle');
+    expect(row.read({})).toBe(true);
+    expect(row.write({}, false)).toEqual({ collaboratePanelEnabled: false });
   });
 
   it('names a sub-category by its path', () => {
