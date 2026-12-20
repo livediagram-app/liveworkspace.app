@@ -3,7 +3,12 @@ import { lucideArrowRight } from '@liveworkspace/icons/lucide';
 import { buttonClassName, ButtonContent, lucideGlyph } from '@liveworkspace/ui';
 import { BAND_CARD, BAND_SECTION, BAND_TITLE } from '../lib/band-classes';
 import { EYEBROW } from '../lib/eyebrow';
-import { TEMPLATES_PATH, categoryAnchor, type TemplatePage } from '../lib/template-pages';
+import {
+  TEMPLATES_PATH,
+  categoryAnchor,
+  type TemplatePage,
+  type TemplatePictureOf,
+} from '../lib/template-pages';
 import { ClosingCta, type ClosingBrand } from './ClosingCta';
 import { CtaLink } from './CtaLink';
 import { PageHero } from './PageHero';
@@ -38,6 +43,8 @@ export function TemplateDetail({
   closingLead,
   closing,
   comparison,
+  pictureOf,
+  inside,
 }: {
   page: TemplatePage;
   related: readonly TemplatePage[];
@@ -57,6 +64,11 @@ export function TemplateDetail({
   /** The product's closing band (its colour, eyebrow and checks), the one its landing page ends on. */
   closing: ClosingBrand;
   comparison?: TemplateComparison | null;
+  /** The templates' photographs, for a product whose templates are pictured rather than drawn: the hero's `Preview`
+   *  then stands on a plain plate (never re-lit in dark), and every other picture is the photograph. */
+  pictureOf?: TemplatePictureOf;
+  /** What the template holds, after About (livesite's pages and sections). */
+  inside?: ReactNode;
 }) {
   const category = page.categories[0];
   return (
@@ -78,9 +90,13 @@ export function TemplateDetail({
         lede={page.line}
         art={
           <div className={`preview-motion-host p-3 ${BAND_CARD} shadow-sm`}>
-            <div className="preview-art-tile preview-motion flex aspect-[8/5] items-center justify-center rounded-xl bg-slate-50 p-6 [&>svg]:h-full [&>svg]:w-full">
+            {pictureOf ? (
               <Preview kind={page.kind} />
-            </div>
+            ) : (
+              <div className="preview-art-tile preview-motion flex aspect-[8/5] items-center justify-center rounded-xl bg-slate-50 p-6 [&>svg]:h-full [&>svg]:w-full">
+                <Preview kind={page.kind} />
+              </div>
+            )}
           </div>
         }
       >
@@ -98,7 +114,15 @@ export function TemplateDetail({
         </div>
       </PageHero>
 
-      <TemplateAbout page={page} product={product} steps={steps} comparison={comparison} />
+      <TemplateAbout
+        page={page}
+        product={product}
+        steps={steps}
+        comparison={comparison}
+        picture={pictureOf?.(page.kind)}
+      />
+
+      {inside}
 
       {related.length > 0 ? (
         <section aria-labelledby="template-related-title" className={BAND_SECTION}>
@@ -121,7 +145,7 @@ export function TemplateDetail({
             <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
               {related.map((t) => (
                 <li key={t.kind}>
-                  <TemplateTile page={t} />
+                  <TemplateTile page={t} picture={pictureOf?.(t.kind)} />
                 </li>
               ))}
             </ul>
@@ -137,7 +161,7 @@ export function TemplateDetail({
         lead={closingLead}
         primary={{ href: closingHref, label: 'Use this template' }}
         secondary={{ href: TEMPLATES_PATH, label: 'All templates' }}
-        art={<TemplatePreviewPlate kind={page.kind} />}
+        art={<TemplatePreviewPlate kind={page.kind} picture={pictureOf?.(page.kind)} />}
       />
     </>
   );

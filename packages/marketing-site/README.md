@@ -17,6 +17,8 @@ packages/marketing-site/src
 │  ├─ TemplatesHub.tsx, TemplateDetail.tsx, TemplateTile.tsx
 │  │                            the template pages: the /templates hub and one page per template
 │  │                            (/templates/<kind>), each tile a link to a template's page
+│  │                            (`pictureOf`: a product whose templates are photographs, livesite's,
+│  │                            shows them as they are, never re-lit; `inside`: what one holds)
 │  ├─ privacy/                  the landing page's Privacy band (PrivacySection, handed the product's
 │  │                            promises) and its art (PrivacyArt; DataIsYoursArt takes the work's noun)
 │  ├─ feature-art/              what every product's card art draws from: shared (Frame, colours, the

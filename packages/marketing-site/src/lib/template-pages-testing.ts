@@ -31,8 +31,9 @@ export function describeTemplatePages(f: {
   copy: Readonly<Record<string, TemplatePageCopy>>;
   /** The product's whole sitemap. */
   sitemap: () => readonly { url: string }[];
-  /** The product's preview, which the preview.svg route and the social card write out with svgMarkup. */
-  Preview: ComponentType<{ kind: string }>;
+  /** The product's preview, which the preview.svg route and the social card write out with svgMarkup. None for a
+   *  product whose templates are photographs (TemplatePicture), which has no drawing to write out. */
+  Preview?: ComponentType<{ kind: string }>;
   /** The theme colours its previews use (`var(--color-brand-50)`), written into the files; none when they use none. */
   colours?: PreviewColours;
   /** The product's theme.css, whose light `@theme` block the colours must match. */
@@ -89,27 +90,31 @@ export function describeTemplatePages(f: {
       }
     });
 
-    it("writes every template's picture as React would, for its preview.svg and its social card", () => {
-      for (const p of f.pages) {
-        const element = createElement(f.Preview, { kind: p.kind });
-        const markup = svgMarkup(element);
-        expect(markup.startsWith('<svg'), p.kind).toBe(true);
-        expect(markup, p.kind).toBe(renderToStaticMarkup(element));
-      }
-    });
+    // Drawn previews only: a product of photographs writes no drawing out.
+    const Preview = f.Preview;
+    if (Preview) {
+      it("writes every template's picture as React would, for its preview.svg and its social card", () => {
+        for (const p of f.pages) {
+          const element = createElement(Preview, { kind: p.kind });
+          const markup = svgMarkup(element);
+          expect(markup.startsWith('<svg'), p.kind).toBe(true);
+          expect(markup, p.kind).toBe(renderToStaticMarkup(element));
+        }
+      });
 
-    it('leaves no theme variable in a written-out picture, which would paint black', () => {
-      for (const p of f.pages) {
-        expect(templatePreviewSvg(f.Preview, p.kind, f.colours), p.kind).not.toMatch(/var\(/);
-      }
-    });
+      it('leaves no theme variable in a written-out picture, which would paint black', () => {
+        for (const p of f.pages) {
+          expect(templatePreviewSvg(Preview, p.kind, f.colours), p.kind).not.toMatch(/var\(/);
+        }
+      });
 
-    it("writes in the theme's own light colours", () => {
-      const light = f.themeCss?.match(/@theme\s*\{([^}]*)\}/)?.[1] ?? '';
-      for (const [name, colour] of Object.entries(f.colours ?? {})) {
-        expect(light, name).toContain(`--${name}: ${colour};`);
-      }
-    });
+      it("writes in the theme's own light colours", () => {
+        const light = f.themeCss?.match(/@theme\s*\{([^}]*)\}/)?.[1] ?? '';
+        for (const [name, colour] of Object.entries(f.colours ?? {})) {
+          expect(light, name).toContain(`--${name}: ${colour};`);
+        }
+      });
+    }
 
     it('lists the hub and every template page in the sitemap', () => {
       const urls = new Set(f.sitemap().map((e) => e.url));
