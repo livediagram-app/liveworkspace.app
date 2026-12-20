@@ -272,6 +272,12 @@ describe('plan view shape', () => {
       planView: { view: 'metric:count' },
     } as BoxedElement;
     expect(svgBoxed(widget)).toContain('Metric');
+    // A field metric (docs/specs/026-plan/plan-views.md "Field metrics") is a metric too.
+    const field = {
+      ...createShape('plan-view', 0, 0),
+      planView: { view: 'field:sum:f-cost' },
+    } as BoxedElement;
+    expect(svgBoxed(field)).toContain('Metric');
   });
 
   // docs/specs/026-plan/plan-tabs.md "Export": the editor hands its own picture of the chart.

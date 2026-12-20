@@ -12,6 +12,13 @@ import {
   viewDateOptions,
   viewMeasureOptions,
   type ViewFieldOption,
+  FIELD_WIDGET_VIEW_INFO,
+  fieldWidgetState,
+  isFieldWidgetKey,
+  planFields,
+  viewsOfField,
+  type BoardField,
+  type FieldWidgetKey,
   type ItemTypeDef,
   type MetricKind,
   type PlanVisualisation,
@@ -19,10 +26,28 @@ import {
 import { readSlotName } from '@liveplanner/project';
 import type { DashboardSpec } from '@liveplanner/templates';
 import { swimlanesNamed } from './change-board';
+import { resolveWidget } from './board-widget-change';
+
+// The field metrics the plan's card types offer, for a refusal: each field with its views.
+function fieldsOffered(all: readonly BoardField[]): string {
+  const readable = all.filter((f) => viewsOfField(f.def).length > 0);
+  if (!readable.length) return 'The card types have no custom field a widget reads.';
+  return `Fields: ${readable
+    .map(
+      (f) =>
+        `${f.def.label} (${viewsOfField(f.def)
+          .map((v) => FIELD_WIDGET_VIEW_INFO[v].label)
+          .join(', ')})`,
+    )
+    .join('; ')}.`;
+}
 
 export type DashboardInput = {
   tabs?: readonly string[] | 'every';
   metrics?: readonly MetricKind[];
+  // Field metrics by name ("Total Cost Sum"; a field's name alone takes its first view), as change_board names a field
+  // widget (plan-views.md "Field metrics").
+  fields?: readonly string[];
   charts?: readonly {
     view: PlanVisualisation;
     groupBy?: string;
@@ -65,6 +90,17 @@ export function resolveDashboardInput(
         };
       picked.push({ tabId: tab.id, of: tab.of });
     }
+  const fields: FieldWidgetKey[] = [];
+  if (input.fields?.length) {
+    const all = planFields(types, false);
+    for (const name of input.fields) {
+      const r = resolveWidget(name, all);
+      // A built-in widget is a metric, not a field: refused naming the fields there are.
+      if (!r.ok || !isFieldWidgetKey(r.id) || fieldWidgetState(r.id, all).state !== 'ok')
+        return { ok: false, message: `No field metric "${name.trim()}". ${fieldsOffered(all)}` };
+      if (!fields.includes(r.id)) fields.push(r.id);
+    }
+  }
   const charts: NonNullable<DashboardSpec['charts']>[number][] = [];
   for (const c of input.charts ?? []) {
     const settings: {
@@ -132,6 +168,7 @@ export function resolveDashboardInput(
     spec: {
       ...(picked.length ? { tabs: picked } : {}),
       ...(input.metrics?.length ? { metrics: [...input.metrics] } : {}),
+      ...(fields.length ? { fields } : {}),
       ...(charts.length ? { charts } : {}),
       ...(input.notes?.length ? { notes: input.notes.map((n) => ({ ...n })) } : {}),
     },

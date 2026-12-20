@@ -13,6 +13,9 @@ import {
   phaseOf,
   planViewSize,
   planViewMetric,
+  planViewField,
+  planFields,
+  isTileView,
   statusPhasesOf,
   breakdownTitle,
 } from './plan-views';
@@ -56,6 +59,38 @@ describe('plan view ids', () => {
     expect(planViewSize('gantt')).toEqual({ width: 880, height: 420 });
     expect(planViewSize('workload')).toEqual({ width: 720, height: 400 });
     expect(planViewSize('nope')).toEqual({ width: 720, height: 400 });
+  });
+
+  // docs/specs/026-plan/plan-views.md "Field metrics": a field widget's own id is a view.
+  it('takes a field widget as a field metric, sized as a metric', () => {
+    expect(isPlanViewId('field:sum:f-cost')).toBe(true);
+    expect(isPlanViewId('field:nope:f-cost')).toBe(false);
+    expect(isPlanViewSettings({ view: 'field:breakdown:f-sev' })).toBe(true);
+    expect(planViewField('field:average:f-cost')).toEqual({ fieldId: 'f-cost', view: 'average' });
+    expect(planViewField('gantt')).toBeNull();
+    expect(planViewMetric('field:sum:f-cost')).toBeNull();
+    expect(planViewSize('field:sum:f-cost')).toEqual({ width: 260, height: 64 });
+    expect(isTileView('field:sum:f-cost')).toBe(true);
+    expect(isTileView('metric:count')).toBe(true);
+    expect(isTileView('gantt')).toBe(false);
+    expect(isTileView(undefined)).toBe(false);
+  });
+
+  it('reads every card type’s fields, a field on several types once', () => {
+    const cost = { id: 'f-cost', label: 'Total Cost', kind: 'currency' as const };
+    const notes = { id: 'f-notes', label: 'Notes', kind: 'text' as const };
+    const t = (id: string, custom: (typeof cost | typeof notes)[]) => ({
+      ...ITEM_TYPES[0],
+      id,
+      fields: ['title', ...custom.map((c) => c.id)],
+      custom,
+    });
+    const types = [t('feature', [cost, notes]), t('bug', [cost])];
+    const fields = planFields(types);
+    expect(fields.map((f) => [f.def.id, f.types.map((x) => x.id)])).toEqual([
+      ['f-cost', ['feature', 'bug']],
+    ]);
+    expect(planFields(types, false).map((f) => f.def.id)).toEqual(['f-cost', 'f-notes']);
   });
 });
 

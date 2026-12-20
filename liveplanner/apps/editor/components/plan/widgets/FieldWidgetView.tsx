@@ -62,7 +62,7 @@ export type FieldWidgetContext = {
 };
 
 // A category value's colour: a Choice option's, a label's, a person's own, else the label swatches in turn.
-function valueColour(
+export function valueColour(
   summary: CategorySummary,
   field: BoardField,
   key: string,

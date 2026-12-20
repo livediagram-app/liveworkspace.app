@@ -4,7 +4,9 @@ import { BACKGROUND_PATTERNS } from '@liveworkspace/model-core/basics';
 import {
   applyAlpha,
   createCanvasBackgrounds,
+  PATTERN_MIN_SCALE,
   safeCssColor,
+  surroundPatternScale,
   scaleBackgroundSize,
   svgTileUrl,
   worldPatternOrigin,
@@ -53,6 +55,75 @@ describe('createCanvasBackgrounds', () => {
     });
   });
 
+  it('draws at the pattern size alone without a zoom, and with the zoom on a canvas', () => {
+    const at = (zoom?: number) =>
+      withIso.tabBackgroundStyle('grid', OFF, '#fff', '#000', 1, 2, zoom).backgroundSize;
+    expect(at()).toBe('48px 48px');
+    expect(at(1)).toBe('48px 48px');
+    expect(at(0.5)).toBe('24px 24px');
+    // 2 x 0.1 = 0.2 doubles twice to 0.8.
+    expect(at(0.1)).toBe(`${24 * 0.8}px ${24 * 0.8}px`);
+  });
+
+  // The dots a thinned grid keeps are dots the unthinned grid drew, so an element on a dot stays on it as the
+  // zoom crosses a thinning step (docs/specs/008-canvas/canvas-and-palette.md "Canvas").
+  it('keeps the dots that stay on the same dots when it thins', () => {
+    const origin = { x: 37.5, y: -11 };
+    for (const size of [0.5, 1, 1.5])
+      for (const zoom of [0.1, 0.17, 0.26, 0.4, 0.6]) {
+        const style = withIso.tabBackgroundStyle('grid', origin, '#fff', '#000', 1, size, zoom);
+        const tile = parseFloat(String(style.backgroundSize));
+        const [x, y] = String(style.backgroundPosition).split(' ').map(parseFloat) as [
+          number,
+          number,
+        ];
+        // Unthinned: a 24 * size * zoom tile at the origin, its dot in the middle.
+        const step = 24 * size * zoom;
+        expect(tile / step).toBeCloseTo(2 ** Math.round(Math.log2(tile / step)));
+        for (const [pos, o] of [
+          [x, origin.x],
+          [y, origin.y],
+        ] as const) {
+          const dot = pos + tile / 2;
+          const cells = (dot - (o + step / 2)) / step;
+          expect(cells).toBeCloseTo(Math.round(cells));
+        }
+      }
+    // Unthinned, the tile sits at the origin as before.
+    expect(
+      withIso.tabBackgroundStyle('grid', origin, '#fff', '#000', 1, 1, 1).backgroundPosition,
+    ).toBe('37.5px -11px');
+  });
+
+  it('thins the other patterns from their own origin', () => {
+    const style = withIso.tabBackgroundStyle('graph', OFF, '#fff', '#000', 1, 1, 0.1);
+    expect(style.backgroundSize).toBe(`${24 * 0.8}px ${24 * 0.8}px, ${24 * 0.8}px ${24 * 0.8}px`);
+    expect(style.backgroundPosition).toBe('0px 4px, 3px 0px');
+  });
+
+  // Bricks drew as repeating gradients whose stops and stagger were fixed px, so a pattern size or a zoom
+  // shrank the tile but not the courses, and the second course never sat half a brick along.
+  it('draws bricks as one staggered tile that scales with the size and the zoom', () => {
+    const style = withIso.tabBackgroundStyle('bricks', OFF, '#fff', '#000');
+    const tile = withIso.backgroundPatternTile('bricks', '#000');
+    expect(style.backgroundSize).toBe('36px 36px');
+    expect(style.backgroundPosition).toBe('3px 4px');
+    // One layer, the same running bond the export draws: a joint at 0 in the top course, at 18.5 below.
+    expect(style.backgroundImage).toContain('M0.5 0 V18 M18.5 18 V36');
+    expect(tile?.content).toContain('M0.5 0 V18 M18.5 18 V36');
+    expect(tile).toMatchObject({ width: 36, height: 36 });
+    expect(withIso.tabBackgroundStyle('bricks', OFF, '#fff', '#000', 1, 1.5).backgroundSize).toBe(
+      '54px 54px',
+    );
+    expect(
+      withIso.tabBackgroundStyle('bricks', OFF, '#fff', '#000', 1, 1, 0.5).backgroundSize,
+    ).toBe('18px 18px');
+    // 10% would draw it at 3.6px; it doubles three times instead.
+    expect(
+      withIso.tabBackgroundStyle('bricks', OFF, '#fff', '#000', 1, 1, 0.1).backgroundSize,
+    ).toBe(`${36 * 0.8}px ${36 * 0.8}px`);
+  });
+
   it('scales the tile content with the pattern size', () => {
     expect(withIso.backgroundPatternTile('lines', '#000', 1, 2)?.content).toMatch(
       /^<g transform='scale\(2\)'>/,
@@ -98,6 +169,33 @@ describe('the shared helpers', () => {
   it('memoises a tile url per tile object', () => {
     expect(svgTileUrl(SEASONAL)).toBe(svgTileUrl(SEASONAL));
     expect(svgTileUrl(SEASONAL)).toContain('%23fff');
+  });
+
+  it('scales the surround with the zoom while its tiles are big enough', () => {
+    expect(surroundPatternScale(1, 1)).toBe(1);
+    expect(surroundPatternScale(1, 0.6)).toBeCloseTo(0.6);
+    expect(surroundPatternScale(2, 3)).toBe(6);
+    expect(surroundPatternScale(1, PATTERN_MIN_SCALE)).toBe(PATTERN_MIN_SCALE);
+  });
+
+  it('drops every other dot each time they would crowd, so 10% never draws a moire', () => {
+    // 24px dots at 10% would be 2.4px apart; doubled three times they are 19.2px apart.
+    expect(surroundPatternScale(1, 0.1)).toBeCloseTo(0.8);
+    for (const zoom of [0.1, 0.13, 0.2, 0.3, 0.45, 0.49])
+      for (const size of [0.5, 1, 2]) {
+        const s = surroundPatternScale(size, zoom);
+        expect(s).toBeGreaterThanOrEqual(PATTERN_MIN_SCALE);
+        expect(s).toBeLessThan(2 * PATTERN_MIN_SCALE + 1e-9);
+        // A whole power of two of the zoomed tile: the dots that stay are the same world dots.
+        expect(Math.log2(s / (size * zoom)) % 1).toBeCloseTo(0);
+      }
+  });
+
+  it('leaves a broken zoom alone', () => {
+    expect(surroundPatternScale(1, 0)).toBe(1);
+    expect(surroundPatternScale(1, -1)).toBe(1);
+    expect(surroundPatternScale(1, Number.NaN)).toBe(1);
+    expect(surroundPatternScale(1, Number.POSITIVE_INFINITY)).toBe(1);
   });
 
   it('places the pattern origin in world space', () => {

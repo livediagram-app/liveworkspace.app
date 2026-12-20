@@ -72,6 +72,13 @@ describe('tabBackgroundStyle', () => {
     expect(a.backgroundImage).toBe(b.backgroundImage);
   });
 
+  it('empties the faded-tile cache once it grows past a few dozen, and still draws every strength', () => {
+    for (let i = 1; i < 60; i++) {
+      const style = tabBackgroundStyle('cobbles', NO_OFFSET, '#fff', '#000', i / 100);
+      expect(style.backgroundImage).toContain(`<g opacity='${i / 100}'>`);
+    }
+  });
+
   it('draws a seasonal motif in the pattern colour, faded in lockstep with the backdrop', () => {
     for (const motif of SEASONAL_BACKGROUND_PATTERNS) {
       const style = tabBackgroundStyle(motif, { x: 5, y: 6 }, '#abcdef', '#123456', 0.5);
@@ -96,6 +103,17 @@ describe('tabBackgroundStyle', () => {
     expect(tabBackgroundStyle('tiles', NO_OFFSET, '#fff', '#000', 1, 1).backgroundSize).toBe(
       base.backgroundSize,
     );
+  });
+
+  // docs/specs/008-canvas/canvas-and-palette.md "Canvas": the floor scales with the zoom and thins at a far zoom.
+  it('scales the floor with a canvas zoom, doubling it rather than crowding at a far zoom', () => {
+    expect(tabBackgroundStyle('tiles', NO_OFFSET, '#fff', '#000', 1, 1, 0.5).backgroundSize).toBe(
+      '72px 72px',
+    );
+    // 10% would draw the 144px tile at 14.4px; doubled three times it draws at 115.2px.
+    const far = tabBackgroundStyle('tiles', { x: 3, y: 4 }, '#fff', '#000', 1, 1, 0.1);
+    expect(far.backgroundSize).toBe(`${144 * 0.8}px ${144 * 0.8}px`);
+    expect(far.backgroundPosition).toBe('3px 4px');
   });
 });
 

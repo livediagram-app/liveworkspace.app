@@ -9,6 +9,7 @@ import {
   type DashboardSlot,
   type Element,
 } from '@liveplanner/project';
+import { isTileView } from '@liveplanner/items';
 import type { DashboardItem } from './dashboard-drop';
 import { DASHBOARD_CONDENSE_PX } from '@/components/plan/dashboard/condense';
 
@@ -32,7 +33,7 @@ export function fitKindOf(item: DashboardItem): SlotFitKind | null {
     case 'sheet':
       return item.kind;
     case 'view':
-      return item.view.startsWith('metric:') ? 'metric' : 'chart';
+      return isTileView(item.view) ? 'metric' : 'chart';
     case 'note':
     case 'card':
       return 'note';
@@ -77,8 +78,7 @@ export function contentFitKind(
   const shape = el;
   if (shape.shape === 'plan-board') return 'board';
   if (shape.shape === 'plan-sheet') return 'sheet';
-  if (shape.shape === 'plan-view')
-    return shape.planView?.view.startsWith('metric:') ? 'metric' : 'chart';
+  if (shape.shape === 'plan-view') return isTileView(shape.planView?.view) ? 'metric' : 'chart';
   return 'chart';
 }
 

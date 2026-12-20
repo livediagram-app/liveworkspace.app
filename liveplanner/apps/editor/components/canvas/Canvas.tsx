@@ -294,7 +294,8 @@ function CanvasView(props: CanvasProps) {
             // The sticky notes' paper peel, as a picture (sticky-peel-image.ts).
             ...stickyPeel,
             // In world space: the pattern pans and zooms with the elements, so
-            // they stay on the same dots at any zoom (worldPatternOrigin).
+            // they stay on the same dots at any zoom (worldPatternOrigin); it thins
+            // out at a far zoom rather than draw a moiré (surroundPatternScale).
             ...tabBackgroundStyle(
               tabBackgroundPattern,
               worldPatternOrigin(viewportOffset, viewportZoom, {
@@ -304,7 +305,8 @@ function CanvasView(props: CanvasProps) {
               tabBackgroundColor,
               tabPatternColor,
               tabBackgroundOpacity,
-              tabBackgroundPatternScale * viewportZoom,
+              tabBackgroundPatternScale,
+              viewportZoom,
             ),
           }}
         >

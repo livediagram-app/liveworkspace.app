@@ -14,7 +14,14 @@ import type { ShownItem } from '../data/overlay';
 import { Button, Tooltip } from '@liveworkspace/ui';
 import { ConfirmDialog } from './lazy-dialogs';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
-import { CARD_GRID, LIST_CARD, MUTED, TRASH_ROW_RULES, TRASH_ROWS } from '../ui/classes';
+import {
+  CARD_GRID,
+  LIST_CARD,
+  MUTED,
+  ROW_COLUMN_RULES,
+  ROW_COLUMNS,
+  ROW_COLUMNS_FRAME,
+} from '../ui/classes';
 import { MyWorkIcon, RestoreIcon, TeamIcon, TrashIcon } from '../ui/icons';
 import type { Words } from '../words';
 import { useExplorer } from './context';
@@ -171,7 +178,7 @@ const TrashRow = memo(function TrashRow({
   return (
     <li
       data-trash-row={item.id}
-      className={`group flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 transition hover:bg-slate-50/80 dark:hover:bg-slate-700/30 ${TRASH_ROW_RULES}`}
+      className={`group flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 transition hover:bg-slate-50/80 dark:hover:bg-slate-700/30 ${ROW_COLUMN_RULES}`}
     >
       {/* A deleted item's picture, its sheet greyed: it is out of the way until restored. */}
       <RowThumb item={item} />
@@ -291,17 +298,20 @@ export function TrashPane({
             ))}
           </ul>
         ) : (
-          <ul data-trash-rows="" className={TRASH_ROWS}>
-            {items.map((item) => (
-              <TrashRow
-                key={item.id}
-                item={item}
-                now={now}
-                onRestore={restore}
-                onPurge={setPurging}
-              />
-            ))}
-          </ul>
+          // The rows' columns follow the list's own width (ROW_COLUMNS, shared with a team's People).
+          <div className={ROW_COLUMNS_FRAME}>
+            <ul data-trash-rows="" className={ROW_COLUMNS}>
+              {items.map((item) => (
+                <TrashRow
+                  key={item.id}
+                  item={item}
+                  now={now}
+                  onRestore={restore}
+                  onPurge={setPurging}
+                />
+              ))}
+            </ul>
+          </div>
         )}
       </section>
       {hasMore && !moreFailed ? (

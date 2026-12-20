@@ -12176,6 +12176,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       {
         "$ref": "#/components/schemas/PlanVisualisation"
+      },
+      {
+        "$ref": "#/components/schemas/FieldWidgetKey"
       }
     ]
   },

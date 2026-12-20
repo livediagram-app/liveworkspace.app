@@ -35,7 +35,7 @@ export function DashboardTitle({
   };
   if (!canEdit)
     return (
-      <div className="@container flex h-full flex-col justify-center gap-1 overflow-hidden px-2 py-2">
+      <div className="@container flex h-full flex-col justify-center gap-1 overflow-hidden px-2 py-2 pl-[var(--slot-grip,0.5rem)]">
         <h2 style={PLAN_HEADING_STYLE} className={HEADING}>
           {stored.title}
         </h2>
@@ -45,7 +45,7 @@ export function DashboardTitle({
       </div>
     );
   return (
-    <div className="@container flex h-full flex-col justify-center gap-1 rounded-2xl border border-dashed border-transparent px-2 py-2 pr-11 transition duration-micro hover:border-slate-300 focus-within:border-slate-300 motion-reduce:transition-none dark:hover:border-slate-700 dark:focus-within:border-slate-700">
+    <div className="@container flex h-full flex-col justify-center gap-1 rounded-2xl border border-dashed border-transparent px-2 py-2 pl-[var(--slot-grip,0.5rem)] pr-11 transition duration-micro hover:border-slate-300 focus-within:border-slate-300 motion-reduce:transition-none dark:hover:border-slate-700 dark:focus-within:border-slate-700">
       <input
         aria-label="Title heading"
         value={title}

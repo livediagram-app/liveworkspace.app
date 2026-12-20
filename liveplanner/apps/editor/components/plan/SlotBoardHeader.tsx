@@ -36,7 +36,8 @@ export function SlotBoardHeader({
     <div
       data-board-header
       data-slot-board-header
-      className="flex h-10 shrink-0 items-center gap-2 pl-3.5 pr-2"
+      // The slot grip's gutter on its left while an Editor's grip is drawn (plan-tabs.md "Moving a slot").
+      className="flex h-10 shrink-0 items-center gap-2 pl-[var(--slot-grip,0.875rem)] pr-2"
       style={{ color: palette.text }}
     >
       <div

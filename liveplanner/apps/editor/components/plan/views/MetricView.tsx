@@ -4,10 +4,12 @@
 // drawn as in a header, over every live card. It narrows nothing and offers no set-up.
 import { useMemo } from 'react';
 import { useToday } from '@/hooks/ui/useToday';
-import { ITEM_TYPES, metricBoard, type MetricKind } from '@liveplanner/items';
+import { ITEM_TYPES, type MetricKind } from '@liveplanner/items';
+import { useMetricBoard } from '../dashboard/dashboard-context';
 import { BoardWidgetView, type WidgetContext } from '../widgets/BoardWidgetView';
 import type { PlanViewProps } from './PlanViewView';
 import { MetricTile } from './MetricTile';
+import { BoardWidgetArt } from '../plan-tile-art';
 import { planBoardFontStyle } from '@/lib/plan-font';
 import { BOARD_WIDGET_INFO, metricModel, metricTier } from '@liveplanner/plan-art';
 
@@ -31,7 +33,7 @@ export function MetricView({
 }) {
   const types = plan?.types ?? ITEM_TYPES;
   const phases = plan?.statusPhases ?? NO_PHASES;
-  const board = useMemo(() => metricBoard(items.values(), phases, types), [items, phases, types]);
+  const board = useMetricBoard(items, phases, types);
   const openItem = plan?.openItem ?? noop;
   // One clock for the day: the tile's model and the widget read the same now, which moves on at midnight so a due or
   // overdue count rolls over (useToday).
@@ -69,7 +71,7 @@ export function MetricView({
         }
       >
         <MetricTile
-          kind={kind}
+          icon={<BoardWidgetArt kind={kind} size={15} />}
           label={label}
           model={model}
           tier={tier}

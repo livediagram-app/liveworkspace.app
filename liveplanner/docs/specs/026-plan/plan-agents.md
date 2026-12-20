@@ -279,8 +279,13 @@ caller named one.
     to 80 characters, an empty one ignored. `startField` and `dueField` (a Gantt chart; a calendar its own date)
     name the Date fields it reads ([Dates](plan-views.md#dates)), and `measure` what Cards by Field adds up
     (`Cards`, `Estimate` or a Number field: [Count By](plan-views.md#cards-by-field)), each by name.
+  - `fields`: field metric tiles ([Field metrics](plan-views.md#field-metrics)) by the names `change_board` gives a
+    field widget ("Total Cost Sum", "Severity Breakdown"; a field's name alone takes its first view, its Sum for a
+    Number or Currency), placed after the metrics in their rows, four to a row. A name no custom field of the plan's
+    card types answers to, a built-in widget, or a field no widget reads is refused naming the fields and views
+    there are. A replace's `dashboard` body takes them as `fields: ["field:sum:<id>", ...]`.
   - `notes`: `{ title, text }`, three to a row.
-  - Rows run in that order (tabs, metrics, Gantts, other charts, notes), up to the Dashboard's 12 rows; anything past
+  - Rows run in that order (tabs, metrics and fields, Gantts, other charts, notes), up to the Dashboard's 12 rows; anything past
     them is left off and the answer says so.
 - A name or view the project lacks is refused naming those there are.
 - Elsewhere a flow chart is a plan view element like any other: `update_project` adds or changes one with

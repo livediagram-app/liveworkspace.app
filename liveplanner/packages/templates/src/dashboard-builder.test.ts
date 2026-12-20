@@ -96,4 +96,33 @@ describe('buildDashboardTab', () => {
     expect(tab.elements.map((e) => e.id).sort()).toEqual([...placed].sort());
     expect(tab.elements).toHaveLength(12 + 9 * 2);
   });
+
+  // docs/specs/026-plan/plan-agents.md "Making a dashboard": field metrics after the metrics, in their rows.
+  it('places field metrics after the metrics, four to a row', () => {
+    const { tab } = buildDashboardTab('t9', 'Overview', {
+      metrics: ['count', 'progress', 'due'],
+      fields: ['field:sum:f-cost', 'field:breakdown:f-sev'],
+    });
+    expect(isValidTab(tab)).toBe(true);
+    const rows = tab.dashboard!.rows;
+    expect(rows.map((r) => r.slots.length)).toEqual([4, 1]);
+    const views = rows.flatMap((r) =>
+      r.slots.map((s) => {
+        const id = s.content?.type === 'element' ? s.content.elementId : '';
+        const el = tab.elements.find((e) => e.id === id);
+        return el?.type === 'shape' ? el.planView?.view : undefined;
+      }),
+    );
+    expect(views).toEqual([
+      'metric:count',
+      'metric:progress',
+      'metric:due',
+      'field:sum:f-cost',
+      'field:breakdown:f-sev',
+    ]);
+    const cost = tab.elements.find(
+      (e) => e.type === 'shape' && e.planView?.view === 'field:sum:f-cost',
+    );
+    expect(cost).toMatchObject({ width: 260, height: 64 });
+  });
 });

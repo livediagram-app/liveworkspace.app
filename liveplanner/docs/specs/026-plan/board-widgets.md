@@ -336,6 +336,10 @@ board, so each one can be a widget.
   and read each board's widgets by those names in `list_items` (the CLI's `item ls`)
   ([Plan agents](plan-agents.md#reading-the-plan)).
 
+- **On a Dashboard**: every field widget is a [field metric](plan-views.md#field-metrics) too, read over every live
+  card of the plan rather than one board's, from the same measures and drawn from the same pill (a tile with room).
+  A change to how a view reads changes both alike.
+
 ## The widget gallery
 
 **Add a Widget**, a 720 px popover (narrower in a narrower window), with the line "Live read-outs for this board’s

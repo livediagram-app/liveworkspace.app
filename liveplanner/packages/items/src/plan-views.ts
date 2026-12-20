@@ -6,6 +6,14 @@ import type { Item } from './item';
 import { itemStatus } from './item';
 import type { BoardWidgetKind } from './board-widgets';
 import {
+  boardFields,
+  isFieldWidgetKey,
+  parseFieldWidget,
+  type BoardField,
+  type FieldWidgetKey,
+  type FieldWidgetView,
+} from './field-widgets';
+import {
   isArchived,
   isTrashed,
   laneFieldOf,
@@ -65,7 +73,9 @@ export const PLAN_VISUALISATIONS = [
 ] as const;
 export type PlanVisualisation = (typeof PLAN_VISUALISATIONS)[number];
 
-export type PlanViewId = `metric:${MetricKind}` | PlanVisualisation;
+// A field metric (docs/specs/026-plan/plan-views.md "Field metrics") takes its field widget's own id,
+// `field:<view>:<fieldId>`.
+export type PlanViewId = `metric:${MetricKind}` | PlanVisualisation | FieldWidgetKey;
 
 export const PLAN_VIEW_IDS: readonly PlanViewId[] = [
   ...METRIC_KINDS.map((k): PlanViewId => `metric:${k}`),
@@ -73,7 +83,10 @@ export const PLAN_VIEW_IDS: readonly PlanViewId[] = [
 ];
 
 export function isPlanViewId(value: unknown): value is PlanViewId {
-  return typeof value === 'string' && (PLAN_VIEW_IDS as readonly string[]).includes(value);
+  return (
+    typeof value === 'string' &&
+    ((PLAN_VIEW_IDS as readonly string[]).includes(value) || isFieldWidgetKey(value))
+  );
 }
 
 // The most card types a chart can name: the catalogue's own limit (ITEM_TYPES_MAX in type-catalogue.ts).
@@ -267,6 +280,24 @@ export function planViewMetric(view: PlanViewId): MetricKind | null {
   return view.startsWith('metric:') ? (view.slice(7) as MetricKind) : null;
 }
 
+// The field and view a field metric reads (docs/specs/026-plan/plan-views.md "Field metrics"), or null for any other
+// view.
+export function planViewField(view: PlanViewId): { fieldId: string; view: FieldWidgetView } | null {
+  return parseFieldWidget(view);
+}
+
+// Whether a view is drawn as a tile, figure first: a metric or a field metric. Anything else is a chart.
+export function isTileView(view: unknown): boolean {
+  return typeof view === 'string' && (view.startsWith('metric:') || isFieldWidgetKey(view));
+}
+
+// The fields a field metric can read: every custom field of the plan's card types a widget reads, once each, its
+// cards those of every type offering it (boardFields over a board taking every type). `readable` false keeps the
+// fields no view reads too, for fieldWidgetState (a field made Text has changed kind, not gone).
+export function planFields(types: readonly ItemTypeDef[], readable = true): BoardField[] {
+  return boardFields({}, types, readable);
+}
+
 // The size a view starts at (docs/specs/026-plan/blueprints/DEFAULTS.md D25).
 export const PLAN_METRIC_SIZE = { width: 260, height: 64 } as const;
 export const PLAN_CHART_SIZE = { width: 720, height: 400 } as const;
@@ -274,7 +305,7 @@ const PLAN_GANTT_SIZE = { width: 880, height: 420 } as const;
 
 export function planViewSize(view: unknown): { width: number; height: number } {
   if (!isPlanViewId(view)) return { ...PLAN_CHART_SIZE };
-  if (planViewMetric(view)) return { ...PLAN_METRIC_SIZE };
+  if (isTileView(view)) return { ...PLAN_METRIC_SIZE };
   return view === 'gantt' ? { ...PLAN_GANTT_SIZE } : { ...PLAN_CHART_SIZE };
 }
 

@@ -278,12 +278,20 @@ share):
   stops at 88rem (`WIDE_LIST`), so a row's columns stay near its name. The **Trash** runs the pane's whole width at
   every size (owner, Work Tracker 1913: "It'd actually help if it used all of it because it fit more on the screen"):
   its Card view adds columns as a folder's Cards do, and its List view, a name and two actions a row, lays its rows
-  out in columns (`TRASH_ROWS`), one below an 80rem pane, two from 80rem and three from 130rem, so a wide screen shows
-  two or three times as many while Restore and Delete Forever stay beside what they act on.
-- **What is read or filled in keeps a readable measure** inside the wider pane (`READABLE`, 72rem, left-aligned
-  under the pane's header): a team's People (the invite field, the list and its side cards) and Usage, and the
-  Inbox's open message (48rem, centred in its reading pane). Lines of prose (Offline's note) stop at about 70
-  characters.
+  out in columns (`ROW_COLUMNS`), one below an 80rem list, two from 80rem and three from 130rem, so a wide screen
+  shows two or three times as many while Restore and Delete Forever stay beside what they act on.
+- **A team's People** fills a wide screen the same way (owner, Work Tracker 1997: "the people page on a team or
+  space only uses a small amount of width on a widescreen monitor, like trash did recently"): no cap, the invite
+  field and the list take the pane less the side cards (18rem, beside them from `lg`), and the members and Waiting
+  to Join stand in columns by the Trash's own rule (`ROW_COLUMNS`, one rule in `ui/classes.ts` for both). The rule
+  follows the list's own width, not the pane's (the list is its own size container), so People, which gives its
+  side cards their room, turns two columns once its list reaches 80rem (a 1920 px window) and three at 130rem;
+  a row keeps its name, Role, Added and ⋯ menu together, and the column heads (Name, Role, Added) stand over each
+  column. So a 2560 px monitor shows two columns of members rather than one thin column with empty space beside it.
+- **The rest of a space's and an organisation's pages** run the pane's width too: a team's Dashboard, Files,
+  Assets, Courses, Trash, Usage and Audit Log, and an organisation's People, Teams, Billing, Audit Log and Join
+  Requests (their tables' columns take the room). Only what is read keeps a measure: the Inbox's open message (48rem,
+  centred in its reading pane), and lines of prose (Offline's note) stop at about 70 characters.
 - **Home's hero** runs the pane's width: its words on the left, the tiles under its Help and close at the right
   edge. Its backdrop's drawing is pinned beside the words (it shows once the hero is 80rem wide), and its stamps
   (livediagram's title block, livehuddle's LIVE · 5 HERE) to its bottom right corner, with the tiles. From 100rem
@@ -2377,7 +2385,8 @@ are as on every view.
   the tier, "Pro for Teams raises the team's limits." and Upgrade Team, Ask an Admin or Manage Billing, as
   [subscription.md](../019-subscription/subscription.md) says), **What Each Role Can Do** (Admin "Invites people
   and runs the team.", Member "Works in the team's library.", each line under its badge; left out on a phone) and
-  Leave Team.
+  Leave Team. On a wide screen the page has no cap: the members and Waiting to Join stand in two or three columns
+  as the Trash's rows do ([The page's width](#the-pages-width), Work Tracker 1997).
 - **Files**: the team's list, as before, under a toolbar in place of the pane's title: **All** and a chip per
   app the library holds, each its app's logo and name (livediagram, liveplanner, ...) and how many, in one row
   that scrolls sideways rather than wrapping, which set the

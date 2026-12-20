@@ -137,7 +137,7 @@ function FormMetricBody({
     <div
       role="group"
       aria-label={`${name}: ${shown.hero ?? shown.line}`}
-      className="relative flex h-full flex-col gap-2 overflow-hidden p-4"
+      className="relative flex h-full flex-col gap-2 overflow-hidden p-4 pl-[var(--slot-grip,1rem)]"
     >
       <div className="flex min-w-0 items-center gap-2 pr-10">
         <span

@@ -182,6 +182,30 @@ describe('catchUpOf groups', () => {
     expect(groupOf(r, b.id)).toBe('other');
   });
 
+  it('lists a card in the Trash under Other Changes, whatever else it went through', () => {
+    const made = card({ status: 'trash' });
+    const flagged = card({ status: 'trash' });
+    const talked = card({ status: 'trash' });
+    const r = run(
+      map(made, flagged, talked),
+      [
+        entry(made, NOW - 2 * HOUR, [{ kind: 'created', status: 'todo' }]),
+        entry(made, NOW - HOUR, [{ kind: 'trashed' }], 'Ali'),
+        entry(flagged, NOW - HOUR, [{ kind: 'flagged' }]),
+      ],
+      [{ itemId: talked.id, at: NOW - HOUR, by: 'Kim' }],
+    );
+    expect(r.groups.map((g) => g.id)).toEqual(['other']);
+    expect(groupOf(r, made.id)).toBe('other');
+    expect(r.groups[0]!.rows.find((x) => x.itemId === made.id)!.note).toEqual({
+      kind: 'changed',
+      change: { kind: 'trashed' },
+    });
+    expect(groupOf(r, flagged.id)).toBe('other');
+    expect(groupOf(r, talked.id)).toBe('other');
+    expect(r.counts).toEqual({ finished: 0, new: 0, back: 0, overdue: 0, comments: 1 });
+  });
+
   it('leaves out entries and comments before the range and cards deleted for good', () => {
     const a = card({ status: 'todo' });
     const gone = card({ status: 'todo' });

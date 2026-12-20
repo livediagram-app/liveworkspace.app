@@ -6,6 +6,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { CountBadge, Glyph, lucideGlyph } from '@liveplanner/ui';
 import {
+  lucideCalculator,
   lucideChartColumn,
   lucideClipboardList,
   lucidePanelsTopLeft,
@@ -17,6 +18,7 @@ import type { PlanPalette } from '../plan-palette';
 import { BoardPreview, SHEET_TILES, SheetPreview } from '../PlanBoardPicker';
 import { MetricPreview, VisualisationPreview } from './slot-previews';
 import { CardPreview, FormMetricPreview, SheetMetricPreview } from './card-previews';
+import { FieldMetricPreview } from './field-previews';
 
 // A gauge: a half ring and its needle.
 function GaugeGlyph() {
@@ -49,6 +51,7 @@ const TableGlyph = lucideGlyph(lucideTable, 16);
 const ChartGlyph = lucideGlyph(lucideChartColumn, 16);
 const NoteGlyph = lucideGlyph(lucideStickyNote, 16);
 const FormGlyph = lucideGlyph(lucideClipboardList, 16);
+const FieldsGlyph = lucideGlyph(lucideCalculator, 16);
 
 /** Add to Slot's categories, in order (docs/specs/026-plan/plan-tabs.md "Filling a slot"). The picker builds its
  *  sections from these names and each card looks its art up by them, so the two cannot name a category differently:
@@ -59,6 +62,7 @@ export const SLOT_CATEGORIES = [
   'New Board',
   'New Sheet',
   'Card Metrics',
+  'Fields',
   'Form Metrics',
   'Visualisations',
   'From a Sheet',
@@ -101,6 +105,19 @@ const SLOT_CATEGORY_INFO: Record<SlotCategory, Info> = {
     icon: <GaugeGlyph />,
     description: 'Counts and progress across every card.',
     picture: (p) => <MetricPreview kind="progress" label="Completion" palette={p} />,
+  },
+  // Every custom field, read over every card (plan-views.md "Field metrics").
+  Fields: {
+    icon: <FieldsGlyph />,
+    description: 'Your own fields, summed, averaged and broken down.',
+    picture: (p) => (
+      <FieldMetricPreview
+        view="sum"
+        label="Budget Sum"
+        model={{ hero: '£12,400', line: 'Across 18 cards' }}
+        palette={p}
+      />
+    ),
   },
   'Form Metrics': {
     icon: <FormGlyph />,

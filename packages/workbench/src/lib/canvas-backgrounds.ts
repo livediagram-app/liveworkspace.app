@@ -80,7 +80,7 @@ export function scaleBackgroundSize(spec: string, k: number): string {
 // puts world point p at `z * (p + o) + C * (1 - z)`; this is that for p = 0.
 // Feeding the raw offset instead drifted the pattern against the elements at
 // any zoom but 1, which a phone (it opens at 0.6) showed on every pan.
-// Pair it with `patternScale * zoom` so the tiles scale with the canvas.
+// Pair it with the zoom passed to tabBackgroundStyle, so the tiles scale with the canvas (surroundPatternScale).
 export function worldPatternOrigin(
   offset: { x: number; y: number },
   zoom: number,
@@ -90,6 +90,22 @@ export function worldPatternOrigin(
     x: zoom * offset.x + (1 - zoom) * (size.w / 2),
     y: zoom * offset.y + (1 - zoom) * (size.h / 2),
   };
+}
+
+// How big the surround's tiles draw on screen at `zoom` (docs/specs/008-canvas/canvas-and-palette.md "Canvas").
+// The pattern scales with the zoom (`patternScale * zoom`), so at the 10% floor 24px dots sit 2.4px apart and
+// read as a moiré. Whenever a tile would draw at under half its size, it doubles in world space instead, as
+// often as it takes: every other dot or line drops out, and since the tile grows by a whole power of two from
+// the same origin the ones left are the same ones, still under the same elements. At 10% a 100% pattern
+// repeats every 19.2px (0.1 doubled three times is 0.8).
+export const PATTERN_MIN_SCALE = 0.5;
+
+export function surroundPatternScale(patternScale: number, zoom: number): number {
+  let s = patternScale * zoom;
+  // A zoom of 0 or NaN would loop forever: draw the pattern at its own size.
+  if (!(s > 0) || !Number.isFinite(s)) return patternScale;
+  while (s < PATTERN_MIN_SCALE) s *= 2;
+  return s;
 }
 
 // A raw SVG tile as a CSS `url(...)`: `#` becomes %23, as in the builders below.
@@ -153,6 +169,19 @@ function crosshatchBg(stroke: string): string {
   );
 }
 
+// Running-bond bricks: two courses 18 high, a joint at the left of the top course and half a brick
+// along in the bottom one. Lines sit half a pixel in so the 1px strokes draw crisp, as the export's do.
+const BRICKS_PATH = 'M0 0.5 H36 M0 18.5 H36 M0.5 0 V18 M18.5 18 V36';
+
+function bricksBg(stroke: string): string {
+  const enc = stroke.replace(/#/g, '%23');
+  return (
+    "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'>" +
+    `<path d='${BRICKS_PATH}' stroke='${enc}' stroke-width='1' fill='none'/>` +
+    '</svg>")'
+  );
+}
+
 function wavesBg(stroke: string): string {
   const enc = stroke.replace(/#/g, '%23');
   // Sine wave tile: quadratic peaks/troughs across a 48-wide span
@@ -187,6 +216,9 @@ export function createCanvasBackgrounds<P extends string>({
 }: CanvasBackgroundsDeps<P>) {
   // A pattern this editor does not draw reads as the grid, as the switches' default does.
   const drawn = (pattern: P): P => (isometric || pattern !== 'isometric' ? pattern : ('grid' as P));
+  // `zoom`, given by a canvas drawing its surround in world space, scales the tiles with the canvas and thins
+  // them at a far zoom (surroundPatternScale); without it (a preview, a covering layer) the tiles draw at
+  // `patternScale` alone.
   function tabBackgroundStyle(
     pattern: P,
     offset: { x: number; y: number },
@@ -194,16 +226,24 @@ export function createCanvasBackgrounds<P extends string>({
     patternColor: string,
     backgroundOpacity = 1,
     patternScale = 1,
+    zoom?: number,
   ): CSSProperties {
+    const scale = zoom === undefined ? patternScale : surroundPatternScale(patternScale, zoom);
+    // The grid's dot sits in the middle of its 24px tile, so a tile that doubled would put its dot half the
+    // old tile further on, between two of the old dots. Moving the tile back by half its growth keeps every
+    // dot that stays on one of the old dots. Every other pattern draws from its tile's corner (lines, graph,
+    // engineering, the corner-to-corner diagonals) or has no place to keep (a motif), so it needs no shift.
+    const dotShift = zoom === undefined ? 0 : 12 * (scale - patternScale * zoom);
     const style = patternStyleFor(
       pattern,
       offset,
       backgroundColor,
       patternColor,
       backgroundOpacity,
+      dotShift,
     );
-    if (patternScale !== 1 && typeof style.backgroundSize === 'string') {
-      style.backgroundSize = scaleBackgroundSize(style.backgroundSize, patternScale);
+    if (scale !== 1 && typeof style.backgroundSize === 'string') {
+      style.backgroundSize = scaleBackgroundSize(style.backgroundSize, scale);
     }
     return style;
   }
@@ -213,6 +253,7 @@ export function createCanvasBackgrounds<P extends string>({
     backgroundColor: string,
     patternColor: string,
     backgroundOpacity: number,
+    dotShift: number,
   ): CSSProperties {
     const base: CSSProperties = {
       backgroundColor: applyAlpha(backgroundColor, backgroundOpacity),
@@ -328,17 +369,15 @@ export function createCanvasBackgrounds<P extends string>({
           backgroundPosition: `${px}px ${py}px`,
         };
       case 'bricks':
-        // Staggered horizontal lines + alternating vertical separators
-        // give a brick masonry impression without an SVG. Even rows
-        // use full-cell separators; we fake the staggered offset by
-        // tiling at 2x the cell height.
+        // Running-bond bricks: one SVG tile two courses high (36x36), the
+        // second course's joints half a brick along, the same tile the
+        // export draws (backgroundPatternTile). Being one tile, it scales
+        // with the pattern size and the zoom, and thins like the rest.
         return {
           ...base,
-          backgroundImage:
-            `repeating-linear-gradient(0deg, ${fadedPatternColor} 0 1px, transparent 1px 18px), ` +
-            `repeating-linear-gradient(90deg, ${fadedPatternColor} 0 1px, transparent 1px 36px)`,
-          backgroundSize: '36px 18px',
-          backgroundPosition: `${px}px ${py}px, ${(px + 18) % 36}px ${py}px`,
+          backgroundImage: bricksBg(fadedPatternColor),
+          backgroundSize: '36px 36px',
+          backgroundPosition: `${px}px ${py}px`,
         };
       case 'isometric':
         // Isometric rhombi: two ~30° diagonals corner-to-corner in a
@@ -394,7 +433,7 @@ export function createCanvasBackgrounds<P extends string>({
           ...base,
           backgroundImage: `radial-gradient(circle, ${fadedPatternColor} 1px, transparent 1px)`,
           backgroundSize: '24px 24px',
-          backgroundPosition: `${px}px ${py}px`,
+          backgroundPosition: `${px - dotShift}px ${py - dotShift}px`,
         };
     }
   }
@@ -485,7 +524,7 @@ export function createCanvasBackgrounds<P extends string>({
           return {
             w: 36,
             h: 36,
-            inner: `<path d='M0 0.5 H36 M0 18.5 H36 M0.5 0 V18 M18.5 18 V36' stroke='${c}' stroke-width='1' fill='none'/>`,
+            inner: `<path d='${BRICKS_PATH}' stroke='${c}' stroke-width='1' fill='none'/>`,
           };
         case 'engineering':
           // Fine 24px minor grid (lighter) + a bolder major line every 120px.
