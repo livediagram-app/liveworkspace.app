@@ -304,6 +304,7 @@ function PageRow(props: {
             }}
           >
             <div
+              data-site-frame-label={bp}
               className="absolute bottom-full left-0 origin-bottom-left whitespace-nowrap pb-1 text-xs font-medium text-slate-500 dark:text-slate-400"
               style={{ transform: `scale(${Math.min(label, 6)})` }}
             >

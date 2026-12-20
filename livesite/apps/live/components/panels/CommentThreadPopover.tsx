@@ -47,6 +47,8 @@ type CommentThreadPopoverProps = {
   anchorSelector?: string;
   // What the thread is on, after the title, where the anchor does not say it (a site's section: "Hero on Home").
   subject?: string;
+  // The least screen top the popover may take (a site's top chrome's bottom, measured each placement).
+  minTop?: () => number;
 };
 
 // Wide enough for the header's full row (title, Send to Plan, Resolved + Reopen, close), so close never hangs off
@@ -64,12 +66,14 @@ export function commentPopoverBox(
   rect: Pick<DOMRect, 'left' | 'right' | 'top'>,
   height: number,
   viewport: { width: number; height: number },
+  // The least top it may take, under floating chrome (a site's top chrome); the screen's margin otherwise.
+  minTop = EDGE_MARGIN,
 ): { left: number; top: number } {
   let left = rect.right + GAP;
   // Flip to the left of the element if there's no room on the right.
   if (left + WIDTH > viewport.width - EDGE_MARGIN) left = rect.left - GAP - WIDTH;
   left = Math.max(EDGE_MARGIN, Math.min(left, viewport.width - WIDTH - EDGE_MARGIN));
-  const top = Math.max(EDGE_MARGIN, Math.min(rect.top, viewport.height - height - EDGE_MARGIN));
+  const top = Math.max(minTop, Math.min(rect.top, viewport.height - height - EDGE_MARGIN));
   return { left, top };
 }
 
@@ -90,6 +94,7 @@ export function CommentThreadPopover({
   selfId,
   anchorSelector,
   subject,
+  minTop,
 }: CommentThreadPopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -118,12 +123,14 @@ export function CommentThreadPopover({
   const reposition = useCallback(() => {
     const node = document.querySelector(anchorSelector ?? elementSelector(elementId));
     if (!node) return;
-    const next = commentPopoverBox(node.getBoundingClientRect(), ref.current?.offsetHeight ?? 0, {
-      width: window.innerWidth,
-      height: window.innerHeight,
-    });
+    const next = commentPopoverBox(
+      node.getBoundingClientRect(),
+      ref.current?.offsetHeight ?? 0,
+      { width: window.innerWidth, height: window.innerHeight },
+      minTop?.(),
+    );
     setPos((prev) => (prev?.left === next.left && prev.top === next.top ? prev : next));
-  }, [elementId, anchorSelector]);
+  }, [elementId, anchorSelector, minTop]);
   useReposition(reposition);
 
   // Measured again once drawn, and as the thread grows or the composer comes and goes: the first

@@ -26,6 +26,7 @@ import { OffscreenContentHint } from '@liveworkspace/workbench/components/canvas
 import { ToolbarPalette } from '@/components/palette/ToolbarPalette';
 import { SiteToolbar } from '@/components/site/SiteToolbar';
 import { useSite } from '@/components/site/useSite';
+import { useSiteEditor } from '@/components/site/site-editor-store';
 import { pickPaletteAddHandlers } from '@/components/palette/palette-add-handlers';
 import { ToolbarExplorerButton } from '@/components/chrome/ToolbarExplorerButton';
 import { WorkbenchBackButton } from '@/components/chrome/WorkbenchChrome';
@@ -191,6 +192,9 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // (docs/specs/013-workspace/share-roles.md).
   const paletteShown = !readOnly || !!props.participantPalette;
   const siteTab = useSite().site !== null;
+  // A site's comment thread or section menu open: the name tray yields its place under the toolbar, so the popover
+  // and the section's pin are never under it (section-comments.md "On the canvas").
+  const siteOverlayOpen = useSiteEditor((s) => s.thread !== null || s.menu !== null);
   // The strip only renders with the chrome up.
   const stripShown = paletteShown && !chromeHidden;
   // The Explorer menu button: top-left on desktop; on a phone, its own card at
@@ -396,7 +400,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
         />
       ) : null}
       {/* A signed-in visitor's name is their account's: nothing to choose, so no tray. */}
-      {showIdentityTray && !identityLockedName ? (
+      {showIdentityTray && !identityLockedName && !(siteTab && siteOverlayOpen) ? (
         <NameTray name={selfParticipant.name} onChange={askNameCard} onKeep={onCancelIdentity} />
       ) : null}
 

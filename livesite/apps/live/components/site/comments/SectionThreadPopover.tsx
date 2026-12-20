@@ -14,6 +14,14 @@ import { useEditorContext } from '@/app/design/[id]/EditorContext';
 import { useSiteEditor } from '../site-editor-store';
 import { DETACHED_SUFFIX } from './section-thread-rows';
 import { useSectionThreads } from './useSectionThreads';
+import { topClearance } from '../site-view';
+
+// The popover's least top: under the site's floating top chrome (the toolbar, the corner cards, a name tray).
+const siteChromeTop = () => {
+  const canvas = document.querySelector<HTMLElement>('[data-canvas-a11y-root]');
+  const box = canvas?.getBoundingClientRect() ?? { top: 0, height: window.innerHeight };
+  return box.top + topClearance(box);
+};
 
 const CommentThreadPopover = dynamic(
   () => import('@/components/panels/CommentThreadPopover').then((m) => m.CommentThreadPopover),
@@ -105,6 +113,7 @@ export function SectionThreadPopover() {
       elementId={hostId}
       anchorSelector={threadAnchor(open.sectionId, open.pageId, !section)}
       subject={subject}
+      minTop={siteChromeTop}
       thread={thread}
       onAddComment={onAdd}
       onDeleteComment={(cid) => deleteComment(hostId, cid, persist.remove(cid), thread)}

@@ -15,6 +15,8 @@ import { kindLabel } from '@livesite/templates/site';
 import { applyRoomOpToTabs } from '@/app/design/[id]/room-op-apply';
 import { tabBroadcastOps } from '@/app/design/[id]/tab-broadcast-ops';
 import { commentKeyStep, escapeStep } from '../site-keys';
+import { clearShift, sectionShift, textAboveAt } from '../site-view';
+import { commentPopoverBox } from '@/components/panels/CommentThreadPopover';
 import { resetSiteEditorForTests, setSiteEditor, siteEditorState } from '../site-editor-store';
 import { commentRoles, openCount, threadPlace } from './useSectionThreads';
 import { sectionMenuRows } from './SectionMenu';
@@ -226,5 +228,35 @@ describe('a thread started on two screens at once, over the room', () => {
     const host = withThread('a', ['First']) as Element;
     const ops = tabBroadcastOps(tab([]), tab([host]));
     expect(ops).toEqual([{ kind: 'el', tabId: 't1', op: { kind: 'add', element: host, at: 0 } }]);
+  });
+});
+
+describe('clear of the top chrome', () => {
+  const canvas = { top: 0, height: 900 };
+  it("moves a row's title and labels down only when the chrome covers them", () => {
+    expect(clearShift(40, 0, 126)).toBe(86);
+    expect(clearShift(140, 0, 126)).toBe(0);
+  });
+  it('leaves a section already between the chrome and the middle, uncovering its labels when that keeps it there', () => {
+    expect(sectionShift(300, 200, canvas, 126)).toBe(0);
+    expect(sectionShift(300, 100, canvas, 126)).toBe(26);
+    expect(sectionShift(440, 20, canvas, 126)).toBe(0);
+  });
+  it('brings any other section to just under the chrome, from above or below', () => {
+    expect(sectionShift(60, 20, canvas, 126)).toBe(66);
+    expect(sectionShift(1400, 20, canvas, 126)).toBe(126 - 1400);
+  });
+  it("knows where a row's screen-size text lands at another zoom: the band scales, the words do not", () => {
+    // At 50%: a 40 px band (80 world px) and words 60 px tall above its foot, so 20 px above the row's top.
+    const now = { band: 40, textAboveBandFoot: 60, zoom: 0.5 };
+    expect(textAboveAt(now, 0.5)).toBe(20);
+    expect(textAboveAt(now, 1)).toBe(60 - 80);
+    // Under 1/6 the words stop growing, so they shrink with the zoom.
+    expect(textAboveAt(now, 0.1)).toBeCloseTo(60 * 0.6 - 8);
+  });
+  it("keeps a thread's popover under the chrome", () => {
+    const rect = { left: 100, right: 200, top: 30 };
+    expect(commentPopoverBox(rect, 300, { width: 1440, height: 900 }).top).toBe(30);
+    expect(commentPopoverBox(rect, 300, { width: 1440, height: 900 }, 126).top).toBe(126);
   });
 });
