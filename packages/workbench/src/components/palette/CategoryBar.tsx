@@ -41,6 +41,11 @@ export type BarCategoryBase = {
   label: string;
   icon: ReactNode;
   group?: number | undefined;
+  // Its accessible name where the button shows a short one (livesite's "Quotes" is Testimonials); absent, `label`.
+  ariaLabel?: string | undefined;
+  // More's group this category heads, and a count on its row there (CategoryBarMore).
+  section?: string | undefined;
+  count?: number | undefined;
 };
 
 // The flyout's design width: five picture tiles, two cards with their blurbs, or one column of cards for a short
@@ -242,6 +247,7 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
   trailing = null,
   ariaLabel = 'Palette categories',
   tourAnchors = true,
+  moreLabel = false,
 }: {
   bar: CategoryBarState<C>;
   categories: readonly C[];
@@ -263,6 +269,8 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
   ariaLabel?: string;
   // Tour anchors on the buttons: the first category as `palette-category`, the rest as `bar-<id>`.
   tourAnchors?: boolean;
+  // More named ("More Categories") beside its glyph, for a bar that names its categories and folds anyway.
+  moreLabel?: boolean;
 }) {
   // What pressed a bar button last (mouse, touch, pen), read by its click: the click alone doesn't say.
   const pressedBy = useRef<string | null>(null);
@@ -311,7 +319,7 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
               {...(tourAnchors
                 ? { 'data-tour-id': i === 0 ? 'palette-category' : `bar-${c.id}` }
                 : {})}
-              aria-label={c.label}
+              aria-label={c.ariaLabel ?? c.label}
               aria-haspopup="dialog"
               aria-expanded={open}
               onPointerDown={(e) => {
@@ -365,6 +373,7 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
       {folded.length > 0 ? (
         <CategoryBarMore
           folded={folded}
+          labelled={moreLabel}
           active={folded.some((c) => bar.isOpen(c.id))}
           register={(el) => {
             if (el) bar.buttons.current.set(MORE_KEY, el);
