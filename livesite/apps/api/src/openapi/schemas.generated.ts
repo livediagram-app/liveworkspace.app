@@ -8479,6 +8479,574 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "SiteBreakpointInput": {
+    "enum": [
+      "desktop",
+      "tablet",
+      "phone"
+    ],
+    "type": "string"
+  },
+  "SiteButtonInput": {
+    "additionalProperties": false,
+    "properties": {
+      "email": {
+        "type": "string"
+      },
+      "page": {
+        "$ref": "#/components/schemas/SitePageRef"
+      },
+      "text": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "type": "object"
+  },
+  "SiteChange": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "blank": {
+            "type": "boolean"
+          },
+          "described": {
+            "description": "Describe It's reply, read by the route with the editor's reader.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "op": {
+            "const": "start",
+            "type": "string"
+          },
+          "replace": {
+            "type": "boolean"
+          },
+          "template": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": "number"
+          },
+          "nav": {
+            "type": "boolean"
+          },
+          "op": {
+            "const": "add_page",
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SiteSectionInput"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "title"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "home": {
+            "type": "boolean"
+          },
+          "nav": {
+            "type": "boolean"
+          },
+          "noIndex": {
+            "type": "boolean"
+          },
+          "op": {
+            "const": "set_page",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/components/schemas/SitePageRef"
+          },
+          "route": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "page"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "move_page",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/components/schemas/SitePageRef"
+          },
+          "to": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "op",
+          "page",
+          "to"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "duplicate_page",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/components/schemas/SitePageRef"
+          }
+        },
+        "required": [
+          "op",
+          "page"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "remove_page",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/components/schemas/SitePageRef"
+          }
+        },
+        "required": [
+          "op",
+          "page"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": "number"
+          },
+          "content": {
+            "$ref": "#/components/schemas/SiteContentInput"
+          },
+          "op": {
+            "const": "add_section",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/components/schemas/SitePageRef"
+          },
+          "variant": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "variant"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "move_section",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/components/schemas/SitePageRef"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          },
+          "to": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "op",
+          "section",
+          "to"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "duplicate_section",
+            "type": "string"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          }
+        },
+        "required": [
+          "op",
+          "section"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "remove_section",
+            "type": "string"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          }
+        },
+        "required": [
+          "op",
+          "section"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "swap_section",
+            "type": "string"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          },
+          "variant": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "section"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/SiteContentInput"
+          },
+          "op": {
+            "const": "fill_section",
+            "type": "string"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          }
+        },
+        "required": [
+          "op",
+          "section",
+          "content"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "$ref": "#/components/schemas/SiteBreakpointInput"
+          },
+          "node": {
+            "type": "string"
+          },
+          "op": {
+            "const": "set_node",
+            "type": "string"
+          },
+          "props": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          }
+        },
+        "required": [
+          "op",
+          "section",
+          "node",
+          "props"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "enum": [
+              "tablet",
+              "phone"
+            ],
+            "type": "string"
+          },
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "node": {
+            "type": "string"
+          },
+          "op": {
+            "const": "reset_node",
+            "type": "string"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          }
+        },
+        "required": [
+          "op",
+          "section",
+          "node",
+          "at",
+          "keys"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "baseSize": {
+            "type": "number"
+          },
+          "body": {
+            "type": "string"
+          },
+          "capitals": {
+            "type": "boolean"
+          },
+          "darkMode": {
+            "type": "string"
+          },
+          "fixContrast": {
+            "type": "boolean"
+          },
+          "heading": {
+            "type": "string"
+          },
+          "headingWeight": {
+            "type": "number"
+          },
+          "locks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "motion": {
+            "type": "string"
+          },
+          "op": {
+            "const": "theme",
+            "type": "string"
+          },
+          "palette": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "preset": {
+            "type": "string"
+          },
+          "scale": {
+            "type": "number"
+          },
+          "shape": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "op": {
+            "const": "settings",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "connect",
+            "type": "string"
+          },
+          "postsUnder": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          },
+          "source": {
+            "additionalProperties": {},
+            "type": "object"
+          }
+        },
+        "required": [
+          "op",
+          "section",
+          "source"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "disconnect",
+            "type": "string"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          }
+        },
+        "required": [
+          "op",
+          "section"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "SiteChangesAnswer": {
+    "additionalProperties": false,
+    "properties": {
+      "checks": {
+        "description": "Route problems and failing contrast pairs, as the editor shows them; empty when all is well.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "lines": {
+        "description": "One line a change: `+` added, `~` changed, `-` removed.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "pages": {
+        "items": {
+          "$ref": "#/components/schemas/SitePageLine"
+        },
+        "type": "array"
+      },
+      "tab": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rev": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "rev"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "tab",
+      "lines",
+      "pages",
+      "checks"
+    ],
+    "type": "object"
+  },
+  "SiteChangesRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "changes": {
+        "items": {
+          "$ref": "#/components/schemas/SiteChange"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "changes"
+    ],
+    "type": "object"
+  },
   "SiteComponent": {
     "additionalProperties": false,
     "description": "A part saved to reuse on many pages (Save as Component), changed in one place.",
@@ -8502,6 +9070,88 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "kind",
       "root"
     ],
+    "type": "object"
+  },
+  "SiteContentInput": {
+    "additionalProperties": false,
+    "description": "A section's words and pictures by role (the Section Library's content).",
+    "properties": {
+      "body": {
+        "type": "string"
+      },
+      "brand": {
+        "type": "string"
+      },
+      "buttons": {
+        "items": {
+          "$ref": "#/components/schemas/SiteButtonInput"
+        },
+        "type": "array"
+      },
+      "eyebrow": {
+        "type": "string"
+      },
+      "fields": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "meta": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "heading": {
+        "type": "string"
+      },
+      "image": {
+        "$ref": "#/components/schemas/SitePictureInput"
+      },
+      "items": {
+        "items": {
+          "$ref": "#/components/schemas/SiteItemInput"
+        },
+        "type": "array"
+      },
+      "note": {
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "SiteItemInput": {
+    "additionalProperties": false,
+    "properties": {
+      "button": {
+        "$ref": "#/components/schemas/SiteButtonInput"
+      },
+      "icon": {
+        "type": "string"
+      },
+      "image": {
+        "$ref": "#/components/schemas/SitePictureInput"
+      },
+      "meta": {
+        "type": "string"
+      },
+      "points": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "text": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
     "type": "object"
   },
   "SiteLink": {
@@ -8641,6 +9291,58 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "SitePageLine": {
+    "additionalProperties": false,
+    "description": "A page as an answer lists it.",
+    "properties": {
+      "home": {
+        "const": true,
+        "type": "boolean"
+      },
+      "id": {
+        "type": "string"
+      },
+      "place": {
+        "type": "number"
+      },
+      "route": {
+        "type": "string"
+      },
+      "sections": {
+        "type": "number"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "place",
+      "id",
+      "route",
+      "title",
+      "sections"
+    ],
+    "type": "object"
+  },
+  "SitePageRef": {
+    "description": "A page: its id, route (`/menu`), place (1 first) or title; `@new` the page this call added last.",
+    "type": [
+      "string",
+      "number"
+    ]
+  },
+  "SitePictureInput": {
+    "additionalProperties": false,
+    "properties": {
+      "alt": {
+        "type": "string"
+      },
+      "src": {
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
   "SiteSection": {
     "additionalProperties": false,
     "properties": {
@@ -8678,6 +9380,25 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "root"
     ],
     "type": "object"
+  },
+  "SiteSectionInput": {
+    "additionalProperties": false,
+    "properties": {
+      "content": {
+        "$ref": "#/components/schemas/SiteContentInput"
+      },
+      "variant": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "variant"
+    ],
+    "type": "object"
+  },
+  "SiteSectionRef": {
+    "description": "A section: its id, `header` or `footer`; `@new` the section this call added last.",
+    "type": "string"
   },
   "SiteSeo": {
     "additionalProperties": false,

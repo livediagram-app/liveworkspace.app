@@ -663,6 +663,19 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 400, 401, 403, 404, 409, 410, 413],
   },
   {
+    method: 'POST',
+    path: '/designs/{id}/tabs/{tabId}/site',
+    segment: 'designs',
+    tag: 'Designs',
+    summary:
+      "Change a site's model: start it from a template, blank or a description; add, change, move and remove pages and sections; set node props at a breakpoint; the theme, settings and connected content (up to 50, as one edit). Reaches everyone with the site open. An Editor's alone.",
+    auth: 'guest-or-account',
+    tokenUsable: true,
+    requestSchema: ref('SiteChangesRequest'),
+    responseSchema: 'SiteChangesAnswer',
+    statuses: [200, 400, 401, 403, 404, 409, 410, 413],
+  },
+  {
     method: 'DELETE',
     path: '/designs/{id}/tabs/{tabId}',
     segment: 'designs',

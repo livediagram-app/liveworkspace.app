@@ -40,6 +40,8 @@ export const ROOT_TYPES = [
   'ComponentResponse',
   'PagesRequest',
   'PagesAnswer',
+  'SiteChangesRequest',
+  'SiteChangesAnswer',
   'ChangesetResponse',
   'ChangesetSummary',
   'ChangesetDetail',
