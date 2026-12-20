@@ -1,0 +1,302 @@
+'use client';
+// One page drawn at one breakpoint (docs/specs/004-interface-design/site-editor.md "The canvas"): the site's own HTML
+// and CSS in a shadow root, so the editor's styles never reach the site and the site's never reach the editor, at the
+// breakpoint's width, its height the page's own. Sections are patched one by one: an edit replaces only the section
+// it changed. The selection and the hover are outlines drawn by a rule of their own, so moving them renders nothing.
+import { memo, useEffect, useLayoutEffect, useRef } from 'react';
+import { builtMarkup, setHtml } from '@livesite/ui';
+import type { Breakpoint } from '@livesite/design/site';
+import type { EditorPageRender } from './site-render-cache';
+
+export type FramePick = {
+  sectionId: string;
+  nodeId: string | null;
+  breakpoint: Breakpoint;
+  /** The picked element's box in the frame, in frame pixels. */
+  box: { top: number; left: number; width: number; height: number };
+  detail: number;
+  shift: boolean;
+};
+
+type Props = {
+  render: EditorPageRender;
+  breakpoint: Breakpoint;
+  width: number;
+  selectedSection: string | null;
+  selectedNode: string | null;
+  editingNode: string | null;
+  interactive: boolean;
+  onPick: (pick: FramePick) => void;
+  onHoverSection?: (sectionId: string | null, box: FramePick['box'] | null) => void;
+  /** The words typed into a node, when its editing ends. */
+  onTextEdited?: (sectionId: string, nodeId: string, text: string) => void;
+};
+
+const SELECTION = '#0891b2';
+
+function chromeCss(section: string | null, node: string | null, hover: string | null): string {
+  const out = [
+    ':host{display:block;contain:content}',
+    '.ls-site a,.ls-site button,.ls-site summary{cursor:default}',
+    '[contenteditable]{outline:2px solid #0891b2!important;outline-offset:2px;cursor:text}',
+  ];
+  if (hover && hover !== node)
+    out.push(
+      `[data-node="${CSS.escape(hover)}"]{outline:1px solid ${SELECTION}88;outline-offset:-1px}`,
+    );
+  if (section && !node)
+    out.push(
+      `[data-section="${CSS.escape(section)}"]{outline:2px solid ${SELECTION};outline-offset:-2px}`,
+    );
+  if (node)
+    out.push(
+      `[data-node="${CSS.escape(node)}"]{outline:2px solid ${SELECTION};outline-offset:1px}`,
+    );
+  return out.join('\n');
+}
+
+const loadedFonts = new Set<string>();
+/** The theme's faces, once per set (the same Google Fonts path the editor's own fonts take). */
+export function loadSiteFonts(href: string): void {
+  if (!href || loadedFonts.has(href) || typeof document === 'undefined') return;
+  loadedFonts.add(href);
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = href;
+  link.dataset.siteFonts = '';
+  document.head.appendChild(link);
+}
+
+function boxOf(el: Element, host: HTMLElement, scale: number): FramePick['box'] {
+  const r = el.getBoundingClientRect();
+  const h = host.getBoundingClientRect();
+  return {
+    top: (r.top - h.top) / scale,
+    left: (r.left - h.left) / scale,
+    width: r.width / scale,
+    height: r.height / scale,
+  };
+}
+
+function SiteFrameImpl(props: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const parts = useRef<{
+    shadow: ShadowRoot;
+    shared: HTMLStyleElement;
+    sections: HTMLStyleElement;
+    chrome: HTMLStyleElement;
+    mount: HTMLDivElement;
+    open: string;
+    drawn: Map<string, { html: string; el: Element }>;
+    hover: string | null;
+  } | null>(null);
+  const latest = useRef(props);
+  useLayoutEffect(() => {
+    latest.current = props;
+  });
+
+  // The shadow root and its three style sheets, once.
+  useLayoutEffect(() => {
+    const host = hostRef.current;
+    if (!host || parts.current) return;
+    const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
+    const style = () => shadow.appendChild(document.createElement('style'));
+    const shared = style();
+    const sections = style();
+    const chrome = style();
+    const mount = shadow.appendChild(document.createElement('div'));
+    parts.current = {
+      shadow,
+      shared,
+      sections,
+      chrome,
+      mount,
+      open: '',
+      drawn: new Map(),
+      hover: null,
+    };
+  }, []);
+
+  // The page: the root again when the theme's variables changed, else only the sections that changed.
+  const { render } = props;
+  useLayoutEffect(() => {
+    const p = parts.current;
+    if (!p) return;
+    if (p.shared.textContent !== render.shared) p.shared.textContent = render.shared;
+    const css = render.sections.map((s) => s.css).join('\n');
+    if (p.sections.textContent !== css) p.sections.textContent = css;
+    if (p.open !== render.open) {
+      setHtml(p.mount, builtMarkup(`${render.open}</div>`));
+      p.open = render.open;
+      p.drawn.clear();
+    }
+    const root = p.mount.firstElementChild;
+    if (!root) return;
+    const next = new Map<string, { html: string; el: Element }>();
+    const els: Element[] = [];
+    for (const s of render.sections) {
+      const had = p.drawn.get(s.id);
+      let el: Element;
+      if (had && had.html === s.html) el = had.el;
+      else {
+        const tmp = document.createElement('div');
+        setHtml(tmp, builtMarkup(s.html));
+        el = tmp.firstElementChild ?? tmp;
+        if (had) had.el.replaceWith(el);
+      }
+      els.push(el);
+      next.set(s.id, { html: s.html, el });
+    }
+    // In order, moving only what moved; what is left after the last is gone from the page.
+    els.forEach((el, i) => {
+      if (root.children[i] !== el) root.insertBefore(el, root.children[i] ?? null);
+    });
+    while (root.children.length > els.length) root.lastElementChild!.remove();
+    p.drawn = next;
+  }, [render]);
+
+  // The selection outline.
+  useLayoutEffect(() => {
+    const p = parts.current;
+    if (!p) return;
+    p.chrome.textContent = chromeCss(props.selectedSection, props.selectedNode, p.hover);
+  }, [props.selectedSection, props.selectedNode]);
+
+  // Typing into a node: its element becomes editable until it loses focus; its words are then committed.
+  useEffect(() => {
+    const p = parts.current;
+    const id = props.editingNode;
+    if (!p || !id) return;
+    const el = p.shadow.querySelector<HTMLElement>(`[data-node="${CSS.escape(id)}"]`);
+    if (!el) return;
+    const section = el.closest('[data-section]')?.getAttribute('data-section');
+    const before = el.innerText;
+    el.contentEditable = 'plaintext-only';
+    el.focus();
+    const sel = window.getSelection();
+    if (sel) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      el.contentEditable = 'false';
+      el.removeAttribute('contenteditable');
+      const text = el.innerText.replace(/\n{3,}/g, '\n\n').trim();
+      if (section && text !== before) latest.current.onTextEdited?.(section, id, text);
+      else latest.current.onTextEdited?.(section ?? '', '', '');
+    };
+    const onKey = (e: KeyboardEvent) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') {
+        el.innerText = before;
+        finish();
+      } else if (e.key === 'Enter' && !e.shiftKey && el.tagName !== 'P') {
+        e.preventDefault();
+        finish();
+      }
+    };
+    el.addEventListener('blur', finish);
+    el.addEventListener('keydown', onKey);
+    return () => {
+      el.removeEventListener('blur', finish);
+      el.removeEventListener('keydown', onKey);
+      finish();
+    };
+  }, [props.editingNode]);
+
+  const scaleOf = () => {
+    const host = hostRef.current;
+    if (!host) return 1;
+    return host.getBoundingClientRect().width / host.offsetWidth || 1;
+  };
+
+  const targetOf = (e: { composedPath: () => EventTarget[] }) => {
+    let nodeId: string | null = null;
+    let sectionEl: Element | null = null;
+    let nodeEl: Element | null = null;
+    for (const t of e.composedPath()) {
+      if (!(t instanceof Element)) continue;
+      if (!nodeId && t.hasAttribute('data-node') && !t.hasAttribute('data-section')) {
+        nodeId = t.getAttribute('data-node');
+        nodeEl = t;
+      }
+      if (t.hasAttribute('data-section')) {
+        sectionEl = t;
+        break;
+      }
+    }
+    return { nodeId, nodeEl, sectionEl };
+  };
+
+  return (
+    <div
+      ref={hostRef}
+      data-site-frame={props.breakpoint}
+      style={{ width: props.width }}
+      className="bg-white"
+      onPointerDown={(e) => {
+        if (!props.interactive) return;
+        // The frame's own presses: never a canvas pan or marquee.
+        e.stopPropagation();
+        if (props.editingNode) return;
+        const { nodeId, nodeEl, sectionEl } = targetOf(e.nativeEvent);
+        const sectionId = sectionEl?.getAttribute('data-section');
+        if (!sectionId || !hostRef.current) return;
+        e.preventDefault();
+        props.onPick({
+          sectionId,
+          nodeId,
+          breakpoint: props.breakpoint,
+          box: boxOf(nodeEl ?? sectionEl!, hostRef.current, scaleOf()),
+          detail: e.detail,
+          shift: e.shiftKey,
+        });
+      }}
+      onDoubleClick={(e) => {
+        if (!props.interactive) return;
+        e.stopPropagation();
+        const { nodeId, nodeEl, sectionEl } = targetOf(e.nativeEvent);
+        const sectionId = sectionEl?.getAttribute('data-section');
+        if (!sectionId || !hostRef.current) return;
+        props.onPick({
+          sectionId,
+          nodeId,
+          breakpoint: props.breakpoint,
+          box: boxOf(nodeEl ?? sectionEl!, hostRef.current, scaleOf()),
+          detail: 2,
+          shift: false,
+        });
+      }}
+      onClick={(e) => {
+        // Links and buttons in the site never navigate the editor.
+        e.preventDefault();
+      }}
+      onPointerOver={(e) => {
+        const p = parts.current;
+        if (!p || !props.interactive) return;
+        const { nodeId, sectionEl } = targetOf(e.nativeEvent);
+        if (nodeId !== p.hover) {
+          p.hover = nodeId;
+          p.chrome.textContent = chromeCss(props.selectedSection, props.selectedNode, nodeId);
+        }
+        if (props.onHoverSection && hostRef.current) {
+          const id = sectionEl?.getAttribute('data-section') ?? null;
+          props.onHoverSection(id, sectionEl ? boxOf(sectionEl, hostRef.current, scaleOf()) : null);
+        }
+      }}
+      onPointerLeave={() => {
+        const p = parts.current;
+        if (!p) return;
+        p.hover = null;
+        p.chrome.textContent = chromeCss(props.selectedSection, props.selectedNode, null);
+      }}
+    />
+  );
+}
+
+export const SiteFrame = memo(SiteFrameImpl);

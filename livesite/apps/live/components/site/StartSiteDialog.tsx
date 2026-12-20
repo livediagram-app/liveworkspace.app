@@ -1,0 +1,298 @@
+'use client';
+// Start a Site (docs/specs/004-interface-design/site-editor.md; docs/specs/030-site/section-library.md "Site
+// templates"): what an Editor sees on a tab with no site yet. A centred dialog under the dialog hero header
+// (liveworkspace/docs/specs/004-index/dialog-hero-header.md), a full-height sheet on a phone, offering the ways in as
+// cards: From a Template, whose gallery shows each template's home page live, Describe It (an Editor's AI: the words
+// make the closest template, rewritten, in the theme that suits it; docs/specs/030-site/site-ai.md), and Blank Site. Make the Site puts the
+// chosen site on the tab as one undo step. Cancel puts the dialog away until the tab is opened again.
+import { useEffect, useRef, useState } from 'react';
+import {
+  lucideCheck,
+  lucideLayoutTemplate,
+  lucidePlus,
+  lucideSparkles,
+} from '@liveworkspace/icons/lucide';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { Button, HoverCard, lucideGlyph } from '@livesite/ui';
+import { SITE_TEMPLATES, type SiteTemplate } from '@livesite/templates/site';
+import { SITE_DESCRIBE_MAX, siteFromDescription } from '@livesite/templates/site/describe';
+import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
+import { track } from '@/lib/telemetry';
+import { useSite } from './useSite';
+import { useDescribeSender } from './library/describe-client';
+import { START_TELEMETRY, makeStartSite, pageCount, type StartWay } from './start/start-site';
+import { startSiteHeroArt } from './start/StartSiteHeroArt';
+import { TemplatePreview } from './start/template-preview';
+
+const TemplateIcon = lucideGlyph(lucideLayoutTemplate, 20);
+const PlusIcon = lucideGlyph(lucidePlus, 20);
+const SparklesIcon = lucideGlyph(lucideSparkles, 20);
+const CheckIcon = lucideGlyph(lucideCheck, 14);
+
+const TITLE_ID = 'start-site-title';
+
+const CARD =
+  'flex cursor-pointer flex-col gap-1.5 rounded-xl border bg-white p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:bg-slate-900';
+const CARD_ON =
+  'border-brand-600 ring-4 ring-brand-100 dark:border-brand-500 dark:ring-brand-500/30';
+const CARD_OFF =
+  'border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600';
+
+export function StartSiteDialog() {
+  const { replace, tabId } = useSite();
+  const designName = useOptionalEditorContext()?.designName;
+  const phone = useIsMobileViewport();
+  const [way, setWay] = useState<StartWay>('template');
+  const [templateId, setTemplateId] = useState<string>(SITE_TEMPLATES[0]?.id ?? '');
+  // Put away for this tab only: another tab with no site still offers it.
+  const [closedFor, setClosedFor] = useState<string | null>(null);
+  const send = useDescribeSender('site');
+  const [words, setWords] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const abort = useRef<AbortController | null>(null);
+  useEffect(() => () => abort.current?.abort(), []);
+  if (!tabId || closedFor === tabId) return null;
+
+  const close = () => {
+    abort.current?.abort();
+    setClosedFor(tabId);
+  };
+  const describe = async () => {
+    const text = words.trim();
+    if (!send || !text || busy) return;
+    const controller = new AbortController();
+    abort.current = controller;
+    setBusy(true);
+    setError(null);
+    try {
+      const reply = await send(text, controller.signal);
+      replace(siteFromDescription(reply, templateId));
+      track('Template', 'Used', START_TELEMETRY.describe);
+    } catch (e) {
+      if (!controller.signal.aborted)
+        setError(e instanceof Error && e.message ? e.message : 'AI could not be reached.');
+    } finally {
+      if (abort.current === controller) {
+        abort.current = null;
+        setBusy(false);
+      }
+    }
+  };
+  const make = (chosenWay = way, chosenTemplate = templateId) => {
+    if (chosenWay === 'describe') {
+      void describe();
+      return;
+    }
+    replace(makeStartSite(chosenWay, chosenTemplate, designName));
+    track('Template', 'Used', START_TELEMETRY[chosenWay]);
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={close}
+      titleId={TITLE_ID}
+      size="3xl"
+      phoneSheet="tall"
+      initialFocus="container"
+      className="flex max-h-[min(860px,calc(100dvh-2rem))] flex-col"
+    >
+      <HeroDialogHeader
+        art={startSiteHeroArt}
+        titleId={TITLE_ID}
+        title="Start a Site"
+        subtitle="Begin from a whole site or from nothing. Every start works at phone, tablet and desktop."
+        help={<HelpArticleLink article="templates" variant="header" />}
+        onClose={close}
+        underHandle={phone}
+      />
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6" data-start-site="">
+        <div
+          role="group"
+          aria-label="Ways to Start a Site"
+          className={`grid gap-3 ${phone ? 'grid-cols-1' : send ? 'grid-cols-3' : 'grid-cols-2'}`}
+        >
+          <WayCard
+            on={way === 'template'}
+            icon={<TemplateIcon />}
+            title="From a Template"
+            line={`${SITE_TEMPLATES.length} whole sites, each with its own pages, words and look.`}
+            onPick={() => setWay('template')}
+          />
+          {send ? (
+            <WayCard
+              on={way === 'describe'}
+              icon={<SparklesIcon />}
+              title="Describe It"
+              line="Say what the site is for, and AI writes a first version to change."
+              onPick={() => setWay('describe')}
+            />
+          ) : null}
+          <WayCard
+            on={way === 'blank'}
+            icon={<PlusIcon />}
+            title="Blank Site"
+            line="One empty page, a header and a footer, in the default theme."
+            dashed
+            onPick={() => setWay('blank')}
+          />
+        </div>
+
+        {way === 'template' ? (
+          <section aria-labelledby="start-site-templates" className="mt-6">
+            <h3
+              id="start-site-templates"
+              className="mb-3 text-sm font-semibold text-slate-900 dark:text-slate-100"
+            >
+              Templates
+            </h3>
+            <ul
+              className={`grid gap-4 ${phone ? 'grid-cols-1' : 'grid-cols-2 md:grid-cols-3'}`}
+              aria-label="Templates"
+            >
+              {SITE_TEMPLATES.map((t) => (
+                <li key={t.id}>
+                  <TemplateCard
+                    template={t}
+                    on={t.id === templateId}
+                    onPick={() => setTemplateId(t.id)}
+                    onMake={() => make('template', t.id)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : way === 'describe' ? (
+          <div className="mt-6">
+            <label
+              htmlFor="start-site-describe"
+              className="mb-1.5 block text-sm font-semibold text-slate-900 dark:text-slate-100"
+            >
+              What Is the Site For?
+            </label>
+            <textarea
+              id="start-site-describe"
+              value={words}
+              rows={4}
+              maxLength={SITE_DESCRIBE_MAX}
+              disabled={busy}
+              onChange={(e) => setWords(e.target.value)}
+              placeholder="A neighbourhood bike repair shop in Leeds: services and prices, opening hours, and how to book."
+              className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-400"
+            />
+            <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
+              The closest template is rewritten in your words, in the theme that suits it. Pictures
+              stay as samples to replace.
+            </p>
+            {error ? (
+              <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">
+                {error}
+              </p>
+            ) : null}
+          </div>
+        ) : (
+          <p className="mt-6 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
+            Add sections from the Section Library and choose a look in Theme Studio once it is made.
+          </p>
+        )}
+      </div>
+      <div className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-100 px-4 py-3 sm:px-6 dark:border-slate-800">
+        <Button variant="secondary" size="md" onClick={close}>
+          Cancel
+        </Button>
+        <Button
+          variant="primary"
+          size="md"
+          disabled={
+            busy || (way === 'template' && !templateId) || (way === 'describe' && !words.trim())
+          }
+          onClick={() => make()}
+        >
+          {busy ? 'Writing the Site' : 'Make the Site'}
+        </Button>
+      </div>
+    </Dialog>
+  );
+}
+
+function WayCard({
+  on,
+  icon,
+  title,
+  line,
+  dashed,
+  onPick,
+}: {
+  on: boolean;
+  icon: React.ReactNode;
+  title: string;
+  line: string;
+  dashed?: boolean;
+  onPick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onPick}
+      className={`${CARD} ${on ? CARD_ON : CARD_OFF} ${dashed && !on ? 'border-dashed' : ''}`}
+    >
+      <span className="flex items-center gap-2.5 text-brand-700 dark:text-brand-400">
+        {icon}
+        <span className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
+          {title}
+        </span>
+      </span>
+      <span className="text-sm text-slate-600 dark:text-slate-300">{line}</span>
+    </button>
+  );
+}
+
+function TemplateCard({
+  template,
+  on,
+  onPick,
+  onMake,
+}: {
+  template: SiteTemplate;
+  on: boolean;
+  onPick: () => void;
+  onMake: () => void;
+}) {
+  return (
+    <HoverCard title={template.name} description={template.blurb} block>
+      <button
+        type="button"
+        aria-pressed={on}
+        aria-label={`${template.name}, ${template.label}, ${pageCount(template)}`}
+        onClick={onPick}
+        onDoubleClick={onMake}
+        data-start-template={template.id}
+        className={`group flex w-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-white text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:bg-slate-900 ${on ? CARD_ON : CARD_OFF}`}
+      >
+        <span className="block w-full border-b border-slate-100 dark:border-slate-800">
+          <TemplatePreview template={template} />
+        </span>
+        <span className="flex items-start gap-2 px-3 py-2.5">
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {template.name}
+            </span>
+            <span className="block truncate text-xs text-slate-600 dark:text-slate-400">
+              {template.label} · {pageCount(template)}
+            </span>
+          </span>
+          {on ? (
+            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white dark:bg-brand-500 dark:text-slate-950">
+              <CheckIcon />
+            </span>
+          ) : null}
+        </span>
+      </button>
+    </HoverCard>
+  );
+}

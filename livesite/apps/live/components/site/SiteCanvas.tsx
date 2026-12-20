@@ -1,0 +1,288 @@
+'use client';
+// The site on the canvas (docs/specs/004-interface-design/site-editor.md "The canvas"): every page as a row of frames,
+// Desktop 1280, Tablet 834 (hidden or shown) and Phone 390, each a live render of the same page, in the canvas's world
+// so pan, zoom and Fit work as they do on every other tab. A press in any frame selects in all of them and aims edits
+// at that frame's breakpoint; a double press types into words. The selected section's toolbar and the Add Section
+// line sit over the frame the selection was made in, drawn at screen size whatever the zoom.
+import { useCallback, useMemo, useState } from 'react';
+import {
+  BREAKPOINT_WIDTHS,
+  SITE_FOOTER,
+  SITE_HEADER,
+  googleFontsHref,
+  pageSections,
+  setNodeProps,
+  themeFonts,
+  type Breakpoint,
+  type Site,
+} from '@livesite/design/site';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { renderEditorPage } from './site-render-cache';
+import { SiteFrame, loadSiteFonts, type FramePick } from './SiteFrame';
+import { setSiteEditor, useSiteEditor } from './site-editor-store';
+import { useSite } from './useSite';
+import { SectionToolbar } from './SectionToolbar';
+import { AddSectionLine } from './AddSectionLine';
+import { useSectionActions } from './useSectionActions';
+import { VARIANT_DRAG_TYPE } from './library/LibraryTile';
+
+/** Where a drop at `clientY` lands among the page's own sections: before the first whose middle is below it. */
+function dropIndex(wrap: HTMLElement, ids: string[], clientY: number): number {
+  const root = wrap.querySelector('[data-site-frame]')?.shadowRoot;
+  if (!root) return ids.length;
+  for (let i = 0; i < ids.length; i++) {
+    const el = root.querySelector(`[data-section="${CSS.escape(ids[i]!)}"]`);
+    if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (clientY < r.top + r.height / 2) return i;
+  }
+  return ids.length;
+}
+
+/** World layout: frames 120 apart, page rows 200 apart, a label band above each row. */
+export const FRAME_GAP = 120;
+export const ROW_GAP = 200;
+export const LABEL_BAND = 56;
+
+const TEXT_NODES = new Set(['text', 'button', 'link']);
+
+type Hover = { frame: Breakpoint; pageId: string; sectionId: string; box: FramePick['box'] } | null;
+
+export function framesShown(tablet: boolean, phoneOnly: boolean, active: Breakpoint): Breakpoint[] {
+  if (phoneOnly) return [active];
+  return tablet ? ['desktop', 'tablet', 'phone'] : ['desktop', 'phone'];
+}
+
+export function SiteCanvas({ zoom }: { zoom: number }) {
+  const { site, canEdit, commit } = useSite();
+  const compare = useSiteEditor((s) => s.compare);
+  const shown = compare ?? site;
+  if (!shown) return null;
+  return <SiteRows site={shown} zoom={zoom} canEdit={canEdit && !compare} commit={commit} />;
+}
+
+function SiteRows({
+  site,
+  zoom,
+  canEdit,
+  commit,
+}: {
+  site: Site;
+  zoom: number;
+  canEdit: boolean;
+  commit: (fn: (s: Site) => Site) => void;
+}) {
+  const phone = useIsMobileViewport();
+  const tablet = useSiteEditor((s) => s.tablet);
+  const breakpoint = useSiteEditor((s) => s.breakpoint);
+  const selection = useSiteEditor((s) => s.selection);
+  const editing = useSiteEditor((s) => s.editing);
+  const currentPage = useSiteEditor((s) => s.pageId);
+  const [hover, setHover] = useState<Hover>(null);
+  const [pickedFrame, setPickedFrame] = useState<Breakpoint>('desktop');
+  const actions = useSectionActions();
+
+  loadSiteFonts(googleFontsHref(themeFonts(site.theme)));
+  // On a phone one page at a time, the current one; elsewhere every page.
+  const pages = phone
+    ? site.pages.filter((p) => p.id === (currentPage ?? site.pages[0]?.id))
+    : site.pages;
+  const frames = framesShown(tablet, phone, breakpoint);
+
+  const onPick = useCallback(
+    (pageId: string, pick: FramePick) => {
+      setPickedFrame(pick.breakpoint);
+      const section = site.sections.find((s) => s.id === pick.sectionId);
+      if (!section) return;
+      const node = pick.nodeId;
+      setSiteEditor({
+        selection: { sectionId: pick.sectionId, ...(node ? { nodeId: node } : {}) },
+        breakpoint: pick.breakpoint,
+        pageId,
+      });
+      if (pick.detail >= 2 && node && canEdit) {
+        // Words only: a double press on a box selects it.
+        const el = findNodeType(site, pick.sectionId, node);
+        if (el && TEXT_NODES.has(el))
+          setSiteEditor({ editing: { sectionId: pick.sectionId, nodeId: node } });
+      }
+    },
+    [site, canEdit],
+  );
+
+  const onTextEdited = useCallback(
+    (sectionId: string, nodeId: string, text: string) => {
+      setSiteEditor({ editing: null });
+      if (!nodeId) return;
+      // Words are the page's at every size: they go to the base, never to an override.
+      commit((s) => setNodeProps(s, sectionId, nodeId, 'desktop', { text }));
+    },
+    [commit],
+  );
+
+  return (
+    <div data-site-canvas="" className="absolute left-0 top-0" style={{ width: rowWidth(frames) }}>
+      {pages.map((page) => (
+        <PageRow
+          key={page.id}
+          site={site}
+          pageId={page.id}
+          frames={frames}
+          zoom={zoom}
+          canEdit={canEdit}
+          selection={selection}
+          editing={editing?.nodeId ?? null}
+          pickedFrame={pickedFrame}
+          hover={hover && hover.pageId === page.id ? hover : null}
+          onHover={setHover}
+          onPick={onPick}
+          onTextEdited={onTextEdited}
+          onDropVariant={(pageId, variantId, index) => actions.insert(variantId, pageId, index)}
+          current={page.id === (currentPage ?? site.pages[0]?.id)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function findNodeType(site: Site, sectionId: string, nodeId: string): string | null {
+  const s = site.sections.find((x) => x.id === sectionId);
+  if (!s) return null;
+  const stack = [s.root];
+  while (stack.length) {
+    const n = stack.pop()!;
+    if (n.id === nodeId) return n.type;
+    stack.push(...(n.children ?? []));
+  }
+  return null;
+}
+
+export function rowWidth(frames: Breakpoint[]): number {
+  return frames.reduce((w, f, i) => w + BREAKPOINT_WIDTHS[f] + (i ? FRAME_GAP : 0), 0);
+}
+
+const FRAME_LABEL: Record<Breakpoint, string> = {
+  desktop: 'Desktop',
+  tablet: 'Tablet',
+  phone: 'Phone',
+};
+
+function PageRow(props: {
+  site: Site;
+  pageId: string;
+  frames: Breakpoint[];
+  zoom: number;
+  canEdit: boolean;
+  selection: { sectionId: string; nodeId?: string } | null;
+  editing: string | null;
+  pickedFrame: Breakpoint;
+  hover: Hover;
+  onHover: (h: Hover) => void;
+  onPick: (pageId: string, pick: FramePick) => void;
+  onTextEdited: (sectionId: string, nodeId: string, text: string) => void;
+  onDropVariant: (pageId: string, variantId: string, index: number) => void;
+  current: boolean;
+}) {
+  const { site, pageId, frames, zoom } = props;
+  const page = site.pages.find((p) => p.id === pageId)!;
+  const render = useMemo(() => renderEditorPage(site, pageId), [site, pageId]);
+  const own = pageSections(site, pageId);
+  const selectedHere = props.selection
+    ? own.some((s) => s.id === props.selection!.sectionId)
+    : false;
+  const label = 1 / zoom;
+  return (
+    <div data-site-page={pageId} style={{ marginBottom: ROW_GAP }}>
+      <div
+        className="flex items-end gap-3 text-slate-500 dark:text-slate-400"
+        style={{ height: LABEL_BAND }}
+      >
+        <div
+          className="flex origin-bottom-left items-baseline gap-2 whitespace-nowrap pb-7"
+          style={{ transform: `scale(${Math.min(label, 6)})` }}
+        >
+          <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+            {page.title || 'Untitled Page'}
+          </span>
+          <span className="font-mono text-xs">{page.route}</span>
+        </div>
+      </div>
+      <div className="flex items-start" style={{ gap: FRAME_GAP }}>
+        {frames.map((bp) => (
+          <div
+            key={bp}
+            className="relative"
+            data-site-frame-wrap={bp}
+            onDragOver={(e) => {
+              if (props.canEdit && e.dataTransfer.types.includes(VARIANT_DRAG_TYPE))
+                e.preventDefault();
+            }}
+            onDrop={(e) => {
+              const variant = e.dataTransfer.getData(VARIANT_DRAG_TYPE);
+              if (!props.canEdit || !variant) return;
+              e.preventDefault();
+              props.onDropVariant(
+                pageId,
+                variant,
+                dropIndex(
+                  e.currentTarget,
+                  own.map((s) => s.id),
+                  e.clientY,
+                ),
+              );
+            }}
+          >
+            <div
+              className="absolute bottom-full left-0 origin-bottom-left whitespace-nowrap pb-1 text-xs font-medium text-slate-500 dark:text-slate-400"
+              style={{ transform: `scale(${Math.min(label, 6)})` }}
+            >
+              {FRAME_LABEL[bp]} {BREAKPOINT_WIDTHS[bp]}
+            </div>
+            <div className="overflow-hidden rounded-[3px] shadow-[0_1px_3px_rgb(15_23_42/0.12),0_12px_32px_rgb(15_23_42/0.10)] ring-1 ring-slate-900/5">
+              <SiteFrame
+                render={render}
+                breakpoint={bp}
+                width={BREAKPOINT_WIDTHS[bp]}
+                selectedSection={props.selection?.sectionId ?? null}
+                selectedNode={props.selection?.nodeId ?? null}
+                editingNode={bp === props.pickedFrame ? props.editing : null}
+                interactive
+                onPick={(pick) => props.onPick(pageId, pick)}
+                onHoverSection={(sectionId, box) =>
+                  props.onHover(sectionId && box ? { frame: bp, pageId, sectionId, box } : null)
+                }
+                onTextEdited={props.onTextEdited}
+              />
+            </div>
+            {props.canEdit &&
+            props.selection &&
+            bp === props.pickedFrame &&
+            (selectedHere ||
+              (props.current && isChromeSelected(site, props.selection.sectionId))) ? (
+              <SectionToolbar
+                sectionId={props.selection.sectionId}
+                pageId={pageId}
+                zoom={zoom}
+                frame={bp}
+              />
+            ) : null}
+            {props.canEdit && props.hover && props.hover.frame === bp ? (
+              <AddSectionLine
+                site={site}
+                pageId={pageId}
+                sectionId={props.hover.sectionId}
+                box={props.hover.box}
+                zoom={zoom}
+              />
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function isChromeSelected(site: Site, sectionId: string): boolean {
+  const s = site.sections.find((x) => x.id === sectionId);
+  return !!s && (s.pageId === SITE_HEADER || s.pageId === SITE_FOOTER);
+}
