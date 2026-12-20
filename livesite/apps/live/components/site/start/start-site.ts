@@ -7,6 +7,7 @@ import {
   buildSiteFromTemplate,
   type SiteTemplate,
 } from '@livesite/templates/site';
+import { isUntitledDesignName } from '@livesite/templates';
 
 /** The ways in this build offers. */
 export type StartWay = 'template' | 'describe' | 'wireframe' | 'blank';
@@ -41,3 +42,15 @@ export function makeStartSite(
 /** How many pages a template makes, in words. */
 export const pageCount = (t: Pick<SiteTemplate, 'pages'>): string =>
   `${t.pages.length} ${t.pages.length === 1 ? 'page' : 'pages'}`;
+
+/** The name the item takes once a start makes its site: the site's own, while the item is still untitled and the site
+ *  has a name of its own (a template's, a description's, a wireframe's); else null, so a name someone gave is kept and
+ *  the Publish sheet and the Explorer never call a Harbour & Hearth site "Untitled site". */
+export function itemNameAfterStart(
+  designName: string | null | undefined,
+  site: Pick<Site, 'settings'>,
+): string | null {
+  if (designName && !isUntitledDesignName(designName)) return null;
+  const name = site.settings.name.trim();
+  return name && !UNTITLED.test(name) ? name : null;
+}

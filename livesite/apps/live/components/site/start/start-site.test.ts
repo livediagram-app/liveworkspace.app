@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SITE_TEMPLATES } from '@livesite/templates/site';
-import { makeStartSite, pageCount, siteNameFrom } from './start-site';
+import { itemNameAfterStart, makeStartSite, pageCount, siteNameFrom } from './start-site';
 
 describe('Start a Site choices', () => {
   it('names a blank site from the item, unless it is still untitled', () => {
@@ -26,5 +26,26 @@ describe('Start a Site choices', () => {
   it('counts pages in words', () => {
     expect(pageCount({ pages: [{}] as never })).toBe('1 page');
     expect(pageCount({ pages: [{}, {}] as never })).toBe('2 pages');
+  });
+});
+
+// The Publish sheet read "Publish Untitled site" for a site made from Harbour & Hearth.
+describe('itemNameAfterStart', () => {
+  const template = SITE_TEMPLATES[0]!;
+  const made = makeStartSite('template', template.id, 'Untitled site');
+
+  it('names a still-untitled item after its template site', () => {
+    expect(itemNameAfterStart('Untitled site', made)).toBe(made.settings.name);
+    expect(itemNameAfterStart(undefined, made)).toBe(made.settings.name);
+  });
+
+  it('keeps a name someone gave the item', () => {
+    expect(itemNameAfterStart('Our Bakery', made)).toBeNull();
+  });
+
+  it('leaves the item untitled when the site has no name of its own', () => {
+    expect(
+      itemNameAfterStart('Untitled site', makeStartSite('blank', null, 'Untitled site')),
+    ).toBeNull();
   });
 });

@@ -25,9 +25,11 @@ import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { closeStartForBlank } from '@/components/start/close-start-for-blank';
 import { track } from '@/lib/telemetry';
 import { useSite } from './useSite';
+import type { Site } from '@livesite/design/site';
 import { useDescribeSender } from './library/describe-client';
 import {
   START_TELEMETRY,
+  itemNameAfterStart,
   makeStartSite,
   pageCount,
   siteNameFrom,
@@ -56,8 +58,15 @@ const CARD_OFF =
   'border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600';
 
 export function StartSiteDialog() {
-  const { replace, tabId } = useSite();
-  const designName = useOptionalEditorContext()?.designName;
+  const { replace: replaceSite, tabId } = useSite();
+  const editor = useOptionalEditorContext();
+  const designName = editor?.designName;
+  // The site a start makes, and the item named after it while still untitled (itemNameAfterStart).
+  const replace = (site: Site) => {
+    replaceSite(site);
+    const named = itemNameAfterStart(designName, site);
+    if (named) editor?.nameDesign(named);
+  };
   const phone = useIsMobileViewport();
   const [way, setWay] = useState<StartWay>('template');
   const [templateId, setTemplateId] = useState<string>(SITE_TEMPLATES[0]?.id ?? '');
