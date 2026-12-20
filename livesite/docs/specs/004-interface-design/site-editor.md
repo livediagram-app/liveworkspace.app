@@ -253,24 +253,51 @@ scale. It holds one thing at a time:
   flyouts, which open under the bar and leave the right panel as it is: the new section is selected, so the panel
   shows its Design.
 
-Below that line, only what applies: a section's **Look** (its kind's variants; choosing one swaps the layout,
-words kept); **Words** (text, style with how many places use it, alignment; a button's look and where it goes: a
-page, a web address or an email); **Picture** (address, description, generated art, **Size**: Fill or Fit,
-**Width**: Full Width or Fixed with its pixels, **Shape** including Original); **Layout** (Stack, Rows or Grid; every
-segment label is four or more letters, because the optical audit reads a one to three letter label by its ink, and a
-label's ink is never as centred as its advance,
-columns, **Order**: As Listed or Reversed for a row, **Heights**: Natural or Equal for a row or grid, **On Phone**:
-Stack, Swipe Row or Two Up, gap, padding, a section's spacing and width, background from the palette, corners);
+Below that line, only what applies, in plain-word groups (Thomas, 2026-12-20: "Improve the UX of the Right sidebar
+editing fields, some are terrible, we want world class, amazing and intuitive for every one"). Every field has the
+same shape: its label on the left of a 20 px label row, what it is set to on that row's right (a slider's step and
+its size, a swatch's colour name), the control full width below it; every control is 32 px tall (44 px hit areas on
+touch), and a choice that is visual is picked by its picture, never by a word list.
+
+- **Look** (a section): its kind's variants, as chips; choosing one swaps the layout, words kept.
+- **Content** (text, a button, a link): the words, live as they are typed (one line for a button or link, so Enter
+  ends it; a growing box for text). Text adds **Style**, a list of the site's text styles each drawn in its own face,
+  weight and case, with how many places use the one chosen, and **Align**, three alignment glyphs. A button adds
+  **Look**, three small buttons drawn as the site draws them (Filled, Outline, Plain).
+- **Link** (a button or link): **Goes To**, as segments, **None**, **Page**, **Website** or **Email**; then the page
+  (a list of the site's pages, each with its address) or the address. A website typed without `https://` gets it
+  when the field is left; an email is checked as it is typed and says when it isn't one.
+- **Image**: the picture as a thumbnail card with **Replace** and **Remove** (a picture, else its built-in art, the
+  card then labelled **Built In** with the art's name). Replace opens the editor's **image picker**, the one every
+  product's editor uses: **Upload** (choose, drop or paste a file), **Gallery** (the person's and their team's
+  pictures), **Search** (openly licensed pictures) and, in livesite, **Built In**: every built-in picture
+  (`BUILT_IN_IMAGES`, drawn in the site's colours), so a picture can always go back to one. A picture taken from
+  the picker is stored as its picture address (`/api/images/<id>?d=<site>`; an Offline site's is the picture
+  itself, made small enough to keep); Remove goes back to the built-in art. **Alt Text** under it ("Describe it for
+  people who can't see it"). **Use a Link**, a disclosure under the card, takes a web address instead.
+  **Frame**: **Fit** (Fill or Fit, each a glyph), **Shape** (Original, Square, 4:3, Tall, Wide, Banner, each a small
+  frame of that shape) and **Width** (a slider from 120 px to 1280 px with **Column** at its left end, which is no
+  fixed width).
+- **Layout** (a group or section): **Direction** (Stack, Row, Grid, each a glyph); **Columns** for a grid; **Gap**;
+  **Padding** for a group, a section's **Spacing** and **Width**; **Corners**. Under **More Layout**, closed at first:
+  **Reverse Order** for a row and **Equal Heights** for a row or grid, each a switch. At Phone, **On Phone** (Stack,
+  Swipe Row or Two Up); with a whole section selected at Phone, On Phone sets the section's main row or grid (its
+  Items, else its first row of two or more), so the choice o1-phone shows is one tap away.
+- **Colour**: **Background** (a group or section) and **Text** (text, an icon, a group or section), each one row of
+  swatches from the site's palette, **Auto** first (a slashed circle), the chosen one ticked, each named on hover
+  and in the label row.
+- **Visibility**: one switch, **Show at Desktop** (Tablet, Phone).
+
 **Every setting that picks a size from named steps is a slider** (Thomas, 2026-12-20: "always use sliders for
 things like that which involve a size"): **Columns** (1 to 6), **Gap** and **Padding** (None to 2XL), a section's
 **Spacing** (None, Tight, Compact, Normal, Roomy) and **Width** (Narrow, Normal, Wide, Full), and **Corners**
 (Square, Theme, Pill). Each snaps to its steps, which stay the stored values (nothing in the site model, the api or
-the MCP changes), and reads out the step's name and its size at the breakpoint shown ("Roomy 144px", "XL 32px",
-"Wide 1280px"); arrows, Home and End step it, and each step is one change (`StepSlider`). Choices that are not sizes
-(Align, Look, Direction, Order, Heights, On Phone, Size: Fill or Fit, Shape) stay segments;
-**Colour** (from the palette); **Visibility** at this breakpoint. With a whole section selected at Phone, **On
-Phone** sets the section's main row or grid (its Items, else its first row of two or more), so the choice o1-phone
-shows is one tap away.
+the MCP changes), and reads out the step's name and its size at the breakpoint shown in its label row ("Roomy
+144px", "XL 32px", "Wide 1280px"); arrows, Home and End step it, and each step is one change (`StepSlider`).
+Choices that are not sizes stay segments (`SegmentedRadio`, its highlight sliding, arrow keys moving it); a segment
+shows a glyph with its name, or its name alone, never a one to three letter label (the optical audit reads such a
+label by its ink, and a label's ink is never as centred as its advance). Each setting overridden at the shown
+breakpoint keeps its dot and its own Reset to Desktop in its label row.
 
 Text fields change the canvas as they are typed into, as every editor's inspector does, and one field's edit is one
 undo step: the first keystroke marks the step and the rest change the present only; leaving the field ends it, a
