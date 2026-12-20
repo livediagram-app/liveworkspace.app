@@ -193,7 +193,7 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
     <div data-site-bar-trailing="" className="flex shrink-0 items-center gap-1">
       {describeCategory ? (
         <HoverCard
-          title="Describe a New One"
+          title="Describe"
           description="Say what the section should hold, and AI picks its kind and layout and writes its words."
         >
           <button
@@ -204,21 +204,20 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
             type="button"
             data-category-bar-button=""
             data-site-describe=""
-            aria-label="Describe a New One"
+            aria-label="Describe"
             aria-haspopup="dialog"
             aria-expanded={describeOpen}
             onClick={(e) => {
               if (describeOpen) bar.close(false);
               else bar.open(describeCategory, e.detail === 0);
             }}
-            className={`touch-target-packed relative flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors duration-micro ${
-              labels && !phone ? 'px-2.5' : 'w-9'
-            } ${describeOpen ? TOOLBAR_CONTROL_PRESSED : TOOLBAR_CONTROL_REST}`}
+            // Its wand alone at every width, the size of Preview Dark beside it (Thomas, 2026-12-20: "remove the label
+            // from describe"); its name and HoverCard say "Describe".
+            className={`touch-target-packed relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition-colors duration-micro ${
+              describeOpen ? TOOLBAR_CONTROL_PRESSED : TOOLBAR_CONTROL_REST
+            }`}
           >
             <DescribeIcon />
-            {labels && !phone ? (
-              <span className="text-optical-line whitespace-nowrap">Describe</span>
-            ) : null}
           </button>
         </HoverCard>
       ) : null}

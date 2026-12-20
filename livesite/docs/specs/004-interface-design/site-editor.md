@@ -131,7 +131,8 @@ added ([The Section Library](../030-site/section-library.md)).
   same gallery), then **Saved** with its count when the site has saved components.
 - **Describe** is always on the bar, never in More (Thomas, 2026-12-20: "describe should always be visible to left of
   the light dark mode in the palette"): its own button, a wand, closes the bar immediately left of Preview Dark,
-  named "Describe" while the bar is named and its glyph alone otherwise and on a phone. It opens **Describe a New
+  its glyph alone at every width and the size of Preview Dark (Thomas, 2026-12-20: "remove the label from describe"),
+  its name and HoverCard "Describe". It opens **Describe a New
   One**'s flyout as a gallery does, and it is part of the bar's trailing width, so the galleries fold around it.
   Shown where AI can be reached. A gallery the bar has no room for folds into More above them (`siteBarFold`, measured from the
   bar's real widths with one ResizeObserver). Named while at least three galleries fit beside More and Preview Dark;
