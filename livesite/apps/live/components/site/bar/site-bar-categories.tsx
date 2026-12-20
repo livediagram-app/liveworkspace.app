@@ -156,7 +156,7 @@ export function siteBarCategories({
       label: 'Describe a New One',
       description:
         'Say what the section should hold, and AI picks its kind and layout and writes its words.',
-      icon: kindGlyph('sparkles'),
+      icon: kindGlyph('wand'),
       section: components.length > 0 ? undefined : 'Yours',
       tiles: null,
       content: null,

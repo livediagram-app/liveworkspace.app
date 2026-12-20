@@ -40,6 +40,8 @@ import {
   lucideQuote,
   lucideRows2,
   lucideSparkles,
+  lucideLink,
+  lucideWandSparkles,
   lucideStar,
   lucideTable,
   lucideTextAlignCenter,
@@ -74,6 +76,9 @@ const KIND_GLYPHS: Readonly<Record<string, Glyph>> = {
   map: g(lucideMap),
   bookmark: g(lucideBookmark),
   palette: g(lucidePalette),
+  // The Connected gallery, and Describe a New One.
+  link: g(lucideLink),
+  wand: g(lucideWandSparkles),
 };
 
 /** Each variant's glyph on its card, by id. */

@@ -14,8 +14,9 @@ import {
   lucideListTree,
   lucideSlidersHorizontal,
   lucideSunMoon,
+  lucideWandSparkles,
 } from '@liveworkspace/icons/lucide';
-import { lucideGlyph } from '@livesite/ui';
+import { HoverCard, lucideGlyph } from '@livesite/ui';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { toSurfacePx, uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
@@ -31,6 +32,10 @@ import {
 } from '@liveworkspace/workbench/components/palette/useStripCrowded';
 import { CARD_CLASS, StripRow } from '@/components/palette/ToolbarStripRow';
 import { Divider } from '@/components/palette/strip-rail-items';
+import {
+  TOOLBAR_CONTROL_PRESSED,
+  TOOLBAR_CONTROL_REST,
+} from '@liveworkspace/workbench/components/chrome/toolbar-surface';
 import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-store';
 import { ToolButton } from './site-ui';
 import { DeviceSelector } from './DeviceSelector';
@@ -40,6 +45,7 @@ import { currentPageId, inUseOn } from './library/library-model';
 import { DescribeNewOne } from './library/DescribeNewOne';
 import { useDescribeSender } from './library/describe-client';
 import {
+  DESCRIBE_CATEGORY,
   cardFooterLine,
   sectionFlyoutKit,
   siteBarCategories,
@@ -54,6 +60,7 @@ import { useSiteBarInsert } from './bar/useSiteBarInsert';
 const PagesIcon = lucideGlyph(lucideListTree, 18);
 const DesignIcon = lucideGlyph(lucideSlidersHorizontal, 18);
 const DarkIcon = lucideGlyph(lucideSunMoon, 18);
+const DescribeIcon = lucideGlyph(lucideWandSparkles, 18);
 
 export function SiteToolbar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) {
   const { site } = useSite();
@@ -128,8 +135,13 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
   const withBodies = moreOnly.map((c) =>
     c.tiles === null && describe ? { ...c, content: describe } : c,
   );
-  const onBar = sections ? [...kinds, ...withBodies] : [];
-  const all = onBar;
+  // Describe a New One is never folded into More (Thomas, 2026-12-20: "describe should always be visible to left of
+  // the light dark mode in the palette"): its own button closes the bar, left of Preview Dark, and opens its flyout.
+  const describeCategory = sections
+    ? withBodies.find((c) => c.id === DESCRIBE_CATEGORY && c.content != null)
+    : undefined;
+  const onBar = sections ? [...kinds, ...withBodies.filter((c) => c.id !== DESCRIBE_CATEGORY)] : [];
+  const all = describeCategory ? [...onBar, describeCategory] : onBar;
 
   // Measured once with every kind named; then as many as fit, named or as glyphs (none of it on a phone, which swipes).
   const fold = useSiteBarFold(cardRef, {
@@ -175,9 +187,41 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
   const darkMode = site.theme.darkMode ?? 'off';
   const toggle = (p: 'pages' | 'design') =>
     setSiteEditor({ panel: panel === p ? null : p, insertAt: null });
-  // Preview Dark closes the bar, Design a phone's; measured with it as its trailing width.
+  // Describe and Preview Dark close the bar, Describe and Design a phone's; measured with it as its trailing width.
+  const describeOpen = describeCategory ? bar.isOpen(describeCategory.id) : false;
   const trailing = (
     <div data-site-bar-trailing="" className="flex shrink-0 items-center gap-1">
+      {describeCategory ? (
+        <HoverCard
+          title="Describe a New One"
+          description="Say what the section should hold, and AI picks its kind and layout and writes its words."
+        >
+          <button
+            ref={(el) => {
+              if (el) bar.buttons.current.set(describeCategory.id, el);
+              else bar.buttons.current.delete(describeCategory.id);
+            }}
+            type="button"
+            data-category-bar-button=""
+            data-site-describe=""
+            aria-label="Describe a New One"
+            aria-haspopup="dialog"
+            aria-expanded={describeOpen}
+            onClick={(e) => {
+              if (describeOpen) bar.close(false);
+              else bar.open(describeCategory, e.detail === 0);
+            }}
+            className={`touch-target-packed relative flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors duration-micro ${
+              labels && !phone ? 'px-2.5' : 'w-9'
+            } ${describeOpen ? TOOLBAR_CONTROL_PRESSED : TOOLBAR_CONTROL_REST}`}
+          >
+            <DescribeIcon />
+            {labels && !phone ? (
+              <span className="text-optical-line whitespace-nowrap">Describe</span>
+            ) : null}
+          </button>
+        </HoverCard>
+      ) : null}
       {!phone && darkMode !== 'always' ? (
         <ToolButton
           label="Preview Dark"
