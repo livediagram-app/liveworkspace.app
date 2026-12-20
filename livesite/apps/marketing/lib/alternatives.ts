@@ -168,7 +168,7 @@ const LIST: Alternative[] = [
       {
         heading: 'A theme for the whole site',
         paragraphs: [
-          'Framer lets a designer shape every page by hand, and its sites show it. livesite puts the look in one place: Theme Studio sets the site’s type pairing, its contrast scale, its palette, its shape (Square, Soft or Round) and its motion (Calm, Lively or Snappy), and every section follows. Lock the colours you want to keep and Shuffle draws a new take around them; Remix takes the current theme in a new direction.',
+          'Framer lets a designer shape every page by hand, and its sites show it. livesite puts the look in one place: Theme Studio sets the site’s type, the contrast between its sizes, its palette, its corners (Square, Soft or Round) and its motion (None, Calm, Lively or Snappy), and every section follows. Lock the colours you want to keep and Shuffle draws a new take around them; Remix shows six fresh takes to choose from.',
           'The contrast check marks any pair of text and background under WCAG AA and offers the nearest pass, so a site can be bold and still readable.',
         ],
       },
