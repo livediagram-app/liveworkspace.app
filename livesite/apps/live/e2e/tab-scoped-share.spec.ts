@@ -10,9 +10,8 @@ import {
 } from './fixtures';
 
 // Tab-scoped share links (docs/specs/013-workspace/tab-scoped-share-links.md), end to end: the owner scopes a
-// link to one tab in the Share dialog; a visitor on it sees that tab, the rest
-// as "Not shared" pills, and not one byte of the other tabs in any response or
-// realtime frame; rescoping to All tabs reloads the visitor into every tab.
+// link to one tab in the Share dialog; a visitor on it sees that tab alone (a site shows one tab and no tab bar), and
+// not one byte of the other tabs in any response or realtime frame; rescoping to All tabs reloads the visitor.
 //
 // The Share dialog is the shared one, `@liveworkspace/explorer`'s ShareDialog (its roles and labels are pinned by
 // packages/explorer/src/dialogs/ShareDialog.test.tsx): the composer's "Tabs this link opens" select and Create
@@ -101,17 +100,14 @@ test('a tab-scoped link opens its tab and nothing else', async ({ page, browser,
   await putStartSiteAway(visitor);
   const canvas = visitor.locator('[data-canvas-a11y-root]');
   await expect(canvas.getByRole('img', { name: /Q3 beta/ })).toBeVisible();
-  await expect(visitor.getByRole('button', { name: 'Not shared' })).toHaveCount(2);
-  await expect(visitor.locator('[data-tab-key]', { hasText: 'Roadmap' })).toBeVisible();
+  // A site shows one tab and no tab bar (site-editor.md "One site, one tab"): the visitor sees the scoped tab alone.
+  await expect(visitor.locator('[data-tab-key]')).toHaveCount(0);
   await expect(visitor.getByText('Pricing')).toHaveCount(0);
   expect(leaks).toEqual([]);
 
-  // Widening the link reloads the visitor into every tab.
+  // Widening the link reloads the visitor into the item, which opens on its first tab.
   await scopeSelect.selectOption({ label: 'All tabs' });
-  await expect(visitor.locator('[data-tab-key]', { hasText: 'Pricing' })).toBeVisible({
-    timeout: 15_000,
-  });
-  await expect(visitor.getByRole('button', { name: 'Not shared' })).toHaveCount(0);
+  await expect(canvas.getByRole('img', { name: /Q3 beta/ })).toHaveCount(0, { timeout: 15_000 });
 
   await visitorContext.close();
 });

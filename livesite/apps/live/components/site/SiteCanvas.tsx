@@ -270,9 +270,7 @@ function PageFrame(props: {
           <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
             {title}
           </span>
-          <span aria-hidden className="text-slate-300 dark:text-slate-600">
-            ·
-          </span>
+          <span aria-hidden>·</span>
           <span data-site-frame-label={bp} className="text-xs font-medium">
             {FRAME_LABEL[bp]} {width}
           </span>

@@ -86,27 +86,10 @@ test.describe('menus by keyboard', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test('the tab menu is a named dialog, the zoom presets a menu of one-of-a-set levels', async ({
-    page,
-    pageErrors,
-  }) => {
+  // A site has no tab bar and so no tab menu (site-editor.md "One site, one tab"); the zoom presets stay.
+  test('the zoom presets are a menu of one-of-a-set levels', async ({ page, pageErrors }) => {
     await startBlankDesign(page);
     await dismissQuickTour(page);
-
-    const tabMenu = page.getByRole('button', { name: 'Tab menu' });
-    await expect(tabMenu).toHaveAttribute('aria-haspopup', 'dialog');
-    await tabMenu.focus();
-    await page.keyboard.press('Enter');
-    const dialog = page.getByRole('dialog', { name: 'Tab menu' });
-    await expect(dialog).toBeVisible();
-    // The menu moves focus in over the next frames (useMenu), so this waits for it rather than checking once.
-    await expect
-      .poll(() => dialog.evaluate((el) => el.contains(document.activeElement)))
-      .toBe(true);
-    await shot(page, 'after-tab-menu-focus');
-    await page.keyboard.press('Escape');
-    await expect(dialog).toHaveCount(0);
-    await expect(tabMenu).toBeFocused();
 
     const zoom = page.getByRole('button', { name: 'Fit to screen' }).first();
     await zoom.focus();
