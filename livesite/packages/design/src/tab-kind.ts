@@ -1,7 +1,7 @@
 // What KIND a tab is (docs/specs/003-system-architecture/domain-language.md). A leaf module: the Tab type
 // imports the union, and the editor's commit choke point stamps it.
 //
-// The set is TOTAL — 'diagram' is a real member, not an absence — so code
+// The set is TOTAL ('diagram' is a real member, not an absence) so code
 // switches over a complete union and a new kind can't be quietly
 // forgotten in a branch. "Ordinary tab" is a thing the model can say.
 
@@ -12,7 +12,7 @@ export const DEFAULT_TAB_KIND: TabKind = 'diagram';
 
 // Tabs written before the field existed (every row already in D1, every
 // IndexedDB record, every exported JSON) carry no `kind`, and that will be
-// true forever — no migration reaches an exported file or someone else's
+// true forever: no migration reaches an exported file or someone else's
 // offline copy. So absence MUST keep reading as the default, whatever new
 // tabs store, and so does a kind this build does not have (a livediagram Board tab reads as an ordinary tab).
 export function tabKindOf(_tab: { kind?: string } | undefined): TabKind {

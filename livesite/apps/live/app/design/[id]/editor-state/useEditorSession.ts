@@ -46,8 +46,8 @@ export function useEditorSession({
   // SSG output and the first client paint agree (Math.random() in a lazy
   // initialiser ran on both server and client and produced different
   // names, tripping React's hydration mismatch). The post-mount hydration
-  // step below either loads a saved identity or mints a fresh random one
-  // — both happen synchronously inside useLayoutEffect, so the user never
+  // step below either loads a saved identity or mints a fresh random one:
+  // both happen synchronously inside useLayoutEffect, so the user never
   // sees the placeholder.
   const [selfParticipant, setSelfParticipant] = useState<Participant>({
     id: 'self',
@@ -153,7 +153,7 @@ export function useEditorSession({
   const toast = useToast();
   // Persistence-facing state: autosave status pill + savedAt, design
   // name (mirrored to the tab title), the Explorer's owned + shared
-  // design lists, and the transient import-error toast — plus the two list-refresh helpers the hydration
+  // design lists, and the transient import-error toast, plus the two list-refresh helpers the hydration
   // + autosave paths call. See editor-persistence; the slice is spread
   // into the returned view-model below, so the explicit return doesn't
   // re-list these.
@@ -185,7 +185,7 @@ export function useEditorSession({
   } = usePresenceState();
   // Who we follow, for the room connection to say again on a new socket; filled once useFollowMe exists below.
   const followingRef = useRef<string | null>(null);
-  // Local laser trail — held in state so the overlay re-renders when
+  // Local laser trail: held in state so the overlay re-renders when
   // we append a point, but mutations stay cheap by always producing a
   // bounded array.
   // `localLaserTrail` now comes from useEditorBroadcast, declared
@@ -212,14 +212,14 @@ export function useEditorSession({
   // The tab the warm open painted from the last seen copy (docs/specs/006-design/offline-mode.md "Warm open of a
   // cloud design"), the one tab with a body before hydration; null when nothing was warm-painted.
   const [warmTabId, setWarmTabId] = useState<string | null>(null);
-  // Tab ids whose lazy fetch FAILED (network / 5xx — not a 404). Drives
+  // Tab ids whose lazy fetch FAILED (network / 5xx, not a 404). Drives
   // the canvas's blocking error overlay so the user can't edit a blank
   // placeholder and have the autosave wipe the real server row (docs/specs/006-design/per-tab-storage.md).
   // `tabLoadRetryNonce` lets the Retry button re-run usePerTabLoad's
   // effect for the same active tab (deps otherwise unchanged).
   const [tabLoadErrors, setTabLoadErrors] = useState<Set<string>>(new Set());
   const [tabLoadRetryNonce, setTabLoadRetryNonce] = useState(0);
-  // Mark a tab as loaded — its content is authoritative in local state,
+  // Mark a tab as loaded: its content is authoritative in local state,
   // so usePerTabLoad must skip it. Used by hydration and by the
   // locally-created tab paths (add / duplicate / import): those have no
   // server row to fetch yet, so without this they'd flash the loader

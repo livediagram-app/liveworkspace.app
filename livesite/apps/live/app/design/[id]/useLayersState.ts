@@ -25,7 +25,7 @@ export function useLayersState(opts: {
   // Non-history tab mutator, for smart naming (the tab auto-rename's no-history policy).
   tickTabs: (mapTabs: (ts: Tab[]) => Tab[]) => void;
   // Surfaces the "adding is paused" notice when the active layer goes
-  // hidden / locked — the block itself is silent by design.
+  // hidden / locked: the block itself is silent by design.
   toastInfo: (message: string) => void;
   // Elements inert for another reason than their layer: those on a locked page
   // (docs/specs/007-editor/pages-mode.md "Locking a page").
@@ -91,7 +91,7 @@ export function useLayersState(opts: {
   // user finishes ("Cloudflare" starts as a committed "C"), so a
   // first-label-only guard would always see a non-empty label and never
   // fire. Creation-seeded labels (tech icons, templates, paste)
-  // can't reach here anyway — they never pass through commitLabel — and
+  // can't reach here anyway: they never pass through commitLabel, and
   // once a layer is named, isDefaultLayerName ends adoption for good.
   // Writes via tick, mirroring the tab auto-rename's no-history policy.
   const adoptLayerNameFromLabel = (elementId: string, label: string) => {
@@ -113,7 +113,7 @@ export function useLayersState(opts: {
     const name = label.split('\n')[0]!.slice(0, 40).trim();
     if (!name) return;
     tickTabs((ts) => ts.map((t) => (t.id === activeId ? renameLayer(t, layerId, name) : t)));
-    // Smart naming is a distinct feature from a manual rename (docs/specs/006-design/layers.md) —
+    // Smart naming is a distinct feature from a manual rename (docs/specs/006-design/layers.md):
     // track it separately so its uptake is measurable.
     track('Layer', 'Renamed', 'Adopted');
   };

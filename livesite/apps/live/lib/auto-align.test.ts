@@ -149,7 +149,7 @@ describe('autoAlignElements', () => {
 
   it('snaps each element independently without resizing relative to neighbours', () => {
     // Two squares of deliberately different widths stay their own (grid-
-    // snapped) size — Auto-align never homogenises sizes (that overreach is
+    // snapped) size: Auto-align never homogenises sizes (that overreach is
     // gone; structural work is Auto Layout's job).
     const out = autoAlignElements([
       square({ id: 'a', x: 0, y: 0, width: 100, height: 50 }),

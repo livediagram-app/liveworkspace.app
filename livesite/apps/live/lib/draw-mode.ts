@@ -60,7 +60,7 @@ export type PendingDraw =
   // drag draws as usual.
   | { type: 'arrow'; ends?: ArrowEnds; connectFrom?: string }
   // A composite Component (docs/specs/008-canvas/canvas-and-palette.md): banner / hero / header / callout / stat /
-  // process / avatar. Draws to size exactly like a shape — a tap drops it at
+  // process / avatar. Draws to size exactly like a shape: a tap drops it at
   // its natural size, a drag scales the whole group to the dragged box.
   | { type: 'component'; kind: ComponentKind }
   // Pencil intent: the user picked the freehand tool. Unlike the
@@ -295,14 +295,14 @@ export function drawIntentCursor(intent: PendingDraw): string {
     );
   }
   if (intent.type === 'link-card') {
-    // A card with a chain link on it — matches the palette tile's bookmark
+    // A card with a chain link on it: matches the palette tile's bookmark
     // reading rather than repeating the plain image rectangle.
     return drawCursorFromGlyph(
       `<rect x="12" y="14" width="13" height="9" rx="1.5" fill="none" stroke="black" stroke-width="1.3" /><path d="M16 18.5 a1.8 1.8 0 0 1 1.8 -1.8 h1.4 M21 18.5 a1.8 1.8 0 0 1 -1.8 1.8 h-1.4" stroke="black" stroke-width="1.2" stroke-linecap="round" fill="none" /><path d="M17 20.5 H20.5" stroke="black" stroke-width="1.2" stroke-linecap="round" />`,
     );
   }
   if (intent.type === 'video') {
-    // A 16:9 frame with a play triangle — one glyph for all six providers.
+    // A 16:9 frame with a play triangle: one glyph for all six providers.
     // Painting a per-provider mark here would mean six more inline SVGs to
     // read at 12px, and the banner already names the service.
     return drawCursorFromGlyph(
@@ -347,7 +347,7 @@ export function drawIntentCursor(intent: PendingDraw): string {
     );
   }
   if (intent.type === 'component') {
-    // Stacked blocks (a header bar over a content block) — the same glyph the
+    // Stacked blocks (a header bar over a content block): the same glyph the
     // Components palette category uses, so the queued cursor matches the tile.
     return drawCursorFromGlyph(
       `<rect x="13" y="13" width="11" height="3.5" rx="1" fill="none" stroke="black" stroke-width="1.3" /><rect x="13" y="18" width="11" height="6" rx="1" fill="none" stroke="black" stroke-width="1.3" />`,

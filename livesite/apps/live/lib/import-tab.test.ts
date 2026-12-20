@@ -21,7 +21,7 @@ const envelope = (overrides: Partial<ExportedTabEnvelope> = {}): ExportedTabEnve
 
 const parse = (value: unknown) => parseImportedTab(JSON.stringify(value));
 
-describe('parseImportedTab — happy path', () => {
+describe('parseImportedTab: happy path', () => {
   it('accepts a well-formed envelope and returns the tab', () => {
     const result = parse(envelope());
     expect(result.ok).toBe(true);
@@ -37,7 +37,7 @@ describe('parseImportedTab — happy path', () => {
   });
 });
 
-describe('parseImportedTab — rejections (never throws)', () => {
+describe('parseImportedTab: rejections (never throws)', () => {
   it('rejects non-JSON text', () => {
     const result = parseImportedTab('{not json');
     expect(result).toEqual({ ok: false, error: "This file isn't valid JSON." });
@@ -106,7 +106,7 @@ describe('parseImportedTab — rejections (never throws)', () => {
   });
 });
 
-describe('parseImportedTab — malformed elements', () => {
+describe('parseImportedTab: malformed elements', () => {
   it('drops elements that would crash the re-mint or land as junk', () => {
     const good = { id: 's', type: 'shape', shape: 'square', x: 0, y: 0, width: 10, height: 10 };
     const result = parse(
@@ -123,7 +123,7 @@ describe('parseImportedTab — malformed elements', () => {
   });
 });
 
-describe('parseImportedTab — stroke points (docs/specs/006-design/stroke-points.md)', () => {
+describe('parseImportedTab: stroke points (docs/specs/006-design/stroke-points.md)', () => {
   it('writes version 2, the first with packed stroke points', () => {
     expect(TAB_SCHEMA_VERSION).toBe(2);
   });

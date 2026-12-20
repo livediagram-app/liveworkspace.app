@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { elementHasText, elementSupportsText } from './index';
 import type { Element } from './index';
 
-// Minimal element stubs — elementHasText only reads `label`.
+// Minimal element stubs: elementHasText only reads `label`.
 const withLabel = (label?: string) =>
   ({ type: 'shape', shape: 'square', label }) as unknown as Element;
 

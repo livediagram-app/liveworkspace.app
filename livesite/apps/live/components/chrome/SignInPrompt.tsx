@@ -15,7 +15,7 @@
 // The prompt carries a dismiss (X) so a user who's made their peace
 // with browser-local storage can reclaim the panel space; the choice
 // persists per-browser in localStorage (same degradation contract as
-// the other persisted toggles — see local-storage-safe).
+// the other persisted toggles: see local-storage-safe).
 
 import { useSyncExternalStore } from 'react';
 import { buttonClassName, CloseIcon, ButtonContent } from '@livesite/ui';

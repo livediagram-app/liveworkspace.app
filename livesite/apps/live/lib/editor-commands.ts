@@ -54,11 +54,11 @@ export type CommandContext = {
   // True when the single selection is a plain shape (markers are shape-only).
   singleIsShape: boolean;
   // True when the single selection already carries a looping animation
-  // (boxed `animation` or arrow `flow`) — gates "Clear animation".
+  // (boxed `animation` or arrow `flow`): gates "Clear animation".
   hasAnimation: boolean;
   // True when the tab holds a step number, so Renumber Steps has something to number.
   tabHasSteps?: boolean;
-  // The single shape's current marker, or null — gates "Clear marker" and
+  // The single shape's current marker, or null: gates "Clear marker" and
   // hides the redundant "add <current marker>" entry.
   marker: ShapeMarker | null;
   // The owner, or a joined member of a team design: the Share command is hidden for
@@ -126,7 +126,7 @@ export type CommandHandlers = {
   openImport: () => void;
   openSettings: () => void;
   openShortcuts: () => void;
-  // Switches the canvas tool — the same setter the palette's tool dropdown
+  // Switches the canvas tool: the same setter the palette's tool dropdown
   // calls, so the pressed state and telemetry are identical either way.
   setTool: (tool: string) => void;
 };
@@ -240,7 +240,7 @@ export function buildEditorCommands(ctx: CommandContext, h: CommandHandlers): Ed
       // View-safe on purpose: it opens a panel and changes nothing, and a
       // view-only visitor has as much reason to ask who else is here as the
       // owner does. Not gated on the design being shared or on anyone else
-      // being present either — "nobody yet" is a real answer to the question.
+      // being present either: "nobody yet" is a real answer to the question.
       id: 'collaborators',
       name: 'Collaborators',
       keywords:

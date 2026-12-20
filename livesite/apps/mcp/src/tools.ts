@@ -1,6 +1,6 @@
 // The MCP tools (docs/specs/015-api/mcp-server.md §4). Each is a thin wrapper over the api worker
-// plus the shared design helpers (validate / auto-layout / renderElementsToSvg)
-// — no business logic the editor doesn't already own. The calling LLM produces
+// plus the shared design helpers (validate / auto-layout / renderElementsToSvg):
+// no business logic the editor doesn't already own. The calling LLM produces
 // the elements; these tools validate, lay out, persist, and render. The
 // shared result / auth / tab-building plumbing lives in tool-helpers.ts.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';

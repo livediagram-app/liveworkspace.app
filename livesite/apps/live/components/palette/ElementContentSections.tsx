@@ -148,7 +148,7 @@ export function ElementContentSections({
           ) : null}
         </MenuAccordionSection>
       ) : null}
-      {/* Image — pick / change / clear the bitmap (docs/specs/009-elements/images.md). */}
+      {/* Image: pick / change / clear the bitmap (docs/specs/009-elements/images.md). */}
       {target.type === 'image' ? (
         <MenuAccordionSection title="Image" icon={<ImageGlyph />} {...sectionProps('image')}>
           {hasImage ? (
@@ -238,7 +238,7 @@ export function ElementContentSections({
           <SheetLinkSection chart={target} rows={null} onClose={onClose} />
         </MenuAccordionSection>
       ) : null}
-      {/* Link — set / change / remove a link-card's destination (docs/specs/009-elements/link-cards.md), or
+      {/* Link: set / change / remove a link-card's destination (docs/specs/009-elements/link-cards.md), or
           a video's YouTube URL (docs/specs/009-elements/youtube-video.md). Both keep their URL in `link`, so
           both use this one section rather than a second URL editor. */}
       {target.type === 'link-card' || target.type === 'video' ? (

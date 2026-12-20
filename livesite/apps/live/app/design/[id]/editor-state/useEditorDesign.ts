@@ -33,11 +33,11 @@ export function useEditorDesign(opts: { surface?: EditorSurface } = {}) {
   const workbench = useWorkbenchDesignSession();
   const initialTabs: Tab[] = [createTab('Tab 1')];
 
-  // Embed page-view telemetry (docs/specs/013-workspace/embeds.md) is emitted by editor-page.tsx —
+  // Embed page-view telemetry (docs/specs/013-workspace/embeds.md) is emitted by editor-page.tsx,
   // exactly one site, so an embed render can't be double-counted.
 
   // Sign-in wiring (token provider + guest→authed migration). One hook
-  // does both — see `hooks/useAccountBootstrap.ts`. The values it
+  // does both: see `hooks/useAccountBootstrap.ts`. The values it
   // returns are the same ones `useAuth()` would; we read them via the
   // hook so the page has one source of truth.
   const { authLoaded, accountUserId, accountDisplayName } = useAccountBootstrap();
@@ -185,7 +185,7 @@ export function useEditorDesign(opts: { surface?: EditorSurface } = {}) {
   // Distinct from designNotFound (a clean 404): the load call itself
   // FAILED (network down / 5xx), which is retryable. Drives ApiErrorPage.
   const [loadError, setLoadError] = useState(false);
-  // Loading screen is the default — every first paint shows the
+  // Loading screen is the default: every first paint shows the
   // spinner, including SSG output, so users hitting a `?d=` / `?s=`
   // URL never glimpse the empty canvas and assume their data is gone.
   // The hydration useLayoutEffect flips it to false either immediately

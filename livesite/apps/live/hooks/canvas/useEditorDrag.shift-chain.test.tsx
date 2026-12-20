@@ -71,7 +71,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('useEditorDrag — Shift-chaining arrows', () => {
+describe('useEditorDrag: Shift-chaining arrows', () => {
   it('lands each arrow and chains the next from the same source, three in a row', () => {
     const h = harness();
     act(() => {

@@ -5,11 +5,11 @@
 // every liveworkspace app, so a reader is never handed it. See docs/specs/014-identity/auth-and-guest-access.md.
 //
 // This lived as a private `redactOwner` inside routes/share.ts, applied to the
-// share-code resolver — "the easiest observation vector". It was the only
+// share-code resolver: "the easiest observation vector". It was the only
 // caller, so it wasn't shared. But `GET /api/designs/<id>` reaches the same
 // DTO for the same audience (`canReadDesign` admits any valid share code,
 // view or edit, because a view-only visitor has to be able to open the
-// design), and it returned `ownerId` intact — so the redaction guarded one
+// design), and it returned `ownerId` intact, so the redaction guarded one
 // door of two. Hence a module: the rule now has one home, both doors, and a
 // test surface of its own, as origin-check has.
 //
@@ -26,7 +26,7 @@
 import type { DesignDTO } from './types';
 
 // `caller` is the resolved owner of the request (account id, API-token owner,
-// or the guest header) — the same value the access gates compare against.
+// or the guest header): the same value the access gates compare against.
 //
 // Returns the DTO untouched for the owner, and a copy with `ownerId` blanked
 // and `shareCode` nulled for everyone else, including a null caller. Blank

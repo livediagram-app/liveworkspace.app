@@ -72,8 +72,8 @@ type SearchPanelProps = {
   // where only designs + folders should match.
   tabs?: Tab[];
   // Tab id where the element matches' active state should apply
-  // (the current tab — so the user knows whether a hit is on
-  // their current view).
+  // (the current tab), so the user knows whether a hit is on
+  // their current view.
   currentTabId?: string;
   onSelectDesign: (id: string) => void;
   // Receives the design id AND its share code: a non-owner can only
@@ -204,7 +204,7 @@ export function SearchPanel({
 
   // The arrival cascade is for the panel OPENING, not for typing.
   // Results re-mount on every keystroke, so leaving the class on would
-  // slide the whole list on each character — motion fighting the thing
+  // slide the whole list on each character: motion fighting the thing
   // it decorates, and it would make fast typing feel laggy. The panel
   // mounts when it opens, so this window starts there and closes once
   // the cascade has played out.

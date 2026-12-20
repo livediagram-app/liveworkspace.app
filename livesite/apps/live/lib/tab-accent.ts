@@ -13,7 +13,7 @@ import {
 } from '@livesite/design';
 import { getTheme } from './themes';
 
-// A theme that paints no stroke — Default, and any unthemed tab —
+// A theme that paints no stroke (Default, and any unthemed tab)
 // falls through to this palette accent so the bar still reads. Written as
 // #rrggbb on purpose: that is the only notation `legibleColor` parses, and
 // while this was an `rgb()` triple the most common accent in the app was the
@@ -30,7 +30,7 @@ function tabAccent(tab: Tab): string {
 // the light bar, a near-black one on the dark bar. Keep the hue but darken a
 // too-light colour on the light bar, lighten a too-dark one on the dark bar.
 // isLightColor/tint/shade only parse `#rrggbb`, so a non-hex colour (like the
-// default accent) falls through untouched — it already reads on both. Pure (no
+// default accent) falls through untouched: it already reads on both. Pure (no
 // theme lookup) so the rule is unit-tested in isolation.
 // Then, keeping the hue, it is nudged in steps until the pill's label reads at WCAG AA (4.5:1) on the
 // pill's own surface (white, or slate-800 in dark): the default accent sat at 4.1:1 on white

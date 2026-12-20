@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   // the router selects the live app by route (docs/specs/016-platform/router-app.md), so there's no
   // `/live` basePath in the URL any more. Only the bundled `_next`
   // assets keep a `/live` prefix so they don't collide with marketing's
-  // `/_next` — the router strips `/live` before forwarding, so the prod
+  // `/_next`: the router strips `/live` before forwarding, so the prod
   // worker serves them from `out/_next`. The prefix applies in dev too
   // (Next's dev server serves the prefixed asset paths itself) so the
   // local router (docs/specs/016-platform/router-app.md) can disambiguate `/_next` the same way prod

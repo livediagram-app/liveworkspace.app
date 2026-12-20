@@ -25,7 +25,7 @@ import {
 // The static half, as a Record so the compiler owns it: a new pattern in the
 // `BackgroundPattern` union fails to compile here until it's listed, naming
 // the missing key. The comment above asked a future author to remember, and
-// the five animated patterns then landed without it — the sweep below has
+// the five animated patterns then landed without it: the sweep below has
 // been claiming "every BackgroundPattern in the union" while walking
 // fourteen of nineteen ever since. Remembering is not a mechanism.
 const STATIC_PATTERNS: Record<Exclude<BackgroundPattern, AnimatedBackgroundPattern>, true> = {
@@ -77,11 +77,11 @@ describe('tabBackgroundStyle', () => {
     expect(style.backgroundImage).toBeUndefined();
   });
 
-  it('animated patterns paint no static image — the overlay owns their motion', () => {
+  it('animated patterns paint no static image: the overlay owns their motion', () => {
     // Their whole distinction from the static catalogue (docs/specs/008-canvas/canvas-and-palette.md): motion is
     // drawn by AnimatedCanvasBackground, so `tabBackgroundStyle` contributes
     // only the backdrop colour, exactly like Blank. A static branch added
-    // here by mistake would double-paint underneath the overlay — and the
+    // here by mistake would double-paint underneath the overlay, and the
     // sweep above wouldn't notice, since it only checks the colour.
     for (const pattern of ANIMATED_BACKGROUND_PATTERNS) {
       const style = tabBackgroundStyle(pattern, NO_OFFSET, '#ffffff', '#000000');

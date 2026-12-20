@@ -58,7 +58,7 @@ export function useDataShapeSetters({
   const setProgressAnimRepeatSelected = (value: boolean) =>
     setProgressFieldSelected({ progressAnimRepeat: value }, 'ProgressAnim');
 
-  // Append a row / column to each selected table — the table quick-connect
+  // Append a row / column to each selected table: the table quick-connect
   // ring's structural adds (docs/specs/008-canvas/canvas-and-palette.md). The helper returns the spliced cells
   // PLUS the realigned side arrays; apply them together so pinned sizes and
   // per-cell styles can't drift onto the wrong track.
@@ -98,7 +98,7 @@ export function useDataShapeSetters({
   };
 
   // Code block (docs/specs/009-elements/code-block.md): replace the snippet + language together (the edit
-  // dialog commits once on Save — one undo step), gated to code-block shapes.
+  // dialog commits once on Save: one undo step), gated to code-block shapes.
   const setCodeSelected = (code: string, language: CodeLanguage) => {
     const ids = currentSelectionIds();
     if (ids.size === 0) return;
@@ -181,9 +181,9 @@ export function useDataShapeSetters({
     track('Element', 'Changed', 'Checklist');
   };
 
-  // Rating (docs/specs/009-elements/rating.md) + the charts (docs/specs/009-elements/pie-chart.md) — see useChartSetters.
+  // Rating (docs/specs/009-elements/rating.md) + the charts (docs/specs/009-elements/pie-chart.md): see useChartSetters.
   const chartSetters = useChartSetters({ currentSelectionIds, commit });
-  // The web components (docs/specs/009-elements/web-components-and-no-groups.md) — see useWebComponentSetters.
+  // The web components (docs/specs/009-elements/web-components-and-no-groups.md): see useWebComponentSetters.
   const webSetters = useWebComponentSetters({ currentSelectionIds, commit, elements });
 
   return {

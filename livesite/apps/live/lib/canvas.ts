@@ -45,7 +45,7 @@ export function pointerToCanvas(
 // Size a newly-added boxed element. It inherits the currently-selected
 // boxed element's width / height (so adding elements one after another
 // keeps a consistent size), falling back to the factory default when
-// nothing boxed is selected. Circles + diamonds are forced square — a
+// nothing boxed is selected. Circles + diamonds are forced square: a
 // non-square inherited size would squash them. Used by the combined add
 // gesture's tap branch (useShapeDrawing.commitDraw).
 export function inheritedSizeFor(
@@ -59,8 +59,8 @@ export function inheritedSizeFor(
   // A table drops as its 3 x 3 grid at 360 x 150 (docs/specs/008-canvas/canvas-and-palette.md Table): its size is its
   // grid's, not the selection's.
   if (base.type === 'table') return { width: base.width, height: base.height };
-  // Same for a fixed-size kind (a badge fits its text). Inheriting whatever box happened to be selected — a wide
-  // banner, a thin rail — hands you something that doesn't read as the thing you asked for, and for a fixed-size
+  // Same for a fixed-size kind (a badge fits its text). Inheriting whatever box happened to be selected (a wide
+  // banner, a thin rail) hands you something that doesn't read as the thing you asked for, and for a fixed-size
   // element it is simply not resizable afterwards.
   if (base.type === 'shape' && isFixedSizeShape(base.shape)) {
     return { width: base.width, height: base.height };
@@ -80,7 +80,7 @@ export function inheritedSizeFor(
   }
   // A CONTAINER never donates its size. A frame or a stack is a big
   // backdrop you put things in, so a square added while one is selected came
-  // out 900x200 — the size of the frame, which is never what anyone meant. The
+  // out 900x200: the size of the frame, which is never what anyone meant. The
   // rule reads the other way round from the guards above: those are about what
   // the NEW element is, this is about what the selected one is.
   // The same holds for a self-drawing donor: a square added while a rating or a progress bar was selected came out as
@@ -171,7 +171,7 @@ export type DragState =
       // The full element array as it stood at grab time (a reference to the
       // then-current immutable array, so this is cheap). The shift-duplicate
       // identity swap (docs/specs/008-canvas/shift-drag-duplicate.md) restores the dragged elements AND every arrow
-      // connected to them from here when it parks the originals — a plain
+      // connected to them from here when it parks the originals: a plain
       // position park would keep the anchor faces the auto-rebind pass
       // re-picked while the originals were still the ones moving, visibly
       // shifting arrows on shapes that never moved.
@@ -188,7 +188,7 @@ export type DragState =
       startCanvasY: number;
       // Quick-connect "click to place": the gesture started from a click
       // (not a press-drag). `clickToPlace` means we're still waiting on the
-      // first pointer-up to decide — a real drag commits as usual, a plain
+      // first pointer-up to decide: a real drag commits as usual, a plain
       // click flips to `following`, where the endpoint trails the cursor and
       // the NEXT click places it. Absent for normal anchor drags.
       clickToPlace?: boolean;
@@ -302,7 +302,7 @@ export type DragState =
       startClientY: number;
       // The label's anchor point (canvas coords) when the drag began,
       // so the new placement tracks `anchor + delta` projected onto
-      // the line — the label stays under the cursor.
+      // the line: the label stays under the cursor.
       startAnchorX: number;
       startAnchorY: number;
     };

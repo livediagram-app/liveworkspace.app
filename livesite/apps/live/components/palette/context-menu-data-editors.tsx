@@ -61,8 +61,8 @@ function DataColour({
   );
 }
 
-// Pie-chart data editor (docs/specs/009-elements/pie-chart.md): one row per slice — a colour swatch
-// (recolourable), a label, and a value — plus add / remove. Local draft while
+// Pie-chart data editor (docs/specs/009-elements/pie-chart.md): one row per slice (a colour swatch
+// (recolourable), a label, and a value) plus add / remove. Local draft while
 // typing, re-seeded during render when the slices change underneath (every editor here does the
 // same); commits the whole array on blur / structural change (one undo step).
 export function PieDataEditor({
@@ -304,8 +304,8 @@ export function LineDataSummary({
   );
 }
 
-// Checklist rows editor (docs/specs/009-elements/checklist.md): one row per item — a done toggle, the row
-// text, and remove — plus add. Same draft-while-typing / commit-on-blur
+// Checklist rows editor (docs/specs/009-elements/checklist.md): one row per item (a done toggle, the row
+// text, and remove) plus add. Same draft-while-typing / commit-on-blur
 // contract as PieDataEditor (one undo step per blur / structural change).
 export function ChecklistRowsEditor({
   items,

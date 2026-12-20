@@ -12,7 +12,7 @@ import { COMPONENT_TELEMETRY, elementTelemetryType } from './element-telemetry';
 // `Element·Added·<type>` is what the public dashboard's Palette ranking is
 // built from, and the two ends have to agree exactly: the editor picks the
 // token, the dashboard buckets by it. A token in one but not the other is
-// invisible in the worst way — emitted, validated, stored, and simply never
+// invisible in the worst way: emitted, validated, stored, and simply never
 // rendered. That is not hypothetical: the dashboard expected `Code-block`
 // long after the editor settled on `CodeBlock`.
 //
@@ -28,7 +28,7 @@ import { COMPONENT_TELEMETRY, elementTelemetryType } from './element-telemetry';
 // seven camel-case tokens where elementTelemetryType only spelled out three.
 // So the session button, reaction pad, comment pin and done check emitted
 // 'Session-button' and friends while this file asserted the catalogue held
-// 'SessionButton' — which it did. Every test below passed, and the Added count
+// 'SessionButton', which it did. Every test below passed, and the Added count
 // for four features was zero.
 //
 // A copy of the rule can only ever prove the copy agrees with the catalogue.
@@ -52,8 +52,8 @@ describe('palette telemetry coverage', () => {
   });
 
   it('has no stale token that no shape kind can produce', () => {
-    // Tokens that aren't shape kinds at all — tools, components, devices and
-    // the icon buckets — are listed here so the check below can tell a
+    // Tokens that aren't shape kinds at all (tools, components, devices and
+    // the icon buckets) are listed here so the check below can tell a
     // legitimately non-shape token from a typo'd shape one.
     const nonShape = new Set<string>([
       ...PALETTE_TELEMETRY_TYPES.tools,
@@ -75,7 +75,7 @@ describe('palette telemetry coverage', () => {
     // DROPPED SILENTLY when it fails. Nothing fails locally, the editor keeps
     // firing, and the metric simply reads zero.
     //
-    // titleCaseType does not sanitise — it upper-cases the first character and
+    // titleCaseType does not sanitise: it upper-cases the first character and
     // passes the rest through. Today every kind is lowercase and hyphenated so
     // the result is clean, but a kind with a slash, colon, or apostrophe would
     // be emitted and thrown away. Only apiErrorType was guarded this way; the
@@ -133,7 +133,7 @@ describe('palette telemetry coverage', () => {
     // The composites drop as a GROUP, so they never pass through
     // elementTelemetryType and both checks above miss them. Their tokens are
     // typed `Record<ComponentKind, string>`, so TypeScript makes you name one
-    // for a new composite — and then says nothing about whether the dashboard
+    // for a new composite, and then says nothing about whether the dashboard
     // has anywhere to put it. That is the same shape as the `Video` hole: the
     // compiler enforcing the half that is easy to enforce.
     const missing = Object.entries(COMPONENT_TELEMETRY)

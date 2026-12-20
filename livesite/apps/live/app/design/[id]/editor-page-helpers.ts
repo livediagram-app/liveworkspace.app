@@ -1,5 +1,5 @@
 // Pure Tab helpers lifted out of editor-page.tsx to slim the page
-// component. No React, no editor state — just shape transforms on
+// component. No React, no editor state: just shape transforms on
 // Tab[] used by the design-hydration + autosave paths.
 import type { Tab } from '@livesite/design';
 import type { AccessLevel } from '@livesite/api-schema';
@@ -55,13 +55,13 @@ export function placeholdersFromSummaries(
 // What the canvas should show for the ACTIVE tab while its lazy per-tab
 // fetch (docs/specs/006-design/per-tab-storage.md) is outstanding. Without this gate the canvas paints
 // the misleading "Empty canvas" card over a tab whose real content
-// hasn't arrived yet — and worse, lets the user edit that blank
+// hasn't arrived yet, and worse, lets the user edit that blank
 // placeholder, whose autosave then overwrites the real server row.
 //
 //   - 'error':   the fetch failed (network / 5xx). Block editing, offer retry.
 //   - 'loading': fetch still outstanding AND nothing local to paint yet.
 //   - 'ready':   content is loaded, the tab was created locally, or a peer
-//                already delivered its elements — render the canvas as normal.
+//                already delivered its elements. Render the canvas as normal.
 export type TabLoadState = 'loading' | 'error' | 'ready';
 
 export function deriveTabLoadState(input: {
@@ -85,7 +85,7 @@ export function deriveTabLoadState(input: {
   if (input.errored) return 'error';
   if (input.loaded) return 'ready';
   // Not loaded yet. Only a tab with nothing local to paint should show
-  // the loader — a tab that already carries elements (e.g. delivered by
+  // the loader: a tab that already carries elements (e.g. delivered by
   // a realtime peer) renders, rather than flashing a spinner over real
   // content. `templateChosen` covers the freshly-emptied-by-template
   // case where elements is briefly 0 but the picker has been dismissed.
@@ -117,7 +117,7 @@ export function patchTab(ts: Tab[], id: string, patch: Partial<Tab>): Tab[] {
 // `changedTabs` is identity-based: callers patch tabs immutably
 // (see `patchTab`), so an unchanged tab keeps its reference and is
 // skipped. `orderChanged` covers tab add/remove count, a pure
-// reorder, AND a per-design folder change (docs/specs/006-design/tab-folders.md) — folder rides
+// reorder, AND a per-design folder change (docs/specs/006-design/tab-folders.md): folder rides
 // the same meta-save path as order, so a folder-only edit must flip
 // this even when positions are unchanged. `deletedIds` are tabs
 // present at last save but gone now.
@@ -125,12 +125,12 @@ export function patchTab(ts: Tab[], id: string, patch: Partial<Tab>): Tab[] {
 // `loadedTabIds` (when supplied) is the data-loss guard. Tabs hydrate
 // lazily (docs/specs/006-design/per-tab-storage.md): until a tab is opened its in-memory `elements` is an
 // empty placeholder, NOT its real server content. A non-content op that
-// only bumps a background tab's object reference — a folder move, a
-// reorder, a bulk tab edit — would otherwise flag that placeholder as
+// only bumps a background tab's object reference (a folder move, a
+// reorder, a bulk tab edit) would otherwise flag that placeholder as
 // "changed" and the autosave would `PUT` it, overwriting the real row
 // with `{ elements: [] }`. So a tab is eligible for a content write only
 // when its content is authoritative in memory: it's in the loaded set
-// (hydration's active tab, a fetched tab, or a locally-created one — see
+// (hydration's active tab, a fetched tab, or a locally-created one: see
 // `markTabLoaded`) OR it already carries elements (e.g. peer-delivered).
 // An unloaded, still-empty placeholder is never persisted. Callers that
 // don't pass the set (older tests) keep the unguarded behaviour.

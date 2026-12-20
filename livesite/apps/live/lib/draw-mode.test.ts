@@ -14,7 +14,7 @@ import {
 // Every pen variant, keyed so the compiler owns the list: `variant` is an
 // optional union on the freehand intent, and adding a member to it fails
 // this Record until a sample is added below. That check is here because the
-// hand-written array underneath it drifted twice — 'shape-pen' (docs/specs/008-canvas/two-pens.md)
+// hand-written array underneath it drifted twice: 'shape-pen' (docs/specs/008-canvas/two-pens.md)
 // and 'component' both shipped with dedicated branches in BOTH exported
 // functions while the sweeps below walked straight past them.
 type FreehandVariant = NonNullable<Extract<PendingDraw, { type: 'freehand' }>['variant']>;

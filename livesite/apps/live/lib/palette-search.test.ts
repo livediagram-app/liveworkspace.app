@@ -118,7 +118,7 @@ describe('buildPaletteSearchItems', () => {
     // because a reader who does not know the title cannot find it otherwise.
     // The palette search has the same problem and no such rule: SHAPE_KEYWORDS
     // is Partial, so a new element joins the panel matching only its own name
-    // and description. `?? ''` then hides the omission — nothing renders
+    // and description. `?? ''` then hides the omission: nothing renders
     // wrong, the element is just harder to find than its neighbours.
     //
     // The comment pin, done check and reaction pad had all shipped that way.

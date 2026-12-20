@@ -191,7 +191,7 @@ export function useTabCanvas(deps: TabCanvasDeps) {
     track('Canvas', 'Changed', titleCaseType(pattern));
   };
 
-  // Theme switching — see useTabTheme (mounted here so the caller's
+  // Theme switching: see useTabTheme (mounted here so the caller's
   // return shape is unchanged).
   const { setTheme } = useTabTheme({
     editsBlocked,

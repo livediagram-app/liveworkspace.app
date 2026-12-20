@@ -182,7 +182,7 @@ describe('buildSearchResults', () => {
   });
 });
 
-describe('buildSearchResults — table cells (docs/specs/008-canvas/canvas-and-palette.md Search panel)', () => {
+describe('buildSearchResults: table cells (docs/specs/008-canvas/canvas-and-palette.md Search panel)', () => {
   const table = (id: string, cells: string[][]): Element => ({
     id,
     type: 'table',
@@ -232,7 +232,7 @@ describe('buildSearchResults — table cells (docs/specs/008-canvas/canvas-and-p
   });
 });
 
-describe('buildSearchResults — shared designs + teams (docs/specs/008-canvas/canvas-and-palette.md Search panel)', () => {
+describe('buildSearchResults: shared designs + teams (docs/specs/008-canvas/canvas-and-palette.md Search panel)', () => {
   it('matches "Shared with you" rows by name and carries the share code for navigation', () => {
     const out = buildSearchResults({
       query: 'road',
@@ -297,7 +297,7 @@ describe('buildSearchResults — shared designs + teams (docs/specs/008-canvas/c
   });
 });
 
-describe('buildSearchResults — team library (docs/specs/013-workspace/team-shared-designs.md)', () => {
+describe('buildSearchResults: team library (docs/specs/013-workspace/team-shared-designs.md)', () => {
   it('keeps personal folders in "My Work" and team folders/designs in "Teams"', () => {
     const out = buildSearchResults({
       query: 'q3',
@@ -396,7 +396,7 @@ describe('buildSearchResults — team library (docs/specs/013-workspace/team-sha
   });
 });
 
-describe('buildSearchResults — commands (action palette)', () => {
+describe('buildSearchResults: commands (action palette)', () => {
   const commandItems = [
     { id: 'create-tab', name: 'Create new tab', keywords: 'new tab create add page sheet board' },
     { id: 'delete', name: 'Delete', keywords: 'remove' },
@@ -454,7 +454,7 @@ describe('buildSearchResults — commands (action palette)', () => {
   });
 });
 
-describe('buildSearchResults — help articles (liveworkspace/docs/specs/017-help/help-centre.md + docs/specs/018-help/contextual-help-links.md)', () => {
+describe('buildSearchResults: help articles (liveworkspace/docs/specs/017-help/help-centre.md + docs/specs/018-help/contextual-help-links.md)', () => {
   const helpItems = [
     {
       id: 'help:keyboardShortcuts',

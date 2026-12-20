@@ -4,7 +4,7 @@ import { labelTypographyClass } from '@liveworkspace/workbench/components/label-
 // Zero layout shift on entering text-edit (the design rule: double-click means "type", not "watch the text
 // jump").
 // The display label and the inline editor must agree on typography, or the
-// glyphs move — and on a multi-line element they can even re-wrap — the
+// glyphs move (and on a multi-line element they can even re-wrap) the
 // instant the editor mounts. One rule, consumed by both, is what keeps them
 // honest; this pins the rule itself.
 describe('labelTypographyClass', () => {

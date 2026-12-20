@@ -13,7 +13,7 @@ import { FONTS, legendFontPx, resolveFontStack } from '@livesite/design';
 import type { Padding, TextSize } from '@livesite/design';
 import { DisplayFontLibrary } from './DisplayFontLibrary';
 
-// The typography controls — Font / Size / Padding — as three collapsible
+// The typography controls (Font / Size / Padding) as three collapsible
 // accordion sections, used by the element context menus' "Text" flyouts
 // (single + multi selection) so both offer the same options with one
 // implementation.
@@ -89,7 +89,7 @@ export function TypographySections({
       <MenuAccordionSection title="Font" icon={<FontGlyph />} {...sectionProps('font')}>
         <MenuTileGrid cols={2}>
           {FONTS.map((f) => (
-            // No "Aa" swatch — the tile IS the font name rendered in its own
+            // No "Aa" swatch: the tile IS the font name rendered in its own
             // face, which is both a truer preview and more compact.
             <MenuTile
               key={f.id}

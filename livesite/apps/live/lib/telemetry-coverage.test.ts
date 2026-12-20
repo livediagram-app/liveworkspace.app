@@ -12,19 +12,19 @@ import { EMITTED_EVENT_PAIRS } from './telemetry-manifest';
 //
 // The concern this answers: telemetry drifts silently. An event gets renamed,
 // a call site is deleted with the feature it belonged to, a new one lands
-// undocumented — and nothing fails, because emitting is fire-and-forget by
+// undocumented, and nothing fails, because emitting is fire-and-forget by
 // design. The public /telemetry dashboard only ever shows what ARRIVED, so a
 // missing event looks exactly like a feature nobody used.
 //
 // So the editor's `category·action` vocabulary is pinned to a checked-in
 // manifest. Adding, removing, or renaming an emitted pair fails this test
-// until `telemetry-manifest.ts` is updated — and the manifest's own comment
+// until `telemetry-manifest.ts` is updated, and the manifest's own comment
 // points at docs/specs/017-telemetry/telemetry.md, so the taxonomy gets updated in the same change.
 //
 // Scope is deliberately the PAIR, not the `type`. Types are open-ended by
 // design (a shape kind, a template id, an article slug) and pinning them
-// would fail on every new shape. The palette types — the ones the dashboard
-// buckets by, where drift is invisible and costly — get their own stricter
+// would fail on every new shape. The palette types (the ones the dashboard
+// buckets by, where drift is invisible and costly) get their own stricter
 // check in palette-telemetry-coverage.test.ts.
 
 const APP_ROOT = join(__dirname, '..');
@@ -47,7 +47,7 @@ function sourceFiles(dir: string): string[] {
   return found;
 }
 
-// `track('Category', <action expr>` — the action expression runs to the next
+// `track('Category', <action expr>`: the action expression runs to the next
 // comma at depth zero or the closing paren, which covers the ternary form
 // (`track('Element', anyUnlocked ? 'Locked' : 'Unlocked')`) as well as a
 // plain literal. Every quoted string inside it is a possible action.
@@ -123,7 +123,7 @@ describe('telemetry coverage', () => {
   });
 
   it('emits exactly the manifest of category·action pairs', () => {
-    // Failing here is not necessarily a bug — it means the editor's event
+    // Failing here is not necessarily a bug: it means the editor's event
     // vocabulary changed. Update EMITTED_EVENT_PAIRS in telemetry-manifest.ts
     // AND the taxonomy in docs/specs/017-telemetry/telemetry.md, in the same change.
     expect(emitted).toEqual([...EMITTED_EVENT_PAIRS].sort());

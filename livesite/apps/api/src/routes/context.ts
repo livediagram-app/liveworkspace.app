@@ -44,7 +44,7 @@ export type RouteContext = {
   // The server-verified account id from EITHER credential: an account
   // access token, or an `lwt_` API token (whose owner is always an
   // account, docs/specs/015-api/public-api-and-tokens.md §3.3). This is the identity for team-membership
-  // CONTENT access — gateRead/gateEdit and the teams-surface reads — so a
+  // CONTENT access (gateRead/gateEdit and the teams-surface reads), so a
   // token reaches the same designs the app does (docs/specs/015-api/public-api-and-tokens.md §3.4). Account
   // and team ADMINISTRATION (team mutations, token management, account
   // deletion, migration) keeps requiring `accountUserId`: a leaked token
@@ -52,7 +52,7 @@ export type RouteContext = {
   verifiedUserId: string | null;
   // The verified `email` claim from the account access token (docs/specs/013-workspace/teams.md), or null
   // when sign-in is off, the caller is a guest, or the address is not
-  // verified. Never read from a header — it
+  // verified. Never read from a header: it
   // drives teams' invite auto-connection so it must be unforgeable.
   accountEmail: string | null;
   // The caller's id (docs/specs/014-identity/auth-and-guest-access.md): the verified account id, else a verified

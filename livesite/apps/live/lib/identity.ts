@@ -13,7 +13,7 @@ export type ParticipantStatus = 'online' | 'away' | 'offline';
 // product's "you should know when a collaborator wandered off" goal:
 // 5 minutes is the warning point (away, orange); 60 minutes is the
 // "they're probably done" point (offline, red). Both work on the
-// presence connection alone — the WS link can still be open while a
+// presence connection alone: the WS link can still be open while a
 // peer's tab is in the background.
 export const AWAY_AFTER_MS = 5 * 60 * 1000;
 export const OFFLINE_AFTER_MS = 60 * 60 * 1000;
@@ -26,7 +26,7 @@ export type Participant = {
   key?: string;
   name: string;
   color: string; // hex
-  // Derived presence — never stored on the server. Computed locally
+  // Derived presence, never stored on the server. Computed locally
   // from `lastActiveAt` against the AWAY / OFFLINE thresholds.
   status: ParticipantStatus;
   // Wall-clock timestamp of this participant's most recent
@@ -134,11 +134,11 @@ export function randomColor(): string {
 
 // Pick a colour from the palette that isn't in `taken`. When the
 // caller has a `preferred` colour (e.g. the participant's existing
-// persisted choice) and it's still free, return that — otherwise
+// persisted choice) and it's still free, return that, otherwise
 // walk the palette in order and pick the first un-taken slot. When
 // every palette colour is taken (room has more participants than
 // the palette has colours), fall back to the preferred (accepting
-// the collision as the lesser visual evil — a duplicate palette
+// the collision as the lesser visual evil: a duplicate palette
 // colour reads better than an off-palette one).
 //
 // Used by the editor's room-presence reconciliation to keep every

@@ -2,7 +2,7 @@
 // (docs/specs/008-canvas/canvas-and-palette.md): entering text-edit mode on a boxed element opens the menu
 // beside the element (the standard elementMenuAnchor position) so
 // whole-element styling stays one click away without leaving the editor,
-// and exiting edit mode closes it again. Desktop only — on a mobile
+// and exiting edit mode closes it again. Desktop only: on a mobile
 // viewport the keyboard + menu would fight for space. Arrow labels and
 // table cells keep their plain editors and don't auto-open a menu.
 
@@ -39,7 +39,7 @@ export function useEditModeContextMenu({
       const el = elements.find((e) => e.id === editingId);
       if (!el || !isBoxed(el)) return;
       // Sticky notes opt out: double-click means "type",
-      // and a menu popping open beside every note is noise — right-click /
+      // and a menu popping open beside every note is noise; right-click /
       // long-press still opens the element menu deliberately.
       if (el.type === 'sticky') return;
       // A path's edit mode is its points, with a toolbar of its own
@@ -47,8 +47,8 @@ export function useEditModeContextMenu({
       if (el.type === 'path') return;
       // The element's on-screen rect. A freshly created element (double-click
       // text, palette drop) enters edit mode on its mount commit, so this
-      // effect measures while the pop-in entry animation is still at scale ~0
-      // — getBoundingClientRect() then collapses to the element's centre and
+      // effect measures while the pop-in entry animation is still at scale ~0:
+      // getBoundingClientRect() then collapses to the element's centre and
       // the menu would open ON TOP of the element once it pops to full size.
       // offsetLeft/offsetWidth are layout values that ignore transforms, so
       // project those through the canvas layer's on-screen rect instead (the
@@ -73,7 +73,7 @@ export function useEditModeContextMenu({
       setContextMenu({ mode: 'element', elementId: editingId, x, y });
     } else if (prev) {
       // Edit ended (commit or Escape): close the menu the session opened.
-      // Only the element menu for that element — anything the user has
+      // Only the element menu for that element: anything the user has
       // since opened deliberately (multi / canvas menu) is left alone.
       setContextMenu((cur) =>
         cur && cur.mode === 'element' && cur.elementId === prev ? null : cur,

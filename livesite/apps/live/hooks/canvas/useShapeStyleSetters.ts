@@ -81,7 +81,7 @@ export function useShapeStyleSetters({
 }: ShapeStyleSetterDeps) {
   // Morph the selected shape into a different kind, preserving width /
   // height / label / colour overrides. Circle and diamond are 1:1
-  // shapes — coming from a non-square box, snap to the larger side so
+  // shapes. Coming from a non-square box, snap to the larger side so
   // the result fits the original footprint.
   const setShapeKindSelected = (kind: ShapeKind) => {
     const { selectedId } = readSelection();
@@ -117,7 +117,7 @@ export function useShapeStyleSetters({
 
   // Set the selected element's size in exact pixels (docs/specs/008-canvas/element-size.md).
   //
-  // Canvas pixels at 100% zoom, which is the only unit the model has — a
+  // Canvas pixels at 100% zoom, which is the only unit the model has: a
   // floorplan drawn at "10px per cm" is the user's own scale, and inventing a
   // units system to hold it would be a much bigger feature than a number box.
   //
@@ -143,7 +143,7 @@ export function useShapeStyleSetters({
 
   // Set the selected element's rotation to a fixed angle (degrees clockwise
   // about its centre), normalised to 0..359. Drives the context menu's
-  // Rotation category + the search palette's Rotate actions — fixed 45°
+  // Rotation category + the search palette's Rotate actions: fixed 45°
   // steps, the only way to rotate (there's no free-drag handle). Boxed
   // elements only.
   const setRotationSelected = (deg: number) => {
@@ -242,7 +242,7 @@ export function useShapeStyleSetters({
           // Reset style clears the drop shadow too (docs/specs/008-canvas/element-shadows.md): the plain
           // theme look carries none.
           shadow: undefined,
-          // Drop the colour-preset binding too — reset returns to the plain
+          // Drop the colour-preset binding too: reset returns to the plain
           // theme look, so there's no preset to re-derive on a theme change.
           // The same for quick-swatch bindings (docs/specs/008-canvas/quick-style-panel.md).
           colorPreset: undefined,

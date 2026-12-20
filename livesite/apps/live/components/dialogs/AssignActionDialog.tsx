@@ -36,7 +36,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 // enforces it, the control hides to match).
 //
 // The email offer is the shared iOS-style Switch, default on, and
-// is hidden entirely for a self-assignment — you don't email yourself
+// is hidden entirely for a self-assignment: you don't email yourself
 // about your own action. Picking a teammate also fires a REAL access
 // check (docs/specs/012-collaboration/assigned-actions.md §4) so the "can't open this design" hint only shows
 // when the server says so.
@@ -68,7 +68,7 @@ type AssignActionDialogProps = {
   // teammate asks the server whether they can actually open this design
   // (docs/specs/012-collaboration/assigned-actions.md §4).
   designTeamId: string | null;
-  // capabilities.emailEnabled — hides the email offer on a deployment
+  // capabilities.emailEnabled: hides the email offer on a deployment
   // whose api has no `EMAIL` binding (never advertise a send we can't perform).
   emailEnabled: boolean;
   // Inline personal-design fix (docs/specs/012-collaboration/assigned-actions.md §2): file the design into the
@@ -133,7 +133,7 @@ export function AssignActionDialog({
   // Re-seed per open: a reopened dialog must show the CURRENT action (or
   // the create defaults), never the previous attempt. Creating defaults
   // the name to the element's own text (selected, so typing replaces it)
-  // and preselects Myself — the common self-assignment is zero-click.
+  // and preselects Myself: the common self-assignment is zero-click.
   // The email offer re-defaults to on each time (docs/specs/012-collaboration/assigned-actions.md: default on; it
   // only renders for a non-self assignee anyway).
   // The seed is adjusted during render against the target it last seeded for, so the first commit

@@ -54,13 +54,13 @@ type EditorImagesDeps = {
   // Read-only embed chrome is gone (docs/specs/013-workspace/embeds.md: edit-role embeds are editable),
   // but IMAGE UPLOADS stay off in embeds: the upload endpoint authorises by
   // owner identity, and inside a partitioned third-party iframe that is a
-  // throwaway per-partition guest — uploads would land in an un-owned
+  // throwaway per-partition guest: uploads would land in an un-owned
   // gallery nobody can manage. Everything else in the embed stays editable.
   embedMode: boolean;
   // The editor in a workbench uploads but never reads the person's gallery
   // (docs/specs/013-workspace/blueprints/workbench-embeds.md, Surface table): no recent-images fetch.
   galleryHidden?: boolean;
-  // Viewport centre in canvas coordinates — where freshly placed
+  // Viewport centre in canvas coordinates, where freshly placed
   // images land.
   getViewportCenter: () => { x: number; y: number };
   // The history-aware element mutator. Snapshots history, same path the
@@ -74,7 +74,7 @@ type EditorImagesDeps = {
   // The current design id (null before hydration). The picker +
   // recent-images list only operate once it's known.
   designId: string | null;
-  // The local participant id — the owner the images belong to.
+  // The local participant id: the owner the images belong to.
   ownerId: string;
   // The session's share code (edit-link visitors), forwarded to the
   // picker so uploads authorise correctly. Null = owner.
@@ -119,7 +119,7 @@ export function useEditorImages(deps: EditorImagesDeps) {
   // deliberately kept the picker shut so the user could position and resize
   // the empty box first; the draw gesture does that up front, so the commit
   // path opens the picker straight away (see useShapeDrawing.commitDraw).
-  // Everything else about images — the picker, the gallery, fill / clear —
+  // Everything else about images (the picker, the gallery, fill / clear)
   // stays here.
 
   // Open the picker for an existing image element (the user clicked

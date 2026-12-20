@@ -50,15 +50,15 @@ export async function handleDesignSubresources(ctx: DesignRouteContext): Promise
   const components = await handleComponentRoutes(ctx);
   if (components) return components;
   // /api/designs/<id>/tabs/<tabId>
-  //   GET    — full tab payload. READ access: owner or ANY valid
+  //   GET:     full tab payload. READ access: owner or ANY valid
   //            share code (view OR edit) for this design, so
   //            view-only visitors can load tab content (docs/specs/014-identity/auth-and-guest-access.md +
   //            docs/specs/006-design/per-tab-storage.md). This is a viewer's only path to content:
   //            the share resolve returns summaries, and the
   //            realtime room relays ops, not snapshots.
-  //   PUT    — upsert one tab. Body is a Tab. orderIndex falls
+  //   PUT:     upsert one tab. Body is a Tab. orderIndex falls
   //            through the existing row, or appends when new.
-  //   DELETE — remove one tab.
+  //   DELETE:  remove one tab.
   //   PUT / DELETE are writes: owner or edit-role only.
   // /api/designs/<id>/tabs/<tabId>/name: a tab rename (docs/specs/024-agents/agent-changesets.md).
   if (
@@ -232,7 +232,7 @@ export async function handleDesignSubresources(ctx: DesignRouteContext): Promise
   const rendered = await handleTabRender(ctx);
   if (rendered) return rendered;
 
-  // /api/designs/<id>/tabs/<tabId>/link — share a tab from another of the caller's designs into this one.
+  // /api/designs/<id>/tabs/<tabId>/link: share a tab from another of the caller's designs into this one.
   const linked = await handleTabLink(ctx);
   if (linked) return linked;
 

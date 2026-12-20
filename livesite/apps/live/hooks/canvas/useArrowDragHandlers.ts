@@ -77,7 +77,7 @@ export function useArrowDragHandlers({
     const start = endpointPosition(end === 'from' ? arrow.from : arrow.to, d.activeTab.elements);
     // Shift-drag on the HEAD forks a branch (docs/specs/008-canvas/arrow-to-arrow.md): the arrow itself
     // stays put; a NEW arrow starts with its tail connected on this line
-    // (~70% along) and its head following the drag — one trunk pointing at
+    // (~70% along) and its head following the drag: one trunk pointing at
     // several targets instead of parallel near-duplicate arrows. The branch
     // inherits the trunk's line look so the fork reads as one connector.
     if (e.shiftKey && end === 'to') {
@@ -157,7 +157,7 @@ export function useArrowDragHandlers({
     const r = resolveArrowDrag(arrowId);
     if (!r) return;
     const { d, arrow } = r;
-    // Any arrow carrying an explicit point at `index` can have it dragged —
+    // Any arrow carrying an explicit point at `index` can have it dragged,
     // curved (smooth spline) or angled (polyline bend) alike. The point's
     // existence is the gate; the style no longer is.
     if (!arrow.curvePoints?.[index]) return;

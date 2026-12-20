@@ -8,8 +8,8 @@ import { shade, tint } from './index';
 //
 // The properties below are the ones a caller relies on without saying so: that
 // the ends of the ramp are white and black, that the middle moves the right
-// way, that anything handed back is a valid hex the DOM will accept, and — the
-// one the implementation comment promises and nothing checked — that an
+// way, that anything handed back is a valid hex the DOM will accept, and (the
+// one the implementation comment promises and nothing checked) that an
 // unparseable colour comes back unchanged instead of becoming garbage.
 
 const HUES = ['#0ea5e9', '#f43f5e', '#334155', '#ffffff', '#000000'];
@@ -97,7 +97,7 @@ describe('both, on the shape of what they return', () => {
   it('hands an unparseable colour straight back', () => {
     // The documented failsafe. Tabs carry user-picked colours
     // and older designs predate the hex-only rule, so a CSS name or an rgb()
-    // string does reach here — it must pass through, not become '#NaNNaNNaN'.
+    // string does reach here: it must pass through, not become '#NaNNaNNaN'.
     for (const bad of ['', 'rgb(1,2,3)', 'transparent', 'not a colour']) {
       expect(tint(bad, 0.5)).toBe(bad);
       expect(shade(bad, 0.5)).toBe(bad);

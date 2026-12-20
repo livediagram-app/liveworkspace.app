@@ -200,7 +200,7 @@ export function useEditorCollaboration({
   // Clearing `selectedId` is the whole of it: usePresenceBroadcast already
   // fires a `select` op on every change, so peers' locks fall away through the
   // path that was there before this feature, and the room announces nothing to
-  // anyone else. Editing is dropped too — the lock exists precisely so two
+  // anyone else. Editing is dropped too: the lock exists precisely so two
   // people don't type into one element, and leaving an open editor behind
   // would hand back the thing the release was meant to take away.
   const receiveSelectionReleased = useCallback(
@@ -359,7 +359,7 @@ export function useEditorCollaboration({
   // Signed-in only (guests can't have teams). Loaded for the whole
   // session, not just while search is open, because the floating
   // Explorer panel now surfaces teams + their designs (a Teams
-  // accordion, team rows in Recent, the current team design —
+  // accordion, team rows in Recent, the current team design,
   // docs/specs/013-workspace/team-shared-designs.md), so the data has to be present whenever the panel is.
   const teams = useTokenTeams(!!accountUserId && !workbenchMode);
   // Comment @-mentions (docs/specs/012-collaboration/comment-mentions.md): the design team's members as
@@ -419,7 +419,7 @@ export function useEditorCollaboration({
   // is invoked further down, once `activeTab` is in scope; it
   // also owns `getViewportCenter` and `fitToScreen`.
 
-  // Same trick for selfParticipant — the WS effect intentionally
+  // Same trick for selfParticipant: the WS effect intentionally
   // omits selfParticipant from its dep list (re-opening the socket
   // on every name/colour change would be wasteful), so the
   // presence callback would otherwise close over a stale value
@@ -429,7 +429,7 @@ export function useEditorCollaboration({
   // remote peer deleting the tab under us) removes the tab the id
   // points at. The render fallback above masks it visually, but every
   // mutator writes via `patchTab(ts, activeId, …)`, which no-ops on a
-  // missing id — so edits would silently stop landing until the user
+  // missing id, so edits would silently stop landing until the user
   // clicked a tab. Snap to the surviving fallback instead.
   useEffect(() => {
     if (tabs.length > 0 && tabs.every((t) => t.id !== activeId)) {

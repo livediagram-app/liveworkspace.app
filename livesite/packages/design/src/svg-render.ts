@@ -1,7 +1,7 @@
 // Headless SVG renderer for a tab's elements (docs/specs/015-api/mcp-server.md §5). Extracted from the
 // editor's export pipeline (apps/live/lib/export-tab.ts) so the SAME element
 // drawing serves both the in-app SVG/PNG export AND the MCP's inline
-// render — one renderer, two callers, no DOM. The per-element drawers
+// render: one renderer, two callers, no DOM. The per-element drawers
 // (svgBoxed / svgArrow / labels) and their pure helpers live here; the in-app
 // export keeps only its backdrop-pattern orchestration on top.
 //
@@ -17,7 +17,7 @@ import { sketchBackdropIds } from '@liveworkspace/element-model/sketch-backdrop'
 import { acceptsInlineIcon, canvasSurface } from './colors';
 // Which body an element draws, and the list of kinds that have one (docs/specs/020-import-export/export-fidelity.md).
 import { shapeHasBespokeBody } from './svg-render-body';
-// Text/number primitives shared with the per-element emitters — re-exported
+// Text/number primitives shared with the per-element emitters: re-exported
 // below so existing importers of this module keep resolving.
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 
@@ -163,7 +163,7 @@ export { svgIconShape } from '@liveworkspace/element-model/svg-render-image-icon
 //
 // An `@import` of the Google stylesheet, not embedded font bytes: it keeps
 // the file small and the renderer free of IO (it also runs in a Worker with
-// no fetch budget for font binaries). The trade-off is honest — opened as a
+// no fetch budget for font binaries). The trade-off is honest: opened as a
 // standalone file in a browser the faces load; in an offline vector editor,
 // or when the SVG is used as an <img> src (which blocks external
 // resources), the stack's system fallback paints instead, which is the same
@@ -189,7 +189,7 @@ export function svgShadowDefs(elements: Element[]): string {
 }
 
 // True when svgBoxed draws something the PNG canvas drawers (drawBoxed)
-// can't reproduce natively — the caller then rasterises this element's
+// can't reproduce natively: the caller then rasterises this element's
 // svgBoxed markup instead. Tables, freehand sketches, shape silhouettes,
 // rotation, and resolved icon art all fall in.
 export function boxedNeedsSvgRaster(
@@ -238,7 +238,7 @@ export function boxedNeedsSvgRaster(
 // to the content bounds with padding. Layer bands paint bottom -> top with
 // frame sections behind their band-mates (docs/specs/006-design/layers.md + docs/specs/008-canvas/canvas-and-palette.md), everything else
 // in array order as on the canvas. Hidden layers are skipped, so server snapshots (docs/specs/006-design/design-snapshots.md) and
-// MCP inline images match what the canvas shows. No backdrop pattern — that is an
+// MCP inline images match what the canvas shows. No backdrop pattern: that is an
 // in-app export extra (apps/live/lib/export-tab).
 export function renderElementsToSvg(
   tab: Tab,

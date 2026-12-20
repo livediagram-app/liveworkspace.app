@@ -48,8 +48,8 @@ export function useEditorDrag(deps: EditorDragDeps): EditorDragApi {
   // A begin* handler ARMS a checkpoint here instead of taking it at
   // pointer-down. It's flushed lazily on the first real `tick` (the first
   // actual mutation) in the move effect below, so a plain click that
-  // selects an element — or a press on a locked element / tab that never
-  // mutates — leaves the undo history untouched. Taking the checkpoint at
+  // selects an element, or a press on a locked element / tab that never
+  // mutates, leaves the undo history untouched. Taking the checkpoint at
   // pointer-down pushed a no-op snapshot (and cleared the redo stack) on
   // every click, evicting real states from the bounded HISTORY_LIMIT.
   const checkpointPendingRef = useRef(false);

@@ -204,7 +204,7 @@ function CanvasView(props: CanvasProps) {
   });
 
   // Stable selection-routing wrappers for the memo'd element / arrow
-  // views — see useCanvasSelectHandlers.
+  // views: see useCanvasSelectHandlers.
   const { handleElementContextSelect, handleArrowSelect, handleElementClick } =
     useCanvasSelectHandlers({
       inertIds: props.layerInertIds,
@@ -288,7 +288,7 @@ function CanvasView(props: CanvasProps) {
             ref={mainRef}
             // In the tab order (docs/specs/004-interface-design/canvas-accessibility.md): keyboard users Tab to the canvas as
             // one stop, then Tab / Shift+Tab walk the elements (useCanvasA11y,
-            // engaged only while this surface itself is focused — the marker
+            // engaged only while this surface itself is focused, the marker
             // attribute below is how the hook recognises it). The role stays
             // the main landmark (not "application") because the floating
             // panels render inside it and must keep normal SR navigation.

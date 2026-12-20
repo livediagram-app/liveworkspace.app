@@ -70,7 +70,7 @@ const richArrow = {
 describe('the field → toggle mapping', () => {
   // The load-bearing test: lib/format-painter.ts decides what CAN be painted,
   // and the panel decides which of it does. A field added there but not here
-  // would travel regardless of every toggle — silently, and only on some
+  // would travel regardless of every toggle: silently, and only on some
   // elements. This makes that a failing test instead of a bug report.
   it('assigns every field the boxed projection can produce', () => {
     const unmapped = Object.keys(paintableBoxedFields(richShape)).filter(

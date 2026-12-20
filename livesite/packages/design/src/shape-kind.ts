@@ -118,7 +118,7 @@ export type ShapeKind =
   // like a line drawing; keeps aspect ratio when resized. See docs/specs/008-canvas/canvas-and-palette.md
   // "Icons" accordion.
   | 'icon'
-  // Sticker (docs/specs/010-palette/stickers.md): a die-cut colour sticker you slap on the canvas — a
+  // Sticker (docs/specs/010-palette/stickers.md): a die-cut colour sticker you slap on the canvas: a
   // colour emoji, or a word badge like APPROVED / BLOCKED. Which one is
   // carried by `stickerId` (a catalogue key, not a closed enum here, same as
   // `iconId`). Deliberately NOT an icon: it paints its own plate + shadow,

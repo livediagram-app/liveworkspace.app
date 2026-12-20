@@ -8,7 +8,7 @@ import type { Env, DesignEnv } from '../types';
 // Shared test builder for RouteContext (docs/specs/003-system-architecture/testing.md). Eight route test
 // files used to hand-roll the same URL → segments → JSON Request →
 // context skeleton, differing only in their surface's identity
-// defaults — so RouteContext growing a field meant eight edits (and
+// defaults, so RouteContext growing a field meant eight edits (and
 // the copies had already drifted on which fields they bothered to
 // stub). Each test file keeps a thin local `makeCtx` wrapper that
 // bakes in its identity default (guest 'owner-1', signed-in 'user_1', …)
@@ -20,7 +20,7 @@ export function makeTestRouteContext(
   method: string,
   path: string,
   opts: {
-    // What resolveOwner() returns — the hybrid identity (docs/specs/014-identity/auth-and-guest-access.md) the
+    // What resolveOwner() returns: the hybrid identity (docs/specs/014-identity/auth-and-guest-access.md) the
     // route acts as. Wrappers bake their surface's default.
     owner?: string | null;
     accountUserId?: string | null;

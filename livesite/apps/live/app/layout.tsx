@@ -97,14 +97,14 @@ export const viewport: Viewport = {
 };
 
 // AuthProvider wraps everything so the signed-in session (useDeferredAuth)
-// reaches every page — including the editor. Per docs/specs/014-identity/auth-and-guest-access.md this is NOT a
+// reaches every page, including the editor. Per docs/specs/014-identity/auth-and-guest-access.md this is NOT a
 // route gate: the editor stays open to guests forever. Auth is purely
 // additive (signed-in users get per-account persistence; guests keep
 // the localStorage participant id).
 //
 // The existing app/not-found.tsx → EditorPage mechanism (docs/specs/007-editor/new-design-route.md, fixes
-// the static-export dynamic-segment 404) is unaffected by the provider
-// — AuthProvider doesn't touch the route tree.
+// the static-export dynamic-segment 404) is unaffected by the provider:
+// AuthProvider doesn't touch the route tree.
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // suppressHydrationWarning: the pre-paint inline scripts below add the
@@ -137,7 +137,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Text fonts (docs/specs/004-interface-design/fonts.md). One stylesheet defines every option's
             @font-face; browsers only fetch the families actually applied,
             and `display=swap` keeps text visible in the fallback stack
-            while a face loads — so the editor still works if these are
+            while a face loads, so the editor still works if these are
             blocked (offline). preconnect trims the round-trip.
             Linked as print media and switched to all once loaded, so a
             cross-origin stylesheet never holds up first paint on any route;
@@ -156,7 +156,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="overscroll-none bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100">
         {/* Apply the persisted appearance before first paint, so EVERY route
-            honours it — including /live/new and the welcome / template-picker
+            honours it, including /live/new and the welcome / template-picker
             flow, which never mount the TabBar that's the only caller of
             useAppearance. Without this they'd render light over the dark body.
             The appearance snippet is shared by every app (@livesite/ui);

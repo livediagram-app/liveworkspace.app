@@ -6,19 +6,19 @@ import { DISPLAY_FONTS, FONTS, googleFontsHref } from '@livesite/design';
 // An exported file leaves the browser that made it, so a `font-family` alone
 // is a promise the reader can't keep: nobody has Shantell Sans installed,
 // and the `@import` a headless export writes is dead the moment the SVG is
-// opened offline or used as an `<img>` src (which blocks external resources —
+// opened offline or used as an `<img>` src (which blocks external resources,
 // exactly how the PNG path rasterises its fragments). So the browser export
 // fetches the font files it needs and inlines them as base64 `@font-face`
 // rules: the file then paints the real face anywhere, with no network.
 //
 // Best-effort by design. Google Fonts blocked, offline, a deployment that
-// opted out — any failure resolves to an empty string and the export falls
+// opted out: any failure resolves to an empty string and the export falls
 // back to the stack's system face, which is the same deal the canvas makes.
 
 // Only the Latin subsets are embedded. Google serves a `@font-face` per
 // script (latin, latin-ext, cyrillic, greek, vietnamese...); taking all of
 // them multiplies an export's weight for coverage a canvas almost never
-// uses. Text outside these ranges still renders — in the fallback face.
+// uses. Text outside these ranges still renders, in the fallback face.
 const EMBEDDED_SUBSETS = ['latin', 'latin-ext'];
 
 // Keyed by the id list, because a second export of the same canvas should

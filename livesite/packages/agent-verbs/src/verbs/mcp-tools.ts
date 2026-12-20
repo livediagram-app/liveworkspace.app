@@ -52,7 +52,7 @@ export const mcpFindDesigns = mcpTool('find_designs', {
   behaviour: 'read',
   title: 'Find sites',
   description:
-    'Search the user’s sites by name — their personal library AND the shared ' +
+    'Search the user’s sites by name: their personal library AND the shared ' +
     'libraries of every team they belong to. Returns a compact list (id, name, ' +
     'updated time, which library it lives in, and a link to open it). Lightweight ' +
     'and image-free so you can scan many results, then read_design the one you want.',

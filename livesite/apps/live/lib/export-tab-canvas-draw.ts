@@ -2,12 +2,12 @@
 // shapes (incl. silhouette), drawn into a
 // CanvasRenderingContext2D. Arrows rasterise from svgArrow instead (export-tab.ts),
 // so their captions lay out exactly as the canvas lays them out.
-// Tab export helpers — one entry per format the user can pick from
+// Tab export helpers: one entry per format the user can pick from
 // the Export overlay. All four return a Promise<Blob> so the caller
 // can plug them into a single download helper without branching on
 // the MIME type.
 //
-// Scope: each export is a snapshot of a single Tab — its name, theme,
+// Scope: each export is a snapshot of a single Tab: its name, theme,
 // background, and all elements. Cross-tab links and per-element
 // comments are preserved in the JSON export but flattened or
 // omitted in the visual ones (PNG, PDF) where they have no natural
@@ -78,7 +78,7 @@ export function drawBoxed(
   resolveImage?: (imageId: string) => HTMLImageElement | undefined,
   alpha = 1,
   // The tab default face (docs/specs/004-interface-design/fonts.md). The PNG rasterises in the browser, where
-  // the webfonts are already loaded, so it can paint the real typeface —
+  // the webfonts are already loaded, so it can paint the real typeface:
   // element font, else this.
   tabFont?: string,
   // The paper being exported onto, for elements with no colours of their own.
@@ -89,7 +89,7 @@ export function drawBoxed(
   ctx.globalAlpha = opacity * alpha;
   ctx.lineWidth = 1.5;
   // True once a real bitmap is painted, so the alt-text label (which
-  // describeBoxedExport returns for an image element) is suppressed — it's
+  // describeBoxedExport returns for an image element) is suppressed: it's
   // only meant for the empty-state placeholder, not over a drawn photo.
   let drewImage = false;
   if (shape.kind === 'image') {
@@ -139,7 +139,7 @@ export function drawBoxed(
     // UI sans when the element and its tab both left it unset.
     const labelFont = label.fontFamily ?? EXPORT_DEFAULT_FONT;
     // A wrapped block hangs off label.y per the element's vertical
-    // alignment (label.valign) — a bottom caption's lines stack upward
+    // alignment (label.valign): a bottom caption's lines stack upward
     // INTO the box, mirroring the SVG emitter's blockFirstY.
     const firstY = (count: number, lineH: number) =>
       label.valign === 'top'
@@ -268,7 +268,7 @@ function roundedRect(
 }
 
 // ---------------------------------------------------------------------
-// SVG — vector counterpart of the canvas renderer. Same coverage as the
+// SVG: vector counterpart of the canvas renderer. Same coverage as the
 // PNG / PDF path (rect / ellipse / diamond / text / sticky / image
 // placeholder / arrows) so the three visual exports stay consistent;
 // the difference is vector output that scales without pixelation and

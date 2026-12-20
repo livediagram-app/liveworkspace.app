@@ -13,7 +13,7 @@ export type { ImageSummary, ShareLink, ShareLinkExpiry, ShareRole } from '@lives
 // Core plumbing the app uses directly (base URL, identity headers,
 // token / share-password session state). The internal helpers
 // (expectOk family, apiDelete, envelope types) stay package-local to
-// lib/api/* and are deliberately not re-exported here — except
+// lib/api/* and are deliberately not re-exported here, except
 // `ApiError`, the error type every call throws on non-2xx: callers
 // catch it to branch on `err.status` / `err.code` (the api worker's
 // snake_case error token), so it belongs in the public surface.

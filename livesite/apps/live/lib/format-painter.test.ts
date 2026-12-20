@@ -126,7 +126,7 @@ describe('paintableBoxedFields', () => {
 
   it('omits identity, content and position fields so the target keeps its own', () => {
     const out = paintableBoxedFields(fullyStyledShape) as Record<string, unknown>;
-    // Identity / position / content stay on the target — the painter
+    // Identity / position / content stay on the target: the painter
     // must never overwrite them.
     expect(out).not.toHaveProperty('id');
     expect(out).not.toHaveProperty('type');
@@ -205,7 +205,7 @@ describe('paintableBoxedFields', () => {
 
   it('collapses a uniform richText label into whole-label text formatting', () => {
     // Select-all-bold stores the formatting in a single attributed run,
-    // not the element-level flag — the painter must still carry it.
+    // not the element-level flag: the painter must still carry it.
     const richSource: BoxedElement = {
       id: 's',
       type: 'shape',
@@ -235,7 +235,7 @@ describe('paintableBoxedFields', () => {
       width: 100,
       height: 50,
       label: 'Hi there',
-      // Only the first run is bold — there's no single whole-label value.
+      // Only the first run is bold: there's no single whole-label value.
       richText: [{ text: 'Hi ', bold: true }, { text: 'there' }],
     };
     const out = paintableBoxedFields(mixedSource);

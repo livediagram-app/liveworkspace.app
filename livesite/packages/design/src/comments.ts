@@ -2,7 +2,7 @@
 // helpers that create a comment and count the active (unresolved) ones. Split
 // out of index.ts so the comments model lives in one focused module. Re-exported
 // from ./index, so the public `@livesite/design` surface is unchanged.
-// (The ./index import below is type-only — erased at compile — so it can't
+// (The ./index import below is type-only, erased at compile, so it can't
 // re-introduce the runtime module cycle this split avoided.)
 
 import type { Element, Tab } from './index';
@@ -82,7 +82,7 @@ export function createComment(
 }
 
 // Count of comments shown on the badge. Resolved threads return 0 so the
-// badge hides — the comments still exist and reappear on unresolve.
+// badge hides: the comments still exist and reappear on unresolve.
 export function activeCommentCount(thread: CommentThread | undefined): number {
   if (!thread || thread.resolved) return 0;
   return thread.comments.length;

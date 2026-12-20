@@ -219,7 +219,7 @@ function BoxedElementViewImpl(props: BoxedElementViewProps) {
   // When at least one remote participant has selected this element, the
   // border / stroke colour is overridden with the first remote selector's
   // colour so the realtime "X is here" signal is glanceable from anywhere
-  // on the canvas — not just from the small initial-badge.
+  // on the canvas, not just from the small initial-badge.
   // The tab's tag colours, for a card's accent edge (docs/specs/009-elements/tag-colours.md).
   const tagColours = useTagColours();
   const remoteBorderColor = remoteSelectors.length > 0 ? remoteSelectors[0]!.color : null;
@@ -273,12 +273,12 @@ function BoxedElementViewImpl(props: BoxedElementViewProps) {
     element.type === 'shape' && !isSelfDrawingShape(element.shape) ? element.marker : undefined;
   // Which surface each looping animation rides (wrapper box vs text
   // glyphs vs SVG outline), the pop-in entry class, and the CSS custom
-  // properties the keyframes read (docs/specs/008-canvas/canvas-and-palette.md) — see useBoxedElementAnimation.
+  // properties the keyframes read (docs/specs/008-canvas/canvas-and-palette.md): see useBoxedElementAnimation.
   const { labelAnimClass, artAnimClass, svgAnim, wrapperAnimClass, animStyle, layer, layerAnim } =
     useBoxedElementAnimation(element, textColor);
 
-  // An icon element's caption is confined to its own band — the complement
-  // of the glyph band (docs/specs/010-palette/technology-icons.md, iconCaptionBand) — so the text can never
+  // An icon element's caption is confined to its own band, the complement
+  // of the glyph band (docs/specs/010-palette/technology-icons.md, iconCaptionBand), so the text can never
   // stack over the art. The label renders with the band's INTERNAL vertical
   // anchor (side captions centre on the glyph's row) and the JSX below wraps
   // it in the band container.
@@ -321,7 +321,7 @@ function BoxedElementViewImpl(props: BoxedElementViewProps) {
     fontFamily,
     onSetTextAlign,
     // Inline (flex-child) editor whenever the label shares its box with a
-    // sibling glyph — an inline icon OR a status marker (docs/specs/009-elements/shape-markers.md). A
+    // sibling glyph: an inline icon OR a status marker (docs/specs/009-elements/shape-markers.md). A
     // marker-only shape still lays out through ShapeInlineIconLayout, and
     // a full-box editor there contributes no flex width, so the marker
     // centred alone on top of the text while editing.
@@ -334,7 +334,7 @@ function BoxedElementViewImpl(props: BoxedElementViewProps) {
     !readOnly && !tabLocked && element.locked !== true,
   );
 
-  // Palette-icon drop target (docs/specs/008-canvas/canvas-and-palette.md inline icons) — see
+  // Palette-icon drop target (docs/specs/008-canvas/canvas-and-palette.md inline icons): see
   // useIconDropTarget; the wrapper mounts its handlers below and the
   // IconDropPreview band renders while dragging over.
   const { acceptsIconDrop, dropSide, handleIconDragOver, handleIconDragLeave, handleIconDrop } =

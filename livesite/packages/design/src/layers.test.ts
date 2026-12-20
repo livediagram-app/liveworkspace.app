@@ -395,9 +395,9 @@ describe('isDefaultLayerName', () => {
 // The fallback (no stored preference) must land somewhere you can actually
 // work. Picking the topmost layer blindly stranded a canvas whose top layer
 // was hidden: every create path silently no-opped, with no toast to explain
-// it, because the user never chose that layer — nothing had happened for a
+// it, because the user never chose that layer: nothing had happened for a
 // toast to describe.
-describe('resolveActiveLayerId — the fallback must be usable', () => {
+describe('resolveActiveLayerId: the fallback must be usable', () => {
   it('skips a hidden top layer and lands on the topmost usable one', () => {
     const layers = [
       { id: 'a', name: 'A' },

@@ -362,7 +362,7 @@
 /* One keyframe for every direction: a uniform scale out of the
    transform-origin, which the caller pins to the trigger's corner. Uniform
    rather than the old scaleY-only, because a corner origin is what carries the
-   direction — squashing the Y axis on top of it read as a blind coming down
+   direction: squashing the Y axis on top of it read as a blind coming down
    rather than a menu growing out of a button. The tiny overshoot in the easing
    (cubic-bezier 0.16,1,0.3,1) does the rest. */
 @keyframes dropdown-open {
@@ -430,7 +430,7 @@
  * fade gives a real sense of motion; the row above slides up into
  * the gap as the deleted row collapses out.
  *
- * Max-height 80px is generous (rows are ~36-44px tall today) — the
+ * Max-height 80px is generous (rows are ~36-44px tall today): the
  * row's actual content sets its rendered height; max-height only
  * affects the animation interpolation.
  */
@@ -661,7 +661,7 @@
  * each set their own move / pointer / copy cursor inline on hover. Force it
  * on canvas elements (and their inner parts) via the inherited custom
  * property. Scoped to [data-element-id] so floating panels (palette,
- * toolbars) — also descendants of the cursor-eraser surface — keep theirs.
+ * toolbars), also descendants of the cursor-eraser surface, keep theirs.
  */
 .cursor-eraser [data-element-id],
 .cursor-eraser [data-element-id] * {
@@ -692,20 +692,20 @@
 
 /* Sticky-note paper peel (docs/specs/008-canvas/canvas-and-palette.md): the note is glued along its top strip
    and the rest of the sheet lifts ever so slightly off the canvas. The note
-   itself never changes — same flat rectangle, same fill — and no mask or
+   itself never changes (same flat rectangle, same fill) and no mask or
    clip is involved anywhere, so no hard edge can exist: the lift lives in
    ::before, a caster whose FILL is a long vertical gradient (nothing above
    ~10%, full slate-32% ink by 77%) softened by one small blur. The caster
    runs 3px proud of the sides and 5px below, so a whisper of shadow hugs
-   the sides — deepening continuously toward the bottom, which is why no
-   band or stripe ever appears — and throws under the bottom edge.
+   the sides (deepening continuously toward the bottom, which is why no
+   band or stripe ever appears) and throws under the bottom edge.
 
    Negative-z pseudos paint above their own element's background, so
    ::after repaints the sheet over the caster's interior (only the shadow
    that escapes the note's edges survives) and carries a whisper of
    pressed-glue shading at the top strip. Element rotation on the wrapper
    rotates sheet and shadow together. A user-set element shadow (docs/specs/008-canvas/element-shadows.md)
-   replaces the whole treatment — element-variant.ts drops this class when
+   replaces the whole treatment: element-variant.ts drops this class when
    one is set. Recipe hand-tuned on a live canvas against Miro's renderer
    (the numbers are the winner of a 25-variant bake-off; see docs/specs/008-canvas/canvas-and-palette.md).
 
@@ -729,7 +729,7 @@
   border-image: var(--lvd-sticky-peel, none);
 }
 /* On a DARK canvas the peel's ink has to go deeper: the slate above is
-   tuned against light paper, and on a dark wall it all but disappears —
+   tuned against light paper, and on a dark wall it all but disappears:
    the note stops lifting. Same construction, stronger ink and a slightly
    longer throw. The canvas surface flags itself (see isDarkCanvas). */
 [data-dark-canvas] .lvd-sticky-peel::before {
@@ -744,7 +744,7 @@
   inset: 0;
   background-color: inherit;
   /* Pressed-glue strip: a flat 4% wash over the glued band, releasing by a
-     third of the way down — hand-tuned with the peel below it. */
+     third of the way down, hand-tuned with the peel below it. */
   background-image: linear-gradient(#0f172a08, #0f172a08 14%, #00000000 33%);
   /* A 1px definition halo so the sheet's edge reads against any backdrop.
      Lives here rather than on the wrapper: an inline wrapper box-shadow
@@ -753,8 +753,8 @@
 }
 
 /* Dropdown tile glyphs lift on hover (docs/specs/004-interface-design/dropdown-tile-grid.md).
-   The whole tile is the target — pointing at a row should acknowledge the
-   row, not just its 18px picture — but it is the GLYPH that moves, because
+   The whole tile is the target (pointing at a row should acknowledge the
+   row, not just its 18px picture) but it is the GLYPH that moves, because
    moving the tile would shift its own label out from under the cursor.
    Written here rather than as a Tailwind group-hover variant: the named-group
    form produced no rule at all, and this is one selector. */

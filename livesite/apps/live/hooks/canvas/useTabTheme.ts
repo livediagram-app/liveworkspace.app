@@ -23,14 +23,14 @@ export function useTabTheme(deps: {
   // Applying a theme swaps backdrop colours/pattern, records the theme
   // id (so future element-create calls inherit the theme),
   // AND retroactively recolours shape + text + arrow elements on the
-  // tab to match — UNLESS the user has previously set a custom colour
+  // tab to match, UNLESS the user has previously set a custom colour
   // on a specific field, in which case that field stays untouched.
   // Heuristic for "custom": the current value differs from what the
   // PREVIOUS theme would have set. Anything still equal to the
   // previous theme's value (or undefined) is treated as
   // theme-controlled and gets the new theme's value; anything else is
-  // the user's choice and survives. Sticky notes are skipped entirely
-  // — the amber palette is iconic.
+  // the user's choice and survives. Sticky notes are skipped entirely:
+  // the amber palette is iconic.
   // Widened to string: a tab's stored id may name no built-in theme, which getTheme resolves to the default.
   // Tab Style's Element Colours on Keep as They Are (`keepElementColours`) recolours no element: the options given, else
   // the tab's own choice (themeApplyOptionsOf).

@@ -37,7 +37,7 @@ export const { ScalingLabel, FixedSizeLabel, MultilineLabel } = createLabelViews
 // FixedSizeLabel / MultilineLabel wrapper (alignment + padding + base font
 // + family) and lays the runs out as styled <span>s. Applying any per-run
 // override opts the label out of SVG auto-fit (`scale`) into fixed-px
-// rendering — mixing per-run sizes with whole-element auto-fit is
+// rendering: mixing per-run sizes with whole-element auto-fit is
 // contradictory; see docs/specs/008-canvas/canvas-and-palette.md.
 export function RichLabel({
   runs,
@@ -65,7 +65,7 @@ export function RichLabel({
   textScale?: number;
   fontFamily?: string;
   multiline: boolean;
-  // Paint in capitals (a text's Upper case) — whole-label, so
+  // Paint in capitals (a text's Upper case), whole-label, so
   // it sits on the wrapper rather than on each run's style.
   uppercase?: boolean;
   // Wordmark type (docs/specs/009-elements/type-and-shape-tools.md): tracking, weight and case on the wrapper.

@@ -6,7 +6,7 @@
 //
 // They all run through the page's history-aware `commit`, and most
 // also move selection state (setSelectedId / setMultiSelectedIds), so
-// the page passes those setters in. Verbatim relocation — no
+// the page passes those setters in. Verbatim relocation: no
 // behaviour change.
 
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
@@ -41,7 +41,7 @@ type EditorSelectionActionsDeps = {
   // Read when an action runs (docs/specs/008-canvas/blueprints/selection-store.md).
   readSelection: () => Selection;
   // The marquee multi-selection bag.
-  // The active tab — read for its element list.
+  // The active tab: read for its element list.
   activeTab: Tab;
   // History-aware element mutator (snapshots + emits the log).
   commit: (mapElements: (els: Element[]) => Element[]) => void;
@@ -81,7 +81,7 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
   } = deps;
 
   // The duplicate family (single + marquee cluster with arrow
-  // re-pinning) — see useElementDuplication (mounted here so the
+  // re-pinning): see useElementDuplication (mounted here so the
   // caller's return shape is unchanged).
   const { duplicateSelected, duplicateMultiSelected } = useElementDuplication({
     readSelection,
@@ -92,7 +92,7 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
   });
 
   const deleteSelected = () => {
-    // A locked tab protects everything on it — nothing is deletable.
+    // A locked tab protects everything on it: nothing is deletable.
     if (activeTab.locked === true) return;
     const ids = currentSelectionIds();
     if (ids.size === 0) return;
@@ -156,8 +156,8 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
   // single-selection: 0 → clear both; 1 → single-select that element so
   // the popover/accordion still applies; 2+ → enter true multi-select.
   const selectMarquee = (rawIds: Set<string>) => {
-    // Drop any element another participant currently holds — a marquee
-    // shouldn't pull a remotely-locked element into the selection — and
+    // Drop any element another participant currently holds (a marquee
+    // shouldn't pull a remotely-locked element into the selection) and
     // anything on a hidden / locked layer (docs/specs/006-design/layers.md).
     const ids = new Set<string>();
     for (const id of rawIds) if (!lockedByOther(id) && !layerInertIds.has(id)) ids.add(id);
@@ -177,7 +177,7 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
   };
 
   // Toggle lock across every multi-selected element. If any member is
-  // unlocked, the click locks everyone — so a partial-locked selection
+  // unlocked, the click locks everyone, so a partial-locked selection
   // resolves toward "all locked" with one click instead of leaving the
   // user to figure out the inverse state.
   const toggleLockMultiSelected = () => {
@@ -239,7 +239,7 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
   };
 
   // Quick add (docs/specs/008-canvas/canvas-and-palette.md): from the selected element, add a new element to
-  // `direction`. `kind` decides what's added — 'duplicate' clones the source,
+  // `direction`. `kind` decides what's added: 'duplicate' clones the source,
   // 'text' drops a caption to the side. Neither draws a
   // connector arrow; the + menu's Arrow action is how you connect them.
   const spawnConnectSelected = (direction: QuickConnectDirection, kind: QuickConnectKind) => {
@@ -249,7 +249,7 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
     if (!source || !isBoxed(source)) return;
     const ids = new Set([selectedId]);
     const baseBounds = { x: source.x, y: source.y, width: source.width, height: source.height };
-    // Nearest in-line gap matching + step-until-clear placement — pure
+    // Nearest in-line gap matching + step-until-clear placement: pure
     // geometry, lifted to lib/quick-add-placement.ts.
     const { dx, dy } = quickAddPlacement({
       elements: activeTab.elements,
@@ -271,7 +271,7 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
       return;
     }
 
-    // Text: drop a text element to the side and open it for editing — but
+    // Text: drop a text element to the side and open it for editing, but
     // do NOT connect it with an arrow (a caption / label next to a node
     // isn't a flow edge, so a connector would be noise).
     if (kind === 'text') {

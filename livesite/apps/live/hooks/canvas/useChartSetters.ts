@@ -16,7 +16,7 @@ import { makeShapePatcher } from '@/hooks/canvas/shape-patcher';
 import { track } from '@/lib/telemetry';
 
 // THE DATA CATEGORY'S SETTERS: the star rating (docs/specs/009-elements/rating.md) and the charts
-// (docs/specs/009-elements/pie-chart.md) — pie slices, line series, the legend and their animations.
+// (docs/specs/009-elements/pie-chart.md), pie slices, line series, the legend and their animations.
 //
 // Split out of useDataShapeSetters, which is a catalogue of "change one field
 // on the selected elements of kind X" and had grown to cover ten kinds. These
@@ -59,7 +59,7 @@ export function useChartSetters({
     matches: isChartShape,
   });
   // Replace the whole data array (the Data editor builds the next array from
-  // the current one — add / remove / edit a row — and commits it).
+  // the current one, add / remove / edit a row, and commits it).
   const setPieDataSelected = (slices: PieSlice[]) =>
     setPieFieldSelected({ pieSlices: slices }, 'ChartData');
   const setPieAnimSelected = (value: PieAnim | null) =>

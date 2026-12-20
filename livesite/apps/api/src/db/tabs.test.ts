@@ -16,8 +16,8 @@ import {
 // normalizeReorderEntry is the pure decision the reorder batch leans
 // on (docs/specs/006-design/tab-folders.md): it decides what folder value lands on each
 // design_tabs row. The D1 batch itself needs a live binding to test,
-// but this normalisation — legacy-string vs object, and the
-// empty-name-to-NULL guard — is where the folder correctness lives.
+// but this normalisation (legacy-string vs object, and the
+// empty-name-to-NULL guard) is where the folder correctness lives.
 
 describe('normalizeReorderEntry', () => {
   it('treats a legacy plain-string entry as loose (folder null)', () => {

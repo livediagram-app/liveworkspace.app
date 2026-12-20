@@ -242,7 +242,7 @@ export function EditorView() {
   // theme so the editor chrome matches the design (docs/specs/011-theme/canvas-and-theme-dialog.md).
   useEditorAccent(activeTab.theme);
   // The viewer's own light / dark chrome (docs/specs/007-editor/live-app.md). Read here because the
-  // Default theme resolves through it — see the canvas surface below.
+  // Default theme resolves through it: see the canvas surface below.
   const { appearance } = useAppearance();
   // The guest sign-in toast (docs/specs/014-identity/sign-in-encouragement.md), delayed into the session. Its dismiss
   // key is the banner's it replaced, so whoever closed that stays rid of it.

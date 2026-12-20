@@ -2,7 +2,7 @@
 //
 // Pinned so telemetry can't drift silently. Emitting is fire-and-forget by
 // design and the public dashboard only shows what ARRIVED, so a renamed or
-// deleted event looks identical to a feature nobody used — there is no
+// deleted event looks identical to a feature nobody used: there is no
 // runtime signal at all. This list is that signal, enforced by
 // telemetry-coverage.test.ts.
 //
@@ -10,7 +10,7 @@
 // taxonomy in docs/specs/017-telemetry/telemetry.md in the same change. That pairing is the
 // whole point: the manifest catches the drift, the spec explains the event.
 //
-// Pairs only, not `type` values — types are open-ended by design (a shape
+// Pairs only, not `type` values: types are open-ended by design (a shape
 // kind, a template id, a help-article slug). The palette types, where drift
 // is both invisible and costly, are pinned separately in
 // packages/api-schema's PALETTE_TELEMETRY_TYPES.

@@ -3,8 +3,8 @@ import { canvasSurface } from '@livesite/design';
 // Is the tab's canvas a DARK wall? The sticky paper-peel (docs/specs/008-canvas/canvas-and-palette.md) is a fixed
 // slate ink tuned against light paper; on a dark backdrop that ink all but
 // disappears and the note stops lifting off the canvas. The canvas surface
-// flags its own darkness (a data attribute) so the peel — pure CSS, with no
-// idea what a theme is — can deepen itself, and so can anything else that
+// flags its own darkness (a data attribute) so the peel (pure CSS, with no
+// idea what a theme is) can deepen itself, and so can anything else that
 // needs the same answer later.
 //
 // The same question `canvasSurface` answers for element ink (docs/specs/007-editor/live-app.md), as the

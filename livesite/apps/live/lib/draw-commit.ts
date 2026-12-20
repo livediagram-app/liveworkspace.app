@@ -37,11 +37,11 @@ import type { PendingDraw } from '@/lib/draw-mode';
 // lifted out of useShapeDrawing: each builder interprets the gesture's
 // raw start + end canvas points for its intent kind (box vs line vs
 // composite) and returns the minted element(s). The hook stays the
-// owner of everything stateful — the functional commit, selection,
+// owner of everything stateful: the functional commit, selection,
 // telemetry, and the image-picker follow-up.
 
 // Stroke for a new arrow when the active theme has no explicit
-// `elementStroke` (the Brand theme). brand-500 — matches the shape
+// `elementStroke` (the Brand theme). brand-500: matches the shape
 // default stroke (`defaultStrokeColor`) so an added arrow reads as the
 // accent like every other new element, instead of ArrowView's slate-700
 // fallback (which looked like an un-themed black line + arrowhead).
@@ -64,13 +64,13 @@ function fitToAspect(w: number, h: number, aspect: number): { width: number; hei
 }
 
 // The embed's locked ratio (docs/specs/009-elements/youtube-video.md), read off the factory rather than
-// written twice — createVideo's 480x270 IS the definition of 16:9 here.
+// written twice: createVideo's 480x270 IS the definition of 16:9 here.
 const EMBED_ASPECT = 16 / 9;
 
 // The box a DRAG lands, in canvas coords: the drawn rectangle as-is for every
 // intent except an aspect-locked embed, which is fitted inside it and centred
 // on it (docs/specs/009-elements/youtube-video.md). Exported so CanvasDrawPreview outlines exactly the box
-// that will commit — previewing the raw drag while the commit fitted it would
+// that will commit: previewing the raw drag while the commit fitted it would
 // show the user one rectangle and hand them another.
 export function drawnDragBox(
   intent: PendingDraw,
@@ -276,7 +276,7 @@ export function buildDrawnBoxed(
   // still places it, at the one size it is meant to be.
   const fixedSize = base.type === 'shape' && isFixedSizeShape(base.shape);
   // Shared with the live preview so the outline the user sizes against is the
-  // box that lands — including the embed's 16:9 fit (docs/specs/009-elements/youtube-video.md).
+  // box that lands, including the embed's 16:9 fit (docs/specs/009-elements/youtube-video.md).
   const dragBox = drawnDragBox(intent, startX, startY, endX, endY);
   const drawnWidth = fixedSize || isTap ? tapSize.width : dragBox.width;
   const height = fixedSize || isTap ? tapSize.height : dragBox.height;
@@ -319,13 +319,13 @@ export function buildDrawnBoxed(
         }
       : {}),
     // Technology marks render at a fixed size (docs/specs/010-palette/technology-icons.md), so warping the
-    // box can't warp the mark — the aspect lock createShape('icon') bakes
+    // box can't warp the mark; the aspect lock createShape('icon') bakes
     // in would only fight resizing the caption room, so drop it.
     ...(intent.type === 'shape' && intent.iconId && isTechIconId(intent.iconId)
       ? { aspectLocked: false }
       : {}),
     // Sticker draw intent (docs/specs/010-palette/stickers.md): carry the chosen art. Lands SQUARE to
-    // the canvas — an automatic tilt was tried and dropped, see the spec.
+    // the canvas: an automatic tilt was tried and dropped, see the spec.
     // Rotation is still available by hand, from the element's Rotation menu.
     ...(intent.type === 'shape' && intent.kind === 'sticker' && intent.stickerId
       ? { stickerId: intent.stickerId }

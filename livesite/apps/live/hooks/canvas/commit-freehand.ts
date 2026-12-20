@@ -30,7 +30,7 @@ import { RECOGNITION_THRESHOLD } from '@/lib/recognition-preview';
 //
 // The largest single branch of useShapeDrawing, and the one that is an
 // algorithm rather than wiring: simplify the raw pointer samples, decide
-// whether the gesture closed on itself, and — in Shape Pen mode — try to
+// whether the gesture closed on itself, and, in Shape Pen mode, try to
 // recognise a real shape before falling back to a sketch.
 //
 // A factory called per render rather than a hook: it needs values that change

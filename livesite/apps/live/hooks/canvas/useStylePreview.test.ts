@@ -3,7 +3,7 @@
 import { renderHook } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 
-// useStylePreview keeps one piece of React state — a `useRef` holding the
+// useStylePreview keeps one piece of React state: a `useRef` holding the
 // pre-hover snapshot. The hook renders once per harness and its closures share
 // that one ref, which is exactly the per-instance behaviour we want.
 
@@ -32,7 +32,7 @@ const PRESET_B: ShapeColorPreset = {
 
 // Model the production wiring's defining quirk: `tabsRef` is a LIVE MIRROR that
 // only re-syncs to React state inside a post-render effect, so a synchronous
-// tickTabs does NOT update it — it lags by a render. `tickTabs` here mutates the
+// tickTabs does NOT update it: it lags by a render. `tickTabs` here mutates the
 // committed tabs (React state); `render()` is that lagging effect copying the
 // committed value back into the ref. A fast pointer sweep fires
 // pointerleave→pointerenter with NO render in between, which is the window the

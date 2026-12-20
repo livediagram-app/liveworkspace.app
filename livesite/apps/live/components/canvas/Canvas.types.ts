@@ -91,7 +91,7 @@ export type CanvasProps = {
   pagesMode?: import('@/hooks/editor/usePagesMode').PagesModeView | null;
   // The canvas ink for this appearance: what a marker's stroke draws in.
   whiteboardInk?: string;
-  // Element ids on a hidden or locked layer (docs/specs/006-design/layers.md) — inert to every
+  // Element ids on a hidden or locked layer (docs/specs/006-design/layers.md): inert to every
   // selection surface, including the right-click context menu.
   layerInertIds: Set<string>;
   // Dragged element ids to render translucent while a shift-duplicate is
@@ -112,7 +112,7 @@ export type CanvasProps = {
   onStopFollowing?: () => void;
   // The laser pen (docs/specs/008-canvas/spotlight-panel.md). Owned in editor state, not here: the broadcaster
   // stamps it onto every sample and the trail rows carry it, both of which sit
-  // above Canvas — so Canvas forwards it to the panel rather than owning it.
+  // above Canvas, so Canvas forwards it to the panel rather than owning it.
   laserConfig?: import('@/lib/laser-config').LaserConfig;
   onChangeLaserField?: <K extends keyof import('@/lib/laser-config').LaserConfig>(
     field: K,
@@ -153,11 +153,11 @@ export type CanvasProps = {
   // element. Drives a small badge ring on each element so participants
   // can see in real time what others are working on.
   remoteSelectionsByElement: Map<string, RemoteSelector[]>;
-  // Live cursor positions for remote participants — canvas-coords +
+  // Live cursor positions for remote participants: canvas-coords +
   // participant identity. Rendered inside the transformed wrapper so
   // they pan and zoom with the canvas.
   remoteCursors: { id: string; name: string; color: string; x: number; y: number }[];
-  // Laser-pointer trails for the LaserOverlay — local user first
+  // Laser-pointer trails for the LaserOverlay: local user first
   // followed by any peers laser-pointing on the active tab. The
   // overlay handles fading and cleanup; Canvas just renders.
   // A store, read by the laser overlay alone (docs/specs/008-canvas/canvas-performance.md).
@@ -256,7 +256,7 @@ export type CanvasProps = {
   // (docs/specs/010-palette/stickers.md); when true the caller (commitFreehand) runs the polyline
   // through recogniseShape and may mint a real shape primitive instead of a
   // FreehandElement. It reads off the armed intent's variant, not a
-  // preference — the toggle that used to set it is gone. A whiteboard pen's points are its raw
+  // preference: the toggle that used to set it is gone. A whiteboard pen's points are its raw
   // samples, landed as they are with their `ink` (pressures, streamline; lib/live-stroke).
   onCommitFreehand: (
     points: { x: number; y: number }[],
@@ -266,7 +266,7 @@ export type CanvasProps = {
     ink?: PenInk,
   ) => void;
   // Polygon commit (docs/specs/008-canvas/polygon-tool.md). Receives the deliberately clicked
-  // vertices in canvas coords (no simplification — the user placed
+  // vertices in canvas coords (no simplification: the user placed
   // each one) plus whether the loop closed on the start vertex.
   onCommitPolygon: (vertices: { x: number; y: number }[], closed: boolean) => void;
   // The Path tool (docs/specs/023-draw-mode/path-tool.md): a drawn or continued path lands, an
@@ -358,11 +358,11 @@ export type CanvasProps = {
   // gesture; the gesture's move/release are tracked by useCanvasEraser.
   onEraseStart?: (clientX: number, clientY: number) => void;
   // Right-click on an element. Forwarded from BoxedElementView's
-  // own context handler — the canvas selects the element and the
+  // own context handler: the canvas selects the element and the
   // page opens an element context menu.
   onElementContextMenu?: (id: string, screenX: number, screenY: number) => void;
   // Right-click on a multi-selection or group: open a selection-wide menu
-  // (the page sets a 'multi' context-menu mode). Always OPENS at the cursor —
+  // (the page sets a 'multi' context-menu mode). Always OPENS at the cursor:
   // mirrors onElementContextMenu, so re-right-clicking repositions rather than
   // toggling closed.
   onMultiContextMenu?: (screenX: number, screenY: number) => void;
@@ -437,7 +437,7 @@ export type CanvasProps = {
   onFollowLink: (link: import('@livesite/design').ElementLink) => void;
   onOpenComments: (elementId: string) => void;
   // Open the element's assigned-action popover (docs/specs/012-collaboration/assigned-actions.md). Available in
-  // read-only sessions too — visitors may read an action; the popover
+  // read-only sessions too: visitors may read an action; the popover
   // gates its mutations itself.
   onOpenAction: (elementId: string) => void;
   onOpenNote?: (elementId: string) => void;
@@ -492,7 +492,7 @@ export type CanvasProps = {
   tabThemeId: import('@/lib/themes').ThemeId;
   // Set the active tab's default font (docs/specs/004-interface-design/fonts.md); null clears it.
   // Set the active tab's default text size for new palette elements.
-  // File I/O for the current tab — moved here so the Current Tab
+  // File I/O for the current tab: moved here so the Current Tab
   // section (right-hand inspector) houses them next to theme +
   // canvas, where the user is editing the tab anyway. Optional so
   // welcome-flow surfaces with no tab loaded yet can omit them.
@@ -501,12 +501,12 @@ export type CanvasProps = {
   onToggleAspectLock: () => void;
   // Quick add + connect (docs/specs/008-canvas/canvas-and-palette.md). The radial ring on each element edge
   // spawns a connected element (Duplicate / Square / Circle), starts an
-  // arrow from that side (drag on desktop, tap-target on mobile — the
+  // arrow from that side (drag on desktop, tap-target on mobile: the
   // handler branches on the pointer type), or enters freehand draw.
   onSpawnConnect: (direction: QuickConnectDirection, kind: QuickConnectKind) => void;
   // Drag-from-palette drop: a palette tile dropped on the canvas places that
   // element kind centred on the drop point. `art` carries the catalogue id
-  // for the two catalogue-driven kinds — `iconId` for an icon or brand mark,
+  // for the two catalogue-driven kinds: `iconId` for an icon or brand mark,
   // `stickerId` for a sticker (docs/specs/010-palette/stickers.md).
   onDropPalette?: (
     kind: ShapeKind | 'sticky',
@@ -543,7 +543,7 @@ export type CanvasProps = {
   // Zen / focus mode (docs/specs/007-editor/zen-mode.md). When true, CanvasChrome hides every
   // floating panel + the history dock + the owner badge, keeping only
   // the canvas content and the zoom controls (which grow an exit
-  // button). `onToggleZen` flips it — wired to the palette enter
+  // button). `onToggleZen` flips it: wired to the palette enter
   // button, the zoom-dock exit button, and the Z shortcut.
   zenMode?: boolean;
   onToggleZen?: () => void;

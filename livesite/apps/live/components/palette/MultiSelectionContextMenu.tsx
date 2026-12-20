@@ -126,7 +126,7 @@ export function MultiSelectionContextMenu({
   // The selection toolbar carries Duplicate / Group / Lock / Export /
   // Delete, so this menu is purely the type-aware formatting categories
   // its ellipsis opens. It always renders: the placement band (Layer /
-  // opacity / Rotation) applies to every element kind — an image-only
+  // opacity / Rotation) applies to every element kind, an image-only
   // marquee used to get NO menu at all, which read as broken.
   if (props.selectionElements.length === 0) return null;
   return (
@@ -163,7 +163,7 @@ export function MultiSelectionContextMenu({
         const colourSrcs = boxedSel.filter(
           (el) => supportsColours(el) && !(el.type === 'shape' && takesChartPalette(el.shape)),
         );
-        // An arrow-only selection still gets Colours (the Line swatch) —
+        // An arrow-only selection still gets Colours (the Line swatch),
         // matching the single-arrow menu. Mixed selections don't need a
         // separate row: the Border swatch's setter recolours arrows too.
         const colourable = colourSrcs.length > 0 || arrowSel.length > 0;
@@ -188,7 +188,7 @@ export function MultiSelectionContextMenu({
         // Same grouping as the single-element menu: placement (Layer / Shape
         // / Rotation) · appearance (Presets / Animation / Colours / Border /
         // Icon / Markers / Alignment) · content (Line / Pointer / Text).
-        // Image / Table / Link / Note / Comments stay excluded — those are
+        // Image / Table / Link / Note / Comments stay excluded: those are
         // per-element identity or content, not formatting.
         const showMultiAppearance =
           boxedSel.length > 0 || !!arrowSrc || colourable || borderableSel;
@@ -230,7 +230,7 @@ export function MultiSelectionContextMenu({
         const textStyleSrc = sel.find(
           (el) => el.type === 'text' && (el.label ?? '').trim().length > 0,
         );
-        // The Style flyout shows when any of its children would — the
+        // The Style flyout shows when any of its children would: the
         // preset sections, Colours, or Border (docs/specs/008-canvas/canvas-and-palette.md, mirroring the
         // single-element menu's Style band).
         const showStyleFlyout = !!presetShapeSrc || !!arrowSrc || colourable || borderableSel;
@@ -240,7 +240,7 @@ export function MultiSelectionContextMenu({
         const showTextFlyout = !!markerSrc || !!alignSrc;
         return (
           <>
-            {/* Placement group (Layer / Shape / Rotation) — see
+            {/* Placement group (Layer / Shape / Rotation): see
                   MultiPlacementSections. */}
             <MultiPlacementSections
               props={props}
@@ -271,7 +271,7 @@ export function MultiSelectionContextMenu({
                     props={props}
                     accordion={sectionProps('m-shape-presets')}
                     onClose={onClose}
-                    // Mixed selection shows both preset sections — disambiguate
+                    // Mixed selection shows both preset sections; disambiguate
                     // by kind, same as the Animation sections below.
                     title={presetShapeSrc && arrowSrc ? 'Shape Presets' : 'Presets'}
                   />
@@ -309,7 +309,7 @@ export function MultiSelectionContextMenu({
                 />
               </MenuFlyoutSection>
             ) : null}
-            {/* Motion band (Animation / arrow Animation / tech-icon size) —
+            {/* Motion band (Animation / arrow Animation / tech-icon size):
                   top-level rows, same as the single-element menu. */}
             <MultiStyleSections
               part="motion"
@@ -361,7 +361,7 @@ export function MultiSelectionContextMenu({
                     sectionProps={sectionProps}
                   />
                 ) : null}
-                {/* Alignment — the text toolbar's 3x3 grid, selection-wide. */}
+                {/* Alignment: the text toolbar's 3x3 grid, selection-wide. */}
                 {alignSrc ? (
                   <MenuAccordionSection
                     title="Alignment"
@@ -383,7 +383,7 @@ export function MultiSelectionContextMenu({
                     </div>
                   </MenuAccordionSection>
                 ) : null}
-                {/* Markers (docs/specs/009-elements/shape-markers.md) — for every marker-capable shape in the
+                {/* Markers (docs/specs/009-elements/shape-markers.md): for every marker-capable shape in the
                       selection. */}
                 {markerSrc ? (
                   <MenuAccordionSection
@@ -447,7 +447,7 @@ export function MultiSelectionContextMenu({
                 </MenuAccordionSection>
               </>
             ) : null}
-            {/* Text — whole-element label formatting for labelled arrows /
+            {/* Text: whole-element label formatting for labelled arrows /
                   every cell of the selection's tables, mirroring the single
                   menu's content Text section. */}
             {contentTextSrc ? (
@@ -506,7 +506,7 @@ export function MultiSelectionContextMenu({
                 />
               </MenuAccordionSection>
             ) : null}
-            {/* Table — header row / column + zebra, applied to every table
+            {/* Table: header row / column + zebra, applied to every table
                   in the selection (the single menu's Table section,
                   selection-wide). */}
             {tableSrc ? (

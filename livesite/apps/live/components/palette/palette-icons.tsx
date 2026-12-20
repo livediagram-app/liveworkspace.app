@@ -83,7 +83,7 @@ export { ThemeLookIcon } from '@livesite/ui';
 // (pick a base, then tap targets).
 export { FormatPainterIcon } from '@livesite/ui';
 
-// Spotlight tool (docs/specs/008-canvas/canvas-and-palette.md): a focus glyph — a bright centre dot ringed
+// Spotlight tool (docs/specs/008-canvas/canvas-and-palette.md): a focus glyph: a bright centre dot ringed
 // by a circle with short rays beaming outward, reading as "the cursor
 // emits light" without copying the laser-pointer beam.
 export function SpotlightIcon({ size = 14 }: IconSizeProps = {}) {

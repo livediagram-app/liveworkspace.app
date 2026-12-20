@@ -46,13 +46,13 @@ export {
 } from './context-menu-data-rows';
 export { ColourRow, MenuToggleRow };
 
-// The "Markers" category glyph — a small filled status dot.
+// The "Markers" category glyph: a small filled status dot.
 export const MarkersMenuGlyph = lucideGlyph(lucideCircleDot, MENU_ICON_PX);
 
 // Markers control (docs/specs/009-elements/shape-markers.md): a None option + one illustrated tile per marker,
 // then a Size row (Scale / S / M / L: a marker is a dot, so it keeps the presets the Text Size
 // slider replaced).
-// 'scale' tracks the element's text size. The Size row is always present —
+// 'scale' tracks the element's text size. The Size row is always present:
 // see the note on it below (docs/specs/004-interface-design/flyout-height-stability.md).
 export function MarkerTiles({
   marker,
@@ -96,7 +96,7 @@ export function MarkerTiles({
           flyout's height mid-hover: the panel grew (or, when bottom-aligned,
           shifted up), which slid its edge past a stationary pointer, the
           hover-dismiss fired, the marker preview reverted, the panel shrank
-          back under the pointer — and the whole thing oscillated. A fixed
+          back under the pointer, and the whole thing oscillated. A fixed
           height can't chase the cursor. */}
       <div
         className={

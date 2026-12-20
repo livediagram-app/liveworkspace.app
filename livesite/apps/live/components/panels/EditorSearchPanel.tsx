@@ -57,7 +57,7 @@ export function EditorSearchPanel() {
   const { commandItems, runCommand } = useEditorCommands(searchOpen);
   const tileActions = useEditorTileActions();
   // The icon catalogues load async (@liveworkspace/workbench/lib/icon-registry.ts); subscribing here
-  // re-renders the panel — and rebuilds the palette items below — the moment
+  // re-renders the panel, and rebuilds the palette items below, the moment
   // they land, so "Add to canvas" results go from shapes-only to the full
   // shapes + icons + stickers list without a reopen. (In practice the editor page
   // kicked the load at mount, so by the time anyone opens search the data is

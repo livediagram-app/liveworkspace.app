@@ -5,7 +5,7 @@
 // clicked: a single-element menu (link / layer order / note /
 // comment) or a whole-selection 'multi' menu. The canvas (empty-space)
 // right-click opens the tab menu with its canvas sections folded in,
-// rendered by the TabBar — not here. Duplicate lives in the selection
+// rendered by the TabBar, not here. Duplicate lives in the selection
 // toolbar (SelectionPopover), not here.
 //
 // Purely presentational: every action is a callback prop, and each
@@ -72,7 +72,7 @@ import { ElementColourBorderSections } from './ElementColourBorderSections';
 
 type Scaffold = ReturnType<typeof useContextMenuScaffold>;
 
-// The element menu's appearance group: type-specific style sections — Presets,
+// The element menu's appearance group: type-specific style sections: Presets,
 // Progress / Rail / Rating, Animation, Colours, Border, Data / Chart. Derives
 // its own type flags off `target` and shares the accordion + colour
 // scaffolding via props. Split out of EditorContextMenu.
@@ -114,7 +114,7 @@ export function ElementAppearanceSections({
   const boxed = isBoxed(target);
   const isIcon = target.type === 'shape' && target.shape === 'icon';
   // Border controls apply only where a wrapper border actually renders
-  // (shapes / freehand / tables — supportsBorderControls excludes icons
+  // (shapes / freehand / tables: supportsBorderControls excludes icons
   // and the self-drawing data shapes, whose controls were dead).
   const borderable = supportsBorderControls(target);
   // A regular shape carrying an inline icon (drag-an-icon-onto-it
@@ -134,7 +134,7 @@ export function ElementAppearanceSections({
   // only (self-drawing shapes have no label slot); Alignment applies to any
   // boxed element with a text slot.
   // Markers decorate the LABEL (docs/specs/009-elements/shape-markers.md), so the category only shows once
-  // the element actually has text — or while its text is being TYPED: in
+  // the element actually has text, or while its text is being TYPED: in
   // edit mode the label is still uncommitted (text commits on blur), and
   // the menu riding alongside the editor (docs/specs/008-canvas/canvas-and-palette.md) must offer the text
   // options for the words on screen, not the empty committed label.
@@ -149,14 +149,14 @@ export function ElementAppearanceSections({
     hasText;
   // The shape-only sections below (Marker / Progress / Rail / Rating / Data)
   // all render under a `target.type === 'shape'` guard, so this is non-null
-  // wherever they read it — `shapeTarget?.field ?? default` reads the shape
+  // wherever they read it: `shapeTarget?.field ?? default` reads the shape
   // fields without an `as ShapeElement` assertion at each site.
   const shapeTarget = target.type === 'shape' ? target : null;
   // The appearance group's divider shows whenever any appearance section will
-  // render — boxed elements (shapes / freehand / tables / images) and arrows.
+  // render: boxed elements (shapes / freehand / tables / images) and arrows.
   const showAppearanceGroup = boxed || target.type === 'arrow';
   // The Style flyout shows when any of its children would: presets
-  // (shapes with looks / arrow line looks), Colours, or Border — the
+  // (shapes with looks / arrow line looks), Colours, or Border: the
   // same gates the sections carry inside.
   // A code block takes no element colours (docs/specs/009-elements/code-block.md) but it does pick a colour
   // SCHEME, so the band opens for it carrying only Presets: Colours and Border
@@ -194,8 +194,8 @@ export function ElementAppearanceSections({
     <>
       {showAppearanceGroup && afterGroup ? <MenuGroupSeparator /> : null}
       {/* ── Style band (docs/specs/008-canvas/canvas-and-palette.md): Presets (docs/specs/010-palette/style-presets.md) + Colours + Border,
-            grouped under one "Style" row that opens them in a side flyout —
-            the same fold the Text band uses — so the three style categories
+            grouped under one "Style" row that opens them in a side flyout,
+            the same fold the Text band uses, so the three style categories
             take one slot in the menu's vertical stack. Inside the flyout
             they're the same collapsible sections as before (shared with the
             multi-selection menu, which still stacks them inline), all
@@ -213,7 +213,7 @@ export function ElementAppearanceSections({
               onClose={onClose}
             />
           ) : null}
-          {/* Colours + Border accordions — see ElementColourBorderSections. */}
+          {/* Colours + Border accordions: see ElementColourBorderSections. */}
           {showStyle ? (
             <ElementColourBorderSections
               props={props}
@@ -233,7 +233,7 @@ export function ElementAppearanceSections({
             />
           ) : null}
           {/* Icon and Text sit inside Appearance (owner, 2026-11-16): how the element looks, all in one place. */}
-          {/* Icon — a Technology icon element's fixed tile size (docs/specs/010-palette/technology-icons.md).
+          {/* Icon: a Technology icon element's fixed tile size (docs/specs/010-palette/technology-icons.md).
                 The mark renders at a preset pixel size regardless of the box;
                 these tiles pick the preset. */}
           {isIcon && isTechIconId((target as { iconId?: string }).iconId) ? (
@@ -252,7 +252,7 @@ export function ElementAppearanceSections({
               </MenuAccordionSection>
             </>
           ) : null}
-          {/* Weight — a line-art icon's thin / regular / bold stroke (docs/specs/004-interface-design/iconography.md). */}
+          {/* Weight: a line-art icon's thin / regular / bold stroke (docs/specs/004-interface-design/iconography.md). */}
           {isIcon && !isTechIconId((target as { iconId?: string }).iconId) ? (
             <>
               <MenuAccordionSection
@@ -270,7 +270,7 @@ export function ElementAppearanceSections({
               </MenuAccordionSection>
             </>
           ) : null}
-          {/* Icon — re-place or remove a shape's inline icon. Sits directly
+          {/* Icon: re-place or remove a shape's inline icon. Sits directly
                 above Markers (both are shape-content controls); the Icon position
                 grid here is now the only way to move the icon, since drag-to-
                 reposition was removed. */}
@@ -322,9 +322,9 @@ export function ElementAppearanceSections({
               </MenuAccordionSection>
             </>
           ) : null}
-          {/* ── Text band (docs/specs/008-canvas/canvas-and-palette.md): every text control for the element —
+          {/* ── Text band (docs/specs/008-canvas/canvas-and-palette.md): every text control for the element:
                 typography (Font / Size / Padding / Alignment) plus Markers
-                (docs/specs/009-elements/shape-markers.md) — grouped under one "Text" row that opens them in a side
+                (docs/specs/009-elements/shape-markers.md), grouped under one "Text" row that opens them in a side
                 flyout, so they don't lengthen the menu's vertical stack. The row
                 only shows when the element has text (showMarkers / showAlignment
                 both require a non-empty label). Sub-categories all start closed:
@@ -348,7 +348,7 @@ export function ElementAppearanceSections({
                   onPreviewEnd={props.onPreviewStyleEnd}
                 />
               ) : null}
-              {/* Typography — Font / Size / Padding, shared with the rich-text
+              {/* Typography: Font / Size / Padding, shared with the rich-text
                   toolbar's overflow menu. Applies to the element's whole label. */}
               {showAlignment ? (
                 <TypographySections
@@ -382,7 +382,7 @@ export function ElementAppearanceSections({
                   onPreviewEnd={props.onPreviewStyleEnd}
                 />
               ) : null}
-              {/* Alignment — the text toolbar's 3×3 grid, here too for discovery. */}
+              {/* Alignment: the text toolbar's 3×3 grid, here too for discovery. */}
               {showAlignment ? (
                 <MenuAccordionSection
                   title="Alignment"

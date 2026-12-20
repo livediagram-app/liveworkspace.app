@@ -31,7 +31,7 @@ type SetState<T> = Dispatch<SetStateAction<T>>;
 
 export function useElementCreation(opts: {
   editsBlocked: boolean;
-  // Whether image placement is unavailable (embed chrome — see
+  // Whether image placement is unavailable (embed chrome: see
   // useEditorImages for why uploads stay off there). Gates addImage only.
   imagesBlocked: boolean;
   activeId: string;
@@ -82,7 +82,7 @@ export function useElementCreation(opts: {
 
   // Telemetry for these arming handlers fires on commit (see
   // useShapeDrawing.commitDraw), once the tap / drag actually lands the
-  // element — not here, where the gesture is only queued.
+  // element, not here, where the gesture is only queued.
   // `opts` carries a creation-time choice for the kinds that have one: which
   // variant (the Callout card, a Funnel). The palette offers a tile per choice,
   // so it has to survive the draw gesture and land on the element rather than
@@ -109,11 +109,11 @@ export function useElementCreation(opts: {
       return;
     }
     // If a regular shape is selected, drop the icon INSIDE it (beside the
-    // label) rather than spawning a standalone icon element — the same
+    // label) rather than spawning a standalone icon element: the same
     // "operate on the current selection" intent the size-inheritance in
     // the combined add gesture already follows. `acceptsInlineIcon` excludes the dedicated
     // 'icon' shape (an icon-on-an-icon is meaningless) AND frames (a frame
-    // is a container — an icon dropped with a frame selected becomes a
+    // is a container: an icon dropped with a frame selected becomes a
     // standalone element you place inside it, see docs/specs/009-elements/annotations.md).
     const { selectedId } = readSelection();
     const sel = selectedId ? activeTab.elements.find((e) => e.id === selectedId) : null;
@@ -125,7 +125,7 @@ export function useElementCreation(opts: {
             : {
                 ...t,
                 // Spread the LIVE element, not the render-time `sel`
-                // closure — writing `sel` back would clobber any change
+                // closure, writing `sel` back would clobber any change
                 // that landed on this element since the render.
                 elements: t.elements.map((e) =>
                   e.id === sel.id ? withInlineIcon(e, iconId, sel.iconPosition ?? 'left') : e,
@@ -133,7 +133,7 @@ export function useElementCreation(opts: {
               },
         ),
       );
-      // Reuse Added/Icon — an icon was placed; `type` stays the kind,
+      // Reuse Added/Icon: an icon was placed; `type` stays the kind,
       // never the specific iconId, to keep telemetry free of content.
       track('Element', 'Added', titleCaseType('icon'));
       return;
@@ -154,7 +154,7 @@ export function useElementCreation(opts: {
   };
 
   // A 3x3 table, drawn to size like a shape. It used to drop at the viewport
-  // centre on the reasoning that "the grid sizes itself" — but the grid
+  // centre on the reasoning that "the grid sizes itself", but the grid
   // divides whatever box it is given, so the box was always the user's to
   // choose and they were made to resize it afterwards instead.
   // Telemetry fires on commit (see useShapeDrawing.commitDraw).
@@ -199,7 +199,7 @@ export function useElementCreation(opts: {
   // colours, group assembly, scaling) + telemetry happen on commit in
   // useShapeDrawing.commitDraw, so these are thin "arm the intent" wrappers.
   // Avatar rides the same gesture though it lives in the Tools tab (it's a
-  // single circular image, not a composite — see addAvatar / the palette).
+  // single circular image, not a composite: see addAvatar / the palette).
   const addBanner = () => {
     if (editsBlocked) return;
     beginDraw({ type: 'component', kind: 'banner' });
@@ -239,7 +239,7 @@ export function useElementCreation(opts: {
     beginDraw({ type: 'sticky' });
   };
 
-  // Click-to-connect (docs/specs/008-canvas/canvas-and-palette.md) — arm from the selection, complete on the next
+  // Click-to-connect (docs/specs/008-canvas/canvas-and-palette.md): arm from the selection, complete on the next
   // element click, or abandon. See useArrowConnect.
   const { connectSourceId, cancelConnect, addArrow, connectArrowTo } = useArrowConnect({
     editsBlocked,
@@ -268,8 +268,8 @@ export function useElementCreation(opts: {
     const iconId = art?.iconId;
     const stickerId = art?.stickerId;
     if (kind === 'sticky') {
-      // A dragged sticky lands exactly like a tapped one — the drop point is
-      // the only difference — so it goes through the same builder. placeBoxed re-centres and leaves sticky
+      // A dragged sticky lands exactly like a tapped one: the drop point is
+      // the only difference, so it goes through the same builder. placeBoxed re-centres and leaves sticky
       // colours alone.
       addBoxedAt(
         canvasX,
@@ -282,7 +282,7 @@ export function useElementCreation(opts: {
     }
     if (stickerId) {
       // A dragged sticker lands at its flavour's natural size, square to the
-      // canvas, exactly like a tapped one — the drop point is the only
+      // canvas, exactly like a tapped one: the drop point is the only
       // difference.
       addBoxedAt(
         canvasX,
@@ -348,7 +348,7 @@ export function useElementCreation(opts: {
     // Same creation gate as every other add path (addShape, addIcon, ...):
     // a locked/loading tab, a view-only session, or a hidden/locked active
     // layer silently no-ops (the layers slice toasts WHY once). Without
-    // this, double-click was the one path that bypassed the gate — on a
+    // this, double-click was the one path that bypassed the gate: on a
     // hidden active layer it stamped the text onto an unrendered layer,
     // which read as "double-click does nothing".
     if (editsBlocked) return;
@@ -362,7 +362,7 @@ export function useElementCreation(opts: {
     setSelectedId(el.id);
     setEditingId(el.id);
     // Double-clicking empty canvas is a first-class "make a Text element"
-    // path, same as the quick-connect "add text" action — count it so it
+    // path, same as the quick-connect "add text" action: count it so it
     // isn't invisible to the Element/Added dashboard (docs/specs/017-telemetry/telemetry.md).
     track('Element', 'Added', 'Text');
   };

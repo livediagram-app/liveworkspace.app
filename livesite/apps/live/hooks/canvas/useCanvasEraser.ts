@@ -13,13 +13,13 @@
 // Hit-testing rides the DOM rather than re-deriving per-type geometry:
 // every element wrapper (and the arrow hit band) carries data-element-id,
 // so document.elementsFromPoint at the pointer resolves what's underneath
-// (shapes, arrows, text, images — all of them). Locked elements, and
+// (shapes, arrows, text, images, all of them). Locked elements, and
 // everything on a locked tab, are skipped (docs/specs/008-canvas/canvas-and-palette.md Locking).
 //
 // The Eraser Panel's settings (docs/specs/008-canvas/eraser-panel.md) ride on top of that same hit test:
 // a SIZE asks it at a ring of points rather than one, a TARGET filter drops
 // what the brush touched but isn't allowed to remove, and TAP mode skips the drag listeners entirely. None of them
-// can reach a locked element — that check stays where it was.
+// can reach a locked element: that check stays where it was.
 //
 // Canvas only calls beginErase (from its capture-phase pointerdown, so it
 // intercepts before an element's own select/drag); the move + release of
@@ -53,7 +53,7 @@ type EraserDeps = {
   activeId: string;
   activeTab: Tab;
   // Element-level write WITHOUT a fresh history checkpoint (see
-  // useEditorHistory.tick) — paired with one markCheckpoint() per gesture.
+  // useEditorHistory.tick), paired with one markCheckpoint() per gesture.
   tick: (mapElements: (els: Element[]) => Element[]) => void;
   markCheckpoint: () => void;
   setSelectedId: (id: string | null) => void;
@@ -107,7 +107,7 @@ export function useCanvasEraser(deps: EraserDeps) {
         // Skip unknown ids (a wrapper for something on another layer) and
         // locked / hidden-or-locked-LAYER elements (protected, docs/specs/006-design/layers.md).
         if (!el || el.locked === true || layerInertIds.has(id)) continue;
-        // And skip what the target filter protects — a sweep set to Drawings
+        // And skip what the target filter protects: a sweep set to Drawings
         // passes straight over everything else on the canvas.
         if (!eraserAllows(el, config.target)) continue;
         erasedRef.current.add(id);

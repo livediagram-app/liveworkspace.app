@@ -34,7 +34,7 @@ import { useBulkCreatePeek } from '@/components/bulk-create/bulk-create-open';
 // The floating selection toolbars (docs/specs/008-canvas/canvas-and-palette.md): the single-selection popover
 // and the marquee multi-selection toolbar, each riding a sibling wrapper
 // that mirrors the canvas transform so they counter-scale with zoom and
-// float over the selection. Extracted from Canvas as one cohesive layer —
+// float over the selection. Extracted from Canvas as one cohesive layer:
 // What the toolbars read while nothing is selected: never drawn, so any fixed view will do.
 const RESTING_VIEW: View = { zoom: 1, offset: { x: 0, y: 0 } };
 const multiOf = (s: Selection) => s.multiSelectedIds;
@@ -104,7 +104,7 @@ export function CanvasSelectionToolbars({
           Canvas elements stay in the original wrapper at z-auto
           and continue to be visually covered by panels where they
           overlap. */}
-      {/* Hide the selection toolbar while a quick-connect ring is open — its
+      {/* Hide the selection toolbar while a quick-connect ring is open: its
           options own the space around the element, and a toolbar on top just
           competes for clicks. Kept mounted and faded out (not unmounted) so
           it animates away as the ring opens and back in when it closes. */}
@@ -134,7 +134,7 @@ export function CanvasSelectionToolbars({
             // matching button drops out.
             locked={readOnly ? undefined : selectedLocked}
             // Edit text: on every text-CAPABLE element, even before it has
-            // a label — an empty shape's "Add Text" button teaches that
+            // a label: an empty shape's "Add Text" button teaches that
             // text can be added. Enters inline edit mode (same path as
             // double-click); kinds with no label carry no button.
             onEditText={
@@ -211,13 +211,13 @@ export function CanvasSelectionToolbars({
         </div>
       ) : null}
 
-      {/* Marquee multi-selection toolbar — floats over the selection's union
+      {/* Marquee multi-selection toolbar: floats over the selection's union
           bounds (above, or below when there's no room) instead of pinning to
           the top of the screen, mirroring the single-selection popover. Rides
           the same canvas-transform sibling wrapper so it counter-scales with
           zoom. Anchored on `multiToolbarBounds` (which spans arrows too) rather
           than the boxed-only resize box, so an arrow-only / mixed marquee still
-          gets the toolbar — and its "More" entry into the Flow / animate menu.
+          gets the toolbar, and its "More" entry into the Flow / animate menu.
           Gated on a true marquee multi-selection (2+), never in view-only. */}
       {showMultiToolbar &&
       multiToolbarBounds &&

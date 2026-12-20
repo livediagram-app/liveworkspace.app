@@ -42,7 +42,7 @@ import { useTabFinish } from '@liveworkspace/workbench/components/canvas/CanvasF
 import { selectionBoxColors } from '@/lib/selection-box';
 import { useSettledElements } from '@liveworkspace/workbench/hooks/canvas/useSettledElements';
 
-// The "Map" panel (docs/specs/008-canvas/minimap.md): a movable floating panel — like the Palette — with
+// The "Map" panel (docs/specs/008-canvas/minimap.md): a movable floating panel, like the Palette, with
 // a zoomed-out, true-to-shape overview of the whole tab. Each boxed element is
 // painted as its real silhouette (a circle reads as a circle) and each arrow as
 // a connecting line; the area outside the current view is dimmed so the lit
@@ -278,9 +278,9 @@ export function Minimap({
   // Re-render once the async icon catalogues land so Technology marks pop in.
   const iconsLoaded = useIconCatalogs();
   // One pass builds the full-fidelity markup (the SAME headless renderer the
-  // exports / live image use — real colours, silhouettes, tables, freehand,
+  // exports / live image use: real colours, silhouettes, tables, freehand,
   // icon glyphs, rotation, curved arrows) plus the content bounds; recomputed
-  // only when elements, the tab font or the icon catalogues change —
+  // only when elements, the tab font or the icon catalogues change:
   // panning/zooming re-renders just the viewport overlay below. It is shown as ONE image of that markup
   // (docs/specs/008-canvas/minimap.md "What it shows"), not injected as live elements: on a large
   // board a live copy doubled the page and slowed every gesture

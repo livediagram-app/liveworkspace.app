@@ -27,7 +27,7 @@ type HelpArticleLinkProps = {
    *   or in a panel's header chrome. ONE look everywhere (see below).
    * `text`: a "Learn More" inline link for dialog headers / empty states.
    * `button`: a full button (help glyph + "Help" label) that matches a
-   *   neighbouring primary button's shape but stays neutral, not brand —
+   *   neighbouring primary button's shape but stays neutral, not brand:
    *   for header action rows (e.g. beside the explorer "+ Create" button).
    * `labelled`: the `icon` look with a small "Help" after the `?`, for a header row of labelled
    *   ghost controls where a lone `?` reads as a stray mark (the Plan item panel).

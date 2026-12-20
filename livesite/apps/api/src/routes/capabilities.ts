@@ -28,7 +28,7 @@ function cliCapabilities({ env, url }: RouteContext) {
   };
 }
 
-// GET /api/capabilities — no auth required.
+// GET /api/capabilities: no auth required.
 // Returns which optional server-side features are configured so the
 // live app can hide UI surfaces for features the operator hasn't
 // provisioned. Fail-closed by design: an absent / misconfigured

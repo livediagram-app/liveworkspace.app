@@ -1,4 +1,4 @@
-// /api/designs/<id>/shared-tabs — the delete and Take Offline confirmations'
+// /api/designs/<id>/shared-tabs: the delete and Take Offline confirmations'
 // read (docs/specs/006-design/tab-design-many-to-many.md, "Shared-tab
 // notice"): how many of the design's tabs are also in other designs, and how
 // many designs, so the user hears that those tabs stay before they act.

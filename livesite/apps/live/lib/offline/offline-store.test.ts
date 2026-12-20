@@ -142,9 +142,9 @@ describe('offline store ops (in-memory backend)', () => {
 });
 
 // Both stores must agree on what a tab IS. An offline board that lost its
-// kind would come back from a Sync Design as an ordinary diagram — the
+// kind would come back from a Sync Design as an ordinary diagram: the
 // cloud copy would then be wrong too, and nothing could tell.
-describe('upsertTab — tab kind', () => {
+describe('upsertTab: tab kind', () => {
   const rec = (): OfflineDesignRecord =>
     ({
       id: 'off:1',

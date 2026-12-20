@@ -19,7 +19,7 @@ import { formatBannerMessage } from '@liveworkspace/workbench/lib/format-page-br
 // Everything that floats at the top of the canvas: the follow-me pill,
 // the active editor-mode banner. (The multi-selection toolbar now floats over the selection
 // itself, via Canvas + FloatingToolbar.) Extracted from CanvasChrome so the
-// chrome shell stays lean — this is one cohesive concern (the top-centre
+// chrome shell stays lean: this is one cohesive concern (the top-centre
 // stack and its non-overlap layout) with its own props.
 type TopCenterChromeProps = Pick<
   CanvasProps,
@@ -33,7 +33,7 @@ type TopCenterChromeProps = Pick<
   | 'pagesMode'
 > & {
   // Follow-me (docs/specs/012-collaboration/follow-me-viewport.md): who we are following, so the pill can say so and
-  // offer the way out. Any canvas gesture also ends it silently — this is the
+  // offer the way out. Any canvas gesture also ends it silently: this is the
   // explicit door, not the only one.
   followingName?: string | null;
   onStopFollowing?: () => void;

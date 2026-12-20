@@ -1,5 +1,5 @@
 // Inbox wire format (docs/specs/013-workspace/inbox.md): the cross-design list of what
-// is outstanding for one reader — open actions assigned to them, open
+// is outstanding for one reader, open actions assigned to them, open
 // actions they assigned to others, and unresolved comment threads they
 // are in.
 //

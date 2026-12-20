@@ -70,7 +70,7 @@ export function EditorAnchoredPopovers() {
   } = useEditorContext();
 
   // The assigner/viewer identity for actions (docs/specs/012-collaboration/assigned-actions.md): the
-  // account, or the guest participant identity — guests can self-assign.
+  // account, or the guest participant identity, guests can self-assign.
   const actionSelfId = accountUserId ?? selfParticipant.id;
   const actionSelfName = accountDisplayName ?? selfParticipant.name;
   // A read-only session has no autosave, so its comment changes go through the comment endpoints; an editor's ride
@@ -159,7 +159,7 @@ export function EditorAnchoredPopovers() {
               (el) => el.id === assignActionFor && isBoxed(el),
             );
             if (!target || !isBoxed(target)) return null;
-            // Default action name (docs/specs/012-collaboration/assigned-actions.md §2): the element's own text —
+            // Default action name (docs/specs/012-collaboration/assigned-actions.md §2): the element's own text:
             // its label, or a table's first non-empty cell. Null when the
             // element is unlabelled (the field just starts empty).
             const targetLabel =
@@ -216,8 +216,8 @@ export function EditorAnchoredPopovers() {
                 onCommit={(next, runs) => {
                   // Compare the CANONICAL forms (the same normalisation
                   // `setNote` stores), so reopening a note and clicking away
-                  // reports nothing, and a formatting-only edit — which
-                  // leaves the plain mirror identical — still reports.
+                  // reports nothing, and a formatting-only edit (which
+                  // leaves the plain mirror identical) still reports.
                   const prev = canonicalNote(target.note ?? '', target.noteRich);
                   const now = canonicalNote(next, runs);
                   setNote(target.id, next, runs);

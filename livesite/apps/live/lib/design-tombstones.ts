@@ -3,7 +3,7 @@
 // beacon) stop writing them back. See useAutosave + useDesignListActions.
 //
 // The bug this guards: deleting the CURRENTLY-OPEN design navigates away
-// to /explorer, and that navigation fires the beforeunload flush — which,
+// to /explorer, and that navigation fires the beforeunload flush, which,
 // if the open editor had unsaved edits, re-PUTs the tabs + design meta
 // with `keepalive: true` and re-creates the design the DELETE just
 // removed. Marking the id here makes both save paths bail before they
@@ -11,7 +11,7 @@
 //
 // Scope is the page load: it's a plain module-level Set, wiped when the
 // page reloads / navigates (a fresh JS context), which is exactly the
-// lifetime we want — a deleted design never comes back within the
+// lifetime we want: a deleted design never comes back within the
 // session, and ids are unique so a future design can't collide.
 
 const deleted = new Set<string>();

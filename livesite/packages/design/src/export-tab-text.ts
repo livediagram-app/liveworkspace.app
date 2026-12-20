@@ -11,7 +11,7 @@ import type { Tab } from './index';
 // the import path (#11) can detect the format and forward-migrate
 // across future schema breaks.
 //
-// `schemaVersion` is intentionally numeric + monotonic — when the
+// `schemaVersion` is intentionally numeric + monotonic: when the
 // Tab shape changes incompatibly we bump it; the import path checks
 // `<= CURRENT` and either accepts or refuses with a clear error.
 // 2: freehand points are packed (docs/specs/006-design/stroke-points.md); a version 1 file
@@ -25,7 +25,7 @@ export type ExportedTabEnvelope = {
   tab: Tab;
 };
 
-// The JSON envelope as a string — shared by the Blob download and the
+// The JSON envelope as a string: shared by the Blob download and the
 // export dialog's view/copy panel, which shows the same text
 // in an editable box.
 export function tabToJsonText(tab: Tab): string {

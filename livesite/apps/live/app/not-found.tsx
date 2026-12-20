@@ -4,15 +4,15 @@
 //
 // `output: 'export'` forces dynamicParams=false, so the client
 // router fires `notFound()` for any /design/<id> where `<id>` isn't
-// the `placeholder` enumerated by generateStaticParams — i.e. every
+// the `placeholder` enumerated by generateStaticParams, i.e. every
 // real design URL. Rather than fight that (multiple prior attempts:
 // route-level override, pre-hydration URL swap, captured-native
-// replaceState — see docs/specs/007-editor/new-design-route.md), embrace it: the not-found slot
+// replaceState; see docs/specs/007-editor/new-design-route.md), embrace it: the not-found slot
 // renders the editor, so a URL mismatch produces the editor instead
 // of a 404 page. The editor reads the real id from
 // `window.location.pathname` on mount and loads the design via the
 // API; if the API actually 404s (genuinely deleted / never existed),
-// the in-app NotFound card surfaces — branded, with a CTA. Any
+// the in-app NotFound card surfaces: branded, with a CTA. Any
 // non-design path that lands here (e.g. /typo) shows that card as
 // "Page not found" without asking the API (new-design-route.md
 // "Unknown addresses").

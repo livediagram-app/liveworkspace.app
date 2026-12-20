@@ -1,7 +1,7 @@
 // Pure element transforms for the one-click style presets (docs/specs/010-palette/style-presets.md). Kept
 // separate from both the commit setters (`hooks/useElementStyle.ts`) and the
 // hover-preview hook (`hooks/useStylePreview.ts`) so the two share ONE
-// definition of what each preset does to an element — the preview a user sees
+// definition of what each preset does to an element: the preview a user sees
 // on hover is byte-for-byte the change a click commits.
 //
 // Colour presets also stamp the preset's stable id onto the shape's
@@ -59,7 +59,7 @@ import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import type { TablePreset } from '@livesite/design';
 
 // Apply a theme-derived style preset to a shape: its colours (fill + stroke +
-// text) AND its border weight / pattern together — a preset is one complete
+// text) AND its border weight / pattern together. A preset is one complete
 // look (docs/specs/010-palette/style-presets.md). Border RADIUS is deliberately untouched: it's a silhouette
 // choice the user makes separately, and a preset clobbering it read as the
 // preset breaking the shape. Records the preset id so theme changes can
@@ -268,8 +268,8 @@ export function applyRotationToEl(el: Element, deg: number): Element {
 }
 
 // Morph a shape into a different kind, preserving width / height / label /
-// colour overrides. Circle and diamond are 1:1 shapes — coming from a
-// non-square box, snap to the larger side so the result fits the original
+// colour overrides. Circle and diamond are 1:1 shapes. Coming from a
+// non-square box, they snap to the larger side so the result fits the original
 // footprint. No-op on non-shapes.
 export function applyShapeKindToEl(el: Element, kind: ShapeKind): Element {
   if (el.type !== 'shape') return el;
@@ -336,7 +336,7 @@ export function applyPaddingToEl(el: Element, padding: Padding): Element {
 }
 
 // Re-place a shape's inline icon on another side (docs/specs/008-canvas/canvas-and-palette.md icons). Regular
-// shapes only — the dedicated 'icon' shape has no inline-icon slot. Mirrors
+// shapes only: the dedicated 'icon' shape has no inline-icon slot. Mirrors
 // dropIconOnElement in useInlineIconMutators.
 export function applyInlineIconToEl(el: Element, iconId: string, position: IconPosition): Element {
   return el.type === 'shape' && el.shape !== 'icon' ? withInlineIcon(el, iconId, position) : el;

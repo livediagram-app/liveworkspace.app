@@ -149,7 +149,7 @@ export function useEditorComments({
     },
   });
 
-  // Action rows (open AND done — the panel filters between Outstanding
+  // Action rows (open AND done: the panel filters between Outstanding
   // and Completed) for the floating Actions panel (docs/specs/012-collaboration/assigned-actions.md), the
   // commentRows sibling: same memo key, same boxed-only walk. Rows
   // assigned to the current user sort first.
@@ -167,7 +167,7 @@ export function useEditorComments({
   //
   // Join screen for visitors landing on an existing design who haven't
   // confirmed their identity yet. Same chrome-hide rule as the old
-  // welcome modal — focus the user on the name input before they
+  // welcome modal: focus the user on the name input before they
   // start editing.
   //
   // View-role visitors get this too: their name is broadcast to other

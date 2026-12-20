@@ -89,7 +89,7 @@ export function deriveCanvasSelection(input: {
   // An element context menu is open. One question, one answer: a left click
   // asks "what is this" (popover), a right click "what can I do with it"
   // (menu). Both at once rings the element with two toolbars repeating each
-  // other's verbs, so the menu — the deliberate, more specific gesture —
+  // other's verbs, so the menu (the deliberate, more specific gesture)
   // owns the moment and the popover (with its pluses) stands down.
   elementMenuOpen?: boolean;
   // An image is being cropped on the canvas (docs/specs/009-elements/picture-crop-and-mask.md "Cropping in the

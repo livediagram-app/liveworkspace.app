@@ -10,7 +10,7 @@ import type { useToast } from '@/hooks/ui/useToast';
 // Persistence-facing state for the editor: the autosave status pill, the
 // design name (mirrored into the browser tab title) and the transient import-error toast. The Explorer's lists
 // are the index's, read by the shared Explorer itself. A cohesive slice lifted out of
-// useEditorState — same pattern as usePanelLayout / useEditorDialogs.
+// useEditorState: same pattern as usePanelLayout / useEditorDialogs.
 //
 // The values render the header pill and the footer "Saved X ago"; the setters are written by the autosave,
 // hydration/bootstrap and room-op paths via the returned setters.
@@ -19,7 +19,7 @@ export function useEditorPersistence({ toast }: { toast: ReturnType<typeof useTo
   // used to swallow errors silently which made an offline API look
   // identical to a successful save; the indicator below makes the
   // result visible. `savedAt` is the epoch ms of the last successful
-  // write — drives the "Saved 2 minutes ago" relative-time string.
+  // write: drives the "Saved 2 minutes ago" relative-time string.
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [designName, setDesignName] = useState(UNTITLED_DESIGN_NAME);
@@ -30,7 +30,7 @@ export function useEditorPersistence({ toast }: { toast: ReturnType<typeof useTo
   // Brief error string surfaced by the Import-tab flow when the
   // picked file is malformed or its schema is newer than this
   // editor understands. Rendered as a transient toast under the
-  // header — auto-clears after 6 seconds so the user isn't stuck
+  // header: auto-clears after 6 seconds so the user isn't stuck
   // looking at it, and gets cleared on the next import attempt.
   const [importError, setImportError] = useState<string | null>(null);
 

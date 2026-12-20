@@ -232,15 +232,15 @@ ${types}
 
 Boxed elements (shape, text, sticky, table, image, annotation) carry:
   id, type, x, y, width, height, and an optional "label" (string).
-  - "shape" is the element for a NODE — a labelled box, the default building
+  - "shape" is the element for a NODE: a labelled box, the default building
     block of almost every page. It also needs "shape": one of
     ${shapeKinds}. The default box / process step is "square" (a rounded
-    rectangle that fills its width × height) — there is NO "rectangle" kind.
+    rectangle that fills its width × height). There is NO "rectangle" kind.
     Use "diamond" for a decision, "cylinder" for a datastore, "stadium" for a
     start/end, "circle", "hexagon", "parallelogram" for I/O, and "frame" for a
     section container. An unknown kind is coerced to "square".
   - "text" is BARE text with no box, fill, or border. Use it ONLY for a
-    free-standing title, caption, legend, or note — NEVER for a node. A node
+    free-standing title, caption, legend, or note, NEVER for a node. A node
     that has a label is a "shape" with a "label" (use shape: "square"), not a
     "text". Defaulting to "text" for nodes makes a page of floating words
     with no boxes; reach for "shape" unless you specifically want loose text.
@@ -267,7 +267,7 @@ track their shapes when laid out or moved:
 A free endpoint is { "kind": "free", "x": number, "y": number }. Arrows may carry
 an optional "label".
 
-## Layout — your call
+## Layout: your call
 YOU decide the layout; the server does not override a real arrangement.
 - For a deliberate shape, set explicit x/y and they are kept as given: a life
   CYCLE as a ring with an arrow looping back to the start, a hierarchy as a
@@ -278,7 +278,7 @@ YOU decide the layout; the server does not override a real arrangement.
   coordinates, "auto" re-lays-out the graph. Omitted = auto-detect (a real
   arrangement is kept; nodes left piled at one point get laid out).
 - Supporting text (a per-node description, a caption, a title) is ALWAYS kept
-  where you place it and never auto-arranged — so put it next to the node it
+  where you place it and never auto-arranged, so put it next to the node it
   describes, not in a loose pile.
 
 ## Themes (the look)

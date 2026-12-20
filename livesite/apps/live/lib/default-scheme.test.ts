@@ -5,7 +5,7 @@ import { deriveNewBoxedColours, getTheme, resolveTabBackdrop, switchThemeBackdro
 
 // The Default theme follows the VIEWER (docs/specs/007-editor/live-app.md): the design stores
 // one scheme, and light and dark chrome each render it their own way. Two
-// people on the same tab therefore see different canvases, on purpose — and
+// people on the same tab therefore see different canvases, on purpose, and
 // neither of them writes anything to the design by switching.
 //
 // Everything here is the live half of that: which definition `getTheme`

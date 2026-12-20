@@ -5,7 +5,7 @@ import { arrowheadShapeOf, arrowheadSizeOf, type ArrowElement } from '@livesite/
 import { arrowheadMarkerId } from '@liveworkspace/workbench/components/canvas/arrow-defs';
 import { DrawnArrowPreview } from './DrawnArrowPreview';
 
-// docs/specs/008-canvas/canvas-and-palette.md "Adding elements — tap-to-drop or drag-to-draw": a
+// docs/specs/008-canvas/canvas-and-palette.md "Adding elements: tap-to-drop or drag-to-draw": a
 // line or an arrow previews as exactly the one that lands, drawn by the same arrow renderer in the
 // canvas layer.
 

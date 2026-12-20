@@ -116,7 +116,7 @@ describe('sendEmail', () => {
     expect(String(vi.mocked(console.error).mock.calls[0]![0])).not.toContain('someone@b.com');
   });
 
-  it('never throws — returns sent:false, as Network, when the send rejects without a code', async () => {
+  it('never throws: it returns sent:false, as Network, when the send rejects without a code', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const binding = { send: vi.fn().mockRejectedValue(new Error('network')) };
     expect(

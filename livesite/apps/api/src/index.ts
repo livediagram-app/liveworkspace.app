@@ -183,8 +183,8 @@ async function routeApiRequest(
     request.method === 'PATCH' ||
     request.method === 'DELETE';
   // Read-only token enforcement (docs/specs/015-api/mcp-server.md §4.11): a token minted read-only may
-  // only GET/HEAD. Reject every write it presents at this single choke point
-  // — so no write route can be reached, present or future, with no per-route
+  // only GET/HEAD. Reject every write it presents at this single choke point,
+  // so no write route can be reached, present or future, with no per-route
   // changes. signed-in sessions and full tokens are unaffected (tokenAuth is null
   // or readOnly false). A guest's requests carry no tokenAuth either.
   // A token revoking itself escalates nothing, so any token may (docs/specs/015-api/blueprints/cli.md).
@@ -220,9 +220,9 @@ async function routeApiRequest(
     }
   }
   // Room-ticket mints (docs/specs/015-api/api.md) are exempt like /api/events: the mint
-  // is the auth handshake for opening the realtime room, and a 429 —
+  // is the auth handshake for opening the realtime room, and a 429,
   // easily reached because it shares the per-owner budget with the
-  // ~600ms autosave PUTs — would silently cost a team member their
+  // ~600ms autosave PUTs, would silently cost a team member their
   // whole session's realtime (the connector has no reconnect loop).
   // Mint volume is one per room join and the route does no
   // unbounded work, so it isn't a quota-exhaustion vector.

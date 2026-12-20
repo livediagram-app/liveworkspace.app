@@ -70,7 +70,7 @@ export function resolveBoxedMove({
   primaryId: string;
   dx: number;
   dy: number;
-  // Cmd/Ctrl held: place freely — skip alignment + distribution snapping
+  // Cmd/Ctrl held: place freely: skip alignment + distribution snapping
   // and their guide lines for this gesture (docs/specs/008-canvas/snap-override.md).
   noSnap: boolean;
   // Lines to snap to besides the elements' own (a page's edges and margins), as
@@ -106,7 +106,7 @@ export function resolveBoxedMove({
   // its neighbours. Alignment (edge / centre) wins per axis when both
   // are in range.
   // Skip the O(k²) equal-spacing scan entirely when alignment already
-  // claimed BOTH axes — its result would be discarded below. This runs
+  // claimed BOTH axes: its result would be discarded below. This runs
   // on every pointer-move of a boxed drag.
   const dist =
     snap.snappedX && snap.snappedY
@@ -183,7 +183,7 @@ export function translateBoxedSelection(
 // - Multiple members: compute a UNION start box, scale that as if it
 //   were one element, then map every member through the same
 //   proportional scale around the anchor (corner opposite the handle).
-// Returns the per-element bounds to write plus the guides to draw —
+// Returns the per-element bounds to write plus the guides to draw:
 // `guides: null` means "leave the current guides alone" (the multi
 // branch never scheduled them). Returns null when the frame can't
 // resolve (no start bounds / no corner).
@@ -229,7 +229,7 @@ export function resolveBoxedResize({
     ? snapScope(elements, pageSnapBoxes, pages, startRect)
     : { aligned: pageSnapBoxes?.length ? [...elements, ...pageSnapBoxes] : elements };
   const corner = cornerOf(mode);
-  // Corner OR single edge — so edge resizes snap + dimension-match on
+  // Corner OR single edge, so edge resizes snap + dimension-match on
   // their axis (multi-member scaling below stays corner-only).
   const snapMode = snapModeOf(mode);
   const memberIds = new Set(startBounds.keys());
@@ -243,7 +243,7 @@ export function resolveBoxedResize({
     if (rotation) {
       // Rotated: project the screen drag into the element's local
       // (unrotated) frame so the size changes along its own axes, then
-      // keep the edge / corner OPPOSITE the handle visually fixed — so
+      // keep the edge / corner OPPOSITE the handle visually fixed, so
       // it grows from the dragged side only, not the centre. (Axis-
       // aligned snapping doesn't apply to a rotated box.) FIXED_SIGN
       // points at that opposite anchor in local coords (±half-width,

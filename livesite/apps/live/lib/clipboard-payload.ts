@@ -4,7 +4,7 @@
 // Copy used to be in-app only: Cmd+C snapshotted the selection into React
 // state and wrote a sentinel STRING to the system clipboard, purely to displace
 // a lingering image so the next paste didn't re-drop it. That works inside one
-// editor instance, and only there — the buffer is component state, so elements
+// editor instance, and only there: the buffer is component state, so elements
 // could not cross a browser tab, a second window, or a reload, which is exactly
 // where "copy this and put it in that design" happens.
 //
@@ -150,8 +150,8 @@ export const IN_APP_COPY_ELSEWHERE =
 /**
  * The elements in a clipboard string, or null when it isn't ours.
  *
- * Null covers every "this is not a livesite payload" case — ordinary copied
- * text, another app's JSON, a truncated payload, a newer schema — because the
+ * Null covers every "this is not a livesite payload" case (ordinary copied
+ * text, another app's JSON, a truncated payload, a newer schema) because the
  * caller's response to all of them is the same: leave the paste alone and fall
  * back to the in-app buffer. Never throws: this runs on every Cmd+V, against a
  * string the editor did not write.

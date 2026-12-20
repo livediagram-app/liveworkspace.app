@@ -6,7 +6,7 @@ import type { ShapeKind } from './shape-kind';
 // The headless renderer is the last unguarded step in the chain a new shape
 // kind has to survive. The union, the runtime SHAPE_KINDS set and the factory
 // are each pinned by a test now, and SHAPE_DEFAULT_SIZE is a Record<ShapeKind>
-// so the compiler holds it — but nothing checked that a kind can actually be
+// so the compiler holds it, but nothing checked that a kind can actually be
 // DRAWN without a browser.
 //
 // That path is not cosmetic. renderElementsToSvg backs the SVG / PNG / PDF
@@ -15,8 +15,8 @@ import type { ShapeKind } from './shape-kind';
 // that throws here is a 500 rather than a wonky rectangle, and a kind that
 // silently renders nothing is a blank thumbnail nobody gets an error about.
 //
-// svg-render.test.ts covers the renderer's behaviour in depth — wrapping,
-// bounds, backgrounds, layers — across six kinds. This covers all fifty-one
+// svg-render.test.ts covers the renderer's behaviour in depth (wrapping,
+// bounds, backgrounds, layers) across six kinds. This covers all fifty-one
 // shallowly, which is the axis it does not.
 
 const ALL = [...SHAPE_KINDS] as ShapeKind[];

@@ -1,11 +1,11 @@
-// Counterpart to export-tab.ts — parses an imported `.livesite-
+// Counterpart to export-tab.ts: parses an imported `.livesite-
 // tab.json` envelope back into a Tab (docs/specs/020-import-export/README.md). PNG / PDF remain
 // export-only.
 
 // The result of an import attempt, surfaced back to the Import dialog:
-// 'done' (replaced the tab — close, or show the report when part of it could
-// not land), 'cancelled' (file dialog dismissed — stay open, no error), or
-// 'error' (parse / build failed — show it).
+// 'done' (replaced the tab: close, or show the report when part of it could
+// not land), 'cancelled' (file dialog dismissed: stay open, no error), or
+// 'error' (parse / build failed: show it).
 export type ImportOutcome =
   | {
       status: 'done';
@@ -33,7 +33,7 @@ import {
 type ImportResult = { ok: true; tab: Tab } | { ok: false; error: string };
 
 // Parse text from a chosen `.json` file. Returns a discriminated
-// union — callers branch on `.ok` and surface the error string to
+// union: callers branch on `.ok` and surface the error string to
 // the user when present. Never throws on bad input; user-supplied
 // JSON is expected to be wrong sometimes.
 // `from` names what was read in the errors: pasted text is never called a file (Work Tracker 1060).
@@ -86,7 +86,7 @@ export function parseImportedTab(text: string, from: 'file' | 'paste' = 'file'):
 // + text content. `accept` narrows the picker to the format the user
 // chose in the Import dialog (JSON vs Markdown).
 //
-// Crucially, this ALWAYS settles — resolving `null` on cancel. Browsers
+// Crucially, this ALWAYS settles: resolving `null` on cancel. Browsers
 // don't fire `change` when the file dialog is dismissed, so we detect a
 // cancel via the window regaining focus: when the dialog closes, `focus`
 // fires; if no `change` lands shortly after, it was a cancel. Without

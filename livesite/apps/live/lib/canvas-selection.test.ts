@@ -204,11 +204,11 @@ describe('deriveCanvasSelection', () => {
 });
 
 // A fixed-size element (a badge, docs/specs/009-elements/badge.md, or a sticky stamped `fixedSize`)
-// advertises NO resize affordance — and the edge "anchor" grips are resize
+// advertises NO resize affordance, and the edge "anchor" grips are resize
 // grips today (arrows are drawn from the quick-connect menu now), so they
 // have to disappear with the corner handles. Leaving them behind is exactly
 // the bug that let a fixed-size sticky be dragged wider.
-describe('deriveCanvasSelection — fixed-size elements', () => {
+describe('deriveCanvasSelection: fixed-size elements', () => {
   const fixedSticky = {
     id: 'f',
     type: 'sticky',
@@ -236,9 +236,9 @@ describe('deriveCanvasSelection — fixed-size elements', () => {
 // One question, one answer: a left click asks "what is this?" (the selection
 // popover) and a right click asks "what can I do with it?" (the context
 // menu). Showing both at once puts two toolbars around one element and
-// duplicates half the verbs, so the menu — the deliberate, more specific
-// gesture — wins while it is open.
-describe('deriveCanvasSelection — popover yields to an open context menu', () => {
+// duplicates half the verbs, so the menu (the deliberate, more specific
+// gesture) wins while it is open.
+describe('deriveCanvasSelection: popover yields to an open context menu', () => {
   const box = {
     id: 'a',
     type: 'shape',
@@ -264,7 +264,7 @@ describe('deriveCanvasSelection — popover yields to an open context menu', () 
 
 // docs/specs/009-elements/picture-crop-and-mask.md "Cropping in the editor": the crop's handles and bar own the
 // moment, so the selection toolbar and the quick-add pluses stand down while an image is cropped.
-describe('deriveCanvasSelection — the selection chrome yields to a crop', () => {
+describe('deriveCanvasSelection: the selection chrome yields to a crop', () => {
   const pic = {
     id: 'p',
     type: 'image',
@@ -292,7 +292,7 @@ describe('deriveCanvasSelection — the selection chrome yields to a crop', () =
 
 // An arrow's label belongs to its line (docs/specs/008-canvas/arrow-labels.md), so the
 // floating toolbars treat it as part of the arrow and never float over it.
-describe('deriveCanvasSelection — an arrow label is part of its arrow', () => {
+describe('deriveCanvasSelection: an arrow label is part of its arrow', () => {
   const line = arrow('ar', { x: 100, y: 200 }, { x: 500, y: 200 });
   const above = { x: 280, y: 150, width: 40, height: 20 };
   const labelRectOf = (id: string) => (id === 'ar' ? above : null);

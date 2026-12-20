@@ -1,4 +1,4 @@
-// Wire-format type definitions for the livesite API — the single
+// Wire-format type definitions for the livesite API: the single
 // source of truth for what travels between the `api` Cloudflare
 // Worker and the `live` Next.js editor.
 //
@@ -24,7 +24,7 @@ import type { CreationTabKind } from './placement-defaults';
 
 // Full design payload returned by `GET /api/designs/:id`. After
 // per-tab storage (docs/specs/006-design/per-tab-storage.md), `tabs` is a list of `TabSummary`
-// (metadata only) — element content is fetched separately via
+// (metadata only): element content is fetched separately via
 // `GET /api/designs/:id/tabs/:tabId`.
 export type LiveDoc = {
   id: string;
@@ -72,7 +72,7 @@ export type RecordedIntent = {
   tabKind: CreationTabKind | null;
 };
 
-// Lightweight list projection — drops `tabs` so listing 100 designs
+// Lightweight list projection: drops `tabs` so listing 100 designs
 // doesn't ship 100 tab arrays.
 export type DesignSummary = {
   id: string;
@@ -81,9 +81,9 @@ export type DesignSummary = {
   shareable: boolean;
   shareCode: string | null;
   folderId: string | null;
-  // Team library placement (docs/specs/013-workspace/team-shared-designs.md) — see LiveDoc.teamId.
+  // Team library placement (docs/specs/013-workspace/team-shared-designs.md): see LiveDoc.teamId.
   teamId: string | null;
-  // Provenance (docs/specs/013-workspace/folders.md) — see LiveDoc.source.
+  // Provenance (docs/specs/013-workspace/folders.md): see LiveDoc.source.
   source: DesignSource | null;
   savedAt: number;
   createdAt: number;
@@ -149,7 +149,7 @@ export type TabSummary = {
 // the editor's `Tab` (elements + comments + theme + canvas) plus the
 // row's audit metadata. `folder` here is the per-design membership
 // from the design_tabs link (docs/specs/006-design/tab-folders.md), distinct from anything in the
-// tab body — it is never stored in the `tabs.data` blob.
+// tab body: it is never stored in the `tabs.data` blob.
 //
 // `rev` (docs/specs/024-agents/agent-changesets.md "The tab revision") advances with every write
 // of the tab: an editor save, a changeset, a revert, a rename. The read also carries it as a weak ETag.
@@ -171,7 +171,7 @@ export type ShareLink = {
   designId: string;
   role: ShareRole;
   createdAt: number;
-  // Expiry (docs/specs/013-workspace/share-link-expiry.md). `expiry` is the duration chosen at creation —
+  // Expiry (docs/specs/013-workspace/share-link-expiry.md). `expiry` is the duration chosen at creation:
   // kept so Extend re-applies the same lifetime. `expiresAt` is the
   // enforcement deadline (ms epoch); null = never expires. A link
   // with `expiresAt` in the past is "inactive": it stops resolving /

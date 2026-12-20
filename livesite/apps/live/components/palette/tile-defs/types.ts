@@ -12,7 +12,7 @@ export const TILE_GLYPH_PX = 18;
 export type PaletteTileSection =
   | 'shapes'
   // Structure (docs/specs/010-palette/build-category.md): the elements you lay a diagram OUT with rather than
-  // draw on it — a frame, a stack, a table, a Sankey. They were
+  // draw on it: a frame, a stack, a table, a Sankey. They were
   // scattered across Write, Draw, Data and Components, filed by what they look
   // like; what they have in common is that they hold other work.
   | 'build'
@@ -69,18 +69,18 @@ type PaletteTileAction =
 
 // Themed sub-groups within the Tools section (docs/specs/008-canvas/canvas-and-palette.md "Sub-categories"):
 // the Tools tab renders one labelled grid per group instead of a flat
-// sixteen-tile wall. Group membership is metadata on the tile — ids stay
+// sixteen-tile wall. Group membership is metadata on the tile: ids stay
 // stable, so palette layouts and search are untouched.
 export type ToolGroupId = 'write';
 
 // Display order, headings, and a one-line "what's in here" for the Tools tab's
 // groups. The description is what the category tile's hover card says: a count
 // ("6 tools") tells you nothing you can act on, whereas naming the contents
-// answers the actual question — is the thing I want in this box?
+// answers the actual question: is the thing I want in this box?
 // Label + membership only. These groups render through PaletteToolRows /
 // PaletteTileGroup, each carrying its own title, and a title shows a label
-// rather than a blurb —
-// the browsable category descriptions live in PALETTE_CATEGORIES.
+// rather than a blurb.
+// The browsable category descriptions live in PALETTE_CATEGORIES.
 export const TOOL_GROUPS: { id: ToolGroupId; label: string }[] = [
   {
     id: 'write',
@@ -117,7 +117,7 @@ export type PaletteTileDef = {
   filled?: boolean;
   noTint?: boolean;
   // Tile only renders when the editor supplies onAddImage (image uploads
-  // available) — the Image / Avatar / Hero / Header tiles.
+  // available): the Image / Avatar / Hero / Header tiles.
   needsImage?: boolean;
   // Greyed out with its reason (no press, no drag, the reason in its hover card).
   disabled?: { reason: string };

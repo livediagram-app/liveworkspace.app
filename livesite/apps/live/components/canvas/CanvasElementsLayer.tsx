@@ -179,7 +179,7 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
     onLinkCell,
   });
   // Auto-fit measures the face it paints, and webfonts land after first
-  // paint — re-render this layer once they are in so every fitted label
+  // paint: re-render this layer once they are in so every fitted label
   // re-measures in its real face (see useFontEpoch).
   const fontEpoch = useFontEpoch();
   // The display faces, linked as the elements take them (docs/specs/009-elements/type-and-shape-tools.md "Display faces").
@@ -204,7 +204,7 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
   // array order within each band with frames hoisted to the front of
   // THEIR band (a frame is a section backdrop that must sit behind its
   // contents so they stay clickable). Hidden layers' elements drop out
-  // here entirely — no DOM, so no hit-testing either. Same banding the
+  // here entirely: no DOM, so no hit-testing either. Same banding the
   // exporters use. Each element carries its band's opacity so per-layer
   // opacity multiplies over the element's own. Memoised for the same reason as the index (stable identity
   // when inputs are).
@@ -314,7 +314,7 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
     <>
       <SelectionGripsContext.Provider value={gripHosts}>
         {/* Shared arrowhead defs. Multiple per-arrow <svg>s below
-            all reference url(#arrowhead) — defs are design-scoped
+            all reference url(#arrowhead): defs are design-scoped
             in SVG so a single defs node lets every arrow render
             with the same marker. */}
         {hasArrows ? (
@@ -376,7 +376,7 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
         {/* Editor-only marks. */}
         <>
           {/* The line or arrow being drawn (docs/specs/008-canvas/canvas-and-palette.md "Adding
-          elements — tap-to-drop or drag-to-draw"): the element the release lands, after every
+          elements: tap-to-drop or drag-to-draw"): the element the release lands, after every
           element, where it will land. */}
           {drawDrag && props.pendingDraw?.type === 'arrow' && props.previewDrawnArrow ? (
             <DrawnArrowPreview

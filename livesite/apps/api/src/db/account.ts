@@ -1,4 +1,4 @@
-// account — owner-wide deletion. It touches everything this app keeps for a person beside their designs, so it lives
+// account: owner-wide deletion. It touches everything this app keeps for a person beside their designs, so it lives
 // here rather than under any one resource. The person's designs are the index's (liveworkspace/docs/specs/004-index/one-explorer.md):
 // the index purges them when the account closes, and has each design's Durable Object drop its content.
 

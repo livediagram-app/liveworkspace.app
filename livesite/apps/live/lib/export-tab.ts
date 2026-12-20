@@ -1,10 +1,10 @@
-// Tab export helpers — one entry per format the user can pick from
+// Tab export helpers: one entry per format the user can pick from
 // the Export overlay. All four return a Promise<Blob> so the caller
 // can plug them into a single download helper without branching on
 // the MIME type.
 //
-// Scope: each export is a snapshot of a single Tab — its name, theme,
-// background, and all elements. Cross-tab links and per-element
+// Scope: each export is a snapshot of a single Tab (its name, theme,
+// background, and all elements). Cross-tab links and per-element
 // comments are preserved in the JSON export but flattened or
 // omitted in the visual ones (PNG, PDF) where they have no natural
 // rendering.
@@ -54,7 +54,7 @@ import { motionFrameHref } from './page-motion-canvas';
 // `@/lib/export-tab` barrel they already import the exporters from.
 export { loadTabImages } from './export-tab-images';
 
-// Webfont embedding for downloads (docs/specs/004-interface-design/fonts.md) — the bytes travel with the file.
+// Webfont embedding for downloads (docs/specs/004-interface-design/fonts.md): the bytes travel with the file.
 import { embeddedFontFaceCss } from './export-fonts';
 import { expandForExport } from './component-registry';
 import { backgroundPatternDefs, type ImageExportOpts } from './export-tab-parts';
@@ -63,7 +63,7 @@ export { renderedExportScale, renderTabToCanvas } from './export-tab-canvas';
 export { EXPORT_PATTERN_COLOR, type ImageExportOpts } from './export-tab-parts';
 
 // ---------------------------------------------------------------------
-// PNG / PDF helpers — shared canvas rendering
+// PNG / PDF helpers: shared canvas rendering
 // ---------------------------------------------------------------------
 
 // The largest canvas side and area every browser draws, and the scale that keeps an export inside both (an

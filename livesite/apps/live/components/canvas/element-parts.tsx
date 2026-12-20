@@ -162,7 +162,7 @@ export function ResizeHandles({ elementId, zoom, rotation = 0, onBeginDrag }: Re
 type UnionResizeHandlesProps = {
   // Canvas-space bounds of the union (selection bounding box).
   bounds: { x: number; y: number; width: number; height: number };
-  // The id we hand back to onBeginDrag — typically the primary
+  // The id we hand back to onBeginDrag: typically the primary
   // (currently-selected) element. The drag effect picks up every
   // other member from the captured startBounds so they all scale
   // proportionally.
@@ -261,8 +261,8 @@ function SelectionChromeFrame({
         }}
       >
         {/* Annotations resize too (aspect-locked by default so the marker
-          stays round); they just keep rotation off — a tilted note marker
-          reads as a mistake. Corner handles show even when rotated — the
+          stays round); they just keep rotation off: a tilted note marker
+          reads as a mistake. Corner handles show even when rotated: the
           resize math projects the drag into the element's local frame
           (useEditorDrag). */}
         {showHandles ? (
@@ -309,7 +309,7 @@ const ANCHOR_STYLE: Record<'n' | 'e' | 's' | 'w', CSSProperties> = {
 
 // Edge-midpoint handle: a single-axis resize grip (arrows are drawn from
 // the quick-connect menu now, so these no longer start a connector). N / S
-// resize height, E / W resize width — a small bar oriented along the edge.
+// resize height, E / W resize width: a small bar oriented along the edge.
 export function EdgeResizeHandle({
   anchor,
   elementId,

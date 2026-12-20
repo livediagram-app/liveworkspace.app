@@ -107,7 +107,7 @@ export function useBoxedDragHandlers({
     // Frames (docs/specs/008-canvas/canvas-and-palette.md): MOVING one carries what it holds by
     // the centre rule agents' `move` uses (`containerContents`): every element whose centre it holds,
     // nested frames with their contents, and loose arrows whose free ends lie inside (pinned arrows
-    // follow via the rebind pass). Resizing is deliberately excluded — a frame
+    // follow via the rebind pass). Resizing is deliberately excluded: a frame
     // resize re-sizes the section outline and leaves its contents put.
     const ids =
       mode === 'move'
@@ -180,7 +180,7 @@ export function useBoxedDragHandlers({
     // applies.
     const theme = getTheme(d.activeTab.theme);
     const inheritedStroke = theme.elementStroke ?? undefined;
-    // placeOutPx (mobile Arrow option): don't enter a drag — drop a free
+    // placeOutPx (mobile Arrow option): don't enter a drag: drop a free
     // arrow that runs straight out from the anchor by that many px and
     // select it so the user can reposition it by hand.
     if (opts?.placeOutPx) {
@@ -215,7 +215,7 @@ export function useBoxedDragHandlers({
     // press-drag from the anchor handle the pointer IS at the anchor, so
     // e.client is the right origin. A click-to-place from the ring starts
     // far out on the ring button, so anchor that origin to the anchor's
-    // own screen position instead (derived from the element's DOM rect) —
+    // own screen position instead (derived from the element's DOM rect);
     // otherwise the endpoint would trail the cursor by the button offset.
     let startClientX = e.clientX;
     let startClientY = e.clientY;

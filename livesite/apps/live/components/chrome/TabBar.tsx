@@ -16,7 +16,7 @@ import { NameEditor } from '@liveworkspace/workbench/components/primitives/NameE
 import { useTabReorderDrag } from '@liveworkspace/workbench/components/chrome/useTabReorderDrag';
 import { ChromeControls } from '@/components/chrome/ChromeControls';
 // Lazy: the tab context menu (and the 18 kB icon module it drags in)
-// only loads on the first right-click — it was the largest single
+// only loads on the first right-click, it was the largest single
 // eager block left in the editor chunk after the dialogs went dynamic.
 const TabMenu = dynamic(() => import('./TabMenu').then((m) => m.TabMenu), {
   ssr: false,
@@ -53,7 +53,7 @@ type TabBarProps = {
   // button sits to the LEFT of the dark-mode toggle.
   onOpenSearch?: () => void;
   // When set, the active tab's menu opens at this point as the canvas
-  // right-click / footer-button menu — the same tab menu with the canvas
+  // right-click / footer-button menu: the same tab menu with the canvas
   // sections (`canvasActions`) folded in. The page owns the open/close state
   // (shared with element / multi context menus); `onCloseCanvasMenu` dismisses
   // it. Null when no canvas menu is open.
@@ -75,7 +75,7 @@ type TabBarProps = {
   onSetFolderColour: (folderName: string, colour: string | null) => void;
   onRenameFolder: (oldName: string, newName: string, colour?: string | null) => void;
   // True when the active tab has at least one element. Used to enable
-  // / disable the "Clear content" menu item — disabled on empty tabs
+  // / disable the "Clear content" menu item: disabled on empty tabs
   // so the option is still discoverable but doesn't no-op.
   activeTabHasContent: boolean;
   onSelect: (id: string) => void;
@@ -110,7 +110,7 @@ type TabBarProps = {
   // The lock icon appears on the tab itself + on every element.
   onToggleLockTab: () => void;
   // Move `sourceId` next to `targetId`. `placeBefore` (default true) picks
-  // which side of the target it lands on — the tab bar sets it from the
+  // which side of the target it lands on: the tab bar sets it from the
   // pointer position so the drop matches the insertion caret. Omitting it
   // (folder-chip drop) falls back to inserting before the target.
   onReorder: (sourceId: string, targetId: string, placeBefore?: boolean) => void;
@@ -216,8 +216,8 @@ export function TabBar({
   // The tab-menu callbacks for a given tab, shared by the per-tab ellipsis
   // menu and the canvas right-click menu so both drive the exact same
   // actions (rename / duplicate / folder / ...). `close` differs
-  // per surface — the ellipsis closes via setMenuFor, the canvas menu via
-  // onCloseCanvasMenu — so each caller passes its own.
+  // per surface (the ellipsis closes via setMenuFor, the canvas menu via
+  // onCloseCanvasMenu) so each caller passes its own.
   const tabMenuProps = (tab: Tab, close: () => void) => ({
     // The tab's name heads a phone's sheet (TabMenu `title`).
     title: tab.name,

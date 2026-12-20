@@ -10,7 +10,7 @@ import {
 } from './fixtures';
 
 // Appearance (docs/specs/007-editor/live-app.md) end to end: the three settings on the real control, and
-// the thing the merge was for — a tab on the Default theme repainting
+// the thing the merge was for, a tab on the Default theme repainting
 // with the viewer, canvas AND elements, without writing to the design.
 //
 // Unit tests can only say the store resolves and the helpers return the right
@@ -73,12 +73,12 @@ test.describe('Appearance', () => {
     // (docs/specs/007-editor/live-app.md), and the pre-hydration script resolves it before first paint.
     expect(await setting(page)).toBe('System');
     await expect(page.locator('html')).toHaveClass(/dark/);
-    // The CANVAS comes with it, not just the chrome — a Default tab has no
+    // The CANVAS comes with it, not just the chrome: a Default tab has no
     // stored colours to contradict the viewer.
     await expect.poll(() => canvasColour(page)).toBe(rgb(DARK_CANVAS));
 
     // Drop a shape. On the Default scheme it carries NO colours of its own, so
-    // what it is drawn in is entirely the canvas's ink — the thing the merge
+    // what it is drawn in is entirely the canvas's ink: the thing the merge
     // depends on, and the thing a unit test can't see reach a memoised view.
     const square = page.getByRole('img', { name: 'Square', exact: true });
     await (await paletteTile(page, 'Square')).click();

@@ -107,13 +107,13 @@ test('create a blank design, add a shape, and it survives a reload', async ({
 });
 
 // The one mobile test (docs/specs/003-system-architecture/e2e-smoke.md). Not a general phone suite: it guards a
-// specific class of bug that a desktop-only run is structurally blind to —
+// specific class of bug that a desktop-only run is structurally blind to:
 // a popover that only OVERLAPS its host when the viewport is too narrow to
 // put it alongside, and so only then has to win the stacking contest.
 //
 // The bottom-right cluster stays one row at phone width, with Undo on screen. A desktop run is blind to it.
 test.describe('mobile', () => {
-  // Only the properties that create the condition — a narrow viewport and a
+  // Only the properties that create the condition: a narrow viewport and a
   // real touch pointer. Spreading a whole `devices[...]` entry would also set
   // defaultBrowserType, which Playwright forbids inside a describe.
   test.use({

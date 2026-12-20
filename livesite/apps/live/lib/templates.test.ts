@@ -117,7 +117,7 @@ describe('templateCanvasOverrides', () => {
 // Layered templates (docs/specs/006-design/layers.md "Layered templates"): a layered template's
 // builder pre-stamps `layerId` on every element, and the matching
 // `Tab.layers` rides templateCanvasOverrides, so the two can't be
-// allowed to drift apart — an element stamped with an id the layers
+// allowed to drift apart: an element stamped with an id the layers
 // array doesn't know would silently fall back to the default layer.
 describe('layered templates (docs/specs/006-design/layers.md)', () => {
   it('keeps every builder in lockstep with templateLayers across the catalogue', () => {
@@ -142,7 +142,7 @@ describe('layered templates (docs/specs/006-design/layers.md)', () => {
 
   // Band membership per layered template: scaffold count / content count,
   // plus the pair of display names (scaffold first, content on top). The
-  // counts pin the ROLE split — a new element silently landing on the
+  // counts pin the ROLE split: a new element silently landing on the
   // wrong band shows up here as a count drift even though the lockstep
   // test above still passes.
   const LAYERED_BANDS: Partial<

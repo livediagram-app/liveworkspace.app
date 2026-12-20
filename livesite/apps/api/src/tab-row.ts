@@ -75,7 +75,7 @@ export function rowToTab(row: TabRow): TabDTO {
     orderIndex: row.order_index,
     updatedAt: row.updated_at,
     rev: row.rev,
-    // Folder is link metadata, not body content — it overrides any
+    // Folder is link metadata, not body content, it overrides any
     // stale `folder` a forged data blob might carry (the client
     // strips it before persisting, so it should never be in `data`).
     folder: row.folder ?? undefined,

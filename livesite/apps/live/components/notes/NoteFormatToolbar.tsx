@@ -60,7 +60,7 @@ export function NoteFormatToolbar({
 }: {
   active: ActiveFormat;
   // The list style of the line the caret sits on, read from the note's plain
-  // text (a list is a literal line prefix, docs/specs/009-elements/rich-text-notes.md) — the picker needs it to
+  // text (a list is a literal line prefix, docs/specs/009-elements/rich-text-notes.md): the picker needs it to
   // show what the current line already is.
   listStyle: ListStyle;
   onToggle: (key: RunBoolKey) => void;

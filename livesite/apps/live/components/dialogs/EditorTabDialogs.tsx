@@ -102,7 +102,7 @@ export function EditorTabDialogs() {
         <ExportTabDialog
           // Export what the author is LOOKING at: a tab on the Default colour
           // scheme paints in the viewer's appearance (docs/specs/007-editor/live-app.md), so the export
-          // takes the resolved backdrop rather than the stored one — and, from
+          // takes the resolved backdrop rather than the stored one, and, from
           // it, the ink for every element that carries no colours of its own. It is the tab's
           // canvas backdrop as the viewer sees it (docs/specs/011-theme/light-and-dark.md "What a viewer sees").
           tab={tabAsSeen(

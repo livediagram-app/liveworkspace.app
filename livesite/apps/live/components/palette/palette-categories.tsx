@@ -39,7 +39,7 @@ function WireframeTabIcon() {
  *
  * Split from `paletteCategoryTabs` because several surfaces need the list and only the palette
  * builds the bodies. A surface that once kept its own copy of the list drifted the moment the
- * palette changed — by the time it was noticed it was offering a Tools category that no longer
+ * palette changed: by the time it was noticed it was offering a Tools category that no longer
  * existed and hiding six that did.
  *
  * Order IS layout: the category picker renders the dropdown straight from this

@@ -99,7 +99,7 @@ function TextIcon() {
   );
 }
 
-// A rail line with a dot + a small plus — "add a point to the timeline rail".
+// A rail line with a dot + a small plus: "add a point to the timeline rail".
 function AddPointIcon() {
   return (
     <Glyph size={OPTION_ICON_SIZE} units={16}>

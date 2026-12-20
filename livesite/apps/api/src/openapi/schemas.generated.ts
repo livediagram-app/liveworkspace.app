@@ -1,4 +1,4 @@
-// GENERATED FILE — do not edit by hand.
+// GENERATED FILE: do not edit by hand.
 // Produced by scripts/gen-openapi-schemas.mjs from @livesite/api-schema.
 // Regenerate with: pnpm --filter @livesite/api gen:openapi
 // Served as the `components.schemas` of GET /api/openapi.json (docs/specs/015-api/api-documentation.md).

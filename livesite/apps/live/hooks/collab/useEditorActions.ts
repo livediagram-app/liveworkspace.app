@@ -3,9 +3,9 @@
 //
 // - `actionPopoverOpenId`: which element's action popover is open.
 // - `assignActionFor`: which element the Assign Action dialog is open for
-//   (create when the element has no action, edit when it does — the dialog
+//   (create when the element has no action, edit when it does; the dialog
 //   prefills from the existing action).
-// - `openAssignAction`: the context-menu tile's entry point — opens the
+// - `openAssignAction`: the context-menu tile's entry point: opens the
 //   popover when the element already carries an action, else the dialog.
 // - `saveAction`, `completeAction`, `reopenAction`, `deleteAction`: the
 //   mutations the dialog + popover bind to.

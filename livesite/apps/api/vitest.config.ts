@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineProject } from '@liveworkspace/vitest-config';
 
-// The identity, token and share-link modules are held at 100% — not as a
+// The identity, token and share-link modules are held at 100%, not as a
 // coverage vanity number, but because they are the only code in the repo that
 // answers "who is this caller" and "may they open this design" (and, with
 // the image reference index, "may this picture be deleted"). Everything
@@ -11,7 +11,7 @@ import { defineProject } from '@liveworkspace/vitest-config';
 // Per-glob thresholds, so the bar applies file by file: a new module dropped
 // into src/auth/ is held to the same standard on the commit that adds it,
 // rather than being averaged away by its neighbours. The rest of the worker
-// has no threshold yet (docs/specs/003-system-architecture/testing.md) — this is the first ratchet, not the last.
+// has no threshold yet (docs/specs/003-system-architecture/testing.md): this is the first ratchet, not the last.
 const GATE_KEEPERS = [
   'src/auth/**',
   'src/db/api-tokens.ts',

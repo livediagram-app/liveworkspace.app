@@ -25,7 +25,7 @@ const CanvasThemeDialog = dynamic(
 // The editor's global modal dialogs (settings, canvas theme). Each is gated on its own open flag and reads everything it needs
 // straight from EditorContext, so EditorView just drops <EditorModals /> in
 // rather than carrying ~45 lines of dialog wiring. Comment/link/image
-// popovers stay inline in EditorView — they're anchored to canvas elements,
+// popovers stay inline in EditorView: they're anchored to canvas elements,
 // not global modals.
 export function EditorModals() {
   const {

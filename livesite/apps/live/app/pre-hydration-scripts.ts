@@ -15,7 +15,7 @@ import { trustedConstant } from '@livesite/ui/trusted-types';
 // Deliberately NOT `'use client'`, and neither is anything it imports: the
 // layout is a server component, and a client boundary anywhere in this import
 // chain hands it a client-reference stub instead of the real string. That is
-// not hypothetical — it happened, and the stub's apostrophe closed the quoted
+// not hypothetical: it happened, and the stub's apostrophe closed the quoted
 // key early and threw on every page load (see packages/ui/src/appearance/appearance-storage.ts).
 //
 // Wrapped in try/catch: it runs before hydration, so an exception

@@ -50,7 +50,7 @@ import { useTextContrast } from '@/hooks/ui/useTextContrast';
 // applying selection-wide with display values read off the first
 // matching member. Rendered in two parts so the parent can fold the
 // 'style' half (Colours / Border) into the Style side-flyout alongside
-// the preset sections — mirroring the single-element menu — while the
+// the preset sections (mirroring the single-element menu), while the
 // 'motion' half (Animation / arrow Animation / tech-icon size) stays a
 // top-level row set. The parent derives the per-kind sources once and
 // passes them with the shared accordion / colour scaffold so every
@@ -86,10 +86,10 @@ export function MultiStyleSections({
   strokeSrc: BoxedElement | undefined;
   borderableSel: boolean;
   borderSrc: { strokeWidth?: BorderStroke; strokeStyle?: BorderStyle; type: string } | undefined;
-  // First member whose kind rounds corners — gates + feeds the Radius
+  // First member whose kind rounds corners: gates + feeds the Radius
   // grid, mirroring the single menu's supportsBorderRadius branch.
   radiusSrc: ShapeElement | undefined;
-  // First shadow-supporting member (docs/specs/008-canvas/element-shadows.md) — gates + feeds the Shadow
+  // First shadow-supporting member (docs/specs/008-canvas/element-shadows.md): gates + feeds the Shadow
   // section, mirroring the single menu's supportsShadow branch.
   shadowSrc: { shadow?: ElementShadow } | undefined;
   techIconSrc: ShapeElement | undefined;
@@ -178,7 +178,7 @@ export function MultiStyleSections({
             // Arrow-only selection: no boxed stroke member, so the stroke
             // setter surfaces as the arrows' Line swatch (same control the
             // single-arrow menu shows). Mixed selections use the Border row
-            // above — its setter recolours the arrows too.
+            // above: its setter recolours the arrows too.
             <ColourRow
               label="Line"
               icon={<BorderColourIcon />}
@@ -230,7 +230,7 @@ export function MultiStyleSections({
           ) : null}
         </MenuAccordionSection>
       ) : null}
-      {/* Shadow (docs/specs/008-canvas/element-shadows.md) — presets + sliders, selection-wide like Border.
+      {/* Shadow (docs/specs/008-canvas/element-shadows.md): presets + sliders, selection-wide like Border.
           Reads off the first shadow-supporting member. */}
       {part === 'style' && shadowSrc ? (
         <ShadowSection
@@ -252,7 +252,7 @@ export function MultiStyleSections({
           onPreviewEnd={props.onPreviewStyleEnd}
         />
       ) : null}
-      {/* Icon — a Technology icon's fixed tile size (docs/specs/010-palette/technology-icons.md), when
+      {/* Icon: a Technology icon's fixed tile size (docs/specs/010-palette/technology-icons.md), when
           the selection holds any; applies to every tech icon in it. */}
       {part === 'motion' && techIconSrc ? (
         <MenuAccordionSection
@@ -268,7 +268,7 @@ export function MultiStyleSections({
           />
         </MenuAccordionSection>
       ) : null}
-      {/* Weight — every line-art icon in the selection (docs/specs/004-interface-design/iconography.md). */}
+      {/* Weight: every line-art icon in the selection (docs/specs/004-interface-design/iconography.md). */}
       {part === 'motion' && lineIconSrc ? (
         <MenuAccordionSection
           title="Weight"

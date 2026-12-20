@@ -5,7 +5,7 @@
 // clicked: a single-element menu (link / layer order / note /
 // comment) or a whole-selection 'multi' menu. The canvas (empty-space)
 // right-click opens the tab menu with its canvas sections folded in,
-// rendered by the TabBar — not here. Duplicate lives in the selection
+// rendered by the TabBar, not here. Duplicate lives in the selection
 // toolbar (SelectionPopover), not here.
 //
 // Purely presentational: every action is a callback prop, and each
@@ -124,9 +124,9 @@ export function ElementDataSections({
   // What an uncoloured slice / series shows as, so the swatches in the data
   // rows match the chart: the ladder the canvas draws with (chartRamp, docs/specs/009-elements/pie-chart.md).
   const chartFallbackPalette = chartRamp(shapeTarget?.chartPalette, props.chartThemeRamp);
-  // The Tools flyout (docs/specs/008-canvas/canvas-and-palette.md): the data-shape-specific controls —
-  // Progress (bar / ring), Timeline rail, Rating, and the chart Data +
-  // Chart sections — fold behind one "Tools" row, the same side-flyout
+  // The Tools flyout (docs/specs/008-canvas/canvas-and-palette.md): the data-shape-specific controls
+  // (Progress (bar / ring), Timeline rail, Rating, and the chart Data +
+  // Chart sections) fold behind one "Tools" row, the same side-flyout
   // pattern as Style and Text, so a data element's menu doesn't grow a
   // band of bespoke rows. Animation stays top-level (every boxed
   // element has it).
@@ -169,7 +169,7 @@ export function ElementDataSections({
           onOpen={props.onOpenTools}
           inline={surface === 'dialog'}
         >
-          {/* Progress (docs/specs/009-elements/progress.md) — the percentage; how the fill animates is the
+          {/* Progress (docs/specs/009-elements/progress.md): the percentage; how the fill animates is the
             Animation row's Progress category. Only for progress bars / rings. */}
           {isProgress ? (
             <MenuAccordionSection
@@ -180,7 +180,7 @@ export function ElementDataSections({
               <ProgressRow value={shapeTarget?.progress ?? 50} onChange={props.onSetProgress} />
             </MenuAccordionSection>
           ) : null}
-          {/* Rating (docs/specs/009-elements/rating.md) — the star score; its animation is the Animation row's Rating
+          {/* Rating (docs/specs/009-elements/rating.md): the star score; its animation is the Animation row's Rating
             category. */}
           {isRating ? (
             <MenuAccordionSection
@@ -208,7 +208,7 @@ export function ElementDataSections({
               />
             </MenuAccordionSection>
           ) : null}
-          {/* Data (docs/specs/009-elements/pie-chart.md) — the chart's data. Pie / bar edit a single row of
+          {/* Data (docs/specs/009-elements/pie-chart.md): the chart's data. Pie / bar edit a single row of
             label+value inline; the line chart's 2-D grid is too wide for the
             menu, so it summarises the series + opens a modal to edit. */}
           {isChart ? (
@@ -259,7 +259,7 @@ export function ElementDataSections({
               flush
             />
           ) : null}
-          {/* Web components (docs/specs/009-elements/web-components-and-no-groups.md) — a stat row's cards, a process's
+          {/* Web components (docs/specs/009-elements/web-components-and-no-groups.md): a stat row's cards, a process's
             steps, a header's links: add / remove / reorder. */}
           {/* A badge's or step number's look, Detach, Renumber, Play in Order (docs/specs/009-elements/badge.md). */}
           {shapeTarget && isChip ? (
@@ -369,7 +369,7 @@ export function ElementDataSections({
               onPreviewEnd={props.onPreviewStyleEnd}
             />
           ) : null}
-          {/* Chart (docs/specs/009-elements/pie-chart.md) — display options. Legend placement: Off + 4 sides. */}
+          {/* Chart (docs/specs/009-elements/pie-chart.md): display options. Legend placement: Off + 4 sides. */}
           {isChart ? (
             <MenuAccordionSection
               title="Chart"
@@ -418,7 +418,7 @@ export function ElementDataSections({
       <ComponentMenuSection target={target} sectionProps={sectionProps} onClose={props.onClose} />
       {/* Animation (docs/specs/028-animation/element-animations.md): one category per animation set the
             element takes, such as Shape Animation and Text Animation for a labelled shape. */}
-      {/* Colours — text / background / border swatches. Boxed elements that
+      {/* Colours: text / background / border swatches. Boxed elements that
             support colours (excludes images). Icons included: Text tints a
             line-art glyph, Background / Border paint the icon's box. Pie charts
             colour per-slice via their Data category, so they're excluded. */}

@@ -111,7 +111,7 @@ export async function apiSharedTabs(
 
 // Persist design-level metadata: name (rename), tab order, and each
 // tab's per-design folder (docs/specs/006-design/tab-folders.md). Used for tab reorders + rename
-// + folder ops — anything that doesn't touch element content. Element
+// + folder ops: anything that doesn't touch element content. Element
 // changes go through apiSaveTab. Callers pass `tabs` (id + order +
 // folder); `tabIds` stays accepted as the legacy folder-less shape.
 export async function apiSaveDesignMeta(
@@ -235,7 +235,7 @@ export function intentWord(intent: CreationIntent): string {
 
 // Fetch a design's cached SVG snapshot (docs/specs/006-design/design-snapshots.md) and return a blob URL
 // for an `<img src>` plus the design's background colour. Native `<img>`
-// can't send auth headers, so — like apiFetchImageBlobUrl — the bytes
+// can't send auth headers, so, like apiFetchImageBlobUrl, the bytes
 // come through the authenticated client (the Authorization Bearer, plus
 // X-Share-Code for a shared row) and get wrapped in a blob URL the caller
 // revokes on unmount. `version` (the design's savedAt) rides as `?v=`
@@ -306,7 +306,7 @@ export async function apiCreateRoomTicket(
         ? { ticket, adderKey }
         : { ticket };
     } catch {
-      // Network error — retry.
+      // Network error: retry.
     }
   }
   // No answer after every try (no response, or a 5xx or 429 each time): thrown, not null, so the connector waits

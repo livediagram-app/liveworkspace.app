@@ -1,8 +1,8 @@
 'use client';
 
 // Hover-to-preview for the style-preset tiles (docs/specs/010-palette/style-presets.md) and the animation tiles
-// (docs/specs/008-canvas/canvas-and-palette.md). On a desktop pointer, hovering a colour / border / arrow preset —
-// or an Animation / Flow / Icon-animation tile — shows it live on the selected
+// (docs/specs/008-canvas/canvas-and-palette.md). On a desktop pointer, hovering a colour / border / arrow preset,
+// or an Animation / Flow / Icon-animation tile, shows it live on the selected
 // element(s); the change only sticks on click. Pulling the mouse off the tile
 // reverts to the pre-hover look.
 //
@@ -15,7 +15,7 @@
 //     history or the realtime channel.
 //   - The click commit restores the originals into the present FIRST, then
 //     applies the preset. The two functional `setHistory` updaters compose in
-//     one React batch, so undo snapshots the TRUE pre-hover state — not the
+//     one React batch, so undo snapshots the TRUE pre-hover state, not the
 //     preview that was momentarily on screen.
 //   - It also works with no prior hover (touch tap, or a click that never fired
 //     pointerenter): the commit captures the originals on the spot.
@@ -98,7 +98,7 @@ export function useStylePreview(deps: {
   activeId: string;
   // Selection resolved to element ids (single select expands to its group).
   currentSelectionIds: () => Set<string>;
-  // Live tabs mirror — read the current elements without a stale render closure.
+  // Live tabs mirror: read the current elements without a stale render closure.
   tabsRef: MutableRefObject<Tab[]>;
   // Present-only mutator (no history) for the ephemeral preview + revert.
   tickTabs: (mapTabs: (tabs: Tab[]) => Tab[]) => void;
@@ -131,7 +131,7 @@ export function useStylePreview(deps: {
 
   // Capture the originals for the current selection (once per preview
   // session). `idsOverride` narrows the scope for controls that act on
-  // explicit elements rather than the resolved selection — shape morph and
+  // explicit elements rather than the resolved selection: shape morph and
   // inline-icon placement target the clicked element, not its whole group.
   const ensureSnapshot = (idsOverride?: Set<string>): Snapshot | null => {
     if (previewRef.current) return previewRef.current;
@@ -152,7 +152,7 @@ export function useStylePreview(deps: {
     // tickTabs by a frame. Sweeping the pointer across a row of tiles fires
     // pointerleave→pointerenter pairs faster than that: the leave's revert
     // (clearPreview) nulls previewRef and schedules the restore, then the next
-    // tile's ensureSnapshot — seeing previewRef null — re-captures "originals"
+    // tile's ensureSnapshot, seeing previewRef null, re-captures "originals"
     // from the still-stale ref, baking the PREVIOUS preview in as the baseline.
     // The final leave then reverts to that polluted baseline, leaving a tile the
     // user only hovered stuck on the element (the "a random one got selected"
@@ -245,7 +245,7 @@ export function useStylePreview(deps: {
       commitStyle((el) => applyArrowPresetToEl(el, p), 'ArrowPreset'),
     // Granular colour swatches (text / fill / stroke): the same hover-preview /
     // click-commit flow as the presets, one field per swatch. The custom colour
-    // <input> drag stays on the debounced useElementStyle setter — only the
+    // <input> drag stays on the debounced useElementStyle setter; only the
     // discrete swatch tiles preview.
     previewFillColor: (c: string) => previewStyle((el) => applyFillColorToEl(el, c)),
     commitFillColor: (c: string) => commitStyle((el) => applyFillColorToEl(el, c), 'FillColor'),
@@ -274,7 +274,7 @@ export function useStylePreview(deps: {
     commitBorderRadius: (v: BorderRadius) =>
       commitStyle((el) => applyBorderRadiusToEl(el, v), 'BorderRadius'),
     // Shadow preset tiles (docs/specs/008-canvas/element-shadows.md); `null` is the None tile. The sliders
-    // stay on the debounced useColorStyleSetters path — only tiles preview.
+    // stay on the debounced useColorStyleSetters path; only tiles preview.
     previewShadow: (v: ElementShadow | null) => previewStyle((el) => applyShadowToEl(el, v)),
     commitShadow: (v: ElementShadow | null) =>
       commitStyle((el) => applyShadowToEl(el, v), 'Shadow'),
@@ -291,7 +291,7 @@ export function useStylePreview(deps: {
       commitStyle((el) => (el.type === 'shape' ? withContainer(el, on) : el), 'Container'),
     // Shape morph tiles. Id-scoped: the single menu morphs the clicked
     // element only (not its group), the multi menu passes every morphable
-    // member — so the ids come from the caller, not the resolved selection.
+    // member, so the ids come from the caller, not the resolved selection.
     previewShapeKind: (ids: string[], kind: ShapeKind) =>
       previewStyle((el) => applyShapeKindToEl(el, kind), new Set(ids)),
     commitShapeKind: (ids: string[], kind: ShapeKind) =>
@@ -321,7 +321,7 @@ export function useStylePreview(deps: {
     previewWordmark: (patch: WordmarkPatch) => previewStyle((el) => applyWordmarkToEl(el, patch)),
     commitWordmark: (patch: WordmarkPatch) =>
       commitStyle((el) => applyWordmarkToEl(el, patch), wordmarkTelemetryType(patch)),
-    // Label font + box padding — same hover-preview / click-commit flow as the
+    // Label font + box padding: same hover-preview / click-commit flow as the
     // text-size tiles above, for the element menu's Text flyout.
     previewFont: (v: string | null) => previewStyle((el) => applyFontToEl(el, v)),
     commitFont: (v: string | null) => commitStyle((el) => applyFontToEl(el, v), 'Font'),

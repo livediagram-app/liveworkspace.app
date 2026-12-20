@@ -322,7 +322,7 @@ function StatusShell({
   );
 }
 
-// The bare embed status surface (docs/specs/013-workspace/embeds.md): no header, no Explorer — an
+// The bare embed status surface (docs/specs/013-workspace/embeds.md): no header, no Explorer: an
 // app header + Explorer inside someone else's iframe would be noise.
 // A frame's bare status screen; a workspace frame's carries its Back (WB59), top left.
 function EmbedShell({

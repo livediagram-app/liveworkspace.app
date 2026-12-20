@@ -4,11 +4,11 @@
 // Numbered point as one closed vocabulary.
 //
 // Heading level and list style are two independent run attributes, but to a
-// writer they are one decision — a line is a heading, or a paragraph, or a
+// writer they are one decision: a line is a heading, or a paragraph, or a
 // bullet. Both toolbars host this same control so the label editor and the
 // note editor describe a line the same way; only their apply SCOPE differs
 // (the label's collapsed caret means the whole text, the note's means the
-// line — docs/specs/009-elements/rich-text-notes.md), and that lives in each editor's session, not here.
+// line: docs/specs/009-elements/rich-text-notes.md), and that lives in each editor's session, not here.
 
 import type { ListStyle, RunHeading } from '@livesite/design';
 import {

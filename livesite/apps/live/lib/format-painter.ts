@@ -64,14 +64,14 @@ const SHADOW_KINDS: ReadonlySet<BoxedKind> = new Set([
 
 // The inline editor stores "select all + bold" as a single attributed
 // `richText` run, not the element-level `textBold` flag (see
-// hasRichFormatting / commitLabel) — so a label that LOOKS uniformly
+// hasRichFormatting / commitLabel), so a label that LOOKS uniformly
 // bold carries its formatting in the runs, leaving the element-level
 // text fields unset. The painter copies element-level fields, so
 // without this it would silently drop that formatting. We collapse the
 // runs: an attribute every run agrees on becomes the painted
 // whole-label value; a partially-styled label (runs disagree) has no
 // single value to paint, so that attribute falls back to the
-// element-level field. richText itself is NOT painted — its runs are
+// element-level field. richText itself is NOT painted: its runs are
 // bound to the source's characters, not the target's.
 function uniformRunValue<K extends keyof TextRun>(
   runs: TextRun[] | undefined,
@@ -208,8 +208,8 @@ export function paintableBoxedFields(source: BoxedElement): Partial<BoxedElement
 
 // Arrow painter projection. Arrows carry stroke + opacity + arrowhead
 // shape + line-pattern preset, plus label text styling (arrow labels
-// store formatting element-level only — commitLabel drops richText for
-// arrows — so the flags below capture the whole label look).
+// store formatting element-level only: commitLabel drops richText for
+// arrows, so the flags below capture the whole label look).
 export function paintableArrowFields(source: ArrowElement): Partial<ArrowElement> {
   return {
     strokeColor: source.strokeColor,

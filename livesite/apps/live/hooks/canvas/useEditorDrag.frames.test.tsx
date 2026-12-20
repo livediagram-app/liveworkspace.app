@@ -122,7 +122,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('useEditorDrag — a frame carries by the centre rule', () => {
+describe('useEditorDrag: a frame carries by the centre rule', () => {
   it('carries what an agent move carries, and leaves the rest', () => {
     const before = BOARD();
     const h = harness(before);
@@ -142,7 +142,7 @@ describe('useEditorDrag — a frame carries by the centre rule', () => {
 
 // docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too": a rectangle with Container on
 // carries what it holds as a frame does; off, it moves alone.
-describe('useEditorDrag — a container shape carries what it holds', () => {
+describe('useEditorDrag: a container shape carries what it holds', () => {
   const board = (container: boolean): Element[] => [
     {
       ...shape('square', 'frame', 100, 100, 200, 200),
@@ -168,7 +168,7 @@ describe('useEditorDrag — a container shape carries what it holds', () => {
 });
 
 // docs/specs/008-canvas/canvas-and-palette.md "Locking": a frame carries no locked element it holds.
-describe('useEditorDrag — a frame leaves a locked member put', () => {
+describe('useEditorDrag: a frame leaves a locked member put', () => {
   it('moves the frame and its other members, never the locked one', () => {
     const before = BOARD().map((el) => (el.id === 'inside' ? { ...el, locked: true } : el));
     const h = harness(before);
@@ -182,7 +182,7 @@ describe('useEditorDrag — a frame leaves a locked member put', () => {
 
 // A pointer the system took back ends with pointercancel and no pointerup: the drag is cancelled, never
 // left live to commit on a later, unrelated release.
-describe('useEditorDrag — a cancelled pointer', () => {
+describe('useEditorDrag: a cancelled pointer', () => {
   it('cancels the drag, leaving everything where it started', () => {
     const before = BOARD();
     const h = harness(before);

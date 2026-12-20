@@ -134,7 +134,7 @@ export function useEditorElements({
 
   // Image domain (picker state, recent-images list, placement + fill
   // handlers). Lives in its own hook so the page no longer carries
-  // that state or its six handlers — see useEditorImages + docs/specs/009-elements/images.md.
+  // that state or its six handlers: see useEditorImages + docs/specs/009-elements/images.md.
   const {
     imagePickerOpenFor,
     imageContext,

@@ -11,7 +11,7 @@ import { SHAPE_KINDS } from './validate';
 //
 // Drift is silent in the direction that matters. Add a kind to the union,
 // wire it through the palette, forget the Set, and `coerceShape` quietly
-// returns 'square' for it — every element an AI tool or MCP client creates
+// returns 'square' for it: every element an AI tool or MCP client creates
 // with that shape comes back a square, with no error anywhere.
 //
 // The union is a type, so it cannot be enumerated at runtime; the members are

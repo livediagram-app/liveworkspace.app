@@ -20,7 +20,7 @@ interface InlineIconMutatorsDeps {
 
 // Inline-icon attach/detach mutators (docs/specs/008-canvas/canvas-and-palette.md icons). A shape can carry one
 // inline icon (`iconId` + `iconPosition`); these three handlers are the only
-// writers of that pair. Lifted out of useEditorState as a cohesive slice —
+// writers of that pair. Lifted out of useEditorState as a cohesive slice:
 // they close over nothing but `editsBlocked`, the two writes and the elements.
 export function useInlineIconMutators({
   editsBlocked,
@@ -63,7 +63,7 @@ export function useInlineIconMutators({
   };
 
   // Remove an inline icon from a shape (drops iconId + iconPosition).
-  // To MOVE an icon, just drag another onto a different side — the drop
+  // To MOVE an icon, just drag another onto a different side: the drop
   // overwrites position; this is the explicit "take it off" path.
   const removeIconFromElement = (elementId: string) => {
     if (editsBlocked) return;

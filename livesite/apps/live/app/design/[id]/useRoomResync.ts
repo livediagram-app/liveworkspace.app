@@ -16,7 +16,7 @@ import {
 // Re-hydrating a design in place after the room can't bridge our
 // reconnect gap (docs/specs/012-collaboration/resync-without-reload.md). This used to be `window.location.reload()`:
 // correct, but it also threw away the viewport, the selection, the whole
-// undo stack, and any tab the user hadn't saved yet — for what is really
+// undo stack, and any tab the user hadn't saved yet, for what is really
 // just "re-read the tab rows from D1".
 //
 // What a reconnect gap can lose is the design's content: the tabs' content
@@ -30,7 +30,7 @@ export function useRoomResync(opts: {
   sessionShareCode: string | null;
   tabsRef: MutableRefObject<Tab[]>;
   loadedTabIdsRef: MutableRefObject<Set<string>>;
-  // Merges into the present WITHOUT clearing undo/redo — the whole point
+  // Merges into the present WITHOUT clearing undo/redo: the whole point
   // of re-hydrating rather than reloading.
   applyRemoteTabs: (updater: (prev: Tab[]) => Tab[]) => void;
   // The autosave's baseline. Must move with the fetched content, or the
@@ -72,7 +72,7 @@ export function useRoomResync(opts: {
       if (!scope?.tabIds) track('Error', 'Client', 'RealtimeResync');
       // Only tabs we actually hold content for. An unvisited placeholder has
       // nothing to correct, and usePerTabLoad will fetch it on first open
-      // anyway — refetching it here would just race that.
+      // anyway: refetching it here would just race that.
       const targets = tabsRef.current
         .map((t) => t.id)
         .filter((id) => loadedTabIdsRef.current.has(id))
@@ -103,7 +103,7 @@ export function useRoomResync(opts: {
         revs.set(loaded.tab.id, loaded.rev);
       }
       if (byId.size === 0 && !list) {
-        // Every fetch failed — almost certainly the same outage that broke
+        // Every fetch failed: almost certainly the same outage that broke
         // the socket. Leave local state alone (it's the better copy right
         // now) and let usePerTabLoad's retry path own the recovery.
         return;

@@ -49,7 +49,7 @@ function DesignPickCard({
 }
 
 // Add to Design (docs/specs/006-design/tab-design-many-to-many.md): pick the destination design the tab is LINKED
-// into (shared, not copied — one tab, live in both). A filter keeps long
+// into (shared, not copied, one tab, live in both). A filter keeps long
 // libraries manageable; picking commits immediately and closes.
 export function AddTabToDesignDialog({
   ownerId,

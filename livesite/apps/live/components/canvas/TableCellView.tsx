@@ -78,7 +78,7 @@ export type TableCellCtx = {
 // One table cell (docs/specs/008-canvas/canvas-and-palette.md Table), lifted out of TableView's render
 // loop: the header / zebra / per-cell style resolution, the selection +
 // context-menu + shift-multi-select gestures, the in-cell editor mount,
-// and the linked-cell badge. Pure render slice — all state stays in
+// and the linked-cell badge. Pure render slice: all state stays in
 // TableView and arrives through ctx.
 export function TableCellView({
   r,
@@ -175,7 +175,7 @@ export function TableCellView({
         }
       }}
       onContextMenu={(e) => {
-        // Right-click opens the per-cell context menu (docs/specs/008-canvas/canvas-and-palette.md) —
+        // Right-click opens the per-cell context menu (docs/specs/008-canvas/canvas-and-palette.md):
         // the explicit gesture on desktop; touch long-presses
         // instead (cellLongPress). Swallowed so the element
         // context menu doesn't also open over it. On a cell
@@ -191,7 +191,7 @@ export function TableCellView({
             setExtraCells(new Set());
           }
           // Beside the acting selection (right, else left), never
-          // over it — matching the element menus.
+          // over it: matching the element menus.
           setCellMenuPos(menuPositionFor(inSelection ? selectionCells() : [{ r, c }]));
         }
       }}

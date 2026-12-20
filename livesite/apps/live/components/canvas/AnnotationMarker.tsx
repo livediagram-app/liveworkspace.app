@@ -10,7 +10,7 @@ import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 // The fixed note glyph inside an annotation marker (docs/specs/009-elements/annotations.md). A small
 // speech bubble with text lines, tinted by the marker's stroke colour.
 // Sized as a fraction of the circle so it stays centred at any zoom (the
-// wrapper handles the scaling). Always the same glyph — annotations are
+// wrapper handles the scaling). Always the same glyph: annotations are
 // not per-marker icon-pickable, on purpose, so they read uniformly.
 export function AnnotationGlyph({ stroke }: { stroke: string }) {
   return (
@@ -42,7 +42,7 @@ const MAX_W = 280;
 // z-index so it's legible even when other elements are painted on top of
 // the marker. Anchors to the marker's live DOM rect (which already
 // includes the canvas pan + zoom) the same way NotePopover does, so it
-// stays attached as the canvas moves. No interactivity — hovering is a
+// stays attached as the canvas moves. No interactivity: hovering is a
 // read gesture; clicking the marker opens the editable popover instead. The
 // note is drawn by the shared NoteRichText renderer (docs/specs/009-elements/rich-text-notes.md), so headings /
 // lists / links read the same here as they do in the popover.

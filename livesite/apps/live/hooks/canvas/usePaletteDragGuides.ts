@@ -18,7 +18,7 @@ import {
   setContainerDropTarget,
 } from '@liveworkspace/workbench/lib/container-drop-preview';
 
-// Alignment guides DURING a palette drag (docs/specs/010-palette/palette-drag-ghost.md) — the single owner of the
+// Alignment guides DURING a palette drag (docs/specs/010-palette/palette-drag-ghost.md): the single owner of the
 // in-flight snap. It tracks the dragover cursor, converts it to canvas coords
 // through the transformed wrapper (the same inversion the drop uses, so the
 // ghost, the guides and the landed element can't disagree), runs the shared
@@ -26,11 +26,11 @@ import {
 //
 // Why here rather than inside the ghost: the guides need the tab's elements
 // and render in the canvas overlay, the ghost is a fixed-position DOM node,
-// and the drop happens in a third place — one owner keeps the three honest.
+// and the drop happens in a third place, one owner keeps the three honest.
 // Stable empties, and set through a functional update, so "no guides" never
 // counts as a change: the effect re-runs whenever its inputs' identities move
 // (a caller minting a fresh Set per render is enough), and a fresh [] each
-// time would re-render, re-run, re-clear — forever.
+// time would re-render, re-run, re-clear, forever.
 const NO_GUIDES: AlignmentGuide[] = [];
 const NO_DIST_GUIDES: DistributionGuide[] = [];
 const emptied = <T>(current: T[]): T[] => current;
@@ -58,7 +58,7 @@ export function usePaletteDragGuides({
   // out of the effect's deps means publishing a guide can't tear down the
   // listener that published it (a caller minting a fresh Set or element array
   // per render would otherwise resubscribe on every state change, wiping the
-  // in-flight snap with it) — and a peer's mid-drag edit is still
+  // in-flight snap with it), and a peer's mid-drag edit is still
   // seen, because the handler reads the ref.
   const board = useRef({ elements, layers, pages });
   // The zoom reader, through the latest-value ref: the drag's listeners never re-attach for it.
@@ -86,7 +86,7 @@ export function usePaletteDragGuides({
     const onDragOver = (e: DragEvent) => {
       const target = e.target as Element2 | null;
       // A drag back over a floating panel is a "changed my mind": no snap,
-      // no guides — matching the ghost's own over-panel guard.
+      // no guides, matching the ghost's own over-panel guard.
       const overPanel = !!target?.closest?.('[data-floating-panel]');
       const overCanvas = !!target?.closest?.('main');
       const rect = wrapperRef.current?.getBoundingClientRect();
@@ -127,7 +127,7 @@ export function usePaletteDragGuides({
       if (!e.relatedTarget) clear();
     };
     // Escape cancels the drag in most engines (which fires dragend, and the
-    // tile clears the preview) — but not in all, and the board must never be
+    // tile clears the preview), but not in all, and the board must never be
     // left holding guides the user has abandoned.
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') clear();

@@ -79,7 +79,7 @@ export function CanvasGuideOverlay({
           Canvas coords convert to client coords via the wrapper rect +
           zoom (same as the draw / pen previews). The colour follows the
           theme: the theme's element stroke when it sets one, else a
-          slate tuned to contrast with the theme's backdrop — faint via
+          slate tuned to contrast with the theme's backdrop, faint via
           opacity so it reads as helper chrome, not content. */}
       {alignGuides.length > 0
         ? (() => {

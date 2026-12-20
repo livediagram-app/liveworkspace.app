@@ -59,7 +59,7 @@ export function useSelectionEditing(opts: {
   // back type-to-edit's seed commit, so the label is as it was and the peers are told so.
   discardLastStep: () => void;
   // Non-history tab mutator: the first-label tab auto-rename rides the
-  // label commit as a side effect, not as its own undo step — a second
+  // label commit as a side effect, not as its own undo step, a second
   // history frame made Cmd+Z look like a no-op (it undid only the
   // invisible rename) and needed two undos for one action.
   tickTabs: (updater: (tabs: Tab[]) => Tab[]) => void;
@@ -74,7 +74,7 @@ export function useSelectionEditing(opts: {
     setEditingId: SetState<string | null>;
     // Type-to-edit (docs/specs/008-canvas/canvas-and-palette.md) seeds the label with the first typed char,
     // so the editor must place the caret at the END rather than
-    // select-all (which would let the next keystroke replace the seed —
+    // select-all (which would let the next keystroke replace the seed:
     // the "first character gets replaced" bug). beginEdit (double-click /
     // Space) sets this false to keep select-all-then-retype.
     setEditCursorAtEnd: SetState<boolean>;
@@ -82,7 +82,7 @@ export function useSelectionEditing(opts: {
     setDesignName: SetState<string>;
     // Retarget an open element context menu when the selection moves to a
     // different element, so the menu reflects the newly-selected element's
-    // state (animation / speed / colours) instead of the previous one — the
+    // state (animation / speed / colours) instead of the previous one: the
     // menu lingers across a plain click because element pointerdown stops
     // propagation, so without this it would show stale values.
     setContextMenu: SetState<EditorContextMenuState | null>;
@@ -125,7 +125,7 @@ export function useSelectionEditing(opts: {
   const beginEdit = (elementId: string) => {
     // Viewers may select to inspect, but never enter text-edit mode; nor anyone on a locked tab.
     if (opts.tabLocked || !writable(elementId)) return;
-    // Another participant has it selected — don't let two people edit it.
+    // Another participant has it selected: don't let two people edit it.
     if (lockedByOther(elementId)) return;
     if (formatSourceId !== null) return;
     // The self-drawing data components (progress / rail / rating / charts)
@@ -315,7 +315,7 @@ export function useSelectionEditing(opts: {
     // Self-drawing data components have no editable label (see beginEdit).
     if (el.type === 'shape' && isSelfDrawingShape(el.shape)) return false;
     // Type-to-edit REPLACES the whole label with the typed char, so any
-    // per-range `richText` from a prior edit must be dropped — otherwise the
+    // per-range `richText` from a prior edit must be dropped, otherwise the
     // editor would re-open against the stale runs instead of the seed char.
     const seed = (e: Element): Element => {
       const { richText: _drop, ...base } = e as typeof e & { richText?: unknown };
@@ -340,7 +340,7 @@ export function useSelectionEditing(opts: {
 
   const selectElement = (id: string) => {
     // Concurrent-selection lock (docs/specs/007-editor/live-app.md): another participant has this
-    // element selected, so block it — for plain select AND for format-
+    // element selected, so block it, for plain select AND for format-
     // paint targets, since painting would mutate an element someone
     // else is working on. The not-allowed cursor + "Locked to <name>"
     // hover card on the element communicate why. Hidden / locked-layer
@@ -348,7 +348,7 @@ export function useSelectionEditing(opts: {
     if (lockedByOther(id) || layerInertIds.has(id)) return;
     // Persistent Format tool: first click arms the source, each later click
     // paints onto the target and KEEPS the source armed. Mirrors the boxed
-    // branch in useBoxedDragHandlers.beginDrag — arrows reach selection
+    // branch in useBoxedDragHandlers.beginDrag: arrows reach selection
     // through here instead of a drag starter, so without this branch the
     // Format tool simply couldn't arm from or paint onto an arrow.
     if (formatToolActive) {
@@ -358,7 +358,7 @@ export function useSelectionEditing(opts: {
     }
     setSelectedId(id);
     // Clicking a single element always collapses any active multi-selection
-    // down to that one element — the user's intent is unambiguous.
+    // down to that one element: the user's intent is unambiguous.
     setMultiSelectedIds(new Set());
     // If an element context menu is open, retarget it to the newly-selected
     // element so its categories (notably Animation + speed) reflect the new
@@ -373,8 +373,8 @@ export function useSelectionEditing(opts: {
   // Toggling the last member out of the multi-set drops back to
   // empty selection.
   const toggleInMultiSelect = (id: string) => {
-    // Don't let a shift-click pull a remotely-held element — or a
-    // hidden / locked-layer one (docs/specs/006-design/layers.md) — into the set.
+    // Don't let a shift-click pull a remotely-held element, or a
+    // hidden / locked-layer one (docs/specs/006-design/layers.md), into the set.
     if (lockedByOther(id) || layerInertIds.has(id)) return;
     const { selectedId, multiSelectedIds } = readSelection();
     const next = new Set(multiSelectedIds);

@@ -19,7 +19,7 @@ type SetState<T> = Dispatch<SetStateAction<T>>;
 // owner URL), which used to carry it twice: placeholder tabs + the
 // eager first-tab fetch, the autosave "last saved" mirror, the design
 // name, the #t=<id> hash tab pick, and the shareable / team / owner
-// fields. The branches keep what genuinely differs — isOwner / session
+// fields. The branches keep what genuinely differs: isOwner / session
 // role / share-code bookkeeping and the identity-prompt rules.
 export type SeedDeps = {
   activeId: string;
@@ -71,7 +71,7 @@ function showDesign(
   resetTabs(tabs);
   setDesignName(fetched.name);
   // Prefer the tab id pinned in the URL fragment (#t=<id>) when
-  // it points at a real loaded tab — round-trips the user back
+  // it points at a real loaded tab: round-trips the user back
   // to whichever tab they last had open before a refresh.
   {
     const usable = (tabId: string | null | undefined): tabId is string =>
@@ -146,8 +146,8 @@ export function makeSeedFetchedDesign(deps: SeedDeps) {
       // share code being wired up), leave it OUT of the loaded set
       // so the lazy-load effect retries it once auth is in place.
       // Marking it loaded regardless used to leave the first tab
-      // permanently blank while later tabs — fetched through that
-      // effect after bootstrap — loaded fine.
+      // permanently blank while later tabs, fetched through that
+      // effect after bootstrap, loaded fine.
       if (first) {
         placeholderTabs[firstIndex] = first;
         painted = { id: firstId, rev: loaded!.rev, tab: first };
@@ -168,7 +168,7 @@ export function makeSeedFetchedDesign(deps: SeedDeps) {
     lastSavedTabsRef.current = placeholderTabs;
     lastSavedNameRef.current = fetched.name;
     showDesign(deps, fetched, placeholderTabs, firstId, tabScope);
-    // Telemetry (docs/specs/017-telemetry/telemetry.md): an existing design was opened — every open,
+    // Telemetry (docs/specs/017-telemetry/telemetry.md): an existing design was opened: every open,
     // owner URL or share URL, the counterpart to Design/Created.
     track('Document', 'Loaded');
     // The first tab as painted, for the last seen copy (offline-mode.md "Warm open of a cloud design").

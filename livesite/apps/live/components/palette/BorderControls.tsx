@@ -11,7 +11,7 @@ import { onMouseHover } from '@liveworkspace/workbench/components/primitives/hov
 
 // The Border category's three grids: Strength, Pattern, and Radius.
 //
-// Two menus render them — the single-element menu and the multi-select one —
+// Two menus render them (the single-element menu and the multi-select one),
 // and both had written all three out, thirty-odd lines each, differing only in
 // where they read the current value from. The grids themselves, the hover
 // preview wiring and the revert-on-leave were identical, which is the part

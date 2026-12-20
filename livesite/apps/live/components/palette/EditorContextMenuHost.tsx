@@ -31,8 +31,8 @@ const ReadOnlyElementMenuHost = dynamic(
 
 // The element / multi-selection context menu's wiring, lifted out of
 // EditorView (which carried ~100 lines of prop plumbing for it). Reads
-// everything straight from EditorContext — the same host pattern as
-// EditorModals / EditorAnchoredPopovers — and resolves the selection
+// everything straight from EditorContext, the same host pattern as
+// EditorModals / EditorAnchoredPopovers, and resolves the selection
 // member set the menu's multi variant acts on.
 export function EditorContextMenuHost() {
   const { appearance } = useAppearance();
@@ -241,7 +241,7 @@ export function EditorContextMenuHost() {
   return (
     <EditorContextMenu
       // Remount when the menu changes target: a right-click on a DIFFERENT
-      // element should read as a new menu — it closes and animates in at the
+      // element should read as a new menu, it closes and animates in at the
       // new sticky, rather than sliding across fully-formed. Re-targeting the
       // same element keeps the key (and the state object), so that case stays
       // a true no-op with no animation restart. The id only changes on the

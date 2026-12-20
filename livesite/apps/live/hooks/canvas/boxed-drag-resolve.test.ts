@@ -6,7 +6,7 @@ function note(id: string, x: number, y: number): StickyElement {
   return { id, type: 'sticky', x, y, width: 200, height: 200 };
 }
 
-describe('resolveBoxedMove — Page lines', () => {
+describe('resolveBoxedMove: Page lines', () => {
   // docs/specs/007-editor/pages-mode.md "Snapping to the page".
   const [page] = layOutPages([{ id: 'p', orientation: 'portrait' }]);
   const boxes = pageSnapBoxes([page!]);
@@ -45,7 +45,7 @@ describe('resolveBoxedMove — Page lines', () => {
 
 // docs/specs/008-canvas/canvas-and-palette.md: the equal-spacing guide shows while the spacing snap is in effect,
 // the move that lands exactly on even spacing included (its delta is 0, and the guide was dropped).
-describe('resolveBoxedMove — equal spacing', () => {
+describe('resolveBoxedMove: equal spacing', () => {
   const box = (id: string, x: number, y: number, width = 100, height = 100): StickyElement => ({
     id,
     type: 'sticky',

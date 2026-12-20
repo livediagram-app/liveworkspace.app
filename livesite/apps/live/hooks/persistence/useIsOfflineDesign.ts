@@ -5,8 +5,8 @@ import { isOfflineId, isOfflineIdSync, subscribeOfflineIds } from '@/lib/offline
 
 // Offline Mode (docs/specs/006-design/offline-mode.md): reactive "is this design saved only in this
 // browser?". Drives the Offline header badge and hides server-only actions
-// (Share, send-tab-to-design). Seeds from the sync cache — warm once the
-// design has loaded through the offline dispatch — and confirms via the
+// (Share, send-tab-to-design). Seeds from the sync cache, warm once the
+// design has loaded through the offline dispatch, and confirms via the
 // async check so a render before the cache loads still settles correctly, and again whenever the
 // design joins or leaves the store.
 export function useIsOfflineDesign(designId: string | null): boolean {

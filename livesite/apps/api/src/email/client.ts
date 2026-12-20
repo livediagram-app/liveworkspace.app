@@ -33,7 +33,7 @@ type EmailMessage = {
   // For opt-out emails: a URL where the recipient can manage / turn off this
   // category. Emitted as a `List-Unsubscribe` header so mail clients can surface
   // a native unsubscribe affordance (we point it at the profile page rather than
-  // a one-click POST endpoint, by design — docs/specs/014-identity/transactional-email.md).
+  // a one-click POST endpoint, by design, per docs/specs/014-identity/transactional-email.md).
   unsubscribeUrl?: string;
   // `unsubscribeUrl` is a one-click POST door (RFC 8058), sent with List-Unsubscribe-Post: a rule's email to a
   // typed-in address (@liveworkspace/automations/room email.ts).

@@ -1,17 +1,17 @@
 // Tab folders (docs/specs/006-design/tab-folders.md). A design's tabs are a single flat,
 // ordered list; a folder is a maximal *run of adjacent tabs* that
 // share a folder name, drawn under one collapsible chip. There is
-// no second ordering dimension and no folder entity — a folder is
+// no second ordering dimension and no folder entity: a folder is
 // just the name string carried per-tab (on the design_tabs link).
 //
 // This module is the single home for three pure helpers shared by
 // the tab-bar renderer, the client save path, and the server route:
-//   - normalizeFolderOrder — re-orders so every folder is one
+//   - normalizeFolderOrder: re-orders so every folder is one
 //     contiguous run (the invariant that makes "runs are folders"
 //     true after any reorder or membership change)
-//   - groupTabsIntoRuns    — turns a normalized list into render
+//   - groupTabsIntoRuns:    turns a normalized list into render
 //     groups (loose tab | folder + its tabs)
-//   - folderNamesInDesign — distinct existing folder names
+//   - folderNamesInDesign: distinct existing folder names
 
 import type { Tab } from './index';
 
@@ -33,7 +33,7 @@ export function tabFolderName(tab: Pick<Tab, 'folder'>): string | null {
 // dragged out of its run snaps back into it (see docs/specs/006-design/tab-folders.md).
 //
 // Idempotent. Returns the SAME array reference when the input is
-// already normalized, and always reuses the SAME tab objects — the
+// already normalized, and always reuses the SAME tab objects: the
 // autosave content diff keys off tab identity, so a pure reorder must
 // not mint new tab objects or it would spuriously re-save every body.
 export function normalizeFolderOrder<T extends Pick<Tab, 'folder'>>(tabs: T[]): T[] {

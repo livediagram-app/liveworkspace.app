@@ -62,7 +62,7 @@ const base: CommandContext = {
 
 const ids = (ctx: CommandContext) => buildEditorCommands(ctx, handlers()).map((c) => c.id);
 
-describe('buildEditorCommands — design/tab commands', () => {
+describe('buildEditorCommands: design/tab commands', () => {
   it('always offers the in-design commands regardless of selection', () => {
     expect(ids(base)).toEqual(
       expect.arrayContaining([
@@ -103,7 +103,7 @@ describe('buildEditorCommands: Rename and the Explorer panel', () => {
 });
 
 // The editor in a workbench (docs/specs/013-workspace/blueprints/workbench-embeds.md, Surface table).
-describe('buildEditorCommands — in a workbench', () => {
+describe('buildEditorCommands: in a workbench', () => {
   it('offers neither Share, Delete design nor its Rename, and keeps the rest', () => {
     const inWorkbench = ids({ ...base, canShare: true, workbench: true });
     expect(inWorkbench).not.toContain('share');
@@ -115,7 +115,7 @@ describe('buildEditorCommands — in a workbench', () => {
   });
 });
 
-describe('buildEditorCommands — selection commands', () => {
+describe('buildEditorCommands: selection commands', () => {
   it('offers delete/duplicate/lock/reorder for any selection (incl. multi)', () => {
     const out = ids({ ...base, selectionCount: 3 });
     expect(out).toEqual(
@@ -169,7 +169,7 @@ describe('buildEditorCommands — selection commands', () => {
   });
 });
 
-describe('buildEditorCommands — markers (shape only)', () => {
+describe('buildEditorCommands: markers (shape only)', () => {
   const shape = { ...base, selectionCount: 1, singleIsBoxed: true, singleIsShape: true };
 
   it('offers the marker catalogue and no Clear marker when none is set', () => {
@@ -192,7 +192,7 @@ describe('buildEditorCommands — markers (shape only)', () => {
   });
 });
 
-describe('buildEditorCommands — dispatch', () => {
+describe('buildEditorCommands: dispatch', () => {
   it('runs the matching handler, including the rotation angle', () => {
     const h = handlers();
     const cmds = buildEditorCommands(
@@ -224,7 +224,7 @@ describe('buildEditorCommands — dispatch', () => {
 });
 
 // docs/specs/007-editor/command-palette.md: the app-level command palette expansion.
-describe('buildEditorCommands — app-level commands (docs/specs/007-editor/command-palette.md)', () => {
+describe('buildEditorCommands: app-level commands (docs/specs/007-editor/command-palette.md)', () => {
   it('offers view / cleanup / dialog commands for editors', () => {
     expect(ids(base)).toEqual(
       expect.arrayContaining([
@@ -256,7 +256,7 @@ describe('buildEditorCommands — app-level commands (docs/specs/007-editor/comm
       'zen',
       'fit-to-screen',
       'export',
-      // Reads the room, writes nothing — a viewer may ask who else is here.
+      // Reads the room, writes nothing: a viewer may ask who else is here.
       'collaborators',
       'tool:pan',
       'tool:laser',
@@ -265,7 +265,7 @@ describe('buildEditorCommands — app-level commands (docs/specs/007-editor/comm
   });
 
   it('offers Collaborators to everyone, shared or not, owner or not', () => {
-    // The panel answers "who is in this design" — a question that is just as
+    // The panel answers "who is in this design": a question that is just as
     // valid alone, on someone else's link, or on an offline design.
     for (const over of [
       {},
@@ -373,7 +373,7 @@ describe('tool commands', () => {
 });
 
 // docs/specs/009-elements/step-number.md: Renumber Steps in the command palette, for an editor on a tab with steps.
-describe('buildEditorCommands — Renumber Steps', () => {
+describe('buildEditorCommands: Renumber Steps', () => {
   it('offers it only when the tab holds a step, and never read-only or on a locked tab', () => {
     expect(ids(base)).not.toContain('renumber-steps');
     expect(ids({ ...base, tabHasSteps: true })).toContain('renumber-steps');
@@ -384,7 +384,7 @@ describe('buildEditorCommands — Renumber Steps', () => {
 
 // docs/specs/008-canvas/canvas-and-palette.md "Locking": a locked tab refuses every element edit, so search
 // offers none, Format included.
-describe('buildEditorCommands — locked tab and Plan mode', () => {
+describe('buildEditorCommands: locked tab and Plan mode', () => {
   it('offers no element edits, layout cleanup, Eraser or Format on a locked tab', () => {
     const got = ids({ ...base, tabLocked: true, selectionCount: 1, singleIsBoxed: true });
     expect(got).not.toContain('delete');
@@ -404,7 +404,7 @@ describe('buildEditorCommands — locked tab and Plan mode', () => {
 });
 
 // docs/specs/008-canvas/align-and-distribute.md "Where it is": the palette names the menus' rows.
-describe('buildEditorCommands — Align and Distribute', () => {
+describe('buildEditorCommands: Align and Distribute', () => {
   it('offers the six aligns with two selected and Distribute with three', () => {
     const two = ids({ ...base, selectionCount: 2, canAlign: true });
     expect(two).toEqual(

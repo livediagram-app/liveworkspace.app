@@ -2,15 +2,15 @@
 // exporters (PNG / SVG / PDF) can embed them instead of drawing the dashed
 // placeholder. The bytes live in R2 behind an authenticated endpoint, so a
 // native `<img src>` (no auth headers) can't reach them; we fetch each one as
-// a base64 data URL — which both inlines into a downloadable SVG and decodes
-// onto the export canvas without tainting it — then decode it to an
+// a base64 data URL, which both inlines into a downloadable SVG and decodes
+// onto the export canvas without tainting it, then decode it to an
 // HTMLImageElement for the canvas path. Browser-only (uses Image / FileReader);
 // never reached in the no-DOM test runs.
 import { pageImageIds, type Tab } from '@livesite/design';
 import { apiFetchImageDataUrl } from './api/images';
 
 type ExportImageEntry = {
-  // base64 data URL — embedded into the SVG export's <image href>.
+  // base64 data URL: embedded into the SVG export's <image href>.
   href: string;
   // Decoded element for the PNG/PDF canvas's ctx.drawImage; absent for an SVG-only render (a
   // layout tile's sample picture), which the canvas path then draws as the placeholder.
@@ -43,7 +43,7 @@ export function tabImageKey(tab: Pick<Tab, 'elements' | 'pages'>): string {
 
 // Identify + de-duplicate the image ids on a tab (tabImageIds), fetch + decode each once,
 // and return them keyed by id. Failures are swallowed per-image so one broken
-// bitmap never aborts the export — that element just renders its placeholder.
+// bitmap never aborts the export: that element just renders its placeholder.
 export async function loadTabImages(
   tab: Tab,
   ctx: { ownerId: string; designId: string; shareCode: string | null },
@@ -66,7 +66,7 @@ export async function loadTabImages(
         if (!href) return;
         map.set(id, { href, image: await decodeImage(href) });
       } catch {
-        // Skip — the element falls back to its placeholder.
+        // Skip: the element falls back to its placeholder.
       }
     }),
   );

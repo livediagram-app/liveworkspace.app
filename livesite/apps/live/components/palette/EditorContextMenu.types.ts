@@ -48,7 +48,7 @@ import type { ShapeColorPreset } from '@/lib/themes';
 export type EditorContextMenuState =
   // `tools`: the element's own settings are open in their dialog, in the menu's place.
   | { mode: 'element'; elementId: string; x: number; y: number; tools?: boolean }
-  // A whole multi-selection or group was right-clicked — actions apply to
+  // A whole multi-selection or group was right-clicked: actions apply to
   // everything selected.
   | { mode: 'multi'; x: number; y: number }
   // `openUp` grows the menu upward from y (for the footer canvas-menu button,
@@ -62,7 +62,7 @@ export type EditorContextMenuState =
 
 export type EditorContextMenuProps = {
   menu: EditorContextMenuState;
-  // The active tab's elements — used to resolve the clicked element
+  // The active tab's elements: used to resolve the clicked element
   // (for the element menu) and read its link / note state.
   elements: Element[];
   onClose: () => void;
@@ -71,7 +71,7 @@ export type EditorContextMenuProps = {
   // The element currently in text-edit mode, if any. While the menu rides
   // alongside the editor (docs/specs/008-canvas/canvas-and-palette.md) the target's label is still uncommitted
   // (text commits on blur), so label-gated categories (Text: Typography /
-  // Alignment / Markers) treat "being edited" as having text — otherwise a
+  // Alignment / Markers) treat "being edited" as having text, otherwise a
   // fresh shape's menu hides exactly the options the user is typing for.
   editingId: string | null;
   // Open the link picker for the element, optionally pre-selecting a mode
@@ -100,7 +100,7 @@ export type EditorContextMenuProps = {
   onToggleAspectLock: () => void;
   onSetOpacity: (opacity: number) => void;
   // Colour setters back the custom "+" picker in each ColourRow (the native
-  // <input type=color>, kept on the debounced direct setter — see below). The
+  // <input type=color>, kept on the debounced direct setter: see below). The
   // discrete swatch / border / rotation tiles commit through the onCommit*
   // hover-preview handlers instead.
   onSetTextColor: (color: string) => void;
@@ -259,7 +259,7 @@ export type EditorContextMenuProps = {
   onSetIconAnimationRepeat: (value: boolean) => void;
   onSetFlowRepeat: (value: boolean) => void;
   onResetColors: () => void;
-  // Whole-element text formatting — surfaced for arrows that carry a label
+  // Whole-element text formatting: surfaced for arrows that carry a label
   // (boxed elements format via the inline rich-text toolbar instead).
   onToggleTextBold: () => void;
   onToggleTextItalic: () => void;
@@ -338,7 +338,7 @@ export type EditorContextMenuProps = {
   onSetIconWeight: (weight: IconWeight) => void;
   onPreviewIconWeight: (weight: IconWeight) => void;
   // Whole-element text alignment (the same 3x3 grid as the text toolbar's
-  // alignment dropdown — surfaced in both places for discovery, docs/specs/008-canvas/canvas-and-palette.md).
+  // alignment dropdown: surfaced in both places for discovery, docs/specs/008-canvas/canvas-and-palette.md).
   // Commit + hover-preview pair.
   onSetTextAlign: (x: TextAlignX, y: TextAlignY) => void;
   onPreviewTextAlign: (x: TextAlignX, y: TextAlignY) => void;
@@ -355,6 +355,6 @@ export type EditorContextMenuProps = {
   // menu can surface the formatting categories that match their types (Colours
   // / Text / Border for boxed, Line + Pointer for arrows). The format setters
   // above apply to the whole selection. Duplicate / Group / Lock / Export /
-  // Delete are NOT here — the selection toolbar carries those.
+  // Delete are NOT here: the selection toolbar carries those.
   selectionElements: Element[];
 };

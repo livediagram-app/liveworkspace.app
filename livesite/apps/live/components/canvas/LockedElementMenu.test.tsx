@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// The menu on an element somebody else is holding (docs/specs/007-editor/live-app.md lock). Two things worth pinning: it names whose hold it would break —
-// an action you cannot judge otherwise — and, being portalled, it keeps its
+// The menu on an element somebody else is holding (docs/specs/007-editor/live-app.md lock). Two things worth pinning: it names whose hold it would break,
+// an action you cannot judge otherwise, and, being portalled, it keeps its
 // events off the canvas underneath, the same trap ElementEllipsisMenu carries.
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -97,7 +97,7 @@ describe('LockedElementMenu', () => {
 
   it('keeps its events off the canvas beneath', () => {
     // Portalled into document.body, but React still bubbles to the component
-    // that rendered it — which here is the canvas the locked element sits on.
+    // that rendered it, which here is the canvas the locked element sits on.
     const onCanvasClick = vi.fn();
     const onCanvasDoubleClick = vi.fn();
     render(

@@ -3,7 +3,7 @@
 //
 // - **Tab traversal**: while the canvas surface itself is focused,
 //   Tab / Shift+Tab move the selection through the tab's elements in
-//   render (z) order — selection IS focus, so the existing selection
+//   render (z) order: selection IS focus, so the existing selection
 //   ring doubles as the focus indicator. No wrap: walking past either
 //   end falls through to the browser's default Tab, so keyboard focus
 //   can always leave the canvas (no trap). Elements locked by another
@@ -24,7 +24,7 @@ import type { Selection, SelectionStore } from '@liveworkspace/workbench/lib/sel
 // The traversal step, pure so it's unit-testable: which element index a
 // Tab (dir 1) / Shift+Tab (dir -1) press should select, or null when the
 // walk runs off either end (the caller then lets the browser's default
-// Tab move focus on — no wrap, no trap). Blocked ids (locked by another
+// Tab move focus on: no wrap, no trap). Blocked ids (locked by another
 // participant) are skipped.
 export function nextTraversalIndex(
   elements: readonly { id: string }[],
@@ -85,7 +85,7 @@ export function useCanvasA11y(deps: CanvasA11yDeps): void {
         (id) => live.lockedByOther(id) || live.layerInertIds.has(id),
       );
       // Past either end: leave the event to the browser so focus moves
-      // on to the next control — deliberately no wrap.
+      // on to the next control, deliberately no wrap.
       if (i === null) return;
       const next = els[i]!;
       e.preventDefault();

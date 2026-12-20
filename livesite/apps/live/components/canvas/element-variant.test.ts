@@ -15,7 +15,7 @@ const shape = (over: Record<string, unknown> = {}): BoxedElement => ({
 const make = (type: string, over: Record<string, unknown> = {}): BoxedElement =>
   ({ id: 'e', type, x: 0, y: 0, width: 100, height: 60, ...over }) as BoxedElement;
 
-describe('describeVariant — selection rings', () => {
+describe('describeVariant: selection rings', () => {
   it('a CSS shape gets the subtle ring when singly selected, none when not', () => {
     expect(describeVariant(shape(), true, false, null).className).toContain('ring-brand-200');
     expect(describeVariant(shape(), false, false, null).className).not.toContain('ring-');
@@ -29,7 +29,7 @@ describe('describeVariant — selection rings', () => {
 
 // Dark mode (docs/specs/008-canvas/canvas-and-palette.md, Selection): a single selection is a
 // blue-500/80 ring with a soft glow, so it reads as light on dark paper. Light keeps the brand ring.
-describe('describeVariant — dark selection', () => {
+describe('describeVariant: dark selection', () => {
   const DARK_RING = ['dark:ring-blue-500/80', 'dark:shadow-[0_0_20px_rgba(37,99,235,0.15)]'];
 
   it('adds the blue ring and glow to a single selection of every kind', () => {
@@ -57,7 +57,7 @@ describe('describeVariant — dark selection', () => {
   });
 });
 
-describe('describeVariant — per-type body styling', () => {
+describe('describeVariant: per-type body styling', () => {
   it('a CSS shape carries fill + border + radius in style', () => {
     const { style } = describeVariant(
       shape({ fillColor: '#fff', strokeColor: '#000' }),
@@ -120,7 +120,7 @@ describe('describeVariant — per-type body styling', () => {
   });
 
   it('a sticky is borderless paper by default; an explicit stroke draws one', () => {
-    // Real stickies have no outline — the sheet's edge against its shadow is
+    // Real stickies have no outline: the sheet's edge against its shadow is
     // the border. Setting strokeColor is an explicit user choice, so it
     // still draws (the swatch stays functional, docs/specs/008-canvas/canvas-and-palette.md Colours).
     const plain = describeVariant(make('sticky', { fillColor: '#ffd' }), false, false, null);
@@ -136,7 +136,7 @@ describe('describeVariant — per-type body styling', () => {
 
   it('a sticky is square-cornered and wears the paper-peel class, not a halo', () => {
     // Paper look (docs/specs/008-canvas/canvas-and-palette.md): sharp corners (a real sticky is die-cut square),
-    // and the peel is cast by the .lvd-sticky-peel pseudo-element — a shadow
+    // and the peel is cast by the .lvd-sticky-peel pseudo-element, a shadow
     // caster inset below the glued top strip, so the shadow starts partway
     // DOWN THE SIDES and offsets increasingly toward the bottom. A wrapper
     // box-shadow can't start partway down a side, which is why no default
@@ -171,7 +171,7 @@ describe('describeVariant — per-type body styling', () => {
   });
 });
 
-describe('describeVariant — remote-selector signal', () => {
+describe('describeVariant: remote-selector signal', () => {
   it('borderless types render the remote colour as an outline halo', () => {
     for (const type of ['text', 'freehand', 'table', 'image']) {
       const { style } = describeVariant(make(type), false, false, '#ff0000');
@@ -187,7 +187,7 @@ describe('describeVariant — remote-selector signal', () => {
   });
 });
 
-describe('describeVariant — element shadows (docs/specs/008-canvas/element-shadows.md)', () => {
+describe('describeVariant: element shadows (docs/specs/008-canvas/element-shadows.md)', () => {
   const shadow = { offsetX: 0, offsetY: 4, blur: 12, opacity: 0.25 };
   const boxCss = '0px 4px 12px rgba(15, 23, 42, 0.25)';
   const filterCss = 'drop-shadow(0px 4px 12px rgba(15, 23, 42, 0.25))';
@@ -249,7 +249,7 @@ describe('editingLook (docs/specs/023-draw-mode/path-tool.md "Editing")', () => 
 
 // Finish (docs/specs/008-canvas/finish.md): Professional drops the soft shadow and the sticky peel and
 // sharpens and thins unset borders; Sketch leaves the body to the SketchOverlay.
-describe('describeVariant — finish', () => {
+describe('describeVariant: finish', () => {
   it('Flexible is the default and keeps the soft shadow, peel, corner and border', () => {
     const v = describeVariant(shape(), false, false, null, 'light', 'flexible');
     expect(v).toEqual(describeVariant(shape(), false, false, null));

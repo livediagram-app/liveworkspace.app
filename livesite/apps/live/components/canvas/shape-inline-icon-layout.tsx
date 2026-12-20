@@ -100,12 +100,12 @@ export function ShapeInlineIconLayout({
     iconGlyph
   );
   // The text flows (NOT absolute / flex-1) so the icon sits right beside
-  // it and the whole group stays centred — `flex-1` previously stretched
+  // it and the whole group stays centred: `flex-1` previously stretched
   // the label and shoved the icon to the element edge. min-w-0 lets a
   // long label wrap / shrink instead of overflowing.
   // The wrapper carries the inline base font + colour; the inner content
   // carries the text styling. Per-range rich text (docs/specs/008-canvas/canvas-and-palette.md) renders one span
-  // per run so an inline icon doesn't drop the formatting — the plain
+  // per run so an inline icon doesn't drop the formatting: the plain
   // whole-element path below ignored `richText`, which is why bold/italic
   // "didn't apply" once a shape also had an icon. `effectiveRunStyle` only
   // emits a run's overrides, so unstyled runs inherit this wrapper's size +

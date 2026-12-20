@@ -206,14 +206,14 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
     };
     const onMove = (e: PointerEvent) => {
       const d = depsRef.current;
-      // Pinch zoom is active — let the pinch hook own viewportOffset.
+      // Pinch zoom is active: let the pinch hook own viewportOffset.
       // A second finger turned the press into a pinch, so its release is never a tap.
       if (d.isPinchingRef?.current) {
         pan.movedRef.current = true;
         return;
       }
       // The click-vs-pan judgment is a HAND-motion question, so it uses
-      // raw screen px (like the marquee's click test below) — judging
+      // raw screen px (like the marquee's click test below): judging
       // the zoom-divided delta made jitter read as a pan at low zoom
       // (click-to-deselect broke) and small real pans read as clicks at
       // high zoom (deliberate pans deselected).

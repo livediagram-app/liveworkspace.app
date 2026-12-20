@@ -21,7 +21,7 @@ const AVATAR_RING_OVERHANG_PX = 4;
 
 type ParticipantAvatarProps = {
   participant: Participant;
-  // Diameter of the avatar circle in px (the status ring sits outside it —
+  // Diameter of the avatar circle in px (the status ring sits outside it:
   // see AVATAR_RING_OVERHANG_PX before laying one out beside text).
   size?: number;
   // When true, wrap in a HoverCard with the participant's name + status.
@@ -29,7 +29,7 @@ type ParticipantAvatarProps = {
   // Small chip pinned next to the name in the hover card title. Optional,
   // multiple allowed. Callers pass strings like "You" (own avatar) or
   // "Viewer" / "Editor" (when the role is known). Renders as a pill so
-  // it's visually distinct from the bare name — matches the in-canvas
+  // it's visually distinct from the bare name: matches the in-canvas
   // role badge style at the top of the design.
   badges?: string[];
 };
@@ -47,7 +47,7 @@ export function ParticipantAvatar({
 }: ParticipantAvatarProps) {
   // Subscribe the avatar's hover card to the 30s relative-time tick so
   // an opened hover card's "Active 2 mins ago" refreshes itself instead
-  // of going stale. The hook is cheap so we always pay it — calling
+  // of going stale. The hook is cheap so we always pay it: calling
   // it conditionally would violate rules-of-hooks if `withHoverCard`
   // flipped.
   const now = useRelativeNow();

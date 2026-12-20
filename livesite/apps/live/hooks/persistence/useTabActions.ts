@@ -6,13 +6,13 @@
 // genuinely touches a lot: history (`commit` / `commitTabs`),
 // selection state, telemetry, the confirm dialog + toasts, and the
 // design list.
-// The deps object reflects that — the page still owns all that state;
+// The deps object reflects that: the page still owns all that state;
 // this hook only relocates the handlers verbatim so the logic lives in
 // one auditable place. No behaviour change.
 //
 // NOT here: design-level lifecycle (new / open / delete / duplicate /
 // move-to-folder), the template-picker flow, and the panel-accordion
-// helper — those are separate concerns that stay in the page (or move
+// helper: those are separate concerns that stay in the page (or move
 // in their own pass).
 
 import { defaultTabName } from '@livesite/design';
@@ -49,7 +49,7 @@ type TabActionsDeps = {
   // Whether the session may change the design's structure (its tabs): false for a view link and
   // for any tab-scoped link (docs/specs/013-workspace/tab-scoped-share-links.md).
   canEditStructure: boolean;
-  // The owner's design list — read for the destination name when
+  // The owner's design list: read for the destination name when
   // linking a tab into another design.
   designList: { id: string; name: string }[];
   // The open design: the one a tab added elsewhere is shared from.
@@ -61,7 +61,7 @@ type TabActionsDeps = {
   createTab: (name: string) => Tab;
   commitTabs: (mapTabs: (ts: Tab[]) => Tab[]) => void;
   // Mark a freshly-created tab as loaded so the lazy per-tab fetch
-  // (docs/specs/006-design/per-tab-storage.md) skips it — a locally-created tab has no server row to
+  // (docs/specs/006-design/per-tab-storage.md) skips it: a locally-created tab has no server row to
   // pull, so without this the canvas would flash its loading overlay
   // over the new (and never-resolving) tab.
   markTabLoaded: (id: string) => void;
@@ -218,7 +218,7 @@ export function useTabActions(deps: TabActionsDeps) {
     // A connected tab is never duplicated (connected-tabs.md "How it looks"): a copy would hold a connection the index
     // opens only in its own tab.
     if (!src || connectionOf(src)) return;
-    // A still-loading source is an empty placeholder — copying it (and
+    // A still-loading source is an empty placeholder: copying it (and
     // marking the copy loaded below) would persist a permanently empty
     // tab. The lazy fetch resolves in well under a second; asking the
     // user to retry beats silently duplicating nothing.
@@ -229,7 +229,7 @@ export function useTabActions(deps: TabActionsDeps) {
       return;
     }
     // Re-mint ids (arrow endpoints remapped): element ids must be
-    // unique per DESIGN, not just per tab — verbatim copies made a
+    // unique per DESIGN, not just per tab: verbatim copies made a
     // peer's selection of the original render (and lock, docs/specs/007-editor/live-app.md) on
     // the copy too, since remote selections resolve by element id.
     // What belongs to the original stays with it (ORIGINAL_ONLY_FIELDS, as a paste strips it): a comment thread, poll
@@ -354,7 +354,7 @@ export function useTabActions(deps: TabActionsDeps) {
       return normalizeFolderOrder(next);
     });
     // A drag that crosses a folder boundary reports the membership change, not
-    // the reorder that came with it — and reports it through the same module the
+    // the reorder that came with it, and reports it through the same module the
     // ellipsis menu uses, so the two controls can't drift again. (Leaving a
     // folder by drag used to count as `Tab·Reordered` while the menu counted it
     // as `Tab·Removed`, which made "how do people manage tab folders?"

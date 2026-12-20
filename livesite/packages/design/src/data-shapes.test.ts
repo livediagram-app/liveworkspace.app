@@ -27,10 +27,10 @@ import { isSankeyShape } from '@liveworkspace/element-model/sankey-model';
 // the family as a whole, checked against the real vocabulary rather than a
 // list repeated here:
 //
-//   exhaustive — isSelfDrawingShape claims every kind its members claim, so a
+//   exhaustive: isSelfDrawingShape claims every kind its members claim, so a
 //     new data shape wired into one sub-guard but not the aggregate cannot
 //     slip through as an ordinary box with an editable label;
-//   disjoint  — no kind belongs to two families, so a renderer branch order
+//   disjoint:   no kind belongs to two families, so a renderer branch order
 //     can never decide which of two it draws as.
 
 const ALL = [...SHAPE_KINDS] as ShapeKind[];

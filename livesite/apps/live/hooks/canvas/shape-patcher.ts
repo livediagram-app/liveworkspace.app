@@ -4,8 +4,8 @@ import { track } from '@/lib/telemetry';
 // "Patch this field on every SELECTED shape of one kind, and say so."
 //
 // Three setters had this body written out: the progress meter's, the star
-// rating's and the charts'. They differed in one expression — which shape kind
-// they apply to — and nothing else, down to the telemetry call.
+// rating's and the charts'. They differed in one expression (which shape kind
+// they apply to) and nothing else, down to the telemetry call.
 //
 // Each of them then fronts three or four one-line setters (the value, the
 // animation, its speed, whether it repeats), which is why the shape kept being

@@ -28,7 +28,7 @@ import {
 // --- Layer operations (pure Tab -> Tab; unchanged input returns the same
 // --- reference so callers can cheaply detect no-ops) -----------------------
 
-// Ensure the layers array exists — the lazy materialisation point. Every
+// Ensure the layers array exists: the lazy materialisation point. Every
 // mutating op below funnels through this, so a tab only grows a `layers`
 // field once the user actually touches the feature.
 export function materializeLayers(tab: Tab): Tab {
@@ -142,7 +142,7 @@ export function moveLayer(tab: Tab, layerId: string, toIndex: number): Tab {
 
 // Delete a layer AND everything on it (docs/specs/006-design/layers.md: Photoshop's rule, behind
 // the panel's confirm dialog). Arrows on OTHER layers that pin to a
-// removed element cascade with it — same rule as delete-selected. The last
+// removed element cascade with it: same rule as delete-selected. The last
 // remaining layer can't be deleted.
 export function deleteLayer(tab: Tab, layerId: string): Tab {
   const ls = tab.layers;
@@ -273,7 +273,7 @@ function layerEdgeMove(tab: Tab, ids: ReadonlySet<ElementId>, edge: 'front' | 'b
     edge === 'front' ? bringManyToFront(restamped, selected) : sendManyToBack(restamped, selected);
 
   // Prune layers the move just emptied (they only lost members to this
-  // move — a layer that was already empty before it is left alone).
+  // move: a layer that was already empty before it is left alone).
   const before = layerElementCounts({ elements: t.elements, layers: t.layers });
   const after = layerElementCounts({ elements, layers: ls });
   ls = ls.filter(

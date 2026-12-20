@@ -54,7 +54,7 @@ describe('elementTelemetryType', () => {
     expect(free({ pen: 'highlighter' })).toBe('Highlighter');
     expect(free({ straightEdges: true })).toBe('Polyline');
     expect(free({ straightEdges: true, closed: true })).toBe('Polygon');
-    // The highlighter wins over straightEdges — a highlighter stroke is
+    // The highlighter wins over straightEdges: a highlighter stroke is
     // never polygon-drawn, but the check order should be explicit.
     expect(free({ pen: 'highlighter', straightEdges: true })).toBe('Highlighter');
   });

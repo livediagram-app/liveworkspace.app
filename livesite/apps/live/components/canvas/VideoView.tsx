@@ -188,7 +188,7 @@ function ProviderEmbed({ element }: { element: VideoElement }) {
   );
 }
 
-// Shown when a frame produced no load event at all (docs/specs/009-elements/website-embed.md) — a hung or
+// Shown when a frame produced no load event at all (docs/specs/009-elements/website-embed.md): a hung or
 // unreachable site.
 //
 // Deliberately hedged: a REFUSED frame is indistinguishable from a working one
@@ -236,7 +236,7 @@ function BlockedGlyph() {
 }
 
 // The pre-load card for a provider that publishes no thumbnail: its name, and
-// a button. Deliberately not an auto-mounted iframe — see the header.
+// a button. Deliberately not an auto-mounted iframe: see the header.
 function LoadCard({ target, onLoad }: { target: EmbedTarget; onLoad: () => void }) {
   return (
     <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-2 rounded-[inherit] px-3 text-center">
@@ -280,7 +280,7 @@ function PlayerControls({
 }) {
   return (
     <div
-      // Inert strip, interactive buttons — same rule as the poster: anything
+      // Inert strip, interactive buttons: same rule as the poster: anything
       // that isn't a control stays draggable canvas.
       //
       // Top-LEFT, not right: every element's link badge is pinned to the

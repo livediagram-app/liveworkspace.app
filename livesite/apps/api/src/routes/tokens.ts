@@ -1,8 +1,8 @@
-// /api/tokens — API tokens are the liveworkspace account's (liveworkspace/docs/specs/003-accounts/accounts.md "API
+// /api/tokens: API tokens are the liveworkspace account's (liveworkspace/docs/specs/003-accounts/accounts.md "API
 // tokens"): made, listed and revoked on liveworkspace.app. This app serves only the token a request presented:
 //
-//   GET    /api/tokens/current — the token this request presented (the CLI's auth status)
-//   DELETE /api/tokens/current — that token revoking itself (the CLI's auth logout)
+//   GET    /api/tokens/current: the token this request presented (the CLI's auth status)
+//   DELETE /api/tokens/current: that token revoking itself (the CLI's auth logout)
 
 import { bearerTokenOf, type CurrentTokenResponse } from '@livesite/api-schema';
 import { forbidden, json, methodNotAllowed, noContent, notFound } from '../responses';

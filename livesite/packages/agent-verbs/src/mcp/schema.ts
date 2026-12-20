@@ -35,7 +35,7 @@ const layoutField = z
   .enum(['auto', 'preserve'])
   .optional()
   .describe(
-    'How to position elements. "preserve" keeps the exact x/y you give — use it for a deliberate shape (a cycle as a ring, a tree, a grid). "auto" arranges a clean directed graph for you. Omit to auto-detect: a real arrangement is kept; nodes left piled at one point get laid out. Supporting text is always kept in place either way.',
+    'How to position elements. "preserve" keeps the exact x/y you give. Use it for a deliberate shape (a cycle as a ring, a tree, a grid). "auto" arranges a clean directed graph for you. Omit to auto-detect: a real arrangement is kept; nodes left piled at one point get laid out. Supporting text is always kept in place either way.',
   );
 
 // Template kinds are validated at runtime against the shared catalogue
@@ -193,15 +193,15 @@ export const createDesignTab = z.object({
 export const createDesignShape = {
   name: nameField('Name for the new design.'),
   // `tabs` is preferred; `tab` is accepted as an alias for a single tab so a
-  // client with a stale cached schema (or one that just sends `tab`) still works
-  // — provide one or the other.
+  // client with a stale cached schema (or one that just sends `tab`) still works:
+  // provide one or the other.
   tabs: z
     .array(createDesignTab)
     .min(1)
     .max(20)
     .optional()
     .describe(
-      'One or more tabs, each with its own pages. Preferred — pass several to create a multi-tab ' +
+      'One or more tabs, each with its own pages. Preferred: pass several to create a multi-tab ' +
         'site in one call (e.g. its desktop pages and their phone versions).',
     ),
   // The alias is checked against the tab shape by the tool, not listed here a second time: the shape carries the

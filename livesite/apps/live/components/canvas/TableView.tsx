@@ -99,7 +99,7 @@ export function TableView({
   // each control hangs from).
   const invScale = 1 / zoom;
   const [editing, setEditing] = useState<{ r: number; c: number } | null>(null);
-  // Column / row ⋯ menu: axis + index plus the trigger's screen anchor —
+  // Column / row ⋯ menu: axis + index plus the trigger's screen anchor;
   // the menu portals to document.body (fixed positioning) so nothing inside
   // the canvas stacking context can paint over it.
   const [menu, setMenu] = useState<{
@@ -119,9 +119,9 @@ export function TableView({
   const typeToEditRef = useRef(false);
   const gridRef = useRef<HTMLDivElement>(null);
   const showControls = isSelected && !readOnly && !cellsOnly && !element.locked;
-  // Multi-cell selection + the per-cell context menu (docs/specs/008-canvas/canvas-and-palette.md) — anchor,
+  // Multi-cell selection + the per-cell context menu (docs/specs/008-canvas/canvas-and-palette.md) (anchor,
   // shift-click extras, menu position, long-press opener, and the
-  // whole-selection style / clear commits — live in useTableCellSelection.
+  // whole-selection style / clear commits) live in useTableCellSelection.
   const {
     selectedCell,
     setSelectedCell,
@@ -277,7 +277,7 @@ export function TableView({
     setMenu,
   });
 
-  // Selected-cell keyboard layer + capture-phase paste — see
+  // Selected-cell keyboard layer + capture-phase paste: see
   // useTableCellInput.
   useTableCellInput({
     element,
@@ -316,9 +316,9 @@ export function TableView({
   // gestures differ only by axis (width / clientX / colWidths / MIN_COL_PX
   // vs height / clientY / rowHeights / MIN_ROW_PX). Keeping them as twin
   // handlers was a standing duplication; this is the single source.
-  // Divider resizing (rest-to-arm + drag + commit) — see useTableAxisResize.
+  // Divider resizing (rest-to-arm + drag + commit): see useTableAxisResize.
 
-  // Shared per-render bundle for TableCellView — see TableCellCtx.
+  // Shared per-render bundle for TableCellView: see TableCellCtx.
   const cellCtx: TableCellCtx = {
     element,
     animated: !!tableAnim.gridClass,

@@ -1,5 +1,5 @@
 // The eraser's settings (docs/specs/008-canvas/eraser-panel.md): how it erases, how big it is, and what it
-// may remove — plus the pure helpers the erase gesture uses to apply them.
+// may remove, plus the pure helpers the erase gesture uses to apply them.
 //
 // Device-local, like the other tool panels (docs/specs/008-canvas/laser-panel.md, docs/specs/008-canvas/spotlight-panel.md): it is set for
 // the job in front of you, not stored on the design. Never sent to the api.
@@ -65,7 +65,7 @@ export function eraserRadius(config: EraserConfig): number {
 // The points to hit-test for one pointer position: the centre, plus two rings
 // of samples out to the radius. Sampling beats geometry here because the
 // eraser's hit test is the DOM's (elementsFromPoint), which already knows
-// about every element type, arrow hit-bands included — this just asks it a few
+// about every element type, arrow hit-bands included: this just asks it a few
 // more times. Twelve points on the rim is dense enough that a brush can't slip
 // past a thin arrow between samples.
 export function eraserSamplePoints(
@@ -85,7 +85,7 @@ export function eraserSamplePoints(
 }
 
 // Is this element one the current filter allows the eraser to remove? Locking
-// and layer state are checked separately, by the gesture — no setting here can
+// and layer state are checked separately, by the gesture: no setting here can
 // override those.
 export function eraserAllows(element: Element, target: EraserTarget): boolean {
   if (target === 'anything') return true;

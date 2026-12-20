@@ -70,7 +70,7 @@ const receivedOf = <K extends RoomIncoming['kind']>(ws: FakeSocket, kind: K) =>
 // Fake DurableObjectState covering the two hibernation members the room
 // uses. `getWebSockets()` is the runtime-managed connected set; the fake
 // simply returns everything accepted (the real runtime also prunes
-// closed sockets — that pruning is the runtime's job, not the room's).
+// closed sockets: that pruning is the runtime's job, not the room's).
 type FakeState = {
   sockets: WebSocket[];
   acceptWebSocket: (ws: WebSocket) => void;
@@ -253,7 +253,7 @@ describe('DesignRoom /broadcast endpoint', () => {
     seedSession(state, dead, presence('p-dead'));
     // Simulate an in-flight rate window for the dead peer: the entry must
     // not leak once its socket dies. (Under hibernation the connected set
-    // itself is runtime-managed — getWebSockets() prunes closed sockets —
+    // itself is runtime-managed: getWebSockets() prunes closed sockets,
     // so the rate map is the only room-owned state left to reap.)
     room.opRates.set(asWs(dead), { count: 3, windowStart: Date.now() });
 
@@ -267,7 +267,7 @@ describe('DesignRoom /broadcast endpoint', () => {
 describe('DesignRoom presence broadcast', () => {
   // Each client must NOT receive its own entry: the broadcast presence id is a
   // fresh server-random (docs/specs/015-api/public-api-and-tokens.md §6), so a client can't recognise its own entry
-  // by id to filter it — including it makes the user show up as a participant
+  // by id to filter it. Including it makes the user show up as a participant
   // twice (once here, once from the local self entry the editor always renders).
   it('sends each client the roster minus its own entry', () => {
     const { room, state } = newRoom();
@@ -627,7 +627,7 @@ describe('DesignRoom op-role enforcement', () => {
 
   // Presence ops are ephemeral (cursor / selection / tab-focus / laser) and
   // must relay from a view-role session too, otherwise a viewer is invisible
-  // to peers — no cursor, no selection highlight, no "which tab they're on".
+  // to peers: no cursor, no selection highlight, no "which tab they're on".
   // Driven off the real set, so a presence kind added to the gate joins this
   // loop automatically instead of shipping untested.
   // `drag-preview` is presence an editor alone may send: a viewer's would make others' elements appear
@@ -662,7 +662,7 @@ describe('DesignRoom op-role enforcement', () => {
   // view-role session without an edit check, so a MUTATION kind landing in that
   // set silently hands every read-only visitor a write path into the design.
   // Both lists are imported from the schema package now, so this compares two
-  // lists instead of restating one — it used to hand-list the mutation kinds
+  // lists instead of restating one: it used to hand-list the mutation kinds
   // because the only definition was a type union that could not be enumerated
   // at runtime.
   it('lets no design-mutating op kind into the presence set', () => {
@@ -687,7 +687,7 @@ describe('DesignRoom op-role enforcement', () => {
   // ephemeral presence could sit outside this set indefinitely and be treated
   // as an ordered mutation by the fall-through.
   //
-  // That direction cannot be checked from a list kept here — restating the nine
+  // That direction cannot be checked from a list kept here: restating the nine
   // presence kinds would only prove the restatement agrees. What catches it is
   // the editor's own vocabulary: every op kind it sends or handles must appear
   // in one of the three schema lists, checked in
@@ -696,7 +696,7 @@ describe('DesignRoom op-role enforcement', () => {
   it('classifies every op kind in the shared vocabulary, and only those', () => {
     const classified = [...PRESENCE_OP_KINDS, ...MUTATION_OP_KINDS, ...SYSTEM_OP_KINDS];
     expect([...classified].sort()).toEqual([...ROOM_OP_KINDS].sort());
-    // No kind may be two things at once — which of the three it is decides its
+    // No kind may be two things at once: which of the three it is decides its
     // ordering, its role gate, and whether a client may send it at all.
     expect(new Set(classified).size).toBe(classified.length);
   });
@@ -715,7 +715,7 @@ describe('DesignRoom op-role enforcement', () => {
     });
 
     // Followable at view role: the role gate drops any non-presence op from a
-    // viewer, so this arrived nowhere — on a link whose whole audience is the
+    // viewer, so this arrived nowhere, on a link whose whole audience is the
     // people most likely to want following.
     const received = opsReceived(editor.ws);
     expect(received).toHaveLength(1);
@@ -747,7 +747,7 @@ describe('DesignRoom op-role enforcement', () => {
   });
 
   // docs/specs/008-canvas/drag-preview.md: an editor's live drag relays unordered, and a viewer's never
-  // relays at all — a viewer must not make others' elements appear to move.
+  // relays at all: a viewer must not make others' elements appear to move.
   it("relays an editor's drag preview unordered, and drops a viewer's", () => {
     const { room } = newRoom();
     const editor = connect(room, 'editor', 'edit');
@@ -895,7 +895,7 @@ describe('DesignRoom tab-focus presence echo', () => {
     room.acceptSession(asWs(b), 'edit');
     sendFrame(room, b, { kind: 'hello', participant: { id: 'p-b', name: 'B', color: '#def' } });
     // A's broadcast id is its server-assigned ephemeral id (docs/specs/015-api/public-api-and-tokens.md §6), not
-    // the claimed 'p-a' — find its row by the stored id.
+    // the claimed 'p-a': find its row by the stored id.
     const aId = storedPresence(a)?.id;
     const aRow = receivedOf(b, 'presence')
       .at(-1)!
@@ -942,8 +942,8 @@ describe('DesignRoom hibernation survival', () => {
   // per-session state (ephemeral id, verified role, presence incl. the
   // remembered tab) must come back off the socket attachments; only the
   // rate window resets. Simulated here by building a SECOND DesignRoom
-  // over the same state + sockets — exactly what a wake-from-hibernation
-  // does — and asserting behaviour is unchanged.
+  // over the same state + sockets, exactly what a wake-from-hibernation
+  // does, and asserting behaviour is unchanged.
   it('keeps identity, role, and tab across a simulated eviction', () => {
     const state = makeState();
     const before = new DesignRoom(state as unknown as DurableObjectState);
@@ -1176,7 +1176,7 @@ describe('DesignRoom op ordering + reconnect catch-up (docs/specs/012-collaborat
   });
 
   // docs/specs/012-collaboration/resync-without-reload.md: the room used to mint a fresh epoch on every hibernation
-  // wake, so any client reconnecting afterwards mismatched and resynced —
+  // wake, so any client reconnecting afterwards mismatched and resynced,
   // which cost it a full page reload. Both values now survive the wake.
   it('keeps its epoch and seq across a simulated hibernation wake', async () => {
     const store = new Map<string, unknown>();
@@ -1193,7 +1193,7 @@ describe('DesignRoom op ordering + reconnect catch-up (docs/specs/012-collaborat
     await Promise.resolve();
     expect(after.epoch).toBe(before.epoch);
     expect(after.seq).toBe(before.seq);
-    // The replay buffer is deliberately NOT persisted — it's a cache of
+    // The replay buffer is deliberately NOT persisted: it's a cache of
     // ops, not the ordering identity.
     expect(after.opLog).toEqual([]);
   });

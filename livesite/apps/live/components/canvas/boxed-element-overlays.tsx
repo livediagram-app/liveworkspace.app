@@ -28,7 +28,7 @@ import { useDrawingAnimation } from '@/components/canvas/drawing-animation';
 // themed fill / border style / dashed pattern apply); the divider line
 // under the chrome is drawn here as this strip's bottom border so it
 // rides with the FIXED chrome height rather than scaling with the box.
-// Counter-scaled by `zoom` is intentionally NOT applied — chrome
+// Counter-scaled by `zoom` is intentionally NOT applied: chrome
 // elements should scale with the canvas zoom like the rest of the
 // shape so a small browser at low zoom still reads as a browser.
 // Every size and glyph comes from the shared BROWSER_CHROME table

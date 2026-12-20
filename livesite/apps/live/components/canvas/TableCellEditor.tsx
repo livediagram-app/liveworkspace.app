@@ -141,7 +141,7 @@ export function TableCellEditor({
       }}
       // A contentEditable flex child (not a full-bleed
       // textarea) so the cell's justify / align centre the
-      // text on BOTH axes and it inherits the cell font —
+      // text on BOTH axes and it inherits the cell font:
       // editing looks identical to the static cell.
       className="max-w-full whitespace-pre-wrap break-words outline-none"
       style={{ textAlign: alignX, minWidth: '1ch' }}

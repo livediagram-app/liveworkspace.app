@@ -1,4 +1,4 @@
-// /api/designs/<id>/tabs/<tabId>/link — POST {from}: share a tab of another of the caller's designs (`from`)
+// /api/designs/<id>/tabs/<tabId>/link: POST {from}: share a tab of another of the caller's designs (`from`)
 // into this one (docs/specs/006-design/tab-design-many-to-many.md). Both designs then hold the tab, each its own copy under the
 // same tab id in its own Durable Object, and a write to it in either reaches the other (design-room/tab-shares.ts).
 // Answers the tab as this design now holds it, so the editor can show it without reading the whole design.

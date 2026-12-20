@@ -105,7 +105,7 @@ export function useCanvasToolPanels({
     ) : null;
 
   // Spotlight Panel (docs/specs/008-canvas/spotlight-panel.md): the light's look, mounted only while the
-  // Spotlight tool is active — the Laser Panel's sibling in every respect.
+  // Spotlight tool is active, the Laser Panel's sibling in every respect.
   const spotlightEl =
     !chromeHidden && canvasTool === 'spotlight' && spotlightConfig ? (
       <SpotlightPanel

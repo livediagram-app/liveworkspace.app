@@ -7,7 +7,7 @@ import { useOpenSettingsRequests } from '@liveworkspace/workbench/hooks/ui/useOp
 
 // Top-level modal/dialog visibility for the editor: Search, Settings, the Share dialog, the per-tab Export / Import dialogs, and the
 // Collaborators modal.
-// Pure open/closed UI flags with no design-data coupling — a self-
+// Pure open/closed UI flags with no design-data coupling: a self-
 // contained slice composed into useEditorState and spread into its
 // view-model.
 export function useEditorDialogs() {
