@@ -132,6 +132,25 @@ export const HELP_REDIRECTS: readonly HelpRedirect[] = [
   // A site tab has no Lock Tab (livesite docs/specs/004-interface-design/site-editor.md): the article's livesite
   // address lands on Using Tabs.
   { from: 'tabs/locking-tabs', to: 'tabs/using-tabs', apps: ['livesite'] },
+  // A site tab holds no loose elements, templates are whole sites, and Pages are a site's routes (livesite
+  // docs/specs/002-project-scope/not-in-livesite.md): the livedesign guides about layers, shapes and arrows, the
+  // Quick Style panel, multi-select, design templates and the Pages category left livesite's help, and their old
+  // livesite addresses land on the site guide that is true of a site instead of on livedesign's help.
+  { from: 'canvas/layers', to: 'site/section-library', apps: ['livesite'] },
+  { from: 'canvas/layer-order', to: 'site/section-library', apps: ['livesite'] },
+  { from: 'canvas/layers-organising', to: 'site/section-library', apps: ['livesite'] },
+  { from: 'canvas/layers-visibility-and-locking', to: 'site/section-library', apps: ['livesite'] },
+  { from: 'canvas/multi-select', to: 'site/section-library', apps: ['livesite'] },
+  {
+    from: 'getting-started/adding-shapes-and-arrows',
+    to: 'site/section-library',
+    apps: ['livesite'],
+  },
+  { from: 'canvas/quick-style-panel', to: 'site/theme-studio', apps: ['livesite'] },
+  { from: 'canvas/templates', to: 'getting-started/start-a-site', apps: ['livesite'] },
+  { from: 'pages/exporting-pages', to: 'publishing/publish-your-site', apps: ['livesite'] },
+  { from: 'pages/*', to: 'site/pages-and-routes', apps: ['livesite'] },
+  { from: 'pages', to: 'site/pages-and-routes', apps: ['livesite'] },
 ];
 
 /** The redirect `path` (no slashes at either end) takes on `scope`'s address, or undefined. Exact paths win over
