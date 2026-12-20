@@ -57,12 +57,18 @@ connected section's **Change Source**.
   row with the source app's logo, its name and what it holds ("livedocuments · Article", "liveknowledge · 64 pages",
   "liveplanner · Form · Answers go to a sheet", "livedesign · 6 pages"). Articles also list folders that hold
   articles ("livedocuments folder · 18 articles"). A search field filters as the person types.
-- **Choose how it shows**, under the list once an item is picked:
-  - **Articles**: Show (**Latest 3**, **Grid**, **List**, **Featured and List**), how many (3, 6, 9, 12, all), and
-    **A Page per Article** (on by default) with its route (`/journal`).
-  - **Docs**: the route the pages go under (`/docs`), and the page the section opens on (the first by default).
-  - **Forms**: the form (a plan may hold several Form tabs), and the button's words (the form's own by default).
-  - **Designs**: which pages (all, or chosen), and Show (**Gallery** or **Showcase**).
+- **Choose how it shows**, under the list once an item is picked. Every kind has a **Show**, its layout, and each of
+  the Connected gallery's cards is one of them: inserting a card opens the sheet with its Show already chosen
+  ("Layouts" below).
+  - **Articles**: Show (**Latest 3**, **Grid**, **List**, **Featured and List**, **Index**, **Carousel**,
+    **Magazine**), how many (3, 6, 9, 12, all), and **A Page per Article** (on by default) with its route
+    (`/journal`).
+  - **Docs**: Show (**Sidebar**, **Right Rail**, **Focus**, **Cards**, **Help Centre**, **Contents**), the route the
+    pages go under (`/docs`), and the page the section opens on (the first by default).
+  - **Forms**: Show (**Stacked**, **Two Columns**, **Card**, **Split**, **Inline**, **Underlined**), the form (a plan
+    may hold several Form tabs), and the button's words (the form's own by default).
+  - **Designs**: which pages (all, or chosen), and Show (**Gallery**, **Showcase**, **Filmstrip**, **Browser
+    Frames**, **Stack**, **Mosaic**).
 - **Preview**: the section as it will draw, in the site's theme, from the real content, at the sheet's width. While
   it loads, skeleton rows pulse in its place (`aria-busy`).
 - **Publishing makes it public**: under the preview, always, one plain sentence: "Publishing shows this article to
@@ -97,14 +103,15 @@ connected section's **Change Source**.
   the sheet's, each written at once), and Edit in, Refresh, Change Source and Disconnect.
 - **Disconnect** takes the link off, one undo step, and turns the section into an ordinary section of the site holding
   what it last showed, ready to edit: its id, page, heading and look (background, colours, border, spacing) stay.
-  - **Articles**: the posts it listed as cards (Grid for Latest 3, Grid and Featured and List, Index Rows for List),
-    each with its title, date and author, and first words. Each card keeps a picture frame to fill: an article's
-    pictures stay the article's.
+  - **Articles**: the posts it listed as cards (Index Rows for List and Index, Carousel for Carousel, Feature for
+    Featured and List and Magazine, Grid for the rest), each with its title, date and author, and first words. Each
+    card keeps a picture frame to fill: an article's pictures stay the article's.
   - **Docs**: the page tree as links, each top-level page a heading-sized link with the pages under it beneath. A
     link points nowhere yet (the docs pages went with the source) until the person points it at a page.
   - **Forms**: a note with the form's heading and words, "Fill it in on its own page.", and an **Open the Form**
     button to the form's public link in liveplanner (`/form/<code>`).
-  - **Designs**: a gallery of the design's pages by name, each a frame to put a picture in.
+  - **Designs**: a gallery of the design's pages by name, each a frame to put a picture in (Mosaic for Mosaic, Strip
+    for Filmstrip, Grid for the rest).
   - A section whose source was never read (or whose read failed) keeps its own words alone.
   - A toast says so, naming the source ("“Journal” disconnected. Its posts are cards you can edit."), with **Undo**.
   - The post page stays until removed; with no posts to fill it, a publish leaves it out with a note.
@@ -112,6 +119,50 @@ connected section's **Change Source**.
   own sections, where each post goes when published.
 - A read is kept for the page load and shared by every frame and section with the same source. **Refresh** reads
   again; an open editor also reads again when its tab comes back into view after 5 minutes.
+
+## Layouts
+
+Each Connected kind has six layouts or more, its **Shows** (Thomas, 2026-12-20: "Each sub category or category in the
+palette should have at LEAST 6 impressive options, no less"). The link's `show` is the layout: the section draws by
+it, and each Show is one variant in the Section Library's Connected gallery (`articles.connected`, `articles.list`,
+..., `CONNECTED_SHOWS` in `packages/templates/src/site/variants/connected.ts`), its card drawn from sample content
+of the kind in the site's theme. The variant and the Show move together: inserting a card presets the sheet's Show;
+connecting, or choosing another Show in the sheet or the Design panel, sets the section's variant to that Show's;
+choosing another Look (Swap Layout, Shuffle with Layout unkept, an agent's `swap_section`) sets the link's Show to
+the new variant's. A Docs or Forms link with no Show draws as Sidebar or Stacked, its layout before Shows. Each
+reflows at Tablet and Phone, and every colour is a theme variable, so it reads the same in light and dark.
+
+| Kind     | Show (variant)                              | How it lays the content out                                                                   |
+| -------- | ------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Articles | **Latest 3** (`articles.connected`, Cards)  | The three newest as cards in a row                                                            |
+|          | **Grid** (no card of its own)               | Cards three across, as many as chosen                                                         |
+|          | **List** (`articles.list`)                  | One article to a row, its words beside the date                                               |
+|          | **Featured and List** (`articles.featured`) | The newest large, the rest as rows beside it                                                  |
+|          | **Index** (`articles.index`)                | A compact index: the date in a column, the title beside it, no first words                    |
+|          | **Carousel** (`articles.carousel`)          | Cards in a row that scrolls sideways and snaps, the next one peeking                          |
+|          | **Magazine** (`articles.magazine`)          | The newest across the width, its cover beside its words, the rest three across under it       |
+| Docs     | **Sidebar** (`docs.connected`)              | The page tree on the left, the page beside it                                                 |
+|          | **Right Rail** (`docs.rail`)                | The page first, the tree in a ruled rail on its right                                         |
+|          | **Focus** (`docs.focus`)                    | One centred reading column, the tree folded into a Pages disclosure above it                  |
+|          | **Cards** (`docs.cards`)                    | The front page, then each top-level page as a card with its first words; other pages: Sidebar |
+|          | **Help Centre** (`docs.help`)               | The front page's title and search on a tinted band, then each top-level page's group of links |
+|          | **Contents** (`docs.contents`)              | The front page, then a numbered table of contents in columns; other pages: Sidebar            |
+| Forms    | **Stacked** (`form.connected`)              | One question under another                                                                    |
+|          | **Two Columns** (`form.columns`)            | Short answers two across, long answers and choices across the width                           |
+|          | **Card** (`form.card`)                      | The form on a raised card                                                                     |
+|          | **Split** (`form.split`)                    | The form's heading and words on the left, the questions on the right                          |
+|          | **Inline** (`form.inline`)                  | The questions side by side in one wrapping row, the button at its end                         |
+|          | **Underlined** (`form.underlined`)          | Editorial: small capital labels over open fields ruled underneath                             |
+| Designs  | **Gallery** (`design.connected`)            | The pages three across, each with its name                                                    |
+|          | **Showcase** (`design.showcase`)            | The first page large, the rest in a row under it                                              |
+|          | **Filmstrip** (`design.filmstrip`)          | Large pages in a row that scrolls sideways and snaps                                          |
+|          | **Browser Frames** (`design.browser`)       | Each page in a browser window, two across                                                     |
+|          | **Stack** (`design.stack`)                  | Each page at full width, one under another, numbered                                          |
+|          | **Mosaic** (`design.mosaic`)                | The first page large over two rows, the rest filling in around it                             |
+
+A sideways row (Carousel, Filmstrip) scrolls with the theme's thin scrollbar and snaps to each item; on a phone each
+item takes most of the width. Help Centre's search field is the docs search (hidden until its script runs); in the
+editor it is drawn, inert, so the layout reads as it will.
 
 ## Articles: a blog
 
@@ -195,7 +246,8 @@ connected section's **Change Source**.
 
 - The chosen pages of a livedesign design, each drawn by livedesign's own SVG export at publish and served as a
   picture from the site's address (never inline), with its page name as its words.
-- **Gallery**: a grid of the pages, two or three across; **Showcase**: one large with the rest in a row under it.
+- Laid out by its Show ("Layouts"): **Gallery**, a grid of the pages, two or three across; **Showcase**, one large
+  with the rest in a row under it; **Filmstrip**, **Browser Frames**, **Stack** and **Mosaic**.
 
 ## Publishing
 

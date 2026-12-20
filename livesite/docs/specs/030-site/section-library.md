@@ -91,8 +91,10 @@ is in the bar, so nothing keeps it reachable.
   its gallery with that kind open.
 - **Saved**, in More with its count: the site's saved components as preview cards, grouped down the side by kind,
   inserted the same way (not draggable).
-- **Connected**, in More: a gallery of Articles, Docs, Forms and Designs; a card's preview draws sample content, and
-  inserting one opens Connect Content.
+- **Connected**, in More: a gallery of Articles, Docs, Forms and Designs, six layouts or more each, every card
+  one **Show** with a glyph of its own; a card's preview draws sample content in that Show, and inserting one opens
+  Connect Content with that Show chosen ([Connected content](../050-connected-content/connected-content.md)
+  "Layouts"). A connected section's Look chips are its kind's Shows: choosing one changes the link's Show with it.
 - **Describe a New One**, in More where AI can be reached: its flyout holds the line of words ("a menu with prices in
   two columns") sent through AI with the kinds and variants as context ([Describing with AI](site-ai.md)); the answer
   names a kind, a variant and content, and is inserted like a card. Only an Editor sees it.
