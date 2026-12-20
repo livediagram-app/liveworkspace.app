@@ -137,7 +137,7 @@ export function SectionToolbar({
         {frame === 'phone' ? null : (
           <span className="rounded-md bg-cyan-700 px-2 py-1 text-xs font-semibold text-white shadow-sm">
             {kindLabel(section.kind)}
-            {variant ? <span className="font-normal opacity-80"> · {variant.label}</span> : null}
+            {variant ? <span className="font-normal text-cyan-50"> · {variant.label}</span> : null}
           </span>
         )}
         <div role="toolbar" aria-label="Section" className={TOOLBAR_CARD}>
