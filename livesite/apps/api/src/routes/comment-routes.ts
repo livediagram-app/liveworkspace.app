@@ -133,7 +133,7 @@ async function relayChange(
     await relayPages(
       ctx.env,
       id,
-      [{ kind: 'el', tabId, op: { kind: 'add', element: bare as Element, at } }],
+      [{ kind: 'el', tabId, op: { kind: 'add', element: bare, at } }],
       '[comments]',
     );
   }

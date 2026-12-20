@@ -89,7 +89,7 @@ type Host = Element & {
   commentThread?: { resolved: boolean; comments: Comment[] };
 };
 const hostOf = async (id: string) =>
-  (await db.getTab(sql.env, 'd1', 't1'))!.elements.find((e) => e.id === id) as Host | undefined;
+  (await db.getTab(sql.env, 'd1', 't1'))!.elements.find((e): e is Host => e.id === id);
 
 beforeEach(() => {
   resetProfiles();
