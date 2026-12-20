@@ -78,7 +78,9 @@ connected section's **Change Source**.
   "This plan has no published form. Publish one in liveplanner first."; a form that is closed says so under its
   choices, and the site draws it closed.
 - Keyboard: the search field leads; the list is a listbox driven from it (arrow keys move, Enter picks), and Escape
-  closes the sheet with nothing changed. On a phone the bottom sheet is the editor's own (the phone drawer), which
+  closes the sheet with nothing changed wherever focus is: in the sheet, on the canvas, or nowhere after a click on
+  its preview. The press is the sheet's alone (the shared `useEscape`, in the capture phase), so it never also clears
+  the canvas selection, and an input method choosing a word keeps it open. On a phone the bottom sheet is the editor's own (the phone drawer), which
   holds focus while open.
 
 ## On the canvas
