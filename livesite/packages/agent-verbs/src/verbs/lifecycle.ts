@@ -170,7 +170,7 @@ async function tabsFileOf(ctx: VerbContext, file: string, flags: StyleFlags, hin
 export const designCreate = defineVerb({
   id: 'site.create',
   summary: 'Create a site, empty or from elements or a template',
-  description: `Creates a site, compiled by the api: one tab from -f (elements), --template or both (the elements added onto it), empty without either, or up to ${MAX_TABS} tabs from --tabs (a JSON list of {name, elements, template, theme}). Prints its ref, name and link.`,
+  description: `Creates a site, compiled by the api: one tab from -f (elements) or --template (a site: a site template's id, or a template kind's closest site), empty without either, or up to ${MAX_TABS} tabs from --tabs (a JSON list of {name, elements, template, theme}). Prints its ref, name and link.`,
   behaviour: 'write',
   input: z.object({
     name: z.string().min(1).describe('The new site\u2019s name'),
