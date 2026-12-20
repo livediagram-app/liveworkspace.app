@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SNAPSHOT_REVERTED_CLOSE } from '@livesite/api-schema';
 import { readGeneration } from '@liveworkspace/snapshots/server';
+import { ADD_TAB_UNAVAILABLE } from '@livesite/design/automations';
 import type { Env } from '../../types';
 import { box, DOC, roomWorld, type RoomWorld } from './test-automation-world';
 
@@ -118,14 +119,74 @@ describe('Revert to Snapshot', () => {
 });
 
 // A site has one tab (docs/specs/013-workspace/automations.md "Steps of its own"), so livesite's kinds offer no Add a
-// Tab from a Template, and a rule naming it is refused when it is saved.
+// Tab from a Template. A rule saved before still holding one loads, skips it when it runs and is refused when saved.
 describe('Add a Tab from a Template', () => {
-  it('is not a step of a site: a rule naming it is refused', async () => {
+  it('is not a step of a site: a new rule naming it is refused in its own words', async () => {
     const w = await started();
     await expect(
       w.rule({ steps: [{ kind: 'add_tab', template: 'bakery', name: 'Another' }] }),
-    ).rejects.toThrow(/steps\.0\.kind is not a step/);
+    ).rejects.toThrow(ADD_TAB_UNAVAILABLE.reason);
     expect(w.rows('SELECT tab_id FROM design_tabs')).toHaveLength(2);
+  });
+
+  // The rule as the fork saved it: its body written straight to the table, as an old design's room holds it.
+  async function savedBefore(w: RoomWorld) {
+    const rule = await w.rule({ steps: [{ kind: 'take_snapshot', name: 'Kept' }] });
+    const body = JSON.parse(
+      String(w.rows('SELECT body FROM automation_rules WHERE id = ?', rule.id)[0]!['body']),
+    ) as { steps: unknown[] };
+    body.steps = [{ kind: 'add_tab', template: 'bakery', name: 'Another' }, ...body.steps];
+    w.db
+      .prepare('UPDATE automation_rules SET body = ? WHERE id = ?')
+      .run(JSON.stringify(body), rule.id);
+    return rule;
+  }
+
+  it('loads a rule saved before with the step, as stored', async () => {
+    const w = await started();
+    const rule = await savedBefore(w);
+    const res = await w.send('GET', `${BASE}/automations`);
+    expect(res.status).toBe(200);
+    const { rules } = await res.json<{ rules: { id: string; steps: { kind: string }[] }[] }>();
+    expect(rules.find((r) => r.id === rule.id)!.steps.map((s) => s.kind)).toEqual([
+      'add_tab',
+      'take_snapshot',
+    ]);
+  });
+
+  it('never runs it: the step is skipped with why, the rest runs, and the run is Skipped', async () => {
+    const w = await started();
+    const rule = await savedBefore(w);
+    const ran = await runNow(w, rule.id);
+    expect(ran.result).toBe('skipped');
+    expect(ran.said).toContain(ADD_TAB_UNAVAILABLE.reason);
+    expect(w.runs()).toMatchObject([{ ruleId: rule.id, result: 'skipped' }]);
+    // The snapshot after it was taken; no tab was added.
+    expect(w.rows('SELECT name FROM snapshots WHERE item_id = ?', DOC)).toEqual([{ name: 'Kept' }]);
+    expect(w.rows('SELECT tab_id FROM design_tabs')).toHaveLength(2);
+  });
+
+  it('refuses saving it again until the step is removed', async () => {
+    const w = await started();
+    const rule = await savedBefore(w);
+    const { rules } = await (
+      await w.send('GET', `${BASE}/automations`)
+    ).json<{
+      rules: (Record<string, unknown> & { id: string; steps: { kind: string }[] })[];
+    }>();
+    const body = rules.find((r) => r.id === rule.id)!;
+    const refused = await w.send('PUT', `${BASE}/automations/${rule.id}`, body);
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toMatchObject({
+      error: 'automation_step_unsupported',
+      path: 'steps.0.kind',
+      message: ADD_TAB_UNAVAILABLE.reason,
+    });
+    const kept = await w.send('PUT', `${BASE}/automations/${rule.id}`, {
+      ...body,
+      steps: body.steps.filter((s) => s.kind !== 'add_tab'),
+    });
+    expect(kept.status).toBe(200);
   });
 });
 

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AI_EMPTY, AI_FAILED, AI_NOT_SET_UP, AI_UNREADABLE } from '../../ai';
 import { Failed } from '../../failed';
-import type { ItemEvent, ItemPart, ItemRun } from '../../item';
+import { defineItemKinds, type ItemEvent, type ItemPart, type ItemRun } from '../../item';
 import {
   AUTOMATION_AI_PER_DAY,
   AUTOMATION_FAILURES_TO_PAUSE,
@@ -71,6 +71,61 @@ const fillRuns = (w: World, count: number) =>
      INSERT INTO automation_runs (id, rule_id, at, result, body) SELECT 'x' || i, 'r', ?, 'done', '{}' FROM n`,
     Date.now(),
   );
+
+// A step an app no longer offers (liveworkspace/docs/specs/018-automations/automations.md "A step an app no longer
+// offers"): a rule saved before still holding one skips it, says why, runs the rest and ends Skipped.
+describe('a step the app no longer offers', () => {
+  const GONE = {
+    kind: 'add_tab',
+    name: 'Add a Tab from a Template',
+    reason: 'This item has one tab.',
+  };
+  const kinds = defineItemKinds({
+    itemWord: 'document',
+    collab: true,
+    tabTemplates: false,
+    unavailableSteps: [GONE],
+  });
+
+  it('is never run: its line says why, the rest runs, and the run is Skipped with the reason', async () => {
+    const w = world({ kinds });
+    w.rule({
+      trigger: { kind: 'joined' },
+      steps: [
+        { kind: 'add_tab', template: 'retro', name: 'Retro' },
+        { kind: 'take_snapshot', name: 'After' },
+        {
+          kind: 'if',
+          conditions: [{ kind: 'who', who: [{ role: 'editor' }] }],
+          then: [{ kind: 'add_tab', template: 'retro', name: 'Again' }],
+          else: [],
+        },
+      ],
+    });
+    const [run] = await fire(w);
+    expect(run).toMatchObject({ result: 'skipped', reason: GONE.reason });
+    expect(run!.steps.slice(1)).toEqual([
+      { kind: 'action', ok: false, text: GONE.reason },
+      { kind: 'action', ok: true, text: 'Took a snapshot named “After”' },
+      { kind: 'condition', ok: true, text: 'Who Did It is an Editor' },
+      { kind: 'action', ok: false, text: GONE.reason },
+    ]);
+    expect(w.taken.map((t) => t.name)).toEqual(['After']);
+  });
+
+  it('says the same in a test run, and a kind the app never knew still fails', async () => {
+    const w = world({ kinds });
+    const rule = w.rule({
+      trigger: { kind: 'joined' },
+      steps: [{ kind: 'add_tab', template: 'retro', name: 'Retro' }, { kind: 'made_up' }],
+    });
+    const run = await runItemRule(w.engine.deps()!, { outline: null, today: 0 }, rule, joined(), {
+      dry: true,
+    });
+    expect(run!.result).toBe('failed');
+    expect(texts(run!)).toEqual(['Ana Costa joined', GONE.reason, 'made_up is not a step here']);
+  });
+});
 
 describe('a run', () => {
   it('claims its id, runs the steps in order and settles Done, counted once a wake', async () => {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sentJson } from '@liveworkspace/vitest-config/sent-request';
-import { CHANGESET_MAX_OPERATIONS } from '@livesite/api-schema';
+import { CHANGESET_MAX_OPERATIONS, ONE_TAB_ERROR, ONE_TAB_WORDS } from '@livesite/api-schema';
 import { elementFingerprint, type Element } from '@livesite/design';
 import { testShareLink } from '../test-sqlite-d1';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
@@ -93,6 +93,11 @@ async function setUp(
   return { db, room: r };
 }
 
+// The design with its tab gone, as a fork-era design emptied by hand: the one case a replace still makes a tab.
+const emptied = (db: SqliteD1) => {
+  db.sql.prepare("DELETE FROM design_tabs WHERE tab_id = 't1'").run();
+  db.sql.prepare("DELETE FROM tabs WHERE id = 't1'").run();
+};
 const submit = (db: SqliteD1, body: unknown, who: Who = { token: true }, query = '') =>
   call(db, 'POST', `/api/designs/D/tabs/t1/changesets${query}`, body, who);
 const stored = (db: SqliteD1, tab = 't1') =>
@@ -176,9 +181,27 @@ describe('submitting a changeset', () => {
     expect(records(db)[0]).toMatchObject({ token_id: null, removed: 1 });
   });
 
-  it("creates a tab with a replace on an id the design lacks, and refuses another design's tab", async () => {
+  // A site has one tab (docs/specs/024-agents/agent-changesets.md "One tab, one changeset").
+  it('refuses a replace on a new tab id of a site that has its tab, in words, writing nothing', async () => {
+    quiet();
+    const { db } = await setUp();
+    const res = await call(
+      db,
+      'POST',
+      '/api/designs/D/tabs/t2/changesets',
+      { replace: { elements: [], name: 'Detail' } },
+      { token: true },
+    );
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: ONE_TAB_ERROR, message: ONE_TAB_WORDS });
+    expect(db.sql.prepare("SELECT id FROM tabs WHERE id = 't2'").get()).toBeUndefined();
+    expect(records(db)).toEqual([]);
+  });
+
+  it('creates the tab with a replace on a design that has none', async () => {
     quiet();
     const { db, room: r } = await setUp();
+    emptied(db);
     const res = await call(
       db,
       'POST',
@@ -531,6 +554,7 @@ describe('reverting', () => {
   it('empties a tab the changeset created and keeps it', async () => {
     quiet();
     const { db } = await setUp();
+    emptied(db);
     const cs = await (
       await call(
         db,

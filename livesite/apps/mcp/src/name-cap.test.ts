@@ -56,7 +56,7 @@ describe('design and tab names through the MCP SDK', () => {
   it('advertises the cap on every name argument', async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
-    for (const name of ['create_design', 'add_tab', 'rename_design']) {
+    for (const name of ['create_design', 'rename_design']) {
       const tool = tools.find((t) => t.name === name)!;
       const prop = (tool.inputSchema.properties as Record<string, { description?: string }>).name;
       expect(prop?.description).toContain('at most 60 characters');
@@ -88,26 +88,6 @@ describe('design and tab names through the MCP SDK', () => {
     });
     expect(bad.isError).toBe(true);
     expect((bad.content as { text: string }[])[0]!.text).toMatch(/^"tab": elements: .*Pass "tabs"/);
-  });
-
-  it('add_tab and a tab rename send and report the shortened name', async () => {
-    const { client, sent } = await connect();
-    await client.callTool({
-      name: 'add_tab',
-      arguments: { designId: 'd1', name: LONG, elements: [], theme: 'brand' },
-    });
-    // The tab arrives as a changeset that creates it (docs/specs/024-agents/agent-changesets.md).
-    const created = sent.find((s) => s.method === 'POST' && s.path.endsWith('/changesets'))!;
-    expect((created.body?.replace as { name: string } | undefined)?.name).toBe(CAPPED);
-
-    const result = await client.callTool({
-      name: 'rename_design',
-      arguments: { designId: 'd1', tabId: 't1', name: LONG },
-    });
-    const renamed = sent.filter((s) => s.method === 'PUT' && s.path === '/designs/d1/tabs/t1/name');
-    expect(renamed.at(-1)?.body?.name).toBe(CAPPED);
-    const text = (result.content as { type: string; text: string }[])[0]!.text;
-    expect(JSON.parse(text)).toHaveProperty('name', CAPPED);
   });
 
   it('rename_design sends the shortened design name', async () => {

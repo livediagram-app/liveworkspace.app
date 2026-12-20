@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { NAME_MAX_LENGTH } from '@livesite/design';
 import {
-  addTabShape,
   createDesignShape,
   createDesignTab,
   elementSchemaDoc,
   findDesignsShape,
   readDesignShape,
+  deleteDesignShape,
   renameDesignShape,
   SERVER_INSTRUCTIONS,
   styleDesignShape,
@@ -57,54 +57,46 @@ describe('tool input shapes', () => {
     expect(() => s.parse({ limit: 100 })).toThrow();
   });
 
-  it('create: accepts a tabs[] array or a single tab alias', () => {
+  it('create: accepts a tabs[] of the one tab or a single tab alias', () => {
     const s = z.object(createDesignShape);
     expect(() => s.parse({ name: 'x', tabs: [] })).toThrow(); // min 1 when tabs is given
-    const multi = s.parse({
+    const one = s.parse({
       name: 'x',
-      tabs: [
-        { name: 'Overview', elements: [{ id: 'a', type: 'shape' }] },
-        { name: 'Detail', elements: [] },
-      ],
+      tabs: [{ name: 'Overview', elements: [{ id: 'a', type: 'shape' }] }],
     });
-    expect(multi.tabs).toHaveLength(2);
+    expect(one.tabs).toHaveLength(1);
     // The `tab` alias (stale-cache compatibility) parses too.
     expect(s.parse({ name: 'x', tab: { name: 'a', elements: [] } }).tab).toBeTruthy();
   });
 
-  it('create/add_tab: takes a known theme id and refuses an unknown one', () => {
+  it('create: takes a known theme id and refuses an unknown one', () => {
     const c = z.object(createDesignShape);
     expect(c.parse({ name: 'x', tabs: [{ elements: [] }], theme: 'brand' }).theme).toBe('brand');
     expect(() => c.parse({ name: 'x', tabs: [{ elements: [] }], theme: 'Ocean' })).toThrow(
       /Unknown theme/,
     );
     expect(() => c.parse({ name: 'x', tabs: [{ elements: [], theme: 'nope' }] })).toThrow();
-    expect(() =>
-      z.object(addTabShape).parse({ designId: 'd', name: 'a', theme: 'nope' }),
-    ).toThrow();
     expect(createDesignTab.parse({ theme: 'brand' }).theme).toBe('brand');
   });
 
-  it('create/add_tab: a tab may pass template instead of elements', () => {
+  it('create: a tab may pass template instead of elements', () => {
     const c = z.object(createDesignShape);
     const viaTemplate = c.parse({ name: 'x', tabs: [{ name: 'Board', template: 'logo-design' }] });
     expect(viaTemplate.tabs?.[0]?.template).toBe('logo-design');
     expect(viaTemplate.tabs?.[0]?.elements).toBeUndefined();
-    const a = z.object(addTabShape);
-    expect(a.parse({ designId: 'd', name: 'Board', template: 'logo-design' }).template).toBe(
-      'logo-design',
-    );
     // Kind validity is a runtime check against the shared catalogue
     // (resolveTemplate in tools.ts), not a schema enum, so an arbitrary
     // string still parses here.
-    expect(a.parse({ designId: 'd', name: 'Board', template: 'nope' }).template).toBe('nope');
+    expect(c.parse({ name: 'x', tabs: [{ template: 'nope' }] }).tabs?.[0]?.template).toBe('nope');
   });
 
-  it('add_tab: requires designId + name + elements', () => {
-    const s = z.object(addTabShape);
-    expect(() => s.parse({ name: 't', elements: [] })).toThrow(); // missing designId
-    const ok = s.parse({ designId: 'd', name: 'Detail', elements: [], layout: 'preserve' });
-    expect(ok.designId).toBe('d');
+  // A site has one tab (docs/specs/015-api/mcp-server.md §4.3a): create_design takes one, and no tool renames or
+  // deletes a tab on its own.
+  it('create takes one tab; rename and delete take no tab', () => {
+    const c = z.object(createDesignShape);
+    expect(() => c.parse({ name: 'x', tabs: [{ elements: [] }, { elements: [] }] })).toThrow();
+    expect(Object.keys(renameDesignShape)).toEqual(['designId', 'name']);
+    expect(Object.keys(deleteDesignShape)).toEqual(['designId']);
   });
 
   it('update: mode enum + optional ops', () => {
@@ -152,13 +144,12 @@ describe('name fields', () => {
     expect(createDesignTab.parse(parsed.tab).name).toBe(capped);
   });
 
-  it('add_tab and rename shorten the name', () => {
-    expect(z.object(addTabShape).parse({ designId: 'd', name: long }).name).toBe(capped);
+  it('rename shortens the name', () => {
     expect(z.object(renameDesignShape).parse({ designId: 'd', name: long }).name).toBe(capped);
   });
 
   it('leaves a fitting name as it is, whitespace collapsed', () => {
-    expect(z.object(addTabShape).parse({ designId: 'd', name: ' Q3\n plan ' }).name).toBe(
+    expect(z.object(renameDesignShape).parse({ designId: 'd', name: ' Q3\n plan ' }).name).toBe(
       'Q3 plan',
     );
   });
@@ -168,7 +159,7 @@ describe('name fields', () => {
   });
 
   it('advertises the cap in the input JSON Schema', () => {
-    for (const shape of [createDesignShape, addTabShape, renameDesignShape]) {
+    for (const shape of [createDesignShape, renameDesignShape]) {
       const name = z.toJSONSchema(z.object(shape), { io: 'input' }).properties?.name;
       expect(typeof name === 'object' && name.type).toBe('string');
       expect(typeof name === 'object' && name.description).toContain(

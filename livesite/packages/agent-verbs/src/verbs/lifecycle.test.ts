@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
-import {
-  designCreate,
-  designRename,
-  designRestore,
-  designRm,
-  designShare,
-  tabAdd,
-  tabRename,
-  tabRm,
-} from './lifecycle';
+import { designCreate, designRename, designRestore, designRm, designShare } from './lifecycle';
 
 // Records each request's method, path and body, answering from `answer`.
 function recorder(answer: (path: string, method: string, body: unknown) => Response | undefined) {
@@ -25,15 +16,6 @@ function recorder(answer: (path: string, method: string, body: unknown) => Respo
   return { seen, route };
 }
 
-const written = (text: string) => ({
-  dryRun: false,
-  changeset: { id: 'cs_1', tabId: 'x', rev: 1, previousRev: 0, rebasedOver: 0 },
-  results: [],
-  text,
-  warnings: [],
-  lint: null,
-});
-
 describe('site create', () => {
   it("creates one tab from a file, a template or nothing, marked as the CLI's", async () => {
     const { seen, route } = recorder((_, __, body) => {
@@ -48,7 +30,7 @@ describe('site create', () => {
       readInput: async (p) => files[p]!,
     });
     const out = await designCreate.run!(ctx, { name: 'Shop', file: 'a.json' });
-    await designCreate.run!(ctx, { name: 'Retro', tab: 'Board', template: 'wireframe-portfolio' });
+    await designCreate.run!(ctx, { name: 'Retro', template: 'wireframe-portfolio' });
     await designCreate.run!(ctx, { name: 'Blank' });
     await designCreate.run!(ctx, { name: 'R', file: 'r.json' });
     expect(seen.map((s) => s.body)).toEqual([
@@ -62,7 +44,7 @@ describe('site create', () => {
         id: 'new-3',
         name: 'Retro',
         source: 'cli',
-        tabs: [{ id: 'new-4', name: 'Board', template: 'wireframe-portfolio', compile: true }],
+        tabs: [{ id: 'new-4', name: 'Retro', template: 'wireframe-portfolio', compile: true }],
       },
       {
         id: 'new-5',
@@ -116,7 +98,7 @@ describe('site create', () => {
   });
 });
 
-describe('site create: style, both sources, several tabs', () => {
+describe('site create: style and both sources, one tab', () => {
   const posted = () => {
     const { seen, route } = recorder((_, __, body) => {
       const b = body as { id: string; name: string; tabs: unknown[] };
@@ -127,17 +109,6 @@ describe('site create: style, both sources, several tabs', () => {
   const files: Record<string, string> = {
     'e.json': '[{"id":"a","type":"text"}]',
     'r.json': '{"replace":{"elements":[],"theme":"ocean","finish":"marker","layout":"preserve"}}',
-    'tabs.json': JSON.stringify([
-      { name: 'Home', template: 'blank-wireframe-browser', elements: [{ id: 'b', type: 'text' }] },
-      { elements: [{ id: 'c', type: 'text' }], theme: 'forest' },
-      { template: 'wireframe-portfolio' },
-      {},
-    ]),
-    'one.json': '{"name":"Solo","elements":[]}',
-    'bad.json': '[{"theme":"nope"}]',
-    'typo.json': '[{"name":"A","tempalte":"wireframe-portfolio"}]',
-    'none.json': '[]',
-    'junk.json': '{',
   };
   const read = { readInput: async (p: string) => files[p]! };
 
@@ -173,54 +144,10 @@ describe('site create: style, both sources, several tabs', () => {
     ]);
   });
 
-  it("makes several tabs from --tabs, checked by create_design's schema", async () => {
-    const { seen, api } = posted();
-    const ctx = contextOf(api, [], [], read);
-    const out = await designCreate.run!(
-      ctx,
-      designCreate.input.parse({ name: 'L', tabs: 'tabs.json', theme: 'ocean', finish: 'sketch' }),
-    );
-    const tabs = (seen[0]!.body as { tabs: { name: string }[] }).tabs;
-    expect(tabs[0]).toEqual({
-      id: 'new-2',
-      name: 'Home',
-      template: 'blank-wireframe-browser',
-      elements: [{ id: 'b', type: 'text' }],
-      theme: 'ocean',
-      finish: 'sketch',
-      compile: true,
-    });
-    expect(tabs[1]).toMatchObject({ name: 'Tab 2', theme: 'forest', compile: true });
-    expect(tabs[2]!.name).not.toBe('Tab 3');
-    expect(tabs[3]).toMatchObject({ name: 'Tab 4', elements: [] });
-    expect(out.text).toContain('· 4 tabs ·');
-    await designCreate.run!(ctx, { name: 'S', tabs: 'one.json' });
-    expect((seen[1]!.body as { tabs: unknown[] }).tabs).toEqual([
-      { id: 'new-7', name: 'Solo', elements: [], compile: true },
-    ]);
-  });
-
-  it('refuses --tabs beside -f, --template or --tab, and a file that is not JSON or not tabs', async () => {
-    const ctx = contextOf(fakeApi({}), [], [], read);
-    const refused = (input: Parameters<NonNullable<typeof designCreate.run>>[1]) =>
-      designCreate.run!(ctx, input).catch((e: unknown) => e);
-    expect(await refused({ name: 'S', tabs: 'tabs.json', tab: 'X' })).toMatchObject({
-      code: 'usage',
-      message: 'give --tabs, or -f, --template and --tab, not both',
-    });
-    expect(await refused({ name: 'S', tabs: 'junk.json' })).toMatchObject({
-      message: '--tabs is not JSON',
-    });
-    expect(await refused({ name: 'S', tabs: 'bad.json' })).toMatchObject({
-      code: 'invalid_value',
-      message: expect.stringMatching(/^--tabs 0\.theme: /),
-    });
-    expect(await refused({ name: 'S', tabs: 'typo.json' })).toMatchObject({
-      message: expect.stringMatching(/^--tabs tab 1: unknown key "tempalte"; a tab takes name, /),
-    });
-    expect(await refused({ name: 'S', tabs: 'none.json' })).toMatchObject({
-      message: expect.stringMatching(/^--tabs: /),
-    });
+  // A site has one tab (docs/specs/015-api/cli.md "One tab"): no --tab, no --tabs.
+  it('takes no --tab and no --tabs', () => {
+    expect(Object.keys(designCreate.input.shape)).not.toContain('tab');
+    expect(Object.keys(designCreate.input.shape)).not.toContain('tabs');
   });
 });
 
@@ -336,104 +263,5 @@ describe('site rename, share, rm and restore', () => {
       hint: 'livesite site ls --trash',
     });
     expect(designRestore.quiet!({ id: 'x', text: '' })).toEqual(['x']);
-  });
-});
-
-describe('tab add, rename and rm', () => {
-  it('adds a tab as a replace changeset on a new id, based on revision 0', async () => {
-    const { seen, route } = recorder(() =>
-      Response.json(
-        written(
-          `+ n1  square "A"\nrev 0→1 · cs_1 · lint clean · revert: livesite changeset revert ${DOC_A} cs_1`,
-        ),
-      ),
-    );
-    const api = fakeApi({
-      ...library,
-      ...tabsOfA,
-      [`/designs/${DOC_A}/tabs/new-1/changesets`]: route,
-    });
-    const out = await tabAdd.run!(
-      contextOf(api),
-      tabAdd.input.parse({
-        site: 'Auth flow',
-        name: 'Board',
-        template: 'wireframe-portfolio',
-        summary: 'Board',
-      }),
-    );
-    expect(seen[0]!.body).toEqual({
-      replace: { template: 'wireframe-portfolio', name: 'Board' },
-      base: { rev: 0 },
-      summary: 'Board',
-    });
-    // Named first, and undone by tab rm: a revert would take its elements and leave the tab.
-    expect(tabAdd.text!(out)).toEqual([
-      `+ tab new-1 "Board"\n+ n1  square "A"\nrev 0→1 · cs_1 · lint clean · undo: livesite tab rm ${DOC_A} new-1`,
-    ]);
-    expect(tabAdd.quiet!(out)).toEqual(['cs_1']);
-    expect(tabAdd.quiet!({ ...out, changeset: null })).toEqual([]);
-  });
-
-  it("fills a new tab from a file, the flags winning over the file's theme, finish and layout", async () => {
-    const { seen, route } = recorder(() => Response.json(written('rev 0→1 · cs_1 · lint clean')));
-    const api = fakeApi({
-      ...library,
-      ...tabsOfA,
-      [`/designs/${DOC_A}/tabs/new-1/changesets`]: route,
-    });
-    const files: Record<string, string> = {
-      'r.json': '{"replace":{"elements":[],"theme":"ocean","finish":"marker","layout":"auto"}}',
-    };
-    const ctx = contextOf(api, [], [], { readInput: async (p) => files[p]! });
-    await tabAdd.run!(
-      ctx,
-      tabAdd.input.parse({
-        site: 'Auth flow',
-        name: 'B',
-        file: 'r.json',
-        finish: 'sketch',
-        layout: 'preserve',
-      }),
-    );
-    expect(seen[0]!.body).toMatchObject({
-      replace: { elements: [], theme: 'ocean', finish: 'sketch', layout: 'preserve', name: 'B' },
-    });
-    expect(
-      await tabAdd.run!(
-        ctx,
-        tabAdd.input.parse({
-          site: 'Auth flow',
-          name: 'B',
-          file: 'r.json',
-          template: 'blank-wireframe-browser',
-        }),
-      ).catch((e: unknown) => e),
-    ).toMatchObject({ code: 'usage', message: 'give -f or --template, not both' });
-  });
-
-  it('renames through the name route and deletes through the tab route', async () => {
-    const { seen, route } = recorder((_, method) =>
-      method === 'PUT' ? Response.json({ tab: { name: 'Summary' } }) : undefined,
-    );
-    const api = fakeApi({
-      ...library,
-      ...tabsOfA,
-      [`/designs/${DOC_A}/tabs/tab-one-0000/name`]: route,
-      [`/designs/${DOC_A}/tabs/tab-two-0000`]: route,
-    });
-    const renamed = await tabRename.run!(contextOf(api), {
-      site: 'Auth flow',
-      tab: 'Overview',
-      name: 'Summary',
-    });
-    expect(tabRename.text!(renamed)).toEqual(['~ tab tab-one-0000 "Overview"→"Summary"']);
-    const removed = await tabRm.run!(contextOf(api), { site: 'Auth flow', tab: 'Details' });
-    expect(tabRm.text!(removed)).toEqual(['- tab tab-two-0000 "Details"']);
-    expect(tabRm.quiet!(removed)).toEqual(['tab-two-0000']);
-    expect(seen.map((s) => `${s.method} ${s.path}`)).toEqual([
-      `PUT /designs/${DOC_A}/tabs/tab-one-0000/name`,
-      `DELETE /designs/${DOC_A}/tabs/tab-two-0000`,
-    ]);
   });
 });

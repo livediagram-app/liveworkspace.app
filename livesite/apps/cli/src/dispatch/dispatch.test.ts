@@ -66,6 +66,26 @@ describe('route', () => {
     });
     expect(failureOf(() => route(['tab', 'zzzzzz']))).not.toHaveProperty('lines');
   });
+
+  // A site has one tab (docs/specs/015-api/cli.md "One tab"): the fork's tab verbs are refused in their own words.
+  it('refuses a tab verb a site no longer has, saying what to run instead', () => {
+    expect(failureOf(() => route(['tab', 'add', 'Auth flow', 'Board']))).toEqual({
+      exit: 2,
+      code: 'usage',
+      message:
+        'A livesite site has one page tree in one tab; add a page with livesite page set instead.',
+      hint: 'livesite page --help',
+    });
+    for (const word of ['rename', 'rm', 'folder'])
+      expect(
+        failureOf(() => route(['tab', word])),
+        word,
+      ).toMatchObject({
+        exit: 2,
+        code: 'usage',
+        message: expect.stringMatching(/^A livesite site has one page tree in one tab/),
+      });
+  });
 });
 
 describe('fieldsOf', () => {

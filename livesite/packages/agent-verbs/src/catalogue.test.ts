@@ -5,6 +5,7 @@ import {
   countedVerbs,
   RESOURCE_ALIASES,
   RESOURCES,
+  RETIRED_VERBS,
   TOP_LEVEL,
   VERBS,
   verbById,
@@ -106,6 +107,19 @@ describe('the catalogue', () => {
     ]);
   });
 
+  // A site has one tab (docs/specs/015-api/cli.md "One tab"): the fork's tab verbs are gone, each answered in words.
+  it('has no verb that makes, renames, files or deletes a tab, and words each one it had', () => {
+    expect(Object.keys(RETIRED_VERBS)).toEqual(['tab.add', 'tab.rename', 'tab.rm', 'tab.folder']);
+    for (const id of Object.keys(RETIRED_VERBS)) expect(verbById(id), id).toBeUndefined();
+    expect(RETIRED_VERBS['tab.add']).toEqual({
+      message:
+        'A livesite site has one page tree in one tab; add a page with livesite page set instead.',
+      hint: 'livesite page --help',
+    });
+    for (const { message } of Object.values(RETIRED_VERBS))
+      expect(message).toMatch(/^A livesite site has one page tree in one tab/);
+  });
+
   it('groups verbs under their resource and finds them by id', () => {
     expect(verbsOf('tab').map((v) => v.id)).toEqual([
       'tab.ls',
@@ -113,11 +127,7 @@ describe('the catalogue', () => {
       'tab.lint',
       'tab.render',
       'tab.diff',
-      'tab.add',
-      'tab.rename',
       'tab.style',
-      'tab.folder',
-      'tab.rm',
     ]);
     expect(Object.values(COMMAND_ALIASES).every((id) => verbById(id))).toBe(true);
     expect(verbById('nope')).toBeUndefined();

@@ -6,7 +6,9 @@
 // its own to 101,100 when update_design's rev and find_designs' count were reworded; livesite, without model
 // pages, stays well within 101,000 after the same rewording. Raised to 104,000 for the site tools (change_site and
 // publish_site, the site view and create_design's site; docs/specs/024-agents/site-for-agents.md): 103,680 after
-// folding change_site's per-op fields into one line on its op rather than a field each.
+// folding change_site's per-op fields into one line on its op rather than a field each. Lowered to 91,000 when a
+// site became one tab (§4.3a): add_tab and change_tabs left the list, and rename_design and delete_design their tabId,
+// 90,468 after.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -17,7 +19,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 104_000;
+export const TOOL_LIST_BUDGET_BYTES = 91_000;
 const SCHEMA_RESOURCE = 'livesite://schema/elements';
 
 type Listed = {
@@ -44,7 +46,7 @@ describe('tools/list size', () => {
 
   it('carries the element format on each tool that takes elements, pointing at the resource for the rest', async () => {
     const { listedTools } = await listed();
-    for (const name of ['create_design', 'add_tab', 'update_design']) {
+    for (const name of ['create_design', 'update_design']) {
       const tool = listedTools.find((t) => t.name === name);
       expect(tool, name).toBeDefined();
       const text = JSON.stringify(tool!.inputSchema);

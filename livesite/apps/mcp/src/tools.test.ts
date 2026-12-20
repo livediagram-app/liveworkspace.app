@@ -206,16 +206,14 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('registerTools', () => {
-  it('registers the twenty-nine documented tools, each with a description', () => {
+  it('registers the twenty-seven documented tools, each with a description', () => {
     const { registered } = harness();
     expect(registered.map((r) => r.name).sort()).toEqual([
-      'add_tab',
       'archive_design',
       'change_components',
       'change_pages',
       'change_rules',
       'change_site',
-      'change_tabs',
       'change_threads',
       'create_design',
       'delete_design',
@@ -522,41 +520,26 @@ describe('the Trash tools', () => {
 
   it('delete_design has no permanent option, and ignores one sent anyway', async () => {
     const { calls, tool } = trashHarness();
-    expect(Object.keys(deleteDesignShape)).toEqual(['designId', 'tabId']);
+    expect(Object.keys(deleteDesignShape)).toEqual(['designId']);
     await tool('delete_design').handler({ designId: 'd_1', permanent: true }, AUTHED);
     expect(calls).toEqual(['DELETE /api/designs/d_1']);
     expect(tool('delete_design').config.description).toContain('restore_design');
   });
 
-  it('delete_design still deletes one tab outright', async () => {
-    const { calls, tool } = trashHarness();
-    await tool('delete_design').handler({ designId: 'd_1', tabId: 't_1' }, AUTHED);
-    expect(calls).toEqual(['DELETE /api/designs/d_1/tabs/t_1']);
-  });
-
   // mcp-server.md §4.9b and §4.18: an archived design and a read-only token are refused in the shared words,
-  // never as the last tab's 409 or a Viewer's 403.
+  // never as a Viewer's 403.
   it('delete_design words a refusal the api names by its code', async () => {
     const textOf = (result: unknown) =>
       (result as { isError?: boolean; content: { text: string }[] }).content[0]!.text;
     const archived = trashHarness(() => Response.json({ error: 'archived' }, { status: 409 }));
-    const tab = await archived
-      .tool('delete_design')
-      .handler({ designId: 'd_1', tabId: 't_1' }, AUTHED);
-    expect(textOf(tab)).toContain('unarchive_design');
-    expect(textOf(tab)).not.toContain('last one');
+    const site = await archived.tool('delete_design').handler({ designId: 'd_1' }, AUTHED);
+    expect(textOf(site)).toContain('unarchive_design');
     const readOnly = trashHarness(() =>
       Response.json({ error: 'read_only_token' }, { status: 403 }),
     );
     const doc = await readOnly.tool('delete_design').handler({ designId: 'd_1' }, AUTHED);
     expect(textOf(doc)).toContain('read-only');
     expect(textOf(doc)).not.toContain('You may view this');
-    // The last tab's own 409 keeps its words.
-    const last = trashHarness(() => Response.json({ error: 'last_tab' }, { status: 409 }));
-    const kept = await last
-      .tool('delete_design')
-      .handler({ designId: 'd_1', tabId: 't_1' }, AUTHED);
-    expect(textOf(kept)).toContain('last one');
   });
 
   it('list_trash lists what the user may restore', async () => {
