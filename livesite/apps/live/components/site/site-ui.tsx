@@ -3,7 +3,7 @@
 // and the panel shell, built from the toolbar surface and the phone drawer every editor uses, so the site's panels
 // look and behave as the other editors' do (a floating card on a desktop, a bottom sheet on a phone).
 import type { ReactNode } from 'react';
-import { HoverCard } from '@livesite/ui';
+import { CountBadge, HoverCard } from '@livesite/ui';
 import { HeaderCloseWell } from '@liveworkspace/ui';
 import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/PhoneDrawer';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
@@ -21,6 +21,7 @@ export function ToolButton({
   onClick,
   disabled = false,
   testId,
+  badge,
 }: {
   label: string;
   description: string;
@@ -30,6 +31,8 @@ export function ToolButton({
   onClick: () => void;
   disabled?: boolean;
   testId?: string;
+  /** A count beside the label (counts.md): a Participant's open threads on Comment. */
+  badge?: number | undefined;
 }) {
   return (
     <HoverCard title={label} description={description}>
@@ -46,6 +49,7 @@ export function ToolButton({
       >
         {icon}
         {showLabel ? <span className="text-optical-line whitespace-nowrap">{label}</span> : null}
+        {showLabel && badge ? <CountBadge count={badge} tone="brand" /> : null}
       </button>
     </HoverCard>
   );

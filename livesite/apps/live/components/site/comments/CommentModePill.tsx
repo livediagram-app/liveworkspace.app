@@ -24,7 +24,7 @@ export function CommentModePill() {
         type="button"
         aria-label="Stop commenting"
         onClick={() => setSiteEditor({ commenting: false })}
-        className="touch-target-y flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+        className="touch-target-y relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
       >
         <CloseIcon size={12} />
       </button>
