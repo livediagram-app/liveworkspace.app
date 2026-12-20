@@ -16,10 +16,14 @@ import {
   type ItemTabTrigger,
 } from '@liveworkspace/automations/item';
 import type { ComponentType } from 'react';
-import { TextInput } from '@liveworkspace/ui';
 import type { TriggerPanelProps } from '../../kit';
 import { IncomingWebhookPanel } from '../../step-panels/IncomingWebhookPanel';
-import { PanelField, PanelNote, PanelSelect } from '../../step-panels/panel-parts';
+import {
+  PanelField,
+  PanelNote,
+  PanelSelect,
+  WholeNumberInput,
+} from '../../step-panels/panel-parts';
 import { AtField, TimeZoneNote } from '../../step-panels/ScheduledPanel';
 import type { ItemUiOutline } from '../types';
 import { TabSelect, withTab } from './panel-bits';
@@ -84,22 +88,14 @@ export function NotEditedPanel({ trigger, onChange, timeZone }: Props<ItemNotEdi
         hint={`1 to ${NOT_EDITED_DAYS_MAX}. It starts once each time it goes this long untouched, not daily while it stays untouched.`}
       >
         {(id, hintId) => (
-          <TextInput
+          <WholeNumberInput
             compact
             id={id}
             hintId={hintId}
-            type="number"
-            inputMode="numeric"
-            step={1}
             min={1}
             max={NOT_EDITED_DAYS_MAX}
             value={trigger.days}
-            onChange={(e) =>
-              onChange({
-                ...trigger,
-                days: wholeWithin(e.target.value, 1, NOT_EDITED_DAYS_MAX, 1),
-              })
-            }
+            onValue={(days) => onChange({ ...trigger, days })}
             className="w-28"
           />
         )}

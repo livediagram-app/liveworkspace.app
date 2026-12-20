@@ -143,8 +143,14 @@ describe('the triggers’ panels', () => {
     const days = screen.getByRole('spinbutton', { name: 'Days' });
     fireEvent.change(days, { target: { value: '900' } });
     expect(onChange).toHaveBeenLastCalledWith({ kind: 'not_edited', days: 365, at: '09:00' });
+    // A cleared field stays clear to type into (no 1 under the caret) and passes nothing on; it reads the days again
+    // when left.
+    onChange.mockClear();
     fireEvent.change(days, { target: { value: '' } });
-    expect(onChange).toHaveBeenLastCalledWith({ kind: 'not_edited', days: 1, at: '09:00' });
+    expect((days as HTMLInputElement).value).toBe('');
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.blur(days);
+    expect((days as HTMLInputElement).value).toBe('30');
     fireEvent.change(select('At'), { target: { value: '17:15' } });
     expect(onChange).toHaveBeenLastCalledWith({ kind: 'not_edited', days: 30, at: '17:15' });
     expect(

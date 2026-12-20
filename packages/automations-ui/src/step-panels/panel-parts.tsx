@@ -5,7 +5,15 @@
 // choice, and the select every single pick uses. Real labels and buttons throughout, so each is keyboard reachable.
 
 import { useId, type ReactNode } from 'react';
-import { Button, CheckIcon, Select, TextInput, type SelectProps } from '@liveworkspace/ui';
+import {
+  Button,
+  CheckIcon,
+  Select,
+  TextInput,
+  type SelectProps,
+  type TextInputProps,
+} from '@liveworkspace/ui';
+import { useFollowingDraft } from '@liveworkspace/workbench/hooks/ui/useFollowingDraft';
 import { Callout } from '@liveworkspace/ui/callout';
 import { useAutomationsKit } from '../kit-context';
 
@@ -197,19 +205,62 @@ export function TodayShift({
       hint="Days from the day the rule runs: 0 is today, -1 yesterday, 7 a week on."
     >
       {(id) => (
-        <TextInput
+        <WholeNumberInput
           compact
           id={id}
-          type="number"
-          step={1}
           min={-365}
           max={365}
           value={days}
-          onChange={(e) => onChange(Math.trunc(Number(e.target.value) || 0))}
+          onValue={onChange}
           className="w-28"
         />
       )}
     </PanelField>
+  );
+}
+
+/**
+ * A whole-number field that keeps what is typed as text and passes on only a whole number, held within `min` and
+ * `max`. A number field reads a lone minus, or a cleared field, as empty: turned straight into a number, that put the
+ * fallback under the caret, so a negative could only be typed digits first and a cleared field never stayed clear.
+ * On blur the text goes back to the value; it follows the value when that changes elsewhere.
+ */
+export function WholeNumberInput({
+  value,
+  min,
+  max,
+  onValue,
+  onBlur,
+  ...rest
+}: Omit<TextInputProps, 'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max'> & {
+  value: number;
+  min: number;
+  max: number;
+  onValue: (value: number) => void;
+}) {
+  const [text, setText] = useFollowingDraft<number, string>(value, String);
+  return (
+    <TextInput
+      {...rest}
+      type="number"
+      inputMode="numeric"
+      step={1}
+      min={min}
+      max={max}
+      value={text}
+      onChange={(e) => {
+        const raw = e.target.value;
+        setText(raw);
+        const n = Math.trunc(Number(raw));
+        if (raw.trim() === '' || !Number.isFinite(n)) return;
+        const held = Math.min(max, Math.max(min, n));
+        if (held !== value) onValue(held);
+      }}
+      onBlur={(e) => {
+        setText(String(value));
+        onBlur?.(e);
+      }}
+    />
   );
 }
 
