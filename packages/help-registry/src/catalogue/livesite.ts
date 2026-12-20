@@ -104,7 +104,7 @@ export const categories: Category[] = [
     slug: 'user-interface',
     title: 'User Interface',
     description:
-      'Get your bearings in the editor: the panels, toolbar, context menus, the Map, zoom and tab bars, and quick controls.',
+      'Get your bearings in the editor: the Pages sidebar, the site toolbar, the right panel, menus, zoom, Style and quick controls.',
     articleCount: 9,
     kind: 'feature',
   },
