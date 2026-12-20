@@ -535,7 +535,7 @@ function SectionList({
             >
               <span
                 aria-hidden
-                className={`flex shrink-0 items-center justify-center [&>svg]:size-3.5 ${on ? 'text-brand-600 dark:text-brand-300' : 'text-slate-400'}`}
+                className={`flex shrink-0 items-center justify-center [&>svg]:size-3.5 ${on ? 'text-brand-700 dark:text-brand-300' : 'text-slate-400'}`}
                 style={{ width: GLYPH_PX }}
               >
                 {kindGlyph(LIBRARY_KINDS.find((k) => k.kind === section.kind)?.icon ?? 'layers')}
