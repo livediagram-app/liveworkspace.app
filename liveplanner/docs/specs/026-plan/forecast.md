@@ -52,8 +52,10 @@ Two questions, one at a time, picked with a segmented switch: **When** and **How
 
 - **When will it be done**: 10,000 runs, each drawing sample weeks until the remaining cards are finished; the week each
   run ends in is when it finished. The answer reads "**85% likely by 12 Feb**" (the strong line) and "50% likely by
-  28 Jan", the day being the end of that week counted from today, in the person's own date style ("12 Feb", with the
-  year when it is not this year). A run that has not finished in 520 weeks (10 years) stops there; when more than 15% of
+  28 Jan", the day being the end of that week counted from today, in the person's own date style, as a card's dates read
+  ([date-fields.md "Showing a date"](../004-interface-design/date-fields.md#showing-a-date)): "12 Feb" in the UK and
+  "Feb 12" in the US, with the year when it is not this year ("3 Mar 2028", "Mar 3, 2028"). Every date Forecast writes
+  (the answers, the chart's foot, its bars' names, the How Many line and the widget's summary) reads this way. A run that has not finished in 520 weeks (10 years) stops there; when more than 15% of
   runs stop there, the 85% line reads "More than 10 years at this pace".
 - **The likelihood chart** under it: a bar for each week from today to the week 95% of runs had finished by, its height
   how likely the work is done by that week's end (0 to 100%), the 50% and 85% weeks marked by dashed lines named "50%"

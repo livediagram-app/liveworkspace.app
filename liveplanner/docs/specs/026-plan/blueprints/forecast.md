@@ -56,6 +56,9 @@ board?: string; project?: string; question?: 'when' | 'how-many'; by?: string }`
   `usePlanFlow(itemsScope, window, flowVersionOf(items))`, then the run. `ForecastAnswerBody.tsx` draws every state.
 - `useForecastRun.ts`: the answer for inputs, kept in a module cache keyed by the seed (32 entries, oldest dropped),
   worked in `FORECAST_SLICE` slices with a `setTimeout(0)` yield between, abandoned when the inputs change.
+- `forecast-words.ts`: `forecastDayLabel(day, todayDay)` names every date Forecast writes through `dayLabel` from
+  `@liveplanner/items` (the viewer's locale, one cached formatter per style): `short` this year, `medium` with the year
+  otherwise. The answers, `likelihoodLabel`, the chart's foot and the widget's summary all go through it.
 - `ForecastChart.tsx`: an svg of bars (hidden from a screen reader) inside a focusable group named by the answer, with
   arrow keys, a polite live region and an `sr-only` list of every week.
 - `apps/editor/components/plan/views/ForecastView.tsx`: the widget, reading its settings, the same inputs, run and chart, in
