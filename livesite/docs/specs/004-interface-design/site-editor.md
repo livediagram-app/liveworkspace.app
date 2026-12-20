@@ -24,7 +24,10 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 - A double press on words (a text, a button, a link) types into them in place; Enter (Shift+Enter for a new line in
   a paragraph) or a press elsewhere keeps them, Escape puts them back. Words are the page's at every breakpoint.
 - The page's header and footer are the site's: drawn on every page, edited once.
-- Zoom, pan, Fit, comments and live cursors are the canvas's as on every tab. Fit frames the current page's row.
+- Zoom, pan, Fit, comments and live cursors are the canvas's as on every tab. Fit frames the current page's row,
+  wherever it is asked for: the zoom menu, Shift+1, the command palette's Fit to Screen and the split view's seam.
+- Export draws the site's pages, not the canvas: each page at Desktop, Tablet or Phone as PNG or PDF, the same render
+  the frames draw ([Exporting a site](../020-import-export/site-export.md)).
 - Performance: a frame patches only the sections whose HTML changed; a section's render is cached on its object, so
   an edit renders one section and a theme change renders none (the theme is CSS variables). Each section render is
   measured as `livesite:render-section`.

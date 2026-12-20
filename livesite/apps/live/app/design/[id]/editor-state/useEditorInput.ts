@@ -31,6 +31,7 @@ import type { EditorHistory } from './useEditorUndoState';
 import type { EditorTabs } from './useEditorTabs';
 import type { EditorElements } from './useEditorElements';
 import type { EditorStyle } from './useEditorStyle';
+import { siteFitRef } from '@/components/site/site-view';
 
 // Pointer, keyboard and clipboard: element links, selection editing, canvas accessibility, the nudge, the drag
 // state machine, copy and paste, Zen mode and the global keyboard shortcuts.
@@ -452,8 +453,12 @@ export function useEditorInput({
     },
     onBringToFront: bringSelectedToFront,
     onSendToBack: sendSelectedToBack,
-    // Fit frames the page you are nearest, not the whole tab.
-    onFitToScreen: pagesMode.fitPageInView,
+    // Fit frames the page you are nearest, not the whole tab; a site tab frames its current page's row with the
+    // site's Fit, as the zoom menu does (site-editor.md "The canvas").
+    onFitToScreen: () => {
+      if (activeTab.site && siteFitRef.current) siteFitRef.current();
+      else pagesMode.fitPageInView();
+    },
     onDeselect: () => {
       setSelectedId(null);
       setMultiSelectedIds(new Set());

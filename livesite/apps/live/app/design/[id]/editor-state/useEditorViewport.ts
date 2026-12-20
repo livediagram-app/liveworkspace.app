@@ -165,6 +165,14 @@ export function useEditorViewport({
     skipFitForTabRef: skipTabFitRef,
   });
 
+  // Every Fit the editor offers (the zoom menu, Shift+1, the command palette, the split seam) frames a site tab's
+  // current page row with the site's own Fit (site-editor.md "The canvas"): a site tab has no elements to fit.
+  const site = !!activeTab.site;
+  const fitView = useCallback(() => {
+    if (site && siteFitRef.current) siteFitRef.current();
+    else fitToScreen();
+  }, [site, fitToScreen]);
+
   return {
     viewport,
     setViewportOffset,
@@ -174,7 +182,7 @@ export function useEditorViewport({
     canvasMainRef,
     getViewportCenter,
     getViewportCanvasRect,
-    fitToScreen,
+    fitToScreen: fitView,
     scrollIntoView,
     followMe,
     skipTabFitRef,
