@@ -28,6 +28,8 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
               { gap: 'xl', align: 'center' },
               [nav(), button(c.buttons?.[0], 'primary')],
               'Actions',
+              // On a phone the menu and the button sit side by side, never stacked under each other.
+              { phone: { direction: 'row', gap: 'sm' } },
             ),
           ],
           'Bar',
@@ -67,6 +69,7 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
                 { gap: 'xl', align: 'center' },
                 [nav(), button(c.buttons?.[0], 'primary')],
                 'Actions',
+                { phone: { direction: 'row', gap: 'sm' } },
               ),
             ],
             'Bar',
