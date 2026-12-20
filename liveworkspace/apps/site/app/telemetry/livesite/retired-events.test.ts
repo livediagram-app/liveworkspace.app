@@ -9,6 +9,29 @@ const dropRetiredEvents = (summary: TelemetrySummary) => dropRetired(summary, is
 // reach a chart.
 
 describe('isRetiredEvent', () => {
+  it("retires the fork's Settings rows a site tab has nothing for, not the ones it keeps", () => {
+    for (const type of [
+      'AlignmentGuidesOn',
+      'AutoRebindOff',
+      'QuickAddHoverOn',
+      'MinimapOff',
+      'MapDimOn',
+    ])
+      expect(isRetiredEvent('UI', 'Toggled', type), type).toBe(true);
+    for (const type of ['HighlightPeerChangesOn', 'QuickStylePanelOff', 'PagesTourSeenOff'])
+      expect(isRetiredEvent('UI', 'Toggled', type), type).toBe(true);
+    expect(isRetiredEvent('UI', 'Changed', 'ElementIndicatorsFooter')).toBe(true);
+    expect(isRetiredEvent('UI', 'Changed', 'MapSizeTall')).toBe(true);
+    for (const type of [
+      'MiddleMousePanOn',
+      'CollaboratePanelOff',
+      'HideCursorsOn',
+      'SuggestionsOn',
+    ])
+      expect(isRetiredEvent('UI', 'Toggled', type), type).toBe(false);
+    expect(isRetiredEvent('UI', 'Changed', 'ContentsPlacementSidebar')).toBe(false);
+  });
+
   it("retires Home's Landing and Nav arrivals, whose charts went, not the first-run Home", () => {
     expect(isRetiredEvent('Home', 'Opened', 'Landing')).toBe(true);
     expect(isRetiredEvent('Home', 'Opened', 'Nav')).toBe(true);
@@ -186,7 +209,7 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('UI', 'Toggled', 'HiddenLayersExport')).toBe(true);
     expect(isRetiredEvent('Layer', 'Renamed', 'Adopted')).toBe(false);
     expect(isRetiredEvent('UI', 'Toggled', 'PatternExport')).toBe(false);
-    expect(isRetiredEvent('UI', 'Toggled', 'MapDimOn')).toBe(false);
+    expect(isRetiredEvent('UI', 'Toggled', 'HideCursorsOn')).toBe(false);
     expect(isRetiredEvent('UI', 'Toggled', 'CollaboratePanelOff')).toBe(false);
   });
 

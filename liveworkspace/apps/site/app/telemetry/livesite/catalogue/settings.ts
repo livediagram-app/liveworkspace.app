@@ -44,37 +44,12 @@ const settingsStack = (title: string, blurb: string, members: Metric[]): MetricS
   rising: 'neutral',
 });
 
+// A site tab's Settings has no Editor rows (livesite's settings-catalogue.ts); the fork's Pages-mode Contents still
+// sends its placement from its own dock button, so those two charts stay.
 export const EDITOR_SETTINGS = settingsStack(
   'Editor Settings',
-  'How the canvas behaves while you draw.',
+  "Pages mode's Contents, docked or minimised, from its own button.",
   [
-    toggle(
-      'UI',
-      'QuickAddHoverOn',
-      'QuickAddHoverOff',
-      'Quick-Add on Hover',
-      'Hover handles that add a connected shape.',
-    ),
-    changed('ElementIndicators', 'Element Indicators', 'Top icons, a Footer row, or Off.'),
-    changed(
-      'UnusedImages',
-      'When I Delete an Unused Image',
-      'Ask Every Time, Always Delete or Always Keep.',
-    ),
-    toggle(
-      'UI',
-      'AlignmentGuidesOn',
-      'AlignmentGuidesOff',
-      'Alignment Guides',
-      'Snap guides while dragging.',
-    ),
-    toggle(
-      'UI',
-      'AutoRebindOn',
-      'AutoRebindOff',
-      'Auto-Attach Arrows',
-      'Arrows re-attaching to the nearest shape.',
-    ),
     changed(
       'ContentsPlacement',
       'Contents Placement',
@@ -98,7 +73,6 @@ export const APPEARANCE_SETTINGS = settingsStack('Appearance Settings', 'How the
     rising: 'neutral',
   },
   changed('PanelLayout', 'Panel Layout', 'Floating or Toolbar chrome. No longer recorded.'),
-  toggle('UI', 'MinimapOn', 'MinimapOff', 'Show Minimap', 'The minimap in the corner.'),
   toggle(
     'UI',
     'AutoOpenExplorerOn',
@@ -160,17 +134,6 @@ export const KEYBOARD_SETTINGS = settingsStack(
   ],
 );
 
-export const PANELS_SETTINGS = settingsStack('Panels Settings', 'What the minimap shows.', [
-  toggle(
-    'UI',
-    'MapDimOn',
-    'MapDimOff',
-    'Dim Outside the View',
-    'The minimap dimming what is off screen.',
-  ),
-  changed('MapSize', 'Minimap Size', 'Short, Medium or Tall.'),
-]);
-
 export const COLLABORATE_SETTINGS = settingsStack(
   'Collaborate Settings',
   'The Collaborate panel and seeing other people\u2019s cursors.',
@@ -188,20 +151,6 @@ export const COLLABORATE_SETTINGS = settingsStack(
       'HideCursorsOff',
       'Hide Participant Cursors',
       'Other people\u2019s cursors hidden or shown, for this device.',
-    ),
-    toggle(
-      'UI',
-      'HighlightPeerChangesOn',
-      'HighlightPeerChangesOff',
-      'Highlight Others\u2019 Changes',
-      'Other people\u2019s and agents\u2019 changes highlighted where they land, or not.',
-    ),
-    toggle(
-      'UI',
-      'QuickStylePanelOn',
-      'QuickStylePanelOff',
-      'Quick Style Panel',
-      'The Quick Style panel switched on or off.',
     ),
   ],
 );
@@ -276,8 +225,8 @@ export const ACCESSIBILITY_SETTINGS = settingsStack('Accessibility Settings', 'M
 // The tours, a Settings category of their own since October 2026 (Accessibility's Onboarding
 // Tutorials before). Each switch's tokens track its PREFERENCE, so switching a tour on is `…SeenOff`.
 export const TOURS_SETTINGS = settingsStack(
-  'Tours Settings',
-  'The Pages and element tours switched back on or off.',
+  'Getting Started Settings',
+  'Suggest Other Apps switched on or off. A site tab has no tours, so their switches are gone.',
   [
     // Suggest Other Apps (liveworkspace/docs/specs/016-notifications/suggestions.md), the same switch in every app.
     toggle(
@@ -287,31 +236,6 @@ export const TOURS_SETTINGS = settingsStack(
       'Suggest Other Apps',
       'Every app\u2019s suggestions switched on or off at once.',
     ),
-    toggle(
-      'UI',
-      'PagesTourSeenOff',
-      'PagesTourSeenOn',
-      'Pages Tours',
-      'Every Pages tour switched back on or off at once.',
-    ),
-    toggle(
-      'UI',
-      'WireframeTourSeenOff',
-      'WireframeTourSeenOn',
-      'Wireframe Tour',
-      "The Pages tour's wireframe track switched back on or off.",
-    ),
-    // Every other tour's switch: the Show Me tours' own (one over them all, one per toured kind) and any tour
-    // of a single element, so a switch with no chart of its own above still counts.
-    {
-      category: 'UI',
-      action: 'Toggled',
-      typeIn: (type) =>
-        /^(?!(?:Pages|Wireframe)Tour)[A-Z][A-Za-z]*Tours?Seen(On|Off)$/.test(type ?? ''),
-      title: 'Show Me Tours',
-      blurb: 'The Show Me tours switched back on or off, all at once or one element\u2019s.',
-      rising: 'neutral',
-    },
   ],
 );
 
@@ -334,7 +258,6 @@ export const SETTINGS_STACKS: readonly MetricStack[] = [
   APPEARANCE_SETTINGS,
   CONTROLS_SETTINGS,
   KEYBOARD_SETTINGS,
-  PANELS_SETTINGS,
   COLLABORATE_SETTINGS,
   NOTIFICATION_SETTINGS,
   ACCESSIBILITY_SETTINGS,

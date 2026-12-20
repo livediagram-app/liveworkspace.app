@@ -204,7 +204,33 @@ const HIGHLIGHTER_SETTINGS_UI = new Set(['Changed|HighlighterColour', 'Changed|H
 // already in a design still counts as Element·Added·TechIcon when it is pasted or duplicated.
 const TECHNOLOGY_CATEGORY_UI = new Set(['Searched|TechSearch', 'Opened|TechGroup']);
 
+// The fork's Settings rows a site tab has nothing for (removed 2026-12-20, livesite's settings-catalogue.ts: no canvas
+// tools or elements, no Pages-mode Contents, no Map, no Quick Style, no tours): Quick-Add on Hover, Element Indicators,
+// When I Delete an Unused Image, Alignment Guides, Auto-Attach Arrows, Show Minimap, the
+// Map's Dim and Size, Highlight Others' Changes, the Quick Style Panel and the Pages and Wireframe tour switches.
+const SITE_DROPPED_SETTINGS_TOGGLES = new Set(
+  [
+    'QuickAddHover',
+    'AlignmentGuides',
+    'AutoRebind',
+    'Minimap',
+    'MapDim',
+    'HighlightPeerChanges',
+    'QuickStylePanel',
+    'PagesTourSeen',
+    'WireframeTourSeen',
+  ].flatMap((k) => [`Toggled|${k}On`, `Toggled|${k}Off`]),
+);
+const SITE_DROPPED_SETTINGS_CHANGED = /^(?:ElementIndicators|UnusedImages|MapSize)/;
+
+function isRetiredSiteSetting(category: string, action: string, type: string | null): boolean {
+  if (category !== 'UI') return false;
+  if (SITE_DROPPED_SETTINGS_TOGGLES.has(`${action}|${type ?? ''}`)) return true;
+  return action === 'Changed' && SITE_DROPPED_SETTINGS_CHANGED.test(type ?? '');
+}
+
 export function isRetiredEvent(category: string, action: string, type: string | null): boolean {
+  if (isRetiredSiteSetting(category, action, type)) return true;
   if (category === 'UI' && HIGHLIGHTER_SETTINGS_UI.has(`${action}|${type ?? ''}`)) return true;
   if (category === 'UI' && TECHNOLOGY_CATEGORY_UI.has(`${action}|${type ?? ''}`)) return true;
   if (isRetiredExplorerEvent(category, action, type)) return true;
