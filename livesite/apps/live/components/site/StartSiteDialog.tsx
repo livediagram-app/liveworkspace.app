@@ -16,7 +16,9 @@ import {
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
-import { Button, HoverCard, lucideGlyph } from '@livesite/ui';
+import { Button, ButtonContent, HoverCard, buttonClassName, lucideGlyph } from '@livesite/ui';
+import { SITE_AI_WORDS } from '@livesite/api-schema';
+import { useAuthHrefs } from '@/components/chrome/auth-shared';
 import { BrandMark } from '@liveworkspace/brand';
 import { SITE_TEMPLATES, type SiteTemplate } from '@livesite/templates/site';
 import { SITE_DESCRIBE_MAX, siteFromDescription } from '@livesite/templates/site/describe';
@@ -77,6 +79,7 @@ export function StartSiteDialog() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ownerId = useConnectedOwner();
+  const { signInHref } = useAuthHrefs();
   const [wire, setWire] = useState<WireframeChoice>({ design: null, pageId: null });
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
@@ -258,7 +261,20 @@ export function StartSiteDialog() {
               The closest template is rewritten in your words, in the theme that suits it. Pictures
               stay as samples to replace.
             </p>
-            {error ? (
+            {error === SITE_AI_WORDS.needsAccount ? (
+              // A guest (site-ai.md): the words say why, and Sign In comes back to this site.
+              <div
+                role="alert"
+                className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/60"
+              >
+                <p className="text-sm text-slate-700 dark:text-slate-200">
+                  Describing with AI needs an account.
+                </p>
+                <a href={signInHref} className={buttonClassName({ size: 'xs' })}>
+                  <ButtonContent>Sign In</ButtonContent>
+                </a>
+              </div>
+            ) : error ? (
               <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">
                 {error}
               </p>
