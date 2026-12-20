@@ -113,7 +113,6 @@ livedocuments/packages/document/src/element-deltas.ts	liveknowledge/packages/doc
 livedocuments/packages/document/src/element-kind-label.ts	liveknowledge/packages/document/src/element-kind-label.ts
 livedocuments/packages/document/src/element-union.ts	liveknowledge/packages/document/src/element-union.ts
 livedocuments/packages/document/src/label-box.ts	liveknowledge/packages/document/src/label-box.ts
-livedocuments/packages/document/src/layer-operations.ts	liveknowledge/packages/document/src/layer-operations.ts
 livedocuments/packages/document/src/logo-strip-size.ts	liveknowledge/packages/document/src/logo-strip-size.ts
 livedocuments/packages/document/src/logo-strip.ts	liveknowledge/packages/document/src/logo-strip.ts
 livedocuments/packages/document/src/map-geometry-ensure.ts	liveknowledge/packages/document/src/map-geometry-ensure.ts
