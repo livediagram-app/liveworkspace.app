@@ -92,8 +92,19 @@ connected section's **Change Source**.
 - The Design panel shows **From** for a connected section: the source's logo, its name and **Live** in green (a
   failed read: "Couldn't Read" in amber, with the reason and Try Again), then the kind's own choices (the same as
   the sheet's, each written at once), and Edit in, Refresh, Change Source and Disconnect.
-- **Disconnect** takes the link off, one undo step: the section stays, saying it isn't connected, until it is
-  connected again or deleted; the post page stays until removed.
+- **Disconnect** takes the link off, one undo step, and turns the section into an ordinary section of the site holding
+  what it last showed, ready to edit: its id, page, heading and look (background, colours, border, spacing) stay.
+  - **Articles**: the posts it listed as cards (Grid for Latest 3, Grid and Featured and List, Index Rows for List),
+    each with its title, date and author, and first words. Each card keeps a picture frame to fill: an article's
+    pictures stay the article's.
+  - **Docs**: the page tree as links, each top-level page a heading-sized link with the pages under it beneath. A
+    link points nowhere yet (the docs pages went with the source) until the person points it at a page.
+  - **Forms**: a note with the form's heading and words, "Fill it in on its own page.", and a button (the section's
+    words, else the form's, else "Open the Form") to the form's public link in liveplanner (`/form/<code>`).
+  - **Designs**: a gallery of the design's pages by name, each a frame to put a picture in.
+  - A section whose source was never read (or whose read failed) keeps its own words alone.
+  - A toast says so, naming the source ("“Journal” disconnected. Its posts are cards you can edit."), with **Undo**.
+  - The post page stays until removed; with no posts to fill it, a publish leaves it out with a note.
 - A post page (`/journal/[slug]`) draws the section's newest post on the canvas, between the header and the page's
   own sections, where each post goes when published.
 - A read is kept for the page load and shared by every frame and section with the same source. **Refresh** reads

@@ -15,6 +15,7 @@ Code: `apps/live/components/site/connected/`.
 | `connect-draft.ts`        | The sheet's draft (the picked item and its choices) and the link it makes                           |
 | `connected-samples.ts`    | The Section Library tiles' stand-in content                                                         |
 | `connect-actions.ts`      | `connectSection`, `disconnectSection`: pure site edits, one commit each                             |
+| `disconnect.ts`           | `disconnectedSection`: the ordinary section Disconnect leaves, from the last read                   |
 
 - The Section Library's kinds gain the **Connected** group (Articles, Docs, Forms, Designs), each a variant tile drawn
   with sample content; inserting one inserts the section unconnected and opens the sheet aimed at it

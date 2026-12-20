@@ -97,9 +97,10 @@ describe('connectSection', () => {
     const docs: SectionSource = { kind: 'docs', app: 'liveknowledge', itemId: 'kb', name: 'Help' };
     expect(connectSection(site, sectionId, docs)).toBe(site);
     const linked = connectSection(site, sectionId, ARTICLES);
-    const off = disconnectSection(linked, sectionId);
+    const links = { formHref: (code: string) => `https://liveplanner.app/form/${code}` };
+    const off = disconnectSection(linked, sectionId, null, links);
     expect(off.sections.find((s) => s.id === sectionId)!.source).toBeUndefined();
-    expect(disconnectSection(off, sectionId)).toBe(off);
+    expect(disconnectSection(off, sectionId, null, links)).toBe(off);
   });
 });
 
