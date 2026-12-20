@@ -31,28 +31,32 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     kind: 'features',
     label: 'Icon Grid',
     blurb: 'Three to six points in a grid, each with an icon.',
+    // Four across takes the wide width, so each point's title keeps its line.
     build: (c) =>
-      section({ gap: '3xl' }, [
-        intro(c, { measure: 20 }),
-        grid(
-          columnsFor(c.items?.length ?? 0),
-          { gap: '2xl' },
-          (c.items ?? []).map((item) =>
-            stack(
-              { gap: 'md' },
-              [
-                tile(item.icon),
-                stack({ gap: 'xs' }, [
-                  text(SLOTS.itemTitle, item.title, 'h3'),
-                  text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
-                ]),
-              ],
-              SLOTS.item,
+      section(
+        { gap: '3xl', ...(columnsFor(c.items?.length ?? 0) === 4 ? { width: 'wide' } : {}) },
+        [
+          intro(c, { measure: 20 }),
+          grid(
+            columnsFor(c.items?.length ?? 0),
+            { gap: '2xl' },
+            (c.items ?? []).map((item) =>
+              stack(
+                { gap: 'md' },
+                [
+                  tile(item.icon),
+                  stack({ gap: 'xs' }, [
+                    text(SLOTS.itemTitle, item.title, 'h3'),
+                    text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
+                  ]),
+                ],
+                SLOTS.item,
+              ),
             ),
+            SLOTS.items,
           ),
-          SLOTS.items,
-        ),
-      ]),
+        ],
+      ),
   },
   {
     id: 'features.list',
@@ -165,18 +169,27 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     id: 'features.bento',
     kind: 'features',
     label: 'Bento',
-    blurb: 'Points as tiles of mixed widths, the first with a picture.',
+    blurb: 'Tiles of mixed widths, pictures and accent colour.',
     build: (c) => {
       const items = c.items ?? [];
-      // A tile: the icon at its head, the words at its foot; a lead tile keeps a picture under its words.
-      const tileOf = (item: ItemContent, i: number, lead: boolean, grow: number) =>
-        stack(
+      // A tile: the icon at its head, the words at its foot. A lead (wide) tile keeps a picture under its words; the
+      // narrow tile beside it is drawn in the accent, so the room its taller neighbour gives it reads as colour, not
+      // as a gap. A tile alone on its row is a plain one.
+      const tileOf = (
+        item: ItemContent,
+        i: number,
+        kind: 'lead' | 'accent' | 'plain',
+        grow: number,
+      ) => {
+        const accent = kind === 'accent';
+        return stack(
           {
             gap: 'xl',
             grow,
             justify: 'between',
             padding: '2xl',
-            background: { token: 'surface' },
+            background: { token: accent ? 'accent' : 'surface' },
+            ...(accent ? { color: { token: 'accent-ink' } } : {}),
             radius: 'theme',
           },
           [
@@ -187,10 +200,15 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
             }),
             stack({ gap: 'lg' }, [
               stack({ gap: 'xs' }, [
-                text(SLOTS.itemTitle, item.title, lead ? 'h2' : 'h3', { measure: 22 }),
-                text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' }, measure: 46 }),
+                text(SLOTS.itemTitle, item.title, kind === 'lead' ? 'h2' : 'h3', { measure: 22 }),
+                text(
+                  SLOTS.itemText,
+                  item.text,
+                  'body',
+                  accent ? { measure: 46 } : { color: { token: 'muted' }, measure: 46 },
+                ),
               ]),
-              lead
+              kind === 'lead'
                 ? image(pictureOf(item, i), { aspect: '16/9' }, SLOTS.itemImage, {
                     phone: { aspect: '4/3' },
                   })
@@ -200,6 +218,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
           SLOTS.item,
           { tablet: { padding: 'xl' }, phone: { padding: 'lg' } },
         );
+      };
       // Pairs of tiles, the wide one leading on alternate rows; one left over runs the full width.
       const rows: SiteNode[] = [];
       for (let at = 0, r = 0; at < items.length; at += 2, r += 1) {
@@ -207,10 +226,10 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
         const wideFirst = r % 2 === 0;
         rows.push(
           pair.length === 1
-            ? tileOf(pair[0]!, at, false, 1)
+            ? tileOf(pair[0]!, at, 'plain', 1)
             : row({ gap: 'lg', align: 'stretch' }, [
-                tileOf(pair[0]!, at, wideFirst, wideFirst ? 3 : 2),
-                tileOf(pair[1]!, at + 1, !wideFirst, wideFirst ? 2 : 3),
+                tileOf(pair[0]!, at, wideFirst ? 'lead' : 'accent', wideFirst ? 3 : 2),
+                tileOf(pair[1]!, at + 1, wideFirst ? 'accent' : 'lead', wideFirst ? 2 : 3),
               ]),
         );
       }

@@ -198,44 +198,60 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
     id: 'stats.spotlight',
     kind: 'stats',
     label: 'Spotlight',
-    blurb: 'One headline number, the rest beside it.',
-    build: (c) =>
-      section({ spacing: 'normal', width: 'wide', gap: '2xl' }, [
+    blurb: 'One number large on a card, the rest ruled beside it.',
+    // The first number leads on a tall card of its own in the display style, its words at the foot; the rest run down
+    // beside it, each on its rule, the number at the left and its words at the right.
+    build: (c) => {
+      const [lead, ...rest] = items(c);
+      return section({ spacing: 'normal', width: 'wide', gap: '2xl' }, [
         intro(c, { measure: 22 }),
-        grid(
-          Math.min(4, Math.max(1, items(c).length)),
-          { gap: 'xl', align: 'stretch', phoneLayout: 'stack' },
-          items(c).map((item, i) =>
-            // The first number leads, on a card of its own; the rest sit beside it on their rules.
-            i === 0
+        row(
+          { gap: '3xl', align: 'stretch' },
+          [
+            lead
               ? stack(
                   {
                     gap: 'sm',
-                    padding: '2xl',
+                    grow: 2,
+                    padding: '3xl',
                     background: { token: 'surface' },
                     radius: 'theme',
                     justify: 'end',
                   },
                   [
-                    text(SLOTS.itemTitle, item.title, 'display', { color: { token: 'accent' } }),
-                    text(SLOTS.itemText, item.text, 'lead', { measure: 26 }),
+                    text(SLOTS.itemTitle, lead.title, 'display', { color: { token: 'accent' } }),
+                    text(SLOTS.itemText, lead.text, 'lead', { measure: 26 }),
                   ],
                   SLOTS.item,
-                  { phone: { padding: 'xl' } },
+                  { tablet: { padding: '2xl' }, phone: { padding: 'xl' } },
                 )
-              : stack(
-                  { gap: 'xs', justify: 'end' },
-                  [
+              : null,
+            rest.length
+              ? stack({ gap: 'lg', grow: 3, justify: 'center' }, [
+                  ...rest.flatMap((item) => [
                     divider(),
-                    text(SLOTS.itemTitle, item.title, 'h2'),
-                    text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
-                  ],
-                  SLOTS.item,
-                ),
-          ),
+                    row(
+                      { gap: 'xl', align: 'center', justify: 'between' },
+                      [
+                        text(SLOTS.itemTitle, item.title, 'h1', { nowrap: true }),
+                        text(SLOTS.itemText, item.text, 'body', {
+                          color: { token: 'muted' },
+                          measure: 28,
+                          textAlign: 'end',
+                        }),
+                      ],
+                      SLOTS.item,
+                      { phone: { direction: 'row', gap: 'md' } },
+                    ),
+                  ]),
+                  divider(),
+                ])
+              : null,
+          ],
           SLOTS.items,
-          { tablet: { gap: 'lg' } },
+          { tablet: { direction: 'column', gap: '2xl' } },
         ),
-      ]),
+      ]);
+    },
   },
 ];
