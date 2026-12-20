@@ -1,6 +1,7 @@
 import { ArticleLayout } from '@/components/ArticleLayout';
 import { helpMetadata } from '@/lib/seo';
 import { LiveCursors } from '@liveworkspace/help-site/art/illustrations/collaboration';
+import { SiteLiveCursors } from '@/editions/livesite/components/illustrations/editor';
 import { SharePassesDialog } from '@/editions/livedesign/components/illustrations/sharing';
 import { LiveCursors as DesignLiveCursors } from '@/editions/livedesign/components/illustrations/collaboration';
 
@@ -30,8 +31,7 @@ share with does not need an account. For the full details see
 
 <Step n={2}>
   Under **Issue a pass**, click the role card to choose a role: **Editor** (draws with you in real
-  time, the default), **Participant** (adds stickies, text and pictures, but can't reshape the
-  pages) or **Viewer** (watches, pans and zooms; can't comment or change a thing). **Valid** sets
+  time, the default), **Participant** (<Per livesite="looks at every page and comments, but can't change the site" all="adds stickies, text and pictures, but can't reshape the pages" />) or **Viewer** (watches, pans and zooms; can't comment or change a thing). **Valid** sets
   how long it lasts: Forever, 1 week, 1 month or 6 months. In a <Noun /> with several tabs,
   **Opens** can limit the link to one tab.
 </Step>
@@ -71,7 +71,7 @@ Someone opening your link for the first time enters the password if you set one,
   app="livesite"
   caption="Everyone in a shared site sees the others' live cursors on its pages and who is on each tab."
 >
-  <DesignLiveCursors />
+  <SiteLiveCursors />
 </Figure>
 
 - **Live cursors and selections.** Everyone sees where everyone else is and what they have selected.

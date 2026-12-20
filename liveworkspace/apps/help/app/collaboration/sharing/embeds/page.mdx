@@ -1,3 +1,4 @@
+import { SiteEmbeddedWork } from '@/editions/livesite/components/illustrations/editor';
 import { ArticleLayout } from '@/components/ArticleLayout';
 import { getSubArticles } from '@/lib/articles';
 import { helpMetadata } from '@/lib/seo';
@@ -42,8 +43,8 @@ An embed places a live copy of a <Noun /> inside another page, like a wiki, a do
     <EmbeddedWork product="livesite" />
   </Figure>
 
-  <Figure app="livesite" caption="A site's pages sit inside a host page, with the copy-paste iframe snippet that embeds them.">
-    <DesignEmbeddedWork />
+  <Figure app="livesite" caption="A site's page sits inside a host page, with the copy-paste iframe snippet that embeds it.">
+    <SiteEmbeddedWork />
   </Figure>
 </AppNote>
 
@@ -85,7 +86,7 @@ Inside the frame, the embed:
 
 <NotFor app="liveplanner,liveknowledge">
 
-The embed shows the <Noun /> with pan, zoom, and pinch, and hides the palette and every floating panel, leaving just the zoom controls in the bottom-right corner. It defaults to the hand (pan) tool, so a drag pans the view; an editable embed still selects and edits on click, and right-click menus work. The badge sits in the bottom-left corner. When the <Noun /> has more than one tab, a compact tab switcher beside the badge shows the current tab's name and opens a list of the tabs. It skips the "what's your name" prompt: readers join under <Per livehuddle="a guest name, the same one each time in that browser" all="a random guest name" />.
+The embed shows the <Noun /> with pan, zoom, and pinch, and hides <Per livesite="every panel and the site toolbar" all="the palette and every floating panel" />, leaving just the zoom controls in the bottom-right corner.<NotFor app="livesite"> It defaults to the hand (pan) tool, so a drag pans the view; an editable embed still selects and edits on click, and right-click menus work.</NotFor> The badge sits in the bottom-left corner. When the <Noun /> has more than one tab, a compact tab switcher beside the badge shows the current tab's name and opens a list of the tabs. It skips the "what's your name" prompt: readers join under <Per livehuddle="a guest name, the same one each time in that browser" all="a random guest name" />.
 
 One editing feature stays off inside the frame: image uploads are unavailable in an embed, so adding pictures still happens in the full editor.<ForApps app="livediagram"> An embed never shows the Session strip (Timer, Vote and Poll) either, even on an editable embed of a Workshop tab: a session is run from the full editor.</ForApps><ForApps app="livediagram,livedocuments,livedesign"> An embed also draws no [element indicators](/help/canvas/element-indicators/) (the small link, note, action and comment icons on elements): they are editor chrome, so the picture stays clean.</ForApps><ForApps app="livehuddle"> A [Timer or Stopwatch](/help/collaboration/session-tools/timer/) in an embed shows its time but no buttons: it is run from the full editor.</ForApps>
 

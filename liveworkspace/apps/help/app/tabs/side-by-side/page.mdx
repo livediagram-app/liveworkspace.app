@@ -4,6 +4,7 @@ import {
   SideBySideDrag,
   SideBySideOpen,
 } from '@liveworkspace/help-site/art/illustrations/tabs-side-by-side';
+import { SiteSideBySideDrag, SiteSideBySideOpen } from '@/editions/livesite/components/illustrations/editor';
 import { helpMetadata } from '@/lib/seo';
 import {
   SideBySideDrag as DesignSideBySideDrag,
@@ -23,7 +24,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="tabs/side-by-side" title="Side by Side Tabs" description="Put two tabs on screen at once, and work on either without losing sight of the other." categoryTitle="Tabs" categorySlug="tabs" subArticles={getSubArticles("side-by-side")}>
 
-Tabs keep related <Per livediagram="boards" livehuddle="rooms" all="work" /> together: <Per livediagram="the context diagram and the detail, the retro and its action plan" liveplanner="the board and its dashboard, the form and the board its answers land on, the plan and the budget sheet behind it" livedocuments="the deck and the article behind it, the draft and the reference" livedesign="the logo and the screens that use it, the draft and the reference" livesite="the site and the wireframes it was drawn from, the draft and the reference" livehuddle="the office floor and the meeting room, the stand-up corner and its notes, the plan and the reference" all="the draft and the reference, the overview and the detail" />. Side by side puts two of them on screen at once, so you can compare them, copy an idea across, or keep one in view while you work on the other.
+Tabs keep related <Per livediagram="boards" livehuddle="rooms" all="work" /> together: <Per livediagram="the context diagram and the detail, the retro and its action plan" liveplanner="the board and its dashboard, the form and the board its answers land on, the plan and the budget sheet behind it" livedocuments="the deck and the article behind it, the draft and the reference" livedesign="the logo and the screens that use it, the draft and the reference" livesite="the live site and the version you are trying out, the draft and the reference" livehuddle="the office floor and the meeting room, the stand-up corner and its notes, the plan and the reference" all="the draft and the reference, the overview and the detail" />. Side by side puts two of them on screen at once, so you can compare them, copy an idea across, or keep one in view while you work on the other.
 
 ## Opening a tab beside another
 
@@ -37,10 +38,17 @@ Drag a tab from the tab bar toward the **right edge** of the screen. A glowing r
 </Figure>
 
 <Figure
-  app="livedesign,livesite"
+  app="livedesign"
   caption="Drag a tab to the right edge; the preview shows what will open there."
 >
   <DesignSideBySideDrag />
+</Figure>
+
+<Figure
+  app="livesite"
+  caption="Drag a tab to the right edge; the preview shows what will open there."
+>
+  <SiteSideBySideDrag />
 </Figure>
 
 <Figure
@@ -58,7 +66,7 @@ You can also open the tab's menu (the **⋯** button on the active tab, or right
 
 ## Working across both
 
-Each tab keeps its side. The top-corner controls (Share and your account) stay once at the top right, and the tab bar runs across the bottom of both, just as with one tab. Your toolbars and panels (the palette, the Explorer, the map and zoom) sit in the pane you're working in.
+Each tab keeps its side. The top-corner controls (Share and your account) stay once at the top right, and the tab bar runs across the bottom of both, just as with one tab. Your toolbars and panels (<Per livesite="the site toolbar, the Explorer and the zoom" all="the palette, the Explorer, the map and zoom" />) sit in the pane you're working in.
 
 <Figure
   app="livediagram,livedocuments,livehuddle,all"
@@ -68,10 +76,17 @@ Each tab keeps its side. The top-corner controls (Share and your account) stay o
 </Figure>
 
 <Figure
-  app="livedesign,livesite"
+  app="livedesign"
   caption="Two tabs side by side over one tab bar; the right pane's tab is outlined in the bar."
 >
   <DesignSideBySideOpen />
+</Figure>
+
+<Figure
+  app="livesite"
+  caption="Two tabs side by side over one tab bar: Home on the left, Pricing on the right."
+>
+  <SiteSideBySideOpen />
 </Figure>
 
 <Figure
@@ -106,7 +121,7 @@ It also steps aside in zen mode, and comes back when you leave it.<ForApps app="
 
 <NotFor app="liveplanner,livehuddle">
 
-See [Zen Mode](/help/tools/zen-mode/). To keep a reference tab from changing while you work beside it, [lock it](/help/tabs/locking-tabs/) first. You can still pan and zoom around a locked tab.
+See [Zen Mode](/help/tools/zen-mode/).<NotFor app="livesite"> To keep a reference tab from changing while you work beside it, [lock it](/help/tabs/locking-tabs/) first. You can still pan and zoom around a locked tab.</NotFor>
 
 </NotFor>
 

@@ -515,6 +515,14 @@ is its **pages**, one per **route**, and copy never calls a site a design or a d
   livedesign and livesite alone lives in the shared catalogue (`catalogue/shared/b7-livedesign-livesite.ts`); one
   that livesite dropped went back to `catalogue/livedesign.ts`. A link in a shared guide to a page livesite does not
   show is wrapped for livesite as plain words (`<NotFor app="livesite">[text](url)</NotFor>`).
+  An article livesite cut keeps its address on livesite's help as a redirect to the site guide that is true of a
+  site (`HELP_REDIRECTS`, limited to livesite and answered with a 308 by the help Worker): Locking a Tab lands on Using
+  Tabs, Layers, Layer Order, Multi-Select and Adding Shapes and Arrows on Sections and the Section Library, Quick Style
+  on Theme Studio, Templates on Start a Site, and the Pages category on Pages and Routes (Exporting Pages on Publish
+  Your Site), so an old link never leaves for livedesign's help.
+  The article art a shared guide draws for a site (undo and redo, following, live cursors, the devices) is livesite's
+  own (`editions/livesite/components/illustrations/editor.tsx`), drawn from the site editor's chrome, never the
+  fork's wireframe page.
   The guard is `slice/livesite.test.ts` (`CUT`, `CUT_CATEGORIES`) and the livesite edition's suites, which hold the
   toolbar's names (Pages, Add Section, Theme, Shuffle, Tablet, Preview Dark, Design) to a search result.
 - **The MCP server and the CLI**: liveworkspace's one MCP server and one CLI have held livesite since its launch
