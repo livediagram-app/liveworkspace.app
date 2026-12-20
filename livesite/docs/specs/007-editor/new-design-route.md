@@ -177,7 +177,9 @@ logging `[new] restored, back out <target>` (`../packages/workbench/src/hooks/ui
 - **Which design:** a site template's id in `?template=<id>` (`newDesignSiteTemplate`, [Site templates](../030-site/section-library.md#site-templates)) makes one tab already holding that site, built by `buildSiteFromTemplate` as Start a Site's From a Template builds it, the design named after the site ("Harbour & Hearth"), so it opens on the site with no Start a Site; a template kind of the fork's in `?template=<kind>` makes the site it
   maps to the same way, or the Blank Site for a blank kind ([The fork's template kinds](../030-site/section-library.md#the-forks-template-kinds)),
   so no `/new` link makes a wireframe tab; the Blank Site for `?blank=1` (Start
-  Blank below), else one tab with an empty wireframe page and no site yet, which an Editor opens on **Start a Site**
+  Blank below). A tab made holding a site is named after it, as the kits' template door names its tab
+  (`siteStartName`, `apps/api/src/routes/internal-template.ts`): the template's site's name ("Harbour & Hearth"), or
+  the Blank Site's, which is the design's name, never "Tab 1"; else one tab with an empty wireframe page and no site yet, which an Editor opens on **Start a Site**
   ([Site editor](../004-interface-design/site-editor.md) "The chrome"); its Cancel makes the Blank Site there, so the
   wireframe page is never left on screen (`newDesignContent`). An unknown template kind is ignored rather than guessed, so a stale link makes a
   design, not a 404; a retired kind opens its replacement (`templateKindOf`). `blank` wins when both are present.
