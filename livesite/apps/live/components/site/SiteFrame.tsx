@@ -8,7 +8,7 @@ import { memo, useEffect, useLayoutEffect, useRef } from 'react';
 import { builtMarkup, setHtml, useAppearance } from '@livesite/ui';
 import type { Breakpoint } from '@livesite/design/site';
 import type { EditorPageRender } from './site-render-cache';
-import { liveBadgeCss } from './connected/live-badge';
+import { liveBadgeCss, updatedBadgeCss, type UpdatedSection } from './connected/live-badge';
 
 export type FramePick = {
   sectionId: string;
@@ -32,6 +32,8 @@ type Props = {
   onHoverSection?: (sectionId: string | null, box: FramePick['box'] | null) => void;
   /** The words typed into a node, when its editing ends. */
   onTextEdited?: (sectionId: string, nodeId: string, text: string) => void;
+  /** Connected sections whose source changed since the last publish: each says so under its Live badge. */
+  updated?: readonly UpdatedSection[];
   /** The frame's name for a screen reader; a frame without one is hidden from it (a second drawing of the page). */
   label?: string;
 };
@@ -44,6 +46,7 @@ function quietFocus(el: Element): void {
 }
 
 const SELECTION = '#0891b2';
+const NO_UPDATES: readonly UpdatedSection[] = [];
 
 function chromeCss(section: string | null, node: string | null, hover: string | null): string {
   const out = [
@@ -174,8 +177,9 @@ function SiteFrameImpl(props: Props) {
   const { appearance } = useAppearance();
   useLayoutEffect(() => {
     const p = parts.current;
-    if (p) p.badge.textContent = liveBadgeCss(appearance);
-  }, [appearance]);
+    if (p)
+      p.badge.textContent = `${liveBadgeCss(appearance)}\n${updatedBadgeCss(appearance, props.updated ?? NO_UPDATES)}`;
+  }, [appearance, props.updated]);
 
   // The selection outline.
   useLayoutEffect(() => {

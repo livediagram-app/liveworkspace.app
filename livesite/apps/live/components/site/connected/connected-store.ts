@@ -282,32 +282,88 @@ export function useSourceState(source: SectionSource | null): ConnectedState | n
   return source ? (state ?? 'loading') : null;
 }
 
-/** How many connected sections read a version other than the live build's (`PublishStatus.connected`, by section
- *  id): what Changes to Publish adds for sources changed since the last publish. A section the live build lacks is
- *  already a change to the site itself. */
+/** A connected source whose content changed since the last publish: its link, and the sections that show it. */
+export type ChangedSource = {
+  key: string;
+  source: SectionSource;
+  sectionIds: string[];
+  pageIds: string[];
+};
+
+/** The connected sources whose reads differ from the version the live build drew (`PublishStatus.connected`, by
+ *  section id), once each, in the site's order: what Changes to Publish adds and the Publish sheet lists. A section the
+ *  live build lacks is already a change to the site itself, and a source not read yet is not known to have changed. */
+export function changedSources(
+  site: Pick<Site, 'sections'> | null,
+  live: Readonly<Record<string, string>> | undefined,
+): ChangedSource[] {
+  if (!site || !live) return [];
+  const out = new Map<string, ChangedSource>();
+  for (const s of site.sections) {
+    if (!isConnected(s) || !(s.id in live)) continue;
+    const key = sourceKey(s.source);
+    const state = entries.get(key)?.state;
+    if (!state || typeof state !== 'object' || !('version' in state)) continue;
+    if (state.version === live[s.id]) continue;
+    const hit = out.get(key) ?? { key, source: s.source, sectionIds: [], pageIds: [] };
+    hit.sectionIds.push(s.id);
+    if (!hit.pageIds.includes(s.pageId)) hit.pageIds.push(s.pageId);
+    out.set(key, hit);
+  }
+  return [...out.values()];
+}
+
+/** How many connected sources changed since the last publish (changedSources). */
 export function connectedChanges(
   site: Pick<Site, 'sections'> | null,
   live: Readonly<Record<string, string>> | undefined,
 ): number {
-  if (!site || !live) return 0;
-  let n = 0;
-  for (const s of site.sections) {
-    if (!isConnected(s) || !(s.id in live)) continue;
-    const state = entries.get(sourceKey(s.source))?.state;
-    if (state && typeof state === 'object' && 'version' in state && state.version !== live[s.id])
-      n += 1;
-  }
-  return n;
+  return changedSources(site, live).length;
 }
+
+let changedCache: {
+  sections: Site['sections'] | undefined;
+  live: Readonly<Record<string, string>> | undefined;
+  version: number;
+  list: ChangedSource[];
+} | null = null;
+
+/** changedSources, redrawn as reads land; the same list while nothing it reads changed. */
+export function useChangedSources(
+  site: Pick<Site, 'sections'> | null,
+  live: Readonly<Record<string, string>> | undefined,
+): readonly ChangedSource[] {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const sections = site?.sections;
+      if (
+        changedCache &&
+        changedCache.sections === sections &&
+        changedCache.live === live &&
+        changedCache.version === version
+      )
+        return changedCache.list;
+      const list = changedSources(site, live);
+      const same =
+        changedCache &&
+        changedCache.list.length === list.length &&
+        changedCache.list.every(
+          (c, i) => c.key === list[i]!.key && c.sectionIds.join() === list[i]!.sectionIds.join(),
+        );
+      changedCache = { sections, live, version, list: same ? changedCache!.list : list };
+      return changedCache.list;
+    },
+    () => NO_CHANGES,
+  );
+}
+
+const NO_CHANGES: readonly ChangedSource[] = [];
 
 /** connectedChanges, redrawn as reads land. */
 export function useConnectedChanges(
   site: Pick<Site, 'sections'> | null,
   live: Readonly<Record<string, string>> | undefined,
 ): number {
-  return useSyncExternalStore(
-    subscribe,
-    () => connectedChanges(site, live),
-    () => 0,
-  );
+  return useChangedSources(site, live).length;
 }

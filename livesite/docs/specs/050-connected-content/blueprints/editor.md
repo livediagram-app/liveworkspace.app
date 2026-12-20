@@ -15,6 +15,8 @@ Code: `apps/live/components/site/connected/`.
 | `connect-draft.ts`        | The sheet's draft (the picked item and its choices) and the link it makes                           |
 | `connected-samples.ts`    | The Section Library tiles' stand-in content                                                         |
 | `connect-actions.ts`      | `connectSection`, `disconnectSection`: pure site edits, one commit each                             |
+| `ChangedSources.tsx`      | The Publish sheet's Updated Since You Published list, from `changedSources` in the store            |
+| `live-badge.ts`           | The canvas's Live badge and the Updated pill, as rules in the frame's own style                     |
 | `disconnect.ts`           | `disconnectedSection`: the ordinary section Disconnect leaves, from the last read                   |
 
 - The Section Library's kinds gain the **Connected** group (Articles, Docs, Forms, Designs), each a variant tile drawn

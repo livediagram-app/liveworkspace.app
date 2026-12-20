@@ -204,8 +204,20 @@ connected section's **Change Source**.
   (blueprint reads-and-publish.md).
 - A source that can't be read stops the publish with the section's page and words ("The Journal section on
   /journal couldn't read Changelog. Open it, or disconnect the section."), and nothing goes live.
-- **Changes to publish** counts each connected source whose content changed since the live build once, beside the
-  site's own changes ([Publishing](../040-publishing/publishing.md) "Changes to publish").
+- A change in a source reaches the site only when the site is published: the site's owner chooses when their site
+  changes. The editor makes a waiting change plain, by comparing what it reads now with the version each section's
+  source had in the live build (`PublishStatus.connected`, by section id); a source not read yet is not known to have
+  changed.
+  - **Changes to publish** (the Publish pill's dot and count, and the status line) counts each connected source whose
+    content changed since the live build once, however many sections show it, beside the site's own changes
+    ([Publishing](../040-publishing/publishing.md) "Changes to publish").
+  - The Publish sheet lists them under **Updated Since You Published**: each source's app logo, its name, "Updated in
+    livedocuments since you published" (and how many sections show it, when more than one), and **Show**, which
+    closes the sheet and selects the section on the canvas.
+  - On the canvas each such section carries a second pill under its Live badge, amber: "Updated in livedocuments
+    since you published" (the source's own app). The Design panel's From says the same, with **Publish to Show
+    It**, which opens the Publish sheet.
+  - After the publish, the live build's versions match the reads, and all three go.
 - Publishing makes what a connected section shows public at every address of the site. Connecting says so
   ("Publishing makes it public" above).
 - **Shown on**: the source app does not yet show "Shown on <site>". Recording the back reference needs a new table

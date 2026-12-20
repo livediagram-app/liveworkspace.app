@@ -20,6 +20,7 @@ import {
 } from './connect-actions';
 import { draftFrom, draftSource } from './connect-draft';
 import {
+  changedSources,
   connectedChanges,
   primeConnected,
   resetConnectedForTests,
@@ -173,6 +174,25 @@ describe('the canvas', () => {
     expect(connectedChanges(next, { [sectionId]: 'v0' })).toBe(1);
     // A section the live build lacks is a change to the site itself, counted by the api.
     expect(connectedChanges(next, {})).toBe(0);
+    resetConnectedForTests();
+  });
+
+  it('counts a changed source once, however many sections show it, and lists where it shows', () => {
+    resetConnectedForTests();
+    const { site, sectionId, pageId } = siteWithArticles();
+    const other = buildSection('articles.connected');
+    const two = connectSection(
+      connectSection(insertSection(site, pageId, other), sectionId, ARTICLES),
+      other.id,
+      { ...ARTICLES, show: 'list' },
+    );
+    primeConnected(ARTICLES, content);
+    const live = { [sectionId]: 'v0', [other.id]: 'v0' };
+    expect(connectedChanges(two, live)).toBe(1);
+    const [changed] = changedSources(two, live);
+    expect(changed).toMatchObject({ sectionIds: [sectionId, other.id], pageIds: [pageId] });
+    expect(changed!.source.name).toBe('Journal');
+    expect(changedSources(two, { [sectionId]: 'v1', [other.id]: 'v1' })).toEqual([]);
     resetConnectedForTests();
   });
 });

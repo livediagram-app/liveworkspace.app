@@ -4,7 +4,8 @@
 // row"). It is a rule on `[data-live="<app>"]`, so the site's HTML carries only the app's name; the logo is the shared
 // Living Prism (@liveworkspace/brand), drawn for the editor's appearance.
 import { brandMarkSvg, type BrandApp, type PrismScheme } from '@liveworkspace/brand/svg';
-import { KIND_APP } from './connected-words';
+import type { ConnectedSectionKind } from '@livesite/design/site';
+import { KIND_APP, updatedWords } from './connected-words';
 
 const APPS = [...new Set(Object.values(KIND_APP))] as BrandApp[];
 
@@ -34,4 +35,23 @@ export function liveBadgeCss(scheme: PrismScheme): string {
   const css = out.join('\n');
   cache.set(scheme, css);
   return css;
+}
+
+/** A connected section whose source changed since the last publish, as the canvas marks it. */
+export type UpdatedSection = { sectionId: string; kind: ConnectedSectionKind };
+
+const UPDATED: Record<PrismScheme, { text: string; bg: string; ring: string }> = {
+  light: { text: '#92400e', bg: '#fffbeb', ring: 'rgb(217 119 6/.35)' },
+  dark: { text: '#fcd34d', bg: '#1c1917', ring: 'rgb(251 191 36/.35)' },
+};
+
+/** Under each changed section's Live badge, a second pill: "Updated in livedocuments since you published". */
+export function updatedBadgeCss(scheme: PrismScheme, updated: readonly UpdatedSection[]): string {
+  if (updated.length === 0) return '';
+  const c = UPDATED[scheme];
+  const sel = (id: string) => `[data-live][data-section="${CSS.escape(id)}"]::after`;
+  return [
+    `${updated.map((u) => sel(u.sectionId)).join(',')}{position:absolute;top:40px;left:10px;z-index:5;max-width:calc(100% - 20px);box-sizing:border-box;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:3px 10px;border-radius:999px;font:500 12px/18px ui-sans-serif,system-ui,sans-serif;letter-spacing:0;color:${c.text};background:${c.bg};box-shadow:0 0 0 1px ${c.ring},0 1px 2px rgb(15 23 42/.12);pointer-events:none}`,
+    ...updated.map((u) => `${sel(u.sectionId)}{content:'${updatedWords(u.kind)}'}`),
+  ].join('\n');
 }

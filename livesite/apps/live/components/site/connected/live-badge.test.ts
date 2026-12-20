@@ -1,7 +1,7 @@
 // The Live badge (docs/specs/050-connected-content/connected-content.md "On the canvas"): each source app's logo, a dot
 // and Live, for either appearance.
 import { describe, expect, it } from 'vitest';
-import { liveBadgeCss } from './live-badge';
+import { liveBadgeCss, updatedBadgeCss } from './live-badge';
 
 describe('the Live badge', () => {
   it('draws each source app logo with Live, never the app name as words', () => {
@@ -21,5 +21,19 @@ describe('the Live badge', () => {
     expect(dark).toContain('#0f172a');
     expect(dark).not.toBe(light);
     expect(liveBadgeCss('dark')).toBe(dark);
+  });
+
+  it('says under a changed section that its source was updated since the last publish', () => {
+    globalThis.CSS ??= { escape: (s: string) => s } as typeof CSS;
+    expect(updatedBadgeCss('light', [])).toBe('');
+    const css = updatedBadgeCss('dark', [
+      { sectionId: 's_news', kind: 'articles' },
+      { sectionId: 's_help', kind: 'docs' },
+    ]);
+    expect(css).toContain(
+      `[data-live][data-section="s_news"]::after{content:'Updated in livedocuments since you published'}`,
+    );
+    expect(css).toContain("content:'Updated in liveknowledge since you published'");
+    expect(css).toContain('text-overflow:ellipsis');
   });
 });

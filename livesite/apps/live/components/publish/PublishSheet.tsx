@@ -21,7 +21,8 @@ import {
   startPublish,
   usePublishState,
 } from './publish-store';
-import { usePublishStatus } from './usePublishStatus';
+import { useChangedSourcesToPublish, usePublishStatus } from './usePublishStatus';
+import { ChangedSources } from '@/components/site/connected/ChangedSources';
 import { ERROR_WORDS, changesWords } from './publish-words';
 import { PublishAddresses } from './PublishAddresses';
 import { PublishHistory } from './PublishHistory';
@@ -157,6 +158,7 @@ function PublishBody({ onUpgrade }: { onUpgrade: () => void }) {
       ) : (
         <>
           <PublishAgain status={status} running={running} />
+          <ChangedSourcesToPublish />
           <PublishAddresses status={status} onUpgrade={onUpgrade} />
           {status.liveBuild ? <PublishSpeed build={status.liveBuild} /> : null}
           <PublishHistory
@@ -279,6 +281,11 @@ function FirstPublish({ status, running }: { status: PublishStatus; running: boo
       </div>
     </form>
   );
+}
+
+/** The connected sources a publish would take (docs/specs/050-connected-content "Publishing"). */
+function ChangedSourcesToPublish() {
+  return <ChangedSources sources={useChangedSourcesToPublish()} />;
 }
 
 function PublishAgain({ status, running }: { status: PublishStatus; running: boolean }) {

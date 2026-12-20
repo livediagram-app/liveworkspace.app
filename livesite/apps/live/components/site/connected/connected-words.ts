@@ -68,6 +68,11 @@ export function publicSentence(source: Pick<SectionSource, 'kind'> & { folder?: 
   return `Publishing shows ${what} to anyone who visits the site.`;
 }
 
+/** A source changed since the last publish, as the canvas and the Publish sheet say it. */
+export function updatedWords(kind: ConnectedSectionKind): string {
+  return `Updated in ${KIND_APP[kind]} since you published`;
+}
+
 /** The toast Disconnect shows: the source by name, and what the section became. */
 export function disconnectToast(source: Pick<SectionSource, 'kind' | 'name'>): string {
   const name = source.name.trim();
