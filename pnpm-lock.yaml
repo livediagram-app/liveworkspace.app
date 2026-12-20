@@ -7483,9 +7483,6 @@ importers:
       '@livesite/telemetry-client':
         specifier: workspace:*
         version: link:../../packages/telemetry-client
-      '@livesite/template-previews':
-        specifier: workspace:*
-        version: link:../../packages/template-previews
       '@livesite/templates':
         specifier: workspace:*
         version: link:../../packages/templates
@@ -7556,6 +7553,9 @@ importers:
       '@liveworkspace/vitest-config':
         specifier: workspace:*
         version: link:../../../packages/vitest-config
+      '@playwright/test':
+        specifier: ^1.66.0
+        version: 1.66.0
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5

@@ -1,128 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { TEMPLATES, isBlankTemplate } from '@livesite/templates';
-import {
-  filterGallery,
-  galleryShelves,
-  galleryTemplates,
-  groupGallery,
-  popularTemplates,
-} from './template-gallery';
+import { SITE_TEMPLATES } from '@livesite/templates/site';
+import { galleryTemplate, galleryTemplates } from './template-gallery';
+import { TEMPLATE_SEARCH_WORDS, TEMPLATE_TITLES } from './template-copy';
 
-describe('galleryTemplates (docs/specs/019-marketing/marketing-site.md)', () => {
-  it('has one category card for every listed template but the blanks', () => {
-    const kinds = galleryTemplates().map((t) => t.kind);
-    const expected = TEMPLATES.filter((t) => !t.hidden && !isBlankTemplate(t.kind)).map(
-      (t) => t.kind,
-    );
-    expect(kinds).toEqual(expected);
-    for (const blank of ['blank', 'blank-logo']) {
-      expect(kinds).not.toContain(blank);
+// docs/specs/019-marketing/marketing-site.md "Template gallery": the site's templates are Start a Site's, the same
+// ids, names and order, so the marketing site never offers a template the editor does not.
+describe('galleryTemplates', () => {
+  it('is every site template Start a Site offers, in its order, each once', () => {
+    expect(galleryTemplates().map((t) => t.id)).toEqual(SITE_TEMPLATES.map((t) => t.id));
+    expect(galleryTemplates().map((t) => t.name)).toEqual(SITE_TEMPLATES.map((t) => t.name));
+  });
+
+  it('gives every template its own title and search words, and none for a template that is not there', () => {
+    const ids = SITE_TEMPLATES.map((t) => t.id).sort();
+    expect(Object.keys(TEMPLATE_TITLES).sort()).toEqual(ids);
+    expect(Object.keys(TEMPLATE_SEARCH_WORDS).sort()).toEqual(ids);
+    const titles = galleryTemplates().map((t) => t.title);
+    expect(new Set(titles).size).toBe(titles.length);
+  });
+
+  it('lists each template’s pages, its category and what it is for', () => {
+    for (const t of galleryTemplates()) {
+      expect(t.pages.length, t.id).toBeGreaterThan(1);
+      expect(t.pages[0], t.id).toBe('Home');
+      expect(t.categoryId, t.id).toBe(t.category.toLowerCase());
+      expect(t.label, t.id).not.toBe('');
     }
-    expect(new Set(kinds).size).toBe(kinds.length);
   });
 
-  it('labels every card with its category', () => {
-    for (const t of galleryTemplates()) expect(t.categoryLabel, t.kind).not.toBe('');
-  });
-});
-
-describe('filterGallery', () => {
-  const all = galleryTemplates();
-
-  it('returns everything for an empty or blank query', () => {
-    expect(filterGallery(all, '')).toBe(all);
-    expect(filterGallery(all, '   ')).toBe(all);
-  });
-
-  it('matches the title, case-insensitively', () => {
-    expect(filterGallery(all, 'ONLINE STORE').map((t) => t.kind)).toEqual([
-      'wireframe-online-store',
-    ]);
-  });
-
-  it('matches the description and the category name', () => {
-    expect(filterGallery(all, 'landing page').map((t) => t.kind)).toContain('wireframe-website');
-    expect(filterGallery(all, 'portfolios').map((t) => t.kind)).toContain('wireframe-portfolio');
-  });
-
-  it('needs every word to hit somewhere', () => {
-    const kinds = filterGallery(all, 'event site').map((t) => t.kind);
-    expect(kinds).toContain('wireframe-event-site');
-    expect(kinds).not.toContain('wireframe-blog');
-    expect(filterGallery(all, 'blog zebra')).toEqual([]);
-  });
-});
-
-describe('groupGallery', () => {
-  it('keeps catalogue category order and drops emptied categories', () => {
-    const groups = groupGallery(filterGallery(galleryTemplates(), 'online store'));
-    expect(groups.map((g) => g.label)).toEqual(['Business']);
-    expect(groups[0]?.templates.map((t) => t.kind)).toEqual(['wireframe-online-store']);
-  });
-
-  it('runs the categories alphabetically by name, Blank Slate first', () => {
-    const shelves = galleryShelves();
-    expect(shelves[0]!.label).toBe('Blank Slate');
-    const names = shelves.slice(1).map((g) => g.label);
-    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')));
-  });
-
-  it('shows each template on its own category', () => {
-    const browse = groupGallery(galleryTemplates());
-    const holding = (kind: string) =>
-      browse.filter((g) => g.templates.some((t) => t.kind === kind)).map((g) => g.id);
-    expect(holding('wireframe-company-site')).toEqual(['business']);
-    // A cross-listed template shows on each of its categories.
-    expect(holding('wireframe-website')).toEqual(['business', 'landing']);
-  });
-
-  it('finds a template by its search words, as the editor does', () => {
-    expect(filterGallery(galleryTemplates(), 'saas').map((t) => t.kind)).toContain(
-      'wireframe-website',
-    );
-  });
-});
-
-// docs/specs/019-marketing/marketing-site.md "Template gallery": the editor's template step's
-// structure, Popular first.
-describe('the shelves, as the template step lays them out', () => {
-  it('opens on Blank Slate, only the blanks, then every category in catalogue order', () => {
-    const shelves = galleryShelves();
-    expect(shelves[0]?.id).toBe('popular');
-    expect(shelves[0]?.templates.map((t) => t.kind)).toEqual([
-      'blank-wireframe-browser',
-      'blank-wireframe-tablet',
-      'blank-wireframe-phone',
-    ]);
-    for (const t of popularTemplates()) expect(isBlankTemplate(t.kind), t.kind).toBe(true);
-    expect(shelves.slice(1).map((s) => s.id)).toEqual(
-      groupGallery(galleryTemplates()).map((g) => g.id),
-    );
-  });
-});
-
-describe('the shelf order', () => {
-  it('mixes each category once, the same way every time', () => {
-    const first = groupGallery(galleryTemplates());
-    const again = groupGallery(galleryTemplates());
-    expect(again.map((g) => g.templates.map((t) => t.kind))).toEqual(
-      first.map((g) => g.templates.map((t) => t.kind)),
-    );
-    // Every category keeps exactly its own templates, cross-listed ones included...
-    for (const g of first) {
-      const catalogue = galleryTemplates().filter((t) => t.categories.includes(g.id as never));
-      expect(new Set(g.templates.map((t) => t.kind))).toEqual(
-        new Set(catalogue.map((t) => t.kind)),
-      );
-    }
-    // ...but not in the order they were added: every shelf with more than one template is mixed.
-    const mixable = first.filter((g) => g.templates.length > 1);
-    expect(mixable.length).toBeGreaterThan(0);
-    for (const g of mixable) {
-      const catalogue = galleryTemplates()
-        .filter((t) => t.categories.includes(g.id as never))
-        .map((t) => t.kind);
-      expect(g.templates.map((t) => t.kind).join(), g.id).not.toBe(catalogue.join());
-    }
+  it('finds one by its id, and none for an id no template has', () => {
+    expect(galleryTemplate('bakery')?.name).toBe('Harbour & Hearth');
+    expect(galleryTemplate('wireframe-blog')).toBeUndefined();
   });
 });

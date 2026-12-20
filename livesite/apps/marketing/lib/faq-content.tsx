@@ -21,11 +21,11 @@ import type { FaqCategory } from '@liveworkspace/marketing-site/lib/faq';
 // image of the page.
 
 const ICON = 18;
-// Written out rather than read from @livesite/templates: this module ships in the FAQ's client bundle, and the
-// catalogue is ~15 KB for one number. faq-content.test.tsx pins it to TEMPLATES.length.
-export const TEMPLATE_COUNT = 12;
-// The template categories, pinned to TEMPLATE_CATEGORIES.length by faq-content.test.tsx the same way.
-export const TEMPLATE_CATEGORY_COUNT = 5;
+// Written out rather than read from @livesite/templates/site: this module ships in the FAQ's client bundle, and the
+// site templates are far too heavy for one number. faq-content.test.tsx pins it to SITE_TEMPLATES.length.
+export const TEMPLATE_COUNT = 6;
+// Start a Site's template groups, pinned to SITE_TEMPLATE_CATEGORIES.length by faq-content.test.tsx the same way.
+export const TEMPLATE_CATEGORY_COUNT = 6;
 
 export const FAQ_CATEGORIES: FaqCategory[] = [
   {
@@ -157,14 +157,15 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: 'How many templates and themes are there?',
         a: (
           <>
-            {TEMPLATE_COUNT} starter templates across {TEMPLATE_CATEGORY_COUNT} categories, grouped
-            by what you are making (landing pages, portfolios, blogs, business and events). The look
-            is yours in Theme Studio: start from a preset shown on your own home page, pair the
-            type, lock the colours you love and Shuffle the rest, and a contrast check keeps every
-            word readable. See <a href="/help/site/theme-studio/">Theme Studio</a>.
+            {TEMPLATE_COUNT} whole-site templates across {TEMPLATE_CATEGORY_COUNT} kinds of site (a
+            business, a product, a portfolio, an event, a blog and a personal site), each with its
+            own pages, words and theme. The look is yours in Theme Studio: start from a preset shown
+            on your own home page, pair the type, lock the colours you love and Shuffle the rest,
+            and a contrast check keeps every word readable. See{' '}
+            <a href="/help/site/theme-studio/">Theme Studio</a>.
           </>
         ),
-        aText: `${TEMPLATE_COUNT} starter templates across ${TEMPLATE_CATEGORY_COUNT} categories, grouped by what you are making (landing pages, portfolios, blogs, business and events). The look is yours in Theme Studio: start from a preset shown on your own home page, pair the type, lock the colours you love and Shuffle the rest, and a contrast check keeps every word readable. See Theme Studio.`,
+        aText: `${TEMPLATE_COUNT} whole-site templates across ${TEMPLATE_CATEGORY_COUNT} kinds of site (a business, a product, a portfolio, an event, a blog and a personal site), each with its own pages, words and theme. The look is yours in Theme Studio: start from a preset shown on your own home page, pair the type, lock the colours you love and Shuffle the rest, and a contrast check keeps every word readable. See Theme Studio.`,
       },
       {
         q: 'Can I walk people through a site?',

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { COMPARED_TOOLS, comparisonProblems } from '@liveworkspace/comparisons';
 import { THEMES } from '@livesite/design';
-import { TEMPLATES } from '@livesite/templates';
+import { SITE_TEMPLATES } from '@livesite/templates/site';
 
 import { COMPARISONS } from './alternatives';
 
@@ -82,8 +82,8 @@ describe('counts on the comparisons', () => {
     );
 
   it('match the templates', () => {
-    for (const n of counted(/(\d+) (?:ready-made |starter )?templates/g)) {
-      expect(n).toBe(TEMPLATES.length);
+    for (const n of counted(/(\d+) (?:ready-made |starter |whole-site |website )?templates/g)) {
+      expect(n).toBe(SITE_TEMPLATES.length);
     }
   });
 

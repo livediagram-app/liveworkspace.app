@@ -7,6 +7,7 @@
     "dev": "node ../../../packages/next-config/scripts/next-dev.mjs --port 3701",
     "build": "node ../../../packages/licences/scripts/generate-product.ts --product ../../packages/licences --out . && next build && node ../../../packages/agent-markdown/scripts/agent-markdown.ts --out out --name livesite --skip /community --link 'Help Centre=/help/llms.txt' && node ../../../packages/licences/scripts/verify.ts .",
     "licences": "node ../../../packages/licences/scripts/generate-product.ts --product ../../packages/licences --out .",
+    "shots": "node --import ../../../scripts/ts-source-hooks.mjs scripts/template-shots.ts",
     "lint": "oxlint",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
@@ -16,7 +17,6 @@
   "dependencies": {
     "@livesite/api-schema": "workspace:*",
     "@livesite/telemetry-client": "workspace:*",
-    "@livesite/template-previews": "workspace:*",
     "@livesite/templates": "workspace:*",
     "@livesite/ui": "workspace:*",
     "@liveworkspace/attribution": "workspace:*",
@@ -42,6 +42,7 @@
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/style-guards": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.11",

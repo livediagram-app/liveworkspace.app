@@ -1,22 +1,23 @@
 'use client';
 
 import { ctaHref } from '@livesite/api-schema';
-import { TemplatePreview } from '@livesite/template-previews';
-import { templateCreateHref, type TemplateKind } from '@livesite/templates';
+import { siteTemplateCreateHref } from '@livesite/templates/site/link';
 import { PREFERS_REDUCED_MOTION, Tooltip, useMediaQuery } from '@livesite/ui';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   HERO_FAN_OPENING,
   HERO_FAN_SLOTS,
-  heroTemplate,
-  nextFanKind,
+  HERO_FAN_START_SLOT,
+  HERO_FAN_TEMPLATE_SLOTS,
+  nextFanId,
   shuffleFan,
+  type HeroTemplate,
 } from '@/lib/hero-starts';
-import { createLabelPrefix } from '@/lib/create-label';
+import { TEMPLATE_SHOT_SIZE, templateShot } from '@/lib/template-shots';
 
 // The fan of template cards along the hero's foot (docs/specs/019-marketing/marketing-site.md "Hero"):
-// each the editor picker's preview on a card, tilted out from the middle, its lower part running off
-// the band, and each a link that creates its template. Every few seconds one card flicks down and out
+// each a site template's Phone page on a card (lib/template-shots.ts), tilted out from the middle, its lower part
+// running off the band, and each a link that makes that site. Every few seconds one card flicks down and out
 // and the next template springs up in its place. It deals from every listed template in a fresh random
 // order each visit, so a visitor keeps seeing something new: the static HTML is a fixed opening hand,
 // hidden once script runs (<html data-hero-deal>) until the shuffled hand deals in over it. It holds
@@ -45,8 +46,10 @@ const POSE = [
 const FLICK = ['-16deg', '-12deg', '12deg', '12deg', '16deg'];
 // The order the slots swap in, by how many show: the middle first, then out to the sides, never two
 // neighbours running. A slot out of sight is never swapped, so nothing changes where nobody looks.
-// The middle slot is the blank site's (START_SLOT, HeroStartCard): no order swaps it.
-const START_SLOT = 2;
+// The middle slot is the blank site's (HERO_FAN_START_SLOT, HeroStartCard): no order swaps it.
+const START_SLOT = HERO_FAN_START_SLOT;
+// The Blank Site's slot in a hand: no template, so the deal never shows or skips one for it.
+const START = '';
 // The blank site's card stands a little proud of the row, so more of its drawing shows over the band's foot; hovering or
 // focusing it lifts it the same half rem more as a template card lifts.
 const START_POSE =
@@ -54,9 +57,23 @@ const START_POSE =
 const ORDER_WIDE = [0, 3, 1, 4];
 const ORDER_PHONE = [1, 3];
 
-/** `start`: the blank site's card (HeroStartCard), drawn on the server, so the fan's script carries none of it. */
-export function HeroFan({ start }: { start: ReactNode }) {
-  const [slots, setSlots] = useState<TemplateKind[]>(() => [...HERO_FAN_OPENING]);
+/** A hand of templates in the fan's five slots, the Blank Site's left empty (START). */
+const withStart = (ids: readonly string[]): string[] => {
+  const hand = [...ids];
+  hand.splice(START_SLOT, 0, START);
+  return hand;
+};
+
+/** `start`: the blank site's card (HeroStartCard), drawn on the server, so the fan's script carries none of it.
+ *  `templates`: the site templates, handed down from the server so the fan's script carries only these few words. */
+export function HeroFan({
+  start,
+  templates,
+}: {
+  start: ReactNode;
+  templates: readonly HeroTemplate[];
+}) {
+  const [slots, setSlots] = useState<string[]>(() => withStart(HERO_FAN_OPENING));
   // Whether the shuffled hand has been dealt (the static opening hand shows until it is), and whether
   // its cards are still springing in (until the first swap).
   const [dealt, setDealt] = useState(false);
@@ -72,23 +89,26 @@ export function HeroFan({ start }: { start: ReactNode }) {
   const wide = useMediaQuery('(min-width: 640px)');
   const rootRef = useRef<HTMLDivElement>(null);
   // This visit's shuffled pool, where the deal has got to in it, and how many swaps so far.
-  const pool = useRef<TemplateKind[]>([...HERO_FAN_OPENING]);
-  const at = useRef(HERO_FAN_SLOTS - 1);
+  const pool = useRef<string[]>([...HERO_FAN_OPENING]);
+  const at = useRef(HERO_FAN_TEMPLATE_SLOTS.length - 1);
   const swaps = useRef(0);
-  // The kinds on show, kept beside the state so a swap reads them without an updater.
-  const shown = useRef<TemplateKind[]>(slots);
+  // The ids on show, kept beside the state so a swap reads them without an updater.
+  const shown = useRef<string[]>(slots);
 
   // Deal this visit's hand: shuffle the whole pool and lay its first HERO_FAN_SLOTS in, each springing up.
   useEffect(() => {
-    pool.current = shuffleFan(Math.random);
-    shown.current = pool.current.slice(0, HERO_FAN_SLOTS);
-    at.current = HERO_FAN_SLOTS - 1;
+    pool.current = shuffleFan(
+      templates.map((t) => t.id),
+      Math.random,
+    );
+    shown.current = withStart(pool.current.slice(0, HERO_FAN_TEMPLATE_SLOTS.length));
+    at.current = HERO_FAN_TEMPLATE_SLOTS.length - 1;
     // Reading a random order is the one thing this effect is for: the static HTML has to be one hand
     // for everyone, so the shuffle cannot happen in render.
     setSlots(shown.current);
     setDealt(true);
     setFirstDeal(true);
-  }, []);
+  }, [templates]);
 
   // Off screen, or in a hidden tab, nobody is watching: hold.
   useEffect(() => {
@@ -112,9 +132,9 @@ export function HeroFan({ start }: { start: ReactNode }) {
       setLeaving(slot);
       out = window.setTimeout(() => {
         // Picked here, not in a state updater: React may run an updater twice, which dealt two.
-        const next = nextFanKind(pool.current, shown.current, at.current);
+        const next = nextFanId(pool.current, shown.current, at.current);
         at.current = next.at;
-        shown.current = shown.current.map((k, i) => (i === slot ? next.kind : k));
+        shown.current = shown.current.map((k, i) => (i === slot ? next.id : k));
         setSlots(shown.current);
         setLeaving(null);
         setEntering(slot);
@@ -131,14 +151,14 @@ export function HeroFan({ start }: { start: ReactNode }) {
 
   // A whole new hand: the next cards from this visit's pool that are not showing, so every press brings new ones.
   function dealNewHand() {
-    const next: TemplateKind[] = [];
-    for (let i = 0; i < shown.current.length; i++) {
-      const pick = nextFanKind(pool.current, [...shown.current, ...next], at.current);
+    const next: string[] = [];
+    for (let i = 0; i < HERO_FAN_TEMPLATE_SLOTS.length; i++) {
+      const pick = nextFanId(pool.current, [...shown.current, ...next], at.current);
       at.current = pick.at;
-      next.push(pick.kind);
+      next.push(pick.id);
     }
-    shown.current = next;
-    setSlots(next);
+    shown.current = withStart(next);
+    setSlots(shown.current);
   }
 
   function shuffle() {
@@ -151,7 +171,7 @@ export function HeroFan({ start }: { start: ReactNode }) {
       dealNewHand();
       return;
     }
-    const cards = shown.current.length;
+    const cards = HERO_FAN_SLOTS;
     setShuffling('out');
     shuffleTimers.current = [
       window.setTimeout(
@@ -180,7 +200,7 @@ export function HeroFan({ start }: { start: ReactNode }) {
       }}
       className="hero-fan mt-12 flex h-36 shrink-0 justify-center gap-2 px-4 pt-3 [clip-path:inset(-24rem_0_0_0)] sm:mt-28 sm:h-56 sm:gap-5"
     >
-      {slots.map((kind, i) => {
+      {slots.map((id, i) => {
         // The blank site's card holds still through swaps and shuffles; it springs in only with the first hand.
         if (i === START_SLOT)
           return (
@@ -188,7 +208,8 @@ export function HeroFan({ start }: { start: ReactNode }) {
               <div className={firstDeal ? 'hero-fan-in' : ''}>{start}</div>
             </div>
           );
-        const t = heroTemplate(kind);
+        const t = templates.find((x) => x.id === id);
+        if (!t) return null;
         const motion =
           shuffling === 'out' || leaving === i
             ? 'hero-fan-out'
@@ -204,17 +225,29 @@ export function HeroFan({ start }: { start: ReactNode }) {
             style={{ '--hero-flick': FLICK[i] } as CSSProperties}
           >
             <a
-              key={kind}
-              href={ctaHref(templateCreateHref(kind), 'Home.HeroFan')}
+              key={id}
+              href={ctaHref(siteTemplateCreateHref(id), 'Home.HeroFan')}
               style={shuffling ? { animationDelay: `${i * SHUFFLE_STAGGER_MS}ms` } : undefined}
-              className={`flex h-56 w-[6.5rem] flex-col gap-2 rounded-xl border border-cyan-100 bg-white p-2 text-slate-900 shadow-[0_30px_60px_-30px_var(--hero-card-shadow)] outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-cyan-400 sm:h-72 sm:w-56 sm:gap-3 sm:rounded-2xl sm:p-4 dark:border-transparent ${motion}`}
+              className={`flex h-56 w-[6.5rem] flex-col gap-2 rounded-xl border border-cyan-100 bg-white p-2 text-slate-900 shadow-[0_30px_60px_-30px_var(--hero-card-shadow)] outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-cyan-400 sm:h-72 sm:w-56 sm:gap-3 sm:rounded-2xl sm:p-3 dark:border-transparent ${motion}`}
             >
-              <span className="truncate text-xs font-semibold sm:text-sm">
-                <span className="sr-only">{createLabelPrefix(t.title)}</span>
-                {t.title}
+              <span className="flex min-w-0 flex-col px-0.5 sm:px-1">
+                <span className="truncate text-xs font-semibold sm:text-sm">
+                  <span className="sr-only">Use the </span>
+                  {t.name}
+                  <span className="sr-only"> template</span>
+                </span>
+                <span className="hidden truncate text-xs text-slate-600 sm:block">{t.label}</span>
               </span>
-              <span className="flex h-20 items-center justify-center rounded-lg bg-slate-50 sm:h-32 sm:rounded-xl [&>svg]:h-14 [&>svg]:w-auto sm:[&>svg]:h-24">
-                <TemplatePreview kind={kind} />
+              {/* The site's own Phone page, as it is in either appearance: a photograph, never re-lit. */}
+              <span className="block min-h-0 flex-1 overflow-hidden rounded-lg ring-1 ring-slate-900/10 sm:rounded-xl">
+                <img
+                  src={templateShot(id, 'phone')}
+                  alt=""
+                  width={TEMPLATE_SHOT_SIZE.phone.width}
+                  height={TEMPLATE_SHOT_SIZE.phone.height}
+                  decoding="async"
+                  className="h-full w-full object-cover object-top"
+                />
               </span>
             </a>
           </div>

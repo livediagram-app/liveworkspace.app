@@ -1,6 +1,8 @@
 import { RAIL_CLEAR_PADDING } from '@livesite/ui';
 
 import { HeroConnectors } from './HeroConnectors';
+import { toHeroTemplate } from '@/lib/hero-starts';
+import { galleryTemplates } from '@/lib/template-gallery';
 import { HeroFan } from './HeroFan';
 import { HeroStartCard } from './HeroStartCard';
 import { HeroSearch } from './HeroSearch';
@@ -12,6 +14,10 @@ import { SiteScene } from './site-scene/SiteScene';
 // `lg`, the template fan along its foot, and from `lg` a real site being built: the editor laying out a bakery's
 // home page at Desktop, Tablet and Phone, section by section, and publishing it (SiteScene), its foot running off
 // the band.
+// The site templates as the hero's search and fan need them: read here, on the server, and handed down as props, so
+// neither client part's script carries the templates.
+const HERO_TEMPLATES = galleryTemplates().map(toHeroTemplate);
+
 const BADGE =
   'inline-flex items-center gap-2 rounded-full border border-(--hero-chip-border) bg-(--hero-chip-bg) px-3.5 py-1.5 text-sm font-medium text-(--hero-chip-text)';
 
@@ -54,12 +60,12 @@ export function Hero() {
             Lay out every page of your website at desktop, tablet and phone, give it a look that is
             yours, fill it from the work your team already keeps, and publish it at a free address.
           </p>
-          <HeroSearch />
+          <HeroSearch templates={HERO_TEMPLATES} />
         </div>
       </div>
       {/* Below `lg`, the template fan; hidden, it never swaps (it holds off screen). */}
       <div className="lg:hidden">
-        <HeroFan start={<HeroStartCard />} />
+        <HeroFan start={<HeroStartCard />} templates={HERO_TEMPLATES} />
       </div>
       {/* From `lg`, the site being built, its top half showing and the rest running off the band. */}
       <div

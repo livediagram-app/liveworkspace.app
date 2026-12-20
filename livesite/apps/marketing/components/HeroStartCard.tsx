@@ -1,11 +1,11 @@
 import { ctaHref } from '@livesite/api-schema';
-import { templateCreateHref } from '@livesite/templates';
+import { START_BLANK_HREF } from '@livesite/ui';
 import { createLabelPrefix } from '@/lib/create-label';
 
 // The blank site's card in the hero's fan (docs/specs/019-marketing/marketing-site.md "Hero"): a card among the
 // template cards, held still in the middle, that opens a new site on its first page at the three sizes it is laid out
-// at. The slot was the tour's, until livesite has one.
-const BLANK_SITE = 'blank-wireframe-browser';
+// at: Start Blank's own link, so it opens on the Blank Site with no templates offered over it. The slot was the tour's,
+// until livesite has one.
 const TITLE = 'Blank Site';
 
 // A page drawn at Desktop, Tablet and Phone side by side, the way the editor's canvas shows every route.
@@ -44,14 +44,17 @@ function Breakpoints({ className = '' }: { className?: string }) {
 export function HeroStartCard() {
   return (
     <a
-      href={ctaHref(templateCreateHref(BLANK_SITE), 'Home.HeroBlank')}
-      className="flex h-56 w-[6.5rem] flex-col gap-2 rounded-xl border border-cyan-200 bg-white p-2 text-slate-900 shadow-[0_30px_60px_-30px_var(--hero-card-shadow)] outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-cyan-400 sm:h-72 sm:w-56 sm:gap-3 sm:rounded-2xl sm:p-4 dark:border-transparent"
+      href={ctaHref(START_BLANK_HREF, 'Home.HeroBlank')}
+      className="flex h-56 w-[6.5rem] flex-col gap-2 rounded-xl border border-cyan-200 bg-white p-2 text-slate-900 shadow-[0_30px_60px_-30px_var(--hero-card-shadow)] outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-cyan-400 sm:h-72 sm:w-56 sm:gap-3 sm:rounded-2xl sm:p-3 dark:border-transparent"
     >
-      <span className="truncate text-xs font-semibold sm:text-sm">
-        <span className="sr-only">{createLabelPrefix(TITLE)}</span>
-        {TITLE}
+      <span className="flex min-w-0 flex-col px-0.5 sm:px-1">
+        <span className="truncate text-xs font-semibold sm:text-sm">
+          <span className="sr-only">{createLabelPrefix(TITLE)}</span>
+          {TITLE}
+        </span>
+        <span className="hidden truncate text-xs text-slate-600 sm:block">Start from nothing</span>
       </span>
-      <span className="block h-20 overflow-hidden rounded-lg bg-slate-50 p-2 sm:h-32 sm:rounded-xl sm:p-3">
+      <span className="block min-h-0 flex-1 overflow-hidden rounded-lg bg-slate-50 p-2 sm:rounded-xl sm:p-3">
         <Breakpoints className="h-full" />
       </span>
     </a>

@@ -11,6 +11,8 @@ import {
 } from '@liveworkspace/marketing-site/lib/template-pages';
 
 import { Breadcrumb } from '@/components/Breadcrumb';
+import { TemplateHeroPicture } from '@/components/TemplateHeroPicture';
+import { TemplateInside } from '@/components/TemplateInside';
 import { CLOSING } from '@/components/StartDrawingCta';
 import { BreadcrumbJsonLd } from '@/components/BreadcrumbJsonLd';
 import { Footer } from '@/components/Footer';
@@ -20,16 +22,17 @@ import {
   TEMPLATE_CLOSING_LEAD,
   TEMPLATE_PAGES,
   TEMPLATE_STEPS,
-  TemplatePagePreview,
   comparisonFor,
   relatedTo,
   templatePage,
+  templatePicture,
   templateUseHref,
 } from '@/lib/template-pages';
 
-// One page per listed template at /templates/<kind> (docs/specs/019-marketing/marketing-site.md "Template pages"):
-// @liveworkspace/marketing-site's TemplateDetail in this site's shell. Static export: only the listed kinds are
-// generated, so a hidden template, a blank or an unknown kind 404s.
+// One page per site template at /templates/<id> (docs/specs/019-marketing/marketing-site.md "Template pages"):
+// @liveworkspace/marketing-site's TemplateDetail in this site's shell, with the template's real home page for its
+// pictures and What's inside after About. Static export: only the site templates' ids are generated, so an unknown
+// one 404s (a retired wireframe kit's page redirects, public/_redirects).
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -73,7 +76,9 @@ export default async function TemplatePageRoute({ params }: { params: Promise<{ 
           total={TEMPLATE_PAGES.length}
           useHref={templateUseHref(page.kind, 'Template.Use')}
           closingHref={templateUseHref(page.kind, 'Template.Closing')}
-          Preview={TemplatePagePreview}
+          Preview={TemplateHeroPicture}
+          pictureOf={templatePicture}
+          inside={<TemplateInside kind={page.kind} />}
           steps={TEMPLATE_STEPS}
           closingLead={TEMPLATE_CLOSING_LEAD}
           closing={CLOSING}

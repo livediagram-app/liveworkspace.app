@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { THEMES } from '@livesite/design';
-import { TEMPLATE_CATEGORIES, TEMPLATES } from '@livesite/templates';
+import { SITE_TEMPLATE_CATEGORIES, SITE_TEMPLATES } from '@livesite/templates/site';
 
 import { LANDING_SECTIONS } from './landing-content';
 import { faqAnswerText, filterFaq } from '@liveworkspace/marketing-site/lib/faq';
@@ -44,8 +44,8 @@ describe('FAQ content', () => {
 // The template count is written out where it ships to the browser; every mention must match the catalogue.
 describe('template counts in marketing copy', () => {
   it('matches the catalogue in the FAQ', () => {
-    expect(TEMPLATE_COUNT).toBe(TEMPLATES.length);
-    expect(TEMPLATE_CATEGORY_COUNT).toBe(TEMPLATE_CATEGORIES.length);
+    expect(TEMPLATE_COUNT).toBe(SITE_TEMPLATES.length);
+    expect(TEMPLATE_CATEGORY_COUNT).toBe(SITE_TEMPLATE_CATEGORIES.length);
   });
 });
 

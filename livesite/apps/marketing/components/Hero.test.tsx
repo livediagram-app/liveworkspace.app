@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RECENT_DESIGNS_KEY } from '@livesite/api-schema';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { seededRandom } from '@livesite/design';
-import { HERO_FAN_OPENING, HERO_FAN_SLOTS, heroTemplate, shuffleFan } from '@/lib/hero-starts';
+import { HERO_FAN_OPENING, HERO_FAN_SLOTS, shuffleFan } from '@/lib/hero-starts';
+import { galleryTemplates } from '@/lib/template-gallery';
 import { Hero } from './Hero';
 import { HERO_FAN_SWAP_MS } from './HeroFan';
 
@@ -56,13 +57,14 @@ afterEach(() => {
 
 // The fan's middle slot is the Blank Site's (HeroStartCard), so the templates fill the rest.
 const START_SLOT = 2;
-const withoutStart = <T,>(xs: readonly T[]) => xs.filter((_, i) => i !== START_SLOT);
+const TEMPLATES = galleryTemplates();
+const nameOf = (id: string) => TEMPLATES.find((t) => t.id === id)!.name;
 
 const fanTitles = () =>
   screen
     .getAllByRole('link')
     .filter((a) => a.getAttribute('href')?.includes('via=Home.HeroFan'))
-    .map((a) => a.textContent?.replace(/^Create an? /, ''));
+    .map((a) => TEMPLATES.find((t) => a.textContent?.includes(t.name))?.name);
 
 describe('the hero', () => {
   it('keeps the fan’s foot clip apart from the band’s side clip, so Safari never cuts the tour card’s top', () => {
@@ -77,11 +79,9 @@ describe('the hero', () => {
 
   it('holds a Blank Site in the middle of the fan, a link that starts one at every breakpoint', () => {
     render(<Hero />);
-    const starts = screen.getAllByRole('link', { name: /^Create a ?Blank Site$/ });
+    const starts = screen.getAllByRole('link', { name: /^Create a ?Blank Site/ });
     const start = starts.find((a) => a.closest('.hero-fan'))!;
-    expect(start.getAttribute('href')).toBe(
-      '/new?template=blank-wireframe-browser&via=Home.HeroBlank',
-    );
+    expect(start.getAttribute('href')).toBe('/new?start=blank&via=Home.HeroBlank');
     const slots = [...start.closest('.hero-fan')!.children];
     // The card, in its motion wrapper, in its slot.
     expect(slots.indexOf(start.parentElement!.parentElement!)).toBe(START_SLOT);
@@ -111,9 +111,8 @@ describe('the hero', () => {
     const list = screen.getByRole('list', { name: 'Matching templates' });
     const links = within(list).getAllByRole('link');
     expect(links.length).toBeGreaterThan(0);
-    expect(links[0]!.getAttribute('href')).toBe(
-      '/new?template=blank-wireframe-browser&via=Home.HeroSearch',
-    );
+    expect(links[0]!.getAttribute('href')).toBe('/new?template=bakery&via=Home.HeroSearch');
+    expect(links[0]!.textContent).toContain('Harbour & Hearth');
     expect(screen.getByRole('link', { name: /Browse every template/ }).getAttribute('href')).toBe(
       '#templates',
     );
@@ -134,7 +133,7 @@ describe('the hero', () => {
     fireEvent.keyDown(first, { key: 'ArrowUp' });
     expect(document.activeElement).toBe(box);
     fireEvent.submit(box.form!);
-    expect(assign).toHaveBeenCalledWith('/new?template=wireframe-event-site&via=Home.HeroSearch');
+    expect(assign).toHaveBeenCalledWith('/new?template=event&via=Home.HeroSearch');
     fireEvent.keyDown(box, { key: 'Escape' });
     expect(box.value).toBe('');
   });
@@ -208,8 +207,14 @@ describe('the hero', () => {
 
 describe('the fan', () => {
   // A fixed random source, so this visit's shuffle is known.
-  const deck = () => shuffleFan(seededRandom(7));
-  const titles = (kinds: readonly string[]) => kinds.map((k) => heroTemplate(k as never).title);
+  const deck = () =>
+    shuffleFan(
+      TEMPLATES.map((t) => t.id),
+      seededRandom(7),
+    );
+  const titles = (ids: readonly string[]) => ids.map(nameOf);
+  // The fan's template slots: every slot but the Blank Site's.
+  const HAND = HERO_FAN_SLOTS - 1;
   beforeEach(() => {
     const random = seededRandom(7);
     vi.spyOn(Math, 'random').mockImplementation(random);
@@ -217,9 +222,9 @@ describe('the fan', () => {
 
   it("serves a fixed opening hand, then deals this visit's shuffled one over it", () => {
     const html = renderToStaticMarkup(<Hero />);
-    for (const t of titles(withoutStart(HERO_FAN_OPENING))) expect(html).toContain(t);
+    for (const t of titles(HERO_FAN_OPENING)) expect(html).toContain(t.replace('&', '&amp;'));
     render(<Hero />);
-    expect(fanTitles()).toEqual(titles(withoutStart(deck().slice(0, HERO_FAN_SLOTS))));
+    expect(fanTitles()).toEqual(titles(deck().slice(0, HAND)));
   });
 
   it('deals the next of the shuffled pool into one slot every few seconds', () => {
@@ -230,7 +235,7 @@ describe('the fan', () => {
       vi.advanceTimersByTime(HERO_FAN_SWAP_MS + 500);
     });
     const after = fanTitles();
-    expect(after.filter((t, i) => t !== first[i])).toEqual(titles([deck()[HERO_FAN_SLOTS]!]));
+    expect(after.filter((t, i) => t !== first[i])).toEqual(titles([deck()[HAND]!]));
   });
 
   it('holds while the pointer is on it, and off screen', () => {

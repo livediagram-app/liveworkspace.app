@@ -1,11 +1,6 @@
-import type { ComponentType } from 'react';
 import { ctaHref, type CtaSource } from '@livesite/api-schema';
-import { TemplatePreview } from '@livesite/template-previews';
-import {
-  TEMPLATE_CATEGORIES,
-  templateCategoryLabel,
-  templateCreateHref,
-} from '@livesite/templates';
+import { SITE_TEMPLATE_CATEGORIES } from '@livesite/templates/site';
+import { siteTemplateCreateHref } from '@livesite/templates/site/link';
 import { SITE_URL } from '@livesite/ui';
 import {
   relatedTemplates,
@@ -14,75 +9,64 @@ import {
   templatePageOf,
   templatePages,
   templateSitemap,
-  type PreviewColours,
   type TemplatePage,
+  type TemplatePictureOf,
 } from '@liveworkspace/marketing-site/lib/template-pages';
 import { COMPARISONS } from './alternatives';
-import { galleryTemplates } from './template-gallery';
+import { categoryIdOf, galleryTemplates } from './template-gallery';
 import { TEMPLATE_COPY } from './template-copy';
+import { TEMPLATE_SHOT_SIZE, templateShot, templateShotSrcSet } from './template-shots';
 
-// livesite's template pages (docs/specs/019-marketing/marketing-site.md "Template pages"): every template the
-// landing gallery lists on a category shelf (no hidden ones, no blanks), in the picker's category order, with its
-// own copy (lib/template-copy.ts). The pages themselves are @liveworkspace/marketing-site's; this feeds them.
+// livesite's template pages (docs/specs/019-marketing/marketing-site.md "Template pages"): one per site template, at
+// its id, in Start a Site's category order, with its own copy (lib/template-copy.ts) and its real home page for a
+// picture (lib/template-shots.ts). The pages themselves are @liveworkspace/marketing-site's; this feeds them.
 
 export const PRODUCT = 'livesite';
-export const NOUN = 'site';
+export const NOUN = 'website';
 
 export const TEMPLATE_PAGES: readonly TemplatePage[] = templatePages(
   galleryTemplates(),
   (t) => ({
-    kind: t.kind,
+    kind: t.id,
     title: t.title,
-    line: t.description,
-    categories: t.categories.map((id) => ({ id, label: templateCategoryLabel(id) })),
+    line: t.blurb,
+    categories: [{ id: t.categoryId, label: t.category }],
   }),
   TEMPLATE_COPY,
-  TEMPLATE_CATEGORIES.map((c) => c.id),
+  SITE_TEMPLATE_CATEGORIES.map(categoryIdOf),
 );
 
-/** The gallery's own preview, for a page's hero, its preview.svg and its social card (every page is a real kind). */
-export const TemplatePagePreview = TemplatePreview as ComponentType<{ kind: string }>;
-
-/** The theme colours the previews use (a page's ground, a highlight), written into the preview.svg files and
- * social cards, which have no stylesheet: the light brand ramp of packages/tailwind-config/theme.css, held to it by test. */
-export const PREVIEW_COLOURS: PreviewColours = {
-  'color-brand-50': '#ecfeff',
-  'color-brand-300': '#67e8f9',
-  'color-brand-500': '#06b6d4',
-};
+/** Every template's picture: its home page at Desktop, a photograph (never re-lit in dark). */
+export const templatePicture: TemplatePictureOf = (id) => ({
+  src: templateShot(id, 'desktop-640'),
+  srcSet: templateShotSrcSet(id),
+  ...TEMPLATE_SHOT_SIZE.desktop,
+});
 
 export const TEMPLATE_GROUPS = templateGroups(TEMPLATE_PAGES);
 
-export const templatePage = (kind: string) => templatePageOf(TEMPLATE_PAGES, kind);
+export const templatePage = (id: string) => templatePageOf(TEMPLATE_PAGES, id);
 
 export const relatedTo = (page: TemplatePage) => relatedTemplates(page, TEMPLATE_PAGES);
 
-/** Use this template: the template made straight away, counted under the page's slot. */
-export const templateUseHref = (kind: string, source: Extract<CtaSource, `Template.${string}`>) =>
-  ctaHref(templateCreateHref(kind as Parameters<typeof templateCreateHref>[0]), source);
+/** Use this template: the site made straight away from it, counted under the page's slot. */
+export const templateUseHref = (id: string, source: Extract<CtaSource, `Template.${string}`>) =>
+  ctaHref(siteTemplateCreateHref(id), source);
 
 // The comparison that fits each category: Webflow, the builder people most often weigh against livesite, for every
 // site template's category.
-const COMPARISON_BY_CATEGORY: Readonly<Record<string, string>> = {
-  branding: 'webflow',
-  shopping: 'webflow',
-  websites: 'webflow',
-  work: 'webflow',
-  social: 'webflow',
-  health: 'webflow',
-  travel: 'webflow',
-  media: 'webflow',
-  onboarding: 'webflow',
-};
+const COMPARISON_BY_CATEGORY: Readonly<Record<string, string>> = Object.fromEntries(
+  SITE_TEMPLATE_CATEGORIES.map((c) => [categoryIdOf(c), 'webflow']),
+);
 
 export const comparisonFor = (page: TemplatePage) =>
   templateComparison(page, COMPARISON_BY_CATEGORY, COMPARISONS.alternatives);
 
 /** How it works: from this page to working on it. */
 export const TEMPLATE_STEPS = [
-  'Press Use this template: a new site opens, already laid out.',
-  'Change anything: the words, the shapes, the colours and the sizes are all yours.',
-  'Share the link and build it together live.',
+  'Press Use this template: a new site opens with every page, its words and its look in place.',
+  'Change anything: the words, the pictures, the sections and the whole theme are yours.',
+  'Publish it at a free address, or share the link and build it together live.',
 ] as const;
 
 export const TEMPLATE_CLOSING_LEAD =

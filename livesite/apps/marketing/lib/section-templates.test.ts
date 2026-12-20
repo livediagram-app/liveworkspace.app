@@ -1,27 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { TEMPLATES } from '@livesite/templates';
+import { SITE_TEMPLATES } from '@livesite/templates/site';
 import { LANDING_SECTION_IDS } from '@/lib/landing-content';
 import {
-  SECTION_TEMPLATE_KINDS,
+  SECTION_TEMPLATE_IDS,
   SECTION_TEMPLATES_MAX,
   sectionTemplates,
 } from '@/lib/section-templates';
 
-const LISTED = new Set(TEMPLATES.filter((t) => !t.hidden).map((t) => t.kind));
+const SITE_IDS = new Set(SITE_TEMPLATES.map((t) => t.id));
 
 describe('each category page’s templates', () => {
   it('has a list for every category and none for a category that does not exist', () => {
-    expect(Object.keys(SECTION_TEMPLATE_KINDS).sort()).toEqual([...LANDING_SECTION_IDS].sort());
+    expect(Object.keys(SECTION_TEMPLATE_IDS).sort()).toEqual([...LANDING_SECTION_IDS].sort());
   });
 
-  it.each(LANDING_SECTION_IDS)('%s lists up to nine listed templates, each once', (id) => {
-    const kinds = SECTION_TEMPLATE_KINDS[id] ?? [];
-    expect(kinds.length).toBeGreaterThan(0);
-    expect(kinds.length).toBeLessThanOrEqual(SECTION_TEMPLATES_MAX);
-    expect(new Set(kinds).size).toBe(kinds.length);
-    // A renamed, removed or hidden template fails here rather than quietly dropping off the page.
-    expect(kinds.filter((k) => !LISTED.has(k))).toEqual([]);
-    expect(sectionTemplates(id).map((t) => t.kind)).toEqual(kinds);
+  it.each(LANDING_SECTION_IDS)('%s lists up to six site templates, each once', (id) => {
+    const ids = SECTION_TEMPLATE_IDS[id] ?? [];
+    expect(ids.length).toBeGreaterThan(0);
+    expect(ids.length).toBeLessThanOrEqual(SECTION_TEMPLATES_MAX);
+    expect(new Set(ids).size).toBe(ids.length);
+    // A renamed or removed site template fails here rather than quietly dropping off the page.
+    expect(ids.filter((k) => !SITE_IDS.has(k))).toEqual([]);
+    expect(sectionTemplates(id).map((t) => t.id)).toEqual(ids);
   });
 
   it('has nothing for an unknown category', () => {

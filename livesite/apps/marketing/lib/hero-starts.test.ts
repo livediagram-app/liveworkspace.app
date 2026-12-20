@@ -1,107 +1,94 @@
-import { TEMPLATE_CATEGORIES } from '@livesite/templates';
-import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 import { seededRandom } from '@livesite/design';
 import { galleryTemplates } from './template-gallery';
 import {
   HERO_FAN_OPENING,
-  HERO_FAN_POOL,
   HERO_FAN_SLOTS,
+  HERO_FAN_START_SLOT,
+  HERO_FAN_TEMPLATE_SLOTS,
   HERO_SEARCH_LIMIT,
   heroSearch,
-  heroTemplate,
-  nextFanKind,
+  nextFanId,
+  queryWords,
   shuffleFan,
+  toHeroTemplate,
 } from './hero-starts';
 
-// docs/specs/019-marketing/marketing-site.md "Hero": the search's matches, and the fan's deal.
+// docs/specs/019-marketing/marketing-site.md "Hero": the search's matches, and the fan's deal, over the site templates.
+const TEMPLATES = galleryTemplates().map(toHeroTemplate);
+const ids = (query: string, limit?: number) => heroSearch(TEMPLATES, query, limit).map((t) => t.id);
+
 describe('heroSearch', () => {
-  it('still lists a template for a query one typo away', () => {
-    expect(heroSearch('wirefrme').length).toBeGreaterThan(0);
-    expect(heroSearch('qqqqzzzz')).toEqual([]);
-  });
-
-  it('searches every template for each keystroke of a typo, and a long query, within a CPU budget', () => {
-    const typed = ['wirefrme', ...Array.from({ length: 8 }, (_, n) => 'wirefrme'.slice(0, n + 1))];
-    const ms = cpuMsOf(() => {
-      for (const query of [...typed, `wirefrme ${'x'.repeat(20000)}`]) heroSearch(query);
-    });
-    expect(ms).toBeLessThan(cpuBudgetMs(1000));
-  });
-
   it('lists nothing until something is typed', () => {
-    expect(heroSearch('')).toEqual([]);
-    expect(heroSearch('   ')).toEqual([]);
+    expect(heroSearch(TEMPLATES, '')).toEqual([]);
+    expect(heroSearch(TEMPLATES, '  , ')).toEqual([]);
   });
 
-  it('lists at most the limit', () => {
-    expect(heroSearch('a').length).toBe(HERO_SEARCH_LIMIT);
+  it('finds a template by its name, the kind of site it makes, or what it is for', () => {
+    expect(ids('harbour')).toEqual(['bakery']);
+    expect(ids('bakery')).toContain('bakery');
+    expect(ids('conference')[0]).toBe('event');
+    expect(ids('architecture studio')).toEqual(['architect']);
   });
 
-  it('puts a title match before one found only through its description or category', () => {
-    // A blank desktop page is found by its search word "website" and comes first in the catalogue, but the
-    // templates with Site in their title rank ahead of it.
-    const kinds = heroSearch('site').map((t) => t.kind);
-    expect(kinds[0]).not.toBe('blank-wireframe-browser');
-    const titled = heroSearch('site', 50).map((t) => t.title.toLowerCase().includes('site'));
-    // Every title match comes before every other match.
-    expect(titled.indexOf(false) === -1 || titled.lastIndexOf(true) < titled.indexOf(false)).toBe(
-      true,
-    );
+  it('finds a template through its category and its search words', () => {
+    expect(ids('event')).toEqual(['event']);
+    expect(ids('cv')).toEqual(['personal']);
+    expect(ids('newsletter')).toEqual(['journal']);
+    expect(ids('restaurant')).toEqual(['bakery']);
   });
 
-  it('finds the blanks too, and through search words, as the editor does', () => {
-    expect(heroSearch('blank desktop').map((t) => t.kind)).toContain('blank-wireframe-browser');
-    expect(heroSearch('iphone').map((t) => t.kind)).toContain('blank-wireframe-phone');
+  it('needs every word to match, each at the start of a word', () => {
+    expect(ids('bakery newsletter')).toEqual([]);
+    expect(ids('akery')).toEqual([]);
+    expect(ids('qqqqzzzz')).toEqual([]);
   });
 
-  it('never lists a template twice', () => {
-    const kinds = heroSearch('blank', 50).map((t) => t.kind);
-    expect(new Set(kinds).size).toBe(kinds.length);
+  it('puts a template named by every word before one found only through its words', () => {
+    // "portfolio" is the architecture studio's category and a search word of the personal site: the category's
+    // template comes first, being in the catalogue first, then the other.
+    const website = ids('website', 50);
+    expect(website.slice(0, 3)).toEqual(['bakery', 'saas', 'architect']);
+    expect(ids('portfolio')).toEqual(['architect', 'personal']);
+  });
+
+  it('lists at most the limit, each template once', () => {
+    expect(ids('a', 50).length).toBeLessThanOrEqual(TEMPLATES.length);
+    expect(ids('website').length).toBeLessThanOrEqual(HERO_SEARCH_LIMIT);
+    const all = ids('website', 50);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('reads a query as lower-case words', () => {
+    expect(queryWords('  Bakery,  CAFE ')).toEqual(['bakery', 'cafe']);
   });
 });
 
 describe('the fan', () => {
-  it('deals from every listed template but the blanks, each once, across every category', () => {
-    expect(new Set(HERO_FAN_POOL).size).toBe(HERO_FAN_POOL.length);
-    expect([...HERO_FAN_POOL].sort()).toEqual(
-      galleryTemplates()
-        .map((t) => t.kind)
-        .sort(),
-    );
-    const categories = new Set(HERO_FAN_POOL.map((k) => heroTemplate(k).category));
-    expect([...categories].sort()).toEqual(TEMPLATE_CATEGORIES.map((c) => c.id).sort());
-    for (const kind of HERO_FAN_OPENING) expect(HERO_FAN_POOL).toContain(kind);
-    expect(HERO_FAN_OPENING).toHaveLength(HERO_FAN_SLOTS);
-    // Fewer slots than templates, so a swap always has another one to deal in.
-    expect(HERO_FAN_SLOTS).toBeLessThan(HERO_FAN_POOL.length);
+  const POOL = TEMPLATES.map((t) => t.id);
+
+  it('opens on a hand of site templates, one for every slot but the Blank Site’s', () => {
+    expect(HERO_FAN_TEMPLATE_SLOTS).toEqual([0, 1, 3, 4]);
+    expect(HERO_FAN_TEMPLATE_SLOTS).not.toContain(HERO_FAN_START_SLOT);
+    expect(HERO_FAN_OPENING).toHaveLength(HERO_FAN_SLOTS - 1);
+    for (const id of HERO_FAN_OPENING) expect(POOL).toContain(id);
+    expect(new Set(HERO_FAN_OPENING).size).toBe(HERO_FAN_OPENING.length);
+    // Fewer template slots than templates, so a swap always has another one to deal in.
+    expect(HERO_FAN_TEMPLATE_SLOTS.length).toBeLessThan(POOL.length);
   });
 
   it('shuffles the whole pool, differently for a different random source', () => {
-    const a = shuffleFan(seededRandom(1));
-    const b = shuffleFan(seededRandom(2));
-    expect([...a].sort()).toEqual([...HERO_FAN_POOL].sort());
+    const a = shuffleFan(POOL, seededRandom(1));
+    const b = shuffleFan(POOL, seededRandom(2));
+    expect([...a].sort()).toEqual([...POOL].sort());
     expect(a).not.toEqual(b);
-    expect(shuffleFan(seededRandom(1))).toEqual(a);
+    expect(shuffleFan(POOL, seededRandom(1))).toEqual(a);
   });
 
-  it('deals the next kind not already showing, wrapping round the pool', () => {
-    const pool = ['wireframe-blog', 'wireframe-portfolio', 'wireframe-website'] as const;
-    expect(nextFanKind(pool, ['wireframe-blog'], 0)).toEqual({
-      kind: 'wireframe-portfolio',
-      at: 1,
-    });
-    expect(nextFanKind(pool, ['wireframe-portfolio'], 0)).toEqual({
-      kind: 'wireframe-website',
-      at: 2,
-    });
-    expect(nextFanKind(pool, ['wireframe-portfolio'], 2)).toEqual({
-      kind: 'wireframe-blog',
-      at: 0,
-    });
-  });
-
-  it('throws for a kind the catalogue does not list', () => {
-    expect(() => heroTemplate('no-such-template' as never)).toThrow();
+  it('deals the next id not already showing, wrapping round the pool', () => {
+    const pool = ['journal', 'architect', 'saas'];
+    expect(nextFanId(pool, ['journal'], 0)).toEqual({ id: 'architect', at: 1 });
+    expect(nextFanId(pool, ['architect'], 0)).toEqual({ id: 'saas', at: 2 });
+    expect(nextFanId(pool, ['architect'], 2)).toEqual({ id: 'journal', at: 0 });
   });
 });

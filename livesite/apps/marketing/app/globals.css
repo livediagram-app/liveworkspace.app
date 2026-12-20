@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 @import '@livesite/tailwind-config';
-@import '@livesite/template-previews/preview-art-tile.css';
-@import '@livesite/template-previews/preview-motion.css';
 @import '@livesite/ui/hero-band.css';
 @import '@liveworkspace/marketing-site/css/hero-fan.css';
 @import '@liveworkspace/marketing-site/css/hero-tall.css';
@@ -39,9 +37,6 @@
 /* The account menu's Pro badge and Upgrade to Pro (@liveworkspace/subscription-ui), drawn only with Pro on. */
 @source '../../../../packages/subscription-ui/src';
 @source not '../../../../packages/subscription-ui/src/**/*.test.tsx';
-/* The shared template-browse art (PreviewFan, @liveworkspace/template-previews) carries its own utility classes. */
-@source '../../../../packages/template-previews/src/PreviewFan.tsx';
-@source '../../../../packages/template-previews/src/DeferredPreviewFan.tsx';
 /* The Community's cards, its landing section and help links (@liveworkspace/community-ui's tile, landing and
  * help-link); its Share tab is not on these pages. */
 @source '../../../../packages/community-ui/src/tile';

@@ -1,47 +1,62 @@
-'use client';
-
-import { TemplateGallery as Gallery } from '@liveworkspace/marketing-site/components/TemplateGallery';
 import { ctaHref } from '@livesite/api-schema';
-import { TemplatePreview } from '@livesite/template-previews';
-import { isBlankTemplate, templateCreateHref } from '@livesite/templates';
-import { templatePath } from '@liveworkspace/marketing-site/lib/template-pages';
+import { START_BLANK_HREF } from '@livesite/ui';
+import {
+  BAND_LEAD,
+  BAND_SECTION,
+  BAND_TITLE,
+} from '@liveworkspace/marketing-site/lib/band-classes';
+import { EYEBROW } from '@liveworkspace/marketing-site/lib/eyebrow';
+import { TEMPLATES_PATH, templatePath } from '@liveworkspace/marketing-site/lib/template-pages';
 import { TemplateCard } from '@/components/TemplateCard';
-import { TemplateCarousel } from '@liveworkspace/marketing-site/components/TemplateCarousel';
-import { galleryShelves, type GalleryTemplate } from '@/lib/template-gallery';
+import { galleryTemplates } from '@/lib/template-gallery';
 
-// "Browse every template" (docs/specs/019-marketing/marketing-site.md), anchored #templates for the hero's search: every template the
-// editor ships, laid out as the editor's template step lays them out
-// (docs/specs/008-canvas/canvas-and-palette.md "Templates"). ONE shelf is open as a four-across
-// carousel (TemplateCarousel), Blank Slate on load (every blank and nothing else: the empty page and a
-// blank of each page kind); every other category sits folded underneath as a card (its fan drawn from TemplatePreview) that opens it
-// in the open one's place, the shelf it replaces folding back (Blank Slate leading the folds). It only
-// browses: the search is the hero's (components/HeroSearch.tsx), which finds across every shelf. Every
-// card links to its template's page (Template pages), a blank's to create it straight away (TemplateCard).
-// The band itself is @liveworkspace/marketing-site's components/TemplateGallery.tsx: it draws only the open shelf's
-// cards, a folded shelf's templates being plain links under the category cards (its TemplateIndex.tsx) until it
-// opens. This hands in the shelves, the pieces, the create link and the copy.
+// "Browse every template" (docs/specs/019-marketing/marketing-site.md "Template gallery"), anchored #templates for the
+// hero's search: every site template Start a Site offers, in its order, each a card with the template's real home page
+// that opens the template's page, where Use this template makes the site. There are few enough to show at once, so it
+// is one grid, no shelves. A server component with no script: the page's HTML holds every card.
 
-// Every shelf, dealt once: the gallery has no filters, so they never change.
-const SHELVES = galleryShelves();
+const TEMPLATES = galleryTemplates();
 
-// Where a card and a folded shelf's plain link go: the template's page (docs/specs/019-marketing/marketing-site.md
-// "Template pages"), or for a blank, which has no page, straight into a new one.
-const galleryHref = (t: GalleryTemplate) =>
-  isBlankTemplate(t.kind)
-    ? ctaHref(templateCreateHref(t.kind), 'Home.Gallery')
-    : templatePath(t.kind);
+const LINK =
+  'font-semibold text-brand-700 underline-offset-4 hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center dark:text-brand-300';
 
 export function TemplateGallery() {
   return (
-    <Gallery
-      shelves={SHELVES}
-      initial="popular"
-      eyebrow="Templates"
-      lead="Pick a starting point and your new site opens with its pages already laid out. Every template the editor ships is here."
-      Carousel={TemplateCarousel}
-      Preview={TemplatePreview}
-      Card={TemplateCard}
-      href={galleryHref}
-    />
+    <section
+      id="templates"
+      aria-labelledby="templates-title"
+      className={`${BAND_SECTION} scroll-mt-[72px]`}
+    >
+      <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className={EYEBROW}>Templates</p>
+          <h2 id="templates-title" className={BAND_TITLE}>
+            Browse every template
+          </h2>
+          <p className={BAND_LEAD}>
+            Each one is a whole website, with its own pages, words and look. Open one to see what it
+            holds, then make it yours.
+          </p>
+        </div>
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {TEMPLATES.map((t) => (
+            <li key={t.id}>
+              <TemplateCard template={t} href={templatePath(t.id)} />
+            </li>
+          ))}
+        </ul>
+        <p className="mt-10 text-center text-sm text-slate-600 dark:text-slate-400">
+          Rather start from nothing?{' '}
+          <a href={ctaHref(START_BLANK_HREF, 'Home.Gallery')} className={LINK}>
+            Start Blank
+          </a>{' '}
+          or see{' '}
+          <a href={TEMPLATES_PATH} className={LINK}>
+            all templates
+          </a>
+          .
+        </p>
+      </div>
+    </section>
   );
 }

@@ -22,7 +22,7 @@ describe('landing page on a touch screen', () => {
   });
 
   it('draws the template search at 16px or more at every width', () => {
-    const html = renderToStaticMarkup(<HeroSearch />);
+    const html = renderToStaticMarkup(<HeroSearch templates={[]} />);
     const input = html.match(/<input[^>]*id="hero-search"[^>]*>/)?.[0] ?? '';
     expect(input).toMatch(/\btext-base\b/);
     expect(input).not.toMatch(/\btext-(xs|sm)\b/);

@@ -1,26 +1,27 @@
 'use client';
 
 import { ctaHref } from '@livesite/api-schema';
-import { TemplatePreview } from '@livesite/template-previews';
-import { templateCreateHref, type TemplateKind } from '@livesite/templates';
+import { siteTemplateCreateHref } from '@livesite/templates/site/link';
 import { Glyph, START_BLANK_HREF, isComposingKey } from '@livesite/ui';
 import { useDeferredValue, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { heroSearch } from '@/lib/hero-starts';
+import { heroSearch, type HeroTemplate } from '@/lib/hero-starts';
+import { TEMPLATE_SHOT_SIZE, templateShot } from '@/lib/template-shots';
 
 // The hero's template search (docs/specs/019-marketing/marketing-site.md "Hero"): a search form whose
-// best matches list under the bar as real links, each creating its template. Enter opens the top
+// best matches list under the bar as real links, each making that site template's site. Enter opens the top
 // match, Down moves into the list (Up and Down walk it, Up off the top returns to the box), Escape
 // clears the box. The list shows while focus is inside the search and the box holds a query. Start
 // Blank sits inside the bar, a plain link that opens a new site on one empty page.
 
-const createHref = (kind: TemplateKind) => ctaHref(templateCreateHref(kind), 'Home.HeroSearch');
+const createHref = (id: string) => ctaHref(siteTemplateCreateHref(id), 'Home.HeroSearch');
 
-export function HeroSearch() {
+/** `templates`: the site templates, handed down from the server so the search's script carries only these few words. */
+export function HeroSearch({ templates }: { templates: readonly HeroTemplate[] }) {
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   // The list follows the box a beat behind, so a fast typist never waits on five previews mounting.
   const shown = useDeferredValue(query);
-  const matches = heroSearch(shown);
+  const matches = heroSearch(templates, shown);
   const open = focused && shown.trim() !== '';
   const listId = useId();
   const statusId = useId();
@@ -69,8 +70,8 @@ export function HeroSearch() {
       aria-label="Templates"
       onSubmit={(e) => {
         e.preventDefault();
-        const top = heroSearch(query)[0];
-        if (top) window.location.assign(createHref(top.kind));
+        const top = heroSearch(templates, query)[0];
+        if (top) window.location.assign(createHref(top.id));
       }}
       onKeyDown={onKeyDown}
       // The results are for the box and the list: focus moving to Start Blank in the bar closes
@@ -132,24 +133,36 @@ export function HeroSearch() {
         {matches.length > 0 ? (
           <ul aria-label="Matching templates" className="flex flex-col">
             {matches.map((t) => (
-              <li key={t.kind}>
+              <li key={t.id}>
                 <a
                   data-hero-result=""
-                  href={createHref(t.kind)}
+                  href={createHref(t.id)}
                   className="flex items-center gap-4 rounded-xl px-3 py-2.5 outline-none hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:ring-2 focus-visible:ring-cyan-500"
                 >
-                  <span className="flex h-12 w-[4.5rem] shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 [&>svg]:h-9 [&>svg]:w-auto">
-                    <TemplatePreview kind={t.kind} />
+                  {/* The site's own home page, a photograph: never re-lit. */}
+                  <span className="block h-12 w-[4.5rem] shrink-0 overflow-hidden rounded-lg ring-1 ring-slate-900/10">
+                    <img
+                      src={templateShot(t.id, 'desktop-640')}
+                      alt=""
+                      width={TEMPLATE_SHOT_SIZE['desktop-640'].width}
+                      height={TEMPLATE_SHOT_SIZE['desktop-640'].height}
+                      decoding="async"
+                      className="h-full w-full object-cover object-top"
+                    />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold">{t.title}</span>
-                    <span className="block truncate text-sm text-slate-600">{t.description}</span>
-                  </span>
-                  {t.categoryLabel ? (
-                    <span className="hidden shrink-0 items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 sm:inline-flex">
-                      <span className="text-optical-line">{t.categoryLabel}</span>
+                    <span className="block truncate text-[15px] font-semibold">
+                      <span className="sr-only">Use the </span>
+                      {t.name}
+                      <span className="sr-only"> template</span>
                     </span>
-                  ) : null}
+                    <span className="block truncate text-sm text-slate-600">
+                      {t.label}: {t.blurb}
+                    </span>
+                  </span>
+                  <span className="hidden shrink-0 items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 sm:inline-flex">
+                    <span className="text-optical-line">{t.category}</span>
+                  </span>
                 </a>
               </li>
             ))}
