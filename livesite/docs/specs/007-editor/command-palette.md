@@ -54,16 +54,20 @@ canvas** group (the Palette's tiles, icons and stickers, `EditorSearchPanel`). I
 the site editor's own commands (`lib/editor-commands-site.ts`), each the action its button runs
 ([Site editor](../004-interface-design/site-editor.md)):
 
-- **Every role:** Open Pages; **Go to &lt;Page&gt;** for each other page (its row comes to the top, as a press on
-  the Pages panel's row does); **Show Tablet** / **Hide Tablet** (on a phone, **Show Desktop Width**, **Show Tablet
-  Width**, **Show Phone Width** for the widths not drawn); **Preview Dark** / **Preview Light** while the theme's
-  Dark Mode for Visitors follows the system (not on a phone, as the toolbar).
+- **Every role:** **Open Pages** (on a phone, the site map sheet; on a desktop it expands a collapsed sidebar and
+  focuses the current page's row); **Go to &lt;Page&gt;** for each other page (it shows in the frame, as a press on
+  its row in the Pages sidebar does); **Show Desktop**, **Show Tablet** and **Show Phone** for the breakpoints not
+  shown (the toolbar's switch, keys 1, 2 and 3); **Collapse Pages** or **Expand Pages** (not on a phone);
+  **Preview Dark** / **Preview Light** while the theme's Dark Mode for Visitors is not Always (not on a phone, as
+  the toolbar).
 - **Editors:** with a page's section selected (not the header or footer), **Move Section Up**, **Move Section
-  Down**, **Duplicate Section** and **Delete Section**; **Add Section**; **Open Theme Studio** (**Remix the Look** on
-  a phone); **Shuffle the Look** (not on a phone); **Publish…** where the Publish pill shows (an Editor, a site saved
-  to the cloud).
-- Zen, Fit to Screen (the site's Fit), Export… (the site's export), Collaborators, Undo, Redo, the tab and design
-  commands, Share, Import…, Settings and Keyboard Shortcuts stay as on every tab.
+  Down**, **Duplicate Section** and **Delete Section**; **Add Section**; **Add Page**; **Style** (the bottom-right
+  Style button's panel); **Remix the Look** (on a phone); **Shuffle the Look** (not on a phone); **Publish…** where
+  the Publish pill shows (an Editor, a site saved to the cloud).
+- Zen, Fit to Screen (the site's Fit), Export… (the site's export), Collaborators, Undo, Redo, the design commands,
+  Share, Import…, Settings and Keyboard Shortcuts stay as on every tab. The tab commands (New Tab, Duplicate Tab,
+  Rename Tab, Lock Tab, Split Right, Next Tab and Previous Tab, Add a Tab from a Template) are not offered: a site
+  has one tab ([Site editor](../004-interface-design/site-editor.md) "One site, one tab").
 
 ## Unchanged on purpose
 

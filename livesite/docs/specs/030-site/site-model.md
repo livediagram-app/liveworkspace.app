@@ -23,7 +23,8 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 
 - A page has an `id`, a **route**, a **title**, optional **SEO** (`description`, social `image`, `noIndex`) and
   `nav: false` when it is left out of the header's navigation.
-- The pages' order is the Pages panel's and the navigation's.
+- The pages' order is the navigation's, and the Pages sidebar's among pages with the same parent; the sidebar nests a
+  page under the page whose route is its parent path (`siteMap`, `site-map.ts`).
 - **Route rules** (`checkRoute` in `site/routes.ts`), each refusal with its own message:
   - Starts with `/`; `/` alone is the **home page**, and exactly one page has it.
   - Segments are lower case letters, digits and single hyphens, not starting or ending with a hyphen
@@ -64,7 +65,8 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 
 ## Breakpoints and overrides
 
-- Three breakpoints, **Desktop 1280**, **Tablet 834** and **Phone 402**. Phone is the width of the most popular
+- Three breakpoints, **Desktop 1440**, **Tablet 834** and **Phone 402**. Desktop is the common desktop and laptop CSS
+  width (it was 1280 until 2026-12-20, when the editor moved to one frame at a time). Phone is the width of the most popular
   phone: iPhone 17, 402 x 874 CSS px (Counterpoint, best-selling phone in Q1 and Q2 2026); it was 390 (iPhone 16
   led 2025). A 402 px page is well under Phone's 640 px query, so it gets the phone layout. A node's `props` are its Desktop values;
   `overrides.tablet` and `overrides.phone` hold only what differs.

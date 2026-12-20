@@ -114,7 +114,7 @@ without its site.
 
 ## Quality bar
 
-Every variant is checked by eye at 1280, 834 and 402 in at least two themes
+Every variant is checked by eye at 1440, 834 and 402 in at least two themes
 (`packages/templates/scripts/preview-site.ts` writes the three frames side by side), and by tests: each builds from
 its sample, uses only theme tokens for colour, round-trips its content through `extractContent`, and swaps to every
 other variant of its kind keeping its heading.
