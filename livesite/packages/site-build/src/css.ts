@@ -1,6 +1,7 @@
-// One stylesheet for the whole site (blueprint site-build.md "CSS"): every page's CSS from the renderer, split into
-// top-level rules and merged in page order, each identical rule once, after the build's own base. `@charset` and
-// `@import` are dropped: a published page loads nothing from anywhere else. Pure.
+// The site's stylesheets (blueprint site-build.md "CSS"): every page's CSS from the renderer, split into top-level
+// rules. The rules every page shares (the base, the faces, the header, the footer, the Theme) go in one site sheet,
+// cached across pages; the rest of a page's rules in its own small sheet, so a page never downloads the others'.
+// `@charset` and `@import` are dropped: a published page loads nothing from anywhere else. Pure.
 
 /** The top-level rules of a stylesheet: a rule set, or a whole at-rule with its block. Comments are dropped. */
 export function splitRules(css: string): string[] {
@@ -51,6 +52,31 @@ export function splitRules(css: string): string[] {
 }
 
 const DROPPED = /^@(charset|import|namespace)\b/i;
+
+/** The site sheet (`shared`, then the rules every one of `pages` holds, in the first page's order) and each page's own
+ *  rest, in its order, each identical rule once. */
+export function splitSiteCss(
+  shared: readonly string[],
+  pages: readonly string[],
+  after: readonly string[] = [],
+): { site: string; pages: string[] } {
+  const ruled = pages.map((sheet) => splitRules(sheet).filter((r) => !DROPPED.test(r)));
+  const inEvery = new Set(ruled[0] ?? []);
+  for (const rules of ruled.slice(1)) {
+    const has = new Set(rules);
+    for (const r of inEvery) if (!has.has(r)) inEvery.delete(r);
+  }
+  const site = mergeCss([
+    ...shared,
+    (ruled[0] ?? []).filter((r) => inEvery.has(r)).join('\n'),
+    ...after,
+  ]);
+  const siteRules = new Set(splitRules(site));
+  return {
+    site,
+    pages: ruled.map((rules) => mergeCss([rules.filter((r) => !siteRules.has(r)).join('\n')])),
+  };
+}
 
 /** The rules of `sheets`, in order, each identical rule once. */
 export function mergeCss(sheets: readonly string[]): string {

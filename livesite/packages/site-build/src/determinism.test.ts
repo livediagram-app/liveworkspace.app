@@ -15,7 +15,7 @@ describe('the build is deterministic', () => {
     const input = bakeryInput();
     input.site.theme.palette.accent = '#0e7490';
     const b = await buildSite(input);
-    const css = (r: typeof a) => r.files.find((f) => f.path.endsWith('.css'))!.path;
+    const css = (r: typeof a) => r.files.find((f) => f.path.startsWith('_assets/site.'))!.path;
     expect(css(a)).not.toBe(css(b));
   });
 });

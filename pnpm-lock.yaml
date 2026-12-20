@@ -7990,6 +7990,9 @@ importers:
         specifier: workspace:*
         version: link:../design
     devDependencies:
+      '@livesite/templates':
+        specifier: workspace:*
+        version: link:../templates
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config

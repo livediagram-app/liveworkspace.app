@@ -12,7 +12,7 @@ import {
   pageWords,
   UNSAFE_HREF,
 } from './checks/pages';
-import { hoistInlineStyles, mergeCss } from './css';
+import { hoistInlineStyles, splitSiteCss } from './css';
 import { fingerprints } from './fingerprint';
 import { fontFaceCss, fontPath, preloadFont } from './fonts';
 import { byteLength, fnv1a, shortHash } from './hash';
@@ -252,15 +252,29 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
     problems.push(...checkLinksAndHeadings(d.page.route, scanTags(d.body), routes, skipped));
   }
 
-  // One stylesheet: the build's base, the faces, then every page's rules once.
+  // The site sheet (the build's base, the faces, the rules every page shares, the 404's), then each page's own.
   const fonts = input.assets.fonts;
-  const css = mergeCss([BASE_CSS, fontFaceCss(fonts), ...drawn.map((d) => d.css), NOT_FOUND_CSS]);
+  const sheets = splitSiteCss(
+    [BASE_CSS, fontFaceCss(fonts)],
+    drawn.map((d) => d.css),
+    [NOT_FOUND_CSS],
+  );
+  const css = sheets.site;
   const cssFile = await file(
     `_assets/site.${await shortHash(css)}.css`,
     TYPES.css,
     css,
     'immutable',
   );
+  const pageCss = new Map<string, BuildFile>();
+  for (const [i, d] of drawn.entries()) {
+    const own = sheets.pages[i] ?? '';
+    if (!own) continue;
+    pageCss.set(
+      d.page.id,
+      await file(`_assets/page.${await shortHash(own)}.css`, TYPES.css, own, 'immutable'),
+    );
+  }
 
   const lang = site.settings.language || 'en-GB';
   const siteName = site.settings.name || 'Untitled Site';
@@ -277,6 +291,8 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
   const logo = favAsset ? `${input.origin}${mediaPath(favAsset.sha)}` : null;
 
   const files: BuildFile[] = [cssFile];
+  // Two pages with the same own rules share one file.
+  for (const f of new Map([...pageCss.values()].map((f) => [f.path, f])).values()) files.push(f);
   const weights: PageWeight[] = [];
   const headFor = (d: DrawnPage, preloads: (string | null)[], notFound = false) => {
     const page = d.page;
@@ -295,7 +311,10 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
       themeColour: palette.background,
       favicon,
       preloads: preloads.filter((p): p is string => !!p),
-      stylesheet: `/${cssFile.path}`,
+      stylesheets: [
+        `/${cssFile.path}`,
+        ...(!notFound && pageCss.has(page.id) ? [`/${pageCss.get(page.id)!.path}`] : []),
+      ],
       structured: structuredData(
         input.origin,
         siteName,
@@ -324,7 +343,8 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
         message: `${d.page.route === '/' ? 'The home page' : d.page.route} is too long to load quickly. Move some sections to their own page.`,
         blocking: true,
       });
-    const cssBytes = byteLength(css);
+    const cssBytes =
+      byteLength(css) + (pageCss.has(d.page.id) ? byteLength(pageCss.get(d.page.id)!.body) : 0);
     // A published page carries no script: the renderer's phone menu is a `<details>` element.
     const jsBytes = 0;
     const fontBytes = fontPreload?.bytes ?? 0;

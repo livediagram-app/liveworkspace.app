@@ -6,6 +6,12 @@ import { byteLength } from './hash';
 import { scanTags } from './html';
 import { bakeryInput } from './testing/build-input';
 
+/** The CSS a page links: the site sheet and its own. */
+const linkedCss = (files: readonly { path: string; body: string }[], html: string) =>
+  [...html.matchAll(/rel="stylesheet" href="\/([^"]+)"/g)]
+    .map((m) => files.find((f) => f.path === m[1])?.body ?? '')
+    .join('\n');
+
 const input = () => bakeryInput({ render: (site, pageId) => renderSitePage(site, pageId) });
 
 describe('with the real renderer', () => {
@@ -18,7 +24,7 @@ describe('with the real renderer', () => {
   it('keeps the home page under budget, with no inline style and no script', async () => {
     const { files } = await buildSite(input());
     const home = files.find((f) => f.path === 'index.html')!.body;
-    const css = files.find((f) => f.path.endsWith('.css'))!.body;
+    const css = linkedCss(files, home);
     expect(byteLength(home) + byteLength(css)).toBeLessThan(60_000);
     for (const f of files.filter((x) => x.path.endsWith('.html'))) {
       const tags = scanTags(f.body);

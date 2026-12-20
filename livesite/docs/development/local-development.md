@@ -56,6 +56,22 @@ Without it the editor loads, the canvas works, and the first save fails with **â
 
 The editor works in pure-guest mode without any auth setup: `pnpm dev` and open `http://localhost:3700/new`. Designs persist in the api worker's Durable Objects, which Wrangler keeps in local storage from the first start. (On `http://localhost:3702/new` instead, set `NEXT_PUBLIC_API_BASE` first; see the note above.)
 
+## Published sites (optional)
+
+The host Worker serves published sites (`apps/host`, [Hosting](../specs/040-publishing/hosting.md)):
+`corepack pnpm --filter @livesite/host dev` runs it on **3820**, sharing its local bucket and KV with the api in
+`livesite/.wrangler-sites`. Open a site at `http://localhost:3820/?site=<name>`; the pick is remembered in a cookie so
+its links keep working (`wrangler dev` rewrites the `Host` header, so `<name>.localhost` does not reach it). To put a
+site there without the editor, publish a site template through the real publish:
+
+```bash
+cd livesite/apps/api
+node --import ../../../scripts/ts-source-hooks.mjs scripts/publish-local.ts bakery harbour-and-hearth
+```
+
+The api's own publish doors use the same state: copy `SITES_DEV_ORIGIN` from `apps/api/.dev.vars.example` so the
+Publish panel's Open goes to the local host.
+
 ## Scoping commands to one workspace
 
 ```sh

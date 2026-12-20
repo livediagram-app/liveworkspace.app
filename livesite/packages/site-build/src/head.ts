@@ -17,7 +17,8 @@ export type HeadInput = {
   themeColour: string;
   favicon: { href: string; type: string };
   preloads: string[];
-  stylesheet: string;
+  /** The site sheet, then the page's own when it has one. */
+  stylesheets: string[];
   structured: unknown;
 };
 
@@ -58,7 +59,7 @@ export function headHtml(h: HeadInput): string {
     meta('name', 'theme-color', h.themeColour),
     `<link rel="icon" href="${esc(h.favicon.href)}" type="${esc(h.favicon.type)}">`,
     ...h.preloads,
-    `<link rel="stylesheet" href="${esc(h.stylesheet)}">`,
+    ...h.stylesheets.map((href) => `<link rel="stylesheet" href="${esc(href)}">`),
     `<script type="application/ld+json">${jsonLd(h.structured)}</script>`,
   ];
   return lines.filter(Boolean).join('\n');

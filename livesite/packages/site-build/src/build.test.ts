@@ -107,7 +107,10 @@ describe('buildSite', () => {
 
   it('leaves no inline style on any page: the theme moves into the stylesheet', async () => {
     const { files } = await buildSite(bakeryInput());
-    const css = files.find((f) => f.path.endsWith('.css'))!.body;
+    const css = files
+      .filter((f) => f.path.endsWith('.css'))
+      .map((f) => f.body)
+      .join('\n');
     for (const f of files.filter((x) => x.path.endsWith('.html'))) {
       expect(scanTags(f.body).some((t) => t.attrs.has('style'))).toBe(false);
     }

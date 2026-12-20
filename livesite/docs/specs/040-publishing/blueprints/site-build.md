@@ -15,7 +15,7 @@ editor: it runs in the api's Durable Object and in Vitest alike.
 | `src/head.ts`        | Title, description, canonical, Open Graph, Twitter, theme colour, favicon, preloads, JSON-LD                        |
 | `src/pictures.ts`    | `pictureAddresses(site)`, and rewriting the renderer's `<img>` into sized, responsive pictures                      |
 | `src/fonts.ts`       | `fontFaceCss(files)`, and the families a site uses                                                                  |
-| `src/css.ts`         | Merging every page's CSS into one stylesheet, rule by rule, once                                                    |
+| `src/css.ts`         | Splitting every page's CSS into the site sheet (rules every page holds) and each page's own, rule by rule, once     |
 | `src/seo.ts`         | `sitemap.xml`, `robots.txt`, `favicon.svg`                                                                          |
 | `src/checks/*.ts`    | `checkPages` (links, headings, alt text, forms, unsafe links), `brand-names.ts`                                     |
 | `src/speed.ts`       | `measurePage`, `estimateVitals`, ratings and the fix sentences                                                      |
@@ -44,7 +44,7 @@ path), `manifest` (`BuildManifest`), `problems` (`BuildProblem[]`; non-empty mea
 `images` (the `sha`s used), `fonts` (the `sha`s used), `frameOrigins` (connected content), `totalBytes`.
 
 `hash` is the first 10 hex characters of the body's SHA-256 (`crypto.subtle`, so `buildSite` is `async`). The
-stylesheet's name carries it (`site.<hash>.css`).
+stylesheets' names carry it (`site.<hash>.css`, `page.<hash>.css`; two pages with the same own rules share one).
 
 ## Determinism
 
@@ -54,8 +54,12 @@ CSS rules in the order above. The snapshot tests assert byte-identical output fo
 ## CSS
 
 - The renderer's CSS for each page is split into top-level rules (an `@media`, `@container` or `@supports` block is
-  one rule) and merged in page order, each identical rule once, after the build's own base (`@font-face`s, the
-  landmarks, the skip link, the badge, the visually hidden class). The result is one file, `site.<hash>.css`.
+  one rule). `splitSiteCss` puts the build's own base (`@font-face`s, the landmarks, the skip link, the badge, the
+  visually hidden class), then the rules every page holds (in the first page's order), then the 404's into
+  `site.<hash>.css`; each page's remaining rules, in its order, each once, go in `page.<hash>.css`, linked after the
+  site sheet. A page with no rules of its own links only the site sheet; the 404 page links only the site sheet.
+- The budget test builds every site template with the real renderer and holds each home page's HTML with the CSS it
+  links under 60 KB (`templates.test.ts`); in the 2026-12-20 templates they weigh 35 to 51 KB.
 - Inline `style` attributes the renderer leaves are moved into the stylesheet as `[data-node="<id>"]` rules, so
   the page needs no `unsafe-inline`.
 

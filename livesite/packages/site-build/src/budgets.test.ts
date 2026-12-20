@@ -5,6 +5,12 @@ import { buildSite } from './build';
 import { byteLength } from './hash';
 import { bakeryInput } from './testing/build-input';
 
+/** The CSS a page links: the site sheet and its own. */
+const linkedCss = (files: readonly { path: string; body: string }[], html: string) =>
+  [...html.matchAll(/rel="stylesheet" href="\/([^"]+)"/g)]
+    .map((m) => files.find((f) => f.path === m[1])?.body ?? '')
+    .join('\n');
+
 const HOME_BUDGET = 60 * 1000;
 // What an editor bundle or the editor's code would leave in a file.
 const EDITOR_MARKERS = [
@@ -20,7 +26,7 @@ describe('budgets', () => {
   it('keeps the home page under 60 KB of HTML and CSS', async () => {
     const { files } = await buildSite(bakeryInput());
     const html = files.find((f) => f.path === 'index.html')!.body;
-    const css = files.find((f) => f.path.endsWith('.css'))!.body;
+    const css = linkedCss(files, html);
     expect(byteLength(html) + byteLength(css)).toBeLessThan(HOME_BUDGET);
   });
 

@@ -7411,6 +7411,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "SectionSpacing": {
     "enum": [
       "none",
+      "tight",
       "compact",
       "normal",
       "roomy"
