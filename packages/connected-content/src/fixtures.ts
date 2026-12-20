@@ -206,7 +206,7 @@ const FORM = {
 };
 
 const svg = (w: number, h: number, fill: string, label: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#f8f5f0"/><rect x="${w * 0.08}" y="${h * 0.12}" width="${w * 0.84}" height="${h * 0.5}" rx="16" fill="${fill}"/><text x="${w * 0.08}" y="${h * 0.78}" font-family="sans-serif" font-size="${Math.round(h / 14)}" fill="#1c1917">${label}</text></svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#f8f5f0"/><rect x="${w * 0.08}" y="${h * 0.12}" width="${w * 0.84}" height="${h * 0.5}" rx="16" fill="${fill}"/><text x="${w * 0.08}" y="${h * 0.78}" font-family="sans-serif" font-size="${Math.round(h / 14)}" fill="#1c1917">${label.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text></svg>`;
 
 const DESIGN_PAGES = [
   { id: 'pg_menu', name: 'Winter Menu Card', svg: svg(1200, 800, '#c2410c', 'Winter Menu') },

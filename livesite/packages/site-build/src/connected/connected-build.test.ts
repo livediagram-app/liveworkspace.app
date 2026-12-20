@@ -8,6 +8,7 @@ import {
   type SiteSection,
 } from '@livesite/design/site';
 import {
+  FIXTURE_COVER,
   fixtureReader,
   type ConnectedArticles,
   type ConnectedContent,
@@ -23,7 +24,7 @@ import { bakeryInput } from '../testing/build-input';
 import { bakerySite } from '../testing/fixture-site';
 import type { BuildInput } from '../types';
 
-const COVER = '/api/images/img_fixture_cover?d=doc_winter_menu';
+const COVER = FIXTURE_COVER;
 const FORM_CODE = 'AbCdEfGhIjKlMnOpQrStUv';
 
 const sources: Record<string, SectionSource> = {

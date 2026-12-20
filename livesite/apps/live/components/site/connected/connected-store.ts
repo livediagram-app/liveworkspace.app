@@ -2,7 +2,7 @@
 // one read per source, kept for the page load and shared by every frame and section that shows it. Refresh reads
 // again; a tab that comes back into view after 5 minutes reads its sources again. An article's cover is fetched with
 // the person's token and drawn from a blob address. Local to this tab, never saved.
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import {
   isConnected,
   type ConnectedState,
@@ -159,32 +159,41 @@ function subscribe(l: () => void): () => void {
   return () => listeners.delete(l);
 }
 
-function useVersion(): number {
-  return useSyncExternalStore(
-    subscribe,
-    () => version,
-    () => version,
-  );
-}
-
 /** What each connected section of the site draws, by section id, starting the reads it lacks. */
 export type ConnectedReadsMap = Readonly<Record<string, ConnectedState>>;
 
 export function useConnected(site: Site | null): ConnectedReadsMap {
-  const v = useVersion();
   const sections = site?.sections;
-  const map = useMemo(() => {
-    const out: Record<string, ConnectedState> = {};
-    if (!sections || v < 0) return out;
-    for (const s of sections)
-      if (isConnected(s)) out[s.id] = entries.get(sourceKey(s.source))?.state ?? 'loading';
-    return out;
-  }, [sections, v]);
+  // The snapshot is the map itself, made again only when a read lands or the sections change, so React reads the
+  // store's own value (a memo keyed on a version alone would be cached away by the compiler).
+  const map = useSyncExternalStore(
+    subscribe,
+    () => readsFor(sections),
+    () => readsFor(sections),
+  );
   // Reads start after the render that needed them: a read's first emit never lands mid-render.
   useEffect(() => {
     if (!sections) return;
     for (const s of sections) if (isConnected(s)) ensureConnected(s.source);
-  }, [sections, v]);
+  }, [sections, map]);
+  return map;
+}
+
+const EMPTY_READS: ConnectedReadsMap = {};
+let readsCache: {
+  sections: Site['sections'] | undefined;
+  version: number;
+  map: ConnectedReadsMap;
+} | null = null;
+
+function readsFor(sections: Site['sections'] | undefined): ConnectedReadsMap {
+  if (!sections) return EMPTY_READS;
+  if (readsCache && readsCache.sections === sections && readsCache.version === version)
+    return readsCache.map;
+  const map: Record<string, ConnectedState> = {};
+  for (const s of sections)
+    if (isConnected(s)) map[s.id] = entries.get(sourceKey(s.source))?.state ?? 'loading';
+  readsCache = { sections, version, map };
   return map;
 }
 
@@ -213,13 +222,18 @@ export function resetConnectedForTests(): void {
   emit();
 }
 
-/** What one source draws now, reading it when it hasn't been: the sheet's preview. */
+/** What one source draws now, reading it when it hasn't been: the sheet's preview and the Design panel's From. */
 export function useSourceState(source: SectionSource | null): ConnectedState | null {
-  const v = useVersion();
+  const key = source ? sourceKey(source) : null;
+  const state = useSyncExternalStore(
+    subscribe,
+    () => (key ? (entries.get(key)?.state ?? null) : null),
+    () => null,
+  );
   useEffect(() => {
     if (source) ensureConnected(source);
-  }, [source, v]);
-  return source ? (entries.get(sourceKey(source))?.state ?? 'loading') : null;
+  }, [source, state]);
+  return source ? (state ?? 'loading') : null;
 }
 
 /** How many connected sections read a version other than the live build's (`PublishStatus.connected`, by section
@@ -245,6 +259,9 @@ export function useConnectedChanges(
   site: Pick<Site, 'sections'> | null,
   live: Readonly<Record<string, string>> | undefined,
 ): number {
-  useVersion();
-  return connectedChanges(site, live);
+  return useSyncExternalStore(
+    subscribe,
+    () => connectedChanges(site, live),
+    () => 0,
+  );
 }

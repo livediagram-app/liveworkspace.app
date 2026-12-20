@@ -119,7 +119,9 @@ export function SectionLibraryPanel() {
       >
         {tiles}
       </div>
-      <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{NOTE}</p>
+      {!connected && (
+        <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{NOTE}</p>
+      )}
     </div>
   );
 

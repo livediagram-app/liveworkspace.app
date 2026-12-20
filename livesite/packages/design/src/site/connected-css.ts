@@ -15,7 +15,7 @@ const SHARED = [
   `${R} .ls-cx-meta{display:flex;flex-wrap:wrap;gap:8px;color:var(--ls-muted);font-size:14px;margin:0}`,
   `${R} .ls-cx-note{padding:24px;border:1px dashed var(--ls-border);border-radius:var(--ls-r);color:var(--ls-muted);text-align:center}`,
   `${R} .ls-cx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`,
-  `${R} .ls-cx-skel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}`,
+  `${R} .ls-cx-skel{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}`,
   `${R} .ls-cx-skel-docs{grid-template-columns:240px 1fr}${R} .ls-cx-skel-form{grid-template-columns:1fr;max-width:640px}`,
   `${R} .ls-cx-sk-card{display:flex;flex-direction:column;gap:12px}`,
   `${R} .ls-cx-sk{display:block;border-radius:var(--ls-r-sm);background:color-mix(in srgb,var(--ls-text) 9%,transparent);height:14px}`,
@@ -45,7 +45,7 @@ const PROSE = [
 
 const BLOCKS: Readonly<Record<ConnectedSectionKind, readonly string[]>> = {
   articles: [
-    `${R} .ls-cx-posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}`,
+    `${R} .ls-cx-posts{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}`,
     `${R} .ls-cx-list{grid-template-columns:1fr;gap:0}`,
     `${R} .ls-cx-card{display:flex;flex-direction:column;gap:14px;min-width:0}`,
     `${R} .ls-cx-card h3{margin:0}${R} .ls-cx-card h3 a{text-decoration:none}${R} .ls-cx-card h3 a:hover{text-decoration:underline;text-underline-offset:4px}`,
@@ -66,7 +66,7 @@ const BLOCKS: Readonly<Record<ConnectedSectionKind, readonly string[]>> = {
     ...PROSE,
   ],
   docs: [
-    `${R} .ls-cx-docs{display:grid;grid-template-columns:260px minmax(0,1fr);gap:56px;align-items:start}`,
+    `${R} .ls-cx-docs{display:grid;width:100%;grid-template-columns:260px minmax(0,1fr);gap:56px;align-items:start}`,
     `${R} .ls-cx-side{position:sticky;top:24px;display:flex;flex-direction:column;gap:16px;font-size:15px}`,
     `${R} .ls-cx-tree>summary{cursor:pointer;font-weight:600;padding:12px 16px;border:1px solid var(--ls-border);border-radius:var(--ls-r-sm);list-style-position:inside}`,
     `${R} .ls-cx-tree ul{list-style:none;margin:0;padding:0}${R} .ls-cx-tree ul ul{padding-inline-start:14px;border-inline-start:1px solid var(--ls-border);margin-inline-start:10px}`,
@@ -110,7 +110,7 @@ const BLOCKS: Readonly<Record<ConnectedSectionKind, readonly string[]>> = {
     `${R} .ls-cx-closed{margin:0;padding:18px 20px;border:1px solid var(--ls-border);border-radius:var(--ls-r-sm);color:var(--ls-muted)}`,
   ],
   design: [
-    `${R} .ls-cx-design{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}`,
+    `${R} .ls-cx-design{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}`,
     `${R} .ls-cx-shot{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}`,
     `${R} .ls-cx-shot img{display:block;width:100%;height:auto;border-radius:var(--ls-r);background:var(--ls-surface);box-shadow:0 1px 2px rgb(0 0 0/.06),0 8px 24px rgb(0 0 0/.08)}`,
     `${R} .ls-cx-shot figcaption{font-size:14px;color:var(--ls-muted)}`,

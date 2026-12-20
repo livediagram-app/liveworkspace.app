@@ -158,7 +158,11 @@ function Sheet({
             onClick={connect}
             className="h-10 flex-1 cursor-pointer rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400"
           >
-            {section.source ? 'Connect This Instead' : 'Connect'}
+            {!section.source
+              ? 'Connect'
+              : section.source.itemId === pickedId
+                ? 'Save Changes'
+                : 'Connect This Instead'}
           </button>
         </div>
       }
@@ -172,8 +176,7 @@ function Sheet({
         <div className="flex items-start gap-3">
           <BrandMark app={KIND_APP[kind]} className="mt-0.5 size-6 shrink-0" />
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            {SHEET_LINE} This {kindLabel(kind).replace(/s$/, '')} section reads from{' '}
-            {KIND_APP[kind]}.
+            {SHEET_LINE} This section reads from {KIND_APP[kind]}.
           </p>
         </div>
         <SourceList kind={kind} ownerId={ownerId} picked={draft.picked} onPick={pick} />

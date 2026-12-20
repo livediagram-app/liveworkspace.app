@@ -114,7 +114,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
           ctx.options.editor && isConnected(section)
             ? ` data-live="${escapeHtml(section.source.app)}"`
             : '';
-        return `<${tag} ${attrs(node, `ls-sec${width} ls-cx ls-cx-${section.kind}`, ctx)}${sid} data-connected="${section.kind}"${live}><div class="ls-in">${kids()}${connectedBlock(section, ctx)}</div></${tag}>`;
+        return `<${tag} ${attrs(node, `ls-sec${width} ls-cx ls-cxs-${section.kind}`, ctx)}${sid} data-connected="${section.kind}"${live}><div class="ls-in">${kids()}${connectedBlock(section, ctx)}</div></${tag}>`;
       }
       return `<${tag} ${attrs(node, `ls-sec${width}`, ctx)}${sid}><div class="ls-in">${kids()}</div></${tag}>`;
     }

@@ -7,4 +7,4 @@ export * from './docs';
 export * from './forms';
 export * from './slug';
 export * from './version';
-export { fixtureReader } from './fixtures';
+export { FIXTURE_COVER, fixtureReader } from './fixtures';
