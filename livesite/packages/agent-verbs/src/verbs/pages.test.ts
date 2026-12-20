@@ -202,6 +202,10 @@ describe('page ls and page set', () => {
         { add: 'wireframe', background: '#fff' },
         { op: 'add', kind: 'wireframe', background: { color: '#fff' } },
       ],
+      [
+        { add: 'wireframe', device: 'iphone' },
+        { op: 'add', kind: 'wireframe', device: 'iphone' },
+      ],
     ];
     for (const [flags, change] of cases) {
       const { ctx, sent } = setUp();
@@ -242,6 +246,10 @@ describe('page ls and page set', () => {
     expect(await run({ add: 'wireframe', locked: true })).toMatchObject({
       code: 'usage',
       message: expect.stringMatching(/^--add takes no --locked/),
+    });
+    expect(await run({ page: '2', device: 'iphone' })).toMatchObject({
+      code: 'usage',
+      message: expect.stringMatching(/^--device is an added page's/),
     });
     expect(await run({ changes: 'c.json', locked: false })).toMatchObject({
       message: 'give --changes or the flags for one change, not both (--locked)',
