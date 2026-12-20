@@ -1,0 +1,71 @@
+# The Section Library
+
+Where a page's sections come from: a panel from the left rail (a bottom sheet on a phone) listing the **kinds** of
+section with how many variants each has, and each kind's **variants** drawn live in the site's own theme. One press
+inserts one; a drag drops it where the pointer lets go. Code: `packages/templates/src/site/`.
+
+## Kinds
+
+Hero, Features, Work, Text, Gallery, Testimonials, Team, Pricing, FAQ, Contact, Call to Action, Logos and Stats, then
+Header and Footer (`LIBRARY_KINDS`). A site has one header and one footer, shown on every page
+([The site model](site-model.md) "Sections"): choosing a Header or Footer variant replaces the site's own, its words
+kept. The **Connected** kinds (Articles, Docs, Forms, Designs) arrive with build-plan step 8 and are not listed until
+then.
+
+## Variants
+
+Every kind has at least three (`SECTION_VARIANTS`, 45 or more in all). A variant is a builder: content in, a section
+tree out (`SectionVariant.build`), an auto-layout tree whose colours are theme tokens and whose sizes are text styles
+and space tokens, so it takes any theme and reflows at Tablet and Phone with no work
+([The site model](site-model.md) "Responsive with no work"). Its id, `<kind>.<name>` (`hero.split`), is stored on
+the section.
+
+## Content
+
+A section's words and pictures (`SectionContent`: eyebrow, heading, body, note, image, buttons, items, brand,
+fields) live in its nodes, each named by its **slot** (Heading, Body, Item, Item Title, ...: `SLOTS`).
+`extractContent` reads them back. So:
+
+- **Swap Layout** (the section toolbar) rebuilds the section as its kind's next variant from its own content. The
+  section keeps its id, page and place; one undo step.
+- **Shuffle** with Layout unkept ([Theme Studio](theme-studio.md)) swaps each section to a random other variant the
+  same way.
+- A fresh section shows its kind's **sample** (`SECTION_SAMPLES`): real sentences for one believable studio, never
+  lorem ipsum.
+
+## The panel
+
+- Left: the kinds, each with its icon, name and count. Right: the chosen kind's variants as tiles, each a live render
+  of the variant at Desktop width scaled into the tile, in the site's theme, with its name; a variant already on the
+  current page says **In Use**. Above them: "Hero Sections, Shown in Your Clean SaaS Theme".
+- **Press** a tile: the section goes after the selected section, else at the end of the current page (before the
+  footer), is selected and scrolled to, and the panel stays open for the next. **Drag** a tile onto any frame of a
+  page: it lands before the section whose middle is below the pointer, else at the end.
+- Each page's **Add Section** line (between sections on the canvas) opens the panel aimed at that place.
+- **Describe a New One**: a line of words ("a menu with prices in two columns") sent through AI with the kinds
+  and variants as context ([Describing with AI](site-ai.md)); the answer names a kind, a variant and content, and is
+  inserted like a tile. Only an Editor sees the field.
+- The note under the tiles: "Each section is a starting point. Change its words, swap its layout, or restyle the whole
+  site from Theme Studio."
+
+## Site templates
+
+Start a Site's **From a Template** (`SITE_TEMPLATES`, `buildSiteFromTemplate`): at least six whole websites, each a
+theme preset, a header, a footer and pages of library sections with their own words (a bakery, a software product,
+an architecture studio, an event, a writer's journal and a personal site). Building one gives every page, section and
+node a fresh id; links between its pages are written by page key and pointed at the built ids.
+
+## Share roles
+
+| Role        | May                                 |
+| ----------- | ----------------------------------- |
+| Editor      | Everything here                     |
+| Participant | Browse the library; inserts nothing |
+| Viewer      | Not shown                           |
+
+## Quality bar
+
+Every variant is checked by eye at 1280, 834 and 390 in at least two themes
+(`packages/templates/scripts/preview-site.ts` writes the three frames side by side), and by tests: each builds from
+its sample, uses only theme tokens for colour, round-trips its content through `extractContent`, and swaps to every
+other variant of its kind keeping its heading.

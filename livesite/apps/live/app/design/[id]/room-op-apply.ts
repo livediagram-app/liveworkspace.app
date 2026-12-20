@@ -18,6 +18,7 @@ import {
 } from '@livesite/design';
 import type { RoomOp } from '@livesite/api-schema';
 import { META_SKIP, mergeRemoteTab } from './tab-broadcast-ops';
+import { mergeSite, parseSite, defaultSiteTheme } from '@livesite/design/site';
 
 // The design-changing room ops, as a pure function over a tab list.
 //
@@ -38,7 +39,7 @@ export function applyRoomOpToTabs(tabs: Tab[], op: RoomOp): Tab[] {
       // The op's tabId names the tab: an id inside `tab` that disagrees never turns this tab into another.
       if (!tabs.some((t) => t.id === op.tabId)) return [...tabs, { ...op.tab, id: op.tabId }];
       return updateTab(tabs, op.tabId, (tab) => ({
-        ...mergeRemoteTab(tab, op.tab, op.pageSteps),
+        ...mergeRemoteTab(tab, op.tab, op.pageSteps, op.siteSteps),
         id: tab.id,
       }));
     }
@@ -84,6 +85,14 @@ export function applyRoomOpToTabs(tabs: Tab[], op: RoomOp): Tab[] {
         // collab-race-hardening.md "Pages"), so a page added here meanwhile stays; from an older sender, it stands whole.
         const pages = 'pages' in patch ? withPeerPageSteps(tab, op.pageSteps, patch.pages) : null;
         if (pages) merged.pages = pages;
+        // A site, read defensively (a peer is untrusted), merged by its steps over our own (site-model.md).
+        if ('site' in patch) {
+          const incoming = parseSite(patch.site, tab.site?.theme ?? defaultSiteTheme());
+          // An unreadable one leaves ours as it is; a site is removed only by the op's `clear`.
+          const site = incoming ? mergeSite(tab.site, incoming, op.siteSteps) : tab.site;
+          if (site) merged.site = site;
+          else delete merged.site;
+        }
         // Fields the sender removed (docs/specs/012-collaboration/collab-race-hardening.md); never one a patch can't touch.
         for (const key of Array.isArray(op.clear) ? op.clear : []) {
           if (!META_SKIP.has(key)) delete (merged as Record<string, unknown>)[key];

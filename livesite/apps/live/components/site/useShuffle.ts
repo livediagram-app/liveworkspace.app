@@ -1,0 +1,79 @@
+'use client';
+// Applying a theme and Shuffle (docs/specs/030-site/theme-studio.md): a whole new look as one commit, so one undo step,
+// restyling every page through the theme's variables; the toast names it and offers Compare and Undo. Shuffle draws a
+// fresh theme within the locks and the Keep While Shuffling chips, and with Layout unkept moves each section to
+// another design of its kind, its words kept.
+import { useCallback } from 'react';
+import {
+  isChromeSlot,
+  shuffleTheme,
+  setTheme,
+  type Site,
+  type SiteTheme,
+} from '@livesite/design/site';
+import { shuffleLayout } from '@livesite/templates/site';
+import { seededRandom } from '@livesite/design/site';
+import { track } from '@/lib/telemetry';
+import { useToast } from '@/hooks/ui/useToast';
+import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { setSiteEditor, siteEditorState } from './site-editor-store';
+import { useSite } from './useSite';
+
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+/** "Brutal theme on 7 pages and 31 sections", or "New look on ..." for a shuffle. */
+export function themeToastText(site: Site, lead: string): string {
+  const sections = site.sections.filter((s) => !isChromeSlot(s.pageId)).length;
+  return `${lead} on ${plural(site.pages.length, 'page')} and ${plural(sections, 'section')}`;
+}
+
+export function useApplyTheme() {
+  const { site, commit } = useSite();
+  const toast = useToast();
+  const undo = useOptionalEditorContext()?.undo;
+  return useCallback(
+    (next: SiteTheme, lead: string, opts: { layouts?: boolean; seed?: number } = {}) => {
+      if (!site) return;
+      const before = site;
+      const r = seededRandom(opts.seed ?? Date.now());
+      // One function for the toast's count and the commit, so both see the same sections.
+      const restyle = (s: Site): Site => {
+        const out = setTheme(s, next);
+        if (!opts.layouts) return out;
+        return {
+          ...out,
+          sections: out.sections.map((sec) => (sec.componentId ? sec : shuffleLayout(sec, r))),
+        };
+      };
+      const after = restyle(site);
+      commit((s) => (s === site ? after : restyle(s)));
+      setSiteEditor({ compare: null });
+      toast.action({
+        key: 'site-theme-applied',
+        message: themeToastText(after, lead),
+        actions: [
+          {
+            label: 'Compare',
+            ariaLabel: 'Compare with the look before',
+            onSelect: () => setSiteEditor({ compare: before }),
+          },
+          ...(undo ? [{ label: 'Undo', onSelect: () => undo() }] : []),
+        ],
+      });
+    },
+    [site, commit, toast, undo],
+  );
+}
+
+export function useShuffle(): () => void {
+  const { site } = useSite();
+  const apply = useApplyTheme();
+  return useCallback(() => {
+    if (!site) return;
+    const keep = siteEditorState().keep;
+    const seed = Math.floor(Math.random() * 2 ** 31);
+    const next = shuffleTheme(site.theme, keep, seed);
+    apply(next, 'New look', { layouts: !keep.layout, seed });
+    track('Theme', 'Changed', 'SiteShuffle');
+  }, [site, apply]);
+}

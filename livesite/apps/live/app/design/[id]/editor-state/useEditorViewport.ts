@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useEffectEvent } from 'react';
 import { useFollowMe } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
 import { useShowFollowersMyView } from '@liveworkspace/workbench/hooks/collab/useShowFollowersMyView';
 import { useEditorViewport as useViewportState } from '@/hooks/canvas/useEditorViewport';
+import { siteFitRef } from '@/components/site/site-view';
 import { useCanvasPinchZoom } from '@/hooks/canvas/useCanvasPinchZoom';
 import { useCapabilities } from '@/hooks/persistence/useCapabilities';
 import { useTabEntryEffects } from '../useTabEntryEffects';
@@ -157,7 +158,9 @@ export function useEditorViewport({
     tabLoaded: loadedTabIds.has(activeId),
     warmTabId,
     fitToScreen: () => {
-      (frameFirstPageRef.current ?? fitToScreen)();
+      // A site tab frames its current page's row of breakpoint frames (site-editor.md "The canvas").
+      if (activeTab.site && siteFitRef.current) siteFitRef.current();
+      else (frameFirstPageRef.current ?? fitToScreen)();
     },
     skipFitForTabRef: skipTabFitRef,
   });

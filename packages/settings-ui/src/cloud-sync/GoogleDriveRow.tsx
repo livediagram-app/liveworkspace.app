@@ -8,7 +8,7 @@
 // again only while a pass or a first copy runs.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
-import { Button, ConfirmDialog, lucideGlyph } from '@liveworkspace/ui';
+import { Button, ConfirmDialog, lucideGlyph, usePageRestore } from '@liveworkspace/ui';
 import {
   driveConnectUrl,
   driveOutcomeOf,
@@ -113,6 +113,9 @@ export function GoogleDriveRow({ cloudSync }: { cloudSync: CloudSync }) {
     config.connected || outcome === 'connected' ? { kind: 'checking' } : { kind: 'not_connected' },
   );
   const [connecting, setConnecting] = useState(false);
+  // Connect leaves for Google busy; Back brings the page out of the browser's cache as it was left, so the button is
+  // let go there, or it stayed busy and took no second press (busy-buttons.md).
+  usePageRestore(() => setConnecting(false));
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);

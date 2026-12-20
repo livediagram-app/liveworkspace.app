@@ -2,7 +2,9 @@
 // session, measured as the Worker sends it (compacted, output schemas shallow). Its budget holds the cut made by
 // Work Tracker 1325 (129,584 characters before, 93,104 after); a change that grows the list past it says so
 // here, with the new number and why, rather than in silence. Raised to 101,000 for 3D model pages (Work Tracker 1575:
-// change_pages' model change and its parts, 100,838 after trimming their descriptions).
+// change_pages' model change and its parts, 100,838 after trimming their descriptions). livedesign raised
+// its own to 101,100 when update_design's rev and find_designs' count were reworded; livesite, without model
+// pages, stays well within 101,000 after the same rewording.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({

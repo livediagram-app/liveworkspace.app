@@ -107,7 +107,8 @@ started.
   workshop timer (out of scope: a server-authoritative clock).
 - The running timer is the **Timer button** of the [Session strip](#the-session-strip) in the
   bottom-right cluster. The button shows the live clock, ticking ~4×/sec while running, with the
-  countdown's drain behind it, and it flashes when a countdown hits 0:00. Pressing it opens the
+  countdown's drain behind it, and it flashes when a countdown hits 0:00. Every clock reads
+  `formatTimerClock`: a countdown rounds up and a stopwatch down, so 0:00 shows only once the countdown is done. Pressing it opens the
   live Timer pane inside Tools, hung from it: the dial, the +30s / +1 min / +5 min extensions and
   Reset / Pause or Resume / End. View-role visitors, and everyone while somebody else
   [facilitates](facilitator.md), get the dial alone. There is no timer band at the top of the canvas.

@@ -21,6 +21,7 @@ import { PathDraftLayer } from '@/components/canvas/path/PathDraftLayer';
 import { PathEditLayer } from '@/components/canvas/path/PathEditLayer';
 import type { useCanvasSurfaceGestures } from '@/hooks/canvas/useCanvasSurfaceGestures';
 import { CanvasPages } from '@/lib/editor-deferred-code';
+import { SiteCanvas } from '@/components/site/SiteCanvas';
 import type { useCanvasDrawTools } from './useCanvasDrawTools';
 
 type DrawTools = ReturnType<typeof useCanvasDrawTools>;
@@ -139,6 +140,9 @@ export function CanvasWorldLayer({
         ...(pathTool.cursor ? { cursor: pathTool.cursor } : null),
       }}
     >
+      {/* A site tab's pages at Desktop, Tablet and Phone (docs/specs/004-interface-design/site-editor.md "The canvas");
+          nothing on any other tab. */}
+      <SiteCanvas zoom={viewportZoom} />
       {/* Pages mode's A4 pages, under every element (CanvasPages). */}
       {props.pagesMode ? (
         <CanvasPages

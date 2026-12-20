@@ -24,6 +24,8 @@ const NameTray = dynamic(
 
 import { OffscreenContentHint } from '@liveworkspace/workbench/components/canvas/OffscreenContentHint';
 import { ToolbarPalette } from '@/components/palette/ToolbarPalette';
+import { SiteToolbar } from '@/components/site/SiteToolbar';
+import { useSite } from '@/components/site/useSite';
 import { pickPaletteAddHandlers } from '@/components/palette/palette-add-handlers';
 import { ToolbarExplorerButton } from '@/components/chrome/ToolbarExplorerButton';
 import { WorkbenchBackButton } from '@/components/chrome/WorkbenchChrome';
@@ -188,6 +190,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // The palette strip: an editor's (not read-only), or a Participant's
   // (docs/specs/013-workspace/share-roles.md).
   const paletteShown = !readOnly || !!props.participantPalette;
+  const siteTab = useSite().site !== null;
   // The strip only renders with the chrome up.
   const stripShown = paletteShown && !chromeHidden;
   // The Explorer menu button: top-left on desktop; on a phone, its own card at
@@ -440,7 +443,10 @@ export function CanvasChrome(props: CanvasChromeProps) {
         />
       )}
       {contentsPopoverEl}
-      {paletteShown ? (
+      {/* A site tab's toolbar in the palette's place (docs/specs/004-interface-design/site-editor.md "Chrome"). */}
+      {siteTab ? (
+        <SiteToolbar hidden={chromeHidden} leading={menuInStrip ? explorerMenuButton : undefined} />
+      ) : paletteShown ? (
         <ToolbarPalette
           key={readOnly ? 'participant' : 'standard'}
           participant={readOnly}
@@ -538,8 +544,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
                 may change; the row decides the rest. */}
         {!zenMode && props.pagesMode ? <BulkCreateToolsPublisher /> : null}
         {/* The Theme & Canvas brush (docs/specs/011-theme/canvas-and-theme-dialog.md, its one entry point;
-                read-only sessions pass no handler): see ThemeStrip. */}
-        {zenMode ? null : <ThemeStrip onOpenTheme={onOpenCanvasTheme} />}
+                read-only sessions pass no handler): see ThemeStrip. A site tab has Theme Studio in its toolbar instead. */}
+        {zenMode || siteTab ? null : <ThemeStrip onOpenTheme={onOpenCanvasTheme} />}
         <ViewZoomControls
           onZoomIn={handleZoomIn}
           onZoomOut={handleZoomOut}

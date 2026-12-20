@@ -127,6 +127,7 @@ export const ORDER: readonly string[] = [
   'explorer/recent',
   'explorer/shared-with-you',
   'explorer/folders',
+  'explorer/folders/default-folders',
   'explorer/personal-space',
   'explorer/team-spaces',
   'explorer/profile',

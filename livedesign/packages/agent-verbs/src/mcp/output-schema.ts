@@ -13,7 +13,7 @@ const designId = z.string().describe('The design id.');
 const tabId = z.string().describe('The tab id.');
 
 export const findDesignsOutput = {
-  count: z.number().int().describe('How many designs matched.'),
+  count: z.number().int().describe('How many are listed: at most the limit, so more may match.'),
   designs: z
     .array(
       z.object({

@@ -458,6 +458,23 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "ArtKind": {
+    "enum": [
+      "arches",
+      "sun",
+      "waves",
+      "grid",
+      "blob",
+      "stripes",
+      "rings",
+      "stack",
+      "portrait",
+      "plate",
+      "leaf",
+      "peaks"
+    ],
+    "type": "string"
+  },
   "AttachPoint": {
     "enum": [
       "top-left",
@@ -2007,6 +2024,35 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "ColourRef": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "$ref": "#/components/schemas/PaletteRole"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "hex": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "hex"
+        ],
+        "type": "object"
+      }
+    ],
+    "description": "A colour: a palette role (preferred; follows the theme) or a raw `#rrggbb` (kept when the theme changes)."
+  },
   "Comment": {
     "additionalProperties": false,
     "properties": {
@@ -2647,6 +2693,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "label"
     ],
     "type": "object"
+  },
+  "ContentWidth": {
+    "enum": [
+      "narrow",
+      "normal",
+      "wide",
+      "full"
+    ],
+    "type": "string"
   },
   "CreationTabKind": {
     "const": "diagram",
@@ -5089,6 +5144,192 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "NodeOverrides": {
+    "additionalProperties": false,
+    "properties": {
+      "phone": {
+        "$ref": "#/components/schemas/NodeProps"
+      },
+      "tablet": {
+        "$ref": "#/components/schemas/NodeProps"
+      }
+    },
+    "type": "object"
+  },
+  "NodeProps": {
+    "additionalProperties": false,
+    "description": "Every style and content property a node may carry. One flat bag, so an override is a Partial of it. A node reads only the props that mean something for its type; the rest are ignored.",
+    "properties": {
+      "align": {
+        "enum": [
+          "start",
+          "center",
+          "end",
+          "stretch"
+        ],
+        "type": "string"
+      },
+      "alt": {
+        "type": "string"
+      },
+      "art": {
+        "$ref": "#/components/schemas/ArtKind"
+      },
+      "aspect": {
+        "description": "Width over height ('16/9', '4/3', '1/1', '3/4', '21/9'); absent keeps the picture's own.",
+        "type": "string"
+      },
+      "background": {
+        "$ref": "#/components/schemas/ColourRef"
+      },
+      "border": {
+        "$ref": "#/components/schemas/ColourRef"
+      },
+      "color": {
+        "$ref": "#/components/schemas/ColourRef"
+      },
+      "columns": {
+        "description": "Grid columns at Desktop (1 to 6). Tablet and Phone derive theirs unless overridden.",
+        "type": "number"
+      },
+      "direction": {
+        "enum": [
+          "row",
+          "column",
+          "grid"
+        ],
+        "type": "string"
+      },
+      "fieldKind": {
+        "enum": [
+          "text",
+          "email",
+          "textarea",
+          "select"
+        ],
+        "type": "string"
+      },
+      "fit": {
+        "enum": [
+          "cover",
+          "contain"
+        ],
+        "type": "string"
+      },
+      "gap": {
+        "$ref": "#/components/schemas/SpaceToken"
+      },
+      "grow": {
+        "description": "A child's share of its row (1 is equal; 2 takes twice the room).",
+        "type": "number"
+      },
+      "hidden": {
+        "description": "Hidden at this breakpoint (and, by the cascade, smaller ones).",
+        "type": "boolean"
+      },
+      "icon": {
+        "type": "string"
+      },
+      "justify": {
+        "enum": [
+          "start",
+          "center",
+          "end",
+          "between"
+        ],
+        "type": "string"
+      },
+      "link": {
+        "$ref": "#/components/schemas/SiteLink"
+      },
+      "measure": {
+        "description": "Longest line, in characters (a readable measure).",
+        "type": "number"
+      },
+      "padding": {
+        "$ref": "#/components/schemas/SpaceToken"
+      },
+      "phoneLayout": {
+        "$ref": "#/components/schemas/PhoneLayout",
+        "description": "How a row or grid lays out on a phone. Absent is `stack` (one column)."
+      },
+      "placeholder": {
+        "type": "string"
+      },
+      "radius": {
+        "description": "Corners: `theme` follows the theme's shape; `pill` is fully round; `none` is square. Absent is none.",
+        "enum": [
+          "none",
+          "theme",
+          "pill"
+        ],
+        "type": "string"
+      },
+      "reveal": {
+        "description": "The reveal as this node scrolls in: `theme` follows the theme's motion. Absent is none.",
+        "enum": [
+          "theme",
+          "none"
+        ],
+        "type": "string"
+      },
+      "spacing": {
+        "$ref": "#/components/schemas/SectionSpacing"
+      },
+      "src": {
+        "type": "string"
+      },
+      "tall": {
+        "description": "The section fills the window's height (a hero).",
+        "type": "boolean"
+      },
+      "text": {
+        "type": "string"
+      },
+      "textAlign": {
+        "enum": [
+          "start",
+          "center",
+          "end"
+        ],
+        "type": "string"
+      },
+      "textStyle": {
+        "$ref": "#/components/schemas/TextStyleId"
+      },
+      "variant": {
+        "enum": [
+          "primary",
+          "secondary",
+          "ghost"
+        ],
+        "type": "string"
+      },
+      "width": {
+        "$ref": "#/components/schemas/ContentWidth"
+      },
+      "wrap": {
+        "description": "A row's children wrap onto new lines instead of shrinking.",
+        "type": "boolean"
+      }
+    },
+    "type": "object"
+  },
+  "NodeType": {
+    "enum": [
+      "section",
+      "stack",
+      "text",
+      "button",
+      "link",
+      "image",
+      "icon",
+      "divider",
+      "nav",
+      "field"
+    ],
+    "type": "string"
+  },
   "OutlineNode": {
     "additionalProperties": false,
     "properties": {
@@ -6305,6 +6546,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "PaletteRole": {
+    "enum": [
+      "background",
+      "surface",
+      "text",
+      "muted",
+      "accent",
+      "accent-ink"
+    ],
+    "type": "string"
+  },
   "ParticipantRecord": {
     "additionalProperties": false,
     "properties": {
@@ -6551,6 +6803,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/HuedPenColourName"
       }
     ]
+  },
+  "PhoneLayout": {
+    "enum": [
+      "stack",
+      "swipe",
+      "two-up"
+    ],
+    "type": "string"
   },
   "PieAnim": {
     "enum": [
@@ -7126,6 +7386,37 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/BackLink"
       }
     ]
+  },
+  "SectionKind": {
+    "enum": [
+      "header",
+      "hero",
+      "features",
+      "work",
+      "text",
+      "gallery",
+      "testimonials",
+      "team",
+      "pricing",
+      "faq",
+      "contact",
+      "cta",
+      "logos",
+      "stats",
+      "footer",
+      "custom"
+    ],
+    "type": "string"
+  },
+  "SectionSpacing": {
+    "enum": [
+      "none",
+      "tight",
+      "compact",
+      "normal",
+      "roomy"
+    ],
+    "type": "string"
   },
   "ShapeAnimation": {
     "enum": [
@@ -7939,6 +8230,366 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "Site": {
+    "additionalProperties": false,
+    "description": "A whole site: on `Tab.site`.",
+    "properties": {
+      "components": {
+        "items": {
+          "$ref": "#/components/schemas/SiteComponent"
+        },
+        "type": "array"
+      },
+      "pages": {
+        "description": "Its pages, in the Pages panel's and the navigation's order; exactly one has the route `/`.",
+        "items": {
+          "$ref": "#/components/schemas/SitePage"
+        },
+        "type": "array"
+      },
+      "sections": {
+        "description": "Every section, site-wide ones included; a page's sections are those with its id, in this list's order.",
+        "items": {
+          "$ref": "#/components/schemas/SiteSection"
+        },
+        "type": "array"
+      },
+      "settings": {
+        "$ref": "#/components/schemas/SiteSettings"
+      },
+      "theme": {
+        "$ref": "#/components/schemas/SiteTheme"
+      },
+      "v": {
+        "const": 1,
+        "description": "The format version; 1.",
+        "type": "number"
+      }
+    },
+    "required": [
+      "v",
+      "settings",
+      "theme",
+      "pages",
+      "sections"
+    ],
+    "type": "object"
+  },
+  "SiteComponent": {
+    "additionalProperties": false,
+    "description": "A part saved to reuse on many pages (Save as Component), changed in one place.",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/components/schemas/SectionKind"
+      },
+      "name": {
+        "type": "string"
+      },
+      "root": {
+        "$ref": "#/components/schemas/SiteNode"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "kind",
+      "root"
+    ],
+    "type": "object"
+  },
+  "SiteLink": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "page",
+            "type": "string"
+          },
+          "pageId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "pageId"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "url",
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "url"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "email"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "section",
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "sectionId"
+        ],
+        "type": "object"
+      }
+    ],
+    "description": "Where a button or link goes."
+  },
+  "SiteNode": {
+    "additionalProperties": false,
+    "description": "One node of a section's tree. Its `props` are its Desktop values; `overrides` hold what differs at Tablet and Phone, cascading Desktop -> Tablet -> Phone (./breakpoints.ts).",
+    "properties": {
+      "children": {
+        "items": {
+          "$ref": "#/components/schemas/SiteNode"
+        },
+        "type": "array"
+      },
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "description": "A name for the Layers list and the Design panel's heading (`Heading`, `Bake Card`); absent uses the type's.",
+        "type": "string"
+      },
+      "overrides": {
+        "$ref": "#/components/schemas/NodeOverrides"
+      },
+      "props": {
+        "$ref": "#/components/schemas/NodeProps"
+      },
+      "type": {
+        "$ref": "#/components/schemas/NodeType"
+      }
+    },
+    "required": [
+      "id",
+      "type",
+      "props"
+    ],
+    "type": "object"
+  },
+  "SitePage": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "nav": {
+        "const": false,
+        "description": "Left out of the header's navigation. Absent shows it there.",
+        "type": "boolean"
+      },
+      "route": {
+        "description": "Its path: `/` (the home page), `/menu`, `/journal/[slug]` (one page per connected item). ./routes.ts checks it.",
+        "type": "string"
+      },
+      "seo": {
+        "$ref": "#/components/schemas/SiteSeo"
+      },
+      "title": {
+        "description": "Its title: the Pages panel's label, the nav link and the browser tab.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "route",
+      "title"
+    ],
+    "type": "object"
+  },
+  "SiteSection": {
+    "additionalProperties": false,
+    "properties": {
+      "componentId": {
+        "description": "A saved component this section shows (`SiteComponent.id`): editing it edits every page's.",
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/components/schemas/SectionKind"
+      },
+      "pageId": {
+        "description": "The page it is on (`SitePage.id`), or SITE_HEADER / SITE_FOOTER for the site-wide header and footer.",
+        "type": "string"
+      },
+      "root": {
+        "$ref": "#/components/schemas/SiteNode",
+        "description": "Its tree, whose root is a `section` node. For a component's instance this is ignored: the component's is drawn."
+      },
+      "variant": {
+        "description": "The Section Library variant it came from (`hero.split`), which Swap Layout moves on from.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "pageId",
+      "kind",
+      "root"
+    ],
+    "type": "object"
+  },
+  "SiteSeo": {
+    "additionalProperties": false,
+    "properties": {
+      "description": {
+        "description": "The meta description and social card text; absent uses the site's.",
+        "type": "string"
+      },
+      "image": {
+        "description": "The social card picture's address; absent uses the site's.",
+        "type": "string"
+      },
+      "noIndex": {
+        "const": true,
+        "description": "Kept out of search engines and the sitemap.",
+        "type": "boolean"
+      }
+    },
+    "type": "object"
+  },
+  "SiteSettings": {
+    "additionalProperties": false,
+    "properties": {
+      "description": {
+        "description": "The default meta description and social card.",
+        "type": "string"
+      },
+      "favicon": {
+        "description": "The tab icon's address; absent draws the name's first letter in the accent.",
+        "type": "string"
+      },
+      "language": {
+        "description": "The published site's language (BCP 47), `en-GB` by default.",
+        "type": "string"
+      },
+      "name": {
+        "description": "The site's name: the header's wordmark default and the browser tab's suffix.",
+        "type": "string"
+      },
+      "socialImage": {
+        "type": "string"
+      },
+      "startedFrom": {
+        "additionalProperties": false,
+        "description": "The livedesign design the site was made from (Started From).",
+        "properties": {
+          "designId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "designId",
+          "name"
+        ],
+        "type": "object"
+      },
+      "template": {
+        "description": "The template it was made from (a label for the Explorer and telemetry).",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "type": "object"
+  },
+  "SiteTheme": {
+    "additionalProperties": false,
+    "properties": {
+      "locks": {
+        "description": "The palette roles Shuffle and Remix keep.",
+        "items": {
+          "$ref": "#/components/schemas/PaletteRole"
+        },
+        "type": "array"
+      },
+      "motion": {
+        "$ref": "#/components/schemas/ThemeMotion"
+      },
+      "palette": {
+        "$ref": "#/components/schemas/ThemePalette",
+        "description": "`#rrggbb` per role."
+      },
+      "preset": {
+        "description": "The preset this theme was last applied from or shuffled near (a label, not a link: the theme is a copy).",
+        "type": "string"
+      },
+      "shape": {
+        "$ref": "#/components/schemas/ThemeShape"
+      },
+      "type": {
+        "$ref": "#/components/schemas/ThemeType"
+      }
+    },
+    "required": [
+      "type",
+      "palette",
+      "shape",
+      "motion"
+    ],
+    "type": "object"
+  },
+  "SpaceToken": {
+    "enum": [
+      "none",
+      "2xs",
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl",
+      "4xl"
+    ],
+    "type": "string"
+  },
   "StackAlign": {
     "enum": [
       "start",
@@ -8220,6 +8871,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "patternColor": {
         "type": "string"
       },
+      "site": {
+        "$ref": "#/components/schemas/Site"
+      },
       "tagColours": {
         "items": {
           "$ref": "#/components/schemas/TagColour"
@@ -8377,6 +9031,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "rev": {
         "type": "number"
+      },
+      "site": {
+        "$ref": "#/components/schemas/Site"
       },
       "tagColours": {
         "items": {
@@ -9246,6 +9903,110 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "wrap"
     ],
     "type": "string"
+  },
+  "TextStyleId": {
+    "enum": [
+      "display",
+      "h1",
+      "h2",
+      "h3",
+      "lead",
+      "body",
+      "small",
+      "eyebrow"
+    ],
+    "type": "string"
+  },
+  "ThemeMotion": {
+    "enum": [
+      "none",
+      "calm",
+      "lively",
+      "snappy"
+    ],
+    "type": "string"
+  },
+  "ThemePalette": {
+    "additionalProperties": false,
+    "properties": {
+      "accent": {
+        "type": "string"
+      },
+      "accent-ink": {
+        "type": "string"
+      },
+      "background": {
+        "type": "string"
+      },
+      "muted": {
+        "type": "string"
+      },
+      "surface": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "background",
+      "surface",
+      "text",
+      "muted",
+      "accent",
+      "accent-ink"
+    ],
+    "type": "object"
+  },
+  "ThemeShape": {
+    "enum": [
+      "square",
+      "soft",
+      "round"
+    ],
+    "type": "string"
+  },
+  "ThemeType": {
+    "additionalProperties": false,
+    "properties": {
+      "baseSize": {
+        "description": "The body size at Desktop, px (15 to 20).",
+        "type": "number"
+      },
+      "body": {
+        "type": "string"
+      },
+      "heading": {
+        "description": "Heading and body faces: ids from SITE_FONTS (./fonts.ts).",
+        "type": "string"
+      },
+      "headingTracking": {
+        "description": "Heading letter spacing, in em (-0.06 to 0.1).",
+        "type": "number"
+      },
+      "headingUpper": {
+        "const": true,
+        "description": "Headings in capitals.",
+        "type": "boolean"
+      },
+      "headingWeight": {
+        "description": "Heading weight, 400 to 800.",
+        "type": "number"
+      },
+      "scale": {
+        "description": "The contrast scale: how far each text style steps up from the body (1.125 to 1.75).",
+        "type": "number"
+      }
+    },
+    "required": [
+      "heading",
+      "body",
+      "headingWeight",
+      "headingTracking",
+      "scale",
+      "baseSize"
+    ],
+    "type": "object"
   },
   "TrashReason": {
     "enum": [

@@ -833,3 +833,39 @@ describe('readPlantUml: empty names', () => {
     ).toBe(true);
   });
 });
+
+// docs/specs/020-import-export/plantuml-import.md: a `[hidden]` link is dropped, never the elements it names, and a
+// note on an element written in a component diagram's short form lands on it.
+describe('PlantUML hidden links and short-form note targets', () => {
+  const ids = (text: string) => {
+    const read = readPlantUml(text);
+    if (!read.ok) throw new Error(read.error);
+    return read;
+  };
+
+  it('keeps a class named only by a hidden link, without its line', () => {
+    const read = ids(['@startuml', 'class A', 'A -[hidden]-> B', '@enduml'].join('\n'));
+    expect(read.graph.nodes.map((n) => n.id).sort()).toEqual(['A', 'B']);
+    expect(read.graph.edges).toEqual([]);
+  });
+
+  it('keeps a component named only by a hidden link, without its line', () => {
+    const read = ids(['@startuml', 'component A', '[A] -[hidden]- [B]', '@enduml'].join('\n'));
+    expect(read.graph.nodes.map((n) => n.id).sort()).toEqual(['A', 'B']);
+    expect(read.graph.edges).toEqual([]);
+  });
+
+  it('puts a note on a [Bracketed] component on it, not in the skipped lines', () => {
+    const read = ids(['@startuml', '[A] --> [B]', 'note right of [A] : hi', '@enduml'].join('\n'));
+    expect(read.graph.nodes.find((n) => n.id === 'A')!.note).toBe('hi');
+    expect(read.skipped).toEqual([]);
+  });
+});
+
+describe('PlantUML sequence participant order', () => {
+  it('lines participants up in the order a reversed arrow names them', () => {
+    const read = readPlantUml(['@startuml', 'Alice <- Bob : hi', '@enduml'].join('\n'));
+    if (!read.ok) throw new Error(read.error);
+    expect(read.graph.sequence!.participants.map((p) => p.id)).toEqual(['Alice', 'Bob']);
+  });
+});

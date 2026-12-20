@@ -26,7 +26,16 @@ That is the whole list: every new canvas goes by the mode it opens in, so an Eve
 
 </AppNote>
 
-<NotFor app="livediagram">
+<AppNote app="liveplanner">
+  - **Plans**: every new plan, whatever it starts from.
+  - **Retrospective plans**: new plans made from a Retrospective template.
+  - **Kanban plans**: new plans made from a Kanban template.
+
+A plan made from a Retrospective or Kanban template goes to that family's default first, and to the **Plans** default when that has none.
+
+</AppNote>
+
+<NotFor app="livediagram,liveplanner">
 
 Tick **<Noun plural capital />**. There is one default, for every new <Noun />.
 
@@ -50,10 +59,11 @@ A default folder shows a small mark after its name, in the sidebar, the Explorer
 - To file one <Noun /> somewhere else, use **Change Folder** on it afterwards.
 - As a guest it works the same way, and your folders and defaults move to your account when you sign in.<ForApps app="livedesign"> While you try things out as a guest, new designs are saved in this browser instead ([Offline Mode](/help/privacy-and-security/offline-mode/)), so they have no folder until you move them to your account.</ForApps><ForApps app="livesite"> While you try things out as a guest, new sites are saved in this browser instead ([Offline Mode](/help/privacy-and-security/offline-mode/)), so they have no folder until you move them to your account.</ForApps>
 
-<AppNote app="livediagram">
-  A template picked on a new canvas's start screen counts too: pick a Workshop template such as a
-  Retrospective on a canvas you just made, and the canvas goes to your **Workshops** default folder,
-  with a note saying where. A canvas you made inside a folder stays there.
+<AppNote app="livediagram,liveplanner">
+  A template picked on <Per livediagram="a new canvas's start screen" liveplanner="Start Planning" /> counts too:
+  pick <Per livediagram="a Workshop template such as a Retrospective on a canvas" liveplanner="Kanban for a plan" />
+  you just made, and the <Noun /> goes to your **<Per livediagram="Workshops" liveplanner="Kanban plans" />**
+  default folder, with a note saying where. A <Noun /> you made inside a folder stays there.
 </AppNote>
 
 ## In Settings

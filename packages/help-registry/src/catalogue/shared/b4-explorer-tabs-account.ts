@@ -360,7 +360,15 @@ export const articles: Article[] = [
     category: 'Explorer',
     categorySlug: 'explorer/folders',
     parentSlug: 'folders',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'liveknowledge', 'livesite'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+      'livesite',
+    ],
   },
   {
     slug: 'home',

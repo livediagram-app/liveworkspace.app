@@ -25,7 +25,6 @@ livedesign/apps/cli/src/render/png.ts	livedocuments/apps/cli/src/render/png.ts	l
 livedesign/apps/live/app/design/[id]/editor-state/useEditorSelection.ts	livesite/apps/live/app/design/[id]/editor-state/useEditorSelection.ts
 livedesign/apps/live/app/design/[id]/editor-state/useEditorTools.ts	livesite/apps/live/app/design/[id]/editor-state/useEditorTools.ts
 livedesign/apps/live/app/design/[id]/editor-state/useEditorUndoState.ts	livesite/apps/live/app/design/[id]/editor-state/useEditorUndoState.ts
-livedesign/apps/live/app/design/[id]/editor-state/useEditorViewport.ts	livesite/apps/live/app/design/[id]/editor-state/useEditorViewport.ts
 livedesign/apps/live/app/design/[id]/editor-state/useEditorWorkbench.ts	livesite/apps/live/app/design/[id]/editor-state/useEditorWorkbench.ts
 livedesign/apps/live/app/design/[id]/editor-ui-state.ts	livesite/apps/live/app/design/[id]/editor-ui-state.ts
 livedesign/apps/live/app/design/[id]/page.tsx	livesite/apps/live/app/design/[id]/page.tsx
@@ -245,7 +244,6 @@ livedesign/packages/design/src/shape-area.ts	livesite/packages/design/src/shape-
 livedesign/packages/design/src/shape-factory.ts	livesite/packages/design/src/shape-factory.ts
 livedesign/packages/design/src/shape-hit.ts	livesite/packages/design/src/shape-hit.ts
 livedesign/packages/design/src/shape-variants.ts	livesite/packages/design/src/shape-variants.ts
-livedesign/packages/design/src/stored-tab.ts	livesite/packages/design/src/stored-tab.ts
 livedesign/packages/design/src/svg-id-prefix.ts	livesite/packages/design/src/svg-id-prefix.ts
 livedesign/packages/design/src/svg-render-body.ts	livesite/packages/design/src/svg-render-body.ts
 livedesign/packages/design/src/svg-render-boxed.ts	livesite/packages/design/src/svg-render-boxed.ts

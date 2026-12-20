@@ -132,4 +132,8 @@ not sent), alongside the existing `Comment · Added`.
 
 - Mentioning people outside the document's team, or everyone (`@here`).
 - In-app notifications beyond the Inbox.
-- Editing a comment's mentions after sending (comments are not editable).
+- Changing a comment's mentions by editing it. A comment's author may edit its words through the comment endpoints
+  ([Agent presence](../024-agents/agent-presence.md) "Edit and delete own": the API, the MCP and the CLI; the
+  editor's thread shows the edit as **Edited** but offers no Edit of its own), and its mentions stay as sent: a new
+  `@handle` in the edited words is plain text and emails nobody, and a mention whose handle the edit took out stops
+  showing as a chip but still lists the thread in that person's Inbox.

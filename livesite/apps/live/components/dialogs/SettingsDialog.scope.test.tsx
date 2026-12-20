@@ -88,7 +88,7 @@ describe('SettingsDialog tours on close', () => {
     const all = { pagesTourKinds: ['wireframe'] } as never;
     relaunchTours(all, all);
     expect(requestPagesTourRelaunch).not.toHaveBeenCalled();
-    relaunchTours(all, { pagesTourKinds: [] } as never);
+    relaunchTours(all, { pagesTourKinds: [] });
     expect(requestPagesTourRelaunch).toHaveBeenCalledOnce();
   });
 });

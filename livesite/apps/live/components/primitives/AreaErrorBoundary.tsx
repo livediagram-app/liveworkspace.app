@@ -22,6 +22,7 @@ export const { AreaErrorBoundary, MenuErrorBoundary } = createAreaErrorBoundary(
     ContextMenu: 'the menu',
     ElementDialogs: 'an element dialog',
     Tour: 'the tour',
+    Site: 'the site panels',
     Menu: 'the menu',
     ExplorerSidebar: 'the sidebar',
     ExplorerPane: 'this page',

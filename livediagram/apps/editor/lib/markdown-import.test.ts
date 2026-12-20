@@ -155,6 +155,16 @@ describe('parseMarkdown — tables', () => {
   });
 });
 
+describe('parseMarkdown — a pipe over a rule', () => {
+  it('reads a line with a pipe above a lone --- as prose, not a table', () => {
+    const { tables, roots } = parseMarkdown(
+      ['# Notes', 'Pros | cons', '---', '- Cheap'].join('\n'),
+    );
+    expect(tables).toEqual([]);
+    expect(roots[0]!.children.map((n) => n.label)).toEqual(['Pros | cons', 'Cheap']);
+  });
+});
+
 describe('layoutOutline', () => {
   it('places one box per node and one connector per parent→child edge', () => {
     const root: MarkdownNode = {

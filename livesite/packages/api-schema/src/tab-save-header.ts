@@ -22,7 +22,13 @@ export function tabSaveChangesHeader(
   after: Tab,
   previous?: Tab,
 ): string | null {
-  return before ? encodeTabSaveChanges(tabSaveChanges(before, after, previous)) : null;
+  if (!before) return null;
+  const changes = tabSaveChanges(before, after, previous);
+  // A site change too big for the header goes without its site steps: the site is then stored as sent.
+  return (
+    encodeTabSaveChanges(changes) ??
+    (changes.site ? encodeTabSaveChanges({ pages: changes.pages }) : null)
+  );
 }
 
 /** The changes a request's header names, or null (absent or unreadable: the tab is stored as sent). */

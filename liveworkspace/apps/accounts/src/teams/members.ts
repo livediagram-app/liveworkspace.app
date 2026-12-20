@@ -6,6 +6,7 @@ import {
   appOrNull,
   BUMP,
   cleanEmail,
+  closeLapsed,
   fail,
   INVITATION_TTL_MS,
   INVITER_APP,
@@ -55,20 +56,26 @@ export async function inviteMember(
   // Restrict Members: an address off the organisation's domains is refused here, saying which (organisations.md).
   const offDomain = await domainRefusal(db, teamId, email);
   if (offDomain) return offDomain;
+  // An invitation to the address past its 28 days (`lapsed`) is no longer open, though the hourly sweep may not have
+  // marked it yet: it is closed as the sweep would, and the address invited afresh (accounts.md "Reminders and expiry").
   const counts = await db
     .prepare(
-      `SELECT COUNT(*) AS open, SUM(CASE WHEN email = ? THEN 1 ELSE 0 END) AS same
+      `SELECT COUNT(*) AS open, SUM(CASE WHEN email = ? THEN 1 ELSE 0 END) AS same,
+              MAX(CASE WHEN email = ? AND status = 'invited' AND clockStartedAt <= ? THEN id END) AS lapsed
        FROM team_member WHERE teamId = ? AND status IN ('invited', 'joined')`,
     )
-    .bind(email, teamId)
-    .first<{ open: number; same: number | null }>();
-  if ((counts?.same ?? 0) > 0) return fail(409, 'already_invited');
-  if ((counts?.open ?? 0) >= MAX_MEMBERS_PER_TEAM) return fail(409, 'member_limit_reached');
+    .bind(email, email, now - INVITATION_TTL_MS, teamId)
+    .first<{ open: number; same: number | null; lapsed: string | null }>();
+  const lapsed = counts?.lapsed ?? null;
+  const stillOpen = (counts?.open ?? 0) - (lapsed ? 1 : 0);
+  if ((counts?.same ?? 0) - (lapsed ? 1 : 0) > 0) return fail(409, 'already_invited');
+  if (stillOpen >= MAX_MEMBERS_PER_TEAM) return fail(409, 'member_limit_reached');
   const id = crypto.randomUUID();
   const decline = await newDeclineToken(id);
   let written: D1Result[] = [];
   try {
     written = await db.batch([
+      ...(lapsed ? closeLapsed(db, lapsed, now) : []),
       // An address that turned an earlier invitation down is invited afresh: the old answer leaves
       // the list as the new invitation takes its place. Both under the member cap, again inside the write.
       db.prepare(BUMP),
@@ -120,7 +127,8 @@ export async function inviteMember(
     throw err;
   }
   // Refused at the member cap, inside the write.
-  if (!written[3]?.meta.changes) return fail(409, 'member_limit_reached');
+  // The insert follows the lapsed invitation's two statements when there was one.
+  if (!written[lapsed ? 5 : 3]?.meta.changes) return fail(409, 'member_limit_reached');
   return ok({
     member: {
       id,

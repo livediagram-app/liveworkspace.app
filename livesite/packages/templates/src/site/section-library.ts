@@ -1,0 +1,115 @@
+// The Section Library (docs/specs/030-site/section-library.md): the kinds a page's sections come in, each with sample
+// content in its own words, and the variants each kind's content can be laid out in. A section is built from a variant
+// and content; Swap Layout reads its content back and builds the kind's next variant from it.
+import { siteId, type SectionKind, type SiteSection } from '@livesite/design/site';
+import { extractContent, withSample, type SectionContent } from './section-content';
+import { HERO_VARIANTS } from './variants/hero';
+import { HEADER_VARIANTS, FOOTER_VARIANTS } from './variants/chrome';
+import { FEATURES_VARIANTS } from './variants/features';
+import { WORK_VARIANTS } from './variants/work';
+import { TEXT_VARIANTS } from './variants/text';
+import { GALLERY_VARIANTS } from './variants/gallery';
+import { TESTIMONIALS_VARIANTS } from './variants/testimonials';
+import { TEAM_VARIANTS } from './variants/team';
+import { PRICING_VARIANTS } from './variants/pricing';
+import { FAQ_VARIANTS } from './variants/faq';
+import { CONTACT_VARIANTS } from './variants/contact';
+import { CTA_VARIANTS } from './variants/cta';
+import { LOGOS_VARIANTS } from './variants/logos';
+import { STATS_VARIANTS } from './variants/stats';
+import { SECTION_SAMPLES } from './section-samples';
+import type { SectionVariant } from './section-variant';
+
+export type { SectionVariant } from './section-variant';
+
+/** The library's kinds in the panel's order, with their labels and icons. Header and Footer last: a site has one of
+ *  each, so inserting one replaces the one it has. */
+export const LIBRARY_KINDS: readonly { kind: SectionKind; label: string; icon: string }[] = [
+  { kind: 'hero', label: 'Hero', icon: 'sparkles' },
+  { kind: 'features', label: 'Features', icon: 'layers' },
+  { kind: 'work', label: 'Work', icon: 'pen' },
+  { kind: 'text', label: 'Text', icon: 'book' },
+  { kind: 'gallery', label: 'Gallery', icon: 'image' },
+  { kind: 'testimonials', label: 'Testimonials', icon: 'quote' },
+  { kind: 'team', label: 'Team', icon: 'users' },
+  { kind: 'pricing', label: 'Pricing', icon: 'ticket' },
+  { kind: 'faq', label: 'FAQ', icon: 'message' },
+  { kind: 'contact', label: 'Contact', icon: 'mail' },
+  { kind: 'cta', label: 'Call to Action', icon: 'arrow-right' },
+  { kind: 'logos', label: 'Logos', icon: 'star' },
+  { kind: 'stats', label: 'Stats', icon: 'chart' },
+  { kind: 'header', label: 'Header', icon: 'compass' },
+  { kind: 'footer', label: 'Footer', icon: 'map' },
+];
+
+export const SECTION_VARIANTS: readonly SectionVariant[] = [
+  ...HERO_VARIANTS,
+  ...FEATURES_VARIANTS,
+  ...WORK_VARIANTS,
+  ...TEXT_VARIANTS,
+  ...GALLERY_VARIANTS,
+  ...TESTIMONIALS_VARIANTS,
+  ...TEAM_VARIANTS,
+  ...PRICING_VARIANTS,
+  ...FAQ_VARIANTS,
+  ...CONTACT_VARIANTS,
+  ...CTA_VARIANTS,
+  ...LOGOS_VARIANTS,
+  ...STATS_VARIANTS,
+  ...HEADER_VARIANTS,
+  ...FOOTER_VARIANTS,
+];
+
+const BY_ID = new Map(SECTION_VARIANTS.map((v) => [v.id, v]));
+
+export function sectionVariant(id: string | undefined): SectionVariant | undefined {
+  return id ? BY_ID.get(id) : undefined;
+}
+
+export function variantsOf(kind: SectionKind): SectionVariant[] {
+  return SECTION_VARIANTS.filter((v) => v.kind === kind);
+}
+
+export function kindLabel(kind: SectionKind): string {
+  return LIBRARY_KINDS.find((k) => k.kind === kind)?.label ?? 'Section';
+}
+
+/** A kind's sample content (the words a fresh section of it shows). */
+export function sampleContent(kind: SectionKind): SectionContent {
+  return SECTION_SAMPLES[kind] ?? {};
+}
+
+/** A new section from a variant: the given content, or the kind's sample. */
+export function buildSection(
+  variantId: string,
+  content?: SectionContent,
+): Omit<SiteSection, 'pageId'> {
+  const v = BY_ID.get(variantId);
+  if (!v) throw new Error(`Unknown section variant ${variantId}`);
+  const c = content ? withSample(content, sampleContent(v.kind)) : sampleContent(v.kind);
+  return { id: siteId('s'), kind: v.kind, variant: v.id, root: v.build(c) };
+}
+
+/** The section laid out as another variant of its kind (the next, or `variantId`), keeping its words and pictures.
+ *  The section keeps its id and page. Null for a section with no other variant. */
+export function swapLayout(section: SiteSection, variantId?: string): SiteSection | null {
+  const options = variantsOf(section.kind);
+  if (options.length < 2 && !variantId) return null;
+  const at = options.findIndex((v) => v.id === section.variant);
+  const next = variantId ? BY_ID.get(variantId) : options[(at + 1) % options.length];
+  if (!next || next.kind !== section.kind) return null;
+  const content = extractContent(section.root);
+  return {
+    ...section,
+    variant: next.id,
+    root: next.build(withSample(content, sampleContent(next.kind))),
+  };
+}
+
+/** A random other variant of the section's kind, for Shuffle with Layout unkept. */
+export function shuffleLayout(section: SiteSection, rand: () => number): SiteSection {
+  const options = variantsOf(section.kind).filter((v) => v.id !== section.variant);
+  if (!options.length) return section;
+  const pick = options[Math.floor(rand() * options.length)]!;
+  return swapLayout(section, pick.id) ?? section;
+}

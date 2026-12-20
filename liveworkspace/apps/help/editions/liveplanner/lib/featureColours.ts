@@ -95,6 +95,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   home: '#8b5cf6',
   activity: '#f43f5e',
   folders: '#f59e0b',
+  'default-folders': '#f59e0b',
   filters: '#6366f1',
   profile: '#0891b2',
   recent: '#0ea5e9',

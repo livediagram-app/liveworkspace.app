@@ -35,6 +35,8 @@ describe('sizes and labels', () => {
   it('names a size with its turn where it has one', () => {
     expect(sizeLabel(page('p'))).toBe('A4 portrait');
     expect(sizeLabel(page('p', { orientation: 'landscape' }))).toBe('A4 landscape');
+    // Fit to Content has no orientation: its content sets its shape.
+    expect(sizeLabel(page('p', { size: 'fit' }))).toBe('Fit to Content');
     expect(sizeLabel(page('l', { size: 'device', kind: 'wireframe', device: 'browser' }))).toBe(
       'Browser',
     );

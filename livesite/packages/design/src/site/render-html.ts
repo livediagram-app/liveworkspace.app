@@ -1,0 +1,170 @@
+// A site's HTML (docs/specs/030-site/site-model.md "Rendering"): each section's tree as semantic markup, every node
+// tagged with its id (`data-node`) and every section with its own (`data-section`), so the editor can select what was
+// pressed. No script; links and pictures are checked before they are written.
+import { artSvg, iconSvg } from './render-art';
+import { nodeClass } from './render-css';
+import { isCollectionRoute } from './routes';
+import type { SiteLink, SiteNode, SiteSection, Site, SitePage } from './types';
+
+export type RenderOptions = {
+  /** Drawn in the editor: links stay inert (`href` kept for reading, but the editor stops them) and nothing reveals. */
+  editor?: boolean;
+  /** The page being drawn, marked as the current one in the navigation. */
+  pageId?: string;
+  /** A page link's address; absent is its route. Return null to leave the link out. */
+  linkFor?: (link: SiteLink) => string | null;
+};
+
+const ESC: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]!);
+
+/** A link address that is safe to write: http(s), mailto, tel, a site path or an in-page anchor. */
+export function safeHref(href: string): string | null {
+  const h = href.trim();
+  if (/^(https?:|mailto:|tel:)/i.test(h)) return h;
+  if (/^[/#]/.test(h) && !h.startsWith('//')) return h;
+  if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(h)) return `https://${h}`;
+  return null;
+}
+
+/** A picture address that is safe to write: https, a site path, or an inline raster or SVG picture. */
+export function safeSrc(src: string): string | null {
+  const s = src.trim();
+  if (/^https:\/\//i.test(s)) return s;
+  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  if (/^data:image\/(png|jpeg|webp|gif|avif);base64,[a-z0-9+/=]+$/i.test(s)) return s;
+  return null;
+}
+
+type Ctx = {
+  site: Site;
+  options: RenderOptions;
+  pages: Map<string, SitePage>;
+};
+
+function hrefOf(link: SiteLink | undefined, ctx: Ctx): string | null {
+  if (!link) return null;
+  if (ctx.options.linkFor) return ctx.options.linkFor(link);
+  switch (link.kind) {
+    case 'page': {
+      const page = ctx.pages.get(link.pageId);
+      return page && !isCollectionRoute(page.route) ? page.route : null;
+    }
+    case 'url':
+      return safeHref(link.url);
+    case 'email':
+      return /^[^\s@<>"]+@[^\s@<>"]+$/.test(link.email) ? `mailto:${link.email}` : null;
+    case 'section':
+      return `#s-${link.sectionId}`;
+  }
+}
+
+const TEXT_TAG: Record<string, string> = { display: 'h1', h1: 'h1', h2: 'h2', h3: 'h3' };
+
+const attrs = (node: SiteNode, cls: string, ctx: Ctx) => {
+  const reveal = node.props.reveal === 'theme' && !ctx.options.editor ? ' ls-reveal' : '';
+  return `class="${cls} ${nodeClass(node.id)}${reveal}" data-node="${escapeHtml(node.id)}"`;
+};
+
+function navHtml(node: SiteNode, ctx: Ctx): string {
+  const links = ctx.site.pages
+    .filter((p) => p.nav !== false && !isCollectionRoute(p.route))
+    .map((p) => {
+      const href = hrefOf({ kind: 'page', pageId: p.id }, ctx) ?? p.route;
+      const current = p.id === ctx.options.pageId ? ' aria-current="page"' : '';
+      return `<a href="${escapeHtml(href)}"${current}>${escapeHtml(p.title)}</a>`;
+    })
+    .join('');
+  const menu = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
+  return `<nav ${attrs(node, 'ls-nav', ctx)} aria-label="Main"><div class="ls-nav-links">${links}</div><details class="ls-menu"><summary aria-label="Menu">${menu}</summary><div class="ls-menu-links">${links}</div></details></nav>`;
+}
+
+function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
+  const p = node.props;
+  const kids = () => (node.children ?? []).map((c) => nodeHtml(c, ctx)).join('');
+  switch (node.type) {
+    case 'section': {
+      const tag =
+        section?.kind === 'header' ? 'header' : section?.kind === 'footer' ? 'footer' : 'section';
+      const width = p.width && p.width !== 'normal' ? ` ls-w-${p.width}` : '';
+      const sid = section
+        ? ` id="s-${escapeHtml(section.id)}" data-section="${escapeHtml(section.id)}"`
+        : '';
+      return `<${tag} ${attrs(node, `ls-sec${width}`, ctx)}${sid}><div class="ls-in">${kids()}</div></${tag}>`;
+    }
+    case 'stack':
+      return `<div ${attrs(node, 'ls-stack', ctx)}>${kids()}</div>`;
+    case 'text': {
+      const style = p.textStyle ?? 'body';
+      const tag = TEXT_TAG[style] ?? 'p';
+      return `<${tag} ${attrs(node, `ls-text ls-t-${style}`, ctx)}>${escapeHtml(p.text ?? '')}</${tag}>`;
+    }
+    case 'button':
+    case 'link': {
+      const href = hrefOf(p.link, ctx);
+      const cls =
+        node.type === 'button'
+          ? `ls-btn ls-btn-${p.variant ?? 'primary'}`
+          : `ls-link${p.variant === 'ghost' ? ' ls-plain' : ''}`;
+      const style = p.textStyle ? ` ls-t-${p.textStyle}` : '';
+      const label = escapeHtml(p.text ?? '');
+      return href
+        ? `<a ${attrs(node, cls + style, ctx)} href="${escapeHtml(href)}">${label}</a>`
+        : `<a ${attrs(node, cls + style, ctx)} role="link" aria-disabled="true">${label}</a>`;
+    }
+    case 'image': {
+      const fit = p.fit === 'contain' ? ' ls-fit-contain' : '';
+      const src = p.src ? safeSrc(p.src) : null;
+      const inner = src
+        ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.alt ?? '')}" loading="lazy" decoding="async">`
+        : artSvg(p.art ?? 'blob', node.id);
+      const label = !src && p.alt ? ` role="img" aria-label="${escapeHtml(p.alt)}"` : '';
+      return `<figure ${attrs(node, `ls-img${fit}`, ctx)}${label}>${inner}</figure>`;
+    }
+    case 'icon':
+      return `<span ${attrs(node, 'ls-icon', ctx)}>${iconSvg(p.icon)}</span>`;
+    case 'divider':
+      return `<hr ${attrs(node, 'ls-rule', ctx)}>`;
+    case 'nav':
+      return navHtml(node, ctx);
+    case 'field': {
+      const label = escapeHtml(p.text ?? 'Field');
+      const ph = p.placeholder ? ` placeholder="${escapeHtml(p.placeholder)}"` : '';
+      const name = escapeHtml(node.id);
+      const editorAttr = ctx.options.editor ? ' tabindex="-1" readonly' : '';
+      const control =
+        p.fieldKind === 'textarea'
+          ? `<textarea name="${name}"${ph}${editorAttr}></textarea>`
+          : `<input type="${p.fieldKind === 'email' ? 'email' : 'text'}" name="${name}"${ph}${editorAttr}>`;
+      return `<label ${attrs(node, 'ls-field', ctx)}><span>${label}</span>${control}</label>`;
+    }
+  }
+}
+
+/** The tree a section draws: its component's when it shows one, else its own. */
+export function sectionRoot(site: Pick<Site, 'components'>, section: SiteSection): SiteNode {
+  if (section.componentId) {
+    const c = site.components?.find((x) => x.id === section.componentId);
+    if (c) return c.root;
+  }
+  return section.root;
+}
+
+function ctxOf(site: Site, options: RenderOptions): Ctx {
+  return { site, options, pages: new Map(site.pages.map((p) => [p.id, p])) };
+}
+
+/** One section as HTML. */
+export function renderSectionHtml(
+  site: Site,
+  section: SiteSection,
+  options: RenderOptions = {},
+): string {
+  return nodeHtml(sectionRoot(site, section), ctxOf(site, options), section);
+}

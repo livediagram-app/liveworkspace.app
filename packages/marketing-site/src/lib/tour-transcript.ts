@@ -108,6 +108,20 @@ export type TourPlacement = {
 };
 
 /**
+ * A schema.org datetime for a day (`2026-12-12`): midnight UTC with an explicit offset
+ * (`2026-12-12T00:00:00+00:00`). Google rejects a bare date for `uploadDate` ("Invalid datetime value", "missing a
+ * time zone"), so every structured-data datetime built from a day goes through here.
+ */
+export function toSchemaDateTime(day: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  const d = m ? new Date(`${day}T00:00:00Z`) : null;
+  if (!m || !d || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== day) {
+    throw new Error(`Not an ISO date (YYYY-MM-DD): ${day}`);
+  }
+  return `${day}T00:00:00+00:00`;
+}
+
+/**
  * The tour's schema.org VideoObject for a page at `pageUrl` (its canonical address): its name, line, length, poster,
  * file, chapters (as Clips) and transcript.
  */
@@ -121,7 +135,7 @@ export function tourVideoJsonLd(site: TourSite, pageUrl: string, placement: Tour
     name: `${site} tour`,
     description: tourDescription(site),
     thumbnailUrl: [`${origin}${poster}`],
-    uploadDate: tour.published,
+    uploadDate: toSchemaDateTime(tour.published),
     duration: isoDuration(tour.seconds),
     contentUrl: tourVideoUrl(site, new URL(pageUrl).host),
     inLanguage: 'en',

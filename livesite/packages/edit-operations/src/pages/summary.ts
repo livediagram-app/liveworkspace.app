@@ -12,8 +12,8 @@ export function pageLabel(page: PageSummary): string {
   return `${page.place}${page.name ? ` ${page.name}` : ''} (${page.kind ?? 'blank'})`;
 }
 
-/** A size in words for a result line: `16:9`, `A4 portrait`, `1024 x 1024`, a wireframe page's
- *  device (`iPhone`, `iPad landscape`). */
+/** A size in words for a result line: `A4 portrait`, `Fit to Content`, a wireframe page's device (`iPhone`,
+ *  `iPad landscape`). */
 export function sizeLabel(page: Pick<Page, 'size' | 'orientation' | 'kind' | 'device'>): string {
   if (page.size === 'device') {
     const label = pageSizeLabel(page);
@@ -23,9 +23,8 @@ export function sizeLabel(page: Pick<Page, 'size' | 'orientation' | 'kind' | 'de
   }
   const size = PAGE_SIZES[page.size ?? 'a4'];
   const label = page.orientation === 'landscape' ? size.landscape : size.portrait;
-  return pageHasOrientation(page) && size.short !== size.long
-    ? `${label} ${page.orientation}`
-    : label;
+  // Every sheet left (A4, Fit to Content) is oblong, so one with an orientation to choose names it.
+  return pageHasOrientation(page) ? `${label} ${page.orientation}` : label;
 }
 
 const nameKey = (s: string) =>

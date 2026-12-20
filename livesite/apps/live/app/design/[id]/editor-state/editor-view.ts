@@ -181,6 +181,8 @@ export function editorView({
     broadcastCursor: collaborationSlice.broadcastCursor,
     broadcastLaser: collaborationSlice.broadcastLaser,
     canvasPointerRef: inputSlice.canvasPointerRef,
+    // The commit choke point, for the site editor (docs/specs/030-site/site-model.md "Where it lives").
+    commitTabs: designSlice.commitTabs,
     canRedo: historySlice.canRedo,
     canUndo: historySlice.canUndo,
     // A linked chart's live values saved quietly (@liveworkspace/workbench components/sheet-links/).
