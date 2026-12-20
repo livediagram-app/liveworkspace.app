@@ -178,6 +178,9 @@ on `E2E_API_PORT`.
 `E2E_LIVE_OUT=<dir>` serves another export of the live app (the signed-in specs use
 `.next/out-signed-in`), and `E2E_ACCOUNTS_STUB=1` makes the stack stand in for the accounts Worker:
 the api verifies access tokens the stack mints on `/e2e/token?sub=user_…` ([End-to-end tests](../specs/003-system-architecture/e2e-smoke.md)).
+`E2E_HOST_PORT=<port>` also runs the host Worker (`apps/host`) on that port, on the api's own local bucket and
+namespace (`apps/api/.wrangler/state`), with `LOCAL_HOSTS` on, so a site published in the editor is served at
+`http://localhost:<port>/?site=<name>` and the panel's Open Site goes there; the signed-in run uses `:3717`.
 
 ## Four gotchas
 
