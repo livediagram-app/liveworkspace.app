@@ -148,7 +148,7 @@ function CanvasView(props: CanvasProps) {
   // selects no text").
   useNoCanvasTextSelection(mainRef);
   // The backdrop for a view. In world space: the pattern pans and zooms with the elements, so they
-  // stay on the same dots at any zoom (worldPatternOrigin).
+  // stay on the same dots at any zoom (worldPatternOrigin); it thins out at a far zoom (surroundPatternScale).
   const backdropFor = (v: View) =>
     tabBackgroundStyle(
       tabBackgroundPattern,
@@ -156,7 +156,8 @@ function CanvasView(props: CanvasProps) {
       tabBackgroundColor,
       tabPatternColor,
       tabBackgroundOpacity,
-      tabBackgroundPatternScale * v.zoom,
+      tabBackgroundPatternScale,
+      v.zoom,
     );
   // The same backdrop for the 3D view's floor, in canvas px (Space3DWalls): one object per look, so a render keeps it.
   const spaceFloor = useMemo(
