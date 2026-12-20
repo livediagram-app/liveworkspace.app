@@ -16,9 +16,20 @@ import { EllipsisTriggerButton } from '../../ui/RowMenu';
 import { PILL, PILL_QUIET, RolePill } from '../RolePill';
 import { memberName, memberState } from '../rules';
 import type { TeamActions } from '../useTeamActions';
+import {
+  ROW_COLUMN_HEADS,
+  ROW_COLUMN_RULES,
+  ROW_COLUMN_SECOND,
+  ROW_COLUMN_THIRD,
+  ROW_COLUMNS,
+} from '../../ui/classes';
 import { addedOn, INVITATION_DAYS, invitationLine, invitationPill } from './people';
 
+// A member row's tracks (name, Role, Added, the ⋯ menu), the same in the row and in its column's heads.
+const ROW_TRACKS = 'grid-cols-[minmax(0,1fr)_8.5rem_7rem_2.25rem] gap-3';
 const ROW_GRID = 'sm:grid sm:grid-cols-[minmax(0,1fr)_8.5rem_7rem_2.25rem] sm:gap-3';
+// The heads stand over each column the rows stand in (ROW_COLUMNS): the second and third as those columns appear.
+const HEAD_COPIES = ['grid', ROW_COLUMN_SECOND, ROW_COLUMN_THIRD] as const;
 
 export function MemberTable({
   members,
@@ -31,14 +42,24 @@ export function MemberTable({
     <div data-team-members="">
       <div
         aria-hidden
-        className={`hidden border-b border-slate-100 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-500 dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-400 ${ROW_GRID}`}
+        data-team-heads=""
+        className="hidden border-b border-slate-100 bg-slate-50 text-xs font-semibold text-slate-500 sm:block dark:border-slate-700/60 dark:bg-slate-900/40 dark:text-slate-400"
       >
-        <span>Name</span>
-        <span>Role</span>
-        <span>Added</span>
-        <span />
+        <div className={ROW_COLUMN_HEADS}>
+          {HEAD_COPIES.map((shown) => (
+            <div
+              key={shown}
+              className={`${shown} ${ROW_TRACKS} border-l border-slate-100 px-4 py-2.5 dark:border-slate-700/60`}
+            >
+              <span>Name</span>
+              <span>Role</span>
+              <span>Added</span>
+              <span />
+            </div>
+          ))}
+        </div>
       </div>
-      <ul className="m-0 list-none divide-y divide-slate-100 p-0 dark:divide-slate-700/60">
+      <ul data-team-member-rows="" className={`m-0 list-none p-0 ${ROW_COLUMNS}`}>
         {members.map((m) => (
           <MemberRow key={m.id} m={m} actions={actions} />
         ))}
@@ -71,7 +92,7 @@ function MemberRow({ m, actions }: { m: TeamMember; actions: TeamActions }) {
   return (
     <li
       data-team-member={m.id}
-      className={`flex items-center gap-3 py-3 pl-4 pr-2 sm:items-center sm:pr-4 ${ROW_GRID}`}
+      className={`flex min-w-0 items-center gap-3 py-3 pl-4 pr-2 sm:items-center sm:pr-4 ${ROW_GRID} ${ROW_COLUMN_RULES}`}
     >
       <span className="flex min-w-0 flex-1 items-center gap-3">
         <Disc m={m} name={name} />
@@ -137,7 +158,8 @@ export function WaitingList({
   if (invites.length === 0) return null;
   return (
     <section aria-labelledby="team-waiting" data-team-waiting="">
-      <div className="flex items-baseline justify-between gap-3 border-y border-amber-200 bg-amber-50 px-4 py-2.5 first:border-t-0 dark:border-amber-500/20 dark:bg-amber-500/10">
+      {/* Its foot's rule is the rows' own top hairline (ROW_COLUMN_RULES), as under the member heads. */}
+      <div className="flex items-baseline justify-between gap-3 border-t border-amber-200 bg-amber-50 px-4 py-2.5 first:border-t-0 dark:border-amber-500/20 dark:bg-amber-500/10">
         <h3
           id="team-waiting"
           className="m-0 text-[13px] font-semibold text-amber-900 dark:text-amber-200"
@@ -148,7 +170,7 @@ export function WaitingList({
           Invitations close after {INVITATION_DAYS} days
         </span>
       </div>
-      <ul className="m-0 list-none divide-y divide-slate-100 p-0 dark:divide-slate-700/60">
+      <ul data-team-waiting-rows="" className={`m-0 list-none p-0 ${ROW_COLUMNS}`}>
         {invites.map((m) => (
           <WaitingRow key={m.id} m={m} actions={actions} />
         ))}
@@ -171,7 +193,10 @@ function WaitingRow({ m, actions }: { m: TeamMember; actions: TeamActions }) {
     }
   };
   return (
-    <li data-team-member={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+    <li
+      data-team-member={m.id}
+      className={`flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 ${ROW_COLUMN_RULES}`}
+    >
       <span className="flex min-w-0 flex-[1_1_14rem] items-center gap-3">
         <span
           aria-hidden
