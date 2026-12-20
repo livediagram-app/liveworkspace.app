@@ -198,4 +198,79 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
         ),
       ]),
   },
+  {
+    id: 'work.cases',
+    kind: 'work',
+    label: 'Case Studies',
+    blurb: 'Each project a picture and its story, sides turning.',
+    build: (c) =>
+      section({ gap: '3xl', width: 'wide' }, [
+        header(c),
+        stack(
+          { gap: '4xl' },
+          (c.items ?? []).map((item, i) =>
+            row(
+              { gap: '3xl', align: 'center', ...(i % 2 ? { reverse: true } : {}) },
+              [
+                image(pictureOf(item, i), { grow: 3, aspect: '4/3' }, SLOTS.itemImage),
+                stack({ gap: 'lg', grow: 2 }, [
+                  text(SLOTS.itemMeta, item.meta, 'eyebrow', { color: { token: 'accent' } }),
+                  title(item, 'h2'),
+                  divider(),
+                  text(SLOTS.itemText, item.text, 'lead', {
+                    color: { token: 'muted' },
+                    measure: 40,
+                  }),
+                ]),
+              ],
+              SLOTS.item,
+              { tablet: { gap: 'xl' } },
+            ),
+          ),
+          SLOTS.items,
+          { phone: { gap: '2xl' } },
+        ),
+      ]),
+  },
+  {
+    id: 'work.showcase',
+    kind: 'work',
+    label: 'Showcase',
+    blurb: 'Projects one under another, each picture the full width.',
+    build: (c) =>
+      section({ gap: '3xl', width: 'wide' }, [
+        header(c),
+        stack(
+          { gap: '4xl' },
+          (c.items ?? []).map((item, i) =>
+            stack(
+              { gap: 'lg' },
+              [
+                image(pictureOf(item, i), { aspect: '21/9' }, SLOTS.itemImage, {
+                  tablet: { aspect: '16/9' },
+                  phone: { aspect: '4/3' },
+                }),
+                row(
+                  { gap: 'xl', align: 'start', justify: 'between' },
+                  [
+                    stack({ gap: 'xs', grow: 1 }, [title(item, 'h2'), meta(item)]),
+                    stack({ gap: 'none', grow: 1 }, [
+                      text(SLOTS.itemText, item.text, 'lead', {
+                        color: { token: 'muted' },
+                        measure: 44,
+                      }),
+                    ]),
+                  ],
+                  undefined,
+                  { tablet: { gap: 'lg' } },
+                ),
+              ],
+              SLOTS.item,
+            ),
+          ),
+          SLOTS.items,
+          { phone: { gap: '2xl' } },
+        ),
+      ]),
+  },
 ];

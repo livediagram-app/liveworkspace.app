@@ -1,5 +1,5 @@
 // Features sections (docs/specs/030-site/section-library.md "Variants"): what a business does well, item by item.
-import type { ArtKind } from '@livesite/design/site';
+import type { ArtKind, SiteNode } from '@livesite/design/site';
 import {
   SLOTS,
   divider,
@@ -160,5 +160,117 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
           SLOTS.items,
         ),
       ]),
+  },
+  {
+    id: 'features.bento',
+    kind: 'features',
+    label: 'Bento',
+    blurb: 'Points as tiles of mixed widths, the first with a picture.',
+    build: (c) => {
+      const items = c.items ?? [];
+      // A tile: the icon at its head, the words at its foot; a lead tile keeps a picture under its words.
+      const tileOf = (item: ItemContent, i: number, lead: boolean, grow: number) =>
+        stack(
+          {
+            gap: 'xl',
+            grow,
+            justify: 'between',
+            padding: '2xl',
+            background: { token: 'surface' },
+            radius: 'theme',
+          },
+          [
+            icon(item.icon, {
+              background: { token: 'background' },
+              padding: 'sm',
+              radius: 'theme',
+            }),
+            stack({ gap: 'lg' }, [
+              stack({ gap: 'xs' }, [
+                text(SLOTS.itemTitle, item.title, lead ? 'h2' : 'h3', { measure: 22 }),
+                text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' }, measure: 46 }),
+              ]),
+              lead
+                ? image(pictureOf(item, i), { aspect: '16/9' }, SLOTS.itemImage, {
+                    phone: { aspect: '4/3' },
+                  })
+                : null,
+            ]),
+          ],
+          SLOTS.item,
+          { tablet: { padding: 'xl' }, phone: { padding: 'lg' } },
+        );
+      // Pairs of tiles, the wide one leading on alternate rows; one left over runs the full width.
+      const rows: SiteNode[] = [];
+      for (let at = 0, r = 0; at < items.length; at += 2, r += 1) {
+        const pair = items.slice(at, at + 2);
+        const wideFirst = r % 2 === 0;
+        rows.push(
+          pair.length === 1
+            ? tileOf(pair[0]!, at, false, 1)
+            : row({ gap: 'lg', align: 'stretch' }, [
+                tileOf(pair[0]!, at, wideFirst, wideFirst ? 3 : 2),
+                tileOf(pair[1]!, at + 1, !wideFirst, wideFirst ? 2 : 3),
+              ]),
+        );
+      }
+      return section({ gap: '2xl', width: 'wide' }, [
+        intro(c, { measure: 20 }),
+        stack({ gap: 'lg' }, rows, SLOTS.items),
+      ]);
+    },
+  },
+  {
+    id: 'features.steps',
+    kind: 'features',
+    label: 'Steps',
+    blurb: 'Numbered steps joined by a line, left to right.',
+    build: (c) => {
+      const items = c.items ?? [];
+      return section({ gap: '3xl', width: 'wide' }, [
+        intro(c, { measure: 20 }),
+        grid(
+          Math.max(1, Math.min(4, items.length)),
+          { gap: 'xl' },
+          items.map((item, i) =>
+            stack(
+              { gap: 'lg' },
+              [
+                // The step's number in an accent disc, and a rule running on to the next step.
+                row(
+                  { gap: 'md', align: 'center' },
+                  [
+                    stack(
+                      {
+                        gap: 'none',
+                        padding: 'sm',
+                        align: 'center',
+                        background: { token: 'accent' },
+                        color: { token: 'accent-ink' },
+                        radius: 'pill',
+                      },
+                      [text('Number', String(i + 1).padStart(2, '0'), 'small', { nowrap: true })],
+                    ),
+                    i < items.length - 1 ? divider({ grow: 1 }) : null,
+                  ],
+                  undefined,
+                  { phone: { direction: 'row' } },
+                ),
+                stack({ gap: 'xs' }, [
+                  text(SLOTS.itemTitle, item.title, 'h3'),
+                  text(SLOTS.itemText, item.text, 'body', {
+                    color: { token: 'muted' },
+                    measure: 40,
+                  }),
+                ]),
+              ],
+              SLOTS.item,
+            ),
+          ),
+          SLOTS.items,
+          { tablet: { gap: 'lg' } },
+        ),
+      ]);
+    },
   },
 ];

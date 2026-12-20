@@ -117,4 +117,131 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
         ),
       ]),
   },
+  {
+    id: 'gallery.feature',
+    kind: 'gallery',
+    label: 'Lead Picture',
+    blurb: 'One picture large beside four small, the rest below.',
+    build: (c) => {
+      const items = c.items ?? [];
+      const [lead, ...rest] = items;
+      const four = rest.slice(0, 4);
+      const more = rest.slice(4);
+      return section({ gap: '2xl', width: 'wide' }, [
+        intro(c, { measure: 20 }),
+        stack(
+          { gap: 'lg' },
+          [
+            lead
+              ? row({ gap: 'lg', align: 'start' }, [
+                  figure(lead, 0, '1/1', { grow: 1 }, { phone: { aspect: '4/3' } }),
+                  four.length
+                    ? stack(
+                        {
+                          direction: 'grid',
+                          columns: 2,
+                          gap: 'lg',
+                          grow: 1,
+                          phoneLayout: 'two-up',
+                        },
+                        four.map((item, k) => figure(item, k + 1, '1/1')),
+                        undefined,
+                        { phone: { gap: 'sm' } },
+                      )
+                    : null,
+                ])
+              : null,
+            more.length
+              ? stack(
+                  // What is left in rows of up to three; one alone runs the full width, as a panorama.
+                  {
+                    direction: 'grid',
+                    columns: Math.min(3, more.length),
+                    gap: 'lg',
+                    phoneLayout: 'two-up',
+                  },
+                  more.map((item, k) => figure(item, k + 5, more.length === 1 ? '21/9' : '4/3')),
+                  undefined,
+                  { phone: { gap: 'sm' } },
+                )
+              : null,
+          ],
+          SLOTS.items,
+        ),
+      ]);
+    },
+  },
+  {
+    id: 'gallery.story',
+    kind: 'gallery',
+    label: 'Story',
+    blurb: 'Numbered pictures with their captions beside, in turns.',
+    build: (c) =>
+      section({ gap: '3xl', width: 'wide' }, [
+        intro(c, { align: 'center', measure: 20 }),
+        stack(
+          { gap: '3xl' },
+          (c.items ?? []).map((item, i) =>
+            row(
+              { gap: '3xl', align: 'center', ...(i % 2 ? { reverse: true } : {}) },
+              [
+                image(pictureOf(item, i), { grow: 3, aspect: '3/2' }, SLOTS.itemImage, {
+                  phone: { aspect: '4/3' },
+                }),
+                stack({ gap: 'sm', grow: 2 }, [
+                  text('Number', String(i + 1).padStart(2, '0'), 'h1', {
+                    color: { token: 'accent' },
+                  }),
+                  text(SLOTS.itemTitle, item.title, 'h3', { measure: 24 }),
+                  text(SLOTS.itemText, item.text, 'body', {
+                    color: { token: 'muted' },
+                    measure: 40,
+                  }),
+                ]),
+              ],
+              SLOTS.item,
+              { tablet: { gap: 'xl' } },
+            ),
+          ),
+          SLOTS.items,
+          { phone: { gap: '2xl' } },
+        ),
+      ]),
+  },
+  {
+    id: 'gallery.framed',
+    kind: 'gallery',
+    label: 'Framed',
+    blurb: 'Each picture in a mount, like prints on a wall.',
+    build: (c) =>
+      section({ gap: '2xl', width: 'wide' }, [
+        intro(c, { align: 'center', measure: 20 }),
+        stack(
+          { direction: 'grid', columns: 3, gap: 'xl', phoneLayout: 'two-up' },
+          (c.items ?? []).map((item, i) =>
+            stack(
+              {
+                gap: 'md',
+                padding: 'xl',
+                align: 'center',
+                background: { token: 'surface' },
+                radius: 'theme',
+              },
+              [
+                image(pictureOf(item, i), { aspect: '4/5' }, SLOTS.itemImage),
+                text(SLOTS.itemTitle, item.title, 'small', { textAlign: 'center' }),
+                text(SLOTS.itemText, item.text, 'small', {
+                  color: { token: 'muted' },
+                  textAlign: 'center',
+                }),
+              ],
+              SLOTS.item,
+              { tablet: { padding: 'lg' }, phone: { padding: 'sm', gap: 'xs' } },
+            ),
+          ),
+          SLOTS.items,
+          { tablet: { gap: 'lg' }, phone: { gap: 'sm' } },
+        ),
+      ]),
+  },
 ];
