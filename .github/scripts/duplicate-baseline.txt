@@ -58,7 +58,6 @@ livedesign/apps/live/components/canvas/useWhiteboardPenGesture.ts	livesite/apps/
 livedesign/apps/live/components/canvas/view-readers.tsx	livesite/apps/live/components/canvas/view-readers.tsx
 livedesign/apps/live/components/canvas/whiteboard/PenWidthIcon.tsx	livesite/apps/live/components/canvas/whiteboard/PenWidthIcon.tsx
 livedesign/apps/live/components/canvas/whiteboard/dock-flyouts.tsx	livesite/apps/live/components/canvas/whiteboard/dock-flyouts.tsx
-livedesign/apps/live/components/chrome/EllipsisMenuButton.tsx	livesite/apps/live/components/chrome/EllipsisMenuButton.tsx
 livedesign/apps/live/components/chrome/ModifierHintBanner.tsx	livesite/apps/live/components/chrome/ModifierHintBanner.tsx
 livedesign/apps/live/components/chrome/OpeningScreen.tsx	livesite/apps/live/components/chrome/OpeningScreen.tsx
 livedesign/apps/live/components/chrome/editor-mode/editor-mode-context.tsx	livesite/apps/live/components/chrome/editor-mode/editor-mode-context.tsx
@@ -105,7 +104,6 @@ livedesign/apps/live/hooks/ui/useColourPalette.ts	livesite/apps/live/hooks/ui/us
 livedesign/apps/live/hooks/ui/useDesignColours.ts	livesite/apps/live/hooks/ui/useDesignColours.ts
 livedesign/apps/live/hooks/ui/useEditorAccent.ts	livediagram/apps/editor/hooks/ui/useEditorAccent.ts	livedocuments/apps/editor/hooks/ui/useEditorAccent.ts	liveplanner/apps/editor/hooks/ui/useEditorAccent.ts	livesite/apps/live/hooks/ui/useEditorAccent.ts
 livedesign/apps/live/hooks/ui/useImageSearch.ts	livesite/apps/live/hooks/ui/useImageSearch.ts
-livedesign/apps/live/lib/add-to-design-targets.ts	livesite/apps/live/lib/add-to-design-targets.ts
 livedesign/apps/live/lib/api/preferences.ts	livesite/apps/live/lib/api/preferences.ts
 livedesign/apps/live/lib/collab-deep-link.ts	livesite/apps/live/lib/collab-deep-link.ts
 livedesign/apps/live/lib/contents-placement.ts	livedocuments/apps/editor/lib/contents-placement.ts	livesite/apps/live/lib/contents-placement.ts
