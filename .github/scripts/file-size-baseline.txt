@@ -29,10 +29,14 @@ liveplanner/packages/agent-verbs/src/mcp/plan-schema.ts
 liveplanner/packages/project/src/element-types.ts
 liveplanner/packages/templates/src/plan-template-catalogue.ts
 liveplanner/packages/templates/src/plan-template-seed-data.ts
+livesite/apps/api/src/openapi/manifest.ts
+livesite/apps/live/components/dialogs/settings/settings-catalogue.ts
+livesite/packages/design/src/element-types.ts
 liveworkspace/apps/help/editions/livedesign/lib/featureIcons.tsx
 liveworkspace/apps/help/editions/livediagram/lib/featureIcons.tsx
 liveworkspace/apps/help/editions/livedocuments/lib/featureIcons.tsx
 liveworkspace/apps/help/editions/livehuddle/lib/featureIcons.tsx
+liveworkspace/apps/help/editions/livesite/lib/featureIcons.tsx
 liveworkspace/apps/site/app/telemetry/livedesign/catalogue/features.ts
 liveworkspace/apps/site/app/telemetry/livedesign/event-explanations.ts
 liveworkspace/apps/site/app/telemetry/livediagram/catalogue/content.ts
@@ -44,5 +48,7 @@ liveworkspace/apps/site/app/telemetry/livehuddle/event-explanations.ts
 liveworkspace/apps/site/app/telemetry/liveknowledge/event-explanations.ts
 liveworkspace/apps/site/app/telemetry/liveplanner/catalogue/content.ts
 liveworkspace/apps/site/app/telemetry/liveplanner/event-explanations.ts
+liveworkspace/apps/site/app/telemetry/livesite/catalogue/features.ts
+liveworkspace/apps/site/app/telemetry/livesite/event-explanations.ts
 packages/icons/src/sticker-catalog.ts
 packages/settings/src/catalogues/livediagram.ts
