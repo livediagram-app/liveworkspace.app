@@ -166,8 +166,8 @@ is left out of the page (the retired-service path in "Behaviour and state"). Eve
 order, so livesite's group is last
 ([livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md)). A held app
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) is not on the page
-until it launches; none is held today (livesite's CI group is held, so its Workers do not deploy, but its row is in
-`APP_SITES`, so its group shows, down until its Workers deploy). One round probes 30 services in production (29 on
+until it launches; none is held today (livesite's row went into `APP_SITES` at its registration, so its group showed,
+down, until its Workers first deployed at its launch). One round probes 30 services in production (29 on
 staging, which has no public MCP host; 27 and 26 before livesite) and stores 44 checks, under a Worker's 50
 subrequests.
 

@@ -1,8 +1,8 @@
 # Build plan
 
-Status: **in progress** on one branch, `feat/livesite` (Work Tracker 1710), one pull request, marked not ready
-because it carries D1 migrations and new infrastructure. Nothing deploys: the CI group is held
-([Platform registration](../016-platform/platform-registration.md)).
+Status: **built** on one branch, `feat/livesite` (Work Tracker 1710), one pull request, marked not ready because it
+carries D1 migrations and new infrastructure. The CI hold is lifted, so merging it is the launch; it waits on the
+owner's steps before merging ([Platform registration](../016-platform/platform-registration.md#before-merging)).
 
 livesite is built as liveknowledge was: forked in-tree, renamed, registered, cut down, then made its own. Specs first
 at every step. The whole build is one piece of work in logical commits, never "part 1 of N" pull requests
@@ -20,15 +20,15 @@ at every step. The whole build is one piece of work in logical commits, never "p
 | 8   | Connected content: Articles (livedocuments), Docs (liveknowledge), Forms (liveplanner), Designs (livedesign) ([Connected content](../050-connected-content/connected-content.md))                                              | built |
 | 9   | Publishing: the static build, `<name>.livesite.app`, the Publish panel, speed checks, reports and takedown ([Publishing](../040-publishing/README.md))                                                                         | built |
 | 10  | Custom domains (Pro): Cloudflare for SaaS custom hostnames, with the DNS states ([Custom domains](../040-publishing/custom-domains.md))                                                                                        | built |
-| 11  | The marketing site and help (livesite's own help scope)                                                                                                                                                                        |       |
-| 12  | Launch: lift the hold, fold livesite into the one MCP and CLI, add a Site to the Website Build kit, the owner's steps                                                                                                          |       |
+| 11  | The marketing site and help (livesite's own help scope)                                                                                                                                                                        | done  |
+| 12  | Launch: lift the hold, fold livesite into the one MCP and CLI, add a Site to the Website Build kit, the owner's steps                                                                                                          | done  |
 
 ## Where steps 1 to 4 stand
 
 - **Step 3** registered livesite in every platform list, listed and held. It needed two D1 migrations on the
   platform's own databases, because their CHECK constraints name the apps: accounts `0033_livesite.sql` and the
   index's `0045_items_livesite.sql`. Neither has been applied anywhere; the index one must be rehearsed on a
-  production export by the owner first. The one MCP and the one CLI join at launch (step 12).
+  production export by the owner first. The one MCP and the one CLI joined at launch (step 12).
 - **Step 4** removed logo, photo and 3D model pages with their engines, help, specs and tests; what was cut and what
   stays is in [Not in livesite](../002-project-scope/not-in-livesite.md).
 
@@ -69,7 +69,7 @@ at every step. The whole build is one piece of work in logical commits, never "p
 - Not yet, with their reasons in the spec's "Not yet": Shown on &lt;site&gt; in the source app (an index table),
   pictures inside an article's writing, tags, republishing when a source changes, and sheets as data.
 
-## Where the next steps start
+## Where the code lives
 
 - The editor is `apps/live` (`@livesite/live`); a site opens at `/design/<id>` and its canvas is the Pages mode of
   [Pages mode](../007-editor/pages-mode.md), with wireframe pages ([Wireframe pages](../007-editor/wireframe-pages.md)).
@@ -80,10 +80,25 @@ at every step. The whole build is one piece of work in logical commits, never "p
   components ([Web components are elements; groups are gone](../009-elements/web-components-and-no-groups.md)).
 - Connected content (step 8) reads through the index's grants and each app's api, as Connect File and live embeds do
   (`packages/workbench/src/components/connect`, `packages/element-model/src/live-item.ts`).
-- The marketing site (step 11) is the fork's, pointed at websites. Its hero's middle card starts a Blank Site where
-  livedesign's plays its tour, until livesite has a tour; its one comparison is Figma for website layouts, which the
-  step replaces with the site builders people actually weigh it against (Webflow, Squarespace, Wix, Framer), each
-  with its own slug and look in `@liveworkspace/comparisons`. Some feature art still draws logo and photo pages.
+
+## Where steps 11 and 12 stand
+
+- **Step 11** is done. The marketing site ([Marketing site](../019-marketing/marketing-site.md)) is livesite's own:
+  pointed at websites, its comparisons the site builders people weigh it against (Webflow, Framer, Squarespace and
+  Wix, each with its own slug and look in `@liveworkspace/comparisons`), its art drawing sites rather than logo or
+  photo pages, and its hero's middle card starting a Blank Site until livesite has a tour. livesite is a help scope of
+  its own in the one help centre, with Your Site and Publishing, About, Start a Site and the articles it shares with
+  livedesign ([Platform registration](../016-platform/platform-registration.md#help-centre)).
+- **Step 12** is the launch change ([Platform registration](../016-platform/platform-registration.md#launch)): the CI
+  hold is lifted; the one MCP runs `@livesite/mcp` (kind `site`, its tools named for a site, the `LIVESITE_API`
+  binding, a tick on the consent page, no `mcp.livesite.app`); the one CLI runs `@livesite/cli` as `livesite` and
+  `liveworkspace site`; the Website Build kit makes a Site beside livedesign's Wireframes; and the help centre lists
+  livesite in its MCP, CLI and workbench articles, with a livesite CLI Commands article of its own. Working with
+  Designs and its two children stay livedesign's: their examples are logo and photo pages.
+- What is left is the owner's, in two lists: before merging (the zone, the buckets and KV ids, the staging
+  certificate, email, billing, rehearsing the index rebuild) and after it (the accounts client and its secrets per
+  environment, Google, moderation, Deploy Production, and later Cloudflare for SaaS)
+  ([Platform registration](../016-platform/platform-registration.md#dns-domain-secrets-and-billing-owner-only)).
 
 ## Rules for every step
 
@@ -93,8 +108,10 @@ at every step. The whole build is one piece of work in logical commits, never "p
 - Code two products need moves to `packages/` instead of being copied again (root AGENTS.md).
 - A published site stays fast: page weight and Core Web Vitals are measured and bounded in the step that adds to them.
 
-## Owner only, before anything deploys
+## Owner only
 
-Registering `livesite.app` and its zone, the accounts client, the service keys, email sending, Google's Drive MIME
-type, rehearsing the index rebuild, and later Cloudflare for SaaS. The full list is in
-[Platform registration](../016-platform/platform-registration.md).
+Before merging: `livesite.app` and its zone, the publishing buckets and KV namespaces (their ids committed), the
+staging sites' certificate, email sending, billing, and rehearsing the index rebuild. After merging: the accounts
+client and its secrets per environment, Google's Drive MIME type and sign-in origins, moderation, Deploy Production,
+and later Cloudflare for SaaS. Every internal service key is made by the deploy. The full list is in
+[Platform registration](../016-platform/platform-registration.md#dns-domain-secrets-and-billing-owner-only).

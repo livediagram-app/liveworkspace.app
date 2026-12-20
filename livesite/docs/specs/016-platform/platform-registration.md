@@ -1,8 +1,9 @@
 # Platform registration
 
-Status: **registered, held** (Work Tracker 1710, branch `feat/livesite`): every platform list names livesite, and its
-CI group is held, so its suites run on its own changes and none of its Workers deploy until the owner's steps below
-are done.
+Status: **registered, launches on merge** (Work Tracker 1710, branch `feat/livesite`): every platform list names
+livesite, the one MCP and the one CLI hold it, and its CI group is no longer held ([Launch](#launch)). Merging the
+pull request is the launch: staging deploys from `main` straight after, production with the next Deploy Production.
+So the pull request stays not ready until the owner's steps [before merging](#before-merging) are done.
 
 What makes livesite a liveworkspace app: one account, the One Explorer, media, telemetry, the site switcher, the
 Community, the Drive mirror, Download Your Data, status checks, CI, and its own domain. livesite reuses every platform
@@ -17,7 +18,7 @@ infrastructure of livesite's own. It is not part of this registration: its spec 
 
 livesite was registered **listed, held**: every list a person sees names it from the start (the site switcher,
 liveworkspace.app's front door, the Explorer, the Settings panel, the status page, the sign-in email), as
-liveknowledge's registration did, and its CI group is `held: true` until the owner lifts it.
+liveknowledge's registration did, and its CI group was `held: true` until the launch change lifted it.
 
 **Specs first.** Registering an app changes platform code under `packages/` and `liveworkspace/`, which is a platform
 change: it updated [liveworkspace/docs/specs](../../../../liveworkspace/docs/specs/README.md) first, then the code
@@ -94,9 +95,9 @@ change: it updated [liveworkspace/docs/specs](../../../../liveworkspace/docs/spe
     Remove Background), `liveworkspace/apps/index` (its item word on an automation's refused send), and each product's
     generated OpenAPI schema (the new app and Community category ids).
 
-Not registered yet, on purpose: the **one MCP** (`liveworkspace/apps/mcp`) and the **one CLI**
-(`liveworkspace/apps/cli`) fold in an app's packages through a service binding to its api Worker, and a binding to a
-Worker that does not exist yet would stop the one MCP deploying. Both join when the hold lifts (Launch, below).
+The **one MCP** (`liveworkspace/apps/mcp`) and the **one CLI** (`liveworkspace/apps/cli`) joined last, with the
+launch change: the one MCP binds each app's api Worker, and a binding to a Worker that does not exist yet would have
+stopped it deploying while livesite was held ([Launch](#launch)).
 
 ### Brand
 
@@ -145,8 +146,9 @@ inspector ports **9831** onward. The MCP has no port of its own: liveworkspace's
 
 ## CI
 
-- **A group** in `.github/scripts/ci-plan.mjs`: `livesite`, folder `livesite/`, editor `@livesite/live` (sharded),
-  **`held: true`**: its suites run only on its own changes and none of its Workers deploy.
+- **A group** in `.github/scripts/ci-plan.mjs`: `livesite`, folder `livesite/`, editor `@livesite/live` (sharded).
+  It was `held: true` until the launch change (its suites ran only on its own changes and none of its Workers
+  deployed); now it runs, tests, runs its E2E and deploys like every product's.
 - **The lists**: `ci-run-all.mjs`, `coverage-report.mjs`, `coverage-floors.json` (livedesign's floors, the fork's own
   at the fork), `cpu-budget-guard.mjs`, `duplicate-guard.mjs` with its baseline (the fork's byte-identical copies of
   livedesign, the one time that list grows), `file-size-baseline.txt` (the fork's copies of files already listed),
@@ -157,62 +159,97 @@ inspector ports **9831** onward. The MCP has no port of its own: liveworkspace's
 ## Deploys
 
 Through CI only, never by hand (docs/ci.md "Deploys"), to the liveworkspace Cloudflare account every `wrangler.toml`
-pins, once the hold lifts:
+pins, from the launch change on:
 
 - First tier: `livesite-api` (Durable Objects and their migrations).
 - Second tier: `livesite-live`, `livesite-marketing`, `livesite-host` (published sites,
   [Hosting](../040-publishing/hosting.md)).
 - Third tier: `livesite-router`.
+- The one MCP, `liveworkspace-mcp`, deploys in the second tier too, after `livesite-api`, which it binds as
+  `LIVESITE_API`.
 
 Staging is `staging.livesite.app`; production is `www.livesite.app`, with the bare domain redirecting to `www.` as
 every product's does. Published sites are served from `<name>.livesite.app` by `livesite-host`
 ([Hosting](../040-publishing/hosting.md)).
 
-The platform's own Workers deploy with the registration, hold or no hold: accounts and the index apply
-`0033_livesite.sql` and `0045_items_livesite.sql` then.
+The platform's own Workers deploy with the registration, in the same deploy: accounts and the index apply
+`0033_livesite.sql` and `0045_items_livesite.sql` then. Every internal service key (`INDEX_KEY_LIVESITE` and the rest,
+`LIVESITE_TELEMETRY_KEY` on the one MCP included) is made by that deploy's service-key top-up and set on every holder
+(docs/ci.md "Service keys"); no one types them in. A livesite Worker whose resources are missing (a bucket, a KV id, the
+zone) fails its deploy, and the one MCP, which binds `livesite-api`, fails with it, so the owner's resources come
+first.
 
 ## DNS, domain, secrets and billing (owner only)
 
-None of these can be done by an agent.
+None of these can be done by an agent. Merging is the launch (staging deploys from `main` at once), so everything a
+livesite Worker needs to deploy comes before it: a Worker whose bucket, KV namespace or zone is missing fails its
+deploy, and the one MCP, which binds `livesite-api`, fails with it, holding back every app's MCP on that environment.
 
-- **Rehearse the index rebuild** before the registration deploys:
+### Before merging
+
+- **Rehearse the index rebuild** on production's data:
   `wrangler d1 export liveworkspace-index --remote --output prod.sql` (it only reads), then
   `node scripts/items-rebuild-counts.ts rehearse prod.sql` in `liveworkspace/apps/index`. It prints the time the
   rebuild takes on the real data; one that runs far past 30 seconds is the sign to split it first.
 - **Domain:** `livesite.app` as a zone on the liveworkspace account (`851be7d244b76a6557bcbe6c4ded80f5`), so the
-  router's custom domains (`livesite.app`, `www.livesite.app`, `staging.livesite.app`) and the one MCP's
-  (`mcp.livesite.app`) can attach, and so the publishing step can serve `*.livesite.app`.
-- **Accounts client:** run `register-client.ts` per environment and set `ACCOUNTS_CLIENT_SECRET` on the api Worker.
-- **Service keys:** one value each, set on the service (`INDEX_KEY_LIVESITE`, `MEDIA_KEY_LIVESITE`,
-  `TELEMETRY_KEY_LIVESITE` on the telemetry Worker and on accounts, `DRIVE_KEY_LIVESITE`, `COMMUNITY_KEY_LIVESITE`,
-  `DATA_EXPORT_KEY_LIVESITE`, `SUBSCRIPTION_KEY_LIVESITE`) and on livesite's api under the name it reads
-  (`INDEX_KEY`, `MEDIA_KEY`, `TELEMETRY_KEY`, `DRIVE_KEY`, `COMMUNITY_KEY`, `DATA_EXPORT_KEY`, `SUBSCRIPTION_KEY`),
-  production and staging.
-- **Email sending** for `livesite.app`: the domain onboarded on the account's Email Service, so the api Worker's
-  `EMAIL` binding delivers.
-- **Google:** `application/vnd.livesite+json` (`.livesite`) added to the Google Cloud project's Drive UI MIME types,
-  and the new domain among the Google sign-in origins.
-- **Any third-party keys** the fork carries over (Turnstile), added for the new domain.
+  router's custom domains (`livesite.app`, `www.livesite.app`, `staging.livesite.app`) attach and the host's
+  `*.livesite.app/*` and `*.staging.livesite.app/*` routes have a zone. The one MCP takes no address on it: livesite
+  came after the fold, so it has no old `mcp.livesite.app` to carry, and every AI tool connects to
+  `mcp.liveworkspace.app`.
 - **Publishing storage** ([Publishing blueprint](../040-publishing/blueprints/publish-api.md) "Bindings and
   secrets"): the R2 buckets `livesite-sites` and `livesite-sites-staging`; the KV namespaces `livesite-sites` and
   `livesite-sites-staging`, their ids put in place of the placeholders in `apps/api/wrangler.toml` and
-  `apps/host/wrangler.toml`; the Images binding enabled on the account (Cloudflare Images, for resized pictures).
-- **Published sites' routes**: the host's `*.livesite.app/*` route (it is in `apps/host/wrangler.toml`), an
-  Advanced Certificate for `*.staging.livesite.app` for staging's sites, and HSTS preload for `livesite.app` only
-  once the zone is ready for it.
-- **Moderation:** `MODERATION_TOKEN` on the api (`wrangler secret put`, production and staging), and `ABUSE_EMAIL`
-  (a var) where reports should arrive.
-- **Cloudflare for SaaS** for Pro sites' own domains ([Custom domains](../040-publishing/custom-domains.md) "Setting
-  it up"): the subscription on the zone, the fallback origin `sites.livesite.app` (and `sites-staging.livesite.app`),
-  the host's `*/*` route, the API token as `CLOUDFLARE_SAAS_TOKEN`, `SAAS_ZONE_ID`, then `CUSTOM_DOMAINS = "true"`.
-- **The hold**: lifted by setting `held: false` (or removing it) in `ci-plan.mjs`, once the domain and client exist.
+  `apps/host/wrangler.toml` (committed on the branch); the Images binding enabled on the account (Cloudflare Images,
+  for resized pictures).
+- **Staging's sites**: an Advanced Certificate for `*.staging.livesite.app`.
+- **Email sending** for `livesite.app`: the domain onboarded on the account's Email Service, so the api Worker's
+  `EMAIL` binding delivers.
 - **Billing:** Durable Object requests and duration, KV and R2 for a seventh product on the account's Workers paid
   plan, and the published sites' traffic.
 
+### After merging
+
+- **Staging first.** The deploy that follows the merge applies `0033_livesite.sql` and `0045_items_livesite.sql` on
+  staging, deploys livesite's Workers and the one MCP with `LIVESITE_API`, and its service-key top-up makes every
+  internal key livesite's Workers and the platform's hold for it (`INDEX_KEY_LIVESITE` and the rest, and
+  `LIVESITE_TELEMETRY_KEY` on the one MCP): no one types those in (docs/ci.md "Service keys").
+- **Accounts client**, per environment once that environment's accounts has applied `0033_livesite.sql` (it names
+  the app): `register-client.ts` (`--name livesite --app livesite.app`, redirects on `www.livesite.app` and
+  `livesite.app`, or `staging.livesite.app`, `--resource https://livesite.app/api`), then the api's pasted secrets
+  `ACCOUNTS_URL`, `API_RESOURCE`, `ACCOUNTS_CLIENT_ID` and `ACCOUNTS_CLIENT_SECRET` with
+  `corepack pnpm keys install --env staging` (and `production`).
+- **Google:** `application/vnd.livesite+json` (`.livesite`) added to the Google Cloud project's Drive UI MIME types,
+  and the new domain among the Google sign-in origins.
+- **Any third-party keys** the fork carries over (Turnstile), added for the new domain.
+- **Moderation:** `MODERATION_TOKEN` on the api (`wrangler secret put`, production and staging), and `ABUSE_EMAIL`
+  (a var) where reports should arrive.
+- **Production**, when staging is right: Deploy Production (docs/ci.md "Deploys"), then the accounts client and
+  secrets above for production.
+- **Later, when ready:** HSTS preload for `livesite.app`; **Cloudflare for SaaS** for Pro sites' own domains
+  ([Custom domains](../040-publishing/custom-domains.md) "Setting it up"): the subscription on the zone, the fallback
+  origin `sites.livesite.app` (and `sites-staging.livesite.app`), the host's `*/*` route (already in
+  `apps/host/wrangler.toml`), the API token as `CLOUDFLARE_SAAS_TOKEN`, `SAAS_ZONE_ID`, then
+  `CUSTOM_DOMAINS = "true"`; and, optionally, a new MCP Registry listing (the one MCP's `server.json` is at 0.2.0,
+  naming sites).
+
 ## Launch
 
-When the hold lifts, in one change: the one MCP folds in `@livesite/mcp` (`liveworkspace/apps/mcp`: `apps.ts`,
-`app-workers.ts`, the `LIVESITE_API` binding and `LIVESITE_BASE_URL`, and the `mcp.livesite.app` custom domain), the
-one CLI folds in `@livesite/cli` (livesite's help scope is already its own), and the help centre's livesite notes on
-connecting an AI tool, which say the MCP server and the CLI come at launch, give way to livesite in their `apps` like
-every app's.
+One change, the launch (build plan step 12), on the same branch as the rest:
+
+- **The hold lifted**: the `livesite` group in `ci-plan.mjs` has no `held`, so its suites run on every change they
+  depend on and its Workers deploy (docs/ci.md).
+- **The one MCP folds in `@livesite/mcp`** (`liveworkspace/apps/mcp`: `apps.ts`, `app-workers.ts`, the `LIVESITE_API`
+  binding and `LIVESITE_BASE_URL`, production and staging). Its kind is `site`, and its tools, livedesign's fork, are
+  named for a site (`create_design` is `create_site`; [One AI connection](../../../../liveworkspace/docs/specs/021-mcp/mcp.md)).
+  The consent page ticks it with the other apps, and `LIVESITE_TELEMETRY_KEY` counts its MCP use as livesite's. It
+  has no `mcp.livesite.app`: the apps' own MCP addresses exist only to carry connections made before the fold.
+- **The one CLI folds in `@livesite/cli`**: the `livesite` command and `liveworkspace site` (`sites`, `website`,
+  `websites`), and `find` and `image get` take `site:` refs ([CLI](../../../../liveworkspace/docs/specs/023-cli/cli.md)).
+- **The Website Build kit gains a Site** (livesite `wireframe-website`) beside livedesign's Wireframes
+  ([Project kits](../../../../liveworkspace/docs/specs/004-index/kits.md)).
+- **The help centre**: the livesite note that said the MCP server and the CLI come at launch gave way to livesite in
+  their articles' `apps` like every app's, with its own livesite CLI Commands article
+  ([One help centre](../../../../liveworkspace/docs/specs/017-help/help-centre.md) "livesite").
+
+The pull request stays not ready until the owner's steps [before merging](#before-merging) are done; merging it is
+what launches livesite.

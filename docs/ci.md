@@ -29,11 +29,10 @@ stalled package download has no timeout of its own.
 A group the change never reached runs no jobs. A product forked in-tree before its launch can be **held**
 (`held: true` on its group in `ci-plan.mjs`): its group then runs only when a change touches its folder itself or
 everything runs, never because a shared package it uses changed (its E2E the same way), and none of its Workers
-deploy. livesite is held today: the platform's lists name it, but its domain, accounts client, service keys, KV
-namespaces and R2 are the owner's to make first
-([livesite's platform registration](../livesite/docs/specs/016-platform/platform-registration.md)). livehuddle was held
-until its launch (Work Tracker #189) and liveknowledge until 2026-11-22, and both now run, test, run their E2E and
-deploy like any product. The base is the pull request's base, or for a push to
+deploy. No product is held today. livehuddle was held until its launch (Work Tracker #189), liveknowledge until
+2026-11-22 and livesite until its launch change
+([livesite's platform registration](../livesite/docs/specs/016-platform/platform-registration.md) "Launch"), and
+each now runs, tests, runs its E2E and deploys like any product. The base is the pull request's base, or for a push to
 `main` the commit before it. Everything runs when there is no base to compare with, or when the
 change touches something every workspace leans on without turbo seeing it as theirs: the parts of
 `.github/` every CI job runs (below), the root `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `tsconfig.base.json`, `.npmrc` or the
@@ -703,7 +702,7 @@ each product's api, sites and router, and the platform's services, site and one 
 deployment of that commit to the `staging` or `production` environment with the task `record` and a
 `success` status (`deploy-record.mjs`, which every reader goes through). A deploy asks Turborepo which workspaces changed since
 then, with everything depending on them, using the plan CI uses (`ci-plan.mjs`, `PLAN_MODE=deploy`).
-The Workers among them build and deploy, and the rest are left as they are; a held product's Workers (livesite's today)
+The Workers among them build and deploy, and the rest are left as they are; a held product's Workers (none today)
 are never among them, even with **all**, and neither is a held Worker (`HELD_WORKERS` in `ci-plan.mjs`, none
 today; a held Worker is still linted, typechecked, tested and built like any other). A binding to a Worker that is
 not deployed fails the deploy of the Worker that names it, so a new Worker's service bindings in other Workers stay

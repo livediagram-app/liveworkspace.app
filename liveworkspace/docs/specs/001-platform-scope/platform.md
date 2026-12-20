@@ -5,7 +5,7 @@ liveplanner (Plan: boards, sheets, dashboards, forms), livedocuments (Document: 
 livedesign (Design: logos, wireframes, photos), livehuddle (Space: meetings and workshops; launched with Work
 Tracker #189), liveknowledge (Knowledgebase: a team knowledgebase, for people and for AI; registered 2026-11-20,
 [liveknowledge's platform registration](../../../../liveknowledge/docs/specs/016-platform/platform-registration.md))
-and livesite (Site: a real-time website builder, published at `<name>.livesite.app`; registered listed but held,
+and livesite (Site: a real-time website builder, published at `<name>.livesite.app`; registered listed, held until its launch,
 [livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md)). A person has one account, one Explorer and one set of settings across all of them, at
 liveworkspace.app and on each app's own address.
 
