@@ -181,9 +181,9 @@ Treat them as part of the change, not an afterthought:
 
 ## Help centre articles must stay registered
 
-Whenever you add, remove or rename a help article, follow [`docs/instructions/register-a-help-article.md`](docs/instructions/register-a-help-article.md) in the same change; an unregistered article is a bug. livesite is not a help scope yet: its editor, CLI and MCP read an interim slice of livedesign's articles
-(`packages/help-registry/src/slice/livesite.ts` in the monorepo; [Platform registration](docs/specs/016-platform/platform-registration.md)
-"Help centre"). Its own scope in the one help centre (`liveworkspace/apps/help`) comes with the marketing and help step.
+Whenever you add, remove or rename a help article, follow [`docs/instructions/register-a-help-article.md`](docs/instructions/register-a-help-article.md) in the same change; an unregistered article is a bug. livesite is the `livesite`
+scope of the one help centre (`liveworkspace/apps/help`): its own articles in `packages/help-registry/src/catalogue/livesite.ts`
+in the monorepo, the ones it shares in `catalogue/shared/` ([Platform registration](docs/specs/016-platform/platform-registration.md) "Help centre").
 
 ## Domain language
 

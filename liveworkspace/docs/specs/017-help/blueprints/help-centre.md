@@ -4,14 +4,14 @@ Implements [help-centre.md](../help-centre.md).
 
 ## The app and its Worker
 
-| Thing             | Value                                                                                               |
-| ----------------- | --------------------------------------------------------------------------------------------------- |
-| App               | `apps/help` (`@liveworkspace/help`), a Next.js static export built six times into `./dist/<scope>/` |
-| Worker            | `liveworkspace-help`, staging `liveworkspace-help-staging`, no `workers.dev` and no preview URLs    |
-| Production routes | `www.liveworkspace.app/help*`, `liveworkspace.app/help*`; staging `staging.liveworkspace.app/help*` |
-| Apps' routers     | their `HELP` service binding names `liveworkspace-help`, and the forward adds `x-help-app: <app>`   |
-| Local port        | 3020 (liveworkspace's block); the routers' `HELP_ORIGIN` and the site's dev server point at it      |
-| Deploy            | with the sites (tier 1, before the routers), from full history, with room for seven builds          |
+| Thing             | Value                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| App               | `apps/help` (`@liveworkspace/help`), a Next.js static export built eight times into `./dist/<scope>/` |
+| Worker            | `liveworkspace-help`, staging `liveworkspace-help-staging`, no `workers.dev` and no preview URLs      |
+| Production routes | `www.liveworkspace.app/help*`, `liveworkspace.app/help*`; staging `staging.liveworkspace.app/help*`   |
+| Apps' routers     | their `HELP` service binding names `liveworkspace-help`, and the forward adds `x-help-app: <app>`     |
+| Local port        | 3020 (liveworkspace's block); the routers' `HELP_ORIGIN` and the site's dev server point at it        |
+| Deploy            | with the sites (tier 1, before the routers), from full history, with room for eight builds            |
 
 `scripts/build-scopes.mjs` builds each scope in turn: it writes `lib/scope.generated.ts` (`SCOPE`),
 `lib/bindings.generated.ts` (the scope's appearance key, viewport, boots, social card and telemetry, from
@@ -32,7 +32,7 @@ extension) goes through `negotiatePage` (`@liveworkspace/agent-markdown/negotiat
 that prefers `text/markdown` gets the page's `index.md` when the scope has one, and every page's answer adds
 `Vary: Accept` ([Markdown for agents](../../010-site/markdown-for-agents.md)). After each scope's prune,
 `build-scopes.mjs` runs `packages/agent-markdown/scripts/agent-markdown.ts --every-page` over `dist/<scope>/`, which
-writes every kept page's `index.md` and the scope's `llms.txt`. Six copies keep every page
+writes every kept page's `index.md` and the scope's `llms.txt`. Eight copies keep every page
 static, with no client-side filtering of a page's content.
 
 ## The catalogue
@@ -41,7 +41,13 @@ static, with no client-side filtering of a page's content.
 
 ```ts
 type AppId =
-  'livediagram' | 'liveplanner' | 'livedocuments' | 'livedesign' | 'livehuddle' | 'liveknowledge';
+  | 'livediagram'
+  | 'liveplanner'
+  | 'livedocuments'
+  | 'livedesign'
+  | 'livehuddle'
+  | 'liveknowledge'
+  | 'livesite';
 type HelpScope = AppId | 'all';
 
 interface Article {
@@ -133,7 +139,7 @@ asks sites not to track (Global Privacy Control or Do Not Track).
   index in bytes. The article layout reads its URL and its parent's off the route and imports only
   `@liveworkspace/help-registry/hrefs`, so a page that only builds links never bundles the catalogue.
 - `BrandGlyph` rows are stateless SVG with no gradients or motion; a results list of 50 rows pays for paths only.
-- Seven static exports multiply build time and output size by seven: the build is timed in CI, and a test caps
+- Eight static exports multiply build time and output size by eight: the build is timed in CI, and a test caps
   `out/` size.
 
 ## Pages, art and checks carried from the product help apps
