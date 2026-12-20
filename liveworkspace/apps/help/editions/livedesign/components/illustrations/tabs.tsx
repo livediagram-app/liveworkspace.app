@@ -9,7 +9,7 @@
 // tab-bar parts in tabs-parts), the Import and Export ones in ./tabs-import-export; this module keeps
 // the tab menu and the Add to dialog.
 
-import { Scene, Label, Dialog } from '@liveworkspace/help-site/art/primitives';
+import { artApp, Scene, Label, Dialog } from '@liveworkspace/help-site/art/primitives';
 import {
   Padlock,
   TabPill,
@@ -37,12 +37,21 @@ export function TabMenu() {
   const mx = 150;
   const my = 10;
   const mw = 200;
-  const rows = ['Organise in Tab Folder', 'Add to Design', null, 'Import', 'Export', 'Clear'];
+  // A site tab has no Lock Tab (livesite docs/specs/004-interface-design/site-editor.md), and its items are sites.
+  const site = artApp() === 'livesite';
+  const rows = [
+    'Organise in Tab Folder',
+    site ? 'Add to Site' : 'Add to Design',
+    null,
+    'Import',
+    'Export',
+    'Clear',
+  ];
   return (
     <Scene w={420} h={230}>
       <TabBar y={barY} w={420} />
-      <TabPill x={14} y={barY + 8} w={64} label="Draft" />
-      <TabPill x={252} y={barY + 8} w={98} label="Overview" active />
+      <TabPill x={14} y={barY + 8} w={64} label={site ? 'Home' : 'Draft'} />
+      <TabPill x={252} y={barY + 8} w={98} label={site ? 'Pricing' : 'Overview'} active />
       <AddTabButton x={356} y={barY + 8} />
       {/* The menu, right-aligned above the ⋯ button */}
       <rect
@@ -131,18 +140,22 @@ export function TabMenu() {
         strokeWidth={1.4}
       />
       {/* Lock Tab + Delete at the right edge */}
-      <rect
-        x={mx + mw - 62}
-        y={my + 8}
-        width={24}
-        height={24}
-        rx={5}
-        className="fill-slate-50 stroke-slate-200"
-        strokeWidth={1}
-      />
-      <g transform={`translate(${mx + mw - 50} ${my + 21})`}>
-        <Padlock tone="muted" />
-      </g>
+      {!site && (
+        <g>
+          <rect
+            x={mx + mw - 62}
+            y={my + 8}
+            width={24}
+            height={24}
+            rx={5}
+            className="fill-slate-50 stroke-slate-200"
+            strokeWidth={1}
+          />
+          <g transform={`translate(${mx + mw - 50} ${my + 21})`}>
+            <Padlock tone="muted" />
+          </g>
+        </g>
+      )}
       <rect
         x={mx + mw - 32}
         y={my + 8}
@@ -174,7 +187,7 @@ export function TabMenu() {
         Paste, Side by Side,
       </Label>
       <Label x={14} y={58} size={10} tone="muted">
-        then Lock Tab, Delete
+        {site ? 'then Delete' : 'then Lock Tab, Delete'}
       </Label>
     </Scene>
   );
@@ -182,14 +195,25 @@ export function TabMenu() {
 
 /** The Add to Design dialog: a filter box over a grid of your other designs. */
 export function AddToDesignMenu() {
+  const site = artApp() === 'livesite';
   const W = 420;
   const H = 210;
   const dx = 30;
   const dy = 14;
-  const docs = ['Roadmap 2026', 'Onboarding', 'Architecture'];
+  const docs = site
+    ? ['Harbour and Hearth', 'Studio Portfolio', 'Event Landing']
+    : ['Roadmap 2026', 'Onboarding', 'Architecture'];
   return (
     <Scene w={W} h={H}>
-      <Dialog x={dx} y={dy} w={360} h={182} title="Add to Design" sceneW={W} sceneH={H}>
+      <Dialog
+        x={dx}
+        y={dy}
+        w={360}
+        h={182}
+        title={site ? 'Add to Site' : 'Add to Design'}
+        sceneW={W}
+        sceneH={H}
+      >
         <rect
           x={dx + 16}
           y={dy + 48}
@@ -200,7 +224,7 @@ export function AddToDesignMenu() {
           strokeWidth={0.75}
         />
         <Label x={dx + 26} y={dy + 61} size={11} tone="muted">
-          Filter designs…
+          {site ? 'Filter sites…' : 'Filter designs…'}
         </Label>
         {docs.map((d, i) => {
           const tx = dx + 16 + i * 112;

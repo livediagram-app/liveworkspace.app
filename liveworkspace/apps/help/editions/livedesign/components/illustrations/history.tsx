@@ -4,7 +4,7 @@
 // @liveworkspace/snapshots' snapshot-parts.tsx (Take Snapshot): the At a Glance card with its faces and 14-day bars,
 // the rail of who changed what, a snapshot pinned on it, and Take Snapshot at the foot.
 
-import { Avatar, Button, Label, Scene } from '@liveworkspace/help-site/art/primitives';
+import { artApp, Avatar, Button, Label, Scene } from '@liveworkspace/help-site/art/primitives';
 
 const BARS = [2, 0, 1, 3, 0, 0, 2, 4, 1, 0, 3, 5, 2, 6];
 
@@ -16,10 +16,14 @@ type Entry = {
   when: string;
 };
 
-const ENTRIES: Entry[] = [
-  { y: 150, who: 'You', colour: 'emerald', what: 'Design Edited', when: '14:32' },
-  { y: 206, who: 'Sam', colour: 'violet', what: 'Design Renamed', when: '11:05' },
-];
+// The item's word in the app's history rows: a site in livesite.
+function entries(): Entry[] {
+  const noun = artApp() === 'livesite' ? 'Site' : 'Design';
+  return [
+    { y: 150, who: 'You', colour: 'emerald', what: `${noun} Edited`, when: '14:32' },
+    { y: 206, who: 'Sam', colour: 'violet', what: `${noun} Renamed`, when: '11:05' },
+  ];
+}
 
 /** History inside Tools: the At a Glance card, then the rail with a snapshot pinned on it, and Take Snapshot. */
 export function HistoryScene() {
@@ -73,7 +77,7 @@ export function HistoryScene() {
         Today
       </Label>
       <line x1={46} y1={146} x2={46} y2={240} className="stroke-slate-200" strokeWidth={0.75} />
-      {ENTRIES.map((e) => (
+      {entries().map((e) => (
         <g key={e.what}>
           <circle cx={46} cy={e.y + 8} r={7} className="fill-emerald-400" />
           <Avatar cx={70} cy={e.y + 8} r={8} initial={e.who[0]} colour={e.colour} />
