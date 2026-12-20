@@ -69,11 +69,14 @@ export function SitePanel({
   onClose,
   actions,
   leading,
+  count,
   children,
   footer,
 }: {
   name: string;
   title: string;
+  // Beside the title in a quieter tone: the Pages sheet's page count, as the Pages sidebar's head shows it.
+  count?: number;
   side?: 'left' | 'right';
   width?: number;
   onClose: () => void;
@@ -91,8 +94,13 @@ export function SitePanel({
   const header = (
     <div className="flex min-h-12 shrink-0 items-center gap-1 border-b border-slate-100 py-1.5 pl-4 pr-1.5 dark:border-slate-800 [&:has(>[data-panel-back])]:pl-1.5">
       {leading}
-      <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+      <h2 className="flex min-w-0 flex-1 items-baseline gap-1.5 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
         {title}
+        {count !== undefined ? (
+          <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
+            {count}
+          </span>
+        ) : null}
       </h2>
       {actions}
       <HeaderCloseWell closeLabel={`Close ${title}`} onClose={onClose} />

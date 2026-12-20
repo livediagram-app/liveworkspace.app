@@ -1,7 +1,8 @@
 'use client';
 // The site map (docs/specs/004-interface-design/site-editor.md "Pages sidebar"): the site's pages as a tree by route,
-// Home first, a page inside another under it, each row its title and address, a house on Home, its place in the
-// header's navigation (or an eye struck through when it is left out) and, for an Editor, a More menu. A press shows
+// Home first, a page inside another under it, each a quiet one-line row: its glyph (a house on Home), its title and
+// its address's last part, or an eye struck through when the header leaves it out; for an Editor a More menu that
+// takes the address's place while the row is pointed at, focused or current. A press shows
 // the page in the frame. An Editor drags a row to reorder it among its siblings, or onto a row's middle to put it
 // inside that page; the keys do the same (Alt+Up and Alt+Down, Alt+Right into the page above, Alt+Left out), F2
 // renames. A page's chevron (or Right and Left on its row) lists its sections under it; pressing one selects it in the
@@ -51,19 +52,20 @@ import {
   type SitePage,
   type SiteSection,
 } from '@livesite/design/site';
-import { kindLabel } from '@livesite/templates/site';
+import { LIBRARY_KINDS, kindLabel } from '@livesite/templates/site';
+import { kindGlyph } from '../bar/kind-icons';
 import { setSiteEditor, useSiteEditor } from '../site-editor-store';
 import { PageSettingsForm, PAGE_FIELD } from './PageSettingsForm';
 import { AddPageForm } from './AddPageForm';
 import type { PageActions } from './usePageActions';
 
-const House = lucideGlyph(lucideHouse, 15);
-const PageIcon = lucideGlyph(lucideFileText, 15);
-const Collection = lucideGlyph(lucideDatabase, 15);
+const House = lucideGlyph(lucideHouse, 16);
+const PageIcon = lucideGlyph(lucideFileText, 16);
+const Collection = lucideGlyph(lucideDatabase, 16);
 const EyeOff = lucideGlyph(lucideEyeOff, 14);
 const Grip = lucideGlyph(lucideGripVertical, 14);
 const More = lucideGlyph(lucideEllipsis, 16);
-const Chevron = lucideGlyph(lucideChevronRight, 14);
+const Chevron = lucideGlyph(lucideChevronRight, 12);
 // The More menu's icons, made once.
 const MENU_ICONS = {
   settings: lucideGlyph(lucideSettings, MENU_ICON_PX),
@@ -85,17 +87,24 @@ const M = (key: keyof typeof MENU_ICONS) => {
 };
 
 // How far each level of the tree steps in.
-const INDENT = 14;
-// A row's lead before its icon: the grip (an Editor's) or a spacer, then the sections chevron's room.
-const GRIP_PX = 16;
-const SPACER_PX = 8;
-const CHEVRON_PX = 24;
+const INDENT = 16;
+// A row's lead before its glyph: a spacer (the grip's room on a touch screen, an Editor's), then the sections
+// chevron's room.
+const LEAD_PX = 4;
+const CHEVRON_PX = 18;
+// The glyph's room: a section's row lines its words up after it.
+const GLYPH_PX = 16;
+const GLYPH_GAP_PX = 8;
 
-/** An ordinal for the navigation's place, read aloud: "1st in the navigation". */
-export function ordinal(n: number): string {
-  const tens = n % 100;
-  if (tens >= 11 && tens <= 13) return `${n}th`;
-  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
+/** The last part of a page's address, as its row shows it: "/" on Home, "/repairs" for /services/repairs,
+ *  "/journal/*" for a collection's /journal/[slug]. */
+export function routeTail(route: string): string {
+  const parts = route.split('/').filter(Boolean);
+  const last = parts[parts.length - 1];
+  if (!last) return '/';
+  // A collection's page per entry (/journal/[slug]) reads as its folder and a star.
+  if (last.startsWith('[') && parts.length > 1) return `/${parts[parts.length - 2]}/*`;
+  return `/${last}`;
 }
 
 export function SiteMapList({
@@ -216,7 +225,7 @@ export function SiteMapList({
               className={reorder.moving && reorder.draggingId === page.id ? 'opacity-40' : ''}
             >
               {reorder.caretBefore(i) ? (
-                <div style={{ marginLeft: row.depth * INDENT + 8 }}>
+                <div style={{ marginLeft: row.depth * INDENT + LEAD_PX + CHEVRON_PX }}>
                   <DropCaret />
                 </div>
               ) : null}
@@ -260,7 +269,6 @@ export function SiteMapList({
                 <SectionList
                   page={page}
                   depth={row.depth}
-                  lead={canEdit ? GRIP_PX : SPACER_PX}
                   sections={sections}
                   selected={open ? selected : null}
                   onShow={(sectionId) => {
@@ -337,55 +345,53 @@ function PageRow({
   onGripPointerDown: (e: React.PointerEvent) => void;
   onMore: (anchor: HTMLElement) => void;
 }) {
-  const { page, depth, navIndex } = row;
+  const { page, depth } = row;
   const home = page.route === HOME_ROUTE;
   const collection = isCollectionRoute(page.route);
   const hidden = page.nav === false && !collection;
   const Icon = home ? House : collection ? Collection : PageIcon;
-  const state = hidden
-    ? 'Hidden from the navigation'
-    : navIndex
-      ? `${ordinal(navIndex)} in the navigation`
-      : null;
+  const title = page.title || 'Untitled Page';
+  // The More button stands where the address is while the row is pointed at, focused, current or its menu open.
+  const moreShown = menuOpen || open;
   return (
     <div
       data-site-map-item={page.id}
       data-open={open ? '' : undefined}
       onPointerDown={onPointerDown}
-      className={`group/row relative flex min-h-10 items-center rounded-lg pr-1 transition-colors duration-micro motion-reduce:transition-none ${
+      className={`group/row relative flex min-h-8 items-center rounded-lg pr-1 transition-colors duration-micro pointer-coarse:min-h-11 motion-reduce:transition-none ${
         open
-          ? 'bg-cyan-50 text-cyan-950 dark:bg-cyan-400/10 dark:text-cyan-50'
+          ? 'bg-brand-50 text-brand-950 dark:bg-brand-400/10 dark:text-brand-50'
           : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70'
       } ${inside ? 'ring-2 ring-brand-500 ring-inset' : ''} ${canEdit ? 'cursor-grab active:cursor-grabbing' : ''}`}
-      style={{ paddingLeft: depth * INDENT }}
+      style={{ paddingLeft: depth * INDENT + LEAD_PX }}
     >
       {depth > 0 ? (
-        // The line down from the parent, so the nesting reads at a glance.
+        // The line down from the parent, under its chevron, so the nesting reads at a glance.
         <span
           aria-hidden
           className="pointer-events-none absolute inset-y-0 w-px bg-slate-200 dark:bg-slate-700"
-          style={{ left: depth * INDENT - 6 }}
+          style={{ left: (depth - 1) * INDENT + LEAD_PX + CHEVRON_PX / 2 }}
         />
       ) : null}
       {canEdit ? (
+        // A finger drags a row by its grip (a mouse or pen by the row itself); only a touch screen shows it.
         <span
           aria-hidden
           onPointerDown={onGripPointerDown}
-          className="flex h-10 w-4 shrink-0 touch-none items-center justify-center text-slate-300 opacity-0 transition-opacity group-hover/row:opacity-100 pointer-coarse:opacity-100 dark:text-slate-600"
+          className="absolute left-0 hidden h-full w-4 touch-none items-center justify-center text-slate-300 pointer-coarse:flex dark:text-slate-600"
         >
           <Grip />
         </span>
-      ) : (
-        <span aria-hidden className="w-2 shrink-0" />
-      )}
+      ) : null}
       {sections > 0 ? (
         <button
           type="button"
           data-row-sections=""
-          aria-label={`${listed ? 'Hide' : 'Show'} Sections of ${page.title || 'Untitled Page'}`}
+          aria-label={`${listed ? 'Hide' : 'Show'} Sections of ${title}`}
           aria-expanded={listed}
           onClick={onList}
-          className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none hover:bg-slate-200/70 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white"
+          className="touch-target relative flex h-6 shrink-0 cursor-pointer items-center justify-center rounded text-slate-400 outline-none hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-400 dark:hover:text-white"
+          style={{ width: CHEVRON_PX }}
         >
           <span
             aria-hidden
@@ -395,50 +401,80 @@ function PageRow({
           </span>
         </button>
       ) : (
-        <span aria-hidden className="w-6 shrink-0" />
+        <span aria-hidden className="shrink-0" style={{ width: CHEVRON_PX }} />
       )}
       <button
         type="button"
         data-site-map-row={page.id}
         aria-current={open ? 'page' : undefined}
-        aria-label={`${page.title || 'Untitled Page'}, ${page.route}${home ? ', home page' : ''}${state ? `, ${state.toLowerCase()}` : ''}`}
+        aria-label={`${title}, ${page.route}${home ? ', home page' : ''}${hidden ? ', hidden from the navigation' : ''}`}
         onClick={(e) => onShow(e.timeStamp)}
         onKeyDown={onKeyDown}
-        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md py-1.5 pl-1 pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        className="flex min-w-0 flex-1 cursor-pointer items-center self-stretch rounded-md pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        style={{ gap: GLYPH_GAP_PX }}
       >
         <span
           aria-hidden
-          className={`flex shrink-0 ${open ? 'text-cyan-700 dark:text-cyan-300' : home ? 'text-cyan-700 dark:text-cyan-300' : 'text-slate-400 dark:text-slate-400'}`}
+          className={`flex shrink-0 ${open ? 'text-brand-700 dark:text-brand-300' : 'text-slate-400'}`}
         >
           <Icon />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span
-            className={`truncate text-[13px] leading-5 ${open ? 'font-semibold' : 'font-medium'}`}
-          >
-            {page.title || 'Untitled Page'}
-          </span>
-          <span className="truncate font-mono text-[11px] leading-4 text-slate-500 dark:text-slate-400">
-            {page.route}
-          </span>
-        </span>
-      </button>
-      <RowState hidden={hidden} navIndex={navIndex} />
-      {canEdit ? (
-        <button
-          type="button"
-          data-row-more=""
-          aria-label={`More for ${page.title || 'Untitled Page'}`}
-          aria-haspopup="menu"
-          aria-expanded={menuOpen}
-          onClick={(e) => onMore(e.currentTarget)}
-          className={`flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-opacity hover:bg-slate-200/70 hover:text-slate-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-200 pointer-coarse:opacity-100 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white ${
-            menuOpen || open ? 'opacity-100' : 'opacity-0 group-hover/row:opacity-100'
+        <span
+          className={`min-w-0 flex-1 truncate text-[13px] leading-5 ${
+            open
+              ? 'font-semibold'
+              : hidden
+                ? 'font-medium text-slate-500 dark:text-slate-400'
+                : 'font-medium'
           }`}
         >
-          <More />
-        </button>
-      ) : null}
+          {title}
+        </span>
+      </button>
+      {/* The address, or the struck eye, at the row's end; the More button takes its place in the same room. */}
+      <span
+        className="relative flex h-6 shrink-0 items-center justify-end"
+        style={{ minWidth: 24 }}
+      >
+        <span
+          className={`flex items-center transition-opacity duration-micro motion-reduce:transition-none ${
+            canEdit
+              ? moreShown
+                ? 'opacity-0'
+                : 'group-focus-within/row:opacity-0 group-hover/row:opacity-0 pointer-coarse:opacity-0'
+              : ''
+          }`}
+        >
+          {hidden ? (
+            <RowHidden />
+          ) : (
+            <span
+              data-row-route=""
+              aria-hidden
+              className="max-w-24 truncate pr-1 text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400"
+            >
+              {routeTail(page.route)}
+            </span>
+          )}
+        </span>
+        {canEdit ? (
+          <button
+            type="button"
+            data-row-more=""
+            aria-label={`More for ${title}`}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            onClick={(e) => onMore(e.currentTarget)}
+            className={`touch-target absolute right-0 flex size-6 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-opacity duration-micro hover:bg-slate-200/70 hover:text-slate-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-300/60 pointer-coarse:opacity-100 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white dark:active:bg-slate-600 ${
+              moreShown
+                ? 'opacity-100'
+                : 'opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100'
+            }`}
+          >
+            <More />
+          </button>
+        ) : null}
+      </span>
     </div>
   );
 }
@@ -447,31 +483,29 @@ function PageRow({
 function SectionList({
   page,
   depth,
-  lead,
   sections,
   selected,
   onShow,
 }: {
   page: SitePage;
   depth: number;
-  /** The grip's room (an Editor's) or the spacer's, before the chevron. */
-  lead: number;
   sections: SiteSection[];
   selected: string | null;
   onShow: (sectionId: string) => void;
 }) {
+  // The page's chevron's centre: the guide drops from it, and each section's glyph lines up with the page's.
+  const guide = depth * INDENT + LEAD_PX + CHEVRON_PX / 2;
   return (
     <ul
       aria-label={`Sections of ${page.title || 'Untitled Page'}`}
       data-site-map-sections={page.id}
       className="relative flex flex-col gap-px pb-1 pt-px"
-      // The words line up with the page's title's icon; the line drops from the chevron.
-      style={{ paddingLeft: depth * INDENT + lead + CHEVRON_PX + 4 - 8 }}
+      style={{ paddingLeft: depth * INDENT + LEAD_PX + CHEVRON_PX }}
     >
       <span
         aria-hidden
         className="pointer-events-none absolute bottom-1.5 top-0 w-px bg-slate-200 dark:bg-slate-700"
-        style={{ left: depth * INDENT + lead + CHEVRON_PX / 2 }}
+        style={{ left: guide }}
       />
       {sections.map((section) => {
         const on = section.id === selected;
@@ -482,12 +516,20 @@ function SectionList({
               data-site-map-section={section.id}
               aria-current={on ? 'true' : undefined}
               onClick={() => onShow(section.id)}
-              className={`flex min-h-8 w-full cursor-pointer items-center truncate rounded-md px-2 text-left text-[12px] leading-4 outline-none transition-colors duration-micro focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none ${
+              className={`flex min-h-7 w-full cursor-pointer items-center rounded-md pr-2 text-left text-[12px] leading-4 outline-none transition-colors duration-micro pointer-coarse:min-h-10 focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none ${
                 on
-                  ? 'bg-cyan-50 font-semibold text-cyan-950 dark:bg-cyan-400/10 dark:text-cyan-50'
+                  ? 'bg-slate-100 font-semibold text-slate-900 dark:bg-slate-800 dark:text-white'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
               }`}
+              style={{ gap: GLYPH_GAP_PX }}
             >
+              <span
+                aria-hidden
+                className={`flex shrink-0 items-center justify-center [&>svg]:size-3.5 ${on ? 'text-brand-600 dark:text-brand-300' : 'text-slate-400'}`}
+                style={{ width: GLYPH_PX }}
+              >
+                {kindGlyph(LIBRARY_KINDS.find((k) => k.kind === section.kind)?.icon ?? 'layers')}
+              </span>
               <span className="truncate">{kindLabel(section.kind)}</span>
             </button>
           </li>
@@ -497,33 +539,18 @@ function SectionList({
   );
 }
 
-/** Its place in the navigation, a small number; or the eye struck through when it is left out. */
-function RowState({ hidden, navIndex }: { hidden: boolean; navIndex: number | null }) {
-  if (hidden)
-    return (
-      <HoverCard
-        title="Hidden from the Navigation"
-        description="The page is live at its address; the header does not list it."
-      >
-        <span
-          data-row-hidden=""
-          className="flex size-6 shrink-0 items-center justify-center text-slate-400 dark:text-slate-400"
-        >
-          <EyeOff />
-        </span>
-      </HoverCard>
-    );
-  if (!navIndex) return null;
+/** The eye struck through: the header leaves the page out of its navigation. */
+function RowHidden() {
   return (
     <HoverCard
-      title={`${ordinal(navIndex)} in the Navigation`}
-      description="The header lists the site's pages in this order. Drag a page, or use Move Up and Move Down, to change it."
+      title="Hidden from the Navigation"
+      description="The page is live at its address; the header does not list it."
     >
       <span
-        data-row-nav={navIndex}
-        className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 px-1.5 text-[11px] font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+        data-row-hidden=""
+        className="flex size-6 shrink-0 items-center justify-center text-slate-400"
       >
-        <span className="text-optical-centre">{navIndex}</span>
+        <EyeOff />
       </span>
     </HoverCard>
   );
@@ -539,7 +566,7 @@ function RenameField({
   onDone: (title: string | null) => void;
 }) {
   return (
-    <div className="px-1.5 py-1" style={{ paddingLeft: depth * INDENT + 6 }}>
+    <div className="py-1 pr-1.5" style={{ paddingLeft: depth * INDENT + LEAD_PX + CHEVRON_PX }}>
       <input
         autoFocus
         aria-label={`Rename ${page.title}`}

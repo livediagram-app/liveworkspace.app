@@ -22,7 +22,8 @@ export function SitePagesSheet() {
   return (
     <SitePanel
       name="Pages"
-      title={`Pages · ${site.pages.length}`}
+      title="Pages"
+      count={site.pages.length}
       onClose={close}
       footer={
         <>

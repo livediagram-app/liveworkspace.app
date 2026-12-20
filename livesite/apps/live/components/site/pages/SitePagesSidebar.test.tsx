@@ -74,7 +74,7 @@ describe('the Pages sidebar', () => {
 
   it('counts the pages, draws the map and folds to the rail', () => {
     render(<SitePagesSidebar />);
-    expect(screen.getByRole('heading', { name: /Pages/ }).textContent).toContain('· 3');
+    expect(screen.getByRole('heading', { name: /Pages/ }).textContent).toBe('Pages3');
     expect(document.querySelector('[data-map]')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Collapse Pages' }));
     expect(siteEditorState().pagesCollapsed).toBe(true);

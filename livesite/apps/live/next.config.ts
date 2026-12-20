@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
   // local router (docs/specs/016-platform/router-app.md) can disambiguate `/_next` the same way prod
   // does; standalone `localhost:3702` keeps working either way.
   assetPrefix: '/live',
+  // No Next dev badge: in the editor it sat over the Pages sidebar's foot (its first control), so dev never showed
+  // the foot as people see it. Production has none either way.
+  devIndicators: false,
   transpilePackages: [
     '@livesite/ui',
     '@liveworkspace/ui',

@@ -17,7 +17,7 @@ import { SidebarResizeHandle } from '@liveworkspace/workbench/components/canvas/
 import { useSidebarWidth } from '@liveworkspace/workbench/hooks/ui/useSidebarWidth';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { uiScaleStyle, toSurfacePx } from '@liveworkspace/workbench/lib/ui-scale';
-import { Button, HoverCard, lucideGlyph } from '@livesite/ui';
+import { HoverCard, lucideGlyph } from '@livesite/ui';
 import { HOME_ROUTE, isCollectionRoute, siteMap } from '@livesite/design/site';
 import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
 import { track } from '@/lib/telemetry';
@@ -42,7 +42,7 @@ const PageIcon = lucideGlyph(lucideFileText, 16);
 const Collection = lucideGlyph(lucideDatabase, 16);
 
 const HEAD_BUTTON =
-  'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-colors duration-micro hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white dark:active:bg-slate-700';
+  'touch-target relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-colors duration-micro hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white dark:active:bg-slate-700';
 
 export function useSitePagesWidth() {
   return useSidebarWidth(SITE_PAGES_WIDTH_KEY, SITE_PAGES_WIDTH);
@@ -82,9 +82,12 @@ export function SitePagesSidebar() {
         />
       }
     >
-      <div className="flex h-11 shrink-0 items-center gap-1 pl-3.5 pr-1.5">
-        <h2 className="min-w-0 flex-1 truncate text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-          Pages <span className="font-medium tabular-nums">· {site.pages.length}</span>
+      <div className="flex h-11 shrink-0 items-center gap-0.5 pl-3 pr-2">
+        <h2 className="flex min-w-0 flex-1 items-baseline gap-1.5 truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
+          Pages
+          <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
+            {site.pages.length}
+          </span>
         </h2>
         {canEdit ? (
           <HoverCard
@@ -126,7 +129,7 @@ export function SitePagesSidebar() {
       >
         <SiteMapList site={site} canEdit={canEdit} actions={actions} commit={commit} />
         {canEdit ? (
-          <div className="px-3 pb-3 pt-1">
+          <div className="px-1.5 pb-3">
             {adding && adding.parentId === null ? (
               <AddPageForm
                 site={site}
@@ -137,16 +140,18 @@ export function SitePagesSidebar() {
                 }}
               />
             ) : (
-              <Button
-                variant="ghost"
-                size="xs"
-                className="w-full justify-start text-slate-600 dark:text-slate-300"
+              // A quiet row like the pages', its plus in their glyphs' column.
+              <button
+                type="button"
                 disabled={actions.full}
                 onClick={() => setSiteEditor({ addingPage: { parentId: null } })}
+                className="flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-lg pl-[22px] pr-2 text-left text-[13px] font-medium text-slate-500 outline-none transition-colors duration-micro hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white dark:active:bg-slate-800"
               >
-                <Plus />
+                <span aria-hidden className="flex size-4 items-center justify-center">
+                  <Plus />
+                </span>
                 Add Page
-              </Button>
+              </button>
             )}
           </div>
         ) : null}

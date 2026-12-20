@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Site } from '@livesite/design/site';
 import { resetSiteEditorForTests, siteEditorState } from '../site-editor-store';
-import { SiteMapList, ordinal } from './SiteMapList';
+import { SiteMapList, routeTail } from './SiteMapList';
 import type { PageActions } from './usePageActions';
 
 const site = {
@@ -44,20 +44,19 @@ beforeEach(() => resetSiteEditorForTests());
 afterEach(cleanup);
 
 describe('the site map', () => {
-  it('draws Home first, a page inside another under it, its nav place, and a hidden page struck through', () => {
+  it('draws Home first, a page inside another under it, its address tail, and a hidden page struck through', () => {
     render(<SiteMapList site={site} canEdit={false} actions={actions()} commit={() => {}} />);
     const rows = screen.getAllByRole('listitem');
     expect(rows.map((r) => r.getAttribute('data-depth'))).toEqual(['0', '0', '1', '0']);
-    expect(
-      screen.getByRole('button', { name: /^Home, \/, home page, 1st in the navigation/ }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('button', { name: /^Repairs, \/services\/repairs, 3rd in the navigation/ }),
-    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Home, \/, home page$/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Repairs, \/services\/repairs$/ })).toBeTruthy();
     expect(
       screen.getByRole('button', { name: /^Visit, \/visit, hidden from the navigation/ }),
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Home/ }).getAttribute('aria-current')).toBe('page');
+    // No number badges: the header lists the pages in the map's order.
+    expect(document.querySelector('[data-row-nav]')).toBeNull();
+    expect(document.querySelectorAll('[data-row-hidden]')).toHaveLength(1);
   });
 
   it('gives a Viewer and a Participant no More and no moves, only a way round it', () => {
@@ -141,17 +140,12 @@ describe('the site map', () => {
     expect(screen.queryByRole('list', { name: 'Sections of Services' })).toBeNull();
   });
 
-  it('reads the navigation place aloud as an ordinal', () => {
-    expect([1, 2, 3, 4, 11, 12, 13, 21, 22].map(ordinal)).toEqual([
-      '1st',
-      '2nd',
-      '3rd',
-      '4th',
-      '11th',
-      '12th',
-      '13th',
-      '21st',
-      '22nd',
+  it("shows an address's last part", () => {
+    expect(['/', '/menu', '/services/repairs', '/journal/[slug]'].map(routeTail)).toEqual([
+      '/',
+      '/menu',
+      '/repairs',
+      '/journal/*',
     ]);
   });
 });

@@ -124,7 +124,9 @@ export function ChromeControls({
       {/* The notification list (liveworkspace/docs/specs/016-notifications/toasts.md): an icon alone, right of
           Settings; toasts collapse into it as they leave, and fade where they are on a phone, which has none. */}
       {/* The bell and the light / dark switch, a pair; a phone's bar leaves both out (CHROME_PHONE_HIDDEN_PAIR). */}
-      <span className={CHROME_PHONE_HIDDEN_PAIR}>
+      {/* `data-chrome-pair`: a host that spreads the controls evenly (the Pages sidebar's foot) lays the pair's two
+          straight into its row. */}
+      <span data-chrome-pair="" className={CHROME_PHONE_HIDDEN_PAIR}>
         <ToastBell className={BTN} />
         {appearance ? <AppearanceToggle padded={labelled} /> : null}
       </span>

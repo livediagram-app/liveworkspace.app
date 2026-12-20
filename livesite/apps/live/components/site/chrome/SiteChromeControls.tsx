@@ -9,6 +9,13 @@ import { PublishStatusLine } from '@/components/publish/PublishStatusLine';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 
+// Spread evenly across the sidebar's width (Thomas, 2026-12-20: "the icons are randomly spaced"): the cluster fills
+// the row with the same space between every two controls, the bell and Light and Dark each their own place (their pair
+// laid straight into the row), every control 32 px square with no margin of its own, and the first lined up with the
+// rows' glyphs.
+const SPREAD =
+  'flex items-center px-1 [&_[data-chrome-controls]]:flex [&_[data-chrome-controls]]:w-full [&_[data-chrome-controls]]:items-center [&_[data-chrome-controls]]:justify-between [&_[data-chrome-pair]]:contents [&_[data-chrome-controls]_:is(button,a)]:m-0 [&_[data-chrome-controls]_:is(button,a)]:size-8 [&_[data-chrome-controls]_:is(button,a)]:min-w-8';
+
 export function SiteChromeControls({
   publishLine = true,
   vertical = false,
@@ -39,11 +46,7 @@ export function SiteChromeControls({
       ) : null}
       <div
         className={
-          vertical
-            ? 'flex flex-col items-center'
-            : spread
-              ? 'flex items-center justify-between gap-0.5 [&_[data-chrome-controls]]:w-full [&_[data-chrome-controls]]:justify-between'
-              : 'flex items-center gap-1'
+          vertical ? 'flex flex-col items-center' : spread ? SPREAD : 'flex items-center gap-1'
         }
       >
         <ChromeControls
