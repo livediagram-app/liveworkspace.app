@@ -37,10 +37,10 @@ describe('the usage count', () => {
     const { events, route } = host();
     const io = fakeIo({ env: on(), routes: [capabilities, route] });
     expect(await run(['design', 'ls'], io)).toBe(0);
-    expect(await run(['doc', 'ls', '-q'], io)).toBe(0);
+    expect(await run(['site', 'ls', '-q'], io)).toBe(0);
     expect(events).toEqual([
-      { category: 'Cli', action: 'Used', type: 'DesignLs' },
-      { category: 'Cli', action: 'Used', type: 'DesignLs' },
+      { category: 'Cli', action: 'Used', type: 'SiteLs' },
+      { category: 'Cli', action: 'Used', type: 'SiteLs' },
     ]);
     expect(io.err()).toBe(`${telemetryNotice('https://www.livesite.app')}\n`);
     expect(io.fileMap.get(STATE)?.mode).toBe(0o600);
@@ -53,7 +53,7 @@ describe('the usage count', () => {
       throw new Error('EROFS');
     };
     expect(await run(['design', 'ls'], io)).toBe(0);
-    expect(events).toEqual([{ category: 'Cli', action: 'Used', type: 'DesignLs' }]);
+    expect(events).toEqual([{ category: 'Cli', action: 'Used', type: 'SiteLs' }]);
   });
 
   it('counts nothing for help, a usage error, a refusal or a command with no host', async () => {
@@ -94,8 +94,8 @@ describe('the usage count', () => {
     };
     await run(['design', 'ls'], fakeIo({ env: on(), routes: [capabilities, odd] }));
     expect(events).toEqual([
-      { category: 'Error', action: 'Api', type: 'Http503.DesignLs' },
-      { category: 'Error', action: 'Api', type: 'Internal.DesignLs' },
+      { category: 'Error', action: 'Api', type: 'Http503.SiteLs' },
+      { category: 'Error', action: 'Api', type: 'Internal.SiteLs' },
     ]);
     expect(missing.events).toEqual([]);
   });

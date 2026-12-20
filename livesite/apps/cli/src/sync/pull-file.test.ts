@@ -101,7 +101,7 @@ describe('pullFileText and parsePullFile', () => {
     expect(parsePullFile('{')).toEqual({ ok: false, message: 'not JSON' });
     expect(parsePullFile('{"kind":"livesite.tab"}')).toEqual({
       ok: false,
-      message: 'not a livesite design',
+      message: 'not a site pulled from livesite',
     });
     expect(parsePullFile(JSON.stringify({ ...file(), schemaVersion: 9 }))).toEqual({
       ok: false,
@@ -109,7 +109,7 @@ describe('pullFileText and parsePullFile', () => {
     });
     expect(parsePullFile(JSON.stringify({ ...file(), design: { id: 'd1' } }))).toEqual({
       ok: false,
-      message: 'its design is malformed',
+      message: 'its site is malformed',
     });
     const { livesiteSync: _s, ...exported } = file();
     expect(parsePullFile(JSON.stringify(exported))).toEqual({

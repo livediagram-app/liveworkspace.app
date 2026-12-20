@@ -25,10 +25,10 @@ function targetOf(flags: PictureFlags): { path: string; format: 'png' | 'svg' } 
 export async function renderTab(
   io: CliIo,
   ctx: VerbContext,
-  input: { doc: string; tab?: string; page?: string } & PictureFlags,
+  input: { site: string; tab?: string; page?: string } & PictureFlags,
 ): Promise<{ lines: string[] }> {
   const target = targetOf(input);
-  const { design, tab } = await tabOf(ctx, input.doc, input.tab);
+  const { design, tab } = await tabOf(ctx, input.site, input.tab);
   const page = input.page === undefined ? '' : `?page=${encodeURIComponent(input.page)}`;
   const { body } = await ctx.api
     .text(`${tabPath(design.id, tab.id)}/render.svg${page}`)
@@ -39,7 +39,7 @@ export async function renderTab(
           exit: EXIT.notFound,
           code: 'not_found',
           message: `"${tab.name}" has no page ${JSON.stringify(input.page)}`,
-          hint: `its pages: livesite page ls ${JSON.stringify(input.doc)} --tab ${JSON.stringify(tab.name)}`,
+          hint: `its pages: livesite page ls ${JSON.stringify(input.site)} --tab ${JSON.stringify(tab.name)}`,
         });
       throw err;
     });

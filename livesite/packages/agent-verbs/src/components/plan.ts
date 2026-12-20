@@ -31,7 +31,7 @@ export type MakePlan = {
   base: { rev: number; elements: Record<string, string> };
 };
 
-const LIST_HINT = 'read the tab for its refs: livesite tab view <doc>';
+const LIST_HINT = 'read the tab for its refs: livesite tab view <site>';
 
 const REFUSALS: Record<MakeComponentRefusal, string> = {
   empty: 'name at least one element to make a component of',

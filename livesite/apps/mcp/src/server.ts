@@ -25,8 +25,8 @@ export function buildServer(env: Env): McpServer {
     {
       title: 'livesite element schema',
       description:
-        'Element types, shape vocabulary, pinned-arrow anchors, and design rules for ' +
-        'producing well-formed pages. Read before create_design / update_design.',
+        'Element types, shape vocabulary, anchors, and the rules for well-formed pages ' +
+        'of a site at Desktop, Tablet and Phone. Read before create_design / update_design.',
       mimeType: 'text/markdown',
     },
     async (uri) => ({

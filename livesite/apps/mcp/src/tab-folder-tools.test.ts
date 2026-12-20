@@ -104,7 +104,7 @@ describe('change_tabs', () => {
     const answer = await changeTabs([{ op: 'ungroup', folder: 'Plans' }]);
     expect(answer.isError).toBe(true);
     expect(answer.content[0]!.text).toBe(
-      'Only an Editor can change tab folders, and you can only view or participate in this design.',
+      'Only an Editor can change tab folders, and you can only view or participate in this site.',
     );
   });
 

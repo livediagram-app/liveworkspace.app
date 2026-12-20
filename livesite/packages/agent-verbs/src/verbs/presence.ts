@@ -40,7 +40,7 @@ export const presenceSet = defineVerb({
     'Shows a status line and focus on a tab, under the token owner\u2019s name, for the ttl (30 s by default); every changeset the token writes there keeps it up. Setting it again replaces both.',
   behaviour: 'write',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     tab: tabFlag,
     status: z.string().optional().describe('What the agent is doing, up to 80 characters'),
     focus: z.string().optional().describe('Comma-separated refs of the elements it is looking at'),
@@ -77,7 +77,7 @@ export const presenceSet = defineVerb({
         message: REFUSALS[parsed.code],
         hint: 'livesite presence set --help',
       });
-    const { design, tab } = await tabOf(ctx, input.doc, input.tab);
+    const { design, tab } = await tabOf(ctx, input.site, input.tab);
     const { presence } = await ctx.api.json<{ presence: AgentPresenceResult }>(
       `${tabPath(design.id, tab.id)}/presence`,
       { method: 'PUT', body: JSON.stringify(body) },
@@ -88,10 +88,10 @@ export const presenceSet = defineVerb({
     `presence on ${JSON.stringify(tabName)} until ${second(presence.expiresAt)}`,
   ],
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: [
-      'livesite presence set "Shop" --status "Adding the payment flow" --focus api,db',
-      'livesite presence set 3f9c --tab Flow --status "Reviewing" --ttl 120',
+      'livesite presence set "Shop" --status "Adding the menu page" --focus hero,menu',
+      'livesite presence set 3f9c --tab Home --status "Reviewing" --ttl 120',
     ],
     prints: 'the tab and when the presence goes (UTC)',
   },
@@ -102,10 +102,10 @@ export const presenceClear = defineVerb({
   summary: 'Stop showing the agent on a tab',
   description: 'Takes the token\u2019s presence off a tab at once; nothing there changes nothing.',
   behaviour: 'write',
-  input: z.object({ doc: docArg, tab: tabFlag }),
+  input: z.object({ site: docArg, tab: tabFlag }),
   output: z.object({ text: z.string() }),
   run: async (ctx, input) => {
-    const { design, tab } = await tabOf(ctx, input.doc, input.tab);
+    const { design, tab } = await tabOf(ctx, input.site, input.tab);
     const res = await ctx.api.fetch(`${tabPath(design.id, tab.id)}/presence`, {
       method: 'DELETE',
     });
@@ -114,8 +114,8 @@ export const presenceClear = defineVerb({
   },
   text: ({ text }) => [text],
   cli: {
-    positionals: ['doc'],
-    examples: ['livesite presence clear "Shop"', 'livesite presence clear 3f9c --tab Flow'],
+    positionals: ['site'],
+    examples: ['livesite presence clear "Shop"', 'livesite presence clear 3f9c --tab Home'],
     prints: 'the tab it left',
   },
 });

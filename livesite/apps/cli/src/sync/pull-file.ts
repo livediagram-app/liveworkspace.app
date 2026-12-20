@@ -87,9 +87,9 @@ function syncOf(value: unknown): PullSync | null {
 
 const FAILURES = {
   not_json: 'not JSON',
-  wrong_kind: 'not a livesite design',
+  wrong_kind: 'not a site pulled from livesite',
   unsupported_version: 'written by a newer livesite',
-  malformed: 'its design is malformed',
+  malformed: 'its site is malformed',
 } as const;
 
 // A pull file read back, or why it is not one; a tab edited into something the editor would refuse is named (E20).

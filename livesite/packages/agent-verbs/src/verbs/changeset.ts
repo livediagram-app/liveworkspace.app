@@ -34,7 +34,7 @@ export const changesetLs = defineVerb({
     'Lists the recent changesets of a site, or of one tab with --tab: who, what, when, and its counts.',
   behaviour: 'read',
   input: z.object({
-    doc: z.string().describe('A name, id prefix or livesite URL'),
+    site: z.string().describe('A name, id prefix or livesite URL'),
     tab: z.string().optional().describe('Only this tab, by name or id prefix'),
     limit: z.coerce
       .number()
@@ -47,10 +47,10 @@ export const changesetLs = defineVerb({
   }),
   output: z.object({ changesets: z.array(listedChangeset) }),
   listKey: 'changesets',
-  run: async (ctx, { doc, tab, limit }) => {
-    const design = await designOf(ctx, doc);
+  run: async (ctx, { site, tab, limit }) => {
+    const design = await designOf(ctx, site);
     const names = new Map(design.tabs.map((t) => [t.id, t.name]));
-    const tabId = tab === undefined ? undefined : resolveTab(design.tabs, tab, doc, ctx.log).id;
+    const tabId = tab === undefined ? undefined : resolveTab(design.tabs, tab, site, ctx.log).id;
     const query = new URLSearchParams({ limit: String(limit), ...(tabId ? { tab: tabId } : {}) });
     const { changesets } = await ctx.api.json<{ changesets: ChangesetSummary[] }>(
       `/designs/${encodeURIComponent(design.id)}/changesets?${query}`,
@@ -67,10 +67,10 @@ export const changesetLs = defineVerb({
   text: ({ changesets }) => (changesets.length ? changesets.map((c) => c.line) : ['no changesets']),
   quiet: ({ changesets }) => changesets.map((c) => c.id),
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: [
-      'livesite changeset ls "Auth flow"',
-      'livesite changeset ls 3f9c --tab Overview --limit 5',
+      'livesite changeset ls "Coffee shop"',
+      'livesite changeset ls 3f9c --tab Home --limit 5',
     ],
     prints: 'one changeset a line: id, revision, tab, author, summary, counts, time',
   },
@@ -82,12 +82,12 @@ export const changesetShow = defineVerb({
   description: 'Prints one changeset: its summary line, then its result lines.',
   behaviour: 'read',
   input: z.object({
-    doc: z.string().describe('A name, id prefix or livesite URL'),
+    site: z.string().describe('A name, id prefix or livesite URL'),
     changeset: z.string().describe('The changeset id, cs_…'),
   }),
   output: z.object({ line: z.string(), text: z.string() }),
-  run: async (ctx, { doc, changeset }) => {
-    const design = await designOf(ctx, doc);
+  run: async (ctx, { site, changeset }) => {
+    const design = await designOf(ctx, site);
     const detail = await ctx.api.json<ChangesetDetail>(
       `/designs/${encodeURIComponent(design.id)}/changesets/${encodeURIComponent(changeset)}`,
     );
@@ -97,9 +97,9 @@ export const changesetShow = defineVerb({
   },
   text: ({ line, text }) => [line, text],
   cli: {
-    positionals: ['doc', 'changeset'],
+    positionals: ['site', 'changeset'],
     examples: [
-      'livesite changeset show "Auth flow" cs_8k2m4q7d1x',
+      'livesite changeset show "Coffee shop" cs_8k2m4q7d1x',
       'livesite changeset show 3f9c cs_8k2m4q7d1x --json',
     ],
     prints: 'the summary line, then the result lines',
@@ -113,7 +113,7 @@ export const changesetRevert = defineVerb({
     'Reverts one changeset as a new changeset, leaving alone each element changed since (kept, with the reason).',
   behaviour: 'write',
   input: z.object({
-    doc: z.string().describe('A name, id prefix or livesite URL'),
+    site: z.string().describe('A name, id prefix or livesite URL'),
     changeset: z.string().describe('The changeset id, cs_…'),
   }),
   output: z.object({
@@ -122,8 +122,8 @@ export const changesetRevert = defineVerb({
     kept: z.array(z.object({ id: z.string(), reason: z.string() })),
     lint: z.string(),
   }),
-  run: async (ctx, { doc, changeset }) => {
-    const design = await designOf(ctx, doc);
+  run: async (ctx, { site, changeset }) => {
+    const design = await designOf(ctx, site);
     const answer = await ctx.api.json<RevertResponse>(
       `/designs/${encodeURIComponent(design.id)}/changesets/${encodeURIComponent(changeset)}/revert`,
       { method: 'POST' },
@@ -147,9 +147,9 @@ export const changesetRevert = defineVerb({
   ],
   quiet: ({ changeset }) => (changeset ? [changeset.id] : []),
   cli: {
-    positionals: ['doc', 'changeset'],
+    positionals: ['site', 'changeset'],
     examples: [
-      'livesite changeset revert "Auth flow" cs_8k2m4q7d1x',
+      'livesite changeset revert "Coffee shop" cs_8k2m4q7d1x',
       'livesite changeset revert 3f9c cs_8k2m4q7d1x -q',
     ],
     prints: 'what it reverted and the new revision, then each element kept and why',

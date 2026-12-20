@@ -32,7 +32,7 @@ describe('tab style', () => {
     const { seen, api } = styled();
     const out = await tabStyle.run!(
       contextOf(api),
-      tabStyle.input.parse({ doc: 'Auth flow', theme: 'ocean', finish: 'sketch' }),
+      tabStyle.input.parse({ site: 'Auth flow', theme: 'ocean', finish: 'sketch' }),
     );
     expect(seen.map((s) => s.path)).toEqual([tabPages('tab-one-0000'), tabPages('tab-two-0000')]);
     expect(seen[0]!.body).toEqual({
@@ -49,7 +49,7 @@ describe('tab style', () => {
     const { seen, api } = styled();
     const out = await tabStyle.run!(
       contextOf(api),
-      tabStyle.input.parse({ doc: 'Auth flow', tab: 'Details', font: 'lora' }),
+      tabStyle.input.parse({ site: 'Auth flow', tab: 'Details', font: 'lora' }),
     );
     expect(seen).toHaveLength(1);
     expect(seen[0]!.body).toEqual({ pages: [{ op: 'tab_style', font: 'lora' }] });
@@ -57,21 +57,21 @@ describe('tab style', () => {
   });
 
   it("checks each value with the MCP's own schema", () => {
-    expect(tabStyle.input.safeParse({ doc: 'A', theme: 'nope' }).success).toBe(false);
-    expect(tabStyle.input.safeParse({ doc: 'A', font: 'comic' }).success).toBe(false);
-    expect(tabStyle.input.safeParse({ doc: 'A', finish: 'glossy' }).success).toBe(false);
+    expect(tabStyle.input.safeParse({ site: 'A', theme: 'nope' }).success).toBe(false);
+    expect(tabStyle.input.safeParse({ site: 'A', font: 'comic' }).success).toBe(false);
+    expect(tabStyle.input.safeParse({ site: 'A', finish: 'glossy' }).success).toBe(false);
   });
 
   it('refuses nothing to change, and names the tabs restyled before a refused one', async () => {
     const { api } = styled('tab-two-0000');
     await expect(
-      tabStyle.run!(contextOf(api), tabStyle.input.parse({ doc: 'Auth flow' })),
+      tabStyle.run!(contextOf(api), tabStyle.input.parse({ site: 'Auth flow' })),
     ).rejects.toMatchObject({
       code: 'usage',
       message: 'Give at least one of theme, finish or font.',
     });
     await expect(
-      tabStyle.run!(contextOf(api), tabStyle.input.parse({ doc: 'Auth flow', theme: 'ocean' })),
+      tabStyle.run!(contextOf(api), tabStyle.input.parse({ site: 'Auth flow', theme: 'ocean' })),
     ).rejects.toMatchObject({
       message: 'Tab "Details": The tab is locked. Restyled before it: "Overview".',
     });
@@ -79,7 +79,7 @@ describe('tab style', () => {
     await expect(
       tabStyle.run!(
         contextOf(first.api),
-        tabStyle.input.parse({ doc: 'Auth flow', theme: 'ocean' }),
+        tabStyle.input.parse({ site: 'Auth flow', theme: 'ocean' }),
       ),
     ).rejects.toMatchObject({ message: 'Tab "Overview": The tab is locked.' });
   });

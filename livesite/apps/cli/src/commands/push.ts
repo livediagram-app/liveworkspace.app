@@ -34,7 +34,7 @@ async function readPullFile(io: CliIo, path: string): Promise<PullFile> {
       exit: EXIT.rejected,
       code: 'invalid_pull_file',
       message: `${path}: ${parsed.message}`,
-      hint: 'pull it again: livesite pull <doc>',
+      hint: 'pull it again: livesite pull <site>',
     });
   return parsed.file;
 }
@@ -87,7 +87,7 @@ export async function pushFile(
     ...(input.waitHeld ? { waitHeld: input.waitHeld } : {}),
   };
   for (const { tab, create, hashes } of plans) {
-    const target = { designId, tabId: tab.id, tabName: tab.name, doc: designId };
+    const target = { designId, tabId: tab.id, tabName: tab.name, site: designId };
     let response: ChangesetResponse;
     try {
       response = await submitChangeset(

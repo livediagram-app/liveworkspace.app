@@ -21,7 +21,7 @@ describe('the CLI words for MCP tools', () => {
       'That design has no page 4. Add one with livesite page set.',
     );
     expect(inCliWords('read_design lists its pages; read_designs stays')).toBe(
-      'livesite design view lists its pages; read_designs stays',
+      'livesite site view lists its pages; read_designs stays',
     );
   });
 

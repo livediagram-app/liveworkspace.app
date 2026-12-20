@@ -22,7 +22,7 @@ const mainPath = (designId: string, componentId: string) =>
   `${libraryPath(designId)}/${encodeURIComponent(componentId)}`;
 
 const LS_HINT =
-  'the components view lists the mains and their elements: livesite component ls <doc>';
+  'the components view lists the mains and their elements: livesite component ls <site>';
 
 // The api's own words for the component routes' refusals, before the generic ones.
 const BY_CODE: Readonly<Record<string, string>> = {

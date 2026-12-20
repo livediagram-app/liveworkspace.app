@@ -19,7 +19,7 @@ describe('columns', () => {
   });
 });
 
-describe('design ls', () => {
+describe('site ls', () => {
   it('lists the Archived alone with --archived, from the index', async () => {
     const api = fakeApi({
       '/designs?team=all&limit=200&archived=1': {
@@ -84,14 +84,14 @@ describe('design ls', () => {
   });
 });
 
-describe('design view', () => {
+describe('site view', () => {
   it('prints the overview view the api renders', async () => {
     const api = fakeApi({
       ...library,
       [`/designs/${DOC_C}`]: { design: { id: DOC_C, name: 'Shop', tabs: [] } },
       [`/designs/${DOC_C}?view=overview`]: { text: 'design Shop · 1 tab' },
     });
-    const out = await designView.run!(contextOf(api), { doc: 'shop' });
+    const out = await designView.run!(contextOf(api), { site: 'shop' });
     expect(designView.text!(out)).toEqual(['design Shop · 1 tab']);
   });
 
@@ -103,7 +103,7 @@ describe('design view', () => {
       [`/designs/${DOC_C}?view=overview`]: { text: 'design Shop' },
     });
     await designView.run!(contextOf(api, codes), {
-      doc: 'https://livesite.app/design/shared?s=abc123',
+      site: 'https://livesite.app/design/shared?s=abc123',
     });
     expect(codes).toEqual(['abc123']);
   });
@@ -112,7 +112,7 @@ describe('design view', () => {
 describe('tab ls', () => {
   it('lists the tabs in order with refs', async () => {
     const out = await tabLs.run!(contextOf(fakeApi({ ...library, ...tabsOfA })), {
-      doc: 'Auth flow',
+      site: 'Auth flow',
     });
     expect(tabLs.text!(out)).toEqual(['1  tab-o  "Overview"', '2  tab-t  "Details"']);
     expect(tabLs.quiet!(out)).toEqual(['tab-o', 'tab-t']);
@@ -126,7 +126,7 @@ describe('tab view', () => {
     const out = await tabView.run!(
       contextOf(api),
       tabView.input.parse({
-        doc: 'Auth flow',
+        site: 'Auth flow',
         view: 'find',
         text: 'sign in',
         budget: '300',
@@ -147,7 +147,7 @@ describe('tab view', () => {
     });
     const out = await tabView.run!(
       contextOf(api),
-      tabView.input.parse({ doc: 'Auth flow', tab: 'details', json: true }),
+      tabView.input.parse({ site: 'Auth flow', tab: 'details', json: true }),
     );
     expect(tabView.json!(out)).toEqual({ nodes: [] });
     expect(tabView.text!(out)).toEqual(['{"nodes":[]}']);
@@ -174,7 +174,7 @@ const report = (errors: number): LintReport => ({
 describe('tab lint', () => {
   it('prints the report and exits 1 on an error finding', async () => {
     const api = fakeApi({ ...library, ...tabsOfA, [`${tabPath}?view=lint&json=1`]: report(1) });
-    const out = await tabLint.run!(contextOf(api), { doc: 'Auth flow' });
+    const out = await tabLint.run!(contextOf(api), { site: 'Auth flow' });
     expect(out.errors).toBe(1);
     expect(tabLint.text!(out)[0]).toContain('n1 prints over n2');
     expect(tabLint.exitCode!(out)).toBe(1);
@@ -198,8 +198,8 @@ const changeset = (over: Partial<ChangesetSummary>): ChangesetSummary => ({
 describe('changeset ls', () => {
   // docs/specs/015-api/blueprints/cli.md: --limit is held to the list route's cap (CHANGESET_LIST_MAX).
   it("refuses a --limit past the api's cap of 100 before asking it", () => {
-    expect(changesetLs.input.parse({ doc: 'x', limit: 100 }).limit).toBe(100);
-    expect(() => changesetLs.input.parse({ doc: 'x', limit: 150 })).toThrow();
+    expect(changesetLs.input.parse({ site: 'x', limit: 100 }).limit).toBe(100);
+    expect(() => changesetLs.input.parse({ site: 'x', limit: 150 })).toThrow();
   });
 
   it('lists the changesets of a design, or of one tab', async () => {
@@ -223,7 +223,7 @@ describe('changeset ls', () => {
     });
     const out = await changesetLs.run!(
       contextOf(api),
-      changesetLs.input.parse({ doc: 'Auth flow' }),
+      changesetLs.input.parse({ site: 'Auth flow' }),
     );
     expect(changesetLs.text!(out)).toEqual([
       'cs_8k2m4q7d1x  rev 4  "Overview"  Claude (agent)  "Add sign in"  +2 ~1 -0  2026-10-05 07:30',
@@ -232,7 +232,7 @@ describe('changeset ls', () => {
     expect(changesetLs.quiet!(out)).toEqual(['cs_8k2m4q7d1x', 'cs_2']);
     const none = await changesetLs.run!(
       contextOf(api),
-      changesetLs.input.parse({ doc: 'Auth flow', tab: 'Details', limit: 5 }),
+      changesetLs.input.parse({ site: 'Auth flow', tab: 'Details', limit: 5 }),
     );
     expect(changesetLs.text!(none)).toEqual(['no changesets']);
   });
@@ -255,7 +255,7 @@ describe('changeset show', () => {
       },
     });
     const out = await changesetShow.run!(contextOf(api), {
-      doc: 'Auth flow',
+      site: 'Auth flow',
       changeset: 'cs_8k2m4q7d1x',
     });
     expect(changesetShow.text!(out)).toEqual([
@@ -263,7 +263,7 @@ describe('changeset show', () => {
       '+ n3 square "Sign in"',
     ]);
     expect(
-      (await changesetShow.run!(contextOf(api), { doc: 'Auth flow', changeset: 'cs_9' })).line,
+      (await changesetShow.run!(contextOf(api), { site: 'Auth flow', changeset: 'cs_9' })).line,
     ).toContain('"gone"');
   });
 });
@@ -284,7 +284,7 @@ describe('changeset revert', () => {
       },
     });
     const out = await changesetRevert.run!(contextOf(api), {
-      doc: 'Auth flow',
+      site: 'Auth flow',
       changeset: 'cs_8k2m4q7d1x',
     });
     expect(changesetRevert.text!(out)).toEqual([
@@ -301,7 +301,7 @@ describe('changeset revert', () => {
       [path]: { changeset: null, reverted: 0, kept: [{ id: 'n1', reason: 'gone' }], lint: null },
     });
     const out = await changesetRevert.run!(contextOf(api), {
-      doc: 'Auth flow',
+      site: 'Auth flow',
       changeset: 'cs_8k2m4q7d1x',
     });
     expect(changesetRevert.text!(out)).toEqual(['nothing to revert', 'kept n1 (gone)']);

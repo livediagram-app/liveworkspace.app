@@ -19,7 +19,7 @@ const listedDesign = z.object({
 });
 type ListedDesign = z.infer<typeof listedDesign>;
 
-// The rows `design ls` prints: each design's ref, name, library and last saved day.
+// The rows `site ls` prints: each design's ref, name, library and last saved day.
 function designRows(
   found: readonly FoundDesign[],
   refs: ReadonlyMap<string, string>,
@@ -58,7 +58,7 @@ function designListText({
 }
 
 export const designLs = defineVerb({
-  id: 'design.ls',
+  id: 'site.ls',
   summary: 'Sites in the personal library and joined teams, newest first',
   description:
     "Lists the sites the token can reach: the personal library and every joined team, newest saved first. A query keeps the sites whose name, or whose folder's name, holds each of its words.",
@@ -80,7 +80,7 @@ export const designLs = defineVerb({
       .boolean()
       .optional()
       .describe(
-        'List the Trash instead: newest deleted first, each until it is purged (livesite design restore brings one back)',
+        'List the Trash instead: newest deleted first, each until it is purged (livesite site restore brings one back)',
       ),
   }),
   output: z.object({
@@ -131,28 +131,27 @@ export const designLs = defineVerb({
   quiet: ({ designs }) => designs.map((d) => d.ref),
   cli: {
     positionals: ['query'],
-    examples: ['livesite design ls', 'livesite design ls auth --limit 5 --trash'],
+    examples: ['livesite site ls', 'livesite site ls auth --limit 5 --trash'],
     prints: 'one site a line: ref, name, library, last saved',
   },
 });
 
 export const designView = defineVerb({
-  id: 'design.view',
+  id: 'site.view',
   summary: 'The overview: one line per tab',
-  description:
-    'Prints the overview view of a design: one line per tab with its counts and revision.',
+  description: 'Prints the overview view of a site: one line per tab with its counts and revision.',
   behaviour: 'read',
-  input: z.object({ doc: z.string().describe('A name, id prefix or livesite URL') }),
+  input: z.object({ site: z.string().describe('A name, id prefix or livesite URL') }),
   output: z.object({ text: z.string() }),
-  run: async (ctx, { doc }) => {
-    const design = await designOf(ctx, doc);
+  run: async (ctx, { site }) => {
+    const design = await designOf(ctx, site);
     const { body } = await ctx.api.text(`/designs/${encodeURIComponent(design.id)}?view=overview`);
     return { text: body };
   },
   text: ({ text }) => [text],
   cli: {
-    positionals: ['doc'],
-    examples: ['livesite design view "Auth flow"', 'livesite design view 3f9c'],
+    positionals: ['site'],
+    examples: ['livesite site view "Coffee shop"', 'livesite site view 3f9c'],
     prints: 'the overview view',
   },
 });

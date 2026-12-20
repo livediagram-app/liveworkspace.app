@@ -60,7 +60,7 @@ describe('failureOf', () => {
 
   it('reads an address failure: not found with the nearest, ambiguous, usage', () => {
     const candidates = [{ ref: 'aaaa1', name: 'Auth flow', detail: 'personal' }];
-    const base = { what: 'design' as const, input: 'Auth', hint: 'livesite design ls' };
+    const base = { what: 'design' as const, input: 'Auth', hint: 'livesite site ls' };
     expect(
       failureOf(
         new AddressError({
@@ -76,7 +76,7 @@ describe('failureOf', () => {
       code: 'not_found',
       message: 'no design matches "Auth"; the nearest:',
       lines: ['aaaa1     "Auth flow"             personal'],
-      hint: 'livesite design ls',
+      hint: 'livesite site ls',
     });
     expect(
       failureOf(
@@ -154,7 +154,7 @@ describe('failureOf', () => {
 });
 
 describe('render', () => {
-  const ls = verbById('design.ls')!;
+  const ls = verbById('site.ls')!;
   const out = {
     designs: [
       {

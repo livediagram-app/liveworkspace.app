@@ -168,7 +168,7 @@ async function tabsFileOf(ctx: VerbContext, file: string, flags: StyleFlags, hin
 }
 
 export const designCreate = defineVerb({
-  id: 'design.create',
+  id: 'site.create',
   summary: 'Create a site, empty or from elements or a template',
   description: `Creates a site, compiled by the api: one tab from -f (elements), --template or both (the elements added onto it), empty without either, or up to ${MAX_TABS} tabs from --tabs (a JSON list of {name, elements, template, theme}). Prints its ref, name and link.`,
   behaviour: 'write',
@@ -184,7 +184,7 @@ export const designCreate = defineVerb({
   }),
   output: lineOutput,
   run: async (ctx, input) => {
-    const hint = `livesite design create ${JSON.stringify(input.name)}, then livesite edit`;
+    const hint = `livesite site create ${JSON.stringify(input.name)}, then livesite edit`;
     if (
       input.tabs !== undefined &&
       [input.file, input.template, input.tab].some((v) => v !== undefined)
@@ -211,22 +211,22 @@ export const designCreate = defineVerb({
     positionals: ['name'],
     flags: { file: { short: 'f' } },
     examples: [
-      'livesite design create "Shop" -f screens.json --theme ocean --finish sketch',
-      'livesite design create "Launch" --tabs tabs.json',
+      'livesite site create "Shop" -f screens.json --theme ocean --finish sketch',
+      'livesite site create "Launch" --tabs tabs.json',
     ],
     prints: '+ site <ref> "<name>" · <n> tabs · <link>',
   },
 });
 
 export const designRename = defineVerb({
-  id: 'design.rename',
+  id: 'site.rename',
   summary: 'Rename a site',
   description: 'Gives a site a new name.',
   behaviour: 'write',
-  input: z.object({ doc: docArg, name: z.string().min(1).describe('The new name') }),
+  input: z.object({ site: docArg, name: z.string().min(1).describe('The new name') }),
   output: lineOutput,
   run: async (ctx, input) => {
-    const found = await designOf(ctx, input.doc);
+    const found = await designOf(ctx, input.site);
     const { design } = await ctx.api.json<DesignResponse>(docPath(found.id), {
       method: 'PUT',
       body: JSON.stringify({ name: input.name }),
@@ -239,23 +239,23 @@ export const designRename = defineVerb({
   text: lineText,
   quiet: quietId,
   cli: {
-    positionals: ['doc', 'name'],
+    positionals: ['site', 'name'],
     examples: [
-      'livesite design rename "Auth flow" "Sign-in flow"',
-      'livesite design rename 3f9c "Sign-in flow"',
+      'livesite site rename "Coffee shop" "Sign-in flow"',
+      'livesite site rename 3f9c "Sign-in flow"',
     ],
     prints: '~ site <ref> "<old>"→"<new>"',
   },
 });
 
 export const designShare = defineVerb({
-  id: 'design.share',
+  id: 'site.share',
   summary: 'Make a share link',
   description:
-    'Creates a share link to a design: participate (default) lets people comment, react and add stickies and text without reshaping it, view lets them only open and read it, edit lets them change anything; none needs sign-in unless --require-sign-in or --domains asks (one rule for every link). Expires never (default), in a week, a month or six months.',
+    'Creates a share link to a site: participate (default) lets people comment, react and add stickies and text without reshaping it, view lets them only open and read it, edit lets them change anything; none needs sign-in unless --require-sign-in or --domains asks (one rule for every link). Expires never (default), in a week, a month or six months.',
   behaviour: 'write',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     role: z
       .enum(['view', 'participate', 'edit'])
       .default('participate')
@@ -281,7 +281,7 @@ export const designShare = defineVerb({
     expiresAt: z.number().nullable(),
   }),
   run: async (ctx, input) => {
-    const found = await designOf(ctx, input.doc);
+    const found = await designOf(ctx, input.site);
     const { link } = await ctx.api.json<{ link: ShareLink }>(`${docPath(found.id)}/share`, {
       method: 'POST',
       body: JSON.stringify({
@@ -297,54 +297,54 @@ export const designShare = defineVerb({
   text: lineText,
   quiet: ({ url }) => [url],
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: [
-      'livesite design share "Auth flow"',
-      'livesite design share 3f9c --role edit --expiry week',
+      'livesite site share "Coffee shop"',
+      'livesite site share 3f9c --role edit --expiry week',
     ],
     prints: 'the link',
   },
 });
 
 export const designRm = defineVerb({
-  id: 'design.rm',
+  id: 'site.rm',
   summary: `Move a site to the Trash (${TRASH_DAYS_PHRASE})`,
   description: `Moves a site to the Trash, where it can be restored for ${TRASH_DAYS_PHRASE} (the space owner's plan).`,
   behaviour: 'destructive',
-  input: z.object({ doc: docArg }),
+  input: z.object({ site: docArg }),
   output: lineOutput,
   run: async (ctx, input) => {
-    const found = await designOf(ctx, input.doc);
+    const found = await designOf(ctx, input.site);
     const res = await send(ctx, docPath(found.id), { method: 'DELETE' });
     return {
       id: found.id,
-      text: `- site ${refOf(found.id)} ${JSON.stringify(found.name)} · in the Trash for ${trashDaysWords(restorableDaysOf(res.headers))} · restore: livesite design restore ${found.id}`,
+      text: `- site ${refOf(found.id)} ${JSON.stringify(found.name)} · in the Trash for ${trashDaysWords(restorableDaysOf(res.headers))} · restore: livesite site restore ${found.id}`,
     };
   },
   text: lineText,
   quiet: quietId,
   cli: {
-    positionals: ['doc'],
-    examples: ['livesite design rm "Old draft"', 'livesite design rm 3f9c'],
+    positionals: ['site'],
+    examples: ['livesite site rm "Old draft"', 'livesite site rm 3f9c'],
     prints: '- site <ref> "<name>" · in the Trash · the restore command',
   },
 });
 
 export const designRestore = defineVerb({
-  id: 'design.restore',
+  id: 'site.restore',
   summary: 'Bring a site back from the Trash',
   description:
     'Restores a site from the Trash to its folder, or the root of its space when that folder is gone.',
   behaviour: 'write',
-  input: z.object({ doc: z.string().describe('A name or id prefix of a site in the Trash') }),
+  input: z.object({ site: z.string().describe('A name or id prefix of a site in the Trash') }),
   output: lineOutput,
   run: async (ctx, input) => {
     const { trash } = await ctx.api.json<{ trash: TrashedDesign[] }>('/trash');
-    const lower = input.doc.toLowerCase();
+    const lower = input.site.toLowerCase();
     const matches = trash.filter(
       (d) =>
-        d.id === input.doc ||
-        (input.doc.length >= 4 && d.id.startsWith(input.doc)) ||
+        d.id === input.site ||
+        (input.site.length >= 4 && d.id.startsWith(input.site)) ||
         d.name.toLowerCase() === lower,
     );
     const refs = shortestUniquePrefixes(trash.map((d) => d.id));
@@ -353,25 +353,25 @@ export const designRestore = defineVerb({
         status: 404,
         code: matches.length ? 'ambiguous' : 'not_found',
         message: matches.length
-          ? `"${input.doc}" matches ${matches.length} sites in the Trash`
-          : `nothing in the Trash matches "${input.doc}"`,
+          ? `"${input.site}" matches ${matches.length} sites in the Trash`
+          : `nothing in the Trash matches "${input.site}"`,
         lines: (matches.length ? matches : trash.slice(0, 5)).map(
           (d) => `${refs.get(d.id)}  ${JSON.stringify(d.name)}  ${d.teamName ?? 'personal'}`,
         ),
-        hint: 'livesite design ls --trash',
+        hint: 'livesite site ls --trash',
       });
-    const [doc] = matches;
-    await ctx.api.json(`/trash/${encodeURIComponent(doc!.id)}/restore`, { method: 'POST' });
+    const [site] = matches;
+    await ctx.api.json(`/trash/${encodeURIComponent(site!.id)}/restore`, { method: 'POST' });
     return {
-      id: doc!.id,
-      text: `+ site ${refOf(doc!.id)} ${JSON.stringify(doc!.name)} restored`,
+      id: site!.id,
+      text: `+ site ${refOf(site!.id)} ${JSON.stringify(site!.name)} restored`,
     };
   },
   text: lineText,
   quiet: quietId,
   cli: {
-    positionals: ['doc'],
-    examples: ['livesite design restore "Old draft"', 'livesite design restore 3f9c2a71'],
+    positionals: ['site'],
+    examples: ['livesite site restore "Old draft"', 'livesite site restore 3f9c2a71'],
     prints: '+ site <ref> "<name>" restored',
   },
 });
@@ -383,7 +383,7 @@ export const tabAdd = defineVerb({
     "Adds a tab as one changeset, from -f (elements) or --template, else empty; the flags win over the file's.",
   behaviour: 'write',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     name: z.string().min(1).describe('The new tab\u2019s name'),
     folder: z
       .string()
@@ -403,17 +403,17 @@ export const tabAdd = defineVerb({
     changeset: z.object({ id: z.string(), rev: z.number() }).nullable(),
   }),
   run: async (ctx, input) => {
-    const design = await designOf(ctx, input.doc);
+    const design = await designOf(ctx, input.site);
     const source = await replaceSourceOf(
       ctx,
       input,
-      `livesite tab add ${JSON.stringify(input.doc)} ${JSON.stringify(input.name)}, then livesite edit`,
+      `livesite tab add ${JSON.stringify(input.site)} ${JSON.stringify(input.name)}, then livesite edit`,
     );
     const target = {
       designId: design.id,
       tabId: ctx.newId(),
       tabName: input.name,
-      doc: input.doc,
+      site: input.site,
     };
     // No theme named: the design's own, as add_tab takes it, so the tab matches the others.
     const look = styleOf(input, source);
@@ -456,7 +456,7 @@ export const tabAdd = defineVerb({
   text: lineText,
   quiet: ({ changeset }) => (changeset ? [changeset.id] : []),
   cli: {
-    positionals: ['doc', 'name'],
+    positionals: ['site', 'name'],
     flags: { file: { short: 'f' } },
     examples: [
       'livesite tab add Shop Pricing -f pricing.json',
@@ -472,14 +472,14 @@ export const tabRename = defineVerb({
   description: 'Gives a tab a new name.',
   behaviour: 'write',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     tab: z.string().describe('The tab, by name or id prefix'),
     name: z.string().min(1).describe('The new name'),
   }),
   output: lineOutput,
   run: async (ctx, input) => {
-    const design = await designOf(ctx, input.doc);
-    const tab = resolveTab(design.tabs, input.tab, input.doc, ctx.log);
+    const design = await designOf(ctx, input.site);
+    const tab = resolveTab(design.tabs, input.tab, input.site, ctx.log);
     const { tab: renamed } = await ctx.api.json<{ tab: { name: string } }>(
       `${docPath(design.id)}/tabs/${encodeURIComponent(tab.id)}/name`,
       {
@@ -495,9 +495,9 @@ export const tabRename = defineVerb({
   text: lineText,
   quiet: quietId,
   cli: {
-    positionals: ['doc', 'tab', 'name'],
+    positionals: ['site', 'tab', 'name'],
     examples: [
-      'livesite tab rename "Auth flow" Overview Summary',
+      'livesite tab rename "Coffee shop" Overview Summary',
       'livesite tab rename 3f9c tab-2 "Data model"',
     ],
     prints: '~ tab <id> "<old>"→"<new>"',
@@ -509,11 +509,11 @@ export const tabRm = defineVerb({
   summary: 'Delete a tab',
   description: 'Deletes one tab of a site; the other tabs stay.',
   behaviour: 'destructive',
-  input: z.object({ doc: docArg, tab: z.string().describe('The tab, by name or id prefix') }),
+  input: z.object({ site: docArg, tab: z.string().describe('The tab, by name or id prefix') }),
   output: lineOutput,
   run: async (ctx, input) => {
-    const design = await designOf(ctx, input.doc);
-    const tab = resolveTab(design.tabs, input.tab, input.doc, ctx.log);
+    const design = await designOf(ctx, input.site);
+    const tab = resolveTab(design.tabs, input.tab, input.site, ctx.log);
     await send(ctx, `${docPath(design.id)}/tabs/${encodeURIComponent(tab.id)}`, {
       method: 'DELETE',
     });
@@ -522,8 +522,8 @@ export const tabRm = defineVerb({
   text: lineText,
   quiet: quietId,
   cli: {
-    positionals: ['doc', 'tab'],
-    examples: ['livesite tab rm "Auth flow" Scratch', 'livesite tab rm 3f9c tab-2'],
+    positionals: ['site', 'tab'],
+    examples: ['livesite tab rm "Coffee shop" Scratch', 'livesite tab rm 3f9c tab-2'],
     prints: '- tab <id> "<name>"',
   },
 });

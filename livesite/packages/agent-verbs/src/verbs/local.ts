@@ -85,7 +85,7 @@ export const apiCall = defineVerb({
   text: ({ text }) => [text],
   cli: {
     positionals: ['method', 'path'],
-    examples: ['livesite api GET /designs', 'livesite api POST /designs --body doc.json'],
+    examples: ['livesite api GET /designs', 'livesite api POST /designs --body site.json'],
     prints: 'the response body',
   },
 });
@@ -175,7 +175,7 @@ const telemetryVerb = (on: boolean) =>
       positionals: [],
       examples: [
         `livesite telemetry ${on ? 'on' : 'off'}`,
-        `LIVESITE_TELEMETRY=0 livesite design ls`,
+        `LIVESITE_TELEMETRY=0 livesite site ls`,
       ],
       prints: `telemetry ${on ? 'on' : 'off'}`,
     },
@@ -195,7 +195,7 @@ export const waitFor = defineVerb({
   behaviour: 'read',
   local: true,
   input: z.object({
-    doc: z.string().describe('A name, id prefix or livesite URL'),
+    site: z.string().describe('A name, id prefix or livesite URL'),
     for: z.enum(['comment', 'change']).describe('What to wait for: a comment, or a change'),
     tab: z.string().optional().describe('A tab name or id prefix; every tab when omitted'),
     // A timer runs at most 2^31 - 1 ms; a longer one would fire at once.
@@ -211,7 +211,7 @@ export const waitFor = defineVerb({
   json: ({ lines }) => ({ lines }),
   exitCode: ({ exit }) => exit,
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: [
       'livesite wait "Shop" --for comment',
       'livesite wait 3f9c --for change --timeout 600',
@@ -228,15 +228,15 @@ export const watch = defineVerb({
   behaviour: 'read',
   local: true,
   input: z.object({
-    doc: z.string().describe('A name, id prefix or livesite URL'),
+    site: z.string().describe('A name, id prefix or livesite URL'),
     tab: z.string().optional().describe('A tab name or id prefix; every tab when omitted'),
   }),
   output: streamOutput,
   text: ({ lines }) => lines,
   exitCode: ({ exit }) => exit,
   cli: {
-    positionals: ['doc'],
-    examples: ['livesite watch "Shop"', 'livesite watch 3f9c --tab Flow --json'],
+    positionals: ['site'],
+    examples: ['livesite watch "Shop"', 'livesite watch 3f9c --tab Home --json'],
     prints: 'one line per event; --json one object a line',
   },
   // Each event went out as it came; nothing is left to print at the end.
@@ -253,7 +253,7 @@ export const pull = defineVerb({
   behaviour: 'read',
   local: true,
   input: z.object({
-    doc: z.string().describe('A name, id prefix or livesite URL'),
+    site: z.string().describe('A name, id prefix or livesite URL'),
     to: z.string().optional().describe('The directory to write to; the current one by default'),
     svg: z.boolean().optional().describe('Also write each tab as an SVG drawing'),
     force: z
@@ -265,7 +265,7 @@ export const pull = defineVerb({
   text: ({ paths }) => paths,
   quiet: ({ paths }) => paths,
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: ['livesite pull "Shop"', 'livesite pull 3f9c --to docs --svg'],
     prints: 'the paths written',
   },
@@ -343,19 +343,19 @@ export const tabRender = defineVerb({
   id: 'tab.render',
   summary: 'A picture of a tab, as PNG or SVG',
   description:
-    'Writes a tab as the shared renderer draws it, to --png or --svg (one of them), at scale 1; --page draws one page of a Pages tab at its own size. Prints the path, its size in pixels and in KB.',
+    'Writes a tab as the shared renderer draws it, to --png or --svg (one of them), at scale 1; --page draws one page alone at its own size. Prints the path, its size in pixels and in KB.',
   behaviour: 'read',
   local: true,
   input: z.object({
-    doc: z.string().describe('A name, id prefix or livesite URL'),
+    site: z.string().describe('A name, id prefix or livesite URL'),
     tab: z.string().optional().describe('A tab name or id prefix; the first tab when omitted'),
-    page: z.string().optional().describe("A Pages tab's page alone: its place, id or name"),
+    page: z.string().optional().describe('One page alone: its place, id or name'),
     ...pictureFlags,
   }),
   output: pictureOutput,
   text: ({ lines }) => lines,
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: [
       'livesite tab render "Shop" --png shop.png',
       'livesite tab render 3f9c --tab Home --page 2 --svg home.svg',

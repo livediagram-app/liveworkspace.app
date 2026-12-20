@@ -144,28 +144,35 @@ export async function exportAll(
     throw new CliError({
       exit: EXIT.usage,
       code: 'usage',
-      message: 'export writes every design: add --all',
-      hint: 'one design: livesite pull <doc>',
+      message: 'export writes every site: add --all',
+      hint: 'one site: livesite pull <site>',
     });
   const formats = formatsOf(input.format);
   const designs = await patiently(ctx, () => listAllDesigns(ctx.api));
   const slugs = uniqueSlugs(designs);
   await io.files.mkdir(input.to);
-  ctx.log(`export ${designs.length} designs as ${formats.join(',')}`);
+  ctx.log(`export ${designs.length} sites as ${formats.join(',')}`);
   const results = new Array<string[] | null>(designs.length).fill(null);
   let exit: ExitCode = EXIT.done;
   let next = 0;
   const worker = async () => {
     while (next < designs.length) {
       const index = next++;
-      const doc = designs[index]!;
+      const site = designs[index]!;
       try {
-        results[index] = await exportDesign(io, ctx, doc.id, slugs.get(doc.id)!, input.to, formats);
+        results[index] = await exportDesign(
+          io,
+          ctx,
+          site.id,
+          slugs.get(site.id)!,
+          input.to,
+          formats,
+        );
       } catch (err) {
         const failure = failureOf(err, host);
         io.stderr(
           formatError(
-            { ...failure, message: `${JSON.stringify(doc.name)}: ${failure.message}` },
+            { ...failure, message: `${JSON.stringify(site.name)}: ${failure.message}` },
             false,
           ),
         );

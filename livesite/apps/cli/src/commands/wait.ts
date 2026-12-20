@@ -1,4 +1,4 @@
-// `wait <doc> --for comment|change` (docs/specs/015-api/blueprints/cli.md "The room stream", CLI33, CLI80): listens
+// `wait <site> --for comment|change` (docs/specs/015-api/blueprints/cli.md "The room stream", CLI33, CLI80): listens
 // until a comment is added, or until a change settles for WAIT_SETTLE_MS, then prints it. `--timeout` ends with a
 // line saying nothing came; Ctrl-C ends with exit 1; the design moved to the Trash with exit 3.
 
@@ -14,15 +14,15 @@ import { oneLine } from '@liveworkspace/cli-kit/one-line';
 
 export const WAIT_SETTLE_MS = 2_000;
 
-export type WaitInput = { doc: string; for: 'comment' | 'change'; tab?: string; timeout?: number };
+export type WaitInput = { site: string; for: 'comment' | 'change'; tab?: string; timeout?: number };
 export type StreamResult = { lines: string[]; exit: number };
 
 export const trashedError = () =>
   new CliError({
     exit: EXIT.notFound,
     code: 'trashed',
-    message: 'the design was moved to the Trash',
-    hint: 'livesite design restore <doc>',
+    message: 'the site was moved to the Trash',
+    hint: 'livesite site restore <site>',
   });
 
 const quoted = (text: string) => JSON.stringify(text);
@@ -52,7 +52,7 @@ async function changeLines(
   design: { id: string; tabs: { id: string; name: string }[] },
   event: RoomEvent,
 ): Promise<string[]> {
-  if (event.kind === 'design') return [`design ${quoted(event.name)} changed`];
+  if (event.kind === 'design') return [`site ${quoted(event.name)} changed`];
   const name = design.tabs.find((t) => t.id === event.tabId)?.name ?? event.tabId;
   const { etag } = await ctx.api.text(tabPath(design.id, event.tabId));
   const now = revOfEtag(etag);
@@ -61,7 +61,7 @@ async function changeLines(
   const head = `tab ${quoted(name)} changed · rev `;
   if (read === undefined || read === now) return [`${head}${now}`];
   return [
-    `${head}${read}→${now} · diff: livesite tab diff ${quoted(input.doc)} --tab ${quoted(name)} --since ${read}`,
+    `${head}${read}→${now} · diff: livesite tab diff ${quoted(input.site)} --tab ${quoted(name)} --since ${read}`,
   ];
 }
 
@@ -71,9 +71,9 @@ export async function waitFor(
   apiBase: string,
   input: WaitInput,
 ): Promise<StreamResult> {
-  const design = await designOf(ctx, input.doc);
+  const design = await designOf(ctx, input.site);
   const tabId =
-    input.tab === undefined ? null : resolveTab(design.tabs, input.tab, input.doc, ctx.log).id;
+    input.tab === undefined ? null : resolveTab(design.tabs, input.tab, input.site, ctx.log).id;
   return new Promise<StreamResult>((resolve, reject) => {
     let first: RoomEvent | null = null;
     let cancelSettle: (() => void) | null = null;
@@ -118,7 +118,7 @@ export async function waitFor(
         }
       },
       onReconnected: () =>
-        ctx.notice(`reconnected; what changed meanwhile: livesite tab diff ${quoted(input.doc)}`),
+        ctx.notice(`reconnected; what changed meanwhile: livesite tab diff ${quoted(input.site)}`),
     });
     // The stream ending on its own: a settling change is cancelled too, or its timer read the tab and printed after the
     // command had already failed.

@@ -17,8 +17,8 @@ type DesignWithTabs = ResolvedDesign & {
 };
 
 // The design a command names, its share code applied, with its tabs.
-export async function designOf(ctx: VerbContext, doc: string): Promise<DesignWithTabs> {
-  const resolved = await resolveDesign(ctx.api, doc, ctx.host, ctx.log);
+export async function designOf(ctx: VerbContext, site: string): Promise<DesignWithTabs> {
+  const resolved = await resolveDesign(ctx.api, site, ctx.host, ctx.log);
   if (resolved.shareCode) ctx.useShareCode(resolved.shareCode);
   const { design } = await ctx.api.json<{
     design: { tabs: TabSummary[] };
@@ -26,9 +26,9 @@ export async function designOf(ctx: VerbContext, doc: string): Promise<DesignWit
   return { ...resolved, tabs: design.tabs };
 }
 
-export async function tabOf(ctx: VerbContext, doc: string, tab: string | undefined) {
-  const design = await designOf(ctx, doc);
-  return { design, tab: resolveTab(design.tabs, tab, doc, ctx.log) };
+export async function tabOf(ctx: VerbContext, site: string, tab: string | undefined) {
+  const design = await designOf(ctx, site);
+  return { design, tab: resolveTab(design.tabs, tab, site, ctx.log) };
 }
 
 export const tabPath = (designId: string, tabId: string) =>

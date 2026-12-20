@@ -15,7 +15,7 @@ export const tabStyle = defineVerb({
     "Changes the theme, finish or font of one tab (--tab) or every tab, as the editor's Tab Style does: colours still on the old theme move to the new one. Prints a line per tab restyled.",
   behaviour: 'write',
   input: z.object({
-    doc: z.string().describe('A name, id prefix or livesite URL'),
+    site: z.string().describe('A name, id prefix or livesite URL'),
     tab: z.string().optional().describe('A tab name or id prefix; every tab when omitted'),
     theme: styleDesignShape.theme.describe('A theme id, such as ocean'),
     finish: styleDesignShape.finish.describe('How it is drawn'),
@@ -27,8 +27,10 @@ export const tabStyle = defineVerb({
   }),
   listKey: 'tabs',
   run: async (ctx, input) => {
-    const design = await designOf(ctx, input.doc);
-    const tabId = input.tab ? resolveTab(design.tabs, input.tab, input.doc, ctx.log).id : undefined;
+    const design = await designOf(ctx, input.site);
+    const tabId = input.tab
+      ? resolveTab(design.tabs, input.tab, input.site, ctx.log).id
+      : undefined;
     const done = await styleTabs(ctx.api, design.id, tabId, input, 'cli');
     if (!done.ok)
       throw new VerbRefusal({
@@ -42,7 +44,7 @@ export const tabStyle = defineVerb({
   text: ({ lines }) => lines.map((l) => `~ ${l}`),
   quiet: ({ tabs }) => tabs.map((t) => t.tabId),
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: [
       'livesite tab style "Brand kit" --theme ocean',
       'livesite tab style 3f9c --tab Home --finish sketch --font lora',

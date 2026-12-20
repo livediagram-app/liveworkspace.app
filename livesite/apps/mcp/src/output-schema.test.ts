@@ -129,7 +129,7 @@ async function api(request: Request): Promise<Response> {
       });
     return json({ rule: RULE });
   }
-  // A design view: text with the tab revision as its ETag, as the api answers it.
+  // A site view: text with the tab revision as its ETag, as the api answers it.
   if (url.searchParams.has('view')) {
     return new Response('tab t1 "Tab 1" · 0 elements · rev 3', { headers: { ETag: 'W/"3"' } });
   }

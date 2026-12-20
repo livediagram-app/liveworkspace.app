@@ -25,6 +25,6 @@ export const ruleRun = createRuleRun(RULE_PRODUCT, apiRefusalOf);
 export const ruleVerbs = createRuleVerbs({
   rules: RULE_PRODUCT,
   run: ruleRun,
-  arg: 'doc',
+  arg: 'site',
   resolveFile: resolveDesign,
 }) as unknown as Verb[];

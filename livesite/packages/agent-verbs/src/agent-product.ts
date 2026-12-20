@@ -6,4 +6,9 @@ export const AGENT_PRODUCT = {
   cli: 'livesite',
   noun: 'design',
   collection: 'designs',
+  // What a person makes in livesite is a site (docs/specs/003-system-architecture/domain-language.md "Site"): every
+  // word an agent reads says so, and the CLI's resource is `site`. The api's noun stays the fork's `design`.
+  word: 'site',
+  words: 'sites',
+  resource: 'site',
 } as const satisfies AgentProduct;

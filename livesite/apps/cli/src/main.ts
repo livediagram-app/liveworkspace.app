@@ -84,7 +84,7 @@ async function runOnline(
     throw new CliError({
       exit: EXIT.rejected,
       code: 'version',
-      message: `${profile.host} stores designs in format ${caps.designFormat}; this livesite reads format ${DESIGN_FORMAT}`,
+      message: `${profile.host} stores sites in format ${caps.designFormat}; this livesite reads format ${DESIGN_FORMAT}`,
       hint: UPGRADE_HINT,
     });
   }
@@ -142,7 +142,7 @@ async function runOnline(
     return renderTab(
       io,
       ctx,
-      input as { doc: string; tab?: string; page?: string; png?: string; svg?: string },
+      input as { site: string; tab?: string; page?: string; png?: string; svg?: string },
     );
   }
   if (verb.id === 'export') return exportAll(io, ctx, profile.host, input as ExportInput);
@@ -199,7 +199,7 @@ export async function run(argv: readonly string[], io: CliIo): Promise<ExitCode>
     verbId = verb.id;
     log(`command ${verb.id}`);
     const input = inputOf(verb, routed.rest, globals);
-    // A pull file named as <doc> is read here, offline (CLI70).
+    // A pull file named as <site> is read here, offline (CLI70).
     const pulled = await pullFileOf(io, input);
     let pending = pulled
       ? Promise.resolve(pullFileView(verb, input as ViewInput, pulled, io.now(), log))

@@ -22,7 +22,7 @@ const tabFlag = z
   .string()
   .optional()
   .describe('A tab name or id prefix; the first tab when omitted');
-const LS_HINT = 'list the components with: livesite component ls <doc>';
+const LS_HINT = 'list the components with: livesite component ls <site>';
 
 const summaryOutput = z.object({
   id: z.string(),
@@ -45,13 +45,13 @@ export const componentLs = defineVerb({
     "Prints the components view: each main's id, name and frame, and its elements with the ids an instance's componentOverrides is keyed by and the fields each takes.",
   behaviour: 'read',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     budget: z.coerce.number().int().min(1).optional().describe('Fit it to about this many tokens'),
     json: z.boolean().optional().describe('The view as JSON'),
   }),
   output: z.object({ text: z.string().optional(), json: z.unknown().optional() }),
   run: async (ctx, input) => {
-    const design = await designOf(ctx, input.doc);
+    const design = await designOf(ctx, input.site);
     const query = new URLSearchParams({ view: 'components', door: 'cli' });
     if (input.budget) query.set('budget', String(input.budget));
     if (input.json) query.set('json', '1');
@@ -63,7 +63,7 @@ export const componentLs = defineVerb({
   text: ({ text, json }) => [text ?? JSON.stringify(json)],
   json: (output) => output.json ?? { text: output.text },
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: ['livesite component ls "Shop"', 'livesite component ls 3f9c --json'],
     prints: 'the components view as the api serves it',
   },
@@ -80,7 +80,7 @@ export const componentMake = defineVerb({
     'The elements named (refs) become a new main in the site’s library, and one instance of it takes their place on the tab, as one changeset. Refused for a locked element, an image, video, link card or tab window, or over 200 elements.',
   behaviour: 'write',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     tab: tabFlag,
     refs: z.array(z.string()).min(1).describe('The elements, by ref'),
     name: z.string().optional().describe('The component’s name; Component <n> when omitted'),
@@ -93,7 +93,7 @@ export const componentMake = defineVerb({
     changeset: z.object({ id: z.string(), rev: z.number() }).nullable(),
   }),
   run: async (ctx, input) => {
-    const { design, tab } = await tabOf(ctx, input.doc, input.tab);
+    const { design, tab } = await tabOf(ctx, input.site, input.tab);
     // Kept as a read copy, so the changeset's base carries every element's fingerprint.
     const read =
       (await recordCopy(ctx, design.id, tab.id)) ?? (await readPlainTab(ctx, design.id, tab.id));
@@ -105,7 +105,7 @@ export const componentMake = defineVerb({
       { refs: input.refs, ...(input.name ? { name: input.name } : {}), now: ctx.now() },
     );
     if (!prepared.ok) throw refusal(prepared);
-    const target = { designId: design.id, tabId: tab.id, tabName: tab.name, doc: input.doc };
+    const target = { designId: design.id, tabId: tab.id, tabName: tab.name, site: input.site };
     let response;
     try {
       response = await submitChangeset(
@@ -131,9 +131,9 @@ export const componentMake = defineVerb({
   text: ({ component, text }) => [summaryLine(component), text],
   quiet: ({ component }) => [component.id],
   cli: {
-    positionals: ['doc', '...refs'],
+    positionals: ['site', '...refs'],
     examples: [
-      'livesite component make "Shop" logo menu cart --name "Nav bar"',
+      'livesite component make "Shop" brand menu cart --name "Nav bar"',
       'livesite component make 3f9c --tab Home header',
     ],
     prints: 'the new main, then the changeset’s result lines and footer',
@@ -183,7 +183,7 @@ export const componentSet = defineVerb({
     'Changes one main, element by element, and every instance redraws: --name renames it, --archived takes it out of the palette (--restore puts it back), --patch takes a JSON patch (a file, or - for stdin) of upsert (elements by id), remove (ids) and order (ids).',
   behaviour: 'destructive',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     component: z.string().describe('The component: its id, an id prefix or its name'),
     name: z.string().optional().describe('Rename it'),
     archived: z.boolean().optional().describe('Take it out of the palette'),
@@ -199,7 +199,7 @@ export const componentSet = defineVerb({
         message: 'give --archived or --restore, not both',
         hint: 'see the flags with: livesite help component set',
       });
-    const design = await designOf(ctx, input.doc);
+    const design = await designOf(ctx, input.site);
     const main = mainNamed(await readLibrary(ctx.api, design.id), input.component);
     const patch: ComponentPatch = {
       ...(input.patch !== undefined ? await patchFrom(ctx, input.patch) : {}),
@@ -221,7 +221,7 @@ export const componentSet = defineVerb({
   text: (c) => [summaryLine(c)],
   quiet: (c) => [c.id],
   cli: {
-    positionals: ['doc', 'component'],
+    positionals: ['site', 'component'],
     examples: [
       'livesite component set "Shop" nav-bar --name "Top bar"',
       'livesite component set 3f9c nav-bar --patch patch.json',

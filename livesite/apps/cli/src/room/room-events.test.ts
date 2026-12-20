@@ -168,7 +168,7 @@ describe('watchLines', () => {
     expect(lines[0]).toBe('comment on paym by Eve changeset cs_9 by Ada:: "hi"');
   });
 
-  it('tells a design renamed, and tabs added, renamed and removed', () => {
+  it('tells a site renamed, and tabs added, renamed and removed', () => {
     const event: RoomEvent = {
       kind: 'design',
       name: 'Shop v2',
@@ -179,7 +179,7 @@ describe('watchLines', () => {
       ],
     };
     expect(watchLines(event, names)).toEqual([
-      'design renamed "Shop v2"',
+      'site renamed "Shop v2"',
       'tab "New name" renamed',
       'tab "Fresh" added',
       'tab "Gone" removed',

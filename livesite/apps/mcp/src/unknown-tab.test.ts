@@ -51,14 +51,14 @@ describe('an unknown tab id', () => {
     expect(textOf(r)).toMatch(/No tab "nope" in this site\. Tabs: Logo \(t1\)\./);
   });
 
-  it('still blames the design when the design is what is missing', async () => {
+  it('still blames the site when the site is what is missing', async () => {
     const client = await connect();
     const r = await client.callTool({
       name: 'rename_design',
       arguments: { designId: 'gone', tabId: 't1', name: 'New' },
     });
     expect(r.isError).toBe(true);
-    expect(textOf(r)).toMatch(/no such design/i);
+    expect(textOf(r)).toMatch(/no such site/i);
   });
 });
 

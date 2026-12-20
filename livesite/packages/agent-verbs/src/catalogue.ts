@@ -121,9 +121,8 @@ export const VERBS: readonly Verb[] = [
 
 export const RESOURCES: readonly { name: string; alias?: string; summary: string }[] = [
   {
-    name: 'design',
-    alias: 'doc',
-    summary: 'Designs: find, read, create, rename, share and remove them',
+    name: 'site',
+    summary: 'Sites: find, read, create, rename, share, archive and remove them',
   },
   { name: 'folder', summary: 'Folders: their paths and ids, and a new one' },
   { name: 'tab', summary: 'Tabs: their views, their lint, and what changed' },
@@ -149,8 +148,10 @@ export const RESOURCES: readonly { name: string; alias?: string; summary: string
 // Top-level commands that are verbs without a resource word.
 export const TOP_LEVEL = ['guide', 'api', 'wait', 'watch', 'pull', 'push', 'export'] as const;
 
+// `design` and `doc` are the fork's words for a site, kept so older scripts and habits still work.
 export const RESOURCE_ALIASES: Readonly<Record<string, string>> = {
-  doc: 'design',
+  design: 'site',
+  doc: 'site',
   el: 'element',
 };
 

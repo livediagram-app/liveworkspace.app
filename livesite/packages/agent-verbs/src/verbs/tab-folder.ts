@@ -6,5 +6,6 @@ import { designOf } from './shared';
 
 export const tabFolder = createTabFolderVerb({
   product: AGENT_PRODUCT,
+  fileKey: 'site',
   fileOf: designOf,
 });

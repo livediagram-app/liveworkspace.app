@@ -172,7 +172,7 @@ describe('pull', () => {
     expect(again.out).toContain('/work/shop-checkout.livesite.json');
     const other = {
       ...pulledFile(first.io),
-      design: { ...pulledFile(first.io).design, id: 'other-doc' },
+      design: { ...pulledFile(first.io).design, id: 'other-site' },
     };
     first.io.fileMap.set('/work/shop-checkout.livesite.json', {
       data: JSON.stringify(other),
@@ -248,7 +248,7 @@ describe('pull', () => {
   it('refuses a host that stores a newer design format', async () => {
     const { code, err } = await cli(['pull', DOC], host({ format: 99 }).route);
     expect(code).toBe(1);
-    expect(err).toContain('stores designs in format 99; this livesite reads format 2');
+    expect(err).toContain('stores sites in format 99; this livesite reads format 2');
     expect(err).toContain('npm install -g liveworkspace@latest, or npx liveworkspace@latest');
   });
 });

@@ -70,7 +70,7 @@ export const commentLs = defineVerb({
     'Lists the comment threads of a site, or of one tab, in the outline\u2019s order: each element\u2019s ref, label, state and comments in full.',
   behaviour: 'read',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     tab: z.string().optional().describe('A tab name or id prefix; every tab when omitted'),
     status: z
       .enum(COMMENT_LIST_STATUSES)
@@ -79,9 +79,9 @@ export const commentLs = defineVerb({
   }),
   output: z.object({ status: z.enum(COMMENT_LIST_STATUSES), threads: z.array(threadOutput) }),
   listKey: 'threads',
-  run: async (ctx, { doc, tab, status }) => {
-    const design = await designOf(ctx, doc);
-    const tabId = tab === undefined ? null : resolveTab(design.tabs, tab, doc, ctx.log).id;
+  run: async (ctx, { site, tab, status }) => {
+    const design = await designOf(ctx, site);
+    const tabId = tab === undefined ? null : resolveTab(design.tabs, tab, site, ctx.log).id;
     const { threads } = await ctx.api.json<DesignCommentsResponse>(
       `/designs/${encodeURIComponent(design.id)}/comments?status=${status}`,
     );
@@ -112,7 +112,7 @@ export const commentLs = defineVerb({
     threads.length ? threads.flatMap((t) => threadListingLines(t)) : [EMPTY[status]],
   quiet: ({ threads }) => threads.map((t) => t.ref),
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: ['livesite comment ls "Shop"', 'livesite comment ls "Shop" --status all'],
     prints: 'each thread: its ref, label, state and tab, then its comments',
   },
@@ -127,8 +127,8 @@ type Target = {
 };
 
 // The element a ref names on the tab, over every element of the plain tab (VW2), refused as the views refuse it.
-async function targetOf(ctx: VerbContext, doc: string, tab: string | undefined, ref: string) {
-  const { design, tab: summary } = await tabOf(ctx, doc, tab);
+async function targetOf(ctx: VerbContext, site: string, tab: string | undefined, ref: string) {
+  const { design, tab: summary } = await tabOf(ctx, site, tab);
   const { tab: plain } = await ctx.api.json<{ tab: Tab }>(tabPath(design.id, summary.id));
   const table = computeRefs(plain.elements.map((el) => el.id));
   const found = resolveRef(ref, table);
@@ -139,7 +139,7 @@ async function targetOf(ctx: VerbContext, doc: string, tab: string | undefined, 
       code: 'ref_not_found',
       message: `no element ${ref} ${where}`,
       lines: found.nearest.map((near) => `  ${near}`),
-      hint: `the refs are in: livesite tab view ${JSON.stringify(doc)}`,
+      hint: `the refs are in: livesite tab view ${JSON.stringify(site)}`,
     });
   if (found.kind === 'ambiguous')
     throw new VerbRefusal({
@@ -168,7 +168,7 @@ function lastCommentOf(target: Target, ref: string): string {
       status: 404,
       code: 'no_thread',
       message: `no thread on ${ref}`,
-      hint: `start one: livesite comment add <doc> ${ref} "<text>"`,
+      hint: `start one: livesite comment add <site> ${ref} "<text>"`,
     });
   return last.id;
 }
@@ -192,15 +192,15 @@ export const commentAdd = defineVerb({
     'Adds a comment to an element\u2019s thread, starting one if it has none (a resolved thread reopens). The comment is the token owner\u2019s.',
   behaviour: 'write',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     tab: tabFlag,
     ref: refArg,
     text: textArg,
     needsResponse: needsResponseFlag,
   }),
   output: lineOutput,
-  run: async (ctx, { doc, tab, ref, text, needsResponse }) => {
-    const target = await targetOf(ctx, doc, tab, ref);
+  run: async (ctx, { site, tab, ref, text, needsResponse }) => {
+    const target = await targetOf(ctx, site, tab, ref);
     const { comment } = await ctx.api.json<{ comment: { id: string } }>(commentsPath(target), {
       method: 'POST',
       body: JSON.stringify({
@@ -214,10 +214,10 @@ export const commentAdd = defineVerb({
   text: lineText,
   quiet: quietId,
   cli: {
-    positionals: ['doc', 'ref', 'text'],
+    positionals: ['site', 'ref', 'text'],
     examples: [
-      'livesite comment add "Shop" api "Should this be idempotent?"',
-      'livesite comment add "Shop" --tab Flow 146b "Missing a retry"',
+      'livesite comment add "Shop" hero "Should this say our opening hours?"',
+      'livesite comment add "Shop" --tab Home 146b "Missing a price"',
     ],
     prints: 'the new comment\u2019s id',
   },
@@ -229,15 +229,15 @@ export const commentReply = defineVerb({
   description: 'Adds a reply to the thread on an element; an element with no thread is refused.',
   behaviour: 'write',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     tab: tabFlag,
     ref: refArg,
     text: textArg,
     needsResponse: needsResponseFlag,
   }),
   output: lineOutput,
-  run: async (ctx, { doc, tab, ref, text, needsResponse }) => {
-    const target = await targetOf(ctx, doc, tab, ref);
+  run: async (ctx, { site, tab, ref, text, needsResponse }) => {
+    const target = await targetOf(ctx, site, tab, ref);
     const last = lastCommentOf(target, ref);
     const { comment } = await ctx.api.json<{ comment: { id: string } }>(
       `${commentsPath(target)}/${encodeURIComponent(last)}/reply`,
@@ -251,10 +251,10 @@ export const commentReply = defineVerb({
   text: lineText,
   quiet: quietId,
   cli: {
-    positionals: ['doc', 'ref', 'text'],
+    positionals: ['site', 'ref', 'text'],
     examples: [
-      'livesite comment reply "Shop" api "Yes, keyed by order id"',
-      'livesite comment reply 3f9c --tab Flow 146b "Done"',
+      'livesite comment reply "Shop" hero "Yes, under the headline"',
+      'livesite comment reply 3f9c --tab Home 146b "Done"',
     ],
     prints: 'the reply\u2019s id',
   },
@@ -268,10 +268,10 @@ function threadStateVerb(verb: 'resolve' | 'reopen') {
       verb === 'resolve' ? 'Resolve the thread on an element' : 'Reopen the thread on an element',
     description: `Marks the thread on an element ${state}; it already being so changes nothing.`,
     behaviour: 'write',
-    input: z.object({ doc: docArg, tab: tabFlag, ref: refArg }),
+    input: z.object({ site: docArg, tab: tabFlag, ref: refArg }),
     output: lineOutput,
-    run: async (ctx, { doc, tab, ref }) => {
-      const target = await targetOf(ctx, doc, tab, ref);
+    run: async (ctx, { site, tab, ref }) => {
+      const target = await targetOf(ctx, site, tab, ref);
       const last = lastCommentOf(target, ref);
       const res = await ctx.api.fetch(
         `${commentsPath(target)}/${encodeURIComponent(last)}/${verb}`,
@@ -285,10 +285,10 @@ function threadStateVerb(verb: 'resolve' | 'reopen') {
     text: lineText,
     quiet: quietId,
     cli: {
-      positionals: ['doc', 'ref'],
+      positionals: ['site', 'ref'],
       examples: [
         `livesite comment ${verb} "Shop" api`,
-        `livesite comment ${verb} 3f9c --tab Flow 146b`,
+        `livesite comment ${verb} 3f9c --tab Home 146b`,
       ],
       prints: `the thread\u2019s new state`,
     },
@@ -301,6 +301,6 @@ export const commentReopen = threadStateVerb('reopen');
 // `comment edit` and `comment delete`: the token's own comments, by the shared verbs over this product's addressing.
 export const { commentEdit, commentDelete } = createCommentChangeVerbs({
   product: AGENT_PRODUCT,
-  arg: 'doc',
+  arg: 'site',
   resolveFile: resolveDesign,
 });

@@ -3,7 +3,7 @@
 // place or name.
 import { z } from 'zod';
 import { PAGE_CHANGES_MAX, type PageChange } from '@livesite/api-schema';
-import { PAGE_SIZE_IDS, type PageSizeId } from '@livesite/design';
+import { PAGE_SIZE_IDS, type PageSizeId, type WireframeDeviceId } from '@livesite/design';
 import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
 import { changePages, pagesTabOf, type PagesDone, type PagesRefused } from '../pages/pages-calls';
 import { resolveTab } from '../addressing';
@@ -12,7 +12,14 @@ import { changePagesShape } from '../mcp/pages-schema';
 
 const docArg = z.string().describe('A name, id prefix or livesite URL');
 const tabFlag = z.string().optional().describe('A tab name or id prefix; the first by default');
-const LS_HINT = 'list the pages with: livesite page ls <doc>';
+// The devices a site's breakpoints are framed as (docs/specs/030-site/site-model.md "Breakpoints and overrides").
+const BREAKPOINT_DEVICES = [
+  'browser',
+  'ipad',
+  'iphone',
+] as const satisfies readonly WireframeDeviceId[];
+
+const LS_HINT = 'list the pages with: livesite page ls <site>';
 const CHANGES_HINT = 'see the changes with: livesite help page set';
 
 const refusal = (r: PagesRefused) =>
@@ -24,9 +31,9 @@ const refusal = (r: PagesRefused) =>
   });
 
 // The site, and the tab named (by name or id prefix) when one is.
-async function where(ctx: VerbContext, doc: string, tab: string | undefined) {
-  const design = await designOf(ctx, doc);
-  const tabId = tab ? resolveTab(design.tabs, tab, doc, ctx.log).id : undefined;
+async function where(ctx: VerbContext, site: string, tab: string | undefined) {
+  const design = await designOf(ctx, site);
+  const tabId = tab ? resolveTab(design.tabs, tab, site, ctx.log).id : undefined;
   return { designId: design.id, tabId };
 }
 
@@ -61,16 +68,16 @@ export const pageLs = defineVerb({
   id: 'page.ls',
   summary: "List a tab's pages",
   description:
-    'Prints the pages view of a Pages tab: each page with its rectangle on the canvas and the refs on it, and the layouts on offer.',
+    "Prints the pages view of a tab: each of the site's wireframe pages with its device (browser for Desktop, ipad for Tablet, iphone for Phone), its rectangle on the canvas and the refs on it, and the layouts on offer.",
   behaviour: 'read',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     tab: tabFlag,
     budget: z.coerce.number().int().min(1).optional().describe('Fit it to about this many tokens'),
   }),
   output: z.object({ text: z.string() }),
   run: async (ctx, input) => {
-    const at = await where(ctx, input.doc, input.tab);
+    const at = await where(ctx, input.site, input.tab);
     const found = await pagesTabOf(ctx.api, at.designId, at.tabId);
     if ('ok' in found) throw refusal(found);
     const query = new URLSearchParams({ view: 'pages', door: 'cli' });
@@ -80,7 +87,7 @@ export const pageLs = defineVerb({
   },
   text: ({ text }) => [text],
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: ['livesite page ls "Harbour Studio"', 'livesite page ls 3f9c --tab Home'],
     prints: 'the pages view as the api serves it',
   },
@@ -92,13 +99,18 @@ export const pageSet = defineVerb({
   id: 'page.set',
   summary: "Change a tab's pages",
   description:
-    'One edit to pages: the flags make one change, --changes a JSON list of up to 50 as change_pages takes them: add, set, layout, move, duplicate, apply_background_to_all, or delete. E.g. [{"op":"set","page":1,"locked":true}]',
+    'One edit to a site\'s pages: the flags make one change, --changes a JSON list of up to 50 as change_pages takes them: add, set, layout, move, duplicate, apply_background_to_all, or delete. E.g. [{"op":"set","page":1,"locked":true}]',
   behaviour: 'destructive',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     tab: tabFlag,
     changes: z.string().optional().describe('A JSON file, or - for stdin'),
     add: z.enum(['wireframe']).optional().describe('Add a wireframe page'),
+    // A site's three breakpoints; another device goes through --changes.
+    device: z
+      .enum(BREAKPOINT_DEVICES)
+      .optional()
+      .describe('Its breakpoint: Desktop, Tablet, Phone'),
     page: z.string().optional().describe('Its id, place or name'),
     name: z.string().optional().describe('Name the page'),
     size: sizeArg,
@@ -119,7 +131,7 @@ export const pageSet = defineVerb({
       );
     const changes =
       input.changes !== undefined ? await changesFrom(ctx, input.changes) : [changeFrom(input)];
-    const at = await where(ctx, input.doc, input.tab);
+    const at = await where(ctx, input.site, input.tab);
     const done = await changePages(
       ctx.api,
       at.designId,
@@ -132,9 +144,9 @@ export const pageSet = defineVerb({
   text: ({ lines, pages }) => [...lines.map((l) => `~ ${l}`), ...pages.map(pageLine)],
   quiet: ({ pages }) => pages.map((p) => p.id),
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: [
-      'livesite page set "Harbour Studio" --add wireframe --layout wf-landing-page',
+      'livesite page set "Harbour Studio" --add wireframe --device iphone',
       'livesite page set 3f9c --changes changes.json',
     ],
     prints: 'what changed, then a line per page',
@@ -181,6 +193,7 @@ async function changesFrom(ctx: VerbContext, source: string): Promise<PageChange
 
 type ChangeFlags = {
   add?: 'wireframe';
+  device?: (typeof BREAKPOINT_DEVICES)[number];
   page?: string;
   name?: string;
   background?: string;
@@ -201,6 +214,7 @@ const usage = (message: string) =>
 function flagsNamed(flags: ChangeFlags): string[] {
   const named: [string, unknown][] = [
     ['--add', flags.add],
+    ['--device', flags.device],
     ['--page', flags.page],
     ['--name', flags.name],
     ['--size', flags.size],
@@ -258,10 +272,13 @@ function changeFrom(flags: ChangeFlags): PageChange {
     );
   if (flags.add && flags.locked !== undefined)
     throw usage('--add takes no --locked: a new page is unlocked; lock it with --page after');
+  if (flags.device && !flags.add)
+    throw usage("--device is an added page's: a page keeps the device it was added with");
   if (flags.add)
     return {
       op: 'add',
       kind: flags.add,
+      ...(flags.device ? { device: flags.device } : {}),
       ...fields,
       ...(flags.layout ? { layout: flags.layout } : {}),
     };

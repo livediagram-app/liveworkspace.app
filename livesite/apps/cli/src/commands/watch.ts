@@ -1,4 +1,4 @@
-// `watch <doc>` (docs/specs/015-api/blueprints/cli.md "The room stream", CLI33): a line for each event the room
+// `watch <site>` (docs/specs/015-api/blueprints/cli.md "The room stream", CLI33): a line for each event the room
 // relays, as it happens, until Ctrl-C (exit 0); the design moved to the Trash ends it with exit 3. Element refs are
 // the views' refs: a tab's ids are read once, on its first event, and kept current from the events.
 
@@ -10,7 +10,7 @@ import { classifyRoomOp, onTab, watchLines, type Names, type RoomEvent } from '.
 import { openRoomStream } from '../room/room-stream';
 import { trashedError, type StreamResult } from './wait';
 
-export type WatchInput = { doc: string; tab?: string };
+export type WatchInput = { site: string; tab?: string };
 
 export async function watch(
   io: CliIo,
@@ -19,9 +19,9 @@ export async function watch(
   input: WatchInput,
   json: boolean,
 ): Promise<StreamResult> {
-  const design = await designOf(ctx, input.doc);
+  const design = await designOf(ctx, input.site);
   const tabId =
-    input.tab === undefined ? null : resolveTab(design.tabs, input.tab, input.doc, ctx.log).id;
+    input.tab === undefined ? null : resolveTab(design.tabs, input.tab, input.site, ctx.log).id;
   let tabs = design.tabs.map((t) => ({ id: t.id, name: t.name }));
   let designName = design.name;
   const ids = new Map<string, string[]>();
@@ -84,7 +84,7 @@ export async function watch(
       },
       onReconnected: () =>
         ctx.notice(
-          `reconnected; what changed meanwhile: livesite tab diff ${JSON.stringify(input.doc)}`,
+          `reconnected; what changed meanwhile: livesite tab diff ${JSON.stringify(input.site)}`,
         ),
     });
     const stopInterrupt = io.onInterrupt(() => {

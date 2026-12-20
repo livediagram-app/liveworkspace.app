@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { contextOf, DOC_A, DOC_C, fakeApi } from '../testing/fake-api';
 import { designLs } from './design';
 
-// `design ls --trash`: the Trash, newest deleted first, each with how long it has left (GET /trash).
+// `site ls --trash`: the Trash, newest deleted first, each with how long it has left (GET /trash).
 
 const DAY = 86_400_000;
 const trash = {
@@ -26,7 +26,7 @@ const trash = {
   ],
 };
 
-describe('design ls --trash', () => {
+describe('site ls --trash', () => {
   it('lists the Trash newest deleted first, narrowed by a query and cut by --limit', async () => {
     const ctx = contextOf(fakeApi({ '/trash': trash }));
     const all = await designLs.run!(ctx, designLs.input.parse({ trash: true }));

@@ -27,13 +27,13 @@ describe('livesite’s agent product', () => {
     expect(notALink).toBeInstanceOf(AddressError);
     expect((notALink as AddressError).failure).toMatchObject({
       what: 'design',
-      message: `${HOST}/help is not a design link`,
-      hint: 'livesite design ls',
+      message: `${HOST}/help is not a site link`,
+      hint: 'livesite site ls',
     });
     const none = await thrown(() => resolveDesign(fakeApi(library), 'Nope', HOST));
-    expect((none as AddressError).failure.message).toBe('no design matches "Nope"');
+    expect((none as AddressError).failure.message).toBe('no site matches "Nope"');
     const several = await thrown(() => resolveDesign(fakeApi(library), 'aaaa', HOST));
-    expect((several as AddressError).failure.message).toBe('"aaaa" matches 2 designs');
+    expect((several as AddressError).failure.message).toBe('"aaaa" matches 2 sites');
     const noTabs = await thrown(() => resolveTab([], undefined, 'Shop'));
     expect((noTabs as AddressError).failure.hint).toBe('livesite tab add Shop <name>');
   });
@@ -47,7 +47,7 @@ describe('livesite’s agent product', () => {
     const api = fakeApi({
       [tab]: () => Response.json({ error: 'stale_tab', rev: 7 }, { status: 412 }),
     });
-    const target = { designId: DOC_A, tabId: 'tab-one-0000', tabName: 'Overview', doc: 'Shop' };
+    const target = { designId: DOC_A, tabId: 'tab-one-0000', tabName: 'Overview', site: 'Shop' };
     const stale = await thrown(() =>
       submitChangeset(contextOf(api), target, { operations: 'rm n1' }, {}),
     );
@@ -57,12 +57,12 @@ describe('livesite’s agent product', () => {
     });
   });
 
-  it('words the api refusals with its designs and tools', () => {
+  it('words the api refusals with its sites and tools', () => {
     expect(apiRefusalOf(new ApiError(404, '{}'))?.message).toBe(
-      'The api refused it: no such design, or it is not shared with you. find_designs lists them.',
+      'The api refused it: no such site, or it is not shared with you. find_designs lists them.',
     );
     expect(apiRefusalOf(new ApiError(410, '{}'))?.message).toBe(
-      'The api refused it: that design is in the Trash: restore it with restore_design first.',
+      'The api refused it: that site is in the Trash: restore it with restore_design first.',
     );
   });
 });

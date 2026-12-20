@@ -68,9 +68,9 @@ function usageRefusal(message: string, hint: string): AddressError {
   });
 }
 
-function checkScope(input: { doc?: string; workspace?: boolean; tab?: string; folder?: string }) {
+function checkScope(input: { site?: string; workspace?: boolean; tab?: string; folder?: string }) {
   const workspace = input.workspace === true;
-  if (workspace === (input.doc !== undefined))
+  if (workspace === (input.site !== undefined))
     throw usageRefusal(
       'name a site, or --workspace',
       `livesite workbench open --workspace --origin ${EXAMPLE_ORIGIN}`,
@@ -87,14 +87,14 @@ function checkScope(input: { doc?: string; workspace?: boolean; tab?: string; fo
 // The design, and the tab only when one is named: without one the editor opens the first (WB44).
 async function ticketRequestOf(
   ctx: VerbContext,
-  input: { doc: string; tab?: string },
+  input: { site: string; tab?: string },
   origin: string,
 ): Promise<WorkbenchTicketRequest> {
   if (input.tab === undefined) {
-    const design = await resolveDesign(ctx.api, input.doc, ctx.host, ctx.log);
+    const design = await resolveDesign(ctx.api, input.site, ctx.host, ctx.log);
     return { designId: design.id, origin };
   }
-  const { design, tab } = await tabOf(ctx, input.doc, input.tab);
+  const { design, tab } = await tabOf(ctx, input.site, input.tab);
   return { designId: design.id, tabId: tab.id, origin };
 }
 
@@ -109,7 +109,7 @@ export const workbenchOpen = defineVerb({
     'Mints a link that opens your site in the editor, or with --workspace your whole workspace in the Explorer (on Home, or the --folder), signed in as you, inside the workbench at --origin. The link works once, within a minute. A workbench the token is not paired with for that scope exits 4, naming workbench pair.',
   behaviour: 'write',
   input: z.object({
-    doc: z
+    site: z
       .string()
       .optional()
       .describe('A name, id prefix or livesite URL of your own site; or --workspace'),
@@ -141,28 +141,28 @@ export const workbenchOpen = defineVerb({
   run: async (ctx, input) => {
     checkScope(input);
     const origin = workbenchOriginOf(input.origin, 'open', ctx.log);
-    if (input.doc === undefined) return mintWorkspace(ctx, origin, input.folder);
+    if (input.site === undefined) return mintWorkspace(ctx, origin, input.folder);
     // The owner's own access only (WB3): a share link's code never rides a mint.
-    const url = parseDesignUrl(input.doc, ctx.host);
+    const url = parseDesignUrl(input.site, ctx.host);
     if (url && 'shareCode' in url) {
       ctx.log('workbench open refused share-link');
       throw new AddressError({
         kind: 'usage',
         what: 'design',
-        input: input.doc,
+        input: input.site,
         candidates: [],
         message: 'a workbench opens your own sites, not a share link',
-        hint: 'livesite design ls',
+        hint: 'livesite site ls',
       });
     }
-    const request = await ticketRequestOf(ctx, { doc: input.doc, tab: input.tab }, origin);
+    const request = await ticketRequestOf(ctx, { site: input.site, tab: input.tab }, origin);
     const minted = await mint<WorkbenchTicketResponse>(ctx, request, '');
     ctx.log(`workbench open minted ${minted.designId}`);
     return minted;
   },
   text: ({ url }) => [url],
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: [
       `livesite workbench open "Home screen" --origin ${EXAMPLE_ORIGIN} --json`,
       `livesite workbench open --workspace --folder Minigames --origin ${EXAMPLE_ORIGIN} --json`,

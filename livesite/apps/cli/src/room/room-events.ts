@@ -139,7 +139,7 @@ function designLines(event: Extract<RoomEvent, { kind: 'design' }>, names: Names
   const before = new Map(names.tabs.map((t) => [t.id, t.name] as const));
   const after = new Map(event.tabs.map((t) => [t.id, t.name] as const));
   const lines: string[] = [];
-  if (event.name !== names.designName) lines.push(`design renamed ${quoted(event.name)}`);
+  if (event.name !== names.designName) lines.push(`site renamed ${quoted(event.name)}`);
   for (const [id, name] of after) {
     const was = before.get(id);
     if (was === undefined) lines.push(`tab ${quoted(name)} added`);

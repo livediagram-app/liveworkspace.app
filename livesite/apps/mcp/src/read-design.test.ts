@@ -257,7 +257,7 @@ describe('revFromEtag', () => {
 
 // docs/specs/024-agents/design-views.md: the components view is the design's, not one tab's.
 describe('readDesign view components', () => {
-  it('reads the design view through the MCP door and answers its text as components', async () => {
+  it('reads the site view through the MCP door and answers its text as components', async () => {
     quiet();
     const { env, requests } = api({ view: new Response('component nav "Nav" 100x40 · 1 element') });
     const result = await readDesign(env, 'tok', {

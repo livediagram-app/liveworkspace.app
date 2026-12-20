@@ -67,7 +67,7 @@ describe('run', () => {
     expect((await cli([], io)).out).toContain('Usage: livesite <resource> <verb>');
     expect((await cli(['tab'], fakeIo())).out).toContain('livesite tab: ');
     expect((await cli(['tab', 'view', '--help'], fakeIo())).out).toContain(
-      'Usage: livesite tab view <doc>',
+      'Usage: livesite tab view <site>',
     );
     expect(await cli(['--version'], fakeIo())).toMatchObject({ code: 0, out: `${CLI_VERSION}\n` });
     expect(io.requests).toEqual([]);
@@ -121,13 +121,13 @@ describe('run', () => {
     expect(missing).toMatchObject({
       code: 3,
       out: '',
-      err: 'error: no design matches "nope"\nhint: livesite design ls\n',
+      err: 'error: no site matches "nope"\nhint: livesite site ls\n',
     });
     const json = await cli(['tab', 'ls', 'nope', '--json']);
     expect(JSON.parse(json.err)).toEqual({
       error: 'not_found',
-      message: 'no design matches "nope"',
-      hint: 'livesite design ls',
+      message: 'no site matches "nope"',
+      hint: 'livesite site ls',
     });
   });
 

@@ -40,7 +40,7 @@ export const tabLs = defineVerb({
   description:
     'Lists the tabs of a site in order: position, ref, name and the tab folder it is in.',
   behaviour: 'read',
-  input: z.object({ doc: z.string().describe('A name, id prefix or livesite URL') }),
+  input: z.object({ site: z.string().describe('A name, id prefix or livesite URL') }),
   output: z.object({
     tabs: z.array(
       z.object({
@@ -53,8 +53,8 @@ export const tabLs = defineVerb({
     ),
   }),
   listKey: 'tabs',
-  run: async (ctx, { doc }) => {
-    const design = await designOf(ctx, doc);
+  run: async (ctx, { site }) => {
+    const design = await designOf(ctx, site);
     return { tabs: tabListOf(design.tabs) };
   },
   text: ({ tabs }) =>
@@ -70,8 +70,8 @@ export const tabLs = defineVerb({
       : ['no tabs'],
   quiet: ({ tabs }) => tabs.map((t) => t.ref),
   cli: {
-    positionals: ['doc'],
-    examples: ['livesite tab ls "Auth flow"', 'livesite tab ls 3f9c -q'],
+    positionals: ['site'],
+    examples: ['livesite tab ls "Coffee shop"', 'livesite tab ls 3f9c -q'],
     prints: 'one tab a line: position, ref, name, then in "<folder>" for a tab in a tab folder',
   },
 });
@@ -108,10 +108,10 @@ export const tabView = defineVerb({
   id: 'tab.view',
   summary: 'A view of a tab; the outline by default',
   description:
-    'Prints a view of a tab as the api renders it: outline (default), graph, layout, comments, show (needs --ref), find (needs --text) or pages (a Pages tab’s pages). --budget fits it to that many tokens; --raw prints the plain tab instead.',
+    'Prints a view of a tab as the api renders it: outline (default), graph, layout, comments, show (needs --ref), find (needs --text) or pages (the tab’s wireframe pages). --budget fits it to that many tokens; --raw prints the plain tab instead.',
   behaviour: 'read',
   input: z.object({
-    doc: z.string().describe('A name, id prefix or livesite URL'),
+    site: z.string().describe('A name, id prefix or livesite URL'),
     tab: tabFlag,
     view: z
       .enum(TAB_VIEW_NAMES)
@@ -134,7 +134,7 @@ export const tabView = defineVerb({
   }),
   output: viewOutput,
   run: async (ctx, input) => {
-    const { design, tab } = await tabOf(ctx, input.doc, input.tab);
+    const { design, tab } = await tabOf(ctx, input.site, input.tab);
     const query = viewQuery({
       view: input.view,
       ref: input.ref,
@@ -162,8 +162,11 @@ export const tabView = defineVerb({
   text: ({ text, json }) => [text ?? JSON.stringify(json)],
   json: (output) => output.json ?? { text: output.text },
   cli: {
-    positionals: ['doc'],
-    examples: ['livesite tab view "Auth flow"', 'livesite tab view 3f9c --view show --ref orders'],
+    positionals: ['site'],
+    examples: [
+      'livesite tab view "Coffee shop"',
+      'livesite tab view 3f9c --view show --ref orders',
+    ],
     prints: 'the view as the api serves it',
   },
 });
@@ -175,13 +178,13 @@ export const tabLint = defineVerb({
     'Prints the page lint of a tab: a summary line, then one finding a line (a label or text that needs more room than its box, or text printed over other text), each ending with a fix as edit operations. Exits 1 when a finding is an error.',
   behaviour: 'read',
   input: z.object({
-    doc: z.string().describe('A name, id prefix or livesite URL'),
+    site: z.string().describe('A name, id prefix or livesite URL'),
     tab: tabFlag,
   }),
   output: z.object({ findings: z.array(z.unknown()), errors: z.number(), text: z.string() }),
   listKey: 'findings',
   run: async (ctx, input) => {
-    const { design, tab } = await tabOf(ctx, input.doc, input.tab);
+    const { design, tab } = await tabOf(ctx, input.site, input.tab);
     const report = await ctx.api.json<LintReport>(`${tabPath(design.id, tab.id)}?view=lint&json=1`);
     return {
       findings: report.findings,
@@ -192,8 +195,8 @@ export const tabLint = defineVerb({
   text: ({ text }) => [text],
   exitCode: ({ errors }) => (errors > 0 ? 1 : 0),
   cli: {
-    positionals: ['doc'],
-    examples: ['livesite tab lint "Auth flow"', 'livesite tab lint 3f9c --tab Overview'],
+    positionals: ['site'],
+    examples: ['livesite tab lint "Coffee shop"', 'livesite tab lint 3f9c --tab Home'],
     prints: 'the lint summary line, then one finding a line',
   },
 });

@@ -135,11 +135,11 @@ describe('the calls', () => {
 describe('the calls with no tab to act on', () => {
   it('answer the refusal rather than send anything', async () => {
     // Every tab of the site out of reach: no tab to fall back on.
-    const doc = tabsOfA[`/designs/${DOC_A}`].design;
+    const site = tabsOfA[`/designs/${DOC_A}`].design;
     const unreachable = fakeApi({
       ...library,
       [`/designs/${DOC_A}`]: {
-        design: { ...doc, tabs: doc.tabs.map((t) => ({ ...t, outOfScope: true })) },
+        design: { ...site, tabs: site.tabs.map((t) => ({ ...t, outOfScope: true })) },
       },
     });
     expect(
@@ -154,9 +154,9 @@ describe('the calls with no tab to act on', () => {
 describe('page ls and page set', () => {
   it('prints the pages view, fitted when asked', async () => {
     const { ctx } = setUp();
-    const out = await pageLs.run!(ctx, pageLs.input.parse({ doc: DOC_A }));
+    const out = await pageLs.run!(ctx, pageLs.input.parse({ site: DOC_A }));
     expect(pageLs.text!(out)).toEqual(['tab one · pages']);
-    const fitted = await pageLs.run!(ctx, pageLs.input.parse({ doc: DOC_A, budget: 50 }));
+    const fitted = await pageLs.run!(ctx, pageLs.input.parse({ site: DOC_A, budget: 50 }));
     expect(fitted.text).toBe('tab one · fitted');
   });
 
@@ -205,7 +205,7 @@ describe('page ls and page set', () => {
     ];
     for (const [flags, change] of cases) {
       const { ctx, sent } = setUp();
-      const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, ...flags }));
+      const out = await pageSet.run!(ctx, pageSet.input.parse({ site: DOC_A, ...flags }));
       expect(sent).toEqual([{ pages: [change] }]);
       expect(pageSet.text!(out)).toEqual([
         '~ Added page 2 (wireframe, Browser): device browser.',
@@ -218,7 +218,7 @@ describe('page ls and page set', () => {
   it('refuses flags naming more than one change, flags with --changes, and --add with --page', async () => {
     const run = async (flags: Record<string, unknown>) => {
       const { ctx, sent } = setUp(undefined, undefined, '[{"op":"add","kind":"wireframe"}]');
-      const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, ...flags })).catch(
+      const out = await pageSet.run!(ctx, pageSet.input.parse({ site: DOC_A, ...flags })).catch(
         (e: unknown) => e,
       );
       expect(sent).toEqual([]);
@@ -255,7 +255,7 @@ describe('page ls and page set', () => {
   it('adds a page with no layout, and lists an unnamed page without a name', async () => {
     const unnamed = { ...ANSWER, pages: [{ ...ANSWER.pages[0]!, name: null }] };
     const { ctx, sent } = setUp(undefined, () => Response.json(unnamed));
-    const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, add: 'wireframe' }));
+    const out = await pageSet.run!(ctx, pageSet.input.parse({ site: DOC_A, add: 'wireframe' }));
     expect(sent).toEqual([{ pages: [{ op: 'add', kind: 'wireframe' }] }]);
     expect(pageSet.text!(out)[1]).toBe('1  wireframe  device  -960,-540 1920x1080');
   });
@@ -263,19 +263,19 @@ describe('page ls and page set', () => {
   it('lists a page whose kind is not chosen yet as blank', async () => {
     const blank = { ...ANSWER, pages: [{ ...ANSWER.pages[0]!, kind: null }] };
     const { ctx } = setUp(undefined, () => Response.json(blank));
-    const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, add: 'wireframe' }));
+    const out = await pageSet.run!(ctx, pageSet.input.parse({ site: DOC_A, add: 'wireframe' }));
     expect(pageSet.text!(out)[1]).toBe('1  blank  device  -960,-540 1920x1080  Cover');
   });
 
   it('refuses a page ls with no tab to read', async () => {
-    const doc = tabsOfA[`/designs/${DOC_A}`].design;
+    const site = tabsOfA[`/designs/${DOC_A}`].design;
     const api = fakeApi({
       ...library,
       [`/designs/${DOC_A}`]: {
-        design: { ...doc, tabs: doc.tabs.map((t) => ({ ...t, outOfScope: true })) },
+        design: { ...site, tabs: site.tabs.map((t) => ({ ...t, outOfScope: true })) },
       },
     });
-    const refused = await pageLs.run!(contextOf(api), pageLs.input.parse({ doc: DOC_A })).catch(
+    const refused = await pageLs.run!(contextOf(api), pageLs.input.parse({ site: DOC_A })).catch(
       (e: unknown) => e,
     );
     expect(refused).toMatchObject({ status: 404, code: 'tab_needed' });
@@ -287,7 +287,7 @@ describe('page ls and page set', () => {
     );
     const refused = await pageSet.run!(
       ctx,
-      pageSet.input.parse({ doc: DOC_A, add: 'wireframe' }),
+      pageSet.input.parse({ site: DOC_A, add: 'wireframe' }),
     ).catch((e: unknown) => e);
     expect(refused).toMatchObject({
       status: 400,
@@ -298,10 +298,13 @@ describe('page ls and page set', () => {
 
   it('takes a JSON list of changes, on the tab named', async () => {
     const { ctx, sent } = setUp(undefined, undefined, '[{"op":"add","kind":"wireframe"}]');
-    await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, tab: 'Details', changes: 'c.json' }));
+    await pageSet.run!(
+      ctx,
+      pageSet.input.parse({ site: DOC_A, tab: 'Details', changes: 'c.json' }),
+    );
     expect(sent).toEqual([{ pages: [{ op: 'add', kind: 'wireframe' }] }]);
     const one = setUp(undefined, undefined, '{"op":"add","kind":"wireframe"}');
-    await pageSet.run!(one.ctx, pageSet.input.parse({ doc: DOC_A, changes: '-' }));
+    await pageSet.run!(one.ctx, pageSet.input.parse({ site: DOC_A, changes: '-' }));
     expect(one.sent).toEqual([{ pages: [{ op: 'add', kind: 'wireframe' }] }]);
   });
 
@@ -313,7 +316,7 @@ describe('page ls and page set', () => {
           Response.json({ error: 'page_unknown', message: 'No page.', change: 0 }, { status: 400 }),
         input,
       );
-      return pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, ...flags })).catch(
+      return pageSet.run!(ctx, pageSet.input.parse({ site: DOC_A, ...flags })).catch(
         (e: unknown) => e,
       );
     };
@@ -345,7 +348,7 @@ describe('page ls and page set', () => {
   it('refuses page ls on a tab whose route is gone, in the api’s words', async () => {
     // The tab is in the design's list but its own route is gone (deleted between the two reads).
     const { ctx } = setUp({ [TWO]: { id: TWO, elements: [] } });
-    const out = await pageLs.run!(ctx, pageLs.input.parse({ doc: DOC_A, tab: ONE })).catch(
+    const out = await pageLs.run!(ctx, pageLs.input.parse({ site: DOC_A, tab: ONE })).catch(
       (e: unknown) => e,
     );
     expect(out).toBeInstanceOf(VerbRefusal);
@@ -358,7 +361,7 @@ describe('page ls and page set', () => {
     );
     const out = await pageSet.run!(
       ctx,
-      pageSet.input.parse({ doc: DOC_A, page: '1', size: 'a3' }),
+      pageSet.input.parse({ site: DOC_A, page: '1', size: 'a3' }),
     ).catch((e: unknown) => e);
     expect(out).toBeInstanceOf(VerbRefusal);
     expect((out as VerbRefusal).status).toBe(400);
@@ -368,7 +371,7 @@ describe('page ls and page set', () => {
   it('lists a page of no kind as blank', async () => {
     const blank = { ...ANSWER, pages: [{ ...ANSWER.pages[0]!, kind: null }] };
     const { ctx } = setUp(undefined, () => Response.json(blank));
-    const out = await pageSet.run!(ctx, pageSet.input.parse({ doc: DOC_A, add: 'wireframe' }));
+    const out = await pageSet.run!(ctx, pageSet.input.parse({ site: DOC_A, add: 'wireframe' }));
     expect(pageSet.text!(out)[1]).toBe('1  blank  device  -960,-540 1920x1080  Cover');
   });
 });

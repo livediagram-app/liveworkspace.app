@@ -22,7 +22,7 @@ const GROUPED_ROWS = [
   {
     words: ['pull', 'push'],
     after: 'presence',
-    summary: 'one design to a file and back; export --all',
+    summary: 'one site to a file and back; export --all',
   },
 ] as const;
 const NAMED_ONLY = [
@@ -57,7 +57,7 @@ export function topHelp(): string {
   );
   const pad = (s: string) => s.padEnd(width + 2);
   return [
-    'livesite: read, build, edit and discuss designs.',
+    'livesite: read, build, edit and discuss sites: their pages at Desktop, Tablet and Phone.',
     'Usage: livesite <resource> <verb> [args] [flags]',
     '',
     ...rows.flatMap((r) => [
@@ -68,14 +68,14 @@ export function topHelp(): string {
     ]),
     `  ${NAMED_ONLY.join(', ')}`,
     '',
-    '<doc> is a name, id prefix or link; --tab a tab name or id prefix (first by default).',
+    '<site> is a name, id prefix or link; --tab a tab name or id prefix (first by default).',
     'stdout is data, hints stderr; --json (=a,b picks fields), -q refs only.',
     'Exit 0 done, 1 refused, 2 usage, 3 not found, 4 auth, 5 conflict, 6 rate limit, 7 network.',
     '',
     'Start',
-    '  livesite design ls logo           find a design',
-    '  livesite tab view "Brand logo"    its first tab, as an outline',
-    '  livesite tab lint "Brand logo"    text that does not fit where it is drawn',
+    '  livesite site ls bakery           find a site',
+    '  livesite page ls "Bakery"         its pages, each with its device and refs',
+    '  livesite tab lint "Bakery"        text that does not fit where it is drawn',
     '  livesite guide edit               change a tab with edit operations',
     '',
     'Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.',

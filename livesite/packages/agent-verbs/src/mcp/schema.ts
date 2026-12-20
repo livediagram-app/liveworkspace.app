@@ -114,7 +114,7 @@ export const readDesignShape = {
       'How to read the tab. outline (default): one line per element with its ref, label and arrows, ' +
         'nested by frame. graph: what connects to what. layout: where things sit. comments: open threads ' +
         'in full. show: one element in full (needs ref). find: elements holding some text (needs q). ' +
-        "pages: a Pages tab's pages with their rectangles and the layouts on offer. components: the site's " +
+        "pages: the tab's wireframe pages with their rectangles and the layouts on offer. components: the site's " +
         'components (not one tab): each main with its id, frame and elements, the ids componentOverrides takes.',
     ),
   budget: z
@@ -158,13 +158,13 @@ export const readDesignShape = {
     .boolean()
     .optional()
     .describe(
-      'Also attach a PNG preview of the tab (costs about a thousand tokens). A Pages tab draws as its pages, each as it exports: its background, what reaches onto it, cut at its edges.',
+      'Also attach a PNG preview of the tab (costs about a thousand tokens). A tab draws as its pages, each as it exports: its background, what reaches onto it, cut at its edges.',
     ),
   page: z
     .union([z.string(), z.number().int().min(1)])
     .optional()
     .describe(
-      'With image, on a Pages tab: draw only this page, at its own size (its id, its place 1 first, or its name). Without it every page is drawn, in rows.',
+      'With image: draw only this page, at its own size (its id, its place 1 first, or its name). Without it every page is drawn, in rows.',
     ),
 };
 
@@ -191,7 +191,7 @@ export const createDesignTab = z.object({
 });
 
 export const createDesignShape = {
-  name: nameField('Name for the new design.'),
+  name: nameField('Name for the new site.'),
   // `tabs` is preferred; `tab` is accepted as an alias for a single tab so a
   // client with a stale cached schema (or one that just sends `tab`) still works:
   // provide one or the other.
@@ -310,7 +310,7 @@ export const shareDesignShape = {
     .optional()
     .describe(
       'What the link grants. "participate" (default): recipients comment, react, and add stickies and text, ' +
-        'but cannot reshape it; right for feedback on a design. "view": they only look, ' +
+        'but cannot reshape it; right for feedback on a site. "view": they only look, ' +
         'with no comments. "edit": they can change anything. No sign-in is needed to open any unless requireSignIn or domains says so.',
     ),
   expiry: z
@@ -341,7 +341,7 @@ export const deleteDesignShape = {
     .string()
     .optional()
     .describe(
-      'Delete only this ONE tab instead of the whole design. A site must keep at ' +
+      'Delete only this ONE tab instead of the whole site. A site must keep at ' +
         'least one tab, so deleting the last remaining tab is refused. A tab is deleted ' +
         'outright; it does not go to the Trash.',
     ),

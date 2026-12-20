@@ -30,9 +30,9 @@ const outputOf = (response: ChangesetResponse) => ({
   changeset: response.changeset && { id: response.changeset.id, rev: response.changeset.rev },
 });
 
-async function targetOf(ctx: VerbContext, doc: string, tab: string | undefined) {
-  const found = await tabOf(ctx, doc, tab);
-  return { designId: found.design.id, tabId: found.tab.id, tabName: found.tab.name, doc };
+async function targetOf(ctx: VerbContext, site: string, tab: string | undefined) {
+  const found = await tabOf(ctx, site, tab);
+  return { designId: found.design.id, tabId: found.tab.id, tabName: found.tab.name, site };
 }
 
 export const changesetApply = defineVerb({
@@ -42,7 +42,7 @@ export const changesetApply = defineVerb({
     'Sends a file (or stdin, with -f -) as one changeset: edit operations in the line form or JSON, or elements that replace the tab. All or nothing; prints one result line per element, then the revision, the lint verdict and the revert command.',
   behaviour: 'write',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     tab: tabFlag,
     file: z.string().describe('The file to send, or - for stdin'),
     ...writeFlags,
@@ -59,16 +59,16 @@ export const changesetApply = defineVerb({
         message: `can't tell what ${input.file === '-' ? 'stdin' : input.file} holds`,
         hint: 'expected edit operations or elements: livesite guide edit',
       });
-    const target = await targetOf(ctx, input.doc, input.tab);
+    const target = await targetOf(ctx, input.site, input.tab);
     return outputOf(await submitChangeset(ctx, target, source.body, input));
   },
   text: ({ text }) => [text],
   quiet: ({ changeset }) => (changeset ? [changeset.id] : []),
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     flags: { file: { short: 'f' } },
     examples: [
-      'livesite edit "Auth flow" -f ops.txt',
+      'livesite edit "Coffee shop" -f ops.txt',
       'livesite changeset apply 3f9c -f - --dry-run < arch.json',
     ],
     prints: 'one result line per element, then the revision, lint verdict and revert command',
@@ -124,7 +124,7 @@ function elementVerb(op: ElementOperation): Verb {
     description: `Sends one \`${op} ${words}\` edit operation as a changeset; the words are the operation's, without quoting the arrow. Prints one result line per element, then the revision, the lint verdict and the revert command.`,
     behaviour: op === 'rm' ? 'destructive' : 'write',
     input: z.object({
-      doc: docArg,
+      site: docArg,
       tab: tabFlag,
       words: z.array(z.string()).min(1).describe(`The operation's words: ${words}`),
       ...writeFlags,
@@ -133,15 +133,15 @@ function elementVerb(op: ElementOperation): Verb {
     run: async (ctx, input) => {
       const line = argvToOperationLine(op, input.words);
       ctx.log(`operation ${line}`);
-      const target = await targetOf(ctx, input.doc, input.tab);
+      const target = await targetOf(ctx, input.site, input.tab);
       return outputOf(await submitChangeset(ctx, target, { operations: line }, input));
     },
     text: ({ text }) => [text],
     quiet: ({ changeset }) => (changeset ? [changeset.id] : []),
     cli: {
-      positionals: ['doc', '...words'],
+      positionals: ['site', '...words'],
       examples: [
-        `livesite element ${op} "Auth flow" ${example}`,
+        `livesite element ${op} "Coffee shop" ${example}`,
         `livesite element ${op} 3f9c ${example} --dry-run`,
       ],
       prints: 'one result line per element, then the revision, lint verdict and revert command',
@@ -161,7 +161,7 @@ export const tabDiff = defineVerb({
     'Compares the tab now with the read copy at --since: added, removed and changed elements, one line each. The copy is the tab as this CLI last read it at that revision.',
   behaviour: 'read',
   input: z.object({
-    doc: docArg,
+    site: docArg,
     tab: tabFlag,
     since: z.coerce.number().int().min(0).describe('A revision this CLI has read'),
     budget: z.coerce
@@ -173,7 +173,7 @@ export const tabDiff = defineVerb({
   }),
   output: z.object({ text: z.string(), json: z.unknown() }),
   run: async (ctx, input) => {
-    const found = await tabOf(ctx, input.doc, input.tab);
+    const found = await tabOf(ctx, input.site, input.tab);
     const designId = found.design.id;
     const tabId = found.tab.id;
     const before = await ctx.copies?.at(designId, tabId, input.since);
@@ -184,7 +184,7 @@ export const tabDiff = defineVerb({
         code: 'no_copy',
         message: `no copy of rev ${input.since}; tab diff compares against a revision this CLI has read`,
         lines: [held.length ? `read copies: rev ${held.join(', ')}` : 'no read copies of this tab'],
-        hint: `livesite tab view ${JSON.stringify(input.doc)} --tab ${JSON.stringify(found.tab.name)}`,
+        hint: `livesite tab view ${JSON.stringify(input.site)} --tab ${JSON.stringify(found.tab.name)}`,
       });
     }
     const after = await readPlainTab(ctx, designId, tabId);
@@ -205,10 +205,10 @@ export const tabDiff = defineVerb({
   text: ({ text }) => [text],
   json: ({ json }) => json,
   cli: {
-    positionals: ['doc'],
+    positionals: ['site'],
     examples: [
-      'livesite tab diff "Auth flow" --since 41',
-      'livesite tab diff 3f9c --tab Overview --since 41 --json',
+      'livesite tab diff "Coffee shop" --since 41',
+      'livesite tab diff 3f9c --tab Home --since 41 --json',
     ],
     prints: 'the diff view: one line per element added, removed or changed',
   },

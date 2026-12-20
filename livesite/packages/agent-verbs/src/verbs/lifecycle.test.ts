@@ -34,7 +34,7 @@ const written = (text: string) => ({
   lint: null,
 });
 
-describe('design create', () => {
+describe('site create', () => {
   it("creates one tab from a file, a template or nothing, marked as the CLI's", async () => {
     const { seen, route } = recorder((_, __, body) => {
       const b = body as { id: string; name: string; tabs: unknown[] };
@@ -116,7 +116,7 @@ describe('design create', () => {
   });
 });
 
-describe('design create: style, both sources, several tabs', () => {
+describe('site create: style, both sources, several tabs', () => {
   const posted = () => {
     const { seen, route } = recorder((_, __, body) => {
       const b = body as { id: string; name: string; tabs: unknown[] };
@@ -224,7 +224,7 @@ describe('design create: style, both sources, several tabs', () => {
   });
 });
 
-describe('design rename, share, rm and restore', () => {
+describe('site rename, share, rm and restore', () => {
   const docRoutes = (answer: Parameters<typeof recorder>[0]) => {
     const r = recorder(answer);
     return {
@@ -243,7 +243,7 @@ describe('design rename, share, rm and restore', () => {
 
   it('renames through the design route', async () => {
     const { seen, api } = docRoutes(() => Response.json({ design: { name: 'Sign-in' } }));
-    const out = await designRename.run!(contextOf(api), { doc: 'Auth flow', name: 'Sign-in' });
+    const out = await designRename.run!(contextOf(api), { site: 'Auth flow', name: 'Sign-in' });
     expect(seen).toEqual([{ method: 'PUT', path: `/designs/${DOC_A}`, body: { name: 'Sign-in' } }]);
     expect(designRename.text!(out)).toEqual(['~ site aaaa1111 "Auth flow"→"Sign-in"']);
     expect(designRename.quiet!(out)).toEqual([DOC_A]);
@@ -255,7 +255,7 @@ describe('design rename, share, rm and restore', () => {
     );
     const out = await designShare.run!(
       contextOf(api),
-      designShare.input.parse({ doc: 'Auth flow', role: 'edit' }),
+      designShare.input.parse({ site: 'Auth flow', role: 'edit' }),
     );
     expect(seen[0]).toMatchObject({ method: 'POST', body: { role: 'edit', expiry: 'never' } });
     expect(out).toEqual({
@@ -275,7 +275,7 @@ describe('design rename, share, rm and restore', () => {
     await designShare.run!(
       contextOf(api),
       designShare.input.parse({
-        doc: 'Auth flow',
+        site: 'Auth flow',
         role: 'view',
         requireSignIn: true,
         domains: 'example.com',
@@ -289,22 +289,22 @@ describe('design rename, share, rm and restore', () => {
     });
     await designShare.run!(
       contextOf(api),
-      designShare.input.parse({ doc: 'Auth flow', role: 'view' }),
+      designShare.input.parse({ site: 'Auth flow', role: 'view' }),
     );
     expect(seen[1]!.body).toEqual({ role: 'view', expiry: 'never' });
   });
 
   it('moves a design to the Trash, naming how to restore it; a refusal throws', async () => {
     const { seen, api } = docRoutes(() => undefined);
-    const out = await designRm.run!(contextOf(api), { doc: 'Auth flow' });
+    const out = await designRm.run!(contextOf(api), { site: 'Auth flow' });
     expect(seen).toEqual([{ method: 'DELETE', path: `/designs/${DOC_A}`, body: undefined }]);
     expect(out.text).toBe(
-      `- site aaaa1111 "Auth flow" · in the Trash for 30 days · restore: livesite design restore ${DOC_A}`,
+      `- site aaaa1111 "Auth flow" · in the Trash for 30 days · restore: livesite site restore ${DOC_A}`,
     );
     const refused = docRoutes(() => Response.json({ error: 'forbidden' }, { status: 403 }));
-    await expect(designRm.run!(contextOf(refused.api), { doc: 'Auth flow' })).rejects.toMatchObject(
-      { status: 403 },
-    );
+    await expect(
+      designRm.run!(contextOf(refused.api), { site: 'Auth flow' }),
+    ).rejects.toMatchObject({ status: 403 });
   });
 
   it('restores from the Trash by name, id or prefix, refusing none and several', async () => {
@@ -316,24 +316,24 @@ describe('design rename, share, rm and restore', () => {
     const { seen, api } = docRoutes((path) =>
       path === '/trash' ? Response.json({ trash }) : Response.json({ design: {} }),
     );
-    expect((await designRestore.run!(contextOf(api), { doc: 'cccc' })).text).toBe(
+    expect((await designRestore.run!(contextOf(api), { site: 'cccc' })).text).toBe(
       '+ site cccc0000 "Other" restored',
     );
     expect(seen.at(-1)).toMatchObject({ method: 'POST', path: '/trash/cccc0000-0000/restore' });
-    expect((await designRestore.run!(contextOf(api), { doc: DOC_A })).id).toBe(DOC_A);
+    expect((await designRestore.run!(contextOf(api), { site: DOC_A })).id).toBe(DOC_A);
     expect(
-      await designRestore.run!(contextOf(api), { doc: 'old' }).catch((e: unknown) => e),
+      await designRestore.run!(contextOf(api), { site: 'old' }).catch((e: unknown) => e),
     ).toMatchObject({
       status: 404,
       code: 'ambiguous',
       lines: ['aaaa1  "Old"  personal', 'aaaa9  "Old"  Design'],
     });
     expect(
-      await designRestore.run!(contextOf(api), { doc: 'nope' }).catch((e: unknown) => e),
+      await designRestore.run!(contextOf(api), { site: 'nope' }).catch((e: unknown) => e),
     ).toMatchObject({
       code: 'not_found',
       message: 'nothing in the Trash matches "nope"',
-      hint: 'livesite design ls --trash',
+      hint: 'livesite site ls --trash',
     });
     expect(designRestore.quiet!({ id: 'x', text: '' })).toEqual(['x']);
   });
@@ -356,7 +356,7 @@ describe('tab add, rename and rm', () => {
     const out = await tabAdd.run!(
       contextOf(api),
       tabAdd.input.parse({
-        doc: 'Auth flow',
+        site: 'Auth flow',
         name: 'Board',
         template: 'wireframe-portfolio',
         summary: 'Board',
@@ -389,7 +389,7 @@ describe('tab add, rename and rm', () => {
     await tabAdd.run!(
       ctx,
       tabAdd.input.parse({
-        doc: 'Auth flow',
+        site: 'Auth flow',
         name: 'B',
         file: 'r.json',
         finish: 'sketch',
@@ -403,7 +403,7 @@ describe('tab add, rename and rm', () => {
       await tabAdd.run!(
         ctx,
         tabAdd.input.parse({
-          doc: 'Auth flow',
+          site: 'Auth flow',
           name: 'B',
           file: 'r.json',
           template: 'blank-wireframe-browser',
@@ -423,12 +423,12 @@ describe('tab add, rename and rm', () => {
       [`/designs/${DOC_A}/tabs/tab-two-0000`]: route,
     });
     const renamed = await tabRename.run!(contextOf(api), {
-      doc: 'Auth flow',
+      site: 'Auth flow',
       tab: 'Overview',
       name: 'Summary',
     });
     expect(tabRename.text!(renamed)).toEqual(['~ tab tab-one-0000 "Overview"→"Summary"']);
-    const removed = await tabRm.run!(contextOf(api), { doc: 'Auth flow', tab: 'Details' });
+    const removed = await tabRm.run!(contextOf(api), { site: 'Auth flow', tab: 'Details' });
     expect(tabRm.text!(removed)).toEqual(['- tab tab-two-0000 "Details"']);
     expect(tabRm.quiet!(removed)).toEqual(['tab-two-0000']);
     expect(seen.map((s) => `${s.method} ${s.path}`)).toEqual([

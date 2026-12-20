@@ -41,7 +41,7 @@ describe('workbench open', () => {
     const logs: string[] = [];
     const api = fakeApi({ ...library, '/workbench/tickets': route });
     const output = await workbenchOpen.run!(contextOf(api, [], logs), {
-      doc: 'Shop',
+      site: 'Shop',
       origin: ORIGIN,
     });
     expect(output).toEqual({ ...minted, designId: DOC_C });
@@ -56,7 +56,7 @@ describe('workbench open', () => {
     );
     const api = fakeApi({ ...library, ...tabsOfA, '/workbench/tickets': route });
     const output = await workbenchOpen.run!(contextOf(api), {
-      doc: DOC_A,
+      site: DOC_A,
       tab: 'Details',
       origin: ORIGIN,
     });
@@ -74,7 +74,7 @@ describe('workbench open', () => {
     const logs: string[] = [];
     const api = fakeApi({ ...library, '/workbench/tickets': route });
     const refusal = await refusalOf(
-      workbenchOpen.run!(contextOf(api, [], logs), { doc: 'Shop', origin: ORIGIN }),
+      workbenchOpen.run!(contextOf(api, [], logs), { site: 'Shop', origin: ORIGIN }),
     );
     expect(refusal).toMatchObject({
       status: 403,
@@ -90,7 +90,7 @@ describe('workbench open', () => {
     const logs: string[] = [];
     const api = fakeApi({ ...library, '/workbench/tickets': route });
     const err = await workbenchOpen.run!(contextOf(api, [], logs), {
-      doc: 'Shop',
+      site: 'Shop',
       origin: ORIGIN,
     }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
@@ -105,7 +105,7 @@ describe('workbench open', () => {
         throw new TypeError('fetch failed');
       },
     });
-    const err = await workbenchOpen.run!(contextOf(api), { doc: 'Shop', origin: ORIGIN }).catch(
+    const err = await workbenchOpen.run!(contextOf(api), { site: 'Shop', origin: ORIGIN }).catch(
       (e: unknown) => e,
     );
     expect(err).toBeInstanceOf(TypeError);
@@ -115,7 +115,7 @@ describe('workbench open', () => {
     const api = fakeApi({});
     const logs: string[] = [];
     const err = await workbenchOpen.run!(contextOf(api, [], logs), {
-      doc: 'https://livesite.app/design/shared?s=abc',
+      site: 'https://livesite.app/design/shared?s=abc',
       origin: ORIGIN,
     }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(AddressError);
@@ -132,7 +132,7 @@ describe('workbench open', () => {
     const logs: string[] = [];
     const refusal = await refusalOf(
       workbenchOpen.run!(contextOf(api, [], logs), {
-        doc: 'Shop',
+        site: 'Shop',
         origin: 'https://127.0.0.1:5175/',
       }),
     );
@@ -297,9 +297,9 @@ describe('workbench open --workspace', () => {
 
   it.each([
     ['neither a design nor --workspace', { origin: ORIGIN }],
-    ['both a design and --workspace', { doc: 'Shop', workspace: true, origin: ORIGIN }],
+    ['both a design and --workspace', { site: 'Shop', workspace: true, origin: ORIGIN }],
     ['--tab with --workspace', { workspace: true, tab: 'Details', origin: ORIGIN }],
-    ['--folder without --workspace', { doc: 'Shop', folder: 'Minigames', origin: ORIGIN }],
+    ['--folder without --workspace', { site: 'Shop', folder: 'Minigames', origin: ORIGIN }],
   ])('refuses %s as a usage error', async (_why, input) => {
     const api = fakeApi({ ...library });
 

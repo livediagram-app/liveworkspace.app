@@ -22,7 +22,7 @@ const write = createWrite({
 
 export const { writeFlags } = write;
 
-type WriteTarget = { designId: string; tabId: string; tabName: string; doc: string };
+type WriteTarget = { designId: string; tabId: string; tabName: string; site: string };
 
 export function submitChangeset(
   ctx: VerbContext,
@@ -30,7 +30,7 @@ export function submitChangeset(
   body: Pick<ChangesetRequest, 'operations' | 'replace'>,
   flags: WriteFlags,
 ): Promise<ChangesetResponse> {
-  const { designId: fileId, tabId, tabName, doc: ref } = target;
+  const { designId: fileId, tabId, tabName, site: ref } = target;
   return write.submitChangeset<ChangesetResponse>(
     ctx,
     { fileId, tabId, tabName, ref },

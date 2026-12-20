@@ -4,23 +4,23 @@
 
 // Each MCP tool by the command that does what it does: `<resource> <verb>`, or a top-level command and its words.
 export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
-  find_designs: 'design ls',
-  read_design: 'design view',
+  find_designs: 'site ls',
+  read_design: 'site view',
   view_tab: 'tab view',
   view_live: 'watch',
   list_templates: 'template ls',
   search_icons: 'icon search',
-  create_design: 'design create',
+  create_design: 'site create',
   add_tab: 'tab add',
   update_design: 'changeset apply',
-  share_design: 'design share',
-  rename_design: 'design rename',
+  share_design: 'site share',
+  rename_design: 'site rename',
   style_design: 'tab style',
-  delete_design: 'design rm',
-  list_trash: 'design ls --trash',
-  restore_design: 'design restore',
-  archive_design: 'design archive',
-  unarchive_design: 'design unarchive',
+  delete_design: 'site rm',
+  list_trash: 'site ls --trash',
+  restore_design: 'site restore',
+  archive_design: 'site archive',
+  unarchive_design: 'site unarchive',
   list_threads: 'comment ls',
   change_tabs: 'tab folder',
   change_threads: 'comment add',
@@ -39,7 +39,7 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
 const COMMAND_OF_VIEW: Readonly<Record<string, string>> = {
   components: 'component ls',
   pages: 'page ls',
-  overview: 'design view',
+  overview: 'site view',
 };
 const READ_VIEW = /\bread_design (?:with )?view "(\w+)"/g;
 

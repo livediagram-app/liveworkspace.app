@@ -43,7 +43,7 @@ describe('tab ls', () => {
     const { route } = fileWith(TABS);
     const out = await tabLs.run!(
       contextOf(fakeApi({ ...library, [FILE]: route })),
-      tabLs.input.parse({ doc: 'Auth flow' }),
+      tabLs.input.parse({ site: 'Auth flow' }),
     );
     expect(out.tabs.map((t) => t.folder)).toEqual(['Plans', undefined]);
     expect(tabLs.text!(out)).toEqual(['1  tab-o  "Overview"  in "Plans"', '2  tab-t  "Details"']);
@@ -72,7 +72,7 @@ describe('tab add --folder', () => {
     });
     const out = await tabAdd.run!(
       contextOf(api),
-      tabAdd.input.parse({ doc: 'Auth flow', name: 'Board', folder: ' Plans ' }),
+      tabAdd.input.parse({ site: 'Auth flow', name: 'Board', folder: ' Plans ' }),
     );
     expect(writes).toEqual([
       {
@@ -95,7 +95,7 @@ describe('tab add --folder', () => {
     });
     const out = await tabAdd.run!(
       contextOf(api),
-      tabAdd.input.parse({ doc: 'Auth flow', name: 'Board', folder: 'Plans' }),
+      tabAdd.input.parse({ site: 'Auth flow', name: 'Board', folder: 'Plans' }),
     );
     expect(writes).toEqual([]);
     expect(out.text.split('\n')[0]).toBe('+ tab new-1 "Board"');
@@ -107,11 +107,11 @@ describe('tab folder', () => {
     const { writes, route } = fileWith(TABS);
     const out = await tabFolder.run!(
       contextOf(fakeApi({ ...library, [FILE]: route })),
-      tabFolder.input.parse({ doc: 'Auth flow', tab: 'Details', folder: 'Plans' }),
+      tabFolder.input.parse({ site: 'Auth flow', tab: 'Details', folder: 'Plans' }),
     );
     expect(out.applied).toEqual(['~ tab "Details" into folder "Plans"']);
     expect(writes).toHaveLength(1);
-    expect(tabFolder.cli!.positionals).toEqual(['doc']);
+    expect(tabFolder.cli!.positionals).toEqual(['site']);
   });
 });
 

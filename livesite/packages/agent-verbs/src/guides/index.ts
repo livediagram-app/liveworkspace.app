@@ -11,20 +11,23 @@ export const GUIDE_TOPICS = {
     summary: 'build a site from scratch',
     text: `Build a site
 
-Start from a template: a blank one, or ready-made pages with sample text to replace:
+A site's pages are wireframe pages, each framed as the device of a breakpoint: browser for
+Desktop, ipad for Tablet, iphone for Phone. Start from a template: a blank page, or a whole
+site's ready-made pages with sample text to replace:
 
   livesite template ls                 starting points for --template
-  livesite design create "Coffee shop" --template blank-wireframe-browser
-  livesite design create "Crumb & Co" --template wireframe-online-store
+  livesite site create "Coffee shop" --template blank-wireframe-browser
+  livesite site create "Crumb & Co" --template wireframe-online-store
 
-Add pages, from a layout or empty, and place elements on them with edit operations, each beside the one it names:
+Add pages, from a layout or empty, at each breakpoint, and place elements on them with edit
+operations, each beside the one it names:
 
-  livesite page set "Coffee shop" --add wireframe
+  livesite page set "Coffee shop" --add wireframe --device iphone
   livesite page ls "Coffee shop"       each page's rectangle and the layouts on offer
   livesite edit "Coffee shop" -f - <<'OPS'
   add text id=title label="Pick your roast" at:40,80
-  add square id=next label=Continue below:title
-  add square id=skip label="Not now" right-of:next
+  add square id=order label="Order ahead" below:title
+  add square id=menu label="See the menu" right-of:order
   OPS
 
 Look things up as you need them:
@@ -34,7 +37,10 @@ Look things up as you need them:
 
 Check the text fits where it is drawn; each finding ends with a fix written as edit operations:
 
-  livesite tab lint "Coffee shop"`,
+  livesite tab lint "Coffee shop"
+
+The theme colours every page: tab style "Coffee shop" --theme forest. Routes, sections,
+Theme Studio and Publish are the livesite editor's: open the site's link to use them.`,
   },
   edit: {
     summary: 'change a tab with edit operations',
@@ -43,26 +49,26 @@ Check the text fits where it is drawn; each finding ends with a fix written as e
 Read it first: the refs in a view (n3, f2) name elements, and the read becomes the base your
 write is checked against, so a change someone made since is caught, not overwritten.
 
-  livesite tab view "Auth flow"
+  livesite tab view "Coffee shop"
 
 Send edit operations, one a line, as one changeset (all or nothing):
 
-  livesite edit "Auth flow" -f - <<'OPS'
-  set n3 label="Sign in" shape=stadium
-  insert square id=verify label="Verify email" between n3 n4
-  connect verify -> n7 label=retry
+  livesite edit "Coffee shop" -f - <<'OPS'
+  set n3 label="Order ahead"
+  insert square id=hours label="Open 7am to 4pm" between n3 n4
+  wrap n5 n6 in frame label="Menu"
   OPS
 
-Or one operation a command; its words are the operation's, and connect needs no arrow:
+Or one operation a command; its words are the operation's:
 
-  livesite element set "Auth flow" n3 label="Sign in"
-  livesite element connect "Auth flow" n3 n7 label=retry
+  livesite element set "Coffee shop" n3 label="Order ahead"
+  livesite element rm "Coffee shop" n7
 
 Operations: add set rm move connect rewire insert wrap unwrap order layout test detach.
 Components: component ls lists the mains; add instance componentId=<id> places one (its main's
 size unless given); componentOverrides= changes one copy; component make <refs…> turns
 elements into a main; component set changes a main; element detach makes an instance plain.
-Select by ref (n3), "label", type:sticky, in:f2, n3->n4, downstream:n3.
+Select by ref (n3), "label", type:text, in:f2, n3->n4, downstream:n3.
 Place an add or a move with right-of:n3, left-of:n3, above:n3, below:n3, after:n3 or inside:f2.
 Values with spaces are quoted: label="Sign in". key= unsets a field.
 --dry-run plans without writing; --summary says what it is for. Every write prints what
@@ -81,22 +87,25 @@ A view answers one question about a tab at the lowest token cost:
   comments  open threads; --all adds resolved ones
   show      one element in full: --ref n3
   find      elements whose text matches: --text api
+  pages     each page, its device and rectangle, and the refs on it
   lint      text that does not fit where it is drawn: livesite tab lint
 
-  livesite tab view "Auth flow" --view graph --budget 2000
+  livesite tab view "Coffee shop" --view pages --budget 2000
 
 --budget fits a view to about that many tokens; its last line says what it left out.
---json gives the same view as JSON. A site's overview: livesite design view <doc>.`,
+--json gives the same view as JSON. A site's overview: livesite site view <site>.`,
   },
   comments: {
     summary: 'read and answer comment threads',
     text: `Comments
 
-Threads sit on elements. Read the open ones as a view:
+Threads sit on elements. Read the open ones, then answer them by the element's ref:
 
-  livesite tab view "Auth flow" --view comments
+  livesite comment ls "Coffee shop"
+  livesite comment reply "Coffee shop" hero "Done: the hours are under the headline"
+  livesite comment resolve "Coffee shop" hero
 
-Reply to and resolve threads in the editor.`,
+What you write is marked Generated by AI; edit and delete take only your own comments.`,
   },
   rules: ruleGuide(AGENT_PRODUCT),
   collaborate: {
@@ -107,8 +116,8 @@ Your changesets reach everyone with the tab open, live, credited to you, and can
 An element a person has selected is left alone: the changeset is refused as held; retry later.
 Something changed since you read? The changeset is refused as a conflict: read again, then retry.
 
-  livesite changeset ls "Auth flow"
-  livesite changeset show "Auth flow" cs_8k2m4q7d1x`,
+  livesite changeset ls "Coffee shop"
+  livesite changeset show "Coffee shop" cs_8k2m4q7d1x`,
   },
   workbench: {
     summary: 'read what a person selected in a workbench',

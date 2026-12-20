@@ -1,4 +1,4 @@
-// `pull <doc> [--to <dir>] [--svg]` (docs/specs/015-api/blueprints/cli.md "Pull and push", CLI27): the design and
+// `pull <site> [--to <dir>] [--svg]` (docs/specs/015-api/blueprints/cli.md "Pull and push", CLI27): the design and
 // every tab with its revision, written as a pull file, each tab kept as a read copy; `--svg` adds a drawing per tab.
 
 import { resolveDesign, tabPath, type VerbContext } from '@livesite/agent-verbs';
@@ -19,7 +19,7 @@ import {
 import { readDesignSnapshot } from './snapshot';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
-export type PullInput = { doc: string; to?: string; svg?: boolean; force?: boolean };
+export type PullInput = { site: string; to?: string; svg?: boolean; force?: boolean };
 
 const joinPath = (dir: string, name: string) => `${withoutTrailingSlashes(dir)}/${name}`;
 
@@ -54,7 +54,7 @@ async function refuseUnpushed(path: string, file: PullFile | null, input: PullIn
   const pushable = Object.entries(hashes).some(
     ([id, h]) => recorded[id] === undefined || h.hash !== recorded[id].hash,
   );
-  const drop = `livesite pull ${JSON.stringify(input.doc)} --force`;
+  const drop = `livesite pull ${JSON.stringify(input.site)} --force`;
   throw new CliError({
     exit: EXIT.rejected,
     code: 'unpushed_changes',
@@ -72,7 +72,7 @@ export async function pullDesign(
   ctx: VerbContext,
   input: PullInput,
 ): Promise<{ paths: string[] }> {
-  const resolved = await resolveDesign(ctx.api, input.doc, ctx.host, ctx.log);
+  const resolved = await resolveDesign(ctx.api, input.site, ctx.host, ctx.log);
   if (resolved.shareCode) ctx.useShareCode(resolved.shareCode);
   const { design, tabs, pulled } = await readDesignSnapshot(ctx, resolved.id);
   const dir = input.to ?? io.cwd;

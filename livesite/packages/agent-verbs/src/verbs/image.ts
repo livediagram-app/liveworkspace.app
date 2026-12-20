@@ -11,6 +11,6 @@ export const { imageLs, imageAdd, imageRm } = createImageVerbs(AGENT_PRODUCT);
 export const imageGet = createImageGetVerb({
   cli: AGENT_PRODUCT.cli,
   app: 'livesite.app',
-  word: 'design',
+  word: 'site',
   resolveItem: (ctx, input) => resolveDesign(ctx.api, input, ctx.host, ctx.log),
 });

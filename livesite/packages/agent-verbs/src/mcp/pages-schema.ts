@@ -48,7 +48,8 @@ const orientation = z
 const device = z
   .enum(WIREFRAME_DEVICE_IDS as [WireframeDeviceId, ...WireframeDeviceId[]])
   .describe(
-    'A wireframe page’s device, the page framed as it at its real screen size: iphone (393 x 852), iphone-duo ' +
+    'A wireframe page’s device, the page framed as it at its real screen size: browser for a site’s Desktop ' +
+      'breakpoint, ipad for Tablet, iphone for Phone. iphone (393 x 852), iphone-duo ' +
       '(two iPhone screens on a hinge), android (412 x 915), ipad (820 x 1180), android-tablet (800 x 1280), laptop ' +
       '(1440 x 900), desktop (1920 x 1080), browser (a 1440 x 900 window, its address the page name) or watch (198 x 242).',
   );

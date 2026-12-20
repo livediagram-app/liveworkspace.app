@@ -9,6 +9,7 @@ import {
   VERBS,
 } from '@livesite/agent-verbs';
 import { estimateTokens } from '@livesite/design-views';
+import { itemAsDesign } from '@livesite/agent-verbs/site-words';
 import {
   HELP_RESOURCE_MAX_TOKENS,
   HELP_TOP_MAX_TOKENS,
@@ -29,7 +30,7 @@ describe('help', () => {
       ...Object.keys(COMMAND_ALIASES),
     ])
       expect(named(word), word).toBe(true);
-    expect(text).toContain('design (doc)');
+    expect(text).toMatch(/^ {2}site +ls, view, create/m);
     expect(text).toMatch(
       /\n {2}presence +set, clear\n {2}wait, watch +block until, or stream, comments and changes\n/,
     );
@@ -44,7 +45,7 @@ describe('help', () => {
 
   it("shows a verb's usage, flags, examples and what it prints", () => {
     const view = verbHelp(VERBS.find((v) => v.id === 'tab.view')!);
-    expect(view).toContain('Usage: livesite tab view <doc> [flags]');
+    expect(view).toContain('Usage: livesite tab view <site> [flags]');
     expect(view).toMatch(/^ {2}--budget <n> +Fit the view to about this many tokens/m);
     expect(view).toMatch(/^ {2}--coarse +layout: rows instead of geometry/m);
     expect(view).toContain('  --view <outline|graph|layout|comments|show|find|pages>');
@@ -77,7 +78,7 @@ describe('verb help without a CLI projection', () => {
 describe('help for writes', () => {
   it('shows a rest positional, a short flag, and the edit alias', () => {
     expect(verbHelp(VERBS.find((v) => v.id === 'element.set')!)).toContain(
-      'Usage: livesite element set <doc> <words…> [flags]',
+      'Usage: livesite element set <site> <words…> [flags]',
     );
     expect(verbHelp(VERBS.find((v) => v.id === 'changeset.apply')!)).toContain(
       '  -f, --file <text>  The file to send, or - for stdin',
@@ -93,5 +94,19 @@ describe('export help', () => {
     for (const format of EXPORT_FORMATS) expect(help).toContain(format);
     const example = /export .*--format ([a-z,]+)/.exec(help)![1]!;
     for (const format of example.split(',')) expect(EXPORT_FORMATS).toContain(format);
+  });
+
+  // docs/specs/015-api/cli.md "Principles": "Its words are a site's".
+  it('says site in every level of help', () => {
+    const texts = [
+      topHelp(),
+      ...RESOURCES.map((r) => resourceHelp(r.name)),
+      ...VERBS.map((v) => verbHelp(v)),
+    ];
+    expect(texts.flatMap(itemAsDesign)).toEqual([]);
+    expect(topHelp()).not.toMatch(/<doc>/);
+    expect(verbHelp(VERBS.find((v) => v.id === 'site.view')!)).toContain(
+      'Usage: livesite site view <site>',
+    );
   });
 });

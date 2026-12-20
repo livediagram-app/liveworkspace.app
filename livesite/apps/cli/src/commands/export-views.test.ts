@@ -48,15 +48,15 @@ function host(docs: Record<string, HostDoc>, options: { limited?: number } = {})
       });
     }
     const m = /^\/api\/designs\/([^/]+)(?:\/tabs\/([^/]+)(\/render\.svg)?)?$/.exec(path);
-    const doc = m ? docs[m[1]!] : undefined;
-    if (!m || !doc) return undefined;
-    if (doc.status) return Response.json({ error: 'forbidden' }, { status: doc.status });
+    const site = m ? docs[m[1]!] : undefined;
+    if (!m || !site) return undefined;
+    if (site.status) return Response.json({ error: 'forbidden' }, { status: site.status });
     if (!m[2])
       return Response.json({
         design: {
           id: m[1],
-          name: doc.name,
-          tabs: doc.tabs.map((t, i) => ({
+          name: site.name,
+          tabs: site.tabs.map((t, i) => ({
             id: t.id,
             name: t.name,
             orderIndex: i,
@@ -64,7 +64,7 @@ function host(docs: Record<string, HostDoc>, options: { limited?: number } = {})
           })),
         },
       });
-    const tab = doc.tabs.find((t) => t.id === m[2]);
+    const tab = site.tabs.find((t) => t.id === m[2]);
     if (!tab) return undefined;
     if (m[3]) return new Response(`<svg data-tab="${tab.id}"/>`);
     const { folder: _f, ...plain } = tab;
@@ -92,15 +92,15 @@ const flow: Tab = {
   elements: [square('web', 'Web app'), square('api', 'API', 200), link],
 };
 const docs: Record<string, HostDoc> = {
-  'aaaa0001-doc': {
+  'aaaa0001-site': {
     name: 'Shop',
     tabs: [
       { ...flow, folder: 'Core' },
       { id: 'flow-0002', name: 'Flow', elements: [] },
     ],
   },
-  'bbbb0002-doc': { name: 'Shop', tabs: [] },
-  'cccc0003-doc': { name: 'Notes', tabs: [{ id: 'n1', name: 'N', elements: [] }] },
+  'bbbb0002-site': { name: 'Shop', tabs: [] },
+  'cccc0003-site': { name: 'Notes', tabs: [{ id: 'n1', name: 'N', elements: [] }] },
 };
 
 describe('export --all', () => {
@@ -122,7 +122,7 @@ describe('export --all', () => {
   });
 
   it('writes each tab as SVG, telling apart tabs of one name', async () => {
-    const one = { 'aaaa0001-doc': docs['aaaa0001-doc']! };
+    const one = { 'aaaa0001-site': docs['aaaa0001-site']! };
     const { out } = await cli(
       ['export', '--all', '--to', 'out', '--format', 'svg, svg'],
       host(one),
@@ -137,14 +137,14 @@ describe('export --all', () => {
   it('waits out the rate limit, the host client first, and gives up after three more tries', async () => {
     const patient = await cli(
       ['export', '--all', '--to', 'b'],
-      host({ 'cccc0003-doc': docs['cccc0003-doc']! }, { limited: 2 }),
+      host({ 'cccc0003-site': docs['cccc0003-site']! }, { limited: 2 }),
     );
     expect(patient.code).toBe(0);
     // Two 429s the host client waits out itself (transport.ts); a fourth in a row is export's to wait a minute on.
     expect(patient.io.slept).toEqual([5_000, 15_000]);
     const longer = await cli(
       ['export', '--all', '--to', 'b'],
-      host({ 'cccc0003-doc': docs['cccc0003-doc']! }, { limited: 4 }),
+      host({ 'cccc0003-site': docs['cccc0003-site']! }, { limited: 4 }),
     );
     expect(longer.code).toBe(0);
     expect(longer.io.slept).toEqual([5_000, 15_000, 30_000, EXPORT_RATE_RETRY_MS]);
@@ -156,8 +156,8 @@ describe('export --all', () => {
       ['export', '--all', '--to', 'b'],
       host({
         ...docs,
-        'dddd0004-doc': { name: 'Locked', tabs: [], status: 403 },
-        'eeee0005-doc': { name: 'Also locked', tabs: [], status: 403 },
+        'dddd0004-site': { name: 'Locked', tabs: [], status: 403 },
+        'eeee0005-site': { name: 'Also locked', tabs: [], status: 403 },
       }),
     );
     expect(code).toBe(4);
@@ -180,7 +180,7 @@ describe('a pull file read offline', () => {
     schemaVersion: 1,
     exportedAt: NOW,
     design: {
-      id: 'aaaa0001-doc',
+      id: 'aaaa0001-site',
       name: 'Shop',
       tabs: [flow, { id: 'other-01', name: 'Other', elements: [] }],
     },
@@ -276,7 +276,7 @@ describe('a pull file read offline', () => {
     const write = await offline(['element', 'rm', 'shop.livesite.json', 'web']);
     expect([write.code, write.err]).toEqual([
       2,
-      expect.stringContaining('is a pull file: only design view, tab ls and tab view read it'),
+      expect.stringContaining('is a pull file: only site view, tab ls and tab view read it'),
     ]);
   });
 

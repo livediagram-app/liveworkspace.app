@@ -37,12 +37,12 @@ describe('component ls', () => {
       [`${DESIGN}?view=components&door=cli&budget=50&json=1`]: { components: [] },
     });
     const ctx = contextOf(api);
-    const text = await componentLs.run!(ctx, componentLs.input.parse({ doc: 'Auth flow' }));
+    const text = await componentLs.run!(ctx, componentLs.input.parse({ site: 'Auth flow' }));
     expect(componentLs.text!(text)).toEqual(['component nav "Nav bar"']);
     expect(componentLs.json!(text)).toEqual({ text: 'component nav "Nav bar"' });
     const json = await componentLs.run!(
       ctx,
-      componentLs.input.parse({ doc: 'Auth flow', budget: '50', json: true }),
+      componentLs.input.parse({ site: 'Auth flow', budget: '50', json: true }),
     );
     expect(componentLs.json!(json)).toEqual({ components: [] });
     expect(componentLs.text!(json)).toEqual(['{"components":[]}']);
@@ -73,7 +73,7 @@ describe('component make', () => {
     const ctx = contextOf(api, [], [], { copies: memoryCopies() });
     const out = await componentMake.run!(
       ctx,
-      componentMake.input.parse({ doc: 'Auth flow', refs: ['a'], name: 'Card', summary: 'Card' }),
+      componentMake.input.parse({ site: 'Auth flow', refs: ['a'], name: 'Card', summary: 'Card' }),
     );
     expect(out).toMatchObject({
       component: { id: 'card', name: 'Card', width: 120, height: 60, elements: 1 },
@@ -96,7 +96,7 @@ describe('component make', () => {
     const { api, requests } = routes();
     const out = await componentMake.run!(
       contextOf(api),
-      componentMake.input.parse({ doc: 'Auth flow', refs: ['a', 'b'] }),
+      componentMake.input.parse({ site: 'Auth flow', refs: ['a', 'b'] }),
     ).catch((e: unknown) => e);
     // Component 2 has no route for its PUT, so the store refuses: no changeset is sent.
     expect(out).toBeInstanceOf(VerbRefusal);
@@ -110,7 +110,7 @@ describe('component make', () => {
     const err = await refusal(
       componentMake.run!(
         ctx,
-        componentMake.input.parse({ doc: 'Auth flow', refs: ['a'], name: 'Card' }),
+        componentMake.input.parse({ site: 'Auth flow', refs: ['a'], name: 'Card' }),
       ),
     );
     expect(err).toBeInstanceOf(Error);
@@ -125,7 +125,7 @@ describe('component make', () => {
       await refusal(
         componentMake.run!(
           contextOf(api),
-          componentMake.input.parse({ doc: 'Auth flow', refs: ['zz'] }),
+          componentMake.input.parse({ site: 'Auth flow', refs: ['zz'] }),
         ),
       ),
     ).toMatchObject({ code: 'target_not_found', hint: expect.stringMatching(/tab view/) });
@@ -134,7 +134,7 @@ describe('component make', () => {
       await refusal(
         componentMake.run!(
           contextOf(bare),
-          componentMake.input.parse({ doc: 'Auth flow', refs: ['a'] }),
+          componentMake.input.parse({ site: 'Auth flow', refs: ['a'] }),
         ),
       ),
     ).toMatchObject({ message: 'the tab read carried no revision' });
@@ -144,7 +144,7 @@ describe('component make', () => {
     const { api } = routes(() => Response.json({ ...written, changeset: null }));
     const out = await componentMake.run!(
       contextOf(api),
-      componentMake.input.parse({ doc: 'Auth flow', refs: ['a'], name: 'Card' }),
+      componentMake.input.parse({ site: 'Auth flow', refs: ['a'], name: 'Card' }),
     );
     expect(out.changeset).toBeNull();
   });
@@ -187,7 +187,12 @@ describe('component set', () => {
     const ctx = contextOf(api, [], [], { readInput: async (p) => files[p]! });
     const renamed = await componentSet.run!(
       ctx,
-      componentSet.input.parse({ doc: 'Auth flow', component: 'nav', name: 'Top', archived: true }),
+      componentSet.input.parse({
+        site: 'Auth flow',
+        component: 'nav',
+        name: 'Top',
+        archived: true,
+      }),
     );
     expect(componentSet.text!(renamed)).toEqual([
       'component nav "Top" 120x60 archived · 1 element',
@@ -196,7 +201,7 @@ describe('component set', () => {
     await componentSet.run!(
       ctx,
       componentSet.input.parse({
-        doc: 'Auth flow',
+        site: 'Auth flow',
         component: 'NAV BAR',
         restore: true,
         patch: 'patch.json',
@@ -213,14 +218,14 @@ describe('component set', () => {
     const ctx = contextOf(api, [], []);
     const set = await componentSet.run!(
       ctx,
-      componentSet.input.parse({ doc: 'Auth flow', component: 'nav-', name: 'Side' }),
+      componentSet.input.parse({ site: 'Auth flow', component: 'nav-', name: 'Side' }),
     );
     expect(set).toMatchObject({ id: 'side', name: 'Side' });
     // A unique id prefix names its main.
     expect(
       await componentSet.run!(
         ctx,
-        componentSet.input.parse({ doc: 'Auth flow', component: 'si', name: 'S' }),
+        componentSet.input.parse({ site: 'Auth flow', component: 'si', name: 'S' }),
       ),
     ).toMatchObject({ id: 'side' });
     // Two mains of one name are refused as ambiguous, the prefixes aside.
@@ -228,7 +233,7 @@ describe('component set', () => {
       await refusal(
         componentSet.run!(
           ctx,
-          componentSet.input.parse({ doc: 'Auth flow', component: 'CARD', name: 'x' }),
+          componentSet.input.parse({ site: 'Auth flow', component: 'CARD', name: 'x' }),
         ),
       ),
     ).toMatchObject({ code: 'target_ambiguous', lines: ['card "Card"', 'dup "card"'] });
@@ -242,7 +247,7 @@ describe('component set', () => {
         componentSet.run!(
           ctx,
           componentSet.input.parse({
-            doc: 'Auth flow',
+            site: 'Auth flow',
             component: 'nav',
             archived: true,
             restore: true,
@@ -261,7 +266,7 @@ describe('component set', () => {
     const { api } = routes();
     const ctx = contextOf(api, [], [], { readInput: async (p) => files[p]! });
     const set = (input: Record<string, unknown>) =>
-      refusal(componentSet.run!(ctx, componentSet.input.parse({ doc: 'Auth flow', ...input })));
+      refusal(componentSet.run!(ctx, componentSet.input.parse({ site: 'Auth flow', ...input })));
     expect(await set({ component: 'zz', name: 'x' })).toMatchObject({
       status: 404,
       code: 'target_not_found',
@@ -297,7 +302,7 @@ describe('component set', () => {
       await refusal(
         componentSet.run!(
           contextOf(api),
-          componentSet.input.parse({ doc: 'Auth flow', component: 'nav', name: 'x' }),
+          componentSet.input.parse({ site: 'Auth flow', component: 'nav', name: 'x' }),
         ),
       ),
     ).toMatchObject({ status: 400, message: 'invalid patch' });

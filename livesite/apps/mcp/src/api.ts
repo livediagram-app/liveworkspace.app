@@ -72,7 +72,7 @@ export function apiJson<T>(
   return clientFor(env, token).json<T>(path, init);
 }
 
-// A text answer (a design view, docs/specs/024-agents/design-views.md) with its ETag, failing exactly
+// A text answer (a site view, docs/specs/024-agents/design-views.md) with its ETag, failing exactly
 // as apiJson does.
 export async function apiText(
   env: Env,

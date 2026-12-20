@@ -86,7 +86,7 @@ export async function reportApiFailure(
 ): Promise<void> {
   if (telemetryOffReason(sink.io, config)) return;
   // errorTypeToken, as the mcp builds it, so a long verb is clipped to the ingest's type limit, never refused there.
-  // The dotted verb id is one part (`design.ls` → DesignLs).
+  // The dotted verb id is one part (`site.ls` → SiteLs).
   const verb = pascalToken(verbId);
   if (err instanceof ApiError && err.status >= 500)
     await report('Error', 'Api', errorTypeToken(`Http${err.status}`, verb), sink);

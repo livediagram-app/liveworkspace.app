@@ -160,7 +160,7 @@ describe('wait --for change', () => {
     op(io, { kind: 'design-meta', name: 'Shop v2', tabs: [] });
     await io.advance(WAIT_SETTLE_MS);
     expect(await exit).toBe(0);
-    expect(io.out()).toBe('design "Shop v2" changed\n');
+    expect(io.out()).toBe('site "Shop v2" changed\n');
   });
 });
 
@@ -188,7 +188,7 @@ describe('wait endings', () => {
     op(second.io, changed());
     second.io.sockets[0]!.drop(DESIGN_TRASHED_CLOSE);
     expect(await second.exit).toBe(3);
-    expect(second.io.err()).toContain('the design was moved to the Trash');
+    expect(second.io.err()).toContain('the site was moved to the Trash');
   });
 
   it('says how to see what was missed after a reconnect', async () => {
@@ -264,7 +264,7 @@ describe('watch', () => {
       'changeset cs_1 by Webber: "add" (+1 ~0 -0)',
       'tab "Other" changed',
       'tab "fresh" changed',
-      'design renamed "Shop v2"',
+      'site renamed "Shop v2"',
       'tab "Other" removed',
       '',
     ]);

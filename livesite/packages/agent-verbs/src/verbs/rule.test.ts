@@ -113,7 +113,7 @@ describe('the rule tools and verbs', () => {
   it('list the rules, each in the words this product’s kinds give it', async () => {
     const { client } = api();
     const ls = verbById('rule.ls')!;
-    const out = await ls.run!(contextOf(client), { doc: DOC_A });
+    const out = await ls.run!(contextOf(client), { site: DOC_A });
     expect(ls.text!(out)[0]).toContain(`"Tell the owner": When ${KINDS.trigger(OWN)!.name}`);
     expect(out).toMatchObject({ tabs: [{ id: 't1', name: 'Overview' }], people: ['Ana Costa'] });
   });
@@ -151,12 +151,12 @@ describe('the rule tools and verbs', () => {
 
   it('refuse in this product’s words', async () => {
     const cases: [string, number, string][] = [
-      ['automations_need_editor', 403, 'an Editor of the whole design'],
+      ['automations_need_editor', 403, 'an Editor of the whole site'],
       ['read_only_token', 403, 'this token is read-only'],
       ['automation_needs_a_person', 403, 'leave the revert_snapshot step out'],
-      ['automation_rules_full', 409, 'the design holds 50, the most one can'],
+      ['automation_rules_full', 409, 'the site holds 50, the most one can'],
       ['automation_runs_used', 429, 'automation runs for this month are used'],
-      ['automation_budget_spent', 429, 'the design has made its 1,000 runs today'],
+      ['automation_budget_spent', 429, 'the site has made its 1,000 runs today'],
     ];
     for (const [error, status, words] of cases) {
       const { client } = api({ error, status });

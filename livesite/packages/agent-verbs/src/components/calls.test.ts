@@ -81,7 +81,7 @@ describe('storeComponent and patchComponent', () => {
       message: 'The api refused it (bad_request).',
     });
     expect(await refusedWith(404, { error: 'not_found' }, false)).toMatchObject({
-      message: expect.stringMatching(/^The api refused it: no such design/),
+      message: expect.stringMatching(/^The api refused it: no such site/),
     });
     const notJson = fakeApi({ [`${LIBRARY}/nav`]: () => new Response('nope', { status: 400 }) });
     expect(await patchComponent(notJson, DOC_A, 'nav', {})).toMatchObject({ code: 'http_400' });
