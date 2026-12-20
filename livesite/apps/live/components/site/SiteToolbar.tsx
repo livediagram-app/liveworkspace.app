@@ -1,7 +1,8 @@
 'use client';
 // A site tab's toolbar (docs/specs/004-interface-design/site-editor.md "Chrome"): in the palette's place at the top of
 // the canvas, the same card, the same 36px controls. Pages, Sections and Theme open their panels; Shuffle draws a new
-// look; the frames switch shows or hides Tablet (on a phone, it picks the one frame drawn). Design opens the selected
+// look; the frames switch shows or hides Tablet (on a phone, one button steps through the width drawn, and Shuffle
+// lives in Remix the Look). Design opens the selected
 // thing's settings on a phone, where there is no room for the panel beside the canvas.
 import { useRef, type ReactNode } from 'react';
 import {
@@ -42,6 +43,12 @@ const FRAME_LABELS: Record<Breakpoint, string> = {
   phone: 'Phone',
 };
 
+const NEXT_FRAME: Record<Breakpoint, Breakpoint> = {
+  phone: 'desktop',
+  desktop: 'tablet',
+  tablet: 'phone',
+};
+
 export function SiteToolbar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) {
   const leadingRef = useRef<HTMLDivElement>(null);
   const phone = useIsMobileViewport();
@@ -51,6 +58,7 @@ export function SiteToolbar({ hidden, leading }: { hidden: boolean; leading?: Re
   const breakpoint = useSiteEditor((s) => s.breakpoint);
   const selection = useSiteEditor((s) => s.selection);
   const shuffle = useShuffle();
+  const CurrentFrame = FRAME_ICONS[breakpoint];
   const toggle = (p: SitePanel) => setSiteEditor({ panel: panel === p ? null : p, insertAt: null });
   return (
     <div
@@ -94,29 +102,25 @@ export function SiteToolbar({ hidden, leading }: { hidden: boolean; leading?: Re
                 pressed={panel === 'theme' || panel === 'remix'}
                 onClick={() => toggle(phone ? 'remix' : 'theme')}
               />
-              <ToolButton
-                label="Shuffle"
-                description="Try a fresh look, keeping what you have locked. Undo brings the last one back."
-                icon={<ShuffleIcon />}
-                onClick={shuffle}
-              />
+              {phone ? null : (
+                <ToolButton
+                  label="Shuffle"
+                  description="Try a fresh look, keeping what you have locked. Undo brings the last one back."
+                  icon={<ShuffleIcon />}
+                  onClick={shuffle}
+                />
+              )}
             </>
           ) : null}
           <span className={TOOLBAR_DIVIDER} aria-hidden />
           {phone ? (
-            (['desktop', 'tablet', 'phone'] as const).map((bp) => {
-              const Icon = FRAME_ICONS[bp];
-              return (
-                <ToolButton
-                  key={bp}
-                  label={FRAME_LABELS[bp]}
-                  description={`Show and edit the page at ${FRAME_LABELS[bp]} width.`}
-                  icon={<Icon />}
-                  pressed={breakpoint === bp}
-                  onClick={() => setSiteEditor({ breakpoint: bp })}
-                />
-              );
-            })
+            // One button on a phone, where there is no room for three: it shows the width drawn and steps to the next.
+            <ToolButton
+              label={`${FRAME_LABELS[breakpoint]} Width`}
+              description={`Showing the page at ${FRAME_LABELS[breakpoint]} width. Press for ${FRAME_LABELS[NEXT_FRAME[breakpoint]]}.`}
+              icon={<CurrentFrame />}
+              onClick={() => setSiteEditor({ breakpoint: NEXT_FRAME[breakpoint] })}
+            />
           ) : (
             <ToolButton
               label={tablet ? 'Hide Tablet' : 'Show Tablet'}

@@ -6,6 +6,8 @@ import {
   contrastRatio,
   dropRedundant,
   fixContrast,
+  compactNodeCss,
+  sectionCss,
   fixPalette,
   makeHomePage,
   overriddenKeys,
@@ -204,6 +206,21 @@ describe('Shuffle and Remix', () => {
       expect(palettePasses(next.palette)).toBe(true);
     }
   });
+  it('never greys the page to fit a locked mid-tone accent', () => {
+    const blue = { ...theme, palette: { ...theme.palette, accent: '#6b96ff' } };
+    for (let seed = 1; seed < 40; seed++) {
+      const next = shuffleTheme(blue, {}, seed);
+      expect(next.palette.accent).toBe('#6b96ff');
+      const ratio = contrastRatio(next.palette.text, next.palette.background);
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+      expect(palettePasses(next.palette)).toBe(true);
+    }
+    // A light page that cannot carry it keeps its background and shows the failing pair.
+    const kept = fixPalette({ ...blue.palette, background: '#ffffff', text: '#141414' }, [
+      'accent',
+    ]);
+    expect(kept.background).toBe('#ffffff');
+  });
   it('keeps what the chips keep', () => {
     const next = shuffleTheme(theme, { type: true, shape: true }, 7);
     expect(next.type).toEqual(theme.type);
@@ -251,5 +268,28 @@ describe('From a Photo', () => {
   });
   it('gives null for a picture with nothing opaque', () => {
     expect(paletteFromPixels([0, 0, 0, 0], defaultSiteTheme().palette)).toBeNull();
+  });
+});
+
+describe('page CSS', () => {
+  it('writes a repeated block once and keeps overrides after every base rule, wider first', () => {
+    const css = [
+      '.n-a{gap:8px}',
+      '@container ls-page (max-width: 639px){.n-a{gap:4px}}',
+      '.n-b{gap:8px}',
+      '@container ls-page (max-width: 1023px){.n-b{gap:6px}}',
+    ].join('\n');
+    expect(compactNodeCss(css)).toBe(
+      '.n-a,.n-b{gap:8px}\n@container ls-page (max-width: 1023px){.n-b{gap:6px}}\n@container ls-page (max-width: 639px){.n-a{gap:4px}}',
+    );
+  });
+  it('keeps a nowrap text on one line', () => {
+    const css = sectionCss({
+      id: 's',
+      type: 'section',
+      props: {},
+      children: [{ id: 'p', type: 'text', props: { text: '£5.20', nowrap: true } }],
+    });
+    expect(css).toContain('white-space:nowrap');
   });
 });

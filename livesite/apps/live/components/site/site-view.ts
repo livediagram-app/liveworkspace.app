@@ -39,7 +39,9 @@ export function useSiteView() {
       const rect = main?.current?.getBoundingClientRect();
       if (!row || !rect || !setZoom || !setOffset) return;
       const width = row.offsetWidth;
-      const zoom = Math.max(0.08, Math.min(1, (rect.width - PAD * 2) / width));
+      // A phone's canvas gives the one frame nearly its whole width.
+      const pad = rect.width < 640 ? 12 : PAD;
+      const zoom = Math.max(0.08, Math.min(1, (rect.width - pad * 2) / width));
       setZoom(zoom);
       setOffset({
         x: offsetFor((rect.width - width * zoom) / 2, rect.width / 2, zoom, row.offsetLeft),

@@ -199,6 +199,10 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
         }
       if (p.textAlign) out['text-align'] = p.textAlign === 'center' ? 'center' : p.textAlign;
       if (p.measure) out['max-width'] = `${p.measure}ch`;
+      if (p.nowrap) {
+        out['white-space'] = 'nowrap';
+        out['flex-shrink'] = '0';
+      }
       if (p.textAlign === 'center' && p.measure) out['margin-inline'] = 'auto';
       boxDecls(p, bp, out, 'leaf');
       break;

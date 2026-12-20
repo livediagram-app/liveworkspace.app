@@ -95,6 +95,7 @@ export function parseProps(v: unknown): NodeProps {
   set('textStyle', oneOf(TEXT_STYLES, v.textStyle));
   set('textAlign', oneOf(['start', 'center', 'end'] as const, v.textAlign));
   set('measure', num(v.measure, 10, 120));
+  if (typeof v.nowrap === 'boolean') out.nowrap = v.nowrap;
   set('variant', oneOf(['primary', 'secondary', 'ghost'] as const, v.variant));
   set('link', parseLink(v.link));
   set('src', str(v.src, 200_000));

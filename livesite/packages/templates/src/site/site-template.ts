@@ -61,7 +61,7 @@ export const pageLink = (key: string): SiteLink => ({ kind: 'page', pageId: `@${
 
 /** Links in content that name a page key, pointed at the built page's id. */
 function relink<T>(value: T, ids: Map<string, string>): T {
-  if (Array.isArray(value)) return value.map((v) => relink(v, ids)) as T;
+  if (Array.isArray(value)) return (value as unknown[]).map((v) => relink(v, ids)) as T;
   if (!value || typeof value !== 'object') return value;
   const o = value as Record<string, unknown>;
   if (o.kind === 'page' && typeof o.pageId === 'string' && o.pageId.startsWith('@')) {

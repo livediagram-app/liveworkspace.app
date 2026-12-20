@@ -4,6 +4,7 @@
 // pressing a row brings its frames into view and opens its settings: title, address (checked as it is typed), search
 // description, Make Home Page, Duplicate and Delete. Rows reorder by drag or by Move Up and Move Down, which is also
 // the navigation's order. Add Page names a page and suggests its address.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import {
   lucideArrowDown,
@@ -32,6 +33,7 @@ import {
   updatePage,
   type Site,
   type SitePage,
+  siteId,
 } from '@livesite/design/site';
 import { track } from '@/lib/telemetry';
 import { setSiteEditor, useSiteEditor } from './site-editor-store';
@@ -82,14 +84,12 @@ export function SitePagesPanel() {
                 onDone={(title) => {
                   setAdding(false);
                   if (!title) return;
-                  let id: string | null = null;
-                  commit((s) => {
-                    const out = addPage(s, title);
-                    id = out.pageId;
-                    return out.site;
-                  });
+                  // Named before the commit, so the new page is gone to without reading the updater's result.
+                  const id = siteId('p');
+                  const full = site.pages.length >= SITE_LIMITS.pages;
+                  commit((s) => addPage(s, title, [], id).site);
                   track('Element', 'Added', 'SitePage');
-                  if (id) go(id);
+                  if (!full) go(id);
                 }}
               />
             ) : (
@@ -254,7 +254,7 @@ function PageSettings({
             const title = e.currentTarget.value.trim();
             if (title && title !== page.title) commit((s) => updatePage(s, page.id, { title }));
           }}
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          onKeyDown={(e) => !isComposingKey(e) && e.key === 'Enter' && e.currentTarget.blur()}
         />
       </label>
       <label className="block">
@@ -270,6 +270,7 @@ function PageSettings({
           onChange={(e) => setRoute(e.currentTarget.value)}
           onBlur={saveRoute}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') e.currentTarget.blur();
             if (e.key === 'Escape') setRoute(page.route);
           }}
@@ -378,7 +379,7 @@ function AddPageForm({ site, onDone }: { site: Site; onDone: (title: string | nu
         value={title}
         maxLength={SITE_LIMITS.titleLength}
         onChange={(e) => setTitle(e.currentTarget.value)}
-        onKeyDown={(e) => e.key === 'Escape' && onDone(null)}
+        onKeyDown={(e) => !isComposingKey(e) && e.key === 'Escape' && onDone(null)}
       />
       <div className="flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate font-mono text-xs text-slate-500">{route}</span>

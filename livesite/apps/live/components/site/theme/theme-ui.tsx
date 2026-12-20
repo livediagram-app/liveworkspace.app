@@ -11,7 +11,7 @@ const KEEP_HINTS: Record<string, string> = {
   colours: 'Keep the palette as it is',
   shape: 'Keep the corners and motion as they are',
   layout:
-    'Keep each section in its design; unpressed, Shuffle moves sections to other designs of their kind',
+    'Keep each section in its layout; unpressed, Shuffle moves sections to other layouts of their kind',
 };
 
 /** Type, Colours, Shape and Layout, each pressed to keep that part. Remembered in this browser. */

@@ -6,6 +6,7 @@ import {
   SITE_ICON_IDS,
   THEME_PRESETS,
   checkRoutes,
+  renderSitePage,
   type SectionKind,
 } from '@livesite/design/site';
 import {
@@ -82,6 +83,19 @@ describe('site templates', () => {
       for (const s of allSections(t)) {
         const [kind, name] = s.variant.split('.');
         expect(VARIANTS[kind!], s.variant).toContain(name);
+      }
+    });
+
+    it('renders each page with one h1 and within the 60 KB page budget (HTML and CSS)', () => {
+      const site = buildSiteFromTemplate(t);
+      for (const page of site.pages) {
+        const out = renderSitePage(site, page.id);
+        expect((out.html.match(/<h1[\s>]/g) ?? []).length, page.route).toBeLessThanOrEqual(1);
+        const kb =
+          (new TextEncoder().encode(out.html).length + new TextEncoder().encode(out.css).length) /
+          1024;
+        // 54 here leaves room under the 60 KB budget for the self-hosted font CSS the static build adds.
+        expect(kb, `${t.id} ${page.route}`).toBeLessThan(54);
       }
     });
 

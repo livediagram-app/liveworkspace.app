@@ -60,7 +60,7 @@ function useWidth(ref: React.RefObject<HTMLElement | null>): number {
   return width;
 }
 
-export function TemplatePreview({ template }: { template: SiteTemplate }) {
+export function SiteTemplatePreview({ template }: { template: SiteTemplate }) {
   const box = useRef<HTMLDivElement>(null);
   const near = useNearView(box);
   const width = useWidth(box);

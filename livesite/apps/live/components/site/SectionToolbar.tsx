@@ -64,10 +64,13 @@ export function SectionToolbar({
       onPointerDown={(e) => e.stopPropagation()}
     >
       <div className="mb-1.5 flex items-center gap-2">
-        <span className="rounded-md bg-cyan-700 px-2 py-1 text-xs font-semibold text-white shadow-sm">
-          {kindLabel(section.kind)}
-          {variant ? <span className="font-normal opacity-80"> · {variant.label}</span> : null}
-        </span>
+        {/* The Phone frame is narrower than the name and the toolbar together: the toolbar alone there. */}
+        {frame === 'phone' ? null : (
+          <span className="rounded-md bg-cyan-700 px-2 py-1 text-xs font-semibold text-white shadow-sm">
+            {kindLabel(section.kind)}
+            {variant ? <span className="font-normal opacity-80"> · {variant.label}</span> : null}
+          </span>
+        )}
         <div role="toolbar" aria-label="Section" className={TOOLBAR_CARD}>
           {chrome ? null : (
             <>

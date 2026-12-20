@@ -6,7 +6,6 @@ import { fixPalette } from './contrast';
 import { THEME_PRESETS } from './presets';
 import {
   THEME_SHAPES,
-  type PaletteRole,
   type SiteTheme,
   type ThemeMotion,
   type ThemePalette,
@@ -114,7 +113,12 @@ export function generatePalette(r: () => number, base?: Partial<ThemePalette>): 
   // Locked roles steer the rest: a locked background sets light or dark, a locked accent sets the hue.
   const lockedBg = base?.background ? hexToOklch(base.background) : null;
   const lockedAccent = base?.accent ? hexToOklch(base.accent) : null;
-  const dark = lockedBg ? lockedBg.l < 0.5 : r() < 0.22;
+  // A locked accent too light to read on a light page (under 3:1 on near-white) makes the page dark.
+  const accentNeedsDark =
+    !!base?.accent &&
+    contrastRatio(base.accent, '#fbfbfb') < 3 &&
+    contrastRatio(base.accent, '#151515') >= 3;
+  const dark = lockedBg ? lockedBg.l < 0.5 : accentNeedsDark || r() < 0.22;
   const hue = lockedAccent?.h ?? lockedBg?.h ?? r() * 360;
   const accentHue = lockedAccent
     ? lockedAccent.h
@@ -137,7 +141,7 @@ export function generatePalette(r: () => number, base?: Partial<ThemePalette>): 
         accent: oklchToHex({ l: 0.48 + r() * 0.1, c: 0.12 + r() * 0.07, h: accentHue }),
         'accent-ink': '#ffffff',
       };
-  const out = { ...p, ...base } as ThemePalette;
+  const out: ThemePalette = { ...p, ...base };
   // The ink on the accent is whichever of near-white and near-black reads better on it, unless kept.
   if (!base?.['accent-ink']) {
     const light = oklchToHex({ l: 0.985, c: 0.01, h: accentHue });
@@ -171,7 +175,7 @@ export function shuffleTheme(theme: SiteTheme, keep: ShuffleKeep, seed: number):
           ).theme.palette,
         }
       : generatePalette(r, base);
-    palette = fixPalette(palette, locks as PaletteRole[]);
+    palette = fixPalette(palette, locks);
   }
   let shape = theme.shape;
   let motion: ThemeMotion = theme.motion;

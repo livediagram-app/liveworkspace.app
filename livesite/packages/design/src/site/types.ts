@@ -213,6 +213,8 @@ export type NodeProps = {
   textAlign?: 'start' | 'center' | 'end';
   /** Longest line, in characters (a readable measure). */
   measure?: number;
+  /** Kept on one line, never broken (a price, a date, a short label beside a title). */
+  nowrap?: boolean;
   // Button
   variant?: 'primary' | 'secondary' | 'ghost';
   link?: SiteLink;
