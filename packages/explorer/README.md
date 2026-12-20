@@ -311,7 +311,8 @@ Explorer words (`teamErrorMessage`). One client, `data/teams.ts`; no host writes
   the address as `tab`. People: Invite by Email (`InviteComposer.tsx`, one or many addresses as chips), the Everyone,
   Admins, Members and Pending chips with Find a person, the member table and Waiting to Join (`PeopleList.tsx`:
   Resend, Withdraw, Invite Again, Remove), and the side cards (`TeamSideCards.tsx`: Invite Link, Plan, What Each
-  Role Can Do, Leave Team). The sums and words are pure (`teams/page/people.ts`). Library: `ItemsPane` draws the
+  Role Can Do, Leave Team). No width cap: on a wide pane the member rows and Waiting to Join stand in columns by the
+  Trash's rule (`ui/classes.ts`'s `ROW_COLUMNS`, the list its own size container). The sums and words are pure (`teams/page/people.ts`). Library: `ItemsPane` draws the
   list under a toolbar of kind chips and Sort (`explorer/team/`). Actions and their questions are one hook,
   `teams/useTeamActions.tsx`.
 - **The last-admin rule** shapes the People tab as the server keeps it (`teams/rules.ts`): the only joined admin's
