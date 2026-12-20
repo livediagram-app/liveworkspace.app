@@ -26,7 +26,9 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 - The page's header and footer are the site's: drawn on every page, edited once.
 - Zoom, pan, Fit and live cursors are the canvas's as on every tab. Comments are on sections
   ([Comments on a section](../030-site/section-comments.md)). Fit frames the current page's row,
-  wherever it is asked for: the zoom menu, Shift+1, the command palette's Fit to Screen and the split view's seam.
+  wherever it is asked for: the zoom menu, Shift+1, the command palette's Fit to Screen and the split view's seam,
+  and on first open. Fit and choosing a page leave the page's title and its frames' labels clear of the floating top
+  chrome (the toolbar, the corner cards and a standing tray under the toolbar), measured as drawn (`topClearance`).
 - Export draws the site's pages, not the canvas: each page at Desktop, Tablet or Phone as PNG or PDF, the same render
   the frames draw ([Exporting a site](../020-import-export/site-export.md)).
 - Performance: a frame patches only the sections whose HTML changed; a section's render is cached on its object, so

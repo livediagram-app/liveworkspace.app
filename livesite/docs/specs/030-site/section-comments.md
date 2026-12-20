@@ -60,13 +60,18 @@ come back (an Undo), the thread is on it again.
 ## On the canvas
 
 - **The pin.** A section with an open thread has a pin at its top right corner, straddling the frame's edge so it
-  covers none of the page, in every breakpoint frame the page is drawn in. It is drawn at screen size whatever the
+  covers none of the page, in every breakpoint frame the page is drawn in. On a phone, where the one frame fills the
+  screen, it sits just inside the frame's edge instead. It is drawn at screen size whatever the
   zoom (28 px, a 44 px target on a touch screen): a speech bubble in the latest commenter's colour with their
   initials, and the thread's count in a chip when it holds more than one comment. Its name says it ("3 comments on
   Hero, latest from Sam"). A resolved thread has no pin, as an element's resolved thread has no indicator. Pins in
   one frame never overlap: a pin keeps at least its own height below the one before it.
 - **The pin opens the thread**, anchored beside the pin pressed, and pressing it again closes it. The pin of the open
-  thread is lifted (a ring in the selection's colour).
+  thread is lifted (a ring in the selection's colour). The popover never sits under the floating top chrome: its top
+  is at least the chrome's bottom (`topClearance`), and a guest's name tray yields its place under the toolbar while a
+  thread or the section menu is open. Opening a thread from the panel, the Inbox or a link leaves a section already
+  between the chrome and the canvas's middle where it is; any other comes to just under the chrome
+  (`sectionShift`).
 - **The section toolbar** ([Site editor](../004-interface-design/site-editor.md#sections)) has **Comment** (with the
   open thread's count) for an Editor, after Delete's divider. A Participant's toolbar holds **Comment** alone; a
   Viewer has no toolbar.
