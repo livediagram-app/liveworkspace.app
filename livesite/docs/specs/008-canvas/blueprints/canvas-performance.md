@@ -37,13 +37,12 @@ Derived from [Canvas performance](../canvas-performance.md). The measurements it
 | `../packages/workbench/src/lib/png-encode.ts`                          | `encodePngRgba`: a synchronous stored PNG, for pictures the editor makes itself                                                                                                                                                                                                                    |
 | `apps/live/hooks/canvas/useCanvasPinchZoom.ts`                         | Touch pinch: one view change a frame (`flushPinch`), the wrapper measured at the start, `pinchOffset`                                                                                                                                                                                              |
 | `../packages/e2e-kit/src/perf/interactive.ts`                          | `interactiveMs`: the open row's quiet-window rule over long tasks and long frames (pure)                                                                                                                                                                                                           |
-| `apps/live/e2e/perf/reference-board.ts`                                | `buildReferenceBoard(seed, count)`                                                                                                                                                                                                                                                                 |
+| `apps/live/components/canvas/reference-board.ts`                       | `buildReferenceBoard(seed, count)`                                                                                                                                                                                                                                                                 |
 | `../packages/e2e-kit/src/perf/budget.ts`                               | `evaluateBudget`, `budgetTable`, `medianOfRuns` and the budget constants, over the tabs each editor names (pure, shared)                                                                                                                                                                           |
 | `../packages/e2e-kit/src/perf/calibrate.ts`                            | `benchmarkInPage`, `calibratedThrottle`, `REFERENCE_BENCH_MS`, `TARGET_SLOWDOWN`                                                                                                                                                                                                                   |
 | `../packages/e2e-kit/src/perf/trace-tasks.ts`                          | `mainThreadTasks`: the renderer main thread's task durations from a trace                                                                                                                                                                                                                          |
 | `../packages/e2e-kit/src/perf/canvas-probe.ts`                         | `runCanvasProbe`: calibrates, opens the board in fresh contexts, writes the report (shared)                                                                                                                                                                                                        |
 | `../packages/e2e-kit/src/perf/canvas-gestures.ts`                      | `measureZoom`: the still board and each gesture, untraced runs and one traced (shared)                                                                                                                                                                                                             |
-| `apps/live/e2e/perf/canvas.perf.ts`                                    | The probe's binding: the tabs, seed, sign-in, editor path and canvas chrome it hands `runCanvasProbe`                                                                                                                                                                                              |
 | `../packages/workbench/src/components/canvas/PageTitleBar.tsx`         | The page's title bar: near-opaque, no backdrop filter                                                                                                                                                                                                                                              |
 | `../packages/workbench/src/components/canvas/EmptyPageInvite.tsx`      | The empty page's invite: near-opaque, no backdrop filter                                                                                                                                                                                                                                           |
 | `../packages/workbench/src/lib/tab-style-ease.ts`                      | `BUSY_CANVAS_ELEMENTS`, `canvasIsBusy(count)` (shared by every editor): when a Tab Style change eases the canvas only                                                                                                                                                                              |
@@ -293,7 +292,7 @@ queryElementGrid(grid, arrowBounds))`. `arrowViewPropsEqual` compares `frame` wi
   every drop alike (the toolbar renders on each one). The observer reports a size change after the frame's layout,
   before its paint, so the box is never drawn at a stale width. The snapped width is a `min-width`, not a `width`:
   content that grows in a commit (a strip's names coming back) widens its box in that same layout, so nothing that
-  reads the page before the observer runs (a layout effect, a script, the top-row sweep in `editor-header-fit.spec.ts`)
+  reads the page before the observer runs (a layout effect, a script, the top-row sweep of an e2e spec)
   finds the content hanging off one side of a box still at the old width. Only the rounding up waits for the observer.
 - `useEdgeAwarePlacement` (`packages/workbench/src/hooks/canvas/useEdgeAwarePlacement.ts`) places in the next
   animation frame under `flushSync`, never in its layout effect (Work Tracker 911), so neither a press's nor a drop's
@@ -411,10 +410,8 @@ queryElementGrid(grid, arrowBounds))`. `arrowViewPropsEqual` compares `frame` wi
 
 ### At rest
 
-- The still-canvas rule is held in a real browser by `e2e/canvas-still.spec.ts`: on a seeded board,
-  whiteboard and diagram, with a selection's toolbar showing, it counts animation-frame requests
-  over a still second (none), after checking the counter saw the board load. And by the probe's
-  idle row.
+- The still-canvas rule is held by the unit counts above. The fork's browser spec for it (`canvas-still`) and its
+  probe's idle row went with the fork's `e2e/perf` folder.
 
 ### The long-task log
 
@@ -436,62 +433,12 @@ queryElementGrid(grid, arrowBounds))`. `arrowViewPropsEqual` compares `frame` wi
 
 ### The probe
 
-- A Playwright project `perf` (`testMatch: /perf\/.*\.perf\.ts/`), opt-in with `E2E_PERF=1` and
-  ignored by `chromium`; `pnpm perf:canvas` runs it against the e2e stack. Its pure parts
-  (`reference-board.ts`, `budget.ts`, `trace-tasks.ts`) have unit tests beside them, which the
-  live app's Vitest runs: it excludes only `e2e/**/*.spec.ts`.
-- It seeds one design per series (`whiteboard`: a tab storing livediagram's `opensIn: 'draw'`, which opens in Pages like any tab; `diagram`), each the reference board, through
-  the api, and opens it as its owner at 1440 × 900, dark, the CPU throttled 4× before load.
-- **Open** (`openBoard`): `REPEATS` (5) opens per tab, each in a fresh browser context; the row is
-  `medianOfRuns` of the five. The gesture rows run on the last one. Before load, an init script
-  records `longtask` and `long-animation-frame` entries (`{ start, end }`, buffered) into one
-  list. After the board's first element shows, the probe polls every `OPEN_POLL_MS` (1,000) until
-  `interactiveMs` reports a quiet window that has actually elapsed (`now - quietFrom ≥
-OPEN_QUIET_MS`), up to `OPEN_SETTLE_TIMEOUT_MS` (60,000; a harness error past it). Only then
-  does it call `dismissQuickTour`, press Escape and `v`. `interactiveMs(from, busy)` is pure
-  (`interactive.ts`): from the tab's GET response, the start of the first `OPEN_QUIET_MS` gap
-  between busy intervals (sorted by start, overlaps merged), as an offset from `from`.
-- Each zoom starts from Shift+1 (fit, centring the board); 100% then presses Mod+0 (a bare `0` is
-  the eraser). A screenshot per tab and zoom goes with the report. After an undo the probe waits
-  1 s, so its commit lands outside the next gesture's window.
-- Each gesture is a step (`setup`, `act`, `reset`, so every run starts alike: a select starts
-  deselected, a drag and a stroke are undone, a pan and a zoom put the view back) and runs
-  `REPEATS` (5) times untraced. A run's longest task comes from the page's own long-task entries
-  (`timed`: entries ending after the run began), which count only the board's renderer; a drag's
-  median frame from an in-page `requestAnimationFrame` recorder. `medianOfRuns` (`budget.ts`)
-  makes the row: each metric the median of the runs. One more run is traced for attribution
-  (`traces/<tab>-<zoom>-<gesture>.json.gz`) and not counted.
-- The idle row runs `REPEATS` traced 2 s windows; its work is the sum of the renderer main
-  thread's `RunTask` durations (`trace-tasks.ts`; compositor and raster threads are not counted, nor
-  a task whose only work is a script with no URL: the probe's own Playwright evaluations at the
-  window's edges, which read 20 ms each on a hosted runner),
-  the median of the five. Measured values are shown rounded up; a longest task of 0 (no
-  long-task entry: the browser reports none under 50 ms) is shown as `< 50 ms`.
-- Before anything else it calibrates (`calibrate.ts`): `benchmarkInPage` (a fixed DOM, layout, JS
-  and JSON workload, its median of seven runs) on five fresh blank pages, unthrottled; the fastest
-  is the machine's speed (D70). `calibratedThrottle(benchMs)` gives
-  `rate = TARGET_SLOWDOWN × REFERENCE_BENCH_MS / benchMs`, or `1` with `slowerThanTarget` when that
-  is under 1. The report opens with the throttle, the benchmark and the reference;
-  `calibration.json` keeps them.
-- For each tab and each zoom (fit, 100%), with `Emulation.setCPUThrottlingRate` at the calibrated
-  rate, it runs:
-  open, idle (2 s), pan (30 wheel ticks), zoom (16 Ctrl-wheel ticks), select, drag (30 moves),
-  deselect, marquee (25 moves), stroke (30 moves; Marker 1 on the whiteboard series, the pencil on the
-  diagram series), hover (40 moves).
-- The probe never sends `Profiler.start`: the trace categories are `devtools.timeline` and
-  `disabled-by-default-devtools.timeline` only. Starting V8's profiler makes source positions
-  available for every compiled function in one main-thread task (about 1.1 s at 4× on a
-  658-element board), which would land in the first gesture's window.
-- `evaluateBudget(measurements)` maps them onto the budget rules; `budgetTable(rows)` renders
-  markdown. Written to `test-results/perf/canvas-perf.md` and `.json`; traces to
-  `test-results/perf/traces/`.
-- A budget miss never fails the test; a harness error (seeding, the stack, a missing element)
-  does.
-
-### Running it
-
-- By hand only: `pnpm --filter @livesite/live perf:canvas` against a local build, which writes the table,
-  report, traces and screenshots to `apps/editor/test-results/perf`. No workflow runs it.
+livesite carries no canvas probe: the fork's `e2e/perf` folder (its `perf` Playwright project, `E2E_PERF=1` and
+`pnpm perf:canvas`) was removed, as it ran by hand and in no workflow. What stays of it is `reference-board.ts`, which
+the canvas's unit tests build their boards from (`arrow-geometry-cache.test.ts`, `board-edits-test-support.ts`), with its
+own unit test beside it. The measuring parts the shared e2e-kit still holds (`interactive.ts`, `budget.ts`,
+`calibrate.ts`, `trace-tasks.ts`, `canvas-probe.ts`, `canvas-gestures.ts`) are the other products' to run; the budget
+this blueprint states is read with them on a product that has the probe.
 
 ## Interfaces and contracts
 
@@ -670,7 +617,7 @@ prop of the list (the font epoch among them), so a change to any of them draws e
 
 | Spec rule                                        | Test                                                                                                                                                                                                                                                                        |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A still canvas does nothing                      | `e2e/canvas-still.spec.ts`: no frame requested over a still second; probe idle row                                                                                                                                                                                          |
+| A still canvas does nothing                      | the unit counts above: a still board asks for no frame                                                                                                                                                                                                                      |
 | An observer never notifies itself                | livediagram's `useQuickStylePlacement.test.tsx` (shipped; livesite's bar no longer places itself)                                                                                                                                                                           |
 | A pan or zoom moves the canvas, not its elements | `CanvasElementsLayer.renders.test.tsx`: re-render with the same inputs renders no view; a zoom renders zoom consumers only                                                                                                                                                  |
 | No layout read in a gesture frame                | `useEdgeAwarePlacement.test.tsx`: no measure while suspended, one on resume                                                                                                                                                                                                 |
@@ -693,7 +640,7 @@ prop of the list (the font epoch among them), so a change to any of them draws e
 | Nothing shown over the page restyles the editor  | `useBodyEndAnchor.test.tsx` (workbench): the anchor stays last as an overlay comes and goes, and leaves with the editor                                                                                                                                                     |
 | A press on the canvas selects no text            | `useNoCanvasTextSelection.test.tsx` (workbench): cancelled on the board, left alone in editors, fields and `select-text`                                                                                                                                                    |
 | A sweep adds and removes no element              | `MarqueeRect.test.tsx` (workbench): one node through a sweep, hidden between                                                                                                                                                                                                |
-| The budget holds                                 | `pnpm perf:canvas`, by hand                                                                                                                                                                                                                                                 |
+| The budget holds                                 | no probe: livesite carries none (the fork's `perf:canvas` was removed)                                                                                                                                                                                                      |
 | A busy canvas eases the canvas, not its parts    | `tab-style-ease.test.ts` (workbench); `canvas-motion.test.ts`: the parts' transition is gated on `:not([data-canvas-busy])` and `Canvas` sets it                                                                                                                            |
 
 ## Constants and configuration

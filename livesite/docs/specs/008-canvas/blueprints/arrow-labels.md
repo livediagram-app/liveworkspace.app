@@ -199,8 +199,8 @@ when too short, beside side flips on an obstacle, placed knockout on and off, ow
 only. Export parity: `svg-render.test.ts` asserts the export wraps and masks the same lines.
 Selection: `canvas-selection.test.ts` (an arrow's bounds span its label, unlabelled arrow unchanged,
 boxed element unaffected, multi-toolbar spans labels), `useArrowLabelLayouts.test.ts` (`labelPlate`),
-and `e2e/arrow-labels.spec.ts` (the toolbar never overlaps a label above its line across 100 to
-170 % zoom).
+(the fork's `arrow-labels` e2e spec, which held the toolbar off a label above its line across 100 to
+170 % zoom, is gone).
 
 ## Constants
 

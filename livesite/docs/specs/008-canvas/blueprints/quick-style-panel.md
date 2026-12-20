@@ -473,7 +473,7 @@ QuickTextAlign | QuickIconAlign | QuickClearStyles`; `UI·Opened·QuickStyle<but
 | Painter carries a binding only with its colour                                    | `format-painter.test.ts`, `format-config.test.ts`                                     |
 | Validation rejects a bad slot                                                     | `validate.test.ts`                                                                    |
 | Sections, mixed selection, shared value, style set                                | `quick-style.test.ts`                                                                 |
-| Flowing in one choice                                                             | `quick-style.test.ts`, `e2e/quick-style-panel.spec.ts`                                |
+| Flowing in one choice                                                             | `quick-style.test.ts`, no browser spec (the fork's e2e spec is gone)                  |
 | Clear Styles resets fields and forgets kinds                                      | `quick-style.test.ts`, `style-memory.test.ts`, e2e                                    |
 | Memory per kind, arrows separate, field by field                                  | `style-memory.test.ts`                                                                |
 | Theme defaults are not memories                                                   | `style-memory.test.ts`                                                                |
@@ -482,16 +482,16 @@ QuickTextAlign | QuickIconAlign | QuickClearStyles`; `UI·Opened·QuickStyle<but
 | The bar's page: most styled, a tie to the first, else the nearest; a tool in hand | `quick-style-bar.test.ts`                                                             |
 | Slots per page and the sidebar's place, never dropped by an old one               | `quick-style-bar-slots.test.tsx`                                                      |
 | A phone's rows in Appearance, on any page, each opening its sheet                 | `QuickStyleBar.test.tsx`, `CanvasPages.phone.test.tsx`, `page-title-bar-room.test.ts` |
-| Every applicable row inline in the sidebar, titled, no Clear Styles; Viewer none  | `QuickStyleBar.test.tsx`, `e2e/quick-style-panel.spec.ts`                             |
+| Every applicable row inline in the sidebar, titled, no Clear Styles; Viewer none  | `QuickStyleBar.test.tsx`, no browser spec (the fork's e2e spec is gone)               |
 | Docked beside Contents, clear of the feet; never moves the canvas                 | `QuickStyleSidebarSlot.test.tsx`, `side-chrome-insets.test.ts`, e2e                   |
-| Sits left of the page's title bar, in its row                                     | `e2e/quick-style-panel.spec.ts`                                                       |
+| Sits left of the page's title bar, in its row                                     | no browser spec (the fork's e2e spec is gone)                                         |
 | `paint`: the colour every element paints                                          | `quick-style.test.ts`                                                                 |
-| One click on Flowing sets dashed + flow                                           | `e2e/quick-style-panel.spec.ts`                                                       |
+| One click on Flowing sets dashed + flow                                           | no browser spec (the fork's e2e spec is gone)                                         |
 | Overrides replace a slot, keyed by theme, capped; parse drops junk                | `swatch-overrides.test.ts`                                                            |
 | Synced per user; theme switch shows that theme's slots; Clear override restores   | `useSwatchOverrides.test.tsx`                                                         |
 | Overridden slot applies the custom colour unbound; highlight by colour            | `quick-style.test.ts`                                                                 |
 | Right-click / Shift+F10 opens the popover; picking saves; Clear override restores | `quick-style-rows.test.tsx`, `QuickStyleBar.test.tsx`, e2e                            |
-| Targets 24 × 24; swatch rows one line, never clipped                              | `e2e/quick-style-panel.spec.ts`, `e2e/quick-style-swatch-rows.spec.ts`                |
+| Targets 24 × 24; swatch rows one line, never clipped                              | no browser spec (the fork's e2e spec is gone)                                         |
 | Radio groups, names, keyboard                                                     | `quick-style-rows.test.tsx`                                                           |
 | Marker and highlighter buttons, their rows, In hand                               | `QuickStyleBar.test.tsx`                                                              |
 | Any mix: rows apply where they fit, others passed over                            | `quick-style-mixed.test.ts`, `quick-style.test.ts`                                    |

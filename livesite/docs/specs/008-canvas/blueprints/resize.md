@@ -143,7 +143,7 @@ primaryId, mode, dx, dy, shiftHeld, dragAspectLocked, guidesOn })` returns `{ bo
   handles land in the layer and none in the element; the frame's box, rotation and shift; cursor
   and counter-scale kept; a handle press starts the resize without reaching the element body; an
   arrow's end grips land in the layer's `<svg>`; nothing renders outside a layer.
-- `e2e/grips-on-top.spec.ts`: in a real browser, no element covers any handle of a rotated, faded,
+- Specced, not pinned in a browser (the fork's `grips-on-top` e2e spec is gone): no element covers any handle of a rotated, faded,
   animated or note-covered element, nor an arrow's end grip under a later box
   (`document.elementFromPoint` at each grip's centre).
 

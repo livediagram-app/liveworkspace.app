@@ -263,7 +263,7 @@ Picks are reported by each surface's own write path (`track('Element', 'Changed'
 | hover judges, crossed swatches give way, focus once keyed, Use applies    | `useJudgedSwatch.test.ts`, `apps/live/components/colour/ColourPicker.contrast.test.tsx`                                       |
 | Quick Style, rich-text and table cell Text colours judge the text         | `components/colour/text-colour-surfaces.test.tsx`, `components/palette/MultiSelectionContextMenu.contrast.test.tsx`           |
 | ground reused across a hover, recomputed on change, CPU budget            | `lib/text-ground-memo.test.ts`                                                                                                |
-| rows fit, e2e                                                             | `e2e/quick-style-swatch-rows.spec.ts`, `quick-style-panel.spec.ts`                                                            |
+| rows fit                                                                  | the fork's Quick Style e2e specs are gone: livesite has no Quick Style bar                                                    |
 
 ## Constants and configuration
 

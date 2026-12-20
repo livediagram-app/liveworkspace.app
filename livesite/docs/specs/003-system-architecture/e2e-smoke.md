@@ -283,10 +283,10 @@ tests where it's cheap.
 
 ## Layout
 
-- `apps/live/playwright.config.ts`: the `chromium` and `sites` projects (plus the opt-in ones),
+- `apps/live/playwright.config.ts`: the `chromium` and `sites` projects (plus the opt-in signed-in and workbench ones),
   `webServer` → `scripts/e2e-stack.mjs`, `reuseExistingServer` locally.
 - `apps/live/e2e/*.spec.ts`: the spec files above. Playwright collects only `.spec.ts` (`testMatch`); a
-  `.test.ts` beside them is a Vitest unit test of a pure helper (`optical-snap.test.ts`, `perf/*.test.ts`),
+  `.test.ts` beside them is a Vitest unit test of a pure helper (`optical-snap.test.ts`, `guest-first.test.ts`),
   which `vitest.config.ts` runs and Playwright never loads.
 - `apps/live/e2e/fixtures.ts`: the `test` with its `pageErrors` fixture, `expectNoPageErrors`, and the
   shared flows (`openStartBlank`, `startBlankDesign`, `openBlankPage`, `onPage`, `seedTab`, `dismissQuickTour`).

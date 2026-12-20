@@ -591,7 +591,7 @@ the same, but cannot scroll: a hidden box still scrolled when the browser reveal
 focused past its edge (a label editor on a box at the bottom of the view) or a `scrollIntoView`
 reached it, and everything positioned in it (the bottom-right cluster, the Map, the corner
 panels) rode up the screen by that much and stayed there, edit after edit. Panning and zooming
-move the canvas's own transform, never a scroll. Pinned by `e2e/chrome-drift.spec.ts`.
+move the canvas's own transform, never a scroll. Pinned by the editor's unit tests (the fork's `chrome-drift` e2e spec is gone).
 
 ## Templates
 

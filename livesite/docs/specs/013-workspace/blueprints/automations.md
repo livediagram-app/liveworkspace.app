@@ -27,7 +27,6 @@ packages/design/src/automations/            @livesite/design/automations (pure)
   kinds.ts                                    KINDS, AUTOMATIONS_TELEMETRY_CATEGORY
   triggers.ts                                 Agent Made Changes
 packages/design/src/design-envelope.ts        `design.automations` in the file; copyDesignEnvelope answers `tabIds`
-packages/templates/src/template-catalogue.ts       automationTabTemplates, automationTabTemplateNames (createAutomationTabTemplates)
 packages/api-schema/src/automations.ts        the wire types, filled in with the item engine's rule and run
 packages/api-schema/src/telemetry-schema.ts   the `Ran` action
 
@@ -253,7 +252,7 @@ the same view; `name` falls back to "Untitled design".
 | -------------- | ----------------------------------------------------------------------------------------- |
 | `kinds`, `app` | `KINDS`; `livesite`                                                                       |
 | `snapshots`    | `snapshotsApi({ apiFetch, apiHeaders: apiHeaders('', …), itemUrl }).list()`'s `snapshots` |
-| `tabTemplates` | `automationTabTemplates()` (`@livesite/templates`)                                        |
+| `tabTemplates` | none: a site has one tab, so no rule adds one (`KINDS.tabTemplates` is false)             |
 | `own.triggers` | `agent_changed`: picture and `TabTriggerPanel`                                            |
 | `templates`    | `DESIGN_TEMPLATES`, `TEMPLATE_CATEGORIES`; pictures composed (`ItemTemplateScene`)        |
 | `describe`     | three examples and a placeholder for a design                                             |

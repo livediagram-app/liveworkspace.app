@@ -1,7 +1,9 @@
 # livesite
 
 Monorepo for the livesite product: a real-time website builder that publishes from what a team already makes. A
-site's pages are wireframe pages, one per route, laid out at Desktop, Tablet and Phone side by side.
+site's pages are wireframe pages, one per route, drawn at one breakpoint at a time (Desktop, Tablet or Phone, switched
+in the toolbar). A site is one tab: livesite has no tab bar and no tab verbs
+([One site, one tab](docs/specs/004-interface-design/site-editor.md)).
 Multiple apps share code through internal packages.
 
 ## Before you start

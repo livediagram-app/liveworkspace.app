@@ -1,6 +1,6 @@
 # livesite
 
-A real-time website builder that works without signing in, and publishes from what your team already makes. What you make is a **Site**: its pages, one per route (`/`, `/menu`, `/journal/*`), each a wireframe page laid out at Desktop, Tablet and Phone side by side, built from sections and your own components, in a theme that is yours. Blog posts come from livedocuments articles, help from a liveknowledge knowledgebase, forms from liveplanner, pictures from livedesign. Real-time presence, cursors, comments, undo and redo. The editor never sits behind an auth wall, so the friction to start is "open the link, start building."
+A real-time website builder that works without signing in, and publishes from what your team already makes. What you make is a **Site**: its pages, one per route (`/`, `/menu`, `/journal/*`), each a wireframe page drawn at Desktop, Tablet or Phone, one at a time, built from sections and your own components, in a theme that is yours. Blog posts come from livedocuments articles, help from a liveknowledge knowledgebase, forms from liveplanner, pictures from livedesign. Real-time presence, cursors, comments, undo and redo. The editor never sits behind an auth wall, so the friction to start is "open the link, start building."
 
 **Coming to [livesite.app](https://www.livesite.app)** (registered with the platform, not yet deployed). MIT-licensed and publicly viewable.
 

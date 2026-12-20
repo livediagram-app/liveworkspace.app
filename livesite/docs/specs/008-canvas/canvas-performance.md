@@ -297,41 +297,11 @@ Taken up only when the rules above leave the budget unmet; each is a change to t
   parts, a one-element move renders only it and the arrows whose geometry it changed, and the Map
   holds its drawing through a gesture. In a real browser, in the end-to-end suite: a still board
   with a selection showing asks for no animation frames.
-- **A performance probe** (`pnpm perf:canvas`) builds the reference board, runs each gesture at the
-  reference speed and prints the budget table with pass or fail per row. It also runs by hand,
-  against any build.
-- **Each gesture runs five times and a row reads the median**, since one run of the same gesture
-  can read two to five times another. Opening the board is no exception: it is opened five times,
-  each in a fresh browser context, and the row reads the median.
-- **Opening counts every long frame.** "Interactive" ends at the first 500 ms in which the page
-  reports neither a long task nor a long animation frame. Long tasks alone miss a frame that only
-  renders (style, layout, compositing, paint, with no script in it), which is how a 500 ms
-  compositing pass once went uncounted. Counting both reads the same or longer than counting long
-  tasks alone, so open rows from before the change are a lower bound on today's.
-- **Nothing the probe does lands in the opening window.** It opens the board by URL (so no tour
-  is offered), waits for the board and then for 500 quiet ms, reads the number, and only then
-  dismisses anything or presses a key; its own queries of the page are work the page would
-  otherwise count. Opening's timings come from the page itself (its long-task and long-animation-frame
-  entries), so they count the board's own work and nothing else, never from inside a profiler start:
-  starting the CPU profiler costs a one-off task of about a second on a large page. A still board's
-  work, which must stay under a task's length, is read from a trace, and so is every run of a gesture.
-- **A gesture's task is judged on its work, not on waiting for the compositor.** Each run of a
-  gesture is traced, and its longest task is read as the work in it: the steps the trace shows
-  (script, style, layout, paint, compositing), not the time the main thread sat blocked while the
-  compositor finished rasterising. Without a GPU, as on the hosted runner, that wait is most of a
-  drag's longest task (a 158 ms task held 38 ms of work); with GPU raster it is small. The table
-  shows the work, and the whole task beside it when the wait was 10 ms or more, so a wait is still
-  seen. The traced run's trace is kept for attribution.
-- **The test runner adds no script of its own to a measurement.** Playwright's trace, which CI
-  keeps for a failed test, snapshots the page before and after every call, and its mouse checks
-  every move made with the button held for an HTML drag by running two scripts in every frame of
-  the page. On the hosted runner each of those scripts took 35 to 120 ms of the main thread, which
-  the probe would read as the board's work. So the probe's runs record no trace, and a drag,
-  marquee or stroke is sent straight to the browser's input.
-- **It runs by hand, never in CI**: `pnpm perf:canvas` against a local build, before and after a change
-  that touches the canvas, and the table it prints is the reading. Timings on shared runners are too noisy
-  to fail a build on, and the nightly run that opened an issue per product on a miss went red every night
-  without anyone acting on it, so it was removed (owner, 2026-11-19).
+- **livesite has no performance probe.** The fork's canvas probe (`pnpm perf:canvas`, which built the reference board,
+  ran each gesture at the reference speed and printed the budget table) ran by hand and in no workflow, and was removed
+  with its `e2e/perf` folder. The reference board stays as a unit-test fixture (`components/canvas/reference-board.ts`).
+  A change that touches the canvas is held to the budget by the counts above and by tracing a gesture by hand
+  (docs/instructions/trace-a-canvas-gesture.md).
 
 ## Observability
 

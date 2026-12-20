@@ -53,7 +53,7 @@ a lasting address asks for an account, because a published site needs an owner w
 ## Core capabilities
 
 - **Real-time multiplayer editing** with live cursors, per-element merge and Follow Me, as in every liveworkspace app.
-- **Pages as routes, at every breakpoint**: a site's pages on the canvas at Desktop, Tablet and Phone side by side.
+- **Pages as routes, at every breakpoint**: a site's pages on the canvas at Desktop, Tablet and Phone, one breakpoint at a time with a switch in the toolbar.
   A style set at a larger breakpoint cascades down to the smaller ones, and an override at a smaller one is marked
   where it is set.
 - **Sections and components**: a Section Library (Hero, Work, Text, Gallery, Team, Pricing, and the connected kinds:

@@ -10,7 +10,7 @@ not prevent them. The lock lasts until the holder's change to an element has
 landed, not just while it is selected ([Live app](../007-editor/live-app.md) "Held until the holder's
 change lands"): a peer's label typed just after the owner moved and let go of a box would otherwise be replaced by
 the owner's save of the move, because the lock was gone before that save reached the room
-(Work Tracker 862, `realtime-peer-label.spec.ts`).
+(Work Tracker 862).
 
 ## The problem it fixed
 
@@ -71,7 +71,7 @@ everywhere), and a hold ends when the room confirms, when the write fails (the r
 the skipped op never reached the baseline) or when the room cannot say (a closed socket, the confirm timeout).
 
 Before this, two people dragging one element at once each ended up seeing the other's position, and stayed that way
-until a reload (`realtime-same-element.spec.ts` locks it).
+until a reload.
 
 ### Live drags
 

@@ -118,14 +118,14 @@ export function iconWeightPx(w: IconWeight | undefined): number;
 
 | Spec rule                         | Test                                                                                                                  |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| On-screen weight by size          | `weight.test.ts`; `icons.test.tsx` (every shared icon); e2e `icon-weight.spec.ts` (computed non-scaling)              |
+| On-screen weight by size          | `weight.test.ts`; `icons.test.tsx` (every shared icon)                                                                |
 | Ink insets                        | `ink.test.ts`, `glyph-ink.test.tsx`                                                                                   |
 | One weight whatever viewBox       | `icons.test.tsx` (Glyph weight): 16, 20 and 24 units at 16px give the same px                                         |
 | Glyph centred within 0.5px        | `centring.test.ts` over every exported glyph in both homes                                                            |
 | Vendored, pinned, attributed      | `lucide-vendor.test.ts`: pinned version, manifest equals exports, files current, a module per glyph, licence verbatim |
 | Icon weight default + map         | `icon-weight.test.ts`                                                                                                 |
 | Export honours weight             | `svg-render.test.ts`                                                                                                  |
-| Weight UI                         | e2e `icon-weight.spec.ts`: regular by default, set Bold, reload                                                       |
+| Weight UI                         | the Settings dialog's unit tests: regular by default, set Bold                                                        |
 | Weight on elements                | `style-presets.test.ts` (`applyIconWeightToEl`), `format-painter.test.ts`                                             |
 | Furniture silhouettes distinct    | `icon-catalog.test.ts`: no two ids share prims                                                                        |
 | No same-provider tech glyph dupes | `tech-icon-catalog.test.ts`                                                                                           |

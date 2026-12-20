@@ -126,7 +126,7 @@ reaches the canvas (the element stops it), so the element menu keeps its own sel
 | Non-member press drops the multi-selection     | `apps/live/hooks/canvas/useEditorDrag.select-press.test.tsx`              |
 | Settling, arrows, paint mode, inert            | `../packages/workbench/src/hooks/canvas/useCanvasSelectHandlers.test.tsx` |
 | Right-click and long-press on the empty canvas | `apps/live/hooks/canvas/useCanvasSurfaceGestures.test.tsx`                |
-| End to end in a browser                        | `apps/live/e2e/select-clicks.spec.ts`                                     |
+| End to end in a browser                        | no browser spec (the fork's e2e spec is gone)                             |
 
 ## Constants and configuration
 

@@ -1,3 +1,6 @@
+> **Not in livesite.** A site is one tab ([One site, one tab](../004-interface-design/site-editor.md)), so nothing opens
+> beside it and this spec describes the fork the editor came from, kept for the platform products that share its pieces.
+
 # Side by side tabs
 
 On a desktop, a person can drag a tab to the right side of the screen to open it beside the tab

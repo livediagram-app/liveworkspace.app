@@ -17,7 +17,7 @@ name the theme's tokens rather than colours and sizes of their own.
 - Pressing a tile applies it: type, palette, shape and motion together, as **one undo step**, and the toast says
   what changed: "Brutal theme on 7 pages and 31 sections", with **Compare** and **Undo**. Locked palette roles are
   kept.
-- **Compare** shows the site before and after side by side for as long as it is held (a press and hold on a phone),
+- **Compare** shows the site as it was before the last theme change for as long as it is held (a press and hold on a phone),
   then returns.
 - The tile of the theme in use is ringed; a theme changed since it was applied shows no ring.
 
