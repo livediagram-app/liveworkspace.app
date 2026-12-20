@@ -1,5 +1,5 @@
 // Theme Studio's card art (lib/landing-content.tsx "theme"): presets shown on the site's own page, a type pairing
-// and its contrast scale, a palette with locks, colours from a photo, the contrast check, shape and motion, and
+// and its contrast between sizes, a palette with locks, colours from a photo, the contrast check, shape and motion, and
 // Shuffle and Remix.
 
 import type { CSSProperties } from 'react';
@@ -61,7 +61,7 @@ export function ThemePresetsArt() {
   );
 }
 
-/** Type: a heading face beside a body face, and the contrast scale stepping up from the body. */
+/** Type: a heading face beside a body face, and the contrast between sizes stepping up from the body. */
 export function TypePairArt() {
   const steps = [1, 1.33, 1.77, 2.36, 3.15];
   return (
@@ -78,7 +78,7 @@ export function TypePairArt() {
         </text>
         <rect x={140} y={12} width={140} height={74} rx={6} className={CHROME} strokeWidth={0.7} />
         <text x={148} y={24} fontSize={6} fontWeight={700} className={TEXT}>
-          Contrast scale 1.33
+          Contrast 1.33
         </text>
         {steps.map((s, i) => (
           <g key={s}>
@@ -265,7 +265,7 @@ export function ContrastCheckArt() {
   );
 }
 
-/** Shape and motion: Square, Soft and Round on every corner the Theme governs, and Calm, Lively, Snappy. */
+/** Corners and motion: Square, Soft and Round on every corner the Theme governs, and Calm, Lively, Snappy (or None). */
 export function ShapeMotionArt() {
   return (
     <Frame canvas>

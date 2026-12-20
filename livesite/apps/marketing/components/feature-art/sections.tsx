@@ -51,9 +51,9 @@ function Tile({
   );
 }
 
-/** The kinds: Hero, Work, Text, Gallery, Team and Pricing, previewed in the site's Theme, never grey. */
+/** Some of the kinds (Hero, Features, Work, Gallery, Team, Pricing), previewed in the site's Theme, never grey. */
 export function SectionKindsArt() {
-  const kinds = ['Hero', 'Work', 'Text', 'Gallery', 'Team', 'Pricing'];
+  const kinds = ['Hero', 'Features', 'Work', 'Gallery', 'Team', 'Pricing'];
   return (
     <Frame canvas>
       <svg viewBox="0 0 300 96" className="absolute inset-0 h-full w-full">

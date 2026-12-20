@@ -167,11 +167,11 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore Theme Studio',
     title: 'A look that is yours, not a template’s',
     description:
-      'Theme Studio is one place for the whole site’s look: its type, palette, shape and motion. Start from a preset shown on your own home page, lock the colours you love, Shuffle for a fresh take within them or Remix in a new direction, and the contrast check keeps every word readable.',
+      'Theme Studio is one place for the whole site’s look: its type, palette, corners and motion. Start from one of twelve presets, lock the colours you love, Shuffle for a fresh take around them or Remix through six, and the contrast check keeps every word readable.',
     metaDescription:
-      'Give a website its own look in Theme Studio: type pairings, a palette with locks and colours from a photo, a contrast check, shape, motion, Shuffle and Remix.',
+      'Give a website its own look in Theme Studio: twelve presets, type, a palette with locks and colours from a photo, a contrast check, Shuffle and Remix.',
     highlights: [
-      'Presets on your own pages',
+      'Twelve presets, one press',
       'A palette with locks',
       'A contrast check that fixes',
       'Shuffle and Remix',
@@ -181,17 +181,17 @@ export const LANDING_SECTIONS: LandingSection[] = [
         art: <ThemePresetsArt />,
         href: '/help/site/theme-studio/',
         group: 'Type and colour',
-        title: 'Presets on your own pages',
+        title: 'Twelve presets, one press',
         description:
-          'Each preset is a complete Theme, previewed on your site’s own home page rather than a sample, so you choose by what your words will look like.',
+          'Warm Craft, Brutal, Night, Clean SaaS and eight more, each a complete Theme of type, palette, corners and motion. One press restyles every page as one undo step, and Compare holds the site before and after side by side.',
       },
       {
         art: <TypePairArt />,
         href: '/help/site/theme-studio/',
         group: 'Type and colour',
-        title: 'Type pairings and a contrast scale',
+        title: 'Type, and the contrast between sizes',
         description:
-          'Pick a heading face and a body face that belong together, then set the contrast scale: how far each heading steps up from the body, across the whole site at once.',
+          'Pick a heading face and a body face, each shown in itself, then set the Contrast Between Sizes: how far each text style steps up from the body, across the whole site at once.',
       },
       {
         art: <PaletteLocksArt />,
@@ -199,7 +199,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Type and colour',
         title: 'A palette with locks',
         description:
-          'The site’s colours sit in one palette, each with a lock. Lock the brand colour you have to keep and everything else is free to change around it.',
+          'Six roles, from Background to Accent, each with a lock. Lock the brand colour you have to keep and everything else is free to change around it.',
       },
       {
         art: <PhotoPaletteArt />,
@@ -215,23 +215,23 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Type and colour',
         title: 'A contrast check that fixes',
         description:
-          'The contrast check marks any pair of text and background under WCAG AA and offers the nearest colour that passes, so a bold palette never costs anyone the words.',
+          'The contrast check lists any pair of text and background under WCAG AA with its ratio, and Fix moves the unlocked colour to the nearest one that passes, so a bold palette never costs anyone the words.',
       },
       {
         art: <ShapeMotionArt />,
         href: '/help/site/theme-studio/',
-        group: 'Shape and motion',
-        title: 'Shape and motion',
+        group: 'Corners and motion',
+        title: 'Corners and motion',
         description:
-          'Square, Soft or Round sets every corner the Theme governs, from buttons to cards. Calm, Lively or Snappy sets every reveal and hover, so the site moves in one voice.',
+          'Square, Soft or Round sets every corner, from buttons to cards. None, Calm, Lively or Snappy sets how the published site moves, and it stays still for anyone who asks for less motion.',
       },
       {
         art: <ShuffleRemixArt />,
         href: '/help/site/theme-studio/',
-        group: 'Shape and motion',
+        group: 'Corners and motion',
         title: 'Shuffle and Remix',
         description:
-          'Shuffle draws a new Theme within your locks, and again for another; Remix takes the current one in a new direction. Both are one Undo away.',
+          'Shuffle draws a fresh Theme around your locks, keeping whatever you tell it to keep: type, colours, corners or each section’s layout. Remix shows six fresh takes on your home page to pick from. Each is one undo step.',
       },
     ],
   },
@@ -242,9 +242,9 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore the Section Library',
     title: 'Build a page section by section',
     description:
-      'A page is made of sections, its horizontal bands. The Section Library holds the kinds, Hero, Work, Text, Gallery, Team and Pricing, each previewed in your site’s own Theme, never a grey box. Click one to add it after the selected section, or drag it where the line shows.',
+      'A page is made of sections, its horizontal bands. The Section Library holds every kind, from Hero, Features and Work to Testimonials, Pricing, FAQ and Contact, each in several layouts drawn in your site’s own Theme, never a grey box. Press one to add it after the selected section, or drag it where the line shows.',
     metaDescription:
-      'Add a hero, your work, a gallery, your team or pricing to a website page from a library previewed in your own theme, plus sections filled from your apps.',
+      'Add a hero, your work, a gallery, testimonials, pricing or an FAQ to a website page from a library drawn in your own theme, plus sections filled from your apps.',
     highlights: [
       'Previewed in your Theme',
       'Click or drag to add',
@@ -257,21 +257,21 @@ export const LANDING_SECTIONS: LandingSection[] = [
         href: '/help/site/section-library/',
         title: 'Previewed in your Theme',
         description:
-          'Every kind in the library is drawn in your site’s type, colours and shape, so what you see in the panel is what lands on the page.',
+          'Every layout in the library is drawn live in your site’s type, colours and corners, so what you see in the panel is what lands on the page.',
       },
       {
         art: <SectionAddArt />,
         href: '/help/site/section-library/',
         title: 'Click or drag to add',
         description:
-          'A click adds a section after the one selected, or at the end of the page. Drag one instead and a line shows where it will land, at any breakpoint.',
+          'A press adds a section after the one selected, or at the end of the page. Drag one instead and a line shows where it will land. Swap Layout later rebuilds it as another layout of its kind, its words kept.',
       },
       {
         art: <SectionKindsArt />,
         href: '/help/site/section-library/',
         title: 'Every kind of band',
         description:
-          'Hero, Work, Text, Gallery, Team and Pricing: the bands most sites are made of, ready to take your words and pictures and reflow from Desktop to Phone.',
+          'Hero, Features, Work, Text, Gallery, Testimonials, Team, Pricing, FAQ, Contact, Call to Action, Logos and Stats, plus the site’s header and footer: each starts with real sentences, never lorem ipsum, and reflows from Desktop to Phone.',
       },
       {
         art: <ConnectedKindsArt />,

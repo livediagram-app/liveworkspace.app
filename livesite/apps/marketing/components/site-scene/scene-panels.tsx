@@ -283,7 +283,7 @@ export function ThemePanel({
           Heading and body
         </text>
         <text x={44} y={32} fontSize={10.5} className={MUTED}>
-          Contrast scale 1.33
+          Contrast Between Sizes 1.33
         </text>
       </g>
       <Heading y={226} label="Palette" />
@@ -297,10 +297,10 @@ export function ThemePanel({
       <text x={LEFT.w - 58} y={290} fontSize={11} className={MUTED}>
         AA passes
       </text>
-      <Heading y={320} label="Shape" />
+      <Heading y={320} label="Corners" />
       <Segmented y={330} options={['Square', 'Soft', 'Round']} on={to.radius >= 10 ? 1 : 0} />
       <Heading y={382} label="Motion" />
-      <Segmented y={392} options={['Calm', 'Lively', 'Snappy']} on={0} />
+      <Segmented y={392} options={['None', 'Calm', 'Lively', 'Snappy']} on={1} />
       <g transform="translate(16 450)">
         <g className="ss-a ss-press" style={at(shuffle)}>
           <rect width={84} height={32} rx={16} className={BRAND} />
@@ -319,7 +319,7 @@ export function ThemePanel({
   );
 }
 
-const KINDS = ['Hero', 'Work', 'Text', 'Gallery', 'Team', 'Pricing'];
+const KINDS = ['Hero', 'Features', 'Work', 'Gallery', 'Team', 'Pricing'];
 const CONNECTED: { name: string; app: ConnectedApp }[] = [
   { name: 'Articles', app: 'livedocuments' },
   { name: 'Docs', app: 'liveknowledge' },

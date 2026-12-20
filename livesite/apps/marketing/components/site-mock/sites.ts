@@ -100,7 +100,7 @@ export const BAKERY: ExampleSite = {
     button: 'Reserve',
   },
   theme: {
-    name: 'Hearth',
+    name: 'Warm Craft',
     bg: '#F6EFE4',
     surface: '#FBF7F0',
     ink: '#2B1D14',
@@ -116,7 +116,7 @@ export const BAKERY: ExampleSite = {
     radius: 14,
   },
   remix: {
-    name: 'Harbour',
+    name: 'Coastal',
     bg: '#EAF0EE',
     surface: '#FFFFFF',
     ink: '#10282B',
@@ -168,7 +168,7 @@ export const SOFTWARE: ExampleSite = {
     button: 'Start Free',
   },
   theme: {
-    name: 'Night Shift',
+    name: 'Night',
     bg: '#0B0F14',
     surface: '#111823',
     ink: '#E6EDF3',
@@ -184,7 +184,7 @@ export const SOFTWARE: ExampleSite = {
     radius: 10,
   },
   remix: {
-    name: 'Daylight',
+    name: 'Clean SaaS',
     bg: '#F7F8FB',
     surface: '#FFFFFF',
     ink: '#0E1A2B',
@@ -236,7 +236,7 @@ export const ARCHITECTS: ExampleSite = {
     button: 'Read the journal',
   },
   theme: {
-    name: 'Lime Mortar',
+    name: 'Brutal',
     bg: '#EDEDE8',
     surface: '#E4E4DE',
     ink: '#111111',
@@ -252,7 +252,7 @@ export const ARCHITECTS: ExampleSite = {
     radius: 0,
   },
   remix: {
-    name: 'Timber',
+    name: 'Studio',
     bg: '#F3EEE6',
     surface: '#E9E0D2',
     ink: '#2A2118',
