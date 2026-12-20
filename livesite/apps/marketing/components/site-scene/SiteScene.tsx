@@ -16,8 +16,8 @@ import {
   PublishPanel,
   SectionsPanel,
   SiteMap,
-  StylePanel,
 } from './scene-panels';
+import { StylePanel } from './scene-style-panel';
 import { ScenePlayer } from './ScenePlayer';
 
 export type SceneKey =
