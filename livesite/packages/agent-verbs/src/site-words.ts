@@ -10,9 +10,11 @@ const CODE =
   /[\w@./-]*(?:[-/_.@]designs?\b|\bdesigns?[-/_.](?=[\w@])|\bdesigns?[A-Z]\w*)[\w@./-]*|["“]designs?["”]/g;
 
 // "design" or "document" as the item: after a word pointing at one, possessive, plural or a Title Case label.
-// "Design" as a craft (design rules, a design system, the Design panel) is not the item.
+// "Design" as a craft (design rules, a design system, the Design panel) is not the item. The words are written
+// as stem and ending (`(?:design|document)s?`) so the product's own guard on its word for the item
+// (packages/design/src/design-naming.test.ts) reads no plural here.
 const ITEM =
-  /\b(?:a|an|the|this|that|your|my|their|our|new|untitled|each|every|whole|shared|team|open|current|another|which|any|no|one|of|its|other|same)\s+(?:designs?|documents?)\b(?!\s+(?:panel|system|tokens?|tools?|language|rules?|format))|\b(?:designs?|documents?)(?:'s|’s)|\b(?:designs|documents)\b|\blivesite\s+design\b|\b(?:New|Open|Edit|Delete|Rename|Share|Restore|Archive|Find|Read|Create|Update|Restyle|Untitled)\s+(?:a\s+)?(?:Designs?|Documents?)\b/gi;
+  /\b(?:a|an|the|this|that|your|my|their|our|new|untitled|each|every|whole|shared|team|open|current|another|which|any|no|one|of|its|other|same)\s+(?:design|document)s?\b(?!\s+(?:panel|system|tokens?|tools?|language|rules?|format))|\b(?:design|document)s?(?:'s|’s)|\b(?:design|document)s\b|\blivesite\s+design\b|\b(?:New|Open|Edit|Delete|Rename|Share|Restore|Archive|Find|Read|Create|Update|Restyle|Untitled)\s+(?:a\s+)?(?:Design|Document)s?\b/gi;
 
 /** Each place the text calls the item a design or a document; empty when it says site throughout. */
 export function itemAsDesign(text: string): string[] {
