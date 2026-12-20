@@ -76,7 +76,7 @@ describe('the tab render route', () => {
     const page = await first.text();
     expect(page.startsWith('<svg')).toBe(true);
     expect(page).not.toBe(whole);
-    expect((await call(`t5/render.svg?page=${tab!.pages[0]!.id}`)).status).toBe(200);
+    expect((await call(`t5/render.svg?page=${tab.pages[0]!.id}`)).status).toBe(200);
     expect((await call('t5/render.svg?page=9')).status).toBe(404);
     expect((await call('t5/render.svg?page=Nope')).status).toBe(404);
   });

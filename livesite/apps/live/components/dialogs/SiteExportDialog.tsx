@@ -284,7 +284,6 @@ export function SiteExportDialog({
         </div>
         <div className="mb-4 mt-3 flex h-56 justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900">
           {shown?.url ? (
-            // eslint-disable-next-line @next/next/no-img-element -- an object URL the export drew, not a page asset
             <img
               data-testid="export-preview"
               src={shown.url}
