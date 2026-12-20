@@ -67,7 +67,7 @@ describe('McpConsent', () => {
     client = { clientName: 'Claude', redirectHost: 'claude.ai', verified: false, clientId: 'c1' };
     act(() => root.render(<McpConsent />));
     await settle();
-    expect(container.querySelectorAll('input[type=checkbox]')).toHaveLength(5);
+    expect(container.querySelectorAll('input[type=checkbox]')).toHaveLength(6);
     await connect();
     expect(tracked).toHaveBeenCalledWith('MCP');
   });
@@ -133,7 +133,14 @@ describe('McpConsent', () => {
     expect(container.textContent).toContain('from your terminal');
     await connect();
     expect(completed).toMatchObject({
-      apps: ['livediagram', 'livedocuments', 'liveplanner', 'livedesign', 'liveknowledge'],
+      apps: [
+        'livediagram',
+        'livedocuments',
+        'liveplanner',
+        'livedesign',
+        'liveknowledge',
+        'livesite',
+      ],
     });
     expect(tracked).toHaveBeenCalledWith('Cli');
   });

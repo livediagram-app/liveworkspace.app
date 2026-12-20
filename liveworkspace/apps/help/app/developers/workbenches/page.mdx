@@ -20,7 +20,7 @@ export const metadata = helpMetadata({
 
 A **workbench** is a developer tool that shows a <AppName /> <Noun /> live beside a coding agent. You <Per liveplanner="work in the editor right there (move cards, fill in a sheet, check a dashboard)" all="draw in the editor right there" />, everything reaches <AppName /> at once, and when you type a message to your agent, the tool attaches what you had selected so the agent reads exactly <Per liveplanner="that" all="those elements" />.
 
-The editor in a workbench is signed in as you, for one <Noun /> at a time. It has <Per liveplanner="the plan's tabs, its boards, sheets, dashboards and forms, and the controls around them" all="the canvas, the tab bar, the palette and the panels" />; account settings, sharing and your <Noun /> library stay in <AppName /> itself, one click away through <Per livediagram={<strong>Open in livediagram</strong>} liveplanner={<strong>Open in liveplanner</strong>} livedocuments={<strong>Open in livedocuments</strong>} livedesign={<strong>Open in livedesign</strong>} all={<><strong>Open in</strong> and the app's name</>} />.
+The editor in a workbench is signed in as you, for one <Noun /> at a time. It has <Per liveplanner="the plan's tabs, its boards, sheets, dashboards and forms, and the controls around them" all="the canvas, the tab bar, the palette and the panels" />; account settings, sharing and your <Noun /> library stay in <AppName /> itself, one click away through <Per livediagram={<strong>Open in livediagram</strong>} liveplanner={<strong>Open in liveplanner</strong>} livedocuments={<strong>Open in livedocuments</strong>} livedesign={<strong>Open in livedesign</strong>} livesite={<strong>Open in livesite</strong>} all={<><strong>Open in</strong> and the app's name</>} />.
 
 Building a tool of your own? [Building a Workbench](/help/developers/workbenches/building-a-workbench/) has the full integration contract.
 
@@ -60,13 +60,21 @@ livedesign workbench pair --origin https://127.0.0.1:5175 --name "Acme Editor"
 
 </AppNote>
 
+<AppNote app="livesite">
+
+```bash
+livesite workbench pair --origin https://127.0.0.1:5175 --name "Acme Editor"
+```
+
+</AppNote>
+
 The command prints a link and, in a terminal, opens it in your browser: a page headed **Allow this workbench?**, asking **Allow Acme Editor at `https://127.0.0.1:5175` to open your <Noun plural /> with the token <AppName /> CLI?** Check the address: it is what <AppName /> enforces, while the name is only a label. Choose **Allow**, and the command finishes by itself. **Don't allow** pairs nothing.
 
 Pairing belongs to one CLI sign-in and one address. If someone obtained your token, it would still open nothing in a tool you never allowed.
 
 ## Open a <Noun capital />
 
-The workbench does this for you when you open a <Per livediagram="diagram" liveplanner="plan" livedocuments="document" livedesign="design" all="file" /> in it. By hand:
+The workbench does this for you when you open a <Per livediagram="diagram" liveplanner="plan" livedocuments="document" livedesign="design" livesite="design" all="file" /> in it. By hand:
 
 <AppNote app="livediagram">
 
@@ -96,6 +104,14 @@ livedocuments workbench open "Launch plan" --origin https://127.0.0.1:5175 --jso
 
 ```bash
 livedesign workbench open "Home screen" --origin https://127.0.0.1:5175 --json
+```
+
+</AppNote>
+
+<AppNote app="livesite">
+
+```bash
+livesite workbench open "Home screen" --origin https://127.0.0.1:5175 --json
 ```
 
 </AppNote>
@@ -148,7 +164,17 @@ livedesign workbench open --workspace --folder Minigames --origin https://127.0.
 
 </AppNote>
 
-The page asks **Allow Acme Editor at `https://127.0.0.1:5175` to open your whole workspace in <AppName />, and to create, move, share and trash <Noun plural /> and folders in it, with the token liveworkspace CLI?** A token made read-only gives a workspace that browses and reads. <Per livediagram={<code>{"livediagram folder create <name> [--in <folder>]"}</code>} liveplanner={<code>{"liveplanner folder create <name> [--in <folder>]"}</code>} livedocuments={<code>{"livedocuments folder create <name> [--in <folder>]"}</code>} livedesign={<code>{"livedesign folder create <name> [--in <folder>]"}</code>} all={<><code>{"folder create <name> [--in <folder>]"}</code>, in each app's CLI,</>} /> makes a folder for a <Per liveplanner="plan" all="project" /> and prints its id.
+<AppNote app="livesite">
+
+```bash
+livesite workbench pair --origin https://127.0.0.1:5175 --name "Acme Editor" --workspace
+livesite folder ls
+livesite workbench open --workspace --folder Minigames --origin https://127.0.0.1:5175 --json
+```
+
+</AppNote>
+
+The page asks **Allow Acme Editor at `https://127.0.0.1:5175` to open your whole workspace in <AppName />, and to create, move, share and trash <Noun plural /> and folders in it, with the token liveworkspace CLI?** A token made read-only gives a workspace that browses and reads. <Per livediagram={<code>{"livediagram folder create <name> [--in <folder>]"}</code>} liveplanner={<code>{"liveplanner folder create <name> [--in <folder>]"}</code>} livedocuments={<code>{"livedocuments folder create <name> [--in <folder>]"}</code>} livedesign={<code>{"livedesign folder create <name> [--in <folder>]"}</code>} livesite={<code>{"livesite folder create <name> [--in <folder>]"}</code>} all={<><code>{"folder create <name> [--in <folder>]"}</code>, in each app's CLI,</>} /> makes a folder for a <Per liveplanner="plan" all="project" /> and prints its id.
 
 ## Talk to Your Agent About a Selection
 
@@ -190,6 +216,16 @@ read: livedocuments tab view 3h9x2a --tab 0b34 --view show --ref 146b
 [livedesign] "Home screen" › tab "Wireframe" (doc 3h9x2a, tab 0b34, rev 41)
 selected: button 146b "Play", frame e4a8 "Game grid"
 read: livedesign tab view 3h9x2a --tab 0b34 --view show --ref 146b
+```
+
+</AppNote>
+
+<AppNote app="livesite">
+
+```text
+[livesite] "Home screen" › tab "Wireframe" (doc 3h9x2a, tab 0b34, rev 41)
+selected: button 146b "Play", frame e4a8 "Game grid"
+read: livesite tab view 3h9x2a --tab 0b34 --view show --ref 146b
 ```
 
 </AppNote>

@@ -69,6 +69,8 @@ const MAKES: Record<McpApp, string> = {
     'App screens, logos, wireframes and 3D models to print, ready to click through and export.',
   liveknowledge:
     'Pages it searches and reads before it answers, and keeps up to date, so answers come from what your team wrote.',
+  livesite:
+    'Websites of pages, one per route, laid out for desktop, tablet and phone and ready to publish.',
 };
 
 type AiApp = { app: ListedApp; makes: string };

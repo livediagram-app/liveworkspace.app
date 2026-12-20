@@ -38,8 +38,11 @@ describe('the kit catalogue', () => {
   it('finds a kit and an app’s parts', () => {
     expect(isKitId('website-build')).toBe(true);
     expect(isKitId('nope')).toBe(false);
-    expect(kitById('website-build').parts).toHaveLength(3);
+    expect(kitById('website-build').parts).toHaveLength(4);
     expect(kitPartsOf('livedesign').map((p) => p.template)).toEqual(['wireframe-website']);
+    expect(kitPartsOf('livesite').map((p) => [p.slot, p.template])).toEqual([
+      ['site', 'wireframe-website'],
+    ]);
     expect(kitPartsOf('liveplanner').length).toBe(KITS.length);
   });
 

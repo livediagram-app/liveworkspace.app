@@ -12,9 +12,8 @@ import {
   type AiCapability,
 } from '@liveworkspace/marketing-site/components/ai/AiCapabilityGrid';
 
-// What it can do (docs/specs/019-marketing/build-with-ai.md "The page" 5): the MCP's tools in plain words, as they
-// join the one MCP at launch (docs/specs/005-project-roadmap/build-plan.md step 12, docs/specs/015-api/mcp-server.md
-// §4); a new tool earns a card here only once it ships.
+// What it can do (docs/specs/019-marketing/build-with-ai.md "The page" 5): the MCP's tools in plain words, as the one
+// MCP serves them (docs/specs/015-api/mcp-server.md §4); a new tool earns a card here only once it ships.
 const CAPABILITIES: readonly AiCapability[] = [
   {
     icon: lucideGlyph(lucideAppWindow, 20),

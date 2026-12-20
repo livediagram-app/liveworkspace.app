@@ -995,7 +995,8 @@ Explorer does.
   others."
 - **The kits** are poster cards, one per kit of the catalogue, in its order. Each card opens with a picture of its
   files (`KitFileArt`): a small first look at each part (a board for liveplanner, boxes and arrows for livediagram, a
-  page for livedocuments, a wireframe for livedesign, a room for livehuddle) in its app's colours, fanned out over a
+  page for livedocuments, a wireframe for livedesign, a room for livehuddle, a published page in a browser for
+  livesite) in its app's colours, fanned out over a
   wash of those colours. Under it: the kit's title with a tick, its line, and a foot of the parts' app logos (their
   Living Prisms) and how many files ("4 files"); the parts' names are read out with the card. The cards are one
   radio group ("Kit"): pressing a card chooses it, its border and a tick in the deep shade of liveworkspace's accent;

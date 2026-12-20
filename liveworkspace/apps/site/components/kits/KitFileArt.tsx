@@ -1,6 +1,6 @@
 // A kit's picture (liveworkspace/docs/specs/010-site/site.md "Start a Project"): a small first look at each part, in
 // its app's colours, fanned out over a wash of those colours. Each look is what the app's file opens to: a board,
-// boxes and arrows, a page, a wireframe, a room. Decorative: the card reads its parts out in words.
+// boxes and arrows, a page, a wireframe, a room, a published site. Decorative: the card reads its parts out in words.
 import type { CSSProperties, ReactNode } from 'react';
 import type { App, Kit } from '@liveworkspace/index-client';
 import { BRAND_APPS } from '@liveworkspace/brand';
@@ -142,6 +142,29 @@ function Room() {
   );
 }
 
+// A site as published, in a browser: its address bar, its menu, a hero and a row of finished cards, where livedesign's
+// wireframe is still dashed boxes.
+function Site() {
+  return (
+    <>
+      <rect x={14} y={12} width={132} height={80} rx={6} className={PAPER} />
+      <rect x={40} y={16} width={80} height={6} rx={3} className={RULE} />
+      <rect x={22} y={28} width={20} height={4} rx={2} fill="var(--a)" />
+      {[98, 112, 126].map((x) => (
+        <rect key={x} x={x} y={28.5} width={10} height={3} rx={1.5} className={RULE} />
+      ))}
+      <rect x={22} y={37} width={116} height={20} rx={4} fill="var(--a)" opacity={0.85} />
+      <rect x={30} y={43} width={44} height={4} rx={2} className={PAPER} />
+      {[22, 62, 102].map((x) => (
+        <g key={x}>
+          <rect x={x} y={62} width={36} height={22} rx={3} fill="var(--a)" opacity={0.18} />
+          <rect x={x + 5} y={76} width={18} height={3} rx={1.5} fill="var(--a)" />
+        </g>
+      ))}
+    </>
+  );
+}
+
 const LOOKS: Record<App, () => ReactNode> = {
   liveplanner: Board,
   livediagram: Drawing,
@@ -149,7 +172,7 @@ const LOOKS: Record<App, () => ReactNode> = {
   livedesign: Wireframe,
   livehuddle: Room,
   liveknowledge: Page,
-  livesite: Wireframe,
+  livesite: Site,
 };
 
 /** One part's first look, on its app's wash. */

@@ -31,7 +31,7 @@ which is gone ([Coming from livediagram's mirror](#coming-from-livediagrams-mirr
   ([Integrating an app](../002-architecture/integrating-an-app.md#registered-before-launch)) is one of the mirrored
   apps from the start: its items are written and its file opens like any other app's, and nothing liveworkspace.app
   shows names it until it launches. livehuddle was mirrored this way, and its Spaces are since its launch. livesite's Sites
-  are mirrored from its registration (`DRIVE_KEY_LIVESITE`, `APP_ORIGIN_LIVESITE`), once the owner sets its key.
+  are mirrored from its launch (`DRIVE_KEY_LIVESITE`, `APP_ORIGIN_LIVESITE`), the key set by the deploy's top-up.
 - **Everyone, free.** A deployment without a Google client (below) has no Cloud Sync section: absent, not broken.
 
 ## Principles

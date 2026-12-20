@@ -72,6 +72,7 @@
     "@liveplanner/agent-verbs": "workspace:*",
     "@liveplanner/help-registry": "workspace:*",
     "@liveplanner/tailwind-config": "workspace:*",
+    "@livesite/agent-verbs": "workspace:*",
     "@livesite/help-registry": "workspace:^",
     "@livesite/tailwind-config": "workspace:^",
     "@livesite/templates": "workspace:^",

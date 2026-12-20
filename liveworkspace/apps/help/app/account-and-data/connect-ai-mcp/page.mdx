@@ -17,7 +17,7 @@ export const metadata = helpMetadata({
   liveplanner="liveplanner"
   livedocuments="livedocuments"
   livedesign="livedesign"
-  livesite="From launch, livesite"
+  livesite="livesite"
   all="Every liveworkspace app"
 />
 works with liveworkspace's one [MCP](https://modelcontextprotocol.io) server, so you can connect an
@@ -39,8 +39,8 @@ too. The result is saved to your account.
 </AppNote>
 
 <AppNote app="livesite">
-  livesite joins the one MCP server and the liveworkspace CLI when it launches. Until then, an AI
-  tool you connect reaches your work in the other liveworkspace apps, not your sites.
+  Ask it for a site's pages, one per route, a site started from a ready-made template, or a tweak to
+  a section of an existing page.
 </AppNote>
 
 <AppNote app="liveplanner">
@@ -178,6 +178,19 @@ For building the picture, the AI can just describe the **graph** (the nodes and 
 - **Change pages**: add, rename, resize, reorder, duplicate and delete a tab's [pages](/help/pages/working-with-pages/), and fill one with a ready-made layout. Ask for a logo and the AI adds a logo artboard; ask for a screen and it adds a wireframe page; ask for a photo and it adds a photo page.
 - **Change components**: turn elements into a reusable component of the design (the same as **Make Component** in the editor), rename or change one so every copy of it redraws, and detach a copy back into plain elements. The AI places copies with **Update a design**.
 - **List rules** and **Change rules**: read a design's [Automations](/help/tools/automations/) rules and their recent runs, and add, change and run them.
+
+</AppNote>
+
+<AppNote app="livesite">
+
+livesite's editing tools are named for a site: `find_sites`, `read_site`, `list_site_templates`, `create_site`, `add_site_tab`, `update_site`, `share_site`, `rename_site`, `delete_site`, `list_site_trash`, `restore_site`, `archive_site` and `unarchive_site` do what the list above says, and `view_site_tab` and `view_site_live` draw the interactive view. Here they work like this:
+
+- Create: ask for "a website" or "a portfolio" and the AI can lay down a whole site's ready-made pages, then fill in your content.
+- Add a tab: a tab is its own row of pages.
+- Share: the **Participant** link lets people comment, react and add stickies and text, but not reshape the pages.
+- **Change pages** (`change_site_pages`): add, rename, resize, reorder, duplicate and delete a site's wireframe pages, each framed as the device it is seen on (a browser for desktop, a tablet or a phone), and fill one with a ready-made layout.
+- **Change components** (`change_site_components`): turn elements into a reusable component of the site, such as a header used on every page, rename or change one so every copy of it redraws, and detach a copy back into plain elements. The AI places copies with **Update a site**.
+- **List rules** and **Change rules** (`list_site_rules`, `change_site_rules`): read a site's [Automations](/help/tools/automations/) rules and their recent runs, and add, change and run them.
 
 </AppNote>
 

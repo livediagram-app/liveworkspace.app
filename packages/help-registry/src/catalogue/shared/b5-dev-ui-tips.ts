@@ -292,7 +292,14 @@ export const articles: Article[] = [
       'cli command line terminal shell npm npx liveworkspace install agent coding script automation device code login sign in token getting started first five minutes overview find ref refs every app',
     category: 'Developers',
     categorySlug: 'developers',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
     byApp: {
       livediagram: { title: 'The livediagram CLI' },
       liveplanner: { title: 'The liveplanner CLI' },
@@ -309,7 +316,7 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'making-changes',
@@ -321,7 +328,7 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'comments-and-waiting',
@@ -333,7 +340,7 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'local-files',
@@ -345,7 +352,7 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'scripting',
@@ -357,7 +364,14 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
   },
   {
     slug: 'sign-in-profiles-and-privacy',
@@ -369,7 +383,14 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
   },
   {
     slug: 'coding-agents',
@@ -381,7 +402,14 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
   },
   {
     slug: 'troubleshooting',
@@ -393,7 +421,14 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
   },
   {
     slug: 'errors-and-rate-limits',
@@ -420,7 +455,7 @@ export const articles: Article[] = [
       'workbench spinner vs code vscode ide editor embed frame iframe pair pairing selection select agent coding live view developer tool workspace explorer folder whole document project',
     category: 'Developers',
     categorySlug: 'developers',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { title: 'Diagrams in Your Developer Tools' },
       liveplanner: { title: 'liveplanner in Your Developer Tools' },
@@ -437,7 +472,7 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/workbenches',
     parentSlug: 'workbenches',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'working-with-documents',

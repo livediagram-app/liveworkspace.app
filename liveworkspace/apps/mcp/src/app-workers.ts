@@ -19,6 +19,7 @@ const PACKAGES: Record<AppId, () => Promise<AppWorker>> = {
   liveplanner: () => import('@liveplanner/mcp').then((m) => m.default),
   livedesign: () => import('@livedesign/mcp').then((m) => m.default),
   liveknowledge: () => import('@liveknowledge/mcp').then((m) => m.default),
+  livesite: () => import('@livesite/mcp').then((m) => m.default),
 };
 
 /** The env one app's package runs with, from this Worker's. */
@@ -61,7 +62,8 @@ export function routerEnv(env: WorkerEnv, ctx: ExecutionContext): Env {
   };
 }
 
-const PACKAGE_PATH = /^\/(livediagram|livedocuments|liveplanner|livedesign|liveknowledge)\/mcp$/;
+const PACKAGE_PATH =
+  /^\/(livediagram|livedocuments|liveplanner|livedesign|liveknowledge|livesite)\/mcp$/;
 
 /**
  * Local development only (`SERVE_APP_PACKAGES`): `/<app>/mcp` is that app's package as it is, so the apps' evals

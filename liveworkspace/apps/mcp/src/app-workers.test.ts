@@ -22,8 +22,10 @@ vi.mock('@livedocuments/mcp', () => stub('livedocuments'));
 vi.mock('@liveplanner/mcp', () => stub('liveplanner'));
 vi.mock('@livedesign/mcp', () => stub('livedesign'));
 vi.mock('@liveknowledge/mcp', () => stub('liveknowledge'));
+vi.mock('@livesite/mcp', () => stub('livesite'));
 
 import { appEnv, appFetcher, packageRequest, routerEnv } from './app-workers';
+import { APPS } from './apps';
 import type { WorkerEnv } from './env';
 
 const api = (name: string) => ({ name }) as unknown as Fetcher;
@@ -40,6 +42,7 @@ const env = {
   LIVEPLANNER_API: api('planner'),
   LIVEDESIGN_API: api('design'),
   LIVEKNOWLEDGE_API: api('knowledge'),
+  LIVESITE_API: api('site'),
   OAUTH_KV: KV,
   LIVEDIAGRAM_BASE_URL: 'https://staging.livediagram.app',
   LIVEDIAGRAM_TELEMETRY_KEY: 'key-diagram',
@@ -105,6 +108,7 @@ describe('routerEnv', () => {
     // view_image reads each app's picture route on that app's own api (mcp.md "Seeing a picture").
     expect(routed.APIS?.LIVEPLANNER).toBe(env.LIVEPLANNER_API);
     expect(routed.APIS?.LIVEKNOWLEDGE).toBe(env.LIVEKNOWLEDGE_API);
+    expect(routed.APIS?.LIVESITE).toBe(env.LIVESITE_API);
   });
 
   it('turns a URL and init into the package’s request', async () => {
@@ -133,5 +137,14 @@ describe('wrangler.toml', () => {
     expect(bound('env\\.staging\\.services')).toContain(
       'TELEMETRY liveworkspace-telemetry-staging',
     );
+  });
+
+  it('binds every app’s api, in production and staging', () => {
+    for (const spec of APPS) {
+      expect(bound('services')).toContain(`${spec.binding}_API ${spec.app}-api`);
+      expect(bound('env\\.staging\\.services')).toContain(
+        `${spec.binding}_API ${spec.app}-api-staging`,
+      );
+    }
   });
 });

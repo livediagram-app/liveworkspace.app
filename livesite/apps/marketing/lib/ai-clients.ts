@@ -20,7 +20,7 @@ export const AI_PRODUCT: AiProduct = {
 
 export const AI_CLIENTS = aiClients(AI_PRODUCT);
 
-// Each maps to an MCP tool that joins the one MCP at launch (docs/specs/015-api/mcp-server.md §4, build plan step 12):
+// Each maps to an MCP tool the one MCP serves (docs/specs/015-api/mcp-server.md §4):
 // changing a site's pages, create_item from a template, find_items + read_item, share_item.
 export const STARTER_PROMPTS: readonly StarterPrompt[] = [
   {

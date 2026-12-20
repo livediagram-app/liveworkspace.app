@@ -644,7 +644,8 @@ was never held either: it joined `TELEMETRY_APPS` at its registration
 ([livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md)), with a
 dashboard at `apps/site/app/telemetry/livesite/` started from livedesign's, checked against its own api-schema's
 vocabulary (`@livesite/api-schema`) and its settings catalogue (`@liveworkspace/settings/catalogues/livesite`). Its
-events arrive only once its Workers deploy and the owner sets `TELEMETRY_KEY_LIVESITE`. livehuddle was: it launched (Work Tracker #189) before its dashboard was
+events arrive once its Workers deploy at its launch, with the `TELEMETRY_KEY_LIVESITE` the deploy's service-key top-up
+sets on its api, accounts, the one MCP and telemetry. livehuddle was: it launched (Work Tracker #189) before its dashboard was
 built, and moved into `TELEMETRY_APPS` with its dashboard (Work Tracker #400). It is checked against its own
 api-schema's vocabulary (`@livehuddle/api-schema`). Its dashboard has no MCP or CLI views, and its checks leave
 out livehuddle's `apps/mcp`, `apps/cli` and `packages/agent-verbs`: livehuddle drops its MCP server and CLI

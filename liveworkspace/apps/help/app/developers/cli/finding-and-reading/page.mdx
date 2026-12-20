@@ -74,6 +74,20 @@ livedesign design view "Brand kit"       # one line per tab: its counts and revi
 
 </AppNote>
 
+<AppNote app="livesite">
+
+```bash
+livesite design ls                     # newest first; doc is short for design
+livesite design ls studio              # names, or folder names, containing "studio"
+livesite design ls --archived          # what you put away in Archived
+livesite design ls --trash             # what you deleted, with how long each has left
+livesite folder ls                     # your folders, as paths with their ids
+livesite tab ls "Harbour Studio"       # a site's tabs
+livesite design view "Harbour Studio"  # one line per tab: its counts and revision
+```
+
+</AppNote>
+
 The list covers your personal library and every team you have joined, newest first. `--limit <n>` shows fewer, and a query and `--limit` narrow `--trash` and `--archived` as they do the live list.
 
 ## Naming a <Noun capital />
@@ -107,7 +121,7 @@ A plan's tabs take `outline`, `comments`, `show` and `find`.
 
 </AppNote>
 
-<ForApps app="livedocuments,livedesign">
+<ForApps app="livedocuments,livedesign,livesite">
 
 `pages` adds a Pages tab's pages<ForApps app="livedocuments"> and articles</ForApps>.
 
@@ -146,6 +160,15 @@ livedocuments tab view "Launch deck" --tab Slides --view pages
 ```bash
 livedesign tab view "Brand kit"                          # the first tab, as an outline
 livedesign tab view "Brand kit" --tab Logos --view pages
+```
+
+</AppNote>
+
+<AppNote app="livesite">
+
+```bash
+livesite tab view "Harbour Studio"                     # the first tab, as an outline
+livesite tab view "Harbour Studio" --tab Home --view pages
 ```
 
 </AppNote>
@@ -203,6 +226,17 @@ livedesign template ls                         # the templates a design or tab c
 livedesign template view wireframe-mobile-app  # one template, as the outline of the tab it builds
 livedesign icon search "message queue"         # icons by name, best match first, for iconId=
 livedesign schema sticky                       # the element kinds, or one kind's fields and values
+```
+
+</AppNote>
+
+<AppNote app="livesite">
+
+```bash
+livesite template ls                       # the templates a site or tab can start from
+livesite template view wireframe-website   # one template, as the outline of the tab it builds
+livesite icon search "message queue"       # icons by name, best match first, for iconId=
+livesite schema sticky                     # the element kinds, or one kind's fields and values
 ```
 
 </AppNote>

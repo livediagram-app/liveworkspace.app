@@ -6,13 +6,14 @@ import * as livediagram from '@livediagram/api-schema';
 import * as livedocuments from '@livedocuments/api-schema';
 import * as liveknowledge from '@liveknowledge/api-schema';
 import * as liveplanner from '@liveplanner/api-schema';
+import * as livesite from '@livesite/api-schema';
 import { SUITE } from '@liveworkspace/cli-kit/suite';
 import { describe, expect, it, vi } from 'vitest';
 import { CLI_CLIENTS, grantOwner } from './oauth';
 
 describe('CLI clients', () => {
   it('names the one CLI as the kit does, and every app CLI as its api-schema does', () => {
-    const products = [livediagram, livedocuments, liveplanner, livedesign, liveknowledge];
+    const products = [livediagram, livedocuments, liveplanner, livedesign, liveknowledge, livesite];
     expect(Object.keys(CLI_CLIENTS).toSorted()).toEqual(
       [SUITE.clientId, ...products.map((p) => p.CLI_CLIENT_ID)].toSorted(),
     );

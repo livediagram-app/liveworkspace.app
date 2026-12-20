@@ -126,7 +126,7 @@ export const articles: Article[] = [
     category: 'Account and Data',
     categorySlug: 'account-and-data/connect-ai-mcp',
     parentSlug: 'connect-ai-mcp',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'download-all-my-data',

@@ -7,6 +7,7 @@ import * as livediagram from '@livediagram/agent-verbs';
 import * as livedocuments from '@livedocuments/agent-verbs';
 import * as liveknowledge from '@liveknowledge/agent-verbs';
 import * as liveplanner from '@liveplanner/agent-verbs';
+import * as livesite from '@livesite/agent-verbs';
 import { isAppId } from '@liveworkspace/help-registry';
 import { scopeWords } from '../testing/scoped-articles';
 
@@ -33,6 +34,7 @@ const APPS: Record<string, Catalogue> = {
   livedocuments,
   livedesign,
   liveknowledge,
+  livesite,
 };
 
 const DEVELOPERS = fileURLToPath(new URL('../../app/developers/', import.meta.url));
