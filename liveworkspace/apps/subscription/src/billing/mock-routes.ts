@@ -15,6 +15,7 @@ import {
   type RedirectResponse,
 } from '@liveworkspace/subscription';
 import type { Env } from '../env';
+import { cancelUrl } from './cancel-url';
 import { badRequest, json, methodNotAllowed, notFound, readObject, refusal } from '../http';
 import { readOwners } from '../meters/usage';
 import { networkKey, withinBudget } from '../rate';
@@ -67,7 +68,8 @@ async function actOnCheckout(
   const back: RedirectResponse = { url: session.return_to };
   if ((action as MockCheckoutAction) === 'cancel') {
     await endMockCheckout(db, session.id).run();
-    return json(back);
+    // Back without the paid marker, as Stripe's cancel_url is: no "subscribed" notice for nothing bought.
+    return json({ url: cancelUrl(session.return_to) } satisfies RedirectResponse);
   }
   // The link was made by an admin of the team then: paying needs them to be one still.
   const demoted = await teamBillingRefusal(env, session.owner, session.created_by, now);
