@@ -82,8 +82,8 @@ upgrade-insecure-requests`. No `unsafe-inline` and no third-party origin: a publ
 - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` on free addresses, and `max-age=31536000`
   (no `includeSubDomains`, no `preload`) on custom domains, whose other subdomains are not ours to bind.
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`,
-  `Cross-Origin-Opener-Policy: same-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(),
-interest-cohort=()`.
+  `Cross-Origin-Opener-Policy: same-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()` (no `interest-cohort`: that feature
+  was retired, and Chrome logs a console warning for it on every page).
 - The content type from the file's extension, `charset=utf-8` for text.
 - No cookie is ever set, and the host reads none.
 

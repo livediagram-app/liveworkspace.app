@@ -35,6 +35,11 @@ describe('the section library', () => {
     for (const v of SECTION_VARIANTS) expect(v.id.startsWith(`${v.kind}.`)).toBe(true);
   });
 
+  it('keeps the page gutter on every header and footer (a full-width band runs its content to the frame edge)', () => {
+    for (const v of SECTION_VARIANTS.filter((x) => x.kind === 'header' || x.kind === 'footer'))
+      expect(buildSection(v.id).root.props.width, v.id).not.toBe('full');
+  });
+
   it.each(SECTION_VARIANTS.map((v) => [v.id]))(
     '%s builds from its sample with theme colours only',
     (id) => {

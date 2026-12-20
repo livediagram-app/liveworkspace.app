@@ -41,6 +41,6 @@ export function securityHeaders(
   h.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   h.set('X-Frame-Options', 'DENY');
   h.set('Cross-Origin-Opener-Policy', 'same-origin');
-  h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()');
+  h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   return h;
 }

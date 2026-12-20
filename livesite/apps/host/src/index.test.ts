@@ -89,6 +89,8 @@ describe('the host', () => {
     );
     expect(res.headers.get('x-content-type-options')).toBe('nosniff');
     expect(res.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    // interest-cohort is a retired feature: Chrome logs a console warning on every page that names it.
+    expect(res.headers.get('permissions-policy')).toBe('camera=(), microphone=(), geolocation=()');
   });
 
   it('answers 304 for a matching ETag and a body-less HEAD', async () => {
