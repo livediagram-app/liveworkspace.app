@@ -1,8 +1,8 @@
 'use client';
 // The Pages sidebar (docs/specs/004-interface-design/site-editor.md "Pages sidebar"): always down the canvas's left on
-// a desktop, joined to the menu box above it (the site's name is in the box), the site map its body, Add Page under
-// it and the editor's own controls at its foot. Collapse folds it to a slim rail of page icons, remembered in this
-// browser; the window decides until the person chooses (a rail under 1200 px). A phone has the Pages sheet instead
+// a desktop, joined to the menu box above it (the site's name is in the box), the site map its scrolling body, then a
+// pinned row of Add Page and Collapse Pages (livedocuments' Contents foot), then the editor's own controls. Collapse
+// folds it to a slim rail of page icons with Add Page and Expand at its foot, remembered in this browser; the window decides until the person chooses (a rail under 1200 px). A phone has the Pages sheet instead
 // (SitePagesSheet).
 import {
   lucidePanelLeftClose,
@@ -13,6 +13,13 @@ import {
   lucidePlus,
 } from '@liveworkspace/icons/lucide';
 import { DockedSidebar } from '@liveworkspace/workbench/components/canvas/DockedSidebar';
+import {
+  CONTENTS_FOOT_BUTTON,
+  CONTENTS_FOOT_IDLE,
+  CONTENTS_FOOT_ROW,
+  CONTENTS_FOOT_SQUARE,
+  CONTENTS_FOOT_SQUARE_REST,
+} from '@liveworkspace/workbench/components/canvas/contents-foot';
 import { SidebarResizeHandle } from '@liveworkspace/workbench/components/canvas/SidebarResizeHandle';
 import { useSidebarWidth } from '@liveworkspace/workbench/hooks/ui/useSidebarWidth';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
@@ -41,8 +48,9 @@ const House = lucideGlyph(lucideHouse, 16);
 const PageIcon = lucideGlyph(lucideFileText, 16);
 const Collection = lucideGlyph(lucideDatabase, 16);
 
-const HEAD_BUTTON =
-  'touch-target relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-colors duration-micro hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white dark:active:bg-slate-700';
+// A rail control: the size of its page buttons, so the column reads as one.
+const RAIL_BUTTON =
+  'touch-target relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none transition-colors duration-micro hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white dark:active:bg-slate-700';
 
 export function useSitePagesWidth() {
   return useSidebarWidth(SITE_PAGES_WIDTH_KEY, SITE_PAGES_WIDTH);
@@ -82,88 +90,88 @@ export function SitePagesSidebar() {
         />
       }
     >
-      <div className="flex h-11 shrink-0 items-center gap-0.5 pl-3 pr-2">
+      <div className="flex h-11 shrink-0 items-center pl-3 pr-2">
         <h2 className="flex min-w-0 flex-1 items-baseline gap-1.5 truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
           Pages
           <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
             {site.pages.length}
           </span>
         </h2>
-        {canEdit ? (
-          <HoverCard
-            title="Add Page"
-            description={
-              actions.full
-                ? 'A site holds 60 pages at most.'
-                : 'A new page at the top level. More on a page adds one inside it.'
-            }
-          >
-            <button
-              type="button"
-              aria-label="Add Page"
-              className={HEAD_BUTTON}
-              disabled={actions.full}
-              onClick={() => setSiteEditor({ addingPage: { parentId: null } })}
-            >
-              <Plus />
-            </button>
-          </HoverCard>
-        ) : null}
-        <HoverCard
-          title="Collapse Pages"
-          description="Fold the site map to a slim rail, for more room."
-        >
-          <button
-            type="button"
-            aria-label="Collapse Pages"
-            className={HEAD_BUTTON}
-            onClick={() => setCollapsed(true)}
-          >
-            <Collapse />
-          </button>
-        </HoverCard>
       </div>
       <div
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         onWheel={(e) => e.stopPropagation()}
       >
         <SiteMapList site={site} canEdit={canEdit} actions={actions} commit={commit} />
-        {canEdit ? (
-          <div className="px-1.5 pb-3">
-            {adding && adding.parentId === null ? (
-              <AddPageForm
-                site={site}
-                parentId={null}
-                onDone={(title) => {
-                  setSiteEditor({ addingPage: null });
-                  if (title) actions.add(title);
-                }}
-              />
-            ) : (
-              // A quiet row like the pages', its plus in their glyphs' column.
+      </div>
+      {/* The foot row, pinned under the list as livedocuments' Contents has it (Thomas, 2026-12-20: "Add Page should be
+          sticky bottom like in livedocuments, and the collapse button should be there also"): Add Page wide, Collapse
+          Pages square at its right; adding, the row is the new page's name field. */}
+      {canEdit && adding && adding.parentId === null ? (
+        <div
+          data-site-pages-foot=""
+          className="shrink-0 border-t border-slate-100 p-3 dark:border-slate-800"
+        >
+          <AddPageForm
+            site={site}
+            parentId={null}
+            onDone={(title) => {
+              setSiteEditor({ addingPage: null });
+              if (title) actions.add(title);
+            }}
+          />
+        </div>
+      ) : (
+        <div data-site-pages-foot="" className={CONTENTS_FOOT_ROW}>
+          {canEdit ? (
+            <HoverCard
+              className="min-w-0 flex-1"
+              title="Add Page"
+              description={
+                actions.full
+                  ? 'A site holds 60 pages at most.'
+                  : 'A new page at the top level. More on a page adds one inside it.'
+              }
+            >
               <button
                 type="button"
+                data-site-add-page=""
                 disabled={actions.full}
                 onClick={() => setSiteEditor({ addingPage: { parentId: null } })}
-                className="flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-lg pl-[22px] pr-2 text-left text-[13px] font-medium text-slate-500 outline-none transition-colors duration-micro hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white dark:active:bg-slate-800"
+                className={`optical-edges ${CONTENTS_FOOT_BUTTON} ${CONTENTS_FOOT_IDLE} h-[38px] w-full min-w-0 px-2.5`}
               >
-                <span aria-hidden className="flex size-4 items-center justify-center">
-                  <Plus />
-                </span>
-                Add Page
+                <Plus />
+                <span className="truncate">Add Page</span>
               </button>
-            )}
-          </div>
-        ) : null}
-      </div>
+            </HoverCard>
+          ) : (
+            <span className="flex-1" />
+          )}
+          <HoverCard
+            title="Collapse Pages"
+            description="Fold the site map to a slim rail, for more room."
+          >
+            <button
+              type="button"
+              aria-label="Collapse Pages"
+              data-site-pages-collapse=""
+              className={`${CONTENTS_FOOT_SQUARE} ${CONTENTS_FOOT_SQUARE_REST}`}
+              onClick={() => setCollapsed(true)}
+            >
+              <Collapse />
+            </button>
+          </HoverCard>
+        </div>
+      )}
       <SiteChromeControls />
     </DockedSidebar>
   );
 }
 
-/** The sidebar folded: a slim card under the menu box, Expand, then a button per page in the site map's order. */
+/** The sidebar folded: a slim card under the menu box, a button per page in the site map's order, then Add Page and
+ *  Expand above the editor's controls. */
 export function SitePagesRail() {
-  const { site } = useSite();
+  const { site, canEdit } = useSite();
   const actions = usePageActions();
   const current = useSiteEditor((s) => s.pageId) ?? site?.pages[0]?.id;
   const toolbarScale = useUiScale('toolbar');
@@ -183,17 +191,6 @@ export function SitePagesRail() {
       }}
       className="pointer-events-auto absolute bottom-3 left-3 z-[var(--z-panel)] flex flex-col items-center gap-1 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-md shadow-slate-900/5 motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:starting:-translate-x-2 motion-safe:starting:opacity-0 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
     >
-      <HoverCard title="Expand Pages" description="Show the site map.">
-        <button
-          type="button"
-          aria-label="Expand Pages"
-          className={HEAD_BUTTON}
-          onClick={() => setCollapsed(false)}
-        >
-          <Expand />
-        </button>
-      </HoverCard>
-      <span aria-hidden className="my-0.5 h-px w-6 bg-slate-200 dark:bg-slate-700" />
       <ol
         className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto"
         onWheel={(e) => e.stopPropagation()}
@@ -233,6 +230,47 @@ export function SitePagesRail() {
           );
         })}
       </ol>
+      {/* The foot, as the sidebar's: Add Page, then Expand, just above the editor's controls. */}
+      <div
+        data-site-pages-foot=""
+        className="flex shrink-0 flex-col items-center gap-1 border-t border-slate-100 pt-1.5 dark:border-slate-800"
+      >
+        {canEdit ? (
+          <HoverCard
+            title="Add Page"
+            description={
+              actions.full
+                ? 'A site holds 60 pages at most.'
+                : 'Opens the sidebar with a new page at the top level to name.'
+            }
+          >
+            <button
+              type="button"
+              aria-label="Add Page"
+              data-site-add-page=""
+              disabled={actions.full}
+              className={RAIL_BUTTON}
+              onClick={() => {
+                setCollapsed(false);
+                setSiteEditor({ addingPage: { parentId: null } });
+              }}
+            >
+              <Plus />
+            </button>
+          </HoverCard>
+        ) : null}
+        <HoverCard title="Expand Pages" description="Show the site map.">
+          <button
+            type="button"
+            aria-label="Expand Pages"
+            data-site-pages-expand=""
+            className={RAIL_BUTTON}
+            onClick={() => setCollapsed(false)}
+          >
+            <Expand />
+          </button>
+        </HoverCard>
+      </div>
       <SiteChromeControls publishLine={false} vertical />
     </nav>
   );

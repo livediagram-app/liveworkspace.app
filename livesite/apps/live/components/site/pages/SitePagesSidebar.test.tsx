@@ -2,7 +2,7 @@
 // The Pages sidebar and its rail (docs/specs/004-interface-design/site-editor.md "Pages sidebar"): the site map with Add
 // Page for an Editor, a read-only map for anyone else, and the slim rail of page icons.
 import type { ReactNode } from 'react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addPage } from '@livesite/design/site';
 import { blankSite } from '@livesite/templates/site';
@@ -80,14 +80,27 @@ describe('the Pages sidebar', () => {
     expect(siteEditorState().pagesCollapsed).toBe(true);
   });
 
-  it('gives an Editor Add Page, in the head and under the map, opening the name field', () => {
+  it('pins Add Page and Collapse Pages in one row under the map, Add Page opening the name field there', () => {
     render(<SitePagesSidebar />);
-    const [head] = screen.getAllByRole('button', { name: 'Add Page' });
-    fireEvent.click(head!);
+    const foot = document.querySelector('[data-site-pages-foot]') as HTMLElement;
+    // Outside the scrolling list, so it stays put as the map scrolls.
+    expect(foot.closest('.overflow-y-auto')).toBeNull();
+    const add = within(foot).getByRole('button', { name: 'Add Page' });
+    expect(within(foot).getByRole('button', { name: 'Collapse Pages' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Add Page' })).toHaveLength(1);
+    fireEvent.click(add);
     expect(siteEditorState().addingPage).toEqual({ parentId: null });
-    act(() => setSiteEditor({ addingPage: null }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Add Page' })[1]!);
-    expect(siteEditorState().addingPage).toEqual({ parentId: null });
+    const field = within(document.querySelector('[data-site-pages-foot]') as HTMLElement).getByRole(
+      'textbox',
+      { name: 'Page Name' },
+    );
+    expect(field).toBeTruthy();
+  });
+
+  it('keeps Collapse Pages for anyone who cannot edit', () => {
+    ctx.canEdit = false;
+    render(<SitePagesSidebar />);
+    expect(screen.getByRole('button', { name: 'Collapse Pages' })).toBeTruthy();
   });
 
   it('opens the name field and adds the page named, and none when it is left empty', async () => {
@@ -138,6 +151,19 @@ describe('the Pages rail', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Expand Pages' }));
     expect(siteEditorState().pagesCollapsed).toBe(false);
+  });
+
+  it('ends on Add Page then Expand, above the controls; Add Page opens the sidebar on a new page to name', () => {
+    setSiteEditor({ pagesCollapsed: true });
+    render(<SitePagesRail />);
+    const foot = document.querySelector('[data-site-pages-foot]') as HTMLElement;
+    const names = within(foot)
+      .getAllByRole('button')
+      .map((b) => b.getAttribute('aria-label'));
+    expect(names).toEqual(['Add Page', 'Expand Pages']);
+    fireEvent.click(within(foot).getByRole('button', { name: 'Add Page' }));
+    expect(siteEditorState().pagesCollapsed).toBe(false);
+    expect(siteEditorState().addingPage).toEqual({ parentId: null });
   });
 
   it('draws a collection page with its own icon and a nested page indented', () => {

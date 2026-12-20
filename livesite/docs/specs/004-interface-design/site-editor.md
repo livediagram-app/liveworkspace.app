@@ -215,22 +215,26 @@ Pages button.
   head, a finger by its grip, a caret shows where it lands, the row dims while it moves, and the move commits on
   release as one undo step. Dropped on the middle of another row, the page moves inside it (the row lights to say
   so); dropped between rows, it takes the place and the parent of the rows it lands between.
-- **Add Page** sits at the list's foot: it asks for a name and shows the address it will get.
-- **Collapse**: the sidebar's options button (its foot) collapses it to a **slim rail**, a floating card under the
-  menu card holding Expand Pages and one button per top-level page (the house for Home, the page's initial
-  otherwise, named in its hover card), the current page pressed. The choice is remembered in this browser
+- **The foot row**, pinned under the scrolling list as livedocuments' Contents foot is (Thomas, 2026-12-20: "Add Page
+  should be sticky bottom like in livedocuments, and the collapse button should be there also"): **Add Page**, a wide
+  outlined button with its +, and **Collapse Pages**, a 38 px square at its right, both in the workbench's
+  `contents-foot` outline. Add Page turns the row into the new page's name field, which shows the address it will
+  get. Someone who cannot edit has Collapse Pages alone at the row's right.
+- **Collapse** folds it to a **slim rail**, a floating card under the menu card holding one button per page (the
+  house for Home, a page or collection glyph otherwise, named in its hover card), the current page pressed, then at
+  its foot **Add Page** (a +, which opens the sidebar on the new page's name field) and **Expand Pages**, just above
+  the editor's controls. The choice is remembered in this browser
   (`livesite:pages-sidebar`). Collapsed, the menu card stands alone and Fit uses the room the sidebar gave back.
 - **Width**: 248 px at the panels' UI scale, wider on wide windows and resizable by its edge as livedocuments'
   Contents is ([Sidebar width](../../../../liveworkspace/docs/specs/011-workbench/sidebar-width.md)).
-- **The head** reads **Pages** with the count beside it in a quieter tone, then Add Page and Collapse Pages, each a
-  28 px icon button with its hover card. **Add Page** also closes the list, a quiet row like the pages'.
+- **The head** reads **Pages** with the count beside it in a quieter tone; its controls are in the foot row.
 - **Its foot** holds the Publish line (when the site was last published, and whether there is more to publish), then
   the editor's own controls the bottom bar held: Learn (while a tour is on offer), Tools, Settings, Send Feedback, the
   notifications bell and Light and Dark, each a 32 px icon button, spread **evenly** across the sidebar's width with
   the same space between every two (Thomas, 2026-12-20: "the icons are randomly spaced"), the first lined up with
   the rows' glyphs. The bell and Light and Dark are each their own place in the row, not a pair.
 - **Phone**: no sidebar; the toolbar's **Pages** button opens the same site map as a bottom sheet
-  (`SitePagesSheet`), its foot holding Add Page and the editor's controls.
+  (`SitePagesSheet`), its foot holding Add Page pinned under the list, in the same outline, and the editor's controls.
 - **Participant and Viewer** see the site map read-only and move between pages with it; no More menu, no drag, no
   Add Page.
 

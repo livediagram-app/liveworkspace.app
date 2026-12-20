@@ -1,8 +1,12 @@
 'use client';
 // The Pages sheet on a phone (docs/specs/004-interface-design/site-editor.md "Pages sidebar"): the same site map, Add
-// Page and the editor's controls, from the toolbar's Pages button. A press on a page shows it and closes the sheet.
+// Page pinned under it in the desktop sidebar's outline, and the editor's controls, from the toolbar's Pages button. A press on a page shows it and closes the sheet.
 import { lucidePlus } from '@liveworkspace/icons/lucide';
-import { Button, lucideGlyph } from '@livesite/ui';
+import {
+  CONTENTS_FOOT_BUTTON,
+  CONTENTS_FOOT_IDLE,
+} from '@liveworkspace/workbench/components/canvas/contents-foot';
+import { lucideGlyph } from '@livesite/ui';
 import { setSiteEditor, useSiteEditor } from '../site-editor-store';
 import { SitePanel } from '../site-ui';
 import { useSite } from '../useSite';
@@ -42,15 +46,16 @@ export function SitePagesSheet() {
                   }}
                 />
               ) : (
-                <Button
-                  variant="secondary"
-                  className="w-full"
+                <button
+                  type="button"
+                  data-site-add-page=""
                   disabled={actions.full}
                   onClick={() => setSiteEditor({ addingPage: { parentId: null } })}
+                  className={`optical-edges ${CONTENTS_FOOT_BUTTON} ${CONTENTS_FOOT_IDLE} min-h-11 w-full px-2.5 py-2`}
                 >
                   <Plus />
                   Add Page
-                </Button>
+                </button>
               )}
             </div>
           ) : null}
