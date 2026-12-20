@@ -12,15 +12,15 @@ export const SLOT_GRIP_VAR = '--slot-grip';
 export const SLOT_GRIP_PAD = 'pl-[var(--slot-grip,1rem)]';
 
 // What heads the slot's content, for where its header row is.
-// `board`: a board's 52 px header. `header`: a Sheet's or a visualisation's 40 px header. `tile`: a p-4 body whose
+// `header`: a board's slim 40 px header (a board in a slot is simplified), a Sheet's or a visualisation's 40 px header. `tile`: a p-4 body whose
 // first row is a 28 px glyph row (a metric, a figure) or a heading (a note, a card), and an empty slot's corner.
 // `title`: a Title, its one line centred in the slot.
-export type GripBand = 'board' | 'header' | 'tile' | 'title';
+export type GripBand = 'header' | 'tile' | 'title';
 
 // The grip's box: 20 px wide, 4 px in, as tall as the header row and level with it.
 export const GRIP_BOX: Record<GripBand, string> = {
-  board: 'left-1 top-0 h-[52px] w-5',
   header: 'left-1 top-0 h-10 w-5',
-  tile: 'left-1 top-4 h-7 w-5',
+  // A compact tile (MetricTile's `data-metric-compact`) centres its header row in the slot, so the grip does too.
+  tile: 'left-1 top-4 h-7 w-5 group-has-[[data-metric-compact]]/slot:top-0 group-has-[[data-metric-compact]]/slot:h-full',
   title: 'left-1 inset-y-0 w-5',
 };

@@ -717,9 +717,9 @@ An Editor moves a slot by its **grip** (**Move Slot**), shown on hover (on a tou
 slot carries it in the same place (Work Tracker 1996): inside the slot, 4 px in from its left edge, vertically centred
 on its header row, in a left gutter its content keeps for it, so it sits beside the title and never on the slot's
 border, the gap between slots or the row's resize handle above. While an Editor's grip is drawn the header row's left
-padding is 28 px (the grip's 20 px and a little air) in place of its own: a board's 52 px header, a Sheet's or a
+padding is 28 px (the grip's 20 px and a little air) in place of its own: a board's slim 40 px header (a board in a slot is simplified), a Sheet's or a
 visualisation's 40 px header, a metric's and a figure's glyph row, a note's or a card's heading, a Title's line. An
-empty slot keeps the corner where a metric's glyph row sits. Hover, focus and a carry never move it; its focus ring
+empty slot keeps the corner where a metric's glyph row sits. A compact metric (90 to 149 px tall) centres its glyph row in the slot, and the grip centres with it. Hover, focus and a carry never move it; its focus ring
 is drawn inside the slot, never clipped, and on a touch screen its tap area stays 44 px, reaching past the slot's
 edge rather than pushing the title.
 Carried, the slot fades where it was and the zone under the pointer is drawn as a drop's is:

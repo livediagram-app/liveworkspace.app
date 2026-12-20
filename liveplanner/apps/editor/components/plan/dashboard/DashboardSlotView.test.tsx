@@ -106,10 +106,10 @@ describe('where the grip sits', () => {
 
   it.each([
     [
-      'a board tab, on its 52 px header',
+      'a board tab, on its slim 40 px header',
       { type: 'tab', tabId: 't', of: 'board' },
-      'board',
-      'h-[52px]',
+      'header',
+      'h-10',
     ],
     [
       'a sheet tab, on its 40 px header',
@@ -150,7 +150,7 @@ describe('where the grip sits', () => {
       ['g', 'header'],
       ['m', 'tile'],
       ['f', 'tile'],
-      ['b', 'board'],
+      ['b', 'header'],
     ] as const) {
       show(
         { id: 's', span: 6, content: { type: 'element', elementId: id } },

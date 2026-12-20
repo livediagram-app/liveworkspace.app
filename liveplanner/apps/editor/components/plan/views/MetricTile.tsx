@@ -116,6 +116,8 @@ export function MetricTile({
     <div
       role="group"
       aria-label={`${label}: ${model.hero}${model.unit ? ` ${model.unit}` : ''}, ${model.line}`}
+      // A compact tile centres its header row, which the slot's grip follows (slot-grip.ts GRIP_BOX.tile).
+      data-metric-compact={tier === 'compact' ? '' : undefined}
       // The slot grip's gutter on its left while an Editor's grip is drawn (plan-tabs.md "Moving a slot").
       className={`absolute inset-0 flex flex-col overflow-hidden rounded-xl border p-4 ${SLOT_GRIP_PAD}`}
       style={frame}

@@ -86,15 +86,8 @@ export function DashboardSlotView({
     content?.type === 'title' ||
     el?.shape === 'plan-board' ||
     el?.shape === 'plan-sheet';
-  // The grip's header row (slot-grip.ts): a board's, a Sheet's or a chart's header, a Title's line, else a tile's top row.
-  const band: GripBand =
-    content?.type === 'title'
-      ? 'title'
-      : (content?.type === 'tab' && content.of !== 'sheet') || el?.shape === 'plan-board'
-        ? 'board'
-        : headed
-          ? 'header'
-          : 'tile';
+  // The grip's header row (slot-grip.ts): a board's slim header, a Sheet's or a chart's header, a Title's line, else a tile's top row.
+  const band: GripBand = content?.type === 'title' ? 'title' : headed ? 'header' : 'tile';
   const grip = !!beginMove && !phone;
   // The slot's settings (slot-menu.ts): its Slot section, folded into the cog of what it shows, or its own cog.
   const { slot: atSlot, row: atRow, slots: atSlots } = at;
