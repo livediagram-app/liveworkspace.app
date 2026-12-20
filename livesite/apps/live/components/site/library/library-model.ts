@@ -5,18 +5,11 @@ import {
   SITE_FOOTER,
   SITE_HEADER,
   isChromeSlot,
-  sectionRoot,
   sectionsOf,
   type SectionKind,
   type Site,
 } from '@livesite/design/site';
-import {
-  CONNECTED_LIBRARY_KINDS,
-  LIBRARY_KINDS,
-  extractContent,
-  variantsOf,
-  type SectionContent,
-} from '@livesite/templates/site';
+import { CONNECTED_LIBRARY_KINDS, LIBRARY_KINDS, variantsOf } from '@livesite/templates/site';
 import type { SiteEditorState } from '../site-editor-store';
 
 /** The panel's own kind for the site's saved components. */
@@ -112,10 +105,4 @@ export function inUseOn(site: Pick<Site, 'sections'>, pageId: string | null): Se
   return out;
 }
 
-/** A new header or footer keeps the words of the site's own: its content, read from its tree. */
-export function chromeContent(site: Site, kind: SectionKind): SectionContent | undefined {
-  if (kind !== 'header' && kind !== 'footer') return undefined;
-  const slot = kind === 'header' ? SITE_HEADER : SITE_FOOTER;
-  const own = site.sections.find((s) => s.pageId === slot);
-  return own ? extractContent(sectionRoot(site, own)) : undefined;
-}
+export { chromeContent } from '@livesite/templates/site';

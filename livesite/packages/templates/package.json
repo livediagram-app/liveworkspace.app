@@ -23,6 +23,7 @@
   "dependencies": {
     "@livesite/api-schema": "workspace:*",
     "@livesite/design": "workspace:*",
+    "@liveworkspace/connected-content": "workspace:^",
     "@liveworkspace/template-previews": "workspace:*"
   },
   "devDependencies": {
