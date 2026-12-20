@@ -176,7 +176,7 @@ async function changesFrom(ctx: VerbContext, source: string): Promise<PageChange
         .join('; '),
       hint: CHANGES_HINT,
     });
-  return checked.data as PageChange[];
+  return checked.data;
 }
 
 type ChangeFlags = {

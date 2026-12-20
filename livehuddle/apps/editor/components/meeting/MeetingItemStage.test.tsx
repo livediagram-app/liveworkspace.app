@@ -193,6 +193,7 @@ describe('the call item store', () => {
   it('takes the call read, never a Space, and drops it with the Space', () => {
     expect(meetingItemOf(null)).toBeNull();
     expect(meetingItemOf({ item: { ...CALL.item, app: 'livehuddle' } })).toBeNull();
+    expect(meetingItemOf({ item: { ...CALL.item, app: 'livesite' } })).toBeNull();
     expect(meetingItemOf({ item: { ...CALL.item, title: '  ' } })?.title).toBe('Untitled');
     const same = meetingItemOf(CALL);
     const before = meetingItem();

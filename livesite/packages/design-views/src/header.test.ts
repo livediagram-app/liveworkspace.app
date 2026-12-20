@@ -20,6 +20,10 @@ describe('headerLine (R16, VW8)', () => {
     expect(headerLine(facts({ pages, threads: { open: 0, total: 0 } }))).toBe(
       'tab 0b34 "Checkout platform" · 30 elements: 16 boxes, 3 frames, 11 arrows · 4 pages: 2 wireframe, 2 blank (view pages) · rev 41',
     );
+    const all = { pages: 3, kinds: { wireframe: 3 } };
+    expect(headerLine(facts({ pages: all, threads: { open: 0, total: 0 } }))).toBe(
+      'tab 0b34 "Checkout platform" · 30 elements: 16 boxes, 3 frames, 11 arrows · 3 pages: 3 wireframe (view pages) · rev 41',
+    );
     const none = { pages: 2, kinds: { wireframe: 0 } };
     expect(headerLine(facts({ pages: none, threads: { open: 0, total: 0 } }))).toBe(
       'tab 0b34 "Checkout platform" · 30 elements: 16 boxes, 3 frames, 11 arrows · 2 pages: 2 blank (view pages) · rev 41',

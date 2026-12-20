@@ -269,10 +269,11 @@ export const WEB_FLOWS: Partial<Record<WireframeFlowKind, WireframeFlow>> = {
     device: 'browser',
     brand: 'Harbour Studio',
     copy: {
+      // Each nav word in a slot it fits: the longest, Contact, where Customers was.
       Product: 'Work',
       Pricing: 'Studio',
-      Customers: 'Clients',
-      Docs: 'Contact',
+      Customers: 'Contact',
+      Docs: 'News',
       'Log In': 'Instagram',
       'Get Started': 'Start a Project',
       Library: 'Work',
@@ -280,12 +281,13 @@ export const WEB_FLOWS: Partial<Record<WireframeFlowKind, WireframeFlow>> = {
       Shared: 'Contact',
       Stories: 'Work',
       Topics: 'Studio',
-      About: 'Contact',
+      About: 'Hello',
     },
     links: {
       'Harbour Studio': 'Home',
       Work: 'Work',
       Contact: 'Contact',
+      Hello: 'Contact',
       'Start a Project': 'Contact',
     },
     screens: [
@@ -357,9 +359,10 @@ export const WEB_FLOWS: Partial<Record<WireframeFlowKind, WireframeFlow>> = {
     device: 'browser',
     brand: 'Shipshape',
     copy: {
-      Product: 'Programme',
+      // Each nav word in a slot it fits: the longest, Programme, where Customers was.
+      Product: 'Talks',
       Pricing: 'Tickets',
-      Customers: 'Speakers',
+      Customers: 'Programme',
       Docs: 'Venue',
       'Log In': 'Sponsor',
       'Get Started': 'Get Tickets',
@@ -367,7 +370,7 @@ export const WEB_FLOWS: Partial<Record<WireframeFlowKind, WireframeFlow>> = {
     links: {
       Shipshape: 'Home',
       Tickets: 'Tickets',
-      Speakers: 'Speakers',
+      Talks: 'Speakers',
       'Get Tickets': 'Tickets',
     },
     screens: [
