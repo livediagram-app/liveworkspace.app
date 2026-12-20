@@ -51,7 +51,7 @@ const PROSE = [
   `${R} .ls-prose .zone figcaption{font-size:.875em;line-height:1.5;color:var(--ls-muted)}${R} .ls-prose .zone figcaption strong{color:var(--ls-text);font-weight:600}${R} .ls-prose .zone .credit a{color:inherit}`,
   `${R} .ls-prose .wrap-left{float:left;margin:.35em 1.5em 1em 0}${R} .ls-prose .wrap-right{float:right;margin:.35em 0 1em 1.5em}`,
   `${R} .ls-prose :where(h2,h3,h4,hr,.zone-full){clear:both}`,
-  `${PHONE}{${R} .ls-prose :where(.wrap-left,.wrap-right){float:none;width:100%;max-width:100%;margin:1.1em 0 0}${R} .ls-prose .zone .pics{flex-direction:column}${R} .ls-prose .zone:not(.zone-full){width:100%}}`,
+  `${PHONE}{${R} .ls-prose .zone:is(.wrap-left,.wrap-right){float:none;width:100%;max-width:100%;margin:1.1em 0 0}${R} .ls-prose .zone .pics{flex-direction:column}${R} .ls-prose .zone:not(.zone-full){width:100%}}`,
 ];
 
 const BLOCKS: Readonly<Record<ConnectedSectionKind, readonly string[]>> = {
