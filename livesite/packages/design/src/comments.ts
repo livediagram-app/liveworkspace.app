@@ -11,6 +11,7 @@ import type { CommentMention } from '@liveworkspace/model-core/comment-mentions'
 import type { CommentReaction } from '@liveworkspace/model-core/comment-reactions';
 import { isComment, keepLocalTicks } from './element-deltas';
 import { withLiveCustomColours } from '@liveworkspace/element-model/custom-colours';
+import { isSectionThreadHost } from './site/section-threads';
 
 // A single comment inside a thread. The author is the participant who
 // wrote it (per `apps/live/lib/identity.ts`). The participant model is
@@ -266,6 +267,11 @@ export function graftLiveTabState(from: Tab[], onto: Tab[]): Tab[] {
       }
       return next;
     });
+    // A section's comment thread host (docs/specs/030-site/section-comments.md) is live as a whole: a snapshot from
+    // before it existed keeps it, so no undo takes a conversation away.
+    const restoredIds = new Set(tab.elements.map((el) => el.id));
+    const hosts = src.elements.filter((el) => isSectionThreadHost(el) && !restoredIds.has(el.id));
+    if (hosts.length > 0) return { ...tab, elements: [...elements, ...hosts] };
     return changed ? { ...tab, elements } : tab;
   });
 }

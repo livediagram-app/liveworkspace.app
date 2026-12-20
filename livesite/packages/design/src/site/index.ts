@@ -24,3 +24,4 @@ export * from './connected-html';
 export * from './connected-docs';
 export * from './connected-form';
 export * from './connected-css';
+export * from './section-threads';
