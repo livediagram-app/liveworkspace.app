@@ -200,6 +200,8 @@ export async function renderTabToCanvas(
         tabFinish: tab.finish,
         sketchBackdrop: backdrops.has(el.id),
         surface,
+        // A Page's turned corner shows the paper under it, as on the canvas.
+        paper,
         ...chartInk,
       })}</svg>`;
     try {
