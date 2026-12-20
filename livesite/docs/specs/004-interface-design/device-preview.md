@@ -37,6 +37,11 @@ is drawn at, and the breakpoint it falls in is the one shown and edited.
   a quiet dashed line across the frame at that height with its number at the frame's right edge ("874"), what a visitor
   sees before scrolling. A page shorter than the device shows no fold.
 - The line over the frame names the page, the device and the breakpoint with its width: "Home · iPhone 17 · Phone 402".
+- **Every change of device zooms to its width** (Thomas, 2026-12-20: "when I change the screen size in the top left
+  control, always zoom to width"): picking a device, turning it, typing Custom's width or height and the keys 1, 2
+  and 3 all run the canvas's Fit (`SiteCanvas`, keyed on the frame's width and height), so the frame's whole width
+  shows between the Pages sidebar and the right panel's lane with its margins and its top sits under the top chrome.
+  Never over 100%: a phone is drawn at its own size and centred, not enlarged.
 - Container queries on the page's root (`BREAKPOINT_MAX_WIDTH`) lay the page out for the breakpoint its width falls
   in, exactly as a published page does at that width, so a 1032 px iPad Pro 13" draws Desktop's layout and a 744 px
   iPad mini Tablet's.

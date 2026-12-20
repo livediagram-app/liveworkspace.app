@@ -37,17 +37,26 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
   that fits its width (never over 100%: Desktop 1440 is drawn under 100% on most screens), its top just under the
   top chrome; the page then scrolls vertically (the wheel, a trackpad, a drag on a touch screen). An Editor's Fit
   keeps the right panel's lane free even while nothing is selected, so selecting a section never moves or rescales
-  the frame. Fit runs on open, on a page or breakpoint change, when the sidebar collapses or expands, from the zoom
-  menu, Shift+1 and the command palette's Fit to Screen (`useSiteView().fit`). Zoom, pan and live cursors are the
+  the frame. Fit runs on open, on a page change, when the sidebar collapses or expands, from the zoom
+  menu, Shift+1 and the command palette's Fit to Screen (`useSiteView().fit`). **Every change of device zooms to the
+  frame's width** (Thomas, 2026-12-20: "when I change the screen size in the top left control, always zoom to width"):
+  a device picked, Portrait or Landscape, Custom's width or height, and 1, 2 and 3 all run Fit, so the whole width
+  shows between the sidebar and the right panel's lane with its margins, the frame's top under the top chrome;
+  never over 100%, so a small phone is drawn at its own size and centred rather than blown up. Zoom, pan and live cursors are the
   canvas's; comments are on sections ([Comments on a section](../030-site/section-comments.md)).
 - Fit, choosing a page and a section brought into view leave the frame's line clear of the floating top chrome
   (the toolbar, the corner cards and a standing tray under the toolbar), measured as drawn (`topClearance`), and clear
   of the Pages sidebar at the left and the right panel at the right (`siteSideInsets`).
 - **A selected section's toolbar is clear of the chrome too.** The section toolbar sits above its section, so a
-  section brought into view by selection (a press on it in the Pages sidebar, or a change of device) comes to
+  section brought into view by selection (a press on it in the Pages sidebar or a comment's thread) comes to
   below the top chrome by the toolbar's own height and gap as well (`sectionToolbarRoom`, measured from the toolbar as
   drawn, 46 px before it is): the toolbar's top never sits under the site's top toolbar. A comment's thread does not
   add it, as its popover is placed by `topClearance` alone.
+- **A section always glides into view** (Thomas, 2026-12-20: "Clicking sections should always smooth scroll"): a press
+  on a section in the Pages sidebar shows its page first when it is another, selects it, then the view eases there
+  over 240 ms (`glideOffset`, the same ease as the canvas's Fit glide); every way a section is brought into view does
+  the same (the sidebar, the keys on its rows, a comment's thread). A wheel, a pan or a Fit meanwhile takes over
+  where it is. Under reduced motion it jumps at once.
 - Export draws the site's pages, not the canvas: each page at Desktop, Tablet or Phone as PNG or PDF, the same render
   the frame draws ([Exporting a site](../020-import-export/site-export.md)).
 - Performance: the canvas draws one frame, so a page change, a device change or an edit renders one page once. A
@@ -119,8 +128,12 @@ added ([The Section Library](../030-site/section-library.md)).
   | Footers    | Footer                                   |
 
 - **More** (named "More Categories" while the bar is named) holds **Connected** (Articles, Docs, Forms, Designs, the
-  same gallery), then **Saved** with its count when the site has saved components, then **Describe a New One** where
-  AI can be reached. A gallery the bar has no room for folds into More above them (`siteBarFold`, measured from the
+  same gallery), then **Saved** with its count when the site has saved components.
+- **Describe** is always on the bar, never in More (Thomas, 2026-12-20: "describe should always be visible to left of
+  the light dark mode in the palette"): its own button, a wand, closes the bar immediately left of Preview Dark,
+  named "Describe" while the bar is named and its glyph alone otherwise and on a phone. It opens **Describe a New
+  One**'s flyout as a gallery does, and it is part of the bar's trailing width, so the galleries fold around it.
+  Shown where AI can be reached. A gallery the bar has no room for folds into More above them (`siteBarFold`, measured from the
   bar's real widths with one ResizeObserver). Named while at least three galleries fit beside More and Preview Dark;
   otherwise glyphs alone (a tablet). On a phone every gallery shows named and the bar swipes sideways, Pages before it.
 - **A gallery's flyout** is livediagram's Diagrams gallery (`PreviewGalleryTab`, 45rem): its kinds down a rail on
@@ -189,7 +202,9 @@ Pages button.
 - **Actions in place**, an Editor's, from the row's **More** menu (its ⋯ takes the address's place while the row is
   pointed at, focused or current, and always on a touch screen; also a right-click on the row) and keys on the
   focused row: **Page Settings** (Title, Address checked as typed with the reason when it cannot be used, Search
-  Description; opens inline under the row; the current page's row has its cog), **Add Page Inside** (a child page,
+  Description; a popover anchored to the row's More button, **never inline** in the sidebar (Thomas, 2026-12-20:
+  "page settings should be a popover never inline"): the workbench's control menu, Tab through its fields, Escape or
+  a press outside closes it and hands the focus back to More; a sheet on a phone), **Add Page Inside** (a child page,
   its address under this page's, starting out of the navigation because the header lists pages in one row), **Rename** (F2), **Set as Home Page**, **Duplicate Page**, **Show in Navigation** or
   **Hide from Navigation**, **Move Up** and **Move Down** (Alt+Up, Alt+Down), **Move Into Page Above** and **Move Out**
   (Alt+Right, Alt+Left), **Delete Page** (Delete; one undo step, the toast's **Undo** brings it back with its
@@ -246,6 +261,13 @@ segment label is four or more letters, because the optical audit reads a one to 
 label's ink is never as centred as its advance,
 columns, **Order**: As Listed or Reversed for a row, **Heights**: Natural or Equal for a row or grid, **On Phone**:
 Stack, Swipe Row or Two Up, gap, padding, a section's spacing and width, background from the palette, corners);
+**Every setting that picks a size from named steps is a slider** (Thomas, 2026-12-20: "always use sliders for
+things like that which involve a size"): **Columns** (1 to 6), **Gap** and **Padding** (None to 2XL), a section's
+**Spacing** (None, Tight, Compact, Normal, Roomy) and **Width** (Narrow, Normal, Wide, Full), and **Corners**
+(Square, Theme, Pill). Each snaps to its steps, which stay the stored values (nothing in the site model, the api or
+the MCP changes), and reads out the step's name and its size at the breakpoint shown ("Roomy 144px", "XL 32px",
+"Wide 1280px"); arrows, Home and End step it, and each step is one change (`StepSlider`). Choices that are not sizes
+(Align, Look, Direction, Order, Heights, On Phone, Size: Fill or Fit, Shape) stay segments;
 **Colour** (from the palette); **Visibility** at this breakpoint. With a whole section selected at Phone, **On
 Phone** sets the section's main row or grid (its Items, else its first row of two or more), so the choice o1-phone
 shows is one tap away.
