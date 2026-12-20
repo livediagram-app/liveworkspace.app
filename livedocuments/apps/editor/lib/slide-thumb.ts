@@ -21,7 +21,7 @@ import {
   type ArrowElement,
   type ArticleDrawOp,
   type CanvasSurface,
-  type Element,
+  type BoxedElement,
   type Slide,
   type Tab,
 } from '@livedocuments/document';
@@ -122,7 +122,7 @@ export function slideThumbFor(slide: Slide, tab: Tab, opts: SlideThumbOptions): 
   // so an arrow sent behind a box stays behind it here too.
   const bands = layerBands(elements, tab.layers);
   const drawn = bands.flatMap((band) => band.elements);
-  const boxMarkup = (el: Element): string => {
+  const boxMarkup = (el: BoxedElement): string => {
     // A box reads, beyond the shared key, whether it is a backdrop, what a chart sits on and its pictures' URLs.
     const hrefs = opts.resolveImageHref
       ? thumbImageIds([el], undefined).map((id) => opts.resolveImageHref!(id) ?? '')
