@@ -14,6 +14,7 @@ import {
   sectionsOf,
   updateSectionTree,
   type SiteSection,
+  siteId,
 } from '@livesite/design/site';
 import { buildSection, kindLabel, swapLayout, type SectionContent } from '@livesite/templates/site';
 import { track } from '@/lib/telemetry';
@@ -49,13 +50,10 @@ export function useSectionActions() {
         track('Element', 'Reordered', 'SiteSection');
       },
       duplicate(id: string) {
-        let copy: string | null = null;
-        commit((s) => {
-          const out = duplicateSection(s, id);
-          copy = out.id;
-          return out.site;
-        });
-        if (copy) setSiteEditor({ selection: { sectionId: copy } });
+        // Named before the commit, so the copy is selected without reading the updater's result.
+        const copy = siteId('s');
+        commit((s) => duplicateSection(s, id, copy).site);
+        setSiteEditor({ selection: { sectionId: copy } });
         track('Element', 'Duplicated', 'SiteSection');
       },
       swap(id: string) {

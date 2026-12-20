@@ -104,8 +104,8 @@ export function SitePanel({
       data-floating-panel=""
       onPointerDown={(e) => e.stopPropagation()}
       onWheel={(e) => e.stopPropagation()}
-      style={{ width }}
-      className={`pointer-events-auto absolute bottom-20 top-16 z-[var(--z-panel)] flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/50 ${
+      style={{ width: `min(${width}px, calc(100vw - 24px))` }}
+      className={`pointer-events-auto absolute bottom-28 top-16 z-[var(--z-panel)] flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/50 ${
         side === 'left' ? 'left-3' : 'right-3'
       }`}
     >

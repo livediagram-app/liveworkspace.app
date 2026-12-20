@@ -137,11 +137,16 @@ export function placeSection(site: Site, sectionId: string, pageId: string, inde
   return insertSection(without, pageId, rest, index);
 }
 
-export function duplicateSection(site: Site, sectionId: string): { site: Site; id: string | null } {
+/** `id` names the copy, so a caller that selects it can choose it before the commit runs. */
+export function duplicateSection(
+  site: Site,
+  sectionId: string,
+  id: string = siteId('s'),
+): { site: Site; id: string | null } {
   const s = site.sections.find((x) => x.id === sectionId);
   if (!s || isChromeSlot(s.pageId) || site.sections.length >= SITE_LIMITS.sections)
     return { site, id: null };
-  const copy: SiteSection = { ...s, id: siteId('s'), root: cloneTree(s.root) };
+  const copy: SiteSection = { ...s, id, root: cloneTree(s.root) };
   const sections = [...site.sections];
   sections.splice(sections.indexOf(s) + 1, 0, copy);
   return { site: { ...site, sections }, id: copy.id };
@@ -325,13 +330,14 @@ export function placeComponent(
   componentId: string,
   pageId: string,
   index?: number,
+  id: string = siteId('s'),
 ): Site {
   const c = site.components?.find((x) => x.id === componentId);
   if (!c) return site;
   return insertSection(
     site,
     pageId,
-    { id: siteId('s'), kind: c.kind, root: cloneTree(c.root), componentId },
+    { id, kind: c.kind, root: cloneTree(c.root), componentId },
     index,
   );
 }
@@ -356,9 +362,9 @@ export function addPage(
   site: Site,
   title: string,
   sections: Omit<SiteSection, 'pageId'>[] = [],
+  id: string = siteId('p'),
 ): { site: Site; pageId: string | null } {
   if (site.pages.length >= SITE_LIMITS.pages) return { site, pageId: null };
-  const id = siteId('p');
   const clean = title.trim().slice(0, SITE_LIMITS.titleLength) || 'New Page';
   const page: SitePage = { id, title: clean, route: suggestRoute(clean, site.pages) };
   let next: Site = { ...site, pages: [...site.pages, page] };

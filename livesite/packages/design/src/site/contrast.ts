@@ -34,11 +34,16 @@ export const palettePasses = (palette: ThemePalette) => checkPalette(palette).ev
 
 /** The colour nearest `hex` in lightness (OKLCH) whose contrast with `against` reaches `min`, or null when no
  *  lightness does (against a mid tone even black and white can fall short of a high ratio). */
-export function nearestPassing(hex: string, against: string, min: number): string | null {
+export function nearestPassing(
+  hex: string,
+  against: string,
+  min: number,
+  dirs: readonly (-1 | 1)[] = [-1, 1],
+): string | null {
   if (contrastRatio(hex, against) >= min) return hex;
   const o = hexToOklch(hex);
   let best: { hex: string; delta: number } | null = null;
-  for (const dir of [-1, 1] as const) {
+  for (const dir of dirs) {
     const end = dir < 0 ? 0 : 1;
     const endHex = oklchToHex({ ...o, l: end });
     if (contrastRatio(endHex, against) < min) continue;
@@ -62,6 +67,23 @@ export function nearestPassing(hex: string, against: string, min: number): strin
   return best?.hex ?? null;
 }
 
+// A page colour (the background or the surface) never lands on a mid-tone: a page pushed grey to pass against a
+// locked mid-tone fails its own text. It moves to the nearest passing colour that is still light or dark, else
+// stays, and the failing pair is left to be seen.
+const PAGE_ROLES: ReadonlySet<PaletteRole> = new Set(['background', 'surface']);
+const isMidTone = (hex: string) => {
+  const l = hexToOklch(hex).l;
+  return l > 0.32 && l < 0.86;
+};
+function pagePassing(hex: string, against: string, min: number): string | null {
+  const candidates = ([-1, 1] as const)
+    .map((d) => nearestPassing(hex, against, min, [d]))
+    .filter((c): c is string => c !== null && !isMidTone(c));
+  const l = hexToOklch(hex).l;
+  candidates.sort((a, b) => Math.abs(hexToOklch(a).l - l) - Math.abs(hexToOklch(b).l - l));
+  return candidates[0] ?? null;
+}
+
 /** The palette with one failing pair fixed: its foreground moved (its background when the foreground is locked).
  *  Unchanged when it passes, or when both are locked or no lightness passes. */
 export function fixContrast(
@@ -75,7 +97,9 @@ export function fixContrast(
     const role = pair[side];
     if (locks.includes(role)) continue;
     const other = palette[side === 'fg' ? pair.bg : pair.fg];
-    const fixed = nearestPassing(palette[role], other, pair.min);
+    const fixed = PAGE_ROLES.has(role)
+      ? pagePassing(palette[role], other, pair.min)
+      : nearestPassing(palette[role], other, pair.min);
     if (fixed) return { ...palette, [role]: fixed };
   }
   return palette;

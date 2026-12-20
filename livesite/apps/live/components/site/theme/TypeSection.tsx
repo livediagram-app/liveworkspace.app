@@ -169,7 +169,7 @@ function FontRow({
         >
           {FONT_GROUPS.map((g) => (
             <div key={g.category} className="py-1">
-              <p className="px-2 pb-0.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+              <p className="px-2 pb-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                 {g.label}
               </p>
               {g.fonts.map((f) => {

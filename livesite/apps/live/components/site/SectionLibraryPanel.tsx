@@ -6,7 +6,7 @@
 // one, keeping its words. The site's saved components are a last kind, Saved, when there are some. Describe a New One
 // asks AI for a section from a line of words, where AI can be reached.
 import { useMemo, useState } from 'react';
-import { placeComponent, themePreset, type SectionKind } from '@livesite/design/site';
+import { placeComponent, siteId, themePreset, type SectionKind } from '@livesite/design/site';
 import { kindLabel, variantsOf, type SectionContent } from '@livesite/templates/site';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { track } from '@/lib/telemetry';
@@ -62,14 +62,10 @@ export function SectionLibraryPanel() {
     if (!canEdit) return;
     const place = placementFor(site, kind, siteEditorState());
     if (!place) return;
-    let placed = null as string | null;
-    commit((s) => {
-      const out = placeComponent(s, componentId, place.pageId, place.index);
-      const before = new Set(s.sections.map((x) => x.id));
-      placed = out.sections.find((x) => !before.has(x.id))?.id ?? null;
-      return out;
-    });
-    setSiteEditor({ insertAt: null, ...(placed ? { selection: { sectionId: placed } } : {}) });
+    // Named before the commit, so it is selected without reading anything the commit's updater wrote.
+    const placed = siteId('s');
+    commit((s) => placeComponent(s, componentId, place.pageId, place.index, placed));
+    setSiteEditor({ insertAt: null, selection: { sectionId: placed } });
     track('Element', 'Added', 'SiteSection');
   };
 
@@ -122,7 +118,7 @@ export function SectionLibraryPanel() {
       name="Section Library"
       title="Section Library"
       side="left"
-      width={typeof window === 'undefined' ? 720 : Math.min(720, window.innerWidth - 24)}
+      width={720}
       onClose={close}
       footer={
         <DescribeNewOne

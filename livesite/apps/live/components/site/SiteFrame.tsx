@@ -3,6 +3,7 @@
 // and CSS in a shadow root, so the editor's styles never reach the site and the site's never reach the editor, at the
 // breakpoint's width, its height the page's own. Sections are patched one by one: an edit replaces only the section
 // it changed. The selection and the hover are outlines drawn by a rule of their own, so moving them renders nothing.
+import { isComposingKey } from '@liveworkspace/ui';
 import { memo, useEffect, useLayoutEffect, useRef } from 'react';
 import { builtMarkup, setHtml } from '@livesite/ui';
 import type { Breakpoint } from '@livesite/design/site';
@@ -192,6 +193,7 @@ function SiteFrameImpl(props: Props) {
     };
     const onKey = (e: KeyboardEvent) => {
       e.stopPropagation();
+      if (isComposingKey(e)) return;
       if (e.key === 'Escape') {
         el.innerText = before;
         finish();

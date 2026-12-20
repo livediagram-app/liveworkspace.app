@@ -204,6 +204,21 @@ describe('Shuffle and Remix', () => {
       expect(palettePasses(next.palette)).toBe(true);
     }
   });
+  it('never greys the page to fit a locked mid-tone accent', () => {
+    const blue = { ...theme, palette: { ...theme.palette, accent: '#6b96ff' } };
+    for (let seed = 1; seed < 40; seed++) {
+      const next = shuffleTheme(blue, {}, seed);
+      expect(next.palette.accent).toBe('#6b96ff');
+      const ratio = contrastRatio(next.palette.text, next.palette.background);
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+      expect(palettePasses(next.palette)).toBe(true);
+    }
+    // A light page that cannot carry it keeps its background and shows the failing pair.
+    const kept = fixPalette({ ...blue.palette, background: '#ffffff', text: '#141414' }, [
+      'accent',
+    ]);
+    expect(kept.background).toBe('#ffffff');
+  });
   it('keeps what the chips keep', () => {
     const next = shuffleTheme(theme, { type: true, shape: true }, 7);
     expect(next.type).toEqual(theme.type);

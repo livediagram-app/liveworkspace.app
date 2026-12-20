@@ -114,7 +114,12 @@ export function generatePalette(r: () => number, base?: Partial<ThemePalette>): 
   // Locked roles steer the rest: a locked background sets light or dark, a locked accent sets the hue.
   const lockedBg = base?.background ? hexToOklch(base.background) : null;
   const lockedAccent = base?.accent ? hexToOklch(base.accent) : null;
-  const dark = lockedBg ? lockedBg.l < 0.5 : r() < 0.22;
+  // A locked accent too light to read on a light page (under 3:1 on near-white) makes the page dark.
+  const accentNeedsDark =
+    !!base?.accent &&
+    contrastRatio(base.accent, '#fbfbfb') < 3 &&
+    contrastRatio(base.accent, '#151515') >= 3;
+  const dark = lockedBg ? lockedBg.l < 0.5 : accentNeedsDark || r() < 0.22;
   const hue = lockedAccent?.h ?? lockedBg?.h ?? r() * 360;
   const accentHue = lockedAccent
     ? lockedAccent.h

@@ -25,7 +25,8 @@ import { useSite } from './useSite';
 import { useDescribeSender } from './library/describe-client';
 import { START_TELEMETRY, makeStartSite, pageCount, type StartWay } from './start/start-site';
 import { startSiteHeroArt } from './start/StartSiteHeroArt';
-import { TemplatePreview } from './start/template-preview';
+// A live render of the template's own home page in its own colours, not light-canvas art: no re-lit tile.
+import { SiteTemplatePreview } from './start/template-preview';
 
 const TemplateIcon = lucideGlyph(lucideLayoutTemplate, 20);
 const PlusIcon = lucideGlyph(lucidePlus, 20);
@@ -275,7 +276,7 @@ function TemplateCard({
         className={`group flex w-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-white text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:bg-slate-900 ${on ? CARD_ON : CARD_OFF}`}
       >
         <span className="block w-full border-b border-slate-100 dark:border-slate-800">
-          <TemplatePreview template={template} />
+          <SiteTemplatePreview template={template} />
         </span>
         <span className="flex items-start gap-2 px-3 py-2.5">
           <span className="min-w-0 flex-1">
