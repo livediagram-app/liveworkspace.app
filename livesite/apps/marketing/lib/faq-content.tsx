@@ -171,14 +171,15 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: 'Can I walk people through a site?',
         a: (
           <>
-            Yes. Share your screen, or the site itself, and point with the laser: a glowing trail
-            everyone in the site can see. Spotlight dims the page round your cursor so one thing
-            stands out, Zen mode hides the toolbars and panels, and a teammate can follow your view
-            as you move. See <a href="/help/selection-modes/laser/">the laser</a>.
+            Yes. Share the site and a teammate can follow you, seeing the page and breakpoint you
+            are on as you move; a walkthrough takes people through it step by step; and Zen mode
+            hides the toolbars and panels so the page has the screen. See{' '}
+            <a href="/help/canvas/follow-along/">following someone</a> and{' '}
+            <a href="/help/collaboration/walkthroughs/">walkthroughs</a>.
           </>
         ),
         aText:
-          'Yes. Share your screen, or the site itself, and point with the laser: a glowing trail everyone in the site can see. Spotlight dims the page round your cursor so one thing stands out, Zen mode hides the toolbars and panels, and a teammate can follow your view as you move. See the laser.',
+          'Yes. Share the site and a teammate can follow you, seeing the page and breakpoint you are on as you move; a walkthrough takes people through it step by step; and Zen mode hides the toolbars and panels so the page has the screen. See following someone and walkthroughs.',
       },
       {
         q: 'Can I lay out every page of a site?',
@@ -218,25 +219,24 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           <>
             Yes. Upload an image once and reuse it from your gallery, or search Openverse for an
             openly licensed photo or illustration without leaving the editor. See{' '}
-            <a href="/help/palette/tools/images/">images</a>.
+            <a href="/help/explorer/image-gallery/">the image gallery</a>.
           </>
         ),
         aText:
-          'Yes. Upload an image once and reuse it from your gallery, or search Openverse for an openly licensed photo or illustration without leaving the editor. See images.',
+          'Yes. Upload an image once and reuse it from your gallery, or search Openverse for an openly licensed photo or illustration without leaving the editor. See the image gallery.',
       },
       {
         q: 'Can I show data, like a chart?',
         a: (
           <>
-            Yes. Add a table and paste cells straight in from a spreadsheet, or place a pie, bar or
-            line chart, a progress bar, a rating or a timeline on a page. Link a chart to a
-            liveplanner plan and it keeps in step as the plan changes. See{' '}
-            <a href="/help/palette/tools/data-elements/">data elements</a> and{' '}
-            <a href="/help/palette/tools/data-elements/live-data/">live data</a>.
+            Not as a chart element of its own: a page is made of sections. Make the chart in a
+            livedesign design and connect the design to a section, and the published site shows it,
+            refreshed when the design changes. See{' '}
+            <a href="/help/site/connected-content/">connected content</a>.
           </>
         ),
         aText:
-          'Yes. Add a table and paste cells straight in from a spreadsheet, or place a pie, bar or line chart, a progress bar, a rating or a timeline on a page. Link a chart to a liveplanner plan and it keeps in step as the plan changes. See data elements and live data.',
+          'Not as a chart element of its own: a page is made of sections. Make the chart in a livedesign design and connect the design to a section, and the published site shows it, refreshed when the design changes. See connected content.',
       },
       {
         q: 'Can I undo a mistake?',
@@ -359,13 +359,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
             Yes. Bring a plan, a document or a knowledgebase into a page as a live section, or embed
             one live on a page. Send a review comment or a sticky to a liveplanner plan as a card,
             and press Call to start a livehuddle video call about the site. See{' '}
-            <a href="/help/site/connected-content/">connected content</a>,{' '}
-            <a href="/help/collaboration/send-to-plan/">Send to Plan</a> and{' '}
+            <a href="/help/site/connected-content/">connected content</a> and{' '}
             <a href="/help/collaboration/start-a-call/">Start a Call Here</a>.
           </>
         ),
         aText:
-          'Yes. Bring a plan, a document or a knowledgebase into a page as a live section, or embed one live on a page. Send a review comment or a sticky to a liveplanner plan as a card, and press Call to start a livehuddle video call about the site. See connected content, Send to Plan and Start a Call Here.',
+          'Yes. Bring a plan, a document or a knowledgebase into a page as a live section, or embed one live on a page. Send a review comment or a sticky to a liveplanner plan as a card, and press Call to start a livehuddle video call about the site. See connected content and Start a Call Here.',
       },
       {
         q: 'Can routine steps happen on their own?',

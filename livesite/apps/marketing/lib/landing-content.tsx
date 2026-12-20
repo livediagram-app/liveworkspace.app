@@ -137,7 +137,6 @@ export const LANDING_SECTIONS: LandingSection[] = [
       },
       {
         art: <PrototypeArt />,
-        href: '/help/pages/wireframe-pages/prototypes/',
         group: 'Build and check',
         title: 'Click through before you publish',
         description:
@@ -145,7 +144,6 @@ export const LANDING_SECTIONS: LandingSection[] = [
       },
       {
         art: <InspectArt />,
-        href: '/help/pages/wireframe-pages/inspect/',
         group: 'Build and check',
         title: 'Hand sizes to developers',
         description:
@@ -509,7 +507,6 @@ export const LANDING_SECTIONS: LandingSection[] = [
       },
       {
         art: <SendToPlanArt />,
-        href: '/help/collaboration/send-to-plan/',
         group: 'Your other apps',
         title: 'Send to Plan',
         description:
