@@ -62,6 +62,14 @@ export const PLAIN = new Set([
   'LOCAL_HOSTS',
   'SAAS_ZONE_ID',
   'SITES_DEV_ORIGIN',
+  // livesite's connected content (livesite/docs/specs/050-connected-content): the source apps' api origins when no
+  // service binding is set, the local-only fixed sources, and the host's local liveplanner origin. Vars, never secrets.
+  'CONNECTED_FIXTURES',
+  'FORMS_API_ORIGIN',
+  'LIVEDESIGN_API_ORIGIN',
+  'LIVEDOCUMENTS_API_ORIGIN',
+  'LIVEKNOWLEDGE_API_ORIGIN',
+  'LIVEPLANNER_API_ORIGIN',
   'AI_BASE_URL',
   'AI_DAILY_CAP',
   'AI_DRAW_REPLAY',
