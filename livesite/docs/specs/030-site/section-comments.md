@@ -45,9 +45,10 @@ livediagram's Comment Panel and livedocuments' margin note do. It is not stored 
 - **A Participant or an agent** posts to the comment endpoint with the host's id as the `elementId`
   (`POST /api/designs/:id/tabs/:tabId/comments`). When the tab has no such element and its site holds that section,
   the api makes the host, adds the comment, stores the tab, and tells the room the host (without its thread) and then
-  the comment, so a screen that started the same thread meanwhile keeps both comments. An id that names no section of
+  the comment, so a screen that started the same thread meanwhile keeps both comments. The room takes that bare host
+  as one more op the worker originates (`/mutation` accepts an `el` op beside `el-delta`). An id that names no section of
   the site is `404`. Replies, resolve, reopen, edit and delete then go through the same endpoints as any thread.
-- A Participant's first comment shows in the thread at once, marked as sending, until the room brings the host.
+- A Participant's first comment shows in their thread at once and stays there until the room brings the host with it.
 
 ## A section that is deleted
 

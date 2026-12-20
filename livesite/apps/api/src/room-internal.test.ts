@@ -20,6 +20,18 @@ describe('the room’s /mutation', () => {
     expect(r.sequenceMutation).toHaveBeenCalledWith('system', op);
   });
 
+  it("sequences the host a Participant's first comment on a section made", async () => {
+    const r = room();
+    const op = {
+      kind: 'el',
+      tabId: 't',
+      op: { kind: 'add', element: { id: 'section-thread-a', type: 'annotation' }, at: 0 },
+    };
+    const res = await answerInternal(r.room, post(op), new URL('https://room/mutation'));
+    expect(res?.status).toBe(204);
+    expect(r.sequenceMutation).toHaveBeenCalledWith('system', op);
+  });
+
   it('refuses an op the worker never originates', async () => {
     const r = room();
     const res = await answerInternal(

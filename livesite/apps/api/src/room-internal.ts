@@ -22,8 +22,10 @@ export type InternalRoom = {
 
 // The room ops the worker originates through /mutation: a view-role visitor's comment, an agent
 // changeset, a tab rename (docs/specs/024-agents/agent-changesets.md), a main of the component library as stored
-// (docs/specs/009-elements/components.md).
+// (docs/specs/009-elements/components.md), and the bare host a Participant's first comment on a site's section made
+// (docs/specs/030-site/section-comments.md "Starting a thread"), an element add ahead of its comment's el-delta.
 const WORKER_MUTATION_KINDS = new Set([
+  'el',
   'el-delta',
   'changeset',
   'tab-meta',
