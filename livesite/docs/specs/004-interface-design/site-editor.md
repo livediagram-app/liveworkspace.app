@@ -89,8 +89,9 @@ added: the Section Library's kinds and variants, each kind one category ([The Se
 - **Order.** Most used first: Hero, Features, Pricing, Quotes, Action, Contact, FAQ, Gallery, Text, Work, Team, Logos,
   Stats, Header, Footer (`SITE_BAR_ORDER`).
 - **Fold.** The bar shows as many kinds as fit and folds the rest into **More** (`siteBarFold`, measured from the
-  bar's real widths with one ResizeObserver, as `useBarFold` is). Named while at least five named kinds fit beside
-  More, Theme and Shuffle (a desktop); otherwise glyphs alone, as many as fit (a tablet). On a phone every kind shows
+  bar's real widths with one ResizeObserver, as `useBarFold` is). Named while at least three named kinds fit beside
+  More, Theme and Shuffle (a desktop: three at 1280 wide at the toolbar's 115% scale, seven at 1920); otherwise glyphs
+  alone, as many as fit (a tablet). On a phone every kind shows
   named and the bar swipes sideways, Theme pinned after it.
 - **More** (named "More Categories" while the bar is named) lists the folded kinds, then a **Connected** group
   (Articles, Docs, Forms, Designs), then **Saved** with its count when the site has saved components, then
