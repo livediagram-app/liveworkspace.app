@@ -18,6 +18,14 @@ export const BREAKPOINT_LABEL: Readonly<Record<Breakpoint, string>> = {
   phone: 'Phone',
 };
 
+/** The device each breakpoint opens on in the editor (device-preview.md, keys 1 to 3), named without a size as the
+ *  device selector and the line over the frame name it. */
+export const DEVICE_NAME: Readonly<Record<Breakpoint, string>> = {
+  desktop: 'Desktop',
+  tablet: 'iPad Pro 11"',
+  phone: 'iPhone 17',
+};
+
 /** A site's Theme, as much of it as a drawing needs: type, colour, shape. */
 export type SiteTheme = {
   name: string;

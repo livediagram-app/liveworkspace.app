@@ -7,23 +7,24 @@ import { createLabelPrefix } from '@/lib/create-label';
 // opens on the Blank Site with no templates offered over it. The slot was the tour's, until livesite has one.
 const TITLE = 'Blank Site';
 
-// The editor in small: the Desktop, Tablet and Phone switch over one empty page at Desktop, as a new site opens
-// (livesite/docs/specs/004-interface-design/site-editor.md "The canvas": one page at one breakpoint at a time).
+// The editor in small: the toolbar (the device selector at its left on Desktop, then the galleries) over one empty
+// page, as a new site opens (livesite/docs/specs/004-interface-design/site-editor.md "The canvas": one page on one
+// device at a time).
 function FirstPage({ className = '' }: { className?: string }) {
-  const segment = 'flex h-full flex-1 items-center justify-center rounded-[3px]';
   const line = 'h-[2px] rounded-full bg-slate-200';
   return (
     <span aria-hidden className={`flex flex-col items-center gap-1.5 sm:gap-2 ${className}`}>
-      <span className="flex h-3 w-[70%] gap-[2px] rounded-[4px] bg-white p-[2px] ring-1 ring-slate-200 sm:h-4">
-        <span className={`${segment} bg-cyan-100`}>
-          <span className="h-[5px] w-[8px] rounded-[1px] ring-1 ring-cyan-600 sm:h-[6px] sm:w-[10px]" />
+      <span className="flex h-3 w-[78%] items-center gap-[3px] rounded-[4px] bg-white p-[2px] ring-1 ring-slate-200 sm:h-4 sm:gap-1">
+        {/* The device selector: the monitor, its name and a caret, on the brand tint. */}
+        <span className="flex h-full w-[38%] items-center gap-[2px] rounded-[3px] bg-cyan-100 px-[2px] sm:gap-[3px] sm:px-[3px]">
+          <span className="h-[5px] w-[7px] shrink-0 rounded-[1px] ring-1 ring-cyan-600 sm:h-[6px] sm:w-[9px]" />
+          <span className="h-[2px] flex-1 rounded-full bg-cyan-600" />
+          <span className="size-[3px] shrink-0 rotate-45 border-b border-r border-cyan-700 sm:size-[4px]" />
         </span>
-        <span className={segment}>
-          <span className="h-[6px] w-[5px] rounded-[1px] ring-1 ring-slate-400 sm:h-[8px] sm:w-[6px]" />
-        </span>
-        <span className={segment}>
-          <span className="h-[6px] w-[3px] rounded-[1px] ring-1 ring-slate-400 sm:h-[8px] sm:w-[4px]" />
-        </span>
+        {/* The galleries. */}
+        <span className="h-[2px] flex-1 rounded-full bg-slate-300" />
+        <span className="h-[2px] flex-1 rounded-full bg-slate-300" />
+        <span className="h-[2px] w-[10%] rounded-full bg-slate-300" />
       </span>
       <span className="flex w-full flex-1 flex-col gap-[3px] rounded-[3px] bg-white p-[3px] ring-1 ring-cyan-200 sm:gap-1 sm:p-1.5">
         <span className="h-[3px] w-1/3 rounded-full bg-cyan-500" />

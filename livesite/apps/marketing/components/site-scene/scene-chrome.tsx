@@ -1,6 +1,7 @@
 // The site editor's chrome, drawn for the marketing scenes as livesite/docs/specs/004-interface-design/
 // site-editor.md lays it out: the Pages sidebar down the left with the menu card (the brand mark, the site's name and the
-// menu) as its top row, the site toolbar centred over the frame (Add Section and the Desktop, Tablet and Phone switch), the
+// menu) as its top row, the site toolbar centred over the frame (the device selector, the section galleries and More,
+// Describe and Preview Dark), the
 // corner card at the top right (who is here, Share and Publish), joined to the right panel as its top row while the
 // panel is open, and Undo, Redo, Style and Zoom at the bottom right. No tool palette, no tab strip, no bottom bar. One
 // SVG stage (STAGE_W by STAGE_H), so a scene scales to any width with nothing to reflow; light and dark through the
@@ -9,7 +10,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { capBandBaselineY } from '@liveworkspace/icons';
 import { BrandMark } from '@livesite/ui';
-import { BREAKPOINT_LABEL, type Breakpoint } from '../site-mock/sites';
+import { DEVICE_NAME, type Breakpoint } from '../site-mock/sites';
 
 export const STAGE_W = 1200;
 export const STAGE_H = 700;
@@ -116,12 +117,45 @@ function DeviceGlyph({ bp }: { bp: Breakpoint }) {
   }
 }
 
-const BREAKPOINTS: Breakpoint[] = ['desktop', 'tablet', 'phone'];
-const SEGMENT_W = 88;
+/** The device selector: one width whichever device it shows, its caret at its right end. */
+const DEVICE_W = 148;
+
+/** The section galleries the bar names, then More. */
+const GALLERIES: { name: string; glyph: ReactNode; w: number }[] = [
+  {
+    name: 'Heroes',
+    w: 92,
+    glyph: (
+      <path
+        d="M7 2 L8.5 6.5 L13 8 L8.5 9.5 L7 14 L5.5 9.5 L1 8 L5.5 6.5 Z M13 1.5 V4.5 M11.5 3 H14.5"
+        {...STROKE}
+      />
+    ),
+  },
+  {
+    name: 'Content',
+    w: 98,
+    glyph: (
+      <path
+        d="M8 2 L14 5 L8 8 L2 5 Z M2 8.5 L8 11.5 L14 8.5 M2 11.5 L8 14.5 L14 11.5"
+        {...STROKE}
+      />
+    ),
+  },
+  {
+    name: 'Proof',
+    w: 82,
+    glyph: <path d="M2 4 H6.5 V8.5 Q6.5 12 3 13 M9.5 4 H14 V8.5 Q14 12 10.5 13" {...STROKE} />,
+  },
+];
+const MORE_W = 34;
+const SQUARE = 34;
 
 /**
- * The site toolbar, centred over the room: Add Section, then the breakpoint switch. With `from`, the switch starts on
- * that breakpoint and moves to `bp` at `at` (the press of 1, 2 or 3).
+ * The site toolbar, centred over the room: the device selector at its far left (the device's glyph and name on the
+ * brand tint, and a caret), the section galleries and More, then Describe's wand and Preview Dark. With `from`, the
+ * selector starts on that breakpoint's device and turns to `bp`'s at `at` (a pick, or the press of 1, 2 or 3).
+ * `addSection` shows Content's gallery pressed, as while its flyout is open.
  */
 function SiteToolbar({
   bp,
@@ -132,66 +166,85 @@ function SiteToolbar({
   from?: { bp: Breakpoint; at: number };
   addSection?: boolean;
 }) {
-  const w = 128 + SEGMENT_W * 3 + 8;
+  const galleriesW = GALLERIES.reduce((a, g) => a + g.w, 0);
+  const w = 6 + DEVICE_W + 10 + galleriesW + MORE_W + 10 + SQUARE * 2 + 6;
   const x = ROOM.x + ROOM.w / 2 - w / 2;
-  const segment = (b: Breakpoint, className?: string, style?: CSSProperties) => (
-    <rect
-      key={`${b}-${className ?? ''}`}
-      x={128 + BREAKPOINTS.indexOf(b) * SEGMENT_W}
-      y={6}
-      width={SEGMENT_W}
-      height={28}
-      rx={9}
-      className={`${BRAND_SOFT} ${className ?? ''}`}
-      style={style}
-    />
+  const device = (b: Breakpoint, className?: string, style?: CSSProperties) => (
+    <g key={`${b}-${className ?? ''}`} className={className} style={style}>
+      <g transform="translate(16 12)" className="text-brand-700 dark:text-brand-300">
+        <DeviceGlyph bp={b} />
+      </g>
+      <text x={40} y={25} fontSize={12.5} fontWeight={650} className={BRAND_INK}>
+        {DEVICE_NAME[b]}
+      </text>
+    </g>
   );
+  const galX = 6 + DEVICE_W + 10;
+  const tailX = galX + galleriesW + MORE_W + 10;
   return (
     <Pill x={x} y={14} w={w}>
-      {addSection ? (
-        <rect x={6} y={6} width={112} height={28} rx={9} className={BRAND_SOFT} />
-      ) : null}
-      <text x={20} y={25} fontSize={13} fontWeight={600} className={addSection ? BRAND_INK : INK}>
-        <tspan fontSize={16} dy={1}>
-          +
-        </tspan>
-        <tspan dx={6} dy={-1}>
-          Add Section
-        </tspan>
-      </text>
-      <line x1={123} x2={123} y1={11} y2={29} className={HAIRLINE} />
+      <rect x={6} y={6} width={DEVICE_W} height={28} rx={9} className={BRAND_SOFT} />
       {from ? (
         <>
-          {segment(from.bp, 'ss-a ss-xout', at(from.at))}
-          {segment(bp, 'ss-a ss-fade', at(from.at))}
+          {device(from.bp, 'ss-a ss-xout', at(from.at))}
+          {device(bp, 'ss-a ss-fade', at(from.at))}
         </>
       ) : (
-        segment(bp)
+        device(bp)
       )}
-      {BREAKPOINTS.map((b, i) => {
-        const on = b === bp;
+      <path
+        d={`M${6 + DEVICE_W - 20} 18 l4 4 l4 -4`}
+        {...STROKE}
+        className="text-brand-700 dark:text-brand-300"
+      />
+      <line x1={galX - 5} x2={galX - 5} y1={11} y2={29} className={HAIRLINE} />
+      {GALLERIES.map((g, i) => {
+        const left = galX + GALLERIES.slice(0, i).reduce((a, c) => a + c.w, 0);
+        const on = !!addSection && g.name === 'Content';
         return (
-          <g key={b} transform={`translate(${128 + i * SEGMENT_W} 0)`}>
+          <g key={g.name} transform={`translate(${left} 0)`}>
+            {on ? (
+              <rect x={0} y={6} width={g.w - 4} height={28} rx={9} className={BRAND_SOFT} />
+            ) : null}
             <g
-              transform="translate(12 12)"
+              transform="translate(8 12)"
               className={
                 on ? 'text-brand-700 dark:text-brand-300' : 'text-slate-600 dark:text-slate-300'
               }
             >
-              <DeviceGlyph bp={b} />
+              {g.glyph}
             </g>
             <text
-              x={34}
+              x={30}
               y={25}
               fontSize={12.5}
               fontWeight={on ? 650 : 500}
               className={on ? BRAND_INK : INK}
             >
-              {BREAKPOINT_LABEL[b]}
+              {g.name}
             </text>
           </g>
         );
       })}
+      <g
+        transform={`translate(${galX + galleriesW + 9} 12)`}
+        className="text-slate-600 dark:text-slate-300"
+      >
+        <path d="M3 8 h0.01 M8 8 h0.01 M13 8 h0.01" {...STROKE} strokeWidth={2.4} />
+      </g>
+      <line x1={tailX - 5} x2={tailX - 5} y1={11} y2={29} className={HAIRLINE} />
+      <g transform={`translate(${tailX + 9} 12)`} className="text-slate-600 dark:text-slate-300">
+        <path
+          d="M2 14 L10 6 M8.5 7.5 L10 9 M5 1.5 V4 M3.8 2.8 H6.2 M12.5 1.5 L13 3 L14.5 3.5 L13 4 L12.5 5.5 L12 4 L10.5 3.5 L12 3 Z M12.5 10 V13 M11 11.5 H14"
+          {...STROKE}
+        />
+      </g>
+      <g
+        transform={`translate(${tailX + SQUARE + 9} 12)`}
+        className="text-slate-600 dark:text-slate-300"
+      >
+        <path d="M10 2.5 A6 6 0 1 0 14 9.5 A4.6 4.6 0 0 1 10 2.5 Z" {...STROKE} />
+      </g>
     </Pill>
   );
 }

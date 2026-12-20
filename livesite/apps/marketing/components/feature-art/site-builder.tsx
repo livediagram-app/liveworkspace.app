@@ -120,35 +120,54 @@ export function RoutesArt() {
 }
 
 /**
- * Breakpoints: the editor shows one page at one breakpoint. The switch (Desktop, Tablet, Phone, or the keys 1, 2
- * and 3) sits over the frame, on Tablet here, and the frame below is the page at Tablet 834 with its label.
+ * Breakpoints: the editor shows one page on one device at a time. The device selector at the toolbar's left, on
+ * iPad Pro 11" here (or the keys 1, 2 and 3 for the three defaults), decides the breakpoint, and the frame below is
+ * the page at Tablet with its line naming the device.
  */
 export function BreakpointsArt() {
-  const options = ['Desktop', 'Tablet', 'Phone'] as const;
   const on = 1;
-  const seg = 136 / options.length;
   return (
     <Frame canvas>
       <svg viewBox="0 0 300 96" className="absolute inset-0 h-full w-full">
         <g transform="translate(76 6)">
           <rect width={136} height={15} rx={4.5} className={CHROME} strokeWidth={0.7} />
+          {/* The device selector: the tablet, its name and a caret, on the brand tint. */}
           <rect
-            x={on * seg + 1.5}
+            x={1.5}
             y={1.5}
-            width={seg - 3}
+            width={62}
             height={12}
             rx={3.5}
             className="fill-brand-50 dark:fill-brand-950"
           />
-          {options.map((name, i) => (
+          <rect
+            x={6}
+            y={4}
+            width={5}
+            height={7}
+            rx={1}
+            fill="none"
+            className="stroke-brand-600 dark:stroke-brand-300"
+            strokeWidth={0.7}
+          />
+          <text x={14} y={9.9} fontSize={5.6} fontWeight={700} className={CYAN_TEXT}>
+            iPad Pro 11"
+          </text>
+          <path
+            d="M56 6.5 l2 2 l2 -2"
+            fill="none"
+            className="stroke-brand-600 dark:stroke-brand-300"
+            strokeWidth={0.7}
+          />
+          {/* The galleries. */}
+          {['Heroes', 'Content'].map((name, i) => (
             <text
               key={name}
-              x={i * seg + seg / 2}
+              x={70 + i * 30}
               y={9.9}
               fontSize={5.6}
-              fontWeight={i === on ? 700 : 500}
-              textAnchor="middle"
-              className={i === on ? CYAN_TEXT : SOFT}
+              fontWeight={500}
+              className={SOFT}
             >
               {name}
             </text>
@@ -181,7 +200,7 @@ export function BreakpointsArt() {
             Home
           </tspan>
           <tspan dx={3} fontWeight={600} className={CYAN_TEXT}>
-            · Tablet 834
+            · iPad Pro 11"
           </tspan>
         </text>
         <MiniSite x={102} y={34} w={96} h={56} bp="tablet" />
@@ -190,7 +209,8 @@ export function BreakpointsArt() {
   );
 }
 
-/** Overrides: the breakpoint switch on Phone, and a size set there marked with a dot, Reset to Desktop beside it. */
+/** Overrides: the Design panel's Editing line on Phone (as the device chose it), and a size set there marked with a
+ *  dot, Reset to Desktop beside it. */
 export function OverrideArt() {
   return (
     <Frame canvas>
@@ -199,31 +219,14 @@ export function OverrideArt() {
         <rect x={26} y={34} width={36} height={14} fill="none" stroke={CYAN} strokeWidth={0.9} />
         <rect x={86} y={10} width={190} height={78} rx={6} className={CHROME} strokeWidth={0.7} />
         <g transform="translate(94 18)">
-          <rect width={174} height={13} rx={4} className={WELL} />
-          {['Desktop', 'Tablet', 'Phone'].map((n, i) => (
-            <g key={n}>
-              {i === 2 ? (
-                <rect
-                  x={i * 58 + 1.5}
-                  y={1.5}
-                  width={55}
-                  height={10}
-                  rx={3}
-                  className="fill-white dark:fill-slate-700"
-                />
-              ) : null}
-              <text
-                x={i * 58 + 29}
-                y={8.8}
-                fontSize={5.6}
-                fontWeight={i === 2 ? 700 : 500}
-                textAnchor="middle"
-                className={i === 2 ? TEXT : SOFT}
-              >
-                {n}
-              </text>
-            </g>
-          ))}
+          <rect width={28} height={13} rx={6.5} className={WELL} />
+          <text x={14} y={8.8} fontSize={5.6} fontWeight={700} textAnchor="middle" className={TEXT}>
+            Phone
+          </text>
+          <circle cx={34} cy={6.5} r={1.8} fill={CYAN} />
+          <text x={40} y={8.8} fontSize={5.6} className={SOFT}>
+            Own size.
+          </text>
         </g>
         {[
           ['Size', '42'],

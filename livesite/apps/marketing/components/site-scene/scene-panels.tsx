@@ -1,6 +1,6 @@
 // The site editor's panels, drawn for the marketing scenes from livesite/docs/specs/004-interface-design/
 // site-editor.md: the Pages sidebar's site map on the left; in the right panel, one at a time, Design (with its
-// breakpoint switch), Style, the Section Library, Connect Content, Publish and Ask AI. Each is drawn in its own
+// Editing line), Style, the section galleries, Connect Content, Publish and Ask AI. Each is drawn in its own
 // coordinates: the site map from under the menu card's row, a right panel from under the corner card's row, LANE.w
 // wide.
 
@@ -148,59 +148,6 @@ export function SiteMap({ site, active = 0 }: { site: ExampleSite; active?: numb
           </g>
         );
       })}
-    </g>
-  );
-}
-
-function Segmented({
-  y,
-  options,
-  on,
-  delay,
-  dot,
-}: {
-  y: number;
-  options: string[];
-  on: number;
-  delay?: number;
-  /** A dot on the option holding overrides, popping in at `delay`. */
-  dot?: { at: number; delay: number };
-}) {
-  const w = (W - 32) / options.length;
-  return (
-    <g transform={`translate(16 ${y})`}>
-      <rect width={W - 32} height={26} rx={8} className={FAINT} />
-      <rect
-        x={on * w + 2}
-        y={2}
-        width={w - 4}
-        height={22}
-        rx={6}
-        className={`fill-white dark:fill-slate-700 ${delay === undefined ? '' : 'ss-a ss-pop'}`}
-        style={delay === undefined ? undefined : at(delay)}
-      />
-      {options.map((o, i) => (
-        <text
-          key={o}
-          x={i * w + w / 2}
-          y={17}
-          fontSize={11}
-          fontWeight={i === on ? 650 : 500}
-          textAnchor="middle"
-          className={i === on ? INK : MUTED}
-        >
-          {o}
-        </text>
-      ))}
-      {dot ? (
-        <circle
-          cx={dot.at * w + w / 2 + 24}
-          cy={9}
-          r={3}
-          className="ss-a ss-pop fill-brand-500"
-          style={at(dot.delay)}
-        />
-      ) : null}
     </g>
   );
 }
@@ -508,23 +455,25 @@ export function SectionsPanel({ theme, picked }: { theme: SiteTheme; picked: num
 }
 
 /**
- * The Design panel: the breakpoint switch at its top (the same setting as the toolbar's, a dot on Phone for the
- * override it holds), a line saying what Phone has of its own, then the selection's text style, the size overridden
- * at Phone with its dot and its own Reset to Desktop.
+ * The Design panel: its Editing line at the top (which breakpoint an edit goes to, as the device selector chose it:
+ * the Phone chip, a dot once Phone holds an override, what it has of its own), then the selection's text style, the
+ * size overridden at Phone with its dot and its own Reset to Desktop. No breakpoint switch: the device decides.
  */
 export function DesignPanel({ dot }: { dot: number }) {
   return (
     <Body title="Heading in Hero">
-      <Segmented
-        y={44}
-        options={['Desktop', 'Tablet', 'Phone']}
-        on={2}
-        dot={{ at: 2, delay: dot }}
-      />
-      <text x={16} y={92} fontSize={10.5} className={MUTED}>
-        Edits here apply to Phone only.
-      </text>
-      <text x={16} y={106} fontSize={10.5} className={MUTED}>
+      <g transform="translate(16 44)">
+        <rect width={50} height={22} rx={11} className={FAINT} />
+        <text x={25} y={15} fontSize={11} fontWeight={650} textAnchor="middle" className={INK}>
+          Phone
+        </text>
+        <circle cx={60} cy={11} r={3.5} className="ss-a ss-pop fill-brand-500" style={at(dot)} />
+        <text x={70} y={15} fontSize={10.5} className={MUTED}>
+          Changes here override Desktop.
+        </text>
+      </g>
+      <line x1={16} x2={W - 16} y1={78} y2={78} className={HAIRLINE} />
+      <text x={16} y={98} fontSize={10.5} className={MUTED}>
         Phone has its own size.
       </text>
       {[

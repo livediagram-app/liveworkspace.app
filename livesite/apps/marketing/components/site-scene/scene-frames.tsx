@@ -1,14 +1,14 @@
 // A page on the scene's canvas at one breakpoint, as the site editor draws it
 // (livesite/docs/specs/004-interface-design/site-editor.md "The canvas"): one frame, Fit across the room between the
 // Pages sidebar and the right panel's lane at the largest zoom that fits its width and never over 100%, its top just
-// under the toolbar, and over it a quiet line naming the page, the breakpoint and its width ("Home · Desktop 1440").
+// under the toolbar, and over it a quiet line naming the page and the device, no size ("Home · Desktop").
 // The page runs on below the stage, as a page scrolls in the editor.
 
 import type { CSSProperties, ReactNode } from 'react';
 import { sitePage } from '../site-mock/SiteFrame';
 import {
-  BREAKPOINT_LABEL,
   BREAKPOINT_WIDTH,
+  DEVICE_NAME,
   type Breakpoint,
   type ExampleSite,
   type SiteTheme,
@@ -60,7 +60,7 @@ function OneFrame({
         </tspan>
         <tspan dx={4}>·</tspan>
         <tspan dx={4} fontWeight={600} className={BRAND_INK}>
-          {`${BREAKPOINT_LABEL[frame.bp]} ${BREAKPOINT_WIDTH[frame.bp]}`}
+          {DEVICE_NAME[frame.bp]}
         </tspan>
       </text>
       <clipPath id={clip}>
