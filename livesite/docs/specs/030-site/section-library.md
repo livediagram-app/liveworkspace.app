@@ -86,8 +86,7 @@ and `/new?template=<id>` builds one straight into a new site, skipping Start a S
 ### The fork's template kinds
 
 livedesign's template kinds (`wireframe-website`, `blank-wireframe-browser`, the retired `browser-wireframe`, ...)
-still arrive from outside: old links, agents' `create_design` and `add_tab`, the CLI's `--template`, an automation's
-Add a Tab from a Template, kits and Connect File. None of them makes a wireframe tab in livesite. Each names the
+still arrive from outside: old links, agents' `create_design`, the CLI's `--template`, kits and Connect File. None of them makes a wireframe tab in livesite. Each names the
 closest site template, or the Blank Site, and makes that site (`siteStartOf`, `siteOfStart`,
 `@livesite/templates/site`):
 

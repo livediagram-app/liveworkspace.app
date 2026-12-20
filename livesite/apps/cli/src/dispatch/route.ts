@@ -1,10 +1,12 @@
 // Which verb a command line names (docs/specs/015-api/blueprints/cli.md "One command, start to end" step 1):
-// a resource and a verb, or a top-level verb; aliases resolved; unknown words refused with a suggestion.
+// a resource and a verb, or a top-level verb; aliases resolved; unknown words refused with a suggestion, and a verb a
+// site no longer has (RETIRED_VERBS) refused in its own words.
 
 import {
   COMMAND_ALIASES,
   RESOURCE_ALIASES,
   RESOURCES,
+  RETIRED_VERBS,
   TOP_LEVEL,
   verbById,
   verbsOf,
@@ -47,6 +49,17 @@ export function route(words: readonly string[]): Routed {
   if (second === undefined) return { kind: 'resource', resource };
   const verb = verbById(`${resource}.${second}`);
   if (verb) return { kind: 'verb', verb, rest };
+  // A verb a site no longer has (`tab add`: a site has one tab) says why and what to run instead.
+  const retired = Object.hasOwn(RETIRED_VERBS, `${resource}.${second}`)
+    ? RETIRED_VERBS[`${resource}.${second}`]
+    : undefined;
+  if (retired)
+    throw new CliError({
+      exit: EXIT.usage,
+      code: 'usage',
+      message: retired.message,
+      hint: retired.hint,
+    });
   const near = didYouMean(
     second,
     verbsOf(resource).map((v) => v.id.slice(resource.length + 1)),

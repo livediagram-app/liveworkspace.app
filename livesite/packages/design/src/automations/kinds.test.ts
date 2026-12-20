@@ -3,6 +3,7 @@ import {
   AGENT_CHANGED_EVENT,
   itemNames,
   itemRuleFormat,
+  itemRuleSummary,
   itemRuleSentence,
   itemTriggerLine,
   readItemRule,
@@ -13,10 +14,15 @@ import {
   type ItemRule,
   type ItemRuleBody,
 } from '@liveworkspace/automations/item';
-import { AUTOMATIONS_TELEMETRY_CATEGORY, DESIGN_TRIGGERS, KINDS } from './index';
+import {
+  ADD_TAB_UNAVAILABLE,
+  AUTOMATIONS_TELEMETRY_CATEGORY,
+  DESIGN_TRIGGERS,
+  KINDS,
+} from './index';
 
 // livesite's Automations kinds (docs/specs/013-workspace/automations.md): the shared ones, the comment and action
-// triggers, Add a Tab from a Template and Agent Made Changes. No Component Changed: a site's components change with
+// triggers and Agent Made Changes; Add a Tab from a Template is not available (a site has one tab). No Component Changed: a site's components change with
 // its tab, never through the library.
 
 const OUTLINE = {
@@ -82,6 +88,47 @@ describe('KINDS', () => {
     expect(KINDS.values.map((v) => v.name)).not.toContain('component.name');
     expect(KINDS.action('add_tab')).toBeUndefined();
     expect(KINDS.actions.map((a) => a.kind)).not.toContain('name_version');
+  });
+});
+
+// A rule saved before a site had one tab (docs/specs/013-workspace/automations.md "Steps of its own").
+describe('a saved Add a Tab from a Template', () => {
+  const saved = rule(
+    { kind: 'manual' },
+    {
+      steps: [
+        { kind: 'take_snapshot', name: 'Kept' },
+        { kind: 'add_tab', template: 'bakery', name: 'Another' },
+      ],
+    },
+  );
+
+  it('is a step this app no longer offers, with its name and why', () => {
+    expect(KINDS.unavailable('add_tab')).toEqual(ADD_TAB_UNAVAILABLE);
+    expect(KINDS.unavailableSteps).toEqual([ADD_TAB_UNAVAILABLE]);
+    expect(ADD_TAB_UNAVAILABLE.reason).toBe(
+      "A site has one page tree in one tab, so a rule can't add a tab. Remove this step.",
+    );
+    expect(KINDS.unavailable('take_snapshot')).toBeUndefined();
+    expect(KINDS.unavailable('made_up')).toBeUndefined();
+  });
+
+  it('reads by its name in the sentence and a reader’s summary', () => {
+    expect(sentence(saved)).toContain('Add a Tab from a Template');
+    const summary = itemRuleSummary(stored(saved), KINDS, NAMES);
+    expect(summary.steps.map((s) => s.words)).toEqual([
+      expect.any(String),
+      'Add a Tab from a Template',
+    ]);
+  });
+
+  it('is refused when the rule is saved again, on the step, in its own words', () => {
+    const out = readItemRule(saved, KINDS);
+    expect(out).toMatchObject({
+      error: 'automation_step_unsupported',
+      path: 'steps.1.kind',
+      message: ADD_TAB_UNAVAILABLE.reason,
+    });
   });
 });
 

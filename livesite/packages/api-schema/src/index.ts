@@ -349,3 +349,5 @@ export { upgradeLegacyPreferences } from './legacy-preferences';
 export * from './automations';
 // Publishing (docs/specs/040-publishing/blueprints/publish-api.md): the Publish panel's DTOs and the host's records.
 export * from './publish';
+// One tab a site (./one-tab.ts): the words every front door refuses a new, renamed, filed or deleted tab in.
+export * from './one-tab';

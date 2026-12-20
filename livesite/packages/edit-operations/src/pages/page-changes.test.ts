@@ -197,7 +197,7 @@ describe('adding', () => {
     const r = refusal(blank, [desk]);
     expect(r).toMatchObject({ code: 'kind_not_offered', change: 0 });
     expect(r.message).toBe(
-      'This tab holds blank pages: every page of a tab is one kind. Put wireframe pages in a tab of their own (add_tab).',
+      'This tab holds blank pages: every page of a tab is one kind, and a site has one tab.',
     );
     // The fresh tab's unchosen, empty first page still takes a wireframe page.
     expect(kinds(run(tabOf(), [desk]).tab)).toEqual(['wireframe']);

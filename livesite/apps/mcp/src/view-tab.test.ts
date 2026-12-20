@@ -102,13 +102,7 @@ describe('the interactive view', () => {
       .filter((r) => (r.config._meta?.ui as { resourceUri?: string })?.resourceUri === VIEW_URI)
       .map((r) => r.name)
       .sort();
-    expect(linked).toEqual([
-      'add_tab',
-      'change_pages',
-      'create_design',
-      'read_design',
-      'update_design',
-    ]);
+    expect(linked).toEqual(['change_pages', 'create_design', 'read_design', 'update_design']);
   });
 
   it('keeps view_tab and view_live from the model in a host with MCP Apps', () => {

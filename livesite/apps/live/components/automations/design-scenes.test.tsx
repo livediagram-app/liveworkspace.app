@@ -3,7 +3,7 @@
 // shared parts, decoration only, and the kit builds with them, their panels, its templates and its examples.
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { DESIGN_TRIGGERS } from '@livesite/design/automations';
+import { ADD_TAB_UNAVAILABLE, DESIGN_TRIGGERS } from '@livesite/design/automations';
 import { TONES } from '@liveworkspace/ui/tile-picker/tile-scene';
 import { DESCRIBE_EXAMPLES, DESCRIBE_PLACEHOLDER, DESIGN_AUTOMATIONS_KIT } from './design-kit';
 import { DESIGN_TRIGGER_SCENES } from './design-scenes';
@@ -47,5 +47,10 @@ describe('the design’s kit', () => {
     for (const kind of TRIGGERS) expect(kinds.triggers[kind]?.Panel, kind).toBeTruthy();
     // No Add a Tab from a Template: a site has one tab (site-editor.md "One site, one tab").
     expect(kinds.actions['add_tab']).toBeUndefined();
+    // A rule saved before still holding one shows it as not available, with why (automations.md "Steps of its own").
+    expect(kinds.unavailable?.['add_tab']).toEqual({
+      name: ADD_TAB_UNAVAILABLE.name,
+      reason: ADD_TAB_UNAVAILABLE.reason,
+    });
   });
 });

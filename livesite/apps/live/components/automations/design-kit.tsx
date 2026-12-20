@@ -2,12 +2,12 @@
 
 // livesite's Automations kit (docs/specs/013-workspace/automations.md "The screen"; blueprint automations.md
 // "Editor", "The kit"): the platform's item kit over this app's kinds registry, with the pictures and panels of its
-// own triggers, its templates, its snapshots and Add a Tab's templates, Describe a Rule's examples and the help link.
+// own triggers, its templates, its snapshots, Describe a Rule's examples and the help link. No Add a Tab's templates:
+// a site has one tab, so its kinds offer no Add a Tab from a Template (a saved one shows as Not Available).
 // Built ONCE, here at module level: only the lazy screen imports this module (DesignAutomationsScreen), so none of it
 // is in the editor's first load (design-automations-lazy.test.ts).
 
 import { DESIGN_TEMPLATES, KINDS, TEMPLATE_CATEGORIES } from '@livesite/design/automations';
-import { automationTabTemplates } from '@livesite/templates';
 import { WEBHOOK_SIGNATURE_HEADER } from '@liveworkspace/automations';
 import { AGENT_CHANGED_EVENT } from '@liveworkspace/automations/item';
 import { TabTriggerPanel, defineItemAutomationsKit } from '@liveworkspace/automations-ui/item';
@@ -48,7 +48,6 @@ export const DESIGN_AUTOMATIONS_KIT = defineItemAutomationsKit({
   plumbing: DESIGN_AUTOMATIONS_PLUMBING,
   useItem: useDesignItem,
   snapshots,
-  tabTemplates: automationTabTemplates(),
   own: {
     triggers: {
       // Any tab, or one.

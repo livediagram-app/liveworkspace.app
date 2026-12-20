@@ -50,7 +50,7 @@ Scope, by file:
 | `apps/api/src/responses.ts`                                                        | CORS allows `X-Changeset-Seen`, `X-Livesite-Client`; exposes `ETag`                                                                   |
 | `apps/api/src/openapi/{manifest,design}.ts`, `scripts/gen-openapi-schemas`         | The five routes, `Tab.rev`, the header, the error bodies, the PUT's 405                                                               |
 | `apps/mcp/src/changeset-client.ts`                                                 | `submitChangeset`, `mcpOpsToEditOperations`, `changesetErrorText`                                                                     |
-| `apps/mcp/src/tools.ts`, `tab-tools.ts`, `schema.ts`, `output-schema.ts`, `api.ts` | `add_tab`, `update_design` (`tab-tools.ts`) on changesets; `rename_design` on the name route; `rev`; the client header                |
+| `apps/mcp/src/tools.ts`, `tab-tools.ts`, `schema.ts`, `output-schema.ts`, `api.ts` | `update_design` (`tab-tools.ts`) on changesets; `rev`; the client header; no `add_tab` (`retired-tools.ts` refuses it)                |
 | `apps/live/lib/api/tabs.ts`                                                        | `apiLoadTabRevisioned`; `apiSaveTab` and the unload beacon send `X-Changeset-Seen`                                                    |
 | `apps/live/lib/api/changesets.ts`                                                  | `apiRevertChangeset`, `apiListChangesets` (the join check)                                                                            |
 | `apps/live/app/design/[id]/editor-realtime.ts`, `design-arrival.ts`                | `designServerStored`, the room gate                                                                                                   |
@@ -421,12 +421,11 @@ before)`. Derived by diffing back rather than op by op, so removes, adds and a r
 ### MCP
 
 - No tool does a whole-tab save.
-- `add_tab`: `POST .../tabs/<newTabId>/changesets` with `{ replace: { template | elements,
-layout, theme, name } }`, no base; then reads the tab to render the PNG (CS36). Structured output gains
-  `changesetId`, `rev`, `text`, `lint`.
+- No `add_tab`: a site has one tab (`retired-tools.ts` answers a call in words), and the route refuses a `replace` on a
+  new tab id of a design that has one, 409 `one_tab`. `update_design`'s structured output gains `changesetId`, `rev`,
+  `text`, `lint`.
 - `update_design` `replace`: `{ replace: { elements, layout } }`, no base.
 - `update_design` `ops`: `mcpOpsToEditOperations(args.ops)` in the JSON form: `add` → `add` of the whole element; `update` → `set` with the element's given fields; `remove` → `rm` (pinned arrows go too and are listed). `elementId` is an id or a ref as `read_design` prints it, resolved with `resolveRef` against the loaded tab; the target is that element's always-safe `id:"…"` ref, and a word naming nothing goes as given for the engine to refuse (EO54). Base: `{ rev: args.rev ?? loaded.rev, elements }` with the fingerprints of the elements the ops name, from the tab the tool loads at call time. Input gains optional `rev`, the revision `read_design` returned.
-- `rename_design` with `tabId`: `PUT .../tabs/:tabId/name { name }`.
 - A 4xx from the route returns `errorResult(changesetErrorText(err))` (the route's `text` or `message`, never
   reported to the Error category); a 5xx is reported as today.
 

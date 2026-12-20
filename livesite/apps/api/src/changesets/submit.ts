@@ -1,6 +1,7 @@
 import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
 import type { AgentCommentStamp } from '@liveworkspace/index-app';
 import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
+import { ONE_TAB_ERROR, ONE_TAB_WORDS } from '@livesite/api-schema';
 import type {
   ChangesetResponse,
   ChangesetWritten,
@@ -80,6 +81,12 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
     ]);
     if (!stored) {
       if (request.body.kind !== 'replace') return { status: 404, body: { error: 'not_found' } };
+      // A site has one tab (docs/specs/024-agents/agent-changesets.md "One tab, one changeset"): a replace makes a
+      // tab only on a design that has none.
+      if (design.tabs.length > 0) {
+        changesetLog('info', '[changeset] one-tab', where);
+        return refusal(409, ONE_TAB_ERROR, ONE_TAB_WORDS);
+      }
     }
     const compiled = compile(args, stored, selections, components);
     if ('errors' in compiled) return rejected(args, stored, compiled.errors, where);

@@ -70,7 +70,7 @@ export const templateOf = (kind: TemplateKind): TemplateDescriptor => byKind.get
 function build(mode: EditorMode, type: StartPageType): TemplateStart {
   // A page type keeps only the templates opening on that kind of page (templatePageKind).
   const ofType = (k: TemplateKind) => type === 'all' || templatePageKind(k) === type;
-  // Blank Tab, the mode's blank, leaves the same empty tab the × does, so it is made by name only (an agent's add_tab, a `/new?blank` link), in no category, so on no start either.
+  // Blank Tab, the mode's blank, leaves the same empty tab the × does, so it is made by name only (a `/new?blank` link), in no category, so on no start either.
   const listed = TEMPLATES.filter(
     (t) => !t.hidden && t.kind !== 'blank' && templateEditorMode(t.kind) === mode && ofType(t.kind),
   ).map((t) => t.kind);

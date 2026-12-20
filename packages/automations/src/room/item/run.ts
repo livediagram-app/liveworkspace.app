@@ -436,6 +436,14 @@ export async function runItemRule(
       const branch = step.kind === 'if' ? (step as unknown as ItemIf) : null;
       const list = branch ? (check(branch.conditions) ? branch.then : branch.else) : [step];
       for (const one of list) {
+        // A step this app no longer offers is never run: its line says why, the rest goes on, and the run ends
+        // Skipped with the reason (automations.md "A step an app no longer offers").
+        const gone = kinds.action(one.kind) ? undefined : kinds.unavailable(one.kind);
+        if (gone) {
+          lines.push(action(false, gone.reason));
+          shared.cap(gone.reason);
+          continue;
+        }
         const line = await act(one);
         lines.push(line);
         if (!line.ok) return end('failed', line.text, line.gone);

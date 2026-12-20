@@ -236,10 +236,15 @@ reuse: `buildItemKinds`, `makeUseItemOutline`, `buildOutline`, `snapshotLabel`, 
 - An own trigger or action with no entry in `own`, an entry for a shared kind, and one the registry lacks each
   throw as the kit is defined: a missing picture is found at load, not on a tile.
 
+- A step the app no longer offers (the registry's `unavailableSteps`) is carried as `kinds.unavailable[kind]`
+  (`{ name, reason }`): never a tile, never a first form.
+
 ### Panels
 
 Every panel is built from `step-panels/panel-parts` and `@liveworkspace/ui`. A thing the rule names that the item no
-longer has stays shown as "No Longer Here" until another is picked.
+longer has stays shown as "No Longer Here" until another is picked. A step the app no longer offers draws its card
+with its name chip and an amber **Not Available** line holding the reason (`data-unavailable`), and its panel is
+titled with its name and shows the reason as a note under Change Action.
 
 | Kind                                                                                                                                              | Panel                                                                                                                                                                                                     |
 | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

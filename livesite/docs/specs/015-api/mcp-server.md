@@ -225,10 +225,10 @@ browser. The api reports the one MCP as its `oauthIssuer` (`OAUTH_ISSUER` in `ap
 
 ## 4. Tools
 
-Seventeen tools: fifteen for sites and their gallery, one for pages ([§4.9d](#49d-the-pages-tools)) and one for components
+Twenty-seven tools, the interactive view's two among them: the ones for sites and their gallery, one for pages ([§4.9d](#49d-the-pages-tools)) and one for components
 ([§4.9e](#49e-the-components-tool)), and the two site tools that change a site's model and publish it
-([§4.9h](#49h-the-site-tools)). The search/view capability is two tools (find, then read); create,
-add_tab, and update are separate because their inputs and intent differ;
+([§4.9h](#49h-the-site-tools)). The search/view capability is two tools (find, then read); create
+and update are separate because their inputs and intent differ;
 list_templates exposes the template catalogue ([§4.5](#45-list_templates)), search_icons the icon catalogue
 ([§4.5a](#45a-search_icons)), list_images the user's image gallery ([§4.5b](#45b-list_images)), and
 upload_image and delete_image add pictures to it and remove them ([§4.5c](#45c-upload_image),
@@ -242,8 +242,14 @@ rather than instructions ([§4.15](#415-descriptions-state-facts-not-instruction
 and declares the shape of its result as an **output schema**
 ([§4.17](#417-structured-output-and-described-parameters)).
 
+**One tab, no tab tools.** A site has one page tree in one tab (the
+[site editor](../004-interface-design/site-editor.md#one-site-one-tab)), so no tool makes, splits, renames, files or
+deletes a tab: there is no `add_tab` and no `change_tabs` ([§4.3a](#43a-no-add_tab-or-change_tabs)), `create_design`
+makes one tab, and `rename_design` and `delete_design` take no `tabId`. Reading stays as it was: a tool that reads or
+changes a tab's contents still takes an optional `tabId`, which defaults to the one tab.
+
 Every design and tab **name** argument (`create_design`'s `name` and each
-tab's `name`, `add_tab`'s `name`, `rename_design`'s `name`) states the
+tab's `name`, `rename_design`'s `name`) states the
 60-character cap in its description and is shortened by the schema itself
 with the shared `truncateName`, so the name a tool sends and reports back is
 the one the api stores ([Tab and design name length](../006-design/name-length.md)).
@@ -290,15 +296,14 @@ Its `tabs` list gives each tab in a [tab folder](../006-design/tab-folders.md#ag
 ### 4.3 `create_design`
 
 Create a new design from elements the model produced. Input: `name`, `tabs:
-[{ name, elements: Element[] }]` (one tab, or several to build a **multi-tab**
-design in one call: an overview plus a detail tab per subsystem), the
+[{ name, elements: Element[] }]` (exactly one tab: a site has one; a call with two or more is refused before
+anything is written, in the words of [§4.3a](#43a-no-add_tab-or-change_tabs)), the
 optional `layout`, and the optional `markUsed` (boolean, default `true`). Each tab may instead pass `template` in place
 of `elements`: a site template's id (`bakery`, `saas`, ...) or a template kind from `@livesite/templates`
 ([§4.5](#45-list_templates)). Either makes a site, never wireframe pages: a kind makes the site template closest to
 it, a blank kind the Blank Site ([The fork's template kinds](../030-site/section-library.md#the-forks-template-kinds)),
 on the blank tab every site sits on, named after the site unless the tab is named. A template tab carrying `elements`
-is refused before anything is written (a site takes none; `change_site` changes it once made). `add_tab` does
-the same. A `theme` (the design's or a tab's) must be one of the
+is refused before anything is written (a site takes none; `change_site` changes it once made). A `theme` (the design's or a tab's) must be one of the
 theme ids the description lists; an unknown one is refused by the input check
 rather than taken silently as the Default scheme. The MCP:
 
@@ -313,7 +318,7 @@ rather than taken silently as the Default scheme. The MCP:
    model's spatial intent; when it does lay out it reuses the editor's engine, so
    the model is never _forced_ into pixel-perfect placement.
 3. **Tags it as made by AI.** The create sends `source: 'mcp'`, which the Explorer's **Made by AI** filter (`made-by:ai`, [Explorer filters](../013-workspace/explorer-filters.md)) reads, so a user's own work and AI-made designs can be told apart wherever either is filed. Unfiled, it sits at the root of My Work like any other design, with its **Made by AI** badge. (Earlier this find-or-created a real "Generated" folder, then the Explorer showed a Generated view; provenance is a filter, not a place.) The create also sends the creation `intent` of the first tab it built and the template it used, so with no folder named the server files it in the user's [default folder](../013-workspace/default-folders.md) for that intent, when they have one.
-4. **Persists** all tabs via `POST /api/designs` (which seeds a `tabs[]` array
+4. **Persists** the tab via `POST /api/designs` (which seeds a `tabs[]` array
    and accepts `source`). A tab given as a `template` travels
    as such and is compiled by the api ([API app](api.md)), so the MCP and the
    [CLI](cli.md) build designs alike.
@@ -333,19 +338,25 @@ read: the page is centred on (0, 0), a wireframe page framed as the device of it
 `blank-wireframe-browser` (Desktop) 1442 x 953 from (-721, -476.5), `blank-wireframe-tablet` (Tablet),
 `blank-wireframe-phone` (Phone) and `blank-wireframe-laptop` likewise. The numbers are typed into the description (building the templates when a Worker starts would cost its first request) and a test (`first-page.test.ts` in `packages/agent-verbs`) builds each named template and holds the numbers to its first page, so a template's change fails it.
 
-### 4.3a `add_tab`
+### 4.3a No `add_tab` or `change_tabs`
 
-Add a **new tab** (its own canvas) to an existing design. The motivating case:
-"add a tab with the tablet screens for these wireframes." Input:
-`designId`, `name`, `elements`, optional `layout`, or `template: TemplateKind`
-instead of `elements`, exactly like a `create_design` tab. Validates + lays out
-exactly like a `create_design` tab, then submits a [changeset](../024-agents/agent-changesets.md)
-that creates the tab, so anyone with the design open sees it arrive. Returns the new `tabId`, `url`,
-and the rendered PNG. (Pair with `read_design`, which lists the design's
-existing tabs, to decide where a new one fits.)
+A site has one page tree in one tab, so the fork's `add_tab` (a new tab from elements or a template) and
+`change_tabs` (tab folders) are not tools here: neither is listed, and a page is added with `change_pages`
+([§4.9d](#49d-the-pages-tools)) or `change_site` ([§4.9h](#49h-the-site-tools)). A client that still calls one (a
+cached tool list, an old prompt) gets a tool error, never a protocol error, before anything runs
+(`apps/mcp/src/retired-tools.ts`):
 
-An optional `folder` puts the new tab in a [tab folder](../006-design/tab-folders.md#agents): an existing name adds it as
-that folder's last tab, a new name starts one. The answer's `folder` names it.
+- `add_tab`: "A livesite site has one page tree in one tab; add a page with change_pages instead."
+- `change_tabs`: "A livesite site has one tab, so it has no tab folders to change; its pages are changed with
+  change_pages."
+- `create_design` with two or more `tabs`: "A livesite site has one page tree in one tab, so create_design makes one
+  tab; add pages to it with change_pages instead."
+- `rename_design` or `delete_design` with a `tabId`: "A livesite site has one tab, so a tab is never renamed or
+  deleted on its own; rename_design and delete_design take the site." It is refused before the unknown-argument
+  check ([§4.17](#417-structured-output-and-described-parameters)), so the words say why.
+
+The api refuses the same write underneath: a changeset `replace` on a tab id the site lacks, when the site already has
+its tab, answers 409 `one_tab` with the first sentence above ([Agent changesets](../024-agents/agent-changesets.md)).
 
 ### 4.4 `update_design`
 
@@ -385,14 +396,14 @@ model read (else the tab as loaded) and every element's fingerprint as loaded, s
 Coordinates in edits are relative to the content origin, as views print them. `ops` and `edits` together are refused.
 The tool's `edits` description carries the vocabulary, selectors, placements and keys in brief.
 
-**Arrow ends by ref.** A pinned arrow end the model writes (on `create_design`, `add_tab` and both modes here)
+**Arrow ends by ref.** A pinned arrow end the model writes (on `create_design` and both modes here)
 may name its element by id or by the ref `read_design` prints, as an op's `elementId` may. Each end is resolved
 among the ids the result will hold: in `ops` mode the tab's elements and every element the call adds; in `replace`
 mode and on a new tab only the elements sent. An end that names nothing there, or more than one element, refuses
 the call, naming the arrow and its side (`arrow "a1": "to" is pinned to "4aeb", which is no element on the tab or
 in this call`); an arrow to nowhere is never stored.
 
-**Values checked.** A whole element the model sends (on `create_design`, `add_tab`, `replace` and an ops `add`)
+**Values checked.** A whole element the model sends (on `create_design`, `replace` and an ops `add`)
 is checked as an edit operation's `set` checks a field: a field its type does not have is refused with the fields
 like it (`"icon" is not a field of a shape; fields like it: iconId, iconPosition`), a value off a closed vocabulary
 (`textSize` `sm`, `md`, `lg`, `scale` or a pixel number; the alignments, arrow styles, ends and heads, border styles
@@ -404,7 +415,7 @@ of every template, so a tab read back as JSON writes again unchanged. A refusal 
 `add` without one as "the added element" and an ops `update` by its `elementId` (never "element 1", its place in the
 op's own one-element list), and the fields like an unknown camelCase one share its first word (`strokeColour` →
 `strokeColor`, `strokeWidth`). `create_design` names the element and the rule a tab's elements break (a card's
-seventh tag, an id given twice) as `add_tab` does, before the general "every element needs id/type/x/y/width/height".
+seventh tag, an id given twice) as `replace` does, before the general "every element needs id/type/x/y/width/height".
 
 ### 4.5 `list_templates`
 
@@ -414,8 +425,8 @@ can't drift (`siteTemplateCatalogue`). No input. Returns the categories (the Sta
 `products`, ..., then `blanks`) plus one row per template, in the gallery's order, and the Blank Site last:
 `{ kind, title, description, category }`, where `kind` is the site template's id (`bakery`, `saas`, `architect`,
 `event`, `journal`, `personal`, and `blank` for the Blank Site), `title` the site's name, `description` what it is
-for (its label) and what it holds (its blurb), and `category` its group's id (`blanks` for the Blank Site). The model passes a `kind` as `template` on `create_design` /
-`add_tab` ([§4.3](#43-create_design)), or as `start`'s `template` on `change_site` ([§4.9h](#49h-the-site-tools)).
+for (its label) and what it holds (its blurb), and `category` its group's id (`blanks` for the Blank Site). The model passes a `kind` as `template` on `create_design`
+([§4.3](#43-create_design)), or as `start`'s `template` on `change_site` ([§4.9h](#49h-the-site-tools)).
 Deliberately metadata-only (no pages or sections): the site is built server-side, so the model never has to re-emit
 (or accidentally mangle) a curated site. The recommended flow for "make me a site for my bakery"-style asks:
 `create_design` with `site` (or a `template`) → `change_site` to fill in real content.
@@ -570,7 +581,7 @@ sticky is not themed at all (it keeps its amber across every theme), so its
 `fillColor` / `textColor` are content, and the notes say so.
 
 **The server makes these kinds safe to author** (`packages/design/src/element-normalise.ts`),
-before validation, on every element path (create, add_tab, update in either
+before validation, on every element path (create, update in either
 mode), so a near-miss draws correctly instead of failing the call or drawing
 wrongly:
 
@@ -629,7 +640,7 @@ checked, on every element path (`freehand-points.ts`), and an ops update giving 
 ranks long ones down or leaves the largest out. So `create_design` leads with what it makes (a site of wireframe
 pages at Desktop, Tablet and Phone, and how to start one), `change_pages` says it is for those pages, and the single-`tab` alias
 is checked against the tab shape by the tool rather than repeating that shape (the whole element format) in the
-schema: the definition halved, from about 41 KB to 21 KB, the size of `update_design` and `add_tab`.
+schema: the definition halved, from about 41 KB to 21 KB, the size of `update_design`.
 
 **No CLI hints.** An edit's result text is the api's, less its footer's revert line: that line names the
 `livesite changeset revert` command, which no MCP tool runs. Its `@x,y` positions are from the content's top-left as it was read, while an element's `x` and `y` are canvas
@@ -655,20 +666,19 @@ a token can only share designs its account owns. `expiry` ([Share-link expiry](.
 CRUD completeness: the verbs a user will reach for the moment they ask their
 assistant to "rename that" or "delete the old one":
 
-- **`rename_design`**: `{ designId, name, tabId? }`. Renames the design
-  (`PUT /api/designs/<id>` `{ name }`), or one tab when `tabId` is given
-  (`PUT /api/designs/<id>/tabs/<tabId>/name`, no whole-tab save). Non-destructive.
-- **`delete_design`**: `{ designId, tabId? }`. Moves the design to the
+- **`rename_design`**: `{ designId, name }`. Renames the design
+  (`PUT /api/designs/<id>` `{ name }`). Non-destructive. No `tabId`: the site's one tab is never renamed on its own
+  ([§4.3a](#43a-no-add_tab-or-change_tabs)).
+- **`delete_design`**: `{ designId }`. Moves the design to the
   [Trash](../013-workspace/trash.md) (`DELETE /api/designs/<id>`), restorable
   for 7 days on Free or 30 on Pro (the space owner's plan), and says how long in its result (`trashed: true`,
   `restorableForDays`, from the delete's `X-Trash-Purge-At`).
   There is no permanent option: an AI tool can only ever bin a design, never
   destroy it. A permanent delete stays with the person (the Explorer's Trash) or
   the REST API's `?permanent=true` ([Public API and API tokens](public-api-and-tokens.md)).
-  With `tabId` it deletes one tab (`DELETE …/tabs/<tabId>`) outright: tabs have
-  no Trash. Still destructive, so the description tells the model to confirm
-  with the user first; the api refuses deleting a design's last remaining tab,
-  and a design already in the Trash answers 410, which the tool reports as
+  No `tabId`: a site's one tab goes only with the site ([§4.3a](#43a-no-add_tab-or-change_tabs)).
+  Still destructive, so the description tells the model to confirm
+  with the user first; a design already in the Trash answers 410, which the tool reports as
   already in the Trash, pointing at `list_trash`.
 
 Both inherit the ordinary owner/team authorization the routes already enforce
@@ -804,16 +814,10 @@ triggers, conditions, steps and values.
   saved only by a person (`automation_needs_a_person`), a rule that does not read (the engine's path and reason), the
   limits, and a rule or tab it cannot name. It never makes or reads an Incoming Webhook's secret.
 
-### 4.9f Tab folders: `change_tabs`
+### 4.9f No tab folders
 
-`{ designId, changes }`. Write. Puts the design's tabs in [tab folders](../006-design/tab-folders.md#agents), as the editor's
-Organise in Tab Folder does: up to 50 changes in order, `move { tab, folder }` (`null` takes it out), `rename_folder {
-folder, to }` and `ungroup { folder }`. A tab is named by its id or a name one tab alone has. Reads `GET /api/designs/:id`,
-then writes the whole order once with `PUT /api/designs/:id` `{ tabs: [{ id, folder }] }`, which reaches everyone with the
-design open. Answers `{ applied, tabs, url }`: one line per change, and every tab after them, in order, with its folder. An
-unknown tab or folder answers an error naming the tabs or folders, before anything is written; a Participant's or a
-Viewer's grant answers "Only an Editor can change tab folders". Declared once for every product
-(`@liveworkspace/agent-verbs/mcp/tab-folder-tools`).
+A site has one tab, so there are no tab folders to change and no `change_tabs`
+([§4.3a](#43a-no-add_tab-or-change_tabs)). `read_design`'s `tabs` list still names a fork-era tab's `folder`.
 
 ### 4.9g Restyling a tab: `style_design`
 
@@ -821,7 +825,7 @@ Viewer's grant answers "Only an Editor can change tab folders". Declared once fo
 dialog does: `theme` (a theme id, the list `create_design` takes), `finish` (`flexible`, `professional`, `sketch`,
 `marker`) and `font` (a tab font id: `inter`, `poppins`, ...). At least one is given; an unknown theme or font is
 refused by the input check, naming the ids there are, as `create_design` refuses one. `tabId` names one tab; absent,
-every tab of the design is restyled, in tab order. `create_design` and `add_tab` set a new tab's theme and finish;
+every tab of the design is restyled, in tab order. `create_design` sets the tab's theme and finish;
 this is how a tab's theme changes later (`update_design` keeps the tab's theme).
 
 - **Theme** lands exactly as the editor's theme pick does (`tabWithTheme`, `packages/design/src/tab-theme-apply.ts`):
@@ -880,7 +884,7 @@ presents (`POST`/`PUT`/`PATCH`/`DELETE` → `403 read_only_token`) at a **single
 dispatch choke point** in `apps/api/src/index.ts`, so no write route can be
 reached, present or future, with no per-route changes. The read tools
 (find_designs, read_design, both GETs) still work; every write tool
-(create/update/delete/share/add_tab/rename) is blocked server-side, which is the
+(create/update/delete/share/rename) is blocked server-side, which is the
 security boundary (the tool list is static, but the api is the enforcer). Signed-in
 sessions and full tokens are unaffected. The token list in the Explorer shows a
 "Read-only" badge. This is a single boolean, not a general scopes system;
@@ -931,14 +935,14 @@ while a destructive one always asks. Directory listings (the Claude connectors
 portal among them) also require them, and a missing block is a listing blocker,
 which is how the gap was found.
 
-Three behaviours cover the nineteen tools, and each is a preset in
+Three behaviours cover the tools, and each is a preset in
 `apps/mcp/src/tool-annotations.ts`:
 
-| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                            |
-| --------------- | -------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **read**        | `true`         | (not applicable)  | `find_designs`, `read_design`, `list_templates`, `search_icons`, `list_trash`, `list_images`                                     |
-| **write**       | `false`        | `false`           | `create_design`, `add_tab`, `change_tabs`, `style_design`, `rename_design`, `restore_design`, `unarchive_design`, `upload_image` |
-| **destructive** | `false`        | `true`            | `update_design`, `delete_design`, `archive_design`, `change_pages`, `change_components`, `delete_image`, `share_design`          |
+| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                   |
+| --------------- | -------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **read**        | `true`         | (not applicable)  | `find_designs`, `read_design`, `list_templates`, `search_icons`, `list_trash`, `list_images`                            |
+| **write**       | `false`        | `false`           | `create_design`, `style_design`, `rename_design`, `restore_design`, `unarchive_design`, `upload_image`                  |
+| **destructive** | `false`        | `true`            | `update_design`, `delete_design`, `archive_design`, `change_pages`, `change_components`, `delete_image`, `share_design` |
 
 Two tools state one hint more than their behaviour's preset, through the verb (`idempotent`, `openWorld` on
 `mcpTool`) and `@liveworkspace/mcp-kit`'s `toolAnnotations`: `delete_image` is `idempotentHint: true` (removing
@@ -1142,8 +1146,8 @@ returns on success. A successful result carries that object twice: as
 **`structuredContent`**, which a client can parse and validate without reading
 prose, and serialised as the first text block (JSON on one line: indentation was a third or more of a nested
 answer's characters and a model reads it the same), for clients that only read
-`content` (the backwards-compatible form MCP recommends). The four tools that
-render a preview (`read_design`, `create_design`, `add_tab`,
+`content` (the backwards-compatible form MCP recommends). The three tools that
+render a preview (`read_design`, `create_design`,
 `update_design`) add the inline PNG after it (`read_design` only when asked with `image: true`) ([§5](#5-visualise-inline-image-render)).
 An error result (`isError: true`, a model-correctable message) carries text only
 and no `structuredContent`; MCP exempts errors from the output schema. Every mistake the caller can fix is
@@ -1158,12 +1162,10 @@ says why by its status (no such tab, view only, the last tab).
 | `read_design`       | `id`, `name`, `tab { id, name, rev, ... }` (for `view: "components"`, `components` text instead), `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url` |
 | `list_templates`    | `categories[]` of `{ id, label, description }`, `templates[]` of `{ kind, title, description, category }`                                                          |
 | `create_design`     | `id` and `designId` (the same), `name`, `tabCount`, `tabIds[]`, `rev` (the first tab's), `folder`, `url`                                                           |
-| `add_tab`           | `designId`, `tabId`, `name`, `folder` when given, `url`, `note` when a template has more tabs than it added                                                        |
-| `change_tabs`       | `applied[]` (one line per change), `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`                                                                |
 | `update_design`     | `id` and `designId` (the same), `tabId`, `url`                                                                                                                     |
 | `share_design`      | `url`, `role`, `expiresAt` (ms epoch, or null for never), `designUrl`                                                                                              |
-| `rename_design`     | `renamed` (`design` or `tab`), `name`, then `id` + `url` for a design or `tabId` for a tab                                                                         |
-| `delete_design`     | `deleted` (`design` or `tab`), `designId`, then `trashed` + `restorableForDays` or `tabId`                                                                         |
+| `rename_design`     | `renamed` (`design`), `name`, `id`, `url`                                                                                                                          |
+| `delete_design`     | `deleted` (`design`), `designId`, `trashed`, `restorableForDays`                                                                                                   |
 | `list_trash`        | `trash[]` of `{ id, name, library, reason, deletedAt, purgeAt }` (ISO timestamps)                                                                                  |
 | `restore_design`    | `restored`, `id`, `name` (null when the api omits it), `url`                                                                                                       |
 | `archive_design`    | `archived`, `id`, `name`                                                                                                                                           |
@@ -1244,16 +1246,16 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,100 since update_design's `rev` and find_designs' `count` say what they really do; livesite's 104,000 since its site tools, §4.9h, with `change_site`'s per-op fields said once on its `op`); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,100 since update_design's `rev` and find_designs' `count` say what they really do; livesite's 91,000 since a site became one tab, §4.3a, and add_tab and change_tabs left the list; it was 104,000 for its site tools, §4.9h); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 129,584 before
   the element format moved and output schemas went shallow (2026-11-21), 93,104 after.
 - **A tab by its name.** Where a tool reads a tab (`read_design`, `update_design`, the tools that load a tab the same way,
-  `change_pages` and `rename_design` for a tab), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
+  `change_pages`), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
   (`../packages/mcp-kit/src/tab-named.ts`, over `../packages/agent-verbs/src/tab-named.ts`, which the verbs
   both doors run share). A caller that made the tabs knows them by name, and an unknown id was
   already refused with every tab's name beside its id: a call spent to learn what the name said. A name two tabs
   share, or none has, is refused as before, naming the tabs. A tool whose api route takes the tab in its path
-  (renaming a tab, a Pages call, a version restore) tries what it was given first and reads the tabs only when the
+  (a Pages call, a version restore) tries what it was given first and reads the tabs only when the
   route answers that no tab has that id, so an id costs nothing more. The CLI's verbs took a tab by name all along;
   these tools refused one while listing it ("No tab \"Logos\" ... Tabs: Logos (…)"). Deleting a tab still takes
   its id.
@@ -1270,7 +1272,7 @@ as they can be without saying less.
 
 ## 5. Visualise: inline image render
 
-`create_design`, `add_tab` and `update_design` return, and `read_design` with `image: true` returns, an **inline
+`create_design` and `update_design` return, and `read_design` with `image: true` returns, an **inline
 PNG** so the pages show in the chat. This needs headless rendering inside a
 Worker (no DOM, no React).
 
@@ -1374,7 +1376,7 @@ one page at a time.
   page (`@liveworkspace/mcp-kit/app-view`, `viewerHtml('livesite', { idKey: 'designId' })`) with its
   script and styles inline, its size held under `VIEWER_HTML_BUDGET_BYTES` (24 KB) by a test. The SVG is drawn as an
   image, so nothing in it runs or fetches: its `_meta.ui.csp` allows one connection only, the WebSocket to this deployment's own api (`connectDomains: ["wss://<editor host>"]`, from `CONSENT_BASE_URL`), no resource domain, and it asks for a border.
-- **The tools that link it.** `create_design`, `add_tab`, `update_design`, `read_design` and `change_pages` carry
+- **The tools that link it.** `create_design`, `update_design`, `read_design` and `change_pages` carry
   `_meta.ui.resourceUri` (and the older flat `ui/resourceUri` key) in their definitions. Their results are unchanged:
   **the PNG always stays**, since the model checks its work from it (§5) and a host without MCP Apps shows only it.
 - **What the view does.** It takes the design and tab from the tool's structured result (`designId` or `id`, `tabId`,
@@ -1428,7 +1430,7 @@ one page at a time.
   the design, so a build of ten steps ended as ten identical pictures redrawing together. A view now follows only
   until **an agent's later change lands on its tab**, then keeps its own step, as livediagram's does (its
   mcp-server.md "One live view", the same shared viewer and `@liveworkspace/mcp-kit/app-view-step`):
-  - The step is the tab revision the view's result left: `rev` on `create_design` (its first tab's), `add_tab`,
+  - The step is the tab revision the view's result left: `rev` on `create_design` (its tab's),
     `update_design` and `change_pages`, `tab.rev` on `read_design`.
   - While it listens, an agent's `changeset` op on the shown tab (one with an `agentKey`) stops it: it keeps its
     picture and its mark reads **Earlier step**. A person's edits draw the page again as before.

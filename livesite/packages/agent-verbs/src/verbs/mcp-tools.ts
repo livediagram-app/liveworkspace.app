@@ -10,7 +10,6 @@ import { mcpChangeThreads, mcpListThreads } from '../mcp/thread-tools';
 import { mcpChangeRules, mcpListRules } from '../mcp/rule-tools';
 import { mcpViewLive, mcpViewTab } from '../mcp/view-tool';
 import { mcpArchiveDesign, mcpUnarchiveDesign } from '../mcp/archive-tools';
-import { mcpChangeTabs } from '../mcp/tab-folder-tools';
 import { changePagesOutput, changePagesShape } from '../mcp/pages-schema';
 import {
   changeSiteOutput,
@@ -22,7 +21,6 @@ import { changeComponentsOutput, changeComponentsShape } from '../mcp/components
 import { listImagesOutput, listImagesShape } from '@liveworkspace/agent-verbs/mcp/image-schema';
 import { mcpDeleteImage, mcpUploadImage } from '@liveworkspace/agent-verbs/mcp/image-tools';
 import {
-  addTabOutput,
   createDesignOutput,
   deleteDesignOutput,
   findDesignsOutput,
@@ -37,7 +35,6 @@ import {
   updateDesignOutput,
 } from '../mcp/output-schema';
 import {
-  addTabShape,
   createDesignShape,
   deleteDesignShape,
   findDesignsShape,
@@ -86,7 +83,7 @@ export const mcpListTemplates = mcpTool('list_templates', {
     'Browse the site templates Start a Site offers: whole sites with sample words and pictures for a ' +
     'business, a product, a portfolio, an event, a blog or a person, and the Blank Site. Returns categories ' +
     'plus { kind, title, description, category } per template. Pass a kind as "template" on ' +
-    'create_design / add_tab (or as start\u2019s template on change_site) to start a site from it, then fill in ' +
+    'create_design (or as start\u2019s template on change_site) to start a site from it, then fill in ' +
     'real content with change_site.',
   inputSchema: {},
   outputSchema: listTemplatesOutput,
@@ -112,28 +109,15 @@ export const mcpCreateDesign = mcpTool('create_design', {
     'Create a new site of pages: a tab from a "blank-wireframe-" template (browser for desktop, tablet, ' +
     'phone), then change_pages adds its pages, or a tab from a whole-site template. ' +
     firstPagesBrief() +
-    ' Each tab holds pages; a tab may start from a "template" (a ' +
+    ' A site has one tab, which holds its pages; it may start from a "template" (a ' +
     'kind from list_templates: a whole site with sample text) or take "elements" for its first page (the ' +
-    'format in brief on the "tabs" argument below). Pass one tab, or several to build a ' +
-    'multi-tab site in one call. The server validates, lays ' +
-    "out each tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), " +
+    'format in brief on the "tabs" argument below). Pages are added to it with change_pages. The server validates, lays ' +
+    "out the tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), " +
     "files it at the root of the user's My Work (or in their default folder for what that " +
     'site is made as, when they have set one), and returns the link, the folder, and an inline ' +
     'PNG of the first tab.',
   inputSchema: createDesignShape,
   outputSchema: createDesignOutput,
-});
-
-export const mcpAddTab = mcpTool('add_tab', {
-  behaviour: 'write',
-  title: 'Add a tab to a site',
-  description:
-    'Add a NEW tab (its own pages) to an existing site, e.g. the phone versions of its pages or another set of pages. Pass "template" (a ' +
-    'kind from list_templates) to start a site from it, or produce the elements like create_design; the ' +
-    'server validates, lays out per the layout arg, appends the tab, and returns an ' +
-    'inline PNG. Run read_design first to see the site and its existing tabs.',
-  inputSchema: addTabShape,
-  outputSchema: addTabOutput,
 });
 
 export const mcpUpdateDesign = mcpTool('update_design', {
@@ -175,22 +159,19 @@ export const mcpShareDesign = mcpTool('share_design', {
 
 export const mcpRenameDesign = mcpTool('rename_design', {
   behaviour: 'write',
-  title: 'Rename a site or tab',
-  description:
-    'Rename a site, or (with tabId) one of its tabs. Non-destructive; returns the ' +
-    'updated name.',
+  title: 'Rename a site',
+  description: 'Rename a site. Non-destructive; returns the updated name.',
   inputSchema: renameDesignShape,
   outputSchema: renameDesignOutput,
 });
 
 export const mcpDeleteDesign = mcpTool('delete_design', {
   behaviour: 'destructive',
-  title: 'Delete a site or tab',
+  title: 'Delete a site',
   description:
     'Delete a site by moving it to the Trash, where it can be restored for ' +
     `${TRASH_DAYS_PHRASE} (with restore_design, or from the Explorer's Trash) before ` +
-    'it is purged. With tabId, delete just one of its tabs, outright: tabs have no ' +
-    'Trash. Confirm with the user first. A site must keep at least one tab.',
+    'it is purged. Confirm with the user first.',
   inputSchema: deleteDesignShape,
   outputSchema: deleteDesignOutput,
 });
@@ -244,7 +225,7 @@ export const mcpChangePages = mcpTool('change_pages', {
     'corner instead). A layout fills a page with sample text; its "text" replaces it by slot in the same change ' +
     '({"op": "add", "kind": ..., "layout": ..., "text": {"title": ..., "bullets": [...], "figures": [...]}}), and each page a change ' +
     'lays out answers its texts, each with its ref (for update_design), slot and words. ' +
-    "A layout's colours are the tab's theme (create_design's and add_tab's theme: " +
+    "A layout's colours are the tab's theme (create_design's theme, or style_design's: " +
     'mocha, ocean, forest...), a page\u2019s background its own. ' +
     'Everyone with the site open sees it at once.',
   inputSchema: changePagesShape,
@@ -301,12 +282,10 @@ export const MCP_TOOL_VERBS: readonly McpToolVerb[] = [
   mcpListTemplates,
   mcpSearchIcons,
   mcpCreateDesign,
-  mcpAddTab,
   mcpUpdateDesign,
   mcpStyleDesign,
   mcpShareDesign,
   mcpRenameDesign,
-  mcpChangeTabs,
   mcpDeleteDesign,
   mcpListTrash,
   mcpArchiveDesign,

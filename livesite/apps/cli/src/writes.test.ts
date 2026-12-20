@@ -235,53 +235,27 @@ describe('creating from the CLI', () => {
     ]);
   });
 
-  it('sends --theme, --finish and --layout with a new tab, and --no-locked as a set change', async () => {
+  // A site has one tab (docs/specs/015-api/cli.md "One tab"): `tab add` is refused before anything is sent.
+  it('refuses tab add in words that point at page set, and sends --no-locked as a set change', async () => {
     const { state, route } = host();
     const pages: unknown[] = [];
+    const sent: string[] = [];
     const more: Route = async (request, url) => {
+      sent.push(`${request.method} ${url.pathname}`);
       if (url.pathname === `/api/designs/${DOC}/tabs/main/pages`) {
         pages.push(JSON.parse(await request.text()));
         return Response.json({ tab: { rev: 6 }, lines: ['Unlocked page 1.'], pages: [] });
       }
-      if (url.pathname.endsWith('/changesets') && url.pathname !== `${TAB}/changesets`) {
-        state.requests.push(JSON.parse(await request.text()) as ChangesetRequest);
-        return Response.json({
-          dryRun: false,
-          changeset: { id: 'cs_2', tabId: 'x', rev: 1, previousRev: 0, rebasedOver: 0 },
-          results: [],
-          text: `rev 0→1 · cs_2 · lint clean · revert: livesite changeset revert ${DOC} cs_2`,
-          warnings: [],
-          lint: null,
-        });
-      }
-      // The new tab, read back after its write.
-      if (url.pathname.startsWith(`/api/designs/${DOC}/tabs/`) && !url.pathname.startsWith(TAB))
-        return new Response(JSON.stringify({ tab: { id: 'x', name: 'Board', elements: [] } }), {
-          headers: { ETag: 'W/"1"' },
-        });
       return route(request, url);
     };
     const io = session(more);
-    const added = await cli(io, [
-      'tab',
-      'add',
-      'Auth flow',
-      'Board',
-      '--theme',
-      'ocean',
-      '--finish',
-      'sketch',
-      '--layout',
-      'preserve',
-    ]);
-    expect(added).toMatchObject({ err: '', code: 0 });
-    expect(state.requests[0]!.replace).toEqual({
-      elements: [],
-      theme: 'ocean',
-      finish: 'sketch',
-      layout: 'preserve',
-      name: 'Board',
-    });
+    const added = await cli(io, ['tab', 'add', 'Auth flow', 'Board', '--theme', 'ocean']);
+    expect(added.code).toBe(2);
+    expect(added.err).toContain(
+      'A livesite site has one page tree in one tab; add a page with livesite page set instead.',
+    );
+    expect(sent).toEqual([]);
+    expect(state.requests).toEqual([]);
     const unlocked = await cli(io, ['page', 'set', 'Auth flow', '--page', '1', '--no-locked']);
     expect(unlocked.code).toBe(0);
     expect(pages).toEqual([{ pages: [{ op: 'set', page: 1, locked: false }] }]);

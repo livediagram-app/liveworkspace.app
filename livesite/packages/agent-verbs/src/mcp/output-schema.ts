@@ -6,7 +6,7 @@
 import { EMPTY_DESIGN_STALE_DAYS, TRASH_REASONS } from '@livesite/api-schema';
 import { z } from 'zod';
 import { foundArchived } from './archive-tools';
-import { addedTabFolder, listedTab } from './tab-folder-tools';
+import { listedTab } from './tab-folder-tools';
 
 const url = z.string().describe('Link that opens the site in the livesite editor.');
 const designId = z.string().describe('The site id.');
@@ -92,7 +92,7 @@ export const listTemplatesOutput = {
         kind: z
           .string()
           .describe(
-            'The site template\'s id: pass as "template" on create_design / add_tab, or start\'s template on change_site.',
+            'The site template\'s id: pass as "template" on create_design, or start\'s template on change_site.',
           ),
         title: z.string().describe('The name of the site it makes.'),
         description: z.string().describe('What the site is for and what it holds.'),
@@ -143,15 +143,6 @@ const changesetAnswer = {
   lint: z.string().describe('The page lint summary line of the tab as written.'),
 };
 
-export const addTabOutput = {
-  designId,
-  tabId: tabId.describe('The new tab id.'),
-  name: z.string().describe('The stored tab name (shortened if it was over the cap).'),
-  folder: addedTabFolder,
-  url,
-  ...changesetAnswer,
-};
-
 export const updateDesignOutput = {
   id: designId,
   designId: designId.describe('The site id again, under the name the other tools take it by.'),
@@ -182,11 +173,12 @@ export const shareDesignOutput = {
 };
 
 export const renameDesignOutput = {
-  renamed: z.enum(['design', 'tab']).describe('Whether the site or one of its tabs was renamed.'),
+  renamed: z
+    .literal('design')
+    .describe('The site was renamed (a site\u2019s one tab never is on its own).'),
   name: z.string().describe('The stored name (shortened if it was over the cap).'),
-  id: designId.optional().describe('The renamed site id (site renames).'),
-  tabId: tabId.optional().describe('The renamed tab id (tab renames).'),
-  url: url.optional().describe('Link that opens the site (site renames).'),
+  id: designId.describe('The renamed site id.'),
+  url: url.describe('Link that opens the site.'),
 };
 
 export const styleDesignOutput = {
@@ -205,9 +197,10 @@ export const styleDesignOutput = {
 };
 
 export const deleteDesignOutput = {
-  deleted: z.enum(['design', 'tab']).describe('Whether the site or one of its tabs was deleted.'),
+  deleted: z
+    .literal('design')
+    .describe('The site was deleted (a site\u2019s one tab never is on its own).'),
   designId,
-  tabId: tabId.optional().describe('The deleted tab id (tab deletes).'),
   trashed: z.boolean().optional().describe('True when the site went to the Trash.'),
   restorableForDays: z
     .number()

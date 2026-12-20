@@ -156,14 +156,8 @@ describe('the imageId check on writes', () => {
     expect(calls).not.toContain('GET /api/images');
   });
 
-  it('checks add_tab and update_design’s ops too', async () => {
+  it('checks update_design’s ops too', async () => {
     const { call } = harness();
-    const added = await call('add_tab', {
-      designId: 'd1',
-      name: 'Page',
-      elements: page('nope').tabs[0]!.elements,
-    });
-    expect(added.content[0]!.text).toContain('imageId "nope"');
     const updated = await call('update_design', {
       designId: 'd1',
       mode: 'ops',

@@ -35,7 +35,6 @@ import {
   textResult,
   type Extra,
 } from './tool-helpers';
-import { callOnTabNamed } from '@liveworkspace/mcp-kit/tab-named';
 import { lintLineOf, lintReportsOf, lintTextOf } from './lint-summary';
 import { idsOf, resolveArrowEnds } from './arrow-ends';
 import { elementsIssue, tabElementsIssue } from './element-values';
@@ -44,7 +43,6 @@ import { searchIcons } from '@liveworkspace/icons/search';
 import { imageResult } from './image-result';
 import { imageIdIssue, registerImageTools } from './image-tools';
 import { registerTool } from './tool-annotations';
-import { registerTabFolderTools } from './tab-folder-tools';
 import { registerArchiveTools } from './archive-tools';
 import { registerThreadTools } from './thread-tools';
 import { registerRuleTools } from './rule-tools';
@@ -260,33 +258,6 @@ export function registerTools(server: McpServer, env: Env): void {
 
   registerTool(server, env, mcpRenameDesign, async (args, extra) => {
     const token = requireToken(extra);
-    if (args.tabId) {
-      // The tab name route: the name only, relayed to anyone with the design open
-      // (docs/specs/024-agents/agent-changesets.md "Whole-tab saves and tab renames").
-      // A tab by its id, or by its name when one tab alone has it: the route knows only ids, so a name is tried
-      // again with the id it names once the route answers its bare 404 (@liveworkspace/mcp-kit/tab-named).
-      const { tabId, result: renamed } = await callOnTabNamed(
-        args.tabId,
-        (id) =>
-          apiJson<{ tab: { name: string } }>(
-            env,
-            token,
-            `/designs/${encodeURIComponent(args.designId)}/tabs/${encodeURIComponent(id)}/name`,
-            { method: 'PUT', body: JSON.stringify({ name: args.name }) },
-          ),
-        async () =>
-          (
-            await apiJson<DesignResponse>(
-              env,
-              token,
-              `/designs/${encodeURIComponent(args.designId)}`,
-            )
-          ).design.tabs,
-        'site',
-        (err) => err instanceof ApiError && err.status === 404,
-      );
-      return textResult({ renamed: 'tab', tabId, name: renamed.tab.name });
-    }
     const { design: liveDoc } = await apiJson<DesignResponse>(
       env,
       token,
@@ -301,41 +272,31 @@ export function registerTools(server: McpServer, env: Env): void {
     });
   });
 
-  registerTabFolderTools(server, env);
-
   registerTool(server, env, mcpDeleteDesign, async (args, extra) => {
     const token = requireToken(extra);
     // A whole design only ever goes to the Trash (docs/specs/013-workspace/trash.md):
-    // a permanent delete is the REST API's, never an AI tool's. A tab has no Trash.
-    const path = args.tabId
-      ? `/designs/${encodeURIComponent(args.designId)}/tabs/${encodeURIComponent(args.tabId)}`
-      : `/designs/${encodeURIComponent(args.designId)}`;
+    // a permanent delete is the REST API's, never an AI tool's. A site's one tab goes only with it (§4.3a).
+    const path = `/designs/${encodeURIComponent(args.designId)}`;
     // DELETE returns 204 with no body, so use apiFetch (apiJson would choke
     // parsing an empty response) and surface a clear message on failure.
     const res = await apiFetch(env, token, path, { method: 'DELETE' });
     if (!res.ok) {
       // A 5xx is a real failure worth surfacing on the Exceptions dashboard;
-      // a 4xx (bad id, last tab) is model-correctable and not reported.
+      // a 4xx (bad id) is model-correctable and not reported.
       if (res.status >= 500) reportApiFailure(env, `Http${res.status}`);
       // A refusal the api names (an archived livesite item, a read-only token) is worded as every other tool words it,
       // never as the last tab's 409 or a plain 403.
       const named = await namedDeleteRefusal(res);
       if (named) throw named;
-      return errorResult(
-        `Could not delete (${res.status}). ${deleteRefusal(res.status, Boolean(args.tabId))}`,
-      );
+      return errorResult(`Could not delete (${res.status}). ${deleteRefusal(res.status, false)}`);
     }
-    return textResult(
-      args.tabId
-        ? { deleted: 'tab', designId: args.designId, tabId: args.tabId }
-        : {
-            deleted: 'design',
-            designId: args.designId,
-            trashed: true,
-            // The days its space's tier gives it, from the delete door's X-Trash-Purge-At (Work Tracker 1582).
-            restorableForDays: restorableDaysOf(res.headers),
-          },
-    );
+    return textResult({
+      deleted: 'design',
+      designId: args.designId,
+      trashed: true,
+      // The days its space's tier gives it, from the delete door's X-Trash-Purge-At (Work Tracker 1582).
+      restorableForDays: restorableDaysOf(res.headers),
+    });
   });
 
   // The Trash (docs/specs/013-workspace/trash.md, docs/specs/015-api/mcp-server.md §4.9):

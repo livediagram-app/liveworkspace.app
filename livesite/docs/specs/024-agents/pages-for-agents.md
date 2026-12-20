@@ -24,7 +24,7 @@ is never told a change worked when it shows on no page.
 - **CLI**: `page ls` (the `pages` view) and `page set` (`change_pages`) ([CLI](../015-api/cli.md)).
 - Both go through one api route, `POST /api/designs/:id/tabs/:tabId/pages`, over one pure engine shared with
   the editor, so an agent's page edit is exactly the edit the page panel makes.
-- `create_design` and `add_tab` with a Pages template (`wireframe-website`, `wireframe-blog`, `blank-wireframe-browser`, ...)
+- `create_design` with a Pages template (`wireframe-website`, `wireframe-blog`, `blank-wireframe-browser`, ...)
   still make a tab on its pages; `change_pages` then changes it.
 
 ## Which tab
@@ -58,8 +58,8 @@ changes before it would have done.
 | `apply_background_to_all` | `page`                                                                                         | Every other page of the page's kind takes its background, as the Background tab's **Apply to All** does                                                                       |
 
 - **One kind a tab** ([Pages](../007-editor/pages-mode.md#one-kind-a-tab)): an `add` of a kind other than the tab's
-  (its first page's) is refused (`kind_not_offered`), naming the tab's kind and pointing to a tab of its own
-  (`add_tab`); a wireframe `add` may name any `device`. A tab whose first page is a blank page holding something has
+  (its first page's) is refused (`kind_not_offered`), naming the tab's kind (a site has one tab, so there is no
+  other tab to put them in); a wireframe `add` may name any `device`. A tab whose first page is a blank page holding something has
   no kind yet and takes no `add`. The first page's choice, below, is how an unchosen tab takes its kind.
 - **The first page's choice**: while the tab's only page is unchosen and empty, an `add` of a kind makes that page
   the kind (`withPageKindChosen`) instead of adding a second page, so a fresh Pages tab does not keep an empty

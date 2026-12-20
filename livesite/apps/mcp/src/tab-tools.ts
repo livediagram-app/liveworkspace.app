@@ -1,11 +1,10 @@
-// add_tab and update_design (docs/specs/015-api/mcp-server.md §4): a tab added to a design, from a template or the
-// calling model's elements, and a tab's elements changed by replace, ops or edits, each one changeset the api applies
-// and relays. registerTools (tools.ts) calls registerTabTools in their place, so the tools list in the same order.
+// update_design (docs/specs/015-api/mcp-server.md §4.4): a tab's elements changed by replace, ops or edits, one
+// changeset the api applies and relays. registerTools (tools.ts) calls registerTabTools in its place, so the tools list
+// in the same order. No add_tab: a site has one tab (§4.3a, retired-tools.ts).
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { ChangesetRequest, TabResponse } from '@livesite/api-schema';
 import { contentOrigin } from '@livesite/design';
-import { siteStartOf, unknownSiteTemplateText } from '@livesite/templates/site';
 import { apiJson } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { deepLink, errorResult, loadTab, requireToken } from './tool-helpers';
@@ -26,102 +25,10 @@ import {
   submitChangeset,
 } from './changeset-client';
 import { registerTool } from './tool-annotations';
-import { fileAddedTab } from './tab-folder-tools';
 import { VIEW_TOOL_META } from './view-tab';
-import { mcpAddTab, mcpUpdateDesign } from '@livesite/agent-verbs/mcp';
+import { mcpUpdateDesign } from '@livesite/agent-verbs/mcp';
 
 export function registerTabTools(server: McpServer, env: Env): void {
-  registerTool(
-    server,
-    env,
-    mcpAddTab,
-    async (args, extra) => {
-      const token = requireToken(extra);
-      // An imageId names a picture in the caller's gallery (docs/specs/009-elements/images.md "Agents").
-      const imageIssue = await imageIdIssue(env, token, args);
-      if (imageIssue) return errorResult(imageIssue);
-      const tabId = crypto.randomUUID();
-      // Template tab (docs/specs/015-api/mcp-server.md §4.5): resolved up front so an unknown kind
-      // fails before any network round trip.
-      if (args.template && !siteStartOf(args.template)) {
-        return errorResult(unknownSiteTemplateText(args.template));
-      }
-      // A template makes a site (docs/specs/030-site/section-library.md "The fork's template kinds"), which takes no
-      // elements beside it: its pages and sections change with change_site.
-      if (args.template && args.elements?.length)
-        return errorResult(
-          'A template makes a site, which takes no elements beside it. Add the tab with the template alone, ' +
-            'then change its pages and sections with change_site.',
-        );
-      if (!args.template && !args.elements) {
-        return errorResult(
-          'Invalid input. Provide "elements", or a "template" from list_templates. Check the ' +
-            'livesite://schema/elements resource.',
-        );
-      }
-      const drawn = args.elements ? packFreehandPoints(args.elements) : null;
-      if (drawn && 'error' in drawn) return errorResult(drawn.error);
-      const given = drawn?.elements;
-      const valueIssue = given ? elementsIssue(given) : null;
-      if (valueIssue) return errorResult(valueIssue);
-      const ended = given ? resolveArrowEnds(given, idsOf(given)) : null;
-      if (ended && 'error' in ended) return errorResult(ended.error);
-      // Default the new tab's theme to the design's existing one so it matches the other tabs
-      // rather than landing as a clashing brand-white tab; the model can still pass a theme.
-      let themeId = args.theme;
-      if (!themeId) {
-        try {
-          themeId = (await loadTab(env, token, args.designId))?.tab.theme;
-        } catch {
-          /* the api keeps its default */
-        }
-      }
-      // One changeset that creates the tab, so anyone with the design open sees it arrive
-      // (docs/specs/015-api/mcp-server.md §4.3a).
-      let answer;
-      try {
-        answer = await submitChangeset(env, token, args.designId, tabId, {
-          replace: replaceBodyFrom({
-            ...(args.template ? { template: args.template } : {}),
-            ...(ended ? { elements: ended.elements } : {}),
-            ...(args.layout ? { layout: args.layout } : {}),
-            ...(themeId ? { theme: themeId } : {}),
-            ...(args.finish ? { finish: args.finish } : {}),
-            name: args.name,
-          }),
-        });
-      } catch (err) {
-        if (isChangesetRefusal(err)) return errorResult(changesetErrorText(err));
-        throw err;
-      }
-      // The result PNG: the tab as stored, read once more (CS36).
-      const { tab } = await apiJson<TabResponse>(
-        env,
-        token,
-        `/designs/${encodeURIComponent(args.designId)}/tabs/${encodeURIComponent(tabId)}`,
-      );
-      // A tab folder files the new tab (docs/specs/006-design/tab-folders.md "Agents").
-      const filed = await fileAddedTab(env, token, args.designId, tabId, args.folder);
-      return imageResult(
-        {
-          designId: args.designId,
-          tabId,
-          name: tab.name,
-          ...(filed.folder ? { folder: filed.folder } : {}),
-          url: deepLink(env, args.designId),
-          changesetId: answer.changeset?.id ?? null,
-          rev: tab.rev,
-          text: [mcpResultText(answer.text), filed.refused].filter(Boolean).join('\n'),
-          lint: lintLineOf(answer.lint),
-        },
-        tab,
-        { env, token, designId: args.designId },
-        [lintTextOf(answer.lint)],
-      );
-    },
-    VIEW_TOOL_META,
-  );
-
   registerTool(
     server,
     env,

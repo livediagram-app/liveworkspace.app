@@ -106,11 +106,13 @@ describe('the text', () => {
 });
 
 describe('the kit', () => {
-  it('runs no step of its own, and checks no reference of its own', async () => {
+  it('runs no step of its own, adds no tab and checks no reference of its own', async () => {
     const w = await started();
     const kit = designKit(w.room)!;
     expect(kit.owns).toBeUndefined();
     expect(kit.run).toEqual({});
+    // A site has one tab: no Add a Tab from a Template (docs/specs/013-workspace/automations.md "Steps of its own").
+    expect(kit.addTab).toBeUndefined();
   });
 });
 

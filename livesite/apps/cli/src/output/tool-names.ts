@@ -11,7 +11,6 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   list_templates: 'template ls',
   search_icons: 'icon search',
   create_design: 'site create',
-  add_tab: 'tab add',
   update_design: 'changeset apply',
   share_design: 'site share',
   rename_design: 'site rename',
@@ -22,7 +21,6 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   archive_design: 'site archive',
   unarchive_design: 'site unarchive',
   list_threads: 'comment ls',
-  change_tabs: 'tab folder',
   change_threads: 'comment add',
   list_rules: 'rule ls',
   change_rules: 'rule set',
@@ -48,7 +46,7 @@ const READ_VIEW = /\bread_design (?:with )?view "(\w+)"/g;
 
 const TOOL_WORD = new RegExp(`\\b(${Object.keys(COMMAND_OF_TOOL).join('|')})\\b`, 'g');
 
-/** `text` with each MCP tool it names written as the CLI command: "add_tab" → "livesite tab add", and
+/** `text` with each MCP tool it names written as the CLI command: "change_pages" → "livesite page set", and
  *  `read_design view "components"` → "livesite component ls". */
 export function inCliWords(text: string): string {
   return text

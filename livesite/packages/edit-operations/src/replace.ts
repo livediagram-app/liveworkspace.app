@@ -1,6 +1,6 @@
 // `applyReplace` (docs/specs/024-agents/blueprints/edit-operations.md "Replace"): the other changeset
 // body, a whole tab from a template or raw elements, built exactly as the MCP's
-// `update_design` replace and `add_tab` build it, and answered with the same outcome as operations.
+// `update_design` replace builds it, and answered with the same outcome as operations.
 // An existing tab keeps every tab field and swaps its elements (no theme repaint, EO41), and a template also brings
 // the fields it lands with, its pages and writing among them (templateOntoTab); a new tab is built whole.
 

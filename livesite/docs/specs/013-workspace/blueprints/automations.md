@@ -45,7 +45,6 @@ apps/api/src/design-room/
     kit-outline.ts                            designItemOutline, designUrl, designTabUrl
     kit-snapshots.ts                          kitSnapshots
     kit-text.ts                               designText
-    kit-add-tab.ts                            addTemplateTab
     kit-mail.ts                               kitMail
     component-events.ts                       a token's write to a main: Agent Made Changes, queued
     test-automation-world.ts                  tests only: one design's real room on node:sqlite
@@ -61,8 +60,10 @@ apps/api/test/workerd-automations/            the room on workerd: worker.ts, wr
 
 ## Kinds
 
-`KINDS = defineItemKinds({ itemWord: 'design', collab: true, tabTemplates: true, triggers })`, its own package entry so nothing that only reads a design pulls the engine in. livesite has
-no step of its own: Add a Tab from a Template is the engine's `add_tab`.
+`KINDS = defineItemKinds({ itemWord: 'design', collab: true, tabTemplates: false, triggers, unavailableSteps })`, its own package entry so nothing that only reads a design pulls the engine in. livesite has
+no step of its own, and the engine's `add_tab` is not offered: `unavailableSteps` holds it (`ADD_TAB_UNAVAILABLE`,
+`packages/design/src/automations/kinds.ts`) so a rule saved before loads, shows the step as Not Available, skips it
+when it runs and is refused when it is saved again (automations.md "Steps of its own").
 
 | Kind            | Fields | Hears                                                                 | Event `data` |
 | --------------- | ------ | --------------------------------------------------------------------- | ------------ |
@@ -74,10 +75,7 @@ change with its tab, so the fork's Component Changed (which hears the library's 
 
 - **Agent Made Changes** is the platform's `agentChangedTrigger` (shared with livediagram and livedocuments). A
   token's write to a main carries no tab, so only a rule with no tab pick hears it.
-- Add a Tab from a Template's templates are `automationTabTemplates()`, the site templates as the agent front doors
-  list them (`siteTemplateCatalogue`), `id` the site template's id or `blank`. `automationTabTemplateNames()` also
-  names each fork kind (`siteKindAliases`) as the site it makes, so an old rule's chip reads true; the kit's `addTab`
-  takes any id `siteStartOf` knows and the seed compiles it into a site.
+- No Add a Tab from a Template: the editor's kit hands in no `tabTemplates`, and the room's kit no `addTab`.
 
 ## Schema
 
@@ -109,7 +107,6 @@ As livediagram's, through the platform's holders (`ItemEngine`, `CollabWatch`, `
 | `tabUrl`    | the design's link with the editor's tab pin, `#t=<tabId>`                                                           |
 | `snapshots` | the platform's `kitSnapshots` over `@liveworkspace/snapshots` and the design's snapshot door                        |
 | `text`      | the `pages` view (`renderView`): each page (frame) with its elements and their text; header, note, layouts dropped  |
-| `addTab`    | `addTemplateTab`: `compileSeededTabs` then `upsertTab` at `nextOrderIndex`, then the `design-meta` op               |
 | `mail`      | the platform's `kitMail` over `automationEmailLook`                                                                 |
 | `sends`     | `kitSends(indexAppClient(env))`                                                                                     |
 | `ai`        | `aiClient(env)` and `env.AI_GATEWAY`                                                                                |
@@ -118,7 +115,6 @@ As livediagram's, through the platform's holders (`ItemEngine`, `CollabWatch`, `
 
 - **`text`** reads one tab, or every tab under `# <name>` a tab at a time, stopped once `AI_SUMMARISE_TEXT_MAX`
   characters are held. An instance reads as the view lists it without its main's library (no library read per tab).
-- **Add a Tab** fails as livediagram's: `tabLimitWords`, `TEMPLATE_GONE`, `TEMPLATE_FAILED`, `TAB_TOO_LARGE`.
 
 ## Routes
 
@@ -179,23 +175,22 @@ everything; an Editor through a one-tab link, a Participant, a Viewer and a gues
 As livediagram's (its blueprint "Cost" and item-engine.md "Cost"): with no rule on, a tab save pays the triggers'
 probe of an empty table, every call site one Set lookup, the drain five Set lookups, `armAlarm` two field reads. A
 token's write to a main adds one Set lookup (Agent Made Changes) and reads nothing more; only when a rule hears it
-does it read the writer's name. Bounds: the engine's, 200 people an outline, 200 tabs for Add a Tab, 10 tabs
+does it read the writer's name. Bounds: the engine's, 200 people an outline, 10 tabs
 a baseline pass.
 
 ## Tests
 
-| File                                                           | Holds                                                                          |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `packages/design/src/automations/kinds.test.ts`                | the kinds, their words and refusals; no kind undescribed; no Component Changed |
-| `packages/design/src/design-envelope.test.ts`                  | rules in the file; `tabIds`                                                    |
-| `packages/templates/src/template-catalogue.automation.test.ts` | the Add a Tab list                                                             |
-| `apps/api/src/routes/automation-routes.test.ts`                | the share roles                                                                |
-| `apps/api/src/routes/automation-doors.test.ts`                 | the two public doors through the Worker                                        |
-| `…/automations/automation-events.test.ts`                      | every call site; a token's write to a main; nothing queued with no rule        |
-| `…/automations/automation-runs.test.ts`                        | Scheduled, revert, Add a Tab, email, Summarise, a hook                         |
-| `…/automations/rules-file.test.ts`                             | the file, an import, Make a Copy                                               |
-| `…/automations/kit.test.ts`                                    | the outline, the text, no `owns`, email to a person                            |
-| `apps/api/test/workerd-automations/`                           | the real room on workerd                                                       |
+| File                                            | Holds                                                                                                 |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `packages/design/src/automations/kinds.test.ts` | the kinds, their words and refusals; no kind undescribed; no Component Changed; Add a Tab unavailable |
+| `packages/design/src/design-envelope.test.ts`   | rules in the file; `tabIds`                                                                           |
+| `apps/api/src/routes/automation-routes.test.ts` | the share roles                                                                                       |
+| `apps/api/src/routes/automation-doors.test.ts`  | the two public doors through the Worker                                                               |
+| `…/automations/automation-events.test.ts`       | every call site; a token's write to a main; nothing queued with no rule                               |
+| `…/automations/automation-runs.test.ts`         | Scheduled, revert, a saved Add a Tab loaded, skipped and refused, email, Summarise, a hook            |
+| `…/automations/rules-file.test.ts`              | the file, an import, Make a Copy                                                                      |
+| `…/automations/kit.test.ts`                     | the outline, the text, no `owns`, no `addTab`, email to a person                                      |
+| `apps/api/test/workerd-automations/`            | the real room on workerd                                                                              |
 
 The workerd test runs the real `DesignRoom` through the platform's harness
 (`@liveworkspace/automations/testing/workerd`): the schema applies, a save with no rule queues nothing, a Scheduled

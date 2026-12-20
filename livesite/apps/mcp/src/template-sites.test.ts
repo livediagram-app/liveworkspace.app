@@ -106,30 +106,6 @@ describe('create_design with a template', () => {
   });
 });
 
-describe('add_tab with a template', () => {
-  it('sends the template alone, which the api makes a site', async () => {
-    const { call, changesets } = harness();
-    const result = await call('add_tab', { designId: 'd', name: 'T', template: 'wireframe-blog' });
-    expect(result.isError).toBeFalsy();
-    expect(changesets).toHaveLength(1);
-    expect(changesets[0]!.body.replace).toEqual(
-      expect.objectContaining({ template: 'wireframe-blog' }),
-    );
-  });
-
-  it('refuses elements beside a template before anything is written', async () => {
-    const { call, changesets } = harness();
-    const result = await call('add_tab', {
-      designId: 'd',
-      template: 'blank-wireframe-browser',
-      elements: [box],
-    });
-    expect(result.isError).toBe(true);
-    expect(result.content![0]!.text).toContain('A template makes a site');
-    expect(changesets).toHaveLength(0);
-  });
-});
-
 // docs/specs/015-api/mcp-server.md §4.5: the site templates, the fork's kinds no longer listed but still taken.
 describe('list_templates', () => {
   it('lists the site templates and the Blank Site, no wireframe kind', async () => {
@@ -156,10 +132,13 @@ describe('list_templates', () => {
 describe('an unknown template', () => {
   it('is refused naming the closest site templates and every listed id', async () => {
     const { call, changesets, created } = harness();
-    const added = await call('add_tab', { designId: 'd', name: 'T', template: 'cafe' });
-    expect(added.isError).toBe(true);
-    expect(added.content![0]!.text).toBe(
-      'Unknown template "cafe". Closest: bakery. Templates: bakery, saas, architect, event, journal, personal, blank.',
+    const near = await call('create_design', {
+      name: 'Site',
+      tabs: [{ name: 'Home', template: 'cafe' }],
+    });
+    expect(near.isError).toBe(true);
+    expect(near.content![0]!.text).toBe(
+      'Tab "Home": Unknown template "cafe". Closest: bakery. Templates: bakery, saas, architect, event, journal, personal, blank.',
     );
     const made = await call('create_design', {
       name: 'Site',
@@ -171,12 +150,5 @@ describe('an unknown template', () => {
     );
     expect(changesets).toHaveLength(0);
     expect(created).toHaveLength(0);
-  });
-
-  it('takes a listed site template id on add_tab', async () => {
-    const { call, changesets } = harness();
-    const result = await call('add_tab', { designId: 'd', name: 'T', template: 'bakery' });
-    expect(result.isError).toBeFalsy();
-    expect(changesets[0]!.body.replace).toEqual(expect.objectContaining({ template: 'bakery' }));
   });
 });

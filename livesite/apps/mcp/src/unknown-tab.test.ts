@@ -31,16 +31,6 @@ async function connect() {
 const textOf = (r: Record<string, unknown>) => (r.content as { text: string }[])[0]!.text;
 
 describe('an unknown tab id', () => {
-  it('rename_design names the tab and lists the design’s tabs', async () => {
-    const client = await connect();
-    const r = await client.callTool({
-      name: 'rename_design',
-      arguments: { designId: 'd1', tabId: 'nope', name: 'New' },
-    });
-    expect(r.isError).toBe(true);
-    expect(textOf(r)).toBe('No tab "nope" in this site. Tabs: Logo (t1).');
-  });
-
   it('change_pages names the tab and lists the design’s tabs', async () => {
     const client = await connect();
     const r = await client.callTool({
@@ -54,8 +44,8 @@ describe('an unknown tab id', () => {
   it('still blames the site when the site is what is missing', async () => {
     const client = await connect();
     const r = await client.callTool({
-      name: 'rename_design',
-      arguments: { designId: 'gone', tabId: 't1', name: 'New' },
+      name: 'change_pages',
+      arguments: { designId: 'gone', tabId: 't1', changes: [{ op: 'delete', page: 1 }] },
     });
     expect(r.isError).toBe(true);
     expect(textOf(r)).toMatch(/no such site/i);
@@ -69,8 +59,6 @@ async function connectNamed() {
   const client = await connectTestClient(async (request) => {
     const path = new URL(request.url).pathname.replace(/^\/api/, '');
     calls.push(`${request.method} ${path}`);
-    if (path === '/designs/d1/tabs/t1/name')
-      return Response.json({ tab: { id: 't1', name: 'Cover' } });
     if (path === '/designs/d1/tabs/t1')
       return Response.json({
         tab: { id: 't1', name: 'Logo', orderIndex: 0, elements: [], rev: 1 },
@@ -86,17 +74,6 @@ async function connectNamed() {
 }
 
 describe('a tab by its name', () => {
-  it('rename_design renames the tab a name names, in any case', async () => {
-    const { client, calls } = await connectNamed();
-    const r = await client.callTool({
-      name: 'rename_design',
-      arguments: { designId: 'd1', tabId: 'logo', name: 'Cover' },
-    });
-    expect(r.isError).toBeFalsy();
-    expect(JSON.parse(textOf(r))).toMatchObject({ renamed: 'tab', tabId: 't1', name: 'Cover' });
-    expect(calls).toContain('PUT /designs/d1/tabs/t1/name');
-  });
-
   it('change_pages reaches the tab a name names', async () => {
     const { client, calls } = await connectNamed();
     await client.callTool({
