@@ -7,6 +7,7 @@ export const LICENCE_APPS: readonly LicenceApp[] = [
   { id: 'marketing', label: 'Website', side: 'browser', bundler: 'next' },
   { id: 'api', label: 'API', side: 'server', bundler: 'worker' },
   { id: 'router', label: 'Router', side: 'server', bundler: 'worker' },
+  { id: 'host', label: 'Site Host', side: 'server', bundler: 'worker' },
 ];
 
 // Apps distributed rather than deployed: each package carries its own third-party notices

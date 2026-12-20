@@ -5,7 +5,8 @@
 // holds the run's progress, the first publish's address, the addresses with the custom domain, speed, history, the
 // badge and Unpublish. It is a modal dialog: focus moves to its title, stays inside, and goes back to what opened it.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button, DialogCloseButton, Portal, Switch, useFocusTrap } from '@livesite/ui';
+import { HeaderCloseWell } from '@liveworkspace/ui';
+import { Button, Portal, Switch, useFocusTrap } from '@livesite/ui';
 
 import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/PhoneDrawer';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
@@ -63,7 +64,7 @@ function SheetHeader({ title }: { title: string }) {
       >
         {title}
       </h2>
-      <DialogCloseButton onClick={closePublish} label="Close Publish" />
+      <HeaderCloseWell onClose={closePublish} closeLabel="Close Publish" />
     </div>
   );
 }

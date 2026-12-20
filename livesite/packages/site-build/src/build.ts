@@ -18,7 +18,7 @@ import { fontFaceCss, fontPath, preloadFont } from './fonts';
 import { byteLength, fnv1a, shortHash } from './hash';
 import { headHtml } from './head';
 import { scanTags, writeTag, type Tag } from './html';
-import { documentHtml, withLandmarks, type SectionRole } from './page-shell';
+import { pageHtml, withLandmarks, type SectionRole } from './page-shell';
 import {
   estimatedBytes,
   mediaPath,
@@ -337,7 +337,7 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
       d.page.title,
       input.badge,
     );
-    const doc = documentHtml(lang, headFor(d, [fontPreloadTag, d.preload]), body);
+    const doc = pageHtml(lang, headFor(d, [fontPreloadTag, d.preload]), body);
     const htmlFile = await file(filePathOf(d.page.route), TYPES.html, doc, 'revalidate');
     files.push(htmlFile);
     const htmlBytes = byteLength(doc);
@@ -390,7 +390,7 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
       input.badge,
       NOT_FOUND_HTML,
     );
-    const doc = documentHtml(lang, headFor(homeDrawn, [fontPreloadTag], true), body);
+    const doc = pageHtml(lang, headFor(homeDrawn, [fontPreloadTag], true), body);
     files.push(await file('404.html', TYPES.html, doc, 'revalidate'));
   }
 

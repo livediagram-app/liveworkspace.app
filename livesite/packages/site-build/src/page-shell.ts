@@ -101,6 +101,6 @@ function firstChildStart(ranges: readonly Range[], html: string): number {
 }
 
 /** The whole document. */
-export function documentHtml(lang: string, head: string, body: string): string {
+export function pageHtml(lang: string, head: string, body: string): string {
   return `<!doctype html>\n<html lang="${esc(lang)}">\n<head>\n${head}\n</head>\n<body>\n<a class="ls-skip" href="#main">Skip to Content</a>\n${body}\n</body>\n</html>\n`;
 }
