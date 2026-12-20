@@ -4,17 +4,13 @@
 // the SDK's bare "Tool add_tab not found", and never after anything ran.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
-  NO_TAB_FOLDERS_WORDS,
   NO_TAB_ON_ITS_OWN_WORDS,
   ONE_TAB_CREATE_WORDS,
-  ONE_TAB_WORDS,
+  RETIRED_TAB_TOOLS,
 } from '@livesite/api-schema';
 
 /** The tools a site no longer has, each with the words a call to it is answered in. */
-export const RETIRED_TOOLS: Readonly<Record<string, string>> = {
-  add_tab: ONE_TAB_WORDS,
-  change_tabs: NO_TAB_FOLDERS_WORDS,
-};
+export const RETIRED_TOOLS = RETIRED_TAB_TOOLS;
 
 type Args = Record<string, unknown>;
 const isArgs = (value: unknown): value is Args =>

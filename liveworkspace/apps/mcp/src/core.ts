@@ -5,6 +5,7 @@ import { APPS, CREATE_KINDS, KINDS, appOfKind, parseRef, refOf, type AppSpec } f
 import { nameRewriter, rewriteUnquoted, type AppCatalogue, type ListedTool } from './catalogue';
 import { TokenRefused, type ToolResult } from './app-client';
 import { unknownKeyRefusal } from '@liveworkspace/mcp-kit/unknown-keys';
+import { retiredToolRefusal } from './retired-tools';
 import { toolArguments } from './tool-arguments';
 import { VIEW_IMAGE_TOOL, viewImage, type PictureReader } from './view-image';
 
@@ -616,8 +617,12 @@ async function callEditingTool(
   const name = typeof args.tool === 'string' ? args.tool : '';
   if (CORE_NAMES.has(name)) return refused(`${name} is a core tool: call it directly.`);
   const found = await appOfTool(ctx, name);
-  if (!found)
+  if (!found) {
+    // A tool an app no longer has is refused in the app's words (a site has one tab), not as an unknown name.
+    const retired = await retiredToolRefusal(ctx.allowed, ctx.catalogue, name);
+    if (retired) return retired;
     return refused(`No tool named "${name}" here. list_app_tools lists each kind’s tools.`);
+  }
   // Reading and changing never share a tool (Claude's connector directory refuses one that does both).
   const readOnly = found.readOnly;
   if (verb === 'read_with_app_tool' && !readOnly)

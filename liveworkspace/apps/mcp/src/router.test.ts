@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { issueTokens } from '@liveworkspace/mcp-kit/oauth-tokens';
+import { NO_TAB_FOLDERS_WORDS, ONE_TAB_WORDS } from '@livesite/api-schema';
 import { APPS, type AppId, type Binding } from './apps';
 import { forgetCatalogues } from './app-client';
 import { LEGACY_TOKENS_UNTIL, forgetBearers } from './bearer';
@@ -440,6 +441,27 @@ describe('routing', () => {
     });
     const view = await tool('read_item', { ref: 'diagram:D1' });
     expect(view.content[0]!.text).toBe('Box "read_document"\n{"id":"D1"}');
+  });
+
+  it('refuses a site’s removed tab tools in the one-tab words, by either door, not as an unknown name', async () => {
+    // The words name the app's own change_pages, said as this server names it.
+    const oneTab = ONE_TAB_WORDS.replace('change_pages', 'change_site_pages');
+    const noFolders = NO_TAB_FOLDERS_WORDS.replace('change_pages', 'change_site_pages');
+    for (const [name, words] of [
+      ['add_site_tab', oneTab],
+      ['change_site_tabs', noFolders],
+    ] as const) {
+      const viaVerb = await tool('change_with_app_tool', { tool: name, arguments: {} });
+      expect(viaVerb.isError).toBe(true);
+      expect(viaVerb.content[0]!.text).toBe(words);
+      const direct = await tool(name, {}, { all: true });
+      expect(direct.isError).toBe(true);
+      expect(direct.content[0]!.text).toBe(words);
+    }
+    // Nothing reached the app, and a name no app ever had is still unknown.
+    expect(calls.filter((c) => c.method === 'tools/call')).toEqual([]);
+    const unknown = await tool('change_with_app_tool', { tool: 'add_site_page', arguments: {} });
+    expect(unknown.content[0]!.text).toContain('No tool named "add_site_page"');
   });
 
   it('calls an editing tool directly with tools=all', async () => {

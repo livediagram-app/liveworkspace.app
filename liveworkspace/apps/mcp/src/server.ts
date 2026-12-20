@@ -34,6 +34,7 @@ import {
 } from './core';
 import type { Env } from './env';
 import { LISTING } from './listing';
+import { retiredToolRefusal } from './retired-tools';
 
 // What the entry hands each request's server: who is asking, what they may reach, how the tools are listed, and
 // where a refused token is noted so the whole request answers 401.
@@ -240,7 +241,11 @@ async function called(
 ): Promise<ToolResult> {
   if (CORE_NAMES.has(name)) return (await runCore(ctx, name, args))!;
   const found = await appOfTool(ctx, name);
-  if (!found) throw new McpError(ErrorCode.InvalidParams, `Tool ${name} not found`);
+  if (!found) {
+    const retired = await retiredToolRefusal(ctx.allowed, ctx.catalogue, name);
+    if (retired) return retired;
+    throw new McpError(ErrorCode.InvalidParams, `Tool ${name} not found`);
+  }
   return ctx.call(found.spec, found.appTool, args);
 }
 
