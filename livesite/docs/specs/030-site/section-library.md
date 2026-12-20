@@ -1,13 +1,16 @@
 # The Section Library
 
-Where a page's sections come from: a panel from the left rail (a bottom sheet on a phone) listing the **kinds** of
-section with how many variants each has, and each kind's **variants** drawn live in the site's own theme. One press
-inserts one; a drag drops it where the pointer lets go. Code: `packages/templates/src/site/`.
+Where a page's sections come from: the **kinds** of section, each one category of the editor's category bar, and each
+kind's **variants**, cards in its flyout with a live preview in the site's own theme
+([Site editor](../004-interface-design/site-editor.md) "The category bar"). One press inserts one; a drag drops it
+where the pointer lets go. Code: `packages/templates/src/site/`.
 
 ## Kinds
 
 Hero, Features, Work, Text, Gallery, Testimonials, Team, Pricing, FAQ, Contact, Call to Action, Logos and Stats, then
-Header and Footer (`LIBRARY_KINDS`). A site has one header and one footer, shown on every page
+Header and Footer (`LIBRARY_KINDS`). Each has a one-word **short name** for the bar (`short`: Testimonials is
+**Quotes**, Call to Action is **Action**, the rest their own name) and a one-line **blurb** saying what it is for
+("What it does, point by point, each with an icon or a picture."), its flyout's line. A site has one header and one footer, shown on every page
 ([The site model](site-model.md) "Sections"): choosing a Header or Footer variant replaces the site's own, its words
 kept. Then the **Connected** group, Articles, Docs, Forms and Designs (`CONNECTED_LIBRARY_KINDS`): each tile is drawn
 with sample content, and inserting one opens Connect Content for it
@@ -15,7 +18,9 @@ with sample content, and inserting one opens Connect Content for it
 
 ## Variants
 
-Every kind has at least three (`SECTION_VARIANTS`, 45 or more in all). A variant is a builder: content in, a section
+Every kind has at least three (`SECTION_VARIANTS`, 45 or more in all), each with a one-line **blurb** saying how it
+lays its content out ("Three to six points in a grid, each with an icon."), shown on its card; a blurb is one
+sentence of at most 60 characters. A variant is a builder: content in, a section
 tree out (`SectionVariant.build`), an auto-layout tree whose colours are theme tokens and whose sizes are text styles
 and space tokens, so it takes any theme and reflows at Tablet and Phone with no work
 ([The site model](site-model.md) "Responsive with no work"). Its id, `<kind>.<name>` (`hero.split`), is stored on
@@ -56,20 +61,29 @@ fields) live in its nodes, each named by its **slot** (Heading, Body, Item, Item
   fallback) publishes as made with no route problem, and a Blank Site stays publishable through every header and
   footer layout (`packages/site-build/src/templates.test.ts`).
 
-## The panel
+## In the category bar
 
-- Left: the kinds, each with its icon, name and count. Right: the chosen kind's variants as tiles, each a live render
-  of the variant at Desktop width scaled into the tile, in the site's theme, with its name; a variant already on the
-  current page says **In Use**. Above them: "Hero Sections, Shown in Your Clean SaaS Theme".
-- **Press** a tile: the section goes after the selected section, else at the end of the current page (before the
-  footer), is selected and scrolled to, and the panel stays open for the next. **Drag** a tile onto any frame of a
-  page: it lands before the section whose middle is below the pointer, else at the end.
-- Each page's **Add Section** line (between sections on the canvas) opens the panel aimed at that place.
-- **Describe a New One**: a line of words ("a menu with prices in two columns") sent through AI with the kinds
-  and variants as context ([Describing with AI](site-ai.md)); the answer names a kind, a variant and content, and is
-  inserted like a tile. Only an Editor sees the field.
-- The note under the tiles: "Each section is a starting point. Change its words, swap its layout, or restyle the whole
-  site from Theme Studio."
+The library has no panel of its own: the category bar is the library ([Site editor](../004-interface-design/site-editor.md)
+"The category bar"). The Section Library panel the toolbar's Add Section used to open is retired; everything it did
+is in the bar, so nothing keeps it reachable.
+
+- **A kind's flyout**: its variants as cards (glyph, name, **In Use** when the current page shows it, blurb). Pointing
+  at a card draws it beside the flyout, a live render of the variant at Desktop width in the site's theme, the same
+  render the tiles drew (`previewRender`, cached per variant and theme). The preview's code loads only when a
+  preview is first shown.
+- **Press** a card: the section goes at the aimed place (an Add Section line's), else after the selected section on
+  the current page, else at the end of the current page (before the footer) (`placementFor`); it is selected and the
+  flyout closes. **Drag** a card onto any frame of a page: it lands before the section whose middle is below the
+  pointer, else at the end, and while it is over a frame a line there reads **Drops Before &lt;Kind&gt;** or **Drops
+  at the End**.
+- Each page's **Add Section** line opens a menu of the kinds at its pill, aimed at that place; choosing a kind opens
+  its flyout.
+- **Saved**, in More with its count: the site's saved components as cards, inserted the same way (not draggable).
+- **Connected**, in More: Articles, Docs, Forms and Designs; a card's preview draws sample content, and inserting
+  one opens Connect Content.
+- **Describe a New One**, in More where AI can be reached: its flyout holds the line of words ("a menu with prices in
+  two columns") sent through AI with the kinds and variants as context ([Describing with AI](site-ai.md)); the answer
+  names a kind, a variant and content, and is inserted like a card. Only an Editor sees it.
 
 ## Site templates
 
@@ -110,7 +124,7 @@ without its site.
 | ----------- | ----------------------------------- |
 | Editor      | Everything here                     |
 | Participant | Browse the library; inserts nothing |
-| Viewer      | Not shown                           |
+| Viewer      | Not shown (no category bar)         |
 
 ## Quality bar
 

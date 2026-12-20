@@ -1,7 +1,10 @@
 # Theme Studio
 
-One place for a site's whole look: a panel from the left rail (a bottom sheet on a phone) that edits the site's
-**Theme** ([The site model](site-model.md) "The Theme"). Every change restyles every page at once, because sections
+One place for a site's whole look: a panel on the left (a bottom sheet on a phone) that edits the site's
+**Theme** ([The site model](site-model.md) "The Theme"). It opens from the category bar's **Theme** flyout
+([Site editor](../004-interface-design/site-editor.md) "The category bar"): the flyout holds the presets for a quick
+try, and its **Fine-Tune** rows (Type, Palette, Shape, Motion) open the panel scrolled to that part, Shape and Motion
+both to Shape and Motion. Every change restyles every page at once, because sections
 name the theme's tokens rather than colours and sizes of their own.
 
 ## Presets
@@ -50,8 +53,8 @@ name the theme's tokens rather than colours and sizes of their own.
   "All Text Passes Contrast" line. A theme already dark needs no dark pair: the panel says so.
 - Applying a preset keeps the choice and takes the preset's dark pair; Shuffle keeps the choice too, and a palette
   colour changed by hand drops a dark pair made for the old palette, so it is derived afresh.
-- **Preview**: with Off or Follow System the site toolbar (on a phone, where it has no room, the panel itself)
-  shows **Preview Dark**, a pressed-or-not switch that draws every frame in the dark palette, as a visitor whose
+- **Preview**: with Off or Follow System the bottom-right cluster, beside Zoom (on a phone, where it has no room, the
+  panel itself), shows **Preview Dark**, a pressed-or-not switch that draws every frame in the dark palette, as a visitor whose
   device is set to dark sees it; choosing Follow System turns it on, so the dark palette is seen straight away. It
   changes nothing on the site: with Off it shows what Follow System or Always would give, and the panel says
   visitors see the light palette until one of them is chosen. With **Always** the frames are dark and the switch is
@@ -74,7 +77,7 @@ name the theme's tokens rather than colours and sizes of their own.
   as it is. Layout is kept by default; unpressed, Shuffle also moves each section to another of its kind's variants
   (its words and pictures kept, [Section Library](section-library.md) "Swap Layout"). The chips are remembered in
   this browser.
-- **Remix** (on a phone, the **Remix the Look** screen): a carousel of six fresh takes (`remixCandidates`), each
+- **Remix** (on a phone, the **Remix the Look** screen, from the Theme flyout's Fine-Tune): a carousel of six fresh takes (`remixCandidates`), each
   drawn as the site's home page at Phone width in that theme with its name; swiping moves between them, **Keep**
   applies the one in view, **Shuffle** draws six more. The chips sit under the carousel.
 
