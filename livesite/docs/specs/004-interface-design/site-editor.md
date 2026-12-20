@@ -98,7 +98,8 @@ field left as it was takes no step, Enter ends a one-line field and Escape puts 
 
 Escape steps out (words, then a node to its section, then nothing; it also ends Compare). Enter types into the
 selected words. Delete removes the selected section. Alt+Up and Alt+Down move it. Mod+D duplicates it. Shift+S
-shuffles the look. None act while typing in a field.
+shuffles the look. None act while typing in a field, nor on a key pressed inside a panel or a sheet, which keeps its
+own keys; Escape there closes Connect Content, leaving its section selected.
 
 ## Theme Studio
 
