@@ -5,10 +5,10 @@ import type { SectionVariant } from '../section-variant';
 import type { SectionContent } from '../section-content';
 
 const home = { kind: 'url' as const, url: '/' };
-const brand = (c: SectionContent, style: 'h3' | 'display' = 'h3') =>
+const brand = (c: SectionContent, style: 'h3' | 'display' = 'h3', oneLine = false) =>
   link(
     { text: c.brand || 'Your Site', link: home },
-    { variant: 'ghost', textStyle: style },
+    { variant: 'ghost', textStyle: style, ...(oneLine ? { nowrap: true } : {}) },
     SLOTS.brand,
   );
 const nav = () => node('nav', 'Navigation', {});
@@ -85,16 +85,16 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
           { gap: 'lg', align: 'center', justify: 'between', padding: 'none' },
           [
             // From Tablet the brand takes the row and the menu only what it needs.
-            row({ gap: 'none', align: 'center', grow: 1 }, [brand(c)], 'Start', {
+            row({ gap: 'none', align: 'center', grow: 2 }, [brand(c, 'h3', true)], 'Start', {
               tablet: { grow: 6 },
               phone: { direction: 'row' },
             }),
-            row({ gap: 'none', align: 'center', justify: 'center', grow: 2 }, [nav()], 'Links', {
+            row({ gap: 'none', align: 'center', justify: 'center', grow: 3 }, [nav()], 'Links', {
               tablet: { justify: 'end', grow: 1 },
               phone: { direction: 'row' },
             }),
             row(
-              { gap: 'none', align: 'center', justify: 'end', grow: 1 },
+              { gap: 'none', align: 'center', justify: 'end', grow: 2 },
               [barButton(c)],
               'Actions',
               {
@@ -124,9 +124,7 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
             radius: 'pill',
           },
           [
-            row({ gap: 'none', align: 'center', padding: 'xs' }, [brand(c)], 'Start', {
-              phone: { direction: 'row' },
-            }),
+            brand(c),
             row({ gap: 'xl', align: 'center' }, [nav(), barButton(c)], 'Actions', {
               tablet: { gap: 'md' },
               phone: { direction: 'row', gap: 'sm' },
