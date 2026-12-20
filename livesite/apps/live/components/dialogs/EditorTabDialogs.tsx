@@ -49,6 +49,8 @@ const ShareOfflineGate = dynamic(
 // EditorView just renders <EditorTabDialogs />. Grouped because all three
 // are "act on this tab / design as a whole" modals launched from the
 // header, distinct from the global editor modals in EditorModals.
+const NO_SHARE_TABS: { id: string; name: string }[] = [];
+
 export function EditorTabDialogs() {
   const {
     exportOpen,
@@ -171,7 +173,9 @@ export function EditorTabDialogs() {
             title: designName,
             teamId: designTeamId,
           }}
-          tabs={tabs.map((t) => ({ id: t.id, name: t.name }))}
+          // No tabs: a site has one (site-editor.md "One site, one tab"), so every pass opens the whole site and the
+          // dialog offers no tab choice (docs/specs/013-workspace/tab-scoped-share-links.md "Owner experience").
+          tabs={NO_SHARE_TABS}
           shareUrl={shareUrl}
           handOver={designHandOver}
           helpHref={shareHelpHref}

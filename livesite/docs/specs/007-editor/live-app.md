@@ -156,7 +156,7 @@ The Share dialog is a platform component: the shared `@liveworkspace/explorer` `
 
 What livesite gives it is its `ShareHost` (`apps/live/lib/explorer-share-host.ts`, the editor's and the Explorer's alike):
 
-- `loadTabs`: the design's tabs, for a link that opens one ([Tab-scoped share links](../013-workspace/tab-scoped-share-links.md)).
+- No `loadTabs`, and the editor passes no `tabs`: a site has one tab, so a pass opens the whole site and the dialog offers no tab choice ([Tab-scoped share links](../013-workspace/tab-scoped-share-links.md) "Owner experience").
 - `handOver` (`designHandOver`): the **Embed** address, `/embed?s=<code>` ([Read-only embeds](../013-workspace/embeds.md)), and the **Live image**, `/api/share/<code>/image.svg` ([Live image share link](../013-workspace/live-image-share.md)), for livesite's own items only.
 - `helpHref` (`shareHelpHref`): the Sharing, Share-Link Expiry and Share Passwords help articles.
 - `onTelemetry` (`trackShare`): `Document·Shared` / `Document·Removed` for a pass made or revoked, and `UI·Copied` / `Selected` / `Started` / `Ended` for copies, picks and the Show Me tour ([Telemetry](../017-telemetry/telemetry.md)).

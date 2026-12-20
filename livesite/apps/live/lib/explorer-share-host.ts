@@ -1,9 +1,11 @@
 'use client';
 
 // What the shared Share dialog (@liveworkspace/explorer `ShareDialog`) needs from livesite beyond a link's
-// address: a design's tabs (a link can open one), its embed (`/embed?s=<code>`, @liveworkspace/workbench/lib/embed.ts) and live image
+// address: its embed (`/embed?s=<code>`, @liveworkspace/workbench/lib/embed.ts) and live image
 // (`/api/share/<code>/image.svg`, @liveworkspace/workbench/lib/live-image.ts), the Help articles, and telemetry. The editor's Share and the
-// Explorer's both use it; the Explorer asks per item, and another app's item gets no embed or live image here.
+// Explorer's both use it; the Explorer asks per item, and another app's item gets no embed or live image here. It hands
+// over no tabs: a site has one (site-editor.md "One site, one tab"), so a pass always opens the whole site and the
+// dialog offers no tab choice (docs/specs/013-workspace/tab-scoped-share-links.md "Owner experience").
 
 import type {
   ShareHandOver,
@@ -12,7 +14,6 @@ import type {
   ShareHost,
   ShareTelemetry,
 } from '@liveworkspace/explorer';
-import { apiLoadDesign } from './api/designs';
 import { embedUrlFor } from '@liveworkspace/workbench/lib/embed';
 import { helpArticleHref, type HelpArticleKey } from './help-articles';
 import { liveImageUrlFor } from '@liveworkspace/workbench/lib/live-image';
@@ -53,14 +54,9 @@ export const trackShare: ShareTelemetry = (action, type) => {
   }
 };
 
-/** The Explorer's Share: a design's tabs read when the dialog opens, its embed and live image, Help, telemetry. */
-export function explorerShareHost(ownerId: string | null): ShareHost {
+/** The Explorer's Share: a site's embed and live image, Help, telemetry; no tabs, as a site has one. */
+export function explorerShareHost(): ShareHost {
   return {
-    loadTabs: async (item) => {
-      if (item.app !== 'livesite' || !ownerId) return [];
-      const design = await apiLoadDesign(ownerId, item.id);
-      return (design?.tabs ?? []).map((t) => ({ id: t.id, name: t.name }));
-    },
     handOver: (item) => (item.app === 'livesite' ? designHandOver : undefined),
     helpHref: shareHelpHref,
     onTelemetry: trackShare,

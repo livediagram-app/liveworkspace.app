@@ -102,8 +102,9 @@ scope); a revoked one leaves for the Explorer. Sessions on other codes ignore it
 
 ## Owner experience (Share dialog)
 
-- The composer's fine print gains an **Opens** row, a select above **Valid** ("Tabs this link opens"): "All tabs" (default), then each tab by name, in bar order. It only shows when the design has more than one tab.
-- Each active pass shows its scope beside **Opens** as a select ("All tabs" / a tab name); a single-tab design leaves the term off, since every pass opens every tab. Changing it rescopes the link at once. A single-tab design shows no scope control; its links are All tabs.
+- A site has one tab ([Site editor](../004-interface-design/site-editor.md) "One site, one tab"), and livesite hands the shared Share dialog no tabs (the editor's `EditorTabDialogs` and the Explorer's `explorerShareHost` alike), so the dialog offers no scope at all: no **Opens** row in the composer, no **Opens** select on a pass, no Live image tab picker and no scope step in Show Me. Every pass the dialog makes opens the whole site (`tabId` null). An item that still holds several tabs (an import, old data) is the same, since only its site tab is shown.
+- The shared dialog's rule, for the record ([one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "Sharing and access"): the composer's **Opens** row ("Tabs this link opens") and each pass's **Opens** select ("Tabs this pass opens") show only when the host hands it two or more tabs.
+- A scoped link made before (through the API, or before a site had one tab) keeps its scope: the server still enforces it as below, and its visitor lands on its tab.
 - A scoped link's **Live image** has no tab picker: it always renders the link's tab.
 - A scoped link's Embed shows its tab, because the embed resolves through the same code.
 

@@ -123,14 +123,14 @@ export function ExplorerHost({
   const communityOn = useCommunityEnabled(API_BASE);
   const shareHost = useMemo(
     () => ({
-      ...explorerShareHost(viewerId ?? null),
+      ...explorerShareHost(),
       community: explorerCommunity(
         accountUserId ? { id: accountUserId, name: accountDisplayName } : null,
         communityOn,
         guestId,
       ),
     }),
-    [viewerId, accountUserId, accountDisplayName, communityOn, guestId],
+    [accountUserId, accountDisplayName, communityOn, guestId],
   );
   const inboxHost = useMemo(() => explorerInboxHost(viewerId ?? null), [viewerId]);
   // The open design deleted from the editor lands here with its Undo (lib/design-delete-undo.ts), taken once.
