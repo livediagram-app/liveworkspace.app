@@ -177,11 +177,13 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         header(c),
-        row(
+        // Up to four across at Desktop (more wrap to a new row), two at Tablet, a row to swipe on a phone.
+        grid(
+          Math.max(1, Math.min(4, c.items?.length ?? 0)),
           { gap: 'lg', align: 'start', phoneLayout: 'swipe' },
           (c.items ?? []).map((item, i) =>
             stack(
-              { gap: 'md', grow: 1 },
+              { gap: 'md' },
               [
                 image(pictureOf(item, i), { aspect: '3/4' }, SLOTS.itemImage, {
                   tablet: { aspect: '4/3' },
@@ -194,7 +196,7 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
             ),
           ),
           SLOTS.items,
-          { tablet: { direction: 'grid', columns: 2, gap: 'xl' } },
+          { tablet: { columns: 2, gap: 'xl' } },
         ),
       ]),
   },
@@ -202,33 +204,48 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     id: 'work.cases',
     kind: 'work',
     label: 'Case Studies',
-    blurb: 'Each project a picture and its story, sides turning.',
+    blurb: 'Each project a picture joined to its story on a panel.',
+    // Each project one tinted panel: the picture flush to one edge, its meta, title and story padded beside it, the
+    // sides turning panel by panel. On a phone the picture heads the panel.
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         header(c),
         stack(
-          { gap: '4xl' },
+          { gap: 'lg' },
           (c.items ?? []).map((item, i) =>
             row(
-              { gap: '3xl', align: 'center', ...(i % 2 ? { reverse: true } : {}) },
+              {
+                gap: 'none',
+                align: 'stretch',
+                background: { token: 'surface' },
+                radius: 'theme',
+                ...(i % 2 ? { reverse: true } : {}),
+              },
               [
-                image(pictureOf(item, i), { grow: 3, aspect: '4/3' }, SLOTS.itemImage),
-                stack({ gap: 'lg', grow: 2 }, [
-                  text(SLOTS.itemMeta, item.meta, 'eyebrow', { color: { token: 'accent' } }),
-                  title(item, 'h2'),
-                  divider(),
-                  text(SLOTS.itemText, item.text, 'lead', {
-                    color: { token: 'muted' },
-                    measure: 40,
-                  }),
-                ]),
+                image(
+                  pictureOf(item, i),
+                  { grow: 4, aspect: '4/3', radius: 'none' },
+                  SLOTS.itemImage,
+                ),
+                stack(
+                  { gap: 'lg', grow: 3, padding: '3xl', justify: 'center' },
+                  [
+                    text(SLOTS.itemMeta, item.meta, 'eyebrow', { color: { token: 'accent' } }),
+                    title(item, 'h2'),
+                    text(SLOTS.itemText, item.text, 'lead', {
+                      color: { token: 'muted' },
+                      measure: 40,
+                    }),
+                  ],
+                  undefined,
+                  { tablet: { padding: '2xl' }, phone: { padding: 'xl', gap: 'md' } },
+                ),
               ],
               SLOTS.item,
-              { tablet: { gap: 'xl' } },
             ),
           ),
           SLOTS.items,
-          { phone: { gap: '2xl' } },
+          { phone: { gap: 'md' } },
         ),
       ]),
   },
