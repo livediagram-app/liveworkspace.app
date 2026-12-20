@@ -255,6 +255,12 @@ function PageRow(props: {
                 selectedNode={props.selection?.nodeId ?? null}
                 editingNode={bp === props.pickedFrame ? props.editing : null}
                 interactive
+                // A screen reader reads the page once, in the first frame drawn; the others are the same words.
+                label={
+                  bp === frames[0]
+                    ? `${page.title || 'Untitled Page'} at ${FRAME_LABEL[bp]} Width`
+                    : undefined
+                }
                 onPick={(pick) => props.onPick(pageId, pick)}
                 onHoverSection={(sectionId, box) =>
                   props.onHover(sectionId && box ? { frame: bp, pageId, sectionId, box } : null)

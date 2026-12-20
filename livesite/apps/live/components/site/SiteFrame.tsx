@@ -31,7 +31,16 @@ type Props = {
   onHoverSection?: (sectionId: string | null, box: FramePick['box'] | null) => void;
   /** The words typed into a node, when its editing ends. */
   onTextEdited?: (sectionId: string, nodeId: string, text: string) => void;
+  /** The frame's name for a screen reader; a frame without one is hidden from it (a second drawing of the page). */
+  label?: string;
 };
+
+/** A drawn page's links, buttons and fields take no Tab stop: Tab moves through the editor, not through every link
+ *  of every frame of every page (the canvas is picked with the pointer, and the Design panel by keyboard). */
+function quietFocus(el: Element): void {
+  for (const f of el.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]'))
+    f.setAttribute('tabindex', '-1');
+}
 
 const SELECTION = '#0891b2';
 
@@ -153,6 +162,7 @@ function SiteFrameImpl(props: Props) {
       if (root.children[i] !== el) root.insertBefore(el, root.children[i] ?? null);
     });
     while (root.children.length > els.length) root.lastElementChild!.remove();
+    for (const [id, d] of next) if (p.drawn.get(id)?.el !== d.el) quietFocus(d.el);
     p.drawn = next;
   }, [render]);
 
@@ -239,6 +249,9 @@ function SiteFrameImpl(props: Props) {
     <div
       ref={hostRef}
       data-site-frame={props.breakpoint}
+      role={props.label ? 'region' : undefined}
+      aria-label={props.label}
+      aria-hidden={props.label ? undefined : true}
       style={{ width: props.width }}
       className="bg-white"
       onPointerDown={(e) => {
