@@ -61,17 +61,18 @@ export const relatedTo = (page: TemplatePage) => relatedTemplates(page, TEMPLATE
 export const templateUseHref = (kind: string, source: Extract<CtaSource, `Template.${string}`>) =>
   ctaHref(templateCreateHref(kind as Parameters<typeof templateCreateHref>[0]), source);
 
-// The comparison that fits each category: Figma for the wireframes, logos and brand boards.
+// The comparison that fits each category: Webflow, the builder people most often weigh against livesite, for every
+// site template's category.
 const COMPARISON_BY_CATEGORY: Readonly<Record<string, string>> = {
-  branding: 'figma',
-  shopping: 'figma',
-  websites: 'figma',
-  work: 'figma',
-  social: 'figma',
-  health: 'figma',
-  travel: 'figma',
-  media: 'figma',
-  onboarding: 'figma',
+  branding: 'webflow',
+  shopping: 'webflow',
+  websites: 'webflow',
+  work: 'webflow',
+  social: 'webflow',
+  health: 'webflow',
+  travel: 'webflow',
+  media: 'webflow',
+  onboarding: 'webflow',
 };
 
 export const comparisonFor = (page: TemplatePage) =>
@@ -79,12 +80,12 @@ export const comparisonFor = (page: TemplatePage) =>
 
 /** How it works: from this page to working on it. */
 export const TEMPLATE_STEPS = [
-  'Press Use this template: a new design opens, already drawn.',
+  'Press Use this template: a new site opens, already laid out.',
   'Change anything: the words, the shapes, the colours and the sizes are all yours.',
-  'Share the link and design it together live.',
+  'Share the link and build it together live.',
 ] as const;
 
 export const TEMPLATE_CLOSING_LEAD =
-  'It opens as a new design with everything in place, free and ready to make your own.';
+  'It opens as a new site with every page in place, free and ready to make your own.';
 
 export const templatesSitemap = (now: Date) => templateSitemap(SITE_URL, TEMPLATE_PAGES, now);
