@@ -58,7 +58,16 @@ describe('pages', () => {
       {
         op: 'add_page',
         title: 'Our Story',
-        sections: [{ variant: 'hero.split', content: { heading: 'Baked before dawn' } }],
+        sections: [
+          {
+            variant: 'hero.split',
+            // A button may link to the page it is added with.
+            content: {
+              heading: 'Baked before dawn',
+              buttons: [{ text: 'Read on', page: '/our-story' }],
+            },
+          },
+        ],
       },
       { op: 'add_section', page: '@new', variant: 'faq.list' },
       { op: 'set_page', page: '/our-story', nav: false, description: 'Who we are' },
@@ -69,6 +78,10 @@ describe('pages', () => {
     const own = sectionsOf(site, page.id);
     expect(own.map((s) => s.variant)).toEqual(['hero.split', 'faq.list']);
     expect(extractContent(own[0]!.root).heading).toBe('Baked before dawn');
+    expect(extractContent(own[0]!.root).buttons?.[0]?.link).toEqual({
+      kind: 'page',
+      pageId: page.id,
+    });
     expect(lines[1]).toMatch(/^\+ page \S+ \/our-story "Our Story", 1 section$/);
   });
 

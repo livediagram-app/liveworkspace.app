@@ -259,16 +259,8 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       if (!Array.isArray(inputs))
         throw new SiteRefused('invalid_change', 'sections is a list of { variant, content }.');
       needsRoom(site, inputs.length);
-      const built = inputs.map((s) => {
-        const sec = newSection(site, s, added);
-        if (sec.kind === 'header' || sec.kind === 'footer')
-          throw new SiteRefused(
-            'not_allowed',
-            'A page holds no header or footer: add one with add_section.',
-          );
-        return sec;
-      });
-      const out = addPage(site, title, built);
+      // The page first, at its route, so its sections' buttons may link to it (by route or "@new").
+      const out = addPage(site, title, []);
       if (!out.pageId)
         throw new SiteRefused('limit', `A site holds at most ${SITE_LIMITS.pages} pages.`);
       site = out.site;
@@ -282,10 +274,20 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
           site = updatePage(site, id, { route: c.route });
         }
       }
+      added.page = id;
+      const built = inputs.map((s) => {
+        const sec = newSection(site, s, added);
+        if (sec.kind === 'header' || sec.kind === 'footer')
+          throw new SiteRefused(
+            'not_allowed',
+            'A page holds no header or footer: add one with add_section.',
+          );
+        return sec;
+      });
+      for (const sec of built) site = insertSection(site, id, sec);
       if (c.nav === false) site = updatePage(site, id, { nav: false });
       if (c.at !== undefined) site = movePage(site, id, placeOf(c.at, 'at', site.pages.length) - 1);
       state.site = site;
-      added.page = id;
       if (built.length) added.section = built[built.length - 1]!.id;
       lines.push(
         `+ page ${pageWords(
