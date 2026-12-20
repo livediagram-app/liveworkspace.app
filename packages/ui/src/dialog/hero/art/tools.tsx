@@ -21,10 +21,15 @@ export const TOOLS_GLYPH = (
   </g>
 );
 
-// Each tile's left edge along the rail, and the tile's size.
-const TILE = 17;
-const RAIL_Y = 8;
-const XS = [4, 27, 50, 73];
+// Each tile's left edge along the rail, and the tile's size. The tiles hang free, 3px clear of the band's foot (on it,
+// they read as tabs cut by its hairline), and the rail sits 8px under the Help and close pill above it.
+const TILE = 14;
+const PEG = 3;
+const RAIL_Y = 10;
+const XS = [5.5, 28.5, 51.5, 74.5];
+// The glyphs are drawn in a 17 x 17 box, scaled onto the tile; their stroke keeps its 1.3px on screen.
+const GLYPH_BOX = 17;
+const GLYPH_SCALE = TILE / GLYPH_BOX;
 
 // The glyphs drawn on the tiles, in a 17 x 17 box: a bolt, a pencil, a camera, a clock.
 const BOLT = <path d="M9.5 3.5 5.5 9h3l-1 4.5 4-5.5h-3z" />;
@@ -48,22 +53,22 @@ function Hung({ x, glyph, lit = false }: { x: number; glyph: ReactNode; lit?: bo
   return (
     <g className={lit ? HERO_MOTION.float : undefined}>
       {/* The peg it hangs from, then the tile. */}
-      <path d={`M${mid} ${RAIL_Y}v4`} stroke="var(--hero-line)" strokeWidth="1.25" />
+      <path d={`M${mid} ${RAIL_Y}v${PEG}`} stroke="var(--hero-line)" strokeWidth="1.25" />
       <rect
         x={x}
-        y={RAIL_Y + 4}
+        y={RAIL_Y + PEG}
         width={TILE}
         height={TILE}
-        rx="4"
+        rx="3.5"
         fill={lit ? 'var(--hero-accent)' : 'var(--hero-plate)'}
         stroke={lit ? 'var(--hero-accent)' : 'var(--hero-line)'}
         strokeWidth="1.25"
       />
       <g
-        transform={`translate(${x} ${RAIL_Y + 4})`}
+        transform={`translate(${x} ${RAIL_Y + PEG}) scale(${GLYPH_SCALE})`}
         fill="none"
         stroke={lit ? 'var(--hero-plate)' : 'var(--hero-mark)'}
-        strokeWidth="1.3"
+        strokeWidth={1.3 / GLYPH_SCALE}
         strokeLinecap="round"
         strokeLinejoin="round"
       >
