@@ -49,6 +49,7 @@ import { handleTeams } from './routes/teams';
 import { handleLibrary } from './routes/library';
 import { handleTrash } from './routes/trash';
 import { handleAsk } from './routes/ask';
+import { handleSiteAi } from './routes/site-ai';
 import { resolveWorkbenchSession } from './auth/workbench-session';
 import { workbenchRefusal } from './auth/workbench-confinement';
 import { routeToWorkspace, WORKBENCH_ROUTE } from '@liveworkspace/sites/workspace-proxy';
@@ -332,6 +333,9 @@ async function routeApiRequest(
     // Ask AI (liveworkspace/docs/specs/020-ask/ask.md): a question answered from the open item's own words.
     case 'ask':
       return await handleAsk(ctx);
+    // Describing with AI (docs/specs/030-site/site-ai.md): a section or a first site from the person's words.
+    case 'site-ai':
+      return await handleSiteAi(ctx);
     case 'preferences':
       return await handlePreferences(ctx);
     case 'participants':

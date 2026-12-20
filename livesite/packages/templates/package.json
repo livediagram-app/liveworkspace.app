@@ -11,7 +11,8 @@
     "./page-layout-build": "./src/page-layout-build.ts",
     "./template-flow-data": "./src/template-flow-data.ts",
     "./welcome.json": "./welcome.json",
-    "./site": "./src/site/index.ts"
+    "./site": "./src/site/index.ts",
+    "./site/describe": "./src/site/describe/index.ts"
   },
   "scripts": {
     "lint": "oxlint",
