@@ -95,7 +95,13 @@ export const TYPE_PAIRINGS: readonly ThemeType[] = [
 
 /** A seeded generator, 0 to 1. */
 export function seededRandom(seed: number): () => number {
-  let s = seed >>> 0 || 1;
+  // The seed mixed first (a 32-bit integer hash), so seeds near each other start far apart: a bare xorshift's first
+  // draws from close seeds are close too, which made neighbouring shuffles land on the same look.
+  let h = seed >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
+  h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
+  h ^= h >>> 16;
+  let s = h >>> 0 || 1;
   return () => {
     s ^= s << 13;
     s ^= s >>> 17;
@@ -159,7 +165,12 @@ export function shuffleTheme(theme: SiteTheme, keep: ShuffleKeep, seed: number):
   let type = theme.type;
   if (!keep.type) {
     const options = TYPE_PAIRINGS.filter((t) => !sameType(t, theme.type));
-    type = { ...pick(options, r) };
+    const pairing = pick(options, r);
+    // The pairing's own scale nudged within a readable range, so the same faces come back in a new rhythm rather than
+    // as the same fixed look (Thomas, 2026-12-20: "shuffle is meant to randomise ... not fixed all the time").
+    const scale =
+      Math.round(Math.min(1.7, Math.max(1.25, pairing.scale + (r() - 0.5) * 0.16)) * 100) / 100;
+    type = { ...pairing, scale };
   }
   let palette = theme.palette;
   // The dark pair goes with the palette it was made for: kept with kept colours, a preset's with its palette, else
@@ -168,8 +179,9 @@ export function shuffleTheme(theme: SiteTheme, keep: ShuffleKeep, seed: number):
   if (!keep.colours) {
     const base: Partial<ThemePalette> = {};
     for (const role of locks) base[role] = theme.palette[role];
-    // Half the time a preset's palette (kept roles laid over it), half a generated one.
-    const fromPreset = r() < 0.4 && locks.length === 0;
+    // Mostly a palette generated afresh around a random hue; now and then a preset's, so a shuffle rarely lands on a
+    // look the Presets list already shows.
+    const fromPreset = r() < 0.15 && locks.length === 0;
     const preset = fromPreset
       ? pick(
           THEME_PRESETS.filter((p) => p.theme.palette.background !== theme.palette.background),

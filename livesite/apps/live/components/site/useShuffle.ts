@@ -65,14 +65,29 @@ export function useApplyTheme() {
   );
 }
 
+/** A fresh seed for each Shuffle: from the browser's crypto source, so no two presses follow a fixed sequence. Tests
+ *  set `shuffleSeedSource.next` to their own. */
+export const shuffleSeedSource = {
+  next: (): number => {
+    const c = globalThis.crypto;
+    if (c?.getRandomValues) return c.getRandomValues(new Uint32Array(1))[0]! >>> 1;
+    return Math.floor(Math.random() * 2 ** 31);
+  },
+};
+
 export function useShuffle(): () => void {
   const { site } = useSite();
   const apply = useApplyTheme();
   return useCallback(() => {
     if (!site) return;
     const keep = siteEditorState().keep;
-    const seed = Math.floor(Math.random() * 2 ** 31);
-    const next = shuffleTheme(site.theme, keep, seed);
+    // Never the look already shown: a draw that changes nothing (a rare collision) draws again, a few times at most.
+    let seed = shuffleSeedSource.next();
+    let next = shuffleTheme(site.theme, keep, seed);
+    for (let i = 0; i < 4 && JSON.stringify(next) === JSON.stringify(site.theme); i++) {
+      seed = shuffleSeedSource.next();
+      next = shuffleTheme(site.theme, keep, seed);
+    }
     apply(next, 'New look', { layouts: !keep.layout, seed });
     track('Theme', 'Changed', 'SiteShuffle');
   }, [site, apply]);
