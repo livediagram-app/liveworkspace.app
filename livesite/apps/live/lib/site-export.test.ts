@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { blankSite } from '@livesite/templates/site';
+import { BREAKPOINT_WIDTHS, addPage } from '@livesite/design/site';
 import {
   DEFAULT_SITE_SCOPE,
   foreignObjectSvg,
@@ -7,7 +9,19 @@ import {
   sitePageLabel,
   sitePageParts,
   sitePageZipName,
+  drawSitePage,
+  exportSitePages,
+  previewSitePage,
+  siteExportAssets,
 } from './site-export';
+
+vi.mock('./export-fonts', () => ({
+  embeddedFaceCssFromHref: async () => '@font-face{font-family:X}',
+}));
+vi.mock('@liveworkspace/vector-export/pdf', () => ({
+  svgPagesToPdf: async (pages: unknown[], opts: { title: string }) =>
+    new Blob([`pdf:${pages.length}:${opts.title}`], { type: 'application/pdf' }),
+}));
 
 // A site tab's Export (docs/specs/020-import-export/site-export.md): the site's pages, drawn by its own renderer.
 describe('site export', () => {
@@ -43,5 +57,129 @@ describe('site export', () => {
     const svg = foreignObjectSvg('<div xmlns="http://www.w3.org/1999/xhtml"></div>', 390, 1200);
     expect(svg).toContain('width="390" height="1200" viewBox="0 0 390 1200"');
     expect(svg).toContain('<foreignObject x="0" y="0" width="390" height="1200">');
+  });
+});
+
+// The drawing itself, in a browser's terms: the page laid out off screen, its pictures from their bytes, drawn through an
+// SVG onto a canvas. jsdom has no canvas or SVG image loading, so those are stood in for.
+describe('drawing a page', () => {
+  const drawImage = vi.fn();
+  const scale = vi.fn();
+  let blobMode: 'ok' | 'empty' | 'throws' = 'ok';
+  let loadFails = false;
+  let noContext = false;
+
+  beforeEach(() => {
+    blobMode = 'ok';
+    loadFails = false;
+    noContext = false;
+    drawImage.mockClear();
+    class FakeImage {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(_: string) {
+        queueMicrotask(() => (loadFails ? this.onerror?.() : this.onload?.()));
+      }
+    }
+    vi.stubGlobal('Image', FakeImage);
+    HTMLCanvasElement.prototype.getContext = (() =>
+      noContext ? null : { scale, drawImage }) as never;
+    HTMLCanvasElement.prototype.toBlob = (cb: BlobCallback, type?: string) => {
+      if (blobMode === 'throws') throw new Error('tainted');
+      cb(blobMode === 'empty' ? null : new Blob(['x'], { type }));
+    };
+    (HTMLImageElement.prototype as { decode?: () => Promise<void> }).decode = () =>
+      Promise.resolve();
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:preview' }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const opts = (site = blankSite('Bakery')) => ({
+    site,
+    pageId: site.pages[0]!.id,
+    o: {
+      breakpoint: 'tablet' as const,
+      connected: {},
+      scheme: 'light' as const,
+      assets: siteExportAssets(site),
+    },
+  });
+
+  it('draws the page at the breakpoint’s width and leaves nothing in the document', async () => {
+    const { site, pageId, o } = opts();
+    const drawn = await drawSitePage(site, pageId, { ...o, scale: 2 });
+    expect(drawn.width).toBe(BREAKPOINT_WIDTHS.tablet);
+    expect(drawn.canvas.width).toBe(Math.ceil(drawn.width * drawn.scale));
+    expect(drawImage).toHaveBeenCalled();
+    expect(document.body.children).toHaveLength(0);
+  });
+
+  it('says so when the page cannot be drawn', async () => {
+    const { site, pageId, o } = opts();
+    loadFails = true;
+    await expect(drawSitePage(site, pageId, { ...o, scale: 1 })).rejects.toThrow(
+      'could not be drawn',
+    );
+    loadFails = false;
+    noContext = true;
+    await expect(drawSitePage(site, pageId, { ...o, scale: 1 })).rejects.toThrow(
+      'could not be drawn',
+    );
+    expect(document.body.children).toHaveLength(0);
+  });
+
+  it('exports one page as a PNG, many as a zip in the Pages panel’s order', async () => {
+    let site = blankSite('Bakery');
+    site = addPage(site, 'Menu').site;
+    const calls: Array<[number, number]> = [];
+    const base = { site, breakpoint: 'desktop' as const, connected: {}, scheme: 'light' as const };
+    const one = await exportSitePages({
+      ...base,
+      pages: [site.pages[0]!],
+      format: 'png',
+      onPage: (i, n) => calls.push([i, n]),
+    });
+    expect(one.ext).toBe('png');
+    expect(one.blob.type).toBe('image/png');
+    expect(calls).toEqual([[0, 1]]);
+    const many = await exportSitePages({ ...base, pages: site.pages, format: 'png' });
+    expect(many.ext).toBe('zip');
+    expect(many.blob.type).toBe('application/zip');
+  });
+
+  it('exports a PDF with a page per route', async () => {
+    let site = blankSite('Bakery');
+    site = addPage(site, 'Menu').site;
+    const pdf = await exportSitePages({
+      site,
+      pages: site.pages,
+      format: 'pdf',
+      breakpoint: 'phone',
+      connected: {},
+      scheme: 'light',
+    });
+    expect(pdf.ext).toBe('pdf');
+    expect(await pdf.blob.text()).toBe('pdf:2:Bakery');
+  });
+
+  it('refuses a canvas the browser will not read back, and one that gives nothing', async () => {
+    const site = blankSite('Bakery');
+    const args = {
+      site,
+      pages: [site.pages[0]!],
+      format: 'png' as const,
+      breakpoint: 'desktop' as const,
+      connected: {},
+      scheme: 'light' as const,
+    };
+    blobMode = 'throws';
+    await expect(exportSitePages(args)).rejects.toThrow("can't save a drawn page");
+    blobMode = 'empty';
+    await expect(exportSitePages(args)).rejects.toThrow('could not be drawn');
+  });
+
+  it('previews a page as an object URL', async () => {
+    const { site, pageId, o } = opts();
+    expect(await previewSitePage(site, pageId, o)).toBe('blob:preview');
   });
 });
