@@ -189,7 +189,7 @@ function classify(
  * The range's catch up: `entries` (anyone's but the reader's, any order), `comments` (the same), the cards as they
  * stand, the boards' order, and the range `[since, now]`. Each card is listed once, under the first group of
  * CATCH_UP_GROUPS it qualifies for; a card not among `items` (deleted for good) is left out. Finished needs the card
- * still done.
+ * still done, and a card in the Trash is listed under Other Changes.
  */
 export function catchUpOf(input: {
   entries: readonly CatchUpEntry[];
@@ -220,10 +220,13 @@ export function catchUpOf(input: {
     if (entry.at < since) continue;
     const item = items.get(entry.itemId);
     if (!item) continue;
+    // A card in the Trash is listed under Other Changes, whatever else happened to it in the range.
+    const trashed = isTrashed(item);
     for (const change of entry.changes) {
       const { group, note: n } = classify(change, order);
       // A finish counts only while the card is still done.
-      const g = group === 'finished' && !isDone(order, itemStatus(item)) ? 'other' : group;
+      const g =
+        trashed || (group === 'finished' && !isDone(order, itemStatus(item))) ? 'other' : group;
       note(entry.itemId, g, entry.at, entry.by.name, n);
     }
   }
@@ -265,8 +268,11 @@ export function catchUpOf(input: {
   for (const [itemId, t] of talk) {
     const held = found.get(itemId);
     if (held && RANK[held.group] <= RANK.discussed) continue;
+    // A card in the Trash is listed under Other Changes, its comments still counted in the summary line.
+    const trashed = isTrashed(items.get(itemId)!);
+    if (held && trashed) continue;
     found.set(itemId, {
-      group: 'discussed',
+      group: trashed ? 'other' : 'discussed',
       at: t.at,
       who: t.who,
       note: { kind: 'comments', count: t.count },

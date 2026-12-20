@@ -91,8 +91,8 @@ Every card changed in the range is listed once, under the first group it belongs
   who is its assignee, none when unassigned.
 - **Pressing a row opens the card** (its panel, as anywhere: [plan-board.md](plan-board.md) "Open an item") and leaves
   Tools open behind it on a desktop; on a phone Tools closes first.
-- A card deleted for good since is left out; a card in the Trash is listed under Other Changes and opens as a trashed
-  card does.
+- A card deleted for good since is left out; a card in the Trash is listed under Other Changes (even one made, flagged
+  or discussed in the range, which then counts as none of those) and opens as a trashed card does.
 
 ## The badge
 
