@@ -368,6 +368,9 @@ rangeDays=<flowRangeOf>`, the range always named. `@liveplanner/project` re-expo
 
 ## Performance and limits
 
+- On a Dashboard, every metric and field metric slot reads one `metricBoard` per change of the cards:
+  `createMetricBoards` (`dashboard-context.ts`, made once by DashboardPage, kept per cards map, phases and types)
+  through `useMetricBoard`; off a Dashboard each view makes its own.
 - Each model is linear in the project's items (capped by the item store), memoised on the items map, the phases
   and (calendar) the month; the Gantt recomputes once a day. No timers; a calendar drag adds four window listeners
   only while it runs, one state update per pointer move (the ghost and target ring), and no write until the drop.

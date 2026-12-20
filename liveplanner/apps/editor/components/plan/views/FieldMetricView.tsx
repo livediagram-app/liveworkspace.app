@@ -4,12 +4,10 @@
 // card, as a metric reads the whole plan. It shares the field widget's measure (fieldSummaryOf over metricBoard's
 // cards, so closed cards count as a board counts them) and its drawing: at its small canvas size the board header's own
 // pill (FieldWidgetView), with room (a Dashboard slot) a metric tile (MetricTile) of the same figure.
-import { useMemo } from 'react';
 import { useToday } from '@/hooks/ui/useToday';
 import {
   ITEM_TYPES,
   fieldWidgetState,
-  metricBoard,
   parseFieldWidget,
   type FieldWidgetKey,
 } from '@liveplanner/items';
@@ -27,6 +25,7 @@ import { FieldWidgetView, valueColour, type FieldWidgetContext } from '../widget
 import { useFieldWidgets } from '../widgets/use-field-widgets';
 import type { PlanViewProps } from './PlanViewView';
 import { MetricTile } from './MetricTile';
+import { useMetricBoard } from '../dashboard/dashboard-context';
 
 const noop = () => {};
 const NO_QUICK = {};
@@ -48,9 +47,9 @@ export function FieldMetricView({
 }) {
   const types = plan?.types ?? ITEM_TYPES;
   const phases = plan?.statusPhases ?? NO_PHASES;
-  // The cards a metric reads, once per change of the cards (metricBoard): its Done phase is the done column a date
+  // The cards a metric reads, made once per change of the cards for every metric slot (useMetricBoard): its Done phase is the done column a date
   // view leaves out, as a board leaves out its own.
-  const board = useMemo(() => metricBoard(items.values(), phases, types), [items, phases, types]);
+  const board = useMetricBoard(items, phases, types);
   const now = useToday();
   // Every type's fields (a board taking every type), and a Calculated field's reader only when the field is one.
   const { everyField, read } = useFieldWidgets({
