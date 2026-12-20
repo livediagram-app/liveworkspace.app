@@ -1,5 +1,7 @@
 import dynamic from 'next/dynamic';
 import { Together } from '@liveworkspace/marketing-site/components/together/Together';
+import { ExampleSites } from '@/components/landing/ExampleSites';
+import { Pricing } from '@/components/landing/Pricing';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { Hero } from '@/components/Hero';
@@ -23,8 +25,8 @@ const CommunityShowcase = dynamic(() =>
 );
 
 // The page tells one story (docs/specs/019-marketing/marketing-site.md): what it is, one click to a real
-// design, its promises (built with your values in mind), then a beat per kind of page and one for
-// working together, each linking into its own category page.
+// site, the range it covers, its promises, then a beat per core feature, each linking into its own category page,
+// working together, what is free and what Pro adds, and how data is handled.
 export default function LandingPage() {
   return (
     <>
@@ -32,12 +34,14 @@ export default function LandingPage() {
       <main>
         <Hero />
         <TemplateGallery />
+        <ExampleSites />
         <CommunityShowcase />
         <PromisePrism />
         {LANDING_SECTIONS.map((section, index) => (
           <StoryBeat key={section.id} section={section} index={index} />
         ))}
         <Together app="livesite.app" />
+        <Pricing />
         <PrivacySection />
         <StartDrawingCta surface="Home" />
       </main>

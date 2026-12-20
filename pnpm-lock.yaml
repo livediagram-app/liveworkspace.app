@@ -7467,6 +7467,12 @@ importers:
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../../../packages/sites
+      '@liveworkspace/subscription':
+        specifier: workspace:*
+        version: link:../../../packages/subscription
+      '@liveworkspace/subscription-ui':
+        specifier: workspace:*
+        version: link:../../../packages/subscription-ui
       next:
         specifier: ^16.5.2
         version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -8556,6 +8562,12 @@ importers:
       '@liveplanner/ui':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/ui
+      '@livesite/telemetry-client':
+        specifier: workspace:^
+        version: link:../../../livesite/packages/telemetry-client
+      '@livesite/ui':
+        specifier: workspace:^
+        version: link:../../../livesite/packages/ui
       '@liveworkspace/agent-markdown':
         specifier: workspace:*
         version: link:../../../packages/agent-markdown
@@ -8659,6 +8671,15 @@ importers:
       '@liveplanner/tailwind-config':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/tailwind-config
+      '@livesite/help-registry':
+        specifier: workspace:^
+        version: link:../../../livesite/packages/help-registry
+      '@livesite/tailwind-config':
+        specifier: workspace:^
+        version: link:../../../livesite/packages/tailwind-config
+      '@livesite/templates':
+        specifier: workspace:^
+        version: link:../../../livesite/packages/templates
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../../../packages/api-schema
