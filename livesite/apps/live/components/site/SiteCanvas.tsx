@@ -11,6 +11,7 @@ import {
   SITE_HEADER,
   googleFontsHref,
   pageSections,
+  sectionsOf,
   setNodeProps,
   themeFonts,
   type Breakpoint,
@@ -26,25 +27,13 @@ import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-sto
 import { useSite } from './useSite';
 import { SectionToolbar } from './SectionToolbar';
 import { AddSectionLine } from './AddSectionLine';
+import { DropMarker, dropPlace, dropWords, type DropPlace } from './DropMarker';
 import { addLineFits } from './add-line';
 import { useSectionActions } from './useSectionActions';
-import { VARIANT_DRAG_TYPE } from './library/LibraryTile';
+import { VARIANT_DRAG_TYPE } from './library/library-model';
 import { SectionThreadPins } from './comments/SectionThreadPins';
 import { useSectionThreads } from './comments/useSectionThreads';
 import type { SectionThreadHost } from '@livesite/design/site';
-
-/** Where a drop at `clientY` lands among the page's own sections: before the first whose middle is below it. */
-function dropIndex(wrap: HTMLElement, ids: string[], clientY: number): number {
-  const root = wrap.querySelector('[data-site-frame]')?.shadowRoot;
-  if (!root) return ids.length;
-  for (let i = 0; i < ids.length; i++) {
-    const el = root.querySelector(`[data-section="${CSS.escape(ids[i]!)}"]`);
-    if (!el) continue;
-    const r = el.getBoundingClientRect();
-    if (clientY < r.top + r.height / 2) return i;
-  }
-  return ids.length;
-}
 
 /** World layout: frames 120 apart, page rows 200 apart, a label band above each row. */
 export const FRAME_GAP = 120;
@@ -251,10 +240,14 @@ function PageRow(props: {
     [site, pageId, connected, scheme],
   );
   const own = pageSections(site, pageId);
+  // A drop lands among the page's own sections, never around its header or footer (insertSection's index).
+  const ownBody = useMemo(() => sectionsOf(site, pageId), [site, pageId]);
   const selectedHere = props.selection
     ? own.some((s) => s.id === props.selection!.sectionId)
     : false;
   const label = 1 / zoom;
+  // A card dragged from the category bar over one of this page's frames: where it would land.
+  const [drop, setDrop] = useState<(DropPlace & { frame: Breakpoint }) | null>(null);
   return (
     <div data-site-page={pageId} style={{ marginBottom: ROW_GAP }}>
       <div
@@ -285,21 +278,34 @@ function PageRow(props: {
               if (props.hover && props.hover.frame === bp) props.onHover(null);
             }}
             onDragOver={(e) => {
-              if (props.canEdit && e.dataTransfer.types.includes(VARIANT_DRAG_TYPE))
-                e.preventDefault();
+              if (!props.canEdit || !e.dataTransfer.types.includes(VARIANT_DRAG_TYPE)) return;
+              e.preventDefault();
+              const at = dropPlace(
+                e.currentTarget,
+                ownBody.map((s) => s.id),
+                e.clientY,
+                zoom,
+              );
+              if (!drop || drop.frame !== bp || drop.index !== at.index || drop.y !== at.y)
+                setDrop({ ...at, frame: bp });
+            }}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrop(null);
             }}
             onDrop={(e) => {
+              setDrop(null);
               const variant = e.dataTransfer.getData(VARIANT_DRAG_TYPE);
               if (!props.canEdit || !variant) return;
               e.preventDefault();
               props.onDropVariant(
                 pageId,
                 variant,
-                dropIndex(
+                dropPlace(
                   e.currentTarget,
-                  own.map((s) => s.id),
+                  ownBody.map((s) => s.id),
                   e.clientY,
-                ),
+                  zoom,
+                ).index,
               );
             }}
           >
@@ -359,7 +365,11 @@ function PageRow(props: {
                 frame={bp}
               />
             ) : null}
+            {drop && drop.frame === bp ? (
+              <DropMarker y={drop.y} words={dropWords(ownBody, drop.index)} zoom={zoom} />
+            ) : null}
             {props.canEdit &&
+            !drop &&
             props.hover &&
             props.hover.frame === bp &&
             addLineFits(BREAKPOINT_WIDTHS[bp], zoom) ? (

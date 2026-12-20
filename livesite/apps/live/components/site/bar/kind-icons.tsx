@@ -1,0 +1,154 @@
+'use client';
+// The category bar's glyphs (docs/specs/004-interface-design/site-editor.md "The category bar"): each kind's, by
+// LIBRARY_KINDS' icon name, a Connected kind's app logo, and each variant's on its card, a sketch of how it lays its
+// content out. Built once at module scope.
+import type { ComponentType, ReactNode } from 'react';
+import { BrandMark } from '@liveworkspace/brand';
+import {
+  lucideAlignCenterHorizontal,
+  lucideAlignLeft,
+  lucideArrowLeftRight,
+  lucideArrowRight,
+  lucideBetweenHorizontalStart,
+  lucideBetweenVerticalStart,
+  lucideBookOpenText,
+  lucideBookmark,
+  lucideChartColumn,
+  lucideColumns2,
+  lucideColumns3,
+  lucideCompass,
+  lucideGrid3x3,
+  lucideHash,
+  lucideHeading1,
+  lucideImage,
+  lucideImagePlus,
+  lucideLayers,
+  lucideLayoutGrid,
+  lucideLayoutTemplate,
+  lucideList,
+  lucideMail,
+  lucideMap,
+  lucideMaximize2,
+  lucideMenu,
+  lucideMessageCircle,
+  lucideMinus,
+  lucidePalette,
+  lucidePanelLeft,
+  lucidePanelTop,
+  lucidePanelsTopLeft,
+  lucidePenTool,
+  lucideQuote,
+  lucideRows2,
+  lucideSparkles,
+  lucideStar,
+  lucideTable,
+  lucideTextAlignCenter,
+  lucideTextCursorInput,
+  lucideTextQuote,
+  lucideTicket,
+  lucideType,
+  lucideUsers,
+} from '@liveworkspace/icons/lucide';
+import { lucideGlyph } from '@livesite/ui';
+import type { CONNECTED_LIBRARY_KINDS } from '@livesite/templates/site';
+
+type Glyph = ComponentType<{ size?: number }>;
+const g = (icon: Parameters<typeof lucideGlyph>[0]): Glyph => lucideGlyph(icon, 18);
+
+/** LIBRARY_KINDS' icon names. */
+const KIND_GLYPHS: Readonly<Record<string, Glyph>> = {
+  sparkles: g(lucideSparkles),
+  layers: g(lucideLayers),
+  pen: g(lucidePenTool),
+  book: g(lucideBookOpenText),
+  image: g(lucideImage),
+  quote: g(lucideQuote),
+  users: g(lucideUsers),
+  ticket: g(lucideTicket),
+  message: g(lucideMessageCircle),
+  mail: g(lucideMail),
+  'arrow-right': g(lucideArrowRight),
+  star: g(lucideStar),
+  chart: g(lucideChartColumn),
+  compass: g(lucideCompass),
+  map: g(lucideMap),
+  bookmark: g(lucideBookmark),
+  palette: g(lucidePalette),
+};
+
+/** Each variant's glyph on its card, by id. */
+const VARIANT_GLYPHS: Readonly<Record<string, Glyph>> = {
+  'hero.split': g(lucideColumns2),
+  'hero.centred': g(lucideTextAlignCenter),
+  'hero.statement': g(lucideHeading1),
+  'hero.panel': g(lucidePanelLeft),
+  'features.grid': g(lucideLayoutGrid),
+  'features.list': g(lucideList),
+  'features.alternating': g(lucideArrowLeftRight),
+  'features.cards': g(lucideColumns3),
+  'work.grid': g(lucideLayoutGrid),
+  'work.index': g(lucideRows2),
+  'work.feature': g(lucideMaximize2),
+  'work.carousel': g(lucideBetweenVerticalStart),
+  'text.prose': g(lucideAlignLeft),
+  'text.split': g(lucideColumns2),
+  'text.image': g(lucideImagePlus),
+  'text.quote': g(lucideTextQuote),
+  'gallery.grid': g(lucideGrid3x3),
+  'gallery.mosaic': g(lucideLayoutTemplate),
+  'gallery.strip': g(lucideColumns3),
+  'testimonials.cards': g(lucidePanelsTopLeft),
+  'testimonials.single': g(lucideQuote),
+  'testimonials.columns': g(lucideColumns2),
+  'team.grid': g(lucideUsers),
+  'team.list': g(lucideList),
+  'team.cards': g(lucidePanelsTopLeft),
+  'pricing.cards': g(lucideColumns3),
+  'pricing.table': g(lucideTable),
+  'pricing.simple': g(lucideColumns2),
+  'faq.list': g(lucidePanelLeft),
+  'faq.grid': g(lucideColumns2),
+  'faq.stacked': g(lucideTextAlignCenter),
+  'contact.split': g(lucideColumns2),
+  'contact.form': g(lucideTextCursorInput),
+  'contact.details': g(lucideMail),
+  'cta.band': g(lucidePanelTop),
+  'cta.centred': g(lucideTextAlignCenter),
+  'cta.split': g(lucideImagePlus),
+  'logos.row': g(lucideBetweenHorizontalStart),
+  'logos.grid': g(lucideGrid3x3),
+  'logos.band': g(lucidePanelTop),
+  'stats.row': g(lucideHash),
+  'stats.cards': g(lucidePanelsTopLeft),
+  'stats.split': g(lucideColumns2),
+  'header.classic': g(lucidePanelTop),
+  'header.centred': g(lucideAlignCenterHorizontal),
+  'header.bar': g(lucideMenu),
+  'footer.simple': g(lucideMinus),
+  'footer.columns': g(lucideColumns3),
+  'footer.big': g(lucideType),
+};
+
+const Fallback = KIND_GLYPHS.layers!;
+
+/** A kind's glyph by its LIBRARY_KINDS icon name. */
+export function kindGlyph(icon: string): ReactNode {
+  const Glyph = KIND_GLYPHS[icon] ?? Fallback;
+  return <Glyph />;
+}
+
+/** A variant card's glyph, else its kind's. */
+export function variantGlyph(variantId: string, kindIcon: string): ReactNode {
+  const Glyph = VARIANT_GLYPHS[variantId] ?? KIND_GLYPHS[kindIcon] ?? Fallback;
+  return <Glyph />;
+}
+
+/** A Connected kind's glyph: its app's logo. */
+export function appGlyph(app: (typeof CONNECTED_LIBRARY_KINDS)[number]['app']): ReactNode {
+  return <BrandMark app={app} className="size-[18px] shrink-0" />;
+}
+
+/** The glyphs this module knows each variant by, for its test. */
+export const VARIANT_GLYPH_IDS: readonly string[] = Object.keys(VARIANT_GLYPHS);
+/** The kind icon names this module draws, for its test. */
+export const KIND_GLYPH_NAMES: readonly string[] = Object.keys(KIND_GLYPHS);

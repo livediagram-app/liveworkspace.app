@@ -25,6 +25,8 @@ const NameTray = dynamic(
 import { OffscreenContentHint } from '@liveworkspace/workbench/components/canvas/OffscreenContentHint';
 import { ToolbarPalette } from '@/components/palette/ToolbarPalette';
 import { SiteToolbar } from '@/components/site/SiteToolbar';
+import { SitePageChip } from '@/components/site/SitePageChip';
+import { SiteViewControls } from '@/components/site/SiteViewControls';
 import { useSite } from '@/components/site/useSite';
 import { useSiteEditor } from '@/components/site/site-editor-store';
 import { pickPaletteAddHandlers } from '@/components/palette/palette-add-handlers';
@@ -263,6 +265,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
       onToggle={(button) => handleDockButtonClick('explorer', button)}
       buttonRef={explorerButtonRef}
       inline={menuInStrip}
+      trailing={siteTab ? <SitePageChip /> : undefined}
       {...menuJoin}
     />
   );
@@ -550,6 +553,9 @@ export function CanvasChrome(props: CanvasChromeProps) {
         {/* The Theme & Canvas brush (docs/specs/011-theme/canvas-and-theme-dialog.md, its one entry point;
                 read-only sessions pass no handler): see ThemeStrip. A site tab has Theme Studio in its toolbar instead. */}
         {zenMode || siteTab ? null : <ThemeStrip onOpenTheme={onOpenCanvasTheme} />}
+        {/* A site tab's frame switches (docs/specs/004-interface-design/site-editor.md "The chrome"): Show Tablet and
+                Preview Dark beside Zoom; on a phone the width drawn, and Design for the selection. */}
+        {siteTab && !zenMode ? <SiteViewControls /> : null}
         <ViewZoomControls
           onZoomIn={handleZoomIn}
           onZoomOut={handleZoomOut}

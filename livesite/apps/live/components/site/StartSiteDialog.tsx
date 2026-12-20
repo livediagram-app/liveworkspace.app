@@ -291,7 +291,8 @@ export function StartSiteDialog() {
           </>
         ) : (
           <p className="mt-6 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
-            Add sections from the Section Library and choose a look in Theme Studio once it is made.
+            Add sections from the bar along the top and choose a look from its Theme once it is
+            made.
           </p>
         )}
       </div>

@@ -115,13 +115,19 @@ export function PanelSection({
   title,
   aside,
   children,
+  part,
 }: {
   title: string;
   aside?: ReactNode;
   children: ReactNode;
+  // The name a panel scrolls to it by (Theme Studio's parts, `data-panel-part`).
+  part?: string;
 }) {
   return (
-    <div className="border-b border-slate-100 px-4 py-3.5 last:border-b-0 dark:border-slate-800">
+    <div
+      data-panel-part={part}
+      className="scroll-mt-2 border-b border-slate-100 px-4 py-3.5 last:border-b-0 dark:border-slate-800"
+    >
       <div className="mb-2.5 flex items-center gap-2">
         <h3 className="flex-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{title}</h3>
         {aside}

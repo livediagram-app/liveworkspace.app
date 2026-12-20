@@ -1,6 +1,6 @@
 'use client';
-// Where a site tab's panels open (docs/specs/004-interface-design/site-editor.md "Chrome"): Pages, Theme Studio and the
-// Section Library on the canvas's left, the Design panel on its right while something is selected (on a phone each is
+// Where a site tab's panels open (docs/specs/004-interface-design/site-editor.md "Chrome"): Pages and Theme Studio
+// on the canvas's left, the Design panel on its right while something is selected (on a phone each is
 // a bottom sheet, one at a time), the Compare bar while the look before a theme change is shown, and Start a Site on a
 // tab with no site yet. Nothing on any other tab.
 import { useEffect } from 'react';
@@ -15,7 +15,6 @@ import { useSite } from './useSite';
 import { SitePagesPanel } from './SitePagesPanel';
 import { ThemeStudioPanel } from './ThemeStudioPanel';
 import { RemixSheet } from './RemixSheet';
-import { SectionLibraryPanel } from './SectionLibraryPanel';
 import { SiteDesignPanel } from './SiteDesignPanel';
 import { CompareBar } from './CompareBar';
 import { ConnectContentSheet } from './connected/ConnectContentSheet';
@@ -30,6 +29,7 @@ import { useSiteCommentKeys } from './comments/useSiteCommentKeys';
 import { SectionThreadPopover } from './comments/SectionThreadPopover';
 import { SectionMenu } from './comments/SectionMenu';
 import { CommentModePill } from './comments/CommentModePill';
+import { AddSectionMenu } from './AddSectionMenu';
 
 export function SitePanels() {
   const { site, tabId, canEdit } = useSite();
@@ -85,13 +85,13 @@ export function SitePanels() {
       {panel === 'pages' ? <SitePagesPanel /> : null}
       {panel === 'theme' && canEdit ? <ThemeStudioPanel /> : null}
       {panel === 'remix' && canEdit ? <RemixSheet /> : null}
-      {panel === 'sections' && canEdit ? <SectionLibraryPanel /> : null}
       {panel === 'connect' && canEdit ? <ConnectContentSheet /> : null}
       {design && panel !== 'connect' && !(phone && panel !== 'design') ? <SiteDesignPanel /> : null}
       {compare ? <CompareBar /> : null}
       <SectionThreadPopover />
       <SectionMenu />
       <CommentModePill />
+      <AddSectionMenu />
     </>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { ExplorerMenuButtons } from '@liveworkspace/workbench/components/chrome/phone-apps/ExplorerMenuButtons';
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import { Brand } from '@livesite/ui';
 import { explorerItemHref } from '@liveworkspace/workbench/lib/explorer-href';
@@ -29,7 +29,11 @@ export function ToolbarExplorerButton({
   buttonRef,
   inline = false,
   joinedWidth,
+  trailing,
 }: {
+  // After the menu button, in the same card (a site tab's page chip, docs/specs/004-interface-design/site-editor.md
+  // "The page chip").
+  trailing?: ReactNode;
   open: boolean;
   inline?: boolean;
   // Heading Pages mode's docked Contents sidebar (ToolbarMenuCard).
@@ -75,6 +79,7 @@ export function ToolbarExplorerButton({
       >
         {/* No hover card: it got in the way of switching apps, and the aria-label names it. */}
         {button}
+        {trailing}
       </ToolbarMenuCard>
       {inbox.notices}
     </>

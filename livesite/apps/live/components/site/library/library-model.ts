@@ -1,6 +1,6 @@
-// The Section Library panel's pure part (docs/specs/030-site/section-library.md "The panel"): the kinds it lists with
-// their counts (and Saved, the site's own components, when there are some), the kind it opens on, where a press
-// inserts, which variants the current page already uses, and the content a new header or footer is built from.
+// The Section Library's pure part in the editor (docs/specs/030-site/section-library.md "In the category bar"): the
+// kind Add Section opens on, where a pressed card inserts, which variants the current page already uses, and the
+// content a new header or footer is built from.
 import {
   SITE_FOOTER,
   SITE_HEADER,
@@ -9,49 +9,14 @@ import {
   type SectionKind,
   type Site,
 } from '@livesite/design/site';
-import { CONNECTED_LIBRARY_KINDS, LIBRARY_KINDS, variantsOf } from '@livesite/templates/site';
+import { CONNECTED_LIBRARY_KINDS, LIBRARY_KINDS } from '@livesite/templates/site';
 import type { SiteEditorState } from '../site-editor-store';
 
-/** The panel's own kind for the site's saved components. */
-export const SAVED_KIND = 'saved' as const;
-export type LibraryKindId = SectionKind | typeof SAVED_KIND;
-
-export type LibraryKindRow = {
-  id: LibraryKindId;
-  label: string;
-  icon: string;
-  count: number;
-  /** A Connected kind (docs/specs/050-connected-content): the app it reads, whose logo it wears. */
-  app?: (typeof CONNECTED_LIBRARY_KINDS)[number]['app'];
-};
-
-/** The kinds in the panel's order with their variant counts, then the Connected group; Saved last, only when the site
- *  has components. */
-export function libraryKinds(site: Pick<Site, 'components'>): LibraryKindRow[] {
-  const rows: LibraryKindRow[] = LIBRARY_KINDS.map((k) => ({
-    id: k.kind,
-    label: k.label,
-    icon: k.icon,
-    count: variantsOf(k.kind).length,
-  }));
-  for (const k of CONNECTED_LIBRARY_KINDS)
-    rows.push({
-      id: k.kind,
-      label: k.label,
-      icon: 'link',
-      count: variantsOf(k.kind).length,
-      app: k.app,
-    });
-  const saved = site.components?.length ?? 0;
-  if (saved > 0) rows.push({ id: SAVED_KIND, label: 'Saved', icon: 'bookmark', count: saved });
-  return rows;
-}
-
-/** The kind the panel opens on: the selected section's, else Hero. */
+/** The kind Add Section opens on: the selected section's, else Hero. */
 export function defaultKind(
   site: Pick<Site, 'sections'>,
   selection: SiteEditorState['selection'],
-): LibraryKindId {
+): SectionKind {
   const kind = selection
     ? site.sections.find((s) => s.id === selection.sectionId)?.kind
     : undefined;
@@ -62,7 +27,7 @@ export function defaultKind(
     : 'hero';
 }
 
-/** The page the panel works on: the store's, else the first. Null for a site with no pages. */
+/** The page new sections land on: the store's, else the first. Null for a site with no pages. */
 export function currentPageId(site: Pick<Site, 'pages'>, pageId: string | null): string | null {
   if (pageId && site.pages.some((p) => p.id === pageId)) return pageId;
   return site.pages[0]?.id ?? null;
@@ -106,3 +71,6 @@ export function inUseOn(site: Pick<Site, 'sections'>, pageId: string | null): Se
 }
 
 export { chromeContent } from '@livesite/templates/site';
+
+/** A section's drag from a card: its data type, carrying the variant's id (SiteCanvas drops it on a frame). */
+export const VARIANT_DRAG_TYPE = 'application/x-livesite-variant';
