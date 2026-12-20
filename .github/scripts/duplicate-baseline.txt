@@ -46,7 +46,6 @@ livedesign/apps/live/components/canvas/QuickStyleHost.tsx	livesite/apps/live/com
 livedesign/apps/live/components/canvas/QuickStyleSidebarSlot.tsx	livesite/apps/live/components/canvas/QuickStyleSidebarSlot.tsx
 livedesign/apps/live/components/canvas/boxed-element-style.ts	livesite/apps/live/components/canvas/boxed-element-style.ts
 livedesign/apps/live/components/canvas/boxed-shared.ts	livedocuments/apps/editor/components/canvas/boxed-shared.ts	liveknowledge/apps/editor/components/canvas/boxed-shared.ts	livesite/apps/live/components/canvas/boxed-shared.ts
-livedesign/apps/live/components/canvas/canvas-main-style.ts	livesite/apps/live/components/canvas/canvas-main-style.ts
 livedesign/apps/live/components/canvas/canvas-tool-overlays.tsx	livesite/apps/live/components/canvas/canvas-tool-overlays.tsx
 livedesign/apps/live/components/canvas/collab/comment/MentionContext.tsx	livesite/apps/live/components/canvas/collab/comment/MentionContext.tsx
 livedesign/apps/live/components/canvas/draw-double-click.ts	livesite/apps/live/components/canvas/draw-double-click.ts
@@ -159,9 +158,7 @@ livedesign/apps/mcp/eval/bench/tasks/index.d.mts	livediagram/apps/mcp/eval/bench
 livedesign/apps/mcp/src/mcp-test-client.ts	livesite/apps/mcp/src/mcp-test-client.ts
 livedesign/packages/agent-verbs/src/components/index.ts	livesite/packages/agent-verbs/src/components/index.ts
 livedesign/packages/agent-verbs/src/define.ts	livediagram/packages/agent-verbs/src/define.ts	livedocuments/packages/agent-verbs/src/define.ts	liveknowledge/packages/agent-verbs/src/define.ts	liveplanner/packages/agent-verbs/src/define.ts	livesite/packages/agent-verbs/src/define.ts
-livedesign/packages/agent-verbs/src/mcp/index.ts	livesite/packages/agent-verbs/src/mcp/index.ts
 livedesign/packages/agent-verbs/src/pages/index.ts	livesite/packages/agent-verbs/src/pages/index.ts
-livedesign/packages/agent-verbs/src/verbs/shared.ts	livesite/packages/agent-verbs/src/verbs/shared.ts
 livedesign/packages/api-schema/src/cta-sources.ts	livesite/packages/api-schema/src/cta-sources.ts
 livedesign/packages/api-schema/src/design-paths.ts	livesite/packages/api-schema/src/design-paths.ts
 livedesign/packages/api-schema/src/home.ts	livesite/packages/api-schema/src/home.ts
