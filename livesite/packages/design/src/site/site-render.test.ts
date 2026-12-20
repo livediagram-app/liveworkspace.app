@@ -2,6 +2,7 @@
 // (docs/specs/030-site/theme-studio.md "Dark Mode for Visitors").
 import { describe, expect, it } from 'vitest';
 import {
+  bandAccent,
   contrastRatio,
   darkModeCss,
   darkPalette,
@@ -264,5 +265,37 @@ describe('Dark Mode for Visitors', () => {
       defaultSiteTheme(),
     )!;
     expect(off.theme.darkMode).toBeUndefined();
+  });
+});
+
+describe('a band in the text colour', () => {
+  it("draws its buttons in an accent that shows on it, for every preset's palette", () => {
+    for (const preset of THEME_PRESETS) {
+      for (const p of [preset.theme.palette, darkPalette(preset.theme)]) {
+        const v = bandAccent(p);
+        expect(contrastRatio(v['--ls-band-accent']!, p.text)).toBeGreaterThanOrEqual(3);
+        expect(
+          contrastRatio(v['--ls-band-accent-ink']!, v['--ls-band-accent']!),
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('keeps a colourful accent, and swaps one that melts into the band', () => {
+    const p = defaultSiteTheme().palette;
+    expect(
+      bandAccent({
+        ...p,
+        accent: '#111111',
+        text: '#141414',
+        background: '#ffffff',
+        'accent-ink': '#ffffff',
+      }),
+    ).toEqual({
+      '--ls-band-accent': '#ffffff',
+      '--ls-band-accent-ink': '#141414',
+    });
+    const band: SiteNode = { id: 'b', type: 'stack', props: { background: { token: 'text' } } };
+    expect(nodeDecls(band, 'desktop')['--ls-accent']).toBe('var(--ls-band-accent)');
   });
 });

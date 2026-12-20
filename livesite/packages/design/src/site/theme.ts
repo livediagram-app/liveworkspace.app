@@ -164,6 +164,18 @@ export function paletteVariables(p: ThemePalette): Record<string, string> {
     '--ls-accent': p.accent,
     '--ls-accent-ink': p['accent-ink'],
     '--ls-border': mix(p.background, p.text, 0.16),
+    ...bandAccent(p),
+  };
+}
+
+/** The accent a band in the text colour (a dark hero on a light page) draws its buttons, links and eyebrows in: the
+ *  accent where it stands out from the band (3:1, as large text and controls need), else the page's background
+ *  colour with the text colour as its ink, so a primary button never melts into its band. */
+export function bandAccent(p: ThemePalette): Record<string, string> {
+  const shows = contrastRatio(p.accent, p.text) >= 3;
+  return {
+    '--ls-band-accent': shows ? p.accent : p.background,
+    '--ls-band-accent-ink': shows ? p['accent-ink'] : p.text,
   };
 }
 

@@ -135,6 +135,10 @@ editor shows is what publishes (`site/render-page.ts`):
   hyphenate. Words in a row keep their longest part whole
   (`min-width: auto`), so the row's boxes and pictures give way instead. Headings balance their lines, other text
   avoids a lone last word. The type is never shrunk to fit.
+- **A band in the text colour** (a dark hero on a light page) draws its accent (primary buttons, links, eyebrows) in
+  one that shows on it: the theme's accent where it stands 3:1 against the band, else the page's background colour
+  with the text colour as its ink (`bandAccent`, as `--ls-band-accent`), so a dark accent never melts into a dark
+  band.
 - **Dark Mode for Visitors** ([Theme Studio](theme-studio.md)) adds the dark palette's variables
   (`darkModeCss`): inside `@media (prefers-color-scheme: dark)` for Follow System, for every visitor for Always, and
   in the editor only under the frame root's `ls-dark` class, so the frames follow their own light and dark switch,

@@ -157,6 +157,11 @@ function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): 
 function boxDecls(p: NodeProps, bp: Breakpoint, out: Decls, kind: 'box' | 'leaf'): void {
   const bg = colourCss(p.background);
   if (bg) out.background = bg;
+  // A band in the text colour: its accent is one that shows on it (bandAccent).
+  if (p.background && 'token' in p.background && p.background.token === 'text') {
+    out['--ls-accent'] = 'var(--ls-band-accent)';
+    out['--ls-accent-ink'] = 'var(--ls-band-accent-ink)';
+  }
   const fg = colourCss(p.color);
   if (fg) out.color = fg;
   const border = colourCss(p.border);
