@@ -24,7 +24,12 @@ import {
   measureNumber,
   viewMeasureOf,
   metricBoard,
+  planFields,
   planViewMetric,
+  fieldWidgetState,
+  calculatedReaderOf,
+  donePhase,
+  type FieldWidgetKey,
   priorityMatrixModel,
   readPlanViewSettings,
   searchCards,
@@ -40,7 +45,10 @@ import {
   cardRefOrKey,
 } from '@liveplanner/items';
 import { BOARD_WIDGET_INFO } from './board-widget-info';
-import { metricModel } from './metric-tile-model';
+import { metricModel, type MetricModel } from './metric-tile-model';
+import { FIELD_NO_VALUES, fieldMetricModel } from './field-metric-model';
+import { fieldSummaryOf } from './field-widget-stats';
+import { fieldWidgetLabel } from './board-widget-info';
 import { PHASE_COLOURS } from './phase-colours';
 import { PRIORITY_COLOURS } from '@liveplanner/project';
 import { mixHex } from '@liveplanner/project';
@@ -102,6 +110,7 @@ export function planViewArt(el: ShapeElement, data: PlanArtData, surface: Canvas
   };
   const metric = planViewMetric(view);
   if (metric) return inPlanFont(metricArt(metric, input));
+  if (view.startsWith('field:')) return inPlanFont(fieldMetricArt(view as FieldWidgetKey, input));
   switch (view) {
     case 'gantt':
       return inPlanFont(ganttArt(input));
@@ -371,12 +380,42 @@ function cardRows(
 }
 
 // A metric tile: its name, the figure (and its unit), the line under it, and its bars where it has them.
-function metricArt(kind: MetricKind, { rect, p, items, data, title }: ViewArtInput): string {
+function metricArt(kind: MetricKind, input: ViewArtInput): string {
+  const { items, data, title } = input;
   const board = metricBoard(items.values(), data.statusPhases, data.types);
   const model = metricModel(kind, board, data.types, data.now);
-  const parts = [box(rect, { fill: p.surface, stroke: p.border, rx: 12 })];
   // Its own title (a Dashboard slot's name, dashboard-export.ts) in place of its label.
-  const label = titled(BOARD_WIDGET_INFO[kind].label, title);
+  return metricTileArt(model, titled(BOARD_WIDGET_INFO[kind].label, title), input);
+}
+
+// A field metric (docs/specs/026-plan/plan-views.md "Field metrics"): the field widget's measure over every live card,
+// drawn as a metric tile; a field gone reads as the live tile says it.
+function fieldMetricArt(key: FieldWidgetKey, input: ViewArtInput): string {
+  const { items, data, title } = input;
+  const state = fieldWidgetState(key, planFields(data.types, false));
+  if (state.state !== 'ok') {
+    const gone = state.state === 'removed' ? 'This field was removed' : 'This field changed kind';
+    return metricTileArt({ ...FIELD_NO_VALUES, line: gone }, titled('Field', title), input);
+  }
+  const board = metricBoard(items.values(), data.statusPhases, data.types);
+  const read =
+    state.field.def.kind === 'calculated'
+      ? calculatedReaderOf(data.items, data.types, donePhase(data.statusPhases))
+      : undefined;
+  const summary = fieldSummaryOf(state.field, board.items, {
+    setup: board.setup,
+    now: data.now,
+    read,
+  });
+  return metricTileArt(
+    fieldMetricModel(state.view, summary),
+    titled(fieldWidgetLabel(state.field, state.view), title),
+    input,
+  );
+}
+
+function metricTileArt(model: MetricModel, label: string, { rect, p }: ViewArtInput): string {
+  const parts = [box(rect, { fill: p.surface, stroke: p.border, rx: 12 })];
   const inner = rect.width - ART_PAD * 2;
   const compact = rect.height < 110;
   const hero = Math.max(18, Math.min(48, rect.height / (compact ? 2.2 : 3.2)));
@@ -414,6 +453,24 @@ function metricArt(kind: MetricKind, { rect, p, items, data, title }: ViewArtInp
         parts.push(box({ x, y, width: w, height: 8 }, { fill: b.color, rx: 2 }));
         x += w;
       }
+    } else if (visual?.kind === 'columns' && rect.height - (heroY + 36 - rect.y) > 28) {
+      const y = heroY + 34;
+      const max = Math.max(1, ...visual.counts);
+      const w = inner / visual.counts.length;
+      visual.counts.forEach((n, i) => {
+        const h = Math.max(2, (n / max) * 24);
+        parts.push(
+          box(
+            {
+              x: rect.x + ART_PAD + i * w + 1,
+              y: y + 24 - h,
+              width: Math.max(1, w - 2),
+              height: h,
+            },
+            { fill: visual.colors?.[i] ?? p.focus, rx: 2 },
+          ),
+        );
+      });
     } else if (visual?.kind === 'ring' && rect.height - (heroY + 36 - rect.y) > 14) {
       const y = heroY + 34;
       parts.push(

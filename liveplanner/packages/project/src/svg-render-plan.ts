@@ -9,7 +9,7 @@ import {
   normaliseBoardSetup,
   finishedStatuses,
   ITEM_TYPES,
-  planViewMetric,
+  isTileView,
   PLAN_VISUALISATION_LABELS,
   type PlanVisualisation,
   type Item,
@@ -268,7 +268,7 @@ export function svgPlanView(el: Shape, surface: CanvasSurface): string {
   const p = planPalette(surface, ownColours(el));
   const view = el.planView?.view;
   const label =
-    view && !planViewMetric(view) ? PLAN_VISUALISATION_LABELS[view as PlanVisualisation] : 'Metric';
+    view && !isTileView(view) ? PLAN_VISUALISATION_LABELS[view as PlanVisualisation] : 'Metric';
   const size = Math.min(14, Math.max(10, el.height / 4));
   return inFont(
     `<rect x="${r2(el.x)}" y="${r2(el.y)}" width="${r2(el.width)}" height="${r2(el.height)}" rx="10" fill="${p.surface}" stroke="${p.border}" stroke-width="1"/>` +

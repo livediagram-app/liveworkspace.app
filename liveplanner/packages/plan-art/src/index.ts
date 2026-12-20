@@ -13,6 +13,7 @@ export * from './widget-stats';
 export * from './field-widget-stats';
 export * from './widget-suggestions';
 export * from './metric-tile-model';
+export * from './field-metric-model';
 export * from './phase-colours';
 export * from './board-widget-info';
 export * from './form-art';
