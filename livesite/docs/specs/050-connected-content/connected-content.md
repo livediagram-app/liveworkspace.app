@@ -188,11 +188,11 @@ them only.
 
 ## Share roles
 
-| Role        | May                                                                     |
-| ----------- | ----------------------------------------------------------------------- |
-| Editor      | Connect, Change Source, Refresh, Disconnect; the sheet and the Data tab |
-| Participant | See connected sections with their own access; Refresh                   |
-| Viewer      | See connected sections with their own access                            |
+| Role        | May                                                                                |
+| ----------- | ---------------------------------------------------------------------------------- |
+| Editor      | Connect, Change Source, Refresh, Disconnect; the sheet and the Design panel's From |
+| Participant | See connected sections with their own access; Refresh                              |
+| Viewer      | See connected sections with their own access                                       |
 
 ## Not yet
 

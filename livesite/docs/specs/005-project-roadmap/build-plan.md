@@ -59,7 +59,8 @@ at every step. The whole build is one piece of work in logical commits, never "p
 
 - **Step 8** is [Connected content](../050-connected-content/connected-content.md): the Section Library's Connected
   group, Connect Content (a side sheet, a bottom sheet on a phone), connected sections drawn live on the canvas with a
-  Live badge and the Design panel's Data tab, and publishing that reads every source again as the publisher: posts at
+  Live badge and the Design panel's From (Edit in the source app, Refresh, Change Source, Disconnect), Start a Site
+  from a livedesign wireframe through the same reads, and publishing that reads every source again as the publisher: posts at
   `<route>/<slug>` with a feed, docs pages with their tree, search and Previous and Next, forms posted through the
   host to liveplanner, and design pages as pictures. Sources are read with the person's own grant from the index and
   each app's existing reads (`@liveworkspace/connected-content`); no app gained a door, and nothing needed a D1
