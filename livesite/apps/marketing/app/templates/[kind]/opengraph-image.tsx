@@ -22,7 +22,7 @@ export function generateStaticParams() {
 /** The template's Desktop picture as a data URI, for the card's renderer, which reads no files of its own. */
 function pictureUri(id: string): string {
   const file = new URL(
-    `../../../public/${TEMPLATE_SHOTS_DIR}/${templateShotFile(id, 'desktop-640')}`,
+    `../../../public/${TEMPLATE_SHOTS_DIR}/${templateShotFile(id, 'desktop-720')}`,
     import.meta.url,
   );
   return `data:image/jpeg;base64,${readFileSync(file).toString('base64')}`;

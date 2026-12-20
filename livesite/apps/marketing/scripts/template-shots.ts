@@ -1,6 +1,7 @@
 // Takes the site templates' pictures (docs/specs/019-marketing/marketing-site.md "Template pictures"): every site
 // template's home page, built as Start a Site builds it and drawn by the site renderer in the template's own theme and
-// fonts, photographed at Desktop and Phone into public/template-shots/. Run it again whenever a template, a theme
+// fonts, photographed at Desktop 1440 (the editor's Desktop width, with a half-scale 720 copy) and Phone into
+// public/template-shots/. Run it again whenever a template, a theme
 // preset or a section's look changes:
 //
 //   corepack pnpm --filter @livesite/marketing shots
@@ -31,8 +32,8 @@ function homePageHtml(site: Site): string {
 /** Each picture: the page's width in CSS pixels, and how many device pixels to each. */
 const SHOTS: readonly { kind: TemplateShotKind; width: number; scale: number; mobile: boolean }[] =
   [
-    { kind: 'desktop', width: 1280, scale: 1, mobile: false },
-    { kind: 'desktop-640', width: 1280, scale: 0.5, mobile: false },
+    { kind: 'desktop', width: 1440, scale: 1, mobile: false },
+    { kind: 'desktop-720', width: 1440, scale: 0.5, mobile: false },
     { kind: 'phone', width: 402, scale: 1.5, mobile: true },
   ];
 

@@ -142,10 +142,10 @@ export function HeroSearch({ templates }: { templates: readonly HeroTemplate[] }
                   {/* The site's own home page, a photograph: never re-lit. */}
                   <span className="block h-12 w-[4.5rem] shrink-0 overflow-hidden rounded-lg ring-1 ring-slate-900/10">
                     <img
-                      src={templateShot(t.id, 'desktop-640')}
+                      src={templateShot(t.id, 'desktop-720')}
                       alt=""
-                      width={TEMPLATE_SHOT_SIZE['desktop-640'].width}
-                      height={TEMPLATE_SHOT_SIZE['desktop-640'].height}
+                      width={TEMPLATE_SHOT_SIZE['desktop-720'].width}
+                      height={TEMPLATE_SHOT_SIZE['desktop-720'].height}
                       decoding="async"
                       className="h-full w-full object-cover object-top"
                     />

@@ -4,15 +4,15 @@
 
 export const TEMPLATE_SHOTS_DIR = 'template-shots';
 
-/** Desktop at its full 1280, a 640 wide copy of it for small cards, and Phone. */
-export type TemplateShotKind = 'desktop' | 'desktop-640' | 'phone';
+/** Desktop at the editor's 1440, a 720 wide half-scale copy of it for small cards, and Phone. */
+export type TemplateShotKind = 'desktop' | 'desktop-720' | 'phone';
 
 /** Each picture's size in pixels, which every <img> states so nothing shifts as it loads. */
 export const TEMPLATE_SHOT_SIZE: Readonly<
   Record<TemplateShotKind, { width: number; height: number }>
 > = {
-  desktop: { width: 1280, height: 800 },
-  'desktop-640': { width: 640, height: 400 },
+  desktop: { width: 1440, height: 900 },
+  'desktop-720': { width: 720, height: 450 },
   // Phone's 402 by 874 page (iPhone 17) at one and a half times, sharp in the fan's tall cards.
   phone: { width: 603, height: 1311 },
 };
@@ -26,4 +26,4 @@ export const templateShot = (id: string, kind: TemplateShotKind): `/${string}` =
 
 /** The Desktop picture at both widths, for an <img srcSet>: the browser takes the one its card needs. */
 export const templateShotSrcSet = (id: string): string =>
-  `${templateShot(id, 'desktop-640')} 640w, ${templateShot(id, 'desktop')} 1280w`;
+  `${templateShot(id, 'desktop-720')} 720w, ${templateShot(id, 'desktop')} 1440w`;
