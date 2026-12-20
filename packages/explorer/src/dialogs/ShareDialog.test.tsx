@@ -377,6 +377,38 @@ describe('ShareDialog', () => {
     );
   });
 
+  describe('what a pass opens', () => {
+    const scoped = link('s1', { level: 'edit', tabId: null });
+
+    it('offers no tab choice on an item with one tab', async () => {
+      const { calls } = renderDialog({ tabs: [{ id: 't1', name: 'Home' }] }, { links: [scoped] });
+      await screen.findByRole('region', { name: /^Passes/ });
+      expect(screen.queryByRole('combobox', { name: 'Tabs this link opens' })).toBeNull();
+      expect(screen.queryByRole('combobox', { name: 'Tabs this pass opens' })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Create Pass' }));
+      await waitFor(() => expect(calls[0]?.args[0]).toMatchObject({ tabId: null }));
+    });
+
+    it('offers it on an item with two tabs', async () => {
+      renderDialog(
+        {
+          tabs: [
+            { id: 't1', name: 'Home' },
+            { id: 't2', name: 'Pricing' },
+          ],
+        },
+        { links: [scoped] },
+      );
+      const scope = await screen.findByRole('combobox', { name: 'Tabs this link opens' });
+      expect(
+        within(scope)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(['All tabs', 'Home', 'Pricing']);
+      expect(await screen.findByRole('combobox', { name: 'Tabs this pass opens' })).toBeTruthy();
+    });
+  });
+
   it('says a team’s item is open to the team', async () => {
     renderDialog({
       item: {
