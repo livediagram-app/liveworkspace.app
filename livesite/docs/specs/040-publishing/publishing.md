@@ -121,7 +121,6 @@ website ... no editor code in it").
 |                            | A collection route (`/journal/[slug]`) publishes one page per connected item; until connected content fills it, it is left out and the progress says so |            |
 | `/404.html`                | The site's own 404 page, in its theme, with its nav                                                                                                     | revalidate |
 | `/_assets/site.<hash>.css` | The one stylesheet: the Theme's tokens, the sections' styles, the breakpoints                                                                           | immutable  |
-| `/_assets/site.<hash>.js`  | Only when a feature needs it (the phone menu, reveal motion)                                                                                            | immutable  |
 | `/_media/<sha>/...`        | The site's pictures, resized ([Hosting](hosting.md) "Pictures")                                                                                         | immutable  |
 | `/_fonts/<sha>.woff2`      | The Theme's two faces, self-hosted                                                                                                                      | immutable  |
 | `/sitemap.xml`             | Every page, canonical addresses                                                                                                                         | revalidate |
@@ -149,8 +148,8 @@ website ... no editor code in it").
 
 ### SEO and social
 
-Each page's `<head>` has, in this order: charset, viewport, title (`<page title> · <site name>`, the home page the
-site name alone), description, canonical (the site's primary address, [Custom domains](custom-domains.md) "Primary
+Each page's `<head>` has, in this order: charset, viewport, title (the renderer's: `<page title> | <site name>`, the
+home page its title alone), description, canonical (the site's primary address, [Custom domains](custom-domains.md) "Primary
 address"), Open Graph (`og:title`, `og:description`, `og:url`, `og:type`, `og:site_name`, `og:image` with its size,
 `og:locale`), Twitter card (`summary_large_image` with a social picture, else `summary`), the theme colour, the
 favicon links, the preloads, the stylesheet, and the JSON-LD (`WebSite` on every page; `Organization` with the
@@ -194,15 +193,10 @@ shows is what publishes. The build wraps what it draws in the page around it and
 
 ### Script
 
-A published page carries **no** script unless a feature on it needs one, and then one small file:
-
-| Feature                                   | Script                                                                                                                         |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| A nav with more links than fit on a phone | The menu toggle: a `<button aria-expanded aria-controls>` that shows the nav                                                   |
-| Reveal motion from the Theme              | One IntersectionObserver adding a class; nothing at all under `prefers-reduced-motion: reduce`, where everything shows at once |
-
-Everything works without the script: the nav is a plain list of links until the script marks it collapsible, and
-revealed content is visible until the script hides it to reveal it. The budget is 2 KB gzipped for the file.
+A published page carries **no script**. The phone menu is the renderer's `<details>` element and motion is CSS
+under `prefers-reduced-motion: no-preference` ([The site model](../030-site/site-model.md) "Rendering"), so nothing
+needs one. A feature that one day needs script adds one small file, only to the pages that use it, within the
+budget below, and works without it.
 
 ### Budgets
 

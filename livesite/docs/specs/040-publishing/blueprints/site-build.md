@@ -11,12 +11,11 @@ editor: it runs in the api's Durable Object and in Vitest alike.
 | `src/types.ts`       | `BuildInput`, `BuildAssets`, `ImageAsset`, `FontFile`, `BuildFile`, `BuildManifest`, `BuildProblem`, `SiteRenderer` |
 | `src/build.ts`       | `buildSite(input): Promise<BuildResult>`                                                                            |
 | `src/site-of.ts`     | `siteOfTabs(tabs)`: the design's site tab's `Site`, and `publishablePages(site)`                                    |
-| `src/page-shell.ts`  | The document around a rendered page: head, landmarks, skip link, badge, script tag                                  |
+| `src/page-shell.ts`  | The document around a rendered page: head, landmarks, skip link, badge                                              |
 | `src/head.ts`        | Title, description, canonical, Open Graph, Twitter, theme colour, favicon, preloads, JSON-LD                        |
 | `src/pictures.ts`    | `pictureAddresses(site)`, and rewriting the renderer's `<img>` into sized, responsive pictures                      |
 | `src/fonts.ts`       | `fontFaceCss(files)`, and the families a site uses                                                                  |
 | `src/css.ts`         | Merging every page's CSS into one stylesheet, rule by rule, once                                                    |
-| `src/js.ts`          | The optional script, as source text, and when a page needs it                                                       |
 | `src/seo.ts`         | `sitemap.xml`, `robots.txt`, `favicon.svg`                                                                          |
 | `src/checks/*.ts`    | `checkPages` (links, headings, alt text, forms, unsafe links), `brand-names.ts`                                     |
 | `src/speed.ts`       | `measurePage`, `estimateVitals`, ratings and the fix sentences                                                      |
@@ -45,7 +44,7 @@ path), `manifest` (`BuildManifest`), `problems` (`BuildProblem[]`; non-empty mea
 `images` (the `sha`s used), `fonts` (the `sha`s used), `frameOrigins` (connected content), `totalBytes`.
 
 `hash` is the first 10 hex characters of the body's SHA-256 (`crypto.subtle`, so `buildSite` is `async`). The
-stylesheet's and script's names carry it (`site.<hash>.css`).
+stylesheet's name carries it (`site.<hash>.css`).
 
 ## Determinism
 
@@ -94,7 +93,7 @@ A mid-range phone on 4G: `RTT_MS = 150`, `THROUGHPUT_BPS = 1_600_000 / 8` bytes 
 `CPU_SLOWDOWN = 4`. LCP = TTFB + RTT (TLS reuse assumed) + (HTML + CSS + preloaded font + LCP picture at 768 px
 wide, estimated at 0.12 bytes a pixel for AVIF/WebP) / throughput + 50 ms render; CLS = 0 when every picture has a
 size and fonts swap with matching fallbacks, else 0.05 per unsized picture above the fold; INP = 40 ms +
-(script bytes / 1000) ms x `CPU_SLOWDOWN`. Thresholds as the spec's. The numbers are labelled estimates in every
+(script bytes / 1000) ms x `CPU_SLOWDOWN` (40 ms, with no script). Thresholds as the spec's. The numbers are labelled estimates in every
 answer (`estimated: true`).
 
 ## Tests
