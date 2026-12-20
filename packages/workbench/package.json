@@ -52,6 +52,7 @@
     "./components/canvas/CanvasSurfaceContext": "./src/components/canvas/CanvasSurfaceContext.tsx",
     "./components/canvas/CanvasZoomContext": "./src/components/canvas/CanvasZoomContext.tsx",
     "./components/canvas/ContainerHoldOverlay": "./src/components/canvas/ContainerHoldOverlay.tsx",
+    "./components/canvas/DockedSidebar": "./src/components/canvas/DockedSidebar.tsx",
     "./components/canvas/LaserOverlay": "./src/components/canvas/LaserOverlay.tsx",
     "./components/canvas/MarqueeRect": "./src/components/canvas/MarqueeRect.tsx",
     "./components/canvas/MinimapMap": "./src/components/canvas/MinimapMap.tsx",

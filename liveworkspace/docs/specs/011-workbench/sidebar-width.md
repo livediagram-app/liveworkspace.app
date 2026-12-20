@@ -2,7 +2,8 @@
 
 The left sidebars the editors dock down the canvas (Pages mode's **Contents** sidebar in livedocuments and livedesign,
 each product's `docs/specs/007-editor/pages-mode.md` "Contents"; liveknowledge's **page tree**,
-`liveknowledge/docs/specs/030-knowledgebase/knowledgebases-and-pages.md` "The page tree") share one rule for how wide
+`liveknowledge/docs/specs/030-knowledgebase/knowledgebases-and-pages.md` "The page tree"; livesite's **Pages**
+sidebar, `livesite/docs/specs/004-interface-design/site-editor.md` "Pages sidebar", base 248 px) share one rule for how wide
 they are: a default that grows on wide windows, and an edge the person can drag. Each sidebar names its own base
 width; everything else is this page's, in `@liveworkspace/workbench`, so no product keeps a copy.
 
@@ -44,6 +45,16 @@ A fixed width cut long page names off on every window, even where a 1920 px scre
   older build, a hand edit) is clamped on read.
 - Who may resize: everyone who sees the sidebar, Editor, Participant and Viewer alike. It changes only how this
   browser draws the sidebar, never the item, so no share role gates it.
+
+## One docked surface
+
+Every docked sidebar draws through one piece, `DockedSidebar` (`components/canvas/DockedSidebar.tsx`): opaque, flush to
+its side and down to the canvas's foot, its inner top corner rounded, a soft shadow on its inner edge, sliding in from
+its side as it docks (it simply appears under reduced motion). Joined to the corner card above it, it rises to the
+canvas's top and its first band is that card's row, so the two read as one surface: the menu box over a left sidebar,
+the Share card over a right one (livesite's right panel; the corner card's `joinedWidth`, `EditorCornerActions`). It
+mirrors for the right. A row list that nests (livesite's site map) passes `nest` to `useRowReorderDrag`, whose drop on
+a row's middle lands inside it.
 
 ## What stays as it was
 
