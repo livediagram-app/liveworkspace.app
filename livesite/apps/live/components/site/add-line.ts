@@ -1,0 +1,9 @@
+// Where the Add Section line may show (docs/specs/004-interface-design/site-editor.md "Sections"). Pure.
+
+/** The Add Section line shows only over a frame at least this wide on screen: zoomed out past it, its screen-sized pill
+ *  (about 110 px) would cover the whole frame. */
+export const ADD_LINE_MIN_FRAME_PX = 160;
+
+/** Whether a frame `width` CSS pixels wide, drawn at `zoom`, is wide enough on screen for the Add Section line. */
+export const addLineFits = (width: number, zoom: number): boolean =>
+  width * zoom >= ADD_LINE_MIN_FRAME_PX;

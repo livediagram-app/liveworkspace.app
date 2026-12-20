@@ -276,7 +276,9 @@ function PageSettings({
     setRoute(tidy);
   };
   return (
-    <div className="space-y-3 px-3 pb-3 pt-1">
+    // The icon row's own 32 px targets hold 8 px under their icons, so the box keeps a smaller foot than its sides
+    // (the gap under the row reads as the fields' gap).
+    <div className="space-y-3 px-3 pb-2 pt-1">
       <label className="block">
         <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
           Title
@@ -340,14 +342,14 @@ function PageSettings({
           }}
         />
       </label>
-      <div className="flex flex-wrap items-center gap-1">
-        {home ? null : (
-          <Button variant="secondary" size="xs" onClick={() => commit((s) => makeHome(s, page.id))}>
-            <House />
-            Make Home Page
-          </Button>
-        )}
-        <span className="flex-1" />
+      {home ? null : (
+        // Its own line: beside the four icons it wrapped them onto a second, ragged row.
+        <Button variant="secondary" size="xs" onClick={() => commit((s) => makeHome(s, page.id))}>
+          <House />
+          Make Home Page
+        </Button>
+      )}
+      <div className="flex items-center justify-end gap-1">
         <button
           type="button"
           className={ICON_BUTTON}

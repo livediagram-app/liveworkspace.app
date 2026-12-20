@@ -33,7 +33,8 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 
 - Hovering a section draws the **Add Section** line under it (over the header: at the top of the page; over the
   footer: at its end), a dashed line across the frame with an Add Section pill that opens the Section Library aimed
-  at that place.
+  at that place. Leaving the frame puts the line away, and it shows only over a frame at least 160 px wide on
+  screen (`ADD_LINE_MIN_FRAME_PX`): zoomed further out, its screen-sized pill would cover the frame.
 - The selected section has its **toolbar** at its top right corner in the frame it was picked in, with its kind and
   look named beside it: **Move Up**, **Move Down**, **Duplicate**, **Swap Layout**, **Save as Component**,
   **Delete** (with Undo in its toast). A header or footer offers Swap Layout alone.

@@ -26,6 +26,7 @@ import { setSiteEditor, useSiteEditor } from './site-editor-store';
 import { useSite } from './useSite';
 import { SectionToolbar } from './SectionToolbar';
 import { AddSectionLine } from './AddSectionLine';
+import { addLineFits } from './add-line';
 import { useSectionActions } from './useSectionActions';
 import { VARIANT_DRAG_TYPE } from './library/LibraryTile';
 
@@ -237,6 +238,10 @@ function PageRow(props: {
             key={bp}
             className="relative"
             data-site-frame-wrap={bp}
+            // Leaving the frame and its Add Section line puts the line away; inside, the pill stays reachable.
+            onPointerLeave={() => {
+              if (props.hover && props.hover.frame === bp) props.onHover(null);
+            }}
             onDragOver={(e) => {
               if (props.canEdit && e.dataTransfer.types.includes(VARIANT_DRAG_TYPE))
                 e.preventDefault();
@@ -297,7 +302,10 @@ function PageRow(props: {
                 frame={bp}
               />
             ) : null}
-            {props.canEdit && props.hover && props.hover.frame === bp ? (
+            {props.canEdit &&
+            props.hover &&
+            props.hover.frame === bp &&
+            addLineFits(BREAKPOINT_WIDTHS[bp], zoom) ? (
               <AddSectionLine
                 site={site}
                 pageId={pageId}
