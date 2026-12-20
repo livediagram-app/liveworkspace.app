@@ -1,5 +1,5 @@
 // Logos sections (docs/specs/030-site/section-library.md "Logos"): who the studio works with, names set as wordmarks.
-import { SLOTS, grid, row, section, stack, text } from '../section-kit';
+import { SLOTS, divider, grid, row, section, stack, text } from '../section-kit';
 import type { SectionVariant } from '../section-variant';
 import type { ItemContent, SectionContent } from '../section-content';
 
@@ -98,5 +98,111 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
           { tablet: { direction: 'column', align: 'start', gap: 'lg' } },
         ),
       ]),
+  },
+  {
+    id: 'logos.badges',
+    kind: 'logos',
+    label: 'Badges',
+    blurb: 'Names in outlined pills, centred.',
+    build: (c) =>
+      section({ spacing: 'normal', width: 'wide', align: 'center', gap: 'xl' }, [
+        text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
+          color: { token: 'accent' },
+          textAlign: 'center',
+        }),
+        text(SLOTS.heading, c.heading, 'h2', { textAlign: 'center', measure: 26 }),
+        row(
+          { gap: 'sm', align: 'center', justify: 'center', wrap: true },
+          items(c).map((item) =>
+            stack(
+              {
+                gap: 'none',
+                padding: 'md',
+                align: 'center',
+                border: { token: 'muted' },
+                radius: 'pill',
+              },
+              [text(SLOTS.itemTitle, item.title, 'lead', { nowrap: true })],
+              SLOTS.item,
+              { phone: { padding: 'sm' } },
+            ),
+          ),
+          SLOTS.items,
+          { phone: { direction: 'row', gap: 'xs' } },
+        ),
+      ]),
+  },
+  {
+    id: 'logos.list',
+    kind: 'logos',
+    label: 'Ruled List',
+    blurb: 'A heading beside the names in two ruled columns.',
+    build: (c) =>
+      section({ spacing: 'normal', width: 'wide' }, [
+        row(
+          { gap: '4xl', align: 'start' },
+          [
+            stack({ gap: 'md', grow: 2 }, [
+              text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', { color: { token: 'accent' } }),
+              text(SLOTS.heading, c.heading, 'h2', { measure: 18 }),
+            ]),
+            grid(
+              2,
+              { gap: 'lg', grow: 3, phoneLayout: 'two-up' },
+              items(c).map((item) =>
+                stack(
+                  { gap: 'md' },
+                  [
+                    divider(),
+                    text(SLOTS.itemTitle, item.title, 'h3', {}, { phone: { textStyle: 'lead' } }),
+                  ],
+                  SLOTS.item,
+                ),
+              ),
+              SLOTS.items,
+              { phone: { gap: 'md' } },
+            ),
+          ],
+          undefined,
+          { tablet: { direction: 'column', gap: 'xl' } },
+        ),
+      ]),
+  },
+  {
+    id: 'logos.wall',
+    kind: 'logos',
+    label: 'Big Names',
+    blurb: 'The names set large in a run of words.',
+    build: (c) => {
+      const list = items(c);
+      return section({ spacing: 'roomy', width: 'wide', align: 'center', gap: '2xl' }, [
+        text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
+          color: { token: 'accent' },
+          textAlign: 'center',
+        }),
+        text(SLOTS.heading, c.heading, 'h3', { textAlign: 'center', measure: 32 }),
+        row(
+          { gap: '2xl', align: 'center', justify: 'center', wrap: true },
+          // Every other name a shade quieter, so the run reads as names, not one sentence.
+          list.map((item, i) =>
+            stack(
+              { gap: 'none' },
+              [
+                text(
+                  SLOTS.itemTitle,
+                  item.title,
+                  'h1',
+                  { nowrap: true, ...(i % 2 ? { color: { token: 'muted' } } : {}) },
+                  { tablet: { textStyle: 'h2' }, phone: { textStyle: 'h3' } },
+                ),
+              ],
+              SLOTS.item,
+            ),
+          ),
+          SLOTS.items,
+          { tablet: { gap: 'lg' }, phone: { direction: 'row', gap: 'md' } },
+        ),
+      ]);
+    },
   },
 ];

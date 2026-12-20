@@ -5,6 +5,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import {
+  lucideALargeSmall,
   lucideAlignCenterHorizontal,
   lucideAlignCenterVertical,
   lucideAlignLeft,
@@ -58,6 +59,7 @@ import {
   lucideStar,
   lucideStickyNote,
   lucideTable,
+  lucideTag,
   lucideTextAlignCenter,
   lucideTextCursorInput,
   lucideTextQuote,
@@ -133,6 +135,9 @@ const VARIANT_GLYPHS: Readonly<Record<string, Glyph>> = {
   'testimonials.cards': g(lucidePanelsTopLeft),
   'testimonials.single': g(lucideQuote),
   'testimonials.columns': g(lucideColumns2),
+  'testimonials.spotlight': g(lucideMaximize2),
+  'testimonials.centred': g(lucideTextAlignCenter),
+  'testimonials.rows': g(lucideRows2),
   'team.grid': g(lucideUsers),
   'team.list': g(lucideList),
   'team.cards': g(lucidePanelsTopLeft),
@@ -157,6 +162,9 @@ const VARIANT_GLYPHS: Readonly<Record<string, Glyph>> = {
   'logos.row': g(lucideBetweenHorizontalStart),
   'logos.grid': g(lucideGrid3x3),
   'logos.band': g(lucidePanelTop),
+  'logos.badges': g(lucideTag),
+  'logos.list': g(lucideList),
+  'logos.wall': g(lucideALargeSmall),
   'stats.row': g(lucideHash),
   'stats.cards': g(lucidePanelsTopLeft),
   'stats.split': g(lucideColumns2),
