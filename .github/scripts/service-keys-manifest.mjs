@@ -19,9 +19,8 @@ export const APPS = [
   'livesite',
 ];
 
-/** The apps the one MCP runs a package for (liveworkspace/apps/mcp/src/apps.ts): every app but livehuddle, and
- *  livesite until its launch (livesite/docs/specs/016-platform/platform-registration.md "Launch"). */
-export const MCP_APPS = APPS.filter((app) => app !== 'livehuddle' && app !== 'livesite');
+/** The apps the one MCP runs a package for (liveworkspace/apps/mcp/src/apps.ts): every app but livehuddle. */
+export const MCP_APPS = APPS.filter((app) => app !== 'livehuddle');
 
 /** Worker id to its folder. Only Workers that hold a secret are here. */
 export const WORKERS = Object.freeze({

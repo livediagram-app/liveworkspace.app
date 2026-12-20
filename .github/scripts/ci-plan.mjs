@@ -34,8 +34,8 @@ const [TURBO_BIN, ...TURBO] = (process.env.TURBO_CMD ?? 'pnpm dlx turbo@2.11.10'
 // Each group: its folders, its big editor app (sharded), the CLI it packs, and how it checks format.
 // A product forked in-tree before its launch can set `held: true` (docs/ci.md): its suites then run only on its own
 // changes, and none of its Workers deploy. livehuddle launched with Work Tracker #189, and liveknowledge on 2026-11-22
-// (liveknowledge/docs/specs/016-platform/platform-registration.md). livesite is held until its launch card
-// (livesite/docs/specs/016-platform/platform-registration.md "Launch").
+// (liveknowledge/docs/specs/016-platform/platform-registration.md), and livesite with its launch change
+// (livesite/docs/specs/016-platform/platform-registration.md "Launch"). None is held today.
 const GROUPS = [
   {
     group: 'livediagram',
@@ -85,7 +85,6 @@ const GROUPS = [
     editor: '@livesite/live',
     editorDir: 'livesite/apps/live',
     cli: null,
-    held: true,
   },
   {
     group: 'platform',
