@@ -437,8 +437,9 @@ and two reports could land out of order. A read of the rows the caps are enforce
 
 A team's seats are its joined members, never fewer than 3 or more than 200: at checkout, daily from the sweep, and by
 `set_seats` in the mock portal (which the sweep leaves alone for 24 hours). The entitlement reads `seats` from the
-row, so the hot path never asks accounts. `/me` shows a subscribed team's `members` as the `seats` billed, and a Free
-team's from accounts (remembered 30 seconds, one call a read at most, for every team at once).
+row, so the hot path never asks accounts. `/me` shows every team's `members` from accounts (remembered 30 seconds, one call
+a read at most, for every team at once), a subscribed team's beside the `seats` billed so the page can say they are
+catching up; a subscribed team accounts did not answer for shows its `seats`.
 
 ## Local development
 

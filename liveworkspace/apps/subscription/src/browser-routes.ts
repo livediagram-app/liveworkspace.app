@@ -52,27 +52,22 @@ function prices(request: Request, env: Env, url: URL): Response {
 }
 
 /**
- * Each team's members, as `/me` shows them, at the cost of at most ONE call to accounts however many teams. A
- * subscribed team's are the seats its row holds (the sweep keeps them in step daily). Every other team's are its
- * joined members as accounts has them: remembered briefly, else asked for together (`teamsMembers`), so a member who
- * joined a moment ago is counted on the next read. A team accounts did not answer for is absent.
+ * Each team's joined members, as `/me` shows them, at the cost of at most ONE call to accounts however many teams:
+ * remembered briefly, else asked for together (`teamsMembers`), so a member who joined a moment ago is counted on the
+ * next read. A subscribed team's too: its seats are its row's, and its members beside them say when the seats are
+ * catching up (subscription.md "Settings, Subscription"). A team accounts did not answer for is absent.
  */
 async function membersOf(
   env: Env,
   teams: readonly TeamClaim[],
-  subscriptions: ReadonlyMap<OwnerScope, SubscriptionRow>,
   now: number,
 ): Promise<Map<string, number>> {
-  const members = new Map<string, number>();
-  const unsubscribed: string[] = [];
-  for (const team of teams) {
-    const row = subscriptions.get(teamScope(team.id));
-    if (row && isLive(row, now)) members.set(team.id, row.seats);
-    else unsubscribed.push(team.id);
-  }
-  if (unsubscribed.length === 0) return members;
-  for (const [id, count] of await teamsMembers(env, unsubscribed, now)) members.set(id, count);
-  return members;
+  if (teams.length === 0) return new Map();
+  return teamsMembers(
+    env,
+    teams.map((team) => team.id),
+    now,
+  );
 }
 
 /**
@@ -108,7 +103,7 @@ async function me(request: Request, env: Env, url: URL, caller: Caller): Promise
     mediaUsage(env, owners),
   ]);
   const requests = teamRequestsFrom(read.beside);
-  const members = await membersOf(env, teams, read.subscriptions, now);
+  const members = await membersOf(env, teams, now);
   const summary = (owner: OwnerScope, count?: number) =>
     summaryAt(
       owner,
@@ -122,8 +117,11 @@ async function me(request: Request, env: Env, url: URL, caller: Caller): Promise
     personal: summary(personal),
     teams: teams.map((team): TeamSubscription => {
       const owner = teamScope(team.id);
-      // Unknown (no credentials, accounts out of reach, not theirs to be asked for): the fewest a team is.
-      const count = members.get(team.id) ?? TEAM_SEATS_MIN;
+      // Unknown (no credentials, accounts out of reach, not theirs to be asked for): a subscribed team's seats, so it
+      // never says its seats are catching up when nobody knows; else the fewest a team is.
+      const held = read.subscriptions.get(owner);
+      const count =
+        members.get(team.id) ?? (held && isLive(held, now) ? held.seats : TEAM_SEATS_MIN);
       const shown = summary(owner, count);
       // Who asked for Pro for Teams is for the admins of a team still on Free; a member is told only that they
       // themself asked today.
