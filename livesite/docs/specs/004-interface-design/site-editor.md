@@ -22,7 +22,7 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 - The frame is a live render of the page: the same HTML and CSS the published site gets
   ([The site model](../030-site/site-model.md) "Rendering"), in a shadow root so the editor's styles and the site's
   never meet, as tall as the page. Links in it never navigate. Over it, at screen size, a quiet line names the page,
-  its route, the breakpoint and its width ("Home / Desktop 1440").
+  the breakpoint and its width ("Home · Desktop 1440"); the route is in the Pages sidebar.
 - A screen reader reads the page as a region named for it ("Home at Desktop Width"). The page's links, buttons and
   fields take no Tab stop in the frame: Tab moves through the editor.
 - A press selects a node (or, on a section's own space, the section), outlined. A double press on words (a text, a
@@ -125,7 +125,7 @@ Pages button.
 - **Actions in place**, an Editor's, from the row's **More** menu (also a right-click on the row) and keys on the
   focused row: **Page Settings** (Title, Address checked as typed with the reason when it cannot be used, Search
   Description; opens inline under the row; the current page's row has its cog), **Add Page Inside** (a child page,
-  its address under this page's), **Rename** (F2), **Set as Home Page**, **Duplicate Page**, **Show in Navigation** or
+  its address under this page's, starting out of the navigation because the header lists pages in one row), **Rename** (F2), **Set as Home Page**, **Duplicate Page**, **Show in Navigation** or
   **Hide from Navigation**, **Move Up** and **Move Down** (Alt+Up, Alt+Down), **Move Into Page Above** and **Move Out**
   (Alt+Right, Alt+Left), **Delete Page** (Delete; one undo step, the toast's **Undo** brings it back with its
   sections). Moving a page into another, or out, changes its address and its children's with it, so the site map
@@ -153,7 +153,7 @@ Pages button.
 ### Right panel
 
 Down the canvas's right on a desktop, joined to the corner card ("Joined to the corners"), 300 px at the panels' UI
-scale. It holds one of two things:
+scale. It holds one thing at a time:
 
 - **Design**, while something is selected (an Editor's): titled with what is selected ("Heading in Hero", "Hero
   Section"). At its top the **breakpoint switch**, Desktop, Tablet, Phone, the same setting as the toolbar's switch,
@@ -164,6 +164,9 @@ scale. It holds one of two things:
 - **Style**, while it is open from the bottom-right Style button (an Editor's): see [Style](#style) below. Opening
   Style shows it in the panel's place; closing it (its X, Escape, or the Style button again) brings back Design if
   something is still selected.
+- The **Section Library** (Add Section) and **Connect Content** take the panel's place the same way while open. The
+  library stays open after an insert for the next one, with the new section selected; closing it shows that
+  section's Design.
 
 Below Design's switch, only what applies: a section's **Look** (its kind's variants; choosing one swaps the layout,
 words kept); **Words** (text, style with how many places use it, alignment; a button's look and where it goes: a
@@ -206,8 +209,8 @@ A livesite item holds exactly one site, on one tab (Thomas, 2026-12-20: "I don't
 multiple tabs"). The storage keeps the platform's shape (an item holds tabs), but:
 
 - A new site makes one tab. Nothing in livesite adds, duplicates, splits, sets side by side, locks or moves a tab:
-  the tab bar is gone, and the command palette, the MCP, the CLI, automations, Connect File, kits and import offer no
-  tab verb for a site (the MCP's and CLI's refuse with "A livesite site has one tab; its pages are its structure.").
+  the tab bar is gone, side by side is off for good, and the command palette (which has no Import either), the MCP, the
+  CLI, automations (no Add a Tab from a Template), Connect File, kits and import offer no tab verb for a site (the MCP's and CLI's refuse with "A livesite site has one tab; its pages are its structure.").
 - An item that somehow holds several tabs (an import, old data) opens its first site tab; the others stay in the
   item, readable through Export (the item's JSON) and the API, and are never shown or edited. This is the safe path:
   nothing is deleted, and nothing a person cannot see can be changed by mistake.

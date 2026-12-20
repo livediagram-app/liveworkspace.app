@@ -54,10 +54,11 @@ export function AddPageForm({
         onChange={(e) => setTitle(e.currentTarget.value)}
         onKeyDown={(e) => !isComposingKey(e) && e.key === 'Escape' && onDone(null)}
       />
-      <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate font-mono text-xs text-slate-500 dark:text-slate-400">
-          {route}
-        </span>
+      {/* The address it will get, on a line of its own so a child's whole address shows. */}
+      <p className="truncate px-0.5 font-mono text-xs text-slate-500 dark:text-slate-400">
+        {route}
+      </p>
+      <div className="flex items-center justify-end gap-2">
         <Button variant="ghost" size="xs" type="button" onClick={() => onDone(null)}>
           Cancel
         </Button>

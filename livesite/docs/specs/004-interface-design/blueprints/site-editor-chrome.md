@@ -14,7 +14,7 @@ panel joined to the corner card, Style in the bottom-right cluster, and no tab b
 | `styleView`      | Which Fine Tune part Style shows (`'type'`, `'colours'`, `'dark'`, `'shape'`) or null for its home                                                     |
 | `pagesCollapsed` | The sidebar as the rail; read from and written to `localStorage['livesite:pages-sidebar']`                                                             |
 
-The breakpoint is remembered per site in `localStorage['livesite:frame:<design id>']` (`site-frame-memory.ts`),
+The breakpoint is remembered per site in `localStorage['livesite:frame:<design id>']` (`site-frame.ts`, which also holds `switchFrame` and the labels),
 written on every switch and read when the site opens; a phone always opens on Phone.
 
 ## Layout and Fit

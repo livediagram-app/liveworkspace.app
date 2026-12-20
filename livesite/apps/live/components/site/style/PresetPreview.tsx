@@ -2,7 +2,7 @@
 // A Style preset as a live mini preview of this site (docs/specs/030-site/theme-studio.md "Presets"): the home page's
 // header and first section drawn at Desktop in the preset's look, small and still, its name under it. Pressing it
 // applies the preset as one undo step (the toast's Compare and Undo); the one in use is ringed.
-import { memo, useMemo } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   BREAKPOINT_WIDTHS,
   SITE_HEADER,
@@ -36,20 +36,32 @@ export const PresetPreview = memo(function PresetPreview({
 }: {
   cut: { site: Site; pageId: string };
   theme: SiteTheme;
-  // The tile's width on screen, px.
+  // The tile's width on screen before it is measured, px; the preview then fills its tile, as wide as a phone's
+  // sheet makes it.
   width: number;
 }) {
-  const scale = width / DESKTOP;
+  const box = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(width);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => setShown(el.clientWidth || width);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [width]);
+  const scale = shown / DESKTOP;
   const render = useMemo(() => renderEditorPage({ ...cut.site, theme }, cut.pageId), [cut, theme]);
   return (
     <div
+      ref={box}
       aria-hidden
       inert
       data-preset-preview=""
-      className="overflow-hidden"
+      className="w-full overflow-hidden"
       style={{
-        width,
-        height: Math.round(SHOWN_HEIGHT * scale),
+        aspectRatio: `${DESKTOP} / ${SHOWN_HEIGHT}`,
         background: theme.palette.background,
       }}
     >
