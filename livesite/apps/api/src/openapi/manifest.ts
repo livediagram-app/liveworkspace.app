@@ -542,7 +542,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Changesets',
     summary:
-      'Change one tab with a changeset: ordered edit operations or one replace, applied atomically, shown live to everyone with the tab open, credited to you and revertable. Pass the base you read (rev and element fingerprints) to refuse a write over a change made since. A whole-tab replace on a tab id the site lacks creates that tab.',
+      'Change one tab with a changeset: ordered edit operations or one replace, applied atomically, shown live to everyone with the tab open, credited to you and revertable. Pass the base you read (rev and element fingerprints) to refuse a write over a change made since. A site has one tab: a whole-tab replace on a tab id the site lacks is refused with 409 `one_tab`, unless the site has no tab yet, when it creates it.',
     auth: 'guest-or-account',
     tokenUsable: true,
     query: [
