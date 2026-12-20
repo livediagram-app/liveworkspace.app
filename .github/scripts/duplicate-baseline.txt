@@ -28,7 +28,6 @@ livedesign/apps/live/app/design/[id]/useEditorState.ts	livesite/apps/live/app/de
 livedesign/apps/live/app/design/[id]/useTakeOfflineInPlace.ts	livesite/apps/live/app/design/[id]/useTakeOfflineInPlace.ts
 livedesign/apps/live/app/embed/workbench/useWorkspaceNavigation.ts	livesite/apps/live/app/embed/workbench/useWorkspaceNavigation.ts
 livedesign/apps/live/app/get-started/page.tsx	livesite/apps/live/app/get-started/page.tsx
-livedesign/apps/live/app/new/StartFirstScreen.tsx	livesite/apps/live/app/new/StartFirstScreen.tsx
 livedesign/apps/live/app/new/layout.tsx	livesite/apps/live/app/new/layout.tsx
 livedesign/apps/live/app/new/new-design-settings.ts	livesite/apps/live/app/new/new-design-settings.ts
 livedesign/apps/live/app/sign-in/page.tsx	livesite/apps/live/app/sign-in/page.tsx
@@ -61,17 +60,14 @@ livedesign/apps/live/components/canvas/useWhiteboardPenGesture.ts	livesite/apps/
 livedesign/apps/live/components/canvas/view-readers.tsx	livesite/apps/live/components/canvas/view-readers.tsx
 livedesign/apps/live/components/canvas/whiteboard/PenWidthIcon.tsx	livesite/apps/live/components/canvas/whiteboard/PenWidthIcon.tsx
 livedesign/apps/live/components/canvas/whiteboard/dock-flyouts.tsx	livesite/apps/live/components/canvas/whiteboard/dock-flyouts.tsx
-livedesign/apps/live/components/chrome/DesignTrashedCard.tsx	livesite/apps/live/components/chrome/DesignTrashedCard.tsx
 livedesign/apps/live/components/chrome/EllipsisMenuButton.tsx	livesite/apps/live/components/chrome/EllipsisMenuButton.tsx
 livedesign/apps/live/components/chrome/ModifierHintBanner.tsx	livesite/apps/live/components/chrome/ModifierHintBanner.tsx
-livedesign/apps/live/components/chrome/NotFound.tsx	livesite/apps/live/components/chrome/NotFound.tsx
 livedesign/apps/live/components/chrome/OpeningScreen.tsx	livesite/apps/live/components/chrome/OpeningScreen.tsx
 livedesign/apps/live/components/chrome/editor-mode/editor-mode-context.tsx	livesite/apps/live/components/chrome/editor-mode/editor-mode-context.tsx
 livedesign/apps/live/components/colour/useThemeColours.ts	livesite/apps/live/components/colour/useThemeColours.ts
 livedesign/apps/live/components/connect/useConnectStart.tsx	livesite/apps/live/components/connect/useConnectStart.tsx
 livedesign/apps/live/components/dialogs/CollaboratorsHost.tsx	livesite/apps/live/components/dialogs/CollaboratorsHost.tsx
 livedesign/apps/live/components/dialogs/ConversionHandoff.tsx	livesite/apps/live/components/dialogs/ConversionHandoff.tsx
-livedesign/apps/live/components/dialogs/SharePasswordGate.tsx	livesite/apps/live/components/dialogs/SharePasswordGate.tsx
 livedesign/apps/live/components/dialogs/settings/settings-icons.tsx	livesite/apps/live/components/dialogs/settings/settings-icons.tsx
 livedesign/apps/live/components/palette/bar-categories.tsx	livesite/apps/live/components/palette/bar-categories.tsx
 livedesign/apps/live/components/palette/strip-rail-items.tsx	livesite/apps/live/components/palette/strip-rail-items.tsx
