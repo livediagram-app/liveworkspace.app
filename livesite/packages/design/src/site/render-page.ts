@@ -53,7 +53,9 @@ export function rootOpenTag(theme: SiteTheme, extraClass = '', lang = 'en-GB'): 
 /** Dark Mode for Visitors (docs/specs/030-site/theme-studio.md): the dark palette's variables over the root's own. A
  *  published page follows the visitor's system (`prefers-color-scheme`) or is always dark; an editor frame draws it
  *  only while its root has DARK_CLASS, whatever the editor's own scheme. Empty when the theme's dark mode is off. The
- *  root's light variables are inline, so these are `!important` to win over them. */
+ *  root's light variables are inline, so these are `!important` to win over them. A published page's build hoists that
+ *  inline style into a class rule that is `!important` too (site-build's hoist), so the published rules are written
+ *  `html .ls-site`: one step more specific than the hoisted class, they win wherever it lands in the sheet. */
 export function darkModeCss(theme: SiteTheme, options: { editor?: boolean } = {}): string {
   const mode = theme.darkMode ?? 'off';
   if (mode === 'off') return '';
@@ -61,8 +63,9 @@ export function darkModeCss(theme: SiteTheme, options: { editor?: boolean } = {}
     .map(([k, v]) => `${k}:${v}!important`)
     .join(';')};color-scheme:dark`;
   if (options.editor) return `.${ROOT_CLASS}.${DARK_CLASS}{${decls}}`;
-  if (mode === 'always') return `.${ROOT_CLASS}{${decls}}`;
-  return `.${ROOT_CLASS}{color-scheme:light dark}@media (prefers-color-scheme: dark){.${ROOT_CLASS}{${decls}}}`;
+  const published = `html .${ROOT_CLASS}`;
+  if (mode === 'always') return `${published}{${decls}}`;
+  return `.${ROOT_CLASS}{color-scheme:light dark}@media (prefers-color-scheme: dark){${published}{${decls}}}`;
 }
 
 /** The rules every page of `site` shares (base, text styles and the dark palette). */

@@ -5,6 +5,7 @@ import { buildSite } from './build';
 import { byteLength } from './hash';
 import { scanTags } from './html';
 import { bakeryInput } from './testing/build-input';
+import { bakerySite } from './testing/fixture-site';
 
 /** The CSS a page links: the site sheet and its own. */
 const linkedCss = (files: readonly { path: string; body: string }[], html: string) =>
@@ -49,5 +50,26 @@ describe('with the real renderer', () => {
     // The 404 page marks no navigation link as the current page.
     expect(files.find((f) => f.path === '404.html')!.body).not.toContain('aria-current');
     expect(css).toContain('font-display:swap');
+  });
+
+  // Dark Mode for Visitors on a published page (theme-studio.md): the build hoists the root's inline light palette
+  // into a class rule marked !important, so the dark rule must outrank it by specificity, not by order. A published
+  // Follow System site stayed light in a dark browser while its dark rule read `.ls-site`.
+  it('lets the dark palette win over the hoisted light one', async () => {
+    const site = bakerySite();
+    const dark = { ...site, theme: { ...site.theme, darkMode: 'system' as const } };
+    const { files } = await buildSite(
+      bakeryInput({ render: (s, pageId) => renderSitePage(s, pageId) }, dark),
+    );
+    const home = files.find((f) => f.path === 'index.html')!.body;
+    const css = linkedCss(files, home);
+    const rootClass = /<div class="(ls-i[0-9a-f]+) ls-site"/.exec(home)?.[1];
+    expect(rootClass).toBeTruthy();
+    // The hoisted light palette: one class, !important.
+    expect(css).toMatch(new RegExp(`\\.${rootClass}\\{--ls-background:#[0-9a-f]+ !important`));
+    // The dark palette: under the media query, on `html .ls-site` (one class and one type, so it outranks one class).
+    expect(css).toMatch(
+      /@media \(prefers-color-scheme: ?dark\)\{html \.ls-site\{--ls-background:#[0-9a-f]+!important/,
+    );
   });
 });

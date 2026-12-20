@@ -194,7 +194,7 @@ describe('Dark Mode for Visitors', () => {
   it('follows the visitor’s system on a published page', () => {
     const css = darkModeCss({ ...light, darkMode: 'system' });
     expect(css).toMatch(
-      /^\.ls-site\{color-scheme:light dark\}@media \(prefers-color-scheme: dark\)\{\.ls-site\{/,
+      /^\.ls-site\{color-scheme:light dark\}@media \(prefers-color-scheme: dark\)\{html \.ls-site\{/,
     );
     expect(css).toContain(`--ls-background:${darkPalette(light).background}!important`);
     expect(css).toContain('color-scheme:dark');
@@ -203,7 +203,7 @@ describe('Dark Mode for Visitors', () => {
   it('is dark for everyone when always', () => {
     const css = darkModeCss({ ...light, darkMode: 'always' });
     expect(css).not.toContain('@media');
-    expect(css.startsWith('.ls-site{--ls-background:')).toBe(true);
+    expect(css.startsWith('html .ls-site{--ls-background:')).toBe(true);
   });
 
   it('is drawn in an editor frame only under the dark class, never by the editor’s own scheme', () => {
