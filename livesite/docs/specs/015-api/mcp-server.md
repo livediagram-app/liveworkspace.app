@@ -16,11 +16,11 @@ mints. No new authorization model; an OAuth front door onto the existing token.
 Let a person connect livesite to whatever AI tool they already drive (Claude
 desktop/web, Claude Code, any MCP client) and, from inside that tool:
 
-1. **Find and view** the designs they already have: search by name, get back a
-   link to open in the editor **and an inline image** of the design.
-2. **Create** a new design from a request, e.g. point the AI at a codebase and
-   have it draw a logo for it or wireframe its screens.
-3. **Edit** an existing design: full rework of a tab, or a small adjustment.
+1. **Find and view** the sites they already have: search by name, get back a
+   link to open in the editor **and an inline image** of the site's pages.
+2. **Create** a new site from a request, e.g. point the AI at a business's notes and
+   have it lay out the site's pages at Desktop, Tablet and Phone.
+3. **Edit** an existing site: full rework of a tab, or a small adjustment.
 
 **The calling LLM does the thinking; the MCP is only the bridge.** This is the
 load-bearing decision. livesite runs no model of its own (the in-editor
@@ -225,7 +225,7 @@ browser. The api reports the one MCP as its `oauthIssuer` (`OAUTH_ISSUER` in `ap
 
 ## 4. Tools
 
-Seventeen tools: fifteen for designs and their gallery, one for pages ([§4.9d](#49d-the-pages-tools)) and one for components
+Seventeen tools: fifteen for sites and their gallery, one for pages ([§4.9d](#49d-the-pages-tools)) and one for components
 ([§4.9e](#49e-the-components-tool)). The search/view capability is two tools (find, then read); create,
 add_tab, and update are separate because their inputs and intent differ;
 list_templates exposes the template catalogue ([§4.5](#45-list_templates)), search_icons the icon catalogue
@@ -333,9 +333,9 @@ rather than taken silently as the Default scheme. The MCP:
 
 **Where a new tab's first page sits.** `create_design`'s description names the starting templates and gives each
 one's first page as a rectangle on the canvas, so a host that loads that one tool alone can place `elements` without a
-read: the page is centred on (0, 0), `blank-logo` a 1024 x 1024 artboard from (-512, -512), and a wireframe screen
-framed as its device: `blank-wireframe-phone` 423 x 876 from (-211.5, -438), `blank-wireframe-tablet`,
-`blank-wireframe-laptop`, `blank-wireframe-browser` and `blank-wireframe-watch` likewise. The numbers are typed into the description (building the templates when a Worker starts would cost its first request) and a test (`first-page.test.ts` in `packages/agent-verbs`) builds each named template and holds the numbers to its first page, so a template's change fails it.
+read: the page is centred on (0, 0), a wireframe page framed as the device of its breakpoint:
+`blank-wireframe-browser` (Desktop) 1442 x 953 from (-721, -476.5), `blank-wireframe-tablet` (Tablet),
+`blank-wireframe-phone` (Phone) and `blank-wireframe-laptop` likewise. The numbers are typed into the description (building the templates when a Worker starts would cost its first request) and a test (`first-page.test.ts` in `packages/agent-verbs`) builds each named template and holds the numbers to its first page, so a template's change fails it.
 
 ### 4.3a `add_tab`
 
@@ -420,7 +420,7 @@ No input. Returns the categories plus one row per template:
 `kind` and pass it as `template` on `create_design` / `add_tab`. Deliberately
 metadata-only (no elements): the scaffold materialises server-side on create,
 so the model never has to re-emit (or accidentally mangle) a curated layout.
-The recommended flow for "make me a logo"-style asks: `list_templates`
+The recommended flow for "make me a site for my bakery"-style asks: `list_templates`
 → create with `template` → `update_design` (`ops`) to fill in real content.
 
 A `template` that names no kind is refused before anything is written, offering the kinds it most likely meant first:
@@ -623,8 +623,8 @@ checked, on every element path (`freehand-points.ts`), and an ops update giving 
 `MAX_FREEHAND_POINTS`, or not number pairs) are refused naming the element. The format says that any box may carry a small `rotation`.
 
 **Found by search.** A client that searches tools by text finds a tool by its name, description and schema, and
-ranks long ones down or leaves the largest out. So `create_design` leads with what it makes (pages of logos, wireframes
-and photos among them, and how to start one), `change_pages` says it is for those pages, and the single-`tab` alias
+ranks long ones down or leaves the largest out. So `create_design` leads with what it makes (a site of wireframe
+pages at Desktop, Tablet and Phone, and how to start one), `change_pages` says it is for those pages, and the single-`tab` alias
 is checked against the tab shape by the tool rather than repeating that shape (the whole element format) in the
 schema: the definition halved, from about 41 KB to 21 KB, the size of `update_design` and `add_tab`.
 
@@ -635,9 +635,9 @@ so a position read from a result is not sent back off by it.
 
 ### 4.8 `share_design`
 
-Create a shareable link so anyone with the URL can open a design without
-signing in: the verb that turns "the AI made a logo" into "the AI made a
-logo and here's a link to send the team." Wraps `POST /api/designs/<id>/share`
+Create a shareable link so anyone with the URL can open a site without
+signing in: the verb that turns "the AI laid out the site" into "the AI laid out
+the site and here's a link to send the team." Wraps `POST /api/designs/<id>/share`
 ([Share password](../013-workspace/share-password.md)): `{ designId, role?, expiry? }` → the public URL
 (`/design/shared?s=<code>`), the granted role, and the expiry. `role` is
 `view`, `participate` or `edit` ([Share roles](../013-workspace/share-roles.md)) and defaults to
@@ -718,14 +718,14 @@ Pages are named by id, place (`2`) or name. The tool goes through one api route
 `packages/agent-verbs/src/pages/`) and the editor's own page edits, and reach open editors at once.
 
 - **`change_pages`** (destructive, as it deletes and replaces page content): up to 50 page changes in order,
-  `add` `{ kind, size, orientation, name, background, layout, at }` (logo, wireframe or photo), `set`
+  `add` `{ kind, device, size, orientation, name, background, layout, at }` (a wireframe page), `set`
   `{ page, name, size, orientation, background, locked }`, `layout` `{ page, layout }`, `move` `{ page, to }`,
   `duplicate` `{ page }`, `delete` `{ page }` and `apply_background_to_all` `{ page }` (every other page of its kind
   takes its background), written as one edit; a refusal writes nothing and names the
   change. The answer lists each page with its rectangle on the canvas, where `update_design` puts elements.
   An `add` with a `layout`, or a `layout` change, takes `text` by slot (`title`, `subtitle`, `bullets`, `body`), and
-  each page the call laid out answers its `texts` (`{ ref, slot, text }`), so a set of screens or a logo with real
-  words is made in two calls (`create_design`, then `change_pages`) and touched up by ref in a third if need be
+  each page the call laid out answers its `texts` (`{ ref, slot, text }`), so a site's pages with real
+  words are made in two calls (`create_design`, then `change_pages`) and touched up by ref in a third if need be
   ([Pages for agents](../024-agents/pages-for-agents.md) "Text slots", "A laid-out page's texts").
 - **Reading**: `read_design` with `view: "pages"` lists the pages, the elements on each and the layouts on
   offer.
@@ -965,6 +965,27 @@ actually acts on.
 Pointing at a tool is fine too ("check list_templates first"): the flag is
 discouraging tool use, not encouraging it.
 
+### 4.15a Words: a site
+
+Every text an agent reads (the server instructions, each tool's title and description, every parameter's and
+output field's description, refusals and hints) calls the item a **site** and describes the site model the tools
+work on: a site's tabs hold its pages, wireframe pages framed as the device of a breakpoint (Desktop a browser,
+Tablet a tablet, Phone a phone), in the tab's theme, built from elements and components. What livesite cut (logo,
+photo and 3D model pages, slides) is never offered. A site's routes, its sections from the Section Library, its
+Theme Studio theme, connected content and Publish are the editor's: no tool reads or writes them yet, and the
+instructions say so rather than describe them as tools.
+
+The contract keeps the fork's noun: tool **names** (`create_design`, `find_designs`, `read_design`), the `designId`
+parameter, JSON fields (`{ design }`, `archived: "design"`) and the api's `/api/designs` paths. The package does not
+rename its tools to `*_site`: the one MCP is the only place it is served, and it renames them at fold time
+(`create_design` is `create_site`, liveworkspace/docs/specs/021-mcp/mcp.md "Names by what they make"), rewriting every
+old name inside a text to its new one, so an agent there reads `create_site` throughout. Renaming in the package too
+would change the verb-parity table, the CLI's tool-name hints, the one MCP's `core` table and every test that names a
+tool, for names no client sees. `@livesite/agent-verbs`' `AGENT_PRODUCT` carries `word: 'site'` and
+`words: 'sites'`, so the shared tools (Archived, threads, rules, tab folders, the interactive view) say site.
+`apps/mcp/src/site-words.test.ts` lists the tools and fails on "design" or "document" as the item in any text an
+agent reads.
+
 ### 4.16 Registry listing
 
 > The listing is now liveworkspace's one MCP's (its `server.json` in the liveworkspace folder, published by the root `mcp-registry.yml`), at
@@ -1065,8 +1086,8 @@ helpers are `@liveworkspace/mcp-kit`'s, the same for every product, so each find
 **Listing copy** (for the submission form):
 
 - **Server name:** livesite
-- **One-liner:** Make logos, wireframes, photo edits and 3D models on livesite from a chat.
-- **Description:** livesite is a free design tool for logos, wireframes, mock-ups and photo edits, live for everyone on a design. Connect it and Claude can find your designs, read a page as text or a picture, make a design or a page from a template or a description, change its elements and components, answer comment threads, share a link and tidy your library. Every change appears live for anyone with the design open.
+- **One-liner:** Build and edit websites on livesite from a chat.
+- **Description:** livesite is a website builder: a site's pages, one per route, laid out at Desktop, Tablet and Phone in a theme, live for everyone on the site. Connect it and Claude can find your sites, read a page as text or a picture, make a site or a page from a template or a description, change its elements and components, answer comment threads, share a link and tidy your library. Every change appears live for anyone with the site open.
 - **Categories:** Design; Productivity
 - **Server URL:** `https://mcp.liveworkspace.app/mcp`
 - **Documentation:** `https://www.livesite.app/help/account-and-data/connect-ai-mcp/`
@@ -1076,10 +1097,10 @@ helpers are `@liveworkspace/mcp-kit`'s, the same for every product, so each find
 - **Slug:** `livesite` (permanent once published)
 - **Allowed link URIs:** `https://www.livesite.app`
 - **Use cases:**
-  - Sketch a wireframe or a mock-up from a description.
-  - Make a logo or a social image from a template.
-  - Read a design and change it as asked.
-  - Go through a design's comment threads and act on them.
+  - Lay out a site's pages from a description.
+  - Start a site from a whole-site template and fill in its words.
+  - Read a site and change it as asked.
+  - Go through a site's comment threads and act on them.
 - **Before connecting:** a free liveworkspace account (sign-in is required; guests can't connect).
 - **Reads and writes:** both. Reads: find, read, and list templates, icons, images, threads and the Trash. Writes:
   create, add tabs and pages, change pages and components (some destructive), update (destructive), share, rename, delete to the Trash (destructive), archive (destructive), restore, comment threads, upload or delete gallery images. A read-only connection (a switch on the approval page) is refused every write by the api.

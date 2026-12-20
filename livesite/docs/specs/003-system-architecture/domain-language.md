@@ -95,7 +95,7 @@ The words for the elements a page is built from ([The card](../009-elements/card
 
 ## Agents
 
-The words for a program working on designs for a person ([Agents](../024-agents/README.md)).
+The words for a program working on sites for a person ([Agents](../024-agents/README.md)).
 
 | Term               | Means                                                                                                   | Never called                            |
 | ------------------ | ------------------------------------------------------------------------------------------------------- | --------------------------------------- |
@@ -112,6 +112,10 @@ The words for a program working on designs for a person ([Agents](../024-agents/
   **display identity**.
 - An **element op** (`ElementOp`) stays the room's unit; an edit operation is the agent's, and compiles into them.
 - A CLI **command** and an MCP **tool** are the two front doors to one **verb** (`tab.view`, `element.set`).
+- What an agent reads says **Site** too: the CLI's resource is `site` (`livesite site ls`, `design` and `doc` kept as
+  aliases), and every tool text, hint and refusal names a site. The MCP tools keep the fork's names
+  (`create_design`, `designId`), which the one MCP serves as `create_site`
+  ([MCP server](../015-api/mcp-server.md#415a-words-a-site)).
 
 ## Colours
 
