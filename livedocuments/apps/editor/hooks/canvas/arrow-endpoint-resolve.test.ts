@@ -106,3 +106,31 @@ describe('resolveArrowEndpointDrag over a shape body', () => {
     expect(over(middle(source)).endpoint).toMatchObject({ kind: 'free' });
   });
 });
+// docs/specs/008-canvas/snap-override.md: Cmd / Ctrl leaves a dragged free end exactly at the pointer, the 45° lock
+// included.
+describe('resolveArrowEndpointDrag with Cmd / Ctrl held', () => {
+  const free: ArrowElement = {
+    id: 'free',
+    type: 'arrow',
+    from: { kind: 'free', x: 0, y: 0 },
+    to: { kind: 'free', x: 200, y: 10 },
+  };
+  const drag = (noSnap: boolean) =>
+    resolveArrowEndpointDrag({
+      cursor: { x: 200, y: 10 },
+      elements: [free],
+      arrowId: 'free',
+      end: 'to',
+      noSnap,
+      guidesOn: true,
+      pages: null,
+    }).endpoint;
+
+  it('locks a near-level end to the 45° step without it', () => {
+    expect(drag(false)).toMatchObject({ kind: 'free', y: 0 });
+  });
+
+  it('leaves the end where the pointer is with it', () => {
+    expect(drag(true)).toEqual({ kind: 'free', x: 200, y: 10 });
+  });
+});
