@@ -38,9 +38,11 @@ whether it turns), `DEFAULT_DEVICE` per breakpoint (Desktop, iPad Pro 11", iPhon
   keeps a lane (an Editor on a window 1200 px and wider), else the open panel's left edge, else 24 px. The zoom is
   `min(1, room / frame width)` and the frame is centred in the room, its line `topClearance` under the top.
 - `section()` brings a section into view in the one frame, the same insets kept.
-- A change of width (`setFrame` from the selector, `switchFrame` from 1, 2 and 3) renders the new frame, then either
-  brings the selected section into view or fits; it is wrapped in `performance.mark`/`measure` as
-  `livesite:switch-frame`. `switchFrame(bp)` does nothing when the device shown is already in `bp`.
+- A change of size (`setFrame` from the selector, `switchFrame` from 1, 2 and 3) renders the new frame, then fits
+  it (`SiteCanvas`, an effect keyed on the frame's `width x height`); it is wrapped in `performance.mark`/`measure`
+  as `livesite:switch-frame`. `switchFrame(bp)` does nothing when the device shown is already in `bp`.
+- `section()` glides the offset there (`glideOffset`, 240 ms, eased in and out, stopped by any other move of the
+  view, at once under reduced motion), so a press on a section in the Pages sidebar scrolls smoothly.
 
 ## The pieces
 
@@ -54,6 +56,9 @@ whether it turns), `DEFAULT_DEVICE` per breakpoint (Desktop, iPad Pro 11", iPhon
 | `SiteRightPanel`          | `components/site/chrome/SiteRightPanel.tsx`: the right `DockedSidebar` holding `SiteDesignPanel`'s body or `StylePanel`                                                                                                                                                                                                           |
 | `StylePanel`              | `components/site/style/StylePanel.tsx` (home: presets, Keep chips, Fine Tune rows), `PresetPreview.tsx`, `FineTuneRow.tsx`; the Theme Studio sections are reused as they are                                                                                                                                                      |
 | `DeviceSelector`          | `components/site/DeviceSelector.tsx`: the workbench `PaletteDropdown` (the selection mode's control) at the toolbar's far left; options banded by breakpoint (`groupLabels`, `groupDetails`), each with its size as `detail`; its `footer` Portrait and Landscape (`Orientation`) or Custom's Width and Height (`CustomSize`)     |
+| `StepSlider`              | `components/site/design/NodeControls.tsx`: a size from named steps as a range input over the steps' indexes; `aria-valuetext` and the readout are the step's name and its px at the breakpoint (`spacePx`, `sectionSpacingPx`)                                                                                                    |
+| `PageSettingsPopover`     | `components/site/pages/PageSettingsPopover.tsx`: `PageSettingsForm` in the workbench `PortalMenu` (`surface="control"`, a dialog) anchored to the row's More button; a `PhoneDrawer` on a phone                                                                                                                                   |
+| Describe                  | `SiteToolbar`'s trailing group: its own button (registered in the bar's `buttons` map as `describe`, `data-category-bar-button`) left of Preview Dark, opening the Describe a New One category's flyout                                                                                                                           |
 | `EditingLine`             | `components/site/design/EditingLine.tsx`: the Design panel's first line, `role="status"`: the breakpoint's chip, its words, Reset to Desktop                                                                                                                                                                                      |
 | Galleries                 | `components/site/bar/site-galleries.ts` (`SITE_GALLERIES`, `CONNECTED_GALLERY`, `galleryOfKind`), `site-bar-categories.tsx` (the bar's categories, each a gallery), `SectionGallery.tsx` (the workbench `createPreviewGalleryTab` over `PaletteCategoryBrowser`, kinds down the side, a card per layout), `SectionThumb.tsx`      |
 | `SiteChromeControls`      | The sidebar's foot: Publish line, Learn, Tools, Settings, Feedback, the bell and Light and Dark (the tab bar's `ChromeControls`); `spread` lays every control, the pair's two included (`data-chrome-pair` as `contents`), 32 px square and evenly apart                                                                          |
