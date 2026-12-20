@@ -194,6 +194,18 @@ function isRetiredTabWindow(category: string, action: string, type: string | nul
   );
 }
 
+// The tab verbs (removed 2026-12-20, livesite/docs/specs/015-api/mcp-server.md "4.3a No add_tab or change_tabs" and
+// cli.md): a site has one tab, so the MCP's Add Tab and Change Tabs and the CLI's tab add, tab rename, tab folder and
+// tab rm went.
+const TAB_VERBS = new Set([
+  'Mcp|Used|AddTab',
+  'Mcp|Used|ChangeTabs',
+  'Cli|Used|TabAdd',
+  'Cli|Used|TabRename',
+  'Cli|Used|TabFolder',
+  'Cli|Used|TabRm',
+]);
+
 // The Highlighter tile (removed, docs/specs/008-canvas/highlighter.md "Not in the palette"): with no tile to arm it,
 // there is no next stroke to set, so its colour and width settings are no longer sent. Restyling a selected highlight
 // keeps the Quick Style panel's own tokens.
@@ -231,6 +243,7 @@ function isRetiredSiteSetting(category: string, action: string, type: string | n
 
 export function isRetiredEvent(category: string, action: string, type: string | null): boolean {
   if (isRetiredSiteSetting(category, action, type)) return true;
+  if (TAB_VERBS.has(`${category}|${action}|${type ?? ''}`)) return true;
   if (category === 'UI' && HIGHLIGHTER_SETTINGS_UI.has(`${action}|${type ?? ''}`)) return true;
   if (category === 'UI' && TECHNOLOGY_CATEGORY_UI.has(`${action}|${type ?? ''}`)) return true;
   if (isRetiredExplorerEvent(category, action, type)) return true;

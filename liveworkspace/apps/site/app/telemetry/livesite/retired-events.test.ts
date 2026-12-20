@@ -165,6 +165,16 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('Error', 'Client', 'Render.Canvas.TypeError')).toBe(false);
   });
 
+  it('retires the tab verbs of the MCP and the CLI, not the reading ones', () => {
+    expect(isRetiredEvent('Mcp', 'Used', 'AddTab')).toBe(true);
+    expect(isRetiredEvent('Mcp', 'Used', 'ChangeTabs')).toBe(true);
+    for (const verb of ['TabAdd', 'TabRename', 'TabFolder', 'TabRm']) {
+      expect(isRetiredEvent('Cli', 'Used', verb)).toBe(true);
+    }
+    expect(isRetiredEvent('Cli', 'Used', 'TabView')).toBe(false);
+    expect(isRetiredEvent('Mcp', 'Used', 'CreateDesign')).toBe(false);
+  });
+
   it('retires the Tab Window, its tour and its help article, not the other tours', () => {
     expect(isRetiredEvent('Element', 'Added', 'TabWindow')).toBe(true);
     expect(isRetiredEvent('Element', 'Changed', 'TabWindowTab')).toBe(true);
