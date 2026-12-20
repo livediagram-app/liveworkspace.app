@@ -26,9 +26,9 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles('working-with-pages')}
 >
 
-Every tab in <Per livedesign="livedesign" livedocuments="livedocuments" /> is a row of **pages**, made for building finished work. Instead of an endless canvas you work on pages, sheets laid out in a row, each one a picture you build up and then export.
+Every tab in <Per livedesign="livedesign" livesite="livesite" livedocuments="livedocuments" /> is a row of **pages**, made for building finished work. Instead of an endless canvas you work on pages, sheets laid out in a row, each one a picture you build up and then export.
 
-Pages build finished work such as <Per livedesign="a logo, a set of app screens, or an edited photo" livedocuments="a poster, a one-pager, a set of social posts, an article or a short deck" />.<ForApps app="livedocuments"> Each one is a picture you build up and then export or present.</ForApps>
+Pages build finished work such as <Per livedesign="a logo, a set of app screens, or an edited photo" livesite="the pages of a website, a set of app screens or a landing page" livedocuments="a poster, a one-pager, a set of social posts, an article or a short deck" />.<ForApps app="livedocuments"> Each one is a picture you build up and then export or present.</ForApps>
 
 ## Kinds of Page
 
@@ -96,7 +96,7 @@ Open a tab whose content does not fit on its first page (an imported tab, say), 
   <DocumentsPagesScene />
 </Figure>
 
-- **Add a page** with the **+** after the last page. It adds another page like the last one, of the tab's kind, and a new page can **carry over the background** of the page before it (its colour, gradient or picture, and its pattern), so a series keeps its look. It is the new page's own from then on. A tab holds up to <Per livedesign="600" all="100" /> pages.
+- **Add a page** with the **+** after the last page. It adds another page like the last one, of the tab's kind, and a new page can **carry over the background** of the page before it (its colour, gradient or picture, and its pattern), so a series keeps its look. It is the new page's own from then on. A tab holds up to <Per livedesign="600" livesite="600" all="100" /> pages.
 - **Each page's label** sits above its top-left corner: its name when it has one (in darker type, so a row of pages reads by name), then its size, then its kind. **Press the label** to fit that page to the screen.
 - **Reorder the pages** by dragging a row in [Contents](#contents), or with **Move page left** and **Move page right** in a page's cog panel. The page moves with everything on it. The label itself does not drag.
 
@@ -172,9 +172,9 @@ To change it for a tab, press the cog at the foot of **Contents** and switch **S
 
 A page's title bar, above its top-right corner, holds the buttons you reach for most, so you rarely need its panel.
 
-On <Per livedesign="a wireframe page" livedocuments="an infographic or slide page" />, the buttons sit together on one small card, in groups with a thin line between them, so the bar reads at a glance: how the page looks first (<Per livedesign={<><strong>Frame</strong>, <strong>Layout</strong> and <strong>Background</strong>; a logo or photo page's own tools</>} livedocuments={<><strong>Style</strong>, <strong>Layout</strong> and <strong>Background</strong></>} all={<><strong>Layout</strong>, <strong>Background</strong> and the like</>} />), then <ForApps app="livedocuments">tools (**Notes** on a slide, **Tidy**), then </ForApps>the page itself, its **padlock** and its **cog**, last at the corner. The label beside the card shows the page's name, when it has one, in darker type than its size and kind.
+On <Per livedesign="a wireframe page" livesite="a wireframe page" livedocuments="an infographic or slide page" />, the buttons sit together on one small card, in groups with a thin line between them, so the bar reads at a glance: how the page looks first (<Per livedesign={<><strong>Frame</strong>, <strong>Layout</strong> and <strong>Background</strong>; a logo or photo page's own tools</>} livesite={<><strong>Frame</strong>, <strong>Layout</strong> and <strong>Background</strong></>} livedocuments={<><strong>Style</strong>, <strong>Layout</strong> and <strong>Background</strong></>} all={<><strong>Layout</strong>, <strong>Background</strong> and the like</>} />), then <ForApps app="livedocuments">tools (**Notes** on a slide, **Tidy**), then </ForApps>the page itself, its **padlock** and its **cog**, last at the corner. The label beside the card shows the page's name, when it has one, in darker type than its size and kind.
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
 
 - **Frame** opens the page's device, its orientation, the frame's look and its system bars in a popover (hover it to see the device, **Frame: iPhone**, say). See [Wireframe Pages](/help/pages/wireframe-pages/).
 
@@ -187,11 +187,11 @@ On <Per livedesign="a wireframe page" livedocuments="an infographic or slide pag
 
 </AppNote>
 
-- **Layout** opens the page's layouts in a popover: press a category, hover a layout to preview it on the page, press it to place it. It is there on every <ForApps app="livedesign">wireframe </ForApps>page, empty or not, and placing a layout replaces what is on the page at once (one **Undo** brings it back). <Per livedesign={<>See <a href="/help/pages/wireframe-pages/">Wireframe Pages</a>.</>} livedocuments={<>A slide page offers the <a href="/help/pages/slide-pages/#slide-layouts">slide layouts</a>. See <a href="/help/pages/infographic-layouts/">Infographic Layouts</a>.</>} all="" />
+- **Layout** opens the page's layouts in a popover: press a category, hover a layout to preview it on the page, press it to place it. It is there on every <ForApps app="livedesign,livesite">wireframe </ForApps>page, empty or not, and placing a layout replaces what is on the page at once (one **Undo** brings it back). <Per livedesign={<>See <a href="/help/pages/wireframe-pages/">Wireframe Pages</a>.</>} livesite={<>See <a href="/help/pages/wireframe-pages/">Wireframe Pages</a>.</>} livedocuments={<>A slide page offers the <a href="/help/pages/slide-pages/#slide-layouts">slide layouts</a>. See <a href="/help/pages/infographic-layouts/">Infographic Layouts</a>.</>} all="" />
 - **Background** opens the page's backgrounds and patterns in a popover, with the same hover previews as the panel (see [Backgrounds and Patterns](#backgrounds-and-patterns)). It stays open for another pick.
 - The **padlock** locks the page ([Locking a Page](#locking-a-page)), and the **cog** opens the page panel.
 
-While the page is wide enough on screen, each button shows its name beside its icon; zoom out and they drop to their icons (hover one for its name). On a phone the bar is simpler: <Per livedesign={<>a wireframe page's <strong>Appearance</strong> holds Frame, Layout and Background (pick one and it opens as a sheet from the bottom of the screen)</>} livedocuments={<><strong>Appearance</strong> holds Style, Layout, Background and an article's Text (pick one and it opens as a sheet from the bottom of the screen), then Notes on a slide, then the cog</>} all={<><strong>Appearance</strong> holds the page's look (pick one and it opens as a sheet from the bottom of the screen)</>} />. A phone shows no Tidy and no padlock (lock or unlock a page from the cog's sheet), and no page label (the page's name is in Contents and in the cog's sheet). A locked page shows no Layout<ForApps app="livedocuments">, Tidy</ForApps> or Background button. Only Editors see these buttons: Participants and Viewers see the pages without them.
+While the page is wide enough on screen, each button shows its name beside its icon; zoom out and they drop to their icons (hover one for its name). On a phone the bar is simpler: <Per livedesign={<>a wireframe page's <strong>Appearance</strong> holds Frame, Layout and Background (pick one and it opens as a sheet from the bottom of the screen)</>} livesite={<>a wireframe page's <strong>Appearance</strong> holds Frame, Layout and Background (pick one and it opens as a sheet from the bottom of the screen)</>} livedocuments={<><strong>Appearance</strong> holds Style, Layout, Background and an article's Text (pick one and it opens as a sheet from the bottom of the screen), then Notes on a slide, then the cog</>} all={<><strong>Appearance</strong> holds the page's look (pick one and it opens as a sheet from the bottom of the screen)</>} />. A phone shows no Tidy and no padlock (lock or unlock a page from the cog's sheet), and no page label (the page's name is in Contents and in the cog's sheet). A locked page shows no Layout<ForApps app="livedocuments">, Tidy</ForApps> or Background button. Only Editors see these buttons: Participants and Viewers see the pages without them.
 
 <AppNote app="livedesign">
 
@@ -230,7 +230,7 @@ Press the cog above a page's top-right corner to open its panel, which opens bes
 Along the bottom are the page's actions.
 
 <Figure
-  app="livedesign"
+  app="livedesign,livesite"
   caption="A blank page's panel beside its page: the name and the orientation, then the page actions."
 >
   <DesignPagePanelScene />

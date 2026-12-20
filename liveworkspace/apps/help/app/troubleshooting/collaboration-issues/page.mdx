@@ -17,23 +17,45 @@ export const metadata = helpMetadata({
 
 Real-time collaboration in <AppName /> works through a per-<Noun /> room: everyone editing the same <Noun /> connects to it over a live connection, and that room relays cursors, who is selecting what, which <TabWord /> people are on, and edits as they happen. When something is not coming through, it is almost always the connection to that room rather than your data. Work through the checks below.
 
-<Figure app="livediagram,all" caption="When the room is connected, everyone in the work sees each other's cursors and selections live.">
+<Figure
+  app="livediagram,all"
+  caption="When the room is connected, everyone in the work sees each other's cursors and selections live."
+>
   <LiveCursors />
 </Figure>
 
-<Figure app="livedesign" caption="When the room is connected, everyone in the design sees each other's cursors on its pages live.">
+<Figure
+  app="livedesign"
+  caption="When the room is connected, everyone in the design sees each other's cursors on its pages live."
+>
   <DesignLiveCursors />
 </Figure>
 
-<Figure app="livedocuments" caption="When collaboration works, you see each other's cursors and selections live.">
+<Figure
+  app="livesite"
+  caption="When the room is connected, everyone in the site sees each other's cursors on its pages live."
+>
+  <DesignLiveCursors />
+</Figure>
+
+<Figure
+  app="livedocuments"
+  caption="When collaboration works, you see each other's cursors and selections live."
+>
   <DocumentPresence />
 </Figure>
 
-<Figure app="liveplanner" caption="When the room is connected, everyone on the plan sees each other's cursors and selections live.">
+<Figure
+  app="liveplanner"
+  caption="When the room is connected, everyone on the plan sees each other's cursors and selections live."
+>
   <PlannerLiveCursors />
 </Figure>
 
-<Figure app="livehuddle" caption="Everyone in a Space at once: Aria and Jae's cursors as they build, Mara walking in, and their faces on the Virtual Office tab.">
+<Figure
+  app="livehuddle"
+  caption="Everyone in a Space at once: Aria and Jae's cursors as they build, Mara walking in, and their faces on the Virtual Office tab."
+>
   <SpacePresence />
 </Figure>
 
@@ -54,13 +76,40 @@ Real-time collaboration in <AppName /> works through a per-<Noun /> room: everyo
 
 <NotFor app="liveknowledge">
 
-<ForApps app="livehuddle">A legacy Viewer link (livehuddle no longer makes new ones) only looks. </ForApps>A Participant link can <Per livediagram="add stickies, text and pictures, write on elements, move and recolour stickies, comment and vote" livedesign="comment, add stickies, text and pictures, write on any element and move stickies and pictures" livedocuments="edit text and comment" liveplanner="add and move cards, edit their fields, write in Sheet cells, comment and vote" livehuddle="walk, talk and react" all="take part" />, but cannot <Per livediagram="move or restyle anything else, or delete what someone else added" livedesign="move or restyle anything else, or delete what someone else added" livedocuments="add, move, restyle or delete anything" liveplanner="change a board's columns or settings, format a Sheet, or add or delete tabs" livehuddle="add, write or move anything" all="do everything an Editor link can" />.<ForApps app="livedesign"> A change it may not make is put back as soon as it is sent.</ForApps>
+<ForApps app="livehuddle">
+  A legacy Viewer link (livehuddle no longer makes new ones) only looks.{' '}
+</ForApps>
+A Participant link can
+<Per
+  livediagram="add stickies, text and pictures, write on elements, move and recolour stickies, comment and vote"
+  livedesign="comment, add stickies, text and pictures, write on any element and move stickies and pictures"
+  livesite="comment, add stickies, text and pictures, write on any element and move stickies and pictures"
+  livedocuments="edit text and comment"
+  liveplanner="add and move cards, edit their fields, write in Sheet cells, comment and vote"
+  livehuddle="walk, talk and react"
+  all="take part"
+/>
+, but cannot
+<Per
+  livediagram="move or restyle anything else, or delete what someone else added"
+  livedesign="move or restyle anything else, or delete what someone else added"
+  livesite="move or restyle anything else, or delete what someone else added"
+  livedocuments="add, move, restyle or delete anything"
+  liveplanner="change a board's columns or settings, format a Sheet, or add or delete tabs"
+  livehuddle="add, write or move anything"
+  all="do everything an Editor link can"
+/>
+.
+<ForApps app="livedesign,livesite">
+  {' '}
+  A change it may not make is put back as soon as it is sent.
+</ForApps>
 
 </NotFor>
 
 <NotFor app="liveplanner,liveknowledge">
 
-To free a lock yourself, right-click the element and choose their Release row in the **In use** menu (see [freeing an element someone left selected](/help/collaboration/live-presence/#freeing-an-element-someone-left-selected)). <Per livediagram="The facilitator can do this, or any Editor while nobody is facilitating" livehuddle="The facilitator can do this, or any Editor while nobody is facilitating" livedesign="Any Editor can do this" livedocuments="Any Editor can do this" all="Any Editor can do this, or, while someone is facilitating, the facilitator" />.
+To free a lock yourself, right-click the element and choose their Release row in the **In use** menu (see [freeing an element someone left selected](/help/collaboration/live-presence/#freeing-an-element-someone-left-selected)). <Per livediagram="The facilitator can do this, or any Editor while nobody is facilitating" livehuddle="The facilitator can do this, or any Editor while nobody is facilitating" livedesign="Any Editor can do this" livesite="Any Editor can do this" livedocuments="Any Editor can do this" all="Any Editor can do this, or, while someone is facilitating, the facilitator" />.
 
 </NotFor>
 
@@ -74,7 +123,7 @@ To free a lock yourself, right-click the element and choose their Release row in
 
 1. **Try a different browser or device** to separate a local issue from a <Noun /> one. See [browser compatibility](/help/troubleshooting/browser-compatibility/).
 2. **Disable extensions** that might interfere with live connections, then retry in an incognito window.
-3. **Confirm the <Noun /> loads at all.** If it will not even open, start with the "will not load" article for your app.<NotFor app="liveknowledge"> See <Per livediagram={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livedocuments={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livehuddle={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livedesign={<a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a>} liveplanner={<a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a>} all={<><a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>, <a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a> or <a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a></>} />.</NotFor>
+3. **Confirm the <Noun /> loads at all.** If it will not even open, start with the "will not load" article for your app.<NotFor app="liveknowledge"> See <Per livediagram={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livedocuments={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livehuddle={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livedesign={<a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a>} livesite={<a href="/help/troubleshooting/design-not-loading/">A Site Will Not Load</a>} liveplanner={<a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a>} all={<><a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>, <a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a> or <a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a></>} />.</NotFor>
 
 Your changes are saved independently of the live room, so a presence hiccup does not lose work. If a save does fail, a message at the bottom of the screen says so; see [My Changes Are Missing](/help/troubleshooting/missing-changes/). If collaboration still will not come through, [contact us](/help/contact/) with the <Noun /> URL and what each person sees.
 

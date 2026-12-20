@@ -12,10 +12,18 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="account-and-data/connect-ai-mcp" title="Connect an AI Tool (MCP)" description="Drive your work from Claude or any MCP client. A signed-in-only feature for advanced users." categoryTitle="Account and Data" categorySlug="account-and-data" subArticles={getSubArticles("connect-ai-mcp")}>
 
-<Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" all="Every liveworkspace app" /> works with liveworkspace's one [MCP](https://modelcontextprotocol.io) server, so you can
-connect an AI tool you already use, like Claude, once, and then find, view, create, and edit your
-<Noun plural /> from inside that tool. The same connection reaches your other liveworkspace apps too.
-The result is saved to your account.
+<Per
+  livediagram="livediagram"
+  liveplanner="liveplanner"
+  livedocuments="livedocuments"
+  livedesign="livedesign"
+  livesite="From launch, livesite"
+  all="Every liveworkspace app"
+/>
+works with liveworkspace's one [MCP](https://modelcontextprotocol.io) server, so you can connect an
+AI tool you already use, like Claude, once, and then find, view, create, and edit your
+<Noun plural /> from inside that tool. The same connection reaches your other liveworkspace apps
+too. The result is saved to your account.
 
 <AppNote app="livediagram">
   Point the AI at a codebase and ask for a control-flow diagram, or ask it to tweak an existing one.
@@ -28,6 +36,11 @@ The result is saved to your account.
 
 <AppNote app="livedesign">
   Ask it for a set of app screens, a logo to start from, or a tweak to an existing page.
+</AppNote>
+
+<AppNote app="livesite">
+  livesite joins the one MCP server and the liveworkspace CLI when it launches. Until then, an AI
+  tool you connect reaches your work in the other liveworkspace apps, not your sites.
 </AppNote>
 
 <AppNote app="liveplanner">
@@ -83,6 +96,17 @@ In your AI tool, add a connector (an MCP server) pointing at **`https://mcp.live
   width="narrow"
 >
   <McpConsent product="livedesign" noun="design" />
+</Figure>
+
+</AppNote>
+
+<AppNote app="livesite">
+
+<Figure
+  caption="The approval page: who made the tool and where the access goes, the apps it can use, an optional Read-only access switch, then Connect."
+  width="narrow"
+>
+  <McpConsent product="livesite" noun="site" />
 </Figure>
 
 </AppNote>
@@ -193,7 +217,7 @@ Beyond plain boxes and arrows, the AI can fill in **sticky notes** (in the stick
 
 </NotFor>
 
-Your AI tool may also surface <Per livediagram={<>a few ready-made <strong>prompts</strong> ("Diagram this", "Flowchart from steps" and "Show my canvas") as quick actions</>} liveplanner={<>a few ready-made <strong>prompts</strong> ("Plan this", "Board from tasks" and "Show my plan") as quick actions</>} livedocuments={<>a ready-made <strong>prompt</strong> ("Show my document") as a quick action</>} livedesign={<>a ready-made <strong>prompt</strong> ("Show my design") as a quick action</>} all={<>ready-made <strong>prompts</strong> (such as "Show my canvas" or "Show my plan") as quick actions</>} />, so you don't have to know the tool names.
+Your AI tool may also surface <Per livediagram={<>a few ready-made <strong>prompts</strong> ("Diagram this", "Flowchart from steps" and "Show my canvas") as quick actions</>} liveplanner={<>a few ready-made <strong>prompts</strong> ("Plan this", "Board from tasks" and "Show my plan") as quick actions</>} livedocuments={<>a ready-made <strong>prompt</strong> ("Show my document") as a quick action</>} livedesign={<>a ready-made <strong>prompt</strong> ("Show my design") as a quick action</>} livesite={<>a ready-made <strong>prompt</strong> ("Show my site") as a quick action</>} all={<>ready-made <strong>prompts</strong> (such as "Show my canvas" or "Show my plan") as quick actions</>} />, so you don't have to know the tool names.
 
 <AppNote app="livediagram">
 
@@ -226,9 +250,9 @@ With a **Read-only access** connection, or on a canvas you can only view or take
 
 </AppNote>
 
-<AppNote app="livedocuments,livedesign">
+<AppNote app="livedocuments,livedesign,livesite">
 
-Creating, changing or reading a <Noun /> shows one page at a time: flip pages with the arrows in its header (or Page Up and Page Down), pan and zoom, and click an element to open it in the editor. The view is read-only: nothing you do in it changes the <Noun />. The view uses your own connection, never a share link, and draws only the page you are on, so a long flow of pages stays quick.<ForApps app="livedesign"> Big photos are left out of the view rather than slowing it down.</ForApps>
+Creating, changing or reading a <Noun /> shows one page at a time: flip pages with the arrows in its header (or Page Up and Page Down), pan and zoom, and click an element to open it in the editor. The view is read-only: nothing you do in it changes the <Noun />. The view uses your own connection, never a share link, and draws only the page you are on, so a long flow of pages stays quick.<ForApps app="livedesign,livesite"> Big photos are left out of the view rather than slowing it down.</ForApps>
 
 </AppNote>
 
@@ -254,9 +278,11 @@ The picture of the tab in the chat stays too, so the answer still makes sense in
 
 The AI does the thinking; <AppName /> validates, saves and shows what it produces. The MCP server runs no AI model of its own.
 
-<AppNote app="livediagram,livedocuments,livedesign">
+<AppNote app="livediagram,livedocuments,livedesign,livesite">
 
-<AppName /> also lays out what it produces. New <Noun plural /> an AI creates land at the root of **My Work** (or your default folder, if you set one), each with a **Made by AI** badge; the **Made by AI** filter lists them all, wherever you file them.
+<AppName /> also lays out what it produces. New <Noun plural /> an AI creates land at the root of
+**My Work** (or your default folder, if you set one), each with a **Made by AI** badge; the **Made
+by AI** filter lists them all, wherever you file them.
 
 </AppNote>
 

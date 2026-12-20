@@ -24,7 +24,7 @@ When a <Per livediagram="diagram" all="tab" /> gets messy, you usually want one 
 
 <ForApps app="livedesign,livedocuments">
 
-To <Per livedesign="tidy a drawing on a logo page" livedocuments="straighten a single infographic or slide page" /> instead, use the page's own **Tidy** button: see <Per livedesign={<a href="/help/pages/logo-pages/">Logo Pages</a>} livedocuments={<a href="/help/pages/working-with-pages/">Working with Pages</a>} all={<><a href="/help/pages/logo-pages/">Logo Pages</a> or <a href="/help/pages/working-with-pages/">Working with Pages</a></>} />.
+To <Per livedesign="tidy a drawing on a logo page" livesite="tidy one wireframe page" livedocuments="straighten a single infographic or slide page" /> instead, use the page's own **Tidy** button: see <Per livedesign={<a href="/help/pages/logo-pages/">Logo Pages</a>} livesite={<a href="/help/pages/wireframe-pages/">Wireframe Pages</a>} livedocuments={<a href="/help/pages/working-with-pages/">Working with Pages</a>} all={<><a href="/help/pages/logo-pages/">Logo Pages</a> or <a href="/help/pages/working-with-pages/">Working with Pages</a></>} />.
 
 </ForApps>
 
@@ -35,7 +35,8 @@ To <Per livedesign="tidy a drawing on a logo page" livedocuments="straighten a s
   moves far.
 </AppNote>
 
-<Figure app="livediagram"
+<Figure
+  app="livediagram"
   caption="The Cleanup tools take a scattered, mis-sized jumble and turn it into a neat, aligned layout."
 >
   <CleanupBeforeAfter />
@@ -95,7 +96,10 @@ You can also open the [command palette](/help/search-panel/the-search-panel/comm
   **Actions**.
 </AppNote>
 
-<Figure app="livediagram,livedesign,liveplanner,all" caption="Typing layout in the command palette lists the tidiers under Actions.">
+<Figure
+  app="livediagram,livedesign,liveplanner,all,livesite"
+  caption="Typing layout in the command palette lists the tidiers under Actions."
+>
   <SearchCommandPalette />
 </Figure>
 
@@ -103,7 +107,10 @@ You can also open the [command palette](/help/search-panel/the-search-panel/comm
   <DocumentsSearchCommandPalette />
 </Figure>
 
-<Figure app="livehuddle" caption="Type &quot;layout&quot; in Search to run Auto-align to Grid without opening a menu.">
+<Figure
+  app="livehuddle"
+  caption='Type "layout" in Search to run Auto-align to Grid without opening a menu.'
+>
   <HuddleSearchCommandPalette />
 </Figure>
 
@@ -123,7 +130,7 @@ Anything on a [locked layer](/help/canvas/layers-visibility-and-locking/) stays 
 
 <NotFor app="livehuddle">
 
-Neither tool will trash your work. Each one is tried before <Per livediagram="it's offered" all="it runs" />, and one that would change nothing<Per livediagram=", cover a shape, or pull shapes out of their lanes is greyed out with the reason. Run one from the command palette and the same check applies: nothing moves, and a short notice says why" livedesign=" or cover a shape leaves everything where it is, with a short notice saying why" livedocuments=", cover a shape, or pull shapes out of their lanes or frames leaves everything where it is, with a short notice saying why" all=" or cover a shape leaves everything where it is, with a short notice saying why" />. See [When a style isn't offered](/help/tools/layout-cleanup/auto-layout/#when-a-style-isn-t-offered).
+Neither tool will trash your work. Each one is tried before <Per livediagram="it's offered" all="it runs" />, and one that would change nothing<Per livediagram=", cover a shape, or pull shapes out of their lanes is greyed out with the reason. Run one from the command palette and the same check applies: nothing moves, and a short notice says why" livedesign=" or cover a shape leaves everything where it is, with a short notice saying why" livesite=" or cover a shape leaves everything where it is, with a short notice saying why" livedocuments=", cover a shape, or pull shapes out of their lanes or frames leaves everything where it is, with a short notice saying why" all=" or cover a shape leaves everything where it is, with a short notice saying why" />. See [When a style isn't offered](/help/tools/layout-cleanup/auto-layout/#when-a-style-isn-t-offered).
 
 </NotFor>
 

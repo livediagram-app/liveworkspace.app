@@ -21,10 +21,9 @@ export const metadata = helpMetadata({
   categorySlug="user-interface"
 >
 
-
 <NotFor app="liveplanner">
 
-The **zoom controls** sit at the end of the cluster in the bottom-right corner of the canvas, after Undo and Redo<Per livedesign={<>, the page navigator, <strong>Contents</strong> and <strong>Collaborate</strong>, and the <strong>Theme &amp; canvas</strong> button</>} livediagram={<>, the session tools, <strong>Collaborate</strong>, and the strip of <strong>Tidy</strong> (in Diagram mode), Layers and the <strong>Theme &amp; Canvas</strong> button</>} livedocuments={<>, the page navigator, <strong>Contents</strong> and <strong>Collaborate</strong></>} all="" />, and govern how close you are to what is on it. <Per livedocuments="A tab's row of pages" all="The infinite canvas" /> can hold far more than one screenful, so zoom is how you move between the detail and the big picture.
+The **zoom controls** sit at the end of the cluster in the bottom-right corner of the canvas, after Undo and Redo<Per livedesign={<>, the page navigator, <strong>Contents</strong> and <strong>Collaborate</strong>, and the <strong>Theme &amp; canvas</strong> button</>} livesite={<>, the page navigator, <strong>Contents</strong> and <strong>Collaborate</strong>, and the <strong>Theme &amp; canvas</strong> button</>} livediagram={<>, the session tools, <strong>Collaborate</strong>, and the strip of <strong>Tidy</strong> (in Diagram mode), Layers and the <strong>Theme &amp; Canvas</strong> button</>} livedocuments={<>, the page navigator, <strong>Contents</strong> and <strong>Collaborate</strong></>} all="" />, and govern how close you are to what is on it. <Per livedocuments="A tab's row of pages" all="The infinite canvas" /> can hold far more than one screenful, so zoom is how you move between the detail and the big picture.
 
 </NotFor>
 
@@ -42,7 +41,7 @@ The **zoom controls** sit at the end of the cluster in the bottom-right corner o
 </Figure>
 
 <Figure
-  app="livedesign"
+  app="livedesign,livesite"
   caption="The zoom card: step out, the current level, step in, with the preset popover open above."
 >
   <DesignZoomControls />
@@ -67,12 +66,12 @@ The **zoom controls** sit at the end of the cluster in the bottom-right corner o
 </Figure>
 
 <AppNote app="livehuddle">
-  On a computer the zoom buttons are one round **view dial**: **up** zooms in and **down** zooms
-  out (hold to keep going), **left** and **right** turn the [3D view](/help/selection-modes/avatar-mode/3d-view/)'s
-  camera a quarter turn, and its middle shows the zoom. While you walk, zoom and a pinch work about
-  your character, and **Fit** brings you back to 180% with your character in the middle instead of
-  framing the whole tab. On a phone the cluster keeps its buttons, with **Turn Left** and **Turn
-  Right**.
+  On a computer the zoom buttons are one round **view dial**: **up** zooms in and **down** zooms out
+  (hold to keep going), **left** and **right** turn the [3D
+  view](/help/selection-modes/avatar-mode/3d-view/)'s camera a quarter turn, and its middle shows
+  the zoom. While you walk, zoom and a pinch work about your character, and **Fit** brings you back
+  to 180% with your character in the middle instead of framing the whole tab. On a phone the cluster
+  keeps its buttons, with **Turn Left** and **Turn Right**.
 </AppNote>
 
 ## The controls
@@ -81,7 +80,7 @@ The **zoom controls** sit at the end of the cluster in the bottom-right corner o
 
 <NotFor app="liveplanner">
 
-- **The percentage button**: shows the current level. **Click it to fit**: it frames <Per livedesign="the page nearest the middle of the screen" livedocuments="the page you are nearest" livediagram="the whole canvas in view at once" livehuddle="the whole canvas in view at once" all="what you are working on" />, the quickest way to get your bearings after panning around. **Hover it** for a popover of preset levels (25%, 50%, 75%, 100%, 125% and 150%, plus **Fit to screen**) and pick one to jump straight there (100% is true size).<ForApps app="livedesign"> With the keyboard, `Enter` fits and the arrow keys open the presets.</ForApps>
+- **The percentage button**: shows the current level. **Click it to fit**: it frames <Per livedesign="the page nearest the middle of the screen" livesite="the page nearest the middle of the screen" livedocuments="the page you are nearest" livediagram="the whole canvas in view at once" livehuddle="the whole canvas in view at once" all="what you are working on" />, the quickest way to get your bearings after panning around. **Hover it** for a popover of preset levels (25%, 50%, 75%, 100%, 125% and 150%, plus **Fit to screen**) and pick one to jump straight there (100% is true size).<ForApps app="livedesign,livesite"> With the keyboard, `Enter` fits and the arrow keys open the presets.</ForApps>
 
 </NotFor>
 
@@ -123,14 +122,14 @@ Zoom runs from 10% to 500%.
 
 <NotFor app="liveplanner">
 
-| Keys                     | Does                                                                                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `⌘+` / `⌘-`              | Zoom in / out                                                                                                                        |
-| `⌘0`                     | Reset the zoom to 100%                                                                                                               |
-| `⇧1`                     | <Per livedesign="Frame the page nearest the middle" livedocuments="Frame the page nearest the middle" all="Zoom to fit everything on the tab" /> |
-| `⌘` + scroll, or a pinch | Zoom in or out                                                                                                                       |
+| Keys                     | Does                                                                                                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `⌘+` / `⌘-`              | Zoom in / out                                                                                                                                                                                 |
+| `⌘0`                     | Reset the zoom to 100%                                                                                                                                                                        |
+| `⇧1`                     | <Per livedesign="Frame the page nearest the middle" livesite="Frame the page nearest the middle" livedocuments="Frame the page nearest the middle" all="Zoom to fit everything on the tab" /> |
+| `⌘` + scroll, or a pinch | Zoom in or out                                                                                                                                                                                |
 
-`⌘` is Ctrl on Windows and Linux. A plain two-finger scroll pans rather than zooms, and so do `Space` + drag and a middle-button drag.<ForApps app="livedesign,livediagram,livedocuments"> So does the [Hand tool](/help/selection-modes/hand/).</ForApps><ForApps app="livehuddle"> So does a one-finger drag on a touch screen.</ForApps>
+`⌘` is Ctrl on Windows and Linux. A plain two-finger scroll pans rather than zooms, and so do `Space` + drag and a middle-button drag.<ForApps app="livedesign,livediagram,livedocuments,livesite"> So does the [Hand tool](/help/selection-modes/hand/).</ForApps><ForApps app="livehuddle"> So does a one-finger drag on a touch screen.</ForApps>
 
 Zoom never changes the <Noun />, so it works on a view-only link too. See [Pan and Zoom](/help/canvas/the-canvas/pan-and-zoom/).
 
@@ -154,7 +153,7 @@ On a phone the zoom buttons and the percentage are dropped to save space: pinch 
 
 <NotFor app="livehuddle">
 
-In [Zen mode](/help/tools/zen-mode/) everything else hides but the zoom controls stay, joined by an **Exit zen mode** button.<ForApps app="livediagram"> Any session tools in use stay too.</ForApps><ForApps app="livedesign,livedocuments"> On a Participant or Viewer link, a **Zen mode** button also sits at the end of the zoom controls, so you can enter it from there.</ForApps>
+In [Zen mode](/help/tools/zen-mode/) everything else hides but the zoom controls stay, joined by an **Exit zen mode** button.<ForApps app="livediagram"> Any session tools in use stay too.</ForApps><ForApps app="livedesign,livedocuments,livesite"> On a Participant or Viewer link, a **Zen mode** button also sits at the end of the zoom controls, so you can enter it from there.</ForApps>
 
 </NotFor>
 

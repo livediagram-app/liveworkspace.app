@@ -165,7 +165,7 @@ describe('scope words', () => {
     expect(renderToStaticMarkup(<AllLabel scope="all" />)).toBe('All Apps');
   });
 
-  it('puts the current app first and says every app for all six', () => {
+  it('puts the current app first and says every app for all seven', () => {
     expect(rowOrder(['livediagram', 'livedesign'], 'livedesign')).toEqual([
       'livedesign',
       'livediagram',
@@ -182,6 +182,7 @@ describe('scope words', () => {
           'livedesign',
           'livehuddle',
           'liveknowledge',
+          'livesite',
         ],
         'all',
       ),
@@ -189,6 +190,7 @@ describe('scope words', () => {
     expect(cardAppsLabel([1, 2])).toBe('2 apps');
     expect(cardAppsLabel([1, 2, 3, 4])).toBe('+1');
     expect(cardAppsLabel([1, 2, 3, 4, 5])).toBe('+2');
-    expect(cardAppsLabel([1, 2, 3, 4, 5, 6])).toBe('All apps');
+    expect(cardAppsLabel([1, 2, 3, 4, 5, 6])).toBe('+3');
+    expect(cardAppsLabel([1, 2, 3, 4, 5, 6, 7])).toBe('All apps');
   });
 });

@@ -1,0 +1,56 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ConnectedContentScene } from '@/editions/livesite/components/illustrations/site';
+
+export const metadata = helpMetadata({
+  title: 'Connected Content',
+  description:
+    'Fill livesite sections from your other apps: livedocuments articles as a blog, liveknowledge docs, liveplanner forms and livedesign designs.',
+  path: '/help/site/connected-content/',
+});
+
+<ArticleLayout path="site/connected-content" title="Connected Content" description="Fill a section from your other apps: articles as a blog, knowledgebase pages as docs, forms and designs." categoryTitle="Your Site" categorySlug="site">
+
+A **connected section** shows work from another liveworkspace app. The site never keeps a second copy: change the article and the post on the site changes with it.
+
+| Section      | Comes from    | Shows                                                         |
+| ------------ | ------------- | ------------------------------------------------------------- |
+| **Articles** | livedocuments | Articles as a blog or news section, each on its own page      |
+| **Docs**     | liveknowledge | Knowledgebase pages as help or documentation                  |
+| **Forms**    | liveplanner   | A form; its answers land in the plan's sheet, as they always do |
+| **Designs**  | livedesign    | Designs as pages and pictures                                 |
+
+<Figure caption="Connect Content's three steps, the app, the item and how it shows, filling an Articles section on the page.">
+  <ConnectedContentScene />
+</Figure>
+
+## Connecting a Section
+
+<Step n={1}>
+  Add **Articles**, **Docs**, **Forms** or **Designs** from the **Connected** group of the
+  [Section Library](/help/site/section-library/). Connect Content opens.
+</Step>
+
+<Step n={2}>
+  Pick the app, then the item from your Explorer: the same list **Connect File** shows, so you see
+  what you can already open.
+</Step>
+
+<Step n={3}>
+  Choose how it shows. For Articles: the latest few or a list you choose, and whether each article
+  gets its own page under a route such as `/journal/[slug]`.
+</Step>
+
+## Keeping It in Step
+
+A connected section carries its source app's mark and **Open in** the app, so anyone editing the site can go straight to the original to change it. What the section shows follows the source.
+
+## Who Sees What
+
+A connected section reads through your access to the item, as Connect File does. Publishing makes what the section shows public on the site, so connect only what you mean to publish.
+
+## A Page per Article
+
+With **Articles**, each article can have its own page at a [collection route](/help/site/pages-and-routes/#a-page-per-article), so a journal of twelve posts publishes twelve pages.
+
+</ArticleLayout>

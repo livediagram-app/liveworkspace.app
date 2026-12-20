@@ -54,17 +54,24 @@ arrowheads, flow animation and label styling, then tap other arrows to give them
 Styles copy between like kinds (shape to shape, arrow to arrow), so tapping a shape while an arrow
 is the source simply does nothing.
 
-<Figure app="livediagram"
+<Figure
+  app="livediagram"
   caption="The palette's tool picker set to Format, copying the source shape's style onto another."
 >
   <FormatPainterMode />
 </Figure>
 
-<Figure app="livedesign" caption="The select-mode pill set to Format, copying one screen's button style onto the next screen's.">
+<Figure
+  app="livedesign,livesite"
+  caption="The select-mode pill set to Format, copying one screen's button style onto the next screen's."
+>
   <DesignFormatPainterMode />
 </Figure>
 
-<Figure app="livedocuments" caption="Format mode: the brush carries one element's look onto another.">
+<Figure
+  app="livedocuments"
+  caption="Format mode: the brush carries one element's look onto another."
+>
   <DocumentsFormatPainterMode />
 </Figure>
 
@@ -75,17 +82,24 @@ While the Format Painter is on, a **Format** panel sits at the bottom right, abo
 - **Copies**: five toggles, **Fill**, **Border**, **Text**, **Effects** (shadow, finish, opacity, animations) and **Size** (width, height, aspect lock, padding, icon size). All are on to start, which copies everything. Turn Fill off to give a row of boxes the same typography while they keep their own colours; turn everything off but Border to spread one dashed outline around.
 - **After painting**: **Keep the brush** to paint one element after another, or **Paint once** to have the brush empty itself after a single apply, ready for you to pick a new source.
 
-<Figure app="livediagram"
+<Figure
+  app="livediagram"
   caption="Painting with Fill switched off: the Format panel copies only Border and Text, so the target keeps its own colour."
 >
   <FormatPanelScene />
 </Figure>
 
-<Figure app="livedesign" caption="Painting with Fill switched off: the Format panel copies only Border and Text, so the target button keeps its own colour.">
+<Figure
+  app="livedesign,livesite"
+  caption="Painting with Fill switched off: the Format panel copies only Border and Text, so the target button keeps its own colour."
+>
   <DesignFormatPanelScene />
 </Figure>
 
-<Figure app="livedocuments" caption="The Format panel shows what the brush copies and what happens after painting.">
+<Figure
+  app="livedocuments"
+  caption="The Format panel shows what the brush copies and what happens after painting."
+>
   <DocumentsFormatPanelScene />
 </Figure>
 
@@ -116,7 +130,7 @@ the right-click menu offer one-click colour and border variations derived from t
 
 **On an empty canvas** Format is greyed out, as there is nothing to copy from.
 
-**On a <Per livedesign="Viewer or Participant" all="view-only" /> link** it is not offered, because painting changes the <Noun />.<ForApps app="livediagram"> **In [Draw mode](/help/canvas/draw-mode/)** it is left out. An element on a hidden or locked layer cannot be painted.</ForApps>
+**On a <Per livedesign="Viewer or Participant" livesite="Viewer or Participant" all="view-only" /> link** it is not offered, because painting changes the <Noun />.<ForApps app="livediagram"> **In [Draw mode](/help/canvas/draw-mode/)** it is left out. An element on a hidden or locked layer cannot be painted.</ForApps>
 
 An element someone else has selected cannot be painted.
 

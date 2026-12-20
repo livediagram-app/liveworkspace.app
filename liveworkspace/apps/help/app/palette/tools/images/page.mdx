@@ -20,9 +20,9 @@ Images bring screenshots, photos, logos, and mockups onto the canvas alongside y
 The Image tool drops an image element you then attach a file to.
 
 <Step n={1}>
-  Pick **Image** on the palette strip (in the **Containers** category, at its end, in livediagram; in
-  the **Media** category in livedesign and livedocuments), or press `9`. Tap the canvas to drop a
-  default-size image, or drag to size it as you place it.
+  Pick **Image** on the palette strip (in the **Containers** category, at its end, in livediagram;
+  in the **Media** category in livedesign, livesite and livedocuments), or press `9`. Tap the canvas
+  to drop a default-size image, or drag to size it as you place it.
 </Step>
 
 <Step n={2}>
@@ -38,9 +38,9 @@ The Image tool drops an image element you then attach a file to.
 
 You can also paste an image straight onto the canvas with `⌘V` or `Ctrl+V`, and it lands as a new image element.
 
-<AppNote app="livediagram,livedesign">
-  [Participants](/help/collaboration/sharing/) can place images too: Image is one of the few tiles in
-  their palette.
+<AppNote app="livediagram,livedesign,livesite">
+  [Participants](/help/collaboration/sharing/) can place images too: Image is one of the few tiles
+  in their palette.
 </AppNote>
 
 To swap the picture later, double-click the image to reopen the picker and choose another, or right-click it and use **Change Image** in its **Image** section. **Remove Image**, at the bottom of the picker or in the menu, detaches the picture from the element and leaves the gallery copy in place. The same section's **Caption Card** switch lays a title and a line of text over the picture.
@@ -51,7 +51,7 @@ An image is a boxed element, so it moves, locks and links like everything else. 
   <ImageElement />
 </Figure>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
 
 **Cropping, masks and greyscale.**
 
@@ -119,7 +119,7 @@ Other formats are turned away with a message listing the accepted ones. SVG is r
 
 The **Avatar** tile places a circular photo of a person: an image element that starts square, keeps its proportions as you resize it, and is cropped to a circle. Tap or drag to place it, then double-click it to pick or upload the photo through the same picker. It suits org charts, team pages and personas.
 
-The Avatar tile <Per livediagram={<>sits beside Image at the end of the <strong>Layout</strong> category</>} livedesign={<>is in the <strong>Media</strong> category's <strong>People</strong> group</>} livedocuments={<>is in the <strong>Media</strong> category after the embeds</>} all={<>is in the <strong>Layout</strong> or <strong>Media</strong> category</>} />.
+The Avatar tile <Per livediagram={<>sits beside Image at the end of the <strong>Layout</strong> category</>} livedesign={<>is in the <strong>Media</strong> category's <strong>People</strong> group</>} livesite={<>is in the <strong>Media</strong> category's <strong>People</strong> group</>} livedocuments={<>is in the <strong>Media</strong> category after the embeds</>} all={<>is in the <strong>Layout</strong> or <strong>Media</strong> category</>} />.
 
 <AppNote app="livedocuments">
 
@@ -178,11 +178,17 @@ Every image you upload is indexed in a personal gallery, shared across all your 
 - Deleting an image from the gallery removes the stored file. Any element still pointing at it shows a broken-image fallback, so delete only what you are sure is unused.
 - **Unused uploads are cleared automatically.** Once a day, <AppName /> removes images that are both more than 30 days old and used in no <Noun />, so abandoned uploads do not pile up. An image any <Noun /> still uses is kept no matter its age, and recent uploads are left alone until the 30-day window passes.
 
-<ForApps app="livedesign,livedocuments">
+<ForApps app="livedesign,livedocuments,livesite">
 
 <Note>
-  <ForApps app="livedesign">Image uploads rely on storage on the server. </ForApps>When image uploads
-  are not available, the <Per livedesign="Image and Avatar tiles are" livedocuments="Image, Avatar and Hero tiles are" all="image tiles are" />
+  <ForApps app="livedesign,livesite">Image uploads rely on storage on the server. </ForApps>When
+  image uploads are not available, the{' '}
+  <Per
+    livedesign="Image and Avatar tiles are"
+    livesite="Image and Avatar tiles are"
+    livedocuments="Image, Avatar and Hero tiles are"
+    all="image tiles are"
+  />
   hidden, and an upload attempt explains that uploads are not available on that server.
 </Note>
 

@@ -34,7 +34,7 @@ Panning slides the canvas under your view without moving any elements.
 - **Hold Space.** Holding Space and dragging pans while keeping your current tool, which is handy mid-edit.
 - **Touch.** Pinch with two fingers to zoom.
 
-<AppNote app="livediagram,livedesign,livedocuments">
+<AppNote app="livediagram,livedesign,livedocuments,livesite">
   **Hand tool.** Pick the [Hand tool](/help/selection-modes/hand/) from the palette's canvas tool
   menu (shortcut `H`), then drag on the canvas to scroll around. It is the tool a phone starts on.
   Drag with the Hand tool to pan on a touch screen.
@@ -44,17 +44,24 @@ Panning slides the canvas under your view without moving any elements.
 
 When you pan, background patterns track the pan offset and tile seamlessly, so the texture stays continuous however far you travel.
 
-<Figure app="livediagram"
+<Figure
+  app="livediagram"
   caption="Drag the canvas with the grabbing hand to pan, and use the zoom controls in the bottom-right corner to scale the view."
 >
   <DiagramCanvas.PanAndZoom />
 </Figure>
 
-<Figure app="livedesign" caption="Drag the canvas with the grabbing hand to pan, and use the zoom card in the bottom-right corner to scale the view.">
+<Figure
+  app="livedesign,livesite"
+  caption="Drag the canvas with the grabbing hand to pan, and use the zoom card in the bottom-right corner to scale the view."
+>
   <DesignPanAndZoom />
 </Figure>
 
-<Figure app="livedocuments" caption="Drag to pan across your pages; the zoom card in the corner scales the view.">
+<Figure
+  app="livedocuments"
+  caption="Drag to pan across your pages; the zoom card in the corner scales the view."
+>
   <DocumentsPanAndZoom />
 </Figure>
 
@@ -77,7 +84,7 @@ The view zooms from 10% up to 500%, around your pointer when you use a gesture.
 - **Gestures.** Pinch on a trackpad or touch screen, or hold `Cmd` / `Ctrl` while you scroll.
 - **Keyboard.** `Cmd` / `Ctrl` + `+` zooms in, `Cmd` / `Ctrl` + `-` zooms out, `Cmd` / `Ctrl` + `0` resets to 100%, and Shift + `1` zooms to fit.
 
-The percentage<Per livediagram=" fits everything on the tab" livedesign=" fits everything on the tab" livehuddle=" fits everything on the tab" livedocuments={<>, like Shift + <code>1</code>, fits the page nearest the middle of your view</>} all=" fits everything on the tab" /> to the screen.
+The percentage<Per livediagram=" fits everything on the tab" livedesign=" fits everything on the tab" livesite=" fits everything on the tab" livehuddle=" fits everything on the tab" livedocuments={<>, like Shift + <code>1</code>, fits the page nearest the middle of your view</>} all=" fits everything on the tab" /> to the screen.
 
 Zooming in lets you place and label small elements precisely; zooming out gives you the whole canvas at a glance, which is useful when tidying up a large layout or before presenting.
 
@@ -86,14 +93,14 @@ Zooming in lets you place and label small elements precisely; zooming out gives 
   around.
 </AppNote>
 
-<AppNote app="livedesign,livedocuments">
+<AppNote app="livedesign,livedocuments,livesite">
   On a tab of many pages, [Contents](/help/pages/working-with-pages/#contents) lists every page so
   you can jump straight to one.
 </AppNote>
 
 ## Pointing Things Out
 
-<AppNote app="livediagram,livedesign,livedocuments">
+<AppNote app="livediagram,livedesign,livedocuments,livesite">
   When you are walking others through the canvas, two canvas tools help direct attention without changing the layout. Both live in the canvas tool menu.
 
 - **[Laser](/help/selection-modes/laser/)** (shortcut `K`) emits a glowing trail that follows your pointer and fades after about a second, shown live to others. While it is on, the **Laser** panel sets the pen's **Width**, **Colour**, **Trail** (how long it lasts) and **Effect**, and everyone sees the pen as you set it. With a mouse, a click-drag still pans.

@@ -18,6 +18,7 @@ Shapes, joined by arrows, are the building blocks of a lot of work. <AppName /> 
   livediagram="Almost every diagram is shapes joined by arrows."
   livedocuments="A lot of what goes on a page is shapes, often joined by arrows: a process on an infographic, a flow on a slide, a diagram in an article."
   livedesign="A lot of what goes on a page is shapes, often joined by arrows: the circles and stars a mark is built from, a box on a wireframe, a flow between screens."
+  livesite="A lot of what goes on a page is shapes, often joined by arrows: the circles and stars a mark is built from, a box on a wireframe, a flow between screens."
   all=""
 />
 
@@ -28,7 +29,7 @@ The **Palette**, the strip across the top of the editor, holds everything you ca
 <AppNote app="livediagram">
   **Quick Pick.** Straight after the selection modes sit five of the elements you used last, newest first, each with its key in the corner. Click one, or drag it onto the canvas, to place it in one go. Until you have used any it holds Square, Circle, Diamond, Arrow and the Shape Pen (Sticky Note in Workshop mode, in place of the pen). Diagram and Workshop mode each keep their own, in this browser, across reloads and new diagrams. To drop one, right-click it (or press and hold it) and choose **Remove From Quick Pick**; using it again brings it back.
 
-  **The categories.** After Quick Pick come the palette's categories by name: in Diagram mode **Shapes**, **Text**, **Draw**, **Diagrams**, **Containers** and **Icons** (its switch turns it to Tech, Brands and Stickers), then **Library** once you have saved shapes.
+**The categories.** After Quick Pick come the palette's categories by name: in Diagram mode **Shapes**, **Text**, **Draw**, **Diagrams**, **Containers** and **Icons** (its switch turns it to Tech, Brands and Stickers), then **Library** once you have saved shapes.
 
   <Figure app="livediagram" caption="Rest on Shapes and its panel opens under it: its sets of shapes run down the left, Basic first, with its shapes beside them.">
     <ToolbarCategoryFlyout />
@@ -37,7 +38,7 @@ The **Palette**, the strip across the top of the editor, holds everything you ca
 
 <NotFor app="livediagram">
 
-**The categories.** On <Per livedocuments="an infographic page" livedesign="a blank page" /> they are **Shapes**, **Write**, **Concepts**, **Components**, **Icons**, **Media** and **Data**<ForApps app="livedesign">, with the **Library** button after them</ForApps>; <Per livedocuments="a slide arranges its own for what a slide is made of, and on an article page the strip holds the article's formatting" livedesign="a wireframe and a logo page each arrange theirs for what that page is made of, and on a photo page the strip holds the photo tools" all="other kinds of page arrange theirs for what they are made of" />.
+**The categories.** On <Per livedocuments="an infographic page" livedesign="a blank page" livesite="a blank page" /> they are **Shapes**, **Write**, **Concepts**, **Components**, **Icons**, **Media** and **Data**<ForApps app="livedesign,livesite">, with the **Library** button after them</ForApps>; <Per livedocuments="a slide arranges its own for what a slide is made of, and on an article page the strip holds the article's formatting" livedesign="a wireframe and a logo page each arrange theirs for what that page is made of, and on a photo page the strip holds the photo tools" livesite="a wireframe page arranges its own for what a screen is made of" all="other kinds of page arrange theirs for what they are made of" />.
 
 </NotFor>
 
@@ -65,8 +66,8 @@ The categories sit in groups along the strip, a thin line between each.
   In Diagram mode **Shapes**, **Text** (text, notes and comments) and **Draw** (the pencil,
   highlighter and polygon) come first; then **Diagrams** (mind maps, org charts, flowcharts and
   sequence diagrams, then pyramids, funnels, cycles and the Sankey) and **Containers** (frames,
-  lanes, tables, cards, and pictures: an image or an avatar); then **Icons**, whose picker
-  across the top, above its search, also turns it to the full-colour cloud and infrastructure marks (see
+  lanes, tables, cards, and pictures: an image or an avatar); then **Icons**, whose picker across
+  the top, above its search, also turns it to the full-colour cloud and infrastructure marks (see
   [Technology icons](/help/palette/technology/)), the brand logos and the stickers. The **Data**
   charts and the workshop elements (**Facilitate**) are in [Workshop
   mode](/help/canvas/workshop-mode/)'s palette. The wireframing kit (**Components** and the device
@@ -76,7 +77,7 @@ The categories sit in groups along the strip, a thin line between each.
 
 <NotFor app="livediagram">
 
-Every tile is in one of them: <ForApps app="livedesign">**Shapes** holds the shapes, </ForApps>**Write** holds Text, the Sticky Note and the Pointer Note; **Concepts** the concept graphics, the Timeline and the Sankey; **Components** the ready-made blocks (Hero, Header, Banner, Card, Callout, Stat and more); **Icons** the glyphs, with the technology marks, brand logos and colour stickers on its other sides; **Media** pictures and embeds; and **Data** the charts, meters and the Table.<ForApps app="livedesign"> The **Library** button, after the categories and beside Search, holds the shapes and components you and your teams saved.</ForApps> <Per livedocuments={<><strong>Shapes</strong> ends with the Polygon, the Arrow and the Line, so an arrow comes from there, from quick-connect, or the <code>A</code> key.</>} all={<>There is no arrow tile on the strip: arrows come from quick-connect, or the <code>A</code> key.</>} />
+Every tile is in one of them: <ForApps app="livedesign,livesite">**Shapes** holds the shapes, </ForApps>**Write** holds Text, the Sticky Note and the Pointer Note; **Concepts** the concept graphics, the Timeline and the Sankey; **Components** the ready-made blocks (Hero, Header, Banner, Card, Callout, Stat and more); **Icons** the glyphs, with the technology marks, brand logos and colour stickers on its other sides; **Media** pictures and embeds; and **Data** the charts, meters and the Table.<ForApps app="livedesign,livesite"> The **Library** button, after the categories and beside Search, holds the shapes and components you and your teams saved.</ForApps> <Per livedocuments={<><strong>Shapes</strong> ends with the Polygon, the Arrow and the Line, so an arrow comes from there, from quick-connect, or the <code>A</code> key.</>} all={<>There is no arrow tile on the strip: arrows come from quick-connect, or the <code>A</code> key.</>} />
 
 </NotFor>
 
@@ -104,8 +105,8 @@ The options are <ForApps app="livediagram">**Next Step**, </ForApps>**Duplicate*
 <Step n={3}>
   Or press `A` and drag. Start on one shape and let go on another, and the arrow is pinned to both;
   let go on empty canvas and that end stays exactly where you let go. While you drag, the shape the
-  arrow will attach to is outlined and its connection points show, the one it will take filled.
-  With a shape already selected, press `A`, then tap another shape to join the two.
+  arrow will attach to is outlined and its connection points show, the one it will take filled. With
+  a shape already selected, press `A`, then tap another shape to join the two.
 </Step>
 
 <AppNote app="livediagram,livedocuments">

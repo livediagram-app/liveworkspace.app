@@ -38,7 +38,7 @@ export const metadata = helpMetadata({
 
 ## Import formats
 
-Open the tab's menu (the **⋯** button on the active tab, or right-click the tab) and choose **Import**. You can also run **Import…** from the [command palette](/help/search-panel/the-search-panel/command-palette/). The **Import to Tab** dialog opens with a card per format, **JSON** first: it reads the app's own tab export (a <Per livediagram={<code>.livediagram-tab.json</code>} liveplanner={<code>.liveplanner-tab.json</code>} livedocuments={<code>.livedocuments-tab.json</code>} livedesign={<code>.livedesign-tab.json</code>} livehuddle={<code>.livehuddle-tab.json</code>} all={<code>-tab.json</code>} /> file) and restores it exactly, the highest-fidelity round trip. The other formats depend on the app.
+Open the tab's menu (the **⋯** button on the active tab, or right-click the tab) and choose **Import**. You can also run **Import…** from the [command palette](/help/search-panel/the-search-panel/command-palette/). The **Import to Tab** dialog opens with a card per format, **JSON** first: it reads the app's own tab export (a <Per livediagram={<code>.livediagram-tab.json</code>} liveplanner={<code>.liveplanner-tab.json</code>} livedocuments={<code>.livedocuments-tab.json</code>} livedesign={<code>.livedesign-tab.json</code>} livesite={<code>.livesite-tab.json</code>} livehuddle={<code>.livehuddle-tab.json</code>} all={<code>-tab.json</code>} /> file) and restores it exactly, the highest-fidelity round trip. The other formats depend on the app.
 
 <AppNote app="livediagram">
   <Figure caption="The tab menu holds Import, beside Export and Clear.">
@@ -52,7 +52,7 @@ Open the tab's menu (the **⋯** button on the active tab, or right-click the ta
   </Figure>
 </AppNote>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
   <Figure caption="The tab menu holds Import, beside Export and Clear.">
     <LivedesignImportMenu />
   </Figure>
@@ -396,7 +396,7 @@ Importing **replaces the active tab's contents** with what comes in, it does not
   A multi-page draw.io file also adds a tab for each further page.
 </AppNote>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
   A JSON import replaces the tab; an SVG adds to the page instead (above). The warning is worded for
   JSON.
 </AppNote>
@@ -431,7 +431,7 @@ The tab menu, and **Import** with it, isn't offered on a view-only share link.
   </Figure>
 </AppNote>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
   <Figure caption="Because importing overwrites the tab, the Import to Tab dialog leads with a warning naming the tab, above the format cards.">
     <LivedesignImportWarning />
   </Figure>

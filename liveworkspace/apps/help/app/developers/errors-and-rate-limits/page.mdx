@@ -32,24 +32,24 @@ Branch on the status code and the `error` token, not on `message`.
 
 ## Status codes
 
-| Code          | Meaning                                                                                                                                                                                                                                                                       |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `200` / `201` | Success. `201` is returned when a resource was created.                                                                                                                                                                                                                       |
-| `204`         | Success with no body (for example a delete).                                                                                                                                                                                                                                  |
-| `400`         | The request was malformed or failed validation. For a changeset in the line form, `parse_error` names the line and column. Also the answer when no credential was sent, or the bearer is not an API token: `bad_request`, with a message beginning `authentication required`. |
-| `401`         | `invalid_token`: an `lwt_` token that is unknown, expired, or revoked. `sign_in_required`: an action that needs a signed-in session (for example changing a team), refused to a token.                                                                                        |
-| `403`         | Authenticated, but not allowed to touch this resource. A write with a read-only token answers `read_only_token`.                                                                                                                                                              |
-| `404`         | No such resource (or it is hidden from you, which reads the same).                                                                                                                                                                                                            |
-| `405`         | `use_changesets`: tokens change tabs with changesets, not a whole-tab `PUT`.                                                                                                                                                                                                  |
-| `409`         | A conflict, such as deleting a <Noun />'s only tab with a token (`last_tab`), or restoring or deleting for good through `/trash/{id}` a <Noun /> that is not in the Trash (`not_trashed`). For a changeset: `changeset_conflict` (an element changed since your `base`), `elements_held` (somebody has it selected) or `tab_busy` (the tab kept changing; read it again).                  |
-| `410`         | The <Noun /> is in the Trash. Restore it (`POST /trash/{id}/restore`) to use it again.                                                                                                                                                                                        |
-| `412`         | `stale_tab`: a changeset sent with `"strict": true` on a tab that moved since its `base`.                                                                                                                                                                                     |
-| `413`         | The request body is over the size cap.                                                                                                                                                                                                                                        |
-| `422`         | A changeset the edit operations refuse (an element nothing matches, a field the element does not have, a `test` that found another value); `text` says what and how to fix it.                                                                                                |
-| `429`         | `rate_limited`: slow down and retry.                                                                                                                                                                                                                                          |
-| `5xx`         | A server-side error. Safe to retry idempotent reads after a pause.                                                                                                                                                                                                            |
+| Code          | Meaning                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `200` / `201` | Success. `201` is returned when a resource was created.                                                                                                                                                                                                                                                                                                                   |
+| `204`         | Success with no body (for example a delete).                                                                                                                                                                                                                                                                                                                              |
+| `400`         | The request was malformed or failed validation. For a changeset in the line form, `parse_error` names the line and column. Also the answer when no credential was sent, or the bearer is not an API token: `bad_request`, with a message beginning `authentication required`.                                                                                             |
+| `401`         | `invalid_token`: an `lwt_` token that is unknown, expired, or revoked. `sign_in_required`: an action that needs a signed-in session (for example changing a team), refused to a token.                                                                                                                                                                                    |
+| `403`         | Authenticated, but not allowed to touch this resource. A write with a read-only token answers `read_only_token`.                                                                                                                                                                                                                                                          |
+| `404`         | No such resource (or it is hidden from you, which reads the same).                                                                                                                                                                                                                                                                                                        |
+| `405`         | `use_changesets`: tokens change tabs with changesets, not a whole-tab `PUT`.                                                                                                                                                                                                                                                                                              |
+| `409`         | A conflict, such as deleting a <Noun />'s only tab with a token (`last_tab`), or restoring or deleting for good through `/trash/{id}` a <Noun /> that is not in the Trash (`not_trashed`). For a changeset: `changeset_conflict` (an element changed since your `base`), `elements_held` (somebody has it selected) or `tab_busy` (the tab kept changing; read it again). |
+| `410`         | The <Noun /> is in the Trash. Restore it (`POST /trash/{id}/restore`) to use it again.                                                                                                                                                                                                                                                                                    |
+| `412`         | `stale_tab`: a changeset sent with `"strict": true` on a tab that moved since its `base`.                                                                                                                                                                                                                                                                                 |
+| `413`         | The request body is over the size cap.                                                                                                                                                                                                                                                                                                                                    |
+| `422`         | A changeset the edit operations refuse (an element nothing matches, a field the element does not have, a `test` that found another value); `text` says what and how to fix it.                                                                                                                                                                                            |
+| `429`         | `rate_limited`: slow down and retry.                                                                                                                                                                                                                                                                                                                                      |
+| `5xx`         | A server-side error. Safe to retry idempotent reads after a pause.                                                                                                                                                                                                                                                                                                        |
 
-The `410` code is <Per livediagram={<code>document_trashed</code>} liveplanner={<code>project_trashed</code>} livedocuments={<code>document_trashed</code>} livedesign={<code>design_trashed</code>} livehuddle={<code>document_trashed</code>} liveknowledge={<code>document_trashed</code>} all={<><code>document_trashed</code> (<code>project_trashed</code> in liveplanner, <code>design_trashed</code> in livedesign)</>} />.
+The `410` code is <Per livediagram={<code>document_trashed</code>} liveplanner={<code>project_trashed</code>} livedocuments={<code>document_trashed</code>} livedesign={<code>design_trashed</code>} livesite={<code>design_trashed</code>} livehuddle={<code>document_trashed</code>} liveknowledge={<code>document_trashed</code>} all={<><code>document_trashed</code> (<code>project_trashed</code> in liveplanner, <code>design_trashed</code> in livedesign)</>} />.
 
 Where an app's answer differs, it is listed here:
 
@@ -69,17 +69,18 @@ Where an app's answer differs, it is listed here:
 </AppNote>
 
 <AppNote app="liveknowledge">
-  **`409`**: `ai_editing_suggest_only` when the Knowledgebase's AI Editing keeps agents to suggesting,
-  `page_verified` or `page_review_due` when an agent writes a page a person vouched for under Edit Unverified Pages
-  (see [An Agent Cannot Write](/help/troubleshooting/an-agent-cannot-write/)), and `context_budget`
-  when a page would take Always in Context past 8,000 tokens. For a page write, `paragraphs_held`
-  (someone is typing in a paragraph it would change). **`403`**: `scope_needed` when a
-  read-only token, or an agent of a Participant moving a verified page, asks for more than it may do;
-  `ai_editing_needs_editor` or `ai_editing_needs_write` when a connection that is not an Editor's full
-  token asks to change AI Editing (`set_knowledge_ai_editing`).
+  **`409`**: `ai_editing_suggest_only` when the Knowledgebase's AI Editing keeps agents to
+  suggesting, `page_verified` or `page_review_due` when an agent writes a page a person vouched for
+  under Edit Unverified Pages (see [An Agent Cannot
+  Write](/help/troubleshooting/an-agent-cannot-write/)), and `context_budget` when a page would take
+  Always in Context past 8,000 tokens. For a page write, `paragraphs_held` (someone is typing in a
+  paragraph it would change). **`403`**: `scope_needed` when a read-only token, or an agent of a
+  Participant moving a verified page, asks for more than it may do; `ai_editing_needs_editor` or
+  `ai_editing_needs_write` when a connection that is not an Editor's full token asks to change AI
+  Editing (`set_knowledge_ai_editing`).
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign,liveknowledge">
+<AppNote app="livediagram,livedocuments,livedesign,liveknowledge,livesite">
   **`409`**: commenting on a thread already holding 500 comments answers `thread_full`.
 </AppNote>
 
@@ -88,7 +89,7 @@ Where an app's answer differs, it is listed here:
   where.
 </AppNote>
 
-<AppNote app="livediagram,livedesign">
+<AppNote app="livediagram,livedesign,livesite">
   **`422`**: a changeset is also refused when a frame would take in what you did not name.
 </AppNote>
 
@@ -100,11 +101,11 @@ On the hosted service the budgets are **300 writes a minute** and **120 token re
 
 <AppNote app="liveplanner">
   More tight limits: 60 form reads and 60 form responses a minute on a form's public link, and 60
-  reads and votes a minute on a public roadmap, each counted per network rather than per token. A form
-  also takes at most 500 responses an hour from everyone (`429 form_busy`), and refuses new ones with
-  `409 form_closed` once its owner's monthly responses are used. Running an automation answers `429
-  automation_budget_spent` past a plan's 1,000 runs a day, and `429 automation_runs_used` (with
-  `Retry-After`) once the owner's monthly runs are used.
+  reads and votes a minute on a public roadmap, each counted per network rather than per token. A
+  form also takes at most 500 responses an hour from everyone (`429 form_busy`), and refuses new
+  ones with `409 form_closed` once its owner's monthly responses are used. Running an automation
+  answers `429 automation_budget_spent` past a plan's 1,000 runs a day, and `429
+  automation_runs_used` (with `Retry-After`) once the owner's monthly runs are used.
 </AppNote>
 
 <NotFor app="liveplanner">

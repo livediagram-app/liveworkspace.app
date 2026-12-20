@@ -1,0 +1,43 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ComponentsScene } from '@/editions/livesite/components/illustrations/site';
+
+export const metadata = helpMetadata({
+  title: 'Components on a Site',
+  description:
+    'Save a livesite section as a component, place it on any page, and change every use at once by editing it in one place.',
+  path: '/help/site/components/',
+});
+
+<ArticleLayout path="site/components" title="Components on a Site" description="Make a header, a footer or a card once, place it on every page, and change it in one place." categoryTitle="Your Site" categorySlug="site">
+
+A **component** is a section you made once and use on many pages: a call to action, a team strip, a block of opening hours. Edit it anywhere and every page that shows it changes with it.
+
+<Figure caption="One component on three pages, outlined on each: change it once and every page follows.">
+  <ComponentsScene />
+</Figure>
+
+## Making a Component
+
+Select a section and choose Save as Component. The section joins the site's components and keeps showing where it was.
+
+## The Components Panel
+
+The **Components** section of the left panel shows the site's components, each as a live thumbnail.
+
+- **Drag** one onto a page to place it.
+- **Edit** one in place on any page: the change shows on every page that uses it.
+
+## Components Across Breakpoints
+
+A component follows the same [breakpoint rules](/help/site/breakpoints-and-overrides/) as any section, so its Tablet and Phone overrides are part of it and travel with it to every page.
+
+## The Header and Footer
+
+The site's header and footer are already shared by every page, so you do not need to make them components. See [Sections and the Section Library](/help/site/section-library/#the-header-and-footer).
+
+## Limits
+
+A site can keep up to 60 components.
+
+</ArticleLayout>

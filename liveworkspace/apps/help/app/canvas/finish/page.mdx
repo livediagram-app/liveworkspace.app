@@ -20,7 +20,7 @@ A **finish** is how a tab's elements are drawn, apart from their colours. Every 
 
 An arrow or a table can carry its own finish too.
 
-<AppNote app="livediagram,livedesign">
+<AppNote app="livediagram,livedesign,livesite">
   Polygons and paths you draw yourself follow their tab's finish too.
 </AppNote>
 
@@ -45,7 +45,7 @@ Whatever you set on an element yourself wins in every finish. A corner, border w
 **Professional** also squares a board's cards and columns, and **Sketch** looks drawn on a whiteboard.
 
 A mind map's curved connectors are drawn as neat right-angled brackets under **Professional** too
-  (a Bubble map's spokes are straight in every finish), and switching back brings the curves back.
+(a Bubble map's spokes are straight in every finish), and switching back brings the curves back.
 
 </AppNote>
 
@@ -53,7 +53,7 @@ A mind map's curved connectors are drawn as neat right-angled brackets under **P
 
 Open **Tab Style** and press **Finish** under **Fine-tune**. Click **Flexible**, **Professional**, **Sketch** or **Marker**, and the whole tab redraws in it straight away: any element that carried a finish of its own follows the tab again. The **Preview** under the options shows a small sample in the chosen finish, on your tab's background.
 
-**Tab Style** is the <Per livediagram={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner</>} livedesign={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner</>} livedocuments={<><strong>Style</strong> button on a page's title bar</>} all={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (in livedocuments, the <strong>Style</strong> button on a page's title bar)</>} />.
+**Tab Style** is the <Per livediagram={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner</>} livedesign={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner</>} livesite={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner</>} livedocuments={<><strong>Style</strong> button on a page's title bar</>} all={<><strong>Theme &amp; Canvas</strong> button in the bottom-right corner (in livedocuments, the <strong>Style</strong> button on a page's title bar)</>} />.
 
 ## Setting One Element's Finish
 
@@ -69,14 +69,21 @@ Right-click an element (a long press on a touch screen), open **Appearance**, th
 
 Connecting ignores the wobble too: arrows attach to an element's true outline. In Sketch, charts, concept graphics, checklists, progress bars and a table's grid are drawn by hand too, and circle and diamond arrowheads keep their shapes because they carry meaning.
 
-<Per livediagram="Pen, pencil and highlighter strokes" livedesign="Pen, pencil and highlighter strokes" livedocuments="Freehand strokes" all="Pen, pencil, highlighter and freehand strokes" /> (already hand-drawn) stay as they are.
+<Per
+  livediagram="Pen, pencil and highlighter strokes"
+  livedesign="Pen, pencil and highlighter strokes"
+  livesite="Pen, pencil and highlighter strokes"
+  livedocuments="Freehand strokes"
+  all="Pen, pencil, highlighter and freehand strokes"
+/>
+(already hand-drawn) stay as they are.
 
 <AppNote app="livediagram">
   Boxes shaded this way run from a plain shape to a card, a lane or a panel, and under Sketch a box
   that other elements sit on, like a flowchart's key, keeps a plain fill.
 </AppNote>
 
-Table<ForApps app="livediagram,livedesign"> and arrow</ForApps> tiles follow the tab too.
+Table<ForApps app="livediagram,livedesign,livesite"> and arrow</ForApps> tiles follow the tab too.
 
 - **Exports match the canvas.** PNG, SVG and PDF exports draw the same finish you see.
 - **Only Editors change finishes.** Participants and Viewers see every element in its finish but can't change it.

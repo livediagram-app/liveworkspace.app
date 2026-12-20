@@ -1,0 +1,53 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { PagesAndRoutesScene } from '@/editions/livesite/components/illustrations/site';
+
+export const metadata = helpMetadata({
+  title: 'Pages and Routes',
+  description:
+    'Every livesite page is a route: add pages, name their routes, choose the home page, reorder the navigation, and publish a page per article.',
+  path: '/help/site/pages-and-routes/',
+});
+
+<ArticleLayout path="site/pages-and-routes" title="Pages and Routes" description="Every page of a site is a route, laid out on the canvas: add, name, reorder and connect pages." categoryTitle="Your Site" categorySlug="site">
+
+A site holds its pages, and each page has a **route**: the path it is served at on the published site. `/` is the home page, `/menu` the menu, `/our-story` the story.
+
+On the canvas each page is one row, laid out at Desktop, Tablet and Phone side by side, with its route over the Desktop frame.
+
+<Figure caption="The Pages panel: routes in navigation order, a connected journal marked, and New Page under them.">
+  <PagesAndRoutesScene />
+</Figure>
+
+## The Pages Panel
+
+The **Pages** section of the left panel lists the site's pages by route, in the order the site's navigation shows them, with each page's title beside its route.
+
+- **Reorder** by dragging a page up or down. The order is the navigation's order.
+- **New Page** asks for a title and suggests a route from it: **Our Story** becomes `/our-story`, and `-2`, `-3` are added when that route is taken.
+- Making a page the **home page** gives it the `/` route, and the page that had it gets a route made from its title.
+- A page can be left out of the header's navigation and still be published, for a thank-you page or a landing page you link to directly.
+
+## The Rules a Route Follows
+
+Each rule that is broken says which one, in its own words:
+
+- It starts with `/`. `/` on its own is the home page, and a site has exactly one.
+- It uses lower-case letters, digits and single hyphens, with no hyphen at the start or end of a part: `/our-story`, not `/Our_Story`.
+- It has at most three parts and 80 characters, and no slash at the end.
+- No two pages share a route.
+- Some paths are kept for the site itself: anything starting `/_`, `/api`, `/sitemap.xml`, `/robots.txt`, `/favicon.ico` and `/404`.
+
+## A Page per Article
+
+A route whose last part is `[slug]`, such as `/journal/[slug]`, is a **collection route**: one published page for each item a [connected section](/help/site/connected-content/) brings in, such as each article of a journal. Until content is connected, the page is drawn with sample content and is left out of a publish. The Pages panel marks a connected route with its source app.
+
+## Titles and Search
+
+Each page has its own title, and optionally a description and a picture for search results and shared links. See [Search and Social Sharing](/help/publishing/seo/).
+
+## Limits
+
+A site can have up to 60 pages. Routes and page titles are at most 80 characters.
+
+</ArticleLayout>

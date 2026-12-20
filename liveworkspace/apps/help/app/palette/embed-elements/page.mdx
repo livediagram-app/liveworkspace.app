@@ -38,7 +38,7 @@ frames the address exactly as you type it. Be aware that plenty of sites refuse
 to be shown inside another page (news sites and banks especially): when one
 does, the embed comes up blank. A running website embed always carries an
 **open in a new tab** control for exactly that case, and a
-link is often the better tool from the start<Per livediagram={<> (a <a href="/help/canvas/links/link-cards/">link card</a>)</>} livedesign={<> (a <a href="/help/canvas/links/">link</a> on a shape or text)</>} livedocuments=" (a Link Card)" all="" />. See [Website embeds](/help/palette/embed-elements/website/) for the
+link is often the better tool from the start<Per livediagram={<> (a <a href="/help/canvas/links/link-cards/">link card</a>)</>} livedesign={<> (a <a href="/help/canvas/links/">link</a> on a shape or text)</>} livesite={<> (a <a href="/help/canvas/links/">link</a> on a shape or text)</>} livedocuments=" (a Link Card)" all="" />. See [Website embeds](/help/palette/embed-elements/website/) for the
 detail.
 
 **Embed File** shows a file from our own apps instead, live: see [Embed File](#embed-file).
@@ -47,8 +47,8 @@ detail.
 
 <AppNote app="livediagram">
   No mode's palette shows the embeds (Image and Avatar sit at the end of the **Containers** category
-  instead, with **Embed File** after them), and the other embeds work in every mode: search for "YouTube", "Figma" or "embed" in
-  the **Search** at the end of the palette strip ([Toolbar
+  instead, with **Embed File** after them), and the other embeds work in every mode: search for
+  "YouTube", "Figma" or "embed" in the **Search** at the end of the palette strip ([Toolbar
   Layout](/help/palette/toolbar-layout/#search)), or in the editor's [Search
   panel](/help/search-panel/the-search-panel/search-add-to-canvas/) under **Add to canvas**. Search
   for the service by name ("YouTube", "Figma", "website") and pick it.
@@ -121,13 +121,13 @@ Pick **Embed File**, last in the **Embeds** group of **Media**.
 
 </AppNote>
 
-<AppNote app="livedesign">
+<AppNote app="livedesign,livesite">
 
 Pick **Embed File** under **Embeds** in **Media**.
 
 </AppNote>
 
-Placing it opens **Embed File** at once: <Per livediagram="this canvas's connected files, your recent files across the apps, a search box, and a field for a pasted share link" livedesign="this design's connected files, your recent files across the apps, a search box, and a field to paste a share link" livedocuments={<>pick one of your <strong>Connected</strong> files or a <strong>Recent</strong> one (<strong>Find a file</strong> searches them), or paste a share link under <strong>Paste a Share Link</strong></>} all="this file's connected files, your recent files across the apps, a search box, and a field to paste a share link" />. Double-click it later to choose another file. Only an Editor chooses the file<ForApps app="livedocuments">, and not while the card is locked</ForApps><NotFor app="livedocuments">; anyone else sees what was chosen</NotFor>.
+Placing it opens **Embed File** at once: <Per livediagram="this canvas's connected files, your recent files across the apps, a search box, and a field for a pasted share link" livedesign="this design's connected files, your recent files across the apps, a search box, and a field to paste a share link" livesite="this site's connected files, your recent files across the apps, a search box, and a field to paste a share link" livedocuments={<>pick one of your <strong>Connected</strong> files or a <strong>Recent</strong> one (<strong>Find a file</strong> searches them), or paste a share link under <strong>Paste a Share Link</strong></>} all="this file's connected files, your recent files across the apps, a search box, and a field to paste a share link" />. Double-click it later to choose another file. Only an Editor chooses the file<ForApps app="livedocuments">, and not while the card is locked</ForApps><NotFor app="livedocuments">; anyone else sees what was chosen</NotFor>.
 
 - **It asks a role, as Connect does.** For a file you may share that isn't connected here yet, Embed File also connects it as a tab at the end of the tab bar (it doesn't switch to it), and asks the role that tab gives: **Editor**, **Participant** or **Viewer**, Editor chosen first. Anyone who can open this <Noun /> can work on the file through that tab with that role. A file already connected is embedded as it is; a file you may not share embeds with no tab (its row says so).
 - **The embed itself is always read-only**, whatever the role. Readers who can edit the file get **Open in** its app, and edit it there.
