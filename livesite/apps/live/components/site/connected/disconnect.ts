@@ -181,7 +181,7 @@ export function disconnectedSection(
     ...rest,
     ...next,
     root: { ...next.root, props: { ...next.root.props, ...look } },
-  } as SiteSection;
+  };
 }
 
 const LOOK = ['background', 'color', 'border', 'reveal', 'spacing'] as const;

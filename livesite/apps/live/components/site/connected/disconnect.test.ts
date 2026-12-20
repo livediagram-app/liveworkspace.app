@@ -22,7 +22,7 @@ function connected(kind: SectionSource['kind'], source: SectionSource): Connecte
     pageId: 'p1',
     root: { ...s.root, props: { ...s.root.props, background: { token: 'surface' } } },
     source,
-  } as ConnectedSection;
+  };
 }
 
 const texts = (n: SiteNode): string[] => [

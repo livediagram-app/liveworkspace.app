@@ -116,7 +116,7 @@ function pageOrigins(
       if (!isPicture(el) || !near(box.width, z.width) || !near(box.height, z.height)) continue;
       const x = Math.round(box.x - z.at.x);
       const y = Math.round(box.y - z.at.y);
-      const page = votes.get(z.at.page) ?? new Map();
+      const page = votes.get(z.at.page) ?? new Map<string, { x: number; y: number; n: number }>();
       votes.set(z.at.page, page);
       const key = `${x},${y}`;
       const v = page.get(key) ?? { x, y, n: 0 };
