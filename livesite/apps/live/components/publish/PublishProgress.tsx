@@ -17,11 +17,14 @@ export function PublishProgress({
   liveUrl,
   onRetry,
   onDismiss,
+  showMe,
 }: {
   run: PublishRun;
   liveUrl: string | null;
   onRetry: () => void;
   onDismiss: () => void;
+  /** Selects a problem's element on the canvas; null when the site has no such element now. */
+  showMe?: ((problem: PublishProblem) => (() => void) | null) | undefined;
 }) {
   const finished = run.steps.filter((s) => s.done);
   if (run.outcome === 'failed' && run.failure) {
@@ -29,6 +32,7 @@ export function PublishProgress({
       <Failure
         message={run.failure.message || ERROR_WORDS[run.failure.error]}
         problems={run.failure.problems}
+        showMe={showMe}
         onRetry={onRetry}
         onDismiss={onDismiss}
       />
@@ -115,11 +119,13 @@ export function PublishProgress({
 function Failure({
   message,
   problems,
+  showMe,
   onRetry,
   onDismiss,
 }: {
   message: string;
   problems: PublishProblem[];
+  showMe?: ((problem: PublishProblem) => (() => void) | null) | undefined;
   onRetry: () => void;
   onDismiss: () => void;
 }) {
@@ -138,9 +144,26 @@ function Failure({
       </div>
       {blocking.length > 0 ? (
         <ul className="flex list-disc flex-col gap-1 pl-9 text-sm text-red-900 dark:text-red-100">
-          {blocking.slice(0, 12).map((p, i) => (
-            <li key={`${p.code}-${i}`}>{problemWords(p)}</li>
-          ))}
+          {blocking.slice(0, 12).map((p, i) => {
+            const show = showMe?.(p) ?? null;
+            return (
+              <li key={`${p.code}-${i}`}>
+                {problemWords(p)}
+                {show ? (
+                  <>
+                    {' '}
+                    <button
+                      type="button"
+                      onClick={show}
+                      className="cursor-pointer font-semibold underline underline-offset-2 hover:no-underline"
+                    >
+                      Show Me
+                    </button>
+                  </>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       ) : null}
       <p className="text-sm text-red-800 dark:text-red-200">Nothing changed on the live site.</p>

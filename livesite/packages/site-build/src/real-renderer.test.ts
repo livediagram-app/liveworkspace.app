@@ -46,6 +46,8 @@ describe('with the real renderer', () => {
       expect(f.body).not.toContain('fonts.googleapis.com');
     }
     expect(css).toContain('@container');
+    // The 404 page marks no navigation link as the current page.
+    expect(files.find((f) => f.path === '404.html')!.body).not.toContain('aria-current');
     expect(css).toContain('font-display:swap');
   });
 });

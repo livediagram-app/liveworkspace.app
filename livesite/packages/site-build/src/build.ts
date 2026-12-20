@@ -382,8 +382,9 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
   const homePage = pages.find((p) => p.route === '/') ?? pages[0];
   if (homePage) {
     const homeDrawn = drawn.find((d) => d.page.id === homePage.id)!;
+    // The home page's header and footer, with no link marked as the page being read.
     const { html: body } = withLandmarks(
-      homeDrawn.body,
+      homeDrawn.body.replaceAll(' aria-current="page"', ''),
       rolesOf(site, homePage.id),
       'Page Not Found',
       input.badge,

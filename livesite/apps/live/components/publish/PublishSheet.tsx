@@ -26,6 +26,7 @@ import { PublishHistory } from './PublishHistory';
 import { PublishProgress } from './PublishProgress';
 import { PublishSpeed } from './PublishSpeed';
 import { usePublishAction } from './usePublishAction';
+import { useShowProblem } from './useShowProblem';
 
 const TITLE_ID = 'publish-sheet-title';
 
@@ -117,6 +118,7 @@ function PublishBody({ onUpgrade }: { onUpgrade: () => void }) {
   const loading = usePublishState((s) => s.loading);
   const run = usePublishState((s) => s.run);
   const running = !!run && run.outcome === null;
+  const showMe = useShowProblem();
 
   if (!status) {
     if (loadError) {
@@ -144,6 +146,7 @@ function PublishBody({ onUpgrade }: { onUpgrade: () => void }) {
           liveUrl={liveUrl}
           onRetry={() => void startPublish()}
           onDismiss={clearPublishRun}
+          showMe={showMe}
         />
       ) : null}
       <StateNotice status={status} />

@@ -25,10 +25,10 @@ publish, 3 s after the editor's last save lands, and every 30 s while a domain i
   move to the Apps drawer.
 - Who sees them: an Editor (`can.level === 'edit'`), on a design the cloud holds (not Offline), once hydrated. The
   server is still the rule ([Publishing](../publishing.md) "Who may publish").
-- "Show Me" beside a failed check, selecting the element on the canvas, waits on the site editor's selection store
-  landing on this branch; until then a failed check lists each problem with its page.
-- The sheet is `next/dynamic` with `ssr: false`: nothing of it loads until the pill is pressed
-  ([Web performance](../../016-platform/web-performance.md)).
+- "Show Me" beside a failed check (`useShowProblem.ts`, `problem-target.ts`): the problem's route and node id find
+  its page and section in the active tab's site (a header or footer node is shown on the problem's page); pressing it
+  closes the sheet and sets the site editor's `pageId` and `selection`. A problem the site no longer has shows no
+  Show Me.
 
 ## Look
 
