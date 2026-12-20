@@ -8,6 +8,8 @@ export type SectionVariant = {
   kind: SectionKind;
   /** Its name in the library ("Split", "Index Rows"). Title Case. */
   label: string;
+  /** One sentence on how it lays its content out, on its card in the category bar's flyout (at most 60 characters). */
+  blurb: string;
   /** Its tree for the content: a `section` root, every colour a theme token, every size a style or space token. */
   build: (content: SectionContent) => SiteNode;
 };

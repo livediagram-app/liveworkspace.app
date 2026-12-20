@@ -21,6 +21,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
     id: 'stats.row',
     kind: 'stats',
     label: 'Big Numbers',
+    blurb: 'Big numbers in a row, each with a label.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '3xl' }, [
         intro(c, { measure: 20 }),
@@ -47,6 +48,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
     id: 'stats.cards',
     kind: 'stats',
     label: 'Cards',
+    blurb: 'Each number in its own card.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '2xl', align: 'center' }, [
         intro(c, { align: 'center', measure: 20 }),
@@ -79,6 +81,7 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
     id: 'stats.split',
     kind: 'stats',
     label: 'With Intro',
+    blurb: 'An intro beside the numbers.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row(

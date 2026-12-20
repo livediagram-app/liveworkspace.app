@@ -40,12 +40,14 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
     id: 'header.classic',
     kind: 'header',
     label: 'Classic',
+    blurb: 'Brand, links and a button in one row.',
     build: (c) => section({ spacing: 'tight', width: 'wide' }, [brandBar(c)]),
   },
   {
     id: 'header.centred',
     kind: 'header',
     label: 'Centred',
+    blurb: 'The brand centred, its links underneath.',
     build: (c) =>
       section({ spacing: 'tight', width: 'wide' }, [
         stack({ gap: 'md', align: 'center', padding: 'none' }, [brand(c, 'h3'), nav()], 'Bar', {
@@ -57,6 +59,7 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
     id: 'header.bar',
     kind: 'header',
     label: 'Bar',
+    blurb: 'A slim bar: brand, links and a button, tighter.',
     build: (c) =>
       section(
         {
@@ -89,6 +92,7 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
     id: 'footer.simple',
     kind: 'footer',
     label: 'Simple',
+    blurb: 'Brand, a line and the small print, in one band.',
     build: (c) =>
       section({ spacing: 'compact', width: 'wide', border: undefined }, [
         node('divider', undefined, {}),
@@ -105,6 +109,7 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
     id: 'footer.columns',
     kind: 'footer',
     label: 'Columns',
+    blurb: 'Brand and a line beside columns of links.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', background: { token: 'surface' } }, [
         grid(
@@ -127,6 +132,7 @@ export const FOOTER_VARIANTS: readonly SectionVariant[] = [
     id: 'footer.big',
     kind: 'footer',
     label: 'Big Name',
+    blurb: 'The name set large under its links, on a dark band.',
     build: (c) =>
       section(
         {

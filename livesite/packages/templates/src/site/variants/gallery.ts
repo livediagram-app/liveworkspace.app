@@ -78,6 +78,7 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
     id: 'gallery.grid',
     kind: 'gallery',
     label: 'Grid',
+    blurb: 'Pictures in an even grid.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         intro(c, { measure: 20 }),
@@ -93,6 +94,7 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
     id: 'gallery.mosaic',
     kind: 'gallery',
     label: 'Mosaic',
+    blurb: 'Pictures in rows of mixed sizes.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         intro(c, { align: 'center', measure: 20 }),
@@ -103,6 +105,7 @@ export const GALLERY_VARIANTS: readonly SectionVariant[] = [
     id: 'gallery.strip',
     kind: 'gallery',
     label: 'Strip',
+    blurb: 'A row of tall pictures side by side.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         intro(c, { measure: 20 }),

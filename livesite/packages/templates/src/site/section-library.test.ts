@@ -35,6 +35,22 @@ describe('the section library', () => {
     for (const v of SECTION_VARIANTS) expect(v.id.startsWith(`${v.kind}.`)).toBe(true);
   });
 
+  it('gives every kind a one-word short name and a blurb, and every variant a one-sentence blurb', () => {
+    for (const k of LIBRARY_KINDS) {
+      expect(k.short, k.kind).toMatch(/^[A-Z][A-Za-z]+$/);
+      expect(k.blurb.length, k.kind).toBeLessThanOrEqual(72);
+      expect(k.blurb, k.kind).toMatch(/\.$/);
+    }
+    expect(LIBRARY_KINDS.find((k) => k.kind === 'testimonials')?.short).toBe('Quotes');
+    expect(LIBRARY_KINDS.find((k) => k.kind === 'cta')?.short).toBe('Action');
+    for (const v of SECTION_VARIANTS) {
+      expect(v.blurb.length, v.id).toBeGreaterThan(0);
+      expect(v.blurb.length, v.id).toBeLessThanOrEqual(60);
+      expect(v.blurb, v.id).toMatch(/^[A-Z].*\.$/);
+      expect(v.blurb, v.id).not.toContain('\u2014');
+    }
+  });
+
   it('keeps the page gutter on every header and footer (a full-width band runs its content to the frame edge)', () => {
     for (const v of SECTION_VARIANTS.filter((x) => x.kind === 'header' || x.kind === 'footer'))
       expect(buildSection(v.id).root.props.width, v.id).not.toBe('full');

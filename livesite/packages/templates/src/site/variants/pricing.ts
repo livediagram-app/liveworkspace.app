@@ -54,6 +54,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
     id: 'pricing.cards',
     kind: 'pricing',
     label: 'Cards',
+    blurb: 'Each plan in a card, side by side.',
     build: (c) => {
       const items = c.items ?? [];
       const featured = featuredOf(items.length);
@@ -102,6 +103,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
     id: 'pricing.table',
     kind: 'pricing',
     label: 'Rows',
+    blurb: 'Plans as rows, price at the right.',
     build: (c) =>
       section({ gap: '3xl' }, [
         intro(c, { measure: 22 }),
@@ -143,6 +145,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
     id: 'pricing.simple',
     kind: 'pricing',
     label: 'Split',
+    blurb: 'An intro beside the plans, listed with prices.',
     build: (c) =>
       section({ width: 'wide' }, [
         row(
