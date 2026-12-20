@@ -244,7 +244,7 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   // The CLI (apps/cli).
   'apps/cli/src/telemetry.ts Cli·Used': { values: CLI_VERBS },
   'apps/cli/src/telemetry.ts Error·Api': {
-    values: ['Http503.TabView', 'Internal.DesignLs'],
+    values: ['Http503.TabView', 'Internal.SiteLs'],
     open: 'a status or Internal, plus the command that failed',
   },
 

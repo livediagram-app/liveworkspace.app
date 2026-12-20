@@ -89,6 +89,12 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
     'Change Components',
     'Making a component, changing its main, or detaching an instance.',
   ),
+  mcpTool(
+    'ChangeSite',
+    'Change Site',
+    'Starting a site, or changing its pages, sections, words, pictures, theme or settings.',
+  ),
+  mcpTool('PublishSite', 'Publish Site', 'Publishing a site to its address, or taking it down.'),
   mcpTool('ViewTab', 'View Tab', 'The interactive view in a chat host drawing a page.'),
   mcpTool(
     'ViewLive',
