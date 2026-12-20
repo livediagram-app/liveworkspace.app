@@ -89,16 +89,17 @@ function SitePageCanvas({
   const page = site.pages.find((p) => p.id === currentPage) ?? site.pages[0];
   const pageId = page?.id ?? null;
 
-  // A change of device (site-frame.ts): the selected section kept in view, else the page framed afresh. Read once
-  // the new frame has laid out, so its height and the section's place are the new width's.
-  const switched = useRef(size.width);
+  // A change of device (site-frame.ts), by any way (a device picked, a turn, Custom's size, 1, 2 or 3): the frame is
+  // zoomed to fit its width in the room between the sidebars, never past 100% (a small phone is centred instead), its
+  // top at the canvas's top (Thomas, 2026-12-20: "when I change the screen size ... always zoom to width"). Read once
+  // the new frame has laid out, so its height is the new width's.
+  const sizeKey = `${size.width}x${size.height}`;
+  const switched = useRef(sizeKey);
   useLayoutEffect(() => {
-    if (switched.current === size.width) return;
-    switched.current = size.width;
-    const sel = selectionNow();
+    if (switched.current === sizeKey) return;
+    switched.current = sizeKey;
     const frame = requestAnimationFrame(() => {
-      if (sel && pageId) view.section(pageId, sel, breakpoint, true);
-      else view.fit(pageId);
+      view.fit(pageId);
       if (typeof performance !== 'undefined') {
         try {
           performance.measure('livesite:switch-frame', 'livesite:switch-frame:start');
@@ -108,7 +109,7 @@ function SitePageCanvas({
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [size.width, breakpoint, pageId, view]);
+  }, [sizeKey, pageId, view]);
 
   const openThread = threads.open;
   const onPick = useCallback(
@@ -187,11 +188,6 @@ function SitePageCanvas({
       />
     </div>
   );
-}
-
-/** The selected section's id, read at the moment of a switch. */
-function selectionNow(): string | null {
-  return siteEditorState().selection?.sectionId ?? null;
 }
 
 function findNodeType(site: Site, sectionId: string, nodeId: string): string | null {

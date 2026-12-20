@@ -211,7 +211,16 @@ describe('Fit and focus', () => {
 });
 
 describe('a section brought into view', () => {
-  beforeEach(() => vi.useFakeTimers());
+  // Where the view lands, read at once: reduced motion places it without the glide (tested below).
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('reduce'),
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
 
   it('moves the frame in sideways when it is off to a side, and again after the first framing', () => {
     const s = stage();
@@ -252,5 +261,79 @@ describe('a section brought into view', () => {
     const { result } = renderHook(() => view.useSiteView());
     act(() => result.current.section('nope', 's', 'desktop'));
     expect(s.setOffset).not.toHaveBeenCalled();
+  });
+});
+
+describe('a section glides into view', () => {
+  let frames: FrameRequestCallback[] = [];
+  let clock = 0;
+  beforeEach(() => {
+    frames = [];
+    clock = 0;
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+  const run = (at: number) => {
+    clock = at;
+    const now = frames;
+    frames = [];
+    now.forEach((cb) => cb(at));
+  };
+
+  it('eases the offset there over the glide, ending exactly on the target', () => {
+    let at = { x: 0, y: 0 };
+    const seen: number[] = [];
+    view.glideOffset(
+      at,
+      { x: 0, y: -400 },
+      () => at,
+      (o) => {
+        at = o;
+        seen.push(o.y);
+      },
+    );
+    expect(at.y).toBe(0);
+    run(view.SECTION_GLIDE_MS / 2);
+    expect(at.y).toBeCloseTo(-200);
+    run(view.SECTION_GLIDE_MS);
+    expect(at.y).toBe(-400);
+    expect(frames).toHaveLength(0);
+    expect(seen.length).toBe(2);
+  });
+
+  it('stops where it is when something else moves the view', () => {
+    let at = { x: 0, y: 0 };
+    view.glideOffset(
+      at,
+      { x: 0, y: -400 },
+      () => at,
+      (o) => (at = o),
+    );
+    run(60);
+    at = { x: 5, y: 5 };
+    run(120);
+    expect(at).toEqual({ x: 5, y: 5 });
+  });
+
+  it('jumps at once under reduced motion', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('reduce'),
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    let at = { x: 0, y: 0 };
+    view.glideOffset(
+      at,
+      { x: 0, y: -400 },
+      () => at,
+      (o) => (at = o),
+    );
+    expect(at.y).toBe(-400);
+    expect(frames).toHaveLength(0);
   });
 });

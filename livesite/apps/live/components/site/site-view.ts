@@ -7,6 +7,7 @@ import { useCallback } from 'react';
 import type { Breakpoint } from '@livesite/design/site';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
 import { restingRect } from '@liveworkspace/workbench/lib/contents-sidebar';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 const PAD = 48;
 const TOP = 88;
@@ -105,6 +106,44 @@ function rowOf(pageId?: string | null): HTMLElement | null {
  *  place of the elements' fit. Set by the site panels while a site is open. */
 export const siteFitRef: { current: (() => void) | null } = { current: null };
 
+/** How long a section takes to glide into view, in ms (motion.md: chrome motion settles within 250 ms). */
+export const SECTION_GLIDE_MS = 240;
+
+/** The running section glide's frame: a new one (or a fit) takes over from it. */
+let glideFrame: number | null = null;
+
+/** Glides the view's offset from `from` to `to`, eased in and out (Thomas, 2026-12-20: "Clicking sections should
+ *  always smooth scroll"); at once under reduced motion. Anything else moving the view meanwhile (a wheel, a pan, a
+ *  fit) takes over: the glide stops where it is. */
+export function glideOffset(
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  read: () => { x: number; y: number },
+  write: (o: { x: number; y: number }) => void,
+): void {
+  if (glideFrame !== null) cancelAnimationFrame(glideFrame);
+  glideFrame = null;
+  if (prefersReducedMotion() || (from.x === to.x && from.y === to.y)) {
+    write(to);
+    return;
+  }
+  const start = performance.now();
+  let last = from;
+  const step = (now: number) => {
+    const at = read();
+    if (at.x !== last.x || at.y !== last.y) {
+      glideFrame = null;
+      return;
+    }
+    const t = Math.min(1, (now - start) / SECTION_GLIDE_MS);
+    const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    last = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
+    write(last);
+    glideFrame = t < 1 ? requestAnimationFrame(step) : null;
+  };
+  glideFrame = requestAnimationFrame(step);
+}
+
 /** The offset that puts world coordinate `p` at screen coordinate `s`, the canvas's centre at `c`. */
 export const offsetFor = (s: number, c: number, zoom: number, p: number): number =>
   (s - c) / zoom + c - p;
@@ -188,7 +227,8 @@ export function useSiteView() {
           const left = room > 0 ? roomLeft + room / 2 : roomLeft;
           dx = (left - frameBox.left) / zoom;
         }
-        setOffset({ x: offset.x + dx, y: offset.y + dy });
+        const to = { x: offset.x + dx, y: offset.y + dy };
+        glideOffset(offset, to, () => viewport.get().offset, setOffset);
       };
       place();
       window.setTimeout(place, 450);
