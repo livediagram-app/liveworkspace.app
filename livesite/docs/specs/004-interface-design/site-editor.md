@@ -24,7 +24,8 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 - A double press on words (a text, a button, a link) types into them in place; Enter (Shift+Enter for a new line in
   a paragraph) or a press elsewhere keeps them, Escape puts them back. Words are the page's at every breakpoint.
 - The page's header and footer are the site's: drawn on every page, edited once.
-- Zoom, pan, Fit, comments and live cursors are the canvas's as on every tab. Fit frames the current page's row,
+- Zoom, pan, Fit and live cursors are the canvas's as on every tab. Comments are on sections
+  ([Comments on a section](../030-site/section-comments.md)). Fit frames the current page's row,
   wherever it is asked for: the zoom menu, Shift+1, the command palette's Fit to Screen and the split view's seam.
 - Export draws the site's pages, not the canvas: each page at Desktop, Tablet or Phone as PNG or PDF, the same render
   the frames draw ([Exporting a site](../020-import-export/site-export.md)).
@@ -40,7 +41,12 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
   screen (`ADD_LINE_MIN_FRAME_PX`): zoomed further out, its screen-sized pill would cover the frame.
 - The selected section has its **toolbar** at its top right corner in the frame it was picked in, with its kind and
   look named beside it: **Move Up**, **Move Down**, **Duplicate**, **Swap Layout**, **Save as Component**,
-  **Delete** (with Undo in its toast). A header or footer offers Swap Layout alone.
+  **Delete** (with Undo in its toast), then **Comment**. A header or footer offers Swap Layout and Comment alone. A
+  Participant's toolbar holds Comment alone; a Viewer has none ([Comments on a section](../030-site/section-comments.md)).
+- A section with an open comment thread has a **pin** on its top right corner in every frame, which opens the thread.
+  A right-click on a section (a long press on a touch screen) opens the **section menu**: Add Comment or View
+  Comments, then an Editor's Move Up, Move Down, Duplicate, Swap Layout and Delete
+  ([Comments on a section](../030-site/section-comments.md#on-the-canvas)).
 - **The toolbar never covers the page's content**, following every editor's selection toolbar (livedesign's
   "Selection popover"): it sits just above the section when that covers no words, button, picture or link (the
   section above's own padding, or the canvas over a header); else it flips inside the section's top corner, then
@@ -103,12 +109,16 @@ field left as it was takes no step, Enter ends a one-line field and Escape puts 
 
 Escape steps out (words, then a node to its section, then nothing; it also ends Compare). Enter types into the
 selected words. Delete removes the selected section. Alt+Up and Alt+Down move it. Mod+D duplicates it. Shift+S
-shuffles the look. None act while typing in a field, nor on a key pressed inside a panel or a sheet, which keeps its
-own keys; Escape there closes Connect Content, leaving its section selected.
+shuffles the look. **C** opens the selected section's comment thread, or with nothing selected starts comment mode
+(the next press on a section opens its thread; Escape leaves it), for an Editor and a Participant
+([Comments on a section](../030-site/section-comments.md#on-the-canvas)). None act while typing in a field, nor on a
+key pressed inside a panel or a sheet, which keeps its own keys; Escape there closes Connect Content, leaving its
+section selected.
 
 The fork's single-letter tool and element keys (R for a square, K for the laser, E for the eraser, N for a note and
-the rest) are off on a site tab, which has no canvas tools and no elements; Z still toggles zen mode, and the zoom
-chords, Shift+1 (Fit) and Space-drag (pan) still work. Settings' Keyboard lists exactly these.
+the rest) are off on a site tab, which has no canvas tools and no elements; C is a site tab's own (above), Z still
+toggles zen mode, and the zoom chords, Shift+1 (Fit) and Space-drag (pan) still work. Settings' Keyboard lists
+exactly these.
 
 ## Theme Studio
 
@@ -120,11 +130,11 @@ See [The Section Library](../030-site/section-library.md).
 
 ## Share roles
 
-| Role        | May                                                                  |
-| ----------- | -------------------------------------------------------------------- |
-| Editor      | Everything here                                                      |
-| Participant | Look at every page and breakpoint, select to read, comment; no edits |
-| Viewer      | Look at every page and breakpoint                                    |
+| Role        | May                                                                                 |
+| ----------- | ----------------------------------------------------------------------------------- |
+| Editor      | Everything here                                                                     |
+| Participant | Look at every page and breakpoint, select to read, comment on any section; no edits |
+| Viewer      | Look at every page and breakpoint, read every section's comments                    |
 
 The room refuses a site change from anyone but an Editor (a `tab-meta` op needs edit).
 

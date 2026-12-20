@@ -11,7 +11,9 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   kept offline, snapshotted and undone with the tab, through the same commit, autosave and room ops as every tab
   edit ([Realtime conflict resolution](../012-collaboration/realtime-conflict-resolution.md)).
 - A tab with a `site` is a **site tab**: the canvas draws its pages at the three breakpoints in place of Pages mode's
-  sheets, and it holds no loose canvas elements of its own. A tab without one is drawn as the fork drew it.
+  sheets, and it holds no loose canvas elements of its own: its only elements are the never-drawn hosts of its
+  sections' comment threads ([Comments on a section](section-comments.md)). A tab without one is drawn as the fork
+  drew it.
 - **Merging**: the site's `pages` and `sections` are id'd lists. A change sends, beside the site, the steps that
   made it (`siteSteps`: puts and removes by id, the same steps a tab's pages use), so two people editing different
   sections or pages at once both keep theirs, in the editor and in the stored tab. Within one section the last
@@ -166,8 +168,8 @@ templates, Connect Content and Disconnect), never in an app.
 
 ## Share roles
 
-| Role        | May                                                                         |
-| ----------- | --------------------------------------------------------------------------- |
-| Editor      | Everything here: pages, routes, sections, nodes, overrides, theme, settings |
-| Participant | Look, and comment                                                           |
-| Viewer      | Look                                                                        |
+| Role        | May                                                                          |
+| ----------- | ---------------------------------------------------------------------------- |
+| Editor      | Everything here: pages, routes, sections, nodes, overrides, theme, settings  |
+| Participant | Look, and comment on sections ([Comments on a section](section-comments.md)) |
+| Viewer      | Look                                                                         |
