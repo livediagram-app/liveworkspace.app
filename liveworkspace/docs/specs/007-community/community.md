@@ -49,7 +49,8 @@ Each app offers the same Community, in its own words and look, built from the sa
   Copy, likes and reports.
 - **The landing page**: the app's home page carries a **From the Community** section, its six featured posts (the
   most liked over three months, topped up) leading to the gallery. Until an app's Community has six to feature, or
-  while its service cannot be reached, the section is not shown at all: a half-empty showcase sells it short.
+  while its service cannot be reached or has not answered within six seconds, the section is not shown at all: a
+  half-empty showcase sells it short, and placeholder cards never stay on the page as blank boxes.
 - **Tags**: one rule for every app, run by the publish dialog as you type and by the service (authoritative):
   letters and digits of any script are kept (`café`, `日本語`, `हिन्दी`), lowercased the same way in every browser and
   NFC-normalised, so a tag publishes, searches and links the same however it was typed; livediagram's

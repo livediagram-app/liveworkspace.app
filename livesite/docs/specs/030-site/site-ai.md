@@ -5,8 +5,30 @@ Two places let an Editor describe what they want in words and have AI make it:
 - **Describe a New One** in the [Section Library](section-library.md): a line (up to 300 characters) becomes one
   section, inserted like a tile.
 - **Describe It** in Start a Site ([Site editor](../004-interface-design/site-editor.md)): a few sentences (up to 600
-  characters) become a whole first site: the closest template, its words rewritten for the person, in the theme
-  preset that suits it. Pictures and links stay the template's, as samples to replace.
+  characters) become a whole first site about the person's business, never the template's: the closest template's
+  layouts, in the theme preset that suits it. Pictures and links stay the template's, as samples to replace.
+
+## Describe It's site
+
+The template gives layouts only; every word on the site is the model's, or is left out
+(`@livesite/templates/site/describe`):
+
+- **Pages:** the model picks the template's pages that fit the business, home first, and names each one; its route
+  follows the new name (`/bookings`) and its search description is rewritten. A page it leaves out, or names no
+  title for, is not made. The site's own search description is rewritten too.
+- **Sections:** each kept page holds the sections the model wrote, matched to the template's by variant in order.
+  Every word in them is the model's: eyebrow, heading, body, note, buttons, each item's title, text, meta, points
+  and button, form fields and their hints, and every picture's alt text and caption. What it does not write is
+  empty, never the template's or the kind's sample, and a section or item left with no words is dropped.
+- **Header and footer:** the site's name in both, the header's button and the footer's lines rewritten; the
+  footer's small print is `© <current year> <name>`.
+- **Contact details** are the description's, else placeholders that read as placeholders: `hello@example.com`,
+  `Your phone number` and `Your street address`. Any other email or phone number in the reply, and every email
+  link, becomes the placeholder (or the description's own); a template's map link points at the map's home.
+- **The guard:** after the merge, every string on the site is checked against the template's own words. A sentence
+  of the template's (three words or more) is cleared, and its name, emails, phone numbers and street lines are
+  replaced, so a reply that skips a field can never publish the template's business.
+- A reply that does not read makes the chosen template as it is (the route refuses it first, see below).
 
 ## The route
 
@@ -19,6 +41,9 @@ Two places let an Editor describe what they want in words and have AI make it:
 - The reply is read before it is answered, with the same reader the editor uses: only ids the library has, only
   strings, each capped, never a link or a picture. A reply that does not read is asked for once more with that said;
   a second that does not read is refused (`422 site_ai_unreadable`).
+- Built-in AI is waited on for 30 seconds for a section and 60 for a site, whose every word is written; the reply
+  is capped at 1,500 and 8,000 tokens. A site's reply is kept small by the prompt: at most four pages, the
+  sections that fit, three or four items each.
 - Which AI answers is Ask's rule (`openAiDraft`): the person's or the team's own key unless built-in AI is chosen,
   else built-in AI on Ask's daily count and, with Pro on, one AI credit once a reply that reads is in hand.
 - Every refusal is fixed words. The words and the replies are never logged; the log line holds the purpose, the

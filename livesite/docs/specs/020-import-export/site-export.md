@@ -1,8 +1,8 @@
 # Exporting a site
 
 A site tab's Export draws the site's **pages**, as a visitor sees them, not the canvas's elements (a site tab has
-none, so the fork's tab export came out blank). It is the same Export Tab dialog every tab opens (the tab's ⋯ menu,
-the Explorer's menu, the command palette's Export), with a site's own formats.
+none, so the fork's tab export came out blank). It is the same export dialog every tab opens (the tab's ⋯ menu,
+the Explorer's menu, the command palette's Export), titled **Export Site**, with a site's own formats.
 
 ## Formats
 

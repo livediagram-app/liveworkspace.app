@@ -48,7 +48,8 @@ fields) live in its nodes, each named by its **slot** (Heading, Body, Item, Item
 - **Shuffle** with Layout unkept ([Theme Studio](theme-studio.md)) swaps each section to a random other variant the
   same way.
 - A fresh section shows its kind's **sample** (`SECTION_SAMPLES`): real sentences for one believable studio, never
-  lorem ipsum. On a site the sample only fills what a section lacks (`fillFromSample`), and a header or footer never
+  lorem ipsum. Prices are the exception: a pricing sample's plans (Starter, Standard, Complete) read **Your price**,
+  a placeholder in no currency, so neither a library tile nor an inserted section puts a figure on a site. On a site the sample only fills what a section lacks (`fillFromSample`), and a header or footer never
   takes the sample's buttons: the sample header's Get in Touch names `/contact`, a page a site may not have. So a
   header with no button keeps none through Swap Layout, Shuffle and agents' fills, and a new header on a site with none
   takes the site's name and no button (`chromeContent`). Every start (the Blank Site, every template, Describe It's

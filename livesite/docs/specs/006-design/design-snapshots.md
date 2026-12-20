@@ -52,6 +52,23 @@ side by side, which at thumbnail size shrank to a row of slivers nobody could re
 its first page. The same rule holds for every tab asked for. Only the first page's images are read for it (its
 elements' images and its picture background).
 
+### Site tabs
+
+A site tab has no canvas elements to draw: its picture is **its home page at Desktop** (1440 x 900, the top of the
+page as a visitor first sees it), drawn by the site's own renderer (`renderSitePage`, the one the editor's frames,
+its Export and the published site use) and wrapped in an SVG `foreignObject` (`siteThumbnailSvg`,
+`@livesite/design/site`). The page is drawn as the editor draws it (nothing waiting to reveal), with no connected
+content read. Its uploaded pictures are read from the media service and inlined under the same budget and
+Placement grants as image elements; any other picture draws as the art its slot falls back to. Under the page, in
+plain SVG, sit the theme's background and the site's name, so a reader that drops foreign content (a rasteriser, a
+cleaner) still shows a card in the site's colours rather than nothing. The editor's **This Site** card in the menu
+draws the same picture.
+
+**Section comment hosts are never drawn.** A section's thread lives on a hidden `annotation` element
+(`isSectionThreadHost`, [Section comments](../030-site/section-comments.md)); every drawing of a tab's elements
+(`renderElementsToSvg`: the export door, the CLI's and agents' tab renders, MCP previews) leaves them out, as the
+canvas does, and they count for nothing toward a tab having something to draw.
+
 Measured on the renderer alone (Node, warm): a 12-page tab of 10 shapes a page drew in 1.33 ms as a 42 KB whole
 canvas and draws in 0.14 ms as a 4 KB first page.
 

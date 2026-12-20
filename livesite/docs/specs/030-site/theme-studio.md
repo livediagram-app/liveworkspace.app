@@ -50,11 +50,12 @@ name the theme's tokens rather than colours and sizes of their own.
   "All Text Passes Contrast" line. A theme already dark needs no dark pair: the panel says so.
 - Applying a preset keeps the choice and takes the preset's dark pair; Shuffle keeps the choice too, and a palette
   colour changed by hand drops a dark pair made for the old palette, so it is derived afresh.
-- **Preview**: with Follow System the site toolbar (on a phone, where it has no room, the panel itself) shows
-  **Preview Dark**, a pressed-or-not switch that draws every
-  frame in the dark palette, as a visitor whose device is set to dark sees it; choosing Follow System turns it on, so
-  the dark palette is seen straight away. It changes nothing on the site. With **Always** the frames are dark and the
-  switch is not shown; with **Off** there is nothing to preview.
+- **Preview**: with Off or Follow System the site toolbar (on a phone, where it has no room, the panel itself)
+  shows **Preview Dark**, a pressed-or-not switch that draws every frame in the dark palette, as a visitor whose
+  device is set to dark sees it; choosing Follow System turns it on, so the dark palette is seen straight away. It
+  changes nothing on the site: with Off it shows what Follow System or Always would give, and the panel says
+  visitors see the light palette until one of them is chosen. With **Always** the frames are dark and the switch is
+  not shown.
 - Published, it is plain CSS: `prefers-color-scheme` for Follow System, no script and no flash.
 
 ## Shape and Motion
