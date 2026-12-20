@@ -2,5 +2,4 @@
 // entry, so nothing that only reads a design pulls the rules engine in.
 export * from './kinds';
 export * from './triggers';
-export * from './values';
 export * from './templates';

@@ -35,9 +35,8 @@ export function designSnapshotDoor(env: DesignEnv, designId: string): SnapshotDo
       if (!read.ok) return read.failure === 'too_large' ? 'too_large' : 'invalid';
       const { tabs, components = [] } = read.content.copy;
       // Nothing a revert rewrites is an edit, a tab added or a tab removed to the design's rules, whoever reverts
-      // (docs/specs/013-workspace/automations.md; liveworkspace 018-automations "Revert to Snapshot"), and its
-      // library coming back is no Component Changed. Its rules stay as they are: a snapshot puts back content,
-      // never a rule.
+      // (docs/specs/013-workspace/automations.md; liveworkspace 018-automations "Revert to Snapshot"). Its rules
+      // stay as they are: a snapshot puts back content, never a rule.
       await silently(env, async () => {
         // The library first: a main made since goes, the snapshot's come back as they were. Each tab write after
         // replaces that tab's component references.

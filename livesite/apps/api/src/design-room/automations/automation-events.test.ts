@@ -194,7 +194,7 @@ describe('people', () => {
   });
 });
 
-describe('Component Changed', () => {
+describe('a token’s write to a main component', () => {
   const main = (id: string, name: string) => ({
     id,
     name,
@@ -205,40 +205,6 @@ describe('Component Changed', () => {
   });
   const put = (w: RoomWorld, id: string, name: string, who?: Parameters<RoomWorld['send']>[3]) =>
     w.send('PUT', `${BASE}/components/${id}`, main(id, name), who);
-
-  it('settles a burst of changes into one run, 2 minutes after the last, named by the last', async () => {
-    const w = await started();
-    const rule = await w.rule({
-      trigger: { kind: 'component_changed' },
-      steps: [{ kind: 'take_snapshot', name: 'After {{component.name}}' }],
-    });
-    for (const name of ['Button', 'Button 2', 'Primary Button'])
-      expect((await put(w, 'c1', name)).status).toBe(200);
-    // One stretch, carrying the last change.
-    expect(w.rows('SELECT rule_id, key FROM automation_settles')).toEqual([
-      { rule_id: rule.id, key: '' },
-    ]);
-    await w.alarm();
-    expect(w.runs()).toEqual([]);
-    vi.useFakeTimers({ now: Date.now() + 3 * 60_000, toFake: ['Date'] });
-    await w.alarm();
-    expect(w.runs()).toMatchObject([{ ruleId: rule.id, result: 'done' }]);
-    expect(w.rows('SELECT name FROM snapshots WHERE item_id = ?', DOC)).toEqual([
-      { name: 'After Primary Button' },
-    ]);
-    expect(w.rows('SELECT * FROM automation_settles')).toEqual([]);
-  });
-
-  it('keeps to its one component when it picks one', async () => {
-    const w = await started();
-    const rule = await w.rule({ trigger: { kind: 'component_changed', component: 'c2' } });
-    await put(w, 'c1', 'Button');
-    expect(w.rows('SELECT * FROM automation_settles')).toEqual([]);
-    await put(w, 'c2', 'Card');
-    expect(w.rows('SELECT rule_id, key FROM automation_settles')).toEqual([
-      { rule_id: rule.id, key: 'c2' },
-    ]);
-  });
 
   it('is an agent’s too when a token changes a component', async () => {
     const w = await started();

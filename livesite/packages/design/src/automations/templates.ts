@@ -6,14 +6,13 @@
 import type { AutomationTemplatePickAt } from '@liveworkspace/automations';
 import type { ItemPick, ItemRuleBody, ItemTemplate } from '@liveworkspace/automations/item';
 import { AGENT_CHANGED_EVENT } from '@liveworkspace/automations/item';
-import { COMPONENT_CHANGED_EVENT } from './triggers';
 
 /** The gallery's sections, in order. */
 export const TEMPLATE_CATEGORIES = [
   { id: 'feedback', name: 'Feedback and Handoff' },
   { id: 'loop', name: 'Stay in the Loop' },
   { id: 'safe', name: 'Keep It Safe' },
-  { id: 'library', name: 'Library and Agents' },
+  { id: 'library', name: 'Agents' },
 ] as const;
 
 export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number]['id'];
@@ -112,15 +111,6 @@ export const DESIGN_TEMPLATES: readonly Template[] = [
     slackPick(0),
   ),
   template(
-    'library-updated',
-    'library',
-    'Library Updated',
-    'When a main component changes and the library has been quiet for 2 minutes, post to Slack.',
-    { kind: COMPONENT_CHANGED_EVENT },
-    [toSlack('{{component.name}} changed in {{item.name}}: {{item.url}}')],
-    slackPick(0),
-  ),
-  template(
     'snapshot-friday',
     'safe',
     'Snapshot Every Friday',
@@ -145,7 +135,7 @@ export const DESIGN_TEMPLATES: readonly Template[] = [
     'agent-edits',
     'library',
     'Tell Me When an Agent Edits',
-    'When an agent changes the canvas, its pages or a component through the MCP server, the CLI or the API, email the owner.',
+    'When an agent changes the site through the MCP server, the CLI or the API, email the owner.',
     { kind: AGENT_CHANGED_EVENT },
     [
       toOwner(

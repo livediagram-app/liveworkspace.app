@@ -25,8 +25,7 @@ stages.
 ```
 packages/design/src/automations/            @livesite/design/automations (pure)
   kinds.ts                                    KINDS, AUTOMATIONS_TELEMETRY_CATEGORY
-  triggers.ts                                 Component Changed, Agent Made Changes; COMPONENT_REF; event kind, data keys
-  values.ts                                   component.name
+  triggers.ts                                 Agent Made Changes
 packages/design/src/design-envelope.ts        `design.automations` in the file; copyDesignEnvelope answers `tabIds`
 packages/templates/src/template-catalogue.ts       automationTabTemplates, automationTabTemplateNames (createAutomationTabTemplates)
 packages/api-schema/src/automations.ts        the wire types, filled in with the item engine's rule and run
@@ -42,19 +41,19 @@ apps/api/src/design-room/
   design-file.ts, design-content.ts           rules in the file and in a copy
   automations/
     design-automations.ts                     the engine, the collab watch, the standing, the doors, wake, alarm, purge
-    design-kit.ts                             designKit; `owns` for a rule's component
+    design-kit.ts                             designKit
     kit-outline.ts                            designItemOutline, designUrl, designTabUrl
     kit-snapshots.ts                          kitSnapshots
     kit-text.ts                               designText
     kit-add-tab.ts                            addTemplateTab
     kit-mail.ts                               kitMail
-    component-events.ts                       Component Changed and a token's Agent Made Changes, queued
+    component-events.ts                       a token's write to a main: Agent Made Changes, queued
     test-automation-world.ts                  tests only: one design's real room on node:sqlite
 apps/api/src/routes/
   automation-routes.ts                        /api/designs/:id/automations[/…]
   automation-hook-route.ts                    POST /api/hooks/automations/:designId/:ruleId
   email-optout-route.ts                       POST /api/email-optout/:designId/:token
-  component-routes.ts                         the Component Changed call site
+  component-routes.ts                         the call site of a token's write to a main
 apps/api/src/email/email-shell.ts             the email shell, automationEmailLook
 apps/api/src/openapi/manifest.ts              the platform's operations under `designs`
 apps/api/test/workerd-automations/            the room on workerd: worker.ts, wrangler.toml, automations.workerd.test.ts
@@ -62,25 +61,17 @@ apps/api/test/workerd-automations/            the room on workerd: worker.ts, wr
 
 ## Kinds
 
-`KINDS = defineItemKinds({ itemWord: 'design', collab: true, tabTemplates: true, triggers, values, ownRefs:
-[COMPONENT_REF] })`, its own package entry so nothing that only reads a design pulls the engine in. livesite has
+`KINDS = defineItemKinds({ itemWord: 'design', collab: true, tabTemplates: true, triggers })`, its own package entry so nothing that only reads a design pulls the engine in. livesite has
 no step of its own: Add a Tab from a Template is the engine's `add_tab`.
 
-| Kind                | Fields                | Hears                                                                 | Event `data`                     |
-| ------------------- | --------------------- | --------------------------------------------------------------------- | -------------------------------- |
-| `component_changed` | `component?`, `name?` | a stored write to a main, settled 2 minutes after the last (`settle`) | `component.id`, `component.name` |
-| `agent_changed`     | `tab?`                | a changeset write by a token, or a token's write to a main (`tabbed`) | none                             |
+| Kind            | Fields | Hears                                                                 | Event `data` |
+| --------------- | ------ | --------------------------------------------------------------------- | ------------ |
+| `agent_changed` | `tab?` | a changeset write by a token, or a token's write to a main (`tabbed`) | none         |
 
-- **Component Changed** hears nothing directly (`hears: []`): its `settle` (`after: ['component_changed']`,
-  `quietMs` `COMPONENT_QUIET_MS` = 120000, `key` the picked component or `''`) pushes the rule's stretch back on
-  each change and queues one settled event once it is quiet, carrying the last change's `by`, `role` and `data`, so
-  `{{component.name}}` is the last main changed. With a pick, only that main's changes count; `name` is the main's
-  name when the rule was saved, for the words ("Component Changed for “Button”").
-- `COMPONENT_REF = { field: 'component', noun: 'a component', title: 'Component' }` is the app's own reference
-  (item-engine.md "References"), since `refsOf` knows tabs, snapshots and connections only: a copy, a file and a
-  Describe a Rule draft leave the pick empty, `ruleLeftToPick` holds such a rule off, and the Rules list says when
-  the main is gone (the kit's `owns`). A copy keeps its mains' ids, but the pick is still emptied: a copy is a new
-  library that can change on its own.
+No `component_changed`, no values and no reference of its own: a site's components live in `site.components` and
+change with its tab, so the fork's Component Changed (which hears the library's mains) would never fire for a site
+(automations.md "Triggers of its own").
+
 - **Agent Made Changes** is the platform's `agentChangedTrigger` (shared with livediagram and livedocuments). A
   token's write to a main carries no tab, so only a rule with no tab pick hears it.
 - Add a Tab from a Template's templates are `automationTabTemplates()`, the agent library (`templateCatalogue`),
@@ -121,7 +112,6 @@ As livediagram's, through the platform's holders (`ItemEngine`, `CollabWatch`, `
 | `sends`     | `kitSends(indexAppClient(env))`                                                                                     |
 | `ai`        | `aiClient(env)` and `env.AI_GATEWAY`                                                                                |
 | `run`       | none                                                                                                                |
-| `owns`      | `component`: which of the ids the library still holds (`readComponentsById`, one read)                              |
 | `telemetry` | `reportServerEvents(env, events)`                                                                                   |
 
 - **`text`** reads one tab, or every tab under `# <name>` a tab at a time, stopped once `AI_SUMMARISE_TEXT_MAX`
@@ -154,21 +144,19 @@ synchronous stretch as its write.
 | Access Requested   | `accessRequested` (the index's notice, by RPC)                                      | `by` the requester                             |
 | The comment and    | `CollabWatch.note`, from `drainOutbox`'s `collab` read: the only source, since an   | the comment's text and author; a resolve or an |
 | action triggers    | action's change rides a tab save                                                    | action names nobody (the drain keeps no saver) |
-| Component Changed  | `component-routes.ts` `answerStored`, after a PUT or PATCH of a main is stored      | `by`, `role`, `component.id`, `component.name` |
 | Agent Made Changes | `writeChangeset` with a token (`queueAgentChanged`), and a token's write to a main  | `tab` (a changeset's), `by` the token's name,  |
 |                    | (no tab)                                                                            | `role: 'agent'`                                |
 
 - A person's revert is silent (`silently`), as a rule's: its library rewrite and its tab writes queue nothing. The
   snapshots door's `kept` is `keptSnapshots(env)`.
-- Component Changed's event id is `component:<id>:<updatedAt>`, one per stored write. A revert, a copy, an import and
-  a shared tab taken in write mains without the component routes, so none of them is a Component Changed.
+- A token's write to a main is keyed `component:<id>:<updatedAt>`, one per stored write.
 
 ## Files and copies
 
 As livediagram's: the file export passes `automations: hostRulesForFile(env)`; `readDesignFile` (not `keepIds`)
 hands `copy.automations = { rules, tabs }`; `exportCopy` sets `withRules` unless the copy is made through a share
 link or a Community post's link; the copy's import appends `landedRuleStatements` (every rule off; tabs remapped;
-snapshots, connections and components left to pick). A revert reads no rules.
+snapshots and connections left to pick). A revert reads no rules.
 
 ## AI and telemetry
 
@@ -188,29 +176,28 @@ everything; an Editor through a one-tab link, a Participant, a Viewer and a gues
 
 As livediagram's (its blueprint "Cost" and item-engine.md "Cost"): with no rule on, a tab save pays the triggers'
 probe of an empty table, every call site one Set lookup, the drain five Set lookups, `armAlarm` two field reads. A
-write to a main adds two Set lookups (Component Changed, and Agent Made Changes for a token) and reads nothing more;
-only when a rule hears one does it read the writer's name. `owns` is asked only by the Rules list, only for a rule
-that picks a component: one read by id. Bounds: the engine's, 200 people an outline, 200 tabs for Add a Tab, 10 tabs
+token's write to a main adds one Set lookup (Agent Made Changes) and reads nothing more; only when a rule hears it
+does it read the writer's name. Bounds: the engine's, 200 people an outline, 200 tabs for Add a Tab, 10 tabs
 a baseline pass.
 
 ## Tests
 
-| File                                                           | Holds                                                                    |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `packages/design/src/automations/kinds.test.ts`                | the kinds, their words, settle, values and refusals; no kind undescribed |
-| `packages/design/src/design-envelope.test.ts`                  | rules in the file; `tabIds`                                              |
-| `packages/templates/src/template-catalogue.automation.test.ts` | the Add a Tab list                                                       |
-| `apps/api/src/routes/automation-routes.test.ts`                | the share roles                                                          |
-| `apps/api/src/routes/automation-doors.test.ts`                 | the two public doors through the Worker                                  |
-| `…/automations/automation-events.test.ts`                      | every call site; a Component Changed burst; nothing queued with no rule  |
-| `…/automations/automation-runs.test.ts`                        | Scheduled, revert, Add a Tab, email, Summarise, a hook                   |
-| `…/automations/rules-file.test.ts`                             | the file, an import, Make a Copy                                         |
-| `…/automations/kit.test.ts`                                    | the outline, the text, `owns`, email to a person                         |
-| `apps/api/test/workerd-automations/`                           | the real room on workerd                                                 |
+| File                                                           | Holds                                                                          |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `packages/design/src/automations/kinds.test.ts`                | the kinds, their words and refusals; no kind undescribed; no Component Changed |
+| `packages/design/src/design-envelope.test.ts`                  | rules in the file; `tabIds`                                                    |
+| `packages/templates/src/template-catalogue.automation.test.ts` | the Add a Tab list                                                             |
+| `apps/api/src/routes/automation-routes.test.ts`                | the share roles                                                                |
+| `apps/api/src/routes/automation-doors.test.ts`                 | the two public doors through the Worker                                        |
+| `…/automations/automation-events.test.ts`                      | every call site; a token's write to a main; nothing queued with no rule        |
+| `…/automations/automation-runs.test.ts`                        | Scheduled, revert, Add a Tab, email, Summarise, a hook                         |
+| `…/automations/rules-file.test.ts`                             | the file, an import, Make a Copy                                               |
+| `…/automations/kit.test.ts`                                    | the outline, the text, no `owns`, email to a person                            |
+| `apps/api/test/workerd-automations/`                           | the real room on workerd                                                       |
 
 The workerd test runs the real `DesignRoom` through the platform's harness
 (`@liveworkspace/automations/testing/workerd`): the schema applies, a save with no rule queues nothing, a Scheduled
-rule runs, a burst of Component Changed settles into one run, Take Snapshot and Revert to Snapshot by rule, and an
+rule runs, Take Snapshot and Revert to Snapshot by rule, and an
 Incoming Webhook call with a good and a bad signature.
 
 ## Editor
@@ -236,8 +223,6 @@ apps/live/components/automations/
   DesignAutomationsGate.tsx    lazy: AutomationsSyncGate with the workbench's SyncGateDialog over SyncDesignPrompt
   design-kit.tsx               DESIGN_AUTOMATIONS_KIT (defineItemAutomationsKit), the describe examples
   design-scenes.tsx            the own triggers' vignettes
-  component-panel.tsx          Component Changed's panel
-  use-library-mains.ts         the library's mains, read for that panel
 apps/live/components/dialogs/SyncDesignPrompt.tsx  `title` and `signInHref` (Sign In in place of Sync Design)
 apps/live/components/dialogs/ShareOfflineGate.tsx  the workbench's SyncGateDialog over SyncDesignPrompt
 apps/live/components/chrome/ChromeControls.tsx     the Tools row (useAutomationsToolsItem), after Search
@@ -256,7 +241,7 @@ Share's offline gate draws the same one.
 
 `createItemAutomationsClient` over `lib/api/core` (`${API_BASE}/designs/<id>/automations`, `apiHeaders(ownerId,
 { share, body })`), then `defineItemPlumbing({ itemWord: 'design', examples, client, track })`, examples "Tell Slack
-when the library changes, snapshot every Friday, or email me when an agent edits." `track` is livediagram's table,
+when someone comments, snapshot every Friday, or email me when an agent edits." `track` is livediagram's table,
 event for event, through this editor's `track`, under the shared `Document` category.
 
 ### The item
@@ -272,38 +257,24 @@ the same view; `name` falls back to "Untitled design".
 | `kinds`, `app` | `KINDS`; `livesite`                                                                       |
 | `snapshots`    | `snapshotsApi({ apiFetch, apiHeaders: apiHeaders('', …), itemUrl }).list()`'s `snapshots` |
 | `tabTemplates` | `automationTabTemplates()` (`@livesite/templates`)                                        |
-| `own.triggers` | `component_changed`: picture and `ComponentChangedPanel`; `agent_changed`: picture and    |
-|                | `TabTriggerPanel`                                                                         |
-| `own.tones`    | `Components`: orange                                                                      |
+| `own.triggers` | `agent_changed`: picture and `TabTriggerPanel`                                            |
 | `templates`    | `DESIGN_TEMPLATES`, `TEMPLATE_CATEGORIES`; pictures composed (`ItemTemplateScene`)        |
 | `describe`     | three examples and a placeholder for a design                                             |
 | `helpButton`   | `HelpArticleLink article="automations" variant="button" label="How Rules Work"`           |
 | the rest       | as livediagram's: `indexClient`, `useAuthHrefs().signInHref`, `WEBHOOK_SIGNATURE_HEADER`  |
 
-- **`ComponentChangedPanel`**: one `PanelSelect` **Component**: Any Component (value `*`, saved as no `component`),
-  then the library's mains (`mainsOf`: unarchived by name, then archived by name as "<name> (Archived)"). Picking one
-  saves `{ kind, component: id, name }`. A saved main the list lacks is "<name> (No Longer Here)"; a `component` of
-  `''` (a copy's, a file's, a draft's) adds "Pick a component" first and marks the select invalid, and picking the
-  placeholder saves nothing. Its hint says the rule waits for 2 quiet minutes and that a revert or a copy is no
-  change. States: loading (the select disabled, the saved name shown), error (a note and **Try Again**), an empty
-  library (a note under the select), and the list.
-- **`useLibraryMains(item)`** reads `GET /api/designs/:id/components` as this person (`apiHeaders('', { share })`, no
-  Offline record: the screen opens only for a stored design), once per panel and again only on Try Again; an answer
-  for another design or attempt is dropped.
 - Pictures from `scene-parts` and the item scene bits (`PANEL`, `Fire`, `Cursor`, `SparklesGlyph`), fixed sizes,
   transitions on transform and opacity alone through `at`, resting before and playing on hover or focus, still under
-  reduced motion. Component Changed: a main frame wearing Lucide's `package` (the palette's components band's mark)
-  whose button turns from a grey block to the tone's pill, two dashed instances following a beat later. Agent Made
-  Changes: the agent's cursor dragging a block into a frame, a sparkle where it lands.
+  reduced motion. Agent Made Changes: the agent's cursor dragging a block into a frame, a sparkle where it lands.
 
 ### Templates
 
 `DESIGN_TEMPLATES` is the spec's table in its order, each `ItemTemplate` building a fresh body in the person's time
-zone. Picks: `steps.0: connection` for Feedback to Slack, Tell Slack When This Changes, Library Updated and Access
+zone. Picks: `steps.0: connection` for Feedback to Slack, Tell Slack When This Changes and Access
 Requests to Slack; `steps.1: connection` for Ready for Build; none else. Ids: `feedback-slack`, `feedback-done`,
-`ready-for-build`, `slack-on-change`, `library-updated`, `snapshot-friday`, `weekly-summary`, `agent-edits`,
+`ready-for-build`, `slack-on-change`, `snapshot-friday`, `weekly-summary`, `agent-edits`,
 `still-current`, `access-slack`. Categories: `feedback` Feedback and Handoff, `loop` Stay in the Loop, `safe` Keep It
-Safe, `library` Library and Agents.
+Safe, `library` Agents.
 
 ### The door
 
@@ -326,24 +297,21 @@ As livediagram's, with `badges` `Sign In`, `Sync Design`, and the gate's `item` 
 
 - **First load.** `EditorView` and `ChromeControls` reach the host, the plumbing, `design-item.ts` and the hook, and
   of the package only the door's entry, `automations-gate`, `use-automations-gate`, `automations-tools-item` and
-  `item/plumbing` (`design-automations-lazy.test.ts`). The screen, the kit, the panel, the pictures and the templates
+  `item/plumbing` (`design-automations-lazy.test.ts`). The screen, the kit, the pictures and the templates
   load with the screen's chunk; the gate with its own.
 - **Renders.** The `ItemView` and the scope keep their identity through an edit (`design-item.test.tsx`,
   `design-automations-roles.test.tsx`).
-- **Reads.** Component Changed's panel reads the library once while it shows (the design's mains, a few kilobytes
-  each), and again only on Try Again.
 
 ### Editor tests
 
 | File                                                       | Holds                                                                |
 | ---------------------------------------------------------- | -------------------------------------------------------------------- |
-| `packages/design/src/automations/templates.test.ts`        | the ten; each reads once picked; exactly its picks left              |
+| `packages/design/src/automations/templates.test.ts`        | the nine; each reads once picked; exactly its picks left             |
 | `components/automations/design-automations-lazy.test.ts`   | the editor's first load reaches the door and `…/item/plumbing` alone |
 | `components/automations/design-item.test.tsx`              | the view, its people, its identity through an edit                   |
 | `components/automations/design-plumbing.test.ts`           | every event's call; the routes' address                              |
 | `components/automations/design-automations-roles.test.tsx` | the row by share role, each gate's dialog, the scope's identity      |
 | `components/automations/design-scenes.test.tsx`            | each own trigger's picture; the kit builds; the describe examples    |
-| `components/automations/component-panel.test.tsx`          | the panel: its list, what it saves, loading, empty, failed, gone     |
 | `lib/telemetry-coverage.test.ts`                           | the new pairs in the manifest                                        |
 
 ## Agents

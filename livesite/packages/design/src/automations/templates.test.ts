@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { itemPicksLeft, readItemRule, type ItemRuleBody } from '@liveworkspace/automations/item';
 import { DESIGN_TEMPLATES, KINDS, TEMPLATE_CATEGORIES } from './index';
 
-// livesite's ready-made rules (docs/specs/013-workspace/automations.md "Templates"): the table's ten, each a rule
+// livesite's ready-made rules (docs/specs/013-workspace/automations.md "Templates"): the table's nine, each a rule
 // the api would save once what it leaves to pick is picked, and leaving exactly that to pick.
 
 const ITEM = {
@@ -17,7 +17,6 @@ const LEFT: Record<string, string[]> = {
   'feedback-done': [],
   'ready-for-build': ['steps.1:connection'],
   'slack-on-change': ['steps.0:connection'],
-  'library-updated': ['steps.0:connection'],
   'snapshot-friday': [],
   'weekly-summary': [],
   'agent-edits': [],
@@ -41,13 +40,12 @@ function filled(
 }
 
 describe('the Templates gallery', () => {
-  it('holds the spec’s ten, by name', () => {
+  it('holds the spec’s nine, by name', () => {
     expect(DESIGN_TEMPLATES.map((t) => t.name)).toEqual([
       'Feedback to Slack',
       'Feedback Addressed',
       'Ready for Build',
       'Tell Slack When This Changes',
-      'Library Updated',
       'Snapshot Every Friday',
       'Weekly Summary by Email',
       'Tell Me When an Agent Edits',
@@ -69,12 +67,6 @@ describe('the Templates gallery', () => {
       expect(itemPicksLeft(filled(body, picks), picks)).toEqual([]);
     },
   );
-
-  it('hears any main for Library Updated, with the changed one’s name in the post', () => {
-    const library = DESIGN_TEMPLATES.find((t) => t.id === 'library-updated')!.build(ITEM);
-    expect(library.body.trigger).toEqual({ kind: 'component_changed' });
-    expect(JSON.stringify(library.body.steps)).toContain('{{component.name}}');
-  });
 
   it('builds afresh each time, so one opening never changes the next', () => {
     const first = DESIGN_TEMPLATES[0]!.build(ITEM);

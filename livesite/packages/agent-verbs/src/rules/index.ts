@@ -15,8 +15,6 @@ export const RULE_PRODUCT: RuleProduct = {
   product: AGENT_PRODUCT,
   kinds: KINDS,
   templates: TEMPLATES.map((t) => ({ kind: t.kind, title: t.title })),
-  naming:
-    'Component Changed keeps to one main component by its id, as read_design view "components" prints it.',
 };
 
 export const ruleRun = createRuleRun(RULE_PRODUCT, apiRefusalOf);

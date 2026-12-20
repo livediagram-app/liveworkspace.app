@@ -4,16 +4,13 @@
 // this value. Pure, so it runs in a browser as in a Worker.
 
 import { defineItemKinds, type ItemKinds } from '@liveworkspace/automations/item';
-import { COMPONENT_REF, DESIGN_TRIGGERS } from './triggers';
-import { DESIGN_VALUES } from './values';
+import { DESIGN_TRIGGERS } from './triggers';
 
 export const KINDS: ItemKinds = defineItemKinds({
   itemWord: 'design',
   collab: true,
   tabTemplates: true,
   triggers: DESIGN_TRIGGERS,
-  values: DESIGN_VALUES,
-  ownRefs: [COMPONENT_REF],
 });
 
 // The telemetry category a design's runs are counted under (docs/specs/017-telemetry/telemetry.md): the shared

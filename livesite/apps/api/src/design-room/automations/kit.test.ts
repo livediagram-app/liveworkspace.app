@@ -105,21 +105,11 @@ describe('the text', () => {
   });
 });
 
-describe('the components a rule picks', () => {
-  it('answers the mains the library still holds, and leaves any other pick alone', async () => {
+describe('the kit', () => {
+  it('runs no step of its own, and checks no reference of its own', async () => {
     const w = await started();
-    const put = await w.send('PUT', `/api/designs/${DOC}/components/c1`, {
-      id: 'c1',
-      name: 'Button',
-      width: 120,
-      height: 60,
-      elements: [box('e1')],
-      updatedAt: 0,
-    });
-    expect(put.status).toBe(200);
     const kit = designKit(w.room)!;
-    expect([...(await kit.owns!('component', ['c1', 'gone']))]).toEqual(['c1']);
-    expect([...(await kit.owns!('tab', ['x']))]).toEqual(['x']);
+    expect(kit.owns).toBeUndefined();
     expect(kit.run).toEqual({});
   });
 });

@@ -216,7 +216,15 @@ The **Templates** tab, and the empty Rules list, show ready-made rules in groups
   Requests to Slack**, **Weekly Summary by Email** and **Snapshot Every Month**.
 </AppNote>
 
-<AppNote app="livedesign,livesite">
+<AppNote app="livesite">
+  The groups are **Feedback and Handoff**, **Stay in the Loop**, **Keep It Safe** and **Agents**:
+  **Feedback to Slack**, **Feedback Addressed** (an email once every thread is resolved), **Ready for
+  Build** (run by hand: a handoff snapshot and a Slack post with the <Noun />
+  's link), **Tell Slack When This Changes**, **Snapshot Every Friday**, **Weekly Summary by Email**,
+  **Tell Me When an Agent Edits**, **Is This Still Current?** and **Access Requests to Slack**.
+</AppNote>
+
+<AppNote app="livedesign">
   The groups are **Feedback and Handoff**, **Stay in the Loop**, **Keep It Safe** and **Library and
   Agents**: **Feedback to Slack**, **Feedback Addressed** (an email once every thread is resolved),
   **Ready for Build** (run by hand: a handoff snapshot and a Slack post with the <Noun />
@@ -306,7 +314,7 @@ Verifying a page, changing its owner and Always in Context are never edits, so t
 <AppNote app="livesite">
 
 - **Agent Made Changes**: an AI agent or a script changes the <Noun />: its pages, sections or theme.
-- **Component Changed** is in the gallery too, but it hears the main components of a design library, which a site does not use. A section you save as a component is part of the site itself, so changing it starts no Component Changed rule, and nor does the **Library Updated** template built on it.
+- There is no **Component Changed** for a site. A section you save as a component is part of the site itself, so changing it is an edit to the site, which **Edited, Then Quiet** hears (and **Agent Made Changes**, when an agent makes it).
 
 </AppNote>
 
@@ -388,7 +396,7 @@ Text a rule writes (a snapshot's name, an email, a message) can hold values fill
   a Change the **Suggestion Reason**, and Version Named or Version Restored the version's name.
 </AppNote>
 
-<AppNote app="livedesign,livesite">A Component Changed rule adds the component's name.</AppNote>
+<AppNote app="livedesign">A Component Changed rule adds the component's name.</AppNote>
 
 <AppNote app="livehuddle">
   An Everyone Left rule adds who was there (up to 20 names, in the order they came), how many and

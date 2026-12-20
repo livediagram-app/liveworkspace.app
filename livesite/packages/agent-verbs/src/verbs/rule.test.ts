@@ -10,7 +10,7 @@ import { contextOf, DOC_A, fakeApi } from '../testing/fake-api';
 // docs/specs/013-workspace/automations.md "Agents": this product's list_rules, change_rules and `rule` verbs over its
 // rules routes (`/api/designs/:id/automations[/…]`) and its kinds, a refusal in its words, and the listing's cost.
 const BASE = `/designs/${DOC_A}/automations`;
-const OWN = 'component_changed';
+const OWN = 'agent_changed';
 const BY = { id: 'u1', name: 'Ana Costa', color: '#7c3aed' };
 const AT = Date.UTC(2026, 10, 1, 9);
 
@@ -107,7 +107,7 @@ describe('the rule tools and verbs', () => {
     const schema = JSON.stringify(mcpChangeRules.input.toJSONSchema());
     expect(schema).toContain(`"kind\\":\\"${OWN}\\"`);
     expect(schema).toContain(KINDS.trigger(OWN)!.format.slice(0, 40).replaceAll('"', '\\"'));
-    expect(schema).toContain('read_design view');
+    expect(schema).not.toContain('component_changed');
   });
 
   it('list the rules, each in the words this product’s kinds give it', async () => {

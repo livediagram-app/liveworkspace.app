@@ -28,16 +28,16 @@ A design kept **Offline** offers **Sync Design** first: it has no rules until it
 Beside the shared ones (Scheduled, Run by Hand, Incoming Webhook, Tab Added, Tab Removed, Edited, Then Quiet, Not
 Edited For, Snapshot Taken, Someone Joined, Access Requested, and the comment and action triggers):
 
-| Trigger                | Starts when                                                          | Picks                  |
-| ---------------------- | -------------------------------------------------------------------- | ---------------------- |
-| **Component Changed**  | a main component of the design's library is changed                  | a component (optional) |
-| **Agent Made Changes** | an agent (an API token) changes the canvas, its pages or a component | a tab (optional)       |
+| Trigger                | Starts when                                       | Picks            |
+| ---------------------- | ------------------------------------------------- | ---------------- |
+| **Agent Made Changes** | an agent (an API token) changes the site of a tab | a tab (optional) |
 
-**Component Changed** fires once after a burst of changes to the library settles (2 minutes of quiet), not per
-change, with the component's name. With a component picked, only that component's changes count. A revert, a copy
-and a shared tab taken in put mains back or bring them in, so none of them is a change. A copy or an imported file
-keeps the rule with its component left to pick, and the rule stays off until one is picked. An agent's change to a
-component has no tab, so only an Agent Made Changes rule with no tab picked hears it.
+**No Component Changed.** livedesign's Component Changed hears its library of main components, which a site has
+none of: a site's components (Save as Component) live in its site and change with its tab, so that trigger would
+never fire. livesite leaves it out of its kinds, its pickers, its templates and its agents' rule format (Work Tracker
+review, 2026-12); a change to a site, a component's included, is heard by **Edited, Then Quiet** and, from an agent,
+by **Agent Made Changes**. A token's write through the fork's component routes is still Agent Made Changes, with no
+tab.
 
 The [blueprint](blueprints/automations.md) holds how livesite wires the platform's engine and mounts its screen.
 
@@ -49,9 +49,7 @@ The [blueprint](blueprints/automations.md) holds how livesite wires the platform
 
 ## Values of its own
 
-| Value                | Reads                                       | In                |
-| -------------------- | ------------------------------------------- | ----------------- |
-| `{{component.name}}` | the changed component's name (the last one) | Component Changed |
+None: every value a rule reads is the platform's.
 
 ## Templates
 
@@ -61,7 +59,6 @@ The [blueprint](blueprints/automations.md) holds how livesite wires the platform
 | **Feedback Addressed**           | All Threads Resolved → Send Email to the owner                                         |
 | **Ready for Build**              | Run by Hand → Take Snapshot "Handoff {{now.date}}" → Post to Slack with `{{item.url}}` |
 | **Tell Slack When This Changes** | Edited, Then Quiet (30 minutes) → Post to Slack                                        |
-| **Library Updated**              | Component Changed → Post to Slack "{{component.name}} changed in {{item.name}}"        |
 | **Snapshot Every Friday**        | Weekly on Friday at 17:00 → Take Snapshot "Week of {{now.date}}"                       |
 | **Weekly Summary by Email**      | Weekly on Friday at 16:00 → Summarise with AI → Send Email with `{{summary}}`          |
 | **Tell Me When an Agent Edits**  | Agent Made Changes → Send Email to the owner                                           |
@@ -85,7 +82,7 @@ No starter of its own uses them yet.
 
 `list_rules` and `change_rules` in the MCP server and `rule` in the CLI, as the platform spec says
 ([Agents](../../../../liveworkspace/docs/specs/018-automations/automations.md#agents)); the tools' contract is
-[MCP server §4.9e](../015-api/mcp-server.md#49e-automations-rules-list_rules-and-change_rules). Its own kinds (Component Changed, Agent Made Changes, Add a Tab from a Template) are in the format; Component Changed keeps to one main component by its id, as `read_design`'s components view prints it, and a template is named by its kind, as `list_templates` lists them.
+[MCP server §4.9e](../015-api/mcp-server.md#49e-automations-rules-list_rules-and-change_rules). Its own kinds (Agent Made Changes, Add a Tab from a Template) are in the format, and a template is named by its kind, as `list_templates` lists them.
 
 - **What an API token may do**: list rules and the Audit Trail (a read-only token too), and add, change, turn on and
   off, duplicate, delete, test and run them when its person is an Editor of the whole design. It never saves a rule
@@ -100,23 +97,17 @@ No starter of its own uses them yet.
 The platform's screen, as every item's is ([ui.md](../../../../liveworkspace/docs/specs/018-automations/blueprints/ui.md)),
 over this app's kinds, with pictures of its own in the pickers:
 
-| Kind                   | Picture                                                         | Panel                                     |
-| ---------------------- | --------------------------------------------------------------- | ----------------------------------------- |
-| **Component Changed**  | a main component's button changing, its two instances following | Any Component, or one main of the library |
-| **Agent Made Changes** | an agent's cursor dragging a block into a frame, with a sparkle | the tab (Any Tab or one)                  |
+| Kind                   | Picture                                                         | Panel                    |
+| ---------------------- | --------------------------------------------------------------- | ------------------------ |
+| **Agent Made Changes** | an agent's cursor dragging a block into a frame, with a sparkle | the tab (Any Tab or one) |
 
-- **Component Changed** lists the design's main components by name, the archived ones last as "(Archived)", read
-  when the panel shows. Picking one keeps its name with the rule, for the words. The panel says the rule waits until
-  the library has been quiet for 2 minutes after the last change. A main since deleted stays in the list as "(No
-  Longer Here)" until another is picked, and the Rules list says it is gone; a copy's rule asks for its component
-  ("Pick a component"). A library with no mains says so; a failed read offers **Try Again**.
 - **Add a Tab from a Template** offers the templates New Tab does.
 - The Templates gallery holds the table above in four sections: **Feedback and Handoff** (Feedback to Slack, Feedback
   Addressed, Ready for Build), **Stay in the Loop** (Tell Slack When This Changes, Weekly Summary by Email, Access
-  Requests to Slack), **Keep It Safe** (Snapshot Every Friday, Is This Still Current?) and **Library and Agents**
-  (Library Updated, Tell Me When an Agent Edits).
+  Requests to Slack), **Keep It Safe** (Snapshot Every Friday, Is This Still Current?) and **Agents** (Tell Me
+  When an Agent Edits).
 - Which AI ([ai-keys.md "In the apps"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#in-the-apps)): Describe a Rule runs on the person's own key, or the design's team's, when one applies, else built-in AI, and its dialog shows the source line with Try an Example above the box; Summarise with AI always runs on built-in AI, and its panel says so.
-- Describe a Rule offers examples a design fits ("Tell Slack when a component in the library changes", "Every Friday
+- Describe a Rule offers examples a design fits ("Email me when an agent changes the site", "Every Friday
   at 5, take a snapshot and email me", "Post every new comment to Slack").
 - The empty state's **How Rules Work** opens the help centre's Automations article (`/help/tools/automations`).
 

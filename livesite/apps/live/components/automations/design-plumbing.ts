@@ -71,7 +71,7 @@ export function trackDesignAutomations(
 export const DESIGN_AUTOMATIONS_PLUMBING: AutomationsPlumbing = defineItemPlumbing({
   itemWord: 'site',
   examples:
-    'Tell Slack when the library changes, snapshot every Friday, or email me when an agent edits.',
+    'Tell Slack when someone comments, snapshot every Friday, or email me when an agent edits.',
   client: DESIGN_AUTOMATIONS_CLIENT,
   track: trackDesignAutomations,
 });

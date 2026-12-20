@@ -20,7 +20,7 @@ const SAID: Record<Event, [string, string, string]> = {
   opened_offline: ['UI', 'Opened', 'AutomationsOffline'],
   opened_sign_in: ['UI', 'Opened', 'AutomationsSignIn'],
   describe_opened: ['UI', 'Opened', 'AutomationDescribe'],
-  template_opened: ['UI', 'Opened', 'AutomationTemplate.library-updated'],
+  template_opened: ['UI', 'Opened', 'AutomationTemplate.agent-edits'],
   rule_created: ['Document', 'Created', 'AutomationRule'],
   draft_created: ['Document', 'Created', 'AutomationDraft'],
   secret_created: ['Document', 'Created', 'AutomationSecret'],
@@ -36,7 +36,7 @@ const SAID: Record<Event, [string, string, string]> = {
 
 describe('the design’s Automations plumbing', () => {
   it.each(Object.entries(SAID) as [Event, [string, string, string]][])('says %s', (event, said) => {
-    trackDesignAutomations(event, event === 'template_opened' ? 'library-updated' : undefined);
+    trackDesignAutomations(event, event === 'template_opened' ? 'agent-edits' : undefined);
     expect(track).toHaveBeenCalledExactlyOnceWith(...said);
   });
 

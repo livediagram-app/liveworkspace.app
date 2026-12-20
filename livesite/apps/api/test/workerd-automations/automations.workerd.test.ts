@@ -1,7 +1,7 @@
 // A design's Automations on workerd, the runtime every api Worker runs in. The rest of this api's tests run the
 // room on node:sqlite; the engine's tables, its three SQL triggers and the SQL they lean on are checked here against a
 // Durable Object's own SQLite, through the real DesignRoom: the schema, writes no rule hears, a Scheduled rule on
-// the alarm, a burst of Component Changed settling into one run, Take Snapshot and Revert to Snapshot end to end,
+// the alarm, Take Snapshot and Revert to Snapshot end to end,
 // and an Incoming Webhook call with a good and a bad signature. What the triggers cost a tab save is measured once, in
 // livediagram's harness (liveworkspace/docs/specs/018-automations/blueprints/item-engine.md "Cost").
 import { fileURLToPath } from 'node:url';
@@ -192,42 +192,6 @@ describe('time', () => {
     expect(await c.runs()).toMatchObject([{ ruleId: rule.id, result: 'done' }]);
     expect(await c.rows('SELECT name FROM snapshots WHERE item_id = ?', [c.name])).toEqual([
       { name: 'Daily Launch' },
-    ]);
-  });
-});
-
-describe('Component Changed', () => {
-  it('settles a burst of changes to the library into one run, 2 minutes after the last', async () => {
-    const c = room('components');
-    await c.create();
-    const rule = await c.rule({
-      trigger: { kind: 'component_changed' },
-      steps: [{ kind: 'take_snapshot', name: 'After {{component.name}}' }],
-    });
-    const main = (name: string) => ({
-      id: 'c1',
-      name,
-      width: 120,
-      height: 60,
-      elements: [{ id: 'e1', type: 'shape', shape: 'square', x: 0, y: 0, width: 120, height: 60 }],
-      updatedAt: 0,
-    });
-    for (const name of ['Button', 'Button 2', 'Primary Button']) {
-      const put = await c.drive('PUT', `${c.base}/components/c1`, main(name));
-      expect(put.status, JSON.stringify(put.body)).toBe(200);
-    }
-    const settles = await c.rows<{ rule_id: string; due_at: number }>(
-      'SELECT rule_id, due_at FROM automation_settles',
-    );
-    expect(settles.map((s) => s.rule_id)).toEqual([rule.id]);
-    const due = settles[0]!.due_at;
-    await c.automationsAt(due - 1000);
-    expect(await c.runs()).toEqual([]);
-    await c.automationsAt(due + 1000);
-    await c.automationsAt(due + 2000);
-    expect(await c.runs()).toMatchObject([{ ruleId: rule.id, result: 'done' }]);
-    expect(await c.rows('SELECT name FROM snapshots WHERE item_id = ?', [c.name])).toEqual([
-      { name: 'After Primary Button' },
     ]);
   });
 });

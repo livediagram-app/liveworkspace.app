@@ -28,13 +28,7 @@ describe('the design’s own pictures', () => {
     expect(container.querySelector('.ats-pop.z-10')).toBeTruthy();
   });
 
-  it('has a main and two instances follow it, and puts the agent on a frame', () => {
-    const changed = render(
-      <>{DESIGN_TRIGGER_SCENES['component_changed']!({ tone: TONES.orange })}</>,
-    ).container;
-    // The main's button and each instance's: the old face leaving, the new one arriving.
-    expect(changed.querySelectorAll('.ats-out')).toHaveLength(3);
-    expect(changed.querySelectorAll('.border-dashed')).toHaveLength(2);
+  it('puts the agent on a frame', () => {
     const agent = render(<>{DESIGN_TRIGGER_SCENES['agent_changed']!({ tone: TONES.violet })}</>);
     expect(agent.container.textContent).toContain('Agent');
   });

@@ -287,7 +287,6 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
       'feedback-done',
       'ready-for-build',
       'slack-on-change',
-      'library-updated',
       'snapshot-friday',
       'weekly-summary',
       'agent-edits',
@@ -362,6 +361,10 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   'apps/live/app/new/useCtaAttribution.ts Cta·Opened': { values: ALL_CTA_SOURCES },
   'apps/live/app/new/useCtaAttribution.ts Cta·Created': { values: ALL_CTA_SOURCES },
   'apps/live/components/canvas/QuickStyleBar.tsx UI·Opened': { values: QUICK_BAR_BUTTONS },
+  // A site tab's export (livesite docs/specs/020-import-export/site-export.md "Telemetry"): one page or every page.
+  'apps/live/components/dialogs/SiteExportDialog.tsx Document·Exported': {
+    values: ['SitePNG', 'SitePNGPages', 'SitePDF', 'SitePDFPages'],
+  },
   'apps/live/components/dialogs/SettingsDialog.tsx UI·Opened': {
     values: ['SettingsAppearance', 'SettingsEditor', 'SettingsAccount', 'SettingsPrivacy'],
     open: 'Settings<Category>, one per Settings category',

@@ -31,8 +31,8 @@ async function source(): Promise<RoomWorld> {
     steps: [{ kind: 'revert_snapshot', snapshot: 'snap-1', name: 'Clean' }],
   });
   await w.rule({
-    name: 'Button Changed',
-    trigger: { kind: 'component_changed', component: 'c1', name: 'Button' },
+    name: 'Agent Edits',
+    trigger: { kind: 'agent_changed', tab: 't1' },
   });
   const off = await w.rule({ name: 'Parked', trigger: { kind: 'manual' } });
   await w.send('POST', `/api/designs/${DOC}/automations/${off.id}/toggle`, { enabled: false });
@@ -60,7 +60,7 @@ describe('the file', () => {
     expect(design.automations.map((r) => [r['name'], r['enabled']])).toEqual([
       ['Comments on Deck', true],
       ['Reset', true],
-      ['Button Changed', true],
+      ['Agent Edits', true],
       ['Parked', false],
     ]);
     for (const rule of design.automations)
@@ -87,14 +87,14 @@ describe('the file', () => {
     expect(rules.map((r) => [r.name, r.enabled, r.row])).toEqual([
       ['Comments on Deck', false, 0],
       ['Reset', false, 0],
-      ['Button Changed', false, 0],
+      ['Agent Edits', false, 0],
       ['Parked', false, 0],
     ]);
     expect(rules[0]!.trigger).toEqual({ kind: 'comment_added', tab: notes });
     expect(rules[0]!.conditions).toEqual([{ kind: 'tab', tabs: [board, notes] }]);
     expect(rules[1]!.steps[0]).toMatchObject({ kind: 'revert_snapshot', snapshot: '' });
-    // The source's component is its own: left to pick in the new design.
-    expect(rules[2]!.trigger).toMatchObject({ kind: 'component_changed', component: '' });
+    // Kept to its tab, at the new design's id for it.
+    expect(rules[2]!.trigger).toEqual({ kind: 'agent_changed', tab: board });
     // Off, so nothing is heard or scheduled until someone turns one on.
     expect(made.room.automations.kinds.size).toBe(0);
     expect(made.rows('SELECT * FROM automation_schedule')).toEqual([]);
@@ -146,7 +146,7 @@ describe('Make a Copy', () => {
     expect(rules.map((r) => [r.name, r.row])).toEqual([
       ['Comments on Deck', 0],
       ['Reset', 0],
-      ['Button Changed', 0],
+      ['Agent Edits', 0],
       ['Parked', 0],
     ]);
     expect(rules[0]!.trigger).toEqual({ kind: 'comment_added', tab: notes });
