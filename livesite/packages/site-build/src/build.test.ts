@@ -83,6 +83,8 @@ describe('buildSite', () => {
     const { files } = await buildSite(bakeryInput());
     const menu = fileOf(files, 'menu/index.html');
     expect(menu).toContain('<title>Menu | Harbour &amp; Hearth</title>');
+    // The home page goes by the site's name.
+    expect(fileOf(files, 'index.html')).toContain('<title>Harbour &amp; Hearth</title>');
     expect(menu).toContain('<meta name="description" content="Today’s bake.">');
     expect(menu).toContain(
       '<link rel="canonical" href="https://harbour-and-hearth.livesite.app/menu">',

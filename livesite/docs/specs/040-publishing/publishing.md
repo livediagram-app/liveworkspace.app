@@ -150,8 +150,8 @@ website ... no editor code in it").
 
 ### SEO and social
 
-Each page's `<head>` has, in this order: charset, viewport, title (the renderer's: `<page title> | <site name>`, the
-home page its title alone), description, canonical (the site's primary address, [Custom domains](custom-domains.md) "Primary
+Each page's `<head>` has, in this order: charset, viewport, title (the renderer's, `<page title> | <site name>`; the
+home page the site's name alone, as search results and tabs show it), description, canonical (the site's primary address, [Custom domains](custom-domains.md) "Primary
 address"), Open Graph (`og:title`, `og:description`, `og:url`, `og:type`, `og:site_name`, `og:image` with its size,
 `og:locale`), Twitter card (`summary_large_image` with a social picture, else `summary`), the theme colour, the
 favicon links, the preloads, the stylesheet, and the JSON-LD (`WebSite` on every page; `Organization` with the

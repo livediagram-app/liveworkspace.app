@@ -297,7 +297,12 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
   const headFor = (d: DrawnPage, preloads: (string | null)[], notFound = false) => {
     const page = d.page;
     const home = page.route === '/';
-    const title = notFound ? `Page Not Found · ${siteName}` : d.title;
+    // The home page is known by the site's name in search results and tabs ("Harbour & Hearth", not "Home").
+    const title = notFound
+      ? `Page Not Found · ${siteName}`
+      : home && site.settings.name.trim()
+        ? siteName
+        : d.title;
     const description = notFound ? null : d.description;
     const canonical = canonicalOf(input.origin, notFound ? '/404' : page.route);
     return headHtml({
