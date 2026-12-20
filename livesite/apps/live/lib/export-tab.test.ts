@@ -324,6 +324,17 @@ describe('renderTabToSvg stacks like the canvas', () => {
     expect(svg.indexOf('#123456')).toBeLessThan(svg.indexOf('#abcdef'));
   });
 
+  // docs/specs/009-elements/page-element.md: the turned-back corner shows the paper under the page.
+  it("paints a Page's turned corner with the tab's paper, not white", () => {
+    const svg = renderTabToSvg(
+      tab({
+        backgroundColor: '#0f172a',
+        elements: [shape('p', { shape: 'page', width: 200, height: 260 })],
+      }),
+    );
+    expect(svg).not.toContain('fill="#ffffff"');
+  });
+
   // docs/specs/009-elements/tag-colours.md: the canvas, exports and thumbnails agree.
   it('draws a card’s tag colour', () => {
     const card = {
