@@ -81,7 +81,7 @@ export function GettingStartedArt() {
         </Label>
         <Avatar cx={312} cy={100} r={12} initial="S" colour="brand" />
         <Avatar cx={330} cy={100} r={12} initial="M" colour="violet" />
-        <Avatar cx={348} cy={100} r={12} initial="J" colour="amber" />
+        <Avatar cx={348} cy={100} r={12} initial="A" colour="amber" />
         <TickDisc cx={330} cy={134} r={10} />
         <Label x={330} y={160} anchor="middle" size={8} tone="muted">
           Then publish

@@ -211,7 +211,7 @@ function Scene({ scene }: { scene: SceneKey }): ReactNode {
           <Cursor x={420} y={250} name="Priya" color="#d97706" delay={0.4} />
           <Cursor x={880} y={420} name="Sam" color="#7c3aed" delay={0.9} />
           <g className="ss-a ss-pop" style={at(1.6)}>
-            <Avatar x={640} y={330} initials="SW" color="#7c3aed" r={14} />
+            <Avatar x={640} y={330} initials="RH" color="#7c3aed" r={14} />
             <g transform="translate(662 300)">
               <rect
                 width={232}

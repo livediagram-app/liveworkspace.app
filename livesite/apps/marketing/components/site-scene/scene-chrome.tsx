@@ -220,7 +220,7 @@ export function SceneChrome({
       {/* Top right: who is here, Preview and Publish. */}
       <Pill x={STAGE_W - 286} y={14} w={270}>
         <Avatar x={24} y={20} initials="PK" color="#d97706" />
-        <Avatar x={44} y={20} initials="SW" color="#7c3aed" />
+        <Avatar x={44} y={20} initials="RH" color="#7c3aed" />
         <text x={102} y={25} fontSize={13} fontWeight={550} className={INK}>
           Preview
         </text>
