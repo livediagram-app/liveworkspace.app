@@ -11,7 +11,14 @@ const CI_WORKERS = 4;
 // (`pnpm test:e2e:signed-in`) on their own ports, so a guest stack already up on :3702 is never
 // mistaken for it.
 const signedIn = process.env.E2E_SIGNED_IN === '1';
-const SIGNED_IN_PORTS = { live: '3715', api: '8715', marketing: '3716', index: '8716' };
+// The host Worker serves what the signed-in publish spec publishes (scripts/e2e-stack.mjs E2E_HOST_PORT).
+const SIGNED_IN_PORTS = {
+  live: '3715',
+  api: '8715',
+  marketing: '3716',
+  index: '8716',
+  host: '3717',
+};
 // The workbench embed e2e (docs/specs/013-workspace/blueprints/workbench-embeds.md "Testing") needs the
 // NEXT_PUBLIC_E2E_AUTH export and the stack acting as the accounts Worker, so it runs as its own invocation
 // (`pnpm test:e2e:workbench`) on its own ports. Pairing, tickets and sessions are liveworkspace's now
@@ -141,6 +148,7 @@ export default defineConfig({
           E2E_API_PORT: SIGNED_IN_PORTS.api,
           E2E_MARKETING_PORT: SIGNED_IN_PORTS.marketing,
           E2E_INDEX_PORT: SIGNED_IN_PORTS.index,
+          E2E_HOST_PORT: process.env.E2E_HOST_PORT ?? SIGNED_IN_PORTS.host,
         }
       : workbench
         ? {

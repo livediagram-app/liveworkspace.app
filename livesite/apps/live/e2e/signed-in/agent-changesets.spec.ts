@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures';
+import { expect, putStartSiteAway, test } from '../fixtures';
 import { setPageHidden } from '@liveworkspace/e2e-kit/page-visibility';
 import { agentSubmits, arrange, CANVAS, open, storedIds, WEBBER } from './agent-session';
 import { freshUserId, installSession } from './session';
@@ -111,6 +111,8 @@ test('an element the person has selected is held from the agent', async ({
   const join = bea.getByRole('button', { name: /^join$/i });
   if (await join.isVisible({ timeout: 5_000 }).catch(() => false)) await join.click();
   await bea.locator(CANVAS).waitFor();
+  // An edit link makes Bea an Editor of a tab with no site: Start a Site first, put away.
+  await putStartSiteAway(bea);
   await bea.locator('[data-element-id="api"]').click();
 
   await expect

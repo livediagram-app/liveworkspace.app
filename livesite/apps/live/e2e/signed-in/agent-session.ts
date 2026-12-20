@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect } from '../fixtures';
+import { expect, putStartSiteAway } from '../fixtures';
 import type { StubUser } from './session';
 
 // What the agent specs share (docs/specs/024-agents/): Webber, signed in, with his own unshared design holding one
@@ -83,11 +83,21 @@ export async function open(page: Page, s: Setup) {
     localStorage.setItem('livesite:v2:name-confirmed', '1');
     localStorage.setItem('livesite:user-preferences:v1', JSON.stringify({ pagesTourSeen: true }));
   });
-  const socket = page.waitForEvent('websocket', (ws) => ws.url().includes(`/designs/${s.id}/ws`));
+  // Listen on the socket from the moment it opens: the room's first presence frame can arrive before a listener
+  // added after the socket event would be attached.
+  const presence = new Promise<void>((resolve) => {
+    page.on('websocket', (ws) => {
+      if (!ws.url().includes(`/designs/${s.id}/ws`)) return;
+      ws.on('framereceived', (f) => {
+        if (String(f.payload).includes('"kind":"presence"')) resolve();
+      });
+    });
+  });
   await page.goto(`/design/${s.id}`);
-  const ws = await socket;
-  await ws.waitForEvent('framereceived', (f) => String(f.payload).includes('"kind":"presence"'));
+  await presence;
   await page.locator(CANVAS).waitFor();
+  // The seeded tab has a wireframe page and no site, so Start a Site offers itself first: put away.
+  await putStartSiteAway(page);
   // The square on the canvas: the Pages list draws each page's content too, so the bare text is there twice.
   await expect(page.getByRole('img', { name: 'Square "API"' })).toBeVisible();
 }

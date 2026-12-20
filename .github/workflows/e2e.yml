@@ -347,6 +347,10 @@ jobs:
         apps/live/.next/cache
         ../liveworkspace/apps/help/.next/cache
         apps/marketing/.next/cache
+      # Its smoke specs open liveworkspace's Explorer (explorer.spec.ts, legacy-offline-store.spec.ts), and so do its
+      # signed-in ones, as livedesign's do.
+      smoke-explorer: true
+      signed-in-explorer: true
 
   # One check to require, whatever ran.
   e2e:
