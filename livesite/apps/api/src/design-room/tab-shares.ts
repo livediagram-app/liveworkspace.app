@@ -7,7 +7,7 @@
 import { createTabShares, indexScopeLookup } from '@liveworkspace/index-app';
 import type { SharedTabsSummary } from '@livesite/api-schema';
 import type { Tab } from '@livesite/design';
-import { imageRefIdsFromData } from '@liveworkspace/api-kit/image-refs';
+import { tabImageRefIdsFromData } from '../db/site-image-refs';
 import { imageRefReplaceStatements } from '../db/image-refs';
 import { componentRefReplaceFromData } from '../db/components';
 import { servableImageIds } from '../db/image-grants';
@@ -46,7 +46,7 @@ export const designShares = createTabShares<DesignEnv>({
         tab.id,
       ),
       tabStatsStatement(env, tab.id, stats, now),
-      ...imageRefReplaceStatements(env, tab.id, imageRefIdsFromData(tab.data)),
+      ...imageRefReplaceStatements(env, tab.id, tabImageRefIdsFromData(tab.data)),
       ...componentRefReplaceFromData(env, tab.id, tab.data),
       env.DESIGN_DB.prepare('UPDATE design SET saved_at = ? WHERE id = ?').bind(now, designId),
     ];
@@ -59,7 +59,7 @@ export const designShares = createTabShares<DesignEnv>({
   extra: {
     read: async (env, designId, tab) => {
       const out: ShareExtra = {};
-      const placed = imageRefIdsFromData(tab.data);
+      const placed = tabImageRefIdsFromData(tab.data);
       if (placed.length > 0) {
         const images = [...(await servableImageIds(env, designId, placed))];
         if (images.length > 0) out.images = images;
@@ -73,7 +73,7 @@ export const designShares = createTabShares<DesignEnv>({
       const statements: D1PreparedStatement[] = [
         ...takeSharedTabComponents(env, tab.data, components),
       ];
-      const placed = new Set(imageRefIdsFromData(tab.data));
+      const placed = new Set(tabImageRefIdsFromData(tab.data));
       const granted = (Array.isArray(images) ? images : []).filter(
         (id): id is string => typeof id === 'string' && placed.has(id),
       );

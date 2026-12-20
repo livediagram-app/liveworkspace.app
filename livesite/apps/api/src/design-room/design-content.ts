@@ -22,7 +22,7 @@ import {
 import { servableImageIds } from '../db/image-grants';
 import { imageRefAddStatements } from '../db/image-refs';
 import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
-import { imageRefIdsFromData } from '@liveworkspace/api-kit/image-refs';
+import { tabImageRefIdsFromData } from '../db/site-image-refs';
 import { rowToTabSummary, type TabRow } from '../tab-row';
 import {
   storedTabConnection,
@@ -366,7 +366,7 @@ export async function exportDesignCopy(
       connection: community ? null : storedTabConnection(row.connection),
     };
   });
-  const placed = [...new Set(rows.flatMap((row) => imageRefIdsFromData(row.data)))];
+  const placed = [...new Set(rows.flatMap((row) => tabImageRefIdsFromData(row.data)))];
   const grants = [...(await servableImageIds(env, designId, placed))];
   const owners = await env.DESIGN_DB.prepare(
     'SELECT image_id AS id, owner_id FROM image_owners WHERE image_id IN (SELECT value FROM json_each(?))',
@@ -453,7 +453,7 @@ export async function importDesignCopy(
       // From the copied body itself (docs/specs/013-workspace/explorer-details-view.md).
       tabStatsStatement(env, tab.id, tabStatsOfData(tab.data).stats, now),
       // After the link, so the reference triggers queue the copy's images for the media service.
-      ...imageRefAddStatements(env, tab.id, imageRefIdsFromData(tab.data)),
+      ...imageRefAddStatements(env, tab.id, tabImageRefIdsFromData(tab.data)),
       ...componentRefAddStatements(env, tab.id, componentRefIdsFromData(tab.data)),
     );
     if (tab.connection) stmts.push(tabConnectionStatement(db, tab.id, tab.connection));
