@@ -1,0 +1,8 @@
+# Site
+
+Follow the references below only as needed; never upfront.
+
+What a Site is as data and how its look is chosen: pages and routes, sections and nodes, breakpoint overrides, the
+Theme, and the libraries a site is built from.
+
+- ./site-model.md - when reading or writing a site's data: pages, routes, sections, nodes, overrides, theme tokens, settings, the renderer
