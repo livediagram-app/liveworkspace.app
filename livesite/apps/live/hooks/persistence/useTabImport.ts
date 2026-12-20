@@ -9,8 +9,7 @@ import { track } from '@/lib/telemetry';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
 // Re-mint element ids (and remap pinned-arrow endpoints) so imported elements can't collide with anything already on
-// the design, with the old-to-new map of the element ids. Shared with remintTabElements, which a Duplicate goes
-// through too.
+// the design, with the old-to-new map of the element ids.
 export function remintElements(elements: Element[]): {
   elements: Element[];
   ids: Map<string, string>;
@@ -26,8 +25,8 @@ export function remintElements(elements: Element[]): {
   return { elements: remapElementRefs(minted, ids), ids };
 }
 
-// A tab's elements re-minted as above. Shared with useTabActions' Duplicate.
-export function remintTabElements<T extends Pick<Tab, 'elements'>>(tab: T): T {
+// A tab's elements re-minted as above.
+function remintTabElements<T extends Pick<Tab, 'elements'>>(tab: T): T {
   return { ...tab, elements: remintElements(tab.elements).elements };
 }
 

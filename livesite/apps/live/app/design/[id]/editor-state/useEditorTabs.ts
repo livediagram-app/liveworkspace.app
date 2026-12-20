@@ -6,7 +6,6 @@ import { track } from '@/lib/telemetry';
 import { useApplyStyleToAllTabs } from '@liveworkspace/workbench/hooks/editor/useApplyStyleToAllTabs';
 import { withStyleOfTab } from '@/lib/tab-theme-apply';
 import { useTabActions } from '@/hooks/persistence/useTabActions';
-import { useTabFolders } from '@/hooks/persistence/useTabFolders';
 import { useTabCanvas } from '@/hooks/canvas/useTabCanvas';
 import { markNameConfirmed } from '@/lib/local-identity';
 import { apiSaveTab } from '@/lib/api-client';
@@ -69,8 +68,6 @@ export function useEditorTabs({
     loadedTabIdsRef,
     markTabLoaded,
     designId,
-    designList,
-    refreshDesignList,
     isStructureReadOnly,
   } = sessionSlice;
   const { loadAllTabs, activeTab } = collaborationSlice;
@@ -78,8 +75,7 @@ export function useEditorTabs({
   const { structureBlocked, commit } = pagesSlice;
   // --- Tab actions ---------------------------------------------------------
 
-  // Tab-lifecycle actions (add / import / rename / duplicate / delete /
-  // reorder, active-tab lock, link-into-design, clear content). They
+  // Tab-lifecycle actions (add / import / rename / delete, and following a connected tab's file). They
   // touch history, selection, telemetry, confirm / toast and the
   // design list; see
   // useTabActions. Design-level lifecycle + the template flow stay in
@@ -88,21 +84,13 @@ export function useEditorTabs({
     addTab,
     importIntoActiveTab,
     importTextIntoActiveTab,
-    toggleActiveTabLock,
     renameTab,
     followConnectedTab,
-    linkActiveTabTo,
-    duplicateTab,
     deleteTab,
-    reorderTabs,
-    clearTabContent,
   } = useTabActions({
     tabs,
     activeId,
     canEditStructure: !isStructureReadOnly,
-    designList,
-    ownerId: selfParticipant.id,
-    designId,
     createTab,
     commitTabs,
     markTabLoaded,
@@ -115,7 +103,6 @@ export function useEditorTabs({
     setImportError,
     requestFit,
     noteImport: historySlice.importUndoView.noteImport,
-    refreshDesignList: () => refreshDesignList(),
     toast,
   });
   // Connected tabs (liveworkspace/docs/specs/004-index/connected-tabs.md): the Connect list's add and the move to the new
@@ -143,18 +130,6 @@ export function useEditorTabs({
     },
     toast,
   });
-  // Tab-folder membership (docs/specs/006-design/tab-folders.md), kept separate from the busy
-  // useTabActions. Menu-only: drag-reorder lives above.
-  const {
-    moveTabToFolder,
-    removeTabFromFolder,
-    renameFolder: renameTabFolder,
-    setFolderColour,
-  } = useTabFolders({
-    tabs,
-    commitTabs,
-  });
-
   // Design-level lifecycle + navigation (delete / duplicate /
   // move-to-folder / delete-folder, and the new / open / make-a-copy
   // full-page-load helpers). Operates on whole designs + the Explorer
@@ -273,19 +248,10 @@ export function useEditorTabs({
     addTab,
     importIntoActiveTab,
     importTextIntoActiveTab,
-    toggleActiveTabLock,
     renameTab,
     followConnectedTab,
-    linkActiveTabTo,
-    duplicateTab,
     deleteTab,
-    reorderTabs,
-    clearTabContent,
     connectedTabs,
-    moveTabToFolder,
-    removeTabFromFolder,
-    setFolderColour,
-    renameTabFolder,
     deleteDesign,
     newDesign,
     openDesign,

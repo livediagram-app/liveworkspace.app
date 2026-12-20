@@ -5,7 +5,7 @@ import {
   type ArrowElement,
   type Element,
 } from '@livesite/design';
-import { buildReferenceBoard } from '../../e2e/perf/reference-board';
+import { buildReferenceBoard } from './reference-board';
 import { edit, editBoard, prng } from './board-edits-test-support';
 import { arrowViewGeometry, sameArrowViewFrame, sameRects } from './arrow-view-frame';
 import { arrowGeometryCache } from './drag-affected-arrows';

@@ -1,6 +1,7 @@
 // Tab-lifecycle actions, lifted out of editor-page.tsx: add / import /
-// rename / duplicate / delete / reorder tabs, the active-tab lock,
-// linking a tab into another design, and clearing a tab's content.
+// rename / delete a tab and follow a connected tab's file. A site has one tab
+// (docs/specs/004-interface-design/site-editor.md "One site, one tab"), so
+// duplicating, reordering, locking, linking and filing tabs went with the tab bar.
 //
 // This is the busiest of the extracted hooks because tab lifecycle
 // genuinely touches a lot: history (`commit` / `commitTabs`),
@@ -15,16 +16,7 @@
 // helper: those are separate concerns that stay in the page (or move
 // in their own pass).
 
-import { defaultTabName } from '@livesite/design';
-import {
-  normalizeFolderOrder,
-  tabFolderName,
-  tabInFolder,
-  copyName,
-  truncateName,
-  type Tab,
-} from '@livesite/design';
-import { apiLinkTab } from '@/lib/api-client';
+import { defaultTabName, truncateName, type Tab } from '@livesite/design';
 import {
   connectionOf,
   followedConnectedTab,
@@ -33,15 +25,10 @@ import {
 } from '@liveworkspace/workbench/components/connect/tab-connection';
 import { newTabSeed } from '@/lib/new-tab-seed';
 import { track } from '@/lib/telemetry';
-import { useUndoableAction } from '@liveworkspace/ui/undo';
-import { resetTabUndoable } from '@liveworkspace/workbench/lib/tab-reset-undo';
-import { remintTabElements, useTabImport } from './useTabImport';
-import { trackTabFolderTransition } from '@liveworkspace/workbench/hooks/persistence/tab-folder-reporting';
+import { useTabImport } from './useTabImport';
 import type { useToast } from '@/hooks/ui/useToast';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
-import { linkTabFailure } from '@liveworkspace/workbench/lib/link-tab-failure';
-import { stripIdentity } from '@/lib/clipboard-payload';
 
 type TabActionsDeps = {
   tabs: Tab[];
@@ -49,13 +36,6 @@ type TabActionsDeps = {
   // Whether the session may change the design's structure (its tabs): false for a view link and
   // for any tab-scoped link (docs/specs/013-workspace/tab-scoped-share-links.md).
   canEditStructure: boolean;
-  // The owner's design list: read for the destination name when
-  // linking a tab into another design.
-  designList: { id: string; name: string }[];
-  // The open design: the one a tab added elsewhere is shared from.
-  designId: string | null;
-  // The local participant id (owner of the link request).
-  ownerId: string;
   // Factory for a blank tab (kept in the page because the initial-state
   // initialiser also uses it).
   createTab: (name: string) => Tab;
@@ -84,8 +64,6 @@ type TabActionsDeps = {
   // Notes an import's view and elements, so its undo can bring the view back
   // (@liveworkspace/workbench/hooks/canvas/useImportUndoView).
   noteImport?: (tabId: string, elements: readonly { id: string }[]) => void;
-  // Re-pulls the owner's design list after a cross-design tab link.
-  refreshDesignList: (ownerId: string) => void;
   toast: ReturnType<typeof useToast>;
 };
 
@@ -93,13 +71,9 @@ export function useTabActions(deps: TabActionsDeps) {
   const {
     tabs,
     activeId,
-    designList,
-    ownerId,
-    designId,
     createTab,
     commitTabs,
     markTabLoaded,
-    isTabLoaded,
     setActiveId,
     setSelectedId,
     setEditingId,
@@ -107,8 +81,6 @@ export function useTabActions(deps: TabActionsDeps) {
     setImportError,
     requestFit,
     noteImport,
-    refreshDesignList,
-    toast,
   } = deps;
 
   const addTab = () => {
@@ -130,7 +102,7 @@ export function useTabActions(deps: TabActionsDeps) {
   };
 
   // Import (id re-mint, content replace, JSON parsing) lives in useTabImport;
-  // remintTabElements is shared with the Duplicate below.
+  //
   const { importIntoActiveTab, importTextIntoActiveTab } = useTabImport({
     tabs,
     activeId,
@@ -142,21 +114,6 @@ export function useTabActions(deps: TabActionsDeps) {
     requestFit,
     noteImport,
   });
-
-  const toggleActiveTabLock = () => {
-    const target = tabs.find((t) => t.id === activeId);
-    if (!target) return;
-    const next = !target.locked;
-    commitTabs((ts) => ts.map((t) => (t.id === activeId ? { ...t, locked: next } : t)));
-    track('Tab', next ? 'Locked' : 'Unlocked');
-    if (next) {
-      // Drop any in-progress UI state that would be useless on a
-      // newly-locked tab.
-      setSelectedId(null);
-      setEditingId(null);
-      setFormatSourceId(null);
-    }
-  };
 
   const renameTab = (id: string, name: string) => {
     const previous = tabs.find((t) => t.id === id)?.name ?? '';
@@ -188,72 +145,6 @@ export function useTabActions(deps: TabActionsDeps) {
     const next = followedConnectedTab(target, truncateName(answered));
     if (next === target) return;
     commitTabs((ts) => ts.map((t) => (t.id === id ? next : t)));
-  };
-
-  // Share the active tab into another of the user's designs (docs/specs/006-design/tab-design-many-to-many.md).
-  // Goes through POST /api/designs/<target>/tabs/<tabId>/link with this design as `from`: the target then holds
-  // the same tab, and an edit to it in either design reaches the other.
-  const linkActiveTabTo = async (targetDesignId: string) => {
-    const source = tabs.find((t) => t.id === activeId);
-    if (!source || !designId) return;
-    const target = toastName(designList.find((d) => d.id === targetDesignId)?.name) ?? 'that site';
-    try {
-      await apiLinkTab(ownerId, targetDesignId, source.id, designId);
-      toast.success(`${toastName(source.name) ?? 'Tab'} added to ${target}`);
-      track('Tab', 'Linked');
-    } catch (err) {
-      // Previously swallowed silently: the user clicked a destination
-      // and nothing visible happened. The toast surfaces the failure
-      // without forcing a modal; refresh still runs so the source
-      // design's local state remains consistent with what landed.
-      // Two names fill the line, so the try-again is left to the reader.
-      // Items in two scopes say why (link-tab-failure.ts).
-      toast.error(linkTabFailure(err, toastName(source.name), target, 'design'));
-    }
-    refreshDesignList(ownerId);
-  };
-
-  const duplicateTab = (id: string) => {
-    const src = tabs.find((t) => t.id === id);
-    // A connected tab is never duplicated (connected-tabs.md "How it looks"): a copy would hold a connection the index
-    // opens only in its own tab.
-    if (!src || connectionOf(src)) return;
-    // A still-loading source is an empty placeholder: copying it (and
-    // marking the copy loaded below) would persist a permanently empty
-    // tab. The lazy fetch resolves in well under a second; asking the
-    // user to retry beats silently duplicating nothing.
-    if (!isTabLoaded(id)) {
-      toast.error(
-        `Couldn’t duplicate ${toastName(src.name) ?? 'that tab'}: it is still loading. Try again.`,
-      );
-      return;
-    }
-    // Re-mint ids (arrow endpoints remapped): element ids must be
-    // unique per DESIGN, not just per tab: verbatim copies made a
-    // peer's selection of the original render (and lock, docs/specs/007-editor/live-app.md) on
-    // the copy too, since remote selections resolve by element id.
-    // What belongs to the original stays with it (ORIGINAL_ONLY_FIELDS, as a paste strips it): a comment thread, poll
-    // responses, an assigned action. Carried, the copy held a second action under the same id, which the Inbox
-    // listed twice under one key (docs/specs/012-collaboration/assigned-actions.md "A copy doesn't carry the action").
-    const reminted = remintTabElements({ ...src, elements: src.elements.map(stripIdentity) });
-    // Capped like every name the editor makes (docs/specs/006-design/name-length.md): a full-length name's copy ran
-    // past it.
-    const copy: Tab = {
-      ...reminted,
-      id: crypto.randomUUID(),
-      name: copyName(src.name, ' copy'),
-    };
-    const srcIndex = tabs.findIndex((t) => t.id === id);
-    commitTabs((ts) => {
-      const next = [...ts];
-      next.splice(srcIndex + 1, 0, copy);
-      return next;
-    });
-    markTabLoaded(copy.id);
-    setActiveId(copy.id);
-    setSelectedId(null);
-    setEditingId(null);
-    track('Tab', 'Duplicated');
   };
 
   // Asks nothing: one commit, so undo brings the tab back (the tab menu asks first only when deleting does what an
@@ -320,79 +211,12 @@ export function useTabActions(deps: TabActionsDeps) {
     setEditingId(null);
   };
 
-  const reorderTabs = (sourceId: string, targetId: string, placeBefore = true) => {
-    if (sourceId === targetId) return;
-    const srcIdx0 = tabs.findIndex((t) => t.id === sourceId);
-    const tgtIdx0 = tabs.findIndex((t) => t.id === targetId);
-    if (srcIdx0 < 0 || tgtIdx0 < 0) return;
-    // A drag ADOPTS the drop target's folder membership (docs/specs/006-design/tab-folders.md): dropping
-    // a tab among a folder's pills joins that folder, dropping it among
-    // loose tabs makes it loose, and dropping onto the folder chip (which
-    // targets the run's first member) joins too. So one drag both reorders
-    // AND moves the tab in / out of a folder. (Closure values drive the
-    // telemetry below; the mutation itself recomputes from
-    // live state inside the commit.)
-    const srcFolder = tabFolderName(tabs[srcIdx0]!);
-    const targetFolder = tabFolderName(tabs[tgtIdx0]!);
-    commitTabs((ts) => {
-      const sIdx = ts.findIndex((t) => t.id === sourceId);
-      const tIdx = ts.findIndex((t) => t.id === targetId);
-      if (sIdx < 0 || tIdx < 0) return ts;
-      const folder = tabFolderName(ts[tIdx]!);
-      const next = [...ts];
-      const [moved] = next.splice(sIdx, 1);
-      // Recompute the target's index AFTER removing the source (removing an
-      // earlier source shifts the target left by one), then land before or
-      // after it per `placeBefore`. This makes the drop deterministic: the
-      // caret the user saw is exactly where the tab goes, regardless of drag
-      // direction.
-      const insertBase = next.findIndex((t) => t.id === targetId);
-      const insertIdx = placeBefore ? insertBase : insertBase + 1;
-      // It takes the folder's colour with its membership (tab-folders.md "Folder colour").
-      next.splice(insertIdx, 0, tabInFolder(moved!, folder, next));
-      // Re-normalize so every folder stays one contiguous run (docs/specs/006-design/tab-folders.md).
-      return normalizeFolderOrder(next);
-    });
-    // A drag that crosses a folder boundary reports the membership change, not
-    // the reorder that came with it, and reports it through the same module the
-    // ellipsis menu uses, so the two controls can't drift again. (Leaving a
-    // folder by drag used to count as `Tab·Reordered` while the menu counted it
-    // as `Tab·Removed`, which made "how do people manage tab folders?"
-    // unanswerable from the numbers.)
-    if (srcFolder !== targetFolder) {
-      trackTabFolderTransition(srcFolder, targetFolder);
-    } else {
-      track('Tab', 'Reordered');
-    }
-  };
-
-  // Reset canvas empties the tab at once, and a toast offers Undo, which puts every element back
-  // (liveworkspace/docs/specs/022-interface-design/undo-not-confirm.md).
-  const offerUndo = useUndoableAction();
-  const clearTabContent = () =>
-    resetTabUndoable({
-      tabId: activeId,
-      tabs,
-      commitTabs,
-      offerUndo,
-      onReset: () => {
-        setSelectedId(null);
-        setEditingId(null);
-        track('Tab', 'Cleared');
-      },
-    });
-
   return {
     addTab,
     importIntoActiveTab,
     importTextIntoActiveTab,
-    toggleActiveTabLock,
     renameTab,
     followConnectedTab,
-    linkActiveTabTo,
-    duplicateTab,
     deleteTab,
-    reorderTabs,
-    clearTabContent,
   };
 }

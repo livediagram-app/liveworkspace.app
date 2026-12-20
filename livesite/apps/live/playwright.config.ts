@@ -78,7 +78,6 @@ export default defineConfig({
       // The signed-in, sites and workbench suites need their own builds and stacks; see below.
       testIgnore: [
         /signed-in\//,
-        /perf\//,
         /optical-audit-sites\.spec\.ts/,
         /marketing-header-fit\.spec\.ts/,
         /workbench-(embed|workspace)\.spec\.ts/,
@@ -107,25 +106,6 @@ export default defineConfig({
             name: 'signed-in',
             use: { ...devices['Desktop Chrome'] },
             testMatch: /signed-in\/.*\.spec\.ts/,
-          },
-        ]
-      : []),
-    // Opt-in (E2E_PERF=1, pnpm perf:canvas): the canvas performance probe
-    // (docs/specs/008-canvas/canvas-performance.md "Measuring"). Reports against the budget and never
-    // fails on a miss; it runs by hand, never in CI.
-    ...(process.env.E2E_PERF === '1'
-      ? [
-          {
-            name: 'perf',
-            use: {
-              ...devices['Desktop Chrome'],
-              colorScheme: 'dark' as const,
-              // Playwright's trace snapshots the page before and after every call: work the probe would count.
-              trace: 'off' as const,
-            },
-            testMatch: /perf\/.*\.perf\.ts/,
-            // One long measurement: a retry would only run it all again (and double the time).
-            retries: 0,
           },
         ]
       : []),

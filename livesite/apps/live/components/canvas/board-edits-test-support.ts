@@ -10,7 +10,7 @@ import {
   type Element,
   type LaidOutPage,
 } from '@livesite/design';
-import { buildReferenceBoard } from '../../e2e/perf/reference-board';
+import { buildReferenceBoard } from './reference-board';
 
 // mulberry32, so a failure replays.
 export function prng(seed: number) {
