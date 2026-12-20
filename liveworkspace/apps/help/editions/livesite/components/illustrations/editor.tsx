@@ -303,6 +303,31 @@ export function SiteRedoStep() {
   return <StepScene redo />;
 }
 
+/** A save that did not reach the server: the page at Desktop and the error notice over the bottom of the screen. */
+export function SiteSaveFailedToast() {
+  return (
+    <Scene w={420} h={220}>
+      <FrameLabel x={110} y={20} route="/" at="desktop" active />
+      <SitePage x={110} y={26} w={200} h={120} at="desktop" />
+      <rect
+        x={50}
+        y={160}
+        width={320}
+        height={34}
+        rx={10}
+        className="fill-rose-50 stroke-rose-300"
+        strokeWidth={1.5}
+      />
+      <circle cx={70} cy={177} r={7} className="fill-rose-500" />
+      <rect x={69} y={171.5} width={2} height={6.5} rx={1} className="fill-white" />
+      <circle cx={70} cy={181} r={1.1} className="fill-white" />
+      <Label x={86} y={181} size={10} weight={600} tone="body">
+        Couldn't save your changes. Check your connection.
+      </Label>
+    </Scene>
+  );
+}
+
 // --- Collaboration ----------------------------------------------------------------------------------------------
 
 /** Following Sam: the pill at the top of the canvas with its Stop, and Sam's initial ringed on the tab. */
