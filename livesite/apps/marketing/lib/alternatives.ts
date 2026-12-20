@@ -1,110 +1,331 @@
 import type { Alternative, Comparisons } from '@liveworkspace/comparisons';
 import { SITE_URL } from '@livesite/ui';
 
+import {
+  BREAKPOINTS_SECTION,
+  CONNECTED_SECTION,
+  FREE_FAQ,
+  MOVE_FAQ,
+  row,
+  US,
+} from './alternatives-facts';
+
 // livesite's comparisons, drawn by @liveworkspace/comparisons (packages/comparisons/README.md
-// "livesite"). The hub, every page, their metadata and the sitemap read this list, so adding a
-// competitor is a one-place change. Bump the date with any change to them.
-const UPDATED = new Date('2026-12-18');
+// "livesite"): the site builders people weigh it against, each compared at its own job. The hub, every
+// page, their metadata and the sitemap read this list, so adding a competitor is a one-place change.
+// Bump the date with any change to them.
+const UPDATED = new Date('2026-12-20');
 
 const LIST: Alternative[] = [
   {
-    slug: 'figma',
-    name: 'Figma',
-    highlights: ['Pages at three sizes', 'Click-through prototypes', 'No account'],
-    title: 'Figma alternative for website layouts · livesite',
+    slug: 'webflow',
+    name: 'Webflow',
+    highlights: ['Built together, live', 'Connected content', 'Open source'],
+    title: 'Webflow alternative for building sites together · livesite',
     description:
-      'A free, open-source Figma alternative for laying out websites: every page at desktop, tablet and phone sizes, real-time editing and no account needed.',
-    h1: 'A free, open-source Figma alternative for website layouts',
-    lede: 'Figma is the site tool most product teams already use. livesite is smaller and more focused: the pages of one website, each framed by the browser, tablet or phone it is for, edited live with your team and free for everyone.',
+      'A free, open-source Webflow alternative: build a site live with your team, every page at three sizes, and publish what you already write.',
+    h1: 'A free, open-source Webflow alternative for building sites together',
+    lede: 'Webflow is a professional visual site builder, with a CMS, hosting and the control a web designer wants. livesite is a site builder for a team: every page at three sizes on one canvas, edited live, filled from the articles, docs and forms the team already keeps.',
     rows: [
-      {
-        label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
-        them: 'A free plan, with paid plans for more files and features',
-      },
-      { label: 'Open source', us: 'Yes, MIT-licensed', them: 'No, proprietary' },
-      {
-        label: 'Start without an account',
-        us: 'Yes, create and edit as a guest',
-        them: 'An account to create files',
-      },
-      { label: 'Real-time multiplayer', us: 'Yes, live cursors and comments', them: 'Yes' },
-      {
-        label: 'Website pages',
-        us: 'Browser, laptop, tablet and phone frames with ready-made site layouts, components, linked prototypes with a Flow view, and Inspect for handoff',
-        them: 'Frames, components, auto layout and advanced prototyping',
-      },
-      {
-        label: 'Export',
-        us: 'PDF, PNG and SVG',
-        them: 'PNG, JPG, SVG and PDF',
-      },
-      {
-        label: 'Import',
-        us: 'Its own JSON export, and SVG as editable shapes',
-        them: 'Figma and Sketch files, PowerPoint decks, PNG and JPG images, and SVG as editable vectors',
-      },
-      {
-        label: 'AI',
-        us: 'Ask AI answers from the site’s words and names each source; an MCP connection lets your AI tool make and edit sites',
-        them: 'Figma Make and AI tools that generate sites, prototypes and images, on monthly AI credits',
-      },
-      {
-        label: 'Around the site',
-        us: 'Plans, canvases and Spaces connected as tabs, review comments sent to a plan as cards, and calls started from the site',
-        them: 'FigJam, Slides, Sites and Buzz alongside Figma Site, on the right seat',
-      },
+      row(
+        'Price',
+        US.price,
+        'A free starter plan on a Webflow address, then paid site and workspace plans',
+      ),
+      row('Open source', US.open, 'No, proprietary'),
+      row('Start without an account', US.account, 'An account to start'),
+      row(
+        'Working together',
+        US.together,
+        'Real-time collaboration in the Designer, roles and approvals, and branches for bigger changes',
+      ),
+      row(
+        'Responsive design',
+        US.breakpoints,
+        'Breakpoints with styles that cascade, and fine control of layout, classes and interactions',
+      ),
+      row('Content', US.content, 'A built-in CMS with collections and fields of your own'),
+      row(
+        'Look',
+        US.look,
+        'Full control of type, classes and variables, from templates or a blank canvas',
+      ),
+      row(
+        'Publishing',
+        US.publishing,
+        'Managed hosting on a global CDN, with SEO and AI search tools',
+      ),
+      row('Domains', US.domains, 'A Webflow address, and your own domain on a paid plan'),
+      row('Commerce', US.commerce, 'Built-in e-commerce'),
+      row('AI and agents', US.ai, 'An AI site builder and assistant, and an MCP server'),
     ],
     themBest: [
-      'A complete product site tool: components, variants, variables and auto layout for a site system that grows with the product.',
-      'Advanced prototyping, with overlays, variables and smart animation, and Dev Mode for taking a site all the way to code.',
-      'A large community of files, plugins and widgets, and most product designers already know it.',
-      'A deeper vector editor, with Figma Draw adding brushes, textures and variable-width strokes for detailed illustration.',
-      'Built-in AI image tools that generate pictures, erase or isolate objects and expand an image past its edges.',
+      'A deep visual builder for web designers: classes, variables, interactions and layout control close to writing the code by hand.',
+      'A CMS with collections and fields of your own, for sites with many structured items.',
+      'Built-in e-commerce, localisation, analytics and testing, all in one place.',
+      'Mature hosting with years of production sites behind it, and an ecosystem of templates, apps, agencies and training.',
+      'Clean code export, for a site that has to leave the platform one day.',
     ],
     usBest: [
-      'Every page of a site side by side on one canvas, each framed by the browser, laptop, tablet or phone it is for.',
-      'Ready-made sites to start from, a product site, a portfolio, a blog, an online store or an event, their pages already linked, so Prototype clicks straight through them on a desktop or a phone, and Inspect hands every size, gap and colour to whoever builds them.',
-      'Bring an SVG logo or icon in and it lands as shapes you can recolour and reshape with the Pen, not a flat picture.',
-      'A laser pointer, a spotlight and Zen mode for walking people through a site live, and Walkthroughs to record a narrated tour of it for anyone who missed the call.',
-      'Real-time editing with live cursors, comments and assigned actions, for anyone with the link, no account needed.',
-      'An AI assistant connected over MCP can add and lay out pages for you, and in Claude a live view of the site opens beside the answer.',
-      'A Personal or team Library: save any selection once, then drop it into every site.',
-      'Turn a review comment into a card in a liveplanner plan, start a livehuddle call about the site, and keep the plan behind it one tab away.',
-      'Free and MIT-licensed, with every feature on the free plan.',
+      'Every page of the site on one canvas at Desktop, Tablet and Phone side by side, each edit reflowed in all three at once.',
+      'Articles from livedocuments, help from liveknowledge and forms from liveplanner, connected, so the site changes when they do.',
+      'Theme Studio gives the whole site its type, palette, shape and motion in one place, with a contrast check and Shuffle for a fresh take.',
+      'Live cursors, comments and Follow Me for anyone with the link, no account needed to start.',
+      'A free livesite.app address to publish to, with your own domain on Pro.',
+      'Free and MIT-licensed, part of one liveworkspace account with diagrams, plans, documents, designs, Spaces and knowledgebases.',
     ],
     sections: [
       {
-        heading: 'Focused on the pages of a site',
+        heading: 'A team’s site builder, not a web designer’s workbench',
         paragraphs: [
-          'Figma is built to carry a product from the first sketch to a full site system. livesite is built for one job: the pages of a website, laid out quickly and talked through together.',
-          'A site starts from a ready-made layout in its browser, tablet or phone frame, and each page sits beside the others on the canvas. There is less to set up, and less to learn before a teammate can help.',
+          'Webflow gives a web designer close control of every class, variable and interaction, and rewards learning it well. livesite is built for the team around the site: the person who writes the news, the one who keeps the help, the one who changes the opening hours. Pages are made from sections in the Section Library, and the Theme decides how they look, so changing a page rarely means learning a box model.',
+          'There is less to fine-tune in livesite. A site that needs custom interactions on every element, or a design system worked out to the last variable, is Webflow’s ground.',
         ],
       },
+      CONNECTED_SECTION,
+      BREAKPOINTS_SECTION,
       {
-        heading: 'Free, open and no account needed',
+        heading: 'Free, open and part of a workspace',
         paragraphs: [
-          'Figma has a free plan and paid plans for teams. livesite puts no feature behind a plan: open the editor and start, and a guest’s site stays in their browser until they press Share, which syncs it in one step. The whole product is MIT-licensed.',
+          'Webflow has a free starter plan and paid plans for sites and teams. livesite is MIT-licensed, and building and publishing at a livesite.app address are free; Pro, the platform’s subscription, adds custom domains and raises a few limits. One liveworkspace account signs a team in to livesite and every other liveworkspace app.',
         ],
       },
     ],
     faqs: [
       {
-        q: 'Can livesite replace Figma?',
-        a: 'For laying out the pages of a website together, often yes. If you need variants, variables or advanced prototyping, Figma is the deeper product site tool. A livesite site’s pages can be linked and clicked through as a prototype, and developers can read their sizes, spacing and colours with Inspect.',
+        q: 'Can livesite replace Webflow?',
+        a: 'For a team publishing a site from the work it already does (pages, news, help and a form or two), often yes. If you need a CMS of your own with custom collections, e-commerce, localisation or fine-grained interactions, Webflow is the deeper tool.',
       },
+      MOVE_FAQ('Webflow'),
       {
-        q: 'Can I import Figma files?',
-        a: 'There is no Figma importer, so a Figma file does not come across. A logo or icon exported from Figma as an SVG comes in as editable shapes (outline its text first, since text and masks are left out). A Figma link can also sit on the canvas as a live embed, so the two can be seen side by side.',
+        q: 'Does livesite have a CMS?',
+        a: 'Not a separate one. A site’s blog, news and help come from livedocuments articles and a liveknowledge knowledgebase, connected, and a page per article can sit under a route such as /journal/*. You write where the words already live, and the site follows.',
       },
+      FREE_FAQ,
+    ],
+  },
+  {
+    slug: 'framer',
+    name: 'Framer',
+    highlights: ['Three sizes side by side', 'Theme Studio', 'Connected content'],
+    title: 'Framer alternative for team websites · livesite',
+    description:
+      'A free, open-source Framer alternative: a site’s pages at three sizes side by side, one theme for the whole site, and content from the apps you use.',
+    h1: 'A free, open-source Framer alternative for team websites',
+    lede: 'Framer is a design-led site builder, loved for polished pages and motion. livesite shares the canvas and the live editing, and is built around a team’s own content: the articles, docs and forms it already keeps, connected to the site.',
+    rows: [
+      row(
+        'Price',
+        US.price,
+        'A free plan on a Framer address for non-commercial sites, then paid site plans',
+      ),
+      row('Open source', US.open, 'No, proprietary'),
+      row('Start without an account', US.account, 'An account to start'),
+      row(
+        'Working together',
+        US.together,
+        'Real-time multiplayer editing, comments for viewers and branches',
+      ),
+      row(
+        'Responsive design',
+        US.breakpoints,
+        'Breakpoints on one canvas, with layout that adapts between them',
+      ),
+      row(
+        'Look',
+        US.look,
+        'Free-form design on the canvas, components, and a wide range of effects and animation',
+      ),
+      row('Content', US.content, 'A built-in CMS with collections, and localisation'),
+      row(
+        'Publishing',
+        US.publishing,
+        'Built-in hosting with no build step, SEO settings, analytics and A/B testing',
+      ),
+      row('Domains', US.domains, 'A Framer address, and your own domain on a paid plan'),
+      row(
+        'AI and agents',
+        US.ai,
+        'An AI design agent, a CMS agent, a code agent, and MCP connections',
+      ),
+    ],
+    themBest: [
+      'Free-form, design-first pages with rich effects, scroll animation and interactions, for a site that has to look striking.',
+      'A built-in CMS with collections, and localisation for sites in several languages.',
+      'Analytics and A/B testing built in, to see how pages perform and try another version.',
+      'A large marketplace of templates, components and plugins from its community.',
+      'AI agents that lay out pages, fill the CMS and write custom code from a description.',
+    ],
+    usBest: [
+      'Every page laid out at Desktop, Tablet and Phone side by side, with each override marked where it is set and one click to clear it.',
+      'A Theme for the whole site: type pairing and contrast scale, a palette with locks and a WCAG contrast check, shape and motion, with Shuffle and Remix.',
+      'A Section Library whose every kind is previewed in your own theme, never a grey placeholder.',
+      'Blog posts from livedocuments, help from liveknowledge and forms from liveplanner, connected rather than copied.',
+      'Start building with no account, and share a link to edit live with anyone.',
+      'Free and MIT-licensed, with a free livesite.app address and your own domain on Pro.',
+    ],
+    sections: [
       {
-        q: 'Do my co-editors need an account?',
-        a: 'No account of any kind. Share a link and anyone who opens it can view or edit in real time. Signing in (email code or Google) is optional and mainly adds cross-device sync and teams.',
+        heading: 'A theme for the whole site',
+        paragraphs: [
+          'Framer lets a designer shape every page by hand, and its sites show it. livesite puts the look in one place: Theme Studio sets the site’s type pairing, its contrast scale, its palette, its shape (Square, Soft or Round) and its motion (Calm, Lively or Snappy), and every section follows. Lock the colours you want to keep and Shuffle draws a new take around them; Remix takes the current theme in a new direction.',
+          'The contrast check marks any pair of text and background under WCAG AA and offers the nearest pass, so a site can be bold and still readable.',
+        ],
       },
+      BREAKPOINTS_SECTION,
+      CONNECTED_SECTION,
+    ],
+    faqs: [
       {
-        q: 'Is livesite free?',
-        a: 'Yes. It is MIT-licensed open source with a free hosted version where every feature works, and no trial. You can even use it without creating an account at all.',
+        q: 'Can livesite replace Framer?',
+        a: 'For a team site that should look like its own and stay in step with its content, often yes. If the site lives on bespoke animation, many languages or A/B tests, Framer goes further.',
       },
+      MOVE_FAQ('Framer'),
+      {
+        q: 'Does livesite have animation?',
+        a: 'Yes, kept to the theme: Calm, Lively or Snappy motion for every reveal and hover the theme governs, and an element’s own reveal where it needs one. It is not a motion design tool, and Framer’s effects go much further.',
+      },
+      FREE_FAQ,
+    ],
+  },
+  {
+    slug: 'squarespace',
+    name: 'Squarespace',
+    highlights: ['Edit together, live', 'Free to publish', 'Connected content'],
+    title: 'Squarespace alternative for team websites · livesite',
+    description:
+      'A free, open-source Squarespace alternative: build a site live with your team, publish free to a livesite.app address, and show content you already keep.',
+    h1: 'A free, open-source Squarespace alternative for team websites',
+    lede: 'Squarespace is an all-in-one website builder for small businesses, with templates, a shop, bookings and email marketing in one subscription. livesite is narrower: a site a team builds together, live, filled from the work it already does, and free to publish.',
+    rows: [
+      row('Price', US.price, 'A free trial, then paid plans'),
+      row('Open source', US.open, 'No, proprietary'),
+      row('Start without an account', US.account, 'An account to start the trial'),
+      row(
+        'Working together',
+        US.together,
+        'Contributors with permissions; changes made at the same moment can overwrite each other',
+      ),
+      row('Responsive design', US.breakpoints, 'A drag-and-drop editor with a mobile view'),
+      row('Look', US.look, 'Designer templates, and an AI builder to set a site up'),
+      row('Content', US.content, 'Blogs, member areas and paid content built in'),
+      row('Commerce', US.commerce, 'Online stores, payments, scheduling and invoicing'),
+      row('Publishing', US.publishing, 'Hosting with every site, SEO tools and analytics'),
+      row('Domains', US.domains, 'Your own domain, bought or connected, with business email'),
+    ],
+    themBest: [
+      'Everything a small business sells through, in one place: an online store, payments, bookings, invoicing and donations.',
+      'Email and text campaigns, member areas and paid content, beside the site.',
+      'Polished designer templates, with years of production sites and support behind them.',
+      'Domains and business email bought in the same place as the site.',
+      'Analytics for traffic and sales, and SEO tools, built in.',
+    ],
+    usBest: [
+      'Build the site together, live: cursors, comments and Follow Me, with each person’s changes merged as they make them.',
+      'Every page at Desktop, Tablet and Phone side by side, so the phone layout is seen while the desktop one is made.',
+      'A blog from livedocuments, help from liveknowledge and forms whose answers land in a liveplanner sheet, connected rather than copied.',
+      'Theme Studio for a site that looks like yours: presets, type pairings, a palette from a photo, shape and motion, with a contrast check.',
+      'Free to build and to publish at a livesite.app address, with no trial; your own domain on Pro.',
+      'Open the editor and start with no account; MIT-licensed open source.',
+    ],
+    sections: [
+      {
+        heading: 'Built by a team, at the same time',
+        paragraphs: [
+          'Squarespace lets a site’s owner invite contributors, and its own help notes that people editing at the same time can overwrite each other. livesite is multiplayer from the start, as every liveworkspace app is: everyone sees each other’s cursor, edits merge element by element, comments sit on the page they are about, and Follow Me walks a teammate through a change.',
+        ],
+      },
+      CONNECTED_SECTION,
+      {
+        heading: 'What livesite leaves out',
+        paragraphs: [
+          'livesite does not sell for you. There is no shop, no booking calendar, no invoicing, no email campaigns and no members’ area; a site can link out to a shop or a booking page kept elsewhere. If the site is how the business takes money, Squarespace’s all-in-one is the better fit.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can livesite replace Squarespace?',
+        a: 'For a site that tells people who you are, what is on and how to get in touch, kept up by a team, often yes. If you sell online, take bookings or run email campaigns from the site, Squarespace does those and livesite does not.',
+      },
+      MOVE_FAQ('Squarespace'),
+      {
+        q: 'Can I take orders or bookings on a livesite site?',
+        a: 'Not built in. A liveplanner form can take an order request or a booking request, its answers landing in a sheet the team works from, and a site can link out to a shop. There are no payments, stock or calendars of livesite’s own.',
+      },
+      FREE_FAQ,
+    ],
+  },
+  {
+    slug: 'wix',
+    name: 'Wix',
+    highlights: ['Three sizes side by side', 'Open source', 'Connected content'],
+    title: 'Wix alternative for team websites · livesite',
+    description:
+      'A free, open-source Wix alternative: every page at three sizes, built live with your team, and published from the content your team already keeps.',
+    h1: 'A free, open-source Wix alternative for team websites',
+    lede: 'Wix is an all-in-one website builder with a large app market, a shop, bookings and an editor for every level of skill. livesite does less, on purpose: a site a team builds together on one canvas, at three sizes, from the work it already does.',
+    rows: [
+      row('Price', US.price, 'A free plan with Wix branding on a Wix address, then paid plans'),
+      row('Open source', US.open, 'No, proprietary'),
+      row('Start without an account', US.account, 'An account to start'),
+      row(
+        'Working together',
+        US.together,
+        'Editing at the same time in the Studio Editor; one editor at a time in the classic Wix Editor',
+      ),
+      row(
+        'Responsive design',
+        US.breakpoints,
+        'Desktop and mobile views, and custom breakpoints in Wix Studio',
+      ),
+      row('Look', US.look, 'A large template library and an AI site builder'),
+      row('Content', US.content, 'A blog, a CMS and member areas built in'),
+      row('Commerce', US.commerce, 'Online stores, bookings, events and payments'),
+      row(
+        'Extending it',
+        'A head snippet and page CSS, checked and sandboxed',
+        'An app market and a code layer for custom features',
+      ),
+      row('Domains', US.domains, 'A Wix address, and your own domain on a paid plan'),
+    ],
+    themBest: [
+      'An app market with a wide range of apps, and a code layer for custom features and data.',
+      'Online stores, bookings, events and payments built in, for a business that sells through its site.',
+      'A large template library for almost any kind of business, and an AI builder that sets a site up from a few answers.',
+      'A blog, a CMS and member areas in the same editor.',
+      'A long record of hosting small business sites, with support and a large community of agencies.',
+    ],
+    usBest: [
+      'Every page at Desktop, Tablet and Phone side by side on one canvas, each override marked with a dot.',
+      'Live editing for the whole team, on any site, with cursors, comments and Follow Me.',
+      'Articles from livedocuments, help from liveknowledge and forms from liveplanner, connected, so the site changes when they do.',
+      'Theme Studio: one theme for the whole site, with Shuffle and Remix for a fresh take and a contrast check that keeps it readable.',
+      'Fast, plain published pages with no editor code in them, and a speed check for every page.',
+      'Free and MIT-licensed, with a free livesite.app address and no ads on your site; your own domain on Pro.',
+    ],
+    sections: [
+      {
+        heading: 'Less to choose from, more that is yours',
+        paragraphs: [
+          'Wix offers an app or a template for almost anything. livesite starts from fewer, whole-site templates and leans on the Theme: change the type, palette, shape or motion in Theme Studio and the whole site follows, so two sites from the same start soon look nothing alike.',
+          'If a site needs a booking calendar, a members’ area or an app from a market, Wix has them and livesite does not.',
+        ],
+      },
+      BREAKPOINTS_SECTION,
+      CONNECTED_SECTION,
+    ],
+    faqs: [
+      {
+        q: 'Can livesite replace Wix?',
+        a: 'For a team’s site of pages, news, help and forms, often yes. If you sell, take bookings, run member areas or rely on apps from the Wix App Market, Wix does those and livesite does not.',
+      },
+      MOVE_FAQ('Wix'),
+      {
+        q: 'Will my livesite site show ads?',
+        a: 'No. A site published at its free livesite.app address carries no ads, and a published site has a small Report link so anyone can flag abuse.',
+      },
+      FREE_FAQ,
     ],
   },
 ];
@@ -116,9 +337,9 @@ export const COMPARISONS: Comparisons = {
   hub: {
     title: 'How livesite compares · alternatives',
     description:
-      'An honest, side-by-side comparison of livesite with Figma, including where each is the better pick.',
+      'An honest, side-by-side comparison of livesite with Webflow, Framer, Squarespace and Wix, including where each is the better pick.',
     heading: 'How livesite compares',
-    lede: 'Thinking about another tool? Here is an honest, side-by-side look at how livesite compares, including where each one is the better pick.',
+    lede: 'Weighing up a site builder? Here is an honest, side-by-side look at how livesite compares with Webflow, Framer, Squarespace and Wix, including where each one is the better pick.',
   },
   alternatives: LIST,
 };
