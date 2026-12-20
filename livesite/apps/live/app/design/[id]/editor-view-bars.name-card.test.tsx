@@ -41,8 +41,9 @@ const ctxWith = (over: Record<string, unknown>): Ctx =>
 // The corner actions inside the header's error boundary.
 function cornerProps(node: ReactNode): Record<string, unknown> {
   expect(isValidElement(node)).toBe(true);
-  const child = (node as ReactElement<{ children: ReactElement<Record<string, unknown>> }>).props
-    .children;
+  // The corner card first; Publish's host follows it on an Editor's cloud site.
+  const kids = (node as ReactElement<{ children: ReactNode }>).props.children;
+  const child = (Array.isArray(kids) ? kids[0] : kids) as ReactElement<Record<string, unknown>>;
   return child.props;
 }
 

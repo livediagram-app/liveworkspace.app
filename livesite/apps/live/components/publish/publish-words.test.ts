@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import type { BuildSummary } from '@livesite/api-schema/publish';
+import { liveStatus } from './publish-testing';
+import {
+  changesWords,
+  checkedWords,
+  formatBytes,
+  formatMs,
+  historyWords,
+  pillDescription,
+  recordLine,
+  statusLine,
+  statusTone,
+  tidyHostname,
+  tidyName,
+} from './publish-words';
+
+describe('the strip line', () => {
+  it('says where the site is live and the changes waiting', () => {
+    expect(statusLine(liveStatus())).toBe(
+      'Live at harbour-and-hearth.livesite.app · 3 changes to publish',
+    );
+    expect(statusLine(liveStatus({ changes: 1 }))).toBe(
+      'Live at harbour-and-hearth.livesite.app · 1 change to publish',
+    );
+    expect(statusLine(liveStatus({ changes: 0 }))).toBe('Live at harbour-and-hearth.livesite.app');
+  });
+  it('names a Live custom domain over the free address', () => {
+    const domain = {
+      hostname: 'www.example.com',
+      state: 'live' as const,
+      detail: null,
+      records: [],
+      checkedAt: null,
+    };
+    expect(statusLine(liveStatus({ domain, changes: 0 }))).toBe('Live at www.example.com');
+  });
+  it('says the other states', () => {
+    expect(statusLine(null)).toBeNull();
+    expect(statusLine(liveStatus({ state: 'never', changes: null }))).toBe('Not Published');
+    expect(statusLine(liveStatus({ state: 'unpublished' }))).toBe('Unpublished');
+    expect(statusLine(liveStatus({ state: 'suspended' }))).toBe('On Hold for Review');
+    expect(statusLine(liveStatus({ state: 'taken-down' }))).toBe('Taken Down');
+  });
+  it('tones the dot', () => {
+    expect(statusTone(liveStatus())).toBe('pending');
+    expect(statusTone(liveStatus({ changes: 0 }))).toBe('live');
+    expect(statusTone(liveStatus({ state: 'taken-down' }))).toBe('error');
+    expect(statusTone(null)).toBe('idle');
+  });
+});
+
+describe('numbers', () => {
+  it('words sizes and times', () => {
+    expect(formatBytes(900)).toBe('900 bytes');
+    expect(formatBytes(412_000)).toBe('412 KB');
+    expect(formatBytes(1_800_000)).toBe('1.8 MB');
+    expect(formatBytes(24_000_000)).toBe('24 MB');
+    expect(formatMs(64)).toBe('64 ms');
+    expect(formatMs(900)).toBe('900 ms');
+    expect(formatMs(1240)).toBe('1.2 s');
+    expect(changesWords(2)).toBe('2 changes');
+  });
+});
+
+describe('the pill', () => {
+  it('describes what it does next', () => {
+    expect(pillDescription(null)).toMatch(/free address/);
+    expect(pillDescription(liveStatus())).toMatch(/^3 changes since the last publish/);
+    expect(pillDescription(liveStatus({ changes: 0 }))).toMatch(/up to date/);
+  });
+});
+
+describe('typed names', () => {
+  it('tidies an address as typed', () => {
+    expect(tidyName('Harbour & Hearth')).toBe('harbour-hearth');
+    expect(tidyName('-lead')).toBe('lead');
+    expect(tidyName('a--b')).toBe('a-b');
+    expect(tidyName('x'.repeat(80))).toHaveLength(63);
+  });
+  it('cuts a domain down to its hostname', () => {
+    expect(tidyHostname(' https://www.Example.com/menu?x=1 ')).toBe('www.example.com');
+    expect(tidyHostname('shop.example.co.uk.')).toBe('shop.example.co.uk');
+  });
+});
+
+describe('records and history', () => {
+  it('copies a record as one line', () => {
+    expect(recordLine({ type: 'CNAME', name: 'www', value: 'sites.livesite.app' })).toBe(
+      'CNAME www sites.livesite.app',
+    );
+  });
+  it('says when a domain was checked', () => {
+    expect(checkedWords(null, 0)).toBe('');
+    expect(checkedWords(0, 120_000)).toBe('checked 2 mins ago');
+  });
+  it('words a history row', () => {
+    const build: BuildSummary = {
+      id: 'b1',
+      at: 0,
+      by: 'Thomas',
+      kind: 'publish',
+      ofBuild: null,
+      pages: 7,
+      bytes: 54_000,
+      kept: true,
+      speed: [],
+    };
+    expect(historyWords(build)).toBe('Published by Thomas · 7 pages · 54 KB');
+    expect(historyWords({ ...build, kind: 'rollback', by: null, pages: 1 })).toBe(
+      'Rolled back · 1 page · 54 KB',
+    );
+  });
+});

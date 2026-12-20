@@ -19,9 +19,10 @@ A publish is one **build** of the site's latest saved content, made in one go an
    stylesheet, a few bytes of script only where a feature needs it, the 404 page, `sitemap.xml`, `robots.txt`, the
    favicon and the social card. The same snapshot always builds the same bytes.
 3. **Check.** The build is checked before it goes anywhere: every internal link resolves to a page of the build, every
-   image has its words (alt text or marked decorative), the pages fit their budgets, and nothing a free address may
-   not carry is in it ([Abuse](abuse.md) "Checks before a publish"). A failed check stops the publish and says what
-   to change and on which page; nothing is uploaded.
+   picture can be fetched, the pages fit their budgets, and nothing a free address may not carry is in it
+   ([Abuse](abuse.md) "Checks before a publish"). A failed check stops the publish and says what to change and on
+   which page; nothing is uploaded. A picture with no words (alt text, or marked decorative) is a warning shown after
+   the publish, not a stop: the site goes live, and the panel says which page to fix.
 4. **Upload.** The files go to the sites bucket under the build's own id; the site's pictures and fonts go beside them
    once and are shared by every build that uses them.
 5. **Go live.** One write points the site at the new build. Every address the site has serves the new build from
@@ -138,7 +139,7 @@ website ... no editor code in it").
   at the top of `<main>`; more than one is a problem the panel names ("/menu has 2 main headings. Make one of them
   a smaller heading."). A skipped heading level is a warning.
 - **Every picture has its words:** its alt text, or `alt=""` when the author marked it decorative. A picture with
-  neither fails the check.
+  neither is drawn with `alt=""` and named as a warning ("A picture on the home page has no description").
 - **Links** between pages are relative to the site root (`/menu`), so a page reads the same at every address. A link
   out of the site opens in the same tab and carries `rel="noopener"`; one the author marked "open in a new tab" also
   carries `target="_blank"`.

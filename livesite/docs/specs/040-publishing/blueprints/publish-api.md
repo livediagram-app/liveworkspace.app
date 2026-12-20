@@ -114,7 +114,7 @@ All under `/api/designs/<id>/publish`, answered inside the design's Durable Obje
    publish; writes `site:<siteId>` (and `host:<name>.<SITES_DOMAIN>` on a claim). Only after it answers is the build
    recorded as live in `publish_builds` and `publish_meta.live_build`.
 7. Prune: builds past the newest 10 lose their files (`list` by prefix, `delete` in batches of 1000), `kept = 0`.
-8. Answer, and record telemetry `Publish·Published·Site`.
+8. Answer. The editor records `Document·Exported·Publish` once a publish goes live and `UI·Opened·Publish` when the sheet opens (the closed vocabulary already holds both; no site, name or address is ever sent).
 
 Roll Back is steps 1 and 6 with the chosen build's id; Unpublish is `registry.unpublish(siteId)`.
 
