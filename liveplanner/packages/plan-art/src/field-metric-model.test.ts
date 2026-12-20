@@ -17,8 +17,11 @@ import { NOW, PHASES, artData, card, shape } from './test-fixtures';
 
 // docs/specs/026-plan/plan-views.md "Field metrics": a field widget's measure over every live card, as a metric tile.
 
-const def = (id: string, kind: CustomFieldDef['kind'], extra: Partial<CustomFieldDef> = {}) =>
-  ({ id, label: extra.label ?? id.slice(2), kind, ...extra }) as CustomFieldDef;
+const def = (
+  id: string,
+  kind: CustomFieldDef['kind'],
+  extra: Partial<CustomFieldDef> = {},
+): CustomFieldDef => ({ id, label: extra.label ?? id.slice(2), kind, ...extra });
 const type = (id: string, custom: CustomFieldDef[]): ItemTypeDef => ({
   id,
   label: id[0]!.toUpperCase() + id.slice(1),

@@ -80,7 +80,7 @@ describe('plan view ids', () => {
     const cost = { id: 'f-cost', label: 'Total Cost', kind: 'currency' as const };
     const notes = { id: 'f-notes', label: 'Notes', kind: 'text' as const };
     const t = (id: string, custom: (typeof cost | typeof notes)[]) => ({
-      ...ITEM_TYPES[0]!,
+      ...ITEM_TYPES[0],
       id,
       fields: ['title', ...custom.map((c) => c.id)],
       custom,

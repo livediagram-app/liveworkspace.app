@@ -154,10 +154,14 @@ describe('dashboard replace, refused', () => {
       'is not a field metric',
     );
     expect(dashboardSpecIssue({ fields: [3] })).toContain('is not a field metric');
-    const out = applyReplace(null, { dashboard: { fields: ['field:sum:f-cost'] } } as ReplaceBody, {
-      tabId: 't1',
-      name: 'Overview',
-    });
+    const out = applyReplace(
+      null,
+      { dashboard: { fields: ['field:sum:f-cost'] } },
+      {
+        tabId: 't1',
+        name: 'Overview',
+      },
+    );
     if ('errors' in out) throw new Error(JSON.stringify(out.errors));
     expect(out.tab.elements).toMatchObject([{ planView: { view: 'field:sum:f-cost' } }]);
   });

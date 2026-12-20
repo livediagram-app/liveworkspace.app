@@ -40,8 +40,7 @@ export const PLAN_ELEMENT_ABOUT: Readonly<Record<PlanElementKind, string>> = {
 export const PLAN_VIEW_FORMAT =
   'planView is { "view", … }: "view" is a metric (' +
   DASHBOARD_METRIC_KINDS.map((m) => `metric:${m}`).join(', ') +
-  '), a field metric (field:<view>:<fieldId>, a custom field in one of its views: sum, average, range, spread, ' +
-  'stars, breakdown, donut, ticked, upcoming, timeline) or a chart (' +
+  '), a field metric (field:sum:<fieldId>, any field widget view) or a chart (' +
   DASHBOARD_CHART_VIEWS.join(', ') +
   '); "types" (card type ids) limits a chart to them; a flow chart (' +
   FLOW_VIEWS.join(', ') +

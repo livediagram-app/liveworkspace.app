@@ -12,7 +12,9 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 215_000;
+// 216,000 (Work Tracker 1995): a Dashboard's `fields` (field metrics by name, on create_project, add_tab and
+// update_project) and the field metric in the plan view format took it to 215,574.
+export const TOOL_LIST_BUDGET_BYTES = 216_000;
 
 type Listed = {
   name: string;
