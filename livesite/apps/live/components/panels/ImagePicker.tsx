@@ -5,7 +5,7 @@ import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { imagePickerHeroArt } from '@liveworkspace/ui/dialog-hero-art/image-picker';
 import { TrashIcon } from '@/components/primitives/explorer-icons';
-import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from 'react';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { apiDeleteImage, type ImageSummary } from '@/lib/api-client';
 import { addImageFileForDesign, ImageUploadError, type PickedImage } from '@/lib/upload-image';
@@ -54,6 +54,19 @@ type ImagePickerProps = {
   // The editor in a workbench (docs/specs/013-workspace/blueprints/workbench-embeds.md, Surface table)
   // uploads into its one design and never reads the person's gallery: no Gallery, no Search.
   uploadOnly?: boolean;
+  // Pictures the app ships, as a Built In tab after Search (livesite's built-in pictures: site-editor.md "Right
+  // panel"). Absent, the picker has no such tab.
+  builtIn?: BuiltInSource;
+};
+
+type PickerTab = 'upload' | 'gallery' | 'search' | 'built-in';
+
+/** Pictures an app ships, each drawn by the app (`preview`), chosen by id. */
+export type BuiltInSource = {
+  items: readonly { id: string; label: string; preview: ReactNode }[];
+  /** The one in use, ringed. */
+  current: string | null;
+  onPick: (id: string) => void;
 };
 
 export function ImagePicker({
@@ -65,9 +78,10 @@ export function ImagePicker({
   onSelect,
   onClose,
   uploadOnly = false,
+  builtIn,
 }: ImagePickerProps) {
   const titleId = useId();
-  const [tab, setTab] = useState<'upload' | 'gallery' | 'search'>('upload');
+  const [tab, setTab] = useState<PickerTab>('upload');
   const {
     gallery,
     setGallery,
@@ -180,6 +194,11 @@ export function ImagePicker({
           <TabButton active={tab === 'search'} onClick={() => setTab('search')}>
             Search
           </TabButton>
+          {builtIn ? (
+            <TabButton active={tab === 'built-in'} onClick={() => setTab('built-in')}>
+              Built In
+            </TabButton>
+          ) : null}
         </nav>
       )}
       {/* As tall as the Upload tab on every tab, so the centred dialog keeps its height as tabs change. */}
@@ -206,6 +225,8 @@ export function ImagePicker({
               />
             ) : null}
           </div>
+        ) : tab === 'built-in' && builtIn ? (
+          <BuiltInGrid source={builtIn} />
         ) : tab === 'search' ? (
           <ImageSearchPane ownerId={ownerId} designId={designId} onPicked={onSelect} />
         ) : (
@@ -230,6 +251,43 @@ export function ImagePicker({
         </footer>
       ) : null}
     </Dialog>
+  );
+}
+
+function BuiltInGrid({ source }: { source: BuiltInSource }) {
+  return (
+    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4" aria-label="Built In Pictures">
+      {source.items.map((item) => {
+        const on = item.id === source.current;
+        return (
+          <li key={item.id}>
+            <button
+              type="button"
+              aria-pressed={on}
+              onClick={() => source.onPick(item.id)}
+              className={`group flex w-full cursor-pointer flex-col gap-1.5 rounded-lg p-1 text-left outline-none transition-colors duration-micro focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none ${
+                on
+                  ? 'bg-brand-50 dark:bg-brand-500/15'
+                  : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              <span
+                className={`block aspect-[4/3] overflow-hidden rounded-md ring-1 ${
+                  on
+                    ? 'ring-2 ring-brand-600 dark:ring-brand-400'
+                    : 'ring-slate-900/10 dark:ring-white/10'
+                }`}
+              >
+                {item.preview}
+              </span>
+              <span className="px-0.5 text-xs font-medium text-slate-700 dark:text-slate-200">
+                {item.label}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

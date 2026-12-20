@@ -13,7 +13,7 @@ export function SectionLooks({ section }: { section: SiteSection }) {
   if (variants.length < 2 || section.componentId) return null;
   return (
     <PanelSection title="Look">
-      <div className="flex flex-wrap gap-1.5">
+      <div className="grid grid-cols-2 gap-1.5">
         {variants.map((v) => {
           const on = v.id === section.variant;
           return (
@@ -24,7 +24,7 @@ export function SectionLooks({ section }: { section: SiteSection }) {
               onClick={() => {
                 if (!on) actions.swap(section.id, v.id);
               }}
-              className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-micro ${
+              className={`flex h-8 cursor-pointer items-center justify-center truncate rounded-md border px-2 text-xs font-medium transition-colors duration-micro ${
                 on
                   ? 'border-cyan-600 bg-cyan-50 text-cyan-800 dark:border-cyan-400 dark:bg-cyan-500/15 dark:text-cyan-200'
                   : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
