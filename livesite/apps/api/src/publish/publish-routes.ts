@@ -37,6 +37,7 @@ import {
   type SaasConfig,
 } from './cloudflare-saas';
 import { DOMAIN_CHECK_FLOOR_MS } from './constants';
+import { readerFor } from '../connected/reader-env';
 import { bytesOfStream } from './pictures';
 import {
   cnameTargetOf,
@@ -217,6 +218,8 @@ export async function handlePublishRoutes(ctx: DesignRouteContext): Promise<Resp
       const name = typeof body.name === 'string' ? body.name : undefined;
       // A first publish's address may be changed only by the owner later; claiming one is an Editor's first publish.
       pc.pictures = { ...pc.pictures, placed: new Set(await designImageIds(env, designId)) };
+      // Connected sources are read as the person publishing (connected-content.md "Publishing").
+      pc.connected = readerFor(env, ctx.bearer);
       const by = ctx.verifiedUserId!;
       const byName = (await getParticipant(env, by).catch(() => null))?.name ?? null;
       const streamed = (request.headers.get('accept') ?? '').includes(PUBLISH_EVENTS_TYPE);

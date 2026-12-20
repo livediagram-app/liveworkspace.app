@@ -35,9 +35,19 @@ Two places let an Editor describe what they want in words and have AI make it:
 A guest is told it needs an account. The role is the index's grant on the site; a site kept in this browser only
 (no grant) is the caller's own.
 
-## Not yet
+## From a livedesign Wireframe
 
-From a livedesign Wireframe (a Start a Site way in) needs a read of another app's design page that livesite does not
-have: the index reads plan data across apps, but nothing reads a design's elements, and livedesign's api accepts only
-its own tokens. The conversion from a wireframe's elements to sections is written and tested
-(`apps/live/components/site/start/wireframe-to-site.ts`); the reader is the missing part.
+Start a Site's fourth way in, for a signed-in Editor: their livedesign designs, then one design's wireframe pages
+(pages whose kind is `wireframe`; a design whose pages say nothing of their kind offers all of them), and Make the
+Site converts the chosen page into the site's home page (`apps/live/components/site/start/wireframe-to-site.ts`).
+
+- **The read** is the same shared cross-app read the Designs section uses
+  (`@liveworkspace/connected-content`, [Connected content](../050-connected-content/connected-content.md)): the
+  design list through the index (`GET /api/connected/items?kind=design`), its pages (`GET
+/api/connected/design-pages`), and the page's elements (`GET /api/connected/wireframe`), each with the person's
+  own grant from the index on the design. Nothing new in livedesign, and only designs they can open.
+- **The elements** are the page's as livedesign lays its pages out (`elementsOnPage`), each reduced to its box, its
+  words and their size (`sm` 14, `md` 18, `lg` 28, a scaled box from its height), at most 400. Pictures come over
+  as placeholders with their words: another design's pictures are not the site's to publish.
+- **The site** keeps `settings.startedFrom` (the design's id and name), shown as Started From with Open in
+  livedesign. A guest is told to sign in; a failed read says why in the dialog and changes nothing.

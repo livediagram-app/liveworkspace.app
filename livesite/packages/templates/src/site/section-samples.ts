@@ -230,4 +230,9 @@ export const SECTION_SAMPLES: Partial<Record<SectionKind, SectionContent>> = {
       { title: 'Follow', text: 'Instagram\nNewsletter' },
     ],
   },
+  // Connected kinds: a heading of the section's own; what it shows comes from the source.
+  articles: { eyebrow: 'Journal', heading: 'Notes from the Studio' },
+  docs: {},
+  form: {},
+  design: { heading: 'Selected Work' },
 };

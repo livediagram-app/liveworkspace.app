@@ -21,6 +21,7 @@ import {
   startPublish,
   usePublishState,
 } from './publish-store';
+import { usePublishStatus } from './usePublishStatus';
 import { ERROR_WORDS, changesWords } from './publish-words';
 import { PublishAddresses } from './PublishAddresses';
 import { PublishHistory } from './PublishHistory';
@@ -114,7 +115,7 @@ function SideSheet({ title, children }: { title: string; children: ReactNode }) 
 }
 
 function PublishBody({ onUpgrade }: { onUpgrade: () => void }) {
-  const status = usePublishState((s) => s.status);
+  const status = usePublishStatus();
   const loadError = usePublishState((s) => s.loadError);
   const loading = usePublishState((s) => s.loading);
   const run = usePublishState((s) => s.run);

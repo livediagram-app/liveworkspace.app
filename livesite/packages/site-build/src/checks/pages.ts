@@ -1,7 +1,8 @@
 // The checks before a publish (docs/specs/040-publishing/abuse.md "Checks before a publish", blueprint site-build.md
 // "Checks"): what stops a build from going anywhere, and what only warns. Each problem is in the panel's words. Pure.
 
-import type { Site, SiteNode } from '@livesite/design/site';
+import { isConnected, type Site, type SiteNode } from '@livesite/design/site';
+import type { ConnectedContent } from '@liveworkspace/connected-content';
 import type { Tag } from '../html';
 import { rootOf } from '../pictures';
 import type { BuildProblem } from '../types';
@@ -120,6 +121,34 @@ export function checkFields(site: Site, routeOfPage: ReadonlyMap<string, string>
           blocking: true,
         });
     });
+  }
+  return problems;
+}
+
+/** A connected form's questions a free address may not carry, as the site's own fields (connected-content.md "Forms"
+ *  "Abuse"). */
+export function checkConnectedFields(
+  site: Site,
+  connected: Readonly<Record<string, ConnectedContent>>,
+  routeOfPage: ReadonlyMap<string, string>,
+): BuildProblem[] {
+  const problems: BuildProblem[] = [];
+  for (const section of site.sections) {
+    const content = connected[section.id];
+    const route = routeOfPage.get(section.pageId);
+    if (!isConnected(section) || content?.kind !== 'form' || route === undefined) continue;
+    for (const f of content.fields) {
+      if (f.type === 'content') continue;
+      const words = [f.label, f.help, f.placeholder].filter(Boolean).join(' ');
+      const kind = PASSWORD.test(words) ? 'password' : CARD.test(words) ? 'card' : null;
+      if (!kind) continue;
+      problems.push({
+        code: kind === 'password' ? 'form_password' : 'form_card',
+        route,
+        message: `Published forms can't ask for ${kind === 'password' ? 'passwords' : 'card details'}. Remove the ${f.label} question from ${content.name || 'the form'} in liveplanner, or disconnect the form on ${pageWords(route)}.`,
+        blocking: true,
+      });
+    }
   }
   return problems;
 }

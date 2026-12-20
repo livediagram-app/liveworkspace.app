@@ -9,12 +9,13 @@ import {
 } from '@livesite/templates/site';
 
 /** The ways in this build offers. */
-export type StartWay = 'template' | 'describe' | 'blank';
+export type StartWay = 'template' | 'describe' | 'wireframe' | 'blank';
 
 /** The telemetry type each way's Make the Site sends (`track('Template', 'Used', ...)`). */
 export const START_TELEMETRY: Readonly<Record<StartWay, string>> = {
   template: 'SiteTemplate',
   describe: 'SiteDescribed',
+  wireframe: 'SiteWireframe',
   blank: 'SiteBlank',
 };
 

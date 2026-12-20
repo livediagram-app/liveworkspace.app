@@ -1,6 +1,15 @@
 // A whole page (docs/specs/030-site/site-model.md "Rendering"): the header, the page's sections and the footer inside
 // the page root, with every rule they need, the faces to load and the page's title and description. The editor's
 // frames and the static build both call this.
+import {
+  articlesForPostPage,
+  isConnected,
+  isConnectedKind,
+  postsBase,
+  type ConnectedSectionKind,
+} from './connected';
+import { connectedCss } from './connected-css';
+import { postHtml } from './connected-html';
 import { googleFontsHref } from './fonts';
 import { baseCss, ROOT_CLASS, sectionCss, textStylesCss } from './render-css';
 import { escapeHtml, renderSectionHtml, sectionRoot, type RenderOptions } from './render-html';
@@ -119,43 +128,103 @@ export function compactNodeCss(css: string): string {
 
 const widthOf = (query: string) => Number(/max-width:\s*(\d+)/.exec(query)?.[1] ?? 0);
 
+/** The article a post page draws, when `options.item` names one of its Articles section's. */
+function postOf(site: Site, pageId: string, options: RenderOptions) {
+  const section = articlesForPostPage(site, pageId);
+  if (!section || options.item?.sectionId !== section.id) return null;
+  const content = options.connected?.[section.id];
+  if (
+    !content ||
+    typeof content !== 'object' ||
+    !('kind' in content) ||
+    content.kind !== 'articles'
+  )
+    return null;
+  const article = content.articles.find((a) => a.id === options.item!.itemId);
+  const list = site.pages.find((p) => p.id === section.pageId);
+  return article ? { section, article, listHref: list?.route ?? null } : null;
+}
+
 export function renderSitePage(
   site: Site,
   pageId: string,
   options: RenderOptions = {},
 ): RenderedPage {
   const page = site.pages.find((p) => p.id === pageId);
-  const sections = pageSections(site, pageId);
+  // A docs page beyond the front one draws only its Docs section between the header and the footer.
+  const docsItem = options.item
+    ? site.sections.find(
+        (s) => s.id === options.item!.sectionId && s.kind === 'docs' && s.pageId === pageId,
+      )
+    : undefined;
+  const sections = pageSections(site, pageId).filter(
+    (s) => !docsItem || s === docsItem || s.pageId === SITE_HEADER || s.pageId === SITE_FOOTER,
+  );
   const opts = { ...options, pageId };
-  // One `<h1>` a page: in its first section after the header (the hero, where there is one).
-  const first = sections.find((s) => s.pageId !== SITE_HEADER && s.pageId !== SITE_FOOTER);
-  const body = sections
-    .map((s) => renderSectionHtml(site, s, { ...opts, h1: s === first }))
-    .join('');
+  const post = postOf(site, pageId, options);
+  // One `<h1>` a page: the post's title on a post, else in its first section after the header (the hero).
+  const first = post
+    ? undefined
+    : sections.find((s) => s.pageId !== SITE_HEADER && s.pageId !== SITE_FOOTER);
+  const drawn = sections.map((s) => renderSectionHtml(site, s, { ...opts, h1: s === first }));
+  if (post) {
+    const at = sections.findIndex((s) => s.pageId !== SITE_HEADER);
+    drawn.splice(
+      at < 0 ? drawn.length : at,
+      0,
+      postHtml(post.section, post.article, {
+        editor: !!options.editor,
+        postsBase: postsBase(site, post.section),
+        listHref: post.listHref,
+      }),
+    );
+  }
+  const body = drawn.join('');
   const seen = new Set<string>();
   const shared = siteSharedCss(site, {
     motion: !options.editor && site.theme.motion !== 'none',
     editor: options.editor,
   });
   const own: string[] = [];
+  const kinds = new Set<ConnectedSectionKind>(post ? ['articles'] : []);
   for (const s of sections) {
+    if (isConnectedKind(s.kind)) kinds.add(s.kind);
     const root = sectionRoot(site, s);
     // A component's tree is shared by every section that shows it: its rules once.
     if (seen.has(root.id)) continue;
     seen.add(root.id);
     own.push(sectionCss(root));
   }
-  const css = [shared, compactNodeCss(own.join('\n'))];
+  const css = [shared, connectedCss(kinds), compactNodeCss(own.join('\n'))].filter(Boolean);
   const fonts = themeFonts(site.theme);
   const name = site.settings.name.trim();
+  const docs = docsPageOf(sections, options);
+  const ownTitle = post?.article.title ?? docs?.title ?? page?.title;
   const title =
-    !page || page.route === HOME_ROUTE || !name ? page?.title || name : `${page.title} | ${name}`;
+    !page || (page.route === HOME_ROUTE && !docs) || !name
+      ? ownTitle || name
+      : `${ownTitle} | ${name}`;
   return {
     html: `${rootOpenTag(site.theme, '', site.settings.language)}${body}</div>`,
     css: css.join('\n'),
     fonts,
     fontsHref: googleFontsHref(fonts),
     title: title || 'Untitled Site',
-    description: page?.seo?.description ?? site.settings.description ?? '',
+    description:
+      post?.article.excerpt ??
+      docs?.description ??
+      page?.seo?.description ??
+      site.settings.description ??
+      '',
   };
+}
+
+/** The docs page a page draws when `options.item` names one of its Docs section's pages. */
+function docsPageOf(sections: readonly SiteSection[], options: RenderOptions) {
+  const section = sections.find((s) => s.id === options.item?.sectionId);
+  if (!section || !isConnected(section) || section.kind !== 'docs') return null;
+  const content = options.connected?.[section.id];
+  if (!content || typeof content !== 'object' || !('kind' in content) || content.kind !== 'docs')
+    return null;
+  return content.pages.find((p) => p.id === options.item!.itemId) ?? null;
 }

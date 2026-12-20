@@ -17,7 +17,7 @@ at every step. The whole build is one piece of work in logical commits, never "p
 | 5   | The site model: pages as routes, the three breakpoints side by side, breakpoint overrides, sections and components                                                                                                             | done  |
 | 6   | Theme Studio: presets, type pairing, contrast scale, palette (locks, from a photo, contrast check), shape, motion, Shuffle and Remix                                                                                           | done  |
 | 7   | The Section Library, each kind previewed in the site's theme                                                                                                                                                                   | done  |
-| 8   | Connected content: Articles (livedocuments), Docs (liveknowledge), Forms (liveplanner), Designs (livedesign)                                                                                                                   |       |
+| 8   | Connected content: Articles (livedocuments), Docs (liveknowledge), Forms (liveplanner), Designs (livedesign) ([Connected content](../050-connected-content/connected-content.md))                                              | built |
 | 9   | Publishing: the static build, `<name>.livesite.app`, the Publish panel, speed checks, reports and takedown ([Publishing](../040-publishing/README.md))                                                                         | built |
 | 10  | Custom domains (Pro): Cloudflare for SaaS custom hostnames, with the DNS states ([Custom domains](../040-publishing/custom-domains.md))                                                                                        | built |
 | 11  | The marketing site and help (livesite's own help scope)                                                                                                                                                                        |       |
@@ -54,6 +54,20 @@ at every step. The whole build is one piece of work in logical commits, never "p
 - Measured: one section render is a cached string build (`livesite:render-section`); a theme change renders no
   section, and an edit renders only the section it changed, so three frames of a ten-section page cost three section
   renders per edit.
+
+## Where step 8 stands
+
+- **Step 8** is [Connected content](../050-connected-content/connected-content.md): the Section Library's Connected
+  group, Connect Content (a side sheet, a bottom sheet on a phone), connected sections drawn live on the canvas with a
+  Live badge and the Design panel's From (Edit in the source app, Refresh, Change Source, Disconnect), Start a Site
+  from a livedesign wireframe through the same reads, and publishing that reads every source again as the publisher: posts at
+  `<route>/<slug>` with a feed, docs pages with their tree, search and Previous and Next, forms posted through the
+  host to liveplanner, and design pages as pictures. Sources are read with the person's own grant from the index and
+  each app's existing reads (`@liveworkspace/connected-content`); no app gained a door, and nothing needed a D1
+  migration. The article body is `@liveworkspace/article`'s `articleHtml`, moved there from liveknowledge's Publish
+  to the Web, which now uses it from there.
+- Not yet, with their reasons in the spec's "Not yet": Shown on &lt;site&gt; in the source app (an index table),
+  pictures inside an article's writing, tags, republishing when a source changes, and sheets as data.
 
 ## Where the next steps start
 

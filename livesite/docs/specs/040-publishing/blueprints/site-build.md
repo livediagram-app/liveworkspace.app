@@ -33,6 +33,8 @@ The build reads the site model ([The site model](../../030-site/site-model.md)) 
 - `BuildAssets`: `images` (by the address a node's `src` names: `{ sha, width, height, contentType }`) and `fonts`
   (`FontFile[]`: `{ family, weight, style, sha, unicodeRange }`, empty when the font source was out of reach).
 - Pages with a collection route (`[slug]`) are left out until connected content fills them, with a note.
+- `connected` (by section id) is the connected sections' content the api read; posts, docs pages, feeds, the search
+  index and the two scripts are built from it ([Connected content blueprint](../../050-connected-content/blueprints/reads-and-publish.md)).
 
 ## The output
 

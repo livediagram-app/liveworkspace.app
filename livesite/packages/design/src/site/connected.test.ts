@@ -1,0 +1,282 @@
+// Connected sections in the model and the renderer (docs/specs/050-connected-content/blueprints/model-and-render.md).
+import { fixtureReader } from '@liveworkspace/connected-content';
+import { describe, expect, it } from 'vitest';
+import {
+  defaultSiteTheme,
+  docsBase,
+  parseSite,
+  parseSource,
+  postsBase,
+  renderSitePage,
+  type SectionSource,
+  type Site,
+  type SiteSection,
+} from './index';
+
+const root = (id: string, heading?: string): SiteSection['root'] => ({
+  id,
+  type: 'section',
+  props: {},
+  children: heading
+    ? [{ id: `${id}h`, type: 'text', props: { text: heading, textStyle: 'h2' } }]
+    : [],
+});
+
+const articles: SectionSource = {
+  kind: 'articles',
+  app: 'livedocuments',
+  itemId: 'folder_journal',
+  name: 'Journal',
+  folder: true,
+  show: 'grid',
+  count: 0,
+  postPageId: 'post',
+};
+
+function site(sections: SiteSection[], pages?: Site['pages']): Site {
+  return {
+    v: 1,
+    settings: { name: 'Harbour & Hearth' },
+    theme: defaultSiteTheme(),
+    pages: pages ?? [
+      { id: 'home', route: '/', title: 'Home' },
+      { id: 'journal', route: '/journal', title: 'Journal' },
+      { id: 'post', route: '/journal/[slug]', title: 'Journal Post', nav: false },
+      { id: 'help', route: '/help', title: 'Help' },
+      { id: 'contact', route: '/contact', title: 'Contact' },
+    ],
+    sections,
+  };
+}
+
+const reader = fixtureReader();
+const read = (s: SectionSource) => reader.read(s);
+
+describe('the link', () => {
+  it('keeps a well-formed source on its own kind only', () => {
+    expect(parseSource('articles', articles)).toEqual(articles);
+    expect(parseSource('docs', articles)).toBeUndefined();
+    expect(parseSource('articles', { ...articles, app: 'livedesign' })).toBeUndefined();
+    expect(parseSource('articles', { ...articles, itemId: '../x' })).toBeUndefined();
+    expect(parseSource('articles', { ...articles, count: 900 })).toMatchObject({ count: 60 });
+    expect(parseSource('articles', { ...articles, show: 'carousel' })).toMatchObject({
+      show: 'latest',
+    });
+  });
+
+  it('keeps a form source only with a real form code', () => {
+    const form = {
+      kind: 'form',
+      app: 'liveplanner',
+      itemId: 'p',
+      name: 'F',
+      tabId: 't',
+      code: 'AbCdEfGhIjKlMnOpQrStUv',
+    };
+    expect(parseSource('form', form)).toMatchObject({ code: 'AbCdEfGhIjKlMnOpQrStUv' });
+    expect(parseSource('form', { ...form, code: 'short' })).toBeUndefined();
+  });
+
+  it('caps a design at 12 pages', () => {
+    const d = {
+      kind: 'design',
+      app: 'livedesign',
+      itemId: 'd',
+      name: 'D',
+      tabId: 't',
+      show: 'gallery',
+    };
+    expect(parseSource('design', { ...d, pages: ['a', 'a', 'b'] })).toMatchObject({
+      pages: ['a', 'b'],
+    });
+    expect(
+      parseSource('design', { ...d, pages: Array.from({ length: 13 }, (_, i) => `p${i}`) }),
+    ).toBeUndefined();
+  });
+
+  it('survives parseSite, and a section that lost its source draws as not connected', () => {
+    const s = site([
+      { id: 'sa', pageId: 'journal', kind: 'articles', root: root('ra'), source: articles },
+    ]);
+    const parsed = parseSite(JSON.parse(JSON.stringify(s)), defaultSiteTheme())!;
+    expect(parsed.sections[0]!.source).toEqual(articles);
+    const broken = parseSite(
+      {
+        ...s,
+        sections: [{ ...s.sections[0], source: { kind: 'articles' } }],
+      },
+      defaultSiteTheme(),
+    )!;
+    expect(broken.sections[0]!.source).toBeUndefined();
+    expect(renderSitePage(broken, 'journal', { editor: true }).html).toContain('Not connected yet');
+  });
+
+  it('names where posts and docs pages go', () => {
+    const sa: SiteSection = {
+      id: 'sa',
+      pageId: 'journal',
+      kind: 'articles',
+      root: root('ra'),
+      source: articles,
+    };
+    const sd: SiteSection = { id: 'sd', pageId: 'home', kind: 'docs', root: root('rd') };
+    expect(postsBase(site([sa]), sa)).toBe('/journal');
+    expect(
+      postsBase(site([sa]), {
+        ...sa,
+        source: { ...articles, postPageId: 'help' },
+      }),
+    ).toBeNull();
+    expect(docsBase(site([sd]), sd)).toBe('/docs');
+    expect(docsBase(site([sd]), { ...sd, pageId: 'help' })).toBe('/help');
+  });
+});
+
+describe('drawing', () => {
+  it('draws a skeleton while a read runs, and the reason when it failed', () => {
+    const s = site([
+      { id: 'sa', pageId: 'journal', kind: 'articles', root: root('ra'), source: articles },
+    ]);
+    expect(renderSitePage(s, 'journal', { connected: { sa: 'loading' } }).html).toContain(
+      'aria-busy="true"',
+    );
+    const failed = renderSitePage(s, 'journal', {
+      connected: { sa: { error: "You can't open <this>" } },
+    }).html;
+    expect(failed).toContain('You can&#39;t open &lt;this&gt;');
+  });
+
+  it('lists articles with links to their posts, and draws a post with one h1', async () => {
+    const content = await read(articles);
+    const s = site([
+      {
+        id: 'sa',
+        pageId: 'journal',
+        kind: 'articles',
+        root: root('ra', 'From the Journal'),
+        source: articles,
+      },
+    ]);
+    const list = renderSitePage(s, 'journal', { connected: { sa: content } });
+    expect(list.html).toContain('href="/journal/what-we-are-baking-this-winter"');
+    expect(list.html).toContain('href="/journal/feed.xml"');
+    expect(list.css).toContain('.ls-cx-posts');
+    const post = renderSitePage(s, 'post', {
+      connected: { sa: content },
+      item: { sectionId: 'sa', itemId: 'doc_winter_menu' },
+    });
+    expect(post.html.match(/<h1/g)).toHaveLength(1);
+    expect(post.html).toContain('What We Are Baking This Winter</h1>');
+    expect(post.html).toContain('min read');
+    expect(post.html).toContain('<div class="ls-prose">');
+    expect(post.title).toBe('What We Are Baking This Winter | Harbour & Hearth');
+    expect(post.description).toMatch(/^The ovens run hotter/);
+    expect(post.css).toContain('.ls-prose');
+  });
+
+  for (const show of ['latest', 'list', 'featured'] as const) {
+    it(`draws Show ${show}`, async () => {
+      const src = { ...articles, show } as SectionSource;
+      const s = site([
+        { id: 'sa', pageId: 'journal', kind: 'articles', root: root('ra'), source: src },
+      ]);
+      const html = renderSitePage(s, 'journal', { connected: { sa: await read(src) } }).html;
+      expect(html).toContain(`ls-cx-${show}`);
+    });
+  }
+
+  it('draws a docs page with its tree, Previous and Next, and links between pages', async () => {
+    const src: SectionSource = {
+      kind: 'docs',
+      app: 'liveknowledge',
+      itemId: 'kb_help',
+      name: 'Help',
+    };
+    const content = await read(src);
+    if (content.kind !== 'docs') throw new Error('kind');
+    const s = site([
+      { id: 'hero', pageId: 'help', kind: 'hero', root: root('rh', 'Welcome') },
+      { id: 'sd', pageId: 'help', kind: 'docs', root: root('rd'), source: src },
+    ]);
+    const front = renderSitePage(s, 'help', { connected: { sd: content } });
+    expect(front.html).toContain('aria-current="page">Welcome</a>');
+    expect(front.html).toContain('href="/help/ordering-ahead"');
+    expect(front.html).toContain('data-docs-search="/help/search.json"');
+    const inner = renderSitePage(s, 'help', {
+      connected: { sd: content },
+      item: { sectionId: 'sd', itemId: 'kb_collect' },
+    });
+    expect(inner.html).not.toContain('data-section="hero"');
+    expect(inner.html).toContain('rel="prev" href="/help/ordering-ahead"');
+    expect(inner.html).toContain('rel="next" href="/help/allergens"');
+    expect(inner.html.match(/<h1/g)).toHaveLength(1);
+    expect(inner.title).toBe('Collecting Your Order | Harbour & Hearth');
+  });
+
+  it('draws a form natively, posting to the site, with honeypot and stamp, inert in the editor', async () => {
+    const src: SectionSource = {
+      kind: 'form',
+      app: 'liveplanner',
+      itemId: 'plan_classes',
+      name: 'Classes',
+      tabId: 'tab_form',
+      code: 'AbCdEfGhIjKlMnOpQrStUv',
+    };
+    const content = await read(src);
+    const s = site([{ id: 'sf', pageId: 'contact', kind: 'form', root: root('rf'), source: src }]);
+    const html = renderSitePage(s, 'contact', { connected: { sf: content } }).html;
+    expect(html).toContain('action="/_form/AbCdEfGhIjKlMnOpQrStUv"');
+    expect(html).toContain('name="website"');
+    expect(html).toContain('name="_ts"');
+    expect(html).toContain(
+      '<label for="f-sf-q_name"><span class="ls-cx-label">Your Name <span class="ls-cx-req">Required</span>',
+    );
+    expect(html).toContain('type="email" name="q.q_email" autocomplete="email" required');
+    expect(html).toContain('id="form-sent-sf"');
+    expect(html).toContain('<select id="f-sf-q_level"');
+    const editor = renderSitePage(s, 'contact', { editor: true, connected: { sf: content } }).html;
+    expect(editor).not.toContain('action=');
+    expect(editor).toContain('disabled');
+  });
+
+  it('draws design pages as pictures, inline SVG only in the editor', async () => {
+    const src: SectionSource = {
+      kind: 'design',
+      app: 'livedesign',
+      itemId: 'design_brand',
+      name: 'Brand',
+      tabId: 't',
+      pages: [],
+      show: 'showcase',
+    };
+    const content = await read(src);
+    const s = site([{ id: 'sg', pageId: 'home', kind: 'design', root: root('rg'), source: src }]);
+    expect(renderSitePage(s, 'home', { editor: true, connected: { sg: content } }).html).toContain(
+      'src="data:image/svg+xml;base64,',
+    );
+    expect(renderSitePage(s, 'home', { connected: { sg: content } }).html).not.toContain(
+      'data:image/svg',
+    );
+  });
+
+  it('writes no script and no inline handler', async () => {
+    const all = await Promise.all([
+      read(articles),
+      read({ kind: 'docs', app: 'liveknowledge', itemId: 'kb', name: 'H' }),
+    ]);
+    const s = site([
+      { id: 'sa', pageId: 'journal', kind: 'articles', root: root('ra'), source: articles },
+      {
+        id: 'sd',
+        pageId: 'help',
+        kind: 'docs',
+        root: root('rd'),
+        source: { kind: 'docs', app: 'liveknowledge', itemId: 'kb', name: 'H' },
+      },
+    ]);
+    for (const page of ['journal', 'help']) {
+      const html = renderSitePage(s, page, { connected: { sa: all[0], sd: all[1] } }).html;
+      expect(html).not.toMatch(/<script|\son[a-z]+=/i);
+    }
+  });
+});

@@ -49,6 +49,9 @@ function chromeCss(section: string | null, node: string | null, hover: string | 
     ':host{display:block;contain:content}',
     '.ls-site a,.ls-site button,.ls-site summary{cursor:default}',
     '[contenteditable]{outline:2px solid #0891b2!important;outline-offset:2px;cursor:text}',
+    // A connected section's Live badge, the editor's alone (docs/specs/050-connected-content "On the canvas").
+    '[data-live]{position:relative}',
+    "[data-live]::before{content:'Live · ' attr(data-live);position:absolute;top:10px;left:10px;z-index:5;padding:3px 9px 3px 20px;border-radius:999px;font:600 12px/18px ui-sans-serif,system-ui,sans-serif;letter-spacing:0;color:#065f46;background:#ecfdf5 radial-gradient(circle at 10px 50%,#10b981 3.5px,transparent 4px);box-shadow:0 1px 2px rgb(15 23 42/.12);pointer-events:none}",
   ];
   if (hover && hover !== node)
     out.push(

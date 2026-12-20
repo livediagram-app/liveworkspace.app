@@ -26,8 +26,8 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   - Starts with `/`; `/` alone is the **home page**, and exactly one page has it.
   - Segments are lower case letters, digits and single hyphens, not starting or ending with a hyphen
     (`/our-story`), at most 3 segments and 80 characters, no trailing slash.
-  - A last segment `[slug]` makes a **collection route** (`/journal/[slug]`): one page per connected item
-    (connected content fills it; until then it is drawn with sample content).
+  - A last segment `[slug]` makes a **collection route** (`/journal/[slug]`): one page per connected item, filled
+    by the Articles section whose `source.postPageId` names it; until then it is drawn with sample content.
   - Unique across the site, ignoring a collection route's parameter name.
   - Not reserved: `/_`-prefixed paths, `/api`, `/sitemap.xml`, `/robots.txt`, `/favicon.ico`, `/404`.
 - **Making a home page** gives it `/` and gives the page that had it a route from its title (`suggestRoute`).
@@ -56,6 +56,9 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
     1:1, 4:3, 4:5, 16:9 or 21:9).
 - A section showing a saved **component** (`componentId`) draws the component's tree; editing it edits the
   component, so every page that shows it changes. Save as Component copies a section into `site.components`.
+- A **connected section** (kind `articles`, `docs`, `form` or `design`) carries its **link**, `source`: the source
+  app, the item and how it shows. What it draws is read from the source, never stored on the site
+  ([Connected content](../050-connected-content/connected-content.md)).
 
 ## Breakpoints and overrides
 

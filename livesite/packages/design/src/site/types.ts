@@ -286,8 +286,60 @@ export const SECTION_KINDS = [
   'stats',
   'footer',
   'custom',
+  'articles',
+  'docs',
+  'form',
+  'design',
 ] as const;
 export type SectionKind = (typeof SECTION_KINDS)[number];
+
+// --- Connected sections (docs/specs/050-connected-content) -----------------------------------------------------------
+
+/** How an Articles section lists its posts. */
+export const ARTICLES_SHOWS = ['latest', 'grid', 'list', 'featured'] as const;
+export type ArticlesShow = (typeof ARTICLES_SHOWS)[number];
+/** How a Designs section lays its pages out. */
+export const DESIGN_SHOWS = ['gallery', 'showcase'] as const;
+export type DesignShow = (typeof DESIGN_SHOWS)[number];
+
+/** A connected section's link to its source: the source app's item and how it shows. What it draws is read from the
+ *  source (connected-content.md "Reading a source"), never stored here. */
+export type SectionSource =
+  | {
+      kind: 'articles';
+      app: 'livedocuments';
+      itemId: string;
+      name: string;
+      /** A folder of articles, connected whole. */
+      folder?: true;
+      show: ArticlesShow;
+      /** How many to list; 0 lists every one. */
+      count: number;
+      /** The collection page (`/journal/[slug]`) each article fills: its posts. Absent: no posts. */
+      postPageId?: string;
+    }
+  | { kind: 'docs'; app: 'liveknowledge'; itemId: string; name: string; startTab?: string }
+  | {
+      kind: 'form';
+      app: 'liveplanner';
+      itemId: string;
+      name: string;
+      tabId: string;
+      /** The form's public code (liveplanner's form link). */
+      code: string;
+      /** The button's words; absent is the form's own ("Send"). */
+      submit?: string;
+    }
+  | {
+      kind: 'design';
+      app: 'livedesign';
+      itemId: string;
+      name: string;
+      tabId: string;
+      /** The pages shown, in order; empty shows every one. */
+      pages: string[];
+      show: DesignShow;
+    };
 
 /** The page id site-wide sections carry: the header on top of every page, the footer under it. */
 export const SITE_HEADER = '@header';
@@ -305,6 +357,8 @@ export type SiteSection = {
   root: SiteNode;
   /** A saved component this section shows (`SiteComponent.id`): editing it edits every page's. */
   componentId?: string;
+  /** A connected section's link (kind `articles`, `docs`, `form` or `design`). */
+  source?: SectionSource;
 };
 
 export type SiteSeo = {

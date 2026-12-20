@@ -3,8 +3,9 @@
 // templates"): what an Editor sees on a tab with no site yet. A centred dialog under the dialog hero header
 // (liveworkspace/docs/specs/004-index/dialog-hero-header.md), a full-height sheet on a phone, offering the ways in as
 // cards: From a Template, whose gallery shows each template's home page live, Describe It (an Editor's AI: the words
-// make the closest template, rewritten, in the theme that suits it; docs/specs/030-site/site-ai.md), and Blank Site. Make the Site puts the
-// chosen site on the tab as one undo step. Cancel puts the dialog away until the tab is opened again.
+// make the closest template, rewritten, in the theme that suits it; docs/specs/030-site/site-ai.md), From a livedesign
+// Wireframe (one of the person's wireframe pages converted; site-ai.md "From a livedesign Wireframe") and Blank Site.
+// Make the Site puts the chosen site on the tab as one undo step. Cancel puts the dialog away until the tab is opened again.
 import { useEffect, useRef, useState } from 'react';
 import {
   lucideCheck,
@@ -16,6 +17,7 @@ import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { Button, HoverCard, lucideGlyph } from '@livesite/ui';
+import { BrandMark } from '@liveworkspace/brand';
 import { SITE_TEMPLATES, type SiteTemplate } from '@livesite/templates/site';
 import { SITE_DESCRIBE_MAX, siteFromDescription } from '@livesite/templates/site/describe';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
@@ -23,7 +25,17 @@ import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { track } from '@/lib/telemetry';
 import { useSite } from './useSite';
 import { useDescribeSender } from './library/describe-client';
-import { START_TELEMETRY, makeStartSite, pageCount, type StartWay } from './start/start-site';
+import {
+  START_TELEMETRY,
+  makeStartSite,
+  pageCount,
+  siteNameFrom,
+  type StartWay,
+} from './start/start-site';
+import { siteFromWireframe, type WireframeElement } from './start/wireframe-to-site';
+import { WireframeStart, type WireframeChoice } from './start/WireframeStart';
+import { connectedApi } from '@/lib/api/connected';
+import { useConnectedOwner } from './connected/useConnectedReads';
 import { startSiteHeroArt } from './start/StartSiteHeroArt';
 // A live render of the template's own home page in its own colours, not light-canvas art: no re-lit tile.
 import { SiteTemplatePreview } from './start/template-preview';
@@ -54,6 +66,8 @@ export function StartSiteDialog() {
   const [words, setWords] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const ownerId = useConnectedOwner();
+  const [wire, setWire] = useState<WireframeChoice>({ design: null, pageId: null });
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
   if (!tabId || closedFor === tabId) return null;
@@ -83,9 +97,41 @@ export function StartSiteDialog() {
       }
     }
   };
+  const fromWireframe = async () => {
+    const design = wire.design;
+    if (!ownerId || !design || !wire.pageId || busy) return;
+    const controller = new AbortController();
+    abort.current = controller;
+    setBusy(true);
+    setError(null);
+    try {
+      const elements = (await connectedApi.wireframe(
+        ownerId,
+        design.itemId,
+        wire.pageId,
+        controller.signal,
+      )) as WireframeElement[];
+      const name =
+        siteNameFrom(designName) === 'Untitled Site' ? design.name : siteNameFrom(designName);
+      replace(siteFromWireframe(name, elements, { designId: design.itemId, name: design.name }));
+      track('Template', 'Used', START_TELEMETRY.wireframe);
+    } catch (e) {
+      if (!controller.signal.aborted)
+        setError(e instanceof Error && e.message ? e.message : "Couldn't read the wireframe.");
+    } finally {
+      if (abort.current === controller) {
+        abort.current = null;
+        setBusy(false);
+      }
+    }
+  };
   const make = (chosenWay = way, chosenTemplate = templateId) => {
     if (chosenWay === 'describe') {
       void describe();
+      return;
+    }
+    if (chosenWay === 'wireframe') {
+      void fromWireframe();
       return;
     }
     replace(makeStartSite(chosenWay, chosenTemplate, designName));
@@ -115,7 +161,7 @@ export function StartSiteDialog() {
         <div
           role="group"
           aria-label="Ways to Start a Site"
-          className={`grid gap-3 ${phone ? 'grid-cols-1' : send ? 'grid-cols-3' : 'grid-cols-2'}`}
+          className={`grid gap-3 ${phone ? 'grid-cols-1' : 'grid-cols-2'}`}
         >
           <WayCard
             on={way === 'template'}
@@ -133,6 +179,16 @@ export function StartSiteDialog() {
               onPick={() => setWay('describe')}
             />
           ) : null}
+          <WayCard
+            on={way === 'wireframe'}
+            icon={<BrandMark app="livedesign" className="size-5" />}
+            title="From a livedesign Wireframe"
+            line="Turn one of your wireframe pages into a first home page."
+            onPick={() => {
+              setWay('wireframe');
+              setError(null);
+            }}
+          />
           <WayCard
             on={way === 'blank'}
             icon={<PlusIcon />}
@@ -195,6 +251,15 @@ export function StartSiteDialog() {
               </p>
             ) : null}
           </div>
+        ) : way === 'wireframe' ? (
+          <>
+            <WireframeStart ownerId={ownerId} value={wire} onChange={setWire} />
+            {error ? (
+              <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">
+                {error}
+              </p>
+            ) : null}
+          </>
         ) : (
           <p className="mt-6 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
             Add sections from the Section Library and choose a look in Theme Studio once it is made.
@@ -209,11 +274,18 @@ export function StartSiteDialog() {
           variant="primary"
           size="md"
           disabled={
-            busy || (way === 'template' && !templateId) || (way === 'describe' && !words.trim())
+            busy ||
+            (way === 'template' && !templateId) ||
+            (way === 'describe' && !words.trim()) ||
+            (way === 'wireframe' && (!ownerId || !wire.design || !wire.pageId))
           }
           onClick={() => make()}
         >
-          {busy ? 'Writing the Site' : 'Make the Site'}
+          {busy
+            ? way === 'wireframe'
+              ? 'Reading the Wireframe'
+              : 'Writing the Site'
+            : 'Make the Site'}
         </Button>
       </div>
     </Dialog>

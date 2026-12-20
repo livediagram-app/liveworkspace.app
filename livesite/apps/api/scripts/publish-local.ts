@@ -1,7 +1,9 @@
 // Publishes a site template into the host Worker's local state, through the real publish (pictures, Theme fonts, the
 // static build, its checks, the upload and the live pointer), so `corepack pnpm --filter @livesite/host dev` serves it
 // at http://localhost:3820/?site=<name> (docs/specs/040-publishing/hosting.md "Local development").
-//   node --import ../../../scripts/ts-source-hooks.mjs scripts/publish-local.ts [template] [name]
+//   node --import ../../../scripts/ts-source-hooks.mjs scripts/publish-local.ts [template] [name] [--connected]
+// With --connected, the site gains a Journal, Help pages, a Classes form and a Work gallery, read from the fixed
+// sources (docs/specs/050-connected-content), as a publish with connected content runs.
 // The design's content sits in an in-memory SQLite database, as the tests keep it; the bucket and KV are the host's
 // own local ones (wrangler's platform proxy over ../../.wrangler-sites). Fonts are fetched from Google Fonts.
 import { getPlatformProxy } from 'wrangler';
@@ -10,14 +12,18 @@ import { sqliteD1 } from '../src/test-sqlite-d1';
 import { RegistryCore } from '../src/publish/registry-core';
 import { nodeRegistrySql } from '../src/publish/testing';
 import { publishSite, publishStatus, type RegistryApi } from '../src/publish/publish-service';
+import { fixtureReader } from '@liveworkspace/connected-content';
+import { withConnectedSections } from './connected-fixture-site';
 
-const templateId = process.argv[2] ?? 'bakery';
+const connected = process.argv.includes('--connected');
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const templateId = args[0] ?? 'bakery';
 const template = SITE_TEMPLATES.find((t) => t.id === templateId);
 if (!template) {
   console.error(`No template ${templateId}. One of: ${SITE_TEMPLATES.map((t) => t.id).join(', ')}`);
   process.exit(1);
 }
-const name = process.argv[3] ?? templateId;
+const name = args[1] ?? templateId;
 const siteId = `local-${templateId}`;
 
 const proxy = await getPlatformProxy<{ SITES_BUCKET: R2Bucket; SITES_KV: KVNamespace }>({
@@ -26,7 +32,8 @@ const proxy = await getPlatformProxy<{ SITES_BUCKET: R2Bucket; SITES_KV: KVNames
 });
 
 try {
-  const site = buildSiteFromTemplate(template);
+  const made = buildSiteFromTemplate(template);
+  const site = connected ? withConnectedSections(made) : made;
   const { env, sql } = sqliteD1();
   sql.exec(
     `INSERT INTO design (id, saved_at, created_at, name, owner_id) VALUES ('${siteId}', 1, 1, 'Local', 'user_local')`,
@@ -72,6 +79,7 @@ try {
       placed: new Set<string>(),
     },
     ownOrigins: [],
+    connected: connected ? fixtureReader() : null,
   };
   const done = await publishSite(pc, { name, by: 'user_local', byName: 'Local' }, (e) => {
     if (e.type === 'step') console.log(`${e.step}: ${e.detail}`);

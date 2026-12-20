@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bakerySite } from '@livesite/site-build/testing';
+import { fixtureReader } from '@liveworkspace/connected-content';
 import type { Site } from '@livesite/design/site';
 import { sqliteD1 } from '../test-sqlite-d1';
 import { KEEP_BUILDS } from './constants';
@@ -264,5 +265,83 @@ describe('publishing a site', () => {
       error: 'taken_down',
       status: 403,
     });
+  });
+});
+
+describe('publishing connected content', () => {
+  const withJournal = (): Site => {
+    const site = bakerySite();
+    return {
+      ...site,
+      pages: [...site.pages, { id: 'news', route: '/news', title: 'News' }],
+      sections: [
+        ...site.sections,
+        {
+          id: 'sn',
+          pageId: 'news',
+          kind: 'articles',
+          root: { id: 'rn', type: 'section', props: {}, children: [] },
+          source: {
+            kind: 'articles',
+            app: 'livedocuments',
+            itemId: 'folder_journal',
+            name: 'Journal',
+            folder: true,
+            show: 'grid',
+            count: 0,
+            postPageId: 'journal',
+          },
+        },
+      ],
+    };
+  };
+
+  it('reads each source as the person publishing and builds its posts', async () => {
+    const { pc, objects, status } = setUp(withJournal());
+    pc.connected = fixtureReader();
+    const steps: string[] = [];
+    const done = await publishSite(
+      pc,
+      { name: 'journal-site', by: 'user_o', byName: null },
+      (e) => {
+        if (e.type === 'step') steps.push(e.detail);
+      },
+    );
+    expect(steps).toContain('Saved site and 1 connected source read');
+    const keys = [...objects.keys()].filter((k) => k.includes(done.buildId));
+    expect(keys.some((k) => k.endsWith('/journal/meet-the-new-oven/index.html'))).toBe(true);
+    expect(keys.some((k) => k.endsWith('/journal/feed.xml'))).toBe(true);
+    const after = await status();
+    expect(Object.keys(after.connected ?? {})).toEqual(['sn']);
+  });
+
+  it('stops with the section and the reason when a source can not be read, and nothing goes live', async () => {
+    const { pc, registry } = setUp(withJournal());
+    pc.connected = fixtureReader({ failing: true });
+    const err = await publishSite(
+      pc,
+      { name: 'journal-site', by: 'user_o', byName: null },
+      () => {},
+    ).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(PublishFailure);
+    const failure = err as PublishFailure;
+    expect(failure.error).toBe('checks_failed');
+    expect(failure.extra.problems?.[0]).toMatchObject({
+      code: 'connected_unreadable',
+      route: '/news',
+      blocking: true,
+    });
+    expect(failure.message).toMatch(/^The Articles section on \/news couldn't read Journal\./);
+    expect(await registry.api.site('site-1')).toBeNull();
+  });
+
+  it('asks a publisher with no reader to sign in', async () => {
+    const { pc } = setUp(withJournal());
+    const err = (await publishSite(
+      pc,
+      { name: 'journal-site', by: 'user_o', byName: null },
+      () => {},
+    ).catch((e: unknown) => e)) as PublishFailure;
+    expect(err.message).toContain('Sign in to publish connected content.');
   });
 });

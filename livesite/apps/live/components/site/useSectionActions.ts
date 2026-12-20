@@ -8,6 +8,7 @@ import {
   duplicateSection,
   insertSection,
   isChromeSlot,
+  isConnectedKind,
   moveSection,
   replaceSection,
   saveAsComponent,
@@ -49,6 +50,10 @@ export function useSectionActions() {
           selection: { sectionId: section.id },
           insertAt: null,
           pageId: isChromeSlot(pageId) ? siteEditorState().pageId : pageId,
+          // A Connected kind goes in unconnected, and Connect Content opens aimed at it.
+          ...(isConnectedKind(section.kind)
+            ? { panel: 'connect' as const, connectFor: section.id }
+            : {}),
         });
         track('Element', 'Added', 'SiteSection');
         return section.id;

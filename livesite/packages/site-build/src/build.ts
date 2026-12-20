@@ -6,12 +6,15 @@
 import type { Site, SitePage } from '@livesite/design/site';
 import { BASE_CSS } from './base-css';
 import {
+  checkConnectedFields,
   checkFields,
   checkLinksAndHeadings,
   MAX_PAGE_HTML_BYTES,
   pageWords,
   UNSAFE_HREF,
 } from './checks/pages';
+import { connectedKindsOn, connectedPlan, type DrawTarget } from './connected/plan';
+import { DOCS_SEARCH_JS, FORM_JS } from './connected/scripts';
 import { hoistInlineStyles, splitSiteCss } from './css';
 import { fingerprints } from './fingerprint';
 import { fontFaceCss, fontPath, preloadFont } from './fonts';
@@ -54,10 +57,15 @@ const TYPES = {
   xml: 'application/xml; charset=utf-8',
   txt: 'text/plain; charset=utf-8',
   svg: 'image/svg+xml',
+  js: 'text/javascript; charset=utf-8',
 } as const;
 
 type DrawnPage = {
   page: SitePage;
+  /** The site page drawn: the page itself, or a post's or docs page's page. */
+  pageId: string;
+  /** The connected kinds it draws, for its scripts. */
+  kinds: Set<string>;
   /** The body after pictures, unsafe links and hoisted styles. */
   body: string;
   css: string;
@@ -128,10 +136,19 @@ function hoist(html: string): { html: string; css: string } {
   );
 }
 
-function drawPage(input: BuildInput, page: SitePage, sizes: Map<string, string>): DrawnPage {
+function drawPage(
+  input: BuildInput,
+  target: DrawTarget,
+  connected: BuildInput['connected'],
+  sizes: Map<string, string>,
+): DrawnPage {
   const { site, assets } = input;
-  const rendered = input.render(site, page.id);
-  const roles = rolesOf(site, page.id);
+  const { page } = target;
+  const rendered = input.render(site, target.pageId, {
+    ...(connected ? { connected } : {}),
+    ...(target.item ? { item: target.item } : {}),
+  });
+  const roles = rolesOf(site, target.pageId);
   let html = rendered.html;
   // Pictures first, on the renderer's own HTML.
   const ranges = elementRanges(html);
@@ -155,6 +172,8 @@ function drawPage(input: BuildInput, page: SitePage, sizes: Map<string, string>)
     : { kind: 'text', nodeId: heading?.tag.attrs.get('data-node') ?? null };
   return {
     page,
+    pageId: target.pageId,
+    kinds: connectedKindsOn(site, target),
     body: html,
     css: [rendered.css, hoisted.css].filter(Boolean).join('\n'),
     pictures: pictures.used,
@@ -217,12 +236,28 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
       message: `A site publishes at most ${MAX_PAGES} pages. This one has ${pages.length}.`,
       blocking: true,
     });
-  const routes = new Set(pages.map((p) => p.route));
   const routeOfPage = new Map(pages.map((p) => [p.id, p.route] as const));
   if (input.free) problems.push(...checkFields(site, routeOfPage));
+  // Connected content: the posts and docs pages it adds, its files, and what stops or warns.
+  const plan = await connectedPlan(
+    site,
+    input.connected ?? {},
+    pages,
+    {
+      origin: input.origin,
+      builtAt: input.builtAt,
+      siteName: site.settings.name || 'Untitled Site',
+    },
+    shortHash,
+  );
+  problems.push(...plan.problems);
+  if (input.free) problems.push(...checkConnectedFields(site, plan.connected, routeOfPage));
+  const targets: DrawTarget[] = [...pages.map((p) => ({ page: p, pageId: p.id })), ...plan.targets];
+  const routes = new Set(targets.map((t) => t.page.route));
+  const fileRoutes = new Set(plan.files.map((f) => `/${f.path}`));
 
   const sizes = sizesFor(site);
-  const drawn = pages.map((p) => drawPage(input, p, sizes));
+  const drawn = targets.map((t) => drawPage(input, t, plan.connected, sizes));
   for (const d of drawn) {
     const where = pageWords(d.page.route);
     for (const m of d.missing)
@@ -249,7 +284,14 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
         message: `A link on ${where} runs code, so it was left out. Point it at a page or a web address.`,
         blocking: false,
       });
-    problems.push(...checkLinksAndHeadings(d.page.route, scanTags(d.body), routes, skipped));
+    problems.push(
+      ...checkLinksAndHeadings(
+        d.page.route,
+        scanTags(d.body),
+        new Set([...routes, ...fileRoutes]),
+        skipped,
+      ),
+    );
   }
 
   // The site sheet (the build's base, the faces, the rules every page shares, the 404's), then each page's own.
@@ -291,6 +333,31 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
   const logo = favAsset ? `${input.origin}${mediaPath(favAsset.sha)}` : null;
 
   const files: BuildFile[] = [cssFile];
+  const searchFile = drawn.some((d) => d.kinds.has('docs'))
+    ? await file(
+        `_assets/docs-search.${await shortHash(DOCS_SEARCH_JS)}.js`,
+        TYPES.js,
+        DOCS_SEARCH_JS,
+        'immutable',
+      )
+    : null;
+  const formFile = drawn.some((d) => d.kinds.has('form'))
+    ? await file(`_assets/form.${await shortHash(FORM_JS)}.js`, TYPES.js, FORM_JS, 'immutable')
+    : null;
+  for (const f of [searchFile, formFile]) if (f) files.push(f);
+  for (const f of plan.files)
+    files.push(
+      await file(
+        f.path,
+        f.contentType,
+        f.body,
+        f.path.startsWith('_assets/') ? 'immutable' : 'revalidate',
+      ),
+    );
+  const scriptsOf = (d: DrawnPage): BuildFile[] =>
+    [d.kinds.has('docs') ? searchFile : null, d.kinds.has('form') ? formFile : null].filter(
+      (f): f is BuildFile => !!f,
+    );
   // Two pages with the same own rules share one file.
   for (const f of new Map([...pageCss.values()].map((f) => [f.path, f])).values()) files.push(f);
   const weights: PageWeight[] = [];
@@ -320,6 +387,8 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
         `/${cssFile.path}`,
         ...(!notFound && pageCss.has(page.id) ? [`/${pageCss.get(page.id)!.path}`] : []),
       ],
+      scripts: notFound ? [] : scriptsOf(d).map((f) => `/${f.path}`),
+      feed: notFound ? null : (plan.feeds.get(d.pageId) ?? null),
       structured: structuredData(
         input.origin,
         siteName,
@@ -333,7 +402,7 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
   for (const d of drawn) {
     const { html: body } = withLandmarks(
       d.body,
-      rolesOf(site, d.page.id),
+      rolesOf(site, d.pageId),
       d.page.title,
       input.badge,
     );
@@ -350,8 +419,9 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
       });
     const cssBytes =
       byteLength(css) + (pageCss.has(d.page.id) ? byteLength(pageCss.get(d.page.id)!.body) : 0);
-    // A published page carries no script: the renderer's phone menu is a `<details>` element.
-    const jsBytes = 0;
+    // A page carries a script only for a Docs section's search or a Form section's sending; the phone menu is a
+    // `<details>` element.
+    const jsBytes = scriptsOf(d).reduce((sum, f) => sum + byteLength(f.body), 0);
     const fontBytes = fontPreload?.bytes ?? 0;
     const vitals = estimateVitals({
       htmlBytes,
@@ -394,7 +464,7 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
     files.push(await file('404.html', TYPES.html, doc, 'revalidate'));
   }
 
-  const indexable = pages.filter((p) => p.seo?.noIndex !== true).map((p) => p.route);
+  const indexable = targets.filter((t) => t.page.seo?.noIndex !== true).map((t) => t.page.route);
   files.push(
     await file(
       'sitemap.xml',
@@ -430,12 +500,13 @@ export async function buildSite(input: BuildInput): Promise<BuildResult> {
   const images = [...usedShas].sort();
   const manifest: BuildManifest = {
     buildVersion: 1,
-    routes: pages.map((p) => p.route),
+    routes: targets.map((t) => t.page.route),
     pages: weights,
     fingerprints: fingerprints(site),
     images,
     fonts: fonts.map((f) => f.sha),
     skipped,
+    ...(Object.keys(plan.versions).length ? { connected: plan.versions } : {}),
     totalBytes: files.reduce((sum, f) => sum + byteLength(f.body), 0),
     imageBytesOriginal: images.reduce((sum, sha) => sum + (assetsBySha.get(sha)?.bytes ?? 0), 0),
     imageBytesServed: images.reduce((sum, sha) => {

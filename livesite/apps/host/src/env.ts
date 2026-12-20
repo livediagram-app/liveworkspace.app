@@ -19,6 +19,9 @@ export type Env = {
   IMAGES?: ImagesBinding;
   API?: Fetcher;
   API_ORIGIN?: string;
+  /** liveplanner's api, where a Form section's answers go (forms.ts): its Worker bound, else its origin. */
+  PLANNER_API?: Fetcher;
+  FORMS_API_ORIGIN?: string;
   /** `<name>.localhost` and `?site=` (local development only). */
   LOCAL_HOSTS?: string;
 };

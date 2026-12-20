@@ -1,6 +1,8 @@
 // A site's HTML (docs/specs/030-site/site-model.md "Rendering"): each section's tree as semantic markup, every node
 // tagged with its id (`data-node`) and every section with its own (`data-section`), so the editor can select what was
 // pressed. No script; links and pictures are checked before they are written.
+import { docsBase, isConnected, postsBase } from './connected';
+import { connectedHtml, noticeHtml, type ConnectedState } from './connected-html';
 import { artSvg, iconSvg } from './render-art';
 import { hiddenEverywhere, nodeClass } from './render-css';
 import { isCollectionRoute } from './routes';
@@ -17,6 +19,10 @@ export type RenderOptions = {
    *  an `<h2>`, styled the same. A page gives it to its first section after the header (renderSitePage). Default
    *  true, for a section drawn on its own. */
   h1?: boolean;
+  /** What each connected section draws, by section id (docs/specs/050-connected-content). Absent draws its skeleton. */
+  connected?: Readonly<Record<string, ConnectedState>>;
+  /** The post or docs page being drawn: an Articles section's article on its post page, or a Docs section's page. */
+  item?: { sectionId: string; itemId: string };
 };
 
 const ESC: Record<string, string> = {
@@ -103,6 +109,14 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       const sid = section
         ? ` id="s-${escapeHtml(section.id)}" data-section="${escapeHtml(section.id)}"`
         : '';
+      if (section && section.kind in CONNECTED_CLASS) {
+        // The editor's Live badge (connected-content.md "On the canvas") reads `data-live`: the app it reads.
+        const live =
+          ctx.options.editor && isConnected(section)
+            ? ` data-live="${escapeHtml(section.source.app)}"`
+            : '';
+        return `<${tag} ${attrs(node, `ls-sec${width} ls-cx ls-cxs-${section.kind}`, ctx)}${sid} data-connected="${section.kind}"${live}><div class="ls-in">${kids()}${connectedBlock(section, ctx)}</div></${tag}>`;
+      }
       return `<${tag} ${attrs(node, `ls-sec${width}`, ctx)}${sid}><div class="ls-in">${kids()}</div></${tag}>`;
     }
     case 'stack': {
@@ -161,6 +175,35 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
       return `<label ${attrs(node, 'ls-field', ctx)}><span>${label}</span>${control}</label>`;
     }
   }
+}
+
+const CONNECTED_CLASS = { articles: 1, docs: 1, form: 1, design: 1 } as const;
+
+/** A connected section's content after its own nodes: what it read, its skeleton, or why it has nothing. */
+function connectedBlock(section: SiteSection, ctx: Ctx): string {
+  if (!isConnected(section))
+    return noticeHtml(
+      ctx.options.editor
+        ? 'Not connected yet. Choose what this section shows with Connect Content.'
+        : 'Nothing to show yet.',
+    );
+  const page = ctx.pages.get(section.pageId);
+  const base = docsBase(ctx.site, section);
+  const item = ctx.options.item?.sectionId === section.id ? ctx.options.item.itemId : undefined;
+  const h1 = ctx.h1Left > 0;
+  if (h1 && (section.kind === 'docs' || section.kind === 'form')) ctx.h1Left -= 1;
+  return connectedHtml(section.source, ctx.options.connected?.[section.id], {
+    editor: !!ctx.options.editor,
+    sectionId: section.id,
+    postsBase: postsBase(ctx.site, section),
+    docsBase: base,
+    docsFront: page?.route ?? base,
+    ...(section.source.kind === 'docs' && section.source.startTab
+      ? { docsFrontTab: section.source.startTab }
+      : {}),
+    ...(item ? { itemId: item } : {}),
+    h1,
+  });
 }
 
 /** The tree a section draws: its component's when it shows one, else its own. */

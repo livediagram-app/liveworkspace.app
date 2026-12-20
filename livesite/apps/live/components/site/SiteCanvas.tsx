@@ -17,7 +17,8 @@ import {
   type Site,
 } from '@livesite/design/site';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
-import { renderEditorPage } from './site-render-cache';
+import { renderEditorPage, type ConnectedReads } from './site-render-cache';
+import { useConnectedReads } from './connected/useConnectedReads';
 import { SiteFrame, loadSiteFonts, type FramePick } from './SiteFrame';
 import { setSiteEditor, useSiteEditor } from './site-editor-store';
 import { useSite } from './useSite';
@@ -88,6 +89,7 @@ function SiteRows({
   }
   const [pickedFrame, setPickedFrame] = useState<Breakpoint>('desktop');
   const actions = useSectionActions();
+  const connected = useConnectedReads(site);
 
   loadSiteFonts(googleFontsHref(themeFonts(site.theme)));
   // On a phone one page at a time, the current one; elsewhere every page.
@@ -133,6 +135,7 @@ function SiteRows({
         <PageRow
           key={page.id}
           site={site}
+          connected={connected}
           pageId={page.id}
           frames={frames}
           zoom={zoom}
@@ -176,6 +179,7 @@ const FRAME_LABEL: Record<Breakpoint, string> = {
 
 function PageRow(props: {
   site: Site;
+  connected: ConnectedReads;
   pageId: string;
   frames: Breakpoint[];
   zoom: number;
@@ -190,10 +194,13 @@ function PageRow(props: {
   onDropVariant: (pageId: string, variantId: string, index: number) => void;
   current: boolean;
 }) {
-  const { site, pageId, frames, zoom } = props;
+  const { site, pageId, frames, zoom, connected } = props;
   const page = site.pages.find((p) => p.id === pageId)!;
   const scheme = useSiteEditor((s) => s.scheme);
-  const render = useMemo(() => renderEditorPage(site, pageId, scheme), [site, pageId, scheme]);
+  const render = useMemo(
+    () => renderEditorPage(site, pageId, connected, scheme),
+    [site, pageId, connected, scheme],
+  );
   const own = pageSections(site, pageId);
   const selectedHere = props.selection
     ? own.some((s) => s.id === props.selection!.sectionId)

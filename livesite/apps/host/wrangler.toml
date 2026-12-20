@@ -47,6 +47,12 @@ binding = "IMAGES"
 binding = "API"
 service = "livesite-api"
 
+# liveplanner's api, where a Form section's answers go (hosting.md "Form answers"). FORMS_API_ORIGIN (a var, unset
+# here, set only in a local .dev.vars) wins over the binding when set.
+[[services]]
+binding = "PLANNER_API"
+service = "liveplanner-api"
+
 # ---------------------------------------------------------------------------
 # Staging (docs/specs/016-platform/staging-environment.md). Bindings are not inherited: everything is restated.
 # Its free addresses are <name>.staging.livesite.app, which needs an Advanced Certificate (an owner step).
@@ -76,3 +82,7 @@ binding = "IMAGES"
 [[env.staging.services]]
 binding = "API"
 service = "livesite-api-staging"
+
+[[env.staging.services]]
+binding = "PLANNER_API"
+service = "liveplanner-api-staging"

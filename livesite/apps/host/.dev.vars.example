@@ -3,3 +3,5 @@
 LOCAL_HOSTS=true
 # The local api, which takes reports (`corepack pnpm --filter @livesite/api dev`).
 API_ORIGIN=http://localhost:9387
+# The local liveplanner api, which takes a Form section's answers (`corepack pnpm --filter @liveplanner/api dev`).
+FORMS_API_ORIGIN=http://localhost:8887

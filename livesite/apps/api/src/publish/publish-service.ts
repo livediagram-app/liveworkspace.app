@@ -34,9 +34,11 @@ import type {
   PublishProblem,
   PublishStatus,
 } from '@livesite/api-schema/publish';
+import type { ConnectedReader } from '@liveworkspace/connected-content';
+import { readConnected } from '../connected/publish-connected';
 import { HISTORY_SHOWN, HOUR_MS, KEEP_BUILDS, PUBLISH_PER_HOUR, UPLOAD_BATCH } from './constants';
 import { ensureFonts } from './fonts';
-import { ensurePictures, fetchWebPicture, type PictureSource } from './pictures';
+import { ensurePictures, fetchWebPicture, mediaIdOf, type PictureSource } from './pictures';
 import { ensurePublishSchema, type BuildRow } from './publish-schema';
 import type { GoLive, GoLiveResult, RegistrySite } from './registry-core';
 
@@ -88,6 +90,8 @@ export type PublishContext = {
   /** Origins whose `/api/images/` addresses are this app's own pictures. */
   ownOrigins: readonly string[];
   render?: SiteRenderer;
+  /** The person publishing's reader of connected sources (connected/reader-env.ts); null reads none. */
+  connected?: ConnectedReader | null;
 };
 
 type FailureExtra = { problems?: PublishProblem[]; retryAfter?: number; reason?: string };
@@ -237,10 +241,12 @@ export async function publishStatus(
   const current = site === undefined ? await savedSite(pc.db, pc.siteId) : site;
   let changes: number | null = null;
   let skipped: string[] = [];
+  let connected: Record<string, string> | undefined;
   if (liveRow) {
     try {
       const manifest = JSON.parse(liveRow.manifest) as StoredManifest;
       skipped = manifest.skipped;
+      connected = manifest.connected;
       if (current) {
         changes = countChanges(manifest.fingerprints, fingerprints(current));
         const badge = badgeShown(pc, reg);
@@ -266,6 +272,7 @@ export async function publishStatus(
     suggestion: nameFrom(current?.settings.name || input.designName || 'my site'),
     sitesDomain: pc.sitesDomain,
     skipped,
+    ...(connected ? { connected } : {}),
   };
 }
 
@@ -324,15 +331,41 @@ export async function publishSite(
   // Each step is sent as it starts and again with what it came to, which the panel ticks.
   emit({ type: 'step', step: 'snapshot', detail: 'Saved site read' });
 
+  // Connected content: every source read again, as the person publishing (connected-content.md "Publishing").
+  const sources = await readConnected(site, pc.connected ?? null);
+  if (sources.problems.length)
+    throw new PublishFailure(
+      'checks_failed',
+      sources.problems.length === 1
+        ? sources.problems[0]!.message
+        : `${sources.problems.length} connected sections couldn't be read.`,
+      422,
+      { problems: sources.problems },
+    );
+  const readCount = Object.keys(sources.content).length;
+  if (readCount)
+    emit({
+      type: 'step',
+      step: 'snapshot',
+      detail: `Saved site and ${plural(readCount, 'connected source')} read`,
+    });
+
   emit({ type: 'step', step: 'pictures', detail: 'Preparing pictures and fonts' });
-  const addresses = pictureAddresses(site);
+  const addresses = [...pictureAddresses(site), ...sources.pictures];
+  // A cover the person could read is the site's to publish, as the design's own placed pictures are.
+  const coverIds = sources.pictures
+    .map((a) => mediaIdOf(a, pc.ownOrigins))
+    .filter((id): id is string => !!id);
+  const placed = coverIds.length
+    ? new Set([...pc.pictures.placed, ...coverIds])
+    : pc.pictures.placed;
   const [pictures, fonts] = await Promise.all([
     ensurePictures(
       pc.db,
       pc.bucket,
       pc.siteId,
       addresses,
-      { ...pc.pictures, web: (url) => fetchWebPicture(url, pc.fetch) },
+      { ...pc.pictures, placed, web: (url) => fetchWebPicture(url, pc.fetch) },
       pc.ownOrigins,
     ),
     ensureFonts(pc.db, pc.bucket, googleFontsHref(themeFonts(site.theme)), pc.fetch),
@@ -363,7 +396,8 @@ export async function publishSite(
     free,
     badge,
     assets: { images: pictures.images, fonts: fonts.fonts },
-    render: pc.render ?? ((s, pageId) => renderSitePage(s, pageId)),
+    render: pc.render ?? ((s, pageId, extras) => renderSitePage(s, pageId, extras)),
+    connected: sources.content,
   });
 
   emit({

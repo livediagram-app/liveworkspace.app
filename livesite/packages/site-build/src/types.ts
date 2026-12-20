@@ -2,6 +2,7 @@
 // The site itself is the site model's (`@livesite/design/site`); everything else here is the build's own.
 
 import type { Site } from '@livesite/design/site';
+import type { ConnectedContent } from '@liveworkspace/connected-content';
 
 /** What the site model's one renderer draws for a page (docs/specs/030-site/site-model.md "Rendering"). */
 export type RenderedPage = {
@@ -16,8 +17,14 @@ export type RenderedPage = {
   description?: string;
 };
 
+/** What the build hands the renderer besides the page: the connected content, and the post or docs page drawn. */
+export type RenderExtras = {
+  connected?: Readonly<Record<string, ConnectedContent>>;
+  item?: { sectionId: string; itemId: string };
+};
+
 /** The renderer's signature (`renderSitePage`), injected so the build draws with the editor's one renderer. */
-export type SiteRenderer = (site: Site, pageId: string) => RenderedPage;
+export type SiteRenderer = (site: Site, pageId: string, extras?: RenderExtras) => RenderedPage;
 
 /** A picture the build can name: stored once per site at `sites/<siteId>/media/<sha>`. */
 export type ImageAsset = {
@@ -59,6 +66,9 @@ export type BuildInput = {
   badge: boolean;
   assets: BuildAssets;
   render: SiteRenderer;
+  /** Each connected section's content, by section id, as the api read it at this publish (connected-content.md
+   *  "Publishing"). A connected section with none stops the build. */
+  connected?: Readonly<Record<string, ConnectedContent>>;
 };
 
 export type CacheClass = 'immutable' | 'revalidate';
@@ -83,7 +93,9 @@ export type ProblemCode =
   | 'too_many_pages'
   | 'picture_missing'
   | 'h1_count'
-  | 'no_pages';
+  | 'no_pages'
+  | 'route_clash'
+  | 'connected_unreadable';
 
 export type BuildProblem = {
   code: ProblemCode;
@@ -148,6 +160,8 @@ export type BuildManifest = {
   fonts: string[];
   /** Pages left out (collection routes before connected content fills them). */
   skipped: string[];
+  /** Each connected section's content version at this build, for Changes to Publish. */
+  connected?: Record<string, string>;
   totalBytes: number;
   /** Bytes of the pictures' originals the build names, and at a phone's width: "1.8 MB down to 412 KB". */
   imageBytesOriginal: number;

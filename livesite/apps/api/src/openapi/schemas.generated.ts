@@ -475,6 +475,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "ArticlesShow": {
+    "enum": [
+      "latest",
+      "grid",
+      "list",
+      "featured"
+    ],
+    "type": "string"
+  },
   "AttachPoint": {
     "enum": [
       "top-left",
@@ -3008,6 +3017,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "updatedAt"
     ],
     "type": "object"
+  },
+  "DesignShow": {
+    "enum": [
+      "gallery",
+      "showcase"
+    ],
+    "type": "string"
   },
   "DesignSource": {
     "enum": [
@@ -7429,9 +7445,172 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "logos",
       "stats",
       "footer",
-      "custom"
+      "custom",
+      "articles",
+      "docs",
+      "form",
+      "design"
     ],
     "type": "string"
+  },
+  "SectionSource": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "const": "livedocuments",
+            "type": "string"
+          },
+          "count": {
+            "description": "How many to list; 0 lists every one.",
+            "type": "number"
+          },
+          "folder": {
+            "const": true,
+            "description": "A folder of articles, connected whole.",
+            "type": "boolean"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "articles",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "postPageId": {
+            "description": "The collection page (`/journal/[slug]`) each article fills: its posts. Absent: no posts.",
+            "type": "string"
+          },
+          "show": {
+            "$ref": "#/components/schemas/ArticlesShow"
+          }
+        },
+        "required": [
+          "kind",
+          "app",
+          "itemId",
+          "name",
+          "show",
+          "count"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "const": "liveknowledge",
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "docs",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startTab": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "app",
+          "itemId",
+          "name"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "const": "liveplanner",
+            "type": "string"
+          },
+          "code": {
+            "description": "The form's public code (liveplanner's form link).",
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "form",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "submit": {
+            "description": "The button's words; absent is the form's own (\"Send\").",
+            "type": "string"
+          },
+          "tabId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "app",
+          "itemId",
+          "name",
+          "tabId",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "const": "livedesign",
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "design",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pages": {
+            "description": "The pages shown, in order; empty shows every one.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "show": {
+            "$ref": "#/components/schemas/DesignShow"
+          },
+          "tabId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "app",
+          "itemId",
+          "name",
+          "tabId",
+          "pages",
+          "show"
+        ],
+        "type": "object"
+      }
+    ],
+    "description": "A connected section's link to its source: the source app's item and how it shows. What it draws is read from the source (connected-content.md \"Reading a source\"), never stored here."
   },
   "SectionSpacing": {
     "enum": [
@@ -8482,6 +8661,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "root": {
         "$ref": "#/components/schemas/SiteNode",
         "description": "Its tree, whose root is a `section` node. For a component's instance this is ignored: the component's is drawn."
+      },
+      "source": {
+        "$ref": "#/components/schemas/SectionSource",
+        "description": "A connected section's link (kind `articles`, `docs`, `form` or `design`)."
       },
       "variant": {
         "description": "The Section Library variant it came from (`hero.split`), which Swap Layout moves on from.",

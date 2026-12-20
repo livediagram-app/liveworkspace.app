@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { SITE_FOOTER, SITE_HEADER, type Site } from '@livesite/design/site';
-import { LIBRARY_KINDS, blankSite, buildSection, variantsOf } from '@livesite/templates/site';
+import {
+  CONNECTED_LIBRARY_KINDS,
+  LIBRARY_KINDS,
+  blankSite,
+  buildSection,
+  variantsOf,
+} from '@livesite/templates/site';
 import {
   SAVED_KIND,
   chromeContent,
@@ -32,8 +38,15 @@ describe('libraryKinds', () => {
   it('lists every library kind with its count, and Saved only when the site has components', () => {
     const { site } = siteWith();
     const rows = libraryKinds(site);
-    expect(rows.map((r) => r.id)).toEqual(LIBRARY_KINDS.map((k) => k.kind));
-    expect(rows.every((r) => r.count >= 3)).toBe(true);
+    // The Connected group after the ordinary kinds, each wearing its app.
+    expect(rows.map((r) => r.id)).toEqual([
+      ...LIBRARY_KINDS.map((k) => k.kind),
+      ...CONNECTED_LIBRARY_KINDS.map((k) => k.kind),
+    ]);
+    expect(rows.filter((r) => r.app).map((r) => r.app)).toEqual(
+      CONNECTED_LIBRARY_KINDS.map((k) => k.app),
+    );
+    expect(rows.filter((r) => !r.app).every((r) => r.count >= 3)).toBe(true);
     const saved = libraryKinds({
       components: [{ id: 'c1', name: 'Hero 1', kind: 'hero', root: site.sections[0]!.root }],
     });

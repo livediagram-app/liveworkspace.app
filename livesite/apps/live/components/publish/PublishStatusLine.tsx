@@ -3,7 +3,8 @@
 // The bottom strip's line (docs/specs/040-publishing/publishing.md "The Publish panel"): where the site is live and how
 // many changes are waiting, "Live at harbour-and-hearth.livesite.app · 3 changes to publish". A press opens the
 // Publish sheet. Nothing shows until the status is read, and nothing on a phone, where the pill carries the dot.
-import { openPublish, usePublishState } from './publish-store';
+import { openPublish } from './publish-store';
+import { usePublishStatus } from './usePublishStatus';
 import { statusLine, statusTone, type Tone } from './publish-words';
 
 const DOT: Record<Tone, string> = {
@@ -15,7 +16,7 @@ const DOT: Record<Tone, string> = {
 };
 
 export function PublishStatusLine() {
-  const status = usePublishState((s) => s.status);
+  const status = usePublishStatus();
   const line = statusLine(status);
   if (!line) return null;
   return (

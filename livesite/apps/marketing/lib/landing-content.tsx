@@ -125,7 +125,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Pages and routes',
         title: 'Start from your wireframes',
         description:
-          'Start a site from a livedesign wireframe and its pages become the site’s, ready for real words and a Theme. Started From keeps the link, so the team can always open the wireframe a page came from.',
+          'Start a site from a livedesign wireframe page and its boxes and words become the site’s first home page, ready for real words and a Theme. Started From keeps the link, so the team can always open the wireframe a page came from.',
       },
       {
         art: <ComponentsArt />,
@@ -278,7 +278,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         href: '/help/site/connected-content/',
         title: 'Connected sections',
         description:
-          'Articles, Docs, Forms and Designs are filled from your other apps. Adding one opens Connect Content first, and the section carries its source app’s mark.',
+          'Articles, Docs, Forms and Designs are filled from your other apps. Adding one opens Connect Content first, and on the canvas the section carries a Live badge.',
       },
     ],
   },
@@ -289,7 +289,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore connected content',
     title: 'Publish what your team already makes',
     description:
-      'A site is filled from the work it is about. Articles from livedocuments become a blog or news, a liveknowledge knowledgebase becomes its docs, a liveplanner form takes its orders and sign-ups, and a livedesign design sits on a page. Change the source and the site follows: there is no second copy to keep in step.',
+      'A site is filled from the work it is about. Articles from livedocuments become a blog or news, a liveknowledge knowledgebase becomes its docs, a liveplanner form takes its orders and sign-ups, and a livedesign design sits on a page. Change the source and the next publish takes the change: there is no second copy to keep in step.',
     metaDescription:
       'Fill a website from your work: livedocuments articles as a blog, liveknowledge pages as docs, liveplanner forms and livedesign designs, kept in step.',
     highlights: [
@@ -304,14 +304,14 @@ export const LANDING_SECTIONS: LandingSection[] = [
         href: '/help/site/connected-content/',
         title: 'A blog from your articles',
         description:
-          'Connect livedocuments articles as a blog or news section: the latest few, or a chosen list, each with its own page under a route such as /journal/*.',
+          'Connect a livedocuments article or a folder of them as a blog: Latest 3, a grid, a list or a featured post, each with its own page under a route such as /journal, and an RSS feed.',
       },
       {
         art: <DocsArt />,
         href: '/help/site/connected-content/',
         title: 'Docs from your knowledgebase',
         description:
-          'Connect a liveknowledge knowledgebase and its pages become the site’s help or docs, with its page tree as their navigation.',
+          'Connect a liveknowledge knowledgebase and its pages become the site’s help or docs, with its page tree as their navigation, a search box that needs no outside service, and Next and Previous.',
       },
       {
         art: <FormsArt />,
@@ -325,14 +325,14 @@ export const LANDING_SECTIONS: LandingSection[] = [
         href: '/help/site/connected-content/',
         title: 'Designs on a page',
         description:
-          'Place a livedesign design’s pages or pictures on a page of the site, from the same Explorer you use for everything else.',
+          'Place a livedesign design’s pages on a page of the site as pictures, in a gallery or a showcase, chosen from the designs you can open.',
       },
       {
         art: <KeptTrueArt />,
         href: '/help/site/connected-content/',
         title: 'Kept true, never copied',
         description:
-          'A connected section reads its source as the person who connected it. The published site shows a snapshot taken at publish, refreshed when the source changes, and Open in its app is one click from the section.',
+          'A connected section reads its source as you, live in the editor. Publishing reads it again and puts the current version on the site, Changes to Publish counts a source that changed, and Edit in its app is one click from the section.',
       },
     ],
   },

@@ -122,6 +122,15 @@ The host has three pages of its own, all small, all in livesite's neutral style 
 Every address answers `/.well-known/report` with livesite's **Report This Site** page ([Abuse](abuse.md) "Reporting
 a site"), served by the host, whatever the site's build holds at that path. The page posts to the api.
 
+## Form answers
+
+A connected form posts to its own site's address, `POST /_form/<code>` ([Connected content](../050-connected-content/connected-content.md)
+"Forms"). The host takes it only for a code the live build lists (`/_host/forms.json`, which it never serves), checks
+the honeypot and the time trap, and passes the answers on to liveplanner's public response route with the visitor's
+address, so the site stays static and its Content Security Policy keeps `form-action 'self'` and `connect-src 'self'`.
+A script's post gets liveplanner's answer as JSON; a plain post is sent back to the page at the form's success or
+error message. Answers go through the `PLANNER_API` binding; `FORMS_API_ORIGIN`, set only in local development, names liveplanner's api instead and wins when set.
+
 ## Local development
 
 `corepack pnpm --filter @livesite/host dev` runs the host on **3820**, with the local R2 bucket and KV namespace

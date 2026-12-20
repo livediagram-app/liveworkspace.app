@@ -107,10 +107,14 @@ describe('the dark preview', () => {
   it('puts the dark class on the root and the editor rule in the shared CSS', () => {
     const s = withMode('system');
     const pageId = s.pages[0]!.id;
-    expect(renderEditorPage(s, pageId, 'dark').open).toContain(DARK_CLASS);
-    expect(renderEditorPage(s, pageId, 'light').open).not.toContain(DARK_CLASS);
-    expect(renderEditorPage(s, pageId, 'light').shared).toContain(`.ls-site.${DARK_CLASS}`);
-    expect(renderEditorPage(withMode('off'), pageId, 'dark').shared).not.toContain(DARK_CLASS);
+    expect(renderEditorPage(s, pageId, undefined, 'dark').open).toContain(DARK_CLASS);
+    expect(renderEditorPage(s, pageId, undefined, 'light').open).not.toContain(DARK_CLASS);
+    expect(renderEditorPage(s, pageId, undefined, 'light').shared).toContain(
+      `.ls-site.${DARK_CLASS}`,
+    );
+    expect(renderEditorPage(withMode('off'), pageId, undefined, 'dark').shared).not.toContain(
+      DARK_CLASS,
+    );
   });
 });
 

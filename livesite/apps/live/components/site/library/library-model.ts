@@ -11,6 +11,7 @@ import {
   type Site,
 } from '@livesite/design/site';
 import {
+  CONNECTED_LIBRARY_KINDS,
   LIBRARY_KINDS,
   extractContent,
   variantsOf,
@@ -22,9 +23,17 @@ import type { SiteEditorState } from '../site-editor-store';
 export const SAVED_KIND = 'saved' as const;
 export type LibraryKindId = SectionKind | typeof SAVED_KIND;
 
-export type LibraryKindRow = { id: LibraryKindId; label: string; icon: string; count: number };
+export type LibraryKindRow = {
+  id: LibraryKindId;
+  label: string;
+  icon: string;
+  count: number;
+  /** A Connected kind (docs/specs/050-connected-content): the app it reads, whose logo it wears. */
+  app?: (typeof CONNECTED_LIBRARY_KINDS)[number]['app'];
+};
 
-/** The kinds in the panel's order with their variant counts; Saved last, only when the site has components. */
+/** The kinds in the panel's order with their variant counts, then the Connected group; Saved last, only when the site
+ *  has components. */
 export function libraryKinds(site: Pick<Site, 'components'>): LibraryKindRow[] {
   const rows: LibraryKindRow[] = LIBRARY_KINDS.map((k) => ({
     id: k.kind,
@@ -32,6 +41,14 @@ export function libraryKinds(site: Pick<Site, 'components'>): LibraryKindRow[] {
     icon: k.icon,
     count: variantsOf(k.kind).length,
   }));
+  for (const k of CONNECTED_LIBRARY_KINDS)
+    rows.push({
+      id: k.kind,
+      label: k.label,
+      icon: 'link',
+      count: variantsOf(k.kind).length,
+      app: k.app,
+    });
   const saved = site.components?.length ?? 0;
   if (saved > 0) rows.push({ id: SAVED_KIND, label: 'Saved', icon: 'bookmark', count: saved });
   return rows;
@@ -45,7 +62,11 @@ export function defaultKind(
   const kind = selection
     ? site.sections.find((s) => s.id === selection.sectionId)?.kind
     : undefined;
-  return kind && LIBRARY_KINDS.some((k) => k.kind === kind) ? kind : 'hero';
+  return kind &&
+    (LIBRARY_KINDS.some((k) => k.kind === kind) ||
+      CONNECTED_LIBRARY_KINDS.some((k) => k.kind === kind))
+    ? kind
+    : 'hero';
 }
 
 /** The page the panel works on: the store's, else the first. Null for a site with no pages. */

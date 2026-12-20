@@ -7,7 +7,12 @@
 // asks AI for a section from a line of words, where AI can be reached.
 import { useMemo, useState } from 'react';
 import { placeComponent, siteId, themePreset, type SectionKind } from '@livesite/design/site';
-import { kindLabel, variantsOf, type SectionContent } from '@livesite/templates/site';
+import {
+  CONNECTED_LIBRARY_KINDS,
+  kindLabel,
+  variantsOf,
+  type SectionContent,
+} from '@livesite/templates/site';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { track } from '@/lib/telemetry';
 import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-store';
@@ -96,11 +101,16 @@ export function SectionLibraryPanel() {
         ));
 
   const heading = `${chosen === SAVED_KIND ? 'Saved' : kindLabel(chosen)} Sections`;
+  const connected = CONNECTED_LIBRARY_KINDS.find((k) => k.kind === chosen);
   const body = (
     <div className="px-4 py-3">
       <div className="mb-3">
         <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{heading}</h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400">Shown in Your {theme} Theme</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          {connected
+            ? `${connected.blurb}, from ${connected.app}. Inserting it opens Connect Content.`
+            : `Shown in Your ${theme} Theme`}
+        </p>
       </div>
       <div
         role="tabpanel"
@@ -109,7 +119,9 @@ export function SectionLibraryPanel() {
       >
         {tiles}
       </div>
-      <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{NOTE}</p>
+      {!connected && (
+        <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{NOTE}</p>
+      )}
     </div>
   );
 

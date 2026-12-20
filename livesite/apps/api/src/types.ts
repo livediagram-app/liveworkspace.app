@@ -87,6 +87,21 @@ export type Env = {
   // (liveworkspace/docs/specs/006-media/media.md "Over the binding"): a request that reaches this api through the
   // one MCP fetches from liveworkspace.app's zone, where the public route is never routed to the service.
   MEDIA?: Fetcher;
+  // Connected content (docs/specs/050-connected-content, blueprint reads-and-publish.md): the source apps' apis, read
+  // with the person's own grant from the index. Each over a service binding, its public origin the fallback; neither
+  // set, that app's sources can't be read (the Connect Content sheet says so).
+  LIVEDOCUMENTS_API?: Fetcher;
+  LIVEKNOWLEDGE_API?: Fetcher;
+  LIVEPLANNER_API?: Fetcher;
+  LIVEDESIGN_API?: Fetcher;
+  LIVEDOCUMENTS_API_ORIGIN?: string;
+  LIVEKNOWLEDGE_API_ORIGIN?: string;
+  LIVEPLANNER_API_ORIGIN?: string;
+  LIVEDESIGN_API_ORIGIN?: string;
+  // Local runs only (`.dev.vars`): "true" answers every connected read from the fixed sources
+  // (@liveworkspace/connected-content fixtureReader), so the editor and publish run without the other apps. Never
+  // set in a deployed Worker.
+  CONNECTED_FIXTURES?: string;
   // livesite's secret on that service, sent as a bearer token. A secret (wrangler secret put MEDIA_KEY); unset,
   // this deploy has no images, and the image endpoints answer 503 so the editor hides them.
   MEDIA_KEY?: string;

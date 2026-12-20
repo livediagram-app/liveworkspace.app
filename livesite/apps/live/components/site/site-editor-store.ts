@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 import type { Breakpoint, Site } from '@livesite/design/site';
 import type { ShuffleKeep } from '@livesite/design/site';
 
-export type SitePanel = 'pages' | 'theme' | 'sections' | 'design' | 'remix' | null;
+export type SitePanel = 'pages' | 'theme' | 'sections' | 'design' | 'remix' | 'connect' | null;
 
 export type SiteSelection = {
   sectionId: string;
@@ -30,6 +30,8 @@ export type SiteEditorState = {
   /** The site before the last theme change, drawn while Compare is held. */
   compare: Site | null;
   keep: ShuffleKeep;
+  /** The section Connect Content links (panel `connect`). */
+  connectFor: string | null;
   /** Which palette the frames draw while the theme has Dark Mode for Visitors: the preview's Light and Dark switch.
    *  It changes nothing on the site. */
   scheme: 'light' | 'dark';
@@ -64,6 +66,7 @@ const initial = (): SiteEditorState => ({
   editing: null,
   compare: null,
   keep: readKeep(),
+  connectFor: null,
   scheme: 'light',
 });
 

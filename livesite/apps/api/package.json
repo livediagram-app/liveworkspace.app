@@ -30,6 +30,7 @@
     "@liveworkspace/auth-client": "workspace:*",
     "@liveworkspace/automations": "workspace:^",
     "@liveworkspace/community": "workspace:^",
+    "@liveworkspace/connected-content": "workspace:^",
     "@liveworkspace/drive": "workspace:*",
     "@liveworkspace/email": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
