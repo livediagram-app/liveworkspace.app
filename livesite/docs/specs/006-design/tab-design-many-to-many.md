@@ -8,7 +8,7 @@ SQLite-backed Durable Object ([API app, Storage](../015-api/api.md#storage)), so
 keeps its own copy of it under the same tab id, and the designs keep their copies in step. The mechanism is
 shared with livediagram, liveplanner and livedocuments (`@liveworkspace/index-app` `tab-shares.ts` and `tab-link.ts`);
 `apps/api/src/design-room/tab-shares.ts` is livesite's part of it: how a tab taken in is stored, what a body
-keeps beside it, and the images and photo blobs it carries.
+keeps beside it, and the images it carries.
 
 ## Data model
 
@@ -59,9 +59,6 @@ way. `tabs` holds the body ([Per-tab storage](per-tab-storage.md)).
   holder that joined a moment ago hears of a write made by one that has not yet heard of it.
 - **Images.** A body carries the images it places that the sending design may serve, and the design taking it
   in is granted those ([Images, Placement grants](../009-elements/images.md)), as a copy is.
-- **Photos.** A body carries the photo blobs its photo layers use ([Photo store](../031-photo/photo-store.md)), and the design taking it
-  in records them as its own references, so a photo shows in every design holding the tab and its blob is kept while
-  any of them uses it.
 - **Joining.** `POST /api/designs/:target/tabs/:tabId/link` with `{ from }` runs in the target's object. It reads
   the tab and its holders from `from` (`sharedTabCopy`), stores the copy at the end of the target's tab order, dated
   as the copy, then has `from` record the join (`shareJoined`): `from` lists the target, sends the other holders a

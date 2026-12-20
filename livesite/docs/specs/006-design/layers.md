@@ -1,6 +1,6 @@
 # Layers
 
-Photoshop-style layers per tab: named stacking bands that elements belong to. Layers give a tab structure, let a stored tab keep whole slices hidden or frozen, and make z-order deliberate instead of an accident of insertion order. (A photo's own layers are another thing: [Photo layers](../031-photo/photo-layers.md).)
+Photoshop-style layers per tab: named stacking bands that elements belong to. Layers give a tab structure, let a stored tab keep whole slices hidden or frozen, and make z-order deliberate instead of an accident of insertion order.
 
 livesite has **no Layers panel** (removed 8 November 2026, "Retired: the Layers panel" below): every tab is Pages ([Pages mode](../007-editor/pages-mode.md)), where a page is arranged by its pages, so nothing in the editor manages layers. A tab's stored layers keep working exactly as before: their order, visibility, lock and opacity shape the canvas, the exports and the snapshots.
 
@@ -51,7 +51,7 @@ Removed 8 November 2026. In Pages, the one editor mode, the panel and its cluste
 - The image export's **Hidden layers** option: hidden layers stay out of every export, as they stay off the canvas.
 - The help articles about the panel (Organising Layers, Visibility and Locking); their addresses land on the Layers article, which now says what layers still do.
 
-The data stays: a stored tab's layers render, export and lock exactly as before. The photo editor's own Layers tab ([Photo layers](../031-photo/photo-layers.md)) is unaffected.
+The data stays: a stored tab's layers render, export and lock exactly as before.
 
 ## Layered templates
 

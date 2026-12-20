@@ -53,9 +53,6 @@ the Toolbar strip down to the canvas's foot, its top-right corner rounded and it
 It is as wide as a colour row (its targets, inside 12 px of padding a side); its rows scroll inside it. A panel docked
 in the bottom-left corner sits to its right while its lane is kept (below), never under it.
 
-On a model page the **Part panel is this sidebar** ([Model pages](../032-model/model-pages.md) "The Part panel"): the
-selected parts' settings take the sidebar's place, look and width, and nothing floats on the right.
-
 - **Every row in view, inline.** One section per row that applies, in the order below, each headed by
   its full name ("Stroke", "Fill", "Text colour", "Stroke width", ...) over its choices: the colour
   rows' swatches, Ink or Transparent, and More colours; the glyph options. A pick applies at once.
@@ -71,8 +68,7 @@ selected parts' settings take the sidebar's place, look and width, and nothing f
   landing) and the view's settle after a pan, zoom or press. Each frames the page centred as ever, then
   moves it right only as far as it would otherwise reach into the lane, to 12 px clear of it: on a wide
   window a few pixels, on a narrow one (1024 px) just the overlap. A page too wide for that, which moved
-  clear would run off the canvas's right side (a landscape photo page beside Contents, a size Make Sizes
-  just made), is instead fitted to the room right of the lane: smaller, 12 px clear of the lane, with the
+  clear would run off the canvas's right side (a Desktop page beside Contents on a narrow window), is instead fitted to the room right of the lane: smaller, 12 px clear of the lane, with the
   fit's margin at the right, so its far side and its title bar stay on screen. So a selection appearing or going
   never moves the page, and the page, its title bar and the selection's toolbar sit beside the sidebar,
   not under it. The lane is kept while this person's Quick Style can show at all: not while it is off in
@@ -101,7 +97,7 @@ selected parts' settings take the sidebar's place, look and width, and nothing f
 - **On a phone, in Appearance.** A phone's title bar has no room for a row of small controls, so there is no bar:
   the rows join the page's **Appearance** sheet instead ([Pages mode](../007-editor/pages-mode.md) "On a phone,
   fewer buttons"), under a hairline and a **Selected Element** heading after the page's own rows (a page with no
-  looks of its own, a logo or photo page, gains Appearance for them alone). Each row is its button: its short name,
+  looks of its own gains Appearance for them alone). Each row is its button: its short name,
   a line saying what it changes, and its value as its icon. A press closes Appearance and opens the row's choices in
   a bottom sheet named by the row's full name ("Stroke width"), the same row the desktop sidebar holds, untitled (the
   sheet names it) but keeping a tool's In hand line; a pick applies and the sheet stays for another, a swipe down or

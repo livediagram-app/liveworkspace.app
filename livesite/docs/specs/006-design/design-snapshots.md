@@ -50,8 +50,7 @@ it (`renderPageToSvg`, [Pages](../007-editor/pages-mode.md) "Export"): the page'
 elements reaching onto it, cut at its edges, at the page's own size. Drawing the whole canvas instead put every page
 side by side, which at thumbnail size shrank to a row of slivers nobody could recognise; a design is recognised by
 its first page. The same rule holds for every tab asked for. Only the first page's images are read for it (its
-elements' images and its picture background), and a photo page draws its stored preview
-([Photo store](../031-photo/photo-store.md) "Previews"), so a long run of photo pages costs one page's reads.
+elements' images and its picture background).
 
 Measured on the renderer alone (Node, warm): a 12-page tab of 10 shapes a page drew in 1.33 ms as a 42 KB whole
 canvas and draws in 0.14 ms as a 4 KB first page.

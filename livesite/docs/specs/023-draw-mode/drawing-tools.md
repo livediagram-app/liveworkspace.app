@@ -2,10 +2,11 @@
 
 Status: specified
 
-The hand-drawing tools a logo page offers beside the Pen ([Path tool](path-tool.md)): the three
-**markers**, shape recognition while a marker draws, how a marker stroke is picked, the quick
-Style bar's marker buttons, and the **Fill tool**, a paint bucket. Where they sit in the palette is [Logo pages](../007-editor/logo-pages.md)
-"The Logo palette"; the Freehand Pencil, the Shape Pen and the Polygon are
+The hand-drawing tools beside the Pen ([Path tool](path-tool.md)): the three **markers**, shape recognition while
+a marker draws, how a marker stroke is picked, the quick Style bar's marker buttons, and the **Fill tool**, a paint
+bucket. livedesign offered them in its logo palette, which livesite does not have
+([Not in livesite](../002-project-scope/not-in-livesite.md)): no livesite palette holds them, and a stroke that
+reaches a site (carried in from livedesign, pasted, or made by an agent) keeps every rule below. The Freehand Pencil, the Shape Pen and the Polygon are
 [Two pens instead of a pen and a mode](../008-canvas/two-pens.md) and
 [Multi-point line / polygon tool](../008-canvas/polygon-tool.md); the eraser is the canvas's
 ([Eraser panel](../008-canvas/eraser-panel.md)).
@@ -13,8 +14,8 @@ Style bar's marker buttons, and the **Fill tool**, a paint bucket. Where they si
 ## Markers
 
 - **Three markers**, **Marker 1**, **Marker 2** and **Marker 3**, named by their place, never by a
-  colour, because Markers 2 and 3 can be any colour. A logo page's Draw offers them as tiles, and the
-  Toolbar strip's Search offers them on any page
+  colour, because Markers 2 and 3 can be any colour. The Toolbar strip's Search offers them on any
+  page
   ([Toolbar layout](../007-editor/toolbar-layout.md#search-every-element-type)), each as this
   browser last set it.
 - **Marker 1 always draws in the Ink**, the canvas's adaptive ink; its width is adjustable like any
@@ -44,8 +45,7 @@ Style bar's marker buttons, and the **Fill tool**, a paint bucket. Where they si
 - **A marker's width is ink on the canvas**, in canvas px, so a stroke zooms like everything else.
 - **A tap is a dot**: a press lifted where it went down leaves a round dot as wide as the line.
 - **A marker lines up as the pencil does**: its first point snaps to nearby alignments and its
-  stroke shows alignment guides as it grows; on a logo page with Show Guides on, its start and end
-  land on a shown guide ([Logo pages](../007-editor/logo-pages.md) "Construction guides").
+  stroke shows alignment guides as it grows.
 - **Strokes stay open**: a stroke that ends near its start is ink, not a filled shape, until the
   Fill tool fills it (below).
 - **Input:** only the pointer that started a stroke draws it; a stroke a second finger turns into a
@@ -122,12 +122,12 @@ styles marker strokes with two rows of their own, first in it:
 ## The Fill tool
 
 The paint bucket livediagram's whiteboards have ([livediagram's Fill tool](../../../../livediagram/docs/specs/023-draw-mode/fill-tool.md)),
-on a logo page: the same rules, from the same shared code, so a filled mark behaves alike in both.
+with the same rules, from the same shared code, so a filled mark behaves alike in both.
 
-- **Where it sits:** a logo page's Draw, its own group **Fill** after the Markers. A press picks it
-  up; it **stays in hand** until another tool or Escape puts it down (the exception to a logo tool's
-  one use, [Logo pages](../007-editor/logo-pages.md) "The Logo palette"). No keyboard key: F is the
-  Frame. Not in the Toolbar strip's Search.
+- **Where it sits:** a Draw category's own group **Fill** after the Markers, where a palette has one (livesite's
+  have none, above). A press picks it up; it **stays in hand** until another tool or Escape puts it down, where
+  the palette's other tools put themselves down after one use. No keyboard key: F is the Frame. Not in the
+  Toolbar strip's Search.
 - **Its colour:** the one colour picker ([Colour picker](../004-interface-design/colour-picker.md)),
   **No fill** first, the theme's colours, the **soft** standard colours drawn for the canvas, Custom
   colours from the design and **+**. In the palette's Draw tab, pressed again while held, its row

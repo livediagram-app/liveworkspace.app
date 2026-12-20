@@ -63,11 +63,11 @@ they may paste. Import to Tab keeps the tab menu's own gate, and refuses a locke
 - **Nodes.** A node whose two handles point straight through it is `aligned` (or `mirrored` when the handles are
   equal), so the Pen edits a smooth curve as smooth; every other node is a `corner`.
 - **Several contours** in one element (a letter O, a ring, a cut-out) become one path's subpaths, filled even-odd,
-  the same shape Combine produces ([Logo pages](../007-editor/logo-pages.md) "Combine").
+  edited one contour at a time ([Path tool](../023-draw-mode/path-tool.md) "Combined paths").
 - **Nonzero fills match the source.** SVG fills `nonzero` by default; livesite paths fill even-odd. Where the two
   agree (contours that alternate direction as they nest, as fonts and almost every icon are drawn), the curves are
   kept as they are. Where they differ (overlapping contours drawn the same way, a hole drawn the same way as its
-  outline), the element's area is resolved through Combine's boolean engine (`lib/combine`): each contour is added
+  outline), the element's area is resolved through the boolean engine in `lib/combine`: each contour is added
   where the winding just inside it is nonzero and cut where it is zero, largest first, and the result is a path of
   corner nodes traced within 0.25 px. `fill-rule="evenodd"` is kept as it is.
 - **Open and closed.** A filled element is closed (SVG fills an open contour as if closed). An unfilled one is closed

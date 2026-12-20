@@ -1,11 +1,11 @@
 # Pages for agents
 
 How an agent (the MCP tools and the CLI's verbs, [Agents](README.md)) reads and makes the pages of a tab:
-logo, wireframe and photo pages ([Pages](../007-editor/pages-mode.md), [Logo pages](../007-editor/logo-pages.md),
+wireframe pages, one per route of a site ([Pages](../007-editor/pages-mode.md),
 [Wireframe pages](../007-editor/wireframe-pages.md)). People with the design open see an agent's pages arrive at
 once, as anyone's.
 
-The bar: an agent asked to "wireframe a sign-in screen" or "design a logo" makes it on the right kind of page on the first try, and
+The bar: an agent asked to "lay out a sign-in page" or "add a pricing page" makes it on a wireframe page on the first try, and
 is never told a change worked when it shows on no page.
 
 ## Domain language
@@ -24,7 +24,7 @@ is never told a change worked when it shows on no page.
 - **CLI**: `page ls` (the `pages` view) and `page set` (`change_pages`) ([CLI](../015-api/cli.md)).
 - Both go through one api route, `POST /api/designs/:id/tabs/:tabId/pages`, over one pure engine shared with
   the editor, so an agent's page edit is exactly the edit the page panel makes.
-- `create_design` and `add_tab` with a Pages template (`logo-design`, a wireframe flow, `blank-logo`, ...)
+- `create_design` and `add_tab` with a Pages template (`wireframe-website`, `wireframe-blog`, `blank-wireframe-browser`, ...)
   still make a tab on its pages; `change_pages` then changes it.
 
 ## Which tab
@@ -37,7 +37,7 @@ is never told a change worked when it shows on no page.
 - A page is named by its **id** (`page-3f2a91c0`), its **place** (`2`, or `"2"`), or its **name** (case and spacing
   aside). An id wins over a place, a place over a name.
 - An unknown page is refused (`page_unknown`) with the pages there are ("Pages: 1 Sign In (wireframe), 2 (wireframe),
-  3 Logo (logo)").
+  3 Pricing (wireframe)").
 - Places are read against the pages as the changes before it left them, so `[delete 2, set 2]` sets the page that
   was third.
 
@@ -47,15 +47,15 @@ Up to **50** page changes, applied in order, each to the tab as the ones before 
 edit. A refused change stops the batch and nothing is written; the answer names the change and why, and what the
 changes before it would have done.
 
-| Change                    | Fields                                                                                                      | Does                                                                                                                                                                          |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `add`                     | `kind` (logo, wireframe, photo), `size?`, `orientation?`, `name?`, `background?`, `layout?`, `text?`, `at?` | A new page of the kind, sized as the editor's **+** sizes it unless told, at place `at` (default the end)                                                                     |
-| `set`                     | `page`, `name?`, `size?`, `orientation?`, `background?`, `locked?`                                          | The page panel's edits                                                                                                                                                        |
-| `layout`                  | `page`, `layout`, `text?`                                                                                   | Puts a layout onto the page in place of everything on it, as the panel's Layouts do                                                                                           |
-| `move`                    | `page`, `to`                                                                                                | Moves the page to place `to`, its content with it                                                                                                                             |
-| `duplicate`               | `page`                                                                                                      | A copy after it, content and all                                                                                                                                              |
-| `delete`                  | `page`                                                                                                      | Removes the page and everything on it; never the last page. A later delete in the same change naming, by id, a page an earlier one took is done already, never a missing page |
-| `apply_background_to_all` | `page`                                                                                                      | Every other page of the page's kind takes its background, as the Background tab's **Apply to All** does                                                                       |
+| Change                    | Fields                                                                                         | Does                                                                                                                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `add`                     | `kind` (wireframe), `size?`, `orientation?`, `name?`, `background?`, `layout?`, `text?`, `at?` | A new page of the kind, sized as the editor's **+** sizes it unless told, at place `at` (default the end)                                                                     |
+| `set`                     | `page`, `name?`, `size?`, `orientation?`, `background?`, `locked?`                             | The page panel's edits                                                                                                                                                        |
+| `layout`                  | `page`, `layout`, `text?`                                                                      | Puts a layout onto the page in place of everything on it, as the panel's Layouts do                                                                                           |
+| `move`                    | `page`, `to`                                                                                   | Moves the page to place `to`, its content with it                                                                                                                             |
+| `duplicate`               | `page`                                                                                         | A copy after it, content and all                                                                                                                                              |
+| `delete`                  | `page`                                                                                         | Removes the page and everything on it; never the last page. A later delete in the same change naming, by id, a page an earlier one took is done already, never a missing page |
+| `apply_background_to_all` | `page`                                                                                         | Every other page of the page's kind takes its background, as the Background tab's **Apply to All** does                                                                       |
 
 - **One kind a tab** ([Pages](../007-editor/pages-mode.md#one-kind-a-tab)): an `add` of a kind other than the tab's
   (its first page's) is refused (`kind_not_offered`), naming the tab's kind and pointing to a tab of its own
@@ -64,21 +64,18 @@ changes before it would have done.
 - **The first page's choice**: while the tab's only page is unchosen and empty, an `add` of a kind makes that page
   the kind (`withPageKindChosen`) instead of adding a second page, so a fresh Pages tab does not keep an empty
   first page. Likewise a blank of the kind asked for (the tab's only page already of that kind, unnamed and holding
-  nothing, as Blank Logo makes it) becomes the page added, so a design made from it does not open on an
-  empty page. A wireframe blank is one only for the `device` asked for (or none asked), and a photo page only while
-  its picture has no layers, taking the `width` and `height` asked for; any other stays and the new page follows it.
+  nothing, as a blank wireframe makes it) becomes the page added, so a design made from it does not open on an
+  empty page. A wireframe blank is one only for the `device` asked for (or none asked); any other stays and the new page follows it.
 - **A delete of the page an add took**: once an `add` has taken the first page that way, the empty page is gone, so a
   later `delete` in the same call naming that page (by place or id) means the empty page and is done already: it
   deletes nothing and says so (`Page 1 was the empty first page, which change 1 made the page it added; nothing
 deleted.`). An agent replacing a starter page writes `[add, delete 1]`, and without this the delete would remove the
   page it just added, or be refused as the tab's only page.
 - **Sizes**: a page takes only the sizes its kind offers (`pageSizesFor`); any other is refused (`size_not_offered`)
-  naming the ones it takes. Fit to Content is never chosen (`size_not_offered`). A logo page has no
-  orientation; turning one is refused (`no_orientation`).
+  naming the ones it takes. Fit to Content is never chosen (`size_not_offered`).
 - **Backgrounds**: `{ color }` (a hex) is a solid fill, `{ gradient: [from, to], angle? }` a two-stop gradient
   (angle in degrees, default 160, the panel's), `pattern` one of `dots`, `grid`, `lines` or `none`, `{ paper: true }` back to the
-  plain paper. A logo page takes no pattern (`pattern_not_offered`). A photo page takes no background at all, its photo being
-  its background: a `background` for one, or `apply_background_to_all` from one, is refused (`background_not_offered`). A new fill re-inks what is on the page as the panel does
+  plain paper. A new fill re-inks what is on the page as the panel does
   (`pageInkFor`, [Re-inking](../007-editor/pages-mode.md#re-inking)), from the colours as they are (the
   editor's session memory is the editor's).
 - **Apply to all**: `apply_background_to_all` gives every other page of the page's kind (every wireframe page, say) its
@@ -87,20 +84,20 @@ deleted.`). An agent replacing a starter page writes `[add, delete 1]`, and with
   2 locked kept their own"). With no other page of the kind it is refused (`no_other_pages`). It is how an agent
   gives a whole set of pages one background: `set` the first page's, then this, in the same call.
 - **Layouts**: a layout id the page's kind offers (`layoutCatalogueFor`). **A layout by its plain name**: ids carry
-  their page kind as a prefix (`wf-`, `logo-`), which a caller does not know before a first refusal, so a name is also read
-  without it, in any case and with spaces for hyphens, when exactly one of the kind's layouts has it (a wireframe asked for `settings` is `wf-settings`, a logo asked for `wordmark` is `logo-wordmark`;
+  their page kind as a prefix (`wf-`), which a caller does not know before a first refusal, so a name is also read
+  without it, in any case and with spaces for hyphens, when exactly one of the kind's layouts has it (a wireframe asked for `settings` is `wf-settings`;
   `layoutNamed`, `../packages/edit-operations/src/layout-named.ts`). Any other is refused (`layout_unknown`)
   naming what was asked, the closest ids when some are near, and the kind's layouts. Laid out in the page's content
   box, in the tab's theme.
 - **Text slots** ([Layout text slots](layout-slots.md) lists every layout's): an `add` with a `layout`, and a
-  `layout` change, take `text`, the words for the layout's sample text by slot, so a set of app screens or a logo is
+  `layout` change, take `text`, the words for the layout's sample text by slot, so a set of pages is
   laid out and written in one call: `{"op": "add", "kind": "wireframe", "layout": "wf-sign-in", "text": {"title":
 "Welcome to Acme", "subtitle": "Sign in to your team"}}`. Screens used to take four calls (create, lay out, read
   the refs, write them by ref); they now take two. The slots are **read from the layout as built**, never marked by
   hand, by the same code livedocuments' slides use (`layoutSlots`, `@liveworkspace/edit-operations/layout-slots`):
-  - `title`: the largest words on the page (a screen's heading, a logo's name);
+  - `title`: the largest words on the page (a page's heading);
   - `subtitle`: the text straight after the title, when it is smaller, not bold, not a bullet and has words (a
-    screen's lead line, a logo's tagline);
+    page's lead line);
   - `bullets`: each line set beside a bullet dot (an empty circle just left of it, level with it), in order;
   - `body`: every other text with words, a button's and a field's label among them, in the order the layout builds
     them (top to bottom, then the next column);
@@ -178,8 +175,7 @@ The view keeps to the read budget. The outline's header names a Pages tab's page
   once more; a second move answers `409 tab_busy`.
 - Relays to the design's room what an editor's own edit sends: the changeset's element ops, a `tab-meta`
   patch of the tab fields that changed (`pages`, and a `tab_style`'s `theme`, backdrop, `newPageBackground`, `finish`
-  and `font`), then a `photo` op for each photo page added, duplicated or deleted (a `tab-meta` never carries
-  photos, so an open editor would hold the page blank and its next save would write the photo away). The room
+  and `font`). The room
   relays without reading them, as it does an editor's.
 - **Known gap** (the tab rename's, [Agent changesets](agent-changesets.md#whole-tab-saves-and-tab-renames)): a
   whole-tab save an editor already had in flight when the write landed carries the pages it had. The

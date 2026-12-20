@@ -10,7 +10,7 @@ every design decision.
 | Page                        | `Page` (`{ id, orientation, size?, fit?, rowAt?, background?, name?, kind?, locked?, startedBlank? }`), `packages/design/src/page.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Fit to Content sides        | `PageSides` (`{ width, height }`), `parsePageSides`, `clampPageSide`, `FIT_PAGE_MIN_SIDE`, `FIT_PAGE_MAX_SIDE`, `../packages/model-core/src/page-fit.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Row anchor                  | `RowAt` (`{ x, y }`), `parseRowAt` (`page-fit.ts`); `rowAnchorOf(pages)`, `withOneRowAnchor` and `withRowAnchorKept` (private), `page.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Page kind                   | `PageKind` (`'logo' \| 'wireframe' \| 'photo'`); `pageKindOf(page)` (absent, or a kind livesite does not have, reads `null`: a blank page), `tabPageKind(pages)` (the first page's, `null` for a blank one), `lastPageOfTabKind(pages)` (what the + adds another of), `newLogoPage(id)`, `newWireframePage(...)` ([Logo pages](logo-pages.md))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Page kind                   | `PageKind` (`'wireframe'`); `pageKindOf(page)` (absent, or a kind livesite does not have, a stored logo, photo or model page among them, reads `null`: a blank page), `tabPageKind(pages)` (the first page's, `null` for a blank one), `lastPageOfTabKind(pages)` (what the + adds another of), `newWireframePage(...)` ([Wireframe pages](../wireframe-pages.md))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | The first page's choice     | `offersPageKindChoice(pages, pageId, contentCount)`, `withPageKindChosen(tab, pageId, kind, device?)`, `packages/design/src/page-units.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Units of the row            | `PageUnit` (`{ pageIds }`, one page each), `pageUnits`, `withUnitMoved` (`page-units.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | A page laid out             | `LaidOutPage` (`Page & { index, rect: PageRect }`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -185,11 +185,10 @@ page; "template" stays the whole-tab starting point.
   - `pattern` kept when one of `PAGE_PATTERNS`; a background with neither fill nor pattern is
     dropped;
   - `name` trimmed and cut to `PAGE_NAME_MAX`; empty is dropped;
-  - `kind: 'logo'` read as the `logo` size, portrait, its fill kept unless a picture, and no pattern
-    ([Logo pages](logo-pages.md)); `'wireframe'` and `'photo'` as their specs say; anything else (a
-    stored `infographic`, `slide` or `article` page included): no kind (a blank page), its size kept
+  - `kind: 'wireframe'` as its spec says; anything else (a stored `logo`, `photo`, `model`, `infographic`, `slide`
+    or `article` page included): no kind (a blank page), its size kept
     only when it is `a4` or a valid `fit`;
-  - the `logo` size on any page but a logo page is read as A4 (`logoOnly`);
+  - a stored `logo` or `photo` size is read as A4;
   - `locked` and `startedBlank` kept only when `true`;
   - a repeat of an id already read is skipped; at most `MAX_PAGES` are read.
 - Writes keep the same shape: `size: 'a4'`, an empty name and an empty background are deleted, not
@@ -296,12 +295,9 @@ in front of it. `pagesSharing(pages, id)` is the page a page-wide change reaches
 - `addPage(kind, device?)` (absent at the limit, `pageAdded`), `nextPageId(current)`: a `kind` other
   than `tabPageKind(current)` (any, on a blank tab) is refused (`kind_not_offered`, no edit, log `add
 refused: another kind`);
-  `'logo'` as in [Logo pages](logo-pages.md), `'wireframe'` as in [Wireframe pages](../wireframe-pages.md),
-  `'photo'` as in [Photo pages](../../031-photo/photo-pages.md); `addPageLike(id)` (`pageAddedLike`) adds
-  one like a page, refused for a blank page and for a page not of the tab's kind; `addPhotoPage(after,
-size?)` (Edit as Photo) is absent unless `tabPageKind(current) === 'photo'`; then
-  `onGoTo(id)`. Telemetry `KIND_ADDED_EVENT` (`LogoPageAdded`, `WireframePageAdded`,
-  `PhotoPageAdded`).
+  `'wireframe'` as in [Wireframe pages](../wireframe-pages.md); `addPageLike(id)` (`pageAddedLike`) adds
+  one like a page, refused for a blank page and for a page not of the tab's kind; then
+  `onGoTo(id)`. Telemetry `WireframePageAdded`.
 - `choosePageKind(id, kind, device?)`: `withPageKindChosen` (null once the page no longer offers
   the choice).
 - `duplicatePage(id)` (absent at the limit, `pageDuplicated`; the button also asks
@@ -317,8 +313,6 @@ size?)` (Edit as Photo) is absent unless `tabPageKind(current) === 'photo'`; the
 buildPageLayoutOver(layout, page, elementsOnPage(tab.elements, pages, id)))`, then
   `onLayoutPlaced` (clears the selection). The agents' `layout` change keeps `buildPageLayout`
   alone (a plain replace).
-- `startBlank(id)`: sets `startedBlank: true` (a logo page's Start From Scratch, [Logo
-  pages](logo-pages.md)); the page's own lock refuses it.
 - `contentCount(id)`: `pageContentCounts(elements, laidOut).get(id) ?? 0`, the counts built once per
   `pageEdits` call on the first ask (one walk, `rowPageAt` over an element index), so the pages' row asking
   every page several times a render costs one pass over the tab, not pages x elements; it equals
@@ -868,8 +862,7 @@ sy, rotate, opacity }` (`warp` eased `cubicBezier(0.42, 0, 1, 1)`, `blip` `cubic
   `exportPagesAsPdf` renders each page and writes one PDF page per image with a MediaBox of the page
   size x `PT_PER_PX`. The dialog's `pages` prop (Pages mode, tab scope) selects the page row.
 
-The dialog offers `PAGES_FORMATS` (pdf, png, svg, file, and `logo-kit` while the tab has a
-logo page, [Logo pages](logo-pages.md)) with `PAGES_CARD_COPY` for the page formats. Each image format holds its own `PageScope` (state `scopes`, unset =
+The dialog offers `PAGES_FORMATS` (pdf, png, svg, file) with `PAGES_CARD_COPY` for the page formats. Each image format holds its own `PageScope` (state `scopes`, unset =
 `DEFAULT_PAGE_SCOPE`: pdf `all`, png and svg `one`). `exportPages({ tab, pages, page, scope,
 format, opts })`:
 
@@ -893,11 +886,11 @@ The Import dialog takes `formats`; in Pages mode `EditorTabDialogs` passes `['js
 1)`, `movePageTo(id, unitIndex)`, `canMove(id, -1 | 1)`, `addPage?(kind: PageKind)`,
   `choosePageKind(id, kind)`, `duplicatePage?(id)`, `canDuplicate(id)`, `removePage?(id)`,
   `splitPage(id)`, `applyLayout(id, PageLayoutId)`, `contentCount(id)`, `previewInk(preview |
-null)`, `isLocked(id)`, `setLocked(id, locked)`, `startBlank(id)`. An unknown page id commits
+null)`, `isLocked(id)`, `setLocked(id, locked)`. An unknown page id commits
   nothing.
 - The pure edits (`pages-edits.ts`) answer `{ tab }` (the same tab when nothing changes) or
-  `{ refused: PageEditRefusal }` (`unknown_page`, `locked`, `no_orientation`, `size_not_offered`,
-  `pattern_not_offered`, `background_not_offered` (a photo page, never painted), `page_limit`, `photo_limit`, `last_page`, `not_a_wireframe`,
+  `{ refused: PageEditRefusal }` (`unknown_page`, `locked`, `size_not_offered`,
+  `page_limit`, `last_page`, `not_a_wireframe`,
   `kind_not_offered`).
 - `offersPageKindChoice(pages, id, count)`: true only for the only page, unchosen, empty.
   `withPageKindChosen`: null when the page no longer offers it.

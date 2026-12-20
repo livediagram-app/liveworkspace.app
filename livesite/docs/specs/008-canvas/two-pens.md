@@ -4,10 +4,12 @@ Status: shipped
 
 ## What
 
-The Pencil splits into two palette tiles in the **Draw** category (a logo page's, [Logo pages](../007-editor/logo-pages.md) "The Logo palette"):
+The Pencil splits into two tools in the **Draw** category, where a palette has one. livedesign's logo palette did;
+livesite has no Draw category and no keys for either pen ([Not in livesite](../002-project-scope/not-in-livesite.md)),
+so this records the rule a stroke already on a site follows:
 
-- **Freehand Pencil** (`P` or `7`): the stroke is kept exactly as you drew it.
-- **Shape Pen** (`6`): a rough circle, square, triangle or line converts to
+- **Freehand Pencil**: the stroke is kept exactly as you drew it.
+- **Shape Pen**: a rough circle, square, triangle or line converts to
   the real shape on release.
 
 The **"recognise shapes" toggle in the pen's mode banner is gone**, along with

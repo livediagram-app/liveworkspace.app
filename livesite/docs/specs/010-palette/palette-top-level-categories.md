@@ -34,7 +34,7 @@ elements) and **Draw** (the gesture tools plus Frame). The **User / actor** tile
 
 | Band          | Categories                                                                                                                                             |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Common**    | Shapes, Write, and Draw on a logo page ([logo pages](../007-editor/logo-pages.md#the-logo-palette))                                                    |
+| **Common**    | Shapes, Write                                                                                                                                          |
 | **Structure** | Concepts ([Concept graphics](../009-elements/concept-graphics.md)), Components (with the Devices row)                                                  |
 | **Decorate**  | Icons (with the stickers), [Library](../../../../liveworkspace/docs/specs/006-media/libraries.md) (after Icons, for an Editor with the Library), Media |
 | **Dynamic**   | Data                                                                                                                                                   |

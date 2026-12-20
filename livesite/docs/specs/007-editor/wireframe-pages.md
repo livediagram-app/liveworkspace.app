@@ -218,12 +218,11 @@ avatars, badges, cards and lists." Its tiles:
 - Each part keeps its wireframe greys as placed (a dark primary button, grey pictures), over the
   theme and the style remembered for its shape.
 
-The palette follows the page someone is on, as [Logo pages](logo-pages.md) "The Logo palette" says
-of the Logo category: its kind is Wireframe on a wireframe page, opening on **Elements**; Logo on a
-logo page; Design on any other. A page added (by the + or the chooser) is a page moved onto, so
+The palette follows the page someone is on ([Pages mode](pages-mode.md) "The palette's kind"): its kind is
+Wireframe on a wireframe page, opening on **Elements**, and Design on a page whose kind is not chosen yet. A page added (by the + or the chooser) is a page moved onto, so
 the palette turns with it. In Wireframe the palette leaves out **Concepts** and Components' **Devices** row (a
-screen is built from its own parts, and the page is its device already); they come back in the
-other kinds.
+screen is built from its own parts, and the page is its device already); they come back in
+Design.
 
 ## Templates
 

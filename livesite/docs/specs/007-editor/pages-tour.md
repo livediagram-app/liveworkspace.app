@@ -1,6 +1,6 @@
 # Pages tour
 
-A short, optional guided tour of one [page kind](pages-mode.md#page-kinds): a wireframe, a logo or a photo. Like every tour it is started from the footer's **Start Pages Tour** button and never offers itself; [Show Me](show-me.md)
+A short, optional guided tour of one [page kind](pages-mode.md#page-kinds): in livesite, the wireframe, the one page kind. Like every tour it is started from the footer's **Start Pages Tour** button and never offers itself; [Show Me](show-me.md)
 runs the same track from a page's panel, and the [element tours](element-tours.md) share the button. Each kind has its own **track**, which shows how that kind of page is made by
 opening the real controls on the person's own page (a page's Layout and Background popovers, its panel) rather than only pointing at them: anchored step cards, a glide, a dimming spotlight, Skip,
 Back and a closing card, driven by the tour engine every tour shares ("How a tour runs").
@@ -10,7 +10,7 @@ Back and a closing card, driven by the tour engine every tour shares ("How a tou
 | Term                | Means                                                                                    |
 | ------------------- | ---------------------------------------------------------------------------------------- |
 | **Pages tour**      | This tour, whichever track it runs                                                       |
-| **Track**           | One page kind's steps: the **Wireframe**, **Logo** or **Photo** track                    |
+| **Track**           | One page kind's steps: the **Wireframe** track                                           |
 | **Tour page**       | The page a track runs on: the person's own page of that kind, fixed when the tour starts |
 | **Page Show Me**    | The same track run on demand from a page's panel ([Show Me](show-me.md))                 |
 | **Start Designing** | An empty tab's template start, [Template start](start-diagramming.md)                    |
@@ -47,7 +47,7 @@ and the closing card. This tour's part:
   `pagesTourKinds` as the stored preferences are read.
 - **Rerun from Settings**: in Settings' **Getting Started** category, **Pages Tours** switches every kind at once (on
   while any is untaken; off marks them all taken, on forgets every record), and one switch per kind sits nested beneath
-  it, named for its kind (**Wireframe Tour**, **Logo Tour**, **Photo Tour**). On means that kind has not been taken. Turning one off marks that kind alone;
+  it, named for its kind (**Wireframe Tour**). On means that kind has not been taken. Turning one off marks that kind alone;
   turning one on forgets that kind alone (and clears the single `pagesTourSeen`, so the other kinds stay as they
   were). Closing Settings with a kind newly on starts the tour when it is on
   offer right now; otherwise it does nothing, and the button is there when the person is in Pages.
@@ -68,7 +68,7 @@ step rings one control of the tour page, held by its own page rather than the fi
 never the whole page: a ring that size would light most of the screen, so a step about the page itself is a card
 on its own (centred, counted, no ring), and a popover step rings its title-bar button until the popover shows.
 
-Each track's cards name its page kind, never the mode: eyebrow **Wireframe tour**, **Logo tour** or **Photo tour**.
+Each track's cards name its page kind, never the mode: eyebrow **Wireframe tour**.
 The exact strings live in `apps/live/components/tour/<kind>-tour-steps.ts`.
 
 **A step that opens a popover** (Layout, Background) opens it once on entering, by pressing its
@@ -76,8 +76,7 @@ real button, and rings it. The popover stays open while the person presses the t
 it as it always does: the ring then moves to the tour page, so the person sees what they picked land; the step
 never reopens it. Leaving the step closes whatever it opened that is still open.
 
-**A step that opens the page's panel** opens it on the tab it is about (Page, Style, Text, or a logo page's
-Layouts) and closes it on leaving.
+**A step that opens the page's panel** opens it on the tab it is about (Page, Style or Text) and closes it on leaving.
 
 ### Wireframe track
 
@@ -88,17 +87,6 @@ Layouts) and closes it on leaving.
    duplicate, move or delete below.
 5. **Add a Page** (the +).
 6. **You're ready to make pages** (closing card).
-
-### Logo track
-
-The logo page's Show Me steps ([Logo pages](logo-pages.md#show-me)): **Start From a Logo Layout** (the panel, opened on Layouts), **Draw on Guides** and **Mirror As You Draw**
-(each popover opened), **Combine Shapes**, **Four Ways to Combine** and **One Shape**, then **That Is a Logo
-Page**.
-
-### Photo track
-
-The photo page's Show Me steps ([Photo pages](../031-photo/photo-pages.md)): **Pick a Tool** (the rail of tools), **Work in Layers** (the Photo panel's button), **Image, Select,
-Filter** (the page's menus), then **That Is a Photo Page**.
 
 ### Filtering
 
@@ -179,13 +167,13 @@ The tour's funnel; the track shows in the step tokens:
   Nothing sends `UI` · `Closed` · `PagesTourOffer`.
 - **Start**: `UI` · `Started` · `PagesTour` on a press of the button (or the Settings rerun).
 - **Stage views**: `UI` · `View` · `PagesTourStep<Kind><Id>` once per step entry, `<Kind>` the track
-  (`Wireframe`, `Logo`, `Photo`): `PagesTourStepWireframeLayouts`,
-  `PagesTourStepWireframePageSize`, `PagesTourStepLogoOutro`, ...
+  (`Wireframe`): `PagesTourStepWireframeLayouts`,
+  `PagesTourStepWireframePageSize`, ...
 - **End**: `UI` · `Ended` · `PagesTourCompleted` | `PagesTourSkipped`.
 - **Settings rows**: `UI` · `Toggled` · `<Kind>TourSeenOn` | `<Kind>TourSeenOff`, for
-  `WireframeTour`, `LogoTour` and `PhotoTour`.
+  `WireframeTour`.
 - **Page Show Me**: `UI` · `Started` · `<Kind>Tour`, and `UI` · `Ended` · `<Kind>TourCompleted` |
-  `<Kind>TourSkipped`, for `WireframeTour`, `LogoTour` and `PhotoTour` ([Show Me](show-me.md)).
+  `<Kind>TourSkipped`, for `WireframeTour` ([Show Me](show-me.md)).
 
 ## Power user mode (retired)
 
@@ -195,7 +183,7 @@ tour (`elementToursSeen`). Both stay seen for someone who had it on: `upgradeLeg
 
 ## Code
 
-- `<kind>-tour-steps.ts` (`wireframe-`, `logo-`, `photo-`): each track's steps, against one
+- `<kind>-tour-steps.ts` (`wireframe-`): each track's steps, against one
   `PageTourApi` (`page-tour-api.ts`); `page-tour-dom.ts` opens and closes a page's title-bar popovers and finds
   its controls; `page-tour-steps.ts` picks a track's steps for a kind, loaded at the press so the
   copy stays out of the editor's first load.

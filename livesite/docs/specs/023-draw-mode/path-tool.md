@@ -17,18 +17,16 @@ editable.
 
 ## Where it lives
 
-- **A logo page's Draw**, first among its **Pens** ([Logo pages](../007-editor/logo-pages.md) "The
-  Logo palette"), labelled **Pen**, with the Shape Pen's own palette icon. It puts itself down after
-  one path, as the palette's other tools do.
-- A path element anywhere (paste, a page that stops being a logo page) renders, selects, moves,
-  styles and edits like any element.
+- livesite's palettes offer no Draw category: the Pen sat in livedesign's logo palette, which livesite does not
+  have ([Not in livesite](../002-project-scope/not-in-livesite.md)).
+- A path element anywhere (an imported SVG, paste, a site carried in from livedesign, an agent's edit) renders,
+  selects, moves, styles and edits like any element.
 
 ## The path element
 
 A path is a new element type, `path`: an ordered list of **nodes** (anchor points), each with an
 optional incoming and outgoing **handle**, and a `closed` flag. Freehand strokes keep their own type:
-their points carry no handles and are not edited point by point (Edit Points tidies one into a path
-first, "Freehand strokes" below).
+their points carry no handles and are not edited point by point ("Freehand strokes" below).
 
 - Nodes and handles are stored normalised to the element's box, like freehand points, so resizing
   scales the whole path, handles included. Rotation, lock, layers, opacity, links, comments and the
@@ -84,8 +82,6 @@ With the Path tool in hand:
   shows a continue ring; a click resumes drawing from that end, appending to that same element.
   Clicking the other end node of the path being continued closes it.
 - A committed path is **selected**, so it can be edited at once (Edit Points, Enter).
-- **Onto the guides:** on a logo page with Show Guides on, a click lands on a shown guide within
-  reach ([Logo pages](../007-editor/logo-pages.md) "Construction guides").
 - Every committed path, continuation or close is **one undo step**.
 
 ## Editing
@@ -153,13 +149,11 @@ corner and handle can be adjusted, by mouse, pen, finger and keyboard.
   original position on either axis, snaps and shows a guide.
 - Every edit gesture (a drag, a toggle, an add, a delete) is **one undo step**; the whole edit mode
   session is several.
-- **Snapping to the page:** on a logo page showing its guides, a dragged node that snaps to no node
-  snaps to the guides as a Pen click does (an unrotated path).
 
 ### Combined paths
 
-A path of several contours (a [Logo page](../007-editor/logo-pages.md) Combine result, or a merged
-mirrored stroke) is edited **one contour at a time**, with every tool above.
+A path of several contours (an imported compound outline, [SVG import](../020-import-export/svg-import.md)
+"Several contours") is edited **one contour at a time**, with every tool above.
 
 - **Entering** by double-click picks the contour whose outline is nearest the pointer; Enter and
   Edit Points pick the one nearest the last press on the path, else the first.
@@ -170,18 +164,16 @@ mirrored stroke) is edited **one contour at a time**, with every tool above.
 - Closing and opening apply to the whole path, so a path of several contours offers neither.
 - Deleting a contour's nodes until it has fewer than it needs removes that contour and leaves edit
   mode; the last one left takes the path with it. One contour left makes it a plain path again.
-- **Simplify** (on the edit toolbar for a contour of 12 or more plain corners, as Combine and Tidy
-  make them): keeps the corners whose turn is sharp, keeps only the points the outline needs
+- **Simplify** (on the edit toolbar for a contour of 12 or more plain corners, as traced outlines
+  often have): keeps the corners whose turn is sharp, keeps only the points the outline needs
   between them and gives those smooth (aligned) handles, so no part of the outline moves more than
   half a pixel. One undo step; "This path is already as simple as it gets." when nothing would go.
 - Every edit is one undo step and reaches collaborators like any element change.
 
 ### Freehand strokes
 
-A pencil or marker stroke has samples, not points. Its selection toolbar offers **Edit Points**
-too: it runs [Tidy](../007-editor/logo-pages.md) on the stroke (one undo step), opens the
-resulting path's edit mode and says "Drawing tidied into a path so its points can be edited." A stroke
-Tidy cannot take (a highlighter, a rotated stroke) offers no Edit Points.
+A pencil or marker stroke has samples, not points, and offers no **Edit Points**: livedesign's Tidy, which
+turned a stroke into a path to edit, is not in livesite ([Not in livesite](../002-project-scope/not-in-livesite.md)).
 
 ## Style
 
@@ -197,7 +189,7 @@ Tidy cannot take (a highlighter, a rotated stroke) offers no Edit Points.
 - A path is picked **by its drawn line** (6 screen px either side, like a marker stroke), and a
   filled path by its fill too; clicks elsewhere in its box pass through.
 - The eraser removes a path whole ([Eraser panel](../008-canvas/eraser-panel.md)).
-- A combined path ([Logo pages](../007-editor/logo-pages.md) "Combine") draws every contour,
+- A path of several contours ("Combined paths" above) draws every contour,
   even-odd, and is picked by its filled band, not its holes.
 
 ## Export, sharing and import

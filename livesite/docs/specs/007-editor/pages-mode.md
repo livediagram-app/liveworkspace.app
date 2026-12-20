@@ -36,13 +36,11 @@ page is and offers; this section is the basics.
   setting apply behind the pages (`lib/view-backdrop.ts`). It used to paint plain while the tab kept its theme's
   pattern, which hid every look whose pattern was its theme's while its card drew one; as in liveplanner, a look or a
   pattern picked in Tab Style always shows (2026-11-19).
-- **Each page's label** sits above its top-left corner (**1024 x 1024 · Logo** on a logo page,
-  **iPhone · Wireframe** on a wireframe page, its name first when it has one), and
+- **Each page's label** sits above its top-left corner (**iPhone · Wireframe** on a wireframe page, its name first when it has one), and
   **its settings cog** above its top-right, both held at one screen size at any
   zoom. The cog (tooltip **Page settings**, or **Page 2 settings**) opens the
   **page panel** ("The page panel").
-  Every size the app prints reads `W x H` this way: the label, the device picker, the Photo panel's size and its
-  dialogs, and Inspect's size pill.
+  Every size the app prints reads `W x H` this way: the label, the device picker and Inspect's size pill.
   A viewer who cannot edit (a view role, a locked tab) gets no cog and no add
   button.
 - **Adding a page:** a round **+** sits in the gap's width to the right of the
@@ -86,16 +84,16 @@ page is and offers; this section is the basics.
 
 ## Domain language
 
-| Term                | Means                                                                                                                                                            |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **page**            | One sheet of a tab (`Page`), stored in `Tab.pages` in row order.                                                                                                 |
-| **page kind**       | What a page is for, fixed when it is made: a **logo**, **wireframe** or **photo** page; a page with no kind is a blank page. Every page of a tab is of one kind. |
-| **page size**       | The sheet's format (`PageSizeId`): its short and long side in canvas px, or Fit to Content's own sides.                                                          |
-| **row anchor**      | Where the row of pages sits on the canvas (`Page.rowAt`): the first page's centre.                                                                               |
-| **orientation**     | Portrait (the long side upright) or landscape. A square page has none.                                                                                           |
-| **page background** | What the sheet is painted with (`PageBackground`): a solid colour, a two-stop gradient or a picture under an overlay, plus a pattern.                            |
-| **page layout**     | A ready-made arrangement of elements put onto one page (`PageLayoutId`), to start from and then edit.                                                            |
-| **page panel**      | The page's settings, opened from the cog above its top-right corner.                                                                                             |
+| Term                | Means                                                                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **page**            | One sheet of a tab (`Page`), stored in `Tab.pages` in row order.                                                                          |
+| **page kind**       | What a page is for, fixed when it is made: a **wireframe** page; a page with no kind is a blank page. Every page of a tab is of one kind. |
+| **page size**       | The sheet's format (`PageSizeId`): its short and long side in canvas px, or Fit to Content's own sides.                                   |
+| **row anchor**      | Where the row of pages sits on the canvas (`Page.rowAt`): the first page's centre.                                                        |
+| **orientation**     | Portrait (the long side upright) or landscape. A square page has none.                                                                    |
+| **page background** | What the sheet is painted with (`PageBackground`): a solid colour, a two-stop gradient or a picture under an overlay, plus a pattern.     |
+| **page layout**     | A ready-made arrangement of elements put onto one page (`PageLayoutId`), to start from and then edit.                                     |
+| **page panel**      | The page's settings, opened from the cog above its top-right corner.                                                                      |
 
 ## Selecting on a page
 
@@ -118,52 +116,34 @@ one category (Popular, a pick from across them, aside).
 - **Wireframe** (wireframe pages): **Components** and **Elements** first, in a band of their own
   (a divider after Elements), then the rest without **Concepts** or Components' **Devices** row
   ([Wireframe pages](wireframe-pages.md) "The Elements palette").
-- **Logo** (logo pages): **Draw** (Pens: the Pen, the Freehand Pencil and the Shape Pen; Outlines:
-  the Polygon; Markers: Marker 1, 2 and 3), **Shapes**,
-  **Write** (the Title and Subtitle text styles for a wordmark and its tagline, a sticky note for a comment),
-  **Icons** and **Media**
-  (an Image to trace); no charts, blocks, frames, stickers or embeds, and no Logo category
-  ([Logo pages](logo-pages.md) "The Logo palette").
 
 The kind changes with the tab: going to a tab of another kind, or a blank first page taking its
 kind. A tab stored before the one-kind rule, holding pages of more than one kind, is the exception:
 its palette follows the page someone is on (see "Selecting on a page" for which page that is), as
-it did before. Taking a new kind opens that kind's own category (Elements, Draw; the others keep the
-bar as it is). A change of kind moves: the new categories come in as a quick cascade, each rising
+it did before. Taking the wireframe kind opens its own category, Elements. A change of kind moves: the new categories come in as a quick cascade, each rising
 and fading in a moment after the one before (160 ms each, the whole within the 250 ms chrome
 budget); nothing moves under reduced motion. Opening a design plays nothing: the palette arrives in
 its kind.
 
 ## Page kinds
 
-A page is one of four kinds (`Page.kind`, `PageKind`), chosen when it is made and never changed
+A page has one kind in livesite, the wireframe (`Page.kind`, `PageKind`), chosen when it is made and never changed
 afterwards (the one exception: the first page's own choice, below). Every page of a tab is of one
 kind ("One kind a tab"). A page whose kind is absent is
 a **blank page** not chosen yet: a plain A4 sheet. A kind livediagram stored that livesite does not
-have (an infographic, a slide, an article) reads as absent (`pageKindOf`).
+have (an infographic, a slide, an article), or that livedesign stored and livesite cut (a logo, a photo, a 3D
+model, [Not in livesite](../002-project-scope/not-in-livesite.md)), reads as absent (`pageKindOf`).
 
-- **Logo** (`kind: 'logo'`): a square artboard (1024 x 1024) to design a logo on, laid out freely,
-  starting from a logo layout, with construction guides, mirror drawing, wordmark type, combining
-  shapes, and a logo kit export ([Logo pages](logo-pages.md)). Everything in this spec applies to it
-  except where [Logo pages](logo-pages.md) says otherwise.
 - **Wireframe** (`kind: 'wireframe'`): a screen framed as a device (a phone, the iPhone Duo, a
   tablet, a laptop, a desktop monitor, a browser window or a watch), its size the device's, laid out
   freely on the device's screen, starting from the wireframe layouts
   ([Wireframe pages](wireframe-pages.md)). Everything in this spec applies to it except where
   [Wireframe pages](wireframe-pages.md) says otherwise.
-- **Photo** (`kind: 'photo'`): a picture to edit, its sheet the photo's own shape, with layers, brushes,
-  selections, adjustments and filters ([Photo pages](../031-photo/photo-pages.md)). It has no background, no
-  margin and no layouts; elements may sit on top of it as on any page.
-- **3D Model** (`kind: 'model'`): a 3D model built from shapes and holes on a printer's build plate, its sheet a 3D
-  viewport (1600 x 1000), exported as 3MF or STL for a slicer ([Model pages](../032-model/model-pages.md)). It has no
-  background, no margin and no layouts; elements may sit on top of it as on any page.
 
 ### One kind a tab
 
-A tab is a logo, a set of wireframe screens, a set of photos or a set of 3D models, never a mix: **every page of a tab
-is of the tab's kind**, the kind of its first page (`tabPageKind`, `packages/design/src/page.ts`). A
-logo tab holds only logo pages, a wireframe tab only wireframe pages (of any devices), a photo tab only
-photo pages, a model tab only model pages.
+**Every page of a tab is of the tab's kind**, the kind of its first page (`tabPageKind`,
+`packages/design/src/page.ts`): a wireframe tab holds only wireframe pages (of any devices).
 
 - The kind is set by the first page's choice (below) or by the template a tab is made from. It is
   never changed afterwards: the first page's choice is offered only while the tab's only page is
@@ -172,7 +152,7 @@ photo pages, a model tab only model pages.
   kind is added to it. While that page is alone and empty its choice sets the kind; a blank page that
   holds something stays blank (as a page stored by livediagram does), and a tab of blank pages grows
   only by duplicating one.
-- Adding a page (the +, Contents' **Add Page**, the wireframe tab's device chooser, **Edit as Photo**,
+- Adding a page (the +, Contents' **Add Page**, the wireframe tab's device chooser,
   an agent's `add`) only ever adds a page of the tab's kind. A page of any other kind is refused
   (`kind_not_offered`): someone who wants another kind starts another tab.
 - A duplicate is of its page's kind, so it keeps the rule.
@@ -183,16 +163,15 @@ photo pages, a model tab only model pages.
 **Adding a page**: the **+** sits after the last page (centred in the gap after it, level with its
 middle, or, zoomed out so far that the gap is narrower than it, kept 12 screen px clear of the
 page), held at one screen size. It adds **another page like the last one** (the last of the tab's
-kind), at once: its kind and shape (the logo artboard, a photo page's picture size), and a wireframe
+kind), at once: its kind and shape, and a wireframe
 page's device, frame look, orientation and system bars too ([Wireframe pages](wireframe-pages.md)). It
 carries the last page's background as every new page does, never its content. Its tooltip and name
-say what it adds (`addAnotherLabel`): **Add Logo Page**, **Add Photo Page** (an
-unstarted photo page), **Add iPhone Screen** (a browser's **Browser Page**, a watch's **Watch
+say what it adds (`addAnotherLabel`): **Add iPhone Screen** (a browser's **Browser Page**, a watch's **Watch
 Face**). There is no way to choose another kind: the tab has one. A tab with no kind yet (a blank
 first page) shows no +.
 
 **Where a new page goes** (2026-11-04): right after the page someone is on, never at the end by default. Contents'
-**Add Page** (Add Logo Page, Add Screen, Add Photo Page) adds it after the page Contents marks as here;
+**Add Page** (Add Screen) adds it after the page Contents marks as here;
 the **+** beside a page adds it after that page; with no page here, after the last. The pages after it move along,
 their content with them (as a moved page's does), it wears the background of the page it follows, and the view goes
 to it; one edit, one undo. An agent's `add` keeps its own placement.
@@ -206,17 +185,14 @@ while there is room, else left), level with it, scrolling inside the window when
 phone it is a bottom sheet. The device is a wireframe page's shape, not its kind, so a tab of screens
 may hold phones, tablets and browsers together.
 
-A new logo page is the 1024 x 1024 artboard, a new wireframe page the device of the page it is like
-(or the device chosen), a new photo page its picture's size. Whatever its
-kind, a new page **carries over the background** of the page before it (the last page): its fill
-and pattern, a logo page taking the fill alone (it takes no pattern). It is the new page's own
+A new wireframe page is the device of the page it is like (or the device chosen). A new page **carries over the
+background** of the page before it (the last page): its fill and pattern. It is the new page's own
 from then on.
 
 **The tab's own New Page Background.** A tab may name the background every new page starts on
 (`Tab.newPageBackground`, set in [Tab Style](../011-theme/canvas-and-theme-dialog.md) "New Page Background"): a
 fill and a pattern, never a picture, or `{}` for the plain paper. With one, a new page (added, added like another, or
-the first page as its kind is chosen, unless it already wears one) starts on it rather than on the page before's, a
-logo page on its fill alone; a photo page takes none. Absent, the carry-over above. Read via `newPageBackgroundOf`
+the first page as its kind is chosen, unless it already wears one) starts on it rather than on the page before's. Absent, the carry-over above. Read via `newPageBackgroundOf`
 (`packages/design/src/tab-new-page-background.ts`); Apply to All is `pagesGivenNewPageBackground`
 (`pages-background-copy.ts`). It rides the tab like any tab setting, so no storage changes.
 
@@ -227,22 +203,11 @@ template.
 
 A tab with no pages stored starts with one page, its kind unchosen.
 
-**The first page's choice**: while a tab's only page is unchosen and empty, it offers the four kinds
-inside itself, for someone who may edit: a card centred on the page, held at one screen size,
-**What Is This Page For?** ("Choose now: every page of this tab will be this kind."), over four
-cards, two by two (`FirstPageChoice`, `page-kind-cards.tsx`):
-
-- **Logo**: "A square artboard for a logo, with guides and drawing tools."
-- **Wireframe**: "A screen to wireframe, framed as a phone, tablet, laptop or browser."
-- **Photo**: "A picture to edit: layers, brushes, adjustments and filters."
-- **3D Model**: "A model to 3D print, built from shapes and holes."
-
-**Logo** turns it into the artboard
-(`kind: 'logo'`), its logo layouts inviting; **Wireframe** turns
-the card to Choose a Device, and the device chosen turns it into that device's screen
-(`kind: 'wireframe'`, [Wireframe pages](wireframe-pages.md)); **Photo** turns it into an unstarted photo page
-(`kind: 'photo'`), its Start a Photo card showing ([Photo pages](../031-photo/photo-pages.md)); **3D Model** turns it into an empty
-plate (`kind: 'model'`, [Model pages](../032-model/model-pages.md)). One edit each. Anything put on the page first (a layout, an element) keeps it a blank page: the
+**The first page's choice**: while a tab's only page is unchosen and empty, it offers the wireframe inside itself,
+for someone who may edit: a card centred on the page, held at one screen size, **What Is This Page For?**, whose
+**Wireframe** card ("A page of the site, framed as a browser, laptop, tablet or phone.") turns to Choose a Device,
+and the device chosen turns the page into that device's screen (`kind: 'wireframe'`,
+[Wireframe pages](wireframe-pages.md); `FirstPageChoice`, `page-kind-cards.tsx`). One edit. Anything put on the page first (a layout, an element) keeps it a blank page: the
 offer goes while the page has content, and comes back if it is emptied while still unchosen. The
 empty page's layout invitation waits until the choice is made. Not offered in zen,
 nor on a second page (a page added from the + is of the tab's kind).
@@ -253,16 +218,13 @@ nor on a second page (a page added from the + is of the tab's kind).
   no room there, it opens under the cog. Screen-space, one size at any zoom; it scrolls when taller
   than the window.
 - Top to bottom: on every unlocked page, **Show Me** and **Help** (its kind's article), Show Me running the page kind's
-  track of the [Pages tour](pages-tour.md) on this page ([Logo pages](logo-pages.md) "Show Me" for a logo
-  page); the **name** field (placeholder `Page n`, or `Untitled page` while there is one
+  track of the [Pages tour](pages-tour.md) on this page; the **name** field (placeholder `Page n`, or `Untitled page` while there is one
   page; renamed on Enter, on leaving the field, or on closing the panel), then its tabs: **Page**
   alone on a blank page, **Device** alone on a wireframe page, with no tab switch (a wireframe page's Layout, Background and Tidy are the
-  buttons beside the cog, "Beside the cog" below); a logo page: **Background** and **Layouts**, its Layouts the logo layouts, [Logo pages](logo-pages.md)
-  "The page panel"; Page is there only while the page has a size or orientation to choose), then the action row (Split Into Pages on a Fit to Content page, Duplicate, Move left, Move right, Delete) as icon buttons
+  buttons beside the cog, "Beside the cog" below); Page is there only while the page has a size or orientation to choose), then the action row (Split Into Pages on a Fit to Content page, Duplicate, Move left, Move right, Delete) as icon buttons
   with tooltips. **Page** holds the **Size** tiles (each drawn to scale) and **Orientation**
   (Portrait / Landscape, absent for a page with no orientation); **Background** holds the
-  **Background** swatches and the **Pattern** tiles; a logo page's **Layouts** holds its layouts by
-  category. The cog opens it on its first tab; a logo page's layout invite opens it on Layouts. The tabs, and Portrait /
+  **Background** swatches and the **Pattern** tiles. The cog opens it on its first tab. The tabs, and Portrait /
   Landscape, are the shared
   segmented control, its highlight sliding between the choices.
 - **Hover previews**: hovering (or focusing) a background swatch or pattern paints it on the page
@@ -312,19 +274,11 @@ anything that named a deleted page can never find a new page under the old id.
 | Size id  | Label (portrait / landscape) | Short x long side (px) | For                       |
 | -------- | ---------------------------- | ---------------------- | ------------------------- |
 | `a4`     | A4                           | 794 x 1123             | A blank page, the default |
-| `logo`   | 1024 x 1024                  | 1024 x 1024            | Logo pages only           |
 | `device` | the device's name            | the device's frame     | Wireframe pages only      |
-| `photo`  | the picture's size           | its own (`fit`)        | Photo pages only          |
 | `fit`    | Fit to Content               | its own (`fit`)        | Content put onto a page   |
 
-- **Which sizes a page offers** depends on its kind (`pageSizesFor`): a blank page A4, a **logo**
-  page the `logo` size only and no Size section ([Logo pages](logo-pages.md)), a **wireframe** page
-  its device ([Wireframe pages](wireframe-pages.md)), a **photo** page its picture's size
-  ([Photo pages](../031-photo/photo-pages.md)).
-- **One picture in many sizes** (social posts, banners, covers) is a photo page's **Make Sizes…**
-  ([Photo pages](../031-photo/photo-pages.md) "Making sizes"): a new photo page for each format ticked, the
-  picture scaled to fill it and cropped about the centre, each page its own afterwards. No other page kind
-  offers social sizes: a logo page keeps its artboard and a wireframe page its device.
+- **Which sizes a page offers** depends on its kind (`pageSizesFor`): a blank page A4, a **wireframe** page
+  its device ([Wireframe pages](wireframe-pages.md)). No page offers social sizes: a wireframe page keeps its device.
 - A page is only ever given a size its kind offers; any other is refused. A page stored in a size
   livediagram had (US Letter, A3, Square, Post, Story) reads as A4.
 - **Fit to Content** (`fit`) is the page made around content that does not fit a paper size ("Into
@@ -338,8 +292,6 @@ anything that named a deleted page can never find a new page under the old id.
   - Its label is **Fit to Content**; its tile hint "Sized around the content it was made for".
 
 - A4 is at the CSS 96 px per inch; screen sizes are their own pixels.
-- A **square** page (the logo artboard) has no orientation: its panel shows no Portrait / Landscape
-  choice.
 - **Changing size or orientation re-fits the page's content**: everything on the page before the
   change stays on it. Content that still fits the new margin box keeps its size, re-centred (and
   nudged back inside the margins if it pokes out); content that no longer fits is scaled down as
@@ -351,20 +303,19 @@ anything that named a deleted page can never find a new page under the old id.
 - **A picked size is the size**: choosing a Text Size for an element that carries a `textScale`
   (a re-fitted shape or text, a Shift-resized text box) sets the size it draws at and drops the
   scale, so the readout and the drawn words agree again.
-- The page label reads `<name> · <size label> · <Portrait|Landscape> · <Logo|Wireframe|Photo>`
+- The page label reads `<name> · <size label> · <Portrait|Landscape> · Wireframe`
   (`pageLabel`), the name where the page has one. Only A4 adds the orientation (a turned device
-  says **Landscape**); a square and Fit to Content have none. The kind ends it where the size label
+  says **Landscape**); Fit to Content has none. The kind ends it where the size label
   does not already name it; a blank page has no kind to name.
 
 ## Backgrounds
 
-Logo and wireframe pages are painted the same way (a photo page is never painted), except that a logo
-page takes no pattern and no picture ([Logo pages](logo-pages.md) "A logo page"). The page panel's
+Wireframe and blank pages are painted the same way. The page panel's
 **Background** section sorts its fills into three **categories**, a row of tiles at its top read like the
 Pattern tiles: each a small sheet picturing what it makes (the page's own fill on its category's tile, else
 the theme's colour, a theme gradient, a sky over a meadow with a picture glyph), its name under it:
 **Solid**, **Gradient** and **Image** (the tab theme's own colours lead the first two, so no
-separate Theme category; a logo page shows Solid and Gradient only). It opens on the category of
+separate Theme category). It opens on the category of
 the page's current fill (any gradient's on Gradient, a picture's on Image, else Solid); moving
 between categories changes nothing on the page.
 
@@ -424,7 +375,7 @@ between categories changes nothing on the page.
 
 ### Re-inking
 
-When a page's fill changes (any page: blank, logo, wireframe), every colour of its
+When a page's fill changes (any page: blank or wireframe), every colour of its
 own on the page is measured against what it now sits on, and only a colour that falls under its
 **floor** is changed: lightened or darkened, keeping its hue, by the least amount that reaches its
 **target**, whichever way (lighter or darker) needs the smaller change. A colour that still reads
@@ -589,14 +540,13 @@ press sets it (`Tab · Changed · PageBackgroundAnimated`).
   seeds, so a page looks the same wherever it is opened.
 - **Legibility**: the moving parts are faint on a light colouring (70% strength) and lights on a
   dark one; what sits on the page is re-inked against the gradient as with any gradient.
-- Blank and logo pages offer no Animated category.
+- A blank page offers no Animated category.
 - **Share roles**: as any background, an Editor's alone.
 
 ### Image backgrounds
 
 A wireframe page can be painted with a picture:
-`PageFill` `{ kind: 'image', imageId, tone?, overlay?, position?, blur?, credit? }`. A logo page offers no
-Image category: a logo goes over other things, so its artboard stays a colour or the paper.
+`PageFill` `{ kind: 'image', imageId, tone?, overlay?, position?, blur?, credit? }`.
 
 - **The Image category**, while the page has no picture: a search field and its results (the image
   picker's Search, [Image search](../009-elements/image-search.md), three tiles across), under
@@ -687,13 +637,13 @@ content, name and lock stay its own. A set of pages often wears one background, 
 given in one go rather than page by page.
 
 - **Apply to All**: at the foot of a page's **Background** (the button beside its cog, and the page
-  panel's Background tab), **Apply to All Logo Pages** (**Wireframe Pages**, **Photo Pages** or
-  **Blank Pages** on the others, `kindPages`) gives
+  panel's Background tab), **Apply to All Wireframe Pages** (**Blank Pages** on a blank page,
+  `kindPages`) gives
   every other page of the same kind this page's background, under a line saying how many it reaches
   and that a locked one keeps its own. Shown only while there is another page of the kind. One edit, one undo, each page re-inked for
   its new fill ("Re-inking"). A notice says what it did: "Background applied to 35 wireframe pages.", adding
   "2 locked wireframe pages kept their own." when it skipped any. A locked page is skipped, never refused
-  whole; a logo page's pattern is never touched.
+  whole.
 - **The Format tool paints pages**: with the [Format
   tool](../008-canvas/canvas-and-palette.md#format-painter), a press on a page's paper (anywhere on
   the page but on an element) arms that page's background as the brush, and each press on another
@@ -703,8 +653,7 @@ given in one go rather than page by page.
   are an element's and do not narrow a page's paint. A press on the source page, an element pressed
   under a page brush, or a page pressed under an element's brush is a no-op that keeps the brush
   (as a shape's look onto an arrow is). Painting crosses kinds (a wireframe page's background onto a
-  blank page), except a picture onto a logo page ("A logo page takes no picture background.");
-  a locked target says so ("<Page> is locked. Unlock it to change its background.") and is left
+  blank page); a locked target says so ("<Page> is locked. Unlock it to change its background.") and is left
   as it is. A refused paint keeps a Paint once brush (only a paint empties it), and a brush whose
   page has gone (deleted, undone) empties as the page goes (`useDeadPageBrush`), so the next press, on a page or an element, works at once. A press off every
   page still ends the tool.
@@ -722,8 +671,8 @@ given in one go rather than page by page.
 (`PageTitleBar`, `../packages/workbench/src/components/canvas/PageTitleBar.tsx`, shared with
 livedocuments) rather than loose on the canvas: a white card, a hairline border and a soft shadow, its
 buttons 28 px tall, quiet until hovered and tinted while their popover is open or their tool is on.
-They come in groups, a short hairline between, read left to right: **how the page looks** (a logo
-page's Mirror and Guides, a photo page's controls, a device frame, Layout, Background), then **the
+They come in groups, a short hairline between, read left to right: **how the page looks** (a device
+frame, Layout, Background), then **the
 page itself** (its lock, then its cog), last at the corner. A group with nothing to show is left out
 with its hairline. The label beside it shows the page's name in the label's strong ink and the rest
 muted, so the name reads first. **The label wears the same card** (`PageLabelCard`,
@@ -747,8 +696,6 @@ simplified, each button a 44 px touch target and its icon alone but Appearance:
   Line, Align, Icon), each showing its value as its icon; a press closes Appearance and opens that row's choices in
   their own bottom sheet, named by the row's full name ([Quick Style bar](../008-canvas/quick-style-panel.md) "On a
   phone, in Appearance"). On a page with no looks of its own, Appearance holds those rows alone.
-- A logo page keeps **Mirror** and **Guides**, with **no Tidy**; a photo page keeps its Image, Select and Filter
-  menus (they are how a photo is edited).
 - **No lock button**: the page's cog sheet holds **Lock page** or **Unlock page** in its actions row instead, and a
   locked page's sheet says to unlock it there.
 - **No page label** above a page's top-left corner: its name is read in Contents and renamed in the cog sheet, and
@@ -762,20 +709,18 @@ choices open in a popover under the same button ([Quick Style bar](../008-canvas
 in Appearance too").
 
 **Named while there is room.** On a desktop the title bar's buttons (Layout, Background,
-the lock, a logo page's Mirror and Guides; Tidy is always its icon alone) name themselves beside their icons only while
+the lock; Tidy is always its icon alone) name themselves beside their icons only while
 the page is wide enough on screen to hold them named and still leave the label its least room
 (40 px); zoomed out further, they all drop to their icons (with their tooltips), as on a phone.
 
 A wireframe page's title bar holds a **Background** button before its lock and cog,
 the cog's size with a tooltip, for someone who may edit (an Editor; a Participant or Viewer sees
-no title-bar controls), as a logo page holds its Guides ([Logo pages](logo-pages.md) "Beside the
-cog"). It opens a popover anchored to it holding the **Background** and **Pattern** sections (its
+no title-bar controls). It opens a popover anchored to it holding the **Background** and **Pattern** sections (its
 panel has no Background tab: this is its one place), with the same hover previews; a press commits, one edit, and the
 popover stays open for another pick. Leaving the popover, or closing it (an outside press, Escape,
 the button again), drops any preview. It is tinted while its popover is open. On a desktop it
 names itself beside its icon (**Background**); a phone shows the icon alone. A locked page shows
-no Background button (its panel says it is locked). The page label truncates before it. Logo
-pages keep their background in the panel only. Opening it is tracked as
+no Background button (its panel says it is locked). The page label truncates before it. Opening it is tracked as
 `UI / Opened / PageBackgroundButton`.
 
 ### Tidy
@@ -815,8 +760,7 @@ size with a tooltip ("Tidy: align and space what is on this page"), its glyph a 
   turned (rotated) one or anything on a locked layer ([Layout cleanup](../008-canvas/layout-cleanup.md#locked-elements-stay-put)),
   which stays where it is and is kept clear of like any other block. Arrows pinned to what moves
   follow their ends; a free arrow end stays. Running it twice changes nothing the second time.
-- **Where it shows**: wireframe pages only (a logo page has its own Tidy for
-  drawn lines). A locked page shows no
+- **Where it shows**: wireframe pages only. A locked page shows no
   Tidy, like its Background.
 
 | Role        | Tidy                                                                                    |
@@ -829,18 +773,15 @@ Pressing it is tracked as `Tab / Aligned / PageTidyUp`.
 
 ## Layouts
 
-A **layout** is placed onto one page from its panel's **Layouts** tab, by category.
+A **layout** is placed onto one page from its title bar's **Layout** popover, by category.
 
 The title bar's Layout popover keeps to its layouts: an X closes it (on a phone the sheet closes
-by a swipe, with no X), and there is no Change Theme in it. Neither the popover nor the in-page
-Start From a Layout card restyles the tab; the dock's Theme button (Tab Style) does that, as it does
+by a swipe, with no X), and there is no Change Theme in it. The popover never restyles the tab; the dock's Theme button (Tab Style) does that, as it does
 in livedocuments.
 
 - **Which layouts a page offers** depends on its kind (`layoutCatalogueFor`,
-  `packages/templates/src/layout-catalogue.ts`): a logo page the logo layouts
-  ([Logo pages](logo-pages.md) "Logo layouts"), a wireframe page its device class's
-  ([Wireframe pages](wireframe-pages.md) "Wireframe layouts"), each by its own categories. A photo
-  page and a blank page have none, so they show no Layout button and no layout card.
+  `packages/templates/src/layout-catalogue.ts`): a wireframe page its device class's
+  ([Wireframe pages](wireframe-pages.md) "Wireframe layouts"), by its own categories. A blank page has none, so they show no Layout button and no layout card.
 - Each layout is a complete, editable starting point in the tab's theme: a layout is built without
   colours where it means the theme's, and placing it (in the editor or by an agent) fills each of those from the
   tab's built-in theme (`themedForTab`), keeping the colours it sets itself; on a dark page (a dark fill), from the
@@ -858,8 +799,7 @@ in livedocuments.
   content back.
 - **Content carries over** (`carryPageContent`): the words, pictures and figures a person put on
   the page move into the new layout's matching places, each taking its new place's position, size
-  and look, so changing a page's layout never means retyping it. The same holds on logo
-  pages (a wordmark's name carries into the next wordmark).
+  and look, so changing a page's layout never means retyping it.
   - **Only what was written carries.** Placeholder words from any layout ("Your big headline"), an
     empty image placeholder, or a chart, stat row or icon left as a layout made it, stay behind:
     switching between untouched layouts shows each one's own placeholders.
@@ -890,13 +830,12 @@ in livedocuments.
   the viewer's half and the tab's font. So the preview and the placed page cannot differ: a press on the layout being
   shown commits the very elements shown. It is a preview only: nothing is written and nothing enters the history;
   leaving the tiles (or closing the popover or panel) puts the page back. (The earlier preview drew its own picture
-  of the raw layout over the sheet, before the tab's theme was filled in, so a hovered logo or screen came out in
+  of the raw layout over the sheet, before the tab's theme was filled in, so a hovered screen came out in
   other colours than the one placed.)
 - **It draws the tile the pointer settles on**: a pointer sweeping across the tiles draws nothing until it rests on
   one for `LAYOUT_PREVIEW_SETTLE_MS` (70 ms); a tile reached by the keyboard is drawn on the next frame; at most one
   preview is drawn a frame, and putting the page back waits a frame, so focus moving tile to tile never flashes it.
-- **The layout gallery** is how every picker offers a page's layouts (the Layout popover, the empty
-  page's card, Choose a Layout's dialog, a logo page's Layouts tab), all of them at once (a
+- **The layout gallery** is how every picker offers a page's layouts (the Layout popover), all of them at once (a
   wireframe page's for its device class); a wireframe page's tiles stand at most 200 px tall, a
   phone's narrowing to fit:
   - Along the top, a **search** ("Search n layouts") and **Surprise Me**. The search narrows every
@@ -942,36 +881,10 @@ in livedocuments.
   Hovering a tile previews it on the page; pressing one places it (over anything there, at once)
   and closes the popover; closing it takes any preview away. Opening it is tracked as
   `UI / Opened / PageLayoutsButton`. A wireframe page's panel holds no Layouts tab: the button is its
-  one way in, besides an empty page's own card. A **logo** page keeps its Layouts tab, and its
-  empty artboard still invites them: a "Start From a Layout" button beside the cog, only while the
-  page is empty, opening the panel on Layouts, with its words while the title bar has room for
-  them beside its other buttons and the label, else just its icon, else hidden.
-- **An empty page offers its layouts**: while a logo page is empty (never a
-  wireframe page, whose screen stays clear), on a tab
-  the viewer can edit, a **Start From a Layout** card sits centred on the page, held at its screen
-  size whatever the zoom, as large as the page on screen leaves room for inside a 16 px margin (at
-  most 900 by 660 px): a header (a sparkles badge where the card is 520 px or wider, **Start From a
-  Layout**, "n logo layouts in your theme. Pick one, then make it yours." naming the page's kind,
-  and Hide; the card keeps to its layouts) over the layout gallery. Pressing a layout places it (the page is empty,
-  so at once, as one undo step); there is no hover preview here, since drawn over the page it
-  would cover the card's own tiles. The card goes as
-  soon as anything lands on the page, and **Hide** (in its corner), or Escape while anything in the card
-  has focus (its search, a chip, a tile), puts it away for that page until the tab is next opened (the keyboard
-  focus then lands on the canvas, never on the bare page); the title bar's Layout button still opens the layouts. It
-  never shows while the first page offers its kind, while the page's panel is open, while a palette tile is armed
-  (tap to drop or drag to draw: the page is where the element will land, so the card steps aside and comes back when
-  the tool is put down with the page still empty), in zen, or when the page is too small on
-  screen to hold it (less than 340 by 380 px inside its margin). There, a phone or a page zoomed out
-  small, the page shows a **Choose a Layout** invite in its middle instead (the shared
-  `EmptyPageInvite`, as livedocuments' Use a Layout: a soft white card with a brand tile holding the
-  layouts glyph, its name and "Start from a ready-made page" muted under it, held at its screen
-  size, rising in and lifting a little on hover), which opens the layout gallery on its own: a bottom
-  sheet on a phone, a centred dialog on a desktop, with the card's title and line in the [dialog hero
-  header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md), drawn as the gallery itself: a faint
-  grid fading toward the title, a sparkle for Surprise Me in the
-  bottom right, and, where the dialog is wide enough, frames tiled three by two, one selected in the accent with its
-  handles, bobbing twice (motion allowing); a layout's frame as the title mark. A press or Surprise Me
-  places the layout and closes it. Opening it is tracked as `UI / Opened / EmptyPageInvite`.
+  one way in.
+- **An empty page invites no layout**: a wireframe page's screen stays clear while it is empty; its layouts are the
+  title bar's Layout button's. (The in-page **Start From a Layout** card and the **Choose a Layout** invite were a
+  logo page's, cut with it: [Not in livesite](../002-project-scope/not-in-livesite.md).)
 - **Hover previews the layout on the page**: while a tile is hovered (or focused) the page shows
   that layout as it would land, drawn over the whole sheet in the page's background, and the
   page's own content is hidden meanwhile (left out of the page clip), so the two never mix. The
@@ -1069,9 +982,7 @@ Both show the same list:
   picture itself, as on the canvas, fetched from the image store with the same access the canvas
   has (an Editor's, or a share link's for a Participant or Viewer), once per picture and shared
   with the canvas's own copy. Only the rows drawn so far ask for theirs. Until a picture arrives,
-  or where it can't be read, its place shows the image placeholder (a page picture, its tone). A **photo page**
-  shows its picture, its preview ([Photo store](../031-photo/photo-store.md) "Previews") from the copy the canvas
-  shows unfocused photo pages with; until it has one, the checkerboard and a picture glyph.
+  or where it can't be read, its place shows the image placeholder (a page picture, its tone).
 - **A page's actions** (an Editor's), down the row's left, so the picture and its name keep the
   row's whole width:
   - **In the sidebar** the column beside the picture stacks, under the page's number, the **grip**
@@ -1124,7 +1035,7 @@ Both show the same list:
   control. Up, Down, Home and End move between the rows' buttons.
 - **Adding**: an Editor's footer is the canvas's + after the last page ("Adding a
   page"): a wide **Add Page** button, with the add icon, that adds another page like the last (its
-  tooltip names what it adds, **Add Logo Page**, **Add iPad Screen**: its kind and
+  tooltip names what it adds, **Add iPad Screen**: its kind and
   shape, a wireframe page's device and frame too), always of the tab's kind ("One kind a tab"); on a
   wireframe tab, beside it, a square button, **Add a Screen of Another Device**, opening Choose a
   Device beside it. A new page lands right after the page here ("Where a new page goes") (carrying the background), glides into view and the list scrolls to its new row, marked as here. At the page
@@ -1180,11 +1091,10 @@ lies on; one between pages is on none.
 
 ## Locking a page
 
-Any page, of every kind (logo, wireframe, photo, a blank page), can be **locked**, so it stays as it
+Any page, a wireframe or a blank page, can be **locked**, so it stays as it
 is while the rest of the tab is worked on.
 
-- **Where**: a padlock button in the page's title bar, before its cog (and the logo page's own
-  controls), for someone who may edit: **Lock page** while open, **Unlock page** (pressed, the
+- **Where**: a padlock button in the page's title bar, before its cog , for someone who may edit: **Lock page** while open, **Unlock page** (pressed, the
   padlock closed) while locked. Its label says **Locked** beside it on a desktop while locked.
   One edit, one undo, synced to everyone (the lock is the page's, not a person's).
   On a phone the bar has no padlock ("Beside the cog"): the cog sheet's actions row holds it instead.
@@ -1288,10 +1198,7 @@ is while the rest of the tab is worked on.
 
 The Export dialog exports **pages**, not the tab's content bounds.
 
-- **Formats**: **PDF**, **PNG** and **SVG**, plus **JSON** (the tab itself, a backup that imports back),
-  the **Logo Kit** while the tab has a logo page ([Logo pages](logo-pages.md) "Export") and **Photo**
-  (PNG, JPEG, WebP or PSD, or each layer as a file) while it has a photo page
-  ([Photo pages](../031-photo/photo-pages.md)). There is no GIF or Markdown export.
+- **Formats**: **PDF**, **PNG** and **SVG**, plus **JSON** (the tab itself, a backup that imports back). There is no GIF or Markdown export.
 - **Pages**: every format asks **All pages** or **One page** (a segmented control), and with One
   page, which page (each by its label). PDF starts on All pages; PNG and SVG start on One page,
   the page in view as the dialog opens (the first when none is): exporting the page being looked at
@@ -1308,15 +1215,13 @@ The Export dialog exports **pages**, not the tab's content bounds.
   label cannot be read.
 - Each page exports **exactly its sheet**: its size, its background (a picture embedded under its overlay) and pattern, and the elements on
   it clipped to its edges, as the canvas shows them. The surround is not exported. The plain paper
-  exports white (a logo page's is transparent in PNG and SVG, [Logo pages](logo-pages.md) "Export",
-  which also adds the Logo Kit format); elements are inked for the page's own surface. An element (an arrow by its
+  exports white; elements are inked for the page's own surface. An element (an arrow by its
   resolved ends) that reaches onto the page is drawn; the rest are left out of the file.
 - A PDF page is the page's size in print points (CSS px x 0.75: A4 is 595.5 x 842.25 pt).
 - The Background Pattern option is not offered: a page is its own background.
 - There is no Hidden layers option (retired with the Layers panel, [Layers](../006-design/layers.md) "Retired: the
   Layers panel"): a hidden layer's elements stay out of the export as they stay off its canvas.
-- The preview is the download: a logo page's PNG and SVG preview show its see-through paper over a
-  checkerboard, as the Logo Kit's preview does.
+- The preview is the download.
 
 ## Import
 
@@ -1330,16 +1235,12 @@ to the page someone is on ([SVG import](../020-import-export/svg-import.md)).
 `PageBackgroundPainted` (the Format tool, page onto page), `PageRenamed`, `PageDuplicated`, `PageMoved`, `PageLayout`,
 `PageLayoutSurprise` (the layout gallery's Surprise Me), `PageLocked`, `PageUnlocked`,
 `PageFitToContent` (content put onto a page on opening), `PagesLaidOut` (Split Into Pages),
-`LogoPageAdded`, `WireframePageAdded` and `PhotoPageAdded` (each kind's add), `PageKindLogo` /
-`PageKindWireframe` / `PageKindPhoto` (the first page's own choice);
+`WireframePageAdded` (a page added), `PageKindWireframe` (the first page's own choice);
 `Design · Exported · PagesPNG / PagesSVG / PagesPDF` (one page) and
 `PagesPNGPages / PagesSVGPages / PagesPDFPages` (all pages);
 `UI · Used · PageSwipe` (a short pan or a flick
 turning to the neighbouring page, never the snap itself); `Tab · Aligned · PageTidyUp` (a wireframe
-page's Tidy); `UI · Closed · EmptyPageLayouts` (the in-page
-**Start From a Layout** card's Hide); `UI · Opened · EmptyPageInvite` (Choose a Layout, where the
-card has no room). Never a colour, name or layout content.
-A logo page's own events are in [Logo pages](logo-pages.md) "Telemetry".
+page's Tidy); Never a colour, name or layout content.
 
 ## Into pages
 
@@ -1351,7 +1252,7 @@ onto a page made to fit it instead.
   - **No pages stored**, and content that does **not fit inside the first page**: one page is
     made **around all of the content, where it is**. The row anchor (`rowAt`) is the content's
     centre, so the page sits over the content and nothing moves.
-  - **Pages stored**, none of them made anything of (no logo or wireframe page, no name, no
+  - **Pages stored**, none of them made anything of (no wireframe page, no name, no
     background, no lock), and **no element on any page**: the stored pages are replaced by one
     page made around the content, as above. Pages someone has set up are kept, the content left
     in the surround.
@@ -1397,8 +1298,6 @@ livesite has no slides: a tab's pages are not a deck and are not presented
 
 ## Chrome
 
-- **Photo button**: while a photo page is in focus, a **Photo** button joins the same frame right after Contents and
-  opens the Photo panel as a popover above it ([Photo pages](../031-photo/photo-pages.md) "The Photo panel").
 - **No Layers**: there is no Layers button or panel (a page is arranged by its pages, not layers; the panel was
   removed on 8 November 2026, [Layers](../006-design/layers.md) "Retired: the Layers panel"); a tab's stored
   layers are left untouched and keep shaping the canvas.

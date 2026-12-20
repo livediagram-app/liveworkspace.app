@@ -60,15 +60,15 @@ themes alike. Three faces once in the catalogue did not, and were replaced by a 
 ## The display library
 
 The eleven are tuned for labels at 12 to 14 px, which is right for wireframes and wrong for a wordmark set at 60 px,
-where a display face is the point. So logo pages add a second closed list, the **display library**
+where a display face is the point. So livesite adds a second closed list, the **display library**
 (`DISPLAY_FONTS` in `packages/design/src/display-fonts.ts`): 90 Google Fonts families, each under the SIL Open
 Font License (OFL), none of them one of the eleven, in four categories (`sans`, `serif`, `script`, `decorative`).
 Each entry has the same shape as the eleven's (id, label, kind, CSS stack, Google family spec) plus its category;
 it loads the weights it has of 400, 500 and 700 (a one-weight face loads its one).
 
-- **Where it is offered**: a text element on a logo page ([Logo pages](../007-editor/logo-pages.md) "Display
-  faces"). Every other page kind, the tab's Text style and every other product keep the eleven alone; the other
-  products never see the library at all, since it lives in livesite's design package.
+- **Where it is offered**: every text element, on any page ([Type and shape tools](../009-elements/type-and-shape-tools.md)
+  "Display faces"), for headings and wordmarks. The tab's Text style and every other product keep the eleven alone;
+  the other products never see the library at all, since it lives in livesite's design package.
 - **One resolver**: livesite's `resolveFontStack`, `fontIdsUsed` and `googleFontsHref` (in
   `packages/design/src/fonts.ts`, over the shared eleven in `../packages/model-core/src/fonts.ts`) read both lists,
   so the canvas, every export and the previews paint a display face exactly as they paint one of the eleven, and an
@@ -227,9 +227,6 @@ SVG / PDF paint the same typeface the canvas does, never the UI sans.
   of the Google stylesheet for the used families only. A browser opening that
   file gets the real faces; an offline vector editor gets the stack's system
   fallback.
-- **The Logo Kit outlines instead** ([Logo pages](../007-editor/logo-pages.md) "Outlined text"): its `logo.svg`
-  draws text as letter outlines read from the same embedded faces, since vector editors ignore `@font-face`. Every
-  other SVG keeps live text.
 - **Where the page has the faces, the SVG declares nothing.** A caller that draws the SVG inside the page (the
   Prototype player's screens) sets `fontsFromPage`, so the markup carries no `@import` and the stylesheet is not
   requested a second time.

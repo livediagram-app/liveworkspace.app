@@ -17,6 +17,15 @@ it kept and why, so nobody puts a cut feature back by accident and nobody cuts a
   are image elements, with crop, masks and greyscale (009-elements/picture-crop-and-mask.md).
 - **3D model pages.** The model engine (`packages/model-engine`): the build plate, shapes, holes and fixings, the
   print estimate, 3MF and STL export, the 3D viewport and Model AI (the `/api/model-ai` route).
+- **The logo page's tools.** Construction guides and their snapping, Mirror While Drawing and Mirror Copy, Combine
+  (Unite, Subtract, Intersect and Exclude), Tidy and the Edit Points it gave a hand-drawn stroke, the Logo palette
+  with its Draw category (the Pen, the pencils, the markers and the Fill tool) and the Pencil and Shape Pen
+  keys (P, 7 and 6), the Start From a Layout card on an
+  empty page, and the Logo Kit's outlined text. Wordmark type and the display faces stay, for every text element
+  ([Type and shape tools](../009-elements/type-and-shape-tools.md)); a path of several contours still edits, as an
+  imported SVG makes one.
+- **Photo and model collaboration.** Photo presence, the `photo` and `model` room ops, the zoom ceiling a photo raised
+  and its Alt-wheel zoom.
 - **App wireframe templates.** The phone, tablet and watch app flows (mobile app, dashboard, social, delivery, travel,
   ride, music, onboarding, project tool, team inbox, video, fitness watch, watch music, account settings, class
   booking). A site's templates are whole websites; a page at Tablet or Phone is a breakpoint of the same site, not a
@@ -24,7 +33,7 @@ it kept and why, so nobody puts a cut feature back by accident and nobody cuts a
 - **The watch blank.** A site has three breakpoints, Desktop, Tablet and Phone, plus a laptop frame for a desktop
   page shown narrower, so Start With offers no watch page. The watch frame stays in the page model
   (`packages/design/src/wireframe-device.ts`) only because the shared layout catalogue names it.
-- **Their surface everywhere else.** The specs (031-photo, 032-model, 007-editor/logo-pages.md), tours,
+- **Their surface everywhere else.** The photo, 3D model and logo page specs, tours,
   start cards, palette categories, settings, e2e specs, agent verbs, MCP and CLI descriptions, page kinds in the edit
   operations (`PageKind` is `'wireframe'` alone) and the marketing site's logo, photo and model scenes, art, FAQ
   answers and template copy.

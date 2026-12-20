@@ -49,11 +49,10 @@ under the pointer as a category is switched.
   Stack sits in Components and the Timeline and Table in Data and Concepts.
 - **The bars**, by page kind (`palette-layouts.ts`):
 
-  | Page kind                      | Bar                                                        |
-  | ------------------------------ | ---------------------------------------------------------- |
-  | Design (a blank page, a photo) | Shapes, Write · Concepts, Components · Icons, Media · Data |
-  | Wireframe                      | Components, Elements · Shapes, Write · Icons, Media · Data |
-  | Logo                           | Draw, Shapes, Write, Icons, Media                          |
+  | Page kind             | Bar                                                        |
+  | --------------------- | ---------------------------------------------------------- |
+  | Design (a blank page) | Shapes, Write · Concepts, Components · Icons, Media · Data |
+  | Wireframe             | Components, Elements · Shapes, Write · Icons, Media · Data |
 
 - **Names fit or go.** The bar shows its names while the strip, named, fits the room the centred strip may take
   (the editor's width less the top-left menu card, measured, on both sides); otherwise the glyphs alone
@@ -143,7 +142,7 @@ scrolling when long:
 
 ### A tile's side panel
 
-A tile with presets (Card, Badge: [Card presets](../009-elements/card.md)) or a logo page's Fill tool
+A tile with presets (Card, Badge: [Card presets](../009-elements/card.md)) or the Fill tool where a palette has it
 (its colour, [Drawing tools](../023-draw-mode/drawing-tools.md) "The Fill tool") opens a **side panel**: a
 second popover beside the flyout, lined up with the tile, so the flyout stays open behind it as a submenu's parent
 does. It opens on the side of the tile's own column (a right-column tile to the flyout's right, a left-column one
@@ -185,7 +184,7 @@ A strip shows one category at a time, so finding an element means knowing which 
 - **What it searches:** the element **tiles** the palette on screen offers, the page kind's layout
   ([Pages mode](pages-mode.md) "The palette's kind"), each once however many categories hold it: the same
   `paletteOffer` the Search panel's Add to canvas reads ([Canvas and palette](../008-canvas/canvas-and-palette.md)
-  "Search panel"), so a logo page's Search finds its Draw tools and no charts. **Icons, Tech, Brands and Stickers** are searched
+  "Search panel"), so Search never finds a tile the palette on screen does not offer. **Icons, Tech, Brands and Stickers** are searched
   too wherever the palette offers Icons (every page kind, all four sides), entry by entry, as their categories' own tiles
   (`palette-dynamic-tiles`, `palette-catalogue-search`): each catalogue at most **15** best matches (five rows; its
   category has the rest, with its browse), merged with the element tiles by how well the name matches (exact,
@@ -237,11 +236,6 @@ a fifth of a tile each: a category that fits whole with them shows them; one who
 without them drops them before any tile; one that overflows shows as many tiles as fit with their
 dividers between them, so a divider costs a tile only when the strip's spare part-tile can't hold
 it.
-
-**A photo page in focus** swaps the strip's middle: for someone who may edit it, the categories, their tiles and
-More give way to the photo tools ([Photo pages](../031-photo/photo-pages.md) "The photo tools"), the selection
-mode picker first and Search last as ever; a Participant keeps their strip with the Eyedropper and the colours at its
-end. Picking a selection mode puts the photo tool down. Focus leaving the page brings the category back.
 
 The chosen category lasts the page load: the strip is hidden rather than
 unmounted while zen or the welcome flow hides the chrome. Nothing is stored,

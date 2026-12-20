@@ -11,7 +11,7 @@ Three ways to shape the picture an [image element](images.md) shows, without cha
 
 ## Why
 
-Logo and wireframe pages lean on pictures: a team photo cut to a circle on an About screen, a product shot cropped to
+A site's pages lean on pictures: a team photo cut to a circle on an About screen, a product shot cropped to
 its subject in a hero, a mark's quiet grey version beside its colour one. Without a crop the box shows the whole
 picture (or covers and crops it about its centre); the person had to crop the file in another app and upload it
 again. A mask turns a rectangle into the shape the screen wants without a separate shape element on top. livedocuments
@@ -58,8 +58,6 @@ Every reader drops a value it does not know: a crop out of range, a mask not in 
 - **The placeholder** (no picture yet) is round under a Circle mask, as an avatar's is, and keeps its rectangle under
   the other masks, so its dashed outline and Select Image button stay whole; the mask cuts the picture once there is
   one.
-- **Photo pages** keep their own layers ([Photo layers](../031-photo/photo-layers.md)); an image element there is
-  cropped and masked as on any page.
 
 ## Cropping in the editor
 
