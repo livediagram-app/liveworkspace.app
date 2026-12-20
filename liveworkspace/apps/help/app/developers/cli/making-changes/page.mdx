@@ -237,7 +237,7 @@ livedesign folder create Brands                              # a folder in My Wo
 
 ```bash
 livesite site create "Shop" -f home.json                          # from an elements file
-livesite site create "Bakery site" --template wireframe-website
+livesite site create "Bakery site" --template bakery             # a whole site from a site template
 livesite site rename "Bakery site" "Crumb & Co"
 livesite site share "Crumb & Co" --role edit --expiry week
 livesite tab add "Crumb & Co" Details -f detail.json             # a new tab, empty, from a file or --template
@@ -315,7 +315,7 @@ livedesign tab style "Coffee app" --theme forest --font lora       # every tab
 <AppNote app="livesite">
 
 ```bash
-livesite site create "Bakery site" --template wireframe-website -f extra.json --theme forest --finish sketch
+livesite site create "Bakery site" --template bakery --theme forest --finish sketch
 livesite site create "Harbour Studio" --tabs tabs.json           # up to 20 tabs from one JSON list
 livesite tab add "Bakery site" Checkout -f checkout.json --layout preserve
 livesite tab style "Bakery site" --theme forest --font lora       # every tab
@@ -323,9 +323,15 @@ livesite tab style "Bakery site" --theme forest --font lora       # every tab
 
 </AppNote>
 
-<ForApps app="livedesign,livesite">
+<ForApps app="livedesign">
 
 `design create` takes `-f` and `--template` together (the elements are added onto the template), or `--tabs <file>` for up to 20 tabs from a JSON list; its `--theme` and `--finish` win over the file's. `tab add` takes `--layout auto` or `preserve`.
+
+</ForApps>
+
+<ForApps app="livesite">
+
+`site create` takes `-f` (elements) or `--template`, not both: a template makes a whole site, a site template's id (`bakery`, `saas`) or an older template name, which makes the closest site. It also takes `--tabs <file>` for up to 20 tabs from a JSON list; its `--theme` and `--finish` win over the file's. `tab add` takes `--layout auto` or `preserve`.
 
 </ForApps>
 
