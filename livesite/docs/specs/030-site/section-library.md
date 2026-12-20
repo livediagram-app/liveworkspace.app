@@ -18,13 +18,63 @@ with sample content, and inserting one opens Connect Content for it
 
 ## Variants
 
-Every kind has at least three (`SECTION_VARIANTS`, 48 or more in all), and is being brought to **at least six**
-genuinely distinct layouts (Thomas, 2026-12-20: "Each sub category or category in the palette should have at LEAST 6
-impressive options, no less"). **Stats** has six: Big Numbers, Cards, With Intro, **Accent Band** (the numbers in
-the display style on an accent band, words in its ink), **Ledger** (each number on its own ruled line with its label
-beside it, stacked under it on a phone) and **Spotlight** (the first number leading on a card of its own in the
-display style, the rest beside it on their rules). The rest of the kinds follow (the count per kind is in the
-round's report and the build plan). each with a one-line **blurb** saying how it
+Every kind has **at least six** genuinely distinct layouts (`SECTION_VARIANTS`, 90 or more across the fifteen
+kinds; Thomas, 2026-12-20: "Each sub category or category in the palette should have at LEAST 6 impressive options, no
+less"). Distinct means a different structure (a split, a bento, stacked cards, a ruled list, an editorial run, an
+asymmetric lead), never the same structure in other colours. Each kind's, in its gallery's order (the ones added for
+the floor described):
+
+- **Hero**: Split, Centred, Statement, Panel, **Editorial** (the headline across the page, a rule, then the words
+  beside a wide picture) and **Cover** (a wide picture first, the headline and the words in a row under it).
+- **Header**: Classic, Centred, Bar, **Centred Links** (the brand at the left, the links at the page's true centre, a
+  button at the right; from Tablet the links fold into their menu at the right and the button steps out, its page
+  being in the menu), **Floating Pill** (brand, links and button on a rounded bar in the surface colour) and **Two
+  Rows** (the brand and a button over a full row of links under a rule; the links keep their line until a phone,
+  where the bar folds back into the brand and the menu).
+- **Features**: Icon Grid, Side List, Alternating, Cards, **Bento** (tiles of mixed widths in pairs, the wide one
+  changing sides row by row and holding a picture; each tile's icon at its head, its words at its foot) and **Steps**
+  (numbered accent discs joined by a rule, left to right; one under another on a phone).
+- **Text**: Prose, Split, With Image, Pull Quote, **Statement** (a small heading beside the words set at Heading 3,
+  a small round portrait beside the buttons) and **Letter** (the words on a sheet of the page's colour laid on a
+  tinted band, signed with a small round portrait).
+- **Gallery**: Grid, Mosaic, Strip, **Lead Picture** (one square picture beside four small, two by two; the rest in
+  rows of three under them, one alone running the full width), **Story** (each picture beside its large number and
+  caption, sides turning) and **Framed** (each picture in a mount of the surface colour, three across, two on a phone).
+- **Work**: Grid, Index Rows, Feature, Swipe Row, **Case Studies** (each project a large picture beside its meta,
+  title and story, sides turning) and **Showcase** (projects one under another, each picture the full width, its
+  title beside its line).
+- **Team**: Portraits, List, Cards, **Circles** (round portraits, the names centred under them), **Side Intro** (the
+  intro at the left, portraits two across beside it) and **Lead and List** (one person large, the rest as ruled rows
+  with small round portraits, level with the lead's name).
+- **FAQ**: Side Intro, Two Columns, Centred, **Numbered** (each question numbered large on its own ruled line),
+  **Tiles** (the questions in tiles with a speech mark, two or three across) and **Accent Panel** (the intro on an
+  accent panel, the answers beside it).
+- **Testimonials**: Cards, Big Quote, Columns, **Spotlight** (the first quote large on an accent card, the rest on
+  cards beside it), **Centred** (one quote centred and large, its portrait and name under it) and **Rows** (each
+  quote on a ruled line, its author to the left).
+- **Logos**: Row, Grid, Band, **Badges** (the names in outlined pills, centred), **Ruled List** (a heading beside the
+  names in two ruled columns) and **Big Names** (the names set large in a centred run, every other one quieter).
+- **Stats**: Big Numbers, Cards, With Intro, **Accent Band** (the numbers in the display style on an accent band,
+  words in its ink), **Ledger** (each number on its own ruled line with its label beside it, stacked under it on a
+  phone) and **Spotlight** (the first number leading on a card of its own in the display style, the rest beside it on
+  their rules).
+- **Pricing**: Cards, Rows, Split, **Highlighted** (the plans as outlined rows, the one most choose opened up on an
+  accent card, its points beside its price), **Ruled Columns** (open columns under a rule, each price in the display
+  style, the chosen plan's rule in the accent) and **Price List** (a menu: each plan's name and price on a rule, its
+  points ticked under it; one column, two from four plans).
+- **Call to Action**: Accent Band, Centred, With Image, **Big Type** (the ask in the display style, a rule, then the
+  words and the buttons), **Inset Card** (a card in the text colour held inside the page, centred) and **Slim Bar** (a
+  sparkle disc, a short line and the buttons in one slim tinted strip).
+- **Contact**: Details and Form, Form, Details, **Accent Panel** (the intro and the details on an accent panel joined
+  to the form), **With Picture** (a tall picture beside the intro, the form and the details; the picture steps out
+  from Tablet) and **Directory** (each way to reach you on its own ruled line, its value set large; no form).
+- **Footer**: Simple, Columns, Big Name, **Centred** (the brand, its line, the columns and the small print all
+  centred), **Statement** (the site's line set large beside the columns, the name and the small print under a rule)
+  and **Accent Card** (the footer on an accent card inset from the page's edges).
+
+A layout's numbers (a step's, a story picture's, a question's) and its marks are drawn by the layout, not content: a
+swap carries the words, never them. Each layout has its own glyph on its card (`kind-icons.tsx`) and a one-line
+**blurb** saying how it
 lays its content out ("Three to six points in a grid, each with an icon."), shown on its card; a blurb is one
 sentence of at most 60 characters. A variant is a builder: content in, a section
 tree out (`SectionVariant.build`), an auto-layout tree whose colours are theme tokens and whose sizes are text styles
@@ -37,8 +87,10 @@ navigation's links on one line, and its button's words on one line, with room be
 template's words (`apps/live/e2e/site-header-fit.spec.ts`). The Classic and Bar headers put the brand, the
 navigation and a button in one row: their navigation folds into its menu from Tablet ([The site model](site-model.md)
 "Responsive with no work"), and their button is hidden at Phone (an override the Design panel shows), since its page
-is in the menu and the brand needs the row. Centred puts the navigation under the brand, so it keeps its links at
-Tablet.
+is in the menu and the brand needs the row. Floating Pill does the same on its rounded bar. Centred Links folds its
+navigation into the menu from Tablet too, and hides its button from Tablet, since the brand takes the row's room
+there. Centred and Two Rows put the navigation on a line of its own, so they keep their links at Tablet; on a phone
+Two Rows folds back into one row, the brand and the menu.
 
 ## Content
 
