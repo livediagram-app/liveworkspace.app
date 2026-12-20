@@ -10,7 +10,7 @@ Work Tracker 1710 is the card it comes from.
 - A **Site** is the item: one per website, in the Explorer like any app's item, with a name, an owner (a person or a
   team), share links and a Trash ([Domain language](../003-system-architecture/domain-language.md)).
 - A site's **pages** are its routes. Each is a wireframe page on the canvas, laid out at three **breakpoints**,
-  Desktop 1280, Tablet 834 and Phone 390, side by side. A page is edited in place, at any breakpoint.
+  Desktop 1280, Tablet 834 and Phone 402, side by side. A page is edited in place, at any breakpoint.
 - **Breakpoint overrides**: a style set at a larger breakpoint cascades to the smaller ones; set at a smaller one, it
   overrides there and below, and a dot marks it. Clearing it returns to the cascade.
 - **Sections** are a page's horizontal bands. The **Section Library** holds the kinds (Hero, Work, Text, Gallery,

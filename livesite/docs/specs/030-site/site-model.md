@@ -64,7 +64,9 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 
 ## Breakpoints and overrides
 
-- Three breakpoints, **Desktop 1280**, **Tablet 834** and **Phone 390**. A node's `props` are its Desktop values;
+- Three breakpoints, **Desktop 1280**, **Tablet 834** and **Phone 402**. Phone is the width of the most popular
+  phone: iPhone 17, 402 x 874 CSS px (Counterpoint, best-selling phone in Q1 and Q2 2026); it was 390 (iPhone 16
+  led 2025). A 402 px page is well under Phone's 640 px query, so it gets the phone layout. A node's `props` are its Desktop values;
   `overrides.tablet` and `overrides.phone` hold only what differs.
 - **The cascade**: Tablet reads Desktop then its own overrides; Phone reads Desktop, then Tablet's, then its own
   (`resolveProps(node, breakpoint)`). A value set at Tablet therefore also holds at Phone unless Phone overrides it.

@@ -16,7 +16,7 @@ platform's shared names (an OpenAPI document, `@liveworkspace/api-schema/documen
 | **route**             | A page's path on the published site; `*` marks a page made once per connected item (`/journal/*`)        | URL, slug (a slug is one part)       |
 | **section**           | One horizontal band of a page, of a kind from the Section Library (Hero, Work, Text, Gallery, Team, ...) | block, row, module                   |
 | **component**         | A reusable part placed on many pages and changed in one place (a header, a footer, a card)               | symbol, widget, partial              |
-| **breakpoint**        | One of the three widths a page is laid out at: Desktop 1280, Tablet 834, Phone 390                       | device, viewport, screen size        |
+| **breakpoint**        | One of the three widths a page is laid out at: Desktop 1280, Tablet 834, Phone 402                       | device, viewport, screen size        |
 | **override**          | A style set at a smaller breakpoint than the one it cascades from, marked with a dot                     | variant, responsive style            |
 | **Theme**             | The site's type pairing, contrast scale, palette, shape and motion, edited in Theme Studio               | skin, template, style kit            |
 | **connected content** | A section or route filled from another app's item (an article, a knowledgebase page, a form, a design)   | embed (an embed is an element), feed |

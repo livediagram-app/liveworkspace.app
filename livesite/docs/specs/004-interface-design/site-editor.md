@@ -9,7 +9,7 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 ## The canvas
 
 - A site's **pages** are on the canvas, one row per page in the Pages panel's order, each row the page drawn at the
-  three **breakpoints** side by side: Desktop 1280, Tablet 834 and Phone 390, left to right, top aligned, 120 apart,
+  three **breakpoints** side by side: Desktop 1280, Tablet 834 and Phone 402, left to right, top aligned, 120 apart,
   with the page's title and route over the row and the breakpoint's name and width over each frame. **Show Tablet**
   in the toolbar hides or shows the middle frame.
 - Each frame is a live render of the page: the same HTML and CSS the published site gets

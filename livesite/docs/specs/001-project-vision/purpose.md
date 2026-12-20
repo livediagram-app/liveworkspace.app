@@ -24,7 +24,7 @@ for it.
 
 A multiplayer site builder in the browser. A **Site** holds its **pages**, one per **route** (`/`, `/menu`,
 `/journal/*`). Each page is a wireframe page on the canvas, shown side by side at three **breakpoints** (Desktop 1280,
-Tablet 834, Phone 390), built from **sections** and the components a team already keeps, and edited in place
+Tablet 834, Phone 402), built from **sections** and the components a team already keeps, and edited in place
 ([Domain language](../003-system-architecture/domain-language.md),
 [Site editor](../004-interface-design/site-editor.md)). A **Theme** gives the whole site its type, colour, shape and
 motion. **Connected content** fills sections from the other apps. **Publish** puts the site on the open web at a free
