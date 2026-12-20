@@ -227,6 +227,10 @@ Everything each app's own MCP serves reaches the person through the one MCP, for
 - **Interactive views.** A tool that links an app's view keeps its `_meta`, so with `?tools=all` a host with MCP
   Apps shows the view beside the result. Through the core verbs, which serve every app, the result's picture shows
   instead, as in a host without MCP Apps.
+- **A tool an app retired is refused in the app's words.** When an app removes a tool (livesite's tab tools, since a
+  site is one tab), a call to it, by its own name or through the core verbs, gets an error result with the app's own
+  refusal, old tool names rewritten (`liveworkspace/apps/mcp/src/retired-tools.ts`), before the app is reached. A name
+  no app ever had still gets "No tool named".
 
 ## Sign-in and per-app consent
 
