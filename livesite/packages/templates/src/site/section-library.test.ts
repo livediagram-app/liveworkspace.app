@@ -27,12 +27,11 @@ const colours = (root: SiteNode) => {
 };
 
 describe('the section library', () => {
-  it('has at least three variants for every kind, 48 in all, with unique ids', () => {
+  it('has at least six variants for every kind, 90 in all, with unique ids', () => {
+    // Thomas, 2026-12-20: at least six impressive layouts a kind, no less.
     for (const k of LIBRARY_KINDS)
-      expect(variantsOf(k.kind).length, k.kind).toBeGreaterThanOrEqual(3);
-    expect(SECTION_VARIANTS.length).toBeGreaterThanOrEqual(48);
-    // Stats is the first kind brought to six (Thomas, 2026-12-20: at least six layouts a kind).
-    expect(variantsOf('stats')).toHaveLength(6);
+      expect(variantsOf(k.kind).length, k.kind).toBeGreaterThanOrEqual(6);
+    expect(SECTION_VARIANTS.length).toBeGreaterThanOrEqual(90);
     expect(new Set(SECTION_VARIANTS.map((v) => v.id)).size).toBe(SECTION_VARIANTS.length);
     for (const v of SECTION_VARIANTS) expect(v.id.startsWith(`${v.kind}.`)).toBe(true);
   });
