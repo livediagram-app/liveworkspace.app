@@ -12,6 +12,7 @@
     "./template-flow-data": "./src/template-flow-data.ts",
     "./welcome.json": "./welcome.json",
     "./site": "./src/site/index.ts",
+    "./site/link": "./src/site/link.ts",
     "./site/describe": "./src/site/describe/index.ts"
   },
   "scripts": {

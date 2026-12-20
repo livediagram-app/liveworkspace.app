@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { templateCreateHref } from '@livesite/templates';
+import { SITE_TEMPLATES, siteTemplateCreateHref } from '@livesite/templates/site';
 import {
   choosePlacementAgainUrl,
   newDesignKind,
   newDesignQuery,
+  newDesignSiteTemplate,
   newDesignStartsBlank,
   placementParamsFromSearch,
   SEARCH_PRESET_MAX,
@@ -98,5 +100,31 @@ describe('placementParamsFromSearch', () => {
     expect(placementParamsFromSearch('')).toEqual({});
     expect(placementParamsFromSearch('?blank=1')).toEqual({});
     expect(placementParamsFromSearch('?folder=&team=')).toEqual({});
+  });
+});
+
+describe('newDesignSiteTemplate (docs/specs/007-editor/new-design-route.md)', () => {
+  it('reads the site template a ?template=<id> names, from the link the marketing site builds', () => {
+    for (const t of SITE_TEMPLATES) {
+      expect(newDesignSiteTemplate(siteTemplateCreateHref(t.id).slice('/new'.length))?.id).toBe(
+        t.id,
+      );
+      // It is no template kind, so the kind reader leaves it to this one.
+      expect(newDesignKind(`?template=${t.id}`)).toBeNull();
+    }
+    expect(newDesignSiteTemplate('?via=Template.Use&template=bakery')?.name).toBe(
+      'Harbour & Hearth',
+    );
+  });
+
+  it('is none for a kind, an unknown id or no template', () => {
+    expect(newDesignSiteTemplate('?template=wireframe-website')).toBeNull();
+    expect(newDesignSiteTemplate('?template=nope')).toBeNull();
+    expect(newDesignSiteTemplate('')).toBeNull();
+  });
+
+  it('gives way to a blank asked for', () => {
+    expect(newDesignSiteTemplate('?template=bakery&blank=1')).toBeNull();
+    expect(newDesignSiteTemplate('?template=bakery&start=blank')).toBeNull();
   });
 });

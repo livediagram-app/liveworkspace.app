@@ -1,4 +1,5 @@
 import { templateKindOf, type TemplateKind } from '@livesite/templates';
+import { siteTemplate, type SiteTemplate } from '@livesite/templates/site';
 
 // What a /new URL asks for (docs/specs/007-editor/new-design-route.md): `/new` makes a design at once and opens it
 // on its start, where the templates are; `?blank=1` makes a blank one with its start closed; `?template=<kind>` (built
@@ -12,6 +13,14 @@ export function newDesignKind(search: string): TemplateKind | null {
   const params = new URLSearchParams(search);
   if (params.has('blank')) return 'blank';
   return templateKindOf(params.get('template'));
+}
+
+// `?template=<id>` naming a site template (docs/specs/007-editor/new-design-route.md "What `/new` makes"): the site it
+// makes, already built, so the design opens on it with no Start a Site. The marketing site's Use this template, hero and
+// feature pages link here. A blank asked for wins, as it does over a template kind.
+export function newDesignSiteTemplate(search: string): SiteTemplate | null {
+  if (newDesignStartsBlank(search)) return null;
+  return siteTemplate(new URLSearchParams(search).get('template') ?? '') ?? null;
 }
 
 // `?start=blank` (docs/specs/007-editor/new-design-route.md "Start Blank"): the public sites' Start Blank links. The

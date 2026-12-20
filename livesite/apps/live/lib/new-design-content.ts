@@ -22,16 +22,22 @@ type NewDesignContent = {
 // Every new design's first tab is decided (its fork start never shows: livesite's start is Start a Site, which offers
 // itself on any tab with no site). `blankSite` (Start Blank: `?blank=1`, `?start=blank`) puts the Blank Site on the
 // first tab, the same site Start a Site's Blank Site makes, so whoever asked for a blank opens on an empty site and is
-// shown no templates (new-design-route.md "Start Blank").
+// shown no templates (new-design-route.md "Start Blank"). `siteTemplateId` (`?template=<site id>`) puts that site
+// template's site there, built as Start a Site's From a Template builds it, so it opens on the site itself.
 export async function newDesignContent(input: {
   templateKind: TemplateKind | null;
   themeId: string;
   tabId: string;
   blankSite?: { name: string };
+  siteTemplateId?: string;
 }): Promise<NewDesignContent> {
   const made = newDesignTabs(input);
-  if (!input.blankSite) return made;
-  const site = makeStartSite('blank', null, input.blankSite.name);
+  const site = input.blankSite
+    ? makeStartSite('blank', null, input.blankSite.name)
+    : input.siteTemplateId
+      ? makeStartSite('template', input.siteTemplateId, null)
+      : null;
+  if (!site) return made;
   const tab: Tab = { ...made.tab, site };
   return { tabs: made.tabs ? [tab, ...made.tabs.slice(1)] : null, tab };
 }

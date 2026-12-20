@@ -34,6 +34,7 @@ import {
   choosePlacementAgainUrl,
   newDesignKind,
   newDesignQuery,
+  newDesignSiteTemplate,
   newDesignStartsBlank,
   placementParamsFromSearch,
 } from '@/lib/new-design-params';
@@ -44,6 +45,7 @@ import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { handStartQuery } from '@liveworkspace/workbench/components/start/start-query';
 import { closeStartForBlank } from '@/components/start/close-start-for-blank';
 import { NEW_DESIGN_THEME_ID, newDesignContent } from '@/lib/new-design-content';
+import { START_TELEMETRY } from '@/components/site/start/start-site';
 
 // In-place handoff (docs/specs/007-editor/new-design-route.md): once a design is created, this page
 // renders the editor itself under the rewritten /design/<id> URL instead of paying for a second page
@@ -186,6 +188,8 @@ export default function NewDesignPage() {
     // A `?q=` preset becomes the search in the new design's start (start-query.ts).
     handStartQuery(newDesignQuery(window.location.search));
     const startsBlank = newDesignStartsBlank(window.location.search);
+    // A site template's link (`?template=<site id>`) opens on that site, already built (new-design-route.md).
+    const siteTemplate = newDesignSiteTemplate(window.location.search);
     // Save location (docs/specs/006-design/save-locations.md): only Offline takes the offline branch.
     const offline = isOfflineLocation(settings.saveLocation);
     const { designId, tabId } = createIdsFor(retrying);
@@ -193,15 +197,17 @@ export default function NewDesignPage() {
     if (startsBlank) closeStartForBlank(tabId, templateKind);
     // A blank in the cloud: the template picked later on its start may move it to that template's default folder
     // (docs/specs/013-workspace/default-folders.md "A template picked after creation").
+    // A site template's site is chosen already: no later pick to hand on.
     handTemplatePick(
-      !offline && (!templateKind || isBlankTemplate(templateKind))
+      !offline && !siteTemplate && (!templateKind || isBlankTemplate(templateKind))
         ? { itemId: designId, tabId, placementChosen: settings.placementChosen === true }
         : null,
     );
     // A Retry re-runs the create, not the preference write below.
     lastCreateArgs.current = { kind: templateKind, settings, ids: { designId, tabId } };
     // Named after its template ("Untitled Diagram"); renamed in the editor.
-    const designName = untitledNameForTemplate(templateKind);
+    // A site template's design is named after its site ("Harbour & Hearth"), as Start a Site names it.
+    const designName = siteTemplate?.name ?? untitledNameForTemplate(templateKind);
     markNameConfirmed();
     // Never create as the 'pending' placeholder: see resolveSelf above.
     const settleIdentity = resolveSelf;
@@ -225,6 +231,7 @@ export default function NewDesignPage() {
       themeId,
       tabId,
       ...(startsBlank ? { blankSite: { name: designName } } : {}),
+      ...(siteTemplate ? { siteTemplateId: siteTemplate.id } : {}),
     });
     try {
       if (offline) {
@@ -272,6 +279,7 @@ export default function NewDesignPage() {
     track('Document', 'Created', offline ? 'Offline' : 'Cloud');
     track('Theme', 'Changed', themeTelemetryLabel(themeId));
     if (templateKind) track('Template', 'Used', titleCaseType(templateKind));
+    if (siteTemplate) track('Template', 'Used', START_TELEMETRY.template);
     cta.trackCreated();
     // Created straight into a team library: the same Team·Added·Document an Explorer move into a
     // team sends (docs/specs/017-telemetry/telemetry.md), only reached once the create, and so
@@ -307,9 +315,10 @@ export default function NewDesignPage() {
   const createOnMount = useEffectEvent(() => {
     // livesite has no start-first picker: a `/new?category=` link (Explorer Home's Site tiles) makes the site at once,
     // and its tab's Start a Site is the start (new-design-route.md "Start first").
+    // A site template's id is no template kind, so `kind` is null for it and the site is read at commit.
     const kind = newDesignKind(window.location.search);
     // A template link's adoption signal (docs/specs/017-telemetry/telemetry.md): a fixed preset, never user content.
-    if (kind) track('UI', 'Used', 'TemplateLink');
+    if (kind || newDesignSiteTemplate(window.location.search)) track('UI', 'Used', 'TemplateLink');
     void createByDefault(kind);
   });
   useEffect(() => {

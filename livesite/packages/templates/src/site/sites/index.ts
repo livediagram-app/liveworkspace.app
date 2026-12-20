@@ -19,3 +19,5 @@ export const SITE_TEMPLATES: readonly SiteTemplate[] = [
 export function siteTemplate(id: string): SiteTemplate | undefined {
   return SITE_TEMPLATES.find((t) => t.id === id);
 }
+
+export { siteTemplateCreateHref } from '../link';

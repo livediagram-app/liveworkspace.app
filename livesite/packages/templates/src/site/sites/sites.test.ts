@@ -16,7 +16,8 @@ import {
   type TemplateSection,
 } from '../site-template';
 import { SECTION_SAMPLES } from '../section-samples';
-import { SITE_TEMPLATES, siteTemplate } from './index';
+import { templateKindOf } from '../../templates';
+import { SITE_TEMPLATES, siteTemplate, siteTemplateCreateHref } from './index';
 
 /** The variants templates may name, by kind. */
 const VARIANTS: Record<string, readonly string[]> = {
@@ -150,5 +151,16 @@ describe('site templates', () => {
         if ('icon' in o) expect(SITE_ICON_IDS).toContain(o.icon);
       }
     });
+  });
+});
+
+describe('a site template as a link', () => {
+  it('is made by /new?template=<id>, an id no template kind shares', () => {
+    for (const t of SITE_TEMPLATES) {
+      expect(siteTemplateCreateHref(t.id)).toBe(`/new?template=${t.id}`);
+      // /new reads a site template's id before a kind's, so a kind of the same name could never be made by link.
+      expect(templateKindOf(t.id), t.id).toBeNull();
+      expect(t.id).toMatch(/^[a-z][a-z-]*$/);
+    }
   });
 });

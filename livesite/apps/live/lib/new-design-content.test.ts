@@ -27,6 +27,19 @@ describe('new design content', () => {
     expect(tab.site?.settings.name).toBe('Corner Bakery');
   });
 
+  // `?template=<site id>` (new-design-route.md): the site template's whole site, so Start a Site never shows.
+  it('puts a site template’s site on the first tab', async () => {
+    const { tab } = await newDesignContent({
+      templateKind: null,
+      themeId: 'brand',
+      tabId: 't1',
+      siteTemplateId: 'event',
+    });
+    expect(tab.id).toBe('t1');
+    expect(tab.site?.settings).toMatchObject({ name: 'Offcut 2027', template: 'event' });
+    expect(tab.site?.pages.length).toBeGreaterThan(1);
+  });
+
   it('makes no site for a design that opens on Start a Site', async () => {
     const { tab } = await newDesignContent({
       templateKind: null,
