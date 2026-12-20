@@ -120,6 +120,15 @@ export const HELP_REDIRECTS: readonly HelpRedirect[] = [
   // livehuddle's Map is gone, and its corner docking with it (livehuddle docs/specs/002-project-scope/not-in-livehuddle.md
   // "The Map"): the article's old address lands on Panel Layout.
   { from: 'user-interface/minimap', to: 'user-interface/panel-layout', apps: ['livehuddle'] },
+  // livesite's help showed livedesign's articles under its name until it became a scope of its own
+  // (liveworkspace/docs/specs/017-help/help-centre.md "livesite"): the pages it has its own of now land there.
+  {
+    from: 'getting-started/your-first-design',
+    to: 'getting-started/start-a-site',
+    apps: ['livesite'],
+  },
+  { from: 'about/what-is-livedesign', to: 'about/what-is-livesite', apps: ['livesite'] },
+  { from: 'about/why-livedesign', to: 'about/why-livesite', apps: ['livesite'] },
 ];
 
 /** The redirect `path` (no slashes at either end) takes on `scope`'s address, or undefined. Exact paths win over
