@@ -350,9 +350,26 @@ Each app's spec holds its own tables; in short:
 | livedocuments | Version Named, Version Restored, Agent Made Changes | Name This Version, Restore a Version, Add a Tab from a Template              |
 | livedesign    | Component Changed, Agent Made Changes               | Add a Tab from a Template                                                    |
 | livehuddle    | Someone Arrived, Everyone Left, Suggestion Dropped  | Clear the Suggestion Box, Add a Tab from a Template                          |
+| livesite      | Agent Made Changes                                  | none: Add a Tab from a Template is not available (a site has one tab)        |
 
 Each app also ships its own **Templates** (ready-made rules, opened in the builder to finish and save) and the
 pictures on its trigger and step tiles.
+
+### A step an app no longer offers
+
+An app may stop offering a step its rules could once hold (livesite, a site of one tab, offers no Add a Tab from a
+Template). It names the step and says why (`unavailableSteps` in its kinds), and a rule saved before still holding
+one:
+
+- **Loads.** Rules are read as stored, so it lists, opens and reads as any other.
+- **Shows the step as not available.** The builder draws the step's card with its name and, under it, **Not
+  Available** and the app's reason; its panel says the same and offers Change Action, or the step's ⋯ menu
+  removes it. A reader's summary names the step by its name.
+- **Never runs it.** A run skips the step with the reason as its line and goes on with the rest; the run ends
+  **Skipped** with that reason once the other steps are done, as a step a limit held back does. Test Rule says the
+  same. A step the app never knew still fails the run ("… is not a step here").
+- **Can't be saved again.** Saving the rule with the step still in it is refused (`automation_step_unsupported`) with
+  the reason, on the step's card, until it is removed or changed.
 
 ## Steps in other apps
 

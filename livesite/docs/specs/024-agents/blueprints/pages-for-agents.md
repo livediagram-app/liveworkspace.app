@@ -57,8 +57,7 @@ Banned synonyms: "slide deck" for a tab of pages (it is a tab of pages),
      (`offersPageKindChoice`) → `withPageKindChosen`; else if the only page is of `kind`, not added earlier in this
      call, unnamed and empty (no elements; of the `device` asked, if any) → that page; else
      `pageAdded(tab, kind, newId(), device)` (`kind_not_offered` when `kind` is not the tab's,
-     `This tab holds blank pages: every page of a tab is one kind. Put wireframe pages in a tab of their own
-(add_tab).` for a tab whose first page has no kind); then
+     `This tab holds blank pages: every page of a tab is one kind, and a site has one tab.` for a tab whose first page has no kind); then
      `name`, `size`, `orientation`, `background` through `pageRenamed`, `pageResized`, `pageTurned`,
      `pageBackgroundSet`, `at` through `pageMovedTo`, `layout` through `pageLaidOut`. Line:
      `Added page 3 (wireframe, iPhone) from layout Sign In: name "Sign In".`;
@@ -187,7 +186,7 @@ and the style fields (`theme`, `backgroundColor`, `backgroundPattern`, `patternC
 | ------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Fresh tab whose only page is unchosen and empty               | first `add` takes that page                                          |
 | Only page already of the kind added, unnamed and empty        | first `add` of that kind takes that page (its fields and layout set) |
-| `add` of a kind other than the tab's (a blank tab's included) | `kind_not_offered` naming the tab's kind, pointing to `add_tab`      |
+| `add` of a kind other than the tab's (a blank tab's included) | `kind_not_offered` naming the tab's kind (a site has one tab)        |
 | Size not offered / `fit`                                      | `size_not_offered` with the kind's sizes                             |
 | Turn a page whose device decides its shape (a browser page)   | `no_orientation`                                                     |
 | `device`, `frameLook` or `systemBars` on a non-wireframe page | `not_a_wireframe`                                                    |

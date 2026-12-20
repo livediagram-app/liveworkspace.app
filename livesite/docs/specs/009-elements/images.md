@@ -363,7 +363,7 @@ An assistant places the user's own pictures through the MCP and the CLI, and add
   width, height, size and upload time, newest first, filtered by name. The MCP's `image: true` adds a contact sheet
   of the listed images, so an assistant can tell which screenshot is which without names that say so.
 - **Placing it.** An `image` element takes the id as `imageId`, with optional `alt` and `objectFit`, on any write
-  that takes elements (`create_design`, `add_tab`, `update_design`, a changeset). Before writing, the MCP checks
+  that takes elements (`create_design`, `update_design`, a changeset). Before writing, the MCP checks
   every `imageId` the elements carry against the caller's gallery, in one gallery read for the whole call, and
   refuses one that is not there, naming the element and `list_images` (`imageId "…" on element "hero" is not in
 your image gallery: list_images lists the pictures you can place`). That keeps the [placement

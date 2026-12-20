@@ -72,7 +72,7 @@ never rewrites it (see Out of scope). Only a new or changed name is shortened.
 The server logs `[names] capped <design|tab> name` with the original and
 stored lengths whenever it shortens one, so an over-long writer is visible.
 
-The MCP tool schemas (`create_design`, `add_tab`, `rename_design`) state the
+The MCP tool schemas (`create_design`, `rename_design`) state the
 cap in each name field's description and shorten the name with the same
 `truncateName` before the call, so the name a tool reports back is the one
 stored. The REST reference ([API documentation](../015-api/api-documentation.md))

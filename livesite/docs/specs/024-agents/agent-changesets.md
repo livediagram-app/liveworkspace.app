@@ -36,8 +36,10 @@ persistence boundary"). That write never reached the room, so:
 | `inverse`    | The element ops that undo it, computed from the before-images                                                   |
 
 - **Atomic.** Every operation lands or none does. A rejected changeset writes nothing and says why.
-- **One tab, one changeset.** A new tab is a changeset that creates it (`replace` on a tab id the design lacks).
-  A `replace`'s name names the tab it creates; on an existing tab it is ignored.
+- **One tab, one changeset.** A site has one tab: a `replace` on a tab id the design lacks makes that tab only when
+  the design has none yet (a fork-era design emptied by hand); otherwise it is refused 409 `one_tab`, "A livesite site
+  has one page tree in one tab; add a page with change_pages instead.", before anything is read or written. A
+  `replace`'s name names the tab it creates; on an existing tab it is ignored.
 - **A new design** is not a changeset: nothing else can hold it yet. `POST /api/designs` creates it, compiling
   template tabs with the same engine.
 - **A fingerprint** covers the element without its live multi-writer fields (`LIVE_ELEMENT_FIELDS`: comments,
@@ -103,7 +105,8 @@ drag previews stay for designs with an audience.
   is a person's revert.
 - A tab is renamed with `PUT /api/designs/:id/tabs/:tabId/name { name }`, which advances the tab's `rev` and is
   relayed to the room as the `tab-meta` an editor's own rename sends. (A `design-meta` keeps every open editor's
-  tab names, so a peer's stale tab list can never revert a rename.) The CLI's and the MCP's tab renames use it.
+  tab names, so a peer's stale tab list can never revert a rename.) Neither the CLI nor the MCP renames a tab: a site
+  has one, named for the site.
 - A design renamed with an API token (`PUT /api/designs/:id { name }`) is relayed to the room as the
   `design-meta` an editor's own rename sends, with the tabs in order: open editors show the new name at once, and
   their next tab reorder carries it rather than writing the old name back. An editor's rename is not relayed again;
@@ -191,7 +194,7 @@ The room's answer is the source; when the room cannot be reached, nothing counts
 
 ## The MCP server
 
-`update_design` and `add_tab` submit changesets instead of tab `PUT`s ([MCP server](../015-api/mcp-server.md)).
+`update_design` submits changesets instead of tab `PUT`s ([MCP server](../015-api/mcp-server.md)).
 `update_design` in `ops` mode sends its ops as edit operations with a base, so the read-to-write gap no longer
 erases anything:
 
@@ -200,7 +203,7 @@ erases anything:
   set.
 - `remove` is the edit operation `rm`: arrows pinned to the element go with it and are listed.
 - Coercing shapes is the engine's, for every front door.
-- `rename_design` with a tab renames through the tab name route.
+- `rename_design` takes no tab: a site's one tab is never renamed on its own.
 
 ## Limits
 

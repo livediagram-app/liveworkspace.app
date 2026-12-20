@@ -45,8 +45,8 @@ W text-overflow   t7 prints over t8           fix: move t8 below:t7
   tab, not only what it touched.
 - The api serves a stored tab's lint as a view, `GET /api/designs/:id/tabs/:tabId?view=lint`
   ([Design views](design-views.md)); the CLI's `tab lint` reads it.
-- The MCP appends the summary line to the result of every tool that writes a tab's elements: `create_design`,
-  `add_tab` and `update_design`. An `update_design` whose edit changed nothing records no changeset and so has
+- The MCP appends the summary line to the result of every tool that writes a tab's elements: `create_design`
+  and `update_design`. An `update_design` whose edit changed nothing records no changeset and so has
   no changeset lint: it reads the tab's lint view instead, so the answer still lists what is wrong with the tab.
 
 ## Properties

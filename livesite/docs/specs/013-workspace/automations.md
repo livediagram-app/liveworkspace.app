@@ -47,6 +47,13 @@ None. A site has one tab (the [site editor](../004-interface-design/site-editor.
 platform's **Add a Tab from a Template** is not offered (`tabTemplates: false` in its kinds): not in the step picker,
 the templates or the agents' rule format.
 
+A rule saved before (the fork offered the step) still holding one is the platform's
+[step an app no longer offers](../../../../liveworkspace/docs/specs/018-automations/automations.md#a-step-an-app-no-longer-offers):
+livesite lists `add_tab` in its kinds' `unavailableSteps`, named **Add a Tab from a Template**, with the reason "A
+site has one page tree in one tab, so a rule can't add a tab. Remove this step." The rule loads and reads as any
+other; its step's card says **Not Available** with that reason; a run skips the step and ends Skipped with it once
+the rest is done; and saving the rule again is refused, on that step, until it is removed or changed.
+
 ## Values of its own
 
 None: every value a rule reads is the platform's.

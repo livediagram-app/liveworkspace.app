@@ -62,7 +62,7 @@ Every measure is the headless one (`estimatedLabelMeasure`, LN4), so the lint ag
 | Changeset revert (api)            | The tab after the inverse (LN31)                          | As above: a revert is a changeset                                                                        |
 | Rejected changeset                | nothing                                                   | No lint: nothing was applied                                                                             |
 | `GET …/tabs/:tabId?view=lint`     | The stored tab, after the route's read gate and redaction | `formatLintReport` as `text/plain`; with `json=1` the `LintReport`                                       |
-| MCP `update_design`, `add_tab`    | The changeset response's `lint`                           | `lint` (the summary line) in structured content and a second text block (LN24)                           |
+| MCP `update_design`               | The changeset response's `lint`                           | `lint` (the summary line) in structured content and a second text block (LN24)                           |
 | MCP `create_design`               | `?view=lint&json=1` for each created tab                  | `lint: string[]`, one summary line per tab in `tabIds` order (LN24)                                      |
 | CLI `tab lint <doc> [--tab]`      | `?view=lint` (text), or `?view=lint&json=1` with `--json` | The text as served; `--json` prints `report.findings` (LN38)                                             |
 
