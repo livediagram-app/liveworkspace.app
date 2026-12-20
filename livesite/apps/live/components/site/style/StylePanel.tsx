@@ -17,6 +17,7 @@ import {
   snapWeight,
   themeFonts,
   type SiteTheme,
+  bodyFontId,
 } from '@livesite/design/site';
 import { track } from '@/lib/telemetry';
 import { setSiteEditor, useSiteEditor, type StyleView } from '../site-editor-store';
@@ -143,7 +144,7 @@ function StyleHome({ theme, open }: { theme: SiteTheme; open: (v: StyleView) => 
     loadSiteFonts(googleFontsHref(THEME_PRESETS.flatMap((p) => themeFonts(p.theme))));
   }, []);
   const heading = siteFont(theme.type.heading);
-  const body = siteFont(theme.type.body);
+  const body = siteFont(bodyFontId(theme.type.body));
   const p = theme.palette;
   return (
     <div>

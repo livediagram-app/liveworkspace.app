@@ -51,7 +51,8 @@ describe('typography', () => {
   });
 
   it('sets the body face, the heading weight, capitals, scale and body size', () => {
-    expect(after({ body: other.id }).theme.type.body).toBe(other.id);
+    const text = SITE_FONTS.find((f) => f.text && f.id !== theme.type.body)!;
+    expect(after({ body: text.id }).theme.type.body).toBe(text.id);
     const heading = SITE_FONTS.find((f) => f.id === theme.type.heading)!;
     const weight = heading.weights[0]!;
     expect(after({ headingWeight: weight }).said).toEqual([`heading weight ${weight}`]);
@@ -64,6 +65,10 @@ describe('typography', () => {
   it('refuses a face, weight, flag or number off its list, naming it', () => {
     expect(refusal({ heading: 'comic' }).message).toMatch(/^heading takes a face: /);
     expect(refusal({ body: 'comic' }).message).toMatch(/^body takes a face: /);
+    // A display face sets headings only (theme-studio.md "Readable type").
+    expect(refusal({ body: 'bebas-neue' }).message).toMatch(
+      /^Bebas Neue is for headings only; body takes newsreader, .*inter, /,
+    );
     expect(refusal({ headingWeight: 12345 }).message).toMatch(
       /^headingWeight takes .*'s weights: /,
     );

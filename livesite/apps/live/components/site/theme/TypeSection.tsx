@@ -10,7 +10,7 @@ import {
   googleFontsHref,
   SCALE_MAX,
   SCALE_MIN,
-  SITE_FONTS,
+  bodyFontId,
   siteFont,
   snapWeight,
   TEXT_STYLE_LABELS,
@@ -25,7 +25,7 @@ import { loadSiteFonts } from '../SiteFrame';
 import { CommitSlider, Switch } from './theme-ui';
 import { editType, fontsByCategory, scaleWord, setCapitals } from './theme-studio-helpers';
 
-const FONT_GROUPS = fontsByCategory();
+const FONT_GROUPS = { heading: fontsByCategory('heading'), body: fontsByCategory('body') };
 
 const Chevron = lucideGlyph(lucideChevronDown, 14);
 const Tick = lucideGlyph(lucideCheck, 14);
@@ -60,8 +60,18 @@ export function TypeSection({
   };
   return (
     <div className="space-y-3">
-      <FontRow label="Heading" fontId={type.heading} onPick={(id) => setFont('heading', id)} />
-      <FontRow label="Body" fontId={type.body} onPick={(id) => setFont('body', id)} />
+      <FontRow
+        label="Heading"
+        slot="heading"
+        fontId={type.heading}
+        onPick={(id) => setFont('heading', id)}
+      />
+      <FontRow
+        label="Body"
+        slot="body"
+        fontId={bodyFontId(type.body)}
+        onPick={(id) => setFont('body', id)}
+      />
       {heading.weights.length > 1 ? (
         <div>
           <p className="mb-1 text-xs font-medium text-slate-600 dark:text-slate-300">Weight</p>
@@ -121,18 +131,21 @@ export function TypeSection({
 
 function FontRow({
   label,
+  slot,
   fontId,
   onPick,
 }: {
   label: string;
+  slot: 'heading' | 'body';
   fontId: string;
   onPick: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const face = siteFont(fontId);
   useEffect(() => {
-    if (open) loadSiteFonts(googleFontsHref(SITE_FONTS.map((f) => f.id)));
-  }, [open]);
+    if (open)
+      loadSiteFonts(googleFontsHref(FONT_GROUPS[slot].flatMap((g) => g.fonts.map((f) => f.id))));
+  }, [open, slot]);
   const listId = `site-font-${label.toLowerCase()}`;
   return (
     <div>
@@ -167,7 +180,7 @@ function FontRow({
           }}
           className="mt-1 max-h-64 overflow-y-auto rounded-md border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900"
         >
-          {FONT_GROUPS.map((g) => (
+          {FONT_GROUPS[slot].map((g) => (
             <div key={g.category} className="py-1">
               <p className="px-2 pb-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                 {g.label}
@@ -207,7 +220,7 @@ function FontRow({
 function TextLadder({ site }: { site: Site }) {
   const theme = site.theme;
   const heading = siteFont(theme.type.heading);
-  const body = siteFont(theme.type.body);
+  const body = siteFont(bodyFontId(theme.type.body));
   const uses = useMemo(
     () => Object.fromEntries(TEXT_STYLES.map((id) => [id, textStyleUses(site, id)])),
     [site],

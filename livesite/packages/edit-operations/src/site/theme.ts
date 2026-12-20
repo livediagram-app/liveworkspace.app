@@ -15,6 +15,7 @@ import {
   applyPreset,
   editColour,
   editTheme,
+  BODY_FONTS,
   editType,
   fixPalette,
   normaliseHex,
@@ -70,6 +71,11 @@ export function themeAfter(theme: SiteTheme, c: ThemeChange): { theme: SiteTheme
   }
   if (c.body !== undefined) {
     const font = fontOf(c.body, 'body');
+    // Paragraphs are set in text faces only (theme-studio.md "Readable type").
+    if (!font.text)
+      throw refuse(
+        `${font.label} is for headings only; body takes ${BODY_FONTS.map((f) => f.id).join(', ')}.`,
+      );
     t = editType(t, { body: font.id });
     said.push(`body in ${font.label}`);
   }

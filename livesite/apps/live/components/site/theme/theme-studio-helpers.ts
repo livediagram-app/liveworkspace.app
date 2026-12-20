@@ -3,6 +3,7 @@
 import {
   SCALE_MAX,
   SCALE_MIN,
+  BODY_FONTS,
   SITE_FONTS,
   THEME_PRESETS,
   type SiteFont,
@@ -43,17 +44,21 @@ export const FONT_CATEGORY_LABELS: Readonly<Record<SiteFontCategory, string>> = 
   mono: 'Mono',
 };
 
-/** The faces grouped for the picker, in the order Serif, Sans, Display, Mono. */
-export function fontsByCategory(): {
+/** The faces grouped for the picker, in the order Serif, Sans, Display, Mono, the empty groups left out. The Body
+ *  picker offers the text faces alone (theme-studio.md "Readable type"). */
+export function fontsByCategory(slot: 'heading' | 'body' = 'heading'): {
   category: SiteFontCategory;
   label: string;
   fonts: SiteFont[];
 }[] {
-  return (Object.keys(FONT_CATEGORY_LABELS) as SiteFontCategory[]).map((category) => ({
-    category,
-    label: FONT_CATEGORY_LABELS[category],
-    fonts: SITE_FONTS.filter((f) => f.category === category),
-  }));
+  const faces = slot === 'body' ? BODY_FONTS : SITE_FONTS;
+  return (Object.keys(FONT_CATEGORY_LABELS) as SiteFontCategory[])
+    .map((category) => ({
+      category,
+      label: FONT_CATEGORY_LABELS[category],
+      fonts: faces.filter((f) => f.category === category),
+    }))
+    .filter((g) => g.fonts.length > 0);
 }
 
 /** A remix take's name: its preset's label when it is one, else "Take 3". */

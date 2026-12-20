@@ -84,6 +84,15 @@ describe('labels and small sums', () => {
     expect(groups.flatMap((g) => g.fonts)).toHaveLength(SITE_FONTS.length);
   });
 
+  it('offers the Body picker the text faces alone, Serif then Sans', () => {
+    const groups = fontsByCategory('body');
+    expect(groups.map((g) => g.label)).toEqual(['Serif', 'Sans']);
+    const faces = groups.flatMap((g) => g.fonts);
+    expect(faces.every((f) => f.text)).toBe(true);
+    expect(faces.map((f) => f.id)).not.toContain('bebas-neue');
+    expect(faces.map((f) => f.id)).not.toContain('cormorant-garamond');
+  });
+
   it('names a take by its preset, else its place', () => {
     expect(takeName(brutal.theme, 0)).toBe(brutal.label);
     const { preset: _p, ...plain } = brutal.theme;

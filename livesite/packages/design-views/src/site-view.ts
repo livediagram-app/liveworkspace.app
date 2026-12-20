@@ -20,6 +20,7 @@ import {
   type SiteNode,
   type SitePage,
   type SiteSection,
+  bodyFontId,
 } from '@livesite/design/site';
 import {
   LIBRARY_KINDS,
@@ -62,7 +63,7 @@ function themeLines(site: Site): string[] {
   const palette = PALETTE_ROLES.map((r) => `${r} ${t.palette[r]}`).join(' ');
   const fails = checkPalette(t.palette).filter((r) => !r.pass);
   return [
-    `theme: ${preset ? `${preset.label} (preset ${preset.id})` : 'custom'}; headings ${fontLabel(t.type.heading)} ${t.type.headingWeight}${t.type.headingUpper ? ' capitals' : ''}, body ${fontLabel(t.type.body)} ${t.type.baseSize}px, scale ${t.type.scale}; ${t.shape} corners; motion ${t.motion}; dark mode for visitors ${t.darkMode ?? 'off'}${t.locks?.length ? `; locked ${t.locks.join(', ')}` : ''}`,
+    `theme: ${preset ? `${preset.label} (preset ${preset.id})` : 'custom'}; headings ${fontLabel(t.type.heading)} ${t.type.headingWeight}${t.type.headingUpper ? ' capitals' : ''}, body ${fontLabel(bodyFontId(t.type.body))} ${t.type.baseSize}px, scale ${t.type.scale}; ${t.shape} corners; motion ${t.motion}; dark mode for visitors ${t.darkMode ?? 'off'}${t.locks?.length ? `; locked ${t.locks.join(', ')}` : ''}`,
     `palette: ${palette}`,
     fails.length
       ? `contrast: ${fails.map((f) => `${f.label} ${ratio(f.ratio)} (needs ${f.min}:1)`).join('; ')}`

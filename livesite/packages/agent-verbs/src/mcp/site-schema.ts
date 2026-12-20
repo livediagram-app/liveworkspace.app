@@ -6,6 +6,7 @@ import { SITE_CHANGE_OPS, SITE_CHANGES_MAX } from '@livesite/api-schema';
 import {
   BASE_SIZE_MAX,
   BASE_SIZE_MIN,
+  BODY_FONTS,
   DARK_MODES,
   PALETTE_ROLES,
   SCALE_MAX,
@@ -44,7 +45,7 @@ const OPS_GUIDE =
   'move_section {section, to, page?}; duplicate_section {section}; remove_section {section}; ' +
   'swap_section {section, variant?} (another layout of its kind; none: the next); fill_section {section, content}; ' +
   'set_node {section, node, props, at?: desktop|tablet|phone}; reset_node {section, node, at: tablet|phone, keys}; ' +
-  `theme {preset? (${THEME_PRESETS.map((p) => p.id).join(', ')}), heading?, body? (font ids), headingWeight?, capitals?, ` +
+  `theme {preset? (${THEME_PRESETS.map((p) => p.id).join(', ')}), heading? (font id), body? (${BODY_FONTS.map((f) => f.id).join(', ')}), headingWeight?, capitals?, ` +
   `scale? (${SCALE_MIN}-${SCALE_MAX}), baseSize? (${BASE_SIZE_MIN}-${BASE_SIZE_MAX}), palette? {${PALETTE_ROLES.join(', ')}: hex}, locks?, ` +
   `shape? (${THEME_SHAPES.join('|')}), motion? (${THEME_MOTIONS.join('|')}), darkMode? (${DARK_MODES.join('|')}), fixContrast?: true}; ` +
   'settings {name?, description?, language?}; connect {section, source, postsUnder?}; disconnect {section}.';
