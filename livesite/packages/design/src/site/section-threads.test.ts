@@ -74,7 +74,7 @@ describe('newSectionThreadHost', () => {
 describe('isSectionThreadHost', () => {
   it("is only an annotation whose id is its anchor section's", () => {
     const host = newSectionThreadHost(site(), 's1', label)!;
-    expect(isSectionThreadHost({ ...host, id: 'x' } as Element)).toBe(false);
+    expect(isSectionThreadHost({ ...host, id: 'x' })).toBe(false);
     expect(isSectionThreadHost({ ...host, type: 'sticky' } as unknown as Element)).toBe(false);
     const { siteAnchor: _a, ...bare } = host;
     expect(isSectionThreadHost(bare as Element)).toBe(false);
@@ -93,8 +93,7 @@ describe('detached threads', () => {
 });
 
 describe('undo keeps a host', () => {
-  const tab = (elements: Element[]): Tab =>
-    ({ id: 't1', name: 'Site', elements, site: site() }) as unknown as Tab;
+  const tab = (elements: Element[]): Tab => ({ id: 't1', name: 'Site', elements, site: site() });
 
   it('restoring a tab from before a thread was started keeps its host and thread', () => {
     const host = {
@@ -121,8 +120,7 @@ describe('undo keeps a host', () => {
 });
 
 describe('a Participant never writes a host through the room', () => {
-  const tab = (elements: Element[]): Tab =>
-    ({ id: 't1', name: 'Site', elements, site: site() }) as unknown as Tab;
+  const tab = (elements: Element[]): Tab => ({ id: 't1', name: 'Site', elements, site: site() });
   const host = () => newSectionThreadHost(site(), 's1', label)! as Element;
 
   it('refuses adding one, and takes it back off the sender', () => {

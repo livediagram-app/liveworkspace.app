@@ -92,7 +92,7 @@ export function newSectionThreadHost(
     height: HOST_SIZE,
     siteAnchor: { pageId: onPage, sectionId },
     label: sectionThreadLabel(site, section, kindLabel(section.kind)),
-  } as SectionThreadHost;
+  };
 }
 
 /** The tab's section thread hosts by section id. */
