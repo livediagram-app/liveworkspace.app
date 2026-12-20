@@ -241,7 +241,6 @@ livedesign/packages/edit-operations/src/format-operation.ts	livesite/packages/ed
 livedesign/packages/edit-operations/src/pages/index.ts	livesite/packages/edit-operations/src/pages/index.ts
 livedesign/packages/edit-operations/src/parse-line.ts	livesite/packages/edit-operations/src/parse-line.ts
 livedesign/packages/help-registry/src/telemetry.ts	livediagram/packages/help-registry/src/telemetry.ts	livedocuments/packages/help-registry/src/telemetry.ts
-livedesign/packages/licences/src/apps.ts	livesite/packages/licences/src/apps.ts
 livedesign/packages/licences/src/embedded-works.ts	livesite/packages/licences/src/embedded-works.ts
 livedesign/packages/licences/src/product.ts	livediagram/packages/licences/src/product.ts	livedocuments/packages/licences/src/product.ts	liveknowledge/packages/licences/src/product.ts	liveplanner/packages/licences/src/product.ts	livesite/packages/licences/src/product.ts
 livedesign/packages/page-lint/src/checks/index.ts	livesite/packages/page-lint/src/checks/index.ts
