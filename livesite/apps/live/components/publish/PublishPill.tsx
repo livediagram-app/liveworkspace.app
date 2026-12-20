@@ -9,7 +9,6 @@ import {
   CORNER_BTN,
   CORNER_ON,
 } from '@liveworkspace/workbench/components/chrome/EditorCornerActions';
-import { HeaderGlyph } from '@liveworkspace/workbench/components/chrome/header-action';
 import { openPublish, usePublishState } from './publish-store';
 import { usePublishStatus } from './usePublishStatus';
 import { changesWords, pillDescription, pillLabel } from './publish-words';
@@ -35,8 +34,11 @@ export function PublishPill() {
         onClick={openPublish}
         className={`${CORNER_BTN} ${CORNER_ON} relative`}
       >
-        <HeaderGlyph>{running ? <Spinner size={13} /> : <GlobeIcon />}</HeaderGlyph>
-        <span className="phone:sr-only [[data-compact]_&]:sr-only">{label}</span>
+        {/* Drawn as Share's glyph is, with no header icon slot, its label trimmed to the cap band: the filled pill
+            centres its ink (optical-alignment.md). Where the card is compact the label is not drawn at all (its
+            aria-label names the button), so the glyph alone centres in the square. */}
+        {running ? <Spinner size={13} /> : <GlobeIcon />}
+        <span className="text-optical-centre phone:hidden [[data-compact]_&]:hidden">{label}</span>
         {changes > 0 && !running ? (
           <span
             aria-hidden

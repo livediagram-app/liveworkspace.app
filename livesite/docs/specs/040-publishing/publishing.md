@@ -242,7 +242,10 @@ to measure them.
 
 The **Publish** button is the primary pill at the top right of the editor, in the brand colour, beside Share
 ([Site editor](../004-interface-design/site-editor.md) "The chrome"). On a phone it sits at the top beside the brand
-pill. The bottom strip says where the site is live and how many changes are waiting: "Live at
+pill. Its globe is drawn as Share's glyph is, with no icon slot, and its label is trimmed to the cap band
+(`text-optical-centre`), so glyph and label centre in the filled pill as one chip; where the corner card is compact, and
+on a phone, the label is not drawn at all (the button's name still says Publish and the changes waiting), so the globe
+alone centres in the square ([Optical alignment](../004-interface-design/optical-alignment.md)). The bottom strip says where the site is live and how many changes are waiting: "Live at
 harbour-and-hearth.livesite.app · 3 changes to publish". Clicking that line opens the panel too.
 
 The panel is a sheet from the right on desktop and tablet (460 pixels wide) and a bottom sheet on a phone, titled
