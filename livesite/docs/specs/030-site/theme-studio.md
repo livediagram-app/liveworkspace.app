@@ -40,6 +40,21 @@ name the theme's tokens rather than colours and sizes of their own.
   line per failing pair with its ratio and **Fix**, which moves the unlocked colour in lightness to the nearest pass
   (`fixContrast`). **Fix All** fixes them in one step.
 
+## Dark Mode for Visitors
+
+- Under the palette: **Dark Mode for Visitors**, three choices: **Off** (the default), **Follow System** (the
+  published site turns dark when the visitor's device is set to dark) and **Always** (it is dark for everyone).
+- The dark palette is the theme's own **dark pair** where it has one (Warm Craft, Clean SaaS, Botanical and Coastal
+  carry one), else it is **derived** from the light palette ([The site model](site-model.md) "The Theme"); either
+  way every pair passes the contrast check, and the panel shows the dark palette's six swatches with the same
+  "All Text Passes Contrast" line. A theme already dark needs no dark pair: the panel says so.
+- Applying a preset keeps the choice and takes the preset's dark pair; Shuffle keeps the choice too, and a palette
+  colour changed by hand drops a dark pair made for the old palette, so it is derived afresh.
+- **Preview**: while the choice is not Off, the canvas shows a **Light** and **Dark** switch over the frames (in the
+  site toolbar), which draws every frame in the light or the dark palette. It changes nothing on the site. With
+  **Always** the frames are dark and the switch is not shown.
+- Published, it is plain CSS: `prefers-color-scheme` for Follow System, no script and no flash.
+
 ## Shape and Motion
 
 - **Corners**: Square, Soft, Round, as three tiles each drawing a card and a button in that shape.

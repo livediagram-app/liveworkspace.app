@@ -2,6 +2,7 @@
 // `@livesite/templates/site`.
 export * from './section-kit';
 export * from './section-content';
+export * from './section-keep';
 export * from './section-library';
 export * from './section-samples';
 export * from './site-template';

@@ -44,6 +44,16 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   `button`, `link`, `image`, `icon`, `divider`, `nav` (the site's navigation) and `field` (a form field).
 - A section carries its library `kind` and `variant` (`hero.split`), so Swap Layout can move to the kind's next
   variant, keeping its words and pictures.
+- **Layout and look controls** a node may carry beside its type's own (`NodeProps`):
+  - a row's **Reverse** (`reverse`): drawn right to left, its last child first, as alternating feature rows are. A
+    reversed row that becomes a column on a phone stacks in its own order, so every row of an alternating run stacks
+    the same way (picture, then words);
+  - a row's or grid's **Equal Heights** (`equalHeight`): every child as tall as the tallest, each child's last button
+    or link pinned to its foot;
+  - a picture's **Size**: **Fill** (`fit: 'cover'`, the default: it fills its frame, cropped) or **Fit**
+    (`fit: 'contain'`: all of it shows); a **Fixed Width** in px (`imageWidth`, never wider than the space it sits
+    in; absent, it fills the width it is given); and its **Shape** (`aspect`: Original keeps the picture's own, else
+    1:1, 4:3, 4:5, 16:9 or 21:9).
 - A section showing a saved **component** (`componentId`) draws the component's tree; editing it edits the
   component, so every page that shows it changes. Save as Component copies a section into `site.components`.
 
@@ -76,6 +86,10 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
 - **Shape**: `square`, `soft` or `round`: every radius the theme governs (`radius: 'theme'`) follows it.
 - **Motion**: `none`, `calm`, `lively` or `snappy`: the reveal of nodes with `reveal: 'theme'` and the hover of
   buttons. Under `prefers-reduced-motion` nothing moves.
+- **Dark Mode for Visitors** (`darkMode`): `off` (absent), `system` or `always`, and an optional `dark` palette, the
+  same six roles. Absent, the dark palette is derived from the light one (`darkPalette`, `deriveDarkPalette`): the
+  page and surfaces deep in the background's own hue, the text near white, the accent kept in hue and lifted until
+  it reads, and every pair then held to the contrast check. A palette that is dark already is its own.
 - **Tokens**: nodes name palette roles (`{ token: 'accent' }`) and text styles rather than raw values wherever they
   can, so applying a theme restyles every page by itself; a raw `{ hex }` stays as it is.
 - **Contrast check** (`site/contrast.ts`): the pairs a site draws (text, muted on background and surface; accent-ink
@@ -111,6 +125,18 @@ editor shows is what publishes (`site/render-page.ts`):
 - Links to pages render as their route (`href="/menu"`); `options.linkFor` may change that (the editor keeps them
   inert). Every node carries `data-node` (its id) and every section `data-section`, which the editor reads to select.
 - The output has no script. Motion is CSS: `@media (prefers-reduced-motion: no-preference)` around every animation.
+- **A node hidden at every breakpoint** (hidden at Desktop, and neither Tablet nor Phone shows it again) is left out of
+  the page altogether, its words and its rules with it (`hiddenEverywhere`). It stays in the tree, to be shown again;
+  Swap Layout keeps content a layout has no place for this way ([Section Library](section-library.md)).
+- **Words never break mid-letter in a narrow column.** The root carries the site's `lang`, and text hyphenates by
+  that language's rules (`hyphens: auto`, at least 7 letters, 3 each side), breaking inside a word only as a last
+  resort (`overflow-wrap: break-word`, never `anywhere`). Words in a row keep their longest part whole
+  (`min-width: auto`), so the row's boxes and pictures give way instead. Headings balance their lines, other text
+  avoids a lone last word. The type is never shrunk to fit.
+- **Dark Mode for Visitors** ([Theme Studio](theme-studio.md)) adds the dark palette's variables
+  (`darkModeCss`): inside `@media (prefers-color-scheme: dark)` for Follow System, for every visitor for Always, and
+  in the editor only under the frame root's `ls-dark` class, so the frames follow their own light and dark switch,
+  never the editor's scheme.
 
 ## Limits
 

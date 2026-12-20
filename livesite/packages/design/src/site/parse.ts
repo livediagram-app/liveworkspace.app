@@ -3,10 +3,11 @@
 // through here before anything draws it.
 import { normaliseHex } from './colour';
 import { isSiteFont, DEFAULT_SITE_FONT } from './fonts';
-import { SCALE_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN } from './theme';
+import { SCALE_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN, darkPalette } from './theme';
 import {
   ART_KINDS,
   CONTENT_WIDTHS,
+  DARK_MODES,
   NODE_TYPES,
   PALETTE_ROLES,
   PHONE_LAYOUTS,
@@ -83,6 +84,8 @@ export function parseProps(v: unknown): NodeProps {
   if (typeof v.wrap === 'boolean') out.wrap = v.wrap;
   set('phoneLayout', oneOf(PHONE_LAYOUTS, v.phoneLayout));
   set('grow', num(v.grow, 0, 6));
+  if (typeof v.reverse === 'boolean') out.reverse = v.reverse;
+  if (typeof v.equalHeight === 'boolean') out.equalHeight = v.equalHeight;
   set('spacing', oneOf(SECTION_SPACINGS, v.spacing));
   set('width', oneOf(CONTENT_WIDTHS, v.width));
   if (typeof v.tall === 'boolean') out.tall = v.tall;
@@ -101,8 +104,10 @@ export function parseProps(v: unknown): NodeProps {
   set('src', str(v.src, 200_000));
   set('alt', str(v.alt, 300));
   set('art', oneOf(ART_KINDS, v.art));
-  if (typeof v.aspect === 'string' && ASPECT.test(v.aspect)) out.aspect = v.aspect;
+  if (typeof v.aspect === 'string' && (ASPECT.test(v.aspect) || v.aspect === 'auto'))
+    out.aspect = v.aspect;
   set('fit', oneOf(['cover', 'contain'] as const, v.fit));
+  set('imageWidth', num(v.imageWidth, 24, 1280) && Math.round(num(v.imageWidth, 24, 1280)!));
   set('icon', str(v.icon, 40));
   set('fieldKind', oneOf(['text', 'email', 'textarea', 'select'] as const, v.fieldKind));
   set('placeholder', str(v.placeholder, 200));
@@ -181,6 +186,10 @@ export function parseTheme(v: unknown, fallback: SiteTheme): SiteTheme {
     shape: oneOf(THEME_SHAPES, v.shape) ?? fallback.shape,
     motion: oneOf(THEME_MOTIONS, v.motion) ?? fallback.motion,
   };
+  const darkMode = oneOf(DARK_MODES, v.darkMode);
+  if (darkMode && darkMode !== 'off') theme.darkMode = darkMode;
+  if (isRecord(v.dark))
+    theme.dark = parsePalette(v.dark, darkPalette({ ...theme, dark: undefined }));
   const preset = str(v.preset, 40);
   if (preset) theme.preset = preset;
   if (Array.isArray(v.locks)) {

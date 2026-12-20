@@ -2,7 +2,7 @@
 // tagged with its id (`data-node`) and every section with its own (`data-section`), so the editor can select what was
 // pressed. No script; links and pictures are checked before they are written.
 import { artSvg, iconSvg } from './render-art';
-import { nodeClass } from './render-css';
+import { hiddenEverywhere, nodeClass } from './render-css';
 import { isCollectionRoute } from './routes';
 import type { SiteLink, SiteNode, SiteSection, Site, SitePage } from './types';
 
@@ -92,6 +92,7 @@ function navHtml(node: SiteNode, ctx: Ctx): string {
 }
 
 function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
+  if (!section && hiddenEverywhere(node)) return '';
   const p = node.props;
   const kids = () => (node.children ?? []).map((c) => nodeHtml(c, ctx)).join('');
   switch (node.type) {
@@ -104,8 +105,14 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         : '';
       return `<${tag} ${attrs(node, `ls-sec${width}`, ctx)}${sid}><div class="ls-in">${kids()}</div></${tag}>`;
     }
-    case 'stack':
-      return `<div ${attrs(node, 'ls-stack', ctx)}>${kids()}</div>`;
+    case 'stack': {
+      // Equal heights pin each child's last button or link to its foot (baseCss), at whichever width asks for it.
+      const eq =
+        p.equalHeight || node.overrides?.tablet?.equalHeight || node.overrides?.phone?.equalHeight
+          ? ' ls-eq'
+          : '';
+      return `<div ${attrs(node, `ls-stack${eq}`, ctx)}>${kids()}</div>`;
+    }
     case 'text': {
       const style = p.textStyle ?? 'body';
       let tag = TEXT_TAG[style] ?? 'p';
@@ -129,13 +136,12 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         : `<a ${attrs(node, cls + style, ctx)} role="link" aria-disabled="true">${label}</a>`;
     }
     case 'image': {
-      const fit = p.fit === 'contain' ? ' ls-fit-contain' : '';
       const src = p.src ? safeSrc(p.src) : null;
       const inner = src
         ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.alt ?? '')}" loading="lazy" decoding="async">`
         : artSvg(p.art ?? 'blob', node.id);
       const label = !src && p.alt ? ` role="img" aria-label="${escapeHtml(p.alt)}"` : '';
-      return `<figure ${attrs(node, `ls-img${fit}`, ctx)}${label}>${inner}</figure>`;
+      return `<figure ${attrs(node, 'ls-img', ctx)}${label}>${inner}</figure>`;
     }
     case 'icon':
       return `<span ${attrs(node, 'ls-icon', ctx)}>${iconSvg(p.icon)}</span>`;

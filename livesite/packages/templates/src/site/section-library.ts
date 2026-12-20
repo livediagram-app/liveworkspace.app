@@ -3,6 +3,7 @@
 // and content; Swap Layout reads its content back and builds the kind's next variant from it.
 import { siteId, type SectionKind, type SiteSection } from '@livesite/design/site';
 import { extractContent, withSample, type SectionContent } from './section-content';
+import { keepLeftovers } from './section-keep';
 import { HERO_VARIANTS } from './variants/hero';
 import { HEADER_VARIANTS, FOOTER_VARIANTS } from './variants/chrome';
 import { FEATURES_VARIANTS } from './variants/features';
@@ -99,10 +100,12 @@ export function swapLayout(section: SiteSection, variantId?: string): SiteSectio
   const next = variantId ? BY_ID.get(variantId) : options[(at + 1) % options.length];
   if (!next || next.kind !== section.kind) return null;
   const content = extractContent(section.root);
+  const built = next.build(withSample(content, sampleContent(next.kind)));
+  // Whatever the new layout has no place for is kept in the section, hidden, for a later swap (./section-keep.ts).
   return {
     ...section,
     variant: next.id,
-    root: next.build(withSample(content, sampleContent(next.kind))),
+    root: keepLeftovers(built, content, extractContent(built)),
   };
 }
 

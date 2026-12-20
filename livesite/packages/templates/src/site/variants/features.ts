@@ -107,9 +107,10 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
               text(SLOTS.itemText, item.text, 'lead', { color: { token: 'muted' }, measure: 40 }),
             ]);
             const picture = image(pictureOf(item, i), { grow: 1, aspect: '4/3' }, SLOTS.itemImage);
+            // Every other row reversed, never reordered: on a phone each one stacks picture first, the same way.
             return row(
-              { gap: '4xl', align: 'center' },
-              i % 2 ? [words, picture] : [picture, words],
+              { gap: '4xl', align: 'center', ...(i % 2 ? { reverse: true } : {}) },
+              [picture, words],
               SLOTS.item,
               { tablet: { gap: '2xl' } },
             );

@@ -120,7 +120,8 @@ function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): 
     out['scrollbar-width'] = 'none';
   } else {
     out.display = 'flex';
-    out['flex-direction'] = direction;
+    // A reversed row draws its last child first; turned into a column on a phone it stacks in its own order.
+    out['flex-direction'] = direction === 'row' && p.reverse ? 'row-reverse' : direction;
     out['grid-template-columns'] = 'none';
     out['overflow-x'] = 'visible';
     out['flex-wrap'] = direction === 'row' && p.wrap ? 'wrap' : 'nowrap';
@@ -135,8 +136,20 @@ function layoutDecls(node: SiteNode, p: NodeProps, bp: Breakpoint, out: Decls): 
       ? 'center'
       : 'stretch'
     : (p.align ?? ((p.direction ?? 'column') === 'column' ? 'start' : 'stretch'));
-  out['align-items'] = ALIGN[align] ?? 'stretch';
-  out['justify-content'] = turned ? 'flex-start' : (JUSTIFY[p.justify ?? 'start'] ?? 'flex-start');
+  // Equal heights: every child as tall as the row's or the grid's tallest (each card's foot lines up; the base rules
+  // pin a card's last button or link there).
+  out['align-items'] =
+    p.equalHeight && direction !== 'column' ? 'stretch' : (ALIGN[align] ?? 'stretch');
+  const justify = turned ? 'flex-start' : (JUSTIFY[p.justify ?? 'start'] ?? 'flex-start');
+  // Reversed, a row's start is its right: start and end swap so its children sit where the unreversed row put them.
+  out['justify-content'] =
+    out['flex-direction'] === 'row-reverse'
+      ? justify === 'flex-start'
+        ? 'flex-end'
+        : justify === 'flex-end'
+          ? 'flex-start'
+          : justify
+      : justify;
   if (direction === 'column')
     out['text-align'] = align === 'center' ? 'center' : align === 'end' ? 'end' : 'start';
 }
@@ -208,7 +221,18 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
       break;
     }
     case 'image': {
-      if (p.aspect) out['aspect-ratio'] = p.aspect.replace('/', ' / ');
+      if (p.aspect)
+        out['aspect-ratio'] = p.aspect === 'auto' ? 'auto' : p.aspect.replace('/', ' / ');
+      // Fit shows the whole picture inside the frame; Fill (the default) crops it to fill the frame.
+      if (p.fit === 'contain') out['--ls-fit'] = 'contain';
+      if (p.imageWidth) {
+        // A fixed width, never wider than the space it sits in; it no longer grows or stretches to fill.
+        out.width = `min(100%, ${p.imageWidth}px)`;
+        out['flex-shrink'] = '1';
+        out['flex-grow'] = '0';
+        // Placed by its column's own alignment (start, centre or end), not stretched across it.
+        out['align-self'] = 'auto';
+      }
       boxDecls(p, bp, out, 'leaf');
       if (!out['border-radius']) out['border-radius'] = '0';
       break;
@@ -224,6 +248,14 @@ export function nodeDecls(node: SiteNode, bp: Breakpoint, parentDirection?: stri
   }
   // Grow shares a row's width; in a column or a grid it would squash a picture's height to nothing.
   if (parentDirection !== 'row') delete out.flex;
+  else if (p.imageWidth && node.type === 'image') delete out.flex;
+  // Words in a row keep their longest word (or a hyphenated part of it) whole: the row's boxes and pictures give
+  // way instead, so a narrow column never breaks a word mid-letter (base rules: hyphens, overflow-wrap).
+  if (
+    parentDirection === 'row' &&
+    (node.type === 'text' || node.type === 'button' || node.type === 'link')
+  )
+    out['min-width'] = 'auto';
   // A child of a column that is a box (a card, a picture) fills the column's width.
   if (parentDirection === 'column' && (node.type === 'stack' || node.type === 'image'))
     out['align-self'] = out['align-self'] ?? 'stretch';
@@ -247,12 +279,24 @@ function diff(prev: Decls, next: Decls): Decls {
   return out;
 }
 
+/** Whether a node is hidden at every breakpoint (hidden at Desktop, and no smaller width shows it again): it is left
+ *  out of the page altogether, its words and rules with it, though it stays in the section's tree to be shown again
+ *  (Swap Layout keeps content a layout has no place for this way). */
+export function hiddenEverywhere(node: Pick<SiteNode, 'props' | 'overrides'>): boolean {
+  return (
+    node.props.hidden === true &&
+    node.overrides?.tablet?.hidden !== false &&
+    node.overrides?.phone?.hidden !== false
+  );
+}
+
 /** Every rule of a section's tree: Desktop rules, then Tablet's and Phone's changes as container queries. */
 export function sectionCss(root: SiteNode): string {
   const base: string[] = [];
   const tablet: string[] = [];
   const phone: string[] = [];
   const walk = (node: SiteNode, parentDirection: Partial<Record<Breakpoint, string>>) => {
+    if (node !== root && hiddenEverywhere(node)) return;
     const sel = `.${nodeClass(node.id)}`;
     const d = nodeDecls(node, 'desktop', parentDirection.desktop);
     const t = nodeDecls(node, 'tablet', parentDirection.tablet);
@@ -300,7 +344,7 @@ export function textStylesCss(theme: SiteTheme): string {
 export function baseCss(options: { motion: boolean }): string {
   const R = `.${ROOT_CLASS}`;
   const rules = [
-    `${R}{container:${CONTAINER_NAME}/inline-size;background:var(--ls-background);color:var(--ls-text);font-family:var(--ls-body-font);font-size:var(--ls-body-size,17px);line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word}`,
+    `${R}{container:${CONTAINER_NAME}/inline-size;background:var(--ls-background);color:var(--ls-text);font-family:var(--ls-body-font);font-size:var(--ls-body-size,17px);line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word;hyphenate-limit-chars:7 3 3}`,
     `${R} *,${R} *::before,${R} *::after{box-sizing:border-box}`,
     `${R} :where(h1,h2,h3,p,figure,ul){margin:0}`,
     `${R} .ls-sec{position:relative;padding-inline:clamp(20px,5cqi,64px)}`,
@@ -308,7 +352,12 @@ export function baseCss(options: { motion: boolean }): string {
     `${R} .ls-sec.ls-w-narrow{--ls-max:720px}${R} .ls-sec.ls-w-wide{--ls-max:1280px}${R} .ls-sec.ls-w-full{--ls-max:none;padding-inline:0}`,
     `${R} .ls-stack{min-width:0}`,
     `${R} .ls-stack>*{min-width:0;scroll-snap-align:start}`,
-    `${R} .ls-text{white-space:pre-line;overflow-wrap:anywhere}`,
+    // Words break between letters only as a last resort (a word wider than its whole column), and then at a
+    // hyphenation point in the page's language first: never by shrinking the type.
+    `${R} .ls-text{white-space:pre-line;overflow-wrap:break-word;hyphens:auto;text-wrap:pretty}`,
+    `${R} :is(h1,h2,h3).ls-text{text-wrap:balance}`,
+    `${R} .ls-btn,${R} .ls-link{overflow-wrap:break-word;text-wrap:balance}`,
+    `${R} .ls-eq>.ls-stack>:last-child:is(.ls-btn,.ls-link,.ls-stack){margin-top:auto}`,
     `${R} a{color:inherit}`,
     `${R} .ls-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:var(--ls-r-btn);font:600 16px/1.2 var(--ls-body-font);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform var(--ls-hover) var(--ls-ease),background-color var(--ls-hover),color var(--ls-hover),border-color var(--ls-hover)}`,
     `${R} .ls-btn-primary{background:var(--ls-accent);color:var(--ls-accent-ink)}`,
@@ -317,8 +366,7 @@ export function baseCss(options: { motion: boolean }): string {
     `${R} .ls-link{color:var(--ls-accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}`,
     `${R} .ls-link.ls-plain{color:inherit;text-decoration:none}`,
     `${R} .ls-img{position:relative;overflow:hidden;background:var(--ls-surface);aspect-ratio:4 / 3;min-height:0}`,
-    `${R} .ls-img>img,${R} .ls-img>svg{display:block;width:100%;height:100%;object-fit:cover}`,
-    `${R} .ls-img.ls-fit-contain>img{object-fit:contain}`,
+    `${R} .ls-img>img,${R} .ls-img>svg{display:block;width:100%;height:100%;object-fit:var(--ls-fit,cover)}`,
     `${R} .ls-icon{display:inline-grid;place-items:center;width:fit-content;color:var(--ls-accent)}`,
     `${R} .ls-icon>svg{width:28px;height:28px}`,
     `${R} .ls-rule{border:0;border-top:1px solid var(--ls-border);width:100%;margin:0}`,

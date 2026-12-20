@@ -42,6 +42,15 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
         accent: '#a84a24',
         'accent-ink': '#fff8ee',
       },
+      // Its own dark pair: a roasted brown evening, the terracotta warmed to read on it.
+      dark: {
+        background: '#1f1712',
+        surface: '#2a201a',
+        text: '#f6efe4',
+        muted: '#cdbba8',
+        accent: '#e0875a',
+        'accent-ink': '#1f1712',
+      },
       shape: 'round',
       motion: 'calm',
     },
@@ -182,6 +191,15 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
         accent: '#4f46e5',
         'accent-ink': '#ffffff',
       },
+      // Its own dark pair: the slate night most product sites wear, the accent lifted a step.
+      dark: {
+        background: '#0b1120',
+        surface: '#141c2f',
+        text: '#e8edf6',
+        muted: '#a3b0c6',
+        accent: '#8b93ff',
+        'accent-ink': '#0b1120',
+      },
       shape: 'soft',
       motion: 'calm',
     },
@@ -201,6 +219,15 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
         accent: '#3d6838',
         'accent-ink': '#ffffff',
       },
+      // Its own dark pair: a greenhouse at dusk, the leaf green brightened.
+      dark: {
+        background: '#121a14',
+        surface: '#1a241c',
+        text: '#eaf0e6',
+        muted: '#b0bfaa',
+        accent: '#8cc47e',
+        'accent-ink': '#121a14',
+      },
       shape: 'round',
       motion: 'calm',
     },
@@ -219,6 +246,15 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
         muted: '#3c5861',
         accent: '#0e6b85',
         'accent-ink': '#ffffff',
+      },
+      // Its own dark pair: deep water, the sea blue lifted to sky.
+      dark: {
+        background: '#0d1a20',
+        surface: '#13252d',
+        text: '#e7f1f4',
+        muted: '#a7bec6',
+        accent: '#6fb6cf',
+        'accent-ink': '#0d1a20',
       },
       shape: 'soft',
       motion: 'calm',

@@ -162,19 +162,22 @@ export function shuffleTheme(theme: SiteTheme, keep: ShuffleKeep, seed: number):
     type = { ...pick(options, r) };
   }
   let palette = theme.palette;
+  // The dark pair goes with the palette it was made for: kept with kept colours, a preset's with its palette, else
+  // derived afresh from the new palette.
+  let dark = keep.colours ? theme.dark : undefined;
   if (!keep.colours) {
     const base: Partial<ThemePalette> = {};
     for (const role of locks) base[role] = theme.palette[role];
     // Half the time a preset's palette (kept roles laid over it), half a generated one.
     const fromPreset = r() < 0.4 && locks.length === 0;
-    palette = fromPreset
-      ? {
-          ...pick(
-            THEME_PRESETS.filter((p) => p.theme.palette.background !== theme.palette.background),
-            r,
-          ).theme.palette,
-        }
-      : generatePalette(r, base);
+    const preset = fromPreset
+      ? pick(
+          THEME_PRESETS.filter((p) => p.theme.palette.background !== theme.palette.background),
+          r,
+        )
+      : undefined;
+    palette = preset ? { ...preset.theme.palette } : generatePalette(r, base);
+    dark = preset?.theme.dark;
     palette = fixPalette(palette, locks);
   }
   let shape = theme.shape;
@@ -188,6 +191,9 @@ export function shuffleTheme(theme: SiteTheme, keep: ShuffleKeep, seed: number):
   }
   const out: SiteTheme = { type, palette, shape, motion };
   if (theme.locks?.length) out.locks = theme.locks;
+  // Dark Mode for Visitors is a choice about the site, not a look: Shuffle never changes it.
+  if (theme.darkMode) out.darkMode = theme.darkMode;
+  if (dark) out.dark = dark;
   return out;
 }
 
