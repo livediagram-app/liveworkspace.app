@@ -36,9 +36,10 @@ export function PublishPill() {
       >
         {/* Drawn as Share's glyph is, with no header icon slot, its label trimmed to the cap band: the filled pill
             centres its ink (optical-alignment.md). Where the card is compact the label is not drawn at all (its
-            aria-label names the button), so the glyph alone centres in the square. */}
+            aria-label names the button), so the glyph alone centres in the square. On a phone it is sr-only, the
+            class the Apps drawer's tiles undo, so the drawer's Publish tile keeps its name (corner-actions.css). */}
         {running ? <Spinner size={13} /> : <GlobeIcon />}
-        <span className="text-optical-centre phone:hidden [[data-compact]_&]:hidden">{label}</span>
+        <span className="text-optical-centre phone:sr-only [[data-compact]_&]:hidden">{label}</span>
         {changes > 0 && !running ? (
           <span
             aria-hidden

@@ -249,4 +249,14 @@ describe('the pill and the strip line', () => {
     fireEvent.click(line);
     expect(getPublishState().open).toBe(true);
   });
+
+  // The phone Apps drawer showed the Publish tile as a bare globe: it undoes `phone:sr-only` on its tiles' names
+  // (corner-actions.css), and the label had been `phone:hidden`, which it cannot undo.
+  it('keeps the label in the page on a phone, for the Apps drawer’s tile to show', () => {
+    act(() => acceptStatus('site-1', liveStatus()));
+    render(<PublishPill />);
+    const label = screen.getByText('Publish', { selector: 'span' });
+    expect(label.className).toContain('phone:sr-only');
+    expect(label.className).not.toContain('phone:hidden');
+  });
 });
