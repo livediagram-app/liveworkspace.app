@@ -129,8 +129,10 @@ editor shows is what publishes (`site/render-page.ts`):
   the page altogether, its words and its rules with it (`hiddenEverywhere`). It stays in the tree, to be shown again;
   Swap Layout keeps content a layout has no place for this way ([Section Library](section-library.md)).
 - **Words never break mid-letter in a narrow column.** The root carries the site's `lang`, and text hyphenates by
-  that language's rules (`hyphens: auto`, at least 7 letters, 3 each side), breaking inside a word only as a last
-  resort (`overflow-wrap: break-word`, never `anywhere`). Words in a row keep their longest part whole
+  that language's rules (headings: `hyphens: auto`, at least 7 letters, 3 each side; running text wraps at whole words), breaking inside a word only as a last
+  resort (`overflow-wrap: break-word`, never `anywhere`), at the column's edge: a text box never grows past
+  its column (`max-width: 100%`), which matters for a capitalised word, a name or a place, that browsers never
+  hyphenate. Words in a row keep their longest part whole
   (`min-width: auto`), so the row's boxes and pictures give way instead. Headings balance their lines, other text
   avoids a lone last word. The type is never shrunk to fit.
 - **Dark Mode for Visitors** ([Theme Studio](theme-studio.md)) adds the dark palette's variables

@@ -352,11 +352,14 @@ export function baseCss(options: { motion: boolean }): string {
     `${R} .ls-sec.ls-w-narrow{--ls-max:720px}${R} .ls-sec.ls-w-wide{--ls-max:1280px}${R} .ls-sec.ls-w-full{--ls-max:none;padding-inline:0}`,
     `${R} .ls-stack{min-width:0}`,
     `${R} .ls-stack>*{min-width:0;scroll-snap-align:start}`,
-    // Words break between letters only as a last resort (a word wider than its whole column), and then at a
-    // hyphenation point in the page's language first: never by shrinking the type.
-    `${R} .ls-text{white-space:pre-line;overflow-wrap:break-word;hyphens:auto;text-wrap:pretty}`,
-    `${R} :is(h1,h2,h3).ls-text{text-wrap:balance}`,
-    `${R} .ls-btn,${R} .ls-link{overflow-wrap:break-word;text-wrap:balance}`,
+    // Words break between letters only as a last resort (a word wider than its whole column). Headings, whose big
+    // words are the ones that outgrow a narrow column, hyphenate first, by the page language's rules; running text
+    // wraps at whole words. Never by shrinking the type. A box never grows past its column for a word it cannot hold
+    // (a column that does not stretch sizes its words to their longest word): it stops at the column's edge, where
+    // the word breaks. Browsers do not hyphenate a capitalised word (a name, a place), so that is the case it is for.
+    `${R} .ls-text{white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty;max-width:100%}`,
+    `${R} :is(h1,h2,h3).ls-text{hyphens:auto;text-wrap:balance}`,
+    `${R} .ls-btn,${R} .ls-link{overflow-wrap:break-word;text-wrap:balance;max-width:100%}`,
     `${R} .ls-eq>.ls-stack>:last-child:is(.ls-btn,.ls-link,.ls-stack){margin-top:auto}`,
     `${R} a{color:inherit}`,
     `${R} .ls-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:var(--ls-r-btn);font:600 16px/1.2 var(--ls-body-font);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform var(--ls-hover) var(--ls-ease),background-color var(--ls-hover),color var(--ls-hover),border-color var(--ls-hover)}`,
