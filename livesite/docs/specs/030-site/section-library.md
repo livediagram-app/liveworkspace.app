@@ -21,6 +21,14 @@ and space tokens, so it takes any theme and reflows at Tablet and Phone with no 
 ([The site model](site-model.md) "Responsive with no work"). Its id, `<kind>.<name>` (`hero.split`), is stored on
 the section.
 
+**Headers fit every breakpoint.** At each of Desktop, Tablet and Phone a header's brand stays on one line, its
+navigation's links on one line, and its button's words on one line, with room between them, for every site
+template's words (`apps/live/e2e/site-header-fit.spec.ts`). The Classic and Bar headers put the brand, the
+navigation and a button in one row: their navigation folds into its menu from Tablet ([The site model](site-model.md)
+"Responsive with no work"), and their button is hidden at Phone (an override the Design panel shows), since its page
+is in the menu and the brand needs the row. Centred puts the navigation under the brand, so it keeps its links at
+Tablet.
+
 ## Content
 
 A section's words and pictures (`SectionContent`: eyebrow, heading, body, note, image, buttons, items, brand,

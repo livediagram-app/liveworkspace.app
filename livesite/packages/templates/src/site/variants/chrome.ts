@@ -13,29 +13,34 @@ const brand = (c: SectionContent, style: 'h3' | 'display' = 'h3') =>
   );
 const nav = () => node('nav', 'Navigation', {});
 
+// The Classic and Bar headers' one row: the brand, then the navigation and a button. The navigation folds into its
+// menu from Tablet (it shares a row: site-model.md "Responsive with no work"), and the button is hidden at Phone,
+// where the brand needs the row and the button's page is in the menu (section-library.md "Headers fit every
+// breakpoint"). On a phone the menu stays beside the brand, never stacked under it.
+const barButton = (c: SectionContent) => {
+  const b = button(c.buttons?.[0], 'primary');
+  return b && { ...b, overrides: { phone: { hidden: true } } };
+};
+const brandBar = (c: SectionContent) =>
+  row(
+    { gap: 'lg', align: 'center', justify: 'between', padding: 'none' },
+    [
+      brand(c),
+      row({ gap: 'xl', align: 'center' }, [nav(), barButton(c)], 'Actions', {
+        tablet: { gap: 'md' },
+        phone: { direction: 'row', gap: 'sm' },
+      }),
+    ],
+    'Bar',
+    { phone: { direction: 'row', padding: 'none' } },
+  );
+
 export const HEADER_VARIANTS: readonly SectionVariant[] = [
   {
     id: 'header.classic',
     kind: 'header',
     label: 'Classic',
-    build: (c) =>
-      section({ spacing: 'tight', width: 'wide' }, [
-        row(
-          { gap: 'lg', align: 'center', justify: 'between', padding: 'none' },
-          [
-            brand(c),
-            row(
-              { gap: 'xl', align: 'center' },
-              [nav(), button(c.buttons?.[0], 'primary')],
-              'Actions',
-              // On a phone the menu and the button sit side by side, never stacked under each other.
-              { phone: { direction: 'row', gap: 'sm' } },
-            ),
-          ],
-          'Bar',
-          { phone: { direction: 'row', padding: 'none' } },
-        ),
-      ]),
+    build: (c) => section({ spacing: 'tight', width: 'wide' }, [brandBar(c)]),
   },
   {
     id: 'header.centred',
@@ -61,22 +66,7 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
           background: { token: 'text' },
           color: { token: 'background' },
         },
-        [
-          row(
-            { gap: 'lg', align: 'center', justify: 'between', padding: 'none' },
-            [
-              brand(c),
-              row(
-                { gap: 'xl', align: 'center' },
-                [nav(), button(c.buttons?.[0], 'primary')],
-                'Actions',
-                { phone: { direction: 'row', gap: 'sm' } },
-              ),
-            ],
-            'Bar',
-            { phone: { direction: 'row', padding: 'none' } },
-          ),
-        ],
+        [brandBar(c)],
       ),
   },
 ];

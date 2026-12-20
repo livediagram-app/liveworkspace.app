@@ -73,6 +73,32 @@ describe('row reverse', () => {
   });
 });
 
+describe('the navigation at Tablet', () => {
+  const nav: SiteNode = { id: 'n', type: 'nav', props: {} };
+
+  it('folds into its menu from Tablet when it shares a row', () => {
+    expect(nodeDecls(nav, 'desktop', 'row')['--ls-nav-links']).toBeUndefined();
+    expect(nodeDecls(nav, 'tablet', 'row')).toMatchObject({
+      '--ls-nav-links': 'none',
+      '--ls-nav-menu': 'block',
+    });
+  });
+
+  it('keeps its links at Tablet on a line of its own', () => {
+    expect(nodeDecls(nav, 'tablet', 'column')['--ls-nav-links']).toBeUndefined();
+  });
+
+  it('shows the menu at Phone everywhere, its open list in the page colours', () => {
+    const { css } = renderSitePage(siteWith([nav]), 'home');
+    expect(css).toMatch(
+      /\(max-width: 639px\)\{\.ls-site \.ls-nav\{--ls-nav-links:none;--ls-nav-menu:block\}/,
+    );
+    expect(css).toMatch(
+      /\.ls-menu-links\{[^}]*background:var\(--ls-background\);color:var\(--ls-text\)/,
+    );
+  });
+});
+
 describe('equal heights', () => {
   const grid: SiteNode = {
     id: 'g',
