@@ -1,6 +1,6 @@
 'use client';
 // The device selector, at the far left of the site toolbar (docs/specs/004-interface-design/device-preview.md): the
-// palette's dropdown (the selection mode's control), its trigger the device's glyph, name and width, its menu every
+// palette's dropdown (the selection mode's control), its trigger the device's glyph and name (no size), its menu every
 // device in bands named for the breakpoint each falls in at the orientation shown, then Custom; its foot Portrait and
 // Landscape, or Custom's Width and Height. Keys 1, 2 and 3 work from anywhere on the canvas (useSiteKeys).
 import { isComposingKey } from '@liveworkspace/ui';
@@ -18,7 +18,7 @@ import {
   type PaletteDropdownOption,
 } from '@liveworkspace/workbench/components/palette/PaletteDropdown';
 import { HoverCard, lucideGlyph } from '@livesite/ui';
-import { BREAKPOINTS, type Breakpoint } from '@livesite/design/site';
+import { BREAKPOINTS } from '@livesite/design/site';
 import { siteEditorState, useSiteEditor } from './site-editor-store';
 import {
   CUSTOM_DEVICE,
@@ -26,7 +26,6 @@ import {
   DEFAULT_DEVICE,
   clampCustom,
   deviceById,
-  deviceSize,
   devicesIn,
   frameBreakpoint,
   frameDeviceLabel,
@@ -44,15 +43,6 @@ const GLYPHS: Record<DeviceKind | 'custom', ReturnType<typeof lucideGlyph>> = {
   custom: lucideGlyph(lucideRuler, 16),
 };
 
-/** The widths each band covers, as its title's quiet line says them. */
-const BAND_WORDS: Record<Breakpoint, string> = {
-  desktop: '1024 and wider',
-  tablet: '640 to 1023',
-  phone: 'Under 640',
-};
-
-const size = (w: number, h: number) => `${w} × ${h}`;
-
 export function DeviceSelector({ compact }: { compact: boolean }) {
   const frame = useSiteEditor((s) => s.frame);
   const [open, setOpen] = useState(false);
@@ -63,14 +53,12 @@ export function DeviceSelector({ compact }: { compact: boolean }) {
   const options: PaletteDropdownOption[] = [
     ...BREAKPOINTS.flatMap((band, group) =>
       devicesIn(band, frame.landscape).map((d) => {
-        const at = deviceSize(d, frame.landscape);
         const G = GLYPHS[d.kind];
         const key = BREAKPOINTS.find((b) => DEFAULT_DEVICE[b] === d.id);
         return {
           id: d.id,
           label: d.label,
           icon: <G />,
-          detail: size(at.width, at.height),
           shortcut: key && !frame.landscape ? FRAME_KEY[key] : undefined,
           group,
         };
@@ -80,7 +68,6 @@ export function DeviceSelector({ compact }: { compact: boolean }) {
       id: CUSTOM_DEVICE,
       label: 'Custom',
       icon: <GLYPHS.custom />,
-      detail: size(frame.custom.width, frame.custom.height),
       group: BREAKPOINTS.length,
     },
   ];
@@ -88,12 +75,10 @@ export function DeviceSelector({ compact }: { compact: boolean }) {
   return (
     <div data-site-device-selector="" className="flex shrink-0">
       <PaletteDropdown
-        ariaLabel={`Device: ${name}, ${shown.width} by ${shown.height}, ${FRAME_LABEL[bp]}`}
-        hoverCardTitle={
-          name === FRAME_LABEL[bp]
-            ? `${name} ${shown.width}`
-            : `${name} · ${FRAME_LABEL[bp]} ${shown.width}`
-        }
+        ariaLabel={`Device: ${name}, ${shown.width} by ${shown.height}${name === FRAME_LABEL[bp] ? '' : `, ${FRAME_LABEL[bp]}`}`}
+        // Names alone, no sizes (Thomas, 2026-12-20: "IE iPhone SE, not iPhone SE 375"); the accessible name keeps
+        // the size for a screen reader, and Custom's fields are the one place a size is shown.
+        hoverCardTitle={name === FRAME_LABEL[bp] ? name : `${name} · ${FRAME_LABEL[bp]}`}
         hoverCardDescription="The device the page is shown on. Its width decides which breakpoint you edit. Shortcuts: 1, 2 and 3."
         variant="toolbar"
         iconOnly={compact}
@@ -110,11 +95,9 @@ export function DeviceSelector({ compact }: { compact: boolean }) {
           2: FRAME_LABEL.phone,
           3: 'Your Own Size',
         }}
-        groupDetails={{ 0: BAND_WORDS.desktop, 1: BAND_WORDS.tablet, 2: BAND_WORDS.phone }}
         triggerLabel={
-          <span data-device-name="" className="flex min-w-0 items-baseline gap-1.5">
-            <span className="truncate">{name}</span>
-            <span className="text-[11.5px] font-medium tabular-nums opacity-70">{shown.width}</span>
+          <span data-device-name="" className="min-w-0 truncate">
+            {name}
           </span>
         }
         onChange={(id) => setFrame({ ...siteEditorState().frame, device: id })}

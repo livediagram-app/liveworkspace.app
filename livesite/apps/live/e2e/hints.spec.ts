@@ -55,7 +55,8 @@ test.describe('Hover card', () => {
     await page.getByRole('button', { name: /^Device: / }).hover();
     const card = page.locator(HOVER_CARD);
     await expect(card).toBeVisible({ timeout: INSTANT_MS });
-    await expect(card).toContainText('Desktop 1440');
+    await expect(card).toContainText('Desktop');
+    await expect(card).not.toContainText('1440');
     await expect(card).toContainText('Shortcuts: 1, 2 and 3.');
     expectNoPageErrors(pageErrors);
   });

@@ -18,9 +18,16 @@ beforeEach(() => {
 });
 
 describe('the device selector', () => {
-  it('names the device, its size and the breakpoint it edits', () => {
+  it('shows the device by name alone, its size and breakpoint said only to a screen reader', () => {
     render(<DeviceSelector compact={false} />);
-    expect(trigger().getAttribute('aria-label')).toBe('Device: Desktop, 1440 by 900, Desktop');
+    expect(trigger().getAttribute('aria-label')).toBe('Device: Desktop, 1440 by 900');
+    expect(trigger().textContent).toBe('Desktop');
+    openMenu();
+    // No widths or sizes in the rows or the band headings (Thomas, 2026-12-20: "iPhone SE, not iPhone SE 375").
+    // (A default device's shortcut key, 1 to 3, closes its row.)
+    for (const o of screen.getAllByRole('option'))
+      expect(o.textContent!.replace(/[123]$/, '')).not.toMatch(/×|\d{3}/);
+    expect(screen.getByRole('option', { name: /^iPhone SE/ }).textContent).not.toMatch(/375/);
   });
 
   it('bands the devices by breakpoint, with the iPhone Duo both ways and Custom last', () => {
@@ -36,7 +43,7 @@ describe('the device selector', () => {
   it('switches the breakpoint with the device, and turns a phone into Tablet in landscape', () => {
     render(<DeviceSelector compact={false} />);
     openMenu();
-    fireEvent.click(screen.getByRole('option', { name: /^iPhone 17\s*402/ }));
+    fireEvent.click(screen.getByRole('option', { name: /^iPhone 17\b/ }));
     expect(siteEditorState().breakpoint).toBe('phone');
     openMenu();
     fireEvent.click(

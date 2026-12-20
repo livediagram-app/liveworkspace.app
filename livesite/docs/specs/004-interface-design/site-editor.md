@@ -25,8 +25,7 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 - The frame is a live render of the page: the same HTML and CSS the published site gets
   ([The site model](../030-site/site-model.md) "Rendering"), in a shadow root so the editor's styles and the site's
   never meet, as tall as the page, the device's height marked on it as the fold. Links in it never navigate. Over it,
-  at screen size, a quiet line names the page, the device and the breakpoint with its width ("Home · iPhone 17 · Phone
-  402"); the route is in the Pages sidebar.
+  at screen size, a quiet line names the page and the device, with no size ("Home · iPhone SE"); the route is in the Pages sidebar.
 - A screen reader reads the page as a region named for it ("Home at Phone Width, on iPhone 17"). The page's links, buttons and
   fields take no Tab stop in the frame: Tab moves through the editor.
 - A press selects a node (or, on a section's own space, the section), outlined. A double press on words (a text, a

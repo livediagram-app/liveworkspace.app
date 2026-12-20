@@ -10,14 +10,15 @@ is drawn at, and the breakpoint it falls in is the one shown and edited.
 ## The selector
 
 - **The trigger** is the palette's dropdown (`PaletteDropdown`, the selection mode's control in livediagram and
-  livedesign), on the strip's tint: the device's glyph, its name and its width ("iPhone 17 402"), then the caret. On a
+  livedesign), on the strip's tint: the device's glyph and its name alone ("iPhone SE", never "iPhone SE 375": Thomas, 2026-12-20), then the caret. On a
   tablet's crowded bar and on a phone it shows the glyph alone, named in its hover card and to a screen reader
   ("Device: iPhone 17, 402 by 874, Phone").
-- **The menu** lists every device in three bands named for the breakpoints, each with the widths it covers:
-  **Desktop** (1024 and wider), **Tablet** (640 to 1023), **Phone** (under 640). A device sits in the band its width
+- **The menu** lists every device in three bands named for the breakpoints, **Desktop**, **Tablet** and **Phone**
+  (the widths each covers are site-model.md's, not printed). A device sits in the band its width
   falls in at the orientation shown, so turning to Landscape can move a phone into Tablet: the menu says truthfully
-  which breakpoint each one edits. Each row is the device's glyph, its name, its size in CSS px ("402 × 874") and, on
-  the three defaults, the key that picks it (1, 2, 3). The device shown is marked.
+  which breakpoint each one edits. Each row is the device's glyph, its name with no size and, on the three defaults,
+  the key that picks it (1, 2, 3). Sizes are shown only where they are typed, in Custom's fields; a screen reader
+  still hears the size in the trigger's name. The device shown is marked.
 - **Custom** closes the list: chosen, the menu's foot holds **Width** and **Height** fields (320 to 3840 wide, 320 to
   4000 tall), applied as typed, kept in this browser.
 - **The foot** holds **Portrait** and **Landscape**, a segmented pair. A desktop screen has no portrait, so on one the
@@ -36,7 +37,7 @@ is drawn at, and the breakpoint it falls in is the one shown and edited.
 - The frame is drawn at the device's width, as tall as the page. The device's height is marked on it as the **fold**:
   a quiet dashed line across the frame at that height with its number at the frame's right edge ("874"), what a visitor
   sees before scrolling. A page shorter than the device shows no fold.
-- The line over the frame names the page, the device and the breakpoint with its width: "Home · iPhone 17 · Phone 402".
+- The line over the frame names the page and the device, no size: "Home · iPhone SE".
 - **Every change of device zooms to its width** (Thomas, 2026-12-20: "when I change the screen size in the top left
   control, always zoom to width"): picking a device, turning it, typing Custom's width or height and the keys 1, 2
   and 3 all run the canvas's Fit (`SiteCanvas`, keyed on the frame's width and height), so the frame's whole width

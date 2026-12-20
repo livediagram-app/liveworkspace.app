@@ -253,8 +253,6 @@ function PageFrame(props: {
   const label = Math.min(1 / zoom, 6);
   const title = page.title || 'Untitled Page';
   const width = props.width;
-  // The line names the device too, unless it is the breakpoint's own name ("Home · Desktop 1440").
-  const deviceWords = props.device === FRAME_LABEL[bp] ? '' : props.device;
   // A card dragged from the category bar over the frame: where it would land.
   const [drop, setDrop] = useState<DropPlace | null>(null);
   return (
@@ -269,16 +267,13 @@ function PageFrame(props: {
             {title}
           </span>
           <span aria-hidden>·</span>
-          {deviceWords ? (
-            <>
-              <span data-site-frame-device="" className="text-xs font-medium">
-                {deviceWords}
-              </span>
-              <span aria-hidden>·</span>
-            </>
-          ) : null}
-          <span data-site-frame-label={bp} className="text-xs font-medium tabular-nums">
-            {FRAME_LABEL[bp]} {width}
+          {/* The device's name alone, no size (Thomas, 2026-12-20: "Home · iPhone SE"). */}
+          <span
+            data-site-frame-label={bp}
+            data-site-frame-device=""
+            className="text-xs font-medium"
+          >
+            {props.device}
           </span>
         </div>
       </div>
@@ -330,7 +325,7 @@ function PageFrame(props: {
             selectedNode={props.selection?.nodeId ?? null}
             editingNode={props.editing}
             interactive
-            label={`${title} at ${FRAME_LABEL[bp]} Width${deviceWords ? `, on ${deviceWords}` : ''}`}
+            label={`${title} at ${FRAME_LABEL[bp]} Width${props.device === FRAME_LABEL[bp] ? '' : `, on ${props.device}`}`}
             commenting={props.commenting && props.canComment}
             onPick={(pick) => props.onPick(pageId, pick)}
             onMenu={(pick, at) => props.onMenu(pageId, pick, at)}
