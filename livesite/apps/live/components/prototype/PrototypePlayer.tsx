@@ -46,6 +46,13 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
+// Whether a key came from inside another dialog drawn over the player: focus held in a modal of its own, not the
+// player's and not the page behind it.
+function overPlayer(target: EventTarget | null, player: HTMLElement | null): boolean {
+  if (!(target instanceof Element) || !player || player.contains(target)) return false;
+  return target.closest('[role="dialog"], [role="alertdialog"]') !== null;
+}
+
 // The two layers' keyframes for a change: the screen coming in, and the one it covers.
 function changeFrames(change: ScreenChange): { incoming: Keyframe[]; leaving: Keyframe[] } {
   if (change.transition === 'dissolve') {
@@ -148,6 +155,9 @@ export function PrototypePlayer({
   const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // A dialog opened over the player (Share, from Copy Prototype Link) takes its own keys: its Escape, Tab and
+      // typing never reach the player behind it (wireframe-pages.md "Keys").
+      if (overPlayer(e.target, dialogRef.current)) return;
       e.stopPropagation();
       const now = latest.current;
       if (e.key === 'Escape') {

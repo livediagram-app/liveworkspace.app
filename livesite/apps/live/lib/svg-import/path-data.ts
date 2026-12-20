@@ -81,9 +81,11 @@ export function parsePathData(d: string, pxPerUnit = 1): Contour[] {
         lastQuad = null;
         continue;
       }
-    } else if (!cmd || cmd === 'Z' || !scan.atNumber()) {
+    } else {
+      // A repeat of the command's arguments, which a comma may part from the set before (`L10,0,10,10`).
+      if (cmd && cmd !== 'Z') scan.skipSeparators();
       // A number with no command before it, or a character that is neither: the data is broken here.
-      break;
+      if (!cmd || cmd === 'Z' || !scan.atNumber()) break;
     }
     const a = readArgs(scan, cmd);
     if (!a) break;

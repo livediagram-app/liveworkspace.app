@@ -243,6 +243,34 @@ describe('PrototypePlayer', () => {
     before.remove();
   });
 
+  it('leaves the keys to a dialog opened over it, as Share is from Copy Prototype Link', () => {
+    const { onClose } = play();
+    // The Share dialog: portalled to the body after the player, listening on the document for its Escape.
+    const share = document.createElement('div');
+    share.setAttribute('role', 'dialog');
+    const field = document.createElement('input');
+    share.appendChild(field);
+    document.body.appendChild(share);
+    const shareKeys = vi.fn();
+    document.addEventListener('keydown', shareKeys);
+    try {
+      field.focus();
+      expect(fireEvent.keyDown(field, { key: 'Escape' })).toBe(true);
+      expect(fireEvent.keyDown(field, { key: 'ArrowLeft' })).toBe(true);
+      expect(fireEvent.keyDown(field, { key: 'Tab' })).toBe(true);
+      expect(document.activeElement).toBe(field);
+      expect(shareKeys).toHaveBeenCalledTimes(3);
+      expect(onClose).not.toHaveBeenCalled();
+      expect(shownScreenId()).toBe('p1');
+    } finally {
+      document.removeEventListener('keydown', shareKeys);
+      share.remove();
+    }
+    // Closed, the keys are the player's again.
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalled();
+  });
+
   it('copies the prototype link where there is one', () => {
     const { copyLink } = play();
     fireEvent.click(screen.getByRole('button', { name: 'Copy Prototype Link' }));
