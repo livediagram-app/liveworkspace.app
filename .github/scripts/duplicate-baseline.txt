@@ -51,7 +51,6 @@ livedesign/apps/live/components/canvas/collab/comment/MentionContext.tsx	livesit
 livedesign/apps/live/components/canvas/draw-double-click.ts	livesite/apps/live/components/canvas/draw-double-click.ts
 livedesign/apps/live/components/canvas/editor-canvas-host/inspect-gestures.ts	livesite/apps/live/components/canvas/editor-canvas-host/inspect-gestures.ts
 livedesign/apps/live/components/canvas/editor-canvas-host/useMenuCanvasProps.ts	livesite/apps/live/components/canvas/editor-canvas-host/useMenuCanvasProps.ts
-livedesign/apps/live/components/canvas/editor-canvas-host/usePanelCanvasProps.ts	livesite/apps/live/components/canvas/editor-canvas-host/usePanelCanvasProps.ts
 livedesign/apps/live/components/canvas/quick-style-icons.tsx	livesite/apps/live/components/canvas/quick-style-icons.tsx
 livedesign/apps/live/components/canvas/tool-panels.ts	livesite/apps/live/components/canvas/tool-panels.ts
 livedesign/apps/live/components/canvas/useCanvasSelectionInput.ts	livesite/apps/live/components/canvas/useCanvasSelectionInput.ts
