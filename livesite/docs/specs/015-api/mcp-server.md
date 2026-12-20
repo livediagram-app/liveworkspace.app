@@ -408,23 +408,28 @@ seventh tag, an id given twice) as `add_tab` does, before the general "every ele
 
 ### 4.5 `list_templates`
 
-Browse the template library: the same hand-tuned catalogue the editor's
-template starts ship ([Canvas and palette](../008-canvas/canvas-and-palette.md)), served from the shared
-`@livesite/templates` package so the worker and the editor can't drift.
-No input. Returns the categories plus one row per template:
-`{ kind, title, description, category }`, enough for the model to pick a
-`kind` and pass it as `template` on `create_design` / `add_tab`. Deliberately
-metadata-only (no elements): the scaffold materialises server-side on create,
-so the model never has to re-emit (or accidentally mangle) a curated layout.
-A kind passed as `template` makes the site it maps to, not its wireframe pages
-([§4.3](#43-create_design)); the rows still describe the fork's scaffolds, so the site templates
-(`create_design`'s `site.template`) are the better catalogue. The recommended flow for "make me a site for my
-bakery"-style asks: `create_design` with `site` → `change_site` to fill in real content.
+Browse the site templates: the same ones Start a Site offers ([Section library](../030-site/section-library.md)
+"Site templates"), `SITE_TEMPLATES` from the shared `@livesite/templates/site`, so the worker, the api and the editor
+can't drift (`siteTemplateCatalogue`). No input. Returns the categories (the Start a Site gallery's groups, then
+Blank) plus one row per template, in the gallery's order, and the Blank Site last:
+`{ kind, title, description, category }`, where `kind` is the site template's id (`bakery`, `saas`, `architect`,
+`event`, `journal`, `personal`, and `blank` for the Blank Site), `title` the site's name, `description` what it is
+for and what it holds, and `category` its group's id. The model passes a `kind` as `template` on `create_design` /
+`add_tab` ([§4.3](#43-create_design)), or as `start`'s `template` on `change_site` ([§4.9h](#49h-the-site-tools)).
+Deliberately metadata-only (no pages or sections): the site is built server-side, so the model never has to re-emit
+(or accidentally mangle) a curated site. The recommended flow for "make me a site for my bakery"-style asks:
+`create_design` with `site` (or a `template`) → `change_site` to fill in real content.
 
-A `template` that names no kind is refused before anything is written, offering the kinds it most likely meant first:
-those whose kind or title has a word starting with a word of it of 3 letters or more (`closestTemplateKinds`, at most
-`CLOSEST_TEMPLATES_MAX` (5)), then every kind: `Unknown template "logo". Closest: logo-design, blank-logo.
-Valid kinds: ...`. The CLI's and api's template bodies refuse with the same hint.
+The fork's wireframe template kinds (`wireframe-blog`, `blank-wireframe-phone`, ...) are no longer listed, but every
+input that takes a template id still accepts them as aliases: a kind makes the site template closest to it, a blank
+kind the Blank Site ([The fork's template kinds](../030-site/section-library.md#the-forks-template-kinds),
+`siteStartOf`).
+
+A `template` that names neither is refused before anything is written, offering the templates it most likely meant
+first: those whose id, name, label or group has a word starting with a word of it of 3 letters or more
+(`closestSiteTemplates`, at most `CLOSEST_TEMPLATES_MAX` (5)), then every listed id: `Unknown template "cafe".
+Closest: bakery. Templates: bakery, saas, architect, event, journal, personal, blank.` The api's template routes
+refuse with the listed ids too.
 
 ### 4.5a `search_icons`
 

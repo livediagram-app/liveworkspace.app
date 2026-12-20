@@ -82,7 +82,7 @@ No starter of its own uses them yet.
 
 `list_rules` and `change_rules` in the MCP server and `rule` in the CLI, as the platform spec says
 ([Agents](../../../../liveworkspace/docs/specs/018-automations/automations.md#agents)); the tools' contract is
-[MCP server §4.9e](../015-api/mcp-server.md#49e-automations-rules-list_rules-and-change_rules). Its own kinds (Agent Made Changes, Add a Tab from a Template) are in the format, and a template is named by its kind, as `list_templates` lists them.
+[MCP server §4.9e](../015-api/mcp-server.md#49e-automations-rules-list_rules-and-change_rules). Its own kinds (Agent Made Changes, Add a Tab from a Template) are in the format, and a template is named by its kind, as the step's own template list names it (`automationTabTemplates`).
 
 - **What an API token may do**: list rules and the Audit Trail (a read-only token too), and add, change, turn on and
   off, duplicate, delete, test and run them when its person is an Editor of the whole design. It never saves a rule
