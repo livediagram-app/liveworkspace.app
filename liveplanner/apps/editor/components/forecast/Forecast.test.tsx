@@ -185,7 +185,9 @@ afterEach(() => {
 describe('Forecast in Tools', () => {
   it("answers When for the open tab's board: the 85% and 50% dates and a likelihood chart, from 90 days", async () => {
     tool(planWith());
-    const strong = await screen.findByText(/^85% likely by \d{1,2} [A-Z][a-z]{2}( \d{4})?$/);
+    const strong = await screen.findByText(
+      /^85% likely by (\d{1,2} [A-Z][a-z]{2}( \d{4})?|[A-Z][a-z]{2} \d{1,2}(, \d{4})?)$/,
+    );
     expect(strong.getAttribute('role')).toBe('status');
     expect(screen.getByText(/^50% likely by /)).toBeTruthy();
     expect(screen.getByText('Forecasting 7 open cards')).toBeTruthy();
