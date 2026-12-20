@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sentUrl } from '@liveworkspace/vitest-config/sent-request';
-import { embeddedFontFaceCss, embeddedFontFaces, latinFaceBlocks } from './export-fonts';
+import {
+  embeddedFaceCssFromHref,
+  embeddedFontFaceCss,
+  embeddedFontFaces,
+  latinFaceBlocks,
+} from './export-fonts';
 
 // An export leaves the browser that made it: a font-family the reader hasn't
 // got installed paints as the fallback, and the PNG path rasterises through
@@ -125,5 +130,26 @@ describe('embeddedFontFaces', () => {
 
   it('wants nothing for no faces', async () => {
     expect(await embeddedFontFaces([])).toEqual({ css: '', missing: [] });
+  });
+});
+
+describe('embeddedFaceCssFromHref', () => {
+  it("inlines a site theme's stylesheet's Latin faces", async () => {
+    const css = await embeddedFaceCssFromHref(
+      'https://fonts.googleapis.com/css2?family=Fraunces&display=swap',
+      stubFetch(),
+    );
+    expect(css).toContain('data:font/woff2;base64,');
+    expect(css).not.toContain('cyrillic');
+  });
+
+  it('is empty, and asked again next time, when the stylesheet does not come', async () => {
+    const refused = vi.fn(
+      async () => new Response('no', { status: 500 }),
+    ) as unknown as typeof fetch;
+    const href = 'https://fonts.googleapis.com/css2?family=Refused';
+    expect(await embeddedFaceCssFromHref(href, refused)).toBe('');
+    await Promise.resolve();
+    expect(await embeddedFaceCssFromHref(href, stubFetch())).toContain('@font-face');
   });
 });

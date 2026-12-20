@@ -21,6 +21,11 @@ const ExportTabDialog = dynamic(
   () => import('@/components/dialogs/ExportTabDialog').then((m) => m.ExportTabDialog),
   { ssr: false },
 );
+// A site tab exports its pages, not the canvas (docs/specs/020-import-export/site-export.md).
+const SiteExportDialog = dynamic(
+  () => import('@/components/dialogs/SiteExportDialog').then((m) => m.SiteExportDialog),
+  { ssr: false },
+);
 const ImportTabDialog = dynamic(
   () => import('@/components/dialogs/ImportTabDialog').then((m) => m.ImportTabDialog),
   { ssr: false },
@@ -98,7 +103,14 @@ export function EditorTabDialogs() {
 
   return (
     <>
-      {exportOpen ? (
+      {exportOpen && activeTab.site ? (
+        <SiteExportDialog
+          tab={activeTab}
+          site={activeTab.site}
+          designName={designName}
+          onClose={() => setExportOpen(false)}
+        />
+      ) : exportOpen ? (
         <ExportTabDialog
           // Export what the author is LOOKING at: a tab on the Default colour
           // scheme paints in the viewer's appearance (docs/specs/007-editor/live-app.md), so the export

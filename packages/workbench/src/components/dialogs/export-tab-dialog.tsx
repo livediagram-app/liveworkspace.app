@@ -26,6 +26,7 @@ export function exportTabDialogFrame<F extends string>({
   cards,
   onPick,
   FormatIcon,
+  footnote,
 }: {
   isSelection: boolean;
   // The title when the whole of it leaves: an app without tabs names it its own way (liveknowledge: "Export").
@@ -40,6 +41,8 @@ export function exportTabDialogFrame<F extends string>({
   cards: readonly FormatCardCopy<F>[];
   onPick: (kind: F) => void;
   FormatIcon: ComponentType<{ kind: F }>;
+  // A line under the grid, for what the grid leaves out and why (livesite's site tab: no SVG).
+  footnote?: ReactNode;
 }): ReactElement {
   return (
     <Dialog
@@ -76,6 +79,11 @@ export function exportTabDialogFrame<F extends string>({
             ))}
           </div>
         )}
+        {!panel && footnote ? (
+          <p className="mt-4 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            {footnote}
+          </p>
+        ) : null}
       </div>
     </Dialog>
   );

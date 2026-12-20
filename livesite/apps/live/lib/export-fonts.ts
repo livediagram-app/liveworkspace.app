@@ -83,6 +83,30 @@ async function buildFaces(fontIds: readonly string[], doFetch: FetchLike): Promi
   return { css: inlined.join('\n'), missing };
 }
 
+/** A Google Fonts stylesheet's Latin faces with their files inlined (a site's theme faces, whose stylesheet the site
+ *  names itself: docs/specs/020-import-export/site-export.md). Empty when anything fails; kept per stylesheet. */
+const hrefCache = new Map<string, Promise<string>>();
+export function embeddedFaceCssFromHref(href: string, fetchImpl?: FetchLike): Promise<string> {
+  if (!href) return Promise.resolve('');
+  const hit = hrefCache.get(href);
+  if (hit) return hit;
+  const doFetch = fetchImpl ?? fetch;
+  const pending = (async () => {
+    const res = await doFetch(href);
+    if (!res.ok) return '';
+    const blocks = latinFaceBlocks(await res.text());
+    return (await Promise.all(blocks.map((b) => inlineUrls(b, doFetch))))
+      .filter(Boolean)
+      .join('\n');
+  })().catch(() => '');
+  hrefCache.set(href, pending);
+  // An empty answer (offline, refused) is asked for again next time.
+  void pending.then((css) => {
+    if (!css && hrefCache.get(href) === pending) hrefCache.delete(href);
+  });
+  return pending;
+}
+
 // Google's stylesheet labels each @font-face with a `/* subset */` comment.
 // Split on those and keep the Latin ones.
 export function latinFaceBlocks(css: string): string[] {
