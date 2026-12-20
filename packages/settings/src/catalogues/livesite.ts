@@ -293,62 +293,6 @@ export const CATALOGUE: AppCatalogue = {
             changed: 'ContentsPlacement',
           },
         },
-        {
-          kind: 'toggle',
-          id: 'logoGuides',
-          label: 'Logo Guides',
-          description:
-            'Draws centre lines, keylines, the safe area and a grid over a logo page; the keylines snap. A page you set on its own keeps its choice.',
-          keywords: 'logo guides construction grid keylines safe area centre lines snap artboard',
-          section: 'Logo Pages',
-          key: 'logoGuides',
-          on: true,
-          off: false,
-          fallback: true,
-          event: {
-            category: 'UI',
-            on: 'LogoGuidesOn',
-            off: 'LogoGuidesOff',
-          },
-        },
-        {
-          kind: 'choice',
-          id: 'logoGuideStrength',
-          label: 'Logo Guide Strength',
-          description: 'How strongly the guides show over the artwork.',
-          keywords: 'logo guides strength opacity faint strong contrast',
-          section: 'Logo Pages',
-          when: {
-            key: 'logoGuides',
-            on: true,
-            off: false,
-            fallback: true,
-          },
-          key: 'logoGuideStrength',
-          options: [
-            {
-              id: 'faint',
-              label: 'Faint',
-              value: 'faint',
-            },
-            {
-              id: 'medium',
-              label: 'Medium',
-              value: 'medium',
-            },
-            {
-              id: 'strong',
-              label: 'Strong',
-              value: 'strong',
-            },
-          ],
-          fallback: 'medium',
-          event: {
-            category: 'UI',
-            changed: 'LogoGuideStrength',
-          },
-          parent: 'logoGuides',
-        },
       ],
     },
     {
@@ -546,8 +490,8 @@ export const CATALOGUE: AppCatalogue = {
         {
           kind: 'toggle',
           id: 'notifyDesignJoin',
-          label: 'Someone Joins My Design',
-          description: 'A new person opens one of your shared designs.',
+          label: 'Someone Joins My Site',
+          description: 'A new person opens one of your shared sites.',
           keywords: 'email join collaborator opened',
           section: 'Email',
           key: 'notifyDesignJoin',
