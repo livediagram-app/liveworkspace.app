@@ -1,5 +1,5 @@
 'use client';
-// A page's settings, under its row in the site map (docs/specs/004-interface-design/site-editor.md "Pages sidebar"):
+// A page's settings, in a popover at its row's More button (PageSettingsPopover) (docs/specs/004-interface-design/site-editor.md "Pages sidebar"):
 // title, address (checked as it is typed; the home page is always /) and search description. The verbs (Set as Home
 // Page, Duplicate, Delete, the moves) are in the row's More menu.
 import { isComposingKey } from '@liveworkspace/ui';
@@ -37,7 +37,7 @@ export function PageSettingsForm({
     setRoute(tidy);
   };
   return (
-    <div data-page-settings="" className="space-y-3 px-2.5 pb-3 pt-1">
+    <div data-page-settings="" className="space-y-3 px-3 pb-3 pt-1">
       <label className="block">
         <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
           Title

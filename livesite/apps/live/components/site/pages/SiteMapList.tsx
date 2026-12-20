@@ -55,7 +55,8 @@ import {
 import { LIBRARY_KINDS, kindLabel } from '@livesite/templates/site';
 import { kindGlyph } from '../bar/kind-icons';
 import { setSiteEditor, useSiteEditor } from '../site-editor-store';
-import { PageSettingsForm, PAGE_FIELD } from './PageSettingsForm';
+import { PAGE_FIELD } from './PageSettingsForm';
+import { PageSettingsPopover } from './PageSettingsPopover';
 import { AddPageForm } from './AddPageForm';
 import type { PageActions } from './usePageActions';
 
@@ -135,7 +136,8 @@ export function SiteMapList({
       else next.delete(id);
       return next;
     });
-  const [settingsFor, setSettingsFor] = useState<string | null>(null);
+  // The page whose settings are open, in a popover at its More button (PageSettingsPopover).
+  const [settingsFor, setSettingsFor] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -277,11 +279,6 @@ export function SiteMapList({
                   }}
                 />
               ) : null}
-              {settingsFor === page.id && canEdit ? (
-                <div style={{ marginLeft: row.depth * INDENT }}>
-                  <PageSettingsForm site={site} page={page} commit={commit} key={page.id} />
-                </div>
-              ) : null}
               {adding?.parentId === page.id && canEdit ? (
                 <div className="px-2.5 pb-2 pt-1" style={{ marginLeft: (row.depth + 1) * INDENT }}>
                   <AddPageForm
@@ -299,15 +296,28 @@ export function SiteMapList({
         })}
         {reorder.caretAfterLast ? <DropCaret /> : null}
       </ol>
+      {settingsFor && canEdit && site.pages.some((p) => p.id === settingsFor.id) ? (
+        <PageSettingsPopover
+          site={site}
+          page={site.pages.find((p) => p.id === settingsFor.id)!}
+          anchor={settingsFor.anchor}
+          commit={commit}
+          onClose={() => setSettingsFor(null)}
+        />
+      ) : null}
       {menu && menuPage ? (
         <PageMenu
           site={site}
           page={menuPage}
           anchor={menu.anchor}
           actions={actions}
-          settingsOpen={settingsFor === menuPage.id}
+          settingsOpen={settingsFor?.id === menuPage.id}
           onClose={() => setMenu(null)}
-          onSettings={() => setSettingsFor((v) => (v === menuPage.id ? null : menuPage.id))}
+          onSettings={() =>
+            setSettingsFor((v) =>
+              v?.id === menuPage.id ? null : { id: menuPage.id, anchor: menu.anchor },
+            )
+          }
           onRename={() => setRenaming(menuPage.id)}
         />
       ) : null}

@@ -103,6 +103,19 @@ describe('the site map', () => {
     expect(siteEditorState().addingPage).toBeNull();
   });
 
+  it("opens a page's settings in a popover at its More button, never in the list, and Escape closes it", () => {
+    render(<SiteMapList site={site} canEdit actions={actions()} commit={() => {}} />);
+    const more = screen.getByRole('button', { name: 'More for Visit' });
+    fireEvent.click(more);
+    fireEvent.click(within(screen.getByRole('menu')).getByText('Page Settings'));
+    const popover = screen.getByRole('dialog', { name: 'Visit Settings' });
+    expect(within(popover).getByRole('textbox', { name: 'Title' })).toBeTruthy();
+    // Nothing opens inside the site map itself.
+    expect(document.querySelector('[data-map] [data-page-settings]')).toBeNull();
+    fireEvent.keyDown(popover, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Visit Settings' })).toBeNull();
+  });
+
   it('starts Add Page Inside from a page, and adds it there', () => {
     const a = actions();
     render(<SiteMapList site={site} canEdit actions={a} commit={() => {}} />);
