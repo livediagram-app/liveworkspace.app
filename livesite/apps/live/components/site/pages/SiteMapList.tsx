@@ -4,7 +4,8 @@
 // header's navigation (or an eye struck through when it is left out) and, for an Editor, a More menu. A press shows
 // the page in the frame. An Editor drags a row to reorder it among its siblings, or onto a row's middle to put it
 // inside that page; the keys do the same (Alt+Up and Alt+Down, Alt+Right into the page above, Alt+Left out), F2
-// renames. A Participant and a Viewer read and move round it, and change nothing.
+// renames. A page's chevron (or Right and Left on its row) lists its sections under it; pressing one selects it in the
+// frame. A Participant and a Viewer read and move round it, and change nothing.
 import { Fragment, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { isComposingKey } from '@liveworkspace/ui';
 import { useRowReorderDrag } from '@liveworkspace/workbench/hooks/ui/useRowReorderDrag';
@@ -19,6 +20,7 @@ import { MENU_ICON_PX } from '@liveworkspace/workbench/components/palette/menu-i
 import {
   lucideArrowDown,
   lucideArrowUp,
+  lucideChevronRight,
   lucideCopy,
   lucideDatabase,
   lucideEye,
@@ -41,12 +43,15 @@ import {
   canMoveAmongSiblings,
   isCollectionRoute,
   pageParents,
+  sectionsOf,
   siblingAbove,
   siteMap,
   type Site,
   type SiteMapRow,
   type SitePage,
+  type SiteSection,
 } from '@livesite/design/site';
+import { kindLabel } from '@livesite/templates/site';
 import { setSiteEditor, useSiteEditor } from '../site-editor-store';
 import { PageSettingsForm, PAGE_FIELD } from './PageSettingsForm';
 import { AddPageForm } from './AddPageForm';
@@ -58,6 +63,7 @@ const Collection = lucideGlyph(lucideDatabase, 15);
 const EyeOff = lucideGlyph(lucideEyeOff, 14);
 const Grip = lucideGlyph(lucideGripVertical, 14);
 const More = lucideGlyph(lucideEllipsis, 16);
+const Chevron = lucideGlyph(lucideChevronRight, 14);
 // The More menu's icons, made once.
 const MENU_ICONS = {
   settings: lucideGlyph(lucideSettings, MENU_ICON_PX),
@@ -80,6 +86,10 @@ const M = (key: keyof typeof MENU_ICONS) => {
 
 // How far each level of the tree steps in.
 const INDENT = 14;
+// A row's lead before its icon: the grip (an Editor's) or a spacer, then the sections chevron's room.
+const GRIP_PX = 16;
+const SPACER_PX = 8;
+const CHEVRON_PX = 24;
 
 /** An ordinal for the navigation's place, read aloud: "1st in the navigation". */
 export function ordinal(n: number): string {
@@ -105,6 +115,17 @@ export function SiteMapList({
   const current = useSiteEditor((s) => s.pageId) ?? site.pages[0]?.id;
   const adding = useSiteEditor((s) => s.addingPage);
   const rows = siteMap(site.pages);
+  const selected = useSiteEditor((s) => s.selection?.sectionId ?? null);
+  // The pages whose sections are listed: kept while the editor is open, never saved.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
+  const setOpen = (id: string, open: boolean) =>
+    setOpened((was) => {
+      if (was.has(id) === open) return was;
+      const next = new Set(was);
+      if (open) next.add(id);
+      else next.delete(id);
+      return next;
+    });
   const [settingsFor, setSettingsFor] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ id: string; anchor: HTMLElement } | null>(null);
@@ -136,6 +157,12 @@ export function SiteMapList({
       e.preventDefault();
       const next = rows[i + (e.key === 'ArrowDown' ? 1 : -1)];
       if (next) focusRow(next.page.id);
+      return;
+    }
+    if (!e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      if (sectionsOf(site, id).length === 0) return;
+      e.preventDefault();
+      setOpen(id, e.key === 'ArrowRight');
       return;
     }
     if (!e.altKey && (e.key === 'Home' || e.key === 'End')) {
@@ -179,6 +206,8 @@ export function SiteMapList({
         {rows.map((row, i) => {
           const { page } = row;
           const open = page.id === current;
+          const sections = sectionsOf(site, page.id);
+          const listed = sections.length > 0 && opened.has(page.id);
           return (
             <li
               key={page.id}
@@ -208,13 +237,17 @@ export function SiteMapList({
                   inside={reorder.insideOf(i)}
                   canEdit={canEdit}
                   menuOpen={menu?.id === page.id}
+                  sections={sections.length}
+                  listed={listed}
+                  onList={() => setOpen(page.id, !listed)}
                   onShow={(at) => {
                     if (!reorder.consumeDragClick(at)) show(page.id);
                   }}
                   onKeyDown={(e) => onRowKey(e, row, i)}
                   onPointerDown={(e) => {
                     if (!canEdit || e.pointerType === 'touch') return;
-                    if ((e.target as Element).closest('[data-row-more]')) return;
+                    if ((e.target as Element).closest('[data-row-more], [data-row-sections]'))
+                      return;
                     reorder.beginDrag(e, page.id);
                   }}
                   onGripPointerDown={(e) => {
@@ -223,6 +256,19 @@ export function SiteMapList({
                   onMore={(anchor) => setMenu({ id: page.id, anchor })}
                 />
               )}
+              {listed ? (
+                <SectionList
+                  page={page}
+                  depth={row.depth}
+                  lead={canEdit ? GRIP_PX : SPACER_PX}
+                  sections={sections}
+                  selected={open ? selected : null}
+                  onShow={(sectionId) => {
+                    actions.showSection(page.id, sectionId);
+                    onShown?.();
+                  }}
+                />
+              ) : null}
               {settingsFor === page.id && canEdit ? (
                 <div style={{ marginLeft: row.depth * INDENT }}>
                   <PageSettingsForm site={site} page={page} commit={commit} key={page.id} />
@@ -267,6 +313,9 @@ function PageRow({
   inside,
   canEdit,
   menuOpen,
+  sections,
+  listed,
+  onList,
   onShow,
   onKeyDown,
   onPointerDown,
@@ -278,6 +327,10 @@ function PageRow({
   inside: boolean;
   canEdit: boolean;
   menuOpen: boolean;
+  /** How many sections the page has of its own; with none there is no chevron, only its room. */
+  sections: number;
+  listed: boolean;
+  onList: () => void;
   onShow: (at: number) => void;
   onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => void;
   onPointerDown: (e: React.PointerEvent) => void;
@@ -325,6 +378,25 @@ function PageRow({
       ) : (
         <span aria-hidden className="w-2 shrink-0" />
       )}
+      {sections > 0 ? (
+        <button
+          type="button"
+          data-row-sections=""
+          aria-label={`${listed ? 'Hide' : 'Show'} Sections of ${page.title || 'Untitled Page'}`}
+          aria-expanded={listed}
+          onClick={onList}
+          className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 outline-none hover:bg-slate-200/70 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white"
+        >
+          <span
+            aria-hidden
+            className={`flex transition-transform duration-micro motion-reduce:transition-none ${listed ? 'rotate-90' : ''}`}
+          >
+            <Chevron />
+          </span>
+        </button>
+      ) : (
+        <span aria-hidden className="w-6 shrink-0" />
+      )}
       <button
         type="button"
         data-site-map-row={page.id}
@@ -368,6 +440,60 @@ function PageRow({
         </button>
       ) : null}
     </div>
+  );
+}
+
+/** A page's own sections under its row, in order, each named by its kind; a press selects it in the frame. */
+function SectionList({
+  page,
+  depth,
+  lead,
+  sections,
+  selected,
+  onShow,
+}: {
+  page: SitePage;
+  depth: number;
+  /** The grip's room (an Editor's) or the spacer's, before the chevron. */
+  lead: number;
+  sections: SiteSection[];
+  selected: string | null;
+  onShow: (sectionId: string) => void;
+}) {
+  return (
+    <ul
+      aria-label={`Sections of ${page.title || 'Untitled Page'}`}
+      data-site-map-sections={page.id}
+      className="relative flex flex-col gap-px pb-1 pt-px"
+      // The words line up with the page's title's icon; the line drops from the chevron.
+      style={{ paddingLeft: depth * INDENT + lead + CHEVRON_PX + 4 - 8 }}
+    >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute bottom-1.5 top-0 w-px bg-slate-200 dark:bg-slate-700"
+        style={{ left: depth * INDENT + lead + CHEVRON_PX / 2 }}
+      />
+      {sections.map((section) => {
+        const on = section.id === selected;
+        return (
+          <li key={section.id}>
+            <button
+              type="button"
+              data-site-map-section={section.id}
+              aria-current={on ? 'true' : undefined}
+              onClick={() => onShow(section.id)}
+              className={`flex min-h-8 w-full cursor-pointer items-center truncate rounded-md px-2 text-left text-[12px] leading-4 outline-none transition-colors duration-micro focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none ${
+                on
+                  ? 'bg-cyan-50 font-semibold text-cyan-950 dark:bg-cyan-400/10 dark:text-cyan-50'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
+              }`}
+            >
+              <span className="truncate">{kindLabel(section.kind)}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

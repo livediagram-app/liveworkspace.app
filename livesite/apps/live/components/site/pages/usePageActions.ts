@@ -59,6 +59,20 @@ export function usePageActions() {
     };
     return {
       go,
+      /** A section from the site map: its page shown (framed afresh when it was another), the section selected and
+       *  brought into view in the frame, as a press on it would. */
+      showSection(pageId: string, sectionId: string) {
+        const was = siteEditorState().pageId ?? pages[0]?.id;
+        if (was !== pageId) go(pageId);
+        setSiteEditor({ selection: { sectionId }, editing: null, menu: null });
+        const { breakpoint } = siteEditorState();
+        // After go's Fit (two frames), so the section is placed in the frame as it will stay.
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => view.section(pageId, sectionId, breakpoint)),
+          ),
+        );
+      },
       full: pages.length >= SITE_LIMITS.pages,
       /** A new page (inside `parentId`'s page when given), shown once it lands. A page added inside another starts
        *  out of the navigation: the header lists pages in one row, and a child is reached from its parent. */

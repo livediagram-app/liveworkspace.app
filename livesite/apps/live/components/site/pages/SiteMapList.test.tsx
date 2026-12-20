@@ -15,12 +15,17 @@ const site = {
     { id: 'repairs', title: 'Repairs', route: '/services/repairs' },
     { id: 'visit', title: 'Visit', route: '/visit', nav: false },
   ],
-  sections: [],
+  sections: [
+    { id: 'h', pageId: '@header', kind: 'header' },
+    { id: 's1', pageId: 'services', kind: 'hero' },
+    { id: 's2', pageId: 'services', kind: 'features' },
+  ],
 } as unknown as Site;
 
 function actions(): PageActions {
   return {
     go: vi.fn(),
+    showSection: vi.fn(),
     full: false,
     add: vi.fn(),
     rename: vi.fn(),
@@ -105,6 +110,35 @@ describe('the site map', () => {
     fireEvent.click(screen.getByRole('button', { name: 'More for Services' }));
     fireEvent.click(within(screen.getByRole('menu')).getByText('Add Page Inside'));
     expect(siteEditorState().addingPage).toEqual({ parentId: 'services' });
+  });
+
+  it("lists a page's own sections under it, by kind, and a press selects one there", () => {
+    const a = actions();
+    render(<SiteMapList site={site} canEdit={false} actions={a} commit={() => {}} />);
+    // Only a page with sections of its own has the chevron; the header is the site's, never listed.
+    expect(screen.queryByRole('button', { name: 'Show Sections of Home' })).toBeNull();
+    const show = screen.getByRole('button', { name: 'Show Sections of Services' });
+    expect(show.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(show);
+    const list = screen.getByRole('list', { name: 'Sections of Services' });
+    expect(
+      within(list)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Hero', 'Features']);
+    fireEvent.click(within(list).getByRole('button', { name: 'Features' }));
+    expect(a.showSection).toHaveBeenCalledWith('services', 's2');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide Sections of Services' }));
+    expect(screen.queryByRole('list', { name: 'Sections of Services' })).toBeNull();
+  });
+
+  it('opens and closes the sections with Right and Left on the row', () => {
+    render(<SiteMapList site={site} canEdit actions={actions()} commit={() => {}} />);
+    const services = screen.getByRole('button', { name: /^Services/ });
+    fireEvent.keyDown(services, { key: 'ArrowRight' });
+    expect(screen.getByRole('list', { name: 'Sections of Services' })).toBeTruthy();
+    fireEvent.keyDown(services, { key: 'ArrowLeft' });
+    expect(screen.queryByRole('list', { name: 'Sections of Services' })).toBeNull();
   });
 
   it('reads the navigation place aloud as an ordinal', () => {

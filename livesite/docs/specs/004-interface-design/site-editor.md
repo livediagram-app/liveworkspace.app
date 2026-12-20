@@ -120,8 +120,12 @@ Pages button.
   a line through it and its title in a quieter tone ("Hidden from Navigation" to a screen reader). A collection page
   (`/journal/[slug]`) is never in the navigation and says so.
 - **Pressing a row shows that page** in the frame (and Fit frames it). The keyboard moves through the rows as a tree
-  (Up and Down, Right opens a page's children or moves into them, Left closes or moves to the parent, Home and End,
-  Enter shows the page).
+  (Up and Down, Home and End, Enter shows the page).
+- **A page's sections**: a page with sections of its own has a chevron before its icon ("Show Sections of Menu"), and
+  Right and Left on its row do the same: open, it lists the page's sections in order under the row, each named by its
+  kind (Hero, Features ...), the selected one highlighted. Pressing one shows its page, selects the section and brings
+  it into view in the frame, as a press on the frame would. The header and footer are the site's, not a page's, so
+  they are not listed. Which pages are open is kept while the editor is open, not saved.
 - **Actions in place**, an Editor's, from the row's **More** menu (also a right-click on the row) and keys on the
   focused row: **Page Settings** (Title, Address checked as typed with the reason when it cannot be used, Search
   Description; opens inline under the row; the current page's row has its cog), **Add Page Inside** (a child page,
