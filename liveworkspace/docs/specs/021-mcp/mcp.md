@@ -76,7 +76,8 @@ server is shaped to pick better than five servers, and the eval says whether it 
    - liveknowledge's page tools say whose pages they are: `create_knowledge_page`, `search_knowledge_pages`;
    - livesite's tools are livedesign's fork and keep its `design` word, which becomes `site`: `create_design` is
      `create_site`, `change_pages` is `change_site_pages`, beside livedesign's `create_design` and
-     `change_design_pages`;
+     `change_design_pages`; its site tools already say `site` and keep their names (`change_site`, `publish_site`),
+     and its site view is `read_site`'s view `site`;
    - a handful read better by hand: liveplanner's `change_items` and `list_items` are `change_cards` and
      `list_cards`; liveknowledge's `get_context`, `report_gap`, `suggest_edit` and `request_approval` are
      `get_knowledge_context`, `report_knowledge_gap`, `suggest_knowledge_edit`, `request_knowledge_approval`.
