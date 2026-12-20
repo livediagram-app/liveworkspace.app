@@ -151,7 +151,7 @@ The **canonical** string writes **one token per dimension, its values as a comma
 (Template, Made by, Edited, People, Space), each list in its dimension's value order (teams after My Work and Shared
 With Me, by id), then the text words, single spaces between. Parsing accepts both spellings;
 writing produces only this one. Clearing a chip removes every token of its dimension. The index takes at most 16 words
-and 8 values per filter.
+and 8 values per filter, but for Space, which takes every space its chip offers.
 
 ## The field
 
