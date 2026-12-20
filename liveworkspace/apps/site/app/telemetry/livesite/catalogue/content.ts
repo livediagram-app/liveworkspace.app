@@ -225,7 +225,7 @@ export const EXPORTS: Metric = {
   allTypes: true,
   title: 'Exports',
   blurb:
-    'A tab or selection exported, across every format (PNG, SVG, PDF, JSON). For JSON, copying to the clipboard counts as an export too.',
+    "A tab or selection exported, across every format (PNG, SVG, PDF, JSON), a site's pages as PNG and PDF included. For JSON, copying to the clipboard counts as an export too.",
 };
 
 // The design + tab lifecycle as stacks (Dashboard). Loaded is the opens
