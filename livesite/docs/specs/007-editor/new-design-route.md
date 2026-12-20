@@ -17,25 +17,14 @@ one editor mode, Pages, so it makes the design as it mounts (`apps/live/app/new/
 
 ## Start first
 
-`/new?category=<id>` (a tile in "What you can make" on Explorer Home's hero,
-[one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero",
-Work Tracker 1617) is the one `/new` that makes nothing on arrival. It shows the start on that category, over the editor's
-header and plain ground (`app/new/StartFirstScreen.tsx`, the shared `StartFirstScreen`), so the person picks a template
-or the blank before anything is made. An unknown category shows the start on its usual first one.
-
-- **The band’s line** says the × goes back (“or close this to go back”), not that it starts a blank: here it
-  makes nothing.
-- **Back**, or the start's ×, returns to the page the link was pressed on (Home) with nothing made. A restore from the
-  back/forward cache shows the start again, as it was; it never backs out.
-- **A pick** is handed on (`handStartChoice`, this browser tab's session storage, read once and only for two minutes),
-  then the blank design is made as `/new` makes one, and its first tab's own start makes the pick as though it were
-  pressed there, so every choice, and what it does, is the editor's own. A create that fails clears the hand-over;
-  Retry hands it again.
-- **A Community tile** goes to its copy, as it does in the editor, with no blank made first.
-- **Connect File**, and a search's matches in other modes, wait for the editor: they change a tab, and there is none
-  yet.
-- A link that says what to make (`?template=`, `?blank=1`, `?start=blank`) wins over `?category=`: it is made at
-  once, as before.
+livesite has no start-first picker. livedesign's `/new?category=<id>` shows its page picker before anything is made;
+here that picker would offer blank device pages, not a site. So a `/new?category=<id>` link (a Site tile in "What you
+can make" on Explorer Home's hero,
+[one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero")
+makes the site at once, like a plain `/new`, and its first tab opens on Start a Site
+([site-editor.md](../004-interface-design/site-editor.md)), which is the start. A link that says what to make
+(`?template=`, `?blank=1`, `?start=blank`) is made as it says. `lib/explorer-work-kinds.test.ts` holds the tiles to
+this.
 
 ## Path scheme
 

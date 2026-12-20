@@ -1,18 +1,16 @@
 // @vitest-environment jsdom
-// Home's hero pictures livesite's kinds (docs/specs/013-workspace/explorer-home.md): each tile opens the start on the
-// category that holds its template, before anything is made (`/new?category=`, Work Tracker 1617), so every category
-// it names must be one the start shows, and one `/new` reads as start first.
+// Home's hero pictures livesite's kinds (docs/specs/013-workspace/explorer-home.md). livesite has no start-first picker
+// (docs/specs/007-editor/new-design-route.md "Start first"): a tile's `/new?category=` link makes the site at once,
+// and its tab's Start a Site is the start, so no tile lands on livedesign's page picker.
 import {
   WORK_KINDS,
   defaultStartHref,
   workKindMakeQuery,
   workKindQuery,
 } from '@liveworkspace/explorer';
-import { TEMPLATE_STARTS } from '@/components/start/start-template-items';
 import { describe, expect, it } from 'vitest';
 import type { TemplateKind } from '@livesite/templates';
-import { startFirstCard } from '@liveworkspace/workbench/components/start/start-first';
-import { newDesignKind, newDesignStartFirst } from './new-design-params';
+import { newDesignKind, newDesignStartsBlank } from './new-design-params';
 
 // The template each kind stands for: a blank website first, then a site template for each of what people most often
 // build (livesite/docs/specs/016-platform/platform-registration.md "Explorer").
@@ -34,31 +32,18 @@ describe("livesite's kinds on Home's hero", () => {
     expect(WORK_KINDS.livesite.map((k) => k.id)).toEqual(Object.keys(STANDS_FOR));
   });
 
-  it.each(WORK_KINDS.livesite.map((k) => [k.label, k, STANDS_FOR[k.id]!] as const))(
-    '%s opens the start on the category holding its template, through /new',
-    (_label, kind, template) => {
+  it.each(WORK_KINDS.livesite.map((k) => [k.label, k] as const))(
+    '%s goes to /new, which makes a site whose start is Start a Site',
+    (_label, kind) => {
       expect(kind.mode).toBeUndefined();
       const href = defaultStartHref('livesite')('livesite', workKindQuery(kind))!;
       const url = new URL(href, 'https://www.livesite.app');
       expect(url.pathname).toBe('/new');
-      expect(newDesignStartFirst(url.search)).toBe(kind.category);
-      const group = TEMPLATE_STARTS.pages.groups.find((g) => g.id === kind.category);
-      expect(group?.kinds).toContain(template);
-      // A kind that names a card lands on it there, pointed out (Work Tracker 1831), and it is the kind's own template.
-      if (kind.card !== undefined) {
-        expect(kind.card).toBe(template);
-        expect(startFirstCard(url.search)).toBe(template);
-      }
+      // No template and no blank: the new tab opens on Start a Site (new-design-content.ts).
+      expect(newDesignKind(url.search)).toBeNull();
+      expect(newDesignStartsBlank(url.search)).toBe(false);
     },
   );
-
-  it('makes at once where the link says what: a template or a blank', () => {
-    expect(
-      newDesignStartFirst('?template=blank-wireframe-browser&category=blank-pages'),
-    ).toBeNull();
-    expect(newDesignStartFirst('?start=blank&category=blank-pages')).toBeNull();
-    expect(newDesignStartFirst('')).toBeNull();
-  });
 });
 
 // The welcome's Start step links straight to the item a kind makes (liveworkspace/docs/specs/003-accounts/onboarding.md
@@ -76,7 +61,6 @@ describe('the kind the welcome opens, made at once', () => {
       expect(newDesignKind(url.search)).toBe('template' in made ? made.template : null);
       // What it makes is the template the kind stands for.
       expect('template' in made ? made.template : null).toBe(STANDS_FOR[kind.id]);
-      expect(newDesignStartFirst(url.search)).toBeNull();
     },
   );
 });
