@@ -333,7 +333,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
     id: 'pricing.menu',
     kind: 'pricing',
     label: 'Price List',
-    blurb: 'A menu of prices in two columns, each on a rule.',
+    blurb: 'A menu of prices, each on a rule with its points.',
     // One column, as a menu reads, until there are four or more: then two.
     build: (c) => {
       const two = (c.items?.length ?? 0) >= 4;
