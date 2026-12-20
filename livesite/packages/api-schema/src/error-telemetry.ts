@@ -43,6 +43,8 @@ export const API_ROUTE_RESOURCES: ReadonlySet<string> = new Set([
   'trash',
   // Ask AI (liveworkspace/docs/specs/020-ask/ask.md "The route").
   'ask',
+  // Describing with AI (docs/specs/030-site/site-ai.md).
+  'site-ai',
   'preferences',
   'participants',
   // The item's recorded walkthroughs (liveworkspace/docs/specs/006-media/walkthroughs.md "Each app's door").

@@ -72,7 +72,7 @@ import { useEditorUiScales } from '@liveworkspace/workbench/hooks/ui/useEditorUi
 // Each major area fails on its own and reports which one it was (docs/specs/017-telemetry/telemetry.md).
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { QuickStyleHost } from '@/components/canvas/QuickStyleHost';
-import { EditorStartPanels } from '@/components/start/EditorStartPanels';
+import { SitePanels } from '@/components/site/SitePanels';
 import { SnapshotsDoorProvider, useEditorSnapshotsDoor } from '@liveworkspace/snapshots/ui';
 import { DesignAutomationsHost } from '@/components/automations/DesignAutomationsHost';
 import { useDesignAutomations } from '@/components/automations/use-design-automations';
@@ -562,7 +562,12 @@ export function EditorView() {
                                   <EditorTours />
                                 </AreaErrorBoundary>
 
-                                <EditorStartPanels />
+                                {/* A site tab's panels, or Start a Site on a tab with none
+                                    (docs/specs/004-interface-design/site-editor.md); the fork's start panels stand down
+                                    for it. */}
+                                <AreaErrorBoundary area="Site">
+                                  <SitePanels />
+                                </AreaErrorBoundary>
 
                                 {/* Modifier hint (docs/specs/008-canvas/canvas-and-palette.md): names what holding Shift does
             right now. Suppressed while a mode banner owns the top slot. */}

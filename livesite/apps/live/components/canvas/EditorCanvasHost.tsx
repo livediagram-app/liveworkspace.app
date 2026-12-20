@@ -17,6 +17,8 @@ import { getTheme, themeChartPalette, themeViewMap, type ThemeId } from '@/lib/t
 import { resolveViewBackdrop } from '@/lib/view-backdrop';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { useIsLandscapePhone } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { useSiteView } from '@/components/site/site-view';
+import { siteEditorState } from '@/components/site/site-editor-store';
 import { Canvas } from '@/components/canvas/Canvas';
 import { InspectSessionContext } from '@/components/canvas/inspect/InspectSessionContext';
 import { useInspectHost } from '@/components/canvas/inspect/useInspectHost';
@@ -52,6 +54,7 @@ const PrototypePlayer = dynamic(
 // list props, the owner-badge resolution). The props themselves are built by
 // concern in editor-canvas-host/: menus, panels, inserting and editing.
 export function EditorCanvasHost() {
+  const { fit: fitSite } = useSiteView();
   const {
     activeTab,
     activeTabLoadState,
@@ -288,8 +291,10 @@ export function EditorCanvasHost() {
               isPinchingRef={isPinchingRef}
               setViewportZoom={setViewportZoom}
               onFitToScreen={() => {
-                // In Pages, Fit frames the page you are nearest, not the whole tab.
-                if (pagesMode) pagesMode.fitPageInView();
+                // A site frames its current page's row (site-editor.md "The canvas"); in Pages, Fit frames the page
+                // you are nearest, not the whole tab.
+                if (activeTab.site) fitSite(siteEditorState().pageId);
+                else if (pagesMode) pagesMode.fitPageInView();
                 else fitToScreen();
                 track('Canvas', 'Zoomed', 'Fit');
               }}

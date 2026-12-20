@@ -8,72 +8,93 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 
 ## The canvas
 
-- A site's **pages** are on the canvas, one row per page, each row its route's page laid out at the three
-  **breakpoints** side by side: Desktop 1280, Tablet 834 and Phone 390, left to right, top aligned, with the route
-  (`/`, `/menu`, `/journal/*`) and the breakpoint's name and width over each frame.
-- The three frames of a page are one page: an edit in one shows in the others at once, reflowed. Selecting an
-  element selects it in all three, outlined in the one being edited and ghosted in the other two.
-- The **breakpoint being edited** is the frame last clicked; its label is in the brand colour. Styles set there
-  apply there and cascade to the smaller breakpoints that have no override.
-- Zoom, pan, snapping, the grid, auto-layout, text, images and shapes, comments, Follow Me and live cursors are the
-  canvas's as in livedesign.
+- A site's **pages** are on the canvas, one row per page in the Pages panel's order, each row the page drawn at the
+  three **breakpoints** side by side: Desktop 1280, Tablet 834 and Phone 390, left to right, top aligned, 120 apart,
+  with the page's title and route over the row and the breakpoint's name and width over each frame. **Show Tablet**
+  in the toolbar hides or shows the middle frame.
+- Each frame is a live render of the page: the same HTML and CSS the published site gets
+  ([The site model](../030-site/site-model.md) "Rendering"), in a shadow root so the editor's styles and the site's
+  never meet, as tall as the page. Links in it never navigate.
+- The three frames of a page are one page: an edit in one shows in the others at once, reflowed. A press selects a
+  node (or, on a section's own space, the section) in all three frames, outlined in each. The frame pressed sets the
+  **breakpoint being edited**, which the Design panel's switch shows.
+- A double press on words (a text, a button, a link) types into them in place; Enter (Shift+Enter for a new line in
+  a paragraph) or a press elsewhere keeps them, Escape puts them back. Words are the page's at every breakpoint.
+- The page's header and footer are the site's: drawn on every page, edited once.
+- Zoom, pan, Fit, comments and live cursors are the canvas's as on every tab. Fit frames the current page's row.
+- Performance: a frame patches only the sections whose HTML changed; a section's render is cached on its object, so
+  an edit renders one section and a theme change renders none (the theme is CSS variables). Each section render is
+  measured as `livesite:render-section`.
+
+## Sections
+
+- Hovering a section draws the **Add Section** line under it (over the header: at the top of the page; over the
+  footer: at its end), a dashed line across the frame with an Add Section pill that opens the Section Library aimed
+  at that place.
+- The selected section has its **toolbar** over its top right corner in the frame it was picked in, with its kind and
+  look named beside it: **Move Up**, **Move Down**, **Duplicate**, **Swap Layout**, **Save as Component**,
+  **Delete** (with Undo in its toast). A header or footer offers Swap Layout alone.
 
 ## The chrome
 
 The chrome is the platform's, in the same places as every editor:
 
-| Where        | What                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------ |
-| Top left     | The brand pill (the livesite mark and word) and the menu, then the site's name       |
-| Top centre   | The tool palette: Select, Section, Text, Image, Shape, Component, Comment            |
-| Top right    | Collaborators, **Preview** and **Publish** (the primary button, in the brand colour) |
-| Bottom       | The tab strip (a site's tabs; most sites have one)                                   |
-| Bottom right | Zoom                                                                                 |
+| Where        | What                                                                                     |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| Top left     | The brand pill (the livesite mark and word) and the menu                                 |
+| Top centre   | The site toolbar, in the palette's card: Pages, Add Section, Theme, Shuffle, Show Tablet |
+| Top right    | Share and the account                                                                    |
+| Bottom       | The tab strip                                                                            |
+| Bottom right | Undo and Redo, Tools, Zoom                                                               |
 
-### Left panel
+A tab with no site yet shows **Start a Site** (an Editor's) in place of the toolbar's work.
 
-A floating panel with three sections, each collapsible:
+### Pages
 
-- **Pages**: the site's pages by route, in nav order, with the page's title beside its route. Drag to reorder (the
-  order is the site's nav); **New Page** asks for a title and suggests a route from it. A connected route
-  (`/journal/*`) carries the source app's mark.
-- **Components**: the site's components, each a live thumbnail; drag one onto a page, or edit it in place (every
-  use changes).
-- **Started From**: the livedesign wireframe the site was made from, with Open in livedesign. Absent for a site made
-  from scratch.
+A floating panel on the left (a bottom sheet on a phone): the site's pages by route, in nav order, the home page
+with a house, each with an eye for whether it shows in the header's navigation. Pressing a row brings its frames to
+the top and opens its settings: **Title**, **Address** (checked as typed against the route rules, with the reason
+when it cannot be used; the home page is always `/`), **Search Description**, **Make Home Page**, **Move Up**,
+**Move Down**, **Duplicate Page** and **Delete Page**. Rows also reorder by drag. **Add Page** asks for a name and
+shows the address it will get.
 
-The left rail also opens **Theme Studio** and the **Section Library** (below) into the same panel.
+### Design panel
 
-### Right panel: Design
+On the right while something is selected (a bottom sheet from the toolbar's Design on a phone), titled with what is
+selected ("Heading in Hero", "Hero Section"). At its top the **breakpoint switch**, Desktop, Tablet, Phone, with a dot
+on one that holds overrides for the selection, and a line saying what an edit there does: Desktop sets the base;
+Tablet and Phone write overrides that cascade down, and the line names what that breakpoint has of its own with
+**Reset to Desktop**. Each setting overridden at the shown breakpoint has a dot and its own Reset to Desktop.
 
-The Design panel edits the selection. At its top, the **breakpoint switch**: Desktop, Tablet, Phone, as a segmented
-control showing which breakpoint the edits apply to (it follows the frame last clicked, and choosing one scrolls the
-canvas to that frame). A dot beside a property marks an **override** at this breakpoint; the property's menu has
-**Clear Override**, which returns it to the cascade from the larger breakpoint.
+Below it, only what applies: a section's **Look** (its kind's variants; choosing one swaps the layout, words kept);
+**Words** (text, style with how many places use it, alignment; a button's look and where it goes: a page, a web
+address or an email); **Picture** (address, description, generated art, shape); **Layout** (Stack, Row or Grid,
+columns, **On Phone**: Stack, Swipe Row or Two Up, gap, padding, a section's spacing and width, background from the
+palette, corners); **Colour** (from the palette); **Visibility** at this breakpoint.
 
-Below it, for the selection: layout (auto-layout, gaps, padding, alignment, visibility at this breakpoint), text
-styles (the site's named styles first), fills from the **site palette**, radius from the theme's shape, motion (the
-theme's, or the element's own reveal), and for the page **Custom Code** (a head snippet and page CSS, checked before
-publish).
+## Keyboard
+
+Escape steps out (words, then a node to its section, then nothing; it also ends Compare). Enter types into the
+selected words. Delete removes the selected section. Alt+Up and Alt+Down move it. Mod+D duplicates it. Shift+S
+shuffles the look. None act while typing in a field.
 
 ## Theme Studio
 
-A panel from the left rail: one place for the site's whole look.
-
-- **Presets**: complete themes, each previewed on the site's own home page.
-- **Type**: pairings (a heading and a body face) and the **contrast scale** (how far headings step up from the body).
-- **Palette**: the site's colours, each with a **lock**; **From a Photo** proposes a palette from a picture; the
-  **contrast check** marks any text and background pair under WCAG AA and offers the nearest pass.
-- **Shape**: Square, Soft or Round, applied to every radius the theme governs.
-- **Motion**: Calm, Lively or Snappy, applied to every reveal and hover the theme governs.
-- **Shuffle** draws a new theme within the locks; **Remix** takes the current theme in a new direction. Both are
-  undoable, and Shuffle again steps through fresh takes.
+See [Theme Studio](../030-site/theme-studio.md).
 
 ## Section Library
 
-A panel from the left rail listing section kinds, each previewed in the site's theme, never a grey placeholder:
-Hero, Work, Text, Gallery, Team, Pricing, and under **Connected**: Articles, Docs, Forms, Designs. A click adds it
-after the selected section (or at the end); a drag places it. A connected kind opens Connect Content first.
+See [The Section Library](../030-site/section-library.md).
+
+## Share roles
+
+| Role        | May                                                                  |
+| ----------- | -------------------------------------------------------------------- |
+| Editor      | Everything here                                                      |
+| Participant | Look at every page and breakpoint, select to read, comment; no edits |
+| Viewer      | Look at every page and breakpoint                                    |
+
+The room refuses a site change from anyone but an Editor (a `tab-meta` op needs edit).
 
 ## Connect Content
 
@@ -98,15 +119,12 @@ The Publish button opens the Publish panel:
 
 The editor is used on desktop, tablet and phone, as every liveworkspace editor is.
 
-- **Desktop** (1024 and wider): as above; both panels float over the canvas and can be closed.
-- **Tablet** (640 to 1023): the panels open one at a time as sheets from their side; the palette and the top right
-  pills stay; the canvas shows one breakpoint frame per page at a time, with the breakpoint switch in the top bar
-  choosing which.
-- **Phone** (under 640): the chrome is the platform's phone chrome: the brand pill and Publish at the top, the tool
-  palette at the bottom, and the panels as bottom sheets (Pages, Design, Theme Studio, Section Library). The canvas
-  shows the Phone frame by default, because what a phone author checks first is the phone; the switch moves to
-  Tablet or Desktop, zoomed to fit. Editing text, swapping sections, changing the theme and publishing all work on a
-  phone; fine layout is easier on a larger screen and the editor never hides that it is possible.
+- **Desktop and tablet** (640 and wider): as above; the panels float over the canvas and close.
+- **Phone** (under 640): the platform's phone chrome. The canvas draws one frame of the current page, Phone by
+  default; the toolbar's Desktop, Tablet and Phone buttons choose which, and its **Design** opens the selection's
+  settings as a bottom sheet (Look, Words, Layout with On Phone). Pages, Add Section and Theme open as bottom sheets;
+  Theme opens **Remix the Look** ([Theme Studio](../030-site/theme-studio.md) "Shuffle and Remix"). Editing words,
+  swapping looks, adding sections and changing the theme all work on a phone.
 
 ## Copy
 

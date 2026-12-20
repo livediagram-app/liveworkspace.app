@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import type { Element } from '@livesite/design';
 import { usePagesMode } from '@/hooks/editor/usePagesMode';
 import { connectionOf } from '@liveworkspace/workbench/components/connect/tab-connection';
@@ -67,10 +68,17 @@ export function useEditorPages({
   const { openActionPopover } = commentsSlice;
   // --- Element-scoped history helpers (active-tab aware) -------------------
 
-  // Pages mode's pages: their edits, and the view centred on them.
+  // Pages mode's pages: their edits, and the view centred on them. A site tab has none: its pages are the site's,
+  // drawn and framed by the site canvas (site-editor.md "The canvas"), so pages mode neither lands, snaps nor puts
+  // anything onto a page there.
+  const siteTab = activeTab.site !== undefined;
+  const pagesTab = useMemo(
+    () => (siteTab ? { ...activeTab, elements: [] as Element[] } : activeTab),
+    [siteTab, activeTab],
+  );
   const pagesMode = usePagesMode({
-    activeTab,
-    canEdit: !isReadOnly,
+    activeTab: pagesTab,
+    canEdit: !isReadOnly && !siteTab,
     // The warm-painted tab counts as landed, so the page is framed as it paints and not again at catch-up.
     tabLoaded: loadedTabIds.has(activeId) || (!hydrated && activeId === warmTabId),
     commitTabs,
@@ -83,10 +91,10 @@ export function useEditorPages({
       setMultiSelectedIds(new Set());
     },
     toastInfo: toast.info,
-    frameFirstPageRef,
+    frameFirstPageRef: siteTab ? undefined : frameFirstPageRef,
     designId: designId ?? undefined,
     viewport,
-    snapSuspended: () => followingRef.current !== null,
+    snapSuspended: () => siteTab || followingRef.current !== null,
   });
   // What a locked page holds is inert, as on a locked layer.
   const pageLockedIds = usePageLockedIds(activeTab.elements, pagesMode.pages);

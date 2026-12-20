@@ -1426,6 +1426,16 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },
   {
+    method: 'POST',
+    path: '/site-ai',
+    segment: 'site-ai',
+    tag: 'Designs',
+    summary:
+      'Describe with AI: the person’s words (up to 300 characters for a section, 600 for a site) made into one section of the Section Library or a whole first site, answered as the model’s reply after the api has read it (asked once more when it does not read). Body: `designId`, `purpose` (`section` or `site`), `words`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI on Ask’s daily count. Only an Editor of the site; signed in only (a guest is refused). Nothing is saved.',
+    auth: 'account',
+    statuses: [200, 400, 401, 403, 405, 422, 429, 503],
+  },
+  {
     method: 'GET',
     path: '/preferences',
     segment: 'preferences',
