@@ -206,6 +206,22 @@ const TAB_VERBS = new Set([
   'Cli|Used|TabRm',
 ]);
 
+// The tab bar's own features (removed 2026-12-20, livesite/docs/specs/004-interface-design/site-editor.md "Pages sidebar": a site
+// has one tab, and its pages are the Pages sidebar's): duplicating, reordering, linking, locking and clearing a tab, tab folders and
+// filing a tab into one, and the Connect a File button on the tab bar.
+const TAB_BAR_FEATURES = new Set([
+  'Tab|Duplicated|',
+  'Tab|Reordered|',
+  'Tab|Linked|',
+  'Tab|Locked|',
+  'Tab|Unlocked|',
+  'Tab|Cleared|',
+  'Tab|Moved|Folder',
+  'Tab|Removed|Folder',
+  'Folder|Created|Tab',
+  'Tab|Opened|ConnectButton',
+]);
+
 // The Highlighter tile (removed, docs/specs/008-canvas/highlighter.md "Not in the palette"): with no tile to arm it,
 // there is no next stroke to set, so its colour and width settings are no longer sent. Restyling a selected highlight
 // keeps the Quick Style panel's own tokens.
@@ -244,6 +260,7 @@ function isRetiredSiteSetting(category: string, action: string, type: string | n
 export function isRetiredEvent(category: string, action: string, type: string | null): boolean {
   if (isRetiredSiteSetting(category, action, type)) return true;
   if (TAB_VERBS.has(`${category}|${action}|${type ?? ''}`)) return true;
+  if (TAB_BAR_FEATURES.has(`${category}|${action}|${type ?? ''}`)) return true;
   if (category === 'UI' && HIGHLIGHTER_SETTINGS_UI.has(`${action}|${type ?? ''}`)) return true;
   if (category === 'UI' && TECHNOLOGY_CATEGORY_UI.has(`${action}|${type ?? ''}`)) return true;
   if (isRetiredExplorerEvent(category, action, type)) return true;
