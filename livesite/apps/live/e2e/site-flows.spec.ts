@@ -12,7 +12,7 @@ import {
 import type { StoredDesign, StoredTab } from './stored';
 
 // A site's own flows end to end (docs/specs/004-interface-design/site-editor.md, docs/specs/030-site): Start a Site
-// from a template and blank, Style, the Section Library, a breakpoint's own setting and the Pages sidebar's
+// from a template and blank, Style, the category bar's section flyouts, a breakpoint's own setting and the Pages sidebar's
 // order. Each is read back from the api, so what is checked is what was saved, not only what is drawn.
 
 // The site the design's first tab holds, as saved.
@@ -50,6 +50,12 @@ const pageRows = (page: Page) => page.locator('[data-site-page]');
 const siteMap = (page: Page) => page.getByRole('list', { name: 'Site Map' });
 const mapRows = (page: Page) => siteMap(page).locator('[data-site-map-row]');
 const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Site' });
+const flyout = (page: Page) => page.locator('[data-category-flyout]');
+// A kind's flyout on the category bar, then its first card: added after the selection, else at the page's end.
+async function addFromBar(page: Page, kind: string) {
+  await toolbar(page).getByRole('button', { name: kind, exact: true }).click();
+  await flyout(page).locator('[data-flyout-item]').first().click();
+}
 const onPage = (site: Site, pageId: string) => site.sections.filter((s) => s.pageId === pageId);
 
 // The background the first page's Desktop frame paints: its site root's, inside the frame's shadow root.
@@ -147,29 +153,26 @@ test.describe('a site', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test('adds a section from the Section Library and selects it', async ({ page, pageErrors }) => {
+  test("adds a section from the category bar's flyout and selects it", async ({
+    page,
+    pageErrors,
+  }) => {
     await startSite(page, { blank: true });
     const before = await saved(page, () => true);
     const home = before.pages[0]!.id;
-    await page.getByTestId('site-add-section').click();
-    const library = page.getByRole('region', { name: 'Section Library' });
-    await expect(library).toBeVisible();
-    // It opens on Hero; every tile is drawn in the site's own theme.
-    const tile = library.getByRole('button', { name: /^Insert / }).first();
-    await tile.click();
+    await addFromBar(page, 'Hero');
     const after = await saved(
       page,
       (s) => onPage(s, home).length === onPage(before, home).length + 1,
     );
     const added = onPage(after, home).at(-1)!;
     expect(added.kind).toBe('hero');
-    // Drawn in the frame and selected: its toolbar is up, and the library stays open for the next; closing it shows
-    // the section's Design in the right panel.
+    // Drawn in the frame and selected: the flyout closes, its toolbar is up and the right panel shows its Design.
     await expect(
       pageRows(page).first().locator(`[data-site-frame="desktop"] [data-section="${added.id}"]`),
     ).toBeVisible();
+    await expect(flyout(page)).toHaveCount(0);
     await expect(page.getByRole('toolbar', { name: 'Section' })).toBeVisible();
-    await page.getByRole('button', { name: 'Close Section Library', exact: true }).click();
     await expect(page.getByRole('complementary', { name: 'Design' })).toBeVisible();
     expectNoPageErrors(pageErrors);
   });
@@ -180,15 +183,9 @@ test.describe('a site', () => {
   }) => {
     await startSite(page, { blank: true });
     const home = (await saved(page, () => true)).pages[0]!.id;
-    await page.getByTestId('site-add-section').click();
-    await page
-      .getByRole('region', { name: 'Section Library' })
-      .getByRole('button', { name: /^Insert / })
-      .first()
-      .click();
+    await addFromBar(page, 'Hero');
     const withHero = await saved(page, (s) => onPage(s, home).length === 1);
     const hero = onPage(withHero, home)[0]!;
-    await page.getByRole('button', { name: 'Close Section Library', exact: true }).click();
     const design = page.getByRole('complementary', { name: 'Design' });
     const editAt = design.getByRole('radiogroup', { name: 'Edit At' });
     await editAt.getByRole('radio', { name: /^Phone/ }).click();

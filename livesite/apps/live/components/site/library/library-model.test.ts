@@ -1,21 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SITE_FOOTER, SITE_HEADER, type Site } from '@livesite/design/site';
-import {
-  CONNECTED_LIBRARY_KINDS,
-  LIBRARY_KINDS,
-  blankSite,
-  buildSection,
-  variantsOf,
-} from '@livesite/templates/site';
-import {
-  SAVED_KIND,
-  chromeContent,
-  currentPageId,
-  defaultKind,
-  inUseOn,
-  libraryKinds,
-  placementFor,
-} from './library-model';
+import { blankSite, buildSection, variantsOf } from '@livesite/templates/site';
+import { chromeContent, currentPageId, defaultKind, inUseOn, placementFor } from './library-model';
 
 function siteWith(): { site: Site; home: string; about: string; ids: string[] } {
   const base = blankSite('Bakery');
@@ -33,26 +19,6 @@ function siteWith(): { site: Site; home: string; about: string; ids: string[] } 
 }
 
 const none = { insertAt: null, selection: null, pageId: null };
-
-describe('libraryKinds', () => {
-  it('lists every library kind with its count, and Saved only when the site has components', () => {
-    const { site } = siteWith();
-    const rows = libraryKinds(site);
-    // The Connected group after the ordinary kinds, each wearing its app.
-    expect(rows.map((r) => r.id)).toEqual([
-      ...LIBRARY_KINDS.map((k) => k.kind),
-      ...CONNECTED_LIBRARY_KINDS.map((k) => k.kind),
-    ]);
-    expect(rows.filter((r) => r.app).map((r) => r.app)).toEqual(
-      CONNECTED_LIBRARY_KINDS.map((k) => k.app),
-    );
-    expect(rows.filter((r) => !r.app).every((r) => r.count >= 3)).toBe(true);
-    const saved = libraryKinds({
-      components: [{ id: 'c1', name: 'Hero 1', kind: 'hero', root: site.sections[0]!.root }],
-    });
-    expect(saved.at(-1)).toMatchObject({ id: SAVED_KIND, label: 'Saved', count: 1 });
-  });
-});
 
 describe('defaultKind', () => {
   it("opens on the selected section's kind, else Hero", () => {

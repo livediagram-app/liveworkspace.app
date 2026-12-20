@@ -13,7 +13,7 @@ export const SITE_RIGHT_PANEL_WIDTH = 300;
 /** From this window width up, an Editor's Fit keeps the panel's lane free; narrower, the panel floats over the frame. */
 export const SITE_RIGHT_LANE_MIN_WINDOW = 1200;
 
-export type RightPanelContent = 'connect' | 'sections' | 'style' | 'design' | null;
+export type RightPanelContent = 'connect' | 'style' | 'design' | null;
 
 /** What the right panel shows for this state, or null (closed). An Editor's alone. */
 export function rightPanelContent(
@@ -21,7 +21,7 @@ export function rightPanelContent(
   canEdit: boolean,
 ): RightPanelContent {
   if (!canEdit) return null;
-  if (s.panel === 'connect' || s.panel === 'sections' || s.panel === 'style') return s.panel;
+  if (s.panel === 'connect' || s.panel === 'style') return s.panel;
   return s.selection ? 'design' : null;
 }
 

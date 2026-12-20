@@ -48,6 +48,7 @@ export const TESTIMONIALS_VARIANTS: readonly SectionVariant[] = [
     id: 'testimonials.cards',
     kind: 'testimonials',
     label: 'Cards',
+    blurb: 'Three quotes in cards, with names and places.',
     build: (c) =>
       section({ gap: '2xl' }, [
         intro(c, { align: 'center', measure: 20 }),
@@ -88,6 +89,7 @@ export const TESTIMONIALS_VARIANTS: readonly SectionVariant[] = [
     id: 'testimonials.single',
     kind: 'testimonials',
     label: 'Big Quote',
+    blurb: 'One quote set large, with a portrait.',
     build: (c) => {
       const item = c.items?.[0];
       return section({ spacing: 'roomy', width: 'wide' }, [
@@ -122,6 +124,7 @@ export const TESTIMONIALS_VARIANTS: readonly SectionVariant[] = [
     id: 'testimonials.columns',
     kind: 'testimonials',
     label: 'Columns',
+    blurb: 'Two quotes side by side, divided by a rule.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         intro(c, { measure: 20 }),

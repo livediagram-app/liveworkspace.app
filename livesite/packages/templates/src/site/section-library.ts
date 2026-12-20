@@ -24,24 +24,121 @@ import type { SectionVariant } from './section-variant';
 
 export type { SectionVariant } from './section-variant';
 
-/** The library's kinds in the panel's order, with their labels and icons. Header and Footer last: a site has one of
- *  each, so inserting one replaces the one it has. */
-export const LIBRARY_KINDS: readonly { kind: SectionKind; label: string; icon: string }[] = [
-  { kind: 'hero', label: 'Hero', icon: 'sparkles' },
-  { kind: 'features', label: 'Features', icon: 'layers' },
-  { kind: 'work', label: 'Work', icon: 'pen' },
-  { kind: 'text', label: 'Text', icon: 'book' },
-  { kind: 'gallery', label: 'Gallery', icon: 'image' },
-  { kind: 'testimonials', label: 'Testimonials', icon: 'quote' },
-  { kind: 'team', label: 'Team', icon: 'users' },
-  { kind: 'pricing', label: 'Pricing', icon: 'ticket' },
-  { kind: 'faq', label: 'FAQ', icon: 'message' },
-  { kind: 'contact', label: 'Contact', icon: 'mail' },
-  { kind: 'cta', label: 'Call to Action', icon: 'arrow-right' },
-  { kind: 'logos', label: 'Logos', icon: 'star' },
-  { kind: 'stats', label: 'Stats', icon: 'chart' },
-  { kind: 'header', label: 'Header', icon: 'compass' },
-  { kind: 'footer', label: 'Footer', icon: 'map' },
+/** The library's kinds in their canonical order, with their labels, one-word short names for the category bar, icons
+ *  and one-line blurbs (docs/specs/030-site/section-library.md "Kinds"). Header and Footer last: a site has one of each,
+ *  so inserting one replaces the one it has. */
+export const LIBRARY_KINDS: readonly {
+  kind: SectionKind;
+  label: string;
+  short: string;
+  icon: string;
+  blurb: string;
+}[] = [
+  {
+    kind: 'hero',
+    label: 'Hero',
+    short: 'Hero',
+    icon: 'sparkles',
+    blurb: 'The first thing a page says: a headline, a line and a button.',
+  },
+  {
+    kind: 'features',
+    label: 'Features',
+    short: 'Features',
+    icon: 'layers',
+    blurb: 'What it does, point by point, each with an icon or a picture.',
+  },
+  {
+    kind: 'work',
+    label: 'Work',
+    short: 'Work',
+    icon: 'pen',
+    blurb: 'Projects to show, each with a picture and a line.',
+  },
+  {
+    kind: 'text',
+    label: 'Text',
+    short: 'Text',
+    icon: 'book',
+    blurb: 'Words to read: a story, an about, a pulled-out quote.',
+  },
+  {
+    kind: 'gallery',
+    label: 'Gallery',
+    short: 'Gallery',
+    icon: 'image',
+    blurb: 'Pictures first, with a caption each.',
+  },
+  {
+    kind: 'testimonials',
+    label: 'Testimonials',
+    short: 'Quotes',
+    icon: 'quote',
+    blurb: 'Your customers in their own words, with their names.',
+  },
+  {
+    kind: 'team',
+    label: 'Team',
+    short: 'Team',
+    icon: 'users',
+    blurb: 'The people behind it, with their roles.',
+  },
+  {
+    kind: 'pricing',
+    label: 'Pricing',
+    short: 'Pricing',
+    icon: 'ticket',
+    blurb: 'Plans side by side, with what each includes.',
+  },
+  {
+    kind: 'faq',
+    label: 'FAQ',
+    short: 'FAQ',
+    icon: 'message',
+    blurb: 'The questions people ask, answered before they ask.',
+  },
+  {
+    kind: 'contact',
+    label: 'Contact',
+    short: 'Contact',
+    icon: 'mail',
+    blurb: 'Where you are, how to reach you, and a form.',
+  },
+  {
+    kind: 'cta',
+    label: 'Call to Action',
+    short: 'Action',
+    icon: 'arrow-right',
+    blurb: 'One clear ask, with a button to act on it.',
+  },
+  {
+    kind: 'logos',
+    label: 'Logos',
+    short: 'Logos',
+    icon: 'star',
+    blurb: 'Who already trusts you, by name.',
+  },
+  {
+    kind: 'stats',
+    label: 'Stats',
+    short: 'Stats',
+    icon: 'chart',
+    blurb: 'The numbers worth knowing, set large.',
+  },
+  {
+    kind: 'header',
+    label: 'Header',
+    short: 'Header',
+    icon: 'compass',
+    blurb: 'The brand and the links on every page. A site has one.',
+  },
+  {
+    kind: 'footer',
+    label: 'Footer',
+    short: 'Footer',
+    icon: 'map',
+    blurb: 'The small print and links at every page’s foot. A site has one.',
+  },
 ];
 
 /** The library's Connected group (docs/specs/050-connected-content): sections filled from the person's other apps,

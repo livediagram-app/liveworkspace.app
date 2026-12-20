@@ -7,6 +7,7 @@ export const HERO_VARIANTS: readonly SectionVariant[] = [
     id: 'hero.split',
     kind: 'hero',
     label: 'Split',
+    blurb: 'The headline beside a tall picture.',
     build: (c) =>
       section({ spacing: 'roomy', width: 'wide' }, [
         row({ gap: '3xl', align: 'center' }, [
@@ -26,6 +27,7 @@ export const HERO_VARIANTS: readonly SectionVariant[] = [
     id: 'hero.centred',
     kind: 'hero',
     label: 'Centred',
+    blurb: 'A centred headline, words and buttons.',
     build: (c) =>
       section({ spacing: 'roomy', align: 'center' }, [
         stack({ gap: 'lg', align: 'center' }, [
@@ -50,6 +52,7 @@ export const HERO_VARIANTS: readonly SectionVariant[] = [
     id: 'hero.statement',
     kind: 'hero',
     label: 'Statement',
+    blurb: 'One big statement, nothing else.',
     build: (c) =>
       section(
         {
@@ -73,6 +76,7 @@ export const HERO_VARIANTS: readonly SectionVariant[] = [
     id: 'hero.panel',
     kind: 'hero',
     label: 'Panel',
+    blurb: 'Words on a tinted panel beside a square picture.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row(

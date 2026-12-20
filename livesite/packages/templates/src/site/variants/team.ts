@@ -16,6 +16,7 @@ export const TEAM_VARIANTS: readonly SectionVariant[] = [
     id: 'team.grid',
     kind: 'team',
     label: 'Portraits',
+    blurb: 'Portraits in a grid with names and roles.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         intro(c, { measure: 20 }),
@@ -45,6 +46,7 @@ export const TEAM_VARIANTS: readonly SectionVariant[] = [
     id: 'team.list',
     kind: 'team',
     label: 'List',
+    blurb: 'Names and roles in rows, no pictures.',
     build: (c) =>
       section({ gap: '2xl' }, [
         intro(c, { measure: 20 }),
@@ -86,6 +88,7 @@ export const TEAM_VARIANTS: readonly SectionVariant[] = [
     id: 'team.cards',
     kind: 'team',
     label: 'Cards',
+    blurb: 'Each person in a card, portrait beside their words.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         intro(c, { align: 'center', measure: 20 }),

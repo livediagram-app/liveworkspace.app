@@ -1,7 +1,8 @@
 'use client';
 // The Add Section line (docs/specs/004-interface-design/site-editor.md "Sections"): under the section the pointer is
-// over, a dashed line across the frame with an Add Section pill; pressing it opens the Section Library aimed at that
-// place. Over the header it adds at the top of the page; over the footer, at the end.
+// over, a dashed line across the frame with an Add Section pill; pressing it aims the next section at that place and
+// opens the menu of kinds at the pill (AddSectionMenu), whose choice opens that kind's flyout on the category bar.
+// Over the header it adds at the top of the page; over the footer, at the end.
 import { lucidePlus } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@livesite/ui';
 import { SITE_FOOTER, SITE_HEADER, sectionsOf, type Site } from '@livesite/design/site';
@@ -45,8 +46,14 @@ export function AddSectionLine({
         className="pointer-events-auto relative flex cursor-pointer items-center gap-1.5 rounded-full bg-cyan-700 py-1.5 pl-2.5 pr-3 text-xs font-semibold text-white shadow-md hover:bg-cyan-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700"
         style={{ transform: `scale(${1 / zoom})` }}
         onPointerDown={(e) => e.stopPropagation()}
-        onClick={() => {
-          setSiteEditor({ panel: 'sections', insertAt: { pageId, index }, pageId });
+        aria-haspopup="menu"
+        onClick={(e) => {
+          const at = e.currentTarget.getBoundingClientRect();
+          setSiteEditor({
+            insertAt: { pageId, index },
+            pageId,
+            addMenu: { x: at.left, y: at.bottom + 6 },
+          });
         }}
       >
         <Plus />

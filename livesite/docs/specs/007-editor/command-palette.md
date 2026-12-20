@@ -61,7 +61,8 @@ the site editor's own commands (`lib/editor-commands-site.ts`), each the action 
   **Preview Dark** / **Preview Light** while the theme's Dark Mode for Visitors is not Always (not on a phone, as
   the toolbar).
 - **Editors:** with a page's section selected (not the header or footer), **Move Section Up**, **Move Section
-  Down**, **Duplicate Section** and **Delete Section**; **Add Section**; **Add Page**; **Style** (the bottom-right
+  Down**, **Duplicate Section** and **Delete Section**; **Add Section** (the category bar's flyout of the selected
+  section's kind, else Hero's, opened as from the keyboard); **Add Page**; **Style** (the bottom-right
   Style button's panel); **Remix the Look** (on a phone); **Shuffle the Look** (not on a phone); **Publish…** where
   the Publish pill shows (an Editor, a site saved to the cloud).
 - Zen, Fit to Screen (the site's Fit), Export… (the site's export), Collaborators, Undo, Redo, the design commands,

@@ -1,56 +1,224 @@
 'use client';
-// A site's toolbar (docs/specs/004-interface-design/site-editor.md "The chrome"): in the palette's place at the top of
-// the canvas, centred over the frame, the same card and the same 36px controls. Add Section opens the Section Library;
-// the breakpoint switch picks the one frame drawn; Preview Dark draws it in the site's dark palette. On a phone it also
-// holds Pages (the site map sheet, as there is no sidebar) and Design (the selection's settings sheet). The site's
-// look is Style, at the bottom right; its pages are the Pages sidebar.
-import { useRef, type ReactNode } from 'react';
+// A site tab's category bar (docs/specs/004-interface-design/site-editor.md "The category bar"): livediagram's bar
+// from the workbench (useCategoryBar, CategoryBarButtons, CategoryBarFlyout), in the palette's place, with the section
+// kinds as its categories. The kinds fold into More by the room there is (useSiteBarFold), named on a desktop and as
+// glyphs on a tablet; a phone names them all and swipes. More also keeps Connected, Saved and Describe a New One.
+// A kind's flyout shows its variants as cards, a press inserting (useSiteBarInsert), a drag dropping on a frame, and
+// pointing at one draws it beside the flyout (SectionPreviewLazy). The breakpoint switch and Preview Dark close the
+// bar; on a phone it also holds Pages (the site map sheet, as there is no sidebar) and Design (the selection's
+// settings sheet). The site's look is Style, at the bottom right; its pages are the Pages sidebar.
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { themePreset, type SectionKind } from '@livesite/design/site';
 import {
   lucideListTree,
-  lucidePlus,
   lucideSlidersHorizontal,
   lucideSunMoon,
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@livesite/ui';
-import { TOOLBAR_DIVIDER } from '@liveworkspace/workbench/components/chrome/toolbar-surface';
+import { kindLabel } from '@livesite/templates/site';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
+import { toSurfacePx, uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
+import {
+  CategoryBarButtons,
+  useCategoryBar,
+} from '@liveworkspace/workbench/components/palette/CategoryBar';
+import { CategoryBarFlyout } from '@liveworkspace/workbench/components/palette/CategoryBarFlyout';
+import { flyoutCategoryWidthPx } from '@liveworkspace/workbench/components/palette/category-flyout-kit';
+import {
+  crowdedPaddingRight,
+  useStripCrowding,
+} from '@liveworkspace/workbench/components/palette/useStripCrowded';
 import { CARD_CLASS, StripRow } from '@/components/palette/ToolbarStripRow';
-import { setSiteEditor, useSiteEditor, type SitePanel } from './site-editor-store';
+import { Divider } from '@/components/palette/strip-rail-items';
+import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-store';
 import { ToolButton } from './site-ui';
 import { SiteFrameSwitch } from './SiteFrameSwitch';
 import { useSite } from './useSite';
+import { useSectionThreads } from './comments/useSectionThreads';
+import { currentPageId, inUseOn } from './library/library-model';
+import { DescribeNewOne } from './library/DescribeNewOne';
+import { useDescribeSender } from './library/describe-client';
+import {
+  sectionFlyoutKit,
+  siteBarCategories,
+  type SiteBarCategory,
+} from './bar/site-bar-categories';
+import { placementWords } from './bar/site-bar-model';
+import { useSiteBarFold } from './bar/useSiteBarFold';
+import { useSiteBarInsert } from './bar/useSiteBarInsert';
+import { SectionPreviewLazy } from './bar/SectionPreviewLazy';
 
 const PagesIcon = lucideGlyph(lucideListTree, 18);
-const SectionsIcon = lucideGlyph(lucidePlus, 18);
 const DesignIcon = lucideGlyph(lucideSlidersHorizontal, 18);
 const DarkIcon = lucideGlyph(lucideSunMoon, 18);
 
 export function SiteToolbar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) {
+  const { site } = useSite();
+  if (!site) return null;
+  return <SiteBar hidden={hidden} leading={leading} />;
+}
+
+function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) {
+  const { site: maybeSite, canEdit } = useSite();
+  const site = maybeSite!;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const leadingRef = useRef<HTMLDivElement>(null);
   const phone = useIsMobileViewport();
-  const { canEdit, site } = useSite();
+  const scale = useUiScale('toolbar');
+  // A Viewer adds nothing: the bar holds only the breakpoint switch (and Preview Dark) for them.
+  const canComment = useSectionThreads().canComment;
+  const sections = canEdit || canComment;
   const scheme = useSiteEditor((s) => s.scheme);
-  // The dark preview, unless the site is Always dark (its frame is dark already). On a phone there is no room in the
-  // toolbar: Style's Dark Mode for Visitors has the same switch.
-  const darkPreview = !!site && site.theme.darkMode !== 'always' && !phone;
-  const darkOff = (site?.theme.darkMode ?? 'off') === 'off';
   const panel = useSiteEditor((s) => s.panel);
+  const { insertCard, insertVariant } = useSiteBarInsert();
+  const storePage = useSiteEditor((s) => s.pageId);
   const selection = useSiteEditor((s) => s.selection);
-  const toggle = (p: SitePanel) => setSiteEditor({ panel: panel === p ? null : p, insertAt: null });
+  const insertAt = useSiteEditor((s) => s.insertAt);
+  const barRequest = useSiteEditor((s) => s.barRequest);
+  const describeSender = useDescribeSender('section');
+
+  const pageId = currentPageId(site, storePage);
+  const inUse = useMemo(() => inUseOn(site, pageId), [site, pageId]);
+  // Where a pressed card lands, in the footer's words; read afresh as the selection and the aimed place move.
+  // Only the pointed-at card's footer asks, so there is nothing to cache.
+  const where = useMemo(() => {
+    const state = { insertAt, selection, pageId: storePage };
+    return (kind: SectionKind) => placementWords(site, kind, state);
+  }, [site, insertAt, selection, storePage]);
+  const kit = useMemo(() => sectionFlyoutKit(where, phone), [where, phone]);
+  const bar = useCategoryBar<SiteBarCategory>(rootRef, {
+    widthOf: (c) => flyoutCategoryWidthPx(kit, c),
+  });
+  const close = bar.close;
+  const describe = describeSender ? (
+    <DescribeNewOne
+      disabled={!canEdit}
+      onSection={(s) => {
+        if (insertVariant(s.variant, s.kind, s.content)) close(false);
+      }}
+    />
+  ) : null;
+  const { kinds, moreOnly } = useMemo(
+    () => siteBarCategories({ site, inUse, canEdit, describe: !!describeSender }),
+    [site, inUse, canEdit, describeSender],
+  );
+  // Describe a New One's body is drawn here, where its insert is, rather than in the memoised categories.
+  const withBodies = moreOnly.map((c) =>
+    c.tiles === null && describe ? { ...c, content: describe } : c,
+  );
+  const onBar = sections ? [...kinds, ...withBodies] : [];
+  const all = onBar;
+
+  // Measured once with every kind named; then as many as fit, named or as glyphs (none of it on a phone, which swipes).
+  const fold = useSiteBarFold(cardRef, {
+    enabled: !phone,
+    key: `${onBar.map((k) => k.id).join('|')}@${scale}`,
+  });
+  const labels = phone || (fold?.labels ?? true);
+  const shown = phone ? kinds.length : (fold?.shown ?? kinds.length);
+  const { clear, clearRight } = useStripCrowding(cardRef, leading == null);
+
+  // A flyout asked for from outside (an Add Section line's menu, the command palette).
+  const handled = useRef(0);
+  useEffect(() => {
+    if (!barRequest || barRequest.n === handled.current) return;
+    handled.current = barRequest.n;
+    const category = all.find((c) => c.id === barRequest.id);
+    if (category) bar.open(category, barRequest.keyboard);
+    setSiteEditor({ barRequest: null });
+  });
+  // The aimed place lasts while its flyout is open: closing it drops the aim.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (bar.openId) wasOpen.current = true;
+    else if (wasOpen.current) {
+      wasOpen.current = false;
+      if (siteEditorState().insertAt) setSiteEditor({ insertAt: null });
+    }
+  }, [bar.openId]);
+
+  const themeName = themePreset(site.theme.preset)?.label ?? 'Own';
+  const actions = useMemo(
+    () => ({
+      insert: (card: Parameters<typeof insertCard>[0]) => {
+        if (insertCard(card)) close(false);
+      },
+    }),
+    [insertCard, close],
+  );
+  // The dark preview, unless the site is Always dark (its frame is dark already). On a phone there is no room: Style's
+  // Dark Mode for Visitors has the same switch.
+  const darkMode = site.theme.darkMode ?? 'off';
+  const toggle = (p: 'pages' | 'design') =>
+    setSiteEditor({ panel: panel === p ? null : p, insertAt: null });
+  // The breakpoint switch and Preview Dark close the bar, Design a phone's; measured with it as its trailing width.
+  const trailing = (
+    <div data-site-bar-trailing="" className="flex shrink-0 items-center gap-1">
+      <SiteFrameSwitch labelled={!phone && labels} />
+      {!phone && darkMode !== 'always' ? (
+        <ToolButton
+          label="Preview Dark"
+          description={
+            darkMode === 'off'
+              ? "Draw the page in the site's dark palette. Visitors see it once Dark Mode for Visitors is on in Style. Changes nothing on the site."
+              : "Draw the page in the site's dark palette, as a visitor whose device is set to dark sees it. Changes nothing on the site."
+          }
+          icon={<DarkIcon />}
+          pressed={scheme === 'dark'}
+          onClick={() => setSiteEditor({ scheme: scheme === 'dark' ? 'light' : 'dark' })}
+          testId="site-preview-dark"
+        />
+      ) : null}
+      {/* Design while something is selected: with nothing to set, a phone's row keeps the room. */}
+      {phone && canEdit && selection ? (
+        <ToolButton
+          label="Design"
+          description="Settings for what is selected."
+          icon={<DesignIcon />}
+          pressed={panel === 'design'}
+          onClick={() => toggle('design')}
+        />
+      ) : null}
+    </div>
+  );
   return (
     <div
+      ref={rootRef}
+      data-toolbar-palette=""
+      data-region="palette"
+      // Centred in the gap between the menu card and the corner card, its room that whole gap (STRIP_BETWEEN).
+      data-strip-between={leading == null ? '' : undefined}
+      style={{
+        ...(scale === 1 ? {} : { ...uiScaleStyle(scale), top: toSurfacePx(12, scale) }),
+        ...(leading == null
+          ? {
+              paddingLeft: toSurfacePx(Math.max(clear, 12), scale),
+              paddingRight: crowdedPaddingRight(clearRight, scale),
+            }
+          : {}),
+      }}
       onPointerDown={(e) => e.stopPropagation()}
-      className={`pointer-events-none absolute inset-x-0 top-3 z-[var(--z-toolbar)] flex-col items-center [&>*]:pointer-events-auto ${
-        hidden ? 'hidden' : 'flex'
-      }`}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      className={`pointer-events-none absolute inset-x-0 top-3 ${
+        bar.openId ? 'z-[var(--z-popover)]' : 'z-[var(--z-toolbar)]'
+      } flex-col items-center [&>*]:pointer-events-auto ${hidden ? 'hidden' : 'flex'}`}
     >
       <StripRow leading={leading} leadingRef={leadingRef}>
         <div
+          ref={cardRef}
           data-floating-panel=""
+          data-site-bar-card=""
           data-tour-id="palette"
-          role="toolbar"
-          aria-label="Site"
-          className={CARD_CLASS}
+          className={
+            phone
+              ? `${CARD_CLASS} min-w-0 [&>:not([data-strip-rail])]:shrink-0`
+              : `${CARD_CLASS} shrink-0`
+          }
         >
           {phone ? (
             <ToolButton
@@ -62,49 +230,41 @@ export function SiteToolbar({ hidden, leading }: { hidden: boolean; leading?: Re
               testId="site-pages"
             />
           ) : null}
-          {canEdit ? (
-            <ToolButton
-              label="Add Section"
-              description="Choose a section from the library, shown in your site's look."
-              icon={<SectionsIcon />}
-              showLabel={!phone}
-              pressed={panel === 'sections'}
-              onClick={() => toggle('sections')}
-              testId="site-add-section"
-            />
-          ) : null}
-          {/* A phone has no room for the divider: the switch's own track sets it apart. */}
-          {canEdit && !phone ? <span className={TOOLBAR_DIVIDER} aria-hidden /> : null}
-          <SiteFrameSwitch labelled={!phone} />
-          {darkPreview ? (
-            <>
-              <span className={TOOLBAR_DIVIDER} aria-hidden />
-              <ToolButton
-                label="Preview Dark"
-                description={
-                  darkOff
-                    ? "Draw the page in the site's dark palette. Visitors see it once Dark Mode for Visitors is on in Style. Changes nothing on the site."
-                    : "Draw the page in the site's dark palette, as a visitor whose device is set to dark sees it. Changes nothing on the site."
-                }
-                icon={<DarkIcon />}
-                pressed={scheme === 'dark'}
-                onClick={() => setSiteEditor({ scheme: scheme === 'dark' ? 'light' : 'dark' })}
-                testId="site-preview-dark"
-              />
-            </>
-          ) : null}
-          {/* Design while something is selected: with nothing to set, a phone's row keeps the room. */}
-          {phone && canEdit && selection ? (
-            <ToolButton
-              label="Design"
-              description="Settings for what is selected."
-              icon={<DesignIcon />}
-              pressed={panel === 'design'}
-              onClick={() => toggle('design')}
-            />
-          ) : null}
+          <CategoryBarButtons
+            bar={bar}
+            categories={onBar}
+            labels={labels}
+            shown={shown}
+            scrollable={phone}
+            moreLabel={labels && !phone}
+            ariaLabel="Site"
+            tourAnchors={false}
+            divider={<Divider />}
+            trailing={
+              phone ? null : (
+                <>
+                  <Divider />
+                  {trailing}
+                </>
+              )
+            }
+          />
+          {phone ? trailing : null}
         </div>
       </StripRow>
+      <CategoryBarFlyout
+        bar={bar}
+        categories={all}
+        kit={kit}
+        actions={actions}
+        pendingDraw={null}
+        isMobile={phone}
+        scale={scale}
+        preview={(card) => ({
+          tagline: `${kindLabel(card.kind)} at Desktop Width, in Your ${themeName} Style`,
+          body: <SectionPreviewLazy site={site} previewKey={card.previewKey} />,
+        })}
+      />
     </div>
   );
 }

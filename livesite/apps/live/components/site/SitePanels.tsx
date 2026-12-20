@@ -1,6 +1,6 @@
 'use client';
 // Where a site's panels open (docs/specs/004-interface-design/site-editor.md "The chrome"): on a desktop the right
-// panel, one at a time (Connect Content, the Section Library, Style, else Design while something is selected); on a
+// panel, one at a time (Connect Content, Style, else Design while something is selected); on a
 // phone each is a bottom sheet, Pages among them. The Pages sidebar is the chrome's (CanvasChrome). Also the Compare
 // bar while the look before a theme change is shown, and Start a Site on a tab with no site yet. The breakpoint the
 // site was left at comes back as it opens.
@@ -20,7 +20,6 @@ import { rightPanelContent, useSiteRightPanel } from './chrome/right-panel';
 import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
 import { useOneSiteTab } from './chrome/useOneSiteTab';
 import { RemixSheet } from './RemixSheet';
-import { SectionLibraryPanel } from './SectionLibraryPanel';
 import { SiteDesignPanel } from './SiteDesignPanel';
 import { CompareBar } from './CompareBar';
 import { ConnectContentSheet } from './connected/ConnectContentSheet';
@@ -35,6 +34,7 @@ import { useSiteCommentKeys } from './comments/useSiteCommentKeys';
 import { SectionThreadPopover } from './comments/SectionThreadPopover';
 import { SectionMenu } from './comments/SectionMenu';
 import { CommentModePill } from './comments/CommentModePill';
+import { AddSectionMenu } from './AddSectionMenu';
 
 export function SitePanels() {
   useOneSiteTab();
@@ -97,7 +97,6 @@ export function SitePanels() {
       {phone && panel === 'pages' ? <SitePagesSheet /> : null}
       {panel === 'style' && canEdit ? <StylePanel /> : null}
       {phone && panel === 'remix' && canEdit ? <RemixSheet /> : null}
-      {panel === 'sections' && canEdit ? <SectionLibraryPanel /> : null}
       {panel === 'connect' && canEdit ? <ConnectContentSheet /> : null}
       {design ? <SiteDesignPanel /> : null}
       {/* The right panel's lane, kept free by an Editor's Fit on a wide window, so selecting never moves the frame
@@ -114,6 +113,7 @@ export function SitePanels() {
       <SectionThreadPopover />
       <SectionMenu />
       <CommentModePill />
+      <AddSectionMenu />
     </>
   );
 }

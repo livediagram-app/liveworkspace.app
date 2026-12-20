@@ -2,7 +2,7 @@
 
 Two places let an Editor describe what they want in words and have AI make it:
 
-- **Describe a New One** in the [Section Library](section-library.md): a line (up to 300 characters) becomes one
+- **Describe a New One** in the category bar's More ([Section Library](section-library.md)): a line (up to 300 characters) becomes one
   section, inserted like a tile.
 - **Describe It** in Start a Site ([Site editor](../004-interface-design/site-editor.md)): a few sentences (up to 600
   characters) become a whole first site about the person's business, never the template's: the closest template's

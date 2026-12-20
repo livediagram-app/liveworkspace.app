@@ -18,6 +18,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     id: 'logos.row',
     kind: 'logos',
     label: 'Row',
+    blurb: 'Names in one quiet row under a line.',
     build: (c) =>
       section({ spacing: 'compact', width: 'wide', align: 'center', gap: 'xl' }, [
         text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
@@ -37,6 +38,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     id: 'logos.grid',
     kind: 'logos',
     label: 'Grid',
+    blurb: 'Names in a grid of tiles.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '2xl' }, [
         stack({ gap: 'md' }, [
@@ -75,6 +77,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     id: 'logos.band',
     kind: 'logos',
     label: 'Band',
+    blurb: 'A heading beside the names, on a tinted band.',
     build: (c) =>
       section({ spacing: 'compact', width: 'wide', background: { token: 'surface' } }, [
         row(

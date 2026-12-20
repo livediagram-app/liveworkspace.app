@@ -11,13 +11,12 @@ describe('rightPanelContent', () => {
     expect(rightPanelContent({ panel: null, selection: null }, true)).toBeNull();
     expect(rightPanelContent({ panel: null, selection: sel }, true)).toBe('design');
   });
-  it('puts Style, the Section Library and Connect Content in its place while open', () => {
+  it('puts Style and Connect Content in its place while open', () => {
     expect(rightPanelContent({ panel: 'style', selection: sel }, true)).toBe('style');
-    expect(rightPanelContent({ panel: 'sections', selection: null }, true)).toBe('sections');
     expect(rightPanelContent({ panel: 'connect', selection: sel }, true)).toBe('connect');
   });
   it('is never open for a Participant or a Viewer', () => {
-    for (const panel of [null, 'style', 'sections', 'connect'] as const)
+    for (const panel of [null, 'style', 'connect'] as const)
       expect(rightPanelContent({ panel, selection: sel }, false)).toBeNull();
   });
 });

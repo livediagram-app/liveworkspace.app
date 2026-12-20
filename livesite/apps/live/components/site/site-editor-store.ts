@@ -7,11 +7,16 @@ import type { Breakpoint, Site } from '@livesite/design/site';
 import type { ShuffleKeep } from '@livesite/design/site';
 
 // `style`: the right panel's Style (a bottom sheet on a phone); `pages`: a phone's site map sheet (a desktop has the
-// sidebar always); `design`: a phone's settings sheet (a desktop shows Design whenever something is selected).
-export type SitePanel = 'pages' | 'style' | 'sections' | 'design' | 'remix' | 'connect' | null;
+// sidebar always); `design`: a phone's settings sheet (a desktop shows Design whenever something is selected). Sections
+// are added from the category bar, which has no panel.
+export type SitePanel = 'pages' | 'style' | 'design' | 'remix' | 'connect' | null;
 
 /** The part of the look Style shows past its home (theme-studio.md "Fine Tune"). */
 export type StyleView = 'type' | 'colours' | 'dark' | 'shape';
+
+/** A category bar flyout asked for from outside the bar (an Add Section line's menu, the command palette): the
+ *  category's id, opened as from the keyboard when `keyboard`. `n` makes each ask new. */
+export type BarRequest = { id: string; keyboard: boolean; n: number };
 
 export type SiteSelection = {
   sectionId: string;
@@ -34,7 +39,8 @@ export type SiteEditorState = {
   addingPage: { parentId: string | null } | null;
   /** The page the Pages panel and a new section aim at. */
   pageId: string | null;
-  /** Where the Section Library inserts: a page and an index among its sections. */
+  /** Where the category bar's next section goes (an Add Section line's place): a page and an index among its
+   *  sections. */
   insertAt: { pageId: string; index: number } | null;
   /** The node whose words are being typed into on a frame. */
   editing: { sectionId: string; nodeId: string } | null;
@@ -53,6 +59,10 @@ export type SiteEditorState = {
   commenting: boolean;
   /** The section menu a right-click or a long press opened, at a screen point. */
   menu: { sectionId: string; pageId: string; frame: Breakpoint; x: number; y: number } | null;
+  /** A flyout for the category bar to open. */
+  barRequest: BarRequest | null;
+  /** The Add Section line's menu of kinds, open at a screen point (its pill's foot). */
+  addMenu: { x: number; y: number } | null;
 };
 
 export type SiteThreadOpen = { sectionId: string; pageId: string; frame: Breakpoint };
@@ -105,6 +115,8 @@ const initial = (): SiteEditorState => ({
   thread: null,
   commenting: false,
   menu: null,
+  barRequest: null,
+  addMenu: null,
 });
 
 let state: SiteEditorState = initial();
@@ -151,7 +163,15 @@ export function resetSiteEditor(): void {
     menu: null,
     addingPage: null,
     styleView: null,
+    barRequest: null,
+    addMenu: null,
   });
+}
+
+/** Asks the category bar to open a category's flyout (docs/specs/004-interface-design/site-editor.md "The category
+ *  bar"). */
+export function requestBarFlyout(id: string, keyboard = false): void {
+  setSiteEditor({ barRequest: { id, keyboard, n: (state.barRequest?.n ?? 0) + 1 } });
 }
 
 function subscribe(l: () => void): () => void {

@@ -7,6 +7,7 @@ export const TEXT_VARIANTS: readonly SectionVariant[] = [
     id: 'text.prose',
     kind: 'text',
     label: 'Prose',
+    blurb: 'A heading and paragraphs, one column.',
     build: (c) =>
       section({ width: 'narrow', gap: '2xl' }, [
         stack({ gap: 'md' }, [
@@ -22,6 +23,7 @@ export const TEXT_VARIANTS: readonly SectionVariant[] = [
     id: 'text.split',
     kind: 'text',
     label: 'Split',
+    blurb: 'The heading on the left, the words beside it.',
     build: (c) =>
       section({ width: 'wide', gap: '3xl' }, [
         row(
@@ -46,6 +48,7 @@ export const TEXT_VARIANTS: readonly SectionVariant[] = [
     id: 'text.image',
     kind: 'text',
     label: 'With Image',
+    blurb: 'Words beside a picture.',
     build: (c) =>
       section({ width: 'wide' }, [
         row(
@@ -68,6 +71,7 @@ export const TEXT_VARIANTS: readonly SectionVariant[] = [
     id: 'text.quote',
     kind: 'text',
     label: 'Pull Quote',
+    blurb: 'One line pulled out large, with its source.',
     build: (c) =>
       section({ spacing: 'roomy', width: 'wide', background: { token: 'surface' } }, [
         stack({ gap: 'xl', align: 'start' }, [

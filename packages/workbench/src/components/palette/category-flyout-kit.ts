@@ -19,6 +19,8 @@ export type FlyoutTile<T> = {
   variants?: readonly T[] | undefined;
   variantsHint?: string | undefined;
   parentOf?: string | undefined;
+  // A short state after a card's name, a pill (livesite's In Use).
+  badge?: string | undefined;
 };
 
 /** A category as its flyout shows it: its tiles, or a catalogue's own browse (`content`) when it has none. */

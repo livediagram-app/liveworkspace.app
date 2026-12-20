@@ -8,14 +8,21 @@ import { searchArticles } from '@/lib/articles';
 // searchArticles matches an article's title, description and keywords, never its BODY, so an article can explain a
 // thing thoroughly and still be unfindable by its own name. livesite's help is a site's: a site tab holds no loose
 // elements, so the palette's tiles (the shapes, arrows, stickers and the rest, livedesign's) are not what a person
-// looks up. What they press is the site toolbar (docs/specs/004-interface-design/site-editor.md "The chrome"): Pages,
-// Add Section, the Desktop, Tablet and Phone switch, Preview Dark and Design, and Style at the bottom right.
+// looks up. What they press is the site toolbar (docs/specs/004-interface-design/site-editor.md "The chrome"): the
+// category bar (each section kind by its short name, and More Categories), Pages, the Desktop, Tablet and Phone
+// switch, Preview Dark and Design, and Style at the bottom right.
 //
 // Reading apps/live from apps/help is the coupling ui-labels-in-articles, repo-paths-in-docs and shortcut-coverage
 // already take on: the help centre's findability genuinely depends on the editor's vocabulary.
 const SITE = '../../../../../../livesite/apps/live/components/site/';
 const TOOLBAR = fileURLToPath(new URL(`${SITE}SiteToolbar.tsx`, import.meta.url));
 const FRAME = fileURLToPath(new URL(`${SITE}site-frame.ts`, import.meta.url));
+const KINDS = fileURLToPath(
+  new URL(
+    '../../../../../../livesite/packages/templates/src/site/section-library.ts',
+    import.meta.url,
+  ),
+);
 const CHROME = fileURLToPath(
   new URL(
     '../../../../../../livesite/apps/live/components/canvas/CanvasChrome.tsx',
@@ -32,6 +39,9 @@ function toolbarNames(): string[] {
   for (const m of frame.matchAll(/^\s+(?:desktop|tablet|phone): '([A-Z]\w+)',$/gm))
     names.push(m[1]!);
   if (/title="Style"/.test(readFileSync(CHROME, 'utf8'))) names.push('Style');
+  // The category bar's kinds, by the short names its buttons show, and its More.
+  for (const m of readFileSync(KINDS, 'utf8').matchAll(/\bshort: '([^']+)'/g)) names.push(m[1]!);
+  names.push('More Categories');
   return [...new Set(names)];
 }
 
@@ -39,8 +49,10 @@ describe('the help centre can be searched for what the site toolbar calls things
   it('reads real toolbar names (guard against this test going blind)', () => {
     expect(toolbarNames()).toEqual(
       expect.arrayContaining([
+        'Hero',
+        'Quotes',
+        'Action',
         'Pages',
-        'Add Section',
         'Desktop',
         'Tablet',
         'Phone',

@@ -21,6 +21,7 @@ export const FAQ_VARIANTS: readonly SectionVariant[] = [
     id: 'faq.list',
     kind: 'faq',
     label: 'Side Intro',
+    blurb: 'An intro on the left, the questions beside it.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row(
@@ -62,6 +63,7 @@ export const FAQ_VARIANTS: readonly SectionVariant[] = [
     id: 'faq.grid',
     kind: 'faq',
     label: 'Two Columns',
+    blurb: 'Questions and answers in two columns.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '3xl' }, [
         row({ gap: '2xl', align: 'end', justify: 'between' }, [
@@ -91,6 +93,7 @@ export const FAQ_VARIANTS: readonly SectionVariant[] = [
     id: 'faq.stacked',
     kind: 'faq',
     label: 'Centred',
+    blurb: 'One centred column of questions.',
     build: (c) =>
       section({ spacing: 'normal', width: 'narrow', align: 'center', gap: '2xl' }, [
         intro(c, { align: 'center', measure: 20 }),

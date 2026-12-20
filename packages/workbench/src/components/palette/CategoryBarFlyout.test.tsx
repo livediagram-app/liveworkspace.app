@@ -47,6 +47,7 @@ function Strip({
   isMobile = false,
   sideExtra,
   pressSide,
+  preview,
   palette = true,
 }: {
   kit: FlyoutKit<TestTile, TestActions, TestPending>;
@@ -55,6 +56,7 @@ function Strip({
   isMobile?: boolean;
   sideExtra?: (def: TestTile) => { tagline: string; body: React.ReactNode } | null;
   pressSide?: (def: TestTile) => boolean;
+  preview?: (def: TestTile) => { tagline: string; body: React.ReactNode } | null;
   palette?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -72,6 +74,7 @@ function Strip({
         scale={1}
         sideExtra={sideExtra}
         pressSide={pressSide}
+        preview={preview}
       />
     </div>
   );
@@ -322,6 +325,47 @@ describe('a tile’s side panel', () => {
     fireEvent.pointerEnter(tileIn(flyout(), 'Note'));
     wait(HOVER_CLOSE_MS);
     expect(side()).toBeNull();
+  });
+
+  it('shows a preview beside a tile that places, on a rest or focus, and a press still places', () => {
+    const { actions } = show({
+      preview: (def) => ({ tagline: `${def.label} drawn.`, body: <p>Preview of {def.label}</p> }),
+    });
+    open('Build');
+    fireEvent.pointerEnter(tileIn(flyout(), 'Note'));
+    wait(149);
+    expect(side()).toBeNull();
+    wait(1);
+    expect(side()!.textContent).toContain('Preview of Note');
+    // Focus moves it, as a rest does.
+    fireEvent.focus(tileIn(flyout(), 'Card'));
+    wait(150);
+    expect(side()!.textContent).not.toContain('Preview of Note');
+    fireEvent.click(tileIn(flyout(), 'Note'));
+    expect(actions.used).toContain('note');
+  });
+
+  it('shows no preview on a touch screen', () => {
+    const mq = window.matchMedia;
+    window.matchMedia = (q: string) => ({
+      matches: q.includes('hover: none'),
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      onchange: null,
+      dispatchEvent: () => false,
+    });
+    try {
+      show({ preview: (def) => ({ tagline: def.label, body: <p>Preview</p> }) });
+      open('Build');
+      fireEvent.pointerEnter(tileIn(flyout(), 'Note'));
+      wait(400);
+      expect(side()).toBeNull();
+    } finally {
+      window.matchMedia = mq;
+    }
   });
 
   it('holds what the editor puts there for a tile without presets', () => {

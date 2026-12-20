@@ -92,6 +92,7 @@ export const CONTACT_VARIANTS: readonly SectionVariant[] = [
     id: 'contact.split',
     kind: 'contact',
     label: 'Details and Form',
+    blurb: 'Address and hours beside a message form.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row(
@@ -122,6 +123,7 @@ export const CONTACT_VARIANTS: readonly SectionVariant[] = [
     id: 'contact.form',
     kind: 'contact',
     label: 'Form',
+    blurb: 'A message form, centred on its own.',
     build: (c) =>
       section({ spacing: 'normal', width: 'narrow', align: 'center', gap: '2xl' }, [
         intro(c, { align: 'center', measure: 18 }),
@@ -150,6 +152,7 @@ export const CONTACT_VARIANTS: readonly SectionVariant[] = [
     id: 'contact.details',
     kind: 'contact',
     label: 'Details',
+    blurb: 'Ways to get in touch as cards, under a picture.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide', gap: '2xl' }, [
         row(

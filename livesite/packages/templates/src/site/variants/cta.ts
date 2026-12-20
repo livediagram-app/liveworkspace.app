@@ -7,6 +7,7 @@ export const CTA_VARIANTS: readonly SectionVariant[] = [
     id: 'cta.band',
     kind: 'cta',
     label: 'Accent Band',
+    blurb: 'One line and a button on an accent band.',
     build: (c) =>
       section(
         {
@@ -43,6 +44,7 @@ export const CTA_VARIANTS: readonly SectionVariant[] = [
     id: 'cta.centred',
     kind: 'cta',
     label: 'Centred',
+    blurb: 'A heading and buttons, centred and quiet.',
     build: (c) =>
       section({ spacing: 'roomy', align: 'center', gap: 'xl' }, [
         text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
@@ -64,6 +66,7 @@ export const CTA_VARIANTS: readonly SectionVariant[] = [
     id: 'cta.split',
     kind: 'cta',
     label: 'With Image',
+    blurb: 'The ask beside a picture.',
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row({ gap: 'none', align: 'stretch', background: { token: 'surface' }, radius: 'theme' }, [

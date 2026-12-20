@@ -70,7 +70,7 @@ function useFlyoutItem<T extends FlyoutTile<T>, A, P>({
     'data-side-row': side ? def.id : undefined,
     // Named as it reads on the tile ("Square", not "Add Square": a press arms it rather than adding one), and described
     // by what a press does when it places (Work Tracker 1798).
-    'aria-label': kit.displayName(def),
+    'aria-label': def.badge ? `${kit.displayName(def)}, ${def.badge}` : kit.displayName(def),
     'aria-description': drag ? (coarse ? tileHint.touch : tileHint.click) : undefined,
     'aria-pressed': side ? undefined : active || undefined,
     'aria-expanded': side ? sideOpenId === def.id : undefined,
@@ -385,6 +385,7 @@ function Card<T extends FlyoutTile<T>, A, P>(item: ItemProps<T, A, P>) {
       disabled={disabled}
       name={kit.displayName(def)}
       shortcut={def.shortcut}
+      badge={def.badge}
       blurb={
         def.variants?.length ? (
           `${def.variants.length} ${def.parentOf ?? 'presets'}`
@@ -424,8 +425,11 @@ export function CardTile({
   disabled = false,
   trailing,
   inline = false,
+  badge,
   ...button
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'name'> & {
+  // A short state after the name, as a pill ("In Use").
+  badge?: string | undefined;
   plate: ReactNode;
   // The plate before the name, unboxed (a status's dot), rather than in a square on the left.
   inline?: boolean;
@@ -452,6 +456,11 @@ export function CardTile({
             </span>
           ) : null}
           <span className="truncate">{name}</span>
+          {badge ? (
+            <span className="shrink-0 rounded-full bg-brand-50 px-1.5 py-px text-[10.5px] font-medium leading-4 text-brand-700 ring-1 ring-brand-200/70 dark:bg-brand-500/15 dark:text-brand-200 dark:ring-brand-500/30">
+              <span className="text-optical-line">{badge}</span>
+            </span>
+          ) : null}
           {/* No key to press on a touch screen, as a tile's corner key hides there too. */}
           {shortcut && !disabled ? (
             <span className="flex pointer-coarse:hidden">

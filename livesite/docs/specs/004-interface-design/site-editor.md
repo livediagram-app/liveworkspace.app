@@ -54,8 +54,11 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 ## Sections
 
 - Hovering a section draws the **Add Section** line under it (over the header: at the top of the page; over the
-  footer: at its end), a dashed line across the frame with an Add Section pill that opens the Section Library aimed
-  at that place. Leaving the frame puts the line away, and it shows only over a frame at least 160 px wide on
+  footer: at its end), a dashed line across the frame with an Add Section pill. The pill aims the next section at
+  that place and opens a menu of every kind at the pill, the same rows as the bar's More (the kinds, then Connected,
+  then Saved): choosing one opens that kind's flyout under the category bar, still aimed there, so a press on a card
+  inserts at the line and the flyout's footer names the place ("Click to add it before Features"). Closing the
+  flyout or the menu drops the aim. Leaving the frame puts the line away, and it shows only over a frame at least 160 px wide on
   screen (`ADD_LINE_MIN_FRAME_PX`): zoomed further out, its screen-sized pill would cover the frame.
 - The selected section has its **toolbar** at its top right corner, with its kind and
   look named beside it: **Move Up**, **Move Down**, **Duplicate**, **Swap Layout**, **Save as Component**,
@@ -78,20 +81,57 @@ One page preview in the middle, a **Pages sidebar** down the left and the **righ
 pair around the frame (Thomas, 2026-12-20). There is no bottom bar and no tab strip: a livesite item is one site
 ("One site, one tab" below).
 
-| Where        | What                                                                                                                                                                     |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Top left     | The brand mark, the site's name (press to rename) and the menu, heading the Pages sidebar as its top row                                                                 |
-| Left         | The Pages sidebar, full height: the site map, Add Page, and at its foot the editor's own controls (Learn, Tools, Settings, Send Feedback, notifications, Light and Dark) |
-| Top centre   | The site toolbar, centred over the frame: Add Section, the Desktop, Tablet and Phone switch, and Preview Dark while the theme's Dark Mode for Visitors is not Always     |
-| Top right    | Who is here (presence avatars), Publish, Share and the account, heading the right panel as its top row while it is open, a card of their own while it is not             |
-| Right        | The right panel while something is selected (Design) or Style is open                                                                                                    |
-| Bottom right | Undo and Redo, the pinned tools, **Style**, Zoom                                                                                                                         |
+| Where        | What                                                                                                                                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Top left     | The brand mark, the site's name (press to rename) and the menu, heading the Pages sidebar as its top row                                                                                                    |
+| Left         | The Pages sidebar, full height: the site map, Add Page, and at its foot the editor's own controls (Learn, Tools, Settings, Send Feedback, notifications, Light and Dark)                                    |
+| Top centre   | The site toolbar, centred over the frame: the **category bar** (the section kinds, More), then the Desktop, Tablet and Phone switch and Preview Dark while the theme's Dark Mode for Visitors is not Always |
+| Top right    | Who is here (presence avatars), Publish, Share and the account, heading the right panel as its top row while it is open, a card of their own while it is not                                                |
+| Right        | The right panel while something is selected (Design) or Style is open                                                                                                                                       |
+| Bottom right | Undo and Redo, the pinned tools, **Style**, Zoom                                                                                                                                                            |
 
 A tab with no site yet shows **Start a Site** (an Editor's) in place of the toolbar's work. A Start Blank (`/new?blank=1`,
 `/new?start=blank`) never does: it opens on the Blank Site already made ([New design route](../007-editor/new-design-route.md)
 "Start Blank"). **Cancel** (or Escape) makes the Blank Site, as Blank Site's card does: a tab with no site is the fork's
 wireframe page with livedesign's palette (shapes, arrows, stickers, charts), which a website builder has no use for, so
 Cancel never leaves a tab there. One Undo takes the Blank Site back off, and Start a Site shows again.
+
+### The category bar
+
+livediagram's category bar (`CategoryBarButtons`, `CategoryBarFlyout` and `CategoryBarMore` in
+`@liveworkspace/workbench/components/palette`), with the section kinds as its categories. It is how sections are
+added: the Section Library's kinds and variants, each kind one category ([The Section Library](../030-site/section-library.md)).
+
+- **Names.** Each kind's button has its glyph and a one-word **short name**: Hero, Features, Work, Text, Gallery,
+  Quotes (Testimonials), Team, Pricing, FAQ, Contact, Action (Call to Action), Logos, Stats, Header, Footer. Its full
+  name is its accessible name and its flyout's title ("Testimonials Sections").
+- **Order.** Most used first: Hero, Features, Pricing, Quotes, Action, Contact, FAQ, Gallery, Text, Work, Team, Logos,
+  Stats, Header, Footer (`SITE_BAR_ORDER`).
+- **Fold.** The bar shows as many kinds as fit and folds the rest into **More** (`siteBarFold`, measured from the
+  bar's real widths with one ResizeObserver, as `useBarFold` is). Named while at least three named kinds fit beside
+  More, the breakpoint switch and Preview Dark (a desktop at 1280 and wider); otherwise glyphs alone, as many as fit
+  (a tablet). On a phone every kind shows named and the bar swipes sideways, Pages before it and the switch after.
+- **More** (named "More Categories" while the bar is named) lists the folded kinds, then a **Connected** group
+  (Articles, Docs, Forms, Designs), then **Saved** with its count when the site has saved components, then
+  **Describe a New One** where AI can be reached. They are never on the bar itself.
+- **A kind's flyout.** Resting on or pressing a kind opens its flyout under it, as in livediagram: its full name
+  ("Features Sections"), a line on what the kind is for, its count, then its variants as cards, each with a glyph,
+  its name, **In Use** when the current page shows it, and a one-line description. Pointing at a card (or focusing
+  it) opens a **preview** beside the flyout after a beat: the real section renderer drawing that variant at Desktop
+  width in the site's look ("Features at Desktop Width, in Your Clean SaaS Style"), with "Keeps your words when you
+  swap to it later from the section's Swap Layout." under it. On a touch screen there is no preview: a tap inserts.
+  The footer names what a press does and where: "Click to add it after Logos, or drag it onto the page."
+- **Press** a card: the section goes where the Section Library puts it (after the selected section, else at the end
+  of the current page before the footer, or at an Add Section line's place), is selected, and the flyout closes.
+  **Drag** a card onto the page: the flyout fades and lets presses through, and a line across it reads
+  **Drops Before Features** (or **Drops at the End**) where it will land.
+- **Closing the bar**: the Desktop, Tablet and Phone switch and Preview Dark, as before. The look is Style's, at the
+  bottom right ([Style](#style)); it is not on the bar.
+- **Keyboard and motion** are the bar's: Left and Right walk the bar and More, Down or Enter opens a kind with its
+  first card focused, the arrows move through the cards, Escape closes the flyout and hands focus back. Hover intent
+  waits 120 ms to open and 300 ms to close. Under reduced motion the flyout appears without sliding.
+- **Roles.** An Editor has all of it. A Participant browses the kinds and their previews, the cards disabled ("Only
+  an Editor can add sections"). A Viewer's bar holds the switch and Preview Dark alone.
 
 ### Joined to the corners
 
@@ -173,9 +213,9 @@ scale. It holds one thing at a time:
 - **Style**, while it is open from the bottom-right Style button (an Editor's): see [Style](#style) below. Opening
   Style shows it in the panel's place; closing it (its X, Escape, or the Style button again) brings back Design if
   something is still selected.
-- The **Section Library** (Add Section) and **Connect Content** take the panel's place the same way while open. The
-  library stays open after an insert for the next one, with the new section selected; closing it shows that
-  section's Design.
+- **Connect Content** takes the panel's place the same way while open. Sections are added from the category bar's
+  flyouts, which open under the bar and leave the right panel as it is: the new section is selected, so the panel
+  shows its Design.
 
 Below Design's switch, only what applies: a section's **Look** (its kind's variants; choosing one swaps the layout,
 words kept); **Words** (text, style with how many places use it, alignment; a button's look and where it goes: a
@@ -251,7 +291,9 @@ look), named "Style" wherever a person reads it.
 
 ## Section Library
 
-See [The Section Library](../030-site/section-library.md).
+The Section Library is the category bar's (above): its kinds and variants, each kind a category. The Section Library
+panel is retired: the bar's flyouts, More, the Add Section line's menu and Describe a New One cover all it did
+([The Section Library](../030-site/section-library.md)).
 
 ## Share roles
 
@@ -292,8 +334,9 @@ The editor is used on desktop, tablet and phone, as every liveworkspace editor i
   remembered), and the right panel floats over the frame's right side rather than keeping a lane, so the frame keeps
   a useful size.
 - **Phone** (under 640): the platform's phone chrome. The canvas draws the current page at Phone by default, the
-  toolbar holding **Pages** (the site map sheet), Add Section, the Desktop, Tablet and Phone switch (icons) and
-  **Design** (the selection's settings as a bottom sheet: Look, Words, Layout with On Phone). The bottom-right
+  toolbar holding **Pages** (the site map sheet), the category bar (every kind named; the bar swipes sideways), the
+  Desktop, Tablet and Phone switch (icons) and **Design** (the selection's settings as a bottom sheet: Look, Words,
+  Layout with On Phone). A kind's flyout lies under the bar across the screen, its cards in one column. The bottom-right
   cluster holds Undo and Redo, Style and Fit; Style opens as a bottom sheet. Editing words, swapping looks, adding
   sections and changing the look all work on a phone.
 

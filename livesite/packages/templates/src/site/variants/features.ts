@@ -30,6 +30,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     id: 'features.grid',
     kind: 'features',
     label: 'Icon Grid',
+    blurb: 'Three to six points in a grid, each with an icon.',
     build: (c) =>
       section({ gap: '3xl' }, [
         intro(c, { measure: 20 }),
@@ -57,6 +58,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     id: 'features.list',
     kind: 'features',
     label: 'Side List',
+    blurb: 'An intro on the left, the points listed beside it.',
     build: (c) =>
       section({}, [
         row(
@@ -95,6 +97,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     id: 'features.alternating',
     kind: 'features',
     label: 'Alternating',
+    blurb: 'Picture and words, swapping sides row by row.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         intro(c, { align: 'center', measure: 20 }),
@@ -123,6 +126,7 @@ export const FEATURES_VARIANTS: readonly SectionVariant[] = [
     id: 'features.cards',
     kind: 'features',
     label: 'Cards',
+    blurb: 'Each point in its own card, three across.',
     build: (c) =>
       section({ gap: '2xl' }, [
         intro(c, { measure: 20 }),

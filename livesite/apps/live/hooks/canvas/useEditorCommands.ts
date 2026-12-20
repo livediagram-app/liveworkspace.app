@@ -30,7 +30,13 @@ import { toggleFlowView, useFlowView } from '@/lib/flow-view-store';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { isChromeSlot } from '@livesite/design/site';
 import type { SiteCommandAction, SiteCommandContext } from '@/lib/editor-commands-site';
-import { setSiteEditor, siteEditorState, useSiteEditor } from '@/components/site/site-editor-store';
+import {
+  requestBarFlyout,
+  setSiteEditor,
+  siteEditorState,
+  useSiteEditor,
+} from '@/components/site/site-editor-store';
+import { defaultKind } from '@/components/site/library/library-model';
 import { useSectionActions } from '@/components/site/useSectionActions';
 import { useShuffle } from '@/components/site/useShuffle';
 import { useSiteView } from '@/components/site/site-view';
@@ -239,7 +245,13 @@ export function useEditorCommands(open: boolean): {
           panel: isMobile ? 'pages' : siteEditorState().panel,
         });
       case 'add-section':
-        return setSiteEditor({ panel: 'sections', insertAt: null });
+        // The category bar's flyout of the selected section's kind, else Hero's, as from the keyboard
+        // (command-palette.md).
+        setSiteEditor({ insertAt: null });
+        return requestBarFlyout(
+          site ? defaultKind(site, siteEditorState().selection) : 'hero',
+          true,
+        );
       case 'style':
         return setSiteEditor({ panel: 'style', styleView: null, insertAt: null });
       case 'remix':

@@ -217,9 +217,9 @@ export const articles: Article[] = [
     slug: 'section-library',
     title: 'Sections and the Section Library',
     description:
-      'Build a page from sections, each drawn in your site’s own theme: Hero, Features, Work, Gallery and more.',
+      'Build a page from sections, each drawn in your site’s own theme, added from the bar along the top.',
     keywords:
-      'section sections band bands block blocks library hero features work text gallery testimonials team pricing faq contact call to action logos stats header footer articles docs forms designs add section layout swap layout',
+      'section sections band bands block blocks library bar category categories more categories quotes action saved preview drag drop hero features work text gallery testimonials team pricing faq contact call to action logos stats header footer articles docs forms designs add section layout swap layout',
     category: 'Your Site',
     categorySlug: 'site',
     group: 'Pages and Layout',

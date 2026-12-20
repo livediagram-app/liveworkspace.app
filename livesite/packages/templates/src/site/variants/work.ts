@@ -69,6 +69,7 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     id: 'work.grid',
     kind: 'work',
     label: 'Grid',
+    blurb: 'Projects as pictures in a grid.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         header(c),
@@ -94,6 +95,7 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     id: 'work.index',
     kind: 'work',
     label: 'Index Rows',
+    blurb: 'Projects as rows, one under another.',
     build: (c) =>
       section({ gap: '3xl', width: 'wide' }, [
         header(c),
@@ -104,6 +106,7 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     id: 'work.feature',
     kind: 'work',
     label: 'Feature',
+    blurb: 'One project large, the next two smaller.',
     build: (c) => {
       const items = c.items ?? [];
       const [lead, ...others] = items;
@@ -170,6 +173,7 @@ export const WORK_VARIANTS: readonly SectionVariant[] = [
     id: 'work.carousel',
     kind: 'work',
     label: 'Swipe Row',
+    blurb: 'Projects in a row you swipe sideways.',
     build: (c) =>
       section({ gap: '2xl', width: 'wide' }, [
         header(c),

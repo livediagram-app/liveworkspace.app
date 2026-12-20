@@ -9,12 +9,14 @@ export const CONNECTED_VARIANTS: readonly SectionVariant[] = [
     id: 'articles.connected',
     kind: 'articles',
     label: 'Articles',
+    blurb: 'Your latest articles, each with its own page.',
     build: (c) => section({}, [intro(c)]),
   },
   {
     id: 'docs.connected',
     kind: 'docs',
     label: 'Docs',
+    blurb: 'Knowledgebase pages as help docs.',
     // The docs need the room: wide, and no heading of their own by default (each page's title is its heading).
     build: (c) => section({ width: 'wide', spacing: 'compact' }, [intro(c)]),
   },
@@ -22,12 +24,14 @@ export const CONNECTED_VARIANTS: readonly SectionVariant[] = [
     id: 'form.connected',
     kind: 'form',
     label: 'Form',
+    blurb: 'A form whose answers land in a plan.',
     build: (c) => section({ width: 'narrow' }, [intro(c)]),
   },
   {
     id: 'design.connected',
     kind: 'design',
     label: 'Designs',
+    blurb: 'Design pages drawn as a gallery.',
     build: (c) => section({}, [intro(c)]),
   },
 ];
