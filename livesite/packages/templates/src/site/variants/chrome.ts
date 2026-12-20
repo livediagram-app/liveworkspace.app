@@ -56,7 +56,8 @@ export const HEADER_VARIANTS: readonly SectionVariant[] = [
       section(
         {
           spacing: 'tight',
-          width: 'full',
+          // Wide, not full: the band's colour still runs edge to edge, but the brand and the button keep the page's gutter.
+          width: 'wide',
           background: { token: 'text' },
           color: { token: 'background' },
         },
