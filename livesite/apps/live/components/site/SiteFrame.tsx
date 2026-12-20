@@ -5,9 +5,10 @@
 // it changed. The selection and the hover are outlines drawn by a rule of their own, so moving them renders nothing.
 import { isComposingKey } from '@liveworkspace/ui';
 import { memo, useEffect, useLayoutEffect, useRef } from 'react';
-import { builtMarkup, setHtml } from '@livesite/ui';
+import { builtMarkup, setHtml, useAppearance } from '@livesite/ui';
 import type { Breakpoint } from '@livesite/design/site';
 import type { EditorPageRender } from './site-render-cache';
+import { liveBadgeCss } from './connected/live-badge';
 
 export type FramePick = {
   sectionId: string;
@@ -49,9 +50,6 @@ function chromeCss(section: string | null, node: string | null, hover: string | 
     ':host{display:block;contain:content}',
     '.ls-site a,.ls-site button,.ls-site summary{cursor:default}',
     '[contenteditable]{outline:2px solid #0891b2!important;outline-offset:2px;cursor:text}',
-    // A connected section's Live badge, the editor's alone (docs/specs/050-connected-content "On the canvas").
-    '[data-live]{position:relative}',
-    "[data-live]::before{content:'Live · ' attr(data-live);position:absolute;top:10px;left:10px;z-index:5;padding:3px 9px 3px 20px;border-radius:999px;font:600 12px/18px ui-sans-serif,system-ui,sans-serif;letter-spacing:0;color:#065f46;background:#ecfdf5 radial-gradient(circle at 10px 50%,#10b981 3.5px,transparent 4px);box-shadow:0 1px 2px rgb(15 23 42/.12);pointer-events:none}",
   ];
   if (hover && hover !== node)
     out.push(
@@ -98,6 +96,7 @@ function SiteFrameImpl(props: Props) {
     shared: HTMLStyleElement;
     sections: HTMLStyleElement;
     chrome: HTMLStyleElement;
+    badge: HTMLStyleElement;
     mount: HTMLDivElement;
     open: string;
     drawn: Map<string, { html: string; el: Element }>;
@@ -117,12 +116,15 @@ function SiteFrameImpl(props: Props) {
     const shared = style();
     const sections = style();
     const chrome = style();
+    // A connected section's Live badge, the editor's alone, drawn for the editor's appearance.
+    const badge = style();
     const mount = shadow.appendChild(document.createElement('div'));
     parts.current = {
       shadow,
       shared,
       sections,
       chrome,
+      badge,
       mount,
       open: '',
       drawn: new Map(),
@@ -168,6 +170,12 @@ function SiteFrameImpl(props: Props) {
     for (const [id, d] of next) if (p.drawn.get(id)?.el !== d.el) quietFocus(d.el);
     p.drawn = next;
   }, [render]);
+
+  const { appearance } = useAppearance();
+  useLayoutEffect(() => {
+    const p = parts.current;
+    if (p) p.badge.textContent = liveBadgeCss(appearance);
+  }, [appearance]);
 
   // The selection outline.
   useLayoutEffect(() => {

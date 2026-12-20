@@ -85,8 +85,9 @@ connected section's **Change Source**.
 
 - A connected section draws its **real content**, read live as the person looking can read it, in the site's theme,
   at every breakpoint. While the first read runs it draws skeleton blocks of the same shape.
-- It carries a **Live** badge ("Live · livedocuments" with a green dot, in the section's top-left corner, drawn by
-  the editor's frame only). What it read is **not edited in place** (it has no nodes to type into); its own heading
+- It carries a **Live** badge in the section's top-left corner, drawn by the editor's frame only: a pill with the
+  source app's logo (the shared Living Prism), a green dot and **Live**, as a live embed's name row shows its app's
+  logo and Live. It is white with green words in the light appearance and slate with mint words in the dark one. What it read is **not edited in place** (it has no nodes to type into); its own heading
   is the person's and is edited as any words are. The section toolbar offers **Edit in livedocuments** (the source,
   a new tab), **Refresh**, **Change Source** and **Disconnect** in place of Swap Layout and Save as Component.
 - The Design panel shows **From** for a connected section: the source's logo, its name and **Live** in green (a
