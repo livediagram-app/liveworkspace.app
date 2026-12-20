@@ -8,6 +8,7 @@ import { ITEM_TYPES, metricBoard, type MetricKind } from '@liveplanner/items';
 import { BoardWidgetView, type WidgetContext } from '../widgets/BoardWidgetView';
 import type { PlanViewProps } from './PlanViewView';
 import { MetricTile } from './MetricTile';
+import { BoardWidgetArt } from '../plan-tile-art';
 import { planBoardFontStyle } from '@/lib/plan-font';
 import { BOARD_WIDGET_INFO, metricModel, metricTier } from '@liveplanner/plan-art';
 
@@ -69,7 +70,7 @@ export function MetricView({
         }
       >
         <MetricTile
-          kind={kind}
+          icon={<BoardWidgetArt kind={kind} size={15} />}
           label={label}
           model={model}
           tier={tier}

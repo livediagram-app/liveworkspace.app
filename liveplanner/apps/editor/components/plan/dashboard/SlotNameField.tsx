@@ -7,8 +7,17 @@
 import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState } from 'react';
 import { TextInput } from '@liveplanner/ui';
-import { BOARD_WIDGET_INFO } from '@liveplanner/plan-art';
-import { PLAN_VISUALISATION_LABELS, planViewMetric } from '@liveplanner/items';
+import { BOARD_WIDGET_INFO, fieldWidgetLabel } from '@liveplanner/plan-art';
+import {
+  ITEM_TYPES,
+  PLAN_VISUALISATION_LABELS,
+  fieldWidgetState,
+  planFields,
+  planViewField,
+  planViewMetric,
+  type FieldWidgetKey,
+  type ItemTypeDef,
+} from '@liveplanner/items';
 import {
   DASHBOARD_SLOT_NAME_MAX,
   slotNameOf,
@@ -30,6 +39,8 @@ const VIEW_LABELS: Readonly<Record<string, string>> = PLAN_VISUALISATION_LABELS;
 export function generatedSlotName(
   content: DashboardContent | undefined,
   element: Element | undefined,
+  // The plan's card types, for a field metric's name ("Total Cost Sum").
+  types: readonly ItemTypeDef[] = ITEM_TYPES,
 ): string | null {
   if (!content) return null;
   if (content.type === 'sheet-metric') return SHEET_METRIC_NAMES[content.metric];
@@ -39,6 +50,11 @@ export function generatedSlotName(
     element?.type === 'shape' && element.shape === 'plan-view' ? element.planView?.view : undefined;
   if (!view) return null;
   const metric = planViewMetric(view);
+  const field = planViewField(view);
+  if (field) {
+    const state = fieldWidgetState(view as FieldWidgetKey, planFields(types, false));
+    return state.state === 'removed' ? 'Field' : fieldWidgetLabel(state.field, field.view);
+  }
   return metric ? BOARD_WIDGET_INFO[metric].label : (VIEW_LABELS[view] ?? null);
 }
 

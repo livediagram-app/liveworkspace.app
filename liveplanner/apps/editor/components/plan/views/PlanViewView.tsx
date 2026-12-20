@@ -6,9 +6,11 @@
 import { useMemo, useState } from 'react';
 import { PIE_PALETTE, type PlanViewRef, type ShapeElement } from '@liveplanner/project';
 import {
+  planViewField,
   planViewMetric,
   readPlanViewSettings,
   viewShownTypes,
+  type FieldWidgetKey,
   type Item,
   type PlanViewId,
 } from '@liveplanner/items';
@@ -17,6 +19,7 @@ import { track } from '@/lib/telemetry';
 import { usePlan, type PlanContextValue } from '../PlanContext';
 import { planBandTint, planOwnColours, planPalette, type PlanPalette } from '../plan-palette';
 import { MetricView } from './MetricView';
+import { FieldMetricView } from './FieldMetricView';
 import { GanttView } from './GanttView';
 import { CalendarView } from './CalendarView';
 import { WorkloadView } from './WorkloadView';
@@ -116,6 +119,15 @@ export function PlanViewView({
   const slotName = useSlotName();
   if (widget)
     return <MetricView kind={widget} {...props} {...(slotName ? { title: slotName } : {})} />;
+  // A field metric reads its own field's cards (FieldMetricView), every type's.
+  if (planViewField(view))
+    return (
+      <FieldMetricView
+        fieldKey={view as FieldWidgetKey}
+        {...props}
+        {...(slotName ? { title: slotName } : {})}
+      />
+    );
   // Its own title, and on a Visualisation tab a rename of the chart and tab together (view-frame ViewTitle), for
   // someone who may change the chart (an Editor) only.
   const ownTitle = slotName ?? element.planView?.title;

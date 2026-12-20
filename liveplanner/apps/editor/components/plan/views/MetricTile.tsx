@@ -6,8 +6,6 @@
 // the stale ones. It reflows by size (metricTier): compact puts the figure beside its name; large puts the picture
 // beside the figure when the tile is wide, under it otherwise.
 import type { CSSProperties, ReactNode } from 'react';
-import type { MetricKind } from '@liveplanner/items';
-import { BoardWidgetArt } from '../plan-tile-art';
 import { PersonDisc } from '../PersonDisc';
 import type { PlanPalette } from '../plan-palette';
 import { planBoardFontStyle } from '@/lib/plan-font';
@@ -20,10 +18,12 @@ import {
   type MetricVisual,
 } from '@liveplanner/plan-art';
 
+import { SLOT_GRIP_PAD } from '../dashboard/slot-grip';
+
 const PEOPLE_ROWS = 5;
 
 export function MetricTile({
-  kind,
+  icon,
   label,
   model,
   tier,
@@ -34,7 +34,8 @@ export function MetricTile({
   loading,
   onOpenItem,
 }: {
-  kind: MetricKind;
+  // Its glyph: a metric's widget art, a field metric's view art (FieldMetricView).
+  icon: ReactNode;
   label: string;
   model: MetricModel;
   tier: Exclude<MetricTier, 'pill'>;
@@ -62,7 +63,7 @@ export function MetricTile({
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
         style={{ backgroundColor: palette.column, color: palette.focus }}
       >
-        <BoardWidgetArt kind={kind} size={15} />
+        {icon}
       </span>
       <span
         className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wider"
@@ -115,7 +116,8 @@ export function MetricTile({
     <div
       role="group"
       aria-label={`${label}: ${model.hero}${model.unit ? ` ${model.unit}` : ''}, ${model.line}`}
-      className="absolute inset-0 flex flex-col overflow-hidden rounded-xl border p-4"
+      // The slot grip's gutter on its left while an Editor's grip is drawn (plan-tabs.md "Moving a slot").
+      className={`absolute inset-0 flex flex-col overflow-hidden rounded-xl border p-4 ${SLOT_GRIP_PAD}`}
       style={frame}
     >
       {tier === 'compact' ? (
@@ -206,6 +208,8 @@ function Visual({
           </span>
         </button>
       );
+    case 'columns':
+      return <Columns counts={visual.counts} colors={visual.colors} palette={palette} />;
     case 'list':
       return (
         <ul className="flex min-w-0 flex-col gap-1">
@@ -344,6 +348,33 @@ function Bars({
             {r.count}
           </span>
         </div>
+      ))}
+    </div>
+  );
+}
+
+// A column per bucket, its height its share of the tallest (a field metric's Spread or Timeline), on a shared baseline.
+function Columns({
+  counts,
+  colors,
+  palette,
+}: {
+  counts: readonly number[];
+  colors?: readonly string[] | undefined;
+  palette: PlanPalette;
+}) {
+  const max = Math.max(1, ...counts);
+  return (
+    <div aria-hidden className="flex h-full max-h-24 min-h-6 w-full items-end gap-1">
+      {counts.map((n, i) => (
+        <div
+          key={i}
+          className="min-w-0 flex-1 rounded-sm"
+          style={{
+            height: `${Math.max(8, (n / max) * 100)}%`,
+            backgroundColor: n ? (colors?.[i] ?? palette.focus) : palette.column,
+          }}
+        />
       ))}
     </div>
   );

@@ -16,6 +16,8 @@ import { AddSlotSides } from './AddSlotSides';
 import { SheetChartSource } from './SheetChartSource';
 import { SheetMetricSource } from './SheetMetricSource';
 import { SlotNameField, generatedSlotName } from './SlotNameField';
+import { FieldViewField, fieldViewOf } from './FieldViewField';
+import { usePlan } from '../PlanContext';
 
 const SlotGlyph = lucideGlyph(lucideLayoutGrid, 14);
 const ChangeGlyph = lucideGlyph(lucidePencil, 18);
@@ -55,10 +57,15 @@ export function SlotSection({
   const metric = content?.type === 'sheet-metric' && content.sheetId ? content : null;
   const [changeAt, setChangeAt] = useState<HTMLElement | null>(null);
   // A slot whose heading is made for it takes a name of its own (plan-tabs.md "A slot's name").
+  const plan = usePlan();
   const generated = generatedSlotName(
     content,
     content?.type === 'element' ? elements.get(content.elementId) : undefined,
+    plan?.types,
   );
+  // A field metric's View row (plan-views.md "Field metrics"): the views its field offers.
+  const fieldView =
+    content?.type === 'element' ? fieldViewOf(elements.get(content.elementId)) : null;
   // Open Tab, Duplicate, Clear and Remove are the cog's toolbar (SlotToolbar); the section is an Editor's.
   if (!canEdit) return null;
   return (
@@ -78,6 +85,7 @@ export function SlotSection({
           onSave={(next) => actions.setSlotContent(slot.id, next)}
         />
       ) : null}
+      {fieldView ? <FieldViewField element={fieldView} /> : null}
       {chartSheetId !== undefined || metric ? (
         <SettingsBody>
           <div className="flex flex-wrap gap-1.5">
