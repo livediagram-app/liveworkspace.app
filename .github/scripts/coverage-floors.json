@@ -22,5 +22,9 @@
   "liveplanner": {
     "lines": 80.7,
     "branches": 72.3
+  },
+  "livesite": {
+    "lines": 74.8,
+    "branches": 64.6
   }
 }

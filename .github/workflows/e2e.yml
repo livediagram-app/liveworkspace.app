@@ -322,11 +322,47 @@ jobs:
         ../liveworkspace/apps/help/.next/cache
         apps/marketing/.next/cache
 
+  # Held (ci-plan.mjs): planned only when a change touches livesite/ itself or everything runs.
+  livesite:
+    name: livesite
+    needs: [plan, mirror]
+    if: >-
+      contains(fromJSON(needs.plan.outputs.e2e), 'livesite') ||
+      contains(fromJSON(needs.plan.outputs.sites), 'livesite')
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast; packages: read,
+    # to pull the mirrored Playwright image.
+    permissions:
+      contents: read
+      actions: write
+      packages: read
+    uses: ./.github/workflows/e2e-product.yml
+    with:
+      playwright-image: ${{ needs.mirror.outputs.image }}
+      product: livesite
+      editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livesite') }}
+      sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livesite') }}
+      editor: '@livesite/live'
+      editor-dir: apps/live
+      sites-cache: |
+        apps/live/.next/cache
+        ../liveworkspace/apps/help/.next/cache
+        apps/marketing/.next/cache
+
   # One check to require, whatever ran.
   e2e:
     name: E2E
     needs:
-      [plan, mirror, livediagram, liveplanner, livedesign, livedocuments, livehuddle, liveknowledge]
+      [
+        plan,
+        mirror,
+        livediagram,
+        liveplanner,
+        livedesign,
+        livedocuments,
+        livehuddle,
+        liveknowledge,
+        livesite,
+      ]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2

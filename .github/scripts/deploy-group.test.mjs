@@ -320,6 +320,7 @@ test('an editor a model manifest names puts the models in the media bucket befor
     'livedesign/apps/live',
     'livehuddle/apps/editor',
     'liveknowledge/apps/editor',
+    'livesite/apps/live',
   ]);
   for (const one of [
     EVERY.find((w) => w.name === '@livediagram/editor'),

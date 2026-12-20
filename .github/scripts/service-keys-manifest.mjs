@@ -16,10 +16,12 @@ export const APPS = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
+  'livesite',
 ];
 
-/** The apps the one MCP runs a package for (liveworkspace/apps/mcp/src/apps.ts): every app but livehuddle. */
-export const MCP_APPS = APPS.filter((app) => app !== 'livehuddle');
+/** The apps the one MCP runs a package for (liveworkspace/apps/mcp/src/apps.ts): every app but livehuddle, and
+ *  livesite until its launch (livesite/docs/specs/016-platform/platform-registration.md "Launch"). */
+export const MCP_APPS = APPS.filter((app) => app !== 'livehuddle' && app !== 'livesite');
 
 /** Worker id to its folder. Only Workers that hold a secret are here. */
 export const WORKERS = Object.freeze({
@@ -147,7 +149,7 @@ const perApp = APPS.flatMap((app) => {
     ),
     pasted(api, 'ACCOUNTS_CLIENT_ID', `the accounts OAuth client ${app} was registered as`),
     pasted(api, 'ACCOUNTS_CLIENT_SECRET', `that client's secret`),
-    ...(app === 'liveknowledge'
+    ...(app === 'liveknowledge' || app === 'livesite'
       ? []
       : [manual(api, 'MIGRATION_KEY', 'the old livediagram.app move, set only while it runs')]),
   ];
