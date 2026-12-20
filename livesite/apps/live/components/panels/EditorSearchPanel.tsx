@@ -69,7 +69,11 @@ export function EditorSearchPanel() {
   // "Add to canvas" offers what the palette on screen offers (palette-layouts' paletteOffer): the current tab's kind's
   // layout, so Search never adds what that palette does not.
   const editorMode = useEditorModeState()?.mode ?? DEFAULT_EDITOR_MODE;
-  const paletteKind = usePaletteKind(tabs.find((t) => t.id === activeId)?.pages);
+  const activeTab = tabs.find((t) => t.id === activeId);
+  const paletteKind = usePaletteKind(activeTab?.pages);
+  // A site tab holds no canvas elements (docs/specs/007-editor/command-palette.md "On a site tab"): the palette's
+  // tiles, icons and stickers are not offered there.
+  const addsElements = !isReadOnly && !activeTab?.site;
   const offer = paletteOffer(editorMode, { pagesKind: paletteKind });
 
   // Less the Hide Participant Cursors row on a tab that draws no cursors (collaborator-enhancements.md).
@@ -116,7 +120,7 @@ export function EditorSearchPanel() {
         setSelectedId(elementId);
       }}
       paletteItems={
-        isReadOnly
+        !addsElements
           ? undefined
           : buildPaletteSearchItems({
               offer,
@@ -126,7 +130,7 @@ export function EditorSearchPanel() {
             })
       }
       onAddPaletteItem={
-        isReadOnly
+        !addsElements
           ? undefined
           : (add) => {
               if (add.type === 'shape') addShape(add.shapeKind, { variant: add.variant });

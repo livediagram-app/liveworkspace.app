@@ -49,7 +49,8 @@ the design, tab and view commands stay.
 
 A site tab has no canvas elements, so the commands that act on them are not offered there: the canvas tool switches
 (Select, Hand, Eraser, Format Painter, Laser Pointer, Spotlight, Inspect), the selection's element verbs, Auto Layout,
-Auto-align, Renumber Steps, Show Flow View, and the fork's Open Theme and Open Canvas Options. In their place come
+Auto-align, Renumber Steps, Show Flow View, the fork's Open Theme and Open Canvas Options, and the search's **Add to
+canvas** group (the Palette's tiles, icons and stickers, `EditorSearchPanel`). In their place come
 the site editor's own commands (`lib/editor-commands-site.ts`), each the action its button runs
 ([Site editor](../004-interface-design/site-editor.md)):
 
