@@ -5,12 +5,12 @@ editor, as the person editing can read it; on the published site, as it was when
 site never holds a second copy to edit. Four kinds, the Section Library's **Connected** group
 ([The Section Library](../030-site/section-library.md)):
 
-| Kind         | From                                    | Shows on the site                                                                     |
-| ------------ | --------------------------------------- | ------------------------------------------------------------------------------------- |
-| **Articles** | livedocuments documents with an article | A blog or news list, and a page per article under a route (`/journal/<slug>`), a feed |
-| **Docs**     | a liveknowledge knowledgebase           | `/docs/...` pages with the page tree as side navigation, search and Previous and Next |
-| **Forms**    | a liveplanner plan's published form     | The form's questions as the site's own form; answers land where the form sends them   |
-| **Designs**  | a livedesign design's pages             | A gallery or a showcase of the chosen pages as pictures                               |
+| Kind         | From                                | Shows on the site                                                                     |
+| ------------ | ----------------------------------- | ------------------------------------------------------------------------------------- |
+| **Articles** | livedocuments articles              | A blog or news list, and a page per article under a route (`/journal/<slug>`), a feed |
+| **Docs**     | a liveknowledge knowledgebase       | `/docs/...` pages with the page tree as side navigation, search and Previous and Next |
+| **Forms**    | a liveplanner plan's published form | The form's questions as the site's own form; answers land where the form sends them   |
+| **Designs**  | a livedesign design's pages         | A gallery or a showcase of the chosen pages as pictures                               |
 
 ## Names
 
@@ -95,7 +95,7 @@ connected section's **Change Source**.
 
 ## Articles: a blog
 
-- **Which articles**: the chosen documents, or every article document in the chosen folder, newest first by when
+- **Which articles**: the chosen article, or every article in the chosen folder, newest first by when
   they were last changed. A document's article is its first article page's writing. An article with no words is left
   out.
 - **The list** draws each as a card or a row: cover (when it has one), title, date, author and the first words; each

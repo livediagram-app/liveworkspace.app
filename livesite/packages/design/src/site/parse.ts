@@ -1,6 +1,7 @@
 // Reading a stored or incoming site defensively (docs/specs/030-site/site-model.md "Limits"): what is valid is kept,
 // what is not is dropped to its default, and nothing throws. A site from an older build, an agent or a peer passes
 // through here before anything draws it.
+import { parseSource } from './connected';
 import { normaliseHex } from './colour';
 import { isSiteFont, DEFAULT_SITE_FONT } from './fonts';
 import { SCALE_MAX, SCALE_MIN, BASE_SIZE_MAX, BASE_SIZE_MIN } from './theme';
@@ -255,6 +256,8 @@ export function parseSite(v: unknown, fallbackTheme: SiteTheme): Site | undefine
     const variant = str(raw.variant, 60);
     if (variant) s.variant = variant;
     if (isSiteId(raw.componentId)) s.componentId = raw.componentId;
+    const source = parseSource(s.kind, raw.source);
+    if (source) s.source = source;
     sections.push(s);
     sectionIds.add(s.id);
     if (chrome) slots.add(pageId);

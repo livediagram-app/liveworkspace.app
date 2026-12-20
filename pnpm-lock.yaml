@@ -7794,6 +7794,9 @@ importers:
       '@liveworkspace/automations':
         specifier: workspace:^
         version: link:../../../packages/automations
+      '@liveworkspace/connected-content':
+        specifier: workspace:^
+        version: link:../../../packages/connected-content
       '@liveworkspace/element-model':
         specifier: workspace:*
         version: link:../../../packages/element-model

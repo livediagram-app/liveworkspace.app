@@ -24,15 +24,15 @@ init) => Promise<Response> /* an app's api */, names: (ownerIds) => Promise<Reco
 
 ### The calls
 
-| Read                        | Calls                                                                                                                                              |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list(kind, { q, folder })` | `GET /api/index/items?app=<app>&view=all&limit=50[&q=][&folder=]`, kept to the kind (documents whose `summary.pageKind` is `article`, and folders) |
-| `forms(planId)`             | grant; `GET /api/projects/:id/tabs`, the Form tabs; for each, `GET .../tabs/:tabId/form-link` (an Editor sees the code)                            |
-| `designPages(designId)`     | grant; `GET /api/designs/:id/tabs/:tabId` (the first tab's pages: id, name, size)                                                                  |
-| `read(source)` articles     | `POST /api/index/items/lookup` (one document) or the folder's list; per document: grant, `GET /api/documents/:id/tabs`, `GET .../tabs/:first`      |
-| `read(source)` docs         | grant; `GET /api/documents/:id/pages` (the tree); `GET /api/documents/:id/tabs/:tab` per page, six at a time                                       |
-| `read(source)` form         | `GET /api/forms/:code` (public, no grant)                                                                                                          |
-| `read(source)` design       | grant; `GET /api/designs/:id/tabs/:tabId/render.svg?page=<id>` per chosen page                                                                     |
+| Read                        | Calls                                                                                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list(kind, { q, folder })` | `GET /api/index/items?app=<app>&view=all&limit=50[&q=][&folder=]`, kept to the kind (items whose `summary.pageKind` is `article`, and folders) |
+| `forms(planId)`             | grant; `GET /api/projects/:id/tabs`, the Form tabs; for each, `GET .../tabs/:tabId/form-link` (an Editor sees the code)                        |
+| `designPages(designId)`     | grant; `GET /api/designs/:id/tabs/:tabId` (the first tab's pages: id, name, size)                                                              |
+| `read(source)` articles     | `POST /api/index/items/lookup` (one article) or the folder's list; per article: grant, `GET /api/<items>/:id/tabs`, `GET .../tabs/:first`      |
+| `read(source)` docs         | grant; `GET /api/<items>/:id/pages` (the tree); `GET /api/<items>/:id/tabs/:tab` per page, six at a time                                       |
+| `read(source)` form         | `GET /api/forms/:code` (public, no grant)                                                                                                      |
+| `read(source)` design       | grant; `GET /api/designs/:id/tabs/:tabId/render.svg?page=<id>` per chosen page                                                                 |
 
 A grant is asked once per item a read, kept for its lifetime less a minute. A refusal maps to `ReadFailure`:
 `signed_out` (401), `no_access` (the index's 403 or 404), `gone` (the item in the Trash or deleted), `not_published`

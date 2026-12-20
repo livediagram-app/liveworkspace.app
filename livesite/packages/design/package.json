@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@liveworkspace/automations": "workspace:^",
+    "@liveworkspace/connected-content": "workspace:^",
     "@liveworkspace/element-model": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",

@@ -17,6 +17,7 @@ import { CONTACT_VARIANTS } from './variants/contact';
 import { CTA_VARIANTS } from './variants/cta';
 import { LOGOS_VARIANTS } from './variants/logos';
 import { STATS_VARIANTS } from './variants/stats';
+import { CONNECTED_VARIANTS } from './variants/connected';
 import { SECTION_SAMPLES } from './section-samples';
 import type { SectionVariant } from './section-variant';
 
@@ -42,6 +43,25 @@ export const LIBRARY_KINDS: readonly { kind: SectionKind; label: string; icon: s
   { kind: 'footer', label: 'Footer', icon: 'map' },
 ];
 
+/** The library's Connected group (docs/specs/050-connected-content): sections filled from the person's other apps,
+ *  each with the app it reads. Inserting one opens Connect Content. */
+export const CONNECTED_LIBRARY_KINDS: readonly {
+  kind: 'articles' | 'docs' | 'form' | 'design';
+  label: string;
+  app: 'livedocuments' | 'liveknowledge' | 'liveplanner' | 'livedesign';
+  blurb: string;
+}[] = [
+  { kind: 'articles', label: 'Articles', app: 'livedocuments', blurb: 'A blog from your articles' },
+  { kind: 'docs', label: 'Docs', app: 'liveknowledge', blurb: 'Help pages from a knowledgebase' },
+  {
+    kind: 'form',
+    label: 'Forms',
+    app: 'liveplanner',
+    blurb: 'A form whose answers land in a plan',
+  },
+  { kind: 'design', label: 'Designs', app: 'livedesign', blurb: 'A gallery of design pages' },
+];
+
 export const SECTION_VARIANTS: readonly SectionVariant[] = [
   ...HERO_VARIANTS,
   ...FEATURES_VARIANTS,
@@ -58,6 +78,7 @@ export const SECTION_VARIANTS: readonly SectionVariant[] = [
   ...STATS_VARIANTS,
   ...HEADER_VARIANTS,
   ...FOOTER_VARIANTS,
+  ...CONNECTED_VARIANTS,
 ];
 
 const BY_ID = new Map(SECTION_VARIANTS.map((v) => [v.id, v]));
@@ -71,7 +92,11 @@ export function variantsOf(kind: SectionKind): SectionVariant[] {
 }
 
 export function kindLabel(kind: SectionKind): string {
-  return LIBRARY_KINDS.find((k) => k.kind === kind)?.label ?? 'Section';
+  return (
+    LIBRARY_KINDS.find((k) => k.kind === kind)?.label ??
+    CONNECTED_LIBRARY_KINDS.find((k) => k.kind === kind)?.label ??
+    'Section'
+  );
 }
 
 /** A kind's sample content (the words a fresh section of it shows). */
