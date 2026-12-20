@@ -12,6 +12,7 @@ import {
   type CatchUpComment,
   type CatchUpEntry,
 } from './catch-up';
+import { dayLabel } from './card-text';
 import type { Item, ItemFields } from './item';
 import type { ItemHistoryChange } from './item-history';
 import type { PlanBoardSetup } from './board-model';
@@ -327,8 +328,10 @@ describe('the summary words', () => {
     expect(catchUpStartWords(new Date(2026, 11, 17, 9, 4).getTime(), NOW)).toBe('09:04');
     expect(catchUpStartWords(NOW - DAY, NOW)).toBe('yesterday');
     expect(catchUpStartWords(NOW - 2 * DAY, NOW)).toBe('Tuesday');
-    expect(catchUpStartWords(new Date(2026, 11, 3).getTime(), NOW)).toBe('3 Dec');
-    expect(catchUpStartWords(new Date(2025, 11, 3).getTime(), NOW)).toBe('3 Dec 2025');
+    expect(catchUpStartWords(new Date(2026, 11, 3).getTime(), NOW)).toBe(dayLabel('2026-12-03'));
+    expect(catchUpStartWords(new Date(2025, 11, 3).getTime(), NOW)).toBe(
+      dayLabel('2025-12-03', 'medium'),
+    );
   });
   it('counts the parts, leaving out zeros, singular at one', () => {
     expect(catchUpCountWords({ finished: 9, new: 4, back: 3, overdue: 2, comments: 12 })).toBe(

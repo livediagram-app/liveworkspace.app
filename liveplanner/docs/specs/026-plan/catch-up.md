@@ -86,7 +86,7 @@ Every card changed in the range is listed once, under the first group it belongs
   first.
 - **A row** is one card: its number ("WI-12"), its title (one line, cut), and under them who and when: the person of the
   newest change that put it in the group ("Sam", "Automation", "2 people" when several), and how long ago ("2h ago",
-  "Yesterday", "3 Dec"). A short note says what happened: "Moved to Done", "In To Do",
+  "Yesterday", "3 Dec", a date in the person's own date style as a card's dates read, "Dec 3" in the US). A short note says what happened: "Moved to Done", "In To Do",
   "Review → Doing" or "Flagged", "Due 12 Dec", "3 comments", or the change ("Set Priority", "Archived"). An Overdue row's
   who is its assignee, none when unassigned.
 - **Pressing a row opens the card** (its panel, as anywhere: [plan-board.md](plan-board.md) "Open an item") and leaves

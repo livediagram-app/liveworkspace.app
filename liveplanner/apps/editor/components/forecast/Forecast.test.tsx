@@ -6,7 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { createShape, type PlanViewRef, type ShapeElement, type Tab } from '@liveplanner/project';
-import { DAY_MS, ITEM_TYPES, todayNumber, type FlowCard, type Item } from '@liveplanner/items';
+import {
+  DAY_MS,
+  ITEM_TYPES,
+  dayLabel,
+  todayNumber,
+  type FlowCard,
+  type Item,
+} from '@liveplanner/items';
 import type { FlowResponse } from '@liveplanner/api-schema';
 import { PlanProvider, type PlanContextValue } from '@/components/plan/PlanContext';
 import { EditorContext } from '@/app/project/[id]/EditorContext';
@@ -31,6 +38,11 @@ const { useToolsDoorItems } = await import('@liveworkspace/workbench/components/
 // Friday 18 December 2026, local; the flow read's today is the same day.
 const NOW = new Date(2026, 11, 18, 10);
 const TODAY = todayNumber(NOW);
+// Forecast's dates in the person's own date style (forecast.md "The answers"): "25 Dec" in the UK, "Dec 25" in the US.
+const DEC_25 = dayLabel('2026-12-25');
+const JAN_1 = dayLabel('2027-01-01', 'medium');
+const JAN_15 = dayLabel('2027-01-15', 'medium');
+const re = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const SAM = { id: 'sam', name: 'Sam', color: '#2563eb' };
 let seq = 0;
 const card = (status: string, fields: Record<string, unknown> = {}, type = 'task'): Item => {
@@ -173,7 +185,9 @@ afterEach(() => {
 describe('Forecast in Tools', () => {
   it("answers When for the open tab's board: the 85% and 50% dates and a likelihood chart, from 90 days", async () => {
     tool(planWith());
-    const strong = await screen.findByText(/^85% likely by \d{1,2} [A-Z][a-z]{2}( \d{4})?$/);
+    const strong = await screen.findByText(
+      /^85% likely by (\d{1,2} [A-Z][a-z]{2}( \d{4})?|[A-Z][a-z]{2} \d{1,2}(, \d{4})?)$/,
+    );
     expect(strong.getAttribute('role')).toBe('status');
     expect(screen.getByText(/^50% likely by /)).toBeTruthy();
     expect(screen.getByText('Forecasting 7 open cards')).toBeTruthy();
@@ -231,7 +245,7 @@ describe('Forecast in Tools', () => {
     expect(await screen.findByText(/^85% likely: (at least \d+ cards?|all 7 cards)$/)).toBeTruthy();
     expect(screen.getByText(/^50% likely: /)).toBeTruthy();
     // The Friday four weeks on, 15 January.
-    expect(screen.getByText('Forecasting 7 open cards by 15 Jan 2027')).toBeTruthy();
+    expect(screen.getByText(`Forecasting 7 open cards by ${JAN_15}`)).toBeTruthy();
   });
 
   it('says plainly when there is not enough history, and shows no forecast', async () => {
@@ -353,10 +367,12 @@ describe('Forecast in Tools', () => {
     tool(planWith());
     const chart = await screen.findByRole('group', { name: /^Likelihood by date/ });
     fireEvent.keyDown(chart, { key: 'Home' });
-    expect(screen.getByText(/^By 25 Dec: \d+% likely$/, { selector: '[aria-live]' })).toBeTruthy();
+    expect(
+      screen.getByText(new RegExp(`^By ${re(DEC_25)}: \\d+% likely$`), { selector: '[aria-live]' }),
+    ).toBeTruthy();
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
     expect(
-      screen.getByText(/^By 1 Jan 2027: \d+% likely$/, { selector: '[aria-live]' }),
+      screen.getByText(new RegExp(`^By ${re(JAN_1)}: \\d+% likely$`), { selector: '[aria-live]' }),
     ).toBeTruthy();
     fireEvent.keyDown(chart, { key: 'ArrowLeft' });
     fireEvent.keyDown(chart, { key: 'End' });
@@ -421,7 +437,9 @@ describe('Forecast published to Tools', () => {
     svg.getBoundingClientRect = () =>
       ({ left: 0, top: 0, width: w, height: h, right: w, bottom: h, x: 0, y: 0 }) as DOMRect;
     fireEvent.pointerMove(svg, { clientX: 40, clientY: 50 });
-    expect(screen.getByText(/^By 25 Dec: \d+% likely$/, { selector: '[aria-live]' })).toBeTruthy();
+    expect(
+      screen.getByText(new RegExp(`^By ${re(DEC_25)}: \\d+% likely$`), { selector: '[aria-live]' }),
+    ).toBeTruthy();
     fireEvent.pointerMove(svg, { clientX: 2, clientY: 50 });
     fireEvent.pointerLeave(svg);
     expect(document.querySelector('[aria-live]')!.textContent).toBe('');
@@ -443,7 +461,7 @@ describe('the Forecast widget', () => {
       rangeDays: 30,
       forecast: { scope: 'board', board: 'b2', question: 'how-many', by: '2027-01-15' },
     });
-    await screen.findByText(/^85% likely: at least \d+ · 50%: \d+ by 15 Jan 2027$/);
+    await screen.findByText(new RegExp(`^85% likely: at least \\d+ · 50%: \\d+ by ${re(JAN_15)}$`));
     expect(screen.getByText('Forecast · Last 30 Days')).toBeTruthy();
   });
 

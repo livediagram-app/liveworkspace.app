@@ -3,7 +3,7 @@
 import { plural } from '@liveplanner/project';
 import {
   FORECAST_MIN_WEEKS,
-  MONTH_SHORT,
+  dayLabel,
   dayParts,
   type HowManyAnswer,
   type WhenAnswer,
@@ -12,11 +12,11 @@ import {
 // The day a week ends, counted from today: week 1 ends 7 days on.
 export const weekEndDay = (todayDay: number, week: number) => todayDay + week * 7;
 
-// A forecast's day as people read it: "12 Feb", with the year when it is not this year ("3 Mar 2028").
+// A forecast's day in the person's own date style, as a card's dates read (`dayLabel`, the viewer's locale, its
+// formatters made once): "12 Feb" ("Feb 12" in the US), with the year when it is not this year ("3 Mar 2028").
 export function forecastDayLabel(day: number, todayDay: number): string {
-  const { date, month, year } = dayParts(day);
-  const label = `${date} ${MONTH_SHORT[month]}`;
-  return year === dayParts(todayDay).year ? label : `${label} ${year}`;
+  const thisYear = dayParts(day).year === dayParts(todayDay).year;
+  return dayLabel(dayIso(day), thisYear ? 'short' : 'medium');
 }
 
 // A day number as `YYYY-MM-DD`.
