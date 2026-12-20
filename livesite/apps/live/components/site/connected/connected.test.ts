@@ -18,7 +18,7 @@ import {
   postsRouteProblem,
   postsUnderOf,
 } from './connect-actions';
-import { draftFrom, draftSource } from './connect-draft';
+import { draftFrom, draftSource, linkShows } from './connect-draft';
 import {
   changedSources,
   connectedChanges,
@@ -131,6 +131,45 @@ describe('the draft', () => {
     expect(draftSource('articles', back)).toEqual(ARTICLES);
     // Latest 3 is three, whatever the count.
     expect(draftSource('articles', { ...back, show: 'latest' })).toMatchObject({ count: 3 });
+  });
+
+  it("opens on the gallery card's Show, and writes every kind's Show", () => {
+    const picked = (kind: 'docs' | 'form') => ({
+      kind,
+      app: kind === 'docs' ? ('liveknowledge' as const) : ('liveplanner' as const),
+      itemId: 'x',
+      name: 'X',
+      detail: '',
+      updatedAt: 0,
+    });
+    expect(draftFrom(undefined, '/journal', 'magazine').show).toBe('magazine');
+    expect(draftFrom(undefined, '/journal', 'mosaic').designShow).toBe('mosaic');
+    const docs = draftFrom(undefined, '/journal', 'help');
+    expect(draftSource('docs', { ...docs, picked: picked('docs') })).toMatchObject({
+      show: 'help',
+    });
+    const form = draftFrom(undefined, '/journal', 'split');
+    expect(
+      draftSource('form', {
+        ...form,
+        picked: picked('form'),
+        form: { tabId: 't', name: 'F', code: 'AbCdEfGhIjKlMnOpQrStUv', open: true },
+      }),
+    ).toMatchObject({ show: 'split' });
+    // An unknown preset leaves each kind on its first Show.
+    expect(draftFrom(undefined, '/journal', 'nope')).toMatchObject({
+      show: 'latest',
+      docsShow: 'sidebar',
+      formShow: 'stacked',
+      designShow: 'gallery',
+    });
+  });
+
+  it("reads the link's Show over the draft's, so a Look chosen elsewhere shows at once", () => {
+    expect(linkShows({ ...ARTICLES, show: 'index' })).toEqual({ show: 'index' });
+    expect(linkShows({ kind: 'docs', app: 'liveknowledge', itemId: 'k', name: 'H' })).toEqual({
+      docsShow: 'sidebar',
+    });
   });
 
   it('says plainly that publishing makes it public', () => {

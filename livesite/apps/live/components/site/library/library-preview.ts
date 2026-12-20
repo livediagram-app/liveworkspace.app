@@ -8,9 +8,9 @@ import {
   type SiteSection,
   type SiteTheme,
 } from '@livesite/design/site';
-import { buildSection } from '@livesite/templates/site';
+import { buildSection, connectedShowOf } from '@livesite/templates/site';
 import { renderEditorPage, type EditorPageRender } from '../site-render-cache';
-import { SAMPLE_SOURCES, sampleContent } from '../connected/connected-samples';
+import { sampleContent, sampleSource } from '../connected/connected-samples';
 
 const PREVIEW_PAGE = 'preview';
 const builtSections = new Map<string, SiteSection>();
@@ -33,8 +33,8 @@ function previewSection(site: Site, key: string): SiteSection | null {
   let s = builtSections.get(key);
   if (!s) {
     s = { ...buildSection(key), pageId: PREVIEW_PAGE };
-    // A Connected kind's tile draws a stand-in source (connected-samples.ts).
-    if (isConnectedKind(s.kind)) s = { ...s, source: SAMPLE_SOURCES[s.kind] };
+    // A Connected kind's tile draws a stand-in source in its card's Show (connected-samples.ts).
+    if (isConnectedKind(s.kind)) s = { ...s, source: sampleSource(s.kind, connectedShowOf(key)) };
     builtSections.set(key, s);
   }
   return s;

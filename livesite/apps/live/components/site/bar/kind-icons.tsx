@@ -9,6 +9,7 @@ import {
   lucideAlignCenterHorizontal,
   lucideAlignCenterVertical,
   lucideAlignLeft,
+  lucideAppWindow,
   lucideArrowLeftRight,
   lucideArrowRight,
   lucideBetweenHorizontalStart,
@@ -17,6 +18,7 @@ import {
   lucideBookmark,
   lucideBookOpenText,
   lucideBriefcase,
+  lucideCalendar,
   lucideChartColumn,
   lucideCircle,
   lucideColumns2,
@@ -40,6 +42,7 @@ import {
   lucideLink,
   lucideList,
   lucideListOrdered,
+  lucideListTree,
   lucideMail,
   lucideMap,
   lucideMaximize2,
@@ -51,6 +54,7 @@ import {
   lucidePalette,
   lucidePanelLeft,
   lucidePanelLeftOpen,
+  lucidePanelRight,
   lucidePanelsTopLeft,
   lucidePanelTop,
   lucidePenTool,
@@ -60,11 +64,14 @@ import {
   lucideReceipt,
   lucideRows2,
   lucideScan,
+  lucideSearch,
+  lucideSend,
   lucideSparkles,
   lucideSquare,
   lucideStar,
   lucideStickyNote,
   lucideTable,
+  lucideTableCellsSplit,
   lucideTag,
   lucideTextAlignCenter,
   lucideTextCursorInput,
@@ -72,6 +79,7 @@ import {
   lucideTicket,
   lucideToggleRight,
   lucideType,
+  lucideUnderline,
   lucideUser,
   lucideUsers,
   lucideWandSparkles,
@@ -200,6 +208,35 @@ const VARIANT_GLYPHS: Readonly<Record<string, Glyph>> = {
   'footer.card': g(lucideSquare),
 };
 
+/** Each Connected variant's glyph on its card, by id: a sketch of its Show (connected-content.md "Layouts"). The
+ *  kind's own tile keeps its app's logo. */
+const CONNECTED_GLYPHS: Readonly<Record<string, Glyph>> = {
+  'articles.connected': g(lucideColumns3),
+  'articles.list': g(lucideRows2),
+  'articles.featured': g(lucidePanelLeft),
+  'articles.index': g(lucideCalendar),
+  'articles.carousel': g(lucideBetweenVerticalStart),
+  'articles.magazine': g(lucideNewspaper),
+  'docs.connected': g(lucidePanelLeft),
+  'docs.rail': g(lucidePanelRight),
+  'docs.focus': g(lucideTextAlignCenter),
+  'docs.cards': g(lucideLayoutGrid),
+  'docs.help': g(lucideSearch),
+  'docs.contents': g(lucideListTree),
+  'form.connected': g(lucideTextCursorInput),
+  'form.columns': g(lucideTableCellsSplit),
+  'form.card': g(lucidePanelsTopLeft),
+  'form.split': g(lucideColumns2),
+  'form.inline': g(lucideSend),
+  'form.underlined': g(lucideUnderline),
+  'design.connected': g(lucideGrid3x3),
+  'design.showcase': g(lucideMaximize2),
+  'design.filmstrip': g(lucideFilm),
+  'design.browser': g(lucideAppWindow),
+  'design.stack': g(lucideRows2),
+  'design.mosaic': g(lucideLayoutTemplate),
+};
+
 const Fallback = KIND_GLYPHS.layers!;
 
 /** A kind's glyph by its LIBRARY_KINDS icon name. */
@@ -214,6 +251,12 @@ export function variantGlyph(variantId: string, kindIcon: string): ReactNode {
   return <Glyph />;
 }
 
+/** A Connected variant's card glyph, or null for one with none (its kind's app logo then). */
+export function connectedVariantGlyph(variantId: string): ReactNode {
+  const Glyph = CONNECTED_GLYPHS[variantId];
+  return Glyph ? <Glyph /> : null;
+}
+
 /** A Connected kind's glyph: its app's logo. */
 export function appGlyph(app: (typeof CONNECTED_LIBRARY_KINDS)[number]['app']): ReactNode {
   return <BrandMark app={app} className="size-[18px] shrink-0" />;
@@ -221,5 +264,7 @@ export function appGlyph(app: (typeof CONNECTED_LIBRARY_KINDS)[number]['app']): 
 
 /** The glyphs this module knows each variant by, for its test. */
 export const VARIANT_GLYPH_IDS: readonly string[] = Object.keys(VARIANT_GLYPHS);
+/** The Connected variants this module has glyphs for, for its test. */
+export const CONNECTED_GLYPH_IDS: readonly string[] = Object.keys(CONNECTED_GLYPHS);
 /** The kind icon names this module draws, for its test. */
 export const KIND_GLYPH_NAMES: readonly string[] = Object.keys(KIND_GLYPHS);
