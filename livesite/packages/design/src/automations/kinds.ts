@@ -4,14 +4,28 @@
 // tab"). One registry: the api's room, its routes, the editor's builder and the agents' tools all read
 // this value. Pure, so it runs in a browser as in a Worker.
 
-import { defineItemKinds, type ItemKinds } from '@liveworkspace/automations/item';
+import {
+  defineItemKinds,
+  type ItemKinds,
+  type UnavailableStep,
+} from '@liveworkspace/automations/item';
 import { DESIGN_TRIGGERS } from './triggers';
+
+// The fork's Add a Tab from a Template, which a rule saved before livesite had one tab may still hold: it loads and
+// shows as not available, is skipped when the rule runs, and is refused when the rule is saved again
+// (docs/specs/013-workspace/automations.md "Steps of its own").
+export const ADD_TAB_UNAVAILABLE: UnavailableStep = {
+  kind: 'add_tab',
+  name: 'Add a Tab from a Template',
+  reason: "A site has one page tree in one tab, so a rule can't add a tab. Remove this step.",
+};
 
 export const KINDS: ItemKinds = defineItemKinds({
   itemWord: 'design',
   collab: true,
   tabTemplates: false,
   triggers: DESIGN_TRIGGERS,
+  unavailableSteps: [ADD_TAB_UNAVAILABLE],
 });
 
 // The telemetry category a design's runs are counted under (docs/specs/017-telemetry/telemetry.md): the shared
