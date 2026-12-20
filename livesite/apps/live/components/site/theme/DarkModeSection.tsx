@@ -15,7 +15,8 @@ import {
   type SiteTheme,
 } from '@livesite/design/site';
 import { track } from '@/lib/telemetry';
-import { setSiteEditor } from '../site-editor-store';
+import { setSiteEditor, useSiteEditor } from '../site-editor-store';
+import { Switch } from './theme-ui';
 import { setDarkMode } from './theme-studio-helpers';
 
 const Pass = lucideGlyph(lucideCircleCheck, 16);
@@ -42,6 +43,7 @@ export function DarkModeSection({
   const alreadyDark = isDark(theme.palette.background);
   const dark = darkPalette(theme);
   const failing = checkPalette(dark).filter((r) => !r.pass);
+  const scheme = useSiteEditor((s) => s.scheme);
   return (
     <div className="space-y-2.5">
       <SegmentedToggle
@@ -56,6 +58,14 @@ export function DarkModeSection({
         }}
         options={MODES}
       />
+      {mode === 'system' ? (
+        <Switch
+          label="Preview Dark"
+          description="Draw the frames in the dark palette, as a visitor whose device is set to dark sees it. Changes nothing on the site."
+          on={scheme === 'dark'}
+          onChange={(on) => setSiteEditor({ scheme: on ? 'dark' : 'light' })}
+        />
+      ) : null}
       {mode === 'off' ? (
         <p className="text-[11px] text-slate-500 dark:text-slate-400">
           Visitors always see the light palette.

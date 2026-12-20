@@ -15,6 +15,9 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 - Each frame is a live render of the page: the same HTML and CSS the published site gets
   ([The site model](../030-site/site-model.md) "Rendering"), in a shadow root so the editor's styles and the site's
   never meet, as tall as the page. Links in it never navigate.
+- A screen reader reads each page once, in its first frame, a region named for it ("Home at Desktop Width"); the
+  other frames are the same words and are hidden from it. The page's links, buttons and fields take no Tab stop in
+  the frames: Tab moves through the editor.
 - The three frames of a page are one page: an edit in one shows in the others at once, reflowed. A press selects a
   node (or, on a section's own space, the section) in all three frames, outlined in each. The frame pressed sets the
   **breakpoint being edited**, which the Design panel's switch shows.

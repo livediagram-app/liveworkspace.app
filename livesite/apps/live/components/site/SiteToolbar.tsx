@@ -56,8 +56,9 @@ export function SiteToolbar({ hidden, leading }: { hidden: boolean; leading?: Re
   const phone = useIsMobileViewport();
   const { canEdit, site } = useSite();
   const scheme = useSiteEditor((s) => s.scheme);
-  // The dark preview, while the theme follows the visitor's system (with Always the frames are dark already).
-  const darkPreview = site?.theme.darkMode === 'system';
+  // The dark preview, while the theme follows the visitor's system (with Always the frames are dark already). On a
+  // phone there is no room in the toolbar: Theme Studio's Dark Mode for Visitors has the same switch.
+  const darkPreview = site?.theme.darkMode === 'system' && !phone;
   const panel = useSiteEditor((s) => s.panel);
   const tablet = useSiteEditor((s) => s.tablet);
   const breakpoint = useSiteEditor((s) => s.breakpoint);
