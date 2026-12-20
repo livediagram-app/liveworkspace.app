@@ -5,7 +5,7 @@
 
 import type { ApiClient } from '@liveworkspace/api-client';
 import type { FoundFile } from './find';
-import { wordOf, wordsOf, type AgentProduct } from './product';
+import { resourceOf, wordOf, wordsOf, type AgentProduct } from './product';
 import { REF_MIN_PREFIX, shortestUniquePrefixes } from './refs';
 
 export type AddressCandidate = { ref: string; name: string; detail: string };
@@ -101,7 +101,7 @@ export function createAddressing<N extends string>({
         input,
         candidates: [],
         message: `${input} is not a ${word} link`,
-        hint: `${cli} ${noun} ls`,
+        hint: `${cli} ${resourceOf(product)} ls`,
       });
     if (parts[1] === 'shared') {
       const code = url.searchParams.get('s');
@@ -112,7 +112,7 @@ export function createAddressing<N extends string>({
           input,
           candidates: [],
           message: `${input} has no share code`,
-          hint: `${cli} ${noun} ls`,
+          hint: `${cli} ${resourceOf(product)} ls`,
         });
       return { shareCode: code };
     }
@@ -128,7 +128,7 @@ export function createAddressing<N extends string>({
         input,
         candidates: [],
         message: `${input} is not a ${word} link`,
-        hint: `${cli} ${noun} ls`,
+        hint: `${cli} ${resourceOf(product)} ls`,
       });
     }
     return { id };
@@ -200,7 +200,7 @@ export function createAddressing<N extends string>({
         input,
         candidates: nearest(all, input).map(candidate),
         message: `no ${word} matches "${input}"`,
-        hint: `${cli} ${noun} ls`,
+        hint: `${cli} ${resourceOf(product)} ls`,
       });
     const listed = matches.map(candidate);
     throw refuse({
