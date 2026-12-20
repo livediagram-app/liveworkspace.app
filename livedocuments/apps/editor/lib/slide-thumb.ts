@@ -16,8 +16,12 @@ import {
   svgArrow,
   sketchBackdropIds,
   svgBoxed,
+  layerBands,
+  layerOpacityOf,
+  type ArrowElement,
   type ArticleDrawOp,
   type CanvasSurface,
+  type BoxedElement,
   type Slide,
   type Tab,
 } from '@livedocuments/document';
@@ -76,8 +80,6 @@ export function slideThumbFor(slide: Slide, tab: Tab, opts: SlideThumbOptions): 
   // A page slide is its page: framed to it, painted on its background.
   const bounds = slideFrame(slide, tab);
   if (!bounds) return null;
-  // Boxed first, then arrows, matching the canvas's own paint order so a connector never
-  // disappears under the box it points at.
   const parts: { key: string; markup: string }[] = [];
   const page = slide.pageId
     ? layOutPages(pagesOf(tab)).find((p) => p.id === slide.pageId)
@@ -111,56 +113,64 @@ export function slideThumbFor(slide: Slide, tab: Tab, opts: SlideThumbOptions): 
   // canvas and in the exports (without the palette every chart fell back to the built-in ramp).
   const { chartPalette, chartGrounds } = exportChartInk(tab, page);
   const shared = `${opts.iconsLoaded}|${tab.font}|${tab.finish}|${surface}|${chartPalette.join(',')}`;
-  for (const el of elements) {
-    if (el.type !== 'arrow') {
-      // A box reads, beyond the shared key, whether it is a backdrop, what a chart sits on and its pictures' URLs.
-      const hrefs = opts.resolveImageHref
-        ? thumbImageIds([el], undefined).map((id) => opts.resolveImageHref!(id) ?? '')
-        : [];
-      const key = `${shared}|${backdrops.has(el.id)}|${chartGrounds?.get(el.id)?.join(',') ?? ''}|${hrefs.join(' ')}`;
-      let box = boxedMarkup.get(el);
-      if (box?.key !== key) {
-        box = {
-          key,
-          svg: svgBoxed(el, {
-            ...art,
-            resolveImageHref: opts.resolveImageHref,
-            tabFont: tab.font,
-            tabFinish: tab.finish,
-            sketchBackdrop: backdrops.has(el.id),
-            surface,
-            chartPalette,
-            chartGrounds,
-          }),
-        };
-        boxedMarkup.set(el, box);
-      }
-      parts.push({ key: el.id, markup: box.svg });
-    }
-  }
   // Labels are laid out against the whole tab, as the canvas lays them out.
   const labels = elements.some((e) => e.type === 'arrow')
     ? (opts.labels ?? tabArrowLabels(tab))
     : undefined;
-  for (const el of elements) {
-    // Arrows resolve their endpoints against the WHOLE tab: an arrow is on the slide because
-    // both its ends are, and it still needs their real positions to draw itself.
-    if (el.type === 'arrow')
+  // The canvas's paint order (docs/specs/006-document/layers.md "Exports stack like the canvas"): layer bands bottom
+  // to top, a hidden layer left out, stacks first within a band, then arrows and boxes interleaved by array order,
+  // so an arrow sent behind a box stays behind it here too.
+  const bands = layerBands(elements, tab.layers);
+  const drawn = bands.flatMap((band) => band.elements);
+  const boxMarkup = (el: BoxedElement): string => {
+    // A box reads, beyond the shared key, whether it is a backdrop, what a chart sits on and its pictures' URLs.
+    const hrefs = opts.resolveImageHref
+      ? thumbImageIds([el], undefined).map((id) => opts.resolveImageHref!(id) ?? '')
+      : [];
+    const key = `${shared}|${backdrops.has(el.id)}|${chartGrounds?.get(el.id)?.join(',') ?? ''}|${hrefs.join(' ')}`;
+    let box = boxedMarkup.get(el);
+    if (box?.key !== key) {
+      box = {
+        key,
+        svg: svgBoxed(el, {
+          ...art,
+          resolveImageHref: opts.resolveImageHref,
+          tabFont: tab.font,
+          tabFinish: tab.finish,
+          sketchBackdrop: backdrops.has(el.id),
+          surface,
+          chartPalette,
+          chartGrounds,
+        }),
+      };
+      boxedMarkup.set(el, box);
+    }
+    return box.svg;
+  };
+  // Arrows resolve their endpoints against the WHOLE tab: an arrow is on the slide because
+  // both its ends are, and it still needs their real positions to draw itself. Breaks only
+  // around the slide's own boxes, the ones drawn here.
+  const arrowMarkup = (el: ArrowElement): string =>
+    svgArrow(
+      el,
+      tab.elements,
+      surface,
+      tab.font,
+      labels,
+      `lvd-slide-${slide.id}-ko-`,
+      drawn,
+      undefined,
+      tab.finish,
+    );
+  for (const band of bands) {
+    const opacity = layerOpacityOf(band.layer);
+    for (const el of band.elements) {
+      const markup = el.type === 'arrow' ? arrowMarkup(el) : boxMarkup(el);
       parts.push({
         key: el.id,
-        // Breaks only around the slide's own boxes, the ones drawn here.
-        markup: svgArrow(
-          el,
-          tab.elements,
-          surface,
-          tab.font,
-          labels,
-          `lvd-slide-${slide.id}-ko-`,
-          elements,
-          undefined,
-          tab.finish,
-        ),
+        markup: opacity < 1 ? `<g opacity="${r2(opacity)}">${markup}</g>` : markup,
       });
+    }
   }
   const pad = 8;
   return {

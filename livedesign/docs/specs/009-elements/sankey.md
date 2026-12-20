@@ -25,7 +25,8 @@ flows, so nobody has to position a band by hand.
    the dialog redraw as you type.
 4. **Or type them.** The dialog's **Text** tab holds the same flows as lines, `Salary [3200] Budget`
    (the SankeyMATIC form, so a diagram from there pastes straight in; the amount is the first bracket
-   holding a number, so a name may hold brackets of its own, `Tax [UK] [3200] Budget`), and also reads
+   holding a number, so a name may hold brackets of its own, `Tax [UK] [3200] Budget`; a flow naming a node that form
+   would misread, `Phase [1]` or `'90s hits`, is written as a quoted CSV row, `"Phase [1]","Phase [2]",40`), and also reads
    `Salary -> Budget: 3200` and spreadsheet rows (`Salary, Budget, 3200` or tab-separated, a header row
    skipped). Pasting a column of rows from a spreadsheet just works. **Import CSV** reads a file the
    same way.
@@ -172,7 +173,8 @@ closed until opened as everywhere ([menus](../004-interface-design/menus.md)), a
   (`Needs receives 2,000 and sends 2,100`), since that is the commonest mistake in a hand-made Sankey.
   While leftovers show, a node keeping some back is drawn, not a mistake, so only one sending on more than
   it receives is listed.
-- **Text**: the flows as lines, edited in place; lines it cannot read are named (`Line 4 was not read.`), as is any line past 1,000 characters,
+- **Text**: the flows as lines, edited in place; lines it cannot read are named (`Line 4 was not read.`), as is any line past 1,000 characters
+  and any flow past the 200-flow limit,
   and nothing else is lost. Switching tabs carries the flows across.
 - **Import CSV** (both tabs) reads a `.csv`, `.tsv` or `.txt` file into the flows, replacing them, and
   says how many it read and how many lines it could not.

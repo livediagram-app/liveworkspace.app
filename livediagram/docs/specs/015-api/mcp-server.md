@@ -318,10 +318,12 @@ Edit an existing tab. **Two modes** (the user asked for both):
 Both modes submit one [changeset](../024-agents/agent-changesets.md); the api
 applies, validates and lays out, relays it live to anyone with the tab open, and
 keeps it through their next save. `ops` mode sends its ops as
-[edit operations](../024-agents/edit-operations.md) based on the revision
-`read_document` returned, so nothing a person saved in between is overwritten: a
-touched element that changed is a conflict, an element a person has selected is
-refused as held. Both return the changeset's result lines, its [lint](../024-agents/diagram-lint.md) summary line
+[edit operations](../024-agents/edit-operations.md) with a base: the revision
+`read_document` returned and the fingerprints of the elements the ops target as the
+tool reads them at call time, so the read-to-write gap erases nothing. A person's
+change in that gap is overwritten only on the fields the ops set; a target that
+changes between the tool's read and the write is a conflict, and an element a person
+has selected is refused as held. Both return the changeset's result lines, its [lint](../024-agents/diagram-lint.md) summary line
 (also as its own text block; `create_document` carries one per created tab) and
 the rendered PNG of the result. The model picks the mode: rebuild → `replace`;
 tweak → `ops`. The description steers to targeted edits (`ops` or `edits`) for improving or tidying a tab, and to

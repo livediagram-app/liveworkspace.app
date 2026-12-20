@@ -148,8 +148,20 @@ describe('searchMoreFor', () => {
     ]);
     expect(searchMoreFor({ kind: 'team', id: 't1' })('made-by:ai x').map((m) => m.href)).toEqual([
       '/explorer/search?q=made-by%3Aai%20x',
-      '/explorer/team?id=t1&q=made-by%3Aai%20x',
+      '/explorer/team?id=t1&tab=files&q=made-by%3Aai%20x',
     ]);
+    // A team's People, Usage, Audit Log, Courses and Brand take no lens: Filter opens its Files, filtered.
+    for (const tab of ['people', 'usage', 'audit', 'courses', 'brand'] as const)
+      expect(searchMoreFor({ kind: 'team', id: 't1', tab })('road')[1]!.href, tab).toBe(
+        '/explorer/team?id=t1&tab=files&q=road',
+      );
+    expect(searchMoreFor({ kind: 'team', id: 't1', folderId: 'f1' })('road')[1]!.href).toBe(
+      '/explorer/team?id=t1&folder=f1&q=road',
+    );
+    // The address's words are whitespace collapsed (explorer-filters.md).
+    expect(searchMoreFor({ kind: 'home' })('road   map')[0]!.href).toBe(
+      '/explorer/search?q=road%20map',
+    );
     // On Search results its words are the ones replaced: All Results alone.
     expect(searchMoreFor({ kind: 'search', q: 'old' })('new').map((m) => m.id)).toEqual([
       'all-results',

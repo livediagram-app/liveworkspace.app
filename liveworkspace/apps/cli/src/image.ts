@@ -44,7 +44,10 @@ export function imageRoute(
       message,
       hint: `${SUITE.name} image get plan:<id> <picture>, or ${SUITE.name} <${apps.map((a) => a.id).join('|')}> image get …`,
     });
-  const verbAt = words.findIndex((w) => !w.startsWith('-'));
+  // Flags before `get` may be the suite's, with their values (`--profile local image get …`).
+  let verbAt = 0;
+  while (verbAt < words.length && words[verbAt]!.startsWith('-'))
+    verbAt += VALUED.has(words[verbAt]!) ? 2 : 1;
   if (words[verbAt] !== 'get')
     throw usage('image takes get here; every other image command is an app’s');
   let item: string | undefined;

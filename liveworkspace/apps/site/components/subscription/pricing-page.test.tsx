@@ -336,6 +336,10 @@ describe('the pricing page, signed in', () => {
     // It opens on the team last chosen.
     expect(within(choice('team_garden')).getByRole<HTMLInputElement>('radio').checked).toBe(true);
     fireEvent.click(within(choice('team_choir')).getByRole('radio'));
+    // The portal never changes seats: they follow the team's members.
+    expect(dialog.textContent).toContain(
+      'Change payment or cancel in Manage Billing. Seats follow the team’s members.',
+    );
     fireEvent.click(within(dialog).getByRole('button', { name: 'Manage Billing' }));
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(calls.find((call) => call.path === '/portal')!.body).toMatchObject({

@@ -132,6 +132,9 @@ export async function renderTabToCanvas(
   const ctx = canvas.getContext('2d');
   // Background colour, painted across the whole canvas; the pattern (if on) sits over it.
   const bgColor = tab.backgroundColor ?? EXPORT_BG;
+  // The paper under the content: a hollow arrowhead is filled with it, and a Page's turned corner shows it, as on
+  // the canvas.
+  const paper = frame ? EXPORT_PAPER : bgColor;
   // Elements that carry no colours of their own are drawn in the ink of the
   // paper being exported onto (docs/specs/007-editor/live-app.md), so a dark canvas exports dark-canvas
   // elements rather than pale ones.
@@ -201,8 +204,6 @@ export async function renderTabToCanvas(
   renderedScale.set(canvas, scale);
   if (!ctx) return canvas;
   ctx.scale(scale, scale);
-  // The paper under the content: a hollow arrowhead is filled with it, as on the canvas.
-  const paper = frame ? EXPORT_PAPER : bgColor;
   ctx.fillStyle = paper;
   if (!frame?.transparent && !(opts.transparent && !frame))
     ctx.fillRect(0, 0, w / scale, h / scale);
@@ -375,6 +376,7 @@ export async function renderTabToCanvas(
         tabFinish: tab.finish,
         sketchBackdrop: backdrops.has(el.id),
         surface,
+        paper,
         tagColours,
         ...chartInk,
         resolveTabWindow: opts.resolveTabWindow,

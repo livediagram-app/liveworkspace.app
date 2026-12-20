@@ -127,7 +127,7 @@ function LiveTimer({
             done ? 'text-rose-600 dark:text-rose-400' : 'text-slate-800 dark:text-slate-100'
           }`}
         >
-          {formatTimerClock(ms)}
+          {formatTimerClock(ms, timer.mode)}
         </span>
         <span className="mt-1 text-[9px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
           {countdown ? 'left' : 'elapsed'}

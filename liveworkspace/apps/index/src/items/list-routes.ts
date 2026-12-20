@@ -2,6 +2,7 @@
 
 import { inTeamsNow, inTeamNow } from '../fresh-teams';
 import {
+  DELEGATED_TEAMS_MAX,
   FILTER_VALUES_MAX,
   SEARCH_MAX,
   SEARCH_WORDS_MAX,
@@ -33,12 +34,20 @@ import type { ItemRow } from '../rows';
 import { extendListedDates } from '../trash-retention';
 import { EMPTY_TRASH_MAX } from './shared';
 
-// A comma list of at most FILTER_VALUES_MAX distinct values, each passing `ok`; null when malformed.
-function readList(raw: string, ok: (value: string) => boolean): string[] | null {
+// A comma list of at most `max` distinct values, each passing `ok`; null when malformed.
+function readList(
+  raw: string,
+  ok: (value: string) => boolean,
+  max: number = FILTER_VALUES_MAX,
+): string[] | null {
   const values = [...new Set(raw.split(','))];
-  if (values.length > FILTER_VALUES_MAX || !values.every(ok)) return null;
+  if (values.length > max || !values.every(ok)) return null;
   return values;
 }
+
+// Space takes My Work, Shared With Me and each of the person's teams, as its chip offers them: someone in seven teams
+// who ticks them all is never refused.
+const SPACE_VALUES_MAX = 2 + DELEGATED_TEAMS_MAX;
 
 // The Explorer's filters (its lens) from a query string, checked: GET /items and GET /shared.
 export async function parseListFilters(
@@ -95,6 +104,7 @@ export async function parseListFilters(
     const values = readList(
       space,
       (v) => v === 'mine' || v === 'shared' || (v.startsWith('team:') && isId(v.slice(5))),
+      SPACE_VALUES_MAX,
     );
     if (!values) return badRequest('invalid_query');
     const teams = values.filter((v) => v.startsWith('team:')).map((v) => v.slice(5));

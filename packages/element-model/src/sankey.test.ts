@@ -301,6 +301,21 @@ describe('flows as text', () => {
     // A name holding a bracket of its own: its flows were named unread and lost on the way back.
     const named = [flow('Tax [UK]', 'Budget', 3200), flow('Budget', 'Rent [flat]', 1400)];
     expect(parseSankeyText(sankeyFlowsToText(named))).toEqual({ flows: named, unread: [] });
+    // A number in brackets in a name, or a name the reader would skip as a comment, misread or vanished.
+    const awkward = [
+      flow('Phase [1]', 'Phase [2]', 40),
+      flow("'90s hits", 'Sales', 5),
+      flow('// notes', 'Say "hi", all', 2),
+      flow('"Quoted"', 'B', 1),
+    ];
+    expect(parseSankeyText(sankeyFlowsToText(awkward))).toEqual({ flows: awkward, unread: [] });
+  });
+
+  it('names the lines past the flow limit with the unread ones', () => {
+    const lines = Array.from({ length: SANKEY_MAX_FLOWS + 2 }, (_, i) => `A${i} [1] B`);
+    const r = parseSankeyText(lines.join('\n'));
+    expect(r.flows).toHaveLength(SANKEY_MAX_FLOWS);
+    expect(r.unread).toEqual([SANKEY_MAX_FLOWS + 1, SANKEY_MAX_FLOWS + 2]);
   });
 
   it('reads the first bracket or arrow that makes a whole flow, and nothing less', () => {

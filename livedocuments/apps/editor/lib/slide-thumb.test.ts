@@ -86,7 +86,7 @@ describe('slideThumbFor', () => {
     };
     const onPage = (elements: unknown[]) => ({ ...tab(), elements }) as unknown as Tab;
 
-    it('draws the page, then each box, then each arrow, the parts joined being the picture', () => {
+    it('draws the page, then each element in paint order, the parts joined being the picture', () => {
       const { a, b, arrow } = board();
       const thumb = slideThumbFor(slide, onPage([a, b, arrow]), { iconsLoaded: true })!;
       expect(thumb.parts.map((p) => p.key)).toEqual(['page', a.id, b.id, arrow.id]);
@@ -139,5 +139,45 @@ describe('slideThumbFor', () => {
       expect(waiting.parts[1]!.markup).not.toContain('blob:g1');
       expect(arrived.parts[1]!.markup).toContain('href="blob:g1"');
     });
+  });
+});
+
+// docs/specs/006-document/layers.md "Exports stack like the canvas": a page's picture paints in the canvas's order.
+describe('slideThumbFor paint order', () => {
+  const picture = (elements: Tab['elements'], layers?: Tab['layers']) =>
+    slideThumbFor(
+      { id: 's', tabId: 't', elementIds: [], pageId: 'p' },
+      {
+        id: 't',
+        name: 'T',
+        elements,
+        ...(layers ? { layers } : {}),
+        pages: [{ id: 'p', orientation: 'landscape' }],
+      } as unknown as Tab,
+      { iconsLoaded: true },
+    )!;
+
+  it('keeps an arrow sent behind a box behind it', () => {
+    const a = createShape('square', 20, 20);
+    const b = createShape('square', 300, 20);
+    const arrow = createPinnedArrow(a.id, 'e', b.id, 'w');
+    const cover = { ...createShape('square', 150, 20), fillColor: '#ff0000' };
+    const keys = picture([a, b, arrow, cover]).parts.map((p) => p.key);
+    expect(keys.indexOf(arrow.id)).toBeLessThan(keys.indexOf(cover.id));
+  });
+
+  it('stacks by layer and leaves a hidden layer out, as the canvas does', () => {
+    const top = { ...createShape('square', 20, 20), layerId: 'top' };
+    const bottom = { ...createShape('square', 40, 20), layerId: 'bottom' };
+    const secret = { ...createShape('square', 60, 20), layerId: 'secret' };
+    const keys = picture(
+      [top, bottom, secret],
+      [
+        { id: 'bottom', name: 'Bottom' },
+        { id: 'secret', name: 'Secret', visible: false },
+        { id: 'top', name: 'Top' },
+      ],
+    ).parts.map((p) => p.key);
+    expect(keys.filter((k) => k !== 'page')).toEqual([bottom.id, top.id]);
   });
 });

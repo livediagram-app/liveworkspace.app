@@ -175,18 +175,17 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
       `<rect x="${r2(vbX)}" y="${r2(vbY)}" width="${r2(vbW)}" height="${r2(vbH)}" fill="${bg.fill}"/>`,
     );
   }
-  // Within each band: boxed elements first, then arrows on top (same
-  // z-order as the canvas); bands stack bottom -> top with frame
-  // sections behind their band-mates (docs/specs/006-document/layers.md + docs/specs/008-canvas/canvas-and-palette.md).
+  // Within each band, one pass in the canvas's paint order (docs/specs/006-document/layers.md): arrows and boxes
+  // interleave by array order, so an arrow sent behind a box stays behind it, as the PNG path draws it. Bands stack
+  // bottom -> top with frame sections behind their band-mates (docs/specs/008-canvas/canvas-and-palette.md).
   const resolveImageHref = opts.images ? (id: string) => opts.images!.get(id)?.href : undefined;
   for (const band of bands) {
-    const inner: string[] = [];
-    for (const el of band.elements) {
-      if (el.type !== 'arrow')
-        inner.push(
-          svgZoneClipped(
-            el.id,
-            svgBoxed(el, {
+    const inner = band.elements.map((el) =>
+      svgZoneClipped(
+        el.id,
+        el.type === 'arrow'
+          ? svgArrow(el, tab.elements, surface, tab.font, labels, undefined, els, paper, tab.finish)
+          : svgBoxed(el, {
               resolveImageHref,
               resolveIconArt: resolveIconArtLoaded,
               resolveStickerArt: resolveStickerArtLoaded,
@@ -197,30 +196,9 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
               ...chartInk,
               resolveTabWindow: opts.resolveTabWindow,
             }),
-            clips,
-          ),
-        );
-    }
-    for (const el of band.elements) {
-      if (el.type === 'arrow')
-        inner.push(
-          svgZoneClipped(
-            el.id,
-            svgArrow(
-              el,
-              tab.elements,
-              surface,
-              tab.font,
-              labels,
-              undefined,
-              els,
-              paper,
-              tab.finish,
-            ),
-            clips,
-          ),
-        );
-    }
+        clips,
+      ),
+    );
     parts.push(wrapBand(layerOpacityOf(band.layer), inner));
   }
   parts.push('</svg>');

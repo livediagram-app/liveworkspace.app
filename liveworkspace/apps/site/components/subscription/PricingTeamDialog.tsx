@@ -88,7 +88,8 @@ export default function PricingTeamDialog({
       : action.kind === 'checkout'
         ? 'Monthly for the team’s seats, with no yearly commitment.'
         : action.kind === 'portal'
-          ? 'Change seats, payment or cancel in Manage Billing.'
+          ? // The portal never changes seats: they follow the team's joined members (subscription.md "The portal").
+            'Change payment or cancel in Manage Billing. Seats follow the team’s members.'
           : 'Only an admin can subscribe the team: ask them, and they see it in Settings.';
 
   return (

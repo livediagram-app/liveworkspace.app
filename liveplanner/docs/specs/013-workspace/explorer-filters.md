@@ -151,7 +151,7 @@ The **canonical** string writes **one token per dimension, its values as a comma
 (Template, Made by, Edited, People, Space), each list in its dimension's value order (teams after My Work and Shared
 With Me, by id), then the text words, single spaces between. Parsing accepts both spellings;
 writing produces only this one. Clearing a chip removes every token of its dimension. The index takes at most 16 words
-and 8 values per filter.
+and 8 values per filter, but for Space, which takes every space its chip offers.
 
 ## The field
 
@@ -161,8 +161,8 @@ they search nothing inline. Words and tokens typed in the panel reach a list thr
 
 - **Filter This List by "<words>"**, on a list that takes a lens (My Work, a folder, a team, Recent, Shared With Me,
   Offline, Search results): the list on screen with `?q=<words>`, read by the same grammar, so
-  `made-by:ai edited:7d` lights those chips. A token the view cannot apply (Space on a scoped view) is muted on its
-  chip and says why.
+  `made-by:ai edited:7d` lights those chips. A team's list is its Files tab: from any other tab of the team it opens
+  Files with the words. A token the view cannot apply (Space on a scoped view) is muted on its chip and says why.
 - **All Results for "<words>"**, everywhere: Search results with `?q=<words>`.
 
 The chip row is the lens's control on screen: each chip writes its token, **Clear** empties the lens, and the words

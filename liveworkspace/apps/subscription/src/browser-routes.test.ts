@@ -272,7 +272,8 @@ describe('/me', () => {
       tier: 'team',
       state: 'past_due',
       seats: 5,
-      members: 5,
+      // Its joined members, beside the seats it pays for: the page says the seats are catching up.
+      members: 2,
       currency: null,
       amount: null,
       periodEnd: null,
@@ -338,7 +339,7 @@ describe('/me', () => {
     });
   });
 
-  it("counts every Free team's members in one call a read, never a subscribed one's", async () => {
+  it("counts every team's members in one call a read, a subscribed one's beside its seats", async () => {
     const teams = Array.from({ length: 12 }, (_, i) => ({
       id: `team_${i}`,
       name: `Team ${i}`,
@@ -349,16 +350,17 @@ describe('/me', () => {
         userId: `user_${at}`,
       }));
     accounts.state.teams.team_3 = [{ userId: 'user_0' }];
-    // Subscribed: its seats are what its row holds, and accounts is not asked.
+    // Subscribed: its seats are what its row holds; its joined members beside them say the seats are catching up
+    // (subscription.md "Settings, Subscription").
     await subscribe(db.env, 't:team_0', NOW, { seats: 9 });
     const many = await keys.token('user_cal', { teams });
     const first = (await get<MeResponse>('/me', many)).body;
-    expect(accounts.state.counted).toEqual([teams.slice(1).map((team) => team.id)]);
+    expect(accounts.state.counted).toEqual([teams.map((team) => team.id)]);
     expect(accounts.state.asked).toEqual([]);
     // A Free team is counted in its joined members (never fewer seats than a team is billed for), members' and
     // admins' alike.
     expect(first.teams.map((team) => [team.members, team.seats]).slice(0, 4)).toEqual([
-      [9, 9],
+      [5, 9],
       [5, 5],
       [5, 5],
       [1, 3],
@@ -381,6 +383,9 @@ describe('/me', () => {
     const { res, body } = await get<MeResponse>('/me');
     expect(res.status).toBe(200);
     expect(body.teams.map((team) => team.members)).toEqual([3, 3]);
+    // A subscribed team's members are its seats then: nothing says they are catching up.
+    await subscribe(db.env, 't:team_1', NOW, { seats: 7 });
+    expect((await get<MeResponse>('/me')).body.teams[0]).toMatchObject({ members: 7, seats: 7 });
   });
 
   it('shows what media holds for each owner, asked in one call with the shared key', async () => {
