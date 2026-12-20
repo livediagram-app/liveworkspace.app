@@ -19,12 +19,12 @@ import {
   type SiteBarMeasure,
 } from './site-bar-model';
 
-/** A breakpoint switch button drawn as its glyph alone (SiteFrameSwitch's `w-9`), in CSS px. */
-const GLYPH_SWITCH_PX = 36;
+/** The space between the device selector's glyph and its name (PaletteDropdown's `gap-1.5`), CSS px. */
+const DEVICE_NAME_GAP_PX = 6;
 
 /** Reads the measure off a bar drawn whole and named: kind buttons carry `data-category-bar-button` (More also
- *  `data-category-bar-more`); what closes the bar is `data-site-bar-trailing`, the breakpoint switch's named buttons
- *  narrowing to glyphs when the kinds do. Null when the bar is not laid out. */
+ *  `data-category-bar-more`); what closes the bar is `data-site-bar-trailing`; the device selector's name
+ *  (`data-device-name`) goes when the galleries narrow to glyphs. Null when the bar is not laid out. */
 export function measureSiteBar(card: HTMLElement): SiteBarMeasure | null {
   const box = card.getBoundingClientRect();
   if (box.width <= 0) return null;
@@ -39,11 +39,13 @@ export function measureSiteBar(card: HTMLElement): SiteBarMeasure | null {
   let saving = 0;
   for (const el of card.querySelectorAll<HTMLElement>('[data-site-bar-trailing]'))
     saving += Number(el.dataset.glyphSaving ?? 0) || 0;
-  // The breakpoint switch's named buttons: as glyphs each is GLYPH_SWITCH_PX wide (w-9), at the card's scale.
-  for (const radio of card.querySelectorAll<HTMLElement>('[data-site-frame-switch] [data-frame]')) {
-    const r = radio.getBoundingClientRect();
-    const scale = radio.offsetWidth > 0 ? r.width / radio.offsetWidth : 1;
-    saving += Math.max(0, r.width - GLYPH_SWITCH_PX * scale);
+  // The device selector's name and width, which its glyph alone leaves out (at the card's scale). It leads the bar,
+  // but the room it gives back counts the same wherever it is.
+  const name = card.querySelector<HTMLElement>('[data-device-name]');
+  if (name) {
+    const r = name.getBoundingClientRect();
+    const scale = name.offsetWidth > 0 ? r.width / name.offsetWidth : 1;
+    saving += r.width + DEVICE_NAME_GAP_PX * scale;
   }
   return {
     scale: card.offsetWidth > 0 ? box.width / card.offsetWidth : 1,

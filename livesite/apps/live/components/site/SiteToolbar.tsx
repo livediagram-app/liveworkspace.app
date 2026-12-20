@@ -1,21 +1,21 @@
 'use client';
-// A site tab's category bar (docs/specs/004-interface-design/site-editor.md "The category bar"): livediagram's bar
-// from the workbench (useCategoryBar, CategoryBarButtons, CategoryBarFlyout), in the palette's place, with the section
-// kinds as its categories. The kinds fold into More by the room there is (useSiteBarFold), named on a desktop and as
-// glyphs on a tablet; a phone names them all and swipes. More also keeps Connected, Saved and Describe a New One.
-// A kind's flyout shows its variants as cards, a press inserting (useSiteBarInsert), a drag dropping on a frame, and
-// pointing at one draws it beside the flyout (SectionPreviewLazy). The breakpoint switch and Preview Dark close the
-// bar; on a phone it also holds Pages (the site map sheet, as there is no sidebar) and Design (the selection's
-// settings sheet). The site's look is Style, at the bottom right; its pages are the Pages sidebar.
+// A site tab's toolbar (docs/specs/004-interface-design/site-editor.md "The category bar"): the device selector at its
+// far left (device-preview.md), then livediagram's category bar from the workbench (useCategoryBar,
+// CategoryBarButtons, CategoryBarFlyout) with five galleries of section kinds as its categories. The galleries fold
+// into More by the room there is (useSiteBarFold), named on a desktop and as glyphs on a tablet; a phone names them
+// all and swipes. More also keeps Connected, Saved and Describe a New One. A gallery's flyout is its kinds down the
+// side and their layouts as cards, each always drawn (SectionGallery), a press inserting (useSiteBarInsert), a drag
+// dropping on a frame. Preview Dark closes the bar; on a phone it also holds Pages (the site map sheet, as there is no
+// sidebar) and Design (the selection's settings sheet). The site's look is Style, at the bottom right; its pages are
+// the Pages sidebar.
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { themePreset, type SectionKind } from '@livesite/design/site';
+import type { SectionKind } from '@livesite/design/site';
 import {
   lucideListTree,
   lucideSlidersHorizontal,
   lucideSunMoon,
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@livesite/ui';
-import { kindLabel } from '@livesite/templates/site';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { toSurfacePx, uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
@@ -33,21 +33,23 @@ import { CARD_CLASS, StripRow } from '@/components/palette/ToolbarStripRow';
 import { Divider } from '@/components/palette/strip-rail-items';
 import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-store';
 import { ToolButton } from './site-ui';
-import { SiteFrameSwitch } from './SiteFrameSwitch';
+import { DeviceSelector } from './DeviceSelector';
 import { useSite } from './useSite';
 import { useSectionThreads } from './comments/useSectionThreads';
 import { currentPageId, inUseOn } from './library/library-model';
 import { DescribeNewOne } from './library/DescribeNewOne';
 import { useDescribeSender } from './library/describe-client';
 import {
+  cardFooterLine,
   sectionFlyoutKit,
   siteBarCategories,
   type SiteBarCategory,
 } from './bar/site-bar-categories';
+import { SectionGallery, galleryKindStore } from './bar/SectionGallery';
+import { galleryOfKind } from './bar/site-galleries';
 import { placementWords } from './bar/site-bar-model';
 import { useSiteBarFold } from './bar/useSiteBarFold';
 import { useSiteBarInsert } from './bar/useSiteBarInsert';
-import { SectionPreviewLazy } from './bar/SectionPreviewLazy';
 
 const PagesIcon = lucideGlyph(lucideListTree, 18);
 const DesignIcon = lucideGlyph(lucideSlidersHorizontal, 18);
@@ -87,7 +89,7 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
     const state = { insertAt, selection, pageId: storePage };
     return (kind: SectionKind) => placementWords(site, kind, state);
   }, [site, insertAt, selection, storePage]);
-  const kit = useMemo(() => sectionFlyoutKit(where, phone), [where, phone]);
+  const kit = useMemo(() => sectionFlyoutKit(), []);
   const bar = useCategoryBar<SiteBarCategory>(rootRef, {
     widthOf: (c) => flyoutCategoryWidthPx(kit, c),
   });
@@ -101,8 +103,26 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
     />
   ) : null;
   const { kinds, moreOnly } = useMemo(
-    () => siteBarCategories({ site, inUse, canEdit, describe: !!describeSender }),
-    [site, inUse, canEdit, describeSender],
+    () =>
+      siteBarCategories({
+        site,
+        inUse,
+        canEdit,
+        describe: !!describeSender,
+        gallery: (id, label, groups) => (
+          <SectionGallery
+            site={site}
+            galleryId={id}
+            name={label}
+            groups={groups.map((g) => ({ ...g, items: [...g.items] }))}
+            onInsert={(card) => {
+              if (insertCard(card)) close(false);
+            }}
+            footerLine={(card) => cardFooterLine(card, where)}
+          />
+        ),
+      }),
+    [site, inUse, canEdit, describeSender, insertCard, close, where],
   );
   // Describe a New One's body is drawn here, where its insert is, rather than in the memoised categories.
   const withBodies = moreOnly.map((c) =>
@@ -125,7 +145,10 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
   useEffect(() => {
     if (!barRequest || barRequest.n === handled.current) return;
     handled.current = barRequest.n;
-    const category = all.find((c) => c.id === barRequest.id);
+    // A kind opens the gallery that holds it, turned to that kind.
+    const gallery = galleryOfKind(barRequest.id);
+    const category = all.find((c) => c.id === (gallery?.id ?? barRequest.id));
+    if (gallery) galleryKindStore(gallery.id, gallery.kinds).setSide(barRequest.id);
     if (category) bar.open(category, barRequest.keyboard);
     setSiteEditor({ barRequest: null });
   });
@@ -139,7 +162,6 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
     }
   }, [bar.openId]);
 
-  const themeName = themePreset(site.theme.preset)?.label ?? 'Own';
   const actions = useMemo(
     () => ({
       insert: (card: Parameters<typeof insertCard>[0]) => {
@@ -153,10 +175,9 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
   const darkMode = site.theme.darkMode ?? 'off';
   const toggle = (p: 'pages' | 'design') =>
     setSiteEditor({ panel: panel === p ? null : p, insertAt: null });
-  // The breakpoint switch and Preview Dark close the bar, Design a phone's; measured with it as its trailing width.
+  // Preview Dark closes the bar, Design a phone's; measured with it as its trailing width.
   const trailing = (
     <div data-site-bar-trailing="" className="flex shrink-0 items-center gap-1">
-      <SiteFrameSwitch labelled={!phone && labels} />
       {!phone && darkMode !== 'always' ? (
         <ToolButton
           label="Preview Dark"
@@ -220,6 +241,8 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
               : `${CARD_CLASS} shrink-0`
           }
         >
+          <DeviceSelector compact={phone || !labels} />
+          <Divider />
           {phone ? (
             <ToolButton
               label="Pages"
@@ -260,10 +283,6 @@ function SiteBar({ hidden, leading }: { hidden: boolean; leading?: ReactNode }) 
         pendingDraw={null}
         isMobile={phone}
         scale={scale}
-        preview={(card) => ({
-          tagline: `${kindLabel(card.kind)} at Desktop Width, in Your ${themeName} Style`,
-          body: <SectionPreviewLazy site={site} previewKey={card.previewKey} />,
-        })}
       />
     </div>
   );

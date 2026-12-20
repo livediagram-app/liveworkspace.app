@@ -22,8 +22,11 @@ import {
   DESCRIBE_CATEGORY,
   SAVED_CATEGORY,
   cardDrags,
+  cardFooterLine,
   siteBarCategories,
+  type GalleryGroups,
 } from './site-bar-categories';
+import { CONNECTED_GALLERY, SITE_GALLERIES, galleryOfKind } from './site-galleries';
 
 // Fifteen kinds, each named button 90 px with an 8 px gap from x = 10.
 const measure = (over: Partial<SiteBarMeasure> = {}): SiteBarMeasure => ({
@@ -158,13 +161,37 @@ describe('currentPageTitle', () => {
 
 describe('siteBarCategories', () => {
   const site = { components: [] };
-  it('gives each kind its short name on the button and its full name to a screen reader', () => {
-    const { kinds } = siteBarCategories({ site, inUse: new Set(), canEdit: true, describe: false });
-    expect(kinds.map((k) => k.id)).toEqual([...SITE_BAR_ORDER]);
-    const quotes = kinds.find((k) => k.id === 'testimonials')!;
-    expect(quotes.label).toBe('Quotes');
-    expect(quotes.ariaLabel).toBe('Testimonials');
-    expect(quotes.tiles!.map((t) => t.id)).toEqual(variantsOf('testimonials').map((v) => v.id));
+  // Each gallery's kinds and cards, as the bar would hand them to SectionGallery.
+  const drawn = new Map<string, GalleryGroups>();
+  const gallery = (id: string, _label: string, groups: GalleryGroups) => {
+    drawn.set(id, groups);
+    return null;
+  };
+  it('puts the five galleries on the bar, each kind in exactly one, its layouts its cards', () => {
+    const { kinds } = siteBarCategories({
+      site,
+      inUse: new Set(),
+      canEdit: true,
+      describe: false,
+      gallery,
+    });
+    expect(kinds.map((k) => k.label)).toEqual([
+      'Heroes',
+      'Content',
+      'Proof',
+      'Conversion',
+      'Footers',
+    ]);
+    const every = [...SITE_GALLERIES, CONNECTED_GALLERY].flatMap((g) => g.kinds);
+    expect(new Set(every).size).toBe(every.length);
+    expect([...every].sort()).toEqual(
+      [...LIBRARY_KINDS.map((k) => k.kind), ...CONNECTED_LIBRARY_KINDS.map((k) => k.kind)].sort(),
+    );
+    const proof = drawn.get('proof')!;
+    expect(proof.map((g) => g.label)).toEqual(['Testimonials', 'Logos', 'Stats']);
+    expect(proof[0]!.items.map((t) => t.id)).toEqual(variantsOf('testimonials').map((v) => v.id));
+    expect(galleryOfKind('cta')?.id).toBe('conversion');
+    expect(galleryOfKind(SAVED_CATEGORY)).toBeUndefined();
   });
 
   it('keeps Connected, Saved and Describe a New One in More, Saved with its count', () => {
@@ -183,27 +210,41 @@ describe('siteBarCategories', () => {
       inUse: new Set(['c1']),
       canEdit: true,
       describe: true,
+      gallery,
     });
-    expect(moreOnly.map((c) => c.id)).toEqual([
-      ...CONNECTED_LIBRARY_KINDS.map((k) => k.kind),
-      SAVED_CATEGORY,
-      DESCRIBE_CATEGORY,
-    ]);
+    expect(moreOnly.map((c) => c.id)).toEqual(['connected', SAVED_CATEGORY, DESCRIBE_CATEGORY]);
     expect(moreOnly[0]!.section).toBe('Connected');
     const saved = moreOnly.find((c) => c.id === SAVED_CATEGORY)!;
     expect(saved.count).toBe(1);
     expect(saved.section).toBe('Yours');
-    expect(saved.tiles![0]!.badge).toBeTruthy();
+    expect(drawn.get(SAVED_CATEGORY)![0]!.items[0]!.badge).toBeTruthy();
   });
 
   it('disables every card for a Participant, saying why', () => {
-    const { kinds } = siteBarCategories({
-      site,
-      inUse: new Set(),
-      canEdit: false,
-      describe: false,
-    });
-    expect(kinds.every((k) => k.tiles!.every((t) => t.disabled?.reason))).toBe(true);
+    siteBarCategories({ site, inUse: new Set(), canEdit: false, describe: false, gallery });
+    for (const id of ['heroes', 'content', 'proof', 'conversion', 'footers'])
+      expect(drawn.get(id)!.every((g) => g.items.every((t) => t.disabled?.reason))).toBe(true);
+  });
+
+  it('says where a pressed card lands, or why it cannot', () => {
+    const card = {
+      id: 'hero.split',
+      label: 'Split',
+      description: 'Words beside a picture.',
+      icon: null,
+      kind: 'hero' as const,
+      variant: 'hero.split',
+      previewKey: 'hero.split',
+    };
+    expect(cardFooterLine(card, () => 'after Logos')).toBe(
+      'Words beside a picture. Click to add it after Logos, or drag it onto the page.',
+    );
+    expect(
+      cardFooterLine(
+        { ...card, disabled: { reason: 'Only an Editor can add sections.' } },
+        () => '',
+      ),
+    ).toBe('Words beside a picture. Only an Editor can add sections.');
   });
 
   it("drags a page kind's card, never a header's or footer's", () => {

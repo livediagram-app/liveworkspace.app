@@ -1,20 +1,23 @@
 'use client';
 // The site's category bar, its categories and its flyout kit (docs/specs/004-interface-design/site-editor.md "The
-// category bar", docs/specs/030-site/section-library.md "In the category bar"): each section kind a category whose
-// tiles are its variants as cards, the Connected kinds, Saved and Describe a New One kept in More, and the kit that
-// binds a card's press, drag and words to the workbench's shared flyout (CategoryBarFlyout).
-import type { DragEvent, ReactNode } from 'react';
+// category bar", docs/specs/030-site/section-library.md "In the category bar"): five galleries of section kinds on
+// the bar, each kind a sub-category whose cards are its variants; Connected, Saved and Describe a New One kept in
+// More; and the kit that lays each gallery's own body in the workbench's shared flyout (CategoryBarFlyout).
+import type { ReactNode } from 'react';
 import type { SectionKind, Site } from '@livesite/design/site';
 import { CONNECTED_LIBRARY_KINDS, LIBRARY_KINDS, variantsOf } from '@livesite/templates/site';
-import type { BarCategoryBase } from '@liveworkspace/workbench/components/palette/CategoryBar';
+import {
+  PREVIEW_GALLERY_FLYOUT_PX,
+  type BarCategoryBase,
+} from '@liveworkspace/workbench/components/palette/CategoryBar';
 import type {
   FlyoutCategory,
   FlyoutKit,
 } from '@liveworkspace/workbench/components/palette/category-flyout-kit';
-import { VARIANT_DRAG_TYPE } from '../library/library-model';
+import { BrowseLayoutContext } from '@/components/palette/PaletteCategoryBrowser';
 import { componentKey } from '../library/library-preview';
 import { appGlyph, kindGlyph, variantGlyph } from './kind-icons';
-import { barKinds } from './site-bar-model';
+import { CONNECTED_GALLERY, SITE_GALLERIES, type SiteGallery } from './site-galleries';
 
 /** A card in a kind's flyout: a variant, or one of the site's saved components. */
 export type SectionCard = {
@@ -48,54 +51,93 @@ const IN_USE = 'In Use';
 /** The design widths of the flyouts that lay out their own body (CategoryBar's GRID_PX). */
 export const OWN_BODY_FLYOUT_PX = 416;
 
-/** The bar's categories: the kinds in SITE_BAR_ORDER (on the bar, folding into More as the room runs out), then the
- *  ones always in More: Connected, Saved (with a count, when the site has components) and Describe a New One (when
- *  there is one to show). */
+/** A gallery category's kinds and their cards, for the bar to draw as its flyout (SectionGallery). */
+export type GalleryGroups = readonly {
+  id: string;
+  label: string;
+  icon: ReactNode;
+  items: SectionCard[];
+}[];
+
+/** The bar's categories: the galleries of SITE_GALLERIES (on the bar, folding into More as the room runs out), then
+ *  the ones always in More: Connected, Saved (with a count, when the site has components) and Describe a New One (when
+ *  there is one to show). `gallery` draws a gallery's flyout from its kinds' cards. */
 export function siteBarCategories({
   site,
   inUse,
   canEdit,
   describe,
+  gallery,
 }: {
   site: Pick<Site, 'components'>;
   inUse: ReadonlySet<string>;
   canEdit: boolean;
   // Whether Describe a New One shows (AI can be reached); its body is the bar's, which holds its insert.
   describe: boolean;
+  gallery: (id: string, label: string, groups: GalleryGroups) => ReactNode;
 }): { kinds: SiteBarCategory[]; moreOnly: SiteBarCategory[] } {
   const disabled = canEdit ? undefined : NOT_EDITOR;
-  const card = (kind: SectionKind, icon: string, v: ReturnType<typeof variantsOf>[number]) => ({
+  const card = (kind: SectionKind, icon: ReactNode, v: ReturnType<typeof variantsOf>[number]) => ({
     id: v.id,
     label: v.label,
     description: v.blurb,
     blurb: v.blurb,
-    icon: variantGlyph(v.id, icon),
+    icon,
     disabled,
     badge: inUse.has(v.id) ? IN_USE : undefined,
     kind,
     variant: v.id,
     previewKey: v.id,
   });
-  const kinds: SiteBarCategory[] = barKinds().map((k) => ({
-    id: k.kind,
-    label: k.short,
-    ariaLabel: k.label,
-    description: k.blurb,
-    icon: kindGlyph(k.icon),
-    tiles: variantsOf(k.kind).map((v) => card(k.kind, k.icon, v)),
-    content: null,
-  }));
-  const moreOnly: SiteBarCategory[] = CONNECTED_LIBRARY_KINDS.map((k, i) => ({
-    id: k.kind,
-    label: k.label,
-    description: `${k.blurb}, from ${k.app}. Adding one opens Connect Content.`,
-    icon: appGlyph(k.app),
-    tiles: variantsOf(k.kind).map((v) => ({ ...card(k.kind, 'link', v), icon: appGlyph(k.app) })),
-    content: null,
-    section: i === 0 ? 'Connected' : undefined,
-  }));
+  const kindGroup = (kind: SectionKind) => {
+    const lib = LIBRARY_KINDS.find((k) => k.kind === kind);
+    const connected = CONNECTED_LIBRARY_KINDS.find((k) => k.kind === kind);
+    const icon = lib ? kindGlyph(lib.icon) : connected ? appGlyph(connected.app) : null;
+    return {
+      id: kind,
+      label: lib?.label ?? connected?.label ?? kind,
+      icon,
+      items: variantsOf(kind).map((v) => card(kind, lib ? variantGlyph(v.id, lib.icon) : icon, v)),
+    };
+  };
+  const asCategory = (g: SiteGallery, section?: string): SiteBarCategory => {
+    const groups = g.kinds.map(kindGroup);
+    return {
+      id: g.id,
+      label: g.label,
+      description: g.blurb,
+      icon: kindGlyph(g.icon),
+      tiles: null,
+      content: gallery(g.id, g.label, groups),
+      width: PREVIEW_GALLERY_FLYOUT_PX,
+      section,
+    };
+  };
+  const kinds = SITE_GALLERIES.map((g) => asCategory(g));
+  const moreOnly: SiteBarCategory[] = [asCategory(CONNECTED_GALLERY, 'Connected')];
   const components = site.components ?? [];
-  if (components.length > 0)
+  if (components.length > 0) {
+    // The saved components by their kind, in the library's order.
+    const byKind = LIBRARY_KINDS.filter((k) => components.some((c) => c.kind === k.kind)).map(
+      (k) => ({
+        id: k.kind,
+        label: k.label,
+        icon: kindGlyph(k.icon),
+        items: components
+          .filter((c) => c.kind === k.kind)
+          .map((c) => ({
+            id: componentKey(c.id),
+            label: c.name,
+            description: `A saved ${k.label} section.`,
+            icon: kindGlyph(k.icon),
+            disabled,
+            badge: inUse.has(c.id) ? IN_USE : undefined,
+            kind: c.kind,
+            componentId: c.id,
+            previewKey: componentKey(c.id),
+          })),
+      }),
+    );
     moreOnly.push({
       id: SAVED_CATEGORY,
       label: 'Saved',
@@ -103,19 +145,11 @@ export function siteBarCategories({
       icon: kindGlyph('bookmark'),
       count: components.length,
       section: 'Yours',
-      tiles: components.map((c) => ({
-        id: componentKey(c.id),
-        label: c.name,
-        description: `A saved ${LIBRARY_KINDS.find((k) => k.kind === c.kind)?.label ?? 'section'} section.`,
-        icon: kindGlyph(LIBRARY_KINDS.find((k) => k.kind === c.kind)?.icon ?? 'bookmark'),
-        disabled,
-        badge: inUse.has(c.id) ? IN_USE : undefined,
-        kind: c.kind,
-        componentId: c.id,
-        previewKey: componentKey(c.id),
-      })),
-      content: null,
+      tiles: null,
+      content: gallery(SAVED_CATEGORY, 'Saved', byKind),
+      width: PREVIEW_GALLERY_FLYOUT_PX,
     });
+  }
   if (describe)
     moreOnly.push({
       id: DESCRIBE_CATEGORY,
@@ -140,42 +174,35 @@ const noGlyph = { glyphStyle: undefined, glyphClass: '' };
 const useGlyph = () => noGlyph;
 const noop = () => {};
 
-/** The flyout kit for section cards. `whereOf` says where a pressed card of a kind lands ("after Logos"). On a phone
- *  the cards stand in one column, so their lines read whole. */
-export function sectionFlyoutKit(
-  whereOf: (kind: SectionKind) => string,
-  phone = false,
-): FlyoutKit<SectionCard, SectionCardActions, null> {
+/** The flyout kit for the site's bar. Every category is a gallery or Describe a New One, each laying out its own body
+ *  (`content`); a gallery browses as two panes, edge to edge (BrowseLayoutContext "rail"). */
+export function sectionFlyoutKit(): FlyoutKit<SectionCard, SectionCardActions, null> {
   return {
     displayName: (def) => def.label,
     visible: (tiles) => [...tiles],
     press: (def, actions) => actions.insert(def),
     active: () => false,
-    dragStart: (def) => {
-      const variant = def.variant;
-      if (!variant || !cardDrags(def)) return undefined;
-      return (e: DragEvent) => {
-        e.dataTransfer.setData(VARIANT_DRAG_TYPE, variant);
-        e.dataTransfer.effectAllowed = 'copy';
-      };
-    },
+    dragStart: () => undefined,
     dragEnd: noop,
     useGlyph,
     opensSide: () => false,
-    footerLine: (def) =>
-      def.disabled
-        ? `${def.description} ${def.disabled.reason}`
-        : `${def.description} Click to add it ${whereOf(def.kind)}${cardDrags(def) ? ', or drag it onto the page.' : '.'}`,
-    hint: {
-      click: 'Click one to add it, or drag it onto the page. Point at one to see it drawn.',
-      touch: 'Tap one to add it.',
-    },
-    tileHint: { click: 'Click to add it, or drag it onto a frame.', touch: 'Tap to add it.' },
     groups: (id, tiles) => [{ id, title: null, tiles: [...tiles] }],
     layout: () => 'cards',
     columns: () => 1,
-    cardColumns: (count) => (!phone && count >= 4 ? 2 : 1),
+    cardColumns: () => 2,
     tagline: (_id, fallback) => fallback,
-    catalogue: (content) => content,
+    catalogue: (content, id) =>
+      id === DESCRIBE_CATEGORY ? (
+        content
+      ) : (
+        <BrowseLayoutContext.Provider value="rail">{content}</BrowseLayoutContext.Provider>
+      ),
   };
+}
+
+/** A card's footer line: its blurb, then where a press puts it ("after Logos"), or why it is disabled. */
+export function cardFooterLine(card: SectionCard, whereOf: (kind: SectionKind) => string): string {
+  return card.disabled
+    ? `${card.description} ${card.disabled.reason}`
+    : `${card.description} Click to add it ${whereOf(card.kind)}${cardDrags(card) ? ', or drag it onto the page.' : '.'}`;
 }
