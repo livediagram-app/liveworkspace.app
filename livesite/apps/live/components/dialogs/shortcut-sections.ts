@@ -33,6 +33,7 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
       { keys: ['⌥', '↓'], label: 'Move the Section Down' },
       { keys: ['⌘', 'D'], label: 'Duplicate the Section' },
       { keys: ['⇧', 'S'], label: 'Shuffle the Look' },
+      { keys: ['C'], label: 'Comment on the Section (or Start Comment Mode)' },
     ],
   },
   {

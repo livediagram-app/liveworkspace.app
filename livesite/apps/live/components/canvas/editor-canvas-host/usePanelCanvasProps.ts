@@ -3,6 +3,7 @@ import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { describeOne } from '@/lib/element-names';
 import { track } from '@/lib/telemetry';
 import { brushPageId, pageBrushPreview } from '@liveworkspace/workbench/lib/format-page-brush';
+import { openSiteThread } from '@/components/site/comments/site-thread-route';
 
 // The Canvas props for the floating panels and docks (EditorCanvasHost): the minimap, Layers, the
 // laser, spotlight, eraser and format panels, Theme & canvas, and the Collaborate panel's comment and
@@ -104,6 +105,8 @@ export function usePanelCanvasProps() {
     onMoveCommentsPanel: (x, y) => setCommentsPanelPosition({ x, y }),
     onResetCommentsPanel: () => setCommentsPanelPosition(null),
     onOpenCommentsForElement: (id) => {
+      // A site section's thread opens on its section, which the site selects (section-comments.md).
+      if (openSiteThread(id)) return;
       setSelectedId(id);
       openComments(id);
     },

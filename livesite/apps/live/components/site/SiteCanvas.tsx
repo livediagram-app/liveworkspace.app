@@ -22,13 +22,16 @@ import { useConnectedReads } from './connected/useConnectedReads';
 import type { UpdatedSection } from './connected/live-badge';
 import { useChangedSourcesToPublish } from '../publish/usePublishStatus';
 import { SiteFrame, loadSiteFonts, type FramePick } from './SiteFrame';
-import { setSiteEditor, useSiteEditor } from './site-editor-store';
+import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-store';
 import { useSite } from './useSite';
 import { SectionToolbar } from './SectionToolbar';
 import { AddSectionLine } from './AddSectionLine';
 import { addLineFits } from './add-line';
 import { useSectionActions } from './useSectionActions';
 import { VARIANT_DRAG_TYPE } from './library/LibraryTile';
+import { SectionThreadPins } from './comments/SectionThreadPins';
+import { useSectionThreads } from './comments/useSectionThreads';
+import type { SectionThreadHost } from '@livesite/design/site';
 
 /** Where a drop at `clientY` lands among the page's own sections: before the first whose middle is below it. */
 function dropIndex(wrap: HTMLElement, ids: string[], clientY: number): number {
@@ -93,6 +96,9 @@ function SiteRows({
   const [pickedFrame, setPickedFrame] = useState<Breakpoint>('desktop');
   const actions = useSectionActions();
   const connected = useConnectedReads(site);
+  const threads = useSectionThreads();
+  const commenting = useSiteEditor((s) => s.commenting);
+  const canComment = threads.canComment;
 
   loadSiteFonts(googleFontsHref(themeFonts(site.theme)));
   // On a phone one page at a time, the current one; elsewhere every page.
@@ -101,11 +107,17 @@ function SiteRows({
     : site.pages;
   const frames = framesShown(tablet, phone, breakpoint);
 
+  const openThread = threads.open;
   const onPick = useCallback(
     (pageId: string, pick: FramePick) => {
       setPickedFrame(pick.breakpoint);
       const section = site.sections.find((s) => s.id === pick.sectionId);
       if (!section) return;
+      // Comment mode: the press opens the section's thread (section-comments.md "On the canvas").
+      if (siteEditorState().commenting) {
+        openThread(pick.sectionId, { pageId, frame: pick.breakpoint });
+        return;
+      }
       const node = pick.nodeId;
       setSiteEditor({
         selection: { sectionId: pick.sectionId, ...(node ? { nodeId: node } : {}) },
@@ -119,7 +131,22 @@ function SiteRows({
           setSiteEditor({ editing: { sectionId: pick.sectionId, nodeId: node } });
       }
     },
-    [site, canEdit],
+    [site, canEdit, openThread],
+  );
+
+  const onMenu = useCallback(
+    (pageId: string, pick: FramePick, at: { x: number; y: number }) => {
+      if (!site.sections.some((s) => s.id === pick.sectionId)) return;
+      setPickedFrame(pick.breakpoint);
+      setSiteEditor({
+        selection: { sectionId: pick.sectionId },
+        breakpoint: pick.breakpoint,
+        pageId,
+        editing: null,
+        menu: { sectionId: pick.sectionId, pageId, frame: pick.breakpoint, ...at },
+      });
+    },
+    [site],
   );
 
   const onTextEdited = useCallback(
@@ -143,6 +170,12 @@ function SiteRows({
           frames={frames}
           zoom={zoom}
           canEdit={canEdit}
+          canComment={canComment}
+          canRead={threads.canRead}
+          hosts={threads.hosts}
+          commenting={commenting}
+          onToggleThread={threads.toggle}
+          onMenu={onMenu}
           selection={selection}
           editing={editing?.nodeId ?? null}
           pickedFrame={pickedFrame}
@@ -187,6 +220,12 @@ function PageRow(props: {
   frames: Breakpoint[];
   zoom: number;
   canEdit: boolean;
+  canComment: boolean;
+  canRead: boolean;
+  hosts: ReadonlyMap<string, SectionThreadHost>;
+  commenting: boolean;
+  onToggleThread: (sectionId: string, at: { pageId: string; frame: Breakpoint }) => void;
+  onMenu: (pageId: string, pick: FramePick, at: { x: number; y: number }) => void;
   selection: { sectionId: string; nodeId?: string } | null;
   editing: string | null;
   pickedFrame: Breakpoint;
@@ -226,7 +265,10 @@ function PageRow(props: {
           className="flex origin-bottom-left items-baseline gap-2 whitespace-nowrap pb-7"
           style={{ transform: `scale(${Math.min(label, 6)})` }}
         >
-          <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+          <span
+            data-site-page-label={pageId}
+            className="text-sm font-semibold text-slate-800 dark:text-slate-100"
+          >
             {page.title || 'Untitled Page'}
           </span>
           <span className="font-mono text-xs">{page.route}</span>
@@ -283,14 +325,28 @@ function PageRow(props: {
                     ? `${page.title || 'Untitled Page'} at ${FRAME_LABEL[bp]} Width`
                     : undefined
                 }
+                commenting={props.commenting && props.canComment}
                 onPick={(pick) => props.onPick(pageId, pick)}
+                onMenu={(pick, at) => props.onMenu(pageId, pick, at)}
                 onHoverSection={(sectionId, box) =>
                   props.onHover(sectionId && box ? { frame: bp, pageId, sectionId, box } : null)
                 }
                 onTextEdited={props.onTextEdited}
               />
             </div>
-            {props.canEdit &&
+            {props.canRead ? (
+              <SectionThreadPins
+                site={site}
+                pageId={pageId}
+                frame={bp}
+                frameWidth={BREAKPOINT_WIDTHS[bp]}
+                zoom={zoom}
+                hosts={props.hosts}
+                onToggle={(sectionId) => props.onToggleThread(sectionId, { pageId, frame: bp })}
+              />
+            ) : null}
+            {(props.canEdit || props.canComment) &&
+            !props.commenting &&
             props.selection &&
             bp === props.pickedFrame &&
             (selectedHere ||

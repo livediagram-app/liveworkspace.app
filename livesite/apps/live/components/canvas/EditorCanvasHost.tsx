@@ -8,7 +8,7 @@ import { canvasSurface, PEN_INK } from '@livesite/design';
 import { createStockColourProjector, plainPaper } from '@/lib/stock-colour-projector';
 import { usePageView } from '@/hooks/canvas/usePageView';
 import { drawnArrowAsShown } from '@/lib/drawn-arrow-preview';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { LockedElementMenu } from '@/components/canvas/LockedElementMenu';
 import { useQuickConnectStart } from '@/hooks/canvas/useQuickConnectStart';
@@ -39,6 +39,7 @@ import { useEditCanvasProps } from './editor-canvas-host/useEditCanvasProps';
 import { usePrototypeHost } from '@/components/prototype/usePrototypeHost';
 import { PageImageAccessProvider } from '@/components/canvas/page-image-access';
 import { useShownLayoutElements } from '@/hooks/editor/page-layout-place';
+import { withoutThreadHosts } from '@/components/site/comments/section-thread-rows';
 
 // Prototype mode's player (docs/specs/007-editor/wireframe-pages.md "Prototype mode"): loaded on first play, so the
 // editor's first load carries none of it.
@@ -185,7 +186,13 @@ export function EditorCanvasHost() {
   // appearance, so its identity holds and the projector's cache with it.
   // A hovered layout (Work Tracker 1507) is drawn through this same path as the placed page it previews.
   const layoutShown = useShownLayoutElements(activeTab.id);
-  const shownElements = layoutShown ?? activeTab.elements;
+  // A site tab draws its pages, never its sections' thread hosts (docs/specs/030-site/section-comments.md).
+  const siteTab = activeTab.site !== undefined;
+  const tabElements = useMemo(
+    () => withoutThreadHosts(activeTab.elements, siteTab) as typeof activeTab.elements,
+    [activeTab.elements, siteTab],
+  );
+  const shownElements = layoutShown ?? tabElements;
   // On a page with a fill of its own, an element is drawn for that page rather than the chrome
   // (stock-colour-projector.ts "PageView"); off Pages mode, or with no filled page, nothing to do.
   const pageView = usePageView(shownElements, pagesMode?.pages, activeTab.theme);

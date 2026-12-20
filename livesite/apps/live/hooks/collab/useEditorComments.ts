@@ -28,7 +28,12 @@
 // ticks. Keeping that rule in one file makes the policy auditable.
 
 import { useState } from 'react';
-import { createComment, type CommentMention, type CommentThread } from '@livesite/design';
+import {
+  createComment,
+  type CommentMention,
+  type CommentThread,
+  type Element,
+} from '@livesite/design';
 import { track } from '@/lib/telemetry';
 import type { ApplyElementDelta } from '@/hooks/collab/useElementDeltas';
 
@@ -56,6 +61,11 @@ type EditorCommentsDeps = {
   // No comments at all (a Community visitor, docs/specs/025-community/community.md): opening a thread
   // and adding to one do nothing, since the api refuses a community link every comment door.
   commentsOff?: boolean;
+  // Puts a thread host on a tab, when it has none of that id yet, as a live change with no undo step: a section's
+  // (docs/specs/030-site/section-comments.md "Starting a thread"), which an Editor's first comment makes.
+  addHost?: (host: Element, tabId: string) => void;
+  // Opens a thread that is not an element's on the canvas (a site section's): answers true when it took the id.
+  openElsewhere?: (elementId: string) => boolean;
 };
 
 // A view-role write through the dedicated comment endpoints (docs/specs/015-api/api.md). The
@@ -72,11 +82,14 @@ type EditorCommentsApi = {
   // Returns the minted comment id. With `persist` (view-role visitors, who
   // don't autosave the tab), the hook runs it, adopts the server-minted id
   // via `replaceCommentId`, and counts the add only once the server took it.
+  // `host` is the element to put on the tab first when the thread has none yet (a section's thread host): an
+  // Editor's own screen makes it; with `persist` the server does.
   addComment: (
     elementId: string,
     text: string,
     persist?: PersistAdd,
     mentions?: CommentMention[],
+    host?: Element,
   ) => string;
   // Swap a comment's id in place: the view-role persist path gets the
   // authoritative id back from POST /comments, and without adopting it
@@ -101,6 +114,8 @@ export function useEditorComments(deps: EditorCommentsDeps): EditorCommentsApi {
 
   const openComments = (elementId: string) => {
     if (deps.commentsOff) return;
+    // Counted where it opens.
+    if (deps.openElsewhere?.(elementId)) return;
     // Closure read before the toggle so we emit only on the open
     // transition, never on close, and never double-fire under React
     // strict mode (which would re-run an updater-internal side
@@ -116,6 +131,7 @@ export function useEditorComments(deps: EditorCommentsDeps): EditorCommentsApi {
     text: string,
     persist?: PersistAdd,
     mentions?: CommentMention[],
+    host?: Element,
   ): string => {
     if (deps.commentsOff) return '';
     // Mint OUTSIDE the updater: state updaters must stay pure (strict
@@ -134,6 +150,9 @@ export function useEditorComments(deps: EditorCommentsDeps): EditorCommentsApi {
     const mentioned = () => {
       if (mentions?.length) deps.onMentioned?.(text, mentions);
     };
+    // A new thread's host goes on this screen first, for a session that saves its own tab; for one that writes
+    // through the endpoints, the server makes it and the room brings it.
+    if (host && !persist) deps.addHost?.(host, tabId);
     // Adding a comment unresolves a resolved thread (applyElementDelta):
     // the new message is itself a signal the conversation isn't done.
     deps.applyElementDelta(elementId, { kind: 'comment-add', comment }, tabId);

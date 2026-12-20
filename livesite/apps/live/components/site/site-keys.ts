@@ -5,12 +5,17 @@
 // section's selection and never reached the sheet, and Delete removed the section being connected.
 import type { SiteEditorState } from './site-editor-store';
 
-/** What Escape changes, in order: the open Connect Content sheet, then Compare, then a node to its section, then the
- *  selection. Null when there is nothing to step out of, so the key goes on to the rest of the editor. */
+/** What Escape changes, in order: the section menu, the open Connect Content sheet, the open comment thread, comment
+ *  mode, then Compare, then a node to its section, then the selection. Null when there is nothing to step out of, so
+ *  the key goes on to the rest of the editor. */
 export function escapeStep(
-  s: Pick<SiteEditorState, 'connectFor' | 'compare' | 'selection'>,
+  s: Pick<SiteEditorState, 'connectFor' | 'compare' | 'selection'> &
+    Partial<Pick<SiteEditorState, 'thread' | 'commenting' | 'menu'>>,
 ): Partial<SiteEditorState> | null {
+  if (s.menu) return { menu: null };
   if (s.connectFor) return { panel: null, connectFor: null };
+  if (s.thread) return { thread: null };
+  if (s.commenting) return { commenting: false };
   if (s.compare) return { compare: null };
   if (s.selection?.nodeId) return { selection: { sectionId: s.selection.sectionId } };
   if (s.selection) return { selection: null };
@@ -22,4 +27,16 @@ export function escapeStep(
 export function panelOwnsKey(target: EventTarget | null): boolean {
   if (typeof Element === 'undefined' || !(target instanceof Element)) return false;
   return target.closest('[data-floating-panel], [role="dialog"]') !== null;
+}
+
+/** The comment key on a site tab, for an Editor and a Participant. */
+export const SITE_COMMENT_KEY = 'c';
+
+/** What C does on a site tab (docs/specs/030-site/section-comments.md "On the canvas"): with a section selected, open
+ *  its thread; else turn comment mode on, or off again. */
+export function commentKeyStep(
+  s: Pick<SiteEditorState, 'selection' | 'commenting'>,
+): { open: string } | { commenting: boolean } {
+  if (s.selection && !s.commenting) return { open: s.selection.sectionId };
+  return { commenting: !s.commenting };
 }

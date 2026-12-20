@@ -42,6 +42,11 @@ type CommentThreadPopoverProps = {
   // as deletable. Editors can delete any comment, so this is only
   // consulted in read-only mode.
   selfId: string;
+  // What the popover sits beside, when it is not the element's own wrapper: a site section's pin
+  // (docs/specs/030-site/section-comments.md), whose host element is never drawn.
+  anchorSelector?: string;
+  // What the thread is on, after the title, where the anchor does not say it (a site's section: "Hero on Home").
+  subject?: string;
 };
 
 // Wide enough for the header's full row (title, Send to Plan, Resolved + Reopen, close), so close never hangs off
@@ -83,6 +88,8 @@ export function CommentThreadPopover({
   readOnly = false,
   canComment = true,
   selfId,
+  anchorSelector,
+  subject,
 }: CommentThreadPopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -109,14 +116,14 @@ export function CommentThreadPopover({
   // been applied), then place the popover just to the right with a small
   // gap. Re-measures on resize / scroll so it stays attached during pans.
   const reposition = useCallback(() => {
-    const node = document.querySelector(elementSelector(elementId));
+    const node = document.querySelector(anchorSelector ?? elementSelector(elementId));
     if (!node) return;
     const next = commentPopoverBox(node.getBoundingClientRect(), ref.current?.offsetHeight ?? 0, {
       width: window.innerWidth,
       height: window.innerHeight,
     });
     setPos((prev) => (prev?.left === next.left && prev.top === next.top ? prev : next));
-  }, [elementId]);
+  }, [elementId, anchorSelector]);
   useReposition(reposition);
 
   // Measured again once drawn, and as the thread grows or the composer comes and goes: the first
@@ -158,6 +165,9 @@ export function CommentThreadPopover({
               <span className="ml-1 font-normal text-slate-500 dark:text-slate-400">
                 ({comments.length})
               </span>
+            ) : null}
+            {subject ? (
+              <span className="font-normal text-slate-500 dark:text-slate-400"> · {subject}</span>
             ) : null}
           </h3>
           <div className="flex shrink-0 items-center gap-1">

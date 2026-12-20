@@ -3,6 +3,7 @@
 import { useEffect, useRef, type MutableRefObject, useEffectEvent } from 'react';
 import type { Element } from '@livesite/design';
 import { parseCollabDeepLink, type CollabDeepLink } from '@/lib/collab-deep-link';
+import { openSiteThread } from '@/components/site/comments/site-thread-route';
 import type { TabLoadState } from './editor-page-helpers';
 
 // Consumes the element deep link an Inbox row opens the editor with
@@ -63,6 +64,9 @@ export function useCollabDeepLink({
       el: { id: string; x: number; y: number; width: number; height: number },
       open: string | null | undefined,
     ) => {
+      // A site section's thread (docs/specs/030-site/section-comments.md "The Inbox, email and phone"): its host is
+      // never drawn, so the site brings its section into view and opens it there.
+      if (open === 'comments' && openSiteThread(el.id)) return;
       select(el.id);
       scrollIntoView(el.x, el.y, el.width, el.height, { center: true });
       if (open === 'action') openActionPopover(el.id);

@@ -23,6 +23,13 @@ import { StartSiteDialog } from './StartSiteDialog';
 import { useSiteKeys } from './useSiteKeys';
 import { siteFitRef, useSiteView } from './site-view';
 import { EditorStartPanels } from '@/components/start/EditorStartPanels';
+import { sectionOfThreadId } from '@livesite/design/site';
+import { siteThreadRoute } from './comments/site-thread-route';
+import { useSectionThreads } from './comments/useSectionThreads';
+import { useSiteCommentKeys } from './comments/useSiteCommentKeys';
+import { SectionThreadPopover } from './comments/SectionThreadPopover';
+import { SectionMenu } from './comments/SectionMenu';
+import { CommentModePill } from './comments/CommentModePill';
 
 export function SitePanels() {
   const { site, tabId, canEdit } = useSite();
@@ -53,6 +60,21 @@ export function SitePanels() {
     };
   }, [hasSite, fit]);
   useSiteKeys(hasSite && canEdit);
+  // Comments on a section (docs/specs/030-site/section-comments.md): C for anyone who may comment, and a thread named
+  // by its host's id (the Comments panel, the Inbox) opens on its section.
+  const threads = useSectionThreads();
+  useSiteCommentKeys(hasSite && threads.canComment);
+  const openThread = threads.open;
+  useEffect(() => {
+    if (!hasSite) return;
+    siteThreadRoute.current = (elementId) => {
+      const sectionId = sectionOfThreadId(elementId);
+      return sectionId !== null && openThread(sectionId);
+    };
+    return () => {
+      siteThreadRoute.current = null;
+    };
+  }, [hasSite, openThread]);
   if (!tabId) return null;
   // A tab with no site yet: an Editor starts one; anyone else sees the empty-canvas card the start panels keep for
   // them (first-edit.md).
@@ -67,6 +89,9 @@ export function SitePanels() {
       {panel === 'connect' && canEdit ? <ConnectContentSheet /> : null}
       {design && panel !== 'connect' && !(phone && panel !== 'design') ? <SiteDesignPanel /> : null}
       {compare ? <CompareBar /> : null}
+      <SectionThreadPopover />
+      <SectionMenu />
+      <CommentModePill />
     </>
   );
 }

@@ -8,6 +8,7 @@ import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { useToast } from '@/hooks/ui/useToast';
 import { useShortcutsEnabled } from '@/hooks/ui/useShortcutsEnabled';
 import { useEditorComments } from '@/hooks/collab/useEditorComments';
+import { openSiteThread } from '@/components/site/comments/site-thread-route';
 import type { Participant } from '@/lib/identity';
 import { useDesignList } from '@/hooks/persistence/useDesignList';
 import { useDesignShareState } from '@/hooks/persistence/useDesignShareState';
@@ -122,6 +123,17 @@ export function useEditorSession({
     onMentioned: (text, mentions) => mentionNotifyRef.current(text, mentions),
     // A Community visitor reads the design, never its conversation (docs/specs/025-community/community.md).
     commentsOff: realtime.sessionCommunity !== null,
+    // A site section's thread (docs/specs/030-site/section-comments.md): an Editor's first comment puts its host on
+    // the tab as a live change, and it opens on the site's canvas rather than as an element's.
+    addHost: (host, tabId) =>
+      tickTabs((ts) =>
+        ts.map((t) =>
+          t.id !== tabId || t.elements.some((e) => e.id === host.id)
+            ? t
+            : { ...t, elements: [...t.elements, host] },
+        ),
+      ),
+    openElsewhere: openSiteThread,
   });
   // Per-user editor preferences (docs/specs/007-editor/user-preferences.md): the state, the ref mirrors
   // the drag hook reads, and the localStorage read + D1 sync effects.

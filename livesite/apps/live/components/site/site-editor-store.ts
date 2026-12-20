@@ -35,7 +35,16 @@ export type SiteEditorState = {
   /** Which palette the frames draw while the theme has Dark Mode for Visitors: the preview's Light and Dark switch.
    *  It changes nothing on the site. */
   scheme: 'light' | 'dark';
+  /** The section whose comment thread is open, the page it is open on and the frame it opened beside
+   *  (docs/specs/030-site/section-comments.md "On the canvas"). */
+  thread: SiteThreadOpen | null;
+  /** Comment mode: the next press on a section opens its thread. */
+  commenting: boolean;
+  /** The section menu a right-click or a long press opened, at a screen point. */
+  menu: { sectionId: string; pageId: string; frame: Breakpoint; x: number; y: number } | null;
 };
+
+export type SiteThreadOpen = { sectionId: string; pageId: string; frame: Breakpoint };
 
 const KEEP_KEY = 'livesite:shuffle-keep';
 
@@ -68,6 +77,9 @@ const initial = (): SiteEditorState => ({
   keep: readKeep(),
   connectFor: null,
   scheme: 'light',
+  thread: null,
+  commenting: false,
+  menu: null,
 });
 
 let state: SiteEditorState = initial();
@@ -96,7 +108,16 @@ export function setSiteEditor(patch: Partial<SiteEditorState>): void {
 
 /** Back to nothing selected and no panel aimed: a tab switch, a new site. */
 export function resetSiteEditor(): void {
-  setSiteEditor({ selection: null, insertAt: null, editing: null, compare: null, pageId: null });
+  setSiteEditor({
+    selection: null,
+    insertAt: null,
+    editing: null,
+    compare: null,
+    pageId: null,
+    thread: null,
+    commenting: false,
+    menu: null,
+  });
 }
 
 function subscribe(l: () => void): () => void {

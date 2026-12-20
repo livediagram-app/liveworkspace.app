@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { IN_EVERY_APP_SECTION } from '@liveworkspace/workbench/lib/shortcut-sections';
 import { EDIT_KEYS, VIEW_TOOL_KEYS } from '@/hooks/canvas/editor-shortcut-keys';
 import { SHORTCUT_SECTIONS } from './shortcut-sections';
+import { SITE_COMMENT_KEY } from '@/components/site/site-keys';
 
 // The Keyboard settings list and the key maps are two hand-kept lists of one thing.
 // The list calls itself "a reference card of every binding the editor knows"
@@ -13,9 +14,12 @@ import { SHORTCUT_SECTIONS } from './shortcut-sections';
 // one-line edit in a file that has no reason to mention the dialog.
 
 // A site tab answers one plain key of the fork's maps, Z for zen (useEditorKeyboardShortcuts' site-tab gate); the
-// site's own keys (useSiteKeys) are chords and named keys, not single characters.
+// site's own keys (useSiteKeys) are chords and named keys, save C, its comment key (useSiteCommentKeys).
 const SITE_TAB_KEYS = ['z'];
-const handledKeys = new Set(SITE_TAB_KEYS.filter((k) => k in VIEW_TOOL_KEYS || k in EDIT_KEYS));
+const handledKeys = new Set([
+  ...SITE_TAB_KEYS.filter((k) => k in VIEW_TOOL_KEYS || k in EDIT_KEYS),
+  SITE_COMMENT_KEY,
+]);
 
 // Rows whose `keys` are a single printable character: the ones that name one
 // binding. Chords (⌘ Z) and the "1 – 0" number-row summary are not claims
@@ -34,7 +38,7 @@ describe('the Keyboard settings list matches the keys the editor binds', () => {
   it('reads real rows (guard against this test going blind)', () => {
     expect(SHORTCUT_SECTIONS.length).toBeGreaterThan(2);
     expect(singleKeyRows.length).toBeGreaterThan(0);
-    expect(handledKeys.size).toBe(SITE_TAB_KEYS.length);
+    expect(handledKeys.size).toBe(SITE_TAB_KEYS.length + 1);
   });
 
   it('lists no key the editor does not bind', () => {

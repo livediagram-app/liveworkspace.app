@@ -4,6 +4,7 @@
 // breakpoint's width, its height the page's own. Sections are patched one by one: an edit replaces only the section
 // it changed. The selection and the hover are outlines drawn by a rule of their own, so moving them renders nothing.
 import { isComposingKey } from '@liveworkspace/ui';
+import { useLongPress } from '@liveworkspace/workbench/hooks/ui/useLongPress';
 import { memo, useEffect, useLayoutEffect, useRef } from 'react';
 import { builtMarkup, setHtml, useAppearance } from '@livesite/ui';
 import type { Breakpoint } from '@livesite/design/site';
@@ -36,6 +37,10 @@ type Props = {
   updated?: readonly UpdatedSection[];
   /** The frame's name for a screen reader; a frame without one is hidden from it (a second drawing of the page). */
   label?: string;
+  /** Comment mode is on (docs/specs/030-site/section-comments.md): a press opens a thread, under a comment cursor. */
+  commenting?: boolean;
+  /** A right-click on a section, or a long press on a touch screen: the section menu, at a screen point. */
+  onMenu?: (pick: FramePick, at: { x: number; y: number }) => void;
 };
 
 /** A drawn page's links, buttons and fields take no Tab stop: Tab moves through the editor, not through every link
@@ -48,12 +53,23 @@ function quietFocus(el: Element): void {
 const SELECTION = '#0891b2';
 const NO_UPDATES: readonly UpdatedSection[] = [];
 
-function chromeCss(section: string | null, node: string | null, hover: string | null): string {
+// Comment mode's pointer: a speech bubble with its tip at the pointer's point.
+const COMMENT_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M2 22V11a9 9 0 1 1 9 9H2z" fill="#0e7490" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+)}") 2 22, crosshair`;
+
+function chromeCss(
+  section: string | null,
+  node: string | null,
+  hover: string | null,
+  commenting = false,
+): string {
   const out = [
     ':host{display:block;contain:content}',
     '.ls-site a,.ls-site button,.ls-site summary{cursor:default}',
     '[contenteditable]{outline:2px solid #0891b2!important;outline-offset:2px;cursor:text}',
   ];
+  if (commenting) out.push(`.ls-site,.ls-site *{cursor:${COMMENT_CURSOR}!important}`);
   if (hover && hover !== node)
     out.push(
       `[data-node="${CSS.escape(hover)}"]{outline:1px solid ${SELECTION}88;outline-offset:-1px}`,
@@ -108,6 +124,12 @@ function SiteFrameImpl(props: Props) {
   const latest = useRef(props);
   useLayoutEffect(() => {
     latest.current = props;
+  });
+  // A long press on a touch screen opens the section menu, as a right-click does (useLongPress).
+  const pressed = useRef<FramePick | null>(null);
+  const longPress = useLongPress((x, y) => {
+    const pick = pressed.current;
+    if (pick) latest.current.onMenu?.(pick, { x, y });
   });
 
   // The shadow root and its three style sheets, once.
@@ -185,8 +207,13 @@ function SiteFrameImpl(props: Props) {
   useLayoutEffect(() => {
     const p = parts.current;
     if (!p) return;
-    p.chrome.textContent = chromeCss(props.selectedSection, props.selectedNode, p.hover);
-  }, [props.selectedSection, props.selectedNode]);
+    p.chrome.textContent = chromeCss(
+      props.selectedSection,
+      props.selectedNode,
+      p.hover,
+      props.commenting,
+    );
+  }, [props.selectedSection, props.selectedNode, props.commenting]);
 
   // Typing into a node: its element becomes editable until it loses focus; its words are then committed.
   useEffect(() => {
@@ -260,6 +287,24 @@ function SiteFrameImpl(props: Props) {
     return { nodeId, nodeEl, sectionEl };
   };
 
+  /** What a press at `e` picks: its section, its node and its box. */
+  const pickOf = (
+    e: { composedPath: () => EventTarget[]; shiftKey?: boolean },
+    detail: number,
+  ): FramePick | null => {
+    const { nodeId, nodeEl, sectionEl } = targetOf(e);
+    const sectionId = sectionEl?.getAttribute('data-section');
+    if (!sectionId || !hostRef.current) return null;
+    return {
+      sectionId,
+      nodeId,
+      breakpoint: props.breakpoint,
+      box: boxOf(nodeEl ?? sectionEl!, hostRef.current, scaleOf()),
+      detail,
+      shift: e.shiftKey === true,
+    };
+  };
+
   return (
     <div
       ref={hostRef}
@@ -269,11 +314,23 @@ function SiteFrameImpl(props: Props) {
       aria-hidden={props.label ? undefined : true}
       style={{ width: props.width }}
       className="bg-white"
+      onContextMenu={(e) => {
+        if (!props.interactive || !props.onMenu) return;
+        const pick = pickOf(e.nativeEvent, 1);
+        if (!pick) return;
+        e.preventDefault();
+        e.stopPropagation();
+        props.onMenu(pick, { x: e.clientX, y: e.clientY });
+      }}
       onPointerDown={(e) => {
         if (!props.interactive) return;
         // The frame's own presses: never a canvas pan or marquee.
         e.stopPropagation();
         if (props.editingNode) return;
+        if (props.onMenu) {
+          pressed.current = pickOf(e.nativeEvent, 1);
+          longPress.onPointerDown(e);
+        }
         const { nodeId, nodeEl, sectionEl } = targetOf(e.nativeEvent);
         const sectionId = sectionEl?.getAttribute('data-section');
         if (!sectionId || !hostRef.current) return;
@@ -312,7 +369,12 @@ function SiteFrameImpl(props: Props) {
         const { nodeId, sectionEl } = targetOf(e.nativeEvent);
         if (nodeId !== p.hover) {
           p.hover = nodeId;
-          p.chrome.textContent = chromeCss(props.selectedSection, props.selectedNode, nodeId);
+          p.chrome.textContent = chromeCss(
+            props.selectedSection,
+            props.selectedNode,
+            nodeId,
+            props.commenting,
+          );
         }
         if (props.onHoverSection && hostRef.current) {
           const id = sectionEl?.getAttribute('data-section') ?? null;
@@ -323,7 +385,12 @@ function SiteFrameImpl(props: Props) {
         const p = parts.current;
         if (!p) return;
         p.hover = null;
-        p.chrome.textContent = chromeCss(props.selectedSection, props.selectedNode, null);
+        p.chrome.textContent = chromeCss(
+          props.selectedSection,
+          props.selectedNode,
+          null,
+          props.commenting,
+        );
       }}
     />
   );

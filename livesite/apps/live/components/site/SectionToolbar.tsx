@@ -13,6 +13,7 @@ import {
   lucideCopy,
   lucideExternalLink,
   lucideLayoutTemplate,
+  lucideMessageCircle,
   lucidePuzzle,
   lucideRefreshCw,
   lucideReplace,
@@ -38,6 +39,7 @@ import { ToolButton } from './site-ui';
 import { useSectionActions } from './useSectionActions';
 import { useSiteEditor } from './site-editor-store';
 import { placeSectionToolbar, type Box } from './toolbar-place';
+import { openCount, useSectionThreads } from './comments/useSectionThreads';
 
 const Up = lucideGlyph(lucideArrowUp, 16);
 const Down = lucideGlyph(lucideArrowDown, 16);
@@ -49,6 +51,24 @@ const Open = lucideGlyph(lucideExternalLink, 16);
 const Refresh = lucideGlyph(lucideRefreshCw, 16);
 const Change = lucideGlyph(lucideReplace, 16);
 const Unlink = lucideGlyph(lucideUnlink, 16);
+const Bubble = lucideGlyph(lucideMessageCircle, 16);
+
+/** The Comment button's glyph, with the open thread's count on it. */
+function CommentGlyph({ count }: { count: number }) {
+  return (
+    <span className="relative flex">
+      <Bubble />
+      {count > 0 ? (
+        <span
+          aria-hidden
+          className="absolute -right-2 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-cyan-700 px-0.5 text-[9px] font-semibold leading-none text-white"
+        >
+          {count}
+        </span>
+      ) : null}
+    </span>
+  );
+}
 
 export function SectionToolbar({
   sectionId,
@@ -61,8 +81,10 @@ export function SectionToolbar({
   zoom: number;
   frame: Breakpoint;
 }) {
-  const { site } = useSite();
+  const { site, canEdit } = useSite();
   const actions = useSectionActions();
+  const threads = useSectionThreads();
+  const openThread = useSiteEditor((s) => s.thread);
   const editing = useSiteEditor((s) => s.editing);
   const nodeId = useSiteEditor((s) => s.selection?.nodeId ?? null);
   const section = site?.sections.find((s) => s.id === sectionId);
@@ -90,6 +112,20 @@ export function SectionToolbar({
   const siblings = chrome ? [] : sectionsOf(site, section.pageId);
   const at = siblings.indexOf(section);
   const variant = sectionVariant(section.variant);
+  const count = openCount(threads.hosts.get(sectionId));
+  const threadOpen = openThread?.sectionId === sectionId;
+  // Comments on a section (docs/specs/030-site/section-comments.md "On the canvas"): an Editor's last button, a
+  // Participant's only one.
+  const comment = threads.canComment ? (
+    <ToolButton
+      label={count > 0 ? `Comment (${count})` : 'Comment'}
+      description="Leave feedback on this section. Everyone on the site sees it here, and anyone you mention in their Inbox."
+      icon={<CommentGlyph count={count} />}
+      showLabel={!canEdit}
+      pressed={threadOpen}
+      onClick={() => (threadOpen ? threads.close() : threads.open(sectionId, { pageId, frame }))}
+    />
+  ) : null;
   return (
     <div
       ref={box}
@@ -107,7 +143,8 @@ export function SectionToolbar({
           </span>
         )}
         <div role="toolbar" aria-label="Section" className={TOOLBAR_CARD}>
-          {chrome ? null : (
+          {canEdit ? null : comment}
+          {!canEdit || chrome ? null : (
             <>
               <ToolButton
                 label="Move Up"
@@ -131,7 +168,7 @@ export function SectionToolbar({
               />
             </>
           )}
-          {app && connected ? (
+          {!canEdit ? null : app && connected ? (
             <>
               {connected.href ? (
                 <ToolButton
@@ -172,7 +209,7 @@ export function SectionToolbar({
               onClick={() => actions.swap(sectionId)}
             />
           )}
-          {chrome ? null : (
+          {!canEdit || chrome ? null : (
             <>
               {app ? null : (
                 <ToolButton
@@ -192,6 +229,12 @@ export function SectionToolbar({
               />
             </>
           )}
+          {canEdit && comment ? (
+            <>
+              <span className={TOOLBAR_DIVIDER} aria-hidden />
+              {comment}
+            </>
+          ) : null}
         </div>
       </div>
     </div>

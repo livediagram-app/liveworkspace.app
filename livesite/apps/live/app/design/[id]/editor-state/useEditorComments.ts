@@ -7,6 +7,7 @@ import {
   commentRowsFromElements,
 } from '@/components/panels/CollaboratePanel';
 import { useEditorActions } from '@/hooks/collab/useEditorActions';
+import { sectionThreadLabels } from '@/components/site/comments/section-thread-rows';
 import { usePresenceRows } from '../usePresenceRows';
 import type { EditorDesignSlice } from './useEditorDesign';
 import type { EditorSelection } from './useEditorSelection';
@@ -96,8 +97,15 @@ export function useEditorComments({
     const boxed: BoxedElement[] = activeTab.elements.filter((el): el is BoxedElement =>
       isBoxed(el),
     );
-    return commentRowsFromElements(boxed);
-  }, [activeTab.elements]);
+    const rows = commentRowsFromElements(boxed);
+    // A site's threads are named by their sections as they are now (docs/specs/030-site/section-comments.md).
+    const labels = sectionThreadLabels(activeTab.site, activeTab.elements);
+    if (labels.size === 0) return rows;
+    return rows.map((row) => {
+      const label = labels.get(row.elementId);
+      return label ? { ...row, label } : row;
+    });
+  }, [activeTab.elements, activeTab.site]);
 
   // Assigned-action state + handlers (docs/specs/012-collaboration/assigned-actions.md), the comments hook's
   // sibling: the popover open-id, the Assign Action dialog target, and
