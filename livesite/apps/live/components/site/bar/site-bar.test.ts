@@ -79,11 +79,24 @@ describe('siteBarFold', () => {
     const glyphs = siteBarFold(m, fewest - 1);
     expect(glyphs.labels).toBe(false);
     expect(glyphs.shown).toBeGreaterThan(3);
-    // Each glyph shown fits: the kinds, More's glyph and the trailing pair as glyphs.
+    // Each glyph shown fits: the kinds, More's glyph and the switch as glyphs.
     const step = GLYPH_BUTTON_PX + m.gap;
     expect(
       m.start + glyphs.shown * step + GLYPH_BUTTON_PX + m.trailing - m.trailingGlyphSaving,
     ).toBeLessThanOrEqual(fewest - 1);
+  });
+
+  it('draws glyphs at the toolbar scale, so a scaled bar fits fewer', () => {
+    const m = measure();
+    const room = m.ends[2]! + m.gap + m.more + m.trailing - 1;
+    const plain = siteBarFold(m, room);
+    const scaled = siteBarFold({ ...m, scale: 1.15 }, room);
+    expect(scaled.labels).toBe(false);
+    expect(scaled.shown).toBeLessThan(plain.shown);
+    const glyph = GLYPH_BUTTON_PX * 1.15;
+    expect(
+      m.start + scaled.shown * (glyph + m.gap) + glyph + m.trailing - m.trailingGlyphSaving,
+    ).toBeLessThanOrEqual(room);
   });
 
   it('shows no kinds, only More, in no room at all', () => {

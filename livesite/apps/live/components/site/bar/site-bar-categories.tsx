@@ -165,9 +165,9 @@ export function sectionFlyoutKit(
     footerLine: (def) =>
       def.disabled
         ? `${def.description} ${def.disabled.reason}`
-        : `${def.description} Click to add it ${whereOf(def.kind)}${cardDrags(def) ? ', or drag it onto any frame.' : '.'}`,
+        : `${def.description} Click to add it ${whereOf(def.kind)}${cardDrags(def) ? ', or drag it onto the page.' : '.'}`,
     hint: {
-      click: 'Click one to add it, or drag it onto any frame. Point at one to see it drawn.',
+      click: 'Click one to add it, or drag it onto the page. Point at one to see it drawn.',
       touch: 'Tap one to add it.',
     },
     tileHint: { click: 'Click to add it, or drag it onto a frame.', touch: 'Tap to add it.' },

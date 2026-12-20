@@ -47,15 +47,18 @@ export type SiteBarMeasure = {
   gap: number;
   /** More's width, named. */
   more: number;
-  /** From More's right edge to the card's right edge: Theme and Shuffle named, the divider, the padding. */
+  /** From More's right edge to the card's right edge: the breakpoint switch named, Preview Dark, the divider, the
+   *  padding. */
   trailing: number;
-  /** How much narrower that is with Theme and Shuffle as glyphs. */
+  /** How much narrower that is with the switch as glyphs. */
   trailingGlyphSaving: number;
+  /** Screen px per CSS px (the toolbar's UI scale), which a glyph button's GLYPH_BUTTON_PX is drawn at; 1 if absent. */
+  scale?: number;
 };
 
 export type SiteBarFold = { labels: boolean; shown: number };
 
-/** How the bar fits `room` px: as many kinds as fit named, beside More, Theme and Shuffle, while that is at least
+/** How the bar fits `room` px: as many kinds as fit named, beside More and what closes the bar, while that is at least
  *  MIN_NAMED_KINDS; otherwise as many glyphs as fit. More always shows (the Connected kinds live there). */
 export function siteBarFold(m: SiteBarMeasure, room: number): SiteBarFold {
   const count = m.ends.length;
@@ -63,9 +66,10 @@ export function siteBarFold(m: SiteBarMeasure, room: number): SiteBarFold {
   while (named > 0 && m.ends[named - 1]! + m.gap + m.more + m.trailing > room) named -= 1;
   if (named >= Math.min(MIN_NAMED_KINDS, count)) return { labels: true, shown: named };
   const trailing = m.trailing - m.trailingGlyphSaving;
-  const step = GLYPH_BUTTON_PX + m.gap;
+  const glyph = GLYPH_BUTTON_PX * (m.scale ?? 1);
+  const step = glyph + m.gap;
   let shown = count;
-  while (shown > 0 && m.start + shown * step + GLYPH_BUTTON_PX + trailing > room) shown -= 1;
+  while (shown > 0 && m.start + shown * step + glyph + trailing > room) shown -= 1;
   return { labels: false, shown };
 }
 

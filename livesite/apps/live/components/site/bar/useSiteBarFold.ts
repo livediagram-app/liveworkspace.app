@@ -19,9 +19,12 @@ import {
   type SiteBarMeasure,
 } from './site-bar-model';
 
+/** A breakpoint switch button drawn as its glyph alone (SiteFrameSwitch's `w-9`), in CSS px. */
+const GLYPH_SWITCH_PX = 36;
+
 /** Reads the measure off a bar drawn whole and named: kind buttons carry `data-category-bar-button` (More also
- *  `data-category-bar-more`), Theme and Shuffle `data-site-bar-trailing` with their glyph-only saving in
- *  `data-glyph-saving`. Null when the bar is not laid out. */
+ *  `data-category-bar-more`); what closes the bar is `data-site-bar-trailing`, the breakpoint switch's named buttons
+ *  narrowing to glyphs when the kinds do. Null when the bar is not laid out. */
 export function measureSiteBar(card: HTMLElement): SiteBarMeasure | null {
   const box = card.getBoundingClientRect();
   if (box.width <= 0) return null;
@@ -36,7 +39,14 @@ export function measureSiteBar(card: HTMLElement): SiteBarMeasure | null {
   let saving = 0;
   for (const el of card.querySelectorAll<HTMLElement>('[data-site-bar-trailing]'))
     saving += Number(el.dataset.glyphSaving ?? 0) || 0;
+  // The breakpoint switch's named buttons: as glyphs each is GLYPH_SWITCH_PX wide (w-9), at the card's scale.
+  for (const radio of card.querySelectorAll<HTMLElement>('[data-site-frame-switch] [data-frame]')) {
+    const r = radio.getBoundingClientRect();
+    const scale = radio.offsetWidth > 0 ? r.width / radio.offsetWidth : 1;
+    saving += Math.max(0, r.width - GLYPH_SWITCH_PX * scale);
+  }
   return {
+    scale: card.offsetWidth > 0 ? box.width / card.offsetWidth : 1,
     ends: kinds.map((r) => r.right - box.left),
     start: kinds[0]!.left - box.left,
     gap,
@@ -46,7 +56,7 @@ export function measureSiteBar(card: HTMLElement): SiteBarMeasure | null {
   };
 }
 
-/** The card's width with MIN_NAMED_KINDS kinds named, More, Theme and Shuffle, in screen px. */
+/** The card's width with MIN_NAMED_KINDS kinds named, More and what closes the bar, in screen px. */
 export function namedWidth(m: SiteBarMeasure): number {
   const last = m.ends[Math.min(MIN_NAMED_KINDS, m.ends.length) - 1] ?? m.start;
   return last + m.gap + m.more + m.trailing;

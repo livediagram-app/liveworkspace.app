@@ -73,8 +73,8 @@ is in the bar, so nothing keeps it reachable.
   preview is first shown.
 - **Press** a card: the section goes at the aimed place (an Add Section line's), else after the selected section on
   the current page, else at the end of the current page (before the footer) (`placementFor`); it is selected and the
-  flyout closes. **Drag** a card onto any frame of a page: it lands before the section whose middle is below the
-  pointer, else at the end, and while it is over a frame a line there reads **Drops Before &lt;Kind&gt;** or **Drops
+  flyout closes. **Drag** a card onto the page's frame: it lands before the section whose middle is below the
+  pointer, else at the end, and while it is over the frame a line there reads **Drops Before &lt;Kind&gt;** or **Drops
   at the End**.
 - Each page's **Add Section** line opens a menu of the kinds at its pill, aimed at that place; choosing a kind opens
   its flyout.
